@@ -191,7 +191,7 @@ all-star game (8, low priority), setup screen (25).
 ### Leftovers
 | # | Item | Decision |
 |---|---|---|
-| T1 | Name collision check | Run 2026-11-16 (web search) → [research/name-collision-check.md](../research/name-collision-check.md); renames decided from it |
+| T1 | Name collision check | Run 2026-11-16 (web search) → [research/name-collision-check.md](../research/name-collision-check.md). **Renamed** (all major / near-major except London Swans, kept by Rob): DC Liberty → **DC Statesmen**, Baltimore Blues → **Baltimore Harbormasters**, Atlanta Pride → **Atlanta Firebirds**, Las Vegas High Rollers → **Las Vegas Neon**, Halcyon Pictures Stadium → **Starfall Pictures Stadium**. New names spot-checked: only defunct / minor uses (Washington Statesmen 1891, Georgia Firebirds indoor, Las Vegas Neon WTT 2014). Minor clashes accepted |
 | T2 | Locked cities | Keep: Toronto + the 15 largest US cities |
 | T3 | 26- / 28-team era lineups (1946–2019) | Decided when the history tool is built (stage 5–6) — only needed to produce the set history |
 | T4 | 35 alternate-city teams | After v1 |
@@ -256,12 +256,12 @@ with Kansas City); Southwest renamed Gulf. A swapped-in team takes the division 
 | East — Atlantic | Boston | Freedom | brick red, cream | the red-brick Freedom Trail, lantern in the tower | ⚠ defunct WUSA Boston Freedom |
 | East — Atlantic | Philadelphia | Founders | continental blue, buff | quill and cracked bell; Continental Army blue and buff | |
 | East — Atlantic | Toronto | Voyageurs | spruce green, sash red | canoe paddle; voyageurs' red sash | |
-| East — Capital | Washington | DC Liberty | scarlet, navy | torch / Capitol dome | ⚠ WNBA New York Liberty |
-| East — Capital | Baltimore | Blues | indigo, powder blue | blues music, harbour, blue crab | ⚠ NHL St. Louis Blues |
+| East — Capital | Washington | DC Statesmen | scarlet, navy | Capitol dome / statesman's silhouette | renamed from Liberty (pass 3 name check) |
+| East — Capital | Baltimore | Harbormasters | indigo, brass | harbour, ship's wheel | renamed from Blues (pass 3 name check) |
 | East — Capital | Pittsburgh | Forge | black, molten orange | hammer and anvil, sparks | |
 | East — Capital | Cleveland | Iron | gunmetal, white | lake freighter, iron ore | steel rivalry with Pittsburgh Forge — kept on purpose (Rob 2026-11-16); logos must look clearly different |
 | East — South | Miami | Sol | sunburst gold, ocean aqua | sun over the water | ⚠ defunct WNBA Miami Sol |
-| East — South | Atlanta | Pride | crimson, tawny | lion mane as flame | ⚠ NWSL Orlando Pride |
+| East — South | Atlanta | Firebirds | crimson, tawny | phoenix rising from flames | renamed from Pride (pass 3 name check: Orlando Pride; Atlanta's Pride festival) |
 | East — South | Charlotte | Carolina Charm | emerald, copper | horseshoe / lucky charm | regional name |
 | East — South | Nashville | Troubadours | denim, cream | guitar headstock and mic | |
 | East — Europe | London | Swans | royal blue, white | the Crown's Thames swans | ⚠ AFL Sydney Swans |
@@ -275,7 +275,7 @@ with Kansas City); Southwest renamed Gulf. A swapped-in team takes the division 
 | West — Frontier | Kansas City | Twisters | storm slate, sky blue | tornado funnel | |
 | West — Frontier | St. Louis | Archers | navy, arrow red | bow drawn through the Arch | |
 | West — Frontier | Denver | Prospectors | nugget gold, earth brown | gold pan and pickaxe | |
-| West — Frontier | Las Vegas | High Rollers | black, neon magenta | dice / poker chip | |
+| West — Frontier | Las Vegas | Neon | black, neon magenta | Strip neon signs | renamed from High Rollers (pass 3 name check: pro bowling team) |
 | West — Gulf | Dallas | Wranglers | saddle tan, midnight blue | lasso and horse | |
 | West — Gulf | Houston | Slicks | oil black, petrol teal (oil-sheen accent) | oil-slick sheen; smooth, slippery playmakers | Rob 2026-11-16 |
 | West — Gulf | New Orleans | Bayou | Mardi Gras purple, moss green | cypress swamp, gator | |
@@ -305,8 +305,8 @@ name after going international (Canada 2014, Europe 2020). The full 1946–2026 
 | Pittsburgh Forge | 1946 charter | Steel-town trenches; "built, not bought" | Cleveland |
 | Cleveland Iron | 1946 charter | Lake-freighter toughness; long-suffering, ultra-loyal fans | Pittsburgh (Steel rivalry) |
 | St. Louis Archers | 1946 charter | Original river-city power; precision passing tradition | Kansas City |
-| DC Liberty | 1952 | Political owners, lobbyists in the stands; a "power franchise" | Baltimore (Beltway) |
-| Baltimore Blues | 1953 | Harbour town, soulful and blue-collar; fans sing a blues anthem | DC |
+| DC Statesmen | 1952 | Political owners, lobbyists in the stands; a "power franchise" | Baltimore (Beltway) |
+| Baltimore Harbormasters | 1953 | Harbour town, blue-collar; masters of their own waters | DC |
 | Los Angeles Comets | 1955 | First West Coast team; Hollywood owners, highlight-reel offence | Bay Area |
 | Bay Area Fog | 1957 | Cerebral innovators; invent schemes the league copies | LA |
 | Dallas Wranglers | 1961 | Oil and ranch money, swagger; wants to be "the league's team" | Houston |
@@ -314,7 +314,7 @@ name after going international (Canada 2014, Europe 2020). The full 1946–2026 
 | Houston Slicks | 1962 | Oil-boom risk-takers; slippery, explosive playmakers | Dallas |
 | Kansas City Twisters | 1963 | Chaotic, high-tempo; BBQ tailgate culture | St. Louis (Show-Me State) |
 | Denver Prospectors | 1965 | Gold-rush gamblers; altitude edge, visitors fade late | Las Vegas |
-| Atlanta Pride | 1966 | Rose from the ashes; loud, proud home crowd | Miami |
+| Atlanta Firebirds | 1966 | Rose from the ashes; loud, proud home crowd | Miami |
 | Miami Sol | 1967 | Flashy and fast; free-agent destination | Atlanta |
 | New Orleans Bayou | 1968 | Swampy, physical defence; Mardi Gras in the stands | Houston (I-10) |
 | Cincinnati Monarchs | 1970 | Proud river town, royal purple tradition | Cleveland ("Ohio Cup", cross-conference) |
@@ -322,7 +322,7 @@ name after going international (Canada 2014, Europe 2020). The full 1946–2026 
 | Carolina Charm | 1993 | Southern charm, ruthless front office; "the lucky franchise" | Nashville |
 | Mexico City Quetzales | 1996 | Huge fan base, altitude; first team outside the US | LA (LA's huge Mexican fan base) |
 | Nashville Troubadours | 1999 | Showmen; game day built like a concert | Carolina |
-| Las Vegas High Rollers | 2002 | Big-bet owners; all-in on trades and FA every year | Denver |
+| Las Vegas Neon | 2002 | Big-bet owners; all-in on trades and FA every year | Denver |
 | Toronto Voyageurs | **2014** Canada wave | The league comes to Canada; a national team for the whole country | New York |
 | Vancouver Orcas | **2014** Canada wave | Pack-hunting, swarming defence; born a rival to Seattle | Seattle |
 | London Swans | **2020** Europe wave | Flagship of European football; traditional, disciplined | Paris |
@@ -349,12 +349,12 @@ in pass 3); **naming rights can change over a save** (Rob 2026-11-16): sponsor n
 | Boston Freedom | Revere Field | local | open |
 | Philadelphia Founders | Independence Field | local | open |
 | Toronto Voyageurs | Northway Air Centre | sponsor | retractable |
-| DC Liberty | Potomac Stadium | local | open |
-| Baltimore Blues | Fells Point Field | local | open |
+| DC Statesmen | Potomac Stadium | local | open |
+| Baltimore Harbormasters | Fells Point Field | local | open |
 | Pittsburgh Forge | Allegheny Works | local | open |
 | Cleveland Iron | Cuyahoga Steel Field | sponsor | open |
 | Miami Sol | Tidewell Insurance Stadium | sponsor | open, canopy |
-| Atlanta Pride | Phoenix Dome | local | retractable |
+| Atlanta Firebirds | Phoenix Dome | local | retractable |
 | Carolina Charm | Clover Field | local | open |
 | Nashville Troubadours | Music Row Stadium | local | open |
 | London Swans | Thameside Stadium | local | open |
@@ -368,12 +368,12 @@ in pass 3); **naming rights can change over a save** (Rob 2026-11-16): sponsor n
 | Kansas City Twisters | Heartland Grain Stadium | sponsor | open |
 | St. Louis Archers | Gateway Field | local | open |
 | Denver Prospectors | The Motherlode | local | open |
-| Las Vegas High Rollers | Aurelian Casino Dome | sponsor | dome |
+| Las Vegas Neon | Aurelian Casino Dome | sponsor | dome |
 | Dallas Wranglers | Brazos Petroleum Stadium | sponsor | retractable |
 | Houston Slicks | The Refinery | local | retractable |
 | New Orleans Bayou | Crescent Dome | local | dome |
 | Mexico City Quetzales | Estadio Tenochtitlan | local | open |
-| Los Angeles Comets | Halcyon Pictures Stadium | sponsor | canopy |
+| Los Angeles Comets | Starfall Pictures Stadium | sponsor | canopy |
 | Bay Area Fog | Quantix Field | sponsor | open |
 | Seattle Evergreens | Cascade Field | local | open |
 | Vancouver Orcas | Coal Harbour Stadium | local | retractable |

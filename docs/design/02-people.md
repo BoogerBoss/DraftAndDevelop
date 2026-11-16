@@ -116,6 +116,21 @@ poisoning the water (23), franchise mode + quick game (24).
   regression ages, aging data, retirement, staff with the same development model.
 - **Later:** personality influences, early negotiation, legacy systems.
 
+## Pass 3 — final review and v1 scope (in progress, 2026-11-16)
+| # | Item | Decision |
+|---|---|---|
+| P1 | Every rating used | **Returns kept** — fielding punts / kicks and the fair-catch judgment (name may change). All others have a clear use; re-checked at build time |
+| P2 | Tendency names | **Willingness** (was tackle appetite): low = avoids blocks and collisions, tackles at the ankles. **Goes over the middle** (final) |
+| P3 | Jukes | **Separate ratings: spin, dead leg, jump cut, hurdle, stop and go**, rolled up into one **juke** number for display; click to see each |
+| P4 | Out-of-position scaling | Start one-to-one on the selected ratings; tune in testing |
+| P5 | Archetype lists | v1 = current lists; expanded when the data is built (stage 5) |
+| P6 | Scout bias | 1–2 hidden bias types per scout (size, speed, production, small schools, avoids character risks, favours a position); at most ~half a letter / half a round on overall grades; exposed by hindsight reports |
+| P7 | Mentors (**build later**) | **One mentor, one mentee**; bonus for the same position. Effectiveness from the mentor's **leadership, professionalism, years in the league, place in the locker-room hierarchy, captaincy, career success and overall rating, against the mentee's personality**. The mentee's personality slowly drifts toward the mentor's (within the per-season cap) |
+| P8 | Personality archetypes | **A generation recipe:** each new player gets a personality archetype first (nudged by his prospect type), his 9 traits are rolled around its profile, then the traits drift over time; the displayed label is recalculated from current traits, so it can change. **v1: a couple of example archetypes; build out the list later** |
+| P9 | Staff ratings | **One shared list of 24 ratings (1–20) for every staff member**; each role uses the parts it needs (same names reused to keep the count low). **Scouting (5):** athleticism · technique · mental · potential · character (judging those areas; coaches use these for practice reports). **Coaching (10):** offence · defence · special teams (knowledge) · technical · mental · **physical** (teaching those ratings — **physical = all development of athletic ratings: strength, speed, agility, explosiveness**, used by position coaches and the S&C coach; technical / mental also cover proficiency in new roles and scheme learning) · **game preparation** (game planning + practice management: opponent reports, game plans, reading and hiding tendencies, balancing intensity / fatigue / sharpness, install) · play-calling · game management (clock, timeouts, 4th downs, challenges, adjustments) · **influence** (motivation, discipline, man management and culture in one: effort, standards, handling bad news and egos, how strongly players drift toward the staff's personality). **Medical (4):** diagnosis · treatment · prevention · conditioning (**medical side of the body:** fatigue recovery, load management, nutrition, wear, slowing physical decline — not rating growth, which is Physical). The **S&C coach** uses Physical (development) + Conditioning (body maintenance). **Business (5):** negotiation · cap management · trades · relationships (agents, GMs, FA appeal, media) · organisation (scout coverage, board, logistics, scheduling, cost control). Plus for everyone: 9 personality traits, preferences, potential / peak ages, 1–2 special traits (list TBD); scouts also have position expertise |
+| P10 | Contract restrictions | Rookie deals can't be extended until after year 3; **players won't sign two contracts back to back** (a cooling-off period after any signing — length as rules data); other restrictions as rules data |
+| P11 | Development tuning | At build time, with multi-season automated tests |
+
 ## Pass 2 — part 2a: ratings, fog, archetypes (done 2026-11-16; placeholder tendency names → pass 3)
 Topic 2 pass 2 is split: **2a** ratings / hidden / overall / fog display / archetypes · **2b** development
 and personality · **2c** staff, early negotiation, open questions, Dynasty Heat, legacy · **2d** lore lists.
@@ -130,13 +145,13 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 | Physical | Speed, acceleration, agility, change of direction, **balance**, strength, jumping reach, stamina, toughness, recovery (fatigue, mid-week) |
 | Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
-| Ball carrying | Ball security, vision, break tackle, trucking, stiff arm, spin move, juke moves (types TBD) |
+| Ball carrying | Ball security, vision, break tackle, trucking, stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
 | Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **finding space** (reads zones, settles in the soft spot — beats zone) |
 | Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
 | Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off, double teams |
 | Run defence | Block shedding, tackling, hit power, pursuit, anchor |
 | Coverage | Man, zone, press, **coverage footwork** (backpedal, quick breaks, short-area steps — slot), **flip hips** (turning to run with deep routes — outside), **pass breakups**, **interceptions** (were "ball skills"). Mirror dropped (covered by man + coverage footwork + change of direction) |
-| Kicking | Kick power, kick accuracy, punt power, punt accuracy, long snap, returns |
+| Kicking | Kick power, kick accuracy, punt power, punt accuracy, long snap, **returns** (fielding punts and kicks cleanly + judging when to fair catch; may be renamed later) |
 
 Cut / not added: contain, strip, separate bend, impact block (→ blocking in space), juke/spin as one rating.
 
@@ -151,13 +166,13 @@ fogged and revealed by tape like personality. Agreed 2026-11-16:
 | Throws deep | Higher = looks deep more ↔ lower = checks down more (replaces "check downs") |
 | Scramble | Takes off running ↔ stays in the pocket |
 | Throw away | Throws it away ↔ holds it looking for the play (takes sacks) |
-| Tackle appetite (name TBD) | Flies to the ball and piles on every tackle (classic LB) ↔ shies away from tackles (small DBs / WRs) |
+| **Willingness** | Takes on blocks, contact and tackles head-on (classic LB) ↔ avoids blocks and collisions, tackles at the ankles |
 | Hit or wrap | Big hit ↔ secure wrap-up |
 | Seeks contact | Lowers the shoulder / fights for yards ↔ avoids contact / steps out / slides |
 | Reach for it | Reaches the ball out for first downs and touchdowns (fumble risk) ↔ covers the ball up when tackled |
 | Fair catch | Fair-catches / takes touchbacks ↔ returns everything |
 | Shoots gaps | Shoots gaps for plays in the backfield ↔ stays home and reads |
-| Goes over the middle (placeholder name, TBD) | Goes up for 50-50 balls, works over the middle ↔ shies from contact |
+| **Goes over the middle** | Goes up for 50-50 balls, works over the middle ↔ shies from contact |
 | Patience | Waits for the hole to open ↔ hits it downhill right away (runners) |
 | Bounce | Bounces runs outside ↔ stays inside (runners) |
 | Goes for sack | Freelances for the sack ↔ stays in his rush lane |
