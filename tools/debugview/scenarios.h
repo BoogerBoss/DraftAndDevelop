@@ -30,6 +30,19 @@ public:
 
     // Fixed points to draw (QB spot, targets).
     virtual std::vector<fsim::Vec2> markers() const { return {}; }
+    // Text tags next to bodies (receiver button icons). rgb = 0xRRGGBB.
+    struct Label {
+        fsim::BodyId body;
+        std::string text;
+        unsigned rgb;
+    };
+    virtual std::vector<Label> labels() const { return {}; }
+    // The ball, if there is one in play (x, y, height).
+    virtual bool ball(fsim::Vec3& out) const { (void)out; return false; }
+    // The body the human should be driving now, if the scenario decides (QB, then carrier).
+    virtual fsim::BodyId follow() const { return fsim::kNoBody; }
+    // Starting zoom, pixels per metre.
+    virtual float zoom() const { return 52; }
     // Short status lines for the HUD (outcome, phase, move windows).
     virtual std::vector<std::string> status() const { return {}; }
     // The scenario's own state goes into the hash too (drill phase, timers).

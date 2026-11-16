@@ -56,11 +56,12 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
 ```
 "E:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="E:\football\unreal\Football\Football.uproject" -WaitMutex
 ```
-- The game module compiles `sim/src/*.cpp` directly (list them in `Source/Football/SimSources.cpp`;
+- The game module compiles `sim/src/*.cpp` directly, one wrapper each in `Source/Football/Sim/` (add one per new sim file;
   a separate plugin module would need DLL exports on every sim symbol).
 - Characters use the engine's mannequin pack (`Content/Characters/Mannequins`) until the final
   character source is chosen.
-- The drill runs in any map via `AFootballDrillGameMode` (global default game mode); screenshot
+- Any map runs the 7-on-7 pass play via `AFootballDrillGameMode` (global default game mode;
+  `-FootballMode=drill` for the pass-rush drill instead); screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.

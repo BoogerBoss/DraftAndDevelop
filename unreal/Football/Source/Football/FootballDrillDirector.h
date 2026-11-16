@@ -15,7 +15,8 @@ class AFootballPlayerVisual;
 // Controller: left stick move, RT sprint, A bull rush (RT+A long arm), B swim/rip, X spin,
 // Y toggle watching AI vs AI, Back restart. Keyboard: WASD, Shift, J/K/L, T, R.
 // Command line: -FootballWatch (AI rusher), -FootballShot=<file.png> -FootballShotTime=<s>
-// (screenshot then quit, for automated checks).
+// (screenshot then quit, for automated checks). -FootballGifDir=<dir> -FootballGifFrames=<n>
+// saves one PNG per frame (run with -benchmark -fps=30 for a fixed time step), then quits.
 UCLASS()
 class FOOTBALL_API AFootballDrillDirector : public AActor
 {
@@ -44,7 +45,6 @@ private:
 	void NewRep();
 	void StepSim(APlayerController* PC);
 	FSnapshot Capture() const;
-	void BuildField();
 	void ShowHud() const;
 	bool KeyPressed(APlayerController* PC, const FKey& Key) const;
 
@@ -59,6 +59,11 @@ private:
 	FString ShotPath;
 	float ShotTime = 3.f;
 	bool bShotTaken = false;
+	// Frame capture for GIFs: -FootballGifDir=<dir> -FootballGifFrames=<n> -FootballGifStart=<s>
+	FString GifDir;
+	int32 GifFrames = 0;
+	int32 GifFramesTaken = 0;
+	float GifStart = 0.3f;
 
 	UPROPERTY() TObjectPtr<AFootballPlayerVisual> BlockerVisual;
 	UPROPERTY() TObjectPtr<AFootballPlayerVisual> RusherVisual;

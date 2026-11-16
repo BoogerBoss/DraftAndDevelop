@@ -34,6 +34,8 @@ public:
 	AFootballPlayerVisual();
 
 	void SetTeam(bool bOffense);
+	void SetBodyScale(float Scale);
+	FVector GetHandLocation() const;
 	void ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds);
 	// Hands on the opponent's chest while the sim says the hands are locked.
 	void ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds);
@@ -58,6 +60,10 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> TeamDisc;
 
 	UPROPERTY() TObjectPtr<UAnimSequence> IdleAnim;
+	UPROPERTY() TObjectPtr<UAnimSequence> WalkFwd;
+	UPROPERTY() TObjectPtr<UAnimSequence> WalkBwd;
+	UPROPERTY() TObjectPtr<UAnimSequence> WalkLeft;
+	UPROPERTY() TObjectPtr<UAnimSequence> WalkRight;
 	UPROPERTY() TObjectPtr<UAnimSequence> JogFwd;
 	UPROPERTY() TObjectPtr<UAnimSequence> JogBwd;
 	UPROPERTY() TObjectPtr<UAnimSequence> JogLeft;

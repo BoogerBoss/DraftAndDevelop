@@ -13,7 +13,13 @@ enum Button : std::uint16_t {
     kButtonPrimary = 1u << 1,   // e.g. rush move / juke (meaning set by the play state)
     kButtonSecondary = 1u << 2, // e.g. counter / spin
     kButtonTertiary = 1u << 3,
+    kButtonFourth = 1u << 4, // Y
+    kButtonFifth = 1u << 5,  // RB
 };
+
+// Passing: each receiver gets a button icon; tap it to throw to him (HANDOFF decision 10).
+inline constexpr std::uint16_t kReceiverButtons[5] = {kButtonPrimary, kButtonSecondary, kButtonTertiary,
+                                                      kButtonFourth, kButtonFifth};
 
 // One body's input for one tick, from a controller or an AI brain (same rules for both).
 // The stick is quantised to int8 so replays are compact and replay exactly.

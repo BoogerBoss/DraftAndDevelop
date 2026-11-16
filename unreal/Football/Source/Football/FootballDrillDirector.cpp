@@ -14,17 +14,18 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "UnrealClient.h"
 
 #include "Football.h"
+#include "FootballField.h"
 #include "footballsim/drill.h"
 #include "footballsim/physics.h"
 
 namespace
 {
-// Sim: metres, x downfield, y to the left. Unreal: cm, X forward, Y right.
-FVector ToUE(fsim::Vec2 P, float Z = 0.f) { return FVector(float(P.x) * 100.f, float(-P.y) * 100.f, Z); }
-float YawOf(fsim::Vec2 Facing) { return FMath::RadiansToDegrees(FMath::Atan2(float(-Facing.y), float(Facing.x))); }
+using FootballField::ToUE;
+using FootballField::YawOf;
 
 FFootballBodyPose Lerp(const FFootballBodyPose& A, const FFootballBodyPose& B, float T)
 {
@@ -54,8 +55,11 @@ void AFootballDrillDirector::BeginPlay()
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
 
-	BuildField();
+	FootballField::Spawn(GetWorld(), -20, 15, true);
 
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -65,56 +69,14 @@ void AFootballDrillDirector::BeginPlay()
 	RusherVisual->SetTeam(false);
 
 	// Behind the quarterback, high, looking up the field toward the edge rush.
-	Camera = GetWorld()->SpawnActor<ACameraActor>(FVector(-1750.f, 200.f, 720.f), FRotator(-24.f, 3.f, 0.f), Params);
-	Camera->GetCameraComponent()->SetFieldOfView(62.f);
+	Camera = GetWorld()->SpawnActor<ACameraActor>(FVector(-1500.f, 260.f, 560.f), FRotator(-22.f, 4.f, 0.f), Params);
+	Camera->GetCameraComponent()->SetFieldOfView(58.f);
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->SetViewTarget(Camera);
 	}
 
 	NewRep();
-}
-
-void AFootballDrillDirector::BuildField()
-{
-	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-	UStaticMesh* CylinderMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	if (!Cube || !Base) return;
-
-	auto Spawn = [&](UStaticMesh* M, const FVector& Loc, const FVector& Scale, const FLinearColor& Color) {
-		AStaticMeshActor* A = GetWorld()->SpawnActor<AStaticMeshActor>(Loc, FRotator::ZeroRotator);
-		A->SetMobility(EComponentMobility::Movable);
-		A->GetStaticMeshComponent()->SetStaticMesh(M);
-		A->SetActorScale3D(Scale);
-		A->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Base, A);
-		Mid->SetVectorParameterValue(TEXT("Color"), Color);
-		A->GetStaticMeshComponent()->SetMaterial(0, Mid);
-	};
-
-	// Turf with a solid floor under it (the template floor is small and grey).
-	UStaticMeshComponent* Turf = nullptr;
-	{
-		AStaticMeshActor* A = GetWorld()->SpawnActor<AStaticMeshActor>(FVector(0, 0, -47.f), FRotator::ZeroRotator);
-		A->SetMobility(EComponentMobility::Movable);
-		Turf = A->GetStaticMeshComponent();
-		Turf->SetStaticMesh(Cube);
-		A->SetActorScale3D(FVector(120.f, 60.f, 0.98f)); // 120 x 60 m, top just above the template floor
-		Turf->SetCollisionProfileName(TEXT("BlockAll"));
-		UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Base, A);
-		Mid->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.05f, 0.22f, 0.07f));
-		Turf->SetMaterial(0, Mid);
-	}
-
-	// Yard lines every 5 yards, line of scrimmage in blue, the QB spot as a white ring.
-	const float Yard = 91.44f;
-	for (int32 Yd = -20; Yd <= 15; Yd += 5)
-	{
-		const FLinearColor C = Yd == 0 ? FLinearColor(0.1f, 0.3f, 1.f) : FLinearColor(0.85f, 0.85f, 0.85f);
-		Spawn(Cube, FVector(Yd * Yard, 0.f, 2.6f), FVector(0.1f, 48.f, 0.01f), C);
-	}
-	Spawn(CylinderMesh, FVector(-7.f * Yard, 0.f, 2.6f), FVector(0.8f, 0.8f, 0.01f), FLinearColor(0.9f, 0.9f, 0.9f));
 }
 
 void AFootballDrillDirector::NewRep()
@@ -191,9 +153,9 @@ void AFootballDrillDirector::StepSim(APlayerController* PC)
 
 	// Jolts: a punch landing on the rusher, a move hitting the blocker.
 	const fsim::Vec2 BtoR = fsim::normalized_or(Drill->world().body(Drill->rusher()).pos - Drill->world().body(Drill->blocker()).pos, {1, 0});
-	if (!bHandsOutBefore && Drill->blocker_hands_out()) RusherVisual->Jolt(ToUE(BtoR) * 3.f);
-	if (Drill->report().moves > MovesBefore) BlockerVisual->Jolt(ToUE(BtoR) * -2.f);
-	if (CounterBefore == fsim::Counter::None && Drill->active_counter() != fsim::Counter::None) RusherVisual->Jolt(ToUE(BtoR) * 2.f);
+	if (!bHandsOutBefore && Drill->blocker_hands_out()) RusherVisual->Jolt(ToUE(BtoR) * 1.0f);
+	if (Drill->report().moves > MovesBefore) BlockerVisual->Jolt(ToUE(BtoR) * -0.7f);
+	if (CounterBefore == fsim::Counter::None && Drill->active_counter() != fsim::Counter::None) RusherVisual->Jolt(ToUE(BtoR) * 0.7f);
 }
 
 void AFootballDrillDirector::Tick(float DeltaSeconds)
@@ -242,6 +204,19 @@ void AFootballDrillDirector::Tick(float DeltaSeconds)
 	}
 
 	ShowHud();
+
+	if (!GifDir.IsEmpty() && PlayTime >= GifStart)
+	{
+		if (GifFramesTaken < GifFrames)
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%04d.png"), GifFramesTaken)), true, false);
+			++GifFramesTaken;
+		}
+		else
+		{
+			FPlatformMisc::RequestExit(false, TEXT("FootballGif"));
+		}
+	}
 
 	if (!ShotPath.IsEmpty())
 	{

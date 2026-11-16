@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "footballsim/drill.h"
+#include "footballsim/passplay.h"
 #include "footballsim/physics.h"
 
 namespace dv {
@@ -315,11 +316,135 @@ private:
     std::unique_ptr<PassRushDrill> drill_;
 };
 
+// ---------------------------------------------------------------------------------------------
+// Build stage 1: 7-on-7 passing. You're the QB (tap a receiver's button to throw), then the
+// ball carrier. Plays and coverages rotate rep by rep.
+class SevenOnSeven final : public Scenario {
+public:
+    SevenOnSeven(const char* name, bool watch) : name_(name), watch_(watch) {}
+
+    const char* name() const override { return name_; }
+    const char* blurb() const override
+    {
+        return watch_ ? "AI QB reads the progression vs man and zone, play after play."
+                      : "Tap A/B/X/Y/RB to throw to that receiver (hold RT: touch pass). Then run.";
+    }
+
+    void reset(std::uint64_t seed) override
+    {
+        seed_ = seed;
+        rep_ = 0;
+        completions_ = attempts_ = 0;
+        yards_ = 0;
+        new_rep();
+    }
+
+    const World& world() const override { return play_->world(); }
+    BodyId default_player() const override { return play_->qb(); }
+    BodyId follow() const override { return play_->human_body(); }
+    float zoom() const override { return 21; }
+
+    void step(BodyId human, const Input& in) override
+    {
+        (void)human;
+        if (play_->over()) {
+            if (++pause_ticks_ >= kTicksPerSecond * 2) {
+                ++rep_;
+                new_rep();
+            }
+            return;
+        }
+        play_->step(watch_ ? nullptr : &in);
+        if (play_->over()) {
+            const PassReport& r = play_->report();
+            if (r.outcome != PassOutcome::Sack) ++attempts_;
+            if (r.outcome == PassOutcome::Complete) ++completions_;
+            yards_ += r.yards;
+            pause_ticks_ = 0;
+        }
+    }
+
+    std::vector<Vec2> markers() const override
+    {
+        if (play_->phase() == PlayPhase::BallInAir) return {{play_->ball_target().x, play_->ball_target().y}};
+        return {};
+    }
+
+    std::vector<Label> labels() const override
+    {
+        std::vector<Label> out;
+        if (play_->phase() != PlayPhase::Dropback) return out;
+        static const char* keys[5] = {"A", "B", "X", "Y", "RB"};
+        static const unsigned colours[5] = {0x5DCAA5, 0xE24B4A, 0x378ADD, 0xEF9F27, 0xB4B2A9};
+        for (int i = 0; i < 5; ++i) {
+            out.push_back({play_->receiver(i), std::string(keys[i]) + " " + to_string(play_->pass_concept().routes[i]), colours[i]});
+        }
+        return out;
+    }
+
+    bool ball(Vec3& out) const override
+    {
+        out = play_->ball().pos;
+        return true;
+    }
+
+    std::vector<std::string> status() const override
+    {
+        std::vector<std::string> s;
+        char buf[200];
+        std::snprintf(buf, sizeof buf, "Play %d: %s vs %s     %d/%d, %.0f yds", rep_ + 1, play_->pass_concept().name,
+                      to_string(play_->setup().coverage), completions_, attempts_, yards_);
+        s.emplace_back(buf);
+        const PassReport& r = play_->report();
+        if (play_->over()) {
+            std::string extra;
+            if (r.touchdown) extra = "  TOUCHDOWN";
+            else if (r.dropped) extra = "  (dropped)";
+            else if (r.broken_up) extra = "  (broken up)";
+            else if (r.thrown_away) extra = "  (thrown away)";
+            std::snprintf(buf, sizeof buf, "%s, %+.0f yards%s", to_string(r.outcome), double(r.yards), extra.c_str());
+            s.emplace_back(buf);
+        } else if (play_->phase() == PlayPhase::Dropback) {
+            std::snprintf(buf, sizeof buf, "pass clock %.1f", double(play_->setup().pass_clock - play_->world().time()));
+            s.emplace_back(buf);
+        }
+        return s;
+    }
+
+    std::uint64_t hash() const override
+    {
+        return play_->hash() ^ (static_cast<std::uint64_t>(rep_) << 40) ^ (static_cast<std::uint64_t>(pause_ticks_) << 20);
+    }
+
+private:
+    void new_rep()
+    {
+        PassSetup s;
+        s.play = rep_ % static_cast<int>(playbook().size());
+        s.coverage = static_cast<Coverage>((rep_ / static_cast<int>(playbook().size()) + rep_) % 3);
+        s.seed = seed_ * 7919ULL + static_cast<std::uint64_t>(rep_);
+        play_ = std::make_unique<PassPlay>(s);
+        pause_ticks_ = 0;
+    }
+
+    const char* name_;
+    bool watch_;
+    std::uint64_t seed_ = 0;
+    int rep_ = 0;
+    int completions_ = 0;
+    int attempts_ = 0;
+    double yards_ = 0;
+    int pause_ticks_ = 0;
+    std::unique_ptr<PassPlay> play_;
+};
+
 } // namespace
 
 std::vector<std::unique_ptr<Scenario>> make_scenarios()
 {
     std::vector<std::unique_ptr<Scenario>> s;
+    s.push_back(std::make_unique<SevenOnSeven>("7-on-7 passing (you're the QB)", false));
+    s.push_back(std::make_unique<SevenOnSeven>("7-on-7 passing (watch)", true));
     s.push_back(std::make_unique<PassRush>("Pass rush drill (you rush)", 78, false));
     s.push_back(std::make_unique<PassRush>("Pass rush drill (watch AI vs AI)", 78, true));
     s.push_back(std::make_unique<OpenField>());

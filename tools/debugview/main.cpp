@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "raylib.h"
+#include "external/msf_gif.h"
 
 #include "footballsim/physics.h"
 #include "footballsim/world.h"
@@ -98,6 +99,7 @@ struct App {
         log.clear();
         accumulator = 0;
         view.centre = scenario().world().body(human).pos;
+        view.ppm = scenario().zoom();
     }
 
     void start_replay()
@@ -129,6 +131,7 @@ struct App {
             ++replay_pos;
         }
         for (const Event& e : scenario().world().events()) log_event(e);
+        if (scenario().follow() != kNoBody) human = scenario().follow();
     }
 
     void log_event(const Event& e)
@@ -182,6 +185,8 @@ Input read_input()
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) buttons |= kButtonPrimary;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)) buttons |= kButtonSecondary;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_LEFT)) buttons |= kButtonTertiary;
+        if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_UP)) buttons |= kButtonFourth;
+        if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_TRIGGER_1)) buttons |= kButtonFifth;
     }
 
     Vec2 k{};
@@ -194,6 +199,8 @@ Input read_input()
     if (IsKeyDown(KEY_J)) buttons |= kButtonPrimary;
     if (IsKeyDown(KEY_K)) buttons |= kButtonSecondary;
     if (IsKeyDown(KEY_L)) buttons |= kButtonTertiary;
+    if (IsKeyDown(KEY_U)) buttons |= kButtonFourth;
+    if (IsKeyDown(KEY_I)) buttons |= kButtonFifth;
 
     return Input::from_stick(stick, buttons);
 }
@@ -370,11 +377,11 @@ void draw_hud(App& app)
             "CONTROLLER                          KEYBOARD",
             "Left stick  move                     WASD / arrows",
             "RT          sprint                   Shift",
-            "A / B / X   action buttons           J / K / L",
+            "A B X Y RB  action / throw to that   J K L U I",
             "Start       pause                    Space",
-            "RB          step one tick (paused)   .",
+            "R-stick     step one tick (paused)   .",
             "LB          slow motion 1-.5-.25-.1  1-4",
-            "Y           switch player            Tab",
+            "D-pad down  switch player            Tab",
             "Back        restart                  R  (N = new seed)",
             "D-pad up    replay from seed+inputs  F5",
             "D-pad L/R   change scenario          PgUp / PgDn",
@@ -398,6 +405,9 @@ struct Args {
     int frames = 0;            // > 0: scripted run for N ticks, screenshot, exit
     const char* shot = nullptr;
     bool replay = false;       // with --frames: replay afterwards before the screenshot
+    const char* gif = nullptr; // with --frames: record a GIF of the run
+    int gif_every = 4;         // ticks per GIF frame
+    float gif_scale = 0.5f;
     Vec2 demo_stick{1, 0.3};
     bool demo_sprint = true;
 };
@@ -410,6 +420,9 @@ Args parse(int argc, char** argv)
         else if (!std::strcmp(argv[i], "--frames") && i + 1 < argc) a.frames = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--shot") && i + 1 < argc) a.shot = argv[++i];
         else if (!std::strcmp(argv[i], "--replay")) a.replay = true;
+        else if (!std::strcmp(argv[i], "--gif") && i + 1 < argc) a.gif = argv[++i];
+        else if (!std::strcmp(argv[i], "--gif-every") && i + 1 < argc) a.gif_every = std::max(1, std::atoi(argv[++i]));
+        else if (!std::strcmp(argv[i], "--gif-scale") && i + 1 < argc) a.gif_scale = float(std::atof(argv[++i]));
         else if (!std::strcmp(argv[i], "--stick") && i + 2 < argc) {
             a.demo_stick = {std::atof(argv[i + 1]), std::atof(argv[i + 2])};
             i += 2;
@@ -424,14 +437,66 @@ void render(App& app)
     draw_field(app.view);
     const dv::Scenario& sc = app.scenario();
     draw_bodies(sc.world(), app.view, app.human, app.show_forces, sc.markers());
+    for (const dv::Scenario::Label& l : sc.labels()) {
+        const Body& b = sc.world().body(l.body);
+        const Vector2 p = app.view.to_screen(b.pos);
+        const Color c{static_cast<unsigned char>(l.rgb >> 16), static_cast<unsigned char>((l.rgb >> 8) & 0xff),
+                      static_cast<unsigned char>(l.rgb & 0xff), 255};
+        const int tw = MeasureText(l.text.c_str(), 16);
+        const float r = float(b.params.radius) * app.view.ppm;
+        DrawRectangleRounded({p.x - tw / 2.0f - 6, p.y - r - 30, float(tw + 12), 22}, 0.4f, 6, Color{15, 18, 16, 210});
+        DrawText(l.text.c_str(), int(p.x) - tw / 2, int(p.y - r - 27), 16, c);
+    }
+    Vec3 ball{};
+    if (sc.ball(ball)) {
+        const Vector2 ground = app.view.to_screen({ball.x, ball.y});
+        DrawEllipse(int(ground.x), int(ground.y), app.view.ppm * 0.22f, app.view.ppm * 0.12f, Color{0, 0, 0, 90});
+        const Vector2 air{ground.x, ground.y - float(ball.z) * app.view.ppm * 0.45f};
+        const float size = app.view.ppm * (0.16f + 0.025f * float(ball.z));
+        DrawEllipse(int(air.x), int(air.y), size * 1.5f, size, Color{139, 90, 43, 255});
+        DrawLineEx({air.x - size * 0.5f, air.y}, {air.x + size * 0.5f, air.y}, 2, Color{245, 240, 230, 255});
+    }
     draw_hud(app);
     EndDrawing();
 }
 
 } // namespace
 
+// debugview --png2gif <dir with frame_0000.png...> <out.gif> [centiseconds per frame] [scale]
+// Stitches numbered PNG frames (e.g. Unreal captures) into a GIF. No window needed.
+int png_to_gif(int argc, char** argv)
+{
+    if (argc < 4) return 1;
+    const int centis = argc > 4 ? std::atoi(argv[4]) : 3;
+    const float scale = argc > 5 ? float(std::atof(argv[5])) : 1.0f;
+    SetTraceLogLevel(LOG_WARNING);
+    MsfGifState gif{};
+    int frames = 0;
+    for (;; ++frames) {
+        const char* path = TextFormat("%s/frame_%04d.png", argv[2], frames);
+        if (!FileExists(path)) break;
+        Image img = LoadImage(path);
+        if (scale != 1.0f) ImageResize(&img, int(img.width * scale), int(img.height * scale));
+        ImageFormat(&img, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+        if (frames == 0) msf_gif_begin(&gif, img.width, img.height);
+        msf_gif_frame(&gif, static_cast<std::uint8_t*>(img.data), centis, 16, img.width * 4);
+        UnloadImage(img);
+    }
+    if (frames == 0) return 1;
+    MsfGifResult result = msf_gif_end(&gif);
+    int rc = 1;
+    if (std::FILE* f = std::fopen(argv[3], "wb")) {
+        std::fwrite(result.data, result.dataSize, 1, f);
+        std::fclose(f);
+        rc = 0;
+    }
+    msf_gif_free(result);
+    return rc;
+}
+
 int main(int argc, char** argv)
 {
+    if (argc > 1 && !std::strcmp(argv[1], "--png2gif")) return png_to_gif(argc, argv);
     const Args args = parse(argc, argv);
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
@@ -447,10 +512,30 @@ int main(int argc, char** argv)
         // Scripted capture for automated checks: fixed inputs, one tick per frame.
         app.show_help = false;
         const Input demo = Input::from_stick(args.demo_stick, args.demo_sprint ? kButtonSprint : kButtonNone);
+        MsfGifState gif{};
+        const int gw = int(GetScreenWidth() * args.gif_scale), gh = int(GetScreenHeight() * args.gif_scale);
+        if (args.gif) msf_gif_begin(&gif, gw, gh);
         for (int i = 0; i < args.frames && !WindowShouldClose(); ++i) {
             app.tick(demo);
             app.view.centre = app.scenario().world().body(app.human).pos;
             render(app);
+            if (args.gif && i % args.gif_every == 0) {
+                Image img = LoadImageFromScreen();
+                ImageResize(&img, gw, gh);
+                ImageFormat(&img, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+                msf_gif_frame(&gif, static_cast<std::uint8_t*>(img.data), (args.gif_every * 100 + 30) / 60, 16, gw * 4);
+                UnloadImage(img);
+            }
+        }
+        if (args.gif) {
+            MsfGifResult result = msf_gif_end(&gif);
+            if (result.data) {
+                if (std::FILE* f = std::fopen(args.gif, "wb")) {
+                    std::fwrite(result.data, result.dataSize, 1, f);
+                    std::fclose(f);
+                }
+            }
+            msf_gif_free(result);
         }
         if (args.replay) {
             app.start_replay();
@@ -470,7 +555,7 @@ int main(int argc, char** argv)
         if (IsKeyPressed(KEY_H)) app.show_help = !app.show_help;
         if (IsKeyPressed(KEY_F)) app.show_forces = !app.show_forces;
         if (IsKeyPressed(KEY_SPACE) || pad_pressed(GAMEPAD_BUTTON_MIDDLE_RIGHT)) app.paused = !app.paused;
-        if (IsKeyPressed(KEY_TAB) || pad_pressed(GAMEPAD_BUTTON_RIGHT_FACE_UP)) app.switch_body();
+        if (IsKeyPressed(KEY_TAB) || pad_pressed(GAMEPAD_BUTTON_LEFT_FACE_DOWN)) app.switch_body();
         if (IsKeyPressed(KEY_R) || pad_pressed(GAMEPAD_BUTTON_MIDDLE_LEFT)) app.restart();
         if (IsKeyPressed(KEY_N)) app.restart(true);
         if (IsKeyPressed(KEY_F5) || pad_pressed(GAMEPAD_BUTTON_LEFT_FACE_UP)) app.start_replay();
@@ -497,7 +582,7 @@ int main(int argc, char** argv)
                 app.tick(in);
                 app.accumulator -= kTickDt;
             }
-        } else if (IsKeyPressed(KEY_PERIOD) || pad_pressed(GAMEPAD_BUTTON_RIGHT_TRIGGER_1)) {
+        } else if (IsKeyPressed(KEY_PERIOD) || pad_pressed(GAMEPAD_BUTTON_RIGHT_THUMB)) {
             app.tick(in);
         }
 

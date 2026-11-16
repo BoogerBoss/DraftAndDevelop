@@ -1,0 +1,347 @@
+#include "FootballPassPlayDirector.h"
+
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/PlatformMisc.h"
+#include "InputCoreTypes.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
+
+#include "FootballField.h"
+#include "footballsim/physics.h"
+
+using FootballField::ToUE;
+using FootballField::ToUE3;
+using FootballField::YawOf;
+
+namespace
+{
+FFootballBodyPose Lerp(const FFootballBodyPose& A, const FFootballBodyPose& B, float T)
+{
+	FFootballBodyPose P = B;
+	P.Location = FMath::Lerp(A.Location, B.Location, T);
+	P.Yaw = A.Yaw + FMath::FindDeltaAngleDegrees(A.Yaw, B.Yaw) * T;
+	P.Velocity = FMath::Lerp(A.Velocity, B.Velocity, T);
+	P.Drive = FMath::Lerp(A.Drive, B.Drive, T);
+	P.Stability = FMath::Lerp(A.Stability, B.Stability, T);
+	return P;
+}
+
+const TCHAR* const ButtonNames[5] = {TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"), TEXT("RB")};
+const FColor ButtonColours[5] = {FColor(93, 202, 165), FColor(226, 75, 74), FColor(55, 138, 221), FColor(239, 159, 39), FColor(200, 200, 200)};
+}
+
+AFootballPassPlayDirector::AFootballPassPlayDirector()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PrePhysics;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
+	BallMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball"));
+	BallMesh->SetupAttachment(RootComponent);
+	BallMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BallMesh->SetRelativeScale3D(FVector(0.28f, 0.18f, 0.18f)); // a football: 28 x 17 cm
+
+	LandingRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LandingRing"));
+	LandingRing->SetupAttachment(RootComponent);
+	LandingRing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	LandingRing->SetRelativeScale3D(FVector(1.0f, 1.0f, 0.01f));
+	LandingRing->SetCastShadow(false);
+}
+
+void AFootballPassPlayDirector::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
+	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
+
+	FootballField::Spawn(GetWorld(), -10, 45, false);
+
+	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
+	{
+		BallMesh->SetStaticMesh(Sphere);
+		BallMesh->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(0.32f, 0.13f, 0.04f)));
+	}
+	if (UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")))
+	{
+		LandingRing->SetStaticMesh(Cylinder);
+		LandingRing->SetMaterial(0, FootballField::MakeColour(this, FLinearColor(0.95f, 0.95f, 0.6f)));
+	}
+
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	for (int32 i = 0; i < NumBodies; ++i)
+	{
+		AFootballPlayerVisual* V = GetWorld()->SpawnActor<AFootballPlayerVisual>(Params);
+		V->SetTeam(i < 6);
+		V->SetBodyScale(1.0f);
+		Visuals.Add(V);
+	}
+	for (int32 i = 0; i < 5; ++i)
+	{
+		UTextRenderComponent* T = NewObject<UTextRenderComponent>(this);
+		T->SetupAttachment(RootComponent);
+		T->RegisterComponent();
+		T->SetHorizontalAlignment(EHTA_Center);
+		T->SetVerticalAlignment(EVRTA_TextCenter);
+		T->SetWorldSize(70.f);
+		T->SetTextRenderColor(ButtonColours[i]);
+		Labels.Add(T);
+	}
+
+	Camera = GetWorld()->SpawnActor<ACameraActor>(FVector(-2600.f, 0.f, 1300.f), FRotator(-26.f, 0.f, 0.f), Params);
+	Camera->GetCameraComponent()->SetFieldOfView(70.f);
+	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	{
+		PC->SetViewTarget(Camera);
+	}
+
+	NewPlay();
+	CameraFocus = Curr.Body[0].Location;
+}
+
+void AFootballPassPlayDirector::NewPlay()
+{
+	fsim::PassSetup S;
+	const int32 Book = int32(fsim::playbook().size());
+	S.play = PlayIndex % Book;
+	S.coverage = static_cast<fsim::Coverage>((PlayIndex / Book + PlayIndex) % 3);
+	S.seed = uint64(Seed) * 7919ull + uint64(PlayIndex);
+	Play = MakeUnique<fsim::PassPlay>(S);
+	Curr = Capture();
+	Prev = Curr;
+	Accumulator = 0.0;
+	OverTime = 0.f;
+}
+
+AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
+{
+	FSnapshot S;
+	const fsim::World& W = Play->world();
+	for (int32 i = 0; i < NumBodies; ++i)
+	{
+		const fsim::Body& B = W.body(fsim::BodyId(i));
+		FFootballBodyPose& P = S.Body[i];
+		P.Location = ToUE(B.pos);
+		P.Yaw = YawOf(B.facing);
+		P.Velocity = ToUE(B.vel);
+		P.Drive = ToUE(B.drive_force);
+		P.MaxDrive = float(fsim::max_drive_force(B));
+		P.Stability = float(B.stability);
+		P.Posture = uint8(B.posture);
+	}
+	const fsim::Ball& Ball = Play->ball();
+	S.Ball = ToUE3(Ball.pos);
+	S.BallVelocity = ToUE3(Ball.vel);
+	S.BallState = Ball.state;
+	S.Holder = Ball.holder == fsim::kNoBody ? -1 : int32(Ball.holder);
+	return S;
+}
+
+void AFootballPassPlayDirector::StepSim(APlayerController* PC)
+{
+	if (bWatchAI || !PC)
+	{
+		Play->step(nullptr);
+	}
+	else
+	{
+		// The camera looks up the field (+x): stick up = downfield, stick right = sim -y.
+		float SX = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
+		float SY = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
+		if (PC->IsInputKeyDown(EKeys::D)) SX += 1.f;
+		if (PC->IsInputKeyDown(EKeys::A)) SX -= 1.f;
+		if (PC->IsInputKeyDown(EKeys::W)) SY += 1.f;
+		if (PC->IsInputKeyDown(EKeys::S)) SY -= 1.f;
+		uint16 Buttons = fsim::kButtonNone;
+		if (PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftShift)) Buttons |= fsim::kButtonSprint;
+		const FKey Pads[5] = {EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_FaceButton_Left,
+							  EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_RightShoulder};
+		const FKey Keys[5] = {EKeys::J, EKeys::K, EKeys::L, EKeys::U, EKeys::I};
+		for (int32 i = 0; i < 5; ++i)
+		{
+			if (PC->IsInputKeyDown(Pads[i]) || PC->IsInputKeyDown(Keys[i])) Buttons |= fsim::kReceiverButtons[i];
+		}
+		fsim::Vec2 Stick(SY, -SX);
+		if (fsim::length(Stick) < 0.15) Stick = {};
+		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
+		Play->step(&In);
+	}
+	Prev = Curr;
+	Curr = Capture();
+}
+
+void AFootballPassPlayDirector::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!Play) return;
+	PlayTime += DeltaSeconds;
+
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (PC && (PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right) || PC->WasInputKeyJustPressed(EKeys::T))) bWatchAI = !bWatchAI;
+	if (PC && (PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left) || PC->WasInputKeyJustPressed(EKeys::R)))
+	{
+		PlayIndex = Completions = Attempts = 0;
+		TotalYards = 0.f;
+		NewPlay();
+	}
+
+	if (Play->over())
+	{
+		OverTime += DeltaSeconds;
+		if (OverTime > 2.5f)
+		{
+			++PlayIndex;
+			NewPlay();
+		}
+	}
+	else
+	{
+		Accumulator = FMath::Min(Accumulator + DeltaSeconds, 0.25);
+		while (Accumulator >= fsim::kTickDt && !Play->over())
+		{
+			StepSim(PC);
+			Accumulator -= fsim::kTickDt;
+			if (Play->over())
+			{
+				const fsim::PassReport& R = Play->report();
+				if (R.outcome != fsim::PassOutcome::Sack) ++Attempts;
+				if (R.outcome == fsim::PassOutcome::Complete) ++Completions;
+				TotalYards += float(R.yards);
+			}
+		}
+	}
+
+	const float Alpha = Play->over() ? 1.f : float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0));
+	for (int32 i = 0; i < NumBodies; ++i)
+	{
+		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
+	}
+	UpdateBall(Alpha);
+	UpdateLabels();
+	UpdateCamera(DeltaSeconds);
+	ShowHud();
+	HandleCapture();
+}
+
+void AFootballPassPlayDirector::UpdateBall(float Alpha)
+{
+	if (Curr.BallState == fsim::BallState::Held && Curr.Holder >= 0)
+	{
+		// In the carrier's hand, pointing the way he runs.
+		AFootballPlayerVisual* V = Visuals[Curr.Holder];
+		BallMesh->SetWorldLocationAndRotation(V->GetHandLocation() + V->GetActorForwardVector() * 8.f, V->GetActorRotation());
+	}
+	else
+	{
+		// In flight (or where it fell): nose along the flight path.
+		const FVector Pos = FMath::Lerp(Prev.Ball, Curr.Ball, Alpha);
+		const FVector Vel = Curr.BallVelocity;
+		const FRotator Rot = Curr.BallState == fsim::BallState::InFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
+		BallMesh->SetWorldLocationAndRotation(Pos + FVector(0, 0, 9.f), Rot);
+	}
+
+	const bool bInAir = Play->phase() == fsim::PlayPhase::BallInAir;
+	LandingRing->SetVisibility(bInAir);
+	if (bInAir)
+	{
+		const fsim::Vec3 T = Play->ball_target();
+		LandingRing->SetWorldLocation(ToUE(fsim::Vec2{T.x, T.y}, 3.f));
+	}
+}
+
+// Button icons over the receivers' heads while the QB has the ball.
+void AFootballPassPlayDirector::UpdateLabels()
+{
+	const bool bShow = Play->phase() == fsim::PlayPhase::Dropback;
+	const FVector CamLoc = Camera ? Camera->GetActorLocation() : FVector::ZeroVector;
+	for (int32 i = 0; i < 5; ++i)
+	{
+		UTextRenderComponent* T = Labels[i];
+		T->SetVisibility(bShow);
+		if (!bShow) continue;
+		const AFootballPlayerVisual* V = Visuals[int32(Play->receiver(i))];
+		const FVector At = V->GetActorLocation() + FVector(0, 0, 250.f);
+		T->SetText(FText::FromString(ButtonNames[i]));
+		T->SetWorldLocationAndRotation(At, (CamLoc - At).Rotation());
+	}
+}
+
+// Behind the QB, high enough to see the whole field; once the ball is out, drift with it.
+void AFootballPassPlayDirector::UpdateCamera(float DeltaSeconds)
+{
+	FVector Focus = Curr.Body[0].Location;
+	if (Curr.BallState == fsim::BallState::InFlight) Focus = Curr.Ball;
+	else if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
+	Focus.Z = 0.f;
+	CameraFocus = FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
+
+	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
+	const FVector LookAt(CameraFocus.X + 1000.f, CameraFocus.Y * 0.6f, 0.f);
+	Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+}
+
+void AFootballPassPlayDirector::ShowHud() const
+{
+	if (!GEngine) return;
+	const fsim::PassReport& R = Play->report();
+	GEngine->AddOnScreenDebugMessage(11, 0.f, FColor(250, 199, 117),
+		FString::Printf(TEXT("7-ON-7   play %d: %s vs %s   %d/%d, %.0f yds   %s"), PlayIndex + 1,
+			ANSI_TO_TCHAR(Play->pass_concept().name), ANSI_TO_TCHAR(fsim::to_string(Play->setup().coverage)), Completions, Attempts,
+			TotalYards, bWatchAI ? TEXT("[watching AI - Start/T to play]") : TEXT("[you're the QB - Start/T to watch]")));
+	GEngine->AddOnScreenDebugMessage(12, 0.f, FColor::White,
+		TEXT("Tap A / B / X / Y / RB to throw to that receiver (hold RT: touch pass)   stick: move / run   Back: restart"));
+	FString Line;
+	if (Play->over())
+	{
+		Line = FString::Printf(TEXT("%s, %+.0f yards%s%s%s"), ANSI_TO_TCHAR(fsim::to_string(R.outcome)), float(R.yards),
+			R.touchdown ? TEXT("  TOUCHDOWN") : TEXT(""), R.dropped ? TEXT("  (dropped)") : TEXT(""),
+			R.broken_up ? TEXT("  (broken up)") : TEXT(""));
+	}
+	else if (Play->phase() == fsim::PlayPhase::Dropback)
+	{
+		Line = FString::Printf(TEXT("pass clock %.1f"), float(Play->setup().pass_clock - Play->world().time()));
+	}
+	GEngine->AddOnScreenDebugMessage(13, 0.f, FColor::Green, Line);
+}
+
+void AFootballPassPlayDirector::HandleCapture()
+{
+	if (!GifDir.IsEmpty() && PlayTime >= GifStart)
+	{
+		if (GifFramesTaken < GifFrames)
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%04d.png"), GifFramesTaken)), true, false);
+			++GifFramesTaken;
+		}
+		else
+		{
+			FPlatformMisc::RequestExit(false, TEXT("FootballGif"));
+		}
+	}
+	if (!ShotPath.IsEmpty())
+	{
+		if (!bShotTaken && PlayTime >= ShotTime)
+		{
+			FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
+			bShotTaken = true;
+		}
+		else if (bShotTaken && PlayTime >= ShotTime + 1.0f)
+		{
+			FPlatformMisc::RequestExit(false, TEXT("FootballShot"));
+		}
+	}
+}

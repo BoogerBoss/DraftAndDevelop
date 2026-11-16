@@ -13,6 +13,7 @@ namespace
 {
 const FName UpperBodyRoot(TEXT("spine_01"));
 const FName ChestBone(TEXT("spine_04"));
+const FName NeckBone(TEXT("neck_01"));
 const FName HandL(TEXT("hand_l"));
 const FName HandR(TEXT("hand_r"));
 constexpr float MaxLeanDegrees = 16.f;
@@ -57,6 +58,14 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> Bwd(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Bwd.MF_Unarmed_Jog_Bwd"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> Left(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Left.MF_Unarmed_Jog_Left"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> Right(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Right.MF_Unarmed_Jog_Right"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> WFwd(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd.MF_Unarmed_Walk_Fwd"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> WBwd(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Bwd.MF_Unarmed_Walk_Bwd"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> WLeft(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Left.MF_Unarmed_Walk_Left"));
+	static ConstructorHelpers::FObjectFinder<UAnimSequence> WRight(TEXT("/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Right.MF_Unarmed_Walk_Right"));
+	WalkFwd = WFwd.Object;
+	WalkBwd = WBwd.Object;
+	WalkLeft = WLeft.Object;
+	WalkRight = WRight.Object;
 	IdleAnim = Idle.Object;
 	JogFwd = Fwd.Object;
 	JogBwd = Bwd.Object;
@@ -77,6 +86,16 @@ void AFootballPlayerVisual::BeginPlay()
 	EnableUpperBodyPhysics();
 }
 
+void AFootballPlayerVisual::SetBodyScale(float Scale)
+{
+	Mesh->SetRelativeScale3D(FVector(Scale));
+}
+
+FVector AFootballPlayerVisual::GetHandLocation() const
+{
+	return Mesh->GetBoneLocation(HandR);
+}
+
 void AFootballPlayerVisual::SetTeam(bool bOffense)
 {
 	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
@@ -93,12 +112,14 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 {
 	FPhysicalAnimationData Data;
 	Data.bIsLocalSimulation = true;
-	Data.OrientationStrength = 1200.f;
-	Data.AngularVelocityStrength = 120.f;
+	Data.OrientationStrength = 5000.f;     // firm: the animation pose wins, physics adds give
+	Data.AngularVelocityStrength = 500.f;
 	Data.PositionStrength = 0.f;
 	Data.VelocityStrength = 0.f;
 	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(UpperBodyRoot, Data, false);
 	Mesh->SetAllBodiesBelowSimulatePhysics(UpperBodyRoot, true, false);
+	// Neck and head ride the animation: a simulated head bobbles.
+	Mesh->SetAllBodiesBelowSimulatePhysics(NeckBone, false, true);
 }
 
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
@@ -125,27 +146,42 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	LeanPivot->SetRelativeRotation(LeanQuat);
 
 	// Losing balance: the upper body's springs go soft.
-	PhysicalAnimation->SetStrengthMultiplyer(0.2f + 0.8f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
+	PhysicalAnimation->SetStrengthMultiplyer(0.45f + 0.55f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
 
 	PlayLocomotion(Pose);
 }
 
 void AFootballPlayerVisual::PlayLocomotion(const FFootballBodyPose& Pose)
 {
+	// Clip speeds at this mesh scale (m/s), so play rate keeps the feet planted.
+	constexpr float WalkClipSpeed = 1.7f * 1.1f;
+	constexpr float JogClipSpeed = 3.8f * 1.1f;
+
 	const FVector LocalVel = GetActorRotation().UnrotateVector(Pose.Velocity);
-	const float Speed = LocalVel.Size2D() / 100.f; // m/s
+	const float Speed = LocalVel.Size2D() / 100.f;
+
+	// Hysteresis so the clip doesn't flicker at the thresholds.
+	const bool bWasIdle = CurrentAnim == IdleAnim;
+	const bool bWasJog = CurrentAnim == JogFwd || CurrentAnim == JogBwd || CurrentAnim == JogLeft || CurrentAnim == JogRight;
+	const float IdleBelow = bWasIdle ? 0.35f : 0.2f;
+	const float JogAbove = bWasJog ? 2.0f : 2.4f;
+
 	UAnimSequence* Want = IdleAnim;
-	if (Speed > 0.5f)
+	float Rate = 1.f;
+	if (Speed > IdleBelow)
 	{
-		if (FMath::Abs(LocalVel.X) >= FMath::Abs(LocalVel.Y)) Want = LocalVel.X >= 0 ? JogFwd : JogBwd;
-		else Want = LocalVel.Y >= 0 ? JogRight : JogLeft;
+		const bool bJog = Speed > JogAbove;
+		const bool bForwardBack = FMath::Abs(LocalVel.X) >= FMath::Abs(LocalVel.Y);
+		if (bForwardBack) Want = LocalVel.X >= 0 ? (bJog ? JogFwd : WalkFwd) : (bJog ? JogBwd : WalkBwd);
+		else Want = LocalVel.Y >= 0 ? (bJog ? JogRight : WalkRight) : (bJog ? JogLeft : WalkLeft);
+		Rate = FMath::Clamp(Speed / (bJog ? JogClipSpeed : WalkClipSpeed), 0.4f, 2.4f);
 	}
 	if (Want && Want != CurrentAnim)
 	{
 		Mesh->PlayAnimation(Want, true);
 		CurrentAnim = Want;
 	}
-	Mesh->SetPlayRate(Want == IdleAnim ? 1.f : FMath::Clamp(Speed / 3.8f, 0.6f, 2.2f));
+	Mesh->SetPlayRate(Rate);
 }
 
 void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds)
@@ -159,15 +195,15 @@ void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, floa
 		const FVector Target = Chest + Right * (14.f * Side) - GetActorForwardVector() * 8.f;
 		const FVector HandPos = Mesh->GetBoneLocation(Hand);
 		const FVector HandVel = Mesh->GetPhysicsLinearVelocity(Hand);
-		const FVector Accel = (Target - HandPos) * 60.f - HandVel * 10.f; // spring toward the chest
-		Mesh->AddForce(Accel.GetClampedToMaxSize(4000.f), Hand, true);
+		const FVector Accel = (Target - HandPos) * 30.f - HandVel * 12.f; // gentle spring toward the chest
+		Mesh->AddForce(Accel.GetClampedToMaxSize(1500.f), Hand, true);
 	}
 }
 
 void AFootballPlayerVisual::Jolt(const FVector& Impulse)
 {
 	if (bRagdoll) return;
-	Mesh->AddImpulse(Impulse.GetClampedToMaxSize(600.f), ChestBone, true);
+	Mesh->AddImpulse(Impulse.GetClampedToMaxSize(120.f), ChestBone, true); // velocity change, cm/s
 }
 
 void AFootballPlayerVisual::StartRagdoll(const FVector& Push)

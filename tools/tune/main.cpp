@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "footballsim/drill.h"
+#include "footballsim/passplay.h"
 
 using namespace fsim;
 
@@ -94,19 +95,81 @@ RushStyle parse_style(const char* s)
 
 } // namespace
 
+// --passing: 7-on-7 pass plays, every concept against every coverage.
+int run_passing(int reps)
+{
+    struct Row {
+        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, pbu = 0, away = 0, ground = 0, td = 0;
+        double yards = 0, air = 0, ttt = 0, sep = 0;
+    };
+    auto add = [](Row& row, const PassReport& r) {
+        ++row.plays;
+        if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
+        ++row.att;
+        row.ttt += r.time_to_throw;
+        row.sep += r.separation;
+        if (r.outcome == PassOutcome::Complete) { ++row.comp; row.yards += r.yards; row.air += r.air_yards; }
+        if (r.outcome == PassOutcome::Interception) ++row.ints;
+        if (r.touchdown) ++row.td;
+        if (r.dropped) ++row.drops;
+        else if (r.broken_up) ++row.pbu;
+        else if (r.thrown_away) ++row.away;
+        else if (r.outcome == PassOutcome::Incomplete) ++row.ground;
+    };
+    auto print = [](const char* name, const Row& r) {
+        const double a = r.att ? r.att : 1;
+        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f | drop %4.1f%% pbu %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
+                    100 * r.comp / a, r.yards / a, 100 * r.ints / a, r.plays ? 100.0 * r.sacks / r.plays : 0, r.ttt / a, r.sep / a,
+                    100 * r.drops / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
+    };
+    const auto& book = playbook();
+    Row total, by_cov[3];
+    std::vector<Row> by_play(book.size());
+    for (int c = 0; c < int(book.size()); ++c) {
+        for (int cov = 0; cov < 3; ++cov) {
+            for (int i = 0; i < reps; ++i) {
+                PassSetup s;
+                s.play = c;
+                s.coverage = static_cast<Coverage>(cov);
+                s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
+                const PassReport r = PassPlay(s).run();
+                add(total, r);
+                add(by_cov[cov], r);
+                add(by_play[std::size_t(c)], r);
+            }
+        }
+    }
+    std::printf("7-on-7 passing, %d reps per play x coverage (all ratings 75-80)\n\n", reps);
+    std::printf("%-18s %6s %5s %6s %6s  %5s  %5s\n", "", "comp", "ypa", "int", "sack", "ttt", "sep");
+    print("ALL", total);
+    std::printf("\n");
+    for (int cov = 0; cov < 3; ++cov) print(to_string(static_cast<Coverage>(cov)), by_cov[cov]);
+    std::printf("\n");
+    for (std::size_t c = 0; c < book.size(); ++c) print(book[c].name, by_play[c]);
+    const double a = total.att ? total.att : 1;
+    std::printf("\nTargets (NFL-like, no pass rush): completion 60-70%% %s, yards/attempt 6.5-8.5 %s, interceptions 1.5-3.5%% %s\n",
+                (total.comp / a > 0.6 && total.comp / a < 0.7) ? "OK" : "OFF",
+                (total.yards / a > 6.5 && total.yards / a < 8.5) ? "OK" : "OFF",
+                (total.ints / a > 0.015 && total.ints / a < 0.035) ? "OK" : "OFF");
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     int reps = 400;
     const char* csv_path = nullptr;
     RushStyle style = RushStyle::Balanced;
     bool sweep = false;
+    bool passing = false;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--sweep")) sweep = true;
+        if (!std::strcmp(argv[i], "--passing")) passing = true;
         if (!std::strcmp(argv[i], "--reps") && i + 1 < argc) reps = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--csv") && i + 1 < argc) csv_path = argv[++i];
         else if (!std::strcmp(argv[i], "--style") && i + 1 < argc) style = parse_style(argv[++i]);
     }
 
+    if (passing) return run_passing(reps);
     if (sweep) {
         // One rating at a time: average tackle vs average edge, then raise a single attribute.
         struct Attr {
