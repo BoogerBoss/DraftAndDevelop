@@ -187,6 +187,32 @@ all-star game (8, low priority), setup screen (25).
 - **Stage 5–6:** load the **set history** (per-slot data: champions, awards, HoF, records, legends' career lines) + records / awards storage; generate current players' past stats under the fixed records. The history itself is produced once by an internal dev tool (the fast sim with era / expansion support, then hand curation) — that tool can be rough, it never ships. **Nice to have:** in-game "generate a new history".
 - **Later:** committee votes, expansion, relocation, crises, all-star game.
 
+## Pass 3 — final review and v1 scope (2026-11-16)
+### Leftovers
+| # | Item | Decision |
+|---|---|---|
+| T1 | Name collision check | Run 2026-11-16 (web search) → [research/name-collision-check.md](../research/name-collision-check.md); renames decided from it |
+| T2 | Locked cities | Keep: Toronto + the 15 largest US cities |
+| T3 | 26- / 28-team era lineups (1946–2019) | Decided when the history tool is built (stage 5–6) — only needed to produce the set history |
+| T4 | 35 alternate-city teams | After v1 |
+| T5 | Tiebreaker order | Pro-style; fixed when the standings code is written |
+| T6 | Weather edge size | Tuned in stage 3+ |
+
+### Version-1 scope
+| System | v1 | Later | Stage |
+|---|---|---|---|
+| Rules as data | Every rule the sim reads; **Classic pro and Modern pro presets**; editable values | College preset (nice to have) | 1 → |
+| League structure (2×4×4, 16 games, 12-team playoffs, tiebreakers) | Full | — | 4 (8-team subset) → 6 |
+| Calendar and phases | Full year order, sim to next decision | — | 4–5 |
+| Teams | **Default 32** (names, colours, stadiums, history lines) | Alternates + city swaps (needs the 35 extra teams) | 4–6 |
+| Logos | Two-colour placeholder SVGs (Claude) | Final art | 6 → 7 |
+| Climate and weather | Climate per city; weather affects traction / ball handling | — | 3 |
+| Travel fatigue | Simple travel tiers | Leaving early, east / west time-zone detail | 6 |
+| Stadiums, market size | Basic profile data | Stadium projects | 4 |
+| Set history 1946–2026 | Champions, awards, HoF, records, legends — made once with the internal tool | Generate a new history (nice to have) | 5–6 |
+| New-league setup | Pick a team, main rules, business layer setting | Advanced editing (God Mode) | 6 |
+| Rebrand, expansion, relocation, committee votes, crises, all-star game | — | Later | — |
+
 ## Pass 2 — part 1a (done 2026-11-15)
 Re-review of 1–25: all kept. Added two rule settings (hash-mark width, down by contact) and the College
 preset (nice to have). Open questions answered:
