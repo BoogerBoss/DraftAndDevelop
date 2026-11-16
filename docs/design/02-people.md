@@ -239,7 +239,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 
 | # | Item | Decision |
 |---|---|---|
-| F1 | Ratings by % scouted | **0–25%:** only the few letter grades the scout has picked up, "?" elsewhere — no overall verdict, no archetype. **25–50%:** adds an **overall word verdict** (for prospects in draft terms: Day 1 / Day 2 / Day 3 / Priority free agent) with the **same confidence colour** as the letters. Display differs by who you're scouting: **Draft prospects:** a letter grade **F to A+ per rating** (**"?" at low %**, more grades appearing as % rises), plus high-level **F to A** grades for athleticism, technical and mental. **Every letter carries a confidence**, shown by colour (red = low → green = high, with a non-colour marker too for accessibility). The confidence is the scout's own: a poor scout can be **confidently wrong**, so a green grade is only as trustworthy as the scout behind it. **Pros:** high-level letter grades for athleticism, technical and mental, plus **number bands for the actual ratings** — **"???" for many ratings at low %**, with more ratings appearing and bands tightening as % rises. Own veterans exact after ~half a season |
+| F1 | Ratings by % scouted | **0–25%:** only the few letter grades the scout has picked up, "?" elsewhere — no overall verdict, no archetype. **25–50%:** adds an **overall word verdict** (for prospects in draft terms: Day 1 / Day 2 / Day 3 / Priority free agent) — **no confidence colour on the verdict; its vagueness does that job.** **The verdict hones in as % rises:** e.g. 25–50% "Day 3" → 50–75% "4th–5th round" → 75%+ "Late 4th". Display differs by who you're scouting: **Draft prospects:** a letter grade **F to A+ per rating** — **many "?" at low %; with each % tier more letters appear and confidence rises**, plus high-level **F to A** grades for athleticism, technical and mental. **Every letter carries a confidence**, shown by colour (red = low → green = high, with a non-colour marker too for accessibility). The confidence is the scout's own: a poor scout can be **confidently wrong**, so a green grade is only as trustworthy as the scout behind it. **Pros:** an **overall verdict in role terms** (Backup / Starter / Pro Bowl…), narrowing the same way as the draft verdict; high-level letter grades for athleticism, technical and mental, plus **number bands for the actual ratings** — **"???" for many ratings at low %**, with more ratings appearing and bands tightening as % rises. Own veterans exact after ~half a season |
 | F2 | Measurables | **Exact per measurement, but measurements vary** between the combine, pro day and private workouts — a different number can be **concerning, misleading or affirm** a rating. Combine / pro days are seen by everyone, private workouts only by you |
 | F3 | Stats / production | Always exact (public) — and misleading (weak opposition, easy schemes) |
 | F4 | Potential | **A number band, and a wide one.** Unscouted prospects start at **1–99**; scouting narrows it. **Rookies and young players have a cap on how tight it can get** — a first-round rookie scouted 50 times may still be 75–99. The cap loosens with age and NFL snaps |
@@ -249,7 +249,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 | F9 | Prospect profile | Shows the **visible profile** of his hidden prospect type (Traits-based · Production-based · Polished · Project), plus **your staff's projected draft range** and **where he'd fit on your depth chart**, shown **against the public mock-draft range**. Scouts can mislabel; the exact type only appears in hindsight |
 | F10 | Flags | Injury (medicals; severity fogged) · Character (interviews / background) · Legacy (public) |
 | F11 | Whose numbers | Default: scouting director's consensus; each scout's own report one click away (name, confidence, track record); disagreements flagged |
-| F12 | Own players: **player reports** | Your own players are reviewed by **their position coach, that side of the ball's coordinator and the head coach** together. They produce **player reports** — the same format as prospect reports, for players on your team. Better coaches = tighter, truer reads |
+| F12 | Own players: **practice reports** | Your own players get **practice reports** (same format as prospect reports), written by **that side's coordinator and the position coach**; the **head coach's ability also influences** their accuracy. Better coaches = tighter, truer reads |
 
 **Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
 (Poor / Average / Good / Great / Elite). **Agreed 2026-11-16:**
@@ -258,10 +258,10 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
   concentration / learning / consistency) · potential (potential band **and peak / regression timing** — the whole career arc,
   so pro scouts need it too for aging veterans) · character (personality, leadership, adaptability, dirtiness).
 - **Also:** coverage speed (how fast % scouted rises) and position expertise (1–2 groups).
-- **Bias:** every scout has one, **small**, and it **only affects the overall grade** he gives a player.
+- **Bias:** every scout has one, **small**, and it **only affects his overall grades** — the round / draft recommendation (or role verdict for pros) and the athleticism / technical / mental letters. **Bias design: pass 3.**
 - **Injuries:** scouts can report a player's **injury history**; **injury proneness / severity /
   healing are judged by the medical team** (combine medicals, FA physicals).
-**One scout pool** (no regions): you assign each scout to **pro or college** scouting. Skills decide the best fit
+**One scout pool to hire from** (no regions); each scout is **hired into a pro scout or college scout role** on your team. Skills decide the best fit
 (e.g. weak at projecting potential → pro scout on veteran free agents; strong → college scout).
 
 ## Pass 2 — part 2b: development and personality (done 2026-11-16; mentors and personality archetypes → pass 3)
@@ -350,6 +350,27 @@ Exact caps tuned later and checked by the stat sanity tests (Topic 8 #10).
 ### Personality archetypes (derived labels — review in pass 3)
 Captain, Professional, Grinder, Competitor, Mentor, Mercenary, Diva, Hothead, Free spirit, Coaster,
 Locker-room cancer.
+
+## Pass 2 — part 2c: staff, early negotiation, open questions, Dynasty Heat, legacy (in progress, 2026-11-16)
+
+### Staff roles (below you, the President of Football Operations)
+| Area | Role | What they do |
+|---|---|---|
+| Front office | **GM** | Your number two: runs whatever you delegate (Topic 8 delegation), advises, and **handles cap management** (contract structures, cap projections, finding room) |
+| | **Assistant GM** | Backup; **assists with all GM activities**, so his unique skills can cover the GM's weak spots; can be promoted |
+| | **Director of player personnel** | **All scouts report to him** (no separate college / pro scouting directors); produces the consensus board (F11) |
+| | College scouts, Pro scouts | Hired from one pool into either role |
+| Coaching | Head coach | Game management, staff culture, personality influence on players; hires assistants if delegated |
+| | Offensive, defensive, special teams coordinators | Scheme and play-calling (#22); practice reports for their side |
+| | Position coaches (8) | QB, RB (incl. FB), WR, TE, OL, DL (incl. Edge), LB, DB — development, proficiency gains, practice reports |
+| | Quality control coaches | Entry level; grow into position coaches (#21 career ladder) |
+| Health | **Team doctor** (stands for the whole medical staff) | Judges injury proneness / severity / healing; rehab |
+| | Strength and conditioning coach | Fatigue recovery, physical development, slowing physical decline, injury prevention |
+| | Director of player development | _Under discussion_ |
+| Later | Analytics department | Later |
+
+Each role's skill ratings (1–10): pass 3. Business staff: Topic 6.
+Early negotiation (E1–E5), open questions, Dynasty Heat and legacy traits: proposed, awaiting Rob.
 
 ## For pass 2
 - Full rating list (with pass 3), hidden ratings list, overall weights.
