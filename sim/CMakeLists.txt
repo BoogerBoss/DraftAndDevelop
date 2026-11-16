@@ -8,11 +8,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # The sim library: pure C++, no Unreal. Keep it that way.
 add_library(footballsim
     src/version.cpp
+    src/world.cpp
 )
 target_include_directories(footballsim PUBLIC include)
 
 if(MSVC)
-    target_compile_options(footballsim PRIVATE /W4 /permissive- /utf-8)
+    target_compile_options(footballsim PRIVATE /W4 /permissive- /utf-8 /fp:precise)
 else()
     target_compile_options(footballsim PRIVATE -Wall -Wextra -Wpedantic)
 endif()
@@ -34,6 +35,11 @@ if(FOOTBALLSIM_BUILD_TESTS)
     add_executable(footballsim_tests
         tests/main.cpp
         tests/test_version.cpp
+        tests/test_vec.cpp
+        tests/test_rng.cpp
+        tests/test_input.cpp
+        tests/test_world.cpp
+        tests/test_determinism.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
     if(MSVC)

@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "footballsim/scalar.h"
 #include "footballsim/version.h"
 
 TEST_CASE("sim reports its version")
@@ -12,4 +13,5 @@ TEST_CASE("sim reports its version")
 TEST_CASE("sim ticks at a fixed 60 Hz")
 {
     CHECK(fsim::kTicksPerSecond == 60);
+    CHECK(fsim::kTickDt == doctest::Approx(1.0 / 60.0));
 }
