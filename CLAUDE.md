@@ -34,25 +34,37 @@ docs/              HANDOFF.md, design notes, tuning reports
 sim/               pure C++20 sim (CMake): include/, src/, tests/ (doctest)
 tools/debugview/   2D debug viewer (raylib) — M3
 tools/tune/        headless tuning runner — M4
-unreal/Football/   Football.uproject, Source/, Content/, Scripts/ (editor Python)
+unreal/Football/   Football.uproject, Source/ (game module + sim sources), Content/, Scripts/
 football-helmet/   helmet source art (Fab), prep script, ue_ready FBX
 ```
 
 ## Commands
 
-Sim (from repo root, PowerShell or Git Bash):
+Everything outside Unreal (sim, tests, debug view, tuner) from the repo root:
 ```
-cmake -S sim -B build/sim
-cmake --build build/sim --config Debug
-ctest --test-dir build/sim -C Debug --output-on-failure
+cmake -S . -B build/all -G "Visual Studio 17 2022" -A x64
+cmake --build build/all --config Release
+build/all/sim/Release/footballsim_tests.exe
+build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
+build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 ```
+Third-party code (doctest, raylib) comes in via CMake FetchContent as release archives (git
+clones of raylib stalled here). Debug view checks without a human:
+`debugview.exe --scenario N --frames N [--replay] --shot file.png` (exit code 2 = replay mismatch).
 
-Unreal (engine at `E:\Unreal Engine\UE_5.8`):
+Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding blocks builds):
 ```
 "E:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="E:\football\unreal\Football\Football.uproject" -WaitMutex
 ```
-Editor Python scripts run headless with
-`UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
+- The game module compiles `sim/src/*.cpp` directly (list them in `Source/Football/SimSources.cpp`;
+  a separate plugin module would need DLL exports on every sim symbol).
+- Characters use the engine's mannequin pack (`Content/Characters/Mannequins`) until the final
+  character source is chosen.
+- The drill runs in any map via `AFootballDrillGameMode` (global default game mode); screenshot
+  check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
+  -FootballShot=<abs path.png> -FootballShotTime=3`.
+- Gameplay camera sits behind the quarterback; stick input is camera-relative.
+- Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 
 ## Tools on this machine
 
