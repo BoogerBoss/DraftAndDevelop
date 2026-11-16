@@ -7,16 +7,30 @@
 namespace fsim {
 
 using BodyId = std::uint16_t;
+inline constexpr BodyId kNoBody = 0xffff;
 
 enum class Side : std::uint8_t { Offense, Defense };
 
-// Physical traits of a body. In M2 these are derived from ratings (strength, footwork, ...).
+enum class Posture : std::uint8_t {
+    Upright,
+    Stumbling, // balance low: drive force cut until it recovers
+    Fallen,    // on the ground: no drive, immovable obstacle, gets up after get_up_time
+};
+
+// Physical traits of a body (HANDOFF section 5.1). Later these are derived from ratings:
+// strength -> max_drive_force, footwork x surface -> traction, technique -> pad_level,
+// balance -> base_width.
 struct BodyParams {
-    Scalar mass = 100;          // kg
-    Scalar radius = Scalar(0.35); // m
-    Scalar max_speed = Scalar(7.5);   // m/s, jogging/cruising
-    Scalar sprint_speed = Scalar(9.0); // m/s, with sprint held
-    Scalar max_accel = Scalar(6.0);    // m/s^2
+    Scalar mass = 100;                  // kg
+    Scalar radius = Scalar(0.35);       // m
+    Scalar max_speed = Scalar(7.5);     // m/s, cruising
+    Scalar sprint_speed = Scalar(9.0);  // m/s, with sprint held
+    Scalar max_drive_force = 650;       // N, strongest push/accel force the legs can make
+    Scalar traction = Scalar(0.8);      // friction coefficient mu: caps ground force at mu*m*g
+    Scalar pad_level = Scalar(0.5);     // 0 = low (best leverage) .. 1 = high (worst)
+    Scalar base_width = 1;              // balance: scales the force needed to unbalance
+    Scalar turn_rate = 12;              // rad/s
+    Scalar get_up_time = Scalar(1.5);   // s on the ground after a fall
 };
 
 // One player on the field: a 2D body. Position and velocity are on the field plane;
@@ -28,6 +42,16 @@ struct Body {
     Vec2 pos;
     Vec2 vel;
     Vec2 facing{1, 0};
+
+    Posture posture = Posture::Upright;
+    Scalar stability = 1;            // balance reserve, 0..1
+    std::uint32_t fallen_ticks = 0;  // ticks spent on the ground
+
+    // Forces from the last tick (state, so presentation and the debug view can show them).
+    Vec2 drive_force;     // what the legs pushed with
+    Vec2 external_force;  // links + contacts acting on this body
+
+    bool is_down() const { return posture == Posture::Fallen; }
 };
 
 } // namespace fsim

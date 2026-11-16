@@ -6,6 +6,7 @@
 
 #include "footballsim/body.h"
 #include "footballsim/input.h"
+#include "footballsim/link.h"
 #include "footballsim/rng.h"
 
 namespace fsim {
@@ -16,8 +17,29 @@ struct BodyInput {
     Input input;
 };
 
+enum class EventType : std::uint8_t {
+    Stumbled,
+    Recovered,
+    Fell,
+    GotUp,
+    LinkBroken,   // pulled apart past its break force (a shed)
+    LinkReleased, // removed because one side went down
+};
+
+// Something that happened during a tick, for presentation, stats and tests.
+struct Event {
+    EventType type = EventType::Stumbled;
+    std::uint64_t tick = 0;
+    BodyId body = kNoBody;
+    BodyId other = kNoBody;
+    LinkId link = kNoLink;
+};
+
 // The game's source of truth. Advances in fixed 1/60 s ticks; everything that matters is
 // decided here. Same seed + same per-tick inputs => same state hash.
+//
+// Each tick: link forces -> drive forces (traction/strength limited) -> move -> resolve contacts
+// -> facing -> balance (stumble/fall/get up).
 class World {
 public:
     explicit World(std::uint64_t seed);
@@ -25,6 +47,14 @@ public:
     // Adds a body and returns its id. Ids are assigned 0, 1, 2, ... and bodies are stored in id
     // order, so iteration order is always stable.
     BodyId add_body(Side side, const BodyParams& params, Vec2 pos, Vec2 facing = {1, 0});
+
+    // Lock hands between two upright bodies. Returns kNoLink if either id is invalid, they are
+    // the same body, or one of them is down.
+    LinkId add_link(BodyId a, BodyId b, const LinkParams& params = {});
+    bool remove_link(LinkId id);
+
+    // Put a body on the ground now (e.g. a tackle the sim decided).
+    void knock_down(BodyId id);
 
     // Advance one tick. Bodies with no entry in `inputs` get a neutral input. If a body appears
     // more than once, the last entry wins. Entries for unknown ids are ignored.
@@ -36,6 +66,11 @@ public:
 
     const std::vector<Body>& bodies() const { return bodies_; }
     const Body& body(BodyId id) const { return bodies_.at(id); }
+    const std::vector<Link>& links() const { return links_; }
+    const Link* find_link(LinkId id) const;
+
+    // Events from the most recent step (and knock_down calls since).
+    const std::vector<Event>& events() const { return events_; }
 
     // The game's one RNG. Anything random in the sim draws from here, in a stable order.
     Pcg32& rng() { return rng_; }
@@ -44,13 +79,27 @@ public:
     std::uint64_t state_hash() const;
 
 private:
-    void move_body(Body& b, const Input& in);
+    void apply_link_forces();
+    void drive_and_move();
+    void resolve_contacts();
+    void resolve_contact(Body& a, Body& b);
+    void update_facing();
+    void update_balance_and_posture();
+    void release_links_of_fallen();
+    void fall(Body& b);
 
     std::uint64_t seed_;
     std::uint64_t tick_ = 0;
     Pcg32 rng_;
     std::vector<Body> bodies_;
-    std::vector<Input> frame_inputs_; // scratch, indexed by body id
+    std::vector<Link> links_; // kept in id order
+    LinkId next_link_id_ = 0;
+    std::vector<Event> events_;
+
+    // Per-tick scratch, indexed by body id.
+    std::vector<Input> frame_inputs_;
+    std::vector<Vec2> link_force_;
+    std::vector<Vec2> contact_force_;
 };
 
 } // namespace fsim

@@ -20,6 +20,8 @@ constexpr Scalar yards(Scalar y) { return y * kMetresPerYard; }
 
 inline Scalar sqrt(Scalar v) { return std::sqrt(v); }
 inline Scalar abs(Scalar v) { return std::fabs(v); }
+inline Scalar cos(Scalar v) { return std::cos(v); }
+inline Scalar sin(Scalar v) { return std::sin(v); }
 
 constexpr Scalar clamp(Scalar v, Scalar lo, Scalar hi) { return v < lo ? lo : (v > hi ? hi : v); }
 constexpr Scalar min(Scalar a, Scalar b) { return a < b ? a : b; }

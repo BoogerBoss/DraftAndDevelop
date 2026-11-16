@@ -47,6 +47,8 @@ std::uint64_t run_game(const RunOptions& o)
         const Scalar x = side == Side::Offense ? yards(-1) : yards(1);
         w.add_body(side, p, Vec2{x, yards(i % 11) - yards(5)});
     }
+    // Five pairs locked up in hands, so links, contacts, falls and get-ups all get exercised.
+    for (BodyId i = 0; i < 5; ++i) w.add_link(i, static_cast<BodyId>(i + 11));
     const auto frames = make_inputs(o, 22);
     for (const auto& f : frames) {
         w.step(f);

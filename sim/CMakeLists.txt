@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # The sim library: pure C++, no Unreal. Keep it that way.
 add_library(footballsim
     src/version.cpp
+    src/physics.cpp
     src/world.cpp
 )
 target_include_directories(footballsim PUBLIC include)
@@ -39,6 +40,9 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_rng.cpp
         tests/test_input.cpp
         tests/test_world.cpp
+        tests/test_contacts.cpp
+        tests/test_links.cpp
+        tests/test_balance.cpp
         tests/test_determinism.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)

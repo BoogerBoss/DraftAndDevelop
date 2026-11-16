@@ -1,8 +1,32 @@
 #include "footballsim/world.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "footballsim/hash.h"
+#include "footballsim/physics.h"
 
 namespace fsim {
+
+namespace {
+
+Scalar inverse_mass(const Body& b)
+{
+    // Bodies on the ground are obstacles: other bodies bounce off them, they don't get shoved.
+    return b.is_down() ? Scalar(0) : Scalar(1) / b.params.mass;
+}
+
+// Rotate `facing` toward `desired` (both unit vectors) by at most `max_step` radians.
+Vec2 turn_toward(Vec2 facing, Vec2 desired, Scalar max_step)
+{
+    const Scalar c = cos(max_step);
+    if (dot(facing, desired) >= c) return desired;
+    const Scalar s = cross(facing, desired) >= 0 ? sin(max_step) : -sin(max_step);
+    const Vec2 turned{facing.x * c - facing.y * s, facing.x * s + facing.y * c};
+    return normalized_or(turned, facing);
+}
+
+} // namespace
 
 World::World(std::uint64_t seed) : seed_(seed), rng_(seed) {}
 
@@ -18,31 +42,213 @@ BodyId World::add_body(Side side, const BodyParams& params, Vec2 pos, Vec2 facin
     return b.id;
 }
 
+LinkId World::add_link(BodyId a, BodyId b, const LinkParams& params)
+{
+    if (a == b || a >= bodies_.size() || b >= bodies_.size()) return kNoLink;
+    if (bodies_[a].is_down() || bodies_[b].is_down()) return kNoLink;
+    Link l;
+    l.id = next_link_id_++;
+    l.a = std::min(a, b);
+    l.b = std::max(a, b);
+    l.params = params;
+    links_.push_back(l);
+    return l.id;
+}
+
+bool World::remove_link(LinkId id)
+{
+    const auto it = std::find_if(links_.begin(), links_.end(), [id](const Link& l) { return l.id == id; });
+    if (it == links_.end()) return false;
+    links_.erase(it);
+    return true;
+}
+
+const Link* World::find_link(LinkId id) const
+{
+    const auto it = std::find_if(links_.begin(), links_.end(), [id](const Link& l) { return l.id == id; });
+    return it == links_.end() ? nullptr : &*it;
+}
+
+void World::knock_down(BodyId id)
+{
+    if (id >= bodies_.size() || bodies_[id].is_down()) return;
+    fall(bodies_[id]);
+    release_links_of_fallen();
+}
+
+void World::fall(Body& b)
+{
+    b.posture = Posture::Fallen;
+    b.stability = 0;
+    b.fallen_ticks = 0;
+    b.vel = {};
+    events_.push_back({EventType::Fell, tick_, b.id});
+}
+
 void World::step(std::span<const BodyInput> inputs)
 {
-    frame_inputs_.assign(bodies_.size(), Input{});
+    events_.clear();
+    const std::size_t n = bodies_.size();
+    frame_inputs_.assign(n, Input{});
     for (const BodyInput& bi : inputs) {
-        if (bi.id < frame_inputs_.size()) frame_inputs_[bi.id] = bi.input;
+        if (bi.id < n) frame_inputs_[bi.id] = bi.input;
     }
+    link_force_.assign(n, Vec2{});
+    contact_force_.assign(n, Vec2{});
 
-    for (Body& b : bodies_) move_body(b, frame_inputs_[b.id]);
+    apply_link_forces();
+    drive_and_move();
+    resolve_contacts();
+    update_facing();
+    update_balance_and_posture();
+    release_links_of_fallen();
 
     ++tick_;
 }
 
-// M1 movement: the stick sets a target velocity; the body accelerates toward it, limited by
-// max_accel. M2 replaces this with drive forces, traction and collisions.
-void World::move_body(Body& b, const Input& in)
+// Spring-damper along the line between the two centres. Pulling past break_force tears the
+// hands free.
+void World::apply_link_forces()
 {
-    const Scalar top = in.held(kButtonSprint) ? b.params.sprint_speed : b.params.max_speed;
-    const Vec2 target_vel = in.move() * top;
+    for (auto it = links_.begin(); it != links_.end();) {
+        const Body& a = bodies_[it->a];
+        const Body& b = bodies_[it->b];
+        const Vec2 d = b.pos - a.pos;
+        const Vec2 axis = normalized_or(d, Vec2(1, 0));
+        const Scalar stretch = length(d) - it->params.rest_length;
+        const Scalar f = it->params.stiffness * stretch + it->params.damping * dot(b.vel - a.vel, axis);
+        it->tension = f;
+        if (f > it->params.break_force) {
+            events_.push_back({EventType::LinkBroken, tick_, it->a, it->b, it->id});
+            it = links_.erase(it);
+            continue;
+        }
+        link_force_[a.id] += axis * f;
+        link_force_[b.id] -= axis * f;
+        ++it;
+    }
+}
 
-    const Vec2 dv = clamp_length(target_vel - b.vel, b.params.max_accel * kTickDt);
-    b.vel += dv;
-    b.pos += b.vel * kTickDt;
+// The stick sets a target velocity. The legs push to reach it, also bracing against the hands
+// on them, but only as hard as strength x leverage and traction allow.
+void World::drive_and_move()
+{
+    for (Body& b : bodies_) {
+        if (b.is_down()) {
+            b.vel = {};
+            b.drive_force = {};
+            continue;
+        }
+        const Input& in = frame_inputs_[b.id];
+        const Scalar top = in.held(kButtonSprint) ? b.params.sprint_speed : b.params.max_speed;
+        const Vec2 target_vel = in.move() * top;
+        const Vec2 ext = link_force_[b.id];
 
-    // Face the way you are moving (M1). Backpedal/shuffle facing comes with the move set.
-    if (length_sq(b.vel) > Scalar(0.25) * Scalar(0.25)) b.facing = normalized_or(b.vel, b.facing);
+        const Vec2 wanted = (target_vel - b.vel) * (b.params.mass / kTickDt) - ext;
+        b.drive_force = clamp_length(wanted, max_drive_force(b));
+        b.vel += (b.drive_force + ext) * (kTickDt / b.params.mass);
+        b.pos += b.vel * kTickDt;
+    }
+}
+
+void World::resolve_contacts()
+{
+    const std::size_t n = bodies_.size();
+    for (int iter = 0; iter < kContactIterations; ++iter) {
+        for (std::size_t i = 0; i < n; ++i) {
+            for (std::size_t j = i + 1; j < n; ++j) resolve_contact(bodies_[i], bodies_[j]);
+        }
+    }
+}
+
+// Inelastic contact between two discs: cancel the closing speed with an impulse, then push
+// them apart so they don't overlap. The impulse becomes a contact force for the balance check.
+void World::resolve_contact(Body& a, Body& b)
+{
+    const Scalar ia = inverse_mass(a);
+    const Scalar ib = inverse_mass(b);
+    if (ia + ib <= 0) return;
+
+    const Vec2 d = b.pos - a.pos;
+    const Scalar r = a.params.radius + b.params.radius;
+    const Scalar dist_sq = length_sq(d);
+    if (dist_sq >= r * r) return;
+
+    const Scalar dist = sqrt(dist_sq);
+    const Vec2 normal = dist > Scalar(1e-9) ? d / dist : Vec2(1, 0);
+
+    const Scalar closing = dot(b.vel - a.vel, normal);
+    if (closing < 0) {
+        const Vec2 impulse = normal * (-closing / (ia + ib));
+        a.vel -= impulse * ia;
+        b.vel += impulse * ib;
+        contact_force_[a.id] -= impulse / kTickDt;
+        contact_force_[b.id] += impulse / kTickDt;
+    }
+
+    const Scalar overlap = r - dist;
+    if (overlap > kContactSlop) {
+        const Vec2 correction = normal * ((overlap - kContactSlop) * kContactCorrection / (ia + ib));
+        a.pos -= correction * ia;
+        b.pos += correction * ib;
+    }
+}
+
+// Engaged players square up to the man in their hands; otherwise face the way you move.
+// Turning is rate-limited.
+void World::update_facing()
+{
+    std::vector<BodyId> partner(bodies_.size(), kNoBody);
+    for (const Link& l : links_) {
+        if (partner[l.a] == kNoBody) partner[l.a] = l.b;
+        if (partner[l.b] == kNoBody) partner[l.b] = l.a;
+    }
+    for (Body& b : bodies_) {
+        if (b.is_down()) continue;
+        Vec2 desired = b.facing;
+        if (partner[b.id] != kNoBody) {
+            desired = normalized_or(bodies_[partner[b.id]].pos - b.pos, b.facing);
+        } else if (length_sq(b.vel) > Scalar(0.25) * Scalar(0.25)) {
+            desired = normalized_or(b.vel, b.facing);
+        }
+        b.facing = turn_toward(b.facing, desired, b.params.turn_rate * kTickDt);
+    }
+}
+
+void World::update_balance_and_posture()
+{
+    for (Body& b : bodies_) {
+        b.external_force = link_force_[b.id] + contact_force_[b.id];
+
+        if (b.is_down()) {
+            const auto get_up_ticks = static_cast<std::uint32_t>(
+                std::lround(b.params.get_up_time * static_cast<Scalar>(kTicksPerSecond)));
+            if (++b.fallen_ticks >= get_up_ticks) {
+                b.posture = Posture::Upright;
+                b.stability = kGetUpStability;
+                b.fallen_ticks = 0;
+                events_.push_back({EventType::GotUp, tick_, b.id});
+            }
+            continue;
+        }
+
+        const BalanceChange c = update_balance(b, b.external_force);
+        if (c.stumbled) events_.push_back({EventType::Stumbled, tick_, b.id});
+        if (c.recovered) events_.push_back({EventType::Recovered, tick_, b.id});
+        if (c.fell) events_.push_back({EventType::Fell, tick_, b.id});
+    }
+}
+
+void World::release_links_of_fallen()
+{
+    for (auto it = links_.begin(); it != links_.end();) {
+        if (bodies_[it->a].is_down() || bodies_[it->b].is_down()) {
+            events_.push_back({EventType::LinkReleased, tick_, it->a, it->b, it->id});
+            it = links_.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 std::uint64_t World::state_hash() const
@@ -56,14 +262,31 @@ std::uint64_t World::state_hash() const
     for (const Body& b : bodies_) {
         h.add_u16(b.id);
         h.add_u8(static_cast<std::uint8_t>(b.side));
-        h.add(b.params.mass);
-        h.add(b.params.radius);
-        h.add(b.params.max_speed);
-        h.add(b.params.sprint_speed);
-        h.add(b.params.max_accel);
+        const BodyParams& p = b.params;
+        for (Scalar v : {p.mass, p.radius, p.max_speed, p.sprint_speed, p.max_drive_force, p.traction,
+                         p.pad_level, p.base_width, p.turn_rate, p.get_up_time}) {
+            h.add(v);
+        }
         h.add(b.pos);
         h.add(b.vel);
         h.add(b.facing);
+        h.add_u8(static_cast<std::uint8_t>(b.posture));
+        h.add(b.stability);
+        h.add_u32(b.fallen_ticks);
+        h.add(b.drive_force);
+        h.add(b.external_force);
+    }
+    h.add_u32(next_link_id_);
+    h.add_u32(static_cast<std::uint32_t>(links_.size()));
+    for (const Link& l : links_) {
+        h.add_u32(l.id);
+        h.add_u16(l.a);
+        h.add_u16(l.b);
+        h.add(l.params.rest_length);
+        h.add(l.params.stiffness);
+        h.add(l.params.damping);
+        h.add(l.params.break_force);
+        h.add(l.tension);
     }
     return h.value();
 }
