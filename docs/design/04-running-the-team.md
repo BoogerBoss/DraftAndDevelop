@@ -1,7 +1,7 @@
 # Topic 4 — Running the Team (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
-and pass 3 (final review, details, tweaks) to come. First needed: stage 2 (injuries / fatigue in the sim),
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(P1–P7). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 2 (injuries / fatigue in the sim),
 stage 3 (schemes, game plan), stage 4–6 (the rest).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--pass-1-done)._
 
@@ -86,6 +86,23 @@ report with player reactions (17a), travel fatigue (22).
 - **Stage 4–5:** weekly calendar with practice days, practice effects on development / fatigue / fog,
   injury report, individual training, offseason programme.
 - **Stage 6:** facilities, travel fatigue, career health pool.
+
+## Pass 2 (done 2026-11-16)
+Answered by Topic 2 pass 2: #1 / #7 positional fit and retraining → **position proficiency per role**
+(schemes choose which **roles** they use); #10 → Topic 2 development model; #20 → team doctor, head
+athletic trainer, physios.
+
+| # | Item | Decision |
+|---|---|---|
+| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — the only day that grows contact skills: tackling, blocking, shedding; highest fatigue / injury risk) · Conditioning (stamina, recovery). **Note: a "sharpness" penalty for not practising in shells or full pads at all** (detail later) |
+| P1b | Intensity and focus | Intensity Light / Normal / High; focus: opponent prep (install quality → Sunday execution), development, situational (red zone, two-minute, 3rd down), or one position group. Typical week: Mon recovery, Tue day off, Wed full pads / shells, Thu shells, Fri walkthrough, Sat walkthrough + travel |
+| P1c | Practice limits | Rules data (Topic 1), pro style (e.g. cap on in-season full-pads days, camp rules). Full pads do grow contact skills at an injury cost |
+| P2 | Offseason programme | Phases: voluntary workouts (veterans may skip), mandatory minicamp, summer on their own. Focus: strength / bulk, speed / agility, technique, film / mental, weight targets, rehab. At the facility (supervised, coaches) or on his own. Adherence: work ethic, professionalism, coachability. Quality: S&C coach, position coach (facility only), facilities |
+| P3 | Injury report | **One official report a week, on Wednesday** (not daily — too tedious): each listed player's status and game outlook (Out / Doubtful / Questionable). League fines if caught misleading; AI teams bend theirs too, so opponents' reports can't be fully trusted. Player reactions as in #17a. _(Replaces the Wed / Thu / Fri format in #17a.)_ |
+| P4 | Coach traits | Each coach has 1–2 traits on top of his 1–20 skills (e.g. QB whisperer, Technician, Teacher, Motivator, Taskmaster, Player's coach, Scheme guru, Evaluator). **Full list TBD (pass 3)** |
+| P5 | Travel fatigue | Uses Topic 1 travel tiers: fatigue at kickoff, small performance dip, a little season wear. Reduced by the director of team operations, leaving a day early (costs a practice day), a bye after Europe. East-bound is harder than west-bound |
+| P6 | Seasonal fog band numbers ⚙ pass 3 | Starting width e.g. rookies ±10, 2–4 yrs ±6, 5+ yrs ±4, narrower with time on your team; shrinks weekly with practice / games, faster with better coaches; exact at 5+ yrs in league and ~half a season watched |
+| P7 | Game plan and tendencies | **Yes:** opponents scout what you actually do. Run the same game plan, or call the same play ~80% of the time, and other teams pick up on it — **especially week-over-week consistent tendencies**. A reason to break your own tendencies |
 
 ## For pass 2
 - Practice day types (off, walkthrough, shells, full pads…), intensity and focus options, effects.

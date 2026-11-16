@@ -1,7 +1,8 @@
 # Topic 3 — Building the Roster (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
-and pass 3 (final review, details, tweaks) to come. First needed: stage 4–6.
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(R1–R15). Numbers / formulas (cap amounts, minimums, comp formula, AI GM philosophies, incentive types)
+are pass 3. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4–6.
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass-1-done)._
 
 ## Principles
@@ -22,7 +23,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass
 | 1 | Roster sizes | Set by rules preset; default 53 roster / 46 game-day actives / practice squad ~10–16 incl. some veterans. **Pass 2: explore a restricted vs unrestricted practice squad** |
 | 2 | Depth chart | By position + formation sub packages (nickel, dime, goal line, short yardage); auto-filled by staff, every slot overridable |
 | 3 | IR, cuts, waivers, deadlines | Keep, pro style (waiver order by standings, cut-down deadlines, IR return designations) |
-| 4 | Roster role tags + public designations | **Keep role tags** (Bridge QB, QB of the future, Mentor, Day 1 starter) — feed promises and morale. **New: public team designations** you set and the whole league can see — e.g. **For sale / Not for sale / Future starter / Cornerstone**. They change how AI GMs approach the player: *For sale* → more offers but lower; *Future starter* → fewer offers, but the ones that come are what they judge a fair price given your label. Exact list and effects in pass 2 |
+| 4 | Roster role tags + public designations | _Pass 2: merged into one tags list, always public — see R2._ **Keep role tags** (Bridge QB, QB of the future, Mentor, Day 1 starter) — feed promises and morale. **New: public team designations** you set and the whole league can see — e.g. **For sale / Not for sale / Future starter / Cornerstone**. They change how AI GMs approach the player: *For sale* → more offers but lower; *Future starter* → fewer offers, but the ones that come are what they judge a fair price given your label. Exact list and effects in pass 2 |
 | 5 | Playing time | Judged by snap count, not depth-chart slot |
 | 6 | Fringe development | Practice-squad reps now; development league later (possible international tie-in) |
 | 7 | Preseason self-scouting | Keep. **How much fog clears is based on a blend of snaps played and performance** (and other factors TBD), not just "played in preseason" |
@@ -31,7 +32,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass
 | # | Item | Decision |
 |---|---|---|
 | 8 | Fog model | Ratings shown as ranges that narrow with exposure; per-team knowledge by region. **Range behaviour must be tailored to many scenarios** (age, position, region, scout quality, time on team, etc.) — **pass 2**. Agreed shape (2026-11-15): **the fog varies a lot and much of it clears quickly** — a single scouting report can reveal "injury prone" and "unhappy in his current situation". **Passive scouting:** playing a team scouts X% of its game-day roster; **starters league-wide get gradually scouted** as the season goes on (on TV, easy to watch); **stars and veterans start ~80–90% scouted** (everyone knows the league's best QB is good); established players may have an **overall band as tight as 80–84**, so the fog is about specifics. **% scouted (agreed 2026-11-15, Topic 1 pass 2 Q1):** every player in the game has a **% scouted** per team. Players enter training camp and preseason with a starting % — **low for unknown young players** (e.g. undrafted free agents), **high for veterans long on the team**. Through camp and preseason a further X% is **revealed passively** (learning from practice and games); **snaps and performance earn extra %** on top. **For established, scouted players, misses on current ratings are small** (typically ~3 points: fast vs very fast, not fast vs slow). **An unscouted rookie or prospect can have a wide variance on current ratings too.** Beyond that, **the big bands are on potential.** **Confidence and hindsight reports** show how sure your staff are and, later, how far off they were |
-| 9 | Scouts | People (Topic 2). **Individual skills rated 1–10; overall shown as a word grade** (good, average, poor…). **Positional expertise and failings** (great at judging OL, poor at DBs). Biases (e.g. overrates speed) |
+| 9 | Scouts | People (Topic 2). **Individual skills rated 1–20** (was 1–10; changed in Topic 2 pass 2); overall shown as a word grade** (good, average, poor…). **Positional expertise and failings** (great at judging OL, poor at DBs). Biases (e.g. overrates speed) |
 | 10 | Scouting director | Keep as the lens on all displayed ratings. **He is a scout with more responsibilities**, so he has **his own biases**, which can counteract or amplify his scouts' biases |
 | 11 | Scouting budget | Split by area (pro, college regions, international); owner sets the total (Topic 6) |
 | 12 | Consensus board | Keep. **Lots of detail in pass 2** |
@@ -140,6 +141,29 @@ Added during scoping: public designations (4), supplemental draft (19a), intervi
   model first** is a natural stepping stone, then the full model.
 - **Stage 6:** full cap model + incentives + offseason compliance window; FA; trades; AI GMs; reputation.
 - Positional fit is a per-player, per-position value read by depth-chart AI, valuation and the sim.
+
+## Pass 2 (done 2026-11-16)
+Answered by Topic 2 pass 2: fog display (F1–F12), scouts (5 judging skills 1–20, small bias, one pool
+hired into pro / college roles, **no regions** — #8 / #11 / #18 "region" wording is superseded),
+positional fit → **position proficiency per role** (improves with practice), interviews (personality only).
+
+| # | Item | Decision |
+|---|---|---|
+| R1 | Practice squad | 16 spots: **10 restricted** (≤ 2 accrued seasons) + **6 unrestricted**; other teams can sign your PS players to their active roster, **but you designate 4 PS players as unpoachable for the whole season**; 3 game-day call-ups per player per season; **+1 international slot** outside the 16. All rules data |
+| R2 | **Tags (one list, always public)** | Role tags and public designations are **merged into one tags list**, and **every tag is public** (Rob 2026-11-16): the player's agent spreads the word, so a promise is also a signal to the league — e.g. promising a starting role next year deters other teams from trading for him. Each tag sets the player's expectations / promises, guides your staff's depth chart, reps and development focus, and changes how AI teams approach him. **Tags:** Franchise player · Cornerstone · Day 1 starter · Future starter · Developing · Bridge · Veteran leader (mentor) · Not for sale · Listening · For sale. AI effect, e.g. For sale → many lower offers, Franchise player → only a king's ransom; player effect, e.g. Cornerstone → morale / loyalty up, For sale → mood dips. Breaking a tag (benching a "Day 1 starter", trading a "Not for sale") costs credibility. **Untagged players are baseline** — no promise, no message; AI teams value them normally. Tags are for **a select few** players you want to make a promise to or send a public message about, not the whole roster |
+| R11 | Rookie contracts | **Slotted by pick, 4 years; 5th-year option for first-rounders** |
+| R12 | Tags and RFA | **In:** franchise tag (exclusive / non-exclusive), transition tag, RFA tenders (1st round / 2nd round / original round) |
+| R13 | Holdouts vs hold-ins | **Either, depending on the player's situation and personality** (stays away with fines and missed practice, or shows up and won't practise) |
+| R14 | Draft class lead time | Classes generated **2 years ahead**. **Juniors appear in the current year's class**, and **some decide to go back to school** (you may have scouted a player who then withdraws) |
+| R15 | Waivers after the deadline | **Match pro rules** (e.g. vested veterans exempt) |
+| R3 | Draft boards | **Two boards:** the **consensus board** = the public standing of all draft prospects (media / league consensus), and **your director's board** (his version, with your pins). Each scout's own board one click away. AI teams have their own boards under their own fog. Live on draft day; GM suggests trade up / down |
+| R4 | Behavioural reputation | Tracked patterns (trading veterans at 30, letting stars walk, paying your own early, honouring promises, cutting injured players, churn, hard-ball, repeated tags, tampering caught, playing rookies) → agents' demands, FA interest, AI GM caution, media stories. Shown as front-office reputation tags |
+| R5 | Staged FA | FA runs in days; players review offers daily; you improve offers; fogged "teams he's considering" list; verbal agreement before signing (can fall through); visits later |
+| R6 | Supplemental draft | Late-eligible players (academic, transfer / injury rulings, late international entries, two-sport athletes); held in summer; bid a round, forfeit that round next year |
+| R7 | Pro scout report and cap trouble | Yes, as hints ("Team X must clear ~$12M"); accuracy from his ratings |
+| R8 | Scouting budget | Split pro / college (international inside college: costlier, slower) |
+| R9 | Compensatory picks | From net FA losses; rounds 3–7; max 4 per team per year; tradable; formula in pass 3 |
+| R10 | Conditional picks | Any condition (snaps, starts, stats, playoffs, re-signing); a pick can move up / down a round; checked at season end |
 
 ## For pass 2
 - Restricted vs unrestricted practice squad.

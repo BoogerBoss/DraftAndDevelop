@@ -1,7 +1,8 @@
 # Topic 2 — People (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
-and pass 3 (final review, details, tweaks) to come. First needed: stage 1 (ratings), stage 4–5 (the rest).
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 parts 2a–2d done (ratings, fog,
+roles / archetypes, development, personality, staff, early negotiation, lore). Items marked "pass 3" or ⚙
+are deferred. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 1 (ratings), stage 4–5 (the rest).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
 
 ## Principles
@@ -50,7 +51,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
 | # | Item | Decision |
 |---|---|---|
 | 20 | Staff roles | **Wider front office**, because you sit above it (#24): add **GM** and front-office roles (e.g. assistant GM, director of player personnel, pro / college scouting directors, cap manager) alongside HC, 3 coordinators, ~6 grouped position coaches, strength & conditioning, scouts, medical, analytics. All auto-fillable. Exact list in pass 2 |
-| 21 | Staff ratings and careers | **1–10 scale.** **Staff have potential, peaks and regression** like players. Careers progress: a position coach can grow into a coordinator, then a head coach, if he reaches his potential — you can develop your own |
+| 21 | Staff ratings and careers | **1–20 scale** (changed from 1–10 in pass 2, 2026-11-16). **Staff have potential, peaks and regression** like players. Careers progress: a position coach can grow into a coordinator, then a head coach, if he reaches his potential — you can develop your own |
 | 22 | Coordinators and schemes | Keep: coordinators bring scheme and play-calling style; new hires change the team scheme |
 | 23 | Staff and player market | Keep: hiring / firing / contracts, living coaching carousel, retired players as staff, unstaffed-department warnings. **New: early negotiation** — before the offseason you can sound out coaches and players (yours and others'), gauge their interest, get a leg up on rivals, or **poison the water** for a rival. Rules, risks (e.g. tampering) and limits in pass 2. Later: coaching trees, coordinator trust, analytics dept, staff / alumni reports |
 
@@ -66,8 +67,8 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
 |---|---|---|
 | 27 | Career stats, awards, Hall of Fame | Keep |
 | 28 | Sons of former players | Keep, build later |
-| 29 | Franchise legacy traits | **TBD later — interested in the concept** |
-| 30 | "Dynasty Heat" challenge modifiers | **TBD — explain in pass 2** |
+| 29 | Franchise legacy traits | **Later; store the history to compute them from day one** (pass 2) |
+| 30 | "Dynasty Heat" challenge modifiers | **Cut** (pass 2, 2026-11-16) |
 
 ## Pool review (every item from MANAGEMENT.md Topic 2)
 | Pool item | Result |
@@ -89,7 +90,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
 | Hiring, firing, staff contracts | **Keep** (23) |
 | Coaching trees | **Later** (23) |
 | Living coaching carousel | **Keep** (23) |
-| Coarse staff ratings | **Changed** — 1–10 with potential and career growth (21) |
+| Coarse staff ratings | **Changed** — 1–20 with potential and career growth (21) |
 | Coordinator trust / job security | **Later** (23) |
 | Unstaffed departments | **Keep** (23) |
 | Analytics department | **Later** (23) |
@@ -100,7 +101,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
 | On-field star vs GM persona | **Resolved, n/a** (26) |
 | Sons of former players | **Keep, later** (28) |
 | Franchise legacy traits | **TBD later** (29) |
-| Dynasty Heat modifiers | **TBD** (30) |
+| Dynasty Heat modifiers | **Cut** (30) |
 
 Added during scoping: fog of war (3), three archetype layers (4), peak / regression ages (9), dynamic
 personality (19), wider front office (20), staff potential and careers (21), early negotiation /
@@ -253,7 +254,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 
 **Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
 (Poor / Average / Good / Great / Elite). **Agreed 2026-11-16:**
-- **Judging skills (1–10):** athleticism (physical ratings) · technique (technical ratings, position
+- **Judging skills (1–20):** athleticism (physical ratings) · technique (technical ratings, position
   proficiency, penalty proneness) · mental (mental ratings, tendencies from tape, composure /
   concentration / learning / consistency) · potential (potential band **and peak / regression timing** — the whole career arc,
   so pro scouts need it too for aging veterans) · character (personality, leadership, adaptability, dirtiness).
@@ -304,7 +305,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 | Media | Provocative to the press, creates stories (Topic 5) |
 
 Agreed 2026-11-16: 9 traits.
-Scale **1–20** (finer than staff 1–10). Complacency is **behaviour**, not a trait change: low work ethic +
+Scale **1–20** (same as staff). Complacency is **behaviour**, not a trait change: low work ethic +
 high financial ambition → coasting after a big contract.
 
 ### How personality changes (#19)
@@ -351,7 +352,7 @@ Exact caps tuned later and checked by the stat sanity tests (Topic 8 #10).
 Captain, Professional, Grinder, Competitor, Mentor, Mercenary, Diva, Hothead, Free spirit, Coaster,
 Locker-room cancer.
 
-## Pass 2 — part 2c: staff, early negotiation, open questions, Dynasty Heat, legacy (in progress, 2026-11-16)
+## Pass 2 — part 2c: staff, early negotiation, open questions, Dynasty Heat, legacy (done 2026-11-16)
 
 ### Staff roles (below you, the President of Football Operations)
 | Area | Role | What they do |
@@ -362,15 +363,51 @@ Locker-room cancer.
 | | College scouts, Pro scouts | Hired from one pool into either role |
 | Coaching | Head coach | Game management, staff culture, personality influence on players; hires assistants if delegated |
 | | Offensive, defensive, special teams coordinators | Scheme and play-calling (#22); practice reports for their side |
-| | Position coaches (8) | QB, RB (incl. FB), WR, TE, OL, DL (incl. Edge), LB, DB — development, proficiency gains, practice reports |
+| | Position coaches (8) | QB, RB (incl. FB), WR, TE, OL, **DL (covers Edge — no separate Edge coach)**, LB, DB — development, proficiency gains, practice reports |
 | | Quality control coaches | Entry level; grow into position coaches (#21 career ladder) |
-| Health | **Team doctor** (stands for the whole medical staff) | Judges injury proneness / severity / healing; rehab |
-| | Strength and conditioning coach | Fatigue recovery, physical development, slowing physical decline, injury prevention |
-| | Director of player development | _Under discussion_ |
+| Health | **Team doctor** | Diagnosis; judges injury proneness / severity / healing |
+| | **Head athletic trainer** | Day-to-day injury care; decides when an injured player is ready to return, and the re-injury risk of rushing him |
+| | **Physios / physical therapists (a few)** | Rehab speed; reduce permanent rating loss from serious injuries |
+| | Strength and conditioning coach | Fatigue recovery, physical development, slowing physical decline, injury prevention — **also covers sports science / load management and nutrition** |
+| | ~~Director of player development~~, ~~mental performance coach~~ | **Merged into the head coach's culture** (settling newcomers, off-field trouble, morale support, composure / resilience support) |
+| Operations | **Director of team operations** | Travel and logistics — reduces travel fatigue (Topic 1 #13a) |
 | Later | Analytics department | Later |
 
-Each role's skill ratings (1–10): pass 3. Business staff: Topic 6.
-Early negotiation (E1–E5), open questions, Dynasty Heat and legacy traits: proposed, awaiting Rob.
+**Each role's skill ratings use 1–20** (Rob 2026-11-16); the skill lists per role: pass 3.
+**Departments later / elsewhere:** analytics department (later); **marketing department and business department** — roles designed in Topic 6.
+### Early negotiation (agreed 2026-11-16)
+| # | Item | Decision |
+|---|---|---|
+| E1 | Your own players and staff | Talk to them anytime — **within pro-style restrictions to confirm in pass 3** (e.g. rookie contracts can't be renegotiated early; rules as data, Topic 1 #20), and players can refuse ("I just signed, I'm not renegotiating") |
+| E2 | Other teams' coaches | Promotions always allowed; lateral moves need the team's permission |
+| E3 | Other teams' players before FA | Legal pitch window before free agency. Before it, **back-channel feelers through agents carry no risk; actual negotiation does** — you choose how far to go and so how much tampering risk to take (fine / lost pick / voided deal if caught) |
+| E4 | Poisoning the water | **Nice to have** (leaking interest, planting rumours, whispering about a rival's cap) |
+| E5 | AI does it too | Rival front offices act the same way, scaled by their personality / ethics |
+
+### Open questions (answered 2026-11-16)
+- Owner goals / budgets / firing: answered in Topic 6 and #25.
+- **Staff poaching:** promotions can't be blocked (builds your coaching tree). Lateral moves are blocked
+  while a coach is under contract, **but teams can offer a trade for him** — head coach for head coach,
+  coordinator for coordinator (e.g. for draft picks).
+
+### Legacy traits (#29, agreed 2026-11-16)
+Franchise reputations earned over decades ("QB factory", "Free-agent destination", "Cursed"…), stored per
+slot in the set history. **Build later; store the history needed to compute them from day one.**
+
+### Dynasty Heat (#30)
+**Cut** (Rob 2026-11-16). Scenario starts stay a long-term nice to have (Topic 8 #18).
+
+## Pass 2 — part 2d: names, hometowns, colleges (agreed 2026-11-16)
+| # | Item | Decision |
+|---|---|---|
+| N1 | Player names | Generated from first / last name lists (~2,000 / ~5,000), weighted to a realistic pro-football mix, separate pools for international players. **Blocklist of real current pro players' full names** |
+| N2 | Hometowns | Real US towns weighted by real talent production (TX, FL, CA, GA, OH heavy). **International ~3–5%**: Canada, Mexico, Europe, Australia / NZ, Pacific Islands, Africa |
+| N3 | International growth | Since the 2020 European expansion, European-born prospects slowly increase each decade (ties to the International prospect type) |
+| N4 | Colleges | **All fictional.** ~130 top-level schools in ~10 fictional conferences + ~80 small schools. Every name checked against real colleges in pass 3 |
+| N5 | College prestige | Powerhouse / solid / mid / small — sets starting scouting knowledge (TV exposure) and how much stats are worth (strength of schedule) |
+| N6 | Staff names | Same generator; retired players who become staff keep their names and careers |
+| N7 | Data | All lists are editable data files (Topic 8 editors / mods) |
+| N8 | Process | Claude generates; Rob reviews a sample before lists are locked. **Sample: [lore-sample-2d.md](lore-sample-2d.md) — style approved 2026-11-16**; real-name check in pass 3 |
 
 ## For pass 2
 - Full rating list (with pass 3), hidden ratings list, overall weights.

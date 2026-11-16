@@ -55,7 +55,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--pass
 | 8.15 | Commissioner and difficulty | Keep: God Mode, multi-team control; difficulty split into on-field (sliders) and management (AI GM skill, fog strength, owner patience) |
 | 8.16 | Import / export, mods | Import / export of leagues, rules, draft classes keep; mods later |
 | 8.17 | Saves | Keep: multiple franchises, autosave, 30+ season soak tests, optional week rewind (off in ironman) |
-| 8.18 | Scenario starts | **Keep — long term, the third game mode** (after Franchise and Quick game), e.g. "rebuild a 2–15 team with no cap space" |
+| 8.18 | Scenario starts | **Long-term nice to have — the third game mode** (confirmed 2026-11-16) (after Franchise and Quick game), e.g. "rebuild a 2–15 team with no cap space" |
 | 8.19 | Game-wide rules | Adopt the research lessons as rules for every topic (see MANAGEMENT.md) |
 
 ## Pool review (every item from MANAGEMENT.md Topic 8)
