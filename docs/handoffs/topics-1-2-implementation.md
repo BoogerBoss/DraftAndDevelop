@@ -112,7 +112,9 @@ what's failing, make the smallest safe choice, and move on. Don't silently skip.
 
 ## 6. Git
 - Work in a **separate git worktree on branch `mgmt/topics-1-2`** so you never touch the other
-  session's uncommitted files in the main working tree.
+  session's uncommitted files in the main working tree. **The branch and worktree already exist** at
+  `E:\football\.claude\worktrees\topics-1-2` (ignored locally through `.git/info/exclude`) — reuse
+  them; don't create a second branch.
 - **Rob authorises commits for this run:** commit at the end of each milestone on that branch
   (message style: `MGn: <what>`, ending with the Co-Authored-By line from the session). **Never push,
   never merge into `main`, never rewrite history.** Merging is Rob's call.
@@ -140,6 +142,30 @@ double-click on `docs/reports/index.html`, and which view to look at first), wha
 ## 10. Report viewer — implementation steps
 Do V1–V2 in MG13 and V3–V8 in MG14. Log every choice (sizes, colours, which teams get full fog) in
 the inference log.
+
+**Already done (2026-11-16, before this run, commit on `mgmt/topics-1-2`):** the contract and the
+viewer shell exist and work on sample data. Build on them; don't redo them.
+- `docs/reports/json/SCHEMA.md` — **the JSON contract. The C++ export (V1) must match it exactly.**
+- `tools/league/viewer/sample/make_sample.py` — writes sample JSON in that shape (`"sample": true`),
+  so the viewer could be built before `mgmt/` existed. Its numbers are placeholders, not the model.
+- `tools/league/viewer/check_contract.py` — checks any JSON folder against the contract (ids, ranges,
+  15 tendencies / 9 traits / 24 staff ratings, no truth fields in fog files, potential-band minimum
+  width, verdicts hidden under 25 %, `--determinism`). **The C++ export must pass it**; register it as
+  a CTest test in MG13 (Python found → test; otherwise document the command).
+- `tools/league/viewer/template.html`, `viewer.css`, `viewer.js` (V3 shell: header, tabs with hash
+  routing, light / dark / auto theme, sortable `UI.table`, `#status` self-check), `charts.js` (V4:
+  `bar`, `histogram`, `line`, `band`, `heatGrid`, `mapPoints`, `legend`), and a **Chart kit** tab
+  showing each helper on the data. The other tabs are placeholders that V5 replaces.
+- `tools/league/viewer/build_viewer.py` — inlines template + CSS + JS + JSON into one `index.html`.
+  The C++ report tool may call it (Python is on this machine) or do the same three marker
+  replacements itself; log which.
+- Headless Edge `--dump-dom` / `--screenshot` already works on the built page (status `data-ok="1"`).
+- So in this run: **V1 = the C++ export matching SCHEMA.md, V2 = doctest determinism + "export never
+  changes truth" tests plus `check_contract.py` as CTest**, then V5–V8. Replace the sample schedule
+  shown in the Chart kit with real data (the sample one ignores the rotation formula and the
+  transatlantic rule on purpose).
+- Header shows the **league date** (season and phase), never the wall-clock date, so output stays
+  byte-identical for a seed.
 
 **V1 — JSON export (C++, in `tools/league`).**
 - Use the same JSON library chosen for data loading (e.g. nlohmann/json via FetchContent).
