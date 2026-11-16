@@ -115,7 +115,7 @@ poisoning the water (23), franchise mode + quick game (24).
   regression ages, aging data, retirement, staff with the same development model.
 - **Later:** personality influences, early negotiation, legacy systems.
 
-## Pass 2 — part 2a: ratings (in progress, 2026-11-16)
+## Pass 2 — part 2a: ratings, fog, archetypes (done 2026-11-16; placeholder tendency names → pass 3)
 Topic 2 pass 2 is split: **2a** ratings / hidden / overall / fog display / archetypes · **2b** development
 and personality · **2c** staff, early negotiation, open questions, Dynasty Heat, legacy · **2d** lore lists.
 Compared against Madden's ~43–50 ratings and Football Manager's attributes (incl. FM hidden ones).
@@ -239,31 +239,117 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 
 | # | Item | Decision |
 |---|---|---|
-| F1 | Ratings by % scouted | **Steps:** 0–25% word grade + archetype guess · 25–60% range per rating group · 60–90% range per rating, narrowing · 90%+ near-exact (±1–3). Own veterans exact after ~half a season |
-| F2 | Measurables | **Exact once measured** (height, weight, arm, hands, 40, bench, jumps). Combine / pro days give them to everyone, private workouts only to you. Derived ratings (e.g. speed) narrow a lot but stay a range |
+| F1 | Ratings by % scouted | **0–25%:** only the few letter grades the scout has picked up, "?" elsewhere — no overall verdict, no archetype. **25–50%:** adds an **overall word verdict** (for prospects in draft terms: Day 1 / Day 2 / Day 3 / Priority free agent) with the **same confidence colour** as the letters. Display differs by who you're scouting: **Draft prospects:** a letter grade **F to A+ per rating** (**"?" at low %**, more grades appearing as % rises), plus high-level **F to A** grades for athleticism, technical and mental. **Every letter carries a confidence**, shown by colour (red = low → green = high, with a non-colour marker too for accessibility). The confidence is the scout's own: a poor scout can be **confidently wrong**, so a green grade is only as trustworthy as the scout behind it. **Pros:** high-level letter grades for athleticism, technical and mental, plus **number bands for the actual ratings** — **"???" for many ratings at low %**, with more ratings appearing and bands tightening as % rises. Own veterans exact after ~half a season |
+| F2 | Measurables | **Exact per measurement, but measurements vary** between the combine, pro day and private workouts — a different number can be **concerning, misleading or affirm** a rating. Combine / pro days are seen by everyone, private workouts only by you |
 | F3 | Stats / production | Always exact (public) — and misleading (weak opposition, easy schemes) |
-| F4 | Potential | **Never a number:** a band of tiers — Backup · Rotational · Starter · Quality starter · Pro Bowl · Elite. Narrows with time on team, snaps, and nearness to peak age |
-| F5 | Overall / role grades / archetype | Ranges from the ratings **you believe**; the archetype is your staff's best guess |
-| F6 | Hidden ratings | Never numbers — **scout notes** ("injury prone", "slow learner"); wrong notes possible |
-| F7 | Tendencies | A **lean on a scale** once there's enough tape ("Leans gunslinger") |
+| F4 | Potential | **A number band, and a wide one.** Unscouted prospects start at **1–99**; scouting narrows it. **Rookies and young players have a cap on how tight it can get** — a first-round rookie scouted 50 times may still be 75–99. The cap loosens with age and NFL snaps |
+| F5 | Overall / role grades / archetype | Ranges / grades from the ratings **you believe**; the archetype is your staff's best guess (not shown at 0–25%) |
+| F6 | Hidden ratings and tendencies | Never numbers — **scout notes** ("injury prone", "slow learner", "leans gunslinger"); **tendencies appear in the same notes**; wrong notes possible |
 | F8 | Personality | **Revealed by scouting and interviews.** Scouting reveals it slowly alongside everything else; **interviews reveal only personality, at a much greater rate.** Shown as personality archetype + notes |
-| F9 | Prospect profile | Derived label, never stored: Traits-based · Production-based · Polished · Project. Scouts can mislabel |
+| F9 | Prospect profile | Shows the **visible profile** of his hidden prospect type (Traits-based · Production-based · Polished · Project), plus **your staff's projected draft range** and **where he'd fit on your depth chart**, shown **against the public mock-draft range**. Scouts can mislabel; the exact type only appears in hindsight |
 | F10 | Flags | Injury (medicals; severity fogged) · Character (interviews / background) · Legacy (public) |
 | F11 | Whose numbers | Default: scouting director's consensus; each scout's own report one click away (name, confidence, track record); disagreements flagged |
-| F12 | Coaches as scouts | Position coaches estimate your own players; better coach = tighter, truer read |
+| F12 | Own players: **player reports** | Your own players are reviewed by **their position coach, that side of the ball's coordinator and the head coach** together. They produce **player reports** — the same format as prospect reports, for players on your team. Better coaches = tighter, truer reads |
 
 **Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
 (Poor / Average / Good / Great / Elite). **Agreed 2026-11-16:**
 - **Judging skills (1–10):** athleticism (physical ratings) · technique (technical ratings, position
   proficiency, penalty proneness) · mental (mental ratings, tendencies from tape, composure /
-  concentration / learning / consistency) · potential (potential band — and peak / regression timing,
-  pending confirmation) · character (personality, leadership, adaptability, dirtiness).
+  concentration / learning / consistency) · potential (potential band **and peak / regression timing** — the whole career arc,
+  so pro scouts need it too for aging veterans) · character (personality, leadership, adaptability, dirtiness).
 - **Also:** coverage speed (how fast % scouted rises) and position expertise (1–2 groups).
 - **Bias:** every scout has one, **small**, and it **only affects the overall grade** he gives a player.
 - **Injuries:** scouts can report a player's **injury history**; **injury proneness / severity /
   healing are judged by the medical team** (combine medicals, FA physicals).
 **One scout pool** (no regions): you assign each scout to **pro or college** scouting. Skills decide the best fit
 (e.g. weak at projecting potential → pro scout on veteran free agents; strong → college scout).
+
+## Pass 2 — part 2b: development and personality (done 2026-11-16; mentors and personality archetypes → pass 3)
+
+### Development
+| # | Item | Decision |
+|---|---|---|
+| D1 | Tiers vs sliding scale | **Neither stored.** Each year's growth is calculated from potential, ages, personality, playing time, coaching, team composition (+ randomness). You see a fogged **trend**: Rising fast · Rising · Steady · Stalled · Declining |
+| D2 | Peak / regression ages | _Superseded by per-area ages (below)._ **Position defaults are only a starting point** (data): each player is generated with his own ages around them, and D4 shifts them further. Draft defaults: QB 28/35 · RB 24/28 · FB 25/30 · WR 26/31 · TE 27/31 · OL 27/33 · DL 26/31 · Edge 26/31 · LB 25/30 · CB 25/30 · S 26/31 · K/P 28/37 |
+| D3 | What changes when | Physicals peak first and decline first. **Technique keeps growing past the peak, slowly.** Mental grows longest and holds past regression |
+| D4 | What "peak" means | **Peak = the point where athleticism and potential stop driving growth.** Personality and situation can bring a player to his peak **early or late**, and push regression later |
+| D5 | Retirement | As #13, plus **personality, playing time, etc.** all factor in |
+
+**Development model (agreed 2026-11-16 — ⚙ further tweaking in pass 3) — growth and regression run together from day one:**
+- Every rating has **both growth and decline every year**, from a player's first day. A rookie with 99
+  acceleration may be 98 in year 2 and 97 in year 4 — but his other ratings grow far more, so overall he
+  improves. Physicals start slipping earliest.
+- **Before the peak:** natural growth (potential, athleticism) + practice and playing-time growth
+  outweigh decline → net growth.
+- **Peak to regression age:** natural growth is gone; **only practice and playing time** hold off
+  decline → roughly a plateau.
+- **After the regression age:** decline outweighs practice and performance; **good performance and
+  practice slow it**. A player **out of the league** (unsigned) or **missing a whole season** (injury)
+  regresses much more.
+- **Injuries add regression**, tied to the hidden **healing** rating and **injury severity**: a serious
+  injury can permanently cost the ratings it affects (e.g. a knee → speed, acceleration, change of
+  direction), less for good healers.
+
+### Personality traits (hidden, revealed by scouting and interviews)
+| Trait | Drives |
+|---|---|
+| Work ethic | Development speed, practice gains, offseason programme adherence |
+| Professionalism | Reaching potential, game-day readiness, off-field trouble — **and temper** (blow-ups, fights, sideline incidents; temperament rolled in) |
+| Coachability | **How much coaching and instruction actually sticks**; also how strongly he drifts toward the coaching staff's personality |
+| Ego | Demands for stats / touches / status; **role acceptance** (benching, new position, smaller role) |
+| Loyalty | Hometown discounts, re-signing, reaction to trade rumours |
+| Competitiveness | Wants to win; chases rings; frustrated by losing |
+| **Resilience** (new) | Bouncing back from mistakes, criticism, losing streaks, bad press (composure = in the moment; resilience = afterwards) |
+| Financial ambition (was greed) | Money first in negotiations, holdouts |
+| Media | Provocative to the press, creates stories (Topic 5) |
+
+Agreed 2026-11-16: 9 traits.
+Scale **1–20** (finer than staff 1–10). Complacency is **behaviour**, not a trait change: low work ethic +
+high financial ambition → coasting after a big contract.
+
+### How personality changes (#19)
+- **Coaches have the same personality traits as players.** Over long periods — and only if the player
+  takes coaching — players **drift toward the coaching staff's personality**, weighted **head coach
+  first, then coordinators, then position coaches**.
+- Team culture / reputation and team composition (bad apples spread, leaders contain them) also pull.
+- **Age:** young players change fast, veterans barely.
+- **Per-season cap (important):** no personality flips overnight.
+- **Events do not change personality** (they can change behaviour / mood — Topic 5).
+- **Mentors: TBD — pass 3.**
+
+### Prospect types (agreed 2026-11-16 — ⚙ further tweaking in pass 3)
+A **hidden prospect type** is a **generation recipe only**: it sets how a prospect's ratings, potential,
+ages, personality and fog are combined when the class is created. Afterwards he develops by the same
+rules as everyone. Scouting shows the **visible profile**; the exact type only appears in hindsight.
+Classes are built from a spread of types (guardrail #11). Flags (injury, character, legacy) are separate.
+
+| Visible profile | Hidden types |
+|---|---|
+| Traits-based | **Blue chip**, Raw athlete, Workout warrior, One-trick athlete, Size prospect |
+| Production-based | Overachiever, Small-school gem, System product, College veteran |
+| Polished | Pro-ready, Technician, Early peaker, Film junkie |
+| Project | Late bloomer, Position convert, Young for class, Two-sport athlete (may have oddly good skills in unusual areas), International |
+
+### Development archetypes (agreed 2026-11-16 — ⚙ further tweaking in pass 3)
+Hidden, decide **where growth goes** (physical / technical / mental split) and **how each area declines**;
+potential, ages, personality and environment decide **how much**. Draft list: Prime athlete 40/30/30 ·
+Ageless athlete (holds athleticism) · Cerebral 10/40/50 · Technician 10/60/30 · Balanced · Late strength ·
+Burner (fast physical decline) · Physical only.
+
+**Per-area ages (agreed):** every player has a **peak age and a peak end for each of physical, technical
+and mental** — 6 ages. Built from position defaults (data) + per-player variation + development-archetype
+shifts (e.g. Ageless athlete: later, gentler physical peak end; Burner: earlier, steeper). Peak = natural
+growth stops in that area; between peak and peak end only practice and playing time hold off decline;
+after peak end decline takes over. Typical: physical peak ~24–26 / end ~29; technical ~27–29 / ~31–32;
+mental ~30+ / ~34+. These replace the single peak / regression pair in #9 and the D2 table.
+
+**Early-decline guardrail (agreed):** decline before an area's peak end is **tiny** — e.g. a 99
+acceleration rookie is still ~97–99 at 26, never ~89 — unless injury or a season out of football.
+Exact caps tuned later and checked by the stat sanity tests (Topic 8 #10).
+
+### Personality archetypes (derived labels — review in pass 3)
+Captain, Professional, Grinder, Competitor, Mentor, Mercenary, Diva, Hothead, Free spirit, Coaster,
+Locker-room cancer.
 
 ## For pass 2
 - Full rating list (with pass 3), hidden ratings list, overall weights.
@@ -280,4 +366,4 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 - ~~Can fog of war ever fully clear?~~ **Answered in Topic 4 #11: only for experienced veterans after about half a season, and only until next year — every player re-opens each year with a band, which hides regression.**
 - Does the owner / board set goals and budgets for you (Topic 6), and can you be fired by them?
 - Can a staff member you develop be poached by rivals (and can you block it)?
-- Does a player with a high work ethic push back his regression age?
+- ~~Does a player with a high work ethic push back his regression age?~~ **Answered in 2b (D4): personality and situation can move peak and peak end.**
