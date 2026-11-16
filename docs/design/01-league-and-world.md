@@ -1,6 +1,6 @@
 # Topic 1 — League and World (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2: 1a (re-review, open questions,
+_Status: **Scoped** (pass 3 done 2026-11-16; pass 2 done 2026-11-16) — pass 1 done 2026-11-15; pass 2: 1a (re-review, open questions,
 cities, College preset) and 1b (FLA, set history, default-32 names, colours, alignment, history,
 stadiums) done; alternate-city teams deferred. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4 (rules as data: stage 1).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#1-league-and-world--pass-1-done)._
@@ -187,7 +187,7 @@ all-star game (8, low priority), setup screen (25).
 - **Stage 5–6:** load the **set history** (per-slot data: champions, awards, HoF, records, legends' career lines) + records / awards storage; generate current players' past stats under the fixed records. The history itself is produced once by an internal dev tool (the fast sim with era / expansion support, then hand curation) — that tool can be rough, it never ships. **Nice to have:** in-game "generate a new history".
 - **Later:** committee votes, expansion, relocation, crises, all-star game.
 
-## Pass 3 — final review and v1 scope (2026-11-16)
+## Pass 3 — final review and v1 scope (done 2026-11-16)
 ### Leftovers
 | # | Item | Decision |
 |---|---|---|

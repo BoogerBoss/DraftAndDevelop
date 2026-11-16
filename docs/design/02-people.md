@@ -1,6 +1,6 @@
 # Topic 2 — People (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 parts 2a–2d done (ratings, fog,
+_Status: **Scoped** (pass 3 done 2026-11-16) — pass 1 done 2026-11-15; pass 2 parts 2a–2d done (ratings, fog,
 roles / archetypes, development, personality, staff, early negotiation, lore). Items marked "pass 3" or ⚙
 are deferred. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 1 (ratings), stage 4–5 (the rest).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
@@ -116,7 +116,7 @@ poisoning the water (23), franchise mode + quick game (24).
   regression ages, aging data, retirement, staff with the same development model.
 - **Later:** personality influences, early negotiation, legacy systems.
 
-## Pass 3 — final review and v1 scope (in progress, 2026-11-16)
+## Pass 3 — final review and v1 scope (done 2026-11-16)
 | # | Item | Decision |
 |---|---|---|
 | P1 | Every rating used | **Returns kept** — fielding punts / kicks and the fair-catch judgment (name may change). All others have a clear use; re-checked at build time |
@@ -128,8 +128,23 @@ poisoning the water (23), franchise mode + quick game (24).
 | P7 | Mentors (**build later**) | **One mentor, one mentee**; bonus for the same position. Effectiveness from the mentor's **leadership, professionalism, years in the league, place in the locker-room hierarchy, captaincy, career success and overall rating, against the mentee's personality**. The mentee's personality slowly drifts toward the mentor's (within the per-season cap) |
 | P8 | Personality archetypes | **A generation recipe:** each new player gets a personality archetype first (nudged by his prospect type), his 9 traits are rolled around its profile, then the traits drift over time; the displayed label is recalculated from current traits, so it can change. **v1: a couple of example archetypes; build out the list later** |
 | P9 | Staff ratings | **One shared list of 24 ratings (1–20) for every staff member**; each role uses the parts it needs (same names reused to keep the count low). **Scouting (5):** athleticism · technique · mental · potential · character (judging those areas; coaches use these for practice reports). **Coaching (10):** offence · defence · special teams (knowledge) · technical · mental · **physical** (teaching those ratings — **physical = all development of athletic ratings: strength, speed, agility, explosiveness**, used by position coaches and the S&C coach; technical / mental also cover proficiency in new roles and scheme learning) · **game preparation** (game planning + practice management: opponent reports, game plans, reading and hiding tendencies, balancing intensity / fatigue / sharpness, install) · play-calling · game management (clock, timeouts, 4th downs, challenges, adjustments) · **influence** (motivation, discipline, man management and culture in one: effort, standards, handling bad news and egos, how strongly players drift toward the staff's personality). **Medical (4):** diagnosis · treatment · prevention · conditioning (**medical side of the body:** fatigue recovery, load management, nutrition, wear, slowing physical decline — not rating growth, which is Physical). The **S&C coach** uses Physical (development) + Conditioning (body maintenance). **Business (5):** negotiation · cap management · trades · relationships (agents, GMs, FA appeal, media) · organisation (scout coverage, board, logistics, scheduling, cost control). Plus for everyone: 9 personality traits, preferences, potential / peak ages, 1–2 special traits (list TBD); scouts also have position expertise |
+| P9b | Staff roles → ratings (draft) | Primary ratings drive the job; secondary ones add to it. **GM / AGM:** Business (all 5) · Scouting (all 5). **Director of player personnel:** Scouting (all 5), Organisation. **College scouts:** Scouting (all 5; potential and character matter most), Organisation (coverage); position expertise. **Pro scouts:** Scouting (all 5; technique and mental matter most), Organisation; position expertise. **Head coach:** Game management, Influence, Game preparation · his side's knowledge (Offence / Defence), Play-calling (if he calls plays), Relationships, Scouting (reports). **OC / DC:** Offence or Defence, Play-calling, Game preparation · Technical, Mental, Influence, Scouting. **Special teams coordinator:** Special teams, Play-calling, Game preparation · Technical, Physical, Influence, Scouting. **Position coaches:** Technical, Mental, Physical · their side's knowledge, Influence, Scouting. **Quality control coaches:** Game preparation · side knowledge, Technical, Mental, Scouting. **Team doctor:** Diagnosis, Treatment · Prevention. **Head athletic trainer:** Treatment, Prevention · Diagnosis, Conditioning. **Physios:** Treatment · Conditioning. **S&C coach:** Physical, Conditioning · Prevention. **Director of team operations:** Organisation · Relationships, Negotiation (cost control). **Business staff:** Topic 6 pass 3 (reuse the Business group + a few business ratings) |
 | P10 | Contract restrictions | Rookie deals can't be extended until after year 3; **players won't sign two contracts back to back** (a cooling-off period after any signing — length as rules data); other restrictions as rules data |
 | P11 | Development tuning | At build time, with multi-season automated tests |
+
+### Version-1 scope (agreed 2026-11-16)
+| System | v1 | Later | Stage |
+|---|---|---|---|
+| Ratings, hidden ratings, tendencies (incl. juke breakdown, Willingness, Returns) | Full lists (sim starts with a subset) | — | 1 → 5 |
+| Position proficiency, roles, archetypes | Full, current archetype lists | Expanded archetypes | 4–5 |
+| Scouting and fog display | Letters + confidence, number bands, scout notes, two boards, practice reports, simple scout bias | — | 5 |
+| Development (6 ages, development archetypes, prospect types) | Full | Tuning | 5 |
+| Personality, preferences, personality archetypes | 9 traits, preferences, a couple of example personality archetypes | Drift toward coaches' personality (stage 6), full archetype list | 5–6 |
+| Mentors | — | Later | 6+ |
+| Staff (24 ratings, role map P9b) | Stage 4–5: head coach, coordinators, GM, scouts; stage 6: full list, careers, growth | Coach trades, coaching trees, special-trait list | 4–6 |
+| Early negotiation | In-season extensions, pitch window, contract cooling-off | Tampering risk, poisoning the water | 6 |
+| Legacy traits, sons of former players | History data stored from day one | Later | — |
+| Names, hometowns, colleges | Full lists + real-name check on colleges | — | 4–5 |
 
 ## Pass 2 — part 2a: ratings, fog, archetypes (done 2026-11-16; placeholder tendency names → pass 3)
 Topic 2 pass 2 is split: **2a** ratings / hidden / overall / fog display / archetypes · **2b** development
