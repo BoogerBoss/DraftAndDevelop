@@ -1,7 +1,7 @@
 # Topic 6 — Owner and Business (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
-and pass 3 (final review, details, tweaks) to come. First needed: stage 6+.
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(O1–O9). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 6+.
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--pass-1-done)._
 
 ## Principles
@@ -85,6 +85,21 @@ business levers (10), marketing as a fan factor (13).
 - **Ticket demand model:** agreed (#10).
 - **Scope:** business builds after core football management (stage 6+); **how full it gets is decided
   then**.
+
+## Pass 2 (done 2026-11-16)
+Already answered: all USD (Topic 1 #13b — replaces #12's currency note); stadium naming rights (#15).
+
+| # | Item | Decision |
+|---|---|---|
+| O1 | Owner review | **End of season:** report card vs goals, owner's verdict (standing up / down), next season's goals (you can suggest emphasis), next year's budget from revenue + personality; **one pitch for extra money in a specific area** (rejected pitch costs a little standing). **Mid-season: if you greatly underperform, the owner calls an emergency meeting** — repeated or severe underperformance can **get you fired** |
+| O2 | One-off owner conversations | Only at key moments (FA, trade deadline, a star's extension, a facility opportunity); **max 2 per season**; answer yes / no / yes-with-a-condition, and the condition becomes a goal; missing it costs standing |
+| O3 | Per-area limits | **The owner sets a minimum and a maximum per area**, plus build times and diminishing returns |
+| O4 | Budget areas | Football staff, scouting, medical and performance, facilities, travel and operations, marketing, business staff, player cash (signing bonuses). Owner personality sets the total and the limits, adjusted for market size |
+| O5 | Revenue and levers | Tickets (price per tier, season vs single — demand model incl. home-field atmosphere) · premium seating / suites (money vs a quieter crowd) · concessions (profit vs experience) · merchandise (pricing, campaigns, star jerseys — trading a star hurts sales) · media (league TV deal shared equally; no lever) · sponsors (money vs obligations and fan reaction; naming rights) · playoff revenue |
+| O6 | Business staff (skills 1–20, a strength and a drawback each) | **President of business operations / CFO** (lead: cost control, forecasts, budget talks) · **Marketing and sales director** (combined: brand, fan retention, campaigns, ticket and premium sales) · **Partnerships director** (sponsors, naming rights) · **PR / communications director** (crises, media relations, players with a high media trait). Skill lists: pass 3 |
+| O7 | Fan base | **Seven fan types** (based on Football Manager's supporter profile, FM23): **Hardcore** (most loyal; identity, rivalries, effort; season tickets, loudest atmosphere) · **Core** (winning over a few years, fair prices; bulk of tickets / merch) · **Family** (patient; affordable tickets, family-friendly stadium; concessions, merch, grow into core fans) · **Fair-weather** (follow results now; big swings) · **Corporate** (premium seating, facilities, brand; suites revenue, quiet crowd) · **Casual** (stars, entertainment, marketing; merch spikes) · **International** (follow from abroad; merchandise and TV, rarely tickets — matters for the European and Mexico City teams; **grown by games played abroad and by international players on the roster, especially a foreign star**). Each team's mix comes from market size, set history and region; your decisions shift it (prices, suites, winning, trading stars). **Fan confidence** meter beside owner standing; home **atmosphere** comes mostly from hardcore and core fans and feeds home-field advantage |
+| O8 | Sponsors | Offers with value, length, obligations (e.g. appearances cost practice time) and fan reaction; a good partnerships director brings better offers |
+| O9 | Local taxes | Each city has a tax level (data): none / low / medium / high. **Taxes are a player and coach preference** (Topic 5 L1): how much take-home pay matters to him in negotiations. All USD |
 
 ## For pass 2
 - End-of-season owner review format; can you negotiate budget there?
