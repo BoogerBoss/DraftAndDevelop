@@ -20,7 +20,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass
 ### A. Roster rules
 | # | Item | Decision |
 |---|---|---|
-| 1 | Roster sizes | Set by rules preset; default 53 roster / 46 game-day actives / practice squad ~10–16 incl. some veterans. **Pass 2: explore a restricted vs unrestricted practice squad** |
+| 1 | Roster sizes | Set by rules preset; default 53 roster / **48 game-day actives (47 unless 8 OL active) + emergency 3rd QB** (pro rules review, 2026-11-16) / practice squad ~10–16 incl. some veterans. **Pass 2: explore a restricted vs unrestricted practice squad** |
 | 2 | Depth chart | By position + formation sub packages (nickel, dime, goal line, short yardage); auto-filled by staff, every slot overridable |
 | 3 | IR, cuts, waivers, deadlines | Keep, pro style (waiver order by standings, cut-down deadlines, IR return designations) |
 | 4 | Roster role tags + public designations | _Pass 2: merged into one tags list, always public — see R2._ **Keep role tags** (Bridge QB, QB of the future, Mentor, Day 1 starter) — feed promises and morale. **New: public team designations** you set and the whole league can see — e.g. **For sale / Not for sale / Future starter / Cornerstone**. They change how AI GMs approach the player: *For sale* → more offers but lower; *Future starter* → fewer offers, but the ones that come are what they judge a fair price given your label. Exact list and effects in pass 2 |
@@ -54,7 +54,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass
 ### D. Contracts and the salary cap
 | # | Item | Decision |
 |---|---|---|
-| 22 | Cap model | **Two cap models (rule setting):** **(a) Full pro-style**, fully scoped — years, base, bonus spread (max 5 years), guarantees, dead money, pre / post June 1 cuts, restructures, extensions, rookie scale, tags, minimum salary by service, rising cap, rollover. **(b) Simple** — each year's salary *is* the cap hit; no rollover, no dead money. **Offseason cap window:** teams may be over the cap without penalty during part of the offseason, as long as they're compliant by a set date (date as data) |
+| 22 | Cap model | **Two cap models (rule setting):** **(a) Full pro-style**, fully scoped — years, base, bonus spread (max 5 years), guarantees, dead money, pre / post June 1 cuts, restructures, extensions, rookie scale, tags, minimum salary by service, rising cap, rollover. **(b) Simple** — each year's salary *is* the cap hit; no rollover, no dead money. **Offseason cap window:** teams may be over the cap without penalty during part of the offseason, as long as they're compliant by a set date (date as data). _**Pro rules review (2026-11-16): replaced by the pro rule as the default** — under the cap when the new league year / free agency opens, with **only the top 51 cap hits counting** until the regular season; the compliance-date window remains a non-default rule option._ |
 | 23 | Incentives | **Build with the first pass of the cap** (likely / unlikely to be earned, with cap effects) |
 | 24 | Negotiation | Transparent: offer value dominates; agent demands and mood adjust it. **Your GM's (staff) abilities affect negotiations.** Agents as people later |
 | 25 | Holdouts | Keep |
@@ -75,7 +75,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass
 ### F. Trades
 | # | Item | Decision |
 |---|---|---|
-| 35 | Trades | Players and picks, **future picks up to 5 years out**. AI valuation = talent × need × fit × age / contract × rebuild-or-contend, plus your public designations (#4). Cornerstones rarely moved. AI offers, deadline, lopsided deals rejected |
+| 35 | Trades | Players and picks, **future picks up to 3 drafts out** (pro rule; changed from 5 in the pro rules review, 2026-11-16). AI valuation = talent × need × fit × age / contract × rebuild-or-contend, plus your public designations (#4). Cornerstones rarely moved. AI offers, deadline, lopsided deals rejected |
 | 36 | Counteroffers, untouchables | Keep ("what would make this work?") |
 | 37 | ~~Trade hub / rumour mill~~ → **Head pro scout report** | **Replaced:** your head pro scout reports back on the lay of the land — who's available, who's shopping, what's rumoured — and gives **recommendations and potential targets**. Quality follows his ratings and biases |
 | 38 | One trade AI | Keep: one good default, no "smarter" toggle |
@@ -141,6 +141,23 @@ Added during scoping: public designations (4), supplemental draft (19a), intervi
   model first** is a natural stepping stone, then the full model.
 - **Stage 6:** full cap model + incentives + offseason compliance window; FA; trades; AI GMs; reputation.
 - Positional fit is a per-player, per-position value read by depth-chart AI, valuation and the sim.
+
+## Pass 3 — final review and v1 scope (in progress, 2026-11-16)
+All numbers are **rules data** (Topic 1 #20), starting values for a 2027 league; pro-aligned per the
+current pro CBA (2020) from Claude's knowledge — exact figures to spot-check at build time.
+
+| # | Item | Decision |
+|---|---|---|
+| B1 | Salary cap | **~$320M in 2027** (pro-aligned: 2026 was $301.2M); grows with league revenue; **cap floor = 90 % of the cap in cash over fixed multi-year blocks (shortfall paid to players) + a 95 % league-wide cash minimum**; full rollover (pro rules review) |
+| B2 | Minimum salary by service | **Pro fixed schedule** — 2027: 0 yrs $0.93M · 1 $1.05M · 2 $1.12M · 3 $1.19M · 4–6 $1.26M · 7+ $1.345M; **+$45K a year** (not tied to the cap) |
+| B3 | Contract limits | **No maximum length (pro rule)**; signing bonus prorated over **at most 5 years** |
+| B4 | Rookie scale | Slotted by pick within a rookie pool (**~$57M / 4 yrs for #1 overall** in 2026 terms … ~$4.3M for the last pick). **5th-year option (1st-rounders), pro tiers:** base = average of the 3rd–25th highest salaries at the position; **playing-time level** (high snap share in his first 3 years) = 3rd–20th; **one Pro Bowl** = transition-tag amount; **two or more Pro Bowls** = franchise-tag amount. Guaranteed once exercised |
+| B5 | Franchise / transition tags | One tag (franchise **or** transition) per team per year. **Non-exclusive franchise:** 5-year average of the top 5 cap hits at the position as a share of the cap, applied to this year's cap — or 120 % of his last salary if higher. **Exclusive:** average of the top 5 current salaries at the position (or 120 %). **Transition:** same formula with the top 10. **2nd tag on the same player:** 120 % of last salary; **3rd:** 144 % or the QB tag, whichever is higher |
+| B6 | RFA tenders | 2026 values: 1st round ~$8.1M · 2nd round ~$5.8M · original round ~$3.7M — **or 110 % of last year's salary if higher**; compensation = a pick in his original round; **right of first refusal** tender (its own, lower amount, ~$3.5M) for undrafted players; offer-sheet flow (5-day match, pre-draft deadline); ERFA tenders |
+| B7 | Compensatory picks | **Only unrestricted FAs whose contracts expired** (not players cut), signed before a deadline. Value from new salary, snaps and honours → tiers for rounds 3–7; signings cancel losses in the same tier; net losses earn picks. **Max 4 per team; ~32 league-wide per year**; awarded at the end of rounds 3–7; tradable |
+| B8 | Incentives (pro-style) | **Types:** offseason workout bonus (programme attendance) · weight clauses · per-game active-roster bonuses · lump roster bonuses · playing-time (% of snaps) · statistical thresholds · honours (Pro Bowl, All-Pro, MVP) · team-performance (only paired with a playing-time threshold) · salary escalators / de-escalators · **proven performance escalator** (pro: **rounds 2–7**, three levels — round 2 needs 60 % of snaps, rounds 3–7 need 35 %; +$250K for 55 % in each of the first three years; a Pro Bowl lifts salary to the 2nd-round RFA tender). **Cap rule:** "likely to be earned" if he hit it last season (workout, weight and per-game roster bonuses follow their own pro rules) → counts now; "not likely" doesn't; the difference is settled the next year |
+| B10 | Holdout fines | Low priority — pro style (daily camp / minicamp fines, bonus forfeiture), as rules data |
+| B9 | AI GM philosophies | **Seven sliding scales:** win now ↔ rebuild · analytics ↔ old school · loyal ↔ ruthless · aggressive ↔ cautious · **builds through the draft ↔ trades picks away** · **spends in free agency ↔ stays thrifty** · positional values. Labels emerge (Gambler, Moneyball, Old guard, Patient builder); Topic 2 personality and ratings on top |
 
 ## Pass 2 (done 2026-11-16)
 Answered by Topic 2 pass 2: fog display (F1–F12), scouts (5 judging skills 1–20, small bias, one pool

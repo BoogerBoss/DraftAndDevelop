@@ -82,7 +82,8 @@ Detail in Topic 8.
 One `Rules` data set per league. It ships with **presets**: *Classic pro* = default, *Modern pro*, *Custom*, and
 *College* (**nice to have**, see [below](#college-preset-nice-to-have)). It's editable at setup (#25), in Commissioner / God Mode (Topic 8), and later through the
 competition committee (#21). Exact values and defaults are decided when each system is built. The list is
-the minimum to support, not a cap.
+the minimum to support, not a cap. **Pro rules review (2026-11-16): every "Missing" rule in
+[research/pro-rules-review.md](../research/pro-rules-review.md) section B is added as a rule setting with the pro value as default.**
 
 | Group | Settings |
 |---|---|
@@ -94,9 +95,9 @@ the minimum to support, not a cap.
 | **Catch and passing rules** | Feet in bounds (1 or 2); **down by contact required** (pro) vs down when a knee touches (college); intentional-grounding strictness; pass interference as spot foul or fixed yardage; illegal contact distance |
 | **Penalties** | Each penalty on/off, with frequency, yardage and automatic-first-down settings (offside, false start, holding, PI, facemask, roughing the passer, unnecessary roughness, horse collar, illegal block, kick catch interference, delay of game, etc.) |
 | **Player safety** | Roughing-the-passer strictness; helmet-contact / targeting rules with ejections on/off |
-| **Replay and challenges** | Coach challenges per game; extra challenge on two successes; booth review (last 2 min / scoring plays / turnovers) on/off |
+| **Replay and challenges** | Coach challenges per game; **extra challenge after one success (max 3); a lost challenge costs a timeout** (pro rules review); booth review (last 2 min / scoring plays / turnovers) on/off |
 | **Roster rules** | Roster size (53); game-day actives; practice squad size + veterans allowed; IR rules (min. games, number of return designations); emergency 3rd QB rule |
-| **League and cap** | Cap on/off; **cap model (full pro-style / simple: salary = cap hit)**; **offseason over-cap window + compliance date**; cap amount, growth and floor; rollover; rookie scale on/off; tags (franchise / transition) on/off; max contract length; trade deadline week; waiver rules; preseason games count; season length; playoff size and byes |
+| **League and cap** | Cap on/off; **cap model (full pro-style / simple: salary = cap hit)**; **offseason cap rule: pro top-51 (default) or over-cap window + compliance date (option)**; cap amount, growth and floor; rollover; rookie scale on/off; tags (franchise / transition) on/off; max contract length; trade deadline week; waiver rules; preseason games count; season length; playoff size and byes |
 | **Simulation realism** | Injuries on/off + frequency; fatigue on/off + rate; weather on/off; gameplay sliders per skill, separately for user and CPU (accuracy, pass blocking, tackling, etc.) |
 
 **Rules vs sliders:** *rules* change the game being played (and the committee can vote on them).
@@ -195,7 +196,7 @@ all-star game (8, low priority), setup screen (25).
 | T2 | Locked cities | Keep: Toronto + the 15 largest US cities |
 | T3 | 26- / 28-team era lineups (1946–2019) | Decided when the history tool is built (stage 5–6) — only needed to produce the set history |
 | T4 | 35 alternate-city teams | After v1 |
-| T5 | Tiebreaker order | Pro-style; fixed when the standings code is written |
+| T5 | Tiebreaker order | **Pro procedures, both locked now (pro rules review):** separate **division** and **wild-card** procedures — wild card puts conference record before common games, needs ≥ 4 common games, reduces each division to one club first, counts head-to-head only as a sweep, and restarts at step 1 whenever a club drops out. Full steps in [research/pro-rules/05-league-discipline.md](../research/pro-rules/05-league-discipline.md) |
 | T6 | Weather edge size | Tuned in stage 3+ |
 
 ### Version-1 scope
