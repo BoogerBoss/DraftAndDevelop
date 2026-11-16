@@ -1,7 +1,7 @@
 # Topic 4 — Running the Team (Design)
 
 _Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
-(P1–P7). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 2 (injuries / fatigue in the sim),
+(P1–P7). **Pass 3 done (T1–T5, v1 scope) — Scoped.** First needed: stage 2 (injuries / fatigue in the sim),
 stage 3 (schemes, game plan), stage 4–6 (the rest).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--pass-1-done)._
 
@@ -94,7 +94,7 @@ athletic trainer, physios.
 
 | # | Item | Decision |
 |---|---|---|
-| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — the only day that grows contact skills: tackling, blocking, shedding; highest fatigue / injury risk) · Conditioning (stamina, recovery). **Note: a "sharpness" penalty for not practising in shells or full pads at all** (detail later) |
+| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — the only day that grows contact skills: tackling, blocking, shedding; highest fatigue / injury risk) · Conditioning (stamina, recovery). **Note: a "rust" penalty for not practising in shells or full pads** (detail in pass 3, T2) |
 | P1b | Intensity and focus | Intensity Light / Normal / High; focus: opponent prep (install quality → Sunday execution), development, situational (red zone, two-minute, 3rd down), or one position group. Typical week: Mon recovery, Tue day off, Wed full pads / shells, Thu shells, Fri walkthrough, Sat walkthrough + travel |
 | P1c | Practice limits | Rules data (Topic 1), pro style (e.g. cap on in-season full-pads days, camp rules). Full pads do grow contact skills at an injury cost |
 | P2 | Offseason programme | Phases: voluntary workouts (veterans may skip), mandatory minicamp, summer on their own. Focus: strength / bulk, speed / agility, technique, film / mental, weight targets, rehab. At the facility (supervised, coaches) or on his own. Adherence: work ethic, professionalism, coachability. Quality: S&C coach, position coach (facility only), facilities |
@@ -103,6 +103,35 @@ athletic trainer, physios.
 | P5 | Travel fatigue | Uses Topic 1 travel tiers: fatigue at kickoff, small performance dip, a little season wear. Reduced by the director of team operations, leaving a day early (costs a practice day), a bye after Europe. East-bound is harder than west-bound |
 | P6 | Seasonal fog band numbers ⚙ pass 3 | Starting width e.g. rookies ±10, 2–4 yrs ±6, 5+ yrs ±4, narrower with time on your team; shrinks weekly with practice / games, faster with better coaches; exact at 5+ yrs in league and ~half a season watched |
 | P7 | Game plan and tendencies | **Yes:** opponents scout what you actually do. Run the same game plan, or call the same play ~80% of the time, and other teams pick up on it — **especially week-over-week consistent tendencies**. A reason to break your own tendencies |
+
+## Pass 3 (done 2026-11-16) — Scoped
+| # | Item | Decision |
+|---|---|---|
+| T1 | Coach special traits (each coach has 1–2) | **QB whisperer:** QB development. **Technician:** technical growth. **Teacher:** young players develop faster. **Motivator:** effort and morale. **Taskmaster:** more growth and discipline, but more fatigue and friction with big egos. **Player's coach:** morale up, discipline down. **Scheme guru:** faster proficiency in his roles. **Evaluator:** sharper practice reports. **Aggressive:** goes for it on 4th down, blitzes more. **Conservative:** punts, plays it safe. **Innovator:** opponents need longer to read his tendencies. **Recruiter:** free agents want to play for him |
+| T2 | **Rust** (replaces "sharpness") | A player builds up **rust** when he goes too long without **playing in a game** or **practising in shells or full pads**, or when he's **returning from injury**. Rust is a level, and it causes a **small temporary drop in his technical and mental ratings** that scales with that level. **Ratings only:** no forced outcomes such as scripted missed tackles; the lower ratings produce those effects naturally in the sim. Game snaps, shells and full pads wear rust off. **This puts a cost on a week spent just recovering** (only day off, recovery and walkthrough days): players stay fresh but build rust, so resting versus staying sharp is a real weekly trade-off |
+| T3 | Practice limits | Pro style, as rules data: a season cap on full-pads practices (most allowed in the first half of the season), one padded practice a day in camp, no live contact in voluntary workouts. Numbers checked at build time |
+| T4 | Offseason phases | Phase 1: strength and conditioning only. Phase 2: individual drills, no offence vs defence. Phase 3: organised team activities (~10 days, no live contact), plus rookie minicamp and the mandatory minicamp. Ties into the offseason programme (P2) |
+| T5 | Fog band numbers ⚙ | No decision now; tuned at build time |
+
+### Version-1 scope
+| System | Version 1 | Later | Stage |
+|---|---|---|---|
+| Schemes (families as data, the roles each uses) | Full | — | 3 |
+| Playbooks | Stock playbook per scheme | Custom playbooks (stage 6), play designer | 3 → 6 |
+| Game plan (focus, substitutions, in-game recommendations) | Full | — | 3–4 |
+| Opponents reading your tendencies (P7) | Full | — | 6 |
+| Practice days, intensity, focus, limits, rust | Full | — | 4–5 |
+| Individual training, position retraining | Full | — | 5 |
+| Offseason programme and phases | Full | — | 6 |
+| Facilities | Full | — | 6 |
+| Injuries from contact in the sim | Full | — | 2 |
+| Recovery ranges, re-injury, the Wednesday report, playing through injury | Full | — | 5–6 |
+| Fatigue: in-game / season wear / career health | In-game (stage 2), season wear (stage 5) | Career health pool (stage 6) | 2 → 6 |
+| Rotation ("keep fresh" vs "grind") | Full | — | 4 |
+| Travel fatigue | Simple tiers | Leaving a day early, time zones | 6 |
+| Seasonal fog bands | Full | Tuning | 5 |
+| Coach special traits | Full list (T1) | More traits | 6 |
+| Game priority tags | — | Later | — |
 
 ## For pass 2
 - Practice day types (off, walkthrough, shells, full pads…), intensity and focus options, effects.

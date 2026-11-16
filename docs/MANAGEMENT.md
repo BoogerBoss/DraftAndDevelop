@@ -37,8 +37,8 @@ _Created 2026-11-15, rewritten 2026-11-15 into broad topics._
 |---|---|---|---|
 | 1 | League and world | **Scoped** — [design](design/01-league-and-world.md) | Stage 4 (rules as data: stage 1) |
 | 2 | People | **Scoped** — [design](design/02-people.md) | Stage 4–5 |
-| 3 | Building the roster | **Pass 2 done** — [design](design/03-building-the-roster.md) | Stage 4–6 |
-| 4 | Running the team | **Pass 2 done** — [design](design/04-running-the-team.md) | Stage 3–6 |
+| 3 | Building the roster | **Scoped** — [design](design/03-building-the-roster.md) | Stage 4–6 |
+| 4 | Running the team | **Scoped** — [design](design/04-running-the-team.md) | Stage 3–6 |
 | 5 | Locker room and story | **Pass 2 done** — [design](design/05-locker-room-and-story.md) | Stage 6 |
 | 6 | Owner and business | **Pass 2 done** — [design](design/06-owner-and-business.md) | Stage 6+ |
 | 7 | Playing vs managing | **Pass 2 done** — [design](design/07-playing-vs-managing.md) | Stage 3–4 |

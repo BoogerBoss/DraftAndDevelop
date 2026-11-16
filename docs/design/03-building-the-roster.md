@@ -1,6 +1,6 @@
 # Topic 3 — Building the Roster (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+_Status: **Scoped** (pass 3 done 2026-11-16; pass 2 done 2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
 (R1–R15). Numbers / formulas (cap amounts, minimums, comp formula, AI GM philosophies, incentive types)
 are pass 3. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4–6.
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass-1-done)._
@@ -142,7 +142,7 @@ Added during scoping: public designations (4), supplemental draft (19a), intervi
 - **Stage 6:** full cap model + incentives + offseason compliance window; FA; trades; AI GMs; reputation.
 - Positional fit is a per-player, per-position value read by depth-chart AI, valuation and the sim.
 
-## Pass 3 — final review and v1 scope (in progress, 2026-11-16)
+## Pass 3 — final review and v1 scope (done 2026-11-16)
 All numbers are **rules data** (Topic 1 #20), starting values for a 2027 league; pro-aligned per the
 current pro CBA (2020) from Claude's knowledge — exact figures to spot-check at build time.
 
@@ -158,6 +158,23 @@ current pro CBA (2020) from Claude's knowledge — exact figures to spot-check a
 | B8 | Incentives (pro-style) | **Types:** offseason workout bonus (programme attendance) · weight clauses · per-game active-roster bonuses · lump roster bonuses · playing-time (% of snaps) · statistical thresholds · honours (Pro Bowl, All-Pro, MVP) · team-performance (only paired with a playing-time threshold) · salary escalators / de-escalators · **proven performance escalator** (pro: **rounds 2–7**, three levels — round 2 needs 60 % of snaps, rounds 3–7 need 35 %; +$250K for 55 % in each of the first three years; a Pro Bowl lifts salary to the 2nd-round RFA tender). **Cap rule:** "likely to be earned" if he hit it last season (workout, weight and per-game roster bonuses follow their own pro rules) → counts now; "not likely" doesn't; the difference is settled the next year |
 | B10 | Holdout fines | Low priority — pro style (daily camp / minicamp fines, bonus forfeiture), as rules data |
 | B9 | AI GM philosophies | **Seven sliding scales:** win now ↔ rebuild · analytics ↔ old school · loyal ↔ ruthless · aggressive ↔ cautious · **builds through the draft ↔ trades picks away** · **spends in free agency ↔ stays thrifty** · positional values. Labels emerge (Gambler, Moneyball, Old guard, Patient builder); Topic 2 personality and ratings on top |
+
+### Version-1 scope (agreed 2026-11-16)
+| System | v1 | Later | Stage |
+|---|---|---|---|
+| Roster rules (53 / 48 actives / PS, IR and reserve lists, waivers and timing, cut-downs) | Full, pro rules (pro rules review) | — | 4–6 |
+| Depth chart with formation packages | Full | — | 4 |
+| Tags (always public) | Full, AI teams react | — | 6 |
+| Draft (7 rounds, two boards, UDFA, juniors returning) | Full | — | 5 |
+| Draft-day trades, conditional and comp picks | Full | — | 6 |
+| Supplemental draft | — | Later (conditional, rare) | 6+ |
+| Contracts | Stage 5: simple cap model + basic incentives; stage 6: full pro model (proration, dead money, June 1, restructures, rookie scale and option, tags, RFA / ERFA, top-51, cash floor) | — | 5 → 6 |
+| Negotiation, behavioural reputation, holdouts | Full | Agents as people | 6 |
+| Free agency in days, verbal agreements | Full | Visits | 6 |
+| Trades, AI valuation, head pro scout report | Full | — | 6 |
+| AI GMs with philosophies | Full | — | 5–6 |
+| Practice squad poaching and season-long protections | Full | — | 6 |
+| Development league, shareable draft classes, college all-star game | — | Later | — |
 
 ## Pass 2 (done 2026-11-16)
 Answered by Topic 2 pass 2: fog display (F1–F12), scouts (5 judging skills 1–20, small bias, one pool
