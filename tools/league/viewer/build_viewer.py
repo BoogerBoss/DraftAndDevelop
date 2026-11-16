@@ -11,7 +11,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-JS_FILES = ["charts.js", "viewer.js"]  # order matters: viewer.js uses Charts
+JS_FILES = ["charts.js", "viewer.js", "views.js"]  # order matters: viewer.js uses Charts, views.js uses both
 
 
 def read(name):

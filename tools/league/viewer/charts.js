@@ -144,7 +144,7 @@ const Charts = (() => {
         el.append(s("text", { x: box.r + 6, y: mid + 4 }, d.text ?? `${d.lo}–${d.hi}`));
       }
       if (d.marker != null) {
-        const outside = d.lo != null && (d.marker < d.lo || d.marker > d.hi);
+        const outside = !o.neutralMarker && d.lo != null && (d.marker < d.lo || d.marker > d.hi);
         el.append(s("circle", { cx: x(d.marker), cy: mid, r: 4, fill: outside ? "var(--bad)" : "var(--fg)", stroke: "var(--panel)", "stroke-width": 1.5 },
           title(`${d.label}: true ${d.marker}${outside ? " (outside the band)" : ""}`)));
       }

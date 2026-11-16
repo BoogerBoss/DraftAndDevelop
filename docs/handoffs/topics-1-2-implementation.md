@@ -105,7 +105,7 @@ it. Cross-topic references (Topics 3–8) are context only — don't build them.
 | MG11 | Fog and scouting | % scouted, bands, letter grades + confidence, pro bands + "???", narrowing verdicts, potential minimum width, scout notes, two boards, practice reports; tests that the fog never touches true ratings |
 | MG12 | Staff | 24 ratings, role map, generator, scouting assignments driving reports; tests |
 | MG13 | League generator + reports | One command builds a full league and writes all reports to `docs/reports/`, plus the JSON export (section 10, steps V1–V2) with schema doc and determinism test |
-| MG14 | Report viewer | `docs/reports/index.html` opens offline and shows every view in section 10 incl. the true-vs-fog overlay for any team; automated check passes; screenshots of each view in `docs/reports/screenshots/` |
+| MG14 | Report viewer on real data | `docs/reports/index.html` (built from the real export) opens offline and shows every view in section 10 incl. the true-vs-fog overlay for any team; automated check passes; screenshots of each view in `docs/reports/screenshots/` |
 
 If a milestone gets stuck (tests won't pass after a real effort), log it in the progress log with
 what's failing, make the smallest safe choice, and move on. Don't silently skip.
@@ -140,33 +140,44 @@ double-click on `docs/reports/index.html`, and which view to look at first), wha
 `docs/reports/`, the top 10 inferences he should review, and known gaps.
 
 ## 10. Report viewer — implementation steps
-Do V1–V2 in MG13 and V3–V8 in MG14. Log every choice (sizes, colours, which teams get full fog) in
+Do V1–V2 in MG13 and V8 plus the real-data review in MG14. Log every choice (sizes, colours, which teams get full fog) in
 the inference log.
 
-**Already done (2026-11-16, before this run, commit on `mgmt/topics-1-2`):** the contract and the
-viewer shell exist and work on sample data. Build on them; don't redo them.
-- `docs/reports/json/SCHEMA.md` — **the JSON contract. The C++ export (V1) must match it exactly.**
-- `tools/league/viewer/sample/make_sample.py` — writes sample JSON in that shape (`"sample": true`),
-  so the viewer could be built before `mgmt/` existed. Its numbers are placeholders, not the model.
-- `tools/league/viewer/check_contract.py` — checks any JSON folder against the contract (ids, ranges,
-  15 tendencies / 9 traits / 24 staff ratings, no truth fields in fog files, potential-band minimum
-  width, verdicts hidden under 25 %, `--determinism`). **The C++ export must pass it**; register it as
-  a CTest test in MG13 (Python found → test; otherwise document the command).
-- `tools/league/viewer/template.html`, `viewer.css`, `viewer.js` (V3 shell: header, tabs with hash
-  routing, light / dark / auto theme, sortable `UI.table`, `#status` self-check), `charts.js` (V4:
-  `bar`, `histogram`, `line`, `band`, `heatGrid`, `mapPoints`, `legend`), and a **Chart kit** tab
-  showing each helper on the data. The other tabs are placeholders that V5 replaces.
-- `tools/league/viewer/build_viewer.py` — inlines template + CSS + JS + JSON into one `index.html`.
-  The C++ report tool may call it (Python is on this machine) or do the same three marker
-  replacements itself; log which.
-- Headless Edge `--dump-dom` / `--screenshot` already works on the built page (status `data-ok="1"`).
-- So in this run: **V1 = the C++ export matching SCHEMA.md, V2 = doctest determinism + "export never
-  changes truth" tests plus `check_contract.py` as CTest**, then V5–V8. Replace the sample schedule
-  shown in the Chart kit with real data (the sample one ignores the rotation formula and the
-  transatlantic rule on purpose).
-- Header shows the **league date** (season and phase), never the wall-clock date, so output stays
-  byte-identical for a seed.
+**Already done before this run (2026-11-16, commits on `mgmt/topics-1-2`): the whole viewer works
+on sample data. Steps V3–V7 are finished, V1, V2 and V8 are partly done. Build on it; don't redo it.**
 
+| Piece | Status |
+|---|---|
+| `docs/reports/json/SCHEMA.md` | **The JSON contract. The C++ export must match it exactly.** |
+| `tools/league/viewer/sample/make_sample.py` | Sample JSON in the contract shape (`"sample": true`), `--config default-32` or `stage4-8`. Placeholder numbers, not the model; its schedule deliberately ignores the rotation formula and the transatlantic rule. |
+| `tools/league/viewer/check_contract.py` | Checks any JSON folder against the contract (ids, ranges, 15 tendencies / 9 traits / 24 staff ratings, no truth fields in fog files, potential-band minimum width, no verdict under 25 %, `--determinism` for the sample). |
+| `template.html`, `viewer.css`, `viewer.js`, `charts.js` | V3 shell (header with league date, hash-routed tabs, light / dark / auto, sortable `UI.table`, `#status`), V4 chart helpers and the Chart kit tab. |
+| `tools/league/viewer/views.js` | **V5 done:** all nine views from the table below, working on both the 32- and 8-team sample. |
+| V6 | Done (`#status` `data-ok`, set per view, `window.onerror`). |
+| `tools/league/viewer/check_viewer.py` | **V7 done:** no external references, every data block parses, each tab renders `data-ok="1"` in headless Edge, one screenshot per tab (`--shots`). |
+| `tools/league/viewer/build_viewer.py` | Inlines template + CSS + JS (`charts.js`, `viewer.js`, `views.js`) + every JSON into one `index.html`. |
+
+**What this run still owns:**
+1. **V1** — the C++ export in `tools/league` writing `docs/reports/json/` exactly to SCHEMA.md, from
+   the real `mgmt/` model. Where the real model has fields the contract lacks, add them (keys may be
+   added, never renamed) and update SCHEMA.md.
+2. **V2** — doctest: same seed → byte-identical JSON; exporting knowledge never changes the true
+   model (hash before / after). Register `check_contract.py <json dir>` as a CTest test (Python found →
+   test; otherwise document the command).
+3. **V8** — report-tool options `league --out docs/reports --seed N [--config default-32|stage4-8]
+   [--fog-teams 3] [--no-viewer]`; the tool runs `build_viewer.py` (or does the same three marker
+   replacements in C++; log which) and both configs must pass `check_viewer.py`. Register
+   `check_viewer.py docs/reports/index.html` as a CTest test (skips if Edge is missing).
+4. **Review on real data.** Open every tab with the real export, fix what the sample hid, and look
+   at what the checks now say (the Schedule tab checks division-twice, one bye and no back-to-back
+   transatlantic trips; the Development tab shows the stat-sanity table).
+5. **Letter scale.** The Fog tab compares a scout's letter with the true value using a scale that is
+   currently a constant in `views.js` (F below 40, then one step per 5 points). Export the real scale
+   in the contract (e.g. `players.json` → `letterScale`) and read it from there.
+6. Commit the default-seed reports, as V8 below says.
+
+The header shows the **league date** (season and phase), never the wall-clock date, so output stays
+byte-identical for a seed.
 **V1 — JSON export (C++, in `tools/league`).**
 - Use the same JSON library chosen for data loading (e.g. nlohmann/json via FetchContent).
 - Write to `docs/reports/json/`, each file with `"schemaVersion": 1`, the seed and the league config:
@@ -201,10 +212,10 @@ tool writes `index.html` by inlining CSS, JS and each JSON as
 `<script type="application/json" id="data-…">` (browsers block `fetch()` from `file://`, so data
 must be embedded). Tabs with URL hashes (`#league`, `#schedule`, `#season`, `#team`, `#player`,
 `#draft`, `#fog`, `#development`, `#staff`) so each view can be opened and screenshotted directly. A
-header shows seed, config, generation date and schema version. Light and dark colour themes; tables
+header shows seed, config, league date and schema version. Light and dark colour themes; tables
 sortable by clicking headers.
 
-**V4 — Chart helpers** in `viewer.js`: `bar`, `histogram`, `line` (multi-series), `band` (range bar
+**V4 — Chart helpers** in `charts.js`: `bar`, `histogram`, `line` (multi-series), `band` (range bar
 with a marker), `heatGrid`, `mapPoints` — each returns an SVG element, with axis labels and hover
 titles. No library.
 

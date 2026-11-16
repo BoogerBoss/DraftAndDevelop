@@ -101,6 +101,13 @@ ALIGNMENT = [
                       ("PAC", "Pacific", ["LA", "BAY", "SEA", "VAN"])]),
 ]
 
+# Stage-4 league: 8 teams, 2 conferences x 2 divisions x 2 teams (sample choice).
+ALIGNMENT_8 = [
+    ("EAST", "East", [("ATL_D", "Atlantic", ["NY", "BOS"]), ("CAP", "Capital", ["PIT", "CLE"])]),
+    ("WEST", "West", [("NOR", "North", ["CHI", "DET"]), ("PAC", "Pacific", ["LA", "BAY"])]),
+]
+CONFIGS = {"default-32": ALIGNMENT, "stage4-8": ALIGNMENT_8}
+
 TRAVEL_TIERS = [
     {"id": "local", "name": "Local", "maxKm": 500},
     {"id": "regional", "name": "Regional", "maxKm": 1500},
@@ -285,17 +292,18 @@ def meta(kind, seed, config, extra=None):
 
 # ---------------------------------------------------------------- generator
 class Gen:
-    def __init__(self, seed, fog_teams):
+    def __init__(self, seed, alignment):
         self.seed = seed
         self.rng = random.Random(seed)
-        self.fog_teams = fog_teams
+        self.alignment = alignment
         self.next_player = 1
         self.next_staff = 1
         self.cities = {c[0]: c for c in CITIES}
-        self.team_ids = [t[0] for t in TEAMS]
+        in_league = {t for _, _, divs in alignment for _, _, ts in divs for t in ts}
+        self.team_ids = [t[0] for t in TEAMS if t[0] in in_league]
         self.division_of = {}
         self.conference_of = {}
-        for cid, _, divs in ALIGNMENT:
+        for cid, _, divs in alignment:
             for did, _, teams in divs:
                 for t in teams:
                     self.division_of[t] = did
@@ -407,7 +415,7 @@ class Gen:
         r = self.rng
         out = []
         weights = [g for g, n in ROSTER_SHAPE for _ in range(n)]
-        for i in range(32 * 7):
+        for i in range(len(self.team_ids) * 7):
             group = r.choice(weights)
             talent = r.gauss(64 - i * 0.05, 6)
             out.append(self.player(group, None, "draft_prospect", ri(r.gauss(22, 0.8), 20, 25), talent))
@@ -455,6 +463,10 @@ class Gen:
         for _ in range(n - 1):
             rounds.append([(arr[i], arr[n - 1 - i]) for i in range(n // 2)])
             arr = [arr[0]] + [arr[-1]] + arr[1:-1]
+        if n < 32:
+            # Small leagues: double round robin (home and away), no byes.
+            weeks = [list(rd) for rd in rounds] + [[(b, a) for a, b in rd] for rd in rounds]
+            return self.games_from(weeks), {}, len(weeks)
         weeks = [list(rd) for rd in rounds[:17]]
         # Byes: remove one game per team (17 rounds - 1 = 16 games), at most 2 games per week, weeks 4-14.
         # Backtracking search over teams.
@@ -493,19 +505,22 @@ class Gen:
             if u is not None:
                 weeks[w] = [g for g in weeks[w] if t not in g]
         byes = {t: w + 1 for t, w in byes.items()}
-        # each team plays 17 rounds minus its bye = 16 games; drop the week-17 game for nobody (17 weeks total)
+        weeks = [[(a, b) if r.random() < 0.5 else (b, a) for a, b in rd] for rd in weeks]
+        return self.games_from(weeks), byes, len(weeks)
+
+    def games_from(self, weeks):
+        """weeks: list of [(home, away)] per week."""
         games = []
         gid = 1
         for w, rd in enumerate(weeks):
-            for a, b in rd:
-                home, away = (a, b) if r.random() < 0.5 else (b, a)
+            for home, away in rd:
                 km = haversine(self.cities[home][3:5], self.cities[away][3:5])
                 games.append({"id": f"G{gid:03d}", "week": w + 1, "home": home, "away": away, "neutral": False,
                               "travelKm": ri(km, 0, 20000), "travelTier": tier_for(km),
                               "transatlantic": (self.cities[home][2] in ("UK", "Germany", "France", "Spain")) !=
                                                (self.cities[away][2] in ("UK", "Germany", "France", "Spain"))})
                 gid += 1
-        return games, byes, len(weeks)
+        return games
 
     def score(self, home, away, strength, neutral=False):
         r = self.rng
@@ -518,7 +533,8 @@ class Gen:
 
 
 def build(seed, fog_count, config="default-32"):
-    g = Gen(seed, None)
+    alignment = CONFIGS[config]
+    g = Gen(seed, alignment)
     r = g.rng
     players = g.rosters()
     draft = g.draft_class()
@@ -532,6 +548,10 @@ def build(seed, fog_count, config="default-32"):
     # ---------------- league.json
     teams = []
     for (tid, city, name, c1, c2, founded, ident, rival, stadium, naming, roof) in TEAMS:
+        if tid not in g.team_ids:
+            continue
+        if rival not in g.team_ids:  # small leagues: the rival is the division mate
+            rival = next(x for x in g.team_ids if g.division_of[x] == g.division_of[tid] and x != tid)
         teams.append({
             "id": tid, "city": city, "name": name,
             "fullName": name if name.startswith("Carolina") else "DC " + name if tid == "DC" else f"{city} {name}",
@@ -544,10 +564,10 @@ def build(seed, fog_count, config="default-32"):
     league = {
         "meta": meta("league", seed, config),
         "conferences": [{"id": cid, "name": cn, "divisions": [{"id": did, "name": dn, "teams": ts} for did, dn, ts in divs]}
-                        for cid, cn, divs in ALIGNMENT],
+                        for cid, cn, divs in alignment],
         "teams": teams,
         "cities": [{"id": c[0], "name": c[1], "country": c[2], "lat": c[3], "lon": c[4], "utcOffset": c[5],
-                    "altitudeM": c[6], "climate": c[7], "market": c[8], "tax": c[9]} for c in CITIES],
+                    "altitudeM": c[6], "climate": c[7], "market": c[8], "tax": c[9]} for c in CITIES if c[0] in g.team_ids],
         "travelTiers": TRAVEL_TIERS,
     }
 
@@ -573,7 +593,7 @@ def build(seed, fog_count, config="default-32"):
 
     standings = []
     seeds = {}
-    for cid, _, divs in ALIGNMENT:
+    for cid, _, divs in alignment:
         winners = []
         for did, _, ts in divs:
             order = sorted(ts, key=key)
@@ -583,10 +603,11 @@ def build(seed, fog_count, config="default-32"):
             winners.append(order[0])
         winners.sort(key=key)
         rest = sorted([t for did, _, ts in divs for t in ts if t not in winners], key=key)
-        conf = winners + rest[:2]
+        wild = 2 if len(divs) >= 4 else 0  # 12-team format; small leagues: division winners only
+        conf = winners + rest[:wild]
         for i, t in enumerate(conf):
             prev = conf[i - 1] if i else None
-            if i < 4:
+            if i < len(winners):
                 why = "Division winner"
             else:
                 why = "Wild card"
@@ -605,8 +626,13 @@ def build(seed, fog_count, config="default-32"):
 
     bracket = []
     finalists = []
-    for cid, _, _ in ALIGNMENT:
+    for cid, _, _ in alignment:
         by_seed = {v["seed"]: t for t, v in seeds.items() if v["conference"] == cid}
+        if len(by_seed) == 2:
+            cc = play(by_seed[1], by_seed[2])
+            bracket.append({"round": "Conference championship", "conference": cid, "games": [cc]})
+            finalists.append(cc["winner"])
+            continue
         wc = [play(by_seed[3], by_seed[6]), play(by_seed[4], by_seed[5])]
         alive = sorted([by_seed[1], by_seed[2]] + [x["winner"] for x in wc], key=lambda t: seeds[t]["seed"])
         div = [play(alive[0], alive[3]), play(alive[1], alive[2])]
@@ -751,7 +777,7 @@ def build(seed, fog_count, config="default-32"):
                 for tk, lbl, lo_, hi_ in TENDENCIES:
                     v = p["tendencies"][tk]
                     if (v >= 80 or v <= 20) and r.random() < pct / 120:
-                        notes.append({"text": f"Leans {hi_.lower() if v >= 80 else lo_.lower()} ({lbl.lower()})", "source": "scout", "staffId": scout["id"], "correct": None})
+                        notes.append({"text": f"{lbl}: {hi_.lower() if v >= 80 else lo_.lower()}", "source": "scout", "staffId": scout["id"], "correct": None})
                 e["notes"] = notes
                 if pct >= 50:
                     e["personalityGuess"] = p["personalityArchetype"] if r.random() < pct / 110 else r.choice(PERSONALITY_ARCHETYPES)
@@ -857,8 +883,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=2027)
     ap.add_argument("--fog-teams", type=int, default=FOG_TEAMS_DEFAULT)
+    ap.add_argument("--config", choices=sorted(CONFIGS), default="default-32")
     a = ap.parse_args()
-    files = build(a.seed, a.fog_teams)
+    files = build(a.seed, a.fog_teams, a.config)
     total = 0
     for name, doc in files.items():
         path = os.path.join(a.out, name)

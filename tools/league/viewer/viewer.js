@@ -48,7 +48,7 @@ function h(tag, attrs, ...kids) {
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
   return el;
 }
 UI.h = h;
@@ -79,7 +79,7 @@ UI.table = function (columns, rows, opts = {}) {
     }
     tbody.replaceChildren(...sorted.slice(0, opts.limit || sorted.length).map((r) => h("tr", null, columns.map((c) => {
       const v = c.get(r);
-      return h("td", { class: c.num ? "num" : null }, c.fmt ? c.fmt(v, r) : v ?? "");
+      return h("td", { class: c.num ? "num" : c.wrap ? "wrap" : null }, c.fmt ? c.fmt(v, r) : v ?? "");
     }))));
   }
   render();
@@ -232,7 +232,10 @@ VIEWS.charts = (view) => {
   // heatGrid: schedule for one division
   if (DATA.schedule) {
     const S = DATA.schedule;
-    const div = L.conferences[0].divisions[3];
+    // Prefer a division with an overseas team (shows transatlantic trips); otherwise the first one.
+    const allDivs = L.conferences.flatMap((c) => c.divisions);
+    const overseas = (d) => d.teams.some((t) => S.games.some((g) => g.transatlantic && (g.home === t || g.away === t)));
+    const div = allDivs.find(overseas) || allDivs[0];
     const weeks = Array.from({ length: S.weeks }, (_, i) => i + 1);
     const cell = (ri, ci) => {
       const t = div.teams[ri], w = weeks[ci];
