@@ -1,7 +1,7 @@
 # Topic 7 — Playing vs Managing (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
-and pass 3 (final review, details, tweaks) to come. First needed: stage 3 (grading), stage 4 (game modes).
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(G1–G4). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 3 (grading), stage 4 (game modes).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#7-playing-vs-managing--pass-1-done)._
 
 ## Principles
@@ -44,6 +44,15 @@ Added during scoping: call-and-result level (7.1), no-sim-penalty principle (7.3
 - **Stage 3:** assignment-based per-play grades come out of the sim.
 - **Call and result** only needs a result screen (text / 2D diagram) — it doubles as a cheap debug
   viewer during early stages.
+
+## Pass 2 (done 2026-11-16)
+| # | Item | Decision |
+|---|---|---|
+| G1 | Call-and-result presentation | **Text line + 2D top-down replay** of each play (dots, routes, ball; a couple of seconds); optional short 3D clip for big plays (TDs, turnovers, sacks), can be switched off. Doubles as the early debug viewer |
+| G2 | Grading model | Graded on **what each player controlled, not the result**, by role (QB decisions / accuracy / pocket / pre-snap; RB yards created / protection / ball security; WR-TE route / separation / catch / block; OL pass-pro wins and losses / pressures / run blocks; DL-Edge pressure / run fits; LB fits / coverage / tackling; DB coverage / tackling / PBU-INT; special teams). Loafing and freelancing grade negatively. **Grade each action, not the play (agreed):** every meaningful action (a cut, a broken tackle, a block, a missed tackle, a route) gets −2…+2, **weighted by difficulty and importance** (e.g. a tackle broken in the backfield > one 30 yards downfield; 3rd down / red zone count slightly more). **A play's grade is the sum of its actions — no cap** (e.g. 50-yard TD run with two broken tackles ≈ +5.5 for the RB; the defenders who missed get the minuses; the guard who sealed the hole gets credit). **Game grade 0–100** = action grades summed over the game, adjusted for snaps played, then scaled |
+| G2b | Who sees grades | **Fogged:** you always see your own team's grades; **scouting a team / player unlocks his grades** (more % scouted → more grades visible). Grades feed fog clearing, development, performance-based pay, morale, awards |
+| G3 | Jumping in mid-game | One context screen: score, clock, down and distance, field position, drive summary, momentum, key stats, in-game injuries, key players' fatigue, opponent tendency reminders, coordinator's suggested play; one button replays the last play in 2D |
+| G4 | Coordinator trust | Later (not yet in Topic 2) |
 
 ## For pass 2
 - Call-and-result presentation (text, 2D diagram, short highlight?).
