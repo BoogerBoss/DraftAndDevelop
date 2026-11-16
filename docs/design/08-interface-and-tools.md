@@ -1,11 +1,11 @@
 # Topic 8 — Interface and Tools (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
-and pass 3 (final review, details, tweaks) to come. First needed: stage 4–7.
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(I1–I4). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4–7.
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--pass-1-done)._
 
 ## Principles
-- **No cliché inbox.** Information reaches you through people, places and the calendar, not a mail list.
+- **No cliché inbox.** A to-do list of one-line actions, not a mail list (pass 2).
 - **Every number shows its source** (who estimated it, how confident).
 - **Delegation is what makes the President role fun**, not a chore.
 - **Saves never break.**
@@ -81,6 +81,14 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--pass
 | Save / load multiple franchises | **Keep** (8.17) |
 | Week rewind, robust saves, soak tests | **Keep** (8.17) |
 | Challenge / scenario starts | **Keep — third game mode** (8.18) |
+
+## Pass 2 (done 2026-11-16)
+| # | Item | Decision |
+|---|---|---|
+| I1 | Inbox (8.1) | **Inbox is back — as a to-do list, not mail.** Nobody reads full emails, so every item is **one line with an action**: decisions with due dates first, then short FYI and story headlines (sorted Decision / FYI / Story). Act in place (each item opens where it lives — the player card, the depth chart); done items disappear; delegated jobs only add a summary line. Deadlines feed "sim to next decision". **Every decision item carries three helpers:** (1) **a recommendation** from the staff member who owns that job (quality follows his ratings), (2) **"More info"** — a plain explanation of what this is and why it matters (e.g. what the supplemental draft is), and (3) **"Delegate"** — hand this item, or this whole kind of item, to the staff member from now on (sets the job's mode on the delegation screen) |
+| I2 | Delegation screen | One "Who handles what" screen. Each job has an owner and a mode — **Do it** (summary only) / **Propose, I approve** / **Me** — plus policies (e.g. "re-sign under $X", "never trade first-round picks", "nobody over 30 on long deals"); results follow that person's ratings. Defaults: depth chart, practice plan, meetings → head coach · game plan, play-calling → coordinators · injury report → team doctor (or HC) · scouting assignments, draft board → director of player personnel · draft picks, contracts, re-signings, FA, waivers, practice squad → GM (with your policies) · trades → GM, your approval above a set value · front-office hiring → GM · assistant coaches → HC · press → PR director · ticket prices, marketing → marketing and sales director · sponsors → partnerships director · budget allocation → CFO |
+| I3 | Management difficulty presets | Easy / Normal / Hard / Brutal / Custom across AI GM skill, fog strength, owner patience and negotiation toughness; on-field sliders separate (Topic 1) |
+| I4 | Scenario mode | Long-term nice to have; first scenarios and data format deferred to pass 3 or later |
 
 ## For pass 2
 - Choose the inbox alternative(s).
