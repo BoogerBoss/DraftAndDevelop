@@ -1,0 +1,29 @@
+﻿Pass-rush drill: 400 reps per matchup. Cells = rusher win % (wins inside 2.5 s).
+
+blocker \ rusher            poor          backup         average            good           elite
+poor                 30.2 (10.8)     65.8 (54.8)     83.8 (78.0)     94.0 (92.8)     96.5 (95.0)
+backup                9.5 ( 3.2)     34.0 (16.5)     64.2 (55.0)     74.8 (67.5)     87.8 (87.0)
+average               4.5 ( 2.8)     18.2 (11.8)     34.2 (17.8)     67.0 (55.2)     75.8 (68.5)
+good                  1.0 ( 0.0)      6.5 ( 5.8)     14.0 ( 9.2)     32.8 (21.8)     62.5 (50.0)
+elite                 0.2 ( 0.2)      2.0 ( 1.2)      4.0 ( 3.2)     17.5 (12.2)     29.2 (23.2)
+
+Average vs average: rusher wins 34.2%  (sack 21.8, pressure 10.0, hold 2.5, blocker down 0.0)
+                    blocker wins 65.8%  (stalemate 65.8, pancake 0.0)
+                    median time to pressure 3.03 s, 3.0 moves/rep, 20% countered
+                    winning moves: bull 8, swim 16, spin 32, long arm 39, none 42
+
+Targets
+  Elite tackle vs average edge: blocker wins 96.0%  -> OFF (want most reps, not all: 60-95%)
+  Median time to pressure (avg vs avg): 3.03 s -> OFF (want about 2.5 s)
+  Better rushers win more against every blocker tier: OK
+Baseline average vs average: rusher wins 32.7%
+
+attribute           blocker at 94       rusher at 94
+strength                     9.7%              65.5%
+footwork                    32.7%              36.3%
+technique                   22.2%              53.2%
+balance                     32.7%              32.7%
+awareness                   31.5%              32.7%
+speed                       36.2%              34.5%
+power moves                 32.7%              36.7%
+finesse moves               32.7%              33.0%

@@ -56,6 +56,16 @@ public:
     // Put a body on the ground now (e.g. a tackle the sim decided).
     void knock_down(BodyId id);
 
+    // Technique modifiers that last until changed (see Body::drive_scale etc.).
+    void set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale);
+    // An outside force (a punch, a shove) acting on a body during the next step only. The body
+    // braces against it like any other external force, and it counts toward balance.
+    void apply_force(BodyId id, Vec2 force);
+    // Change a link's spring (inside vs outside hands, a swim weakening the grip, a long arm).
+    bool set_link_params(LinkId id, const LinkParams& params);
+    // Id of the link joining a and b, or kNoLink.
+    LinkId link_between(BodyId a, BodyId b) const;
+
     // Advance one tick. Bodies with no entry in `inputs` get a neutral input. If a body appears
     // more than once, the last entry wins. Entries for unknown ids are ignored.
     void step(std::span<const BodyInput> inputs);
@@ -100,6 +110,7 @@ private:
     std::vector<Input> frame_inputs_;
     std::vector<Vec2> link_force_;
     std::vector<Vec2> contact_force_;
+    std::vector<Vec2> pending_force_; // from apply_force, consumed by the next step
 };
 
 } // namespace fsim

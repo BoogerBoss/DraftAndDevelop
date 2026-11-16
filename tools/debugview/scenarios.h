@@ -1,0 +1,41 @@
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "footballsim/world.h"
+
+namespace dv {
+
+// A self-contained situation for the debug view. It owns a World, runs AI for every body the
+// human isn't driving, and any game logic around the physics (engagement, outcomes).
+//
+// Everything in step() must be deterministic: a replay is reset(seed) + the recorded human
+// inputs, and must reproduce the live run's state hash on every tick.
+class Scenario {
+public:
+    virtual ~Scenario() = default;
+
+    virtual const char* name() const = 0;
+    virtual const char* blurb() const = 0;
+
+    virtual void reset(std::uint64_t seed) = 0;
+    virtual const fsim::World& world() const = 0;
+    virtual fsim::BodyId default_player() const = 0;
+
+    // One tick: the human drives `human`, AI drives everyone else.
+    virtual void step(fsim::BodyId human, const fsim::Input& in) = 0;
+
+    // Fixed points to draw (QB spot, targets).
+    virtual std::vector<fsim::Vec2> markers() const { return {}; }
+    // Short status lines for the HUD (outcome, phase, move windows).
+    virtual std::vector<std::string> status() const { return {}; }
+    // The scenario's own state goes into the hash too (drill phase, timers).
+    virtual std::uint64_t hash() const { return world().state_hash(); }
+};
+
+std::vector<std::unique_ptr<Scenario>> make_scenarios();
+
+} // namespace dv

@@ -5,7 +5,7 @@ namespace fsim {
 Scalar max_drive_force(const Body& b)
 {
     if (b.posture == Posture::Fallen) return 0;
-    Scalar f = b.params.max_drive_force * leverage(b.params.pad_level);
+    Scalar f = b.params.max_drive_force * b.drive_scale * leverage(b.params.pad_level + b.pad_shift);
     if (b.posture == Posture::Stumbling) f *= kStumbleDriveFactor;
     return min(f, max_ground_force(b.params));
 }
@@ -29,7 +29,8 @@ BalanceChange update_balance(Body& b, Vec2 external_force)
     if (b.posture == Posture::Fallen) return change;
 
     const Scalar force = length(external_force);
-    const Scalar threshold = balance_threshold(b.params, facing_factor(b.facing, external_force));
+    const Scalar threshold =
+        balance_threshold(b.params, facing_factor(b.facing, external_force)) * b.base_scale;
     if (force > threshold) {
         b.stability -= kStabilityDrainRate * (force - threshold) / threshold * kTickDt;
     } else {

@@ -43,6 +43,11 @@ struct Body {
     Vec2 vel;
     Vec2 facing{1, 0};
 
+    // Temporary technique modifiers set by moves and counters (bull rush, anchor, ...).
+    Scalar drive_scale = 1; // x max drive force
+    Scalar pad_shift = 0;   // added to pad_level (negative = lower pads)
+    Scalar base_scale = 1;  // x base_width
+
     Posture posture = Posture::Upright;
     Scalar stability = 1;            // balance reserve, 0..1
     std::uint32_t fallen_ticks = 0;  // ticks spent on the ground

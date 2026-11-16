@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # The sim library: pure C++, no Unreal. Keep it that way.
 add_library(footballsim
     src/version.cpp
+    src/drill.cpp
     src/physics.cpp
     src/world.cpp
 )
@@ -24,9 +25,8 @@ option(FOOTBALLSIM_BUILD_TESTS "Build the sim tests" ON)
 if(FOOTBALLSIM_BUILD_TESTS)
     include(FetchContent)
     FetchContent_Declare(doctest
-        GIT_REPOSITORY https://github.com/doctest/doctest.git
-        GIT_TAG v2.4.12
-        GIT_SHALLOW TRUE
+        URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.12.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
     # doctest's own CMakeLists predates CMake 4; allow its old policy floor.
     set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
@@ -43,6 +43,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_contacts.cpp
         tests/test_links.cpp
         tests/test_balance.cpp
+        tests/test_drill.cpp
         tests/test_determinism.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
