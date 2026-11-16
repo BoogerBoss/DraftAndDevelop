@@ -1,0 +1,65 @@
+# Football Sim
+
+A realistic American football game (play on the field with a controller) in a fictional pro
+league with deep team management. Unreal Engine 5.8, C++. **Read `docs/HANDOFF.md` first**: it
+holds every design decision, the architecture, the milestones (M0–M5) and the tuning targets.
+
+## Working agreement
+
+- **Claude writes all C++.** Rob doesn't read C++; he reviews by building, running and playing.
+  Blueprints only where Unreal makes them the natural tool (UI, simple glue).
+- Explain every manual step Rob must do (installs, editor clicks, project settings) as numbered
+  steps with exact menu paths.
+- **Keep the sim free of Unreal.** Nothing under `sim/` may include an Unreal header or depend on
+  `unreal/`. The sim builds and tests in seconds on its own.
+- Every sim feature gets tests; where it applies, a headless tuning run (`tools/tune`) with
+  numbers compared to the targets in HANDOFF section 9.
+- Show work visually (the 2D debug view or short screen captures) so Rob can judge feel.
+- Ask before destructive actions (deleting files, rewriting history, overwriting assets).
+- **Commit only when Rob asks.** Never commit build output.
+
+## Determinism rules (sim)
+
+- Fixed timestep 1/60 s. No wall clock, no frame-rate-dependent logic.
+- One seeded RNG per game (PCG32) owned by the sim. No `rand()`, no engine random.
+- Stable iteration order (vectors sorted by id; never let `unordered_map` order affect results).
+- All sim maths through the sim's own `Scalar`/`Vec2`/`Vec3` types.
+- A replay is seed + per-tick inputs; tests compare state hashes across runs.
+
+## Layout
+
+```
+CLAUDE.md
+docs/              HANDOFF.md, design notes, tuning reports
+sim/               pure C++20 sim (CMake): include/, src/, tests/ (doctest)
+tools/debugview/   2D debug viewer (raylib) — M3
+tools/tune/        headless tuning runner — M4
+unreal/Football/   Football.uproject, Source/, Content/, Scripts/ (editor Python)
+football-helmet/   helmet source art (Fab), prep script, ue_ready FBX
+```
+
+## Commands
+
+Sim (from repo root, PowerShell or Git Bash):
+```
+cmake -S sim -B build/sim
+cmake --build build/sim --config Debug
+ctest --test-dir build/sim -C Debug --output-on-failure
+```
+
+Unreal (engine at `E:\Unreal Engine\UE_5.8`):
+```
+"E:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="E:\football\unreal\Football\Football.uproject" -WaitMutex
+```
+Editor Python scripts run headless with
+`UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
+
+## Tools on this machine
+
+Git + LFS, CMake 4.4, Visual Studio 2022 (MSVC), Python 3.14 (`py`), Blender 5.3 at
+`E:\Blender\blender.exe` (driven headless via Python).
+
+## Git
+
+- Binary assets (`.uasset .umap .fbx .blend .png` …) go through Git LFS (`.gitattributes`).
+- Unreal `Binaries/ Intermediate/ Saved/ DerivedDataCache/` and CMake `build/` are ignored.

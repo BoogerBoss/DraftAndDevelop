@@ -1,0 +1,103 @@
+# Topic 4 — Running the Team (Design)
+
+_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
+and pass 3 (final review, details, tweaks) to come. First needed: stage 2 (injuries / fatigue in the sim),
+stage 3 (schemes, game plan), stage 4–6 (the rest).
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--pass-1-done)._
+
+## Principles
+- **Every coach matters.** Position coaches and coordinators, not just the head coach, drive training
+  quality, game plans and what you learn about your own players.
+- **A real football week.** Practice days, pads levels, injury reports — the week is a schedule you shape.
+- **Growth has many sources:** snaps, practice, individual training, the offseason programme, coaching
+  and personality.
+- **Injuries come from what happened on the field**, and they're behind a fog too.
+
+## Decisions
+
+### A. Strategy and playbooks
+| # | Item | Decision |
+|---|---|---|
+| 1 | Schemes | Scheme families as data (offence: West Coast, Air Raid, Spread, Power run, Zone run…; defence: 4-3, 3-4, Nickel base + coverage styles). Coordinators bring them. **A scheme decides which positions it uses; a player's value to you is his positional fit (Topic 3 #14) at those positions** |
+| 2 | Playbooks | Stock playbook per scheme; custom playbooks by picking plays from the library; full play designer later |
+| 3 | Weekly game plan | Coordinators produce an opponent scouting report (fogged, quality from their ratings); you set focus (run / pass balance, featured players, blitz rate, coverage tendencies); coordinator auto-suggests. **The game plan also drives in-game behaviour: automated substitutions and the play recommendations you get during games** |
+| 4 | Play-calling | Coordinators call plays in simmed games and suggest in played games (suggestions shaped by the game plan, #3). Trust effects later (Topic 2) |
+| 5 | Game priority tags | Later / TBD (Topic 7) |
+
+### B. Practice and training
+| # | Item | Decision |
+|---|---|---|
+| 6 | Weekly practice | **Practice days.** Each day of the week is set as **off day, walkthrough, shells, full pads**, etc., **each with an intensity and a focus** (opponent prep vs development, position groups). The weekly practice plan **partially influences how players grow**, and drives fatigue and injury risk. Exact day types in pass 2 |
+| 7 | Individual training | Keep: per-player focus on a rating group or **retraining at a new position** (how positional fit improves). **Quality is driven by the player's position coach and coordinator, not the head coach**, so every coach matters and coaches with the right traits are valuable |
+| 8 | Camp and offseason | Keep training-camp programmes (development vs injury risk). **New: offseason programme** — you assign it; **whether a player sticks to it and how well he does depends on his personality** (work ethic, professionalism…) |
+| 9 | Delegation and templates | Keep: head coach runs practice by default; you set policy or override; reusable templates |
+| 10 | Development sources | **Not only snaps played:** snaps, practice days, individual training, offseason programme, coaching quality and personality all feed development (with Topic 2 #8–9) |
+| 11 | Practice clears fog | **Seasonal bands.** Every player **opens each year with a band** (**narrower the longer he's been in the league**) that shrinks as the season goes on (practice, games, coaches watching). You only see **an exact number for experienced veterans** — roughly a veteran of X years you've watched for about half a season (e.g. a 30-year-old might be exact by week 4). A **rookie still has a wide band at year end**. Because veterans re-open each year with a band, **regression is hidden**: you may re-sign a player expecting last year's version and get a worse one — or be pleasantly surprised. Exact X and shrink rates in pass 2 |
+
+### C. Facilities
+| # | Item | Decision |
+|---|---|---|
+| 12 | Facilities | Keep, stage 6: training (development), medical and rehab (recovery), film and analytics (scouting, game plans), strength and conditioning (aging). Owner funds them (Topic 6); stadium in Topic 6 |
+| 13 | Facilities and free agency | Keep, as part of team reputation |
+| 14 | Upkeep and depreciation | Keep |
+| 15 | Slot limits | Cut; owner budget is the limit |
+
+### D. Injuries and health
+| # | Item | Decision |
+|---|---|---|
+| 16 | Injury source | **Injuries come out of the on-field sim**: contact events (who, how hard, angle) + fatigue + wear + hidden injury proneness → type and severity by body part. **Affects sim code from stage 2** |
+| 17 | Recovery and status | Recovery as a narrowing range of weeks; re-injury risk |
+| 17a | **Wednesday injury report** | **New.** Weekly practice participation report (e.g. Wed / Thu / Fri: did not practise / limited / full) and a final game status (Out / Doubtful / Questionable). Published league-wide for every team, so you read opponents' reports too. **You can set your report manually or delegate it** (e.g. to the head coach / medical staff), and players react: a banged-up player may resent not being listed; one who expects to play may resent being labelled; one with a minor knock may appreciate being listed. Reactions depend on personality. Detail in pass 2 |
+| 18 | Fatigue and wear | 3 layers: in-game fatigue (sim), season-long wear from hits taken, career health pool feeding aging and retirement |
+| 19 | Playing through injury | Medical staff recommend, you decide, personality affects his willingness; risk of aggravation |
+| 20 | Medical staff | Quality affects recovery speed, in-game risk and diagnosis accuracy (injury fog) |
+| 21 | Rotation | "Keep fresh" vs "grind it out" per position group |
+| 22 | Travel fatigue | Keep, light; detail in pass 2 (Europe trips, time zones, byes) |
+
+## Pool review (every item from MANAGEMENT.md Topic 4)
+| Pool item | Result |
+|---|---|
+| Offensive / defensive schemes and scheme fit | **Keep / changed** — schemes define positions used; fit is positional (1) |
+| Custom playbooks | **Keep**; play designer later (2) |
+| Weekly game plan, scouting cards, auto-suggest | **Keep + drives subs and in-game recommendations** (3) |
+| Game priority tags | **Later / TBD** (5) |
+| In-season progress from practice and snaps | **Keep / expanded** (6, 10) |
+| Camp focus programmes | **Keep + offseason programme** (8) |
+| Reusable schedules; individual training | **Keep**; position coach + coordinator drive quality (7, 9) |
+| Upgradable facilities | **Keep**, no slot limits (12, 15) |
+| Facilities affect FA | **Keep** (13) |
+| Upkeep and depreciation | **Keep** (14) |
+| Injury types, severity, recovery, re-injury | **Keep**, from the sim (16–17) |
+| Season fatigue, playing through injury | **Keep** (18–19) |
+| Wear from real hits; health pools; sub strategies | **Keep** (18, 21) |
+| Recovery range; Out / Doubtful / Questionable | **Keep + Wednesday injury report** (17, 17a) |
+| Medical staff quality | **Keep** (20) |
+
+Added during scoping: game plan drives subs and recommendations (3), practice days with pads levels (6),
+coach-driven training quality (7), offseason programme with personality-based adherence (8), development
+from many sources (10), seasonal fog bands that hide regression (11), manually set Wednesday injury
+report with player reactions (17a), travel fatigue (22).
+
+## What this means for code
+- **Stage 1–2:** the sim emits **contact events** (participants, force, angle) and tracks in-game
+  fatigue; an injury model reads them. Injury proneness is a hidden rating.
+- **Stage 3:** scheme data (positions used), game plan data that the substitution AI and play-call AI
+  read.
+- **Stage 4–5:** weekly calendar with practice days, practice effects on development / fatigue / fog,
+  injury report, individual training, offseason programme.
+- **Stage 6:** facilities, travel fatigue, career health pool.
+
+## For pass 2
+- Practice day types (off, walkthrough, shells, full pads…), intensity and focus options, effects.
+- Offseason programme: options, and how personality drives adherence and quality.
+- Wednesday injury report format; player reactions to how they're listed; league rules or penalties for
+  misleading reports?
+- Which coach traits matter for training (e.g. "QB whisperer", "technician").
+- Travel fatigue details.
+- Seasonal fog bands: opening width by age / years in league / time on your team, shrink rate,
+  coach quality, and the "X years + half a season" rule for exact numbers.
+
+## Open questions (TBD, not blocking)
+- Can full-pads practice days improve tackling / blocking at a higher injury cost?
+- Does the game plan's focus reveal anything to opponents' scouts?
+- Rule limits on practice (e.g. number of full-pads days, a rules-as-data item for Topic 1)?

@@ -1,0 +1,283 @@
+# Topic 2 — People (Design)
+
+_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2 (re-review, open questions, lore)
+and pass 3 (final review, details, tweaks) to come. First needed: stage 1 (ratings), stage 4–5 (the rest).
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
+
+## Principles
+- **Scout-heavy game.** You rarely see the truth. Ratings, potential, personality and hidden traits sit
+  behind a **fog of war** that scouting, coaching and time slowly clear.
+- **Everyone develops.** Players *and* staff have potential, a development curve, a peak and a decline.
+- **People change.** Personality isn't fixed; mentors, coaches, the team's reputation and the locker
+  room shape it.
+- **Same ratings everywhere.** The on-field sim, the line-play resolver and management all read the same
+  ratings (HANDOFF decision 20).
+
+## Decisions
+
+### A. Ratings
+| # | Item | Decision |
+|---|---|---|
+| 1 | Scale | **0–99** per rating, plus an overall |
+| 2 | Rating list | Start from 3 groups (physical incl. body measurements / technical by position / mental). **Exact list fleshed out in passes 2 and 3** |
+| 3 | Overall + fog of war | **Overall rating per position** (data-driven weights; display only — the sim reads individual ratings). **Ratings are hidden or obscured by a fog of war**: what you see is an estimate whose accuracy depends on scouting, coaching and time. The game is meant to be scout heavy |
+| 4 | Archetypes | **Three archetype layers**, details in later passes: (1) **on-field archetype** derived from ratings ("Pocket passer", can change as the player grows); (2) **personality archetype**; (3) possibly a **prospect archetype** (the kind of prospect he is coming out of college) |
+| 5 | Hidden ratings | **Yes** (e.g. consistency, injury proneness, big-game performance). Specifics in a later pass |
+| 6 | Rating visibility | Fog of war applies (see #3). How much you see of your own players vs others vs prospects — **details in a later pass** |
+
+### B. Potential, development and aging
+| # | Item | Decision |
+|---|---|---|
+| 7 | Potential | Hidden true ceiling; you see a scouted grade / range that tightens over time |
+| 8 | Development drivers | Age, potential, work ethic, coaching quality, playing time, practice focus (Topic 4). Small weekly in-season changes, bigger offseason jump / drop |
+| 9 | Development model | **Development tiers (or a sliding development scale) plus two per-player ages:** **peak age** — development stops (or growth equals regression; a plateau); **regression age** — regression outweighs development and the player declines. Position defaults as data, each player varies around them. Performance can still nudge the tier / scale, capped per season |
+| 10 | Randomness slider | Keep, as a league setting |
+| 11 | Guardrails | Keep: no absurd outliers, no systematic flaws. **Prospect types (#4) are an extra guardrail** — classes are built from a spread of types |
+| 12 | Aging curves | Position-specific, data-driven; physicals fall first, mental grows longest. Feeds the peak / regression ages in #9 |
+| 13 | Retirement | Keep: age, decline, injuries, contract, titles, personality; vets may announce a season ahead; un-retiring rare |
+| 14 | Origins | Real hometowns and countries (incl. international players); fictional / generic colleges. Name lists in pass 2 |
+
+### C. Personality and character
+| # | Item | Decision |
+|---|---|---|
+| 15 | Personality | Keep, ~6–8 traits (work ethic, ego, loyalty, leadership, competitiveness, temperament, professionalism, greed). Deep dive in pass 2 |
+| 16 | Hidden behind a label | Keep: coarse visible label, sharpened by scouts and time (fog of war) |
+| 17 | On-field tendencies | Keep, separate from personality (Risk taker, Gambler…); read by on-field AI |
+| 18 | Stress and break events | Later (Topic 5) |
+| 19 | Personality change | **Keep — personality is dynamic.** It's influenced by **veteran mentoring, coaching staff, team reputation and team composition** (the locker room). Mentoring build timing TBD |
+
+### D. Staff and coaches
+| # | Item | Decision |
+|---|---|---|
+| 20 | Staff roles | **Wider front office**, because you sit above it (#24): add **GM** and front-office roles (e.g. assistant GM, director of player personnel, pro / college scouting directors, cap manager) alongside HC, 3 coordinators, ~6 grouped position coaches, strength & conditioning, scouts, medical, analytics. All auto-fillable. Exact list in pass 2 |
+| 21 | Staff ratings and careers | **1–10 scale.** **Staff have potential, peaks and regression** like players. Careers progress: a position coach can grow into a coordinator, then a head coach, if he reaches his potential — you can develop your own |
+| 22 | Coordinators and schemes | Keep: coordinators bring scheme and play-calling style; new hires change the team scheme |
+| 23 | Staff and player market | Keep: hiring / firing / contracts, living coaching carousel, retired players as staff, unstaffed-department warnings. **New: early negotiation** — before the offseason you can sound out coaches and players (yours and others'), gauge their interest, get a leg up on rivals, or **poison the water** for a rival. Rules, risks (e.g. tampering) and limits in pass 2. Later: coaching trees, coordinator trust, analytics dept, staff / alumni reports |
+
+### E. Your career and game modes
+| # | Item | Decision |
+|---|---|---|
+| 24 | Game modes and your role | **Franchise mode is the main game mode**; the only other mode is **Quick game**. In franchise mode you are the **President of Football Operations**, answering only to the **owner / board** |
+| 25 | Reputation and job security | Keep: reputation, warning before firing, being fired continues the save, rival approaches, interest elsewhere hurts your standing |
+| 26 | "On-field star if the GM is fired?" | Resolved: not applicable (you switch players freely) |
+
+### F. Legacy
+| # | Item | Decision |
+|---|---|---|
+| 27 | Career stats, awards, Hall of Fame | Keep |
+| 28 | Sons of former players | Keep, build later |
+| 29 | Franchise legacy traits | **TBD later — interested in the concept** |
+| 30 | "Dynasty Heat" challenge modifiers | **TBD — explain in pass 2** |
+
+## Pool review (every item from MANAGEMENT.md Topic 2)
+| Pool item | Result |
+|---|---|
+| Ratings, position, age, height / weight, archetypes | **Keep / changed** — 3 archetype layers (1–4) |
+| Potential, development curves | **Keep / changed** — peak and regression ages (7–9) |
+| Position aging curves, decline, retirement | **Keep** (12–13) |
+| Development tiers from performance, capped per season | **Keep** (9) |
+| Development randomness slider | **Keep** (10) |
+| Potential guardrails | **Keep**, plus prospect types (11) |
+| Career stats, awards, Hall of Fame | **Keep** (27) |
+| Personality traits | **Keep**, pass 2 deep dive (15) |
+| Hidden traits behind coarse label | **Keep** (16) |
+| Stress / break events | **Later** (18) |
+| AI behaviour traits | **Keep** (17) |
+| Veteran mentoring | **Keep**, part of dynamic personality (19) |
+| HC and coordinators, schemes | **Keep** (22) |
+| Position coaches, scouts, medical; GM role | **Changed** — wider front office incl. GM (20) |
+| Hiring, firing, staff contracts | **Keep** (23) |
+| Coaching trees | **Later** (23) |
+| Living coaching carousel | **Keep** (23) |
+| Coarse staff ratings | **Changed** — 1–10 with potential and career growth (21) |
+| Coordinator trust / job security | **Later** (23) |
+| Unstaffed departments | **Keep** (23) |
+| Analytics department | **Later** (23) |
+| Retired players become staff | **Keep** (23) |
+| Staff / alumni reports | **Later** (23) |
+| Your reputation, warning, firing continues the save | **Keep** (25) |
+| Rival approaches, job applications | **Keep** (25) |
+| On-field star vs GM persona | **Resolved, n/a** (26) |
+| Sons of former players | **Keep, later** (28) |
+| Franchise legacy traits | **TBD later** (29) |
+| Dynasty Heat modifiers | **TBD** (30) |
+
+Added during scoping: fog of war (3), three archetype layers (4), peak / regression ages (9), dynamic
+personality (19), wider front office (20), staff potential and careers (21), early negotiation /
+poisoning the water (23), franchise mode + quick game (24).
+
+## What this means for code
+- **Stage 1:** a `Ratings` struct the sim reads (0–99), with body measurements for physics. Start
+  with the ratings the 7v7 passing play needs; the full list grows in passes 2–3.
+- **Stage 1 onward:** the sim always reads **true** ratings; the **fog of war is a UI / knowledge layer**
+  (what your club believes) stored separately per team. Never let fog leak into the sim.
+- **Stage 4–5:** player generator (prospect types, guardrails), development model with peak /
+  regression ages, aging data, retirement, staff with the same development model.
+- **Later:** personality influences, early negotiation, legacy systems.
+
+## Pass 2 — part 2a: ratings (in progress, 2026-11-16)
+Topic 2 pass 2 is split: **2a** ratings / hidden / overall / fog display / archetypes · **2b** development
+and personality · **2c** staff, early negotiation, open questions, Dynasty Heat, legacy · **2d** lore lists.
+Compared against Madden's ~43–50 ratings and Football Manager's attributes (incl. FM hidden ones).
+
+**Rule (agreed):** every rating must be read by the sim or by management — otherwise it's cut in pass 3.
+
+### Visible ratings (0–99) — current draft
+| Group | Ratings |
+|---|---|
+| Body (measured facts) | Height, weight, arm length, hand size (small effect: grip / fumbles / catching in wet and cold) |
+| Physical | Speed, acceleration, agility, change of direction, **balance**, strength, jumping reach, stamina, toughness, recovery (fatigue, mid-week) |
+| Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability) |
+| Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
+| Ball carrying | Ball security, vision, break tackle, trucking, stiff arm, spin move, juke moves (types TBD) |
+| Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **finding space** (reads zones, settles in the soft spot — beats zone) |
+| Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
+| Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off, double teams |
+| Run defence | Block shedding, tackling, hit power, pursuit, anchor |
+| Coverage | Man, zone, press, **coverage footwork** (backpedal, quick breaks, short-area steps — slot), **flip hips** (turning to run with deep routes — outside), **pass breakups**, **interceptions** (were "ball skills"). Mirror dropped (covered by man + coverage footwork + change of direction) |
+| Kicking | Kick power, kick accuracy, punt power, punt accuracy, long snap, returns |
+
+Cut / not added: contain, strip, separate bend, impact block (→ blocking in space), juke/spin as one rating.
+
+### Tendencies (playstyle sliders — not better or worse)
+Its own category, **not ratings** (Topic 2 #17): a scale between two styles, read by the on-field AI,
+fogged and revealed by tape like personality. Agreed 2026-11-16:
+
+| Tendency | One end ↔ other end |
+|---|---|
+| Ball hawk | Go for the pick / strip / jump the route ↔ safe swat / simple tackle / stay on top |
+| Aggression | Intense, plays on the edge ↔ controlled (moved from mental) |
+| Throws deep | Higher = looks deep more ↔ lower = checks down more (replaces "check downs") |
+| Scramble | Takes off running ↔ stays in the pocket |
+| Throw away | Throws it away ↔ holds it looking for the play (takes sacks) |
+| Tackle appetite (name TBD) | Flies to the ball and piles on every tackle (classic LB) ↔ shies away from tackles (small DBs / WRs) |
+| Hit or wrap | Big hit ↔ secure wrap-up |
+| Seeks contact | Lowers the shoulder / fights for yards ↔ avoids contact / steps out / slides |
+| Reach for it | Reaches the ball out for first downs and touchdowns (fumble risk) ↔ covers the ball up when tackled |
+| Fair catch | Fair-catches / takes touchbacks ↔ returns everything |
+| Shoots gaps | Shoots gaps for plays in the backfield ↔ stays home and reads |
+| Goes over the middle (placeholder name, TBD) | Goes up for 50-50 balls, works over the middle ↔ shies from contact |
+| Patience | Waits for the hole to open ↔ hits it downhill right away (runners) |
+| Bounce | Bounces runs outside ↔ stays inside (runners) |
+| Goes for sack | Freelances for the sack ↔ stays in his rush lane |
+
+Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → seeks contact; jump routes → ball hawk.
+
+### Hidden ratings — current draft
+Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
+composure (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
+gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
+(new city / country) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of
+penalty: clean pre-snap → personal fouls / cheap shots) · potential (ceiling, always a band) ·
+**position proficiency** (replaces versatility — see below).
+
+### Position proficiency (agreed 2026-11-16; replaces "versatility")
+- Every player has a **proficiency 1–100 at every position** (e.g. a left guard: LG 100, RG 90, C 70, T 50).
+- Out of position, **select ratings are scaled by proficiency** (position skills: technique, footwork,
+  assignment / pre-snap knowledge); raw physicals (speed, strength, size) are not. Which ratings, and
+  whether the scaling is one-to-one or a curve: **TBD**.
+- The overall at a position includes proficiency, so depth charts and AI see true value there.
+- **It changes:** practice reps at the position, game snaps and a good **learning** rating raise it.
+  **Unused positions fall only to a floor** set by similarity (a LG is always ≥ 90 at RG and ≥ 70 at C).
+  Floors per position pair are data.
+- **Fogged** like other ratings.
+- **Positions split left / right where it matters** (LT / RT, LG / RG, left / right DE), and **slot CB
+  (nickel) is its own position**.
+
+### Position groups and roles (agreed 2026-11-16)
+Players are listed by **group** (a free agent "is a defensive lineman"); whether he fits your team comes
+from his **role grades** — his ratings through each role's weights, plus his proficiency in that role.
+**Proficiency is per role.** Role = where / how he's used; archetype = how he plays. Schemes / game plans
+(Topic 4) choose which roles the formation needs. Each role has its own overall; his headline overall is
+his best role.
+
+**Role vs archetype (agreed 2026-11-16):** the **role** is the actual job (where he lines up, what the
+scheme asks); role grades and proficiency are per role. The **archetype** is a two-word, at-a-glance
+summary of *how* he plays, derived from ratings + tendencies (player card: "Nickel · Zone corner").
+This replaces the on-field archetype list in 2a section E (layer 1).
+Archetypes are **derived** (closest match of ratings + tendencies to each archetype's profile), **display
+only** (the sim reads ratings; the overall comes from the role's weights, not the archetype), **change as
+the player changes**, and are **fogged** (you see what your staff believe). **The archetype lists below
+are a first cut — to be expanded in pass 3.**
+
+| Group | Roles (the job) | Archetypes (how he plays) |
+|---|---|---|
+| QB | QB | Pocket passer, Field general, Gunslinger, Scrambler, Dual threat |
+| RB | HB, Third-down back, Goal-line back | Power back, Elusive back, Receiving back, Workhorse back, Speed back |
+| FB (own group) | Fullback | Lead blocker, Receiving fullback, Short-yardage runner |
+| WR | Boundary, Slot, Gadget | Deep threat, Possession receiver, Route runner, Big body, YAC threat |
+| TE | Inline, Flex | Traditional TE, Pass catcher, Move TE |
+| OL | LT, LG, C, RG, RT | Road grader, Pass protector, Zone mover, Technician |
+| DL | NT, DT, DE | Run stuffer, Penetrator, Power rusher |
+| Edge | Edge, OLB, Rush specialist | Speed rusher, Power rusher, Edge setter, Outside linebacker |
+| LB | MIKE, WILL, SAM, Sub linebacker | Run stopper, Coverage backer, Sideline chaser, Blitzer, Field general |
+| CB | Outside, Nickel | Press man, Zone corner, Playmaker, Speed corner |
+| S | Single high, Two high, Box, Big nickel | Centre fielder, Box safety, Big nickel, Split safety, Robber, Playmaker |
+| Specialists | K, P, LS, Gunner, Kickoff specialist, Holder, Returner | Big leg, Accurate |
+
+### Prospects and development (rethought 2026-11-16)
+A player's future is three hidden things — **no separate "prospect archetype" is stored**:
+- **Potential** — the ceiling (#7).
+- **Shape of growth = peak age and regression age** (#9). No separate "development curve": a late
+  bloomer is simply a late peak age; an early peaker has early peak and regression ages.
+- **Year-to-year growth varies** even between players with the same peak age: **playing time,
+  personality, coaching and team composition** speed it up or slow it down each year (plus the
+  randomness slider, #10) — so breakout years and stalled years emerge naturally, no stored curve.
+- **Likelihood of reaching potential = personality + environment.** Personality (traits in 2b — e.g. work
+  ethic, professionalism, coachability, complacency after a payday) and environment (coaching quality,
+  playing time, practice focus, team culture, mentors — Topics 4 and 5). Personality is dynamic (#19),
+  so the environment also shapes it: a good situation can turn a likely bust into a starter; a bad one
+  can ruin a talent.
+
+Former prospect archetypes now map onto these (e.g. "Workout warrior" = high physical potential + weak
+personality for development); "Small-school gem" / "System product" are **scouting fog** problems (stats
+over- or under-state true ratings) — Topic 3. **How prospects are labelled / presented: decided with the
+scouting and fog display.** Flags (injury, character, legacy) also decided there.
+
+### Scouting and fog display (agreed 2026-11-16)
+Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal bands, hindsight reports).
+
+| # | Item | Decision |
+|---|---|---|
+| F1 | Ratings by % scouted | **Steps:** 0–25% word grade + archetype guess · 25–60% range per rating group · 60–90% range per rating, narrowing · 90%+ near-exact (±1–3). Own veterans exact after ~half a season |
+| F2 | Measurables | **Exact once measured** (height, weight, arm, hands, 40, bench, jumps). Combine / pro days give them to everyone, private workouts only to you. Derived ratings (e.g. speed) narrow a lot but stay a range |
+| F3 | Stats / production | Always exact (public) — and misleading (weak opposition, easy schemes) |
+| F4 | Potential | **Never a number:** a band of tiers — Backup · Rotational · Starter · Quality starter · Pro Bowl · Elite. Narrows with time on team, snaps, and nearness to peak age |
+| F5 | Overall / role grades / archetype | Ranges from the ratings **you believe**; the archetype is your staff's best guess |
+| F6 | Hidden ratings | Never numbers — **scout notes** ("injury prone", "slow learner"); wrong notes possible |
+| F7 | Tendencies | A **lean on a scale** once there's enough tape ("Leans gunslinger") |
+| F8 | Personality | **Revealed by scouting and interviews.** Scouting reveals it slowly alongside everything else; **interviews reveal only personality, at a much greater rate.** Shown as personality archetype + notes |
+| F9 | Prospect profile | Derived label, never stored: Traits-based · Production-based · Polished · Project. Scouts can mislabel |
+| F10 | Flags | Injury (medicals; severity fogged) · Character (interviews / background) · Legacy (public) |
+| F11 | Whose numbers | Default: scouting director's consensus; each scout's own report one click away (name, confidence, track record); disagreements flagged |
+| F12 | Coaches as scouts | Position coaches estimate your own players; better coach = tighter, truer read |
+
+**Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
+(Poor / Average / Good / Great / Elite). **Agreed 2026-11-16:**
+- **Judging skills (1–10):** athleticism (physical ratings) · technique (technical ratings, position
+  proficiency, penalty proneness) · mental (mental ratings, tendencies from tape, composure /
+  concentration / learning / consistency) · potential (potential band — and peak / regression timing,
+  pending confirmation) · character (personality, leadership, adaptability, dirtiness).
+- **Also:** coverage speed (how fast % scouted rises) and position expertise (1–2 groups).
+- **Bias:** every scout has one, **small**, and it **only affects the overall grade** he gives a player.
+- **Injuries:** scouts can report a player's **injury history**; **injury proneness / severity /
+  healing are judged by the medical team** (combine medicals, FA physicals).
+**One scout pool** (no regions): you assign each scout to **pro or college** scouting. Skills decide the best fit
+(e.g. weak at projecting potential → pro scout on veteran free agents; strong → college scout).
+
+## For pass 2
+- Full rating list (with pass 3), hidden ratings list, overall weights.
+- Fog of war: what's visible for own players vs other teams vs prospects, and what clears it.
+- The three archetype layers: lists and how each is derived.
+- Development tiers vs sliding scale; default peak / regression ages by position.
+- Personality traits deep dive and how mentoring, coaches, reputation and composition change them.
+- Full staff / front-office role list and what each does; what the GM does when you're above them.
+- Early negotiation: what's allowed, tampering risk, how "poisoning the water" works.
+- Name / hometown / fictional college lists.
+- Explain "Dynasty Heat" (#30) and revisit franchise legacy traits (#29).
+
+## Open questions (TBD, not blocking)
+- ~~Can fog of war ever fully clear?~~ **Answered in Topic 4 #11: only for experienced veterans after about half a season, and only until next year — every player re-opens each year with a band, which hides regression.**
+- Does the owner / board set goals and budgets for you (Topic 6), and can you be fired by them?
+- Can a staff member you develop be poached by rivals (and can you block it)?
+- Does a player with a high work ethic push back his regression age?

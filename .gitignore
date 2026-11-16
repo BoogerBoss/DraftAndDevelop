@@ -1,0 +1,37 @@
+# Unreal generated
+unreal/**/Binaries/
+unreal/**/Intermediate/
+unreal/**/Saved/
+unreal/**/DerivedDataCache/
+unreal/**/.vs/
+unreal/**/*.sln
+unreal/**/*.slnx
+unreal/**/*.VC.db
+unreal/**/*.VC.opendb
+
+# Visual Studio / IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# CMake / build output
+build/
+out/
+CMakeUserPresets.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Downloaded archives (re-download from source instead)
+*.zip
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS
+Thumbs.db
+Desktop.ini

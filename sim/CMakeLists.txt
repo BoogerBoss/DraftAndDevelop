@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.25)
+project(FootballSim VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# The sim library: pure C++, no Unreal. Keep it that way.
+add_library(footballsim
+    src/version.cpp
+)
+target_include_directories(footballsim PUBLIC include)
+
+if(MSVC)
+    target_compile_options(footballsim PRIVATE /W4 /permissive- /utf-8)
+else()
+    target_compile_options(footballsim PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# Tests
+option(FOOTBALLSIM_BUILD_TESTS "Build the sim tests" ON)
+if(FOOTBALLSIM_BUILD_TESTS)
+    include(FetchContent)
+    FetchContent_Declare(doctest
+        GIT_REPOSITORY https://github.com/doctest/doctest.git
+        GIT_TAG v2.4.12
+        GIT_SHALLOW TRUE
+    )
+    # doctest's own CMakeLists predates CMake 4; allow its old policy floor.
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+    FetchContent_MakeAvailable(doctest)
+
+    enable_testing()
+    add_executable(footballsim_tests
+        tests/main.cpp
+        tests/test_version.cpp
+    )
+    target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
+    if(MSVC)
+        target_compile_options(footballsim_tests PRIVATE /W4 /permissive- /utf-8)
+    endif()
+    add_test(NAME footballsim_tests COMMAND footballsim_tests)
+endif()
