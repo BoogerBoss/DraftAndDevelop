@@ -13,6 +13,7 @@
 
 #include "footballsim/drill.h"
 #include "footballsim/passplay.h"
+#include "footballsim/tackledrill.h"
 
 using namespace fsim;
 
@@ -154,6 +155,98 @@ int run_passing(int reps)
     return 0;
 }
 
+// --tackling: open-field contact, every layout with one to three tacklers.
+int run_tackling(int reps)
+{
+    struct Row {
+        int reps = 0, attempts = 0, misses = 0, broken = 0, wraps = 0, arms = 0, hits = 0, fumbles = 0, tds = 0, downs = 0;
+        double yards = 0, yac = 0;
+        int contacts = 0;
+    };
+    auto add = [](Row& r, const TackleReport& t) {
+        ++r.reps;
+        r.attempts += t.contact.attempts;
+        r.misses += t.contact.misses;
+        r.broken += t.contact.broken;
+        r.wraps += t.contact.wraps;
+        r.arms += t.contact.arm_tackles;
+        r.hits += t.contact.big_hits;
+        r.fumbles += t.contact.fumbled ? 1 : 0;
+        r.tds += t.outcome == TackleOutcome::Touchdown ? 1 : 0;
+        r.downs += t.outcome == TackleOutcome::Down ? 1 : 0;
+        r.yards += t.yards;
+        if (t.contact.first_contact_x > -1e8) {
+            ++r.contacts;
+            r.yac += t.yards_after_contact;
+        }
+    };
+    auto print = [](const char* name, const Row& r) {
+        const double a = r.attempts ? r.attempts : 1;
+        std::printf("%-22s miss %5.1f%%  broken %5.1f%%  wrap %5.1f%%  arm %5.1f%%  hit %5.1f%% | YAC %4.2f  yds %5.1f  TD %4.1f%%  fumble %4.1f%%\n",
+                    name, 100 * r.misses / a, 100 * r.broken / a, 100 * r.wraps / a, 100 * r.arms / a, 100 * r.hits / a,
+                    r.contacts ? r.yac / r.contacts : 0, r.reps ? r.yards / r.reps : 0, r.reps ? 100.0 * r.tds / r.reps : 0,
+                    r.reps ? 100.0 * r.fumbles / r.reps : 0);
+    };
+
+    std::printf("Open-field tackling, %d reps per layout x tackler count (all ratings 75)\n", reps);
+    std::printf("Rates are per tackle attempt; YAC = yards after first contact.\n\n");
+    Row all;
+    for (int layout = 0; layout < 3; ++layout) {
+        for (int n = 1; n <= 3; ++n) {
+            Row row;
+            for (int i = 0; i < reps; ++i) {
+                TackleDrillSetup s;
+                s.layout = static_cast<TackleLayout>(layout);
+                s.tacklers.assign(std::size_t(n), TacklerRatings{});
+                s.seed = 90000ULL + std::uint64_t(layout) * 1000003ULL + std::uint64_t(n) * 7919ULL + std::uint64_t(i);
+                const TackleReport r = TackleDrill(s).run();
+                add(row, r);
+                add(all, r);
+            }
+            char name[64];
+            std::snprintf(name, sizeof name, "%s, %d tackler%s", to_string(static_cast<TackleLayout>(layout)), n, n > 1 ? "s" : "");
+            print(name, row);
+        }
+    }
+    std::printf("\n");
+    print("ALL", all);
+
+    // Who wins: carrier styles against tackler quality.
+    std::printf("\nCarrier types vs one head-on tackler (rating 60 / 75 / 90):\n");
+    struct Kind {
+        const char* name;
+        CarrierRatings r;
+        double weight;
+    };
+    const Kind kinds[] = {{"average back", {75, 75, 75}, 95}, {"elusive scatback", {95, 55, 70}, 85}, {"power back", {55, 95, 85}, 108}};
+    for (const Kind& k : kinds) {
+        std::printf("  %-18s", k.name);
+        for (int tq : {60, 75, 90}) {
+            Row row;
+            for (int i = 0; i < reps; ++i) {
+                TackleDrillSetup s;
+                s.carrier = k.r;
+                s.carrier_weight = k.weight;
+                s.tacklers.assign(1, TacklerRatings{tq, tq, tq});
+                s.seed = 123457ULL + std::uint64_t(tq) * 7919ULL + std::uint64_t(i);
+                add(row, TackleDrill(s).run());
+            }
+            const double a = row.attempts ? row.attempts : 1;
+            std::printf("   vs %d: miss+broken %5.1f%% YAC %4.2f", tq, 100 * (row.misses + row.broken) / a, row.contacts ? row.yac / row.contacts : 0);
+        }
+        std::printf("\n");
+    }
+
+    const double a = all.attempts ? all.attempts : 1;
+    const double mb = (all.misses + all.broken) / a;
+    const double yac = all.contacts ? all.yac / all.contacts : 0;
+    const double fum = all.reps ? double(all.fumbles) / all.reps : 0;
+    std::printf("\nTargets: missed+broken tackles 10-20%% of attempts: %.1f%% %s | yards after contact 1.5-3.5: %.2f %s | fumbles 0.5-2%% per touch: %.1f%% %s\n",
+                100 * mb, (mb > 0.1 && mb < 0.2) ? "OK" : "OFF", yac, (yac > 1.5 && yac < 3.5) ? "OK" : "OFF", 100 * fum,
+                (fum > 0.005 && fum < 0.02) ? "OK" : "OFF");
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     int reps = 400;
@@ -161,15 +254,18 @@ int main(int argc, char** argv)
     RushStyle style = RushStyle::Balanced;
     bool sweep = false;
     bool passing = false;
+    bool tackling = false;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--sweep")) sweep = true;
         if (!std::strcmp(argv[i], "--passing")) passing = true;
+        if (!std::strcmp(argv[i], "--tackling")) tackling = true;
         if (!std::strcmp(argv[i], "--reps") && i + 1 < argc) reps = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--csv") && i + 1 < argc) csv_path = argv[++i];
         else if (!std::strcmp(argv[i], "--style") && i + 1 < argc) style = parse_style(argv[++i]);
     }
 
     if (passing) return run_passing(reps);
+    if (tackling) return run_tackling(reps);
     if (sweep) {
         // One rating at a time: average tackle vs average edge, then raise a single attribute.
         struct Attr {

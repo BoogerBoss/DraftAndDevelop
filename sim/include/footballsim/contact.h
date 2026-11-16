@@ -1,0 +1,115 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <vector>
+
+#include "footballsim/hash.h"
+#include "footballsim/world.h"
+
+namespace fsim {
+
+// Ratings are 0..100.
+struct CarrierRatings {
+    int elusiveness = 75;   // makes tacklers miss (jukes, spins)
+    int break_tackle = 75;  // shrugs off arm tackles, stiff-arm, trucking
+    int ball_security = 75; // holds on through big hits
+};
+
+struct TacklerRatings {
+    int tackling = 75;  // gets a solid wrap instead of an arm or a whiff
+    int pursuit = 75;   // reads the carrier quickly, takes good angles
+    int hit_power = 75; // how hard he arrives (big hits, fumbles)
+};
+
+// Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
+enum class CarrierMove : std::uint8_t { None, Juke, Spin, StiffArm, Truck, Dive };
+const char* to_string(CarrierMove m);
+
+enum class ContactKind : std::uint8_t { Miss, ArmTackle, Wrap };
+
+struct ContactStats {
+    int attempts = 0;
+    int misses = 0;       // whiffed: no hands on him
+    int arm_tackles = 0;  // hands on, but a weak grip
+    int wraps = 0;        // solid wrap
+    int broken = 0;       // a grip he tore out of
+    int big_hits = 0;
+    int moves = 0;
+    bool fumbled = false;
+    bool defense_recovered = false;
+    Scalar first_contact_x = -1e9; // field x of the first hands-on contact
+    Scalar down_x = 0;
+};
+
+// Build stage 2: a ball carrier against tacklers in the open field.
+//
+// Tacklers pursue on an intercept angle (reaction lag set by pursuit), break down under
+// control when close (good tacklers do; poor ones fly in), then attempt. The *quality* of the
+// contact is rolled from ratings, angle, speed and the carrier's move: a miss, an arm tackle
+// (weak spring between them) or a wrap (strong spring, legs wrapped). Everything after that is
+// physics: the carrier keeps driving, the tackler pulls him back, his balance drains and he goes
+// down, or he tears free; more tacklers arriving add more force. Big closing speed on a wrap is a
+// hit: an extra shove that can knock him straight down, and sometimes the ball out.
+class ContactSystem {
+public:
+    ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
+                  const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x);
+
+    // The carrier's input this tick. `human` drives him (stick + move buttons: A juke, B spin,
+    // X stiff-arm, Y truck, RB dive); otherwise he runs `ai_stick` and picks moves himself.
+    Input carrier_input(const Input* human, Vec2 ai_stick);
+    // The tacklers' inputs this tick.
+    void tackler_inputs(std::vector<BodyInput>& out);
+    // After the world has stepped: tackle attempts, grips, hits, fumbles, down.
+    void after_step();
+
+    bool down() const { return down_; }
+    bool over() const { return down_ || stats_.fumbled; }
+    const ContactStats& stats() const { return stats_; }
+    CarrierMove move() const { return move_; }
+    BodyId carrier() const { return carrier_; }
+    int wrapped_by() const;
+
+    void hash_into(Hasher& h) const;
+
+private:
+    struct Tackler {
+        BodyId id = kNoBody;
+        TacklerRatings r;
+        bool breaks_down = true; // approaches under control
+        int cooldown = 0;        // recovering after a whiff or being shed
+        LinkId link = kNoLink;
+        bool arm = false;
+        int hit_ticks = 0;
+        Vec2 hit_dir;
+    };
+
+    void start_move(CarrierMove m, int side);
+    void attempt(Tackler& t);
+    Vec2 seen_carrier(int lag) const;
+    Vec2 forward() const;
+    bool move_active() const;
+    Scalar rng01() { return w_.rng().next_unit(); }
+
+    World& w_;
+    BodyId carrier_;
+    CarrierRatings cr_;
+    std::vector<Tackler> tacklers_;
+    Scalar goal_x_;
+
+    CarrierMove move_ = CarrierMove::None;
+    int move_tick_ = 0;
+    int move_side_ = 1;
+    int move_cooldown_ = 0;
+    int dive_ticks_ = 0;
+    bool first_input_ = true;
+    std::uint16_t prev_buttons_ = 0;
+    std::array<Vec2, 32> trail_{};
+    int trail_pos_ = 0;
+
+    bool down_ = false;
+    ContactStats stats_;
+};
+
+} // namespace fsim

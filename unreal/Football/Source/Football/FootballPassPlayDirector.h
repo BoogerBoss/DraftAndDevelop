@@ -15,10 +15,12 @@ class UTextRenderComponent;
 // everything; this actor reads input and draws.
 //
 // Controller: you're the QB, then the ball carrier. Tap A/B/X/Y/RB to throw to that receiver
-// (hold RT for a touch pass), left stick moves. Start: watch AI vs AI. Back: restart.
-// Keyboard: J K L U I throw, WASD move, Shift touch/sprint, T watch, R restart.
+// (tap = bullet, hold LT = touch, hold RT = lob), left stick moves. Start: watch AI vs AI.
+// Back: restart. Keyboard: J K L U I throw, WASD move, Ctrl touch, Shift lob/sprint, T, R.
 // Command line: -FootballWatch, -FootballShot=<png> -FootballShotTime=<s>,
 // -FootballGifDir=<dir> -FootballGifFrames=<n> -FootballGifStart=<s> (with -benchmark -fps=30).
+// Demo throws: -FootballPlay=<n> -FootballThrowTo=<0-4> -FootballThrowAt=<s> [-FootballTouch|-FootballLob]
+// [-FootballSideCam] plays one scripted throw, traces the ball's path, and holds at the end.
 UCLASS()
 class FOOTBALL_API AFootballPassPlayDirector : public AActor
 {
@@ -79,4 +81,13 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> LandingRing;
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	FVector CameraFocus = FVector::ZeroVector;
+
+	// Scripted demo throw (see the command line above).
+	int32 ScriptThrowTo = -1;
+	float ScriptThrowAt = 1.5f;
+	bool bScriptTouch = false;
+	bool bScriptLob = false;
+	bool bScriptThrown = false;
+	bool bSideCam = false;
+	TArray<FVector> BallTrail;
 };

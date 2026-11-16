@@ -5,6 +5,7 @@
 
 #include "footballsim/drill.h"
 #include "footballsim/passplay.h"
+#include "footballsim/tackledrill.h"
 #include "footballsim/physics.h"
 
 namespace dv {
@@ -327,7 +328,7 @@ public:
     const char* blurb() const override
     {
         return watch_ ? "AI QB reads the progression vs man and zone, play after play."
-                      : "Tap A/B/X/Y/RB to throw to that receiver (hold RT: touch pass). Then run.";
+                      : "Tap A/B/X/Y/RB to throw (LT touch, RT lob). After the catch: A juke B spin X stiff-arm Y truck RB dive.";
     }
 
     void reset(std::uint64_t seed) override
@@ -438,11 +439,117 @@ private:
     std::unique_ptr<PassPlay> play_;
 };
 
+// ---------------------------------------------------------------------------------------------
+// Build stage 2: ball carrier vs tacklers in the open field. Layouts and tackler counts rotate.
+class OpenFieldTackling final : public Scenario {
+public:
+    OpenFieldTackling(const char* name, bool watch) : name_(name), watch_(watch) {}
+
+    const char* name() const override { return name_; }
+    const char* blurb() const override
+    {
+        return watch_ ? "AI back vs one to three tacklers: misses, arm tackles, wraps, hits, broken tackles."
+                      : "Run it: A juke  B spin  X stiff-arm  Y truck  RB dive. Get to the 30.";
+    }
+
+    void reset(std::uint64_t seed) override
+    {
+        seed_ = seed;
+        rep_ = 0;
+        total_yards_ = 0;
+        new_rep();
+    }
+
+    const World& world() const override { return drill_->world(); }
+    BodyId default_player() const override { return drill_->carrier(); }
+    BodyId follow() const override { return drill_->carrier(); }
+    float zoom() const override { return 34; }
+
+    void step(BodyId human, const Input& in) override
+    {
+        (void)human;
+        if (drill_->over()) {
+            if (++pause_ticks_ >= kTicksPerSecond * 2) {
+                ++rep_;
+                new_rep();
+            }
+            return;
+        }
+        drill_->step(watch_ ? nullptr : &in);
+        if (drill_->over()) {
+            total_yards_ += drill_->report().yards;
+            pause_ticks_ = 0;
+        }
+    }
+
+    std::vector<Vec2> markers() const override { return {}; }
+
+    bool ball(Vec3& out) const override
+    {
+        out = {drill_->world().body(drill_->carrier()).pos, Scalar(1.1)};
+        return true;
+    }
+
+    std::vector<std::string> status() const override
+    {
+        std::vector<std::string> s;
+        char buf[220];
+        const ContactStats& c = drill_->over() ? drill_->report().contact : drill_->contact().stats();
+        std::snprintf(buf, sizeof buf, "Rep %d: %s, %d tackler%s     avg %.1f yds/rep", rep_ + 1, to_string(layout()), count(),
+                      count() > 1 ? "s" : "", rep_ ? total_yards_ / rep_ : 0.0);
+        s.emplace_back(buf);
+        std::snprintf(buf, sizeof buf, "attempts %d  missed %d  arm %d  wrapped %d  broken %d  big hits %d", c.attempts, c.misses,
+                      c.arm_tackles, c.wraps, c.broken, c.big_hits);
+        s.emplace_back(buf);
+        if (drill_->over()) {
+            const TackleReport& r = drill_->report();
+            std::snprintf(buf, sizeof buf, "%s: %+.1f yards (%.1f after contact)%s", to_string(r.outcome), double(r.yards),
+                          double(r.yards_after_contact), r.contact.fumbled ? (r.contact.defense_recovered ? "  defense recovers" : "  offense recovers") : "");
+            s.emplace_back(buf);
+        } else if (drill_->contact().move() != CarrierMove::None) {
+            s.emplace_back(std::string("move: ") + to_string(drill_->contact().move()));
+        } else if (drill_->contact().wrapped_by() > 0) {
+            std::snprintf(buf, sizeof buf, "wrapped up by %d", drill_->contact().wrapped_by());
+            s.emplace_back(buf);
+        }
+        return s;
+    }
+
+    std::uint64_t hash() const override
+    {
+        return drill_->hash() ^ (static_cast<std::uint64_t>(rep_) << 40) ^ (static_cast<std::uint64_t>(pause_ticks_) << 20);
+    }
+
+private:
+    TackleLayout layout() const { return static_cast<TackleLayout>(rep_ % 3); }
+    int count() const { return 1 + (rep_ / 3) % 3; }
+
+    void new_rep()
+    {
+        TackleDrillSetup s;
+        s.layout = layout();
+        s.tacklers.assign(static_cast<std::size_t>(count()), TacklerRatings{});
+        s.seed = seed_ * 1000003ULL + static_cast<std::uint64_t>(rep_);
+        drill_ = std::make_unique<TackleDrill>(s);
+        pause_ticks_ = 0;
+    }
+
+    const char* name_;
+    bool watch_;
+    std::uint64_t seed_ = 0;
+    int rep_ = 0;
+    double total_yards_ = 0;
+    int pause_ticks_ = 0;
+    std::unique_ptr<TackleDrill> drill_;
+};
+
 } // namespace
 
 std::vector<std::unique_ptr<Scenario>> make_scenarios()
 {
     std::vector<std::unique_ptr<Scenario>> s;
+    s.push_back(std::make_unique<OpenFieldTackling>("Open-field tackling (you carry)", false));
+    s.push_back(std::make_unique<OpenFieldTackling>("Open-field tackling (watch)", true));
     s.push_back(std::make_unique<SevenOnSeven>("7-on-7 passing (you're the QB)", false));
     s.push_back(std::make_unique<SevenOnSeven>("7-on-7 passing (watch)", true));
     s.push_back(std::make_unique<PassRush>("Pass rush drill (you rush)", 78, false));

@@ -15,6 +15,7 @@ enum Button : std::uint16_t {
     kButtonTertiary = 1u << 3,
     kButtonFourth = 1u << 4, // Y
     kButtonFifth = 1u << 5,  // RB
+    kButtonSixth = 1u << 6,  // LT
 };
 
 // Passing: each receiver gets a button icon; tap it to throw to him (HANDOFF decision 10).

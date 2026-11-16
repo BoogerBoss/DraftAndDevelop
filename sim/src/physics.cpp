@@ -7,7 +7,7 @@ Scalar max_drive_force(const Body& b)
     if (b.posture == Posture::Fallen) return 0;
     Scalar f = b.params.max_drive_force * b.drive_scale * leverage(b.params.pad_level + b.pad_shift);
     if (b.posture == Posture::Stumbling) f *= kStumbleDriveFactor;
-    return min(f, max_ground_force(b.params));
+    return min(f, max_ground_force(b.params) * b.traction_scale);
 }
 
 Scalar facing_factor(Vec2 facing, Vec2 force)

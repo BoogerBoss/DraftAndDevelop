@@ -182,6 +182,7 @@ Input read_input()
         constexpr Scalar kDeadzone = 0.15;
         if (len > kDeadzone) stick = s / len * min(Scalar(1), (len - kDeadzone) / (1 - kDeadzone));
         if (GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_TRIGGER) > 0.1f) buttons |= kButtonSprint;
+        if (GetGamepadAxisMovement(gp, GAMEPAD_AXIS_LEFT_TRIGGER) > 0.1f) buttons |= kButtonSixth;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) buttons |= kButtonPrimary;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)) buttons |= kButtonSecondary;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_LEFT)) buttons |= kButtonTertiary;
@@ -196,6 +197,7 @@ Input read_input()
     if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) k.y -= 1;
     if (length_sq(k) > 0) stick = normalized_or(k, {});
     if (IsKeyDown(KEY_LEFT_SHIFT)) buttons |= kButtonSprint;
+    if (IsKeyDown(KEY_LEFT_CONTROL)) buttons |= kButtonSixth;
     if (IsKeyDown(KEY_J)) buttons |= kButtonPrimary;
     if (IsKeyDown(KEY_K)) buttons |= kButtonSecondary;
     if (IsKeyDown(KEY_L)) buttons |= kButtonTertiary;
@@ -376,7 +378,7 @@ void draw_hud(App& app)
         const char* lines[] = {
             "CONTROLLER                          KEYBOARD",
             "Left stick  move                     WASD / arrows",
-            "RT          sprint                   Shift",
+            "RT / LT     sprint (lob) / touch     Shift / Ctrl",
             "A B X Y RB  action / throw to that   J K L U I",
             "Start       pause                    Space",
             "R-stick     step one tick (paused)   .",

@@ -35,7 +35,8 @@ bool ball_arrival(const Ball& b, Scalar height, Vec3& at, Scalar& time);
 
 enum class ThrowType : std::uint8_t {
     Bullet, // fastest arc the arm allows: hard to undercut, hard to drop in over defenders
-    Touch,  // higher, slower arc: over the underneath defender, more time for safeties
+    Touch,  // in between: a little air under it, over a linebacker, still arrives quickly
+    Lob,    // high, slow arc: drops in over the top, but gives deep defenders time to close
 };
 
 struct ThrowSolution {

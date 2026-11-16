@@ -73,13 +73,18 @@ TEST_CASE("the throw solver hits its target, and predicts the arrival")
     const Vec3 to{25, 8, kCatchHeight};
     const ThrowSolution bullet = solve_throw(from, to, 24, ThrowType::Bullet);
     const ThrowSolution touch = solve_throw(from, to, 24, ThrowType::Touch);
+    const ThrowSolution lob = solve_throw(from, to, 24, ThrowType::Lob);
     REQUIRE(bullet.in_range);
     REQUIRE(touch.in_range);
+    REQUIRE(lob.in_range);
     CHECK(length(bullet.velocity) <= doctest::Approx(24).epsilon(0.01));
-    CHECK(touch.time > bullet.time);              // the touch pass hangs longer
-    CHECK(touch.velocity.z > bullet.velocity.z);  // and goes higher
+    CHECK(bullet.time < touch.time); // touch hangs a bit longer...
+    CHECK(touch.time < lob.time);    // ...the lob longest
+    CHECK(bullet.velocity.z < touch.velocity.z);
+    CHECK(touch.velocity.z < lob.velocity.z);
     CHECK(closest_approach(from, bullet.velocity, to) < 0.2);
     CHECK(closest_approach(from, touch.velocity, to) < 0.2);
+    CHECK(closest_approach(from, lob.velocity, to) < 0.2);
 
     Ball b;
     b.state = BallState::InFlight;

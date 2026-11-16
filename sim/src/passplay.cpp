@@ -5,6 +5,7 @@
 
 #include "footballsim/hash.h"
 #include "footballsim/physics.h"
+#include "footballsim/tackledrill.h"
 
 namespace fsim {
 
@@ -24,7 +25,6 @@ constexpr Scalar kSideline = Scalar(24.38); // half of 53 1/3 yards
 constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a lean, a dive
 constexpr Scalar kMaxCatchHeight = Scalar(2.6);
 constexpr Scalar kMinCatchHeight = Scalar(0.2);
-constexpr Scalar kTouchMargin = Scalar(0.25); // 7-on-7: a touch ends the play
 
 bool settles(Route r) { return r == Route::Curl || r == Route::Hitch; }
 
@@ -254,7 +254,10 @@ void PassPlay::step(const Input* human)
             prev_buttons_ = human->buttons;
             for (int i = 0; i < 5; ++i) {
                 if (pressed & kReceiverButtons[i]) {
-                    throw_to(i, human->held(kButtonSprint) ? ThrowType::Touch : ThrowType::Bullet);
+                    const ThrowType type = human->held(kButtonSprint) ? ThrowType::Lob
+                        : human->held(kButtonSixth)                        ? ThrowType::Touch
+                                                                           : ThrowType::Bullet;
+                    throw_to(i, type);
                     break;
                 }
             }
@@ -267,13 +270,19 @@ void PassPlay::step(const Input* human)
     for (int i = 0; i < 5; ++i) {
         const BodyId id = receivers_[std::size_t(i)];
         Input in;
-        if (id == carrier_) in = human ? *human : carrier_ai();
-        else in = receiver_ai(i);
+        if (id == carrier_ && contact_) {
+            const std::vector<BodyId> defs(defenders_.begin(), defenders_.end());
+            in = contact_->carrier_input(human, open_field_run(w_, carrier_, defs, contact_.get()));
+        } else {
+            in = receiver_ai(i);
+        }
         frame.push_back({id, in});
     }
-    for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
+    if (contact_) contact_->tackler_inputs(frame);
+    else for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
 
     w_.step(frame);
+    if (contact_) contact_->after_step();
     if (phase_ == PlayPhase::BallInAir) {
         step_ball(ball_);
         resolve_ball();
@@ -358,10 +367,10 @@ void PassPlay::throw_to(int target, ThrowType type, bool throw_away)
             sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
             t = sol.time;
         }
-        // Placement error: grows with distance, worse for poor accuracy and touch throws.
+        // Placement error: grows with distance, worse for poor accuracy and for air under it.
         const Scalar dist = length(aim - q.pos);
         const Scalar sigma = (Scalar(0.12) + (1 - unit(setup_.qb.accuracy))) * (Scalar(0.4) + dist / 30)
-            * (type == ThrowType::Touch ? Scalar(1.2) : Scalar(1));
+            * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)));
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
         aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));
         sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
@@ -509,22 +518,6 @@ Input PassPlay::defender_ai(int i)
     return Input::from_stick(steer_to(d.pos, target, Scalar(0.8)), kButtonSprint);
 }
 
-// Run after the catch: north, away from tacklers, inside the sidelines.
-Input PassPlay::carrier_ai() const
-{
-    const Body& c = w_.body(carrier_);
-    Vec2 dir{1, 0};
-    for (BodyId d : defenders_) {
-        const Vec2 away = c.pos - w_.body(d).pos;
-        const Scalar dist = length(away);
-        if (dist < 6 && dist > Scalar(0.01)) dir += away / (dist * dist) * 3;
-    }
-    if (c.pos.y > kSideline - 3) dir.y -= 1;
-    if (c.pos.y < -kSideline + 3) dir.y += 1;
-    dir.x = max(dir.x, Scalar(0.3));
-    return Input::from_stick(normalized_or(dir, {1, 0}), kButtonSprint);
-}
-
 // ---------------------------------------------------------------------------------------------
 // Who gets the ball? Everyone within reach gets one chance, nearest first: defenders can pick
 // it or knock it away, receivers catch or drop (worse when contested and on hard throws).
@@ -586,6 +579,14 @@ void PassPlay::resolve_ball()
                 ball_.holder = ch.id;
                 report_.air_yards = b.pos.x / kMetresPerYard;
                 phase_ = PlayPhase::AfterCatch;
+                const SkillRatings& rr = setup_.receivers[ri];
+                std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
+                for (std::size_t k = 0; k < 7; ++k) {
+                    const SkillRatings& dr = setup_.defenders[k];
+                    tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.awareness, dr.hit_power});
+                }
+                contact_ = std::make_unique<ContactSystem>(w_, carrier_, CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security},
+                                                           tacklers, yards(setup_.yards_to_goal));
                 return;
             }
             if (contested) report_.broken_up = true;
@@ -619,12 +620,11 @@ void PassPlay::after_step()
         end(PassOutcome::Complete);
         return;
     }
-    for (BodyId d : defenders_) {
-        const Body& b = w_.body(d);
-        if (!b.is_down() && length(b.pos - c.pos) < b.params.radius + c.params.radius + kTouchMargin) {
-            end(PassOutcome::Complete); // touched: down
-            return;
-        }
+    if (contact_ && contact_->over()) {
+        report_.fumbled = contact_->stats().fumbled;
+        report_.defense_recovered = contact_->stats().defense_recovered;
+        end(PassOutcome::Complete); // tackled (or fumbled)
+        return;
     }
     if (w_.time() > 15) end(PassOutcome::Complete);
 }
@@ -634,6 +634,7 @@ void PassPlay::end(PassOutcome o)
     report_.outcome = o;
     report_.end_time = w_.time();
     if (o == PassOutcome::Complete) report_.yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
+    if (contact_) report_.tackling = contact_->stats();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
     if (o != PassOutcome::Complete) ball_.state = BallState::Dead;
     phase_ = PlayPhase::Over;
@@ -662,6 +663,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(trail_pos_));
     h.add_u8(static_cast<std::uint8_t>(report_.outcome));
     h.add(report_.yards);
+    if (contact_) contact_->hash_into(h);
     return h.value();
 }
 

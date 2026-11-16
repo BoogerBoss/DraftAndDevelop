@@ -47,6 +47,7 @@ struct Body {
     Scalar drive_scale = 1; // x max drive force
     Scalar pad_shift = 0;   // added to pad_level (negative = lower pads)
     Scalar base_scale = 1;  // x base_width
+    Scalar traction_scale = 1; // x traction (a juke plants harder)
 
     Posture posture = Posture::Upright;
     Scalar stability = 1;            // balance reserve, 0..1

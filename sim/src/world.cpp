@@ -40,21 +40,30 @@ BodyId World::add_body(Side side, const BodyParams& params, Vec2 pos, Vec2 facin
     b.facing = normalized_or(facing, Vec2(1, 0));
     bodies_.push_back(b);
     pending_force_.push_back({});
+    pending_shock_.push_back({});
     return b.id;
 }
 
-void World::set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale)
+void World::set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale, Scalar traction_scale)
 {
     if (id >= bodies_.size()) return;
     Body& b = bodies_[id];
     b.drive_scale = drive_scale;
     b.pad_shift = pad_shift;
     b.base_scale = base_scale;
+    b.traction_scale = traction_scale;
 }
 
 void World::apply_force(BodyId id, Vec2 force)
 {
     if (id < pending_force_.size()) pending_force_[id] += force;
+}
+
+void World::apply_impulse(BodyId id, Vec2 impulse)
+{
+    if (id >= bodies_.size() || bodies_[id].is_down()) return;
+    bodies_[id].vel += impulse / bodies_[id].params.mass;
+    pending_shock_[id] += impulse / kTickDt;
 }
 
 bool World::set_link_params(LinkId id, const LinkParams& params)
@@ -136,6 +145,8 @@ void World::step(std::span<const BodyInput> inputs)
     for (std::size_t i = 0; i < n; ++i) {
         if (!bodies_[i].is_down()) link_force_[i] += pending_force_[i];
         pending_force_[i] = {};
+        contact_force_[i] += pending_shock_[i];
+        pending_shock_[i] = {};
     }
     drive_and_move();
     resolve_contacts();
@@ -313,6 +324,7 @@ std::uint64_t World::state_hash() const
         h.add(b.drive_scale);
         h.add(b.pad_shift);
         h.add(b.base_scale);
+        h.add(b.traction_scale);
         h.add_u8(static_cast<std::uint8_t>(b.posture));
         h.add(b.stability);
         h.add_u32(b.fallen_ticks);

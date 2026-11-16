@@ -6,6 +6,7 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
+#include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
@@ -67,6 +68,13 @@ void AFootballPassPlayDirector::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifDir="), GifDir);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballPlay="), PlayIndex);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowTo="), ScriptThrowTo);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowAt="), ScriptThrowAt);
+	bScriptTouch = FParse::Param(FCommandLine::Get(), TEXT("FootballTouch"));
+	bScriptLob = FParse::Param(FCommandLine::Get(), TEXT("FootballLob"));
+	bSideCam = FParse::Param(FCommandLine::Get(), TEXT("FootballSideCam"));
+	if (ScriptThrowTo >= 0) bWatchAI = false;
 
 	FootballField::Spawn(GetWorld(), -10, 45, false);
 
@@ -125,6 +133,8 @@ void AFootballPassPlayDirector::NewPlay()
 	Prev = Curr;
 	Accumulator = 0.0;
 	OverTime = 0.f;
+	bScriptThrown = false;
+	BallTrail.Reset();
 }
 
 AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
@@ -153,7 +163,20 @@ AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
 
 void AFootballPassPlayDirector::StepSim(APlayerController* PC)
 {
-	if (bWatchAI || !PC)
+	if (ScriptThrowTo >= 0)
+	{
+		// Demo: the QB waits, then taps one receiver's button for exactly one tick.
+		uint16 Buttons = fsim::kButtonNone;
+		if (!bScriptThrown && Play->world().time() >= ScriptThrowAt)
+		{
+			Buttons = fsim::kReceiverButtons[FMath::Clamp(ScriptThrowTo, 0, 4)] | (bScriptLob ? fsim::kButtonSprint : 0)
+				| (bScriptTouch ? fsim::kButtonSixth : 0);
+			bScriptThrown = true;
+		}
+		const fsim::Input In = fsim::Input::from_stick({}, Buttons);
+		Play->step(&In);
+	}
+	else if (bWatchAI || !PC)
 	{
 		Play->step(nullptr);
 	}
@@ -168,6 +191,7 @@ void AFootballPassPlayDirector::StepSim(APlayerController* PC)
 		if (PC->IsInputKeyDown(EKeys::S)) SY -= 1.f;
 		uint16 Buttons = fsim::kButtonNone;
 		if (PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftShift)) Buttons |= fsim::kButtonSprint;
+		if (PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftControl)) Buttons |= fsim::kButtonSixth;
 		const FKey Pads[5] = {EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_FaceButton_Left,
 							  EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_RightShoulder};
 		const FKey Keys[5] = {EKeys::J, EKeys::K, EKeys::L, EKeys::U, EKeys::I};
@@ -202,7 +226,7 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 	if (Play->over())
 	{
 		OverTime += DeltaSeconds;
-		if (OverTime > 2.5f)
+		if (OverTime > 2.5f && ScriptThrowTo < 0)
 		{
 			++PlayIndex;
 			NewPlay();
@@ -230,6 +254,17 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 	{
 		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
 	}
+	// Hands on: tacklers wrapped around the carrier (and blockers on rushers) reach for the chest.
+	for (const fsim::Link& L : Play->world().links())
+	{
+		if (L.a < NumBodies && L.b < NumBodies)
+		{
+			const bool bADefends = Play->world().body(L.a).side == fsim::Side::Defense;
+			const int32 Grabber = bADefends ? int32(L.a) : int32(L.b);
+			const int32 Held = bADefends ? int32(L.b) : int32(L.a);
+			Visuals[Grabber]->ReachFor(Visuals[Held], DeltaSeconds);
+		}
+	}
 	UpdateBall(Alpha);
 	UpdateLabels();
 	UpdateCamera(DeltaSeconds);
@@ -252,6 +287,17 @@ void AFootballPassPlayDirector::UpdateBall(float Alpha)
 		const FVector Vel = Curr.BallVelocity;
 		const FRotator Rot = Curr.BallState == fsim::BallState::InFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
 		BallMesh->SetWorldLocationAndRotation(Pos + FVector(0, 0, 9.f), Rot);
+	}
+
+	// Trace the flight so the arc stays on screen (throw demos only).
+	if (ScriptThrowTo >= 0 && Curr.BallState == fsim::BallState::InFlight || (Play->over() && Curr.BallState == fsim::BallState::Dead))
+	{
+		const FVector P = BallMesh->GetComponentLocation();
+		if (Curr.BallState == fsim::BallState::InFlight && (BallTrail.Num() == 0 || FVector::Dist(BallTrail.Last(), P) > 15.f)) BallTrail.Add(P);
+	}
+	for (int32 i = 1; i < BallTrail.Num(); ++i)
+	{
+		DrawDebugLine(GetWorld(), BallTrail[i - 1], BallTrail[i], bScriptLob ? FColor(80, 200, 255) : (bScriptTouch ? FColor(120, 230, 120) : FColor(255, 210, 60)), false, -1.f, 0, 4.f);
 	}
 
 	const bool bInAir = Play->phase() == fsim::PlayPhase::BallInAir;
@@ -283,6 +329,14 @@ void AFootballPassPlayDirector::UpdateLabels()
 // Behind the QB, high enough to see the whole field; once the ball is out, drift with it.
 void AFootballPassPlayDirector::UpdateCamera(float DeltaSeconds)
 {
+	if (bSideCam)
+	{
+		// From the far sideline, square to the throw, to show the arc's height.
+		const FVector Loc(600.f, 3600.f, 450.f);
+		const FVector LookAt(600.f, -300.f, 250.f);
+		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		return;
+	}
 	FVector Focus = Curr.Body[0].Location;
 	if (Curr.BallState == fsim::BallState::InFlight) Focus = Curr.Ball;
 	else if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
@@ -303,7 +357,7 @@ void AFootballPassPlayDirector::ShowHud() const
 			ANSI_TO_TCHAR(Play->pass_concept().name), ANSI_TO_TCHAR(fsim::to_string(Play->setup().coverage)), Completions, Attempts,
 			TotalYards, bWatchAI ? TEXT("[watching AI - Start/T to play]") : TEXT("[you're the QB - Start/T to watch]")));
 	GEngine->AddOnScreenDebugMessage(12, 0.f, FColor::White,
-		TEXT("Tap A / B / X / Y / RB to throw to that receiver (hold RT: touch pass)   stick: move / run   Back: restart"));
+		TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)   With the ball: A juke  B spin  X stiff-arm  Y truck  RB dive   Back: restart"));
 	FString Line;
 	if (Play->over())
 	{
@@ -315,7 +369,20 @@ void AFootballPassPlayDirector::ShowHud() const
 	{
 		Line = FString::Printf(TEXT("pass clock %.1f"), float(Play->setup().pass_clock - Play->world().time()));
 	}
+	if (const fsim::ContactSystem* C = Play->contact())
+	{
+		const fsim::ContactStats& S = C->stats();
+		Line += FString::Printf(TEXT("   tackles: %d tries, %d missed, %d broken%s%s"), S.attempts, S.misses, S.broken,
+			C->move() != fsim::CarrierMove::None ? *FString::Printf(TEXT("   move: %s"), ANSI_TO_TCHAR(fsim::to_string(C->move()))) : TEXT(""),
+			S.fumbled ? TEXT("   FUMBLE") : TEXT(""));
+	}
 	GEngine->AddOnScreenDebugMessage(13, 0.f, FColor::Green, Line);
+	if (ScriptThrowTo >= 0)
+	{
+		const FColor C = bScriptLob ? FColor(80, 200, 255) : (bScriptTouch ? FColor(120, 230, 120) : FColor(255, 210, 60));
+		const TCHAR* Caption = bScriptLob ? TEXT("LOB PASS (hold RT + tap)") : (bScriptTouch ? TEXT("TOUCH PASS (hold LT + tap)") : TEXT("BULLET PASS (tap)"));
+		GEngine->AddOnScreenDebugMessage(14, 0.f, C, Caption, true, FVector2D(2.5f, 2.5f));
+	}
 }
 
 void AFootballPassPlayDirector::HandleCapture()

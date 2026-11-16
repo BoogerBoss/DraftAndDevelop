@@ -1,10 +1,12 @@
 #pragma once
 
 #include <array>
+#include <memory>
 #include <cstdint>
 #include <vector>
 
 #include "footballsim/ball.h"
+#include "footballsim/contact.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -17,6 +19,13 @@ struct SkillRatings {
     int awareness = 75;     // reaction time (coverage reads, tracking the ball)
     int ball_skills = 75;   // contested catches, breakups, interceptions
     Scalar weight = 92;     // kg
+    // With the ball (stage 2 contact)
+    int elusiveness = 75;
+    int break_tackle = 75;
+    int ball_security = 75;
+    // Tackling (defenders)
+    int tackling = 75;
+    int hit_power = 75;
 };
 
 struct QbRatings {
@@ -61,6 +70,9 @@ struct PassReport {
     Scalar air_yards = 0;          // where it was caught, past the line
     Scalar yards = 0;              // net gain on the play
     Scalar end_time = 0;
+    bool fumbled = false;
+    bool defense_recovered = false;
+    ContactStats tackling;         // after the catch
 };
 
 struct PassSetup {
@@ -78,11 +90,12 @@ struct PassSetup {
 // offense attacks +x from a line of scrimmage at x = 0. Receivers run their routes, defenders
 // play man or zone off what they *see* (with a reaction lag set by awareness), the QB reads his
 // progression (or the human taps a receiver's button), the 3D ball flies, and the sim decides
-// catch, drop, breakup or interception, then the run after the catch until a defender touches
-// the carrier.
+// catch, drop, breakup or interception, then the run after the catch until he's tackled (the
+// stage 2 contact system: misses, arm tackles, wraps, broken tackles, hits, fumbles).
 //
 // Human controls: before the throw you are the QB (stick moves in the pocket; A/B/X/Y/RB
-// throws to that receiver; hold Sprint for a touch pass). After a catch you drive the carrier.
+// throws to that receiver: tap = bullet, hold LT (kButtonSixth) = touch, hold RT (Sprint) = lob).
+// After a catch you drive the carrier.
 class PassPlay {
 public:
     explicit PassPlay(const PassSetup& setup);
@@ -98,6 +111,7 @@ public:
 
     const World& world() const { return w_; }
     const Ball& ball() const { return ball_; }
+    const ContactSystem* contact() const { return contact_.get(); }
     BodyId qb() const { return qb_; }
     BodyId receiver(int i) const { return receivers_[static_cast<std::size_t>(i)]; }
     BodyId defender(int i) const { return defenders_[static_cast<std::size_t>(i)]; }
@@ -118,7 +132,6 @@ private:
     Input qb_ai();
     Input receiver_ai(int i);
     Input defender_ai(int i);
-    Input carrier_ai() const;
     void throw_to(int target, ThrowType type, bool throw_away = false);
     void resolve_ball();
     void after_step();
@@ -153,6 +166,7 @@ private:
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
     std::uint16_t prev_buttons_ = 0;
+    std::unique_ptr<ContactSystem> contact_; // after the catch
     PassReport report_;
 };
 

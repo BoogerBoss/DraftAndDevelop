@@ -1,0 +1,21 @@
+Open-field tackling, 300 reps per layout x tackler count (all ratings 75)
+Rates are per tackle attempt; YAC = yards after first contact.
+
+head-on, 1 tackler     miss  19.6%  broken  15.9%  wrap  36.6%  arm  18.2%  hit  36.6% | YAC 7.42  yds  16.6  TD 42.0%  fumble  1.0%
+head-on, 2 tacklers    miss  17.8%  broken  14.5%  wrap  38.2%  arm  18.8%  hit  35.2% | YAC 5.29  yds  14.6  TD  8.7%  fumble  3.0%
+head-on, 3 tacklers    miss  18.2%  broken  12.8%  wrap  34.6%  arm  18.4%  hit  32.4% | YAC 4.37  yds  11.2  TD 10.0%  fumble  3.0%
+angle, 1 tackler       miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.9  TD 88.0%  fumble  0.0%
+angle, 2 tacklers      miss  20.5%  broken  11.4%  wrap  30.5%  arm  18.9%  hit  28.9% | YAC 5.46  yds  17.4  TD 37.7%  fumble  2.0%
+angle, 3 tacklers      miss  19.3%  broken  12.1%  wrap  33.8%  arm  18.3%  hit  31.1% | YAC 4.33  yds  11.8  TD 11.7%  fumble  3.3%
+pursuit, 1 tackler     miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  30.0  TD 100.0%  fumble  0.0%
+pursuit, 2 tacklers    miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  30.0  TD 99.7%  fumble  0.0%
+pursuit, 3 tacklers    miss  15.9%  broken   8.2%  wrap  29.1%  arm  20.1%  hit  27.3% | YAC 2.52  yds  10.3  TD  3.7%  fumble  2.3%
+
+ALL                    miss  18.3%  broken  12.0%  wrap  33.3%  arm  18.9%  hit  31.3% | YAC 4.82  yds  19.1  TD 44.6%  fumble  1.6%
+
+Carrier types vs one head-on tackler (rating 60 / 75 / 90):
+  average back         vs 60: miss+broken  51.3% YAC 10.67   vs 75: miss+broken  37.9% YAC 7.92   vs 90: miss+broken  24.9% YAC 5.20
+  elusive scatback     vs 60: miss+broken  51.4% YAC 7.89   vs 75: miss+broken  40.0% YAC 6.18   vs 90: miss+broken  30.2% YAC 3.79
+  power back           vs 60: miss+broken  53.3% YAC 14.38   vs 75: miss+broken  42.2% YAC 12.13   vs 90: miss+broken  28.1% YAC 9.24
+
+Targets: missed+broken tackles 10-20% of attempts: 30.3% OFF | yards after contact 1.5-3.5: 4.82 OFF | fumbles 0.5-2% per touch: 1.6% OK

@@ -1,0 +1,428 @@
+#include "footballsim/contact.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "footballsim/physics.h"
+
+namespace fsim {
+
+namespace {
+
+Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
+
+struct MoveTimingC {
+    int windup;
+    int active;
+    int recovery;
+};
+
+MoveTimingC timing(CarrierMove m)
+{
+    switch (m) {
+    case CarrierMove::Juke: return {3, 12, 20};
+    case CarrierMove::Spin: return {4, 18, 20};
+    case CarrierMove::StiffArm: return {2, 24, 15};
+    case CarrierMove::Truck: return {3, 18, 15};
+    case CarrierMove::Dive: return {2, 10, 0};
+    case CarrierMove::None: break;
+    }
+    return {0, 0, 0};
+}
+
+constexpr Scalar kAttemptMargin = Scalar(0.55); // reach beyond touching
+
+} // namespace
+
+const char* to_string(CarrierMove m)
+{
+    switch (m) {
+    case CarrierMove::None: return "none";
+    case CarrierMove::Juke: return "juke";
+    case CarrierMove::Spin: return "spin";
+    case CarrierMove::StiffArm: return "stiff-arm";
+    case CarrierMove::Truck: return "truck";
+    case CarrierMove::Dive: return "dive";
+    }
+    return "?";
+}
+
+ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
+                             const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x)
+    : w_(w), carrier_(carrier), cr_(carrier_ratings), goal_x_(goal_x)
+{
+    for (const auto& [id, r] : tacklers) {
+        Tackler t;
+        t.id = id;
+        t.r = r;
+        t.breaks_down = w_.rng().next_unit() < Scalar(0.35) + Scalar(0.65) * unit(r.tackling);
+        tacklers_.push_back(t);
+    }
+    trail_.fill(w_.body(carrier_).pos);
+}
+
+int ContactSystem::wrapped_by() const
+{
+    int n = 0;
+    for (const Tackler& t : tacklers_) n += t.link != kNoLink ? 1 : 0;
+    return n;
+}
+
+Vec2 ContactSystem::seen_carrier(int lag) const
+{
+    const int n = static_cast<int>(trail_.size());
+    return trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
+}
+
+Vec2 ContactSystem::forward() const
+{
+    const Body& c = w_.body(carrier_);
+    return length_sq(c.vel) > Scalar(0.25) ? normalized_or(c.vel, c.facing) : c.facing;
+}
+
+bool ContactSystem::move_active() const
+{
+    if (move_ == CarrierMove::None) return false;
+    const MoveTimingC t = timing(move_);
+    return move_tick_ >= t.windup && move_tick_ < t.windup + t.active;
+}
+
+void ContactSystem::start_move(CarrierMove m, int side)
+{
+    if (move_ != CarrierMove::None || move_cooldown_ > 0 || m == CarrierMove::None) return;
+    move_ = m;
+    move_tick_ = 0;
+    move_side_ = side;
+    ++stats_.moves;
+    if (m == CarrierMove::Dive) dive_ticks_ = timing(m).windup + timing(m).active;
+}
+
+// ---------------------------------------------------------------------------------------------
+Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
+{
+    const Body& c = w_.body(carrier_);
+    const Vec2 fwd = forward();
+
+    // Nearest free tackler, for move choice and juke direction.
+    const Tackler* nearest = nullptr;
+    Scalar nearest_d = 1e9;
+    for (const Tackler& t : tacklers_) {
+        const Body& b = w_.body(t.id);
+        if (b.is_down() || t.link != kNoLink) continue;
+        const Scalar d = length(b.pos - c.pos);
+        if (d < nearest_d) {
+            nearest_d = d;
+            nearest = &t;
+        }
+    }
+    const int away_side = nearest && cross(fwd, w_.body(nearest->id).pos - c.pos) > 0 ? -1 : 1;
+
+    Vec2 stick = ai_stick;
+    if (human) {
+        stick = human->move();
+        const std::uint16_t pressed = first_input_ ? std::uint16_t(0) : static_cast<std::uint16_t>(human->buttons & ~prev_buttons_);
+        prev_buttons_ = human->buttons;
+        const Scalar lateral = cross(fwd, stick);
+        const int side = abs(lateral) > Scalar(0.3) ? (lateral > 0 ? 1 : -1) : away_side;
+        if (pressed & kButtonPrimary) start_move(CarrierMove::Juke, side);
+        else if (pressed & kButtonSecondary) start_move(CarrierMove::Spin, side);
+        else if (pressed & kButtonTertiary) start_move(CarrierMove::StiffArm, side);
+        else if (pressed & kButtonFourth) start_move(CarrierMove::Truck, side);
+        else if (pressed & kButtonFifth) start_move(CarrierMove::Dive, side);
+    } else if (nearest && move_ == CarrierMove::None && move_cooldown_ == 0) {
+        // AI: a tackler closing in front of him, about to strike: pick a move that suits him.
+        const Body& t = w_.body(nearest->id);
+        const Vec2 to_t = t.pos - c.pos;
+        const bool in_front = dot(normalized_or(to_t, fwd), fwd) > Scalar(0.2);
+        const bool closing = dot(t.vel - c.vel, -normalized_or(to_t, fwd)) > 1;
+        if (goal_x_ - c.pos.x < Scalar(2.5) && nearest_d < 3) {
+            start_move(CarrierMove::Dive, away_side);
+        } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < Scalar(0.08)) {
+            const Scalar e = unit(cr_.elusiveness), s = unit(cr_.break_tackle);
+            const Scalar roll = rng01();
+            CarrierMove m;
+            if (e >= s) m = roll < Scalar(0.6) ? CarrierMove::Juke : (roll < Scalar(0.75) ? CarrierMove::Spin : CarrierMove::StiffArm);
+            else m = roll < Scalar(0.45) ? CarrierMove::Truck : (roll < Scalar(0.85) ? CarrierMove::StiffArm : CarrierMove::Juke);
+            start_move(m, away_side);
+        }
+    }
+    first_input_ = false;
+
+    // Move force patterns, plus legs wrapped up.
+    Scalar drive = 1, pad = 0, base = 1, traction = 1;
+    if (move_ != CarrierMove::None) {
+        const bool active = move_active();
+        switch (move_) {
+        case CarrierMove::Juke:
+            if (active) {
+                stick = normalized_or(perp(fwd) * static_cast<Scalar>(move_side_) + fwd * Scalar(0.35), fwd);
+                drive = Scalar(1.6) + unit(cr_.elusiveness);
+                traction = Scalar(1.3) + Scalar(0.5) * unit(cr_.elusiveness);
+            }
+            break;
+        case CarrierMove::Spin:
+            if (active) drive = Scalar(0.85);
+            break;
+        case CarrierMove::StiffArm:
+            break;
+        case CarrierMove::Truck:
+            if (active) {
+                pad = Scalar(-0.45);
+                drive = Scalar(1.2) + Scalar(0.3) * unit(cr_.break_tackle);
+                base = Scalar(1.2) + Scalar(0.4) * unit(cr_.break_tackle);
+                stick = fwd;
+            }
+            break;
+        case CarrierMove::Dive:
+            stick = fwd;
+            drive = Scalar(1.5);
+            break;
+        case CarrierMove::None: break;
+        }
+        const MoveTimingC t = timing(move_);
+        if (++move_tick_ >= t.windup + t.active + t.recovery) {
+            move_ = CarrierMove::None;
+            move_cooldown_ = 10;
+        }
+    } else if (move_cooldown_ > 0) {
+        --move_cooldown_;
+    }
+    // Each tackler wrapped around his legs makes him easier to put down.
+    base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
+    w_.set_modifiers(carrier_, drive, pad, base, traction);
+    return Input::from_stick(stick, kButtonSprint);
+}
+
+// ---------------------------------------------------------------------------------------------
+void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
+{
+    const Body& c = w_.body(carrier_);
+    for (Tackler& t : tacklers_) {
+        const Body& d = w_.body(t.id);
+        if (d.is_down()) {
+            out.push_back({t.id, Input{}});
+            continue;
+        }
+        if (t.link != kNoLink) {
+            // Wrapped up: sit back and pull him down.
+            w_.set_modifiers(t.id, t.arm ? Scalar(1.0) : Scalar(1.3), Scalar(-0.2), Scalar(1.2));
+            out.push_back({t.id, Input::from_stick(-forward(), kButtonSprint)});
+            continue;
+        }
+        w_.set_modifiers(t.id, 1, 0, 1);
+        if (t.cooldown > 0) {
+            --t.cooldown;
+            out.push_back({t.id, Input::from_stick(normalized_or(c.pos - d.pos, {1, 0}) * Scalar(0.5))});
+            continue;
+        }
+
+        // Pursuit: intercept where he'll be, from what was seen a moment ago.
+        const int lag = 3 + static_cast<int>(std::lround(8 * (1 - unit(t.r.pursuit))));
+        const Vec2 cp = seen_carrier(lag);
+        const Vec2 cv = (cp - seen_carrier(lag + 4)) / (4 * kTickDt);
+        const Vec2 rel = cp - d.pos;
+        const Scalar s = d.params.sprint_speed;
+        const Scalar a = dot(cv, cv) - s * s;
+        const Scalar b = 2 * dot(cv, rel);
+        const Scalar cc = dot(rel, rel);
+        Scalar tt = length(rel) / s;
+        if (abs(a) > Scalar(1e-6)) {
+            const Scalar disc = b * b - 4 * a * cc;
+            if (disc >= 0) {
+                const Scalar r1 = (-b - sqrt(disc)) / (2 * a);
+                const Scalar r2 = (-b + sqrt(disc)) / (2 * a);
+                const Scalar best = r1 > 0 ? (r2 > 0 ? min(r1, r2) : r1) : r2;
+                if (best > 0) tt = best;
+            }
+        }
+        const Vec2 aim = cp + cv * min(tt, Scalar(1.5));
+        Vec2 stick = normalized_or(aim - d.pos, {1, 0});
+
+        // Break down under control as he closes on you: chop the feet from about 5 m out.
+        const Scalar dist = length(c.pos - d.pos);
+        // Only when he's heading right at you; if he's crossing your face, keep attacking the angle.
+        const bool coming_at = length(c.vel) > 1 && dot(normalized_or(c.vel, {1, 0}), normalized_or(d.pos - c.pos, {1, 0})) > Scalar(0.75);
+        if (t.breaks_down && coming_at && dist < 5) stick *= clamp(Scalar(0.4) + Scalar(0.12) * (dist - 1), Scalar(0.4), Scalar(1));
+        out.push_back({t.id, Input::from_stick(stick, kButtonSprint)});
+    }
+}
+
+// The contact itself: miss, arm tackle or wrap, rolled from who's doing what.
+void ContactSystem::attempt(Tackler& t)
+{
+    const Body& c = w_.body(carrier_);
+    const Body& d = w_.body(t.id);
+    const Vec2 fwd = forward();
+    const Vec2 to_t = normalized_or(d.pos - c.pos, fwd);
+    const Scalar front = dot(fwd, to_t); // +1 head on, -1 from behind
+    const Scalar closing = dot(d.vel - c.vel, -to_t);
+    const bool controlled = length(d.vel) < Scalar(0.75) * d.params.sprint_speed || closing < 3;
+    const Scalar T = unit(t.r.tackling);
+    const Scalar E = unit(cr_.elusiveness);
+    const Scalar S = unit(cr_.break_tackle);
+    const bool active = move_active();
+
+    ++stats_.attempts;
+
+    Scalar p_miss = Scalar(0.45) * E - Scalar(0.32) * T + (controlled ? Scalar(0) : Scalar(0.08))
+        + (closing > 6 ? Scalar(0.05) : Scalar(0));
+    if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
+    if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
+    if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1);
+    if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
+    p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
+
+    if (rng01() < p_miss) {
+        ++stats_.misses;
+        t.cooldown = 36; // overran it, gathering himself
+        return;
+    }
+
+    Scalar p_wrap = Scalar(0.5) + Scalar(0.5) * T - Scalar(0.3) * S + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
+        - (front < Scalar(-0.3) ? Scalar(0.05) : Scalar(0));
+    if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25);
+    if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
+    if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass;
+    p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
+    const bool wrap = rng01() < p_wrap;
+
+    // The grip starts where they are (no spring snap), and doesn't jerk on the separation speed.
+    LinkParams lp;
+    lp.rest_length = length(d.pos - c.pos);
+    if (wrap) {
+        lp.stiffness = 20000;
+        lp.damping = 600;
+        lp.break_force = 1400 + 2200 * T;
+    } else {
+        lp.stiffness = 10000;
+        lp.damping = 300;
+        lp.break_force = 800 + 700 * T;
+    }
+    const LinkId l = w_.add_link(t.id, carrier_, lp);
+    if (l == kNoLink) return;
+    t.link = l;
+    t.arm = !wrap;
+    (wrap ? stats_.wraps : stats_.arm_tackles)++;
+    if (stats_.first_contact_x < -1e8) stats_.first_contact_x = c.pos.x;
+
+    // The grab is the collision: the two bodies' velocities are pulled toward their shared
+    // momentum (fully-ish on a wrap, partly on an arm tackle). The shock of it drains the
+    // carrier's balance: arriving fast head-on is a big hit; catching him from behind isn't.
+    {
+        const Scalar mc = c.params.mass, mt = d.params.mass;
+        const Vec2 v_common = (c.vel * mc + d.vel * mt) / (mc + mt);
+        const Scalar k = wrap ? Scalar(0.6) + Scalar(0.3) * unit(t.r.hit_power) : Scalar(0.35);
+        const Vec2 dv_c = (v_common - c.vel) * k;
+        const Vec2 dv_t = (v_common - d.vel) * k;
+        w_.apply_impulse(carrier_, dv_c * mc);
+        w_.apply_impulse(t.id, dv_t * mt);
+    }
+    if (wrap && closing > Scalar(4)) {
+        ++stats_.big_hits;
+        const Scalar p_fumble = (Scalar(0.006) + Scalar(0.035) * (1 - unit(cr_.ball_security)))
+            * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power));
+        if (rng01() < p_fumble) {
+            stats_.fumbled = true;
+            // Whoever's closest scoops it up.
+            Scalar best = 1e9;
+            for (const Body& b : w_.bodies()) {
+                if (b.id == carrier_ || b.is_down()) continue;
+                const Scalar dd = length(b.pos - c.pos);
+                if (dd < best) {
+                    best = dd;
+                    stats_.defense_recovered = b.side == Side::Defense;
+                }
+            }
+            stats_.down_x = c.pos.x;
+        }
+    }
+}
+
+void ContactSystem::after_step()
+{
+    const Body& c = w_.body(carrier_);
+    trail_[static_cast<std::size_t>(trail_pos_)] = c.pos;
+    trail_pos_ = (trail_pos_ + 1) % static_cast<int>(trail_.size());
+    if (over()) return;
+
+    // Grips torn free or released.
+    for (const Event& e : w_.events()) {
+        if (e.type != EventType::LinkBroken && e.type != EventType::LinkReleased) continue;
+        for (Tackler& t : tacklers_) {
+            if (t.link != e.link) continue;
+            if (e.type == EventType::LinkBroken) {
+                ++stats_.broken;
+                t.cooldown = 30;
+            }
+            t.link = kNoLink;
+        }
+    }
+    for (Tackler& t : tacklers_) {
+        if (t.link != kNoLink && !w_.find_link(t.link)) t.link = kNoLink;
+    }
+
+    // Spin out of arm tackles.
+    if (move_active() && move_ == CarrierMove::Spin) {
+        for (Tackler& t : tacklers_) {
+            if (t.link != kNoLink && t.arm) {
+                w_.remove_link(t.link);
+                t.link = kNoLink;
+                t.cooldown = 30;
+                ++stats_.broken;
+            }
+        }
+    }
+
+    // Stiff-arm shoves away whoever's in front, inside arm's reach.
+    if (move_active() && move_ == CarrierMove::StiffArm) {
+        for (const Tackler& t : tacklers_) {
+            const Body& d = w_.body(t.id);
+            const Vec2 to_t = d.pos - c.pos;
+            if (!d.is_down() && length(to_t) < Scalar(1.6) && dot(normalized_or(to_t, {}), forward()) > Scalar(0.2)) {
+                w_.apply_force(t.id, normalized_or(to_t, {1, 0}) * (900 + 900 * unit(cr_.break_tackle)));
+            }
+        }
+    }
+
+    // New attempts.
+    for (Tackler& t : tacklers_) {
+        const Body& d = w_.body(t.id);
+        if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
+        if (length(d.pos - c.pos) <= d.params.radius + c.params.radius + kAttemptMargin) attempt(t);
+        if (stats_.fumbled) return;
+    }
+
+    // The dive: lay out, then he's down where he lands.
+    if (dive_ticks_ > 0 && --dive_ticks_ == 0) w_.knock_down(carrier_);
+
+    if (c.is_down()) {
+        down_ = true;
+        stats_.down_x = c.pos.x;
+    }
+}
+
+void ContactSystem::hash_into(Hasher& h) const
+{
+    h.add_u16(carrier_);
+    for (const Tackler& t : tacklers_) {
+        h.add_u16(t.id);
+        h.add_u8(t.breaks_down ? 1 : 0);
+        h.add_u32(static_cast<std::uint32_t>(t.cooldown));
+        h.add_u32(t.link);
+        h.add_u8(t.arm ? 1 : 0);
+        h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
+        h.add(t.hit_dir);
+    }
+    h.add_u8(static_cast<std::uint8_t>(move_));
+    for (int v : {move_tick_, move_side_, move_cooldown_, dive_ticks_, trail_pos_}) h.add_u32(static_cast<std::uint32_t>(v));
+    h.add_u8(first_input_ ? 1 : 0);
+    h.add_u16(prev_buttons_);
+    for (Vec2 p : trail_) h.add(p);
+    h.add_u8(down_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(stats_.attempts));
+    h.add_u32(static_cast<std::uint32_t>(stats_.misses));
+    h.add_u32(static_cast<std::uint32_t>(stats_.broken));
+    h.add_u8(stats_.fumbled ? 1 : 0);
+}
+
+} // namespace fsim

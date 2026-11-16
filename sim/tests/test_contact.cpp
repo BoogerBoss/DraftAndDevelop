@@ -1,0 +1,158 @@
+#include <doctest/doctest.h>
+
+#include "footballsim/passplay.h"
+#include "footballsim/tackledrill.h"
+
+using namespace fsim;
+
+namespace {
+
+struct Totals {
+    int reps = 0, attempts = 0, misses = 0, broken = 0, downs = 0, fumbles = 0;
+    double yac = 0;
+};
+
+Totals run_many(int reps, TackleDrillSetup base, std::uint64_t seed0 = 1)
+{
+    Totals t;
+    for (int i = 0; i < reps; ++i) {
+        base.seed = seed0 + static_cast<std::uint64_t>(i);
+        const TackleReport r = TackleDrill(base).run();
+        ++t.reps;
+        t.attempts += r.contact.attempts;
+        t.misses += r.contact.misses;
+        t.broken += r.contact.broken;
+        t.downs += r.outcome == TackleOutcome::Down ? 1 : 0;
+        t.fumbles += r.contact.fumbled ? 1 : 0;
+        t.yac += r.yards_after_contact;
+    }
+    return t;
+}
+
+} // namespace
+
+TEST_CASE("a tackling rep is deterministic")
+{
+    TackleDrillSetup s;
+    s.tacklers.assign(2, TacklerRatings{});
+    s.seed = 77;
+    TackleDrill a(s), b(s);
+    while (!a.over()) {
+        a.step();
+        b.step();
+        REQUIRE(a.hash() == b.hash());
+    }
+    CHECK(a.report().outcome == b.report().outcome);
+}
+
+TEST_CASE("every tackling rep ends")
+{
+    for (int layout = 0; layout < 3; ++layout) {
+        for (int n = 1; n <= 3; ++n) {
+            TackleDrillSetup s;
+            s.layout = static_cast<TackleLayout>(layout);
+            s.tacklers.assign(std::size_t(n), TacklerRatings{});
+            s.seed = static_cast<std::uint64_t>(layout * 10 + n);
+            const TackleReport r = TackleDrill(s).run();
+            CHECK(r.outcome != TackleOutcome::InProgress);
+            CHECK(r.end_time <= s.time_limit + 0.05);
+        }
+    }
+}
+
+TEST_CASE("a solid wrap brings the carrier down; better tacklers miss and get shed less")
+{
+    TackleDrillSetup s;
+    s.tacklers.assign(1, TacklerRatings{90, 90, 90});
+    const Totals good = run_many(200, s);
+    s.tacklers.assign(1, TacklerRatings{50, 50, 50});
+    const Totals poor = run_many(200, s);
+    CHECK(good.downs > poor.downs);
+    CHECK(double(good.misses + good.broken) / good.attempts < double(poor.misses + poor.broken) / poor.attempts);
+    CHECK(good.downs > good.reps / 2);
+}
+
+TEST_CASE("three tacklers get him down far more often than one")
+{
+    TackleDrillSetup s;
+    s.tacklers.assign(1, TacklerRatings{});
+    const Totals one = run_many(150, s);
+    s.tacklers.assign(3, TacklerRatings{});
+    const Totals three = run_many(150, s);
+    CHECK(three.downs > one.downs);
+}
+
+TEST_CASE("a well-timed juke makes the tackler miss more")
+{
+    // Human carrier: run straight at one head-on tackler, juke (A) when he's close, or not.
+    auto misses = [](bool juke) {
+        int m = 0, a = 0;
+        for (std::uint64_t seed = 1; seed <= 200; ++seed) {
+            TackleDrillSetup s;
+            s.seed = seed;
+            s.tacklers.assign(1, TacklerRatings{});
+            TackleDrill d(s);
+            bool done = false;
+            while (!d.over()) {
+                const Body& c = d.world().body(d.carrier());
+                const Body& t = d.world().body(1);
+                std::uint16_t buttons = kButtonSprint;
+                if (juke && !done && length(t.pos - c.pos) < 2.6) {
+                    buttons |= kButtonPrimary;
+                    done = true;
+                }
+                const Input in = Input::from_stick({1, 0}, buttons);
+                d.step(&in);
+            }
+            m += d.report().contact.misses;
+            a += d.report().contact.attempts;
+        }
+        return double(m) / (a ? a : 1);
+    };
+    const double with = misses(true);
+    const double without = misses(false);
+    MESSAGE("miss rate with juke " << with << ", without " << without);
+    CHECK(with > without);
+}
+
+TEST_CASE("a dive ends the run where he lands")
+{
+    TackleDrillSetup s;
+    s.tacklers.assign(1, TacklerRatings{});
+    TackleDrill d(s);
+    const Input run = Input::from_stick({1, 0}, kButtonSprint);
+    for (int i = 0; i < 30; ++i) d.step(&run);
+    const Input dive = Input::from_stick({1, 0}, kButtonSprint | kButtonFifth);
+    d.step(&dive);
+    for (int i = 0; i < 40 && !d.over(); ++i) d.step(&run);
+    CHECK(d.report().outcome == TackleOutcome::Down);
+    CHECK(d.report().yards > 0);
+}
+
+TEST_CASE("ball security matters for fumbles")
+{
+    TackleDrillSetup s;
+    s.tacklers.assign(3, TacklerRatings{80, 80, 99});
+    s.carrier.ball_security = 99;
+    const Totals sure = run_many(400, s);
+    s.carrier.ball_security = 10;
+    const Totals loose = run_many(400, s);
+    CHECK(loose.fumbles > sure.fumbles);
+}
+
+TEST_CASE("completed passes in 7-on-7 now end in tackles")
+{
+    int completes = 0, tackled = 0;
+    for (int i = 0; i < 60; ++i) {
+        PassSetup s;
+        s.play = i % 6;
+        s.coverage = static_cast<Coverage>(i % 3);
+        s.seed = 300 + static_cast<std::uint64_t>(i);
+        const PassReport r = PassPlay(s).run();
+        if (r.outcome != PassOutcome::Complete || r.touchdown) continue;
+        ++completes;
+        if (r.tackling.attempts > 0) ++tackled;
+    }
+    CHECK(completes > 10);
+    CHECK(tackled > completes * 3 / 4);
+}
