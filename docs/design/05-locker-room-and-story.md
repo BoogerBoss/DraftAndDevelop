@@ -1,7 +1,7 @@
 # Topic 5 — Locker Room and Story (Design)
 
-_Status: **Pass 1 done** (2026-11-15) — broad decisions made; pass 2
-(re-review, open questions, lore) and pass 3 (final review, details, tweaks) to come. First needed: stage 6.
+_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(L1–L8). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 6.
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--pass-1-done)._
 
 ## Principles
@@ -85,6 +85,23 @@ social posts as mood hints (21).
   chance of ignoring an assignment) from stage 3, even if they're switched off until stage 6.
 - Mood is a list of dated reason records with true weights; the UI shows only the sign plus your
   coaches' estimate.
+
+## Pass 2 (done 2026-11-16)
+From Topic 2 pass 2: the 9 personality traits shape every mood reaction; culture sits with the head
+coach; **events change mood and behaviour, never personality**.
+
+| # | Item | Decision |
+|---|---|---|
+| L1 | **Preferences** (was "home-team / warm-weather" traits) | **Every player has the full list of preferences**, each rated **1–20 from unimportant to highly important** (changed from 1–5). Preferences with a direction carry both (e.g. climate: **warm, 16/20**; market: big stage or quiet town). **Importance shifts slowly over time** (e.g. veterans care more about winning). They affect **interest in negotiations** and **general happiness with a team**. Draft list: hometown, original team, climate (warm / cold), market size (big stage / quiet town), scheme, home country (international players). Fogged. **Full detail in pass 3** |
+| L2 | Morale on the field | 5 levels, exponential: Happy (+1) · Content (0) · Unsettled (−2 key ratings) · Unhappy (~−5, occasional loafing on backside plays) · Checked out (−10 or worse; loafing, freelancing, ignoring play calls). High professionalism limits the dip and blocks loafing; low professionalism + low resilience worsen it |
+| L3 | Spotting loafing | Yes — film and practice reports show it, and that clears the fog on his mood |
+| L4 | Teammates on the field | A little: a checked-out WR lowers the QB's trust (fewer targets); an upset leader spreads unrest through his social group |
+| L5 | Coach discipline and motivation | Two coach skills (1–20). Discipline: enforces the code of conduct, cuts loafing and penalties, but strict coaches irritate high-ego players. Motivation: scales morale reactions (#4a). Head coach counts most; position coaches for their rooms |
+| L6 | Meetings (all delegable) | **Camp opening:** one tone-setting message ("Championship or bust", "Development year", "Earn your spot") that sets expectations. **Weekly post-game:** 1–2 talking points (praise / criticise team or individuals, call out effort). **End of season:** **exit interviews with the captains and any player who requests one** (he may ask for a new role next year, etc.), plus a team review |
+| L7 | Storyteller events | Contracts, locker room, media, staff, off-field, on-field (milestones, streaks, slumps), league |
+| L7b | Boiling point | Hidden pressure per player, built from negative mood reasons; low resilience / professionalism fill it faster; thresholds let the storyteller fire events |
+| L7c | Pacing slider | 1 (calm: at most one major event every ~4 weeks) to 5 (state-driven, bursts allowed); default 3 |
+| L8 | Arrests and suspensions | In, realistic: league suspensions (conduct, banned substances), rare minor arrests, never lurid; earned through low professionalism; storyteller setting to turn them off |
 
 ## For pass 2
 - Personality traits that affect mood (home-team, warm-weather…).

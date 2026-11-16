@@ -39,7 +39,7 @@ _Created 2026-11-15, rewritten 2026-11-15 into broad topics._
 | 2 | People | **Pass 2 done** — [design](design/02-people.md) | Stage 4–5 |
 | 3 | Building the roster | **Pass 2 done** — [design](design/03-building-the-roster.md) | Stage 4–6 |
 | 4 | Running the team | **Pass 2 done** — [design](design/04-running-the-team.md) | Stage 3–6 |
-| 5 | Locker room and story | **Pass 1 done** — [design](design/05-locker-room-and-story.md) | Stage 6 |
+| 5 | Locker room and story | **Pass 2 done** — [design](design/05-locker-room-and-story.md) | Stage 6 |
 | 6 | Owner and business | **Pass 1 done** — [design](design/06-owner-and-business.md) | Stage 6+ |
 | 7 | Playing vs managing | **Pass 1 done** — [design](design/07-playing-vs-managing.md) | Stage 3–4 |
 | 8 | Interface and tools | **Pass 1 done** — [design](design/08-interface-and-tools.md) | Stage 4–7 |
