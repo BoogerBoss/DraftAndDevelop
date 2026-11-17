@@ -23,7 +23,20 @@ trades happen because a player is worth more to one team than another. Changes:
 5. **Acceptance.** Keep the 105 % rule, but measured on each team's **own** valuation (need, fit, mode), not a
    shared one. That is what lets both sides "win" a deal.
 6. **Reporting:** count player trades, pick-only trades (draft day) and cap dumps separately, per season, in
-   the soak report and viewer. **Targets:** player trades about 25–50 a year, draft-day pick trades about 15–30.
+   the soak report and viewer. **Targets (corrected 2026-11-17 from real data, `docs/research/trade-patterns.md`):**
+   player trades **40–70 a year (centre about 55)**; draft-weekend pick trades **25–40 (centre about 33)**, about 5–6
+   on round-1 night; cap dumps with a pick attached **2–6**; all trades together about 85–110 a year.
+   Timing of player trades: about 30 % March–April, 33 % around the cut-down, 32 % in season (6–10 on deadline
+   day), the rest at the draft and in May–July. **Most player trades are small:** about 55–60 % return only a
+   5th–7th-round or conditional pick; a player is traded for a 1st about 2–6 times a year; elite stars aged 25–27
+   cost two 1sts.
+7. **Pick chart and future picks:** price picks on a Johnson-shaped chart; teams trading up pay a **5–25 %
+   premium** (up to 40 % for a QB). Future picks: **× 0.60 in draft-day pick trades, × 0.85 in player trades**;
+   two years out × 0.55 / × 0.80; the GM's win-now / rebuild scale moves these by ± 0.10. A team that sees this
+   year's class as weak prefers moving its pick into next year (works with section 5).
+8. **Team spread:** the most active teams make about 4× as many draft trades as the least active, and deadline
+   activity varies about 10×. GMs lean (some mostly trade down, some only up): an aggressive / cautious and a
+   trade-up / trade-down lean on the GM, data.
 
 ## 2. Holdouts (soak: about 11 a year; target about 2–6)
 Stars on rookie deals are almost always worth twice their cap hit or more, so too many trigger. Real teams
