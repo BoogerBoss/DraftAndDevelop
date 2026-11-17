@@ -101,15 +101,18 @@ sets for dense tables on a pad · text readable on a TV.
   recovery + film + off does not count.
   - **The off day is announced in the code of conduct at the start of the year** (Topic 5 team rules) and is then
     **locked** for practice scheduling. Default **Tuesday**.
-  - **Thursday-game weeks:** the CBA's 3 days off after a Thursday game satisfy the week; the locked off day is
-    lifted that week (e.g. Tuesday becomes a practice / walkthrough day) and the days after the game are off.
+  - **Thursday-game weeks:** there is **no day off between the Sunday and the Thursday game** — the CBA's 3 days off
+    after the Thursday game satisfy that week, so the locked off day is lifted (Tuesday becomes a walkthrough day).
+    Real teams barely practise in a short week (Monday recovery, Tuesday and Wednesday walkthroughs; the injury
+    report is an estimate), so the short-week preset defaults to recovery and walkthroughs only.
   - **Bye weeks:** at least 4 days off in a row including Saturday and Sunday (unless the team plays the Thursday
     after the bye); practice is possible on the other days.
 - **Other CBA limits tracked by the planner:** 14 padded practices a season (11 in the first 11 weeks, 3 in the last
   6; at most one a week, two in one week once in the first 11); on-field time at most 3 hours a day (+30 minutes of
   position-coach work; helmet-less walkthroughs don't count). The planner warns and won't confirm an illegal week.
 - **Individual work:** the third slot can hold a player's **extra training**: not team-mandated and not on the
-  calendar, it happens if the player is willing to stay after (work ethic and personality decide), at a fatigue cost.
+  calendar, it happens if the player is willing to stay after (work ethic and personality decide). **No fatigue cost,
+  a slight injury risk** (Rob, 2026-11-17).
 - **Practice presets:** built and named by the user; "same as last week" always available; **delegation with
   rules** (e.g. "Standard week unless we play Thursday, then Short week").
 
@@ -126,8 +129,10 @@ sets for dense tables on a pad · text readable on a TV.
 
 - **Default stops: Monday, Wednesday, Friday** (plus game day). Every stop can be delegated, down to game day only.
 - The game plan lives on the **Game plan screen** with the opponent matchup panel.
-- **Travel day is a choice:** travel early in the week (less travel fatigue, limited practice access at the away
-  site) or late (most of the week's practice, more travel fatigue). Transatlantic trips need an extra day.
+- **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game;
+  teams heading east across several time zones may leave a day earlier) — nothing to set. **Only transatlantic trips
+  let the user pick the flight day:** early in the week (less travel fatigue and jet lag, limited practice access
+  at the away site) or late (most of the week's practice, more fatigue).
 - **Short weeks** get their own presets: Thursday game (Mon recovery / film; Tue scouting report, game plan, injury
   report; Wed doctor's recommendations, designations, call-ups; Thu game), Monday night (everything one day later),
   late-season Saturdays, international trips, after the bye.
