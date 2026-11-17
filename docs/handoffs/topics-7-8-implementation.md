@@ -63,6 +63,12 @@ play by exactly the same rules as an AI team.
   - urgent items stop "sim to next decision"; **snooze** up to the deadline; FYI and Story lines clear after a
     week; filters by type and department
   - **a missed deadline**: the owning staff member decides, and the user sees what he did
+- **Research to follow (2026-11-17):** `docs/research/todo-delegation-advisors.md` (patterns P1–P17, 15 item
+  types with 4 urgency levels, 10 policy kinds, soak metrics). Highlights: per-type message settings with minor
+  types off by default; one key to the next item; block only for real decisions; preview before confirming in
+  "Propose, I approve"; a delegate never silently overrides a user choice; merge repeat items; "don't show this
+  kind again" next to "Delegate this kind"; capped history. Soak: delegated share ≥ 60 %, missed user deadlines
+  ≤ 5 %, zero policy breaches, zero silent overrides, "Ask staff" disagreement on 10–40 % of decisions.
 - **Delegation (8.13, I2).** One "who handles what" model: every job has an owner and a mode
   (**Do it / Propose, I approve / Me**) plus **policies** (e.g. "re-sign under $X", "never trade first-round
   picks", "nobody over 30 on long deals"). Defaults exactly as I2. Results follow the owner's ratings and
@@ -122,6 +128,16 @@ play by exactly the same rules as an AI team.
     the exact interface the sim must fill into `sim-integration-notes.md`.
   - Its own tests and sanity checks: grade distributions by position, stars grade higher than backups, a
     50-yard TD run with two broken tackles lands near the G2 example.
+  - **Research to follow (2026-11-17):** `docs/research/per-play-grading.md` (R1–R8 and the sanity targets):
+    0.5-step action values; weight = difficulty × importance, capped; per-facet rates shrunk toward the middle
+    for small samples (sum ÷ (reps + k)); a small per-rep baseline so clean reps count in fault-based facets
+    (pass protection) and empty reps cost a little in credit-based ones (pass rush); each position scaled
+    against a calibration league (game grade ≈ 62 + 15·z, shown from 10 snaps).
+  - **Season grades (Rob, 2026-11-17):** a player who plays very well **with a big workload** (e.g. a receiver the
+    offence force-feeds who keeps winning) must be able to reach **90+**. So season grades are **stretched per
+    position** (option A: about ×1.2–1.35 on the snap-weighted average) and the small-sample shrink means more
+    good reps make a grade *more extreme*, never higher by volume alone. Targets: 2–6 % of qualified starters
+    90+ per position; no-event players about 62; per-position means within ±2.
 - **Jump-in context (G3).** A "game context" snapshot builder (score, clock, down and distance, field
   position, drive summary, momentum, key stats, in-game injuries, fatigue, opponent tendencies, coordinator's
   suggested play) as data the UI will show. Fill from placeholder state; note what the sim must supply.
