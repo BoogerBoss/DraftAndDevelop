@@ -7,6 +7,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/franchise_soak.h"
 
 using namespace fmgmt;
 
@@ -195,4 +196,29 @@ TEST_CASE("draft: the user's pick must be on the clock")
     CHECK(w.player(cls.front()->id)->teamId == onClock);
     CHECK(w.contracts.at(cls.front()->id).kind == "rookie");
     CHECK(w.contracts.at(cls.front()->id).draftPick == 1);
+}
+
+TEST_CASE("soak: a season snapshot at week 1 with ages, cap and churn; sanity checks read it (MG23)")
+{
+    World& w = year().f.w();
+    REQUIRE(w.seasonSnapshots.size() == 1);
+    const Json& s = w.seasonSnapshots[0];
+    CHECK(s.at("season").get<int>() == 2027);
+    const double age = s.at("age").at("mean").get<double>();
+    MESSAGE("week-1 mean age " << age << ", 30+ " << s.at("age").at("share30").get<double>() << " %, rookies a team " << s.at("age").at("rookiesPerTeam").get<double>());
+    CHECK(age > 24);
+    CHECK(age < 29);
+    CHECK(s.at("cap").at("overCap").get<int>() == 0);
+    CHECK(s.at("churn").at("sign").get<int>() >= 0);
+    const auto checks = franchise_sanity(w, 0);
+    CHECK(checks.size() > 20);
+    for (const auto& c : checks)
+        if (c.group == "invariants") CHECK(c.verdict == "ok");
+    // a retirement record carries the peak tracked at the snapshot
+    Player p = w.st.players.front();
+    const std::size_t before = w.retirements.size();
+    record_retirement(w, p);
+    CHECK(w.retirements.size() == before + 1);
+    CHECK(w.retirements.back().peakAge == w.file(p.id).peakAge);
+    w.retirements.pop_back();
 }

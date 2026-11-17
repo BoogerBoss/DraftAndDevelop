@@ -383,6 +383,52 @@
       { label: "New", get: (s) => s.newTeam }, { label: "APY", get: (s) => "$" + (s.apy / 1e6).toFixed(2) + "M", num: true }, { label: "Tender", get: (s) => s.tender },
       { label: "Outcome", get: (s) => (!s.decided ? "pending" : s.matched ? "matched" : "not matched") }], A.offerSheets)));
   };
+  // ---------------------------------------------------------------- League health over the run (MG23 soak)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
+  VIEWS.health = (view, args) => {
+    intro(view, "League health", "Does the league stay believable for years? One snapshot per season at week 1: ages, rosters, cap, churn, retirements and free-agent prices; sanity checks against the targets; and whether every day stayed legal.");
+    if (!need(view, "franchise-soak")) return;
+    const X = DATA["franchise-soak"];
+    const S = X.seasons;
+    const inv = X.invariants;
+    view.append(h("p", { class: inv.daysWithViolation ? "error" : "note" }, `Daily legality: ${inv.daysChecked} days checked, ${inv.daysWithViolation} with a roster or cap violation.`));
+    const verdictCell = (c) => h("span", { style: c.verdict === "ok" ? "" : c.verdict === "FAIL" ? "color:var(--bad);font-weight:600" : "color:var(--warn)" }, c.verdict);
+    view.append(wide("Sanity checks (after the first 3 seasons)", UI.table([
+      { label: "Area", get: (c) => c.group }, { label: "Check", get: (c) => c.check }, { label: "Value", get: (c) => c.value, num: true },
+      { label: "Target", get: (c) => c.target }, { label: "Verdict", get: verdictCell }], X.checks)));
+    if (!S.length) return;
+    const pts = (f) => S.map((s) => [s.season, f(s)]);
+    view.append(card("Mean age at week 1 (league and starters; target band 26.2–26.9)", Charts.line([
+      { name: "League", points: pts((s) => s.age.mean), color: "var(--c1)", dots: true },
+      { name: "Starters", points: pts((s) => s.age.startersMean), color: "var(--c2)", dots: true }],
+      { refLines: [{ y: 26.2, label: "26.2", color: "var(--good)" }, { y: 26.9, label: "26.9", color: "var(--good)" }, { y: 27.3, label: "fail 27.3" }], xFmt: (x) => String(x) })));
+    view.append(card("Share of rostered players aged 30+, 33+, 35+ (%)", Charts.line([
+      { name: "30+", points: pts((s) => s.age.share30), color: "var(--c1)", dots: true },
+      { name: "33+", points: pts((s) => s.age.share33), color: "var(--c2)", dots: true },
+      { name: "35+", points: pts((s) => s.age.share35), color: "var(--c3)", dots: true }], { yMin: 0, refLines: [{ y: 19, label: "30+ target top 19 %", color: "var(--good)" }], xFmt: (x) => String(x) })));
+    view.append(wide("Season by season", UI.table([
+      { label: "Season", get: (s) => s.season }, { label: "Mean age", get: (s) => s.age.mean, num: true }, { label: "Starters", get: (s) => s.age.startersMean, num: true },
+      { label: "30+ %", get: (s) => s.age.share30, num: true }, { label: "40+", get: (s) => s.age.n40, num: true }, { label: "Oldest", get: (s) => s.age.oldest, num: true },
+      { label: "Rookies / team", get: (s) => s.age.rookiesPerTeam, num: true }, { label: "Mean ovr", get: (s) => s.meanOverall, num: true }, { label: "90+", get: (s) => s.n90, num: true },
+      { label: "Cap use %", get: (s) => s.cap.usePctMean, num: true }, { label: "Dead %", get: (s) => s.cap.deadPctMean, num: true }, { label: "Over cap", get: (s) => s.cap.overCap, num: true },
+      { label: "Signings", get: (s) => s.churn.sign, num: true }, { label: "Trades", get: (s) => s.churn.trades, num: true },
+      { label: "Holdouts", get: (s) => s.churn.holdout + s.churn.hold_in, num: true }, { label: "Injuries", get: (s) => s.churn.injury, num: true },
+      { label: "Retired", get: (s) => s.retired.n, num: true }, { label: "Median retire age", get: (s) => s.retired.medianAge, num: true }], S)));
+    const rc = X.retirementColumns, ri = (k) => rc.indexOf(k);
+    const played = X.retirements.filter((r) => r[ri("careerSeasons")] > 0);
+    if (played.length) {
+      view.append(card(`Retirement age of everyone who played (${played.length})`, Charts.histogram(played.map((r) => r[ri("age")]), { min: 21, max: 45, bins: 24 })));
+      view.append(card("Career length of retired players (seasons with a game)", Charts.histogram(played.map((r) => r[ri("careerSeasons")]), { min: 0, max: 20, bins: 20 })));
+    }
+    const season = S.some((s) => String(s.season) === args[0]) ? Number(args[0]) : S[S.length - 1].season;
+    const snap = S.find((s) => s.season === season);
+    view.append(h("div", { class: "controls" }, control("Snapshot", select(S.map((s) => ({ value: String(s.season), label: String(s.season) })), String(season), (v) => (location.hash = "health/" + v)))));
+    view.append(card(`Mean age by group, ${season}`, Charts.bar(Object.entries(snap.age.byGroup).map(([g, a]) => ({ label: g, value: a })), { labelW: 60, width: 460, rowH: 16 })));
+    view.append(card(`Free-agent prices by position, the year to ${season} (APY as % of the cap)`, UI.table([
+      { label: "Position", get: (e) => e[0] }, { label: "Signings", get: (e) => e[1].n, num: true },
+      { label: "Top-5 mean %", get: (e) => e[1].top5Pct, num: true }, { label: "Median %", get: (e) => e[1].medianPct, num: true }],
+      Object.entries(snap.faPrices).sort((a, b) => b[1].top5Pct - a[1].top5Pct))));
+  };
   // ---------------------------------------------------------------- Trades (MG22)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["trades", "Trades"]);
   VIEWS.trades = (view, args) => {

@@ -288,8 +288,13 @@ void fa_daily(World& w)
         if (!sh.decided && w.today - sh.day >= w.figures.offerSheetMatchDays) due.push_back(sh);
     for (const auto& sh : due) {
         const Player* p = w.player(sh.playerId);
-        const bool match = p && static_cast<double>(market_apy(w, *p, cap_season(w))) * 1.1 >= static_cast<double>(sh.apy) && cap_room(w, sh.oldTeam, cap_season(w)) > sh.apy / 2;
-        match_offer_sheet(w, sh.oldTeam, sh.playerId, match);
+        bool match = p && static_cast<double>(market_apy(w, *p, cap_season(w))) * 1.1 >= static_cast<double>(sh.apy);
+        if (match) {
+            const Money cost = offer_sheet_match_cost(w, sh);
+            if (cap_room(w, sh.oldTeam, cap_season(w)) < cost) ai_make_cap_room(w, sh.oldTeam, cost, false); // restructures only: not worth cutting players for
+            match = cap_room(w, sh.oldTeam, cap_season(w)) >= cost;
+        }
+        if (!match_offer_sheet(w, sh.oldTeam, sh.playerId, match).empty() && match) match_offer_sheet(w, sh.oldTeam, sh.playerId, false);
     }
 }
 
@@ -307,6 +312,17 @@ std::string offer_sheet(World& w, const std::string& team, const std::string& id
     return "";
 }
 
+Money offer_sheet_match_cost(const World& w, const OfferSheet& sh)
+{
+    const Player* p = w.player(sh.playerId);
+    auto it = w.contracts.find(sh.playerId);
+    if (!p || it == w.contracts.end()) return 0;
+    ContractTerms t = market_terms(w, *p, sh.apy);
+    t.years = sh.years;
+    const Contract n = build_contract(w, *p, sh.oldTeam, "veteran", cap_season(w), t);
+    return cap_hit(w, n, cap_season(w)) - cap_hit(w, it->second, cap_season(w));
+}
+
 std::string match_offer_sheet(World& w, const std::string& oldTeam, const std::string& id, bool match)
 {
     OfferSheet* sh = nullptr;
@@ -318,7 +334,12 @@ std::string match_offer_sheet(World& w, const std::string& oldTeam, const std::s
     Player* p = w.player(id);
     if (!p || p->teamId != oldTeam || !w.contracts.count(id)) return "he is no longer with " + oldTeam; // cut or retired meanwhile
     if (match) {
-        // the old team keeps him on the sheet's terms
+        // the old team keeps him on the sheet's terms, if it has the cap room for them
+        const Money cost = offer_sheet_match_cost(w, *sh);
+        if (cost > cap_room(w, oldTeam, cap_season(w))) {
+            sh->decided = false;
+            return oldTeam + " lacks the cap room to match";
+        }
         Contract& c = w.contracts.at(id);
         c.years.erase(std::remove_if(c.years.begin(), c.years.end(), [&](const ContractYear& y) { return y.season >= cap_season(w); }), c.years.end());
         ContractTerms t = market_terms(w, *p, sh->apy);

@@ -9,6 +9,7 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
 
@@ -351,8 +352,50 @@ void trades_report(const std::string& outDir, const World& w, const FranchiseRun
 
 } // namespace
 
+void soak_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "League health over the run (soak)");
+    md << "_MG23 (Topic 3 soak). One snapshot per season at week 1; churn and free-agent prices count everything since the "
+          "previous snapshot. Targets: docs/research/position-aging.md section 3 and HANDOFF section 9. Checks skip the first 3 "
+          "seasons (the generated league still shows). ok = inside the target; watch = outside it; FAIL = past the fail line._\n\n";
+    md << "Daily legality: " << w.invariantDays << " days checked, " << w.invariantViolations << " with a roster or cap violation.\n\n";
+    for (const auto& s : w.invariantSamples) md << "- " << s << "\n";
+    md << "## Sanity checks\n\n| Area | Check | Value | Target | Verdict |\n|---|---|---|---|---|\n";
+    for (const auto& c : franchise_sanity(w)) {
+        char v[32];
+        std::snprintf(v, sizeof v, "%.2f", c.value);
+        md << "| " << c.group << " | " << c.check << " | " << v << " | " << c.target << " | " << (c.verdict == "ok" ? "ok" : "**" + c.verdict + "**") << " |\n";
+    }
+    md << "\n## Season by season\n\n| Season | Mean age | Starters | 30+ % | 33+ % | 40+ | Oldest | Rookies / team | Mean ovr | 90+ | Short teams | Cap use % | "
+          "Dead % | Over cap | Signings | Trades | Holdouts | Retired (median age, career) |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+    for (const auto& s : w.seasonSnapshots) {
+        const auto& a = s.at("age");
+        const auto& c = s.at("cap");
+        const auto& ch = s.at("churn");
+        const auto& r = s.at("retired");
+        md << "| " << s.at("season").get<int>() << " | " << a.at("mean").get<double>() << " | " << a.at("startersMean").get<double>() << " | "
+           << a.at("share30").get<double>() << " | " << a.at("share33").get<double>() << " | " << a.at("n40").get<int>() << " | " << a.at("oldest").get<int>()
+           << " | " << a.at("rookiesPerTeam").get<double>() << " | " << s.at("meanOverall").get<double>() << " | " << s.at("n90").get<int>() << " | "
+           << s.at("shortTeams").get<int>() << " | " << c.at("usePctMean").get<double>() << " | " << c.at("deadPctMean").get<double>() << " | "
+           << c.at("overCap").get<int>() << " | " << ch.at("sign").get<int>() << " | " << ch.at("trades").get<int>() << " | "
+           << ch.at("holdout").get<int>() + ch.at("hold_in").get<int>() << " | " << r.at("n").get<int>() << " (" << r.at("medianAge").get<double>() << ", "
+           << r.at("medianCareer").get<double>() << ") |\n";
+    }
+    if (!w.seasonSnapshots.empty()) {
+        const auto& last = w.seasonSnapshots.back();
+        md << "\n## Mean age by group (last snapshot)\n\n| Group | Mean age |\n|---|---|\n";
+        for (auto it = last.at("age").at("byGroup").begin(); it != last.at("age").at("byGroup").end(); ++it) md << "| " << it.key() << " | " << it.value().get<double>() << " |\n";
+        md << "\n## Free-agent prices by position (last snapshot's year; APY as % of the cap)\n\n| Position | Signings | Top-5 mean % | Median % |\n|---|---|---|---|\n";
+        for (auto it = last.at("faPrices").begin(); it != last.at("faPrices").end(); ++it)
+            md << "| " << it.key() << " | " << it.value().at("n").get<int>() << " | " << it.value().at("top5Pct").get<double>() << " | " << it.value().at("medianPct").get<double>() << " |\n";
+    }
+    write_file(outDir + "/franchise/soak.md", md.str());
+}
+
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
 {
+    soak_report(outDir, w, run);
     roster_report(outDir, w, run);
     depth_report(outDir, w, run);
     cap_report(outDir, w, run);
@@ -369,6 +412,7 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     md << "| [front-office.md](front-office.md) | Negotiation: reputation tags and credibility, promises, holdouts, how talks went |\n";
     md << "| [free-agency.md](free-agency.md) | Free agency day by day: signings per day, the biggest deals with who else was in the running, offer sheets |\n";
     md << "| [trades.md](trades.md) | Every trade with each side's valuation; one team's head pro scout report |\n";
+    md << "| [soak.md](soak.md) | League health season by season: ages, rosters, cap, churn, retirements; sanity checks and daily legality |\n";
     md << "| [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";

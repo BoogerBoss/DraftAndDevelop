@@ -42,6 +42,12 @@ struct SeasonLine {
 };
 
 // Franchise-side facts about a player (the model itself stays in Player).
+// MG23: a retirement, for the soak's career and retirement-age figures.
+struct RetirementRecord {
+    int season = 0, age = 0, careerSeasons = 0, peakAge = 0, peakOverall = 0, overall = 0;
+    std::string playerId, group, position;
+};
+
 struct PlayerFile {
     std::string id;
     Reserve reserve = Reserve::None;
@@ -63,6 +69,7 @@ struct PlayerFile {
     bool ipp = false;                  // International pathway player (practice-squad exemption)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
+    int peakOverall = 0, peakAge = 0, firstSeenAge = 0; // MG23: tracked at each season snapshot
     int injuryGames = 0;               // placeholder injury: games still to miss (MG26 replaces)
     std::string tag;                   // public tag (depth.h), "" = none
     int tagDay = -1;
@@ -100,6 +107,9 @@ struct TeamFile {
 
 struct RosterPolicy {
     double headroom = 0.5, agePenalty = 1.1, ageFrom = 28, valueNoiseSd = 1.5;
+    std::map<std::string, double> ageFromByGroup;  // MG23: QBs and specialists age later
+    std::vector<double> rookieKeepByRound;          // MG23: a team keeps its new draft picks (by round, first season)
+    double udfaKeep = 0;
     std::map<std::string, int> minimumByGroup;
     std::map<std::string, int> specialists;
     double claimMargin = 2.0, psVeteranMargin = 3.0, poachMargin = 4.0, poachChancePerWeek = 0.35;
@@ -151,6 +161,12 @@ public:
     std::vector<FaOffer> faOffers;
     std::vector<OfferSheet> offerSheets;
     std::vector<FaSigning> faLog;
+    // long-run health (MG23): one snapshot per season at week 1, every retirement, daily invariant results
+    Json seasonSnapshots = Json::array();
+    std::vector<RetirementRecord> retirements;
+    int lastSnapshotDay = -1;
+    long long invariantDays = 0, invariantViolations = 0;
+    std::vector<std::string> invariantSamples; // the first few violations, dated
     std::map<std::string, std::string> windowTeam; // pending free agent -> his team during the negotiating window
     std::map<std::string, std::string> june1Rights; // unsigned tendered UFA -> the team holding his rights
     // trades (MG22)

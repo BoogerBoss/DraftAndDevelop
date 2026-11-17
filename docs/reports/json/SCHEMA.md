@@ -141,7 +141,7 @@ Each file starts with a `meta` block:
 - `players[].preferences` and `staff[].preferences`: object `key → signed importance` (was a list of `{key, direction, importance}` with 3–5 entries). Full lists: 13 player preferences, 8 coach preferences.
 - Ratings: `hand_fighting` (receiving) and `route_squeeze` (coverage) added; 79 ratings.
 ## Franchise files (Topics 3–6, from MG16)
-Written when `league.exe` runs with `--franchise-years N` (default 3). Same meta keys as above plus
+Written when `league.exe` runs with `--franchise-years N` (default 10 since MG23). Same meta keys as above plus
 `years`, `firstSeason`, `date` (the export date, ISO). Rows are arrays to keep the files small; each
 file names its columns.
 
@@ -179,3 +179,11 @@ file names its columns.
 | `signings` | `signingColumns`: date, playerId, team, apy, years, how (verbal agreement / free agency), considering (other teams with offers in), lastTeam |
 | `offerSheets[]` | `date`, `playerId`, `newTeam`, `oldTeam`, `apy`, `years`, `tender`, `decided`, `matched` |
 | `leagueYears[]` | `season`, `start` |
+### `franchise-trades.json` (MG22)
+`trades[]` (`date`, `from`, `to`, `fromPlayers`, `toPlayers`, `fromPicks`, `toPicks`, each side's give / get in pick-chart points), `scoutReports` (team → `[kind, team, playerId, note, estimate]`).
+
+### `franchise-soak.json` (MG23)
+- `seasons[]`: one snapshot per season at week 1 — `season`, `date`, `age` (`mean`, `startersMean`, `share30/33/35` %, `n40`, `oldest`, `rookiesPerTeam`, `byGroup` incl. K / P / LS), `active`, `meanOverall`, `n90`, `cap` (`usePctMean/Min/Max`, `overCap`, `deadPctMean/Max`, `deadTotalM`), `shortTeams`, `churn` (counts by transaction kind since the last snapshot, `trades`, `transactions`), `faPrices` (position → `n`, `top5Pct`, `medianPct`: APY as % of the cap), `retired` (`n`, `medianAge`, `medianCareer`, `meanCareer`).
+- `checks[]`: `group`, `check`, `value`, `target`, `verdict` (ok / watch / FAIL).
+- `retirements[]` with `retirementColumns` (`season`, `id`, `group`, `position`, `age`, `careerSeasons`, `peakAge`, `peakOverall`, `overall`).
+- `invariants`: `daysChecked`, `daysWithViolation`, `samples[]`.

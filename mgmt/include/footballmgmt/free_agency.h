@@ -23,6 +23,8 @@ void fa_open(World& w);               // league year day 0: verbal deals are sig
 void fa_daily(World& w);              // every day of the active period: AI offers, players decide, offer sheets
 void fa_june1(World& w);              // June 1 tenders for unsigned UFAs
 std::string offer_sheet(World& w, const std::string& team, const std::string& playerId, int years, Money apy);
+// Cap room the old team needs to match (the sheet's first-year hit less the tender's); matching without it is refused.
+Money offer_sheet_match_cost(const World& w, const OfferSheet& sh);
 std::string match_offer_sheet(World& w, const std::string& oldTeam, const std::string& playerId, bool match);
 
 } // namespace fmgmt

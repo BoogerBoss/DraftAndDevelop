@@ -46,6 +46,7 @@ add_library(footballmgmt
     src/negotiation.cpp
     src/free_agency.cpp
     src/trades.cpp
+    src/franchise_soak.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)

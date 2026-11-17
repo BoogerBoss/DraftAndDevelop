@@ -7,6 +7,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/export.h"
 
 namespace fmgmt {
@@ -280,6 +281,23 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         }
         j["scoutReports"] = reports;
         files["franchise-trades.json"] = j;
+    }
+    // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-soak", "League health over the run: one snapshot per season at week 1 (ages, rosters, cap, churn since the last one, free-agent prices), sanity checks against the targets, every retirement, and the daily legality checks.");
+        j["seasons"] = OJson::parse(w.seasonSnapshots.dump());
+        OJson checks = OJson::array();
+        for (const auto& c : franchise_sanity(w))
+            checks.push_back({{"group", c.group}, {"check", c.check}, {"value", c.value}, {"target", c.target}, {"verdict", c.verdict}});
+        j["checks"] = checks;
+        OJson ret = OJson::array();
+        for (const auto& r : w.retirements)
+            ret.push_back(OJson::array({r.season, r.playerId, r.group, r.position, r.age, r.careerSeasons, r.peakAge, r.peakOverall, r.overall}));
+        j["retirements"] = ret;
+        j["retirementColumns"] = OJson::array({"season", "id", "group", "position", "age", "careerSeasons", "peakAge", "peakOverall", "overall"});
+        j["invariants"] = {{"daysChecked", w.invariantDays}, {"daysWithViolation", w.invariantViolations}, {"samples", w.invariantSamples}};
+        files["franchise-soak.json"] = j;
     }
     // ---- franchise-fa.json: free agency day by day (MG21)
     {

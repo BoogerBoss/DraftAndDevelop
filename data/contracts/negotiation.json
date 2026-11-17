@@ -32,7 +32,7 @@
   // Holdouts (R13): at camp, a player well underpaid against his market (market / cap hit >= ratio) with
   // two or fewer years left and enough leverage holds out (stays away: fined daily) or holds in (reports,
   // won't practise). The AI team then extends him or waits; he returns by the opener.
-  "holdout": { "marketRatio": 1.6, "minOverall": 80, "maxYearsLeft": 2, "ambitionMin": 13, "holdInIfProfessionalism": 12, "teamExtendChance": 0.6 },
+  "holdout": { "marketRatio": 2.0, "minOverall": 82, "maxYearsLeft": 2, "ambitionMin": 14, "holdInIfProfessionalism": 12, "teamExtendChance": 0.75 },
   // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
   // signing one; restructures are allowed.
   "coolingOff": true

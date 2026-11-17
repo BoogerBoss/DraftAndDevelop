@@ -53,6 +53,10 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     r.agePenalty = get_num(v, "agePenalty", p);
     r.ageFrom = get_num(v, "ageFrom", p);
     r.valueNoiseSd = get_num(v, "valueNoiseSd", p);
+    const Json afg = v.value("ageFromByGroup", Json::object());
+    for (auto it = afg.begin(); it != afg.end(); ++it) r.ageFromByGroup[it.key()] = it.value();
+    for (const auto& x : v.value("rookieKeepByRound", Json::array())) r.rookieKeepByRound.push_back(x.get<double>());
+    r.udfaKeep = v.value("udfaKeep", 0.0);
     for (auto it = j.at("minimumByGroup").begin(); it != j.at("minimumByGroup").end(); ++it) r.minimumByGroup[it.key()] = it.value();
     for (auto it = j.at("specialists").begin(); it != j.at("specialists").end(); ++it) r.specialists[it.key()] = it.value();
     r.claimMargin = get_num(j, "claimMargin", p);
@@ -162,7 +166,16 @@ bool World::injured(const Player& p) const
 
 double World::value(const Player& p, const std::string& byTeam) const
 {
-    const double v = p.overall + policy.headroom * std::max(0, p.potential(pd) - p.overall) - policy.agePenalty * std::max(0.0, p.age - policy.ageFrom);
+    const auto af = policy.ageFromByGroup.find(p.group);
+    const double ageFrom = af == policy.ageFromByGroup.end() ? policy.ageFrom : af->second;
+    double v = p.overall + policy.headroom * std::max(0, p.potential(pd) - p.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    // a team keeps the rookies it just drafted (or signed undrafted) through their first season
+    if (p.yearsPro == 0 && !byTeam.empty() && p.teamId == byTeam && p.status != Status::DraftProspect)
+        if (auto f = files.find(p.id); f != files.end()) {
+            if (f->second.draftRound >= 1 && f->second.draftRound <= static_cast<int>(policy.rookieKeepByRound.size()))
+                v += policy.rookieKeepByRound[static_cast<std::size_t>(f->second.draftRound - 1)];
+            else if (f->second.draftRound == 0) v += policy.udfaKeep;
+        }
     if (byTeam.empty()) return v;
     // each team reads players a little differently (staff noise placeholder until the fog drives it)
     const double u = static_cast<double>(Rng::hash(byTeam + "/" + p.id + "/" + std::to_string(year.season)) % 10000) / 10000.0;

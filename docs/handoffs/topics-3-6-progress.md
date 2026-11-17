@@ -188,3 +188,20 @@ MG22A commit: `0823b49`.
 - Tests: 143 doctest cases (`test_role_shift.cpp`); 6 CTest checks pass. Franchise run: 21.4k
   transactions in 3 years (was 26.6k, mostly the churn loop).
 - Next: MG23 Topic 3 soak (10 seasons, daily invariants, age sanity targets from position-aging.md §3).
+
+MG22B commit: `f531ae3`.
+
+### MG23 — Topic 3 soak ✅
+- `franchise_soak.h/.cpp`: a season snapshot on the first game day (ages, starters, cap, dead money, churn,
+  free-agent prices by position, retirements), retirement records with career length and tracked peak,
+  and `franchise_sanity()` (33 checks: §3 ages / careers / peaks by group, rosters, cap, churn, health,
+  daily invariants).
+- `league.exe`: 10 franchise years by default with roster + cap checks after every day (exit 3 on any
+  violation). Export `json/franchise-soak.json`, report `franchise/soak.md`, viewer tab **League health**.
+- Fixes found by the daily checks: offer-sheet matches need cap room (#95); cap compliance is the last step
+  of every day (#96). Tuning: roster value favours youth and keeps new draft picks (#93); holdouts rarer (#94).
+- Result (seed 2027, 32 teams, 10 seasons): 3,653 days, 0 violations; 0 FAIL, watch items: mean age 27.0
+  (late seasons about 27.35, #98), 30+ share 22 %, oldest 39.4, LS age 32, median retirement 30, mean career
+  4.1, trades 14 a year, holdouts 11 a year, mean rostered overall 73.2. The 8-team league: 0 violations.
+- Tests: 144 doctest cases; 6 CTest checks pass (CTest now ~4 minutes). Regeneration ~3 minutes.
+- Next: MG24 schemes, playbooks and the game plan (Topic 4).

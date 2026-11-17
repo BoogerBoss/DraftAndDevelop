@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/franchise_soak.h"
 
 #include <algorithm>
 #include <cmath>
@@ -336,6 +337,7 @@ void begin_league_year(World& w, int season)
         for (const auto& id : retiring) {
             Player* p = w.player(id);
             if (!p) continue;
+            record_retirement(w, *p);
             if (!p->teamId.empty()) {
                 if (w.contracts.count(id)) on_release(w, p->teamId, id, false);
                 w.log_tx(p->teamId, "retire", id);
@@ -675,6 +677,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         for (int gd : W.year.weekGames)
             if (W.today == gd + 1) revert_elevations(W);
+        if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
+            step = "season_snapshot";
+            take_season_snapshot(W);
+        }
         step = "play_game_day";
         play_game_day(W);
         step = "play_playoffs_if_due";
@@ -684,6 +690,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         step = "ai_roster_daily";
         ai_roster_daily(W);
         for (auto& [name, hook] : W.dailyHooks) hook(W);
+        // a team is never over the cap in the league year: last thing each day, after waivers and roster moves
+        // (MG23: offer-sheet matches and waiving bonus-carrying rookies for claims broke it in the offseason)
+        step = "ai_cap_compliance";
+        ai_cap_compliance(W);
         if (endOfDay) endOfDay(W); // the state at the end of the day, before the date moves on
         W.today++;
 
