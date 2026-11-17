@@ -15,6 +15,7 @@
 #include "UnrealClient.h"
 
 #include "FootballField.h"
+#include "FootballMoveCue.h"
 #include "footballsim/physics.h"
 
 using FootballField::ToUE;
@@ -138,7 +139,9 @@ void AFootballTackleDirector::StepSim(APlayerController* PC)
 		if (PC->IsInputKeyDown(EKeys::A)) SX -= 1.f;
 		if (PC->IsInputKeyDown(EKeys::W)) SY += 1.f;
 		if (PC->IsInputKeyDown(EKeys::S)) SY -= 1.f;
-		uint16 Buttons = fsim::kButtonSprint;
+		// Jog unless RT (Shift) is held.
+		uint16 Buttons = fsim::kButtonNone;
+		if (PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) > 0.1f || PC->IsInputKeyDown(EKeys::LeftShift)) Buttons |= fsim::kButtonSprint;
 		const FKey Pads[5] = {EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_FaceButton_Left,
 							  EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_RightShoulder};
 		const FKey Keys[5] = {EKeys::J, EKeys::K, EKeys::L, EKeys::U, EKeys::I};
@@ -146,6 +149,11 @@ void AFootballTackleDirector::StepSim(APlayerController* PC)
 		{
 			if (PC->IsInputKeyDown(Pads[i]) || PC->IsInputKeyDown(Keys[i])) Buttons |= fsim::kReceiverButtons[i];
 		}
+		// Right stick left / right jukes to the runner's left / right, up trucks (keyboard Z / C, V).
+		Buttons |= fsim::carrier_gestures(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY));
+		if (PC->IsInputKeyDown(EKeys::Z)) Buttons |= fsim::kButtonJukeLeft;
+		if (PC->IsInputKeyDown(EKeys::C)) Buttons |= fsim::kButtonJukeRight;
+		if (PC->IsInputKeyDown(EKeys::V)) Buttons |= fsim::kButtonTruck;
 		fsim::Vec2 Stick(SX, SY);
 		if (fsim::length(Stick) < 0.15) Stick = {};
 		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
@@ -191,6 +199,7 @@ void AFootballTackleDirector::Tick(float RealDelta)
 
 	const float Alpha = Drill->over() ? 1.f : float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0));
 	for (int32 i = 0; i < NumBodies; ++i) Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
+	FootballMoveCue::Show(&Drill->contact(), Drill->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	for (const fsim::Link& L : Drill->world().links())
 	{
 		const int32 Grabber = L.a == 0 ? int32(L.b) : int32(L.a);

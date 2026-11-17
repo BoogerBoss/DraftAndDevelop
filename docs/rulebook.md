@@ -497,6 +497,12 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **Clock:** 0.35 s before the pass clock ends he throws to the best separation over 1 m, or
   throws it away. The pass clock is 4 s in 7-on-7 and 8 s behind a line.
 - **Release:** the throw takes 15 ticks (0.25 s) from deciding to the ball coming out.
+- **Scramble:** a QB who carries the ball more than half a yard past the line of scrimmage
+  without throwing becomes a ball carrier: the blocks let go, every defender sees it at once,
+  and it's logged and counted as a QB run (carrying ratings for now: elusiveness 60, break
+  tackle 50, ball security 65). The AI QB never leaves the pocket yet.
+- **Human QB:** a receiver button counts only when newly pressed; one still held from snapping
+  the ball (A) on the play's first tick is ignored, so the hike never throws.
 - **Throw types:**
   - **Bullet** by default; a defender in the lane (35-85% of the way, within 1.5 m) makes it a
     touch throw.
@@ -682,6 +688,12 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
   move. Elusive backs: juke 60%, spin 15%, stiff-arm 25%. Strong backs: truck 45%, stiff-arm
   40%, juke 15%. He dives at the goal line.
+- **Human carrier controls** (Rob, 2026-11-17): right stick left / right jukes to the runner's
+  left / right, right stick up trucks (keyboard Z / C, V); A stiff-arm, B spin, X dive. He jogs
+  (his cruising speed, 1.5 m/s under his sprint) unless RT (Shift) is held; AI carriers always
+  sprint. In the sim
+  they are input bits (`kButtonJukeLeft`, `kButtonJukeRight`, `kButtonTruck`; A/B/X as
+  primary/secondary/tertiary), so replays stay exact.
 
 ## 19. Game management
 
@@ -707,6 +719,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 
 - **Defense:**
   - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
+  - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
+    behind his blocks, setting up a cut, then bursting through the hole; and he tires. Likely tied
+    to vision, stamina and the run read (section 17), and to hustle on the defensive side.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
   - Gap fits are by alignment only (no called fronts or stunts). Runs into Cover 0 average about
@@ -723,6 +738,12 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     runs are almost never stopped behind the line, and a lineman who wins at the snap is usually
     on the wrong side of the play (about 5.5 m from the back at the handoff). Shoots gaps and
     vision exist but barely move it yet.
+- **Controls:**
+  - Strafing (Rob, 2026-11-17): a hold button to move while keeping the body facing one way
+    (shuffle, slide, backpedal) instead of turning to run where the stick points. For a ball
+    carrier staying square to the line or setting up a cut, a QB sliding in the pocket, and a
+    defender mirroring. In the sim it would be an input bit that holds the body's facing while
+    the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
   - Penalties beyond offensive holding.
   - Live kicking plays (returns).

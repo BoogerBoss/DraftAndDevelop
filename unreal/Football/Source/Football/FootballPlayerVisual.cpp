@@ -16,6 +16,15 @@ const FName ChestBone(TEXT("spine_04"));
 const FName NeckBone(TEXT("neck_01"));
 const FName HandL(TEXT("hand_l"));
 const FName HandR(TEXT("hand_r"));
+const FName ShoulderL(TEXT("upperarm_l"));
+const FName ShoulderR(TEXT("upperarm_r"));
+
+// Tip the body toward a local direction (the same convention as the drive lean).
+FQuat Tilt(const FVector& LocalDir, float Degrees)
+{
+	const FVector Axis = FVector::CrossProduct(FVector::UpVector, LocalDir.GetSafeNormal2D()).GetSafeNormal();
+	return Axis.IsNearlyZero() ? FQuat::Identity : FQuat(Axis, FMath::DegreesToRadians(Degrees));
+}
 constexpr float MaxLeanDegrees = 16.f;
 constexpr uint8 PostureFallen = 2;
 }
@@ -112,8 +121,8 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 {
 	FPhysicalAnimationData Data;
 	Data.bIsLocalSimulation = true;
-	Data.OrientationStrength = 5000.f;     // firm: the animation pose wins, physics adds give
-	Data.AngularVelocityStrength = 500.f;
+	Data.OrientationStrength = 14000.f;    // firm: the animation pose wins, physics only adds a little give
+	Data.AngularVelocityStrength = 1400.f;
 	Data.PositionStrength = 0.f;
 	Data.VelocityStrength = 0.f;
 	PhysicalAnimation->ApplyPhysicalAnimationSettingsBelow(UpperBodyRoot, Data, false);
@@ -145,8 +154,10 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	LeanQuat = FQuat::Slerp(LeanQuat, Target, FMath::Clamp(DeltaSeconds * 8.f, 0.f, 1.f));
 	LeanPivot->SetRelativeRotation(LeanQuat);
 
-	// Losing balance: the upper body's springs go soft.
-	PhysicalAnimation->SetStrengthMultiplyer(0.45f + 0.55f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
+	// Losing balance: the upper body's springs go soft (but never floppy).
+	PhysicalAnimation->SetStrengthMultiplyer(0.65f + 0.35f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
+	// A move cue from last frame is undone here; ShowMove re-applies it while the move lasts.
+	Mesh->SetRelativeLocation(FVector::ZeroVector);
 
 	PlayLocomotion(Pose);
 }
@@ -198,6 +209,61 @@ void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, floa
 		const FVector Accel = (Target - HandPos) * 30.f - HandVel * 12.f; // gentle spring toward the chest
 		Mesh->AddForce(Accel.GetClampedToMaxSize(1500.f), Hand, true);
 	}
+}
+
+void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds)
+{
+	if (bRagdoll || Move == 0) return;
+	const float P = FMath::Clamp(Progress, 0.f, 1.f);
+	const FVector Left(0.f, -float(Side), 0.f); // local: +1 = his left = Unreal -Y
+	FQuat Cue = FQuat::Identity;
+	FVector Offset = FVector::ZeroVector;
+	switch (Move)
+	{
+	case 1: // juke: a hard sideways lean and step to the side he's cutting to
+	{
+		const float E = FMath::Sin(PI * FMath::Clamp(P / 0.45f, 0.f, 1.f));
+		Cue = Tilt(Left, 24.f * E);
+		Offset = Left * 30.f * E;
+		break;
+	}
+	case 2: // spin: the whole body turns through 360 degrees
+	{
+		const float T = FMath::SmoothStep(0.f, 1.f, FMath::Clamp((P - 0.08f) / 0.5f, 0.f, 1.f));
+		Cue = FQuat(FVector::UpVector, FMath::DegreesToRadians(-360.f * float(Side) * T));
+		break;
+	}
+	case 3: // stiff-arm: the arm on the tackler's side shoots out at him, body leaning away
+	{
+		const float E = P < 0.75f ? FMath::Clamp(P / 0.1f, 0.f, 1.f) : (1.f - P) / 0.25f;
+		const FVector LocalTo = GetActorRotation().UnrotateVector(ToTackler);
+		const bool bLeftArm = LocalTo.Y < 0.f;
+		Cue = Tilt(-LocalTo, 10.f * E);
+		const FName Hand = bLeftArm ? HandL : HandR;
+		const FVector Shoulder = Mesh->GetBoneLocation(bLeftArm ? ShoulderL : ShoulderR);
+		const FVector Target = Shoulder + ToTackler * 70.f * E;
+		const FVector Accel = (Target - Mesh->GetBoneLocation(Hand)) * 60.f - Mesh->GetPhysicsLinearVelocity(Hand) * 14.f;
+		Mesh->AddForce(Accel.GetClampedToMaxSize(4000.f), Hand, true);
+		break;
+	}
+	case 4: // truck: shoulders dropped, driving through
+	{
+		const float E = FMath::Sin(PI * FMath::Clamp(P / 0.65f, 0.f, 1.f));
+		Cue = Tilt(FVector::ForwardVector, 30.f * E);
+		Offset = FVector(0.f, 0.f, -14.f * E);
+		break;
+	}
+	case 5: // dive: laid out forward, going down
+	{
+		const float E = FMath::Clamp(P / 0.6f, 0.f, 1.f);
+		Cue = Tilt(FVector::ForwardVector, 70.f * E);
+		Offset = FVector(0.f, 0.f, -45.f * E);
+		break;
+	}
+	default: break;
+	}
+	LeanPivot->SetRelativeRotation(LeanQuat * Cue);
+	Mesh->SetRelativeLocation(Offset);
 }
 
 void AFootballPlayerVisual::Jolt(const FVector& Impulse)

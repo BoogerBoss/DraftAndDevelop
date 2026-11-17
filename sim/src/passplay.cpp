@@ -353,7 +353,9 @@ void PassPlay::step(const Input* human)
     } else if (phase_ == PlayPhase::Dropback) {
         if (human) {
             qb_in = Input::from_stick(human->move(), human->buttons & kButtonSprint);
-            const std::uint16_t pressed = static_cast<std::uint16_t>(human->buttons & ~prev_buttons_);
+            // A button still held from snapping the ball isn't a throw: only a new press counts.
+            const std::uint16_t pressed = human_seen_ ? static_cast<std::uint16_t>(human->buttons & ~prev_buttons_) : std::uint16_t(0);
+            human_seen_ = true;
             prev_buttons_ = human->buttons;
             for (int i = 0; i < 5; ++i) {
                 if (pressed & kReceiverButtons[i]) {
@@ -367,6 +369,11 @@ void PassPlay::step(const Input* human)
         } else {
             qb_in = qb_ai();
         }
+    }
+    if (carrier_ == qb_ && contact_) {
+        // A scrambling QB is a ball carrier like any other.
+        const std::vector<BodyId> defs(defenders_.begin(), defenders_.end());
+        qb_in = contact_->carrier_input(human, open_field_run(w_, carrier_, defs, contact_.get()));
     }
     frame.push_back({qb_, qb_in});
 
@@ -939,6 +946,33 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
                                                yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
 }
 
+// The QB scrambles: the blocks let go, the defence sees it at once, and he's a ball carrier (a
+// quarterback's carrying ratings until QBs have their own: less elusive and strong than a back).
+void PassPlay::scramble()
+{
+    report_.run = true;
+    report_.scramble = true;
+    report_.target = -1;
+    report_.time_to_throw = w_.time();
+    if (setup_.full_line && !line_released_) {
+        line_released_ = true;
+        for (auto& p : pairs_) {
+            const LinkId l = w_.link_between(p->blocker(), p->rusher());
+            if (l != kNoLink) w_.remove_link(l);
+        }
+        for (auto& pk : pickups_) {
+            const LinkId l = w_.link_between(pk.pair->blocker(), pk.pair->rusher());
+            if (l != kNoLink) w_.remove_link(l);
+        }
+    }
+    SkillRatings q;
+    q.weight = setup_.qb.weight;
+    q.elusiveness = 60;
+    q.break_tackle = 50;
+    q.ball_security = 65;
+    start_carry(qb_, q);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Runs. The QB opens to the back and meets him at the mesh point; the back aims at his hole,
 // reads it at the handoff, and once past the line runs like any carrier.
@@ -1050,6 +1084,11 @@ void PassPlay::after_step()
 
     if (phase_ == PlayPhase::Dropback) {
         ball_.pos = {w_.body(qb_).pos, Scalar(1.2)};
+        // Past the line of scrimmage without throwing: he's running with it now.
+        if (!is_run() && release_ticks_ == 0 && w_.body(qb_).pos.x > yards(0.5)) {
+            scramble();
+            return;
+        }
         if (setup_.full_line && !is_run()) check_rush();
         if (!over() && w_.time() >= setup_.pass_clock) end(PassOutcome::Sack);
         return;
@@ -1423,6 +1462,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(static_cast<std::uint8_t>(pending_type_));
     h.add_u8(pending_away_ ? 1 : 0);
     h.add_u16(prev_buttons_);
+    h.add_u8(human_seen_ ? 1 : 0);
     for (int wp : waypoint_) h.add_u32(static_cast<std::uint32_t>(wp));
     for (int m : zone_match_) h.add_u32(static_cast<std::uint32_t>(m + 1));
     for (int m : lock_) h.add_u32(static_cast<std::uint32_t>(m + 1));
@@ -1454,6 +1494,7 @@ std::uint64_t PassPlay::hash() const
     for (const auto& p : pairs_) p->hash_into(h);
     h.add_u8(line_released_ ? 1 : 0);
     h.add_u8(report_.pressured ? 1 : 0);
+    h.add_u8(report_.scramble ? 1 : 0);
     for (const Pickup& pk : pickups_) {
         pk.pair->hash_into(h);
         h.add_u8(static_cast<std::uint8_t>(pk.defender));

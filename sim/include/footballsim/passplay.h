@@ -131,7 +131,8 @@ struct PassReport {
     bool fumbled = false;
     bool defense_recovered = false;
     bool pressured = false;        // a rusher got within 2 yards of the QB before the throw
-    bool run = false;              // a designed run (outcome Run)
+    bool run = false;              // a designed run or a QB scramble (outcome Run)
+    bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
     Scalar contact_yards = -1;     // runs: yards gained before first contact
     Scalar pressure_time = -1;
@@ -296,6 +297,7 @@ private:
     Input run_back_ai();
     Vec2 run_direction();
     void start_carry(BodyId carrier, const SkillRatings& rr);
+    void scramble();
     void check_rush();
     Scalar nearest_free_rusher() const;
     Vec2 predict_route(int i, Scalar t) const;
@@ -362,6 +364,7 @@ private:
     ThrowType pending_type_ = ThrowType::Bullet;
     bool pending_away_ = false;
     std::uint16_t prev_buttons_ = 0;
+    bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
     std::unique_ptr<ContactSystem> contact_; // after the catch
     // Blitz pickups: the center or the back on a blitzing defender.
     struct Pickup {

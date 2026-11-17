@@ -17,6 +17,7 @@
 #include "UnrealClient.h"
 
 #include "FootballField.h"
+#include "FootballMoveCue.h"
 #include "footballsim/physics.h"
 
 using FootballField::ToUE;
@@ -204,6 +205,11 @@ void AFootballPassPlayDirector::StepSim(APlayerController* PC)
 		{
 			if (PC->IsInputKeyDown(Pads[i]) || PC->IsInputKeyDown(Keys[i])) Buttons |= fsim::kReceiverButtons[i];
 		}
+		// Ball carrier: right stick left / right jukes, up trucks (keyboard Z / C, V).
+		Buttons |= fsim::carrier_gestures(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY));
+		if (PC->IsInputKeyDown(EKeys::Z)) Buttons |= fsim::kButtonJukeLeft;
+		if (PC->IsInputKeyDown(EKeys::C)) Buttons |= fsim::kButtonJukeRight;
+		if (PC->IsInputKeyDown(EKeys::V)) Buttons |= fsim::kButtonTruck;
 		fsim::Vec2 Stick(SY, -SX);
 		if (fsim::length(Stick) < 0.15) Stick = {};
 		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
@@ -259,6 +265,7 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 	{
 		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
 	}
+	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	// Hands on: tacklers wrapped around the carrier (and blockers on rushers) reach for the chest.
 	for (const fsim::Link& L : Play->world().links())
 	{
@@ -362,7 +369,7 @@ void AFootballPassPlayDirector::ShowHud() const
 			ANSI_TO_TCHAR(Play->pass_concept().name), ANSI_TO_TCHAR(fsim::to_string(Play->setup().coverage)), Completions, Attempts,
 			TotalYards, bWatchAI ? TEXT("[watching AI - Start/T to play]") : TEXT("[you're the QB - Start/T to watch]")));
 	GEngine->AddOnScreenDebugMessage(12, 0.f, FColor::White,
-		TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)   With the ball: A juke  B spin  X stiff-arm  Y truck  RB dive   Back: restart"));
+		TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)   With the ball: R-stick L/R juke, up truck   A stiff-arm  B spin  X dive   Back: restart"));
 	FString Line;
 	if (Play->over())
 	{

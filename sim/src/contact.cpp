@@ -83,6 +83,14 @@ Vec2 ContactSystem::forward() const
     return length_sq(c.vel) > Scalar(0.25) ? normalized_or(c.vel, c.facing) : c.facing;
 }
 
+Scalar ContactSystem::move_progress() const
+{
+    if (move_ == CarrierMove::None) return 0;
+    const MoveTimingC t = timing(move_);
+    const int total = t.windup + t.active + t.recovery;
+    return total > 0 ? clamp(static_cast<Scalar>(move_tick_) / static_cast<Scalar>(total), 0, 1) : 0;
+}
+
 bool ContactSystem::move_active() const
 {
     if (move_ == CarrierMove::None) return false;
@@ -127,11 +135,12 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         prev_buttons_ = human->buttons;
         const Scalar lateral = cross(fwd, stick);
         const int side = abs(lateral) > Scalar(0.3) ? (lateral > 0 ? 1 : -1) : away_side;
-        if (pressed & kButtonPrimary) start_move(CarrierMove::Juke, side);
+        if (pressed & kButtonJukeLeft) start_move(CarrierMove::Juke, 1);       // to his left
+        else if (pressed & kButtonJukeRight) start_move(CarrierMove::Juke, -1); // to his right
+        else if (pressed & kButtonTruck) start_move(CarrierMove::Truck, side);
+        else if (pressed & kButtonPrimary) start_move(CarrierMove::StiffArm, side);
         else if (pressed & kButtonSecondary) start_move(CarrierMove::Spin, side);
-        else if (pressed & kButtonTertiary) start_move(CarrierMove::StiffArm, side);
-        else if (pressed & kButtonFourth) start_move(CarrierMove::Truck, side);
-        else if (pressed & kButtonFifth) start_move(CarrierMove::Dive, side);
+        else if (pressed & kButtonTertiary) start_move(CarrierMove::Dive, side);
     } else if (nearest && move_ == CarrierMove::None && move_cooldown_ == 0) {
         // AI: a tackler closing in front of him, about to strike: pick a move that suits him.
         const Body& t = w_.body(nearest->id);
@@ -202,7 +211,9 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     drive *= Scalar(0.95) + Scalar(0.2) * bt;
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
     w_.set_modifiers(carrier_, drive, pad, base, traction);
-    return Input::from_stick(stick, kButtonSprint);
+    // A human carrier jogs unless he holds sprint (RT); the AI always runs flat out.
+    const bool sprint = human ? human->held(kButtonSprint) : true;
+    return Input::from_stick(stick, sprint ? kButtonSprint : kButtonNone);
 }
 
 // ---------------------------------------------------------------------------------------------

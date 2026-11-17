@@ -15,6 +15,7 @@
 #include "UnrealClient.h"
 
 #include "FootballField.h"
+#include "FootballMoveCue.h"
 #include "footballsim/physics.h"
 
 using FootballField::ToUE;
@@ -87,6 +88,7 @@ void AFootballGameDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballHomeOnly"))) bPlayBothOffenses = false;
 	FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
@@ -146,7 +148,7 @@ void AFootballGameDirector::NewGame()
 
 bool AFootballGameDirector::HumanOnOffense() const
 {
-	return !bWatchAI && Game && Game->state().offense == 0;
+	return !bWatchAI && Game && (bPlayBothOffenses || Game->state().offense == 0);
 }
 
 FString AFootballGameDirector::CallName(int32 C) const
@@ -304,6 +306,11 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 		{
 			if (PC->IsInputKeyDown(Pads[i]) || PC->IsInputKeyDown(Keys[i])) Buttons |= fsim::kReceiverButtons[i];
 		}
+		// Ball carrier: right stick left / right jukes, up trucks (keyboard Z / C, V).
+		Buttons |= fsim::carrier_gestures(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY));
+		if (PC->IsInputKeyDown(EKeys::Z)) Buttons |= fsim::kButtonJukeLeft;
+		if (PC->IsInputKeyDown(EKeys::C)) Buttons |= fsim::kButtonJukeRight;
+		if (PC->IsInputKeyDown(EKeys::V)) Buttons |= fsim::kButtonTruck;
 		fsim::Vec2 Stick(SY, -SX);
 		if (fsim::length(Stick) < 0.15) Stick = {};
 		const fsim::Input In = fsim::Input::from_stick(Stick, Buttons);
@@ -364,6 +371,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	{
 		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
 	}
+	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	for (const fsim::Link& L : Play->world().links())
 	{
 		if (L.a < NumBodies && L.b < NumBodies)
@@ -460,7 +468,7 @@ void AFootballGameDirector::ShowHud() const
 		if (HumanOnOffense())
 		{
 			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(250, 199, 117),
-				FString::Printf(TEXT("YOUR CALL:  < %s >      QB eyes start: %s      A / Space: snap it"), *CallName(Choice),
+				FString::Printf(TEXT("YOUR CALL (%s):  < %s >      QB eyes start: %s      A / Space: snap it"), TeamNames[S.offense], *CallName(Choice),
 					Choice < 6 ? EyesName(Eyes) : TEXT("-")),
 				true, FVector2D(1.8f, 1.8f));
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
@@ -477,7 +485,7 @@ void AFootballGameDirector::ShowHud() const
 		if (HumanOnOffense() && Call.run < 0)
 		{
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
-				TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)    With the ball: A juke  B spin  X stiff-arm  Y truck  RB dive"));
+				TEXT("Throw: tap A/B/X/Y/RB (LT touch, RT lob)    With the ball: R-stick L/R juke, up truck   A stiff-arm  B spin  X dive"));
 		}
 		break;
 	case EStage::Result:

@@ -16,7 +16,21 @@ enum Button : std::uint16_t {
     kButtonFourth = 1u << 4, // Y
     kButtonFifth = 1u << 5,  // RB
     kButtonSixth = 1u << 6,  // LT
+    // Ball-carrier gestures from the right stick (front ends set them from a flick): juke to the
+    // runner's left or right, truck (stick up).
+    kButtonJukeLeft = 1u << 7,
+    kButtonJukeRight = 1u << 8,
+    kButtonTruck = 1u << 9,
 };
+
+// The right stick as ball-carrier gestures: a flick left or right jukes that way, a flick up trucks.
+inline std::uint16_t carrier_gestures(float right_x, float right_y)
+{
+    if (right_y > 0.6f && right_y > (right_x < 0 ? -right_x : right_x)) return kButtonTruck;
+    if (right_x < -0.6f) return kButtonJukeLeft;
+    if (right_x > 0.6f) return kButtonJukeRight;
+    return kButtonNone;
+}
 
 // Passing: each receiver gets a button icon; tap it to throw to him (HANDOFF decision 10).
 inline constexpr std::uint16_t kReceiverButtons[5] = {kButtonPrimary, kButtonSecondary, kButtonTertiary,

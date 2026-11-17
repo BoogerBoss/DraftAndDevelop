@@ -15,16 +15,18 @@ class UTextRenderComponent;
 // rules), shows each play with mannequins and a 3D ball, and keeps a scoreboard and play-by-play.
 // The sim decides everything; this actor reads input, picks the human's play, and draws.
 //
-// You are the Home team (blue) on offense: before each snap pick the play (the AI's call is the
-// default) and where the QB starts his eyes, then snap it. You're the QB, then the ball carrier.
-// Your defence and the Away team's drives are AI (watch, or fast-forward).
+// You play offense: before each snap pick the play (the AI's call is the default) and where the QB
+// starts his eyes, then snap it; you're the QB, then the ball carrier. Until defence control
+// exists you call and play every offensive snap, for both teams; the defences are AI.
+// -FootballHomeOnly: you only play the Home team's (blue) offense and watch the Away drives.
 //
 // Pre-snap: D-pad left/right (or arrows) change the play, LB (or Q) cycles the eyes
 // (middle / left / right), A (or Space) snaps it. Live: as the pass-play view - stick moves,
-// tap A/B/X/Y/RB (J K L U I) to throw (LT touch, RT lob); with the ball A juke, B spin, X stiff-arm,
-// Y truck, RB dive. Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
+// tap A/B/X/Y/RB (J K L U I) to throw (LT touch, RT lob); with the ball right stick left / right
+// jukes that way, right stick up trucks (Z / C, V), A stiff-arm, B spin, X dive.
+// Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
-// Command line: -FootballWatch, -FootballSeed=<n>, -FootballShot=<png> -FootballShotTime=<s>.
+// Command line: -FootballWatch, -FootballHomeOnly, -FootballSeed=<n>, -FootballShot=<png> -FootballShotTime=<s>.
 UCLASS()
 class FOOTBALL_API AFootballGameDirector : public AActor
 {
@@ -34,6 +36,8 @@ public:
 	AFootballGameDirector();
 
 	UPROPERTY(EditAnywhere, Category = "Game") bool bWatchAI = false;
+	// You play both teams' offense (true) or only Home's (false).
+	UPROPERTY(EditAnywhere, Category = "Game") bool bPlayBothOffenses = true;
 	UPROPERTY(EditAnywhere, Category = "Game") int64 Seed = 2026;
 
 protected:

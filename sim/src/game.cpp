@@ -317,7 +317,8 @@ void Game::apply(const PassReport& rep)
     case PassOutcome::Run:
         ++st.rush_att;
         st.rush_yards += g;
-        std::snprintf(buf, sizeof buf, "%s %s for %d", name.c_str(), run_book()[std::size_t(pending_.run) % run_book().size()].name, g);
+        std::snprintf(buf, sizeof buf, "%s %s for %d", name.c_str(),
+                      rep.scramble ? "QB scramble" : run_book()[std::size_t(pending_.run) % run_book().size()].name, g);
         break;
     case PassOutcome::Complete:
         ++st.pass_att;

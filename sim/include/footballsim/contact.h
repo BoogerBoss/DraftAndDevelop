@@ -58,8 +58,9 @@ public:
     ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
                   const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks = 0);
 
-    // The carrier's input this tick. `human` drives him (stick + move buttons: A juke, B spin,
-    // X stiff-arm, Y truck, RB dive); otherwise he runs `ai_stick` and picks moves himself.
+    // The carrier's input this tick. `human` drives him (left stick; right stick left/right juke
+    // to his left/right, right stick up truck; A stiff-arm, B spin, X dive); otherwise he runs
+    // `ai_stick` and picks moves himself.
     Input carrier_input(const Input* human, Vec2 ai_stick);
     // The tacklers' inputs this tick.
     void tackler_inputs(std::vector<BodyInput>& out);
@@ -75,6 +76,10 @@ public:
     void set_blocked(BodyId id, bool blocked, Scalar hold = 1, BodyId blocker = kNoBody);
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
+    // Presentation: how far through his current move he is (0..1 over windup, active and
+    // recovery) and its side (+1 his left, -1 his right).
+    Scalar move_progress() const;
+    int move_side() const { return move_side_; }
     BodyId carrier() const { return carrier_; }
     int wrapped_by() const;
 

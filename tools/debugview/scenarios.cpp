@@ -329,7 +329,7 @@ public:
     const char* blurb() const override
     {
         return watch_ ? "AI QB reads the progression vs man and zone, play after play."
-                      : "Tap A/B/X/Y/RB to throw (LT touch, RT lob). After the catch: A juke B spin X stiff-arm Y truck RB dive.";
+                      : "Tap A/B/X/Y/RB to throw (LT touch, RT lob). After the catch: R-stick juke L/R, up truck, A stiff-arm B spin X dive.";
     }
 
     void reset(std::uint64_t seed) override
@@ -572,7 +572,7 @@ public:
     const char* blurb() const override
     {
         return watch_ ? "AI back vs one to three tacklers: misses, arm tackles, wraps, hits, broken tackles."
-                      : "Run it: A juke  B spin  X stiff-arm  Y truck  RB dive. Get to the 30.";
+                      : "Run it: R-stick juke L/R (Z/C), up truck (V), A stiff-arm B spin X dive. Get to the 30.";
     }
 
     void reset(std::uint64_t seed) override

@@ -41,6 +41,10 @@ public:
 	void ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds);
 	// A jolt to the upper body (a punch landing, a move hitting), world-space impulse in N*s.
 	void Jolt(const FVector& Impulse);
+	// The ball carrier's move as a procedural cue (until real animations): Move is fsim::CarrierMove
+	// (1 juke, 2 spin, 3 stiff-arm, 4 truck, 5 dive), Progress 0..1 through it, Side +1 his left,
+	// ToTackler the world direction to the nearest opponent. Call after ApplyPose each frame.
+	void ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds);
 
 	USkeletalMeshComponent* GetBodyMesh() const { return Mesh; }
 

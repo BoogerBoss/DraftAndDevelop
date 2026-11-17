@@ -181,6 +181,7 @@ Input read_input()
         const Scalar len = length(s);
         constexpr Scalar kDeadzone = 0.15;
         if (len > kDeadzone) stick = s / len * min(Scalar(1), (len - kDeadzone) / (1 - kDeadzone));
+        buttons |= carrier_gestures(GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_X), -GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_Y));
         if (GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_TRIGGER) > 0.1f) buttons |= kButtonSprint;
         if (GetGamepadAxisMovement(gp, GAMEPAD_AXIS_LEFT_TRIGGER) > 0.1f) buttons |= kButtonSixth;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) buttons |= kButtonPrimary;
@@ -203,6 +204,9 @@ Input read_input()
     if (IsKeyDown(KEY_L)) buttons |= kButtonTertiary;
     if (IsKeyDown(KEY_U)) buttons |= kButtonFourth;
     if (IsKeyDown(KEY_I)) buttons |= kButtonFifth;
+    if (IsKeyDown(KEY_Z)) buttons |= kButtonJukeLeft;  // ball carrier: juke left / right, truck
+    if (IsKeyDown(KEY_C)) buttons |= kButtonJukeRight;
+    if (IsKeyDown(KEY_V)) buttons |= kButtonTruck;
 
     return Input::from_stick(stick, buttons);
 }
@@ -383,6 +387,7 @@ void draw_hud(App& app)
             "A B X Y RB  action / throw to that   J K L U I",
             "Start       pause                    Space",
             "L-stick in  QB's eyes for next snap  Q  (middle/left/right)",
+            "R-stick     carrier: juke L/R, up truck  Z / C, V",
             "R-stick in  step one tick (paused)   .",
             "LB          slow motion 1-.5-.25-.1  1-4",
             "D-pad down  switch player            Tab",
