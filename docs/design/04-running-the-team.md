@@ -66,6 +66,15 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   7. **Relearning:** a scheme once known is regained at about twice the normal rate until back to the old peak.
   8. **Players gain and lose about 1.5× faster** than coaches (Rob, 2026-11-17): they pick up a new system's
      terminology and habits quickly, and those are also what go first. Coaches' knowledge is deeper and moves slower.
+  9. **Caps (Rob, 2026-11-17):**
+     - **Players** can't grow a scheme past the **highest proficiency among their head coach and that side's
+       coordinator** (HC / OC for offence, HC / DC for defence; position coaches don't count). A player who
+       arrives **already above the cap keeps it** and doesn't fade while his team runs that scheme; he just can't
+       grow further. This gives value to veterans and to players from well-run organisations.
+     - **Coaches** can't go past their **side knowledge rating** (P9 offence / defence, 1–20): a coach with Offence
+       18 tops out at 18 in every offensive scheme. It is a ceiling, not a level (exposure decides how close he
+       gets in each scheme), and it rises as his knowledge grows toward its potential. **Mentors speed learning but
+       don't cap it**: a coach can surpass the coach he learned under, so coaching trees don't decay.
   Example: West Coast 17 after 5 years, then 10 years elsewhere → 17 after year 1, about 14 by year 4, about 11
   by year 10, floor 8.5; back on a West Coast team he returns to 17 in about 3 seasons.
 
