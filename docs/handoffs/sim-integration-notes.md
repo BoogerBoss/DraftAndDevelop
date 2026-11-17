@@ -111,3 +111,15 @@ has a clear interface and a placeholder; the sim replaces the placeholder, not t
   in-game fatigue should start from it (a tired player tires faster); MG26 turns it into season wear.
 - **Install**: `install_edge(w, team)` is the placeholder for how well the week installed the game plan; in the
   sim, better install should mean fewer busts on the plan's calls.
+
+### 3.4 Injuries, wear and travel (MG26) — `health.h`
+- **Injuries from contact:** the sim calls `inflict_injury(w, team, playerId, source, rng, bodyPart)` when a
+  contact event hurts a player (choose the body part from the contact; leave it empty to draw one). Until then
+  `injuries_after_game` draws a placeholder count per game, weighted to the tired / worn / playing hurt.
+  Severity, the fogged recovery range, re-injury windows and permanent loss all follow from that call.
+- **Playing hurt:** `PlayerFile.playingThrough` players are available; the sim should lower their physical
+  ratings a little and raise their in-game injury chance.
+- **Wear** (`PlayerFile.wear`) and **rotation** (`GamePlan.rotation`): the sim's in-game fatigue should start
+  higher for worn players; rotation "keep fresh" means earlier substitutions.
+- **Travel:** `travel_penalty(w, home, away)` is the placeholder; in the sim it should become a small fatigue
+  load at kickoff for the travelling team.

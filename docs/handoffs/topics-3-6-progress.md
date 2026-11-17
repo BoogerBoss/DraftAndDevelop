@@ -280,3 +280,16 @@ MG25 commit: `91e4061`.
   Saved as `docs/reports/franchise/soak-20-seasons.md`.
 - Tests: 160 doctest cases.
 - Next: MG26 health, fog bands, coach traits, facilities (Topic 4).
+
+MG24P commit: `f122c60`.
+
+### MG26 — Health, fog bands, coach traits, facilities ✅ (inferences #133–139)
+- `health.h/.cpp` with `data/health/health.json`, `data/staff/traits.json`, `data/facilities/facilities.json`:
+  injuries with body part / severity / fogged range / re-injury / treatment / permanent loss, the Wednesday
+  report (bent, fined, reactions logged), playing hurt with aggravation, wear and rotation, travel fatigue by
+  tier, seasonal fog bands, 12 coach traits wired to their effects, five facilities (buy / build / decline).
+- Export `json/franchise-health.json`; viewer tabs **Injury report** and **Coaches & facilities** (Topic 4 pages:
+  Game plan, Practice, Injury report, Coaches & facilities). Sim notes §3.4.
+- Tests: 165 doctest cases (`test_health.cpp`). 10-season run: 0 violations, 0 FAIL; ~760 game injuries a
+  season; cap use now in range at 10 seasons; watch: mean overall trend −0.27, cap dumps 7, holdouts 9.
+- Next: MG27 mood and morale (Topic 5).

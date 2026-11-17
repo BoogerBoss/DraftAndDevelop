@@ -1,4 +1,5 @@
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/health.h"
 
 #include <algorithm>
 #include <cmath>
@@ -209,7 +210,7 @@ double tendency_read(const World& w, const std::string& reader, const std::strin
 {
     const Staff* dc = staff_in(w, reader, "Defensive coordinator");
     const double prep = dc ? dc->ratings[static_cast<std::size_t>(w.sd.rating("game_preparation"))] / 20.0 : 0.5;
-    return predictability(w, team) * prep;
+    return predictability(w, team) * prep * trait_mult(w, team, "readTaken"); // MG26: Innovators are harder to read
 }
 
 GamePlan suggest_game_plan(const World& w, const std::string& team, const std::string& opponent, int week)
@@ -231,7 +232,7 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
     g.target = passDef - runDef; // + = their run defence is the weaker one: run more
     const double maxTilt = G.value("maxTilt", 0.08);
     g.tilt = -std::clamp(g.target * G.value("tiltPerPoint", 0.008), -maxTilt, maxTilt);
-    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise, 0.3, 0.8);
+    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass"), 0.3, 0.8);
     g.playAction = tend(o, "playAction", 0.2);
     // pressure young quarterbacks; respect elite receivers
     const Player* qb = nullptr;
@@ -240,7 +241,7 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
         if (p->group == "QB" && (!qb || p->overall > qb->overall)) qb = p;
         if (p->group == "WR") bestWr = std::max(bestWr, p->overall);
     }
-    g.blitzRate = std::clamp(tend(d, "blitzRate", 0.25) + (qb && qb->yearsPro < 2 ? G.value("blitzVsYoungQb", 0.06) : 0.0) + kn.gauss("blitz") * noise, 0.05, 0.6);
+    g.blitzRate = std::clamp(tend(d, "blitzRate", 0.25) + (qb && qb->yearsPro < 2 ? G.value("blitzVsYoungQb", 0.06) : 0.0) + kn.gauss("blitz") * noise + trait_add(w, team, "blitz"), 0.05, 0.6);
     g.manRate = std::clamp((c ? c->manRate : 0.3) - (bestWr >= 85 ? G.value("manVsElite", 0.1) : 0.0) + kn.gauss("man") * noise, 0.05, 0.8);
     // featured: the best skill players among the base package's starters
     std::vector<std::pair<double, std::string>> skill;
@@ -260,7 +261,14 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
     }
     std::sort(skill.rbegin(), skill.rend());
     for (std::size_t i = 0; i < skill.size() && i < 2; ++i) g.featured.push_back(skill[i].second);
-    for (const auto& grp : w.pd.groupOrder) g.rotation[grp] = G.value("rotationDefault", std::string("normal"));
+    // rotation (MG26): keep a worn group fresh
+    for (const auto& grp : w.pd.groupOrder) {
+        double wear = 0;
+        int n = 0;
+        for (const Player* p : w.on_team(team, Status::Roster))
+            if (p->group == grp) { wear += w.files.at(p->id).wear; ++n; }
+        g.rotation[grp] = n && wear / n > w.healthData.at("rotation").value("aiFreshAboveWear", 0.45) ? "keep_fresh" : G.value("rotationDefault", std::string("normal"));
+    }
     g.readOfUs = tendency_read(w, opponent, team);
     return g;
 }

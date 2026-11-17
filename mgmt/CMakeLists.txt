@@ -50,6 +50,7 @@ add_library(footballmgmt
     src/schemes.cpp
     src/class_tiers.cpp
     src/practice.cpp
+    src/health.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -90,6 +91,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_talent_flow.cpp
         tests/test_market.cpp
         tests/test_practice.cpp
+        tests/test_health.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
         tests/test_staff.cpp

@@ -56,6 +56,25 @@ struct PracticeWeekLog {
     int injuries = 0, fullPads = 0;
 };
 
+// MG26: the Wednesday injury report (P3): one line per listed player.
+struct InjuryReportLine {
+    std::string playerId, bodyPart;
+    std::string truth, reported; // Out | Doubtful | Questionable | "" (not listed)
+};
+struct InjuryReportWeek {
+    int season = 0, week = 0;
+    std::vector<InjuryReportLine> lines;
+    bool bent = false, fined = false;
+};
+// MG26: a facility (Topic 4 C).
+struct Facility {
+    int level = 3;
+    double condition = 1.0; // falls without upkeep; at 0 the level drops
+    int target = 0;         // a level being built (0 = none)
+    int readyDay = -1;
+    double spentM = 0;      // this league year
+};
+
 // MG23: a retirement, for the soak's career and retirement-age figures.
 struct RetirementRecord {
     int season = 0, age = 0, careerSeasons = 0, peakAge = 0, peakOverall = 0, overall = 0;
@@ -91,6 +110,14 @@ struct PlayerFile {
     std::string trainFocus;            // individual training: an area (physical / technical / mental) or ""
     std::string retrainRole;           // position retraining toward this role, or ""
     std::string offseasonFocus;        // the offseason programme's focus this year
+    // MG26 health
+    std::string injuryPart;            // current injury's body part ("" = none)
+    int injurySeverity = 0;            // 1-99
+    double injuryLo = 0, injuryHi = 0; // the recovery range the team sees (games)
+    std::string reinjuryPart;          // re-injury risk window for this body part
+    int reinjuryUntil = -1;
+    bool playingThrough = false;       // playing through a minor injury this week
+    double wear = 0;                   // season wear 0-1
     double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
@@ -138,6 +165,9 @@ struct TeamFile {
     int fullPadsUsed = 0, fullPadsFirstHalf = 0; // this season, against the rules' limits
     std::string campProgramme = "balanced";
     std::vector<PracticeWeekLog> practiceLog;   // this season's weeks
+    // MG26
+    std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
+    std::map<std::string, Facility> facilities;  // type -> facility
 };
 
 struct RosterPolicy {
@@ -223,6 +253,7 @@ public:
     Json tradeData;
     Json positionMoves; // MG22A: data/ai/position_moves.json
     Json practiceData;  // MG25: data/practice/practice.json
+    Json healthData, traitData, facilityData; // MG26
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     int boardCacheYear = 0;

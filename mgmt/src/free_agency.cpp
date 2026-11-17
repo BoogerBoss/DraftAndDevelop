@@ -9,6 +9,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/health.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/roster.h"
 
@@ -146,7 +147,7 @@ double offer_pull(const World& w, const FaOffer& o)
 {
     const Ask a = player_ask(w, o.playerId, o.team);
     if (a.apy <= 0) return 0;
-    return static_cast<double>(o.apy) / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest"));
+    return static_cast<double>(o.apy) / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities"));
 }
 
 std::string make_fa_offer(World& w, const std::string& team, const std::string& id, int years, Money apy)

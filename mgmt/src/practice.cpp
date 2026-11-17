@@ -5,6 +5,7 @@
 #include <set>
 
 #include "footballmgmt/dates.h"
+#include "footballmgmt/health.h"
 
 namespace fmgmt {
 
@@ -55,16 +56,11 @@ std::vector<Player*> participants(World& w, const std::string& team)
 void place_injury(World& w, const std::string& team, const std::vector<Player*>& pool, Rng& r, const char* kind)
 {
     if (pool.empty()) return;
-    // the tired are hurt more often
+    // the tired and the worn are hurt more often (MG26: through the health model)
     std::vector<double> wts;
-    for (const Player* p : pool) wts.push_back(1.0 + w.files.at(p->id).fatigue);
+    for (const Player* p : pool) wts.push_back(1.0 + w.files.at(p->id).fatigue + w.files.at(p->id).wear);
     Player* p = pool[static_cast<std::size_t>(r.weighted(wts))];
-    std::vector<double> gw;
-    for (const auto& h : w.policy.injuryGamesOut) gw.push_back(h.second);
-    const int games = w.policy.injuryGamesOut[static_cast<std::size_t>(r.weighted(gw))].first;
-    PlayerFile& f = w.file(p->id);
-    f.injuryGames = std::max(f.injuryGames, games);
-    w.log_tx(team, kind, p->id, std::to_string(games) + " game(s)");
+    inflict_injury(w, team, p->id, kind, r);
 }
 
 } // namespace
@@ -128,18 +124,21 @@ void practice_week(World& w, const std::string& team, int week)
         }
     double install = 0, injWeight = 0;
     int pads = 0;
+    const double fatigueMult = trait_mult(w, team, "fatigue");      // MG26: Taskmaster / Player's coach
+    const double profMult = trait_mult(w, team, "proficiency");      // MG26: Scheme guru
+    const double filmMult = facility_effect(w, team, "film");        // MG26: film facilities
     for (const auto& d : days) {
         const Json& t = T.at(d.type);
         const Json& in = I.at(d.intensity);
         const std::string fk = d.focus.rfind("group:", 0) == 0 ? "group" : d.focus;
         const double fg = F.contains(fk) ? F.at(fk).value("growth", 1.0) : 1.0, fi = F.contains(fk) ? F.at(fk).value("install", 1.0) : 1.0;
         const std::string grp = d.focus.rfind("group:", 0) == 0 ? d.focus.substr(6) : "";
-        install += t.value("install", 0.0) * in.value("install", 1.0) * fi;
+        install += t.value("install", 0.0) * in.value("install", 1.0) * fi * filmMult;
         injWeight += t.value("injury", 0.0) * in.value("injury", 1.0);
         pads += d.type == "full_pads";
         for (Player* p : people) {
             PlayerFile& f = w.file(p->id);
-            f.fatigue = std::clamp(f.fatigue + t.value("fatigue", 0.0) * (t.value("fatigue", 0.0) > 0 ? in.value("fatigue", 1.0) : 1.0), 0.0, 1.0);
+            f.fatigue = std::clamp(f.fatigue + t.value("fatigue", 0.0) * (t.value("fatigue", 0.0) > 0 ? in.value("fatigue", 1.0) * fatigueMult : 1.0), 0.0, 1.0);
             const Json& g = t.at("growth");
             double units = (g.value("physical", 0.0) + g.value("technical", 0.0) + g.value("mental", 0.0)) * in.value("growth", 1.0) * fg;
             if (!grp.empty() && p->group == grp) units *= F.at("group").value("groupGrowth", 2.0);
@@ -150,7 +149,7 @@ void practice_week(World& w, const std::string& team, int week)
             if (!f.retrainRole.empty() && (d.type == "shells" || d.type == "full_pads" || d.type == "walkthrough")) {
                 const Json& ind = P(w).at("individual");
                 const int learning = p->hidden[static_cast<std::size_t>(w.pd.hidden_index("learning"))];
-                const double gain = ind.value("retrainPerWeek", 3.0) / 3.0 * individual_quality(w, team, *p) * (0.5 + learning / 100.0);
+                const double gain = ind.value("retrainPerWeek", 3.0) / 3.0 * individual_quality(w, team, *p) * (0.5 + learning / 100.0) * profMult;
                 auto& v = p->proficiency[f.retrainRole];
                 v = std::min(100, v + static_cast<int>(std::lround(gain)));
             }

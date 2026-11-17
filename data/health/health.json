@@ -1,0 +1,44 @@
+{
+  // Health (Topic 4 D, P3, P5; MG26). Injuries stay a placeholder generator until the 11v11 sim supplies
+  // contact events (sim-integration-notes 3.4); everything else is the management layer's own.
+  //
+  // An injury: a body part (weight), and games out drawn from the roster policy's placeholder distribution,
+  // x (1 + proneness x (injury_proneness - 50) / 50) x (1 + wear x wearFactor). Severity 1-99 grows with the
+  // games out; at `permanentFrom`+ the injury permanently costs that body part's ratings (development
+  // apply_injury). The team sees a recovery RANGE, not the truth: true games +/- width, width = maxWidth x
+  // (1 - the team doctor's diagnosis / 20) + 1, never below 0; it narrows each week (the doctor narrows it
+  // faster). After return the same body part re-injures at x reinjuryMult for reinjuryWeeks weeks.
+  // Treatment: each week the head athletic trainer's treatment and the player's healing can take an extra
+  // game off: chance = treatBase + treatPerPoint x (treatment - 10) + healingPerPoint x (healing - 50).
+  "bodyParts": { "knee": 0.18, "ankle": 0.2, "hamstring": 0.2, "shoulder": 0.15, "back": 0.1, "concussion": 0.17 },
+  "proneness": 0.6, "wearFactor": 0.8, "severityPerGame": 9, "permanentFrom": 60,
+  "range": { "maxWidth": 4, "narrowPerWeek": 0.5 },
+  "reinjury": { "weeks": 4, "mult": 3.0 },
+  "treatment": { "treatBase": 0.12, "treatPerPoint": 0.015, "healingPerPoint": 0.003 },
+  // Playing through injury (#19): a starter with gamesOut <= maxGames may play if his willingness
+  // (resilience and competitiveness, 1-20, averaged) >= minWill and the team needs him (a starter); the
+  // medical staff always recommend rest. Each game played hurt aggravates it with `aggravate` chance (+ games).
+  "playingHurt": { "maxGames": 1, "minWill": 12, "aggravate": 0.2, "aggravateGames": [1, 3] },
+  // The Wednesday injury report (P3): one a week per team. True outlook: Out (2+ games or not playing
+  // through), Doubtful (1 game), Questionable (playing through). AI teams bend it with chance bendBase +
+  // bendPerAggressive x (aggressive - 10) (list an Out player as Questionable, or leave a knock off); the
+  // league fines a misleading report found out (catchChance, fine $). Player reactions are recorded for the
+  // mood model (MG27): resentment when left off while hurt or labelled when he expects to play.
+  "report": { "bendBase": 0.08, "bendPerAggressive": 0.015, "catchChance": 0.15, "fine": 100000 },
+  // Season wear (#18): + wearPerSnapShare x snap share each game (x rotation: keep fresh 0.8, normal 1, grind
+  // 1.15), x 0.5 at recovery; resets to carry x wear at the new league year. Rotation also moves snaps
+  // (keep fresh gives the backup +0.08 share, grind takes 0.05).
+  "wear": { "perSnapShare": 0.045, "carry": 0.25 },
+  "rotation": { "keep_fresh": { "wear": 0.8, "backupShare": 0.08 }, "normal": { "wear": 1.0, "backupShare": 0 }, "grind": { "wear": 1.15, "backupShare": -0.05 },
+                "aiFreshAboveWear": 0.45 },
+  // Travel fatigue (P5, simple tiers): the travelling team loses tierPenalty points in the placeholder result
+  // (on top of the home edge), x eastBound when it travels east across `eastHours`+ time zones; a trip in
+  // the intercontinental tier adds `wear` to every travelling starter.
+  "travel": { "tierPenalty": { "local": 0, "regional": 0.1, "national": 0.2, "cross_country": 0.35, "intercontinental": 0.6 },
+              "eastBound": 1.25, "eastHours": 2, "wear": 0.03 },
+  // Seasonal fog bands (#11, P6): what a team sees of its own players' overall. Opening width by years in
+  // the league (rookie / 2-4 / 5+), narrower by `teamYear` per season on the team, shrinking per week watched
+  // (x the staff's evaluating: Evaluator coaches, film facilities); exact at 5+ years once `exactWeeks` have
+  // been watched. Until it narrows, the centre leans toward LAST year's overall, so regression is hidden.
+  "seasonBands": { "open": [10, 6, 4], "teamYear": 0.5, "shrinkPerWeek": 0.07, "exactWeeks": 9, "lastYearLean": 1.0 }
+}

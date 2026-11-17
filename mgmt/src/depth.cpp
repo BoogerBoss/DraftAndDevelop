@@ -1,5 +1,6 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/health.h"
 
 #include <algorithm>
 #include <cmath>
@@ -239,7 +240,7 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
             auto s = it->second.find(sl.id);
             if (s == it->second.end() || s->second.empty()) continue;
             const Player* starter = w.player(s->second[0]);
-            const double rot = starter && w.depthData.rotation.count(starter->group) ? w.depthData.rotation.at(starter->group) : 0.0;
+            const double rot = starter ? std::clamp((w.depthData.rotation.count(starter->group) ? w.depthData.rotation.at(starter->group) : 0.0) + rotation_backup_share(w, team, starter->group), 0.0, 0.6) : 0.0;
             out[s->second[0]] += pk.share * (1.0 - rot);
             if (s->second.size() > 1) out[s->second[1]] += pk.share * rot;
         }

@@ -102,6 +102,9 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     tradeData = d.load("trades/trades.json");
     positionMoves = d.load("ai/position_moves.json");
     practiceData = d.load("practice/practice.json");
+    healthData = d.load("health/health.json");
+    traitData = d.load("staff/traits.json");
+    facilityData = d.load("facilities/facilities.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;
@@ -176,7 +179,7 @@ int World::count(const std::string& teamId, Status s) const
 bool World::injured(const Player& p) const
 {
     auto it = files.find(p.id);
-    return it != files.end() && it->second.injuryGames > 0;
+    return it != files.end() && it->second.injuryGames > 0 && !it->second.playingThrough; // MG26: playing through a knock
 }
 
 double World::cap_tightness(const std::string& team) const

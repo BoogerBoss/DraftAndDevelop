@@ -1,0 +1,17 @@
+{
+  // Facilities (Topic 4 C, U5; MG26). Five types, levels 1-5. Any level can be bought directly at a steep
+  // cost (cost x level^costExponent, $M, for a type's full build), takes buildWeeks x levels gained, and
+  // decays: condition falls declinePerYear a year without upkeep (upkeep x level $M a year keeps it); a
+  // facility whose condition reaches 0 drops a level. The effect of a level is effects[type][level-1] (a
+  // multiplier or an addition, by type). The owner's budget funds them (Topic 6, MG31-MG32); until then
+  // each team has `placeholderBudgetM` a year and the AI upgrades its weakest facility when it can.
+  "types": {
+    "training":  { "label": "Training",                   "effect": "development coaching +", "effects": [-0.04, -0.02, 0, 0.03, 0.06] },
+    "medical":   { "label": "Medical and rehab",          "effect": "treatment chance +",     "effects": [-0.04, -0.02, 0, 0.03, 0.06] },
+    "film":      { "label": "Film and analytics",         "effect": "install x / bands narrow x", "effects": [0.9, 0.95, 1.0, 1.06, 1.12] },
+    "strength":  { "label": "Strength and conditioning",  "effect": "wear x",                 "effects": [1.08, 1.04, 1.0, 0.95, 0.9] },
+    "amenities": { "label": "Player amenities",           "effect": "free-agent pull +",      "effects": [-0.03, -0.015, 0, 0.015, 0.03] }
+  },
+  "startLevel": [2, 4], "cost": 12, "costExponent": 1.6, "buildWeeks": 10, "declinePerYear": 0.25, "upkeep": 1.5,
+  "placeholderBudgetM": 18
+}

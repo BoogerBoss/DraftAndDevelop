@@ -200,3 +200,6 @@ file names its columns.
 
 ### `franchise-practice.json` (MG25)
 `dayTypes` (id → label), `limits` (`seasonFullPads`, `firstHalfFullPads`, `campPaddedPerDay`), `teams{id}`: `fullPadsUsed`, `fullPadsFirstHalf`, `campProgramme`, `installEdge`, `rustPenalty`, `weeks[]` (`season`, `week`, `kind`, `days` [[type, intensity, focus]], `install`, `meanFatigue`, `meanRust`, `injuries`, `fullPads`), `players[]` (`playerColumns`: id, rust %, fatigue %, individual focus, retrain role, offseason focus, adherence %, offseason gain, practice quality %, training quality %).
+
+### `franchise-health.json` (MG26)
+`traitDefs[]` (`id`, `label`), `facilityTypes` (type → `label`, `effect`), `teams{id}`: `reports[]` (`season`, `week`, `bent`, `fined`, `lines` [[playerId, bodyPart, truth, reported]]), `players[]` (`playerColumns`: id, gamesOut, bodyPart, severity, rangeLo, rangeHi, playingThrough, wear %, band centre, band half-width, overall, prevOverall), `coaches[]` (`id`, `name`, `role`, `traits`), `facilities` (type → `level`, `condition` %, `building`, `ready`, `spentM`).

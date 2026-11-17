@@ -58,6 +58,7 @@ struct Staff {
     AreaAges ages;                 // peak and peak end of his career
     std::vector<std::string> expertise; // scouts: position groups
     std::vector<std::string> biases;    // scouts / director: hidden
+    std::vector<std::string> traits;    // MG26: coach special traits (data/staff/traits.json)
     std::string side;              // offence | defence for head coaches (their side of the ball)
     std::map<std::string, double> roleFit; // every role -> 1-20 (1 decimal)
     std::string scoutGrade;        // Poor ... Elite, from the 5 scouting ratings

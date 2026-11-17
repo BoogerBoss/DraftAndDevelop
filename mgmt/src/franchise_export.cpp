@@ -10,6 +10,7 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
+#include "footballmgmt/health.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -381,6 +382,44 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["teams"] = teams;
         j["playerColumns"] = OJson::array({"id", "rustPct", "fatiguePct", "trainFocus", "retrainRole", "offseasonFocus", "adherencePct", "offseasonGain", "practiceQualityPct", "trainingQualityPct"});
         files["franchise-practice.json"] = j;
+    }
+    // ---- franchise-health.json: injuries (truth vs what's reported), wear, seasonal bands, coaches, facilities (MG26)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-health", "Each team's Wednesday injury reports (the truth and what it listed), current injuries with the recovery range the team sees, wear and seasonal fog bands for its players, its coaches' special traits and its facilities.");
+        OJson traits = OJson::array();
+        for (const auto& t : w.traitData.at("traits")) traits.push_back({{"id", t.at("id")}, {"label", t.at("label")}});
+        j["traitDefs"] = traits;
+        OJson ftypes = OJson::object();
+        for (auto it = w.facilityData.at("types").begin(); it != w.facilityData.at("types").end(); ++it) ftypes[it.key()] = {{"label", it.value().at("label")}, {"effect", it.value().at("effect")}};
+        j["facilityTypes"] = ftypes;
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const TeamFile& tf = w.teams.at(t.id);
+            OJson reps = OJson::array();
+            for (const auto& r : tf.injuryReports) {
+                OJson lines = OJson::array();
+                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported}));
+                reps.push_back({{"season", r.season}, {"week", r.week}, {"bent", r.bent}, {"fined", r.fined}, {"lines", lines}});
+            }
+            OJson players = OJson::array();
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                const auto band = season_band(w, t.id, *p);
+                players.push_back(OJson::array({p->id, f.injuryGames, f.injuryPart, f.injurySeverity, f.injuryLo, f.injuryHi, f.playingThrough, round1(f.wear * 100),
+                                                round1(band.first), round1(band.second), p->overall, p->prevOverall}));
+            }
+            OJson coaches = OJson::array();
+            for (const auto& s : w.st.staff)
+                if (s.teamId == t.id && !s.traits.empty()) coaches.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"traits", s.traits}});
+            OJson fac = OJson::object();
+            for (const auto& [type, f] : tf.facilities)
+                fac[type] = {{"level", f.level}, {"condition", round1(f.condition * 100)}, {"building", f.target}, {"ready", f.readyDay >= 0 ? iso_date(f.readyDay) : ""}, {"spentM", round1(f.spentM)}};
+            teams[t.id] = {{"reports", reps}, {"players", players}, {"coaches", coaches}, {"facilities", fac}};
+        }
+        j["teams"] = teams;
+        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall"});
+        files["franchise-health.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {

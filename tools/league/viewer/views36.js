@@ -472,6 +472,57 @@
       { label: "Offseason focus", get: (r) => label(r[ci("offseasonFocus")] || "") }, { label: "Adherence %", get: (r) => r[ci("adherencePct")], num: true },
       { label: "Gain", get: (r) => r[ci("offseasonGain")], num: true }], rows)));
   };
+  // ---------------------------------------------------------------- Health: injury report, wear, seasonal bands (MG26)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["injuries", "Injury report"]);
+  VIEWS.injuries = (view, args) => {
+    intro(view, "Injury report", "What is true and what is reported? Every Wednesday each team lists its hurt players (Out / Doubtful / Questionable); teams bend it now and then. The team sees a recovery range, not the truth, and its own players through a seasonal band that hides regression early on.");
+    if (!need(view, "franchise-health")) return;
+    const X = DATA["franchise-health"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "injuries/" + v)))));
+    const reps = T.reports.slice().reverse();
+    const r0 = reps[0];
+    if (r0) view.append(card(`Latest Wednesday report (week ${r0.week})${r0.bent ? " — bent" : ""}${r0.fined ? ", fined" : ""}`, UI.table([
+      { label: "Player", get: (l) => h("a", { href: "#player/" + l[0] }, person(l[0]).name) }, { label: "Pos", get: (l) => person(l[0]).position },
+      { label: "Injury", get: (l) => label(l[1]) }, { label: "Truth", get: (l) => l[2] },
+      { label: "Reported", get: (l) => h("span", { style: l[3] !== l[2] ? "color:var(--warn);font-weight:600" : "" }, l[3] || "(not listed)") }], r0.lines)));
+    view.append(wide("Every report this season", UI.table([
+      { label: "Week", get: (r) => r.week, num: true }, { label: "Listed", get: (r) => r.lines.length, num: true },
+      { label: "Out", get: (r) => r.lines.filter((l) => l[2] === "Out").length, num: true },
+      { label: "Bent", get: (r) => (r.bent ? "yes" : ""), num: false }, { label: "Fined", get: (r) => (r.fined ? "yes" : "") }], reps)));
+    const c = X.playerColumns, ci = (k) => c.indexOf(k);
+    const hurt = T.players.filter((p) => p[ci("gamesOut")] > 0);
+    view.append(card(`Hurt now (${hurt.length}): the truth vs the range the team sees`, UI.table([
+      { label: "Player", get: (p) => person(p[0]).name }, { label: "Injury", get: (p) => label(p[ci("bodyPart")]) },
+      { label: "Severity", get: (p) => p[ci("severity")], num: true }, { label: "True games out", get: (p) => p[ci("gamesOut")], num: true },
+      { label: "Team sees", get: (p) => `${p[ci("rangeLo")]}–${p[ci("rangeHi")]}` }, { label: "Playing through", get: (p) => (p[ci("playingThrough")] ? "yes" : "") }], hurt)));
+    const rows = T.players.slice().sort((a, b) => b[ci("bandHalfWidth")] - a[ci("bandHalfWidth")]);
+    view.append(wide("Roster: wear and the seasonal band (what the team sees of its own player's overall)", UI.table([
+      { label: "Player", get: (p) => person(p[0]).name }, { label: "Pos", get: (p) => person(p[0]).position },
+      { label: "Wear %", get: (p) => p[ci("wearPct")], num: true }, { label: "Overall (true)", get: (p) => p[ci("overall")], num: true },
+      { label: "Last year", get: (p) => p[ci("prevOverall")] ?? "", num: true },
+      { label: "Seen", get: (p) => (p[ci("bandHalfWidth")] > 0 ? `${p[ci("bandCentre")]} ± ${p[ci("bandHalfWidth")]}` : `${p[ci("bandCentre")]} (exact)`) }], rows)));
+  };
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["coaches", "Coaches & facilities"]);
+  VIEWS.coaches = (view, args) => {
+    intro(view, "Coaches and facilities", "Every coach has one or two special traits (QB whisperer, Technician, Teacher, ...) that shape development, practice, game plans and the locker room; five facilities, levels 1-5, are bought, built and kept up.");
+    if (!need(view, "franchise-health")) return;
+    const X = DATA["franchise-health"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    const tl = (id) => (X.traitDefs.find((t) => t.id === id) || { label: id }).label;
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "coaches/" + v)))));
+    view.append(card(`${teamName(team)} — coaches' traits`, UI.table([
+      { label: "Coach", get: (s) => s.name }, { label: "Role", get: (s) => s.role }, { label: "Traits", get: (s) => s.traits.map(tl).join(", ") }], T.coaches)));
+    view.append(card(`${teamName(team)} — facilities`, UI.table([
+      { label: "Facility", get: (e) => X.facilityTypes[e[0]].label }, { label: "Level", get: (e) => e[1].level, num: true },
+      { label: "Condition %", get: (e) => e[1].condition, num: true }, { label: "Building", get: (e) => (e[1].building ? `to ${e[1].building} (ready ${e[1].ready})` : "") },
+      { label: "Spent this year ($M)", get: (e) => e[1].spentM, num: true }, { label: "Effect", get: (e) => X.facilityTypes[e[0]].effect }], Object.entries(T.facilities))));
+    const counts = {};
+    for (const t of Object.values(X.teams)) for (const s of t.coaches) for (const tr of s.traits) counts[tr] = (counts[tr] || 0) + 1;
+    view.append(card("Traits across the league", Charts.bar(Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: tl(k), value: v })), { labelW: 130, width: 460, rowH: 16 })));
+  };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
   VIEWS.health = (view, args) => {
