@@ -129,7 +129,8 @@ sets for dense tables on a pad · text readable on a TV.
 
 - **Default stops: Monday, Wednesday, Friday** (plus game day). Every stop can be delegated, down to game day only.
 - The game plan lives on the **Game plan screen** with the opponent matchup panel.
-- **The day before every game in North America is locked: walkthrough + travel** (away games) (Rob, 2026-11-17).
+- **The day before every game is locked** (Rob, 2026-11-17): **home games → walkthrough; away games in North America
+  → walkthrough + travel.** Transatlantic trips use the chosen flight day instead.
 - **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game;
   teams heading east across several time zones may leave a day earlier) — nothing to set. **Only transatlantic trips
   let the user pick the flight day:** early in the week (less travel fatigue and jet lag, limited practice access
