@@ -16,7 +16,7 @@ structs), so after the jam a faster receiver always runs away.
    ahead of the receiver's hip on a vertical stem (go, fade, seam outside the numbers). If the receiver
    won the release cleanly or the CB was slow to turn (flip hips), he's out of phase and no squeeze
    happens — so existing ratings decide whether it starts.
-2. **Contact contest every ~0.5 s** while in phase: CB **squeeze + strength + size** vs WR **hand
+2. **Contact contest every ~0.5 s** while in phase: CB **squeeze + strength + arm length / size** vs WR **hand
    fighting + strength + balance** (weights as data).
 3. **CB wins:** the receiver's lateral room shrinks (his path is pushed toward the boundary, keeping him
    within N yards of the sideline), and his **top speed is capped at the CB's top speed (or the CB's speed rating − 1)
@@ -25,8 +25,8 @@ structs), so after the jam a faster receiver always runs away.
 4. **WR wins:** he breaks contact or gets **on top** (stacked in front of the CB) at full speed; a speed
    edge then plays out normally. A large speed gap or several lost contests in a row should let him
    escape — physical corners neutralise speed often, not always.
-5. **Flags as the cost.** Each won contest beyond 5 yards carries a small chance of illegal contact /
-   holding / DPI if the ball is in the air, rising with the CB's aggression tendency and penalty
+5. **Flags as the cost.** Each won contest beyond 5 yards carries a small flag chance: **illegal contact or
+   defensive holding** before the throw, **pass interference** once the ball is in the air; rising with the CB's aggression tendency and penalty
    proneness, falling with squeeze technique. Mutual hand fighting is let go. Use the rules-data penalty
    tables and the official-error setting.
 6. **Same contest covers red-zone fades.**
