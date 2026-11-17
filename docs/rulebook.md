@@ -58,6 +58,8 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 - **Play recognition:** reading what the offense is doing. Today: how fast he reads run (below).
   Later: play-action, screens, concepts.
 - **Pursuit:** angles chasing the ball carrier (section 18).
+- **Vision** (ball carriers): how well a back reads the holes (section 17). *Weak so far:* 30 and
+  99 vision gain about the same, because linebackers converge on whatever lane he picks.
 - **Hustle** (not built yet; Rob, 2026-11-17): effort, the helper for pursuit. Pursuit sets the
   angle; hustle decides whether he runs 50 yards to make the play or jogs in that direction (how
   hard he chases once the play is going away from him, and for how long).
@@ -74,18 +76,22 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
   (downfield speed > 1.2 x lateral speed).
 - **Threat lead** (T): deep players judge a vertical by where he will be in 0.6 s.
 - **Run recognition** (T; R: run/pass keys): on a designed run each back-seven defender keeps
-  playing his pass job (heading where his drop was taking him) until he reads run. That's this
-  long after the handoff:
+  playing his pass job (heading where his drop was taking him) until he reads run off his keys
+  (the line's first step, the back, his receiver blocking him). That's this long after the
+  **snap**:
 
   | Defender | Reads run after |
   |---|---|
-  | Box: hook, middle hole, Tampa Mike, robber, apex, blitzer, bracket-in, man on the back | 0.1 + 0.25 x (1 - play recognition) s |
-  | Man on a receiver (his man blocks him), hard-flat corner (force) | 0.22 + 0.3 x (1 - play recognition) |
-  | Curl-flat | 0.3 + 0.3 x (1 - play recognition) |
-  | Deep half (the two-high alley player) | 0.3 + 0.35 x (1 - play recognition) |
-  | Deep third, post / free safety, quarters and palms players, bracket-over | 0.5 + 0.5 x (1 - play recognition) |
+  | Box: hook, middle hole, Tampa Mike, robber, apex, blitzer, bracket-in, man on the back | 0.3 + 0.25 x (1 - play recognition) s |
+  | Man on a receiver (his man blocks him), hard-flat corner (force) | 0.45 + 0.3 x (1 - play recognition) |
+  | Curl-flat | 0.55 + 0.3 x (1 - play recognition) |
+  | Deep half (the two-high alley player) | 0.6 + 0.35 x (1 - play recognition) |
+  | Deep third, post / free safety, quarters and palms players, bracket-over | 0.8 + 0.5 x (1 - play recognition) |
 
-  After a catch everyone reacts at once.
+  - **Fill:** a defender who reads run before the handoff attacks toward the line on the back's
+    track. Box players come to the line, flat players and man defenders to about 3 yd.
+  - **Gap fits:** after that, box players hold their gap (section 17) until the back commits.
+  - After a catch everyone reacts at once.
 
 ## 3. Coverage calls
 
@@ -205,6 +211,9 @@ Sources: R (zone defender rules), with T on the distances.
 - **Nobody to cover:** he sits on his spot, leaning 30% toward the nearest receiver, and drifts
   toward the QB's eyes (section 11).
 - **Depth caps:** middle hole, robber and bracket-in 10 yd; Tampa Mike 13; everyone else 15.
+- **3rd and 4th down, 3 or more to go** (T): a matched zone player squeezes any receiver short of
+  the line to gain, sitting no more than half a yard deeper than him, so the catch gets tackled
+  short.
 
 ## 5. Match reads (who locks on whom)
 
@@ -376,12 +385,16 @@ R (zone defender rules: eye rules), numbers T.
 
 | C1 | C2 | C3 | C3 Match | Tampa 2 | C4 | Palms | 2-Man | C0 | Fire zone |
 |---|---|---|---|---|---|---|---|---|---|
-| .22 | .09 | .20 | .09 | .04 | .17 | .09 | .03 | .03 | .04 |
+| .21 | .08 | .18 | .08 | .04 | .15 | .08 | .03 | .04 | .11 |
+
+About a quarter of snaps bring five or more rushers at league-average dials (NFL ~26%): fire
+zones, Cover 0, and the Cover 1 robber blitz.
 
 - **Situations:**
 
   | Situation | Adjustment |
   |---|---|
+  | 3rd/4th and 3-10 (the pressure down) | Cover 0 x1.5, fire zone x1.5, Cover 1 x1.2 |
   | 3rd/4th and 3 or less | Cover 1 x1.8, 2-Man x1.5, Cover 0 x2 |
   | 3rd/4th and 7 or more | Cover 1 x0.8, Cover 0 x0.5, fire zone x1.5; Cover 2, Quarters, Palms, 2-Man, Tampa 2 x1.5 |
   | Red zone (inside the 20) | Cover 1 x1.6, 2-Man x1.4, Cover 0 x1.5 (x2.5 inside the 5) |
@@ -394,7 +407,8 @@ R (zone defender rules: eye rules), numbers T.
   | Man lean | Cover 1, 2-Man and Cover 0 weights x (0.5 + r) |
   | Disguise | the disguise share |
   | Bracket | chance of bracketing (below) |
-- **Robber blitz:** a third of Cover 1 calls x the aggression factor (never in two-minute).
+- **Robber blitz:** 45% of Cover 1 calls (60% on 3rd and 3-10) x the aggression factor (never in
+  two-minute).
 - **Bracket:** in Cover 1 (no blitz) or 2-Man, if the offense's best receiver beats the
   average of the other three by 4 or more, with chance 0.8 x bracket dial.
   "Best" = (speed + route running + hands) / 3.
@@ -438,8 +452,8 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **Avoiding bodies:** receivers curve around anyone standing within 2.2 m ahead and 1.1 m
   either side.
 - **Offensive call sheet:**
-  - **Run share:** 47% base.
-    - **2nd down:** 35% at 8+ to go, 60% at 3 or less, 45% between.
+  - **Run share:** 52% base (1st down).
+    - **2nd down:** 38% at 8+ to go, 62% at 3 or less, 50% between.
     - **3rd down:** 55% at 2 or less, 20% at 3-5, 7% beyond.
     - **4th down:** 55% at 1, 15% beyond.
     - **At the 3 or closer:** at least 60%.
@@ -454,8 +468,13 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **Drop:** to 7 yd behind the line. Behind a line he slides away from rushers within 4 m
   (after 0.6 s), up to 1.5 m, staying within 3 m of the middle and 4-9 yd deep. In 7-on-7 he
   reads from 0.9 s.
-- **Opening side:** when his drop ends he starts on his second read if it is clearly more open
-  (by more than 1 m) than his first. Poor decision-makers misjudge this by up to ±(1 - decisions) m.
+- **Judging windows:** his read of a window is never exact. Each read carries its own error,
+  rolled when he comes to it: a normal spread of 0.5 + 0.8 x (1 - decisions) m, centred half a
+  spread on the cautious side. Misjudging changes who he throws to without making him braver.
+  Against Cover 1 the most-targeted receiver gets about 63% of a concept's throws.
+- **Opening side:** when his drop ends he starts on his second read if it looks clearly more
+  open (by more than 1 m, judged with 1.4 x that error) than his first, and in any case about a
+  quarter of the time (he liked that side before the snap).
 - **Window:** a receiver's separation from the nearest defender (where he will be in 0.3 s),
   minus 1.8 m per second the ball would be in the air (distance / 20 m/s).
 - **Throw rule:** he throws to the current read if that receiver is out of his break and his
@@ -463,6 +482,9 @@ Routes stay 3 m inside the sidelines and short of the end line.
   - **Bar behind a line:** 2.8 m - 0.9 per second since the read started, between 0.9 and 2.8.
   - **Bar in 7-on-7:** 2.2 m - 0.25 per s after 0.9 s, between 1.2 and 2.2.
   - **Decision-makers:** both bars are lower by 0.6 x (1 - decisions).
+  - **The sticks:** on 3rd and 4th down with 3 or more to go, a read whose catch point would be
+    more than a yard short of the line to gain needs a window 1 m bigger until 1.2 s into his
+    reads. It's his checkdown, taken late.
 - **Time per read:** (0.55 - 0.25 x decisions) s behind a line; (0.45 - 0.25 x decisions) in
   7-on-7. A back who stayed in to block is skipped.
 - **Pressure** (an unblocked rusher within 2 yd): he throws to his best window if it is over
@@ -566,12 +588,23 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **The mesh:** the QB steps to meet the back on his path. The handoff happens once the back is
   within 1.6 m of the QB after the handoff time, or 0.4 s later regardless.
 - **Reading the hole:** from the handoff until he reaches the line (re-read every 0.1 s), the
-  back picks the designed hole or one 2.5 yd either side; on outside zone also a bounce or
-  cutback 5 yd either side.
+  back picks the designed hole or one 2.5 yd either side. On outside zone he also considers a
+  bounce or cutback 5 yd either side; on inside runs a back with vision over 60 sees those
+  cutbacks too.
   - **Room:** for each hole, the distance from the hole (at 1 yd) to the closest defender.
     Blocked linemen count at double distance.
-  - **Score:** room, minus 1 m for not being the designed hole, plus 0.8 m for the lane he's
-    already on, minus 0.15 x how far across it is from him. Highest score wins.
+  - **Score:** room, plus his misread of that lane, minus 1 m for not being the designed hole,
+    plus 0.8 m for the lane he's already on, minus 0.15 x how far across it is from him, minus
+    3 x (1 - vision) m for an inside cutback. Highest score wins.
+  - **Misread** (vision): each lane gets a fixed error for the play, a normal spread of
+    0.3 + 2.4 x (1 - vision) m.
+- **Gap fits** (R: run fits; numbers T): each box defender (linebackers, robber, apex, the man
+  on the back) owns the gap nearest his alignment: A gaps 0.75 yd either side of the center, B
+  2.2, C 3.6. A blitzer owns his blitz gap.
+  - **Holding the gap:** once he has read run he holds his gap 1.5 yd deep (a blitzer comes 1.5
+    yd into the backfield through it).
+  - **Pursuing:** he only chases once the back commits to within 1.5 yd of his gap or crosses
+    the line. Pick the right gap and nobody's there; pick a filled one and he's stuffed.
 - **Running:**
   - **Through the line:** the back aims through his hole until 1.5 yd past the line.
   - **After that:** he runs like any ball carrier (open-field run).
@@ -602,7 +635,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling. A tackler who breaks
   down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed).
 - **Attempt range:** within 0.9 m of touching. Beyond 0.45 m it's a lunge.
-- **Miss chance:** -0.11 + 0.35 x elusiveness - 0.35 x tackling, between 2% and 92%, with these
+- **Miss chance:** -0.14 + 0.35 x elusiveness - 0.35 x tackling, between 2% and 92%, with these
   added:
 
   | Situation | Added to the miss chance |
@@ -662,7 +695,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Punt net 42 ± 8, touchback to the 20.
   - Kickoffs start at the 30 ± 6.
   - Extra point 95%.
-- **Clock:** 36 s between snaps normally, 14 in a hurry-up, 39 when burning clock.
+- **Clock:** 38 s between snaps normally (with the play itself, about 41 s per running-clock
+  snap; about 64 scrimmage snaps per team, NFL 60-66), 14 in a hurry-up, 39 when burning clock.
   - Out of bounds stops it only in the last 2 min of the 2nd and the last 5 min of the 4th.
   - Two-minute warning, three timeouts per half, a 10-minute overtime.
 
@@ -672,15 +706,16 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Run fits by gap (defenders pursue the back; nobody owns a gap). Runs into Cover 0 average
-    about 1.6 yards (seven in the box against five blockers, and the offense never checks out).
+  - Gap fits are by alignment only (no called fronts or stunts). Runs into Cover 0 average about
+    2.4 yards (seven in the box against five blockers, and the offense never checks out).
   - Six-man protection with a tight end.
   - Disguise beyond the safety shell.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).
   - Motion.
   - Play-action, screens, sight adjustments beyond the hot throw.
-  - Varied QB targets (he picks near-deterministically against a given look).
+  - Third downs still convert about 45% (NFL 37-41%): short and medium thirds convert too often,
+    and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
 - **Football rules:**
   - Penalties beyond offensive holding.
   - Live kicking plays (returns).

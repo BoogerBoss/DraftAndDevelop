@@ -187,7 +187,7 @@ int run_passing(int reps, bool eleven)
     // The NFL coverage mix (2024 charting, reports/NFL defensive coverage review.md: Cover 3 ~30%,
     // Cover 1 ~22%, Quarters ~14%, Cover 2 ~15%, Cover 6 ~8%, Cover 0 ~4%) mapped onto our calls.
     // Targets are judged on this blend, not on every call equally.
-    const double mix[kCoverageCount] = {0.22, 0.09, 0.20, 0.09, 0.04, 0.17, 0.09, 0.03, 0.03, 0.04};
+    const double mix[kCoverageCount] = {0.21, 0.08, 0.18, 0.08, 0.04, 0.15, 0.08, 0.03, 0.04, 0.11};
     if (eleven) {
         std::printf("\nPressure packages and man traffic, per call\n%-18s %8s %8s %10s %8s %10s\n", "", "rushers", "sack", "unblocked", "picks", "20+ plays");
         for (int cov = 0; cov < kCoverageCount; ++cov) {
@@ -587,7 +587,7 @@ int run_games(int games, bool show_log)
         for (int t = 0; t < 2; ++t) {
             const TeamStats& st = game.stats()[std::size_t(t)];
             pts += game.state().score[std::size_t(t)];
-            plays += st.plays;
+            plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
             rush += st.rush_att;
             rush_yds += st.rush_yards;
             att += st.pass_att;
@@ -614,7 +614,7 @@ int run_games(int games, bool show_log)
     auto ok = [](double v, double lo, double hi) { return v >= lo && v <= hi ? "OK " : "OFF"; };
     std::printf("%d games, even teams (all ratings 75). Per team per game, vs NFL 2024:\n\n", games);
     std::printf("points          %6.1f   %s (21-24)\n", pts / n, ok(pts / n, 21, 24));
-    std::printf("offensive plays %6.1f   %s (60-66, incl. sacks, punts, kicks)\n", plays / n, ok(plays / n, 60, 66));
+    std::printf("offensive plays %6.1f   %s (60-66: runs, passes, sacks)\n", plays / n, ok(plays / n, 60, 66));
     std::printf("drives          %6.1f   %s (10.5-12)\n", drives / n, ok(drives / n, 10.5, 12));
     std::printf("rush att        %6.1f   %s (25-29)   yds/carry %4.2f %s (4.2-4.6)\n", rush / n, ok(rush / n, 25, 29), rush_yds / rush,
                 ok(rush_yds / rush, 4.2, 4.6));

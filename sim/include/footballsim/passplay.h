@@ -25,6 +25,7 @@ struct SkillRatings {
     // With the ball (stage 2 contact)
     int elusiveness = 75;
     int break_tackle = 75;
+    int vision = 75;        // runs: how well he reads the holes (misjudges crowded lanes less)
     int ball_security = 75;
     // Tackling (defenders)
     int tackling = 75;
@@ -154,6 +155,8 @@ struct PassSetup {
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
     Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
+    int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
+    int to_go = 0;
 
     // 11-on-11 (stage 3): a five-man line (LT LG C RG RT) against a four-man rush (DE DT DT DE).
     // The pass clock is then only a safety net; the rush decides how long the QB has.
@@ -342,12 +345,15 @@ private:
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
     bool read_opened_ = false; // chose which side to start his reads on
+    Scalar read_noise_ = 0;    // his misjudgement of the current read's window (m)
     Scalar hole_y_ = 0;        // runs: the hole the back has chosen (m)
     bool hole_read_ = false;
     int hole_tick_ = 0;        // next re-read of the hole
+    std::array<Scalar, 5> hole_misread_{}; // his misjudgement of each lane's room this play (m)
     std::array<int, 7> walled_until_{};  // runs: back-seven defender held up by a block until this tick (0 = free)
     std::array<bool, 7> walled_rolled_{};
     std::array<int, 7> run_seen_{};      // runs: tick each back-seven defender recognises the run (until then he plays pass)
+    std::array<Scalar, 7> gap_y_{};      // runs: the gap a box defender fits (m across), or a sentinel if none
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;
     ThrowType pending_type_ = ThrowType::Bullet;

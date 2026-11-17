@@ -36,7 +36,7 @@ struct Rules {
     Scalar punt_net = 42;                   // yards, average
     Scalar punt_spread = 8;
     // Time between snaps while the clock runs (s): normal pace, hurry-up, and burning clock.
-    Scalar huddle_runoff = 36;
+    Scalar huddle_runoff = 38;
     Scalar hurry_runoff = 14;
     Scalar milk_runoff = 39;
 };

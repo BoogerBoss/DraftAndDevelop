@@ -105,6 +105,32 @@ TEST_CASE("play recognition and pursuit each matter against the run")
     CHECK(bad_angles > good_angles + 0.3);
 }
 
+TEST_CASE("the QB doesn't throw to the same receiver every time against the same look")
+{
+    int most = 0, throws = 0;
+    for (int play = 0; play < static_cast<int>(playbook().size()); ++play) {
+        int tgt[5] = {}, n = 0;
+        for (int i = 0; i < 80; ++i) {
+            PassSetup s;
+            s.play = play;
+            s.coverage = Coverage::Cover1;
+            s.full_line = true;
+            s.seed = 12000 + std::uint64_t(i);
+            const PassReport r = PassPlay(s).run();
+            if (r.target >= 0 && r.outcome != PassOutcome::Sack && !r.thrown_away) {
+                ++tgt[r.target];
+                ++n;
+            }
+        }
+        int top = 0;
+        for (int k : tgt) top = std::max(top, k);
+        most += top;
+        throws += n;
+    }
+    MESSAGE("most-targeted receiver's share against cover 1: " << 100.0 * most / throws << "%");
+    CHECK(double(most) / throws < 0.8);
+}
+
 TEST_CASE("a defender still in a block can reach out for an arm tackle, but not often")
 {
     int tries = 0, carries = 0;

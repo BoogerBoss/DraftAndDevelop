@@ -219,6 +219,58 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         if (roles_[std::size_t(i)].job == Job::Blitz && setup.run < 0) ++report_.rushers;
     }
     center_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup.line[2].anticipation))));
+    // Run recognition, counted from the snap: on a designed run each defender plays his pass job
+    // until he reads run off his keys (the line's first step, the back, his receiver blocking him) -
+    // box players first, flat players next, deep players last (they must not bite on a play-action
+    // fake). Play recognition shortens it. Once he's read it he fills (see defender_ai).
+    run_seen_.fill(0);
+    if (setup.run >= 0) {
+        for (int i = 0; i < 7; ++i) {
+            const Job j = roles_[std::size_t(i)].job;
+            const Scalar pr = unit(setup.defenders[std::size_t(i)].play_recognition);
+            Scalar base = Scalar(0.55), spread = Scalar(0.3);                // curl-flat players
+            if (j == Job::Hook || j == Job::MiddleHole || j == Job::TampaMike || j == Job::Robber || j == Job::Apex ||
+                j == Job::Blitz || j == Job::BracketIn || (j == Job::Man && man_[std::size_t(i)] == 4)) {
+                base = Scalar(0.3);                                          // the box: read the line, fill
+                spread = Scalar(0.25);
+            } else if (j == Job::Man || j == Job::HardFlat) {
+                base = Scalar(0.45);                                         // his receiver blocks him / the squat corner's force read
+                spread = Scalar(0.3);
+            } else if (j == Job::DeepHalf) {
+                base = Scalar(0.6);                                          // two-high safety: the alley player
+                spread = Scalar(0.35);
+            } else if (j == Job::DeepThird || j == Job::PostSafety || j == Job::FreeSafety || j == Job::QuarterCorner ||
+                       j == Job::QuarterSafety || j == Job::PalmsCorner || j == Job::PalmsSafety || j == Job::BracketOver) {
+                base = Scalar(0.8);                                          // deep: pass first
+                spread = Scalar(0.5);
+            }
+            run_seen_[std::size_t(i)] = static_cast<int>(std::lround((base + spread * (1 - pr)) * kTicksPerSecond));
+        }
+    }
+    // Gap fits for the box defenders (linebackers, robber, apex, the man on the back): the gap
+    // nearest where he lines up - A gaps 0.75 yards either side of the center, B 2.2, C 3.6.
+    gap_y_.fill(Scalar(1000));
+    if (setup.run >= 0) {
+        for (int i = 0; i < 7; ++i) {
+            const Job j = roles_[std::size_t(i)].job;
+            if (j == Job::Blitz) {
+                gap_y_[std::size_t(i)] = roles_[std::size_t(i)].landmark.y; // his blitz gap
+                continue;
+            }
+            const bool box = j == Job::Hook || j == Job::MiddleHole || j == Job::TampaMike || j == Job::Robber || j == Job::Apex ||
+                             j == Job::BracketIn || (j == Job::Man && man_[std::size_t(i)] == 4);
+            if (!box) continue;
+            const Scalar y = w_.body(defenders_[std::size_t(i)]).pos.y / kMetresPerYard;
+            Scalar best = 0, best_d = 1e9;
+            for (Scalar g : {Scalar(-3.6), Scalar(-2.2), Scalar(-0.75), Scalar(0.75), Scalar(2.2), Scalar(3.6)}) {
+                if (abs(g - y) < best_d) {
+                    best_d = abs(g - y);
+                    best = g;
+                }
+            }
+            gap_y_[std::size_t(i)] = yards(best);
+        }
+    }
 
     ball_.state = BallState::Held;
     ball_.holder = qb_;
@@ -336,13 +388,27 @@ void PassPlay::step(const Input* human)
     }
     if (contact_) {
         contact_->tackler_inputs(frame);
-        // Defenders who haven't read run yet keep going where their pass job was taking them.
+        // Defenders who haven't read run yet keep going where their pass job was taking them. Box
+        // defenders who have read it fit their gap first: they hold it, a yard and a half deep,
+        // until the back commits to it (within 1.5 yards of it across) or crosses the line - only
+        // then do they pursue. Pick the right gap and nobody's there; pick a filled one and he's
+        // stuffed.
+        const Body& bc = w_.body(carrier_);
         for (int i = 0; i < 7 && is_run(); ++i) {
-            if (static_cast<int>(w_.tick()) >= run_seen_[std::size_t(i)]) continue;
             const BodyId id = defenders_[std::size_t(i)];
             const Body& d = w_.body(id);
+            if (d.is_down()) continue;
+            Vec2 to;
+            if (static_cast<int>(w_.tick()) < run_seen_[std::size_t(i)]) {
+                to = prev_target_[std::size_t(i)];
+            } else {
+                const Scalar gy = gap_y_[std::size_t(i)];
+                if (gy > Scalar(900) || bc.pos.x > yards(0.5) || abs(bc.pos.y - gy) < yards(1.5)) continue;
+                // A blitzer comes through his gap into the backfield; everyone else sits at 1.5 yards.
+                to = {roles_[std::size_t(i)].job == Job::Blitz ? -yards(1.5) : yards(1.5), gy};
+            }
             for (BodyInput& bi : frame) {
-                if (bi.id == id && !d.is_down()) bi.input = Input::from_stick(steer_to(d.pos, prev_target_[std::size_t(i)], Scalar(0.5)), kButtonSprint);
+                if (bi.id == id) bi.input = Input::from_stick(steer_to(d.pos, to, Scalar(0.5)), kButtonSprint);
             }
         }
     } else {
@@ -466,10 +532,17 @@ Input PassPlay::qb_ai()
     // Opening the read: the coverage tells him which side to start on. If his second read is
     // clearly more open than his first when the drop ends, he starts there (misjudged by poor
     // decision-makers).
+    // His judgement of a window is never exact: each read carries its own error (a normal spread
+    // of 0.5 m for a perfect decision-maker, 1.3 m for a poor one, centred half a spread on the
+    // cautious side), rolled when he comes to it.
+    // That's what makes him pick different receivers against the same look.
+    const Scalar judge = Scalar(0.5) + Scalar(0.8) * (1 - d);
     if (!read_opened_) {
         read_opened_ = true;
-        const Scalar edge = window_of(c.progression[1]) - window_of(c.progression[0]) + (rng01() - Scalar(0.5)) * 2 * (1 - d);
-        if (edge > Scalar(1.0)) read_index_ = 1;
+        // About a quarter of the time he liked the other side before the snap and opens there.
+        const Scalar edge = window_of(c.progression[1]) - window_of(c.progression[0]) + normal() * judge * Scalar(1.4);
+        if (edge > Scalar(1.0) || rng01() < Scalar(0.25)) read_index_ = 1;
+        read_noise_ = (normal() - Scalar(0.5)) * judge; // centred a little cautious: misjudging shuffles who he throws to, it doesn't make him braver
     }
 
     // Behind a line he wants a clearly open man early and takes tighter windows as the play goes
@@ -483,7 +556,13 @@ Input PassPlay::qb_ai()
         ++read_index_; // the back stayed in to block: next read
         return move;
     }
-    if (route_ready(look) && window_of(look) >= open_needed) {
+    // On 3rd and 4th down he's looking for the sticks: a catch short of the line to gain needs a
+    // clearly bigger window early - it's his checkdown, taken later in the play.
+    Scalar sticks_extra = 0;
+    if (setup_.down >= 3 && setup_.to_go >= 3 && t < read_at + Scalar(1.2) &&
+        predict_route(look, Scalar(0.8)).x < yards(static_cast<Scalar>(setup_.to_go) - 1))
+        sticks_extra = Scalar(1.0);
+    if (route_ready(look) && window_of(look) + read_noise_ >= open_needed + sticks_extra) {
         throw_to(look, ThrowType::Bullet);
         return move;
     }
@@ -491,6 +570,7 @@ Input PassPlay::qb_ai()
     if (++read_ticks_ >= read_len) {
         read_ticks_ = 0;
         ++read_index_;
+        read_noise_ = (normal() - Scalar(0.5)) * judge; // centred a little cautious: misjudging shuffles who he throws to, it doesn't make him braver
     }
 
     // Clock running out: best look, or throw it away.
@@ -837,35 +917,8 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     ball_.state = BallState::Held;
     ball_.holder = carrier;
     phase_ = PlayPhase::AfterCatch;
-    // Run recognition: on a designed run each defender keeps playing his pass job until he reads
-    // run - box players first, flat players next, deep players last (they must not bite on a
-    // play-action fake). Play recognition shortens it. After a catch everyone sees the ball at once.
-    run_seen_.fill(0);
-    if (is_run()) {
-        const int tick = static_cast<int>(w_.tick());
-        for (int i = 0; i < 7; ++i) {
-            const Job j = roles_[std::size_t(i)].job;
-            const Scalar aw = unit(setup_.defenders[std::size_t(i)].play_recognition); // reading run is play recognition
-            Scalar base = Scalar(0.3), spread = Scalar(0.3);                 // curl-flat players
-            if (j == Job::Hook || j == Job::MiddleHole || j == Job::TampaMike || j == Job::Robber || j == Job::Apex ||
-                j == Job::Blitz || j == Job::BracketIn || (j == Job::Man && man_[std::size_t(i)] == 4)) {
-                base = Scalar(0.1);                                          // the box: fit the run
-                spread = Scalar(0.25);
-            } else if (j == Job::Man || j == Job::HardFlat) {
-                base = Scalar(0.22);                                         // his receiver blocks him / the squat corner's force read
-                spread = Scalar(0.3);
-            } else if (j == Job::DeepHalf) {
-                base = Scalar(0.3);                                          // two-high safety: the alley player
-                spread = Scalar(0.35);
-            } else if (j == Job::DeepThird || j == Job::PostSafety || j == Job::DeepHalf || j == Job::FreeSafety ||
-                       j == Job::QuarterCorner || j == Job::QuarterSafety || j == Job::PalmsCorner || j == Job::PalmsSafety ||
-                       j == Job::BracketOver) {
-                base = Scalar(0.5);                                          // deep: pass first
-                spread = Scalar(0.5);
-            }
-            run_seen_[std::size_t(i)] = tick + static_cast<int>(std::lround((base + spread * (1 - aw)) * kTicksPerSecond));
-        }
-    }
+    // After a catch everyone sees the ball at once (run reads were set at the snap).
+    if (!is_run()) run_seen_.fill(0);
     for (BodyId d : defenders_) w_.set_speed_scale(d, 1);
     for (BodyId r : receivers_) w_.set_speed_scale(r, 1);
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
@@ -919,8 +972,18 @@ Vec2 PassPlay::run_direction()
         const bool wide = abs(rcn.hole_y) > 3;
         Scalar best = -1e9;
         const Scalar current = hole_y_;
+        // Vision: he misjudges each lane's room by his own amount for the whole play (a normal
+        // spread of 0.3 m for elite vision, 2.0 m for poor) - so a poor reader runs into crowded
+        // gaps. Cutback lanes (5 yards either way) on inside runs are seen in proportion to vision.
+        const Scalar vis = unit(setup_.receivers[4].vision);
+        if (first_read) {
+            const Scalar spread = Scalar(0.3) + Scalar(2.4) * (1 - vis);
+            for (Scalar& m : hole_misread_) m = normal() * spread;
+        }
+        int lane = -1;
         for (Scalar dy : {Scalar(0), Scalar(-2.5), Scalar(2.5), Scalar(-5), Scalar(5)}) {
-            if (abs(dy) > 3 && !wide) continue; // only outside zone bounces or cuts back that far
+            ++lane;
+            if (abs(dy) > 3 && !wide && vis < Scalar(0.6)) continue; // only outside zone bounces that far, or a back who sees the cutback
             const Scalar y = yards(rcn.hole_y + dy);
             // How much room: the closest defender to the hole at the line (blocked ones count half).
             Scalar room = 1e9;
@@ -941,8 +1004,9 @@ Vec2 PassPlay::run_direction()
             }
             // The designed hole gets the benefit of the doubt, the lane he's on is kept unless
             // another is clearly better, and a lane far across costs time to get to.
-            Scalar score = room;
+            Scalar score = room + hole_misread_[std::size_t(lane)];
             if (dy != 0) score -= Scalar(1.0);
+            if (abs(dy) > 3 && !wide) score -= Scalar(3) * (1 - vis); // the inside cutback: seen by backs with vision
             if (!first_read && abs(y - current) < Scalar(0.1)) score += Scalar(0.8);
             score -= Scalar(0.15) * abs(y - c.pos.y);
             if (score > best) {
@@ -1340,12 +1404,15 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(throw_tick_ + 1));
     h.add_u32(static_cast<std::uint32_t>(read_index_));
     h.add_u8(read_opened_ ? 1 : 0);
+    h.add(read_noise_);
     h.add(hole_y_);
     for (int u : walled_until_) h.add_u32(static_cast<std::uint32_t>(u));
     for (bool b : walled_rolled_) h.add_u8(b ? 1 : 0);
     for (int t : run_seen_) h.add_u32(static_cast<std::uint32_t>(t));
+    for (Scalar g : gap_y_) h.add(g);
     h.add_u8(hole_read_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(hole_tick_));
+    for (Scalar m : hole_misread_) h.add(m);
     h.add_u32(static_cast<std::uint32_t>(read_ticks_));
     h.add_u32(static_cast<std::uint32_t>(release_ticks_));
     h.add_u32(static_cast<std::uint32_t>(pending_target_ + 1));

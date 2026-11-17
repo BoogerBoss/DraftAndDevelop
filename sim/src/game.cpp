@@ -162,8 +162,8 @@ PassSetup Game::setup_for_next()
     const bool late = state_.quarter >= 4 && state_.clock < 300;
 
     // Run or pass by situation.
-    Scalar p_run = 0.47;
-    if (state_.down == 2) p_run = dist >= 8 ? Scalar(0.35) : (dist <= 3 ? Scalar(0.6) : Scalar(0.45));
+    Scalar p_run = 0.52;
+    if (state_.down == 2) p_run = dist >= 8 ? Scalar(0.38) : (dist <= 3 ? Scalar(0.62) : Scalar(0.5));
     if (state_.down == 3) p_run = dist <= 2 ? Scalar(0.55) : (dist <= 5 ? Scalar(0.2) : Scalar(0.07));
     if (state_.down == 4) p_run = dist <= 1 ? Scalar(0.55) : Scalar(0.15);
     if (state_.yardline >= 97) p_run = max(p_run, Scalar(0.6));
@@ -181,6 +181,8 @@ PassSetup Game::setup_for_next()
     s.rush = def.rush;
     s.full_line = true;
     s.yards_to_goal = static_cast<Scalar>(100 - state_.yardline);
+    s.down = state_.down;
+    s.to_go = dist;
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
 
     if (u01() < p_run) {
@@ -200,9 +202,18 @@ PassSetup Game::setup_for_next()
     // Cover 0 on 3rd and short and at the goal line) and scaled by the coordinator's dials. It only
     // uses what a coordinator can know: down, distance, field position, the clock, the personnel.
     const Coordinator& dc = def.dc;
-    std::array<Scalar, kCoverageCount> w{Scalar(0.22), Scalar(0.09), Scalar(0.20), Scalar(0.09), Scalar(0.04),
-                                         Scalar(0.17), Scalar(0.09), Scalar(0.03), Scalar(0.03), Scalar(0.04)};
+    // Base mix: about a quarter of snaps bring five or more (NFL ~26%): fire zones, Cover 0 and
+    // the Cover 1 robber blitz.
+    std::array<Scalar, kCoverageCount> w{Scalar(0.21), Scalar(0.08), Scalar(0.18), Scalar(0.08), Scalar(0.04),
+                                         Scalar(0.15), Scalar(0.08), Scalar(0.03), Scalar(0.04), Scalar(0.11)};
     auto scale = [&](Coverage c, Scalar f) { w[static_cast<std::size_t>(c)] *= f; };
+    // 3rd and medium: the pressure down.
+    const bool third_medium = state_.down >= 3 && dist >= 3 && dist <= 10;
+    if (third_medium) {
+        scale(Coverage::Cover0, Scalar(1.5));
+        scale(Coverage::FireZone, Scalar(1.5));
+        scale(Coverage::Cover1, Scalar(1.2));
+    }
     if (state_.down >= 3 && dist <= 3) {
         scale(Coverage::Cover1, Scalar(1.8));
         scale(Coverage::Man2, Scalar(1.5));
@@ -241,8 +252,8 @@ PassSetup Game::setup_for_next()
         }
     }
     s.disguise = clamp(Scalar(dc.disguise) / 100, 0, 1);
-    // Cover 1 with the robber sent: about a third of Cover 1 calls at league average.
-    s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(0.33) * aggressive;
+    // Cover 1 with the robber sent: about 45% of Cover 1 calls at league average, 60% on 3rd and medium.
+    s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(third_medium ? 0.6 : 0.45) * aggressive;
     // Bracket the offense's clear best receiver (by speed, routes and hands) in man.
     if ((s.coverage == Coverage::Cover1 && !s.blitz) || s.coverage == Coverage::Man2) {
         int best = -1;

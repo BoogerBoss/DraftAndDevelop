@@ -279,7 +279,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (stats_.first_tackler == kNoBody) stats_.first_tackler = t.id;
 
     // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
-    Scalar p_miss = Scalar(-0.11) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    Scalar p_miss = Scalar(-0.14) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);

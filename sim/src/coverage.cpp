@@ -942,6 +942,8 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         if (z.job == Job::HardFlat) gap = yards(0.5);
         if (z.job == Job::Apex) gap = yards(1.5);
         if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike || z.job == Job::BracketIn) gap = 0;
+        // 3rd and 4th down: squeeze anything short of the line to gain - sit on it, tackle it short.
+        if (setup_.down >= 3 && setup_.to_go >= 3 && pp.x < yards(static_cast<Scalar>(setup_.to_go))) gap = min(gap, yards(0.5));
         target.x = max(target.x, min(z.landmark.x, pp.x + gap));
     } else if (z.job == Job::HardFlat) {
         // No flat threat: shuffle, pivot and sink under #1 toward 10-12 yards, inside the numbers.
@@ -1005,6 +1007,19 @@ Input PassPlay::defender_ai(int i)
     }
     if (phase_ == PlayPhase::Over) return Input{};
     if (roles_[std::size_t(i)].job == Job::Blitz && phase_ == PlayPhase::Dropback) return blitz_input(i);
+    // A designed run he has read before the handoff: fill - attack the line on the back's track.
+    if (is_run() && phase_ == PlayPhase::Dropback && static_cast<int>(w_.tick()) >= run_seen_[std::size_t(i)]) {
+        const Vec2 rb = seen(receivers_[4], lag);
+        const Vec2 rv = seen_vel(receivers_[4], lag);
+        // Box players fill at the line; flat players and man defenders come to about 3 yards;
+        // deep players come down only to alley depth (6 yards) - they're the last line.
+        const Job j = roles_[std::size_t(i)].job;
+        const Scalar depth = deep_job(j) || j == Job::BracketOver ? yards(6)
+                             : (j == Job::CurlFlat || j == Job::HardFlat || (j == Job::Man && man_[std::size_t(i)] != 4)) ? yards(3) : yards(1);
+        const Vec2 fill{max(depth, min(d.pos.x, yards(3))), rb.y + rv.y * Scalar(0.5)};
+        prev_target_[std::size_t(i)] = fill;
+        return Input::from_stick(steer_to(d.pos, fill, Scalar(0.4)), kButtonSprint);
+    }
 
     // Break on the ball once he's seen the throw, if he can get there.
     if (phase_ == PlayPhase::BallInAir && static_cast<int>(w_.tick()) - throw_tick_ >= lag + 3) {
