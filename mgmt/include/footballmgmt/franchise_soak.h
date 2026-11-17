@@ -21,7 +21,8 @@ struct SoakCheck {
     std::string group, check, target, verdict; // verdict: ok | watch (outside the target) | FAIL
     double value = 0, okMin = 0, okMax = 0, failMin = -1e18, failMax = 1e18;
 };
-// Checks over the snapshots after `warmup` seasons (the first ones still carry the generated league).
-std::vector<SoakCheck> franchise_sanity(const World& w, int warmup = 3);
+// Checks read at equilibrium (MG24T): the last `window` snapshots (all of them if window <= 0 or fewer
+// exist), plus trend checks: mean age and mean overall must move less than about 0.1 a season.
+std::vector<SoakCheck> franchise_sanity(const World& w, int window = 5);
 
 } // namespace fmgmt

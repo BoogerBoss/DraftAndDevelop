@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -68,6 +69,7 @@ struct PlayerFile {
     int expiredSeason = 0;
     int waiverDay = -1;
     bool ipp = false;                  // International pathway player (practice-squad exemption)
+    bool ippSlot = false;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
     int peakOverall = 0, peakAge = 0, firstSeenAge = 0; // MG23: tracked at each season snapshot
@@ -116,11 +118,15 @@ struct RosterPolicy {
     std::map<std::string, double> ageFromByGroup;  // MG23: QBs and specialists age later
     std::vector<double> rookieKeepByRound;          // MG23: a team keeps its new draft picks (by round, first season)
     double udfaKeep = 0;
+    double costPerMillion = 0, costRuthless = 0, costWinNow = 0; // MG24T: value for money
+    double costFreeRoomShare = 0.1, costMinTight = 0.1;
     std::map<std::string, int> minimumByGroup;
     std::map<std::string, int> specialists;
     double claimMargin = 2.0, psVeteranMargin = 3.0, poachMargin = 4.0, poachChancePerWeek = 0.35;
     bool elevateWhenShort = true;
     int irWhenOutGames = 4, futuresPerTeam = 10, offseasonFillTo = 90;
+    int udfaPoolPerTeam = 0;
+    double udfaPoolMean = 52, udfaPoolSd = 4;
     double inSeasonSignMinimumValue = 52;
     double injuriesPerTeamPerGame = 1.6;
     std::vector<std::pair<int, double>> injuryGamesOut;
@@ -174,6 +180,10 @@ public:
     int lastSnapshotDay = -1;
     long long invariantDays = 0, invariantViolations = 0;
     std::vector<std::string> invariantSamples; // the first few violations, dated
+    // talent flow (MG24T): each rostered player's development parts since the last snapshot
+    // (natural, invested, soft-ceiling, decline, cliff) and the rosters at the last snapshot (id -> overall)
+    std::map<std::string, std::array<double, 5>> devParts;
+    std::map<std::string, int> lastSnapRoster;
     std::map<std::string, std::string> windowTeam; // pending free agent -> his team during the negotiating window
     std::map<std::string, std::string> june1Rights; // unsigned tendered UFA -> the team holding his rights
     // trades (MG22)
@@ -213,6 +223,8 @@ public:
     int count(const std::string& teamId, Status s) const;
     bool injured(const Player& p) const;
     double value(const Player& p, const std::string& byTeam) const; // roster value as a team reads it
+    double cap_tightness(const std::string& team) const; // MG24T: 1 = no room .. minTight = plenty (cached per day)
+    mutable std::map<std::string, std::pair<int, double>> roomCache;
     Rng rng(const std::string& purpose) const;                      // deterministic: seed + day + purpose
 
     // --- time

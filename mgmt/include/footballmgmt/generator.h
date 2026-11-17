@@ -63,6 +63,11 @@ struct GeneratorData {
     double teamQualitySd = 2.6, practiceSquadMean = 56, practiceSquadSd = 4;
     int practiceSquadSize = 16;
     double starterAge[3] = {22, 35, 26}, backupAge[3] = {21, 33, 24}, psAge[3] = {21, 26, 23};
+    std::vector<std::pair<int, double>> rosterAgeShares; // MG24T: age -> share of a pre-draft roster
+    double starterAgeShift = 1.0, depthAgeShift = -1.0;
+    int preAgeFrom = 0;            // 0 = off
+    double preAgeSnapShare = 0.7;
+    std::map<std::string, double> groupAgeShift;
     // ratings
     double physicalPerTalent = 0.55, physicalSd = 4, relevantSd = 4.5, irrelevantMean = 34, irrelevantSd = 9;
     double mentalBase = 48, mentalPerTalent = 0.55, mentalSd = 6, hiddenMean = 50, hiddenSd = 16, tendencySd = 17;

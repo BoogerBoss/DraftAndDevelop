@@ -20,7 +20,7 @@ int ps_count(const World& w, const std::string& team, bool& hasIpp, int& veteran
     veterans = 0;
     for (const Player* p : w.on_team(team, Status::PracticeSquad)) {
         const auto& f = w.files.at(p->id);
-        if (f.ipp && !hasIpp) { hasIpp = true; continue; } // the international slot sits outside the 16
+        if (f.ipp && f.ippSlot && !hasIpp) { hasIpp = true; continue; } // the international slot (its holder) sits outside the 16
         ++n;
         veterans += practice_squad_veteran(w, p->id);
     }
@@ -224,6 +224,7 @@ std::string sign_to_practice_squad(World& w, const std::string& team, const std:
     p->status = Status::PracticeSquad;
     f.reserve = Reserve::None;
     f.psProtected = false;
+    f.ippSlot = usesIppSlot;
     drop_waiver_state(f);
     w.contracts[id] = practice_squad_contract(w, *p, team, cap_season(w));
     w.contracts[id].id = "C" + std::to_string(w.nextContractId++);

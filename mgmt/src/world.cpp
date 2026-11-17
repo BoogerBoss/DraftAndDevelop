@@ -1,5 +1,6 @@
 #include "footballmgmt/world.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/contracts.h"
 
 #include <algorithm>
 #include <cmath>
@@ -58,6 +59,13 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     for (auto it = afg.begin(); it != afg.end(); ++it) r.ageFromByGroup[it.key()] = it.value();
     for (const auto& x : v.value("rookieKeepByRound", Json::array())) r.rookieKeepByRound.push_back(x.get<double>());
     r.udfaKeep = v.value("udfaKeep", 0.0);
+    if (v.contains("cost")) {
+        r.costPerMillion = v.at("cost").value("perMillion", 0.0);
+        r.costRuthless = v.at("cost").value("ruthless", 0.0);
+        r.costWinNow = v.at("cost").value("winNow", 0.0);
+        r.costFreeRoomShare = v.at("cost").value("freeRoomShare", 0.1);
+        r.costMinTight = v.at("cost").value("minTight", 0.1);
+    }
     for (auto it = j.at("minimumByGroup").begin(); it != j.at("minimumByGroup").end(); ++it) r.minimumByGroup[it.key()] = it.value();
     for (auto it = j.at("specialists").begin(); it != j.at("specialists").end(); ++it) r.specialists[it.key()] = it.value();
     r.claimMargin = get_num(j, "claimMargin", p);
@@ -68,6 +76,11 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     r.irWhenOutGames = get_int(j, "irWhenOutGames", p);
     r.futuresPerTeam = get_int(j, "futuresPerTeam", p);
     r.offseasonFillTo = get_int(j, "offseasonFillTo", p);
+    if (j.contains("udfaPool")) {
+        r.udfaPoolPerTeam = j.at("udfaPool").value("perTeam", 0);
+        r.udfaPoolMean = j.at("udfaPool").value("mean", 52.0);
+        r.udfaPoolSd = j.at("udfaPool").value("sd", 4.0);
+    }
     r.inSeasonSignMinimumValue = get_num(j, "inSeasonSignMinimumValue", p);
     const Json& inj = j.at("placeholderInjuries");
     r.injuriesPerTeamPerGame = get_num(inj, "perTeamPerGame", p);
@@ -165,6 +178,19 @@ bool World::injured(const Player& p) const
     return it != files.end() && it->second.injuryGames > 0;
 }
 
+double World::cap_tightness(const std::string& team) const
+{
+    auto it = roomCache.find(team);
+    if (it == roomCache.end() || it->second.first != today) {
+        const int s = cap_season(*this);
+        const Money lim = cap_limit(*this, team, s);
+        const double share = lim > 0 ? static_cast<double>(cap_room(*this, team, s)) / static_cast<double>(lim) : 0.0;
+        const double t = std::clamp(1.0 - share / std::max(0.01, policy.costFreeRoomShare), policy.costMinTight, 1.0);
+        it = roomCache.insert_or_assign(team, std::make_pair(today, t)).first;
+    }
+    return it->second.second;
+}
+
 double World::value(const Player& p, const std::string& byTeam) const
 {
     const auto af = policy.ageFromByGroup.find(p.group);
@@ -173,6 +199,16 @@ double World::value(const Player& p, const std::string& byTeam) const
     // scheme fit (Topic 4 #1, MG24): his best grade at a role his team's schemes use
     if (!byTeam.empty() && teams.count(byTeam) && !teams.at(byTeam).roleSnaps.empty())
         v += schemes.fitWeight * (scheme_fit(*this, byTeam, p) - p.overall);
+    // value for money (MG24T): what cutting him would save beyond a minimum-salary replacement
+    if (policy.costPerMillion > 0 && !byTeam.empty() && p.teamId == byTeam)
+        if (auto c = contracts.find(p.id); c != contracts.end() && c->second.teamId == byTeam) {
+            const Money excess = release_saving(*this, p.id) - minimum_salary(*this, 0, cap_season(*this));
+            if (excess > 0) {
+                const Philosophy& ph = teams.at(byTeam).philosophy;
+                const double f = std::max(0.2, 1.0 + policy.costRuthless * (ph.get("ruthless") - 10) - policy.costWinNow * (ph.get("win_now") - 10));
+                v -= policy.costPerMillion * f * cap_tightness(byTeam) * static_cast<double>(excess) / 1e6;
+            }
+        }
     // a team keeps the rookies it just drafted (or signed undrafted) through their first season
     if (p.yearsPro == 0 && !byTeam.empty() && p.teamId == byTeam && p.status != Status::DraftProspect)
         if (auto f = files.find(p.id); f != files.end()) {

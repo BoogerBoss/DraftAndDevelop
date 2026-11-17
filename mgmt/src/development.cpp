@@ -71,6 +71,7 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
     s.retireHighMult = ret.value("highOverallMultiplier", 0.5);
     s.retireUnsignedMult = ret.value("unsignedMultiplier", 2.5);
     s.retireMaxAge = ret.value("maxAge", 44);
+    s.retireOutOfLeague = ret.value("outOfLeagueSeason", 0.0);
     const Json g = j.at("guardrail");
     s.guardrailRating = g.value("rating", "acceleration");
     s.guardrailStart = g.value("start", 99);
@@ -135,7 +136,10 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
         double hold = (practice + playing) * pers;
         double extra = hold * headroom;
         double growth = (nat * envFactor * coachFactor) * pers + extra;
-        growth *= std::max(0.0, 1.0 + rng.gauss(0, s.growthNoise * in.randomness));
+        const double gf = std::max(0.0, 1.0 + rng.gauss(0, s.growthNoise * in.randomness));
+        growth *= gf;
+        y.natural += roleShare[ai] * nat * envFactor * coachFactor * pers * gf;
+        (gap > 0 ? y.invested : y.soft) += roleShare[ai] * extra * gf;
 
         double dec;
         if (p.age <= ag.end) dec = s.preEndDecline[ai];
@@ -144,12 +148,19 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
             const double effort = std::min(1.0, (in.snapShare + in.coaching) / 1.5) * work / 20.0;
             dec *= 1.0 - s.practiceSlowsDecline * effort;
         }
-        if (p.cliffAge > 0 && p.age >= p.cliffAge) dec += s.cliffExtra[ai] * (1.0 + s.cliffGrowth * (p.age - p.cliffAge)); // over the cliff
+        const double cliffPart = p.cliffAge > 0 && p.age >= p.cliffAge ? s.cliffExtra[ai] * (1.0 + s.cliffGrowth * (p.age - p.cliffAge)) : 0.0;
+        dec += cliffPart; // over the cliff
         if (in.outOfLeague) dec *= s.outOfLeagueMultiplier;
         if (in.missedSeason) dec *= s.missedSeasonMultiplier;
         dec *= std::max(0.0, 1.0 + rng.gauss(0, s.declineNoise * in.randomness));
         // what practice and playing time did not spend on growth holds off decline (never below zero)
         if (p.age > ag.peak) dec = std::max(0.0, dec - (hold - extra) * s.plateauHold);
+        {
+            const double raw = dec; // split the year's decline into before-cliff and cliff parts
+            const double cliffShare = cliffPart > 0 && raw > 0 ? std::min(1.0, cliffPart / std::max(raw, cliffPart)) : 0.0;
+            y.cliff += roleShare[ai] * raw * cliffShare;
+            y.decline += roleShare[ai] * raw * (1.0 - cliffShare);
+        }
 
         for (std::size_t i = 0; i < d.ratings.size(); ++i) {
             if (static_cast<int>(d.ratings[i].area) != a) continue;
@@ -179,6 +190,35 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
     y.overallAfter = p.overall;
     for (int a = 0; a < 3; ++a) y.areaAfter[static_cast<std::size_t>(a)] = area_score(d, p, static_cast<Area>(a));
     return y;
+}
+
+int pre_age_veteran(const PlayerDefs& d, const DevSettings& s, Player& p, int fromAge, double snapShare, std::uint64_t seed)
+{
+    if (p.age <= fromAge) return p.overall;
+    DevInputs in;
+    in.snapShare = snapShare;
+    auto run = [&](Player q) {
+        const int to = p.age;
+        Rng r(seed, 0x9e37u);
+        for (int a = fromAge; a < to; ++a) {
+            q.age = a;
+            develop_one_year(d, s, q, in, r);
+        }
+        q.age = to;
+        return q;
+    };
+    const Player plain = run(p);
+    const double drop = p.overall - plain.overall;
+    if (drop <= 0) return p.overall;
+    Player lifted = p;
+    for (auto& v : lifted.ratings) v = std::min(99.0, v + drop);
+    refresh(d, lifted);
+    const int prime = lifted.overall;
+    const Player aged = run(lifted);
+    p.ratings = aged.ratings;
+    p.proficiency = aged.proficiency;
+    refresh(d, p);
+    return prime;
 }
 
 double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::string& bodyPart, int severity)

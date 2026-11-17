@@ -115,6 +115,17 @@ GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& d)
         triple(j.at("starterAge"), g.starterAge);
         triple(j.at("backupAge"), g.backupAge);
         triple(j.at("practiceSquadAge"), g.psAge);
+        for (const auto& x : j.value("rosterAgeShares", Json::array())) g.rosterAgeShares.push_back({x[0].get<int>(), x[1].get<double>()});
+        if (j.contains("rosterAgeShift")) {
+            g.starterAgeShift = j.at("rosterAgeShift").value("starter", 1.0);
+            g.depthAgeShift = j.at("rosterAgeShift").value("depth", -1.0);
+        }
+        if (j.contains("veteranPreAge")) {
+            g.preAgeFrom = j.at("veteranPreAge").value("fromAge", 0);
+            g.preAgeSnapShare = j.at("veteranPreAge").value("snapShare", 0.7);
+        }
+        const Json gas = j.value("groupAgeShift", Json::object());
+        for (auto it = gas.begin(); it != gas.end(); ++it) g.groupAgeShift[it.key()] = it.value().get<double>();
         g.physicalPerTalent = j.at("physicalPerTalent"); g.physicalSd = j.at("physicalSd");
         g.relevantSd = j.at("relevantSd"); g.irrelevantMean = j.at("irrelevantMean"); g.irrelevantSd = j.at("irrelevantSd");
         g.mentalBase = j.at("mentalBase"); g.mentalPerTalent = j.at("mentalPerTalent"); g.mentalSd = j.at("mentalSd");
@@ -444,9 +455,17 @@ std::vector<Player> PlayerGenerator::roster(const std::string& teamId, double q,
             const bool backup = !starter && i < starters * 2;
             s.targetOverall = starter ? rng.gauss(G_.starterMean + q, G_.starterSd) : backup ? rng.gauss(G_.backupMean + q * 0.5, G_.backupSd) : rng.gauss(G_.depthMean, G_.depthSd);
             s.targetOverall = clampd(s.targetOverall, 40, 94);
-            const double* a = starter ? G_.starterAge : G_.backupAge;
-            s.age = clampi(roundi(rng.triangular(a[0], a[1], a[2])), 21, 40);
-            if (g == "ST") s.age = clampi(s.age + rng.range(0, 4), 21, 42);
+            if (!G_.rosterAgeShares.empty()) {
+                std::vector<double> wts;
+                for (const auto& [a, sh] : G_.rosterAgeShares) wts.push_back(sh);
+                const int base = G_.rosterAgeShares[static_cast<std::size_t>(rng.weighted(wts))].first;
+                const double shift = (starter ? G_.starterAgeShift : backup ? 0.0 : G_.depthAgeShift) + (G_.groupAgeShift.count(g) ? G_.groupAgeShift.at(g) : 0.0);
+                s.age = clampi(roundi(base + shift + rng.gauss(0, 0.4)), 21, g == "ST" ? 43 : 40);
+            } else {
+                const double* a = starter ? G_.starterAge : G_.backupAge;
+                s.age = clampi(roundi(rng.triangular(a[0], a[1], a[2])), 21, 40);
+                if (g == "ST") s.age = clampi(s.age + rng.range(0, 4), 21, 42);
+            }
             s.status = Status::Roster;
             s.teamId = teamId;
             s.season = season;

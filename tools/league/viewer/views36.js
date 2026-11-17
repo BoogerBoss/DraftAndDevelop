@@ -439,7 +439,7 @@
     const inv = X.invariants;
     view.append(h("p", { class: inv.daysWithViolation ? "error" : "note" }, `Daily legality: ${inv.daysChecked} days checked, ${inv.daysWithViolation} with a roster or cap violation.`));
     const verdictCell = (c) => h("span", { style: c.verdict === "ok" ? "" : c.verdict === "FAIL" ? "color:var(--bad);font-weight:600" : "color:var(--warn)" }, c.verdict);
-    view.append(wide("Sanity checks (after the first 3 seasons)", UI.table([
+    view.append(wide("Sanity checks (the last 5 seasons, with trends)", UI.table([
       { label: "Area", get: (c) => c.group }, { label: "Check", get: (c) => c.check }, { label: "Value", get: (c) => c.value, num: true },
       { label: "Target", get: (c) => c.target }, { label: "Verdict", get: verdictCell }], X.checks)));
     if (!S.length) return;
@@ -474,6 +474,30 @@
       { label: "Position", get: (e) => e[0] }, { label: "Signings", get: (e) => e[1].n, num: true },
       { label: "Top-5 mean %", get: (e) => e[1].top5Pct, num: true }, { label: "Median %", get: (e) => e[1].medianPct, num: true }],
       Object.entries(snap.faPrices).sort((a, b) => b[1].top5Pct - a[1].top5Pct))));
+  };
+  // ---------------------------------------------------------------- Talent flow (MG24T)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["talentflow", "Talent flow"]);
+  VIEWS.talentflow = (view) => {
+    intro(view, "Talent flow", "Where does the league's talent come from and go? Each season the change in mean rostered overall, split into the development of the players who stayed (natural growth, invested growth, soft-ceiling overshoot, decline, the cliff, everything else), the rookies and others who came in, and the players who retired or left.");
+    if (!need(view, "franchise-soak")) return;
+    const S = DATA["franchise-soak"].seasons.filter((s) => s.talentFlow && s.talentFlow.perPlayer);
+    if (!S.length) { view.append(h("p", null, "Needs two or more seasons.")); return; }
+    const parts = [["natural", "Natural growth"], ["invested", "Invested growth"], ["softCeiling", "Soft-ceiling overshoot"], ["decline", "Decline"], ["cliff", "Cliff"],
+      ["stayersOther", "Stayers: other (injuries, in-season)"], ["rookiesIn", "Rookies in"], ["othersIn", "Others in"], ["retiredOut", "Retired out"], ["othersOut", "Others out"], ["sizeEffect", "Roster size"]];
+    view.append(card("Mean rostered overall at week 1", Charts.line([{ name: "Mean overall", points: DATA["franchise-soak"].seasons.map((s) => [s.season, s.meanOverall]), color: "var(--c1)", dots: true }], { xFmt: (x) => String(x) })));
+    view.append(wide("Change in mean overall, by source (points per rostered player)", UI.table([
+      { label: "Season", get: (s) => s.season }, { label: "Change", get: (s) => s.talentFlow.meanChange, num: true },
+      ...parts.map(([k, l]) => ({ label: l, get: (s) => s.talentFlow.perPlayer[k], num: true })),
+      { label: "Above potential (n, mean by)", get: (s) => `${s.talentFlow.abovePotential.n} (${s.talentFlow.abovePotential.meanBy})` }], S)));
+    const last = S.slice(-5);
+    const avg = (k) => last.reduce((a, s) => a + s.talentFlow.perPlayer[k], 0) / last.length;
+    view.append(card("Last 5 seasons, average per season", Charts.bar(parts.map(([k, l]) => ({ label: l, value: Math.round(avg(k) * 100) / 100 })), { labelW: 220, width: 560, rowH: 16 })));
+    view.append(wide("Who came and went (counts and mean overall)", UI.table([
+      { label: "Season", get: (s) => s.season }, { label: "Stayed", get: (s) => s.talentFlow.counts.stayed, num: true }, { label: "Stayers' change", get: (s) => s.talentFlow.means.stayersChange, num: true },
+      { label: "Rookies in", get: (s) => `${s.talentFlow.counts.rookiesIn} (${s.talentFlow.means.rookiesIn})` },
+      { label: "Others in", get: (s) => `${s.talentFlow.counts.othersIn} (${s.talentFlow.means.othersIn})` },
+      { label: "Retired out", get: (s) => `${s.talentFlow.counts.retiredOut} (${s.talentFlow.means.retiredOut})` },
+      { label: "Others out", get: (s) => `${s.talentFlow.counts.othersOut} (${s.talentFlow.means.othersOut})` }], S)));
   };
   // ---------------------------------------------------------------- Trades (MG22)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["trades", "Trades"]);

@@ -68,6 +68,9 @@
     "lowOverall": 58, "lowOverallMultiplier": 2.2,
     "highOverall": 80, "highOverallMultiplier": 0.5,
     "unsignedMultiplier": 2.5,
+    // MG24T: a player who has played in the league but sat unsigned a whole season leaves it at least
+    // this often (real careers end when nobody calls, mostly at 26-29).
+    "outOfLeagueSeason": 0.5,
     "maxAge": 44
   },
   // The guardrail checked by the stat-sanity tests: a 99-acceleration rookie is still >= 97 at 26.

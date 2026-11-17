@@ -18,7 +18,19 @@
   "talent": { "starterMean": 75, "starterSd": 5.5, "backupMean": 66, "backupSd": 5, "depthMean": 60, "depthSd": 4.5,
               "teamQualitySd": 2.6, "practiceSquadMean": 56, "practiceSquadSd": 4 },
   "practiceSquadSize": 16,
-  // Roster ages: triangular(min, max, mode) for starters and for everyone else.
+  // Roster ages (MG24T, Rob's mg23-tuning note): the generated league starts at the real age
+  // distribution so a young cohort doesn't age through the run as a wave. `rosterAgeShares` = share of
+  // a pre-draft 53-man roster by age (the draft then adds ~8 rookies a team; week-1 targets: mean
+  // ~26.4, 30+ ~17 %, 33+ 4-5 %); starters shift `starterShift` years older, depth players
+  // `depthShift`; groups shift by `groupAgeShift` (RBs young, QBs and specialists old). The triangles
+  // are kept for the practice squad. Veterans' ratings are then aged to match (franchise start).
+  "rosterAgeShares": [[21, 0.01], [22, 0.04], [23, 0.08], [24, 0.105], [25, 0.115], [26, 0.115], [27, 0.11], [28, 0.1], [29, 0.085],
+                      [30, 0.07], [31, 0.055], [32, 0.04], [33, 0.027], [34, 0.018], [35, 0.011], [36, 0.007], [37, 0.004], [38, 0.003], [39, 0.002]],
+  "rosterAgeShift": { "starter": 1.0, "depth": -1.0 },
+  "groupAgeShift": { "QB": 1.5, "RB": -1.2, "WR": -0.3, "CB": -0.6, "OL": 0.4, "ST": 3.5 },
+  // Veterans older than `fromAge` are generated at their current overall, then their ratings are aged:
+  // lifted by the model's decline since `fromAge` and run through those years (snap share as a regular).
+  "veteranPreAge": { "fromAge": 27, "snapShare": 0.7 },
   "starterAge": [22, 34, 26], "backupAge": [21, 32, 24], "practiceSquadAge": [21, 26, 23],
 
   // Rating generation around a target overall.

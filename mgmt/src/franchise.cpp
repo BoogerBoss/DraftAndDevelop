@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/generator.h"
 
 #include <algorithm>
 #include <cmath>
@@ -238,6 +239,14 @@ Player* cut_candidate(World& w, const std::string& team, const std::string& grou
 Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd(load_player_defs(d)), gen(load_generator_data(d, pd))
 {
     LeagueState st = generate_league(d, opt, pd, gen);
+    // MG24T: generated veterans' ratings already reflect their age (and their tracked peak is the prime)
+    std::map<std::string, int> primes;
+    if (gen.preAgeFrom > 0) {
+        const DevSettings dev = load_dev_settings(d, pd);
+        for (auto& p : st.players)
+            if (p.status != Status::DraftProspect && p.age > gen.preAgeFrom)
+                primes[p.id] = pre_age_veteran(pd, dev, p, gen.preAgeFrom, gen.preAgeSnapShare, st.seed ^ Rng::hash("preage/" + p.id));
+    }
     const StaffDefs sd = load_staff_defs(d);
     const FogSettings fog = load_fog_settings(d, pd);
     add_staff(st, sd, pd, gen, fog);
@@ -254,6 +263,10 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& t : W.L.teams) order.push_back(t.id);
     std::stable_sort(order.begin(), order.end(), [&](const std::string& a, const std::string& b) { return W.st.teamQuality[a] < W.st.teamQuality[b]; });
     W.lastDraftOrder = order;
+    for (const auto& [id, prime] : primes) { // the peak tracking starts at the prime he was aged from
+        PlayerFile& f = W.file(id);
+        if (const Player* p = W.player(id); p && prime > p->overall) { f.peakOverall = prime; f.peakAge = gen.preAgeFrom; }
+    }
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     begin_league_year(W, season);
     generate_initial_contracts(W);
@@ -287,8 +300,14 @@ void begin_league_year(World& w, int season)
             in.snapShare = l ? std::min(1.0, l->snaps / std::max(1.0, static_cast<double>(w.rules.leagueAndCap.seasonGames))) : (p.status == Status::DraftProspect ? 0.7 : 0.0);
             in.outOfLeague = p.status == Status::FreeAgent;
             in.randomness = w.rules.sliders.developmentRandomness;
-            develop_one_year(w.pd, w.dev, p, in, r);
-            if (p.status != Status::DraftProspect && r.chance(retirement_chance(w.pd, w.dev, p, p.status == Status::FreeAgent))) {
+            const DevYear dy = develop_one_year(w.pd, w.dev, p, in, r);
+            if (!p.teamId.empty()) {
+                auto& parts = w.devParts[p.id];
+                parts[0] += dy.natural; parts[1] += dy.invested; parts[2] += dy.soft; parts[3] += dy.decline; parts[4] += dy.cliff;
+            }
+            double retireChance = p.status == Status::DraftProspect ? 0.0 : retirement_chance(w.pd, w.dev, p, p.status == Status::FreeAgent);
+            if (p.status == Status::FreeAgent && !l && !f.seasons.empty()) retireChance = std::max(retireChance, w.dev.retireOutOfLeague);
+            if (p.status != Status::DraftProspect && r.chance(retireChance)) {
                 retiring.push_back(p.id); // leaves once the new league year's books are open
                 keep.push_back(std::move(p));
                 continue;
@@ -393,6 +412,30 @@ int ai_position_moves(World& w)
 void ai_offseason_fill(World& w)
 {
     const int target = std::min(w.policy.offseasonFillTo, w.rules.roster.offseasonRosterSize);
+    // the undrafted pool beyond the class (MG24T): fringe young players
+    if (w.policy.udfaPoolPerTeam > 0) {
+        PlayerGenerator pg(w.pd, w.gen);
+        pg.next_id = w.st.nextPlayerId;
+        Rng r(w.seed ^ Rng::hash("udfa-pool/" + std::to_string(w.year.season)));
+        std::vector<std::string> groups;
+        std::vector<double> shares;
+        for (const auto& [g, s] : w.gen.classGroupShares) { groups.push_back(g); shares.push_back(s); }
+        const int n = w.policy.udfaPoolPerTeam * w.L.team_count();
+        for (int i = 0; i < n && !groups.empty(); ++i) {
+            PlayerSpec s;
+            s.group = groups[static_cast<std::size_t>(r.weighted(shares))];
+            s.role = s.group == "ST" ? r.pick(w.gen.specialistRoles) : w.gen.depthRoles.at(s.group).front();
+            s.targetOverall = std::clamp(r.gauss(w.policy.udfaPoolMean, w.policy.udfaPoolSd), 40.0, 66.0);
+            s.age = r.range(22, 23);
+            s.status = Status::DraftProspect;
+            s.season = w.year.season;
+            Player p = pg.make(s, r);
+            p.classYear = w.year.season;
+            w.st.players.push_back(std::move(p));
+        }
+        w.st.nextPlayerId = pg.next_id;
+        w.reindex();
+    }
     // undrafted free agents: teams take turns in draft order
     for (int round = 0; round < 40; ++round) {
         bool any = false;

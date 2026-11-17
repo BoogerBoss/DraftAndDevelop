@@ -31,6 +31,7 @@ Money cap_limit(const World& w, const std::string& team, int season); // cap + r
 Money cap_room(const World& w, const std::string& team, int season);
 bool top51_now(const World& w);
 int cap_season(const World& w); // the league year the cap books are in today
+Money release_saving(const World& w, const std::string& playerId); // cap hit this season less the dead money a release now creates
 
 // --- building contracts (pure: nothing changes until sign / attach)
 struct ContractTerms {

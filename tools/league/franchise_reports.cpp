@@ -358,8 +358,8 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
     std::ostringstream md;
     md << fheader(w, run, "League health over the run (soak)");
     md << "_MG23 (Topic 3 soak). One snapshot per season at week 1; churn and free-agent prices count everything since the "
-          "previous snapshot. Targets: docs/research/position-aging.md section 3 and HANDOFF section 9. Checks skip the first 3 "
-          "seasons (the generated league still shows). ok = inside the target; watch = outside it; FAIL = past the fail line._\n\n";
+          "previous snapshot. Targets: docs/research/position-aging.md section 3 and HANDOFF section 9. Checks read the last 5 seasons with trend checks (MG24T) "
+          "(equilibrium). ok = inside the target; watch = outside it; FAIL = past the fail line._\n\n";
     md << "Daily legality: " << w.invariantDays << " days checked, " << w.invariantViolations << " with a roster or cap violation.\n\n";
     for (const auto& s : w.invariantSamples) md << "- " << s << "\n";
     md << "## Sanity checks\n\n| Area | Check | Value | Target | Verdict |\n|---|---|---|---|---|\n";
@@ -382,6 +382,19 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
            << c.at("overCap").get<int>() << " | " << ch.at("sign").get<int>() << " | " << ch.at("trades").get<int>() << " | "
            << ch.at("holdout").get<int>() + ch.at("hold_in").get<int>() << " | " << r.at("n").get<int>() << " (" << r.at("medianAge").get<double>() << ", "
            << r.at("medianCareer").get<double>() << ") |\n";
+    }
+    md << "\n## Talent flow (MG24T)\n\nChange in mean rostered overall since the previous snapshot, per rostered player: the "
+          "players who stayed (natural growth, invested growth, soft-ceiling overshoot, decline, cliff, other) and the "
+          "players in and out.\n\n| Season | Change | Natural | Invested | Soft ceiling | Decline | Cliff | Stayers other | Rookies in | "
+          "Others in | Retired out | Others out | Size | Above potential |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+    for (const auto& s : w.seasonSnapshots) {
+        const auto& f = s.at("talentFlow");
+        if (!f.contains("perPlayer")) continue;
+        const auto& pp = f.at("perPlayer");
+        md << "| " << s.at("season").get<int>() << " | " << f.at("meanChange").get<double>();
+        for (const char* k : {"natural", "invested", "softCeiling", "decline", "cliff", "stayersOther", "rookiesIn", "othersIn", "retiredOut", "othersOut", "sizeEffect"})
+            md << " | " << pp.at(k).get<double>();
+        md << " | " << f.at("abovePotential").at("n").get<int>() << " (" << f.at("abovePotential").at("meanBy").get<double>() << ") |\n";
     }
     if (!w.seasonSnapshots.empty()) {
         const auto& last = w.seasonSnapshots.back();

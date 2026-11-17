@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-TABS = ["league", "schedule", "season", "team", "player", "draft", "fog", "development", "staff", "moves", "depth", "cap", "draftroom", "frontoffice", "draftvalue", "freeagency", "gameplan", "health", "trades", "charts"]
+TABS = ["league", "schedule", "season", "team", "player", "draft", "fog", "development", "staff", "moves", "depth", "cap", "draftroom", "frontoffice", "draftvalue", "freeagency", "gameplan", "health", "talentflow", "trades", "charts"]
 EDGE_PATHS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
               r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"]
 EXTERNAL = re.compile(r"""(?:\b(?:src|href)\s*=\s*["']\s*(?:https?:)?//)|(?:url\(\s*["']?\s*(?:https?:)?//)|(?:@import\s+["']?(?:https?:)?//)""", re.I)

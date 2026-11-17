@@ -1,33 +1,33 @@
 team,conference,division,div_rank,w,l,t,pf,pa,div_record,seed,seed_reason,strength
-NY,EAST,E-ATL,4,6,10,0,313,402,3-3,,"",-2.0
-BOS,EAST,E-ATL,1,7,9,0,343,382,4-2,4,"Won the Atlantic division (7-9); finished ahead of Philadelphia Founders (same record) on division record",3.4
-PHI,EAST,E-ATL,2,7,9,0,306,319,2-4,,"",-0.5
-TOR,EAST,E-ATL,3,6,10,0,371,346,3-3,,"",-4.5
-DC,EAST,E-CAP,4,7,9,0,319,321,2-4,,"",1.9
-BAL,EAST,E-CAP,3,8,8,0,306,301,4-2,,"",2.4
-PIT,EAST,E-CAP,1,9,7,0,365,340,3-3,3,"Won the Capital division (9-7); finished ahead of Cleveland Iron (same record) on head-to-head record",0.8
-CLE,EAST,E-CAP,2,9,7,0,336,296,3-3,5,"Wild card (9-7) · won a tie with Nashville Troubadours on strength of victory",1.1
-MIA,EAST,E-SOU,3,7,9,0,339,347,2-4,,"",2.2
-ATL,EAST,E-SOU,1,10,6,0,357,354,5-1,1,"Won the South division (10-6)",6.6
-CAR,EAST,E-SOU,4,3,13,0,279,424,1-5,,"",-5.1
-NSH,EAST,E-SOU,2,9,7,0,320,289,4-2,6,"Wild card (9-7)",0.8
-LON,EAST,E-EUR,2,8,8,0,366,396,3-3,,"",-0.7
-MUN,EAST,E-EUR,4,6,10,0,294,413,3-3,,"",0.0
-PAR,EAST,E-EUR,3,8,8,0,306,330,2-4,,"",1.2
-MAD,EAST,E-EUR,1,9,7,0,433,364,4-2,2,"Won the Europe division (9-7) · seeded ahead of Pittsburgh Forge (same record) on conference record",-0.7
-CHI,WEST,W-NOR,4,6,10,0,301,374,2-4,,"",-0.6
-DET,WEST,W-NOR,3,11,5,0,371,309,3-3,6,"Wild card (11-5)",-2.4
-MIN,WEST,W-NOR,1,12,4,0,428,339,3-3,1,"Won the North division (12-4)",0.6
-CIN,WEST,W-NOR,2,11,5,0,425,294,4-2,5,"Wild card (11-5) · finished above Detroit Chrome in the division",1.3
-KC,WEST,W-FRO,3,7,9,0,336,329,4-2,,"",1.0
-STL,WEST,W-FRO,4,6,10,0,350,340,1-5,,"",0.7
-DEN,WEST,W-FRO,2,8,8,0,351,330,3-3,,"",-0.1
-LV,WEST,W-FRO,1,10,6,0,446,412,4-2,3,"Won the Frontier division (10-6)",4.8
-DAL,WEST,W-GUL,3,7,9,0,416,418,2-4,,"",2.3
-HOU,WEST,W-GUL,4,6,10,0,282,371,3-3,,"",-1.1
-NO,WEST,W-GUL,1,9,7,0,312,269,2-4,4,"Won the Gulf division (9-7)",0.4
-MEX,WEST,W-GUL,2,8,8,0,291,304,5-1,,"",3.4
-LA,WEST,W-PAC,3,9,7,0,435,366,2-4,,"",-0.8
-BAY,WEST,W-PAC,2,9,7,0,355,380,3-3,,"",-4.2
-SEA,WEST,W-PAC,1,10,6,0,361,294,5-1,2,"Won the Pacific division (10-6) · seeded ahead of Las Vegas Neon (same record) on strength of victory",1.8
-VAN,WEST,W-PAC,4,8,8,0,356,416,2-4,,"",1.4
+NY,EAST,E-ATL,4,6,10,0,313,400,3-3,,"",-2.4
+BOS,EAST,E-ATL,1,7,9,0,343,375,4-2,4,"Won the Atlantic division (7-9); finished ahead of Toronto Voyageurs and Philadelphia Founders (same record) on head-to-head record",4.0
+PHI,EAST,E-ATL,3,7,9,0,321,310,2-4,,"",0.0
+TOR,EAST,E-ATL,2,7,9,0,371,342,3-3,,"",-3.6
+DC,EAST,E-CAP,4,6,10,0,309,321,2-4,,"",0.2
+BAL,EAST,E-CAP,3,8,8,0,302,294,4-2,,"",1.4
+PIT,EAST,E-CAP,1,9,7,0,365,340,3-3,3,"Won the Capital division (9-7); finished ahead of Cleveland Iron (same record) on head-to-head record",0.9
+CLE,EAST,E-CAP,2,9,7,0,324,303,3-3,5,"Wild card (9-7) · won a tie with Nashville Troubadours on strength of victory",-1.2
+MIA,EAST,E-SOU,3,7,9,0,342,341,2-4,,"",4.4
+ATL,EAST,E-SOU,1,10,6,0,348,359,5-1,1,"Won the South division (10-6)",4.2
+CAR,EAST,E-SOU,4,3,13,0,285,425,1-5,,"",-4.1
+NSH,EAST,E-SOU,2,9,7,0,320,289,4-2,6,"Wild card (9-7)",0.6
+LON,EAST,E-EUR,2,8,8,0,370,388,3-3,,"",0.0
+MUN,EAST,E-EUR,4,6,10,0,295,403,3-3,,"",0.5
+PAR,EAST,E-EUR,3,8,8,0,300,335,2-4,,"",1.0
+MAD,EAST,E-EUR,1,9,7,0,433,367,4-2,2,"Won the Europe division (9-7) · seeded ahead of Pittsburgh Forge (same record) on conference record",0.0
+CHI,WEST,W-NOR,4,6,10,0,301,381,2-4,,"",1.2
+DET,WEST,W-NOR,1,12,4,0,381,303,4-2,1,"Won the North division (12-4)",-1.7
+MIN,WEST,W-NOR,3,9,7,0,415,362,2-4,,"",-0.5
+CIN,WEST,W-NOR,2,11,5,0,424,287,4-2,5,"Wild card (11-5)",-0.2
+KC,WEST,W-FRO,2,8,8,0,339,322,4-2,,"",2.2
+STL,WEST,W-FRO,4,7,9,0,348,339,1-5,,"",0.6
+DEN,WEST,W-FRO,3,8,8,0,358,326,3-3,,"",1.8
+LV,WEST,W-FRO,1,10,6,0,446,412,4-2,3,"Won the Frontier division (10-6)",5.6
+DAL,WEST,W-GUL,3,7,9,0,416,418,2-4,,"",2.6
+HOU,WEST,W-GUL,4,6,10,0,278,363,3-3,,"",0.8
+NO,WEST,W-GUL,1,9,7,0,312,269,2-4,4,"Won the Gulf division (9-7)",2.3
+MEX,WEST,W-GUL,2,8,8,0,287,304,5-1,,"",3.5
+LA,WEST,W-PAC,3,9,7,0,431,377,2-4,,"",-1.3
+BAY,WEST,W-PAC,2,9,7,0,351,380,3-3,6,"Wild card (9-7) · won a tie with Minneapolis Pines on conference record · finished above Los Angeles Comets in the division",-6.0
+SEA,WEST,W-PAC,1,10,6,0,361,294,5-1,2,"Won the Pacific division (10-6) · seeded ahead of Las Vegas Neon (same record) on strength of victory",3.1
+VAN,WEST,W-PAC,4,8,8,0,356,416,2-4,,"",3.2

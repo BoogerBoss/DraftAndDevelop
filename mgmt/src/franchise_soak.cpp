@@ -179,15 +179,73 @@ void take_season_snapshot(World& w)
     for (const auto& r : w.retirements)
         if (r.season == season && r.careerSeasons > 0) { retAge.push_back(r.age); career.push_back(r.careerSeasons); }
     s["retired"] = {{"n", retAge.size()}, {"medianAge", r2(median(retAge))}, {"medianCareer", r2(median(career))}, {"meanCareer", r2(mean(career))}};
+    // talent flow since the last snapshot (MG24T): the change in total rostered overall split into the
+    // players who stayed (their development parts and everything else: injuries, in-season changes) and
+    // the players who came in and went out; per rostered player, so the parts add up to the mean's change
+    {
+        std::map<std::string, int> now;
+        for (const auto& t : w.L.teams)
+            for (const Player* p : w.on_team(t.id, Status::Roster)) now[p->id] = p->overall;
+        Json flow;
+        if (!w.lastSnapRoster.empty()) {
+            double stayDelta = 0, inRookie = 0, inOther = 0, outRetired = 0, outOther = 0;
+            int nStay = 0, nInRookie = 0, nInOther = 0, nOutRetired = 0, nOutOther = 0;
+            std::array<double, 5> parts{};
+            std::set<std::string> retiredNow;
+            for (const auto& r : w.retirements)
+                if (r.season == season) retiredNow.insert(r.playerId);
+            for (const auto& [id, ovr] : now) {
+                auto prev = w.lastSnapRoster.find(id);
+                if (prev != w.lastSnapRoster.end()) {
+                    stayDelta += ovr - prev->second;
+                    ++nStay;
+                    if (auto dp = w.devParts.find(id); dp != w.devParts.end())
+                        for (std::size_t k = 0; k < 5; ++k) parts[k] += dp->second[k];
+                } else {
+                    const Player* p = w.player(id);
+                    if (p && p->yearsPro == 0) { inRookie += ovr; ++nInRookie; }
+                    else { inOther += ovr; ++nInOther; }
+                }
+            }
+            for (const auto& [id, ovr] : w.lastSnapRoster)
+                if (!now.count(id)) {
+                    if (retiredNow.count(id)) { outRetired += ovr; ++nOutRetired; }
+                    else { outOther += ovr; ++nOutOther; }
+                }
+            double prevSum = 0, nowSum = 0;
+            for (const auto& [id, o] : w.lastSnapRoster) prevSum += o;
+            for (const auto& [id, o] : now) nowSum += o;
+            const double N = std::max<double>(1.0, static_cast<double>(now.size()));
+            const double devSum = parts[0] + parts[1] + parts[2] - parts[3] - parts[4];
+            flow["meanChange"] = r2(nowSum / N - prevSum / std::max<double>(1.0, static_cast<double>(w.lastSnapRoster.size())));
+            flow["perPlayer"] = {{"natural", r2(parts[0] / N)}, {"invested", r2(parts[1] / N)}, {"softCeiling", r2(parts[2] / N)},
+                                 {"decline", r2(-parts[3] / N)}, {"cliff", r2(-parts[4] / N)}, {"stayersOther", r2((stayDelta - devSum) / N)},
+                                 {"rookiesIn", r2(inRookie / N)}, {"othersIn", r2(inOther / N)}, {"retiredOut", r2(-outRetired / N)}, {"othersOut", r2(-outOther / N)},
+                                 {"sizeEffect", r2(prevSum / N - prevSum / std::max<double>(1.0, static_cast<double>(w.lastSnapRoster.size())))}};
+            flow["counts"] = {{"stayed", nStay}, {"rookiesIn", nInRookie}, {"othersIn", nInOther}, {"retiredOut", nOutRetired}, {"othersOut", nOutOther}};
+            flow["means"] = {{"rookiesIn", r2(nInRookie ? inRookie / nInRookie : 0)}, {"othersIn", r2(nInOther ? inOther / nInOther : 0)},
+                             {"retiredOut", r2(nOutRetired ? outRetired / nOutRetired : 0)}, {"othersOut", r2(nOutOther ? outOther / nOutOther : 0)},
+                             {"stayersChange", r2(nStay ? stayDelta / nStay : 0)}};
+        }
+        // the soft ceiling's overshoot now: rostered players above their potential
+        int over = 0;
+        double overBy = 0;
+        for (const auto& [id, ovr] : now)
+            if (const Player* p = w.player(id); p && ovr > p->potential(w.pd)) { ++over; overBy += ovr - p->potential(w.pd); }
+        flow["abovePotential"] = {{"n", over}, {"meanBy", r2(over ? overBy / over : 0)}};
+        s["talentFlow"] = flow;
+        w.lastSnapRoster = now;
+        w.devParts.clear();
+    }
     w.seasonSnapshots.push_back(s);
 }
 
-std::vector<SoakCheck> franchise_sanity(const World& w, int warmup)
+std::vector<SoakCheck> franchise_sanity(const World& w, int window)
 {
     std::vector<SoakCheck> out;
     std::vector<const Json*> snaps;
     for (const auto& s : w.seasonSnapshots) snaps.push_back(&s);
-    if (static_cast<int>(snaps.size()) > warmup) snaps.erase(snaps.begin(), snaps.begin() + warmup);
+    if (window > 0 && static_cast<int>(snaps.size()) > window) snaps.erase(snaps.begin(), snaps.end() - window);
     if (snaps.empty()) return out;
     auto avg = [&](auto get) {
         std::vector<double> v;
@@ -253,6 +311,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int warmup)
     add("churn", "Holdouts and hold-ins a year", avg([](const Json& s) { return s.at("churn").at("holdout").get<double>() + s.at("churn").at("hold_in").get<double>(); }), 1, 8);
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);
     add("health", "Rostered players rated 90+", avg([](const Json& s) { return s.at("n90").get<double>(); }), 20, 80);
+    // equilibrium: the trend over the window (least-squares slope a season)
+    auto slope = [&](auto get) {
+        const double n = static_cast<double>(snaps.size());
+        if (n < 3) return 0.0;
+        double sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (std::size_t i = 0; i < snaps.size(); ++i) {
+            const double x = static_cast<double>(i), y = get(*snaps[i]);
+            sx += x; sy += y; sxx += x * x; sxy += x * y;
+        }
+        return (n * sxy - sx * sy) / std::max(1e-9, n * sxx - sx * sx);
+    };
+    add("trend", "Mean age change a season", slope([&](const Json& s) { return A(s, "mean"); }), -0.1, 0.1, -0.3, 0.3);
+    add("trend", "Share 33+ change a season (points)", slope([&](const Json& s) { return A(s, "share33"); }), -0.4, 0.4);
+    add("trend", "Mean overall change a season", slope([](const Json& s) { return s.at("meanOverall").get<double>(); }), -0.1, 0.1, -0.4, 0.4);
     // invariants: every day legal
     add("invariants", "Days checked with a roster or cap violation", static_cast<double>(w.invariantViolations), 0, 0, -1e18, 0);
     return out;

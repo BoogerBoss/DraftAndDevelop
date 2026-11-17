@@ -7,7 +7,9 @@
   "depth": 3,
   // Players of these groups can fill a slot of the role after every fit player of the role's own group
   // (MG22A: a team whose only fullback is hurt or retired plays a TE or RB there; a third TE can be a FB or WR).
-  "fallbackGroups": { "Fullback": ["TE", "RB"], "LS": ["OL", "TE"], "Inline": ["FB", "OL"], "Flex": ["FB", "WR"] },
+  "fallbackGroups": { "Fullback": ["TE", "RB"], "LS": ["OL", "TE"], "Inline": ["FB", "OL"], "Flex": ["FB", "WR"],
+                      "Single high": ["CB", "LB"], "Two high": ["CB", "LB"], "Box": ["LB", "CB"], "Big nickel": ["CB", "LB"],
+                      "Outside": ["S"], "Nickel": ["S"], "MIKE": ["S", "Edge"], "WILL": ["S", "Edge"], "SAM": ["Edge", "S"], "Sub linebacker": ["S"] },
   "packages": [
     { "id": "base_off",  "label": "Base (11 personnel)",  "side": "offence", "share": 0.58, "slots": [
       ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["WR1", "Boundary"], ["WR2", "Boundary"], ["SLOT", "Slot"], ["RB", "HB"], ["TE", "Inline"] ] },

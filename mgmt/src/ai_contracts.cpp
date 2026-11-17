@@ -14,22 +14,6 @@ namespace {
 
 std::string pos_key(const Player& p) { return p.group == "ST" ? p.position : p.group; }
 
-// What releasing `id` today would save this season (cap hit minus the dead money it creates now).
-Money release_saving(const World& w, const std::string& id)
-{
-    auto it = w.contracts.find(id);
-    if (it == w.contracts.end()) return 0;
-    const Contract& c = it->second;
-    const int s = cap_season(w);
-    Money hit = cap_hit(w, c, s), dead = 0;
-    const bool afterJune1 = w.today >= day_number(s, 6, 1);
-    if (w.rules.leagueAndCap.capModel == CapModel::Full)
-        for (const auto& y : c.years) {
-            if (y.season < s) continue;
-            if (y.season == s || !afterJune1) dead += y.proration + (y.guarantee == Guarantee::Full ? y.guaranteed : 0);
-        }
-    return hit - dead;
-}
 
 } // namespace
 

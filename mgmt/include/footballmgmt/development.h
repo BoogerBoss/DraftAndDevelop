@@ -30,6 +30,7 @@ struct DevSettings {
     std::vector<std::pair<int, double>> retirementByYears;   // years past regression -> chance
     double retireLowOverall = 58, retireLowMult = 2.2, retireHighOverall = 80, retireHighMult = 0.5, retireUnsignedMult = 2.5;
     int retireMaxAge = 44;
+    double retireOutOfLeague = 0; // MG24T: a player who has played but sat unsigned all season leaves the league
     std::string guardrailRating = "acceleration";
     int guardrailStart = 99, guardrailStartAge = 21, guardrailCheckAge = 26, guardrailMin = 97;
 };
@@ -49,6 +50,8 @@ struct DevInputs {
 struct DevYear {
     int overallBefore = 0, overallAfter = 0;
     std::array<double, 3> areaBefore{}, areaAfter{};
+    // MG24T talent flow: the year's parts in approximate overall points (area amounts x his role's area weights)
+    double natural = 0, invested = 0, soft = 0, decline = 0, cliff = 0;
 };
 
 // One offseason of development (does not change age; the caller ages the player afterwards).
@@ -57,6 +60,10 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
 // Injury regression hook (design 2b): permanent loss on the ratings of a body part.
 // severity 1-99. Returns the total rating points lost.
 double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::string& bodyPart, int severity);
+// MG24T: a generated veteran's ratings already reflect his age. Lifts his ratings by the decline the
+// development model gives from `fromAge` to his age, then runs those years, so he keeps about the same
+// overall with an aged shape (physical down, technical / mental held). Returns the overall at fromAge.
+int pre_age_veteran(const PlayerDefs& d, const DevSettings& s, Player& p, int fromAge, double snapShare, std::uint64_t seed);
 
 // Chance this player retires this offseason (design #13, D5: age, decline, being unsigned, ...).
 double retirement_chance(const PlayerDefs& d, const DevSettings& s, const Player& p, bool unsigned_);

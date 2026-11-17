@@ -10,7 +10,14 @@
   // (first season only; `udfaKeep` for its undrafted signings). Was headroom 0.5, agePenalty 1.1 from 28.
   "value": { "headroom": 1.0, "agePenalty": 2.2, "ageFrom": 27, "valueNoiseSd": 1.5,
              "ageFromByGroup": { "QB": 31, "ST": 34 },
-             "rookieKeepByRound": [14, 11, 9, 7, 6, 5, 4], "udfaKeep": 3 },
+             "rookieKeepByRound": [14, 11, 9, 7, 6, 5, 4], "udfaKeep": 3,
+             // MG24T (Rob's mg23-tuning note): value for money. Keeping a player costs what cutting him would
+             // save (cap hit less the dead money) beyond a minimum-salary replacement: value -= perMillion x
+             // that excess in $M, x (1 + ruthless x (scale - 10) - winNow x (scale - 10)) from the GM's
+             // philosophy (ruthless GMs cut sooner; win-now GMs pay for veterans), x how tight the cap is:
+             // 1 with no room, falling to `minTight` once cap room reaches `freeRoomShare` of the cap
+             // (money a team can't use elsewhere is cheap).
+             "cost": { "perMillion": 0.35, "ruthless": 0.04, "winNow": 0.03, "freeRoomShare": 0.1, "minTight": 0.1 } },
 
   // The 53: how many per position group (the generator's roster shape) and the minimum the AI keeps.
   "minimumByGroup": { "QB": 2, "RB": 3, "FB": 1, "WR": 5, "TE": 3, "OL": 8, "DL": 5, "Edge": 3, "LB": 4, "CB": 5, "S": 4, "ST": 3 },
@@ -35,6 +42,10 @@
   "futuresPerTeam": 10,
   // Offseason roster: fill to this many after the draft (rules cap: offseasonRosterSize).
   "offseasonFillTo": 90,
+  // MG24T: the undrafted pool beyond the draft class. Each spring, before undrafted free agency, this
+  // many fringe young players per team join the pool (the draft class alone left too few young free
+  // agents for the practice squads once rosters had real ages): ages 22-23, overall around `mean`.
+  "udfaPool": { "perTeam": 6, "mean": 50, "sd": 4 },
   // Free agents a team keeps an eye on when it needs a body in season (best available by value).
   "inSeasonSignMinimumValue": 52,
 

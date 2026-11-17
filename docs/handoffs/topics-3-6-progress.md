@@ -218,3 +218,20 @@ MG23 commit: `e67b46c`.
   **Game plan**; the Depth chart tab shows each team's own packages. Sim notes §3.1–3.2.
 - Tests: 149 doctest cases (`test_schemes.cpp`, 5); CTest 6 checks.
 - Next: MG24T league age and talent flow (Rob, main 5c677ff `mg23-tuning.md`), then MG25.
+
+MG24 commit: `fda7bf5`.
+
+### MG24T — League age and talent flow ✅ (Rob, main 5c677ff `mg23-tuning.md`)
+- Starting league at real ages with pre-aged veterans (`generator.json` `rosterAgeShares`, `veteranPreAge`;
+  `pre_age_veteran()`); value for money in roster decisions (`policy.json` `value.cost`, `World::cap_tightness`);
+  talent flow per season (`DevYear` parts, snapshot `talentFlow`, viewer tab **Talent flow**, soak.md table);
+  checks read the last 5 seasons with trend checks.
+- Also: a young undrafted pool each spring (#107), the practice-squad international-slot bug (#108), players
+  unsigned a whole season leave the league (#109), wider depth fallbacks (#111).
+- Done-when run (seed 2027, 20 seasons, last 5): mean age 26.29, 30+ 15.6 %, 33+ 4.3 %, 35+ 1.5 %, median
+  retirement 29, median career 4, mean overall 69.9; trends: age +0.06, 33+ +0.39 pts, overall +0.11 (watch);
+  0 violations in 7,305 days. Saved as `docs/reports/franchise/soak-20-seasons.md`. Watch: oldest active 39.6,
+  40+ 0.8, LS mean age 27.2, cap use 52 % (#110: the market, Rob's call). Default 10-season run: 0 FAIL.
+- Tests: 151 doctest cases (`test_talent_flow.cpp`).
+- Next: MG24M trades, holdouts, FA price report, veteran ask anchoring, class-strength pick values
+  (Rob, main `mg23-market-changes.md` 5bd821c / 509980c / 349d891), then MG25.
