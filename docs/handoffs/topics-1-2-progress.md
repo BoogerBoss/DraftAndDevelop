@@ -70,3 +70,16 @@ downloads doctest and raylib itself.)
   `sim_to_next_decision` (with optional custom decision rule and per-stop callback), labels.
 - Tests: 36 cases, all pass.
 - Next: MG7 season runner with placeholder results + first season report.
+
+### MG7 — Season runner ✅
+- `data/league/placeholder-results.json`; `SeasonRunner` drives the calendar (schedule at the start of
+  the regular season, a week of games per stop, standings after the last week, bracket at the playoffs,
+  `onStop` hook for later systems), `play_full_season` one-call version, `season_hash`.
+- `league.exe --out <dir> --seed N --config default-32|stage4-8` writes `season.md` (standings with tie
+  notes, seeds and why, bracket, schedule rule check), `standings.csv`, `schedule.csv`.
+- Tests: 41 cases, all pass (runner = one-call version; stepping styles agree; score sanity; 3 seasons in
+  a row use last season's finish).
+- Fixed on the way: scripted edits through PowerShell 5.1 `Get-Content -Raw` had double-encoded a few
+  non-ASCII characters in `league.cpp`, `standings.cpp`, `test_standings.cpp`; repaired. Scripted edits
+  now use `[IO.File]::ReadAllText` (UTF-8).
+- Next: MG8 player model.

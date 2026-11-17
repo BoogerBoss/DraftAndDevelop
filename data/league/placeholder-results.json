@@ -1,0 +1,17 @@
+﻿{
+  // Placeholder game results (until the real 11v11 sim can play every game). A team's expected points
+  // come from the strength difference and the home edge (league/travel-tiers.json); scores are then
+  // built from touchdowns and field goals so they look like football scores.
+  "meanPoints": 22.0,
+  "pointsPerStrength": 0.55,        // expected points gained per point of strength difference
+  "touchdownShare": 0.72,           // share of expected points that come from touchdowns
+  "twoPointTryChance": 0.06,        // per touchdown: goes for two (else a kick)
+  "twoPointSuccess": 0.48,
+  "patSuccess": 0.95,
+  "safetyChancePerGame": 0.03,
+  "altitudeBonusPoints": 0.6,       // extra home edge at altitude (stadiums above altitudeThresholdM)
+  "altitudeThresholdM": 1500,
+  "overtimeChance": 1.0,            // a regular-season game tied after 60 minutes goes to overtime...
+  "overtimeTieChance": 0.12,        // ...and stays tied this often (when ties are allowed)
+  "placeholderStrengthSd": 3.5      // spread of team strength when no rosters exist yet
+}

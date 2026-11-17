@@ -62,7 +62,7 @@ TEST_CASE("standings: 2-team division tie goes to head-to-head")
     CHECK(S.of("NY").divRankReason.find("head-to-head") != std::string::npos);
 }
 
-TEST_CASE("standings: 3-way division tie Ã¢â‚¬â€ head-to-head picks the winner, then the two left start over")
+TEST_CASE("standings: 3-way division tie — head-to-head picks the winner, then the two left start over")
 {
     const League L = test_league();
     const Tiebreakers tb = load_tiebreakers(DataDir());
