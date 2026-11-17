@@ -1,0 +1,109 @@
+// Runs and whole games: the handoff and run blocking, downs, scoring, the clock.
+#include <doctest/doctest.h>
+
+#include "footballsim/game.h"
+#include "footballsim/passplay.h"
+
+using namespace fsim;
+
+TEST_CASE("a designed run: the back gets the handoff and it's reported as a run")
+{
+    for (int k = 0; k < static_cast<int>(run_book().size()); ++k) {
+        PassSetup s;
+        s.run = k;
+        s.full_line = true;
+        s.seed = 300 + std::uint64_t(k);
+        PassPlay p(s);
+        const PassReport r = p.run();
+        CAPTURE(run_book()[std::size_t(k)].name);
+        CHECK(r.outcome == PassOutcome::Run);
+        CHECK(r.run);
+        CHECK(r.target == 4);
+        CHECK(r.time_to_throw < 1.0); // the handoff happens early
+        CHECK(r.contact_yards > -20);
+    }
+}
+
+TEST_CASE("runs gain yards on average and the line matters")
+{
+    auto ypc = [](int line_rating, int dl_rating) {
+        double yards = 0;
+        int n = 0;
+        for (int i = 0; i < 200; ++i) {
+            PassSetup s;
+            s.run = i % static_cast<int>(run_book().size());
+            s.coverage = static_cast<Coverage>((i / 5) % kCoverageCount);
+            s.full_line = true;
+            s.seed = 5100 + std::uint64_t(i);
+            for (auto& l : s.line) {
+                l.strength = line_rating;
+                l.technique = line_rating;
+            }
+            for (auto& l : s.rush) {
+                l.strength = dl_rating;
+                l.technique = dl_rating;
+            }
+            yards += PassPlay(s).run().yards;
+            ++n;
+        }
+        return yards / n;
+    };
+    const double even = ypc(75, 75);
+    const double good_line = ypc(92, 60);
+    const double bad_line = ypc(60, 92);
+    MESSAGE("yards per carry: even " << even << ", good line " << good_line << ", bad line " << bad_line);
+    CHECK(even > 1.5);
+    CHECK(good_line > bad_line + 0.5);
+}
+
+TEST_CASE("a game plays to the end with a sane score, clock and stats")
+{
+    GameSetup gs;
+    gs.seed = 4242;
+    Game g(gs);
+    g.play_all();
+    REQUIRE(g.over());
+    const GameState& st = g.state();
+    CHECK(st.clock <= 0.001 + 0);
+    CHECK(st.quarter >= 4);
+    for (int t = 0; t < 2; ++t) {
+        const TeamStats& ts = g.stats()[std::size_t(t)];
+        CHECK(st.score[std::size_t(t)] >= 0);
+        CHECK(st.score[std::size_t(t)] < 80);
+        CHECK(ts.plays > 30);
+        CHECK(ts.plays < 120);
+        CHECK(ts.rush_att > 5);
+        CHECK(ts.pass_att > 10);
+    }
+    // Both teams together hold the ball for the length of the game.
+    const double top = g.stats()[0].possession_time + g.stats()[1].possession_time;
+    CHECK(top > 3000);
+    CHECK(top < 4300);
+    CHECK(!g.log().empty());
+}
+
+TEST_CASE("games are deterministic from the seed")
+{
+    GameSetup gs;
+    gs.seed = 99;
+    Game a(gs), b(gs);
+    a.play_all();
+    b.play_all();
+    CHECK(a.hash() == b.hash());
+    CHECK(a.state().score == b.state().score);
+    gs.seed = 100;
+    Game c(gs);
+    c.play_all();
+    CHECK(c.hash() != a.hash());
+}
+
+TEST_CASE("rules are data: shorter quarters mean fewer plays")
+{
+    GameSetup full, short_q;
+    full.seed = short_q.seed = 7;
+    short_q.rules.quarter_seconds = 300;
+    Game a(full), b(short_q);
+    a.play_all();
+    b.play_all();
+    CHECK(b.stats()[0].plays + b.stats()[1].plays < a.stats()[0].plays + a.stats()[1].plays);
+}

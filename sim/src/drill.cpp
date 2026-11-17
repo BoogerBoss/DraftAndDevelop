@@ -175,7 +175,20 @@ Input RushPair::rusher_input(const Input* human, Vec2 qb)
     } else {
         rusher_in = ai_rusher_input(qb);
     }
-    return apply_move(rusher_in, qb);
+    const Input out = apply_move(rusher_in, qb);
+    // Run block (decision 20: physics moves them, a ratings roll decides the block): a defender
+    // the roll says is held can't drive through his man; one who wins gets off at his shed tick.
+    if (run_ && engaged()) {
+        const int tick = static_cast<int>(w_.tick());
+        if (run_shed_tick_ >= 0 && tick >= run_shed_tick_) {
+            const LinkId l = w_.link_between(blocker_, rusher_);
+            if (l != kNoLink) w_.remove_link(l);
+            no_link_ticks_ = 90; // he's off it and gone
+        } else {
+            w_.set_modifiers(rusher_, Scalar(0.45), 0, 1);
+        }
+    }
+    return out;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -187,7 +200,9 @@ Input RushPair::ai_rusher_input(Vec2 qb)
     const Body& r = w_.body(rusher_);
     const Body& b = w_.body(blocker_);
     Vec2 stick;
-    if (!engaged() && edge_) {
+    if (run_) {
+        stick = normalized_or(qb - r.pos, {-1, 0}); // qb = the ball carrier on a run
+    } else if (!engaged() && edge_) {
         const bool level_with_blocker = r.pos.x < b.pos.x - Scalar(0.2);
         Vec2 target = level_with_blocker ? qb : b.pos + outside_ * Scalar(1.3) - Vec2{Scalar(0.8), 0};
         // Bend to the QB: never arc deeper than him.
@@ -203,7 +218,9 @@ Input RushPair::ai_rusher_input(Vec2 qb)
     // A sharp rusher jumps on a cue even before his planned next move.
     const bool jump_on_cue = (cue_hands || cue_lean) && move_cooldown_ < 20
         && rng01() < Scalar(0.08) * (Scalar(0.5) + unit(rr_.technique));
-    if (engaged() && move_.move == RushMove::None && stagger_ticks_ == 0 && (move_cooldown_ == 0 || jump_on_cue)) {
+    // On a run he reads first (about 0.4 s) and fights to get off the block less often.
+    const bool run_gate = !run_ || (w_.tick() >= 24 && rng01() < Scalar(0.05));
+    if (run_gate && engaged() && move_.move == RushMove::None && stagger_ticks_ == 0 && (move_cooldown_ == 0 || jump_on_cue)) {
         Scalar wb = 25, ws = 25, wsp = 25, wl = 25;
         if (style_ == RushStyle::Power) { wb = 45; wl = 35; wsp = 10; ws = 10; }
         if (style_ == RushStyle::Finesse) { ws = 45; wsp = 25; wb = 15; wl = 15; }
@@ -235,6 +252,19 @@ Input RushPair::blocker_input(Vec2 qb) const
     spot += outside_ * Scalar(0.2);
     const bool hurry = length(spot - b.pos) > Scalar(0.8) || active_counter() == Counter::Mirror;
     return Input::from_stick(steer_to(b.pos, spot, Scalar(0.4)), hurry ? kButtonSprint : kButtonNone);
+}
+
+Input RushPair::run_block_input(Vec2 carrier) const
+{
+    const Body& b = w_.body(blocker_);
+    const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.awareness))));
+    const int n = static_cast<int>(rusher_trail_.size());
+    const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
+    // Fit on the side of him the ball is on (his body between the defender and the lane), then
+    // drive through him downfield.
+    const Scalar side = carrier.y >= seen.y ? Scalar(1) : Scalar(-1);
+    const Vec2 spot = seen + Vec2{Scalar(-0.55), side * Scalar(0.35)} + Vec2{Scalar(0.6), 0};
+    return Input::from_stick(steer_to(b.pos, spot, Scalar(0.3)), kButtonSprint);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -415,12 +445,22 @@ Input RushPair::apply_move(Input in, Vec2 qb)
 // gets inside hands; if that's the blocker, he lands a punch.
 void RushPair::engage()
 {
+    if (run_ && !run_rolled_) {
+        run_rolled_ = true;
+        // Defender's technique and strength against the blocker's: about one in eight gets off a
+        // block at even ratings, between 0.4 and 1.1 s after the snap.
+        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength));
+        const Scalar p_shed = clamp(Scalar(0.2) + Scalar(0.6) * edge, Scalar(0.02), Scalar(0.6));
+        if (w_.rng().next_unit() < p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 18 + static_cast<int>(w_.rng().next_below(42));
+    }
     const Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
     hands_ = LinkParams{};
     hands_.stiffness = edge > 0 ? 26000 : 15000;
     // Grip strength: who's stronger, who won the hand fight.
     const Scalar strength_edge = unit(br_.strength) - unit(rr_.strength);
     hands_.break_force = max(Scalar(1200), 2500 + 1500 * strength_edge + (edge > 0 ? 500 : 0));
+    // Hands go on at whatever distance they meet (a run block engages from further away).
+    hands_.rest_length = max(hands_.rest_length, length(w_.body(rusher_).pos - w_.body(blocker_).pos));
     if (w_.add_link(blocker_, rusher_, hands_) == kNoLink) return;
     if (edge > 0 && move_.move == RushMove::None) {
         punch_ticks_ = kPunchTicks;
@@ -454,7 +494,9 @@ RushPair::Event RushPair::after_step(Scalar t)
         hands_out_ticks_ = kHandsOutTicks;
     }
 
-    if (!engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < kEngageDistance) {
+    // On a run the line fires off the ball: hands on at the snap from further away.
+    const Scalar reach = run_ && t < Scalar(0.35) ? Scalar(2.3) : kEngageDistance;
+    if (!engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < reach) {
         engage();
     }
     return shed_time_ == t ? Event::Shed : Event::None;
@@ -479,6 +521,9 @@ void RushPair::hash_into(Hasher& h) const
     h.add_u8(static_cast<std::uint8_t>(counter_));
     h.add(lunge_dir_);
     h.add_u8(spin_wasted_ ? 1 : 0);
+    h.add_u8(run_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(run_shed_tick_ + 1));
+    h.add_u8(run_rolled_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     for (Vec2 p : rusher_trail_) h.add(p);
     h.add_u32(static_cast<std::uint32_t>(trail_pos_));

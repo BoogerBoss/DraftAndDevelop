@@ -194,7 +194,11 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         --secure_ticks_;
         drive *= Scalar(0.5);
     }
-    // Each tackler wrapped around his legs makes him easier to put down.
+    // A strong runner keeps his feet and his legs churning through contact (yards after contact);
+    // each tackler wrapped around his legs makes him easier to put down.
+    const Scalar bt = unit(cr_.break_tackle);
+    base *= Scalar(0.95) + Scalar(0.25) * bt;
+    drive *= Scalar(0.95) + Scalar(0.2) * bt;
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
     w_.set_modifiers(carrier_, drive, pad, base, traction);
     return Input::from_stick(stick, kButtonSprint);
@@ -270,9 +274,10 @@ void ContactSystem::attempt(Tackler& t)
     const bool active = move_active();
 
     ++stats_.attempts;
+    if (stats_.first_tackler == kNoBody) stats_.first_tackler = t.id;
 
     // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
-    Scalar p_miss = Scalar(-0.08) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    Scalar p_miss = Scalar(-0.11) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
@@ -322,7 +327,7 @@ void ContactSystem::attempt(Tackler& t)
     {
         const Scalar mc = c.params.mass, mt = d.params.mass;
         const Vec2 v_common = (c.vel * mc + d.vel * mt) / (mc + mt);
-        const Scalar k = wrap ? Scalar(0.6) + Scalar(0.3) * unit(t.r.hit_power) : Scalar(0.35);
+        const Scalar k = wrap ? Scalar(0.45) + Scalar(0.3) * unit(t.r.hit_power) : Scalar(0.3);
         const Vec2 dv_c = (v_common - c.vel) * k;
         const Vec2 dv_t = (v_common - d.vel) * k;
         w_.apply_impulse(carrier_, dv_c * mc);
@@ -330,7 +335,7 @@ void ContactSystem::attempt(Tackler& t)
     }
     if (wrap && closing > Scalar(4)) {
         ++stats_.big_hits;
-        const Scalar p_fumble = (Scalar(0.006) + Scalar(0.035) * (1 - unit(cr_.ball_security)))
+        const Scalar p_fumble = (Scalar(0.003) + Scalar(0.02) * (1 - unit(cr_.ball_security)))
             * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power));
         if (rng01() < p_fumble) {
             stats_.fumbled = true;
@@ -346,6 +351,13 @@ void ContactSystem::attempt(Tackler& t)
             }
             stats_.down_x = c.pos.x;
         }
+    }
+}
+
+void ContactSystem::set_blocked(BodyId id, bool blocked)
+{
+    for (Tackler& t : tacklers_) {
+        if (t.id == id) t.blocked = blocked;
     }
 }
 
@@ -403,14 +415,14 @@ void ContactSystem::after_step()
     // New attempts.
     for (Tackler& t : tacklers_) {
         const Body& d = w_.body(t.id);
-        if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
+        if (d.is_down() || t.cooldown > 0 || t.link != kNoLink || t.blocked) continue;
         if (length(d.pos - c.pos) <= d.params.radius + c.params.radius + kAttemptMargin) attempt(t);
         if (stats_.fumbled) return;
     }
 
     // Forward progress: wrapped up and stopped in a pile for half a second, he's down.
     if (wrapped_by() > 0 && length(c.vel) < 1) {
-        if (++stall_ticks_ >= kTicksPerSecond / 2) w_.knock_down(carrier_);
+        if (++stall_ticks_ >= kTicksPerSecond * 3 / 4) w_.knock_down(carrier_);
     } else {
         stall_ticks_ = 0;
     }
@@ -434,6 +446,7 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u32(t.link);
         h.add_u8(t.arm ? 1 : 0);
         h.add_u8(t.spin_checked ? 1 : 0);
+        h.add_u8(t.blocked ? 1 : 0);
         h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
     }

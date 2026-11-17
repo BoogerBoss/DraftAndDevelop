@@ -48,6 +48,13 @@ build/all/sim/Release/footballsim_tests.exe
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 ```
+Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11
+passes, judged on the NFL coverage mix), `--running` (designed runs), `--tackling`,
+`--separation` (how open each route gets per coverage), `--game N [--log]` (N full AI-vs-AI
+games vs NFL per-team averages; `--log` prints one game's play-by-play), `--calibrate`, and
+`--trace PLAY COV SEED [ai] [eleven] [run]` (positions, jobs and locks every 0.3 s).
+Coverage rules come from `reports/` (NFL coverage research); what's not built yet is in
+`docs/coverage-next.md`. Game rules (clock, downs, kicks) are data in `fsim::Rules` (game.h).
 Third-party code (doctest, raylib) comes in via CMake FetchContent as release archives (git
 clones of raylib stalled here). Debug view checks without a human:
 `debugview.exe --scenario N --frames N [--replay] --shot file.png` (exit code 2 = replay mismatch).

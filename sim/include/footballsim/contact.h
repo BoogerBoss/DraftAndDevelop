@@ -29,6 +29,7 @@ const char* to_string(CarrierMove m);
 enum class ContactKind : std::uint8_t { Miss, ArmTackle, Wrap };
 
 struct ContactStats {
+    BodyId first_tackler = kNoBody; // who made the first attempt
     int attempts = 0;
     int misses = 0;       // whiffed: no hands on him
     int arm_tackles = 0;  // hands on, but a weak grip
@@ -66,6 +67,8 @@ public:
 
     bool down() const { return down_; }
     bool over() const { return down_ || stats_.fumbled; }
+    // A tackler locked up with a blocker can't make a tackle attempt until he sheds.
+    void set_blocked(BodyId id, bool blocked);
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
     BodyId carrier() const { return carrier_; }
@@ -82,6 +85,7 @@ private:
         LinkId link = kNoLink;
         bool arm = false;
         bool spin_checked = false; // already rolled to hold on through this spin
+        bool blocked = false;      // engaged with a blocker
         int hit_ticks = 0;
         Vec2 hit_dir;
     };

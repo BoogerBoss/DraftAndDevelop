@@ -111,6 +111,11 @@ public:
     // the active move. Also sets this tick's technique modifiers and hand spring.
     Input rusher_input(const Input* human, Vec2 qb);
     Input blocker_input(Vec2 qb) const;
+    // Run blocking: drive into the man and wall him off from the ball carrier's side.
+    Input run_block_input(Vec2 carrier) const;
+    // A run play: the rusher reads before he uses moves, uses them less, and attacks the ball
+    // carrier instead of arcing for a QB.
+    void set_run(bool run) { run_ = run; }
     // After the world stepped: re-engage, sheds, holding, random punches.
     Event after_step(Scalar t);
 
@@ -159,6 +164,9 @@ private:
     Vec2 lunge_dir_;
     int no_link_ticks_ = 0;
     bool spin_wasted_ = false;
+    bool run_ = false;
+    int run_shed_tick_ = -1;     // run block: when the defender gets off it (-1 = he doesn't)
+    bool run_rolled_ = false;
     std::uint16_t prev_buttons_ = 0;
     // Where the rusher was over the last half second: the blocker reacts to what he saw a
     // moment ago (awareness sets how long ago), not to where the rusher is right now.

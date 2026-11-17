@@ -1,0 +1,20 @@
+11-on-11 designed runs, 200 reps per run x coverage (all ratings 75)
+
+ALL                  ypc  2.62  before contact  1.55  stuffed   9.7%  10+   0.7%  lost fumbles  0.8%  TD  0.0%
+
+Inside zone left     ypc  3.26  before contact  1.90  stuffed   0.0%  10+   0.9%  lost fumbles  1.1%  TD  0.0%
+Inside zone right    ypc  3.54  before contact  2.07  stuffed   0.4%  10+   0.7%  lost fumbles  0.5%  TD  0.0%
+Outside zone left    ypc  1.57  before contact  0.87  stuffed  10.1%  10+   0.8%  lost fumbles  0.6%  TD  0.0%
+Outside zone right   ypc  1.37  before contact  0.55  stuffed  37.6%  10+   0.6%  lost fumbles  1.1%  TD  0.0%
+Dive                 ypc  3.37  before contact  2.36  stuffed   0.1%  10+   0.6%  lost fumbles  0.6%  TD  0.0%
+
+cover 1 (man)        ypc  2.41  before contact  1.30  stuffed   8.0%  10+   0.8%  lost fumbles  0.3%  TD  0.0%
+cover 2 (zone)       ypc  3.22  before contact  2.09  stuffed   7.2%  10+   0.9%  lost fumbles  0.7%  TD  0.0%
+cover 3 (zone)       ypc  2.58  before contact  1.79  stuffed   7.0%  10+   0.8%  lost fumbles  1.4%  TD  0.0%
+cover 3 match        ypc  2.64  before contact  1.77  stuffed   6.3%  10+   0.8%  lost fumbles  1.0%  TD  0.0%
+tampa 2              ypc  3.26  before contact  2.11  stuffed   6.6%  10+   1.5%  lost fumbles  0.9%  TD  0.0%
+cover 4 (quarters)   ypc  2.70  before contact  1.48  stuffed  12.6%  10+   0.3%  lost fumbles  0.4%  TD  0.0%
+palms (2-read)       ypc  2.65  before contact  1.45  stuffed  12.6%  10+   0.1%  lost fumbles  0.7%  TD  0.0%
+2-man                ypc  1.51  before contact  0.41  stuffed  16.9%  10+   0.5%  lost fumbles  0.7%  TD  0.0%
+
+Targets (NFL 2024): yards/carry 4.2-4.6 OFF, before contact 1.5-2.5 OK, stuffed (<=0) 15-20% OFF, 10+ yard runs 9-13% OFF

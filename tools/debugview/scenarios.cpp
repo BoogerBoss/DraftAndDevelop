@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "footballsim/drill.h"
+#include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/tackledrill.h"
 #include "footballsim/physics.h"
@@ -442,6 +443,111 @@ private:
 };
 
 // ---------------------------------------------------------------------------------------------
+// Stage 3: a whole game, AI vs AI: downs, distance, the clock, kicks and scores around the full
+// 11-on-11 plays (passes and runs).
+class GameWatch final : public Scenario {
+public:
+    const char* name() const override { return "Full game (watch)"; }
+    const char* blurb() const override { return "AI vs AI: play calling, downs, clock, punts, field goals, scores. Each snap is the full 11-on-11 sim."; }
+
+    void reset(std::uint64_t seed) override
+    {
+        seed_ = seed;
+        GameSetup gs;
+        gs.teams[0].name = "Home";
+        gs.teams[1].name = "Away";
+        gs.seed = seed;
+        game_ = std::make_unique<Game>(gs);
+        next_snap();
+    }
+
+    const World& world() const override { return play_->world(); }
+    BodyId default_player() const override { return play_->qb(); }
+    BodyId follow() const override { return play_->human_body(); }
+    float zoom() const override { return 21; }
+
+    void step(BodyId human, const Input& in) override
+    {
+        (void)human;
+        (void)in;
+        if (play_->over()) {
+            if (++pause_ticks_ >= kTicksPerSecond * 2) {
+                if (!applied_) {
+                    game_->apply(play_->report());
+                    applied_ = true;
+                }
+                if (game_->over()) {
+                    if (pause_ticks_ >= kTicksPerSecond * 6) reset(seed_ + 1);
+                    return;
+                }
+                next_snap();
+            }
+            return;
+        }
+        play_->step(nullptr);
+        if (play_->over()) pause_ticks_ = 0;
+    }
+
+    std::vector<Vec2> markers() const override
+    {
+        if (play_->phase() == PlayPhase::BallInAir) return {{play_->ball_target().x, play_->ball_target().y}};
+        return {};
+    }
+
+    bool ball(Vec3& out) const override
+    {
+        out = play_->ball().pos;
+        return true;
+    }
+
+    std::vector<std::string> status() const override
+    {
+        std::vector<std::string> s;
+        char buf[220];
+        const GameState& g = situation_;
+        const int m = static_cast<int>(g.clock) / 60, sec = static_cast<int>(g.clock) % 60;
+        const char* ords[] = {"", "1st", "2nd", "3rd", "4th"};
+        const int to_go = 100 - g.yardline;
+        std::snprintf(buf, sizeof buf, "Home %d - Away %d    %s %d:%02d    %s ball, %s & %d at %s %d", game_->state().score[0],
+                      game_->state().score[1], g.quarter >= 5 ? "OT" : (std::string("Q") + std::to_string(g.quarter)).c_str(), m, sec,
+                      g.offense == 0 ? "Home" : "Away", ords[std::clamp(g.down, 1, 4)], g.distance, g.yardline > 50 ? "opp" : "own",
+                      g.yardline > 50 ? to_go : g.yardline);
+        s.emplace_back(buf);
+        const PassSetup& ps = play_->setup();
+        std::snprintf(buf, sizeof buf, "%s vs %s", ps.run >= 0 ? run_book()[std::size_t(ps.run)].name : play_->pass_concept().name,
+                      to_string(ps.coverage));
+        s.emplace_back(buf);
+        if (play_->over()) {
+            const PassReport& r = play_->report();
+            std::snprintf(buf, sizeof buf, "%s, %+.0f yards%s", to_string(r.outcome), double(r.yards), r.touchdown ? "  TOUCHDOWN" : "");
+            s.emplace_back(buf);
+        }
+        if (game_->over()) s.emplace_back("FINAL");
+        else if (!game_->log().empty()) s.emplace_back(game_->log().back().text);
+        return s;
+    }
+
+    std::uint64_t hash() const override { return play_->hash() ^ (game_->hash() << 1) ^ (static_cast<std::uint64_t>(pause_ticks_) << 20); }
+
+private:
+    void next_snap()
+    {
+        const PassSetup ps = game_->setup_for_next();
+        situation_ = game_->state();
+        play_ = std::make_unique<PassPlay>(ps);
+        pause_ticks_ = 0;
+        applied_ = false;
+    }
+
+    std::uint64_t seed_ = 0;
+    std::unique_ptr<Game> game_;
+    std::unique_ptr<PassPlay> play_;
+    GameState situation_;
+    int pause_ticks_ = 0;
+    bool applied_ = false;
+};
+
+// ---------------------------------------------------------------------------------------------
 // Build stage 2: ball carrier vs tacklers in the open field. Layouts and tackler counts rotate.
 class OpenFieldTackling final : public Scenario {
 public:
@@ -552,6 +658,7 @@ std::vector<std::unique_ptr<Scenario>> make_scenarios()
     std::vector<std::unique_ptr<Scenario>> s;
     s.push_back(std::make_unique<SevenOnSeven>("11-on-11 passing (you're the QB)", false, true));
     s.push_back(std::make_unique<SevenOnSeven>("11-on-11 passing (watch)", true, true));
+    s.push_back(std::make_unique<GameWatch>());
     s.push_back(std::make_unique<OpenFieldTackling>("Open-field tackling (you carry)", false));
     s.push_back(std::make_unique<OpenFieldTackling>("Open-field tackling (watch)", true));
     s.push_back(std::make_unique<SevenOnSeven>("7-on-7 passing (you're the QB)", false));

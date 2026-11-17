@@ -83,7 +83,16 @@ struct PassConcept {
 };
 const std::vector<PassConcept>& playbook();
 
-enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack };
+// A designed run: the back takes the handoff and heads for a hole (yards across from the
+// centre, + = left), then reads it: he may bounce a gap either way if it's clogged.
+struct RunConcept {
+    const char* name;
+    Scalar hole_y;    // yards
+    Scalar mesh_time; // s: when the handoff can happen
+};
+const std::vector<RunConcept>& run_book();
+
+enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
 const char* to_string(PassOutcome o);
 
 enum class PlayPhase : std::uint8_t { Dropback, BallInAir, AfterCatch, Over };
@@ -105,6 +114,9 @@ struct PassReport {
     bool fumbled = false;
     bool defense_recovered = false;
     bool pressured = false;        // a rusher got within 2 yards of the QB before the throw
+    bool run = false;              // a designed run (outcome Run)
+    bool out_of_bounds = false;    // the carrier went out (stops the game clock)
+    Scalar contact_yards = -1;     // runs: yards gained before first contact
     Scalar pressure_time = -1;
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
     ContactStats tackling;         // after the catch
@@ -112,6 +124,7 @@ struct PassReport {
 
 struct PassSetup {
     int play = 0;                  // index into playbook()
+    int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
@@ -230,6 +243,11 @@ private:
     Scalar window_of(int i) const;
     bool route_ready(int i) const;
     void line_inputs(std::vector<BodyInput>& frame);
+    bool is_run() const { return setup_.run >= 0; }
+    Input run_qb_ai();
+    Input run_back_ai();
+    Vec2 run_direction();
+    void start_carry(BodyId carrier, const SkillRatings& rr);
     void check_rush();
     Scalar nearest_free_rusher() const;
     Vec2 predict_route(int i, Scalar t) const;
@@ -281,6 +299,10 @@ private:
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
     bool read_opened_ = false; // chose which side to start his reads on
+    Scalar hole_y_ = 0;        // runs: the hole the back has chosen (m)
+    bool hole_read_ = false;
+    std::array<int, 7> walled_until_{};  // runs: back-seven defender held up by a block until this tick (0 = free)
+    std::array<bool, 7> walled_rolled_{};
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;
     ThrowType pending_type_ = ThrowType::Bullet;
