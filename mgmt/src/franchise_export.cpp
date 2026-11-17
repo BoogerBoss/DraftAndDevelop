@@ -241,6 +241,26 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["philosophies"] = phil;
         files["franchise-draft.json"] = j;
     }
+    // ---- franchise-fa.json: free agency day by day (MG21)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-fa", "Free agency: every signing with its day, terms, how it came about and the other teams in the running (public: names only); offer sheets.");
+        OJson sg = OJson::array();
+        for (const auto& s : w.faLog)
+            sg.push_back(OJson::array({iso_date(s.day), s.playerId, s.team, s.apy, s.years, s.how, s.considering,
+                                       w.files.count(s.playerId) ? w.files.at(s.playerId).expiredFrom : std::string()}));
+        j["signings"] = sg;
+        j["signingColumns"] = OJson::array({"date", "playerId", "team", "apy", "years", "how", "considering", "lastTeam"});
+        OJson sh = OJson::array();
+        for (const auto& s : w.offerSheets)
+            sh.push_back({{"date", iso_date(s.day)}, {"playerId", s.playerId}, {"newTeam", s.newTeam}, {"oldTeam", s.oldTeam}, {"apy", s.apy}, {"years", s.years},
+                          {"tender", s.tenderKind}, {"decided", s.decided}, {"matched", s.matched}});
+        j["offerSheets"] = sh;
+        OJson league = OJson::array();
+        for (const auto& s : w.history) league.push_back({{"season", s.season}, {"start", iso_date(day_number(s.season, w.yearData.startMonth, w.yearData.startDay))}});
+        j["leagueYears"] = league;
+        files["franchise-fa.json"] = j;
+    }
     return files;
 }
 

@@ -8,6 +8,7 @@ _Football League of America · configuration `default-32` · seed 2027 · 3 leag
 | [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |
 | [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |
 | [front-office.md](front-office.md) | Negotiation: reputation tags and credibility, promises, holdouts, how talks went |
+| [free-agency.md](free-agency.md) | Free agency day by day: signings per day, the biggest deals with who else was in the running, offer sheets |
 | [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |
 
 Seasons played:
@@ -15,5 +16,5 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Baltimore Harbormasters |
-| 2028 | Minneapolis Pines |
-| 2029 | Munich Monks |
+| 2028 | Vancouver Orcas |
+| 2029 | Cincinnati Monarchs |

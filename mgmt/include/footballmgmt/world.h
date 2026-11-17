@@ -145,7 +145,14 @@ public:
     std::map<int, std::map<std::string, std::string>> classPundits;
     // negotiation (MG20)
     Json negotiationData, reputationData;
-    std::vector<Promise> promises; // draft year -> what media / scouts said before the draft
+    std::vector<Promise> promises;
+    // free agency (MG21)
+    Json faData;
+    std::vector<FaOffer> faOffers;
+    std::vector<OfferSheet> offerSheets;
+    std::vector<FaSigning> faLog;
+    std::map<std::string, std::string> windowTeam; // pending free agent -> his team during the negotiating window
+    std::map<std::string, std::string> june1Rights; // unsigned tendered UFA -> the team holding his rights // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     int boardCacheYear = 0;
     int upcoming_draft_year() const;

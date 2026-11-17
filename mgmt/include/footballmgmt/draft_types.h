@@ -56,6 +56,31 @@ struct CfaRecord {
     long long apy = 0;
 };
 
+// Free agency (MG21).
+struct FaOffer {
+    std::string team, playerId;
+    int years = 1;
+    long long apy = 0;
+    int day = 0;
+    bool verbal = false, sheet = false;
+};
+struct OfferSheet {
+    std::string playerId, newTeam, oldTeam;
+    int years = 1;
+    long long apy = 0;
+    int day = 0;
+    std::string tenderKind;
+    bool decided = false, matched = false;
+};
+struct FaSigning {
+    int day = 0;
+    std::string playerId, team;
+    long long apy = 0;
+    int years = 1;
+    std::string how;                      // verbal agreement | free agency
+    std::vector<std::string> considering; // the other teams that had offers in (public: names only)
+};
+
 struct Philosophy {
     std::map<std::string, int> scale;              // win_now, analytics, ruthless, aggressive, trades_picks, fa_spender (1-20)
     std::map<std::string, double> positionalValue; // group -> draft-value shift on top of the league's (board points)

@@ -7,6 +7,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/free_agency.h"
 #include "footballmgmt/staff.h"
 
 namespace fmgmt {
@@ -399,7 +400,7 @@ void ai_form_practice_squads(World& w)
             for (Player* p : pool) {
                 if (p->status != Status::FreeAgent) continue;
                 double v = ps_value(w, *p, team);
-                if (w.files.at(p->id).lastTeam == team) v += 2.0; // teams keep their own
+                if (auto fi = w.files.find(p->id); fi != w.files.end() && fi->second.lastTeam == team) v += 2.0; // teams keep their own
                 if (practice_squad_veteran(w, p->id)) v -= w.policy.psVeteranMargin;
                 if (v > bestV) {
                     // only someone the rules allow right now
@@ -557,63 +558,83 @@ void Franchise::advance_day() { advance_day_checked({}); }
 void Franchise::advance_day_checked(const std::function<void(const World&)>& endOfDay)
 {
     World& W = *world;
-    if (W.today >= W.year.nextStart) begin_league_year(W, W.year.season + 1);
-    for (const YearEvent* e : W.year.on(W.today)) {
-        W.log_tx("", "event", "", e->name);
-        if (e->id == "draft") run_draft_rounds(W, 1, 1);
-        else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
-        else if (e->id == "draft_day3") {
-            run_draft_rounds(W, 4, W.draftData.rounds);
-            W.boardCache.clear();
+    std::string step = "new league year";
+    try {
+        if (W.today >= W.year.nextStart) begin_league_year(W, W.year.season + 1);
+        for (const YearEvent* e : W.year.on(W.today)) {
+            step = e->id;
+            W.log_tx("", "event", "", e->name);
+            if (e->id == "draft") run_draft_rounds(W, 1, 1);
+            else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
+            else if (e->id == "draft_day3") {
+                run_draft_rounds(W, 4, W.draftData.rounds);
+                W.boardCache.clear();
+            }
+            else if (e->id == "declare_deadline") junior_declarations(W);
+            else if (e->id == "camp") {
+                ai_assign_tags(W);
+                holdouts_at_camp(W);
+                ai_core_extensions(W);
+            }
+            else if (e->id == "league_year") {
+                award_comp_picks(W);
+                fa_open(W);
+                ai_cap_compliance(W);
+            }
+            else if (e->id == "tag_window_close") ai_tags(W);
+            else if (e->id == "negotiating_window") {
+                ai_resign(W);
+                fa_negotiating_window(W);
+            }
+            else if (e->id == "june1") fa_june1(W);
+            else if (e->id == "awards") award_honours(W);
+            else if (e->id == "udfa") {
+                ai_offseason_fill(W);
+                ensure_picks(W);
+                generate_classes(W);
+            }
+            else if (e->id == "cutdown") { ai_cutdown(W); ai_cap_compliance(W); }
+            else if (e->id == "waivers_ps") ai_form_practice_squads(W);
+            else if (e->id == "season_end") {
+                resolve_pick_conditions(W);
+                resolve_promises(W);
+                // reputation: rookies who played
+                for (const auto& p : W.st.players)
+                    if (!p.teamId.empty() && p.yearsPro == 0)
+                        if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
+                update_reputation_tags(W);
+                ai_season_end(W);
+            }
         }
-        else if (e->id == "declare_deadline") junior_declarations(W);
-        else if (e->id == "camp") {
-            ai_assign_tags(W);
-            holdouts_at_camp(W);
-            ai_core_extensions(W);
+        step = "fa_daily";
+        fa_daily(W);
+        if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
+        step = "contracts_daily";
+        contracts_daily(W);
+        step = "holdouts_daily";
+        holdouts_daily(W);
+        if (W.today == W.year.tradeDeadline) {
+            W.afterTradeDeadline = true;
+            W.log_tx("", "event", "", "Trade deadline");
         }
-        else if (e->id == "league_year") {
-            award_comp_picks(W);
-            ai_cap_compliance(W);
-        }
-        else if (e->id == "tag_window_close") ai_tags(W);
-        else if (e->id == "negotiating_window") ai_resign(W);
-        else if (e->id == "awards") award_honours(W);
-        else if (e->id == "udfa") {
-            ai_offseason_fill(W);
-            ensure_picks(W);
-            generate_classes(W);
-        }
-        else if (e->id == "cutdown") { ai_cutdown(W); ai_cap_compliance(W); }
-        else if (e->id == "waivers_ps") ai_form_practice_squads(W);
-        else if (e->id == "season_end") {
-            resolve_pick_conditions(W);
-            resolve_promises(W);
-            // reputation: rookies who played
-            for (const auto& p : W.st.players)
-                if (!p.teamId.empty() && p.yearsPro == 0)
-                    if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
-            update_reputation_tags(W);
-            ai_season_end(W);
-        }
+        for (int gd : W.year.weekGames)
+            if (W.today == gd + 1) revert_elevations(W);
+        step = "play_game_day";
+        play_game_day(W);
+        step = "play_playoffs_if_due";
+        play_playoffs_if_due(W);
+        step = "process_waivers";
+        process_waivers(W);
+        step = "ai_roster_daily";
+        ai_roster_daily(W);
+        for (auto& [name, hook] : W.dailyHooks) hook(W);
+        if (endOfDay) endOfDay(W); // the state at the end of the day, before the date moves on
+        W.today++;
+
+    } catch (const std::exception& ex) {
+        // say when and where a day went wrong (the message names the date and the step)
+        throw DataError(date_label(W.today) + " (" + step + "): " + ex.what());
     }
-    if (W.today == W.year.start + 1) standin_free_agency(W);
-    if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
-    contracts_daily(W);
-    holdouts_daily(W);
-    if (W.today == W.year.tradeDeadline) {
-        W.afterTradeDeadline = true;
-        W.log_tx("", "event", "", "Trade deadline");
-    }
-    for (int gd : W.year.weekGames)
-        if (W.today == gd + 1) revert_elevations(W);
-    play_game_day(W);
-    play_playoffs_if_due(W);
-    process_waivers(W);
-    ai_roster_daily(W);
-    for (auto& [name, hook] : W.dailyHooks) hook(W);
-    if (endOfDay) endOfDay(W); // the state at the end of the day, before the date moves on
-    W.today++;
 }
 
 void Franchise::run_until(int day, const std::function<void(const World&)>& everyDay)

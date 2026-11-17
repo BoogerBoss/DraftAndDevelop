@@ -131,3 +131,16 @@ retirements split from unsigned players leaving, potential band by accrued seaso
 (1,161 / 4,890), 30 colleges and 3 conferences renamed. Role overalls were already on the card.
 - Tests: 128 doctest cases (3 new); 6 CTest checks pass.
 - Next: MG21 free agency.
+
+MG18D commit: `1bf82de`.
+
+### MG21 — Free agency ✅
+- `free_agency.h/.cpp`: negotiating window (offers to pending UFAs, verbal agreements, 5 % fall
+  through), RFA / ERFA tenders, free agency in days (AI bidding by need and GM spender scale, raises on
+  contested players, players sign when an offer's pull — APY over his team-specific ask × FA-interest
+  reputation — clears a falling daily bar), offer sheets with the 5-day match and pick compensation,
+  June 1 tender rights. The MG18 stand-in is gone. Day-loop errors now name the date and step.
+- Export `json/franchise-fa.json`; report `franchise/free-agency.md`; viewer tab **Free agency**.
+- Tests: 131 doctest cases (3 new); 6 CTest checks pass. The report tool takes ~29 s for 3 years
+  (free-agency asks are the cost).
+- Next: MG22 trades and AI GMs (valuation, philosophies, AI offers, deadline, pro scout report).

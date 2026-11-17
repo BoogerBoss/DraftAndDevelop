@@ -286,7 +286,7 @@ void generate_classes(World& w)
         w.reindex();
         for (auto& p : w.st.players)
             if (p.status == Status::DraftProspect && p.classYear == y) {
-                PlayerFile& f = w.file(p.id);
+                PlayerFile& f = w.file(p.id); // every prospect gets his franchise file now
                 f.junior = jr.chance(w.draftData.juniorShare);
                 if (f.junior) p.age = std::max(19, p.age - 1);
             }

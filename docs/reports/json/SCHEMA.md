@@ -167,3 +167,13 @@ file names its columns.
 | `picks[]` | every unused pick: `id`, `year`, `round`, `original`, `owner`, `comp`, `reason`, `value`, `condition` |
 | `classStrength` | draft year → `class` level, `truth` (group → level), `pundits` (group → level), `drafted` |
 | `philosophies` | team → `scales` (6 × 1–20), `labels` |
+### `franchise.json` additions (MG20)
+`frontOffice` (team → `tags`, `credibility`, `patterns` season → pattern → count), `promises`
+(`[team, playerId, kind, made, dueSeason, resolved, kept]`), `reputationDefs`.
+
+### `franchise-fa.json` (MG21)
+| Key | Contents |
+|---|---|
+| `signings` | `signingColumns`: date, playerId, team, apy, years, how (verbal agreement / free agency), considering (other teams with offers in), lastTeam |
+| `offerSheets[]` | `date`, `playerId`, `newTeam`, `oldTeam`, `apy`, `years`, `tender`, `decided`, `matched` |
+| `leagueYears[]` | `season`, `start` |

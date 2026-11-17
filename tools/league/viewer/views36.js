@@ -252,4 +252,37 @@
     const counts = groups.map((x) => ({ label: x, value: top.filter((p) => p.group === x).length }));
     view.append(card("Top 64 of the class by group (with the tried shift)", Charts.bar(counts, { labelW: 60, width: 460, rowH: 16 })));
   };
+  // ---------------------------------------------------------------- Free agency day by day (MG21)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["freeagency", "Free agency"]);
+  VIEWS.freeagency = (view, args) => {
+    intro(view, "Free agency", "Does the market move like a real one? Stars sign in the first days, the rest as prices fall. Each signing shows who else was in the running.");
+    if (!need(view, "franchise-fa")) return;
+    const A = DATA["franchise-fa"];
+    const c = A.signingColumns, ix = (k) => c.indexOf(k);
+    const years = [...new Set(A.signings.map((s) => Number(s[0].slice(0, 4))))].sort();
+    if (!years.length) { view.append(h("p", null, "No free agency yet in this run.")); return; }
+    const year = years.includes(Number(args[0])) ? Number(args[0]) : years[years.length - 1];
+    const start = new Date(`${year}-03-11T00:00:00Z`);
+    const dayOf = (iso) => Math.round((new Date(iso + "T00:00:00Z") - start) / 86400000);
+    const list = A.signings.filter((s) => Number(s[0].slice(0, 4)) === year);
+    const days = [...new Set(list.map((s) => Math.min(40, dayOf(s[0]))))].sort((a, b) => a - b);
+    const day = args[1] != null && args[1] !== "" ? Number(args[1]) : null;
+    view.append(h("div", { class: "controls" },
+      control("League year", select(years.map((y) => ({ value: String(y), label: String(y) })), String(year), (v) => (location.hash = "freeagency/" + v))),
+      control("Day", select([{ value: "", label: "every day" }, ...days.map((d) => ({ value: String(d), label: d < 0 ? `window (${d})` : `day ${d}${d === 40 ? "+" : ""}` }))],
+        day == null ? "" : String(day), (v) => (location.hash = `freeagency/${year}/${v}`)))));
+    const counts = days.map((d) => ({ label: d < 0 ? "w" + d : String(d), value: list.filter((s) => Math.min(40, dayOf(s[0])) === d).length }));
+    view.append(card(`Signings per day, ${year}`, Charts.bar(counts, { labelW: 40, width: 460, rowH: 12 })));
+    const shown = (day == null ? list : list.filter((s) => Math.min(40, dayOf(s[0])) === day)).slice().sort((a, b) => b[ix("apy")] - a[ix("apy")]);
+    view.append(wide(`${day == null ? "All signings" : "Day " + day} (${shown.length})`, UI.table([
+      { label: "Player", get: (s) => person(s[ix("playerId")]).name }, { label: "Pos", get: (s) => person(s[ix("playerId")]).position },
+      { label: "Ovr", get: (s) => person(s[ix("playerId")]).overall, num: true }, { label: "From", get: (s) => s[ix("lastTeam")] || "—" },
+      { label: "To", get: (s) => teamName(s[ix("team")]) }, { label: "Day", get: (s) => dayOf(s[0]), num: true },
+      { label: "APY", get: (s) => "$" + (s[ix("apy")] / 1e6).toFixed(2) + "M", sort: (s) => s[ix("apy")], num: true }, { label: "Years", get: (s) => s[ix("years")], num: true },
+      { label: "How", get: (s) => s[ix("how")] }, { label: "Also in the running", get: (s) => s[ix("considering")].join(", ") || "—" }], shown.slice(0, 300))));
+    view.append(card("Offer sheets", UI.table([
+      { label: "Date", get: (s) => s.date }, { label: "Player", get: (s) => person(s.playerId).name }, { label: "Old", get: (s) => s.oldTeam },
+      { label: "New", get: (s) => s.newTeam }, { label: "APY", get: (s) => "$" + (s.apy / 1e6).toFixed(2) + "M", num: true }, { label: "Tender", get: (s) => s.tender },
+      { label: "Outcome", get: (s) => (!s.decided ? "pending" : s.matched ? "matched" : "not matched") }], A.offerSheets)));
+  };
 })();

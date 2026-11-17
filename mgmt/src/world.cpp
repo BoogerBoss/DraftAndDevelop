@@ -80,6 +80,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     reindex();
     negotiationData = d.load("contracts/negotiation.json");
     reputationData = d.load("contracts/reputation.json");
+    faData = d.load("contracts/free_agency.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;

@@ -278,6 +278,45 @@ void front_office_report(const std::string& outDir, const World& w, const Franch
     write_file(outDir + "/franchise/front-office.md", md.str());
 }
 
+void fa_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "Free agency");
+    md << "_Topic 3 E, R5, B6 (MG21). In the negotiating window teams may agree terms with pending free agents (verbal, can fall through). "
+          "From the new league year every free agent reviews his offers each day: an offer's pull is its APY against what he asks that team "
+          "for (his preferences, the team's reputation); he signs once the best pull clears the day's bar, which falls as the market cools. "
+          "Restricted free agents are tendered; other teams may sign them to offer sheets, matched within 5 days or answered with the "
+          "tender's draft pick._\n\n";
+    std::map<int, std::vector<const FaSigning*>> bySeason;
+    for (const auto& s : w.faLog) bySeason[civil(s.day).year].push_back(&s);
+    for (const auto& [y, list] : bySeason) {
+        const int start = day_number(y, w.yearData.startMonth, w.yearData.startDay);
+        std::map<int, int> perDay;
+        for (const auto* s : list) perDay[std::min(40, std::max(-2, s->day - start))]++;
+        md << "## " << y << " — " << list.size() << " signings\n\n| Day | Signings |\n|---|---|\n";
+        for (const auto& [d, n] : perDay) md << "| " << (d < 0 ? "window " : "day ") << d << (d == 40 ? "+" : "") << " | " << n << " |\n";
+        std::vector<const FaSigning*> top(list.begin(), list.end());
+        std::sort(top.begin(), top.end(), [](const FaSigning* a, const FaSigning* b) { return a->apy > b->apy; });
+        md << "\n| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+        for (std::size_t i = 0; i < top.size() && i < 25; ++i) {
+            const FaSigning* s = top[i];
+            const Player* p = w.player(s->playerId);
+            std::string others;
+            for (const auto& o : s->considering) others += (others.empty() ? "" : ", ") + o;
+            const std::string from = w.files.count(s->playerId) ? w.files.at(s->playerId).expiredFrom : "";
+            md << "| " << (p ? p->name() : s->playerId) << " | " << (p ? p->position : "") << " | " << (p ? std::to_string(p->age) : "") << " | " << (p ? std::to_string(p->overall) : "")
+               << " | " << (from.empty() ? "—" : from) << " | " << s->team << " | " << s->day - start << " | " << money(s->apy) << " | " << s->years << " | " << s->how << " | "
+               << (others.empty() ? "—" : others) << " |\n";
+        }
+        md << "\n";
+    }
+    md << "## Offer sheets\n\n| Date | Player | Old team | New team | APY | Tender | Outcome |\n|---|---|---|---|---|---|---|\n";
+    for (const auto& s : w.offerSheets)
+        md << "| " << date_label(s.day) << " | " << name_of(w, s.playerId) << " | " << s.oldTeam << " | " << s.newTeam << " | " << money(s.apy) << " | " << s.tenderKind << " | "
+           << (!s.decided ? "pending" : s.matched ? "matched" : "not matched") << " |\n";
+    write_file(outDir + "/franchise/free-agency.md", md.str());
+}
+
 } // namespace
 
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
@@ -287,6 +326,7 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     cap_report(outDir, w, run);
     draft_report(outDir, w, run);
     front_office_report(outDir, w, run);
+    fa_report(outDir, w, run);
     std::ostringstream md;
     md << fheader(w, run, "Franchise reports (Topics 3–6)");
     md << "| Report | What it shows |\n|---|---|\n";
@@ -294,6 +334,7 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     md << "| [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |\n";
     md << "| [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |\n";
     md << "| [front-office.md](front-office.md) | Negotiation: reputation tags and credibility, promises, holdouts, how talks went |\n";
+    md << "| [free-agency.md](free-agency.md) | Free agency day by day: signings per day, the biggest deals with who else was in the running, offer sheets |\n";
     md << "| [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";

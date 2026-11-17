@@ -1,0 +1,32 @@
+{
+  // Free agency in days (Topic 3 E, R5, B6; MG21).
+  // Each day every free agent reviews his offers. An offer's pull = its APY / what he asks THIS team for
+  // (his preferences, the team's reputation: negotiation.h), x (1 + the team's FA-interest reputation).
+  // He takes the best offer once its pull reaches the day's bar; the bar falls as the market cools.
+  "activeDays": 40,
+  "bar": [[0, 1.04], [2, 1.0], [5, 0.96], [10, 0.92], [20, 0.86], [40, 0.8]],
+  // In the negotiating window (2 days before the league year) teams may agree terms with pending
+  // unrestricted free agents; nothing is signed until free agency opens, and a verbal deal can fall through.
+  "verbalBar": 1.02,
+  "verbalFallThrough": 0.05,
+  // AI bidding: how many new offers a team makes a day, how much of the market it offers (by its GM's
+  // FA-spender scale, 1-20), how far it raises a contested bid each day, and its ceiling.
+  "offersPerTeamPerDay": 2,
+  "offerShare": { "base": 0.88, "perSpenderPoint": 0.012 },
+  "raisePerDay": 0.03,
+  "ceiling": 1.18,
+  // Teams keep some cap room back for rookies and in-season moves (share of the cap).
+  "reserveShare": 0.03,
+  // Each team chases players who would start or be its top backup at a thin position.
+  "targetsPerTeam": 6,
+  // RFA tenders (B6): the AI tenders a restricted free agent at the highest level whose amount is below his
+  // value x `levelValue`; ERFAs get the one-year minimum tender when they'd make the roster.
+  "rfaLevelValue": 1.15,
+  // Offer sheets: other teams sign RFAs to sheets when the player beats their starter by `sheetMargin` and
+  // the pick they'd give up is worth less than his surplus; the old team matches when it values him at the
+  // sheet's APY or more.
+  "sheetMargin": 8,
+  "sheetChancePerDay": 0.002, // per tendered player per day: real leagues see one or two sheets a year
+  // Unsigned UFA June 1 tender (110 % of last salary): the AI uses it for unsigned 80+ players.
+  "june1TenderMinOverall": 80
+}
