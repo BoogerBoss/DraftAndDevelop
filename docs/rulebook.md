@@ -454,14 +454,22 @@ Routes stay 3 m inside the sidelines and short of the end line.
   at 0.8 x his drive. Near a break (within 2 m) he cuts harder: drive x (1 + 0.6 x route).
 - **Avoiding bodies:** receivers curve around anyone standing within 2.2 m ahead and 1.1 m
   either side.
-- **Offensive call sheet:**
-  - **Run share:** 52% base (1st down).
-    - **2nd down:** 38% at 8+ to go, 62% at 3 or less, 50% between.
-    - **3rd down:** 55% at 2 or less, 20% at 3-5, 7% beyond.
-    - **4th down:** 55% at 1, 15% beyond.
-    - **At the 3 or closer:** at least 60%.
-    - **Late in the 4th:** x0.4 when behind; x1.6 when ahead (at most 90%).
-    - **End of the 2nd quarter:** x0.5.
+- **Offensive call sheet** (R: docs/research/football-philosophy/08-calling-situations.md 12.1-12.2):
+  - **Pass rate by situation:**
+
+    | Down | Pass rate |
+    |---|---|
+    | 1st | 50%; 62% at 15+ to go; 42% backed up (own 10 or worse) |
+    | 2nd | 40% at 1-3 to go, 52% at 4-6, 61% at 7-10, 68% at 11+ |
+    | 3rd | 35% at 1, 55% at 2, 87% at 3-6, 93% at 7-10, 88% at 11+ |
+    | 4th (going for it) | 40% at 1, 70% at 2-3, 92% at 4+ |
+    | Red zone, 1st/2nd down | 53% (opp 20-11), 50% (opp 10-6), 45% (opp 5-1) |
+  - **Score and clock** (1st and 2nd down): trailing by 9+ in the 4th 85%; trailing late (last 5
+    min) 80%; last 2 min of a half, not leading, 75% (2nd quarter) / 90% (4th); leading by 1-8 in
+    the last 5 min (four-minute offense) 30%; leading by 9+ in the 4th 35%. Second half: leading by
+    17+ -10 points, trailing by 17+ +12 points.
+  - **Head coach aggression** (`Team::hc`, 0-100, 50 = league average): +5 points of pass rate on
+    early downs at 100, -5 at 0.
   - **Concepts by distance:** 3 or less to go: slant-flat, curl-flat, mesh, smash. 7 or more:
     four verticals, smash, dagger, mesh. Otherwise any.
 
@@ -698,18 +706,50 @@ Routes stay 3 m inside the sidelines and short of the end line.
 ## 19. Game management
 
 Data in `Rules` (game.h); decisions in game.cpp. T.
+- **Head coach** (`Team::hc`, 0-100, 50 = league average; R: 08 12.6): *aggression* shifts
+  preferences (4th downs, 2-point tries, pass rate); *game management* shifts accuracy. The league
+  tables below already include an average coach's mistakes, so only a rating below 50 adds errors:
+  chance 0.25 x (1 - GM)^1.5 - 0.088 (about 9% at 0, none at 50+). An error picks the conventional
+  option (kick instead of going for it; the wrong side of the 2-point chart).
 - **Fourth down:**
-  - **Go for it:** 1 to go in the opponent's half; behind by more than 3 late (last 5 min of
-    the 4th, or overtime); or behind in the last 2 min with a field goal over 55 yd.
-  - **Field goal:** kick if it is 57 yd or shorter (line of scrimmage + 17).
-  - **Punt:** otherwise.
+  - **Go probability** (R: 08 12.3, est.; neutral score, by ball position and yards to go):
+
+    | Ball on | 1 | 2 | 3 | 4-5 | 6-9 | 10+ |
+    |---|---|---|---|---|---|---|
+    | Own 1-20 | .10 | .03 | .02 | .01 | 0 | 0 |
+    | Own 21-34 | .45 | .20 | .10 | .04 | .01 | 0 |
+    | Own 35-49 | .70 | .45 | .25 | .10 | .03 | .01 |
+    | Opp 50-40 | .88 | .70 | .50 | .30 | .10 | .03 |
+    | Opp 39-30 | .88 | .70 | .55 | .35 | .15 | .05 |
+    | Opp 29-10 | .75 | .50 | .30 | .12 | .03 | .01 |
+    | Opp 9-1 | .78 (T: raised from .65) | .45 | .30 | .15 | .05 | .02 |
+  - **Aggression:** multiplies the odds: x2.0 at 100, x0.45 at 0.
+  - **Late game:** leading in the last 5 min halves it (except 4th-and-1 near midfield); trailing
+    by more than 3 late, or trailing in the last 2 min with a field goal over 55 yd, always goes.
+  - **Not going:** field goal if 57 yd or shorter (line of scrimmage + 17), otherwise punt.
+  - Results (200 games): 4th-and-1 go rate 72% (NFL ~71%), about 29 tries per team-season (NFL
+    24-26).
 - **Kneel:** leading in the 4th with the clock running, when the downs left can burn the clock
   (40 s each, minus 40 per defensive timeout).
-- **Kicks** (rolls against Rules data):
-  - Field goal make rate by distance.
-  - Punt net 42 ± 8, touchback to the 20.
-  - Kickoffs start at the 30 ± 6.
-  - Extra point 95%.
+- **Kicks** (rolls against Rules data until they're live plays; R: 07-special-teams.md, 2025+):
+  - **Kickoffs:** touchback to the 35 20%; short / out of bounds 2.5% (ball at the 40); lost muff
+    0.8% (kicking team at the 25); otherwise returned, starting at about the 29 (sd 7), 4% returned
+    to the 40-60, 0.4% for a touchdown. Average start after a return about the 30 (NFL ~31).
+  - **Onside:** declared by a team down 1-16 in the last 3 min of the 4th; recovered 7% (NFL 5-9%);
+    ball at the 45 either way.
+  - **Punts:** gross 47.5 (sd 5); from plus territory he aims short of the goal line (inside the
+    10) instead. Into the end zone: touchback (20). Otherwise fair catch 27% / downed or out 18% (35%
+    / 35% when pinning) / returned the rest (9.5 yd, sd 6; 0.5% for a touchdown); blocked 0.4%.
+    Net about 40 (NFL 41-42).
+  - **Field goals:** make rate by distance, piecewise: 99% at 20, 95.5% at 30, 86% at 40, 74.5% at
+    50, 69% at 55, 40% at 63 (40-49 ~78%, 50+ ~72%; NFL 77-80% and ~72%).
+  - **Extra point** 95%.
+- **Two-point tries** (R: 07 4.4, 08 6): the 4th-quarter chart by margin after the touchdown: go
+  when down 2 or 5 or up 1, 5 or 12; down 8 at 45% (+35 points x aggression); otherwise kick (4%).
+  Earlier in the game 6% of touchdowns (x(1 + 1.5a) for aggressive coaches, x(1 - 0.7a)
+  conservative). The try is a real play from the 2: pass 73% (slant-flat, curl-flat, mesh, smash),
+  run 27%, against Cover 1 (60%), Cover 0 or Cover 3 Match. Results: 10.5% of touchdowns, 49% made
+  (NFL ~10%, ~48%).
 - **Clock:** 38 s between snaps normally (with the play itself, about 41 s per running-clock
   snap; about 64 scrimmage snaps per team, NFL 60-66), 14 in a hurry-up, 39 when burning clock.
   - Out of bounds stops it only in the last 2 min of the 2nd and the last 5 min of the 4th.
@@ -746,5 +786,4 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
   - Penalties beyond offensive holding.
-  - Live kicking plays (returns).
-  - Two-point tries.
+  - Live kicking plays (kickoffs, punts and field goals are rolls).

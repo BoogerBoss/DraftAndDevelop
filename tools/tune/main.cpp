@@ -570,6 +570,8 @@ int run_games(int games, bool show_log)
 {
     double pts = 0, plays = 0, rush = 0, rush_yds = 0, att = 0, comp = 0, pass_yds = 0, sacks = 0, ints = 0, fum = 0, fd = 0,
            third_a = 0, third_c = 0, punts = 0, fga = 0, fgm = 0, td = 0, top = 0, drives = 0, ot = 0, ties = 0, total_plays = 0;
+    double f_faced = 0, f_go = 0, f1 = 0, f1_go = 0, f1o = 0, f1o_go = 0, two_a = 0, two_m = 0, kr = 0, kr_start = 0, punt_net = 0, onside_a = 0, onside_r = 0;
+    double td_bd_a[4] = {}, td_bd_c[4] = {};
     for (int g = 0; g < games; ++g) {
         GameSetup s;
         s.teams[0].name = "Home";
@@ -606,6 +608,23 @@ int run_games(int games, bool show_log)
             top += st.possession_time;
             drives += st.drives;
             total_plays += st.plays;
+            f_faced += st.fourth_faced;
+            f_go += st.fourth_go;
+            f1 += st.fourth1_faced;
+            f1_go += st.fourth1_go;
+            f1o += st.fourth1_opp_faced;
+            f1o_go += st.fourth1_opp_go;
+            two_a += st.two_pt_att;
+            two_m += st.two_pt_made;
+            kr += st.kick_returns;
+            kr_start += st.kick_return_start_sum;
+            punt_net += st.punt_net_sum;
+            onside_a += st.onside_att;
+            onside_r += st.onside_rec;
+            for (int b = 0; b < 4; ++b) {
+                td_bd_a[b] += st.third_by_dist_att[std::size_t(b)];
+                td_bd_c[b] += st.third_by_dist_conv[std::size_t(b)];
+            }
         }
         if (game.state().quarter >= 5) ++ot;
         if (game.state().score[0] == game.state().score[1]) ++ties;
@@ -624,11 +643,32 @@ int run_games(int games, bool show_log)
     std::printf("turnovers       %6.2f   %s (1.0-1.5: %.2f INT, %.2f lost fumbles)\n", (ints + fum) / n, ok((ints + fum) / n, 1.0, 1.5), ints / n, fum / n);
     std::printf("first downs     %6.1f   %s (18-21)\n", fd / n, ok(fd / n, 18, 21));
     std::printf("3rd down conv   %5.1f%%   %s (37-41%%)\n", 100 * third_c / third_a, ok(100 * third_c / third_a, 37, 41));
-    std::printf("punts           %6.2f   %s (3.4-4.2)\n", punts / n, ok(punts / n, 3.4, 4.2));
+    std::printf("punts           %6.2f   %s (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)\n", punts / n, ok(punts / n, 3.3, 4.0));
     std::printf("field goals     %4.2f / %4.2f att, %4.1f%% %s (84-88%%)\n", fgm / n, fga / n, fga ? 100 * fgm / fga : 0, ok(fga ? 100 * fgm / fga : 0, 84, 88));
     std::printf("touchdowns      %6.2f   %s (2.3-2.8)\n", td / n, ok(td / n, 2.3, 2.8));
     std::printf("possession      %5.1f min (both teams together should be about 60)\n", top / n / 60);
     std::printf("overtime %4.1f%% of games, ties %4.1f%%\n", 100.0 * ot / games, 100.0 * ties / games);
+
+    // Situational football (docs/research/football-philosophy 07 and 08).
+    const char* bucket[4] = {"1-2", "3-6", "7-10", "11+"};
+    const double target_share[4] = {20, 26.5, 30, 20}, target_conv[4] = {63, 47, 34, 16};
+    double third_all = 0;
+    for (double v : td_bd_a) third_all += v;
+    std::printf("\n3rd downs by distance (share of 3rd downs / conversion; NFL share ~20/27/30/20%%, conversion 63/47/34/16%%):\n");
+    for (int b = 0; b < 4; ++b) {
+        const double share = third_all ? 100 * td_bd_a[b] / third_all : 0, conv = td_bd_a[b] ? 100 * td_bd_c[b] / td_bd_a[b] : 0;
+        std::printf("  3rd & %-4s  share %5.1f%% %s   conv %5.1f%% %s\n", bucket[b], share, ok(share, target_share[b] - 4, target_share[b] + 4), conv,
+                    ok(conv, target_conv[b] - 4, target_conv[b] + 4));
+    }
+    const double season = 17.0;
+    std::printf("4th downs: go-for-it %.1f per team-season %s (24-26), 4th-and-1 go rate %.0f%% %s (~71), in opp half %.0f%% %s (~88)\n",
+                season * f_go / n, ok(season * f_go / n, 22, 28), f1 ? 100 * f1_go / f1 : 0, ok(f1 ? 100 * f1_go / f1 : 0, 64, 78),
+                f1o ? 100 * f1o_go / f1o : 0, ok(f1o ? 100 * f1o_go / f1o : 0, 80, 95));
+    std::printf("2-point tries: %.1f%% of TDs %s (~10), made %.0f%% %s (~48)\n", td ? 100 * two_a / td : 0, ok(td ? 100 * two_a / td : 0, 7, 13),
+                two_a ? 100 * two_m / two_a : 0, ok(two_a ? 100 * two_m / two_a : 0, 40, 56));
+    std::printf("kickoffs: returned start %.1f (~29)   punts: net %.1f %s (41-42)   onside: %.0f tries, %.0f%% recovered (5-9)\n",
+                kr ? kr_start / kr : 0, punts ? punt_net / punts : 0, ok(punts ? punt_net / punts : 0, 40, 43), onside_a,
+                onside_a ? 100 * onside_r / onside_a : 0);
     return 0;
 }
 

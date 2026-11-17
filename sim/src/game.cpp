@@ -36,13 +36,61 @@ void Game::note(const std::string& s)
 
 // ---------------------------------------------------------------------------------------------
 // Possession changes.
+// A kickoff, rolled against the 2025+ numbers in Rules (until kickoffs are live plays). Late in the
+// 4th quarter a team down 1-16 declares an onside kick.
 void Game::kickoff(int receiving)
 {
     const Rules& r = setup_.rules;
-    const int spread = r.kickoff_start_spread;
-    const int start = r.kickoff_start + static_cast<int>(rng_.next_below(static_cast<std::uint32_t>(2 * spread + 1))) - spread;
+    const int kicking = 1 - receiving;
+    const std::string& recv = setup_.teams[std::size_t(receiving)].name;
+    const std::string& kick = setup_.teams[std::size_t(kicking)].name;
+    const int down_by = state_.score[std::size_t(receiving)] - state_.score[std::size_t(kicking)];
+    if (state_.quarter == 4 && state_.clock < 180 && down_by >= 1 && down_by <= 16) {
+        ++stats_[std::size_t(kicking)].onside_att;
+        if (u01() < r.onside_recovery) {
+            ++stats_[std::size_t(kicking)].onside_rec;
+            turnover(kicking, 55);
+            note(kick + " onside kick RECOVERED at the opponent 45");
+        } else {
+            turnover(receiving, 55);
+            note(recv + " recover the onside kick at the opponent 45");
+        }
+        return;
+    }
+    const Scalar roll = u01();
+    if (roll < r.kickoff_touchback_rate) {
+        turnover(receiving, r.kickoff_touchback);
+        note(recv + " touchback, ball at their " + std::to_string(r.kickoff_touchback));
+        return;
+    }
+    if (roll < r.kickoff_touchback_rate + r.kickoff_short_rate) {
+        turnover(receiving, r.kickoff_short_start);
+        note("Kickoff short / out of bounds, " + recv + " ball at their " + std::to_string(r.kickoff_short_start));
+        return;
+    }
+    if (roll < r.kickoff_touchback_rate + r.kickoff_short_rate + r.kickoff_muff_lost) {
+        turnover(kicking, 75);
+        note(recv + " MUFF the kickoff, " + kick + " recover at the 25");
+        return;
+    }
+    // Returned.
+    int start;
+    const Scalar tail = u01();
+    if (tail < r.kickoff_return_td) {
+        ++stats_[std::size_t(receiving)].kick_returns;
+        stats_[std::size_t(receiving)].kick_return_start_sum += 100;
+        state_.offense = receiving;
+        note(recv + " kickoff return TOUCHDOWN");
+        score_touchdown();
+        if (!state_.over) kickoff(kicking);
+        return;
+    }
+    if (tail < r.kickoff_return_td + r.kickoff_long_return) start = 40 + static_cast<int>(rng_.next_below(21));
+    else start = std::clamp(to_int(r.kickoff_return_start + gaussian() * r.kickoff_return_spread), 8, 45);
+    ++stats_[std::size_t(receiving)].kick_returns;
+    stats_[std::size_t(receiving)].kick_return_start_sum += start;
     turnover(receiving, start);
-    note(setup_.teams[std::size_t(receiving)].name + " take the kickoff at their " + std::to_string(start));
+    note(recv + " return the kickoff to their " + std::to_string(start));
 }
 
 void Game::turnover(int new_offense, int new_yardline)
@@ -66,12 +114,74 @@ void Game::score_touchdown()
     const int o = state_.offense;
     state_.score[std::size_t(o)] += r.touchdown_points;
     stats_[std::size_t(o)].touchdowns++;
-    std::string pat = "extra point no good";
-    if (u01() < r.extra_point_make) {
-        state_.score[std::size_t(o)] += r.extra_point_points;
-        pat = "extra point good";
+    note("TOUCHDOWN " + setup_.teams[std::size_t(o)].name);
+    try_after_touchdown();
+}
+
+// The try: kick (a roll) or go for two (a real goal-line play from the 2, so the run game, the
+// coverage and the rush decide it). 4th quarter: the standard chart by margin after the touchdown;
+// earlier, a few attempts scaled by the head coach's aggression.
+void Game::try_after_touchdown()
+{
+    const Rules& r = setup_.rules;
+    const int o = state_.offense, d = 1 - o;
+    const int margin = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
+    const Scalar a = aggression(o);
+    const Scalar mult = a >= 0 ? 1 + Scalar(1.5) * a : 1 - Scalar(0.7) * (-a);
+    Scalar p_two = Scalar(0.06) * mult;
+    if (state_.quarter >= 4) {
+        if (margin == -2 || margin == -5 || margin == 1 || margin == 5 || margin == 12) p_two = Scalar(0.92);
+        else if (margin == -8) p_two = clamp(Scalar(0.45) + Scalar(0.35) * a, Scalar(0.1), Scalar(0.85));
+        else p_two = Scalar(0.04) * mult;
+        if (coach_errs(o)) p_two = 1 - p_two; // a misread of the chart
     }
-    note("TOUCHDOWN " + setup_.teams[std::size_t(o)].name + ", " + pat);
+    const std::string& name = setup_.teams[std::size_t(o)].name;
+    if (u01() >= p_two) {
+        if (u01() < r.extra_point_make) {
+            state_.score[std::size_t(o)] += r.extra_point_points;
+            note(name + " extra point good");
+        } else {
+            note(name + " extra point no good");
+        }
+        return;
+    }
+    // Two-point try: a goal-line call (pass about 73%), played out by the sim.
+    ++stats_[std::size_t(o)].two_pt_att;
+    PassSetup s;
+    const Team& off = setup_.teams[std::size_t(o)];
+    const Team& def = setup_.teams[std::size_t(d)];
+    s.qb = off.qb;
+    s.receivers = off.receivers;
+    s.line = off.line;
+    s.defenders = def.defenders;
+    s.rush = def.rush;
+    s.full_line = true;
+    s.yards_to_goal = r.two_point_from;
+    s.down = 4;
+    s.to_go = to_int(r.two_point_from);
+    s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
+    if (u01() < Scalar(0.27)) s.run = static_cast<int>(rng_.next_below(static_cast<std::uint32_t>(run_book().size())));
+    else {
+        static const int short_game[] = {1, 4, 5, 2}; // slant-flat, curl-flat, mesh, smash
+        s.play = short_game[rng_.next_below(4)];
+    }
+    s.coverage = u01() < Scalar(0.6) ? Coverage::Cover1 : (u01() < Scalar(0.5) ? Coverage::Cover0 : Coverage::Cover3Match);
+    const PassReport rep = PassPlay(s).run();
+    const bool good = rep.touchdown;
+    if (good) {
+        state_.score[std::size_t(o)] += r.two_point_points;
+        ++stats_[std::size_t(o)].two_pt_made;
+    }
+    note(name + " two-point try (" + (s.run >= 0 ? "run" : "pass") + ") " + (good ? "GOOD" : "no good"));
+}
+
+bool Game::coach_errs(int team)
+{
+    // The league tables already include an average coach's mistakes, so only the gap below an
+    // average rating (50) adds errors: about 9% at 0, none at 50 and above.
+    const Scalar gm = clamp(Scalar(setup_.teams[std::size_t(team)].hc.game_management) / 100, 0, 1);
+    const Scalar p_err = Scalar(0.25) * std::pow(1 - gm, Scalar(1.5)) - Scalar(0.25) * std::pow(Scalar(0.5), Scalar(1.5));
+    return p_err > 0 && u01() < p_err;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -84,10 +194,48 @@ bool Game::fourth_down_kick()
     const bool late = (state_.quarter == 4 && state_.clock < 300) || state_.quarter >= 5;
     const Scalar fg_dist = static_cast<Scalar>(100 - state_.yardline + 17);
 
-    // Go for it: short yardage in their half, or late and a field goal won't do.
-    if (state_.distance <= 1 && state_.yardline >= 50) return false;
-    if (late && lead < -3) return false;
-    if (state_.quarter == 4 && state_.clock < 120 && lead < 0 && fg_dist > 55) return false;
+    // Go for it? The league go grid by field position and distance (08-calling-situations.md 12.3),
+    // its odds scaled by the head coach's aggression; late-game overrides; a game-management error
+    // sometimes picks the conventional kick instead.
+    auto& st = stats_[std::size_t(o)];
+    ++st.fourth_faced;
+    const int togo = state_.distance, yl = state_.yardline;
+    if (togo <= 1) {
+        ++st.fourth1_faced;
+        if (yl > 50) ++st.fourth1_opp_faced;
+    }
+    static const Scalar grid[7][6] = {
+        //  1      2      3      4-5    6-9    10+
+        {0.10, 0.03, 0.02, 0.01, 0.00, 0.00},  // own 1-20
+        {0.45, 0.20, 0.10, 0.04, 0.01, 0.00},  // own 21-34
+        {0.70, 0.45, 0.25, 0.10, 0.03, 0.01},  // own 35-49
+        {0.88, 0.70, 0.50, 0.30, 0.10, 0.03},  // opp 50-40
+        {0.88, 0.70, 0.55, 0.35, 0.15, 0.05},  // opp 39-30
+        {0.75, 0.50, 0.30, 0.12, 0.03, 0.01},  // opp 29-10
+        {0.78, 0.45, 0.30, 0.15, 0.05, 0.02},  // opp 9-1 (4th and goal at the 1: most teams go)
+    };
+    const int row = yl <= 20 ? 0 : yl <= 34 ? 1 : yl <= 49 ? 2 : yl <= 60 ? 3 : yl <= 70 ? 4 : yl <= 90 ? 5 : 6;
+    const int col = togo <= 1 ? 0 : togo == 2 ? 1 : togo == 3 ? 2 : togo <= 5 ? 3 : togo <= 9 ? 4 : 5;
+    Scalar p_go = grid[row][col];
+    const Scalar a = aggression(o);
+    const Scalar odds_mult = a >= 0 ? std::pow(Scalar(2.0), a) : std::pow(Scalar(0.45), -a);
+    if (p_go > 0 && p_go < 1) {
+        const Scalar odds = p_go / (1 - p_go) * odds_mult;
+        p_go = odds / (1 + odds);
+    }
+    if (late && lead > 0 && !(togo <= 1 && yl >= 40 && yl <= 60)) p_go *= Scalar(0.5);
+    if (late && lead < -3) p_go = 1;                                                    // a field goal won't do
+    if (state_.quarter == 4 && state_.clock < 120 && lead < 0 && fg_dist > 55) p_go = 1;
+    bool go = u01() < p_go;
+    if (go && p_go < 1 && coach_errs(o)) go = false;                                    // plays it safe when he shouldn't
+    if (go) {
+        ++st.fourth_go;
+        if (togo <= 1) {
+            ++st.fourth1_go;
+            if (yl > 50) ++st.fourth1_opp_go;
+        }
+        return false;
+    }
 
     if (fg_dist <= 57) {
         // Make rate from the table.
@@ -117,17 +265,69 @@ bool Game::fourth_down_kick()
         return true;
     }
 
-    // Punt; inside their 45 he aims to pin them rather than kick it through the end zone.
-    Scalar net = r.punt_net + (u01() * 2 - 1) * r.punt_spread;
-    if (state_.yardline > 55) net = min(net, static_cast<Scalar>(100 - state_.yardline - 8));
-    const int land = state_.yardline + to_int(net);
-    const int spot = land >= 100 ? r.punt_touchback : 100 - land;
+    punt();
+    return true;
+}
+
+// A punt, rolled against the 2015+ numbers in Rules (until punts are live plays): gross distance,
+// then touchback / fair catch / downed / returned / blocked. From plus territory he aims to pin
+// them inside the 10 instead of kicking it through the end zone.
+void Game::punt()
+{
+    const Rules& r = setup_.rules;
+    const int o = state_.offense, d = 1 - o;
+    const std::string& kick = setup_.teams[std::size_t(o)].name;
+    const std::string& recv = setup_.teams[std::size_t(d)].name;
     stats_[std::size_t(o)].punts++;
     ++stats_[std::size_t(o)].plays;
-    note(setup_.teams[std::size_t(o)].name + " punt, " + setup_.teams[std::size_t(d)].name + " ball at their " + std::to_string(spot));
+    const int los = state_.yardline;
+    if (u01() < r.punt_blocked) {
+        const int spot = std::clamp(100 - (los - 8), 1, 99);
+        note(kick + " punt BLOCKED, " + recv + " ball at their " + std::to_string(spot));
+        stats_[std::size_t(o)].punt_net_sum += -8;
+        end_play(4, true);
+        if (!state_.over) turnover(d, spot);
+        return;
+    }
+    Scalar gross = r.punt_gross + gaussian() * r.punt_gross_spread;
+    const bool pin = los > 55;
+    if (pin) gross = min(gross, static_cast<Scalar>(100 - los - 6) + u01() * 6);
+    const int land = los + to_int(gross);
+    int spot;
+    std::string how;
+    if (land >= 100) {
+        spot = r.punt_touchback;
+        how = "touchback";
+    } else {
+        const Scalar fc = pin ? Scalar(0.35) : r.punt_fair_catch, dn = pin ? Scalar(0.35) : r.punt_downed;
+        const Scalar roll = u01();
+        const int land_spot = 100 - land; // receiving team's yardline
+        if (roll < fc) {
+            spot = land_spot;
+            how = "fair catch";
+        } else if (roll < fc + dn) {
+            spot = land_spot;
+            how = "downed";
+        } else {
+            if (u01() < r.punt_return_td) {
+                note(kick + " punt, " + recv + " return it for a TOUCHDOWN");
+                stats_[std::size_t(o)].punt_net_sum += los - 100;
+                end_play(10, true);
+                if (state_.over) return;
+                turnover(d, 50);
+                score_touchdown();
+                if (!state_.over) kickoff(o);
+                return;
+            }
+            const int ret = std::max(0, to_int(r.punt_return_avg + gaussian() * r.punt_return_spread));
+            spot = std::min(land_spot + ret, 99);
+            how = "returned " + std::to_string(ret);
+        }
+    }
+    stats_[std::size_t(o)].punt_net_sum += (100 - spot) - los;
+    note(kick + " punt (" + how + "), " + recv + " ball at their " + std::to_string(spot));
     end_play(8, true);
     if (!state_.over) turnover(d, spot);
-    return true;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -161,15 +361,29 @@ PassSetup Game::setup_for_next()
     const int dist = state_.distance;
     const bool late = state_.quarter >= 4 && state_.clock < 300;
 
-    // Run or pass by situation.
-    Scalar p_run = 0.52;
-    if (state_.down == 2) p_run = dist >= 8 ? Scalar(0.38) : (dist <= 3 ? Scalar(0.62) : Scalar(0.5));
-    if (state_.down == 3) p_run = dist <= 2 ? Scalar(0.55) : (dist <= 5 ? Scalar(0.2) : Scalar(0.07));
-    if (state_.down == 4) p_run = dist <= 1 ? Scalar(0.55) : Scalar(0.15);
-    if (state_.yardline >= 97) p_run = max(p_run, Scalar(0.6));
-    if (late && lead < 0) p_run *= Scalar(0.4);
-    if (late && lead > 0) p_run = min(Scalar(0.9), p_run * Scalar(1.6));
-    if (state_.quarter == 2 && state_.clock < 120) p_run *= Scalar(0.5);
+    // Run or pass: the league call table by down, distance, field zone, score and clock
+    // (08-calling-situations.md 12.1-12.2), shifted by the head coach's aggression.
+    const int dn = state_.down, yl = state_.yardline;
+    const bool early = dn <= 2;
+    Scalar p_pass = 0.50;
+    if (dn == 1) p_pass = dist >= 15 ? Scalar(0.62) : (yl <= 10 ? Scalar(0.42) : Scalar(0.50));
+    else if (dn == 2) p_pass = dist <= 3 ? Scalar(0.40) : (dist <= 6 ? Scalar(0.52) : (dist <= 10 ? Scalar(0.61) : Scalar(0.68)));
+    else if (dn == 3) p_pass = dist <= 1 ? Scalar(0.35) : (dist == 2 ? Scalar(0.55) : (dist <= 6 ? Scalar(0.87) : (dist <= 10 ? Scalar(0.93) : Scalar(0.88))));
+    else p_pass = dist <= 1 ? Scalar(0.40) : (dist <= 3 ? Scalar(0.70) : Scalar(0.92));
+    if (early && yl >= 80) p_pass = yl >= 95 ? Scalar(0.45) : (yl >= 90 ? Scalar(0.50) : Scalar(0.53));
+    const bool second_half = state_.quarter >= 3;
+    const bool q4 = state_.quarter >= 4;
+    if (early) {
+        if (q4 && lead <= -9) p_pass = Scalar(0.85);
+        else if (late && lead < 0) p_pass = Scalar(0.80);
+        if (state_.clock < 120 && lead <= 0 && (state_.quarter == 2 || q4)) p_pass = state_.quarter == 2 ? Scalar(0.75) : Scalar(0.90);
+        if (late && lead >= 1 && lead <= 8) p_pass = Scalar(0.30);            // four-minute offense
+        else if (q4 && lead >= 9) p_pass = Scalar(0.35);
+        p_pass += Scalar(0.05) * aggression(o);
+    }
+    if (second_half && lead >= 17) p_pass -= Scalar(0.10);
+    if (second_half && lead <= -17) p_pass += Scalar(0.12);
+    Scalar p_run = 1 - clamp(p_pass, Scalar(0.05), Scalar(0.97));
 
     PassSetup s;
     const Team& off = setup_.teams[std::size_t(o)];
@@ -289,6 +503,7 @@ void Game::apply(const PassReport& rep)
     const std::string& name = setup_.teams[std::size_t(o)].name;
     ++st.plays;
     const int start_down = state_.down;
+    const int start_dist = state_.distance;
     const Scalar elapsed = max(rep.end_time, Scalar(2));
     const int g = to_int(rep.yards);
     char buf[160];
@@ -356,6 +571,14 @@ void Game::apply(const PassReport& rep)
         return;
     }
     if (rep.touchdown) {
+        // A touchdown converts the down too.
+        if (start_down == 3) ++st.third_att, ++st.third_conv;
+        if (start_down == 4) ++st.fourth_att, ++st.fourth_conv;
+        if (start_down == 3) {
+            const int b = start_dist <= 2 ? 0 : start_dist <= 6 ? 1 : start_dist <= 10 ? 2 : 3;
+            ++st.third_by_dist_att[std::size_t(b)];
+            ++st.third_by_dist_conv[std::size_t(b)];
+        }
         score_touchdown();
         end_play(elapsed, true);
         if (!state_.over) kickoff(d);
@@ -387,6 +610,11 @@ void Game::apply(const PassReport& rep)
     }
     if (start_down == 3) ++st.third_att;
     if (start_down == 4) ++st.fourth_att;
+    if (start_down == 3) {
+        const int b = start_dist <= 2 ? 0 : start_dist <= 6 ? 1 : start_dist <= 10 ? 2 : 3;
+        ++st.third_by_dist_att[std::size_t(b)];
+        if (g >= start_dist) ++st.third_by_dist_conv[std::size_t(b)];
+    }
 
     end_play(elapsed, stop);
     if (state_.over) return;

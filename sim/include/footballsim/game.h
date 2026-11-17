@@ -21,20 +21,39 @@ struct Rules {
     Scalar oob_stops_clock_q4 = 300;        // ...and of the 4th; otherwise it restarts on the spot
     int timeouts_per_half = 3;
     int first_down_yards = 10;
-    int kickoff_start = 30;                 // average starting spot after a kickoff (touchback 35)
-    int kickoff_start_spread = 6;           // +/- yards around it
+    // Kickoffs (2025+ dynamic kickoff, docs/research/football-philosophy/07-special-teams.md):
+    // touchback to the 35 about 20%, returned about 74% (start about the 29, a fat tail: 4% go 40+
+    // yards, 0.4% all the way), short or out of bounds 2.5% (ball at the 40), a lost muff 0.8%.
+    int kickoff_touchback = 35;
+    Scalar kickoff_touchback_rate = Scalar(0.20);
+    Scalar kickoff_return_start = 29;       // average start after a return
+    Scalar kickoff_return_spread = 7;       // its standard deviation
+    Scalar kickoff_long_return = Scalar(0.04);
+    Scalar kickoff_return_td = Scalar(0.004);
+    Scalar kickoff_short_rate = Scalar(0.025);
+    int kickoff_short_start = 40;
+    Scalar kickoff_muff_lost = Scalar(0.008);
+    Scalar onside_recovery = Scalar(0.07);  // declared onside kick recovered by the kicking team
     int punt_touchback = 20;
     int safety_free_kick_start = 35;
     int touchdown_points = 6;
     int extra_point_points = 1;
     Scalar extra_point_make = Scalar(0.95);
+    int two_point_points = 2;
+    Scalar two_point_from = 2;              // yards from the goal line
     int field_goal_points = 3;
     int safety_points = 2;
     // Field goal make rate by kick distance (yards): piecewise linear between these points.
     std::array<Scalar, 6> fg_distance{20, 30, 40, 50, 55, 63};
-    std::array<Scalar, 6> fg_make{Scalar(0.995), Scalar(0.97), Scalar(0.9), Scalar(0.8), Scalar(0.7), Scalar(0.4)};
-    Scalar punt_net = 42;                   // yards, average
-    Scalar punt_spread = 8;
+    std::array<Scalar, 6> fg_make{Scalar(0.99), Scalar(0.955), Scalar(0.86), Scalar(0.745), Scalar(0.69), Scalar(0.4)}; // 40-49 ~78%, 50+ ~72%
+    Scalar punt_gross = Scalar(47.5);       // yards, average (net comes out about 41-42)
+    Scalar punt_gross_spread = 5;           // standard deviation
+    Scalar punt_fair_catch = Scalar(0.27);  // of punts that land in the field of play
+    Scalar punt_downed = Scalar(0.18);      // downed or out of bounds
+    Scalar punt_return_avg = Scalar(9.5);
+    Scalar punt_return_spread = 6;
+    Scalar punt_return_td = Scalar(0.005);
+    Scalar punt_blocked = Scalar(0.004);
     // Time between snaps while the clock runs (s): normal pace, hurry-up, and burning clock.
     Scalar huddle_runoff = 38;
     Scalar hurry_runoff = 14;
@@ -50,8 +69,17 @@ struct Coordinator {
     int bracket = 50;    // how readily he doubles the offense's best receiver in man
 };
 
+// The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
+// aggression shifts preferences (4th downs, 2-point tries, pass rate), game management shifts
+// accuracy (how often a late-game or 4th-down decision is a typical coaching error). 50 = league average.
+struct HeadCoach {
+    int aggression = 50;
+    int game_management = 50;
+};
+
 struct Team {
     std::string name = "Team";
+    HeadCoach hc;
     Coordinator dc;
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
@@ -74,6 +102,12 @@ struct TeamStats {
     int rush_att = 0, rush_yards = 0;
     int first_downs = 0, third_att = 0, third_conv = 0, fourth_att = 0, fourth_conv = 0;
     int punts = 0, fg_att = 0, fg_made = 0, fumbles_lost = 0, touchdowns = 0, drives = 0;
+    // Situational detail (tuning): 4th downs faced and gone for (all; 4th-and-1; 4th-and-1 in the
+    // opponent's half), 2-point tries, kick and punt results, 3rd downs by distance (1-2, 3-6, 7-10, 11+).
+    int fourth_faced = 0, fourth_go = 0, fourth1_faced = 0, fourth1_go = 0, fourth1_opp_faced = 0, fourth1_opp_go = 0;
+    int two_pt_att = 0, two_pt_made = 0, onside_att = 0, onside_rec = 0;
+    int kick_returns = 0, kick_return_start_sum = 0, punt_net_sum = 0;
+    std::array<int, 4> third_by_dist_att{}, third_by_dist_conv{};
     Scalar possession_time = 0;
 };
 
@@ -129,6 +163,10 @@ public:
 
 private:
     bool fourth_down_kick();        // decided to punt or kick: resolved here
+    bool coach_errs(int team);      // a game-management error on this decision
+    Scalar aggression(int team) const { return (Scalar(setup_.teams[std::size_t(team)].hc.aggression) - 50) / 50; }
+    void try_after_touchdown();
+    void punt();
     void kickoff(int receiving);
     void turnover(int new_offense, int new_yardline);
     void score_touchdown();
@@ -136,6 +174,8 @@ private:
     void advance_quarter();
     void note(const std::string& s);
     Scalar u01() { return rng_.next_unit(); }
+    // Roughly normal, mean 0, sd 1 (sum of four uniforms: deterministic and cheap).
+    Scalar gaussian() { return (u01() + u01() + u01() + u01() - 2) * Scalar(1.7320508); }
 
     GameSetup setup_;
     GameState state_;

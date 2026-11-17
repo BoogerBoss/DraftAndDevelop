@@ -198,6 +198,44 @@ TEST_CASE("a front end can call the offense's play, and the play-by-play shows i
     CHECK(runs == 0);
 }
 
+TEST_CASE("the head coach's aggression drives 4th downs and 2-point tries; kicks follow modern numbers")
+{
+    struct Totals {
+        int go = 0, two = 0, td = 0, kr = 0, kr_start = 0, punts = 0, punt_net = 0;
+    };
+    auto run = [](int aggression) {
+        Totals t;
+        for (int g = 0; g < 30; ++g) {
+            GameSetup gs;
+            gs.seed = 7100 + std::uint64_t(g);
+            for (Team& tm : gs.teams) tm.hc.aggression = aggression;
+            Game game(gs);
+            game.play_all();
+            for (const TeamStats& st : game.stats()) {
+                t.go += st.fourth_go;
+                t.two += st.two_pt_att;
+                t.td += st.touchdowns;
+                t.kr += st.kick_returns;
+                t.kr_start += st.kick_return_start_sum;
+                t.punts += st.punts;
+                t.punt_net += st.punt_net_sum;
+            }
+        }
+        return t;
+    };
+    const Totals timid = run(5), bold = run(95), avg = run(50);
+    MESSAGE("4th-down tries per game: timid " << timid.go / 60.0 << ", bold " << bold.go / 60.0 << "; 2-pt share of TDs: timid "
+                                             << double(timid.two) / timid.td << ", bold " << double(bold.two) / bold.td);
+    CHECK(bold.go > timid.go * 1.3); // late trailing tries are forced for both
+    CHECK(bold.two > timid.two);
+    const double start = double(avg.kr_start) / avg.kr, net = double(avg.punt_net) / avg.punts;
+    MESSAGE("kick returns start at " << start << ", punt net " << net);
+    CHECK(start > 26);
+    CHECK(start < 34);
+    CHECK(net > 37);
+    CHECK(net < 45);
+}
+
 TEST_CASE("games are deterministic from the seed")
 {
     GameSetup gs;
