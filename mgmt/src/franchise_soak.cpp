@@ -185,6 +185,23 @@ void take_season_snapshot(World& w)
         faj[k] = {{"n", v.size()}, {"top5Pct", r2(mean(top))}, {"medianPct", r2(median(v))}};
     }
     s["faPrices"] = faj;
+    // MG24P: the biggest contract in force per position (APY as % of the cap) against market.json's top share
+    {
+        std::map<std::string, double> top;
+        for (const auto& [id, c] : w.contracts) {
+            if (c.kind == "practice_squad" || c.kind == "rookie") continue;
+            const Player* p = w.player(id);
+            if (!p) continue;
+            const std::string k = p->group == "ST" ? p->position : p->group == "OL" ? (p->position == "LT" || p->position == "RT" ? "OT" : "IOL") : p->group;
+            top[k] = std::max(top[k], static_cast<double>(c.apy()) / capNow * 100.0);
+        }
+        Json tj = Json::object();
+        for (const auto& [k, v] : top) {
+            auto ts = w.market.topShare.find(k);
+            tj[k] = {{"topPct", r2(v)}, {"targetPct", ts == w.market.topShare.end() ? 0.0 : r2(ts->second * 100.0)}};
+        }
+        s["topContracts"] = tj;
+    }
 
     // retirements since the last snapshot
     std::vector<double> retAge, career;
@@ -422,6 +439,18 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("rosters", "Teams short of 53 at week 1", avg([](const Json& s) { return s.at("shortTeams").get<double>(); }), 0, 1, -1e18, 4);
     add("cap", "Teams over the cap at week 1", avg([](const Json& s) { return s.at("cap").at("overCap").get<double>(); }), 0, 0, -1e18, 0.5);
     add("cap", "Mean cap use at week 1 (%)", avg([](const Json& s) { return s.at("cap").at("usePctMean").get<double>(); }), 88, 99);
+    // MG24P: the top contract in force at each position within about 20 % of its target share
+    {
+        int within = 0, n = 0;
+        if (snaps.back()->contains("topContracts"))
+            for (auto it = snaps.back()->at("topContracts").begin(); it != snaps.back()->at("topContracts").end(); ++it) {
+                const double t = it.value().at("targetPct").get<double>();
+                if (t <= 0.5) continue;
+                ++n;
+                within += std::abs(it.value().at("topPct").get<double>() / t - 1.0) <= 0.2;
+            }
+        if (n) add("cap", "Positions whose top contract is within 20 % of its share (last season)", static_cast<double>(within) / n * 100.0, 80, 100);
+    }
     add("cap", "Mean dead money (% of cap)", avg([](const Json& s) { return s.at("cap").at("deadPctMean").get<double>(); }), 3, 12, -1e18, 25);
     // targets corrected from real data (Rob, trade-patterns.md): player 40-70, draft weekend 25-40, dumps 2-6, all 85-110
     add("churn", "Player trades a year (incl. deadline deals)", avg([](const Json& s) { return s.at("churn").value("playerTrades", 0.0); }), 40, 70);

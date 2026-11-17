@@ -268,3 +268,15 @@ MG24M commit: `e0c99c7`.
 - Tests: 160 doctest cases (`test_practice.cpp`). 10-season run: 0 violations, 0 FAIL; watch: mean overall 72.1,
   cap use 80 %.
 - Next: MG24P market fix (Rob, main d5ecfcf `mg24-market-fix.md`), then MG26.
+
+MG25 commit: `91e4061`.
+
+### MG24P — Market fix (Rob, main d5ecfcf; inferences #128–132) — partly met
+- `market.json`: real top shares, OL split into tackles / interior, age discounts by position, FA length by age,
+  front-loading for teams with room; `figures.json`: minimum grows with the cap; `negotiation.json`:
+  `starRetention` (stars extended a year early, re-signed up to 1.25 × market); extensions must fit next year's cap.
+- 20-season run (last 5): ages and careers in range, 0 violations in 7,305 days; cap use 84.7 % (target 88–99),
+  top contracts within 20 % at 60 % of positions, FA top five still 2–3× real at QB / WR / DL / Edge / TE (#131).
+  Saved as `docs/reports/franchise/soak-20-seasons.md`.
+- Tests: 160 doctest cases.
+- Next: MG26 health, fog bands, coach traits, facilities (Topic 4).

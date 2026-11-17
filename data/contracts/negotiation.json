@@ -40,6 +40,10 @@
   // MG24M: AI teams extend young core starters early, from the end of a player's third season (the rules'
   // first chance), before camp: overall >= minOverall, age <= maxAge, on his rookie deal. Chance per camp
   // = chance x (1 - ruthlessPerPoint x (ruthless - 10)) x (1 + capPlanningPerPoint x (GM cap_management - 10)).
+  // MG24P: teams keep their stars (real top free agents are rarely stars): in a star's final year (overall >=
+  // minOverall, age <= maxAge) the AI extends him at camp; in the negotiating window it pays up to
+  // limitMultiplier x his market value to re-sign one (loyal GMs a little more, as before).
+  "starRetention": { "minOverall": 85, "maxAge": 31, "limitMultiplier": 1.25, "yearsEarly": 1 },
   "coreExtension": { "fromAccrued": 3, "minOverall": 78, "maxAge": 27, "chance": 0.7, "ruthlessPerPoint": 0.04, "capPlanningPerPoint": 0.02 },
   // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
   // signing one; restructures are allowed.

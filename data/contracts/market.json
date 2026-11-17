@@ -3,17 +3,28 @@
   // negotiation asks and the starting league's contracts. A share of the cap, so it grows with the cap.
   // APY = minimum + (top - minimum) x f(overall)^curve, f = (overall - floor) / (top - floor), 0-1.
   // Top shares (2026-ish top contracts on a $301M cap): QB ~$55M, edge ~$40M, receiver ~$40M, ...
-  "topShare": { "QB": 0.180, "RB": 0.060, "FB": 0.012, "WR": 0.128, "TE": 0.062, "OL": 0.088, "DL": 0.100, "Edge": 0.132,
-                "LB": 0.066, "CB": 0.098, "S": 0.070, "K": 0.019, "P": 0.012, "LS": 0.006 },
+  // MG24P (Rob, mg24-market-fix.md): top shares = real contracts in force; OL priced as tackles (OT: LT / RT)
+  // and interior (IOL: LG / C / RG); "OL" stays for group-level uses (tags).
+  "topShare": { "QB": 0.21, "RB": 0.075, "FB": 0.012, "WR": 0.14, "TE": 0.063, "OL": 0.10, "OT": 0.10, "IOL": 0.083, "DL": 0.125, "Edge": 0.16,
+                "LB": 0.07, "CB": 0.11, "S": 0.084, "K": 0.023, "P": 0.014, "LS": 0.006 },
   "floorOverall": 58, "topOverall": 94, "curve": 1.7,
   // Age: from `ageFrom` each year knocks `perYear` off the value (running backs from 27).
   "age": { "from": 30, "perYear": 0.09, "runningBackFrom": 27, "floor": 0.35 },
+  // MG24P: steeper, by position (market value and asks): [from age, share off a year]. Groups not listed use `age`.
+  "ageByGroup": { "RB": [27, 0.2], "FB": [29, 0.1], "WR": [29, 0.1], "CB": [29, 0.1], "LB": [29, 0.1], "S": [30, 0.09], "TE": [30, 0.09],
+                  "Edge": [31, 0.1], "DL": [31, 0.09], "OL": [31, 0.08], "QB": [34, 0.06], "K": [35, 0.04], "P": [35, 0.04], "LS": [35, 0.04] },
   // Production last season (snap share x quality, Topic 3 #27 "performance affects pay") moves the
   // value by up to +/- `production` (share).
   "production": 0.15,
   // Contract shapes the AI builds (MG20 negotiation adjusts them): years by age, bonus share of the
   // total, how many years are fully guaranteed.
   "yearsByAge": [[25, 5], [27, 4], [29, 3], [31, 2], [99, 1]],
+  // MG24P: free-agent deals by age (extensions keep yearsByAge): <= 27 up to 4, 28-29 3, 30-31 2, 32+ 1.
+  "faYearsByAge": [[27, 4], [29, 3], [31, 2], [99, 1]],
+  // MG24P: a team well under the cap before camp (room above `roomShare` of the cap) front-loads its
+  // multi-year deals: moves up to `useShare` of the excess room from later years' base salaries into this
+  // year's (never below the minimum), banking the space for later years (and rollover).
+  "frontLoad": { "roomShare": 0.06, "useShare": 0.8 },
   "bonusShare": { "star": 0.42, "starter": 0.30, "depth": 0.08, "starOverall": 85, "starterOverall": 74 },
   "fullyGuaranteedYears": { "star": 2, "starter": 1, "depth": 0 },
   "injuryGuaranteedYears": { "star": 1, "starter": 1, "depth": 0 },

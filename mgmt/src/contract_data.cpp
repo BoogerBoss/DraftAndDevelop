@@ -87,6 +87,7 @@ ContractFigures load_contract_figures(const DataDir& dir)
     f.baseSeason = get_int(j, "baseSeason", p);
     for (const auto& x : j.at("minimumSalary")) f.minimumSalary.push_back(x.get<Money>());
     f.minimumStep = j.at("minimumSalaryStep").get<Money>();
+    f.minimumGrowsWithCap = j.value("minimumGrowsWithCap", false);
     f.vetBenefitMinCredited = j.at("veteranBenefit").at("minCredited");
     f.vetBenefitMaxBonus = j.at("veteranBenefit").at("maxBonus").get<Money>();
     f.vetBenefitCountsAs = j.at("veteranBenefit").at("countsAsCredited");
@@ -155,6 +156,13 @@ MarketData load_market_data(const DataDir& dir)
     m.ageFloor = j.at("age").at("floor");
     m.production = get_num(j, "production", p);
     for (const auto& x : j.at("yearsByAge")) m.yearsByAge.push_back({x[0].get<int>(), x[1].get<int>()});
+    for (const auto& x : j.value("faYearsByAge", Json::array())) m.faYearsByAge.push_back({x[0].get<int>(), x[1].get<int>()});
+    const Json abg = j.value("ageByGroup", Json::object());
+    for (auto it = abg.begin(); it != abg.end(); ++it) m.ageByGroup[it.key()] = {it.value()[0].get<int>(), it.value()[1].get<double>()};
+    if (j.contains("frontLoad")) {
+        m.frontLoadRoomShare = j.at("frontLoad").value("roomShare", 0.06);
+        m.frontLoadUseShare = j.at("frontLoad").value("useShare", 0.8);
+    }
     const Json& b = j.at("bonusShare");
     m.bonusStar = b.at("star");
     m.bonusStarter = b.at("starter");

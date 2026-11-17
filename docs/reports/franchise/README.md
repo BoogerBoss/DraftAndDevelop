@@ -17,13 +17,13 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Atlanta Firebirds |
-| 2028 | Dallas Wranglers |
-| 2029 | Dallas Wranglers |
-| 2030 | Minneapolis Pines |
-| 2031 | Atlanta Firebirds |
-| 2032 | Miami Sol |
-| 2033 | Munich Monks |
-| 2034 | Miami Sol |
-| 2035 | Houston Slicks |
-| 2036 | Dallas Wranglers |
+| 2027 | New Orleans Bayou |
+| 2028 | Las Vegas Neon |
+| 2029 | London Swans |
+| 2030 | Seattle Evergreens |
+| 2031 | Munich Monks |
+| 2032 | Bay Area Fog |
+| 2033 | Kansas City Twisters |
+| 2034 | Nashville Troubadours |
+| 2035 | Cleveland Iron |
+| 2036 | Carolina Charm |

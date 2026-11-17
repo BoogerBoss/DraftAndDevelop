@@ -56,7 +56,8 @@ TEST_CASE("contracts: figures and the market load; the starting league is cap-le
     CHECK(league_cap(w, 2027) == 325 * M);
     CHECK(minimum_salary(w, 0, 2027) == 930000);
     CHECK(minimum_salary(w, 7, 2027) == 1345000);
-    CHECK(minimum_salary(w, 7, 2028) == 1390000); // +45K a year
+    // MG24P: the minimum grows with the cap (base x cap ratio, rounded to $5K)
+    CHECK(std::llabs(minimum_salary(w, 7, 2028) - static_cast<Money>(1345000.0 * league_cap(w, 2028) / league_cap(w, 2027))) <= 5000);
     const auto probs = check_contracts(w);
     for (std::size_t i = 0; i < std::min<std::size_t>(probs.size(), 10); ++i) MESSAGE(probs[i]);
     CHECK(probs.empty());

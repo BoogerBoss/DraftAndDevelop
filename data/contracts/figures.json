@@ -8,6 +8,8 @@
   // seasons; the last entry covers that many and more.
   "minimumSalary": [930000, 1050000, 1120000, 1190000, 1260000, 1260000, 1260000, 1345000],
   "minimumSalaryStep": 45000,
+  // MG24P (Rob): the minimum grows with the cap (base x cap / base-season cap) instead of +minimumSalaryStep a year.
+  "minimumGrowsWithCap": true,
   // Veteran salary benefit (pro rules review 03): 4+ credited seasons on a one-year minimum deal with at
   // most this much bonus count on the cap as a player with 2 credited seasons.
   "veteranBenefit": { "minCredited": 4, "maxBonus": 187500, "countsAsCredited": 2 },

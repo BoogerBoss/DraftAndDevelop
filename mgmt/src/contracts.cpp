@@ -14,7 +14,12 @@ bool full_model(const World& w) { return w.rules.leagueAndCap.capModel == CapMod
 
 Money round_to(double v, Money step = 5000) { return static_cast<Money>(std::llround(v / static_cast<double>(step))) * step; }
 
-std::string pos_key(const Player& p) { return p.group == "ST" ? p.position : p.group; }
+std::string pos_key(const Player& p)
+{
+    if (p.group == "ST") return p.position;
+    if (p.group == "OL") return p.position == "LT" || p.position == "RT" ? "OT" : "IOL"; // MG24P: tackles vs interior
+    return p.group;
+}
 
 double interp(const std::vector<std::pair<int, double>>& a, int x, bool logLinear)
 {
@@ -80,6 +85,8 @@ Money minimum_salary(const World& w, int credited, int season)
 {
     const auto& t = w.figures.minimumSalary;
     const Money base = t[static_cast<std::size_t>(std::clamp(credited, 0, static_cast<int>(t.size()) - 1))];
+    if (w.figures.minimumGrowsWithCap) // MG24P: a share of the cap
+        return round_to(static_cast<double>(base) * static_cast<double>(league_cap(w, season)) / static_cast<double>(league_cap(w, w.figures.baseSeason)), 5000);
     return base + w.figures.minimumStep * std::max(0, season - w.figures.baseSeason);
 }
 
@@ -92,8 +99,11 @@ Money market_apy(const World& w, const Player& p, int season)
     const double minS = static_cast<double>(minimum_salary(w, credited_of(w, p.id), season));
     const double f = std::clamp((p.overall - m.floorOverall) / (m.topOverall - m.floorOverall), 0.0, 1.0);
     double v = minS + (share * cap - minS) * std::pow(f, m.curve);
-    const int from = p.group == "RB" ? m.rbAgeFrom : m.ageFrom;
-    if (p.age > from) v *= std::max(m.ageFloor, 1.0 - m.agePerYear * (p.age - from));
+    // age (MG24P: by position)
+    const auto ag = m.ageByGroup.find(p.group == "ST" ? p.position : p.group);
+    const int from = ag != m.ageByGroup.end() ? ag->second.first : p.group == "RB" ? m.rbAgeFrom : m.ageFrom;
+    const double per = ag != m.ageByGroup.end() ? ag->second.second : m.agePerYear;
+    if (p.age > from) v *= std::max(m.ageFloor, 1.0 - per * (p.age - from));
     // last season's production against what his rating predicts
     auto fit = w.files.find(p.id);
     if (fit != w.files.end())
@@ -182,7 +192,8 @@ ContractTerms market_terms(const World& w, const Player& p, Money apy)
     ContractTerms t;
     t.apy = apy;
     t.years = 1;
-    for (const auto& [age, yrs] : m.yearsByAge)
+    const auto& table = p.status == Status::FreeAgent && !m.faYearsByAge.empty() ? m.faYearsByAge : m.yearsByAge; // MG24P
+    for (const auto& [age, yrs] : table)
         if (p.age <= age) { t.years = yrs; break; }
     const bool star = p.overall >= m.starOverall, starter = p.overall >= m.starterOverall;
     t.bonusShare = star ? m.bonusStar : starter ? m.bonusStarter : m.bonusDepth;

@@ -12,7 +12,12 @@ namespace fmgmt {
 
 namespace {
 
-std::string pos_key(const Player& p) { return p.group == "ST" ? p.position : p.group; }
+std::string pos_key(const Player& p)
+{
+    if (p.group == "ST") return p.position;
+    if (p.group == "OL") return p.position == "LT" || p.position == "RT" ? "OT" : "IOL"; // MG24P
+    return p.group;
+}
 
 
 } // namespace
@@ -52,6 +57,46 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
         if (!worst || !release_player(w, team, worst->id, "cap room").empty()) return false;
     }
     return cap_room(w, team, s) >= need;
+}
+
+// MG24P: a team well under the cap before camp front-loads its multi-year veteran deals.
+int ai_front_load(World& w)
+{
+    const int s = cap_season(w);
+    const Money cap = league_cap(w, s);
+    int moved = 0;
+    for (const auto& t : w.L.teams) {
+        const Money room = cap_room(w, t.id, s);
+        double budget = (static_cast<double>(room) - w.market.frontLoadRoomShare * static_cast<double>(cap)) * w.market.frontLoadUseShare;
+        if (budget <= 0) continue;
+        std::vector<std::pair<Money, std::string>> deals;
+        for (const auto& [id, c] : w.contracts)
+            if (c.teamId == t.id && (c.kind == "veteran" || c.kind == "extension")) deals.push_back({c.apy(), id});
+        std::sort(deals.rbegin(), deals.rend());
+        for (const auto& [apy, id] : deals) {
+            if (budget < 100000) break;
+            Contract& c = w.contracts.at(id);
+            ContractYear* now = c.year(s);
+            if (!now || now->isVoid) continue;
+            Money take = 0;
+            for (auto it = c.years.rbegin(); it != c.years.rend() && static_cast<double>(take) < budget; ++it) {
+                if (it->season <= s || it->isVoid || it->option) continue;
+                const Money floor = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, it->season), it->guaranteed); // never below the guarantee
+                const Money can = std::max<Money>(0, it->base - floor);
+                const Money mv = std::min<Money>(can, static_cast<Money>(budget) - take);
+                it->base -= mv;
+                take += mv;
+            }
+            if (take <= 0) continue;
+            now->base += take;
+            budget -= static_cast<double>(take);
+            ++moved;
+            char buf[96];
+            std::snprintf(buf, sizeof buf, "front-loaded $%.1fM into this season", static_cast<double>(take) / 1e6);
+            w.log_tx(t.id, "front_load", id, buf);
+        }
+    }
+    return moved;
 }
 
 void ai_cap_compliance(World& w)

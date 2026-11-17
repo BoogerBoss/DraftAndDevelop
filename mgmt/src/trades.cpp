@@ -19,7 +19,12 @@ namespace {
 
 const Json& T(const World& w) { return w.tradeData; }
 
-std::string pos_key(const Player& p) { return p.group == "ST" ? p.position : p.group; }
+std::string pos_key(const Player& p)
+{
+    if (p.group == "ST") return p.position;
+    if (p.group == "OL") return p.position == "LT" || p.position == "RT" ? "OT" : "IOL"; // MG24P
+    return p.group;
+}
 
 int need_gap(const World& w, const std::string& team, const std::string& group)
 {

@@ -407,7 +407,9 @@ void ai_resign(World& w)
                 continue;
             }
             // the GM's limit: market value, a little more for loyal GMs
-            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (1.05 + (10 - ph.get("ruthless")) * 0.01);
+            const Json& SR = w.negotiationData.at("starRetention");
+            const bool star = p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P: keep the stars
+            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * ((star ? SR.value("limitMultiplier", 1.25) : 1.05) + (10 - ph.get("ruthless")) * 0.01);
             if (static_cast<double>(a.apy) > limit || committed + a.apy > cap * 97 / 100) {
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
                 continue;
@@ -448,14 +450,32 @@ void ai_core_extensions(World& w)
     }
     for (const auto& t : w.L.teams) {
         const Philosophy& ph = w.teams.at(t.id).philosophy;
-        for (auto& [id, c] : w.contracts) {
-            if (c.teamId != t.id || c.last_real_season() != s || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
+        // next season's commitments: an extension must fit under next year's cap (MG24P)
+        Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
+        for (const auto& [cid, cc] : w.contracts)
+            if (cc.teamId == t.id) committed += cap_hit(w, cc, s + 1);
+        const Money nextCap = league_cap(w, s + 1);
+        std::vector<std::string> ids;
+        for (const auto& [id, c] : w.contracts)
+            if (c.teamId == t.id) ids.push_back(id);
+        for (const auto& id : ids) {
+            auto cit = w.contracts.find(id);
+            if (cit == w.contracts.end()) continue;
+            const Contract& c = cit->second;
+            if (c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition" || c.kind == "rookie") continue;
             Player* p = w.player(id);
-            if (!p || p->age > 27 || p->overall < 78) continue;
-            if (ph.get("ruthless") > 15) continue; // ruthless GMs let the market set the price
+            if (!p) continue;
+            const Json& SR = w.negotiationData.at("starRetention");
+            const bool star = p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P
+            // stars a year early (two seasons left: before the final-year market test), others in their final year
+            if (!(c.last_real_season() == s || (star && c.last_real_season() == s + SR.value("yearsEarly", 1)))) continue;
+            if (!star && (p->age > 27 || p->overall < 78)) continue;
+            if (!star && ph.get("ruthless") > 15) continue; // ruthless GMs let the market set the price
             const Ask a = player_ask(w, id, t.id);
             if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
-            negotiate_extension(w, t.id, id, {a.years, a.apy, {}});
+            const Money nextNow = cap_hit(w, c, s + 1);
+            if (committed - nextNow + a.apy > nextCap * 95 / 100) continue;
+            if (negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted) committed += a.apy - nextNow;
         }
     }
 }

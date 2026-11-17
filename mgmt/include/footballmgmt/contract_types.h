@@ -115,6 +115,7 @@ struct ContractFigures {
     Money fineCampVet = 60000, fineCampRookie = 45000;
     std::vector<Money> fineMinicamp;
     int postJune1Designations = 2;
+    bool minimumGrowsWithCap = false; // MG24P
     int inSeasonChangeDeadlineWeek = 10;
 };
 
@@ -123,7 +124,9 @@ struct MarketData {
     double floorOverall = 60, topOverall = 94, curve = 2.3;
     int ageFrom = 30, rbAgeFrom = 27;
     double agePerYear = 0.09, ageFloor = 0.35, production = 0.15;
-    std::vector<std::pair<int, int>> yearsByAge;
+    std::vector<std::pair<int, int>> yearsByAge, faYearsByAge;
+    std::map<std::string, std::pair<int, double>> ageByGroup; // MG24P
+    double frontLoadRoomShare = 0.06, frontLoadUseShare = 0.8;
     double bonusStar = 0.42, bonusStarter = 0.30, bonusDepth = 0.08;
     int starOverall = 85, starterOverall = 74;
     int fullGuarStar = 2, fullGuarStarter = 1, fullGuarDepth = 0, injGuarStar = 1, injGuarStarter = 1, injGuarDepth = 0;

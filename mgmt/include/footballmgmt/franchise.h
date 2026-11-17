@@ -45,6 +45,7 @@ void ai_season_end(World& w);                 // futures deals; practice squads 
 // free agency until MG20 / MG21.
 bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowRelease = true);
 void ai_cap_compliance(World& w);
+int ai_front_load(World& w); // MG24P: well under the cap before camp -> front-load multi-year deals
 void ai_tags(World& w);
 void ai_resign_standin(World& w);
 void ai_fifth_year_options(World& w);

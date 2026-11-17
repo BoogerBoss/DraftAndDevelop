@@ -718,6 +718,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "declare_deadline") junior_declarations(W);
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
+                ai_front_load(W);          // MG24P
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
                 ai_core_extensions(W);
