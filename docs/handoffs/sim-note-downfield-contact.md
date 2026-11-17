@@ -19,8 +19,9 @@ structs), so after the jam a faster receiver always runs away.
 2. **Contact contest every ~0.5 s** while in phase: CB **squeeze + strength + size** vs WR **hand
    fighting + strength + balance** (weights as data).
 3. **CB wins:** the receiver's lateral room shrinks (his path is pushed toward the boundary, keeping him
-   within N yards of the sideline), and his **effective top speed is capped while contact lasts**, so a
-   speed edge doesn't turn into separation. The pass window closes toward the sideline.
+   within N yards of the sideline), and his **top speed is capped at the CB's top speed (or the CB's speed rating − 1)
+   while the CB is winning** (Rob, 2026-11-16) — a faster receiver can't pull away, and at −1 the CB
+   gains a little. Which of the two (0 or −1) is a data setting; tune both. The pass window closes toward the sideline.
 4. **WR wins:** he breaks contact or gets **on top** (stacked in front of the CB) at full speed; a speed
    edge then plays out normally. A large speed gap or several lost contests in a row should let him
    escape — physical corners neutralise speed often, not always.
