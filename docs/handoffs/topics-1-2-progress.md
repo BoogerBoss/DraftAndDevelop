@@ -41,3 +41,15 @@ downloads doctest and raylib itself.)
   tiers, schedule settings and that the playoff shape fits the alignment.
 - Tests: 15 cases, all pass.
 - Next: MG4 schedule generator.
+
+### MG4 — Schedule ✅
+- `fmgmt::make_schedule(league, season, lastFinish, rng)` + `check_schedule` (independent rule check).
+  Rotation formula for 2×4×4 / 16 games (parts in `data/league/schedule.json`), balanced generator
+  otherwise (8-team: double round robin, no bye; tested also on 9 and 24 teams).
+- Week solver: constructive division-level plan (rotation) or Kempe-chain colouring (balanced), then a
+  clash-free repair for byes and transatlantic trips. Each game carries travel km, tier and the
+  transatlantic flag.
+- Tests: 24 cases, all pass (whole suite 0.1 s). Robustness: 12 consecutive seasons all clean.
+- **Viewer note for MG14:** the Schedule tab's back-to-back check counts any two transatlantic games in
+  a row (home or away); the rule is about the team's own away trips — fix in `views.js`.
+- Next: MG5 standings, tiebreakers, playoffs.

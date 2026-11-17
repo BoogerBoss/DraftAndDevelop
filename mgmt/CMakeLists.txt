@@ -20,6 +20,7 @@ add_library(footballmgmt
     src/data.cpp
     src/rules.cpp
     src/league.cpp
+    src/schedule.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -47,6 +48,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_data.cpp
         tests/test_rules.cpp
         tests/test_league.cpp
+        tests/test_schedule.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     if(MSVC)

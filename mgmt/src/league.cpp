@@ -87,6 +87,14 @@ League load_league(const DataDir& dir, const std::string& configId)
         for (const auto& c : league_configs(dir)) list += (list.empty() ? "" : ", ") + c;
         throw DataError("unknown league configuration '" + configId + "' (have: " + list + ")");
     }
+    const Json cfg = dir.load("league/configs/" + configId + ".json");
+    if (cfg.value("id", "") != configId) throw DataError("config file '" + configId + "' has id '" + cfg.value("id", "") + "'");
+    return load_league_config(dir, cfg);
+}
+
+League load_league_config(const DataDir& dir, const Json& cfg)
+{
+    const std::string configId = cfg.value("id", "custom");
     League L;
     Problems p("league configuration '" + configId + "'");
 
@@ -101,9 +109,7 @@ League load_league(const DataDir& dir, const std::string& configId)
         L.championshipSite = get_str(j, "championshipSite", p);
     }
 
-    const Json cfg = dir.load("league/configs/" + configId + ".json");
     L.configId = get_str(cfg, "id", p, configId);
-    if (L.configId != configId) p.add("config file id '" + L.configId + "' does not match its file name");
     L.configName = get_str(cfg, "name", p);
     L.configDescription = cfg.value("description", "");
 
@@ -137,7 +143,7 @@ League load_league(const DataDir& dir, const std::string& configId)
         if (x.region != "north_america" && x.region != "europe") cp.add("region must be north_america or europe");
         if (x.lat < -90 || x.lat > 90 || x.lon < -180 || x.lon > 180) cp.add("lat / lon out of range");
         if (x.market != "L" && x.market != "M" && x.market != "S") cp.add("market must be L, M or S");
-        if (x.marketIndex < 1 || x.marketIndex > 5) cp.add("marketIndex must be 1â€“5");
+        if (x.marketIndex < 1 || x.marketIndex > 5) cp.add("marketIndex must be 1Ã¢â‚¬â€œ5");
         if (x.tax != "low" && x.tax != "medium" && x.tax != "high") cp.add("tax must be low, medium or high");
         if (x.utcOffset < -12 || x.utcOffset > 14) cp.add("utcOffset out of range");
         for (const auto& m : cp.list()) p.add("city " + x.id + ": " + m);
@@ -216,7 +222,7 @@ League load_league(const DataDir& dir, const std::string& configId)
         L.conferences.push_back(conf);
     }
     const int n = static_cast<int>(L.teams.size());
-    if (n < 4 || n > 40) p.add("league size " + std::to_string(n) + " outside 4â€“40");
+    if (n < 4 || n > 40) p.add("league size " + std::to_string(n) + " outside 4Ã¢â‚¬â€œ40");
 
     // Indexes, cities used, rivals inside the league
     for (int i = 0; i < n; ++i) L.teamIndex_[L.teams[static_cast<std::size_t>(i)].id] = i;
@@ -277,7 +283,7 @@ League load_league(const DataDir& dir, const std::string& configId)
         S.maxConsecutiveAway = get_int(s, "maxConsecutiveAway", p, 3);
         S.searchIterations = get_int(s, "searchIterations", p, 400000);
         S.searchRestarts = get_int(s, "searchRestarts", p, 20);
-        if (S.byesPerTeam < 0 || S.byesPerTeam > 4) p.add("schedule.byesPerTeam must be 0â€“4");
+        if (S.byesPerTeam < 0 || S.byesPerTeam > 4) p.add("schedule.byesPerTeam must be 0Ã¢â‚¬â€œ4");
         const int weeks = L.rules.leagueAndCap.seasonGames + S.byesPerTeam;
         if (S.byeWindowFirst < 1 || S.byeWindowLast > weeks || S.byeWindowFirst > S.byeWindowLast) p.add("schedule.byeWindow outside the season's weeks");
     }

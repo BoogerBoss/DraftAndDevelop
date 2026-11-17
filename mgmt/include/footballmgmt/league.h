@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <map>
 #include <optional>
@@ -104,13 +104,16 @@ struct League {
     int seeds_per_conference() const { return rules.leagueAndCap.playoffTeams / static_cast<int>(conferences.size()); }
 
 private:
-    friend League load_league(const DataDir& dir, const std::string& configId);
+    friend League load_league_config(const DataDir& dir, const Json& cfg);
     std::map<std::string, int> teamIndex_, cityIndex_, divisionIndex_, conferenceIndex_;
 };
 
 // Loads and validates a league configuration (cities, teams, alignment, rules preset + overrides,
 // travel tiers, schedule settings). Throws DataError listing every problem.
 League load_league(const DataDir& dir, const std::string& configId);
+// Same, from a configuration given as JSON (the shape of data/league/configs/*.json). Used by tests and
+// later by the new-league setup screen.
+League load_league_config(const DataDir& dir, const Json& cfg);
 
 // Ids of every configuration in data/league/configs/, sorted.
 std::vector<std::string> league_configs(const DataDir& dir);
