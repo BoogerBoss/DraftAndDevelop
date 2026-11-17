@@ -6,6 +6,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/staff.h"
 
 namespace fmgmt {
@@ -566,13 +567,17 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             W.boardCache.clear();
         }
         else if (e->id == "declare_deadline") junior_declarations(W);
-        else if (e->id == "camp") ai_assign_tags(W);
+        else if (e->id == "camp") {
+            ai_assign_tags(W);
+            holdouts_at_camp(W);
+            ai_core_extensions(W);
+        }
         else if (e->id == "league_year") {
             award_comp_picks(W);
             ai_cap_compliance(W);
         }
         else if (e->id == "tag_window_close") ai_tags(W);
-        else if (e->id == "negotiating_window") ai_resign_standin(W);
+        else if (e->id == "negotiating_window") ai_resign(W);
         else if (e->id == "awards") award_honours(W);
         else if (e->id == "udfa") {
             ai_offseason_fill(W);
@@ -583,12 +588,19 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         else if (e->id == "waivers_ps") ai_form_practice_squads(W);
         else if (e->id == "season_end") {
             resolve_pick_conditions(W);
+            resolve_promises(W);
+            // reputation: rookies who played
+            for (const auto& p : W.st.players)
+                if (!p.teamId.empty() && p.yearsPro == 0)
+                    if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
+            update_reputation_tags(W);
             ai_season_end(W);
         }
     }
     if (W.today == W.year.start + 1) standin_free_agency(W);
     if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
     contracts_daily(W);
+    holdouts_daily(W);
     if (W.today == W.year.tradeDeadline) {
         W.afterTradeDeadline = true;
         W.log_tx("", "event", "", "Trade deadline");

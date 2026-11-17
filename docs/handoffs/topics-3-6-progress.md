@@ -104,3 +104,18 @@ MG18 commit: `c6a5905`.
 - Export `json/franchise-draft.json`; report `franchise/draft.md`; viewer tab **Draft room**.
 - Tests: 119 doctest cases (7 new); 6 CTest checks pass. JSON + viewer now ~20 MB (bigger classes).
 - Next: MG20 negotiation (asks from preferences, reputation, promises, holdouts, cooling-off).
+
+MG19 commit: `07cb5bf`.
+
+### MG20 — Negotiation ✅
+- `negotiation.h/.cpp`: asks from market value × preferences (fogged: `believed_preferences`) ×
+  reputation × GM skill × promises; length preference; acceptance with personality flexibility;
+  won't-talk cases (tests the market, tag deadline, rookie rule, cooling-off); reputation patterns
+  and tags (`data/contracts/reputation.json`), credibility, promises resolved at season end;
+  holdouts / hold-ins with daily fines; AI re-signing and core extensions through negotiation
+  (the MG18 stand-in is gone).
+- Export: `franchise.json` → `frontOffice`, `promises`, `reputationDefs`; report
+  `franchise/front-office.md`; viewer tab **Front office**.
+- Tests: 125 doctest cases (6 new); 6 CTest checks pass.
+- Rob's review decisions (MG18D) arrived after MG19 was committed: done next, before MG21.
+- Next: MG18D review decisions, then MG21 free agency.

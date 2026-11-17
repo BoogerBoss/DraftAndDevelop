@@ -1,0 +1,20 @@
+{
+  // Behavioural reputation (Topic 3 #26, R4): the league reads what a team (and its GM) actually does.
+  // Each pattern is counted per season; a rolling score over `seasons` turns into a public tag when it
+  // passes `threshold`. Tags change agents' demands (`ask`, share), free agents' interest (`faInterest`,
+  // MG21) and AI GMs' caution in trades (`tradeCaution`, MG22). Media stories use them (Topic 5).
+  "seasons": 3,
+  "patterns": [
+    { "id": "pays_own",        "label": "Pays its own",         "threshold": 4,  "ask": -0.03, "faInterest": 0.05,  "tradeCaution": 0 },
+    { "id": "lets_stars_walk", "label": "Lets stars walk",      "threshold": 3,  "ask": 0.03,  "faInterest": -0.05, "tradeCaution": 0 },
+    { "id": "keeps_word",      "label": "Keeps its word",       "threshold": 4,  "ask": -0.02, "faInterest": 0.04,  "tradeCaution": -0.02 },
+    { "id": "breaks_promises", "label": "Breaks promises",      "threshold": 2,  "ask": 0.05,  "faInterest": -0.08, "tradeCaution": 0.04 },
+    { "id": "cuts_injured",    "label": "Cuts the injured",     "threshold": 3,  "ask": 0.03,  "faInterest": -0.05, "tradeCaution": 0 },
+    { "id": "churn",           "label": "Revolving door",       "threshold": 120, "ask": 0.02, "faInterest": -0.04, "tradeCaution": 0 },
+    { "id": "hard_ball",       "label": "Hard-ball negotiator", "threshold": 6,  "ask": 0.02,  "faInterest": -0.03, "tradeCaution": 0.03 },
+    { "id": "repeat_tags",     "label": "Tag-happy",            "threshold": 2,  "ask": 0.04,  "faInterest": -0.03, "tradeCaution": 0 },
+    { "id": "plays_rookies",   "label": "Plays its kids",       "threshold": 6,  "ask": 0.0,   "faInterest": 0.03,  "tradeCaution": 0 },
+    { "id": "trades_veterans", "label": "Trades veterans at 30", "threshold": 3, "ask": 0.02,  "faInterest": -0.03, "tradeCaution": -0.02 },
+    { "id": "tampering",       "label": "Caught tampering",     "threshold": 1,  "ask": 0.02,  "faInterest": -0.02, "tradeCaution": 0.05 }
+  ]
+}

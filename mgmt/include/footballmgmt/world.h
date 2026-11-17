@@ -70,6 +70,9 @@ struct PlayerFile {
     std::string franchiseTag;          // franchise | exclusive | transition, the season it applies to
     int franchiseTagSeason = 0;
     int proBowls = 0, allPros = 0;     // career honours (original ballot)
+    int holdoutUntil = -1;             // holding out (or in) until this day
+    bool holdIn = false;               // reports but won't practise
+    int heldOut = 0;                   // holdouts in his career
     std::vector<SeasonLine> seasons;
 
     SeasonLine& line(int season, const std::string& teamId);
@@ -91,6 +94,7 @@ struct TeamFile {
     TeamDepth depth;
     TeamCap cap;
     Philosophy philosophy; // the GM's (B9)
+    Reputation reputation; // behavioural reputation and credibility (R4, #26)
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
 };
 
@@ -138,7 +142,10 @@ public:
     std::vector<PickTrade> pickTrades;
     std::vector<CfaRecord> cfa;
     std::map<int, ClassStrength> classStrength; // draft year -> the class's hidden strength rolls
-    std::map<int, std::map<std::string, std::string>> classPundits; // draft year -> what media / scouts said before the draft
+    std::map<int, std::map<std::string, std::string>> classPundits;
+    // negotiation (MG20)
+    Json negotiationData, reputationData;
+    std::vector<Promise> promises; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     int boardCacheYear = 0;
     int upcoming_draft_year() const;

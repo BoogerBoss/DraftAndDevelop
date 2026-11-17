@@ -195,4 +195,31 @@
       { label: "Labels", get: ([, p]) => p.labels.join(", ") || "Balanced" }], Object.entries(D.philosophies))));
     void team; void levels;
   };
+  // ---------------------------------------------------------------- Front office (MG20)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["frontoffice", "Front office"]);
+  VIEWS.frontoffice = (view, args) => {
+    intro(view, "Front office", "How does the league see each front office? Reputation tags (earned from what teams do), credibility, promises, holdouts and how contract talks went.");
+    if (!need(view, "franchise")) return;
+    const f = F();
+    const defs = new Map((f.reputationDefs || []).map((d) => [d.id, d]));
+    const team = args[0] && DATA.idx.team.get(args[0]) ? args[0] : DATA.league.teams[0].id;
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "frontoffice/" + v)))));
+    view.append(wide("Reputation across the league", UI.table([
+      { label: "Team", get: ([id]) => teamName(id) }, { label: "Credibility", get: ([, x]) => x.credibility, num: true },
+      { label: "Reputation tags", get: ([, x]) => x.tags.map((t) => (defs.get(t) || { label: t }).label).join(", ") || "—" }], Object.entries(f.frontOffice || {}), { sortCol: 1, sortDir: -1 })));
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    const pats = (f.frontOffice[team] || { patterns: {} }).patterns;
+    const seasons = Object.keys(pats);
+    grid.append(card(`What ${teamName(team)} did (counts per season)`, UI.table([
+      { label: "Pattern", get: (d) => d.label }, ...seasons.map((s) => ({ label: s, get: (d) => (pats[s][d.id] || 0), num: true })),
+      { label: "Tag at", get: (d) => d.threshold, num: true }], f.reputationDefs || [])));
+    grid.append(card("Promises", UI.table([
+      { label: "Player", get: (p) => person(p[1]).name }, { label: "Promise", get: (p) => p[2] }, { label: "Made", get: (p) => p[3] },
+      { label: "Due", get: (p) => p[4], num: true }, { label: "Outcome", get: (p) => (!p[5] ? "open" : p[6] ? "kept" : "broken") }], (f.promises || []).filter((p) => p[0] === team))));
+    const talks = f.transactions.filter((x) => x[1] === team && ["negotiation", "extension", "holdout", "hold_in", "holdout_over", "reputation"].includes(x[2])).slice(-300).reverse();
+    view.append(wide(`Talks, extensions and holdouts — ${teamName(team)}`, UI.table([
+      { label: "Date", get: (x) => x[0] }, { label: "What", get: (x) => label(x[2]) }, { label: "Player", get: (x) => (x[3] ? person(x[3]).name : "") },
+      { label: "Detail", get: (x) => x[4] }], talks)));
+  };
 })();

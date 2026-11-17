@@ -7,6 +7,7 @@ _Football League of America · configuration `default-32` · seed 2027 · 3 leag
 | [rosters.md](rosters.md) | Roster rules: transactions by kind and season, every team's lists now, a sample log |
 | [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |
 | [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |
+| [front-office.md](front-office.md) | Negotiation: reputation tags and credibility, promises, holdouts, how talks went |
 | [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |
 
 Seasons played:

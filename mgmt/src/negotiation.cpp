@@ -1,0 +1,392 @@
+#include "footballmgmt/negotiation.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "footballmgmt/contracts.h"
+#include "footballmgmt/depth.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/roster.h"
+
+namespace fmgmt {
+
+namespace {
+
+const Json& neg(const World& w) { return w.negotiationData; }
+
+int pref_importance(const Player& p, const std::string& key, int* direction = nullptr)
+{
+    for (const auto& pr : p.preferences)
+        if (pr.key == key) {
+            if (direction) *direction = pr.direction;
+            return pr.importance;
+        }
+    return 1;
+}
+
+int trait(const World& w, const Player& p, const char* key) { return p.personality[static_cast<std::size_t>(w.pd.trait(key))]; }
+
+double last_pct(const World& w, const std::string& team)
+{
+    if (w.history.empty()) return 0.5;
+    const auto& r = w.history.back().standings.of(team);
+    return r.pct();
+}
+
+bool would_start(const World& w, const std::string& team, const Player& p)
+{
+    // a starter on this team's chart at his group, or better than its worst starter there
+    const auto shares = snap_shares(w, team);
+    if (auto it = shares.find(p.id); it != shares.end() && it->second >= 0.5) return true;
+    double worst = 1e9;
+    for (const auto& [id, s] : shares)
+        if (s >= 0.5)
+            if (const Player* q = w.player(id); q && q->group == p.group) worst = std::min(worst, static_cast<double>(q->overall));
+    return worst < 1e9 && p.overall > worst;
+}
+
+// How this team fits one preference: -1 (bad) .. +1 (good).
+double fit(const World& w, const std::string& team, const Player& p, const std::string& key, int dir)
+{
+    const City& c = w.L.city_of(team);
+    if (key == "winning") return std::clamp((last_pct(w, team) - 0.5) * 2.5, -1.0, 1.0);
+    if (key == "playing_time") return would_start(w, team, p) ? 1.0 : -0.6;
+    if (key == "loyalty") return w.files.count(p.id) && w.files.at(p.id).draftedBy == team ? 1.0 : 0.0;
+    if (key == "hometown") return p.hometown.find(c.name) != std::string::npos ? 1.0 : (p.international && p.country == c.country ? 0.6 : 0.0);
+    if (key == "home_country") return p.international ? (p.country == c.country ? 1.0 : (c.region == "europe" && p.country != "USA" && p.country != "Canada" && p.country != "Mexico" ? 0.4 : -0.5)) : 0.0;
+    if (key == "climate") return dir * std::clamp((c.decemberHighC - 10) / 8.0, -1.0, 1.0);
+    if (key == "market") return dir * std::clamp((c.marketIndex - 3) / 2.0, -1.0, 1.0);
+    if (key == "taxes") return c.tax == "low" ? 1.0 : c.tax == "high" ? -1.0 : 0.0;
+    return 0.0; // coaching style, scheme fit, friends: not modelled yet (Topic 4/5 add them)
+}
+
+} // namespace
+
+// ------------------------------------------------------------------ asks
+Ask player_ask(const World& w, const std::string& id, const std::string& team, const std::vector<std::string>& promises)
+{
+    Ask a;
+    const Player* p = w.player(id);
+    if (!p) { a.willing = false; a.why = "unknown player"; return a; }
+    const int s = cap_season(w);
+    const Money market = market_apy(w, *p, s + (w.today >= w.year.day_of("season_end") ? 1 : 0));
+    double mult = 1.0;
+    const Json& eff = neg(w).at("preferenceEffects");
+    for (auto it = eff.begin(); it != eff.end(); ++it) {
+        int dir = 1;
+        const int imp = pref_importance(*p, it.key(), &dir);
+        const double e = it.value().at("effect");
+        double share;
+        if (it.key() == "money") share = (imp - 10) / 10.0 * e; // top dollar asks more from everyone
+        else share = -(imp / 20.0) * e * fit(w, team, *p, it.key(), dir);
+        if (std::fabs(share) > 0.004) a.reasons.push_back({it.key(), share});
+        mult += share;
+    }
+    // reputation and the GM's skill
+    const double rep = rep_effect(w, team, "ask");
+    if (rep != 0) { a.reasons.push_back({"reputation", rep}); mult += rep; }
+    for (const auto& st : w.st.staff)
+        if (st.teamId == team && st.role == "General manager") {
+            const double g = -neg(w).at("gmSkill").get<double>() * (st.ratings[static_cast<std::size_t>(w.sd.rating("negotiation"))] - 10) / 10.0;
+            a.reasons.push_back({"gm", g});
+            mult += g;
+        }
+    // promises are worth what the team's word is worth
+    const Json& pv = neg(w).at("promises");
+    for (const auto& pr : promises)
+        if (pv.contains(pr)) {
+            const double v = -pv.at(pr).get<double>() * credibility(w, team) / 100.0;
+            a.reasons.push_back({"promise:" + pr, v});
+            mult += v;
+        }
+    a.apy = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s), static_cast<Money>(std::llround(static_cast<double>(market) * std::max(0.6, mult) / 10000.0)) * 10000);
+    // length: security wants a year more, "prove it" a short deal
+    ContractTerms t = market_terms(w, *p, a.apy);
+    int dir = 1;
+    const int lenImp = pref_importance(*p, "contract_length", &dir);
+    a.years = t.years;
+    if (lenImp >= 12) a.years = dir > 0 ? t.years + neg(w).at("lengthPreferenceYears").get<int>() : std::min(2, t.years);
+    // will he talk at all?
+    auto c = w.contracts.find(id);
+    if (c != w.contracts.end() && c->second.teamId == team) {
+        const Contract& k = c->second;
+        if (neg(w).value("coolingOff", true) && k.kind != "franchise" && k.kind != "transition" && k.kind != "rookie" &&
+            w.today - k.signedDay < 7 * w.rules.leagueAndCap.contractCooldownWeeks) {
+            a.willing = false;
+            a.why = "cooling-off: signed on " + date_label(k.signedDay);
+        }
+        if ((k.kind == "franchise" || k.kind == "transition") && w.today > w.year.day_of("tag_deadline") && w.part() != "postseason" && w.today < w.year.day_of("season_end")) {
+            a.willing = false;
+            a.why = "tagged players can't sign long-term after the July deadline until the season ends";
+        }
+        if (k.kind == "rookie" && s - k.signedSeason < w.rules.leagueAndCap.rookieExtensionAfterYears) {
+            a.willing = false;
+            a.why = "rookie deals can't be extended yet";
+        }
+        // tests the market: big money / winning priorities and a final year, seeded per player and season
+        const Json& tm = neg(w).at("testsMarket");
+        if (a.willing && k.last_real_season() == s && (pref_importance(*p, "money") >= tm.at("minImportance").get<int>() ||
+                                                       (pref_importance(*p, "winning") >= tm.at("minImportance").get<int>() && fit(w, team, *p, "winning", 1) < 0))) {
+            const double u = static_cast<double>(Rng::hash("tests/" + id + "/" + std::to_string(s)) % 1000) / 1000.0;
+            if (u < tm.at("chance").get<double>()) {
+                a.willing = false;
+                a.why = "wants to test free agency";
+            }
+        }
+    }
+    return a;
+}
+
+std::map<std::string, int> believed_preferences(const World& w, const std::string& team, const std::string& id)
+{
+    std::map<std::string, int> out;
+    const Player* p = w.player(id);
+    if (!p) return out;
+    const double know = p->teamId == team ? std::min(1.0, 0.4 + 0.25 * p->yearsWithTeam) : 0.2;
+    for (const auto& pr : p->preferences) {
+        const std::uint64_t h = Rng::hash(team + "/pref/" + id + "/" + pr.key);
+        const double z = (static_cast<double>(h % 1000) / 1000.0 - 0.5) * 2.0;
+        out[pr.key] = std::clamp(static_cast<int>(std::lround(pr.importance + z * 8.0 * (1.0 - know))), 1, 20);
+    }
+    return out;
+}
+
+NegotiationResult evaluate_offer(const World& w, const std::string& team, const std::string& id, const Offer& o)
+{
+    NegotiationResult r;
+    r.ask = player_ask(w, id, team, o.promises);
+    if (!r.ask.willing) { r.message = r.ask.why; return r; }
+    const Player* p = w.player(id);
+    const Json& fx = neg(w).at("flexibility");
+    const double flex = fx.at("base").get<double>() + fx.at("perLoyalty").get<double>() * trait(w, *p, "loyalty") +
+                        fx.at("perAmbition").get<double>() * trait(w, *p, "financial_ambition");
+    const bool lengthOk = std::abs(o.years - r.ask.years) <= 1;
+    r.accepted = lengthOk && static_cast<double>(o.apy) >= static_cast<double>(r.ask.apy) * (1.0 - std::max(0.0, flex));
+    r.message = r.accepted ? "accepted" : (!lengthOk ? "wants about " + std::to_string(r.ask.years) + " years" : "asks $" + std::to_string(r.ask.apy / 10000 / 100.0).substr(0, 5) + "M a year");
+    return r;
+}
+
+NegotiationResult negotiate_extension(World& w, const std::string& team, const std::string& id, const Offer& o)
+{
+    NegotiationResult r = evaluate_offer(w, team, id, o);
+    const Player* p = w.player(id);
+    if (!r.accepted) {
+        if (r.ask.willing && static_cast<double>(o.apy) < 0.85 * static_cast<double>(r.ask.apy)) rep_event(w, team, "hard_ball");
+        w.log_tx(team, "negotiation", id, "no deal: " + r.message);
+        return r;
+    }
+    const ContractTerms t = market_terms(w, *p, o.apy);
+    const Money bonus = static_cast<Money>(static_cast<double>(o.apy * o.years) * t.bonusShare);
+    auto c = w.contracts.find(id);
+    const bool early = c != w.contracts.end() && c->second.last_real_season() > cap_season(w);
+    const std::string err = extend_contract(w, team, id, o.years, o.apy, bonus);
+    if (!err.empty()) {
+        r.accepted = false;
+        r.message = err;
+        return r;
+    }
+    if (early) rep_event(w, team, "pays_own");
+    for (const auto& pr : o.promises) make_promise(w, team, id, pr, cap_season(w) + 1);
+    return r;
+}
+
+// ------------------------------------------------------------------ reputation
+void rep_event(World& w, const std::string& team, const std::string& pattern, double amount)
+{
+    if (!w.teams.count(team)) return;
+    w.teams[team].reputation.bySeason[w.year.season][pattern] += amount;
+}
+
+void update_reputation_tags(World& w)
+{
+    const Json& R = w.reputationData;
+    const int n = R.at("seasons");
+    for (auto& [team, t] : w.teams) {
+        std::vector<std::string> tags;
+        for (const auto& pat : R.at("patterns")) {
+            const std::string id = pat.at("id");
+            double sum = 0;
+            for (int s = w.year.season - n + 1; s <= w.year.season; ++s)
+                if (auto it = t.reputation.bySeason.find(s); it != t.reputation.bySeason.end() && it->second.count(id)) sum += it->second.at(id);
+            if (sum >= pat.at("threshold").get<double>()) tags.push_back(id);
+        }
+        if (tags != t.reputation.tags) {
+            for (const auto& tg : tags)
+                if (std::find(t.reputation.tags.begin(), t.reputation.tags.end(), tg) == t.reputation.tags.end()) w.log_tx(team, "reputation", "", "now known as: " + tg);
+        }
+        t.reputation.tags = tags;
+    }
+}
+
+double rep_effect(const World& w, const std::string& team, const std::string& what)
+{
+    auto it = w.teams.find(team);
+    if (it == w.teams.end()) return 0;
+    double e = 0;
+    for (const auto& pat : w.reputationData.at("patterns"))
+        if (std::find(it->second.reputation.tags.begin(), it->second.reputation.tags.end(), pat.at("id").get<std::string>()) != it->second.reputation.tags.end())
+            e += pat.value(what, 0.0);
+    return e;
+}
+
+int credibility(const World& w, const std::string& team)
+{
+    auto it = w.teams.find(team);
+    return it == w.teams.end() ? 60 : it->second.reputation.credibility;
+}
+
+// ------------------------------------------------------------------ promises
+std::string make_promise(World& w, const std::string& team, const std::string& id, const std::string& kind, int dueSeason)
+{
+    if (kind != "start" && kind != "no_trade" && kind != "extension") return "unknown promise " + kind;
+    const Player* p = w.player(id);
+    if (!p || p->teamId != team) return id + " is not on " + team;
+    w.promises.push_back({team, id, kind, w.today, dueSeason, false, false});
+    w.log_tx(team, "promise", id, kind + " (by " + std::to_string(dueSeason) + ")");
+    return "";
+}
+
+void resolve_promises(World& w)
+{
+    const int s = w.year.season;
+    const Json& pv = w.negotiationData.at("promises");
+    for (auto& pr : w.promises) {
+        if (pr.resolved || pr.dueSeason > s) continue;
+        const Player* p = w.player(pr.playerId);
+        bool kept = false;
+        if (pr.kind == "start") {
+            const SeasonLine* l = w.files.count(pr.playerId) ? w.files.at(pr.playerId).line_of(s) : nullptr;
+            kept = !p || (l && l->gamesStarted * 2 >= std::max(1, l->gamesActive)); // gone or hurt: nothing to break
+        } else if (pr.kind == "no_trade") {
+            kept = !p || p->teamId == pr.team || w.files.at(pr.playerId).lastTeam == pr.team; // released is not a trade
+        } else if (pr.kind == "extension") {
+            auto c = w.contracts.find(pr.playerId);
+            kept = !p || (c != w.contracts.end() && c->second.teamId == pr.team && c->second.last_real_season() > s);
+        }
+        pr.resolved = true;
+        pr.kept = kept;
+        Reputation& rep = w.teams[pr.team].reputation;
+        if (kept) {
+            rep.credibility = std::min(100, rep.credibility + pv.at("keptGain").get<int>());
+            rep_event(w, pr.team, "keeps_word");
+        } else {
+            rep.credibility = std::max(0, rep.credibility - pv.at("brokenLoss").get<int>());
+            rep_event(w, pr.team, "breaks_promises");
+            w.teams[pr.team].brokenPromises += 3;
+        }
+        w.log_tx(pr.team, kept ? "promise_kept" : "promise_broken", pr.playerId, pr.kind);
+    }
+}
+
+// ------------------------------------------------------------------ holdouts
+void holdouts_at_camp(World& w)
+{
+    const Json& H = w.negotiationData.at("holdout");
+    const int s = cap_season(w);
+    Rng r = w.rng("holdouts");
+    for (auto& [id, c] : w.contracts) {
+        Player* p = w.player(id);
+        if (!p || p->status != Status::Roster || p->teamId != c.teamId || c.kind == "practice_squad") continue;
+        if (p->overall < H.at("minOverall").get<int>()) continue;
+        int left = 0;
+        for (const auto& y : c.years) left += y.season >= s && !y.isVoid && !y.option;
+        if (left > H.at("maxYearsLeft").get<int>()) continue;
+        const Money hit = std::max<Money>(1, cap_hit(w, c, s));
+        if (static_cast<double>(market_apy(w, *p, s)) / static_cast<double>(hit) < H.at("marketRatio").get<double>()) continue;
+        if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>()) continue;
+        const std::string team = c.teamId;
+        // the team may simply pay him (AI; a user decides himself)
+        if (r.chance(H.at("teamExtendChance").get<double>())) {
+            const Ask a = player_ask(w, id, team);
+            if (a.willing && negotiate_extension(w, team, id, {a.years, a.apy, {}}).accepted) { rep_event(w, team, "pays_own"); continue; }
+        }
+        PlayerFile& f = w.file(id);
+        f.holdoutUntil = std::min(w.year.day_of("cutdown") - 1, w.today + 7 + r.below(35));
+        if (trait(w, *p, "professionalism") >= H.at("holdInIfProfessionalism").get<int>()) {
+            f.holdIn = true;
+            w.log_tx(team, "hold_in", id, "reports but won't practise until his deal is fixed");
+        } else {
+            place_on_reserve(w, team, id, Reserve::DidNotReport);
+            w.log_tx(team, "holdout", id, "stays away from camp");
+        }
+    }
+}
+
+void holdouts_daily(World& w)
+{
+    for (auto& [id, f] : w.files) {
+        if (f.holdoutUntil < 0) continue;
+        Player* p = w.player(id);
+        if (!p || p->teamId.empty()) { f.holdoutUntil = -1; f.holdIn = false; continue; }
+        if (f.reserve == Reserve::DidNotReport) {
+            // daily camp fine (the team keeps it)
+            const bool rookie = w.contracts.count(id) && w.contracts.at(id).kind == "rookie";
+            w.teams[p->teamId].cap.cash[cap_season(w)] -= rookie ? w.figures.fineCampRookie : w.figures.fineCampVet;
+        }
+        if (w.today >= f.holdoutUntil) {
+            if (f.reserve == Reserve::DidNotReport) activate_from_reserve(w, p->teamId, id);
+            w.log_tx(p->teamId, "holdout_over", id, f.holdIn ? "practises again" : "reports to the team");
+            f.holdoutUntil = -1;
+            f.holdIn = false;
+            f.heldOut++;
+        }
+    }
+}
+
+// ------------------------------------------------------------------ AI re-signing
+void ai_resign(World& w)
+{
+    const int s = cap_season(w);
+    for (const auto& t : w.L.teams) {
+        Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
+        for (const auto& [id, c] : w.contracts)
+            if (c.teamId == t.id) committed += cap_hit(w, c, s + 1);
+        const Money cap = league_cap(w, s + 1);
+        std::vector<Player*> exp;
+        for (auto& [id, c] : w.contracts)
+            if (c.teamId == t.id && c.last_real_season() == s && c.kind != "practice_squad" && c.kind != "franchise" && c.kind != "transition")
+                if (Player* p = w.player(id)) exp.push_back(p);
+        std::stable_sort(exp.begin(), exp.end(), [&](const Player* a, const Player* b) { return w.value(*a, t.id) > w.value(*b, t.id); });
+        const auto shares = snap_shares(w, t.id);
+        const Philosophy& ph = w.teams.at(t.id).philosophy;
+        for (Player* p : exp) {
+            const bool contributor = (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && p->potential(w.pd) - p->overall >= 8);
+            const int ageLimit = 31 + (10 - ph.get("ruthless")) / 4; // loyal GMs keep veterans longer
+            if (!contributor || p->age > ageLimit) {
+                if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
+                continue;
+            }
+            const Ask a = player_ask(w, p->id, t.id);
+            if (!a.willing) {
+                w.log_tx(t.id, "negotiation", p->id, "won't re-sign: " + a.why);
+                continue;
+            }
+            // the GM's limit: market value, a little more for loyal GMs
+            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (1.05 + (10 - ph.get("ruthless")) * 0.01);
+            if (static_cast<double>(a.apy) > limit || committed + a.apy > cap * 97 / 100) {
+                if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
+                continue;
+            }
+            if (negotiate_extension(w, t.id, p->id, {a.years, a.apy, {}}).accepted) committed += a.apy;
+        }
+    }
+}
+
+void ai_core_extensions(World& w)
+{
+    const int s = cap_season(w);
+    for (const auto& t : w.L.teams) {
+        const Philosophy& ph = w.teams.at(t.id).philosophy;
+        for (auto& [id, c] : w.contracts) {
+            if (c.teamId != t.id || c.last_real_season() != s || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
+            Player* p = w.player(id);
+            if (!p || p->age > 27 || p->overall < 78) continue;
+            if (ph.get("ruthless") > 15) continue; // ruthless GMs let the market set the price
+            const Ask a = player_ask(w, id, t.id);
+            if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
+            negotiate_extension(w, t.id, id, {a.years, a.apy, {}});
+        }
+    }
+}
+
+} // namespace fmgmt

@@ -4,6 +4,8 @@
 #include <cmath>
 #include <set>
 
+#include "footballmgmt/negotiation.h"
+
 namespace fmgmt {
 
 namespace {
@@ -685,6 +687,7 @@ std::string apply_tag(World& w, const std::string& team, const std::string& id, 
     c.years.push_back(y);
     c.kind = tagKind == "transition" ? "transition" : "franchise";
     c.tagCount++;
+    if (c.tagCount >= 2) rep_event(w, team, "repeat_tags");
     tc.tagsUsed[s + 1]++;
     PlayerFile& f = w.file(id);
     f.franchiseTag = tagKind;

@@ -78,9 +78,12 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
       yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
 {
     reindex();
+    negotiationData = d.load("contracts/negotiation.json");
+    reputationData = d.load("contracts/reputation.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;
+        tf.reputation.credibility = negotiationData.at("promises").at("startCredibility");
         teams[t.id] = tf;
     }
     for (auto& p : st.players) {

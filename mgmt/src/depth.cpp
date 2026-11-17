@@ -4,6 +4,8 @@
 #include <cmath>
 #include <set>
 
+#include "footballmgmt/negotiation.h"
+
 namespace fmgmt {
 
 const DepthPackage& DepthData::package(const std::string& id) const
@@ -197,6 +199,8 @@ std::string set_depth_override(World& w, const std::string& team, const std::str
         const TagDef* t = w.depthData.tag(tag_of(w, cur));
         if (cur != playerId && t && t->promise == "start" && package == w.depthData.packages.front().id) {
             w.teams[team].brokenPromises += t->breakCost;
+            w.teams[team].reputation.credibility = std::max(0, w.teams[team].reputation.credibility - 2 * t->breakCost);
+            rep_event(w, team, "breaks_promises");
             w.log_tx(team, "tag_broken", cur, t->label + ": benched");
         }
     }

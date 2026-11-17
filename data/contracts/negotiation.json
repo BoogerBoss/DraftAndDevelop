@@ -1,0 +1,39 @@
+{
+  // Negotiation (Topic 3 #24-29, R4, R13; MG20). Transparent: the offer's value dominates; the player's
+  // preferences (Topic 5 S1, fogged for the team), the team's reputation and the GM's skill move it.
+  // A preference's effect = its importance (1-20) / 20 x the `effect` below, signed by how well this
+  // team fits it (fit -1 .. +1). Positive = he asks more from this team.
+  "preferenceEffects": {
+    "money":           { "effect": 0.10, "note": "top dollar: asks more from everyone" },
+    "winning":         { "effect": 0.08, "note": "a contender gets a discount, a loser pays more" },
+    "playing_time":    { "effect": 0.07, "note": "a starting role gets a discount" },
+    "hometown":        { "effect": 0.06, "note": "a team near home gets a discount" },
+    "loyalty":         { "effect": 0.08, "note": "his original team gets a discount" },
+    "climate":         { "effect": 0.04 },
+    "market":          { "effect": 0.04 },
+    "taxes":           { "effect": 0.05, "note": "high-tax cities pay more" },
+    "coaching_style":  { "effect": 0.03 },
+    "scheme_fit":      { "effect": 0.03 },
+    "home_country":    { "effect": 0.06 },
+    "friends":         { "effect": 0.02 }
+  },
+  // Contract length preference: security (+1) adds a year, "prove it" (-1) asks for 1-2 years.
+  "lengthPreferenceYears": 1,
+  // The GM's negotiation rating (1-20) moves the price by up to this share either way.
+  "gmSkill": 0.06,
+  // How far below his ask a player will still sign (his flexibility): base + loyalty / financial ambition.
+  "flexibility": { "base": 0.04, "perLoyalty": 0.003, "perAmbition": -0.003 },
+  // Willingness to talk (#29): a player in the last year of his deal who rates money or winning highly
+  // and isn't happy may refuse extension talks and test free agency.
+  "testsMarket": { "minImportance": 15, "chance": 0.35 },
+  // Promises (#26): what a promise in a deal is worth to the player (share off the ask), scaled by the
+  // team's credibility (0-100, everyone starts at `startCredibility`).
+  "promises": { "start": 0.05, "no_trade": 0.04, "extension": 0.03, "startCredibility": 60, "keptGain": 4, "brokenLoss": 12 },
+  // Holdouts (R13): at camp, a player well underpaid against his market (market / cap hit >= ratio) with
+  // two or fewer years left and enough leverage holds out (stays away: fined daily) or holds in (reports,
+  // won't practise). The AI team then extends him or waits; he returns by the opener.
+  "holdout": { "marketRatio": 1.6, "minOverall": 80, "maxYearsLeft": 2, "ambitionMin": 13, "holdInIfProfessionalism": 12, "teamExtendChance": 0.6 },
+  // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
+  // signing one; restructures are allowed.
+  "coolingOff": true
+}

@@ -2,6 +2,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/negotiation.h"
 
 #include <algorithm>
 #include <set>
@@ -135,6 +136,7 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     const std::string err = attach_contract(w, c);
     if (!err.empty()) { p->teamId.clear(); p->status = Status::FreeAgent; return err; }
     if (kind == "sign") record_cfa_signing(w, id, team); // compensatory-pick bookkeeping
+    if (kind == "sign" || kind == "claim") rep_event(w, team, "churn");
     const Money apy = w.contracts.at(id).apy();
     w.log_tx(team, kind, id, apy > 0 ? std::to_string(w.contracts.at(id).years.size()) + " yr, $" + std::to_string(apy / 1000) + "K a year" : "");
     return "";
@@ -157,6 +159,8 @@ std::string release_player(World& w, const std::string& team, const std::string&
     // vested veterans go straight to free agency until the trade deadline; everyone else through waivers
     // (practice-squad players are free agents at once: they were never on the 53)
     const bool toWaivers = !fromPs && w.rules.leagueAndCap.waivers && (!vested(w, id) || (w.afterTradeDeadline && w.rules.waivers.vestedVeteransExemptUntilDeadline));
+    if (w.injured(*p) && !fromPs) rep_event(w, team, "cuts_injured");
+    if (!fromPs) rep_event(w, team, "churn");
     on_release(w, team, id, toWaivers);
     if (toWaivers) {
         p->status = Status::Waivers;

@@ -78,6 +78,18 @@ struct TeamCap {
     Money dead_in(int season) const;
 };
 
+// Behavioural reputation (R4) and promises (#26), per team.
+struct Reputation {
+    std::map<int, std::map<std::string, double>> bySeason; // season -> pattern -> count
+    std::vector<std::string> tags;                         // public reputation tags now
+    int credibility = 60;                                  // 0-100: how much his word is worth
+};
+struct Promise {
+    std::string team, playerId, kind; // start | no_trade | extension
+    int madeDay = 0, dueSeason = 0;
+    bool resolved = false, kept = false;
+};
+
 struct ContractFigures {
     int baseSeason = 2027;
     std::vector<Money> minimumSalary;

@@ -43,6 +43,7 @@ add_library(footballmgmt
     src/contracts.cpp
     src/ai_contracts.cpp
     src/draft.cpp
+    src/negotiation.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -85,6 +86,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_depth.cpp
         tests/test_contracts.cpp
         tests/test_draft.cpp
+        tests/test_negotiation.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     if(MSVC)

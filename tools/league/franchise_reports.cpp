@@ -7,6 +7,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
 
@@ -244,6 +245,39 @@ void draft_report(const std::string& outDir, const World& w, const FranchiseRun&
     write_file(outDir + "/franchise/draft.md", md.str());
 }
 
+void front_office_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "Front office: negotiation, reputation, promises, holdouts");
+    md << "_Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the player's preferences (the team only "
+          "sees those through its own read), the team's reputation and its GM's negotiation rating. Promises are worth the team's "
+          "credibility. Reputation tags come from what teams actually do over the last 3 seasons._\n\n";
+    md << "## Reputation and credibility\n\n| Team | Credibility | Reputation tags |\n|---|---|---|\n";
+    for (const auto& t : w.L.teams) {
+        const Reputation& r = w.teams.at(t.id).reputation;
+        std::string tags;
+        for (const auto& tg : r.tags) {
+            for (const auto& pat : w.reputationData.at("patterns"))
+                if (pat.at("id") == tg) tags += (tags.empty() ? "" : ", ") + pat.at("label").get<std::string>();
+        }
+        md << "| " << t.fullName << " | " << r.credibility << " | " << (tags.empty() ? "—" : tags) << " |\n";
+    }
+    std::map<std::string, int> kinds;
+    for (const auto& t : w.log)
+        if (t.kind == "negotiation" || t.kind == "extension" || t.kind == "holdout" || t.kind == "hold_in" || t.kind == "holdout_over" || t.kind == "promise" ||
+            t.kind == "promise_kept" || t.kind == "promise_broken" || t.kind == "reputation")
+            kinds[t.kind]++;
+    md << "\n## What happened\n\n| Event | Count |\n|---|---|\n";
+    for (const auto& [k, n] : kinds) md << "| " << k << " | " << n << " |\n";
+    md << "\n## Holdouts and failed talks (latest 40)\n\n| Date | Team | Player | What |\n|---|---|---|---|\n";
+    std::vector<const Transaction*> v;
+    for (const auto& t : w.log)
+        if (t.kind == "holdout" || t.kind == "hold_in" || (t.kind == "negotiation")) v.push_back(&t);
+    for (std::size_t i = v.size() > 40 ? v.size() - 40 : 0; i < v.size(); ++i)
+        md << "| " << date_label(v[i]->day) << " | " << v[i]->teamId << " | " << name_of(w, v[i]->playerId) << " | " << v[i]->kind << ": " << v[i]->detail << " |\n";
+    write_file(outDir + "/franchise/front-office.md", md.str());
+}
+
 } // namespace
 
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
@@ -252,12 +286,14 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     depth_report(outDir, w, run);
     cap_report(outDir, w, run);
     draft_report(outDir, w, run);
+    front_office_report(outDir, w, run);
     std::ostringstream md;
     md << fheader(w, run, "Franchise reports (Topics 3–6)");
     md << "| Report | What it shows |\n|---|---|\n";
     md << "| [rosters.md](rosters.md) | Roster rules: transactions by kind and season, every team's lists now, a sample log |\n";
     md << "| [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |\n";
     md << "| [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |\n";
+    md << "| [front-office.md](front-office.md) | Negotiation: reputation tags and credibility, promises, holdouts, how talks went |\n";
     md << "| [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";

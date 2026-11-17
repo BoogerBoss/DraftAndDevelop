@@ -125,6 +125,22 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             if (!f.tag.empty())
                 if (const Player* p = w.player(id); p && !p->teamId.empty()) tags[id] = f.tag;
         j["tags"] = tags;
+        // front office: reputation, credibility, promises (MG20)
+        OJson fo = OJson::object();
+        for (const auto& [id, t] : w.teams) {
+            OJson counts = OJson::object();
+            for (const auto& [s, m] : t.reputation.bySeason) {
+                OJson x = OJson::object();
+                for (const auto& [k, v] : m) x[k] = v;
+                counts[std::to_string(s)] = x;
+            }
+            fo[id] = {{"tags", t.reputation.tags}, {"credibility", t.reputation.credibility}, {"patterns", counts}};
+        }
+        j["frontOffice"] = fo;
+        OJson prom = OJson::array();
+        for (const auto& p : w.promises) prom.push_back(OJson::array({p.team, p.playerId, p.kind, iso_date(p.madeDay), p.dueSeason, p.resolved, p.kept}));
+        j["promises"] = prom;
+        j["reputationDefs"] = OJson::parse(w.reputationData.at("patterns").dump());
         files["franchise.json"] = j;
     }
     // ---- franchise-cap.json: contracts and cap books (true), and what other teams see
