@@ -29,13 +29,13 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--scoped)._
 ### B. Potential, development and aging
 | # | Item | Decision |
 |---|---|---|
-| 7 | Potential | Hidden true ceiling; you see a scouted grade / range that tightens over time |
+| 7 | Potential | Hidden **soft** ceiling (see "Soft ceiling" under the development model, 2026-11-17); you see a scouted grade / range that tightens over time |
 | 8 | Development drivers | Age, potential, work ethic, coaching quality, playing time, practice focus (Topic 4). Small weekly in-season changes, bigger offseason jump / drop |
 | 9 | Development model | **Development tiers (or a sliding development scale) plus two per-player ages:** **peak age** — development stops (or growth equals regression; a plateau); **regression age** — regression outweighs development and the player declines. Position defaults as data, each player varies around them. Performance can still nudge the tier / scale, capped per season |
 | 10 | Randomness slider | Keep, as a league setting |
 | 11 | Guardrails | Keep: no absurd outliers, no systematic flaws. **Prospect types (#4) are an extra guardrail** — classes are built from a spread of types |
 | 12 | Aging curves | Position-specific, data-driven; physicals fall first, mental grows longest. Feeds the peak / regression ages in #9 |
-| 13 | Retirement | Keep: age, decline, injuries, contract, titles, personality; vets may announce a season ahead; un-retiring rare |
+| 13 | Retirement | Keep: age, decline, injuries, contract, titles, personality; vets may announce a season ahead; un-retiring rare. **Reports keep real retirements apart from unsigned players leaving the league** (Rob, 2026-11-17) |
 | 14 | Origins | Real hometowns and countries (incl. international players); fictional / generic colleges. Name lists in pass 2 |
 
 ### C. Personality and character
@@ -220,7 +220,8 @@ Players are listed by **group** (a free agent "is a defensive lineman"); whether
 from his **role grades** — his ratings through each role's weights, plus his proficiency in that role.
 **Proficiency is per role.** Role = where / how he's used; archetype = how he plays. Schemes / game plans
 (Topic 4) choose which roles the formation needs. Each role has its own overall; his headline overall is
-his best role.
+his best role. **Display (Rob, 2026-11-17):** a player shows his position, his best role and the overall
+for that role; his overall at every other role is one click away (player card / depth chart).
 
 **Role vs archetype (agreed 2026-11-16):** the **role** is the actual job (where he lines up, what the
 scheme asks); role grades and proficiency are per role. The **archetype** is a two-word, at-a-glance
@@ -273,7 +274,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 | F1 | Ratings by % scouted | **0–25%:** only the few letter grades the scout has picked up, "?" elsewhere — no overall verdict, no archetype. **25–50%:** adds an **overall word verdict** (for prospects in draft terms: Day 1 / Day 2 / Day 3 / Priority free agent) — **no confidence colour on the verdict; its vagueness does that job.** **The verdict hones in as % rises:** e.g. 25–50% "Day 3" → 50–75% "4th–5th round" → 75%+ "Late 4th". Display differs by who you're scouting: **Draft prospects:** a letter grade **F to A+ per rating** — **many "?" at low %; with each % tier more letters appear and confidence rises**, plus high-level **F to A** grades for athleticism, technical and mental. **Every letter carries a confidence**, shown by colour (red = low → green = high, with a non-colour marker too for accessibility). The confidence is the scout's own: a poor scout can be **confidently wrong**, so a green grade is only as trustworthy as the scout behind it. **Pros:** an **overall verdict in role terms** (Backup / Starter / Pro Bowl…), narrowing the same way as the draft verdict; high-level letter grades for athleticism, technical and mental, plus **number bands for the actual ratings** — **"???" for many ratings at low %**, with more ratings appearing and bands tightening as % rises. Own veterans exact after ~half a season |
 | F2 | Measurables | **Exact per measurement, but measurements vary** between the combine, pro day and private workouts — a different number can be **concerning, misleading or affirm** a rating. Combine / pro days are seen by everyone, private workouts only by you |
 | F3 | Stats / production | Always exact (public) — and misleading (weak opposition, easy schemes) |
-| F4 | Potential | **A number band, and a wide one.** Unscouted prospects start at **1–99**; scouting narrows it. **Rookies and young players have a cap on how tight it can get** — a first-round rookie scouted 50 times may still be 75–99. The cap loosens with age and NFL snaps |
+| F4 | Potential | **A number band, and a wide one.** Unscouted prospects start at **1–99**; scouting narrows it. **Rookies and young players have a cap on how tight it can get** — a first-round rookie scouted 50 times may still be 75–99. The cap loosens with age and **accrued seasons in the league** (Rob, 2026-11-17: years of service, not snaps, so it is simple to tune) |
 | F5 | Overall / role grades / archetype | Ranges / grades from the ratings **you believe**; the archetype is your staff's best guess (not shown at 0–25%) |
 | F6 | Hidden ratings and tendencies | Never numbers — **scout notes** ("injury prone", "slow learner", "leans gunslinger"); **tendencies appear in the same notes**; wrong notes possible |
 | F8 | Personality | **Revealed by scouting and interviews.** Scouting reveals it slowly alongside everything else; **interviews reveal only personality, at a much greater rate.** Shown as personality archetype + notes |
@@ -320,6 +321,22 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 - **Injuries add regression**, tied to the hidden **healing** rating and **injury severity**: a serious
   injury can permanently cost the ratings it affects (e.g. a knee → speed, acceleration, change of
   direction), less for good healers.
+
+**Soft ceiling (Rob, 2026-11-17, from the Topics 1–2 review — replaces "potential is a hard ceiling").**
+Potential is where **natural** growth stops, not a wall. A young player the user invests in can go a
+little past it; nobody goes far past it.
+- **Natural growth** (potential, athleticism) still stops at potential, exactly as before.
+- **Invested growth** (individual practice focus, training emphasis, coaching quality, playing time,
+  work ethic) can carry on past potential with **steep diminishing returns**: each point above potential
+  costs more than the last, and there is a **hard overshoot limit** (default **+3**, so a 90-potential
+  player can reach 91–93 with real effort, never 97).
+- **Age gates it:** full overshoot only before the area's peak age; it shrinks to nothing by the peak end.
+- **Effort must be visible:** a user who focuses a player all season should always see *some* movement
+  (trend arrow, practice report "still improving"), so effort never feels wasted. Neglected players
+  don't overshoot.
+- AI teams use the same rules (they just invest less deliberately).
+- Data: overshoot limit, cost curve, age window, per-source weights. Checked by the soak (league mean
+  drift and the share of 90+ players must stay in range).
 
 ### Personality traits (hidden, revealed by scouting and interviews)
 | Trait | Drives |
@@ -386,6 +403,9 @@ shifts (e.g. Ageless athlete: later, gentler physical peak end; Burner: earlier,
 growth stops in that area; between peak and peak end only practice and playing time hold off decline;
 after peak end decline takes over. Typical: physical peak ~24–26 / end ~29; technical ~27–29 / ~31–32;
 mental ~30+ / ~34+. These replace the single peak / regression pair in #9 and the D2 table.
+**Tuning (Rob, 2026-11-17):** QBs should peak overall at **30–32** (the first soak gave 29.5). **Every
+position's ages still need a tuning pass** against real peak / decline ages; treat today's defaults as
+placeholders.
 
 **Early-decline guardrail (agreed):** decline before an area's peak end is **tiny** — e.g. a 99
 acceleration rookie is still ~97–99 at 26, never ~89 — unless injury or a season out of football.
@@ -443,7 +463,7 @@ slot in the set history. **Build later; store the history needed to compute them
 ## Pass 2 — part 2d: names, hometowns, colleges (agreed 2026-11-16)
 | # | Item | Decision |
 |---|---|---|
-| N1 | Player names | Generated from first / last name lists (~2,000 / ~5,000), weighted to a realistic pro-football mix, separate pools for international players. **Blocklist of real current pro players' full names** |
+| N1 | Player names | Generated from first / last name lists (~2,000 / ~5,000), weighted to a realistic pro-football mix, separate pools for international players. **Blocklist of real current pro players' full names**. **Expand to the full target now** (Rob, 2026-11-17; the first build had 256 / 384) |
 | N2 | Hometowns | Real US towns weighted by real talent production (TX, FL, CA, GA, OH heavy). **International ~3–5%**: Canada, Mexico, Europe, Australia / NZ, Pacific Islands, Africa |
 | N3 | International growth | Since the 2020 European expansion, European-born prospects slowly increase each decade (ties to the International prospect type) |
 | N4 | Colleges | **All fictional.** ~130 top-level schools in ~10 fictional conferences + ~80 small schools. Every name checked against real colleges in pass 3 |
