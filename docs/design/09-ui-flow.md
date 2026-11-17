@@ -146,8 +146,8 @@ sets for dense tables on a pad · text readable on a TV.
 Four tabs (shoulder buttons cycle them); opens on tab 1; Continue moves on from any tab; stays reachable from that
 game's calendar icon; on a bye week it opens on Scores; fully delegable (then just a calendar entry).
 1. **Our game:** score by quarter + total (the familiar post-game layout); team stat comparison (total yards,
-   passing / rushing, turnovers, third downs, time of possession, penalties); **top performers of both teams** (ours
-   highlighted) with grade + game and season stats; injuries with the doctor's expected time out (fogged); a
+   passing / rushing, turnovers, third downs, time of possession, penalties); **top performers for each team**, side by side
+   broadcast-style (one team left, the other right; no highlight; details at implementation) with grade + game and season stats; injuries with the doctor's expected time out (fogged); a
    **key-plays strip** (scoring drives, turnovers, big plays). Replays from the strip are a later nice-to-have.
 2. **Scores:** every game with quarter-by-quarter scores and the total, plus **one top performer per team** (grade +
    stats) beside each game; tags for upsets and standout performances. Selecting a game **unfolds it in place** to a
