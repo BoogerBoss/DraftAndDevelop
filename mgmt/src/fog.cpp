@@ -1,0 +1,341 @@
+#include "footballmgmt/fog.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "footballmgmt/rng.h"
+
+namespace fmgmt {
+
+std::string FogSettings::letter(double v) const
+{
+    std::string g = letterScale.empty() ? "?" : letterScale.front().first;
+    for (const auto& [grade, min] : letterScale)
+        if (v >= min) g = grade;
+    return g;
+}
+
+int FogSettings::letter_index(const std::string& grade) const
+{
+    for (std::size_t i = 0; i < letterScale.size(); ++i)
+        if (letterScale[i].first == grade) return static_cast<int>(i);
+    return -1;
+}
+
+int FogSettings::potential_min_width(int age) const
+{
+    for (const auto& [upTo, w] : potentialMinWidth)
+        if (age <= upTo) return w;
+    return potentialMinWidth.empty() ? 6 : potentialMinWidth.back().second;
+}
+
+FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
+{
+    const Json j = dir.load("fog/fog.json");
+    Problems p("fog/fog.json");
+    FogSettings f;
+    int last = -1;
+    for (const auto& x : j.at("letterScale")) {
+        f.letterScale.push_back({x.at("grade").get<std::string>(), x.at("min").get<int>()});
+        if (x.at("min").get<int>() <= last) p.add("letterScale must be in increasing order");
+        last = x.at("min").get<int>();
+    }
+    f.noiseBase = get_num(j, "noiseBase", p);
+    f.noiseFloor = get_num(j, "noiseFloor", p);
+    f.skillHigh = get_num(j, "skillHigh", p);
+    f.skillSpan = get_num(j, "skillSpan", p);
+    f.expertiseBonus = get_num(j, "expertiseBonus", p);
+    f.bandBase = get_num(j, "bandBase", p);
+    f.bandFloor = get_num(j, "bandFloor", p);
+    f.overallBandBase = get_num(j, "overallBandBase", p);
+    f.overallBandFloor = get_num(j, "overallBandFloor", p);
+    f.revealPerPct = get_num(j, "revealPerPct", p);
+    const Json c = j.at("confidence");
+    f.confBase = c.value("base", 0.12);
+    f.confPerPct = c.value("perPct", 0.62);
+    f.confPerSkill = c.value("perSkill", 0.22);
+    f.confNoise = c.value("noise", 0.06);
+    f.verdictThresholds.clear();
+    for (const auto& x : j.at("verdictThresholds")) f.verdictThresholds.push_back(x.get<int>());
+    for (const auto& x : j.at("roundCutoffs")) f.roundCutoffs.push_back(x.get<double>());
+    for (const auto& x : j.at("dayOfRound")) f.dayOfRound.push_back(x.get<std::string>());
+    if (f.roundCutoffs.size() != f.dayOfRound.size()) p.add("roundCutoffs and dayOfRound must have the same length");
+    for (const auto& x : j.at("roleVerdicts")) f.roleVerdicts.push_back({x.at("min").get<int>(), x.at("label").get<std::string>()});
+    f.potentialBandBase = get_num(j, "potentialBandBase", p);
+    f.potentialBandFloor = get_num(j, "potentialBandFloor", p);
+    f.potentialNoiseBase = get_num(j, "potentialNoiseBase", p);
+    for (const auto& x : j.at("potentialMinWidth")) f.potentialMinWidth.push_back({x[0].get<int>(), x[1].get<int>()});
+    f.combinePct = j.at("prospectBase").value("combinePct", 10.0);
+    f.everyoneDirectorPct = j.at("prospectBase").value("everyoneDirectorPct", 3.0);
+    f.perYearPro = j.at("proBase").value("perYearPro", 4.0);
+    f.proMax = j.at("proBase").value("max", 36.0);
+    f.ownVeteranPct = j.at("ownPlayers").value("veteranPct", 100.0);
+    f.ownNewPct = j.at("ownPlayers").value("newPct", 70.0);
+    f.ownExactAtPct = j.at("ownPlayers").value("exactAtPct", 95.0);
+    f.weeklyBase = j.at("weeklyCoverage").value("base", 4.0);
+    f.weeklyPerOrganisation = j.at("weeklyCoverage").value("perOrganisation", 0.35);
+    f.biasMagnitude = get_num(j, "biasMagnitude", p);
+    for (const auto& x : j.at("biasTypes")) f.biasTypes.push_back(x.get<std::string>());
+    f.publicBoardNoise = get_num(j, "publicBoardNoise", p);
+    f.falseNoteChance = get_num(j, "falseNoteChance", p);
+    for (const auto& x : j.at("hiddenNotes")) {
+        FogSettings::HiddenNote n;
+        try { n.hidden = d.hidden_index(x.at("hidden")); } catch (const DataError& e) { p.add(std::string("hiddenNotes: ") + e.what()); continue; }
+        n.above = x.value("above", -1.0);
+        n.below = x.value("below", -1.0);
+        n.text = x.at("text");
+        n.source = x.value("source", "scout");
+        f.hiddenNotes.push_back(n);
+    }
+    for (const auto& x : j.at("traitNotes")) {
+        FogSettings::TraitNote n;
+        try { n.trait = d.trait(x.at("trait")); } catch (const DataError& e) { p.add(std::string("traitNotes: ") + e.what()); continue; }
+        n.above = x.value("above", -1.0);
+        n.below = x.value("below", -1.0);
+        n.text = x.at("text");
+        f.traitNotes.push_back(n);
+    }
+    f.tendencyNoteThreshold = j.value("tendencyNoteThreshold", 20);
+    f.personalityGuessAtPct = j.value("personalityGuessAtPct", 50);
+    for (const auto& x : j.at("trend")) f.trend.push_back({x.at("min").get<double>(), x.at("label").get<std::string>(), x.value("youngLabel", ""), x.value("youngAge", 0)});
+    p.throw_if_any();
+    return f;
+}
+
+double bias_shift(const FogSettings& fs, const PlayerDefs& d, const Player& t, const ScoutSkills& scout)
+{
+    const GroupDef& g = d.group(t.group);
+    double s = 0;
+    for (const auto& b : scout.biases) {
+        if (b == "size") s += clampd((t.body.weightLb - g.weightMean) / g.weightSd, -2, 2) * 0.5;
+        else if (b == "speed") {
+            const int sp = d.rating("speed");
+            const double mean = g.physical.count(sp) ? g.physical.at(sp) : 75.0;
+            s += clampd((t.ratings[static_cast<std::size_t>(sp)] - mean) / 8.0, -2, 2) * 0.5;
+        } else if (b == "production") s += t.prospectProfile == "Production-based" ? 1.0 : 0.0;
+        else if (b == "small schools") s += t.smallSchool ? 1.0 : 0.0;
+        else if (b == "avoids character risks") {
+            const bool risk = t.personality[static_cast<std::size_t>(d.trait("professionalism"))] <= 7 || t.personality[static_cast<std::size_t>(d.trait("ego"))] >= 16;
+            s -= risk ? 1.0 : 0.0;
+        } else if (b == "favours a position") s += t.group == scout.favouredGroup ? 1.0 : 0.0;
+    }
+    return clampd(s * fs.biasMagnitude, -fs.biasMagnitude, fs.biasMagnitude);
+}
+
+PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player& truth, const AssessContext& ctx)
+{
+    static const ScoutSkills kNobody{};
+    const ScoutSkills& sc = ctx.scout ? *ctx.scout : kNobody;
+    PlayerKnowledge k;
+    k.playerId = truth.id;
+    k.pctScouted = clampi(ctx.pct, 0, 100);
+    k.source = ctx.practice ? "practice" : "scouting";
+    k.scoutId = sc.staffId;
+    k.full = ctx.full;
+    const int pct = k.pctScouted;
+    const bool prospect = truth.status == Status::DraftProspect;
+    const bool exact = ctx.practice && pct >= fs.ownExactAtPct;
+    const KeyedNoise kn{ctx.seed ^ Rng::hash("fog/" + ctx.teamId)};
+    const std::string base = truth.id + "/";
+    const bool expert = std::find(sc.expertise.begin(), sc.expertise.end(), truth.group) != sc.expertise.end();
+    auto skill = [&](Area a) {
+        const double s = a == Area::Physical ? sc.athleticism : a == Area::Technical ? sc.technique : sc.mental;
+        return clampd(s + (expert ? fs.expertiseBonus : 0.0), 1, 20);
+    };
+    auto err = [&](double sk, double atPct) {
+        if (exact) return 0.0;
+        return (fs.noiseBase * (1.0 - atPct / 100.0) + fs.noiseFloor) * (fs.skillHigh - sk / 20.0 * fs.skillSpan);
+    };
+    const double bias = bias_shift(fs, d, truth, sc);
+    const int potIdx = d.hidden_index("potential");
+    const double truePot = truth.hidden[static_cast<std::size_t>(potIdx)];
+    const double potSkill = clampd(sc.potential + (expert ? fs.expertiseBonus : 0.0), 1, 20);
+
+    // The scout's estimate of every rating at a given % (same noise, smaller as % rises).
+    auto estimate = [&](double atPct) {
+        std::vector<double> est(d.ratings.size());
+        for (std::size_t i = 0; i < d.ratings.size(); ++i)
+            est[i] = clampd(truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct), 0, 99);
+        return est;
+    };
+    auto est_overall = [&](const std::vector<double>& est) {
+        Player view = truth; // a copy: the scout's picture of the player
+        view.ratings = est;
+        return role_overall(d, view, truth.bestRole.empty() ? truth.position : truth.bestRole) + bias;
+    };
+    auto pot_est = [&](double atPct) {
+        if (exact) return truePot;
+        return truePot + kn.gauss(base + "pot") * (fs.potentialNoiseBase * (1.0 - atPct / 100.0) + 1.0) * (fs.skillHigh - potSkill / 20.0 * fs.skillSpan);
+    };
+    auto draft_value = [&](double atPct) { return 0.6 * est_overall(estimate(atPct)) + 0.4 * pot_est(atPct); };
+    auto verdict_at = [&](int atPct, int tier) -> std::string {
+        if (prospect) {
+            const double v = draft_value(atPct);
+            int round = static_cast<int>(fs.roundCutoffs.size()) + 1;
+            for (std::size_t r = 0; r < fs.roundCutoffs.size(); ++r)
+                if (v >= fs.roundCutoffs[r]) { round = static_cast<int>(r) + 1; break; }
+            const int rounds = static_cast<int>(fs.roundCutoffs.size());
+            if (round > rounds) return "Priority free agent";
+            if (tier == 0) return fs.dayOfRound[static_cast<std::size_t>(round - 1)];
+            if (tier == 1) {
+                const int lo = std::max(1, round - (round == rounds ? 1 : 0)), hi = std::min(rounds, round + (round == rounds ? 0 : 1));
+                return "Rounds " + std::to_string(lo) + "–" + std::to_string(hi);
+            }
+            const double top = round == 1 ? 99.0 : fs.roundCutoffs[static_cast<std::size_t>(round - 2)];
+            const double bottom = fs.roundCutoffs[static_cast<std::size_t>(round - 1)];
+            return std::string(v >= (top + bottom) / 2 ? "Early" : "Late") + " round " + std::to_string(round);
+        }
+        const double o = est_overall(estimate(atPct));
+        std::string label = fs.roleVerdicts.back().second;
+        double lo = 0, hi = 99;
+        for (std::size_t i = 0; i < fs.roleVerdicts.size(); ++i)
+            if (o >= fs.roleVerdicts[i].first) {
+                label = fs.roleVerdicts[i].second;
+                lo = fs.roleVerdicts[i].first;
+                hi = i == 0 ? 99 : fs.roleVerdicts[i - 1].first;
+                break;
+            }
+        if (tier == 0) return label;
+        if (tier == 1) {
+            std::string lower = label;
+            if (!lower.empty() && lower[0] >= 'A' && lower[0] <= 'Z' && lower.rfind("All-", 0) != 0 && lower.rfind("Pro ", 0) != 0) lower[0] = static_cast<char>(lower[0] - 'A' + 'a');
+            return std::string(o >= (lo + hi) / 2 ? "High-end " : "Low-end ") + lower;
+        }
+        return label + " (est. " + std::to_string(roundi(o)) + ")";
+    };
+
+    const std::vector<double> est = estimate(pct);
+    const double estO = est_overall(est);
+    k.draftValue = 0.6 * estO + 0.4 * pot_est(pct);
+
+    // Verdict and how it narrowed (F1): none under the first threshold.
+    for (std::size_t t = 0; t < fs.verdictThresholds.size(); ++t)
+        if (pct >= fs.verdictThresholds[t]) k.verdictHistory.push_back({fs.verdictThresholds[t], verdict_at(fs.verdictThresholds[t], static_cast<int>(t))});
+    if (!k.verdictHistory.empty()) {
+        int tier = 0;
+        for (std::size_t t = 0; t < fs.verdictThresholds.size(); ++t)
+            if (pct >= fs.verdictThresholds[t]) tier = static_cast<int>(t);
+        k.verdict = verdict_at(pct, tier);
+    }
+
+    // Bands
+    if (pct > 0) {
+        const double w = exact ? 0.0 : fs.overallBandBase * (1.0 - pct / 100.0) + fs.overallBandFloor;
+        k.overallBand = std::pair<int, int>{clampi(roundi(estO - w), 0, 99), clampi(roundi(estO + w), 0, 99)};
+        const int minW = fs.potential_min_width(truth.age);
+        const int width = std::min(98, std::max(minW, static_cast<int>(std::ceil(fs.potentialBandBase * (1.0 - pct / 100.0) + fs.potentialBandFloor))));
+        const int lo = clampi(roundi(pot_est(pct) - width / 2.0), 1, 99 - width);
+        k.potentialBand = {lo, lo + width};
+    }
+
+    // Area grades, archetype and personality guesses (not under 25 %)
+    if (pct >= fs.verdictThresholds.front()) {
+        Player view = truth;
+        view.ratings = est;
+        k.areaGrades["athleticism"] = fs.letter(area_score(d, view, Area::Physical) + bias);
+        k.areaGrades["technical"] = fs.letter(area_score(d, view, Area::Technical) + bias);
+        k.areaGrades["mental"] = fs.letter(area_score(d, view, Area::Mental) + bias);
+        std::vector<int> tend(d.tendencies.size());
+        for (std::size_t i = 0; i < tend.size(); ++i)
+            tend[i] = clampi(roundi(truth.tendencies[i] + kn.gauss(base + "t" + std::to_string(i)) * err(skill(Area::Mental), pct) * 1.5), 0, 99);
+        k.archetypeGuess = derive_archetype_from(d, truth.group, est, tend);
+    }
+    if (pct >= fs.personalityGuessAtPct) {
+        std::vector<int> traits(d.traits.size());
+        const double chSkill = clampd(sc.character, 1, 20);
+        for (std::size_t i = 0; i < traits.size(); ++i)
+            traits[i] = clampi(roundi(truth.personality[i] + kn.gauss(base + "p" + std::to_string(i)) * err(chSkill, pct) / 4.0), 1, 20);
+        k.personalityGuess = derive_personality(d, traits);
+    }
+
+    if (!ctx.full) return k;
+
+    // Per-rating letters (prospects) or number bands (pros); the rest stays "?" / "???".
+    const double reveal = exact ? 1.0 : std::min(1.0, pct / 100.0 * fs.revealPerPct);
+    for (std::size_t i = 0; i < d.ratings.size(); ++i) {
+        if (kn.unit(base + "v" + std::to_string(i)) >= reveal) continue;
+        if (prospect) {
+            LetterGrade lg;
+            lg.grade = fs.letter(est[i]);
+            lg.confidence = std::round(clampd(fs.confBase + fs.confPerPct * pct / 100.0 + fs.confPerSkill * skill(d.ratings[i].area) / 20.0 +
+                                                  kn.gauss(base + "c" + std::to_string(i)) * fs.confNoise, 0.05, 1.0) * 100.0) / 100.0;
+            k.letters[static_cast<int>(i)] = lg;
+        } else {
+            const double w = exact ? 0.0 : fs.bandBase * (1.0 - pct / 100.0) + fs.bandFloor;
+            k.bands[static_cast<int>(i)] = {clampi(roundi(est[i] - w), 0, 99), clampi(roundi(est[i] + w), 0, 99)};
+        }
+    }
+
+    // Notes (F6): hidden ratings, personality and tendencies, never as numbers; wrong notes possible.
+    int n = 0;
+    for (const auto& r : fs.hiddenNotes) {
+        const double v = truth.hidden[static_cast<std::size_t>(r.hidden)];
+        const bool hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
+        const double sk = r.source == "medical" ? 12.0 : skill(Area::Mental);
+        const double chance = pct / 100.0 * (0.5 + sk / 40.0);
+        const double u = kn.unit(base + "n" + std::to_string(n++));
+        if (hit && u < chance) k.notes.push_back({r.text, r.source, sc.staffId, true});
+        else if (!hit && u > 1.0 - fs.falseNoteChance * pct / 100.0) k.notes.push_back({r.text, r.source, sc.staffId, false});
+    }
+    for (const auto& r : fs.traitNotes) {
+        const double v = truth.personality[static_cast<std::size_t>(r.trait)];
+        const bool hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
+        const double chance = pct / 100.0 * (0.4 + sc.character / 40.0);
+        const double u = kn.unit(base + "n" + std::to_string(n++));
+        if (hit && u < chance) k.notes.push_back({r.text, "scout", sc.staffId, true});
+        else if (!hit && u > 1.0 - fs.falseNoteChance * pct / 100.0) k.notes.push_back({r.text, "scout", sc.staffId, false});
+    }
+    for (std::size_t i = 0; i < d.tendencies.size(); ++i) {
+        const int v = truth.tendencies[i];
+        const bool high = v >= 99 - fs.tendencyNoteThreshold, low = v <= fs.tendencyNoteThreshold;
+        if (!high && !low) continue;
+        if (kn.unit(base + "tn" + std::to_string(i)) < pct / 120.0) {
+            std::string end = high ? d.tendencies[i].high : d.tendencies[i].low;
+            if (!end.empty() && end[0] >= 'A' && end[0] <= 'Z') end[0] = static_cast<char>(end[0] - 'A' + 'a');
+            k.notes.push_back({d.tendencies[i].label + ": " + end, "scout", sc.staffId, true});
+        }
+    }
+
+    // Trend for pros (D1), from the estimated change since last season.
+    if (!prospect && truth.prevOverall >= 0) {
+        const double delta = truth.overall - truth.prevOverall + kn.gauss(base + "trend") * (exact ? 0.0 : 3.0 * (1.0 - pct / 100.0) + 0.5);
+        for (const auto& t : fs.trend)
+            if (delta >= t.min) {
+                k.trend = (!t.youngLabel.empty() && truth.age < t.youngAge) ? t.youngLabel : t.label;
+                break;
+            }
+    }
+    return k;
+}
+
+std::vector<BoardEntry> public_board(const FogSettings& fs, const PlayerDefs& d, const std::vector<const Player*>& prospects, std::uint64_t seed)
+{
+    const KeyedNoise kn{seed ^ Rng::hash("public-board")};
+    std::vector<BoardEntry> out;
+    for (const Player* p : prospects) {
+        double v = 0.6 * p->overall + 0.4 * p->potential(d) + kn.gauss(p->id) * fs.publicBoardNoise;
+        if (!p->prospectType.empty()) v += d.prospect_type(p->prospectType).fogPublicBias;
+        out.push_back({0, p->id, v});
+    }
+    std::stable_sort(out.begin(), out.end(), [](const BoardEntry& a, const BoardEntry& b) { return a.value != b.value ? a.value > b.value : a.playerId < b.playerId; });
+    for (std::size_t i = 0; i < out.size(); ++i) out[i].rank = static_cast<int>(i) + 1;
+    return out;
+}
+
+std::vector<BoardEntry> director_board(const std::vector<const Player*>& prospects, const std::map<std::string, const PlayerKnowledge*>& known,
+                                       const std::vector<BoardEntry>& publicBoard)
+{
+    std::map<std::string, double> pub;
+    for (const auto& e : publicBoard) pub[e.playerId] = e.value;
+    std::vector<BoardEntry> out;
+    for (const Player* p : prospects) {
+        auto it = known.find(p->id);
+        const double v = (it != known.end() && it->second && it->second->pctScouted > 0) ? it->second->draftValue : (pub.count(p->id) ? pub[p->id] : 0.0);
+        out.push_back({0, p->id, v});
+    }
+    std::stable_sort(out.begin(), out.end(), [](const BoardEntry& a, const BoardEntry& b) { return a.value != b.value ? a.value > b.value : a.playerId < b.playerId; });
+    for (std::size_t i = 0; i < out.size(); ++i) out[i].rank = static_cast<int>(i) + 1;
+    return out;
+}
+
+} // namespace fmgmt

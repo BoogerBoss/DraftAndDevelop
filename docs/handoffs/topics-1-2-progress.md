@@ -122,3 +122,16 @@ downloads doctest and raylib itself.)
   uses placeholder logic (no contracts / FA market yet). The check allows up to 28.5.
 - Tests: 61 cases, all pass.
 - Next: MG11 fog and scouting.
+
+### MG11 — Fog and scouting ✅
+- `data/fog/fog.json` (letter scale, noise / band / reveal / confidence numbers, verdict cutoffs and
+  words, potential minimum widths, starting knowledge, coverage per week, bias types and size, public
+  board noise, note rules, trend words).
+- `fmgmt::assess` (one team's view of one player: % scouted, verdict + history, area grades, archetype
+  and personality guesses, overall / potential bands, letters with confidence or number bands, notes,
+  trend), `bias_shift`, `public_board`, `director_board`.
+- Tests: 71 cases, all pass — truth hash unchanged after assessing everyone; no verdict under 25 %;
+  narrowing verdicts; more % = more letters and smaller error; elite scouts ~half the error of poor
+  ones at equal confidence; minimum potential widths; exact practice reports for own veterans; bias
+  only on overall grades; boards.
+- Next: MG12 staff (24 ratings, role map, generator, assignments → reports).

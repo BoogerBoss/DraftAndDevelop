@@ -1,0 +1,95 @@
+{
+  // The fog of war (design Topic 2, "Scouting and fog display" F1-F12, P6; Topic 3 #8, Topic 4 #11).
+  // What a team believes about a player is worked out from the truth, the scout's skills and the
+  // % scouted. Nothing here ever changes a true rating.
+
+  // Letter grades: a rating at or above "min" gets the grade (the viewer reads this scale too).
+  "letterScale": [
+    { "grade": "F", "min": 0 }, { "grade": "D-", "min": 40 }, { "grade": "D", "min": 45 }, { "grade": "D+", "min": 50 },
+    { "grade": "C-", "min": 55 }, { "grade": "C", "min": 60 }, { "grade": "C+", "min": 65 }, { "grade": "B-", "min": 70 },
+    { "grade": "B", "min": 75 }, { "grade": "B+", "min": 80 }, { "grade": "A-", "min": 85 }, { "grade": "A", "min": 90 },
+    { "grade": "A+", "min": 95 }
+  ],
+
+  // How wrong a scout is: error sd = (noiseBase x (1 - pct/100) + noiseFloor) x (skillHigh - skill/20 x skillSpan).
+  // A judging skill of 20 roughly halves a skill-1 scout's error. Position expertise adds expertiseBonus.
+  "noiseBase": 13,
+  "noiseFloor": 1.5,
+  "skillHigh": 1.45,
+  "skillSpan": 0.9,
+  "expertiseBonus": 3,
+  // How sure the scout says he is: band half-width = bandBase x (1 - pct/100) + bandFloor. It depends
+  // on % scouted only, so a poor scout can be confidently wrong (design F1).
+  "bandBase": 11,
+  "bandFloor": 1.5,
+  "overallBandBase": 9,
+  "overallBandFloor": 2,
+  // Share of ratings with a letter / band at a given %: reveal = pct/100 x revealPerPct (capped at 1).
+  "revealPerPct": 1.35,
+  // Confidence 0-1 on each letter: base + perPct x pct/100 + perSkill x skill/20 (+ small noise).
+  "confidence": { "base": 0.12, "perPct": 0.62, "perSkill": 0.22, "noise": 0.06 },
+
+  // Verdicts (F1): none under the first threshold; they hone in as % rises.
+  "verdictThresholds": [25, 50, 75],
+  // Draft verdicts from the scout's draft value (0.6 x overall + 0.4 x potential, his estimates):
+  // a value at or above a cutoff is that round (1-7); below the last: priority free agent.
+  "roundCutoffs": [74, 70, 67, 64, 61, 58, 55],
+  "dayOfRound": ["Day 1", "Day 2", "Day 2", "Day 3", "Day 3", "Day 3", "Day 3"],
+  // Pro verdicts in role terms from the estimated overall.
+  "roleVerdicts": [ { "min": 88, "label": "All-Pro" }, { "min": 82, "label": "Pro Bowl" }, { "min": 73, "label": "Starter" },
+                    { "min": 65, "label": "Backup" }, { "min": 0, "label": "Camp body" } ],
+
+  // Potential bands (F4): unscouted = 1-99; scouting narrows them, but never below the minimum width
+  // for the player's age ("a first-round rookie scouted 50 times may still be 75-99").
+  "potentialBandBase": 60,
+  "potentialBandFloor": 4,
+  "potentialNoiseBase": 10,
+  "potentialMinWidth": [ [23, 24], [25, 14], [99, 6] ],
+
+  // Starting knowledge (% scouted) before any assignment.
+  "prospectBase": { "combinePct": 10, "everyoneDirectorPct": 3 },  // + college prestige + prospect-type exposure
+  "proBase": { "perYearPro": 4, "max": 36 },                        // tape on other teams' veterans
+  "ownPlayers": { "veteranPct": 100, "newPct": 70, "exactAtPct": 95 },  // practice reports; own veterans exact
+  "weeklyCoverage": { "base": 4, "perOrganisation": 0.35 },         // % per week a scout spends on a player
+
+  // Scout biases (P6): 1-2 per scout, small, only on overall grades (verdict, area letters, board).
+  // magnitude = rating points at full strength (~half a letter).
+  "biasMagnitude": 2.5,
+  "biasTypes": ["size", "speed", "production", "small schools", "avoids character risks", "favours a position"],
+
+  // Public consensus board: true draft value + noise + the prospect type's public bias.
+  "publicBoardNoise": 4.5,
+
+  // Notes (F6): hidden ratings and tendencies are never numbers. A note appears when the truth is
+  // past the threshold and the scout picks it up (chance = pct/100 x (0.5 + skill/40)); a wrong note
+  // appears falseNoteChance of the time.
+  "falseNoteChance": 0.03,
+  "hiddenNotes": [
+    { "hidden": "injury_proneness", "above": 72, "text": "Injury prone", "source": "medical" },
+    { "hidden": "injury_severity", "above": 75, "text": "Injuries tend to be serious", "source": "medical" },
+    { "hidden": "healing", "above": 78, "text": "Heals fast", "source": "medical" },
+    { "hidden": "learning", "below": 28, "text": "Slow learner", "source": "scout" },
+    { "hidden": "learning", "above": 78, "text": "Picks things up fast", "source": "scout" },
+    { "hidden": "composure", "above": 78, "text": "Ice in his veins", "source": "scout" },
+    { "hidden": "composure", "below": 25, "text": "Shrinks in big moments", "source": "scout" },
+    { "hidden": "consistency", "below": 28, "text": "Up and down week to week", "source": "scout" },
+    { "hidden": "concentration", "below": 26, "text": "Lapses in focus", "source": "scout" },
+    { "hidden": "penalty_proneness", "above": 74, "text": "Flag magnet", "source": "scout" },
+    { "hidden": "dirtiness", "above": 78, "text": "Plays dirty", "source": "scout" },
+    { "hidden": "adaptability", "below": 25, "text": "May struggle to settle somewhere new", "source": "scout" }
+  ],
+  "traitNotes": [
+    { "trait": "work_ethic", "above": 17, "text": "Tireless worker" },
+    { "trait": "work_ethic", "below": 5, "text": "Questions about his work ethic" },
+    { "trait": "professionalism", "below": 5, "text": "Character concerns" },
+    { "trait": "ego", "above": 17, "text": "Big ego" },
+    { "trait": "competitiveness", "above": 17, "text": "Fierce competitor" },
+    { "trait": "financial_ambition", "above": 17, "text": "Money will matter most" },
+    { "trait": "loyalty", "above": 17, "text": "Fiercely loyal" }
+  ],
+  "tendencyNoteThreshold": 20,       // tendency within 20 of either end gets a "leans ..." note
+  "personalityGuessAtPct": 50,       // personality archetype guess from this % (interviews come later)
+  // Trend words for pros (Topic 2 D1) from the estimated change since last season.
+  "trend": [ { "min": 4, "label": "Rising fast" }, { "min": 1.5, "label": "Rising" }, { "min": -1.5, "label": "Steady" },
+             { "min": -99, "label": "Declining", "youngLabel": "Stalled", "youngAge": 26 } ]
+}
