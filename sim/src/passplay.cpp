@@ -33,7 +33,7 @@ std::vector<Vec2> route_shape(Route r)
 {
     switch (r) {
     case Route::Go: return {{40, 0}};
-    case Route::Slant: return {{2, 0}, {10, -8}, {22, -20}};
+    case Route::Slant: return {{2, 0}, {7, -5}, {11, -16}, {12, -30}}; // three-step slant: caught 5-8 yards, then flattens
     case Route::Out: return {{10, 0}, {10, 8}, {10, 25}};
     case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
     case Route::Post: return {{12, 0}, {32, -12}};
@@ -116,12 +116,12 @@ const std::vector<PassConcept>& playbook()
 {
     using R = Route;
     static const std::vector<PassConcept> book = {
-        {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Flat}, {1, 2, 0, 3, 4}},
-        {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}},
-        {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Flat}, {1, 2, 0, 3, 4}},
-        {"Dagger", {R::Dig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}},
-        {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}},
-        {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}},
+        {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Flat}, {1, 2, 0, 3, 4}, 1.5},
+        {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
+        {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Flat}, {1, 2, 0, 3, 4}, 1.3},
+        {"Dagger", {R::Dig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}, 1.6},
+        {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
+        {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}, 1.2},
     };
     return book;
 }
@@ -331,8 +331,10 @@ Input PassPlay::qb_ai()
         drop.x = clamp(drop.x, -yards(9), -yards(4));
     }
     const Input move = Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 ? kButtonSprint : kButtonNone);
-    // Five-step drop behind a line; three-step quick game in 7-on-7.
-    if (t < (setup_.full_line ? Scalar(1.5) : Scalar(0.9))) return move;
+    // Behind a line the drop matches the concept (three-step quick game to five-step); 7-on-7
+    // works the quick game.
+    const Scalar read_at = setup_.full_line ? pass_concept().read_at : Scalar(0.9);
+    if (t < read_at) return move;
 
     // Pressure: get it out to the best man, or away, before the hit.
     if (setup_.full_line && nearest_free_rusher() < yards(2)) {
@@ -354,10 +356,19 @@ Input PassPlay::qb_ai()
     const Scalar d = unit(setup_.qb.decisions);
     const PassConcept& c = pass_concept();
 
+    // Opening the read: the coverage tells him which side to start on. If his second read is
+    // clearly more open than his first when the drop ends, he starts there (misjudged by poor
+    // decision-makers).
+    if (!read_opened_) {
+        read_opened_ = true;
+        const Scalar edge = window_of(c.progression[1]) - window_of(c.progression[0]) + (rng01() - Scalar(0.5)) * 2 * (1 - d);
+        if (edge > Scalar(1.0)) read_index_ = 1;
+    }
+
     // Behind a line he wants a clearly open man early and takes tighter windows as the play goes
     // on; in 7-on-7 (no rush) he works the quick game. Poor decision-makers misjudge windows.
     const Scalar open_needed = (setup_.full_line
-                                    ? clamp(Scalar(2.8) - Scalar(0.9) * (t - Scalar(1.5)), Scalar(0.9), Scalar(2.8))
+                                    ? clamp(Scalar(2.8) - Scalar(0.9) * (t - read_at), Scalar(0.9), Scalar(2.8))
                                     : clamp(Scalar(2.2) - Scalar(0.25) * (t - Scalar(0.9)), Scalar(1.2), Scalar(2.2)))
         - Scalar(0.6) * (1 - d);
     const int look = c.progression[read_index_ % 5];
@@ -365,7 +376,7 @@ Input PassPlay::qb_ai()
         throw_to(look, ThrowType::Bullet);
         return move;
     }
-    const int read_len = static_cast<int>(std::lround((Scalar(0.45) - Scalar(0.25) * d) * kTicksPerSecond));
+    const int read_len = static_cast<int>(std::lround((setup_.full_line ? Scalar(0.55) - Scalar(0.25) * d : Scalar(0.45) - Scalar(0.25) * d) * kTicksPerSecond));
     if (++read_ticks_ >= read_len) {
         read_ticks_ = 0;
         ++read_index_;
@@ -660,12 +671,12 @@ void PassPlay::resolve_ball()
             }
             // Longer throws are harder to catch: over the shoulder, in traffic, a harder ball.
             const Scalar air = length(b.pos - throw_from_);
-            const Scalar p = Scalar(0.91) + Scalar(0.07) * unit(setup_.receivers[ri].hands)
+            const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
                 - min(Scalar(0.45), contest * (Scalar(0.15) + Scalar(0.25) * best_bs))
-                - Scalar(0.004) * max(Scalar(0), air - 15)
-                - (ball_speed > 21 ? Scalar(0.025) : Scalar(0)) - Scalar(0.12) * (1 - q) * (1 - q)
+                - min(Scalar(0.3), Scalar(0.009) * max(Scalar(0), air - 15))
+                - (ball_speed > 21 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - q) * (1 - q)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
-                - min(Scalar(0.3), Scalar(0.12) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.4)));
+                - min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
             if (rng01() < p) {
                 carrier_ = ch.id;
                 ball_.state = BallState::Held;
@@ -690,8 +701,12 @@ void PassPlay::resolve_ball()
                                                            tacklers, yards(setup_.yards_to_goal), kTicksPerSecond * 3 / 10);
                 return;
             }
+            // Uncontested: a drop if it was a catchable ball, otherwise just a difficult catch not
+            // made (deep over the shoulder, well off target, at the edge of his reach).
+            const Scalar off = length(Vec2{ball_target_.x, ball_target_.y} - intended_);
             if (contested) report_.broken_up = true;
-            else report_.dropped = true;
+            else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
+            else report_.difficult = true;
             end(PassOutcome::Incomplete);
             return;
         }
@@ -821,6 +836,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u16(carrier_);
     h.add_u32(static_cast<std::uint32_t>(throw_tick_ + 1));
     h.add_u32(static_cast<std::uint32_t>(read_index_));
+    h.add_u8(read_opened_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(read_ticks_));
     h.add_u32(static_cast<std::uint32_t>(release_ticks_));
     h.add_u32(static_cast<std::uint32_t>(pending_target_ + 1));

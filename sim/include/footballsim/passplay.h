@@ -79,6 +79,7 @@ struct PassConcept {
     const char* name;
     Route routes[5];
     int progression[5];
+    Scalar read_at = Scalar(1.5); // behind a line: when the drop ends and he starts reading (3-step ~0.9 s, 5-step ~1.5 s)
 };
 const std::vector<PassConcept>& playbook();
 
@@ -91,6 +92,7 @@ struct PassReport {
     PassOutcome outcome = PassOutcome::InProgress;
     bool touchdown = false;
     bool dropped = false;
+    bool difficult = false;        // uncontested, but not a catchable ball (not counted as a drop)
     bool broken_up = false;
     bool contested = false;
     bool thrown_away = false;
@@ -278,6 +280,7 @@ private:
     int throw_tick_ = -1;
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
+    bool read_opened_ = false; // chose which side to start his reads on
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;
     ThrowType pending_type_ = ThrowType::Bullet;

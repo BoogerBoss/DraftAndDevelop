@@ -81,6 +81,7 @@ private:
         int cooldown = 0;        // recovering after a whiff or being shed
         LinkId link = kNoLink;
         bool arm = false;
+        bool spin_checked = false; // already rolled to hold on through this spin
         int hit_ticks = 0;
         Vec2 hit_dir;
     };

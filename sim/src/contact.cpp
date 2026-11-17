@@ -272,7 +272,7 @@ void ContactSystem::attempt(Tackler& t)
     ++stats_.attempts;
 
     // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
-    Scalar p_miss = Scalar(-0.06) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    Scalar p_miss = Scalar(-0.08) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
@@ -303,11 +303,11 @@ void ContactSystem::attempt(Tackler& t)
     if (wrap) {
         lp.stiffness = 20000;
         lp.damping = 600;
-        lp.break_force = 1400 + 2200 * T;
+        lp.break_force = 2700 + 2800 * T;
     } else {
         lp.stiffness = 10000;
         lp.damping = 300;
-        lp.break_force = 1100 + 800 * T;
+        lp.break_force = 1600 + 1200 * T;
     }
     const LinkId l = w_.add_link(t.id, carrier_, lp);
     if (l == kNoLink) return;
@@ -372,16 +372,21 @@ void ContactSystem::after_step()
         if (t.link != kNoLink && !w_.find_link(t.link)) t.link = kNoLink;
     }
 
-    // Spin out of arm tackles.
+    // Spin out of arm tackles: one roll per tackler per spin, elusiveness against tackling.
     if (move_active() && move_ == CarrierMove::Spin) {
         for (Tackler& t : tacklers_) {
-            if (t.link != kNoLink && t.arm) {
+            if (t.link == kNoLink || !t.arm || t.spin_checked) continue;
+            t.spin_checked = true;
+            const Scalar p_free = clamp(Scalar(0.3) + Scalar(0.5) * (unit(cr_.elusiveness) - unit(t.r.tackling)), Scalar(0.05), Scalar(0.8));
+            if (rng01() < p_free) {
                 w_.remove_link(t.link);
                 t.link = kNoLink;
                 t.cooldown = 30;
                 ++stats_.broken;
             }
         }
+    } else {
+        for (Tackler& t : tacklers_) t.spin_checked = false;
     }
 
     // Stiff-arm shoves away whoever's in front, inside arm's reach.
@@ -428,6 +433,7 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u32(static_cast<std::uint32_t>(t.cooldown));
         h.add_u32(t.link);
         h.add_u8(t.arm ? 1 : 0);
+        h.add_u8(t.spin_checked ? 1 : 0);
         h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
     }

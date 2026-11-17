@@ -101,7 +101,7 @@ RushStyle parse_style(const char* s)
 int run_passing(int reps, bool eleven)
 {
     struct Row {
-        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
+        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
         double yards = 0, air = 0, ttt = 0, sep = 0;
         std::vector<double> pressure_times;
     };
@@ -117,16 +117,17 @@ int run_passing(int reps, bool eleven)
         if (r.outcome == PassOutcome::Interception) ++row.ints;
         if (r.touchdown) ++row.td;
         if (r.dropped) ++row.drops;
+        else if (r.difficult) ++row.hard;
         else if (r.broken_up) ++row.pbu;
         else if (r.thrown_away) ++row.away;
         else if (r.outcome == PassOutcome::Incomplete) ++row.ground;
     };
     auto print = [](const char* name, const Row& r) {
         const double a = r.att ? r.att : 1;
-        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f  air/catch %5.1f  YAC %5.1f | drop %4.1f%% pbu %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
+        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f  air/catch %5.1f  YAC %5.1f | drop %4.1f%% hard %4.1f%% pbu %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
                     100 * r.comp / a, r.yards / a, 100 * r.ints / a, r.plays ? 100.0 * r.sacks / r.plays : 0, r.ttt / a, r.sep / a,
                     r.comp ? r.air / r.comp : 0, r.comp ? (r.yards - r.air) / r.comp : 0,
-                    100 * r.drops / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
+                    100 * r.drops / a, 100 * r.hard / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
     };
     const auto& book = playbook();
     Row total, by_cov[kCoverageCount];
@@ -177,10 +178,24 @@ int run_passing(int reps, bool eleven)
                     100 * pr, (pr > 0.27 && pr < 0.38) ? "OK" : "OFF", 100 * sk, (sk > 0.05 && sk < 0.08) ? "OK" : "OFF", med,
                     (med > 2.1 && med < 2.9) ? "OK" : "OFF", 100.0 * total.holds / total.plays);
     }
-    std::printf("\nTargets (NFL-like): completion 60-70%% %s, yards/attempt 6.5-8.5 %s, interceptions 1.5-3.5%% %s\n",
-                (total.comp / a > 0.6 && total.comp / a < 0.7) ? "OK" : "OFF",
-                (total.yards / a > 6.5 && total.yards / a < 8.5) ? "OK" : "OFF",
-                (total.ints / a > 0.015 && total.ints / a < 0.035) ? "OK" : "OFF");
+    // The NFL coverage mix (2024 charting, reports/NFL defensive coverage review.md: Cover 3 ~30%,
+    // Cover 1 ~22%, Quarters ~14%, Cover 2 ~15%, Cover 6 ~8%, Cover 0 ~4%) mapped onto our calls.
+    // Targets are judged on this blend, not on every call equally.
+    const double mix[kCoverageCount] = {0.24, 0.09, 0.22, 0.10, 0.04, 0.18, 0.10, 0.03};
+    double m_comp = 0, m_ypa = 0, m_int = 0, m_sack = 0;
+    for (int cov = 0; cov < kCoverageCount; ++cov) {
+        const Row& r = by_cov[cov];
+        const double at = r.att ? r.att : 1;
+        m_comp += mix[cov] * r.comp / at;
+        m_ypa += mix[cov] * r.yards / at;
+        m_int += mix[cov] * r.ints / at;
+        m_sack += mix[cov] * (r.plays ? double(r.sacks) / r.plays : 0);
+    }
+    std::printf("\nNFL coverage mix: completion %.1f%%, yards/attempt %.1f, interceptions %.1f%%, sacks %.1f%% (all-calls average: %.1f%%, %.1f)\n",
+                100 * m_comp, m_ypa, 100 * m_int, 100 * m_sack, 100 * total.comp / a, total.yards / a);
+    std::printf("Targets (NFL-like, on the coverage mix): completion 60-70%% %s, yards/attempt 6.5-8.5 %s, interceptions 1.5-3.5%% %s\n",
+                (m_comp > 0.6 && m_comp < 0.7) ? "OK" : "OFF", (m_ypa > 6.5 && m_ypa < 8.5) ? "OK" : "OFF",
+                (m_int > 0.015 && m_int < 0.035) ? "OK" : "OFF");
     return 0;
 }
 

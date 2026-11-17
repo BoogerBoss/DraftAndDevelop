@@ -171,8 +171,8 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         roles_[2] = role(Job::Hook, 1, 11, 10.5, 2, 17, 11);   // hook-curl: hash to numbers
         roles_[3] = role(Job::Hook, -1, 11, -10.5, -17, -2, 11);
         roles_[4] = tampa ? role(Job::TampaMike, 0, 12, 0, -7, 7, 20) : role(Job::MiddleHole, 0, 10, 0, -7, 7, 11);
-        roles_[5] = role(Job::DeepHalf, 1, 18, tampa ? 12 : 10.5, tampa ? 3 : -1, 26);
-        roles_[6] = role(Job::DeepHalf, -1, 18, tampa ? -12 : -10.5, -26, tampa ? -3 : 1);
+        roles_[5] = role(Job::DeepHalf, 1, 18, tampa ? 15 : 10.5, tampa ? 3 : -1, 26);
+        roles_[6] = role(Job::DeepHalf, -1, 18, tampa ? -15 : -10.5, -26, tampa ? -3 : 1);
         break;
     }
     case Coverage::Cover4:
@@ -676,7 +676,7 @@ Vec2 PassPlay::deep_target(int i, int lag) const
             const Vec2 p = seen(receivers_[std::size_t(k)], lag);
             if (p.y < y0 || p.y > y1) continue;
             const Scalar vx = seen_vel(receivers_[std::size_t(k)], lag).x;
-            if (p.x >= from || going_deep(k, lag, vertical_at)) out.push_back({p, p.x + max(vx, Scalar(0)) * Scalar(0.5), k});
+            if (p.x >= from || going_deep(k, lag, vertical_at)) out.push_back({p, p.x + max(vx, Scalar(0)) * Scalar(0.6), k});
         }
         std::stable_sort(out.begin(), out.end(), [](const Threat& a, const Threat& b) { return a.p.x > b.p.x; });
         return out;
@@ -733,7 +733,13 @@ Vec2 PassPlay::deep_target(int i, int lag) const
             if (th.size() >= 2) {
                 const Vec2 outer = abs(th[0].p.y) > abs(th[1].p.y) ? th[0].p : th[1].p;
                 const Vec2 innr = abs(th[0].p.y) > abs(th[1].p.y) ? th[1].p : th[0].p;
-                tgt.y = Scalar(0.55) * outer.y + Scalar(0.45) * innr.y;
+                // With the Tampa Mike running under the inner one, he favours the outside go.
+                bool mike_under = false;
+                const int inner_k = abs(th[0].p.y) > abs(th[1].p.y) ? th[1].k : th[0].k;
+                for (int j = 0; j < 7; ++j)
+                    mike_under = mike_under || (roles_[std::size_t(j)].job == Job::TampaMike && lock_[std::size_t(j)] == inner_k);
+                const Scalar w_out = mike_under ? Scalar(0.8) : Scalar(0.55);
+                tgt.y = w_out * outer.y + (1 - w_out) * innr.y;
                 tgt.y = s > 0 ? clamp(tgt.y, kHash, kNumbers) : clamp(tgt.y, -kNumbers, -kHash);
             }
         }
