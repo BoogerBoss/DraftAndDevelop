@@ -63,3 +63,10 @@ downloads doctest and raylib itself.)
 - Tests: 32 cases, all pass — 2-team, 3-team (two different paths) and 4-team ties, coin toss
   determinism, wild-card cut-to-one-per-division, bracket shape and reseeding.
 - Next: MG6 calendar.
+
+### MG6 — Calendar ✅
+- `data/league/calendar.json`: 12 phases in design order, stop counts (fixed or from rules / schedule /
+  bracket), decision flags, the trade-deadline event, start phase. `fmgmt::Calendar`: `next`,
+  `sim_to_next_decision` (with optional custom decision rule and per-stop callback), labels.
+- Tests: 36 cases, all pass.
+- Next: MG7 season runner with placeholder results + first season report.

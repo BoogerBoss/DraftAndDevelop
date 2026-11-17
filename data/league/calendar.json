@@ -1,0 +1,31 @@
+﻿{
+  // The league year (design Topic 1 #9, #10): each phase is a calendar entry, so phases can be added,
+  // removed or moved here. "steps" is how many times the calendar stops in the phase: a fixed number, or
+  // taken from the rules / schedule ("rules.preseasonGames", "schedule.weeks", "playoffs.rounds").
+  // "decision": the calendar stops here for the user ("sim to next decision" skips everything else).
+  // "newLeagueYear": entering this phase starts the next season's league year.
+  "phases": [
+    { "id": "season_end",        "name": "Season end",                       "kind": "offseason", "steps": 1, "decision": false },
+    { "id": "awards",            "name": "Awards",                           "kind": "offseason", "steps": 1, "decision": false },
+    { "id": "staff_hiring",      "name": "Staff hiring and firing",          "kind": "offseason", "steps": 1, "decision": true, "newLeagueYear": true },
+    { "id": "re_signing",        "name": "Re-signing and tag window",        "kind": "offseason", "steps": 1, "decision": true },
+    { "id": "combine",           "name": "Combine",                          "kind": "offseason", "steps": 1, "decision": false },
+    { "id": "free_agency",       "name": "Free agency",                      "kind": "offseason", "steps": 2, "decision": true,
+      "stepNames": ["Pitch window", "Free agency"] },
+    { "id": "draft",             "name": "Draft",                            "kind": "offseason", "steps": 1, "decision": true },
+    { "id": "undrafted",         "name": "Undrafted free agents",            "kind": "offseason", "steps": 1, "decision": true },
+    { "id": "training_camp",     "name": "Training camp and preseason",      "kind": "preseason", "steps": "rules.preseasonGames", "decision": true,
+      "stepLabel": "Preseason game" },
+    { "id": "final_cuts",        "name": "Final cuts",                       "kind": "preseason", "steps": 1, "decision": true },
+    { "id": "regular_season",    "name": "Regular season",                   "kind": "regular",   "steps": "schedule.weeks", "decision": true,
+      "stepLabel": "Week" },
+    { "id": "playoffs",          "name": "Playoffs",                         "kind": "playoffs",  "steps": "playoffs.rounds", "decision": true,
+      "stepLabel": "Round" }
+  ],
+  // Events inside a phase: they fire after the given step (a number or a rules value).
+  "events": [
+    { "id": "trade_deadline", "name": "Trade deadline", "phase": "regular_season", "afterStep": "rules.tradeDeadlineWeek" }
+  ],
+  // Where a brand-new league starts.
+  "startPhase": "training_camp"
+}
