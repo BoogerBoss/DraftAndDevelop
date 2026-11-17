@@ -4,7 +4,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day · 4 Offseason · 5 Deep tasks · 6 Shared cards
+**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (in progress) · 4 Offseason · 5 Deep tasks · 6 Shared cards
 and pages · 7 Settings.
 
 ## Principles (from the research)
@@ -157,6 +157,37 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
    (data setting).
 4. **Around the league:** one or two story headlines, **notable injuries** (upcoming opponents first) and **notable
    transactions of the week**.
+
+## Segment 3: game day (in progress, 2026-11-17)
+
+### Pre-game (Sunday's stop)
+- **Tab 1, Game:**
+  - **Game-day roster:** from the 53 plus up to 2 practice-squad call-ups, declare the inactives so **48 are active
+    (47 unless 8 are offensive linemen)**, plus the emergency third QB (2026 rules). The doctor's Friday
+    recommendations pre-mark who can't play; staff suggest the inactives; confirm or delegate.
+  - Final injury statuses, weather and field.
+  - **Game plan summary: minor tweaks only.** Large last-minute changes leave the team **less prepared** (an install
+    penalty scaled by how big the change is and how late it comes).
+  - **Involvement for this game:** defaults to the usual level set in settings; changeable here.
+- **Tab 2, Game management** (the niche "let the head coach decide" settings): coin toss preference, timeouts,
+  challenges, 4th downs, 2-point tries, clock / kneel-downs, onside kicks. Each: decide yourself, or let the head
+  coach decide (his game-management rating and aggression).
+
+### During the game
+- **Instant result:** jumps straight to the result, no stops.
+- **Sim (watched):** a drive tracker at speed; **jump in at any snap**. **Stops at halftime** with no separate screen,
+  just the option to continue.
+- **Call-and-result / Coach / Play:** the play-call screen (personnel → formation → play, coordinator suggestion,
+  situational filters, first read on the play art), the pause menu (timeouts, challenges, substitutions, game-plan
+  adjustments, involvement switch, stats) and the context screen on every jump-in, as in Topic 7.
+- **In-game injuries:** the doctor reports. **Minor injuries can return, with a higher injury risk** for the rest of
+  the game; **major injuries can't return.** The return decision is the user's or delegated.
+- **Halftime screen** (in Call-and-result, Coach and Play): **tab 1** = the Monday recap's "Our game" view (score by
+  quarter, team stats, top performers, injuries, key plays); **tab 2** = coordinators' suggestions and high-level
+  adjustments, with a link to the depth chart.
+
+### After the game
+- **Jump straight to Monday** (the four-tab recap). Press conferences only for big moments (Topic 5).
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
