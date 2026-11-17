@@ -29,8 +29,12 @@ PlaceholderModel load_placeholder_model(const DataDir& dir);
 // Expected home edge in points for a game (0 at a neutral site).
 double home_edge_points(const League& L, const PlaceholderModel& m, const std::string& home, const std::string& away, bool neutral);
 
-// One placeholder game. `allowTie` = regular season with ties allowed.
-std::pair<int, int> placeholder_score(const League& L, const PlaceholderModel& m, const std::map<std::string, double>& strength,
+// One placeholder game. `allowTie` = regular season with ties allowed. Touchdowns are counted for the
+// net-touchdowns tiebreaker.
+struct ScoreLine {
+    int home = 0, away = 0, homeTd = 0, awayTd = 0;
+};
+ScoreLine placeholder_score(const League& L, const PlaceholderModel& m, const std::map<std::string, double>& strength,
                                       const std::string& home, const std::string& away, bool neutral, bool allowTie, Rng& rng);
 
 // Seeded strengths for when no rosters exist (mean 0).

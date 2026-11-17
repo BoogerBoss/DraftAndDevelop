@@ -38,7 +38,108 @@ TEST_CASE("rules: classic pro holds the agreed league defaults")
     REQUIRE(r.penalty("facemask") != nullptr);
     CHECK(r.penalty("facemask")->yards == 15);
     CHECK_FALSE(r.penalty("hip_drop_tackle")->enabled);
-    CHECK(r.sliders.gameplay.size() >= 8);
+    CHECK(r.sliders.officialErrorRate == doctest::Approx(1.0));
+}
+
+TEST_CASE("rules: catch-up items from the pro rules review are in the data with pro defaults")
+{
+    DataDir dir;
+    const Rules c = load_rules(dir, "classic-pro");
+    const Rules m = load_rules(dir, "modern-pro");
+    // roster numbers (A1, section B)
+    CHECK(c.roster.gameDayActives == 48);
+    CHECK(c.roster.gameDayActivesWithoutEightOffensiveLinemen == 47);
+    CHECK(m.roster.emergencyThirdQuarterback);
+    CHECK(c.roster.offseasonRosterSize == 90);
+    CHECK(c.roster.practiceSquadSize == 16);
+    CHECK(c.roster.practiceSquadVeterans == 6);
+    CHECK(c.roster.practiceSquadInternationalSlot == 1);
+    CHECK(c.roster.practiceSquadProtected == 4);
+    CHECK(c.roster.practiceSquadProtectionScope == "season"); // A2: Rob's choice
+    CHECK(c.roster.elevationsPerGame == 2);
+    CHECK(c.roster.injuredReserveMinGames == 4);
+    CHECK(c.roster.injuredReserveReturns == 8);
+    CHECK(c.roster.injuredReservePlayoffReturns == 2);
+    CHECK(c.roster.injuredReservePracticeWindowDays == 21);
+    CHECK(c.roster.accruedSeasonGames == 6);
+    CHECK(c.waivers.draftOrderThroughWeek == 3);
+    CHECK(c.waivers.claimPeriodHours == 24);
+    // cap (A4, A5, A6)
+    CHECK(c.leagueAndCap.offseasonCapRule == OffseasonCapRule::Top51);
+    CHECK(c.leagueAndCap.top51Count == 51);
+    CHECK_FALSE(c.leagueAndCap.offseasonOverCapWindow);
+    CHECK(c.leagueAndCap.capAmount == 325000000);
+    CHECK(c.leagueAndCap.capFloorPercent == doctest::Approx(90.0));
+    CHECK(c.leagueAndCap.leagueCashFloorPercent == doctest::Approx(95.0));
+    CHECK(c.leagueAndCap.maxContractYears == 0);
+    CHECK(c.leagueAndCap.tradeFutureDrafts == 3); // A3
+    CHECK(c.leagueAndCap.playoffReseed);
+    // challenges (A8)
+    CHECK(m.replay.extraChallengeAfterSuccesses == 1);
+    CHECK(m.replay.maxChallenges == 3);
+    CHECK(m.replay.lostChallengeCostsTimeout);
+    // 2026 rulebook additions (4b)
+    CHECK(c.penalty("tripping")->yards == 15);
+    CHECK(c.group("kickDetail")["fairCatchOnKickoffs"].get<bool>());
+    CHECK(c.group("kickDetail")["touchbacks"]["inAirOrGoalpost"] == 35);
+    CHECK(c.group("kickDetail")["touchbacks"]["shortOrOutOfBoundsYardsFromKickSpot"] == 25);
+    CHECK(c.group("overtimeDetail")["regularSeasonHardCap"].get<bool>());
+    CHECK(c.group("clock")["runoffFromTwoMinuteWarning"].get<bool>());
+    CHECK(c.group("clock")["injuryAfterTwoMinuteWarning"]["chargesOwnTimeoutFirst"].get<bool>());
+    CHECK(c.group("passingDetail")["ineligibleDownfieldYards"] == 1);
+    CHECK(c.roster.jerseyRanges.at("QB").front() == std::pair<int, int>{0, 19});
+    CHECK(c.penalties.size() >= 55);
+    // sliders (X2): the official error rate can only be lowered
+    Json up = Json::parse(R"({"sliders": {"officialErrorRate": 1.5}})");
+    CHECK_THROWS_AS(load_rules(dir, "classic-pro", up), DataError);
+    Json down = Json::parse(R"({"sliders": {"officialErrorRate": 0.4, "injuryRate": 1.5}})");
+    CHECK(load_rules(dir, "classic-pro", down).sliders.officialErrorRate == doctest::Approx(0.4));
+}
+
+TEST_CASE("rules: the penalty catalogue follows the enforcement model")
+{
+    const Rules r = load_rules(DataDir(), "modern-pro");
+    CHECK(check_penalty_model(r).empty());
+    int lod = 0;
+    for (const auto& p : r.penalties) lod += p.lossOfDown;
+    CHECK(lod == 7); // exactly seven loss-of-down fouls
+    CHECK(r.penalty("defensive_holding")->autoFirstDown);
+    CHECK_FALSE(r.penalty("offside")->autoFirstDown);
+    CHECK_FALSE(r.penalty("running_into_the_kicker")->autoFirstDown);
+    CHECK(r.penalty("intentional_grounding")->lossOfDown);
+    // breaking the model is caught when the rules load
+    DataDir dir;
+    Json j = dir.load_with_extends("rules/classic-pro.json");
+    j["penalties"]["defensive_holding"]["autoFirstDown"] = false;
+    j["penalties"]["offensive_holding"]["lossOfDown"] = true;
+    try {
+        parse_rules(j, "broken", dir.load("rules/schema/settings.json"));
+        FAIL("expected a DataError");
+    } catch (const DataError& e) {
+        const std::string msg = e.what();
+        CHECK(msg.find("defensive_holding.autoFirstDown") != std::string::npos);
+        CHECK(msg.find("offensive_holding.lossOfDown") != std::string::npos);
+    }
+}
+
+TEST_CASE("rules: sim-only groups are checked against the data schema")
+{
+    DataDir dir;
+    Json j = dir.load_with_extends("rules/classic-pro.json");
+    j["clock"]["fieldGoalMaxSeconds"] = 99;
+    j["kickDetail"]["onside"]["allowedWhen"] = "whenever";
+    j["overtimeDetail"]["timeoutz"] = 2;
+    j["replayDetail"].erase("standard");
+    try {
+        parse_rules(j, "broken", dir.load("rules/schema/settings.json"));
+        FAIL("expected a DataError");
+    } catch (const DataError& e) {
+        const std::string msg = e.what();
+        CHECK(msg.find("clock.fieldGoalMaxSeconds") != std::string::npos);
+        CHECK(msg.find("whenever") != std::string::npos);
+        CHECK(msg.find("overtimeDetail.timeoutz: unknown setting") != std::string::npos);
+        CHECK(msg.find("replayDetail.standard: missing") != std::string::npos);
+    }
 }
 
 TEST_CASE("rules: modern pro extends classic and changes only what it lists")
@@ -54,7 +155,7 @@ TEST_CASE("rules: modern pro extends classic and changes only what it lists")
     CHECK(m.timing.quarterMinutes == c.timing.quarterMinutes);
     const auto diff = rules_diff(c, m);
     CHECK(diff.size() >= 8);
-    CHECK(diff.size() <= 14);
+    CHECK(diff.size() <= 18);
 }
 
 TEST_CASE("rules: overrides apply on top of a preset")

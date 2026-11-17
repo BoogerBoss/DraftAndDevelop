@@ -60,7 +60,7 @@
       "body": { "height": [73.0, 2.2], "weight": [200, 14], "arm": [32.5, 1.2], "hand": [9.5, 0.4] },
       "physical": { "speed": 90, "acceleration": 89, "agility": 87, "change_of_direction": 85, "balance": 75, "strength": 60, "jumping_reach": 82, "stamina": 85, "toughness": 72, "recovery": 80 },
       "archetypes": {
-        "Deep threat": { "speed": 4, "deep_routes": 3, "ball_tracking": 2 },
+        "Deep threat": { "speed": 4, "deep_routes": 3, "ball_tracking": 2, "hand_fighting": 1 },
         "Possession receiver": { "catching": 3, "catch_in_traffic": 3, "short_routes": 2, "over_the_middle": 2 },
         "Route runner": { "short_routes": 2, "medium_routes": 3, "deep_routes": 1, "release": 2, "change_of_direction": 2 },
         "Big body": { "jumping_reach": 3, "spectacular_catch": 3, "strength": 2, "catch_in_traffic": 2, "speed": -1 },
@@ -132,7 +132,7 @@
       "body": { "height": [71.5, 1.4], "weight": [193, 8], "arm": [31.6, 1.0], "hand": [9.3, 0.4] },
       "physical": { "speed": 91, "acceleration": 90, "agility": 88, "change_of_direction": 89, "balance": 75, "strength": 58, "jumping_reach": 82, "stamina": 85, "toughness": 72, "recovery": 82 },
       "archetypes": {
-        "Press man": { "press": 4, "man_coverage": 3, "strength": 1 },
+        "Press man": { "press": 4, "man_coverage": 3, "route_squeeze": 2, "strength": 1 },
         "Zone corner": { "zone_coverage": 4, "anticipation": 2, "play_recognition": 2 },
         "Playmaker": { "interceptions": 3, "pass_breakups": 2, "ball_hawk": 3 },
         "Speed corner": { "speed": 4, "acceleration": 2, "flip_hips": 2 } } },
@@ -173,12 +173,12 @@
 
     "Fullback": { "group": "FB", "weights": { "lead_block": 5, "run_block_power": 4, "strength": 4, "run_block_technique": 3, "pass_block_power": 3, "pass_block_technique": 3, "toughness": 3, "trucking": 2, "ball_security": 2, "catching": 2, "play_recognition": 2, "short_routes": 1, "acceleration": 1 } },
 
-    "Boundary": { "group": "WR", "weights": { "speed": 5, "catching": 5, "release": 4, "deep_routes": 4, "medium_routes": 4, "ball_tracking": 4, "acceleration": 3, "catch_in_traffic": 3, "spectacular_catch": 3, "jumping_reach": 3, "short_routes": 2, "strength": 1, "anticipation": 1, "finding_space": 1 } },
+    "Boundary": { "group": "WR", "weights": { "speed": 5, "catching": 5, "release": 4, "hand_fighting": 3, "deep_routes": 4, "medium_routes": 4, "ball_tracking": 4, "acceleration": 3, "catch_in_traffic": 3, "spectacular_catch": 3, "jumping_reach": 3, "short_routes": 2, "strength": 1, "anticipation": 1, "finding_space": 1 } },
     "Slot": { "group": "WR", "weights": { "short_routes": 5, "catching": 5, "finding_space": 5, "agility": 4, "change_of_direction": 4, "acceleration": 4, "medium_routes": 4, "catch_in_traffic": 4, "speed": 2, "release": 2, "vision": 2, "play_recognition": 2, "ball_security": 1 } },
     "Gadget": { "group": "WR", "weights": { "speed": 5, "acceleration": 5, "agility": 4, "vision": 4, "ball_security": 3, "catching": 3, "returns": 3, "short_routes": 2, "spin": 2, "jump_cut": 2, "stop_and_go": 2, "break_tackle": 2 } },
 
     "Inline": { "group": "TE", "weights": { "run_block_power": 4, "run_block_technique": 4, "strength": 4, "run_block_footwork": 3, "pass_block_power": 3, "pass_block_technique": 3, "catching": 3, "catch_in_traffic": 3, "short_routes": 2, "toughness": 2, "play_recognition": 2, "medium_routes": 1 } },
-    "Flex": { "group": "TE", "weights": { "catching": 5, "catch_in_traffic": 4, "short_routes": 4, "medium_routes": 4, "finding_space": 4, "release": 3, "speed": 3, "acceleration": 2, "jumping_reach": 2, "blocking_in_space": 2, "spectacular_catch": 2, "deep_routes": 1, "run_block_technique": 1 } },
+    "Flex": { "group": "TE", "weights": { "catching": 5, "catch_in_traffic": 4, "hand_fighting": 1, "short_routes": 4, "medium_routes": 4, "finding_space": 4, "release": 3, "speed": 3, "acceleration": 2, "jumping_reach": 2, "blocking_in_space": 2, "spectacular_catch": 2, "deep_routes": 1, "run_block_technique": 1 } },
 
     "LT": { "group": "OL", "weights": { "pass_block_technique": 5, "pass_block_footwork": 5, "pass_block_power": 4, "run_block_power": 3, "run_block_technique": 3, "strength": 3, "balance": 3, "run_block_footwork": 2, "agility": 2, "anticipation": 2, "pre_snap": 1, "blocking_in_space": 1 } },
     "LG": { "group": "OL", "weights": { "run_block_power": 5, "run_block_technique": 4, "pass_block_power": 4, "pass_block_technique": 4, "strength": 4, "run_block_footwork": 3, "pass_block_footwork": 3, "balance": 2, "anticipation": 1, "blocking_in_space": 1 } },
@@ -200,10 +200,10 @@
     "SAM": { "group": "LB", "weights": { "block_shedding": 4, "tackling": 4, "strength": 3, "anchor": 3, "pursuit": 3, "man_coverage": 3, "play_recognition": 3, "zone_coverage": 2, "hit_power": 2, "power_rush": 1 } },
     "Sub linebacker": { "group": "LB", "weights": { "zone_coverage": 5, "man_coverage": 4, "speed": 4, "coverage_footwork": 3, "acceleration": 3, "change_of_direction": 3, "tackling": 3, "pursuit": 3, "play_recognition": 3, "pass_breakups": 2 } },
 
-    "Outside": { "group": "CB", "weights": { "man_coverage": 5, "flip_hips": 5, "speed": 5, "press": 4, "zone_coverage": 3, "pass_breakups": 3, "acceleration": 3, "interceptions": 2, "jumping_reach": 2, "anticipation": 2, "ball_tracking": 1, "tackling": 1 } },
+    "Outside": { "group": "CB", "weights": { "man_coverage": 5, "flip_hips": 5, "speed": 5, "press": 4, "route_squeeze": 3, "zone_coverage": 3, "pass_breakups": 3, "acceleration": 3, "interceptions": 2, "jumping_reach": 2, "anticipation": 2, "ball_tracking": 1, "tackling": 1 } },
     "Nickel": { "group": "CB", "weights": { "coverage_footwork": 5, "man_coverage": 4, "zone_coverage": 4, "change_of_direction": 4, "agility": 4, "acceleration": 4, "tackling": 3, "pass_breakups": 3, "play_recognition": 3, "speed": 2, "speed_rush": 1 } },
 
-    "Single high": { "group": "S", "weights": { "zone_coverage": 5, "speed": 5, "play_recognition": 4, "anticipation": 4, "interceptions": 3, "pass_breakups": 3, "pursuit": 3, "tackling": 2, "flip_hips": 2 } },
+    "Single high": { "group": "S", "weights": { "zone_coverage": 5, "speed": 5, "route_squeeze": 1, "play_recognition": 4, "anticipation": 4, "interceptions": 3, "pass_breakups": 3, "pursuit": 3, "tackling": 2, "flip_hips": 2 } },
     "Two high": { "group": "S", "weights": { "zone_coverage": 5, "play_recognition": 4, "speed": 4, "man_coverage": 3, "anticipation": 3, "tackling": 3, "pass_breakups": 3, "interceptions": 2, "coverage_footwork": 2 } },
     "Box": { "group": "S", "weights": { "tackling": 5, "block_shedding": 4, "pursuit": 4, "play_recognition": 4, "hit_power": 3, "zone_coverage": 3, "strength": 2, "man_coverage": 2, "speed": 2 } },
     "Big nickel": { "group": "S", "weights": { "man_coverage": 4, "zone_coverage": 4, "tackling": 4, "coverage_footwork": 3, "pursuit": 3, "speed": 3, "change_of_direction": 3, "play_recognition": 3, "block_shedding": 2 } },

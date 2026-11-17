@@ -3,6 +3,7 @@
 #include <set>
 
 #include "footballmgmt/schedule.h"
+#include "footballmgmt/season.h"
 #include "footballmgmt/standings.h"
 
 using namespace fmgmt;
@@ -224,4 +225,85 @@ TEST_CASE("playoffs: the 8-team league plays a conference final and a championsh
     CHECK(B.rounds[0].name == "Conference championship");
     CHECK(B.rounds[2].name == "World Championship");
     CHECK_FALSE(B.champion.empty());
+}
+
+TEST_CASE("tiebreakers: the two pro procedures are complete (12 division steps, 11 wild-card steps)")
+{
+    const Tiebreakers tb = load_tiebreakers(DataDir());
+    CHECK(tb.division.size() == 12);
+    CHECK(tb.wildcard.size() == 11);
+    auto pos = [](const std::vector<std::string>& v, const char* s) { return std::find(v.begin(), v.end(), s) - v.begin(); };
+    // wild card: conference record comes before common games; division: the other way round
+    CHECK(pos(tb.wildcard, "conference_record") < pos(tb.wildcard, "common_games"));
+    CHECK(pos(tb.division, "common_games") < pos(tb.division, "conference_record"));
+    CHECK(tb.commonMinWildcard == 4);
+    CHECK(pos(tb.division, "net_touchdowns") == 10);
+    CHECK(pos(tb.wildcard, "combined_rank_conference") == 5);
+}
+
+TEST_CASE("standings: a tie that survives every points step goes to net touchdowns")
+{
+    const League L = test_league();
+    const Tiebreakers tb = load_tiebreakers(DataDir());
+    std::vector<GameResult> list;
+    // NY and BOS both beat PHI 27-20; NY with 3 touchdowns, BOS with 1 (and field goals). Same everything else.
+    GameResult a{"G1", 1, "NY", "PHI", 27, 20};
+    a.homeTd = 3; a.awayTd = 2;
+    GameResult b{"G2", 2, "BOS", "PHI", 27, 20};
+    b.homeTd = 1; b.awayTd = 2;
+    list = {a, b};
+    const Standings S = compute_standings(L, list, tb, 1);
+    CHECK(S.of("NY").divRank == 1);
+    CHECK(S.of("BOS").divRank == 2);
+    CHECK(S.of("NY").divRankReason.find("net touchdowns") != std::string::npos);
+}
+
+TEST_CASE("standings: 3-way wild-card tie — each division cut to one club, then the wild-card procedure")
+{
+    const League L = test_league();
+    const Tiebreakers tb = load_tiebreakers(DataDir());
+    Results r;
+    // Division winners: NY (D1) and DC (D2) with 3 wins each. BOS (D1), PHI (D1) and BAL (D2) finish 2-1;
+    // BOS is above PHI in D1 (beat him), so the wild-card tie is BOS v BAL; BOS has the better conference record.
+    r.win("NY", "TOR"); r.win("NY", "TOR"); r.win("NY", "CHI");
+    r.win("DC", "CLE"); r.win("DC", "CLE"); r.win("DC", "CHI");
+    r.win("BOS", "PHI"); r.win("BOS", "TOR"); r.win("CHI", "BOS");
+    r.win("PHI", "TOR"); r.win("PHI", "TOR"); // and lost to BOS
+    r.win("BAL", "CLE"); r.win("BAL", "DET"); r.win("PIT", "BAL"); r.win("CLE", "PIT");
+    const Standings S = compute_standings(L, r.list, tb, 1);
+    CHECK(S.of("BOS").record() == "2-1");
+    CHECK(S.of("PHI").record() == "2-1");
+    CHECK(S.of("BAL").record() == "2-1");
+    CHECK(S.of("BOS").divRank < S.of("PHI").divRank);
+    CHECK(S.of("BOS").seed == 3);
+    CHECK(S.of("BOS").seedReason.find("conference record") != std::string::npos);
+    CHECK(S.of("BOS").seedReason.find("finished above") != std::string::npos); // PHI, cut as lower in the division
+    CHECK(S.of("PHI").seed == 4); // next spot: PHI v BAL, PHI has the better conference record (2-1 v 1-1)
+    CHECK(S.of("BAL").seed == 0);
+}
+
+TEST_CASE("playoffs: reseeding vs a fixed bracket (rule setting)")
+{
+    DataDir dir;
+    Json cfg = dir.load("league/configs/default-32.json");
+    cfg["rulesOverrides"]["leagueAndCap"]["playoffReseed"] = false;
+    const League fixed = load_league_config(dir, cfg);
+    const SeasonResult s = play_full_season(fixed, load_tiebreakers(dir), load_placeholder_model(dir), 2027, {}, {}, 4242);
+    for (const auto& c : fixed.conferences) {
+        const auto& seeds = s.standings.seeds.at(c.id);
+        std::vector<const PlayoffRound*> rounds;
+        for (const auto& pr : s.bracket.rounds)
+            if (pr.conference == c.id) rounds.push_back(&pr);
+        REQUIRE(rounds.size() >= 2);
+        const PlayoffRound* r1 = rounds[0];
+        const PlayoffRound* r2 = rounds[1];
+        std::string w45;
+        for (const auto& g : r1->games)
+            if ((g.home == seeds[3] && g.away == seeds[4]) || (g.home == seeds[4] && g.away == seeds[3])) w45 = g.winner;
+        REQUIRE(!w45.empty());
+        bool found = false;
+        for (const auto& g : r2->games)
+            if (g.home == seeds[0]) { CHECK(g.away == w45); found = true; } // fixed: the 1 seed meets the 4/5 winner
+        CHECK(found);
+    }
 }

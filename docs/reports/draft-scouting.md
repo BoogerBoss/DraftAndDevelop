@@ -8,202 +8,202 @@ Teams never see the truth. Each team's scouts spend weeks on prospects (assignme
 
 | Rank | Player | Pos | College | True ovr | True pot | Hidden type |
 |---|---|---|---|---|---|---|
-| 1 | Andrew Batts | Gadget | Prairie Wind University | 72 | 86 | Raw athlete |
-| 2 | Aaron Tate | QB | Dusty Creek State | 70 | 82 | System product |
-| 3 | Terrell Zeller | SAM | Pacific Crest University | 79 | 97 | Blue chip |
-| 4 | Marshall Abbott | QB | Texhoma State | 74 | 95 | Raw athlete |
-| 5 | Barrett Townsend | Nickel | Granite Peaks University | 70 | 84 | Raw athlete |
-| 6 | Kaden Achterberg | Boundary | Palmetto A&M | 69 | 83 | Young for class |
-| 7 | Spencer Pittman | Boundary | Granite Peaks University | 74 | 87 | Workout warrior |
-| 8 | Peyton McClain | RT | Bearcreek College | 74 | 89 | Small-school gem |
-| 9 | Thomas Galloway | HB | Magnolia Tech | 73 | 79 | Early peaker |
-| 10 | Seth Parrish | HB | Texhoma State | 77 | 90 | Blue chip |
-| 11 | Jake Jennings | Rush specialist | Red Rock University | 67 | 88 | Blue chip |
-| 12 | Theo Tate | Edge | Painted Canyon Tech | 59 | 70 | Pro-ready |
-| 13 | Josh Ngata | LG | Maple Grove State | 72 | 82 | Small-school gem |
-| 14 | Keon Waller | QB | Great Plains A&M | 61 | 83 | Size prospect |
-| 15 | Derek Manning | WILL | Great Lakes University | 74 | 84 | Technician |
-| 16 | Lorenzo Clayborn | Outside | Red River University | 72 | 81 | Pro-ready |
-| 17 | Kai Tolliver | Rush specialist | Red River University | 72 | 82 | Pro-ready |
-| 18 | Brett Macklin | DT | Bayou State University | 75 | 81 | College veteran |
-| 19 | Sam Beckett | QB | Heartland University | 70 | 89 | Young for class |
-| 20 | Robert Rountree | WILL | Harrowgate University | 71 | 79 | College veteran |
-| 21 | Zaire Ashby | Gadget | Mojave University | 67 | 84 | Two-sport athlete |
-| 22 | Craig Ashby | Gadget | Northwoods University | 70 | 86 | Young for class |
-| 23 | DeShawn Pendleton | HB | Iron Range Tech | 65 | 83 | Workout warrior |
-| 24 | Elijah Eckert | Edge | Great Plains A&M | 72 | 85 | Overachiever |
-| 25 | Lamar Alston | Big nickel | Great Plains A&M | 64 | 76 | Two-sport athlete |
-| 26 | Jamar Sloan | C | Sandhill State | 71 | 82 | Small-school gem |
-| 27 | Ray Burris | Boundary | Great Plains A&M | 64 | 81 | Size prospect |
-| 28 | Mitchell Fontaine | Inline | Laurel Highlands University | 71 | 78 | Pro-ready |
-| 29 | Andrew Dixon | Goal-line back | Everglades University | 67 | 76 | College veteran |
-| 30 | Barrett Barnett | RT | Blue Ridge University | 69 | 86 | Raw athlete |
-| 31 | Kai Farrow | Outside | Bay State Tech | 69 | 82 | Raw athlete |
-| 32 | Jarrett Coleman | Boundary | Black Hills Mining College | 65 | 75 | Pro-ready |
-| 33 | Elijah Trammell | RT | Kankakee University | 63 | 82 | Position convert |
-| 34 | Cole Simmons | Gadget | Great Lakes University | 70 | 82 | Blue chip |
-| 35 | Sebastian Denham | NT | Northwoods University | 73 | 81 | Pro-ready |
-| 36 | Aidan Ambrose | Boundary | Fox River State | 70 | 81 | Technician |
-| 37 | Myles Drayton | LDE | Sonoran State | 75 | 83 | Technician |
-| 38 | Sebastian Howell | RT | Blue Ridge University | 67 | 74 | System product |
-| 39 | DeAndre Whitlock | SAM | Prairie State University | 71 | 79 | Pro-ready |
-| 40 | Marcus Thorne | Boundary | Columbia Gorge University | 60 | 73 | Film junkie |
+| 1 | Thomas Campbell | MIKE | Delta A&M | 78 | 97 | Blue chip |
+| 2 | Ricky Snead | Gadget | Flint Hills State | 67 | 87 | Raw athlete |
+| 3 | Angelo Fairbanks | Goal-line back | Painted Canyon Tech | 76 | 83 | Early peaker |
+| 4 | DeShawn Ames | QB | Laurel Highlands University | 69 | 84 | Raw athlete |
+| 5 | Alonzo Gibbs | Outside | Laurel Highlands University | 75 | 84 | Pro-ready |
+| 6 | Connor Gaines | C | Space Coast University | 78 | 88 | College veteran |
+| 7 | Sam Pope | Rush specialist | Laurel Highlands University | 62 | 70 | Pro-ready |
+| 8 | Denzel Howell | QB | Red River University | 62 | 70 | System product |
+| 9 | Craig Calloway | Nickel | Red Rock University | 68 | 81 | Raw athlete |
+| 10 | Kendrick Ashford | Boundary | Platte River University | 65 | 85 | Young for class |
+| 11 | Zeke Culpepper | Goal-line back | Gulfstream University | 76 | 90 | Blue chip |
+| 12 | Landon Flowers | Third-down back | Mobile Bay University | 70 | 79 | College veteran |
+| 13 | Wyatt Sawyer | Goal-line back | International pathway | 67 | 84 | Workout warrior |
+| 14 | Brennan Watkins | Edge | Sequoia University | 73 | 82 | Pro-ready |
+| 15 | Chance Bannister | Flex | Everglades University | 78 | 89 | Technician |
+| 16 | Matt Tillman | RG | Golden Bay University | 71 | 78 | System product |
+| 17 | Paul Oliver | Edge | Prairie State University | 75 | 83 | Overachiever |
+| 18 | Tristan Nesbitt | QB | Bayou State University | 70 | 88 | Young for class |
+| 19 | Tyrell Brinson | OLB | Heartland University | 64 | 82 | Raw athlete |
+| 20 | Andre Nesbitt | Big nickel | Wasatch Tech | 63 | 79 | Two-sport athlete |
+| 21 | Colton Hilliard | LG | Silver Lake College | 69 | 90 | Raw athlete |
+| 22 | Kenny Hester | Outside | Blue Ridge University | 73 | 81 | Raw athlete |
+| 23 | Calvin Boykin | DT | Lake Michigan State | 56 | 69 | System product |
+| 24 | Caleb Barrow | Gadget | Ironbelt University | 70 | 82 | Workout warrior |
+| 25 | Chance McBride | MIKE | Ozark Highlands University | 68 | 79 | One-trick athlete |
+| 26 | Eric Farrow | C | Rolling Hills College | 69 | 79 | Small-school gem |
+| 27 | Jace Yates | MIKE | Red River University | 72 | 84 | Pro-ready |
+| 28 | Asher Rollins | MIKE | Panhandle Gulf State | 70 | 82 | Technician |
+| 29 | Dexter Glover | Edge | Sabine River State | 68 | 76 | Blue chip |
+| 30 | Josh Iverson | Sub linebacker | Cedar Bluff University | 74 | 91 | Late bloomer |
+| 31 | Bo Singletary | Inline | Granite Peaks University | 68 | 81 | Pro-ready |
+| 32 | Rhett Fontaine | LG | Bearcreek College | 68 | 82 | Small-school gem |
+| 33 | Victor Corley | RT | Monongahela State | 66 | 90 | Raw athlete |
+| 34 | Samuel Reeves | Boundary | Redwood Coast University | 67 | 84 | Young for class |
+| 35 | Wyatt Ames | RG | Sunshine State Tech | 63 | 83 | Position convert |
+| 36 | Greg Presley | Slot | Golden Bay University | 64 | 76 | Size prospect |
+| 37 | Corey Ellery | RT | Black Hills Mining College | 69 | 80 | Small-school gem |
+| 38 | Brody Dowdell | RDE | Great Plains A&M | 74 | 80 | Pro-ready |
+| 39 | Damon Nesbitt | QB | Heartland University | 58 | 74 | Size prospect |
+| 40 | Terrell Bascom | Single high | Bayou State University | 65 | 76 | One-trick athlete |
 
 ## New York Skyline — director's board vs the consensus (⚑ = 25+ places apart)
 
 | Dir. | Cons. | Diff | Player | Pos | Scouted | Verdict | Overall band | Potential band | True ovr | True pot |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 3 | +2 | Terrell Zeller | SAM | 48 % | Day 1 | 75–88 | 63–99 | 79 | 97 |
-| 2 | 13 | +11 | Josh Ngata | LG | 6 % | — | 65–86 | 38–99 | 72 | 82 |
-| 3 | 8 | +5 | Peyton McClain | RT | 6 % | — | 63–84 | 38–99 | 74 | 89 |
-| 4 | 19 | +15 | Sam Beckett | QB | 46 % | Day 1 | 64–78 | 62–99 | 70 | 89 |
-| 5 | 10 | +5 | Seth Parrish | HB | 40 % | Day 1 | 72–87 | 59–99 | 77 | 90 |
-| 6 | 36 | +30 ⚑ | Aidan Ambrose | Boundary | 27 % | Day 1 | 63–80 | 51–99 | 70 | 81 |
-| 7 | 58 | +51 ⚑ | Anthony Dowdell | WILL | 37 % | Day 1 | 61–77 | 57–99 | 68 | 86 |
-| 8 | 99 | +91 ⚑ | Tristan Chatman | LG | 35 % | Day 1 | 68–84 | 56–99 | 74 | 82 |
-| 9 | 26 | +17 | Jamar Sloan | C | 6 % | — | 67–88 | 38–99 | 71 | 82 |
-| 10 | 37 | +27 ⚑ | Myles Drayton | LDE | 41 % | Day 1 | 68–82 | 59–99 | 75 | 83 |
-| 11 | 11 | 0 | Jake Jennings | Rush specialist | 40 % | Day 1 | 64–79 | 59–99 | 67 | 88 |
-| 12 | 6 | -6 | Kaden Achterberg | Boundary | 31 % | Day 1 | 60–76 | 53–99 | 69 | 83 |
-| 13 | 4 | -9 | Marshall Abbott | QB | 30 % | Day 1 | 63–80 | 53–99 | 74 | 95 |
-| 14 | 1 | -13 | Andrew Batts | Gadget | 53 % | Rounds 1–2 | 68–80 | 66–99 | 72 | 86 |
-| 15 | 2 | -13 | Aaron Tate | QB | 42 % | Day 1 | 61–75 | 60–99 | 70 | 82 |
-| 16 | 21 | +5 | Zaire Ashby | Gadget | 29 % | Day 1 | 61–78 | 52–99 | 67 | 84 |
-| 17 | 35 | +18 | Sebastian Denham | NT | 37 % | Day 1 | 67–82 | 57–99 | 73 | 81 |
-| 18 | 31 | +13 | Kai Farrow | Outside | 24 % | — | 58–75 | 49–99 | 69 | 82 |
-| 19 | 49 | +30 ⚑ | Chance Norwood | LT | 24 % | — | 61–79 | 49–99 | 63 | 86 |
-| 20 | 24 | +4 | Elijah Eckert | Edge | 43 % | Day 1 | 63–77 | 60–99 | 72 | 85 |
-| 21 | 14 | -7 | Keon Waller | QB | 39 % | Day 1 | 54–69 | 58–99 | 61 | 83 |
-| 22 | 64 | +42 ⚑ | Darius Burgess | Rush specialist | 37 % | Day 1 | 65–80 | 57–99 | 68 | 76 |
-| 23 | 7 | -16 | Spencer Pittman | Boundary | 33 % | Day 1 | 65–81 | 54–99 | 74 | 87 |
-| 24 | 63 | +39 ⚑ | Hayden Colburn | OLB | 37 % | Day 1 | 61–76 | 57–99 | 69 | 81 |
-| 25 | 112 | +87 ⚑ | Ryan Langford | MIKE | 29 % | Day 1 | 63–80 | 52–99 | 68 | 76 |
-| 26 | 9 | -17 | Thomas Galloway | HB | 43 % | Day 1 | 68–82 | 60–99 | 73 | 79 |
-| 27 | 18 | -9 | Brett Macklin | DT | 45 % | Day 1 | 69–83 | 57–94 | 75 | 81 |
-| 28 | 5 | -23 | Barrett Townsend | Nickel | 30 % | Day 1 | 63–80 | 53–99 | 70 | 84 |
-| 29 | 34 | +5 | Cole Simmons | Gadget | 48 % | Day 1 | 69–82 | 57–93 | 70 | 82 |
-| 30 | 30 | 0 | Barrett Barnett | RT | 67 % | Rounds 1–2 | 63–73 | 74–98 | 69 | 86 |
-| 31 | 68 | +37 ⚑ | Samuel Cottrell | Gadget | 43 % | Day 1 | 61–76 | 60–99 | 73 | 85 |
-| 32 | 55 | +23 | Aaron Stroud | Outside | 58 % | Rounds 1–2 | 66–78 | 64–94 | 70 | 80 |
-| 33 | 54 | +21 | Nate Calloway | Flex | 27 % | Day 1 | 69–86 | 49–97 | 72 | 80 |
-| 34 | 53 | +19 | Julian Pace | Boundary | 31 % | Day 1 | 63–79 | 53–99 | 73 | 79 |
-| 35 | 47 | +12 | Jason Lassiter | LDE | 31 % | Day 1 | 65–82 | 53–99 | 72 | 81 |
-| 36 | 15 | -21 | Derek Manning | WILL | 41 % | Day 1 | 65–80 | 59–99 | 74 | 84 |
-| 37 | 92 | +55 ⚑ | Théo Lefèvre | K | 23 % | — | 79–97 | 48–99 | 71 | 92 |
-| 38 | 20 | -18 | Robert Rountree | WILL | 37 % | Day 2 | 61–77 | 57–99 | 71 | 79 |
-| 39 | 78 | +39 ⚑ | Emmanuel Macklin | Nickel | 30 % | Day 2 | 60–76 | 53–99 | 63 | 84 |
-| 40 | 33 | -7 | Elijah Trammell | RT | 23 % | — | 52–70 | 48–99 | 63 | 82 |
+| 1 | 30 | +29 ⚑ | Josh Iverson | Sub linebacker | 43 % | Day 1 | 66–80 | 60–99 | 74 | 91 |
+| 2 | 1 | -1 | Thomas Campbell | MIKE | 40 % | Day 1 | 69–84 | 59–99 | 78 | 97 |
+| 3 | 68 | +65 ⚑ | Tyrone Chandler | RT | 68 % | Rounds 1–2 | 73–82 | 75–99 | 76 | 87 |
+| 4 | 11 | +7 | Zeke Culpepper | Goal-line back | 40 % | Day 1 | 70–85 | 59–99 | 76 | 90 |
+| 5 | 6 | +1 | Connor Gaines | C | 31 % | Day 1 | 67–84 | 53–99 | 78 | 88 |
+| 6 | 15 | +9 | Chance Bannister | Flex | 41 % | Day 1 | 72–87 | 59–99 | 78 | 89 |
+| 7 | 18 | +11 | Tristan Nesbitt | QB | 79 % | Late round 1 | 64–72 | 75–99 | 70 | 88 |
+| 8 | 17 | +9 | Paul Oliver | Edge | 43 % | Day 1 | 69–83 | 60–99 | 75 | 83 |
+| 9 | 32 | +23 | Rhett Fontaine | LG | 6 % | — | 66–87 | 38–99 | 68 | 82 |
+| 10 | 33 | +23 | Victor Corley | RT | 24 % | — | 63–81 | 49–99 | 66 | 90 |
+| 11 | 26 | +15 | Eric Farrow | C | 6 % | — | 59–80 | 38–99 | 69 | 79 |
+| 12 | 53 | +41 ⚑ | Armand Hubbard | DT | 41 % | Day 1 | 69–83 | 59–99 | 74 | 80 |
+| 13 | 52 | +39 ⚑ | Jonah Fontaine | Slot | 24 % | — | 64–82 | 49–99 | 76 | 88 |
+| 14 | 64 | +50 ⚑ | Ian Pope | Outside | 6 % | — | 67–88 | 38–99 | 73 | 79 |
+| 15 | 21 | +6 | Colton Hilliard | LG | 19 % | — | 63–81 | 46–99 | 69 | 90 |
+| 16 | 22 | +6 | Kenny Hester | Outside | 38 % | Day 1 | 64–79 | 57–99 | 73 | 81 |
+| 17 | 37 | +20 | Corey Ellery | RT | 6 % | — | 61–82 | 38–99 | 69 | 80 |
+| 18 | 3 | -15 | Angelo Fairbanks | Goal-line back | 29 % | Day 1 | 68–85 | 52–99 | 76 | 83 |
+| 19 | 2 | -17 | Ricky Snead | Gadget | 54 % | Rounds 1–2 | 63–75 | 67–99 | 67 | 87 |
+| 20 | 48 | +28 ⚑ | Vance Zeller | Sub linebacker | 27 % | Day 1 | 67–84 | 51–99 | 71 | 84 |
+| 21 | 72 | +51 ⚑ | Jason Bledsoe | Edge | 18 % | — | 56–75 | 45–99 | 66 | 84 |
+| 22 | 41 | +19 | Bryce Norwood | Gadget | 45 % | Day 1 | 63–77 | 62–99 | 73 | 86 |
+| 23 | 10 | -13 | Kendrick Ashford | Boundary | 25 % | Day 1 | 53–70 | 50–99 | 65 | 85 |
+| 24 | 38 | +14 | Brody Dowdell | RDE | 45 % | Day 1 | 65–79 | 62–99 | 74 | 80 |
+| 25 | 62 | +37 ⚑ | Raheem Quarles | Boundary | 33 % | Day 1 | 58–74 | 54–99 | 67 | 77 |
+| 26 | 16 | -10 | Matt Tillman | RG | 54 % | Rounds 1–2 | 65–77 | 67–99 | 71 | 78 |
+| 27 | 65 | +38 ⚑ | Justin Keller | C | 19 % | — | 60–79 | 46–99 | 66 | 80 |
+| 28 | 4 | -24 | DeShawn Ames | QB | 30 % | Day 1 | 62–78 | 52–98 | 69 | 84 |
+| 29 | 24 | -5 | Caleb Barrow | Gadget | 49 % | Day 1 | 66–79 | 61–96 | 70 | 82 |
+| 30 | 77 | +47 ⚑ | Jared Pittman | Edge | 20 % | — | 58–76 | 47–99 | 63 | 83 |
+| 31 | 27 | -4 | Jace Yates | MIKE | 45 % | Day 1 | 65–79 | 62–99 | 72 | 84 |
+| 32 | 56 | +24 | Sam Morrow | Boundary | 39 % | Day 1 | 61–76 | 58–99 | 72 | 83 |
+| 33 | 51 | +18 | Malik Foster | DT | 37 % | Day 1 | 66–81 | 55–97 | 73 | 80 |
+| 34 | 14 | -20 | Brennan Watkins | Edge | 37 % | Day 1 | 67–82 | 51–93 | 73 | 82 |
+| 35 | 42 | +7 | Josiah Calloway | Gadget | 66 % | Rounds 1–2 | 63–73 | 71–96 | 65 | 88 |
+| 36 | 9 | -27 ⚑ | Craig Calloway | Nickel | 30 % | Day 1 | 62–79 | 53–99 | 68 | 81 |
+| 37 | 35 | -2 | Wyatt Ames | RG | 29 % | Day 2 | 53–70 | 52–99 | 63 | 83 |
+| 38 | 92 | +54 ⚑ | Omar Larkin | SAM | 31 % | Day 2 | 60–76 | 53–99 | 63 | 76 |
+| 39 | 46 | +7 | Ryder Prescott | Gadget | 18 % | — | 56–74 | 45–99 | 62 | 79 |
+| 40 | 13 | -27 ⚑ | Wyatt Sawyer | Goal-line back | 30 % | Day 2 | 62–79 | 53–99 | 67 | 84 |
 
 **Scout accuracy on the class** (letters within one step of the truth; true overall inside the overall band)
 
 | Scout | Prospects led | Letters | Within one step | Overall inside band |
 |---|---|---|---|---|
-| Kevin Oakley (Director of player personnel, Great) | 258 | 8093 | 81.9 % | 98.8 % |
-| Jahmal Garrison (College scout, Great) | 9 | 539 | 91.8 % | 100.0 % |
-| Taylor Abernathy (College scout, Good) | 13 | 724 | 92.1 % | 100.0 % |
+| Chad Atwood (Director of player personnel, Elite) | 258 | 8225 | 84.6 % | 100.0 % |
+| Luke Lindsey (College scout, Great) | 10 | 592 | 91.7 % | 100.0 % |
+| Jarrett Steele (College scout, Great) | 12 | 650 | 91.2 % | 100.0 % |
 
 ## Carolina Charm — director's board vs the consensus (⚑ = 25+ places apart)
 
 | Dir. | Cons. | Diff | Player | Pos | Scouted | Verdict | Overall band | Potential band | True ovr | True pot |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 4 | +3 | Marshall Abbott | QB | 30 % | Day 1 | 69–85 | 53–99 | 74 | 95 |
-| 2 | 8 | +6 | Peyton McClain | RT | 6 % | — | 72–93 | 38–99 | 74 | 89 |
-| 3 | 3 | 0 | Terrell Zeller | SAM | 48 % | Day 1 | 70–84 | 63–99 | 79 | 97 |
-| 4 | 7 | +3 | Spencer Pittman | Boundary | 41 % | Day 1 | 65–80 | 59–99 | 74 | 87 |
-| 5 | 19 | +14 | Sam Beckett | QB | 48 % | Day 1 | 64–77 | 63–99 | 70 | 89 |
-| 6 | 2 | -4 | Aaron Tate | QB | 26 % | Day 1 | 65–82 | 50–99 | 70 | 82 |
-| 7 | 13 | +6 | Josh Ngata | LG | 6 % | — | 74–95 | 38–99 | 72 | 82 |
-| 8 | 10 | +2 | Seth Parrish | HB | 40 % | Day 1 | 65–80 | 59–99 | 77 | 90 |
-| 9 | 18 | +9 | Brett Macklin | DT | 45 % | Day 1 | 71–85 | 62–99 | 75 | 81 |
-| 10 | 17 | +7 | Kai Tolliver | Rush specialist | 45 % | Day 1 | 70–83 | 62–99 | 72 | 82 |
-| 11 | 1 | -10 | Andrew Batts | Gadget | 40 % | Day 1 | 67–82 | 59–99 | 72 | 86 |
-| 12 | 11 | -1 | Jake Jennings | Rush specialist | 58 % | Rounds 1–2 | 60–72 | 69–99 | 67 | 88 |
-| 13 | 53 | +40 ⚑ | Julian Pace | Boundary | 39 % | Day 1 | 66–81 | 58–99 | 73 | 79 |
-| 14 | 54 | +40 ⚑ | Nate Calloway | Flex | 27 % | Day 1 | 61–78 | 51–99 | 72 | 80 |
-| 15 | 28 | +13 | Mitchell Fontaine | Inline | 37 % | Day 1 | 66–82 | 57–99 | 71 | 78 |
-| 16 | 24 | +8 | Elijah Eckert | Edge | 43 % | Day 1 | 61–76 | 60–99 | 72 | 85 |
-| 17 | 31 | +14 | Kai Farrow | Outside | 59 % | Rounds 1–2 | 64–75 | 70–99 | 69 | 82 |
-| 18 | 22 | +4 | Craig Ashby | Gadget | 55 % | Rounds 1–2 | 64–76 | 68–99 | 70 | 86 |
-| 19 | 96 | +77 ⚑ | Dallas Yates | Slot | 24 % | — | 62–80 | 49–99 | 66 | 75 |
-| 20 | 5 | -15 | Barrett Townsend | Nickel | 30 % | Day 1 | 65–81 | 53–99 | 70 | 84 |
-| 21 | 47 | +26 ⚑ | Jason Lassiter | LDE | 31 % | Day 1 | 61–77 | 53–99 | 72 | 81 |
-| 22 | 16 | -6 | Lorenzo Clayborn | Outside | 45 % | Day 1 | 64–77 | 62–99 | 72 | 81 |
-| 23 | 63 | +40 ⚑ | Hayden Colburn | OLB | 37 % | Day 1 | 62–78 | 57–99 | 69 | 81 |
-| 24 | 30 | +6 | Barrett Barnett | RT | 38 % | Day 1 | 60–76 | 57–99 | 69 | 86 |
-| 25 | 68 | +43 ⚑ | Samuel Cottrell | Gadget | 43 % | Day 1 | 59–73 | 60–99 | 73 | 85 |
-| 26 | 55 | +29 ⚑ | Aaron Stroud | Outside | 29 % | Day 1 | 65–82 | 52–99 | 70 | 80 |
-| 27 | 26 | -1 | Jamar Sloan | C | 24 % | — | 63–80 | 49–99 | 71 | 82 |
-| 28 | 153 | +125 ⚑ | Vincent Mayfield | MIKE | 6 % | — | 65–86 | 38–99 | 65 | 77 |
-| 29 | 37 | +8 | Myles Drayton | LDE | 41 % | Day 1 | 64–79 | 58–98 | 75 | 83 |
-| 30 | 6 | -24 | Kaden Achterberg | Boundary | 67 % | Rounds 1–2 | 63–73 | 71–95 | 69 | 83 |
-| 31 | 49 | +18 | Chance Norwood | LT | 24 % | — | 54–72 | 49–99 | 63 | 86 |
-| 32 | 86 | +54 ⚑ | Johnny Boone | DT | 45 % | Day 2 | 60–74 | 62–99 | 66 | 78 |
-| 33 | 35 | +2 | Sebastian Denham | NT | 37 % | Day 2 | 62–77 | 57–99 | 73 | 81 |
-| 34 | 15 | -19 | Derek Manning | WILL | 41 % | Day 2 | 65–80 | 58–98 | 74 | 84 |
-| 35 | 99 | +64 ⚑ | Tristan Chatman | LG | 35 % | Day 2 | 62–78 | 56–99 | 74 | 82 |
-| 36 | 64 | +28 ⚑ | Darius Burgess | Rush specialist | 37 % | Day 2 | 60–75 | 57–99 | 68 | 76 |
-| 37 | 34 | -3 | Cole Simmons | Gadget | 48 % | Day 2 | 60–73 | 63–99 | 70 | 82 |
-| 38 | 87 | +49 ⚑ | Dean Clemons | Outside | 6 % | — | 61–82 | 38–99 | 68 | 80 |
-| 39 | 78 | +39 ⚑ | Emmanuel Macklin | Nickel | 30 % | Day 2 | 56–73 | 53–99 | 63 | 84 |
-| 40 | 60 | +20 | Marquis Childress | WILL | 39 % | Day 2 | 63–78 | 58–99 | 69 | 77 |
+| 1 | 15 | +14 | Chance Bannister | Flex | 41 % | Day 1 | 66–81 | 59–99 | 78 | 89 |
+| 2 | 11 | +9 | Zeke Culpepper | Goal-line back | 40 % | Day 1 | 68–83 | 59–99 | 76 | 90 |
+| 3 | 18 | +15 | Tristan Nesbitt | QB | 55 % | Rounds 1–2 | 67–79 | 68–99 | 70 | 88 |
+| 4 | 1 | -3 | Thomas Campbell | MIKE | 40 % | Day 1 | 67–82 | 59–99 | 78 | 97 |
+| 5 | 6 | +1 | Connor Gaines | C | 51 % | Rounds 1–2 | 67–80 | 65–99 | 78 | 88 |
+| 6 | 51 | +45 ⚑ | Malik Foster | DT | 42 % | Day 1 | 70–84 | 60–99 | 73 | 80 |
+| 7 | 52 | +45 ⚑ | Jonah Fontaine | Slot | 24 % | — | 62–79 | 49–99 | 76 | 88 |
+| 8 | 30 | +22 | Josh Iverson | Sub linebacker | 18 % | — | 64–83 | 45–99 | 74 | 91 |
+| 9 | 27 | +18 | Jace Yates | MIKE | 45 % | Day 1 | 69–82 | 62–99 | 72 | 84 |
+| 10 | 33 | +23 | Victor Corley | RT | 24 % | — | 58–76 | 49–99 | 66 | 90 |
+| 11 | 24 | +13 | Caleb Barrow | Gadget | 41 % | Day 1 | 64–78 | 59–99 | 70 | 82 |
+| 12 | 4 | -8 | DeShawn Ames | QB | 30 % | Day 1 | 61–78 | 53–99 | 69 | 84 |
+| 13 | 41 | +28 ⚑ | Bryce Norwood | Gadget | 45 % | Day 1 | 65–78 | 62–99 | 73 | 86 |
+| 14 | 14 | 0 | Brennan Watkins | Edge | 37 % | Day 1 | 68–84 | 57–99 | 73 | 82 |
+| 15 | 37 | +22 | Corey Ellery | RT | 6 % | — | 63–84 | 38–99 | 69 | 80 |
+| 16 | 5 | -11 | Alonzo Gibbs | Outside | 47 % | Day 1 | 65–78 | 63–99 | 75 | 84 |
+| 17 | 29 | +12 | Dexter Glover | Edge | 34 % | Day 1 | 64–80 | 55–99 | 68 | 76 |
+| 18 | 21 | +3 | Colton Hilliard | LG | 19 % | — | 61–79 | 46–99 | 69 | 90 |
+| 19 | 22 | +3 | Kenny Hester | Outside | 54 % | Rounds 1–2 | 66–78 | 67–99 | 73 | 81 |
+| 20 | 68 | +48 ⚑ | Tyrone Chandler | RT | 43 % | Day 1 | 66–81 | 60–99 | 76 | 87 |
+| 21 | 77 | +56 ⚑ | Jared Pittman | Edge | 20 % | — | 54–72 | 47–99 | 63 | 83 |
+| 22 | 56 | +34 ⚑ | Sam Morrow | Boundary | 47 % | Day 1 | 63–77 | 63–99 | 72 | 83 |
+| 23 | 72 | +49 ⚑ | Jason Bledsoe | Edge | 26 % | Day 1 | 63–80 | 50–99 | 66 | 84 |
+| 24 | 17 | -7 | Paul Oliver | Edge | 43 % | Day 1 | 63–77 | 60–99 | 75 | 83 |
+| 25 | 2 | -23 | Ricky Snead | Gadget | 24 % | — | 62–79 | 49–99 | 67 | 87 |
+| 26 | 122 | +96 ⚑ | Keenan Shackelford | MIKE | 6 % | — | 61–82 | 38–99 | 65 | 86 |
+| 27 | 19 | -8 | Tyrell Brinson | OLB | 38 % | Day 1 | 53–69 | 57–99 | 64 | 82 |
+| 28 | 63 | +35 ⚑ | Donovan Beasley | Outside | 43 % | Day 1 | 65–79 | 60–99 | 66 | 75 |
+| 29 | 38 | +9 | Brody Dowdell | RDE | 55 % | Rounds 1–2 | 65–77 | 64–95 | 74 | 80 |
+| 30 | 31 | +1 | Bo Singletary | Inline | 37 % | Day 1 | 60–75 | 57–99 | 68 | 81 |
+| 31 | 44 | +13 | Khalil Womack | RDE | 60 % | Rounds 2–3 | 66–77 | 63–91 | 69 | 77 |
+| 32 | 64 | +32 ⚑ | Ian Pope | Outside | 6 % | — | 64–85 | 38–99 | 73 | 79 |
+| 33 | 3 | -30 ⚑ | Angelo Fairbanks | Goal-line back | 29 % | Day 2 | 66–83 | 52–99 | 76 | 83 |
+| 34 | 48 | +14 | Vance Zeller | Sub linebacker | 27 % | Day 2 | 60–77 | 51–99 | 71 | 84 |
+| 35 | 114 | +79 ⚑ | Cortez Danforth | Boundary | 24 % | — | 59–76 | 49–99 | 65 | 72 |
+| 36 | 84 | +48 ⚑ | Kaden Waller | DT | 69 % | Rounds 2–3 | 61–70 | 73–97 | 66 | 78 |
+| 37 | 10 | -27 ⚑ | Kendrick Ashford | Boundary | 56 % | Rounds 2–3 | 60–72 | 68–99 | 65 | 85 |
+| 38 | 42 | +4 | Josiah Calloway | Gadget | 48 % | Day 2 | 55–69 | 63–99 | 65 | 88 |
+| 39 | 55 | +16 | Ryan Ambrose | Nickel | 29 % | Day 2 | 62–79 | 52–99 | 71 | 82 |
+| 40 | 34 | -6 | Samuel Reeves | Boundary | 31 % | Day 2 | 59–75 | 53–99 | 67 | 84 |
 
 **Scout accuracy on the class** (letters within one step of the truth; true overall inside the overall band)
 
 | Scout | Prospects led | Letters | Within one step | Overall inside band |
 |---|---|---|---|---|
-| Jackson Morrow (Director of player personnel, Good) | 251 | 7899 | 78.4 % | 98.8 % |
-| Wesley Dalton (College scout, Great) | 13 | 648 | 88.9 % | 100.0 % |
-| Grayson Whitfield (College scout, Good) | 16 | 814 | 86.5 % | 100.0 % |
+| Ezekiel McGee (Director of player personnel, Good) | 251 | 8069 | 80.3 % | 98.4 % |
+| Cedric Kessinger (College scout, Average) | 13 | 597 | 80.2 % | 100.0 % |
+| Blake Kendrick (College scout, Average) | 16 | 739 | 81.2 % | 100.0 % |
 
 ## St. Louis Archers — director's board vs the consensus (⚑ = 25+ places apart)
 
 | Dir. | Cons. | Diff | Player | Pos | Scouted | Verdict | Overall band | Potential band | True ovr | True pot |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 4 | +3 | Marshall Abbott | QB | 59 % | Rounds 1–2 | 72–83 | 70–99 | 74 | 95 |
-| 2 | 3 | +1 | Terrell Zeller | SAM | 48 % | Day 1 | 69–82 | 63–99 | 79 | 97 |
-| 3 | 19 | +16 | Sam Beckett | QB | 39 % | Day 1 | 65–79 | 58–99 | 70 | 89 |
-| 4 | 8 | +4 | Peyton McClain | RT | 6 % | — | 61–82 | 38–99 | 74 | 89 |
-| 5 | 7 | +2 | Spencer Pittman | Boundary | 33 % | Day 1 | 69–85 | 54–99 | 74 | 87 |
-| 6 | 68 | +62 ⚑ | Samuel Cottrell | Gadget | 43 % | Day 1 | 67–81 | 60–99 | 73 | 85 |
-| 7 | 5 | -2 | Barrett Townsend | Nickel | 30 % | Day 1 | 62–79 | 53–99 | 70 | 84 |
-| 8 | 18 | +10 | Brett Macklin | DT | 45 % | Day 1 | 69–83 | 62–99 | 75 | 81 |
-| 9 | 34 | +25 ⚑ | Cole Simmons | Gadget | 48 % | Day 1 | 67–81 | 63–99 | 70 | 82 |
-| 10 | 22 | +12 | Craig Ashby | Gadget | 31 % | Day 1 | 62–78 | 53–99 | 70 | 86 |
-| 11 | 30 | +19 | Barrett Barnett | RT | 38 % | Day 1 | 62–77 | 57–99 | 69 | 86 |
-| 12 | 10 | -2 | Seth Parrish | HB | 40 % | Day 1 | 70–85 | 59–99 | 77 | 90 |
-| 13 | 47 | +34 ⚑ | Jason Lassiter | LDE | 31 % | Day 1 | 62–79 | 53–99 | 72 | 81 |
-| 14 | 20 | +6 | Robert Rountree | WILL | 37 % | Day 1 | 65–80 | 57–99 | 71 | 79 |
-| 15 | 26 | +11 | Jamar Sloan | C | 6 % | — | 62–82 | 38–99 | 71 | 82 |
-| 16 | 37 | +21 | Myles Drayton | LDE | 47 % | Day 1 | 66–79 | 63–99 | 75 | 83 |
-| 17 | 35 | +18 | Sebastian Denham | NT | 66 % | Rounds 1–2 | 66–76 | 72–97 | 73 | 81 |
-| 18 | 2 | -16 | Aaron Tate | QB | 34 % | Day 1 | 58–74 | 55–99 | 70 | 82 |
-| 19 | 33 | +14 | Elijah Trammell | RT | 23 % | — | 57–75 | 48–99 | 63 | 82 |
-| 20 | 54 | +34 ⚑ | Nate Calloway | Flex | 27 % | Day 1 | 60–77 | 51–99 | 72 | 80 |
-| 21 | 63 | +42 ⚑ | Hayden Colburn | OLB | 63 % | Rounds 1–2 | 62–73 | 70–97 | 69 | 81 |
-| 22 | 36 | +14 | Aidan Ambrose | Boundary | 35 % | Day 1 | 61–77 | 56–99 | 70 | 81 |
-| 23 | 71 | +48 ⚑ | Davion Chandler | C | 25 % | Day 1 | 55–73 | 50–99 | 65 | 78 |
-| 24 | 14 | -10 | Keon Waller | QB | 39 % | Day 1 | 51–66 | 58–99 | 61 | 83 |
-| 25 | 24 | -1 | Elijah Eckert | Edge | 43 % | Day 1 | 67–81 | 53–92 | 72 | 85 |
-| 26 | 99 | +73 ⚑ | Tristan Chatman | LG | 35 % | Day 1 | 62–78 | 56–99 | 74 | 82 |
-| 27 | 153 | +126 ⚑ | Vincent Mayfield | MIKE | 6 % | — | 58–79 | 38–99 | 65 | 77 |
-| 28 | 53 | +25 ⚑ | Julian Pace | Boundary | 57 % | Rounds 2–3 | 68–79 | 60–90 | 73 | 79 |
-| 29 | 21 | -8 | Zaire Ashby | Gadget | 35 % | Day 2 | 59–75 | 56–99 | 67 | 84 |
-| 30 | 64 | +34 ⚑ | Darius Burgess | Rush specialist | 37 % | Day 2 | 54–69 | 57–99 | 68 | 76 |
-| 31 | 11 | -20 | Jake Jennings | Rush specialist | 40 % | Day 2 | 58–73 | 59–99 | 67 | 88 |
-| 32 | 59 | +27 ⚑ | Eddie Calloway | Goal-line back | 20 % | — | 55–74 | 47–99 | 69 | 76 |
-| 33 | 44 | +11 | Nick Livingston | RT | 45 % | Day 2 | 66–80 | 56–93 | 69 | 78 |
-| 34 | 17 | -17 | Kai Tolliver | Rush specialist | 45 % | Day 2 | 58–72 | 62–99 | 72 | 82 |
-| 35 | 16 | -19 | Lorenzo Clayborn | Outside | 58 % | Rounds 2–3 | 62–74 | 66–96 | 72 | 81 |
-| 36 | 15 | -21 | Derek Manning | WILL | 41 % | Day 2 | 66–81 | 53–93 | 74 | 84 |
-| 37 | 78 | +41 ⚑ | Emmanuel Macklin | Nickel | 30 % | Day 2 | 55–72 | 53–99 | 63 | 84 |
-| 38 | 27 | -11 | Ray Burris | Boundary | 39 % | Day 2 | 56–71 | 58–99 | 64 | 81 |
-| 39 | 50 | +11 | Alex Garrison | OLB | 34 % | Day 2 | 57–72 | 55–99 | 61 | 80 |
-| 40 | 91 | +51 ⚑ | Diego Burkett | DT | 24 % | — | 58–75 | 49–99 | 60 | 69 |
+| 1 | 1 | 0 | Thomas Campbell | MIKE | 59 % | Rounds 1–2 | 73–84 | 70–99 | 78 | 97 |
+| 2 | 52 | +50 ⚑ | Jonah Fontaine | Slot | 39 % | Day 1 | 71–86 | 58–99 | 76 | 88 |
+| 3 | 4 | +1 | DeShawn Ames | QB | 30 % | Day 1 | 66–82 | 53–99 | 69 | 84 |
+| 4 | 6 | +2 | Connor Gaines | C | 68 % | Rounds 1–2 | 76–86 | 74–98 | 78 | 88 |
+| 5 | 21 | +16 | Colton Hilliard | LG | 29 % | Day 1 | 65–82 | 52–99 | 69 | 90 |
+| 6 | 18 | +12 | Tristan Nesbitt | QB | 54 % | Rounds 1–2 | 65–78 | 67–99 | 70 | 88 |
+| 7 | 72 | +65 ⚑ | Jason Bledsoe | Edge | 26 % | Day 1 | 66–83 | 50–99 | 66 | 84 |
+| 8 | 15 | +7 | Chance Bannister | Flex | 60 % | Rounds 1–2 | 69–80 | 71–99 | 78 | 89 |
+| 9 | 68 | +59 ⚑ | Tyrone Chandler | RT | 53 % | Rounds 1–2 | 68–80 | 66–99 | 76 | 87 |
+| 10 | 122 | +112 ⚑ | Keenan Shackelford | MIKE | 6 % | — | 60–81 | 38–99 | 65 | 86 |
+| 11 | 11 | 0 | Zeke Culpepper | Goal-line back | 49 % | Day 1 | 70–84 | 64–99 | 76 | 90 |
+| 12 | 51 | +39 ⚑ | Malik Foster | DT | 46 % | Day 1 | 66–80 | 62–99 | 73 | 80 |
+| 13 | 37 | +24 | Corey Ellery | RT | 6 % | — | 62–83 | 38–99 | 69 | 80 |
+| 14 | 9 | -5 | Craig Calloway | Nickel | 30 % | Day 1 | 60–77 | 53–99 | 68 | 81 |
+| 15 | 42 | +27 ⚑ | Josiah Calloway | Gadget | 48 % | Day 1 | 59–73 | 63–99 | 65 | 88 |
+| 16 | 32 | +16 | Rhett Fontaine | LG | 6 % | — | 61–82 | 38–99 | 68 | 82 |
+| 17 | 34 | +17 | Samuel Reeves | Boundary | 31 % | Day 1 | 58–75 | 53–99 | 67 | 84 |
+| 18 | 14 | -4 | Brennan Watkins | Edge | 37 % | Day 1 | 63–78 | 57–99 | 73 | 82 |
+| 19 | 5 | -14 | Alonzo Gibbs | Outside | 52 % | Rounds 1–2 | 66–79 | 66–99 | 75 | 84 |
+| 20 | 41 | +21 | Bryce Norwood | Gadget | 73 % | Rounds 1–2 | 65–74 | 75–99 | 73 | 86 |
+| 21 | 38 | +17 | Brody Dowdell | RDE | 45 % | Day 1 | 65–79 | 62–99 | 74 | 80 |
+| 22 | 22 | 0 | Kenny Hester | Outside | 38 % | Day 1 | 65–80 | 57–99 | 73 | 81 |
+| 23 | 30 | +7 | Josh Iverson | Sub linebacker | 28 % | Day 1 | 66–83 | 51–99 | 74 | 91 |
+| 24 | 17 | -7 | Paul Oliver | Edge | 43 % | Day 1 | 69–83 | 52–91 | 75 | 83 |
+| 25 | 27 | +2 | Jace Yates | MIKE | 45 % | Day 1 | 67–81 | 61–98 | 72 | 84 |
+| 26 | 53 | +27 ⚑ | Armand Hubbard | DT | 41 % | Day 1 | 64–79 | 59–99 | 74 | 80 |
+| 27 | 3 | -24 | Angelo Fairbanks | Goal-line back | 57 % | Rounds 1–2 | 70–81 | 64–94 | 76 | 83 |
+| 28 | 24 | -4 | Caleb Barrow | Gadget | 41 % | Day 1 | 63–78 | 59–99 | 70 | 82 |
+| 29 | 35 | +6 | Wyatt Ames | RG | 29 % | Day 1 | 55–72 | 52–99 | 63 | 83 |
+| 30 | 47 | +17 | Bennett Bivens | Edge | 40 % | Day 1 | 59–74 | 59–99 | 62 | 82 |
+| 31 | 64 | +33 ⚑ | Ian Pope | Outside | 6 % | — | 65–86 | 38–99 | 73 | 79 |
+| 32 | 33 | +1 | Victor Corley | RT | 61 % | Rounds 2–3 | 61–72 | 70–98 | 66 | 90 |
+| 33 | 45 | +12 | Josh Fields | MIKE | 26 % | Day 2 | 61–78 | 50–99 | 66 | 74 |
+| 34 | 96 | +62 ⚑ | Joseph Rivers | Inline | 39 % | Day 2 | 59–74 | 58–99 | 66 | 82 |
+| 35 | 79 | +44 ⚑ | Miles Knowles | Rush specialist | 45 % | Day 2 | 56–70 | 62–99 | 66 | 75 |
+| 36 | 12 | -24 | Landon Flowers | Third-down back | 39 % | Day 2 | 61–76 | 58–99 | 70 | 79 |
+| 37 | 44 | +7 | Khalil Womack | RDE | 45 % | Day 2 | 61–75 | 62–99 | 69 | 77 |
+| 38 | 82 | +44 ⚑ | Carter Dubose | Outside | 24 % | — | 58–76 | 49–99 | 64 | 81 |
+| 39 | 90 | +51 ⚑ | Byron Barrow | C | 39 % | Day 2 | 54–69 | 58–99 | 60 | 80 |
+| 40 | 16 | -24 | Matt Tillman | RG | 45 % | Day 2 | 65–79 | 55–92 | 71 | 78 |
 
 **Scout accuracy on the class** (letters within one step of the truth; true overall inside the overall band)
 
 | Scout | Prospects led | Letters | Within one step | Overall inside band |
 |---|---|---|---|---|
-| Carl Chatman (Director of player personnel, Average) | 253 | 7760 | 75.9 % | 98.4 % |
-| Eli Easton (College scout, Good) | 12 | 663 | 84.9 % | 100.0 % |
-| Tavon Hawkins (College scout, Good) | 15 | 722 | 83.9 % | 100.0 % |
+| Reggie Underwood (Director of player personnel, Average) | 253 | 7902 | 78.1 % | 98.4 % |
+| Tobias Bowden (College scout, Good) | 12 | 769 | 89.1 % | 100.0 % |
+| Levi Garland (College scout, Average) | 15 | 701 | 80.5 % | 93.3 % |

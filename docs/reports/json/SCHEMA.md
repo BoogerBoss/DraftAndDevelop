@@ -24,7 +24,7 @@ Each file starts with a `meta` block:
 
 | Field | Meaning |
 |---|---|
-| `schemaVersion` | `1` |
+| `schemaVersion` | `2` (v2, MG15: compact `preferences` and `players.json` → `preferenceDefs`; staff gained `preferences`) |
 | `kind` | `league`, `schedule`, `season`, `players`, `knowledge`, `boards`, `development` or `staff` |
 | `sample` | `true` for sample data, `false` for the real generator |
 | `seed` | the seed used |
@@ -78,7 +78,7 @@ Each file starts with a `meta` block:
 | `roleOverall`, `bestRole`, `overall` | overall per role; headline = best role |
 | `archetype`, `personalityArchetype` | derived labels |
 | `personality` | trait → 1–20 |
-| `preferences[]` | `key`, `direction` (1 wants it, -1 avoids it), `importance` 1–20 |
+| `preferences` | object: preference key → importance 1–20, **negative** when the player leans the second way of a two-way preference (`dirLabels["-1"]`, e.g. climate −16 = cold, 16/20). Every player has the full list (Topic 5 S1); labels in `players.json` → `preferenceDefs.players` |
 | `ages` | `physical`, `technical`, `mental` → `{peak, end}` (the 6 ages) |
 | `developmentArchetype` | hidden development archetype |
 | `prospectType` | `{profile, type}` — visible profile and hidden type |
@@ -134,3 +134,7 @@ Each file starts with a `meta` block:
 | `staff.json` | `roles[r].primary / secondary` entries may read `"offence|defence"` (= the better of the two); `staff[].biases[]` (the hidden biases; `bias` joins them with " + "), `potential` (1–20), `side` (offence / defence for head coaches), `personalityArchetype` |
 
 **Size at default settings (32 teams, 3 full-fog teams):** about 14.5 MB of JSON, `players.json` half of it.
+## Changes in schema v2 (MG15 catch-up, 2026-11-17)
+- `players.json` → `preferenceDefs`: `{ players: [...], coaches: [...] }`, each `{ key, label, low, high, dirLabels: {"1": ..., "-1": ...}, twoWay }`.
+- `players[].preferences` and `staff[].preferences`: object `key → signed importance` (was a list of `{key, direction, importance}` with 3–5 entries). Full lists: 13 player preferences, 8 coach preferences.
+- Ratings: `hand_fighting` (receiving) and `route_squeeze` (coverage) added; 79 ratings.

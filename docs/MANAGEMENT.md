@@ -37,16 +37,16 @@ _Created 2026-11-15, rewritten 2026-11-15 into broad topics._
 |---|---|---|---|
 | 1 | League and world | **Scoped** — [design](design/01-league-and-world.md) | Stage 4 (rules as data: stage 1) |
 | 2 | People | **Scoped** — [design](design/02-people.md) | Stage 4–5 |
-| 3 | Building the roster | **Pass 2 done** — [design](design/03-building-the-roster.md) | Stage 4–6 |
-| 4 | Running the team | **Pass 2 done** — [design](design/04-running-the-team.md) | Stage 3–6 |
-| 5 | Locker room and story | **Pass 2 done** — [design](design/05-locker-room-and-story.md) | Stage 6 |
-| 6 | Owner and business | **Pass 2 done** — [design](design/06-owner-and-business.md) | Stage 6+ |
-| 7 | Playing vs managing | **Pass 2 done** — [design](design/07-playing-vs-managing.md) | Stage 3–4 |
-| 8 | Interface and tools | **Pass 2 done** — [design](design/08-interface-and-tools.md) | Stage 4–7 |
+| 3 | Building the roster | **Scoped** — [design](design/03-building-the-roster.md) | Stage 4–6 |
+| 4 | Running the team | **Scoped** — [design](design/04-running-the-team.md) | Stage 3–6 |
+| 5 | Locker room and story | **Scoped** — [design](design/05-locker-room-and-story.md) | Stage 6 |
+| 6 | Owner and business | **Scoped** — [design](design/06-owner-and-business.md) | Stage 6+ |
+| 7 | Playing vs managing | **Scoped** — [design](design/07-playing-vs-managing.md) | Stage 3–4 |
+| 8 | Interface and tools | **Scoped** — [design](design/08-interface-and-tools.md) | Stage 4–7 |
 
 ---
 
-## 1. League and world — Pass 1 done
+## 1. League and world — Scoped
 _The league itself: its shape, its calendar, its rules, its history._
 
 **Pass 1 done 2026-11-15 → [design/01-league-and-world.md](design/01-league-and-world.md).** Every item
@@ -76,7 +76,7 @@ below was reviewed there (keep / later / cut). The pool is kept for reference.
 
 ---
 
-## 2. People — Pass 1 done
+## 2. People — Scoped
 _Players, coaches and staff as people: who they are, how they grow, how careers end. Includes your own career._
 
 **Pass 1 done 2026-11-15 → [design/02-people.md](design/02-people.md).** Every item below was reviewed
@@ -128,7 +128,7 @@ there. The pool is kept for reference.
 
 ---
 
-## 3. Building the roster — Pass 1 done
+## 3. Building the roster — Scoped
 _Getting players in and out: roster rules, scouting, draft, contracts, free agency, trades, and AI general managers who play by the same rules._
 
 **Pass 1 done 2026-11-15 → [design/03-building-the-roster.md](design/03-building-the-roster.md).** Every
@@ -194,7 +194,7 @@ item below was reviewed there. Note: scheme fit was replaced by **positional fit
 
 ---
 
-## 4. Running the team — Pass 1 done
+## 4. Running the team — Scoped
 _The football operation week to week: strategy, practice, facilities, health._
 
 **Pass 1 done 2026-11-15 → [design/04-running-the-team.md](design/04-running-the-team.md).** Every item
@@ -228,7 +228,7 @@ below was reviewed there. The pool is kept for reference.
 
 ---
 
-## 5. Locker room and story — Pass 1 done
+## 5. Locker room and story — Scoped
 _How people feel and what happens to them: morale, chemistry, rivalries, events, media._
 
 **Pass 1 done 2026-11-15 → [design/05-locker-room-and-story.md](design/05-locker-room-and-story.md).**
@@ -262,7 +262,7 @@ Every item below was reviewed there. The pool is kept for reference.
 
 ---
 
-## 6. Owner and business — Pass 1 done
+## 6. Owner and business — Scoped
 _The owner, the money and the fans. Originally suggested as later/cut; research suggests keeping at least a thin version._
 
 **Pass 1 done 2026-11-15 → [design/06-owner-and-business.md](design/06-owner-and-business.md).** Business
@@ -280,7 +280,7 @@ is now **fully in scope**: your role runs football and business, answering to th
 
 ---
 
-## 7. Playing vs managing — Pass 1 done
+## 7. Playing vs managing — Scoped
 
 **Pass 1 done 2026-11-15 → [design/07-playing-vs-managing.md](design/07-playing-vs-managing.md).**
 _How the on-field game and the franchise connect. Research suggests this is where we can stand out._
@@ -296,7 +296,7 @@ _How the on-field game and the franchise connect. Research suggests this is wher
 
 ---
 
-## 8. Interface and tools — Pass 1 done
+## 8. Interface and tools — Scoped
 
 **Pass 1 done 2026-11-15 → [design/08-interface-and-tools.md](design/08-interface-and-tools.md).**
 _How the player sees, finds and controls everything; sim speed; saves and editors._

@@ -1,10 +1,13 @@
 {
   // Classic pro rules: the default preset (design Topic 1 #20). Every rule the sim uses lives here.
-  // Values follow the pro game of roughly the late 2010s / early 2020s. Modern pro (modern-pro.json)
-  // extends this file and changes only what differs.
+  // Values follow the pro game of roughly the late 2010s / early 2020s for play on the field; league
+  // structure (rosters, cap, transactions) follows the current pro rules (pro rules review 2026-11-16,
+  // docs/research/pro-rules-review.md). Modern pro (modern-pro.json) extends this file and changes only
+  // what differs. Groups the management layer reads are typed in rules.h; groups only the on-field sim
+  // will read are checked against data/rules/schema/settings.json (type, range, no unknown keys).
   "id": "classic-pro",
   "name": "Classic pro",
-  "description": "Default. The pro game of the late 2010s and early 2020s: classic kickoffs, touchback to the 25, modified sudden-death overtime.",
+  "description": "Default. The pro game of the late 2010s and early 2020s: classic kickoffs, touchback to the 25, modified sudden-death overtime. League structure follows the current pro rules.",
 
   "timing": {
     "quarterMinutes": 15,
@@ -18,6 +21,33 @@
     "tenSecondRunoff": true
   },
 
+  // Clock detail (2026 rulebook check, research/pro-rules/01-on-field.md "2026 rulebook additions").
+  "clock": {
+    "runoffFromTwoMinuteWarning": true,              // 10-second runoffs apply from the two-minute warning
+    "runoffActs": ["injury_no_timeouts", "replay_reversal_running_clock", "illegal_substitution_to_save_time", "false_start_running_clock", "intentional_grounding_to_stop_clock", "backward_pass_out_to_save_time", "spike_after_snap_foul"],
+    "defensiveFoulLast40SecondsEndsHalf": true,       // offence's option: a defensive foul in the last 40 s can end the half
+    "playClockResets": { "afterRunoff": 30, "afterReversal": 40, "afterDefensiveTimeSavingFoul": 40, "minimum": 10 },
+    "outOfBoundsRestart": { "protectedMinutesFirstHalf": 2, "protectedMinutesSecondHalf": 5, "afterChangeOfPossessionOnSnap": true },
+    "restartAfterFoul": { "asIfNoFoul": true, "onSnapAfterFirstHalfTwoMinuteWarning": true, "onSnapLastMinutesOfGame": 5, "onSnapAfterOffensivePreSnapFoulQ4AndOT": true },
+    "stopAfterFreeKick": true,
+    "stopAfterChangeOfPossession": true,
+    "kickoffClockStartsOnLegalTouch": true,
+    "fieldGoalMaxSeconds": 5,
+    "twoMinuteWarningAtEndOfDown": true,             // at the end of the last down snapped before 2:00
+    "injuryAfterTwoMinuteWarning": { "chargesOwnTimeoutFirst": true, "firstExcessFree": true, "laterExcessYards": 5, "runoffSeconds": 10, "exemptOnOpponentFoulOrKickOrScore": true },
+    "injuredPlayerSitsOutDowns": 1,
+    "untimedDownAfterDefensiveFoul": true,           // a half can't end on an accepted defensive foul
+    "untimedDownOffenceOption": true,
+    "switchEndsAfterQuarters": [1, 3],
+    "defensiveSubstitutionHold": { "beforeTwoMinuteWarning": true, "allGameOnFourthDownPunts": true, "abuseYards": 15 },
+    "notSetAfterTwoMinuteWarningIsFalseStart": true,
+    "oneTimeoutPerTeamPerDeadBall": true,
+    "illegalTimeoutToIceKickerYards": 15,
+    "clockManipulationFoulYards": 15,
+    "quarterBreakMinutes": 2,
+    "halftimeMinutes": 13
+  },
+
   "overtime": {
     "regularSeasonFormat": "modified_first_possession",  // sudden_death | modified_first_possession | both_possess | alternating
     "playoffFormat": "modified_first_possession",
@@ -27,6 +57,26 @@
     "alternatingStartYardLine": 25,        // only used by the alternating format
     "alternatingTwoPointFromPeriod": 3,
     "alternatingTwoPointPlaysOnlyFromPeriod": 5
+  },
+
+  "overtimeDetail": {
+    "regularSeasonHardCap": true,                    // the game can end tied mid-drive
+    "regularSeasonTimeouts": 2,
+    "playoffTimeoutsPerHalf": 3,                     // per two-period half
+    "twoMinuteWarning": true,
+    "chanceToPossessOnlyOnKickingPlays": true,
+    "turnoverAfterFirstScorePlaysOut": true,
+    "openingSafetyEndsGame": true,
+    "playoffDriveCarriesIntoNextPeriod": true,
+    "playoffLoserOfTossChoosesAtPeriod": 3,
+    "playoffFreshTossAfterPeriod": 4
+  },
+
+  "coinToss": {
+    "choices": ["receive", "kick", "defend_goal", "defer"],
+    "deferAllowed": true,
+    "overtimeToss": true,
+    "aiWeighsWind": true
   },
 
   "kicking": {
@@ -42,6 +92,25 @@
     "missedFieldGoalSpot": "spot_of_kick"   // spot_of_kick | line_of_scrimmage | twenty_yard_line
   },
 
+  // Kick detail. The touchback and set-up numbers apply to modern (set-up) kickoffs; classic kickoffs
+  // use kicking.kickoffTouchbackYardLine.
+  "kickDetail": {
+    "touchbacks": { "inAirOrGoalpost": 35, "bounceIn": 20, "shortOrOutOfBoundsYardsFromKickSpot": 25, "safetyKickShortYards": 30, "kickFromFiftyTouchback": 20 },
+    "landingZoneYards": 20,
+    "setup": { "minReceiversInSetupZone": 9, "minOnReceivingLine": 5, "maxReturnersBehind20": 2, "coverageLanes": 10 },
+    "fairCatchOnKickoffs": true,                     // Rob 2026-11-17: allowed, dead at the spot of the catch
+    "fairCatchOnKickoffSpot": "spot_of_catch",       // spot_of_catch | touchback
+    "wedgeBan": true,
+    "doubleTeamBan": true,
+    "kickersRecoveryDeadNoAdvance": true,
+    "onside": { "declarationRequired": true, "allowedWhen": "any", "maxEachSide": 5, "receiversAheadYards": 10, "onsideZoneMin": 8, "onsideZoneMax": 9, "untouchedPastZoneYards": 15 },
+    "safetyKickYardLine": 20,
+    "puntGunnersOnlyEndMen": true,
+    "firstTouchingNeverInsideOne": true,
+    "blockedKickAdvanceBehindLine": true,
+    "kickHitsOwnGoalpostSafety": true
+  },
+
   "scoring": {
     "touchdown": 6,
     "fieldGoal": 3,
@@ -51,6 +120,13 @@
     "twoPointYardLine": 2,
     "defensiveReturnOfTry": true,
     "defensiveReturnPoints": 2
+  },
+
+  "scoringDetail": {
+    "safetyOnTryPoints": 1,
+    "defensiveFoulOnSuccessfulTry": "kickoff",       // kickoff | replay
+    "defensiveFoulOnFailedTry": "replay",
+    "skipTryWhenItCannotChangeResult": true
   },
 
   "downsAndField": {
@@ -65,6 +141,18 @@
     "fieldWidthYards": 53.3
   },
 
+  "fieldDetail": {
+    "safetyByImpetus": true,
+    "holdingInOwnEndZoneIsSafety": true,
+    "momentumException": true,
+    "fumbleRule": { "fromTwoMinuteWarning": true, "onTries": true, "appliesToBothTeams": true, "fourthDownOffenceOnly": true },
+    "fumbleOutOfOpponentEndZone": "touchback",       // touchback | spot_of_fumble
+    "outOfBoundsSpot": "where_ball_crossed",
+    "pylonIsOut": true,
+    "simultaneousPossession": "team_last_in_possession",
+    "parallelLateralIsBackward": true
+  },
+
   "catchAndPassing": {
     "feetInBounds": 2,
     "downByContactRequired": true,          // pro: a runner who falls untouched may get up; college: down when a knee touches
@@ -74,35 +162,113 @@
     "illegalContactYards": 5
   },
 
+  "passingDetail": {
+    "catchOrder": ["control", "feet", "football_act_or_time"],
+    "carriedOutCatch": true,
+    "simultaneousCatchToOffence": true,
+    "throwingMotionIsPass": true,
+    "ineligibleDownfieldYards": 1,                   // pro 1, college 3; no "crosses the line" condition
+    "illegalContactOnlyWhileQbInPocketWithBall": true,
+    "endZoneDpiInsideTwoHalfDistance": true
+  },
+
+  // The foul catalogue (2026 rulebook check: ~60 codes, our own names). side: offence | defence | either
+  // | kicking | receiving; phase: pre_snap | live | dead_ball | any; spot: previous | spot | three_and_one
+  // | succeeding | end_of_kick (how the yards are enforced; 0 yards with spot = spot foul);
+  // autoFirstDown applies when the defence commits it; ejection: never | flagrant | always.
+  // Every enforcement rule below (auto first down default, exactly 7 loss-of-down fouls) is checked
+  // against penaltyEnforcement when the rules load.
   "penalties": {
-    // Each penalty: on/off, how often it is called (1.0 = normal), yards, automatic first down,
-    // loss of down. Frequencies feed the sim's penalty model later.
-    "offside":                   { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "encroachment":              { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "neutral_zone_infraction":   { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "false_start":               { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "delay_of_game":             { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "illegal_formation":         { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "illegal_shift":             { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "too_many_men":              { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
-    "offensive_holding":         { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
-    "defensive_holding":         { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": true,  "lossOfDown": false },
-    "defensive_pass_interference": { "enabled": true, "frequency": 1.0, "yards": 0, "autoFirstDown": true, "lossOfDown": false },
-    "offensive_pass_interference": { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
-    "illegal_contact":           { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": true,  "lossOfDown": false },
-    "illegal_use_of_hands":      { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
-    "intentional_grounding":     { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": true },
-    "facemask":                  { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
-    "roughing_the_passer":       { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
-    "roughing_the_kicker":       { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
-    "unnecessary_roughness":     { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
-    "horse_collar":              { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
-    "hip_drop_tackle":           { "enabled": false, "frequency": 1.0, "yards": 15, "autoFirstDown": true, "lossOfDown": false },
-    "illegal_block_in_the_back": { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
-    "chop_block":                { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": false, "lossOfDown": false },
-    "kick_catch_interference":   { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": false, "lossOfDown": false },
-    "unsportsmanlike_conduct":   { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
-    "taunting":                  { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false }
+    "false_start":                 { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_formation":           { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "live",     "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_shift":               { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "live",     "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_motion":              { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "live",     "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "delay_of_game":               { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "either",  "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "too_many_men":                { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "either",  "phase": "any",      "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_substitution":        { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "either",  "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "excess_timeout":              { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "either",  "phase": "dead_ball","spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "two_delays_one_down":         { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "dead_ball","spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "disconcerting_signals":       { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "offside":                     { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "defence", "phase": "any",      "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "encroachment":                { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "defence", "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "neutral_zone_infraction":     { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "defence", "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "defensive_illegal_formation_on_kick": { "enabled": true, "frequency": 1.0, "yards": 5, "side": "defence", "phase": "live", "spot": "previous", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "offensive_holding":           { "enabled": true, "frequency": 1.0, "yards": 10, "side": "offence", "phase": "live",     "spot": "three_and_one", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "offensive_pass_interference": { "enabled": true, "frequency": 1.0, "yards": 10, "side": "offence", "phase": "live",     "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "offensive_illegal_use_of_hands": { "enabled": true, "frequency": 1.0, "yards": 10, "side": "offence", "phase": "live", "spot": "three_and_one", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "assisting_the_runner":        { "enabled": true, "frequency": 1.0, "yards": 10, "side": "offence", "phase": "live",     "spot": "three_and_one", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_block_in_the_back":   { "enabled": true, "frequency": 1.0, "yards": 10, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "ineligible_downfield":        { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "live",     "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_touching_forward_pass": { "enabled": true, "frequency": 1.0, "yards": 5, "side": "offence", "phase": "live",   "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_forward_pass":        { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "live",     "spot": "spot",       "autoFirstDown": false, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "intentional_grounding":       { "enabled": true, "frequency": 1.0, "yards": 10, "side": "offence", "phase": "live",     "spot": "spot",       "autoFirstDown": false, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "backward_pass_out_to_save_time": { "enabled": true, "frequency": 1.0, "yards": 5, "side": "offence", "phase": "live",  "spot": "spot",       "autoFirstDown": false, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "illegal_forward_handoff":     { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "offence", "phase": "live",     "spot": "spot",       "autoFirstDown": false, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "illegal_kick":                { "enabled": true, "frequency": 1.0, "yards": 10, "side": "offence",  "phase": "live",     "spot": "spot",       "autoFirstDown": false, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "illegal_bat":                 { "enabled": true, "frequency": 1.0, "yards": 10, "side": "either",  "phase": "live",     "spot": "spot",       "autoFirstDown": true, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "illegally_kicking_the_ball":  { "enabled": true, "frequency": 1.0, "yards": 10, "side": "either",  "phase": "live",     "spot": "spot",       "autoFirstDown": true, "lossOfDown": true,  "personalFoul": false, "ejection": "never" },
+    "chop_block":                  { "enabled": true, "frequency": 1.0, "yards": 15, "side": "offence", "phase": "live",     "spot": "three_and_one", "autoFirstDown": false, "lossOfDown": false, "personalFoul": true, "ejection": "never" },
+    "clipping":                    { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "peel_back_block":             { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "crackback_block":             { "enabled": true, "frequency": 1.0, "yards": 15, "side": "offence", "phase": "live",     "spot": "three_and_one", "autoFirstDown": false, "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "blindside_block":             { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "illegal_block_below_waist":   { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "tripping":                    { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "defensive_holding":           { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "defensive_pass_interference": { "enabled": true, "frequency": 1.0, "yards": 0,  "side": "defence", "phase": "live",     "spot": "spot",       "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_contact":             { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "defensive_illegal_use_of_hands": { "enabled": true, "frequency": 1.0, "yards": 5, "side": "defence", "phase": "live",  "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "roughing_the_passer":         { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true,  "ejection": "flagrant" },
+    "roughing_the_kicker":         { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true,  "ejection": "flagrant" },
+    "roughing_the_holder":         { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true,  "ejection": "flagrant" },
+    "running_into_the_kicker":     { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "facemask":                    { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "horse_collar":                { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "hip_drop_tackle":             { "enabled": false, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",    "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "unnecessary_roughness":       { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "illegal_use_of_helmet":       { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "helmet_used_as_weapon":       { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "always" },
+    "hit_on_defenseless_player":   { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "live",     "spot": "three_and_one", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true, "ejection": "flagrant" },
+    "leaping":                     { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "leverage":                    { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "goaltending":                 { "enabled": true, "frequency": 1.0, "yards": 15, "side": "defence", "phase": "live",     "spot": "previous",   "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "kick_catch_interference":     { "enabled": true, "frequency": 1.0, "yards": 15, "side": "kicking", "phase": "live",     "spot": "spot",       "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "invalid_fair_catch_signal":   { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "receiving", "phase": "live",   "spot": "spot",       "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "kickoff_wedge":               { "enabled": true, "frequency": 1.0, "yards": 15, "side": "receiving", "phase": "live",   "spot": "end_of_kick","autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "kickoff_illegal_double_team": { "enabled": true, "frequency": 1.0, "yards": 15, "side": "receiving", "phase": "live",   "spot": "end_of_kick","autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "illegal_kickoff_alignment":   { "enabled": true, "frequency": 1.0, "yards": 5,  "side": "either",  "phase": "pre_snap", "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "onside_untouched_past_zone":  { "enabled": true, "frequency": 1.0, "yards": 15, "side": "kicking", "phase": "live",     "spot": "succeeding", "autoFirstDown": false, "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "unsportsmanlike_conduct":     { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "flagrant" },
+    "taunting":                    { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "flagrant" },
+    "fighting":                    { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": true,  "ejection": "always" },
+    "abusive_language":            { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "flagrant" },
+    "sideline_interference":       { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "challenge_without_timeout":   { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "dead_ball","spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" },
+    "clock_manipulation":          { "enabled": true, "frequency": 1.0, "yards": 15, "side": "either",  "phase": "any",      "spot": "succeeding", "autoFirstDown": true,  "lossOfDown": false, "personalFoul": false, "ejection": "never" }
+  },
+
+  // Rule 14 enforcement model. The loader checks the catalogue against it.
+  "penaltyEnforcement": {
+    "autoFirstDownDefaultForDefence": true,
+    "autoFirstDownExceptions": ["offside", "encroachment", "neutral_zone_infraction", "delay_of_game", "illegal_substitution", "excess_timeout",
+                                "running_into_the_kicker", "too_many_men", "defensive_illegal_formation_on_kick", "illegal_kickoff_alignment"],
+    "lossOfDownFouls": ["illegal_forward_pass", "intentional_grounding", "backward_pass_out_to_save_time", "illegal_forward_handoff", "illegal_kick", "illegal_bat", "illegally_kicking_the_ball"],
+    "runPlayEnforcement": "three_and_one",
+    "passPlayFoulsFromPreviousSpot": true,
+    "defensivePersonalFoulAddedAfterCatch": true,
+    "offensivePersonalFoulBeforeTurnoverOffReturn": true,
+    "receiversPuntReturnFoulPostPossession": true,
+    "kickingTeamFoulReplayOrAddToReturn": true,
+    "onePenaltyPerTeam": true,
+    "fifteenBeatsFive": true,
+    "cleanHandsOnTurnover": true,
+    "deadBallFoulsOffset": true,
+    "betweenDownsAfterFirstDownYardsToGain": 25,
+    "foulsOnScoresCarryToTryOrKickoff": true,
+    "offendedTeamMayRefusePoints": true,
+    "defensiveDeadBallFoulLastPlayExtendsHalf": false,
+    "halfTheDistanceToGoal": true,
+    "horseCollarNotOnRunnerInPocket": true
   },
 
   "playerSafety": {
@@ -111,66 +277,139 @@
     "targetingEjections": false
   },
 
+  "safetyDetail": {
+    "defenselessPlayerGroups": 11,
+    "defenselessStrictLiability": true,
+    "defenceKeepsInterceptionAfterDefenselessFoul": true,
+    "twoFoulEjectionCategories": ["punch_or_kick", "abusive_language", "taunting", "unsportsmanlike_conduct"],
+    "leagueOfficeEjections": true,                   // 2026: league office can eject; 15 yards even if not flagged
+    "leagueOfficeEjectionYards": 15,
+    "ejectedPlayerTriggersEmergencyQb": true
+  },
+
+  "officiating": {
+    // Realistic error rates per play (placeholders until the sim calibrates them). The league slider
+    // officialErrorRate can only lower these.
+    "missedFoulRate": 0.05,
+    "phantomFoulRate": 0.008,
+    "badSpotRate": 0.02,
+    "wrongPossessionRate": 0.002
+  },
+
   "replay": {
     "coachChallengesPerGame": 2,
-    "extraChallengeOnTwoSuccesses": true,
+    "extraChallengeAfterSuccesses": 2,      // Classic: a third challenge after two successes; Modern pro: after one
+    "maxChallenges": 3,
+    "lostChallengeCostsTimeout": true,
+    "challengeNeedsTimeout": true,
     "boothReviewLastTwoMinutes": true,
     "boothReviewScoringPlays": true,
     "boothReviewTurnovers": true
   },
 
+  "replayDetail": {
+    "standard": "clear_and_obvious",
+    "boothScope": ["last_two_minutes", "overtime", "scoring_plays", "turnovers", "tries", "failed_fourth_downs", "disqualifications", "kick_recoveries"],
+    "replayAssist": false,
+    "replayAssistFouls": ["roughing_the_passer", "intentional_grounding", "facemask", "horse_collar", "tripping", "running_into_the_kicker", "roughing_the_kicker"],
+    "notReviewable": ["holding", "pass_interference", "spot_short_of_line", "clock_status", "illegal_contact", "ineligible_downfield"],
+    "addTimeNeverRemove": true,
+    "restoreEndOfHalfMinSeconds": 2,
+    "timeoutReturnedIfReversedAfterTwoMinuteWarning": true,
+    "redoAcceptDeclineAfterReversal": true,
+    "reversedIncompletionSpottedAtCatch": true,
+    "timeoutPlusLostChallengeCostsTwo": true,
+    "staffMayThrowChallengeFlag": true
+  },
+
   "roster": {
     "rosterSize": 53,
     "gameDayActives": 48,
+    "gameDayActivesWithoutEightOffensiveLinemen": 47,
+    "emergencyThirdQuarterback": false,     // Modern pro: on (the emergency QB doesn't count against the actives)
+    "offseasonRosterSize": 90,
+    "internationalOffseasonExemption": 1,
     "practiceSquadSize": 16,
-    "practiceSquadVeterans": 6,
+    "practiceSquadVeterans": 6,             // unrestricted spots; the rest need <= practiceSquadMaxAccruedSeasons
+    "practiceSquadMaxAccruedSeasons": 2,
+    "practiceSquadInternationalSlot": 1,    // outside the 16
+    "practiceSquadProtected": 4,
+    "practiceSquadProtectionScope": "season", // season (Rob's choice, A2) | week (pro rule)
+    "elevationsPerGame": 2,
+    "elevationsPerPlayerPerSeason": 3,
+    "poachedPlayerActiveWeeks": 3,          // a poached PS player must be kept / paid on the active roster this long
+    "poachNextOpponentBlockDays": 6,
     "injuredReserveMinGames": 4,
     "injuredReserveReturns": 8,
-    "emergencyThirdQuarterback": false
+    "injuredReservePlayoffReturns": 2,
+    "injuredReserveReturnsPerPlayer": 2,
+    "injuredReservePracticeWindowDays": 21,
+    "injuredReserveBeforeCutEndsSeason": true,
+    "cutdownReturnDesignations": 2,
+    "pupMinGames": 4,
+    "nfiMinGames": 4,
+    "accruedSeasonGames": 6,                // games on full pay for an accrued season (IR / PUP count, PS / NFI don't)
+    "creditedSeasonGames": 3,               // for minimum salaries
+    "vestedVeteranSeasons": 4,
+    "captainsMax": 6,
+    "jerseyRanges": {
+      "QB": [[0, 19]], "K": [[0, 49], [90, 99]], "P": [[0, 49], [90, 99]], "DB": [[0, 49]],
+      "RB": [[0, 49], [80, 89]], "WR": [[0, 49], [80, 89]], "TE": [[0, 49], [80, 89]],
+      "OL": [[50, 79]], "DL": [[50, 79], [90, 99]], "LB": [[0, 59], [90, 99]]
+    },
+    "eligibleReceiverNumbers": [[0, 49], [80, 89]]
+  },
+
+  "waivers": {
+    "draftOrderThroughWeek": 3,             // then current standings, worst first
+    "claimPeriodHours": 24,
+    "vestedVeteransExemptUntilDeadline": true, // after the trade deadline every cut goes through waivers
+    "terminationPayForVestedWeekOneRoster": true,
+    "waivedInjuredRevertsToIr": true
   },
 
   "leagueAndCap": {
     "capEnabled": true,
     "capModel": "full",                     // full (pro-style bonuses, proration) | simple (salary = cap hit)
-    "offseasonOverCapWindow": true,
-    "capComplianceDate": "free_agency",     // calendar phase id when teams must be under the cap
-    "capAmount": 300000000,                 // USD, first season
-    "capGrowthPercent": 6.0,
-    "capFloorPercent": 89.0,
+    "offseasonCapRule": "top51",            // top51 (pro: under the cap from the new league year, only the top 51 count until the season) | window
+    "top51Count": 51,
+    "offseasonOverCapWindow": false,        // only with offseasonCapRule "window"
+    "capComplianceDate": "free_agency",     // calendar phase id when teams must be under the cap ("window" rule)
+    "capAmount": 325000000,                 // USD, 2027 (B1 placeholder: 2026 was $301.2M)
+    "capGrowthPercent": 6.0,                // until league revenue drives it (Topic 6 U8)
+    "capFloorPercent": 90.0,                // cash, per team, over fixed blocks
+    "capFloorBlockYears": [2024, 2027, 2031], // block starts: 2024-26, 2027-30, then 4-year blocks
+    "leagueCashFloorPercent": 95.0,
     "capRollover": true,
     "rookieScale": true,
     "franchiseTag": true,
     "transitionTag": true,
-    "maxContractYears": 7,
+    "maxContractYears": 0,                  // 0 = no maximum (pro rule)
     "rookieExtensionAfterYears": 3,         // P10: rookie deals can't be extended until after year 3
-    "contractCooldownWeeks": 26,            // P10: no second contract this soon after signing one
+    "contractCooldownWeeks": 26,            // P10: our own rule (not pro): no second contract this soon after signing one
     "tradeDeadlineWeek": 8,
+    "tradeFutureDrafts": 3,                 // picks tradable for this draft and the next two (A3)
+    "noTradesFromDeadlineToNewLeagueYear": true,
     "waivers": true,
     "preseasonGames": 4,
     "seasonGames": 16,
     "playoffTeams": 12,
-    "playoffByes": 2                        // per conference: the top seeds skip the first round
+    "playoffByes": 2,                       // per conference: the top seeds skip the first round
+    "playoffReseed": true,
+    "divisionWinnersGuaranteedTopSeeds": true
   },
 
   "sliders": {
-    // Sliders tune difficulty and realism only; they are not rules (the committee never votes on them).
+    // League sliders (Topic 8 X2): realism settings, not rules (the committee never votes on them).
+    // Defaults are realistic (1.0). The official error rate can only be lowered.
     "injuries": true,
-    "injuryFrequency": 1.0,
+    "injuryRate": 1.0,
+    "penaltyRate": 1.0,
     "fatigue": true,
     "fatigueRate": 1.0,
+    "rustStrength": 1.0,
+    "officialErrorRate": 1.0,
     "weather": true,
-    "developmentRandomness": 1.0,           // design #10: the development randomness slider
-    "gameplay": {
-      "pass_accuracy":  { "user": 50, "cpu": 50 },
-      "catching":       { "user": 50, "cpu": 50 },
-      "pass_blocking":  { "user": 50, "cpu": 50 },
-      "pass_rush":      { "user": 50, "cpu": 50 },
-      "run_blocking":   { "user": 50, "cpu": 50 },
-      "tackling":       { "user": 50, "cpu": 50 },
-      "coverage":       { "user": 50, "cpu": 50 },
-      "fumbles":        { "user": 50, "cpu": 50 },
-      "interceptions":  { "user": 50, "cpu": 50 },
-      "kicking":        { "user": 50, "cpu": 50 }
-    }
+    "developmentRandomness": 1.0            // design #10: the development randomness slider
   }
 }

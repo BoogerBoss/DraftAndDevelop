@@ -1,8 +1,8 @@
 # Topic 8 — Interface and Tools (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
-(I1–I4). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4–7.
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--pass-1-done)._
+_Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(I1–I4). **Pass 3 done (X1–X8, v1 scope) — Scoped.** First needed: stage 4–7.
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scoped)._
 
 ## Principles
 - **No cliché inbox.** A to-do list of one-line actions, not a mail list (pass 2).
@@ -52,7 +52,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--pass
 | # | Item | Decision |
 |---|---|---|
 | 8.14 | Editors | Keep, stage 7: players, teams, league, draft classes |
-| 8.15 | Commissioner and difficulty | Keep: God Mode, multi-team control; difficulty split into on-field (sliders) and management (AI GM skill, fog strength, owner patience) |
+| 8.15 | Commissioner and difficulty | Keep: God Mode, multi-team control; difficulty split into on-field (opponent AI level, Topic 7 V4 — _pass 3 X1_) and management (AI GM skill, fog strength, owner patience) |
 | 8.16 | Import / export, mods | Import / export of leagues, rules, draft classes keep; mods later |
 | 8.17 | Saves | Keep: multiple franchises, autosave, 30+ season soak tests, optional week rewind (off in ironman) |
 | 8.18 | Scenario starts | **Long-term nice to have — the third game mode** (confirmed 2026-11-16) (after Franchise and Quick game), e.g. "rebuild a 2–15 team with no cap space" |
@@ -86,9 +86,43 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--pass
 | # | Item | Decision |
 |---|---|---|
 | I1 | Inbox (8.1) | **Inbox is back — as a to-do list, not mail.** Nobody reads full emails, so every item is **one line with an action**: decisions with due dates first, then short FYI and story headlines (sorted Decision / FYI / Story). Act in place (each item opens where it lives — the player card, the depth chart); done items disappear; delegated jobs only add a summary line. Deadlines feed "sim to next decision". **Every decision item carries three helpers:** (1) **a recommendation** from the staff member who owns that job (quality follows his ratings), (2) **"More info"** — a plain explanation of what this is and why it matters (e.g. what the supplemental draft is), and (3) **"Delegate"** — hand this item, or this whole kind of item, to the staff member from now on (sets the job's mode on the delegation screen) |
-| I2 | Delegation screen | One "Who handles what" screen. Each job has an owner and a mode — **Do it** (summary only) / **Propose, I approve** / **Me** — plus policies (e.g. "re-sign under $X", "never trade first-round picks", "nobody over 30 on long deals"); results follow that person's ratings. Defaults: depth chart, practice plan, meetings → head coach · game plan, play-calling → coordinators · injury report → team doctor (or HC) · scouting assignments, draft board → director of player personnel · draft picks, contracts, re-signings, FA, waivers, practice squad → GM (with your policies) · trades → GM, your approval above a set value · front-office hiring → GM · assistant coaches → HC · press → PR director · ticket prices, marketing → marketing and sales director · sponsors → partnerships director · budget allocation → CFO |
-| I3 | Management difficulty presets | Easy / Normal / Hard / Brutal / Custom across AI GM skill, fog strength, owner patience and negotiation toughness; on-field sliders separate (Topic 1) |
+| I2 | Delegation screen | One "Who handles what" screen. Each job has an owner and a mode — **Do it** (summary only) / **Propose, I approve** / **Me** — plus policies (e.g. "re-sign under $X", "never trade first-round picks", "nobody over 30 on long deals"); results follow that person's ratings. Defaults: depth chart, practice plan, meetings → head coach · game plan, play-calling → coordinators · injury report → team doctor (or HC) · scouting assignments, draft board → director of player personnel · draft picks, contracts, re-signings, FA, waivers, practice squad → GM (with your policies) · trades → GM, your approval above a set value · front-office hiring → GM · assistant coaches → HC · press → PR director · ticket prices, marketing → marketing and sales director · sponsors, naming rights → marketing and sales director (partnerships merged in, Topic 6 pass 3) · budget allocation → CFO |
+| I3 | Management difficulty presets | Easy / Normal / Hard / Brutal / Custom across AI GM skill, fog strength, owner patience and negotiation toughness; on-field difficulty = opponent AI level (Topic 7 V4); realism sliders separate (X2) |
 | I4 | Scenario mode | Long-term nice to have; first scenarios and data format deferred to pass 3 or later |
+
+## Pass 3 (done 2026-11-16) — Scoped
+| # | Item | Decision |
+|---|---|---|
+| X1 | Difficulty in one place | Setup has two pickers: **on-field** = opponent AI level (Topic 7 V4); **management** = Easy–Brutal presets (I3). Replaces the old "on-field sliders" wording |
+| X2 | League sliders (not difficulty) | Realism settings under Custom: injury rate, penalty rate, fatigue, **rust strength** (Topic 4 T2) and **official error rate — which can only be lowered from realistic** (fewer errors, never more). Defaults are realistic |
+| X3 | To-do list details | Urgent items stop "sim to next decision"; **snooze** up to the deadline; FYI and story lines clear after a week; filters Decision / FYI / Story / department. A missed deadline → the owning staff member decides, and you see what he did |
+| X4 | Advisor council | Each item's recommendation comes from the job's owner; **"Ask staff"** shows 2–3 other views when staff disagree (e.g. GM vs HC on a trade), each from that person's ratings and biases |
+| X5 | Accessibility | **Low priority:** shapes / icons alongside confidence and grade colours, text size, full remapping, subtitles |
+| X6 | Saves | One save per franchise, 3 rotating autosaves, week rewind (off in ironman), set history stored per save (Topic 1). **Versioned save files that migrate forward**; "saves never break" enforced by tests |
+| X7 | Sim speed target ⚙ | Whole-league season in about a minute or less; 30-season soak overnight at most. Measured at build time |
+| X8 | Scenario mode | Long-term nice to have. First ideas: rebuild a 2–15 team with no cap space · one last run with an ageing QB · fix a toxic locker room · new owner wants a winner now. Built as a saved league + goals + constraints (data) |
+
+### Version-1 scope
+| System | Version 1 | Later | Stage |
+|---|---|---|---|
+| To-do list (recommendation / more info / delegate, snooze, filters) | Full | — | 4–5 |
+| Delegation screen with policies | Full | More policy types | 5 |
+| Advisor council ("Ask staff") | Full | — | 5 |
+| Offseason calendar and checklist | Full | — | 4 |
+| "Why" tooltips (fog-aware) | Full | — | 5 |
+| Layout (dense, gamepad first, density modes) | Full | — | 4–7 |
+| Accessibility | Basics | Full set (low priority) | 7+ |
+| News, stories, weekly awards, power rankings | Full | — | 6 |
+| Stats, records, history, transaction log, almanac | Full | — | 4–6 |
+| Honours (retired numbers, ring of honour, HoF stories) | — | Later | 7 |
+| Stat sanity checks (developer tests) | Full | — | 3 |
+| Sim controls, fast multi-season sim, auto-management | Full | — | 4–5 |
+| Difficulty pickers, league sliders | Full | — | 4–6 |
+| Saves (versioned, autosave, rewind, ironman) | Full | — | 4 |
+| Editors (players, teams, league, draft classes) | Full | — | 7 |
+| Import / export (leagues, rules, draft classes) | Full | Mods | 7 |
+| Commissioner / God Mode, multi-team control | Full | — | 7 |
+| Scenario mode | — | Long-term nice to have | 8+ |
 
 ## For pass 2
 - Choose the inbox alternative(s).

@@ -9,7 +9,7 @@
       ["Great Plains A&M", "Powerhouse"], ["Texhoma State", "Solid"], ["Mesquite State", "Mid"], ["Ozark Highlands University", "Mid"],
       ["Red River University", "Powerhouse"], ["Cimarron Tech", "Solid"], ["Brazos Valley University", "Solid"], ["High Plains State", "Mid"],
       ["Panhandle University", "Mid"], ["Pecos A&M", "Mid"] ] },
-    { "name": "Cascade League", "region": "Pacific Northwest / California / Mountain West", "colleges": [
+    { "name": "Timberline League", "region": "Pacific Northwest / California / Mountain West", "colleges": [
       ["Pacific Crest University", "Powerhouse"], ["Granite Peaks University", "Solid"], ["Redwood Coast University", "Solid"], ["Sierra Vista State", "Mid"],
       ["Columbia Gorge University", "Solid"], ["Golden Bay University", "Powerhouse"], ["Wasatch Tech", "Mid"], ["Klamath State", "Mid"],
       ["Sequoia University", "Solid"], ["Bitterroot State", "Mid"] ] },

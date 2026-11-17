@@ -180,14 +180,7 @@ Staff generate_staff(const StaffDefs& sd, const PlayerDefs& pd, const GeneratorD
             auto it = pa.profile.find(static_cast<int>(i));
             s.personality[i] = clampi(roundi(it != pa.profile.end() ? rng.gauss(it->second, pd.personalityRollSd) : rng.gauss(pd.freeTraitMean, pd.freeTraitSd)), 1, 20);
         }
-        const int k = rng.range(2, 4);
-        std::vector<int> left;
-        for (int i = 0; i < static_cast<int>(pd.preferences.size()); ++i) left.push_back(i);
-        rng.shuffle(left);
-        for (int n = 0; n < k && n < static_cast<int>(left.size()); ++n) {
-            const auto& pr = pd.preferences[static_cast<std::size_t>(left[static_cast<std::size_t>(n)])];
-            s.preferences.push_back({pr.key, pr.directions.size() == 1 ? pr.directions[0] : rng.pick(pr.directions), clampi(roundi(rng.gauss(10, 4)), 1, 20)});
-        }
+        s.preferences = roll_preferences(pd.coachPreferences, pd.prefGen, s.personality, false, rng);
     }
     const bool scout = roleId == "College scout" || roleId == "Pro scout" || roleId == "Director of player personnel";
     if (scout) {

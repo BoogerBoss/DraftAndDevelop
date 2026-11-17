@@ -1,8 +1,8 @@
 # Topic 6 — Owner and Business (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
-(O1–O9). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 6+.
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--pass-1-done)._
+_Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(O1–O9). **Pass 3 done (U1–U10, v1 scope) — Scoped.** First needed: stage 6+.
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--scoped)._
 
 ## Principles
 - **You run everything; the owner holds you accountable.** As President of Football Operations you have the
@@ -30,7 +30,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--pass-
 ### B. Money
 | # | Item | Decision |
 |---|---|---|
-| 7 | Budget | **Owner sets the total and a minimum per area** (staff, scouting, medical, facilities, travel, marketing, etc.). **You allocate everything above the minimums** wherever you see fit — facilities, a free agent's bonus, more scouts. Minimums protect you from starving a department. **Massive funds must not go to one area**: facility upgrades go **one level at a time and take build time** (about a season), so spending spreads out |
+| 7 | Budget | **Owner sets the total and a minimum per area** (staff, scouting, medical, facilities, travel, marketing, etc.). **You allocate everything above the minimums** wherever you see fit — facilities, a free agent's bonus, more scouts. Minimums protect you from starving a department. ~~Facility upgrades one level at a time~~ → _pass 3 (U5): you can jump straight to any level, but the cost rises steeply, so a big jump is a heavy financial burden_ |
 | 8 | Cash vs cap | Keep (full cap model): signing bonuses cost real cash up front from your budget; the owner's total can sit below the cap |
 | 9 | Revenue | **Keep, full, not thin.** Tickets, merchandise, media, sponsors, concessions etc., driven by market size, winning, fan approval, stars, stadium **and your business staff**: a **business lead (CFO / president of business ops)** with sub-roles (e.g. **marketing**, ticketing / sales, partnerships) who are hired staff with ratings (Topic 2) and **actually move revenue**. Delegable. **Business staff have distinct strengths and drawbacks**, e.g. a marketer great at retaining fair-weather fans but poor at selling tickets; a CFO who gets discounts on facility costs but has a drawback elsewhere. Rating lists in pass 2 |
 | 10 | Ticket prices and business levers | **In scope, fully, in detail.** Ticket pricing, merchandise, marketing campaigns and other business levers are yours. Each must have a real trade-off. **Ticket pricing uses a real demand model** (price vs attendance vs fan approval vs home-field atmosphere), so "always max price" never wins |
@@ -80,7 +80,7 @@ business levers (10), marketing as a fan factor (13).
 
 ## Pushback — resolved 2026-11-15
 - **Role name:** combined into **President of Football Operations** (updated across docs).
-- **No massive funds in one area:** facility upgrades are one level at a time with build time (#7).
+- **No massive funds in one area:** ~~facility upgrades one level at a time~~ → _pass 3 (U5): any level can be bought directly, at a steeply rising cost; per-area maximums (O3) still apply._
 - **Business layer setting kept** (#11).
 - **Ticket demand model:** agreed (#10).
 - **Scope:** business builds after core football management (stage 6+); **how full it gets is decided
@@ -96,10 +96,39 @@ Already answered: all USD (Topic 1 #13b — replaces #12's currency note); stadi
 | O3 | Per-area limits | **The owner sets a minimum and a maximum per area**, plus build times and diminishing returns |
 | O4 | Budget areas | Football staff, scouting, medical and performance, facilities, travel and operations, marketing, business staff, player cash (signing bonuses). Owner personality sets the total and the limits, adjusted for market size |
 | O5 | Revenue and levers | Tickets (price per tier, season vs single — demand model incl. home-field atmosphere) · premium seating / suites (money vs a quieter crowd) · concessions (profit vs experience) · merchandise (pricing, campaigns, star jerseys — trading a star hurts sales) · media (league TV deal shared equally; no lever) · sponsors (money vs obligations and fan reaction; naming rights) · playoff revenue |
-| O6 | Business staff (skills 1–20, a strength and a drawback each) | **President of business operations / CFO** (lead: cost control, forecasts, budget talks) · **Marketing and sales director** (combined: brand, fan retention, campaigns, ticket and premium sales) · **Partnerships director** (sponsors, naming rights) · **PR / communications director** (crises, media relations, players with a high media trait). Skill lists: pass 3 |
+| O6 | Business staff (skills 1–20, a strength and a drawback each) | **President of business operations / CFO** (lead: cost control, forecasts, budget talks) · **Marketing and sales director** (combined: brand, fan retention, campaigns, ticket and premium sales; **also partnerships — sponsors, naming rights**, pass 3) · **PR / communications director** (crises, media relations, players with a high media trait). Skill lists: pass 3 |
 | O7 | Fan base | **Seven fan types** (based on Football Manager's supporter profile, FM23): **Hardcore** (most loyal; identity, rivalries, effort; season tickets, loudest atmosphere) · **Core** (winning over a few years, fair prices; bulk of tickets / merch) · **Family** (patient; affordable tickets, family-friendly stadium; concessions, merch, grow into core fans) · **Fair-weather** (follow results now; big swings) · **Corporate** (premium seating, facilities, brand; suites revenue, quiet crowd) · **Casual** (stars, entertainment, marketing; merch spikes) · **International** (follow from abroad; merchandise and TV, rarely tickets — matters for the European and Mexico City teams; **grown by games played abroad and by international players on the roster, especially a foreign star**). Each team's mix comes from market size, set history and region; your decisions shift it (prices, suites, winning, trading stars). **Fan confidence** meter beside owner standing; home **atmosphere** comes mostly from hardcore and core fans and feeds home-field advantage |
-| O8 | Sponsors | Offers with value, length, obligations (e.g. appearances cost practice time) and fan reaction; a good partnerships director brings better offers |
+| O8 | Sponsors | Offers with value, length, obligations (e.g. appearances cost practice time) and fan reaction; a good marketing and sales director brings better offers (partnerships merged into that role, pass 3 U2) |
 | O9 | Local taxes | Each city has a tax level (data): none / low / medium / high. **Taxes are a player and coach preference** (Topic 5 L1): how much take-home pay matters to him in negotiations. All USD |
+
+## Pass 3 (done 2026-11-16) — Scoped
+| # | Item | Decision |
+|---|---|---|
+| U1 | Business staff ratings | **Use the existing 5 business ratings** (negotiation, cap management, trades, relationships, organisation) — no new rating group; staff total stays 24 |
+| U2 | Business roles | **Three roles:** **President of business operations / CFO** (organisation, negotiation, cap management for budgets) · **Marketing and sales director** (absorbs the partnerships director: brand, fans, tickets, suites, merchandise, sponsors, naming rights — relationships, negotiation, organisation) · **PR / communications director** (relationships, organisation). Each has **one strength and one drawback** (e.g. "Discount hunter": cheaper facility costs, weaker sales) that set them apart beyond ratings |
+| U3 | Owner personality | 5 scales, 1–20: patience · spending (frugal ↔ spender) · time horizon (win-now ↔ long-term) · involvement (hands-off ↔ meddling) · motive (pride ↔ profit). Generated per team, a little fogged at first |
+| U4 | Owner standing | 5-step label (very low → very high) plus trend arrow. Emergency meeting at "low"; fired after a spell at "very low" or a severe miss. Patience and market size set how fast it moves |
+| U5 | **Facilities** | **Training facility** (development) · **medical centre** (recovery, injury prevention) · **film and analytics room** (game preparation, fog) · **weight room / performance centre** (physical growth, wear) · **stadium amenities** (revenue, family and corporate fans). Levels 1–5. **You can buy any level directly** (e.g. 1 → 5 at once), but **cost rises steeply with each level jumped**, so a big jump is a heavy financial burden you usually can't afford (it must fit the facilities budget or need a one-off owner talk, O2). Building takes time (~a season). **Facilities decline progressively over time no matter what you spend** — they age and need reinvestment to stay at their level |
+| U6 | Budget from revenue | Revenue minus the owner's share (profit-minded owners keep more) = total budget. League rule: player cash spending must meet the 90% cash floor (pro rules review), whatever the owner's personality |
+| U7 | Business layer setting (#11) | **Off:** fixed budget, no revenue screens. **Light:** business staff run the levers; you set priorities (e.g. "fill seats" vs "maximise profit"). **Full:** everything is yours |
+| U8 | Rising cap | The cap grows with league-wide revenue (rules data) |
+| U9 | Parked | Team sale / owner change, stadium projects, relocation: later |
+| U10 | Numbers ⚙ | Ticket demand curve, budget sizes, revenue mix, facility costs and decline rate: tuned at build time |
+
+### Version-1 scope
+| System | Version 1 | Later | Stage |
+|---|---|---|---|
+| Owner (personality, goals, standing, firing) | Full | Team sale | 6 |
+| End-of-season review, emergency meeting, 2 one-off talks | Full | — | 6 |
+| Budget areas with min / max | Full | — | 6 |
+| Facilities (5 types, any-level purchase, build time, decline) | Full | More types | 6 |
+| Revenue streams and levers | Tickets, suites, concessions, merchandise, TV, playoffs | Sponsors and naming-rights deals | 6 → 7 |
+| Ticket demand model | Full | Tuning | 6 |
+| Business staff (3 roles, strengths / drawbacks) | Full | — | 6 |
+| Fan types (7), fan confidence, atmosphere → home field | Full | — | 6 |
+| Business layer setting (off / light / full) | Full | — | 6 |
+| Local taxes | Full (data + preference) | — | 6 |
+| Stadium projects, relocation, team sale | — | Later | 7+ |
 
 ## For pass 2
 - End-of-season owner review format; can you negotiate budget there?

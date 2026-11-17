@@ -85,9 +85,14 @@ struct PenaltyRule {
     std::string key;
     bool enabled = true;
     double frequency = 1.0;
-    int yards = 5;
-    bool autoFirstDown = false;
-    bool lossOfDown = false;
+    int yards = 5;          // 0 with spot "spot" = spot foul
+    std::string side = "either";   // offence | defence | either | kicking | receiving
+    std::string phase = "live";    // pre_snap | live | dead_ball | any
+    std::string spot = "previous"; // previous | spot | three_and_one | succeeding | end_of_kick
+    bool autoFirstDown = false;    // when the defence commits it
+    bool lossOfDown = false;       // when the offence commits it
+    bool personalFoul = false;
+    std::string ejection = "never"; // never | flagrant | always
 };
 
 struct PlayerSafetyRules {
@@ -98,7 +103,10 @@ struct PlayerSafetyRules {
 
 struct ReplayRules {
     int coachChallengesPerGame = 2;
-    bool extraChallengeOnTwoSuccesses = true;
+    int extraChallengeAfterSuccesses = 2; // successes that earn one more challenge (0 = never)
+    int maxChallenges = 3;
+    bool lostChallengeCostsTimeout = true;
+    bool challengeNeedsTimeout = true;
     bool boothReviewLastTwoMinutes = true;
     bool boothReviewScoringPlays = true;
     bool boothReviewTurnovers = true;
@@ -107,49 +115,88 @@ struct ReplayRules {
 struct RosterRules {
     int rosterSize = 53;
     int gameDayActives = 48;
+    int gameDayActivesWithoutEightOffensiveLinemen = 47;
+    bool emergencyThirdQuarterback = false;
+    int offseasonRosterSize = 90;
+    int internationalOffseasonExemption = 1;
     int practiceSquadSize = 16;
     int practiceSquadVeterans = 6;
+    int practiceSquadMaxAccruedSeasons = 2;
+    int practiceSquadInternationalSlot = 1;
+    int practiceSquadProtected = 4;
+    std::string practiceSquadProtectionScope = "season"; // season | week
+    int elevationsPerGame = 2;
+    int elevationsPerPlayerPerSeason = 3;
+    int poachedPlayerActiveWeeks = 3;
+    int poachNextOpponentBlockDays = 6;
     int injuredReserveMinGames = 4;
     int injuredReserveReturns = 8;
-    bool emergencyThirdQuarterback = false;
+    int injuredReservePlayoffReturns = 2;
+    int injuredReserveReturnsPerPlayer = 2;
+    int injuredReservePracticeWindowDays = 21;
+    bool injuredReserveBeforeCutEndsSeason = true;
+    int cutdownReturnDesignations = 2;
+    int pupMinGames = 4;
+    int nfiMinGames = 4;
+    int accruedSeasonGames = 6;
+    int creditedSeasonGames = 3;
+    int vestedVeteranSeasons = 4;
+    int captainsMax = 6;
+    std::map<std::string, std::vector<std::pair<int, int>>> jerseyRanges; // position -> allowed ranges
 };
+
+struct WaiverRules {
+    int draftOrderThroughWeek = 3;
+    int claimPeriodHours = 24;
+    bool vestedVeteransExemptUntilDeadline = true;
+    bool terminationPayForVestedWeekOneRoster = true;
+    bool waivedInjuredRevertsToIr = true;
+};
+
+enum class OffseasonCapRule { Top51, Window };
 
 struct LeagueAndCapRules {
     bool capEnabled = true;
     CapModel capModel = CapModel::Full;
-    bool offseasonOverCapWindow = true;
+    OffseasonCapRule offseasonCapRule = OffseasonCapRule::Top51;
+    int top51Count = 51;
+    bool offseasonOverCapWindow = false;
     std::string capComplianceDate = "free_agency";
-    long long capAmount = 300000000;
+    long long capAmount = 325000000;
     double capGrowthPercent = 6.0;
-    double capFloorPercent = 89.0;
+    double capFloorPercent = 90.0;
+    std::vector<int> capFloorBlockYears;
+    double leagueCashFloorPercent = 95.0;
     bool capRollover = true;
     bool rookieScale = true;
     bool franchiseTag = true;
     bool transitionTag = true;
-    int maxContractYears = 7;
+    int maxContractYears = 0; // 0 = no maximum
     int rookieExtensionAfterYears = 3;
     int contractCooldownWeeks = 26;
     int tradeDeadlineWeek = 8;
+    int tradeFutureDrafts = 3;
+    bool noTradesFromDeadlineToNewLeagueYear = true;
     bool waivers = true;
     int preseasonGames = 4;
     int seasonGames = 16;
     int playoffTeams = 12;
     int playoffByes = 2;
+    bool playoffReseed = true;
+    bool divisionWinnersGuaranteedTopSeeds = true;
 };
 
-struct SliderPair {
-    int user = 50;
-    int cpu = 50;
-};
-
+// League sliders (Topic 8 X2): realism settings, not rules. 1.0 = realistic.
 struct Sliders {
     bool injuries = true;
-    double injuryFrequency = 1.0;
+    double injuryRate = 1.0;
+    double penaltyRate = 1.0;
     bool fatigue = true;
     double fatigueRate = 1.0;
+    double rustStrength = 1.0;
+    double officialErrorRate = 1.0; // can only be lowered (max 1.0)
     bool weather = true;
     double developmentRandomness = 1.0;
-    std::map<std::string, SliderPair> gameplay; // sorted by key
 };
 
 struct Rules {
@@ -164,12 +211,15 @@ struct Rules {
     PlayerSafetyRules playerSafety;
     ReplayRules replay;
     RosterRules roster;
+    WaiverRules waivers;
     LeagueAndCapRules leagueAndCap;
     Sliders sliders;
 
     Json raw; // the fully resolved data (preset + extends + overrides), for reports and exports
 
     const PenaltyRule* penalty(const std::string& key) const;
+    // A sim-only settings group (validated against data/rules/schema/settings.json), e.g. "clock".
+    const Json& group(const std::string& groupName) const { return raw.at(groupName); }
 };
 
 // Loads data/rules/<presetId>.json (following "extends"), applies `overrides` (same shape, may be null)
@@ -177,7 +227,7 @@ struct Rules {
 Rules load_rules(const DataDir& dir, const std::string& presetId, const Json& overrides = Json());
 
 // Parses and validates an already-resolved rules JSON.
-Rules parse_rules(const Json& j, const std::string& context);
+Rules parse_rules(const Json& j, const std::string& context, const Json& schema = Json());
 
 // Ids of every preset in data/rules/ (file stems), sorted.
 std::vector<std::string> rule_presets(const DataDir& dir);
@@ -186,5 +236,9 @@ std::vector<std::string> rule_presets(const DataDir& dir);
 std::vector<std::string> rules_diff(const Rules& a, const Rules& b);
 
 const char* to_string(OvertimeFormat f);
+
+// Every penalty and enforcement problem in a rules set (auto first down default + exceptions, the
+// loss-of-down list); empty = consistent. load_rules already throws on these; exposed for tests.
+std::vector<std::string> check_penalty_model(const Rules& r);
 
 } // namespace fmgmt

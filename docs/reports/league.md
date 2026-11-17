@@ -2,7 +2,7 @@
 
 _Football League of America · configuration `default-32` · seed 2027 · season 2027 · written by `league.exe` (tools/league)._
 
-**32 teams** in 2 conferences and 8 divisions. Founded 1946; championship: the World Championship (Neutral site). Rules: **Classic pro** — Default. The pro game of the late 2010s and early 2020s: classic kickoffs, touchback to the 25, modified sudden-death overtime.
+**32 teams** in 2 conferences and 8 divisions. Founded 1946; championship: the World Championship (Neutral site). Rules: **Classic pro** — Default. The pro game of the late 2010s and early 2020s: classic kickoffs, touchback to the 25, modified sudden-death overtime. League structure follows the current pro rules.
 
 ## Alignment
 

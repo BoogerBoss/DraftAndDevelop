@@ -21,11 +21,11 @@ Tiebreakers load_tiebreakers(const DataDir& dir)
     Problems p("league/tiebreakers.json");
     Tiebreakers tb;
     static const std::set<std::string> known = {"head_to_head", "head_to_head_sweep", "division_record", "common_games", "conference_record",
-                                                "strength_of_victory", "strength_of_schedule", "net_points_conference", "net_points_common",
+                                                "strength_of_victory", "strength_of_schedule", "combined_rank_conference", "combined_rank_all", "net_points_conference", "net_points_common", "net_touchdowns",
                                                 "net_points_all", "coin_toss"};
     const Json steps = j.contains("steps") ? j["steps"] : Json::object();
     for (auto it = steps.begin(); it != steps.end(); ++it) {
-        if (!known.count(it.key())) p.add("unknown step '" + it.key() + "' (the code knows: head_to_head, head_to_head_sweep, division_record, common_games, conference_record, strength_of_victory, strength_of_schedule, net_points_conference, net_points_common, net_points_all, coin_toss)");
+        if (!known.count(it.key())) p.add("unknown step '" + it.key() + "' (the code knows: head_to_head, head_to_head_sweep, division_record, common_games, conference_record, strength_of_victory, strength_of_schedule, combined_rank_conference, combined_rank_all, net_points_conference, net_points_common, net_points_all, net_touchdowns, coin_toss)");
         tb.labels[it.key()] = it.value().value("label", it.key());
     }
     for (const char* chain : {"division", "wildcard"}) {
@@ -82,6 +82,7 @@ struct G {
     std::string opp;
     int pf, pa;
     bool div, conf;
+    int tdf = 0, tda = 0; // touchdowns for / against
     int res() const { return pf > pa ? 1 : pf < pa ? -1 : 0; }
 };
 
@@ -227,6 +228,31 @@ private:
             }
             return v;
         }
+        if (step == "combined_rank_conference" || step == "combined_rank_all") {
+            // rank in points scored + rank in points allowed among the conference (or league); lower is better
+            std::vector<std::string> pool;
+            for (const auto& [id, r] : rec_)
+                if (step == "combined_rank_all" || L_.same_conference(id, group.front())) pool.push_back(id);
+            auto rank_of = [&](const std::string& t, bool scored) {
+                const int mine = scored ? rec_[t]->pf : rec_[t]->pa;
+                int better = 0;
+                for (const auto& o : pool) {
+                    const int x = scored ? rec_[o]->pf : rec_[o]->pa;
+                    if (scored ? x > mine : x < mine) ++better;
+                }
+                return better + 1;
+            };
+            for (const auto& t : group) v[t] = -static_cast<double>(rank_of(t, true) + rank_of(t, false));
+            return v;
+        }
+        if (step == "net_touchdowns") {
+            for (const auto& t : group) {
+                int net = 0;
+                for (const auto& g : games_[t]) net += g.tdf - g.tda;
+                v[t] = net;
+            }
+            return v;
+        }
         if (step == "coin_toss") {
             for (const auto& t : group) v[t] = coin_.unit("coin/" + t);
             return v;
@@ -287,8 +313,8 @@ Standings compute_standings(const League& L, const std::vector<GameResult>& resu
     for (const auto& g : results) {
         if (!rec.count(g.home) || !rec.count(g.away)) throw DataError("result " + g.gameId + " names a team outside the league");
         const bool div = L.same_division(g.home, g.away), conf = L.same_conference(g.home, g.away);
-        games[g.home].push_back({g.away, g.homeScore, g.awayScore, div, conf});
-        games[g.away].push_back({g.home, g.awayScore, g.homeScore, div, conf});
+        games[g.home].push_back({g.away, g.homeScore, g.awayScore, div, conf, g.homeTd, g.awayTd});
+        games[g.away].push_back({g.home, g.awayScore, g.homeScore, div, conf, g.awayTd, g.homeTd});
         for (const auto& [me, pf, pa] : {std::tuple{g.home, g.homeScore, g.awayScore}, std::tuple{g.away, g.awayScore, g.homeScore}}) {
             TeamRecord& r = *rec[me];
             r.pf += pf;
@@ -379,6 +405,18 @@ Standings compute_standings(const League& L, const std::vector<GameResult>& resu
             }
             rest.erase(std::find(rest.begin(), rest.end(), pick.team));
         }
+        if (!L.rules.leagueAndCap.divisionWinnersGuaranteedTopSeeds) {
+            // rule setting: the qualifiers are seeded purely by record (wild-card procedure for ties)
+            std::map<std::string, std::vector<std::string>> tiedAll;
+            const auto all = order_teams(E, out, rec, tb.wildcard, tb.commonMinWildcard, &tiedAll);
+            out.clear();
+            for (const auto& pk : all) {
+                out.push_back(pk.team);
+                TeamRecord& r = *rec[pk.team];
+                r.seed = static_cast<int>(out.size());
+                r.seedReason += " · seeded by record (division winners are not guaranteed the top seeds)";
+            }
+        }
     }
     return S;
 }
@@ -421,14 +459,19 @@ Bracket run_playoffs(const League& L, const Standings& S, int season, const Play
     for (int r = 0; r < rounds; ++r) {
         for (const auto& c : L.conferences) {
             auto& list = alive[c.id];
-            std::sort(list.begin(), list.end(), [&](const std::string& a, const std::string& b) { return seedOf[a] < seedOf[b]; });
+            // reseed: best remaining seed hosts the worst. Fixed bracket: keep the bracket order built by the
+            // previous round (byes first, then winners in pairing order), so 1 meets the 4/5 winner.
+            if (r == 0 || L.rules.leagueAndCap.playoffReseed)
+                std::sort(list.begin(), list.end(), [&](const std::string& a, const std::string& b) { return seedOf[a] < seedOf[b]; });
             PlayoffRound pr;
             pr.name = roundName(r);
             pr.conference = c.id;
             std::vector<std::string> playing(list.begin() + (r == 0 ? byes : 0), list.end());
             std::vector<std::string> next(list.begin(), list.begin() + (r == 0 ? byes : 0));
             for (std::size_t i = 0; i < playing.size() / 2; ++i) {
-                const PlayoffGame g = game(pr.name, c.id, playing[i], playing[playing.size() - 1 - i], false);
+                std::string home = playing[i], away = playing[playing.size() - 1 - i];
+                if (seedOf[away] < seedOf[home]) std::swap(home, away); // the better seed always hosts
+                const PlayoffGame g = game(pr.name, c.id, home, away, false);
                 pr.games.push_back(g);
                 next.push_back(g.winner);
             }

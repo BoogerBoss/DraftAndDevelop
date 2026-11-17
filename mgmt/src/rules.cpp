@@ -79,6 +79,7 @@ public:
         return v;
     }
     const Json& json() const { return j_; }
+    void see(const char* key) { seen_.insert(key); }
     void mark_all_seen()
     {
         for (auto it = j_.begin(); it != j_.end(); ++it) seen_.insert(it.key());
@@ -132,7 +133,7 @@ const PenaltyRule* Rules::penalty(const std::string& key) const
     return nullptr;
 }
 
-Rules parse_rules(const Json& j, const std::string& context)
+Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
 {
     Problems p(context);
     Rules r;
@@ -143,8 +144,8 @@ Rules parse_rules(const Json& j, const std::string& context)
     for (auto it = j.begin(); it != j.end(); ++it) {
         static const std::set<std::string> known = {"id", "name", "description", "timing", "overtime", "kicking", "scoring",
                                                      "downsAndField", "catchAndPassing", "penalties", "playerSafety", "replay",
-                                                     "roster", "leagueAndCap", "sliders"};
-        if (!known.count(it.key())) p.add("unknown top-level key '" + it.key() + "'");
+                                                     "roster", "waivers", "leagueAndCap", "sliders"};
+        if (!known.count(it.key()) && !(schema.is_object() && schema.contains(it.key()))) p.add("unknown top-level key '" + it.key() + "'");
     }
 
     {
@@ -233,8 +234,25 @@ Rules parse_rules(const Json& j, const std::string& context)
             pr.enabled = get_bool(it.value(), "enabled", local);
             pr.frequency = get_num(it.value(), "frequency", local, 1.0);
             pr.yards = get_int(it.value(), "yards", local, 0);
+            pr.side = get_str(it.value(), "side", local);
+            pr.phase = get_str(it.value(), "phase", local);
+            pr.spot = get_str(it.value(), "spot", local);
             pr.autoFirstDown = get_bool(it.value(), "autoFirstDown", local);
             pr.lossOfDown = get_bool(it.value(), "lossOfDown", local);
+            pr.personalFoul = get_bool(it.value(), "personalFoul", local);
+            pr.ejection = get_str(it.value(), "ejection", local);
+            static const std::set<std::string> sides = {"offence", "defence", "either", "kicking", "receiving"}, phases = {"pre_snap", "live", "dead_ball", "any"},
+                                                spots = {"previous", "spot", "three_and_one", "succeeding", "end_of_kick"}, ejections = {"never", "flagrant", "always"};
+            if (local.empty()) {
+                if (!sides.count(pr.side)) local.add("side '" + pr.side + "' unknown");
+                if (!phases.count(pr.phase)) local.add("phase '" + pr.phase + "' unknown");
+                if (!spots.count(pr.spot)) local.add("spot '" + pr.spot + "' unknown");
+                if (!ejections.count(pr.ejection)) local.add("ejection '" + pr.ejection + "' unknown");
+            }
+            for (auto k = it.value().begin(); k != it.value().end(); ++k) {
+                static const std::set<std::string> fields = {"enabled", "frequency", "yards", "side", "phase", "spot", "autoFirstDown", "lossOfDown", "personalFoul", "ejection"};
+                if (!fields.count(k.key())) local.add("unknown field '" + k.key() + "'");
+            }
             if (pr.frequency < 0 || pr.frequency > 5) local.add("frequency must be 0–5");
             if (pr.yards < 0 || pr.yards > 99) local.add("yards must be 0–99");
             for (const auto& m : local.list()) p.add("penalties." + it.key() + ": " + m);
@@ -251,7 +269,11 @@ Rules parse_rules(const Json& j, const std::string& context)
     {
         GroupReader g(j, "replay", p);
         r.replay.coachChallengesPerGame = g.i("coachChallengesPerGame", 0, 10);
-        r.replay.extraChallengeOnTwoSuccesses = g.b("extraChallengeOnTwoSuccesses");
+        r.replay.extraChallengeAfterSuccesses = g.i("extraChallengeAfterSuccesses", 0, 10);
+        r.replay.maxChallenges = g.i("maxChallenges", 0, 10);
+        r.replay.lostChallengeCostsTimeout = g.b("lostChallengeCostsTimeout");
+        r.replay.challengeNeedsTimeout = g.b("challengeNeedsTimeout");
+        if (r.replay.maxChallenges < r.replay.coachChallengesPerGame) p.add("replay.maxChallenges is below coachChallengesPerGame");
         r.replay.boothReviewLastTwoMinutes = g.b("boothReviewLastTwoMinutes");
         r.replay.boothReviewScoringPlays = g.b("boothReviewScoringPlays");
         r.replay.boothReviewTurnovers = g.b("boothReviewTurnovers");
@@ -261,59 +283,135 @@ Rules parse_rules(const Json& j, const std::string& context)
         auto& ro = r.roster;
         ro.rosterSize = g.i("rosterSize", 11, 120);
         ro.gameDayActives = g.i("gameDayActives", 11, 120);
+        ro.gameDayActivesWithoutEightOffensiveLinemen = g.i("gameDayActivesWithoutEightOffensiveLinemen", 11, 120);
+        ro.emergencyThirdQuarterback = g.b("emergencyThirdQuarterback");
+        ro.offseasonRosterSize = g.i("offseasonRosterSize", 11, 150);
+        ro.internationalOffseasonExemption = g.i("internationalOffseasonExemption", 0, 5);
         ro.practiceSquadSize = g.i("practiceSquadSize", 0, 40);
         ro.practiceSquadVeterans = g.i("practiceSquadVeterans", 0, 40);
+        ro.practiceSquadMaxAccruedSeasons = g.i("practiceSquadMaxAccruedSeasons", 0, 20);
+        ro.practiceSquadInternationalSlot = g.i("practiceSquadInternationalSlot", 0, 5);
+        ro.practiceSquadProtected = g.i("practiceSquadProtected", 0, 40);
+        ro.practiceSquadProtectionScope = g.s("practiceSquadProtectionScope", {"season", "week"});
+        ro.elevationsPerGame = g.i("elevationsPerGame", 0, 10);
+        ro.elevationsPerPlayerPerSeason = g.i("elevationsPerPlayerPerSeason", 0, 20);
+        ro.poachedPlayerActiveWeeks = g.i("poachedPlayerActiveWeeks", 0, 20);
+        ro.poachNextOpponentBlockDays = g.i("poachNextOpponentBlockDays", 0, 14);
         ro.injuredReserveMinGames = g.i("injuredReserveMinGames", 0, 20);
         ro.injuredReserveReturns = g.i("injuredReserveReturns", 0, 53);
-        ro.emergencyThirdQuarterback = g.b("emergencyThirdQuarterback");
+        ro.injuredReservePlayoffReturns = g.i("injuredReservePlayoffReturns", 0, 20);
+        ro.injuredReserveReturnsPerPlayer = g.i("injuredReserveReturnsPerPlayer", 0, 10);
+        ro.injuredReservePracticeWindowDays = g.i("injuredReservePracticeWindowDays", 0, 60);
+        ro.injuredReserveBeforeCutEndsSeason = g.b("injuredReserveBeforeCutEndsSeason");
+        ro.cutdownReturnDesignations = g.i("cutdownReturnDesignations", 0, 10);
+        ro.pupMinGames = g.i("pupMinGames", 0, 20);
+        ro.nfiMinGames = g.i("nfiMinGames", 0, 20);
+        ro.accruedSeasonGames = g.i("accruedSeasonGames", 1, 20);
+        ro.creditedSeasonGames = g.i("creditedSeasonGames", 1, 20);
+        ro.vestedVeteranSeasons = g.i("vestedVeteranSeasons", 1, 20);
+        ro.captainsMax = g.i("captainsMax", 1, 15);
+        {
+            const Json jr = g.json().value("jerseyRanges", Json::object());
+            const Json el = g.json().value("eligibleReceiverNumbers", Json::array());
+            if (!jr.is_object() || jr.empty()) p.add("roster.jerseyRanges missing");
+            auto ranges = [&](const Json& a, const std::string& where, std::vector<std::pair<int, int>>& out) {
+                if (!a.is_array() || a.empty()) { p.add(where + ": must be a list of [from, to] ranges"); return; }
+                for (const auto& x : a) {
+                    if (!x.is_array() || x.size() != 2 || !x[0].is_number_integer() || !x[1].is_number_integer() || x[0].get<int>() < 0 ||
+                        x[1].get<int>() > 99 || x[0].get<int>() > x[1].get<int>()) {
+                        p.add(where + ": bad range " + x.dump());
+                        continue;
+                    }
+                    out.push_back({x[0].get<int>(), x[1].get<int>()});
+                }
+            };
+            for (auto it = jr.begin(); it != jr.end(); ++it) ranges(it.value(), "roster.jerseyRanges." + it.key(), ro.jerseyRanges[it.key()]);
+            std::vector<std::pair<int, int>> eligible;
+            ranges(el, "roster.eligibleReceiverNumbers", eligible);
+            ro.jerseyRanges["eligible"] = eligible;
+            g.see("jerseyRanges");
+            g.see("eligibleReceiverNumbers");
+        }
         if (ro.gameDayActives > ro.rosterSize) p.add("roster.gameDayActives is larger than roster.rosterSize");
+        if (ro.gameDayActivesWithoutEightOffensiveLinemen > ro.gameDayActives) p.add("roster.gameDayActivesWithoutEightOffensiveLinemen is larger than gameDayActives");
         if (ro.practiceSquadVeterans > ro.practiceSquadSize) p.add("roster.practiceSquadVeterans is larger than the practice squad");
+        if (ro.practiceSquadProtected > ro.practiceSquadSize) p.add("roster.practiceSquadProtected is larger than the practice squad");
+        if (ro.offseasonRosterSize < ro.rosterSize) p.add("roster.offseasonRosterSize is smaller than rosterSize");
+        if (ro.creditedSeasonGames > ro.accruedSeasonGames) p.add("roster.creditedSeasonGames is more than accruedSeasonGames");
+    }
+    {
+        GroupReader g(j, "waivers", p);
+        auto& w = r.waivers;
+        w.draftOrderThroughWeek = g.i("draftOrderThroughWeek", 0, 30);
+        w.claimPeriodHours = g.i("claimPeriodHours", 0, 240);
+        w.vestedVeteransExemptUntilDeadline = g.b("vestedVeteransExemptUntilDeadline");
+        w.terminationPayForVestedWeekOneRoster = g.b("terminationPayForVestedWeekOneRoster");
+        w.waivedInjuredRevertsToIr = g.b("waivedInjuredRevertsToIr");
     }
     {
         GroupReader g(j, "leagueAndCap", p);
         auto& l = r.leagueAndCap;
         l.capEnabled = g.b("capEnabled");
         l.capModel = g.s("capModel", {"full", "simple"}) == "simple" ? CapModel::Simple : CapModel::Full;
+        l.offseasonCapRule = g.s("offseasonCapRule", {"top51", "window"}) == "window" ? OffseasonCapRule::Window : OffseasonCapRule::Top51;
+        l.top51Count = g.i("top51Count", 1, 120);
         l.offseasonOverCapWindow = g.b("offseasonOverCapWindow");
         l.capComplianceDate = g.s("capComplianceDate", {});
         l.capAmount = g.ll("capAmount", 0, 10000000000LL);
         l.capGrowthPercent = g.d("capGrowthPercent", -50, 100);
         l.capFloorPercent = g.d("capFloorPercent", 0, 100);
+        {
+            g.see("capFloorBlockYears");
+            const Json b = g.json().value("capFloorBlockYears", Json());
+            if (!b.is_array() || b.empty()) p.add("leagueAndCap.capFloorBlockYears must be a list of block start years");
+            else
+                for (const auto& y : b) {
+                    if (!y.is_number_integer()) { p.add("leagueAndCap.capFloorBlockYears: years must be whole numbers"); continue; }
+                    if (!l.capFloorBlockYears.empty() && y.get<int>() <= l.capFloorBlockYears.back()) p.add("leagueAndCap.capFloorBlockYears must rise");
+                    l.capFloorBlockYears.push_back(y.get<int>());
+                }
+        }
+        l.leagueCashFloorPercent = g.d("leagueCashFloorPercent", 0, 100);
         l.capRollover = g.b("capRollover");
         l.rookieScale = g.b("rookieScale");
         l.franchiseTag = g.b("franchiseTag");
         l.transitionTag = g.b("transitionTag");
-        l.maxContractYears = g.i("maxContractYears", 1, 15);
+        l.maxContractYears = g.i("maxContractYears", 0, 15);
         l.rookieExtensionAfterYears = g.i("rookieExtensionAfterYears", 0, 10);
         l.contractCooldownWeeks = g.i("contractCooldownWeeks", 0, 104);
         l.tradeDeadlineWeek = g.i("tradeDeadlineWeek", 0, 30);
+        l.tradeFutureDrafts = g.i("tradeFutureDrafts", 1, 10);
+        l.noTradesFromDeadlineToNewLeagueYear = g.b("noTradesFromDeadlineToNewLeagueYear");
         l.waivers = g.b("waivers");
         l.preseasonGames = g.i("preseasonGames", 0, 8);
         l.seasonGames = g.i("seasonGames", 1, 30);
         l.playoffTeams = g.i("playoffTeams", 2, 40);
         l.playoffByes = g.i("playoffByes", 0, 20);
+        l.playoffReseed = g.b("playoffReseed");
+        l.divisionWinnersGuaranteedTopSeeds = g.b("divisionWinnersGuaranteedTopSeeds");
         if (l.tradeDeadlineWeek > l.seasonGames + 4) p.add("leagueAndCap.tradeDeadlineWeek is after the season ends");
+        if (l.offseasonOverCapWindow && l.offseasonCapRule == OffseasonCapRule::Top51) p.add("leagueAndCap.offseasonOverCapWindow needs offseasonCapRule \"window\"");
     }
     {
         GroupReader g(j, "sliders", p);
         auto& s = r.sliders;
         s.injuries = g.b("injuries");
-        s.injuryFrequency = g.d("injuryFrequency", 0, 5);
+        s.injuryRate = g.d("injuryRate", 0, 3);
+        s.penaltyRate = g.d("penaltyRate", 0, 3);
         s.fatigue = g.b("fatigue");
-        s.fatigueRate = g.d("fatigueRate", 0, 5);
+        s.fatigueRate = g.d("fatigueRate", 0, 3);
+        s.rustStrength = g.d("rustStrength", 0, 3);
+        s.officialErrorRate = g.d("officialErrorRate", 0, 1); // X2: can only be lowered from realistic
         s.weather = g.b("weather");
         s.developmentRandomness = g.d("developmentRandomness", 0, 5);
-        const Json& gp = g.json().value("gameplay", Json::object());
-        if (!g.json().contains("gameplay")) p.add("sliders.gameplay missing");
-        for (auto it = gp.begin(); it != gp.end(); ++it) {
-            SliderPair sp;
-            sp.user = it.value().value("user", -1);
-            sp.cpu = it.value().value("cpu", -1);
-            if (sp.user < 0 || sp.user > 100 || sp.cpu < 0 || sp.cpu > 100) p.add("sliders.gameplay." + it.key() + ": user and cpu must be 0–100");
-            s.gameplay[it.key()] = sp;
-        }
-        g.mark_all_seen();
     }
+    // groups only the sim reads: checked against the schema
+    if (schema.is_object())
+        for (auto it = schema.begin(); it != schema.end(); ++it) {
+            if (!j.contains(it.key())) { p.add("missing group '" + it.key() + "'"); continue; }
+            check_schema(j[it.key()], it.value(), it.key(), p);
+        }
+    for (const auto& m : check_penalty_model(r)) p.add(m);
     p.throw_if_any();
     return r;
 }
@@ -322,8 +420,38 @@ Rules load_rules(const DataDir& dir, const std::string& presetId, const Json& ov
 {
     Json j = dir.load_with_extends("rules/" + presetId + ".json");
     if (!overrides.is_null()) deep_merge(j, overrides);
-    return parse_rules(j, "rules preset '" + presetId + "'");
+    return parse_rules(j, "rules preset '" + presetId + "'", dir.load("rules/schema/settings.json"));
 }
+
+std::vector<std::string> check_penalty_model(const Rules& r)
+{
+    std::vector<std::string> out;
+    if (!r.raw.contains("penaltyEnforcement")) return out;
+    const Json& pe = r.raw["penaltyEnforcement"];
+    std::set<std::string> exc, lod;
+    for (const auto& x : pe.value("autoFirstDownExceptions", Json::array()))
+        if (x.is_string()) exc.insert(x.get<std::string>());
+    for (const auto& x : pe.value("lossOfDownFouls", Json::array()))
+        if (x.is_string()) lod.insert(x.get<std::string>());
+    for (const auto& k : exc)
+        if (!r.penalty(k)) out.push_back("penaltyEnforcement.autoFirstDownExceptions: unknown penalty '" + k + "'");
+    for (const auto& k : lod)
+        if (!r.penalty(k)) out.push_back("penaltyEnforcement.lossOfDownFouls: unknown penalty '" + k + "'");
+    const bool deflt = pe.value("autoFirstDownDefaultForDefence", true);
+    for (const auto& pr : r.penalties) {
+        if (pr.side == "defence" || pr.side == "either") {
+            const bool want = deflt && !exc.count(pr.key);
+            if (pr.autoFirstDown != want)
+                out.push_back("penalties." + pr.key + ".autoFirstDown should be " + (want ? "true" : "false") +
+                              " (defensive fouls give a first down unless listed in penaltyEnforcement.autoFirstDownExceptions)");
+        } else if (pr.autoFirstDown && pr.side == "offence") {
+            out.push_back("penalties." + pr.key + ": an offensive foul can't give an automatic first down");
+        }
+        if (pr.lossOfDown != (lod.count(pr.key) > 0)) out.push_back("penalties." + pr.key + ".lossOfDown should match penaltyEnforcement.lossOfDownFouls");
+    }
+    return out;
+}
+
 
 std::vector<std::string> rule_presets(const DataDir& dir)
 {

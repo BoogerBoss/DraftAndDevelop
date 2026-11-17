@@ -42,6 +42,16 @@
     { "tendency": "over_the_middle", "rating": "toughness",    "pivot": 70, "factor": 0.6, "groups": ["WR", "TE"] }
   ],
 
+  // Some ratings follow others: rating mean += (source - pivot) * factor, for the listed groups. A source
+  // "body:arm" is arm length in inches. Added with route squeeze and hand fighting (catch-up 6-7).
+  "ratingLinks": [
+    { "rating": "route_squeeze", "source": "press",       "pivot": 60, "factor": 0.35, "groups": ["CB", "S"] },
+    { "rating": "route_squeeze", "source": "strength",    "pivot": 60, "factor": 0.15, "groups": ["CB", "S"] },
+    { "rating": "route_squeeze", "source": "body:arm",    "pivot": 31.5, "factor": 2.0, "groups": ["CB", "S"] },
+    { "rating": "hand_fighting", "source": "release",     "pivot": 60, "factor": 0.35, "groups": ["WR", "TE"] },
+    { "rating": "hand_fighting", "source": "strength",    "pivot": 60, "factor": 0.2,  "groups": ["WR", "TE"] }
+  ],
+
   // Potential for veterans: room left to grow shrinks with age (points per year before the technical peak).
   "veteranGapPerYear": 2.2, "veteranGapSd": 2.0,
 

@@ -1,21 +1,47 @@
 {
-  // Player preferences (design Topic 2): what a player wants (direction 1) or avoids (direction -1),
-  // with an importance 1-20. Each player gets between min and max preferences. A preference's chance
-  // and importance rise with its driving trait (1-20), when it has one.
-  "perPlayer": [3, 5],
-  "preferences": [
-    { "key": "winning",         "label": "Winning team",          "directions": [1],     "trait": "competitiveness" },
-    { "key": "playing_time",    "label": "Playing time",          "directions": [1],     "trait": "ego" },
-    { "key": "money",           "label": "Money",                 "directions": [1],     "trait": "financial_ambition" },
-    { "key": "stay_put",        "label": "Staying with his team", "directions": [1],     "trait": "loyalty" },
-    { "key": "near_home",       "label": "Playing near home",     "directions": [1],     "trait": "loyalty" },
-    { "key": "big_market",      "label": "Big market",            "directions": [1, -1], "trait": "media" },
-    { "key": "warm_weather",    "label": "Warm weather",          "directions": [1, -1] },
-    { "key": "low_tax",         "label": "Low income tax",        "directions": [1],     "trait": "financial_ambition" },
-    { "key": "scheme_fit",      "label": "Scheme fit",            "directions": [1],     "trait": "coachability" },
-    { "key": "coach_stability", "label": "Stable coaching staff", "directions": [1],     "trait": "professionalism" },
-    { "key": "contract_length", "label": "Long contract",         "directions": [1, -1], "trait": "financial_ambition" },
-    { "key": "europe",          "label": "Playing in Europe",     "directions": [1, -1] },
-    { "key": "dome",            "label": "Indoor stadium",        "directions": [1, -1] }
+  // Preferences (design Topic 5 S1-S2, final list; catch-up item 9). Every player has the whole player
+  // list and every coach the whole coach list, each rated 1-20 for importance. A preference with two
+  // directions also says which way he leans (climate: warm or cold). Most are low; 2-4 matter a lot,
+  // so each person has a clear profile. A preference's chance of being one of the big ones rises with
+  // its driving personality trait (1-20), when it has one. Importance drifts slowly with age.
+  // Fogged: revealed by scouting and conversations. "onlyInternational": only matters for players born
+  // outside the league's home country (others get importance 1).
+  "players": [
+    { "key": "winning",          "label": "Winning",              "low": "Doesn't care",          "high": "Contender now",       "directions": [1],     "trait": "competitiveness" },
+    { "key": "playing_time",     "label": "Playing time / role",  "low": "Happy in any role",     "high": "Must play",           "directions": [1],     "trait": "ego" },
+    { "key": "money",            "label": "Money",                "low": "The right fit",         "high": "Top dollar",          "directions": [1],     "trait": "financial_ambition" },
+    { "key": "contract_length",  "label": "Contract length",      "dirLabels": { "1": "Security (long deal)", "-1": "Short \"prove it\" deal" }, "directions": [1, -1] },
+    { "key": "hometown",         "label": "Hometown",             "low": "Anywhere",              "high": "Near home",           "directions": [1],     "trait": "loyalty" },
+    { "key": "loyalty",          "label": "Loyalty to his original team", "low": "No ties",       "high": "Wants to stay",       "directions": [1],     "trait": "loyalty" },
+    { "key": "climate",          "label": "Climate",              "dirLabels": { "1": "Warm", "-1": "Cold" },                     "directions": [1, -1] },
+    { "key": "market",           "label": "Market",               "dirLabels": { "1": "Big stage", "-1": "Quiet town" },          "directions": [1, -1], "trait": "media" },
+    { "key": "scheme_fit",       "label": "Scheme fit",           "low": "Plays any scheme",      "high": "Needs his scheme",    "directions": [1],     "trait": "coachability" },
+    { "key": "home_country",     "label": "Home country",         "low": "Anywhere",              "high": "Near home country",   "directions": [1],     "onlyInternational": true },
+    { "key": "taxes",            "label": "Taxes / take-home pay", "low": "Doesn't mind",         "high": "Low-tax city",        "directions": [1],     "trait": "financial_ambition" },
+    { "key": "coaching_style",   "label": "Coaching style",       "dirLabels": { "1": "Player's coach", "-1": "Disciplinarian" }, "directions": [1, -1] },
+    { "key": "friends",          "label": "Playing with friends", "low": "Doesn't matter",        "high": "College teammates, countrymen", "directions": [1] }
+  ],
+  "coaches": [
+    { "key": "winning",          "label": "Winning",              "low": "Doesn't care",          "high": "Contender now",       "directions": [1] },
+    { "key": "money",            "label": "Money",                "low": "The right fit",         "high": "Top dollar",          "directions": [1] },
+    { "key": "job_security",     "label": "Job security",         "low": "Takes risks",           "high": "Long contract",       "directions": [1] },
+    { "key": "control",          "label": "Control (say in roster moves)", "low": "Coaches only", "high": "Wants a say",         "directions": [1] },
+    { "key": "scheme_freedom",   "label": "Scheme freedom",       "low": "Runs what he's told",   "high": "His own scheme",      "directions": [1] },
+    { "key": "market",           "label": "Market",               "dirLabels": { "1": "Big stage", "-1": "Quiet town" },          "directions": [1, -1] },
+    { "key": "climate",          "label": "Climate",              "dirLabels": { "1": "Warm", "-1": "Cold" },                     "directions": [1, -1] },
+    { "key": "hometown",         "label": "Hometown",             "low": "Anywhere",              "high": "Near home",           "directions": [1] }
+  ],
+  "generation": {
+    "bigOnes": [2, 4],           // how many preferences matter a lot
+    "bigMean": 16, "bigSd": 2.2, // importance of the big ones
+    "lowMean": 5, "lowSd": 2.5,  // importance of the rest
+    "traitPull": 0.25            // chance weight +/- per trait point away from 10.5
+  },
+  // Importance drifts with age, per year past fromAge (fractions accumulate; the shown value rounds).
+  "drift": [
+    { "key": "winning",      "perYear": 0.6,  "fromAge": 28 },
+    { "key": "money",        "perYear": -0.3, "fromAge": 27 },
+    { "key": "playing_time", "perYear": -0.3, "fromAge": 29 },
+    { "key": "loyalty",      "perYear": 0.3,  "fromAge": 29 }
   ]
 }

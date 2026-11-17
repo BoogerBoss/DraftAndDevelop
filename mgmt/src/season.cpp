@@ -49,10 +49,10 @@ int poisson(Rng& rng, double lambda)
     return k - 1;
 }
 
-int team_points(const PlaceholderModel& m, double expected, Rng& rng)
+int team_points(const PlaceholderModel& m, double expected, Rng& rng, int& tds)
 {
     expected = std::max(3.0, expected);
-    const int tds = poisson(rng, expected * m.touchdownShare / 7.0);
+    tds = poisson(rng, expected * m.touchdownShare / 7.0);
     const int fgs = poisson(rng, expected * (1.0 - m.touchdownShare) / 3.0);
     int pts = 3 * fgs;
     for (int i = 0; i < tds; ++i) {
@@ -78,8 +78,11 @@ std::vector<GameResult> play_week(const League& L, const PlaceholderModel& m, co
     for (const auto& g : s.games) {
         if (g.week != week) continue;
         Rng r = game_rng(seed, s.season, g.id);
-        const auto [hs, as] = placeholder_score(L, m, strength, g.home, g.away, g.neutral, L.rules.overtime.tiesAllowedRegularSeason, r);
-        out.push_back({g.id, g.week, g.home, g.away, hs, as});
+        const ScoreLine sc = placeholder_score(L, m, strength, g.home, g.away, g.neutral, L.rules.overtime.tiesAllowedRegularSeason, r);
+        GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
+        res.homeTd = sc.homeTd;
+        res.awayTd = sc.awayTd;
+        out.push_back(res);
     }
     return out;
 }
@@ -89,29 +92,33 @@ Bracket play_bracket(const League& L, const PlaceholderModel& m, const Standings
 {
     return run_playoffs(L, st, season, [&](const std::string& h, const std::string& a, bool neutral) {
         Rng r = game_rng(seed, season, "playoff/" + h + "-" + a);
-        return placeholder_score(L, m, strength, h, a, neutral, false, r);
+        const ScoreLine sc = placeholder_score(L, m, strength, h, a, neutral, false, r);
+        return std::pair<int, int>{sc.home, sc.away};
     });
 }
 
 } // namespace
 
-std::pair<int, int> placeholder_score(const League& L, const PlaceholderModel& m, const std::map<std::string, double>& strength,
-                                      const std::string& home, const std::string& away, bool neutral, bool allowTie, Rng& rng)
+ScoreLine placeholder_score(const League& L, const PlaceholderModel& m, const std::map<std::string, double>& strength,
+                            const std::string& home, const std::string& away, bool neutral, bool allowTie, Rng& rng)
 {
     auto str = [&](const std::string& t) { auto it = strength.find(t); return it == strength.end() ? 0.0 : it->second; };
     const double edge = home_edge_points(L, m, home, away, neutral);
     const double diff = (str(home) - str(away)) * m.pointsPerStrength + edge;
-    int hs = team_points(m, m.meanPoints + diff / 2.0, rng);
-    int as = team_points(m, m.meanPoints - diff / 2.0, rng);
-    if (hs == as && rng.chance(m.overtimeChance)) {
+    ScoreLine sc;
+    sc.home = team_points(m, m.meanPoints + diff / 2.0, rng, sc.homeTd);
+    sc.away = team_points(m, m.meanPoints - diff / 2.0, rng, sc.awayTd);
+    if (sc.home == sc.away && rng.chance(m.overtimeChance)) {
         if (!(allowTie && rng.chance(m.overtimeTieChance))) {
             const double pHome = 1.0 / (1.0 + std::exp(-diff / 7.0));
             const int add = rng.chance(0.75) ? 3 : 6;
-            (rng.chance(pHome) ? hs : as) += add;
+            const bool homeScores = rng.chance(pHome);
+            (homeScores ? sc.home : sc.away) += add;
+            if (add == 6) (homeScores ? sc.homeTd : sc.awayTd) += 1;
         }
     }
-    if (hs == as && !allowTie) (rng.chance(0.5) ? hs : as) += 3;
-    return {hs, as};
+    if (sc.home == sc.away && !allowTie) (rng.chance(0.5) ? sc.home : sc.away) += 3;
+    return sc;
 }
 
 std::map<std::string, double> placeholder_strengths(const League& L, const PlaceholderModel& m, Rng& rngIn)

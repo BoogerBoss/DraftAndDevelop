@@ -242,3 +242,23 @@ downloads doctest and raylib itself.)
 - Default-seed reports committed: Markdown / CSV + `index.html`; `docs/reports/.gitignore` keeps the
   JSON and screenshots out (size rule).
 - Tests: 80 doctest cases, 6 CTest checks, all pass; full tree builds; sim tests untouched and green.
+
+### MG15 — Catch-up (2026-11-17) ✅
+Applied `docs/handoffs/topics-1-2-catch-up.md` (all 13 items). Main's design and research docs were
+copied into this branch (docs only) so the branch builds from the same text.
+- **Rules data:** separate division (12 steps) and wild-card (11 steps) procedures incl. combined
+  points rankings and net touchdowns (placeholder results now count TDs); challenges (third after one
+  success in Modern pro, max 3, a lost challenge costs a timeout); offseason cap rule `top51` (window =
+  option); roster numbers (48 / 47 actives, emergency QB, 90-man offseason, PS 10+6+1 intl, 4 protected
+  all season, 2 elevations, IR 4 games / 8+2 returns / 21-day window, PUP / NFI, accrued 6 / credited 3 /
+  vested 4); waiver rules; cap figures (B1: $325M, 90 % cash floor in blocks, 95 % league); trades 3
+  drafts out; seeding settings (reseed / division winners first) now rules. **2026 rulebook additions**
+  as sim-only groups checked against `data/rules/schema/settings.json`; a 65-foul catalogue checked
+  against the Rule 14 enforcement model (exactly 7 loss-of-down fouls). League sliders per Topic 8 X2.
+- **Topic 2:** ratings `route_squeeze` and `hand_fighting` (79 ratings; generated from press / release
+  via `ratingLinks`); aggression text redefined (impulsive vs patient; no penalty link existed); full
+  preference lists (13 player, 8 coach), 2–4 big ones, drift with age; staff ratings still 24.
+- **Lore:** Cascade League → Timberline League; name blocklist grown + famous surname-at-position rule.
+- Export schema **v2** (compact preferences; JSON 14.6 MB). Reports and viewer regenerated.
+- Tests: 90 doctest cases, 6 CTest checks, all pass.
+- Next: MG15R review pack (`docs/handoffs/topics-1-2-review.md`).

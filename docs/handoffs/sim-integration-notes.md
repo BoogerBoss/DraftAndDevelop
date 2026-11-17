@@ -18,17 +18,25 @@ copy keeps the sim dependency-free). Fields the sim needs, by group:
 | `scoring` | points per score, `twoPointYardLine`, `defensiveReturnOfTry`, `defensiveReturnPoints` | Scoring |
 | `downsAndField` | `downs`, `yardsToGain`, touchback spots, `spotOfFoul`, **`hashMarkWidthFeet`** (field geometry: ball spot after a play out of the hashes), `fieldLengthYards`, `endZoneYards`, `fieldWidthYards` | Field and downs — **stage 1** |
 | `catchAndPassing` | `feetInBounds` (1 or 2), **`downByContactRequired`** (stage 1), grounding strictness, PI spot foul / cap, illegal contact distance | Catch and tackle rules |
-| `penalties[]` | per penalty `enabled`, `frequency`, `yards`, `autoFirstDown`, `lossOfDown` | Penalty model (later) |
+| `penalties{}` | the foul catalogue (~65 fouls, our own names): per foul `enabled`, `frequency`, `yards`, `side`, `phase`, `spot` (enforcement), `autoFirstDown`, `lossOfDown`, `personalFoul`, `ejection` | Penalty model (later) |
+| `penaltyEnforcement` | Rule 14 model: auto first down default + exceptions, the 7 loss-of-down fouls, three-and-one, multiple / double fouls, carry to try / kickoff, half the distance | Penalty enforcement |
+| `clock` | 2026 clock triggers: runoff from the two-minute warning, play-clock reset table, out-of-bounds restart windows, restart after fouls, kickoff clock start, FG max 5 s, injury after the two-minute warning, untimed down, switch ends, substitution hold | Game clock (end-game management) |
+| `overtimeDetail`, `coinToss` | hard cap, OT timeouts / two-minute warning, chance to possess on kicking plays only, playoff periods; toss choices incl. defer | Overtime, toss |
+| `kickDetail` | modern kickoff touchback spots (35 / 20 / 25 from the kick spot), landing zone, set-up counts, fair catch on kickoffs (on: dead at the spot), onside alignment and when it is allowed, safety kick, gunners, first touching, blocked kicks | Kicks |
+| `scoringDetail`, `fieldDetail`, `passingDetail` | 1-point safety on a try, try fouls; impetus, momentum exception, fumble rule (two-minute / 4th down / tries), out-of-bounds spot; catch order, throwing motion, ineligible downfield 1 yd, illegal contact only while the QB holds the ball in the pocket | Rules the sim must resolve |
+| `safetyDetail`, `officiating` | defenseless players, two-foul ejection categories, league-office ejections; official error rates per play (missed / phantom fouls, bad spots) | Ejections, officiating (the error-rate slider only lowers them) |
+| `replayDetail` | clear-and-obvious standard, booth scope, replay assist list, not reviewable, reversal outcomes | Replay |
+| `roster.jerseyRanges` | 2026 number ranges by position; eligible numbers | Who may report eligible |
 | `playerSafety` | roughing strictness, helmet contact, targeting ejections | Penalty model (later) |
-| `replay` | challenges, booth review | Presentation / game flow |
-| `roster` | `gameDayActives`, `emergencyThirdQuarterback` | Who can play |
-| `sliders` | `injuries`, `injuryFrequency`, `fatigue`, `fatigueRate`, `weather`, `gameplay[skill].user/cpu` | Realism sliders — kept apart from rules |
+| `replay` | challenges per game, `extraChallengeAfterSuccesses` (Classic 2, Modern 1), `maxChallenges` 3, a lost challenge costs a timeout, booth review | Presentation / game flow |
+| `roster` | `gameDayActives` 48 (`gameDayActivesWithoutEightOffensiveLinemen` 47), `emergencyThirdQuarterback`, `elevationsPerGame` | Who can play |
+| `sliders` | league sliders (Topic 8 X2): `injuryRate`, `penaltyRate`, `fatigueRate`, `rustStrength` (0–3, 1 = realistic), `officialErrorRate` (0–1: can only be lowered), `injuries`, `fatigue`, `weather` on/off. The old per-skill user/cpu gameplay sliders were removed (Topic 8 X1: on-field difficulty is the opponent AI level) | Realism sliders — kept apart from rules |
 
 Today the sim hard-codes several of these (field size, 4 downs, 10 yards, hash marks). Replacing those
 constants with `GameRules` fields is the integration step.
 
 ## 2. Ratings (`mgmt/include/footballmgmt/player.h`, definitions in `data/players/`)
-The full model: body (height, weight, arm, hand), **77 visible ratings 0–99** in 10 groups
+The full model: body (height, weight, arm, hand), **79 visible ratings 0–99** in 10 groups
 (`data/players/ratings.json`), composites (juke = average of spin, dead leg, jump cut, hurdle, stop and
 go; pass block; run block), **11 hidden ratings 1–99**, **15 tendencies 0–99**, proficiency per role
 1–100. The sim reads **true** values (`fmgmt::Player::ratings`, `hidden`, `tendencies`, `body`) —
@@ -54,10 +62,10 @@ How the sim's current per-drill structs map onto the full model:
 | `LinemanRatings.discipline` | 99 − hidden `penalty_proneness` (holding when beaten); `dirtiness` picks the kind of foul |
 | `LinemanRatings.weight` / `SkillRatings.weight` / `QbRatings.weight` | `body.weightLb` × 0.4536 (kg) |
 | `SkillRatings.speed` | `speed`, `acceleration` |
-| `SkillRatings.route_running` | `short_routes` / `medium_routes` / `deep_routes` by route depth; `release` against press |
+| `SkillRatings.route_running` | `short_routes` / `medium_routes` / `deep_routes` by route depth; `release` against press; **`hand_fighting`** against downfield contact (counters route squeeze) |
 | `SkillRatings.hands` | `catching`; contested: `catch_in_traffic`; off-target: `spectacular_catch` |
 | `SkillRatings.awareness` | receivers `finding_space` (zone) + `anticipation`; defenders `play_recognition` |
-| `SkillRatings.ball_skills` | receivers `ball_tracking`, `spectacular_catch`; defenders `interceptions`, `pass_breakups`; coverage itself: `man_coverage`, `zone_coverage`, `press`, `coverage_footwork`, `flip_hips` |
+| `SkillRatings.ball_skills` | receivers `ball_tracking`, `spectacular_catch`; defenders `interceptions`, `pass_breakups`; coverage itself: `man_coverage`, `zone_coverage`, `press`, `coverage_footwork`, `flip_hips`, **`route_squeeze`** (downfield contact; while the CB wins, the receiver's top speed is capped — see `docs/handoffs/sim-note-downfield-contact.md`) |
 | `SkillRatings.elusiveness / break_tackle / ball_security / tackling / hit_power` | as the carrier / tackler rows |
 | `QbRatings.arm` | `arm_strength`; `release_speed` for the time to throw |
 | `QbRatings.accuracy` | `short_accuracy` / `medium_accuracy` / `deep_accuracy` by throw depth, `throw_on_run` when moving, `throw_under_pressure` when hit |

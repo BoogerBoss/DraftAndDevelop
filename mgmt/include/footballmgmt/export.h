@@ -14,7 +14,7 @@ namespace fmgmt {
 // is the only place truth and fog sit side by side: players.json / staff.json hold the truth,
 // knowledge/<team>.json only what that team believes.
 
-constexpr int kSchemaVersion = 1;
+constexpr int kSchemaVersion = 2; // 2: compact preferences + preferenceDefs (MG15)
 
 // Everything one report run produces, in one place (built by build_league_report).
 struct LeagueReport {

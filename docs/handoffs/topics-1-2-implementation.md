@@ -18,7 +18,9 @@ results, and the inference log. Make those three things clear and readable.
 3. The pass 1 decision tables of the same docs.
 4. `docs/HANDOFF.md` (architecture, stages, working agreement) and `CLAUDE.md` (rules, commands).
 Later sections override earlier ones; where two docs disagree, follow the more recent decision and log
-it. Cross-topic references (Topics 3–8) are context only — don't build them.
+it. Cross-topic references (Topics 3–8) are context only — don't build them. The pro rules review
+(`docs/research/pro-rules-review.md`) is already folded into the design docs; use it only for background.
+The final **preference list** for players and coaches is in Topic 5 pass 3 (S1–S2): model those fields.
 
 ## 3. Scope
 
@@ -27,8 +29,8 @@ it. Cross-topic references (Topics 3–8) are context only — don't build them.
   validation); cities (climate, altitude, time zone, lat/long for travel, country, market size, tax
   level), the **default 32 teams** (names, colours, stadiums with roof / surface / capacity, founding
   year, identity line, rival), the 2 × 4 × 4 alignment; **schedule generator** (pro rotation formula,
-  16 games + bye, no back-to-back transatlantic trips); **standings, pro-style tiebreakers, 12-team
-  playoff bracket** (top 2 seeds bye, neutral-site World Championship); **calendar / phases state
+  16 games + bye, no back-to-back transatlantic trips); **standings, pro-style tiebreakers (separate division and wild-card procedures, per
+  the pro rules review), 12-team playoff bracket** (top 2 seeds bye, neutral-site World Championship); **calendar / phases state
   machine** with "sim to next decision"; **travel tiers** (data); a **season runner** that plays a
   full season + playoffs using **placeholder game results** (seeded, driven by team strength) until
   the real 11v11 sim exists. The 8-team stage-4 league must be just another configuration.
@@ -96,7 +98,7 @@ it. Cross-topic references (Topics 3–8) are context only — don't build them.
 | MG2 | Rules data | `Rules` object; Classic pro + Modern pro presets as data; validation tests; `sim-integration-notes.md` started |
 | MG3 | League data | Cities, 32 teams, stadiums, alignment, travel tiers, market / tax data load and validate; 8-team config works |
 | MG4 | Schedule | Rotation-formula generator; tests: 16 games, division twice, one bye, no back-to-back transatlantic, balanced fallback for odd sizes |
-| MG5 | Standings and playoffs | Tiebreaker chain as data; 12-team bracket with 2 byes; tests incl. multi-way ties |
+| MG5 | Standings and playoffs | Division and wild-card tiebreaker procedures as data (Topic 1 T5); 12-team bracket with 2 byes; tests incl. multi-way ties |
 | MG6 | Calendar | Year phases as a state machine; sim to next decision; tests |
 | MG7 | Season runner | Full season + playoffs with placeholder results; deterministic; report written |
 | MG8 | Player model | All rating groups, hidden ratings, tendencies, proficiency, roles, archetype derivation, personality, preferences, 6 ages, development archetype, prospect type; tests |
@@ -105,16 +107,14 @@ it. Cross-topic references (Topics 3–8) are context only — don't build them.
 | MG11 | Fog and scouting | % scouted, bands, letter grades + confidence, pro bands + "???", narrowing verdicts, potential minimum width, scout notes, two boards, practice reports; tests that the fog never touches true ratings |
 | MG12 | Staff | 24 ratings, role map, generator, scouting assignments driving reports; tests |
 | MG13 | League generator + reports | One command builds a full league and writes all reports to `docs/reports/`, plus the JSON export (section 10, steps V1–V2) with schema doc and determinism test |
-| MG14 | Report viewer on real data | `docs/reports/index.html` (built from the real export) opens offline and shows every view in section 10 incl. the true-vs-fog overlay for any team; automated check passes; screenshots of each view in `docs/reports/screenshots/` |
+| MG14 | Report viewer | `docs/reports/index.html` opens offline and shows every view in section 10 incl. the true-vs-fog overlay for any team; automated check passes; screenshots of each view in `docs/reports/screenshots/` |
 
 If a milestone gets stuck (tests won't pass after a real effort), log it in the progress log with
 what's failing, make the smallest safe choice, and move on. Don't silently skip.
 
 ## 6. Git
 - Work in a **separate git worktree on branch `mgmt/topics-1-2`** so you never touch the other
-  session's uncommitted files in the main working tree. **The branch and worktree already exist** at
-  `E:\football\.claude\worktrees\topics-1-2` (ignored locally through `.git/info/exclude`) — reuse
-  them; don't create a second branch.
+  session's uncommitted files in the main working tree.
 - **Rob authorises commits for this run:** commit at the end of each milestone on that branch
   (message style: `MGn: <what>`, ending with the Co-Authored-By line from the session). **Never push,
   never merge into `main`, never rewrite history.** Merging is Rob's call.
@@ -140,44 +140,9 @@ double-click on `docs/reports/index.html`, and which view to look at first), wha
 `docs/reports/`, the top 10 inferences he should review, and known gaps.
 
 ## 10. Report viewer — implementation steps
-Do V1–V2 in MG13 and V8 plus the real-data review in MG14. Log every choice (sizes, colours, which teams get full fog) in
+Do V1–V2 in MG13 and V3–V8 in MG14. Log every choice (sizes, colours, which teams get full fog) in
 the inference log.
 
-**Already done before this run (2026-11-16, commits on `mgmt/topics-1-2`): the whole viewer works
-on sample data. Steps V3–V7 are finished, V1, V2 and V8 are partly done. Build on it; don't redo it.**
-
-| Piece | Status |
-|---|---|
-| `docs/reports/json/SCHEMA.md` | **The JSON contract. The C++ export must match it exactly.** |
-| `tools/league/viewer/sample/make_sample.py` | Sample JSON in the contract shape (`"sample": true`), `--config default-32` or `stage4-8`. Placeholder numbers, not the model; its schedule deliberately ignores the rotation formula and the transatlantic rule. |
-| `tools/league/viewer/check_contract.py` | Checks any JSON folder against the contract (ids, ranges, 15 tendencies / 9 traits / 24 staff ratings, no truth fields in fog files, potential-band minimum width, no verdict under 25 %, `--determinism` for the sample). |
-| `template.html`, `viewer.css`, `viewer.js`, `charts.js` | V3 shell (header with league date, hash-routed tabs, light / dark / auto, sortable `UI.table`, `#status`), V4 chart helpers and the Chart kit tab. |
-| `tools/league/viewer/views.js` | **V5 done:** all nine views from the table below, working on both the 32- and 8-team sample. |
-| V6 | Done (`#status` `data-ok`, set per view, `window.onerror`). |
-| `tools/league/viewer/check_viewer.py` | **V7 done:** no external references, every data block parses, each tab renders `data-ok="1"` in headless Edge, one screenshot per tab (`--shots`). |
-| `tools/league/viewer/build_viewer.py` | Inlines template + CSS + JS (`charts.js`, `viewer.js`, `views.js`) + every JSON into one `index.html`. |
-
-**What this run still owns:**
-1. **V1** — the C++ export in `tools/league` writing `docs/reports/json/` exactly to SCHEMA.md, from
-   the real `mgmt/` model. Where the real model has fields the contract lacks, add them (keys may be
-   added, never renamed) and update SCHEMA.md.
-2. **V2** — doctest: same seed → byte-identical JSON; exporting knowledge never changes the true
-   model (hash before / after). Register `check_contract.py <json dir>` as a CTest test (Python found →
-   test; otherwise document the command).
-3. **V8** — report-tool options `league --out docs/reports --seed N [--config default-32|stage4-8]
-   [--fog-teams 3] [--no-viewer]`; the tool runs `build_viewer.py` (or does the same three marker
-   replacements in C++; log which) and both configs must pass `check_viewer.py`. Register
-   `check_viewer.py docs/reports/index.html` as a CTest test (skips if Edge is missing).
-4. **Review on real data.** Open every tab with the real export, fix what the sample hid, and look
-   at what the checks now say (the Schedule tab checks division-twice, one bye and no back-to-back
-   transatlantic trips; the Development tab shows the stat-sanity table).
-5. **Letter scale.** The Fog tab compares a scout's letter with the true value using a scale that is
-   currently a constant in `views.js` (F below 40, then one step per 5 points). Export the real scale
-   in the contract (e.g. `players.json` → `letterScale`) and read it from there.
-6. Commit the default-seed reports, as V8 below says.
-
-The header shows the **league date** (season and phase), never the wall-clock date, so output stays
-byte-identical for a seed.
 **V1 — JSON export (C++, in `tools/league`).**
 - Use the same JSON library chosen for data loading (e.g. nlohmann/json via FetchContent).
 - Write to `docs/reports/json/`, each file with `"schemaVersion": 1`, the seed and the league config:
@@ -212,10 +177,10 @@ tool writes `index.html` by inlining CSS, JS and each JSON as
 `<script type="application/json" id="data-…">` (browsers block `fetch()` from `file://`, so data
 must be embedded). Tabs with URL hashes (`#league`, `#schedule`, `#season`, `#team`, `#player`,
 `#draft`, `#fog`, `#development`, `#staff`) so each view can be opened and screenshotted directly. A
-header shows seed, config, league date and schema version. Light and dark colour themes; tables
+header shows seed, config, generation date and schema version. Light and dark colour themes; tables
 sortable by clicking headers.
 
-**V4 — Chart helpers** in `charts.js`: `bar`, `histogram`, `line` (multi-series), `band` (range bar
+**V4 — Chart helpers** in `viewer.js`: `bar`, `histogram`, `line` (multi-series), `band` (range bar
 with a marker), `heatGrid`, `mapPoints` — each returns an SVG element, with axis labels and hover
 titles. No library.
 

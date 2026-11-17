@@ -117,8 +117,8 @@ OJson player_json(const LeagueReport& r, const Player& p)
     OJson pers = OJson::object();
     for (std::size_t i = 0; i < d.traits.size(); ++i) pers[d.traits[i].key] = p.personality[i];
     j["personality"] = pers;
-    OJson prefs = OJson::array();
-    for (const auto& pr : p.preferences) prefs.push_back({{"key", pr.key}, {"direction", pr.direction}, {"importance", pr.importance}});
+    OJson prefs = OJson::object(); // key -> importance (1-20) x direction (sign); see preferenceDefs
+    for (const auto& pr : p.preferences) prefs[pr.key] = pr.importance * pr.direction;
     j["preferences"] = prefs;
     OJson ages = OJson::object();
     for (int a = 0; a < 3; ++a) ages[to_string(static_cast<Area>(a))] = {{"peak", p.ages[static_cast<std::size_t>(a)].peak}, {"end", p.ages[static_cast<std::size_t>(a)].end}};
@@ -316,6 +316,17 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         OJson ls = OJson::array();
         for (const auto& [grade, min] : r.fog.letterScale) ls.push_back({{"grade", grade}, {"min", min}});
         j["letterScale"] = ls;
+        auto pdefs = [](const std::vector<PreferenceDef>& v) {
+            OJson a = OJson::array();
+            for (const auto& x : v) {
+                OJson dl = OJson::object();
+                for (const auto& [dir, lab] : x.dirLabels) dl[std::to_string(dir)] = lab;
+                a.push_back({{"key", x.key}, {"label", x.label}, {"low", x.low}, {"high", x.high}, {"dirLabels", dl}, {"twoWay", x.directions.size() > 1}});
+            }
+            return a;
+        };
+        j["preferenceDefs"] = {{"players", pdefs(d.preferences)}, {"coaches", pdefs(d.coachPreferences)},
+                               {"note", "preferences: key -> importance 1-20; a negative value means the second direction (dirLabels \"-1\")"}};
         OJson ps = OJson::array();
         std::vector<const Player*> sorted;
         for (const auto& p : r.state.players) sorted.push_back(&p);
@@ -421,10 +432,12 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
             for (std::size_t i = 0; i < d.traits.size(); ++i) pers[d.traits[i].key] = s.personality[i];
             std::string bias;
             for (const auto& b : s.biases) bias += (bias.empty() ? "" : " + ") + b;
+            OJson sprefs = OJson::object();
+            for (const auto& pr : s.preferences) sprefs[pr.key] = pr.importance * pr.direction;
             staff.push_back({{"id", s.id}, {"name", s.name()}, {"teamId", s.teamId}, {"role", s.role}, {"age", s.age}, {"ratings", ratings},
                              {"roleFit", fit}, {"personality", pers}, {"ages", {{"peak", s.ages.peak}, {"end", s.ages.end}}}, {"scoutGrade", s.scoutGrade},
                              {"positionExpertise", s.expertise}, {"bias", nullable(bias)}, {"biases", s.biases}, {"potential", s.potential},
-                             {"side", nullable(s.side)}, {"personalityArchetype", derive_personality(d, s.personality)}});
+                             {"side", nullable(s.side)}, {"personalityArchetype", derive_personality(d, s.personality)}, {"preferences", sprefs}});
         }
         j["staff"] = staff;
         OJson as = OJson::array();

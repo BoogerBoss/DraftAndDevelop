@@ -3,7 +3,7 @@
 _Status: **Scoped** (pass 3 done 2026-11-16; pass 2 done 2026-11-16) — pass 1 done 2026-11-15; pass 2: 1a (re-review, open questions,
 cities, College preset) and 1b (FLA, set history, default-32 names, colours, alignment, history,
 stadiums) done; alternate-city teams deferred. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4 (rules as data: stage 1).
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#1-league-and-world--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#1-league-and-world--scoped)._
 
 ## Principles
 - **Everything structural is data.** Team count, alignment, schedule length, playoff size, rules and
@@ -82,21 +82,23 @@ Detail in Topic 8.
 One `Rules` data set per league. It ships with **presets**: *Classic pro* = default, *Modern pro*, *Custom*, and
 *College* (**nice to have**, see [below](#college-preset-nice-to-have)). It's editable at setup (#25), in Commissioner / God Mode (Topic 8), and later through the
 competition committee (#21). Exact values and defaults are decided when each system is built. The list is
-the minimum to support, not a cap.
+the minimum to support, not a cap. **Pro rules review (2026-11-16): every "Missing" rule in
+[research/pro-rules-review.md](../research/pro-rules-review.md) section B is added as a rule setting with the pro value as default. 2026 rulebook check (2026-11-17): the rules
+found in [research/rulebook-2026-check.md](../research/rulebook-2026-check.md) are added below the same way.**
 
 | Group | Settings |
 |---|---|
-| **Game timing** | Quarter length; accelerated clock (runoff between plays); play clock (40/25); two-minute warning on/off; timeouts per half; clock stops on first down (on/off); 10-second runoff rule |
-| **Overtime** | Format (sudden death / modified first-possession / both teams possess / alternating college-style); OT length; ties allowed in regular season; playoff OT format separate |
-| **Kickoffs and kicking** | Kickoff spot; touchback spot; kickoff style (classic / modern set-up alignment); onside kick rules (incl. alternative 4th-and-long play option); fair-catch-for-touchback on/off; PAT distance; missed-FG spot |
-| **Scoring** | Points for TD / FG / safety / PAT / 2-pt; 2-pt spot; defensive return of PAT / 2-pt on/off |
-| **Downs and field** | Number of downs; yards to gain; touchback spots (punt, turnover); spot of foul rules; **hash-mark width** (pro narrow / college wide — changes field geometry, so the sim reads it) |
-| **Catch and passing rules** | Feet in bounds (1 or 2); **down by contact required** (pro) vs down when a knee touches (college); intentional-grounding strictness; pass interference as spot foul or fixed yardage; illegal contact distance |
-| **Penalties** | Each penalty on/off, with frequency, yardage and automatic-first-down settings (offside, false start, holding, PI, facemask, roughing the passer, unnecessary roughness, horse collar, illegal block, kick catch interference, delay of game, etc.) |
-| **Player safety** | Roughing-the-passer strictness; helmet-contact / targeting rules with ejections on/off |
-| **Replay and challenges** | Coach challenges per game; extra challenge on two successes; booth review (last 2 min / scoring plays / turnovers) on/off |
-| **Roster rules** | Roster size (53); game-day actives; practice squad size + veterans allowed; IR rules (min. games, number of return designations); emergency 3rd QB rule |
-| **League and cap** | Cap on/off; **cap model (full pro-style / simple: salary = cap hit)**; **offseason over-cap window + compliance date**; cap amount, growth and floor; rollover; rookie scale on/off; tags (franchise / transition) on/off; max contract length; trade deadline week; waiver rules; preseason games count; season length; playoff size and byes |
+| **Game timing** | Quarter length; accelerated clock (runoff between plays); play clock (40/25) **with the reset table (30 after a runoff, 40 after a reversal / defensive time-saving foul, minimum 10)**; two-minute warning on/off (**at the end of the last down snapped before 2:00**); timeouts per half; clock stops on first down (on/off); **clock start/stop triggers as data** (out-of-bounds windows and change-of-possession restart, restart on snap after fouls in protected windows and after offensive pre-snap fouls in Q4/OT, stop after free kicks and changes of possession, kickoff clock starts on legal touch, FG max 5 s); 10-second runoff rule (**from the two-minute warning**; list of time-saving acts; replay-reversal and illegal-substitution runoffs; defensive foul in the last 40 s ends the half); **injury timeout after the two-minute warning** (own timeout charged first, exemptions); untimed down (offence's option; several in a row possible); **switch ends after Q1 / Q3**; **defensive substitution hold before the two-minute warning** |
+| **Overtime** | Format (sudden death / modified first-possession / both teams possess / alternating college-style); OT length; ties allowed in regular season (**hard cap: game can end tied mid-drive**); playoff OT format separate (**drive carries into the next period; loser of the toss chooses at period 3 unless the winner deferred; fresh toss after period 4**); **OT timeouts (regular 2 / playoff 3 per two-period half) and OT two-minute warning**; **chance to possess counts only on kicking plays**; **a turnover after the first team scored plays out** |
+| **Kickoffs and kicking** | Kickoff spot; **touchback spots: in-air / goalpost → 35, bounce-in → 20, short or out of bounds = 25 yards from the kick spot (30 on a safety kick), kick from the 50 touchback → 20**; landing-zone depth; kickoff style (classic / modern set-up alignment, **with lane and setup-zone counts as data**); **kickoff wedge / double-team limits**; onside kick rules (allowed when; **alignment; untouched past the onside zone = 15**; incl. alternative 4th-and-long play option); fair catch on kickoffs (**on: dead at the spot of the catch**, Rob 2026-11-17) / fair-catch-for-touchback on/off (Classic pro: inside the 25 → 25); PAT distance; missed-FG spot; **punt gunners; first touching; blocked-kick advance** |
+| **Scoring** | Points for TD / FG / safety / PAT / 2-pt; 2-pt spot; defensive return of PAT / 2-pt on/off; **1-point safety on a try; try fouls (carry to the kickoff or replay); skip the try when it can't change the result** |
+| **Downs and field** | Number of downs; yards to gain; touchback spots (punt, turnover); spot of foul rules; **hash-mark width** (pro narrow / college wide — changes field geometry, so the sim reads it); **safety vs touchback by impetus; momentum exception; fumble-advance restriction (from the two-minute warning and on tries, both teams; 4th down offence only)** |
+| **Catch and passing rules** | Feet in bounds (1 or 2); **down by contact required** (pro) vs down when a knee touches (college); **catch order (control → feet → football act or time for one), carried-out catch, simultaneous catch → offence**; **throwing-motion rule (hit during the motion = pass)**; intentional-grounding strictness; pass interference as spot foul or fixed yardage; illegal contact distance (**only while the QB is in the pocket with the ball**); **ineligible-downfield distance (no "crosses the line" condition)** |
+| **Penalties** | Each penalty on/off, with frequency, yardage and enforcement data, **keyed by a foul-code catalogue modelled on the rulebook's ~60 codes (our own names)**. **Automatic first down is the default for defensive fouls with an exception list; loss of down for exactly 7 fouls; basic spots (three-and-one for runs, previous spot for pass plays, post-possession fouls on kicks); double / multiple fouls (one per team, 15 beats 5, clean hands on turnovers); dead-ball and between-downs fouls; fouls carried to the try or next kickoff, refusing points.** Full list: [01-on-field](../research/pro-rules/01-on-field.md#2026-rulebook-additions-checked-2026-11-17) (tripping is 15) |
+| **Player safety** | Roughing-the-passer strictness; helmet-contact / targeting rules with ejections on/off; **defenseless-player list; hip-drop ban; two-foul ejection (punch/kick, abusive language, taunting); league-office ejections (15 yards even if not flagged)** |
+| **Replay and challenges** | Coach challenges per game; **extra challenge after one success (max 3); a lost challenge costs a timeout** (pro rules review); **timeout + lost challenge = 2 timeouts; challenge with no timeouts = 15 yards**; booth review scope (last 2 min / scoring plays / turnovers / tries / failed 4th downs / DQs / kick recoveries / OT); **"clear and obvious" standard; reversal outcomes (who gets the ball, clock reset, runoff, time added never removed)**; **replay assist (remove-only foul list)**; **not-reviewable list** |
+| **Roster rules** | Roster size (53); game-day actives; practice squad size + veterans allowed; IR rules (min. games, number of return designations); emergency 3rd QB rule; **jersey-number ranges by position (2026) and reporting eligible / ineligible** |
+| **League and cap** | Cap on/off; **cap model (full pro-style / simple: salary = cap hit)**; **offseason cap rule: pro top-51 (default) or over-cap window + compliance date (option)**; cap amount, growth and floor; rollover; rookie scale on/off; tags (franchise / transition) on/off; max contract length; trade deadline week; waiver rules; preseason games count; season length; playoff size and byes |
 | **Simulation realism** | Injuries on/off + frequency; fatigue on/off + rate; weather on/off; gameplay sliders per skill, separately for user and CPU (accuracy, pass blocking, tackling, etc.) |
 
 **Rules vs sliders:** *rules* change the game being played (and the committee can vote on them).
@@ -195,7 +197,7 @@ all-star game (8, low priority), setup screen (25).
 | T2 | Locked cities | Keep: Toronto + the 15 largest US cities |
 | T3 | 26- / 28-team era lineups (1946–2019) | Decided when the history tool is built (stage 5–6) — only needed to produce the set history |
 | T4 | 35 alternate-city teams | After v1 |
-| T5 | Tiebreaker order | Pro-style; fixed when the standings code is written |
+| T5 | Tiebreaker order | **Pro procedures, both locked now (pro rules review):** separate **division** and **wild-card** procedures — wild card puts conference record before common games, needs ≥ 4 common games, reduces each division to one club first, counts head-to-head only as a sweep, and restarts at step 1 whenever a club drops out. Full steps in [research/pro-rules/05-league-discipline.md](../research/pro-rules/05-league-discipline.md) |
 | T6 | Weather edge size | Tuned in stage 3+ |
 
 ### Version-1 scope

@@ -11,7 +11,18 @@
   // (players.json -> letterScale: a value at or above "min" gets the grade); the constant is only a
   // fallback for older sample files.
   const DEFAULT_SCALE = [["F", 0], ["D-", 40], ["D", 45], ["D+", 50], ["C-", 55], ["C", 60], ["C+", 65], ["B-", 70], ["B", 75], ["B+", 80], ["A-", 85], ["A", 90], ["A+", 95]];
-  const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.letterScale.map((x) => [x.grade, x.min]) : DEFAULT_SCALE);
+  // Preferences are exported compactly (key -> importance x direction); labels come from players.json preferenceDefs.
+const prefRows = (prefs, who) => {
+  const defs = (DATA.players && DATA.players.preferenceDefs && DATA.players.preferenceDefs[who]) || [];
+  const byKey = new Map(defs.map((d) => [d.key, d]));
+  return Object.entries(prefs || {}).map(([k, v]) => {
+    const d = byKey.get(k) || { label: k, dirLabels: {} };
+    const dir = v < 0 ? "-1" : "1";
+    const lab = d.twoWay && d.dirLabels[dir] ? `${d.label}: ${d.dirLabels[dir]}` : d.label;
+    return { key: k, label: lab, importance: Math.abs(v) };
+  });
+};
+const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.letterScale.map((x) => [x.grade, x.min]) : DEFAULT_SCALE);
   const letterPos = (grade) => scale().findIndex(([g]) => g === grade);
   const letterIndex = (v) => { let i = 0; scale().forEach(([, min], k) => { if (v >= min) i = k; }); return i; };
   const letterName = (v) => scale()[letterIndex(v)][0];
@@ -305,9 +316,9 @@
     grid.append(card("Hidden ratings (truth)", Charts.bar(P.hiddenDefs.map((d) => ({ label: d.label, value: p.hidden[d.key], color: "var(--c5)" })), { max: 99, labelW: 150, width: 460, rowH: 17 })));
     grid.append(card("Tendencies — playstyle, not better or worse", tendencyRows(p)));
     grid.append(card("Personality (1–20)", Charts.bar(P.traitDefs.map((d) => ({ label: d.label, value: p.personality[d.key], color: "var(--c3)" })), { max: 20, labelW: 150, width: 460, rowH: 17 })));
-    grid.append(card("Preferences", UI.table([
-      { label: "Preference", get: (x) => label(x.key) }, { label: "Direction", get: (x) => (x.direction > 0 ? "wants" : "avoids") },
-      { label: "Importance (1–20)", get: (x) => x.importance, num: true }], p.preferences, { sortCol: 2, sortDir: -1 })));
+    grid.append(card("Preferences (1–20; most low, a few that matter a lot)", UI.table([
+      { label: "Preference", get: (x) => x.label },
+      { label: "Importance (1–20)", get: (x) => x.importance, num: true }], prefRows(p.preferences, "players"), { sortCol: 1, sortDir: -1 })));
   };
 
   // ================================================================== Draft
@@ -547,6 +558,7 @@
     }
     grid.append(card("Fit for every role (1–20)", Charts.bar(Object.entries(s.roleFit).sort((a, b) => b[1] - a[1]).map(([r, v]) => ({ label: r, value: v, color: r === s.role ? "var(--c1)" : "var(--c8)" })), { max: 20, labelW: 190, width: 460, rowH: 17 })));
     grid.append(card("Personality (1–20)", Charts.bar(Object.entries(s.personality).map(([k, v]) => ({ label: label(k), value: v, color: "var(--c3)" })), { max: 20, labelW: 140, width: 460, rowH: 17 })));
+    if (s.preferences) grid.append(card("Preferences (1–20)", UI.table([{ label: "Preference", get: (x) => x.label }, { label: "Importance", get: (x) => x.importance, num: true }], prefRows(s.preferences, "coaches"), { sortCol: 1, sortDir: -1 })));
     const asg = S.assignments.filter((a) => a.scoutId === s.id);
     if (asg.length) {
       const K = DATA.knowledge[id];

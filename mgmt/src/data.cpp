@@ -96,4 +96,58 @@ std::string get_str(const Json& j, const char* key, Problems& p, const std::stri
     return j[key].get<std::string>();
 }
 
+void check_schema(const Json& v, const Json& spec, const std::string& path, Problems& p)
+{
+    if (spec.is_string()) {
+        const std::string s = spec.get<std::string>();
+        const auto sp = s.find(' ');
+        const std::string type = s.substr(0, sp);
+        const std::string arg = sp == std::string::npos ? "" : s.substr(sp + 1);
+        auto range = [&](double& lo, double& hi) {
+            const auto dots = arg.find("..");
+            lo = std::stod(arg.substr(0, dots));
+            hi = std::stod(arg.substr(dots + 2));
+        };
+        if (type == "bool") {
+            if (!v.is_boolean()) p.add(path + ": must be true or false");
+        } else if (type == "int") {
+            double lo, hi;
+            range(lo, hi);
+            if (!v.is_number_integer()) p.add(path + ": must be a whole number");
+            else if (v.get<double>() < lo || v.get<double>() > hi) p.add(path + " = " + v.dump() + ", must be " + arg);
+        } else if (type == "num") {
+            double lo, hi;
+            range(lo, hi);
+            if (!v.is_number()) p.add(path + ": must be a number");
+            else if (v.get<double>() < lo || v.get<double>() > hi) p.add(path + " = " + v.dump() + ", must be " + arg);
+        } else if (type == "str") {
+            if (!v.is_string()) p.add(path + ": must be text");
+        } else if (type == "enum") {
+            if (!v.is_string()) { p.add(path + ": must be one of " + arg); return; }
+            const std::string x = "|" + arg + "|";
+            if (x.find("|" + v.get<std::string>() + "|") == std::string::npos) p.add(path + " = '" + v.get<std::string>() + "', must be one of " + arg);
+        } else {
+            p.add(path + ": schema has unknown type '" + type + "'");
+        }
+        return;
+    }
+    if (spec.is_object() && spec.contains("_list")) {
+        if (!v.is_array()) { p.add(path + ": must be a list"); return; }
+        if (spec.contains("_min") && v.size() < spec["_min"].get<std::size_t>()) p.add(path + ": needs at least " + spec["_min"].dump() + " item(s)");
+        for (std::size_t i = 0; i < v.size(); ++i) check_schema(v[i], spec["_list"], path + "[" + std::to_string(i) + "]", p);
+        return;
+    }
+    if (spec.is_object()) {
+        if (!v.is_object()) { p.add(path + ": must be a group of settings"); return; }
+        for (auto it = spec.begin(); it != spec.end(); ++it) {
+            if (!v.contains(it.key())) p.add(path + "." + it.key() + ": missing");
+            else check_schema(v[it.key()], it.value(), path + "." + it.key(), p);
+        }
+        for (auto it = v.begin(); it != v.end(); ++it)
+            if (!spec.contains(it.key())) p.add(path + "." + it.key() + ": unknown setting");
+        return;
+    }
+    p.add(path + ": bad schema entry");
+}
+
 } // namespace fmgmt

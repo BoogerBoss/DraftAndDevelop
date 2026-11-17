@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "footballmgmt/data.h"
+#include "footballmgmt/rng.h"
 
 namespace fmgmt {
 
@@ -65,9 +66,30 @@ struct PersonalityArchetypeDef {
 };
 
 struct PreferenceDef {
-    std::string key, label;
+    std::string key, label, low, high;
+    std::map<int, std::string> dirLabels; // direction -> label, for two-way preferences
     std::vector<int> directions;
     int trait = -1; // driving trait index, -1 = none
+    bool onlyInternational = false;
+};
+
+struct PreferenceGeneration {
+    int bigMin = 2, bigMax = 4;
+    double bigMean = 16, bigSd = 2.2, lowMean = 5, lowSd = 2.5, traitPull = 0.25;
+};
+
+struct PreferenceDrift {
+    std::string key;
+    double perYear = 0;
+    int fromAge = 28;
+};
+
+struct RatingLink {
+    int rating = -1;
+    int source = -1;          // rating index, or -1 with sourceBody set
+    std::string sourceBody;   // "arm" = arm length
+    double pivot = 60, factor = 0;
+    std::set<std::string> groups;
 };
 
 struct DevArchetypeDef {
@@ -107,8 +129,10 @@ struct PlayerDefs {
     std::map<std::pair<std::string, std::string>, int> floors; // both orders stored
     std::vector<PersonalityArchetypeDef> personalityArchetypes;
     double personalityRollSd = 2.6, freeTraitMean = 10.5, freeTraitSd = 3.4, personalityLabelThreshold = 0.8;
-    std::vector<PreferenceDef> preferences;
-    int prefMin = 3, prefMax = 5;
+    std::vector<PreferenceDef> preferences;      // players (Topic 5 S1)
+    std::vector<PreferenceDef> coachPreferences; // coaches and other staff
+    PreferenceGeneration prefGen;
+    std::vector<PreferenceDrift> prefDrift;
     std::vector<DevArchetypeDef> devArchetypes;
     std::vector<std::string> prospectProfiles;
     std::vector<ProspectTypeDef> prospectTypes;
@@ -145,7 +169,8 @@ struct AreaAges {
 struct Preference {
     std::string key;
     int direction = 1;
-    int importance = 10;
+    int importance = 10; // 1-20, shown (rounded from raw)
+    double raw = 10;     // drifts slowly with age
 };
 
 enum class Status { Roster, PracticeSquad, DraftProspect, FreeAgent, Retired };
@@ -198,6 +223,15 @@ std::string derive_archetype_from(const PlayerDefs& d, const std::string& group,
 std::string derive_personality(const PlayerDefs& d, const std::vector<int>& traits);
 // Recomputes role grades, best role, overall, archetype and personality label.
 void refresh(const PlayerDefs& d, Player& p);
+
+// Rolls a full preference list (every preference in `defs`): most low, a few big ones. `personality`
+// may be empty (no trait pull). Players born abroad care about "onlyInternational" ones.
+std::vector<Preference> roll_preferences(const std::vector<PreferenceDef>& defs, const PreferenceGeneration& g,
+                                         const std::vector<int>& personality, bool international, Rng& rng);
+// One year of preference drift with age (veterans: winning up; young players care most about money and role).
+void drift_preferences(const PlayerDefs& d, std::vector<Preference>& prefs, int age);
+// Label of a preference with its direction, e.g. "Climate: warm".
+std::string preference_label(const std::vector<PreferenceDef>& defs, const Preference& p);
 
 // Draft value of a prospect from (believed) overall and potential: 0.6 x overall + 0.4 x potential,
 // plus the position group's draft-value shift.

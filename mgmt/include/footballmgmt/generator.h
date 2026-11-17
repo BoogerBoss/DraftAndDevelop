@@ -33,7 +33,8 @@ struct GeneratorData {
     // names
     std::vector<std::string> first, last;
     std::map<std::string, std::pair<std::vector<std::string>, std::vector<std::string>>> pools; // international
-    std::set<std::string> blocklist;
+    std::set<std::string> blocklist;                              // full names of notable real players
+    std::map<std::string, std::set<std::string>> surnamePosition; // famous surname -> position groups to avoid
     // places and schools
     std::vector<Hometown> usTowns, intlTowns;
     double europeGrowthPerDecade = 0.25;
@@ -55,6 +56,7 @@ struct GeneratorData {
     double physicalPerTalent = 0.55, physicalSd = 4, relevantSd = 4.5, irrelevantMean = 34, irrelevantSd = 9;
     double mentalBase = 48, mentalPerTalent = 0.55, mentalSd = 6, hiddenMean = 50, hiddenSd = 16, tendencySd = 17;
     std::vector<TendencyLink> tendencyLinks;
+    std::vector<RatingLink> ratingLinks;
     double veteranGapPerYear = 2.2, veteranGapSd = 2.0;
     // draft class + guardrails
     double classSizePerTeam = 8.75, classTop = 74, classBottom = 42, classCurve = 2.0, classNoise = 2.5;

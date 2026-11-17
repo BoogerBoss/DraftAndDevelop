@@ -270,21 +270,51 @@ PlayerDefs load_player_defs(const DataDir& dir)
     // ---- preferences.json
     {
         const Json j = dir.load("players/preferences.json");
-        d.prefMin = j.at("perPlayer")[0];
-        d.prefMax = j.at("perPlayer")[1];
-        for (const auto& x : j.at("preferences")) {
-            PreferenceDef pd;
-            pd.key = get_str(x, "key", p);
-            pd.label = get_str(x, "label", p);
-            for (const auto& v : x.at("directions")) pd.directions.push_back(v.get<int>());
-            if (x.contains("trait")) {
-                const std::string t = x["trait"];
-                if (!d.traitIdx_.count(t)) p.add("preference " + pd.key + ": unknown trait " + t);
-                else pd.trait = d.traitIdx_[t];
+        auto read_list = [&](const char* listKey, std::vector<PreferenceDef>& out) {
+            std::set<std::string> seen;
+            for (const auto& x : j.at(listKey)) {
+                PreferenceDef pd;
+                pd.key = get_str(x, "key", p);
+                pd.label = get_str(x, "label", p);
+                pd.low = x.value("low", "");
+                pd.high = x.value("high", "");
+                if (!seen.insert(pd.key).second) p.add(std::string("preferences.") + listKey + ": duplicate key " + pd.key);
+                for (const auto& v : x.at("directions")) pd.directions.push_back(v.get<int>());
+                if (pd.directions.empty()) p.add("preference " + pd.key + ": no directions");
+                if (x.contains("dirLabels"))
+                    for (auto it = x["dirLabels"].begin(); it != x["dirLabels"].end(); ++it) pd.dirLabels[std::stoi(it.key())] = it.value().get<std::string>();
+                if (pd.directions.size() > 1 && pd.dirLabels.size() != pd.directions.size()) p.add("preference " + pd.key + ": two-way preferences need dirLabels for each direction");
+                if (x.contains("trait")) {
+                    const std::string t = x["trait"];
+                    if (!d.traitIdx_.count(t)) p.add("preference " + pd.key + ": unknown trait " + t);
+                    else pd.trait = d.traitIdx_[t];
+                }
+                pd.onlyInternational = x.value("onlyInternational", false);
+                out.push_back(pd);
             }
-            d.preferences.push_back(pd);
+        };
+        read_list("players", d.preferences);
+        read_list("coaches", d.coachPreferences);
+        const Json& g = j.at("generation");
+        d.prefGen.bigMin = g.at("bigOnes")[0];
+        d.prefGen.bigMax = g.at("bigOnes")[1];
+        d.prefGen.bigMean = g.at("bigMean");
+        d.prefGen.bigSd = g.at("bigSd");
+        d.prefGen.lowMean = g.at("lowMean");
+        d.prefGen.lowSd = g.at("lowSd");
+        d.prefGen.traitPull = g.at("traitPull");
+        if (d.prefGen.bigMin < 0 || d.prefGen.bigMax < d.prefGen.bigMin || d.prefGen.bigMax > static_cast<int>(d.coachPreferences.size()))
+            p.add("preferences.generation.bigOnes must be a range that fits both lists");
+        for (const auto& x : j.at("drift")) {
+            PreferenceDrift dr;
+            dr.key = get_str(x, "key", p);
+            dr.perYear = get_num(x, "perYear", p);
+            dr.fromAge = get_int(x, "fromAge", p);
+            bool known = false;
+            for (const auto& pd : d.preferences) known = known || pd.key == dr.key;
+            if (!known) p.add("preferences.drift: unknown preference " + dr.key);
+            d.prefDrift.push_back(dr);
         }
-        if (d.prefMax > static_cast<int>(d.preferences.size())) p.add("preferences: perPlayer max is more than the list");
     }
 
     // ---- development-archetypes.json
@@ -464,6 +494,62 @@ void refresh(const PlayerDefs& d, Player& p)
     p.overall = bestV;
     p.archetype = derive_archetype(d, p);
     p.personalityArchetype = derive_personality(d, p.personality);
+}
+
+std::vector<Preference> roll_preferences(const std::vector<PreferenceDef>& defs, const PreferenceGeneration& g,
+                                         const std::vector<int>& personality, bool international, Rng& rng)
+{
+    std::vector<Preference> out;
+    // which ones matter a lot: weighted by the driving trait
+    const int big = rng.range(g.bigMin, g.bigMax);
+    std::vector<int> left;
+    for (int i = 0; i < static_cast<int>(defs.size()); ++i)
+        if (!defs[static_cast<std::size_t>(i)].onlyInternational || international) left.push_back(i);
+    std::set<int> bigSet;
+    for (int n = 0; n < big && !left.empty(); ++n) {
+        std::vector<double> w;
+        for (int i : left) {
+            const auto& pd = defs[static_cast<std::size_t>(i)];
+            double x = 1.0;
+            if (pd.trait >= 0 && !personality.empty()) x = std::max(0.15, 1.0 + (personality[static_cast<std::size_t>(pd.trait)] - 10.5) * g.traitPull);
+            w.push_back(x);
+        }
+        const int k = rng.weighted(w);
+        bigSet.insert(left[static_cast<std::size_t>(k)]);
+        left.erase(left.begin() + k);
+    }
+    for (int i = 0; i < static_cast<int>(defs.size()); ++i) {
+        const auto& pd = defs[static_cast<std::size_t>(i)];
+        Preference pr;
+        pr.key = pd.key;
+        pr.direction = pd.directions.size() == 1 ? pd.directions[0] : rng.pick(pd.directions);
+        if (pd.onlyInternational && !international) pr.raw = 1;
+        else if (bigSet.count(i)) pr.raw = clampd(rng.gauss(g.bigMean, g.bigSd), 12, 20);
+        else pr.raw = clampd(rng.gauss(g.lowMean, g.lowSd), 1, 11);
+        pr.importance = clampi(roundi(pr.raw), 1, 20);
+        out.push_back(pr);
+    }
+    return out;
+}
+
+void drift_preferences(const PlayerDefs& d, std::vector<Preference>& prefs, int age)
+{
+    for (auto& pr : prefs)
+        for (const auto& dr : d.prefDrift)
+            if (dr.key == pr.key && age > dr.fromAge) {
+                pr.raw = clampd(pr.raw + dr.perYear, 1, 20);
+                pr.importance = clampi(roundi(pr.raw), 1, 20);
+            }
+}
+
+std::string preference_label(const std::vector<PreferenceDef>& defs, const Preference& p)
+{
+    for (const auto& pd : defs)
+        if (pd.key == p.key) {
+            auto it = pd.dirLabels.find(p.direction);
+            return it == pd.dirLabels.end() ? pd.label : pd.label + ": " + it->second;
+        }
+    return p.key;
 }
 
 double draft_value(const PlayerDefs& d, const std::string& group, double overall, double potential)

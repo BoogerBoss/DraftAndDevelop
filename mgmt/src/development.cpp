@@ -72,6 +72,7 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
 
 DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, const DevInputs& in, Rng& rng)
 {
+    drift_preferences(d, p.preferences, p.age); // importance drifts slowly with age (Topic 5 S2)
     refresh(d, p);
     DevYear y;
     y.overallBefore = p.overall;

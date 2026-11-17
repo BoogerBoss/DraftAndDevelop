@@ -53,6 +53,7 @@
       { "key": "medium_routes", "label": "Medium routes" },
       { "key": "deep_routes", "label": "Deep routes" },
       { "key": "release", "label": "Release" },
+      { "key": "hand_fighting", "label": "Hand fighting" },
       { "key": "finding_space", "label": "Finding space" } ] },
     { "id": "blocking", "label": "Blocking", "area": "technical", "ratings": [
       { "key": "pass_block_power", "label": "Pass block power" },
@@ -82,7 +83,8 @@
       { "key": "coverage_footwork", "label": "Coverage footwork" },
       { "key": "flip_hips", "label": "Flip hips" },
       { "key": "pass_breakups", "label": "Pass breakups" },
-      { "key": "interceptions", "label": "Interceptions" } ] },
+      { "key": "interceptions", "label": "Interceptions" },
+      { "key": "route_squeeze", "label": "Route squeeze" } ] },
     { "id": "kicking", "label": "Kicking", "area": "technical", "ratings": [
       { "key": "kick_power", "label": "Kick power" },
       { "key": "kick_accuracy", "label": "Kick accuracy" },
@@ -116,9 +118,11 @@
   ],
 
   // Tendencies: playstyle sliders 0-99 between two styles (not better or worse). 0 = the "low" end.
+  // Aggression (redefined 2026-11-16) is impulsiveness: it raises variance, not quality, and is not a
+  // penalty factor (flags come from penalty proneness).
   "tendencies": [
     { "key": "ball_hawk",       "label": "Ball hawk",            "low": "Safe swat, simple tackle, stays on top", "high": "Goes for the pick, the strip, jumps the route" },
-    { "key": "aggression",      "label": "Aggression",           "low": "Controlled",                     "high": "Intense, plays on the edge" },
+    { "key": "aggression",      "label": "Aggression",           "low": "Patient: waits to confirm",      "high": "Impulsive: commits early on the first read" },
     { "key": "throws_deep",     "label": "Throws deep",          "low": "Checks down",                    "high": "Looks deep" },
     { "key": "scramble",        "label": "Scramble",             "low": "Stays in the pocket",            "high": "Takes off running" },
     { "key": "throw_away",      "label": "Throw away",           "low": "Holds it, takes sacks",          "high": "Throws it away" },

@@ -3,7 +3,7 @@
 _Status: **Scoped** (pass 3 done 2026-11-16) — pass 1 done 2026-11-15; pass 2 parts 2a–2d done (ratings, fog,
 roles / archetypes, development, personality, staff, early negotiation, lore). Items marked "pass 3" or ⚙
 are deferred. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 1 (ratings), stage 4–5 (the rest).
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--scoped)._
 
 ## Principles
 - **Scout-heavy game.** You rarely see the truth. Ratings, potential, personality and hidden traits sit
@@ -161,11 +161,11 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 | Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
 | Ball carrying | Ball security, vision, break tackle, trucking, stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
-| Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **finding space** (reads zones, settles in the soft spot — beats zone) |
+| Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **hand fighting** (added 2026-11-16: beats a corner's downfield contact — swipes / clubs his hands, keeps the stem, gets on top; counters route squeeze), **finding space** (reads zones, settles in the soft spot — beats zone) |
 | Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
 | Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off, double teams |
 | Run defence | Block shedding, tackling, hit power, pursuit, anchor |
-| Coverage | Man, zone, press, **coverage footwork** (backpedal, quick breaks, short-area steps — slot), **flip hips** (turning to run with deep routes — outside), **pass breakups**, **interceptions** (were "ball skills"). Mirror dropped (covered by man + coverage footwork + change of direction) |
+| Coverage | Man, zone, press, **coverage footwork** (backpedal, quick breaks, short-area steps — slot), **flip hips** (turning to run with deep routes — outside), **pass breakups**, **interceptions** (were "ball skills"), **route squeeze** (added 2026-11-16: staying in phase on deep routes, hands on the receiver, driving him toward the sideline; **while the CB wins, the receiver's top speed is capped at the CB's speed (or 1 lower, data setting)**, so a speed edge can't become separation — press is the jam in the first 5 yards, route squeeze is contact on the run downfield). Mirror dropped (covered by man + coverage footwork + change of direction) |
 | Kicking | Kick power, kick accuracy, punt power, punt accuracy, long snap, **returns** (fielding punts and kicks cleanly + judging when to fair catch; may be renamed later) |
 
 Cut / not added: contain, strip, separate bend, impact block (→ blocking in space), juke/spin as one rating.
@@ -177,7 +177,7 @@ fogged and revealed by tape like personality. Agreed 2026-11-16:
 | Tendency | One end ↔ other end |
 |---|---|
 | Ball hawk | Go for the pick / strip / jump the route ↔ safe swat / simple tackle / stay on top |
-| Aggression | Intense, plays on the edge ↔ controlled (moved from mental) |
+| Aggression | **Impulsive — commits early and all-out on his first read ↔ patient — waits to confirm** (redefined 2026-11-16). Raises variance, not quality: when the read is right he makes big plays, when it's wrong he's badly out of the play. **Whether the read is right comes from his ratings** (play recognition, anticipation, press, etc.), so aggressive + elite recognition = always flying to the ball; aggressive + poor recognition = boom or bust. Examples: LB / S trigger downhill on the first run key (fooled by play action, counters, screens) · CB lunges all-out at the press jam (big win or whiffed and beaten) and breaks on the first move in off coverage (double moves) · DL crashes on the snap read (traps, draws) · OL lunges / oversets (counter moves) · **QB throws into tighter windows** (more spectacular throws, more contested balls and picks; accuracy, anticipation and arm strength decide how often it works — *Throws deep* sets how far he looks, aggression how tight a window he'll accept). **Not a penalty factor** — flags come from penalty proneness. The *timing* of commitment; Shoots gaps, Ball hawk and Goes for sack say *what* he commits to |
 | Throws deep | Higher = looks deep more ↔ lower = checks down more (replaces "check downs") |
 | Scramble | Takes off running ↔ stays in the pocket |
 | Throw away | Throws it away ↔ holds it looking for the play (takes sacks) |
@@ -404,7 +404,7 @@ Locker-room cancer.
 | Later | Analytics department | Later |
 
 **Each role's skill ratings use 1–20** (Rob 2026-11-16); the skill lists per role: pass 3.
-**Departments later / elsewhere:** analytics department (later); **marketing department and business department** — roles designed in Topic 6.
+**Departments later / elsewhere:** analytics department (later); **marketing department and business department** — roles designed in Topic 6 (pass 3 U1–U2: CFO, marketing and sales director, PR director, all on the existing 5 business ratings; the 24-rating list is unchanged).
 ### Early negotiation (agreed 2026-11-16)
 | # | Item | Decision |
 |---|---|---|

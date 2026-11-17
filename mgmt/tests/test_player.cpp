@@ -32,7 +32,7 @@ Player blank(const std::string& group, const std::string& role, double all = 50)
 TEST_CASE("player model: the full lists from the design load")
 {
     const auto& d = defs();
-    CHECK(d.ratings.size() == 77);
+    CHECK(d.ratings.size() == 79); // 77 + route squeeze + hand fighting (2026-11-16)
     CHECK(d.derived.size() == 3);
     CHECK(d.hidden.size() == 11);
     CHECK(d.tendencies.size() == 15);

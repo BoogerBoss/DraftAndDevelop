@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 KINDS = ["league", "schedule", "season", "players", "boards", "development", "staff"]
+SCHEMA_VERSION = 2  # 2: compact preferences (key -> signed importance) + players.json preferenceDefs
 META_KEYS = ["schemaVersion", "kind", "sample", "seed", "config", "league", "season", "phase"]
 REQUIRED = {
     "league": ["conferences", "teams", "cities", "travelTiers"],
@@ -79,7 +80,7 @@ def run_checks(folder):
         m = d.get("meta", {})
         for k in META_KEYS:
             c.check(k in m, f"{name}: meta.{k} missing")
-        c.check(m.get("schemaVersion") == 1, f"{name}: schemaVersion is {m.get('schemaVersion')}, expected 1")
+        c.check(m.get("schemaVersion") == SCHEMA_VERSION, f"{name}: schemaVersion is {m.get('schemaVersion')}, expected {SCHEMA_VERSION}")
         kind = m.get("kind")
         for k in REQUIRED.get(kind, []):
             c.check(k in d, f"{name}: required key '{k}' missing")
@@ -143,7 +144,8 @@ def run_checks(folder):
               and all(in_range(v, 0, 99) for v in p["ratings"].values())
               and all(in_range(v, 1, 99) for v in p["hidden"].values())
               and all(in_range(v, 1, 20) for v in p["personality"].values())
-              and all(in_range(x["importance"], 1, 20) and x["direction"] in (1, -1) for x in p["preferences"])
+              and isinstance(p["preferences"], dict)
+              and all(isinstance(v, int) and 1 <= abs(v) <= 20 for v in p["preferences"].values())
               and all(in_range(v, 1, 100) for v in p["proficiency"].values())
               and set(p["ages"]) == {"physical", "technical", "mental"}
               and all(a["peak"] < a["end"] for a in p["ages"].values())

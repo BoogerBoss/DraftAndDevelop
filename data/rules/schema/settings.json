@@ -1,0 +1,142 @@
+{
+  // Shape of the rule-setting groups that only the on-field sim will read (the management layer types
+  // its own groups in rules.h). Every preset must give every setting below, with the right type and in
+  // range; unknown settings are errors (catches typos). Spec strings: "bool", "int lo..hi",
+  // "num lo..hi", "str", "enum a|b|c". { "_list": spec } is a list of that spec (optional "_min" items);
+  // any other object is a group of named settings.
+  "clock": {
+    "runoffFromTwoMinuteWarning": "bool",
+    "runoffActs": { "_list": "str", "_min": 1 },
+    "defensiveFoulLast40SecondsEndsHalf": "bool",
+    "playClockResets": { "afterRunoff": "int 10..60", "afterReversal": "int 10..60", "afterDefensiveTimeSavingFoul": "int 10..60", "minimum": "int 0..30" },
+    "outOfBoundsRestart": { "protectedMinutesFirstHalf": "int 0..15", "protectedMinutesSecondHalf": "int 0..15", "afterChangeOfPossessionOnSnap": "bool" },
+    "restartAfterFoul": { "asIfNoFoul": "bool", "onSnapAfterFirstHalfTwoMinuteWarning": "bool", "onSnapLastMinutesOfGame": "int 0..15", "onSnapAfterOffensivePreSnapFoulQ4AndOT": "bool" },
+    "stopAfterFreeKick": "bool",
+    "stopAfterChangeOfPossession": "bool",
+    "kickoffClockStartsOnLegalTouch": "bool",
+    "fieldGoalMaxSeconds": "int 0..20",
+    "twoMinuteWarningAtEndOfDown": "bool",
+    "injuryAfterTwoMinuteWarning": { "chargesOwnTimeoutFirst": "bool", "firstExcessFree": "bool", "laterExcessYards": "int 0..15", "runoffSeconds": "int 0..40", "exemptOnOpponentFoulOrKickOrScore": "bool" },
+    "injuredPlayerSitsOutDowns": "int 0..5",
+    "untimedDownAfterDefensiveFoul": "bool",
+    "untimedDownOffenceOption": "bool",
+    "switchEndsAfterQuarters": { "_list": "int 1..4" },
+    "defensiveSubstitutionHold": { "beforeTwoMinuteWarning": "bool", "allGameOnFourthDownPunts": "bool", "abuseYards": "int 0..15" },
+    "notSetAfterTwoMinuteWarningIsFalseStart": "bool",
+    "oneTimeoutPerTeamPerDeadBall": "bool",
+    "illegalTimeoutToIceKickerYards": "int 0..15",
+    "clockManipulationFoulYards": "int 0..15",
+    "quarterBreakMinutes": "int 0..10",
+    "halftimeMinutes": "int 5..30"
+  },
+  "overtimeDetail": {
+    "regularSeasonHardCap": "bool",
+    "regularSeasonTimeouts": "int 0..5",
+    "playoffTimeoutsPerHalf": "int 0..5",
+    "twoMinuteWarning": "bool",
+    "chanceToPossessOnlyOnKickingPlays": "bool",
+    "turnoverAfterFirstScorePlaysOut": "bool",
+    "openingSafetyEndsGame": "bool",
+    "playoffDriveCarriesIntoNextPeriod": "bool",
+    "playoffLoserOfTossChoosesAtPeriod": "int 2..10",
+    "playoffFreshTossAfterPeriod": "int 2..10"
+  },
+  "coinToss": {
+    "choices": { "_list": "enum receive|kick|defend_goal|defer", "_min": 2 },
+    "deferAllowed": "bool",
+    "overtimeToss": "bool",
+    "aiWeighsWind": "bool"
+  },
+  "kickDetail": {
+    "touchbacks": { "inAirOrGoalpost": "int 1..50", "bounceIn": "int 1..50", "shortOrOutOfBoundsYardsFromKickSpot": "int 0..60", "safetyKickShortYards": "int 0..60", "kickFromFiftyTouchback": "int 1..50" },
+    "landingZoneYards": "int 0..30",
+    "setup": { "minReceiversInSetupZone": "int 0..11", "minOnReceivingLine": "int 0..11", "maxReturnersBehind20": "int 0..11", "coverageLanes": "int 0..20" },
+    "fairCatchOnKickoffs": "bool",
+    "fairCatchOnKickoffSpot": "enum spot_of_catch|touchback",
+    "wedgeBan": "bool",
+    "doubleTeamBan": "bool",
+    "kickersRecoveryDeadNoAdvance": "bool",
+    "onside": { "declarationRequired": "bool", "allowedWhen": "enum any|trailing|trailing_fourth_quarter", "maxEachSide": "int 0..11", "receiversAheadYards": "int 0..20", "onsideZoneMin": "int 0..11", "onsideZoneMax": "int 0..11", "untouchedPastZoneYards": "int 0..30" },
+    "safetyKickYardLine": "int 1..50",
+    "puntGunnersOnlyEndMen": "bool",
+    "firstTouchingNeverInsideOne": "bool",
+    "blockedKickAdvanceBehindLine": "bool",
+    "kickHitsOwnGoalpostSafety": "bool"
+  },
+  "scoringDetail": {
+    "safetyOnTryPoints": "int 0..5",
+    "defensiveFoulOnSuccessfulTry": "enum kickoff|replay",
+    "defensiveFoulOnFailedTry": "enum kickoff|replay",
+    "skipTryWhenItCannotChangeResult": "bool"
+  },
+  "fieldDetail": {
+    "safetyByImpetus": "bool",
+    "holdingInOwnEndZoneIsSafety": "bool",
+    "momentumException": "bool",
+    "fumbleRule": { "fromTwoMinuteWarning": "bool", "onTries": "bool", "appliesToBothTeams": "bool", "fourthDownOffenceOnly": "bool" },
+    "fumbleOutOfOpponentEndZone": "enum touchback|spot_of_fumble",
+    "outOfBoundsSpot": "enum where_ball_crossed|where_runner_went_out",
+    "pylonIsOut": "bool",
+    "simultaneousPossession": "enum team_last_in_possession|offence|receivers",
+    "parallelLateralIsBackward": "bool"
+  },
+  "passingDetail": {
+    "catchOrder": { "_list": "enum control|feet|football_act_or_time", "_min": 1 },
+    "carriedOutCatch": "bool",
+    "simultaneousCatchToOffence": "bool",
+    "throwingMotionIsPass": "bool",
+    "ineligibleDownfieldYards": "int 0..10",
+    "illegalContactOnlyWhileQbInPocketWithBall": "bool",
+    "endZoneDpiInsideTwoHalfDistance": "bool"
+  },
+  "penaltyEnforcement": {
+    "autoFirstDownDefaultForDefence": "bool",
+    "autoFirstDownExceptions": { "_list": "str" },
+    "lossOfDownFouls": { "_list": "str" },
+    "runPlayEnforcement": "enum three_and_one|spot|previous",
+    "passPlayFoulsFromPreviousSpot": "bool",
+    "defensivePersonalFoulAddedAfterCatch": "bool",
+    "offensivePersonalFoulBeforeTurnoverOffReturn": "bool",
+    "receiversPuntReturnFoulPostPossession": "bool",
+    "kickingTeamFoulReplayOrAddToReturn": "bool",
+    "onePenaltyPerTeam": "bool",
+    "fifteenBeatsFive": "bool",
+    "cleanHandsOnTurnover": "bool",
+    "deadBallFoulsOffset": "bool",
+    "betweenDownsAfterFirstDownYardsToGain": "int 10..40",
+    "foulsOnScoresCarryToTryOrKickoff": "bool",
+    "offendedTeamMayRefusePoints": "bool",
+    "defensiveDeadBallFoulLastPlayExtendsHalf": "bool",
+    "halfTheDistanceToGoal": "bool",
+    "horseCollarNotOnRunnerInPocket": "bool"
+  },
+  "safetyDetail": {
+    "defenselessPlayerGroups": "int 0..20",
+    "defenselessStrictLiability": "bool",
+    "defenceKeepsInterceptionAfterDefenselessFoul": "bool",
+    "twoFoulEjectionCategories": { "_list": "str" },
+    "leagueOfficeEjections": "bool",
+    "leagueOfficeEjectionYards": "int 0..15",
+    "ejectedPlayerTriggersEmergencyQb": "bool"
+  },
+  "officiating": {
+    "missedFoulRate": "num 0..0.5",
+    "phantomFoulRate": "num 0..0.5",
+    "badSpotRate": "num 0..0.5",
+    "wrongPossessionRate": "num 0..0.5"
+  },
+  "replayDetail": {
+    "standard": "enum clear_and_obvious|preponderance",
+    "boothScope": { "_list": "enum last_two_minutes|overtime|scoring_plays|turnovers|tries|failed_fourth_downs|disqualifications|kick_recoveries|all_plays" },
+    "replayAssist": "bool",
+    "replayAssistFouls": { "_list": "str" },
+    "notReviewable": { "_list": "str" },
+    "addTimeNeverRemove": "bool",
+    "restoreEndOfHalfMinSeconds": "int 0..10",
+    "timeoutReturnedIfReversedAfterTwoMinuteWarning": "bool",
+    "redoAcceptDeclineAfterReversal": "bool",
+    "reversedIncompletionSpottedAtCatch": "bool",
+    "timeoutPlusLostChallengeCostsTwo": "bool",
+    "staffMayThrowChallengeFlag": "bool"
+  }
+}

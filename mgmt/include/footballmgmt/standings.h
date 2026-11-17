@@ -18,6 +18,7 @@ struct GameResult {
     int week = 0;
     std::string home, away;
     int homeScore = 0, awayScore = 0;
+    int homeTd = 0, awayTd = 0; // touchdowns (net-touchdowns tiebreaker)
 };
 
 struct Tiebreakers {

@@ -67,4 +67,9 @@ double get_num(const Json& j, const char* key, Problems& p, double fallback = 0.
 bool get_bool(const Json& j, const char* key, Problems& p, bool fallback = false);
 std::string get_str(const Json& j, const char* key, Problems& p, const std::string& fallback = {});
 
+// Checks `value` against a compact data schema (see data/rules/schema/settings.json for the notation:
+// "bool", "int lo..hi", "num lo..hi", "str", "enum a|b|c", {"_list": spec, "_min": n}, or an object of
+// named settings, all required, no unknown keys). Every problem goes to `p`, prefixed with `path`.
+void check_schema(const Json& value, const Json& spec, const std::string& path, Problems& p);
+
 } // namespace fmgmt

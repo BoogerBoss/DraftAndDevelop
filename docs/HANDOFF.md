@@ -36,6 +36,7 @@ scouting, draft, contracts, salary cap, free agency, trades and development. Bui
 | 16 | Tackles / contact | Hybrid: the sim decides the outcome; paired animations + physics reactions/partial ragdoll show it |
 | 17 | AI 3D generation (TRELLIS.2) | **Dropped.** Files deleted. |
 | 18 | Licensing | No NFL/NFLPA names, teams, logos or likenesses |
+| 19 | Fairness | **No hidden adjustment**: no rubber-banding or dynamic difficulty; outcomes depend only on ratings, the situation and the player's inputs, never on how the player has been doing. Difficulty and assists are fixed settings the player chooses. NFL averages are used only to calibrate the world's rules (AI vs AI). |
 | 19 | First playable (2026-11-15) | **7v7 passing play** (stage 1) comes first |
 | 20 | Line-play resolver (2026-11-15) | Swappable component. **Current leader: physics for movement, dice (ratings roll) for the result.** Full dice = fallback, full physics = possible upgrade. Nothing outside line play may depend on *how* a block was decided. |
 | 21 | Character source (2026-11-15) | **MetaHuman** (in progress). Helmet on head socket; jersey modelled with pad silhouette, no pad mesh. |

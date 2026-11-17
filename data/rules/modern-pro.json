@@ -1,9 +1,9 @@
 {
-  // Modern pro rules: the pro game of the mid 2020s. Only the differences from Classic pro are listed.
+  // Modern pro rules: the pro game of the mid 2020s (2026 rulebook). Only the differences from Classic pro are listed.
   "extends": "classic-pro",
   "id": "modern-pro",
   "name": "Modern pro",
-  "description": "The pro game of the mid 2020s: set-up (modern) kickoffs with a touchback to the 35, both teams possess in overtime, hip-drop tackle foul, emergency third quarterback.",
+  "description": "The pro game of the mid 2020s: set-up (modern) kickoffs with a touchback to the 35, both teams possess in a 10-minute overtime, hip-drop tackle foul, a third challenge after one success, emergency third quarterback, replay assist.",
 
   "overtime": {
     "regularSeasonFormat": "both_possess",
@@ -15,7 +15,11 @@
     "kickoffStyle": "modern",
     "kickoffTouchbackYardLine": 35,
     "kickoffFairCatchIsTouchback": false,
-    "onsideOnlyWhenTrailingInFourthQuarter": true
+    "onsideOnlyWhenTrailingInFourthQuarter": false
+  },
+
+  "kickDetail": {
+    "onside": { "allowedWhen": "trailing" }
   },
 
   "penalties": {
@@ -24,6 +28,14 @@
 
   "playerSafety": {
     "roughingThePasserStrictness": 70
+  },
+
+  "replay": {
+    "extraChallengeAfterSuccesses": 1
+  },
+
+  "replayDetail": {
+    "replayAssist": true
   },
 
   "roster": {

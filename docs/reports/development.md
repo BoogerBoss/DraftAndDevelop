@@ -9,96 +9,95 @@ _The whole league lives 10 seasons: placeholder games, playing time from depth c
 | Check | Value | Allowed | Result |
 |---|---|---|---|
 | Guardrail: 99-acceleration rookie at age 26 | 98.7 | 97 – 99 | pass |
-| League mean overall: change over the soak (active rosters) | 1.75 | -3 – 3 | pass |
+| League mean overall: change over the soak (active rosters) | 1.76 | -3 – 3 | pass |
 | Share of active players rated 90+ at the end | 0.02 | 0.003 – 0.06 | pass |
-| Mean age of active players at the end | 28.39 | 25 – 28.5 | pass |
-| First draft class: median overall gain over 4 years | 8.8 | 4 – 18 | pass |
+| Mean age of active players at the end | 28.18 | 25 – 28.5 | pass |
+| First draft class: median overall gain over 4 years | 9.15 | 4 – 18 | pass |
 | Retirements per season (share of active players) | 0.08 | 0.04 – 0.16 | pass |
 | Every rating inside 0-99 at the end (1 = yes) | 1 | 1 – 1 | pass |
-| Technical peaks later than physical (years, tracked medians) | 10 | 1 – 14 | pass |
+| Technical peaks later than physical (years, tracked medians) | 6 | 1 – 14 | pass |
 | Median yearly overall change, ages 21-23 (tracked) | 2.7 | 1 – 8 | pass |
-| Median yearly overall change, ages 32+ (tracked) | -0.6 | -8 – -0.5 | pass |
+| Median yearly overall change, ages 32+ (tracked) | -0.9 | -8 – -0.5 | pass |
 | Smallest active roster at the end | 53 | 53 – 53 | pass |
 
 ## The league season by season
 
 | Season | Champion | Mean overall | Mean age | 90+ players | Retired | Drafted | Released |
 |---|---|---|---|---|---|---|---|
-| 2027 | Cincinnati Monarchs | 70.3 | 26.7 | 3 | 114 | 224 | 155 |
-| 2028 | Las Vegas Neon | 71.4 | 26.7 | 8 | 97 | 224 | 131 |
-| 2029 | Toronto Voyageurs | 72.1 | 27.1 | 15 | 103 | 224 | 176 |
-| 2030 | Houston Slicks | 72.7 | 27.5 | 25 | 134 | 224 | 163 |
-| 2031 | Nashville Troubadours | 72.9 | 27.8 | 30 | 126 | 224 | 152 |
-| 2032 | Paris Lumière | 73.1 | 28.1 | 33 | 138 | 224 | 121 |
-| 2033 | Philadelphia Founders | 73.1 | 28.2 | 33 | 164 | 224 | 123 |
-| 2034 | Miami Sol | 72.9 | 28.4 | 29 | 169 | 224 | 132 |
-| 2035 | Toronto Voyageurs | 72.6 | 28.4 | 30 | 185 | 224 | 107 |
-| 2036 | St. Louis Archers | 72.1 | 28.4 | 30 | 160 | 224 | 119 |
+| 2027 | Las Vegas Neon | 70.2 | 26.7 | 5 | 108 | 224 | 157 |
+| 2028 | Miami Sol | 71.1 | 26.9 | 9 | 119 | 224 | 153 |
+| 2029 | Mexico City Quetzales | 71.8 | 27.2 | 16 | 113 | 224 | 158 |
+| 2030 | Atlanta Firebirds | 72.4 | 27.4 | 25 | 117 | 224 | 178 |
+| 2031 | Seattle Evergreens | 72.8 | 27.7 | 32 | 107 | 224 | 164 |
+| 2032 | Atlanta Firebirds | 73.1 | 28 | 39 | 156 | 224 | 122 |
+| 2033 | Chicago Blizzard | 73.1 | 28.1 | 41 | 155 | 224 | 131 |
+| 2034 | Seattle Evergreens | 72.9 | 28.2 | 44 | 161 | 224 | 126 |
+| 2035 | Boston Freedom | 72.7 | 28.3 | 42 | 189 | 224 | 118 |
+| 2036 | Dallas Wranglers | 72.3 | 28.2 | 36 | 177 | 224 | 114 |
 
 ## Early-decline guardrail — a 99-acceleration rookie (must be 97+ at 26)
 
 | Age | Acceleration | Physical | Technical | Mental | Overall |
 |---|---|---|---|---|---|
-| 21 | 99.0 | 87.8 | 62.0 | 62.0 | 69.2 |
-| 22 | 98.7 | 89.1 | 64.6 | 64.7 | 71.4 |
-| 23 | 98.7 | 89.7 | 67.5 | 68.0 | 73.7 |
-| 24 | 98.7 | 93.7 | 69.1 | 70.6 | 76.0 |
-| 25 | 99.0 | 98.0 | 71.0 | 71.7 | 78.5 |
-| 26 | 98.7 | 97.7 | 72.9 | 73.6 | 79.8 |
-| 27 | 98.5 | 97.6 | 77.9 | 76.1 | 83.4 |
-| 28 | 98.3 | 97.5 | 78.1 | 76.2 | 83.5 |
-| 29 | 98.2 | 97.4 | 78.3 | 77.0 | 83.6 |
-| 30 | 98.1 | 97.3 | 78.3 | 77.0 | 83.6 |
+| 21 | 99.0 | 87.8 | 62.0 | 62.0 | 68.7 |
+| 22 | 98.7 | 89.1 | 64.6 | 64.7 | 71.0 |
+| 23 | 98.7 | 89.7 | 67.6 | 68.0 | 73.3 |
+| 24 | 98.7 | 94.2 | 69.2 | 70.7 | 75.8 |
+| 25 | 99.0 | 98.0 | 71.1 | 71.9 | 78.1 |
+| 26 | 98.7 | 97.8 | 73.4 | 74.2 | 79.8 |
+| 27 | 98.4 | 97.6 | 78.4 | 76.6 | 83.4 |
+| 28 | 98.3 | 97.5 | 78.6 | 76.7 | 83.5 |
+| 29 | 98.2 | 97.4 | 78.6 | 76.7 | 83.5 |
+| 30 | 98.0 | 97.3 | 78.9 | 76.8 | 83.7 |
 
 ## Tracked players: medians by age (physical should turn first, technical keep growing, mental hold longest)
 
 | Age | Players | Overall | Physical | Technical | Mental |
 |---|---|---|---|---|---|
-| 20 | 12 | 54.0 | 70.6 | 47.6 | 50.5 |
-| 21 | 57 | 56.1 | 73.2 | 50.3 | 49.9 |
-| 22 | 194 | 56.5 | 73.2 | 51.8 | 51.3 |
-| 23 | 271 | 58.5 | 74.8 | 53.6 | 53.5 |
-| 24 | 289 | 61.3 | 77.7 | 57.1 | 56.1 |
-| 25 | 288 | 64.0 | 79.8 | 60.0 | 57.8 |
-| 26 | 291 | 66.7 | 81.0 | 62.4 | 59.0 |
-| 27 | 303 | 68.9 | 80.8 | 65.5 | 60.8 |
-| 28 | 293 | 69.6 | 79.8 | 66.6 | 62.0 |
-| 29 | 280 | 70.0 | 79.3 | 67.5 | 63.6 |
-| 30 | 241 | 71.3 | 77.8 | 68.6 | 65.1 |
-| 31 | 188 | 70.4 | 76.6 | 69.0 | 66.7 |
-| 32 | 93 | 72.6 | 72.6 | 70.9 | 68.6 |
-| 33 | 48 | 74.8 | 70.5 | 74.2 | 72.6 |
-| 34 | 24 | 77.2 | 64.7 | 78.7 | 75.9 |
-| 35 | 17 | 79.6 | 62.5 | 79.6 | 78.6 |
-| 36 | 10 | 79.6 | 55.6 | 79.7 | 75.8 |
-| 37 | 5 | 80.1 | 53.1 | 80.1 | 79.0 |
+| 20 | 12 | 51.0 | 66.5 | 47.9 | 49.5 |
+| 21 | 65 | 55.8 | 74.3 | 51.3 | 52.6 |
+| 22 | 192 | 56.5 | 73.0 | 52.0 | 52.0 |
+| 23 | 275 | 59.1 | 74.6 | 55.3 | 54.5 |
+| 24 | 286 | 62.3 | 77.2 | 58.3 | 56.3 |
+| 25 | 298 | 65.1 | 78.7 | 60.9 | 58.3 |
+| 26 | 299 | 67.0 | 79.2 | 63.2 | 59.9 |
+| 27 | 303 | 68.2 | 79.5 | 64.5 | 61.3 |
+| 28 | 297 | 69.2 | 79.7 | 66.6 | 62.9 |
+| 29 | 293 | 69.6 | 79.1 | 67.6 | 63.6 |
+| 30 | 252 | 70.2 | 78.1 | 68.7 | 65.3 |
+| 31 | 190 | 70.3 | 75.0 | 69.2 | 66.8 |
+| 32 | 97 | 75.1 | 76.2 | 74.5 | 71.3 |
+| 33 | 54 | 75.5 | 70.5 | 74.8 | 73.8 |
+| 34 | 22 | 78.5 | 65.0 | 80.5 | 80.7 |
+| 35 | 11 | 75.2 | 61.2 | 78.0 | 81.3 |
+| 36 | 6 | 72.8 | 52.5 | 74.8 | 71.5 |
 
 ## Biggest risers (still active at the end)
 
 | Player | Group | Development archetype | Start | End | Change |
 |---|---|---|---|---|---|
-| Micah Beckett | ST | Burner | 52.7 (age 24) | 84.0 | +31.3 |
-| Wyatt Burkett | TE | Balanced | 46.6 (age 20) | 70.1 | +23.5 |
-| Mario Danforth | WR | Technician | 57.6 (age 21) | 80.1 | +22.5 |
-| Keon Waller | QB | Balanced | 60.9 (age 22) | 82.8 | +21.9 |
-| Théo Lefèvre | ST | Prime athlete | 70.9 (age 22) | 92.8 | +21.9 |
-| Ray Buckner | S | Balanced | 51.3 (age 21) | 72.6 | +21.3 |
-| Travis Roach | DL | Balanced | 45.9 (age 20) | 66.7 | +20.8 |
-| Chance Norwood | OL | Late strength | 63.0 (age 21) | 83.8 | +20.8 |
-| Wyatt Emmons | Edge | Technician | 46.7 (age 22) | 67.4 | +20.7 |
-| Micah Burris | FB | Technician | 40.9 (age 22) | 61.4 | +20.5 |
+| Ricky Snead | WR | Balanced | 67.1 (age 21) | 90.7 | +23.6 |
+| Josiah Calloway | WR | Cerebral | 65.4 (age 21) | 87.9 | +22.5 |
+| Tanner Hadley | WR | Technician | 43.1 (age 22) | 65.0 | +21.9 |
+| Parker Coker | S | Prime athlete | 59.0 (age 22) | 79.9 | +20.9 |
+| Colton Hilliard | OL | Prime athlete | 69.1 (age 21) | 89.4 | +20.3 |
+| Byron Barrow | OL | Late strength | 59.9 (age 22) | 79.7 | +19.8 |
+| Terrell Ambrose | LB | Prime athlete | 42.8 (age 20) | 62.5 | +19.7 |
+| Victor Corley | OL | Prime athlete | 66.3 (age 22) | 85.9 | +19.6 |
+| Nathan Murdock | S | Balanced | 48.4 (age 21) | 68.0 | +19.6 |
+| Preston Danforth | OL | Ageless athlete | 51.1 (age 21) | 70.5 | +19.4 |
 
 ## Biggest fallers (still active at the end)
 
 | Player | Group | Development archetype | Start | End | Change |
 |---|---|---|---|---|---|
-| Jerome Abbott | Edge | Burner | 64.2 (age 24) | 58.0 | -6.2 |
-| Carter Moody | DL | Prime athlete | 75.8 (age 25) | 70.2 | -5.6 |
-| Myles Drayton | DL | Burner | 74.8 (age 23) | 72.6 | -2.2 |
-| Jaden Moody | QB | Burner | 67.0 (age 28) | 67.1 | +0.1 |
-| Zaire Ashby | WR | Burner | 67.5 (age 22) | 68.0 | +0.5 |
-| Peyton Ledbetter | OL | Balanced | 64.5 (age 23) | 65.3 | +0.8 |
-| Samuel Mensah-Boateng | WR | Burner | 47.2 (age 21) | 48.7 | +1.5 |
-| Theo Tate | Edge | Balanced | 58.7 (age 22) | 61.0 | +2.3 |
-| Dallas Yates | WR | Burner | 65.8 (age 22) | 68.2 | +2.4 |
-| Kevin Buckner | CB | Cerebral | 59.6 (age 23) | 62.9 | +3.3 |
+| Dexter Atwood | Edge | Physical only | 74.6 (age 26) | 62.4 | -12.2 |
+| Miles Knowles | Edge | Burner | 66.1 (age 23) | 58.7 | -7.4 |
+| Callum Kavanagh | DL | Technician | 80.2 (age 26) | 77.0 | -3.2 |
+| Alex Fontaine | ST | Balanced | 74.6 (age 28) | 71.7 | -2.9 |
+| Jesse Dillard | OL | Technician | 78.1 (age 25) | 75.5 | -2.6 |
+| Jay Nash | OL | Prime athlete | 87.4 (age 27) | 85.9 | -1.5 |
+| Kelvin Glover | TE | Cerebral | 82.1 (age 26) | 81.0 | -1.1 |
+| Carter Oliver | ST | Prime athlete | 67.7 (age 27) | 67.7 | 0.0 |
+| Paul Redmond | S | Burner | 58.9 (age 22) | 59.9 | +1.0 |
+| Kai Graves | OL | Cerebral | 54.2 (age 24) | 55.5 | +1.3 |

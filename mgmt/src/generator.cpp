@@ -55,6 +55,8 @@ GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& d)
     {
         const Json j = dir.load("players/names/blocklist.json");
         for (const auto& n : j.at("fullNames")) g.blocklist.insert(n.get<std::string>());
+        for (const auto& x : j.at("surnamePosition"))
+            for (const auto& gr : x.at("groups")) g.surnamePosition[x.at("last").get<std::string>()].insert(gr.get<std::string>());
     }
     {
         const Json j = dir.load("players/names/hometowns.json");
@@ -131,6 +133,26 @@ GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& d)
             for (const auto& gr : l.at("groups")) tl.groups.insert(gr.get<std::string>());
             g.tendencyLinks.push_back(tl);
         }
+        for (const auto& l : j.at("ratingLinks")) {
+            RatingLink rl;
+            try {
+                rl.rating = d.rating(l.at("rating"));
+                const std::string src = l.at("source");
+                if (src.rfind("body:", 0) == 0) {
+                    rl.sourceBody = src.substr(5);
+                    if (rl.sourceBody != "arm") p.add("generator.json ratingLinks: body source must be body:arm");
+                } else {
+                    rl.source = d.rating(src);
+                }
+            } catch (const DataError& e) {
+                p.add(std::string("generator.json ratingLinks: ") + e.what());
+                continue;
+            }
+            rl.pivot = l.at("pivot");
+            rl.factor = l.at("factor");
+            for (const auto& gr : l.at("groups")) rl.groups.insert(gr.get<std::string>());
+            g.ratingLinks.push_back(rl);
+        }
         g.veteranGapPerYear = j.at("veteranGapPerYear");
         g.veteranGapSd = j.at("veteranGapSd");
         const Json dc = j.at("draftClass");
@@ -189,7 +211,10 @@ void PlayerGenerator::identity(Player& p, const PlayerSpec& spec, const Prospect
     for (int tries = 0; tries < 50; ++tries) {
         p.first = rng.pick(*first);
         p.last = rng.pick(*last);
-        if (!G_.blocklist.count(p.first + " " + p.last)) break;
+        if (G_.blocklist.count(p.first + " " + p.last)) continue;
+        auto sp = G_.surnamePosition.find(p.last); // famous real surname at the same position
+        if (sp != G_.surnamePosition.end() && sp->second.count(p.group)) continue;
+        break;
     }
     // college
     if (p.international && rng.chance(G_.internationalPathwayChance)) {
@@ -297,6 +322,14 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
         if (roleW[static_cast<std::size_t>(i)] == 0) p.ratings[static_cast<std::size_t>(i)] = clampd(p.ratings[static_cast<std::size_t>(i)] + 20 + rng.gauss(0, 4), 1, 95);
     }
 
+    // linked ratings (route squeeze follows press, strength and arm length; ...)
+    for (const auto& l : G_.ratingLinks) {
+        if (!l.groups.count(p.group)) continue;
+        const double src = l.source >= 0 ? p.ratings[static_cast<std::size_t>(l.source)] : p.body.armIn;
+        auto& r = p.ratings[static_cast<std::size_t>(l.rating)];
+        r = clampd(r + (src - l.pivot) * l.factor, 1, 99);
+    }
+
     // proficiency (calibrate at full proficiency, then set the real values)
     for (const auto& r : D_.graded_roles(p.group)) p.proficiency[r] = 100;
     for (int iter = 0; iter < 10; ++iter) {
@@ -344,30 +377,17 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
         }
     }
 
-    // preferences
-    {
-        const int k = rng.range(D_.prefMin, D_.prefMax);
-        std::vector<int> left;
-        for (int i = 0; i < static_cast<int>(D_.preferences.size()); ++i) left.push_back(i);
-        for (int n = 0; n < k && !left.empty(); ++n) {
-            std::vector<double> w;
-            for (int i : left) {
-                const auto& pd = D_.preferences[static_cast<std::size_t>(i)];
-                w.push_back(pd.trait >= 0 ? std::max(0.2, 1.0 + (p.personality[static_cast<std::size_t>(pd.trait)] - 10.5) / 4.0) : 1.0);
-            }
-            const int pick = rng.weighted(w);
-            const auto& pd = D_.preferences[static_cast<std::size_t>(left[static_cast<std::size_t>(pick)])];
-            left.erase(left.begin() + pick);
-            Preference pr;
-            pr.key = pd.key;
-            pr.direction = pd.directions.size() == 1 ? pd.directions[0] : rng.pick(pd.directions);
-            const double driver = pd.trait >= 0 ? (p.personality[static_cast<std::size_t>(pd.trait)] - 10.5) * 0.8 : 0.0;
-            pr.importance = clampi(roundi(rng.gauss(9 + driver, 4)), 1, 20);
-            p.preferences.push_back(pr);
-        }
-    }
+    // preferences: the full list, most low, a few big ones (Topic 5 S1-S2). Players born abroad are
+    // decided in identity(), so the home-country preference is set there.
+    p.preferences = roll_preferences(D_.preferences, D_.prefGen, p.personality, false, rng);
 
     identity(p, spec, T, rng);
+    if (p.international)
+        for (std::size_t i = 0; i < D_.preferences.size(); ++i)
+            if (D_.preferences[i].onlyInternational) {
+                p.preferences[i].raw = clampd(rng.gauss(D_.prefGen.bigMean - 3, D_.prefGen.bigSd + 1), 4, 20);
+                p.preferences[i].importance = clampi(roundi(p.preferences[i].raw), 1, 20);
+            }
     refresh(D_, p);
 
     // potential: the ceiling of the headline overall
