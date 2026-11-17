@@ -1,7 +1,7 @@
 # MG23 follow-up: trades, holdouts and a free-agent price report (2026-11-17)
 
 Rob's decisions after the MG23 soak (see [mg23-tuning.md](mg23-tuning.md) for the league-age work).
-**Build: one milestone, "MG24M: trades, holdouts, FA price report", after MG24T.** Log each as a design
+**Build: one milestone, "MG24M: trades, holdouts, FA price report, veteran anchoring", after MG24T.** Log each as a design
 decision. Numbers are starting values in data, to tune by the soak.
 
 ## 1. Trades (soak: about 14 a year)
@@ -47,8 +47,25 @@ Rob wants to see prices over five years before anything changes. Add to the soak
 
 **Don't change `market.json` or any free-agency setting in this milestone.**
 
+## 4. Veteran ask anchoring (Rob, 2026-11-17)
+A veteran's ask is partly anchored on his previous contract and career, then the anchor fades as he sits
+unsigned. Most veterans sign in free agency; really stubborn ones sign early in the season, when they get
+desperate or injuries create a need. **Teams' offers are untouched** (value to them, MG24T value for money).
+1. **Size:** anchor = up to **20 %** of the gap between his previous APY and his current market value (only when
+   the previous APY is higher). Example: paid $20M, now worth $10M → asks up to $12M at the start of free agency.
+2. **Who:** personality sets the share of that 20 %: ambitious, proud, low-flexibility players get all of it;
+   loyal and professional players close to none. Career honours (Pro Bowls, All-League) push toward the top,
+   inside the 20 %.
+3. **Fade (eased):** the anchor shrinks smoothly from free agency opening and is **mostly gone by the cut-down
+   to 53 (about 80–90 % faded)**; the **last 10–20 % fades through weeks 1–4 of the regular season**, and is zero
+   after week 4. Use an easing curve, not steps (e.g. exponential with a half-life of about 8–9 weeks up to the
+   cut-down, then linear to zero by week 4). All values in data.
+4. **Unsigned veterans in season:** they stay in the free-agent pool; the in-season signing logic (injuries,
+   short rosters) considers them, and a team with an injury at his position raises its offer through the need
+   scale (section 1). Still unsigned after week 4: weekly chance to retire, by age and personality (data).
+5. **Report:** how many veterans 30+ signed in each phase (first FA week, rest of FA, camp, cut-down, weeks 1–4,
+   never), and the size of their anchors.
+
 ## Not decided yet (don't build)
-- **Veteran ask anchoring** (a veteran's ask partly anchored on his previous contract and career honours):
-  Rob wants it small or fading fast; the approach is waiting for his confirmation.
 - **Pick values following class strength** (picks in a class the scouts call strong are worth more): asked
   about, not decided.
