@@ -468,6 +468,21 @@ PassSetup Game::setup_for_next()
     s.disguise = clamp(Scalar(dc.disguise) / 100, 0, 1);
     // Cover 1 with the robber sent: about 45% of Cover 1 calls at league average, 60% on 3rd and medium.
     s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(third_medium ? 0.6 : 0.45) * aggressive;
+    // Simulated pressure (13 10): a Mike creeper on Cover 3 / 3 Match calls - 26% sims x 40%
+    // creepers, x1.5 on 2nd down and 3rd-and-3-to-7, scaled by the aggression dial.
+    if ((s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) && !two_minute) {
+        const bool sim_down = state_.down == 2 || (state_.down == 3 && dist >= 3 && dist <= 7);
+        s.creeper = u01() < Scalar(0.26 * 0.4) * (sim_down ? Scalar(1.5) : Scalar(1)) * aggressive;
+    }
+    // Four-man games (13 7.3): a Tex stunt on 18% of four-man rushes, x1.5 on 3rd and 7+, x1.3 in the
+    // two-minute drill, x0.5 on 1st and 10.
+    if (!s.blitz && !s.creeper && s.coverage != Coverage::Cover0 && s.coverage != Coverage::FireZone) {
+        Scalar rate = Scalar(0.18);
+        if (state_.down == 3 && dist >= 7) rate *= Scalar(1.5);
+        if (two_minute) rate *= Scalar(1.3);
+        if (state_.down == 1 && dist >= 10) rate *= Scalar(0.5);
+        s.stunt = u01() < rate;
+    }
     // Bracket the offense's clear best receiver (by speed, routes and hands) in man.
     if ((s.coverage == Coverage::Cover1 && !s.blitz) || s.coverage == Coverage::Man2) {
         int best = -1;

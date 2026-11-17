@@ -402,6 +402,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     start_mike_ = w_.body(defenders_[4]).pos;
     // The back's key: inside zone reads the first lineman play side of the centre (the play-side
     // tackle), outside zone the play-side end. He sees it right with chance 0.55 + 0.45 x vision.
+    if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_pressure(); // stunt, creeper, hot count
     if (setup.run >= 0 && setup.full_line) {
         const Scalar aim = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()].hole_y;
         if (scheme_ == RunScheme::InsideZone) key_dl_ = aim >= 0 ? 1 : 2;
@@ -501,6 +502,7 @@ Scalar PassPlay::separation_of(int i) const
     const Vec2 soon = r.pos + r.vel * Scalar(0.3);
     Scalar best = 1e9;
     for (BodyId d : defenders_) best = min(best, length(w_.body(d).pos - soon));
+    if (drop_de_ >= 0) best = min(best, length(w_.body(dl_[std::size_t(drop_de_)]).pos - soon)); // a creeper's dropped end covers too
     return best;
 }
 
@@ -644,6 +646,7 @@ void PassPlay::step(const Input* human)
         for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
     }
     if (setup_.full_line) line_inputs(frame);
+    if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) pressure_inputs(frame);
 
     w_.step(frame);
     if (contact_) contact_->after_step();
@@ -652,6 +655,7 @@ void PassPlay::step(const Input* human)
             if (pairs_[k]->after_step(w_.time()) == RushPair::Event::Hold) report_.holding = true;
         }
         if (gap_scheme_) gap_contests();
+        if (!is_run() && phase_ == PlayPhase::Dropback) pressure_after_step();
         for (auto& pk : pickups_) {
             if (pk.pair->after_step(w_.time()) == RushPair::Event::Hold) report_.holding = true;
         }
@@ -916,6 +920,18 @@ void PassPlay::release()
     report_.time_to_throw = w_.time();
     report_.separation = separation_of(target);
     report_.thrown_away = throw_away;
+    // A dropped lineman in the lane (13 8.2): a throw passing within 1 m of him in the first 30% of
+    // its flight is tipped with chance 0.25.
+    if (drop_de_ >= 0 && !throw_away) {
+        const Vec2 a = throw_from_, b{ball_target_.x, ball_target_.y};
+        const Vec2 d = w_.body(dl_[std::size_t(drop_de_)]).pos;
+        const Scalar u = clamp(dot(d - a, b - a) / max(length_sq(b - a), Scalar(1e-6)), Scalar(0), Scalar(0.3));
+        if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25)) {
+            report_.broken_up = true;
+            report_.tipped = true;
+            end(PassOutcome::Incomplete);
+        }
+    }
 }
 
 Input PassPlay::receiver_ai(int i)
@@ -1792,12 +1808,13 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
     }
     // Center: on a blitzer he's picked up; otherwise sit between the QB and the more dangerous of
     // the two inside rushers.
+    bool helper_on_one = false;
     for (const Pickup& pk : pickups_) {
-        if (!pk.back) {
-            frame.push_back({pk.pair->blocker(), pk.pair->blocker_input(qb)});
-            return;
-        }
+        if (pk.back) continue;
+        frame.push_back({pk.pair->blocker(), pk.pair->blocker_input(qb)});
+        helper_on_one = helper_on_one || pk.pair->blocker() == ol_[std::size_t(helper_ol_)];
     }
+    if (helper_on_one) return;
     // The free blocker (the centre in Jet, the slide guard in a half slide) helps inside.
     const Body& c = w_.body(ol_[std::size_t(helper_ol_)]);
     const Body& a = w_.body(dl_[1]);
@@ -1819,7 +1836,8 @@ std::vector<BodyId> PassPlay::rush_bodies() const
 {
     std::vector<BodyId> out;
     if (!setup_.full_line) return out;
-    out.insert(out.end(), dl_.begin(), dl_.end());
+    for (int k = 0; k < 4; ++k)
+        if (k != drop_de_) out.push_back(dl_[std::size_t(k)]); // a dropped end isn't rushing
     for (int i = 0; i < 7; ++i) {
         if (roles_[std::size_t(i)].job == Job::Blitz) out.push_back(defenders_[std::size_t(i)]);
     }
@@ -1899,7 +1917,7 @@ void PassPlay::protection()
         return false;
     };
     bool center_busy = false;
-    for (const Pickup& pk : pickups_) center_busy = center_busy || !pk.back;
+    for (const Pickup& pk : pickups_) center_busy = center_busy || pk.pair->blocker() == ol_[2];
     // Most dangerous first: closest to the QB.
     int order[7] = {0, 1, 2, 3, 4, 5, 6};
     const Vec2 qb = w_.body(qb_).pos;
@@ -2012,6 +2030,8 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>(prot_));
+    h.add_u8(static_cast<std::uint8_t>((stunt_looped_ ? 1 : 0) | (stunt_passed_ ? 2 : 0) | (looper_free_ ? 4 : 0) | (qb_knows_hot_ ? 8 : 0)));
+    h.add_u32(static_cast<std::uint32_t>(hot_declared_tick_ + 1));
     h.add_u8(static_cast<std::uint8_t>(slide_ + 1));
     h.add_u8(static_cast<std::uint8_t>(mike_ + 1));
     h.add_u8(static_cast<std::uint8_t>(gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0) | (trap_squeeze_ ? 32 : 0)));

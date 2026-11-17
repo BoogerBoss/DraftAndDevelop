@@ -509,6 +509,9 @@ Input PassPlay::read_qb_ai()
         set_eyes(pos(read_receiver(c.checkdown[0])));
     }
 
+    // The pre-snap hot (13 5.2): he knew the count left one unaccounted; once that side's blitzer
+    // is through unblocked, the sight receiver.
+    if (presnap_hot()) return move;
     // Hot (12 8.1): a blitzer coming free nobody declared. Today's rule, but only to the receivers
     // of the step he's on and his checkdowns.
     if (setup_.full_line && t > Scalar(0.45)) {

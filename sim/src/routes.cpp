@@ -71,6 +71,7 @@ void PassPlay::routes_to_sticks()
 void PassPlay::convert_routes()
 {
     if (setup_.classic_qb || is_run() || phase_ != PlayPhase::Dropback) return;
+    if (setup_.full_line) sight_routes();
     const Scalar t = w_.time();
     for (int i = 0; i < 5; ++i) {
         const std::size_t u = std::size_t(i);

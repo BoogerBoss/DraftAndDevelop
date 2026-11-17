@@ -1,25 +1,25 @@
 200 games, even teams (all ratings 75). Per team per game, vs NFL 2024:
 
-points            19.9   OFF (21-24)
-offensive plays   64.8   OK  (60-66: runs, passes, sacks)
+points            19.7   OFF (21-24)
+offensive plays   64.7   OK  (60-66: runs, passes, sacks)
 drives            11.5   OK  (10.5-12)
-rush att          24.4   OFF (25-29)   yds/carry 3.47 OFF (4.2-4.6)
-pass att          37.2   OFF (31-36)   comp 63.7% OK  (62-68)   yds/att 6.89 OK  (6.5-7.5)
-sacks             3.19   OFF (2.2-2.8)
-turnovers         1.21   OK  (1.0-1.5: 0.85 INT, 0.36 lost fumbles)
+rush att          24.5   OFF (25-29)   yds/carry 3.44 OFF (4.2-4.6)
+pass att          36.8   OFF (31-36)   comp 63.7% OK  (62-68)   yds/att 6.87 OK  (6.5-7.5)
+sacks             3.43   OFF (2.2-2.8)
+turnovers         1.20   OK  (1.0-1.5: 0.86 INT, 0.34 lost fumbles)
 first downs       15.9   OFF (18-21)
-3rd down conv    41.1%   OFF (37-41%)
-punts             4.25   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
-field goals     1.68 / 2.02 att, 82.9% OFF (84-88%)
+3rd down conv    41.7%   OFF (37-41%)
+punts             4.36   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
+field goals     1.59 / 1.92 att, 82.9% OFF (84-88%)
 touchdowns        2.12   OFF (2.3-2.8)
 possession       30.2 min (both teams together should be about 60)
-overtime  6.5% of games, ties  0.5%
+overtime  4.0% of games, ties  0.0%
 
 3rd downs by distance (share of 3rd downs / conversion; NFL share ~20/27/30/20%, conversion 63/47/34/16%):
-  3rd & 1-2   share  16.6% OK    conv  67.9% OFF
-  3rd & 3-6   share  35.4% OFF   conv  52.1% OFF
-  3rd & 7-10  share  31.8% OK    conv  28.6% OFF
-  3rd & 11+   share  16.2% OK    conv  14.2% OK 
-4th downs: go-for-it 31.7 per team-season OFF (24-26), 4th-and-1 go rate 74% OK  (~71), in opp half 81% OK  (~88)
-2-point tries: 10.0% of TDs OK  (~10), made 58% OFF (~48)
-kickoffs: returned start 29.8 (~29)   punts: net 40.0 OK  (41-42)   onside: 38 tries, 8% recovered (5-9)
+  3rd & 1-2   share  16.4% OK    conv  67.7% OFF
+  3rd & 3-6   share  35.5% OFF   conv  51.8% OFF
+  3rd & 7-10  share  31.4% OK    conv  31.0% OK 
+  3rd & 11+   share  16.7% OK    conv  14.8% OK 
+4th downs: go-for-it 30.4 per team-season OFF (24-26), 4th-and-1 go rate 73% OK  (~71), in opp half 82% OK  (~88)
+2-point tries: 9.2% of TDs OK  (~10), made 51% OK  (~48)
+kickoffs: returned start 29.7 (~29)   punts: net 39.9 OFF (41-42)   onside: 37 tries, 8% recovered (5-9)

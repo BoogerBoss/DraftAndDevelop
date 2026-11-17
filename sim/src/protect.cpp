@@ -110,6 +110,34 @@ void PassPlay::declare_protection()
         pair_ol_ = {0, 1, 2, 4};
         helper_ol_ = 3;
     }
+    // The hot count (13 4.2 step 6, 5.1): the off-ball threats the protection doesn't absorb - in
+    // Jet everyone past the Mike; in a half slide also the first slide-side threat inside 3.5 yd
+    // (the free guard) and the first man-side one (the back). The first one left is the hot side;
+    // its slot receiver is hot. The QB knows it with chance 0.55 + 0.4 x decisions.
+    {
+        std::vector<Threat> rest;
+        for (const Threat& t : off)
+            if (t.d != mike_) rest.push_back(t);
+        if (p == Protection::HalfSlideL || p == Protection::HalfSlideR) {
+            const Scalar sd = static_cast<Scalar>(p == Protection::HalfSlideL ? 1 : -1);
+            for (std::size_t k = 0; k < rest.size(); ++k)
+                if (rest[k].p.y * sd > -Scalar(0.5) && rest[k].p.y * sd < Scalar(3.5)) {
+                    rest.erase(rest.begin() + std::ptrdiff_t(k));
+                    break;
+                }
+            for (std::size_t k = 0; k < rest.size(); ++k)
+                if (rest[k].p.y * sd <= Scalar(0.5)) {
+                    rest.erase(rest.begin() + std::ptrdiff_t(k));
+                    break;
+                }
+        }
+        if (!rest.empty()) {
+            hot_side_ = rest[0].p.y >= 0 ? 1 : -1;
+            hot_rcv_ = hot_side_ > 0 ? 1 : 2;
+            qb_knows_hot_ = unit_roll() < Scalar(0.55) + Scalar(0.4) * q;
+            report_.hot_expected = qb_knows_hot_;
+        }
+    }
     if (p == Protection::HalfSlideL || p == Protection::HalfSlideR) {
         back_release_ = Scalar(0.6);
         // A zone blocker reads entry into his gap with his normal lag; he isn't late (13 4.3).
@@ -128,7 +156,7 @@ void PassPlay::half_slide_pickups()
     const Scalar t = w_.time();
     const Scalar s = static_cast<Scalar>(slide_);
     bool helper_busy = false;
-    for (const Pickup& pk : pickups_) helper_busy = helper_busy || !pk.back;
+    for (const Pickup& pk : pickups_) helper_busy = helper_busy || pk.pair->blocker() == ol_[std::size_t(helper_ol_)];
     int order[7] = {0, 1, 2, 3, 4, 5, 6};
     const Vec2 qb = w_.body(qb_).pos;
     std::stable_sort(order, order + 7, [&](int a, int b) {

@@ -204,6 +204,12 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         roles_[4] = role(Job::Hook, 1, 10, 4, -1, 10, 12);
         roles_[6] = role(Job::Hook, -1, 10, -4, -10, 1, 12);
         roles_[5] = role(Job::PostSafety, 0, 19, 0, -12, 12);
+        if (setup_.creeper && setup_.full_line) {
+            // Mike creeper (13 8.1): the Mike rushes through the lean-side B gap, the weak hook takes
+            // the middle; the lean-side end drops into the hook / curl window (pressure.cpp).
+            blitz(4, lean_ * Scalar(2.3), {4.5, lean_ * Scalar(1.5)});
+            roles_[6] = role(Job::Hook, 0, 10, 0, -10, 10, 12);
+        }
         break;
     }
     case Coverage::Cover2:

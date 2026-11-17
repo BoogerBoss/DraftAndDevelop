@@ -376,6 +376,48 @@ middle as a robber instead.
     who's inside 1.5 yd of the line, as he sees him (lag 3 + 10 x (1 - anticipation) ticks), from
     0.15 s. Then he runs his route from where he is.
   - Anyone else coming is unaccounted (the QB's: hot). An edge blitzer outside the slide is one.
+- **The hot count** (R: 13 4.2 step 6, 5.1-5.2; `protect.cpp`, `pressure.cpp`): the off-ball threats
+  the protection doesn't absorb - in Jet everyone past the Mike; in a half slide also the first
+  slide-side threat inside 3.5 yd (the free guard) and the first man-side one (the back). If one is
+  left, his side is hot and that side's slot (B or X) is the hot receiver. The QB knows it with
+  chance 0.55 + 0.4 x decisions.
+  - **Pre-snap hot throw:** once a hot-side blitzer is through the line (inside half a yard) with
+    nobody on him for 0.25 s, from 0.35 s, the QB throws the hot receiver if he's past 1 yd and his
+    window is over 0.9 - 0.4 x decisions m, with chance 0.3 + 0.4 x decisions per tick.
+  - **Sight routes:** a receiver whose key - a blitzer lined up within 4 yd across of him - is
+    coming at the line faster than 2 m/s as he sees it (his lag + 6 ticks) converts, before 0.6 s and
+    while he's shallower than 5 yd, with chance 0.5 + 0.45 x anticipation: a quick slant, (2, 0) then
+    (5.5, 4 inside), settling there.
+  - The reactive hot (below) still covers rushers nobody counted.
+- **A man blocker whose man drops** (R: 13 4.3; a creeper's end): he helps inside (between the QB
+  and the nearest rusher), and after his read lag + 6 ticks picks up any blitzer passing within
+  1.5 yd of him (taking him off whoever was coming for him). More than one lineman can be on a
+  blitzer pickup at once.
+- **Tex stunt** (R: 13 7.1-7.2; the pass-off model T): on one side - away from the back with chance
+  1.3 / 2.3.
+  - The defensive tackle crashes into the offensive tackle's inside shoulder at the line (steered
+    until hands lock); the end takes two jab steps upfield (to 0.3 yd, 4.1 out) until
+    t_loop = 0.40 - 0.15 x his speed.
+  - **The pick:** the tackle within 1.05 m of both blockers for 4+ ticks.
+  - **The pass-off** rolls at t_loop: clean with 0.80 (the slide side of a half slide: both zone) or
+    0.50 (man: Jet or the man side) + 0.30 x (the two blockers' mean anticipation - 0.70) - 0.25 x
+    (the end's speed - 0.70) - 0.15 if picked, clamped 0.10-0.95. Clean: the line absorbs it, everyone
+    keeps his man (T: the research swaps the two blockers; swapping hands mid-rush in our physics
+    leaked a rusher every way we tried). Otherwise 60% **late** - the end loops free inside (through
+    the B gap at 0.3 yd behind the line, 2.2 out, then at the QB) for 0.15-0.30 s, then his tackle
+    reaches for him again (hands from 2 m) - and 40% **free**: loose until the free blocker (the
+    centre in Jet, the slide guard) is within 1.5 yd of him.
+  - Measured: stunting every four-man rush, clean 51% (slide side 79%, man side 48%), pressure and
+    sacks about level with no stunt (clean ones cost the end's jab; late and free ones pressure 44%
+    and 52%). The research expects +6 points of pressure and +2 of sacks on stunt snaps.
+- **Mike creeper** (R: 13 8.1-8.2; Cover 3 / 3 Match only): the Mike rushes the lean-side B gap (2.3
+  yd) from (4.5, 1.5), the weak hook takes the middle, and the lean-side end drops: a sell step
+  (0.2 s to the line), then to the hook / curl window (7 yd deep, 5 out) at 85% speed, where he sits,
+  drifting halfway toward the nearest receiver within 5 yd (1-10 yd out, at most 9 deep). Four
+  rushers. He isn't a rusher (no pressure or sacks), he counts as a defender in the QB's windows,
+  and a throw passing within 1 m of him in the first 30% of its flight is tipped (incomplete) with
+  chance 0.25. Measured against plain Cover 3: pressure lower, sacks about level, the offense
+  better (9.8 vs 8.3 yards per attempt: he covers his window less well than the hook he replaces).
 - **Pickups** use the same hand fight as the line (section 16). As a rusher, a blitzer has his
   speed, strength = (hit power + tackling) / 2 - 15, technique 55, power moves = hit power - 10,
   finesse 60. As a blocker, the back has strength = break tackle - 20 and
@@ -1055,11 +1097,19 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     boom-or-bust run; NFL power about 4.0-4.3). The end's spill / box choice is a coin flip until
     the coordinator has the dial.
   - Six-man protection with a tight end.
+  - The call sheet's pressure: a Mike creeper on 10.4% of Cover 3 / 3 Match calls (26% sims x 40%
+    creepers; x1.5 on 2nd down and 3rd-and-3-to-7; x the aggression dial), a Tex stunt on 18% of
+    four-man rushes (x1.5 on 3rd and 7+, x1.3 in the two-minute drill, x0.5 on 1st and 10). Ex,
+    Twist, the other sims, fire-zone variants, mugs, overloads and the pressure-style dial are next
+    (13 step 5).
   - Protections beyond Jet and the half slide (full slide, BOB, Seven, Max, scan and chip tags), the
     zone blocker's roll to an edge rusher, a man blocker freed by a dropping lineman, the pair pool
     (a blocker passing his man off), and the pre-snap hot count with sight routes (13 steps 2-5).
-    Against Cover 0 the half slide leaves a rusher free on 83% of snaps (the green dog or the edge;
-    the research's target is 35-55%, once the hot count exists).
+    Against Cover 0 a rusher still comes free on 83% of snaps (the green dog or the edge; the
+    research's target is 35-55%); with the hot count and sight routes Cover 0 sacks are 9.6% (were
+    13.2%; target 8-10%). The QB throws his pre-snap hot on about a fifth of the snaps he expected
+    it (target 50-70%). Full games: 3.4 sacks per team (NFL 2.2-2.8) - the call sheet blitzes and
+    stunts more on 3rd and long than the tuner's mix, and the QB doesn't move in the pocket yet.
   - Disguise beyond the safety shell.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).

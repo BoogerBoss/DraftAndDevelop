@@ -100,6 +100,8 @@ RushStyle parse_style(const char* s)
 
 bool g_classic_qb = false; // --classic: the old QB (fixed progression) instead of the read engine
 Protection g_protection = Protection::Auto; // --protection jet|left|right: force one protection
+bool g_stunt = false;   // --stunt: every four-man rush runs a Tex stunt
+bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike creeper
 
 // --passing: 7-on-7 pass plays, every concept against every coverage.
 int run_passing(int reps, bool eleven)
@@ -109,6 +111,7 @@ int run_passing(int reps, bool eleven)
         int rushers = 0, unblocked = 0, picks = 0, big = 0;
         int reason[6] = {}, step[6] = {}, source[4] = {}, branch[4] = {};
         int fooled = 0, fooled_att = 0, honest_att = 0, deep = 0;
+        int stunts = 0, passoff[4] = {}, hot_exp = 0, hot_thrown = 0, sight = 0, creepers = 0;
         double yards = 0, air = 0, ttt = 0, sep = 0, fooled_ttt = 0, honest_ttt = 0, fooled_yds = 0, honest_yds = 0;
         std::vector<double> pressure_times;
     };
@@ -127,6 +130,12 @@ int run_passing(int reps, bool eleven)
             if (r.throw_reason == ThrowReason::Read) ++row.branch[std::clamp(r.read_branch, 0, 3)];
         }
         if (r.fooled) ++row.fooled;
+        if (r.stunt) ++row.stunts;
+        ++row.passoff[std::clamp(r.passoff, 0, 3)];
+        if (r.hot_expected) ++row.hot_exp;
+        if (r.hot_thrown) ++row.hot_thrown;
+        if (r.sight_converted) ++row.sight;
+        if (r.creeper) ++row.creepers;
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
@@ -162,6 +171,8 @@ int run_passing(int reps, bool eleven)
                 s.full_line = eleven;
                 s.classic_qb = g_classic_qb;
                 s.protection = g_protection;
+                s.stunt = g_stunt && !(s.coverage == Coverage::Cover0 || s.coverage == Coverage::FireZone);
+                s.creeper = g_creeper && (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match);
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
@@ -223,6 +234,14 @@ int run_passing(int reps, bool eleven)
                     100.0 * total.step[0] / std::max(1, total.reason[1]), 100.0 * total.step[1] / std::max(1, total.reason[1]),
                     100.0 * total.step[2] / std::max(1, total.reason[1]),
                     100.0 * (total.step[3] + total.step[4] + total.step[5]) / std::max(1, total.reason[1]));
+        if (total.stunts) {
+            const int po = std::max(1, total.passoff[1] + total.passoff[2] + total.passoff[3]);
+            std::printf("Stunts: %d (%.0f%% of snaps); pass-off clean %.0f%%, late %.0f%%, free %.0f%%\n", total.stunts, 100.0 * total.stunts / total.plays,
+                        100.0 * total.passoff[1] / po, 100.0 * total.passoff[2] / po, 100.0 * total.passoff[3] / po);
+        }
+        if (total.creepers) std::printf("Creepers: %d snaps\n", total.creepers);
+        std::printf("Hot count: QB expected a hot on %.1f%% of snaps, threw it on %.1f%%; a receiver ran his sight route on %.1f%%\n",
+                    100.0 * total.hot_exp / total.plays, 100.0 * total.hot_thrown / total.plays, 100.0 * total.sight / total.plays);
         std::printf("By protection:");
         for (int k = 1; k < 4; ++k) {
             const Row& r = by_prot[k];
@@ -769,6 +788,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--tackling")) tackling = true;
         if (!std::strcmp(argv[i], "--eleven")) eleven = true;
         if (!std::strcmp(argv[i], "--classic")) g_classic_qb = true;
+        if (!std::strcmp(argv[i], "--stunt")) g_stunt = true;
+        if (!std::strcmp(argv[i], "--creeper")) g_creeper = true;
         if (!std::strcmp(argv[i], "--protection") && i + 1 < argc) {
             const char* v = argv[i + 1];
             g_protection = !std::strcmp(v, "jet") ? Protection::Jet : !std::strcmp(v, "left") ? Protection::HalfSlideL

@@ -233,6 +233,14 @@ struct PassReport {
     int declared_mike = -1;        // the defender the centre named as the Mike, -1 none
     int slide = 0;                 // the count's slide side (+1 left)
     bool declare_error = false;    // the Mike or the slide was called wrong
+    // Phase A6 (13 5, 7, 8): the hot count, the Tex stunt, the Mike creeper.
+    bool hot_expected = false;     // the count left a rusher unaccounted and the QB knew the hot side
+    bool hot_thrown = false;       // he threw his pre-snap hot
+    bool sight_converted = false;  // a receiver ran his sight route
+    bool stunt = false;            // the defence ran a Tex stunt
+    int passoff = 0;               // the line's pass-off of the looper: 0 none, 1 clean, 2 late, 3 free
+    bool creeper = false;          // a Mike creeper (an end dropped)
+    bool tipped = false;           // a dropped lineman tipped the pass
     ThrowReason throw_reason = ThrowReason::None;
     PressureSource pressure_source = PressureSource::None;
 };
@@ -254,6 +262,9 @@ struct PassSetup {
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
     Protection protection = Protection::Auto;
+    // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):
+    bool stunt = false;            // a Tex stunt (tackle crashes out, end loops in) on one side
+    bool creeper = false;          // Cover 3 / 3 Match only: the Mike rushes the B gap, the end on his side drops
     int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
     int to_go = 0;
 
@@ -325,6 +336,7 @@ public:
     Protection protection_call() const { return prot_; }
     int declared_mike() const { return mike_; }
     int slide_side() const { return slide_; }
+    int stunt_side() const { return stunt_side_; } // the Tex stunt's side (+1 left), 0 none
     int read_side() const { return read_side_; }
     Shell shell_read() const { return shell_read_; }
     std::string read_plan() const;
@@ -570,6 +582,23 @@ private:
     void declare_protection();
     bool half_slide() const;
     void half_slide_pickups();
+    // Phase A6 (pressure.cpp).
+    void setup_pressure();
+    void pressure_inputs(std::vector<BodyInput>& frame);
+    void pressure_after_step();
+    void sight_routes();
+    bool presnap_hot();
+    int stunt_side_ = 0, stunt_dt_ = -1, stunt_de_ = -1;
+    Scalar stunt_loop_t_ = 0;
+    bool stunt_looped_ = false, stunt_passed_ = false, stunt_pick_ = false;
+    int stunt_pick_ticks_ = 0, stunt_swap_tick_ = -1;
+    bool looper_free_ = false;
+    int drop_de_ = -1;                   // creeper: the end in coverage
+    Vec2 drop_spot_;
+    int hot_side_ = 0, hot_rcv_ = -1;    // the count's hot side and the hot receiver
+    bool qb_knows_hot_ = false;
+    int hot_declared_tick_ = -1;         // a hot-side blitzer crossed the line unblocked
+    std::array<bool, 5> sight_rolled_{};
     std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;

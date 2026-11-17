@@ -489,7 +489,9 @@ hands:
     hands_.break_force = max(Scalar(1200), 2500 + 1500 * strength_edge + (edge > 0 ? 500 : 0));
     // Hands go on at whatever distance they meet (a run block engages from further away).
     hands_.rest_length = max(hands_.rest_length, length(w_.body(rusher_).pos - w_.body(blocker_).pos));
+    if (expecting_) hands_.rest_length = min(hands_.rest_length, max(kEngageDistance, expect_rest_cap_));
     if (w_.add_link(blocker_, rusher_, hands_) == kNoLink) return;
+    expecting_ = false;
     if (edge > 0 && move_.move == RushMove::None) {
         punch_ticks_ = kPunchTicks;
         hands_out_ticks_ = kHandsOutTicks;
@@ -539,7 +541,7 @@ RushPair::Event RushPair::after_step(Scalar t)
     }
 
     // On a run the line fires off the ball: hands on at the snap from further away.
-    const Scalar reach = run_ && t < Scalar(0.35) && !cutoff_ && !late_ ? Scalar(2.3) : kEngageDistance;
+    const Scalar reach = run_ && t < Scalar(0.35) && !cutoff_ && !late_ ? Scalar(2.3) : expecting_ ? Scalar(2.0) : kEngageDistance;
     // A cutoff only picks him up if he comes across the blocker toward the ball (a slow-playing
     // end outside him is left alone).
     const bool crossing = !cutoff_ || dot(r.pos - b.pos, outside_) < Scalar(0.1);
@@ -573,7 +575,7 @@ void RushPair::hash_into(Hasher& h) const
     h.add_u8(run_rolled_ ? 1 : 0);
     h.add_u8(double_ ? 1 : 0);
     h.add_u8(cutoff_ ? 1 : 0);
-    h.add_u8(static_cast<std::uint8_t>((late_ ? 1 : 0) | (inactive_ ? 2 : 0) | (custom_roll_ ? 4 : 0)));
+    h.add_u8(static_cast<std::uint8_t>((late_ ? 1 : 0) | (inactive_ ? 2 : 0) | (custom_roll_ ? 4 : 0) | (expecting_ ? 8 : 0)));
     h.add_u16(prev_buttons_);
     for (Vec2 p : rusher_trail_) h.add(p);
     h.add_u32(static_cast<std::uint32_t>(trail_pos_));

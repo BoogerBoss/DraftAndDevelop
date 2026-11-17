@@ -139,7 +139,10 @@ public:
         roll_shed_ = shed;
     }
     void set_late() { late_ = true; }
-    void set_inactive() { inactive_ = true; }
+    // A pass-off: the blocker expects his new man and reaches for him (hands lock from 2 m until
+    // the first time they do).
+    void set_expecting(Scalar rest_cap = 9) { expecting_ = true; expect_rest_cap_ = rest_cap; }
+    void set_inactive(bool on = true) { inactive_ = on; }
     bool inactive() const { return inactive_; }
     bool late() const { return late_; }
     void decide_run(int shed_tick)
@@ -201,6 +204,8 @@ private:
     bool double_ = false;        // run block: doubled by a second blocker
     bool cutoff_ = false;        // run block: a backside cutoff (no block at the snap)
     bool late_ = false;          // run block: a puller (no hands at the snap)
+    bool expecting_ = false;     // pass block: a stunt's pass-off (reaches for his new man)
+    Scalar expect_rest_cap_ = 9; // ... and pulls him in to this hand distance (m)
     bool inactive_ = false;      // run block: unblocked by design
     bool custom_roll_ = false;   // run block: a block type's own roll
     Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;
