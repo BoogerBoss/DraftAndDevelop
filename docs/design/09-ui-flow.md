@@ -4,7 +4,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week · 3 Game day · 4 Offseason · 5 Deep tasks · 6 Shared cards
+**Segments:** 1 Shell (done) · 2 Regular-season week (in progress) · 3 Game day · 4 Offseason · 5 Deep tasks · 6 Shared cards
 and pages · 7 Settings.
 
 ## Principles (from the research)
@@ -90,3 +90,48 @@ layout.
 Per-type alert settings (show / pause / mute, restore muted) · a "Why?" button opening a breakdown panel (not hover
 tooltips on a pad) · a "pin to compare" tray available anywhere · labelled shortcuts / bookmarks · preset column
 sets for dense tables on a pad · text readable on a TV.
+
+## Segment 2: the regular-season week (in progress, 2026-11-17)
+
+### Practice structure
+- **Three practice slots a day.** Day types per slot as Topic 4 P1 (recovery, film / meetings, walkthrough,
+  shells, full pads, off). Scheduling more than the defaults costs fatigue and morale.
+- **Weekly day off (CBA):** players get at least one full **24-hour day off** every calendar week (Sun–Sat); on it
+  a team may only require **injured players' treatment** and **QB coaches' meetings** (CBA Art. 35 §2–3). A day of
+  recovery + film + off does not count.
+  - **The off day is announced in the code of conduct at the start of the year** (Topic 5 team rules) and is then
+    **locked** for practice scheduling. Default **Tuesday**.
+  - **Thursday-game weeks:** the CBA's 3 days off after a Thursday game satisfy the week; the locked off day is
+    lifted that week (e.g. Tuesday becomes a practice / walkthrough day) and the days after the game are off.
+  - **Bye weeks:** at least 4 days off in a row including Saturday and Sunday (unless the team plays the Thursday
+    after the bye); practice is possible on the other days.
+- **Other CBA limits tracked by the planner:** 14 padded practices a season (11 in the first 11 weeks, 3 in the last
+  6; at most one a week, two in one week once in the first 11); on-field time at most 3 hours a day (+30 minutes of
+  position-coach work; helmet-less walkthroughs don't count). The planner warns and won't confirm an illegal week.
+- **Individual work:** the third slot can hold a player's **extra training**: not team-mandated and not on the
+  calendar, it happens if the player is willing to stay after (work ethic and personality decide), at a fatigue cost.
+- **Practice presets:** built and named by the user; "same as last week" always available; **delegation with
+  rules** (e.g. "Standard week unless we play Thursday, then Short week").
+
+### The standard week (Sunday game)
+| Day | Slot 1 | Slot 2 | Slot 3 | What happens | Stop |
+|---|---|---|---|---|---|
+| Mon | Recovery | Film (last game) | Off | **Post-game recap; waiver-claim prompt** | ✅ |
+| Tue | **Day off** (locked) | | | Claims process; free agents / practice squad can be signed | — |
+| Wed | Film / install | Full pads (the week's padded slot) | Walkthrough | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
+| Thu | Film | Shells | Walkthrough | Injury report (delegated) | — |
+| Fri | Walkthrough (red zone, two-minute) | Light | Film | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
+| Sat | Walkthrough | Film | Off / travel | Practice-squad call-ups executed (decided Friday) | — |
+| Sun | — | — | — | **Game day** (Segment 3) | ✅ |
+
+- **Default stops: Monday, Wednesday, Friday** (plus game day). Every stop can be delegated, down to game day only.
+- The game plan lives on the **Game plan screen** with the opponent matchup panel.
+- **Travel day is a choice:** travel early in the week (less travel fatigue, limited practice access at the away
+  site) or late (most of the week's practice, more travel fatigue). Transatlantic trips need an extra day.
+- **Short weeks** get their own presets: Thursday game (Mon recovery / film; Tue scouting report, game plan, injury
+  report; Wed doctor's recommendations, designations, call-ups; Thu game), Monday night (everything one day later),
+  late-season Saturdays, international trips, after the bye.
+- Non-practice events land on the calendar on their day: team meetings and player conversations, press
+  conferences (big moments), owner check-ins, captain meetings. Weather prep (e.g. outdoor practice before a cold
+  road game) is a practice focus.
+- **Monday recap contents:** to revisit once the week is final.
