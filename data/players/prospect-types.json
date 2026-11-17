@@ -1,0 +1,44 @@
+{
+  // Hidden prospect types (design Topic 2, "Prospect types"): a generation recipe only. Each sets how a
+  // prospect's ratings, potential, ages, personality and fog are combined when the class is created;
+  // afterwards he develops like everyone else. Scouts see only the visible profile.
+  //
+  //   weight          share of a draft class (relative)
+  //   overallShift    added to the prospect's target overall (rating points)
+  //   potentialGap    [mean, sd] of potential minus overall at generation
+  //   areaShift       rating points added per area before calibration (the class keeps its overall)
+  //   draftAge        [mean, sd]
+  //   ageShift        peak / peak-end shift for every area (years)
+  //   personality     multipliers on personality-archetype weights
+  //   development     multipliers on development-archetype weights
+  //   fog             startPct = extra % scouted at the start (public exposure);
+  //                   publicBias = how much stats / hype over- (+) or under- (-) state him on public boards
+  //   proficiency     [min, max] proficiency in his primary role (position converts start low)
+  //   smallSchool     true = goes to a small school
+  //   international   true = an international prospect (hometown abroad)
+  //   spikes          number of random ratings (any group) given a strong spike (two-sport athletes)
+  "profiles": ["Traits-based", "Production-based", "Polished", "Project"],
+  "types": [
+    { "type": "Blue chip",         "profile": "Traits-based",     "weight": 3, "overallShift": 8,  "potentialGap": [9, 4],  "areaShift": { "physical": 3, "technical": 2, "mental": 1 },  "draftAge": [21.3, 0.6], "ageShift": 0,  "personality": { "Professional": 1.5, "Competitor": 1.5 }, "development": { "Prime athlete": 1.5 }, "fog": { "startPct": 15, "publicBias": 1 } },
+    { "type": "Raw athlete",       "profile": "Traits-based",     "weight": 7, "overallShift": -2, "potentialGap": [11, 4], "areaShift": { "physical": 8, "technical": -8, "mental": -4 }, "draftAge": [21.6, 0.7], "ageShift": 0,  "development": { "Prime athlete": 1.5, "Physical only": 1.5 }, "fog": { "startPct": 5, "publicBias": 2 } },
+    { "type": "Workout warrior",   "profile": "Traits-based",     "weight": 5, "overallShift": -1, "potentialGap": [8, 4],  "areaShift": { "physical": 9, "technical": -5, "mental": -3 }, "draftAge": [22.0, 0.7], "ageShift": 0,  "personality": { "Coaster": 3, "Free spirit": 2, "Grinder": 0.4 }, "development": { "Physical only": 2 }, "fog": { "startPct": 8, "publicBias": 3 } },
+    { "type": "One-trick athlete", "profile": "Traits-based",     "weight": 4, "overallShift": -3, "potentialGap": [6, 3],  "areaShift": { "physical": 2, "technical": -4, "mental": -2 }, "draftAge": [22.0, 0.7], "ageShift": 0,  "spikeSpeed": true, "development": { "Burner": 2 }, "fog": { "startPct": 6, "publicBias": 2 } },
+    { "type": "Size prospect",     "profile": "Traits-based",     "weight": 4, "overallShift": -2, "potentialGap": [8, 4],  "areaShift": { "physical": 3, "technical": -5, "mental": -2 }, "draftAge": [22.0, 0.7], "ageShift": 0,  "bodySd": 1.2, "development": { "Late strength": 2 }, "fog": { "startPct": 6, "publicBias": 2 } },
+
+    { "type": "Overachiever",      "profile": "Production-based", "weight": 8, "overallShift": 1,  "potentialGap": [3, 2],  "areaShift": { "physical": -6, "technical": 3, "mental": 6 },  "draftAge": [22.4, 0.6], "ageShift": 0,  "personality": { "Grinder": 2.5, "Competitor": 2 }, "development": { "Cerebral": 1.5, "Technician": 1.5 }, "fog": { "startPct": 10, "publicBias": -1 } },
+    { "type": "Small-school gem",  "profile": "Production-based", "weight": 5, "overallShift": 0,  "potentialGap": [7, 3],  "areaShift": { "physical": 2, "technical": 0, "mental": 0 },  "draftAge": [22.3, 0.6], "ageShift": 0,  "smallSchool": true, "fog": { "startPct": -8, "publicBias": -4 } },
+    { "type": "System product",    "profile": "Production-based", "weight": 5, "overallShift": -3, "potentialGap": [4, 3],  "areaShift": { "physical": -2, "technical": -2, "mental": 0 }, "draftAge": [22.4, 0.6], "ageShift": 0,  "fog": { "startPct": 12, "publicBias": 5 } },
+    { "type": "College veteran",   "profile": "Production-based", "weight": 6, "overallShift": 1,  "potentialGap": [2, 2],  "areaShift": { "physical": -2, "technical": 2, "mental": 4 },  "draftAge": [23.4, 0.5], "ageShift": 0,  "personality": { "Professional": 1.5, "Mentor": 2 }, "fog": { "startPct": 12, "publicBias": 0 } },
+
+    { "type": "Pro-ready",         "profile": "Polished",         "weight": 8, "overallShift": 3,  "potentialGap": [3, 2],  "areaShift": { "physical": 0, "technical": 3, "mental": 3 },  "draftAge": [22.2, 0.6], "ageShift": 0,  "personality": { "Professional": 1.6 }, "fog": { "startPct": 12, "publicBias": 0 } },
+    { "type": "Technician",        "profile": "Polished",         "weight": 6, "overallShift": 1,  "potentialGap": [4, 2],  "areaShift": { "physical": -4, "technical": 7, "mental": 2 },  "draftAge": [22.3, 0.6], "ageShift": 0,  "development": { "Technician": 3 }, "fog": { "startPct": 8, "publicBias": -1 } },
+    { "type": "Early peaker",      "profile": "Polished",         "weight": 4, "overallShift": 2,  "potentialGap": [2, 2],  "areaShift": { "physical": 2, "technical": 2, "mental": 0 },  "draftAge": [22.0, 0.6], "ageShift": -2, "development": { "Burner": 1.5 }, "fog": { "startPct": 10, "publicBias": 2 } },
+    { "type": "Film junkie",       "profile": "Polished",         "weight": 5, "overallShift": 0,  "potentialGap": [5, 3],  "areaShift": { "physical": -3, "technical": 2, "mental": 8 },  "draftAge": [22.2, 0.6], "ageShift": 0,  "personality": { "Professional": 2, "Grinder": 1.5 }, "development": { "Cerebral": 3 }, "fog": { "startPct": 6, "publicBias": -1 } },
+
+    { "type": "Late bloomer",      "profile": "Project",          "weight": 5, "overallShift": -5, "potentialGap": [12, 4], "areaShift": { "physical": 0, "technical": -2, "mental": -1 }, "draftAge": [21.8, 0.7], "ageShift": 2,  "development": { "Late strength": 1.5, "Ageless athlete": 1.5 }, "fog": { "startPct": 4, "publicBias": -2 } },
+    { "type": "Position convert",  "profile": "Project",          "weight": 4, "overallShift": -3, "potentialGap": [9, 4],  "areaShift": { "physical": 3, "technical": -4, "mental": -2 }, "draftAge": [22.0, 0.7], "ageShift": 0,  "proficiency": [55, 80], "fog": { "startPct": 4, "publicBias": -1 } },
+    { "type": "Young for class",   "profile": "Project",          "weight": 5, "overallShift": -3, "potentialGap": [10, 4], "areaShift": { "physical": 0, "technical": -1, "mental": -2 }, "draftAge": [20.6, 0.4], "ageShift": 0,  "fog": { "startPct": 6, "publicBias": 0 } },
+    { "type": "Two-sport athlete", "profile": "Project",          "weight": 3, "overallShift": -3, "potentialGap": [9, 4],  "areaShift": { "physical": 5, "technical": -5, "mental": -2 }, "draftAge": [21.9, 0.7], "ageShift": 0,  "spikes": 3, "fog": { "startPct": 4, "publicBias": 1 } },
+    { "type": "International",     "profile": "Project",          "weight": 2.4, "overallShift": -5, "potentialGap": [10, 4], "areaShift": { "physical": 4, "technical": -8, "mental": -4 }, "draftAge": [22.4, 1.0], "ageShift": 0,  "international": true, "fog": { "startPct": -10, "publicBias": -3 } }
+  ]
+}

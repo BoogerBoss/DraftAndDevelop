@@ -1,4 +1,4 @@
-﻿{
+{
   // Placeholder game results (until the real 11v11 sim can play every game). A team's expected points
   // come from the strength difference and the home edge (league/travel-tiers.json); scores are then
   // built from touchdowns and field goals so they look like football scores.

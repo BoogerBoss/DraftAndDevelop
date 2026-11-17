@@ -1,4 +1,4 @@
-﻿{
+{
   // Schedule rules (design Topic 1 #3, #4, #13a). The formula is a list of parts; the code knows each
   // part's type and the data decides which parts run, in which order. When the alignment does not fit
   // the formula (anything but 2 conferences x 4 divisions x 4 teams with 16 games), the balanced

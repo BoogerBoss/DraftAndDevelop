@@ -1,0 +1,24 @@
+{
+  // Development archetypes (design Topic 2, 2b): hidden; they decide WHERE growth goes (the physical /
+  // technical / mental split, in %) and HOW each area declines. Potential, ages, personality and
+  // environment decide HOW MUCH. ageShift moves the player's peak and peak-end ages per area;
+  // declineMultiplier scales the yearly decline per area after the peak end.
+  "archetypes": [
+    { "name": "Prime athlete",   "weight": 14, "split": { "physical": 40, "technical": 30, "mental": 30 },
+      "ageShift": { "physical": [0, 0],  "technical": [0, 0], "mental": [0, 0] },  "declineMultiplier": { "physical": 1.0, "technical": 1.0, "mental": 1.0 } },
+    { "name": "Ageless athlete", "weight": 6,  "split": { "physical": 34, "technical": 33, "mental": 33 },
+      "ageShift": { "physical": [1, 2],  "technical": [0, 1], "mental": [0, 1] },  "declineMultiplier": { "physical": 0.6, "technical": 0.8, "mental": 0.8 } },
+    { "name": "Cerebral",        "weight": 10, "split": { "physical": 10, "technical": 40, "mental": 50 },
+      "ageShift": { "physical": [0, 0],  "technical": [0, 1], "mental": [1, 2] },  "declineMultiplier": { "physical": 1.0, "technical": 0.9, "mental": 0.7 } },
+    { "name": "Technician",      "weight": 12, "split": { "physical": 10, "technical": 60, "mental": 30 },
+      "ageShift": { "physical": [0, 0],  "technical": [1, 1], "mental": [0, 0] },  "declineMultiplier": { "physical": 1.0, "technical": 0.8, "mental": 1.0 } },
+    { "name": "Balanced",        "weight": 26, "split": { "physical": 33, "technical": 34, "mental": 33 },
+      "ageShift": { "physical": [0, 0],  "technical": [0, 0], "mental": [0, 0] },  "declineMultiplier": { "physical": 1.0, "technical": 1.0, "mental": 1.0 } },
+    { "name": "Late strength",   "weight": 8,  "split": { "physical": 35, "technical": 35, "mental": 30 },
+      "ageShift": { "physical": [2, 1],  "technical": [0, 0], "mental": [0, 0] },  "declineMultiplier": { "physical": 0.9, "technical": 1.0, "mental": 1.0 } },
+    { "name": "Burner",          "weight": 8,  "split": { "physical": 50, "technical": 25, "mental": 25 },
+      "ageShift": { "physical": [-1, -2], "technical": [0, 0], "mental": [0, 0] }, "declineMultiplier": { "physical": 1.6, "technical": 1.0, "mental": 1.0 } },
+    { "name": "Physical only",   "weight": 6,  "split": { "physical": 70, "technical": 20, "mental": 10 },
+      "ageShift": { "physical": [0, 0],  "technical": [-1, -1], "mental": [-1, -1] }, "declineMultiplier": { "physical": 1.2, "technical": 1.1, "mental": 1.1 } }
+  ]
+}

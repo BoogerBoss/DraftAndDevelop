@@ -1,0 +1,221 @@
+{
+  // Position groups, roles and archetypes (design Topic 2, "Position groups and roles", D2, per-area
+  // ages, P4, P5). A player belongs to a group; his value comes from role grades: his ratings through
+  // each role's weights, with the technical ratings scaled by his proficiency in that role.
+  //
+  // groups.<id>:
+  //   roles          the jobs in the group (proficiency is per role)
+  //   extraRoles     roles from elsewhere the group is also graded at (returner, gunner, holder)
+  //   defaultAges    the design's single peak / regression pair (D2), kept for reference and the viewer
+  //   areaAges       the 6 ages actually used: peak and peak end for physical / technical / mental
+  //   body           mean / sd of height (in), weight (lb), arm and hand length (in)
+  //   physical       the physical ratings of an average starter (talent 75); generation scales them
+  //   archetypes     "how he plays": weights over ratings and tendencies (negative = low is typical).
+  //                  The archetype shown is the closest match; it changes as the player changes.
+  "groups": {
+    "QB": {
+      "label": "Quarterback", "roles": ["QB"], "extraRoles": ["Holder"],
+      "defaultAges": { "peak": 28, "regression": 35 },
+      "areaAges": { "physical": [26, 31], "technical": [29, 35], "mental": [32, 37] },
+      "body": { "height": [75.0, 1.5], "weight": [222, 12], "arm": [32.5, 1.0], "hand": [9.8, 0.4] },
+      "physical": { "speed": 68, "acceleration": 72, "agility": 70, "change_of_direction": 68, "balance": 70, "strength": 65, "jumping_reach": 60, "stamina": 80, "toughness": 75, "recovery": 76 },
+      "archetypes": {
+        "Pocket passer": { "pocket_presence": 3, "progressions": 2, "medium_accuracy": 2, "scramble": -2, "speed": -1 },
+        "Field general": { "pre_snap": 3, "progressions": 3, "anticipation": 2, "leadership": 2, "short_accuracy": 1 },
+        "Gunslinger": { "arm_strength": 3, "deep_accuracy": 2, "throws_deep": 3, "throw_away": -1 },
+        "Scrambler": { "scramble": 3, "speed": 2, "throw_on_run": 2, "agility": 2, "pocket_presence": -1 },
+        "Dual threat": { "speed": 3, "acceleration": 2, "throw_on_run": 2, "medium_accuracy": 1, "deep_accuracy": 1, "scramble": 1 } } },
+    "RB": {
+      "label": "Running back", "roles": ["HB", "Third-down back", "Goal-line back"], "extraRoles": ["Returner"],
+      "defaultAges": { "peak": 24, "regression": 28 },
+      "areaAges": { "physical": [24, 27], "technical": [25, 29], "mental": [27, 31] },
+      "body": { "height": [70.5, 1.5], "weight": [214, 12], "arm": [31.0, 1.0], "hand": [9.4, 0.4] },
+      "physical": { "speed": 89, "acceleration": 91, "agility": 88, "change_of_direction": 87, "balance": 83, "strength": 70, "jumping_reach": 74, "stamina": 85, "toughness": 80, "recovery": 80 },
+      "archetypes": {
+        "Power back": { "trucking": 3, "break_tackle": 3, "strength": 2, "seeks_contact": 2, "speed": -1 },
+        "Elusive back": { "agility": 3, "change_of_direction": 2, "spin": 2, "jump_cut": 2, "stop_and_go": 2 },
+        "Receiving back": { "catching": 3, "short_routes": 3, "finding_space": 2 },
+        "Workhorse back": { "stamina": 3, "toughness": 2, "ball_security": 2, "vision": 2 },
+        "Speed back": { "speed": 4, "acceleration": 2, "bounce": 2 } } },
+    "FB": {
+      "label": "Fullback", "roles": ["Fullback"], "extraRoles": [],
+      "defaultAges": { "peak": 25, "regression": 30 },
+      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "body": { "height": [72.5, 1.3], "weight": [245, 10], "arm": [31.8, 1.0], "hand": [9.6, 0.4] },
+      "physical": { "speed": 72, "acceleration": 76, "agility": 68, "change_of_direction": 66, "balance": 80, "strength": 82, "jumping_reach": 60, "stamina": 82, "toughness": 85, "recovery": 80 },
+      "archetypes": {
+        "Lead blocker": { "lead_block": 3, "run_block_power": 2, "strength": 2 },
+        "Receiving fullback": { "catching": 3, "short_routes": 2, "speed": 1 },
+        "Short-yardage runner": { "trucking": 3, "break_tackle": 2, "ball_security": 2 } } },
+    "WR": {
+      "label": "Wide receiver", "roles": ["Boundary", "Slot", "Gadget"], "extraRoles": ["Returner", "Gunner"],
+      "defaultAges": { "peak": 26, "regression": 31 },
+      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "body": { "height": [73.0, 2.2], "weight": [200, 14], "arm": [32.5, 1.2], "hand": [9.5, 0.4] },
+      "physical": { "speed": 90, "acceleration": 89, "agility": 87, "change_of_direction": 85, "balance": 75, "strength": 60, "jumping_reach": 82, "stamina": 85, "toughness": 72, "recovery": 80 },
+      "archetypes": {
+        "Deep threat": { "speed": 4, "deep_routes": 3, "ball_tracking": 2 },
+        "Possession receiver": { "catching": 3, "catch_in_traffic": 3, "short_routes": 2, "over_the_middle": 2 },
+        "Route runner": { "short_routes": 2, "medium_routes": 3, "deep_routes": 1, "release": 2, "change_of_direction": 2 },
+        "Big body": { "jumping_reach": 3, "spectacular_catch": 3, "strength": 2, "catch_in_traffic": 2, "speed": -1 },
+        "YAC threat": { "agility": 3, "acceleration": 2, "vision": 2, "break_tackle": 2, "jump_cut": 1 } } },
+    "TE": {
+      "label": "Tight end", "roles": ["Inline", "Flex"], "extraRoles": [],
+      "defaultAges": { "peak": 27, "regression": 31 },
+      "areaAges": { "physical": [25, 29], "technical": [28, 32], "mental": [30, 34] },
+      "body": { "height": [76.8, 1.2], "weight": [252, 9], "arm": [33.3, 1.0], "hand": [9.8, 0.4] },
+      "physical": { "speed": 78, "acceleration": 79, "agility": 72, "change_of_direction": 70, "balance": 78, "strength": 76, "jumping_reach": 74, "stamina": 82, "toughness": 82, "recovery": 80 },
+      "archetypes": {
+        "Traditional TE": { "run_block_power": 3, "run_block_technique": 3, "strength": 2 },
+        "Pass catcher": { "catching": 3, "medium_routes": 2, "release": 2, "finding_space": 2 },
+        "Move TE": { "speed": 3, "agility": 2, "blocking_in_space": 2, "short_routes": 1 } } },
+    "OL": {
+      "label": "Offensive line", "roles": ["LT", "LG", "C", "RG", "RT"], "extraRoles": [],
+      "defaultAges": { "peak": 27, "regression": 33 },
+      "areaAges": { "physical": [26, 30], "technical": [28, 33], "mental": [30, 35] },
+      "body": { "height": [77.0, 1.1], "weight": [314, 12], "arm": [34.0, 1.0], "hand": [10.0, 0.4] },
+      "physical": { "speed": 55, "acceleration": 66, "agility": 62, "change_of_direction": 58, "balance": 80, "strength": 88, "jumping_reach": 45, "stamina": 82, "toughness": 85, "recovery": 80 },
+      "archetypes": {
+        "Road grader": { "run_block_power": 4, "strength": 3, "run_block_technique": 1 },
+        "Pass protector": { "pass_block_technique": 3, "pass_block_footwork": 3, "pass_block_power": 1 },
+        "Zone mover": { "run_block_footwork": 3, "agility": 2, "blocking_in_space": 3, "speed": 1 },
+        "Technician": { "pass_block_technique": 2, "run_block_technique": 2, "pre_snap": 2, "anticipation": 2 } } },
+    "DL": {
+      "label": "Defensive line", "roles": ["NT", "DT", "LDE", "RDE"], "extraRoles": [],
+      "defaultAges": { "peak": 26, "regression": 31 },
+      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "body": { "height": [76.0, 1.4], "weight": [302, 16], "arm": [33.8, 1.0], "hand": [10.0, 0.4] },
+      "physical": { "speed": 64, "acceleration": 76, "agility": 66, "change_of_direction": 60, "balance": 80, "strength": 88, "jumping_reach": 58, "stamina": 78, "toughness": 85, "recovery": 78 },
+      "archetypes": {
+        "Run stuffer": { "anchor": 4, "double_teams": 3, "block_shedding": 2, "strength": 2 },
+        "Penetrator": { "get_off": 4, "acceleration": 2, "technique_rush": 2, "shoots_gaps": 2 },
+        "Power rusher": { "power_rush": 4, "strength": 3 } } },
+    "Edge": {
+      "label": "Edge rusher", "roles": ["Edge", "OLB", "Rush specialist"], "extraRoles": [],
+      "defaultAges": { "peak": 26, "regression": 31 },
+      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "body": { "height": [76.2, 1.2], "weight": [260, 10], "arm": [34.0, 1.0], "hand": [9.9, 0.4] },
+      "physical": { "speed": 80, "acceleration": 85, "agility": 76, "change_of_direction": 72, "balance": 78, "strength": 80, "jumping_reach": 70, "stamina": 80, "toughness": 82, "recovery": 80 },
+      "archetypes": {
+        "Speed rusher": { "speed_rush": 4, "get_off": 2, "acceleration": 2, "speed": 2 },
+        "Power rusher": { "power_rush": 4, "strength": 3 },
+        "Edge setter": { "anchor": 3, "block_shedding": 3, "tackling": 2 },
+        "Outside linebacker": { "zone_coverage": 3, "pursuit": 2, "tackling": 2, "play_recognition": 2 } } },
+    "LB": {
+      "label": "Linebacker", "roles": ["MIKE", "WILL", "SAM", "Sub linebacker"], "extraRoles": ["Gunner"],
+      "defaultAges": { "peak": 25, "regression": 30 },
+      "areaAges": { "physical": [24, 28], "technical": [26, 30], "mental": [28, 32] },
+      "body": { "height": [74.0, 1.2], "weight": [238, 8], "arm": [32.5, 1.0], "hand": [9.7, 0.4] },
+      "physical": { "speed": 80, "acceleration": 84, "agility": 76, "change_of_direction": 74, "balance": 78, "strength": 76, "jumping_reach": 70, "stamina": 82, "toughness": 82, "recovery": 80 },
+      "archetypes": {
+        "Run stopper": { "tackling": 3, "block_shedding": 3, "hit_power": 2, "willingness": 2 },
+        "Coverage backer": { "zone_coverage": 3, "man_coverage": 2, "coverage_footwork": 2 },
+        "Sideline chaser": { "pursuit": 3, "speed": 3, "acceleration": 2 },
+        "Blitzer": { "speed_rush": 2, "get_off": 2, "goes_for_sack": 2, "shoots_gaps": 2, "power_rush": 1 },
+        "Field general": { "pre_snap": 3, "play_recognition": 3, "leadership": 2, "anticipation": 2 } } },
+    "CB": {
+      "label": "Cornerback", "roles": ["Outside", "Nickel"], "extraRoles": ["Returner", "Gunner"],
+      "defaultAges": { "peak": 25, "regression": 30 },
+      "areaAges": { "physical": [24, 28], "technical": [26, 30], "mental": [28, 32] },
+      "body": { "height": [71.5, 1.4], "weight": [193, 8], "arm": [31.6, 1.0], "hand": [9.3, 0.4] },
+      "physical": { "speed": 91, "acceleration": 90, "agility": 88, "change_of_direction": 89, "balance": 75, "strength": 58, "jumping_reach": 82, "stamina": 85, "toughness": 72, "recovery": 82 },
+      "archetypes": {
+        "Press man": { "press": 4, "man_coverage": 3, "strength": 1 },
+        "Zone corner": { "zone_coverage": 4, "anticipation": 2, "play_recognition": 2 },
+        "Playmaker": { "interceptions": 3, "pass_breakups": 2, "ball_hawk": 3 },
+        "Speed corner": { "speed": 4, "acceleration": 2, "flip_hips": 2 } } },
+    "S": {
+      "label": "Safety", "roles": ["Single high", "Two high", "Box", "Big nickel"], "extraRoles": ["Returner", "Gunner"],
+      "defaultAges": { "peak": 26, "regression": 31 },
+      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "body": { "height": [72.4, 1.3], "weight": [205, 8], "arm": [31.9, 1.0], "hand": [9.4, 0.4] },
+      "physical": { "speed": 87, "acceleration": 87, "agility": 82, "change_of_direction": 82, "balance": 76, "strength": 68, "jumping_reach": 78, "stamina": 85, "toughness": 78, "recovery": 80 },
+      "archetypes": {
+        "Centre fielder": { "zone_coverage": 3, "speed": 3, "interceptions": 2, "anticipation": 2 },
+        "Box safety": { "tackling": 3, "hit_power": 2, "block_shedding": 2, "willingness": 2 },
+        "Big nickel": { "man_coverage": 3, "coverage_footwork": 2, "tackling": 2 },
+        "Split safety": { "zone_coverage": 3, "play_recognition": 2, "pass_breakups": 2 },
+        "Robber": { "anticipation": 3, "ball_hawk": 3, "interceptions": 2, "zone_coverage": 1 },
+        "Playmaker": { "interceptions": 3, "pass_breakups": 2, "ball_hawk": 2, "hit_power": 1 } } },
+    "ST": {
+      "label": "Specialists", "roles": ["K", "P", "LS"], "extraRoles": ["Kickoff specialist", "Holder"],
+      "defaultAges": { "peak": 28, "regression": 37 },
+      "areaAges": { "physical": [27, 33], "technical": [29, 36], "mental": [31, 38] },
+      "body": { "height": [73.5, 2.0], "weight": [210, 18], "arm": [31.5, 1.0], "hand": [9.5, 0.4] },
+      "physical": { "speed": 60, "acceleration": 62, "agility": 58, "change_of_direction": 56, "balance": 65, "strength": 55, "jumping_reach": 55, "stamina": 70, "toughness": 60, "recovery": 75 },
+      "archetypes": {
+        "Big leg": { "kick_power": 3, "punt_power": 3 },
+        "Accurate": { "kick_accuracy": 3, "punt_accuracy": 3 },
+        "Long snapper": { "long_snap": 5 } } }
+  },
+
+  // Role weights: how much each rating counts in the role's overall (a weighted average, 0-99).
+  "roles": {
+    "QB": { "group": "QB", "weights": { "short_accuracy": 5, "medium_accuracy": 5, "progressions": 5, "deep_accuracy": 4, "arm_strength": 4, "throw_under_pressure": 4, "pocket_presence": 4, "anticipation": 4, "release_speed": 3, "throw_on_run": 3, "play_recognition": 3, "pre_snap": 3, "break_sack": 2, "scheme_discipline": 2, "leadership": 2, "play_fake": 1, "speed": 1, "acceleration": 1, "agility": 1 } },
+
+    "HB": { "group": "RB", "weights": { "acceleration": 5, "vision": 5, "speed": 4, "agility": 4, "change_of_direction": 4, "balance": 4, "ball_security": 4, "break_tackle": 4, "strength": 2, "trucking": 2, "stiff_arm": 2, "spin": 2, "dead_leg": 2, "jump_cut": 2, "stop_and_go": 2, "catching": 2, "anticipation": 2, "toughness": 2, "hurdle": 1, "short_routes": 1, "pass_block_technique": 1 } },
+    "Third-down back": { "group": "RB", "weights": { "catching": 4, "short_routes": 4, "pass_block_technique": 4, "acceleration": 4, "agility": 4, "speed": 3, "finding_space": 3, "change_of_direction": 3, "vision": 3, "ball_security": 3, "play_recognition": 3, "medium_routes": 2, "pass_block_power": 2, "pass_block_footwork": 2, "catch_in_traffic": 2 } },
+    "Goal-line back": { "group": "RB", "weights": { "strength": 5, "trucking": 5, "break_tackle": 5, "ball_security": 5, "balance": 4, "vision": 3, "acceleration": 3, "toughness": 3, "lead_block": 1 } },
+
+    "Fullback": { "group": "FB", "weights": { "lead_block": 5, "run_block_power": 4, "strength": 4, "run_block_technique": 3, "pass_block_power": 3, "pass_block_technique": 3, "toughness": 3, "trucking": 2, "ball_security": 2, "catching": 2, "play_recognition": 2, "short_routes": 1, "acceleration": 1 } },
+
+    "Boundary": { "group": "WR", "weights": { "speed": 5, "catching": 5, "release": 4, "deep_routes": 4, "medium_routes": 4, "ball_tracking": 4, "acceleration": 3, "catch_in_traffic": 3, "spectacular_catch": 3, "jumping_reach": 3, "short_routes": 2, "strength": 1, "anticipation": 1, "finding_space": 1 } },
+    "Slot": { "group": "WR", "weights": { "short_routes": 5, "catching": 5, "finding_space": 5, "agility": 4, "change_of_direction": 4, "acceleration": 4, "medium_routes": 4, "catch_in_traffic": 4, "speed": 2, "release": 2, "vision": 2, "play_recognition": 2, "ball_security": 1 } },
+    "Gadget": { "group": "WR", "weights": { "speed": 5, "acceleration": 5, "agility": 4, "vision": 4, "ball_security": 3, "catching": 3, "returns": 3, "short_routes": 2, "spin": 2, "jump_cut": 2, "stop_and_go": 2, "break_tackle": 2 } },
+
+    "Inline": { "group": "TE", "weights": { "run_block_power": 4, "run_block_technique": 4, "strength": 4, "run_block_footwork": 3, "pass_block_power": 3, "pass_block_technique": 3, "catching": 3, "catch_in_traffic": 3, "short_routes": 2, "toughness": 2, "play_recognition": 2, "medium_routes": 1 } },
+    "Flex": { "group": "TE", "weights": { "catching": 5, "catch_in_traffic": 4, "short_routes": 4, "medium_routes": 4, "finding_space": 4, "release": 3, "speed": 3, "acceleration": 2, "jumping_reach": 2, "blocking_in_space": 2, "spectacular_catch": 2, "deep_routes": 1, "run_block_technique": 1 } },
+
+    "LT": { "group": "OL", "weights": { "pass_block_technique": 5, "pass_block_footwork": 5, "pass_block_power": 4, "run_block_power": 3, "run_block_technique": 3, "strength": 3, "balance": 3, "run_block_footwork": 2, "agility": 2, "anticipation": 2, "pre_snap": 1, "blocking_in_space": 1 } },
+    "LG": { "group": "OL", "weights": { "run_block_power": 5, "run_block_technique": 4, "pass_block_power": 4, "pass_block_technique": 4, "strength": 4, "run_block_footwork": 3, "pass_block_footwork": 3, "balance": 2, "anticipation": 1, "blocking_in_space": 1 } },
+    "C": { "group": "OL", "weights": { "pre_snap": 4, "run_block_technique": 4, "pass_block_technique": 4, "run_block_power": 3, "run_block_footwork": 3, "pass_block_power": 3, "pass_block_footwork": 3, "strength": 3, "play_recognition": 3, "anticipation": 2, "blocking_in_space": 2, "leadership": 1 } },
+    "RG": { "group": "OL", "weights": { "run_block_power": 5, "run_block_technique": 4, "pass_block_power": 4, "pass_block_technique": 4, "strength": 4, "run_block_footwork": 3, "pass_block_footwork": 3, "balance": 2, "anticipation": 1, "blocking_in_space": 1 } },
+    "RT": { "group": "OL", "weights": { "pass_block_power": 4, "pass_block_technique": 4, "pass_block_footwork": 4, "run_block_power": 4, "strength": 4, "run_block_technique": 3, "balance": 3, "run_block_footwork": 2, "anticipation": 1 } },
+
+    "NT": { "group": "DL", "weights": { "anchor": 5, "double_teams": 5, "strength": 5, "block_shedding": 4, "power_rush": 2, "tackling": 2, "play_recognition": 2, "toughness": 2, "get_off": 1 } },
+    "DT": { "group": "DL", "weights": { "block_shedding": 4, "power_rush": 4, "get_off": 4, "strength": 4, "technique_rush": 3, "anchor": 3, "double_teams": 3, "acceleration": 2, "tackling": 2, "play_recognition": 2, "pursuit": 1 } },
+    "LDE": { "group": "DL", "weights": { "power_rush": 4, "block_shedding": 4, "anchor": 4, "technique_rush": 3, "get_off": 3, "tackling": 3, "strength": 3, "speed_rush": 2, "pursuit": 2, "acceleration": 2, "play_recognition": 2 } },
+    "RDE": { "group": "DL", "weights": { "speed_rush": 4, "technique_rush": 4, "get_off": 4, "power_rush": 3, "block_shedding": 3, "acceleration": 3, "tackling": 3, "anchor": 2, "pursuit": 2, "strength": 2, "play_recognition": 2 } },
+
+    "Edge": { "group": "Edge", "weights": { "speed_rush": 5, "get_off": 5, "technique_rush": 4, "acceleration": 4, "power_rush": 3, "block_shedding": 3, "speed": 3, "tackling": 2, "pursuit": 2, "agility": 2, "strength": 2 } },
+    "OLB": { "group": "Edge", "weights": { "tackling": 4, "pursuit": 4, "block_shedding": 3, "speed_rush": 3, "get_off": 3, "zone_coverage": 3, "play_recognition": 3, "speed": 3, "acceleration": 3, "technique_rush": 2, "man_coverage": 1 } },
+    "Rush specialist": { "group": "Edge", "weights": { "speed_rush": 5, "get_off": 5, "acceleration": 5, "technique_rush": 4, "speed": 3, "agility": 3, "power_rush": 2 } },
+
+    "MIKE": { "group": "LB", "weights": { "play_recognition": 5, "tackling": 5, "pre_snap": 4, "block_shedding": 4, "pursuit": 3, "zone_coverage": 3, "anticipation": 3, "hit_power": 2, "leadership": 2, "strength": 2, "speed": 2 } },
+    "WILL": { "group": "LB", "weights": { "pursuit": 5, "tackling": 4, "speed": 4, "zone_coverage": 4, "acceleration": 3, "play_recognition": 3, "man_coverage": 2, "block_shedding": 2, "change_of_direction": 2 } },
+    "SAM": { "group": "LB", "weights": { "block_shedding": 4, "tackling": 4, "strength": 3, "anchor": 3, "pursuit": 3, "man_coverage": 3, "play_recognition": 3, "zone_coverage": 2, "hit_power": 2, "power_rush": 1 } },
+    "Sub linebacker": { "group": "LB", "weights": { "zone_coverage": 5, "man_coverage": 4, "speed": 4, "coverage_footwork": 3, "acceleration": 3, "change_of_direction": 3, "tackling": 3, "pursuit": 3, "play_recognition": 3, "pass_breakups": 2 } },
+
+    "Outside": { "group": "CB", "weights": { "man_coverage": 5, "flip_hips": 5, "speed": 5, "press": 4, "zone_coverage": 3, "pass_breakups": 3, "acceleration": 3, "interceptions": 2, "jumping_reach": 2, "anticipation": 2, "ball_tracking": 1, "tackling": 1 } },
+    "Nickel": { "group": "CB", "weights": { "coverage_footwork": 5, "man_coverage": 4, "zone_coverage": 4, "change_of_direction": 4, "agility": 4, "acceleration": 4, "tackling": 3, "pass_breakups": 3, "play_recognition": 3, "speed": 2, "speed_rush": 1 } },
+
+    "Single high": { "group": "S", "weights": { "zone_coverage": 5, "speed": 5, "play_recognition": 4, "anticipation": 4, "interceptions": 3, "pass_breakups": 3, "pursuit": 3, "tackling": 2, "flip_hips": 2 } },
+    "Two high": { "group": "S", "weights": { "zone_coverage": 5, "play_recognition": 4, "speed": 4, "man_coverage": 3, "anticipation": 3, "tackling": 3, "pass_breakups": 3, "interceptions": 2, "coverage_footwork": 2 } },
+    "Box": { "group": "S", "weights": { "tackling": 5, "block_shedding": 4, "pursuit": 4, "play_recognition": 4, "hit_power": 3, "zone_coverage": 3, "strength": 2, "man_coverage": 2, "speed": 2 } },
+    "Big nickel": { "group": "S", "weights": { "man_coverage": 4, "zone_coverage": 4, "tackling": 4, "coverage_footwork": 3, "pursuit": 3, "speed": 3, "change_of_direction": 3, "play_recognition": 3, "block_shedding": 2 } },
+
+    "K": { "group": "ST", "weights": { "kick_power": 5, "kick_accuracy": 5 } },
+    "P": { "group": "ST", "weights": { "punt_power": 5, "punt_accuracy": 5 } },
+    "LS": { "group": "ST", "weights": { "long_snap": 5, "strength": 1 } },
+    "Kickoff specialist": { "group": "ST", "weights": { "kick_power": 5, "kick_accuracy": 2 } },
+    "Holder": { "group": "ST", "weights": { "catching": 4, "ball_security": 2 } },
+    "Returner": { "group": "ST", "weights": { "returns": 5, "speed": 4, "acceleration": 4, "vision": 4, "ball_security": 3, "agility": 3, "change_of_direction": 2 } },
+    "Gunner": { "group": "ST", "weights": { "speed": 5, "acceleration": 4, "tackling": 3, "pursuit": 3, "hustle": 3, "release": 2, "toughness": 1 } }
+  },
+
+  // Proficiency floors (design "Position proficiency"): an unused role never drops below this, by
+  // similarity. Pairs work both ways. Roles of the same group not listed: sameGroupFloor.
+  "sameGroupFloor": 30,
+  "floors": [
+    ["LG", "RG", 90], ["LG", "C", 70], ["RG", "C", 70], ["LT", "RT", 85], ["LT", "LG", 60], ["RT", "RG", 65], ["LT", "RG", 50], ["RT", "LG", 55], ["LT", "C", 40], ["RT", "C", 40],
+    ["NT", "DT", 85], ["LDE", "RDE", 85], ["DT", "LDE", 60], ["DT", "RDE", 55], ["NT", "LDE", 45], ["NT", "RDE", 40],
+    ["Edge", "Rush specialist", 85], ["Edge", "OLB", 60], ["OLB", "Rush specialist", 50],
+    ["MIKE", "WILL", 75], ["MIKE", "SAM", 75], ["WILL", "SAM", 75], ["WILL", "Sub linebacker", 70], ["MIKE", "Sub linebacker", 55], ["SAM", "Sub linebacker", 55],
+    ["Outside", "Nickel", 60],
+    ["Single high", "Two high", 80], ["Two high", "Big nickel", 60], ["Box", "Big nickel", 70], ["Two high", "Box", 60], ["Single high", "Box", 45], ["Single high", "Big nickel", 45],
+    ["Boundary", "Slot", 60], ["Slot", "Gadget", 60], ["Boundary", "Gadget", 45],
+    ["Inline", "Flex", 60],
+    ["HB", "Third-down back", 70], ["HB", "Goal-line back", 70], ["Third-down back", "Goal-line back", 40],
+    ["K", "Kickoff specialist", 90], ["K", "P", 30]
+  ]
+}

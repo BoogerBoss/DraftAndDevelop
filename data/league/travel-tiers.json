@@ -1,4 +1,4 @@
-﻿{
+{
   // Travel tiers by one-way distance (design Topic 1 #13a: "short trips minuscule, longer trips a step
   // up, transatlantic the most"). Exact effects are tuned later through fatigue (Topic 4); until the
   // 11v11 sim exists, homeEdgePoints is the placeholder edge (points) the home team gets in the

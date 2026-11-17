@@ -83,3 +83,15 @@ downloads doctest and raylib itself.)
   non-ASCII characters in `league.cpp`, `standings.cpp`, `test_standings.cpp`; repaired. Scripted edits
   now use `[IO.File]::ReadAllText` (UTF-8).
 - Next: MG8 player model.
+
+### MG8 — Player model ✅
+- `data/players/`: `ratings.json` (77 ratings, juke / pass block / run block composites, 11 hidden,
+  15 tendencies, 9 traits, proficiency-scaled set), `positions.json` (12 groups, 40 roles with weights,
+  archetype profiles, 6 ages per group, body and physical profiles, proficiency floors),
+  `personality.json`, `preferences.json`, `development-archetypes.json`, `prospect-types.json`.
+- `fmgmt::PlayerDefs` (validated), `fmgmt::Player`, role overall with proficiency scaling, headline
+  overall, composites, archetype and personality-label derivation, `truth_hash`.
+- `sim-integration-notes.md` section 2: how `CarrierRatings`, `TacklerRatings`, `LinemanRatings`,
+  `SkillRatings`, `QbRatings` map onto the full model.
+- Tests: 47 cases, all pass.
+- Next: MG9 player generator + name / hometown / college lists + draft class report.

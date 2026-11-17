@@ -24,6 +24,7 @@ add_library(footballmgmt
     src/standings.cpp
     src/calendar.cpp
     src/season.cpp
+    src/player.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -55,6 +56,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_standings.cpp
         tests/test_calendar.cpp
         tests/test_season.cpp
+        tests/test_player.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     if(MSVC)

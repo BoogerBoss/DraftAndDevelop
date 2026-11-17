@@ -1,4 +1,4 @@
-﻿// League report tool (design Topics 1-2). Builds a league from data + a seed, plays a season with
+// League report tool (design Topics 1-2). Builds a league from data + a seed, plays a season with
 // placeholder results and writes readable reports. See docs/handoffs/topics-1-2-progress.md.
 //
 //   league --out docs/reports --seed 2027 [--config default-32|stage4-8] [--data <dir>]

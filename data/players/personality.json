@@ -1,0 +1,27 @@
+{
+  // Personality (design Topic 2, 2b + P8). Nine traits, 1-20. A personality archetype is a generation
+  // recipe: a new player gets an archetype first (nudged by his prospect type), his traits are rolled
+  // around its profile, and the label shown is recalculated from his current traits (closest profile),
+  // so it can change as traits drift. "Steady" is the neutral label for players close to no profile.
+  //
+  // profile: target trait values (only the listed traits define the archetype).
+  // weight:  how often the archetype is used when generating (before prospect-type nudges).
+  "rollSd": 2.6,          // spread of a trait around its profile target
+  "freeTraitMean": 10.5,  // traits not in the profile
+  "freeTraitSd": 3.4,
+  "labelThreshold": 0.55, // closeness (0-1) a profile needs to give its label; otherwise "Steady"
+  "archetypes": [
+    { "name": "Captain",            "weight": 6,  "profile": { "professionalism": 16, "competitiveness": 16, "resilience": 15, "coachability": 14, "ego": 7 } },
+    { "name": "Professional",       "weight": 18, "profile": { "professionalism": 17, "work_ethic": 15, "coachability": 14, "media": 6 } },
+    { "name": "Grinder",            "weight": 14, "profile": { "work_ethic": 18, "competitiveness": 14, "ego": 6, "financial_ambition": 7 } },
+    { "name": "Competitor",         "weight": 14, "profile": { "competitiveness": 18, "resilience": 15, "ego": 12 } },
+    { "name": "Mentor",             "weight": 4,  "profile": { "professionalism": 16, "loyalty": 15, "coachability": 13, "ego": 5 } },
+    { "name": "Mercenary",          "weight": 8,  "profile": { "financial_ambition": 18, "loyalty": 4 } },
+    { "name": "Diva",               "weight": 5,  "profile": { "ego": 18, "media": 15, "coachability": 6 } },
+    { "name": "Hothead",            "weight": 5,  "profile": { "professionalism": 4, "resilience": 5, "ego": 13 } },
+    { "name": "Free spirit",        "weight": 8,  "profile": { "professionalism": 7, "media": 13, "work_ethic": 8, "coachability": 8 } },
+    { "name": "Coaster",            "weight": 6,  "profile": { "work_ethic": 4, "competitiveness": 6, "financial_ambition": 13 } },
+    { "name": "Locker-room cancer", "weight": 2,  "profile": { "professionalism": 3, "ego": 17, "coachability": 3, "loyalty": 4 } },
+    { "name": "Steady",             "weight": 10, "profile": {} }
+  ]
+}

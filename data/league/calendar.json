@@ -1,4 +1,4 @@
-﻿{
+{
   // The league year (design Topic 1 #9, #10): each phase is a calendar entry, so phases can be added,
   // removed or moved here. "steps" is how many times the calendar stops in the phase: a fixed number, or
   // taken from the rules / schedule ("rules.preseasonGames", "schedule.weeks", "playoffs.rounds").

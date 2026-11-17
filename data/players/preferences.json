@@ -1,0 +1,21 @@
+{
+  // Player preferences (design Topic 2): what a player wants (direction 1) or avoids (direction -1),
+  // with an importance 1-20. Each player gets between min and max preferences. A preference's chance
+  // and importance rise with its driving trait (1-20), when it has one.
+  "perPlayer": [3, 5],
+  "preferences": [
+    { "key": "winning",         "label": "Winning team",          "directions": [1],     "trait": "competitiveness" },
+    { "key": "playing_time",    "label": "Playing time",          "directions": [1],     "trait": "ego" },
+    { "key": "money",           "label": "Money",                 "directions": [1],     "trait": "financial_ambition" },
+    { "key": "stay_put",        "label": "Staying with his team", "directions": [1],     "trait": "loyalty" },
+    { "key": "near_home",       "label": "Playing near home",     "directions": [1],     "trait": "loyalty" },
+    { "key": "big_market",      "label": "Big market",            "directions": [1, -1], "trait": "media" },
+    { "key": "warm_weather",    "label": "Warm weather",          "directions": [1, -1] },
+    { "key": "low_tax",         "label": "Low income tax",        "directions": [1],     "trait": "financial_ambition" },
+    { "key": "scheme_fit",      "label": "Scheme fit",            "directions": [1],     "trait": "coachability" },
+    { "key": "coach_stability", "label": "Stable coaching staff", "directions": [1],     "trait": "professionalism" },
+    { "key": "contract_length", "label": "Long contract",         "directions": [1, -1], "trait": "financial_ambition" },
+    { "key": "europe",          "label": "Playing in Europe",     "directions": [1, -1] },
+    { "key": "dome",            "label": "Indoor stadium",        "directions": [1, -1] }
+  ]
+}

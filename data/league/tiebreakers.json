@@ -1,4 +1,4 @@
-﻿{
+{
   // Tiebreakers (design Topic 1 #6, T5: pro-style chain, defined as data). The code knows how to
   // compute each step; this file decides which steps run and in which order. When a step separates
   // some (not all) of the tied teams, the remaining tied teams start again from the first step

@@ -1,0 +1,204 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "footballmgmt/data.h"
+
+namespace fmgmt {
+
+// The player model (design Topic 2). All definitions come from data/players/. The sim reads TRUE
+// ratings only; what a team believes lives in the fog layer (fog.h), never here.
+
+enum class Area { Physical = 0, Technical = 1, Mental = 2 };
+const char* to_string(Area a);
+
+struct RatingDef {
+    std::string key, label, group, groupLabel;
+    Area area = Area::Technical;
+};
+struct DerivedDef {
+    std::string key, label, group;
+    std::vector<int> from; // rating indexes
+};
+struct NamedDef {
+    std::string key, label;
+};
+struct TendencyDef {
+    std::string key, label, low, high;
+};
+struct TraitDef {
+    std::string key, label, drives;
+};
+
+struct ArchetypeDef {
+    std::string name;
+    std::vector<std::pair<int, double>> ratingWeights;   // rating index -> weight
+    std::vector<std::pair<int, double>> tendencyWeights; // tendency index -> weight
+};
+
+struct GroupDef {
+    std::string id, label;
+    std::vector<std::string> roles, extraRoles;
+    int defaultPeak = 27, defaultRegression = 31;
+    std::array<std::array<int, 2>, 3> areaAges{}; // [area][peak, end]
+    double heightMean = 73, heightSd = 1.5, weightMean = 220, weightSd = 12, armMean = 32.5, armSd = 1, handMean = 9.6, handSd = 0.4;
+    std::map<int, double> physical; // rating index -> starter mean
+    std::vector<ArchetypeDef> archetypes;
+};
+
+struct RoleDef {
+    std::string id, group;
+    std::vector<std::pair<int, double>> weights; // rating index -> weight
+    double weightSum = 0;
+};
+
+struct PersonalityArchetypeDef {
+    std::string name;
+    double weight = 1;
+    std::map<int, double> profile; // trait index -> target
+};
+
+struct PreferenceDef {
+    std::string key, label;
+    std::vector<int> directions;
+    int trait = -1; // driving trait index, -1 = none
+};
+
+struct DevArchetypeDef {
+    std::string name;
+    double weight = 1;
+    std::array<double, 3> split{};          // growth share per area (sums to 1)
+    std::array<std::array<int, 2>, 3> ageShift{}; // [area][peak, end]
+    std::array<double, 3> declineMultiplier{1, 1, 1};
+};
+
+struct ProspectTypeDef {
+    std::string type, profile;
+    double weight = 1, overallShift = 0, gapMean = 5, gapSd = 3;
+    std::array<double, 3> areaShift{};
+    double draftAgeMean = 22, draftAgeSd = 0.6;
+    int ageShift = 0;
+    std::map<std::string, double> personality, development; // weight multipliers by name
+    double fogStartPct = 0, fogPublicBias = 0;
+    int profMin = 100, profMax = 100;
+    bool smallSchool = false, international = false, spikeSpeed = false;
+    double bodySd = 1.0;
+    int spikes = 0;
+};
+
+// Everything in data/players/ that defines what a player is.
+struct PlayerDefs {
+    std::vector<RatingDef> ratings;
+    std::vector<DerivedDef> derived;
+    std::vector<NamedDef> hidden;
+    std::vector<TendencyDef> tendencies;
+    std::vector<TraitDef> traits;
+    std::vector<bool> proficiencyScaled; // per rating index
+    std::map<std::string, GroupDef> groups;
+    std::vector<std::string> groupOrder; // QB, RB, ... as in the data
+    std::map<std::string, RoleDef> roles;
+    int sameGroupFloor = 30;
+    std::map<std::pair<std::string, std::string>, int> floors; // both orders stored
+    std::vector<PersonalityArchetypeDef> personalityArchetypes;
+    double personalityRollSd = 2.6, freeTraitMean = 10.5, freeTraitSd = 3.4, personalityLabelThreshold = 0.8;
+    std::vector<PreferenceDef> preferences;
+    int prefMin = 3, prefMax = 5;
+    std::vector<DevArchetypeDef> devArchetypes;
+    std::vector<std::string> prospectProfiles;
+    std::vector<ProspectTypeDef> prospectTypes;
+
+    int rating(const std::string& key) const; // index, throws if unknown
+    int hidden_index(const std::string& key) const;
+    int tendency(const std::string& key) const;
+    int trait(const std::string& key) const;
+    const GroupDef& group(const std::string& id) const;
+    const RoleDef& role(const std::string& id) const;
+    const DevArchetypeDef& dev_archetype(const std::string& name) const;
+    const ProspectTypeDef& prospect_type(const std::string& type) const;
+    // Roles a player of this group is graded at (own roles + extra roles).
+    std::vector<std::string> graded_roles(const std::string& group) const;
+    // Proficiency floor between two roles (100 for the same role).
+    int floor(const std::string& a, const std::string& b) const;
+
+private:
+    friend PlayerDefs load_player_defs(const DataDir& dir);
+    std::map<std::string, int> ratingIdx_, hiddenIdx_, tendencyIdx_, traitIdx_;
+};
+
+PlayerDefs load_player_defs(const DataDir& dir);
+
+struct Body {
+    int heightIn = 72, weightLb = 220;
+    double armIn = 32, handIn = 9.5;
+};
+
+struct AreaAges {
+    int peak = 26, end = 30;
+};
+
+struct Preference {
+    std::string key;
+    int direction = 1;
+    int importance = 10;
+};
+
+enum class Status { Roster, PracticeSquad, DraftProspect, FreeAgent, Retired };
+const char* to_string(Status s);
+
+struct Player {
+    // identity
+    std::string id, first, last;
+    int age = 22;
+    std::string hometown, country, college;
+    bool international = false;
+    std::string teamId; // empty = none
+    Status status = Status::FreeAgent;
+    std::string group, position; // group and primary role
+    Body body;
+    // ratings (true values; stored with decimals so yearly development can be fractional)
+    std::vector<double> ratings;  // per PlayerDefs::ratings
+    std::vector<int> hidden;      // per PlayerDefs::hidden, 1-99 (incl. potential)
+    std::vector<int> tendencies;  // per PlayerDefs::tendencies, 0-99
+    std::map<std::string, int> proficiency; // role -> 1-100
+    std::vector<int> personality; // per PlayerDefs::traits, 1-20
+    std::vector<Preference> preferences;
+    std::array<AreaAges, 3> ages{};
+    std::string devArchetype, prospectProfile, prospectType;
+    std::string personalityRecipe; // the archetype used to generate him (the shown label is derived)
+    // career
+    int yearsPro = 0, yearsWithTeam = 0, draftYear = 0;
+    int prevOverall = -1;     // last season's headline overall (-1 = none), for the trend
+    int snapsLastSeason = 0;
+    bool smallSchool = false;
+    // derived (call refresh())
+    std::map<std::string, int> roleOverall;
+    std::string bestRole, archetype, personalityArchetype;
+    int overall = 0;
+
+    std::string name() const { return first + " " + last; }
+    int rating_i(int idx) const;  // rounded, clamped 0-99
+    int potential(const PlayerDefs& d) const { return hidden[static_cast<std::size_t>(d.hidden_index("potential"))]; }
+};
+
+// Role overall: weighted average of the role's ratings, technical ones scaled by proficiency (P4).
+double role_overall(const PlayerDefs& d, const Player& p, const std::string& role);
+// Composite ratings (juke, pass block, run block).
+int derived_rating(const PlayerDefs& d, const Player& p, const DerivedDef& def);
+// Mean rating of an area over the ratings a role uses (development / reports).
+double area_score(const PlayerDefs& d, const Player& p, Area a);
+// Closest archetype of his group; closest personality archetype (or "Steady").
+std::string derive_archetype(const PlayerDefs& d, const Player& p);
+std::string derive_archetype_from(const PlayerDefs& d, const std::string& group, const std::vector<double>& ratings, const std::vector<int>& tendencies);
+std::string derive_personality(const PlayerDefs& d, const std::vector<int>& traits);
+// Recomputes role grades, best role, overall, archetype and personality label.
+void refresh(const PlayerDefs& d, Player& p);
+
+// Hash of the TRUE model of a set of players (used to prove the fog never changes it).
+std::uint64_t truth_hash(const std::vector<Player>& players);
+
+} // namespace fmgmt

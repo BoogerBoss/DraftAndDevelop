@@ -1,0 +1,154 @@
+{
+  // Player rating definitions (design Topic 2, pass 2a + pass 3). Visible ratings are 0-99; the sim,
+  // the line-play resolver and management all read these same ratings. "area" groups ratings for
+  // development and fog: physical | technical | mental.
+  "groups": [
+    { "id": "physical", "label": "Physical", "area": "physical", "ratings": [
+      { "key": "speed", "label": "Speed" },
+      { "key": "acceleration", "label": "Acceleration" },
+      { "key": "agility", "label": "Agility" },
+      { "key": "change_of_direction", "label": "Change of direction" },
+      { "key": "balance", "label": "Balance" },
+      { "key": "strength", "label": "Strength" },
+      { "key": "jumping_reach", "label": "Jumping reach" },
+      { "key": "stamina", "label": "Stamina" },
+      { "key": "toughness", "label": "Toughness" },
+      { "key": "recovery", "label": "Recovery" } ] },
+    { "id": "mental", "label": "Mental", "area": "mental", "ratings": [
+      { "key": "anticipation", "label": "Anticipation" },
+      { "key": "play_recognition", "label": "Play recognition" },
+      { "key": "scheme_discipline", "label": "Scheme discipline" },
+      { "key": "pre_snap", "label": "Pre-snap" },
+      { "key": "leadership", "label": "Leadership" },
+      { "key": "hustle", "label": "Hustle" } ] },
+    { "id": "passing", "label": "Passing", "area": "technical", "ratings": [
+      { "key": "arm_strength", "label": "Arm strength" },
+      { "key": "short_accuracy", "label": "Short accuracy" },
+      { "key": "medium_accuracy", "label": "Medium accuracy" },
+      { "key": "deep_accuracy", "label": "Deep accuracy" },
+      { "key": "throw_on_run", "label": "Throw on the run" },
+      { "key": "throw_under_pressure", "label": "Throw under pressure" },
+      { "key": "play_fake", "label": "Play fake" },
+      { "key": "break_sack", "label": "Break sack" },
+      { "key": "release_speed", "label": "Release speed" },
+      { "key": "pocket_presence", "label": "Pocket presence" },
+      { "key": "progressions", "label": "Progressions" } ] },
+    { "id": "carrying", "label": "Ball carrying", "area": "technical", "ratings": [
+      { "key": "ball_security", "label": "Ball security" },
+      { "key": "vision", "label": "Vision" },
+      { "key": "break_tackle", "label": "Break tackle" },
+      { "key": "trucking", "label": "Trucking" },
+      { "key": "stiff_arm", "label": "Stiff arm" },
+      { "key": "spin", "label": "Spin" },
+      { "key": "dead_leg", "label": "Dead leg" },
+      { "key": "jump_cut", "label": "Jump cut" },
+      { "key": "hurdle", "label": "Hurdle" },
+      { "key": "stop_and_go", "label": "Stop and go" } ] },
+    { "id": "receiving", "label": "Receiving", "area": "technical", "ratings": [
+      { "key": "catching", "label": "Catching" },
+      { "key": "catch_in_traffic", "label": "Catch in traffic" },
+      { "key": "spectacular_catch", "label": "Spectacular catch" },
+      { "key": "ball_tracking", "label": "Ball tracking" },
+      { "key": "short_routes", "label": "Short routes" },
+      { "key": "medium_routes", "label": "Medium routes" },
+      { "key": "deep_routes", "label": "Deep routes" },
+      { "key": "release", "label": "Release" },
+      { "key": "finding_space", "label": "Finding space" } ] },
+    { "id": "blocking", "label": "Blocking", "area": "technical", "ratings": [
+      { "key": "pass_block_power", "label": "Pass block power" },
+      { "key": "pass_block_technique", "label": "Pass block technique" },
+      { "key": "pass_block_footwork", "label": "Pass block footwork" },
+      { "key": "run_block_power", "label": "Run block power" },
+      { "key": "run_block_technique", "label": "Run block technique" },
+      { "key": "run_block_footwork", "label": "Run block footwork" },
+      { "key": "lead_block", "label": "Lead block" },
+      { "key": "blocking_in_space", "label": "Blocking in space" } ] },
+    { "id": "pass_rush", "label": "Pass rush", "area": "technical", "ratings": [
+      { "key": "speed_rush", "label": "Speed rush" },
+      { "key": "power_rush", "label": "Power rush" },
+      { "key": "technique_rush", "label": "Technique rush" },
+      { "key": "get_off", "label": "Get-off" },
+      { "key": "double_teams", "label": "Double teams" } ] },
+    { "id": "run_defence", "label": "Run defence", "area": "technical", "ratings": [
+      { "key": "block_shedding", "label": "Block shedding" },
+      { "key": "tackling", "label": "Tackling" },
+      { "key": "hit_power", "label": "Hit power" },
+      { "key": "pursuit", "label": "Pursuit" },
+      { "key": "anchor", "label": "Anchor" } ] },
+    { "id": "coverage", "label": "Coverage", "area": "technical", "ratings": [
+      { "key": "man_coverage", "label": "Man coverage" },
+      { "key": "zone_coverage", "label": "Zone coverage" },
+      { "key": "press", "label": "Press" },
+      { "key": "coverage_footwork", "label": "Coverage footwork" },
+      { "key": "flip_hips", "label": "Flip hips" },
+      { "key": "pass_breakups", "label": "Pass breakups" },
+      { "key": "interceptions", "label": "Interceptions" } ] },
+    { "id": "kicking", "label": "Kicking", "area": "technical", "ratings": [
+      { "key": "kick_power", "label": "Kick power" },
+      { "key": "kick_accuracy", "label": "Kick accuracy" },
+      { "key": "punt_power", "label": "Punt power" },
+      { "key": "punt_accuracy", "label": "Punt accuracy" },
+      { "key": "long_snap", "label": "Long snap" },
+      { "key": "returns", "label": "Returns" } ] }
+  ],
+
+  // Shown as one number, made of other ratings (design P3: click juke to see its five parts).
+  "derived": [
+    { "key": "juke", "label": "Juke", "group": "carrying", "from": ["spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"] },
+    { "key": "pass_block", "label": "Pass block", "group": "blocking", "from": ["pass_block_power", "pass_block_technique", "pass_block_footwork"] },
+    { "key": "run_block", "label": "Run block", "group": "blocking", "from": ["run_block_power", "run_block_technique", "run_block_footwork"] }
+  ],
+
+  // Hidden ratings, 1-99, never shown as numbers (scout notes only). Potential = the ceiling of the
+  // player's headline overall.
+  "hidden": [
+    { "key": "consistency", "label": "Consistency" },
+    { "key": "injury_proneness", "label": "Injury proneness" },
+    { "key": "injury_severity", "label": "Injury severity" },
+    { "key": "healing", "label": "Healing" },
+    { "key": "composure", "label": "Composure" },
+    { "key": "concentration", "label": "Concentration" },
+    { "key": "learning", "label": "Learning" },
+    { "key": "adaptability", "label": "Adaptability" },
+    { "key": "penalty_proneness", "label": "Penalty proneness" },
+    { "key": "dirtiness", "label": "Dirtiness" },
+    { "key": "potential", "label": "Potential" }
+  ],
+
+  // Tendencies: playstyle sliders 0-99 between two styles (not better or worse). 0 = the "low" end.
+  "tendencies": [
+    { "key": "ball_hawk",       "label": "Ball hawk",            "low": "Safe swat, simple tackle, stays on top", "high": "Goes for the pick, the strip, jumps the route" },
+    { "key": "aggression",      "label": "Aggression",           "low": "Controlled",                     "high": "Intense, plays on the edge" },
+    { "key": "throws_deep",     "label": "Throws deep",          "low": "Checks down",                    "high": "Looks deep" },
+    { "key": "scramble",        "label": "Scramble",             "low": "Stays in the pocket",            "high": "Takes off running" },
+    { "key": "throw_away",      "label": "Throw away",           "low": "Holds it, takes sacks",          "high": "Throws it away" },
+    { "key": "willingness",     "label": "Willingness",          "low": "Avoids blocks, tackles low",     "high": "Takes on blocks head-on" },
+    { "key": "hit_or_wrap",     "label": "Hit or wrap",          "low": "Secure wrap-up",                 "high": "Big hit" },
+    { "key": "seeks_contact",   "label": "Seeks contact",        "low": "Steps out, slides",              "high": "Lowers the shoulder" },
+    { "key": "reach_for_it",    "label": "Reach for it",         "low": "Covers the ball up",             "high": "Reaches the ball out" },
+    { "key": "fair_catch",      "label": "Fair catch",           "low": "Returns everything",             "high": "Fair-catches, takes touchbacks" },
+    { "key": "shoots_gaps",     "label": "Shoots gaps",          "low": "Stays home and reads",           "high": "Shoots gaps" },
+    { "key": "over_the_middle", "label": "Goes over the middle", "low": "Shies from contact",             "high": "Goes up for 50-50 balls" },
+    { "key": "patience",        "label": "Patience",             "low": "Hits it downhill",               "high": "Waits for the hole" },
+    { "key": "bounce",          "label": "Bounce",               "low": "Stays inside",                   "high": "Bounces runs outside" },
+    { "key": "goes_for_sack",   "label": "Goes for sack",        "low": "Stays in his rush lane",         "high": "Freelances for the sack" }
+  ],
+
+  // Personality traits, 1-20 (design 2b). Hidden, revealed by scouting and interviews.
+  "traits": [
+    { "key": "work_ethic",         "label": "Work ethic",         "drives": "Development speed, practice gains, offseason programme" },
+    { "key": "professionalism",    "label": "Professionalism",    "drives": "Reaching potential, readiness, off-field trouble, temper" },
+    { "key": "coachability",       "label": "Coachability",       "drives": "How much coaching sticks; drift toward the staff" },
+    { "key": "ego",                "label": "Ego",                "drives": "Demands for touches and status; role acceptance" },
+    { "key": "loyalty",            "label": "Loyalty",            "drives": "Hometown discounts, re-signing, trade rumours" },
+    { "key": "competitiveness",    "label": "Competitiveness",    "drives": "Wants to win; chases rings" },
+    { "key": "resilience",         "label": "Resilience",         "drives": "Bouncing back from mistakes, losing, bad press" },
+    { "key": "financial_ambition", "label": "Financial ambition", "drives": "Money first, holdouts" },
+    { "key": "media",              "label": "Media",              "drives": "Provocative to the press, creates stories" }
+  ],
+
+  // Out of position, these ratings are scaled by the player's proficiency in the role (design P4:
+  // one-to-one to start): every technical rating plus the position-knowledge mental ratings. Raw
+  // physicals and size are never scaled.
+  "proficiencyScaled": { "areas": ["technical"], "extra": ["pre_snap", "scheme_discipline", "play_recognition"] }
+}

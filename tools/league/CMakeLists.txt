@@ -1,4 +1,4 @@
-﻿# League report tool: builds a league from data + seed, plays a season, writes Markdown / CSV / JSON
+# League report tool: builds a league from data + seed, plays a season, writes Markdown / CSV / JSON
 # reports and the self-contained viewer (docs/reports/index.html).
 add_executable(league main.cpp reports.cpp)
 target_link_libraries(league PRIVATE footballmgmt)
