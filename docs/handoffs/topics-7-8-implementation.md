@@ -138,6 +138,8 @@ play by exactly the same rules as an AI team.
     position** (option A: about ×1.2–1.35 on the snap-weighted average) and the small-sample shrink means more
     good reps make a grade *more extreme*, never higher by volume alone. Targets: 2–6 % of qualified starters
     90+ per position; no-event players about 62; per-position means within ±2.
+    **Rob: season grades will need tuning** — keep the stretch, shrink and band values in data, and show the
+    season-grade distribution by position in the viewer so he can tune them.
 - **Jump-in context (G3).** A "game context" snapshot builder (score, clock, down and distance, field
   position, drive summary, momentum, key stats, in-game injuries, fatigue, opponent tendencies, coordinator's
   suggested play) as data the UI will show. Fill from placeholder state; note what the sim must supply.
