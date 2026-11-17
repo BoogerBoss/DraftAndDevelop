@@ -159,7 +159,8 @@ current pro CBA (2020). **Figures verified 2026-11-16** — see [contract-figure
 | B10 | Holdout fines | Low priority — pro style (daily camp / minicamp fines, bonus forfeiture), as rules data |
 | B9 | AI GM philosophies | **Seven sliding scales:** win now ↔ rebuild · analytics ↔ old school · loyal ↔ ruthless · aggressive ↔ cautious · **builds through the draft ↔ trades picks away** · **spends in free agency ↔ stays thrifty** · positional values (**Rob, 2026-11-17: a GM's traits shift the draft value per position group by a
 small amount, e.g. a run-first GM rates RBs 0 or −1 instead of −2; the shifts are data and tuned with
-example players**). Labels emerge (Gambler, Moneyball, Old guard, Patient builder); Topic 2 personality and ratings on top |
+example players**; plus a smaller **per-role shift** so e.g. slot receivers and nickel corners are worth
+less than boundary ones — see `handoffs/topics-1-2-review-decisions.md`). Labels emerge (Gambler, Moneyball, Old guard, Patient builder); Topic 2 personality and ratings on top |
 
 ### Version-1 scope (agreed 2026-11-16)
 | System | v1 | Later | Stage |
