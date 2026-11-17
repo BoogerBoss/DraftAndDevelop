@@ -1,0 +1,14 @@
+﻿{
+  // Travel tiers by one-way distance (design Topic 1 #13a: "short trips minuscule, longer trips a step
+  // up, transatlantic the most"). Exact effects are tuned later through fatigue (Topic 4); until the
+  // 11v11 sim exists, homeEdgePoints is the placeholder edge (points) the home team gets in the
+  // placeholder results. maxKm null = no upper limit. Tiers are checked in order.
+  "baseHomeEdgePoints": 1.0,
+  "tiers": [
+    { "id": "local",          "name": "Local",          "maxKm": 500,  "homeEdgePoints": 0.3 },
+    { "id": "regional",       "name": "Regional",       "maxKm": 1500, "homeEdgePoints": 0.7 },
+    { "id": "national",       "name": "National",       "maxKm": 3000, "homeEdgePoints": 1.1 },
+    { "id": "cross_country",  "name": "Cross-country",  "maxKm": 5000, "homeEdgePoints": 1.5 },
+    { "id": "intercontinental", "name": "Intercontinental", "maxKm": null, "homeEdgePoints": 2.2 }
+  ]
+}

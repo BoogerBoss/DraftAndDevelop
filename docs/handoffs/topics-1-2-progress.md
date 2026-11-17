@@ -30,3 +30,14 @@ downloads doctest and raylib itself.)
 - `docs/handoffs/sim-integration-notes.md` started (rules section).
 - Tests: 10 cases, all pass.
 - Next: MG3 league data (cities, 32 teams, alignment, travel tiers, configs incl. stage4-8).
+
+### MG3 — League data ✅
+- `data/league/`: `league.json`, `cities.json` (32 cities: region, lat/long, UTC offset, altitude,
+  climate, cold flag, December high, market L/M/S + 1–5, tax), `teams.json` (32 teams: names, hex
+  colours, founding, identity, rival, logo concept, stadium name / naming / roof / surface / capacity),
+  `travel-tiers.json`, `schedule.json` (rotation formula + schedule rules), `configs/default-32.json`
+  and `configs/stage4-8.json` (alignment, rules preset + overrides, schedule overrides).
+- `fmgmt::League` + `load_league(dir, config)`: validates cities, teams, colours, alignment, travel
+  tiers, schedule settings and that the playoff shape fits the alignment.
+- Tests: 15 cases, all pass.
+- Next: MG4 schedule generator.

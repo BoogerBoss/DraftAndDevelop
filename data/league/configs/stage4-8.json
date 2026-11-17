@@ -1,0 +1,19 @@
+﻿{
+  // Stage 4: the 8-team short-season league (HANDOFF section 7, stage 4). Same code, different data:
+  // 2 conferences x 2 divisions x 2 teams, a 14-game double round robin with no bye, and a 4-team
+  // playoff (the two division winners of each conference).
+  "id": "stage4-8",
+  "name": "Stage 4 — 8 teams",
+  "description": "The stage-4 short season: 8 teams, 14 games (everyone twice), no bye, 4-team playoff.",
+  "rules": "classic-pro",
+  "rulesOverrides": { "leagueAndCap": { "seasonGames": 14, "playoffTeams": 4, "playoffByes": 0, "tradeDeadlineWeek": 7 } },
+  "scheduleOverrides": { "byesPerTeam": 0, "byeWindow": [1, 14] },
+  "conferences": [
+    { "id": "EAST", "name": "East", "divisions": [
+      { "id": "E-ATL", "name": "Atlantic", "teams": ["NY", "BOS"] },
+      { "id": "E-CAP", "name": "Capital",  "teams": ["PIT", "CLE"] } ] },
+    { "id": "WEST", "name": "West", "divisions": [
+      { "id": "W-NOR", "name": "North",    "teams": ["CHI", "DET"] },
+      { "id": "W-PAC", "name": "Pacific",  "teams": ["LA", "BAY"] } ] }
+  ]
+}

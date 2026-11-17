@@ -1,0 +1,23 @@
+﻿{
+  // Schedule rules (design Topic 1 #3, #4, #13a). The formula is a list of parts; the code knows each
+  // part's type and the data decides which parts run, in which order. When the alignment does not fit
+  // the formula (anything but 2 conferences x 4 divisions x 4 teams with 16 games), the balanced
+  // generator is used instead: division opponents twice, the rest spread as evenly as possible.
+  "formula": {
+    "requires": { "conferences": 2, "divisionsPerConference": 4, "teamsPerDivision": 4, "games": 16 },
+    "parts": [
+      { "type": "division", "times": 2 },
+      { "type": "conference_rotation", "cycleYears": 3 },
+      { "type": "interconference_rotation", "cycleYears": 4 },
+      { "type": "same_place", "scope": "conference_other_divisions" }
+    ]
+  },
+  "byesPerTeam": 1,
+  "byeWindow": [5, 14],               // first and last week a bye may fall in
+  "maxByesPerWeek": 6,
+  "noBackToBackTransatlantic": true,  // a team never makes transatlantic away trips in two games in a row
+  "byeAfterTransatlantic": false,     // optional rule from the design; off by default
+  "maxConsecutiveAway": 3,            // soft rule: no road trip longer than this
+  "searchIterations": 400000,         // schedule solver effort per attempt
+  "searchRestarts": 20
+}

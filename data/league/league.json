@@ -1,0 +1,10 @@
+﻿{
+  // The league itself (design Topic 1, "Team history"). Assumes a 2027 start.
+  "name": "Football League of America",
+  "shortName": "FLA",
+  "founded": 1946,
+  "firstSeason": 2027,
+  "championship": "World Championship",
+  "championshipSite": "Neutral site",
+  "defaultConfig": "default-32"
+}

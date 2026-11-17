@@ -1,0 +1,21 @@
+﻿{
+  // The default FLA: 32 teams, 2 conferences x 4 divisions x 4 teams (design Topic 1, "Alignment").
+  "id": "default-32",
+  "name": "FLA — default 32",
+  "description": "The default 32-team league with the design's alignment and Classic pro rules.",
+  "rules": "classic-pro",
+  "rulesOverrides": {},
+  "scheduleOverrides": {},
+  "conferences": [
+    { "id": "EAST", "name": "East", "divisions": [
+      { "id": "E-ATL", "name": "Atlantic", "teams": ["NY", "BOS", "PHI", "TOR"] },
+      { "id": "E-CAP", "name": "Capital",  "teams": ["DC", "BAL", "PIT", "CLE"] },
+      { "id": "E-SOU", "name": "South",    "teams": ["MIA", "ATL", "CAR", "NSH"] },
+      { "id": "E-EUR", "name": "Europe",   "teams": ["LON", "MUN", "PAR", "MAD"] } ] },
+    { "id": "WEST", "name": "West", "divisions": [
+      { "id": "W-NOR", "name": "North",    "teams": ["CHI", "DET", "MIN", "CIN"] },
+      { "id": "W-FRO", "name": "Frontier", "teams": ["KC", "STL", "DEN", "LV"] },
+      { "id": "W-GUL", "name": "Gulf",     "teams": ["DAL", "HOU", "NO", "MEX"] },
+      { "id": "W-PAC", "name": "Pacific",  "teams": ["LA", "BAY", "SEA", "VAN"] } ] }
+  ]
+}
