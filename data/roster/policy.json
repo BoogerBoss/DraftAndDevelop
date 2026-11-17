@@ -1,0 +1,38 @@
+{
+  // How AI teams (and the user's staff when delegated) manage the roster day to day (Topic 3 A).
+  // The rules (sizes, limits, waiver order) live in data/rules; this file is AI behaviour only.
+
+  // Roster value used for keep / cut / claim decisions: overall + headroom x (potential - overall)
+  // - agePenalty x years past ageFrom. Staff judge through their own knowledge later (fog); until then
+  // the value is read from the truth with a little noise per team (valueNoiseSd).
+  "value": { "headroom": 0.5, "agePenalty": 1.1, "ageFrom": 28, "valueNoiseSd": 1.5 },
+
+  // The 53: how many per position group (the generator's roster shape) and the minimum the AI keeps.
+  "minimumByGroup": { "QB": 2, "RB": 3, "FB": 0, "WR": 5, "TE": 3, "OL": 8, "DL": 5, "Edge": 3, "LB": 4, "CB": 5, "S": 4, "ST": 3 },
+  "specialists": { "K": 1, "P": 1, "LS": 1 },
+
+  // Waiver claims: a team claims a waived player when his value beats the worst player it would cut
+  // for him by at least `claimMargin`.
+  "claimMargin": 2.0,
+  // Practice squad: the AI keeps young players with the most growth; veterans only when they beat the
+  // youngest by `veteranMargin`.
+  "practiceSquadVeteranMargin": 3.0,
+  // Poaching another team's practice-squad player: when he would be a top-2 player at a position where
+  // the team has an injury or a weak spot, by `poachMargin`; at most one a week per team.
+  "poachMargin": 4.0,
+  "poachChancePerWeek": 0.35,
+  // Elevations on game day: the AI elevates when a group is short of healthy players (minimumByGroup).
+  "elevateWhenShort": true,
+  // Injured reserve: out at least this many games -> IR (with a return designation when expected back
+  // this season); before the cut-down only `cutdownReturnDesignations` keep a return option.
+  "irWhenOutGames": 4,
+  // Reserve / futures: at season end the AI signs this many practice-squad players to futures deals.
+  "futuresPerTeam": 10,
+  // Offseason roster: fill to this many after the draft (rules cap: offseasonRosterSize).
+  "offseasonFillTo": 90,
+  // Free agents a team keeps an eye on when it needs a body in season (best available by value).
+  "inSeasonSignMinimumValue": 52,
+
+  // Placeholder injuries until the health model (MG26): per team per game, and how long they last.
+  "placeholderInjuries": { "perTeamPerGame": 1.6, "gamesOut": [[1, 0.42], [2, 0.2], [3, 0.12], [4, 0.08], [6, 0.08], [9, 0.05], [17, 0.05]] }
+}

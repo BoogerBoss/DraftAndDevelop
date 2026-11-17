@@ -1,0 +1,452 @@
+#include "footballmgmt/roster.h"
+
+#include <algorithm>
+#include <set>
+
+namespace fmgmt {
+
+namespace {
+
+bool known_team(const World& w, const std::string& team) { return w.teams.count(team) > 0; }
+
+int ps_count(const World& w, const std::string& team, bool& hasIpp, int& veterans)
+{
+    int n = 0;
+    hasIpp = false;
+    veterans = 0;
+    for (const Player* p : w.on_team(team, Status::PracticeSquad)) {
+        const auto& f = w.files.at(p->id);
+        if (f.ipp && !hasIpp) { hasIpp = true; continue; } // the international slot sits outside the 16
+        ++n;
+        veterans += practice_squad_veteran(w, p->id);
+    }
+    return n;
+}
+
+// Players counting against the roster limit today: the 53 in season; the 90 in the offseason
+// (international pathway players up to the exemption don't count).
+int limit_count(const World& w, const std::string& team)
+{
+    int n = 0, ippFree = w.offseason_roster() ? w.rules.roster.internationalOffseasonExemption : 0;
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        if (ippFree > 0 && w.files.at(p->id).ipp) { --ippFree; continue; }
+        ++n;
+    }
+    if (w.offseason_roster()) {
+        // offseason: practice squads don't exist; futures / PUP / NFI players count to the 90
+        for (const Player* p : w.on_team(team, Status::PracticeSquad)) { (void)p; ++n; }
+        for (const Player* p : w.on_team(team, Status::Reserve)) {
+            const Reserve r = w.files.at(p->id).reserve;
+            n += r == Reserve::PUP || r == Reserve::NFI;
+        }
+    }
+    return n;
+}
+
+void drop_waiver_state(PlayerFile& f)
+{
+    f.waivedBy.clear();
+    f.waiverDay = -1;
+}
+
+} // namespace
+
+bool vested(const World& w, const std::string& id)
+{
+    auto it = w.files.find(id);
+    return it != w.files.end() && it->second.accrued >= w.rules.roster.vestedVeteranSeasons;
+}
+
+bool practice_squad_veteran(const World& w, const std::string& id)
+{
+    auto it = w.files.find(id);
+    return it != w.files.end() && it->second.accrued > w.rules.roster.practiceSquadMaxAccruedSeasons;
+}
+
+int roster_limit(const World& w) { return w.offseason_roster() ? w.rules.roster.offseasonRosterSize : w.rules.roster.rosterSize; }
+
+std::vector<std::string> waiver_order(const World& w)
+{
+    // Through week N (and all offseason): the draft order (worst record first). Then current standings.
+    const int wk = w.current_week();
+    std::vector<std::string> order;
+    if (w.part() == "regular" && wk > w.rules.waivers.draftOrderThroughWeek && !w.season.results.empty()) {
+        std::map<std::string, std::pair<int, int>> rec; // wins*2+ties, net points
+        for (const auto& t : w.L.teams) rec[t.id] = {0, 0};
+        for (const auto& g : w.season.results) {
+            const int d = g.homeScore - g.awayScore;
+            rec[g.home].first += d > 0 ? 2 : d == 0 ? 1 : 0;
+            rec[g.away].first += d < 0 ? 2 : d == 0 ? 1 : 0;
+            rec[g.home].second += d;
+            rec[g.away].second -= d;
+        }
+        for (const auto& t : w.L.teams) order.push_back(t.id);
+        std::stable_sort(order.begin(), order.end(), [&](const std::string& a, const std::string& b) {
+            if (rec[a].first != rec[b].first) return rec[a].first < rec[b].first;
+            return rec[a].second < rec[b].second;
+        });
+        return order;
+    }
+    if (!w.lastDraftOrder.empty()) return w.lastDraftOrder;
+    for (const auto& t : w.L.teams) order.push_back(t.id);
+    return order;
+}
+
+std::string sign_player(World& w, const std::string& team, const std::string& id, Status to, const std::string& kind)
+{
+    if (!known_team(w, team)) return "unknown team " + team;
+    Player* p = w.player(id);
+    if (!p) return "unknown player " + id;
+    if (p->status != Status::FreeAgent && p->status != Status::DraftProspect) return p->name() + " is not a free agent";
+    if (p->status == Status::DraftProspect && kind != "draft" && kind != "udfa") return p->name() + " is still a draft prospect";
+    if (to == Status::PracticeSquad) return sign_to_practice_squad(w, team, id);
+    if (to != Status::Roster) return "players are signed to the roster or the practice squad";
+    if (limit_count(w, team) + 1 > roster_limit(w) && !(w.offseason_roster() && w.file(id).ipp)) return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")";
+    p->teamId = team;
+    p->status = Status::Roster;
+    p->yearsWithTeam = 0;
+    PlayerFile& f = w.file(id);
+    f.reserve = Reserve::None;
+    drop_waiver_state(f);
+    w.log_tx(team, kind, id);
+    return "";
+}
+
+std::string release_player(World& w, const std::string& team, const std::string& id, const std::string& why)
+{
+    Player* p = w.player(id);
+    if (!p || p->teamId != team) return id + " is not on " + team;
+    PlayerFile& f = w.file(id);
+    if (p->status == Status::Roster && f.poachedLockUntil > w.today) return p->name() + " was poached and must stay on the active roster until " + date_label(f.poachedLockUntil);
+    const bool fromPs = p->status == Status::PracticeSquad;
+    f.lastTeam = team;
+    p->status = Status::FreeAgent;
+    p->teamId.clear();
+    f.reserve = Reserve::None;
+    f.psProtected = false;
+    f.elevated = false;
+    f.irDesignatedForReturn = false;
+    // vested veterans go straight to free agency until the trade deadline; everyone else through waivers
+    // (practice-squad players are free agents at once: they were never on the 53)
+    const bool toWaivers = !fromPs && w.rules.leagueAndCap.waivers && (!vested(w, id) || (w.afterTradeDeadline && w.rules.waivers.vestedVeteransExemptUntilDeadline));
+    if (toWaivers) {
+        p->status = Status::Waivers;
+        f.waivedBy = team;
+        f.waiverDay = w.today;
+        w.log_tx(team, "waive", id, why);
+    } else {
+        drop_waiver_state(f);
+        w.log_tx(team, fromPs ? "release_ps" : "release", id, why);
+    }
+    return "";
+}
+
+std::string claim_player(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->status != Status::Waivers) return id + " is not on waivers";
+    if (w.file(id).waivedBy == team) return "a team can't claim its own player";
+    if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    p->teamId = team;
+    p->status = Status::Roster;
+    p->yearsWithTeam = 0;
+    const std::string from = w.file(id).waivedBy;
+    drop_waiver_state(w.file(id));
+    w.log_tx(team, "claim", id, "", from);
+    return "";
+}
+
+std::string sign_to_practice_squad(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p) return "unknown player " + id;
+    if (p->status != Status::FreeAgent) return p->name() + " is not a free agent";
+    if (w.offseason_roster()) return "practice squads exist only after the cut-down";
+    PlayerFile& f = w.file(id);
+    bool hasIpp = false;
+    int vets = 0;
+    const int n = ps_count(w, team, hasIpp, vets);
+    const bool usesIppSlot = f.ipp && !hasIpp && w.rules.roster.practiceSquadInternationalSlot > 0;
+    if (!usesIppSlot) {
+        if (n + 1 > w.rules.roster.practiceSquadSize) return team + "'s practice squad is full";
+        if (practice_squad_veteran(w, id) && vets + 1 > w.rules.roster.practiceSquadVeterans) return team + " has no veteran practice-squad spot left";
+    }
+    p->teamId = team;
+    p->status = Status::PracticeSquad;
+    f.reserve = Reserve::None;
+    f.psProtected = false;
+    drop_waiver_state(f);
+    w.log_tx(team, "sign_ps", id, usesIppSlot ? "international slot" : "");
+    return "";
+}
+
+std::string promote_from_practice_squad(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
+    if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    p->status = Status::Roster;
+    w.file(id).psProtected = false;
+    w.file(id).elevated = false;
+    w.log_tx(team, "promote", id);
+    return "";
+}
+
+std::string poach_player(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->status != Status::PracticeSquad) return id + " is not on a practice squad";
+    if (p->teamId == team) return "use a promotion for your own practice-squad player";
+    PlayerFile& f = w.file(id);
+    if (f.psProtected) return p->name() + " is protected";
+    // no signing off next week's opponent's squad in the days before the game
+    const int wk = w.current_week();
+    if (wk >= 1) {
+        const int gameDay = w.year.weekGames[static_cast<std::size_t>(wk - 1)];
+        if (gameDay - w.today <= w.rules.roster.poachNextOpponentBlockDays)
+            for (const auto& g : w.season.schedule.games)
+                if (g.week == wk && ((g.home == team && g.away == p->teamId) || (g.away == team && g.home == p->teamId)))
+                    return "can't sign a player off this week's opponent's practice squad";
+    }
+    if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    const std::string from = p->teamId;
+    p->teamId = team;
+    p->status = Status::Roster;
+    p->yearsWithTeam = 0;
+    f.elevated = false;
+    f.poachedLockUntil = w.today + 7 * w.rules.roster.poachedPlayerActiveWeeks;
+    w.teams[team].lastPoachDay = w.today;
+    w.log_tx(team, "poach", id, "", from);
+    return "";
+}
+
+std::string elevate_player(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
+    PlayerFile& f = w.file(id);
+    if (f.elevated) return p->name() + " is already elevated";
+    if (w.teams[team].elevatedThisGame + 1 > w.rules.roster.elevationsPerGame) return team + " has used its elevations for this game";
+    if (f.elevations + 1 > w.rules.roster.elevationsPerPlayerPerSeason) return p->name() + " has been elevated the maximum times this season";
+    f.elevated = true;
+    f.elevations++;
+    w.teams[team].elevatedThisGame++;
+    w.log_tx(team, "elevate", id);
+    return "";
+}
+
+std::string place_on_reserve(World& w, const std::string& team, const std::string& id, Reserve list, bool designate)
+{
+    Player* p = w.player(id);
+    if (!p || p->teamId != team || (p->status != Status::Roster && p->status != Status::PracticeSquad)) return id + " is not on " + team + "'s roster";
+    if (list == Reserve::None) return "pick a reserve list";
+    PlayerFile& f = w.file(id);
+    const bool beforeCut = w.today < w.year.day_of("cutdown") && w.today >= w.year.start;
+    if (list == Reserve::IR) {
+        f.irPlacedDay = w.today;
+        f.irSeasonOver = false;
+        f.irDesignatedForReturn = false;
+        if (designate) {
+            if (beforeCut) {
+                if (w.teams[team].cutdownDesignationsUsed + 1 > w.rules.roster.cutdownReturnDesignations) return team + " has used its cut-down return designations";
+                w.teams[team].cutdownDesignationsUsed++;
+            }
+            f.irDesignatedForReturn = true;
+        } else if (beforeCut && w.rules.roster.injuredReserveBeforeCutEndsSeason) {
+            f.irSeasonOver = true;
+        }
+        // earliest return: after missing the minimum number of games
+        const int wk = std::max(1, w.current_week());
+        const std::size_t ret = static_cast<std::size_t>(std::min<int>(static_cast<int>(w.year.weekGames.size()) - 1, wk - 1 + w.rules.roster.injuredReserveMinGames));
+        f.irEarliestReturnDay = w.year.weekGames.empty() ? w.today : w.year.weekGames[ret] - 6;
+    }
+    if (list == Reserve::PUP || list == Reserve::NFI) {
+        const int wk = std::max(1, w.current_week());
+        const int minGames = list == Reserve::PUP ? w.rules.roster.pupMinGames : w.rules.roster.nfiMinGames;
+        const std::size_t ret = static_cast<std::size_t>(std::min<int>(static_cast<int>(w.year.weekGames.size()) - 1, wk - 1 + minGames));
+        f.irEarliestReturnDay = w.year.weekGames.empty() ? w.today : w.year.weekGames[ret] - 6;
+    }
+    p->status = Status::Reserve;
+    f.reserve = list;
+    f.elevated = false;
+    f.psProtected = false;
+    w.log_tx(team, std::string("reserve_") + to_string(list), id, designate ? "designated to return" : "");
+    return "";
+}
+
+std::string activate_from_reserve(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->teamId != team || p->status != Status::Reserve) return id + " is not on " + team + "'s reserve lists";
+    PlayerFile& f = w.file(id);
+    if (f.reserve == Reserve::IR) {
+        if (f.irSeasonOver || !f.irDesignatedForReturn) return p->name() + " is out for the season";
+        if (w.today < f.irEarliestReturnDay) return p->name() + " can't return before " + date_label(f.irEarliestReturnDay);
+        const bool playoffs = w.part() == "playoffs";
+        TeamFile& t = w.teams[team];
+        if (playoffs ? t.irPlayoffReturnsUsed + 1 > w.rules.roster.injuredReservePlayoffReturns
+                     : t.irReturnsUsed + 1 > w.rules.roster.injuredReserveReturns)
+            return team + " has no IR returns left";
+        if (f.irDesignations + 1 > w.rules.roster.injuredReserveReturnsPerPlayer) return p->name() + " has returned from IR the maximum times this season";
+        if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+        (playoffs ? t.irPlayoffReturnsUsed : t.irReturnsUsed)++;
+        f.irDesignations++;
+    } else if ((f.reserve == Reserve::PUP || f.reserve == Reserve::NFI) && !w.offseason_roster() && w.today < f.irEarliestReturnDay) {
+        return p->name() + " can't come off the list before " + date_label(f.irEarliestReturnDay);
+    } else if (limit_count(w, team) + 1 > roster_limit(w)) {
+        return team + " has no roster spot";
+    }
+    p->status = Status::Roster;
+    f.reserve = Reserve::None;
+    f.irDesignatedForReturn = false;
+    w.log_tx(team, "activate", id);
+    return "";
+}
+
+std::string set_protected(World& w, const std::string& team, const std::vector<std::string>& ids)
+{
+    if (static_cast<int>(ids.size()) > w.rules.roster.practiceSquadProtected) return "at most " + std::to_string(w.rules.roster.practiceSquadProtected) + " protected players";
+    for (const auto& id : ids) {
+        const Player* p = w.player(id);
+        if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
+    }
+    for (Player* p : w.on_team(team, Status::PracticeSquad)) w.file(p->id).psProtected = false;
+    for (const auto& id : ids) w.file(id).psProtected = true;
+    w.log_tx(team, "protect", "", std::to_string(ids.size()) + " practice-squad players protected");
+    return "";
+}
+
+std::string sign_futures(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p) return "unknown player";
+    if (!((p->status == Status::PracticeSquad && p->teamId == team) || p->status == Status::FreeAgent)) return p->name() + " can't sign a futures deal with " + team;
+    p->teamId = team;
+    p->status = Status::Roster; // counts against the 90 of the new league year
+    w.file(id).psProtected = false;
+    drop_waiver_state(w.file(id));
+    w.log_tx(team, "futures", id);
+    return "";
+}
+
+GameDay game_day_actives(const World& w, const std::string& team)
+{
+    GameDay gd;
+    std::vector<const Player*> pool;
+    for (const Player* p : w.on_team(team, Status::Roster))
+        if (!w.injured(*p)) pool.push_back(p);
+    for (const Player* p : w.on_team(team, Status::PracticeSquad))
+        if (w.files.at(p->id).elevated && !w.injured(*p)) pool.push_back(p);
+    std::stable_sort(pool.begin(), pool.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
+    // keep a sane mix: the policy minimums first, then the best of the rest
+    std::map<std::string, int> taken;
+    std::vector<const Player*> chosen;
+    std::set<std::string> in;
+    auto take = [&](const Player* p) { chosen.push_back(p); in.insert(p->id); taken[p->group]++; };
+    for (const auto& [g, n] : w.policy.minimumByGroup)
+        for (const Player* p : pool)
+            if (p->group == g && taken[g] < n && !in.count(p->id)) take(p);
+    for (const Player* p : pool)
+        if (!in.count(p->id)) take(p);
+    int ol = 0;
+    for (const Player* p : chosen) ol += p->group == "OL";
+    // 48 only with 8 offensive linemen active
+    const int limit = std::min<int>(ol >= 8 ? w.rules.roster.gameDayActives : w.rules.roster.gameDayActivesWithoutEightOffensiveLinemen, static_cast<int>(chosen.size()));
+    // the 48th spot goes to an OL when possible
+    std::vector<const Player*> act(chosen.begin(), chosen.begin() + limit);
+    for (const Player* p : act) {
+        gd.actives.push_back(p->id);
+        gd.offensiveLinemen += p->group == "OL";
+    }
+    if (w.rules.roster.emergencyThirdQuarterback) {
+        int qbs = 0;
+        for (const Player* p : act) qbs += p->group == "QB";
+        if (qbs >= 2)
+            for (const Player* p : chosen)
+                if (p->group == "QB" && std::find(gd.actives.begin(), gd.actives.end(), p->id) == gd.actives.end()) { gd.emergencyQb = p->id; break; }
+    }
+    return gd;
+}
+
+std::vector<std::string> check_rosters(const World& w)
+{
+    std::vector<std::string> out;
+    const std::string when = date_label(w.today) + ": ";
+    // every player in one place only, statuses consistent
+    std::set<std::string> ids;
+    for (const auto& p : w.st.players) {
+        if (!ids.insert(p.id).second) out.push_back(when + "player " + p.id + " appears twice");
+        const bool needsTeam = p.status == Status::Roster || p.status == Status::PracticeSquad || p.status == Status::Reserve;
+        if (needsTeam && !w.teams.count(p.teamId)) out.push_back(when + p.id + " is " + to_string(p.status) + " without a team");
+        if (!needsTeam && !p.teamId.empty()) out.push_back(when + p.id + " is " + to_string(p.status) + " but listed with " + p.teamId);
+        auto f = w.files.find(p.id);
+        if (p.status == Status::Reserve && (f == w.files.end() || f->second.reserve == Reserve::None)) out.push_back(when + p.id + " is on reserve without a list");
+        if (p.status != Status::Reserve && f != w.files.end() && f->second.reserve != Reserve::None) out.push_back(when + p.id + " has a reserve list but status " + to_string(p.status));
+        if (p.status == Status::Waivers && (f == w.files.end() || f->second.waivedBy.empty())) out.push_back(when + p.id + " is on waivers with no team that waived him");
+        if (f != w.files.end() && f->second.elevated && p.status != Status::PracticeSquad) out.push_back(when + p.id + " is elevated but not on a practice squad");
+        if (f != w.files.end() && f->second.elevations > w.rules.roster.elevationsPerPlayerPerSeason) out.push_back(when + p.id + " elevated too often");
+        if (f != w.files.end() && f->second.irDesignations > w.rules.roster.injuredReserveReturnsPerPlayer) out.push_back(when + p.id + " returned from IR too often");
+    }
+    for (const auto& [id, t] : w.teams) {
+        const int lim = roster_limit(w), n = limit_count(w, id);
+        if (n > lim) out.push_back(when + id + " has " + std::to_string(n) + " players against a limit of " + std::to_string(lim));
+        if (!w.offseason_roster()) {
+            bool hasIpp = false;
+            int vets = 0;
+            const int ps = ps_count(w, id, hasIpp, vets);
+            if (ps > w.rules.roster.practiceSquadSize) out.push_back(when + id + " practice squad has " + std::to_string(ps));
+            if (vets > w.rules.roster.practiceSquadVeterans) out.push_back(when + id + " has " + std::to_string(vets) + " practice-squad veterans");
+            int prot = 0;
+            for (const Player* p : w.on_team(id, Status::PracticeSquad)) prot += w.files.at(p->id).psProtected;
+            if (prot > w.rules.roster.practiceSquadProtected) out.push_back(when + id + " protects " + std::to_string(prot) + " practice-squad players");
+        } else if (w.count(id, Status::PracticeSquad) > 0 && w.today < w.year.day_of("season_end") && w.today >= w.year.start) {
+            out.push_back(when + id + " has a practice squad in the offseason");
+        }
+        if (t.elevatedThisGame > w.rules.roster.elevationsPerGame) out.push_back(when + id + " elevated " + std::to_string(t.elevatedThisGame) + " for one game");
+        if (t.irReturnsUsed > w.rules.roster.injuredReserveReturns) out.push_back(when + id + " used " + std::to_string(t.irReturnsUsed) + " IR returns");
+        if (t.irPlayoffReturnsUsed > w.rules.roster.injuredReservePlayoffReturns) out.push_back(when + id + " used too many playoff IR returns");
+    }
+    return out;
+}
+
+void process_waivers(World& w)
+{
+    std::vector<std::string> due;
+    for (const auto& p : w.st.players)
+        if (p.status == Status::Waivers) {
+            const auto& f = w.files.at(p.id);
+            if (w.today - f.waiverDay >= std::max(1, w.rules.waivers.claimPeriodHours / 24)) due.push_back(p.id);
+        }
+    if (due.empty()) return;
+    std::sort(due.begin(), due.end());
+    const auto order = waiver_order(w);
+    for (const auto& id : due) {
+        Player* p = w.player(id);
+        // claims are decided by the teams' AI (roster AI registers interest through w.waiverInterest)
+        bool claimed = false;
+        auto it = w.waiverInterest.find(id);
+        if (it != w.waiverInterest.end())
+            for (const auto& team : order) {
+                if (!it->second.count(team)) continue;
+                if (limit_count(w, team) + 1 > roster_limit(w) && !(w.makeRoom && w.makeRoom(w, team, *p))) continue;
+                if (claim_player(w, team, id).empty()) { claimed = true; break; }
+            }
+        if (!claimed) {
+            const std::string from = w.file(id).waivedBy;
+            p->status = Status::FreeAgent;
+            w.file(id).waivedBy.clear();
+            w.file(id).waiverDay = -1;
+            w.log_tx(from, "cleared_waivers", id);
+        }
+        w.waiverInterest.erase(id);
+    }
+}
+
+void revert_elevations(World& w)
+{
+    for (auto& [id, t] : w.teams) t.elevatedThisGame = 0;
+    for (auto& [id, f] : w.files)
+        if (f.elevated) f.elevated = false;
+}
+
+} // namespace fmgmt

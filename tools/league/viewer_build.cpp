@@ -38,7 +38,7 @@ std::size_t build_viewer(const std::string& viewerDir, const std::map<std::strin
 {
     std::string html = read(viewerDir + "/template.html");
     std::string js;
-    for (const char* f : {"charts.js", "viewer.js", "views.js"}) js += read(viewerDir + "/" + f) + "\n"; // order matters
+    for (const char* f : {"charts.js", "viewer.js", "views.js", "views36.js"}) js += read(viewerDir + "/" + f) + "\n"; // order matters
     std::string data;
     for (const auto& [rel, doc] : files) { // std::map: sorted by path, like build_viewer.py
         std::string id = rel.substr(0, rel.size() - 5); // drop ".json"

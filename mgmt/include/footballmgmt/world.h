@@ -1,0 +1,151 @@
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "footballmgmt/dates.h"
+#include "footballmgmt/development.h"
+#include "footballmgmt/leaguegen.h"
+#include "footballmgmt/season.h"
+
+namespace fmgmt {
+
+// The franchise world (Topics 3-6): the generated league plus everything that happens to it day by day
+// — roster lists, transactions, waivers, and (in later milestones) contracts, the draft, free agency,
+// trades, health, the locker room and the business. One World per save; one seed -> one history.
+//
+// Rule of the house: AI teams act only through the same operations a user would (roster.h, and the
+// contract / draft / FA / trade modules), and every operation checks legality first.
+
+// Reserve lists (pro rules review 04): none of them count against the 53.
+enum class Reserve { None, IR, PUP, NFI, Suspended, Exempt, DidNotReport, Retired };
+const char* to_string(Reserve r);
+
+struct SeasonLine {
+    int season = 0;
+    std::string teamId;
+    int gamesActive = 0, gamesStarted = 0, gamesOnPay = 0;
+    double snaps = 0;       // sum of per-game snap shares (a full-time starter ~ games played)
+    double production = 0; // placeholder performance until the 11v11 sim: snap share x quality, per game
+    int proBowl = 0, allPro = 0;
+};
+
+// Franchise-side facts about a player (the model itself stays in Player).
+struct PlayerFile {
+    std::string id;
+    Reserve reserve = Reserve::None;
+    int accrued = 0, credited = 0;     // career seasons (accrued: 6 games on pay; credited: 3)
+    int elevations = 0;                // game-day elevations this season
+    bool elevated = false;             // elevated for the current game
+    int irDesignations = 0;            // returns from IR used this season (max per player)
+    int irPlacedDay = -1, irEarliestReturnDay = -1;
+    bool irDesignatedForReturn = false, irSeasonOver = false;
+    int practiceWindowOpenedDay = -1;
+    bool psProtected = false;
+    int poachedLockUntil = -1;         // poached PS player: kept / paid on the active roster until this day
+    std::string waivedBy;              // team that put him on waivers
+    std::string lastTeam;              // the last team that released him
+    int classYear = 0;                 // draft prospects: the draft they enter
+    int waiverDay = -1;
+    bool ipp = false;                  // International pathway player (practice-squad exemption)
+    std::string draftedBy;
+    int draftYear = 0, draftRound = 0, draftPick = 0;
+    int injuryGames = 0;               // placeholder injury: games still to miss (MG26 replaces)
+    std::vector<SeasonLine> seasons;
+
+    SeasonLine& line(int season, const std::string& teamId);
+    const SeasonLine* line_of(int season) const;
+};
+
+struct Transaction {
+    int day = 0;
+    std::string teamId, kind, playerId, detail, otherTeamId;
+};
+
+struct TeamFile {
+    std::string id;
+    int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
+    int cutdownDesignationsUsed = 0;
+    int elevatedThisGame = 0;
+    int lastPoachDay = -100;
+    double valueNoise = 0; // the team's read of value (staff noise placeholder)
+};
+
+struct RosterPolicy {
+    double headroom = 0.5, agePenalty = 1.1, ageFrom = 28, valueNoiseSd = 1.5;
+    std::map<std::string, int> minimumByGroup;
+    std::map<std::string, int> specialists;
+    double claimMargin = 2.0, psVeteranMargin = 3.0, poachMargin = 4.0, poachChancePerWeek = 0.35;
+    bool elevateWhenShort = true;
+    int irWhenOutGames = 4, futuresPerTeam = 10, offseasonFillTo = 90;
+    double inSeasonSignMinimumValue = 52;
+    double injuriesPerTeamPerGame = 1.6;
+    std::vector<std::pair<int, double>> injuryGamesOut;
+};
+RosterPolicy load_roster_policy(const DataDir& dir);
+
+class World {
+public:
+    World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
+
+    // --- data and state
+    const DataDir& dir;
+    LeagueState st;
+    const PlayerDefs& pd;
+    const GeneratorData& gen;
+    const League& L;
+    const Rules& rules;
+    RosterPolicy policy;
+    DevSettings dev;
+    YearData yearData;
+    LeagueYearDates year;   // the current league year
+    int today = 0;
+    std::map<std::string, PlayerFile> files;
+    std::map<std::string, TeamFile> teams;
+    std::vector<Transaction> log;
+    SeasonResult season;    // this league year's season (schedule, results, standings, bracket)
+    std::vector<SeasonResult> history;
+    std::map<std::string, int> lastFinish;
+    std::vector<std::string> lastDraftOrder; // worst first: the draft order from last season (waivers early on)
+    PlaceholderModel placeholder;
+    Tiebreakers tiebreakers;
+    std::uint64_t seed;
+    bool afterTradeDeadline = false;
+    std::map<std::string, std::set<std::string>> waiverInterest; // waived player -> teams that want to claim him
+    // Called when a team is awarded a claim (or must make room) at the roster limit: frees one spot for
+    // `incoming` and returns true, or false to pass. Set by the roster AI.
+    std::function<bool(World&, const std::string& team, const Player& incoming)> makeRoom;
+
+    // --- lookups (the index is rebuilt whenever players are added or removed)
+    Player* player(const std::string& id);
+    const Player* player(const std::string& id) const;
+    PlayerFile& file(const std::string& id);
+    void reindex();
+    std::vector<Player*> on_team(const std::string& teamId, Status s);
+    std::vector<const Player*> on_team(const std::string& teamId, Status s) const;
+    int count(const std::string& teamId, Status s) const;
+    bool injured(const Player& p) const;
+    double value(const Player& p, const std::string& byTeam) const; // roster value as a team reads it
+    Rng rng(const std::string& purpose) const;                      // deterministic: seed + day + purpose
+
+    // --- time
+    std::string part() const { return year.part(today); }
+    bool regular_or_playoffs() const;
+    int current_week() const; // 1-based regular-season week of today's (or the next) game, 0 outside
+    bool offseason_roster() const; // the 90-man phase (league year start to the cut-down)
+
+    // Hooks later milestones plug in; each runs on its date. Kept in a list so order is fixed.
+    std::vector<std::pair<std::string, std::function<void(World&)>>> dailyHooks;
+
+    void log_tx(const std::string& team, const std::string& kind, const std::string& playerId, const std::string& detail = "", const std::string& other = "");
+
+private:
+    std::unordered_map<std::string, std::size_t> idx_;
+};
+
+} // namespace fmgmt

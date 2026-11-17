@@ -173,7 +173,8 @@ struct Preference {
     double raw = 10;     // drifts slowly with age
 };
 
-enum class Status { Roster, PracticeSquad, DraftProspect, FreeAgent, Retired };
+// Reserve = on one of the team's reserve lists (IR, PUP, ...); Waivers = waived and claimable (world.h).
+enum class Status { Roster, PracticeSquad, DraftProspect, FreeAgent, Retired, Reserve, Waivers };
 const char* to_string(Status s);
 
 struct Player {

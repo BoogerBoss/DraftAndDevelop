@@ -1,0 +1,48 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "footballmgmt/world.h"
+
+namespace fmgmt {
+
+// Roster rules (Topic 3 A, pro rules review 04, MG16). Every move goes through these operations; each
+// checks the rules first and returns "" on success or the reason it is not allowed (nothing changes
+// then). AI teams use exactly the same calls.
+
+// --- moves
+std::string sign_player(World& w, const std::string& team, const std::string& id, Status to, const std::string& kind = "sign");
+std::string release_player(World& w, const std::string& team, const std::string& id, const std::string& why = "");
+std::string claim_player(World& w, const std::string& team, const std::string& id);
+std::string sign_to_practice_squad(World& w, const std::string& team, const std::string& id);
+std::string promote_from_practice_squad(World& w, const std::string& team, const std::string& id); // PS -> active 53
+std::string poach_player(World& w, const std::string& team, const std::string& id);              // another team's PS -> our 53
+std::string elevate_player(World& w, const std::string& team, const std::string& id);            // PS -> game day
+std::string place_on_reserve(World& w, const std::string& team, const std::string& id, Reserve list, bool designateForReturn = false);
+std::string activate_from_reserve(World& w, const std::string& team, const std::string& id);
+std::string set_protected(World& w, const std::string& team, const std::vector<std::string>& ids);
+std::string sign_futures(World& w, const std::string& team, const std::string& id);
+
+// --- questions
+bool vested(const World& w, const std::string& id);               // 4+ accrued seasons
+bool practice_squad_veteran(const World& w, const std::string& id); // more accrued seasons than the PS limit allows for restricted spots
+std::vector<std::string> waiver_order(const World& w);              // claim priority, best first
+int roster_limit(const World& w);                                   // 90 in the offseason, 53 after the cut-down
+// The game-day actives: 48 if 8 offensive linemen are active, else 47 (+ an emergency third QB when the
+// rule is on). Healthy players only; elevated practice-squad players included.
+struct GameDay {
+    std::vector<std::string> actives;
+    std::string emergencyQb;
+    int offensiveLinemen = 0;
+};
+GameDay game_day_actives(const World& w, const std::string& team);
+
+// --- legality: every problem in the world right now (empty = legal). Used by tests every simulated day.
+std::vector<std::string> check_rosters(const World& w);
+
+// --- daily processing
+void process_waivers(World& w);   // claims after the claim period, by priority; unclaimed players become free agents
+void revert_elevations(World& w); // the day after a game
+
+} // namespace fmgmt

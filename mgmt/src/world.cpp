@@ -1,0 +1,185 @@
+#include "footballmgmt/world.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "footballmgmt/soak.h"
+
+namespace fmgmt {
+
+const char* to_string(Reserve r)
+{
+    switch (r) {
+    case Reserve::None: return "none";
+    case Reserve::IR: return "injured_reserve";
+    case Reserve::PUP: return "pup";
+    case Reserve::NFI: return "nfi";
+    case Reserve::Suspended: return "suspended";
+    case Reserve::Exempt: return "exempt";
+    case Reserve::DidNotReport: return "did_not_report";
+    case Reserve::Retired: return "reserve_retired";
+    }
+    return "?";
+}
+
+SeasonLine& PlayerFile::line(int season, const std::string& teamId)
+{
+    for (auto& s : seasons)
+        if (s.season == season) {
+            if (!teamId.empty()) s.teamId = teamId;
+            return s;
+        }
+    SeasonLine s;
+    s.season = season;
+    s.teamId = teamId;
+    seasons.push_back(s);
+    return seasons.back();
+}
+
+const SeasonLine* PlayerFile::line_of(int season) const
+{
+    for (const auto& s : seasons)
+        if (s.season == season) return &s;
+    return nullptr;
+}
+
+RosterPolicy load_roster_policy(const DataDir& dir)
+{
+    const Json j = dir.load("roster/policy.json");
+    Problems p("roster/policy.json");
+    RosterPolicy r;
+    const Json& v = j.at("value");
+    r.headroom = get_num(v, "headroom", p);
+    r.agePenalty = get_num(v, "agePenalty", p);
+    r.ageFrom = get_num(v, "ageFrom", p);
+    r.valueNoiseSd = get_num(v, "valueNoiseSd", p);
+    for (auto it = j.at("minimumByGroup").begin(); it != j.at("minimumByGroup").end(); ++it) r.minimumByGroup[it.key()] = it.value();
+    for (auto it = j.at("specialists").begin(); it != j.at("specialists").end(); ++it) r.specialists[it.key()] = it.value();
+    r.claimMargin = get_num(j, "claimMargin", p);
+    r.psVeteranMargin = get_num(j, "practiceSquadVeteranMargin", p);
+    r.poachMargin = get_num(j, "poachMargin", p);
+    r.poachChancePerWeek = get_num(j, "poachChancePerWeek", p);
+    r.elevateWhenShort = get_bool(j, "elevateWhenShort", p);
+    r.irWhenOutGames = get_int(j, "irWhenOutGames", p);
+    r.futuresPerTeam = get_int(j, "futuresPerTeam", p);
+    r.offseasonFillTo = get_int(j, "offseasonFillTo", p);
+    r.inSeasonSignMinimumValue = get_num(j, "inSeasonSignMinimumValue", p);
+    const Json& inj = j.at("placeholderInjuries");
+    r.injuriesPerTeamPerGame = get_num(inj, "perTeamPerGame", p);
+    for (const auto& x : inj.at("gamesOut")) r.injuryGamesOut.push_back({x[0].get<int>(), x[1].get<double>()});
+    if (r.injuryGamesOut.empty()) p.add("placeholderInjuries.gamesOut is empty");
+    p.throw_if_any();
+    return r;
+}
+
+World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const GeneratorData& g)
+    : dir(d), st(std::move(state)), pd(defs), gen(g), L(st.league), rules(st.league.rules), policy(load_roster_policy(d)), dev(load_dev_settings(d, defs)),
+      yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
+{
+    reindex();
+    for (const auto& t : L.teams) {
+        TeamFile tf;
+        tf.id = t.id;
+        teams[t.id] = tf;
+    }
+    for (auto& p : st.players) {
+        PlayerFile& f = files[p.id];
+        f.id = p.id;
+        f.ipp = p.college == gen.internationalPathway;
+        if (p.status == Status::DraftProspect) f.classYear = st.season;
+        // a generated veteran's service: years in the league (rookies none)
+        f.accrued = f.credited = std::max(0, p.yearsPro);
+        if (p.status == Status::Roster || p.status == Status::PracticeSquad) {
+            f.draftedBy = p.yearsWithTeam >= p.yearsPro ? p.teamId : "";
+            f.draftYear = st.season - p.yearsPro;
+        }
+    }
+}
+
+void World::reindex()
+{
+    idx_.clear();
+    for (std::size_t i = 0; i < st.players.size(); ++i) idx_[st.players[i].id] = i;
+}
+
+Player* World::player(const std::string& id)
+{
+    auto it = idx_.find(id);
+    return it == idx_.end() ? nullptr : &st.players[it->second];
+}
+
+const Player* World::player(const std::string& id) const
+{
+    auto it = idx_.find(id);
+    return it == idx_.end() ? nullptr : &st.players[it->second];
+}
+
+PlayerFile& World::file(const std::string& id)
+{
+    PlayerFile& f = files[id];
+    if (f.id.empty()) {
+        f.id = id;
+        if (const Player* p = player(id)) f.ipp = p->college == gen.internationalPathway;
+    }
+    return f;
+}
+
+std::vector<Player*> World::on_team(const std::string& teamId, Status s)
+{
+    std::vector<Player*> out;
+    for (auto& p : st.players)
+        if (p.teamId == teamId && p.status == s) out.push_back(&p);
+    return out;
+}
+
+std::vector<const Player*> World::on_team(const std::string& teamId, Status s) const
+{
+    std::vector<const Player*> out;
+    for (const auto& p : st.players)
+        if (p.teamId == teamId && p.status == s) out.push_back(&p);
+    return out;
+}
+
+int World::count(const std::string& teamId, Status s) const
+{
+    int n = 0;
+    for (const auto& p : st.players) n += p.teamId == teamId && p.status == s;
+    return n;
+}
+
+bool World::injured(const Player& p) const
+{
+    auto it = files.find(p.id);
+    return it != files.end() && it->second.injuryGames > 0;
+}
+
+double World::value(const Player& p, const std::string& byTeam) const
+{
+    const double v = p.overall + policy.headroom * std::max(0, p.potential(pd) - p.overall) - policy.agePenalty * std::max(0.0, p.age - policy.ageFrom);
+    if (byTeam.empty()) return v;
+    // each team reads players a little differently (staff noise placeholder until the fog drives it)
+    const double u = static_cast<double>(Rng::hash(byTeam + "/" + p.id + "/" + std::to_string(year.season)) % 10000) / 10000.0;
+    return v + (u - 0.5) * 2.0 * policy.valueNoiseSd;
+}
+
+Rng World::rng(const std::string& purpose) const
+{
+    return Rng(seed ^ Rng::hash(purpose + "@" + std::to_string(today)), Rng::hash(purpose) | 1u);
+}
+
+bool World::regular_or_playoffs() const
+{
+    const std::string p = part();
+    return p == "regular" || p == "playoffs";
+}
+
+int World::current_week() const { return year.week_of(today); }
+
+bool World::offseason_roster() const { return today < year.day_of("cutdown") || today >= year.day_of("season_end"); }
+
+void World::log_tx(const std::string& team, const std::string& kind, const std::string& playerId, const std::string& detail, const std::string& other)
+{
+    log.push_back({today, team, kind, playerId, detail, other});
+}
+
+} // namespace fmgmt

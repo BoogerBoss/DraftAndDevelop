@@ -33,6 +33,11 @@ add_library(footballmgmt
     src/staff.cpp
     src/scouting.cpp
     src/export.cpp
+    src/dates.cpp
+    src/world.cpp
+    src/roster.cpp
+    src/franchise.cpp
+    src/franchise_export.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -71,6 +76,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_fog.cpp
         tests/test_staff.cpp
         tests/test_export.cpp
+        tests/test_roster.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     if(MSVC)

@@ -138,3 +138,16 @@ Each file starts with a `meta` block:
 - `players.json` → `preferenceDefs`: `{ players: [...], coaches: [...] }`, each `{ key, label, low, high, dirLabels: {"1": ..., "-1": ...}, twoWay }`.
 - `players[].preferences` and `staff[].preferences`: object `key → signed importance` (was a list of `{key, direction, importance}` with 3–5 entries). Full lists: 13 player preferences, 8 coach preferences.
 - Ratings: `hand_fighting` (receiving) and `route_squeeze` (coverage) added; 79 ratings.
+## Franchise files (Topics 3–6, from MG16)
+Written when `league.exe` runs with `--franchise-years N` (default 3). Same meta keys as above plus
+`years`, `firstSeason`, `date` (the export date, ISO). Rows are arrays to keep the files small; each
+file names its columns.
+
+### `franchise.json` (MG16)
+| Key | Contents |
+|---|---|
+| `people` | player id → `[name, group, position, age, overall, teamId, status]` (`peopleColumns`); everyone on a team, a free agent, on waivers, or named in the log |
+| `teams[]` | `id`, `active` (ids), `practiceSquad` (`[id, protected, internationalSlot]`), `reserve` (`[id, list, designatedForReturn]`), `irReturnsUsed`, `cutdownDesignationsUsed` |
+| `transactions` | `[date, teamId, kind, playerId, detail, otherTeamId]` (`transactionColumns`), every move of the run in order |
+| `seasons[]` | `season`, `champion`, `standings` (`[teamId, w, l, t, seed]`) |
+| `service` | player id → `[accrued, credited]` seasons |

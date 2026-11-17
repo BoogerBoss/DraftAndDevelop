@@ -25,6 +25,8 @@ const char* to_string(Status s)
     case Status::DraftProspect: return "draft_prospect";
     case Status::FreeAgent: return "free_agent";
     case Status::Retired: return "retired";
+    case Status::Reserve: return "reserve";
+    case Status::Waivers: return "waivers";
     }
     return "?";
 }

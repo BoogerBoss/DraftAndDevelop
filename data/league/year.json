@@ -1,0 +1,51 @@
+{
+  // The dated league year (Topics 3-6): every day of the year is simulated, and each event fires on its
+  // date. A league year Y runs from its start (mid-March Y, free agency) to the next start (March Y+1);
+  // season Y is played September Y - February Y+1. Dates are given against one of three anchors:
+  //   "leagueYear"     : the start of league year Y (leagueYearStart below)
+  //   "nextLeagueYear" : the start of league year Y+1 (for the winter: tags, combine, the negotiating window)
+  //   "opener"         : the first regular-season Sunday (the Sunday after the first Monday of September)
+  //   "fixed"          : a month / day in year Y
+  // "weekendToMonday": a date on a weekend moves to the next Monday (e.g. the tag deadline, B5).
+  // Pro dates per the pro rules review (04-roster-transactions.md, 05 §D) and contract figures check.
+  "leagueYearStart": { "month": 3, "day": 11 },
+  "events": [
+    { "id": "league_year",          "name": "New league year: free agency opens, trades resume",  "anchor": "leagueYear", "offset": 0 },
+    { "id": "offseason_phase1",     "name": "Offseason programme phase 1 (strength and conditioning)", "anchor": "fixed", "month": 4, "day": 6 },
+    { "id": "rfa_offer_deadline",   "name": "RFA offer-sheet deadline",                            "anchor": "fixed", "month": 4, "day": 17 },
+    { "id": "offseason_phase2",     "name": "Offseason programme phase 2 (individual drills)",     "anchor": "fixed", "month": 4, "day": 20 },
+    { "id": "draft",                "name": "Draft",                                               "anchor": "fixed", "month": 4, "day": 23 },
+    { "id": "draft_day2",           "name": "Draft rounds 2-3",                                    "anchor": "fixed", "month": 4, "day": 24 },
+    { "id": "draft_day3",           "name": "Draft rounds 4-7",                                    "anchor": "fixed", "month": 4, "day": 25 },
+    { "id": "udfa",                 "name": "Undrafted free agency",                               "anchor": "fixed", "month": 4, "day": 26 },
+    { "id": "comp_pick_deadline",   "name": "Compensatory-pick signing deadline",                  "anchor": "fixed", "month": 5, "day": 5 },
+    { "id": "rookie_minicamp",      "name": "Rookie minicamp",                                     "anchor": "fixed", "month": 5, "day": 8 },
+    { "id": "offseason_phase3",     "name": "Offseason programme phase 3 (OTAs)",                  "anchor": "fixed", "month": 5, "day": 11 },
+    { "id": "june1",                "name": "June 1: post-June-1 cuts count; UFA tender deadline", "anchor": "fixed", "month": 6, "day": 1 },
+    { "id": "june1_relief",         "name": "June 2: post-June-1 designation relief",              "anchor": "fixed", "month": 6, "day": 2 },
+    { "id": "minicamp",             "name": "Mandatory minicamp",                                  "anchor": "fixed", "month": 6, "day": 9 },
+    { "id": "summer",               "name": "Summer break",                                        "anchor": "fixed", "month": 6, "day": 13 },
+    { "id": "tag_deadline",         "name": "Long-term deal deadline for tagged players",          "anchor": "fixed", "month": 7, "day": 15, "weekendToMonday": true },
+    { "id": "june1_tender_rights",  "name": "Unsigned tendered UFAs: exclusive rights to old team", "anchor": "fixed", "month": 7, "day": 22 },
+    { "id": "rookies_report",       "name": "Rookies report to camp",                              "anchor": "opener", "offset": -54 },
+    { "id": "camp",                 "name": "Training camp: veterans report",                      "anchor": "opener", "offset": -47 },
+    { "id": "cutdown",              "name": "Cut-down to 53",                                      "anchor": "opener", "offset": -12 },
+    { "id": "waivers_ps",           "name": "Waiver claims and practice squads",                   "anchor": "opener", "offset": -11 },
+    { "id": "season_end",           "name": "Season end",                                          "anchor": "nextLeagueYear", "offset": -30 },
+    { "id": "awards",               "name": "Awards",                                              "anchor": "nextLeagueYear", "offset": -29 },
+    { "id": "tag_window",           "name": "Franchise / transition tag window opens",             "anchor": "nextLeagueYear", "offset": -22 },
+    { "id": "combine",              "name": "Combine",                                             "anchor": "nextLeagueYear", "offset": -15 },
+    { "id": "tag_window_close",     "name": "Tag window closes",                                   "anchor": "nextLeagueYear", "offset": -8 },
+    { "id": "negotiating_window",   "name": "Negotiating window (pending UFAs only)",              "anchor": "nextLeagueYear", "offset": -2 }
+  ],
+  // Game days. Preseason games are on Saturdays: the last one `lastPreseasonOffset` days before the
+  // opener, then every 7 days back (rules.preseasonGames). Regular-season week w is played on
+  // opener + 7(w-1); the trade deadline is the Tuesday after week rules.tradeDeadlineWeek. Playoff rounds
+  // follow weekly; the championship gets an extra week (championshipGapWeeks).
+  "lastPreseasonOffset": -16,
+  "tradeDeadlineDayAfterGame": 2,
+  "championshipGapWeeks": 2,
+  // Within a week (days after a game): waivers clear the next day; the injury report is published on
+  // Wednesday; elevated practice-squad players revert the day after the game.
+  "injuryReportDayAfterGame": 3
+}

@@ -1,0 +1,49 @@
+#pragma once
+
+#include <functional>
+#include <memory>
+
+#include "footballmgmt/roster.h"
+
+namespace fmgmt {
+
+// The franchise simulation (Topics 3-6): owns the definitions and the World, and moves it one day at
+// a time. Every day: that day's league events (league year, draft, cut-down, games, ...), then the AI
+// teams' roster work, then waivers, then the milestone hooks.
+class Franchise {
+public:
+    Franchise(const DataDir& dir, const LeagueGenOptions& opt);
+    Franchise(const Franchise&) = delete;
+    Franchise& operator=(const Franchise&) = delete;
+
+    DataDir dir;
+    PlayerDefs pd;
+    GeneratorData gen;
+    std::unique_ptr<World> world;
+
+    World& w() { return *world; }
+    const World& w() const { return *world; }
+
+    void advance_day();
+    void advance_day_checked(const std::function<void(const World&)>& endOfDay);
+    // Runs until `day` (exclusive). `everyDay` is called after each simulated day (tests check legality there).
+    void run_until(int day, const std::function<void(const World&)>& everyDay = {});
+    void run_league_year(const std::function<void(const World&)>& everyDay = {}); // to the next league year's first day
+};
+
+// --- pieces of the day, exposed for tests and later milestones
+void begin_league_year(World& w, int season); // accrual, development, aging, retirements, contracts roll (later), schedule
+void play_game_day(World& w);                 // the regular-season games of today
+void play_playoffs_if_due(World& w);
+void ai_roster_daily(World& w);               // roster AI for every team (IR, holes, poaching, protections)
+void ai_cutdown(World& w);                    // to 53 on cut-down day
+void ai_form_practice_squads(World& w);
+void ai_offseason_fill(World& w);             // after the draft: undrafted free agents to the 90
+void ai_season_end(World& w);                 // futures deals; practice squads dissolve
+void standin_draft(World& w);                 // placeholder draft until MG19
+// Players the AI would keep at a position, best first (healthy, active roster).
+std::vector<Player*> keepers(World& w, const std::string& team, const std::string& group);
+// The lowest-value player the AI would cut to make room (never a locked or last-at-minimum player).
+Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint = "");
+
+} // namespace fmgmt

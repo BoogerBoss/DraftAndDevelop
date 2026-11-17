@@ -1,0 +1,94 @@
+#include "footballmgmt/franchise_export.h"
+
+#include <algorithm>
+#include <set>
+
+#include "footballmgmt/export.h"
+
+namespace fmgmt {
+
+namespace {
+
+OJson meta(const World& w, const FranchiseRun& run, const char* kind, const char* note)
+{
+    OJson m;
+    m["schemaVersion"] = kSchemaVersion;
+    m["kind"] = kind;
+    m["sample"] = false;
+    m["seed"] = run.seed;
+    m["config"] = run.config;
+    m["league"] = w.L.name;
+    m["season"] = w.history.empty() ? w.year.season : w.history.back().season;
+    m["phase"] = w.part();
+    m["years"] = run.years;
+    m["firstSeason"] = w.history.empty() ? w.year.season : w.history.front().season;
+    m["date"] = iso_date(w.today);
+    m["note"] = note;
+    return m;
+}
+
+} // namespace
+
+OJson person_row(const World& w, const Player& p)
+{
+    (void)w;
+    return OJson::array({p.name(), p.group, p.position, p.age, p.overall, p.teamId, to_string(p.status)});
+}
+
+std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun& run)
+{
+    std::map<std::string, OJson> files;
+    // ---- franchise.json: rosters, transactions, seasons
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise", "A franchise run: every day simulated. Rosters as of the export date; the full transaction log.");
+        // people referenced anywhere (current players + everyone in the log who still exists)
+        std::set<std::string> ids;
+        for (const auto& p : w.st.players)
+            if (!p.teamId.empty() || p.status == Status::FreeAgent || p.status == Status::Waivers) ids.insert(p.id);
+        for (const auto& t : w.log)
+            if (!t.playerId.empty()) ids.insert(t.playerId);
+        OJson people = OJson::object();
+        for (const auto& id : ids) {
+            const Player* p = w.player(id);
+            if (p) people[id] = person_row(w, *p);
+            else people[id] = OJson::array({"(retired)", "", "", 0, 0, "", "retired"});
+        }
+        j["people"] = people;
+        j["peopleColumns"] = OJson::array({"name", "group", "position", "age", "overall", "teamId", "status"});
+        OJson teams = OJson::array();
+        for (const auto& t : w.L.teams) {
+            OJson active = OJson::array(), ps = OJson::array(), reserve = OJson::array();
+            for (const Player* p : w.on_team(t.id, Status::Roster)) active.push_back(p->id);
+            for (const Player* p : w.on_team(t.id, Status::PracticeSquad)) ps.push_back(OJson::array({p->id, w.files.at(p->id).psProtected, w.files.at(p->id).ipp}));
+            for (const Player* p : w.on_team(t.id, Status::Reserve)) {
+                const auto& f = w.files.at(p->id);
+                reserve.push_back(OJson::array({p->id, to_string(f.reserve), f.irDesignatedForReturn}));
+            }
+            const auto& tf = w.teams.at(t.id);
+            teams.push_back({{"id", t.id}, {"active", active}, {"practiceSquad", ps}, {"reserve", reserve},
+                             {"irReturnsUsed", tf.irReturnsUsed}, {"cutdownDesignationsUsed", tf.cutdownDesignationsUsed}});
+        }
+        j["teams"] = teams;
+        OJson tx = OJson::array();
+        for (const auto& t : w.log) tx.push_back(OJson::array({iso_date(t.day), t.teamId, t.kind, t.playerId, t.detail, t.otherTeamId}));
+        j["transactions"] = tx;
+        j["transactionColumns"] = OJson::array({"date", "teamId", "kind", "playerId", "detail", "otherTeamId"});
+        OJson seasons = OJson::array();
+        for (const auto& s : w.history) {
+            OJson st = OJson::array();
+            for (const auto& r : s.standings.teams) st.push_back(OJson::array({r.teamId, r.w, r.l, r.t, r.seed}));
+            seasons.push_back({{"season", s.season}, {"champion", s.bracket.champion}, {"standings", st}});
+        }
+        j["seasons"] = seasons;
+        // service time
+        OJson service = OJson::object();
+        for (const auto& [id, f] : w.files)
+            if (const Player* p = w.player(id); p && !p->teamId.empty()) service[id] = OJson::array({f.accrued, f.credited});
+        j["service"] = service;
+        files["franchise.json"] = j;
+    }
+    return files;
+}
+
+} // namespace fmgmt
