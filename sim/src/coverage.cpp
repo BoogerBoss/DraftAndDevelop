@@ -104,13 +104,41 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
 
     switch (setup_.coverage) {
     case Coverage::Cover1:
+    case Coverage::Man2: {
+        // Man: corners on #1, nickels on the slots, the Mike on the back. Corners press about 40%
+        // of the time (NGS: 30-50% for outside corners), nickels about 20%. Cover 1 plays from an
+        // outside shade (funnel inside to the help) 7-8 yards off; 2-Man presses or sits 5-7 off
+        // and trails, with two deep halves over the top.
+        const bool two = setup_.coverage == Coverage::Man2;
         man_ = {0, 3, 1, 2, 4, -1, -1};
-        for (int i = 0; i < 5; ++i) roles_[std::size_t(i)] = role(Job::Man, 0, 0, 0, 0, 0);
+        for (int i = 0; i < 5; ++i) {
+            roles_[std::size_t(i)] = role(Job::Man, 0, 0, 0, 0, 0);
+            const int k = man_[std::size_t(i)];
+            const Vec2 rs = start_[std::size_t(k)] / kMetresPerYard;
+            const Scalar out = rs.y >= 0 ? Scalar(1) : Scalar(-1);
+            ManTech& m = man_tech_[std::size_t(i)];
+            m.press = i < 2 ? rng01() < Scalar(0.4) : (i < 4 ? rng01() < Scalar(0.2) : false);
+            const Scalar off = i < 2 ? (two ? Scalar(6) : Scalar(7.5)) : (i < 4 ? Scalar(6.5) : Scalar(5));
+            const Scalar depth = m.press ? Scalar(1) : off;
+            const Scalar shade = i == 4 ? Scalar(0) : (two ? -out * Scalar(0.5) : out * Scalar(0.7));
+            spots[i] = {rs.x + depth, rs.y + shade};
+            if (i == 4) spots[i] = {5, 0};
+            m.cushion0 = yards(spots[i].x - rs.x);
+            m.phase = m.press || two ? ManPhase::Run : ManPhase::Read;
+        }
+        if (two) {
+            spots[5] = {13, 9};
+            spots[6] = {13, -9};
+            roles_[5] = role(Job::DeepHalf, 1, 17, 10.5, -1, 26);
+            roles_[6] = role(Job::DeepHalf, -1, 17, -10.5, -26, 1);
+            break;
+        }
         spots[5] = disguised_ ? Vec2{13, 9} : Vec2{13, 0};
         spots[6] = disguised_ ? Vec2{13, -9} : Vec2{8, -2};
         roles_[5] = role(Job::FreeSafety, 0, 16, 0, -14, 14);
         roles_[6] = role(Job::Robber, 0, 9, 0, -8, 8, 12);
         break;
+    }
     case Coverage::Cover3:
     case Coverage::Cover3Match: {
         const Scalar carry = setup_.coverage == Coverage::Cover3Match ? 15 : 11;
@@ -171,6 +199,7 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     lever_.fill(Leverage::None);
     read_.fill(Release::Unknown);
     zone_match_.fill(-1);
+    jam_until_.fill(0);
 }
 
 int PassPlay::zone_match(int defender) const
@@ -255,7 +284,7 @@ void PassPlay::read_coverage()
         for (int i = 0; i < 7; ++i) {
             const Role& r = roles_[std::size_t(i)];
             if (r.job == Job::Man) {
-                if (pass == 0) lock(i, man_[std::size_t(i)], Leverage::Cushion);
+                if (pass == 0) lock(i, man_[std::size_t(i)], setup_.coverage == Coverage::Man2 ? Leverage::Trail : Leverage::Cushion);
                 continue;
             }
             if (deep_job(r.job) != (pass == 1)) continue;
@@ -412,6 +441,118 @@ Vec2 PassPlay::anchor(int i, int lag) const
     return z.landmark;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Man technique, each tick before the throw: the jam at the line, the pedal and the hip turn, and
+// the reaction to the break. These are what cost a man defender ground (reports/NFL man coverage
+// technique.md, parameters graded C and tuned against the measured separation).
+void PassPlay::man_technique()
+{
+    const int tick = static_cast<int>(w_.tick());
+    if (phase_ != PlayPhase::Dropback) {
+        for (int i = 0; i < 7; ++i) w_.set_speed_scale(defenders_[std::size_t(i)], 1);
+        for (int k = 0; k < 5; ++k) {
+            if (jam_until_[std::size_t(k)] > 0) w_.set_speed_scale(receivers_[std::size_t(k)], 1);
+        }
+        jam_until_.fill(0);
+        return;
+    }
+    for (int i = 0; i < 7; ++i) {
+        if (roles_[std::size_t(i)].job != Job::Man || lock_[std::size_t(i)] < 0) continue;
+        ManTech& m = man_tech_[std::size_t(i)];
+        const int k = lock_[std::size_t(i)];
+        const BodyId did = defenders_[std::size_t(i)], rid = receivers_[std::size_t(k)];
+        const Body& d = w_.body(did);
+        const Body& r = w_.body(rid);
+        const SkillRatings& dr = setup_.defenders[std::size_t(i)];
+        const SkillRatings& rr = setup_.receivers[std::size_t(k)];
+        const Scalar mc = unit(dr.man_coverage), aw = unit(dr.awareness), route = unit(rr.route_running);
+        const Scalar rel = unit(rr.release);
+        const int lag = defender_lag(i);
+        const int turn_ticks = static_cast<int>(std::lround(48 - 20 * mc)); // ~38 poor, 33 average, 29 elite
+
+        // The jam: one contest when the release reaches him. A win holds the receiver up (about
+        // half a yard at 1.5 s for an average corner, 1.3 for an elite one); a whiff leaves the
+        // defender turned around for 0.3-0.5 s - a 2-4 yard head start.
+        if (m.press && !m.contested) {
+            if (length(r.pos - d.pos) < Scalar(1.6) && tick >= 4) {
+                m.contested = true;
+                const Scalar pr = unit(dr.press);
+                // Press rating against release rating.
+                const Scalar whiff = clamp(Scalar(0.25) - Scalar(0.21) * pr + Scalar(0.2) * (rel - Scalar(0.75)), Scalar(0.02), Scalar(0.45));
+                if (rng01() < whiff) {
+                    m.slow_until = tick + 18 + static_cast<int>(std::lround(12 * (1 - pr)));
+                } else {
+                    const Scalar edge = clamp(pr - Scalar(0.5) * (rel - Scalar(0.75)), Scalar(0), Scalar(1));
+                    jam_until_[std::size_t(k)] = tick + std::max(1, static_cast<int>(std::lround(16 * edge - 7)));
+                    m.phase = ManPhase::Turn;
+                    m.phase_until = tick + turn_ticks / 2; // opens with the release
+                }
+            } else if (tick > 40) {
+                m.contested = true; // never got hands on him
+            }
+        }
+
+        // Off man: read steps, then a pedal at 60% of his speed, then the hip turn when the
+        // cushion breaks (3.5 yards) or the receiver is past 7 yards at speed.
+        const Vec2 rp = seen(rid, lag);
+        const Vec2 rv = seen_vel(rid, lag);
+        const Scalar gap = d.pos.x - rp.x;
+        const Scalar gained = rp.x - start_[std::size_t(k)].x;
+        switch (m.phase) {
+        case ManPhase::Read:
+            if (tick >= 18 + static_cast<int>(std::lround(12 * (1 - aw)))) m.phase = ManPhase::Pedal;
+            break;
+        case ManPhase::Pedal:
+            if (gap <= yards(3.5) || (gained > yards(7) && length(rv) > Scalar(0.85) * r.params.sprint_speed)) {
+                m.phase = ManPhase::Turn;
+                m.phase_until = tick + turn_ticks;
+            }
+            break;
+        case ManPhase::Turn:
+            if (tick >= m.phase_until) m.phase = ManPhase::Run;
+            break;
+        case ManPhase::Run: break;
+        }
+
+        // The break: when his man's heading swings more than 30 degrees, he keeps running the old
+        // line for his reaction time (plus a wasted step now and then) before he plants and drives.
+        const Scalar speed = length(rv);
+        if (tick >= m.react_until && speed > Scalar(2.5)) {
+            const Vec2 now = rv / speed;
+            if (length(m.dir) > Scalar(0.5) && dot(now, m.dir) < Scalar(0.866)) {
+                // With his perception lag this totals about 17 ticks for a poor cover man, 12 for an
+                // average one and 6 for an elite one (report: 21 / 15 / 9 including the plant).
+                int react = static_cast<int>(std::lround(16 - 14 * aw + 6 * (route - Scalar(0.75))));
+                if (rng01() < clamp(Scalar(0.2) - Scalar(0.6) * (mc - Scalar(0.75)), Scalar(0.03), Scalar(0.45))) react += 7; // bucket step
+                // A break toward the side he's shading (inside for trail, outside for a Cover 1
+                // corner) runs into his leverage: he's already on that track.
+                const Scalar toward = (d.pos.y - rp.y) * now.y;
+                if (toward > 0) react /= 2;
+                m.break_tick = tick;
+                m.react_until = tick + std::max(react, 2);
+                m.react_from = rp;
+                m.react_vel = m.dir * speed;
+            } else {
+                m.dir = now;
+            }
+        }
+
+        // Speed: pedalling and turning are slower than running; driving forward is full speed.
+        Scalar scale = 1;
+        const bool backward = d.vel.x > Scalar(0.5);
+        if ((m.phase == ManPhase::Read || m.phase == ManPhase::Pedal) && backward) scale = Scalar(0.5) + Scalar(0.15) * mc;
+        if (m.phase == ManPhase::Turn) scale = Scalar(0.5);
+        if (tick < m.slow_until) scale = Scalar(0.4);
+        w_.set_speed_scale(did, scale);
+    }
+    for (int k = 0; k < 5; ++k) {
+        if (jam_until_[std::size_t(k)] == 0) continue;
+        const bool held = tick < jam_until_[std::size_t(k)];
+        w_.set_speed_scale(receivers_[std::size_t(k)], held ? Scalar(0.05) : Scalar(1)); // hands on him: held up
+        if (!held) jam_until_[std::size_t(k)] = 0;
+    }
+}
+
 // Zone defenders without a lock divide the receivers in their areas: every (defender, receiver)
 // pair where the receiver is in the defender's lane and depth band, best pairs first, one each.
 void PassPlay::assign_zone_matches()
@@ -463,14 +604,35 @@ Vec2 PassPlay::lock_target(int i, int lag) const
 {
     const int k = lock_[std::size_t(i)];
     const BodyId rid = receivers_[std::size_t(k)];
-    const Vec2 p = seen(rid, lag);
-    const Vec2 v = seen_vel(rid, lag);
+    Vec2 p = seen(rid, lag);
+    Vec2 v = seen_vel(rid, lag);
     const Scalar out = p.y >= 0 ? Scalar(1) : Scalar(-1); // toward his sideline
+    // A man defender who hasn't reacted to the break yet is still playing the old line.
+    const ManTech& m = man_tech_[std::size_t(i)];
+    const int tick = static_cast<int>(w_.tick());
+    if (roles_[std::size_t(i)].job == Job::Man && tick < m.react_until && m.break_tick >= 0) {
+        p = m.react_from + m.react_vel * (static_cast<Scalar>(tick - m.break_tick) * kTickDt);
+        v = m.react_vel;
+    }
     switch (lever_[std::size_t(i)]) {
     case Leverage::Cushion: {
-        // Man: a cushion that shrinks as the receiver eats it up, shading inside.
-        const Scalar cushion = clamp(yards(5) - Scalar(0.7) * (p.x - start_[std::size_t(k)].x), Scalar(0.6), yards(5));
-        return p + v * Scalar(0.25) + Vec2{cushion, -out * Scalar(0.5)};
+        // Off man: a cushion that shrinks as the receiver eats it up. Cover 1 shades outside and
+        // funnels him inside to the help.
+        const Scalar c0 = max(m.cushion0, yards(1.5));
+        Scalar cushion = clamp(c0 - Scalar(0.7) * (p.x - start_[std::size_t(k)].x), Scalar(0.6), c0);
+        // A route that has gone flat or come back (flat, out, hitch, curl, drag): plant and drive.
+        if (length(v) > Scalar(1) && v.x < Scalar(0.6) * abs(v.y) && p.x < yards(12)) cushion = Scalar(0.6);
+        if (length(v) <= Scalar(1) && p.x - start_[std::size_t(k)].x > yards(2)) cushion = Scalar(0.6);
+        const Scalar shade = setup_.coverage == Coverage::Cover1 && k != 4 ? out * Scalar(0.6) : -out * Scalar(0.5);
+        return p + v * Scalar(0.25) + Vec2{cushion, shade};
+    }
+    case Leverage::Trail: {
+        // Trail: a yard under him (toward the line) on his inside hip, so in-breakers run into him;
+        // the safety owns over the top.
+        // From an off alignment he holds his depth and lets the receiver come to him first.
+        Vec2 t = p + v * Scalar(0.25) + Vec2{-yards(1), -out * yards(0.5)};
+        t.x = max(t.x, start_[std::size_t(k)].x + m.cushion0 - yards(2));
+        return t;
     }
     case Leverage::UnderOutside: return p + v * Scalar(0.25) + Vec2{Scalar(-0.3), out * Scalar(0.5)};
     case Leverage::UnderInside: return p + v * Scalar(0.25) + Vec2{Scalar(-0.3), -out * Scalar(0.5)};

@@ -27,6 +27,11 @@ struct SkillRatings {
     // Tackling (defenders)
     int tackling = 75;
     int hit_power = 75;
+    // Man coverage (defensive backs): mirroring and transitions (hip turn, extra steps at the
+    // break), and the jam at the line (press vs the receiver's release).
+    int man_coverage = 75;
+    int press = 75;
+    int release = 75; // receivers: getting off the line against a press jam
 };
 
 struct QbRatings {
@@ -50,8 +55,11 @@ const char* to_string(Route r);
 //  Tampa2      Cover 2 with the Mike running the deep middle (tempo drop)
 //  Cover4      Quarters: safeties read #2, corners play #1 vertical (MOD)
 //  Palms       2-Read: the corner reads #2 - out, he traps it and the safety caps #1
-enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms };
-inline constexpr int kCoverageCount = 7;
+//  Man2        2-Man: man underneath in trail technique, two deep halves over the top
+// Man technique (press, pedal, hip turn, break reaction, trail) follows
+// reports/NFL man coverage technique.md.
+enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms, Man2 };
+inline constexpr int kCoverageCount = 8;
 const char* to_string(Coverage c);
 
 // One defender's job in the call.
@@ -172,7 +180,21 @@ public:
     std::uint64_t hash() const;
 
 private:
-    enum class Leverage : std::uint8_t { None, Cushion, UnderOutside, UnderInside, Over, Drive, Soft };
+    enum class Leverage : std::uint8_t { None, Cushion, UnderOutside, UnderInside, Over, Drive, Soft, Trail };
+    // A man defender's technique state (reports/NFL man coverage technique.md).
+    enum class ManPhase : std::uint8_t { Read, Pedal, Turn, Run };
+    struct ManTech {
+        bool press = false;      // aligned in press
+        Scalar cushion0 = 0;     // depth off his man at the snap (m)
+        bool contested = false;  // the jam has been decided
+        ManPhase phase = ManPhase::Read;
+        int phase_until = 0;     // tick the current transition ends
+        int slow_until = 0;      // whiffed the jam: beaten off the line until this tick
+        int break_tick = -1;     // when he saw his man break
+        int react_until = -1;    // still running the old line until this tick
+        Vec2 react_from, react_vel; // the line he's still on
+        Vec2 dir;                // his man's heading as he last read it
+    };
     struct Role {
         Job job = Job::Man;
         Scalar side = 0;       // +1 left (+y), -1 right, 0 middle
@@ -186,6 +208,7 @@ private:
     Input defender_ai(int i);
     void setup_coverage(Vec2 (&spots)[7]);
     void read_coverage();
+    void man_technique();
     void assign_zone_matches();
     Vec2 lock_target(int i, int lag) const;
     Vec2 deep_target(int i, int lag) const;
@@ -235,6 +258,8 @@ private:
     std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
     Scalar lean_ = 1;                           // cover 3 post safety's 60/40 lean
     bool disguised_ = false;                    // single-high call shown as two-high pre-snap
+    std::array<ManTech, 7> man_tech_{};
+    std::array<int, 5> jam_until_{};            // receiver held up at the line until this tick
     std::array<bool, 32> tried_{};              // body already had his chance at this ball
     std::array<bool, 5> tracking_{};            // receiver has gone for the ball in the air
     std::array<BodyId, 5> ol_{};

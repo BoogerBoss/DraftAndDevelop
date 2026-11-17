@@ -1,21 +1,21 @@
-Open-field tackling, 300 reps per layout x tackler count (all ratings 75)
+Open-field tackling, 400 reps per layout x tackler count (all ratings 75)
 Rates are per tackle attempt; YAC = yards after first contact.
 
-head-on, 1 tackler     miss  20.5%  broken  13.3%  wrap  30.0%  arm  20.1%  hit  29.6% | YAC 6.55  yds  16.7  TD 37.7%  fumble  1.7%
-head-on, 2 tacklers    miss  20.9%  broken  13.7%  wrap  35.5%  arm  20.2%  hit  25.8% | YAC 3.88  yds  12.5  TD 11.7%  fumble  2.3%
-head-on, 3 tacklers    miss  23.0%  broken  10.2%  wrap  30.7%  arm  18.7%  hit  26.1% | YAC 2.77  yds  10.0  TD  8.0%  fumble  3.7%
-angle, 1 tackler       miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.5  TD 36.7%  fumble  0.0%
-angle, 2 tacklers      miss  22.1%  broken   5.6%  wrap  28.1%  arm  16.4%  hit  26.8% | YAC 1.94  yds  12.8  TD 14.7%  fumble  1.3%
-angle, 3 tacklers      miss  24.0%  broken  10.4%  wrap  31.6%  arm  16.4%  hit  25.5% | YAC 2.64  yds  10.1  TD  9.0%  fumble  1.0%
-pursuit, 1 tackler     miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.4  TD  9.0%  fumble  0.0%
-pursuit, 2 tacklers    miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.5  TD 24.3%  fumble  0.0%
-pursuit, 3 tacklers    miss  20.5%  broken   3.8%  wrap  28.2%  arm  15.8%  hit  26.6% | YAC 0.86  yds   8.5  TD  1.0%  fumble  1.7%
+head-on, 1 tackler     miss  13.9%  broken  12.1%  wrap  32.0%  arm  20.7%  hit  31.6% | YAC 5.79  yds  14.8  TD 30.0%  fumble  2.2%
+head-on, 2 tacklers    miss  12.4%  broken  13.9%  wrap  36.6%  arm  24.1%  hit  27.4% | YAC 2.90  yds  10.3  TD  6.0%  fumble  2.0%
+head-on, 3 tacklers    miss  13.7%  broken  10.8%  wrap  32.2%  arm  21.2%  hit  28.7% | YAC 2.34  yds   8.6  TD  4.8%  fumble  3.2%
+angle, 1 tackler       miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.5  TD 35.0%  fumble  0.0%
+angle, 2 tacklers      miss  14.7%  broken   5.0%  wrap  29.9%  arm  17.0%  hit  28.6% | YAC 1.65  yds  11.6  TD 11.8%  fumble  1.2%
+angle, 3 tacklers      miss  15.7%  broken   9.1%  wrap  34.0%  arm  17.6%  hit  28.6% | YAC 1.71  yds   8.4  TD  4.5%  fumble  2.2%
+pursuit, 1 tackler     miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.4  TD  8.8%  fumble  0.0%
+pursuit, 2 tacklers    miss   0.0%  broken   0.0%  wrap   0.0%  arm   0.0%  hit   0.0% | YAC 0.00  yds  29.5  TD 25.2%  fumble  0.0%
+pursuit, 3 tacklers    miss  13.0%  broken   3.6%  wrap  29.6%  arm  17.4%  hit  28.6% | YAC 0.67  yds   7.3  TD  0.2%  fumble  2.0%
 
-ALL                    miss  21.9%  broken   9.0%  wrap  30.5%  arm  17.7%  hit  26.6% | YAC 3.01  yds  17.7  TD 16.9%  fumble  1.3%
+ALL                    miss  13.9%  broken   8.6%  wrap  32.2%  arm  19.4%  hit  28.8% | YAC 2.44  yds  16.6  TD 14.0%  fumble  1.4%
 
 Carrier types vs one head-on tackler (rating 60 / 75 / 90):
-  average back         vs 60: miss+broken  42.9% YAC 6.68   vs 75: miss+broken  32.4% YAC 4.14   vs 90: miss+broken  27.1% YAC 4.11
-  elusive scatback     vs 60: miss+broken  45.9% YAC 5.16   vs 75: miss+broken  36.5% YAC 2.71   vs 90: miss+broken  29.1% YAC 2.13
-  power back           vs 60: miss+broken  43.8% YAC 10.25   vs 75: miss+broken  33.9% YAC 8.51   vs 90: miss+broken  22.5% YAC 6.65
+  average back         vs 60: miss+broken  34.2% YAC 6.08   vs 75: miss+broken  25.7% YAC 4.66   vs 90: miss+broken  18.4% YAC 3.62
+  elusive scatback     vs 60: miss+broken  37.5% YAC 4.43   vs 75: miss+broken  27.7% YAC 3.28   vs 90: miss+broken  19.2% YAC 1.76
+  power back           vs 60: miss+broken  33.2% YAC 9.60   vs 75: miss+broken  25.2% YAC 7.84   vs 90: miss+broken  18.3% YAC 6.34
 
-Targets: missed+broken tackles 10-20% of attempts: 30.9% OFF | yards after contact 1.5-3.5: 3.01 OK | fumbles 0.5-2% per touch: 1.3% OK
+Targets: missed+broken tackles 10-20% of attempts: 22.6% OFF | yards after contact 1.5-3.5: 2.44 OK | fumbles 0.5-2% per touch: 1.4% OK

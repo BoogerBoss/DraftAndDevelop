@@ -84,3 +84,30 @@ TEST_CASE("every coverage is deterministic: same seed, same play, same hash")
         }
     }
 }
+
+TEST_CASE("press: the jam is press rating against release rating")
+{
+    // Outside receivers' depth at 1.5 s against Cover 1 corners with a strong jam.
+    auto depth = [](int release) {
+        double sum = 0;
+        int n = 0;
+        for (int k = 0; k < 120; ++k) {
+            PassSetup s;
+            s.play = 0; // four verticals: a clean vertical release
+            s.coverage = Coverage::Cover1;
+            s.seed = 6100ULL + std::uint64_t(k) * 7ULL;
+            for (auto& d : s.defenders) d.press = 90;
+            for (auto& r : s.receivers) r.release = release;
+            PassPlay p(s);
+            const Input hold{};
+            while (!p.over() && p.world().tick() < 90) p.step(&hold);
+            sum += (p.world().body(p.receiver(0)).pos.x + p.world().body(p.receiver(3)).pos.x) / kMetresPerYard;
+            n += 2;
+        }
+        return sum / n;
+    };
+    const double strong = depth(95);
+    const double weak = depth(40);
+    MESSAGE("outside receivers at 1.5 s vs a 90 press: release 95 -> " << strong << " yd, release 40 -> " << weak << " yd");
+    CHECK(strong > weak + 0.1);
+}

@@ -95,6 +95,7 @@ const char* to_string(Coverage c)
     case Coverage::Tampa2: return "tampa 2";
     case Coverage::Cover4: return "cover 4 (quarters)";
     case Coverage::Palms: return "palms (2-read)";
+    case Coverage::Man2: return "2-man";
     }
     return "?";
 }
@@ -291,6 +292,7 @@ void PassPlay::step(const Input* human)
         contact_->tackler_inputs(frame);
     } else {
         read_coverage();
+        man_technique();
         assign_zone_matches();
         for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
     }
@@ -831,6 +833,19 @@ std::uint64_t PassPlay::hash() const
     for (Vec2 v : prev_target_) h.add(v);
     for (Vec2 v : target_vel_) h.add(v);
     for (Release r : read_) h.add_u8(static_cast<std::uint8_t>(r));
+    for (const ManTech& m : man_tech_) {
+        h.add_u8(static_cast<std::uint8_t>((m.press ? 1 : 0) | (m.contested ? 2 : 0)));
+        h.add_u8(static_cast<std::uint8_t>(m.phase));
+        h.add_u32(static_cast<std::uint32_t>(m.phase_until));
+        h.add_u32(static_cast<std::uint32_t>(m.slow_until));
+        h.add_u32(static_cast<std::uint32_t>(m.break_tick + 1));
+        h.add_u32(static_cast<std::uint32_t>(m.react_until + 1));
+        h.add(m.react_from);
+        h.add(m.react_vel);
+        h.add(m.dir);
+        h.add(m.cushion0);
+    }
+    for (int j : jam_until_) h.add_u32(static_cast<std::uint32_t>(j));
     for (bool t : tried_) h.add_u8(t ? 1 : 0);
     for (bool t : tracking_) h.add_u8(t ? 1 : 0);
     for (const auto& tr : trail_) {

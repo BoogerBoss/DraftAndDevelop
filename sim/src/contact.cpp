@@ -271,7 +271,8 @@ void ContactSystem::attempt(Tackler& t)
 
     ++stats_.attempts;
 
-    Scalar p_miss = Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
+    Scalar p_miss = Scalar(-0.06) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
@@ -279,7 +280,7 @@ void ContactSystem::attempt(Tackler& t)
     if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
     // A lunge from the edge of his reach misses more than a square-up tackle.
     const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
-    if (reach_used > 0) p_miss += Scalar(0.3) * reach_used;
+    if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
@@ -306,7 +307,7 @@ void ContactSystem::attempt(Tackler& t)
     } else {
         lp.stiffness = 10000;
         lp.damping = 300;
-        lp.break_force = 800 + 700 * T;
+        lp.break_force = 1100 + 800 * T;
     }
     const LinkId l = w_.add_link(t.id, carrier_, lp);
     if (l == kNoLink) return;
