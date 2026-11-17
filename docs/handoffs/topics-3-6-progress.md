@@ -293,3 +293,15 @@ MG24P commit: `f122c60`.
 - Tests: 165 doctest cases (`test_health.cpp`). 10-season run: 0 violations, 0 FAIL; ~760 game injuries a
   season; cap use now in range at 10 seasons; watch: mean overall trend −0.27, cap dumps 7, holdouts 9.
 - Next: MG27 mood and morale (Topic 5).
+
+MG26 commit: `32c3c73`.
+
+### MG27 — Mood and morale ✅ (inferences #140–145)
+- `data/locker/mood.json`, `mood.h/.cpp`: dated fading reasons from transactions, game weeks and preference fit;
+  personality and coaches' Influence shape reactions; five levels with on-field hooks (rating change, loafing,
+  freelancing) and the placeholder result; coaches' estimates with guarded players; effects on asks, holdouts,
+  development. Scheme fit and coaching style preferences now modelled.
+- Export `json/franchise-locker.json`; viewer tab **Morale**; sim notes §3.5.
+- Tests: 169 doctest cases (`test_mood.cpp`). 10-season run: 0 violations, 0 FAIL.
+- Next: MG28 locker room (tiers, groups, chemistry, pairings, buy-in, leaders, atmosphere, captains,
+  troublemakers, trade requests).

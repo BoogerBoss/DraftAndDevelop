@@ -123,3 +123,10 @@ has a clear interface and a placeholder; the sim replaces the placeholder, not t
   higher for worn players; rotation "keep fresh" means earlier substitutions.
 - **Travel:** `travel_penalty(w, home, away)` is the placeholder; in the sim it should become a small fatigue
   load at kickoff for the travelling team.
+
+### 3.5 Morale on the field (MG27) — `mood.h`
+- `morale_rating_delta(w, player)`: points to add to his key ratings (+1 happy … −10 or worse checked out,
+  limited by professionalism). Ratings only.
+- `loaf_chance(w, player)` and `freelance_chance(w, player)`: per-play chances of not sprinting on backside
+  plays and of not following the play call (never for professionalism ≥ 14). Film and practice reports should
+  log loafing; that clears the fog on his mood (L3).

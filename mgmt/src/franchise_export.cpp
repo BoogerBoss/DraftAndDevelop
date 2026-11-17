@@ -11,6 +11,7 @@
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/health.h"
+#include "footballmgmt/mood.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -420,6 +421,45 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["teams"] = teams;
         j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall"});
         files["franchise-health.json"] = j;
+    }
+    // ---- franchise-locker.json: mood and morale (MG27; the locker room joins in MG28)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-locker", "Every rostered player's mood: his morale level (the truth), what his coaches estimate, and his live reasons (sign, the coaches' estimate of the size, the true size, date, cause).");
+        OJson levels = OJson::array();
+        for (const auto& l : w.moodData.at("levels")) levels.push_back({{"id", l.at("id")}, {"label", l.at("label")}, {"min", l.at("min")}, {"rating", l.at("rating")}});
+        j["levels"] = levels;
+        OJson rl = OJson::object();
+        for (auto it = w.moodData.at("reasons").begin(); it != w.moodData.at("reasons").end(); ++it) rl[it.key()] = it.value().value("label", it.key());
+        j["reasonLabels"] = rl;
+        auto level_of = [&](double score) {
+            for (const auto& l : w.moodData.at("levels"))
+                if (score >= l.at("min").get<double>()) return l.at("id").get<std::string>();
+            return std::string("checked_out");
+        };
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            OJson players = OJson::array();
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                OJson reasons = OJson::array();
+                double est = 0;
+                for (const auto& r : f.mood) {
+                    const double now = reason_now(w, r);
+                    if (now == 0.0) continue;
+                    const double e = coach_estimate(w, t.id, *p, r);
+                    est += e;
+                    reasons.push_back(OJson::array({r.kind, now > 0 ? "+" : "-", round1(e), round1(now), iso_date(r.day), r.cause}));
+                }
+                const double score = mood_score(w, p->id);
+                players.push_back(OJson::array({p->id, level_of(score), round1(score), level_of(est), round1(morale_rating_delta(w, *p)), round1(loaf_chance(w, *p) * 100), reasons}));
+            }
+            teams[t.id] = {{"players", players}, {"moraleStrength", round1(morale_strength(w, t.id))}};
+        }
+        j["teams"] = teams;
+        j["playerColumns"] = OJson::array({"id", "level", "score", "coachLevel", "ratingDelta", "loafPct", "reasons"});
+        j["reasonColumns"] = OJson::array({"kind", "sign", "coachEstimate", "trueSize", "date", "cause"});
+        files["franchise-locker.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {

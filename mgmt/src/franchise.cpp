@@ -3,6 +3,7 @@
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/health.h"
+#include "footballmgmt/mood.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -347,6 +348,7 @@ void begin_league_year(World& w, int season)
             // MG25: the season's practice, individual training and full-pads contact work
             if (l) in.practiceQuality = practice_quality(w, p.id);
             if (!p.teamId.empty()) in.coaching = coaching_input(w, p.teamId, p); // MG26: coordinator, traits, training facilities
+            in.environment = std::clamp(0.5 + mood_score(w, p.id) / w.moodData.at("effects").value("environmentScale", 30.0), 0.0, 1.0); // MG27
             if (!f.trainFocus.empty() && !p.teamId.empty()) in.practiceFocus = individual_quality(w, p.teamId, p);
             const DevYear dy = develop_one_year(w.pd, w.dev, p, in, r);
             apply_contact_growth(w, p);
@@ -374,6 +376,7 @@ void begin_league_year(World& w, int season)
         for (auto& [id, f] : w.files) f.wear *= w.healthData.at("wear").value("carry", 0.25);
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
         facilities_new_league_year(w);
+        mood_new_league_year(w); // MG27: how each team fits each player's preferences
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
     for (auto& p : w.st.players) {
@@ -618,6 +621,7 @@ void play_game_day(World& w)
             if (!plans.empty() && plans.back().week == wk && plans.back().season == w.year.season) withPlans[*side] += plans.back().edge;
             withPlans[*side] += install_edge(w, *side) - rust_penalty(w, *side); // MG25: install quality, starters' rust
             if (*side == g.away && !g.neutral) withPlans[*side] -= travel_penalty(w, g.home, g.away); // MG26: travel fatigue
+            withPlans[*side] += morale_strength(w, *side); // MG27: the starters' morale
         }
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
@@ -628,6 +632,7 @@ void play_game_day(World& w)
     for (const auto& team : playing) {
         record_game(w, team);
         injuries_after_game(w, team);
+        mood_week(w, team); // MG27
     }
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
@@ -790,6 +795,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             if (W.today == W.year.start + O.value("startDays", 35) + 7 * weeks) { step = "offseason_programme"; offseason_programme_end(W); }
         }
         facilities_daily(W); // MG26
+        mood_scan_log(W);    // MG27: reasons from the day's transactions
         step = "fa_daily";
         fa_daily(W);
         if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);

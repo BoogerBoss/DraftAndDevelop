@@ -7,6 +7,9 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/schemes.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/mood.h"
 
 namespace fmgmt {
 
@@ -57,10 +60,18 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
     if (key == "climate") return dir * std::clamp((c.decemberHighC - 10) / 8.0, -1.0, 1.0);
     if (key == "market") return dir * std::clamp((c.marketIndex - 3) / 2.0, -1.0, 1.0);
     if (key == "taxes") return c.tax == "low" ? 1.0 : c.tax == "high" ? -1.0 : 0.0;
-    return 0.0; // coaching style, scheme fit, friends: not modelled yet (Topic 4/5 add them)
+    if (key == "scheme_fit") return std::clamp((scheme_fit(w, team, p) - p.overall) / 4.0, -1.0, 1.0); // MG27: MG24 schemes
+    if (key == "coaching_style") { // MG27: MG26 coach traits (1 = player's coach, -1 = disciplinarian)
+        const double soft = trait_add(w, team, "morale") > 0 ? 1.0 : 0.0, hard = trait_add(w, team, "discipline") > 0 ? 1.0 : 0.0;
+        return std::clamp(dir * (soft - hard), -1.0, 1.0);
+    }
+    return 0.0; // friends: not modelled yet
 }
 
 } // namespace
+
+double preference_fit(const World& w, const std::string& team, const Player& p, const std::string& key, int dir) { return fit(w, team, p, key, dir); }
+int preference_importance(const Player& p, const std::string& key, int* direction) { return pref_importance(p, key, direction); }
 
 // ------------------------------------------------------------------ asks
 double veteran_anchor_share(const World& w, const Player& p)
@@ -138,6 +149,16 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
             mult += v;
         }
     a.apy = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s), static_cast<Money>(std::llround(static_cast<double>(market) * std::max(0.6, mult) / 10000.0)) * 10000);
+    // his mood with his own team (MG27): unhappy players ask more; a checked-out one won't extend
+    if (p->teamId == team && !team.empty()) {
+        const std::string lvl = morale_level(w, id).at("id").get<std::string>();
+        if (lvl == "unhappy" || lvl == "checked_out") {
+            const double up = w.moodData.at("effects").value("unhappyAsk", 0.1);
+            a.apy = static_cast<Money>(static_cast<double>(a.apy) * (1.0 + up));
+            a.reasons.push_back({"mood", up});
+        }
+        if (lvl == "checked_out") { a.willing = false; a.why = "unhappy here: wants out"; }
+    }
     // a veteran anchors on his previous contract, fading as he sits unsigned (MG24M)
     if (const Money anchor = veteran_anchor(w, *p); anchor > 0) {
         a.apy += anchor;
@@ -336,7 +357,9 @@ void holdouts_at_camp(World& w)
         if (left > H.at("maxYearsLeft").get<int>()) continue;
         const Money hit = std::max<Money>(1, cap_hit(w, c, s));
         if (static_cast<double>(market_apy(w, *p, s)) / static_cast<double>(hit) < H.at("marketRatio").get<double>()) continue;
-        if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>()) continue;
+        const std::string lvl = morale_level(w, id).at("id").get<std::string>(); // MG27: unhappy players hold out sooner
+        const int drop = lvl == "unhappy" || lvl == "checked_out" ? w.moodData.at("effects").value("holdoutAmbitionDrop", 2) : 0;
+        if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>() - drop) continue;
         if (w.file(id).accrued < H.value("minAccrued", 0)) continue; // MG24M
         const std::string team = c.teamId;
         // the team may simply pay him (AI; a user decides himself)

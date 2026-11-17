@@ -523,6 +523,34 @@
     for (const t of Object.values(X.teams)) for (const s of t.coaches) for (const tr of s.traits) counts[tr] = (counts[tr] || 0) + 1;
     view.append(card("Traits across the league", Charts.bar(Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: tl(k), value: v })), { labelW: 130, width: 460, rowH: 16 })));
   };
+  // ---------------------------------------------------------------- Morale (MG27)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["morale", "Morale"]);
+  VIEWS.morale = (view, args) => {
+    intro(view, "Morale", "How does each player feel, and why? Every reason is dated and fades; the user sees its sign and the coaches' estimate of its size (which can be wrong). Five levels from Happy to Checked out change his key ratings on the field.");
+    if (!need(view, "franchise-locker")) return;
+    const X = DATA["franchise-locker"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    const c = X.playerColumns, ci = (k) => c.indexOf(k);
+    const lv = (id) => (X.levels.find((l) => l.id === id) || { label: id }).label;
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "morale/" + v + (args[1] ? "/" + args[1] : ""))))));
+    const counts = X.levels.map((l) => ({ label: l.label, value: T.players.filter((p) => p[ci("level")] === l.id).length }));
+    view.append(card(`${teamName(team)} — morale levels (the truth); starters' effect on the result ${T.moraleStrength}`, Charts.bar(counts, { labelW: 100, width: 460, rowH: 18 })));
+    const rows = T.players.slice().sort((a, b) => a[ci("score")] - b[ci("score")]);
+    view.append(wide("Players (worst first): true level vs the coaches' read", UI.table([
+      { label: "Player", get: (p) => h("a", { href: `#morale/${team}/${p[0]}` }, person(p[0]).name) }, { label: "Pos", get: (p) => person(p[0]).position },
+      { label: "Level (truth)", get: (p) => lv(p[ci("level")]) }, { label: "Coaches read", get: (p) => lv(p[ci("coachLevel")]) },
+      { label: "Score", get: (p) => p[ci("score")], num: true }, { label: "Rating change", get: (p) => p[ci("ratingDelta")], num: true },
+      { label: "Loaf %", get: (p) => p[ci("loafPct")], num: true }, { label: "Reasons", get: (p) => p[ci("reasons")].length, num: true }], rows)));
+    const pick = T.players.find((p) => p[0] === args[1]) || rows[0];
+    if (pick) {
+      const rc = X.reasonColumns, ri = (k) => rc.indexOf(k);
+      view.append(card(`${person(pick[0]).name} — reasons (what the user sees, then the truth)`, UI.table([
+        { label: "Reason", get: (r) => X.reasonLabels[r[ri("kind")]] || r[ri("kind")] }, { label: "Sign", get: (r) => r[ri("sign")] },
+        { label: "Coaches' estimate", get: (r) => r[ri("coachEstimate")], num: true }, { label: "True size now", get: (r) => r[ri("trueSize")], num: true },
+        { label: "Since", get: (r) => r[ri("date")] }, { label: "Cause", get: (r) => r[ri("cause")] }], pick[ci("reasons")])));
+    }
+  };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
   VIEWS.health = (view, args) => {

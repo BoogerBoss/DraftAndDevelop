@@ -1,0 +1,57 @@
+{
+  // Mood and morale (Topic 5 A #1-#4a, L1-L5, S1-S3; MG27). A player's mood is a list of dated reasons, each
+  // with a true size (signed points) that fades linearly to nothing over `fadeWeeks`. The user sees only the
+  // sign and the coaches' estimate of the size (which can be wrong); the truth stays in the model.
+  //
+  // Reasons. `pref` = the preference whose importance (1-20) scales it (x (0.5 + importance / 20));
+  // `standing` = one live reason of that kind at a time (refreshed, not stacked).
+  "reasons": {
+    "starting":         { "label": "Starting",                   "size": 2.0,  "fadeWeeks": 4,  "pref": "playing_time", "standing": true },
+    "benched":          { "label": "Not playing",                "size": -4.0, "fadeWeeks": 4,  "pref": "playing_time", "standing": true },
+    "win":              { "label": "Winning",                    "size": 0.7,  "fadeWeeks": 3,  "pref": "winning" },
+    "loss":             { "label": "Losing",                     "size": -0.7, "fadeWeeks": 3,  "pref": "winning" },
+    "new_contract":     { "label": "New contract",               "size": 6.0,  "fadeWeeks": 26, "pref": "money" },
+    "underpaid":        { "label": "Underpaid",                  "size": -3.0, "fadeWeeks": 10, "pref": "money", "standing": true },
+    "promise_kept":     { "label": "A promise kept",             "size": 5.0,  "fadeWeeks": 52 },
+    "promise_broken":   { "label": "A promise broken",           "size": -8.0, "fadeWeeks": 52 },
+    "shopped":          { "label": "Being shopped",              "size": -4.0, "fadeWeeks": 52, "standing": true },
+    "valued":           { "label": "Told he's a cornerstone",    "size": 3.0,  "fadeWeeks": 26, "standing": true },
+    "report_left_off":  { "label": "Left off the injury report", "size": -2.0, "fadeWeeks": 3 },
+    "report_labelled":  { "label": "Labelled on the injury report", "size": -1.5, "fadeWeeks": 3 },
+    "traded":           { "label": "Traded",                     "size": -2.5, "fadeWeeks": 8 },
+    "position_change":  { "label": "Moved to a new position",    "size": -1.0, "fadeWeeks": 8 },
+    "fit":              { "label": "How the team fits him",      "size": 1.0,  "fadeWeeks": 60, "standing": true },
+    "meeting":          { "label": "A team meeting",             "size": 1.0,  "fadeWeeks": 3 }
+  },
+  // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
+  "fitPerPreference": 1.2,
+  // Personality shapes reactions (L1): bad news x (1 + ego x d - resilience x d - professionalism x d), good
+  // news x (1 + ego x d) per point from 10.
+  "personality": { "badEgo": 0.04, "badResilience": 0.04, "badProfessionalism": 0.03, "goodEgo": 0.02 },
+  // Coaches modulate reactions (#4a, L5): the head coach's Influence (and his position coach's at half
+  // weight), per point from 10: bad news x (1 - bad), good news x (1 + good). Motivators add `motivator`
+  // Influence points.
+  "coachInfluence": { "bad": 0.025, "good": 0.02, "positionCoachWeight": 0.5, "motivator": 2 },
+  // Morale levels (L2): mood score thresholds, the on-field rating change (points on key ratings, x the
+  // dampening: professionalism limits the dip, low professionalism + resilience worsen it), and the hooks'
+  // loafing / freelancing chances per play (blocked at professionalism >= noLoafProfessionalism).
+  "levels": [
+    { "id": "happy",       "label": "Happy",       "min": 5,    "rating": 1,   "loaf": 0,    "freelance": 0 },
+    { "id": "content",     "label": "Content",     "min": -3,   "rating": 0,   "loaf": 0,    "freelance": 0 },
+    { "id": "unsettled",   "label": "Unsettled",   "min": -8,   "rating": -2,  "loaf": 0,    "freelance": 0 },
+    { "id": "unhappy",     "label": "Unhappy",     "min": -15,  "rating": -5,  "loaf": 0.04, "freelance": 0 },
+    { "id": "checked_out", "label": "Checked out", "min": -999, "rating": -10, "loaf": 0.12, "freelance": 0.08 }
+  ],
+  "dampening": { "professionalism": 0.03, "lowBoth": 0.3 },
+  "noLoafProfessionalism": 14,
+  // The placeholder result: the team gains `strengthShare` x the starters' mean morale rating change.
+  "strengthShare": 0.5,
+  // The coaches' estimate of a reason's size: truth x (1 + noise x (1 - accuracy)); accuracy from his
+  // position coach's Influence and the head coach's relationships (/40). A guarded player (professionalism
+  // >= guardedProfessionalism or media <= guardedMedia) hides bad news smaller than `hideBelow`.
+  "estimate": { "noise": 0.6, "guardedProfessionalism": 15, "guardedMedia": 6, "hideBelow": 3 },
+  // Effects: asks to his own team x (1 + unhappyAsk) when unhappy, he won't extend when checked out; a
+  // holdout's ambition bar drops by holdoutAmbitionDrop when unhappy; development's environment input =
+  // 0.5 + score / environmentScale (0-1).
+  "effects": { "unhappyAsk": 0.1, "holdoutAmbitionDrop": 2, "environmentScale": 30 }
+}

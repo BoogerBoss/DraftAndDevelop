@@ -105,6 +105,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     healthData = d.load("health/health.json");
     traitData = d.load("staff/traits.json");
     facilityData = d.load("facilities/facilities.json");
+    moodData = d.load("locker/mood.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;

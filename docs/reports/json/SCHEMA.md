@@ -203,3 +203,6 @@ file names its columns.
 
 ### `franchise-health.json` (MG26)
 `traitDefs[]` (`id`, `label`), `facilityTypes` (type → `label`, `effect`), `teams{id}`: `reports[]` (`season`, `week`, `bent`, `fined`, `lines` [[playerId, bodyPart, truth, reported]]), `players[]` (`playerColumns`: id, gamesOut, bodyPart, severity, rangeLo, rangeHi, playingThrough, wear %, band centre, band half-width, overall, prevOverall), `coaches[]` (`id`, `name`, `role`, `traits`), `facilities` (type → `level`, `condition` %, `building`, `ready`, `spentM`).
+
+### `franchise-locker.json` (MG27; MG28 adds the locker room)
+`levels[]` (`id`, `label`, `min` score, `rating` change), `reasonLabels` (kind → label), `teams{id}`: `moraleStrength`, `players[]` (`playerColumns`: id, level (truth), score, coachLevel (from the coaches' estimates), ratingDelta, loaf %, reasons [[kind, sign, coachEstimate, trueSize, date, cause]]).

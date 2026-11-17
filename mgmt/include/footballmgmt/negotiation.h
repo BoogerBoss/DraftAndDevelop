@@ -39,6 +39,9 @@ struct NegotiationResult {
 double veteran_anchor_share(const World& w, const Player& p);
 double veteran_anchor_fade(const World& w);
 Money veteran_anchor(const World& w, const Player& p);
+// MG27: how a team fits one of his preferences (-1..1) and how much it matters to him (1-20).
+double preference_fit(const World& w, const std::string& team, const Player& p, const std::string& key, int dir);
+int preference_importance(const Player& p, const std::string& key, int* direction = nullptr);
 Ask player_ask(const World& w, const std::string& playerId, const std::string& team, const std::vector<std::string>& promises = {});
 // How this team reads his preferences (1-20): own players clearly over time, others roughly (fog).
 std::map<std::string, int> believed_preferences(const World& w, const std::string& team, const std::string& playerId);

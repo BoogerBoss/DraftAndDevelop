@@ -56,6 +56,13 @@ struct PracticeWeekLog {
     int injuries = 0, fullPads = 0;
 };
 
+// MG27: one dated mood reason (Topic 5 S3): a true size that fades to nothing over fadeDays.
+struct MoodReason {
+    int day = 0, fadeDays = 28;
+    std::string kind, cause, team;
+    double size = 0;
+};
+
 // MG26: the Wednesday injury report (P3): one line per listed player.
 struct InjuryReportLine {
     std::string playerId, bodyPart;
@@ -118,6 +125,7 @@ struct PlayerFile {
     int reinjuryUntil = -1;
     bool playingThrough = false;       // playing through a minor injury this week
     double wear = 0;                   // season wear 0-1
+    std::vector<MoodReason> mood;      // MG27: dated reasons (the truth)
     double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
@@ -254,6 +262,8 @@ public:
     Json positionMoves; // MG22A: data/ai/position_moves.json
     Json practiceData;  // MG25: data/practice/practice.json
     Json healthData, traitData, facilityData; // MG26
+    Json moodData;                    // MG27
+    std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     int boardCacheYear = 0;
