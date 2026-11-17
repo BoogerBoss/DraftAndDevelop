@@ -35,7 +35,7 @@ in the notes are not sourced.
      defenders. That is also why the sim has too few 3rd-and-longs and converts 44 % of 3rd downs (real 37–41 %).
 4. **A "system" is two things:** a **language** (West Coast, Erhardt-Perkins, digits, one-word) and a **style**
    (wide-zone play-action, spread / RPO, gap / power, QB-option, vertical, quick game). Language becomes a
-   **coordinator trait** (install cost, tempo ceiling, how many tags the AI can use); style is the **scheme**.
+   **play-caller trait** (Rob, 2026-11-17: whoever calls the plays, the head coach or a coordinator) (install cost, tempo ceiling, how many tags the AI can use); style is the **scheme**.
    "Positionless / matchup hunting" is a modifier, not a scheme.
 5. **Head coaches need two separate ratings:** **aggression** (a preference: 4th downs, 2-point, shots, blitz)
    and **game management** (how often he makes a clearly wrong call: timeouts, clock, kneels, the 2-point chart).
@@ -96,7 +96,10 @@ shadow use · alignment rules (strength call, trips check, bunch rule, motion an
 fair-catch threshold, punt style (distance / hang / directional), punt-return mix (return / hold-up / block /
 safe), gunner double-team rate, fake appetite, FG range trust, starters on special teams.
 
-**Coordinator traits (on top of the style):** language (install cost, tempo ceiling, tag count) · pass rate over
+**Play-caller trait:** language (install cost, tempo ceiling, tag count); it belongs to whoever calls the plays,
+so a play-calling head coach brings his own language and the coordinator's doesn't apply.
+
+**Coordinator traits (on top of the style):** pass rate over
 expected · motion appetite · shot appetite · scripting · tempo · **matchup hunting** · front aggression · line
 movement · box lean · two-high lean · disguise · pressure style · "match big with big" vs "small ball" ·
 game-plan variance (how far he changes per opponent) · self-scouting.
