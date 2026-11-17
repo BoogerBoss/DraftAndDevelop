@@ -135,3 +135,12 @@ downloads doctest and raylib itself.)
   ones at equal confidence; minimum potential widths; exact practice reports for own veterans; bias
   only on overall grades; boards.
 - Next: MG12 staff (24 ratings, role map, generator, assignments → reports).
+
+### MG12 — Staff ✅
+- `data/staff/staff.json` (24 ratings, the P9b map for 16 roles, v1 team staff, generator, scout grades,
+  assignment budgets, practice-report writers). `StaffDefs`, `Staff`, `role_fit`, `scout_skills`,
+  `generate_team_staff`; `add_staff` on a league.
+- `scouting.h`: `make_assignments` (weeks per scout on prospects / pros) and `build_team_knowledge`
+  (prospects from scouting, own players from practice reports, watched pros; director's board).
+- Tests: 76 cases, all pass (elite scouting staff ranks the class about twice as truly as a poor one).
+- Next: MG13 league generator + all reports + JSON export (V1, V2) + schema doc + determinism test.

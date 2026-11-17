@@ -1,0 +1,71 @@
+{
+  // Staff (design Topic 2, P9, P9b, 2c). One shared list of 24 ratings (1-20) for every staff member;
+  // each role uses the parts it needs. Primary ratings drive the job, secondary ones add to it.
+  // Role fit (1-20) = (2 x mean of primary + mean of secondary) / 3. "a|b" means the better of a and b
+  // (a head coach's own side of the ball).
+  "ratings": [
+    { "group": "scouting", "label": "Scouting", "ratings": [
+      { "key": "sc_athleticism", "label": "Athleticism" }, { "key": "sc_technique", "label": "Technique" },
+      { "key": "sc_mental", "label": "Mental" }, { "key": "sc_potential", "label": "Potential" }, { "key": "sc_character", "label": "Character" } ] },
+    { "group": "coaching", "label": "Coaching", "ratings": [
+      { "key": "offence", "label": "Offence" }, { "key": "defence", "label": "Defence" }, { "key": "special_teams", "label": "Special teams" },
+      { "key": "co_technical", "label": "Technical" }, { "key": "co_mental", "label": "Mental" }, { "key": "co_physical", "label": "Physical" },
+      { "key": "game_preparation", "label": "Game preparation" }, { "key": "play_calling", "label": "Play-calling" },
+      { "key": "game_management", "label": "Game management" }, { "key": "influence", "label": "Influence" } ] },
+    { "group": "medical", "label": "Medical", "ratings": [
+      { "key": "diagnosis", "label": "Diagnosis" }, { "key": "treatment", "label": "Treatment" },
+      { "key": "prevention", "label": "Prevention" }, { "key": "conditioning", "label": "Conditioning" } ] },
+    { "group": "business", "label": "Business", "ratings": [
+      { "key": "negotiation", "label": "Negotiation" }, { "key": "cap_management", "label": "Cap management" }, { "key": "trades", "label": "Trades" },
+      { "key": "relationships", "label": "Relationships" }, { "key": "organisation", "label": "Organisation" } ] }
+  ],
+
+  // The P9b map (draft). Business staff come with Topic 6.
+  "roles": {
+    "General manager":              { "primary": ["negotiation", "cap_management", "trades", "relationships", "organisation", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"], "secondary": [] },
+    "Assistant GM":                 { "primary": ["negotiation", "cap_management", "trades", "relationships", "organisation", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"], "secondary": [] },
+    "Director of player personnel": { "primary": ["sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"], "secondary": ["organisation"] },
+    "College scout":                { "primary": ["sc_potential", "sc_character", "sc_athleticism", "sc_technique", "sc_mental"], "secondary": ["organisation"], "weights": { "sc_potential": 2, "sc_character": 2 } },
+    "Pro scout":                    { "primary": ["sc_technique", "sc_mental", "sc_athleticism", "sc_potential", "sc_character"], "secondary": ["organisation"], "weights": { "sc_technique": 2, "sc_mental": 2 } },
+    "Head coach":                   { "primary": ["game_management", "influence", "game_preparation"], "secondary": ["offence|defence", "play_calling", "relationships", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"] },
+    "Offensive coordinator":        { "primary": ["offence", "play_calling", "game_preparation"], "secondary": ["co_technical", "co_mental", "influence", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"] },
+    "Defensive coordinator":        { "primary": ["defence", "play_calling", "game_preparation"], "secondary": ["co_technical", "co_mental", "influence", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"] },
+    "Special teams coordinator":    { "primary": ["special_teams", "play_calling", "game_preparation"], "secondary": ["co_technical", "co_physical", "influence", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"] },
+    "Position coach":               { "primary": ["co_technical", "co_mental", "co_physical"], "secondary": ["offence|defence", "influence", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"] },
+    "Quality control coach":        { "primary": ["game_preparation"], "secondary": ["offence|defence", "co_technical", "co_mental", "sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"] },
+    "Team doctor":                  { "primary": ["diagnosis", "treatment"], "secondary": ["prevention"] },
+    "Head athletic trainer":        { "primary": ["treatment", "prevention"], "secondary": ["diagnosis", "conditioning"] },
+    "Physio":                       { "primary": ["treatment"], "secondary": ["conditioning"] },
+    "Strength and conditioning coach": { "primary": ["co_physical", "conditioning"], "secondary": ["prevention"] },
+    "Director of team operations":  { "primary": ["organisation"], "secondary": ["relationships", "negotiation"] }
+  },
+
+  // Stage 4-5 staff per team (v1 scope): head coach, coordinators, GM, director of player personnel,
+  // two college scouts and a pro scout.
+  "teamStaff": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "General manager",
+                "Director of player personnel", "College scout", "College scout", "Pro scout"],
+
+  // Generation: rating means for a role's primary / secondary / other ratings, spread, ages.
+  "generator": {
+    "primaryMean": 12.5, "secondaryMean": 10.5, "otherMean": 7, "sd": 3,
+    "teamQualitySd": 1.2,
+    "ages": { "Head coach": [38, 70, 54], "General manager": [36, 68, 50], "Director of player personnel": [34, 66, 48],
+              "College scout": [25, 68, 42], "Pro scout": [27, 68, 45], "default": [32, 66, 46] },
+    "peakAge": [50, 4], "endAge": [62, 4],
+    "potentialRoom": 0.35,                // potential = role fit + room x years before the peak (capped at 20)
+    "expertise": [1, 2],                  // scouts: 1-2 position groups
+    "biases": [1, 2]                      // scouts and the director: 1-2 hidden biases
+  },
+  "scoutGrades": [ { "min": 0, "label": "Poor" }, { "min": 8, "label": "Average" }, { "min": 11, "label": "Good" },
+                   { "min": 13.5, "label": "Great" }, { "min": 16, "label": "Elite" } ],
+
+  // Scouting assignments (one season): weeks each scout spends, and how long on one player.
+  "assignments": {
+    "College scout": { "weeks": 32, "perPlayer": [1, 4], "pool": "prospects" },
+    "Pro scout": { "weeks": 26, "perPlayer": [1, 3], "pool": "pros" },
+    "Director of player personnel": { "weeks": 12, "perPlayer": [1, 2], "pool": "prospects" }
+  },
+  // Practice reports on own players (F12): the side's coordinator, with the head coach's share.
+  "practiceReports": { "offence": ["QB", "RB", "FB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "CB", "S"], "specialTeams": ["ST"],
+                       "headCoachShare": 0.3 }
+}

@@ -7,6 +7,7 @@
 
 #include "footballmgmt/generator.h"
 #include "footballmgmt/league.h"
+#include "footballmgmt/staff.h"
 
 namespace fmgmt {
 
@@ -18,6 +19,7 @@ struct LeagueState {
     std::uint64_t seed = 0;
     int season = 2027;
     std::vector<Player> players;  // rosters, practice squads, free agents, draft prospects (retired ones are removed)
+    std::vector<Staff> staff;     // team staff (stage 4-5 roles), when generated
     std::map<std::string, double> teamQuality; // the generator's team talent offset
     int nextPlayerId = 1, nextStaffId = 1;
 
@@ -35,6 +37,8 @@ struct LeagueGenOptions {
 // Builds a full league: 32 (or 8) teams with 53-man rosters + practice squads, staff, and the draft
 // class for the next draft.
 LeagueState generate_league(const DataDir& dir, const LeagueGenOptions& opt, const PlayerDefs& defs, const GeneratorData& gen);
+// Adds every team's staff (stage 4-5 roles) to a generated league.
+void add_staff(LeagueState& st, const StaffDefs& sd, const PlayerDefs& defs, const GeneratorData& gen, const FogSettings& fs);
 
 // Depth chart: per position group, the team's players best first (by overall).
 std::map<std::string, std::vector<const Player*>> depth_chart(const LeagueState& st, const std::string& teamId);

@@ -56,6 +56,16 @@ LeagueState generate_league(const DataDir& dir, const LeagueGenOptions& opt, con
     return st;
 }
 
+void add_staff(LeagueState& st, const StaffDefs& sd, const PlayerDefs& defs, const GeneratorData& gen, const FogSettings& fs)
+{
+    Rng root(st.seed ^ Rng::hash("staff"));
+    for (const auto& t : st.league.teams) {
+        Rng tr = root.fork(t.id);
+        auto list = generate_team_staff(sd, defs, gen, fs, t.id, st.nextStaffId, tr);
+        st.staff.insert(st.staff.end(), list.begin(), list.end());
+    }
+}
+
 std::map<std::string, std::vector<const Player*>> depth_chart(const LeagueState& st, const std::string& teamId)
 {
     std::map<std::string, std::vector<const Player*>> out;

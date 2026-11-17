@@ -1,0 +1,78 @@
+#pragma once
+
+#include <array>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "footballmgmt/fog.h"
+#include "footballmgmt/generator.h"
+
+namespace fmgmt {
+
+// Staff (design Topic 2, P9, P9b, 2c): 24 shared ratings 1-20, a role -> ratings map, personality,
+// potential and ages like players. Settings: data/staff/staff.json.
+
+struct StaffRatingDef {
+    std::string key, label, group, groupLabel;
+};
+
+struct StaffRole {
+    std::string id;
+    std::vector<std::vector<int>> primary, secondary; // each entry = alternatives ("a|b" -> best of)
+    std::vector<std::string> primaryKeys, secondaryKeys; // as written in the data (for the export)
+    std::map<int, double> weights;                       // optional per-rating weights inside a list
+};
+
+struct StaffDefs {
+    std::vector<StaffRatingDef> ratings;
+    std::map<std::string, StaffRole> roles;
+    std::vector<std::string> roleOrder;
+    std::vector<std::string> teamStaff;
+    double primaryMean = 12.5, secondaryMean = 10.5, otherMean = 7, sd = 3, teamQualitySd = 1.2;
+    std::map<std::string, std::array<double, 3>> ages;
+    double peakMean = 50, peakSd = 4, endMean = 62, endSd = 4, potentialRoom = 0.35;
+    int expertiseMin = 1, expertiseMax = 2, biasMin = 1, biasMax = 2;
+    std::vector<std::pair<double, std::string>> scoutGrades;
+    struct Assignment { int weeks = 30, perMin = 1, perMax = 4; std::string pool; };
+    std::map<std::string, Assignment> assignments;
+    std::vector<std::string> offenceGroups, defenceGroups, stGroups;
+    double headCoachShare = 0.3;
+
+    int rating(const std::string& key) const;
+    const StaffRole& role(const std::string& id) const;
+
+private:
+    friend StaffDefs load_staff_defs(const DataDir& dir);
+    std::map<std::string, int> idx_;
+};
+StaffDefs load_staff_defs(const DataDir& dir);
+
+struct Staff {
+    std::string id, first, last, teamId, role;
+    int age = 45;
+    std::vector<int> ratings;      // 24, 1-20
+    std::vector<int> personality;  // 9 player traits, 1-20 (design: coaches have the same traits)
+    std::vector<Preference> preferences;
+    int potential = 10;            // ceiling of his fit for his role, 1-20
+    AreaAges ages;                 // peak and peak end of his career
+    std::vector<std::string> expertise; // scouts: position groups
+    std::vector<std::string> biases;    // scouts / director: hidden
+    std::string side;              // offence | defence for head coaches (their side of the ball)
+    std::map<std::string, double> roleFit; // every role -> 1-20 (1 decimal)
+    std::string scoutGrade;        // Poor ... Elite, from the 5 scouting ratings
+    std::string name() const { return first + " " + last; }
+};
+
+double role_fit(const StaffDefs& sd, const Staff& s, const std::string& role);
+void refresh_staff(const StaffDefs& sd, Staff& s);
+// What this person is good at judging (for reports): scouts' own ratings; coaches' practice reports.
+ScoutSkills scout_skills(const StaffDefs& sd, const Staff& s);
+
+// A team's staff for the stage 4-5 roles (teamStaff in the data).
+std::vector<Staff> generate_team_staff(const StaffDefs& sd, const PlayerDefs& pd, const GeneratorData& gd, const FogSettings& fs,
+                                       const std::string& teamId, int& nextId, Rng& rng);
+Staff generate_staff(const StaffDefs& sd, const PlayerDefs& pd, const GeneratorData& gd, const FogSettings& fs, const std::string& role,
+                     double quality, const std::string& teamId, int& nextId, Rng& rng);
+
+} // namespace fmgmt
