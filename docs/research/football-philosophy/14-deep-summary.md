@@ -39,6 +39,12 @@ decision rules, data tables with defaults, tuning targets, a build order and fai
 6. **Play-action:** area 4's bite model feeds area 3 through a `pa_set_time` hook and area 2's run fits (a bitten
    defender plays his run fit for the bite time, then resumes his drop).
 7. **Motion:** area 1 emits a `MotionTell` (man / zone evidence); area 3's QB updates his shell belief from it.
+8. **Designated first read (Rob, 2026-11-17):** every play carries a `firstRead` field: one receiver (by side and
+   number) who starts the QB's progression, plus **overrides by defensive look** (shell open / closed / zero, man
+   vs zone, leverage, pressure → hot). Chosen pre-snap from the QB's read of the defence (area 3 §2), so disguise
+   or a weak pre-snap rating can start his eyes in the wrong place. Area 3's per-concept "Step 1" and side choice
+   (12 §2.6, §6) are the starting point; this makes it explicit data per play, not only per concept, so two plays
+   with the same concept can start the eyes differently. Shown in the play art.
 
 ## 3. Combined build order
 Each step is small and testable on its own; the guardrails in §4 must hold after every step.
@@ -48,7 +54,8 @@ read step threw, how often the checkdown fired), pressure source (who came free 
 
 **Phase A: inside today's formation (no new players)**
 1. Assigned gaps for the existing even front with the existing inside zone, no blocking change (11 step 1).
-2. Key-defender reads and the pre-snap shell read for the six existing concepts, old QB behind a flag (12 step 1).
+2. Key-defender reads and the pre-snap shell read for the six existing concepts, with the **designated first read
+   per play** and its overrides by look; old QB behind a flag (12 step 1).
 3. Slide protection + Mike ID against today's four-man rush (13 step 1).
 4. Covered / uncovered resolver and inside-zone combos with timed climb; the back's key read and patience (11).
 5. Drops and timing by concept; route conversions vs man / zone (12 steps 2–3).

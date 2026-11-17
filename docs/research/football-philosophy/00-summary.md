@@ -134,6 +134,11 @@ shadow weight instead of lowering man; tendencies stored by situation.
    stuffs 15–20 %.
 4. **QB read model:** key-defender reads per concept (high-low, in-out, triangle), pre-snap shell read to pick the
    side, drop depth and timing set by the concept, route conversions vs man / zone, a weaker "sticks" rule.
+   **Designated first read (Rob, 2026-11-17):** every play in the playbook data names **one receiver who starts
+   the QB's progression** (where his eyes go first), plus **overrides by the defensive look** (e.g. vs two-high →
+   the dig; vs one-high → the post; vs press / man → the slant; hot vs pressure). The QB picks the first read
+   **before the snap** from what he sees, so a disguise or a poor pre-snap rating can send his eyes to the wrong
+   place; the rest of the progression follows from that start. Shown in the play art for the user.
 
 **Tier 2: the main levers**
 5. **Play-action** with a bite model (fake quality × (1 − play recognition)); boot and naked.
