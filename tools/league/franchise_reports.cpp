@@ -6,6 +6,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/draft.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
 
@@ -183,6 +184,66 @@ void cap_report(const std::string& outDir, const World& w, const FranchiseRun& r
     write_file(outDir + "/franchise/cap.md", md.str());
 }
 
+void draft_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "Draft rooms");
+    md << "_Topic 3 C (MG19). Classes are generated two years ahead with juniors who declare or go back to school; each class rolls a hidden "
+          "strength per position group (barren / weak / normal / deep / elite) plus a smaller whole-class roll. Teams draft from their own "
+          "director's board (fog) by value, need and their GM's philosophy, and a thin position is worth more (scarcity). Ranks: consensus = "
+          "the public board; board = the drafting team's own; true = by real draft value (hindsight)._\n\n";
+    // class strength across seasons
+    std::vector<std::string> groups = w.pd.groupOrder;
+    md << "## Class strength by position — hidden truth / what pundits said\n\n| Draft | Class |";
+    for (const auto& g : groups) md << " " << g << " |";
+    md << "\n|---|---|";
+    for (std::size_t i = 0; i < groups.size(); ++i) md << "---|";
+    md << "\n";
+    for (const auto& [y, cs] : w.classStrength) {
+        md << "| " << y << " | " << cs.classLevel << " |";
+        const auto pv = w.classPundits.count(y) ? w.classPundits.at(y) : pundit_view(w, y);
+        for (const auto& g : groups) {
+            const std::string t = cs.groupLevel.count(g) ? cs.groupLevel.at(g) : "normal";
+            const std::string p = pv.count(g) ? pv.at(g) : "?";
+            md << " " << (t == "normal" ? "·" : t) << " / " << (p == "normal" ? "·" : p) << " |";
+        }
+        md << "\n";
+    }
+    md << "\n_· = normal. Pundits read the public board, so they can be wrong; the truth shows in hindsight._\n";
+    // each draft's first round
+    std::map<int, std::vector<const DraftRecord*>> by;
+    for (const auto& r : w.draftHistory) by[r.year].push_back(&r);
+    for (const auto& [y, recs] : by) {
+        md << "\n## " << y << " draft — round 1\n\n| Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |\n|---|---|---|---|---|---|---|---|---|\n";
+        for (const DraftRecord* r : recs) {
+            if (r->round != 1) continue;
+            const Player* p = w.player(r->playerId);
+            md << "| " << r->number << " | " << r->team << " | " << (p ? p->name() : r->playerId) << " | " << (p ? p->position : "") << " | " << (p ? p->college : "")
+               << " | " << r->consensusRank << " | " << r->boardRank << " | " << r->trueRank << " | " << r->note << " |\n";
+        }
+        // steals and busts so far (true rank vs pick)
+        std::vector<const DraftRecord*> v(recs.begin(), recs.end());
+        std::sort(v.begin(), v.end(), [](const DraftRecord* a, const DraftRecord* b) { return (a->number - a->trueRank) > (b->number - b->trueRank); });
+        md << "\nBiggest steals (picked much later than their true value): ";
+        for (std::size_t i = 0; i < v.size() && i < 5; ++i) md << (i ? "; " : "") << (w.player(v[i]->playerId) ? w.player(v[i]->playerId)->name() : v[i]->playerId) << " #" << v[i]->number << " (true " << v[i]->trueRank << ")";
+        md << "\n";
+    }
+    md << "\n## Draft-day trades\n\n| Date | Moved up | From | Gave (chart value) | Got (chart value) |\n|---|---|---|---|---|\n";
+    for (const auto& t : w.pickTrades) {
+        std::string gave;
+        for (const auto& g : t.gave) gave += (gave.empty() ? "" : ", ") + g;
+        md << "| " << date_label(t.day) << " | " << t.to << " | " << t.from << " | " << gave << " (" << static_cast<int>(t.valueGiven) << ") | " << t.got.front() << " ("
+           << static_cast<int>(t.valueGot) << ") |\n";
+    }
+    md << "\n## GM philosophies (B9)\n\n| Team | Win now | Analytics | Ruthless | Aggressive | Trades picks | FA spender | Labels |\n|---|---|---|---|---|---|---|---|\n";
+    for (const auto& t : w.L.teams) {
+        const Philosophy& ph = w.teams.at(t.id).philosophy;
+        md << "| " << t.fullName << " | " << ph.get("win_now") << " | " << ph.get("analytics") << " | " << ph.get("ruthless") << " | " << ph.get("aggressive") << " | "
+           << ph.get("trades_picks") << " | " << ph.get("fa_spender") << " | " << philosophy_summary(ph) << " |\n";
+    }
+    write_file(outDir + "/franchise/draft.md", md.str());
+}
+
 } // namespace
 
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
@@ -190,12 +251,14 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     roster_report(outDir, w, run);
     depth_report(outDir, w, run);
     cap_report(outDir, w, run);
+    draft_report(outDir, w, run);
     std::ostringstream md;
     md << fheader(w, run, "Franchise reports (Topics 3–6)");
     md << "| Report | What it shows |\n|---|---|\n";
     md << "| [rosters.md](rosters.md) | Roster rules: transactions by kind and season, every team's lists now, a sample log |\n";
     md << "| [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |\n";
     md << "| [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |\n";
+    md << "| [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";
     write_file(outDir + "/franchise/README.md", md.str());

@@ -5,6 +5,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/draft.h"
 #include "footballmgmt/export.h"
 
 namespace fmgmt {
@@ -180,6 +181,49 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["contracts"] = cs;
         j["contractYearColumns"] = OJson::array({"season", "base", "proration", "rosterBonus", "workoutBonus", "ltbe", "nltbe", "capHit", "guaranteed", "guarantee", "void", "option"});
         files["franchise-cap.json"] = j;
+    }
+    // ---- franchise-draft.json: every draft, trades, picks owned, class strength (truth vs pundits), GM philosophies
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-draft", "Draft rooms (pick by pick with consensus, team-board and true ranks), draft-day trades, every pick still owned, class strength by position (hidden truth vs what pundits said), GM philosophies.");
+        std::map<int, OJson> drafts;
+        for (const auto& r : w.draftHistory)
+            drafts[r.year].push_back(OJson::array({r.number, r.round, r.team, r.original, r.playerId, r.consensusRank, r.boardRank, r.trueRank, r.note}));
+        OJson ds = OJson::array();
+        for (auto& [y, picks] : drafts) ds.push_back({{"year", y}, {"picks", picks}});
+        j["drafts"] = ds;
+        j["pickColumns"] = OJson::array({"number", "round", "team", "original", "playerId", "consensusRank", "boardRank", "trueRank", "note"});
+        OJson tr = OJson::array();
+        for (const auto& t : w.pickTrades)
+            tr.push_back({{"date", iso_date(t.day)}, {"year", t.year}, {"from", t.from}, {"to", t.to}, {"gave", t.gave}, {"got", t.got},
+                          {"valueGiven", round1(t.valueGiven)}, {"valueGot", round1(t.valueGot)}, {"note", t.note}});
+        j["trades"] = tr;
+        OJson owned = OJson::array();
+        for (const auto& p : w.picks) {
+            if (!p.usedOn.empty() || p.year < w.upcoming_draft_year()) continue;
+            OJson cond = nullptr;
+            if (p.condition) cond = {{"kind", p.condition->kind}, {"playerId", p.condition->playerId}, {"threshold", p.condition->threshold}, {"text", p.condition->text}, {"resolved", p.condition->resolved}, {"met", p.condition->met}};
+            owned.push_back({{"id", p.id}, {"year", p.year}, {"round", p.round}, {"original", p.original}, {"owner", p.owner}, {"comp", p.comp},
+                             {"reason", p.compReason}, {"value", round1(pick_value(w, p))}, {"condition", cond}});
+        }
+        j["picks"] = owned;
+        OJson strength = OJson::object();
+        for (const auto& [y, cs] : w.classStrength) {
+            OJson truth = OJson::object(), pundit = OJson::object();
+            for (const auto& [g, l] : cs.groupLevel) truth[g] = l;
+            auto pv = w.classPundits.count(y) ? w.classPundits.at(y) : pundit_view(w, y);
+            for (const auto& [g, l] : pv) pundit[g] = l;
+            strength[std::to_string(y)] = {{"class", cs.classLevel}, {"truth", truth}, {"pundits", pundit}, {"drafted", w.classPundits.count(y) > 0}};
+        }
+        j["classStrength"] = strength;
+        OJson phil = OJson::object();
+        for (const auto& [id, t] : w.teams) {
+            OJson sc = OJson::object();
+            for (const auto& [k, v] : t.philosophy.scale) sc[k] = v;
+            phil[id] = {{"scales", sc}, {"labels", t.philosophy.labels}};
+        }
+        j["philosophies"] = phil;
+        files["franchise-draft.json"] = j;
     }
     return files;
 }

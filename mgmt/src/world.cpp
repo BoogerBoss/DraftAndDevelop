@@ -74,7 +74,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
 
 World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const GeneratorData& g)
     : dir(d), st(std::move(state)), pd(defs), gen(g), L(st.league), rules(st.league.rules), policy(load_roster_policy(d)), sd(load_staff_defs(d)),
-      depthData(load_depth_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), dev(load_dev_settings(d, defs)),
+      depthData(load_depth_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), draftData(load_draft_data(d)), fog(load_fog_settings(d, defs)), dev(load_dev_settings(d, defs)),
       yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
 {
     reindex();
@@ -87,7 +87,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
         PlayerFile& f = files[p.id];
         f.id = p.id;
         f.ipp = p.college == gen.internationalPathway;
-        if (p.status == Status::DraftProspect) f.classYear = st.season;
+        if (p.status == Status::DraftProspect) p.classYear = st.season;
         // a generated veteran's service: years in the league (rookies none)
         f.accrued = f.credited = std::max(0, p.yearsPro);
         if (p.status == Status::Roster || p.status == Status::PracticeSquad) {
@@ -175,6 +175,8 @@ bool World::regular_or_playoffs() const
 }
 
 int World::current_week() const { return year.week_of(today); }
+
+int World::upcoming_draft_year() const { return today <= year.day_of("draft_day3") ? year.season : year.season + 1; }
 
 bool World::offseason_roster() const { return today < year.day_of("cutdown") || today >= year.day_of("season_end"); }
 

@@ -1,0 +1,40 @@
+{
+  // The draft (Topic 3 C, R3, R6-R10, R14, B7; MG19).
+  "rounds": 7,
+  // Classes are generated two years ahead (R14): the current class, and next year's (scouted early).
+  // Some of this year's class are juniors; before the declaration deadline each one either declares or
+  // goes back to school (moves to next year's class). The better he projects, the likelier he declares.
+  "classesAhead": 2,
+  "juniorShare": 0.28,
+  // (the declaration deadline is an event in data/league/year.json)
+  "declareChance": { "top": 0.95, "bottom": 0.35, "topRank": 32, "bottomRank": 250 },
+  // Draft clock per round in minutes (pro rules review 04): drives how long teams have to call (data only).
+  "clockMinutes": [8, 7, 5, 5, 5, 5, 4],
+  // Pick value chart (a modern analytics-style chart: value of the nth overall pick), log-linear between
+  // anchors. Future picks are valued at the middle of their round, discounted per year out.
+  "pickValue": [[1, 1000], [5, 760], [10, 590], [16, 450], [32, 290], [48, 200], [64, 150], [96, 92], [128, 58], [160, 38], [192, 25], [224, 16], [260, 10]],
+  "futureDiscount": 0.85,
+  // Draft-day trades: a team trades up when its top target is clearly better (board value) than what it
+  // expects at its own pick and the price is fair on the chart. The owner of the pick accepts at
+  // `ownerMinGain` over his pick's value. At most `maxTradesPerDraft` across the league.
+  "tradeUp": { "minBoardGap": 3.0, "premium": 0.06, "ownerMinGain": 0.03, "maxPicksPackage": 3, "maxTradesPerDraft": 26, "lookAhead": 12 },
+  // How AI teams pick: board value + need bonus (points per missing starter at the position, scaled by
+  // the GM's win-now scale) x the GM's positional value for the group.
+  // scarcityPoints: board points added at most when a position is thin in this class (class strength).
+  "need": { "perMissingStarter": 2.5, "scarcityPoints": 3.0, "depthGoal": { "QB": 2, "RB": 3, "FB": 1, "WR": 5, "TE": 3, "OL": 8, "DL": 5, "Edge": 4, "LB": 4, "CB": 5, "S": 4, "ST": 3 } },
+  // Compensatory picks (B7, R9): only unrestricted free agents whose contracts expired, signed before the
+  // comp deadline. Each is valued by his new contract's APY rank in the league, playing time in his first
+  // season and honours; the value picks a round. Losses cancel gains of the same round or better; net
+  // losses earn picks, at most 4 a team, 32 a year (topped up at the end of round 7 when short).
+  "comp": {
+    "minApyShareOfCap": 0.006,
+    "rounds": [[0.95, 3], [0.85, 4], [0.70, 5], [0.50, 6], [0.0, 7]],
+    "snapBonus": 0.10, "proBowlBonus": 0.10,
+    "maxPerTeam": 4, "perYear": 32, "topUp": true,
+    "firstRound": 3, "lastRound": 7
+  },
+  // Staff-hire picks (B7): two 3rd-round picks, one in each of the next two drafts, outside the 32.
+  "staffHirePicks": { "round": 3, "drafts": 2 },
+  // Conditional picks (R10): checked at season end.
+  "conditionKinds": ["snap_share", "games_started", "playoffs", "re_signed", "pro_bowl"]
+}

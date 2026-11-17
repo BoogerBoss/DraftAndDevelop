@@ -29,6 +29,17 @@ struct TendencyLink {
     std::set<std::string> groups;
 };
 
+// Class-strength swings: the levels a position group (or the whole class) can roll.
+struct StrengthLevel {
+    std::string id;
+    double chance = 0, countMult = 1, shift = 0, potShift = 0;
+};
+struct ClassStrength {
+    std::string classLevel = "normal";
+    double classShift = 0;
+    std::map<std::string, std::string> groupLevel; // group -> level id (hidden truth)
+};
+
 struct GeneratorData {
     // names
     std::vector<std::string> first, last;
@@ -61,6 +72,9 @@ struct GeneratorData {
     // draft class + guardrails
     double classSizePerTeam = 8.75, classTop = 74, classBottom = 42, classCurve = 2.0, classNoise = 2.5;
     int classMaxOverall = 79, classMaxPotential = 97, classMinPotential = 40;
+    bool strengthEnabled = false;
+    double strengthTopShare = 0.25;
+    std::vector<StrengthLevel> strengthLevels, classLevels;
     double rookieGapBase = 6;
     double baseInternationalChance = 0.016;
     std::map<std::string, double> classGroupShares;
@@ -97,7 +111,9 @@ public:
     std::vector<Player> roster(const std::string& teamId, double teamQuality, int season, Rng& rng);
     // A draft class for a league of `teams` teams, built from a spread of prospect types; retries until
     // the guardrails pass (checks returned in `checks`).
-    std::vector<Player> draft_class(int teams, int season, Rng& rng, std::vector<GuardrailCheck>* checks = nullptr);
+    // `strength` (optional) receives the class's hidden strength rolls; with classStrength off every
+    // group is "normal".
+    std::vector<Player> draft_class(int teams, int season, Rng& rng, std::vector<GuardrailCheck>* checks = nullptr, ClassStrength* strength = nullptr);
 
     int next_id = 1;
     const PlayerDefs& defs() const { return D_; }

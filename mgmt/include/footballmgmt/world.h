@@ -12,6 +12,8 @@
 #include "footballmgmt/contract_types.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/depth_types.h"
+#include "footballmgmt/draft_types.h"
+#include "footballmgmt/fog.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/leaguegen.h"
 #include "footballmgmt/season.h"
@@ -54,7 +56,9 @@ struct PlayerFile {
     int poachedLockUntil = -1;         // poached PS player: kept / paid on the active roster until this day
     std::string waivedBy;              // team that put him on waivers
     std::string lastTeam;              // the last team that released him
-    int classYear = 0;                 // draft prospects: the draft they enter
+    bool junior = false;               // draft prospects: an underclassman who may return to school
+    std::string expiredFrom;           // the team whose contract with him just expired (comp picks)
+    int expiredSeason = 0;
     int waiverDay = -1;
     bool ipp = false;                  // International pathway player (practice-squad exemption)
     std::string draftedBy;
@@ -86,6 +90,7 @@ struct TeamFile {
     double valueNoise = 0; // the team's read of value (staff noise placeholder)
     TeamDepth depth;
     TeamCap cap;
+    Philosophy philosophy; // the GM's (B9)
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
 };
 
@@ -125,6 +130,18 @@ public:
     // A contract the caller wants the next signing to use (roster.h takes it; default contracts otherwise).
     std::optional<Contract> pendingContract;
     int nextContractId = 1;
+    // draft (MG19)
+    DraftData draftData;
+    FogSettings fog;
+    std::vector<DraftPick> picks;
+    std::vector<DraftRecord> draftHistory;
+    std::vector<PickTrade> pickTrades;
+    std::vector<CfaRecord> cfa;
+    std::map<int, ClassStrength> classStrength; // draft year -> the class's hidden strength rolls
+    std::map<int, std::map<std::string, std::string>> classPundits; // draft year -> what media / scouts said before the draft
+    std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
+    int boardCacheYear = 0;
+    int upcoming_draft_year() const;
     DevSettings dev;
     YearData yearData;
     LeagueYearDates year;   // the current league year

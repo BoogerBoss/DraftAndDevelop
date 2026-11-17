@@ -31,6 +31,7 @@
     { "id": "camp",                 "name": "Training camp: veterans report",                      "anchor": "opener", "offset": -47 },
     { "id": "cutdown",              "name": "Cut-down to 53",                                      "anchor": "opener", "offset": -12 },
     { "id": "waivers_ps",           "name": "Waiver claims and practice squads",                   "anchor": "opener", "offset": -11 },
+    { "id": "declare_deadline",     "name": "Underclassmen declaration deadline",                  "anchor": "nextLeagueYear", "offset": -55 },
     { "id": "season_end",           "name": "Season end",                                          "anchor": "nextLeagueYear", "offset": -30 },
     { "id": "awards",               "name": "Awards",                                              "anchor": "nextLeagueYear", "offset": -29 },
     { "id": "tag_window",           "name": "Franchise / transition tag window opens",             "anchor": "nextLeagueYear", "offset": -22 },

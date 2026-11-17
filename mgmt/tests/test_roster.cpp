@@ -90,8 +90,8 @@ TEST_CASE("roster: a full league year stays legal every day")
 TEST_CASE("roster: the year's transactions happen (draft, waivers, practice squads, IR, elevations, futures)")
 {
     const World& w = run().f.w();
-    CHECK(count_kind(w, "draft") == 7 * 32);
-    CHECK(count_kind(w, "udfa") >= 50); // every undrafted prospect of a 280-player class is signed
+    CHECK(count_kind(w, "draft") == 7 * 32 + 32); // 7 rounds + 32 compensatory picks (topped up)
+    CHECK(count_kind(w, "udfa") >= 50);
     CHECK(count_kind(w, "waive") > 500);
     CHECK(count_kind(w, "claim") > 0);
     CHECK(count_kind(w, "cleared_waivers") > 300);

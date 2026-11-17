@@ -274,7 +274,7 @@ depth charts, injuries, fatigue, morale and atmosphere so the management layers 
 | MG16 | Roster rules | Roster, actives, PS (poaching, protections, elevations), IR / reserve lists, waivers, cut-downs, 90-man offseason roster, transaction log; legality tests |
 | MG17 | Depth chart + tags | Packages, staff auto-fill, overrides, public tags; AI reacts to tags |
 | MG18 | Contracts and cap | Simple and full models, every B1–B8 rule; worked-example tests for proration, dead money, June 1, restructure, tags, tenders, options, escalator, top-51, cash floor |
-| MG19 | Draft | Classes 2 years ahead, two boards, AI drafting, pick trades, conditional and comp picks, UDFA; draft-room report |
+| MG19 | Draft | Classes 2 years ahead, **class-strength swings per position group (02-people.md, prospect types, added 2026-11-17)**, two boards, AI drafting, pick trades, conditional and comp picks, UDFA; draft-room report showing class strength by group across seasons |
 | MG20 | Negotiation | Asks from preferences, reputation, promises, holdouts, cooling-off |
 | MG21 | Free agency | Day-by-day FA, verbal agreements, AI bidding, player decisions, RFA offer sheets |
 | MG22 | Trades and AI GMs | Valuation, philosophies, AI-initiated offers, deadline, pro scout report |

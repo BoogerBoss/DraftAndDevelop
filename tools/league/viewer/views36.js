@@ -151,4 +151,48 @@
     view.append(wide("Dead money", UI.table([{ label: "Season", get: (d) => d[0], num: true }, { label: "Date", get: (d) => d[1] }, { label: "Player", get: (d) => person(d[2]).name },
       { label: "Why", get: (d) => d[3] }, { label: "Amount", get: (d) => money(d[4]), sort: (d) => d[4], num: true }], t.dead)));
   };
+  // ---------------------------------------------------------------- Draft room replay (MG19)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["draftroom", "Draft room"]);
+  VIEWS.draftroom = (view, args) => {
+    intro(view, "Draft room", "How did each draft go? Pick by pick with the consensus rank, the drafting team's own board and the truth (hindsight); class strength by position; trades and the picks teams still own.");
+    if (!need(view, "franchise-draft")) return;
+    const D = DATA["franchise-draft"];
+    if (!D.drafts.length) { view.append(h("p", null, "No draft has been held in this run yet.")); return; }
+    const years = D.drafts.map((d) => d.year);
+    const year = years.includes(Number(args[0])) ? Number(args[0]) : years[years.length - 1];
+    const round = Math.max(1, Math.min(7, Number(args[1]) || 1));
+    view.append(h("div", { class: "controls" },
+      control("Draft", select(years.map((y) => ({ value: String(y), label: String(y) })), String(year), (v) => (location.hash = `draftroom/${v}/${round}`))),
+      control("Round", select([1, 2, 3, 4, 5, 6, 7].map((r) => ({ value: String(r), label: "Round " + r })), String(round), (v) => (location.hash = `draftroom/${year}/${v}`)))));
+    const levels = ["barren", "weak", "normal", "deep", "elite"];
+    const cs = D.classStrength;
+    const groups = Object.keys(Object.values(cs)[0].truth);
+    const tag = (l) => h("span", { class: "badge " + (l === "elite" || l === "deep" ? "ok" : l === "weak" || l === "barren" ? "bad" : "") }, l === "normal" ? "·" : l);
+    view.append(wide("Class strength by position — hidden truth / pundits (before the draft)", UI.table([
+      { label: "Draft", get: ([y]) => y }, { label: "Class", get: ([, c]) => c.class },
+      ...groups.map((g) => ({ label: g, get: ([, c]) => h("span", null, tag(c.truth[g]), " / ", tag(c.pundits[g])) }))], Object.entries(cs)),
+      h("p", { class: "note" }, "Truth / pundits. Pundits read the public board; they can be wrong. Barren and weak groups get fewer of the top talent slots, deep and elite more.")));
+    const d = D.drafts.find((x) => x.year === year);
+    const c = D.pickColumns, ix = (k) => c.indexOf(k);
+    const rows = d.picks.filter((p) => p[ix("round")] === round);
+    view.append(wide(`${year} draft — round ${round}`, UI.table([
+      { label: "Pick", get: (p) => p[ix("number")], num: true }, { label: "Team", get: (p) => teamName(p[ix("team")]) },
+      { label: "Player", get: (p) => person(p[ix("playerId")]).name }, { label: "Pos", get: (p) => person(p[ix("playerId")]).position },
+      { label: "Consensus", get: (p) => p[ix("consensusRank")], num: true }, { label: "Team board", get: (p) => p[ix("boardRank")], num: true },
+      { label: "True", get: (p) => p[ix("trueRank")], num: true },
+      { label: "Steal (+) / reach (−)", get: (p) => p[ix("number")] - p[ix("trueRank")], num: true }, { label: "Note", get: (p) => p[ix("note")] }], rows)));
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    grid.append(card(`Draft-day trades (${D.trades.length})`, UI.table([
+      { label: "Date", get: (t) => t.date }, { label: "Moved up", get: (t) => t.to }, { label: "From", get: (t) => t.from },
+      { label: "Gave", get: (t) => `${t.gave.join(", ")} (${t.valueGiven})` }, { label: "Got", get: (t) => `${t.got.join(", ")} (${t.valueGot})` }], D.trades)));
+    const team = DATA.league.teams[0].id;
+    grid.append(card("Picks owned (future drafts)", UI.table([
+      { label: "Pick", get: (p) => p.id }, { label: "Owner", get: (p) => p.owner }, { label: "Value", get: (p) => p.value, num: true },
+      { label: "Notes", get: (p) => (p.comp ? p.reason : "") + (p.condition ? " · condition: " + p.condition.text : "") }], D.picks.filter((p) => p.owner !== p.original || p.comp))));
+    grid.append(card("GM philosophies (1–20)", UI.table([
+      { label: "Team", get: ([id]) => teamName(id) }, ...["win_now", "analytics", "ruthless", "aggressive", "trades_picks", "fa_spender"].map((k) => ({ label: label(k), get: ([, p]) => p.scales[k], num: true })),
+      { label: "Labels", get: ([, p]) => p.labels.join(", ") || "Balanced" }], Object.entries(D.philosophies))));
+    void team; void levels;
+  };
 })();

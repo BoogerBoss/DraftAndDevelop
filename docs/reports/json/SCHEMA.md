@@ -159,3 +159,11 @@ file names its columns.
 | `capSeason`, `capModel`, `leagueCap` (season → cap), `minimumSalary` | the league's numbers |
 | `teams[]` | `id`, `books` (season → `cap`, `rollover`, `dead`, `adjustments`, `used`, `cash`), `dead` (`[season, date, playerId, reason, amount]`), `cashBySeason`, `top51` |
 | `contracts` | player id → `id`, `teamId`, `kind`, `signed`, `signedSeason`, `value` (remaining real years), `apy`, `guaranteedTotal`, `bonuses` (`[kind, amount, firstSeason, years]`), `accelerated`, `vetBenefit`, `draftRound`, `draftPick`, `fifthYearOption`, `ppeLevel`, `tagCount`, `years` (`contractYearColumns`), `public` (`years`: `[season, capHit as others see it]`, `guaranteedHeadline`) |
+### `franchise-draft.json` (MG19)
+| Key | Contents |
+|---|---|
+| `drafts[]` | `year`, `picks` (`pickColumns`: number, round, team, original, playerId, consensusRank, boardRank, trueRank, note) |
+| `trades[]` | draft-day trades: `date`, `year`, `from`, `to` (moved up), `gave`, `got` (pick ids), `valueGiven`, `valueGot`, `note` |
+| `picks[]` | every unused pick: `id`, `year`, `round`, `original`, `owner`, `comp`, `reason`, `value`, `condition` |
+| `classStrength` | draft year → `class` level, `truth` (group → level), `pundits` (group → level), `drafted` |
+| `philosophies` | team → `scales` (6 × 1–20), `labels` |

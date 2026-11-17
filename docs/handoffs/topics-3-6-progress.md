@@ -90,3 +90,17 @@ it into `docs/`).
   legal every day); 6 CTest checks pass.
 - Known: the re-signing / FA stand-ins are crude (many franchise tags; MG20–MG21 replace them).
 - Next: MG19 draft (classes 2 years ahead, boards, AI drafting, pick trades, conditional / comp picks, UDFA).
+
+MG18 commit: `c6a5905`.
+
+### MG19 — Draft ✅
+- `draft_types.h` / `draft.h` / `draft.cpp`: picks for three drafts (trading checks ownership and the
+  window), draft order, value chart; classes two ahead with juniors who declare or return; **class-
+  strength swings per position group** (design addition, 02-people.md) with pundits' read and AI
+  scarcity; consensus board + every team's director's board (Topic 2 scouting); AI drafting by board,
+  need and GM philosophy; draft-day trade-ups; the user's `make_pick`; conditional picks; comp picks
+  (CFA records from signings) with the 32 top-up; staff-hire picks; GM philosophies (B9).
+- The placeholder draft is gone; UDFA day signs from the larger class (12 a team).
+- Export `json/franchise-draft.json`; report `franchise/draft.md`; viewer tab **Draft room**.
+- Tests: 119 doctest cases (7 new); 6 CTest checks pass. JSON + viewer now ~20 MB (bigger classes).
+- Next: MG20 negotiation (asks from preferences, reputation, promises, holdouts, cooling-off).

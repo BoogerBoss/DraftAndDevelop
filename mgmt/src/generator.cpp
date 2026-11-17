@@ -159,6 +159,23 @@ GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& d)
         g.classSizePerTeam = dc.at("sizePerTeam"); g.classTop = dc.at("topOverall"); g.classBottom = dc.at("bottomOverall");
         g.classCurve = dc.at("curve"); g.classNoise = dc.at("overallNoise");
         g.classMaxOverall = dc.at("maxOverall"); g.classMaxPotential = dc.at("maxPotential"); g.classMinPotential = dc.at("minPotential");
+        if (j.contains("classStrength")) {
+            const Json& cs = j.at("classStrength");
+            g.strengthEnabled = cs.value("enabled", true);
+            g.strengthTopShare = cs.at("topShare");
+            double sum = 0;
+            for (const auto& l : cs.at("levels")) {
+                g.strengthLevels.push_back({l.at("id"), l.at("chance"), l.at("countMult"), l.at("shift"), l.at("potShift")});
+                sum += g.strengthLevels.back().chance;
+            }
+            if (sum < 0.99 || sum > 1.01) p.add("generator.json classStrength.levels: chances must sum to 1");
+            sum = 0;
+            for (const auto& l : cs.at("classLevels")) {
+                g.classLevels.push_back({l.at("id"), l.at("chance"), 1.0, l.at("shift"), 0.0});
+                sum += g.classLevels.back().chance;
+            }
+            if (sum < 0.99 || sum > 1.01) p.add("generator.json classStrength.classLevels: chances must sum to 1");
+        }
         g.rookieGapBase = dc.value("rookieGapBase", 6.0);
         g.baseInternationalChance = dc.at("baseInternationalChance");
         const Json gs = dc.at("groupShares");
@@ -491,8 +508,31 @@ std::vector<GuardrailCheck> check_class(const GeneratorData& g, const std::vecto
     return out;
 }
 
-std::vector<Player> PlayerGenerator::draft_class(int teams, int season, Rng& rngIn, std::vector<GuardrailCheck>* checks)
+std::vector<Player> PlayerGenerator::draft_class(int teams, int season, Rng& rngIn, std::vector<GuardrailCheck>* checks, ClassStrength* strengthOut)
 {
+    // class-strength rolls: fixed for the class (outside the guardrail retries)
+    ClassStrength cs;
+    std::map<std::string, const StrengthLevel*> lvl;
+    if (G_.strengthEnabled && !G_.strengthLevels.empty()) {
+        Rng sr = rngIn.fork("strength/" + std::to_string(season));
+        std::vector<double> w;
+        for (const auto& l : G_.strengthLevels) w.push_back(l.chance);
+        for (const auto& [g, share] : G_.classGroupShares) {
+            const StrengthLevel& l = G_.strengthLevels[static_cast<std::size_t>(sr.weighted(w))];
+            cs.groupLevel[g] = l.id;
+            lvl[g] = &l;
+        }
+        std::vector<double> cw;
+        for (const auto& l : G_.classLevels) cw.push_back(l.chance);
+        if (!cw.empty()) {
+            const StrengthLevel& l = G_.classLevels[static_cast<std::size_t>(sr.weighted(cw))];
+            cs.classLevel = l.id;
+            cs.classShift = l.shift;
+        }
+    } else {
+        for (const auto& [g, share] : G_.classGroupShares) cs.groupLevel[g] = "normal";
+    }
+    if (strengthOut) *strengthOut = cs;
     const int n = std::max(10, roundi(teams * G_.classSizePerTeam));
     const int potIdx = D_.hidden_index("potential");
     std::vector<Player> best;
@@ -518,6 +558,29 @@ std::vector<Player> PlayerGenerator::draft_class(int teams, int season, Rng& rng
             targets.push_back(G_.classBottom + (G_.classTop - G_.classBottom) * std::pow(x, G_.classCurve));
         }
         rng.shuffle(targets);
+        std::vector<double> topBar(1, 1e9);
+        if (!lvl.empty()) {
+            // strong groups win more of the top talent slots; every group keeps its quota
+            std::vector<std::pair<double, int>> order;
+            for (int i = 0; i < n; ++i) order.push_back({targets[static_cast<std::size_t>(i)], i});
+            std::sort(order.begin(), order.end(), std::greater<>());
+            std::map<std::string, int> left;
+            for (const auto& g : groups) left[g]++;
+            std::vector<std::string> assigned(static_cast<std::size_t>(n));
+            for (const auto& [t, i] : order) {
+                std::vector<std::string> keys;
+                std::vector<double> ww;
+                for (const auto& [g, k] : left)
+                    if (k > 0) { keys.push_back(g); ww.push_back(k * (lvl.count(g) ? lvl.at(g)->countMult : 1.0)); }
+                const std::string& pick = keys[static_cast<std::size_t>(rng.weighted(ww))];
+                assigned[static_cast<std::size_t>(i)] = pick;
+                left[pick]--;
+            }
+            groups = assigned;
+            std::vector<double> sorted = targets;
+            std::sort(sorted.begin(), sorted.end(), std::greater<>());
+            topBar[0] = sorted[static_cast<std::size_t>(std::clamp(static_cast<int>(n * G_.strengthTopShare), 0, n - 1))];
+        }
         std::vector<Player> cls;
         for (int i = 0; i < n; ++i) {
             const auto& T = D_.prospect_type(types[static_cast<std::size_t>(i)]);
@@ -528,7 +591,10 @@ std::vector<Player> PlayerGenerator::draft_class(int teams, int season, Rng& rng
                 const auto& dr = G_.depthRoles.at(s.group);
                 s.role = rng.pick(dr);
             }
-            s.targetOverall = clampd(targets[static_cast<std::size_t>(i)] + T.overallShift + rng.gauss(0, G_.classNoise), 35, G_.classMaxOverall);
+            double strengthShift = cs.classShift;
+            const bool topSlot = targets[static_cast<std::size_t>(i)] >= topBar[0];
+            if (topSlot && lvl.count(s.group)) strengthShift += lvl.at(s.group)->shift;
+            s.targetOverall = clampd(targets[static_cast<std::size_t>(i)] + T.overallShift + strengthShift + rng.gauss(0, G_.classNoise), 35, G_.classMaxOverall);
             s.age = clampi(roundi(rng.gauss(T.draftAgeMean, T.draftAgeSd)), 20, 25);
             s.status = Status::DraftProspect;
             s.prospectType = T.type;
@@ -536,6 +602,7 @@ std::vector<Player> PlayerGenerator::draft_class(int teams, int season, Rng& rng
             Player p = make(s, rng);
             p.draftYear = season + 1;
             int& pot = p.hidden[static_cast<std::size_t>(potIdx)];
+            if (topSlot && lvl.count(s.group)) pot += roundi(lvl.at(s.group)->potShift);
             pot = clampi(pot, std::max(G_.classMinPotential, p.overall), G_.classMaxPotential);
             cls.push_back(p);
         }

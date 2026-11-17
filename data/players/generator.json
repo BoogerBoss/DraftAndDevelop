@@ -57,8 +57,9 @@
 
   // Draft class (design #11: classes are built from a spread of prospect types; guardrails).
   "draftClass": {
-    "sizePerTeam": 8.75,        // ~280 prospects for 32 teams (7 rounds = 224 picks, plus the undrafted)
-    "topOverall": 75, "bottomOverall": 46, "curve": 1.7, "overallNoise": 2.5,
+    "sizePerTeam": 12,          // 384 prospects for 32 teams: ~256 picks (with compensatory picks) and ~130 undrafted (MG19)
+    // curve steeper since the class grew to 12 a team (MG19): the same number of good prospects, more depth
+    "topOverall": 75, "bottomOverall": 44, "curve": 2.4, "overallNoise": 2.5,
     "maxOverall": 79,           // guardrail: no rookie above this
     "maxPotential": 97,         // guardrail: no absurd ceilings
     "minPotential": 40,
@@ -66,10 +67,31 @@
     "baseInternationalChance": 0.016, // non-International types born abroad (most international players)
     "groupShares": { "QB": 3, "RB": 3, "FB": 1, "WR": 6, "TE": 3, "OL": 9, "DL": 6, "Edge": 4, "LB": 5, "CB": 6, "S": 4, "ST": 1.5 }
   },
+  // Class-strength swings (design 02-people.md "Class-strength swings", added 2026-11-17): each class
+  // rolls a hidden strength per position group, plus a smaller whole-class roll. A group's level changes
+  // how many of the class's top talent slots it gets (`countMult`) and lifts or lowers the top of its
+  // range (`shift` overall, `potShift` potential, applied to its prospects in the top `topShare` of the
+  // class). The ceilings (maxOverall / maxPotential) still hold and every group keeps its quota.
+  "classStrength": {
+    "enabled": true,
+    "topShare": 0.25,
+    "levels": [
+      { "id": "barren", "chance": 0.04, "countMult": 0.35, "shift": -5, "potShift": -6 },
+      { "id": "weak",   "chance": 0.16, "countMult": 0.7,  "shift": -2, "potShift": -3 },
+      { "id": "normal", "chance": 0.60, "countMult": 1.0,  "shift": 0,  "potShift": 0 },
+      { "id": "deep",   "chance": 0.16, "countMult": 1.45, "shift": 1.5, "potShift": 2 },
+      { "id": "elite",  "chance": 0.04, "countMult": 1.9,  "shift": 3,  "potShift": 4 }
+    ],
+    "classLevels": [
+      { "id": "weak",   "chance": 0.2, "shift": -1.2 },
+      { "id": "normal", "chance": 0.6, "shift": 0 },
+      { "id": "strong", "chance": 0.2, "shift": 1.2 }
+    ]
+  },
   // Guardrail checks on every class (reported; the generator retries if a class fails them).
   "classGuardrails": {
     "minProfileShare": 0.10, "maxTypeShare": 0.16,
-    "top32Mean": [64, 73],
+    "top32Mean": [64, 75],      // wider since MG19: class-strength swings make some classes richer
     "highPotential": { "atLeast": 85, "count": [6, 40] },
     "internationalShare": [0.02, 0.07]
   },

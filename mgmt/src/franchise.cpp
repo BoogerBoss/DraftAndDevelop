@@ -5,6 +5,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/draft.h"
 #include "footballmgmt/staff.h"
 
 namespace fmgmt {
@@ -242,6 +243,9 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     W.lastDraftOrder = order;
     begin_league_year(W, season);
     generate_initial_contracts(W);
+    generate_philosophies(W);
+    ensure_picks(W);
+    generate_classes(W);
 }
 
 static std::vector<std::string> retiring;
@@ -335,46 +339,6 @@ void begin_league_year(World& w, int season)
     }
 }
 
-void standin_draft(World& w)
-{
-    Rng r = w.rng("draft");
-    std::vector<Player*> board;
-    for (auto& p : w.st.players)
-        if (p.status == Status::DraftProspect && w.files.at(p.id).classYear <= w.year.season) board.push_back(&p);
-    int pick = 0;
-    for (int round = 1; round <= 7; ++round)
-        for (const auto& team : w.lastDraftOrder) {
-            Player* best = nullptr;
-            double bestV = -1e9;
-            for (Player* p : board) {
-                if (p->status != Status::DraftProspect) continue;
-                const double v = draft_value(w.pd, p->group, p->overall, p->potential(w.pd)) + (static_cast<double>(Rng::hash(team + p->id) % 1000) / 1000.0 - 0.5) * 6.0;
-                if (v > bestV) { bestV = v; best = p; }
-            }
-            ++pick;
-            if (!best) continue;
-            PlayerFile& f = w.file(best->id);
-            f.draftRound = round;
-            f.draftPick = pick;
-            if (!sign_player(w, team, best->id, Status::Roster, "draft").empty()) { f.draftRound = f.draftPick = 0; continue; }
-            f.draftedBy = team;
-            f.draftYear = w.year.season;
-            best->draftYear = w.year.season;
-        }
-    // next year's class
-    PlayerGenerator pg(w.pd, w.gen);
-    pg.next_id = w.st.nextPlayerId;
-    Rng cr = r.fork("class");
-    auto cls = pg.draft_class(w.L.team_count(), w.year.season + 1, cr);
-    w.st.nextPlayerId = pg.next_id;
-    for (auto& p : cls) w.st.players.push_back(std::move(p));
-    w.reindex();
-    for (const auto& p : w.st.players) {
-        PlayerFile& f = w.file(p.id);
-        if (p.status == Status::DraftProspect && f.classYear == 0) f.classYear = w.year.season + 1;
-    }
-}
-
 void ai_offseason_fill(World& w)
 {
     const int target = std::min(w.policy.offseasonFillTo, w.rules.roster.offseasonRosterSize);
@@ -385,7 +349,7 @@ void ai_offseason_fill(World& w)
             if (w.count(team, Status::Roster) >= target) continue;
             Player* best = nullptr;
             for (auto& p : w.st.players)
-                if (p.status == Status::DraftProspect && w.files.at(p.id).classYear <= w.year.season && (!best || ps_value(w, p, team) > ps_value(w, *best, team))) best = &p;
+                if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value(w, p, team) > ps_value(w, *best, team))) best = &p;
             if (!best) {
                 best = best_free_agent(w, team, "", 0);
                 if (best && sign_player(w, team, best->id, Status::Roster).empty()) any = true;
@@ -397,7 +361,7 @@ void ai_offseason_fill(World& w)
     }
     // prospects of this year's class nobody signed become free agents
     for (auto& p : w.st.players)
-        if (p.status == Status::DraftProspect && w.files.at(p.id).classYear <= w.year.season) {
+        if (p.status == Status::DraftProspect && p.classYear <= w.year.season) {
             p.status = Status::FreeAgent;
             w.log_tx("", "undrafted_unsigned", p.id);
         }
@@ -595,16 +559,32 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
     if (W.today >= W.year.nextStart) begin_league_year(W, W.year.season + 1);
     for (const YearEvent* e : W.year.on(W.today)) {
         W.log_tx("", "event", "", e->name);
-        if (e->id == "draft") standin_draft(W);
+        if (e->id == "draft") run_draft_rounds(W, 1, 1);
+        else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
+        else if (e->id == "draft_day3") {
+            run_draft_rounds(W, 4, W.draftData.rounds);
+            W.boardCache.clear();
+        }
+        else if (e->id == "declare_deadline") junior_declarations(W);
         else if (e->id == "camp") ai_assign_tags(W);
-        else if (e->id == "league_year") ai_cap_compliance(W);
+        else if (e->id == "league_year") {
+            award_comp_picks(W);
+            ai_cap_compliance(W);
+        }
         else if (e->id == "tag_window_close") ai_tags(W);
         else if (e->id == "negotiating_window") ai_resign_standin(W);
         else if (e->id == "awards") award_honours(W);
-        else if (e->id == "udfa") ai_offseason_fill(W);
+        else if (e->id == "udfa") {
+            ai_offseason_fill(W);
+            ensure_picks(W);
+            generate_classes(W);
+        }
         else if (e->id == "cutdown") { ai_cutdown(W); ai_cap_compliance(W); }
         else if (e->id == "waivers_ps") ai_form_practice_squads(W);
-        else if (e->id == "season_end") ai_season_end(W);
+        else if (e->id == "season_end") {
+            resolve_pick_conditions(W);
+            ai_season_end(W);
+        }
     }
     if (W.today == W.year.start + 1) standin_free_agency(W);
     if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);

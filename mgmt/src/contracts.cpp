@@ -890,6 +890,7 @@ void contracts_new_league_year(World& w)
             PlayerFile& f = w.file(id);
             f.reserve = Reserve::None;
             f.lastTeam = c.teamId;
+            if (free_agent_class(w, id) == "ufa") { f.expiredFrom = c.teamId; f.expiredSeason = s; }
             w.log_tx(c.teamId, "contract_expired", id, free_agent_class(w, id));
         }
     }

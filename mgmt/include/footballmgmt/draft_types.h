@@ -1,0 +1,91 @@
+#pragma once
+
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "footballmgmt/data.h"
+
+namespace fmgmt {
+
+// Draft and AI-philosophy data types (Topic 3 C, B7, B9, R10; MG19). draft.h has the operations.
+
+// A condition on a traded pick (R10): checked at season end; may move the pick a round up or down.
+struct PickCondition {
+    std::string kind;     // snap_share | games_started | playoffs | re_signed | pro_bowl
+    std::string playerId; // the player the condition is about (or the team, for playoffs)
+    double threshold = 0;
+    int roundShift = -1;  // applied when met: -1 = one round earlier (better), +1 = later
+    int season = 0;       // the season it is judged on
+    bool resolved = false, met = false;
+    std::string text;
+};
+
+struct DraftPick {
+    std::string id;
+    int year = 0, round = 0;
+    std::string original, owner;
+    int number = 0;        // overall pick number once the order is set
+    bool comp = false;     // compensatory / staff-hire pick
+    std::string compReason;
+    double compValue = 0;  // orders comp picks inside a round
+    std::optional<PickCondition> condition;
+    std::string usedOn;    // player id once used
+};
+
+struct DraftRecord {
+    int year = 0, number = 0, round = 0;
+    std::string team, original, playerId, note;
+    int consensusRank = 0, boardRank = 0, trueRank = 0;
+};
+
+struct PickTrade {
+    int day = 0, year = 0;
+    std::string from, to;        // `to` moved up
+    std::vector<std::string> gave, got; // pick ids
+    double valueGiven = 0, valueGot = 0;
+    std::string note;
+};
+
+// A compensatory free agent: an unrestricted free agent whose contract expired and who signed with a new
+// team before the comp deadline.
+struct CfaRecord {
+    int season = 0;
+    std::string playerId, fromTeam, toTeam;
+    long long apy = 0;
+};
+
+struct Philosophy {
+    std::map<std::string, int> scale;              // win_now, analytics, ruthless, aggressive, trades_picks, fa_spender (1-20)
+    std::map<std::string, double> positionalValue; // group -> multiplier
+    std::vector<std::string> labels;
+    int get(const std::string& k) const { auto it = scale.find(k); return it == scale.end() ? 10 : it->second; }
+    double pos(const std::string& g) const { auto it = positionalValue.find(g); return it == positionalValue.end() ? 1.0 : it->second; }
+};
+
+struct DraftData {
+    int rounds = 7, classesAhead = 2;
+    double juniorShare = 0.28;
+    std::string declareAnchor = "nextLeagueYear";
+    int declareOffset = -55;
+    double declareTop = 0.95, declareBottom = 0.35;
+    int declareTopRank = 32, declareBottomRank = 250;
+    std::vector<int> clockMinutes;
+    std::vector<std::pair<int, double>> pickValue;
+    double futureDiscount = 0.85;
+    double tuMinGap = 3.0, tuPremium = 0.06, tuOwnerGain = 0.03;
+    int tuMaxPicks = 3, tuMaxTrades = 26, tuLookAhead = 12;
+    double needPerStarter = 2.5, scarcityPoints = 3.0;
+    std::map<std::string, int> depthGoal;
+    double compMinApyShare = 0.006, compSnapBonus = 0.1, compProBowlBonus = 0.1;
+    std::vector<std::pair<double, int>> compRounds;
+    int compMaxPerTeam = 4, compPerYear = 32, compFirstRound = 3, compLastRound = 7;
+    bool compTopUp = true;
+    int staffHireRound = 3, staffHireDrafts = 2;
+    // philosophies
+    Json philosophy;
+};
+DraftData load_draft_data(const DataDir& dir);
+
+} // namespace fmgmt

@@ -40,7 +40,6 @@ void ai_cutdown(World& w);                    // to 53 on cut-down day
 void ai_form_practice_squads(World& w);
 void ai_offseason_fill(World& w);             // after the draft: undrafted free agents to the 90
 void ai_season_end(World& w);                 // futures deals; practice squads dissolve
-void standin_draft(World& w);                 // placeholder draft until MG19
 // Contract work (ai_contracts.cpp): stay cap-legal, tags, options, honours; stand-ins for re-signing and
 // free agency until MG20 / MG21.
 bool ai_make_cap_room(World& w, const std::string& team, Money need);

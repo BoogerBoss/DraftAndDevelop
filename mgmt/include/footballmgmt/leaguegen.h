@@ -22,6 +22,7 @@ struct LeagueState {
     std::vector<Staff> staff;     // team staff (stage 4-5 roles), when generated
     std::map<std::string, double> teamQuality; // the generator's team talent offset
     int nextPlayerId = 1, nextStaffId = 1;
+    int draftClassYear = 0; // when classes are generated ahead (franchise): draft_class() is this year's only
 
     std::vector<const Player*> team_players(const std::string& teamId, bool includePracticeSquad = true) const;
     std::vector<const Player*> draft_class() const;

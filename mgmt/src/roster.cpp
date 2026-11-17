@@ -1,6 +1,7 @@
 #include "footballmgmt/roster.h"
 
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/draft.h"
 
 #include <algorithm>
 #include <set>
@@ -133,6 +134,7 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     drop_waiver_state(f);
     const std::string err = attach_contract(w, c);
     if (!err.empty()) { p->teamId.clear(); p->status = Status::FreeAgent; return err; }
+    if (kind == "sign") record_cfa_signing(w, id, team); // compensatory-pick bookkeeping
     const Money apy = w.contracts.at(id).apy();
     w.log_tx(team, kind, id, apy > 0 ? std::to_string(w.contracts.at(id).years.size()) + " yr, $" + std::to_string(apy / 1000) + "K a year" : "");
     return "";

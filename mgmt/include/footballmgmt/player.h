@@ -199,6 +199,7 @@ struct Player {
     std::string personalityRecipe; // the archetype used to generate him (the shown label is derived)
     // career
     int yearsPro = 0, yearsWithTeam = 0, draftYear = 0;
+    int classYear = 0;        // draft prospects: the draft they enter (0 = the state's current class)
     int prevOverall = -1;     // last season's headline overall (-1 = none), for the trend
     int snapsLastSeason = 0;
     bool smallSchool = false;

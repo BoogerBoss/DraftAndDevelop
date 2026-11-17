@@ -8,7 +8,7 @@
   "value": { "headroom": 0.5, "agePenalty": 1.1, "ageFrom": 28, "valueNoiseSd": 1.5 },
 
   // The 53: how many per position group (the generator's roster shape) and the minimum the AI keeps.
-  "minimumByGroup": { "QB": 2, "RB": 3, "FB": 0, "WR": 5, "TE": 3, "OL": 8, "DL": 5, "Edge": 3, "LB": 4, "CB": 5, "S": 4, "ST": 3 },
+  "minimumByGroup": { "QB": 2, "RB": 3, "FB": 1, "WR": 5, "TE": 3, "OL": 8, "DL": 5, "Edge": 3, "LB": 4, "CB": 5, "S": 4, "ST": 3 },
   "specialists": { "K": 1, "P": 1, "LS": 1 },
 
   // Waiver claims: a team claims a waived player when his value beats the worst player it would cut

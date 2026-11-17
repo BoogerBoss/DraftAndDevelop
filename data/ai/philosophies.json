@@ -1,0 +1,25 @@
+{
+  // AI GM philosophies (Topic 3 B9): seven sliding scales, 1-20 (10 = middle). The GM of every team gets
+  // one profile; labels emerge from the strongest leanings. Drafting (MG19), free agency (MG21) and
+  // trades (MG22) read them. Topic 2 personality and staff ratings sit on top.
+  "scales": [
+    { "key": "win_now",        "low": "Rebuild",            "high": "Win now" },
+    { "key": "analytics",      "low": "Old school",         "high": "Analytics" },
+    { "key": "ruthless",       "low": "Loyal",              "high": "Ruthless" },
+    { "key": "aggressive",     "low": "Cautious",           "high": "Aggressive" },
+    { "key": "trades_picks",   "low": "Builds through the draft", "high": "Trades picks away" },
+    { "key": "fa_spender",     "low": "Thrifty in free agency", "high": "Spends in free agency" }
+  ],
+  "sd": 4.5,
+  // positional values: each GM's multiplier for each position group (1 = league view)
+  "positionalValueSd": 0.08,
+  // labels: a label applies when all its conditions hold (scale >= value, or <= with a "-" prefix)
+  "labels": [
+    { "label": "Gambler",         "when": { "aggressive": 14, "trades_picks": 13 } },
+    { "label": "Moneyball",       "when": { "analytics": 14, "-fa_spender": 7 } },
+    { "label": "Old guard",       "when": { "-analytics": 6, "-ruthless": 7 } },
+    { "label": "Patient builder", "when": { "-win_now": 7, "-trades_picks": 7 } },
+    { "label": "All in",          "when": { "win_now": 15, "fa_spender": 13 } },
+    { "label": "Cutthroat",       "when": { "ruthless": 15 } }
+  ]
+}

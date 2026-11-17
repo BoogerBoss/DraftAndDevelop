@@ -106,7 +106,7 @@ TEST_CASE("generator: a 32-team draft class is a spread of prospect types inside
     Rng rng(2027);
     std::vector<GuardrailCheck> checks;
     const auto cls = gen.draft_class(32, 2027, rng, &checks);
-    CHECK(cls.size() == 280);
+    CHECK(cls.size() == 384);
     for (const auto& c : checks) {
         INFO(c.check << " = " << c.value << " (allowed " << c.min << " - " << c.max << ")");
         CHECK(c.pass);
@@ -137,7 +137,7 @@ TEST_CASE("generator: the 8-team league gets a smaller class through the same co
     Rng rng(4);
     std::vector<GuardrailCheck> checks;
     const auto cls = gen.draft_class(8, 2027, rng, &checks);
-    CHECK(cls.size() == 70);
+    CHECK(cls.size() == 96);
 }
 
 TEST_CASE("generator: different seeds give different classes; same seed the same")

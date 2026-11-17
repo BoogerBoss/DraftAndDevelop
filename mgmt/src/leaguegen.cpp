@@ -16,7 +16,7 @@ std::vector<const Player*> LeagueState::draft_class() const
 {
     std::vector<const Player*> out;
     for (const auto& p : players)
-        if (p.status == Status::DraftProspect) out.push_back(&p);
+        if (p.status == Status::DraftProspect && (draftClassYear == 0 || p.classYear == 0 || p.classYear == draftClassYear)) out.push_back(&p);
     return out;
 }
 

@@ -14,7 +14,7 @@ TEST_CASE("league state: a generated league has full rosters and a draft class")
         CHECK(st.team_players(t.id, false).size() == 53);
         CHECK(st.team_players(t.id, true).size() == 69);
     }
-    CHECK(st.draft_class().size() == 280);
+    CHECK(st.draft_class().size() == 384);
     const auto str = team_strength(st, gen);
     double lo = 99, hi = -99;
     for (const auto& [t, v] : str) { lo = std::min(lo, v); hi = std::max(hi, v); }
