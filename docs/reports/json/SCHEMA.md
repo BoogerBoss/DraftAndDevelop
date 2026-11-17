@@ -5,9 +5,10 @@ The report tool (`tools/league`) writes these files to `docs/reports/json/`. The
 them too, so **keys are stable**: add fields freely, but renaming or removing one means bumping
 `schemaVersion` and updating the viewer.
 
-Until the C++ library exists, `tools/league/viewer/sample/make_sample.py` writes **sample** files in
-this exact shape (marked `"sample": true`). `tools/league/viewer/check_contract.py` checks any set of
-files against this document — the C++ export must pass it too.
+The C++ report tool (`league.exe`, `mgmt/src/export.cpp`) writes the real files (`"sample": false`);
+`tools/league/viewer/sample/make_sample.py` still writes **sample** files in the same shape for viewer
+work. `tools/league/viewer/check_contract.py` checks any set of files against this document (CTest runs
+it on both league configurations).
 
 ## Rules for every file
 - UTF-8 JSON, no wall-clock values (dates are league dates), so the same seed gives **byte-identical
@@ -118,3 +119,18 @@ Each file starts with a `meta` block:
 - `staff[]`: `id`, `name`, `teamId`, `role`, `age`, `ratings`, `roleFit` (role → 1–20), `personality`,
   `ages {peak, end}`, `scoutGrade`, `positionExpertise[]`, `bias` (hidden, scouts only).
 - `assignments[]`: `scoutId`, `teamId`, `playerId`, `weeks`.
+
+## Keys added by the C++ export (schema version 1 — additions only, nothing renamed)
+| File | Added keys |
+|---|---|
+| every file | `meta.note` is set where it helps; knowledge files also carry `meta.teamId`, `meta.detail` |
+| `league.json` | `teams[].logoConcept`, `teams[].rivalFromData` (false = the data rival is not in this league; a division mate stands in); `cities[].marketSize` (L / M / S from the design; `market` stays 1–5), `region` (north_america / europe), `cold`, `decemberHighC`; `travelTiers[].homeEdgePoints`; `rules` (`preset`, `name`, `description`, `seasonGames`, `playoffTeams`, `playoffByes`) |
+| `schedule.json` | `method` (rotation / balanced); `games[].kind` (division, conference_rotation, interconference_rotation, same_place, balanced); `byeWeeks` (team → every bye week; `byes` keeps the first) |
+| `season.json` | `standings[].divRankReason` (how a tie for that place was broken), `standings[].confRecord`; `teamStrength` is now roster strength (mean starter overall − 75) |
+| `players.json` | `ratingDefs[].area` (physical / technical / mental); `groups[g].label`, `extraRoles`, `areaAges` (the 6 ages used: `physical/technical/mental` → `{peak, end}`); **`letterScale[]`** (`grade`, `min`: a value at or above `min` gets that grade — the viewer reads this instead of a constant); `draftClass` (`draftYear`, `size`, `guardrails[]` = `check`, `value`, `min`, `max`, `pass`); per player `international`, `smallSchool`, `yearsPro`, `draftYear`, `prevOverall` (last season's overall or null), `snapsLastSeason`, `personalityRecipe` (the archetype used to generate him; the label shown is `personalityArchetype`) |
+| `knowledge/<team>.json` | `players[]` for own players have `source: "practice"` and the coordinator who wrote the report as `scoutId`; `letters` is present (maybe empty) for every prospect in a full file; `bands` only when at least one rating is known |
+| `boards.json` | `directors` holds every team's board, full-fog teams first |
+| `development.json` | `tracked[].startStatus`; `years[].retired` (true after a player retires: rating values are then `null`); `perSeason[]` (`season`, `champion`, `meanOverall`, `meanAge`, `players`, `elite`, `retirements`, `drafted`, `released`) |
+| `staff.json` | `roles[r].primary / secondary` entries may read `"offence|defence"` (= the better of the two); `staff[].biases[]` (the hidden biases; `bias` joins them with " + "), `potential` (1–20), `side` (offence / defence for head coaches), `personalityArchetype` |
+
+**Size at default settings (32 teams, 3 full-fog teams):** about 14.5 MB of JSON, `players.json` half of it.

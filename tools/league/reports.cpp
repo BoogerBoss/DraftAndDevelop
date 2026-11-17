@@ -1,10 +1,12 @@
 #include "reports.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
-#include <cstdio>
 #include <map>
+#include <set>
 #include <sstream>
 
 using namespace fmgmt;
@@ -22,36 +24,126 @@ bool write_file(const std::string& path, const std::string& text)
 
 namespace {
 
+std::string csv(std::string s)
+{
+    std::replace(s.begin(), s.end(), '"', '\'');
+    return "\"" + s + "\"";
+}
+
+std::string bar(int n, int scale) { return std::string(static_cast<std::size_t>(std::max(0, (n + scale - 1) / scale)), '#'); }
+
+std::string fixed1(double v)
+{
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%.1f", v);
+    return buf;
+}
+
+std::string height(int in) { return std::to_string(in / 12) + "'" + std::to_string(in % 12) + "\""; }
+
+std::string header(const LeagueReport& r, const std::string& title)
+{
+    return "# " + title + "\n\n_" + r.state.league.name + " · configuration `" + r.state.league.configId + "` · seed " + std::to_string(r.state.seed) +
+           " · season " + std::to_string(r.state.season) + " · written by `league.exe` (tools/league)._\n\n";
+}
+
+// ------------------------------------------------------------------ league + rules
+void league_report(const std::string& out, const LeagueReport& r)
+{
+    const League& L = r.state.league;
+    std::ostringstream md;
+    md << header(r, L.name + " — the league");
+    md << "**" << L.team_count() << " teams** in " << L.conferences.size() << " conferences and " << L.divisions.size() << " divisions. Founded " << L.founded
+       << "; championship: the " << L.championship << " (" << L.championshipSite << "). Rules: **" << L.rules.name << "** — " << L.rules.description << "\n\n";
+    md << "## Alignment\n\n| Conference | Division | Teams |\n|---|---|---|\n";
+    for (const auto& c : L.conferences)
+        for (const auto& did : c.divisions) {
+            const auto& d = L.division(did);
+            std::string ts;
+            for (const auto& t : d.teams) ts += (ts.empty() ? "" : ", ") + L.team(t).fullName;
+            md << "| " << c.name << " | " << d.name << " | " << ts << " |\n";
+        }
+    md << "\n## Teams\n\n| Team | Founded | Identity | Rival | Colours | Stadium | Roof | Surface | Capacity |\n|---|---|---|---|---|---|---|---|---|\n";
+    for (const auto& t : L.teams)
+        md << "| " << t.fullName << " | " << t.founded << " | " << t.identity << " | " << L.team(t.rivalId).fullName << (t.rivalFromData ? "" : " (stand-in)") << " | "
+           << t.primary << " / " << t.secondary << " | " << t.stadium.name << " (" << t.stadium.naming << ") | " << t.stadium.roof << " | " << t.stadium.surface << " | "
+           << t.stadium.capacity << " |\n";
+    md << "\n## Cities\n\n| City | Country | Region | Lat / long | UTC | Altitude m | Climate | Cold | Dec. high °C | Market | Tax |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+    for (const auto& c : L.cities)
+        md << "| " << c.name << " | " << c.country << " | " << c.region << " | " << c.lat << ", " << c.lon << " | " << (c.utcOffset >= 0 ? "+" : "") << c.utcOffset << " | "
+           << c.altitudeM << " | " << c.climate << " | " << (c.cold ? "yes" : "") << " | " << c.decemberHighC << " | " << c.market << " (" << c.marketIndex << "/5) | " << c.tax << " |\n";
+    md << "\n## Travel tiers\n\n| Tier | Up to km | Placeholder home edge (points) |\n|---|---|---|\n";
+    for (const auto& t : L.travelTiers) md << "| " << t.name << " | " << (t.maxKm ? std::to_string(*t.maxKm) : "no limit") << " | " << L.baseHomeEdgePoints << " + " << t.homeEdgePoints << " |\n";
+    write_file(out + "/league.md", md.str());
+}
+
+void flatten(const Json& j, const std::string& prefix, std::map<std::string, std::string>& outMap)
+{
+    if (j.is_object())
+        for (auto it = j.begin(); it != j.end(); ++it) flatten(it.value(), prefix.empty() ? it.key() : prefix + "." + it.key(), outMap);
+    else outMap[prefix] = j.dump();
+}
+
+void rules_report(const std::string& out, const LeagueReport& r, const DataDir& dir)
+{
+    std::ostringstream md;
+    md << header(r, "Rules — the presets side by side");
+    const auto presets = rule_presets(dir);
+    std::vector<Rules> rules;
+    for (const auto& p : presets) rules.push_back(load_rules(dir, p));
+    md << "Every rule the sim must read (design Topic 1 #20). This league uses **" << r.state.league.rules.name << "**";
+    if (r.state.league.rules.raw != load_rules(dir, r.state.league.rules.id).raw) md << " with configuration overrides";
+    md << ". Rows in **bold** differ between presets. Sliders (realism, not rules) are the `sliders.` rows.\n\n";
+    std::vector<std::map<std::string, std::string>> flat(rules.size());
+    std::set<std::string> keys;
+    for (std::size_t i = 0; i < rules.size(); ++i) {
+        flatten(rules[i].raw, "", flat[i]);
+        for (const auto& [k, v] : flat[i]) keys.insert(k);
+    }
+    md << "| Setting";
+    for (const auto& x : rules) md << " | " << x.name;
+    md << " |\n|---";
+    for (std::size_t i = 0; i < rules.size(); ++i) md << "|---";
+    md << "|\n";
+    for (const auto& k : keys) {
+        if (k == "id" || k == "name" || k == "description") continue;
+        bool differ = false;
+        for (std::size_t i = 1; i < rules.size(); ++i) differ = differ || flat[i][k] != flat[0][k];
+        md << "| " << (differ ? "**" + k + "**" : k);
+        for (std::size_t i = 0; i < rules.size(); ++i) md << " | " << (flat[i].count(k) ? flat[i][k] : "—");
+        md << " |\n";
+    }
+    write_file(out + "/rules.md", md.str());
+}
+
+// ------------------------------------------------------------------ season
 std::string seed_str(const Standings& S, const std::string& id)
 {
     const int s = S.of(id).seed;
     return s ? " (" + std::to_string(s) + ")" : "";
 }
 
-} // namespace
-
-void write_season_report(const std::string& outDir, const League& L, const SeasonResult& s, std::uint64_t seed)
+void season_report(const std::string& outDir, const LeagueReport& rep)
 {
+    const League& L = rep.state.league;
+    const SeasonResult& s = rep.season;
     std::ostringstream md;
-    md << "# " << L.name << " — " << s.season << " season\n\n";
-    md << "_Configuration `" << L.configId << "` · seed " << seed << " · **placeholder results** (seeded, driven by team strength "
-       << "and the home edge) until the 11v11 sim plays the games._\n\n";
-    md << "**Champion: " << L.team(s.bracket.champion).fullName << "**\n\n";
-
-    md << "## Standings\n\n";
+    md << header(rep, L.name + " — " + std::to_string(s.season) + " season");
+    md << "_**Placeholder results** (seeded, driven by roster strength and the home edge) until the 11v11 sim plays the games._\n\n";
+    md << "**Champion: " << L.team(s.bracket.champion).fullName << "**\n\n## Standings\n\n";
     for (const auto& c : L.conferences) {
         md << "### " << c.name << " conference\n\n";
         for (const auto& did : c.divisions) {
             const auto& d = L.division(did);
-            md << "**" << d.name << "**\n\n| # | Team | W-L-T | PF | PA | Diff | Div | Conf | Seed | Note |\n|---|---|---|---|---|---|---|---|---|---|\n";
+            md << "**" << d.name << "**\n\n| # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
             std::vector<const TeamRecord*> rows;
             for (const auto& t : d.teams) rows.push_back(&s.standings.of(t));
             std::sort(rows.begin(), rows.end(), [](const TeamRecord* a, const TeamRecord* b) { return a->divRank < b->divRank; });
-            for (const auto* r : rows) {
+            for (const auto* r : rows)
                 md << "| " << r->divRank << " | " << L.team(r->teamId).fullName << " | " << r->w << "-" << r->l << "-" << r->t << " | " << r->pf << " | " << r->pa
                    << " | " << (r->pf - r->pa > 0 ? "+" : "") << (r->pf - r->pa) << " | " << r->div_record() << " | " << r->confW << "-" << r->confL
-                   << (r->confT ? "-" + std::to_string(r->confT) : "") << " | " << (r->seed ? std::to_string(r->seed) : "") << " | " << r->divRankReason << " |\n";
-            }
+                   << (r->confT ? "-" + std::to_string(r->confT) : "") << " | " << fixed1(s.strength.at(r->teamId)) << " | " << (r->seed ? std::to_string(r->seed) : "") << " | "
+                   << r->divRankReason << " |\n";
             md << "\n";
         }
         md << "**Playoff seeds — and why**\n\n| Seed | Team | Record | Why |\n|---|---|---|---|\n";
@@ -62,88 +154,149 @@ void write_season_report(const std::string& outDir, const League& L, const Seaso
         }
         md << "\n";
     }
-
     md << "## Playoffs\n\n| Round | Conference | Home | Score | Away | Winner |\n|---|---|---|---|---|---|\n";
     for (const auto& r : s.bracket.rounds)
         for (const auto& g : r.games)
             md << "| " << r.name << " | " << (r.conference.empty() ? (g.site.empty() ? "—" : g.site) : L.conference(r.conference).name) << " | "
                << L.team(g.home).fullName << seed_str(s.standings, g.home) << " | " << g.homeScore << "–" << g.awayScore << " | " << L.team(g.away).fullName
                << seed_str(s.standings, g.away) << " | " << L.team(g.winner).fullName << " |\n";
-
     md << "\n## Schedule check\n\n";
     const auto problems = check_schedule(L, s.schedule);
     md << "- Method: **" << s.schedule.method << "** (" << s.schedule.weeks << " weeks, " << s.schedule.games.size() << " games)\n";
     md << "- Rule check: " << (problems.empty() ? "**all rules met** (games per team, division twice, byes in the window, no back-to-back transatlantic trips)" : std::to_string(problems.size()) + " problem(s)") << "\n";
     for (const auto& p : problems) md << "  - " << p << "\n";
-    int ta = 0, ties = 0;
+    int ta = 0, ties = 0, pts = 0;
     for (const auto& g : s.schedule.games) ta += g.transatlantic;
-    for (const auto& g : s.results) ties += g.homeScore == g.awayScore;
-    md << "- Transatlantic games: " << ta << " · ties: " << ties << "\n";
-    md << "\nFull week-by-week schedule: `schedule.csv`; standings: `standings.csv`.\n";
+    for (const auto& g : s.results) { ties += g.homeScore == g.awayScore; pts += g.homeScore + g.awayScore; }
+    md << "- Transatlantic games: " << ta << " · ties: " << ties << " · points per team-game: " << fixed1(pts / (2.0 * std::max<std::size_t>(1, s.results.size()))) << "\n";
+    md << "\nWeek-by-week schedule with scores: `schedule.csv`; standings: `standings.csv`.\n";
     write_file(outDir + "/season.md", md.str());
 
     std::ostringstream st;
     st << "team,conference,division,div_rank,w,l,t,pf,pa,div_record,seed,seed_reason,strength\n";
     for (const auto& r : s.standings.teams) {
         const auto& t = L.team(r.teamId);
-        std::string why = r.seedReason;
-        std::replace(why.begin(), why.end(), '"', '\'');
-        st << r.teamId << "," << t.conferenceId << "," << t.divisionId << "," << r.divRank << "," << r.w << "," << r.l << "," << r.t << "," << r.pf << "," << r.pa
-           << "," << r.div_record() << "," << (r.seed ? std::to_string(r.seed) : "") << ",\"" << why << "\"," << round1(s.strength.count(r.teamId) ? s.strength.at(r.teamId) : 0.0) << "\n";
+        st << r.teamId << "," << t.conferenceId << "," << t.divisionId << "," << r.divRank << "," << r.w << "," << r.l << "," << r.t << "," << r.pf << "," << r.pa << ","
+           << r.div_record() << "," << (r.seed ? std::to_string(r.seed) : "") << "," << csv(r.seedReason) << "," << fixed1(s.strength.at(r.teamId)) << "\n";
     }
     write_file(outDir + "/standings.csv", st.str());
-
+    std::map<std::string, const GameResult*> res;
+    for (const auto& g : s.results) res[g.gameId] = &g;
     std::ostringstream sc;
     sc << "game,week,home,away,home_score,away_score,travel_km,travel_tier,transatlantic,kind\n";
-    for (std::size_t i = 0; i < s.schedule.games.size(); ++i) {
-        const auto& g = s.schedule.games[i];
-        int hs = 0, as = 0;
-        for (const auto& r : s.results)
-            if (r.gameId == g.id) { hs = r.homeScore; as = r.awayScore; }
-        sc << g.id << "," << g.week << "," << g.home << "," << g.away << "," << hs << "," << as << "," << g.travelKm << "," << g.travelTier << ","
-           << (g.transatlantic ? "yes" : "no") << "," << g.kind << "\n";
-    }
+    for (const auto& g : s.schedule.games)
+        sc << g.id << "," << g.week << "," << g.home << "," << g.away << "," << res[g.id]->homeScore << "," << res[g.id]->awayScore << "," << g.travelKm << "," << g.travelTier
+           << "," << (g.transatlantic ? "yes" : "no") << "," << g.kind << "\n";
     write_file(outDir + "/schedule.csv", sc.str());
 }
 
-namespace {
-
-std::string csv(std::string s)
+// ------------------------------------------------------------------ teams + staff
+void team_reports(const std::string& outDir, const LeagueReport& r)
 {
-    std::replace(s.begin(), s.end(), '"', '\'');
-    return "\"" + s + "\"";
+    const League& L = r.state.league;
+    const PlayerDefs& d = r.playerDefs;
+    const int pot = d.hidden_index("potential");
+    for (const auto& t : L.teams) {
+        std::ostringstream md;
+        md << header(r, t.fullName);
+        const auto& c = L.city(t.cityId);
+        const auto& rec = r.season.standings.of(t.id);
+        md << "_" << t.identity << "_\n\n";
+        md << "- **Division:** " << L.conference(t.conferenceId).name << " " << L.division(t.divisionId).name << " · founded " << t.founded << " · rival: "
+           << L.team(t.rivalId).fullName << "\n";
+        md << "- **Stadium:** " << t.stadium.name << " (" << t.stadium.naming << " name) · " << t.stadium.roof << " · " << t.stadium.surface << " · "
+           << t.stadium.capacity << " seats\n";
+        md << "- **City:** " << c.name << ", " << c.country << " · UTC" << (c.utcOffset >= 0 ? "+" : "") << c.utcOffset << " · " << c.altitudeM << " m · " << c.climate
+           << " · market " << c.market << " · tax " << c.tax << "\n";
+        md << "- **" << r.season.season << ":** " << rec.record() << " (" << rec.pf << "–" << rec.pa << ")" << (rec.seed ? ", playoff seed " + std::to_string(rec.seed) : "")
+           << " · roster strength " << fixed1(r.season.strength.at(t.id)) << "\n\n";
+        md << "## Staff\n\n| Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |\n|---|---|---|---|---|---|---|\n";
+        for (const auto& s : r.state.staff) {
+            if (s.teamId != t.id) continue;
+            std::string ex;
+            for (const auto& e : s.expertise) ex += (ex.empty() ? "" : ", ") + e;
+            md << "| " << s.role << (s.side.empty() ? "" : " (" + s.side + ")") << " | " << s.name() << " | " << s.age << " | " << fixed1(s.roleFit.at(s.role)) << " | "
+               << s.scoutGrade << " | " << ex << " | " << derive_personality(d, s.personality) << " |\n";
+        }
+        const auto depth = depth_chart(r.state, t.id);
+        auto row = [&](const Player* p) {
+            md << "| " << p->group << " | " << p->bestRole << " | " << p->name() << " | " << p->age << " | " << p->overall << " | " << p->hidden[static_cast<std::size_t>(pot)] << " | "
+               << p->archetype << " | " << height(p->body.heightIn) << " / " << p->body.weightLb << " | " << p->personalityArchetype << " | " << p->devArchetype << " | "
+               << p->college << " |\n";
+        };
+        const char* cols = "| Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Development | College |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+        md << "\n## Roster (true ratings)\n\n" << cols;
+        std::vector<const Player*> ps;
+        for (const auto& g : d.groupOrder) {
+            if (!depth.count(g)) continue;
+            for (const Player* p : depth.at(g)) {
+                if (p->status == Status::Roster) row(p);
+                else ps.push_back(p);
+            }
+        }
+        md << "\n## Practice squad\n\n" << cols;
+        for (const Player* p : ps) row(p);
+        write_file(outDir + "/teams/" + t.id + ".md", md.str());
+    }
 }
 
-std::string bar(int n, int scale)
+void staff_report(const std::string& outDir, const LeagueReport& r)
 {
-    return std::string(static_cast<std::size_t>(std::max(0, (n + scale - 1) / scale)), '#');
+    const League& L = r.state.league;
+    const StaffDefs& sd = r.staffDefs;
+    std::ostringstream md;
+    md << header(r, "Staff");
+    md << "Every team's stage 4–5 staff (v1: head coach, coordinators, GM, director of player personnel, two college scouts, a pro scout). "
+          "Ratings are 1–20 in four groups (Scouting, Coaching, Medical, Business); fit = (2 × primary + secondary) / 3 for the role (design P9b). "
+          "Biases are hidden: no team knows its scouts' biases.\n\n";
+    std::map<std::string, int> grades;
+    for (const auto& s : r.state.staff)
+        if (s.role.find("scout") != std::string::npos) grades[s.scoutGrade]++;
+    md << "**Scout grades across the league:**";
+    for (const char* g : {"Poor", "Average", "Good", "Great", "Elite"}) md << " " << g << " " << grades[g] << " ·";
+    md << "\n\n";
+    std::map<std::string, std::pair<int, int>> work; // scout -> weeks, players
+    for (const auto& a : r.assignments) { work[a.scoutId].first += a.weeks; work[a.scoutId].second++; }
+    for (const auto& t : L.teams) {
+        md << "## " << t.fullName << "\n\n| Role | Name | Age | Fit | Best-fit role | Scout grade | Expertise | Hidden bias | Assigned |\n|---|---|---|---|---|---|---|---|---|\n";
+        for (const auto& s : r.state.staff) {
+            if (s.teamId != t.id) continue;
+            std::string best;
+            double bv = -1;
+            for (const auto& role : sd.roleOrder)
+                if (s.roleFit.at(role) > bv) { bv = s.roleFit.at(role); best = role; }
+            std::string ex, bias;
+            for (const auto& e : s.expertise) ex += (ex.empty() ? "" : ", ") + e;
+            for (const auto& b : s.biases) bias += (bias.empty() ? "" : " + ") + b;
+            md << "| " << s.role << " | " << s.name() << " | " << s.age << " | " << fixed1(s.roleFit.at(s.role)) << " | " << best << " | " << s.scoutGrade << " | " << ex << " | "
+               << bias << " | " << (work.count(s.id) ? std::to_string(work[s.id].first) + " weeks, " + std::to_string(work[s.id].second) + " players" : "") << " |\n";
+        }
+        md << "\n";
+    }
+    write_file(outDir + "/staff.md", md.str());
 }
 
-} // namespace
-
-void write_draft_report(const std::string& outDir, const PlayerDefs& d, const std::vector<Player>& cls,
-                        const std::vector<GuardrailCheck>& checks, int draftYear, std::uint64_t seed)
+// ------------------------------------------------------------------ draft: truth and scouting
+void draft_class_report(const std::string& outDir, const LeagueReport& r)
 {
-    std::vector<const Player*> ps;
-    for (const auto& p : cls) ps.push_back(&p);
+    const PlayerDefs& d = r.playerDefs;
+    std::vector<const Player*> ps = r.state.draft_class();
     std::stable_sort(ps.begin(), ps.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
     const int pot = d.hidden_index("potential");
     std::ostringstream md;
-    md << "# " << draftYear << " draft class — the truth\n\n";
-    md << "_Seed " << seed << ". This report shows TRUE ratings and the HIDDEN prospect type, which no team sees. "
-       << "Scouting views (letters, bands, boards) are in `draft-scouting.md` once scouting runs._\n\n";
+    md << header(r, std::to_string(r.state.season + 1) + " draft class — the truth");
+    md << "_This report shows TRUE ratings and the HIDDEN prospect type, which no team sees. What teams believe is in `draft-scouting.md`._\n\n";
     int intl = 0;
-    std::map<std::string, int> groups, profiles, types, colleges;
+    std::map<std::string, int> groups, types, schools;
     for (const auto* p : ps) {
         intl += p->international;
         groups[p->group]++;
-        profiles[p->prospectProfile]++;
         types[p->prospectProfile + " → " + p->prospectType]++;
-        colleges[p->college == "International pathway" ? "International pathway" : p->smallSchool ? "Small school" : "Top-level school"]++;
+        schools[p->college == r.gen.internationalPathway ? "International pathway" : p->smallSchool ? "Small school" : "Top-level school"]++;
     }
-    md << "**" << ps.size() << " prospects** · international " << intl << " (" << (100 * intl / std::max<std::size_t>(1, ps.size())) << " %)\n\n";
+    md << "**" << ps.size() << " prospects** · born abroad " << intl << " (" << fixed1(100.0 * intl / std::max<std::size_t>(1, ps.size())) << " %)\n\n";
     md << "## Guardrails\n\n| Check | Value | Allowed | Result |\n|---|---|---|---|\n";
-    for (const auto& c : checks) md << "| " << c.check << " | " << c.value << " | " << c.min << " – " << c.max << " | " << (c.pass ? "pass" : "**FAIL**") << " |\n";
+    for (const auto& c : r.classChecks) md << "| " << c.check << " | " << c.value << " | " << c.min << " – " << c.max << " | " << (c.pass ? "pass" : "**FAIL**") << " |\n";
     md << "\n## True overall (one # = 2 prospects)\n\n```\n";
     for (int lo = 75; lo >= 35; lo -= 5) {
         int n = 0;
@@ -158,13 +311,13 @@ void write_draft_report(const std::string& outDir, const PlayerDefs& d, const st
     md << "\n## By prospect type (hidden) — visible profile → type\n\n| Profile → type | Prospects |\n|---|---|\n";
     for (const auto& [k, v] : types) md << "| " << k << " | " << v << " |\n";
     md << "\n## Schools\n\n";
-    for (const auto& [k, v] : colleges) md << "- " << k << ": " << v << "\n";
+    for (const auto& [k, v] : schools) md << "- " << k << ": " << v << "\n";
     md << "\n## Top 60 by true overall\n\n| # | Name | Pos | Age | Ht / Wt | College | Hometown | Ovr | Pot | Archetype | Profile → type | Personality | Development |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
     for (std::size_t i = 0; i < ps.size() && i < 60; ++i) {
         const Player& p = *ps[i];
-        md << "| " << i + 1 << " | " << p.name() << " | " << p.bestRole << " | " << p.age << " | " << p.body.heightIn / 12 << "'" << p.body.heightIn % 12 << "\" / " << p.body.weightLb
-           << " | " << p.college << " | " << p.hometown << " | " << p.overall << " | " << p.hidden[static_cast<std::size_t>(pot)] << " | " << p.archetype << " | "
-           << p.prospectProfile << " → " << p.prospectType << " | " << p.personalityArchetype << " | " << p.devArchetype << " |\n";
+        md << "| " << i + 1 << " | " << p.name() << " | " << p.bestRole << " | " << p.age << " | " << height(p.body.heightIn) << " / " << p.body.weightLb << " | " << p.college
+           << " | " << p.hometown << " | " << p.overall << " | " << p.hidden[static_cast<std::size_t>(pot)] << " | " << p.archetype << " | " << p.prospectProfile << " → "
+           << p.prospectType << " | " << p.personalityArchetype << " | " << p.devArchetype << " |\n";
     }
     md << "\nEvery prospect: `draft-class.csv`.\n";
     write_file(outDir + "/draft-class.md", md.str());
@@ -178,13 +331,74 @@ void write_draft_report(const std::string& outDir, const PlayerDefs& d, const st
     write_file(outDir + "/draft-class.csv", cs.str());
 }
 
-void write_development_report(const std::string& outDir, const League& L, const SoakResult& r, std::uint64_t seed)
+void draft_scouting_report(const std::string& outDir, const LeagueReport& r)
 {
+    const PlayerDefs& d = r.playerDefs;
+    const FogSettings& fs = r.fog;
+    const League& L = r.state.league;
+    const int pot = d.hidden_index("potential");
     std::ostringstream md;
-    md << "# Development soak — " << r.seasons.size() << " seasons\n\n";
-    md << "_Seed " << seed << ", configuration `" << L.configId << "`. The whole league lives " << r.seasons.size()
-       << " seasons: placeholder games, playing time from depth charts, yearly growth and decline, retirement, a placeholder draft "
-       << "(worst record first, best available) and roster rebuilds (stand-ins for Topic 3). " << r.tracked.size() - 1
+    md << header(r, std::to_string(r.state.season + 1) + " draft — what the teams believe");
+    md << "Teams never see the truth. Each team's scouts spend weeks on prospects (assignments in `staff.md`); the more a prospect is scouted, the more "
+          "letters appear and the tighter the bands get. Poor scouts can be confidently wrong. The truth is shown next to each view for review only.\n\n";
+    std::map<std::string, const Player*> byId;
+    for (const Player* p : r.state.draft_class()) byId[p->id] = p;
+    md << "## Public consensus board — top 40\n\n| Rank | Player | Pos | College | True ovr | True pot | Hidden type |\n|---|---|---|---|---|---|---|\n";
+    for (std::size_t i = 0; i < r.publicBoard.size() && i < 40; ++i) {
+        const Player* p = byId[r.publicBoard[i].playerId];
+        md << "| " << r.publicBoard[i].rank << " | " << p->name() << " | " << p->bestRole << " | " << p->college << " | " << p->overall << " | " << p->hidden[static_cast<std::size_t>(pot)]
+           << " | " << p->prospectType << " |\n";
+    }
+    std::map<std::string, int> pubRank;
+    for (const auto& b : r.publicBoard) pubRank[b.playerId] = b.rank;
+    std::map<std::string, std::string> staffName;
+    for (const auto& s : r.state.staff) staffName[s.id] = s.name() + " (" + s.role + ", " + s.scoutGrade + ")";
+    for (const auto& tk : r.knowledge) {
+        if (!tk.full) continue;
+        md << "\n## " << L.team(tk.teamId).fullName << " — director's board vs the consensus (⚑ = 25+ places apart)\n\n";
+        md << "| Dir. | Cons. | Diff | Player | Pos | Scouted | Verdict | Overall band | Potential band | True ovr | True pot |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+        std::map<std::string, const PlayerKnowledge*> k;
+        for (const auto& e : tk.players) k[e.playerId] = &e;
+        for (std::size_t i = 0; i < tk.directorBoard.size() && i < 40; ++i) {
+            const auto& b = tk.directorBoard[i];
+            const Player* p = byId[b.playerId];
+            const PlayerKnowledge* e = k[b.playerId];
+            const int diff = pubRank[b.playerId] - b.rank;
+            md << "| " << b.rank << " | " << pubRank[b.playerId] << " | " << (diff > 0 ? "+" : "") << diff << (std::abs(diff) >= 25 ? " ⚑" : "") << " | " << p->name() << " | "
+               << p->bestRole << " | " << e->pctScouted << " % | " << (e->verdict ? *e->verdict : "—") << " | "
+               << (e->overallBand ? std::to_string(e->overallBand->first) + "–" + std::to_string(e->overallBand->second) : "?") << " | " << e->potentialBand.first << "–"
+               << e->potentialBand.second << " | " << p->overall << " | " << p->hidden[static_cast<std::size_t>(pot)] << " |\n";
+        }
+        struct Acc { int players = 0, letters = 0, within = 0, overallIn = 0, overallN = 0; };
+        std::map<std::string, Acc> acc;
+        for (const auto& e : tk.players) {
+            auto it = byId.find(e.playerId);
+            if (it == byId.end()) continue;
+            Acc& a = acc[e.scoutId];
+            a.players++;
+            for (const auto& [i, l] : e.letters) {
+                a.letters++;
+                a.within += std::abs(fs.letter_index(l.grade) - fs.letter_index(fs.letter(it->second->ratings[static_cast<std::size_t>(i)]))) <= 1;
+            }
+            if (e.overallBand) { a.overallN++; a.overallIn += it->second->overall >= e.overallBand->first && it->second->overall <= e.overallBand->second; }
+        }
+        md << "\n**Scout accuracy on the class** (letters within one step of the truth; true overall inside the overall band)\n\n| Scout | Prospects led | Letters | Within one step | Overall inside band |\n|---|---|---|---|---|\n";
+        for (const auto& [sid, a] : acc)
+            md << "| " << (staffName.count(sid) ? staffName[sid] : sid) << " | " << a.players << " | " << a.letters << " | "
+               << (a.letters ? fixed1(100.0 * a.within / a.letters) + " %" : "—") << " | " << (a.overallN ? fixed1(100.0 * a.overallIn / a.overallN) + " %" : "—") << " |\n";
+    }
+    write_file(outDir + "/draft-scouting.md", md.str());
+}
+
+// ------------------------------------------------------------------ development
+void development_report(const std::string& outDir, const LeagueReport& rep)
+{
+    const League& L = rep.state.league;
+    const SoakResult& r = rep.soak;
+    std::ostringstream md;
+    md << header(rep, "Development soak — " + std::to_string(r.seasons.size()) + " seasons");
+    md << "_The whole league lives " << r.seasons.size() << " seasons: placeholder games, playing time from depth charts, yearly growth and decline, retirement, "
+       << "a placeholder draft (worst record first, best available) and roster rebuilds (stand-ins for Topic 3). " << r.tracked.size() - 1
        << " players are tracked (the first draft class + a roster sample), plus the guardrail test player._\n\n";
     int fails = 0;
     for (const auto& s : r.sanity) fails += !s.pass;
@@ -192,13 +406,15 @@ void write_development_report(const std::string& outDir, const League& L, const 
     for (const auto& s : r.sanity) md << "| " << s.check << " | " << s.value << " | " << s.min << " – " << s.max << " | " << (s.pass ? "pass" : "**FAIL**") << " |\n";
     md << "\n## The league season by season\n\n| Season | Champion | Mean overall | Mean age | 90+ players | Retired | Drafted | Released |\n|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : r.perSeason)
-        md << "| " << s.season << " | " << L.team(s.champion).fullName << " | " << s.meanOverall << " | " << s.meanAge << " | " << s.elite << " | " << s.retirements << " | " << s.drafted << " | " << s.released << " |\n";
+        md << "| " << s.season << " | " << L.team(s.champion).fullName << " | " << s.meanOverall << " | " << s.meanAge << " | " << s.elite << " | " << s.retirements << " | "
+           << s.drafted << " | " << s.released << " |\n";
     for (const auto& t : r.tracked) {
         if (!t.guardrail) continue;
         md << "\n## Early-decline guardrail — a 99-acceleration rookie (must be 97+ at 26)\n\n| Age | Acceleration | Physical | Technical | Mental | Overall |\n|---|---|---|---|---|---|\n";
-        for (const auto& y : t.years) md << "| " << y.age << " | " << (y.acceleration ? *y.acceleration : 0.0) << " | " << y.physical << " | " << y.technical << " | " << y.mental << " | " << y.overall << " |\n";
+        for (const auto& y : t.years)
+            md << "| " << y.age << " | " << fixed1(y.acceleration ? *y.acceleration : 0.0) << " | " << fixed1(y.physical) << " | " << fixed1(y.technical) << " | " << fixed1(y.mental)
+               << " | " << fixed1(y.overall) << " |\n";
     }
-    // medians by age per area
     std::map<int, std::vector<double>> ov, ph, te, me;
     for (const auto& t : r.tracked) {
         if (t.guardrail) continue;
@@ -208,8 +424,7 @@ void write_development_report(const std::string& outDir, const League& L, const 
     auto med = [](std::vector<double> v) { std::sort(v.begin(), v.end()); return v.empty() ? 0.0 : v.size() % 2 ? v[v.size() / 2] : (v[v.size() / 2 - 1] + v[v.size() / 2]) / 2; };
     md << "\n## Tracked players: medians by age (physical should turn first, technical keep growing, mental hold longest)\n\n| Age | Players | Overall | Physical | Technical | Mental |\n|---|---|---|---|---|---|\n";
     for (const auto& [age, v] : ov)
-        if (v.size() >= 5) md << "| " << age << " | " << v.size() << " | " << round1(med(v)) << " | " << round1(med(ph[age])) << " | " << round1(med(te[age])) << " | " << round1(med(me[age])) << " |\n";
-    // risers / fallers over the whole soak (players who never retired)
+        if (v.size() >= 5) md << "| " << age << " | " << v.size() << " | " << fixed1(med(v)) << " | " << fixed1(med(ph[age])) << " | " << fixed1(med(te[age])) << " | " << fixed1(med(me[age])) << " |\n";
     std::vector<std::pair<double, const SoakTracked*>> change;
     for (const auto& t : r.tracked)
         if (!t.guardrail && !t.years.back().retired) change.push_back({t.years.back().overall - t.years.front().overall, &t});
@@ -217,14 +432,55 @@ void write_development_report(const std::string& outDir, const League& L, const 
     auto table = [&](const char* title, bool top) {
         md << "\n## " << title << "\n\n| Player | Group | Development archetype | Start | End | Change |\n|---|---|---|---|---|---|\n";
         for (int i = 0; i < 10 && i < static_cast<int>(change.size()); ++i) {
-            const auto& [d, t] = top ? change[static_cast<std::size_t>(i)] : change[change.size() - 1 - static_cast<std::size_t>(i)];
-            md << "| " << t->name << " | " << t->group << " | " << t->developmentArchetype << " | " << t->years.front().overall << " (age " << t->years.front().age << ") | "
-               << t->years.back().overall << " | " << (d > 0 ? "+" : "") << round1(d) << " |\n";
+            const auto& [dd, t] = top ? change[static_cast<std::size_t>(i)] : change[change.size() - 1 - static_cast<std::size_t>(i)];
+            md << "| " << t->name << " | " << t->group << " | " << t->developmentArchetype << " | " << fixed1(t->years.front().overall) << " (age " << t->years.front().age << ") | "
+               << fixed1(t->years.back().overall) << " | " << (dd > 0 ? "+" : "") << fixed1(dd) << " |\n";
         }
     };
     table("Biggest risers (still active at the end)", true);
     table("Biggest fallers (still active at the end)", false);
     write_file(outDir + "/development.md", md.str());
+}
+
+void readme(const std::string& outDir, const LeagueReport& r, bool viewer)
+{
+    std::ostringstream md;
+    md << header(r, "Reports");
+    md << "Everything here is written by one command (seed " << r.state.seed << ", configuration `" << r.state.league.configId << "`):\n\n```\n"
+       << "build\\all\\tools\\league\\Release\\league.exe --out docs\\reports --seed " << r.state.seed << " --config " << r.state.league.configId
+       << " --fog-teams " << r.fullFogTeams.size() << "\n```\n\n";
+    if (viewer) md << "**Start with the viewer:** double-click `index.html` (no server, no internet). Open the **Fog** tab first.\n\n";
+    md << "| File | What it shows |\n|---|---|\n"
+       << "| `index.html` | The report viewer: league map, schedule grid, standings + bracket, teams, player cards, draft charts and boards, the fog overlay (truth vs what a team believes), development curves, staff |\n"
+       << "| `league.md` | Teams, alignment, cities, stadiums, travel tiers |\n"
+       << "| `rules.md` | Classic pro and Modern pro presets side by side |\n"
+       << "| `season.md`, `standings.csv`, `schedule.csv` | The " << r.season.season << " season: standings with tiebreaker notes, seeds and why, bracket, schedule check |\n"
+       << "| `teams/<ID>.md` | One page per team: identity, stadium, staff, roster with true ratings |\n"
+       << "| `staff.md` | Every team's staff, fits, scout grades, hidden biases, scouting workload |\n"
+       << "| `draft-class.md`, `draft-class.csv` | The next draft class — the truth, guardrails, hidden prospect types |\n"
+       << "| `draft-scouting.md` | The public board and the full-fog teams' boards and scout accuracy |\n"
+       << "| `development.md` | The " << r.soak.seasons.size() << "-season development soak and its stat-sanity checks |\n"
+       << "| `json/` | The data behind the viewer (contract: `json/SCHEMA.md`) |\n"
+       << "| `screenshots/` | One screenshot per viewer tab (from `check_viewer.py --shots`) |\n\n"
+       << "Full-detail fog teams in this run:";
+    for (const auto& t : r.fullFogTeams) md << " " << r.state.league.team(t).fullName << " ·";
+    md << "\n";
+    write_file(outDir + "/README.md", md.str());
+}
+
+} // namespace
+
+void write_all_reports(const std::string& outDir, const LeagueReport& r, const DataDir& dir, bool viewer)
+{
+    readme(outDir, r, viewer);
+    league_report(outDir, r);
+    rules_report(outDir, r, dir);
+    season_report(outDir, r);
+    team_reports(outDir, r);
+    staff_report(outDir, r);
+    draft_class_report(outDir, r);
+    draft_scouting_report(outDir, r);
+    development_report(outDir, r);
 }
 
 } // namespace freport

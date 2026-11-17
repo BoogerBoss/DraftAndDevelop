@@ -144,3 +144,18 @@ downloads doctest and raylib itself.)
   (prospects from scouting, own players from practice reports, watched pros; director's board).
 - Tests: 76 cases, all pass (elite scouting staff ranks the class about twice as truly as a poor one).
 - Next: MG13 league generator + all reports + JSON export (V1, V2) + schema doc + determinism test.
+
+### MG13 — League generator + reports + JSON export ✅
+- `build_league_report` (league + staff + 2027 season with roster strength + public board +
+  assignments + every team's knowledge + the soak) and `export_json` / `write_json_files` (V1: every
+  file of SCHEMA.md, keys added and documented there, floats to 1 decimal).
+- `league.exe --out DIR --seed N [--config|--teams] [--fog-teams N] [--no-viewer] [--soak-seasons N]`
+  writes all Markdown / CSV reports, `json/`, and `index.html` (viewer built in C++).
+- V2 tests (`test_export.cpp`): byte-identical JSON per seed, different seeds differ, truth hash
+  unchanged by exporting, ids and references valid, no truth keys in fog files, 8-team export.
+- CTest (`ctest --test-dir build/all/tools/league -C Release`): generate + `check_contract.py` for both
+  configurations (+ `check_viewer.py`, skipped without Edge). Seed 2027: 29,394 contract checks pass.
+- Default run: 2.4 s; JSON 14.5 MB; index.html 14.5 MB.
+- Tests: 80 doctest cases + 6 CTest checks, all pass.
+- Next: MG14 viewer on real data (letter scale from the export, schedule rule fix, retired years,
+  Canada as international), check_viewer on both configs, screenshots, commit the default reports.
