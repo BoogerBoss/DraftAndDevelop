@@ -1,0 +1,122 @@
+#include <doctest/doctest.h>
+
+#include <algorithm>
+
+#include "footballmgmt/contracts.h"
+#include "footballmgmt/depth.h"
+#include "footballmgmt/draft.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/roster.h"
+#include "footballmgmt/trades.h"
+
+using namespace fmgmt;
+
+namespace {
+
+struct Lab {
+    Franchise f{DataDir(), {"stage4-8", 909}};
+    World& w = f.w();
+    std::string A = w.L.teams[0].id, B = w.L.teams[1].id;
+};
+
+Player* by(World& w, const std::string& team, const std::string& group, bool best = true)
+{
+    Player* out = nullptr;
+    for (Player* p : w.on_team(team, Status::Roster))
+        if (p->group == group && (!out || (best ? p->overall > out->overall : p->overall < out->overall))) out = p;
+    return out;
+}
+
+} // namespace
+
+TEST_CASE("trades: valuation — position, age, contract and public tags matter")
+{
+    Lab L;
+    Player* qb = by(L.w, L.A, "QB");
+    Player* rb = by(L.w, L.A, "RB");
+    Player q = *qb, r = *rb;
+    q.overall = r.overall = 85;
+    q.age = r.age = 26;
+    q.id = qb->id;
+    r.id = rb->id;
+    CHECK(player_trade_value(L.w, L.B, q, false) > player_trade_value(L.w, L.B, r, false));
+    Player old = q;
+    old.age = 33;
+    CHECK(player_trade_value(L.w, L.B, q, false) > player_trade_value(L.w, L.B, old, false));
+    const double plain = player_trade_value(L.w, L.A, *qb, true);
+    for (Player* p : L.w.on_team(L.A, Status::Roster)) set_tag(L.w, L.A, p->id, "");
+    REQUIRE(set_tag(L.w, L.A, qb->id, "franchise_player").empty());
+    CHECK(player_trade_value(L.w, L.A, *qb, true) > 1.5 * plain); // a king's ransom
+    set_tag(L.w, L.A, qb->id, "for_sale");
+    CHECK(player_trade_value(L.w, L.A, *qb, true) < plain);
+}
+
+TEST_CASE("trades: legality — window, ownership, rosters and the cap")
+{
+    Lab L;
+    Player* p = by(L.w, L.A, "WR");
+    TradeProposal t{L.A, L.B, {p->id}, {}, {}, {}, {}};
+    CHECK(check_trade(L.w, t).empty());
+    TradeProposal bad{L.A, L.B, {by(L.w, L.B, "WR")->id}, {}, {}, {}, {}};
+    CHECK_FALSE(check_trade(L.w, bad).empty()); // not his
+    TradeProposal far{L.A, L.B, {}, {}, {"2031-R1-" + L.A}, {}, {}};
+    CHECK_FALSE(check_trade(L.w, far).empty()); // beyond three drafts
+    L.w.afterTradeDeadline = true;
+    CHECK(check_trade(L.w, t).find("deadline") != std::string::npos);
+}
+
+TEST_CASE("trades: executing one moves player, contract and picks; the old team keeps the proration; still legal")
+{
+    Lab L;
+    Player* p = nullptr;
+    for (const auto& [id, c] : L.w.contracts)
+        if (c.teamId == L.A && c.bonus_total() > 0 && c.kind == "veteran") { p = L.w.player(id); break; }
+    REQUIRE(p);
+    const std::string pid = p->id;
+    Money pro = 0;
+    for (const auto& y : L.w.contracts.at(pid).years) pro += y.proration;
+    const auto bPicks = picks_of(L.w, L.B, 2028);
+    TradeProposal t{L.A, L.B, {pid}, {}, {}, {bPicks[3]->id}, {}};
+    REQUIRE(execute_trade(L.w, t).empty());
+    CHECK(L.w.player(pid)->teamId == L.B);
+    CHECK(L.w.contracts.at(pid).teamId == L.B);
+    CHECK(find_pick(L.w, bPicks[3]->id)->owner == L.A);
+    CHECK(L.w.teams.at(L.A).cap.dead_in(2027) >= pro);
+    CHECK(check_rosters(L.w).empty());
+    CHECK(check_contracts(L.w).empty());
+    CHECK(L.w.trades.size() == 1);
+}
+
+TEST_CASE("trades: \"what would make this work?\" adds picks until the other side accepts")
+{
+    Lab L;
+    Player* star = by(L.w, L.B, "QB");
+    TradeProposal t{L.A, L.B, {}, {star->id}, {}, {}, {}};
+    CHECK_FALSE(evaluate_trade(L.w, L.B, t).accept);
+    const bool ok = counter_offer(L.w, t);
+    if (ok) {
+        CHECK(evaluate_trade(L.w, L.B, t).accept);
+        CHECK_FALSE(t.fromPicks.empty());
+    }
+}
+
+TEST_CASE("trades: AI teams trade during a season; every deal looked fair to the side that accepted; scout report")
+{
+    Franchise f(DataDir(), {"default-32", 2027});
+    std::vector<std::string> problems;
+    f.run_league_year([&](const World& w) {
+        for (const auto& m : check_rosters(w))
+            if (problems.size() < 5) problems.push_back(m);
+        for (const auto& m : check_contracts(w))
+            if (problems.size() < 5) problems.push_back(m);
+    });
+    for (const auto& m : problems) MESSAGE(m);
+    CHECK(problems.empty());
+    const World& w = f.w();
+    MESSAGE("trades in a season (besides the draft): " << w.trades.size());
+    CHECK(w.trades.size() >= 10);
+    for (const auto& t : w.trades) CHECK(t.toGet >= t.toGive);
+    for (const auto& t : w.trades) CHECK(t.day <= w.year.tradeDeadline);
+    const auto rep = pro_scout_report(w, w.L.teams[0].id);
+    CHECK(std::any_of(rep.begin(), rep.end(), [](const ScoutReportLine& l) { return l.kind == "target"; }));
+}

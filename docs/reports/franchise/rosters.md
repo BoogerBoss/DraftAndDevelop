@@ -8,132 +8,134 @@ _Topic 3 A (MG16). Every simulated day the league is checked: roster sizes for t
 
 | Kind | 2027 | 2028 | 2029 |
 |---|---|---|---|
-| activate | 91 | 97 | 121 |
+| activate | 92 | 96 | 122 |
 | all_league | 24 | 24 | 24 |
 | champion | 1 | 1 | 1 |
-| claim | 129 | 160 | 168 |
+| claim | 118 | 176 | 148 |
 | class | 2 | 1 | 1 |
-| cleared_waivers | 848 | 919 | 1162 |
+| cleared_waivers | 928 | 876 | 994 |
 | comp_pick | 0 | 0 | 32 |
-| contract_expired | 0 | 347 | 371 |
+| contract_expired | 0 | 358 | 387 |
 | draft | 256 | 256 | 256 |
 | draft_trade | 26 | 26 | 26 |
-| elevate | 246 | 261 | 251 |
-| extension | 0 | 164 | 284 |
-| futures | 320 | 320 | 319 |
-| hold_in | 8 | 7 | 9 |
-| holdout | 5 | 4 | 10 |
-| holdout_over | 13 | 11 | 19 |
-| injury | 807 | 781 | 792 |
+| elevate | 257 | 270 | 261 |
+| extension | 0 | 165 | 254 |
+| futures | 317 | 320 | 320 |
+| hold_in | 8 | 10 | 11 |
+| holdout | 6 | 3 | 10 |
+| holdout_over | 14 | 13 | 21 |
+| injury | 807 | 781 | 793 |
 | league_year | 1 | 1 | 1 |
-| negotiation | 0 | 81 | 145 |
+| negotiation | 0 | 83 | 134 |
 | offer_sheet | 0 | 11 | 2 |
-| offer_sheet_matched | 0 | 8 | 3 |
+| offer_sheet_matched | 0 | 7 | 4 |
 | offer_sheet_not_matched | 0 | 1 | 0 |
-| pick_traded | 91 | 90 | 92 |
-| poach | 7 | 1 | 3 |
+| pick_traded | 135 | 126 | 125 |
+| poach | 3 | 0 | 3 |
 | pro_bowl | 84 | 84 | 84 |
-| promote | 98 | 120 | 119 |
+| promote | 111 | 108 | 113 |
 | protect | 32 | 32 | 32 |
-| release | 198 | 237 | 275 |
-| release_ps | 98 | 84 | 96 |
-| reputation | 1 | 13 | 48 |
-| reserve_did_not_report | 5 | 4 | 10 |
-| reserve_injured_reserve | 187 | 205 | 214 |
-| restructure | 2 | 11 | 37 |
-| retire | 0 | 64 | 54 |
+| release | 195 | 241 | 275 |
+| release_ps | 93 | 101 | 104 |
+| reputation | 3 | 12 | 46 |
+| reserve_did_not_report | 6 | 3 | 10 |
+| reserve_injured_reserve | 187 | 205 | 218 |
+| restructure | 10 | 29 | 26 |
+| retire | 0 | 63 | 60 |
 | returns_to_school | 49 | 39 | 43 |
-| sign | 146 | 802 | 1017 |
-| sign_ps | 523 | 525 | 537 |
-| tag | 240 | 213 | 219 |
-| tag_franchise | 0 | 7 | 20 |
-| tender | 0 | 181 | 406 |
+| sign | 214 | 789 | 880 |
+| sign_ps | 524 | 529 | 540 |
+| tag | 240 | 214 | 215 |
+| tag_franchise | 0 | 7 | 25 |
+| tender | 0 | 176 | 403 |
+| trade | 28 | 16 | 14 |
+| trade_acquire | 28 | 16 | 14 |
 | udfa | 128 | 79 | 138 |
-| untag | 0 | 225 | 192 |
-| verbal_agreement | 0 | 10 | 14 |
-| verbal_fell_through | 0 | 0 | 1 |
-| waive | 977 | 1079 | 1330 |
+| untag | 0 | 226 | 200 |
+| verbal_agreement | 0 | 8 | 14 |
+| verbal_fell_through | 0 | 0 | 2 |
+| waive | 1046 | 1052 | 1142 |
 
 ## Rosters now
 
 | Team | Active | Practice squad (protected) | IR | Other reserve | IR returns used |
 |---|---|---|---|---|---|
 | New York Skyline | 63 | 0 (0) | 5 | 0 | 3 |
-| Boston Freedom | 63 | 0 (0) | 5 | 0 | 4 |
-| Philadelphia Founders | 63 | 0 (0) | 2 | 0 | 3 |
+| Boston Freedom | 63 | 0 (0) | 4 | 0 | 5 |
+| Philadelphia Founders | 63 | 0 (0) | 3 | 0 | 2 |
 | Toronto Voyageurs | 63 | 0 (0) | 2 | 0 | 5 |
-| DC Statesmen | 63 | 0 (0) | 2 | 0 | 2 |
+| DC Statesmen | 63 | 0 (0) | 3 | 0 | 2 |
 | Baltimore Harbormasters | 63 | 0 (0) | 1 | 0 | 4 |
-| Pittsburgh Forge | 63 | 0 (0) | 3 | 0 | 8 |
-| Cleveland Iron | 63 | 0 (0) | 7 | 0 | 3 |
-| Miami Sol | 63 | 0 (0) | 0 | 0 | 2 |
-| Atlanta Firebirds | 63 | 0 (0) | 2 | 0 | 2 |
+| Pittsburgh Forge | 63 | 0 (0) | 4 | 0 | 8 |
+| Cleveland Iron | 63 | 0 (0) | 6 | 0 | 5 |
+| Miami Sol | 63 | 0 (0) | 0 | 0 | 1 |
+| Atlanta Firebirds | 63 | 0 (0) | 4 | 0 | 2 |
 | Carolina Charm | 63 | 0 (0) | 1 | 0 | 1 |
-| Nashville Troubadours | 63 | 0 (0) | 4 | 0 | 3 |
+| Nashville Troubadours | 63 | 0 (0) | 4 | 0 | 2 |
 | London Swans | 63 | 0 (0) | 6 | 0 | 6 |
-| Munich Monks | 63 | 0 (0) | 1 | 0 | 3 |
+| Munich Monks | 63 | 0 (0) | 0 | 0 | 4 |
 | Paris Lumière | 63 | 0 (0) | 7 | 0 | 5 |
 | Madrid Imperials | 63 | 0 (0) | 3 | 0 | 7 |
-| Chicago Blizzard | 63 | 0 (0) | 2 | 0 | 5 |
+| Chicago Blizzard | 63 | 0 (0) | 2 | 0 | 4 |
 | Detroit Chrome | 63 | 0 (0) | 5 | 0 | 6 |
 | Minneapolis Pines | 63 | 0 (0) | 1 | 0 | 2 |
-| Cincinnati Monarchs | 63 | 0 (0) | 2 | 0 | 5 |
-| Kansas City Twisters | 62 | 0 (0) | 4 | 0 | 5 |
+| Cincinnati Monarchs | 63 | 0 (0) | 3 | 0 | 4 |
+| Kansas City Twisters | 63 | 0 (0) | 4 | 0 | 6 |
 | St. Louis Archers | 63 | 0 (0) | 2 | 0 | 1 |
 | Denver Prospectors | 63 | 0 (0) | 6 | 0 | 3 |
-| Las Vegas Neon | 63 | 0 (0) | 3 | 0 | 4 |
+| Las Vegas Neon | 63 | 0 (0) | 4 | 0 | 4 |
 | Dallas Wranglers | 63 | 0 (0) | 2 | 0 | 4 |
-| Houston Slicks | 63 | 0 (0) | 5 | 0 | 3 |
+| Houston Slicks | 63 | 0 (0) | 5 | 0 | 2 |
 | New Orleans Bayou | 63 | 0 (0) | 4 | 0 | 4 |
 | Mexico City Quetzales | 63 | 0 (0) | 2 | 0 | 2 |
-| Los Angeles Comets | 63 | 0 (0) | 1 | 0 | 2 |
-| Bay Area Fog | 63 | 0 (0) | 6 | 0 | 2 |
-| Seattle Evergreens | 63 | 0 (0) | 3 | 0 | 1 |
-| Vancouver Orcas | 63 | 0 (0) | 4 | 0 | 1 |
+| Los Angeles Comets | 63 | 0 (0) | 2 | 0 | 2 |
+| Bay Area Fog | 63 | 0 (0) | 5 | 0 | 2 |
+| Seattle Evergreens | 63 | 0 (0) | 3 | 0 | 2 |
+| Vancouver Orcas | 63 | 0 (0) | 3 | 0 | 2 |
 
 ## Sample: the last 40 moves of the New York Skyline
 
 | Date | Move | Player | Detail |
 |---|---|---|---|
-| Dec 16 2029 | injury | Treante Dunn | 1 game(s) |
-| Dec 16 2029 | injury | Tymari Kirkton | 17 game(s) |
-| Dec 16 2029 | reserve_injured_reserve | Tymari Kirkton |  |
-| Dec 16 2029 | promote | DeMari Powers |  |
-| Dec 23 2029 | injury | Segun Winman | 9 game(s) |
-| Dec 23 2029 | reserve_injured_reserve | Segun Winman |  |
-| Dec 23 2029 | activate | Quinjuan Russell |  |
-| Dec 30 2029 | injury | Marshall Hayer | 17 game(s) |
-| Dec 30 2029 | injury | Termari Stonelow | 9 game(s) |
-| Dec 30 2029 | reserve_injured_reserve | Marshall Hayer |  |
-| Dec 30 2029 | reserve_injured_reserve | Termari Stonelow |  |
-| Dec 30 2029 | activate | Kemari Hazelworth |  |
-| Dec 30 2029 | promote | DeMond Sutburn |  |
+| Dec 16 2029 | promote | Keenan Medby |  |
+| Dec 23 2029 | injury | Art Elldale | 9 game(s) |
+| Dec 23 2029 | reserve_injured_reserve | Art Elldale |  |
+| Dec 23 2029 | activate | Jalon Westland |  |
+| Dec 30 2029 | injury | LaMond Green | 17 game(s) |
+| Dec 30 2029 | injury | Kamari Rockberg | 9 game(s) |
+| Dec 30 2029 | reserve_injured_reserve | LaMond Green |  |
+| Dec 30 2029 | reserve_injured_reserve | Kamari Rockberg |  |
+| Dec 30 2029 | activate | Ikenna Hollwood |  |
+| Dec 30 2029 | sign | Trerick Fairworth | 1 yr, $1020K a year |
 | Feb 9 2030 | reputation |  | now known as: churn |
-| Feb 9 2030 | futures | Samuel Weswell |  |
-| Feb 9 2030 | futures | Dominic Carrman |  |
-| Feb 9 2030 | futures | Terron Sumson |  |
+| Feb 9 2030 | reputation |  | now known as: plays_rookies |
+| Feb 9 2030 | futures | Darante Penell |  |
+| Feb 9 2030 | futures | Emery Cain |  |
+| Feb 9 2030 | futures | Parker Silverham |  |
+| Feb 9 2030 | futures | Semisi Latu |  |
 | Feb 9 2030 | futures | Jamar Deanhurst |  |
-| Feb 9 2030 | futures | Javon Ashhurst |  |
-| Feb 9 2030 | futures | Tremarcus Cliffsley |  |
-| Feb 9 2030 | futures | Ignacio Chesterell |  |
-| Feb 9 2030 | futures | Emeka Stewart |  |
-| Feb 9 2030 | futures | Chuck Mansden |  |
-| Feb 9 2030 | futures | Ellery Stanburn |  |
-| Feb 9 2030 | release_ps | Eli Burfield | season over |
-| Feb 10 2030 | pro_bowl | Lamar Redton | Edge |
-| Feb 10 2030 | pro_bowl | Semisi Vainikolo | WR |
-| Feb 10 2030 | all_league | Semisi Vainikolo | WR |
-| Mar 9 2030 | extension | Kenny Shelstone | 2 more years at $12.8M a year |
-| Mar 9 2030 | extension | Jalon Eastell | 3 more years at $6.10M a year |
-| Mar 9 2030 | negotiation | DeShawn Crawley | won't re-sign: cooling-off: signed on Nov 11 2029 |
-| Mar 9 2030 | negotiation | Quinvaun Clayburn | won't re-sign: cooling-off: signed on Sep 16 2029 |
-| Mar 9 2030 | negotiation | DeMond Sutburn | won't re-sign: cooling-off: signed on Dec 30 2029 |
-| Mar 9 2030 | negotiation | DeMari Powers | won't re-sign: cooling-off: signed on Dec 16 2029 |
+| Feb 9 2030 | futures | Scott Dodson |  |
+| Feb 9 2030 | futures | Matt Holwell |  |
+| Feb 9 2030 | futures | Marcus Overton |  |
+| Feb 9 2030 | futures | Tomas Fenlow |  |
+| Feb 9 2030 | futures | DeMari Powers |  |
+| Feb 9 2030 | release_ps | Terrius Midworth | season over |
+| Feb 10 2030 | pro_bowl | Gregory Medberg | CB |
+| Feb 10 2030 | all_league | Gregory Medberg | CB |
+| Mar 9 2030 | negotiation | Tyonte Linddale | won't re-sign: wants to test free agency |
+| Mar 9 2030 | extension | Kenny Shelstone | 2 more years at $13.2M a year |
+| Mar 9 2030 | negotiation | Eduardo Lindlow | won't re-sign: wants to test free agency |
+| Mar 9 2030 | extension | Jalon Eastell | 3 more years at $6.20M a year |
+| Mar 9 2030 | extension | DeRon Marcott | 5 more years at $3.10M a year |
+| Mar 9 2030 | negotiation | Trerick Fairworth | won't re-sign: cooling-off: signed on Dec 30 2029 |
+| Mar 9 2030 | negotiation | Damon Talcombe | won't re-sign: cooling-off: signed on Nov 11 2029 |
 | Mar 9 2030 | tender | Tyonte Linddale | first_round: $10421K |
 | Mar 9 2030 | tender | Quinjuan Russell | original_round: $4723K |
-| Mar 9 2030 | tender | Darlen Stoneson | erfa: $1325K |
-| Mar 9 2030 | tender | DeMond Sutburn | erfa: $1255K |
-| Mar 9 2030 | tender | Eduardo Kirkberg | original_round: $4723K |
-| Mar 9 2030 | tender | DeShawn Crawley | erfa: $1185K |
+| Mar 9 2030 | tender | Richard Southwood | original_round: $4723K |
+| Mar 9 2030 | tender | Keenan Medby | erfa: $1325K |
+| Mar 9 2030 | tender | Kevonte Kimble | erfa: $1255K |
+| Mar 9 2030 | tender | Eduardo Lindlow | erfa: $1255K |
+| Mar 9 2030 | tender | Hakeem Thornworth | erfa: $1325K |
+| Mar 9 2030 | tender | Trerick Fairworth | erfa: $1185K |
 
 The full log is in the viewer (**Roster moves** tab) and `json/franchise.json`.

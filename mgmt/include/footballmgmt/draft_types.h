@@ -81,6 +81,14 @@ struct FaSigning {
     std::vector<std::string> considering; // the other teams that had offers in (public: names only)
 };
 
+// A completed trade (MG22) with each side's valuation (pick-chart points, as that team saw it).
+struct TradeRecord {
+    int day = 0;
+    std::string from, to;
+    std::vector<std::string> fromPlayers, toPlayers, fromPicks, toPicks;
+    double fromGive = 0, fromGet = 0, toGive = 0, toGet = 0;
+};
+
 struct Philosophy {
     std::map<std::string, int> scale;              // win_now, analytics, ruthless, aggressive, trades_picks, fa_spender (1-20)
     std::map<std::string, double> positionalValue; // group -> draft-value shift on top of the league's (board points)

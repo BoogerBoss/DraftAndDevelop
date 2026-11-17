@@ -8,6 +8,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/trades.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
 
@@ -317,6 +318,37 @@ void fa_report(const std::string& outDir, const World& w, const FranchiseRun& ru
     write_file(outDir + "/franchise/free-agency.md", md.str());
 }
 
+void trades_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "Trades and AI GMs");
+    md << "_Topic 3 F, R7, B9 (MG22). One trade AI for every team: players and picks are valued in pick-chart points (talent, "
+          "position, age, contract surplus, need, the GM's philosophy; the owner's asking price follows the player's public tag). A deal "
+          "happens when the answering team gets at least 5 % more than it gives (more if the caller has a trade-caution reputation). "
+          "No trades from the deadline to the new league year. Draft-day pick trades are in draft.md._\n\n";
+    md << "## Every trade (" << w.trades.size() << ")\n\n| Date | Caller | Gets | Partner | Gets | Caller's view (give / get) | Partner's view (give / get) |\n|---|---|---|---|---|---|---|\n";
+    auto assets = [&](const std::vector<std::string>& ps, const std::vector<std::string>& picks) {
+        std::string s;
+        for (const auto& id : ps) {
+            const Player* p = w.player(id);
+            s += (s.empty() ? "" : ", ") + (p ? p->name() + " (" + p->position + ", " + std::to_string(p->age) + ")" : id);
+        }
+        for (const auto& id : picks) s += (s.empty() ? "" : ", ") + id;
+        return s.empty() ? std::string("—") : s;
+    };
+    for (const auto& t : w.trades) {
+        char a[64], b[64];
+        std::snprintf(a, sizeof a, "%.0f / %.0f", t.fromGive, t.fromGet);
+        std::snprintf(b, sizeof b, "%.0f / %.0f", t.toGive, t.toGet);
+        md << "| " << date_label(t.day) << " | " << t.from << " | " << assets(t.toPlayers, t.toPicks) << " | " << t.to << " | " << assets(t.fromPlayers, t.fromPicks) << " | " << a
+           << " | " << b << " |\n";
+    }
+    const auto& team = w.L.teams.front();
+    md << "\n## " << team.fullName << " — head pro scout report\n\n| Kind | Team | Note | Estimated cost (chart points) |\n|---|---|---|---|\n";
+    for (const auto& l : pro_scout_report(w, team.id)) md << "| " << l.kind << " | " << l.teamId << " | " << l.text << " | " << (l.estimate > 0 ? std::to_string(static_cast<int>(l.estimate)) : "") << " |\n";
+    write_file(outDir + "/franchise/trades.md", md.str());
+}
+
 } // namespace
 
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
@@ -327,6 +359,7 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     draft_report(outDir, w, run);
     front_office_report(outDir, w, run);
     fa_report(outDir, w, run);
+    trades_report(outDir, w, run);
     std::ostringstream md;
     md << fheader(w, run, "Franchise reports (Topics 3–6)");
     md << "| Report | What it shows |\n|---|---|\n";
@@ -335,6 +368,7 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     md << "| [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |\n";
     md << "| [front-office.md](front-office.md) | Negotiation: reputation tags and credibility, promises, holdouts, how talks went |\n";
     md << "| [free-agency.md](free-agency.md) | Free agency day by day: signings per day, the biggest deals with who else was in the running, offer sheets |\n";
+    md << "| [trades.md](trades.md) | Every trade with each side's valuation; one team's head pro scout report |\n";
     md << "| [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";

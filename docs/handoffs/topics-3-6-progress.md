@@ -144,3 +144,18 @@ MG18D commit: `1bf82de`.
 - Tests: 131 doctest cases (3 new); 6 CTest checks pass. The report tool takes ~29 s for 3 years
   (free-agency asks are the cost).
 - Next: MG22 trades and AI GMs (valuation, philosophies, AI offers, deadline, pro scout report).
+
+MG21 commit: `75d4891`.
+
+### MG22 — Trades and AI GMs ✅
+- `trades.h/.cpp`: player and pick valuation in pick-chart points (talent, position, age, contract
+  surplus, need, GM philosophy, public tags for the owner's price, trade-caution reputation);
+  legality (window closed from the deadline to the new league year, ownership, three drafts, rosters,
+  cap with the contract moving and proration staying behind); execution (contracts, picks,
+  conditions; broken tags / promises; veterans traded); counteroffers; AI-initiated offers; the head
+  pro scout report. GM philosophies (MG19, with additive positional values from MG18D) drive it.
+- Export `json/franchise-trades.json` (and `franchise-draft.json` → `classes`, `boardModel`); report
+  `franchise/trades.md`; viewer tab **Trades**; the **Draft value** tab gained Rob's all-positions
+  big board with live shift edits (also covered by `check_viewer.py` through the draftvalue tab).
+- Tests: 136 doctest cases (5 new); 6 CTest checks pass. Report tool ~34 s.
+- Next: MG22A aging (Rob's aging targets and cliff age, main 09a87b5), then MG23 Topic 3 soak.

@@ -8,6 +8,7 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/trades.h"
 #include "footballmgmt/staff.h"
 
 namespace fmgmt {
@@ -604,6 +605,17 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                         if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
                 update_reputation_tags(W);
                 ai_season_end(W);
+            }
+        }
+        // trade calls: Tuesdays in season before the deadline, and weekly in the early offseason
+        {
+            bool tradeDay = false;
+            for (int gd : W.year.weekGames) tradeDay = tradeDay || W.today == gd + 2;
+            const auto& ow = W.tradeData.at("offseasonWeeks");
+            for (int k = ow[0].get<int>(); k <= ow[1].get<int>(); ++k) tradeDay = tradeDay || W.today == W.year.start + 7 * k + 3;
+            if (tradeDay) {
+                step = "ai_trade_week";
+                ai_trade_week(W);
             }
         }
         step = "fa_daily";

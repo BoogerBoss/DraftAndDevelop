@@ -6,6 +6,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/trades.h"
 #include "footballmgmt/export.h"
 
 namespace fmgmt {
@@ -239,7 +240,37 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             phil[id] = {{"scales", sc}, {"labels", t.philosophy.labels}};
         }
         j["philosophies"] = phil;
+        // classes on the board now (for the big board on the Draft value tab)
+        OJson classes = OJson::object();
+        for (const auto& p : w.st.players)
+            if (p.status == Status::DraftProspect)
+                classes[std::to_string(p.classYear)].push_back(OJson::array({p.id, p.name(), p.group, p.bestRole, p.overall, p.potential(w.pd)}));
+        j["classes"] = classes;
+        j["classColumns"] = OJson::array({"id", "name", "group", "role", "overall", "potential"});
+        OJson shares = OJson::object(), shifts = OJson::object();
+        for (const auto& [g, s] : w.gen.classGroupShares) shares[g] = s;
+        for (const auto& g : w.pd.groupOrder) shifts[g] = w.pd.group(g).draftValueShift;
+        j["boardModel"] = {{"groupShares", shares}, {"shifts", shifts}, {"scarcityPoints", w.draftData.scarcityPoints}};
         files["franchise-draft.json"] = j;
+    }
+    // ---- franchise-trades.json: every trade with each side's valuation, and the pro scouts' reports (MG22)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-trades", "Trades with what each side gave and got in pick-chart points as that team valued it; each team's head pro scout report now.");
+        OJson ts = OJson::array();
+        for (const auto& t : w.trades)
+            ts.push_back({{"date", iso_date(t.day)}, {"from", t.from}, {"to", t.to}, {"fromPlayers", t.fromPlayers}, {"toPlayers", t.toPlayers},
+                          {"fromPicks", t.fromPicks}, {"toPicks", t.toPicks}, {"fromGive", round1(t.fromGive)}, {"fromGet", round1(t.fromGet)},
+                          {"toGive", round1(t.toGive)}, {"toGet", round1(t.toGet)}});
+        j["trades"] = ts;
+        OJson reports = OJson::object();
+        for (const auto& t : w.L.teams) {
+            OJson lines = OJson::array();
+            for (const auto& l : pro_scout_report(w, t.id)) lines.push_back(OJson::array({l.kind, l.teamId, l.playerId, l.text, round1(l.estimate)}));
+            reports[t.id] = lines;
+        }
+        j["scoutReports"] = reports;
+        files["franchise-trades.json"] = j;
     }
     // ---- franchise-fa.json: free agency day by day (MG21)
     {

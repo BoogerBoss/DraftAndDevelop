@@ -222,6 +222,72 @@
       { label: "Date", get: (x) => x[0] }, { label: "What", get: (x) => label(x[2]) }, { label: "Player", get: (x) => (x[3] ? person(x[3]).name : "") },
       { label: "Detail", get: (x) => x[4] }], talks)));
   };
+  // ---------------------------------------------------------------- Big board (all positions, live what-if)
+  // Rob, 2026-11-17: one combined board for the selected class, a position-mix strip, and live shift edits
+  // with a copyable JSON snippet. Viewer only: nothing writes to the data files.
+  const GROUP_COLOURS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)", "var(--c7)", "var(--c8)"];
+  function bigBoard(view) {
+    const D = DATA["franchise-draft"];
+    const classes = {};
+    if (DATA.players) classes["snapshot"] = DATA.players.players.filter((p) => p.status === "draft_prospect").map((p) => ({ id: p.id, name: p.name, group: p.group, role: p.bestRole, overall: p.overall, potential: p.hidden.potential }));
+    if (D && D.classes) {
+      const c = D.classColumns;
+      for (const [y, rows] of Object.entries(D.classes)) classes["franchise " + y] = rows.map((r) => Object.fromEntries(c.map((k, i) => [k, r[i]])));
+    }
+    const keys = Object.keys(classes);
+    if (!keys.length) return;
+    const model = (D && D.boardModel) || { groupShares: {}, shifts: Object.fromEntries(Object.entries(DATA.players.groups).map(([g, x]) => [g, x.draftValueShift || 0])), scarcityPoints: 3 };
+    const groups = Object.keys(model.shifts);
+    const colour = (g) => GROUP_COLOURS[groups.indexOf(g) % GROUP_COLOURS.length];
+    const state = { cls: keys[0], show: 100, shifts: { ...model.shifts } };
+    const box = h("section", { class: "card span" });
+    view.append(box);
+    function draw() {
+      box.replaceChildren();
+      const list = classes[state.cls];
+      const base = (p) => 0.6 * p.overall + 0.4 * p.potential;
+      // scarcity: how many of the group are in the top 64 by base + shift, against the group's share
+      const pre = list.slice().sort((a, b) => base(b) + state.shifts[b.group] - (base(a) + state.shifts[a.group]));
+      const top64 = {};
+      pre.slice(0, 64).forEach((p) => (top64[p.group] = (top64[p.group] || 0) + 1));
+      const sumShares = Object.values(model.groupShares).reduce((a, b) => a + b, 0) || 1;
+      const scarcity = (g) => {
+        const exp = (64 * (model.groupShares[g] || 0)) / sumShares;
+        return exp > 0 ? Math.max(-0.5, Math.min(0.8, (exp - (top64[g] || 0)) / exp)) * model.scarcityPoints : 0;
+      };
+      const final = (p) => base(p) + state.shifts[p.group] + scarcity(p.group);
+      const ranked = list.slice().sort((a, b) => final(b) - final(a));
+      const noShift = list.slice().sort((a, b) => base(b) - base(a));
+      const rankNoShift = new Map(noShift.map((p, i) => [p.id, i + 1]));
+      const posRank = {};
+      const pr = new Map();
+      ranked.forEach((p) => { posRank[p.group] = (posRank[p.group] || 0) + 1; pr.set(p.id, p.group + posRank[p.group]); });
+      box.append(h("h3", null, "Big board — every position together"));
+      box.append(h("div", { class: "controls" },
+        control("Class", select(keys.map((k) => ({ value: k, label: k })), state.cls, (v) => { state.cls = v; draw(); })),
+        control("Show", select([{ value: "100", label: "top 100" }, { value: "256", label: "top 256" }], String(state.show), (v) => { state.show = Number(v); draw(); }))));
+      // live shift inputs
+      const inputs = h("div", { class: "controls" }, ...groups.map((g) => {
+        const inp = h("input", { type: "number", step: "0.5", value: String(state.shifts[g]), style: "width:4.5em", onchange: (e) => { state.shifts[g] = Number(e.target.value) || 0; draw(); } });
+        return h("label", { class: "control" }, h("span", { class: "swatch", style: `--a:${colour(g)};--b:${colour(g)}` }), g + " ", inp);
+      }));
+      box.append(h("p", { class: "note" }, "Group shifts (edit to re-rank; data values shown first):"), inputs);
+      const changed = Object.fromEntries(groups.filter((g) => state.shifts[g] !== model.shifts[g]).map((g) => [g, state.shifts[g]]));
+      box.append(h("pre", { class: "note" }, Object.keys(changed).length ? "positions.json draftValueShift edits: " + JSON.stringify(changed) : "No edits yet."));
+      // position mix strip
+      const cuts = [10, 32, 64, 100];
+      box.append(UI.table([{ label: "Group", get: (g) => g }, ...cuts.map((c) => ({ label: "Top " + c, get: (g) => ranked.slice(0, c).filter((p) => p.group === g).length, num: true }))], groups));
+      box.append(UI.table([
+        { label: "Rank", get: (p) => ranked.indexOf(p) + 1, num: true },
+        { label: "Prospect", get: (p) => h("span", null, h("span", { class: "swatch", style: `--a:${colour(p.group)};--b:${colour(p.group)}` }), p.name) },
+        { label: "Group / role", get: (p) => `${p.group} / ${p.role}` }, { label: "Ovr", get: (p) => p.overall, num: true }, { label: "Pot", get: (p) => p.potential, num: true },
+        { label: "Base", get: (p) => base(p).toFixed(1), num: true }, { label: "Shift", get: (p) => state.shifts[p.group], num: true },
+        { label: "Scarcity", get: (p) => scarcity(p.group).toFixed(1), num: true }, { label: "Final", get: (p) => final(p).toFixed(1), num: true },
+        { label: "Rank without shift", get: (p) => rankNoShift.get(p.id), num: true }, { label: "Pos rank", get: (p) => pr.get(p.id) }], ranked.slice(0, state.show)));
+    }
+    draw();
+  }
+
   // ---------------------------------------------------------------- Draft value tuning (MG18D)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["draftvalue", "Draft value"]);
   VIEWS.draftvalue = (view, args) => {
@@ -251,6 +317,7 @@
     const top = cls.slice().sort((a, b) => val(b, shiftOf(b)) - val(a, shiftOf(a))).slice(0, 64);
     const counts = groups.map((x) => ({ label: x, value: top.filter((p) => p.group === x).length }));
     view.append(card("Top 64 of the class by group (with the tried shift)", Charts.bar(counts, { labelW: 60, width: 460, rowH: 16 })));
+    bigBoard(view);
   };
   // ---------------------------------------------------------------- Free agency day by day (MG21)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["freeagency", "Free agency"]);
@@ -284,5 +351,24 @@
       { label: "Date", get: (s) => s.date }, { label: "Player", get: (s) => person(s.playerId).name }, { label: "Old", get: (s) => s.oldTeam },
       { label: "New", get: (s) => s.newTeam }, { label: "APY", get: (s) => "$" + (s.apy / 1e6).toFixed(2) + "M", num: true }, { label: "Tender", get: (s) => s.tender },
       { label: "Outcome", get: (s) => (!s.decided ? "pending" : s.matched ? "matched" : "not matched") }], A.offerSheets)));
+  };
+  // ---------------------------------------------------------------- Trades (MG22)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["trades", "Trades"]);
+  VIEWS.trades = (view, args) => {
+    intro(view, "Trades", "Are trades believable? Each one with what both sides gave and got, valued in pick-chart points the way each team saw it; and each team's head pro scout report.");
+    if (!need(view, "franchise-trades")) return;
+    const X = DATA["franchise-trades"];
+    const team = args[0] && DATA.idx.team.get(args[0]) ? args[0] : DATA.league.teams[0].id;
+    view.append(h("div", { class: "controls" }, control("Pro scout report for", select(teamOptions(), team, (v) => (location.hash = "trades/" + v)))));
+    const asset = (ps, picks) => [...ps.map((id) => `${person(id).name} (${person(id).position})`), ...picks].join(", ") || "—";
+    view.append(wide(`Every trade (${X.trades.length})`, UI.table([
+      { label: "Date", get: (t) => t.date }, { label: "Caller", get: (t) => t.from }, { label: "Caller gets", get: (t) => asset(t.toPlayers, t.toPicks) },
+      { label: "Partner", get: (t) => t.to }, { label: "Partner gets", get: (t) => asset(t.fromPlayers, t.fromPicks) },
+      { label: "Caller give / get", get: (t) => `${Math.round(t.fromGive)} / ${Math.round(t.fromGet)}` },
+      { label: "Partner give / get", get: (t) => `${Math.round(t.toGive)} / ${Math.round(t.toGet)}` }], X.trades.slice().reverse())));
+    const lines = X.scoutReports[team] || [];
+    view.append(wide(`Head pro scout report — ${teamName(team)}`, UI.table([
+      { label: "Kind", get: (l) => label(l[0]) }, { label: "Team", get: (l) => l[1] }, { label: "Note", get: (l) => l[3] },
+      { label: "Est. cost", get: (l) => (l[4] ? Math.round(l[4]) : ""), num: true }], lines)));
   };
 })();
