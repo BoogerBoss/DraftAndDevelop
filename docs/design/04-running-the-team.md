@@ -56,6 +56,17 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   all shorten it.** The offseason programme and camp do most of the learning; the rest carries into the season.
   The on-field effect is a sim hook (execution / mental-error modifier by team proficiency).
 - AI teams and GMs weigh all of this when hiring coaches and signing players (fit to the play-callers' schemes).
+- **Losing proficiency (Rob, 2026-11-17)** — same rules for coaches and players, all numbers data:
+  1. **Grace year:** nothing is lost in the first season a scheme isn't used.
+  2. **Fade:** about −1 a season while above 12 (Competent), about −0.5 a season below.
+  3. **Floor:** never below about half the peak reached.
+  4. **Related schemes slow the fade** (same similarity table as above).
+  5. **Deep roots:** 8+ years in a scheme halve the fade.
+  6. **Personality / learning ability** shift the rate a little.
+  7. **Relearning:** a scheme once known is regained at about twice the normal rate until back to the old peak.
+  8. **Players fade about 1.5× faster** than coaches (terminology and habits go first).
+  Example: West Coast 17 after 5 years, then 10 years elsewhere → 17 after year 1, about 14 by year 4, about 11
+  by year 10, floor 8.5; back on a West Coast team he returns to 17 in about 3 seasons.
 
 ### B. Practice and training
 | # | Item | Decision |
