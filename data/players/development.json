@@ -1,0 +1,65 @@
+{
+  // Development model (design Topic 2, 2b "growth and regression run together from day one", D1-D5,
+  // per-area ages, early-decline guardrail; P11: tuned with multi-season automated tests).
+  // Every rating grows and declines every year. Before an area's peak, natural growth closes the gap
+  // to potential; from peak to peak end only practice and playing time hold off decline; after the
+  // peak end decline takes over (slowed by good practice and playing time).
+
+  // Natural growth: the area closes its share of (potential - overall) by its peak, scaled by these.
+  "naturalGrowth": 1.0,
+  "growthTaper": 6,               // ratings near 99 grow less: growth x (99 - r) / (99 - r + taper)
+  "unusedRatingGrowth": 0.3,      // ratings the player's role does not use grow at this share
+  // Practice and playing time (any age): rating points per year, before personality and coaching.
+  "practiceGrowth": { "physical": 0.15, "technical": 0.6, "mental": 0.5 },
+  "playingTimeGrowth": { "physical": 0.1, "technical": 1.0, "mental": 0.9 },
+  // Practice / playing time add growth only while the player is below his potential (full effect when
+  // headroomFull points or more below it); at his potential they hold off decline instead (a share
+  // plateauHold of their value), which gives the plateau between peak and peak end.
+  "headroomFull": 6,
+  "plateauHold": 0.6,
+  // Decline per year. Before the peak end: tiny (the early-decline guardrail). After it: grows with
+  // the years past the end: postEnd x (years past)^exponent.
+  "preEndDecline": { "physical": 0.25, "technical": 0.05, "mental": 0.0 },
+  "postEndDecline": { "physical": 1.9, "technical": 0.9, "mental": 0.4 },
+  "postEndExponent": 1.25,
+  "practiceSlowsDecline": 0.35,   // share of post-end decline good practice + playing time can hold off
+  "outOfLeagueMultiplier": 2.5,   // unsigned all season
+  "missedSeasonMultiplier": 2.0,  // a whole season lost to injury
+  // Personality (1-20 traits) and environment (0-1) factors on growth.
+  "workEthicWeight": 0.45,        // growth x (1 - w/2 + w x workEthic/20)
+  "professionalismWeight": 0.25,
+  "coachabilityWeight": 0.5,      // how much of the coaching effect sticks
+  "coachingEffect": 0.35,         // growth x (1 - e/2 + e x coaching quality)
+  "growthNoise": 0.35,            // growth x (1 + N(0, noise x randomness slider))
+  "declineNoise": 0.15,
+  // Position proficiency (design: practice reps, game snaps and learning raise it; unused roles fall
+  // to their floor).
+  "proficiencyGainPerSeason": 8,
+  "proficiencyUnusedDecay": 2,
+  // Injury regression: a serious injury permanently costs the ratings it affects, less for good
+  // healers. loss = severity / 10 x lossPerSeverity x (1 - healing / healingProtection).
+  "injury": {
+    "lossPerSeverity": 1.2,
+    "healingProtection": 140,
+    "potentialShare": 0.5,
+    "bodyParts": {
+      "knee":      ["speed", "acceleration", "change_of_direction", "agility"],
+      "ankle":     ["acceleration", "agility", "change_of_direction"],
+      "hamstring": ["speed", "acceleration"],
+      "shoulder":  ["strength", "arm_strength", "tackling"],
+      "back":      ["strength", "balance", "stamina"],
+      "concussion": ["anticipation", "play_recognition"]
+    }
+  },
+  // Retirement (design #13, D5): chance per offseason by age (relative to the group's default
+  // regression age), raised for low overalls and for players nobody signed.
+  "retirement": {
+    "byYearsPastRegression": [[-99, 0.02], [-4, 0.05], [-2, 0.1], [0, 0.22], [2, 0.42], [4, 0.65], [6, 0.85]],
+    "lowOverall": 58, "lowOverallMultiplier": 2.2,
+    "highOverall": 80, "highOverallMultiplier": 0.5,
+    "unsignedMultiplier": 2.5,
+    "maxAge": 44
+  },
+  // The guardrail checked by the stat-sanity tests: a 99-acceleration rookie is still >= 97 at 26.
+  "guardrail": { "rating": "acceleration", "start": 99, "startAge": 21, "checkAge": 26, "minAtCheck": 97 }
+}

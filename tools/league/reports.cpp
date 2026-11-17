@@ -178,4 +178,53 @@ void write_draft_report(const std::string& outDir, const PlayerDefs& d, const st
     write_file(outDir + "/draft-class.csv", cs.str());
 }
 
+void write_development_report(const std::string& outDir, const League& L, const SoakResult& r, std::uint64_t seed)
+{
+    std::ostringstream md;
+    md << "# Development soak — " << r.seasons.size() << " seasons\n\n";
+    md << "_Seed " << seed << ", configuration `" << L.configId << "`. The whole league lives " << r.seasons.size()
+       << " seasons: placeholder games, playing time from depth charts, yearly growth and decline, retirement, a placeholder draft "
+       << "(worst record first, best available) and roster rebuilds (stand-ins for Topic 3). " << r.tracked.size() - 1
+       << " players are tracked (the first draft class + a roster sample), plus the guardrail test player._\n\n";
+    int fails = 0;
+    for (const auto& s : r.sanity) fails += !s.pass;
+    md << "## Stat-sanity checks — " << (fails ? std::to_string(fails) + " FAILED" : "all pass") << "\n\n| Check | Value | Allowed | Result |\n|---|---|---|---|\n";
+    for (const auto& s : r.sanity) md << "| " << s.check << " | " << s.value << " | " << s.min << " – " << s.max << " | " << (s.pass ? "pass" : "**FAIL**") << " |\n";
+    md << "\n## The league season by season\n\n| Season | Champion | Mean overall | Mean age | 90+ players | Retired | Drafted | Released |\n|---|---|---|---|---|---|---|---|\n";
+    for (const auto& s : r.perSeason)
+        md << "| " << s.season << " | " << L.team(s.champion).fullName << " | " << s.meanOverall << " | " << s.meanAge << " | " << s.elite << " | " << s.retirements << " | " << s.drafted << " | " << s.released << " |\n";
+    for (const auto& t : r.tracked) {
+        if (!t.guardrail) continue;
+        md << "\n## Early-decline guardrail — a 99-acceleration rookie (must be 97+ at 26)\n\n| Age | Acceleration | Physical | Technical | Mental | Overall |\n|---|---|---|---|---|---|\n";
+        for (const auto& y : t.years) md << "| " << y.age << " | " << (y.acceleration ? *y.acceleration : 0.0) << " | " << y.physical << " | " << y.technical << " | " << y.mental << " | " << y.overall << " |\n";
+    }
+    // medians by age per area
+    std::map<int, std::vector<double>> ov, ph, te, me;
+    for (const auto& t : r.tracked) {
+        if (t.guardrail) continue;
+        for (const auto& y : t.years)
+            if (!y.retired) { ov[y.age].push_back(y.overall); ph[y.age].push_back(y.physical); te[y.age].push_back(y.technical); me[y.age].push_back(y.mental); }
+    }
+    auto med = [](std::vector<double> v) { std::sort(v.begin(), v.end()); return v.empty() ? 0.0 : v.size() % 2 ? v[v.size() / 2] : (v[v.size() / 2 - 1] + v[v.size() / 2]) / 2; };
+    md << "\n## Tracked players: medians by age (physical should turn first, technical keep growing, mental hold longest)\n\n| Age | Players | Overall | Physical | Technical | Mental |\n|---|---|---|---|---|---|\n";
+    for (const auto& [age, v] : ov)
+        if (v.size() >= 5) md << "| " << age << " | " << v.size() << " | " << round1(med(v)) << " | " << round1(med(ph[age])) << " | " << round1(med(te[age])) << " | " << round1(med(me[age])) << " |\n";
+    // risers / fallers over the whole soak (players who never retired)
+    std::vector<std::pair<double, const SoakTracked*>> change;
+    for (const auto& t : r.tracked)
+        if (!t.guardrail && !t.years.back().retired) change.push_back({t.years.back().overall - t.years.front().overall, &t});
+    std::sort(change.begin(), change.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    auto table = [&](const char* title, bool top) {
+        md << "\n## " << title << "\n\n| Player | Group | Development archetype | Start | End | Change |\n|---|---|---|---|---|---|\n";
+        for (int i = 0; i < 10 && i < static_cast<int>(change.size()); ++i) {
+            const auto& [d, t] = top ? change[static_cast<std::size_t>(i)] : change[change.size() - 1 - static_cast<std::size_t>(i)];
+            md << "| " << t->name << " | " << t->group << " | " << t->developmentArchetype << " | " << t->years.front().overall << " (age " << t->years.front().age << ") | "
+               << t->years.back().overall << " | " << (d > 0 ? "+" : "") << round1(d) << " |\n";
+        }
+    };
+    table("Biggest risers (still active at the end)", true);
+    table("Biggest fallers (still active at the end)", false);
+    write_file(outDir + "/development.md", md.str());
+}
+
 } // namespace freport

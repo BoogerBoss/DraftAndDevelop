@@ -19,7 +19,7 @@
               "teamQualitySd": 2.6, "practiceSquadMean": 56, "practiceSquadSd": 4 },
   "practiceSquadSize": 16,
   // Roster ages: triangular(min, max, mode) for starters and for everyone else.
-  "starterAge": [22, 35, 26], "backupAge": [21, 33, 24], "practiceSquadAge": [21, 26, 23],
+  "starterAge": [22, 34, 26], "backupAge": [21, 32, 24], "practiceSquadAge": [21, 26, 23],
 
   // Rating generation around a target overall.
   "physicalPerTalent": 0.55,  // physical ratings move this much per point of talent above/below 75
@@ -48,7 +48,7 @@
   // Draft class (design #11: classes are built from a spread of prospect types; guardrails).
   "draftClass": {
     "sizePerTeam": 8.75,        // ~280 prospects for 32 teams (7 rounds = 224 picks, plus the undrafted)
-    "topOverall": 74, "bottomOverall": 42, "curve": 2.0, "overallNoise": 2.5,
+    "topOverall": 75, "bottomOverall": 46, "curve": 1.7, "overallNoise": 2.5,
     "maxOverall": 79,           // guardrail: no rookie above this
     "maxPotential": 97,         // guardrail: no absurd ceilings
     "minPotential": 40,

@@ -56,9 +56,13 @@ int main(int argc, char** argv)
         std::vector<fmgmt::GuardrailCheck> checks;
         const auto cls = gen.draft_class(L.team_count(), L.firstSeason, drng, &checks);
         freport::write_draft_report(o.out, defs, cls, checks, L.firstSeason + 1, o.seed);
+        const fmgmt::DevSettings dev = fmgmt::load_dev_settings(dir, defs);
+        const fmgmt::LeagueState st = fmgmt::generate_league(dir, {o.config, o.seed}, defs, gdata);
+        const fmgmt::SoakResult soak = fmgmt::run_soak(dir, st, defs, gdata, dev);
+        freport::write_development_report(o.out, L, soak, o.seed);
         std::printf("%s (%s, seed %llu): champion %s\n", L.name.c_str(), o.config.c_str(), static_cast<unsigned long long>(o.seed),
                     L.team(run.history().back().bracket.champion).fullName.c_str());
-        std::printf("wrote %s/season.md, standings.csv, schedule.csv, draft-class.md, draft-class.csv\n", o.out.c_str());
+        std::printf("wrote %s/season.md, standings.csv, schedule.csv, draft-class.md, draft-class.csv, development.md\n", o.out.c_str());
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());

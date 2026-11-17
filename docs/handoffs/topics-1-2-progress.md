@@ -107,3 +107,18 @@ downloads doctest and raylib itself.)
   mixes, top 60).
 - Tests: 53 cases, all pass. Seed 2027 class: 280 prospects, 3.6 % international, 15 with potential 85+.
 - Next: MG10 development model + 10-season soak.
+
+### MG10 — Development ✅
+- `data/players/development.json`; `develop_one_year` (natural growth to the area peak, practice /
+  playing time, tiny pre-end decline, steep post-end decline, personality / coaching / environment
+  inputs, out-of-league and missed-season multipliers, proficiency gains and decay), `apply_injury`,
+  `retirement_chance`, `guardrail_curve`.
+- `LeagueState` + `generate_league` (rosters + class), depth charts, snap shares, team strength;
+  `run_soak` (10 seasons of games, development, retirement, placeholder draft and roster rebuilds,
+  tracked players, 11 stat-sanity checks).
+- Report tool writes `development.md`. Seed 2027: all 11 checks pass; guardrail rookie 98.7 at 26;
+  first class +8.9 median over 4 years.
+- **Known gap:** the league's mean age settles near 28.4 (real pro leagues ~26.5) because roster turnover
+  uses placeholder logic (no contracts / FA market yet). The check allows up to 28.5.
+- Tests: 61 cases, all pass.
+- Next: MG11 fog and scouting.

@@ -1,0 +1,63 @@
+#pragma once
+
+#include <array>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "footballmgmt/player.h"
+#include "footballmgmt/rng.h"
+
+namespace fmgmt {
+
+// Development (design Topic 2, 2b): every rating grows and declines every year from day one, per area
+// (physical / technical / mental) with the player's 6 ages. Settings: data/players/development.json.
+
+struct DevSettings {
+    double naturalGrowth = 1.0, growthTaper = 12, unusedRatingGrowth = 0.3;
+    std::array<double, 3> practiceGrowth{}, playingTimeGrowth{}, preEndDecline{}, postEndDecline{};
+    double headroomFull = 6, plateauHold = 0.6;
+    double postEndExponent = 1.25, practiceSlowsDecline = 0.35, outOfLeagueMultiplier = 2.5, missedSeasonMultiplier = 2.0;
+    double workEthicWeight = 0.45, professionalismWeight = 0.25, coachabilityWeight = 0.5, coachingEffect = 0.35;
+    double growthNoise = 0.35, declineNoise = 0.15;
+    double proficiencyGainPerSeason = 8, proficiencyUnusedDecay = 2;
+    double injuryLossPerSeverity = 1.2, injuryHealingProtection = 140, injuryPotentialShare = 0.5;
+    std::map<std::string, std::vector<int>> injuryBodyParts; // body part -> rating indexes
+    std::vector<std::pair<int, double>> retirementByYears;   // years past regression -> chance
+    double retireLowOverall = 58, retireLowMult = 2.2, retireHighOverall = 80, retireHighMult = 0.5, retireUnsignedMult = 2.5;
+    int retireMaxAge = 44;
+    std::string guardrailRating = "acceleration";
+    int guardrailStart = 99, guardrailStartAge = 21, guardrailCheckAge = 26, guardrailMin = 97;
+};
+DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& defs);
+
+// What shaped a player's year (inputs to development).
+struct DevInputs {
+    double snapShare = 0;        // 0-1 share of his team's snaps at his position (playing time)
+    double coaching = 0.5;       // 0-1 quality of the coaching he got (staff ratings; 0.5 = average)
+    double environment = 0.5;    // 0-1 team culture / composition (placeholder until Topic 5)
+    bool outOfLeague = false;    // unsigned all season
+    bool missedSeason = false;   // lost the season to injury
+    double randomness = 1.0;     // the league's development randomness slider
+};
+
+struct DevYear {
+    int overallBefore = 0, overallAfter = 0;
+    std::array<double, 3> areaBefore{}, areaAfter{};
+};
+
+// One offseason of development (does not change age; the caller ages the player afterwards).
+DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, const DevInputs& in, Rng& rng);
+
+// Injury regression hook (design 2b): permanent loss on the ratings of a body part.
+// severity 1-99. Returns the total rating points lost.
+double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::string& bodyPart, int severity);
+
+// Chance this player retires this offseason (design #13, D5: age, decline, being unsigned, ...).
+double retirement_chance(const PlayerDefs& d, const DevSettings& s, const Player& p, bool unsigned_);
+
+// The early-decline guardrail player (99 acceleration rookie WR) developed with ordinary inputs from
+// guardrailStartAge to guardrailStartAge + years. Returns acceleration per age (index 0 = start age).
+std::vector<double> guardrail_curve(const PlayerDefs& d, const DevSettings& s, int years, Rng& rng, Player* out = nullptr);
+
+} // namespace fmgmt
