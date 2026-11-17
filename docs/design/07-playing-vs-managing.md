@@ -1,7 +1,7 @@
 # Topic 7 — Playing vs Managing (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
-(G1–G4). Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 3 (grading), stage 4 (game modes).
+_Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+(G1–G4). **Pass 3 done (V1–V7, v1 scope) — Scoped.** First needed: stage 3 (grading), stage 4 (game modes).
 Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#7-playing-vs-managing--pass-1-done)._
 
 ## Principles
@@ -53,6 +53,31 @@ Added during scoping: call-and-result level (7.1), no-sim-penalty principle (7.3
 | G2b | Who sees grades | **Fogged:** you always see your own team's grades; **scouting a team / player unlocks his grades** (more % scouted → more grades visible). Grades feed fog clearing, development, performance-based pay, morale, awards |
 | G3 | Jumping in mid-game | One context screen: score, clock, down and distance, field position, drive summary, momentum, key stats, in-game injuries, key players' fatigue, opponent tendency reminders, coordinator's suggested play; one button replays the last play in 2D |
 | G4 | Coordinator trust | Later (not yet in Topic 2) |
+
+## Pass 3 (done 2026-11-16) — Scoped
+| # | Item | Decision |
+|---|---|---|
+| V1 | Game-day decisions (pro rules review) | Timeouts, challenges, 4th downs, 2-point tries, coin toss. **Play / Coach / Call-and-result:** you decide; the head coach shows a suggestion (game management rating, Aggressive / Conservative trait), and each can be set to "let the HC decide". **Sim:** the AI head coach decides everything |
+| V2 | Action catalogue | Every gradable action per role, its base value (−2…+2) and difficulty / importance weights live in **data**, tunable without code. Numbers ⚙ at stage 3, with their own tests |
+| V3 | Grade display | Game grade 0–100 with a colour band (elite / good / average / poor / bad). Season grade = snap-weighted average of game grades. Tapping a play shows its actions and their grades |
+| V4 | **Difficulty** | **Never touches your controls.** Higher difficulty = a **smarter opponent AI**: better play-calling and game management, better reads and adjustments, quicker to exploit your tendencies (P7, Topic 4). Applies to the opponent in games you're involved in (Play / Coach / Call-and-result). Ratings stay untouched. **Fallback** if smarter AI alone doesn't separate the levels enough: **flat rating modifiers on the opponent by difficulty** |
+| V5 | Switching involvement | Any snap, from the pause menu or play-call screen; the context screen (G3) shows on every jump in. "Key moments only" / "4th quarter only" later |
+| V6 | Big-play 3D clips | Only once the Unreal presentation exists (stage 4+); text and 2D before that |
+| V7 | Coordinator trust | **Later, low priority.** Idea: trust rises when you follow suggestions that work, falls when you overrule him and it fails; low trust → complaints, leaving |
+
+### Version-1 scope
+| System | Version 1 | Later | Stage |
+|---|---|---|---|
+| Involvement levels (Play, Coach, Call-and-result, Sim) | Full | Key moments, 4th quarter only | 4 |
+| Jump in / out any snap, context screen | Full | — | 4 |
+| Call-and-result: text and 2D replay | Full | 3D big-play clips | 3 → 4+ |
+| Per-action grading, action catalogue as data | Full | Tuning | 3 |
+| Grade display and fog (scouting unlocks grades) | Full | — | 3 → 5 |
+| Game-day decisions by involvement level | Full | — | 4 |
+| Difficulty (smarter opponent AI; rating fallback) | Full | Tuning | 4 |
+| Career timeline view | Full | — | 6 |
+| Game priority suggestions, single-position mode | — | Later | 6+ |
+| Coordinator trust | — | Later, low priority | — |
 
 ## For pass 2
 - Call-and-result presentation (text, 2D diagram, short highlight?).
