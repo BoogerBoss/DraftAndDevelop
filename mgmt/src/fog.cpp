@@ -170,7 +170,11 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         if (exact) return truePot;
         return truePot + kn.gauss(base + "pot") * (fs.potentialNoiseBase * (1.0 - atPct / 100.0) + 1.0) * (fs.skillHigh - potSkill / 20.0 * fs.skillSpan);
     };
-    auto value_at = [&](double atPct) { return draft_value(d, truth.group, est_overall(estimate(atPct)), pot_est(atPct)); };
+    auto value_at = [&](double atPct) {
+        Player view = truth; // the scout's picture picks the role he values him at
+        view.ratings = estimate(atPct);
+        return draft_value(d, view, est_overall(view.ratings), pot_est(atPct));
+    };
     auto verdict_at = [&](int atPct, int tier) -> std::string {
         if (prospect) {
             const double v = value_at(atPct);
@@ -209,7 +213,11 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
 
     const std::vector<double> est = estimate(pct);
     const double estO = est_overall(est);
-    k.draftValue = draft_value(d, truth.group, estO, pot_est(pct));
+    {
+        Player view = truth;
+        view.ratings = est;
+        k.draftValue = draft_value(d, view, estO, pot_est(pct));
+    }
 
     // Verdict and how it narrowed (F1): none under the first threshold.
     for (std::size_t t = 0; t < fs.verdictThresholds.size(); ++t)
@@ -316,7 +324,7 @@ std::vector<BoardEntry> public_board(const FogSettings& fs, const PlayerDefs& d,
     const KeyedNoise kn{seed ^ Rng::hash("public-board")};
     std::vector<BoardEntry> out;
     for (const Player* p : prospects) {
-        double v = draft_value(d, p->group, p->overall, p->potential(d)) + kn.gauss(p->id) * fs.publicBoardNoise;
+        double v = draft_value(d, *p, p->overall, p->potential(d)) + kn.gauss(p->id) * fs.publicBoardNoise;
         if (!p->prospectType.empty()) v += d.prospect_type(p->prospectType).fogPublicBias;
         out.push_back({0, p->id, v});
     }

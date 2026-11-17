@@ -224,30 +224,48 @@
   };
   // ---------------------------------------------------------------- Big board (all positions, live what-if)
   // Rob, 2026-11-17: one combined board for the selected class, a position-mix strip, and live shift edits
-  // with a copyable JSON snippet. Viewer only: nothing writes to the data files.
+  // with a copyable JSON snippet. MG22B: shifts per role as well as per group; each prospect is valued at
+  // his best role after shifts. Viewer only: nothing writes to the data files.
   const GROUP_COLOURS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)", "var(--c7)", "var(--c8)"];
   function bigBoard(view) {
     const D = DATA["franchise-draft"];
+    const G = DATA.players ? DATA.players.groups : {};
+    const roleGradesOf = (p) => Object.fromEntries(((G[p.group] && G[p.group].roles) || []).filter((r) => p.roleOverall && r in p.roleOverall).map((r) => [r, p.roleOverall[r]]));
     const classes = {};
-    if (DATA.players) classes["snapshot"] = DATA.players.players.filter((p) => p.status === "draft_prospect").map((p) => ({ id: p.id, name: p.name, group: p.group, role: p.bestRole, overall: p.overall, potential: p.hidden.potential }));
+    if (DATA.players) classes["snapshot"] = DATA.players.players.filter((p) => p.status === "draft_prospect").map((p) => ({ id: p.id, name: p.name, group: p.group, role: p.bestRole, overall: p.overall, potential: p.hidden.potential, roleGrades: roleGradesOf(p) }));
     if (D && D.classes) {
       const c = D.classColumns;
       for (const [y, rows] of Object.entries(D.classes)) classes["franchise " + y] = rows.map((r) => Object.fromEntries(c.map((k, i) => [k, r[i]])));
     }
     const keys = Object.keys(classes);
     if (!keys.length) return;
-    const model = (D && D.boardModel) || { groupShares: {}, shifts: Object.fromEntries(Object.entries(DATA.players.groups).map(([g, x]) => [g, x.draftValueShift || 0])), scarcityPoints: 3 };
+    const model = (D && D.boardModel) || { groupShares: {}, shifts: Object.fromEntries(Object.entries(G).map(([g, x]) => [g, x.draftValueShift || 0])), scarcityPoints: 3 };
+    const modelRoles = model.roleShifts || Object.fromEntries(Object.entries(G).map(([g, x]) => [g, Object.fromEntries((x.roles || []).map((r) => [r, (x.roleDraftShift || {})[r] || 0]))]));
     const groups = Object.keys(model.shifts);
     const colour = (g) => GROUP_COLOURS[groups.indexOf(g) % GROUP_COLOURS.length];
-    const state = { cls: keys[0], show: 100, shifts: { ...model.shifts } };
+    const state = { cls: keys[0], show: 100, shifts: { ...model.shifts }, roles: JSON.parse(JSON.stringify(modelRoles)) };
     const box = h("section", { class: "card span" });
     view.append(box);
+    // the role a prospect is valued at: max over the group's roles of 0.6 x (grade - best grade) + role shift
+    function valuedAs(p) {
+      const rs = state.roles[p.group] || {};
+      const grades = p.roleGrades && Object.keys(p.roleGrades).length ? p.roleGrades : { [p.role]: p.overall };
+      const top = Math.max(...Object.values(grades));
+      let best = { role: p.role, shift: rs[p.role] || 0, adj: -1e9 };
+      for (const [r, gr] of Object.entries(grades)) {
+        const adj = 0.6 * (gr - top) + (rs[r] || 0);
+        if (adj > best.adj + 1e-9) best = { role: r, shift: rs[r] || 0, adj };
+      }
+      return best;
+    }
     function draw() {
       box.replaceChildren();
       const list = classes[state.cls];
+      const va = new Map(list.map((p) => [p.id, valuedAs(p)]));
       const base = (p) => 0.6 * p.overall + 0.4 * p.potential;
-      // scarcity: how many of the group are in the top 64 by base + shift, against the group's share
-      const pre = list.slice().sort((a, b) => base(b) + state.shifts[b.group] - (base(a) + state.shifts[a.group]));
+      const shifted = (p) => base(p) + state.shifts[p.group] + va.get(p.id).adj;
+      // scarcity: how many of the group are in the top 64 by shifted value, against the group's share
+      const pre = list.slice().sort((a, b) => shifted(b) - shifted(a));
       const top64 = {};
       pre.slice(0, 64).forEach((p) => (top64[p.group] = (top64[p.group] || 0) + 1));
       const sumShares = Object.values(model.groupShares).reduce((a, b) => a + b, 0) || 1;
@@ -255,7 +273,7 @@
         const exp = (64 * (model.groupShares[g] || 0)) / sumShares;
         return exp > 0 ? Math.max(-0.5, Math.min(0.8, (exp - (top64[g] || 0)) / exp)) * model.scarcityPoints : 0;
       };
-      const final = (p) => base(p) + state.shifts[p.group] + scarcity(p.group);
+      const final = (p) => shifted(p) + scarcity(p.group);
       const ranked = list.slice().sort((a, b) => final(b) - final(a));
       const noShift = list.slice().sort((a, b) => base(b) - base(a));
       const rankNoShift = new Map(noShift.map((p, i) => [p.id, i + 1]));
@@ -266,22 +284,33 @@
       box.append(h("div", { class: "controls" },
         control("Class", select(keys.map((k) => ({ value: k, label: k })), state.cls, (v) => { state.cls = v; draw(); })),
         control("Show", select([{ value: "100", label: "top 100" }, { value: "256", label: "top 256" }], String(state.show), (v) => { state.show = Number(v); draw(); }))));
-      // live shift inputs
-      const inputs = h("div", { class: "controls" }, ...groups.map((g) => {
-        const inp = h("input", { type: "number", step: "0.5", value: String(state.shifts[g]), style: "width:4.5em", onchange: (e) => { state.shifts[g] = Number(e.target.value) || 0; draw(); } });
-        return h("label", { class: "control" }, h("span", { class: "swatch", style: `--a:${colour(g)};--b:${colour(g)}` }), g + " ", inp);
-      }));
-      box.append(h("p", { class: "note" }, "Group shifts (edit to re-rank; data values shown first):"), inputs);
-      const changed = Object.fromEntries(groups.filter((g) => state.shifts[g] !== model.shifts[g]).map((g) => [g, state.shifts[g]]));
-      box.append(h("pre", { class: "note" }, Object.keys(changed).length ? "positions.json draftValueShift edits: " + JSON.stringify(changed) : "No edits yet."));
+      // live shift inputs: one row per group (group shift, then each role's shift on top)
+      const num = (value, set) => h("input", { type: "number", step: "0.5", value: String(value), style: "width:4.2em", onchange: (e) => { set(Number(e.target.value) || 0); draw(); } });
+      box.append(h("p", { class: "note" }, "Shifts (edit to re-rank; data values shown first). Group shift, then each role's shift added to it:"));
+      for (const g of groups) {
+        const roles = Object.keys(state.roles[g] || {});
+        box.append(h("div", { class: "controls" },
+          h("label", { class: "control" }, h("span", { class: "swatch", style: `--a:${colour(g)};--b:${colour(g)}` }), h("b", null, g + " "), num(state.shifts[g], (v) => (state.shifts[g] = v))),
+          ...roles.map((r) => h("label", { class: "control" }, r + " ", num(state.roles[g][r], (v) => (state.roles[g][r] = v))))));
+      }
+      const changedG = Object.fromEntries(groups.filter((g) => state.shifts[g] !== model.shifts[g]).map((g) => [g, state.shifts[g]]));
+      const changedR = {};
+      for (const g of groups)
+        for (const r of Object.keys(state.roles[g] || {}))
+          if (state.roles[g][r] !== ((modelRoles[g] || {})[r] || 0)) (changedR[g] = changedR[g] || {})[r] = state.roles[g][r];
+      const snippet = {};
+      if (Object.keys(changedG).length) snippet.draftValueShift = changedG;
+      if (Object.keys(changedR).length) snippet.roleDraftShift = changedR;
+      box.append(h("pre", { class: "note" }, Object.keys(snippet).length ? "positions.json edits (per group): " + JSON.stringify(snippet) : "No edits yet."));
       // position mix strip
       const cuts = [10, 32, 64, 100];
       box.append(UI.table([{ label: "Group", get: (g) => g }, ...cuts.map((c) => ({ label: "Top " + c, get: (g) => ranked.slice(0, c).filter((p) => p.group === g).length, num: true }))], groups));
       box.append(UI.table([
         { label: "Rank", get: (p) => ranked.indexOf(p) + 1, num: true },
         { label: "Prospect", get: (p) => h("span", null, h("span", { class: "swatch", style: `--a:${colour(p.group)};--b:${colour(p.group)}` }), p.name) },
-        { label: "Group / role", get: (p) => `${p.group} / ${p.role}` }, { label: "Ovr", get: (p) => p.overall, num: true }, { label: "Pot", get: (p) => p.potential, num: true },
-        { label: "Base", get: (p) => base(p).toFixed(1), num: true }, { label: "Shift", get: (p) => state.shifts[p.group], num: true },
+        { label: "Group / best role", get: (p) => `${p.group} / ${p.role}` }, { label: "Ovr", get: (p) => p.overall, num: true }, { label: "Pot", get: (p) => p.potential, num: true },
+        { label: "Base", get: (p) => base(p).toFixed(1), num: true }, { label: "Group shift", get: (p) => state.shifts[p.group], num: true },
+        { label: "Valued as", get: (p) => va.get(p.id).role }, { label: "Role shift", get: (p) => va.get(p.id).shift, num: true },
         { label: "Scarcity", get: (p) => scarcity(p.group).toFixed(1), num: true }, { label: "Final", get: (p) => final(p).toFixed(1), num: true },
         { label: "Rank without shift", get: (p) => rankNoShift.get(p.id), num: true }, { label: "Pos rank", get: (p) => pr.get(p.id) }], ranked.slice(0, state.show)));
     }
@@ -291,7 +320,7 @@
   // ---------------------------------------------------------------- Draft value tuning (MG18D)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["draftvalue", "Draft value"]);
   VIEWS.draftvalue = (view, args) => {
-    intro(view, "Draft value tuning", "Is each position valued right on the boards? Value = 0.6 × overall + 0.4 × potential + the group's shift. Move a group's shift and see where its best prospects would land.");
+    intro(view, "Draft value tuning", "Is each position valued right on the boards? Value = 0.6 × overall + 0.4 × potential + the group's shift + his best role's adjustment (the role shift, less 0.6 × how much weaker he is in that role). Move a group's shift and see where its best prospects would land.");
     if (!DATA.players) { view.append(h("p", { class: "error" }, "Needs players.json.")); return; }
     const P = DATA.players;
     const cls = P.players.filter((p) => p.status === "draft_prospect");
@@ -300,7 +329,8 @@
     const base = P.groups[g].draftValueShift || 0;
     const delta = Number(args[1] || 0);
     const pot = (p) => p.hidden.potential;
-    const val = (p, shift) => 0.6 * p.overall + 0.4 * pot(p) + shift;
+    const adj = (p) => (p.draftRole ? p.draftRole.adj : 0);
+    const val = (p, shift) => 0.6 * p.overall + 0.4 * pot(p) + shift + adj(p);
     const shiftOf = (q) => (q.group === g ? base + delta : P.groups[q.group].draftValueShift || 0);
     const rankOf = (p) => 1 + cls.filter((q) => q !== p && val(q, shiftOf(q)) > val(p, shiftOf(p))).length;
     view.append(h("div", { class: "controls" },
@@ -310,6 +340,7 @@
     const examples = mine.slice(0, 6).concat(mine.length > 12 ? [mine[Math.floor(mine.length / 2)]] : []);
     view.append(wide(`${P.groups[g].label}: examples at shift ${base + delta} (league shift now ${base})`, UI.table([
       { label: "Prospect", get: (p) => h("a", { href: "#player/" + p.id }, p.name) }, { label: "Role", get: (p) => p.bestRole },
+      { label: "Valued as (role shift)", get: (p) => (p.draftRole ? `${p.draftRole.role} (${p.draftRole.shift - (P.groups[p.group].draftValueShift || 0)})` : "") },
       { label: "Overall", get: (p) => p.overall, num: true }, { label: "Potential", get: (p) => pot(p), num: true },
       { label: "Base value", get: (p) => (0.6 * p.overall + 0.4 * pot(p)).toFixed(1), num: true },
       { label: "Value", get: (p) => val(p, shiftOf(p)).toFixed(1), num: true }, { label: "Class rank", get: (p) => rankOf(p), num: true }], examples)));

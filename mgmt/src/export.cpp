@@ -110,6 +110,10 @@ OJson player_json(const LeagueReport& r, const Player& p)
     OJson ro = OJson::object();
     for (const auto& role : d.graded_roles(p.group)) ro[role] = p.roleOverall.at(role);
     j["roleOverall"] = ro;
+    if (p.status == Status::DraftProspect) {
+        const DraftRole dr = draft_role(d, p);
+        j["draftRole"] = {{"role", dr.role}, {"shift", dr.shift}, {"adj", dr.adj}}; // MG22B
+    }
     j["bestRole"] = p.bestRole;
     j["overall"] = p.overall;
     j["archetype"] = p.archetype;
@@ -310,7 +314,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
             for (const auto& a : g.archetypes) arch.push_back(a.name);
             OJson aa = OJson::object();
             for (int a = 0; a < 3; ++a) aa[to_string(static_cast<Area>(a))] = {{"peak", g.areaAges[static_cast<std::size_t>(a)][0]}, {"end", g.areaAges[static_cast<std::size_t>(a)][1]}};
-            groups[gid] = {{"label", g.label}, {"roles", g.roles}, {"extraRoles", g.extraRoles}, {"archetypes", arch}, {"draftValueShift", g.draftValueShift},
+            groups[gid] = {{"label", g.label}, {"roles", g.roles}, {"extraRoles", g.extraRoles}, {"archetypes", arch}, {"draftValueShift", g.draftValueShift}, {"roleDraftShift", g.roleDraftShift},
                            {"defaultAges", {{"peak", g.defaultPeak}, {"regression", g.defaultRegression}}}, {"areaAges", aa}};
         }
         j["groups"] = groups;

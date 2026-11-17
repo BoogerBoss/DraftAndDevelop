@@ -17,5 +17,5 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Seattle Evergreens |
-| 2028 | Denver Prospectors |
-| 2029 | Munich Monks |
+| 2028 | Paris Lumière |
+| 2029 | Seattle Evergreens |

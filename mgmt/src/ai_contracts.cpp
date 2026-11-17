@@ -33,7 +33,7 @@ Money release_saving(const World& w, const std::string& id)
 
 } // namespace
 
-bool ai_make_cap_room(World& w, const std::string& team, Money need)
+bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowRelease)
 {
     const int s = cap_season(w);
     for (int guard = 0; guard < 60 && cap_room(w, team, s) < need; ++guard) {
@@ -55,6 +55,7 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need)
             }
         }
         if (done) continue;
+        if (!allowRelease) return false;
         // 2) release the player whose value is lowest for the money he saves
         Player* worst = nullptr;
         double worstScore = 1e18;

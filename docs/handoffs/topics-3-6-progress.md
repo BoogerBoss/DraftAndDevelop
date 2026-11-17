@@ -175,3 +175,16 @@ MG22 commit: `d832511`.
 - Measured decline (see inference #79). The Topic 2 placeholder soak still shows mean age 28.3; the §3
   targets are checked in the MG23 franchise soak.
 - Next: MG22B role shifts in draft value (Rob, main 1d0fed3), then MG23 Topic 3 soak.
+
+MG22A commit: `0823b49`.
+
+### MG22B — Role shifts in draft value ✅ (Rob, main 1d0fed3 + 85413db)
+- Data: positions.json `roleDraftShift` per group. Code: `draft_role()` / role-aware `draft_value()`
+  (player.h), used by boards, fog estimates, the public board, pundits, the Topic 2 soak and trade value.
+  Export: prospects get `draftRole`; `franchise-draft.json` classes gain `roleGrades`, `boardModel`
+  gains `roleShifts`. Viewer: Draft value tab shows "Valued as" + role shift, what-if inputs per role.
+- Fixed a cap-tight sign/release loop in the roster fill (inference #89); depth fallback groups now
+  back up TE slots too (#90).
+- Tests: 143 doctest cases (`test_role_shift.cpp`); 6 CTest checks pass. Franchise run: 21.4k
+  transactions in 3 years (was 26.6k, mostly the churn loop).
+- Next: MG23 Topic 3 soak (10 seasons, daily invariants, age sanity targets from position-aging.md §3).

@@ -8,20 +8,20 @@ _Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the 
 
 | Team | Credibility | Reputation tags |
 |---|---|---|
-| New York Skyline | 60 | Revolving door |
-| Boston Freedom | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| New York Skyline | 60 | Revolving door, Plays its kids |
+| Boston Freedom | 60 | Lets stars walk, Revolving door |
 | Philadelphia Founders | 60 | Lets stars walk, Revolving door |
 | Toronto Voyageurs | 60 | Revolving door, Plays its kids |
 | DC Statesmen | 60 | Revolving door |
 | Baltimore Harbormasters | 60 | Revolving door, Plays its kids |
-| Pittsburgh Forge | 60 | Revolving door, Plays its kids |
+| Pittsburgh Forge | 60 | Revolving door |
 | Cleveland Iron | 60 | Lets stars walk, Revolving door |
 | Miami Sol | 60 | Revolving door |
 | Atlanta Firebirds | 60 | Lets stars walk, Revolving door, Plays its kids |
 | Carolina Charm | 60 | Revolving door, Plays its kids |
 | Nashville Troubadours | 60 | Lets stars walk, Revolving door |
 | London Swans | 60 | Revolving door, Plays its kids |
-| Munich Monks | 60 | Revolving door, Plays its kids |
+| Munich Monks | 60 | Revolving door |
 | Paris Lumière | 60 | Lets stars walk, Revolving door |
 | Madrid Imperials | 60 | Revolving door |
 | Chicago Blizzard | 60 | Lets stars walk, Revolving door, Plays its kids |
@@ -30,12 +30,12 @@ _Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the 
 | Cincinnati Monarchs | 60 | Revolving door |
 | Kansas City Twisters | 60 | Revolving door, Plays its kids |
 | St. Louis Archers | 60 | Lets stars walk, Revolving door |
-| Denver Prospectors | 60 | Revolving door |
+| Denver Prospectors | 60 | Revolving door, Plays its kids |
 | Las Vegas Neon | 60 | Revolving door, Plays its kids |
-| Dallas Wranglers | 60 | Revolving door |
+| Dallas Wranglers | 60 | Revolving door, Plays its kids |
 | Houston Slicks | 60 | Revolving door |
 | New Orleans Bayou | 60 | Lets stars walk, Revolving door |
-| Mexico City Quetzales | 60 | Lets stars walk, Revolving door, Plays its kids |
+| Mexico City Quetzales | 60 | Revolving door, Plays its kids |
 | Los Angeles Comets | 60 | Revolving door |
 | Bay Area Fog | 60 | Revolving door, Plays its kids |
 | Seattle Evergreens | 60 | Lets stars walk, Revolving door |
@@ -45,54 +45,54 @@ _Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the 
 
 | Event | Count |
 |---|---|
-| extension | 435 |
-| hold_in | 23 |
-| holdout | 31 |
-| holdout_over | 54 |
-| negotiation | 245 |
-| reputation | 59 |
+| extension | 441 |
+| hold_in | 21 |
+| holdout | 30 |
+| holdout_over | 51 |
+| negotiation | 240 |
+| reputation | 58 |
 
 ## Holdouts and failed talks (latest 40)
 
 | Date | Team | Player | What |
 |---|---|---|---|
-| Mar 9 2030 | LON | Jaante Sherlow | negotiation: won't re-sign: cooling-off: signed on Nov 18 2029 |
+| Mar 9 2030 | PIT | Nathaniel Douglas | negotiation: won't re-sign: cooling-off: signed on Dec 30 2029 |
+| Mar 9 2030 | CLE | Kenion Mayfield | negotiation: won't re-sign: cooling-off: signed on Sep 9 2029 |
+| Mar 9 2030 | CLE | Kevaun Dunworth | negotiation: won't re-sign: cooling-off: signed on Oct 7 2029 |
+| Mar 9 2030 | CLE | DeRius Branfield | negotiation: won't re-sign: cooling-off: signed on Oct 14 2029 |
+| Mar 9 2030 | CAR | Marrell Granton | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | CAR | Omar Barkbrook | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | NSH | Rod Nesbitt | negotiation: won't re-sign: cooling-off: signed on Dec 23 2029 |
+| Mar 9 2030 | NSH | Tunde Crawings | negotiation: won't re-sign: cooling-off: signed on Oct 14 2029 |
+| Mar 9 2030 | LON | Jamarcus Leafield | negotiation: won't re-sign: cooling-off: signed on Dec 16 2029 |
 | Mar 9 2030 | MUN | Gunner Holell | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | PAR | Deante Klein | negotiation: won't re-sign: cooling-off: signed on Nov 11 2029 |
-| Mar 9 2030 | PAR | Hakeem Temland | negotiation: won't re-sign: cooling-off: signed on Dec 30 2029 |
-| Mar 9 2030 | MAD | Keenan Northton | negotiation: won't re-sign: cooling-off: signed on Dec 30 2029 |
-| Mar 9 2030 | MAD | LaMar Dalwood | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | MAD | Kelon Knightbrook | negotiation: won't re-sign: cooling-off: signed on Nov 25 2029 |
-| Mar 9 2030 | DET | Tremari Stark | negotiation: won't re-sign: cooling-off: signed on Oct 30 2029 |
-| Mar 9 2030 | DET | Ahmed Rutlow | negotiation: won't re-sign: cooling-off: signed on Dec 18 2029 |
+| Mar 9 2030 | MUN | Marlen Walmont | negotiation: won't re-sign: cooling-off: signed on Oct 14 2029 |
+| Mar 9 2030 | MUN | Cole Hartbrook | negotiation: won't re-sign: cooling-off: signed on Oct 7 2029 |
+| Mar 9 2030 | PAR | Simon Garrley | negotiation: won't re-sign: cooling-off: signed on Dec 9 2029 |
+| Mar 9 2030 | PAR | Norman Tolliver | negotiation: won't re-sign: cooling-off: signed on Oct 21 2029 |
+| Mar 9 2030 | MAD | Troy Marshcott | negotiation: won't re-sign: cooling-off: signed on Dec 30 2029 |
+| Mar 9 2030 | CHI | Jasean Morris | negotiation: won't re-sign: cooling-off: signed on Dec 23 2029 |
+| Mar 9 2030 | DET | Treante Southwick | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | DET | Devonte Selell | negotiation: won't re-sign: cooling-off: signed on Sep 9 2029 |
+| Mar 9 2030 | DET | Ladarius Edmont | negotiation: won't re-sign: cooling-off: signed on Dec 2 2029 |
+| Mar 9 2030 | DET | Tremari Stark | negotiation: won't re-sign: cooling-off: signed on Dec 23 2029 |
+| Mar 9 2030 | DET | Trenton Alddale | negotiation: won't re-sign: cooling-off: signed on Dec 16 2029 |
 | Mar 9 2030 | MIN | Brian Epps | negotiation: won't re-sign: wants to test free agency |
 | Mar 9 2030 | MIN | Kerick Branfield | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | MIN | Orlando Downs | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | MIN | Quinandre Poindexter | negotiation: won't re-sign: cooling-off: signed on Nov 4 2029 |
-| Mar 9 2030 | CIN | Tunde House | negotiation: won't re-sign: cooling-off: signed on Nov 4 2029 |
-| Mar 9 2030 | KC | Maxwell Northridge | negotiation: won't re-sign: cooling-off: signed on Nov 25 2029 |
-| Mar 9 2030 | STL | Kalani Shawcott | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | STL | Trevaun Temsley | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | STL | Trearius Kelstone | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | DEN | Gerardo Huxley | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | DEN | Monroe Mallory | negotiation: won't re-sign: cooling-off: signed on Oct 21 2029 |
-| Mar 9 2030 | DEN | Aidan Thackings | negotiation: won't re-sign: cooling-off: signed on Sep 30 2029 |
-| Mar 9 2030 | DEN | Nathaniel Edbrook | negotiation: won't re-sign: cooling-off: signed on Nov 25 2029 |
-| Mar 9 2030 | LV | Chase Hartman | negotiation: won't re-sign: cooling-off: signed on Dec 16 2029 |
-| Mar 9 2030 | LV | Elvis Westwell | negotiation: won't re-sign: cooling-off: signed on Nov 18 2029 |
+| Mar 9 2030 | CIN | Theodore Shawdale | negotiation: won't re-sign: cooling-off: signed on Sep 9 2029 |
+| Mar 9 2030 | STL | Tunde House | negotiation: won't re-sign: cooling-off: signed on Nov 18 2029 |
+| Mar 9 2030 | DEN | Solomon Drumbrook | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | DEN | Matthew Berry | negotiation: won't re-sign: cooling-off: signed on Oct 21 2029 |
 | Mar 9 2030 | DAL | LaQuan Knightmore | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | DAL | Wells Westton | negotiation: won't re-sign: cooling-off: signed on Sep 16 2029 |
-| Mar 9 2030 | HOU | Atticus Burks | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | HOU | Bert Hatherford | negotiation: won't re-sign: cooling-off: signed on Nov 11 2029 |
-| Mar 9 2030 | HOU | Ron Rockwood | negotiation: won't re-sign: cooling-off: signed on Dec 9 2029 |
-| Mar 9 2030 | NO | Baron Hammont | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | NO | Ira Hartwick | negotiation: won't re-sign: cooling-off: signed on Dec 23 2029 |
-| Mar 9 2030 | NO | Alex Newson | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | NO | Ruben Wilworth | negotiation: won't re-sign: cooling-off: signed on Oct 28 2029 |
-| Mar 9 2030 | MEX | Ashton Harham | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | LA | Trevaun Marwood | negotiation: won't re-sign: cooling-off: signed on Oct 28 2029 |
-| Mar 9 2030 | BAY | Tremari Sandford | negotiation: won't re-sign: cooling-off: signed on Sep 23 2029 |
+| Mar 9 2030 | HOU | Jide Kingsberg | negotiation: won't re-sign: cooling-off: signed on Dec 23 2029 |
+| Mar 9 2030 | HOU | Shanlen Rountree | negotiation: won't re-sign: cooling-off: signed on Dec 30 2029 |
+| Mar 9 2030 | NO | Ty Branch | negotiation: won't re-sign: cooling-off: signed on Oct 28 2029 |
+| Mar 9 2030 | NO | Keyshawn Pickworth | negotiation: won't re-sign: cooling-off: signed on Dec 23 2029 |
+| Mar 9 2030 | NO | Josh Dunwood | negotiation: won't re-sign: cooling-off: signed on Oct 28 2029 |
+| Mar 9 2030 | MEX | Rarell Brookmont | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | MEX | Nehemiah Lassiter | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | BAY | Ford Medbrook | negotiation: won't re-sign: cooling-off: signed on Oct 21 2029 |
 | Mar 9 2030 | SEA | Deon Fairford | negotiation: won't re-sign: wants to test free agency |
 | Mar 9 2030 | VAN | LaRick Halings | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2030 | VAN | Jayvonte Hazelwood | negotiation: won't re-sign: cooling-off: signed on Dec 9 2029 |
-| Mar 9 2030 | VAN | Walsh Aumua | negotiation: won't re-sign: cooling-off: signed on Dec 2 2029 |
+| Mar 9 2030 | VAN | Alex Crosswin | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2030 | VAN | Quinonte Hazelings | negotiation: won't re-sign: cooling-off: signed on Dec 9 2029 |

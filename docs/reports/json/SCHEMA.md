@@ -76,6 +76,7 @@ Each file starts with a `meta` block:
 | `tendencies` | tendency key → 0–99 (0 = the `low` end) |
 | `proficiency` | role → 1–100 |
 | `roleOverall`, `bestRole`, `overall` | overall per role; headline = best role |
+| `draftRole` | prospects only (MG22B): `role` he is valued at on draft boards (best role after role shifts), `shift` (group + role), `adj` (added to the group-only value) |
 | `archetype`, `personalityArchetype` | derived labels |
 | `personality` | trait → 1–20 |
 | `preferences` | object: preference key → importance 1–20, **negative** when the player leans the second way of a two-way preference (`dirLabels["-1"]`, e.g. climate −16 = cold, 16/20). Every player has the full list (Topic 5 S1); labels in `players.json` → `preferenceDefs.players` |

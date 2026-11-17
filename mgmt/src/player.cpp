@@ -177,6 +177,8 @@ PlayerDefs load_player_defs(const DataDir& dir)
             const Json& x = it.value();
             g.label = get_str(x, "label", p);
             g.draftValueShift = x.value("draftValueShift", 0.0);
+            if (x.contains("roleDraftShift"))
+                for (auto rs = x.at("roleDraftShift").begin(); rs != x.at("roleDraftShift").end(); ++rs) g.roleDraftShift[rs.key()] = rs.value().get<double>();
             for (const auto& r : x.at("roles")) g.roles.push_back(r.get<std::string>());
             for (const auto& r : x.value("extraRoles", Json::array())) g.extraRoles.push_back(r.get<std::string>());
             g.defaultPeak = x.at("defaultAges").value("peak", 27);
@@ -570,6 +572,28 @@ std::string preference_label(const std::vector<PreferenceDef>& defs, const Prefe
 double draft_value(const PlayerDefs& d, const std::string& group, double overall, double potential)
 {
     return 0.6 * overall + 0.4 * potential + d.group(group).draftValueShift;
+}
+
+DraftRole draft_role(const PlayerDefs& d, const Player& p)
+{
+    const GroupDef& g = d.group(p.group);
+    std::vector<double> grade;
+    double top = -1;
+    for (const auto& r : g.roles) { grade.push_back(role_overall(d, p, r)); top = std::max(top, grade.back()); }
+    DraftRole best;
+    double bestAdj = -1e9;
+    for (std::size_t i = 0; i < g.roles.size(); ++i) {
+        const double adj = 0.6 * (grade[i] - top) + g.role_shift(g.roles[i]);
+        if (adj > bestAdj + 1e-9) { bestAdj = adj; best.role = g.roles[i]; best.roleShift = g.role_shift(g.roles[i]); }
+    }
+    best.adj = g.roles.empty() ? 0.0 : bestAdj;
+    best.shift = g.draftValueShift + best.roleShift;
+    return best;
+}
+
+double draft_value(const PlayerDefs& d, const Player& p, double overall, double potential)
+{
+    return draft_value(d, p.group, overall, potential) + draft_role(d, p).adj;
 }
 
 std::uint64_t truth_hash(const std::vector<Player>& players)

@@ -191,8 +191,16 @@ void fill_active_roster(World& w, const std::string& team)
         if (!fa) fa = best_free_agent(w, team, "", w.policy.inSeasonSignMinimumValue);
         if (!fa) break;
         if (!sign_player(w, team, fa->id, Status::Roster).empty()) {
-            ai_make_cap_room(w, team, minimum_salary(w, w.file(fa->id).credited, cap_season(w)) * 2);
-            if (!sign_player(w, team, fa->id, Status::Roster).empty()) break;
+            // cap-tight: restructure only (releasing someone to sign someone leaves the roster just as short,
+            // which looped daily), then try the cheapest free agent who clears the bar; else stay short
+            ai_make_cap_room(w, team, minimum_salary(w, w.file(fa->id).credited, cap_season(w)) * 2, false);
+            if (sign_player(w, team, fa->id, Status::Roster).empty()) continue;
+            Player* cheap = nullptr;
+            for (auto& p : w.st.players)
+                if (p.status == Status::FreeAgent && w.value(p, team) >= w.policy.inSeasonSignMinimumValue &&
+                    (!cheap || w.file(p.id).credited < w.file(cheap->id).credited || (w.file(p.id).credited == w.file(cheap->id).credited && w.value(p, team) > w.value(*cheap, team))))
+                    cheap = &p;
+            if (!cheap || !sign_player(w, team, cheap->id, Status::Roster).empty()) break;
         }
     }
 }

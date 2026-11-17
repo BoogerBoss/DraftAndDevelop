@@ -40,6 +40,7 @@ double player_trade_value(const World& w, const std::string& team, const Player&
     const Json& pv = T(w).at("playerValue");
     double eo = p.overall;
     if (p.age <= pv.at("youngAge").get<int>()) eo += pv.at("headroomShare").get<double>() * std::max(0, p.potential(w.pd) - p.overall);
+    eo += draft_role(w.pd, p).adj; // MG22B: a slot-only receiver or a nose tackle is worth a little less (the group is in the market share below)
     double v = pv.at("unit").get<double>() * std::pow(pv.at("growth").get<double>(), (eo - pv.at("pivot").get<double>()) / pv.at("step").get<double>());
     // position
     auto ts = w.market.topShare.find(pos_key(p));

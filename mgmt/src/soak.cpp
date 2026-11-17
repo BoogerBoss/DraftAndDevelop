@@ -255,7 +255,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         });
         std::vector<std::pair<double, Player*>> board;
         for (auto& p : st.players)
-            if (p.status == Status::DraftProspect) board.push_back({draft_value(d, p.group, p.overall, p.potential(d)) + yr.gauss(0, 3), &p});
+            if (p.status == Status::DraftProspect) board.push_back({draft_value(d, p, p.overall, p.potential(d)) + yr.gauss(0, 3), &p});
         std::stable_sort(board.begin(), board.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
         std::size_t next = 0;
         for (int round = 0; round < 7; ++round)

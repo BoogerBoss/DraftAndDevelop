@@ -79,7 +79,7 @@ std::string pick_id(int year, int round, const std::string& team, const std::str
 std::map<std::string, int> true_ranks(const World& w, const std::vector<const Player*>& cls)
 {
     std::vector<std::pair<double, std::string>> v;
-    for (const Player* p : cls) v.push_back({draft_value(w.pd, p->group, p->overall, p->potential(w.pd)), p->id});
+    for (const Player* p : cls) v.push_back({draft_value(w.pd, *p, p->overall, p->potential(w.pd)), p->id});
     std::sort(v.rbegin(), v.rend());
     std::map<std::string, int> r;
     for (std::size_t i = 0; i < v.size(); ++i) r[v[i].second] = static_cast<int>(i) + 1;
@@ -361,7 +361,7 @@ std::map<std::string, std::string> pundit_view(const World& w, int year)
     // judge talent without the positional draft-value shift (or kickers would always look barren)
     std::vector<std::pair<double, std::string>> v;
     for (const auto& b : board)
-        if (const Player* q = w.player(b.playerId)) v.push_back({b.value - w.pd.group(q->group).draftValueShift, q->group});
+        if (const Player* q = w.player(b.playerId)) v.push_back({b.value - draft_role(w.pd, *q).shift, q->group});
     std::sort(v.rbegin(), v.rend());
     const std::size_t top = std::min<std::size_t>(128, v.size());
     std::map<std::string, int> have;

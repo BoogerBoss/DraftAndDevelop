@@ -160,11 +160,11 @@ void build_depth_chart(World& w, const std::string& team)
             std::vector<std::pair<double, const Player*>> cands;
             for (const Player* p : pool)
                 if (can_play(w, *p, sl.role)) cands.push_back({staff_grade(w, team, *p, sl.role, pk.side), p});
-            // nobody of the role's group: the data's fallback groups fill in, graded at the role
-            if (cands.empty() && w.depthData.fallbackGroups.count(sl.role))
+            // the data's fallback groups fill in after every fit player of the role's group, graded at the role
+            if (w.depthData.fallbackGroups.count(sl.role))
                 for (const Player* p : pool)
                     for (const auto& g : w.depthData.fallbackGroups.at(sl.role))
-                        if (p->group == g) cands.push_back({role_overall(w.pd, *p, sl.role), p});
+                        if (p->group == g) cands.push_back({role_overall(w.pd, *p, sl.role) - 1000.0, p});
             std::stable_sort(cands.begin(), cands.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
             auto& list = chart[sl.id];
             if (pinned.count(sl.id)) list.push_back(pinned[sl.id]);

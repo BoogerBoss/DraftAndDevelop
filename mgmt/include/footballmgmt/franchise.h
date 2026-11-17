@@ -43,7 +43,7 @@ void ai_offseason_fill(World& w);             // after the draft: undrafted free
 void ai_season_end(World& w);                 // futures deals; practice squads dissolve
 // Contract work (ai_contracts.cpp): stay cap-legal, tags, options, honours; stand-ins for re-signing and
 // free agency until MG20 / MG21.
-bool ai_make_cap_room(World& w, const std::string& team, Money need);
+bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowRelease = true);
 void ai_cap_compliance(World& w);
 void ai_tags(World& w);
 void ai_resign_standin(World& w);

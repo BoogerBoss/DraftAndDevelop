@@ -14,6 +14,9 @@
   //                  The archetype shown is the closest match; it changes as the player changes.
   //   draftValueShift how much the position is worth on draft day (added to the draft value
   //                  0.6 x overall + 0.4 x potential on every board): kickers and fullbacks go late.
+  //   roleDraftShift  a smaller shift per role on top of the group's (Rob, 2026-11-17): a prospect's draft
+  //                  value uses his best role after shifts, so a slot-only receiver is worth less than a
+  //                  receiver who is just as good outside. Missing roles = 0.
   "groups": {
     "QB": {
       "draftValueShift": 3,
@@ -30,7 +33,7 @@
         "Scrambler": { "scramble": 3, "speed": 2, "throw_on_run": 2, "agility": 2, "pocket_presence": -1 },
         "Dual threat": { "speed": 3, "acceleration": 2, "throw_on_run": 2, "medium_accuracy": 1, "deep_accuracy": 1, "scramble": 1 } } },
     "RB": {
-      "draftValueShift": -2,
+      "draftValueShift": -2, "roleDraftShift": {"HB": -1, "Third-down back": -2, "Goal-line back": -3},
       "label": "Running back", "roles": ["HB", "Third-down back", "Goal-line back"], "extraRoles": ["Returner"],
       "defaultAges": { "peak": 24, "regression": 28 },
       "areaAges": { "physical": [23, 27], "technical": [25, 29], "mental": [27, 31] }, "cliff": [29, 30], "declineMultiplier": 1.25,
@@ -54,7 +57,7 @@
         "Receiving fullback": { "catching": 3, "short_routes": 2, "speed": 1 },
         "Short-yardage runner": { "trucking": 3, "break_tackle": 2, "ball_security": 2 } } },
     "WR": {
-      "draftValueShift": 0,
+      "draftValueShift": 0, "roleDraftShift": {"Boundary": 0, "Slot": -2, "Gadget": -4},
       "label": "Wide receiver", "roles": ["Boundary", "Slot", "Gadget"], "extraRoles": ["Returner", "Gunner"],
       "defaultAges": { "peak": 26, "regression": 31 },
       "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [28, 32] }, "cliff": [32, 33],
@@ -67,7 +70,7 @@
         "Big body": { "jumping_reach": 3, "spectacular_catch": 3, "strength": 2, "catch_in_traffic": 2, "speed": -1 },
         "YAC threat": { "agility": 3, "acceleration": 2, "vision": 2, "break_tackle": 2, "jump_cut": 1 } } },
     "TE": {
-      "draftValueShift": -1,
+      "draftValueShift": -1, "roleDraftShift": {"Flex": 0, "Inline": -1},
       "label": "Tight end", "roles": ["Inline", "Flex"], "extraRoles": [],
       "defaultAges": { "peak": 27, "regression": 31 },
       "areaAges": { "physical": [25, 29], "technical": [28, 32], "mental": [30, 34] }, "cliff": [33, 34], "rookieGapBonus": 4,
@@ -78,7 +81,7 @@
         "Pass catcher": { "catching": 3, "medium_routes": 2, "release": 2, "finding_space": 2 },
         "Move TE": { "speed": 3, "agility": 2, "blocking_in_space": 2, "short_routes": 1 } } },
     "OL": {
-      "draftValueShift": 0,
+      "draftValueShift": 0, "roleDraftShift": {"LT": 2, "RT": 1, "C": -1, "LG": -1, "RG": -1},
       "label": "Offensive line", "roles": ["LT", "LG", "C", "RG", "RT"], "extraRoles": [],
       "defaultAges": { "peak": 27, "regression": 33 },
       "areaAges": { "physical": [26, 30], "technical": [28, 33], "mental": [30, 36] }, "cliff": [33, 34],
@@ -90,7 +93,7 @@
         "Zone mover": { "run_block_footwork": 3, "agility": 2, "blocking_in_space": 3, "speed": 1 },
         "Technician": { "pass_block_technique": 2, "run_block_technique": 2, "pre_snap": 2, "anticipation": 2 } } },
     "DL": {
-      "draftValueShift": 0,
+      "draftValueShift": 0, "roleDraftShift": {"DT": 0, "LDE": 0, "RDE": 0, "NT": -2},
       "label": "Defensive line", "roles": ["NT", "DT", "LDE", "RDE"], "extraRoles": [],
       "defaultAges": { "peak": 26, "regression": 31 },
       "areaAges": { "physical": [26, 30], "technical": [28, 32], "mental": [29, 34] }, "cliff": [31, 32],
@@ -101,7 +104,7 @@
         "Penetrator": { "get_off": 4, "acceleration": 2, "technique_rush": 2, "shoots_gaps": 2 },
         "Power rusher": { "power_rush": 4, "strength": 3 } } },
     "Edge": {
-      "draftValueShift": 1,
+      "draftValueShift": 1, "roleDraftShift": {"Edge": 0, "OLB": 0, "Rush specialist": -2},
       "label": "Edge rusher", "roles": ["Edge", "OLB", "Rush specialist"], "extraRoles": [],
       "defaultAges": { "peak": 26, "regression": 31 },
       "areaAges": { "physical": [25, 28], "technical": [27, 32], "mental": [28, 33] }, "cliff": [31, 32],
@@ -113,7 +116,7 @@
         "Edge setter": { "anchor": 3, "block_shedding": 3, "tackling": 2 },
         "Outside linebacker": { "zone_coverage": 3, "pursuit": 2, "tackling": 2, "play_recognition": 2 } } },
     "LB": {
-      "draftValueShift": -1,
+      "draftValueShift": -1, "roleDraftShift": {"MIKE": 0, "WILL": 0, "SAM": -1, "Sub linebacker": -2},
       "label": "Linebacker", "roles": ["MIKE", "WILL", "SAM", "Sub linebacker"], "extraRoles": ["Gunner"],
       "defaultAges": { "peak": 25, "regression": 30 },
       "areaAges": { "physical": [24, 27], "technical": [26, 30], "mental": [28, 33] }, "cliff": [30, 31],
@@ -126,7 +129,7 @@
         "Blitzer": { "speed_rush": 2, "get_off": 2, "goes_for_sack": 2, "shoots_gaps": 2, "power_rush": 1 },
         "Field general": { "pre_snap": 3, "play_recognition": 3, "leadership": 2, "anticipation": 2 } } },
     "CB": {
-      "draftValueShift": 0,
+      "draftValueShift": 0, "roleDraftShift": {"Outside": 0, "Nickel": -2},
       "label": "Cornerback", "roles": ["Outside", "Nickel"], "extraRoles": ["Returner", "Gunner"],
       "defaultAges": { "peak": 25, "regression": 30 },
       "areaAges": { "physical": [24, 27], "technical": [26, 30], "mental": [28, 32] }, "cliff": [30, 31],
@@ -138,7 +141,7 @@
         "Playmaker": { "interceptions": 3, "pass_breakups": 2, "ball_hawk": 3 },
         "Speed corner": { "speed": 4, "acceleration": 2, "flip_hips": 2 } } },
     "S": {
-      "draftValueShift": -1,
+      "draftValueShift": -1, "roleDraftShift": {"Single high": -1, "Two high": -1, "Box": -1, "Big nickel": -1},
       "label": "Safety", "roles": ["Single high", "Two high", "Box", "Big nickel"], "extraRoles": ["Returner", "Gunner"],
       "defaultAges": { "peak": 26, "regression": 31 },
       "areaAges": { "physical": [25, 28], "technical": [27, 31], "mental": [29, 34] }, "cliff": [32, 33],

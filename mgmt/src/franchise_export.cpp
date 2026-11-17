@@ -244,13 +244,22 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson classes = OJson::object();
         for (const auto& p : w.st.players)
             if (p.status == Status::DraftProspect)
-                classes[std::to_string(p.classYear)].push_back(OJson::array({p.id, p.name(), p.group, p.bestRole, p.overall, p.potential(w.pd)}));
+            {
+                OJson grades = OJson::object(); // the group's roles (MG22B: the board picks the best role after shifts)
+                for (const auto& r : w.pd.group(p.group).roles) grades[r] = std::round(role_overall(w.pd, p, r) * 10.0) / 10.0;
+                classes[std::to_string(p.classYear)].push_back(OJson::array({p.id, p.name(), p.group, p.bestRole, p.overall, p.potential(w.pd), grades}));
+            }
         j["classes"] = classes;
-        j["classColumns"] = OJson::array({"id", "name", "group", "role", "overall", "potential"});
-        OJson shares = OJson::object(), shifts = OJson::object();
+        j["classColumns"] = OJson::array({"id", "name", "group", "role", "overall", "potential", "roleGrades"});
+        OJson shares = OJson::object(), shifts = OJson::object(), roleShifts = OJson::object();
         for (const auto& [g, s] : w.gen.classGroupShares) shares[g] = s;
-        for (const auto& g : w.pd.groupOrder) shifts[g] = w.pd.group(g).draftValueShift;
-        j["boardModel"] = {{"groupShares", shares}, {"shifts", shifts}, {"scarcityPoints", w.draftData.scarcityPoints}};
+        for (const auto& g : w.pd.groupOrder) {
+            shifts[g] = w.pd.group(g).draftValueShift;
+            OJson rs = OJson::object();
+            for (const auto& r : w.pd.group(g).roles) rs[r] = w.pd.group(g).role_shift(r);
+            roleShifts[g] = rs;
+        }
+        j["boardModel"] = {{"groupShares", shares}, {"shifts", shifts}, {"roleShifts", roleShifts}, {"scarcityPoints", w.draftData.scarcityPoints}};
         files["franchise-draft.json"] = j;
     }
     // ---- franchise-trades.json: every trade with each side's valuation, and the pro scouts' reports (MG22)

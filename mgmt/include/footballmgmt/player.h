@@ -47,6 +47,8 @@ struct GroupDef {
     std::vector<std::string> roles, extraRoles;
     int defaultPeak = 27, defaultRegression = 31;
     double draftValueShift = 0; // positional value on draft boards
+    std::map<std::string, double> roleDraftShift; // per role, on top of the group shift (MG22B)
+    double role_shift(const std::string& role) const { auto it = roleDraftShift.find(role); return it == roleDraftShift.end() ? 0.0 : it->second; }
     std::array<std::array<int, 2>, 3> areaAges{}; // [area][peak, end]
     std::array<int, 2> cliff{33, 34};             // range of the age steep decline starts (MG22A)
     double declineMultiplier = 1.0;               // after peak end (RBs steep, specialists gentle)
@@ -243,7 +245,13 @@ std::string preference_label(const std::vector<PreferenceDef>& defs, const Prefe
 
 // Draft value of a prospect from (believed) overall and potential: 0.6 x overall + 0.4 x potential,
 // plus the position group's draft-value shift.
-double draft_value(const PlayerDefs& d, const std::string& group, double overall, double potential);
+double draft_value(const PlayerDefs& d, const std::string& group, double overall, double potential); // group shift only
+// MG22B: the role a prospect is valued at = his best role after role shifts (max over the group's roles of
+// 0.6 x (role grade - best grade) + role shift); `shift` = group + role shift of that role, `adj` = what is
+// added to the group-only value. Role grades come from p.ratings (so a scout's picture picks its own role).
+struct DraftRole { std::string role; double roleShift = 0, shift = 0, adj = 0; };
+DraftRole draft_role(const PlayerDefs& d, const Player& p);
+double draft_value(const PlayerDefs& d, const Player& p, double overall, double potential); // role-aware
 
 // Hash of the TRUE model of a set of players (used to prove the fog never changes it).
 std::uint64_t truth_hash(const std::vector<Player>& players);
