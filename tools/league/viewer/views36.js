@@ -579,6 +579,35 @@
     R.groups.forEach((g, i) => grid.append(card(`Group ${i + 1}: ${person(g.leader).name}'s (${g.members.length})`, h("div", null, ...g.members.map(chip)))));
     grid.append(card(`Loners (${R.loners.length})`, h("div", null, ...R.loners.map(chip))));
   };
+  // ---------------------------------------------------------------- Club: approval, identity, rivalries, discipline (MG29)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["club", "Club"]);
+  VIEWS.club = (view, args) => {
+    intro(view, "Club", "How is the club seen and what is it becoming? Approval from five groups (a label and a trend, never a number in the game), an identity earned over years, the head coach's camp tone, discipline, exit interviews and rivalries.");
+    if (!need(view, "franchise-club")) return;
+    const X = DATA["franchise-club"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    const arrow = { up: "↑", down: "↓", steady: "→" };
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "club/" + v)))));
+    view.append(card(`${teamName(team)} — approval`, UI.table([
+      { label: "Group", get: (e) => label(e[0]) }, { label: "Approval", get: (e) => `${e[1].label} ${arrow[e[1].trend] || ""}` },
+      { label: "(model value)", get: (e) => e[1].value, num: true }], ["owner", "staff", "players", "fans", "media"].filter((g) => T.approval[g]).map((g) => [g, T.approval[g]]))));
+    const idl = (id) => (X.identityDefs.find((d) => d.id === id) || { label: id }).label;
+    view.append(card(`Identity: ${T.identityLabel ? `${T.identityLabel} (${T.identityStrength})` : "none yet"} · camp tone: ${label(T.campTone || "")}`,
+      Charts.bar(Object.entries(T.identity).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: idl(k), value: v })), { labelW: 170, width: 520, rowH: 16 })));
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    grid.append(card(`Discipline (${T.incidentsThisSeason} incidents this season)`, UI.table([
+      { label: "Date", get: (d) => d[0] }, { label: "Kind", get: (d) => label(d[1]) }, { label: "Player", get: (d) => person(d[2]).name }, { label: "Detail", get: (d) => d[3] }],
+      T.discipline.slice().reverse().slice(0, 25))));
+    grid.append(card("Exit interviews", UI.table([
+      { label: "Date", get: (d) => d[0] }, { label: "Player", get: (d) => person(d[1]).name }, { label: "Said", get: (d) => d[2] }], T.exitInterviews.slice().reverse().slice(0, 25))));
+    const mine = X.rivalries.filter((r) => r[0] === team || r[1] === team).sort((a, b) => b[2] - a[2]);
+    view.append(card(`Rivalries — ${teamName(team)}`, Charts.bar(mine.map((r) => ({ label: teamName(r[0] === team ? r[1] : r[0]), value: r[2] })), { labelW: 170, width: 520, rowH: 16 })));
+    const top = X.rivalries.slice().sort((a, b) => b[2] - a[2]).slice(0, 12);
+    view.append(card("The league's fiercest rivalries", UI.table([
+      { label: "Teams", get: (r) => `${teamName(r[0])} – ${teamName(r[1])}` }, { label: "Intensity", get: (r) => r[2], num: true }], top)));
+  };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
   VIEWS.health = (view, args) => {

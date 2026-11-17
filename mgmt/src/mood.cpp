@@ -7,6 +7,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/locker.h"
+#include "footballmgmt/culture.h"
 #include "footballmgmt/negotiation.h"
 
 namespace fmgmt {
@@ -212,7 +213,7 @@ void mood_week(World& w, const std::string& team)
         const int starters = w.gen.starters.count(p->group) ? w.gen.starters.at(p->group) : 1;
         if (share >= 0.5) add_mood_reason(w, p->id, "starting", "starting");
         else if (better < starters && share < 0.2) add_mood_reason(w, p->id, "benched", "sitting behind lesser players");
-        if (last) add_mood_reason(w, p->id, won ? "win" : "loss", won ? "a win" : "a loss");
+        if (last) add_mood_reason(w, p->id, won ? "win" : "loss", won ? "a win" : "a loss", tone_mult(w, team, won)); // MG29: the camp tone
         // pay against his market value (veterans only: rookies know the scale)
         if (auto c = w.contracts.find(p->id); c != w.contracts.end() && c->second.kind != "rookie") {
             const Money m = market_apy(w, *p, s);

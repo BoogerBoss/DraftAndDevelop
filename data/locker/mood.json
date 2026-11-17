@@ -25,7 +25,11 @@
     "leader":           { "label": "His group's leader",         "size": 1.0,  "fadeWeeks": 2,  "standing": true },
     "troublemaker":     { "label": "A troublemaker in his group", "size": -1.0, "fadeWeeks": 2, "standing": true },
     "room_unrest":      { "label": "Unrest in the room",         "size": -1.5, "fadeWeeks": 4 },
-    "captain":          { "label": "Named captain",              "size": 3.0,  "fadeWeeks": 26 }
+    "captain":          { "label": "Named captain",              "size": 3.0,  "fadeWeeks": 26 },
+    "fined":            { "label": "Fined by the team",          "size": -1.5, "fadeWeeks": 4 },
+    "suspended":        { "label": "Suspended by the league",    "size": -3.0, "fadeWeeks": 8 },
+    "called_out":       { "label": "Called out by the coach",    "size": -1.0, "fadeWeeks": 2 },
+    "exit_interview":   { "label": "Heard in his exit interview", "size": 1.5, "fadeWeeks": 12 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

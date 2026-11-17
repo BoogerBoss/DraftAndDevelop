@@ -144,6 +144,10 @@ struct PlayerFile {
     std::vector<MoodReason> mood;      // MG27: dated reasons (the truth)
     int unhappyWeeks = 0;              // MG28: game weeks in a row unhappy or worse
     bool tradeRequested = false;       // MG28
+    // MG29 discipline
+    int suspendedGames = 0, pedOffences = 0, flagrants = 0;
+    std::string pendingIncident;       // under investigation: conduct | recreational | ped
+    int rulingDay = -1;
     double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
@@ -195,6 +199,11 @@ struct TeamFile {
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
     std::map<std::string, Facility> facilities;  // type -> facility
     LockerRoom locker;                           // MG28
+    // MG29
+    std::string campTone;                         // the head coach's camp-opening message
+    std::map<std::string, double> approval, approvalWeekAgo; // owner | staff | players | fans | media -> 0-100
+    std::map<std::string, double> identity;       // identity id -> intensity 0-100
+    int incidentsThisSeason = 0;
 };
 
 struct RosterPolicy {
@@ -283,6 +292,9 @@ public:
     Json healthData, traitData, facilityData; // MG26
     Json moodData;                    // MG27
     Json roomData;                    // MG28
+    Json cultureData;                 // MG29
+    std::map<std::string, double> rivalries; // MG29: "A|B" (sorted) -> intensity 0-100
+    std::size_t rivalryLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear

@@ -107,6 +107,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     facilityData = d.load("facilities/facilities.json");
     moodData = d.load("locker/mood.json");
     roomData = d.load("locker/room.json");
+    cultureData = d.load("locker/culture.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;
@@ -181,7 +182,7 @@ int World::count(const std::string& teamId, Status s) const
 bool World::injured(const Player& p) const
 {
     auto it = files.find(p.id);
-    return it != files.end() && it->second.injuryGames > 0 && !it->second.playingThrough; // MG26: playing through a knock
+    return it != files.end() && ((it->second.injuryGames > 0 && !it->second.playingThrough) || it->second.suspendedGames > 0); // MG26: playing through a knock; MG29: suspended players are unavailable too
 }
 
 double World::cap_tightness(const std::string& team) const

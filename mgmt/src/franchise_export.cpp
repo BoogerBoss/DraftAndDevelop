@@ -13,6 +13,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/locker.h"
+#include "footballmgmt/culture.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -479,6 +480,40 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["playerColumns"] = OJson::array({"id", "level", "score", "coachLevel", "ratingDelta", "loafPct", "reasons"});
         j["reasonColumns"] = OJson::array({"kind", "sign", "coachEstimate", "trueSize", "date", "cause"});
         files["franchise-locker.json"] = j;
+    }
+    // ---- franchise-club.json: approval, identity, rivalries, discipline, meetings (MG29)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-club", "Each team's approval by group (a label and a trend, the value kept for the viewer), its earned identity, its camp-opening tone, its discipline (team fines, league incidents, rulings, flagrant fines) and its exit interviews; the league's rivalries.");
+        OJson idl = OJson::array();
+        for (const auto& e : w.cultureData.at("identity").at("list")) idl.push_back({{"id", e.at("id")}, {"label", e.at("label")}});
+        j["identityDefs"] = idl;
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const TeamFile& tf = w.teams.at(t.id);
+            OJson appr = OJson::object();
+            for (const auto& [g, v] : tf.approval) appr[g] = {{"label", approval_label(w, v)}, {"trend", approval_trend(w, t.id, g)}, {"value", round1(v)}};
+            OJson ident = OJson::object();
+            for (const auto& [k, v] : tf.identity) ident[k] = round1(v);
+            const auto [label, strength] = team_identity(w, t.id);
+            OJson disc = OJson::array(), exits = OJson::array();
+            for (const auto& x : w.log) {
+                if (x.teamId != t.id) continue;
+                if (x.kind == "conduct_fine" || x.kind == "league_incident" || x.kind == "league_ruling" || x.kind == "flagrant_fine")
+                    disc.push_back(OJson::array({iso_date(x.day), x.kind, x.playerId, x.detail}));
+                else if (x.kind == "exit_interview") exits.push_back(OJson::array({iso_date(x.day), x.playerId, x.detail}));
+            }
+            if (disc.size() > 60) disc.erase(disc.begin(), disc.begin() + static_cast<long>(disc.size() - 60));
+            if (exits.size() > 40) exits.erase(exits.begin(), exits.begin() + static_cast<long>(exits.size() - 40));
+            teams[t.id] = {{"approval", appr}, {"identity", ident}, {"identityLabel", label}, {"identityStrength", strength}, {"campTone", tf.campTone},
+                           {"incidentsThisSeason", tf.incidentsThisSeason}, {"discipline", disc}, {"exitInterviews", exits}};
+        }
+        j["teams"] = teams;
+        OJson riv = OJson::array();
+        for (const auto& [k, v] : w.rivalries)
+            if (v >= 1.0) riv.push_back(OJson::array({k.substr(0, k.find('|')), k.substr(k.find('|') + 1), round1(v)}));
+        j["rivalries"] = riv;
+        files["franchise-club.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {

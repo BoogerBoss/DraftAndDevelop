@@ -5,6 +5,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/locker.h"
+#include "footballmgmt/culture.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -137,6 +138,7 @@ void injuries_after_game(World& w, const std::string& team)
         if (p.teamId == team) {
             PlayerFile& f = w.file(p.id);
             if (f.injuryGames > 0) f.injuryGames--;
+            if (f.suspendedGames > 0) f.suspendedGames--; // MG29: a game served
         }
     if (!w.rules.sliders.injuries) return;
     Rng r = w.rng("injury/" + team);
@@ -312,6 +314,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
         if (const Player* p = W.player(id); p && prime > p->overall) { f.peakOverall = prime; f.peakAge = gen.preAgeFrom; }
     }
     assign_coach_traits(W); // MG26
+    rivalry_init(W);        // MG29
     init_facilities(W);     // MG26
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     begin_league_year(W, season);
@@ -379,6 +382,7 @@ void begin_league_year(World& w, int season)
         facilities_new_league_year(w);
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
+        rivalry_new_league_year(w); // MG29
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
     for (auto& p : w.st.players) {
@@ -631,12 +635,19 @@ void play_game_day(World& w)
         res.homeTd = sc.homeTd;
         res.awayTd = sc.awayTd;
         w.season.results.push_back(res);
+        rivalry_after_game(w, res, false); // MG29
     }
     for (const auto& team : playing) {
         record_game(w, team);
         injuries_after_game(w, team);
         mood_week(w, team); // MG27
         locker_week(w, team); // MG28
+        // MG29: discipline, the post-game meeting, approval
+        conduct_week(w, team);
+        league_discipline_week(w, team);
+        flagrant_fouls(w, team);
+        post_game_meeting(w, team);
+        approval_week(w, team);
     }
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
@@ -651,6 +662,7 @@ void play_playoffs_if_due(World& w)
     w.season.bracket = run_playoffs(w.L, w.season.standings, season, [&](const std::string& h, const std::string& a, bool neutral) {
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(season) + "/playoff/" + h + "-" + a), Rng::hash(h + a) | 1u);
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, strength, h, a, neutral, false, r);
+        rivalry_after_game(w, GameResult{"", 0, h, a, sc.home, sc.away}, true); // MG29: a playoff elimination
         return std::pair<int, int>{sc.home, sc.away};
     });
     w.season.strength = strength;
@@ -741,6 +753,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "declare_deadline") junior_declarations(W);
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
+                camp_opening_meetings(W);  // MG29
                 ai_front_load(W);          // MG24P
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
@@ -773,6 +786,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                     if (!p.teamId.empty() && p.yearsPro == 0)
                         if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
                 update_reputation_tags(W);
+                exit_interviews(W);      // MG29
+                identity_season_end(W);  // MG29
                 ai_season_end(W);
             }
         }
@@ -800,6 +815,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         facilities_daily(W); // MG26
         mood_scan_log(W);    // MG27: reasons from the day's transactions
+        league_discipline_daily(W); // MG29: rulings
+        rivalry_scan(W);            // MG29: trades and departures between teams
         step = "fa_daily";
         fa_daily(W);
         if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);

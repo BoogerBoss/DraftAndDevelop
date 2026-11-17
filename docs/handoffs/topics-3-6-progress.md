@@ -314,3 +314,12 @@ MG27 commit: `6d9c64e`.
 - Export: `franchise-locker.json` teams gain `room`; viewer tab **Locker room** (groups map with tiers, captains, morale).
 - Tests: 172 doctest cases (`test_locker.cpp`).
 - Next: MG29 discipline, meetings, approval, identity, rivalries.
+
+MG28 commit: `2d027f9`.
+
+### MG29 — Discipline, meetings, approval, identity, rivalries ✅ (inferences #150–155)
+- `data/locker/culture.json`, `culture.h/.cpp`: code of conduct, league discipline with suspensions, flagrant
+  fines; camp-opening tone, post-game meetings, exit interviews; approval (5 groups); earned identity (10);
+  team rivalries. Export `json/franchise-club.json`; viewer tab **Club**.
+- Tests: 175 doctest cases (`test_culture.cpp`).
+- Next: MG30 storyteller and news (Topic 5 viewer pages finish there).
