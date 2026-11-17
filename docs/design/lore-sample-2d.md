@@ -1,13 +1,13 @@
 # Lore sample — colleges and player names (Topic 2, part 2d)
 
-_Sample for Rob's review, 2026-11-16. All names are invented. **Not yet checked** against real colleges,
-conferences or pro players — that sweep happens in pass 3 (web search) before the lists are locked._
+_Sample for Rob's review, 2026-11-16. All names are invented. **Checked 2026-11-16** against real colleges, conferences and
+players ([lore-name-check.md](../research/lore-name-check.md)); Cascade League → Timberline League, Corey Albright → Corey Ashbrook._
 
 ## Conferences (sample)
 | Conference | Region | Feel |
 |---|---|---|
 | Prairie Union | Plains / Texas / Oklahoma | Old-school power running, big crowds |
-| Cascade League | Pacific Northwest / California / Mountain West | Spread offences, rain games |
+| Timberline League | Pacific Northwest / California / Mountain West | Spread offences, rain games |
 | Piedmont Federation | Southeast / Mid-Atlantic | Speed, deepest talent pool |
 | Ironbelt Conference | Ohio / Pennsylvania / Michigan / New Jersey | Trench football, cold Novembers |
 | Desert Union | Arizona / West Texas | Air raid, night games |
@@ -17,16 +17,16 @@ conferences or pro players — that sweep happens in pass 3 (web search) before 
 | College | Conference | Prestige | Region |
 |---|---|---|---|
 | Great Plains A&M | Prairie Union | Powerhouse | Kansas / Nebraska |
-| Pacific Crest University | Cascade League | Powerhouse | Oregon / Washington |
+| Pacific Crest University | Timberline League | Powerhouse | Oregon / Washington |
 | Magnolia Tech | Piedmont Federation | Powerhouse | Mississippi / Alabama |
 | Ironbelt University | Ironbelt Conference | Powerhouse | Ohio |
 | Sonoran State | Desert Union | Powerhouse | Arizona |
 | Bayou State University | Bayou League | Powerhouse | Louisiana |
-| Granite Peaks University | Cascade League | Solid | Colorado / Utah |
+| Granite Peaks University | Timberline League | Solid | Colorado / Utah |
 | Harrowgate University | Piedmont Federation | Solid | Virginia |
 | North Coast University | Ironbelt Conference | Solid | Northern Ohio / Michigan |
 | Texhoma State | Prairie Union | Solid | Texas–Oklahoma border |
-| Redwood Coast University | Cascade League | Solid | Northern California |
+| Redwood Coast University | Timberline League | Solid | Northern California |
 | Palmetto A&M | Piedmont Federation | Solid | South Carolina |
 | Laurel Highlands University | Ironbelt Conference | Solid | Western Pennsylvania |
 | Mesquite State | Prairie Union | Mid | West Texas |
@@ -99,7 +99,7 @@ conferences or pro players — that sweep happens in pass 3 (web search) before 
 | 47 | Henrik Vogel | K | Munich, Germany | International pathway |
 | 48 | Lachlan Pryce | P | Perth, Australia | Pacific Crest University |
 | 49 | Finn Gallagher | P | Cork, Ireland | International pathway (Gaelic football convert) |
-| 50 | Corey Albright | LS | Lancaster, PA | Laurel Highlands University |
+| 50 | Corey Ashbrook | LS | Lancaster, PA | Laurel Highlands University |
 
 International in this sample: 10 of 50 (20%) — **deliberately over-weighted to show the range**; the real
 generator uses ~3–5%.
