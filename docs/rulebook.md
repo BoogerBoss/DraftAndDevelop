@@ -684,13 +684,42 @@ are all his **decisions** rating (r below = decisions / 100).
   more than a yard short of the line to gain gives way to the step's other route if that one gets
   there; otherwise the short one needs a 1 m bigger window.
 - **Pressure** (an unblocked rusher within 2 yd): the step's receiver if his window passes;
-  otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 m, he
-  throws it away with chance 0.5 x r per tick.
+  otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 m, the
+  throwaway roll (below).
+- **The pocket** (R: 12 7.1-7.3; `pocket.cpp`; ratings he doesn't have yet - pocket presence, throw
+  on the run, break sack, speed, the scramble and throw-away tendencies - are decisions, accuracy or
+  league average 0.5 as noted):
+  - **Step up:** an end outside the tackle (2.8 m out) level with or behind him (within a yard) and
+    nobody within 2 yd in front: after 0.25 - 0.15 x decisions s he moves a yard and a half up (not
+    past 4 yd from the line) at 60% speed, still reading.
+  - **Escape:** after 0.6 s, an unblocked rusher within 2 yd closing faster than 2 m/s, and a lane -
+    lateral away from him, then 45 degrees forward-away, forward, forward-toward, lateral toward - with
+    no rusher within 3 yd in a 60-degree sector: he sprints out that way (staying 1.5 yd behind the
+    line, inside 18 yd), still reading; his placement error is x(1.3 - 0.3 x accuracy).
+  - **Scramble:** checked every 0.1 s after the set once his reads are done, or he's escaped, or it's
+    man with nobody underneath (1-10 yd deep) within 7 yd of the middle: if nobody is within 3 yd of
+    the point 5 yd ahead along his lane (T: the research's 5 almost never opened; and it waits for an
+    escaped QB's first step to pass), he goes with chance (0.10 + 0.30 x 0.5) x (0.5 + 0.25) per check,
+    downhill - half a yard past the line he's a ball carrier.
+  - **Throwaway:** with a rusher within 1.6 m and nobody past the pressure bar, or his reads done and
+    2 s since the set: every 0.1 s (T: the research's per-tick roll threw away nearly every long hold
+    within a few hundredths) with chance 0.06 + 0.3 x 0.5 x decisions, to the sideline past the
+    receiver nearest it, out of bounds and over everyone's head (1 m above the highest catch). Nobody
+    within 10 yd of the spot and he's inside the tackle box: logged as intentional grounding (no
+    penalty yet).
+  - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
+    chance 0.05 + 0.20 x 0.5; he's free of that rusher for 0.5 s and escapes.
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
   downfield), with chance 0.15 + 0.25 x r per tick.
 - **Clock:** 0.35 s before the pass clock ends he throws to the best separation over 1 m, or
   throws it away. The pass clock is 4 s in 7-on-7 and 8 s behind a line.
+
+- **How the pocket plays** (11-on-11 tuner; docs/tuning-eleven.txt): pressure 30%, sacks 4.9% (16% of
+  pressures; NFL 19-21%), scrambles 1.9% of dropbacks (NFL 4.5-6), throwaways 1.2% (3-5), escapes 5.8%.
+  Full games: 2.5 sacks per team (NFL 2.2-2.8; was 3.4). The QB still gets the ball out at 2.0 s (NFL
+  2.8), so he's rarely holding it long enough to scramble, throw it away or be sacked: sack +
+  scramble + throwaway end 8% of dropbacks against about 16% in the NFL.
 
 ### Throwing (both QBs)
 
@@ -698,7 +727,7 @@ are all his **decisions** rating (r below = decisions / 100).
 - **Scramble:** a QB who carries the ball more than half a yard past the line of scrimmage
   without throwing becomes a ball carrier: the blocks let go, every defender sees it at once,
   and it's logged and counted as a QB run (carrying ratings for now: elusiveness 60, break
-  tackle 50, ball security 65). The AI QB never leaves the pocket yet.
+  tackle 50, ball security 65). The AI QB scrambles by the pocket rules above.
 - **Human QB:** a receiver button counts only when newly pressed; one still held from snapping
   the ball (A) on the play's first tick is ignored, so the hike never throws.
 - **Throw types:**
@@ -1115,8 +1144,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - More formations and personnel (tight ends, two backs).
   - Motion.
   - Play-action, screens, sight adjustments beyond the hot throw.
-  - The QB read engine (section 14) still lacks: pocket movement, scrambles, throwaways and sack
-    avoidance (12 step 4), flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
+  - The QB read engine (section 14) still lacks: receivers' scramble drill when the QB escapes,
+    flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
     the new concepts (stick, snag, spacing, flood, levels, mills, drive, shallow, Y-option, switch),
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.

@@ -475,7 +475,7 @@ Input PassPlay::read_qb_ai()
     // The drop (12 4.1-4.2): his set depth, and a hitch (a yard up) each time he moves to the next
     // read on a rhythm or deep drop.
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
-    const Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
+    Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
     const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions);
     const Scalar set = (setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + set_delay_;
@@ -493,6 +493,8 @@ Input PassPlay::read_qb_ai()
     const int max_steps = 2 + static_cast<int>(std::lround(2 * r)); // a poor reader never gets to his third read
     const bool steps_done = step_ >= c.step_count || steps_used_ >= max_steps;
     const ReadStep* cur = steps_done ? nullptr : &c.steps[std::size_t(step_)];
+    move = pocket_ai(move, set, steps_done); // step up, escape, scramble (12 7.1-7.2)
+    if (scramble_) return move;
     auto pos = [&](int i) { return w_.body(receivers_[std::size_t(i)]).pos; };
 
     // His eyes: on the drop he holds the middle (look-off) or looks at his first read; then on the
@@ -569,8 +571,8 @@ Input PassPlay::read_qb_ai()
         if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && Scalar(0.5) * r > rng01()) {
-            throw_to(first_read_ >= 0 ? first_read_ : 0, ThrowType::Bullet, true);
+        } else if (nearest_free_rusher() < Scalar(1.6)) {
+            maybe_throw_away(); // nobody passes the pressure bar (12 7.3)
         }
         return move;
     }
@@ -638,6 +640,9 @@ Input PassPlay::read_qb_ai()
             return move;
         }
     }
+    // Nothing there: his reads are done and it's 2 s since the set - throw it away (12 7.3).
+    if (steps_done && t >= set + Scalar(2.0) && maybe_throw_away()) return move;
+
     // Clock running out: best look, or throw it away.
     if (t >= setup_.pass_clock - Scalar(0.35)) {
         int best = -1;

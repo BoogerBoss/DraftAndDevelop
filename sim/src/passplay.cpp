@@ -874,7 +874,8 @@ void PassPlay::release()
     if (throw_away) {
         const Vec2 r = w_.body(receivers_[std::size_t(target)]).pos;
         aim = {yards(4), (r.y >= 0 ? 1 : -1) * (kSideline + 3)};
-        sol = solve_throw(from, {aim, Scalar(1.0)}, arm, ThrowType::Bullet);
+        // Over everyone's head (1 m above the highest catch): a throwaway is never caught.
+        sol = solve_throw(from, {aim, kMaxCatchHeight + Scalar(1)}, arm, ThrowType::Bullet);
     } else {
         // Lead him: where will he be when it gets there? Iterate on the flight time.
         Scalar t = Scalar(0.8);
@@ -887,7 +888,8 @@ void PassPlay::release()
         const Scalar dist = length(aim - q.pos);
         const Scalar sigma = (Scalar(0.12) + (1 - unit(setup_.qb.accuracy))) * (Scalar(0.4) + dist / 30)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
-            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) : Scalar(1)); // throwing with a man in his face
+            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) : Scalar(1)) // throwing with a man in his face
+            * (escape_ ? Scalar(1.3) - Scalar(0.3) * unit(setup_.qb.accuracy) : Scalar(1)); // on the run (12 7.1)
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
         aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));
@@ -1650,6 +1652,7 @@ void PassPlay::check_rush()
         }
         const bool engaged = held_by_blocker(d);
         if (!engaged && dist < r.params.radius + q.params.radius + Scalar(0.6)) { // arms out: he's got him
+            if (slips_sack(d)) continue; // he slips it (12 7.3)
             w_.knock_down(qb_);
             end(PassOutcome::Sack);
             return;
@@ -2030,6 +2033,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>(prot_));
+    h.add_u8(static_cast<std::uint8_t>((escape_ ? 1 : 0) | (scramble_ ? 2 : 0)));
     h.add_u8(static_cast<std::uint8_t>((stunt_looped_ ? 1 : 0) | (stunt_passed_ ? 2 : 0) | (looper_free_ ? 4 : 0) | (qb_knows_hot_ ? 8 : 0)));
     h.add_u32(static_cast<std::uint32_t>(hot_declared_tick_ + 1));
     h.add_u8(static_cast<std::uint8_t>(slide_ + 1));

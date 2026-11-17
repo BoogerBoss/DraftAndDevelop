@@ -241,6 +241,10 @@ struct PassReport {
     int passoff = 0;               // the line's pass-off of the looper: 0 none, 1 clean, 2 late, 3 free
     bool creeper = false;          // a Mike creeper (an end dropped)
     bool tipped = false;           // a dropped lineman tipped the pass
+    // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
+    bool escaped = false;
+    bool sack_avoided = false;
+    bool grounding = false;
     ThrowReason throw_reason = ThrowReason::None;
     PressureSource pressure_source = PressureSource::None;
 };
@@ -583,6 +587,16 @@ private:
     bool half_slide() const;
     void half_slide_pickups();
     // Phase A6 (pressure.cpp).
+    // The pocket (pocket.cpp).
+    Input pocket_ai(Input move, Scalar set, bool steps_done);
+    bool maybe_throw_away();
+    bool slips_sack(BodyId rusher);
+    bool escape_ = false, scramble_ = false;
+    Vec2 escape_dir_, scramble_dir_;
+    int step_up_tick_ = -1;
+    BodyId slipped_ = kNoBody;
+    int slipped_until_ = 0;
+    std::array<bool, 32> sack_rolled_{};
     void setup_pressure();
     void pressure_inputs(std::vector<BodyInput>& frame);
     void pressure_after_step();

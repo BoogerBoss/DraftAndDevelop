@@ -112,6 +112,7 @@ int run_passing(int reps, bool eleven)
         int reason[6] = {}, step[6] = {}, source[4] = {}, branch[4] = {};
         int fooled = 0, fooled_att = 0, honest_att = 0, deep = 0;
         int stunts = 0, passoff[4] = {}, hot_exp = 0, hot_thrown = 0, sight = 0, creepers = 0;
+        int scrambles = 0, escapes = 0, slips = 0, grounding = 0, throwaways = 0;
         double yards = 0, air = 0, ttt = 0, sep = 0, fooled_ttt = 0, honest_ttt = 0, fooled_yds = 0, honest_yds = 0;
         std::vector<double> pressure_times;
     };
@@ -136,6 +137,11 @@ int run_passing(int reps, bool eleven)
         if (r.hot_thrown) ++row.hot_thrown;
         if (r.sight_converted) ++row.sight;
         if (r.creeper) ++row.creepers;
+        if (r.scramble) ++row.scrambles;
+        if (r.escaped) ++row.escapes;
+        if (r.sack_avoided) ++row.slips;
+        if (r.grounding) ++row.grounding;
+        if (r.thrown_away) ++row.throwaways;
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
@@ -242,6 +248,10 @@ int run_passing(int reps, bool eleven)
         if (total.creepers) std::printf("Creepers: %d snaps\n", total.creepers);
         std::printf("Hot count: QB expected a hot on %.1f%% of snaps, threw it on %.1f%%; a receiver ran his sight route on %.1f%%\n",
                     100.0 * total.hot_exp / total.plays, 100.0 * total.hot_thrown / total.plays, 100.0 * total.sight / total.plays);
+        std::printf("Pocket: scrambles %.1f%% of dropbacks (4.5-6), throwaways %.1f%% (3-5), escapes %.1f%%, sacks slipped %.1f%%, grounding %.1f%%; sacks per pressure %.0f%% (19-21)\n",
+                    100.0 * total.scrambles / total.plays, 100.0 * total.throwaways / total.plays, 100.0 * total.escapes / total.plays,
+                    100.0 * total.slips / total.plays, 100.0 * total.grounding / total.plays,
+                    100.0 * total.sacks / std::max(1, total.pressured));
         std::printf("By protection:");
         for (int k = 1; k < 4; ++k) {
             const Row& r = by_prot[k];

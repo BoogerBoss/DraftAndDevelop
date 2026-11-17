@@ -19,6 +19,7 @@ add_library(footballsim
     src/routes.cpp
     src/protect.cpp
     src/pressure.cpp
+    src/pocket.cpp
     src/tackledrill.cpp
     src/physics.cpp
     src/world.cpp
@@ -66,6 +67,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_routes.cpp
         tests/test_protect.cpp
         tests/test_a6.cpp
+        tests/test_pocket.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
     if(MSVC)
