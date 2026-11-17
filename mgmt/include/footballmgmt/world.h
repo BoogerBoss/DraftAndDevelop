@@ -3,11 +3,13 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
+#include "footballmgmt/contract_types.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/depth_types.h"
 #include "footballmgmt/development.h"
@@ -60,6 +62,10 @@ struct PlayerFile {
     int injuryGames = 0;               // placeholder injury: games still to miss (MG26 replaces)
     std::string tag;                   // public tag (depth.h), "" = none
     int tagDay = -1;
+    bool june1Designated = false;      // released with a post-June-1 designation (contracts.h)
+    std::string franchiseTag;          // franchise | exclusive | transition, the season it applies to
+    int franchiseTagSeason = 0;
+    int proBowls = 0, allPros = 0;     // career honours (original ballot)
     std::vector<SeasonLine> seasons;
 
     SeasonLine& line(int season, const std::string& teamId);
@@ -79,6 +85,7 @@ struct TeamFile {
     int lastPoachDay = -100;
     double valueNoise = 0; // the team's read of value (staff noise placeholder)
     TeamDepth depth;
+    TeamCap cap;
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
 };
 
@@ -109,6 +116,15 @@ public:
     RosterPolicy policy;
     StaffDefs sd;
     DepthData depthData;
+    ContractFigures figures;
+    MarketData market;
+    std::map<std::string, Contract> contracts;        // player id -> his current contract
+    std::map<std::string, Contract> waivedContracts;  // contracts of players on waivers (a claim takes them)
+    std::map<int, Money> capBySeason;                 // the cap each season (MG32: grows with league revenue)
+    std::map<int, std::map<std::string, std::pair<double, double>>> topCapShare; // season -> position -> (top-5, top-10) cap-hit share
+    // A contract the caller wants the next signing to use (roster.h takes it; default contracts otherwise).
+    std::optional<Contract> pendingContract;
+    int nextContractId = 1;
     DevSettings dev;
     YearData yearData;
     LeagueYearDates year;   // the current league year

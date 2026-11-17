@@ -1,0 +1,9 @@
+{
+  // Season honours (pro rules review 05 §E): picked by production over the season (placeholder until
+  // the 11v11 sim keeps real stats). The Pro Bowl (original ballot) drives 5th-year options, the proven
+  // performance escalator and contract asks; All-League teams drive reputations.
+  // Pro Bowl spots per conference by position group; All-League first team spots league-wide.
+  "proBowlPerConference": { "QB": 3, "RB": 3, "FB": 1, "WR": 4, "TE": 2, "OL": 7, "DL": 4, "Edge": 4, "LB": 4, "CB": 4, "S": 3, "K": 1, "P": 1, "LS": 1 },
+  "allLeague": { "QB": 1, "RB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 2, "Edge": 2, "LB": 3, "CB": 2, "S": 2, "K": 1, "P": 1 },
+  "minGames": 8
+}

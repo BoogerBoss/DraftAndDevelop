@@ -74,7 +74,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
 
 World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const GeneratorData& g)
     : dir(d), st(std::move(state)), pd(defs), gen(g), L(st.league), rules(st.league.rules), policy(load_roster_policy(d)), sd(load_staff_defs(d)),
-      depthData(load_depth_data(d)), dev(load_dev_settings(d, defs)),
+      depthData(load_depth_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), dev(load_dev_settings(d, defs)),
       yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
 {
     reindex();

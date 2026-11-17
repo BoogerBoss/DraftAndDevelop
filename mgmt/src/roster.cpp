@@ -1,5 +1,7 @@
 #include "footballmgmt/roster.h"
 
+#include "footballmgmt/contracts.h"
+
 #include <algorithm>
 #include <set>
 
@@ -47,6 +49,25 @@ void drop_waiver_state(PlayerFile& f)
 {
     f.waivedBy.clear();
     f.waiverDay = -1;
+}
+
+// The contract a signing uses: the caller's (w.pendingContract) or the default for the kind of move.
+Contract contract_for(World& w, const std::string& team, const Player& p, const std::string& kind)
+{
+    if (w.pendingContract && w.pendingContract->playerId == p.id) {
+        Contract c = *w.pendingContract;
+        w.pendingContract.reset();
+        c.teamId = team;
+        return c;
+    }
+    w.pendingContract.reset();
+    const int s = cap_season(w);
+    const PlayerFile& f = w.file(p.id);
+    if (kind == "draft") return rookie_contract(w, p, team, std::max(1, f.draftRound), std::max(1, f.draftPick), s);
+    if (kind == "udfa") return udfa_contract(w, p, team, s);
+    if (kind == "futures") return minimum_contract(w, p, team, s + 1, 1, "futures");
+    if (kind == "sign_ps") return practice_squad_contract(w, p, team, s);
+    return minimum_contract(w, p, team, s);
 }
 
 } // namespace
@@ -101,14 +122,19 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     if (p->status == Status::DraftProspect && kind != "draft" && kind != "udfa") return p->name() + " is still a draft prospect";
     if (to == Status::PracticeSquad) return sign_to_practice_squad(w, team, id);
     if (to != Status::Roster) return "players are signed to the roster or the practice squad";
-    if (limit_count(w, team) + 1 > roster_limit(w) && !(w.offseason_roster() && w.file(id).ipp)) return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")";
+    if (limit_count(w, team) + 1 > roster_limit(w) && !(w.offseason_roster() && w.file(id).ipp)) { w.pendingContract.reset(); return team + " has no roster spot (limit " + std::to_string(roster_limit(w)) + ")"; }
+    Contract c = contract_for(w, team, *p, kind);
+    if (!fits_under_cap(w, team, c)) return team + " has no cap room for " + p->name();
     p->teamId = team;
     p->status = Status::Roster;
     p->yearsWithTeam = 0;
     PlayerFile& f = w.file(id);
     f.reserve = Reserve::None;
     drop_waiver_state(f);
-    w.log_tx(team, kind, id);
+    const std::string err = attach_contract(w, c);
+    if (!err.empty()) { p->teamId.clear(); p->status = Status::FreeAgent; return err; }
+    const Money apy = w.contracts.at(id).apy();
+    w.log_tx(team, kind, id, apy > 0 ? std::to_string(w.contracts.at(id).years.size()) + " yr, $" + std::to_string(apy / 1000) + "K a year" : "");
     return "";
 }
 
@@ -129,6 +155,7 @@ std::string release_player(World& w, const std::string& team, const std::string&
     // vested veterans go straight to free agency until the trade deadline; everyone else through waivers
     // (practice-squad players are free agents at once: they were never on the 53)
     const bool toWaivers = !fromPs && w.rules.leagueAndCap.waivers && (!vested(w, id) || (w.afterTradeDeadline && w.rules.waivers.vestedVeteransExemptUntilDeadline));
+    on_release(w, team, id, toWaivers);
     if (toWaivers) {
         p->status = Status::Waivers;
         f.waivedBy = team;
@@ -147,9 +174,24 @@ std::string claim_player(World& w, const std::string& team, const std::string& i
     if (!p || p->status != Status::Waivers) return id + " is not on waivers";
     if (w.file(id).waivedBy == team) return "a team can't claim its own player";
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    {
+        // the claiming team takes on the remaining base salaries
+        Contract probe;
+        if (auto wc = w.waivedContracts.find(id); wc != w.waivedContracts.end()) {
+            probe = wc->second;
+            probe.teamId = team;
+            probe.vetBenefit = false;
+            for (auto& y : probe.years) y.proration = 0;
+        } else {
+            probe = minimum_contract(w, *p, team, cap_season(w));
+        }
+        probe.playerId = id;
+        if (!fits_under_cap(w, team, probe)) return team + " has no cap room to claim " + p->name();
+    }
     p->teamId = team;
     p->status = Status::Roster;
     p->yearsWithTeam = 0;
+    on_claim(w, team, id);
     const std::string from = w.file(id).waivedBy;
     drop_waiver_state(w.file(id));
     w.log_tx(team, "claim", id, "", from);
@@ -171,11 +213,14 @@ std::string sign_to_practice_squad(World& w, const std::string& team, const std:
         if (n + 1 > w.rules.roster.practiceSquadSize) return team + "'s practice squad is full";
         if (practice_squad_veteran(w, id) && vets + 1 > w.rules.roster.practiceSquadVeterans) return team + " has no veteran practice-squad spot left";
     }
+    w.pendingContract.reset();
     p->teamId = team;
     p->status = Status::PracticeSquad;
     f.reserve = Reserve::None;
     f.psProtected = false;
     drop_waiver_state(f);
+    w.contracts[id] = practice_squad_contract(w, *p, team, cap_season(w));
+    w.contracts[id].id = "C" + std::to_string(w.nextContractId++);
     w.log_tx(team, "sign_ps", id, usesIppSlot ? "international slot" : "");
     return "";
 }
@@ -185,9 +230,13 @@ std::string promote_from_practice_squad(World& w, const std::string& team, const
     Player* p = w.player(id);
     if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    Contract c = contract_for(w, team, *p, "promote");
+    if (!fits_under_cap(w, team, c)) return team + " has no cap room to promote " + p->name();
+    w.contracts.erase(id);
     p->status = Status::Roster;
     w.file(id).psProtected = false;
     w.file(id).elevated = false;
+    attach_contract(w, c);
     w.log_tx(team, "promote", id);
     return "";
 }
@@ -209,13 +258,17 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
                     return "can't sign a player off this week's opponent's practice squad";
     }
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    Contract c = contract_for(w, team, *p, "poach");
+    if (!fits_under_cap(w, team, c)) return team + " has no cap room to sign " + p->name();
     const std::string from = p->teamId;
+    w.contracts.erase(id);
     p->teamId = team;
     p->status = Status::Roster;
     p->yearsWithTeam = 0;
     f.elevated = false;
     f.poachedLockUntil = w.today + 7 * w.rules.roster.poachedPlayerActiveWeeks;
     w.teams[team].lastPoachDay = w.today;
+    attach_contract(w, c);
     w.log_tx(team, "poach", id, "", from);
     return "";
 }
@@ -321,10 +374,13 @@ std::string sign_futures(World& w, const std::string& team, const std::string& i
     Player* p = w.player(id);
     if (!p) return "unknown player";
     if (!((p->status == Status::PracticeSquad && p->teamId == team) || p->status == Status::FreeAgent)) return p->name() + " can't sign a futures deal with " + team;
+    Contract c = contract_for(w, team, *p, "futures");
+    w.contracts.erase(id);
     p->teamId = team;
     p->status = Status::Roster; // counts against the 90 of the new league year
     w.file(id).psProtected = false;
     drop_waiver_state(w.file(id));
+    attach_contract(w, c);
     w.log_tx(team, "futures", id);
     return "";
 }
@@ -432,6 +488,7 @@ void process_waivers(World& w)
                 if (claim_player(w, team, id).empty()) { claimed = true; break; }
             }
         if (!claimed) {
+            w.waivedContracts.erase(id);
             const std::string from = w.file(id).waivedBy;
             p->status = Status::FreeAgent;
             w.file(id).waivedBy.clear();

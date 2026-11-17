@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <set>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/export.h"
 
@@ -124,6 +125,61 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if (const Player* p = w.player(id); p && !p->teamId.empty()) tags[id] = f.tag;
         j["tags"] = tags;
         files["franchise.json"] = j;
+    }
+    // ---- franchise-cap.json: contracts and cap books (true), and what other teams see
+    {
+        const Json vis = w.dir.load("contracts/visibility.json");
+        const double gLo = vis.at("guaranteeHeadline")[0], gHi = vis.at("guaranteeHeadline")[1];
+        const bool hideInc = vis.value("hideIncentives", true);
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-cap", "Contracts and cap books per team. True numbers, plus the public view other teams have (incentives hidden, guarantees from the agent's headline).");
+        const int s = cap_season(w);
+        j["capSeason"] = s;
+        j["capModel"] = w.rules.leagueAndCap.capModel == CapModel::Full ? "full" : "simple";
+        OJson caps = OJson::object();
+        for (int y = s - 2; y <= s + 3; ++y) caps[std::to_string(y)] = league_cap(w, y);
+        j["leagueCap"] = caps;
+        j["minimumSalary"] = minimum_salary(w, 0, s);
+        OJson teams = OJson::array();
+        for (const auto& t : w.L.teams) {
+            const TeamCap& tc = w.teams.at(t.id).cap;
+            OJson books = OJson::object();
+            for (int y = s; y <= s + 3; ++y)
+                books[std::to_string(y)] = {{"cap", league_cap(w, y)}, {"rollover", tc.rollover.count(y) ? tc.rollover.at(y) : 0},
+                                            {"dead", tc.dead_in(y)}, {"adjustments", tc.adjustments.count(y) ? tc.adjustments.at(y) : 0},
+                                            {"used", team_cap_used(w, t.id, y)}, {"cash", tc.cash.count(y) ? tc.cash.at(y) : 0}};
+            OJson dead = OJson::array();
+            for (const auto& d : tc.dead)
+                if (d.season >= s - 1) dead.push_back(OJson::array({d.season, iso_date(d.day), d.playerId, d.reason, d.amount}));
+            OJson cash = OJson::object();
+            for (const auto& [y, m] : tc.cash) cash[std::to_string(y)] = m;
+            teams.push_back({{"id", t.id}, {"books", books}, {"dead", dead}, {"cashBySeason", cash}, {"top51", top51_now(w)}});
+        }
+        j["teams"] = teams;
+        // every contract: years [season, base, proration, rosterBonus, workoutBonus, ltbe, nltbe, capHit, guaranteed, guarantee, void, option]
+        OJson cs = OJson::object();
+        for (const auto& [id, c] : w.contracts) {
+            if (c.kind == "practice_squad") continue;
+            OJson years = OJson::array(), pub = OJson::array();
+            for (const auto& y : c.years) {
+                const Money hit = cap_hit(w, c, y.season);
+                years.push_back(OJson::array({y.season, y.base, y.proration, y.rosterBonus, y.workoutBonus, y.ltbe, y.nltbe, hit, y.guaranteed, to_string(y.guarantee), y.isVoid, y.option}));
+                pub.push_back(OJson::array({y.season, hideInc ? hit - y.ltbe : hit}));
+            }
+            Money g = c.bonus_total();
+            for (const auto& y : c.years) g += y.guarantee == Guarantee::None ? 0 : y.guaranteed;
+            const double u = static_cast<double>(Rng::hash("headline/" + c.id) % 1000) / 1000.0;
+            OJson bonuses = OJson::array();
+            for (const auto& b : c.bonuses) bonuses.push_back(OJson::array({b.kind, b.amount, b.firstSeason, b.years}));
+            cs[id] = {{"id", c.id}, {"teamId", c.teamId}, {"kind", c.kind}, {"signed", iso_date(c.signedDay)}, {"signedSeason", c.signedSeason},
+                      {"value", c.total_value()}, {"apy", c.apy()}, {"guaranteedTotal", g}, {"bonuses", bonuses}, {"accelerated", c.accelerated},
+                      {"vetBenefit", c.vetBenefit}, {"draftRound", c.draftRound}, {"draftPick", c.draftPick}, {"fifthYearOption", c.fifthYearOption},
+                      {"ppeLevel", c.ppeLevel}, {"tagCount", c.tagCount}, {"years", years},
+                      {"public", {{"years", pub}, {"guaranteedHeadline", static_cast<Money>(static_cast<double>(g) * (gLo + u * (gHi - gLo)) / 1000) * 1000}}}};
+        }
+        j["contracts"] = cs;
+        j["contractYearColumns"] = OJson::array({"season", "base", "proration", "rosterBonus", "workoutBonus", "ltbe", "nltbe", "capHit", "guaranteed", "guarantee", "void", "option"});
+        files["franchise-cap.json"] = j;
     }
     return files;
 }

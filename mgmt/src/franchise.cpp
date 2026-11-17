@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/staff.h"
 
@@ -184,7 +185,11 @@ void fill_active_roster(World& w, const std::string& team)
         if (best && promote_from_practice_squad(w, team, best->id).empty()) continue;
         Player* fa = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue);
         if (!fa) fa = best_free_agent(w, team, "", w.policy.inSeasonSignMinimumValue);
-        if (!fa || !sign_player(w, team, fa->id, Status::Roster).empty()) break;
+        if (!fa) break;
+        if (!sign_player(w, team, fa->id, Status::Roster).empty()) {
+            ai_make_cap_room(w, team, minimum_salary(w, w.file(fa->id).credited, cap_season(w)) * 2);
+            if (!sign_player(w, team, fa->id, Status::Roster).empty()) break;
+        }
     }
 }
 
@@ -223,7 +228,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     const FogSettings fog = load_fog_settings(d, pd);
     add_staff(st, sd, pd, gen, fog);
     const int season = st.season;
-    world = std::make_unique<World>(d, std::move(st), pd, gen);
+    world = std::make_unique<World>(dir, std::move(st), pd, gen); // the member, not the argument: World keeps a reference
     World& W = *world;
     W.makeRoom = [](World& w, const std::string& team, const Player& incoming) {
         Player* c = cut_candidate(w, team, incoming.group);
@@ -236,7 +241,10 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     std::stable_sort(order.begin(), order.end(), [&](const std::string& a, const std::string& b) { return W.st.teamQuality[a] < W.st.teamQuality[b]; });
     W.lastDraftOrder = order;
     begin_league_year(W, season);
+    generate_initial_contracts(W);
 }
+
+static std::vector<std::string> retiring;
 
 void begin_league_year(World& w, int season)
 {
@@ -252,6 +260,7 @@ void begin_league_year(World& w, int season)
             }
         // development, retirement, aging
         std::vector<Player> keep;
+        retiring.clear();
         for (auto& p : w.st.players) {
             PlayerFile& f = w.file(p.id);
             const SeasonLine* l = f.line_of(last);
@@ -262,8 +271,8 @@ void begin_league_year(World& w, int season)
             in.randomness = w.rules.sliders.developmentRandomness;
             develop_one_year(w.pd, w.dev, p, in, r);
             if (p.status != Status::DraftProspect && r.chance(retirement_chance(w.pd, w.dev, p, p.status == Status::FreeAgent))) {
-                if (!p.teamId.empty()) w.log_tx(p.teamId, "retire", p.id);
-                f.reserve = Reserve::None;
+                retiring.push_back(p.id); // leaves once the new league year's books are open
+                keep.push_back(std::move(p));
                 continue;
             }
             p.age++;
@@ -273,7 +282,6 @@ void begin_league_year(World& w, int season)
         }
         w.st.players = std::move(keep);
         w.reindex();
-        for (auto it = w.files.begin(); it != w.files.end();) it = w.player(it->first) || !it->second.seasons.empty() ? std::next(it) : w.files.erase(it);
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
     for (auto& p : w.st.players) {
@@ -306,6 +314,25 @@ void begin_league_year(World& w, int season)
     w.year = resolve_year(w.yearData, season, w.rules.leagueAndCap.preseasonGames, s.schedule.weeks, playoff_rounds(w.L), w.rules.leagueAndCap.tradeDeadlineWeek);
     w.today = w.year.start;
     w.log_tx("", "league_year", "", "League year " + std::to_string(season) + " begins");
+    if (!first) {
+        contracts_new_league_year(w);
+        // retirements: a retiring player's remaining bonus proration accelerates (pre-June 1 rules)
+        std::set<std::string> gone(retiring.begin(), retiring.end());
+        for (const auto& id : retiring) {
+            Player* p = w.player(id);
+            if (!p) continue;
+            if (!p->teamId.empty()) {
+                if (w.contracts.count(id)) on_release(w, p->teamId, id, false);
+                w.log_tx(p->teamId, "retire", id);
+            }
+            w.contracts.erase(id);
+            w.waivedContracts.erase(id);
+        }
+        w.st.players.erase(std::remove_if(w.st.players.begin(), w.st.players.end(), [&](const Player& p) { return gone.count(p.id) > 0; }), w.st.players.end());
+        w.reindex();
+        for (const auto& id : retiring) w.file(id).reserve = Reserve::None;
+        for (auto it = w.files.begin(); it != w.files.end();) it = w.player(it->first) || !it->second.seasons.empty() ? std::next(it) : w.files.erase(it);
+    }
 }
 
 void standin_draft(World& w)
@@ -326,12 +353,12 @@ void standin_draft(World& w)
             }
             ++pick;
             if (!best) continue;
-            if (!sign_player(w, team, best->id, Status::Roster, "draft").empty()) continue;
             PlayerFile& f = w.file(best->id);
-            f.draftedBy = team;
-            f.draftYear = w.year.season;
             f.draftRound = round;
             f.draftPick = pick;
+            if (!sign_player(w, team, best->id, Status::Roster, "draft").empty()) { f.draftRound = f.draftPick = 0; continue; }
+            f.draftedBy = team;
+            f.draftYear = w.year.season;
             best->draftYear = w.year.season;
         }
     // next year's class
@@ -477,6 +504,7 @@ void play_game_day(World& w)
         record_game(w, team);
         injuries_after_game(w, team);
     }
+    pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));
 }
@@ -509,6 +537,7 @@ void ai_roster_daily(World& w)
     Rng r = w.rng("roster-ai");
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
+        if (cap_room(w, team, cap_season(w)) < 0) ai_make_cap_room(w, team, 0); // practice-squad pay accrues weekly
         // long injuries -> IR (with a return designation when he can come back this season)
         for (Player* p : w.on_team(team, Status::Roster)) {
             const int out = w.files.at(p->id).injuryGames;
@@ -568,11 +597,18 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         W.log_tx("", "event", "", e->name);
         if (e->id == "draft") standin_draft(W);
         else if (e->id == "camp") ai_assign_tags(W);
+        else if (e->id == "league_year") ai_cap_compliance(W);
+        else if (e->id == "tag_window_close") ai_tags(W);
+        else if (e->id == "negotiating_window") ai_resign_standin(W);
+        else if (e->id == "awards") award_honours(W);
         else if (e->id == "udfa") ai_offseason_fill(W);
-        else if (e->id == "cutdown") ai_cutdown(W);
+        else if (e->id == "cutdown") { ai_cutdown(W); ai_cap_compliance(W); }
         else if (e->id == "waivers_ps") ai_form_practice_squads(W);
         else if (e->id == "season_end") ai_season_end(W);
     }
+    if (W.today == W.year.start + 1) standin_free_agency(W);
+    if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
+    contracts_daily(W);
     if (W.today == W.year.tradeDeadline) {
         W.afterTradeDeadline = true;
         W.log_tx("", "event", "", "Trade deadline");

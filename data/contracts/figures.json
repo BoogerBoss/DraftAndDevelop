@@ -1,0 +1,66 @@
+{
+  // Contract and cap figures (Topic 3 pass 3, B1-B8; docs/research/contract-figures-check.md). Rules
+  // data: the cap itself, its growth, the floor and the offseason rule are in data/rules (leagueAndCap).
+  // Figures given "as a share of the cap" scale with the cap every year; dollar tables step by fixed
+  // amounts. Amounts in USD.
+  "baseSeason": 2027,
+  // B2: minimum salary by credited seasons (2027), +45K a year (not tied to the cap). Index = credited
+  // seasons; the last entry covers that many and more.
+  "minimumSalary": [930000, 1050000, 1120000, 1190000, 1260000, 1260000, 1260000, 1345000],
+  "minimumSalaryStep": 45000,
+  // Veteran salary benefit (pro rules review 03): 4+ credited seasons on a one-year minimum deal with at
+  // most this much bonus count on the cap as a player with 2 credited seasons.
+  "veteranBenefit": { "minCredited": 4, "maxBonus": 187500, "countsAsCredited": 2 },
+  // Practice-squad pay per week of the season (2026 levels scaled): restricted / veteran players.
+  "practiceSquadWeekly": [14000, 22000],
+  // B3: proration and raises.
+  "maxProrationYears": 5,
+  "rookieMaxProrationYears": 4,
+  "rookieYears": { "drafted": 4, "undrafted": 3 },
+  "rookieRaiseCap": 0.25,
+  // B4: rookie scale. Total value of each pick's 4-year deal as a share of the cap (2026: #1 $57.3M,
+  // #32 $16.8M, last pick ~$4.5M on a $301.2M cap), interpolated log-linearly between anchors; and the
+  // share of it paid as a signing bonus.
+  "rookieScale": [[1, 0.1902], [10, 0.0960], [32, 0.0558], [64, 0.0322], [100, 0.0225], [160, 0.0172], [257, 0.01494]],
+  "rookieBonusShare": [[1, 0.665], [32, 0.50], [64, 0.30], [100, 0.18], [160, 0.08], [257, 0.035]],
+  "undraftedBonus": [5000, 25000],
+  // B4: 5th-year option (first-rounders): exercised by this many days after the league year starts in
+  // his 4th season; amounts from the league's own salaries at the position.
+  "fifthYearOption": {
+    "deadlineDaysAfterLeagueYear": 53,
+    "baseRank": [3, 25], "playingTimeRank": [3, 20],
+    "playingTime": { "twoOfThree": 0.75, "average": 0.75, "eachYear": 0.50 }
+  },
+  // B5: franchise / transition tags. The tag is the average of the top-5 (top-10 for transition) cap
+  // hits at the position as a share of the cap over the last 5 seasons, applied to this year's cap; or
+  // 120 % of his last salary. Until the league has 5 seasons of its own, these seed shares stand in for
+  // the missing years (2026 tags: QB $43.9M, ...).
+  "tagSeedShare": { "QB": 0.1458, "RB": 0.0425, "FB": 0.0300, "WR": 0.0890, "TE": 0.0540, "OL": 0.0850, "DL": 0.0870, "Edge": 0.0920,
+                     "LB": 0.0850, "CB": 0.0680, "S": 0.0600, "K": 0.0200, "P": 0.0200, "LS": 0.0100 },
+  "transitionToFranchise": 0.86,
+  "tagLastSalaryFactor": 1.2,
+  "tagRepeat": { "second": 1.2, "third": 1.44 },
+  "franchiseCompensation": "two_firsts",
+  // B6: RFA / ERFA tenders as shares of the cap (2026: $8.107M / $5.811M / $3.674M; ROFR $3.547M), each
+  // (except ROFR) or 110 % of last year's salary if higher. Offer sheets: 5 days to match.
+  "rfaTenders": { "first_round": 0.02692, "second_round": 0.01929, "original_round": 0.01220, "right_of_first_refusal": 0.01178 },
+  "rfaLastSalaryFactor": 1.1,
+  "offerSheetMatchDays": 5,
+  "unsignedUfaTenderFactor": 1.1,
+  // B8: proven performance escalator (rounds 2-7): raises the 4th-year salary. Level 1: snap share in 2
+  // of the first 3 seasons or on average (round 2 needs more); level 2: higher share; level 3: a Pro
+  // Bowl in years 1-3. Amounts: level 1 = original-round tender, 2 = that + 250K, 3 = 2nd-round tender.
+  "ppe": {
+    "level1": { "round2Share": 0.60, "laterShare": 0.35 },
+    "level2": { "cumulative": 0.55, "twoOfThree": 0.60, "extra": 250000 },
+    "level3": { "proBowls": 1 }
+  },
+  // Guarantees: injury guarantees on future years vest (become full) this many days into that league year.
+  "guaranteeVestDays": 5,
+  // B10: holdout fines (2026): veterans $60K a day of camp; rookie contracts $45K; minicamp total ~$108K.
+  "fines": { "campVeteranPerDay": 60000, "campRookiePerDay": 45000, "minicamp": [17986, 35973, 53952] },
+  // Post-June-1 designations per year.
+  "postJune1Designations": 2,
+  // In-season changes to a contract count this year only if filed by the Monday of this week.
+  "inSeasonChangeDeadlineWeek": 10
+}

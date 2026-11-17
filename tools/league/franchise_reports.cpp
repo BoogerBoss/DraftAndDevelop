@@ -4,6 +4,7 @@
 #include <map>
 #include <sstream>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
@@ -123,17 +124,78 @@ void depth_report(const std::string& outDir, const World& w, const FranchiseRun&
     write_file(outDir + "/franchise/depth.md", md.str());
 }
 
+std::string money(Money m)
+{
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%s$%.1fM", m < 0 ? "-" : "", static_cast<double>(m < 0 ? -m : m) / 1e6);
+    return buf;
+}
+
+void cap_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "Contracts and the salary cap");
+    const int s = cap_season(w);
+    md << "_Topic 3 D, B1–B8 (MG18). Cap model: **" << (w.rules.leagueAndCap.capModel == CapModel::Full ? "full pro-style" : "simple (salary = cap hit)")
+       << "**; offseason rule: " << (w.rules.leagueAndCap.offseasonCapRule == OffseasonCapRule::Top51 ? "top 51" : "over-cap window")
+       << ". Every team is checked cap-legal every simulated day in the tests. Free agency and re-signing are stand-ins until MG20–MG21._\n\n";
+    md << "## The cap\n\n| Season | Cap | Minimum salary (rookie) |\n|---|---|---|\n";
+    for (int y = s - 2; y <= s + 2; ++y) md << "| " << y << " | " << money(league_cap(w, y)) << " | " << money(minimum_salary(w, 0, y)) << " |\n";
+    md << "\n## Every team's books for " << s << (top51_now(w) ? " (offseason: top 51 count)" : "")
+       << "\n\n| Team | Used | Room | Dead money | Rollover in | Next season committed |\n|---|---|---|---|---|---|\n";
+    for (const auto& t : w.L.teams) {
+        const TeamCap& tc = w.teams.at(t.id).cap;
+        md << "| " << t.fullName << " | " << money(team_cap_used(w, t.id, s)) << " | " << money(cap_room(w, t.id, s)) << " | " << money(tc.dead_in(s)) << " | "
+           << money(tc.rollover.count(s) ? tc.rollover.at(s) : 0) << " | " << money(team_cap_used(w, t.id, s + 1)) << " |\n";
+    }
+    std::vector<std::pair<Money, std::string>> top;
+    for (const auto& [id, c] : w.contracts)
+        if (c.kind != "practice_squad") top.push_back({c.apy(), id});
+    std::sort(top.rbegin(), top.rend());
+    md << "\n## The 25 biggest contracts (average per year)\n\n| Player | Team | Pos | Age | Ovr | Kind | Years left | APY | Cap hit " << s
+       << " |\n|---|---|---|---|---|---|---|---|---|\n";
+    for (std::size_t i = 0; i < top.size() && i < 25; ++i) {
+        const Contract& c = w.contracts.at(top[i].second);
+        const Player* p = w.player(top[i].second);
+        int left = 0;
+        for (const auto& y : c.years) left += !y.isVoid && !y.option;
+        md << "| " << p->name() << " | " << c.teamId << " | " << p->position << " | " << p->age << " | " << p->overall << " | " << c.kind << " | " << left << " | "
+           << money(c.apy()) << " | " << money(cap_hit(w, c, s)) << " |\n";
+    }
+    const auto& t = w.L.teams.front();
+    md << "\n## " << t.fullName << " — every contract\n\n| Player | Pos | Kind | " << s << " | " << s + 1 << " | " << s + 2 << " | " << s + 3
+       << " | Guaranteed |\n|---|---|---|---|---|---|---|---|\n";
+    std::vector<std::pair<Money, std::string>> mine;
+    for (const auto& [id, c] : w.contracts)
+        if (c.teamId == t.id && c.kind != "practice_squad") mine.push_back({cap_hit(w, c, s), id});
+    std::sort(mine.rbegin(), mine.rend());
+    for (const auto& [hit, id] : mine) {
+        const Contract& c = w.contracts.at(id);
+        Money g = 0;
+        for (const auto& y : c.years) g += y.guarantee == Guarantee::None ? 0 : y.guaranteed;
+        md << "| " << w.player(id)->name() << " | " << w.player(id)->position << " | " << c.kind << " |";
+        for (int y = s; y <= s + 3; ++y) md << " " << (c.year(y) ? money(cap_hit(w, c, y)) : std::string("—")) << " |";
+        md << " " << money(g) << " |\n";
+    }
+    md << "\n## Dead money this season — " << t.fullName << "\n\n| Date | Player | Why | Amount |\n|---|---|---|---|\n";
+    for (const auto& d : w.teams.at(t.id).cap.dead)
+        if (d.season == s) md << "| " << date_label(d.day) << " | " << name_of(w, d.playerId) << " | " << d.reason << " | " << money(d.amount) << " |\n";
+    write_file(outDir + "/franchise/cap.md", md.str());
+}
+
 } // namespace
 
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
 {
     roster_report(outDir, w, run);
     depth_report(outDir, w, run);
+    cap_report(outDir, w, run);
     std::ostringstream md;
     md << fheader(w, run, "Franchise reports (Topics 3–6)");
     md << "| Report | What it shows |\n|---|---|\n";
     md << "| [rosters.md](rosters.md) | Roster rules: transactions by kind and season, every team's lists now, a sample log |\n";
     md << "| [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |\n";
+    md << "| [cap.md](cap.md) | The cap, every team's books, the biggest contracts, one team's contracts and dead money |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";
     write_file(outDir + "/franchise/README.md", md.str());

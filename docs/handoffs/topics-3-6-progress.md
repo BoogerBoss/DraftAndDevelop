@@ -67,3 +67,26 @@ it into `docs/`).
   `tagDefs`, `tags`. Report `franchise/depth.md`; viewer tab **Depth chart**.
 - Tests: 103 doctest cases (5 new); 6 CTest checks pass.
 - Next: MG18 contracts and the cap (simple and full models, B1–B8).
+
+### MG18 — Contracts and the cap ✅
+- `contract_types.h` / `contracts.h` / `contracts.cpp` / `contract_data.cpp`: contracts with years
+  (base, roster / workout bonus, proration, LTBE / NLTBE, typed guarantees with vesting, void years,
+  option years), bonuses, acceleration; both cap models; cap hit, top-51, cap limit with rollover;
+  builders (market terms, rookie scale with the 25 % rule and 4-year proration, 5th-year option, UDFA
+  3-year deals, minimum deals with the veteran benefit, practice-squad pay); releases with dead money
+  pre / post June 1 and the 2 designations (relief on June 2); waiver claims take the base salaries;
+  restructures, extensions, trades (acceleration), tags (franchise / exclusive / transition, repeat
+  tags, window, one per team), tenders (RFA / ROFR / ERFA amounts), PPE levels, incentive settlement,
+  rollover, the cash floor by blocks. `check_contracts()` = cap legality + every rostered player under
+  one contract + shapes; run every day in the tests.
+- `ai_contracts.cpp`: cap compliance (restructure, then cut), tags, re-signing and free-agency
+  stand-ins, 5th-year options, honours (Pro Bowl / All-League).
+- Data: `data/contracts/figures.json`, `market.json`, `visibility.json`; `data/league/honours.json`.
+- Export `json/franchise-cap.json`; report `franchise/cap.md`; viewer tab **Cap** (true books vs what
+  other teams see; contract detail; dead money).
+- Tests: 112 doctest cases (9 new: worked examples for proration, dead money pre / post June 1 and the
+  designation, guarantees, restructure, void years, trades, rookie scale / 25 % rule / UDFA / veteran
+  benefit, tags / tenders / options / escalator, top-51, simple model, cash floor; two league years
+  legal every day); 6 CTest checks pass.
+- Known: the re-signing / FA stand-ins are crude (many franchise tags; MG20–MG21 replace them).
+- Next: MG19 draft (classes 2 years ahead, boards, AI drafting, pick trades, conditional / comp picks, UDFA).

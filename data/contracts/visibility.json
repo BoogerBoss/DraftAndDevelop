@@ -1,0 +1,8 @@
+{
+  // What other teams know about a contract (Topic 3 #22, fog): the league's public reporting. Years,
+  // base salaries, bonuses and void years are public (filed with the league); incentive details are
+  // not; the guarantee is known only from the agent's headline, which tends to round up.
+  "hideIncentives": true,
+  "hideVestingDates": true,
+  "guaranteeHeadline": [1.0, 1.25]
+}

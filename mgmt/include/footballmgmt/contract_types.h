@@ -1,0 +1,125 @@
+#pragma once
+
+#include <map>
+#include <string>
+#include <vector>
+
+#include "footballmgmt/data.h"
+
+namespace fmgmt {
+
+// Contract and cap data types (Topic 3 D, B1-B8; MG18). Kept apart so world.h can hold them;
+// contracts.h has the operations. Money is whole US dollars.
+using Money = long long;
+
+enum class Guarantee { None, Injury, Full }; // Full = skill + injury + cap
+const char* to_string(Guarantee g);
+
+struct ContractYear {
+    int season = 0;
+    Money base = 0;          // paragraph-5 salary
+    Money rosterBonus = 0;   // counts in this year (paid on the first day of the league year)
+    Money workoutBonus = 0;  // counts in this year (treated as likely)
+    Money proration = 0;     // signing / option / restructure bonus charged to this year
+    Money ltbe = 0, nltbe = 0;     // incentives: likely / not likely to be earned
+    double incentiveSnapShare = 0; // the playing-time incentive's threshold (0 = none)
+    Money guaranteed = 0;    // part of the base guaranteed
+    Guarantee guarantee = Guarantee::None;
+    int vestDay = -1;        // injury guarantee becomes full on this day
+    bool isVoid = false;     // dummy year: voids at its league-year start, its proration accelerates
+    bool option = false;     // team option year not (yet) exercised
+};
+
+struct ContractBonus {
+    std::string kind; // signing | option | restructure | extension
+    Money amount = 0;
+    int firstSeason = 0, years = 1;
+};
+
+struct Contract {
+    std::string id, playerId, teamId, kind; // kind: rookie, udfa, veteran, extension, minimum, franchise, transition, rfa_tender, erfa_tender, futures, practice_squad
+    int signedDay = 0, signedSeason = 0;
+    std::vector<ContractYear> years;
+    std::vector<ContractBonus> bonuses;
+    bool vetBenefit = false;
+    int draftRound = 0, draftPick = 0;
+    bool fifthYearOption = false, optionDecided = false;
+    int ppeLevel = 0;
+    std::string tenderKind; // for tenders: first_round, second_round, original_round, right_of_first_refusal, erfa
+    int tagCount = 0;       // how many times this player has been tagged by this team (for repeat tags)
+    Money accelerated = 0;  // bonus money already charged (past seasons, trades, void years): bonuses = proration left + this
+
+    ContractYear* year(int season);
+    const ContractYear* year(int season) const;
+    int first_season() const { return years.empty() ? 0 : years.front().season; }
+    int last_real_season() const;  // last non-void year
+    Money total_value() const;     // base + bonuses + roster / workout bonuses + likely incentives over the real years
+    Money apy() const;
+    Money bonus_total() const;
+};
+
+struct DeadMoney {
+    int season = 0, day = 0;
+    std::string playerId, reason;
+    Money amount = 0;
+};
+
+// Per team, per season cap and cash books.
+struct TeamCap {
+    std::map<int, Money> rollover;     // carried into the season from the one before
+    std::map<int, Money> adjustments;  // incentive settlements (+ charge, - credit), other one-offs
+    std::map<int, Money> psPaid;       // practice-squad pay that counts this season
+    std::map<int, Money> cash;         // cash spent per season (cap floor)
+    std::vector<DeadMoney> dead;
+    std::map<int, int> june1Used;      // post-June-1 designations used per season
+    struct Pending { std::string playerId; Money nextSeason = 0; int season = 0; };
+    std::vector<Pending> june1Pending; // designated before June 1: the next-season part moves on June 2
+    std::map<int, int> tagsUsed;       // franchise / transition tags per season
+    Money dead_in(int season) const;
+};
+
+struct ContractFigures {
+    int baseSeason = 2027;
+    std::vector<Money> minimumSalary;
+    Money minimumStep = 45000;
+    int vetBenefitMinCredited = 4, vetBenefitCountsAs = 2;
+    Money vetBenefitMaxBonus = 187500;
+    Money psWeeklyRestricted = 14000, psWeeklyVeteran = 22000;
+    int maxProration = 5, rookieMaxProration = 4, rookieYearsDrafted = 4, rookieYearsUndrafted = 3;
+    double rookieRaiseCap = 0.25;
+    std::vector<std::pair<int, double>> rookieScale, rookieBonusShare;
+    Money udfaBonusMin = 5000, udfaBonusMax = 25000;
+    int optionDeadlineDays = 53;
+    int optionBaseRankFrom = 3, optionBaseRankTo = 25, optionPtRankFrom = 3, optionPtRankTo = 20;
+    double optionPtTwoOfThree = 0.75, optionPtAverage = 0.75, optionPtEachYear = 0.5;
+    std::map<std::string, double> tagSeedShare;
+    double transitionToFranchise = 0.86, tagLastSalaryFactor = 1.2, tagSecond = 1.2, tagThird = 1.44;
+    std::map<std::string, double> rfaTenders;
+    double rfaLastSalaryFactor = 1.1, unsignedUfaTenderFactor = 1.1;
+    int offerSheetMatchDays = 5;
+    double ppeL1Round2 = 0.6, ppeL1Later = 0.35, ppeL2Cumulative = 0.55, ppeL2TwoOfThree = 0.6;
+    Money ppeL2Extra = 250000;
+    int guaranteeVestDays = 5;
+    Money fineCampVet = 60000, fineCampRookie = 45000;
+    std::vector<Money> fineMinicamp;
+    int postJune1Designations = 2;
+    int inSeasonChangeDeadlineWeek = 10;
+};
+
+struct MarketData {
+    std::map<std::string, double> topShare;
+    double floorOverall = 60, topOverall = 94, curve = 2.3;
+    int ageFrom = 30, rbAgeFrom = 27;
+    double agePerYear = 0.09, ageFloor = 0.35, production = 0.15;
+    std::vector<std::pair<int, int>> yearsByAge;
+    double bonusStar = 0.42, bonusStarter = 0.30, bonusDepth = 0.08;
+    int starOverall = 85, starterOverall = 74;
+    int fullGuarStar = 2, fullGuarStarter = 1, fullGuarDepth = 0, injGuarStar = 1, injGuarStarter = 1, injGuarDepth = 0;
+    double raisePerYear = 0.06;
+    double startCapUseMin = 0.86, startCapUseMax = 0.97;
+};
+
+ContractFigures load_contract_figures(const DataDir& dir);
+MarketData load_market_data(const DataDir& dir);
+
+} // namespace fmgmt

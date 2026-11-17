@@ -153,3 +153,9 @@ file names its columns.
 | `transactions` | `[date, teamId, kind, playerId, detail, otherTeamId]` (`transactionColumns`), every move of the run in order |
 | `seasons[]` | `season`, `champion`, `standings` (`[teamId, w, l, t, seed]`) |
 | `service` | player id → `[accrued, credited]` seasons |
+### `franchise-cap.json` (MG18)
+| Key | Contents |
+|---|---|
+| `capSeason`, `capModel`, `leagueCap` (season → cap), `minimumSalary` | the league's numbers |
+| `teams[]` | `id`, `books` (season → `cap`, `rollover`, `dead`, `adjustments`, `used`, `cash`), `dead` (`[season, date, playerId, reason, amount]`), `cashBySeason`, `top51` |
+| `contracts` | player id → `id`, `teamId`, `kind`, `signed`, `signedSeason`, `value` (remaining real years), `apy`, `guaranteedTotal`, `bonuses` (`[kind, amount, firstSeason, years]`), `accelerated`, `vetBenefit`, `draftRound`, `draftPick`, `fifthYearOption`, `ppeLevel`, `tagCount`, `years` (`contractYearColumns`), `public` (`years`: `[season, capHit as others see it]`, `guaranteedHeadline`) |

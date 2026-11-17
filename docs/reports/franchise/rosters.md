@@ -8,109 +8,115 @@ _Topic 3 A (MG16). Every simulated day the league is checked: roster sizes for t
 
 | Kind | 2027 | 2028 | 2029 |
 |---|---|---|---|
-| activate | 87 | 94 | 119 |
+| activate | 87 | 95 | 114 |
+| all_league | 24 | 24 | 24 |
 | champion | 1 | 1 | 1 |
-| claim | 139 | 64 | 80 |
-| cleared_waivers | 667 | 730 | 821 |
-| draft | 224 | 224 | 224 |
-| elevate | 203 | 198 | 222 |
-| futures | 320 | 317 | 318 |
+| claim | 139 | 81 | 80 |
+| cleared_waivers | 666 | 731 | 844 |
+| contract_expired | 0 | 420 | 455 |
+| draft | 224 | 208 | 189 |
+| elevate | 204 | 227 | 214 |
+| extension | 0 | 207 | 351 |
+| futures | 320 | 320 | 316 |
 | injury | 807 | 772 | 791 |
 | league_year | 1 | 1 | 1 |
-| poach | 3 | 3 | 6 |
-| promote | 107 | 130 | 118 |
+| poach | 3 | 4 | 4 |
+| pro_bowl | 84 | 84 | 84 |
+| promote | 107 | 107 | 130 |
 | protect | 32 | 32 | 32 |
-| release | 194 | 241 | 257 |
-| release_ps | 96 | 78 | 88 |
-| reserve_injured_reserve | 189 | 207 | 223 |
-| retire | 0 | 91 | 99 |
-| sign | 61 | 340 | 447 |
-| sign_ps | 526 | 528 | 530 |
-| tag | 209 | 212 | 211 |
-| udfa | 56 | 56 | 56 |
-| untag | 0 | 194 | 195 |
-| waive | 806 | 794 | 901 |
+| release | 195 | 243 | 259 |
+| release_ps | 96 | 98 | 77 |
+| reserve_injured_reserve | 189 | 205 | 219 |
+| restructure | 2 | 9 | 10 |
+| retire | 0 | 70 | 67 |
+| sign | 61 | 761 | 886 |
+| sign_ps | 526 | 529 | 527 |
+| tag | 241 | 205 | 202 |
+| tag_franchise | 0 | 6 | 24 |
+| udfa | 56 | 72 | 91 |
+| untag | 0 | 225 | 188 |
+| waive | 805 | 812 | 924 |
 
 ## Rosters now
 
 | Team | Active | Practice squad (protected) | IR | Other reserve | IR returns used |
 |---|---|---|---|---|---|
-| New York Skyline | 63 | 0 (0) | 6 | 0 | 2 |
-| Boston Freedom | 63 | 0 (0) | 5 | 0 | 5 |
+| New York Skyline | 63 | 0 (0) | 5 | 0 | 3 |
+| Boston Freedom | 63 | 0 (0) | 4 | 0 | 5 |
 | Philadelphia Founders | 63 | 0 (0) | 3 | 0 | 3 |
 | Toronto Voyageurs | 63 | 0 (0) | 2 | 0 | 6 |
 | DC Statesmen | 63 | 0 (0) | 3 | 0 | 2 |
-| Baltimore Harbormasters | 63 | 0 (0) | 1 | 0 | 4 |
-| Pittsburgh Forge | 63 | 0 (0) | 3 | 0 | 8 |
-| Cleveland Iron | 63 | 0 (0) | 5 | 0 | 4 |
+| Baltimore Harbormasters | 63 | 0 (0) | 2 | 0 | 3 |
+| Pittsburgh Forge | 63 | 0 (0) | 4 | 0 | 7 |
+| Cleveland Iron | 63 | 0 (0) | 6 | 0 | 4 |
 | Miami Sol | 63 | 0 (0) | 0 | 0 | 2 |
 | Atlanta Firebirds | 63 | 0 (0) | 4 | 0 | 2 |
 | Carolina Charm | 63 | 0 (0) | 2 | 0 | 1 |
 | Nashville Troubadours | 63 | 0 (0) | 4 | 0 | 3 |
-| London Swans | 62 | 0 (0) | 6 | 0 | 7 |
-| Munich Monks | 63 | 0 (0) | 1 | 0 | 3 |
+| London Swans | 63 | 0 (0) | 6 | 0 | 7 |
+| Munich Monks | 63 | 0 (0) | 0 | 0 | 3 |
 | Paris Lumière | 63 | 0 (0) | 7 | 0 | 5 |
 | Madrid Imperials | 63 | 0 (0) | 3 | 0 | 7 |
-| Chicago Blizzard | 63 | 0 (0) | 2 | 0 | 4 |
-| Detroit Chrome | 63 | 0 (0) | 6 | 0 | 6 |
-| Minneapolis Pines | 63 | 0 (0) | 1 | 0 | 2 |
-| Cincinnati Monarchs | 63 | 0 (0) | 2 | 0 | 5 |
-| Kansas City Twisters | 63 | 0 (0) | 4 | 0 | 6 |
+| Chicago Blizzard | 63 | 0 (0) | 2 | 0 | 5 |
+| Detroit Chrome | 62 | 0 (0) | 5 | 0 | 5 |
+| Minneapolis Pines | 63 | 0 (0) | 0 | 0 | 2 |
+| Cincinnati Monarchs | 63 | 0 (0) | 1 | 0 | 5 |
+| Kansas City Twisters | 62 | 0 (0) | 4 | 0 | 6 |
 | St. Louis Archers | 63 | 0 (0) | 2 | 0 | 1 |
-| Denver Prospectors | 62 | 0 (0) | 4 | 0 | 4 |
+| Denver Prospectors | 63 | 0 (0) | 6 | 0 | 3 |
 | Las Vegas Neon | 63 | 0 (0) | 4 | 0 | 4 |
-| Dallas Wranglers | 63 | 0 (0) | 2 | 0 | 4 |
-| Houston Slicks | 63 | 0 (0) | 4 | 0 | 3 |
-| New Orleans Bayou | 63 | 0 (0) | 3 | 0 | 5 |
-| Mexico City Quetzales | 63 | 0 (0) | 1 | 0 | 2 |
-| Los Angeles Comets | 63 | 0 (0) | 1 | 0 | 3 |
-| Bay Area Fog | 63 | 0 (0) | 6 | 0 | 2 |
-| Seattle Evergreens | 63 | 0 (0) | 3 | 0 | 2 |
+| Dallas Wranglers | 63 | 0 (0) | 2 | 0 | 3 |
+| Houston Slicks | 63 | 0 (0) | 5 | 0 | 2 |
+| New Orleans Bayou | 63 | 0 (0) | 4 | 0 | 4 |
+| Mexico City Quetzales | 62 | 0 (0) | 1 | 0 | 3 |
+| Los Angeles Comets | 63 | 0 (0) | 2 | 0 | 2 |
+| Bay Area Fog | 62 | 0 (0) | 6 | 0 | 2 |
+| Seattle Evergreens | 63 | 0 (0) | 2 | 0 | 2 |
 | Vancouver Orcas | 63 | 0 (0) | 4 | 0 | 2 |
 
 ## Sample: the last 40 moves of the New York Skyline
 
 | Date | Move | Player | Detail |
 |---|---|---|---|
-| Oct 14 2029 | activate | Craig Easton |  |
-| Oct 15 2029 | cleared_waivers | Ryder Batts |  |
-| Oct 21 2029 | injury | Mateo Faulk | 3 game(s) |
-| Nov 11 2029 | injury | Eric Grayson | 6 game(s) |
-| Nov 11 2029 | injury | Davion Blackwood | 3 game(s) |
-| Nov 11 2029 | injury | Brett Granger | 1 game(s) |
-| Nov 11 2029 | reserve_injured_reserve | Eric Grayson | designated to return |
-| Nov 11 2029 | sign | Connor Hallman |  |
-| Nov 18 2029 | injury | Dominic Drayton | 1 game(s) |
-| Nov 18 2029 | injury | Connor Hastings | 6 game(s) |
-| Nov 18 2029 | reserve_injured_reserve | Connor Hastings | designated to return |
-| Nov 18 2029 | promote | Kevin Jett |  |
-| Dec 2 2029 | injury | Cole Prescott | 1 game(s) |
-| Dec 16 2029 | injury | Johnny Marbury | 1 game(s) |
-| Dec 16 2029 | injury | Quincy Trammell | 17 game(s) |
-| Dec 16 2029 | reserve_injured_reserve | Quincy Trammell |  |
-| Dec 16 2029 | sign | Dexter McCall |  |
-| Dec 23 2029 | elevate | Jason Chatman |  |
+| Dec 16 2029 | waive | Isaiah Blaylock | cap room |
+| Dec 16 2029 | waive | Trent Dorsett | cap room |
+| Dec 16 2029 | sign | Colin Hardaway | 1 yr, $1280K a year |
+| Dec 16 2029 | sign | Lance Whitfield | 1 yr, $1140K a year |
+| Dec 16 2029 | promote | Jaylen Neely |  |
+| Dec 16 2029 | sign | Diego Weathers | 1 yr, $1020K a year |
+| Dec 17 2029 | cleared_waivers | Trent Dorsett |  |
+| Dec 17 2029 | cleared_waivers | Reid Cottrell |  |
+| Dec 17 2029 | cleared_waivers | Isaiah Blaylock |  |
+| Dec 17 2029 | cleared_waivers | Chris Poindexter |  |
+| Dec 17 2029 | cleared_waivers | Derrick Middleton |  |
+| Dec 17 2029 | cleared_waivers | Armand Ames |  |
 | Dec 23 2029 | injury | Eli Gentry | 9 game(s) |
 | Dec 23 2029 | reserve_injured_reserve | Eli Gentry |  |
-| Dec 23 2029 | promote | Jason Chatman |  |
-| Dec 30 2029 | injury | Mateo Faulk | 17 game(s) |
+| Dec 23 2029 | activate | Terrell Braswell |  |
+| Dec 30 2029 | elevate | Felix Murdock |  |
+| Dec 30 2029 | injury | Omar Rutledge | 17 game(s) |
 | Dec 30 2029 | injury | Greg Stokes | 9 game(s) |
-| Dec 30 2029 | reserve_injured_reserve | Mateo Faulk |  |
 | Dec 30 2029 | reserve_injured_reserve | Greg Stokes |  |
-| Dec 30 2029 | activate | Eric Grayson |  |
-| Dec 30 2029 | sign | Kelvin Lanier |  |
-| Feb 9 2030 | futures | Cedric Finley |  |
-| Feb 9 2030 | futures | Bennett McGee |  |
-| Feb 9 2030 | futures | Clay Simmons |  |
-| Feb 9 2030 | futures | Landon Jacobs |  |
+| Dec 30 2029 | reserve_injured_reserve | Omar Rutledge |  |
+| Dec 30 2029 | activate | Reggie Lowery |  |
+| Dec 30 2029 | promote | Vance Granger |  |
+| Feb 9 2030 | futures | Armand Gilchrist |  |
+| Feb 9 2030 | futures | DeShawn Abernathy |  |
+| Feb 9 2030 | futures | Dakota Odom |  |
+| Feb 9 2030 | futures | Grant Allman |  |
 | Feb 9 2030 | futures | Leon McCray |  |
-| Feb 9 2030 | futures | Felix Coleman |  |
-| Feb 9 2030 | futures | Cody Middleton |  |
+| Feb 9 2030 | futures | Julian Milburn |  |
+| Feb 9 2030 | futures | Cameron Alford |  |
 | Feb 9 2030 | futures | Kaden Lyles |  |
-| Feb 9 2030 | futures | Bryce Pickering |  |
-| Feb 9 2030 | futures | Owen Overton |  |
-| Feb 9 2030 | release_ps | Nick Childress | season over |
-| Feb 9 2030 | release_ps | Reid Clayborn | season over |
-| Feb 9 2030 | release_ps | Jackson Stallworth | season over |
+| Feb 9 2030 | futures | Felix Murdock |  |
+| Feb 9 2030 | futures | Kaden Culpepper |  |
+| Feb 9 2030 | release_ps | Robert Abernathy | season over |
+| Mar 9 2030 | extension | Tavon Childress | 2 more years at $13.9M a year |
+| Mar 9 2030 | extension | Javier Granger | 4 more years at $7.90M a year |
+| Mar 9 2030 | extension | Anthony Jefferson | 1 more years at $5.90M a year |
+| Mar 9 2030 | extension | Elias Rasmussen | 4 more years at $2.90M a year |
+| Mar 9 2030 | extension | Jaylen Neely | 5 more years at $4.30M a year |
+| Mar 9 2030 | extension | Cedric Finley | 2 more years at $1.10M a year |
+| Mar 9 2030 | extension | Andre McKnight | 1 more years at $5.20M a year |
 
 The full log is in the viewer (**Roster moves** tab) and `json/franchise.json`.
