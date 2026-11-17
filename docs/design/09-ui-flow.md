@@ -157,3 +157,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
    (data setting).
 4. **Around the league:** one or two story headlines, **notable injuries** (upcoming opponents first) and **notable
    transactions of the week**.
+
+## Notes for later segments
+- **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
+  calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
