@@ -21,7 +21,11 @@
     "traded":           { "label": "Traded",                     "size": -2.5, "fadeWeeks": 8 },
     "position_change":  { "label": "Moved to a new position",    "size": -1.0, "fadeWeeks": 8 },
     "fit":              { "label": "How the team fits him",      "size": 1.0,  "fadeWeeks": 60, "standing": true },
-    "meeting":          { "label": "A team meeting",             "size": 1.0,  "fadeWeeks": 3 }
+    "meeting":          { "label": "A team meeting",             "size": 1.0,  "fadeWeeks": 3 },
+    "leader":           { "label": "His group's leader",         "size": 1.0,  "fadeWeeks": 2,  "standing": true },
+    "troublemaker":     { "label": "A troublemaker in his group", "size": -1.0, "fadeWeeks": 2, "standing": true },
+    "room_unrest":      { "label": "Unrest in the room",         "size": -1.5, "fadeWeeks": 4 },
+    "captain":          { "label": "Named captain",              "size": 3.0,  "fadeWeeks": 26 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

@@ -18,12 +18,12 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Seattle Evergreens |
-| 2028 | Nashville Troubadours |
-| 2029 | Miami Sol |
-| 2030 | Paris Lumière |
-| 2031 | Cincinnati Monarchs |
-| 2032 | St. Louis Archers |
-| 2033 | Vancouver Orcas |
-| 2034 | Dallas Wranglers |
-| 2035 | Kansas City Twisters |
-| 2036 | Nashville Troubadours |
+| 2028 | Mexico City Quetzales |
+| 2029 | Pittsburgh Forge |
+| 2030 | Kansas City Twisters |
+| 2031 | St. Louis Archers |
+| 2032 | Vancouver Orcas |
+| 2033 | Seattle Evergreens |
+| 2034 | Madrid Imperials |
+| 2035 | Atlanta Firebirds |
+| 2036 | Dallas Wranglers |

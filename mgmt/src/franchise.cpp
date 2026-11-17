@@ -4,6 +4,7 @@
 #include "footballmgmt/practice.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
+#include "footballmgmt/locker.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -377,6 +378,7 @@ void begin_league_year(World& w, int season)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
         facilities_new_league_year(w);
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
+        locker_new_league_year(w); // MG28: turnover, duos, groups re-form
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
     for (auto& p : w.st.players) {
@@ -622,6 +624,7 @@ void play_game_day(World& w)
             withPlans[*side] += install_edge(w, *side) - rust_penalty(w, *side); // MG25: install quality, starters' rust
             if (*side == g.away && !g.neutral) withPlans[*side] -= travel_penalty(w, g.home, g.away); // MG26: travel fatigue
             withPlans[*side] += morale_strength(w, *side); // MG27: the starters' morale
+            withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
         }
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
@@ -633,6 +636,7 @@ void play_game_day(World& w)
         record_game(w, team);
         injuries_after_game(w, team);
         mood_week(w, team); // MG27
+        locker_week(w, team); // MG28
     }
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
@@ -759,7 +763,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ensure_picks(W);
                 generate_classes(W);
             }
-            else if (e->id == "cutdown") { training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); } // MG25: camp first
+            else if (e->id == "cutdown") { training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); } // MG25: camp first; MG28: the room re-forms
             else if (e->id == "waivers_ps") ai_form_practice_squads(W);
             else if (e->id == "season_end") {
                 resolve_pick_conditions(W);

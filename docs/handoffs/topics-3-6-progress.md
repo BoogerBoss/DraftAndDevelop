@@ -305,3 +305,12 @@ MG26 commit: `32c3c73`.
 - Tests: 169 doctest cases (`test_mood.cpp`). 10-season run: 0 violations, 0 FAIL.
 - Next: MG28 locker room (tiers, groups, chemistry, pairings, buy-in, leaders, atmosphere, captains,
   troublemakers, trade requests).
+
+MG27 commit: `6d9c64e`.
+
+### MG28 — Locker room ✅ (inferences #146–149)
+- `data/locker/room.json`, `locker.h/.cpp`: tiers, groups, captains, leader pull, troublemakers, trade requests with
+  leaders taking sides, chemistry with pairings and bonding, buy-in, atmosphere; chemistry in the placeholder result.
+- Export: `franchise-locker.json` teams gain `room`; viewer tab **Locker room** (groups map with tiers, captains, morale).
+- Tests: 172 doctest cases (`test_locker.cpp`).
+- Next: MG29 discipline, meetings, approval, identity, rivalries.

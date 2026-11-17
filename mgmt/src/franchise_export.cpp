@@ -12,6 +12,7 @@
 #include "footballmgmt/practice.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
+#include "footballmgmt/locker.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -454,7 +455,25 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 const double score = mood_score(w, p->id);
                 players.push_back(OJson::array({p->id, level_of(score), round1(score), level_of(est), round1(morale_rating_delta(w, *p)), round1(loaf_chance(w, *p) * 100), reasons}));
             }
-            teams[t.id] = {{"players", players}, {"moraleStrength", round1(morale_strength(w, t.id))}};
+            // the locker room (MG28)
+            const LockerRoom& R = w.teams.at(t.id).locker;
+            OJson tiers = OJson::object(), groups = OJson::array(), loners = OJson::array();
+            for (const auto& [id, tr] : R.tier) tiers[id] = tr;
+            for (std::size_t g = 0; g < R.groupSeeds.size(); ++g) {
+                OJson members = OJson::array();
+                for (const auto& [id, gi] : R.group)
+                    if (gi == static_cast<int>(g)) members.push_back(id);
+                groups.push_back({{"leader", R.groupSeeds[g]}, {"members", members}});
+            }
+            for (const auto& [id, gi] : R.group)
+                if (gi < 0) loners.push_back(id);
+            OJson requests = OJson::array();
+            for (const Player* p : w.on_team(t.id, Status::Roster))
+                if (w.files.at(p->id).tradeRequested) requests.push_back(p->id);
+            OJson room = {{"tiers", tiers}, {"groups", groups}, {"loners", loners}, {"captains", R.captains}, {"chemistry", round1(R.chemistry)},
+                          {"buyIn", round1(R.buyIn)}, {"atmosphere", R.atmosphere}, {"duo", {{"qb", R.duoQb}, {"wr", R.duoWr}, {"seasons", R.duoSeasons}}},
+                          {"olGames", R.olGames}, {"bonded", R.bonded}, {"tradeRequests", requests}, {"chemistryStrength", round1(chemistry_strength(w, t.id))}};
+            teams[t.id] = {{"players", players}, {"moraleStrength", round1(morale_strength(w, t.id))}, {"room", room}};
         }
         j["teams"] = teams;
         j["playerColumns"] = OJson::array({"id", "level", "score", "coachLevel", "ratingDelta", "loafPct", "reasons"});

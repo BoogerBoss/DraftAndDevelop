@@ -6,6 +6,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/health.h"
+#include "footballmgmt/locker.h"
 #include "footballmgmt/negotiation.h"
 
 namespace fmgmt {
@@ -121,7 +122,12 @@ double coach_estimate(const World& w, const std::string& team, const Player& p, 
     const bool guarded = trait_of(w, p, "professionalism") >= E.value("guardedProfessionalism", 15) || trait_of(w, p, "media") <= E.value("guardedMedia", 6);
     if (guarded && now < 0 && -now < E.value("hideBelow", 3.0)) return 0.0;
     const bool off = offence_group(p.group);
-    const double acc = std::clamp((srating(w, staff_of(w, team, "Position coach", off ? 0 : 1), "influence") + srating(w, staff_of(w, team, "Head coach"), "relationships")) / 40.0, 0.0, 1.0);
+    double acc = (srating(w, staff_of(w, team, "Position coach", off ? 0 : 1), "influence") + srating(w, staff_of(w, team, "Head coach"), "relationships")) / 40.0;
+    // a captain in his group gives the coaches a clearer read (MG28)
+    if (w.teams.count(team))
+        for (const auto& c : w.teams.at(team).locker.captains)
+            if (c != p.id && group_of(w, team, c) >= 0 && group_of(w, team, c) == group_of(w, team, p.id)) { acc += w.roomData.at("captains").value("read", 0.15); break; }
+    acc = std::clamp(acc, 0.0, 1.0);
     const KeyedNoise kn{w.seed ^ Rng::hash("mood-estimate/" + team)};
     const double est = now * (1.0 + kn.gauss(p.id + "/" + r.kind + "/" + std::to_string(r.day)) * E.value("noise", 0.6) * (1.0 - acc));
     return now > 0 ? std::max(0.0, est) : std::min(0.0, est); // the sign is always right

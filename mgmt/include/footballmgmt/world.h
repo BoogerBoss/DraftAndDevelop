@@ -63,6 +63,22 @@ struct MoodReason {
     double size = 0;
 };
 
+// MG28: a team's locker room (Topic 5 B, S4, F1-F4).
+struct LockerRoom {
+    std::map<std::string, std::string> tier;  // player -> leader | highly | influential | other
+    std::map<std::string, int> group;         // player -> group index (-1 = loner)
+    std::vector<std::string> groupSeeds;      // group index -> its leader
+    std::vector<std::string> captains;
+    double chemistry = 50, buyIn = 50;
+    std::string atmosphere = "Calm";
+    std::vector<std::string> lastRoster;      // the 53 at the last turnover check
+    std::string duoQb, duoWr;
+    int duoSeasons = 0;
+    std::vector<std::string> olStarters;
+    int olGames = 0;
+    bool bonded = false;                      // team bonding this year
+};
+
 // MG26: the Wednesday injury report (P3): one line per listed player.
 struct InjuryReportLine {
     std::string playerId, bodyPart;
@@ -126,6 +142,8 @@ struct PlayerFile {
     bool playingThrough = false;       // playing through a minor injury this week
     double wear = 0;                   // season wear 0-1
     std::vector<MoodReason> mood;      // MG27: dated reasons (the truth)
+    int unhappyWeeks = 0;              // MG28: game weeks in a row unhappy or worse
+    bool tradeRequested = false;       // MG28
     double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
@@ -176,6 +194,7 @@ struct TeamFile {
     // MG26
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
     std::map<std::string, Facility> facilities;  // type -> facility
+    LockerRoom locker;                           // MG28
 };
 
 struct RosterPolicy {
@@ -263,6 +282,7 @@ public:
     Json practiceData;  // MG25: data/practice/practice.json
     Json healthData, traitData, facilityData; // MG26
     Json moodData;                    // MG27
+    Json roomData;                    // MG28
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear

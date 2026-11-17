@@ -206,3 +206,4 @@ file names its columns.
 
 ### `franchise-locker.json` (MG27; MG28 adds the locker room)
 `levels[]` (`id`, `label`, `min` score, `rating` change), `reasonLabels` (kind → label), `teams{id}`: `moraleStrength`, `players[]` (`playerColumns`: id, level (truth), score, coachLevel (from the coaches' estimates), ratingDelta, loaf %, reasons [[kind, sign, coachEstimate, trueSize, date, cause]]).
+- MG28: `franchise-locker.json` teams gain `room`: `tiers` (player → leader / highly / influential / other), `groups[]` (`leader`, `members`), `loners`, `captains`, `chemistry`, `buyIn`, `atmosphere`, `duo` (`qb`, `wr`, `seasons`), `olGames`, `bonded`, `tradeRequests`, `chemistryStrength`.

@@ -1,0 +1,48 @@
+{
+  // The locker room (Topic 5 B, S4, S4b, F1-F4; MG28).
+  //
+  // Hierarchy tiers (S4): a standing score = overall x w.overall + years with the team x w.tenure + years in the
+  // league x w.experience + (starter ? w.starter) + leadership rating x w.leadership + professionalism x
+  // w.professionalism; the top `leaders` (1-3, above leaderMin) are Team leaders, the next `highly` Highly
+  // influential, the next `influential` Influential, the rest Other players. A new signing starts with no
+  // tenure and climbs; a star enters high on his overall.
+  "tiers": { "w": { "overall": 0.6, "tenure": 2.0, "experience": 0.8, "starter": 8, "leadership": 0.25, "professionalism": 0.6 },
+             "leaders": 3, "leaderMin": 75, "highly": 8, "influential": 14 },
+  // Social groups (S4): formed around up to `maxGroups` seeds (team leaders first, then highly influential
+  // players of other sides / ages); every other player joins the seed he is most similar to (same side of
+  // the ball, age within 3, same college, both 3+ years with the team, similar personality, home country only
+  // when those players are a minority) if the similarity reaches `minSimilarity`, else he is a loner.
+  // Re-formed at the new league year and at the cut-down.
+  "groups": { "maxGroups": 5, "minSimilarity": 2.5,
+              "similarity": { "side": 2.0, "age": 1.0, "college": 2.0, "tenure": 1.0, "personality": 1.0, "country": 2.0 },
+              "countryMinorityShare": 0.15 },
+  // A leader's mood pulls his group (S4): each week a group member gets the standing "leader" reason sized
+  // pull x the leader's score / 10 (captains x captainBoost). Troublemakers (professionalism <= 7, ego >= 15,
+  // unhappy or worse) spread `troublemaker` points of unrest to their group each week.
+  "pull": 1.2, "captainBoost": 1.5, "troublemaker": 1.0,
+  // Team chemistry (S4b) 0-100: + growthPerWeek a game week (less as it nears 100), at the new league year and
+  // the cut-down x (1 - turnover x share of the 53 who are new). Pairings: a QB and his top receiver add
+  // duoPerSeason a season together (at most duoMax); the OL's five starters add olPerGame a game together
+  // (at most olMax). Placeholder result: + strengthPerPoint x (chemistry - 50) + the pairings.
+  "chemistry": { "start": 50, "growthPerWeek": 1.2, "turnover": 0.9, "strengthPerPoint": 0.02,
+                 "duoPerSeason": 0.15, "duoMax": 0.45, "olPerGame": 0.02, "olMax": 0.4, "groupBoost": 0.05 },
+  // Optional team bonding in camp (F4): the AI books it when chemistry is under `aiBelow`: costs `costM` cash
+  // and `campGrowth` of the camp's development, gives +chemistry and +1 similarity inside groups this year.
+  "bonding": { "aiBelow": 45, "costM": 0.4, "chemistry": 8, "campGrowth": 0.15 },
+  // Locker-room buy-in (F1) 0-100: the players' backing of the GM and head coach. Each player's opinion = his
+  // mood score + results (win share - 0.5) x results + credibility (team's promises) x credibility; leaders x
+  // leaderWeight, highly influential x highlyWeight. Scaled to 0-100 around 50.
+  "buyIn": { "results": 16, "credibility": 0.08, "leaderWeight": 4, "highlyWeight": 2, "scale": 2.5 },
+  // Leaders take sides (F2): when a player speaks out (a trade request), leaders who back management (opinion
+  // >= backs) soften it (the room hears `dampen` less), leaders against it (<= against) spread `spread` unrest
+  // to their groups.
+  "sides": { "backs": 4, "against": -4, "dampen": 0.5, "spread": 1.5 },
+  // Atmosphere (F3): mood mean + (chemistry - 50) / 10 + (buy-in - 50) / 10 -> a label.
+  "atmosphere": [ { "min": 6, "label": "Electric" }, { "min": 2, "label": "Positive" }, { "min": -2, "label": "Calm" }, { "min": -6, "label": "Tense" }, { "min": -999, "label": "Toxic" } ],
+  // Captains (#8): the head coach names `count` (offence, defence, special teams) from the highest-standing
+  // players; they amplify their group pull and give the coaches a clearer read (estimate accuracy + `read`).
+  "captains": { "count": 3, "read": 0.15 },
+  // Trade requests (#7): after `weeks` weeks unhappy or worse, a player with ego or ambition >= `minTrait`
+  // asks to be traded; the AI puts him up for sale; it ends when he is moved or his mood recovers.
+  "tradeRequest": { "weeks": 3, "minTrait": 12 }
+}

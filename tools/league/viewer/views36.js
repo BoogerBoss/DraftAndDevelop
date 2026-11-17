@@ -551,6 +551,34 @@
         { label: "Since", get: (r) => r[ri("date")] }, { label: "Cause", get: (r) => r[ri("cause")] }], pick[ci("reasons")])));
     }
   };
+  // ---------------------------------------------------------------- Locker room map (MG28)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["lockerroom", "Locker room"]);
+  VIEWS.lockerroom = (view, args) => {
+    intro(view, "Locker room", "Who runs the room? Hierarchy tiers, one social group per player around its leader, captains, team chemistry with its pairings, the players' buy-in to the GM and head coach, and the atmosphere.");
+    if (!need(view, "franchise-locker")) return;
+    const X = DATA["franchise-locker"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team], R = T.room;
+    if (!R) { view.append(h("p", null, "No locker-room data.")); return; }
+    const c = X.playerColumns, ci = (k) => c.indexOf(k);
+    const lvl = new Map(T.players.map((p) => [p[0], p[ci("level")]]));
+    const colourOf = { happy: "var(--good)", content: "var(--c1)", unsettled: "var(--warn)", unhappy: "var(--bad)", checked_out: "var(--bad)" };
+    const tierMark = { leader: "★ ", highly: "◆ ", influential: "• ", other: "" };
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "lockerroom/" + v)))));
+    view.append(card(`${teamName(team)} — the room`, UI.kv([
+      ["Atmosphere", R.atmosphere], ["Buy-in (players back the GM and head coach)", `${R.buyIn} / 100`], ["Team chemistry", `${R.chemistry} / 100${R.bonded ? " (team bonding this year)" : ""}`],
+      ["QB–receiver duo", R.duo.qb ? `${person(R.duo.qb).name} – ${person(R.duo.wr).name}, ${R.duo.seasons} season(s) together` : "—"],
+      ["O-line together", `${R.olGames} game(s) with the same five`], ["Chemistry in the result", String(R.chemistryStrength)],
+      ["Captains", R.captains.map((id) => person(id).name).join(", ")],
+      ["Trade requests", R.tradeRequests.length ? R.tradeRequests.map((id) => person(id).name).join(", ") : "none"]])));
+    const chip = (id) => h("div", { style: `margin:2px 0;border-left:4px solid ${colourOf[lvl.get(id)] || "var(--unknown)"};padding-left:6px` },
+      (tierMark[R.tiers[id]] || "") + person(id).name + " · " + person(id).position + (R.captains.includes(id) ? " (C)" : ""));
+    const grid = h("div", { class: "grid" });
+    view.append(h("p", { class: "note" }, "★ team leader · ◆ highly influential · • influential; the bar shows morale (green happy … red unhappy)."));
+    view.append(grid);
+    R.groups.forEach((g, i) => grid.append(card(`Group ${i + 1}: ${person(g.leader).name}'s (${g.members.length})`, h("div", null, ...g.members.map(chip)))));
+    grid.append(card(`Loners (${R.loners.length})`, h("div", null, ...R.loners.map(chip))));
+  };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
   VIEWS.health = (view, args) => {
