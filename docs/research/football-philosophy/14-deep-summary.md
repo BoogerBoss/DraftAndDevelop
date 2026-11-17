@@ -58,6 +58,8 @@ read step threw, how often the checkdown fired), pressure source (who came free 
    per play** and its overrides by look; old QB behind a flag (12 step 1).
 3. Slide protection + Mike ID against today's four-man rush (13 step 1).
 4. Covered / uncovered resolver and inside-zone combos with timed climb; the back's key read and patience (11).
+4b. **Pullers in Phase A (Rob, 2026-11-17):** power, counter and trap with today's five linemen and one back (a
+   guard or tackle wraps / kicks; kick-out vs log by the end man's fit). Moved up from Phase B step 11.
 5. Drops and timing by concept; route conversions vs man / zone (12 steps 2–3).
 6. Hot count, the Tex stunt with pass-off, the Mike creeper (13).
 
@@ -66,7 +68,7 @@ read step threw, how often the checkdown fired), pressure source (who came free 
 8. TE + FB, 12 and 21 personnel against a base 4-3 aligned to TE strength, static legality checks (10 step 1).
 9. TE / H run blocks; more fronts with strength and slants; outside zone with "reached"; duo; two-gap (11).
 10. 11 personnel with nickel and the strength rules, trips checks, under centre and pistol (10).
-11. Personnel matching (10); pullers: power, counter, trap; draw (11).
+11. Personnel matching (10); TE / FB versions of power and counter (H-back kick-out, fullback lead); draw (11).
 
 **Phase C: the levers**
 12. Motion with defensive answers and the QB's motion tell (10, 12).
