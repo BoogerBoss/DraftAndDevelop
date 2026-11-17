@@ -39,20 +39,20 @@ Log each in the inference log as a *design decision*, not an inference.
 Rob: slot receivers are valued like boundary ones; the shift needs to be finer than the position group.
 **Draft value gets a second, smaller shift per role**, added to the group shift. A prospect's draft value
 uses his **best role after shifts** (max over his graded roles of role value + role shift), so a receiver
-who is just as good outside is valued as a boundary receiver. Starting defaults below (to be tuned by Rob
+who is just as good outside is valued as a boundary receiver. Starting defaults below (Rob adjusted S, C and HB on 2026-11-17; to be tuned by Rob
 in the viewer); they are data in `positions.json` next to `draftValueShift`.
 
 | Group | Role shifts (added to the group shift) |
 |---|---|
 | WR | Boundary 0 · **Slot −2** · Gadget −4 |
 | CB | Outside 0 · **Nickel −2** |
-| OL | **LT +2** · RT +1 · C 0 · LG −1 · RG −1 |
+| OL | **LT +2** · RT +1 · C −1 · LG −1 · RG −1 |
 | DL | DT 0 · LDE 0 · RDE 0 · **NT −2** |
 | Edge | Edge 0 · OLB 0 · Rush specialist −2 |
 | LB | MIKE 0 · WILL 0 · SAM −1 · Sub linebacker −2 |
-| S | Single high 0 · Two high 0 · Box −1 · Big nickel −1 |
+| S | Single high −1 · Two high −1 · Box −1 · Big nickel −1 (Rob: safeties are low value in general) |
 | TE | Flex 0 · Inline −1 |
-| RB | HB 0 · Third-down back −2 · Goal-line back −3 |
+| RB | HB −1 · Third-down back −2 · Goal-line back −3 |
 | QB, FB, ST | none (K / P / LS keep the specialist shift) |
 
 Build: role shifts in data; boards, verdicts, AI drafting and trade value use them; the Draft value
