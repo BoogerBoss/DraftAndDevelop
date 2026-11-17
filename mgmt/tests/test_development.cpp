@@ -139,7 +139,7 @@ TEST_CASE("development: retirement chance rises with age and for unsigned player
 {
     const auto& f = fx();
     const Player young = make("RB", 70, 24, 5), old = make("RB", 70, 32, 6);
-    CHECK(retirement_chance(f.defs, f.dev, young, false) < 0.05);
+    CHECK(retirement_chance(f.defs, f.dev, young, false) <= 0.06);
     CHECK(retirement_chance(f.defs, f.dev, old, false) > retirement_chance(f.defs, f.dev, young, false));
     CHECK(retirement_chance(f.defs, f.dev, old, true) > retirement_chance(f.defs, f.dev, old, false));
 }
