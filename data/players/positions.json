@@ -18,8 +18,9 @@
     "QB": {
       "draftValueShift": 3,
       "label": "Quarterback", "roles": ["QB"], "extraRoles": ["Holder"],
-      "defaultAges": { "peak": 28, "regression": 35 },
-      "areaAges": { "physical": [26, 31], "technical": [29, 35], "mental": [32, 37] },
+      // QB overall peak moved to 30-32 (Rob, 2026-11-17). Every position's ages are placeholders awaiting a tuning pass.
+      "defaultAges": { "peak": 31, "regression": 36 },
+      "areaAges": { "physical": [27, 32], "technical": [31, 36], "mental": [33, 38] },
       "body": { "height": [75.0, 1.5], "weight": [222, 12], "arm": [32.5, 1.0], "hand": [9.8, 0.4] },
       "physical": { "speed": 68, "acceleration": 72, "agility": 70, "change_of_direction": 68, "balance": 70, "strength": 65, "jumping_reach": 60, "stamina": 80, "toughness": 75, "recovery": 76 },
       "archetypes": {

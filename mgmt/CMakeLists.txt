@@ -87,6 +87,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_contracts.cpp
         tests/test_draft.cpp
         tests/test_negotiation.cpp
+        tests/test_review_decisions.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     if(MSVC)

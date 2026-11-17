@@ -404,9 +404,9 @@ void development_report(const std::string& outDir, const LeagueReport& rep)
     for (const auto& s : r.sanity) fails += !s.pass;
     md << "## Stat-sanity checks — " << (fails ? std::to_string(fails) + " FAILED" : "all pass") << "\n\n| Check | Value | Allowed | Result |\n|---|---|---|---|\n";
     for (const auto& s : r.sanity) md << "| " << s.check << " | " << s.value << " | " << s.min << " – " << s.max << " | " << (s.pass ? "pass" : "**FAIL**") << " |\n";
-    md << "\n## The league season by season\n\n| Season | Champion | Mean overall | Mean age | 90+ players | Retired | Drafted | Released |\n|---|---|---|---|---|---|---|---|\n";
+    md << "\n## The league season by season\n\n| Season | Champion | Mean overall | Mean age | 90+ players | Retired | Unsigned, left the league | Drafted | Released |\n|---|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : r.perSeason)
-        md << "| " << s.season << " | " << L.team(s.champion).fullName << " | " << s.meanOverall << " | " << s.meanAge << " | " << s.elite << " | " << s.retirements << " | "
+        md << "| " << s.season << " | " << L.team(s.champion).fullName << " | " << s.meanOverall << " | " << s.meanAge << " | " << s.elite << " | " << s.retirements << " | " << s.leftLeague << " | "
            << s.drafted << " | " << s.released << " |\n";
     {
         const SoakReview& v = r.review;
@@ -415,7 +415,8 @@ void development_report(const std::string& outDir, const LeagueReport& rep)
             for (const auto& x : rows) md << "| " << x.key << " | " << x.n << " | " << x.p10 << " | " << x.median << " | " << x.p90 << " | " << x.max << " | " << x.mean << " |\n";
         };
         table("Review: overall by position at the end", "Active roster players after the last season.", v.overallByGroup, "Group");
-        table("Review: retirement ages", "Every retirement during the soak (roster players and free agents).", v.retirementAgeByGroup, "Group");
+        table("Review: retirement ages", "Real retirements during the soak (players under contract). Unsigned players leaving the league are counted apart, below.", v.retirementAgeByGroup, "Group");
+        table("Review: unsigned players leaving the league", "Free agents nobody signed who left (not retirements).", {v.leftLeagueAge}, "Who");
         table("Review: age at peak overall", "Tracked players followed for 6+ seasons: the age of their best overall.", v.peakAgeByGroup, "Group");
         table("Review: draft-class quality", "Each generated class (key = draft year). Top-32 mean = the first round's worth of talent.", v.draftClasses, "Draft year", true);
         md << "\nProspects with potential 85+ per class: ";
@@ -426,6 +427,7 @@ void development_report(const std::string& outDir, const LeagueReport& rep)
         std::sort(steps.rbegin(), steps.rend());
         for (const auto& [n, k] : steps) md << "| " << k << " | " << n << " |\n";
     }
+    md << "\n_Position ages (peak and peak end per area) are placeholders awaiting a tuning pass (Rob, 2026-11-17); the QB overall peak was moved to 30-32._\n";
     for (const auto& t : r.tracked) {
         if (!t.guardrail) continue;
         md << "\n## Early-decline guardrail — a 99-acceleration rookie (must be 97+ at 26)\n\n| Age | Acceleration | Physical | Technical | Mental | Overall |\n|---|---|---|---|---|---|\n";
@@ -460,6 +462,48 @@ void development_report(const std::string& outDir, const LeagueReport& rep)
     write_file(outDir + "/development.md", md.str());
 }
 
+// Draft-value tuning page (Rob, 2026-11-17): example prospects per position group with their value parts,
+// and where each would rank with his group's shift moved by -2 / +2.
+void draft_value_report(const std::string& outDir, const LeagueReport& r)
+{
+    const PlayerDefs& d = r.playerDefs;
+    std::ostringstream md;
+    md << header(r, "Draft value — tuning examples");
+    md << "_Draft value = 0.6 × overall + 0.4 × potential + the position group's shift (`data/players/positions.json` → `draftValueShift`). "
+          "Every board and the AI draft use it (GMs add their own small shift). For each group: the shift now, its 4 best prospects and one "
+          "mid-class example, and where each would rank in the class if the shift were 2 lower or 2 higher. True numbers (the class is "
+          "the snapshot's next draft)._\n\n";
+    const auto cls = r.state.draft_class();
+    auto value_with = [&](const Player& p, double shift) { return 0.6 * p.overall + 0.4 * p.potential(d) + shift; };
+    auto rank_with = [&](const Player& who, double whoShift) {
+        int rank = 1;
+        const double mine = value_with(who, whoShift);
+        for (const Player* q : cls)
+            if (q != &who && value_with(*q, q->group == who.group ? whoShift : d.group(q->group).draftValueShift) > mine) ++rank;
+        return rank;
+    };
+    for (const auto& g : d.groupOrder) {
+        const double shift = d.group(g).draftValueShift;
+        std::vector<const Player*> v;
+        for (const Player* p : cls)
+            if (p->group == g) v.push_back(p);
+        if (v.empty()) continue;
+        std::sort(v.begin(), v.end(), [&](const Player* a, const Player* b) { return value_with(*a, shift) > value_with(*b, shift); });
+        md << "## " << d.group(g).label << " — shift " << shift << "\n\n| Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at " << shift - 2
+           << " | Rank at " << shift + 2 << " |\n|---|---|---|---|---|---|---|---|---|---|\n";
+        std::vector<const Player*> show(v.begin(), v.begin() + std::min<std::size_t>(4, v.size()));
+        if (v.size() > 8) show.push_back(v[v.size() / 2]);
+        for (const Player* p : show) {
+            char buf[256];
+            std::snprintf(buf, sizeof buf, "| %s | %s | %d | %d | %.1f | %+.0f | %.1f | %d | %d | %d |\n", p->name().c_str(), p->bestRole.c_str(), p->overall, p->potential(d),
+                          0.6 * p->overall + 0.4 * p->potential(d), shift, value_with(*p, shift), rank_with(*p, shift), rank_with(*p, shift - 2), rank_with(*p, shift + 2));
+            md << buf;
+        }
+        md << "\n";
+    }
+    write_file(outDir + "/draft-value.md", md.str());
+}
+
 void readme(const std::string& outDir, const LeagueReport& r, bool viewer)
 {
     std::ostringstream md;
@@ -490,6 +534,7 @@ void readme(const std::string& outDir, const LeagueReport& r, bool viewer)
 
 void write_all_reports(const std::string& outDir, const LeagueReport& r, const DataDir& dir, bool viewer)
 {
+    draft_value_report(outDir, r);
     readme(outDir, r, viewer);
     league_report(outDir, r);
     rules_report(outDir, r, dir);

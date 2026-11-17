@@ -222,4 +222,34 @@
       { label: "Date", get: (x) => x[0] }, { label: "What", get: (x) => label(x[2]) }, { label: "Player", get: (x) => (x[3] ? person(x[3]).name : "") },
       { label: "Detail", get: (x) => x[4] }], talks)));
   };
+  // ---------------------------------------------------------------- Draft value tuning (MG18D)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["draftvalue", "Draft value"]);
+  VIEWS.draftvalue = (view, args) => {
+    intro(view, "Draft value tuning", "Is each position valued right on the boards? Value = 0.6 × overall + 0.4 × potential + the group's shift. Move a group's shift and see where its best prospects would land.");
+    if (!DATA.players) { view.append(h("p", { class: "error" }, "Needs players.json.")); return; }
+    const P = DATA.players;
+    const cls = P.players.filter((p) => p.status === "draft_prospect");
+    const groups = Object.keys(P.groups);
+    const g = groups.includes(args[0]) ? args[0] : groups[0];
+    const base = P.groups[g].draftValueShift || 0;
+    const delta = Number(args[1] || 0);
+    const pot = (p) => p.hidden.potential;
+    const val = (p, shift) => 0.6 * p.overall + 0.4 * pot(p) + shift;
+    const shiftOf = (q) => (q.group === g ? base + delta : P.groups[q.group].draftValueShift || 0);
+    const rankOf = (p) => 1 + cls.filter((q) => q !== p && val(q, shiftOf(q)) > val(p, shiftOf(p))).length;
+    view.append(h("div", { class: "controls" },
+      control("Group", select(groups.map((x) => ({ value: x, label: `${P.groups[x].label} (shift ${P.groups[x].draftValueShift})` })), g, (v) => (location.hash = `draftvalue/${v}/0`))),
+      control("Try shift", select([-4, -3, -2, -1, 0, 1, 2, 3, 4].map((d) => ({ value: String(d), label: `${base + d >= 0 ? "+" : ""}${base + d}${d === 0 ? " (now)" : ""}` })), String(delta), (v) => (location.hash = `draftvalue/${g}/${v}`)))));
+    const mine = cls.filter((p) => p.group === g).sort((a, b) => val(b, base) - val(a, base));
+    const examples = mine.slice(0, 6).concat(mine.length > 12 ? [mine[Math.floor(mine.length / 2)]] : []);
+    view.append(wide(`${P.groups[g].label}: examples at shift ${base + delta} (league shift now ${base})`, UI.table([
+      { label: "Prospect", get: (p) => h("a", { href: "#player/" + p.id }, p.name) }, { label: "Role", get: (p) => p.bestRole },
+      { label: "Overall", get: (p) => p.overall, num: true }, { label: "Potential", get: (p) => pot(p), num: true },
+      { label: "Base value", get: (p) => (0.6 * p.overall + 0.4 * pot(p)).toFixed(1), num: true },
+      { label: "Value", get: (p) => val(p, shiftOf(p)).toFixed(1), num: true }, { label: "Class rank", get: (p) => rankOf(p), num: true }], examples)));
+    // where each group's best sits in the class top 64
+    const top = cls.slice().sort((a, b) => val(b, shiftOf(b)) - val(a, shiftOf(a))).slice(0, 64);
+    const counts = groups.map((x) => ({ label: x, value: top.filter((p) => p.group === x).length }));
+    view.append(card("Top 64 of the class by group (with the tried shift)", Charts.bar(counts, { labelW: 60, width: 460, rowH: 16 })));
+  };
 })();

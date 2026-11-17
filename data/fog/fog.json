@@ -45,6 +45,9 @@
   "potentialBandFloor": 4,
   "potentialNoiseBase": 10,
   "potentialMinWidth": [ [23, 24], [25, 14], [99, 6] ],
+  // ...and it loosens with accrued seasons in the league (Rob, 2026-11-17: by years of service, not snaps):
+  // each accrued season takes this many points off the age minimum, never below the last entry.
+  "potentialMinWidthPerAccruedSeason": 3,
 
   // Starting knowledge (% scouted) before any assignment.
   "prospectBase": { "combinePct": 10, "everyoneDirectorPct": 3 },  // + college prestige + prospect-type exposure

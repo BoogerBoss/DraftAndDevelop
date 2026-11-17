@@ -151,6 +151,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
     std::map<std::string, int> retiredAge; // tracked players who left: their age when they retired
 
     std::map<std::string, std::vector<double>> retireAges; // group -> ages (and "all")
+    std::vector<double> leftAges;                          // unsigned players leaving the league
     auto class_stats = [&](int year, const std::vector<const Player*>& cls) {
         std::vector<double> ov;
         int hp = 0;
@@ -222,10 +223,15 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         std::vector<Player> keep;
         for (auto& p : st.players) {
             if (p.status != Status::DraftProspect && yr.chance(retirement_chance(d, dev, p, p.status == Status::FreeAgent))) {
-                if (p.status == Status::Roster) ++retired;
                 if (tIndex.count(p.id)) retiredAge[p.id] = p.age;
-                retireAges[p.group].push_back(p.age);
-                retireAges["all"].push_back(p.age);
+                if (p.status == Status::FreeAgent) {
+                    ++ss.leftLeague;
+                    leftAges.push_back(p.age);
+                } else {
+                    if (p.status == Status::Roster) ++retired;
+                    retireAges[p.group].push_back(p.age);
+                    retireAges["all"].push_back(p.age);
+                }
                 continue;
             }
             keep.push_back(std::move(p));
@@ -287,6 +293,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         for (const auto& g : d.groupOrder)
             if (byGroup.count(g)) R.review.overallByGroup.push_back(spread_of(g, byGroup[g]));
         R.review.retirementAgeByGroup.push_back(spread_of("all", retireAges["all"]));
+        R.review.leftLeagueAge = spread_of("unsigned, left the league", leftAges);
         for (const auto& g : d.groupOrder)
             if (retireAges.count(g)) R.review.retirementAgeByGroup.push_back(spread_of(g, retireAges[g]));
         std::map<std::string, std::vector<double>> peaks;

@@ -11,8 +11,11 @@
     { "key": "fa_spender",     "low": "Thrifty in free agency", "high": "Spends in free agency" }
   ],
   "sd": 4.5,
-  // positional values: each GM's multiplier for each position group (1 = league view)
-  "positionalValueSd": 0.08,
+  // positional values (Rob, 2026-11-17): each GM adds a small shift to the league's draft-value shift
+  // per position group (data/players/positions.json draftValueShift), e.g. a run-first GM values RBs at
+  // -1 instead of -2. Normal(0, sd), clamped to +/- max board points.
+  "positionalValueSd": 0.8,
+  "positionalValueMax": 2.0,
   // labels: a label applies when all its conditions hold (scale >= value, or <= with a "-" prefix)
   "labels": [
     { "label": "Gambler",         "when": { "aggressive": 14, "trades_picks": 13 } },

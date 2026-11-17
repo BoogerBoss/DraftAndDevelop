@@ -17,6 +17,7 @@ struct DevSettings {
     double naturalGrowth = 1.0, growthTaper = 12, unusedRatingGrowth = 0.3;
     std::array<double, 3> practiceGrowth{}, playingTimeGrowth{}, preEndDecline{}, postEndDecline{};
     double headroomFull = 6, plateauHold = 0.6;
+    double softLimit = 3, softRate = 0.35, softCostExponent = 2.0, softFocusWeight = 1.0; // soft ceiling (MG18D)
     double postEndExponent = 1.25, practiceSlowsDecline = 0.35, outOfLeagueMultiplier = 2.5, missedSeasonMultiplier = 2.0;
     double workEthicWeight = 0.45, professionalismWeight = 0.25, coachabilityWeight = 0.5, coachingEffect = 0.35;
     double growthNoise = 0.35, declineNoise = 0.15;
@@ -37,6 +38,7 @@ struct DevInputs {
     double coaching = 0.5;       // 0-1 quality of the coaching he got (staff ratings; 0.5 = average)
     double environment = 0.5;    // 0-1 team culture / composition (placeholder until Topic 5)
     bool outOfLeague = false;    // unsigned all season
+    double practiceFocus = 0;    // 0-1 individual practice focus on him (Topic 4, MG25); feeds the soft ceiling
     bool missedSeason = false;   // lost the season to injury
     double randomness = 1.0;     // the league's development randomness slider
 };

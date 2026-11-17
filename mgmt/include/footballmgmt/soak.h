@@ -41,6 +41,7 @@ struct SoakSeason {
     std::string champion;
     double meanOverall = 0, meanAge = 0;
     int players = 0, elite = 0, retirements = 0, drafted = 0, released = 0;
+    int leftLeague = 0; // unsigned players who left the league (not real retirements; Rob 2026-11-17)
 };
 
 // Review numbers for Rob (MG15R): where the league ends up after the soak.
@@ -51,7 +52,8 @@ struct SpreadRow {
 };
 struct SoakReview {
     std::vector<SpreadRow> overallByGroup;     // active roster players at the end
-    std::vector<SpreadRow> retirementAgeByGroup; // every roster / free-agent retirement in the soak ("all" first)
+    std::vector<SpreadRow> retirementAgeByGroup; // real retirements (players under contract) in the soak ("all" first)
+    SpreadRow leftLeagueAge;                     // unsigned free agents who left the league
     std::vector<SpreadRow> peakAgeByGroup;     // tracked players followed 6+ seasons: age of their best overall
     std::vector<SpreadRow> draftClasses;       // per class (key = draft year): overall spread; mean = top-32 mean
     std::vector<int> draftClassHighPotential;  // per class: prospects with potential 85+

@@ -14,6 +14,6 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Seattle Evergreens |
-| 2028 | Paris Lumière |
-| 2029 | Pittsburgh Forge |
+| 2027 | Baltimore Harbormasters |
+| 2028 | Minneapolis Pines |
+| 2029 | Munich Monks |

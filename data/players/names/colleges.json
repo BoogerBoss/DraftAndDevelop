@@ -7,44 +7,44 @@
   "conferences": [
     { "name": "Prairie Union", "region": "Plains / Texas / Oklahoma", "colleges": [
       ["Great Plains A&M", "Powerhouse"], ["Texhoma State", "Solid"], ["Mesquite State", "Mid"], ["Ozark Highlands University", "Mid"],
-      ["Red River University", "Powerhouse"], ["Cimarron Tech", "Solid"], ["Brazos Valley University", "Solid"], ["High Plains State", "Mid"],
-      ["Panhandle University", "Mid"], ["Pecos A&M", "Mid"] ] },
+      ["Canadian Breaks University", "Powerhouse"], ["Cimarron Tech", "Solid"], ["Brazos Valley University", "Solid"], ["High Plains State", "Mid"],
+      ["Staked Plains University", "Mid"], ["Pecos A&M", "Mid"] ] },
     { "name": "Timberline League", "region": "Pacific Northwest / California / Mountain West", "colleges": [
       ["Pacific Crest University", "Powerhouse"], ["Granite Peaks University", "Solid"], ["Redwood Coast University", "Solid"], ["Sierra Vista State", "Mid"],
-      ["Columbia Gorge University", "Solid"], ["Golden Bay University", "Powerhouse"], ["Wasatch Tech", "Mid"], ["Klamath State", "Mid"],
-      ["Sequoia University", "Solid"], ["Bitterroot State", "Mid"] ] },
+      ["Celilo Falls University", "Solid"], ["Golden Strait University", "Powerhouse"], ["Wasatch Tech", "Mid"], ["Klamath Basin State", "Mid"],
+      ["Giant Forest University", "Solid"], ["Lolo Pass State", "Mid"] ] },
     { "name": "Piedmont Federation", "region": "Southeast / Mid-Atlantic", "colleges": [
       ["Magnolia Tech", "Powerhouse"], ["Harrowgate University", "Solid"], ["Palmetto A&M", "Solid"], ["Hollow Creek University", "Mid"],
-      ["Bluegrass State University", "Mid"], ["Blue Ridge University", "Powerhouse"], ["Tidewater State", "Solid"], ["Catawba University", "Mid"],
-      ["Shenandoah Tech", "Mid"], ["Chattahoochee State", "Solid"] ] },
+      ["Bluegrass State University", "Mid"], ["Blue Ridge University", "Powerhouse"], ["Tidewater State", "Solid"], ["Uwharrie University", "Mid"],
+      ["Cacapon Tech", "Mid"], ["Chattahoochee State", "Solid"] ] },
     { "name": "Ironbelt Conference", "region": "Ohio / Pennsylvania / Michigan / New Jersey", "colleges": [
-      ["Ironbelt University", "Powerhouse"], ["North Coast University", "Solid"], ["Laurel Highlands University", "Solid"], ["Pinebarren State", "Mid"],
-      ["Allegheny A&M", "Solid"], ["Great Lakes University", "Powerhouse"], ["Monongahela State", "Mid"], ["Maumee Tech", "Mid"],
-      ["Keystone University", "Solid"], ["Raritan State", "Mid"] ] },
+      ["Ironbelt University", "Powerhouse"], ["Erie Shore University", "Solid"], ["Laurel Highlands University", "Solid"], ["Pinebarren State", "Mid"],
+      ["Tionesta A&M", "Solid"], ["Great Lakes University", "Powerhouse"], ["Monongahela State", "Mid"], ["Maumee Tech", "Mid"],
+      ["Kittatinny University", "Solid"], ["Raritan State", "Mid"] ] },
     { "name": "Desert Union", "region": "Arizona / West Texas / Nevada", "colleges": [
       ["Sonoran State", "Powerhouse"], ["Saguaro State", "Mid"], ["Mojave University", "Solid"], ["Painted Canyon Tech", "Mid"],
       ["Gila Valley University", "Mid"], ["Chihuahuan State", "Mid"], ["Red Rock University", "Solid"], ["Yucca Flats A&M", "Mid"] ] },
     { "name": "Bayou League", "region": "Louisiana / Gulf Coast", "colleges": [
-      ["Bayou State University", "Powerhouse"], ["Gulf Shores University", "Mid"], ["Delta A&M", "Solid"], ["Crescent Bay University", "Solid"],
-      ["Atchafalaya State", "Mid"], ["Pontchartrain Tech", "Mid"], ["Mobile Bay University", "Mid"], ["Sabine River State", "Mid"] ] },
-    { "name": "Heartland Athletic", "region": "Missouri / Iowa / Kansas / Nebraska", "colleges": [
-      ["Heartland University", "Powerhouse"], ["Missouri Valley State", "Solid"], ["Prairie Wind University", "Mid"], ["Cornbelt A&M", "Solid"],
+      ["Bayou Teche University", "Powerhouse"], ["Gulf Shores University", "Mid"], ["Yazoo Delta A&M", "Solid"], ["Crescent Bay University", "Solid"],
+      ["Atchafalaya State", "Mid"], ["Pontchartrain Tech", "Mid"], ["Dauphin Island University", "Mid"], ["Sabine River State", "Mid"] ] },
+    { "name": "Plainsland Athletic", "region": "Missouri / Iowa / Kansas / Nebraska", "colleges": [
+      ["Heartwood University", "Powerhouse"], ["Gasconade State", "Solid"], ["Prairie Wind University", "Mid"], ["Cornbelt A&M", "Solid"],
       ["Flint Hills State", "Mid"], ["Platte River University", "Mid"], ["Loess Hills Tech", "Mid"], ["Osage State", "Mid"] ] },
     { "name": "Atlantic Seaboard", "region": "New England / New York / Mid-Atlantic coast", "colleges": [
-      ["Atlantic Union University", "Solid"], ["Hudson Valley State", "Mid"], ["Bay State Tech", "Mid"], ["Chesapeake University", "Solid"],
+      ["Atlantic Reach University", "Solid"], ["Hudson Valley State", "Mid"], ["Quabbin Tech", "Mid"], ["Choptank University", "Solid"],
       ["Narragansett State", "Mid"], ["Adirondack University", "Mid"], ["Long Shore University", "Mid"], ["Delmarva A&M", "Mid"] ] },
-    { "name": "Sunshine Conference", "region": "Florida / South Georgia", "colleges": [
-      ["Everglades University", "Powerhouse"], ["Sunshine State Tech", "Solid"], ["Gulfstream University", "Solid"], ["Suwannee State", "Mid"],
+    { "name": "Saltwater Conference", "region": "Florida / South Georgia", "colleges": [
+      ["Sawgrass University", "Powerhouse"], ["Coquina Coast Tech", "Solid"], ["Gulfstream University", "Solid"], ["Suwannee State", "Mid"],
       ["Coral Coast University", "Mid"], ["Okefenokee A&M", "Mid"], ["Space Coast University", "Mid"], ["Panhandle Gulf State", "Mid"] ] },
-    { "name": "Great Lakes Athletic", "region": "Illinois / Indiana / Wisconsin / Minnesota", "colleges": [
-      ["Northwoods University", "Solid"], ["Lake Michigan State", "Solid"], ["Wabash Valley University", "Mid"], ["Driftless A&M", "Mid"],
-      ["Iron Range Tech", "Mid"], ["Prairie State University", "Powerhouse"], ["Fox River State", "Mid"], ["Kankakee University", "Mid"] ] }
+    { "name": "Freshwater Athletic", "region": "Illinois / Indiana / Wisconsin / Minnesota", "colleges": [
+      ["Boundary Waters University", "Solid"], ["Sleeping Bear State", "Solid"], ["Embarras Valley University", "Mid"], ["Driftless A&M", "Mid"],
+      ["Iron Range Tech", "Mid"], ["Tallgrass State University", "Powerhouse"], ["Fox River State", "Mid"], ["Kankakee University", "Mid"] ] }
   ],
   "small": [
     "Calder College", "Westmarch College", "Halcyon Bay College", "Ridgeback State", "Copper Basin College", "Driftwood College", "Bramblewood University",
     "Kettle Falls State", "Two Rivers College", "Fort Larkin College", "Mill Creek College", "Saltmarsh College", "Pine Hollow State", "Juniper Ridge College",
-    "Stony Brook Falls College", "Cedar Bluff University", "Hawthorn College", "Black Hills Mining College", "Lone Pine State", "Whispering Oaks College",
-    "Bearcreek College", "Silver Lake College", "Maple Grove State", "Elm Ridge College", "Riverbend College", "Sandhill State", "Tall Pines College",
+    "Stonewater Falls College", "Cedar Bluff University", "Hawthorn Ridge College", "Deadwood Gulch Mining College", "Lone Pine State", "Whispering Oaks College",
+    "Bearcreek College", "Silver Tarn College", "Maple Grove State", "Elm Ridge College", "Riverbend College", "Sandhill State", "Tall Pines College",
     "Iron Mountain College", "Prairie Rose College", "Clearwater State", "Highland Mesa College", "Coldspring College", "Willow Bend University",
     "Granite Falls College", "Sweetwater State", "Harbor Point College", "Rolling Hills College", "Northfield Plains College", "Dusty Creek State", "Wildrose College"
   ],

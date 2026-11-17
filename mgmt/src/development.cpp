@@ -29,6 +29,13 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
     s.postEndExponent = get_num(j, "postEndExponent", p, 1.25);
     s.headroomFull = get_num(j, "headroomFull", p, 6.0);
     s.plateauHold = get_num(j, "plateauHold", p, 0.6);
+    if (j.contains("softCeiling")) {
+        const Json& sc = j.at("softCeiling");
+        s.softLimit = sc.at("limit");
+        s.softRate = sc.at("rate");
+        s.softCostExponent = sc.at("costExponent");
+        s.softFocusWeight = sc.at("focusWeight");
+    }
     s.practiceSlowsDecline = get_num(j, "practiceSlowsDecline", p, 0.35);
     s.outOfLeagueMultiplier = get_num(j, "outOfLeagueMultiplier", p, 2.5);
     s.missedSeasonMultiplier = get_num(j, "missedSeasonMultiplier", p, 2.0);
@@ -111,7 +118,14 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
         if (in.missedSeason) playing = 0;
         // Practice and playing time build toward the potential; at the potential they only hold off
         // decline (the plateau between peak and peak end).
-        const double headroom = std::min(1.0, gap / s.headroomFull);
+        double headroom = std::min(1.0, gap / s.headroomFull);
+        // soft ceiling: at or past potential, invested growth still works a little for young players
+        if (gap <= 0 && s.softLimit > 0) {
+            const double over = static_cast<double>(p.overall - p.potential(d));
+            const double ageWindow = p.age < ag.peak ? 1.0 : p.age >= ag.end ? 0.0 : static_cast<double>(ag.end - p.age) / std::max(1, ag.end - ag.peak);
+            const double room = std::max(0.0, 1.0 - over / s.softLimit);
+            headroom = s.softRate * ageWindow * std::pow(room, s.softCostExponent) * (1.0 + s.softFocusWeight * in.practiceFocus);
+        }
         double hold = (practice + playing) * pers;
         double extra = hold * headroom;
         double growth = (nat * envFactor * coachFactor) * pers + extra;
@@ -149,6 +163,12 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
     }
 
     refresh(d, p);
+    // the hard limit of the soft ceiling
+    const int hardMax = p.potential(d) + static_cast<int>(s.softLimit);
+    for (int guard = 0; guard < 20 && p.overall > hardMax && p.overall > y.overallBefore; ++guard) {
+        for (const auto& [i, w] : role.weights) p.ratings[static_cast<std::size_t>(i)] = clampd(p.ratings[static_cast<std::size_t>(i)] - 0.5, 0, 99);
+        refresh(d, p);
+    }
     y.overallAfter = p.overall;
     for (int a = 0; a < 3; ++a) y.areaAfter[static_cast<std::size_t>(a)] = area_score(d, p, static_cast<Area>(a));
     return y;

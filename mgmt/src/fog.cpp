@@ -22,11 +22,13 @@ int FogSettings::letter_index(const std::string& grade) const
     return -1;
 }
 
-int FogSettings::potential_min_width(int age) const
+int FogSettings::potential_min_width(int age, int accrued) const
 {
-    for (const auto& [upTo, w] : potentialMinWidth)
-        if (age <= upTo) return w;
-    return potentialMinWidth.empty() ? 6 : potentialMinWidth.back().second;
+    const int floorW = potentialMinWidth.empty() ? 6 : potentialMinWidth.back().second;
+    int w = floorW;
+    for (const auto& [upTo, mw] : potentialMinWidth)
+        if (age <= upTo) { w = mw; break; }
+    return std::max(floorW, w - potentialWidthPerAccrued * std::max(0, accrued));
 }
 
 FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
@@ -65,6 +67,7 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     f.potentialBandFloor = get_num(j, "potentialBandFloor", p);
     f.potentialNoiseBase = get_num(j, "potentialNoiseBase", p);
     for (const auto& x : j.at("potentialMinWidth")) f.potentialMinWidth.push_back({x[0].get<int>(), x[1].get<int>()});
+    f.potentialWidthPerAccrued = j.value("potentialMinWidthPerAccruedSeason", 3);
     f.combinePct = j.at("prospectBase").value("combinePct", 10.0);
     f.everyoneDirectorPct = j.at("prospectBase").value("everyoneDirectorPct", 3.0);
     f.perYearPro = j.at("proBase").value("perYearPro", 4.0);
@@ -222,7 +225,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     if (pct > 0) {
         const double w = exact ? 0.0 : fs.overallBandBase * (1.0 - pct / 100.0) + fs.overallBandFloor;
         k.overallBand = std::pair<int, int>{clampi(roundi(estO - w), 0, 99), clampi(roundi(estO + w), 0, 99)};
-        const int minW = fs.potential_min_width(truth.age);
+        const int minW = fs.potential_min_width(truth.age, truth.yearsPro); // years in the league stand for accrued seasons
         const int width = std::min(98, std::max(minW, static_cast<int>(std::ceil(fs.potentialBandBase * (1.0 - pct / 100.0) + fs.potentialBandFloor))));
         const int lo = clampi(roundi(pot_est(pct) - width / 2.0), 1, 99 - width);
         k.potentialBand = {lo, lo + width};

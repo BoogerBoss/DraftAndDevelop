@@ -58,10 +58,10 @@ struct CfaRecord {
 
 struct Philosophy {
     std::map<std::string, int> scale;              // win_now, analytics, ruthless, aggressive, trades_picks, fa_spender (1-20)
-    std::map<std::string, double> positionalValue; // group -> multiplier
+    std::map<std::string, double> positionalValue; // group -> draft-value shift on top of the league's (board points)
     std::vector<std::string> labels;
     int get(const std::string& k) const { auto it = scale.find(k); return it == scale.end() ? 10 : it->second; }
-    double pos(const std::string& g) const { auto it = positionalValue.find(g); return it == positionalValue.end() ? 1.0 : it->second; }
+    double pos(const std::string& g) const { auto it = positionalValue.find(g); return it == positionalValue.end() ? 0.0 : it->second; }
 };
 
 struct DraftData {

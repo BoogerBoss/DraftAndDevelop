@@ -309,7 +309,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
             for (const auto& a : g.archetypes) arch.push_back(a.name);
             OJson aa = OJson::object();
             for (int a = 0; a < 3; ++a) aa[to_string(static_cast<Area>(a))] = {{"peak", g.areaAges[static_cast<std::size_t>(a)][0]}, {"end", g.areaAges[static_cast<std::size_t>(a)][1]}};
-            groups[gid] = {{"label", g.label}, {"roles", g.roles}, {"extraRoles", g.extraRoles}, {"archetypes", arch},
+            groups[gid] = {{"label", g.label}, {"roles", g.roles}, {"extraRoles", g.extraRoles}, {"archetypes", arch}, {"draftValueShift", g.draftValueShift},
                            {"defaultAges", {{"peak", g.defaultPeak}, {"regression", g.defaultRegression}}}, {"areaAges", aa}};
         }
         j["groups"] = groups;
@@ -403,7 +403,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         OJson per = OJson::array();
         for (const auto& s : r.soak.perSeason)
             per.push_back({{"season", s.season}, {"champion", s.champion}, {"meanOverall", s.meanOverall}, {"meanAge", s.meanAge}, {"players", s.players},
-                           {"elite", s.elite}, {"retirements", s.retirements}, {"drafted", s.drafted}, {"released", s.released}});
+                           {"elite", s.elite}, {"retirements", s.retirements}, {"leftLeague", s.leftLeague}, {"drafted", s.drafted}, {"released", s.released}});
         j["perSeason"] = per;
         auto rows = [](const std::vector<SpreadRow>& v) {
             OJson a = OJson::array();
@@ -413,7 +413,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         const SoakReview& rv = r.soak.review;
         OJson steps = OJson::object();
         for (const auto& [k, n] : rv.tiebreakerSteps) steps[k] = n;
-        j["review"] = {{"overallByGroup", rows(rv.overallByGroup)}, {"retirementAgeByGroup", rows(rv.retirementAgeByGroup)},
+        j["review"] = {{"overallByGroup", rows(rv.overallByGroup)}, {"retirementAgeByGroup", rows(rv.retirementAgeByGroup)}, {"leftLeagueAge", rows({rv.leftLeagueAge})},
                        {"peakAgeByGroup", rows(rv.peakAgeByGroup)}, {"draftClasses", rows(rv.draftClasses)},
                        {"draftClassHighPotential", rv.draftClassHighPotential}, {"tiebreakerSteps", steps}, {"tiesDecided", rv.tiesDecided}};
         files["development.json"] = j;

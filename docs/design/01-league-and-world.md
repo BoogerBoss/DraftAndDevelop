@@ -224,6 +224,7 @@ preset (nice to have). Open questions answered:
 | Q1 | Preseason self-scouting: what you learn | **% scouted** per player: low for unknowns (UDFAs), high for long-tenured veterans; camp and preseason reveal X% passively; snaps and performance earn extra %. Recorded in [Topic 3 #8](03-building-the-roster.md) |
 | Q2 | Tiebreaker order | Pro-style chain; exact order fixed when the standings code is written |
 | Q3 | Schedules for non-32 sizes | Rotation formula when the alignment fits; otherwise a balanced generator (division twice, rest even) |
+| Q3b | Bye weeks | **Rob's choice for now (2026-11-17): a whole division takes its bye in the same week** (weeks 5–14). **Revisit later** — real leagues spread byes per team |
 | Q4 | Weather home edge size | Tune in stage 3+ |
 | Q5 | Alternates and swaps | See [Cities](#cities-pass-2): 16 locked; Europe always random 4 of 16; Canada #2 random (Canadian cities + Buffalo); Mexico City or a US city; 4–8 of the other 10 US slots swapped from an 18-city pool. _Exact lock list can be revisited in pass 3_ |
 | Q6 | European teams in the alignment | **All 4 in one division** (local divisional games, natural rivalry) |

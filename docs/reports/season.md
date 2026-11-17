@@ -14,9 +14,9 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Boston Freedom | 7-9-0 | 333 | 364 | -31 | 4-2 | 7-5 | 3.0 | 4 | finished ahead of Toronto Voyageurs and Philadelphia Founders (same record) on head-to-head record |
+| 1 | Boston Freedom | 7-9-0 | 340 | 361 | -21 | 4-2 | 7-5 | 3.0 | 4 | finished ahead of Toronto Voyageurs and Philadelphia Founders (same record) on head-to-head record |
 | 2 | Toronto Voyageurs | 7-9-0 | 371 | 342 | +29 | 3-3 | 5-7 | -3.0 |  | finished ahead of Philadelphia Founders (same record) on division record |
-| 3 | Philadelphia Founders | 7-9-0 | 319 | 320 | -1 | 2-4 | 5-7 | -0.6 |  |  |
+| 3 | Philadelphia Founders | 7-9-0 | 306 | 320 | -14 | 2-4 | 5-7 | -1.4 |  |  |
 | 4 | New York Skyline | 6-10-0 | 302 | 390 | -88 | 3-3 | 6-6 | -0.5 |  |  |
 
 **Capital**
@@ -63,9 +63,9 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Cincinnati Monarchs | 11-5-0 | 428 | 291 | +137 | 4-2 | 9-3 | 0.4 | 1 | finished ahead of Detroit Chrome and Minneapolis Pines (same record) on division record |
-| 2 | Detroit Chrome | 11-5-0 | 371 | 310 | +61 | 3-3 | 7-5 | -3.3 | 5 | finished ahead of Minneapolis Pines (same record) on record in common games |
-| 3 | Minneapolis Pines | 11-5-0 | 435 | 352 | +83 | 3-3 | 8-4 | 0.4 | 6 |  |
+| 1 | Cincinnati Monarchs | 11-5-0 | 421 | 281 | +140 | 4-2 | 9-3 | 1.4 | 1 | finished ahead of Detroit Chrome (same record) on division record |
+| 2 | Detroit Chrome | 11-5-0 | 371 | 310 | +61 | 3-3 | 7-5 | -3.3 | 5 |  |
+| 3 | Minneapolis Pines | 10-6-0 | 428 | 353 | +75 | 3-3 | 7-5 | 0.5 | 6 |  |
 | 4 | Chicago Blizzard | 6-10-0 | 305 | 381 | -76 | 2-4 | 3-9 | 0.8 |  |  |
 
 **Frontier**
@@ -75,7 +75,7 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 | 1 | Las Vegas Neon | 10-6-0 | 449 | 412 | +37 | 4-2 | 8-4 | 6.5 | 3 |  |
 | 2 | Kansas City Twisters | 8-8-0 | 336 | 322 | +14 | 4-2 | 6-6 | 1.5 |  | finished ahead of Denver Prospectors (same record) on head-to-head record |
 | 3 | Denver Prospectors | 8-8-0 | 358 | 326 | +32 | 3-3 | 5-7 | 1.2 |  |  |
-| 4 | St. Louis Archers | 6-10-0 | 350 | 340 | +10 | 1-5 | 3-9 | 0.6 |  |  |
+| 4 | St. Louis Archers | 7-9-0 | 351 | 333 | +18 | 1-5 | 4-8 | 1.7 |  |  |
 
 **Gulf**
 
@@ -93,18 +93,18 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 | 1 | Seattle Evergreens | 10-6-0 | 359 | 297 | +62 | 5-1 | 8-4 | 0.3 | 2 |  |
 | 2 | Bay Area Fog | 9-7-0 | 352 | 355 | -3 | 3-3 | 7-5 | -5.8 |  |  |
 | 3 | Los Angeles Comets | 8-8-0 | 382 | 359 | +23 | 2-4 | 5-7 | 0.2 |  | finished ahead of Vancouver Orcas (same record) on head-to-head record |
-| 4 | Vancouver Orcas | 8-8-0 | 366 | 398 | -32 | 2-4 | 6-6 | 3.1 |  |  |
+| 4 | Vancouver Orcas | 8-8-0 | 366 | 398 | -32 | 2-4 | 6-6 | 3.0 |  |  |
 
 **Playoff seeds — and why**
 
 | Seed | Team | Record | Why |
 |---|---|---|---|
-| 1 | Cincinnati Monarchs | 11-5 | Won the North division (11-5); finished ahead of Detroit Chrome and Minneapolis Pines (same record) on division record |
+| 1 | Cincinnati Monarchs | 11-5 | Won the North division (11-5); finished ahead of Detroit Chrome (same record) on division record |
 | 2 | Seattle Evergreens | 10-6 | Won the Pacific division (10-6) · seeded ahead of Las Vegas Neon (same record) on strength of victory |
 | 3 | Las Vegas Neon | 10-6 | Won the Frontier division (10-6) |
 | 4 | New Orleans Bayou | 9-7 | Won the Gulf division (9-7) |
-| 5 | Detroit Chrome | 11-5 | Wild card (11-5) · finished above Minneapolis Pines in the division |
-| 6 | Minneapolis Pines | 11-5 | Wild card (11-5) |
+| 5 | Detroit Chrome | 11-5 | Wild card (11-5) |
+| 6 | Minneapolis Pines | 10-6 | Wild card (10-6) |
 
 ## Playoffs
 

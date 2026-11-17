@@ -159,7 +159,8 @@ def run_checks(folder):
 
     # knowledge (fog)
     by_id = {p["id"]: p for p in players["players"]}
-    min_width = lambda age: 24 if age <= 23 else 14 if age <= 25 else 6
+    # by age, loosened 3 points per accrued season (years in the league), never below 6 (MG18D)
+    min_width = lambda age, yrs=0: max(6, (24 if age <= 23 else 14 if age <= 25 else 6) - 3 * yrs)
     for name, k in knowledge.items():
         c.check(k["teamId"] in team_ids, f"{name}: unknown team")
         c.check(k["detail"] in ("full", "summary"), f"{name}: detail must be full or summary")
@@ -172,7 +173,7 @@ def run_checks(folder):
                 c.check(False, f"{name}: pctScouted out of range for {e['playerId']}")
             lo, hi = e["potentialBand"]
             p = by_id.get(e["playerId"])
-            if p and e["pctScouted"] > 0 and (hi - lo) < min_width(p["age"]) - 1:
+            if p and e["pctScouted"] > 0 and (hi - lo) < min_width(p["age"], p.get("yearsPro", 0)) - 1:
                 narrow += 1
             if e["pctScouted"] < 25:
                 c.check(e.get("verdict") is None, f"{name}: verdict shown under 25% for {e['playerId']}")

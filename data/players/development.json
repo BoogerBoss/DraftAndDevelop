@@ -16,6 +16,12 @@
   // headroomFull points or more below it); at his potential they hold off decline instead (a share
   // plateauHold of their value), which gives the plateau between peak and peak end.
   "headroomFull": 6,
+  // Soft ceiling (Rob, 2026-11-17; 02-people.md "Soft ceiling"): natural growth stops at potential, but
+  // invested growth (practice, playing time, coaching, work ethic; Topic 4's practice focus multiplies
+  // it) can go past it with steep diminishing returns, up to `limit` points over, only for young players
+  // (full before the area's peak age, nothing by its peak end). rate = share of the invested growth that
+  // still works at potential; costExponent makes each point above cost more than the last.
+  "softCeiling": { "limit": 3, "rate": 0.35, "costExponent": 2.0, "focusWeight": 1.0 },
   "plateauHold": 0.6,
   // Decline per year. Before the peak end: tiny (the early-decline guardrail). After it: grows with
   // the years past the end: postEnd x (years past)^exponent.

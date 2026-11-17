@@ -124,7 +124,7 @@ double ai_score(const World& w, const std::string& team, const BoardEntry& b)
     const Player* p = w.player(b.playerId);
     if (!p) return -1e9;
     const Philosophy& ph = w.teams.at(team).philosophy;
-    return b.value * ph.pos(p->group) + need_bonus(w, team, *p) + scarcity_bonus(w, team, *p);
+    return b.value + ph.pos(p->group) + need_bonus(w, team, *p) + scarcity_bonus(w, team, *p);
 }
 
 std::set<std::string> drafted_ids(const World& w, int year)
@@ -635,12 +635,12 @@ std::string award_staff_hire_picks(World& w, const std::string& team, const std:
 void generate_philosophies(World& w)
 {
     const Json& j = w.draftData.philosophy;
-    const double sd = j.at("sd"), psd = j.at("positionalValueSd");
+    const double sd = j.at("sd"), psd = j.at("positionalValueSd"), pmax = j.value("positionalValueMax", 2.0);
     for (auto& [id, t] : w.teams) {
         Rng r(w.seed ^ Rng::hash("philosophy/" + id));
         Philosophy ph;
         for (const auto& s : j.at("scales")) ph.scale[s.at("key").get<std::string>()] = std::clamp(static_cast<int>(std::lround(r.gauss(10.5, sd))), 1, 20);
-        for (const auto& g : w.pd.groupOrder) ph.positionalValue[g] = std::clamp(r.gauss(1.0, psd), 0.8, 1.2);
+        for (const auto& g : w.pd.groupOrder) ph.positionalValue[g] = std::round(std::clamp(r.gauss(0.0, psd), -pmax, pmax) * 10.0) / 10.0;
         for (const auto& l : j.at("labels")) {
             bool ok = true;
             for (auto it = l.at("when").begin(); it != l.at("when").end(); ++it) {

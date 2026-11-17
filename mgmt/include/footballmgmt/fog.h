@@ -41,7 +41,8 @@ struct FogSettings {
 
     std::string letter(double value) const;
     int letter_index(const std::string& grade) const; // -1 if unknown
-    int potential_min_width(int age) const;
+    int potential_min_width(int age, int accruedSeasons = 0) const;
+    int potentialWidthPerAccrued = 3;
 };
 FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& defs);
 

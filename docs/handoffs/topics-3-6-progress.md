@@ -119,3 +119,15 @@ MG19 commit: `07cb5bf`.
 - Tests: 125 doctest cases (6 new); 6 CTest checks pass.
 - Rob's review decisions (MG18D) arrived after MG19 was committed: done next, before MG21.
 - Next: MG18D review decisions, then MG21 free agency.
+
+MG20 commit: `bbd4539`.
+
+### MG18D — Review decisions ✅ (run after MG20)
+Rob's Topics 1–2 review decisions (`docs/handoffs/topics-1-2-review-decisions.md`, main 879c91b /
+915968b), all logged as design decisions (#55–#64): soft potential ceiling (+3, young players,
+invested growth), draft-value tuning page (`draft-value.md`, viewer tab **Draft value**), GM
+positional values as additive shifts, QB peak 30–32 (soak median 31; ages flagged for tuning),
+retirements split from unsigned players leaving, potential band by accrued seasons, names expanded
+(1,161 / 4,890), 30 colleges and 3 conferences renamed. Role overalls were already on the card.
+- Tests: 128 doctest cases (3 new); 6 CTest checks pass.
+- Next: MG21 free agency.
