@@ -404,6 +404,7 @@ public:
         std::snprintf(buf, sizeof buf, "Play %d: %s vs %s     %d/%d, %.0f yds", rep_ + 1, play_->pass_concept().name,
                       to_string(play_->setup().coverage), completions_, attempts_, yards_);
         s.emplace_back(buf);
+        if (!play_->read_plan().empty()) s.emplace_back("Read: " + play_->read_plan());
         const PassReport& r = play_->report();
         if (play_->over()) {
             std::string extra;
@@ -532,6 +533,7 @@ public:
         std::snprintf(buf, sizeof buf, "%s vs %s", ps.run >= 0 ? run_book()[std::size_t(ps.run)].name : play_->pass_concept().name,
                       to_string(ps.coverage));
         s.emplace_back(buf);
+        if (!play_->read_plan().empty()) s.emplace_back("Read: " + play_->read_plan());
         if (play_->over()) {
             const PassReport& r = play_->report();
             std::snprintf(buf, sizeof buf, "%s, %+.0f yards%s", to_string(r.outcome), double(r.yards), r.touchdown ? "  TOUCHDOWN" : "");

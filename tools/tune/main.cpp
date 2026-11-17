@@ -98,14 +98,17 @@ RushStyle parse_style(const char* s)
 
 } // namespace
 
+bool g_classic_qb = false; // --classic: the old QB (fixed progression) instead of the read engine
+
 // --passing: 7-on-7 pass plays, every concept against every coverage.
 int run_passing(int reps, bool eleven)
 {
     struct Row {
         int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
         int rushers = 0, unblocked = 0, picks = 0, big = 0;
-        int reason[5] = {}, step[6] = {}, source[4] = {};
-        double yards = 0, air = 0, ttt = 0, sep = 0;
+        int reason[6] = {}, step[6] = {}, source[4] = {}, branch[4] = {};
+        int fooled = 0, fooled_att = 0, honest_att = 0, deep = 0;
+        double yards = 0, air = 0, ttt = 0, sep = 0, fooled_ttt = 0, honest_ttt = 0, fooled_yds = 0, honest_yds = 0;
         std::vector<double> pressure_times;
     };
     auto add = [](Row& row, const PassReport& r) {
@@ -120,10 +123,14 @@ int run_passing(int reps, bool eleven)
         if (r.outcome != PassOutcome::Sack) {
             ++row.reason[static_cast<int>(r.throw_reason)];
             if (r.throw_reason == ThrowReason::Read) ++row.step[std::min(5, std::max(0, r.read_step))];
+            if (r.throw_reason == ThrowReason::Read) ++row.branch[std::clamp(r.read_branch, 0, 3)];
         }
+        if (r.fooled) ++row.fooled;
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
+        if (r.disguised && r.fooled) { ++row.fooled_att; row.fooled_ttt += r.time_to_throw; row.fooled_yds += r.yards; }
+        else if (r.disguised) { ++row.honest_att; row.honest_ttt += r.time_to_throw; row.honest_yds += r.yards; }
         row.sep += r.separation;
         if (r.outcome == PassOutcome::Complete) { ++row.comp; row.yards += r.yards; row.air += r.air_yards; }
         if (r.outcome == PassOutcome::Interception) ++row.ints;
@@ -152,6 +159,7 @@ int run_passing(int reps, bool eleven)
                 s.play = c;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = eleven;
+                s.classic_qb = g_classic_qb;
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
@@ -161,13 +169,29 @@ int run_passing(int reps, bool eleven)
             }
         }
     }
-    std::printf("%s passing, %d reps per play x coverage (all ratings 75-80)\n\n", eleven ? "11-on-11" : "7-on-7", reps);
+    std::printf("%s passing, %d reps per play x coverage (all ratings 75-80)%s\n\n", eleven ? "11-on-11" : "7-on-7", reps,
+                g_classic_qb ? ", CLASSIC QB" : ", read engine");
     std::printf("%-18s %6s %5s %6s %6s  %5s  %5s\n", "", "comp", "ypa", "int", "sack", "ttt", "sep");
     print("ALL", total);
     std::printf("\n");
     for (int cov = 0; cov < kCoverageCount; ++cov) print(to_string(static_cast<Coverage>(cov)), by_cov[cov]);
     std::printf("\n");
     for (std::size_t c = 0; c < book.size(); ++c) print(book[c].name, by_play[c]);
+    // Read-engine health (12 10.2): share of throws on the first step, from the checkdown, and on
+    // a key's trigger vs a step's default.
+    std::printf("\nRead health        1st step  checkdown  trigger  default  single  | hot  pressure  clock\n");
+    for (std::size_t c = 0; c < book.size(); ++c) {
+        const Row& r = by_play[c];
+        const double th = r.att ? r.att : 1;
+        const int reads = std::max(1, r.reason[1]);
+        std::printf("%-18s %7.0f%% %9.0f%% %7.0f%% %7.0f%% %6.0f%%  | %3.0f%% %8.0f%% %5.0f%%\n", book[c].name, 100.0 * r.step[0] / th,
+                    100.0 * r.reason[5] / th, 100.0 * r.branch[1] / reads, 100.0 * r.branch[2] / reads, 100.0 * r.branch[3] / reads,
+                    100.0 * r.reason[2] / th, 100.0 * r.reason[3] / th, 100.0 * r.reason[4] / th);
+    }
+    std::printf("Disguise: fooled on %.1f%% of snaps. Disguised snaps, fooled vs saw through it: time to throw %.2f vs %.2f s, yards per attempt %.1f vs %.1f\n",
+                100.0 * total.fooled / std::max(1, total.plays), total.fooled_att ? total.fooled_ttt / total.fooled_att : 0,
+                total.honest_att ? total.honest_ttt / total.honest_att : 0, total.fooled_att ? total.fooled_yds / total.fooled_att : 0,
+                total.honest_att ? total.honest_yds / total.honest_att : 0);
     // Concept x coverage: yards per attempt (sacks count as attempts here, at their yardage).
     std::printf("\nYards per dropback, concept x coverage (completion %%)\n%-16s", "");
     for (int cov = 0; cov < kCoverageCount; ++cov) std::printf(" %13.13s", to_string(static_cast<Coverage>(cov)));
@@ -191,8 +215,8 @@ int run_passing(int reps, bool eleven)
                     (med > 2.1 && med < 2.9) ? "OK" : "OFF", 100.0 * total.holds / total.plays);
         // Logging (Phase 0): why the QB threw, which read, where pressure came from.
         const double thrown = total.att ? total.att : 1;
-        std::printf("Why he threw: read %.0f%%, hot %.0f%%, pressure %.0f%%, clock %.0f%%   read step (of reads): 1st %.0f%%, 2nd %.0f%%, 3rd %.0f%%, 4th+ %.0f%%\n",
-                    100 * total.reason[1] / thrown, 100 * total.reason[2] / thrown, 100 * total.reason[3] / thrown, 100 * total.reason[4] / thrown,
+        std::printf("Why he threw: read %.0f%%, checkdown %.0f%%, hot %.0f%%, pressure %.0f%%, clock %.0f%%   read step (of reads): 1st %.0f%%, 2nd %.0f%%, 3rd %.0f%%, 4th+ %.0f%%\n",
+                    100 * total.reason[1] / thrown, 100 * total.reason[5] / thrown, 100 * total.reason[2] / thrown, 100 * total.reason[3] / thrown, 100 * total.reason[4] / thrown,
                     100.0 * total.step[0] / std::max(1, total.reason[1]), 100.0 * total.step[1] / std::max(1, total.reason[1]),
                     100.0 * total.step[2] / std::max(1, total.reason[1]),
                     100.0 * (total.step[3] + total.step[4] + total.step[5]) / std::max(1, total.reason[1]));
@@ -716,6 +740,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--passing")) passing = true;
         if (!std::strcmp(argv[i], "--tackling")) tackling = true;
         if (!std::strcmp(argv[i], "--eleven")) eleven = true;
+        if (!std::strcmp(argv[i], "--classic")) g_classic_qb = true;
         if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
         if (!std::strcmp(argv[i], "--separation")) separation = true;
         if (!std::strcmp(argv[i], "--running")) running = true;

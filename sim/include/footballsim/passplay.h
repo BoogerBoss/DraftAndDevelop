@@ -2,6 +2,7 @@
 
 #include <array>
 #include <memory>
+#include <string>
 #include <cstdint>
 #include <vector>
 
@@ -49,7 +50,7 @@ struct QbRatings {
 BodyParams skill_params(const SkillRatings& r);
 BodyParams qb_params(const QbRatings& r);
 
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow };
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig };
 const char* to_string(Route r);
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
@@ -85,12 +86,54 @@ const char* to_string(Job j);
 // How a receiver's release reads to a defender: unknown until 5 yards or 4 steps (40 ticks).
 enum class Release : std::uint8_t { Unknown, Vertical, Out, Under };
 
+// The QB's read engine (docs/research/football-philosophy/12 2, 5, 6).
+// The shell the QB sees: two deep safeties (open), one (closed), none (zero).
+enum class Shell : std::uint8_t { Closed, Open, Zero };
+const char* to_string(Shell s);
+// How a read step picks its receiver (12 5.3-5.9):
+//  HighLow     one key between a high route (a) and a low route (b): he sinks -> low, squats -> high
+//  OutIn       one key between an outside route (a) and an inside route (b): he widens -> inside, else outside
+//  Vertical    two seams (a, b) against the safeties: the one away from the post's lean, or the open half
+//  Seam        one vertical (a): thrown if nothing is under it and nothing over the top (open) or the post is away (closed)
+//  LaneDig     a deep dig (a) under a seam (b): thrown if the key carried the seam or the dig lane is empty
+//  Iso         the better window of two (a, b): man beaters, crossers
+//  Progression one receiver (a)
+//  GoRoute     two go routes (a, b): vs one-high the one whose corner is trailing, vs two-high the
+//              hole shot only if that half safety is inside the hash; vs man the better window
+enum class ReadType : std::uint8_t { HighLow, OutIn, Vertical, Seam, LaneDig, Iso, Progression, GoRoute };
+// Keys by geometry (12 5.2: the QB can't see jobs): the defender nearest a spot on the step's side.
+enum class ReadKey : std::uint8_t { None, Flat, Curl, Hook, Mike, Cb1, Post, SafetyS };
+// One step of a concept's read. Receivers are slots relative to the side the read starts on
+// (0 = #1 on that side, 1 = #2 on that side, 2 = #2 away, 3 = #1 away, 4 = the back).
+struct ReadStep {
+    ReadType type = ReadType::Progression;
+    ReadKey key = ReadKey::None;
+    int a = -1, b = -1;
+    Scalar open_a = 0, open_b = 0; // s from the snap: earliest throw to a, to b
+    Scalar commit = 9;             // the key never said by now: take the default
+    Scalar close = 9;              // the step has passed
+    int default_to = -1;           // slot taken at commit, -1 none
+    int key_side = 1;              // +1 the read's side, -1 the other side
+    int branch = 3;                // 1 vs zone, 2 vs man (his man/zone read), 3 both
+};
+// How the side's chosen before the snap (12 2.6): the concept's own preference by shell.
+enum class SidePref : std::uint8_t { None, Smash, CurlFlat, Verticals };
+
 // A pass concept: one route per receiver (A, B, X, Y, RB) and the QB's read order.
 struct PassConcept {
     const char* name;
     Route routes[5];
-    int progression[5];
+    int progression[5];           // the classic QB's read order (PassSetup::classic_qb)
     Scalar read_at = Scalar(1.5); // behind a line: when the drop ends and he starts reading (3-step ~0.9 s, 5-step ~1.5 s)
+    // The read engine: the side (0 = his choice by the look, +1 / -1 designed), the steps in order,
+    // the checkdowns (gated, 12 5.10) and the play art's line.
+    int side = 0;
+    SidePref pref = SidePref::None;
+    std::array<ReadStep, 6> steps{};
+    int step_count = 0;
+    std::array<int, 2> checkdown{-1, -1};
+    Scalar checkdown_from = 0;
+    const char* read_text = "";
 };
 const std::vector<PassConcept>& playbook();
 
@@ -114,7 +157,7 @@ enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interc
 // Logging (docs/research/football-philosophy/11 10.3, 12, 13): why a run was stuffed, why the QB
 // threw when he did, and where pressure came from.
 enum class StuffCause : std::uint8_t { None, PenetrationPlayside, PenetrationBackside, Unblocked, EdgeSpill, LinebackerFill, BackError };
-enum class ThrowReason : std::uint8_t { None, Read, Hot, Pressure, Clock };
+enum class ThrowReason : std::uint8_t { None, Read, Hot, Pressure, Clock, Checkdown };
 enum class PressureSource : std::uint8_t { None, LineWin, UnblockedBlitz, BlitzBeatPickup };
 const char* to_string(StuffCause c);
 const char* to_string(ThrowReason r);
@@ -154,6 +197,11 @@ struct PassReport {
     StuffCause stuff_cause = StuffCause::None; // runs for no gain or a loss
     int box_count = 0;             // defenders in the box at the snap (x <= 7 yd, |y| <= 5.1 yd)
     int read_step = -1;            // which step of the progression he threw on (0 = first read)
+    int read_branch = 0;           // read engine: 1 the key's trigger fired, 2 the step's default, 3 single-receiver step
+    Shell shell_seen = Shell::Closed; // the shell he read before the snap
+    bool disguised = false;        // the defence showed a disguised shell
+    bool fooled = false;           // a disguise fooled him before the snap
+    Scalar reid_time = -1;         // when he re-identified the played shell (s), -1 never needed / never did
     ThrowReason throw_reason = ThrowReason::None;
     PressureSource pressure_source = PressureSource::None;
 };
@@ -173,6 +221,7 @@ struct PassSetup {
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
     Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
+    bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
     int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
     int to_go = 0;
 
@@ -237,6 +286,12 @@ public:
     Scalar throw_distance(int i) const;
     // Where the QB is looking (a spot on the field): the AI's current read, a human's pre-snap choice.
     Vec2 eye_spot() const { return eye_spot_; }
+    // The read engine's pre-snap plan (play art): the designated first read (receiver index, -1 on
+    // a run or the classic QB), the side (+1 left), the shell he sees and a one-line description.
+    int first_read() const { return first_read_; }
+    int read_side() const { return read_side_; }
+    Shell shell_read() const { return shell_read_; }
+    std::string read_plan() const;
     // A back-seven defender rushing the QB on this play (blitz), and who picked him up (-1 nobody,
     // 0..4 = lineman, 5 = the back).
     bool blitzing(int defender) const { return roles_[static_cast<std::size_t>(defender)].job == Job::Blitz; }
@@ -279,6 +334,18 @@ private:
     };
 
     Input qb_ai();
+    Input pocket_move();
+    // The read engine (qbread.cpp).
+    Input read_qb_ai();
+    void presnap_read();
+    int read_receiver(int slot) const;
+    int read_key(ReadKey k, int side, int lag) const;
+    Vec2 catch_spot(int i) const;
+    int step_choice(const ReadStep& s, int lag, bool& trigger);
+    bool read_veto(int i, Scalar extra);
+    void reidentify(Scalar t, Scalar set);
+    void start_step(Scalar at);
+    int choose_side();
     Input receiver_ai(int i);
     Input defender_ai(int i);
     void setup_coverage(Vec2 (&spots)[7]);
@@ -368,6 +435,23 @@ private:
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
     bool read_opened_ = false; // chose which side to start his reads on
+    // Read engine state.
+    Shell shell_shown_ = Shell::Closed, shell_played_ = Shell::Closed, shell_read_ = Shell::Closed;
+    int read_side_ = 1;          // +1: the read starts on the left (A/B) side
+    int first_read_ = -1;
+    bool fooled_ = false;        // reading the shown shell of a disguise
+    bool never_reid_ = false;    // ... and won't see the rotation
+    Scalar move_time_ = -1;      // when a pre-snap deep defender had moved 3 yd (the rotation)
+    bool man_read_ = false;      // his man/zone read
+    bool mz_done_ = false;
+    int step_ = 0;               // current step
+    int steps_used_ = 0;
+    Scalar step_start_ = 0;      // the step starts (after the switch)
+    Scalar step_noise_ = 0;      // his misjudgement of windows on this step (m)
+    Scalar set_delay_ = 0;       // re-scored the side late in the drop
+    bool sticks_defer_ = false;  // 3rd / 4th down: he looks past short steps early
+    std::array<int, 2> cb1_{-1, -1}; // the defender over #1, left and right, at the snap
+    std::array<Vec2, 7> snap_def_{}; // defenders' pre-snap spots
     Scalar read_noise_ = 0;    // his misjudgement of the current read's window (m)
     Scalar hole_y_ = 0;        // runs: the hole the back has chosen (m)
     bool hole_read_ = false;

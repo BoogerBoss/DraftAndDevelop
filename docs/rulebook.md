@@ -369,7 +369,8 @@ R (zone defender rules: eye rules), numbers T.
 - **AI QB:**
   - **On his drop:** he holds the middle (a look-off) with chance 20% + 60% x decisions;
     otherwise he stares at his first read.
-  - **Reading:** his eyes go to whoever he's reading.
+  - **Reading:** his eyes go to the step's primary receiver (the high route of a high-low, the
+    outside route of an out-in: that's what pulls the key), then to whoever the key picks.
 - **Human QB** (Rob's call, 2026-11-17: steering the eyes live is too fiddly):
   - Picks before the snap where his eyes start: left, middle or right (`PassSetup::eyes`).
     That's a spot 15 deep, at 14 left, the middle or 14 right.
@@ -438,17 +439,20 @@ sideline. The back's depths count from the line.
 | Flat | (1, 4) → (3, 12) → (4, 25) |
 | Drag | (3, -1) → (6, -20) → (6, -35) |
 | Shallow | (2, -1) → (5, -20) → (5, -35): a yard under the drag (the mesh) |
+| Deep dig | (15, 0) → (15, -14) → (15, -30): Dagger's dig, under the seam (R: 12 6.8) |
 
 Routes stay 3 m inside the sidelines and short of the end line.
 
-| Concept | A | B | X | Y | RB | Read order | Reads from |
+| Concept | A | B | X | Y | RB | Classic read order | Reads from |
 |---|---|---|---|---|---|---|---|
 | Four verticals | go | seam | seam | go | flat | B X A Y RB | 1.5 s |
 | Slant-flat | slant | flat | flat | slant | hitch | A Y B X RB | 0.9 |
 | Smash | hitch | corner | corner | hitch | flat | B X A Y RB | 1.3 |
-| Dagger | dig | seam | drag | curl | flat | A B Y X RB | 1.6 |
+| Dagger | deep dig | seam | drag | curl | flat | A B Y X RB | 1.6 |
 | Curl-flat | curl | flat | flat | curl | drag | A Y B X RB | 1.2 |
 | Mesh | post | drag | shallow | corner | flat | B X Y A RB | 1.2 |
+
+The read engine's steps per concept are in section 14.
 
 - **Route running:** the speed a receiver carries into a break depends on how sharp the turn is
   and his route running: 0.25 + 0.75 x cos(turn) + 0.25 x route, times his top speed. He brakes
@@ -476,35 +480,120 @@ Routes stay 3 m inside the sidelines and short of the end line.
 
 ## 14. Offense: the quarterback (AI)
 
-`PassPlay::qb_ai` (passplay.cpp). T throughout.
+R: docs/research/football-philosophy/12-deep-qb-reads.md (sections 2, 5, 6, 7.4, 8); numbers est.
+there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai` (passplay.cpp).
+Until the QB's mental ratings are split (12 9), pre-snap, recognition, progressions and decisions
+are all his **decisions** rating (r below = decisions / 100).
+
 - **Drop:** to 7 yd behind the line. Behind a line he slides away from rushers within 4 m
-  (after 0.6 s), up to 1.5 m, staying within 3 m of the middle and 4-9 yd deep. In 7-on-7 he
-  reads from 0.9 s.
-- **Judging windows:** his read of a window is never exact. Each read carries its own error,
-  rolled when he comes to it: a normal spread of 0.5 + 0.8 x (1 - decisions) m, centred half a
-  spread on the cautious side. Misjudging changes who he throws to without making him braver.
-  Against Cover 1 the most-targeted receiver gets about 63% of a concept's throws.
-- **Opening side:** when his drop ends he starts on his second read if it looks clearly more
-  open (by more than 1 m, judged with 1.4 x that error) than his first, and in any case about a
-  quarter of the time (he liked that side before the snap).
-- **Window:** a receiver's separation from the nearest defender (where he will be in 0.3 s),
-  minus 1.8 m per second the ball would be in the air (distance / 20 m/s).
-- **Throw rule:** he throws to the current read if that receiver is out of his break and his
-  window is at least the bar.
-  - **Bar behind a line:** 2.8 m - 0.9 per second since the read started, between 0.9 and 2.8.
-  - **Bar in 7-on-7:** 2.2 m - 0.25 per s after 0.9 s, between 1.2 and 2.2.
-  - **Decision-makers:** both bars are lower by 0.6 x (1 - decisions).
-  - **The sticks:** on 3rd and 4th down with 3 or more to go, a read whose catch point would be
-    more than a yard short of the line to gain needs a window 1 m bigger until 1.2 s into his
-    reads. It's his checkdown, taken late.
-- **Time per read:** (0.55 - 0.25 x decisions) s behind a line; (0.45 - 0.25 x decisions) in
-  7-on-7. A back who stayed in to block is skipped.
-- **Pressure** (an unblocked rusher within 2 yd): he throws to his best window if it is over
-  0.9 + 0.6 x decisions m. Otherwise, with a rusher within 1.6 m, he throws it away with chance
-  0.5 x decisions per tick.
-- **Hot:** section 10.
+  (after 0.6 s), up to 1.5 m, staying within 3 m of the middle and 4-9 yd deep. He starts reading
+  when the drop ends (the concept's "reads from", section 13); in 7-on-7 at 0.9 s.
+
+### Before the snap: the shell, the side, the first read
+
+- **The shell** (12 2.2), from where the back seven stand at the snap: nobody 10.5 yd or deeper =
+  **zero**; two deep, one 4+ yd left of the middle and one 4+ yd right = **two-high**; otherwise
+  **one-high**. Honest looks always read right (Cover 2, Tampa 2, quarters, palms, 2-Man two-high;
+  Cover 1, Cover 3, 3 Match, fire zone one-high; Cover 0 zero).
+- **Disguise** (12 2.3): a single-high call shown two-high (section 3, 30% of single-high calls)
+  fools him unless he spots it, chance 0.05 + 0.40 x r (disguise quality fixed at average until the
+  coordinator has a dial): 0.17 at 30, 0.37 at 80, 0.45 at 99.
+- **The side** (12 2.6): symmetric concepts start on the side that scores higher:
+  - -1 per underneath defender (under 10 yd deep) more than 4 yd to that side;
+  - one-high: +0.8 if the post safety is shaded 2+ yd the other way; +0.4 if the rotated-down
+    safety (7-10.5 yd deep) is on the other side;
+  - +0.6 x the concept's preference: Smash - two-high, the narrower half safety; one-high, a
+    corner off more than 6 yd. Curl-flat - two-high, -1 against a hard-flat corner (5.5 yd or
+    shallower). Four verticals - one-high, away from the post's shade; two-high, the wider half
+    safety;
+  - plus noise, normal with spread 0.2 + 0.6 x (1 - r). Ties go left.
+  - Dagger is designed to the left, Mesh to the right (the corner side). No flips yet.
+- **The first read** is the first step's primary receiver (below). The play art shows it: the debug
+  view's "Read:" line and the pre-snap HUD in Unreal (concept, side, read, first read, the shell he
+  sees).
+- **3rd and 4th down** with 3+ to go: with chance 0.35 + 0.45 x r he looks past short routes early
+  (below).
+
+### After the snap: keys, steps, the window
+
+- **He sees defenders a moment late:** 2 + 8 x (1 - r) ticks (12 5.1).
+- **Man or zone** (12 3.2): at 0.5 + 0.3 x (1 - r) s he decides (Cover 1, 2-Man, Cover 0 are man),
+  wrong with chance 0.20 - 0.15 x r. Until then he guesses man only against a zero shell. Mesh
+  reads different steps against each.
+- **Re-identifying a disguise** (12 2.8): once a pre-snap deep defender has moved 3 yd, he sees
+  the real shell 0.15 + 0.35 x (1 - r) s later (never, with chance 0.10 x (1 - r)). Still in his
+  drop: he re-picks the side and loses 0.1 s. Mid-read: the current step restarts after a switch.
+- **Keys** (12 5.2), by where defenders stand (he can't see jobs), skipping anyone rushing (past
+  the line): **flat** = the underneath defender nearest (4, 15 yd to the step's side); **curl**
+  nearest (9, 13); **hook** nearest (8, 5); **Mike** nearest (8, 0) - nobody within 10 yd of the
+  spot means the key is gone; **post** = the deepest within 8 yd of the middle and 12+ deep;
+  **half safety** = the deepest on that side, 10+ deep; **#1's man** = the defender nearest #1 at
+  the snap.
+- **Steps** run in order. Each has the earliest time each of its receivers can be thrown, a commit
+  time (no answer from the key by then: the step's default, if it has one) and a close time. A step
+  lasts at least 0.55 - 0.25 x r s; moving to the next costs 0.30 - 0.15 x r s. He uses at most
+  2 + round(2 x r) steps (4 at 75+), then only his checkdown. A step with no answer and no default
+  after its commit time passes at once.
+- **Step types** (12 5.3-5.8):
+  - **High-low** (one key, a high route and a low route): depth = (key's depth - low catch depth)
+    / (high - low). **Sinks** (depth 0.55+, or dropping faster than 1.5 m/s, or within 3 yd of the
+    high route's catch): throw low. **Squats** (depth 0.30 or less, not dropping faster than
+    0.5 m/s, within 4 yd of the low route): throw high. On the curl key, **widening** with the flat
+    (moving out faster than 1 m/s, or 2+ yd outside the curl) also means the curl. Key gone: high.
+  - **Out-in** (one key, an outside and an inside route): unless the key **widens** (past 55% of
+    the way from the inside route's catch to the outside one's, or moving out faster than 1 m/s),
+    the outside route; if he widens, the inside one. Against man: the better window.
+  - **Vertical** (two seams): against man or zero, the better window. One-high: if the post leans
+    2+ yd or moves 1+ m/s, the seam away from him; if he's held in the middle, a seam nobody
+    underneath is carrying (within 3 yd across, not 2+ yd under him). Two-high: a seam on the side
+    of a wide half safety (9+ yd from the middle) with nobody within 3 yd over the top and nobody
+    within 2 yd of him (the Tampa Mike carrying it).
+  - **Seam** (one vertical, from 10 yd): two-high, nobody under him (the hook within 3 yd) or over
+    the top (within 4 yd, or anyone within 2); one-high, the post shaded 3+ yd the other way or
+    moving away 1+ m/s; man / zero, yes.
+  - **Lane dig** (Dagger): the hook carried the seam (11+ yd deep, or within 3 yd of the seam past
+    10), or nobody is in the lane where the dig will be caught (a second's run across): no
+    defender 10+ deep within 3 yd of that spot, or within 5 and not 2+ yd over the top of it.
+  - **Go routes:** man / zero, the better window; one-high, the go whose corner is trailing (1+ yd
+    under him); two-high, the hole shot only if that half safety is inside the hash (3.1 yd of the
+    middle).
+  - **Iso:** the better window of two. **Progression:** one receiver.
+- **The concepts' steps** (slots: #1 / #2 on the read's side, #2 / #1 away, the back; times in
+  s from the snap):
+
+  | Concept | Steps | Checkdown |
+  |---|---|---|
+  | Four verticals | vertical on the post / halves: the two seams (1.7-2.3); go routes (2.2, commit 2.3, close 2.7) | RB from 2.5 |
+  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.55-1.15); the same away (1.15-1.5) | RB from 1.3 |
+  | Smash | high-low on the flat key: #2 corner (from 1.75) / #1 hitch (from 1.05), hitch by default at 1.5, close 2.4; the other hitch (1.6-2.0) | RB from 2.0 |
+  | Dagger | seam (1.6-2.0); lane dig: the deep dig (1.9-2.9, T: the research's 2.6 needs throws before the break); Y curl (2.4-3.1) | RB, then X drag, from 2.4 |
+  | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
+  | Mesh vs zone | high-low on the flat key: Y corner / RB flat (1.8-2.3); iso: the crossers (1.6-2.4); seam: A post (2.0-2.8) | RB from 2.2 |
+  | Mesh vs man | iso: the crossers (1.4-1.9); progression: Y corner (1.9-2.4) | RB from 2.2 |
+
+- **The window decides whether now** (12 7.4): a receiver out of his break is thrown to when his
+  window (his separation where he'll be in 0.3 s, minus 1.8 m per second the ball is in the air at
+  20 m/s) plus his judging error is at least the bar: **1.2 m** under 10 yd of air, **1.4 m** 10-19,
+  **1.6 m** 20+, 0.3 m lower with a rusher within 2 yd. The judging error is rolled per step:
+  normal, spread 0.5 + 0.8 x (1 - r), centred half a spread on the cautious side. A veto keeps the
+  step alive until it closes.
+- **The checkdown** (12 5.10) isn't eligible until 1.1 s after the drop ends (0.9 + 0.4 x a throws-
+  deep tendency of 0.5) and its own "from" time, unless his steps are done. Then he takes it if its
+  window passes the bar.
+- **3rd and 4th down** (12 8.2): if he's looking past short routes, for 0.6 s after the drop a catch
+  more than a yard short of the line to gain gives way to the step's other route if that one gets
+  there; otherwise the short one needs a 1 m bigger window.
+- **Pressure** (an unblocked rusher within 2 yd): the step's receiver if his window passes;
+  otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 m, he
+  throws it away with chance 0.5 x r per tick.
+- **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
+  1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
+  downfield), with chance 0.15 + 0.25 x r per tick.
 - **Clock:** 0.35 s before the pass clock ends he throws to the best separation over 1 m, or
   throws it away. The pass clock is 4 s in 7-on-7 and 8 s behind a line.
+
+### Throwing (both QBs)
+
 - **Release:** the throw takes 15 ticks (0.25 s) from deciding to the ball coming out.
 - **Scramble:** a QB who carries the ball more than half a yard past the line of scrimmage
   without throwing becomes a ball carrier: the blocks let go, every defender sees it at once,
@@ -523,6 +612,48 @@ Routes stay 3 m inside the sidelines and short of the end line.
   - **Pressure:** x1.6 with a rusher within 2.5 m.
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
 - **Arm:** ball speed 16 + 10 x arm m/s.
+
+### The classic QB (`PassSetup::classic_qb`, tuner `--classic`)
+
+The QB before the read engine, kept for A/B tuning. T throughout.
+- **Opening side:** when his drop ends he starts on his second read if it looks clearly more
+  open (by more than 1 m, judged with 1.4 x his judging error) than his first, and in any case
+  about a quarter of the time.
+- **Throw rule:** he reads the concept's fixed read order (section 13), (0.55 - 0.25 x r) s per
+  read behind a line ((0.45 - 0.25 x r) in 7-on-7), and throws to the current read once he's out
+  of his break and his window plus his judging error is at least the bar:
+  - behind a line 2.8 m - 0.9 per second since the read started, between 0.9 and 2.8;
+  - in 7-on-7 2.2 m - 0.25 per s after 0.9 s, between 1.2 and 2.2;
+  - both lower by 0.6 x (1 - r).
+  - **The sticks:** on 3rd and 4th down with 3 or more to go, a read whose catch point would be
+    more than a yard short of the line to gain needs a window 1 m bigger until 1.2 s into his
+    reads.
+- **Pressure, hot, clock:** as above, but the hot throw can go to anyone.
+
+### How it plays (11-on-11 tuner, 200 reps x concept x coverage; docs/tuning-eleven.txt)
+
+| | Read engine | Classic |
+|---|---|---|
+| Completion / yards per attempt (all calls) | 62% / 7.4 | 62% / 7.8 |
+| On the NFL coverage mix | 62% / 6.9 | 64% / 7.5 |
+| Sacks / pressure | 7.5% / 30% | 6.1% / 29% |
+| Time to throw | 2.14 s | 2.19 s |
+| Dagger: completion, air yards per catch | 64%, 8.5 | 58%, 7.4 |
+| Mesh: completion, air yards per catch | 61%, 3.5 | 78%, 3.9 |
+| Throws on the 1st step / checkdowns | 84% of reads / 22% | (read order: 14% 1st read) |
+
+- Disguise: fooled on 8% of snaps. On disguised snaps, fooled vs saw through it: 7.5 vs 7.8 yards
+  per attempt, but no time-to-throw cost yet (2.03 vs 2.02 s; the research expects +0.1-0.2 s).
+
+- Full games (200 AI-vs-AI, docs/tuning-game.txt): 19.8 points per team (was 22.4), 6.6 yards per
+  attempt (7.5), 3rd down 42% (46%), overtime in 9% of games (1.5%). The classic QB's best plays were holes in the coverage (Mesh vs quarters 14.9 yards
+  per dropback, Dagger vs palms 13.3) that the reads don't throw into; the plays that should beat
+  those coverages (crossers sitting in zones, the corner route flattening, throws before the break)
+  come with drops and route conversions (Phase A5).
+- Known gaps (Phase A5): time to throw (NFL 2.8 s) is still short; Mesh's air yards haven't risen
+  (the crossers don't sit yet); the 15-yd dig breaks about 2.7 s, so Dagger mostly ends at the
+  seam or the checkdown; Smash's corner runs to 28 yd, so against Cover 2 the half safety is
+  usually there; curls against Cover 3 are walled by the hook (37-48% complete).
 
 ## 15. The catch
 
@@ -814,6 +945,12 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - More formations and personnel (tight ends, two backs).
   - Motion.
   - Play-action, screens, sight adjustments beyond the hot throw.
+  - The QB read engine (section 14) still lacks: drops and timing by concept, throws before the
+    break (anticipation), route conversions (sit in zone windows, corner flatten / push, seam read,
+    routes to the sticks), flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
+    throwaways and sack avoidance, the split QB ratings, the new concepts (stick, snag, spacing,
+    flood, levels, mills, drive, shallow, Y-option, switch), and a designated hot by protection
+    count (Phase A5-A6 and 12 11).
   - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
     and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
   - Runs are stuffed (no gain or a loss) about 7% of the time (NFL 15-20%). Main cause found: yards

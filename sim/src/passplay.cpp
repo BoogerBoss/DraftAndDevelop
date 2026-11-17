@@ -45,6 +45,7 @@ std::vector<Vec2> route_shape(Route r)
     case Route::Seam: return {{40, -1.5}};
     case Route::Drag: return {{3, -1}, {6, -20}, {6, -35}};
     case Route::Shallow: return {{2, -1}, {5, -20}, {5, -35}}; // a yard under the drag: they nearly slap hands (the mesh)
+    case Route::DeepDig: return {{15, 0}, {15, -14}, {15, -30}}; // Dagger's dig, under the seam (12 6.8)
     }
     return {{10, 0}};
 }
@@ -82,7 +83,7 @@ BodyParams qb_params(const QbRatings& r)
 
 const char* to_string(Route r)
 {
-    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow"};
+    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig"};
     return names[static_cast<int>(r)];
 }
 
@@ -125,6 +126,7 @@ const char* to_string(ThrowReason r)
     case ThrowReason::Hot: return "hot";
     case ThrowReason::Pressure: return "pressure";
     case ThrowReason::Clock: return "clock";
+    case ThrowReason::Checkdown: return "checkdown";
     }
     return "?";
 }
@@ -156,14 +158,81 @@ const char* to_string(PassOutcome o)
 const std::vector<PassConcept>& playbook()
 {
     using R = Route;
-    static const std::vector<PassConcept> book = {
-        {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Flat}, {1, 2, 0, 3, 4}, 1.5},
-        {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
-        {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Flat}, {1, 2, 0, 3, 4}, 1.3},
-        {"Dagger", {R::Dig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}, 1.6},
-        {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
-        {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}, 1.2},
+    using T = ReadType;
+    using K = ReadKey;
+    // One read step: type, key, receivers a / b (slots: 0 #1 on the read's side, 1 #2 there, 2 #2
+    // away, 3 #1 away, 4 the back), earliest throw to a / b, commit (take the default), close (s).
+    auto st = [](T type, K key, int a, int b, Scalar open_a, Scalar open_b, Scalar commit, Scalar close, int def = -1, int key_side = 1,
+                 int branch = 3) {
+        ReadStep s;
+        s.type = type;
+        s.key = key;
+        s.a = a;
+        s.b = b;
+        s.open_a = open_a;
+        s.open_b = open_b;
+        s.commit = commit;
+        s.close = close;
+        s.default_to = def;
+        s.key_side = key_side;
+        s.branch = branch;
+        return s;
     };
+    auto steps = [](PassConcept& c, std::initializer_list<ReadStep> l) {
+        c.step_count = 0;
+        for (const ReadStep& s : l) c.steps[std::size_t(c.step_count++)] = s;
+    };
+    static const std::vector<PassConcept> book = [&] {
+        std::vector<PassConcept> b = {
+            {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Flat}, {1, 2, 0, 3, 4}, 1.5},
+            {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
+            {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Flat}, {1, 2, 0, 3, 4}, 1.3},
+            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}, 1.6},
+            {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
+            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}, 1.2},
+        };
+        // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
+        b[0].pref = SidePref::Verticals;
+        steps(b[0], {st(T::Vertical, K::Post, 1, 2, 1.7, 1.7, 9, 2.3), st(T::GoRoute, K::None, 0, 3, 2.2, 2.2, 2.3, 2.7)});
+        b[0].checkdown = {4, -1};
+        b[0].checkdown_from = 2.5;
+        b[0].read_text = "seams off the safeties, then the go routes";
+        // Slant-flat: out-in on the flat defender, then the other side.
+        steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.55, 0.55, 9, 1.15), st(T::OutIn, K::Flat, 2, 3, 1.15, 1.15, 9, 1.5, -1, -1)});
+        b[1].checkdown = {4, -1};
+        b[1].checkdown_from = 1.3;
+        b[1].read_text = "flat or slant off the flat defender";
+        // Smash: high-low the flat defender (corner over hitch), then the other hitch.
+        b[2].pref = SidePref::Smash;
+        steps(b[2], {st(T::HighLow, K::Flat, 1, 0, 1.75, 1.05, 1.5, 2.4, 0), st(T::Progression, K::None, 3, -1, 1.6, 1.6, 9, 2.0)});
+        b[2].checkdown = {4, -1};
+        b[2].checkdown_from = 2.0;
+        b[2].read_text = "corner or hitch off the flat defender";
+        // Dagger (designed left): the seam, then the deep dig off the hook, then the curl.
+        b[3].side = 1;
+        // (The dig's step stays open to 2.9 s, not the research's 2.6: without anticipation, A5, he
+        // can't throw it before the break at 15 yards, about 2.4 s.)
+        steps(b[3], {st(T::Seam, K::None, 1, -1, 1.6, 1.6, 9, 2.0), st(T::LaneDig, K::Hook, 0, 1, 1.9, 1.9, 9, 2.9),
+                     st(T::Progression, K::None, 3, -1, 2.4, 2.4, 9, 3.1)});
+        b[3].checkdown = {4, 2};
+        b[3].checkdown_from = 2.4;
+        b[3].read_text = "seam, then the deep dig off the hook, then the curl";
+        // Curl-flat: high-low the curl defender, then the other side.
+        b[4].pref = SidePref::CurlFlat;
+        steps(b[4], {st(T::HighLow, K::Curl, 0, 1, 1.6, 1.0, 2.2, 2.5, 1), st(T::HighLow, K::Curl, 3, 2, 1.6, 1.0, 2.4, 2.7, 2, -1)});
+        b[4].checkdown = {4, -1};
+        b[4].read_text = "curl or flat off the curl defender";
+        // Mesh (designed to the corner side, right): vs zone corner-flat, then the crossers
+        // sitting, then the post; vs man the crossers out of the mesh, then the corner.
+        b[5].side = -1;
+        steps(b[5], {st(T::HighLow, K::Flat, 0, 4, 1.8, 1.8, 9, 2.3, -1, 1, 1), st(T::Iso, K::None, 1, 2, 1.4, 1.4, 9, 1.9, -1, 1, 2),
+                     st(T::Iso, K::None, 1, 2, 1.6, 1.6, 9, 2.4, -1, 1, 1), st(T::Progression, K::None, 0, -1, 1.9, 1.9, 9, 2.4, -1, 1, 2),
+                     st(T::Seam, K::None, 3, -1, 2.0, 2.0, 9, 2.8, -1, 1, 1)});
+        b[5].checkdown = {4, -1};
+        b[5].checkdown_from = 2.2;
+        b[5].read_text = "vs man the crossers; vs zone corner-flat, then the crossers";
+        return b;
+    }();
     return book;
 }
 
@@ -324,6 +393,9 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             if (b.side == Side::Defense && b.pos.x <= yards(7) && abs(b.pos.y) <= yards(5.1)) ++report_.box_count;
         }
     }
+
+    // The read engine's pre-snap read (shell, side, first read).
+    if (setup.run < 0 && !setup.classic_qb) presnap_read();
 
     ball_.state = BallState::Held;
     ball_.holder = qb_;
@@ -530,7 +602,7 @@ void PassPlay::step(const Input* human)
     after_step();
 }
 
-Input PassPlay::qb_ai()
+Input PassPlay::pocket_move()
 {
     const Body& q = w_.body(qb_);
     const Scalar t = w_.time();
@@ -548,7 +620,15 @@ Input PassPlay::qb_ai()
         drop.y = clamp(drop.y, Scalar(-3), Scalar(3));
         drop.x = clamp(drop.x, -yards(9), -yards(4));
     }
-    const Input move = Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 ? kButtonSprint : kButtonNone);
+    return Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 ? kButtonSprint : kButtonNone);
+}
+
+Input PassPlay::qb_ai()
+{
+    if (!setup_.classic_qb) return read_qb_ai();
+    const Body& q = w_.body(qb_);
+    const Scalar t = w_.time();
+    const Input move = pocket_move();
     // Behind a line the drop matches the concept (three-step quick game to five-step); 7-on-7
     // works the quick game.
     const Scalar read_at = setup_.full_line ? pass_concept().read_at : Scalar(0.9);
@@ -1786,6 +1866,12 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(throw_tick_ + 1));
     h.add_u32(static_cast<std::uint32_t>(read_index_));
     h.add_u8(read_opened_ ? 1 : 0);
+    h.add_u8(static_cast<std::uint8_t>(shell_read_));
+    h.add_u8(static_cast<std::uint8_t>(read_side_ + 1));
+    h.add_u8(static_cast<std::uint8_t>(step_));
+    h.add_u8(static_cast<std::uint8_t>(steps_used_));
+    h.add_u8(man_read_ ? 1 : 0);
+    h.add_u8(fooled_ ? 1 : 0);
     h.add(read_noise_);
     h.add(hole_y_);
     for (int u : walled_until_) h.add_u32(static_cast<std::uint32_t>(u));

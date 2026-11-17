@@ -1,0 +1,647 @@
+// The quarterback's read engine (docs/research/football-philosophy/12-deep-qb-reads.md, build step 1).
+//
+// Before the snap he reads the shell (two-high, one-high, zero) off the safeties' spots - a
+// disguise can fool him - and picks the side his read starts on from the look. After the snap
+// each concept's read is a list of steps: a key defender (picked by where he stands, not by his
+// job) tells him which of two routes to throw (high-low, out-in, the seams against the safeties),
+// and the window decides whether now (the veto). The checkdown waits its turn. A rotation he
+// missed before the snap is caught a little later and costs him time.
+//
+// The classic QB (fixed progression, falling window bar) stays behind PassSetup::classic_qb.
+
+#include "footballsim/passplay.h"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+
+namespace fsim {
+
+namespace {
+
+Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
+Scalar sgn(Scalar v) { return v >= 0 ? Scalar(1) : Scalar(-1); }
+constexpr const char* kSlotName[5] = {"A", "B", "X", "Y", "RB"};
+
+Shell played_shell(Coverage c)
+{
+    switch (c) {
+    case Coverage::Cover2:
+    case Coverage::Tampa2:
+    case Coverage::Cover4:
+    case Coverage::Palms:
+    case Coverage::Man2: return Shell::Open;
+    case Coverage::Cover0: return Shell::Zero;
+    default: return Shell::Closed;
+    }
+}
+
+bool man_call(Coverage c) { return c == Coverage::Cover1 || c == Coverage::Man2 || c == Coverage::Cover0; }
+
+} // namespace
+
+const char* to_string(Shell s)
+{
+    switch (s) {
+    case Shell::Closed: return "one-high";
+    case Shell::Open: return "two-high";
+    case Shell::Zero: return "zero";
+    }
+    return "?";
+}
+
+// Slot (relative to the read's side) -> receiver index.
+int PassPlay::read_receiver(int slot) const
+{
+    if (slot < 0) return -1;
+    if (slot == 4 || read_side_ > 0) return slot;
+    return 3 - slot;
+}
+
+// Where a route is caught: its break (first turn), or 15 yards up a vertical; never deeper than
+// 18 yards past the line.
+Vec2 PassPlay::catch_spot(int i) const
+{
+    const auto& path = paths_[std::size_t(i)];
+    const Vec2 st = start_[std::size_t(i)];
+    Vec2 p = path.size() >= 2 ? path[1] : st + normalized_or(path[0] - st, {1, 0}) * yards(15);
+    p.x = min(p.x, yards(18));
+    return p;
+}
+
+// The key defender for a step, as he sees him (12 5.2). Underneath keys are the defender nearest a
+// spot (no one within 10 yards of it: vacated); Post is the deepest near the middle; SafetyS the
+// deepest on the side. Rushers (past the line) don't count.
+int PassPlay::read_key(ReadKey k, int side, int lag) const
+{
+    if (k == ReadKey::None) return -1;
+    if (k == ReadKey::Cb1) return cb1_[side > 0 ? 0 : 1];
+    const Scalar S = static_cast<Scalar>(side);
+    Vec2 aim;
+    switch (k) {
+    case ReadKey::Flat: aim = Vec2{4, 15 * S} * kMetresPerYard; break;
+    case ReadKey::Curl: aim = Vec2{9, 13 * S} * kMetresPerYard; break;
+    case ReadKey::Hook: aim = Vec2{8, 5 * S} * kMetresPerYard; break;
+    case ReadKey::Mike: aim = Vec2{8, 0}; aim = aim * kMetresPerYard; break;
+    default: break;
+    }
+    int best = -1;
+    Scalar best_v = 1e9;
+    for (int i = 0; i < 7; ++i) {
+        const Vec2 p = seen(defenders_[std::size_t(i)], lag);
+        if (p.x < yards(1)) continue;
+        Scalar v = 0;
+        if (k == ReadKey::Post) {
+            if (p.x < yards(12) || abs(p.y) > yards(8)) continue;
+            v = -p.x;
+        } else if (k == ReadKey::SafetyS) {
+            if (p.x < yards(10) || p.y * S <= 0) continue;
+            v = -p.x;
+        } else {
+            if (p.x >= yards(10)) continue;
+            v = length(p - aim);
+            if (v > yards(10)) continue;
+        }
+        if (v < best_v) {
+            best_v = v;
+            best = i;
+        }
+    }
+    return best;
+}
+
+// Which receiver the step says, -1 = hold. trigger: the key decided it (not the default).
+int PassPlay::step_choice(const ReadStep& s, int lag, bool& trigger)
+{
+    trigger = false;
+    const Scalar t = w_.time();
+    const int a = read_receiver(s.a), b = read_receiver(s.b);
+    const int kside = read_side_ * s.key_side;
+    const Scalar S = static_cast<Scalar>(kside);
+    const int key = read_key(s.key, kside, lag);
+    auto better = [&](int x, int y) {
+        if (x < 0) return y;
+        if (y < 0) return x;
+        return window_of(x) >= window_of(y) ? x : y;
+    };
+    auto by_default = [&]() { return t >= s.commit ? read_receiver(s.default_to) : -1; };
+    auto pos = [&](int i) { return w_.body(receivers_[std::size_t(i)]).pos; };
+
+    switch (s.type) {
+    case ReadType::Progression: trigger = true; return a;
+    case ReadType::Iso: trigger = true; return better(a, b);
+
+    case ReadType::HighLow: {
+        // 12 5.3: s = where the key is between the low route's depth (0) and the high's (1).
+        if (key < 0) { trigger = true; return a; } // nobody there: throw high
+        const Vec2 K = seen(defenders_[std::size_t(key)], lag), Kv = seen_vel(defenders_[std::size_t(key)], lag);
+        const Vec2 H = catch_spot(a), L = catch_spot(b);
+        const Scalar depth = (K.x - L.x) / max(yards(1), H.x - L.x);
+        const bool sink = depth >= Scalar(0.55) || Kv.x > Scalar(1.5) || length(K - H) <= yards(3);
+        const bool squat = depth <= Scalar(0.30) && Kv.x <= Scalar(0.5) && min(length(K - L), length(K - pos(b))) <= yards(4);
+        // The curl defender widening with the flat (moving out, or already outside the curl)
+        // leaves the curl (12 6.7).
+        const bool widen = s.key == ReadKey::Curl && (Kv.y * S > Scalar(1.0) || (K.y - H.y) * S > yards(2));
+        if (widen) { trigger = true; return a; }
+        if (sink) { trigger = true; return b; }
+        if (squat) { trigger = true; return a; }
+        return by_default();
+    }
+
+    case ReadType::OutIn: {
+        // 12 5.5: out-in - unless the key widens, the outside route; if he widens, the inside one.
+        // Against man: the better of the two.
+        if (man_read_) { trigger = true; return better(a, b); }
+        if (key < 0) { trigger = true; return a; }
+        const Vec2 K = seen(defenders_[std::size_t(key)], lag), Kv = seen_vel(defenders_[std::size_t(key)], lag);
+        const Vec2 O = catch_spot(a), I = catch_spot(b);
+        const Scalar u = (K.y * S - I.y * S) / max(yards(1), (O.y - I.y) * S);
+        const bool widen = u >= Scalar(0.55) || Kv.y * S > Scalar(1.0);
+        trigger = true;
+        return widen ? b : a;
+    }
+
+    case ReadType::Vertical: {
+        // 12 5.8: two seams against the safeties.
+        if (shell_read_ == Shell::Zero || man_read_) { trigger = true; return better(a, b); }
+        const Vec2 pa = pos(a), pb = pos(b);
+        if (shell_read_ == Shell::Closed) {
+            const int p = read_key(ReadKey::Post, 1, lag);
+            if (p < 0) { trigger = true; return better(a, b); }
+            const Vec2 P = seen(defenders_[std::size_t(p)], lag), Pv = seen_vel(defenders_[std::size_t(p)], lag);
+            const Scalar dy = P.y - (pa.y + pb.y) / 2;
+            if (abs(dy) >= yards(2) || abs(Pv.y) >= 1) {
+                // He leans or moves: the seam on the other side.
+                const Scalar lean = abs(dy) >= yards(2) ? sgn(dy) : sgn(Pv.y);
+                trigger = true;
+                return (pa.y - pb.y) * lean < 0 ? a : b;
+            }
+            // Held in the middle by the eyes: the seam nobody underneath is carrying.
+            int pick = -1;
+            for (int rcv : {a, b}) {
+                const Vec2 rp = pos(rcv);
+                bool carried = false;
+                for (int d = 0; d < 7; ++d) {
+                    if (d == p) continue;
+                    const Vec2 q = seen(defenders_[std::size_t(d)], lag);
+                    if (q.x >= yards(1) && abs(q.y - rp.y) <= yards(3) && q.x > rp.x - yards(2) && q.x < rp.x + yards(4)) carried = true;
+                }
+                if (!carried) pick = better(pick, rcv);
+            }
+            if (pick >= 0) trigger = true;
+            return pick >= 0 ? pick : by_default();
+        }
+        // Two-high: the seam on the side of the wider half safety, with nobody over the top.
+        int pick = -1;
+        for (int rcv : {a, b}) {
+            const Vec2 rp = pos(rcv);
+            const int sf = read_key(ReadKey::SafetyS, rp.y >= 0 ? 1 : -1, lag);
+            const bool wide = sf < 0 || abs(seen(defenders_[std::size_t(sf)], lag).y) >= yards(9);
+            bool over = false;
+            for (int d = 0; d < 7; ++d) {
+                const Vec2 q = seen(defenders_[std::size_t(d)], lag);
+                if (q.x >= rp.x && length(q - rp) <= yards(3)) over = true;
+                if (length(q - rp) <= yards(2)) over = true; // carried (the Tampa Mike running the seam)
+            }
+            if (wide && !over) pick = better(pick, rcv);
+        }
+        if (pick >= 0) trigger = true;
+        return pick >= 0 ? pick : by_default();
+    }
+
+    case ReadType::Seam: {
+        // 12 6.8 step 1: one vertical. Two-high: nobody under him (the hook) and nobody over the
+        // top. One-high: the post safety is shaded or moving away from him.
+        if (shell_read_ == Shell::Zero || man_read_) { trigger = true; return a; }
+        const Vec2 rp = pos(a);
+        if (rp.x < yards(10)) return -1; // not up the field yet
+        if (shell_read_ == Shell::Open) {
+            bool under = false, over = false;
+            const int h = read_key(ReadKey::Hook, rp.y >= 0 ? 1 : -1, lag);
+            if (h >= 0) {
+                const Vec2 q = seen(defenders_[std::size_t(h)], lag);
+                under = length(q - rp) <= yards(3) && q.x < rp.x;
+            }
+            for (int d = 0; d < 7; ++d) {
+                const Vec2 q = seen(defenders_[std::size_t(d)], lag);
+                if (q.x >= rp.x && length(q - rp) <= yards(4)) over = true;
+                if (length(q - rp) <= yards(2)) over = true; // carried
+            }
+            if (!under && !over) { trigger = true; return a; }
+            return by_default();
+        }
+        const int p = read_key(ReadKey::Post, 1, lag);
+        if (p < 0) { trigger = true; return a; }
+        const Vec2 P = seen(defenders_[std::size_t(p)], lag), Pv = seen_vel(defenders_[std::size_t(p)], lag);
+        const Scalar my_side = sgn(rp.y);
+        if (P.y * my_side <= -yards(3) || Pv.y * my_side <= -1) { trigger = true; return a; }
+        return by_default();
+    }
+
+    case ReadType::GoRoute: {
+        // 12 6.15 step 2: vs man / zero the better go; one-high the go whose corner is trailing
+        // (a yard or more under him); two-high the hole shot only if that half safety is inside
+        // the hash (3 yards of the middle).
+        if (shell_read_ == Shell::Zero || man_read_) { trigger = true; return better(a, b); }
+        int pick = -1;
+        for (int rcv : {a, b}) {
+            const Vec2 rp = pos(rcv);
+            const int side = rp.y >= 0 ? 1 : -1;
+            bool ok = false;
+            if (shell_read_ == Shell::Closed) {
+                const int cb = cb1_[side > 0 ? 0 : 1];
+                ok = cb >= 0 && seen(defenders_[std::size_t(cb)], lag).x < rp.x - yards(1);
+            } else {
+                const int sf = read_key(ReadKey::SafetyS, side, lag);
+                ok = sf < 0 || abs(seen(defenders_[std::size_t(sf)], lag).y) < yards(3.1);
+            }
+            if (ok) pick = better(pick, rcv);
+        }
+        if (pick >= 0) trigger = true;
+        return pick >= 0 ? pick : by_default();
+    }
+
+    case ReadType::LaneDig: {
+        // 12 6.8 step 2: the hook carried the seam, or nobody sits in the dig's lane (11-17 yards).
+        const Vec2 sp = pos(b);
+        bool carried = key < 0;
+        if (key >= 0) {
+            const Vec2 q = seen(defenders_[std::size_t(key)], lag);
+            carried = q.x >= yards(11) || (length(q - sp) <= yards(3) && sp.x > yards(10));
+        }
+        // The lane is where the dig will be caught (a second's run across the field), not where it
+        // breaks: a defender within 3 yards of that spot, or within 5 and not 2 yards over the top
+        // of it, sits in it.
+        const Vec2 catch_at = predict_route(a, Scalar(0.25) + throw_distance(a) / 20);
+        bool lane_empty = true;
+        for (int d = 0; d < 7; ++d) {
+            if (carried && d == key) continue;
+            const Vec2 q = seen(defenders_[std::size_t(d)], lag);
+            const Scalar dd = length(q - catch_at);
+            if (q.x >= yards(10) && (dd <= yards(3) || (dd <= yards(5) && q.x < catch_at.x + yards(2)))) lane_empty = false;
+        }
+        if (lane_empty) { trigger = true; return a; }
+        return by_default();
+    }
+    }
+    return -1;
+}
+
+// The window decides whether now (12 7.4): his judgement of the window against a bar by air
+// distance - 1.2 m short (under 10 yards), 1.4 m intermediate, 1.6 m deep - lowered 0.3 m with a
+// rusher on him.
+// The window decides whether now (12 7.4): his judgement of the window against a bar by air
+// distance - 1.2 m short (under 10 yards), 1.4 m intermediate, 1.6 m deep - lowered 0.3 m with a
+// rusher on him.
+bool PassPlay::read_veto(int i, Scalar extra)
+{
+    if (i < 0 || (i == 4 && back_blocking_) || !route_ready(i)) return false;
+    const Scalar air = throw_distance(i) / kMetresPerYard;
+    Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : Scalar(1.6);
+    if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
+    return window_of(i) + step_noise_ >= bar + extra;
+}
+
+void PassPlay::start_step(Scalar at)
+{
+    step_start_ = at;
+    // His judging error for this step (12 7.4): N(-0.5 s, s), s = 0.5 + 0.8 x (1 - decisions).
+    const Scalar sigma = Scalar(0.5) + Scalar(0.8) * (1 - unit(setup_.qb.decisions));
+    step_noise_ = (normal() - Scalar(0.5)) * sigma;
+}
+
+// The side his read starts on (12 2.6): fewer underneath defenders, the post safety shaded away,
+// the side the rotated-down safety isn't on, and the concept's own preference; noisy for a poor
+// pre-snap reader.
+int PassPlay::choose_side()
+{
+    const PassConcept& c = pass_concept();
+    if (c.side != 0) return c.side;
+    const Scalar r = unit(setup_.qb.decisions);
+    // The deep players and the down safety, as they stand.
+    int post = -1, down = -1, half[2] = {-1, -1};
+    for (int i = 0; i < 7; ++i) {
+        const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
+        if (p.x >= yards(12) && abs(p.y) <= yards(8) && (post < 0 || p.x > w_.body(defenders_[std::size_t(post)]).pos.x)) post = i;
+        if (p.x >= yards(7) && p.x < yards(10.5) && abs(p.y) <= yards(9)) down = i;
+        if (p.x >= yards(10)) {
+            const int k = p.y >= 0 ? 0 : 1;
+            if (half[k] < 0 || p.x > w_.body(defenders_[std::size_t(half[k])]).pos.x) half[k] = i;
+        }
+    }
+    auto at = [&](int i) { return w_.body(defenders_[std::size_t(i)]).pos; };
+    Scalar score[2];
+    for (int k = 0; k < 2; ++k) {
+        const Scalar S = k == 0 ? Scalar(1) : Scalar(-1);
+        Scalar sc = 0;
+        for (int i = 0; i < 7; ++i) {
+            const Vec2 p = at(i);
+            if (p.x < yards(10) && p.y * S > yards(4)) sc -= 1; // underneath defenders on his side
+        }
+        if (shell_read_ == Shell::Closed) {
+            if (post >= 0 && at(post).y * S <= -yards(2)) sc += Scalar(0.8); // the post is shaded away
+            if (down >= 0 && at(down).y * S < 0) sc += Scalar(0.4);          // the down safety is the other side
+        }
+        Scalar pref = 0;
+        const int cb = cb1_[std::size_t(k)];
+        switch (c.pref) {
+        case SidePref::Smash:
+            // Two-high: the side whose half safety is narrower (room outside him for the corner
+            // route); one-high: the softer corner (hitch vs a bail).
+            if (shell_read_ == Shell::Open && half[0] >= 0 && half[1] >= 0) {
+                const Scalar mine = abs(at(half[k]).y), other = abs(at(half[1 - k]).y);
+                if (mine < other - yards(0.5)) pref = 1;
+            } else if (shell_read_ == Shell::Closed && cb >= 0 && at(cb).x > yards(6)) pref = 1;
+            break;
+        case SidePref::CurlFlat:
+            if (shell_read_ == Shell::Open && cb >= 0 && at(cb).x <= yards(5.5)) pref = -1; // a hard-flat corner
+            break;
+        case SidePref::Verticals:
+            if (shell_read_ == Shell::Closed && post >= 0 && at(post).y * S < -yards(0.5)) pref = 1;
+            if (shell_read_ == Shell::Open && half[0] >= 0 && half[1] >= 0 && abs(at(half[k]).y) > abs(at(half[1 - k]).y) + yards(0.5)) pref = 1;
+            break;
+        case SidePref::None: break;
+        }
+        sc += Scalar(0.6) * pref;
+        sc += normal() * (Scalar(0.2) + Scalar(0.6) * (1 - r)); // noise N(0, 0.2 + 0.6 (1 - r))
+        score[k] = sc;
+    }
+    return score[0] >= score[1] ? 1 : -1;
+}
+
+// At the snap: the shell from the safeties' spots, the disguise check, the side, the first read.
+void PassPlay::presnap_read()
+{
+    const Scalar r = unit(setup_.qb.decisions);
+    int deep = 0, left = 0, right = 0;
+    for (int i = 0; i < 7; ++i) {
+        const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
+        snap_def_[std::size_t(i)] = p;
+        if (p.x < yards(10.5)) continue;
+        ++deep;
+        if (p.y >= yards(4)) ++left;
+        else if (p.y <= -yards(4)) ++right;
+    }
+    shell_shown_ = deep == 0 ? Shell::Zero : (deep >= 2 && left >= 1 && right >= 1) ? Shell::Open : Shell::Closed;
+    shell_played_ = played_shell(setup_.coverage);
+    shell_read_ = shell_shown_;
+    report_.disguised = disguised_ && shell_shown_ != shell_played_;
+    if (disguised_ && shell_shown_ != shell_played_) {
+        // 12 2.3: p = 0.05 + 0.40 x pre-snap x (1.3 - 0.6 x disguise quality 0.5).
+        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * r * Scalar(1.0), Scalar(0.02), Scalar(0.5));
+        if (rng01() < p_detect) {
+            shell_read_ = shell_played_;
+        } else {
+            fooled_ = true;
+            report_.fooled = true;
+            never_reid_ = rng01() < Scalar(0.10) * (1 - r);
+        }
+    }
+    report_.shell_seen = shell_read_;
+    // The man over each #1 (nearest defender to his spot).
+    for (int k = 0; k < 2; ++k) {
+        const Vec2 rs = start_[std::size_t(k == 0 ? 0 : 3)];
+        Scalar best = 1e9;
+        for (int i = 0; i < 7; ++i) {
+            const Scalar d = length(snap_def_[std::size_t(i)] - rs);
+            if (d < best) {
+                best = d;
+                cb1_[std::size_t(k)] = i;
+            }
+        }
+    }
+    read_side_ = choose_side();
+    sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * r;
+    man_read_ = shell_read_ == Shell::Zero; // his guess until he sees them move
+    const PassConcept& c = pass_concept();
+    for (int k = 0; k < c.step_count; ++k) {
+        if (c.steps[std::size_t(k)].branch & (man_read_ ? 2 : 1)) {
+            first_read_ = read_receiver(c.steps[std::size_t(k)].a);
+            break;
+        }
+    }
+    start_step(setup_.full_line ? c.read_at : Scalar(0.9));
+}
+
+// 12 2.8: fooled by a disguise, he sees the rotation 0.15 + 0.35 x (1 - recognition) s after a
+// pre-snap deep defender has moved 3 yards (one in ten poor readers never does).
+void PassPlay::reidentify(Scalar t, Scalar set)
+{
+    if (!fooled_ || never_reid_) return;
+    const Scalar r = unit(setup_.qb.decisions);
+    if (move_time_ < 0) {
+        for (int i = 0; i < 7; ++i) {
+            const Vec2 s = snap_def_[std::size_t(i)];
+            if (s.x >= yards(10.5) && length(w_.body(defenders_[std::size_t(i)]).pos - s) >= yards(3)) {
+                move_time_ = t;
+                break;
+            }
+        }
+        if (move_time_ < 0) return;
+    }
+    if (t < move_time_ + Scalar(0.15) + Scalar(0.35) * (1 - r)) return;
+    fooled_ = false;
+    shell_read_ = shell_played_;
+    report_.reid_time = t;
+    if (t < set) {
+        // Still in his drop: re-pick the side; it costs a tenth.
+        if (step_ == 0) read_side_ = choose_side();
+        set_delay_ += Scalar(0.10);
+        start_step(set + Scalar(0.10));
+    } else {
+        // Mid-read: restart the current step on the right shell after a switch.
+        start_step(t + Scalar(0.30) - Scalar(0.15) * r);
+    }
+}
+
+Input PassPlay::read_qb_ai()
+{
+    const Input move = pocket_move();
+    const Scalar t = w_.time();
+    const PassConcept& c = pass_concept();
+    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar set = (setup_.full_line ? c.read_at : Scalar(0.9)) + set_delay_;
+    const int lag = 2 + static_cast<int>(std::lround(8 * (1 - r))); // 12 5.1: he sees them a moment late
+    const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
+
+    reidentify(t, set);
+    // Man or zone (12 3.2): decided at 0.5 + 0.3 x (1 - r) s, wrong with chance 0.20 - 0.15 r.
+    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.3) * (1 - r)) {
+        mz_done_ = true;
+        man_read_ = man_call(setup_.coverage);
+        if (rng01() < Scalar(0.20) - Scalar(0.15) * r) man_read_ = !man_read_;
+    }
+    while (step_ < c.step_count && !(c.steps[std::size_t(step_)].branch & (man_read_ ? 2 : 1))) ++step_;
+    const int max_steps = 2 + static_cast<int>(std::lround(2 * r)); // a poor reader never gets to his third read
+    const bool steps_done = step_ >= c.step_count || steps_used_ >= max_steps;
+    const ReadStep* cur = steps_done ? nullptr : &c.steps[std::size_t(step_)];
+    auto pos = [&](int i) { return w_.body(receivers_[std::size_t(i)]).pos; };
+
+    // His eyes: on the drop he holds the middle (look-off) or looks at his first read; then on the
+    // step's primary (the high route of a high-low) until the key decides.
+    if (t < set) {
+        if (setup_.eyes != EyesStart::Auto) set_eyes(start_eyes());
+        else if (cur) {
+            const Vec2 first = pos(read_receiver(cur->a));
+            set_eyes(look_off_ ? Vec2{yards(16), -first.y * Scalar(0.4)} : first);
+        }
+    } else if (cur) {
+        set_eyes(pos(read_receiver(cur->a)));
+    } else if (c.checkdown[0] >= 0) {
+        set_eyes(pos(read_receiver(c.checkdown[0])));
+    }
+
+    // Hot (12 8.1): a blitzer coming free nobody declared. Today's rule, but only to the receivers
+    // of the step he's on and his checkdowns.
+    if (setup_.full_line && t > Scalar(0.45)) {
+        Scalar free_blitz = 1e9;
+        for (int i = 0; i < 7; ++i) {
+            const BodyId b = defenders_[std::size_t(i)];
+            if (roles_[std::size_t(i)].job == Job::Blitz && !held_by_blocker(b) && !w_.body(b).is_down())
+                free_blitz = min(free_blitz, length(w_.body(b).pos - w_.body(qb_).pos));
+        }
+        if (free_blitz < yards(5)) {
+            int cands[4] = {-1, -1, read_receiver(c.checkdown[0]), read_receiver(c.checkdown[1])};
+            if (cur) {
+                cands[0] = read_receiver(cur->a);
+                cands[1] = read_receiver(cur->b);
+            }
+            int best = -1;
+            Scalar best_sep = 0;
+            for (int i : cands) {
+                if (i < 0 || (i == 4 && back_blocking_)) continue;
+                const Scalar sp = window_of(i);
+                if (sp > best_sep && (route_ready(i) || pos(i).x > yards(3))) {
+                    best_sep = sp;
+                    best = i;
+                }
+            }
+            const Scalar needed = Scalar(1.2) - Scalar(0.5) * r;
+            if (best >= 0 && best_sep > needed && rng01() < Scalar(0.15) + Scalar(0.25) * r) {
+                set_eyes(pos(best));
+                report_.throw_reason = ThrowReason::Hot;
+                throw_to(best, ThrowType::Bullet);
+                return move;
+            }
+        }
+    }
+    if (t < set) return move;
+
+    // Pressure (12 7.4): the step's man if the window passes, else anyone clearly open, else away.
+    if (pressure) {
+        bool trig = false;
+        const int ch = cur && t >= step_start_ ? step_choice(*cur, lag, trig) : -1;
+        if (ch >= 0 && read_veto(ch, 0)) {
+            report_.throw_reason = ThrowReason::Pressure;
+            throw_to(ch, ThrowType::Bullet);
+            return move;
+        }
+        int best = -1;
+        Scalar best_sep = 0;
+        for (int i = 0; i < 5; ++i) {
+            const Scalar s = window_of(i);
+            if (route_ready(i) && s > best_sep && !(i == 4 && back_blocking_)) {
+                best_sep = s;
+                best = i;
+            }
+        }
+        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r) {
+            report_.throw_reason = ThrowReason::Pressure;
+            throw_to(best, ThrowType::Bullet);
+        } else if (nearest_free_rusher() < Scalar(1.6) && Scalar(0.5) * r > rng01()) {
+            throw_to(first_read_ >= 0 ? first_read_ : 0, ThrowType::Bullet, true);
+        }
+        return move;
+    }
+
+    // The step: the key picks the receiver, the window says whether now.
+    if (cur && t >= step_start_) {
+        bool trig = false;
+        const int ch = step_choice(*cur, lag, trig);
+        if (ch >= 0) {
+            set_eyes(pos(ch));
+            const Scalar open = ch == read_receiver(cur->b) ? cur->open_b : cur->open_a;
+            // 3rd / 4th down (12 8.2): early on he looks past a catch short of the sticks - to the
+            // step's other route if that one gets there, else the short one needs a clearly bigger
+            // window.
+            Scalar extra = 0;
+            int pick = ch;
+            Scalar pick_open = open;
+            const Scalar sticks = yards(static_cast<Scalar>(setup_.to_go) - 1);
+            if (sticks_defer_ && t < set + Scalar(0.6) && catch_spot(ch).x < sticks) {
+                const int other = ch == read_receiver(cur->a) ? read_receiver(cur->b) : read_receiver(cur->a);
+                if (other >= 0 && catch_spot(other).x >= sticks) {
+                    pick = other;
+                    pick_open = other == read_receiver(cur->b) ? cur->open_b : cur->open_a;
+                } else {
+                    extra = 1;
+                }
+            }
+            if (pick != ch && t >= pick_open && read_veto(pick, 0)) {
+                report_.throw_reason = ThrowReason::Read;
+                report_.read_step = steps_used_;
+                report_.read_branch = 2;
+                throw_to(pick, ThrowType::Bullet);
+                return move;
+            }
+            if (t >= open && read_veto(ch, extra)) {
+                report_.throw_reason = ThrowReason::Read;
+                report_.read_step = steps_used_;
+                report_.read_branch = (cur->type == ReadType::Progression || cur->type == ReadType::Iso) ? 3 : trig ? 1 : 2;
+                throw_to(ch, ThrowType::Bullet);
+                return move;
+            }
+        }
+        const Scalar step_len = Scalar(0.55) - Scalar(0.25) * r;
+        // Nothing there by the commit and no default: he's off it now (12 5.9).
+        const bool nothing = ch < 0 && cur->default_to < 0 && t >= cur->commit;
+        if (nothing || t >= max(cur->close, step_start_ + step_len)) {
+            ++step_;
+            ++steps_used_;
+            start_step(t + Scalar(0.30) - Scalar(0.15) * r); // the switch to the next read
+        }
+    }
+
+    // The checkdown (12 5.10): not before 0.9 + 0.4 x (throws deep 0.5) s after the set, or once
+    // his steps are done.
+    if (c.checkdown[0] >= 0 && (steps_done || t >= max(c.checkdown_from, set + Scalar(1.1)))) {
+        int best = -1;
+        for (int k = 0; k < 2; ++k) {
+            const int i = read_receiver(c.checkdown[std::size_t(k)]);
+            if (i >= 0 && read_veto(i, 0) && (best < 0 || window_of(i) > window_of(best))) best = i;
+        }
+        if (best >= 0) {
+            report_.throw_reason = ThrowReason::Checkdown;
+            report_.read_step = steps_used_;
+            throw_to(best, ThrowType::Bullet);
+            return move;
+        }
+    }
+    // Clock running out: best look, or throw it away.
+    if (t >= setup_.pass_clock - Scalar(0.35)) {
+        int best = -1;
+        Scalar best_sep = 0;
+        for (int i = 0; i < 5; ++i) {
+            const Scalar s = separation_of(i);
+            if (route_ready(i) && s > best_sep && !(i == 4 && back_blocking_)) {
+                best_sep = s;
+                best = i;
+            }
+        }
+        report_.throw_reason = ThrowReason::Clock;
+        if (best >= 0 && best_sep > Scalar(1.0)) throw_to(best, ThrowType::Bullet);
+        else throw_to(first_read_ >= 0 ? first_read_ : 0, ThrowType::Bullet, true);
+    }
+    return move;
+}
+
+std::string PassPlay::read_plan() const
+{
+    if (is_run() || setup_.classic_qb || first_read_ < 0) return std::string();
+    const PassConcept& c = pass_concept();
+    std::string s = std::string(c.name) + ", " + (read_side_ > 0 ? "left" : "right") + ": " + c.read_text;
+    s += std::string(" - first read ") + kSlotName[first_read_] + " (sees " + to_string(shell_read_) + ")";
+    return s;
+}
+
+} // namespace fsim

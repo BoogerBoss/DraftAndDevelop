@@ -473,6 +473,9 @@ void AFootballGameDirector::ShowHud() const
 				true, FVector2D(1.8f, 1.8f));
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
 				TEXT("D-pad / arrows: change play    LB / Q: eyes middle-left-right    Start / T: watch the AI    Back / R: new game"));
+			// The play art: the designed read (the QB's first read and the shell he sees).
+			if (Play && !Play->read_plan().empty())
+				GEngine->AddOnScreenDebugMessage(26, 0.f, FColor(160, 210, 255), FString::Printf(TEXT("Read: %s"), ANSI_TO_TCHAR(Play->read_plan().c_str())));
 		}
 		else
 		{
