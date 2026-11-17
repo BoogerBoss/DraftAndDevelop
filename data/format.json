@@ -1,0 +1,7 @@
+{
+  // Management data for the Football sim (Topics 1 and 2). Every structural number lives here, not in
+  // code. Format: JSON with // comments allowed. Edit freely; the loader validates on start and lists
+  // every problem it finds. See data/README.md.
+  "format": "json",
+  "dataVersion": 1
+}

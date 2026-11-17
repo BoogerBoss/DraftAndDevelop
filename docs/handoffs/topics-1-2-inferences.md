@@ -1,0 +1,11 @@
+# Topics 1–2 implementation — inference log
+
+Every place where the design was silent or ambiguous and the implementation chose. ⚑ = a choice Rob
+may disagree with. "Data" = change it in `data/` without code.
+
+| # | Milestone | Question | Choice made | Why | Design ref | Easy to change? |
+|---|---|---|---|---|---|---|
+| 1 | MG1 | Data file format | JSON with `//` comments, loaded by nlohmann/json 3.11.3 (FetchContent, release archive) | Readable, diff-able, editable by hand; same library writes the report JSON. SQLite can come later for saves | Brief §4, HANDOFF §7 | Code (loader) |
+| 2 | MG1 | Where data lives / how tools find it | Repo-root `data/`; path compiled in as the default, `--data <dir>` overrides | One place for every editable table | Brief §4 | Data |
+| 3 | MG1 | Randomness | Sim's PCG32 wrapped with own Box–Muller normal, Fisher–Yates shuffle and weighted pick; `fork(label)` gives each subsystem its own stream; keyed noise (hash of team/player/rating) for fog | std distributions differ between compilers; forks keep one system's draws from shifting another's | CLAUDE.md determinism | Code |
+| 4 | MG1 | Doctest / raylib download in the worktree | Configure points FetchContent at the main tree's already-downloaded sources (`-DFETCHCONTENT_SOURCE_DIR_DOCTEST=…`), read-only | Avoids a second download; nothing in the main tree is written | — | Build flag only |

@@ -1,0 +1,52 @@
+﻿cmake_minimum_required(VERSION 3.25)
+project(FootballMgmt VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Management library (Topics 1 and 2): league, schedule, standings, calendar, people, fog, staff.
+# Pure C++, no Unreal. Uses only the sim's header-only PCG32 (sim/include/footballsim/rng.h).
+include(FetchContent)
+FetchContent_Declare(nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(JSON_BuildTests OFF CACHE INTERNAL "")
+set(JSON_Install OFF CACHE INTERNAL "")
+FetchContent_MakeAvailable(nlohmann_json)
+
+add_library(footballmgmt
+    src/data.cpp
+)
+target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
+target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
+# Where the data files live, for tests and as the report tool's default.
+target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../data")
+
+if(MSVC)
+    target_compile_options(footballmgmt PRIVATE /W4 /permissive- /utf-8 /fp:precise)
+else()
+    target_compile_options(footballmgmt PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+option(FOOTBALLMGMT_BUILD_TESTS "Build the management tests" ON)
+if(FOOTBALLMGMT_BUILD_TESTS)
+    FetchContent_Declare(doctest
+        URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.12.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    )
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+    FetchContent_MakeAvailable(doctest)
+
+    enable_testing()
+    add_executable(footballmgmt_tests
+        tests/main.cpp
+        tests/test_data.cpp
+    )
+    target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
+    if(MSVC)
+        target_compile_options(footballmgmt_tests PRIVATE /W4 /permissive- /utf-8 /bigobj)
+    endif()
+    add_test(NAME footballmgmt_tests COMMAND footballmgmt_tests)
+endif()

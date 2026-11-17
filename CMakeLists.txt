@@ -10,3 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_subdirectory(sim)
 add_subdirectory(tools/debugview)
 add_subdirectory(tools/tune)
+
+# Management (Topics 1-2): headless library + report tool. See docs/handoffs/topics-1-2-progress.md.
+add_subdirectory(mgmt)
+add_subdirectory(tools/league)
