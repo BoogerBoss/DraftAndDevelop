@@ -64,7 +64,8 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   5. **Deep roots:** 8+ years in a scheme halve the fade.
   6. **Personality / learning ability** shift the rate a little.
   7. **Relearning:** a scheme once known is regained at about twice the normal rate until back to the old peak.
-  8. **Players fade about 1.5× faster** than coaches (terminology and habits go first).
+  8. **Players gain and lose about 1.5× faster** than coaches (Rob, 2026-11-17): they pick up a new system's
+     terminology and habits quickly, and those are also what go first. Coaches' knowledge is deeper and moves slower.
   Example: West Coast 17 after 5 years, then 10 years elsewhere → 17 after year 1, about 14 by year 4, about 11
   by year 10, floor 8.5; back on a West Coast team he returns to 17 in about 3 seasons.
 
