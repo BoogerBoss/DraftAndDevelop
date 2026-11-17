@@ -4,7 +4,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week (in progress) · 3 Game day · 4 Offseason · 5 Deep tasks · 6 Shared cards
+**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day · 4 Offseason · 5 Deep tasks · 6 Shared cards
 and pages · 7 Settings.
 
 ## Principles (from the research)
@@ -91,7 +91,7 @@ Per-type alert settings (show / pause / mute, restore muted) · a "Why?" button 
 tooltips on a pad) · a "pin to compare" tray available anywhere · labelled shortcuts / bookmarks · preset column
 sets for dense tables on a pad · text readable on a TV.
 
-## Segment 2: the regular-season week (in progress, 2026-11-17)
+## Segment 2: the regular-season week (agreed 2026-11-17)
 
 ### Practice structure
 - **Three practice slots a day.** Day types per slot as Topic 4 P1 (recovery, film / meetings, walkthrough,
@@ -141,4 +141,19 @@ sets for dense tables on a pad · text readable on a TV.
 - Non-practice events land on the calendar on their day: team meetings and player conversations, press
   conferences (big moments), owner check-ins, captain meetings. Weather prep (e.g. outdoor practice before a cold
   road game) is a practice focus.
-- **Monday recap contents:** to revisit once the week is final.
+
+### Monday post-game recap (agreed 2026-11-17)
+Four tabs (shoulder buttons cycle them); opens on tab 1; Continue moves on from any tab; stays reachable from that
+game's calendar icon; on a bye week it opens on Scores; fully delegable (then just a calendar entry).
+1. **Our game:** score by quarter + total (the familiar post-game layout); team stat comparison (total yards,
+   passing / rushing, turnovers, third downs, time of possession, penalties); **top performers of both teams** (ours
+   highlighted) with grade + game and season stats; injuries with the doctor's expected time out (fogged); a
+   **key-plays strip** (scoring drives, turnovers, big plays). Replays from the strip are a later nice-to-have.
+2. **Scores:** every game with quarter-by-quarter scores and the total, plus **one top performer per team** (grade +
+   stats) beside each game; tags for upsets and standout performances. Selecting a game **unfolds it in place** to a
+   small version of tab 1 (only if it fits on the same screen; otherwise it opens that game's box score).
+3. **Standings:** division and conference views with movement arrows; a **playoff picture** view (seeds if the
+   season ended today, in the hunt, clinched / eliminated) that **appears from the halfway point of the season**
+   (data setting).
+4. **Around the league:** one or two story headlines, **notable injuries** (upcoming opponents first) and **notable
+   transactions of the week**.
