@@ -117,6 +117,17 @@ public:
     // A run play: the rusher reads before he uses moves, uses them less, and attacks the ball
     // carrier instead of arcing for a QB.
     void set_run(bool run) { run_ = run; }
+    // Run blocking, a double team (docs/research/football-philosophy/11 6.6): a second blocker
+    // (`helper`) is hip to hip on this defender. The run roll becomes the double's: he splits it
+    // (penetration) rarely, otherwise he's held. release_double() is the helper climbing: the
+    // defender gets a fresh single-block roll (a better one if the helper left too early).
+    void set_double(const LinemanRatings& helper) { double_ = true; helper_ = helper; }
+    void release_double(Scalar early_bonus);
+    // Run blocking, a cutoff (11 6.4-6.5): the blocker hinges instead of firing out, so there's no
+    // block at the snap; if the defender comes across him, hands lock with the cutoff roll
+    // (penetration 0.16 + 0.5e, late shed 0.25 + 0.5e: he chases from behind).
+    void set_cutoff() { cutoff_ = true; }
+    bool doubled() const { return double_; }
     // After the world stepped: re-engage, sheds, holding, random punches.
     Event after_step(Scalar t);
 
@@ -167,6 +178,9 @@ private:
     bool spin_wasted_ = false;
     bool run_ = false;
     int run_shed_tick_ = -1;     // run block: when the defender gets off it (-1 = he doesn't)
+    bool double_ = false;        // run block: doubled by a second blocker
+    bool cutoff_ = false;        // run block: a backside cutoff (no block at the snap)
+    LinemanRatings helper_;
     bool run_rolled_ = false;
     std::uint16_t prev_buttons_ = 0;
     // Where the rusher was over the last half second: the blocker reacts to what he saw a

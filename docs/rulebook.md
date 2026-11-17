@@ -89,11 +89,12 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
   | Man on a receiver (his man blocks him), hard-flat corner (force) | 0.45 + 0.3 x (1 - play recognition) |
   | Curl-flat | 0.55 + 0.3 x (1 - play recognition) |
   | Deep half (the two-high alley player) | 0.6 + 0.35 x (1 - play recognition) |
-  | Deep third, post / free safety, quarters and palms players, bracket-over | 0.8 + 0.5 x (1 - play recognition) |
+  | Quarters / palms safety (run-first, keyed on #2 blocking; R: 11 4.4) | 0.45 + 0.3 x (1 - play recognition) |
+  | Deep third, post / free safety, quarters / palms corners, bracket-over | 0.8 + 0.5 x (1 - play recognition) |
 
-  - **Fill:** a defender who reads run before the handoff attacks toward the line on the back's
-    track. Box players come to the line, flat players and man defenders to about 3 yd.
-  - **Gap fits:** after that, box players hold their gap (section 17) until the back commits.
+  - **Fit:** a defender who reads run goes to his run fit (section 17): his gap, the force or alley
+    spot; one with no fit attacks toward the back's track (flat players and man defenders to about
+    3 yd, deep players to 6).
   - After a catch everyone reacts at once.
 
 ## 3. Coverage calls
@@ -584,9 +585,28 @@ Routes stay 3 m inside the sidelines and short of the end line.
     defensive linemen.
   - **No rush moves on runs:** the roll alone decides whether he gets off (moves drop the hands,
     which bypassed it).
-  - **Held:** a defender who loses the roll drives at 45% while engaged.
-  - **The uncovered lineman** (the center) takes a blitzer coming through within 4 yd first;
-    otherwise he climbs to the nearest linebacker.
+  - **Held:** a defender who loses the roll drives at 45% while engaged; off the block he's back to
+    full drive, with a burst (130% for 0.5 s) right after he wins.
+  - **Penetration lands in the track** (R: 11 6.7): before the handoff a lineman aims at the mesh
+    point (where the back will take it), not at the back's spot now.
+  - **Inside zone scheme** (R: 11 6.2-6.6, 8.1; even front): the play-side tackle zones the end,
+    the play-side guard and the centre **double** the play-side defensive tackle, the backside guard
+    zones the other defensive tackle, the backside tackle **cuts off**, the backside end is
+    **unblocked by design**. The dive and outside zone keep the four man blocks (the centre climbs).
+    - **Double:** e2 = his strength - the pair's mean + half (his technique - theirs) - 0.15. He
+      splits it (penetration) with chance 0.04 + 0.25 x e2; otherwise held.
+    - **The climb:** the centre leaves when the Mike gets within 2 yd of the combo or declares
+      (moves half a yard), never before 0.30 s, at 0.60 s at the latest; or by mistake at 0.15-0.25
+      s with chance 0.10 x (1 - anticipation). Then a fresh single-block roll: penetration 0.05 +
+      0.3e, late shed 0.12 + 0.5e (+0.15 to e if he left early).
+    - **Cutoff:** the backside tackle steps flat into his play-side gap and hinges. He only picks
+      the end up if the end comes across him toward the ball; then the cutoff roll: penetration
+      0.16 + 0.5e, late shed 0.25 + 0.5e.
+    - **The unblocked end:** slow-plays a yard inside his spot at the line until 0.25 s after the
+      handoff (T: the research says 0.15; our back reaches the hole later), then chases; or, with
+      chance 0.4 (R: 0.15 + 0.5 x shoots gaps, no QB keep threat yet), crashes at the mesh.
+  - **The uncovered lineman** (the centre, when he isn't doubling) takes a blitzer coming through
+    within 4 yd first; otherwise he climbs to the nearest linebacker.
 
 ## 17. Runs
 
@@ -604,20 +624,41 @@ Routes stay 3 m inside the sidelines and short of the end line.
   the handoff running across the QB's face (the usual shotgun zone mesh).
 - **The mesh:** the QB steps to meet the back on his path. The handoff happens once the back is
   within 1.6 m of the QB after the handoff time, or 0.4 s later regardless.
-- **Reading the hole:** from the handoff until he reaches the line (re-read every 0.1 s), the
-  back picks the designed hole or one 2.5 yd either side. On outside zone he also considers a
-  bounce or cutback 5 yd either side; on inside runs a back with vision over 60 sees those
-  cutbacks too.
+- **Press and patience** (R: 11 7.2): he runs his track at (0.70 + 0.30 x (1 - patience)) of full
+  speed until his press point, x = -(1.0 + 0.8 x patience) yd, then sprints. Patience is 0.5 for
+  everyone until it's a rating (85% speed, press at -1.4 yd).
+- **Reading the hole:** from the handoff until his press point (re-read every 0.1 s; then he's
+  committed), the back picks the designed hole or one 2.5 yd either side. On outside zone he also
+  considers a bounce or cutback 5 yd either side; on inside runs a back with vision over 60 sees
+  those cutbacks too.
+  - **Key read** (R: 11 7.3): inside zone reads the play-side defensive tackle, outside zone the
+    play-side end. Sealed or held: the designed hole; widening (moved 0.75 yd play side): cut back;
+    reached on outside zone: bounce; penetrated (free behind the line): away from him. That lane
+    gets +1.5 m. He reads it right with chance 0.55 + 0.45 x vision; a misread sends the bonus to
+    another lane. (Vision 30 vs 99 on zone runs: 3.85 vs 4.12 yd per carry.)
   - **Room:** for each hole, the distance from the hole (at 1 yd) to the closest defender.
     Blocked linemen count at double distance.
   - **Score:** room, plus his misread of that lane, minus 1 m for not being the designed hole,
     plus 0.8 m for the lane he's already on, minus 0.15 x how far across it is from him, minus
-    3 x (1 - vision) m for an inside cutback. Highest score wins.
+    3 x (1 - vision) m for an inside cutback, plus the key's 1.5 m. Highest score wins.
   - **Misread** (vision): each lane gets a fixed error for the play, a normal spread of
     0.3 + 2.4 x (1 - vision) m.
-- **Gap fits** (R: run fits; numbers T): each box defender (linebackers, robber, apex, the man
-  on the back) owns the gap nearest his alignment: A gaps 0.75 yd either side of the center, B
-  2.2, C 3.6. A blitzer owns his blitz gap.
+- **Run fits** (R: 11 4.1-4.5), assigned once at the snap. Gaps: A 0.75 yd either side of the
+  centre, B 2.3, C 3.9.
+  1. **The line** owns gaps: the ends the C gaps, the tackles the A gaps.
+  2. **A blitzer** owns his blitz gap; a tackle whose A gap it is steps out to the B gap. A blitzer
+     off the edge (wider than 4.6 yd) is the force on his side.
+  3. **Box players** (a hook within 5 yd of the middle, middle hole, Tampa Mike, robber,
+     bracket-in, the man on the back - who plays the back's side) take the open gaps, cheapest first:
+     |y - gap| + 0.5 x (depth - 4) yd, ties to the strength (lean) side.
+  4. **Force and alley** by call: Cover 3 / 3 Match / fire zone: curl-flat players force; Cover 2 /
+     Tampa 2: hard-flat corners force, hook-curl players alley; Quarters / Palms: apexes force,
+     quarters safeties alley; 2-Man: half safeties alley (late); Cover 1 / 0: the ends contain.
+  5. **Bubbles:** a gap nobody owns goes to the alley player on that side, who fills it late. In
+     2-Man it stays open (the call's designed weakness).
+  - **Force:** squeezes to (1.5, 4.6 yd outside) and turns the ball in once it comes outside 3.5 yd
+    or crosses the line. **Alley:** sits at (3.5, 3.6 yd) until the ball declares a side.
+  - The Cover 3 rotated safety lines up at (8, -4) so he's in the box.
   - **Holding the gap:** once he has read run he holds his gap 1 yd deep, or, if he's shooting it
     this snap, a yard into the backfield. A blitzer comes 1.5 yd into the backfield through his.
   - **Pursuing:** he only chases once the back commits to within 1.5 yd of his gap or crosses
@@ -764,8 +805,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     to vision, stamina and the run read (section 17), and to hustle on the defensive side.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Gap fits are by alignment only (no called fronts or stunts). Runs into Cover 0 average about
-    2.4 yards (seven in the box against five blockers, and the offense never checks out).
+  - Called fronts, slants and stunts (one even front today). Runs into Cover 0 and Cover 1 pressure
+    gain 1.6-3 yd (seven in the box against five blockers, and the offense never checks out), which
+    drags game yards per carry to about 3.6 against the tuner's 4.3.
   - Six-man protection with a tight end.
   - Disguise beyond the safety shell.
 - **Offense:**
@@ -774,10 +816,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Play-action, screens, sight adjustments beyond the hot throw.
   - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
     and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
-  - Runs are stuffed (no gain or a loss) about 10% of the time (NFL 15-20%). When the line holds,
-    runs are almost never stopped behind the line, and a lineman who wins at the snap is usually
-    on the wrong side of the play (about 5.5 m from the back at the handoff). Shoots gaps and
-    vision exist but barely move it yet.
+  - Runs are stuffed (no gain or a loss) about 7% of the time (NFL 15-20%). Main cause found: yards
+    after contact are about the same whatever the hit, so a back met a yard behind the line still
+    falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)
+    should end shorter; that's the tackling model's job next.
+  - AI backs throttle only before their press point; patience is a fixed 0.5 until it's a rating.
 - **Controls:**
   - Strafing (Rob, 2026-11-17): a hold button to move while keeping the body facing one way
     (shuffle, slide, backpedal) instead of turning to run where the stick points. For a ball

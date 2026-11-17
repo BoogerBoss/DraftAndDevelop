@@ -196,7 +196,7 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         spots[2] = {5, 10};
         spots[3] = {5, -10};
         spots[5] = disguised_ ? Vec2{13, 9} : Vec2{13, 2};
-        spots[6] = disguised_ ? Vec2{13, -9} : Vec2{9, -6};
+        spots[6] = disguised_ ? Vec2{13, -9} : Vec2{8, -4}; // rotated down into the box (11 4.2)
         roles_[0] = role(Job::DeepThird, 1, 15, 16.2, 6, 26);
         roles_[1] = role(Job::DeepThird, -1, 15, -16.2, -26, -6);
         roles_[2] = role(Job::CurlFlat, 1, 12, 16, 8, 27, carry);
@@ -1007,8 +1007,21 @@ Input PassPlay::defender_ai(int i)
     }
     if (phase_ == PlayPhase::Over) return Input{};
     if (roles_[std::size_t(i)].job == Job::Blitz && phase_ == PlayPhase::Dropback) return blitz_input(i);
-    // A designed run he has read before the handoff: fill - attack the line on the back's track.
+    // A designed run he has read before the handoff: go to his fit - his gap (a shooter a yard into
+    // the backfield, otherwise a yard deep), the force or alley spot - or, with no fit, toward the
+    // back's track at the depth his job allows.
     if (is_run() && phase_ == PlayPhase::Dropback && static_cast<int>(w_.tick()) >= run_seen_[std::size_t(i)]) {
+        const std::size_t u = std::size_t(i);
+        Vec2 spot{};
+        bool fitted = true;
+        if (fit_[u] == RunFit::Gap) spot = {shoot_[u] ? -yards(1) : yards(1), gap_y_[u]};
+        else if (fit_[u] == RunFit::Force) spot = {yards(1.5), fit_side_[u] * yards(4.6)};
+        else if (fit_[u] == RunFit::Alley) spot = {yards(3.5), fit_side_[u] * yards(3.6)};
+        else fitted = false;
+        if (fitted) {
+            prev_target_[u] = spot;
+            return Input::from_stick(steer_to(d.pos, spot, Scalar(0.4)), kButtonSprint);
+        }
         const Vec2 rb = seen(receivers_[4], lag);
         const Vec2 rv = seen_vel(receivers_[4], lag);
         // Box players fill at the line; flat players and man defenders come to about 3 yards;

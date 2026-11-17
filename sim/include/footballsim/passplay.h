@@ -110,6 +110,15 @@ enum class EyesStart : std::uint8_t { Auto, Left, Middle, Right };
 const char* to_string(EyesStart e);
 
 enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
+
+// Logging (docs/research/football-philosophy/11 10.3, 12, 13): why a run was stuffed, why the QB
+// threw when he did, and where pressure came from.
+enum class StuffCause : std::uint8_t { None, PenetrationPlayside, PenetrationBackside, Unblocked, EdgeSpill, LinebackerFill, BackError };
+enum class ThrowReason : std::uint8_t { None, Read, Hot, Pressure, Clock };
+enum class PressureSource : std::uint8_t { None, LineWin, UnblockedBlitz, BlitzBeatPickup };
+const char* to_string(StuffCause c);
+const char* to_string(ThrowReason r);
+const char* to_string(PressureSource p);
 const char* to_string(PassOutcome o);
 
 enum class PlayPhase : std::uint8_t { Dropback, BallInAir, AfterCatch, Over };
@@ -141,6 +150,12 @@ struct PassReport {
     bool unblocked = false;        // a blitzer came through untouched (nobody picked him up)
     int picks = 0;                 // man defenders knocked off their man by traffic (rubs)
     ContactStats tackling;         // after the catch
+    // Logging.
+    StuffCause stuff_cause = StuffCause::None; // runs for no gain or a loss
+    int box_count = 0;             // defenders in the box at the snap (x <= 7 yd, |y| <= 5.1 yd)
+    int read_step = -1;            // which step of the progression he threw on (0 = first read)
+    ThrowReason throw_reason = ThrowReason::None;
+    PressureSource pressure_source = PressureSource::None;
 };
 
 struct PassSetup {
@@ -226,6 +241,10 @@ public:
     // 0..4 = lineman, 5 = the back).
     bool blitzing(int defender) const { return roles_[static_cast<std::size_t>(defender)].job == Job::Blitz; }
     int picked_up_by(int defender) const;
+    // Runs: a back-seven defender's fit (0 none, 1 gap, 2 force, 3 alley) and his gap (yards across;
+    // only for a gap fit), assigned at the snap.
+    int run_fit(int defender) const { return static_cast<int>(fit_[static_cast<std::size_t>(defender)]); }
+    Scalar run_gap(int defender) const { return gap_y_[static_cast<std::size_t>(defender)] / kMetresPerYard; }
 
     std::uint64_t hash() const;
 
@@ -357,7 +376,33 @@ private:
     std::array<int, 7> walled_until_{};  // runs: back-seven defender held up by a block until this tick (0 = free)
     std::array<bool, 7> walled_rolled_{};
     std::array<int, 7> run_seen_{};      // runs: tick each back-seven defender recognises the run (until then he plays pass)
-    std::array<Scalar, 7> gap_y_{};      // runs: the gap a box defender fits (m across), or a sentinel if none
+    std::array<Scalar, 7> gap_y_{};      // runs: the gap a defender fits (m across), or a sentinel if none
+    // Run fits (docs/research/football-philosophy/11 4.2-4.5): each back-seven defender's job against
+    // the run, assigned at the snap from the front and the coverage call.
+    enum class RunFit : std::uint8_t { None, Gap, Force, Alley };
+    std::array<RunFit, 7> fit_{};
+    std::array<Scalar, 7> fit_side_{};   // force / alley: which side (+1 left)
+    std::array<Scalar, 4> dl_gap_y_{};   // the line's gaps (m)
+    bool misread_ = false;               // the back's last hole choice wasn't the roomiest lane
+    // Inside zone blocking (11 6.2-6.6, 8.1): covered linemen zone their man, the centre doubles the
+    // play-side tackle with the guard and climbs, the backside tackle cuts off, the backside end is
+    // unblocked by design (slow-play, or a crash at the mesh).
+    bool zone_scheme_ = false;
+    std::array<bool, 4> pair_off_{};     // this pair's lineman is unblocked (the backside end)
+    int double_pair_ = -1;               // the pair the centre doubles
+    bool center_released_ = true;        // the centre has climbed off the double
+    int early_release_tick_ = -1;        // the centre leaves before the double controls him (an error)
+    int cutoff_ol_ = -1;                 // the backside tackle cutting off
+    bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
+    Scalar end_spot_y_ = 0;              // his slow-play spot
+    Vec2 start_mike_;                    // where the Mike lined up (has he declared?)
+    // The back's key read (11 7.2-7.3): which lane the key defender says, whether he reads it right.
+    int key_dl_ = -1;                    // the key: a lineman (index into dl_), -1 none
+    bool key_seen_right_ = true;
+    int key_wrong_lane_ = 0;             // the lane a misread sends him to (offset index)
+    bool committed_ = false;             // he's past his press point: one lane, no more re-reads
+    void assign_run_fits();
+    void log_stuff();
     std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;

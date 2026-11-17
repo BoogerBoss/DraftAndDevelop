@@ -104,6 +104,7 @@ int run_passing(int reps, bool eleven)
     struct Row {
         int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
         int rushers = 0, unblocked = 0, picks = 0, big = 0;
+        int reason[5] = {}, step[6] = {}, source[4] = {};
         double yards = 0, air = 0, ttt = 0, sep = 0;
         std::vector<double> pressure_times;
     };
@@ -115,6 +116,11 @@ int run_passing(int reps, bool eleven)
         if (r.unblocked) ++row.unblocked;
         row.picks += r.picks;
         if (r.yards >= 20) ++row.big;
+        ++row.source[static_cast<int>(r.pressure_source)];
+        if (r.outcome != PassOutcome::Sack) {
+            ++row.reason[static_cast<int>(r.throw_reason)];
+            if (r.throw_reason == ThrowReason::Read) ++row.step[std::min(5, std::max(0, r.read_step))];
+        }
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
@@ -183,6 +189,16 @@ int run_passing(int reps, bool eleven)
         std::printf("\nPass rush: pressure %.1f%% of dropbacks %s (30-35%%), sacks %.1f%% %s (6-7%%), median time to pressure %.2f s %s (about 2.5), holding %.1f%%\n",
                     100 * pr, (pr > 0.27 && pr < 0.38) ? "OK" : "OFF", 100 * sk, (sk > 0.05 && sk < 0.08) ? "OK" : "OFF", med,
                     (med > 2.1 && med < 2.9) ? "OK" : "OFF", 100.0 * total.holds / total.plays);
+        // Logging (Phase 0): why the QB threw, which read, where pressure came from.
+        const double thrown = total.att ? total.att : 1;
+        std::printf("Why he threw: read %.0f%%, hot %.0f%%, pressure %.0f%%, clock %.0f%%   read step (of reads): 1st %.0f%%, 2nd %.0f%%, 3rd %.0f%%, 4th+ %.0f%%\n",
+                    100 * total.reason[1] / thrown, 100 * total.reason[2] / thrown, 100 * total.reason[3] / thrown, 100 * total.reason[4] / thrown,
+                    100.0 * total.step[0] / std::max(1, total.reason[1]), 100.0 * total.step[1] / std::max(1, total.reason[1]),
+                    100.0 * total.step[2] / std::max(1, total.reason[1]),
+                    100.0 * (total.step[3] + total.step[4] + total.step[5]) / std::max(1, total.reason[1]));
+        const int pressured = std::max(1, total.pressured);
+        std::printf("Pressure came from: a lineman beating his block %.0f%%, an unblocked blitzer %.0f%%, a blitzer beating his pickup %.0f%%\n",
+                    100.0 * total.source[1] / pressured, 100.0 * total.source[2] / pressured, 100.0 * total.source[3] / pressured);
     }
     // The NFL coverage mix (2024 charting, reports/NFL defensive coverage review.md: Cover 3 ~30%,
     // Cover 1 ~22%, Quarters ~14%, Cover 2 ~15%, Cover 6 ~8%, Cover 0 ~4%) mapped onto our calls.
@@ -515,7 +531,8 @@ int run_running(int reps)
 {
     struct Row {
         int carries = 0, stuffs = 0, ten = 0, fumbles = 0, td = 0, block_tries = 0;
-        double yards = 0, before = 0;
+        int cause[7] = {};
+        double yards = 0, before = 0, box = 0;
     };
     auto add = [](Row& r, const PassReport& p) {
         ++r.carries;
@@ -526,6 +543,8 @@ int run_running(int reps)
         if (p.fumbled && p.defense_recovered) ++r.fumbles;
         if (p.touchdown) ++r.td;
         r.block_tries += p.tackling.from_block;
+        ++r.cause[static_cast<int>(p.stuff_cause)];
+        r.box += p.box_count;
     };
     auto print = [](const char* name, const Row& r) {
         const double n = r.carries ? r.carries : 1;
@@ -562,6 +581,12 @@ int run_running(int reps)
     std::printf("\nTargets (NFL 2024): yards/carry 4.2-4.6 %s, before contact 1.5-2.5 %s, stuffed (<=0) 15-20%% %s, 10+ yard runs 9-13%% %s\n",
                 (ypc > 4.2 && ypc < 4.6) ? "OK" : "OFF", (bc > 1.5 && bc < 2.5) ? "OK" : "OFF", (stuff > 0.15 && stuff < 0.2) ? "OK" : "OFF",
                 (ten > 0.09 && ten < 0.13) ? "OK" : "OFF");
+    // Logging (Phase 0): why runs were stuffed (research 11 10.3 targets, est: penetration playside
+    // 35-40%, backside ~25%, unblocked ~20%, edge ~15%, LB fill / back's misread ~5%), and the box.
+    const double stuffs = total.stuffs ? total.stuffs : 1;
+    std::printf("\nStuff causes:");
+    for (int c = 1; c < 7; ++c) std::printf("  %s %.0f%%", to_string(static_cast<StuffCause>(c)), 100 * total.cause[c] / stuffs);
+    std::printf("\nBox count at the snap: %.2f defenders (x <= 7 yd, |y| <= 5.1 yd)\n", total.box / n);
     return 0;
 }
 

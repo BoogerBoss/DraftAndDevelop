@@ -187,6 +187,12 @@ Input RushPair::rusher_input(const Input* human, Vec2 qb)
         } else {
             w_.set_modifiers(rusher_, Scalar(0.45), 0, 1);
         }
+    } else if (run_) {
+        // Off the block (or never on it): full drive again - the held 45% must not linger. A
+        // lineman who just won comes out of it moving: a burst for half a second.
+        const int tick = static_cast<int>(w_.tick());
+        const bool burst = run_shed_tick_ >= 0 && tick >= run_shed_tick_ && tick < run_shed_tick_ + 30;
+        w_.set_modifiers(rusher_, burst ? Scalar(1.3) : Scalar(1), 0, 1);
     }
     return out;
 }
@@ -452,12 +458,25 @@ void RushPair::engage()
         // the backfield before the handoff (penetration: the tackle for loss); more get off later,
         // 0.3-1.0 s after the hands lock.
         const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength));
-        const Scalar p_pen = clamp(Scalar(0.22) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
-        const Scalar p_shed = clamp(Scalar(0.20) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        if (double_) {
+            // Under a double: e2 = his strength against the pair's average, half his technique
+            // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
+            // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
+            const Scalar e2 = unit(rr_.strength) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
+                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15);
+            const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
+            if (w_.rng().next_unit() < p_split) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
+            goto hands;
+        }
+        {
+        const Scalar p_pen = clamp((cutoff_ ? Scalar(0.16) : Scalar(0.22)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
+        const Scalar p_shed = clamp((cutoff_ ? Scalar(0.25) : Scalar(0.20)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
         const Scalar roll = w_.rng().next_unit();
         if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
         else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+        }
     }
+hands:
     const Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
     hands_ = LinkParams{};
     hands_.stiffness = edge > 0 ? 26000 : 15000;
@@ -472,6 +491,22 @@ void RushPair::engage()
         hands_out_ticks_ = kHandsOutTicks;
     }
     if (move_cooldown_ == 0) move_cooldown_ = 10 + static_cast<int>(w_.rng().next_below(25));
+}
+
+// The helper climbs off the double: a fresh roll against the one blocker left, who has the
+// leverage now (penetration 0.05 + 0.3e, late shed 0.12 + 0.5e); a helper who left before the
+// defender was controlled gives him +0.15.
+void RushPair::release_double(Scalar early_bonus)
+{
+    if (!double_) return;
+    double_ = false;
+    if (run_shed_tick_ >= 0) return; // already split it
+    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + early_bonus;
+    const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
+    const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+    const Scalar roll = w_.rng().next_unit();
+    if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
+    else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
 }
 
 RushPair::Event RushPair::after_step(Scalar t)
@@ -500,8 +535,11 @@ RushPair::Event RushPair::after_step(Scalar t)
     }
 
     // On a run the line fires off the ball: hands on at the snap from further away.
-    const Scalar reach = run_ && t < Scalar(0.35) ? Scalar(2.3) : kEngageDistance;
-    if (!engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < reach) {
+    const Scalar reach = run_ && t < Scalar(0.35) && !cutoff_ ? Scalar(2.3) : kEngageDistance;
+    // A cutoff only picks him up if he comes across the blocker toward the ball (a slow-playing
+    // end outside him is left alone).
+    const bool crossing = !cutoff_ || dot(r.pos - b.pos, outside_) < Scalar(0.1);
+    if (!engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < reach && crossing) {
         engage();
     }
     return shed_time_ == t ? Event::Shed : Event::None;
@@ -529,6 +567,8 @@ void RushPair::hash_into(Hasher& h) const
     h.add_u8(run_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(run_shed_tick_ + 1));
     h.add_u8(run_rolled_ ? 1 : 0);
+    h.add_u8(double_ ? 1 : 0);
+    h.add_u8(cutoff_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     for (Vec2 p : rusher_trail_) h.add(p);
     h.add_u32(static_cast<std::uint32_t>(trail_pos_));

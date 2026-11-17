@@ -157,7 +157,7 @@ TEST_CASE("a game plays to the end with a sane score, clock and stats")
     g.play_all();
     REQUIRE(g.over());
     const GameState& st = g.state();
-    CHECK(st.clock <= 0.001 + 0);
+    CHECK((st.clock <= 0.001 || st.quarter >= 5)); // an overtime score ends it early
     CHECK(st.quarter >= 4);
     for (int t = 0; t < 2; ++t) {
         const TeamStats& ts = g.stats()[std::size_t(t)];
@@ -260,4 +260,51 @@ TEST_CASE("rules are data: shorter quarters mean fewer plays")
     a.play_all();
     b.play_all();
     CHECK(b.stats()[0].plays + b.stats()[1].plays < a.stats()[0].plays + a.stats()[1].plays);
+}
+
+TEST_CASE("run fits: every box gap has an owner or is the call's designed bubble")
+{
+    auto owners = [](Coverage cov) {
+        PassSetup s;
+        s.run = 1; // inside zone right
+        s.coverage = cov;
+        s.full_line = true;
+        s.seed = 4400;
+        PassPlay p(s);
+        int b_left = 0, b_right = 0, force = 0;
+        for (int d = 0; d < 7; ++d) {
+            if (p.run_fit(d) == 1 && std::abs(p.run_gap(d) - 2.3) < 0.01) ++b_left;
+            if (p.run_fit(d) == 1 && std::abs(p.run_gap(d) + 2.3) < 0.01) ++b_right;
+            if (p.run_fit(d) == 2) ++force;
+        }
+        return std::array<int, 3>{b_left, b_right, force};
+    };
+    const auto c3 = owners(Coverage::Cover3), c2 = owners(Coverage::Cover2), m2 = owners(Coverage::Man2);
+    CHECK(c3[0] == 1); // Mike and the rotated safety take the B gaps
+    CHECK(c3[1] == 1);
+    CHECK(c3[2] == 2); // curl-flat players are the force
+    CHECK(c2[0] + c2[1] == 2); // the Mike takes one B; the other is a bubble the hook-curl fills late
+    CHECK(c2[2] == 2);         // hard-flat corners force
+    CHECK(m2[0] + m2[1] == 1); // 2-Man: one B gap has no owner (its designed weakness)
+}
+
+TEST_CASE("the back's vision matters now that he reads a key")
+{
+    auto ypc = [](int vision) {
+        double yards = 0;
+        const int n = 600;
+        for (int i = 0; i < n; ++i) {
+            PassSetup s;
+            s.run = i % 4; // the zone runs (they have a key)
+            s.coverage = static_cast<Coverage>((i / 4) % kCoverageCount);
+            s.full_line = true;
+            s.seed = 14000 + std::uint64_t(i);
+            s.receivers[4].vision = vision;
+            yards += PassPlay(s).run().yards;
+        }
+        return yards / n;
+    };
+    const double poor = ypc(30), elite = ypc(99);
+    MESSAGE("zone runs, yards per carry: vision 30 " << poor << ", vision 99 " << elite);
+    CHECK(elite > poor + 0.2);
 }

@@ -41,6 +41,7 @@ struct ContactStats {
     bool fumbled = false;
     bool defense_recovered = false;
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
+    Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt
     Scalar down_x = 0;
 };
 
