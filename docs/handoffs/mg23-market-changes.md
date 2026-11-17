@@ -1,7 +1,7 @@
 # MG23 follow-up: trades, holdouts and a free-agent price report (2026-11-17)
 
 Rob's decisions after the MG23 soak (see [mg23-tuning.md](mg23-tuning.md) for the league-age work).
-**Build: one milestone, "MG24M: trades, holdouts, FA price report, veteran anchoring", after MG24T.** Log each as a design
+**Build: one milestone, "MG24M: trades, holdouts, FA price report, veteran anchoring, pick values", after MG24T.** Log each as a design
 decision. Numbers are starting values in data, to tune by the soak.
 
 ## 1. Trades (soak: about 14 a year)
@@ -66,6 +66,28 @@ desperate or injuries create a need. **Teams' offers are untouched** (value to t
 5. **Report:** how many veterans 30+ signed in each phase (first FA week, rest of FA, camp, cut-down, weeks 1–4,
    never), and the size of their anchors.
 
+## 5. Pick values follow class quality, by tier (Rob, 2026-11-17)
+1. **True level per pick tier:** each class has a true quality level for **round 1** (first-round talent),
+   **rounds 2–3** (day-2 depth) and **rounds 4–7** (late depth), on the same five steps as the position groups:
+   barren / weak / normal / deep / elite. Derived from the class's real make-up (position-group rolls +
+   whole-class roll); thresholds in data.
+2. **Each team's view = the true level or one step either side, never more.** The chance of being a step off
+   follows the team's director of player personnel, its scouts' judging skills and % of the class scouted. Next
+   year's class: same one-step limit, higher chance of a miss. Picks 2+ years out: no view.
+3. **Pick value in trades (the team's own view):**
+
+   | Level | Round 1 | Rounds 2–3 | Rounds 4–7 |
+   |---|---|---|---|
+   | Barren | −15 % | −10 % | −6 % |
+   | Weak | −8 % | −5 % | −3 % |
+   | Normal | 0 | 0 | 0 |
+   | Deep | +8 % | +5 % | +3 % |
+   | Elite | +15 % | +10 % | +6 % |
+
+   Next year's picks: half these. 2+ years out: none. All data.
+4. Two teams can see the same class one step apart, so both can believe they won a pick trade; the draft shows
+   who read it right. Pundits report their own (public) view the same way.
+5. **Viewer:** each team's view per tier vs the truth, and the pick values used in its trades.
+
 ## Not decided yet (don't build)
-- **Pick values following class strength** (picks in a class the scouts call strong are worth more): asked
-  about, not decided.
+- Nothing left here.
