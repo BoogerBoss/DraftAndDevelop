@@ -99,6 +99,7 @@ RushStyle parse_style(const char* s)
 } // namespace
 
 bool g_classic_qb = false; // --classic: the old QB (fixed progression) instead of the read engine
+Protection g_protection = Protection::Auto; // --protection jet|left|right: force one protection
 
 // --passing: 7-on-7 pass plays, every concept against every coverage.
 int run_passing(int reps, bool eleven)
@@ -149,7 +150,7 @@ int run_passing(int reps, bool eleven)
                     100 * r.drops / a, 100 * r.hard / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
     };
     const auto& book = playbook();
-    Row total, by_cov[kCoverageCount];
+    Row total, by_cov[kCoverageCount], by_prot[4];
     std::vector<Row> by_play(book.size());
     std::vector<Row> cell(book.size() * kCoverageCount);
     for (int c = 0; c < int(book.size()); ++c) {
@@ -160,10 +161,12 @@ int run_passing(int reps, bool eleven)
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = eleven;
                 s.classic_qb = g_classic_qb;
+                s.protection = g_protection;
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
                 add(by_cov[cov], r);
+                add(by_prot[static_cast<int>(r.protection)], r);
                 add(by_play[std::size_t(c)], r);
                 add(cell[std::size_t(c * kCoverageCount + cov)], r);
             }
@@ -220,6 +223,14 @@ int run_passing(int reps, bool eleven)
                     100.0 * total.step[0] / std::max(1, total.reason[1]), 100.0 * total.step[1] / std::max(1, total.reason[1]),
                     100.0 * total.step[2] / std::max(1, total.reason[1]),
                     100.0 * (total.step[3] + total.step[4] + total.step[5]) / std::max(1, total.reason[1]));
+        std::printf("By protection:");
+        for (int k = 1; k < 4; ++k) {
+            const Row& r = by_prot[k];
+            if (!r.plays) continue;
+            std::printf("  %s %d snaps: pressure %.1f%%, sacks %.1f%%, unblocked %.1f%%;", to_string(static_cast<Protection>(k)), r.plays,
+                        100.0 * r.pressured / r.plays, 100.0 * r.sacks / r.plays, 100.0 * r.unblocked / r.plays);
+        }
+        std::printf("\n");
         const int pressured = std::max(1, total.pressured);
         std::printf("Pressure came from: a lineman beating his block %.0f%%, an unblocked blitzer %.0f%%, a blitzer beating his pickup %.0f%%\n",
                     100.0 * total.source[1] / pressured, 100.0 * total.source[2] / pressured, 100.0 * total.source[3] / pressured);
@@ -758,6 +769,11 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--tackling")) tackling = true;
         if (!std::strcmp(argv[i], "--eleven")) eleven = true;
         if (!std::strcmp(argv[i], "--classic")) g_classic_qb = true;
+        if (!std::strcmp(argv[i], "--protection") && i + 1 < argc) {
+            const char* v = argv[i + 1];
+            g_protection = !std::strcmp(v, "jet") ? Protection::Jet : !std::strcmp(v, "left") ? Protection::HalfSlideL
+                         : !std::strcmp(v, "right") ? Protection::HalfSlideR : Protection::Auto;
+        }
         if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
         if (!std::strcmp(argv[i], "--separation")) separation = true;
         if (!std::strcmp(argv[i], "--running")) running = true;

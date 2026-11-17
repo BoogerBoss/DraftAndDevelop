@@ -172,6 +172,13 @@ int pick_run(Scalar u);
 enum class EyesStart : std::uint8_t { Auto, Left, Middle, Right };
 const char* to_string(EyesStart e);
 
+// Pass protection (docs/research/football-philosophy/13 2.1, 4): Jet (five man blocks, the centre
+// free for the first inside blitzer, the back checking), or a half slide left / right (the centre
+// and the slide side zone, the man side blocks man, the back scans the man side). Auto: Jet for
+// the quick game, otherwise a half slide toward the side the centre's count says.
+enum class Protection : std::uint8_t { Auto, Jet, HalfSlideL, HalfSlideR };
+const char* to_string(Protection p);
+
 enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
 
 // Logging (docs/research/football-philosophy/11 10.3, 12, 13): why a run was stuffed, why the QB
@@ -222,6 +229,10 @@ struct PassReport {
     bool disguised = false;        // the defence showed a disguised shell
     bool fooled = false;           // a disguise fooled him before the snap
     Scalar reid_time = -1;         // when he re-identified the played shell (s), -1 never needed / never did
+    Protection protection = Protection::Jet; // the protection played
+    int declared_mike = -1;        // the defender the centre named as the Mike, -1 none
+    int slide = 0;                 // the count's slide side (+1 left)
+    bool declare_error = false;    // the Mike or the slide was called wrong
     ThrowReason throw_reason = ThrowReason::None;
     PressureSource pressure_source = PressureSource::None;
 };
@@ -242,6 +253,7 @@ struct PassSetup {
     Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
+    Protection protection = Protection::Auto;
     int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
     int to_go = 0;
 
@@ -309,6 +321,10 @@ public:
     // The read engine's pre-snap plan (play art): the designated first read (receiver index, -1 on
     // a run or the classic QB), the side (+1 left), the shell he sees and a one-line description.
     int first_read() const { return first_read_; }
+    // The protection (13 4): the call, the Mike the centre named (defender index), the slide side.
+    Protection protection_call() const { return prot_; }
+    int declared_mike() const { return mike_; }
+    int slide_side() const { return slide_; }
     int read_side() const { return read_side_; }
     Shell shell_read() const { return shell_read_; }
     std::string read_plan() const;
@@ -544,6 +560,16 @@ private:
     void gap_pull_reads();
     void gap_line_inputs(std::vector<BodyInput>& frame);
     void gap_contests();
+    // Pass protection (protect.cpp).
+    Protection prot_ = Protection::Jet;
+    int slide_ = 0;
+    int mike_ = -1;
+    int helper_ol_ = 2;                  // the free blocker (the centre in Jet, the slide guard in a half slide)
+    int helper_sees_ = 0;
+    Scalar back_release_ = 0;            // the back checks (pass sets) until then
+    void declare_protection();
+    bool half_slide() const;
+    void half_slide_pickups();
     std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;

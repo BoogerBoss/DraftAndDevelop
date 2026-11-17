@@ -338,7 +338,24 @@ R (coverage review), numbers T. A tag on Cover 1 and 2-Man (`PassSetup::bracket`
 R (coverage review: pressure packages), numbers T. 11-on-11 only. In 7-on-7 a blitzer spies the
 middle as a robber instead.
 - **Blitz lane:** a blitzer runs to his gap at the line, then straight at the QB.
-- **Protection by rule:**
+- **The count** (R: 13 4.2; `protect.cpp`), before the snap on the shown alignment (read engine
+  passes; the classic QB always plays Jet):
+  - **Potential rushers:** the four down linemen, plus off-ball defenders within 6 yd deep and 6 yd
+    across (the box), plus anyone within 2 yd of the line wider than 6 yd.
+  - **The Mike:** five linemen own the four down and one more - the off-ball threat with the lowest
+    |y| + 0.3 x depth, a yard better on the side with more threats. (Cover 2, 3, 4: the middle
+    linebacker.)
+  - **The slide:** toward the side with more threats; a tie goes to the Mike's side.
+  - **Wrong calls:** chance 0.30 x (1 - the centre's anticipation) x the look (0.5 against four down
+    and one off-ball linebacker, 1.5 against a mug, three off-ball threats on one side or a
+    disguised shell, 1.0 otherwise). A QB with better decisions re-rolls with his own; his call
+    stands if it's clean. A wrong call names the next Mike or flips the slide (even chance). The
+    declaration rolls on its own random stream, so a Jet play is the play it always was.
+- **The protection** (R: 13 4.3-4.5; the choice T): **Jet** for the quick game and whenever the box
+  shows at most one off-ball threat (five linemen absorb five rushers); otherwise a **half slide**
+  toward the count's side. (The research half-slides every dropback where the back has a route;
+  against our even front that took the four-man rush's pressure from about 40% to 22%.)
+- **Jet** (today's protection, unchanged):
   - **Center:** the four linemen block the four rushers one-on-one; the center helps.
     - **What he takes:** the first inside blitzer, within 3.5 yd of the middle and shallower
       than 3 yd.
@@ -347,6 +364,18 @@ middle as a robber instead.
     he stays in for a blitzer coming inside 3 yd that the center can't take (outside, or the
     center is busy).
   - Most dangerous blitzer first: closest to the QB.
+- **Half slide** (R: 13 4.3; to side s):
+  - The centre blocks the slide-side tackle (he shades the centre: the slide-side A gap), the
+    slide-side tackle the end; the man-side guard and tackle block their men.
+  - **The slide-side guard** is the free zone blocker: he takes the first blitzer into the
+    slide-side A / B gaps (from half a yard across the middle to 3.5 yd out, shallower than 3 yd)
+    once he reads it, after 3 + 9 x (1 - anticipation) ticks (a zone blocker isn't late); until then
+    he helps inside as the centre does in Jet.
+  - **The back** checks: he sets beside the QB on the man side (a yard across, 0.6 m in front)
+    until 0.6 s, and takes the first man-side blitzer (half a yard into the slide side at most)
+    who's inside 1.5 yd of the line, as he sees him (lag 3 + 10 x (1 - anticipation) ticks), from
+    0.15 s. Then he runs his route from where he is.
+  - Anyone else coming is unaccounted (the QB's: hot). An edge blitzer outside the slide is one.
 - **Pickups** use the same hand fight as the line (section 16). As a rusher, a blitzer has his
   speed, strength = (hit power + tackling) / 2 - 15, technique 55, power moves = hit power - 10,
   finesse 60. As a blocker, the back has strength = break tackle - 20 and
@@ -1026,6 +1055,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     boom-or-bust run; NFL power about 4.0-4.3). The end's spill / box choice is a coin flip until
     the coordinator has the dial.
   - Six-man protection with a tight end.
+  - Protections beyond Jet and the half slide (full slide, BOB, Seven, Max, scan and chip tags), the
+    zone blocker's roll to an edge rusher, a man blocker freed by a dropping lineman, the pair pool
+    (a blocker passing his man off), and the pre-snap hot count with sight routes (13 steps 2-5).
+    Against Cover 0 the half slide leaves a rusher free on 83% of snaps (the green dog or the edge;
+    the research's target is 35-55%, once the hot count exists).
   - Disguise beyond the safety shell.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).

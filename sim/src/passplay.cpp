@@ -353,6 +353,8 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             const RunConcept& rcg = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()];
             scheme_ = rcg.scheme;
             if (rcg.scheme == RunScheme::Power || rcg.scheme == RunScheme::Counter || rcg.scheme == RunScheme::Trap) plan_gap_blocks(rcg);
+        } else if (!setup.classic_qb) {
+            declare_protection(); // the count, the Mike, the slide (13 4.2)
         }
         for (int i = 0; i < 4; ++i) {
             const Vec2 outside{0, dl_y[i] > 0 ? Scalar(1) : Scalar(-1)};
@@ -574,6 +576,10 @@ void PassPlay::step(const Input* human)
             in = contact_->carrier_input(human, ai);
         } else if (is_run() && i == 4 && phase_ == PlayPhase::Dropback) {
             in = run_back_ai();
+        } else if (i == 4 && !back_blocking_ && phase_ == PlayPhase::Dropback && w_.time() < back_release_) {
+            // Check-release (13 4.4): he sets beside the QB on the man side, scanning, until his release.
+            const Vec2 q = w_.body(qb_).pos;
+            in = Input::from_stick(steer_to(w_.body(id).pos, q + Vec2{Scalar(0.6), -static_cast<Scalar>(slide_) * yards(1)}, Scalar(0.5)));
         } else if (i == 4 && back_blocking_ && phase_ == PlayPhase::Dropback) {
             for (const Pickup& pk : pickups_) {
                 if (pk.back) in = pk.pair->blocker_input(w_.body(qb_).pos);
@@ -1788,17 +1794,18 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
     // the two inside rushers.
     for (const Pickup& pk : pickups_) {
         if (!pk.back) {
-            frame.push_back({ol_[2], pk.pair->blocker_input(qb)});
+            frame.push_back({pk.pair->blocker(), pk.pair->blocker_input(qb)});
             return;
         }
     }
-    const Body& c = w_.body(ol_[2]);
+    // The free blocker (the centre in Jet, the slide guard in a half slide) helps inside.
+    const Body& c = w_.body(ol_[std::size_t(helper_ol_)]);
     const Body& a = w_.body(dl_[1]);
     const Body& b = w_.body(dl_[2]);
     const Body& threat = length(a.pos - qb) < length(b.pos - qb) ? a : b;
     const Vec2 to_t = threat.pos - qb;
     const Vec2 spot = qb + normalized_or(to_t, {1, 0}) * max(yards(1.5), length(to_t) - Scalar(1.1));
-    frame.push_back({ol_[2], Input::from_stick(steer_to(c.pos, spot, Scalar(0.5)))});
+    frame.push_back({ol_[std::size_t(helper_ol_)], Input::from_stick(steer_to(c.pos, spot, Scalar(0.5)))});
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1880,6 +1887,10 @@ void PassPlay::protection()
                 ++report_.rushers;
             }
         }
+    }
+    if (half_slide()) {
+        half_slide_pickups();
+        return;
     }
     auto picked = [&](int i) {
         for (const Pickup& pk : pickups_) {
@@ -2000,6 +2011,9 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(center_released_ ? 1 : 0);
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
+    h.add_u8(static_cast<std::uint8_t>(prot_));
+    h.add_u8(static_cast<std::uint8_t>(slide_ + 1));
+    h.add_u8(static_cast<std::uint8_t>(mike_ + 1));
     h.add_u8(static_cast<std::uint8_t>(gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0) | (trap_squeeze_ ? 32 : 0)));
     for (int q = 0; q < puller_count_; ++q) {
         h.add_u8(pullers_[std::size_t(q)].up ? 1 : 0);

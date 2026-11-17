@@ -52,7 +52,7 @@ TEST_CASE("cover 0 sends six (seven with the green dog), the protection can't bl
     CHECK(double(c0.rushers) / c0.plays >= 6.0);
     CHECK(c0.unblocked > c0.plays / 3);
     CHECK(c0.sacks > c1.sacks);
-    CHECK(c0.ttt / c0.throws < c1.ttt / c1.throws - 0.2); // the QB gets it out hot
+    CHECK(c0.ttt / c0.throws < c1.ttt / c1.throws - 0.1); // the QB gets it out hot (0.2 before the half slide: it absorbs one more blitzer)
 }
 
 TEST_CASE("a fire zone rushes five and the center picks up the blitzing Mike")
