@@ -124,11 +124,12 @@ sets for dense tables on a pad · text readable on a TV.
 | Wed | Film / install | Full pads (the week's padded slot) | Walkthrough | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
 | Thu | Film | Shells | Walkthrough | Injury report (delegated) | — |
 | Fri | Walkthrough (red zone, two-minute) | Light | Film | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
-| Sat | Walkthrough | Film | Off / travel | Practice-squad call-ups executed (decided Friday) | — |
+| Sat | **Walkthrough** (locked) | **Travel** (away, locked) | — | Practice-squad call-ups executed (decided Friday) | — |
 | Sun | — | — | — | **Game day** (Segment 3) | ✅ |
 
 - **Default stops: Monday, Wednesday, Friday** (plus game day). Every stop can be delegated, down to game day only.
 - The game plan lives on the **Game plan screen** with the opponent matchup panel.
+- **The day before every game in North America is locked: walkthrough + travel** (away games) (Rob, 2026-11-17).
 - **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game;
   teams heading east across several time zones may leave a day earlier) — nothing to set. **Only transatlantic trips
   let the user pick the flight day:** early in the week (less travel fatigue and jet lag, limited practice access
