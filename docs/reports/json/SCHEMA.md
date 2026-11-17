@@ -187,3 +187,8 @@ file names its columns.
 - `checks[]`: `group`, `check`, `value`, `target`, `verdict` (ok / watch / FAIL).
 - `retirements[]` with `retirementColumns` (`season`, `id`, `group`, `position`, `age`, `careerSeasons`, `peakAge`, `peakOverall`, `overall`).
 - `invariants`: `daysChecked`, `daysWithViolation`, `samples[]`.
+
+### `franchise-schemes.json` (MG24)
+- `schemes[]`: `id`, `label`, `side` (offence / defence / coverage), `packages` (package → share), `roleOverrides` ("package/slot" → role), `tendencies`, `manRate`, `playbook[]` (`playColumns`: name, concept, kind, package, situations).
+- `teams{id}`: `offence`, `defence`, `coverage`, `roleSnaps` (role → share of its side's snaps), `predictability` (0–1), `fit[]` (`fitColumns`: id, overall, scheme fit), `plans[]` (`planColumns`: season, week, opponent, pass %, play-action %, blitz %, man %, tilt %, target (their pass D − run D), read of us %, edge, featured ids).
+- `franchise.json` teams gain `packages` (the team's own, schemes applied) and `schemes`.

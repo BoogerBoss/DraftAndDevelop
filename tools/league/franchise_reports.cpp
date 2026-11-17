@@ -10,6 +10,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
 
@@ -95,7 +96,7 @@ void depth_report(const std::string& outDir, const World& w, const FranchiseRun&
     const auto& t = w.L.teams.front();
     const auto& chart = w.teams.at(t.id).depth.chart;
     md << "## " << t.fullName << " — every package\n\n";
-    for (const auto& pk : w.depthData.packages) {
+    for (const auto& pk : team_packages(w, t.id)) {
         auto it = chart.find(pk.id);
         if (it == chart.end()) continue;
         md << "### " << pk.label << " (" << pk.side;

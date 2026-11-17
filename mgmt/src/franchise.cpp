@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/schemes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -253,6 +254,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& t : W.L.teams) order.push_back(t.id);
     std::stable_sort(order.begin(), order.end(), [&](const std::string& a, const std::string& b) { return W.st.teamQuality[a] < W.st.teamQuality[b]; });
     W.lastDraftOrder = order;
+    assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     begin_league_year(W, season);
     generate_initial_contracts(W);
     generate_philosophies(W);
@@ -504,10 +506,16 @@ void play_game_day(World& w)
                 }
             }
     const auto strength = healthy_strength(w);
+    make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
     for (const auto& g : w.season.schedule.games) {
         if (g.week != wk) continue;
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(w.year.season) + "/" + g.id), Rng::hash(g.id) | 1u);
-        const ScoreLine sc = placeholder_score(w.L, w.placeholder, strength, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
+        auto withPlans = strength;
+        for (const std::string* side : {&g.home, &g.away}) {
+            const auto& plans = w.teams.at(*side).plans;
+            if (!plans.empty() && plans.back().week == wk && plans.back().season == w.year.season) withPlans[*side] += plans.back().edge;
+        }
+        const ScoreLine sc = placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
         res.homeTd = sc.homeTd;
         res.awayTd = sc.awayTd;

@@ -18,6 +18,7 @@
 #include "footballmgmt/leaguegen.h"
 #include "footballmgmt/season.h"
 #include "footballmgmt/staff.h"
+#include "footballmgmt/scheme_types.h"
 
 namespace fmgmt {
 
@@ -103,6 +104,11 @@ struct TeamFile {
     Philosophy philosophy; // the GM's (B9)
     Reputation reputation; // behavioural reputation and credibility (R4, #26)
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
+    // schemes and game plans (Topic 4 A, MG24)
+    std::string offScheme, defScheme, coverage;
+    std::vector<DepthPackage> packages;          // the depth packages its schemes use (shares and roles applied)
+    std::map<std::string, double> roleSnaps;     // role -> share of its side's snaps (scheme fit)
+    std::vector<GamePlan> plans;                 // every game's plan, oldest first (tendencies, P7)
 };
 
 struct RosterPolicy {
@@ -135,6 +141,7 @@ public:
     RosterPolicy policy;
     StaffDefs sd;
     DepthData depthData;
+    SchemeData schemes;
     ContractFigures figures;
     MarketData market;
     std::map<std::string, Contract> contracts;        // player id -> his current contract

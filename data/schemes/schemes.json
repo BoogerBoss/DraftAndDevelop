@@ -1,0 +1,138 @@
+{
+  // Schemes, stock playbooks and the weekly game plan (Topic 4 A #1-#3, P7; MG24).
+  //
+  // A scheme family decides which formation packages a team uses, how often (`packages`: package id ->
+  // share of its side's snaps; ids from data/roster/depth.json, missing = not used), and which role each
+  // slot asks for (`roleOverrides`: "package/slot" -> role). A player's value to a team is his proficiency
+  // at the roles its schemes use (Topic 2: position proficiency per role). Coordinators bring schemes: a
+  // team's offence comes from its offensive coordinator, its defence and coverage from its defensive
+  // coordinator (`weight` = how often a generated coordinator runs it).
+  //
+  // Playbooks are stock per scheme: play names and concepts only (no play designer in v1). `kind` run |
+  // pass; `package` = the personnel it is called from; `situations` = where the coordinator likes it.
+  "offence": [
+    { "id": "west_coast", "label": "West Coast", "weight": 1.2,
+      "packages": { "base_off": 0.56, "twelve": 0.2, "third_down": 0.13, "short_yardage": 0.06, "goal_line_off": 0.05 },
+      "roleOverrides": {},
+      "tendencies": { "passRate": 0.58, "playAction": 0.22, "deepShare": 0.14 },
+      "playbook": [
+        { "name": "Spider 2 Y Banana", "concept": "short timing", "kind": "pass", "package": "base_off", "situations": ["any", "third_short"] },
+        { "name": "Slant-Flat", "concept": "quick game", "kind": "pass", "package": "base_off", "situations": ["any", "red_zone"] },
+        { "name": "Drive", "concept": "crossers", "kind": "pass", "package": "base_off", "situations": ["any", "third_medium"] },
+        { "name": "Y Stick", "concept": "option route", "kind": "pass", "package": "third_down", "situations": ["third_short", "third_medium"] },
+        { "name": "Boot Keep", "concept": "play action", "kind": "pass", "package": "twelve", "situations": ["any"] },
+        { "name": "Inside Zone", "concept": "zone run", "kind": "run", "package": "base_off", "situations": ["any"] },
+        { "name": "Toss Crack", "concept": "perimeter run", "kind": "run", "package": "twelve", "situations": ["any"] },
+        { "name": "QB Sneak", "concept": "short yardage", "kind": "run", "package": "short_yardage", "situations": ["third_short", "goal_line"] } ] },
+    { "id": "air_raid", "label": "Air Raid", "weight": 0.8,
+      "packages": { "base_off": 0.72, "third_down": 0.2, "twelve": 0.04, "short_yardage": 0.02, "goal_line_off": 0.02 },
+      "roleOverrides": { "base_off/RB": "Third-down back" },
+      "tendencies": { "passRate": 0.66, "playAction": 0.12, "deepShare": 0.2 },
+      "playbook": [
+        { "name": "Four Verts", "concept": "vertical stretch", "kind": "pass", "package": "base_off", "situations": ["any", "two_minute"] },
+        { "name": "Mesh", "concept": "crossers", "kind": "pass", "package": "base_off", "situations": ["any", "third_medium"] },
+        { "name": "Y Cross", "concept": "levels", "kind": "pass", "package": "base_off", "situations": ["any", "third_long"] },
+        { "name": "Shallow", "concept": "crossers", "kind": "pass", "package": "third_down", "situations": ["third_medium"] },
+        { "name": "Stick-Draw", "concept": "draw", "kind": "run", "package": "base_off", "situations": ["any", "third_long"] },
+        { "name": "Bubble Screen", "concept": "screen", "kind": "pass", "package": "base_off", "situations": ["any"] },
+        { "name": "Inside Zone Read", "concept": "zone read", "kind": "run", "package": "base_off", "situations": ["any", "red_zone"] } ] },
+    { "id": "spread", "label": "Spread option", "weight": 0.9,
+      "packages": { "base_off": 0.66, "third_down": 0.16, "twelve": 0.1, "short_yardage": 0.04, "goal_line_off": 0.04 },
+      "roleOverrides": { "base_off/SLOT": "Gadget" },
+      "tendencies": { "passRate": 0.56, "playAction": 0.18, "deepShare": 0.16 },
+      "playbook": [
+        { "name": "Zone Read", "concept": "option", "kind": "run", "package": "base_off", "situations": ["any", "red_zone"] },
+        { "name": "RPO Glance", "concept": "run-pass option", "kind": "pass", "package": "base_off", "situations": ["any"] },
+        { "name": "Jet Sweep", "concept": "perimeter run", "kind": "run", "package": "base_off", "situations": ["any"] },
+        { "name": "Smash", "concept": "high-low", "kind": "pass", "package": "base_off", "situations": ["any", "red_zone"] },
+        { "name": "Snag", "concept": "triangle", "kind": "pass", "package": "third_down", "situations": ["third_medium"] },
+        { "name": "QB Power", "concept": "gap run", "kind": "run", "package": "short_yardage", "situations": ["third_short", "goal_line"] },
+        { "name": "Tunnel Screen", "concept": "screen", "kind": "pass", "package": "base_off", "situations": ["third_long"] } ] },
+    { "id": "power_run", "label": "Power run", "weight": 0.8,
+      "packages": { "base_off": 0.34, "twelve": 0.3, "short_yardage": 0.18, "goal_line_off": 0.08, "third_down": 0.1 },
+      "roleOverrides": { "twelve/TE2": "Inline" },
+      "tendencies": { "passRate": 0.47, "playAction": 0.3, "deepShare": 0.18 },
+      "playbook": [
+        { "name": "Power O", "concept": "gap run", "kind": "run", "package": "short_yardage", "situations": ["any", "third_short"] },
+        { "name": "Counter Trey", "concept": "gap run", "kind": "run", "package": "twelve", "situations": ["any"] },
+        { "name": "Iso", "concept": "lead run", "kind": "run", "package": "short_yardage", "situations": ["any", "goal_line"] },
+        { "name": "Duo", "concept": "inside run", "kind": "run", "package": "twelve", "situations": ["any", "red_zone"] },
+        { "name": "PA Deep Over", "concept": "play action", "kind": "pass", "package": "twelve", "situations": ["any"] },
+        { "name": "Flood", "concept": "three-level stretch", "kind": "pass", "package": "base_off", "situations": ["third_medium", "third_long"] },
+        { "name": "TE Leak", "concept": "play action", "kind": "pass", "package": "goal_line_off", "situations": ["goal_line"] } ] },
+    { "id": "zone_run", "label": "Wide zone", "weight": 1.0,
+      "packages": { "base_off": 0.5, "twelve": 0.28, "third_down": 0.12, "short_yardage": 0.05, "goal_line_off": 0.05 },
+      "roleOverrides": {},
+      "tendencies": { "passRate": 0.52, "playAction": 0.32, "deepShare": 0.17 },
+      "playbook": [
+        { "name": "Outside Zone", "concept": "zone run", "kind": "run", "package": "base_off", "situations": ["any"] },
+        { "name": "Inside Zone Split", "concept": "zone run", "kind": "run", "package": "twelve", "situations": ["any", "red_zone"] },
+        { "name": "Naked Boot", "concept": "play action", "kind": "pass", "package": "twelve", "situations": ["any"] },
+        { "name": "Yankee", "concept": "play action shot", "kind": "pass", "package": "base_off", "situations": ["any"] },
+        { "name": "Dagger", "concept": "seam-dig", "kind": "pass", "package": "third_down", "situations": ["third_long"] },
+        { "name": "Stick", "concept": "quick game", "kind": "pass", "package": "third_down", "situations": ["third_short", "third_medium"] },
+        { "name": "Duo", "concept": "inside run", "kind": "run", "package": "short_yardage", "situations": ["goal_line", "third_short"] } ] }
+  ],
+  "defence": [
+    { "id": "four_three", "label": "4-3", "weight": 1.2,
+      "packages": { "base_def": 0.27, "nickel": 0.55, "dime": 0.11, "goal_line_def": 0.04, "short_yardage_def": 0.03 },
+      "roleOverrides": {},
+      "tendencies": { "blitzRate": 0.24 },
+      "playbook": [
+        { "name": "Cover 3 Buzz", "concept": "zone", "kind": "coverage", "package": "base_def", "situations": ["any"] },
+        { "name": "Over Front Fire Zone", "concept": "zone pressure", "kind": "pressure", "package": "nickel", "situations": ["third_medium", "third_long"] },
+        { "name": "Cover 1 Robber", "concept": "man", "kind": "coverage", "package": "nickel", "situations": ["any", "red_zone"] },
+        { "name": "Tampa 2", "concept": "zone", "kind": "coverage", "package": "nickel", "situations": ["third_long", "two_minute"] },
+        { "name": "Bear Front", "concept": "run fit", "kind": "run_fit", "package": "goal_line_def", "situations": ["goal_line", "third_short"] } ] },
+    { "id": "three_four", "label": "3-4", "weight": 1.0,
+      "packages": { "base_def": 0.3, "nickel": 0.52, "dime": 0.11, "goal_line_def": 0.04, "short_yardage_def": 0.03 },
+      "roleOverrides": { "base_def/DE1": "LDE", "base_def/DE2": "RDE", "base_def/DT1": "NT", "base_def/DT2": "OLB", "base_def/SAM": "OLB",
+                         "nickel/DE1": "OLB", "nickel/DE2": "OLB", "nickel/DT1": "LDE", "nickel/DT2": "RDE",
+                         "short_yardage_def/DE1": "LDE", "short_yardage_def/DE2": "RDE", "short_yardage_def/SAM": "OLB" },
+      "tendencies": { "blitzRate": 0.3 },
+      "playbook": [
+        { "name": "Cover 1 Lurk", "concept": "man", "kind": "coverage", "package": "base_def", "situations": ["any"] },
+        { "name": "Odd Front Sim", "concept": "simulated pressure", "kind": "pressure", "package": "nickel", "situations": ["third_medium", "third_long"] },
+        { "name": "Cover 3 Match", "concept": "match zone", "kind": "coverage", "package": "base_def", "situations": ["any"] },
+        { "name": "OLB Fire", "concept": "edge pressure", "kind": "pressure", "package": "base_def", "situations": ["any", "red_zone"] },
+        { "name": "Tite Front", "concept": "run fit", "kind": "run_fit", "package": "short_yardage_def", "situations": ["third_short", "goal_line"] } ] },
+    { "id": "nickel_base", "label": "Nickel base", "weight": 0.9,
+      "packages": { "base_def": 0.1, "nickel": 0.7, "dime": 0.14, "goal_line_def": 0.03, "short_yardage_def": 0.03 },
+      "roleOverrides": { "nickel/SS": "Big nickel" },
+      "tendencies": { "blitzRate": 0.2 },
+      "playbook": [
+        { "name": "Quarters", "concept": "match zone", "kind": "coverage", "package": "nickel", "situations": ["any"] },
+        { "name": "Cover 6", "concept": "split field", "kind": "coverage", "package": "nickel", "situations": ["any", "two_minute"] },
+        { "name": "Nickel Cat", "concept": "slot pressure", "kind": "pressure", "package": "nickel", "situations": ["third_medium"] },
+        { "name": "2-Man", "concept": "man under", "kind": "coverage", "package": "dime", "situations": ["third_long"] },
+        { "name": "Bear Front", "concept": "run fit", "kind": "run_fit", "package": "short_yardage_def", "situations": ["goal_line", "third_short"] } ] }
+  ],
+  // Coverage styles (the defensive coordinator's preference): how often he plays man.
+  "coverage": [
+    { "id": "cover3", "label": "Single-high zone (Cover 3)", "weight": 1.0, "manRate": 0.25 },
+    { "id": "tampa2", "label": "Two-high zone (Tampa 2)", "weight": 0.7, "manRate": 0.18 },
+    { "id": "man_press", "label": "Press man", "weight": 0.7, "manRate": 0.6 },
+    { "id": "quarters", "label": "Quarters (match)", "weight": 0.9, "manRate": 0.32 }
+  ],
+  // Scheme fit in roster value: value += weight x (fit - his overall); fit = his best over the roles his
+  // team's schemes use of (grade - unusedGroupPenalty x (1 - snaps / fullShare)), snaps = the role's share
+  // of its side's snaps (capped at fullShare). A fullback is worth little to an Air Raid team.
+  "fit": { "weight": 0.6, "unusedGroupPenalty": 6, "fullShare": 0.25 },
+  // The weekly game plan (Topic 4 #3, P7). The coordinators suggest it (AI teams take the suggestion):
+  //   balance: the scheme's pass rate, tilted toward the opponent's weaker unit (pass defence vs run
+  //            defence, by their chart) by `tiltPerPoint` per rating point, at most `maxTilt`
+  //   blitz:   the scheme's rate, + `blitzVsYoungQb` against a QB in his first two years
+  //   man:     the coverage style's rate, - `manVsElite` when the opponent's best receiver is 85+
+  //   featured: the two best skill players (by snap-weighted grade)
+  //   rotation: keep fresh / normal / grind per position group (used by the health model, MG26)
+  // Opponents read your tendencies: the spread of your balance and blitz rate over the last
+  // `readWindow` games; a spread under `predictableSpread` is predictable. Their read = predictability
+  // x their defensive coordinator's game_preparation / 20. In the placeholder result a team gains
+  // `matchupEdge` x how well its plan targets the weaker unit, and loses `readPenalty` x the opponent's read.
+  "gamePlan": {
+    "tiltPerPoint": 0.008, "maxTilt": 0.08, "blitzVsYoungQb": 0.06, "manVsElite": 0.1,
+    "readWindow": 4, "predictableSpread": 0.04, "planNoise": 0.03,
+    "matchupEdge": 12.0, "readPenalty": 1.2,
+    "rotationDefault": "normal"
+  }
+}

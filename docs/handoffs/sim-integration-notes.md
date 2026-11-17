@@ -77,3 +77,28 @@ model), `injury_proneness` / `injury_severity` / `healing` (injury model, later)
 technical ratings and `pre_snap` / `scheme_discipline` / `play_recognition` are scaled by the player's
 proficiency in that role (`fmgmt::role_overall` shows the rule) — the sim should apply the same
 scaling when a player lines up out of position.
+## 3. Topics 3–6 hooks (management → sim)
+
+The management layer runs on placeholder game results until the 11v11 sim takes over. Each hook below
+has a clear interface and a placeholder; the sim replaces the placeholder, not the interface.
+
+### 3.1 Depth charts and packages (MG17, MG24) — `depth.h`, `schemes.h`
+- `team_packages(w, team)`: the formation packages a team uses, each with `share` (how often on the field
+  for its side) and slots with the **role** each slot asks for (schemes override roles, e.g. a 3-4 puts
+  OLBs where a 4-3 has a SAM and a tackle). `w.teams[team].depth.chart[package][slot]` = players best
+  first. The sim picks the package from the play call and lines up the chart's players.
+- `snap_shares(w, team)` is the placeholder for who plays how much; the sim should report real snaps
+  back into `SeasonLine.snaps` (development and service read it).
+
+### 3.2 Game plan and play calls (MG24) — `schemes.h`
+- `GamePlan` per team per game (`w.teams[team].plans.back()`): pass rate, play-action rate, blitz rate,
+  man rate, featured players, and **rotation per position group** (keep_fresh / normal / grind) for
+  automated substitutions.
+- `recommend_play(w, team, side, PlaySituation, rng)` → a `Play` from the team's stock playbook (name,
+  concept, kind, package, situations), weighted by the plan. The sim's coordinator AI calls it in simmed
+  games and shows it as the suggestion in played games. `situation_tag()` maps down / distance / field
+  position / clock to the playbook's situation tags.
+- Tendencies (P7): `predictability(w, team)` and `tendency_read(w, reader, team)` say how readable a
+  team's recent plans are. Placeholder effect: `game_plan_edge()` adds up to about ±1 strength point in
+  the placeholder result. In the sim, a defence that reads an offence should get earlier keys / better
+  play recognition against its favourite calls (not scripted outcomes).

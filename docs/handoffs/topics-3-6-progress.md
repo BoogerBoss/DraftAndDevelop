@@ -205,3 +205,16 @@ MG22B commit: `f531ae3`.
   4.1, trades 14 a year, holdouts 11 a year, mean rostered overall 73.2. The 8-team league: 0 violations.
 - Tests: 144 doctest cases; 6 CTest checks pass (CTest now ~4 minutes). Regeneration ~3 minutes.
 - Next: MG24 schemes, playbooks and the game plan (Topic 4).
+
+MG23 commit: `e67b46c`.
+
+### MG24 — Schemes, playbooks, game plan ✅
+- `data/schemes/schemes.json` (5 offences, 3 defences, 4 coverage styles, stock playbooks, fit and
+  game-plan numbers); `scheme_types.h`, `schemes.h/.cpp`: assignment from coordinators, team packages
+  (depth charts, snap shares and chart strength now read them), scheme fit in roster value, weekly game
+  plans (tilt to the weaker unit, blitz / man adjustments, featured players, rotation), predictability and
+  tendency reads, the plan edge in the placeholder result, `recommend_play()` hook.
+- Export `json/franchise-schemes.json`; teams in `franchise.json` gain `packages` and `schemes`; viewer tab
+  **Game plan**; the Depth chart tab shows each team's own packages. Sim notes §3.1–3.2.
+- Tests: 149 doctest cases (`test_schemes.cpp`, 5); CTest 6 checks.
+- Next: MG24T league age and talent flow (Rob, main 5c677ff `mg23-tuning.md`), then MG25.

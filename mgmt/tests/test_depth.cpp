@@ -5,6 +5,7 @@
 #include <set>
 
 #include "footballmgmt/depth.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
 
 using namespace fmgmt;
@@ -69,7 +70,7 @@ TEST_CASE("depth: every slot of every package is filled with healthy players who
     World& w = wk1().f.w();
     for (const auto& t : w.L.teams) {
         const auto& chart = w.teams.at(t.id).depth.chart;
-        for (const auto& pk : w.depthData.packages) {
+        for (const auto& pk : team_packages(w, t.id)) {
             std::set<std::string> starters;
             for (const auto& sl : pk.slots) {
                 const auto& list = chart.at(pk.id).at(sl.id);

@@ -74,12 +74,14 @@
     if (!need(view, "franchise")) return;
     const f = F();
     const team = args[0] && DATA.idx.team.get(args[0]) ? args[0] : DATA.league.teams[0].id;
-    const pkgId = args[1] && f.packages.some((p) => p.id === args[1]) ? args[1] : f.packages[0].id;
+    const t = f.teams.find((x) => x.id === team);
+    const pks = t.packages || f.packages; // the team's own packages: its schemes' shares and slot roles (MG24)
+    const pkgId = args[1] && pks.some((p) => p.id === args[1]) ? args[1] : pks[0].id;
     view.append(h("div", { class: "controls" },
       control("Team", select(teamOptions(), team, (v) => (location.hash = "depth/" + v + "/" + pkgId))),
-      control("Package", select(f.packages.map((p) => ({ value: p.id, label: p.label + (p.side === "special" ? "" : ` (${Math.round(p.share * 100)} %)`) })), pkgId, (v) => (location.hash = "depth/" + team + "/" + v)))));
-    const t = f.teams.find((x) => x.id === team);
-    const pk = f.packages.find((p) => p.id === pkgId);
+      control("Package", select(pks.map((p) => ({ value: p.id, label: p.label + (p.side === "special" ? "" : ` (${Math.round(p.share * 100)} %)`) })), pkgId, (v) => (location.hash = "depth/" + team + "/" + v)))));
+    if (t.schemes) view.append(h("p", { class: "note" }, `Schemes: offence ${t.schemes.offence}, defence ${t.schemes.defence}, coverage ${t.schemes.coverage} (see the Game plan tab).`));
+    const pk = pks.find((p) => p.id === pkgId);
     const chart = (t.depth || {})[pkgId] || {};
     const tagLabel = (id) => { const tg = f.tags[id]; const d = tg && f.tagDefs.find((x) => x.id === tg); return d ? d.label : ""; };
     const cell = (e, first) => (e ? `${person(e[0]).name}${first ? ` (${e[1]} / ${e[2]})` : ""}${tagLabel(e[0]) ? " · " + tagLabel(e[0]) : ""}` : "—");
@@ -382,6 +384,50 @@
       { label: "Date", get: (s) => s.date }, { label: "Player", get: (s) => person(s.playerId).name }, { label: "Old", get: (s) => s.oldTeam },
       { label: "New", get: (s) => s.newTeam }, { label: "APY", get: (s) => "$" + (s.apy / 1e6).toFixed(2) + "M", num: true }, { label: "Tender", get: (s) => s.tender },
       { label: "Outcome", get: (s) => (!s.decided ? "pending" : s.matched ? "matched" : "not matched") }], A.offerSheets)));
+  };
+  // ---------------------------------------------------------------- Schemes and game plans (MG24)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["gameplan", "Game plan"]);
+  VIEWS.gameplan = (view, args) => {
+    intro(view, "Schemes and game plans", "Does each team play its own way? Coordinators bring the schemes (which packages and roles they use, and a stock playbook); each week they plan against the opponent's weaker unit, and repeated tendencies get read.");
+    if (!need(view, "franchise-schemes")) return;
+    const X = DATA["franchise-schemes"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    const sch = (id) => X.schemes.find((s) => s.id === id) || { label: id, playbook: [], packages: {}, tendencies: {} };
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "gameplan/" + v)))));
+    const o = sch(T.offence), d = sch(T.defence), c = sch(T.coverage);
+    view.append(card(`${teamName(team)} — schemes`, UI.kv([
+      ["Offence", `${o.label} (pass ${Math.round((o.tendencies.passRate || 0) * 100)} %, play action ${Math.round((o.tendencies.playAction || 0) * 100)} %)`],
+      ["Defence", `${d.label} (blitz ${Math.round((d.tendencies.blitzRate || 0) * 100)} %)`],
+      ["Coverage", `${c.label} (man ${Math.round((c.manRate || 0) * 100)} %)`],
+      ["How readable now", `${Math.round(T.predictability * 100)} % predictable over the last games`]])));
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    for (const s of [o, d]) {
+      grid.append(card(`${s.label} playbook`, UI.table([
+        { label: "Play", get: (p) => p[0] }, { label: "Concept", get: (p) => p[1] }, { label: "Kind", get: (p) => p[2] },
+        { label: "Package", get: (p) => p[3] }, { label: "Situations", get: (p) => p[4].join(", ") }], s.playbook)));
+    }
+    grid.append(card("Snap share by role (scheme)", Charts.bar(Object.entries(T.roleSnaps).sort((a, b) => b[1] - a[1]).map(([r, v]) => ({ label: r, value: Math.round(v * 100) })), { labelW: 110, width: 460, rowH: 14 })));
+    const pc = X.planColumns, pi = (k) => pc.indexOf(k);
+    const plans = T.plans.slice().reverse();
+    if (plans.length) {
+      const last = T.plans.slice(-17);
+      view.append(card("Pass rate and blitz rate week by week (last 17 games): steady lines are easy to read", Charts.line([
+        { name: "Pass %", points: last.map((p, i) => [i + 1, p[pi("passPct")]]), color: "var(--c1)", dots: true },
+        { name: "Blitz %", points: last.map((p, i) => [i + 1, p[pi("blitzPct")]]), color: "var(--c2)", dots: true }], { yMin: 0, xFmt: (x) => String(x) })));
+    }
+    view.append(wide(`Weekly game plans (${plans.length})`, UI.table([
+      { label: "Season", get: (p) => p[pi("season")] }, { label: "Wk", get: (p) => p[pi("week")], num: true }, { label: "Opponent", get: (p) => p[pi("opponent")] },
+      { label: "Pass %", get: (p) => p[pi("passPct")], num: true }, { label: "Tilt %", get: (p) => p[pi("tiltPct")], num: true },
+      { label: "Their pass D − run D", get: (p) => p[pi("target")], num: true }, { label: "Blitz %", get: (p) => p[pi("blitzPct")], num: true },
+      { label: "Man %", get: (p) => p[pi("manPct")], num: true }, { label: "They read us %", get: (p) => p[pi("readOfUsPct")], num: true },
+      { label: "Edge", get: (p) => p[pi("edge")], num: true }, { label: "Featured", get: (p) => p[pi("featured")].map((id) => person(id).name).join(", ") }], plans.slice(0, 40))));
+    const fc = X.fitColumns, fi = (k) => fc.indexOf(k);
+    const fit = T.fit.slice().sort((a, b) => (a[fi("fit")] - a[fi("overall")]) - (b[fi("fit")] - b[fi("overall")]));
+    view.append(card("Worst scheme fits on the roster (fit vs overall)", UI.table([
+      { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
+      { label: "Overall", get: (r) => r[fi("overall")], num: true }, { label: "Scheme fit", get: (r) => r[fi("fit")], num: true }], fit.slice(0, 12))));
   };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);

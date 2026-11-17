@@ -1,4 +1,5 @@
 #include "footballmgmt/world.h"
+#include "footballmgmt/schemes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -78,7 +79,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
 
 World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const GeneratorData& g)
     : dir(d), st(std::move(state)), pd(defs), gen(g), L(st.league), rules(st.league.rules), policy(load_roster_policy(d)), sd(load_staff_defs(d)),
-      depthData(load_depth_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), draftData(load_draft_data(d)), fog(load_fog_settings(d, defs)), dev(load_dev_settings(d, defs)),
+      depthData(load_depth_data(d)), schemes(load_scheme_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), draftData(load_draft_data(d)), fog(load_fog_settings(d, defs)), dev(load_dev_settings(d, defs)),
       yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
 {
     reindex();
@@ -169,6 +170,9 @@ double World::value(const Player& p, const std::string& byTeam) const
     const auto af = policy.ageFromByGroup.find(p.group);
     const double ageFrom = af == policy.ageFromByGroup.end() ? policy.ageFrom : af->second;
     double v = p.overall + policy.headroom * std::max(0, p.potential(pd) - p.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    // scheme fit (Topic 4 #1, MG24): his best grade at a role his team's schemes use
+    if (!byTeam.empty() && teams.count(byTeam) && !teams.at(byTeam).roleSnaps.empty())
+        v += schemes.fitWeight * (scheme_fit(*this, byTeam, p) - p.overall);
     // a team keeps the rookies it just drafted (or signed undrafted) through their first season
     if (p.yearsPro == 0 && !byTeam.empty() && p.teamId == byTeam && p.status != Status::DraftProspect)
         if (auto f = files.find(p.id); f != files.end()) {

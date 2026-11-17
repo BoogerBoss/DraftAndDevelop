@@ -1,4 +1,5 @@
 #include "footballmgmt/depth.h"
+#include "footballmgmt/schemes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -130,7 +131,7 @@ void build_depth_chart(World& w, const std::string& team)
         const TagDef* t = w.depthData.tag(tag_of(w, p->id));
         if (t && t->promise == "start") promised.push_back(p);
     }
-    for (const auto& pk : w.depthData.packages) {
+    for (const auto& pk : team_packages(w, team)) {
         auto& chart = td.chart[pk.id];
         std::set<std::string> starters;
         std::map<std::string, std::string> pinned; // slot -> player
@@ -189,7 +190,7 @@ void build_all_depth_charts(World& w)
 std::string set_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot, const std::string& playerId)
 {
     const DepthPackage* pk = nullptr;
-    for (const auto& p : w.depthData.packages)
+    for (const auto& p : team_packages(w, team))
         if (p.id == package) pk = &p;
     if (!pk) return "unknown package " + package;
     const DepthSlot* sl = nullptr;
@@ -230,7 +231,7 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
 {
     std::map<std::string, double> out;
     const auto& td = w.teams.at(team).depth;
-    for (const auto& pk : w.depthData.packages) {
+    for (const auto& pk : team_packages(w, team)) {
         if (pk.side == "special") continue;
         auto it = td.chart.find(pk.id);
         if (it == td.chart.end()) continue;
@@ -251,7 +252,7 @@ double chart_strength(const World& w, const std::string& team)
 {
     const auto& td = w.teams.at(team).depth;
     double off = 0, def = 0;
-    for (const auto& pk : w.depthData.packages) {
+    for (const auto& pk : team_packages(w, team)) {
         if (pk.side == "special") continue;
         auto it = td.chart.find(pk.id);
         double sum = 0;

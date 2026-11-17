@@ -8,6 +8,7 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/export.h"
 
 namespace fmgmt {
@@ -73,7 +74,13 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             const auto& tf = w.teams.at(t.id);
             // depth chart: package -> slot -> [[id, true grade, staff grade], ...]
             OJson depth = OJson::object();
-            for (const auto& pk : w.depthData.packages) {
+            OJson teamPks = OJson::array(); // this team's packages (its schemes' shares and roles, MG24)
+            for (const auto& pk : team_packages(w, t.id)) {
+                OJson sl = OJson::array();
+                for (const auto& s : pk.slots) sl.push_back(OJson::array({s.id, s.role}));
+                teamPks.push_back({{"id", pk.id}, {"label", pk.label}, {"side", pk.side}, {"share", pk.share}, {"slots", sl}});
+            }
+            for (const auto& pk : team_packages(w, t.id)) {
                 auto it = tf.depth.chart.find(pk.id);
                 if (it == tf.depth.chart.end()) continue;
                 OJson slots = OJson::object();
@@ -91,7 +98,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             for (const auto& [k, v] : tf.depth.overrides) overrides[k] = v;
             teams.push_back({{"id", t.id}, {"active", active}, {"practiceSquad", ps}, {"reserve", reserve},
                              {"irReturnsUsed", tf.irReturnsUsed}, {"cutdownDesignationsUsed", tf.cutdownDesignationsUsed},
-                             {"depth", depth}, {"depthOverrides", overrides}, {"brokenPromises", tf.brokenPromises}});
+                             {"depth", depth}, {"packages", teamPks}, {"schemes", {{"offence", tf.offScheme}, {"defence", tf.defScheme}, {"coverage", tf.coverage}}}, {"depthOverrides", overrides}, {"brokenPromises", tf.brokenPromises}});
         }
         j["teams"] = teams;
         OJson tx = OJson::array();
@@ -281,6 +288,44 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         }
         j["scoutReports"] = reports;
         files["franchise-trades.json"] = j;
+    }
+    // ---- franchise-schemes.json: schemes, stock playbooks, scheme fit and weekly game plans (MG24)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-schemes", "Each team's schemes (offence from its offensive coordinator, defence and coverage from its defensive coordinator), the stock playbooks, every rostered player's scheme fit, and every game's plan with how well the opponent read it.");
+        OJson schemes = OJson::array();
+        for (const auto* list : {&w.schemes.offence, &w.schemes.defence, &w.schemes.coverage})
+            for (const auto& s : *list) {
+                OJson plays = OJson::array();
+                for (const auto& p : s.playbook) plays.push_back(OJson::array({p.name, p.idea, p.kind, p.package, p.situations}));
+                OJson pk = OJson::object();
+                for (const auto& [k, v] : s.packages) pk[k] = v;
+                OJson ro = OJson::object();
+                for (const auto& [k, v] : s.roleOverrides) ro[k] = v;
+                OJson td = OJson::object();
+                for (const auto& [k, v] : s.tendencies) td[k] = v;
+                schemes.push_back({{"id", s.id}, {"label", s.label}, {"side", s.side}, {"packages", pk}, {"roleOverrides", ro}, {"tendencies", td}, {"manRate", s.manRate}, {"playbook", plays}});
+            }
+        j["schemes"] = schemes;
+        j["playColumns"] = OJson::array({"name", "concept", "kind", "package", "situations"});
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const TeamFile& tf = w.teams.at(t.id);
+            OJson fit = OJson::array();
+            for (const Player* p : w.on_team(t.id, Status::Roster)) fit.push_back(OJson::array({p->id, p->overall, round1(scheme_fit(w, t.id, *p))}));
+            OJson plans = OJson::array();
+            for (const auto& g : tf.plans)
+                plans.push_back(OJson::array({g.season, g.week, g.opponent, round1(g.passRate * 100), round1(g.playAction * 100), round1(g.blitzRate * 100), round1(g.manRate * 100),
+                                              round1(g.tilt * 100), round1(g.target), round1(g.readOfUs * 100), std::round(g.edge * 100) / 100.0, g.featured}));
+            OJson snaps = OJson::object();
+            for (const auto& [r, v] : tf.roleSnaps) snaps[r] = std::round(v * 100) / 100.0;
+            teams[t.id] = {{"offence", tf.offScheme}, {"defence", tf.defScheme}, {"coverage", tf.coverage}, {"roleSnaps", snaps},
+                           {"predictability", std::round(predictability(w, t.id) * 100) / 100.0}, {"fit", fit}, {"plans", plans}};
+        }
+        j["teams"] = teams;
+        j["fitColumns"] = OJson::array({"id", "overall", "fit"});
+        j["planColumns"] = OJson::array({"season", "week", "opponent", "passPct", "playActionPct", "blitzPct", "manPct", "tiltPct", "target", "readOfUsPct", "edge", "featured"});
+        files["franchise-schemes.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {

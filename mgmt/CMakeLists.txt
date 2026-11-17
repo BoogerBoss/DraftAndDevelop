@@ -47,6 +47,7 @@ add_library(footballmgmt
     src/free_agency.cpp
     src/trades.cpp
     src/franchise_soak.cpp
+    src/schemes.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -83,6 +84,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_development.cpp
         tests/test_aging.cpp
         tests/test_role_shift.cpp
+        tests/test_schemes.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
         tests/test_staff.cpp
