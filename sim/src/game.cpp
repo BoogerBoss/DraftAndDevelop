@@ -487,6 +487,15 @@ void Game::advance_quarter()
     }
 }
 
+PassSetup Game::call_offense(int play, int run, EyesStart eyes)
+{
+    if (!pending_valid_) return pending_;
+    pending_.run = run;
+    if (run < 0) pending_.play = play;
+    pending_.eyes = eyes;
+    return pending_;
+}
+
 void Game::play_next()
 {
     if (state_.over) return;

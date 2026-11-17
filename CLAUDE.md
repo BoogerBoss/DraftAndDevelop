@@ -72,9 +72,12 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   a separate plugin module would need DLL exports on every sim symbol).
 - Characters use the engine's mannequin pack (`Content/Characters/Mannequins`) until the final
   character source is chosen.
-- Any map runs the 7-on-7 pass play via `AFootballDrillGameMode` (global default game mode;
-  `-FootballMode=drill` pass-rush drill, `-FootballMode=tackle` tackling view, `-FootballEleven`
-  for 11-on-11 pass plays); screenshot
+- Any map runs a full game via `AFootballDrillGameMode` (global default game mode) and
+  `AFootballGameDirector`: you're the Home team's offense (pick the play and the QB's eyes
+  pre-snap, then play QB / ball carrier), the rest is AI; `-FootballWatch` watches AI vs AI,
+  `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
+  another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
+  `-FootballMode=tackle` tackling view. Screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.

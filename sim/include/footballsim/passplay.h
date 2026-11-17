@@ -20,6 +20,8 @@ struct SkillRatings {
     int anticipation = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
     int play_recognition = 75; // reads the play: run or pass (later play-action, screens, concepts)
     int pursuit = 75;       // angles chasing the ball carrier
+    // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
+    int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
     int ball_skills = 75;   // contested catches, breakups, interceptions
     Scalar weight = 92;     // kg
     // With the ball (stage 2 contact)
@@ -354,6 +356,7 @@ private:
     std::array<bool, 7> walled_rolled_{};
     std::array<int, 7> run_seen_{};      // runs: tick each back-seven defender recognises the run (until then he plays pass)
     std::array<Scalar, 7> gap_y_{};      // runs: the gap a box defender fits (m across), or a sentinel if none
+    std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;
     ThrowType pending_type_ = ThrowType::Bullet;

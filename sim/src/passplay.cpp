@@ -269,6 +269,8 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
                 }
             }
             gap_y_[std::size_t(i)] = yards(best);
+            // Shoots gaps: boom or bust. About 40% of snaps at an average tendency.
+            shoot_[std::size_t(i)] = w_.rng().next_unit() < Scalar(0.15) + Scalar(0.5) * unit(setup.defenders[std::size_t(i)].shoots_gaps);
         }
     }
 
@@ -405,7 +407,8 @@ void PassPlay::step(const Input* human)
                 const Scalar gy = gap_y_[std::size_t(i)];
                 if (gy > Scalar(900) || bc.pos.x > yards(0.5) || abs(bc.pos.y - gy) < yards(1.5)) continue;
                 // A blitzer comes through his gap into the backfield; everyone else sits at 1.5 yards.
-                to = {roles_[std::size_t(i)].job == Job::Blitz ? -yards(1.5) : yards(1.5), gy};
+                // A shooter attacks a yard into the backfield; one who stays home sits a yard deep.
+                to = {roles_[std::size_t(i)].job == Job::Blitz ? -yards(1.5) : (shoot_[std::size_t(i)] ? -yards(1) : yards(1)), gy};
             }
             for (BodyInput& bi : frame) {
                 if (bi.id == id) bi.input = Input::from_stick(steer_to(d.pos, to, Scalar(0.5)), kButtonSprint);
@@ -1410,6 +1413,7 @@ std::uint64_t PassPlay::hash() const
     for (bool b : walled_rolled_) h.add_u8(b ? 1 : 0);
     for (int t : run_seen_) h.add_u32(static_cast<std::uint32_t>(t));
     for (Scalar g : gap_y_) h.add(g);
+    for (bool b : shoot_) h.add_u8(b ? 1 : 0);
     h.add_u8(hole_read_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(hole_tick_));
     for (Scalar m : hole_misread_) h.add(m);

@@ -175,6 +175,29 @@ TEST_CASE("a game plays to the end with a sane score, clock and stats")
     CHECK(!g.log().empty());
 }
 
+TEST_CASE("a front end can call the offense's play, and the play-by-play shows it")
+{
+    GameSetup gs;
+    gs.seed = 31;
+    Game g(gs);
+    for (int snap = 0; snap < 40 && !g.over(); ++snap) {
+        PassSetup s = g.setup_for_next();
+        if (g.over()) break;
+        s = g.call_offense(5, -1, EyesStart::Left); // always mesh, eyes left
+        CHECK(s.run == -1);
+        CHECK(s.play == 5);
+        CHECK(s.eyes == EyesStart::Left);
+        g.apply(PassPlay(s).run());
+    }
+    int mesh = 0, runs = 0;
+    for (const PlayLog& l : g.log()) {
+        if (l.text.find("Mesh") != std::string::npos) ++mesh;
+        if (l.text.find("Inside zone") != std::string::npos || l.text.find("Outside zone") != std::string::npos || l.text.find("Dive for") != std::string::npos) ++runs;
+    }
+    CHECK(mesh > 10);
+    CHECK(runs == 0);
+}
+
 TEST_CASE("games are deterministic from the seed")
 {
     GameSetup gs;

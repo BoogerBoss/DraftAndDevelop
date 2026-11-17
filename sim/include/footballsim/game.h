@@ -113,6 +113,10 @@ public:
 
     // The next scrimmage play: calls made by both play callers, ratings, field position.
     PassSetup setup_for_next();
+    // A front end's own offensive call (a human picking the play): replaces the play, run and the
+    // QB's eyes in the pending call from setup_for_next() and returns the updated setup. play is
+    // an index into playbook() (used when run < 0), run an index into run_book() or -1.
+    PassSetup call_offense(int play, int run, EyesStart eyes);
     // Apply a finished play (from setup_for_next()). Handles fourth downs, kicks, scores, the
     // clock, quarters and the end of the game. setup_for_next() may resolve kicks itself first.
     void apply(const PassReport& report);

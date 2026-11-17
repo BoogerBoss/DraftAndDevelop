@@ -58,6 +58,9 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 - **Play recognition:** reading what the offense is doing. Today: how fast he reads run (below).
   Later: play-action, screens, concepts.
 - **Pursuit:** angles chasing the ball carrier (section 18).
+- **Shoots gaps** (a tendency, not a rating; design draft): shoots his gap for a play in the
+  backfield, versus stays home and reads. Each snap a box defender shoots with chance
+  0.15 + 0.5 x tendency (about 40% at the middle); see section 17.
 - **Vision** (ball carriers): how well a back reads the holes (section 17). *Weak so far:* 30 and
   99 vision gain about the same, because linebackers converge on whatever lane he picks.
 - **Hustle** (not built yet; Rob, 2026-11-17): effort, the helper for pursuit. Pursuit sets the
@@ -601,8 +604,8 @@ Routes stay 3 m inside the sidelines and short of the end line.
 - **Gap fits** (R: run fits; numbers T): each box defender (linebackers, robber, apex, the man
   on the back) owns the gap nearest his alignment: A gaps 0.75 yd either side of the center, B
   2.2, C 3.6. A blitzer owns his blitz gap.
-  - **Holding the gap:** once he has read run he holds his gap 1.5 yd deep (a blitzer comes 1.5
-    yd into the backfield through it).
+  - **Holding the gap:** once he has read run he holds his gap 1 yd deep, or, if he's shooting it
+    this snap, a yard into the backfield. A blitzer comes 1.5 yd into the backfield through his.
   - **Pursuing:** he only chases once the back commits to within 1.5 yd of his gap or crosses
     the line. Pick the right gap and nobody's there; pick a filled one and he's stuffed.
 - **Running:**
@@ -714,8 +717,12 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - More formations and personnel (tight ends, two backs).
   - Motion.
   - Play-action, screens, sight adjustments beyond the hot throw.
-  - Third downs still convert about 45% (NFL 37-41%): short and medium thirds convert too often,
+  - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
     and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
+  - Runs are stuffed (no gain or a loss) about 10% of the time (NFL 15-20%). When the line holds,
+    runs are almost never stopped behind the line, and a lineman who wins at the snap is usually
+    on the wrong side of the play (about 5.5 m from the back at the handoff). Shoots gaps and
+    vision exist but barely move it yet.
 - **Football rules:**
   - Penalties beyond offensive holding.
   - Live kicking plays (returns).
