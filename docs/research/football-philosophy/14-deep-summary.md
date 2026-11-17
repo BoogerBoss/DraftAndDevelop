@@ -75,6 +75,10 @@ read step threw, how often the checkdown fired), pressure source (who came free 
 15. Pocket movement and scrambles; new pass concepts as data; sticks logic; split QB ratings (12).
 16. Heavy / jumbo, empty / bunch / dime, shifts, tempo and the substitution lock (10).
 
+**Later (UI, Rob 2026-11-17):** a pre-snap overlay of every blocker's assignment, the slide and the declared Mike, and
+a control to re-declare the Mike (the QB override). Needs the protection model (13) to expose assignments before
+the snap. Recorded in design 07.
+
 ## 4. Guardrails and targets (check after every step)
 | Measure | Target | Today |
 |---|---|---|
