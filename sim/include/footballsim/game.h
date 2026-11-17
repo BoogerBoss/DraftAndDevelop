@@ -41,8 +41,18 @@ struct Rules {
     Scalar milk_runoff = 39;
 };
 
+// The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
+// call sheet. 50 is a league-average coordinator on every dial.
+struct Coordinator {
+    int aggression = 50; // blitz rate: Cover 0, fire zones, Cover 1 robber blitz
+    int man_lean = 50;   // man calls (Cover 1, 2-Man, Cover 0) against zone
+    int disguise = 30;   // % of single-high calls shown as two-high before the snap
+    int bracket = 50;    // how readily he doubles the offense's best receiver in man
+};
+
 struct Team {
     std::string name = "Team";
+    Coordinator dc;
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
     std::array<SkillRatings, 7> defenders{};

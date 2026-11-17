@@ -53,6 +53,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_passplay.cpp
         tests/test_coverage.cpp
         tests/test_game.cpp
+        tests/test_pressure.cpp
         tests/test_contact.cpp
         tests/test_determinism.cpp
     )

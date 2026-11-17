@@ -56,10 +56,14 @@ const char* to_string(Route r);
 //  Cover4      Quarters: safeties read #2, corners play #1 vertical (MOD)
 //  Palms       2-Read: the corner reads #2 - out, he traps it and the safety caps #1
 //  Man2        2-Man: man underneath in trail technique, two deep halves over the top
+//  Cover0      man everywhere, no deep help, both safeties blitz (six rush): corners play inside
+//              leverage and never trail
+//  FireZone    five rush (the Mike blitzes), three under (seam-flat, hook, seam-flat), three deep
 // Man technique (press, pedal, hip turn, break reaction, trail) follows
-// reports/NFL man coverage technique.md.
-enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms, Man2 };
-inline constexpr int kCoverageCount = 8;
+// reports/NFL man coverage technique.md. Pressure packages, brackets, rubs and the QB's eyes follow
+// docs/coverage-next.md.
+enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms, Man2, Cover0, FireZone };
+inline constexpr int kCoverageCount = 10;
 const char* to_string(Coverage c);
 
 // One defender's job in the call.
@@ -68,6 +72,8 @@ enum class Job : std::uint8_t {
     DeepThird, PostSafety, CurlFlat, Hook,                  // cover 3
     DeepHalf, HardFlat, MiddleHole, TampaMike,              // cover 2 / tampa 2
     QuarterCorner, QuarterSafety, Apex, PalmsCorner, PalmsSafety, // quarters / palms
+    Blitz,                                                  // rushes the QB through his gap
+    BracketOver, BracketIn,                                 // help on the bracketed receiver
 };
 const char* to_string(Job j);
 
@@ -91,6 +97,12 @@ struct RunConcept {
     Scalar mesh_time; // s: when the handoff can happen
 };
 const std::vector<RunConcept>& run_book();
+
+// Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
+// starts his throw (then they go to his target); the AI uses it for his drop instead of his own
+// choice, then reads his progression as usual. Auto: the AI decides; a human looks middle.
+enum class EyesStart : std::uint8_t { Auto, Left, Middle, Right };
+const char* to_string(EyesStart e);
 
 enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
 const char* to_string(PassOutcome o);
@@ -119,6 +131,9 @@ struct PassReport {
     Scalar contact_yards = -1;     // runs: yards gained before first contact
     Scalar pressure_time = -1;
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
+    int rushers = 0;               // pass rushers: four, or more on a blitz
+    bool unblocked = false;        // a blitzer came through untouched (nobody picked him up)
+    int picks = 0;                 // man defenders knocked off their man by traffic (rubs)
     ContactStats tackling;         // after the catch
 };
 
@@ -132,6 +147,11 @@ struct PassSetup {
     std::uint64_t seed = 1;
     Scalar pass_clock = 4;         // 7-on-7: no rush, the QB must throw within this
     Scalar yards_to_goal = 65;
+    // The call's tags (the defensive play caller sets them):
+    int bracket = -1;              // receiver to double (Cover 1 / 2-Man), -1 none
+    bool blitz = false;            // Cover 1: the robber blitzes (five rush)
+    Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
+    EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
 
     // 11-on-11 (stage 3): a five-man line (LT LG C RG RT) against a four-man rush (DE DT DT DE).
     // The pass clock is then only a safety net; the rush decides how long the QB has.
@@ -150,8 +170,9 @@ struct PassSetup {
 // stage 2 contact system: misses, arm tackles, wraps, broken tackles, hits, fumbles).
 //
 // Human controls: before the throw you are the QB (stick moves in the pocket; A/B/X/Y/RB
-// throws to that receiver: tap = bullet, hold LT (kButtonSixth) = touch, hold RT (Sprint) = lob).
-// After a catch you drive the carrier.
+// throws to that receiver: tap = bullet, hold LT (kButtonSixth) = touch, hold RT (Sprint) = lob;
+// his eyes start where he chose before the snap - PassSetup::eyes - and stay there until he
+// starts his throw; defenders read them). After a catch you drive the carrier.
 class PassPlay {
 public:
     explicit PassPlay(const PassSetup& setup);
@@ -191,6 +212,12 @@ public:
     bool ready(int i) const { return route_ready(i); }
     Scalar window(int i) const { return window_of(i); }
     Scalar throw_distance(int i) const;
+    // Where the QB is looking (a spot on the field): the AI's current read, a human's pre-snap choice.
+    Vec2 eye_spot() const { return eye_spot_; }
+    // A back-seven defender rushing the QB on this play (blitz), and who picked him up (-1 nobody,
+    // 0..4 = lineman, 5 = the back).
+    bool blitzing(int defender) const { return roles_[static_cast<std::size_t>(defender)].job == Job::Blitz; }
+    int picked_up_by(int defender) const;
 
     std::uint64_t hash() const;
 
@@ -209,6 +236,12 @@ private:
         int react_until = -1;    // still running the old line until this tick
         Vec2 react_from, react_vel; // the line he's still on
         Vec2 dir;                // his man's heading as he last read it
+        // Rubs: traffic between him and his man.
+        int rub_side = 0;        // +1 going over the crossing (deeper), -1 under, 0 no read
+        int rub_until = 0;       // the over/under path lasts until this tick
+        int rub_look_until = 0;  // already looked for crossers (seen or missed) until this tick
+        int pick_until = 0;      // already rolled against this traffic until this tick
+        bool bracketed = false;  // his man is doubled: play trail / outside, the help has the rest
     };
     struct Role {
         Job job = Job::Man;
@@ -243,6 +276,14 @@ private:
     Scalar window_of(int i) const;
     bool route_ready(int i) const;
     void line_inputs(std::vector<BodyInput>& frame);
+    void protection();
+    void pick_up(BodyId blocker, int defender, bool back);
+    bool held_by_blocker(BodyId rusher) const;
+    std::vector<BodyId> rush_bodies() const;
+    Input blitz_input(int i);
+    void set_eyes(Vec2 spot) { eye_spot_ = spot; }
+    Vec2 seen_eyes(int lag) const;
+    void rubs(int i, int k, int lag);
     bool is_run() const { return setup_.run >= 0; }
     Input run_qb_ai();
     Input run_back_ai();
@@ -309,6 +350,20 @@ private:
     bool pending_away_ = false;
     std::uint16_t prev_buttons_ = 0;
     std::unique_ptr<ContactSystem> contact_; // after the catch
+    // Blitz pickups: the center or the back on a blitzing defender.
+    struct Pickup {
+        std::unique_ptr<RushPair> pair;
+        int defender;
+        bool back;
+    };
+    std::vector<Pickup> pickups_;
+    bool back_blocking_ = false;
+    int center_sees_ = 0;                       // tick the center can first react to a blitzer
+    // The QB's eyes, and where they were over the last half second (defenders read them late).
+    Vec2 eye_spot_;
+    std::array<Vec2, 32> eye_trail_{};
+    bool look_off_ = false;                     // AI: holds the safety with his eyes before his first read
+    Vec2 start_eyes() const;                    // the pre-snap choice as a spot on the field
     PassReport report_;
 };
 

@@ -74,7 +74,8 @@ const char* to_string(Job j)
 {
     static const char* names[] = {"man",        "free safety", "robber",      "deep third",   "post safety", "curl-flat",
                                   "hook",       "deep half",   "hard flat",   "middle hole",  "tampa mike",  "quarters corner",
-                                  "quarters safety", "apex",   "palms corner", "palms safety"};
+                                  "quarters safety", "apex",   "palms corner", "palms safety", "blitz",
+                                  "bracket over", "bracket in"};
     return names[static_cast<int>(j)];
 }
 
@@ -100,9 +101,55 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     // Single-high calls are disguised as two-high about 30% of the time (the earlier report's
     // ~30% gap between the shell shown and the coverage played); the safeties rotate at the snap.
     lean_ = rng01() < Scalar(0.5) ? Scalar(1) : Scalar(-1);
-    disguised_ = rng01() < Scalar(0.3);
+    disguised_ = rng01() < setup_.disguise;
+    // A blitzer's lane: through the gap at (0, gap_y) yards, then at the QB. In 7-on-7 there's no
+    // line to blitz through: he spies the middle as a robber instead.
+    auto blitz = [&](int i, Scalar gap_y, Vec2 spot) {
+        spots[i] = spot;
+        roles_[std::size_t(i)] = setup_.full_line ? role(Job::Blitz, gap_y >= 0 ? 1 : -1, 0, gap_y, gap_y - 1, gap_y + 1)
+                                                  : role(Job::Robber, 0, 8, 0, -8, 8, 12);
+    };
 
     switch (setup_.coverage) {
+    case Coverage::Cover0: {
+        // Everyone on a man, no help: corners press or sit 6 off with inside leverage (no help
+        // means take away the inside, never trail), both safeties come - one through the A gap,
+        // one off the edge.
+        man_ = {0, 3, 1, 2, 4, -1, -1};
+        for (int i = 0; i < 5; ++i) {
+            roles_[std::size_t(i)] = role(Job::Man, 0, 0, 0, 0, 0);
+            const int k = man_[std::size_t(i)];
+            const Vec2 rs = start_[std::size_t(k)] / kMetresPerYard;
+            const Scalar out = rs.y >= 0 ? Scalar(1) : Scalar(-1);
+            ManTech& m = man_tech_[std::size_t(i)];
+            m.press = i < 4 ? rng01() < Scalar(0.5) : false;
+            const Scalar depth = m.press ? Scalar(1) : (i < 2 ? Scalar(6) : Scalar(5));
+            spots[i] = i == 4 ? Vec2{5, 0} : Vec2{rs.x + depth, rs.y - out * Scalar(0.7)};
+            m.cushion0 = yards(spots[i].x - rs.x);
+            m.phase = m.press ? ManPhase::Run : ManPhase::Read;
+        }
+        blitz(5, lean_ * Scalar(1), {4.5, lean_ * Scalar(2)});
+        blitz(6, -lean_ * Scalar(5.5), {5, -lean_ * Scalar(6)});
+        break;
+    }
+    case Coverage::FireZone: {
+        // Cover 3 behind it, the Mike through the A gap; the weak safety rotates down to the hook
+        // (three under: seam-flat, hook, seam-flat; three deep).
+        spots[0] = {7.5, 19};
+        spots[1] = {7.5, -19};
+        spots[2] = {5, 10};
+        spots[3] = {5, -10};
+        spots[5] = disguised_ ? Vec2{13, 9} : Vec2{13, 2};
+        spots[6] = disguised_ ? Vec2{13, -9} : Vec2{9, -4};
+        roles_[0] = role(Job::DeepThird, 1, 15, 16.2, 6, 26);
+        roles_[1] = role(Job::DeepThird, -1, 15, -16.2, -26, -6);
+        roles_[2] = role(Job::CurlFlat, 1, 12, 16, 8, 27, 13);
+        roles_[3] = role(Job::CurlFlat, -1, 12, -16, -27, -8, 13);
+        roles_[6] = role(Job::Hook, 0, 10, 0, -10, 10, 12);
+        roles_[5] = role(Job::PostSafety, 0, 19, 0, -12, 12);
+        blitz(4, lean_ * Scalar(1), {4.5, lean_ * Scalar(1.5)});
+        break;
+    }
     case Coverage::Cover1:
     case Coverage::Man2: {
         // Man: corners on #1, nickels on the slots, the Mike on the back. Corners press about 40%
@@ -137,6 +184,8 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         spots[6] = disguised_ ? Vec2{13, -9} : Vec2{8, -2};
         roles_[5] = role(Job::FreeSafety, 0, 16, 0, -14, 14);
         roles_[6] = role(Job::Robber, 0, 9, 0, -8, 8, 12);
+        // Cover 1 robber blitz: five rush, still a free safety over the top.
+        if (setup_.blitz) blitz(6, -lean_ * Scalar(2.5), {6, -lean_ * Scalar(3)});
         break;
     }
     case Coverage::Cover3:
@@ -195,6 +244,44 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         break;
     }
     }
+
+    // Bracket: double one receiver (docs/coverage-next.md item 2). Outside (#1): over/under - his
+    // man plays trail underneath and a safety caps him. Slot or back in Cover 1: in/out - his man
+    // takes outside leverage and the robber sits on his inside breaks.
+    const int bk = setup_.bracket;
+    if (bk >= 0 && bk < 5 && (setup_.coverage == Coverage::Cover1 || setup_.coverage == Coverage::Man2)) {
+        int mine = -1;
+        for (int i = 0; i < 7; ++i) mine = man_[std::size_t(i)] == bk ? i : mine;
+        const bool outside = bk == 0 || bk == 3;
+        const Scalar bside = start_[std::size_t(bk)].y >= 0 ? Scalar(1) : Scalar(-1);
+        if (mine >= 0) {
+            ManTech& m = man_tech_[std::size_t(mine)];
+            m.bracketed = true;
+            if (outside || setup_.coverage == Coverage::Man2) {
+                // With a safety over the top he can press and trail: get hands on him, ride his hip.
+                const Vec2 rs = start_[std::size_t(bk)] / kMetresPerYard;
+                m.press = true;
+                spots[mine] = {rs.x + 1, rs.y - bside * Scalar(0.5)};
+                m.cushion0 = yards(1);
+                m.phase = ManPhase::Run;
+            }
+        }
+        if (setup_.coverage == Coverage::Man2) {
+            // The half safety to his side caps him; the other takes the deep middle.
+            const int cap = bside > 0 ? 5 : 6, other = bside > 0 ? 6 : 5;
+            roles_[std::size_t(cap)] = role(Job::BracketOver, bside, 16, bside * 10, -26, 26);
+            roles_[std::size_t(other)] = role(Job::FreeSafety, 0, 16, 0, -14, 14);
+            spots[other] = {13, bside * -3};
+        } else if (outside || roles_[6].job != Job::Robber) {
+            // The free safety cheats toward him and caps him: the middle of the field is open now.
+            roles_[5] = role(Job::BracketOver, bside, 16, bside * 12, -26, 26);
+            spots[5] = {13, bside * (outside ? 9 : 5)};
+        } else {
+            roles_[6] = role(Job::BracketIn, bside, 9, start_[std::size_t(bk)].y / kMetresPerYard - bside * 2, -14, 14, 14);
+            spots[6] = {8, start_[std::size_t(bk)].y / kMetresPerYard - bside * 2.5};
+        }
+    }
+
     lock_.fill(-1);
     lever_.fill(Leverage::None);
     read_.fill(Release::Unknown);
@@ -284,7 +371,24 @@ void PassPlay::read_coverage()
         for (int i = 0; i < 7; ++i) {
             const Role& r = roles_[std::size_t(i)];
             if (r.job == Job::Man) {
-                if (pass == 0) lock(i, man_[std::size_t(i)], setup_.coverage == Coverage::Man2 ? Leverage::Trail : Leverage::Cushion);
+                // Trail in 2-Man, and under an over-the-top bracket; otherwise off-man cushion.
+                const int k = man_[std::size_t(i)];
+                const bool capped = man_tech_[std::size_t(i)].bracketed && (k == 0 || k == 3 || setup_.coverage == Coverage::Man2);
+                if (pass == 0) lock(i, k, setup_.coverage == Coverage::Man2 || capped ? Leverage::Trail : Leverage::Cushion);
+                continue;
+            }
+            if (r.job == Job::Blitz) continue;
+            if (r.job == Job::BracketOver || r.job == Job::BracketIn) {
+                if (pass != 0) continue;
+                // Help on the doubled man (sharing him with his man defender).
+                const int k = setup_.bracket;
+                const int lag = defender_lag(i);
+                if (r.job == Job::BracketOver) {
+                    lock(i, k, Leverage::Over);
+                } else {
+                    const Release rel = stem(k, lag);
+                    if (rel != Release::Out && seen(receivers_[std::size_t(k)], lag).x < yards(14)) lock(i, k, Leverage::UnderInside);
+                }
                 continue;
             }
             if (deep_job(r.job) != (pass == 1)) continue;
@@ -537,6 +641,8 @@ void PassPlay::man_technique()
             }
         }
 
+        rubs(i, k, lag);
+
         // Speed: pedalling and turning are slower than running; driving forward is full speed.
         Scalar scale = 1;
         const bool backward = d.vel.x > Scalar(0.5);
@@ -614,6 +720,9 @@ Vec2 PassPlay::lock_target(int i, int lag) const
         p = m.react_from + m.react_vel * (static_cast<Scalar>(tick - m.break_tick) * kTickDt);
         v = m.react_vel;
     }
+    // Through a rub: over the crossing (deeper) or under it, until he's past the traffic.
+    Vec2 rub_offset;
+    if (roles_[std::size_t(i)].job == Job::Man && m.rub_side != 0 && tick < m.rub_until) rub_offset = {static_cast<Scalar>(m.rub_side) * yards(1.5), 0};
     switch (lever_[std::size_t(i)]) {
     case Leverage::Cushion: {
         // Off man: a cushion that shrinks as the receiver eats it up. Cover 1 shades outside and
@@ -623,8 +732,11 @@ Vec2 PassPlay::lock_target(int i, int lag) const
         // A route that has gone flat or come back (flat, out, hitch, curl, drag): plant and drive.
         if (length(v) > Scalar(1) && v.x < Scalar(0.6) * abs(v.y) && p.x < yards(12)) cushion = Scalar(0.6);
         if (length(v) <= Scalar(1) && p.x - start_[std::size_t(k)].x > yards(2)) cushion = Scalar(0.6);
-        const Scalar shade = setup_.coverage == Coverage::Cover1 && k != 4 ? out * Scalar(0.6) : -out * Scalar(0.5);
-        return p + v * Scalar(0.25) + Vec2{cushion, shade};
+        // Outside shade in Cover 1 (funnel to the help) and under an in/out bracket; inside
+        // everywhere else (Cover 0 has no help: take the inside away).
+        const bool outside = (setup_.coverage == Coverage::Cover1 && k != 4) || m.bracketed;
+        const Scalar shade = outside ? out * Scalar(0.6) : -out * Scalar(0.5);
+        return p + v * Scalar(0.25) + Vec2{cushion, shade} + rub_offset;
     }
     case Leverage::Trail: {
         // Trail: a yard under him (toward the line) on his inside hip, so in-breakers run into him;
@@ -632,14 +744,21 @@ Vec2 PassPlay::lock_target(int i, int lag) const
         // From an off alignment he holds his depth and lets the receiver come to him first.
         Vec2 t = p + v * Scalar(0.25) + Vec2{-yards(1), -out * yards(0.5)};
         t.x = max(t.x, start_[std::size_t(k)].x + m.cushion0 - yards(2));
-        return t;
+        return t + rub_offset;
     }
     case Leverage::UnderOutside: return p + v * Scalar(0.25) + Vec2{Scalar(-0.3), out * Scalar(0.5)};
     case Leverage::UnderInside: return p + v * Scalar(0.25) + Vec2{Scalar(-0.3), -out * Scalar(0.5)};
     case Leverage::Over: {
         // On top and inside; the cushion closes as he runs, but never under a yard and a half.
         const Scalar cushion = clamp(yards(6) - Scalar(0.6) * (p.x - start_[std::size_t(k)].x), yards(1.5), yards(6));
-        return p + v * Scalar(0.3) + Vec2{cushion, -out * Scalar(0.6)};
+        Vec2 t = p + v * Scalar(0.3) + Vec2{cushion, -out * Scalar(0.6)};
+        // The safety capping a bracket stays over the top: never comes down under 12 yards, and
+        // sits on top of him (not inside: the corner underneath has the inside).
+        if (roles_[std::size_t(i)].job == Job::BracketOver) {
+            t = p + v * Scalar(0.4) + Vec2{max(cushion, yards(3)), 0};
+            t.x = max(t.x, yards(12));
+        }
+        return t;
     }
     case Leverage::Drive: {
         const Vec2 qb = w_.body(qb_).pos;
@@ -682,6 +801,13 @@ Vec2 PassPlay::deep_target(int i, int lag) const
         return out;
     };
     const Scalar s = r.side;
+    // The middle-of-the-field safety reads the quarterback: he leans toward where he's looking
+    // (what a look-off exploits).
+    auto eye_lean = [&](Vec2 tgt) {
+        const Vec2 eyes = seen_eyes(lag);
+        if (eyes.x > yards(6)) tgt.y += clamp((eyes.y - tgt.y) * Scalar(0.35), -yards(4), yards(4));
+        return tgt;
+    };
 
     switch (r.job) {
     case Job::DeepThird: {
@@ -708,7 +834,7 @@ Vec2 PassPlay::deep_target(int i, int lag) const
         const auto all = threats(-yards(13), yards(13), yards(12), yards(9), false);
         const auto free = threats(-yards(13), yards(13), yards(12), yards(9), true);
         const Scalar lean_y = lean_ * yards(1.8);
-        if (all.empty()) return {r.landmark.x, lean_y};
+        if (all.empty()) return eye_lean({r.landmark.x, lean_y});
         Vec2 tgt{max(yards(18), all[0].lead + yards(3)), clamp(all[0].p.y, -yards(10), yards(10))};
         if (free.size() == 1 && all.size() >= 2) {
             tgt.y = clamp(free[0].p.y, -yards(10), yards(10)); // take the uncarried seam
@@ -718,7 +844,7 @@ Vec2 PassPlay::deep_target(int i, int lag) const
             const Vec2 on = a_lean ? a : b, off = a_lean ? b : a;
             tgt.y = clamp(Scalar(0.6) * on.y + Scalar(0.4) * off.y, -yards(6), yards(6));
         }
-        return tgt;
+        return eye_lean(tgt);
     }
     case Job::DeepHalf: {
         // Deep half: over a single threat, split two (biased to #1 outside), work 15 -> 18,
@@ -750,8 +876,8 @@ Vec2 PassPlay::deep_target(int i, int lag) const
     case Job::FreeSafety: {
         // Lone post: never declares before the throw; drifts toward the deepest inside threat.
         const auto th = threats(-yards(14), yards(14), yards(12), yards(9), true);
-        if (th.empty()) return r.landmark;
-        return {max(yards(16), th[0].lead + yards(3)), clamp(Scalar(0.4) * th[0].p.y, -yards(6), yards(6))};
+        if (th.empty()) return eye_lean(r.landmark);
+        return eye_lean({max(yards(16), th[0].lead + yards(3)), clamp(Scalar(0.4) * th[0].p.y, -yards(6), yards(6))});
     }
     case Job::QuarterCorner:
     case Job::QuarterSafety:
@@ -815,7 +941,7 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         if (z.job == Job::CurlFlat && pp.x < yards(7)) gap = yards(2.5);
         if (z.job == Job::HardFlat) gap = yards(0.5);
         if (z.job == Job::Apex) gap = yards(1.5);
-        if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike) gap = 0;
+        if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike || z.job == Job::BracketIn) gap = 0;
         target.x = max(target.x, min(z.landmark.x, pp.x + gap));
     } else if (z.job == Job::HardFlat) {
         // No flat threat: shuffle, pivot and sink under #1 toward 10-12 yards, inside the numbers.
@@ -835,11 +961,14 @@ Vec2 PassPlay::zone_target(int i, int lag) const
             }
         }
         target = home + (nearest_pos - home) * Scalar(0.3);
+        // Nobody in his area: he plays the quarterback's eyes, drifting toward where he's looking.
+        const Vec2 eyes = seen_eyes(lag);
+        if (eyes.x > 0 && abs(eyes.y - home.y) < yards(12)) target.y += clamp((eyes.y - target.y) * Scalar(0.35), -yards(3), yards(3));
     }
     // The plain middle-hole player lives at 10 yards: completions 3-5 yards behind him are the
     // price of Cover 2 (the Tampa Mike's deeper drop is what closes it).
     if (z.job == Job::TampaMike && pick < 0) target.y = lean_ * yards(3); // opening to his side
-    const Scalar cap = z.job == Job::MiddleHole || z.job == Job::Robber ? yards(10) : (z.job == Job::TampaMike ? yards(13) : yards(15));
+    const Scalar cap = z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::BracketIn ? yards(10) : (z.job == Job::TampaMike ? yards(13) : yards(15));
     target.x = min(target.x, cap);
     const Scalar widen = anchor(i, lag).y - z.landmark.y;
     target.y = clamp(target.y, z.y_min + min(widen, Scalar(0)) - yards(3), z.y_max + max(widen, Scalar(0)) + yards(3));
@@ -850,6 +979,13 @@ Vec2 PassPlay::coverage_target(int i) const
 {
     const int lag = defender_lag(i);
     if (lock_[std::size_t(i)] >= 0) return lock_target(i, lag);
+    if (roles_[std::size_t(i)].job == Job::Blitz) {
+        const Role& r = roles_[std::size_t(i)];
+        if (phase_ == PlayPhase::BallInAir) return {ball_target_.x, ball_target_.y}; // chase it down
+        const Vec2 qb = seen(qb_, lag);
+        return w_.body(defenders_[std::size_t(i)]).pos.x > yards(1) ? Vec2{Scalar(0.3), r.landmark.y} : qb;
+    }
+    if (roles_[std::size_t(i)].job == Job::BracketOver) return deep_target(i, lag); // not locked yet: sit deep
     if (deep_job(roles_[std::size_t(i)].job)) return deep_target(i, lag);
     return zone_target(i, lag);
 }
@@ -868,6 +1004,7 @@ Input PassPlay::defender_ai(int i)
         return Input::from_stick(steer_to(d.pos, aim, Scalar(0.3)), kButtonSprint);
     }
     if (phase_ == PlayPhase::Over) return Input{};
+    if (roles_[std::size_t(i)].job == Job::Blitz && phase_ == PlayPhase::Dropback) return blitz_input(i);
 
     // Break on the ball once he's seen the throw, if he can get there.
     if (phase_ == PlayPhase::BallInAir && static_cast<int>(w_.tick()) - throw_tick_ >= lag + 3) {
@@ -889,6 +1026,65 @@ Input PassPlay::defender_ai(int i)
     }
     prev_target_[u] = target;
     return Input::from_stick(steer_track(d, target, target_vel_[u]), kButtonSprint);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rubs and mesh against man (docs/coverage-next.md item 1, option B). A man defender who sees two
+// routes about to cross picks a path through it: corners go over the crossing (deeper), everyone
+// else under. Missing the read, or not getting clear of the traffic in time, risks being picked:
+// when another receiver is right in his path to his man, one roll decides whether he's knocked off
+// his line (physics moves them; the roll says who comes out of the collision clean).
+void PassPlay::rubs(int i, int k, int lag)
+{
+    ManTech& m = man_tech_[std::size_t(i)];
+    const int tick = static_cast<int>(w_.tick());
+    const Body& d = w_.body(defenders_[std::size_t(i)]);
+    const Scalar aw = unit(setup_.defenders[std::size_t(i)].awareness);
+    const Scalar mc = unit(setup_.defenders[std::size_t(i)].man_coverage);
+    const Vec2 rp = seen(receivers_[std::size_t(k)], lag);
+    const Vec2 rv = seen_vel(receivers_[std::size_t(k)], lag);
+
+    // The read: will his man's path cross another receiver's in the next half second?
+    if (tick >= m.rub_look_until && length(rv) > Scalar(2)) {
+        for (int j = 0; j < 5; ++j) {
+            if (j == k) continue;
+            const Vec2 jp = seen(receivers_[std::size_t(j)], lag);
+            const Vec2 jv = seen_vel(receivers_[std::size_t(j)], lag);
+            if (length(jv) < Scalar(2) || length(jp - rp) > yards(8)) continue;
+            const bool crossing = dot(normalized_or(rv, {1, 0}), normalized_or(jv, {1, 0})) < Scalar(0.3);
+            Scalar closest = 1e9;
+            for (Scalar t = Scalar(0.1); t <= Scalar(0.61); t += Scalar(0.1)) closest = min(closest, length((rp + rv * t) - (jp + jv * t)));
+            if (!crossing || closest > yards(1.5)) continue;
+            m.rub_look_until = tick + 45;
+            if (rng01() < Scalar(0.35) + Scalar(0.5) * aw) {
+                m.rub_side = i < 2 ? 1 : -1;
+                m.rub_until = tick + 40;
+            }
+            break;
+        }
+    }
+
+    // The traffic: another receiver right in his path to his man.
+    const Vec2 to_m = rp - d.pos;
+    const Scalar dist = length(to_m);
+    if (dist < Scalar(0.6) || tick < m.pick_until) return;
+    const Vec2 dir = to_m / dist;
+    for (int j = 0; j < 5; ++j) {
+        if (j == k) continue;
+        const Body& o = w_.body(receivers_[std::size_t(j)]);
+        if (o.is_down()) continue;
+        const Vec2 rel = o.pos - d.pos;
+        const Scalar along = dot(rel, dir);
+        if (along <= 0 || along > min(dist, Scalar(1.6)) || abs(cross(dir, rel)) > Scalar(0.75)) continue;
+        m.pick_until = tick + 40;
+        const bool read_it = m.rub_side != 0 && tick < m.rub_until;
+        const Scalar p_pick = clamp((read_it ? Scalar(0.2) : Scalar(0.55)) - Scalar(0.3) * (mc - Scalar(0.75)), Scalar(0.05), Scalar(0.8));
+        if (rng01() < p_pick) {
+            m.slow_until = std::max(m.slow_until, tick + 14 + static_cast<int>(std::lround(rng01() * 10)));
+            ++report_.picks;
+        }
+        break;
+    }
 }
 
 } // namespace fsim

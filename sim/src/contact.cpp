@@ -32,6 +32,7 @@ MoveTimingC timing(CarrierMove m)
 
 constexpr Scalar kAttemptMargin = Scalar(0.9); // reach beyond touching: arms out, a lunge or a dive
 constexpr Scalar kCloseMargin = Scalar(0.45);  // inside this it's a square-up tackle, beyond it a lunge
+constexpr Scalar kBlockReach = Scalar(0.6);    // a blocked defender's free arm
 
 } // namespace
 
@@ -259,7 +260,7 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
 }
 
 // The contact itself: miss, arm tackle or wrap, rolled from who's doing what.
-void ContactSystem::attempt(Tackler& t)
+void ContactSystem::attempt(Tackler& t, bool from_block)
 {
     const Body& c = w_.body(carrier_);
     const Body& d = w_.body(t.id);
@@ -274,6 +275,7 @@ void ContactSystem::attempt(Tackler& t)
     const bool active = move_active();
 
     ++stats_.attempts;
+    if (from_block) ++stats_.from_block;
     if (stats_.first_tackler == kNoBody) stats_.first_tackler = t.id;
 
     // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
@@ -286,6 +288,7 @@ void ContactSystem::attempt(Tackler& t)
     // A lunge from the edge of his reach misses more than a square-up tackle.
     const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
     if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
+    if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
@@ -300,7 +303,7 @@ void ContactSystem::attempt(Tackler& t)
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
     if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass;
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
-    const bool wrap = rng01() < p_wrap;
+    const bool wrap = !from_block && rng01() < p_wrap; // out of a block it's an arm at best
 
     // The grip starts where they are (no spring snap), and doesn't jerk on the separation speed.
     LinkParams lp;
@@ -354,10 +357,13 @@ void ContactSystem::attempt(Tackler& t)
     }
 }
 
-void ContactSystem::set_blocked(BodyId id, bool blocked)
+void ContactSystem::set_blocked(BodyId id, bool blocked, Scalar hold, BodyId blocker)
 {
     for (Tackler& t : tacklers_) {
-        if (t.id == id) t.blocked = blocked;
+        if (t.id != id) continue;
+        t.blocked = blocked;
+        t.hold = clamp(hold, 0, 1);
+        t.blocker = blocker;
     }
 }
 
@@ -415,8 +421,26 @@ void ContactSystem::after_step()
     // New attempts.
     for (Tackler& t : tacklers_) {
         const Body& d = w_.body(t.id);
-        if (d.is_down() || t.cooldown > 0 || t.link != kNoLink || t.blocked) continue;
-        if (length(d.pos - c.pos) <= d.params.radius + c.params.radius + kAttemptMargin) attempt(t);
+        if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
+        const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
+        if (t.blocked) {
+            // Still in a block: one chance per pass to reach out an arm as he goes by.
+            if (gap > kBlockReach + Scalar(0.8)) t.reach_rolled = false;
+            if (gap > kBlockReach || t.reach_rolled) continue;
+            t.reach_rolled = true;
+            bool free_side = true;
+            if (t.blocker != kNoBody) {
+                const Vec2 to_b = w_.body(t.blocker).pos - d.pos;
+                free_side = dot(normalized_or(c.pos - d.pos, {1, 0}), normalized_or(to_b, {1, 0})) < 0;
+            }
+            const Scalar p_reach = clamp(Scalar(0.1) + Scalar(0.35) * (1 - t.hold) + Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.5))
+                                             + (free_side ? Scalar(0.2) : Scalar(0)),
+                                         Scalar(0.02), Scalar(0.75));
+            if (rng01() < p_reach) attempt(t, true);
+        } else {
+            t.reach_rolled = false;
+            if (gap <= kAttemptMargin) attempt(t);
+        }
         if (stats_.fumbled) return;
     }
 
@@ -447,6 +471,7 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u8(t.arm ? 1 : 0);
         h.add_u8(t.spin_checked ? 1 : 0);
         h.add_u8(t.blocked ? 1 : 0);
+        h.add_u8(t.reach_rolled ? 1 : 0);
         h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
     }

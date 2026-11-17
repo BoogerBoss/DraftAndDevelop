@@ -36,6 +36,7 @@ struct ContactStats {
     int wraps = 0;        // solid wrap
     int broken = 0;       // a grip he tore out of
     int big_hits = 0;
+    int from_block = 0;   // attempts made reaching out of a block
     int moves = 0;
     bool fumbled = false;
     bool defense_recovered = false;
@@ -67,8 +68,11 @@ public:
 
     bool down() const { return down_; }
     bool over() const { return down_ || stats_.fumbled; }
-    // A tackler locked up with a blocker can't make a tackle attempt until he sheds.
-    void set_blocked(BodyId id, bool blocked);
+    // A tackler locked up with a blocker. He can't square up and tackle, but when the carrier
+    // comes past within arm's reach he gets one roll to reach out of the block: an arm tackle at
+    // best, likelier when the blocker has him poorly (`hold` 0..1) or the carrier passes on the
+    // side away from the blocker (`blocker`, or kNoBody if unknown).
+    void set_blocked(BodyId id, bool blocked, Scalar hold = 1, BodyId blocker = kNoBody);
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
     BodyId carrier() const { return carrier_; }
@@ -86,12 +90,15 @@ private:
         bool arm = false;
         bool spin_checked = false; // already rolled to hold on through this spin
         bool blocked = false;      // engaged with a blocker
+        Scalar hold = 1;           // how well the blocker has him, 0..1
+        BodyId blocker = kNoBody;
+        bool reach_rolled = false; // already had his chance to reach out on this pass
         int hit_ticks = 0;
         Vec2 hit_dir;
     };
 
     void start_move(CarrierMove m, int side);
-    void attempt(Tackler& t);
+    void attempt(Tackler& t, bool from_block = false);
     Vec2 seen_carrier(int lag) const;
     Vec2 forward() const;
     bool move_active() const;

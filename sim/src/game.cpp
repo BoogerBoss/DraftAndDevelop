@@ -195,23 +195,41 @@ PassSetup Game::setup_for_next()
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
     }
 
-    // The defensive call sheet (docs/coverage-next.md, option 4A): the NFL mix, shifted by
-    // situation: more man on 3rd and short and in the red zone, more two-high on 3rd and long.
-    std::array<Scalar, kCoverageCount> w{Scalar(0.24), Scalar(0.09), Scalar(0.22), Scalar(0.10),
-                                         Scalar(0.04), Scalar(0.18), Scalar(0.10), Scalar(0.03)};
+    // The defensive call sheet (docs/coverage-next.md item 4): the NFL mix, shifted by situation
+    // (more man on 3rd and short and in the red zone, more two-high and fire zones on 3rd and long,
+    // Cover 0 on 3rd and short and at the goal line) and scaled by the coordinator's dials. It only
+    // uses what a coordinator can know: down, distance, field position, the clock, the personnel.
+    const Coordinator& dc = def.dc;
+    std::array<Scalar, kCoverageCount> w{Scalar(0.22), Scalar(0.09), Scalar(0.20), Scalar(0.09), Scalar(0.04),
+                                         Scalar(0.17), Scalar(0.09), Scalar(0.03), Scalar(0.03), Scalar(0.04)};
     auto scale = [&](Coverage c, Scalar f) { w[static_cast<std::size_t>(c)] *= f; };
     if (state_.down >= 3 && dist <= 3) {
         scale(Coverage::Cover1, Scalar(1.8));
         scale(Coverage::Man2, Scalar(1.5));
+        scale(Coverage::Cover0, Scalar(2.0));
     }
     if (state_.down >= 3 && dist >= 7) {
         scale(Coverage::Cover1, Scalar(0.8));
+        scale(Coverage::Cover0, Scalar(0.5));
+        scale(Coverage::FireZone, Scalar(1.5));
         for (Coverage c : {Coverage::Cover2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Tampa2}) scale(c, Scalar(1.5));
     }
     if (state_.yardline >= 80) {
         scale(Coverage::Cover1, Scalar(1.6));
         scale(Coverage::Man2, Scalar(1.4));
+        scale(Coverage::Cover0, Scalar(state_.yardline >= 95 ? 2.5 : 1.5));
     }
+    // Two-minute defense: no blitzing, keep everything in front.
+    const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
+    if (two_minute) {
+        scale(Coverage::Cover0, Scalar(0.2));
+        scale(Coverage::FireZone, Scalar(0.5));
+        for (Coverage c : {Coverage::Cover2, Coverage::Cover4, Coverage::Tampa2}) scale(c, Scalar(1.6));
+    }
+    const Scalar aggressive = Scalar(0.3) + Scalar(1.4) * clamp(Scalar(dc.aggression) / 100, 0, 1); // 1.0 at 50
+    const Scalar man = Scalar(0.5) + clamp(Scalar(dc.man_lean) / 100, 0, 1);                          // 1.0 at 50
+    for (Coverage c : {Coverage::Cover0, Coverage::FireZone}) scale(c, aggressive);
+    for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0}) scale(c, man);
     Scalar total = 0;
     for (Scalar v : w) total += v;
     Scalar pick = u01() * total;
@@ -221,6 +239,25 @@ PassSetup Game::setup_for_next()
             s.coverage = static_cast<Coverage>(c);
             break;
         }
+    }
+    s.disguise = clamp(Scalar(dc.disguise) / 100, 0, 1);
+    // Cover 1 with the robber sent: about a third of Cover 1 calls at league average.
+    s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(0.33) * aggressive;
+    // Bracket the offense's clear best receiver (by speed, routes and hands) in man.
+    if ((s.coverage == Coverage::Cover1 && !s.blitz) || s.coverage == Coverage::Man2) {
+        int best = -1;
+        Scalar best_r = 0, sum = 0;
+        for (int k = 0; k < 4; ++k) {
+            const SkillRatings& rr = off.receivers[std::size_t(k)];
+            const Scalar v = Scalar(rr.speed + rr.route_running + rr.hands) / 3;
+            sum += v;
+            if (v > best_r) {
+                best_r = v;
+                best = k;
+            }
+        }
+        const Scalar margin = best_r - (sum - best_r) / 3;
+        if (best >= 0 && margin >= 4 && u01() < Scalar(0.8) * clamp(Scalar(dc.bracket) / 100, 0, 1)) s.bracket = best;
     }
     (void)r;
     pending_ = s;
@@ -285,7 +322,11 @@ void Game::apply(const PassReport& rep)
                       rep.dropped ? " (dropped)" : (rep.broken_up ? " (broken up)" : ""));
         break;
     }
-    note(buf);
+    // The defense's call, as the broadcast would show it.
+    std::string call = std::string(buf) + " [" + to_string(pending_.coverage);
+    if (pending_.blitz) call += ", robber blitz";
+    if (pending_.bracket >= 0) call += std::string(", bracket ") + kRouteName[pending_.bracket];
+    note(call + "]");
 
     // Out of bounds stops the clock only late in a half; otherwise it restarts on the spot.
     if (rep.out_of_bounds) {

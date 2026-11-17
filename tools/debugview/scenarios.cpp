@@ -369,8 +369,10 @@ public:
     std::vector<Vec2> markers() const override
     {
         if (play_->phase() == PlayPhase::BallInAir) return {{play_->ball_target().x, play_->ball_target().y}};
+        if (play_->phase() == PlayPhase::Dropback) return {play_->eye_spot()}; // where the QB is looking
         return {};
     }
+    const char* marker_text() const override { return play_->phase() == PlayPhase::BallInAir ? "ball" : "eyes"; }
 
     std::vector<Label> labels() const override
     {
@@ -379,7 +381,12 @@ public:
         static const char* keys[5] = {"A", "B", "X", "Y", "RB"};
         static const unsigned colours[5] = {0x5DCAA5, 0xE24B4A, 0x378ADD, 0xEF9F27, 0xB4B2A9};
         for (int i = 0; i < 5; ++i) {
-            out.push_back({play_->receiver(i), std::string(keys[i]) + " " + to_string(play_->pass_concept().routes[i]), colours[i]});
+            std::string t = std::string(keys[i]) + " " + to_string(play_->pass_concept().routes[i]);
+            if (play_->setup().bracket == i) t += " (bracketed)";
+            out.push_back({play_->receiver(i), t, colours[i]});
+        }
+        for (int d = 0; d < 7; ++d) {
+            if (play_->blitzing(d)) out.push_back({play_->defender(d), "BLITZ", 0xE24B4A});
         }
         return out;
     }
@@ -410,6 +417,10 @@ public:
             std::snprintf(buf, sizeof buf, "pass clock %.1f", double(play_->setup().pass_clock - play_->world().time()));
             s.emplace_back(buf);
         }
+        if (!watch_) {
+            std::snprintf(buf, sizeof buf, "eyes start %s this snap, %s next (Q)", to_string(play_->setup().eyes), to_string(g_eyes));
+            s.emplace_back(buf);
+        }
         return s;
     }
 
@@ -424,6 +435,8 @@ private:
         PassSetup s;
         s.play = rep_ % static_cast<int>(playbook().size());
         s.coverage = static_cast<Coverage>((rep_ / static_cast<int>(playbook().size()) + rep_) % fsim::kCoverageCount);
+        if (g_force_coverage >= 0) s.coverage = static_cast<Coverage>(g_force_coverage % fsim::kCoverageCount);
+        if (!watch_) s.eyes = g_eyes; // the human QB's pre-snap choice
         s.seed = seed_ * 7919ULL + static_cast<std::uint64_t>(rep_);
         s.full_line = eleven_;
         play_ = std::make_unique<PassPlay>(s);
@@ -491,8 +504,10 @@ public:
     std::vector<Vec2> markers() const override
     {
         if (play_->phase() == PlayPhase::BallInAir) return {{play_->ball_target().x, play_->ball_target().y}};
+        if (play_->phase() == PlayPhase::Dropback) return {play_->eye_spot()}; // where the QB is looking
         return {};
     }
+    const char* marker_text() const override { return play_->phase() == PlayPhase::BallInAir ? "ball" : "eyes"; }
 
     bool ball(Vec3& out) const override
     {

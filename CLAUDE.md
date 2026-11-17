@@ -12,6 +12,10 @@ holds every design decision, the architecture, the milestones (M0–M5) and the 
   steps with exact menu paths.
 - **Keep the sim free of Unreal.** Nothing under `sim/` may include an Unreal header or depend on
   `unreal/`. The sim builds and tests in seconds on its own.
+- **Keep the rulebook current.** `docs/rulebook.md` is the as-built rulebook (every football rule
+  the sim plays, with the numbers as coded and its source). Any change that adds or changes a sim
+  rule (coverage, routes, QB, line, runs, tackling, game management) updates its entry in the
+  same change; new areas get a new section. Rob reads this instead of the C++.
 - Every sim feature gets tests; where it applies, a headless tuning run (`tools/tune`) with
   numbers compared to the targets in HANDOFF section 9.
 - Show work visually (the 2D debug view or short screen captures) so Rob can judge feel.
@@ -57,7 +61,8 @@ Coverage rules come from `reports/` (NFL coverage research); what's not built ye
 `docs/coverage-next.md`. Game rules (clock, downs, kicks) are data in `fsim::Rules` (game.h).
 Third-party code (doctest, raylib) comes in via CMake FetchContent as release archives (git
 clones of raylib stalled here). Debug view checks without a human:
-`debugview.exe --scenario N --frames N [--replay] --shot file.png` (exit code 2 = replay mismatch).
+`debugview.exe --scenario N --frames N [--replay] [--coverage C] --shot file.png` (exit code 2 = replay mismatch;
+`--coverage C` plays every pass rep against coverage call C, e.g. 8 = Cover 0).
 
 Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding blocks builds):
 ```

@@ -56,6 +56,24 @@ TEST_CASE("runs gain yards on average and the line matters")
     CHECK(good_line > bad_line + 0.5);
 }
 
+TEST_CASE("a defender still in a block can reach out for an arm tackle, but not often")
+{
+    int tries = 0, carries = 0;
+    for (int i = 0; i < 300; ++i) {
+        PassSetup s;
+        s.run = i % static_cast<int>(run_book().size());
+        s.coverage = static_cast<Coverage>(i % kCoverageCount);
+        s.full_line = true;
+        s.seed = 7700 + std::uint64_t(i);
+        const PassReport r = PassPlay(s).run();
+        tries += r.tackling.from_block;
+        ++carries;
+    }
+    MESSAGE("tries from a block per carry: " << double(tries) / carries);
+    CHECK(tries > 0);
+    CHECK(double(tries) / carries < 0.4);
+}
+
 TEST_CASE("a game plays to the end with a sane score, clock and stats")
 {
     GameSetup gs;

@@ -103,6 +103,7 @@ int run_passing(int reps, bool eleven)
 {
     struct Row {
         int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
+        int rushers = 0, unblocked = 0, picks = 0, big = 0;
         double yards = 0, air = 0, ttt = 0, sep = 0;
         std::vector<double> pressure_times;
     };
@@ -110,6 +111,10 @@ int run_passing(int reps, bool eleven)
         ++row.plays;
         if (r.pressured) { ++row.pressured; row.pressure_times.push_back(r.pressure_time); }
         if (r.holding) ++row.holds;
+        row.rushers += r.rushers;
+        if (r.unblocked) ++row.unblocked;
+        row.picks += r.picks;
+        if (r.yards >= 20) ++row.big;
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
@@ -182,7 +187,16 @@ int run_passing(int reps, bool eleven)
     // The NFL coverage mix (2024 charting, reports/NFL defensive coverage review.md: Cover 3 ~30%,
     // Cover 1 ~22%, Quarters ~14%, Cover 2 ~15%, Cover 6 ~8%, Cover 0 ~4%) mapped onto our calls.
     // Targets are judged on this blend, not on every call equally.
-    const double mix[kCoverageCount] = {0.24, 0.09, 0.22, 0.10, 0.04, 0.18, 0.10, 0.03};
+    const double mix[kCoverageCount] = {0.22, 0.09, 0.20, 0.09, 0.04, 0.17, 0.09, 0.03, 0.03, 0.04};
+    if (eleven) {
+        std::printf("\nPressure packages and man traffic, per call\n%-18s %8s %8s %10s %8s %10s\n", "", "rushers", "sack", "unblocked", "picks", "20+ plays");
+        for (int cov = 0; cov < kCoverageCount; ++cov) {
+            const Row& r = by_cov[cov];
+            const double n = r.plays ? r.plays : 1;
+            std::printf("%-18s %8.2f %7.1f%% %9.1f%% %8.2f %9.1f%%\n", to_string(static_cast<Coverage>(cov)), r.rushers / n, 100 * r.sacks / n,
+                        100 * r.unblocked / n, r.picks / n, 100 * r.big / n);
+        }
+    }
     double m_comp = 0, m_ypa = 0, m_int = 0, m_sack = 0;
     for (int cov = 0; cov < kCoverageCount; ++cov) {
         const Row& r = by_cov[cov];
@@ -500,7 +514,7 @@ int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool 
 int run_running(int reps)
 {
     struct Row {
-        int carries = 0, stuffs = 0, ten = 0, fumbles = 0, td = 0;
+        int carries = 0, stuffs = 0, ten = 0, fumbles = 0, td = 0, block_tries = 0;
         double yards = 0, before = 0;
     };
     auto add = [](Row& r, const PassReport& p) {
@@ -511,11 +525,12 @@ int run_running(int reps)
         if (p.yards >= 10) ++r.ten;
         if (p.fumbled && p.defense_recovered) ++r.fumbles;
         if (p.touchdown) ++r.td;
+        r.block_tries += p.tackling.from_block;
     };
     auto print = [](const char* name, const Row& r) {
         const double n = r.carries ? r.carries : 1;
-        std::printf("%-20s ypc %5.2f  before contact %5.2f  stuffed %5.1f%%  10+ %5.1f%%  lost fumbles %4.1f%%  TD %4.1f%%\n", name,
-                    r.yards / n, r.before / n, 100 * r.stuffs / n, 100 * r.ten / n, 100 * r.fumbles / n, 100 * r.td / n);
+        std::printf("%-20s ypc %5.2f  before contact %5.2f  stuffed %5.1f%%  10+ %5.1f%%  lost fumbles %4.1f%%  TD %4.1f%%  tries from a block %4.2f\n", name,
+                    r.yards / n, r.before / n, 100 * r.stuffs / n, 100 * r.ten / n, 100 * r.fumbles / n, 100 * r.td / n, r.block_tries / n);
     };
     const auto& book = run_book();
     Row total;
