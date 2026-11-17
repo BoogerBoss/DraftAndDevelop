@@ -403,6 +403,11 @@ shifts (e.g. Ageless athlete: later, gentler physical peak end; Burner: earlier,
 growth stops in that area; between peak and peak end only practice and playing time hold off decline;
 after peak end decline takes over. Typical: physical peak ~24–26 / end ~29; technical ~27–29 / ~31–32;
 mental ~30+ / ~34+. These replace the single peak / regression pair in #9 and the D2 table.
+**Cliff age (Rob, 2026-11-17):** a third stage after peak end. **Peak end → cliff: steady decline
+(target −2 to −3 overall a year); from the cliff: steep decline (−5 to −7 a year), physical ratings hit
+hardest.** One cliff age per player (not per area), from a group default ± 1–2, shifted by the
+development archetype and brought forward by serious injuries. Hidden; the trend shows "Falling fast".
+Amounts and defaults are data; targets in [research/position-aging.md](../research/position-aging.md).
 **Tuning (Rob, 2026-11-17):** QBs should peak overall at **30–32** (the first soak gave 29.5). **Every
 position's ages still need a tuning pass** against real peak / decline ages; treat today's defaults as
 placeholders.
