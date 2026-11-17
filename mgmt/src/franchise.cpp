@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "footballmgmt/depth.h"
 #include "footballmgmt/staff.h"
 
 namespace fmgmt {
@@ -79,48 +80,32 @@ double ps_value(const World& w, const Player& p, const std::string& team)
 
 std::map<std::string, double> healthy_strength(World& w)
 {
+    build_all_depth_charts(w);
     std::map<std::string, double> s;
-    for (const auto& t : w.L.teams) {
-        const GameDay gd = game_day_actives(w, t.id);
-        std::map<std::string, std::vector<int>> byGroup;
-        for (const auto& id : gd.actives) {
-            const Player* p = w.player(id);
-            byGroup[p->group].push_back(p->overall);
-        }
-        double sum = 0;
-        int n = 0;
-        for (const auto& [g, startersN] : w.gen.starters) {
-            auto v = byGroup[g];
-            std::sort(v.rbegin(), v.rend());
-            for (int i = 0; i < startersN; ++i) {
-                sum += i < static_cast<int>(v.size()) ? v[static_cast<std::size_t>(i)] : 45; // a missing starter plays like a 45
-                ++n;
-            }
-        }
-        s[t.id] = n ? sum / n - 75.0 : 0.0;
-    }
+    for (const auto& t : w.L.teams) s[t.id] = chart_strength(w, t.id);
     return s;
 }
 
 void record_game(World& w, const std::string& team)
 {
     const GameDay gd = game_day_actives(w, team);
-    std::set<std::string> active(gd.actives.begin(), gd.actives.end());
-    std::map<std::string, std::vector<const Player*>> byGroup;
-    for (const auto& id : gd.actives) byGroup[w.player(id)->group].push_back(w.player(id));
+    const auto shares = snap_shares(w, team);
     Rng r = w.rng("production/" + team);
-    for (auto& [g, list] : byGroup) {
-        std::stable_sort(list.begin(), list.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
-        const int starters = w.gen.starters.count(g) ? w.gen.starters.at(g) : 1;
-        for (std::size_t i = 0; i < list.size(); ++i) {
-            const Player* p = list[i];
-            const double share = g == "ST" ? 1.0 : static_cast<int>(i) < starters ? 1.0 : static_cast<int>(i) < starters + 1 ? 0.35 : 0.1;
-            SeasonLine& l = w.file(p->id).line(w.year.season, team);
-            l.gamesActive++;
-            l.gamesStarted += static_cast<int>(i) < starters;
-            l.snaps += share;
-            l.production += share * ((p->overall - 50) / 25.0 + r.gauss(0, 0.35));
-        }
+    std::set<std::string> special;
+    const auto& chart = w.teams.at(team).depth.chart;
+    if (auto it = chart.find("special"); it != chart.end())
+        for (const auto& [slot, ids] : it->second)
+            if (!ids.empty()) special.insert(ids.front());
+    for (const auto& id : gd.actives) {
+        const Player* p = w.player(id);
+        auto it = shares.find(id);
+        const double share = it == shares.end() ? 0.0 : it->second;
+        SeasonLine& l = w.file(id).line(w.year.season, team);
+        l.gamesActive++;
+        l.gamesStarted += share >= 0.5;
+        l.snaps += share > 0 ? share : (special.count(id) ? 0.25 : 0.02); // specialists and core special-teamers
+        if (share > 0) l.production += share * ((p->overall - 50) / 25.0 + r.gauss(0, 0.35));
+        else if (special.count(id)) l.production += 0.25 * ((p->overall - 50) / 25.0);
     }
     for (const Player* p : w.on_team(team, Status::Roster)) w.file(p->id).line(w.year.season, team).gamesOnPay++;
     for (const Player* p : w.on_team(team, Status::PracticeSquad))
@@ -436,6 +421,7 @@ void ai_form_practice_squads(World& w)
                     if (p->status == Status::FreeAgent && !practice_squad_veteran(w, p->id) && sign_to_practice_squad(w, team, p->id).empty()) break;
             }
         }
+    build_all_depth_charts(w);
     for (const auto& t : w.L.teams) {
         auto ps = w.on_team(t.id, Status::PracticeSquad);
         std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return w.value(*a, t.id) > w.value(*b, t.id); });
@@ -581,6 +567,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
     for (const YearEvent* e : W.year.on(W.today)) {
         W.log_tx("", "event", "", e->name);
         if (e->id == "draft") standin_draft(W);
+        else if (e->id == "camp") ai_assign_tags(W);
         else if (e->id == "udfa") ai_offseason_fill(W);
         else if (e->id == "cutdown") ai_cutdown(W);
         else if (e->id == "waivers_ps") ai_form_practice_squads(W);

@@ -1,0 +1,31 @@
+{
+  // Player tags (Topic 3 R2): one list, always public (the agent spreads the word). Each tag is a promise
+  // or a message. `promise`: what the team commits to ("start" = starts in the base package when healthy;
+  // "develop" = development reps; "mentor" = leadership role; "keep" = not traded; "none").
+  // `ai`: how other teams react when they think about trading for him — `ask` multiplies the price the
+  // owner asks (and AI teams expect to pay), `offerRate` how often teams call. `mood` is the effect on the
+  // player himself (Topic 5 reads it: + good, - bad, size in mood points). Breaking a promise costs
+  // credibility (reputation, MG20): `breakCost`.
+  "tags": [
+    { "id": "franchise_player", "label": "Franchise player", "promise": "start",   "ai": { "ask": 1.8,  "offerRate": 0.15 }, "mood": 3,  "breakCost": 6, "maxPerTeam": 1 },
+    { "id": "cornerstone",      "label": "Cornerstone",      "promise": "start",   "ai": { "ask": 1.45, "offerRate": 0.3 },  "mood": 2,  "breakCost": 4, "maxPerTeam": 3 },
+    { "id": "day1_starter",     "label": "Day 1 starter",    "promise": "start",   "ai": { "ask": 1.2,  "offerRate": 0.5 },  "mood": 2,  "breakCost": 3, "maxPerTeam": 4 },
+    { "id": "future_starter",   "label": "Future starter",   "promise": "develop", "ai": { "ask": 1.1,  "offerRate": 0.45 }, "mood": 1,  "breakCost": 2, "maxPerTeam": 4 },
+    { "id": "developing",       "label": "Developing",       "promise": "develop", "ai": { "ask": 1.05, "offerRate": 0.8 },  "mood": 0,  "breakCost": 1, "maxPerTeam": 6 },
+    { "id": "bridge",           "label": "Bridge",           "promise": "start",   "ai": { "ask": 0.95, "offerRate": 1.0 },  "mood": 0,  "breakCost": 2, "maxPerTeam": 2 },
+    { "id": "veteran_leader",   "label": "Veteran leader (mentor)", "promise": "mentor", "ai": { "ask": 1.1, "offerRate": 0.6 }, "mood": 2, "breakCost": 2, "maxPerTeam": 3 },
+    { "id": "not_for_sale",     "label": "Not for sale",     "promise": "keep",    "ai": { "ask": 1.5,  "offerRate": 0.1 },  "mood": 1,  "breakCost": 5, "maxPerTeam": 5 },
+    { "id": "listening",        "label": "Listening",        "promise": "none",    "ai": { "ask": 1.0,  "offerRate": 1.8 },  "mood": -1, "breakCost": 0, "maxPerTeam": 6 },
+    { "id": "for_sale",         "label": "For sale",         "promise": "none",    "ai": { "ask": 0.8,  "offerRate": 3.0 },  "mood": -3, "breakCost": 0, "maxPerTeam": 8 }
+  ],
+  // Tags are for a select few, not the whole roster.
+  "maxTaggedPerTeam": 10,
+  // AI tagging (at the start of camp): who gets which tag.
+  "ai": {
+    "franchisePlayer": { "minOverall": 84, "maxAge": 30 },
+    "day1Starter": { "draftRoundMax": 1 },
+    "developing": { "maxAge": 23, "minHeadroom": 12, "max": 2 },
+    "veteranLeader": { "minAge": 31, "minOverall": 76, "max": 1 },
+    "forSale": { "minAge": 29, "maxDepth": 2, "max": 2 }
+  }
+}

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <set>
 
+#include "footballmgmt/depth.h"
 #include "footballmgmt/export.h"
 
 namespace fmgmt {
@@ -66,8 +67,27 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 reserve.push_back(OJson::array({p->id, to_string(f.reserve), f.irDesignatedForReturn}));
             }
             const auto& tf = w.teams.at(t.id);
+            // depth chart: package -> slot -> [[id, true grade, staff grade], ...]
+            OJson depth = OJson::object();
+            for (const auto& pk : w.depthData.packages) {
+                auto it = tf.depth.chart.find(pk.id);
+                if (it == tf.depth.chart.end()) continue;
+                OJson slots = OJson::object();
+                for (const auto& sl : pk.slots) {
+                    OJson list = OJson::array();
+                    if (auto s = it->second.find(sl.id); s != it->second.end())
+                        for (const auto& id : s->second)
+                            if (const Player* p = w.player(id))
+                                list.push_back(OJson::array({id, round1(role_overall(w.pd, *p, sl.role)), round1(staff_grade(w, t.id, *p, sl.role, pk.side))}));
+                    slots[sl.id] = list;
+                }
+                depth[pk.id] = slots;
+            }
+            OJson overrides = OJson::object();
+            for (const auto& [k, v] : tf.depth.overrides) overrides[k] = v;
             teams.push_back({{"id", t.id}, {"active", active}, {"practiceSquad", ps}, {"reserve", reserve},
-                             {"irReturnsUsed", tf.irReturnsUsed}, {"cutdownDesignationsUsed", tf.cutdownDesignationsUsed}});
+                             {"irReturnsUsed", tf.irReturnsUsed}, {"cutdownDesignationsUsed", tf.cutdownDesignationsUsed},
+                             {"depth", depth}, {"depthOverrides", overrides}, {"brokenPromises", tf.brokenPromises}});
         }
         j["teams"] = teams;
         OJson tx = OJson::array();
@@ -86,6 +106,23 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         for (const auto& [id, f] : w.files)
             if (const Player* p = w.player(id); p && !p->teamId.empty()) service[id] = OJson::array({f.accrued, f.credited});
         j["service"] = service;
+        // packages and public tags
+        OJson pks = OJson::array();
+        for (const auto& pk : w.depthData.packages) {
+            OJson sl = OJson::array();
+            for (const auto& s : pk.slots) sl.push_back(OJson::array({s.id, s.role}));
+            pks.push_back({{"id", pk.id}, {"label", pk.label}, {"side", pk.side}, {"share", pk.share}, {"slots", sl}});
+        }
+        j["packages"] = pks;
+        OJson tagDefs = OJson::array();
+        for (const auto& td : w.depthData.tags)
+            tagDefs.push_back({{"id", td.id}, {"label", td.label}, {"promise", td.promise}, {"ask", td.ask}, {"offerRate", td.offerRate}, {"mood", td.mood}});
+        j["tagDefs"] = tagDefs;
+        OJson tags = OJson::object();
+        for (const auto& [id, f] : w.files)
+            if (!f.tag.empty())
+                if (const Player* p = w.player(id); p && !p->teamId.empty()) tags[id] = f.tag;
+        j["tags"] = tags;
         files["franchise.json"] = j;
     }
     return files;

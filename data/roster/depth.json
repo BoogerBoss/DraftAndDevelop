@@ -1,0 +1,40 @@
+{
+  // Depth chart by position and formation package (Topic 3 #2, MG17). Each package lists its slots in
+  // fill order; a slot names the role it plays (data/players/positions.json roles), so a player's grade
+  // in that slot is his role overall there (proficiency included). `share` = how often the package is on
+  // the field for its side (offence and defence each sum to 1). Schemes (MG24) will choose packages and
+  // roles per team; these are the defaults (a 4-3 defence and an 11-personnel offence).
+  "depth": 3,
+  "packages": [
+    { "id": "base_off",  "label": "Base (11 personnel)",  "side": "offence", "share": 0.58, "slots": [
+      ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["WR1", "Boundary"], ["WR2", "Boundary"], ["SLOT", "Slot"], ["RB", "HB"], ["TE", "Inline"] ] },
+    { "id": "twelve",    "label": "12 personnel",         "side": "offence", "share": 0.22, "slots": [
+      ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["WR1", "Boundary"], ["WR2", "Boundary"], ["RB", "HB"], ["TE", "Inline"], ["TE2", "Flex"] ] },
+    { "id": "third_down", "label": "Third down",          "side": "offence", "share": 0.12, "slots": [
+      ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["WR1", "Boundary"], ["WR2", "Boundary"], ["SLOT", "Slot"], ["RB", "Third-down back"], ["TE", "Flex"] ] },
+    { "id": "short_yardage", "label": "Short yardage",    "side": "offence", "share": 0.05, "slots": [
+      ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["WR1", "Boundary"], ["RB", "Goal-line back"], ["FB", "Fullback"], ["TE", "Inline"], ["TE2", "Inline"] ] },
+    { "id": "goal_line_off", "label": "Goal line",        "side": "offence", "share": 0.03, "slots": [
+      ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["RB", "Goal-line back"], ["FB", "Fullback"], ["TE", "Inline"], ["TE2", "Inline"], ["TE3", "Flex"] ] },
+
+    { "id": "base_def",  "label": "Base 4-3",             "side": "defence", "share": 0.27, "slots": [
+      ["DE1", "Edge"], ["DE2", "Edge"], ["DT1", "NT"], ["DT2", "DT"], ["MIKE", "MIKE"], ["WILL", "WILL"], ["SAM", "SAM"], ["CB1", "Outside"], ["CB2", "Outside"], ["FS", "Single high"], ["SS", "Box"] ] },
+    { "id": "nickel",    "label": "Nickel (4-2-5)",       "side": "defence", "share": 0.55, "slots": [
+      ["DE1", "Edge"], ["DE2", "Edge"], ["DT1", "DT"], ["DT2", "DT"], ["MIKE", "MIKE"], ["WILL", "WILL"], ["CB1", "Outside"], ["CB2", "Outside"], ["NCB", "Nickel"], ["FS", "Single high"], ["SS", "Two high"] ] },
+    { "id": "dime",      "label": "Dime (4-1-6)",         "side": "defence", "share": 0.11, "slots": [
+      ["DE1", "Edge"], ["DE2", "Rush specialist"], ["DT1", "DT"], ["DT2", "DT"], ["MIKE", "Sub linebacker"], ["CB1", "Outside"], ["CB2", "Outside"], ["NCB", "Nickel"], ["DIME", "Nickel"], ["FS", "Single high"], ["SS", "Two high"] ] },
+    { "id": "goal_line_def", "label": "Goal line",        "side": "defence", "share": 0.04, "slots": [
+      ["DE1", "LDE"], ["DE2", "RDE"], ["DT1", "NT"], ["DT2", "DT"], ["OLB", "OLB"], ["MIKE", "MIKE"], ["WILL", "WILL"], ["SAM", "SAM"], ["CB1", "Outside"], ["CB2", "Outside"], ["SS", "Box"] ] },
+    { "id": "short_yardage_def", "label": "Short yardage", "side": "defence", "share": 0.03, "slots": [
+      ["DE1", "Edge"], ["DE2", "Edge"], ["DT1", "NT"], ["DT2", "DT"], ["MIKE", "MIKE"], ["WILL", "WILL"], ["SAM", "SAM"], ["CB1", "Outside"], ["CB2", "Outside"], ["SS", "Box"], ["SS2", "Big nickel"] ] },
+
+    { "id": "special",   "label": "Special teams",        "side": "special", "share": 1.0, "slots": [
+      ["K", "K"], ["P", "P"], ["LS", "LS"], ["KR", "Returner"], ["PR", "Returner"], ["H", "Holder"], ["G1", "Gunner"], ["G2", "Gunner"] ] }
+  ],
+  // Rotation: starters at these groups share snaps with the next man up (fatigue / rotation, Topic 4
+  // #21 sets this per team later): the starter gives `share` of his snaps to the first backup.
+  "rotation": { "DL": 0.25, "Edge": 0.2, "RB": 0.3, "LB": 0.05, "WR": 0.08 },
+  // How well staff rank their own players: the noise (rating points, sd) on a grade is
+  // maxNoise x (1 - skill / 20), skill = the coordinator's side rating (offence / defence / special teams).
+  "staffNoise": { "maxNoise": 5.0, "offence": "Offensive coordinator", "defence": "Defensive coordinator", "special": "Special teams coordinator" }
+}

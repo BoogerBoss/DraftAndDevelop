@@ -4,6 +4,7 @@
 #include <map>
 #include <sstream>
 
+#include "footballmgmt/depth.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
 
@@ -79,15 +80,60 @@ void roster_report(const std::string& outDir, const World& w, const FranchiseRun
     write_file(outDir + "/franchise/rosters.md", md.str());
 }
 
+void depth_report(const std::string& outDir, const World& w, const FranchiseRun& run)
+{
+    std::ostringstream md;
+    md << fheader(w, run, "Depth charts and tags");
+    md << "_Topic 3 #2, #4 / R2 (MG17). Charts by position and formation package, filled by each team's coordinators (their grade of a "
+          "player = the truth + noise that shrinks with the coordinator's rating), with promises from tags first and the user's overrides "
+          "on top. Tags are public: other teams price and call accordingly._\n\n";
+    const auto& t = w.L.teams.front();
+    const auto& chart = w.teams.at(t.id).depth.chart;
+    md << "## " << t.fullName << " — every package\n\n";
+    for (const auto& pk : w.depthData.packages) {
+        auto it = chart.find(pk.id);
+        if (it == chart.end()) continue;
+        md << "### " << pk.label << " (" << pk.side;
+        if (pk.side != "special") md << ", " << static_cast<int>(pk.share * 100 + 0.5) << " % of snaps";
+        md << ")\n\n| Slot | Role | Starter (true / staff grade) | 2nd | 3rd |\n|---|---|---|---|---|\n";
+        for (const auto& sl : pk.slots) {
+            md << "| " << sl.id << " | " << sl.role << " |";
+            auto s = it->second.find(sl.id);
+            for (int k = 0; k < 3; ++k) {
+                if (s == it->second.end() || k >= static_cast<int>(s->second.size())) { md << " — |"; continue; }
+                const Player* p = w.player(s->second[static_cast<std::size_t>(k)]);
+                char buf[64];
+                std::snprintf(buf, sizeof buf, " (%.0f / %.0f)", role_overall(w.pd, *p, sl.role), staff_grade(w, t.id, *p, sl.role, pk.side));
+                md << " " << p->name() << (k == 0 ? buf : "") << " |";
+            }
+            md << "\n";
+        }
+        md << "\n";
+    }
+    md << "## Public tags across the league\n\n| Team | Player | Pos | Age | Ovr | Tag |\n|---|---|---|---|---|---|\n";
+    for (const auto& team : w.L.teams)
+        for (const Player* p : w.on_team(team.id, Status::Roster)) {
+            const std::string& tg = tag_of(w, p->id);
+            if (tg.empty()) continue;
+            md << "| " << team.fullName << " | " << p->name() << " | " << p->position << " | " << p->age << " | " << p->overall << " | "
+               << w.depthData.tag(tg)->label << " |\n";
+        }
+    md << "\n## How other teams react to a tag\n\n| Tag | Promise | Asking price × | Calls × |\n|---|---|---|---|\n";
+    for (const auto& td : w.depthData.tags) md << "| " << td.label << " | " << td.promise << " | " << td.ask << " | " << td.offerRate << " |\n";
+    write_file(outDir + "/franchise/depth.md", md.str());
+}
+
 } // namespace
 
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
 {
     roster_report(outDir, w, run);
+    depth_report(outDir, w, run);
     std::ostringstream md;
     md << fheader(w, run, "Franchise reports (Topics 3–6)");
     md << "| Report | What it shows |\n|---|---|\n";
     md << "| [rosters.md](rosters.md) | Roster rules: transactions by kind and season, every team's lists now, a sample log |\n";
+    md << "| [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";
     write_file(outDir + "/franchise/README.md", md.str());

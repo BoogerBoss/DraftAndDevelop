@@ -147,7 +147,9 @@ file names its columns.
 | Key | Contents |
 |---|---|
 | `people` | player id → `[name, group, position, age, overall, teamId, status]` (`peopleColumns`); everyone on a team, a free agent, on waivers, or named in the log |
-| `teams[]` | `id`, `active` (ids), `practiceSquad` (`[id, protected, internationalSlot]`), `reserve` (`[id, list, designatedForReturn]`), `irReturnsUsed`, `cutdownDesignationsUsed` |
+| `teams[]` | `id`, `active` (ids), `practiceSquad` (`[id, protected, internationalSlot]`), `reserve` (`[id, list, designatedForReturn]`), `irReturnsUsed`, `cutdownDesignationsUsed`, `depth` (package → slot → `[[id, trueGrade, staffGrade], …]`, best first, MG17), `depthOverrides` (`"package/slot"` → id), `brokenPromises` |
+| `packages[]` | `id`, `label`, `side`, `share`, `slots` (`[slotId, role]`) (MG17) |
+| `tagDefs[]`, `tags` | tag definitions (`id`, `label`, `promise`, `ask`, `offerRate`, `mood`); `tags`: player id → tag id (public) (MG17) |
 | `transactions` | `[date, teamId, kind, playerId, detail, otherTeamId]` (`transactionColumns`), every move of the run in order |
 | `seasons[]` | `season`, `champion`, `standings` (`[teamId, w, l, t, seed]`) |
 | `service` | player id → `[accrued, credited]` seasons |

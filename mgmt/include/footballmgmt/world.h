@@ -9,9 +9,11 @@
 #include <vector>
 
 #include "footballmgmt/dates.h"
+#include "footballmgmt/depth_types.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/leaguegen.h"
 #include "footballmgmt/season.h"
+#include "footballmgmt/staff.h"
 
 namespace fmgmt {
 
@@ -56,6 +58,8 @@ struct PlayerFile {
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
     int injuryGames = 0;               // placeholder injury: games still to miss (MG26 replaces)
+    std::string tag;                   // public tag (depth.h), "" = none
+    int tagDay = -1;
     std::vector<SeasonLine> seasons;
 
     SeasonLine& line(int season, const std::string& teamId);
@@ -74,6 +78,8 @@ struct TeamFile {
     int elevatedThisGame = 0;
     int lastPoachDay = -100;
     double valueNoise = 0; // the team's read of value (staff noise placeholder)
+    TeamDepth depth;
+    int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
 };
 
 struct RosterPolicy {
@@ -101,6 +107,8 @@ public:
     const League& L;
     const Rules& rules;
     RosterPolicy policy;
+    StaffDefs sd;
+    DepthData depthData;
     DevSettings dev;
     YearData yearData;
     LeagueYearDates year;   // the current league year

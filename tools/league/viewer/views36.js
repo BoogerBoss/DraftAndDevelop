@@ -66,4 +66,37 @@
       { label: "Player", get: (x) => (x[3] ? person(x[3]).name : "") }, { label: "Pos", get: (x) => (x[3] ? person(x[3]).position : "") },
       { label: "Detail", get: (x) => x[4] + (x[5] && x[5] !== team ? " (" + x[5] + ")" : x[5] === team && x[1] !== team ? " (from " + x[1] + ")" : "") }], shown)));
   };
+
+  // ---------------------------------------------------------------- Depth chart and tags (MG17)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["depth", "Depth chart"]);
+  VIEWS.depth = (view, args) => {
+    intro(view, "Depth chart and tags", "Does each team line up sensibly in every package? Grades: the truth / what the team's coordinator sees. Tags are public promises and messages.");
+    if (!need(view, "franchise")) return;
+    const f = F();
+    const team = args[0] && DATA.idx.team.get(args[0]) ? args[0] : DATA.league.teams[0].id;
+    const pkgId = args[1] && f.packages.some((p) => p.id === args[1]) ? args[1] : f.packages[0].id;
+    view.append(h("div", { class: "controls" },
+      control("Team", select(teamOptions(), team, (v) => (location.hash = "depth/" + v + "/" + pkgId))),
+      control("Package", select(f.packages.map((p) => ({ value: p.id, label: p.label + (p.side === "special" ? "" : ` (${Math.round(p.share * 100)} %)`) })), pkgId, (v) => (location.hash = "depth/" + team + "/" + v)))));
+    const t = f.teams.find((x) => x.id === team);
+    const pk = f.packages.find((p) => p.id === pkgId);
+    const chart = (t.depth || {})[pkgId] || {};
+    const tagLabel = (id) => { const tg = f.tags[id]; const d = tg && f.tagDefs.find((x) => x.id === tg); return d ? d.label : ""; };
+    const cell = (e, first) => (e ? `${person(e[0]).name}${first ? ` (${e[1]} / ${e[2]})` : ""}${tagLabel(e[0]) ? " · " + tagLabel(e[0]) : ""}` : "—");
+    view.append(wide(`${pk.label} — ${teamName(team)}`, UI.table([
+      { label: "Slot", get: (s) => s[0] }, { label: "Role", get: (s) => s[1] },
+      { label: "Starter (true / staff grade)", get: (s) => cell((chart[s[0]] || [])[0], true) },
+      { label: "Staff error", get: (s) => { const e = (chart[s[0]] || [])[0]; return e ? (e[2] - e[1]).toFixed(1) : ""; }, num: true },
+      { label: "2nd", get: (s) => cell((chart[s[0]] || [])[1]) }, { label: "3rd", get: (s) => cell((chart[s[0]] || [])[2]) }], pk.slots)));
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    const mine = Object.keys(f.tags).filter((id) => person(id).teamId === team);
+    grid.append(card(`Public tags — ${teamName(team)} (${mine.length})`, UI.table([
+      { label: "Player", get: (id) => person(id).name }, { label: "Pos", get: (id) => person(id).position }, { label: "Ovr", get: (id) => person(id).overall, num: true },
+      { label: "Tag", get: (id) => tagLabel(id) }], mine)));
+    grid.append(card("How other teams react to a tag", UI.table([
+      { label: "Tag", get: (d) => d.label }, { label: "Promise", get: (d) => d.promise }, { label: "Price ×", get: (d) => d.ask, num: true },
+      { label: "Calls ×", get: (d) => d.offerRate, num: true }, { label: "Mood", get: (d) => d.mood, num: true }], f.tagDefs)));
+    grid.append(card("Broken promises", UI.kv([["Credibility cost so far", String(t.brokenPromises || 0)], ["Overrides", Object.keys(t.depthOverrides || {}).length ? Object.entries(t.depthOverrides).map(([k, v]) => k + " → " + person(v).name).join("; ") : "none"]])));
+  };
 })();

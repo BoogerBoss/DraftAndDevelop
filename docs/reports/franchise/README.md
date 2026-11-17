@@ -5,11 +5,12 @@ _Football League of America · configuration `default-32` · seed 2027 · 3 leag
 | Report | What it shows |
 |---|---|
 | [rosters.md](rosters.md) | Roster rules: transactions by kind and season, every team's lists now, a sample log |
+| [depth.md](depth.md) | Depth charts by package (true vs staff grades) and every public tag |
 
 Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | New Orleans Bayou |
-| 2028 | New York Skyline |
-| 2029 | Paris Lumière |
+| 2027 | Las Vegas Neon |
+| 2028 | Mexico City Quetzales |
+| 2029 | Houston Slicks |

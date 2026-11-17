@@ -14,6 +14,7 @@
 #include <string>
 
 #include "footballmgmt/export.h"
+#include "footballmgmt/depth.h"
 #include "footballmgmt/franchise_export.h"
 #include "franchise_reports.h"
 #include "reports.h"
@@ -104,6 +105,7 @@ int main(int argc, char** argv)
         if (o.franchiseYears > 0) {
             fr = std::make_unique<fmgmt::Franchise>(dir, fmgmt::LeagueGenOptions{o.config, o.seed});
             for (int y = 0; y < o.franchiseYears; ++y) fr->run_league_year();
+            fmgmt::build_all_depth_charts(fr->w()); // charts for the rosters as of the export date
             for (auto& [k, v] : fmgmt::export_franchise(fr->w(), run)) files[k] = std::move(v);
         }
         const std::filesystem::path jsonDir = std::filesystem::path(o.out) / "json";

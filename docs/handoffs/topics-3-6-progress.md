@@ -55,3 +55,15 @@ it into `docs/`).
   service time, rule refusals, 48/47 actives, waiver order, determinism); 6 CTest checks pass.
 - A league year takes ~2 s; the report tool runs 3 franchise years in ~6 s.
 - Next: MG17 depth chart by package + public tags.
+
+### MG17 — Depth chart and tags ✅
+- `depth.h` / `depth_types.h`: packages from `data/roster/depth.json` (5 offence, 5 defence, special
+  teams), coordinator-graded charts 3 deep (noise shrinks with the OC / DC / STC rating), rotation,
+  overrides (kept while legal), promises from tags honoured, `tag_broken` + credibility cost when a
+  promised starter is benched; snap shares and team strength now come from the chart.
+- Tags (`data/roster/tags.json`): 10 public tags with limits, promises, mood effects and the reaction
+  other teams have (asking price / call rate multipliers, used by trades in MG22); AI tagging at camp.
+- Export: `franchise.json` → `teams[].depth`, `depthOverrides`, `brokenPromises`, `packages`,
+  `tagDefs`, `tags`. Report `franchise/depth.md`; viewer tab **Depth chart**.
+- Tests: 103 doctest cases (5 new); 6 CTest checks pass.
+- Next: MG18 contracts and the cap (simple and full models, B1–B8).
