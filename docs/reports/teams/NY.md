@@ -22,6 +22,11 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 | College scout | Quentin Pemson | 45 | 14.4 | Great | S | Coaster |
 | College scout | Dararius Valdez | 53 | 13.0 | Great | LB, OL | Professional |
 | Pro scout | Adrian Kirkmore | 34 | 13.9 | Great | RB | Free spirit |
+| Position coach (defence) | Jamaal Cartmore | 59 | 13.0 | Good |  | Grinder |
+| Position coach (offence) | Uchenna Bivens | 41 | 13.0 | Good |  | Competitor |
+| Strength and conditioning coach | Quinvonte Mayer | 58 | 12.7 | Poor |  | Coaster |
+| Team doctor | Shanandre Westlow | 42 | 12.0 | Poor |  | Competitor |
+| Head athletic trainer | Marcus Bramsley | 58 | 14.7 | Poor |  | Hothead |
 
 ## Roster (true ratings)
 

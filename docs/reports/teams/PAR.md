@@ -22,6 +22,11 @@ _Elegant, showtime passing_
 | College scout | Sullivan Wesburn | 49 | 9.6 | Good | S, DL | Steady |
 | College scout | Malcolm Ellcombe | 52 | 12.2 | Good | OL | Professional |
 | Pro scout | Quinton Raldale | 67 | 12.1 | Good | LB, TE | Mercenary |
+| Position coach (defence) | Alden Langmont | 44 | 12.2 | Good |  | Mentor |
+| Position coach (offence) | Lamar Nesbitt | 36 | 11.9 | Good |  | Steady |
+| Strength and conditioning coach | Charles Duncan | 50 | 9.0 | Poor |  | Steady |
+| Team doctor | Laird Crosscott | 34 | 9.7 | Poor |  | Mentor |
+| Head athletic trainer | Pierce Winby | 56 | 13.5 | Poor |  | Locker-room cancer |
 
 ## Roster (true ratings)
 

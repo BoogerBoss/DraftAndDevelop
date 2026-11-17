@@ -22,6 +22,11 @@ _Flagship of European football; traditional, disciplined_
 | College scout | Obi Branwood | 36 | 11.7 | Good | LB, DL | Grinder |
 | College scout | Jay Sutland | 64 | 10.5 | Good | TE | Competitor |
 | Pro scout | Louis Kirkmont | 39 | 10.0 | Average | WR, RB | Diva |
+| Position coach (defence) | Kolton Gray | 40 | 12.2 | Average |  | Diva |
+| Position coach (defence) | Gerardo Hampton | 38 | 11.0 | Average |  | Grinder |
+| Strength and conditioning coach | Kenmar Bridgeley | 62 | 13.7 | Average |  | Steady |
+| Team doctor | Mercer Camward | 41 | 9.7 | Poor |  | Steady |
+| Head athletic trainer | Aisea Colecombe | 55 | 12.0 | Poor |  | Hothead |
 
 ## Roster (true ratings)
 

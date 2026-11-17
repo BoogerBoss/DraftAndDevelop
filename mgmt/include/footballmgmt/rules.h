@@ -199,6 +199,11 @@ struct Sliders {
     double developmentRandomness = 1.0;
 };
 
+struct PracticeRules { // MG25 (Topic 4 T3)
+    int seasonFullPads = 14, firstHalfFullPads = 11, campPaddedPerDay = 1, offseasonProgramWeeks = 9;
+    bool voluntaryContact = false;
+};
+
 struct Rules {
     std::string id, name, description;
     TimingRules timing;
@@ -211,6 +216,7 @@ struct Rules {
     PlayerSafetyRules playerSafety;
     ReplayRules replay;
     RosterRules roster;
+    PracticeRules practice;
     WaiverRules waivers;
     LeagueAndCapRules leagueAndCap;
     Sliders sliders;

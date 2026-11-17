@@ -22,6 +22,11 @@ _Pack-hunting, swarming defence; born a rival to Seattle_
 | College scout | Wells Gregory | 43 | 8.7 | Average | CB, S | Steady |
 | College scout | Dequan Wesworth | 47 | 10.5 | Good | OL | Coaster |
 | Pro scout | Alessandro Nixon | 43 | 9.6 | Good | FB | Steady |
+| Position coach (offence) | Daquan Hale | 47 | 12.9 | Good |  | Coaster |
+| Position coach (defence) | Camron Brown | 43 | 10.1 | Average |  | Steady |
+| Strength and conditioning coach | Grady Stark | 55 | 9.0 | Poor |  | Steady |
+| Team doctor | DeVon Pruitt | 39 | 8.3 | Average |  | Mercenary |
+| Head athletic trainer | Kareem Westburn | 54 | 10.7 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

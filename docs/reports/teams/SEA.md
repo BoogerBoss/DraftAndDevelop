@@ -22,6 +22,11 @@ _Rain-soaked durability; loudest outdoor stadium_
 | College scout | Jemal Kidd | 38 | 13.7 | Good | Edge | Professional |
 | College scout | DeQuan Farnmore | 57 | 11.3 | Good | WR, OL | Professional |
 | Pro scout | Ignacio Chesterberg | 64 | 10.7 | Good | LB, TE | Competitor |
+| Position coach (defence) | Rob Abernathy | 43 | 13.8 | Average |  | Competitor |
+| Position coach (defence) | Hank Pemford | 50 | 11.9 | Good |  | Steady |
+| Strength and conditioning coach | Lamarr Crosslow | 60 | 12.3 | Average |  | Steady |
+| Team doctor | Hugo Manswick | 47 | 8.3 | Poor |  | Mercenary |
+| Head athletic trainer | Malcom Burns | 41 | 11.7 | Poor |  | Free spirit |
 
 ## Roster (true ratings)
 

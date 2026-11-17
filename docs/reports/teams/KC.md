@@ -22,6 +22,11 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 | College scout | Marshall Hicks | 32 | 8.5 | Average | DL | Steady |
 | College scout | Femi Falden | 52 | 13.8 | Great | FB | Mentor |
 | Pro scout | Ramari Talward | 42 | 12.4 | Good | LB, S | Steady |
+| Position coach (offence) | Jesse Buckley | 43 | 9.8 | Good |  | Steady |
+| Position coach (defence) | Quinvaun Gross | 43 | 10.8 | Average |  | Steady |
+| Strength and conditioning coach | Yusuf Aldcombe | 47 | 7.0 | Poor |  | Mercenary |
+| Team doctor | Lewis Crosswood | 44 | 9.7 | Poor |  | Locker-room cancer |
+| Head athletic trainer | Tremaine Elmfield | 42 | 11.0 | Poor |  | Mentor |
 
 ## Roster (true ratings)
 

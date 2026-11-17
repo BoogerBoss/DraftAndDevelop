@@ -119,7 +119,7 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
             const double yrs = std::max(1, ag.peak - p.age);
             nat = gap * (DA.split[ai] / splitNorm) / yrs * s.naturalGrowth;
         }
-        double practice = s.practiceGrowth[ai] * coachFactor;
+        double practice = s.practiceGrowth[ai] * coachFactor * in.practiceQuality;
         double playing = s.playingTimeGrowth[ai] * in.snapShare;
         if (in.outOfLeague) practice = playing = 0;
         if (in.missedSeason) playing = 0;

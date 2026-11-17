@@ -429,6 +429,49 @@
       { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
       { label: "Overall", get: (r) => r[fi("overall")], num: true }, { label: "Scheme fit", get: (r) => r[fi("fit")], num: true }], fit.slice(0, 12))));
   };
+  // ---------------------------------------------------------------- Practice week (MG25)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["practice", "Practice"]);
+  VIEWS.practice = (view, args) => {
+    intro(view, "Practice week", "Does the week shape the team? Six practice days (type, intensity, focus) build fatigue, grow players, wear rust off in pads and install the game plan; individual training and the offseason programme add their part.");
+    if (!need(view, "franchise-practice")) return;
+    const X = DATA["franchise-practice"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "practice/" + v)))));
+    view.append(card(`${teamName(team)} — this season`, UI.kv([
+      ["Full-pads practices", `${T.fullPadsUsed} of ${X.limits.seasonFullPads} (first half ${T.fullPadsFirstHalf}; the rules allow ${X.limits.firstHalfFullPads} there)`],
+      ["Camp programme", label(T.campProgramme)], ["Install edge next game", String(T.installEdge)], ["Starters' rust (strength points)", String(T.rustPenalty)]])));
+    const weeks = T.weeks.slice().reverse();
+    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    if (weeks.length) {
+      const w0 = weeks[0];
+      view.append(card(`Week ${w0.week} plan (${label(w0.kind)})`, UI.table([
+        { label: "Day", get: (d, i) => dayNames[w0.days.indexOf(d)] || "" }, { label: "Type", get: (d) => X.dayTypes[d[0]] || d[0] },
+        { label: "Intensity", get: (d) => label(d[1]) }, { label: "Focus", get: (d) => (d[2] ? label(d[2]) : "") }], w0.days)));
+      view.append(card("Fatigue and rust through the season (team means, %)", Charts.line([
+        { name: "Fatigue", points: T.weeks.map((w) => [w.week, w.meanFatigue * 100]), color: "var(--c1)", dots: true },
+        { name: "Rust", points: T.weeks.map((w) => [w.week, w.meanRust * 100]), color: "var(--c2)", dots: true }], { yMin: 0, xFmt: (x) => String(x) })));
+    }
+    view.append(wide("Every week", UI.table([
+      { label: "Week", get: (w) => w.week, num: true }, { label: "Kind", get: (w) => label(w.kind) },
+      { label: "Days", get: (w) => w.days.map((d) => (X.dayTypes[d[0]] || d[0]).split(" ")[0]).join(" · ") },
+      { label: "Install", get: (w) => w.install, num: true }, { label: "Full pads", get: (w) => w.fullPads, num: true },
+      { label: "Injuries", get: (w) => w.injuries, num: true }, { label: "Fatigue %", get: (w) => Math.round(w.meanFatigue * 100), num: true },
+      { label: "Rust %", get: (w) => Math.round(w.meanRust * 100), num: true }], weeks)));
+    const c = X.playerColumns, ci = (k) => c.indexOf(k);
+    const trained = T.players.filter((r) => r[ci("trainFocus")] || r[ci("retrainRole")]);
+    view.append(card(`Individual training (${trained.length})`, UI.table([
+      { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
+      { label: "Focus", get: (r) => (r[ci("retrainRole")] ? "Retrain → " + r[ci("retrainRole")] : label(r[ci("trainFocus")])) },
+      { label: "Quality %", get: (r) => r[ci("trainingQualityPct")], num: true }], trained)));
+    const rows = T.players.slice().sort((a, b) => b[ci("rustPct")] - a[ci("rustPct")]);
+    view.append(wide("Roster: rust, fatigue, practice quality and the offseason programme", UI.table([
+      { label: "Player", get: (r) => person(r[0]).name }, { label: "Pos", get: (r) => person(r[0]).position },
+      { label: "Rust %", get: (r) => r[ci("rustPct")], num: true }, { label: "Fatigue %", get: (r) => r[ci("fatiguePct")], num: true },
+      { label: "Practice quality %", get: (r) => r[ci("practiceQualityPct")], num: true },
+      { label: "Offseason focus", get: (r) => label(r[ci("offseasonFocus")] || "") }, { label: "Adherence %", get: (r) => r[ci("adherencePct")], num: true },
+      { label: "Gain", get: (r) => r[ci("offseasonGain")], num: true }], rows)));
+  };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
   VIEWS.health = (view, args) => {

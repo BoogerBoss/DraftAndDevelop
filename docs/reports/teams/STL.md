@@ -22,6 +22,11 @@ _Original river-city power; precision passing tradition_
 | College scout | Abe Whitlow | 64 | 13.0 | Good | LB, OL | Diva |
 | College scout | Riley Southley | 52 | 9.6 | Average | WR, TE | Steady |
 | Pro scout | Fred Eastley | 40 | 12.4 | Good | Edge | Diva |
+| Position coach (defence) | Tevin Palmer | 36 | 11.4 | Average |  | Steady |
+| Position coach (offence) | Shane Darridge | 43 | 9.7 | Poor |  | Steady |
+| Strength and conditioning coach | Dararius Cartwell | 47 | 10.0 | Average |  | Steady |
+| Team doctor | Carlos Blackard | 59 | 12.0 | Good |  | Professional |
+| Head athletic trainer | Kearius Farnberg | 46 | 10.5 | Poor |  | Captain |
 
 ## Roster (true ratings)
 

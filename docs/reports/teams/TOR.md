@@ -22,6 +22,11 @@ _The league comes to Canada; a national team for the whole country_
 | College scout | Terrell Marshfield | 41 | 10.7 | Average | S | Grinder |
 | College scout | Chris Ridgeden | 44 | 10.2 | Average | WR, DL | Steady |
 | Pro scout | Jay Coleell | 59 | 9.6 | Average | DL, QB | Diva |
+| Position coach (offence) | Darron Westwell | 45 | 12.0 | Average |  | Steady |
+| Position coach (defence) | Keron Zuniga | 52 | 8.3 | Poor |  | Grinder |
+| Strength and conditioning coach | Darrell Kendrick | 60 | 10.7 | Poor |  | Steady |
+| Team doctor | Dario Birchham | 48 | 10.0 | Poor |  | Mentor |
+| Head athletic trainer | Jim Athercott | 51 | 8.3 | Poor |  | Professional |
 
 ## Roster (true ratings)
 

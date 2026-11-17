@@ -44,6 +44,18 @@ struct SeasonLine {
 };
 
 // Franchise-side facts about a player (the model itself stays in Player).
+// MG25: one practice day (Topic 4 P1).
+struct PracticeDay {
+    std::string type, intensity, focus; // focus: opponent_prep | development | situational | group:<G> | ""
+};
+struct PracticeWeekLog {
+    int season = 0, week = 0;
+    std::string kind;               // typical | noPads | recovery | custom
+    std::vector<PracticeDay> days;
+    double install = 0, meanFatigue = 0, meanRust = 0;
+    int injuries = 0, fullPads = 0;
+};
+
 // MG23: a retirement, for the soak's career and retirement-age figures.
 struct RetirementRecord {
     int season = 0, age = 0, careerSeasons = 0, peakAge = 0, peakOverall = 0, overall = 0;
@@ -70,7 +82,16 @@ struct PlayerFile {
     int waiverDay = -1;
     bool ipp = false;                  // International pathway player (practice-squad exemption)
     bool ippSlot = false;
-    Money lastApy = 0;                 // MG24M: APY of his previous contract (veteran ask anchoring)              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
+    Money lastApy = 0;                 // MG24M: APY of his previous contract (veteran ask anchoring)
+    // MG25 practice and training
+    double rust = 0, fatigue = 0;      // 0-1 levels
+    double practiceUnits = 0;          // this season's practice growth units (development)
+    double contactUnits = 0;           // full-pads days this season (contact skills)
+    bool paddedThisWeek = false;
+    std::string trainFocus;            // individual training: an area (physical / technical / mental) or ""
+    std::string retrainRole;           // position retraining toward this role, or ""
+    std::string offseasonFocus;        // the offseason programme's focus this year
+    double offseasonAdherence = 0, offseasonGain = 0;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
     int peakOverall = 0, peakAge = 0, firstSeenAge = 0; // MG23: tracked at each season snapshot
@@ -113,6 +134,10 @@ struct TeamFile {
     std::map<std::string, double> roleSnaps;     // role -> share of its side's snaps (scheme fit)
     std::vector<GamePlan> plans;                 // every game's plan, oldest first (tendencies, P7)
     bool selling = false;                        // MG24M: a deadline seller this week
+    // MG25 practice
+    int fullPadsUsed = 0, fullPadsFirstHalf = 0; // this season, against the rules' limits
+    std::string campProgramme = "balanced";
+    std::vector<PracticeWeekLog> practiceLog;   // this season's weeks
 };
 
 struct RosterPolicy {
@@ -197,6 +222,7 @@ public:
     // trades (MG22)
     Json tradeData;
     Json positionMoves; // MG22A: data/ai/position_moves.json
+    Json practiceData;  // MG25: data/practice/practice.json
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     int boardCacheYear = 0;

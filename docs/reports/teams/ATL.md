@@ -22,6 +22,11 @@ _Rose from the ashes; loud, proud home crowd_
 | College scout | Quinron Belell | 43 | 11.1 | Good | Edge, WR | Hothead |
 | College scout | Ari Wilmont | 32 | 10.2 | Good | TE | Diva |
 | Pro scout | Brayden Silverstone | 66 | 11.2 | Good | OL, FB | Mentor |
+| Position coach (offence) | Conrad Ramsey | 41 | 11.7 | Average |  | Steady |
+| Position coach (offence) | Shawn Atherton | 52 | 11.3 | Average |  | Steady |
+| Strength and conditioning coach | Ty Bridgeberg | 47 | 13.0 | Poor |  | Steady |
+| Team doctor | Jeff Warberg | 50 | 9.7 | Poor |  | Steady |
+| Head athletic trainer | Laarius Iverson | 58 | 11.2 | Poor |  | Competitor |
 
 ## Roster (true ratings)
 

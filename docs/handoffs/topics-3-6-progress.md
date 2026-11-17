@@ -255,3 +255,16 @@ MG24T commit: `d5abd89`.
   Not built: the timing split of player trades is not measured yet (MG33).
 - Tests: 156 doctest cases (`test_market.cpp`, 5).
 - Next: MG25 practice, rust and training (Topic 4).
+
+MG24M commit: `e0c99c7`.
+
+### MG25 — Practice, rust, training ✅ (inferences #120–127)
+- `data/practice/practice.json`, rules group `practice`; `practice.h/.cpp`: weekly plans within the limits,
+  fatigue / growth / rust / install / practice injuries, rust after games, install and rust in the placeholder
+  result, practice quality and contact growth in development, individual training and retraining (quality from
+  the new position coaches and coordinators), the offseason programme, training camp.
+- New staff per team: two position coaches, S&C coach, team doctor, head athletic trainer.
+- Export `json/franchise-practice.json`; viewer tab **Practice**; sim notes §3.3.
+- Tests: 160 doctest cases (`test_practice.cpp`). 10-season run: 0 violations, 0 FAIL; watch: mean overall 72.1,
+  cap use 80 %.
+- Next: MG24P market fix (Rob, main d5ecfcf `mg24-market-fix.md`), then MG26.

@@ -22,6 +22,11 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 | College scout | Kevin Holstone | 38 | 9.6 | Average | Edge | Free spirit |
 | College scout | Tymarcus Witt | 39 | 12.1 | Great | CB | Steady |
 | Pro scout | Byron Thomas | 56 | 10.5 | Average | RB, DL | Professional |
+| Position coach (offence) | Shanmarcus Chesterham | 58 | 12.2 | Average |  | Competitor |
+| Position coach (defence) | Tate Dorman | 54 | 9.0 | Average |  | Grinder |
+| Strength and conditioning coach | Al Westridge | 49 | 10.0 | Poor |  | Coaster |
+| Team doctor | DaSean Randolph | 50 | 9.3 | Poor |  | Steady |
+| Head athletic trainer | DeMar Atherridge | 44 | 11.0 | Average |  | Steady |
 
 ## Roster (true ratings)
 

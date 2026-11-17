@@ -22,6 +22,11 @@ _Harbour town, blue-collar; masters of their own waters_
 | College scout | Jacob Greywin | 29 | 11.7 | Good | WR, QB | Steady |
 | College scout | Shanrell Wardcombe | 40 | 14.5 | Elite | WR | Hothead |
 | Pro scout | Justin Sumlow | 53 | 9.3 | Average | FB | Steady |
+| Position coach (offence) | Xavier Kirkcott | 54 | 13.9 | Good |  | Mentor |
+| Position coach (defence) | Ashton Murphy | 49 | 10.4 | Poor |  | Steady |
+| Strength and conditioning coach | Albert Ingram | 54 | 10.3 | Poor |  | Steady |
+| Team doctor | Hernan Deacon | 57 | 13.0 | Average |  | Steady |
+| Head athletic trainer | Tymarcus Wesson | 60 | 11.7 | Average |  | Coaster |
 
 ## Roster (true ratings)
 

@@ -22,6 +22,11 @@ _Showmen; game day built like a concert_
 | College scout | Myles Kirkley | 40 | 11.3 | Good | LB, CB | Grinder |
 | College scout | Callum Medley | 55 | 9.8 | Average | DL | Hothead |
 | Pro scout | Darrin Aguilar | 39 | 13.1 | Good | OL | Steady |
+| Position coach (defence) | Rarius Estrada | 41 | 13.3 | Great |  | Professional |
+| Position coach (defence) | Rasheed Thorncott | 61 | 11.9 | Good |  | Competitor |
+| Strength and conditioning coach | Gerard Brennan | 48 | 11.7 | Poor |  | Mercenary |
+| Team doctor | Keante Lamcombe | 53 | 12.7 | Poor |  | Steady |
+| Head athletic trainer | Ryan Midfield | 40 | 10.0 | Poor |  | Competitor |
 
 ## Roster (true ratings)
 

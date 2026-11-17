@@ -102,3 +102,12 @@ has a clear interface and a placeholder; the sim replaces the placeholder, not t
   team's recent plans are. Placeholder effect: `game_plan_edge()` adds up to about ±1 strength point in
   the placeholder result. In the sim, a defence that reads an offence should get earlier keys / better
   play recognition against its favourite calls (not scripted outcomes).
+
+### 3.3 Practice, rust and fatigue (MG25) — `practice.h`
+- **Rust** is a ratings-only effect: `rusted_rating(w, player, ratingIndex)` gives a technical or mental rating
+  less the player's rust (up to −4 technical, −3 mental). The sim should read ratings through it; no scripted
+  outcomes. Real game snaps should call `rust_after_game` with the actual snap shares.
+- **Fatigue** (`PlayerFile.fatigue`, 0–1) is the season's carried load from practice and games. The sim's
+  in-game fatigue should start from it (a tired player tires faster); MG26 turns it into season wear.
+- **Install**: `install_edge(w, team)` is the placeholder for how well the week installed the game plan; in the
+  sim, better install should mean fewer busts on the plan's calls.

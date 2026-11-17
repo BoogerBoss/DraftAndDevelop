@@ -22,6 +22,11 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 | College scout | LaMarcus Kelly | 39 | 11.0 | Good | S | Grinder |
 | College scout | Elias Cartberg | 41 | 12.8 | Good | QB, DL | Competitor |
 | Pro scout | Bodie Pener | 42 | 11.1 | Great | TE | Captain |
+| Position coach (defence) | Reginald Hinton | 46 | 12.7 | Average |  | Coaster |
+| Position coach (offence) | Whit Fairridge | 49 | 8.5 | Average |  | Steady |
+| Strength and conditioning coach | Doug Cliffridge | 60 | 12.0 | Poor |  | Coaster |
+| Team doctor | Adrian Warard | 40 | 10.3 | Poor |  | Mercenary |
+| Head athletic trainer | Dade Kirklow | 55 | 11.2 | Average |  | Mentor |
 
 ## Roster (true ratings)
 

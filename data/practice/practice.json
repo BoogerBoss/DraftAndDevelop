@@ -1,0 +1,95 @@
+{
+  // Practice, rust and training (Topic 4 B #6-#11, P1-P2, T2-T4; MG25). Limits live in the rules
+  // (rules "practice" group); this file is what each day does and how the AI plans.
+  //
+  // Day types (P1): per day, per player who takes part (healthy, on the 53 or the practice squad):
+  //   fatigue  change in his fatigue (0-1; negative = recovery)
+  //   injury   practice-injury weight (full pads = 1)
+  //   rust     change in his rust (negative wears it off; only shells and full pads do)
+  //   growth   development units by area (feeds the season's practice quality)
+  //   contact  grows contact skills (tackling, blocking, shedding) - full pads only
+  //   install  game-plan install toward Sunday (opponent prep)
+  "dayTypes": {
+    "day_off":      { "label": "Day off",            "fatigue": -0.3,  "injury": 0,   "rust": 0,     "growth": { "physical": 0,   "technical": 0,   "mental": 0 },   "contact": 0, "install": 0 },
+    "recovery":     { "label": "Recovery / treatment", "fatigue": -0.22, "injury": 0, "rust": 0,     "growth": { "physical": 0,   "technical": 0,   "mental": 0.1 }, "contact": 0, "install": 0.05 },
+    "walkthrough":  { "label": "Walkthrough",        "fatigue": 0.01,  "injury": 0,   "rust": 0,     "growth": { "physical": 0,   "technical": 0.1, "mental": 0.6 }, "contact": 0, "install": 0.5 },
+    "film":         { "label": "Film / meetings",    "fatigue": 0,     "injury": 0,   "rust": 0,     "growth": { "physical": 0,   "technical": 0,   "mental": 0.8 }, "contact": 0, "install": 0.4 },
+    "shells":       { "label": "Shells",             "fatigue": 0.07,  "injury": 0.3, "rust": -0.35, "growth": { "physical": 0.2, "technical": 1.0, "mental": 0.3 }, "contact": 0, "install": 0.6 },
+    "full_pads":    { "label": "Full pads",          "fatigue": 0.14,  "injury": 1.0, "rust": -0.5,  "growth": { "physical": 0.4, "technical": 1.0, "mental": 0.2 }, "contact": 1, "install": 0.7 },
+    "conditioning": { "label": "Conditioning",       "fatigue": 0.05,  "injury": 0.2, "rust": 0,     "growth": { "physical": 0.8, "technical": 0,   "mental": 0 },   "contact": 0, "install": 0 }
+  },
+  // Intensity (P1b): multipliers on fatigue, injury, growth and install.
+  "intensity": {
+    "light":  { "fatigue": 0.6, "injury": 0.5, "growth": 0.7, "install": 0.8 },
+    "normal": { "fatigue": 1.0, "injury": 1.0, "growth": 1.0, "install": 1.0 },
+    "high":   { "fatigue": 1.4, "injury": 1.6, "growth": 1.25, "install": 1.15 }
+  },
+  // Focus (P1b): opponent prep raises install; development raises growth; situational sharpens install for
+  // the game's big moments; a position group focus doubles that group's growth that day.
+  "focus": {
+    "opponent_prep": { "growth": 0.8, "install": 1.2 },
+    "development":   { "growth": 1.25, "install": 0.6 },
+    "situational":   { "growth": 0.9, "install": 1.1 },
+    "group":         { "growth": 1.0, "install": 0.9, "groupGrowth": 2.0 }
+  },
+  // The typical week (P1b): Mon recovery, Tue off, Wed full pads, Thu shells, Fri walkthrough, Sat walkthrough
+  // and travel; a recovery week for a tired team; the AI drops full pads once the season cap or the
+  // first-half share would be broken, and takes a recovery week when the team's mean fatigue is above
+  // `tiredTeam`.
+  "weeks": {
+    "typical":  [["recovery", "normal", "development"], ["day_off", "normal", ""], ["full_pads", "normal", "opponent_prep"],
+                 ["shells", "normal", "opponent_prep"], ["walkthrough", "light", "opponent_prep"], ["walkthrough", "light", "situational"]],
+    "noPads":   [["recovery", "normal", "development"], ["day_off", "normal", ""], ["shells", "normal", "opponent_prep"],
+                 ["shells", "normal", "opponent_prep"], ["walkthrough", "light", "opponent_prep"], ["walkthrough", "light", "situational"]],
+    "recovery": [["recovery", "light", "development"], ["day_off", "normal", ""], ["walkthrough", "light", "opponent_prep"],
+                 ["film", "normal", "opponent_prep"], ["walkthrough", "light", "opponent_prep"], ["walkthrough", "light", "situational"]],
+    "tiredTeam": 0.42
+  },
+  // Weekly fatigue: what's left of last week's (x carryOver) + practice + a game (gameFatigue x snap share).
+  "fatigue": { "carryOver": 0.55, "gameFatigue": 0.25 },
+  // Practice injuries (placeholder until MG26 / the sim): expected injuries per team per practice day at
+  // injury weight 1, normal intensity.
+  "practiceInjuriesPerDay": 0.12,
+  // Install: the week's install points (sum of day install x intensity x focus) against `reference`; the
+  // placeholder result gains edgePerPoint x (install / reference - 1) strength points (MG24 game plan).
+  "install": { "reference": 2.6, "edgePerPoint": 1.0, "maxEdge": 0.6 },
+  // Rust (T2): a level 0-1. +perWeekIdle a week a healthy player neither played nor practised in shells /
+  // full pads; +perWeekInjured while hurt; game snaps wear it off (gameClear x snap share) and so do pads days
+  // (their rust value). Effect: technical ratings -techDip x level, mental -mentalDip x level (ratings only;
+  // the sim reads them; the placeholder result reads the starters' mean).
+  "rust": { "perWeekIdle": 0.22, "perWeekInjured": 0.3, "gameClear": 0.7, "techDip": 4.0, "mentalDip": 3.0 },
+  // The season's practice quality for development: the player's growth units / reference, clamped.
+  "development": { "reference": 34.0, "min": 0.6, "max": 1.4 },
+  // Contact skills grow only in full pads (P1): at development, players aged <= maxAge gain perUnit x their
+  // full-pads days (at most `max` points) on these ratings.
+  "contactGrowth": { "ratings": ["tackling", "block_shedding", "hit_power", "run_block_power", "run_block_technique", "pass_block_power", "lead_block"],
+                     "perUnit": 0.05, "max": 0.8, "maxAge": 29 },
+
+  // Individual training (#7): each team trains up to `maxPerTeam` players individually (AI: young players with
+  // room; retraining when another role in his group would grade `retrainGain`+ better at full proficiency).
+  // Quality = positionCoach x his position coach's coaching ratings / 20 + coordinator x his coordinator's
+  // side rating / 20. Focus feeds development's practiceFocus; retraining adds retrainPerWeek x quality x
+  // (0.5 + learning / 100) proficiency points a week at the new role.
+  "individual": { "maxPerTeam": 8, "maxAge": 25, "minHeadroom": 4, "retrainGain": 2, "retrainPerWeek": 3.0, "positionCoach": 0.6, "coordinator": 0.4 },
+
+  // Offseason programme (P2, T4): phases from `startDays` after the league year: 1 strength and conditioning
+  // only, 2 individual drills (no offence vs defence), 3 OTAs (no live contact) and minicamps. The AI picks a
+  // focus per player; adherence = base + per-point trait weights (work ethic, professionalism,
+  // coachability); veterans (`vetAccrued`+) skip voluntary phases 1-2 when professionalism < `skipBelow`
+  // (adherence x skipFactor). Quality: the S&C coach for strength / speed / bulk, the position coach for
+  // technique / film. Effect when phase 3 ends: the focus area's ratings + gainMax x adherence x quality x
+  // (1 for age <= youngAge, else olderFactor).
+  "offseason": {
+    "startDays": 35, "phaseWeeks": [2, 3, 4],
+    "focuses": { "strength": "physical", "speed": "physical", "technique": "technical", "film": "mental", "rehab": "physical" },
+    "adherence": { "base": 0.62, "work_ethic": 0.03, "professionalism": 0.02, "coachability": 0.015 },
+    "vetAccrued": 4, "skipBelow": 9, "skipFactor": 0.6,
+    "gainMax": 0.6, "youngAge": 26, "olderFactor": 0.4
+  },
+  // Training camp (#8): the head coach's programme from camp to the cut-down: growth for players 25 and under
+  // (technical / mental points x camp days / 30) against camp injuries (per team per camp day).
+  "camp": {
+    "programmes": { "development": { "growth": 1.2, "injury": 1.3 }, "balanced": { "growth": 0.8, "injury": 1.0 }, "safe": { "growth": 0.4, "injury": 0.6 } },
+    "default": "balanced", "injuriesPerDay": 0.08
+  }
+}

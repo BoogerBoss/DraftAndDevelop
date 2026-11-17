@@ -22,6 +22,11 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 | College scout | Marrick Coleham | 33 | 9.1 | Good | OL | Competitor |
 | College scout | Ladarius Greenwell | 53 | 11.2 | Good | QB | Locker-room cancer |
 | Pro scout | Moses Stoneer | 53 | 8.1 | Average | OL | Steady |
+| Position coach (defence) | Ramond Medby | 50 | 10.1 | Average |  | Steady |
+| Position coach (defence) | Martin Lockard | 40 | 9.8 | Poor |  | Competitor |
+| Strength and conditioning coach | Kahlil Blake | 50 | 12.7 | Poor |  | Steady |
+| Team doctor | Maurion Westdale | 36 | 8.3 | Poor |  | Grinder |
+| Head athletic trainer | Miguel Rockwood | 59 | 9.3 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

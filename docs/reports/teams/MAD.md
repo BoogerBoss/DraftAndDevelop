@@ -22,6 +22,11 @@ _Rich aristocrats who expect to win_
 | College scout | Tatum Halburn | 52 | 13.2 | Great | S | Grinder |
 | College scout | Keonte Goldden | 46 | 13.9 | Good | RB, S | Competitor |
 | Pro scout | Jared Rutman | 52 | 11.5 | Good | RB, DL | Mentor |
+| Position coach (defence) | Jide Mann | 45 | 13.0 | Average |  | Grinder |
+| Position coach (defence) | Sergio Hatherworth | 43 | 12.8 | Good |  | Steady |
+| Strength and conditioning coach | Oscar Bridgehurst | 57 | 12.0 | Poor |  | Mentor |
+| Team doctor | Trelon Wenlow | 47 | 13.7 | Poor |  | Professional |
+| Head athletic trainer | Alden Dotson | 60 | 8.3 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

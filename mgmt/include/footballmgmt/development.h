@@ -43,6 +43,7 @@ struct DevInputs {
     double environment = 0.5;    // 0-1 team culture / composition (placeholder until Topic 5)
     bool outOfLeague = false;    // unsigned all season
     double practiceFocus = 0;    // 0-1 individual practice focus on him (Topic 4, MG25); feeds the soft ceiling
+    double practiceQuality = 1.0; // MG25: the season's practice (day types, intensity, focus) x his part in it
     bool missedSeason = false;   // lost the season to injury
     double randomness = 1.0;     // the league's development randomness slider
 };

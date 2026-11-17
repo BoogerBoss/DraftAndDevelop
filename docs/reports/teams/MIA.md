@@ -22,6 +22,11 @@ _Flashy and fast; free-agent destination_
 | College scout | Jaquan Foxman | 39 | 11.0 | Good | WR | Steady |
 | College scout | Jacquez Bowden | 45 | 14.2 | Good | TE, WR | Hothead |
 | Pro scout | Kemari Norburn | 48 | 12.8 | Good | LB | Professional |
+| Position coach (defence) | Tavon Pemer | 50 | 13.0 | Good |  | Mentor |
+| Position coach (defence) | Camron Burgess | 49 | 12.1 | Good |  | Steady |
+| Strength and conditioning coach | Ty Gladberg | 45 | 13.7 | Average |  | Steady |
+| Team doctor | Mike Sumworth | 53 | 10.3 | Poor |  | Grinder |
+| Head athletic trainer | Truman Radard | 42 | 14.3 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

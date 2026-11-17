@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/practice.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -115,6 +116,7 @@ void record_game(World& w, const std::string& team)
         if (share > 0) l.production += share * ((p->overall - 50) / 25.0 + r.gauss(0, 0.35));
         else if (special.count(id)) l.production += 0.25 * ((p->overall - 50) / 25.0);
     }
+    rust_after_game(w, team, shares); // MG25
     for (const Player* p : w.on_team(team, Status::Roster)) w.file(p->id).line(w.year.season, team).gamesOnPay++;
     for (const Player* p : w.on_team(team, Status::PracticeSquad))
         if (w.files.at(p->id).elevated) w.file(p->id).line(w.year.season, team).gamesOnPay++;
@@ -337,7 +339,12 @@ void begin_league_year(World& w, int season)
             in.snapShare = l ? std::min(1.0, l->snaps / std::max(1.0, static_cast<double>(w.rules.leagueAndCap.seasonGames))) : (p.status == Status::DraftProspect ? 0.7 : 0.0);
             in.outOfLeague = p.status == Status::FreeAgent;
             in.randomness = w.rules.sliders.developmentRandomness;
+            // MG25: the season's practice, individual training and full-pads contact work
+            if (l) in.practiceQuality = practice_quality(w, p.id);
+            if (!f.trainFocus.empty() && !p.teamId.empty()) in.practiceFocus = individual_quality(w, p.teamId, p);
             const DevYear dy = develop_one_year(w.pd, w.dev, p, in, r);
+            apply_contact_growth(w, p);
+            refresh(w.pd, p);
             if (!p.teamId.empty()) {
                 auto& parts = w.devParts[p.id];
                 parts[0] += dy.natural; parts[1] += dy.invested; parts[2] += dy.soft; parts[3] += dy.decline; parts[4] += dy.cliff;
@@ -356,6 +363,7 @@ void begin_league_year(World& w, int season)
         }
         w.st.players = std::move(keep);
         w.reindex();
+        practice_new_league_year(w); // MG25: practice counters were read by development above
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
     for (auto& p : w.st.players) {
@@ -585,6 +593,7 @@ void play_game_day(World& w)
                     if (p->group == g && !w.injured(*p) && elevate_player(w, team, p->id).empty()) ++have;
                 }
             }
+    for (const auto& team : playing) practice_week(w, team, wk); // Topic 4 B (MG25): the practice week before the game
     const auto strength = healthy_strength(w);
     make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
     for (const auto& g : w.season.schedule.games) {
@@ -594,6 +603,7 @@ void play_game_day(World& w)
         for (const std::string* side : {&g.home, &g.away}) {
             const auto& plans = w.teams.at(*side).plans;
             if (!plans.empty() && plans.back().week == wk && plans.back().season == w.year.season) withPlans[*side] += plans.back().edge;
+            withPlans[*side] += install_edge(w, *side) - rust_penalty(w, *side); // MG25: install quality, starters' rust
         }
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
@@ -707,6 +717,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
             else if (e->id == "declare_deadline") junior_declarations(W);
             else if (e->id == "camp") {
+                ai_individual_training(W); // MG25
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
                 ai_core_extensions(W);
@@ -728,7 +739,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ensure_picks(W);
                 generate_classes(W);
             }
-            else if (e->id == "cutdown") { ai_cutdown(W); ai_cap_compliance(W); }
+            else if (e->id == "cutdown") { training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); } // MG25: camp first
             else if (e->id == "waivers_ps") ai_form_practice_squads(W);
             else if (e->id == "season_end") {
                 resolve_pick_conditions(W);
@@ -755,6 +766,13 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 step = "ai_trade_week";
                 ai_trade_week(W);
             }
+        }
+        {
+            // MG25: the offseason programme ends with phase 3 (OTAs and minicamps)
+            const Json& O = W.practiceData.at("offseason");
+            int weeks = 0;
+            for (const auto& x : O.at("phaseWeeks")) weeks += x.get<int>();
+            if (W.today == W.year.start + O.value("startDays", 35) + 7 * weeks) { step = "offseason_programme"; offseason_programme_end(W); }
         }
         step = "fa_daily";
         fa_daily(W);

@@ -22,6 +22,11 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 | College scout | Elijah Crawings | 46 | 12.1 | Good | TE | Steady |
 | College scout | Quinlen Fenlow | 58 | 10.9 | Average | OL | Grinder |
 | Pro scout | Brodie Harley | 36 | 10.3 | Average | WR, DL | Mercenary |
+| Position coach (offence) | DaMari Lamham | 44 | 11.2 | Good |  | Captain |
+| Position coach (offence) | Mararius Lockfield | 37 | 10.6 | Average |  | Competitor |
+| Strength and conditioning coach | Wesley Mansward | 56 | 10.0 | Poor |  | Diva |
+| Team doctor | Doug Carrwick | 49 | 12.0 | Poor |  | Competitor |
+| Head athletic trainer | Roland Deanley | 45 | 11.2 | Poor |  | Competitor |
 
 ## Roster (true ratings)
 

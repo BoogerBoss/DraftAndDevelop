@@ -22,6 +22,11 @@ _Cerebral innovators; invent schemes the league copies_
 | College scout | Callum Pinehurst | 45 | 13.0 | Good | OL, CB | Competitor |
 | College scout | Danny Northings | 56 | 12.6 | Great | RB | Hothead |
 | Pro scout | LaMar Dalward | 50 | 12.5 | Good | TE, RB | Captain |
+| Position coach (offence) | Marion Bridgeham | 49 | 14.0 | Good |  | Grinder |
+| Position coach (defence) | Kunle Goldberg | 55 | 12.8 | Average |  | Steady |
+| Strength and conditioning coach | Camron Falberg | 50 | 10.0 | Poor |  | Steady |
+| Team doctor | Abel Ellworth | 43 | 10.0 | Average |  | Locker-room cancer |
+| Head athletic trainer | Brad Granwin | 49 | 14.7 | Average |  | Professional |
 
 ## Roster (true ratings)
 

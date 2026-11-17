@@ -22,6 +22,11 @@ _Revolutionary underdog pride; smart, gritty, hates New York money_
 | College scout | Anders Stark | 53 | 13.1 | Elite | TE | Captain |
 | College scout | Roland Wardson | 45 | 14.6 | Great | QB, TE | Competitor |
 | Pro scout | Clifford Morcombe | 48 | 12.2 | Great | WR | Mercenary |
+| Position coach (offence) | Colter Silverridge | 47 | 14.1 | Average |  | Mentor |
+| Position coach (defence) | Trelon Thackford | 62 | 14.0 | Average |  | Steady |
+| Strength and conditioning coach | Lewis Medford | 46 | 13.3 | Poor |  | Mercenary |
+| Team doctor | Rudy Fenmont | 56 | 16.3 | Poor |  | Professional |
+| Head athletic trainer | Russell Northmont | 65 | 12.8 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

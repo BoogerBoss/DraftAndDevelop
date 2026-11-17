@@ -22,6 +22,11 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 | College scout | Kejuan Elmmont | 42 | 11.4 | Good | RB | Steady |
 | College scout | Michael Carrdale | 43 | 7.6 | Average | DL, LB | Competitor |
 | Pro scout | Chester Crane | 37 | 10.6 | Good | LB | Steady |
+| Position coach (offence) | Daniel Gladfield | 58 | 9.1 | Good |  | Professional |
+| Position coach (offence) | LaVin Stonewood | 55 | 10.8 | Good |  | Steady |
+| Strength and conditioning coach | Quentin Holden | 45 | 9.3 | Poor |  | Steady |
+| Team doctor | Lionel Kelfield | 39 | 7.3 | Average |  | Captain |
+| Head athletic trainer | Carlos Finley | 63 | 13.7 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

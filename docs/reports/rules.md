@@ -850,6 +850,11 @@ Every rule the sim must read (design Topic 1 #20). This league uses **Classic pr
 | playerSafety.helmetContactRule | true | true |
 | **playerSafety.roughingThePasserStrictness** | 60 | 70 |
 | playerSafety.targetingEjections | false | false |
+| practice.campPaddedPerDay | 1 | 1 |
+| practice.firstHalfFullPads | 11 | 11 |
+| practice.offseasonProgramWeeks | 9 | 9 |
+| practice.seasonFullPads | 14 | 14 |
+| practice.voluntaryContact | false | false |
 | replay.boothReviewLastTwoMinutes | true | true |
 | replay.boothReviewScoringPlays | true | true |
 | replay.boothReviewTurnovers | true | true |

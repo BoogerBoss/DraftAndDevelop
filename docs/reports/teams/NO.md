@@ -22,6 +22,11 @@ _Swampy, physical defence; Mardi Gras in the stands_
 | College scout | Jacoby Claybrook | 31 | 7.5 | Average | LB, OL | Steady |
 | College scout | Pierce Haynes | 63 | 12.0 | Good | S, LB | Steady |
 | Pro scout | Joel Moore | 44 | 10.3 | Average | QB, S | Steady |
+| Position coach (defence) | Kenneth Rutland | 35 | 11.3 | Average |  | Professional |
+| Position coach (defence) | Ed Ashland | 47 | 10.1 | Average |  | Coaster |
+| Strength and conditioning coach | Felipe Faulkner | 52 | 12.3 | Poor |  | Grinder |
+| Team doctor | Austin Hayberg | 58 | 12.0 | Poor |  | Coaster |
+| Head athletic trainer | Jaymar Harman | 45 | 9.3 | Average |  | Steady |
 
 ## Roster (true ratings)
 

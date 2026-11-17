@@ -22,6 +22,11 @@ _Proud river town, royal purple tradition_
 | College scout | Shane Dunley | 42 | 10.6 | Good | LB | Professional |
 | College scout | Tyquan Olson | 41 | 10.7 | Average | OL | Coaster |
 | Pro scout | Jarrett Pineward | 45 | 13.5 | Great | RB, WR | Steady |
+| Position coach (offence) | Taylor Tracy | 58 | 14.4 | Average |  | Coaster |
+| Position coach (offence) | Marcos Camwell | 42 | 11.8 | Good |  | Coaster |
+| Strength and conditioning coach | Willis Thornwood | 43 | 12.3 | Poor |  | Competitor |
+| Team doctor | Marvonte Morard | 52 | 13.0 | Poor |  | Steady |
+| Head athletic trainer | Kobe Ridley | 41 | 13.7 | Average |  | Mercenary |
 
 ## Roster (true ratings)
 

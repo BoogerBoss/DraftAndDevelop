@@ -22,6 +22,11 @@ _Steel-town trenches; "built, not bought"_
 | College scout | Drew Barkbrook | 34 | 13.0 | Great | WR | Diva |
 | College scout | Arlo Sutfield | 49 | 12.8 | Great | Edge | Grinder |
 | Pro scout | Laarius Hollwood | 37 | 12.2 | Good | WR, Edge | Steady |
+| Position coach (defence) | Whit Richmond | 47 | 12.5 | Average |  | Coaster |
+| Position coach (defence) | Ansel Porter | 53 | 11.5 | Good |  | Steady |
+| Strength and conditioning coach | Maurice Saxer | 46 | 11.3 | Poor |  | Hothead |
+| Team doctor | Ryan Lamton | 41 | 11.7 | Poor |  | Coaster |
+| Head athletic trainer | Tyjuan Haycott | 45 | 15.3 | Poor |  | Mentor |
 
 ## Roster (true ratings)
 

@@ -22,6 +22,11 @@ _Motor City glamour; auto-boom owners, boom and bust_
 | College scout | Rafe Marquez | 62 | 13.9 | Great | FB | Coaster |
 | College scout | LaRell Pineard | 44 | 12.0 | Good | Edge, TE | Mercenary |
 | Pro scout | Weston Ramton | 47 | 11.0 | Good | OL | Professional |
+| Position coach (offence) | Jake Granings | 54 | 11.8 | Good |  | Professional |
+| Position coach (defence) | Guy Carroll | 54 | 10.5 | Average |  | Mentor |
+| Strength and conditioning coach | Jimmy Young | 50 | 12.3 | Poor |  | Grinder |
+| Team doctor | Ethan Goldberg | 46 | 14.0 | Poor |  | Steady |
+| Head athletic trainer | Alden Redsley | 47 | 10.5 | Poor |  | Mercenary |
 
 ## Roster (true ratings)
 

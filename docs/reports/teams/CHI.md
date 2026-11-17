@@ -22,6 +22,11 @@ _Old-school defence, cold-weather fortress in December_
 | College scout | Wallace Wong | 52 | 12.9 | Good | OL | Steady |
 | College scout | Dennis Bradmont | 58 | 9.9 | Good | S | Competitor |
 | Pro scout | Fred Hazelcombe | 42 | 10.0 | Average | TE, CB | Competitor |
+| Position coach (offence) | Jerome Southworth | 52 | 10.8 | Average |  | Professional |
+| Position coach (defence) | Cash Caldman | 38 | 10.6 | Average |  | Professional |
+| Strength and conditioning coach | Melvin Dalford | 37 | 10.3 | Average |  | Steady |
+| Team doctor | Torrance Drumberg | 62 | 11.0 | Average |  | Diva |
+| Head athletic trainer | Adrian Redell | 62 | 11.5 | Average |  | Competitor |
 
 ## Roster (true ratings)
 

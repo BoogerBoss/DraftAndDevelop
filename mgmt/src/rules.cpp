@@ -144,7 +144,7 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
     for (auto it = j.begin(); it != j.end(); ++it) {
         static const std::set<std::string> known = {"id", "name", "description", "timing", "overtime", "kicking", "scoring",
                                                      "downsAndField", "catchAndPassing", "penalties", "playerSafety", "replay",
-                                                     "roster", "waivers", "leagueAndCap", "sliders"};
+                                                     "roster", "practice", "waivers", "leagueAndCap", "sliders"};
         if (!known.count(it.key()) && !(schema.is_object() && schema.contains(it.key()))) p.add("unknown top-level key '" + it.key() + "'");
     }
 
@@ -338,6 +338,16 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         if (ro.practiceSquadProtected > ro.practiceSquadSize) p.add("roster.practiceSquadProtected is larger than the practice squad");
         if (ro.offseasonRosterSize < ro.rosterSize) p.add("roster.offseasonRosterSize is smaller than rosterSize");
         if (ro.creditedSeasonGames > ro.accruedSeasonGames) p.add("roster.creditedSeasonGames is more than accruedSeasonGames");
+    }
+    {
+        GroupReader g(j, "practice", p);
+        auto& pr = r.practice;
+        pr.seasonFullPads = g.i("seasonFullPads", 0, 40);
+        pr.firstHalfFullPads = g.i("firstHalfFullPads", 0, 40);
+        pr.campPaddedPerDay = g.i("campPaddedPerDay", 0, 3);
+        pr.voluntaryContact = g.b("voluntaryContact");
+        pr.offseasonProgramWeeks = g.i("offseasonProgramWeeks", 0, 20);
+        if (pr.firstHalfFullPads > pr.seasonFullPads) p.add("practice.firstHalfFullPads is larger than seasonFullPads");
     }
     {
         GroupReader g(j, "waivers", p);

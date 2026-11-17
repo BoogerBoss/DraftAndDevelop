@@ -22,6 +22,11 @@ _Huge fan base, altitude; first team outside the US_
 | College scout | Darrick Radwell | 46 | 10.9 | Good | DL, Edge | Diva |
 | College scout | Johnny Selmore | 35 | 12.2 | Good | OL, QB | Grinder |
 | Pro scout | Wilder Oakbrook | 35 | 13.5 | Good | Edge | Steady |
+| Position coach (defence) | Alton Phillips | 49 | 13.6 | Good |  | Steady |
+| Position coach (defence) | Adonis Goldcombe | 38 | 13.1 | Good |  | Professional |
+| Strength and conditioning coach | Lance Sherlow | 52 | 14.7 | Poor |  | Coaster |
+| Team doctor | Kendrick Salave | 39 | 13.3 | Average |  | Grinder |
+| Head athletic trainer | Craig Bradby | 51 | 14.5 | Average |  | Steady |
 
 ## Roster (true ratings)
 

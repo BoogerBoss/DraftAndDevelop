@@ -9,6 +9,7 @@
 #include "footballmgmt/trades.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/practice.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -349,6 +350,37 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["fitColumns"] = OJson::array({"id", "overall", "fit"});
         j["planColumns"] = OJson::array({"season", "week", "opponent", "passPct", "playActionPct", "blitzPct", "manPct", "tiltPct", "target", "readOfUsPct", "edge", "featured"});
         files["franchise-schemes.json"] = j;
+    }
+    // ---- franchise-practice.json: practice weeks, rust, fatigue, individual training, offseason programme (MG25)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-practice", "Each team's practice weeks this season (days, intensity, focus, install, injuries), full-pads use against the rules, and every rostered player's rust, fatigue, individual training and offseason programme.");
+        OJson types = OJson::object();
+        for (auto it = w.practiceData.at("dayTypes").begin(); it != w.practiceData.at("dayTypes").end(); ++it) types[it.key()] = it.value().value("label", it.key());
+        j["dayTypes"] = types;
+        j["limits"] = {{"seasonFullPads", w.rules.practice.seasonFullPads}, {"firstHalfFullPads", w.rules.practice.firstHalfFullPads}, {"campPaddedPerDay", w.rules.practice.campPaddedPerDay}};
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const TeamFile& tf = w.teams.at(t.id);
+            OJson weeks = OJson::array();
+            for (const auto& wk : tf.practiceLog) {
+                OJson days = OJson::array();
+                for (const auto& d : wk.days) days.push_back(OJson::array({d.type, d.intensity, d.focus}));
+                weeks.push_back({{"season", wk.season}, {"week", wk.week}, {"kind", wk.kind}, {"days", days}, {"install", wk.install}, {"meanFatigue", wk.meanFatigue},
+                                 {"meanRust", wk.meanRust}, {"injuries", wk.injuries}, {"fullPads", wk.fullPads}});
+            }
+            OJson players = OJson::array();
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                players.push_back(OJson::array({p->id, round1(f.rust * 100), round1(f.fatigue * 100), f.trainFocus, f.retrainRole, f.offseasonFocus,
+                                                round1(f.offseasonAdherence * 100), round1(f.offseasonGain), round1(practice_quality(w, p->id) * 100), round1(individual_quality(w, t.id, *p) * 100)}));
+            }
+            teams[t.id] = {{"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsFirstHalf", tf.fullPadsFirstHalf}, {"campProgramme", tf.campProgramme},
+                           {"installEdge", round1(install_edge(w, t.id))}, {"rustPenalty", round1(rust_penalty(w, t.id))}, {"weeks", weeks}, {"players", players}};
+        }
+        j["teams"] = teams;
+        j["playerColumns"] = OJson::array({"id", "rustPct", "fatiguePct", "trainFocus", "retrainRole", "offseasonFocus", "adherencePct", "offseasonGain", "practiceQualityPct", "trainingQualityPct"});
+        files["franchise-practice.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {

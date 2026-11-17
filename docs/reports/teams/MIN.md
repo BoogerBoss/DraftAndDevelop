@@ -22,6 +22,11 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 | College scout | Chukwuma Ames | 63 | 11.6 | Good | CB, DL | Professional |
 | College scout | Jacquez Chesterman | 31 | 11.0 | Average | OL | Mercenary |
 | Pro scout | Ian Ibarra | 46 | 12.6 | Average | Edge, TE | Competitor |
+| Position coach (defence) | King Huxridge | 36 | 14.2 | Good |  | Steady |
+| Position coach (offence) | Cedric Crawdale | 39 | 12.0 | Average |  | Mentor |
+| Strength and conditioning coach | Turner Woodell | 56 | 12.0 | Poor |  | Diva |
+| Team doctor | Dareon Anae | 43 | 10.3 | Poor |  | Steady |
+| Head athletic trainer | Moses Selhurst | 44 | 11.8 | Average |  | Free spirit |
 
 ## Roster (true ratings)
 

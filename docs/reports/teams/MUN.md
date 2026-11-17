@@ -22,6 +22,11 @@ _Disciplined, efficient, quietly ruthless_
 | College scout | Jalin Caldward | 41 | 11.4 | Good | RB, CB | Competitor |
 | College scout | Michael Reyes | 38 | 12.2 | Good | S | Competitor |
 | Pro scout | Braxton Winson | 58 | 9.2 | Average | LB, S | Mercenary |
+| Position coach (defence) | Jalin Midell | 45 | 14.7 | Good |  | Steady |
+| Position coach (defence) | Quinron Highridge | 54 | 12.3 | Good |  | Steady |
+| Strength and conditioning coach | Lance Owens | 62 | 14.0 | Poor |  | Competitor |
+| Team doctor | Treandre Shelson | 42 | 11.7 | Poor |  | Captain |
+| Head athletic trainer | Tyante Wenson | 44 | 11.3 | Poor |  | Professional |
 
 ## Roster (true ratings)
 

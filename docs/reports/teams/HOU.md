@@ -22,6 +22,11 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 | College scout | Nalu Frazier | 34 | 15.2 | Elite | DL, QB | Steady |
 | College scout | Danny Wynwood | 36 | 12.8 | Good | RB, OL | Grinder |
 | Pro scout | Sione Ridgeard | 48 | 10.5 | Good | TE | Steady |
+| Position coach (defence) | Ade Shelmont | 39 | 9.5 | Average |  | Steady |
+| Position coach (defence) | Torrey Knightton | 58 | 12.6 | Average |  | Steady |
+| Strength and conditioning coach | Taylor Kane | 39 | 14.0 | Average |  | Steady |
+| Team doctor | DaQuan Thorndale | 41 | 11.7 | Poor |  | Free spirit |
+| Head athletic trainer | Alex Estrada | 60 | 13.8 | Average |  | Grinder |
 
 ## Roster (true ratings)
 

@@ -22,6 +22,11 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 | College scout | Quinion Harmore | 38 | 9.4 | Average | DL | Steady |
 | College scout | Chuck Talberg | 43 | 8.1 | Average | DL | Professional |
 | Pro scout | DaMond Maka | 35 | 9.7 | Good | QB, WR | Steady |
+| Position coach (defence) | Blake Belsley | 42 | 11.7 | Good |  | Steady |
+| Position coach (offence) | Russell Northridge | 45 | 8.5 | Average |  | Steady |
+| Strength and conditioning coach | Jaymarcus Granwick | 50 | 10.0 | Average |  | Captain |
+| Team doctor | Vance Bransley | 37 | 10.7 | Poor |  | Competitor |
+| Head athletic trainer | Jayvin Shelstone | 52 | 13.5 | Poor |  | Professional |
 
 ## Roster (true ratings)
 

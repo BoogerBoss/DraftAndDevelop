@@ -22,6 +22,11 @@ _Big-bet owners; all-in on trades and FA every year_
 | College scout | Tymari Sutmont | 55 | 13.7 | Great | RB | Grinder |
 | College scout | Jaandre Hays | 39 | 13.0 | Great | OL, QB | Professional |
 | Pro scout | Quade Wesridge | 47 | 11.4 | Good | RB, OL | Grinder |
+| Position coach (defence) | Greg Harvey | 42 | 10.0 | Average |  | Steady |
+| Position coach (offence) | Danny Cranman | 43 | 13.4 | Average |  | Steady |
+| Strength and conditioning coach | Torrey Burmore | 52 | 11.3 | Poor |  | Professional |
+| Team doctor | Ernest Barkford | 56 | 11.3 | Poor |  | Steady |
+| Head athletic trainer | Dontae Colefield | 36 | 12.2 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

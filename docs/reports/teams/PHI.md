@@ -22,6 +22,11 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | College scout | Kenmar Benburn | 45 | 10.5 | Good | LB, TE | Free spirit |
 | College scout | Ramari Radings | 47 | 8.9 | Average | FB | Mercenary |
 | Pro scout | Herman Knightbrook | 46 | 9.4 | Average | CB, QB | Grinder |
+| Position coach (defence) | Jaymar Oakings | 41 | 10.2 | Average |  | Mercenary |
+| Position coach (offence) | Kenvaun Stokes | 35 | 9.3 | Average |  | Diva |
+| Strength and conditioning coach | Grayson Dorings | 48 | 7.0 | Poor |  | Competitor |
+| Team doctor | Jasean Dean | 47 | 12.7 | Poor |  | Competitor |
+| Head athletic trainer | Casey Iwuchukwu | 57 | 11.2 | Average |  | Professional |
 
 ## Roster (true ratings)
 

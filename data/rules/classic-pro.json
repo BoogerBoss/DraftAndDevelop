@@ -360,6 +360,16 @@
     "eligibleReceiverNumbers": [[0, 49], [80, 89]]
   },
 
+  // Practice limits (Topic 4 P1c / T3, MG25), pro style: a season cap on in-season full-pads practices with
+  // most of them in the first half, one padded practice a day in camp, no live contact in voluntary workouts.
+  "practice": {
+    "seasonFullPads": 14,
+    "firstHalfFullPads": 11,
+    "campPaddedPerDay": 1,
+    "voluntaryContact": false,
+    "offseasonProgramWeeks": 9
+  },
+
   "waivers": {
     "draftOrderThroughWeek": 3,             // then current standings, worst first
     "claimPeriodHours": 24,
