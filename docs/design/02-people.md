@@ -354,6 +354,19 @@ ages, personality and fog are combined when the class is created. Afterwards he 
 rules as everyone. Scouting shows the **visible profile**; the exact type only appears in hindsight.
 Classes are built from a spread of types (guardrail #11). Flags (injury, character, legacy) are separate.
 
+**Class-strength swings (agreed 2026-11-17, after the Topics 1–2 review).** The MG15R soak showed every class
+almost identical (median 54–55, best 78–79, top-32 mean ~72). Real drafts swing, so each class rolls a
+**strength per position group** when it is generated (2 years ahead, so scouts can learn it):
+- Each group gets a hidden class modifier: mostly near normal, sometimes **weak** or **deep**, with a
+  small chance of an **elite** or **barren** year (e.g. no first-round QB). The modifier shifts that group's
+  count of high-potential prospects and the top of its overall / potential range, not every prospect.
+- An optional **whole-class roll** (strong / normal / weak year) sits on top, smaller than the position rolls.
+- Guardrails still apply: the absolute ceiling stays, and a class can't be empty at any position.
+- Odds, sizes and the ceiling live in data (draft class config), so they can be tuned.
+- Scouting / media show it the fog way: pundits call a "deep receiver class" or "weak QB year" from the
+  public view, which can be wrong; the truth shows in hindsight. AI boards and trade value react to
+  scarcity (a rare QB in a barren year is worth more).
+
 | Visible profile | Hidden types |
 |---|---|
 | Traits-based | **Blue chip**, Raw athlete, Workout warrior, One-trick athlete, Size prospect |
