@@ -24,6 +24,39 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 | 4 | Play-calling | Coordinators call plays in simmed games and suggest in played games (suggestions shaped by the game plan, #3). Trust effects later (Topic 2) |
 | 5 | Game priority tags | Later / TBD (Topic 7) |
 
+#### A2. Coach philosophies, scheme proficiency and learning periods (Rob, 2026-11-17)
+- **Every coach has built-in philosophies.** Every generated coach (any role, any age, down to a 26-year-old
+  assistant) has a **preferred offensive scheme and a preferred defensive scheme**. Hidden until the coach is
+  scouted, then shown openly.
+- **Defensive schemes include their coverage.** A defensive scheme is a family defined by its front *and* its
+  coverage base (e.g. single-high Cover 3, Tampa 2, two-high match / quarters, 3-4 two-gap, pressure-heavy,
+  multiple). No separate coverage proficiency: a Cover 3 coach's knowledge of two-high comes from how related the
+  two families are (below).
+- **Proficiency in every scheme.** Every coach has a proficiency in **every** scheme, separate from his
+  preference, shown as a **word with a 1–20 rating behind it** (e.g. Unfamiliar 1–4 · Learning 5–8 · Competent
+  9–12 · Proficient 13–16 · Expert 17–20; the number stays hidden like other staff ratings). Grows with exposure
+  (years in an organisation running it, working under a coach who runs it, his learning / adaptability), fades
+  slowly without use. **Related schemes share part of it** (a similarity table in data), so moving between
+  neighbouring systems costs less.
+- **Young coaches start with little knowledge of everything** and can develop in completely different
+  directions. **Preferences can change**: long exposure and high proficiency in another system can pull a coach's
+  preferred scheme toward it (chance by personality and years).
+- **Only play-callers implement.** The team's offence runs the offensive play-caller's preferred scheme; the
+  defence runs the defensive play-caller's (the head coach or the coordinator, per team). Everyone else's
+  preference matters for hiring, fit, staff harmony and later promotion. How well the scheme is run follows the
+  play-caller's proficiency in it.
+- **Players have scheme proficiency too, and the team's is a reflection of its players.** Each player has a
+  proficiency per scheme (same word + 1–20), grown by time in the system, coaching and his learning rating,
+  fading without use. **Team proficiency = the snap-weighted proficiency of the players who play, plus the
+  staff's teaching** (how many of the coaches know it and how well). Signing or trading for players who already
+  know the system speeds a transition.
+- **Learning period.** A new scheme makes the team **less efficient for a while** (execution errors, slower
+  reads, busts), sized by the gap between the team's proficiency and full mastery, so it is bigger the further the
+  new scheme is from the old one. **Continuity, a staff sharing the philosophy, and players who know the system
+  all shorten it.** The offseason programme and camp do most of the learning; the rest carries into the season.
+  The on-field effect is a sim hook (execution / mental-error modifier by team proficiency).
+- AI teams and GMs weigh all of this when hiring coaches and signing players (fit to the play-callers' schemes).
+
 ### B. Practice and training
 | # | Item | Decision |
 |---|---|---|
