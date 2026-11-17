@@ -443,6 +443,26 @@ sideline. The back's depths count from the line.
 
 Routes stay 3 m inside the sidelines and short of the end line.
 
+- **Route conversions** (R: 12 3.2-3.4; read engine only - the classic QB keeps fixed routes;
+  `routes.cpp`). The QB knows them (they share the read), so his lead follows the new route.
+  - **Man or zone:** each receiver reads it at 0.7 s or 5 yd: man if a man defender has him;
+    against a match call (3 Match, quarters, palms) a defender locked on him by 1.2 s flips it to
+    man. Wrong with chance 0.25 - 0.20 x route running.
+  - **Drag / shallow vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
+    yd: he settles there (stopping takes his braking distance). Vs man: runs through.
+  - **Dig / deep dig vs zone against two-high:** 17 yd across from his spot with nobody within 4 yd:
+    he sits (in the hole past the hook, in front of the safety). One-high or man: runs through.
+  - **Curl / hitch vs zone:** coming out of the stem, the settle point slides up to 2 yd (curl) /
+    1.5 yd (hitch) away from the nearest underneath defender within 4 yd.
+  - **Seam read** at 10 yd: zero or man, run through. One-high: if the post safety is 3+ yd to the
+    other side, bend to the post (30, -8). Two-high: capped (a defender within 3 yd over the top and
+    one 3+ yd underneath) sit at 13; otherwise split - aim halfway between the middle of the two
+    safeties and his side's safety.
+  - **Corner** at the top of the stem: two-high flatten ((12, 0) -> (16.5, 8): caught 15-18 under the
+    half safety); one-high push ((12, 0) -> (24, 10), past the curl-flat). Man or zero: as drawn.
+  - **3rd and 4th down with 3+ to go:** stems to the sticks - hitch max(6, to go + 1) up to 9, curl
+    max(12, to go + 2) up to 15, dig max(12, to go + 1) up to 15.
+
 | Concept | A | B | X | Y | RB | Classic read order | Reads from |
 |---|---|---|---|---|---|---|---|
 | Four verticals | go | seam | seam | go | flat | B X A Y RB | 1.5 s |
@@ -485,9 +505,18 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 Until the QB's mental ratings are split (12 9), pre-snap, recognition, progressions and decisions
 are all his **decisions** rating (r below = decisions / 100).
 
-- **Drop:** to 7 yd behind the line. Behind a line he slides away from rushers within 4 m
-  (after 0.6 s), up to 1.5 m, staying within 3 m of the middle and 4-9 yd deep. He starts reading
-  when the drop ends (the concept's "reads from", section 13); in 7-on-7 at 0.9 s.
+- **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
+  throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
+  QB don't wait yet.)
+- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.45 s;
+  **rhythm** (smash, curl-flat, mesh) to 7 yd, 0.95 s; **deep** (four verticals, Dagger) to 8.5 yd,
+  1.35 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
+  at 0.9 s. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
+  a line he slides away from rushers within 4 m (after 0.6 s), up to 1.5 m, staying within 3 m of
+  the middle and 4-9 yd deep. The classic QB keeps a 7-yd drop and the concept's "reads from".
+- **Anticipation** (R: 12 4.3): he can throw a receiver who'll be out of his break within
+  0.30 x decisions s, judging the window at the break point: defenders carried along their run
+  (at most 0.4 s), minus 1.8 m per second until the ball gets there.
 
 ### Before the snap: the shell, the side, the first read
 
@@ -566,7 +595,7 @@ are all his **decisions** rating (r below = decisions / 100).
   | Four verticals | vertical on the post / halves: the two seams (1.7-2.3); go routes (2.2, commit 2.3, close 2.7) | RB from 2.5 |
   | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.55-1.15); the same away (1.15-1.5) | RB from 1.3 |
   | Smash | high-low on the flat key: #2 corner (from 1.75) / #1 hitch (from 1.05), hitch by default at 1.5, close 2.4; the other hitch (1.6-2.0) | RB from 2.0 |
-  | Dagger | seam (1.6-2.0); lane dig: the deep dig (1.9-2.9, T: the research's 2.6 needs throws before the break); Y curl (2.4-3.1) | RB, then X drag, from 2.4 |
+  | Dagger | seam (1.6-2.0); lane dig: the deep dig (1.9-2.9, T: the research's 2.6 needs throws before the break); Y curl (2.4-3.1) | RB, then X drag, from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
   | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
   | Mesh vs zone | high-low on the flat key: Y corner / RB flat (1.8-2.3); iso: the crossers (1.6-2.4); seam: A post (2.0-2.8) | RB from 2.2 |
   | Mesh vs man | iso: the crossers (1.4-1.9); progression: Y corner (1.9-2.4) | RB from 2.2 |
@@ -577,7 +606,7 @@ are all his **decisions** rating (r below = decisions / 100).
   **1.6 m** 20+, 0.3 m lower with a rusher within 2 yd. The judging error is rolled per step:
   normal, spread 0.5 + 0.8 x (1 - r), centred half a spread on the cautious side. A veto keeps the
   step alive until it closes.
-- **The checkdown** (12 5.10) isn't eligible until 1.1 s after the drop ends (0.9 + 0.4 x a throws-
+- **The checkdown** (12 5.10) isn't eligible until 1.1 s after the set (0.9 + 0.4 x a throws-
   deep tendency of 0.5) and its own "from" time, unless his steps are done. Then he takes it if its
   window passes the bar.
 - **3rd and 4th down** (12 8.2): if he's looking past short routes, for 0.6 s after the drop a catch
@@ -630,30 +659,25 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     reads.
 - **Pressure, hot, clock:** as above, but the hot throw can go to anyone.
 
-### How it plays (11-on-11 tuner, 200 reps x concept x coverage; docs/tuning-eleven.txt)
+### How it plays (11-on-11 tuner, 400 reps x concept x coverage; docs/tuning-eleven.txt)
 
-| | Read engine | Classic |
+| | Read engine (A2 + A5) | Classic |
 |---|---|---|
-| Completion / yards per attempt (all calls) | 62% / 7.4 | 62% / 7.8 |
-| On the NFL coverage mix | 62% / 6.9 | 64% / 7.5 |
-| Sacks / pressure | 7.5% / 30% | 6.1% / 29% |
-| Time to throw | 2.14 s | 2.19 s |
-| Dagger: completion, air yards per catch | 64%, 8.5 | 58%, 7.4 |
-| Mesh: completion, air yards per catch | 61%, 3.5 | 78%, 3.9 |
-| Throws on the 1st step / checkdowns | 84% of reads / 22% | (read order: 14% 1st read) |
+| Completion / yards per attempt (all calls) | 64% / 7.5 | 62% / 7.8 |
+| On the NFL coverage mix | 65% / 7.2, sacks 6.0% | 64% / 7.5, sacks 4.7% |
+| Sacks / pressure (all calls) | 8.1% / 33% | 6.1% / 29% |
+| Time to throw | 2.04 s | 2.19 s |
+| Dagger: completion, air yards per catch | 59%, 8.8 | 58%, 7.4 |
+| Mesh: completion, air yards per catch | 64%, 3.4 | 78%, 3.9 |
 
-- Disguise: fooled on 8% of snaps. On disguised snaps, fooled vs saw through it: 7.5 vs 7.8 yards
-  per attempt, but no time-to-throw cost yet (2.03 vs 2.02 s; the research expects +0.1-0.2 s).
-
-- Full games (200 AI-vs-AI, docs/tuning-game.txt): 19.8 points per team (was 22.4), 6.6 yards per
-  attempt (7.5), 3rd down 42% (46%), overtime in 9% of games (1.5%). The classic QB's best plays were holes in the coverage (Mesh vs quarters 14.9 yards
-  per dropback, Dagger vs palms 13.3) that the reads don't throw into; the plays that should beat
-  those coverages (crossers sitting in zones, the corner route flattening, throws before the break)
-  come with drops and route conversions (Phase A5).
-- Known gaps (Phase A5): time to throw (NFL 2.8 s) is still short; Mesh's air yards haven't risen
-  (the crossers don't sit yet); the 15-yd dig breaks about 2.7 s, so Dagger mostly ends at the
-  seam or the checkdown; Smash's corner runs to 28 yd, so against Cover 2 the half safety is
-  usually there; curls against Cover 3 are walled by the hook (37-48% complete).
+- Full games (200 AI-vs-AI, docs/tuning-game.txt): 18.9 points per team (22.4 with the classic QB
+  and zone runs only), 6.7 yards per attempt, 3.0 sacks, 3rd down 41%.
+- Disguise: fooled on 8% of snaps; no time-to-throw cost yet (the research expects +0.1-0.2 s).
+- Known gaps: time to throw (NFL 2.8 s) is shorter, not longer, after A5 - the research's set times
+  are early and the quick game throws on the break (slant-flat 0.95 s). The research's next step
+  (pocket movement, scrambles, throwaways, sack avoidance) is where the long holds and the extra
+  sacks on four verticals (18.5%) and Smash (16%) get answered. Mesh's air yards still trail;
+  Smash against Cover 2 and curls against Cover 3 are still below the research's cells.
 
 ## 15. The catch
 
@@ -1007,12 +1031,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - More formations and personnel (tight ends, two backs).
   - Motion.
   - Play-action, screens, sight adjustments beyond the hot throw.
-  - The QB read engine (section 14) still lacks: drops and timing by concept, throws before the
-    break (anticipation), route conversions (sit in zone windows, corner flatten / push, seam read,
-    routes to the sticks), flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
-    throwaways and sack avoidance, the split QB ratings, the new concepts (stick, snag, spacing,
-    flood, levels, mills, drive, shallow, Y-option, switch), and a designated hot by protection
-    count (Phase A5-A6 and 12 11).
+  - The QB read engine (section 14) still lacks: pocket movement, scrambles, throwaways and sack
+    avoidance (12 step 4), flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
+    the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
+    the new concepts (stick, snag, spacing, flood, levels, mills, drive, shallow, Y-option, switch),
+    and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
   - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
     and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
   - Runs are stuffed (no gain or a loss) about 7% of the time (NFL 15-20%). Main cause found: yards

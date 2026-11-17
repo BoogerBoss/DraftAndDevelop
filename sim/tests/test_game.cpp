@@ -205,7 +205,7 @@ TEST_CASE("the head coach's aggression drives 4th downs and 2-point tries; kicks
     };
     auto run = [](int aggression) {
         Totals t;
-        for (int g = 0; g < 30; ++g) {
+        for (int g = 0; g < 60; ++g) { // 60 games: 30 left the 1.3x ratio at the edge of sampling noise
             GameSetup gs;
             gs.seed = 7100 + std::uint64_t(g);
             for (Team& tm : gs.teams) tm.hc.aggression = aggression;
@@ -224,7 +224,7 @@ TEST_CASE("the head coach's aggression drives 4th downs and 2-point tries; kicks
         return t;
     };
     const Totals timid = run(5), bold = run(95), avg = run(50);
-    MESSAGE("4th-down tries per game: timid " << timid.go / 60.0 << ", bold " << bold.go / 60.0 << "; 2-pt share of TDs: timid "
+    MESSAGE("4th-down tries per game: timid " << timid.go / 120.0 << ", bold " << bold.go / 120.0 << "; 2-pt share of TDs: timid "
                                              << double(timid.two) / timid.td << ", bold " << double(bold.two) / bold.td);
     CHECK(bold.go > timid.go * 1.3); // late trailing tries are forced for both
     CHECK(bold.two > timid.two);

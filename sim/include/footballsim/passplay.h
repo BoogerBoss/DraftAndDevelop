@@ -116,6 +116,16 @@ struct ReadStep {
     int key_side = 1;              // +1 the read's side, -1 the other side
     int branch = 3;                // 1 vs zone, 2 vs man (his man/zone read), 3 both
 };
+// The QB's drop (12 4.1, from the gun): quick (1-step, set 6 yd deep at 0.45 s), rhythm (3-step,
+// 7.5 yd at 0.95 s), deep (5-step, 9 yd at 1.35 s). The read engine reads from the set; the
+// classic QB keeps the concept's read_at and a 7-yard drop.
+enum class Drop : std::uint8_t { Quick, Rhythm, Deep };
+const char* to_string(Drop d);
+Scalar drop_set_time(Drop d);  // s
+Scalar drop_depth(Drop d);     // yards behind the line
+// The shotgun snap reaches the QB this long after the snap (s; T, est.): with the read engine he
+// can't drop or throw before he has it.
+inline constexpr Scalar kGunSnapTime = Scalar(0.30);
 // How the side's chosen before the snap (12 2.6): the concept's own preference by shell.
 enum class SidePref : std::uint8_t { None, Smash, CurlFlat, Verticals };
 
@@ -129,6 +139,7 @@ struct PassConcept {
     // the checkdowns (gated, 12 5.10) and the play art's line.
     int side = 0;
     SidePref pref = SidePref::None;
+    Drop drop = Drop::Rhythm;
     std::array<ReadStep, 6> steps{};
     int step_count = 0;
     std::array<int, 2> checkdown{-1, -1};
@@ -343,7 +354,7 @@ private:
     };
 
     Input qb_ai();
-    Input pocket_move();
+    Input pocket_move(Scalar depth_yards);
     // The read engine (qbread.cpp).
     Input read_qb_ai();
     void presnap_read();
@@ -354,6 +365,13 @@ private:
     bool read_veto(int i, Scalar extra);
     void reidentify(Scalar t, Scalar set);
     void start_step(Scalar at);
+    // Route conversions (routes.cpp, 12 3.2-3.4).
+    void convert_routes();
+    void routes_to_sticks();
+    Scalar time_to_break(int i) const;
+    std::array<std::uint8_t, 5> converted_{}; // conversions done per receiver
+    std::array<std::uint8_t, 5> rcv_mz_{};    // his man / zone read: 0 not yet, 1 read, 2 re-checked
+    std::array<bool, 5> rcv_man_{};
     int choose_side();
     Input receiver_ai(int i);
     Input defender_ai(int i);

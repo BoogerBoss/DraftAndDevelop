@@ -295,10 +295,25 @@ int PassPlay::step_choice(const ReadStep& s, int lag, bool& trigger)
 // rusher on him.
 bool PassPlay::read_veto(int i, Scalar extra)
 {
-    if (i < 0 || (i == 4 && back_blocking_) || !route_ready(i)) return false;
+    if (i < 0 || (i == 4 && back_blocking_)) return false;
     const Scalar air = throw_distance(i) / kMetresPerYard;
     Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : Scalar(1.6);
     if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
+    if (!route_ready(i)) {
+        // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
+        // lead = 0.30 x anticipation s (decisions stands in), judging the window where the break
+        // takes him: defenders carried along their run until then, minus 1.8 m per second until
+        // the ball arrives.
+        const Scalar lead = Scalar(0.30) * unit(setup_.qb.decisions);
+        const Scalar ttb = time_to_break(i);
+        if (ttb < 0 || ttb > lead) return false;
+        const int lag = 2 + static_cast<int>(std::lround(8 * (1 - unit(setup_.qb.decisions))));
+        const Vec2 brk = paths_[std::size_t(i)][0];
+        Scalar sep = 1e9;
+        for (BodyId d : defenders_) sep = min(sep, length(seen(d, lag) + seen_vel(d, lag) * min(ttb, Scalar(0.4)) - brk));
+        const Scalar flight = length(brk - w_.body(qb_).pos) / 20;
+        return sep - Scalar(1.8) * (ttb + flight) + step_noise_ >= bar + extra;
+    }
     return window_of(i) + step_noise_ >= bar + extra;
 }
 
@@ -420,7 +435,7 @@ void PassPlay::presnap_read()
             break;
         }
     }
-    start_step(setup_.full_line ? c.read_at : Scalar(0.9));
+    start_step(setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9));
 }
 
 // 12 2.8: fooled by a disguise, he sees the rotation 0.15 + 0.35 x (1 - recognition) s after a
@@ -456,11 +471,14 @@ void PassPlay::reidentify(Scalar t, Scalar set)
 
 Input PassPlay::read_qb_ai()
 {
-    const Input move = pocket_move();
-    const Scalar t = w_.time();
     const PassConcept& c = pass_concept();
+    // The drop (12 4.1-4.2): his set depth, and a hitch (a yard up) each time he moves to the next
+    // read on a rhythm or deep drop.
+    const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
+    const Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
+    const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions);
-    const Scalar set = (setup_.full_line ? c.read_at : Scalar(0.9)) + set_delay_;
+    const Scalar set = (setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + set_delay_;
     const int lag = 2 + static_cast<int>(std::lround(8 * (1 - r))); // 12 5.1: he sees them a moment late
     const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
 

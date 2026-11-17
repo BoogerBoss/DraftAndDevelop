@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 #include "footballsim/hash.h"
 #include "footballsim/physics.h"
@@ -118,6 +119,19 @@ const char* to_string(StuffCause c)
     return "?";
 }
 
+const char* to_string(Drop d)
+{
+    switch (d) {
+    case Drop::Quick: return "quick";
+    case Drop::Rhythm: return "rhythm";
+    case Drop::Deep: return "deep";
+    }
+    return "?";
+}
+
+Scalar drop_set_time(Drop d) { return d == Drop::Quick ? Scalar(0.45) : d == Drop::Rhythm ? Scalar(0.95) : Scalar(1.35); }
+Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
+
 const char* to_string(ThrowReason r)
 {
     switch (r) {
@@ -193,6 +207,12 @@ const std::vector<PassConcept>& playbook()
         };
         // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
         b[0].pref = SidePref::Verticals;
+        b[0].drop = Drop::Deep;
+        b[1].drop = Drop::Quick;
+        b[2].drop = Drop::Rhythm;
+        b[3].drop = Drop::Deep;
+        b[4].drop = Drop::Rhythm;
+        b[5].drop = Drop::Rhythm;
         steps(b[0], {st(T::Vertical, K::Post, 1, 2, 1.7, 1.7, 9, 2.3), st(T::GoRoute, K::None, 0, 3, 2.2, 2.2, 2.3, 2.7)});
         b[0].checkdown = {4, -1};
         b[0].checkdown_from = 2.5;
@@ -215,7 +235,7 @@ const std::vector<PassConcept>& playbook()
         steps(b[3], {st(T::Seam, K::None, 1, -1, 1.6, 1.6, 9, 2.0), st(T::LaneDig, K::Hook, 0, 1, 1.9, 1.9, 9, 2.9),
                      st(T::Progression, K::None, 3, -1, 2.4, 2.4, 9, 3.1)});
         b[3].checkdown = {4, 2};
-        b[3].checkdown_from = 2.4;
+        b[3].checkdown_from = 2.7; // T: the research's 2.4, plus the 0.3 s our 15-yard dig breaks later than its estimate
         b[3].read_text = "seam, then the deep dig off the hook, then the curl";
         // Curl-flat: high-low the curl defender, then the other side.
         b[4].pref = SidePref::CurlFlat;
@@ -429,8 +449,11 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         }
     }
 
-    // The read engine's pre-snap read (shell, side, first read).
-    if (setup.run < 0 && !setup.classic_qb) presnap_read();
+    // The read engine's pre-snap read (shell, side, first read); 3rd-down routes to the sticks.
+    if (setup.run < 0 && !setup.classic_qb) {
+        routes_to_sticks();
+        presnap_read();
+    }
 
     ball_.state = BallState::Held;
     ball_.holder = qb_;
@@ -508,6 +531,12 @@ void PassPlay::step(const Input* human)
         // Set and throwing: no new decisions until the ball is out.
     } else if (phase_ == PlayPhase::Dropback && is_run()) {
         qb_in = run_qb_ai();
+    } else if (phase_ == PlayPhase::Dropback && !setup_.classic_qb && w_.time() < kGunSnapTime) {
+        // The snap is on its way back to him: nothing to do yet (a button held now is the hike).
+        if (human) {
+            prev_buttons_ = human->buttons;
+            human_seen_ = true;
+        }
     } else if (phase_ == PlayPhase::Dropback) {
         if (human) {
             qb_in = Input::from_stick(human->move(), human->buttons & kButtonSprint);
@@ -535,6 +564,7 @@ void PassPlay::step(const Input* human)
     }
     frame.push_back({qb_, qb_in});
 
+    convert_routes();
     for (int i = 0; i < 5; ++i) {
         const BodyId id = receivers_[std::size_t(i)];
         Input in;
@@ -638,11 +668,11 @@ void PassPlay::step(const Input* human)
     after_step();
 }
 
-Input PassPlay::pocket_move()
+Input PassPlay::pocket_move(Scalar depth_yards)
 {
     const Body& q = w_.body(qb_);
     const Scalar t = w_.time();
-    Vec2 drop{-yards(7), 0};
+    Vec2 drop{-yards(depth_yards), 0};
     // In the pocket: slide away from the nearest free rusher, step up if the edge closes.
     Scalar heat = 1e9;
     if (setup_.full_line) {
@@ -664,7 +694,7 @@ Input PassPlay::qb_ai()
     if (!setup_.classic_qb) return read_qb_ai();
     const Body& q = w_.body(qb_);
     const Scalar t = w_.time();
-    const Input move = pocket_move();
+    const Input move = pocket_move(7);
     // Behind a line the drop matches the concept (three-step quick game to five-step); 7-on-7
     // works the quick game.
     const Scalar read_at = setup_.full_line ? pass_concept().read_at : Scalar(0.9);
@@ -1512,6 +1542,12 @@ void PassPlay::after_step()
 
     if (phase_ == PlayPhase::Dropback) {
         ball_.pos = {w_.body(qb_).pos, Scalar(1.2)};
+        // The gun snap in flight: from the centre's hands to the QB's.
+        if (!is_run() && !setup_.classic_qb && w_.time() < kGunSnapTime) {
+            const Scalar f = w_.time() / kGunSnapTime;
+            const Vec2 c{Scalar(-0.4), 0};
+            ball_.pos = {c + (w_.body(qb_).pos - c) * f, Scalar(0.4) + Scalar(0.8) * f};
+        }
         // Past the line of scrimmage without throwing: he's running with it now.
         if (!is_run() && release_ticks_ == 0 && w_.body(qb_).pos.x > yards(0.5)) {
             scramble();
@@ -1944,6 +1980,10 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(static_cast<std::uint8_t>(steps_used_));
     h.add_u8(man_read_ ? 1 : 0);
     h.add_u8(fooled_ ? 1 : 0);
+    for (int i = 0; i < 5; ++i) {
+        h.add_u8(converted_[std::size_t(i)]);
+        h.add_u8(static_cast<std::uint8_t>(rcv_mz_[std::size_t(i)] | (rcv_man_[std::size_t(i)] ? 4 : 0)));
+    }
     h.add(read_noise_);
     h.add(hole_y_);
     for (int u : walled_until_) h.add_u32(static_cast<std::uint32_t>(u));
