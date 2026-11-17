@@ -21,9 +21,9 @@ Seasons played:
 | 2028 | St. Louis Archers |
 | 2029 | Munich Monks |
 | 2030 | DC Statesmen |
-| 2031 | Dallas Wranglers |
-| 2032 | Dallas Wranglers |
-| 2033 | Mexico City Quetzales |
-| 2034 | Cincinnati Monarchs |
-| 2035 | Kansas City Twisters |
-| 2036 | Los Angeles Comets |
+| 2031 | New York Skyline |
+| 2032 | Philadelphia Founders |
+| 2033 | Seattle Evergreens |
+| 2034 | Munich Monks |
+| 2035 | Philadelphia Founders |
+| 2036 | New York Skyline |

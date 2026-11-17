@@ -1,0 +1,48 @@
+{
+  // The storyteller and news (Topic 5 D-E, #14-#16, #20-#21, L7, L7b, L7c, S6; MG30). Events are built from
+  // real league state and each carries a traceable cause; the storyteller is not a shield for a badly run team.
+  //
+  // Settings: personality (steady / calm / chaotic: x chance of optional events) and the pacing slider 1-5
+  // (1 calm: a team's major events at least `cooldownWeeks[0]` weeks apart ... 5 state-driven: bursts allowed).
+  "settings": { "personality": "steady", "pacing": 3, "personalityMult": { "steady": 1.0, "calm": 0.6, "chaotic": 1.5 },
+                "cooldownWeeks": [4, 3, 2, 1, 0], "arrestsAndSuspensions": true },
+  // Boiling point (L7b): a player's pressure = the sum of his live bad mood reasons x (1 + lowTraits x points
+  // under 10 of resilience and professionalism); at `speaksOut` he speaks out (a major event).
+  "boiling": { "speaksOut": 13, "lowTraits": 0.06 },
+  // Event kinds: `major` ones respect the pacing; `chance` = per eligible case per week (x personality).
+  "events": {
+    "speaks_out":       { "label": "speaks out",                "major": true,  "chance": 0.4,  "buyIn": -3, "media": -3 },
+    "contract_year":    { "label": "plays out his contract year", "major": false, "chance": 0.15 },
+    "hot_seat":         { "label": "the head coach on the hot seat", "major": true, "chance": 0.5, "streak": 3, "media": -4, "owner": -3 },
+    "streak":           { "label": "a winning streak",          "major": false, "chance": 0.6,  "streak": 4, "media": 3, "fans": 3 },
+    "blowout_loss":     { "label": "an embarrassing loss",      "major": true,  "chance": 1.0,  "margin": 28, "media": -5, "fans": -4 },
+    "star_extension":   { "label": "a star extension",          "major": false, "chance": 1.0,  "minOverall": 85, "fans": 3 },
+    "trade_request":    { "label": "a trade request goes public", "major": true, "chance": 1.0, "media": -2 },
+    "holdout":          { "label": "a holdout",                 "major": true,  "chance": 1.0,  "media": -2 }
+  },
+  // Decision cards (#21): a major event offers 2-3 responses; the AI picks one (user teams will choose). Each
+  // response's effects: mood on the named player, buy-in, media approval.
+  "cards": {
+    "speaks_out": [ { "id": "meet", "label": "Meet him privately", "mood": 3, "buyIn": 1, "media": 0 },
+                    { "id": "fine", "label": "Fine him", "mood": -3, "buyIn": -1, "media": 1 },
+                    { "id": "ignore", "label": "Say nothing", "mood": -1, "buyIn": -2, "media": -1 } ],
+    "hot_seat":   [ { "id": "back", "label": "Back the coach publicly", "mood": 0, "buyIn": 2, "media": -1 },
+                    { "id": "silent", "label": "Say nothing", "mood": 0, "buyIn": 0, "media": -1 } ],
+    "holdout":    [ { "id": "talk", "label": "Keep talking", "mood": 1, "buyIn": 0, "media": 0 },
+                    { "id": "hard", "label": "Take a hard line", "mood": -2, "buyIn": 1, "media": 1 } ]
+  },
+  // Press conferences (S6): big moments only - playoff games, blowouts, a trade or signing of a top player,
+  // a firing (MG31). 2-3 questions; the head coach answers in a tone from his personality (ego -> confident or
+  // fiery, professionalism -> humble, media low -> deflecting). Effects per tone: media approval, the named
+  // player's mood, the opponent's rivalry.
+  "press": { "questions": [2, 3], "bigSigningOverall": 85,
+             "tones": { "confident": { "media": 1, "mood": 1, "rivalry": 2 }, "humble": { "media": 2, "mood": 0, "rivalry": 0 },
+                        "deflecting": { "media": -1, "mood": 0, "rivalry": 0 }, "fiery": { "media": -1, "mood": 1, "rivalry": 5 } } },
+  // The core cast (#16): 8-12 marquee people the stories lean on (x castWeight), re-picked each league year:
+  // the best players, the most decorated, and anyone in the middle of something (a trade request, a holdout).
+  "cast": { "size": 10, "castWeight": 2.0 },
+  // News: transactions that make the feed (by kind, with a minimum overall where it applies), and the weekly recap.
+  "news": { "kinds": { "sign": 80, "trade_acquire": 75, "extension": 82, "core_extension": 80, "injury": 80, "league_ruling": 0, "holdout": 0, "hold_in": 0,
+                       "trade_request": 0, "champion": 0, "identity": 0, "facility_ready": 0, "release": 82, "retire": 85 },
+            "maxItems": 400, "recapGames": 3 }
+}

@@ -323,3 +323,14 @@ MG28 commit: `2d027f9`.
   team rivalries. Export `json/franchise-club.json`; viewer tab **Club**.
 - Tests: 175 doctest cases (`test_culture.cpp`).
 - Next: MG30 storyteller and news (Topic 5 viewer pages finish there).
+
+MG29 commits: `cb3f48d`, `65c20b1` (the culture tests, missed from the first).
+
+### MG30 — Storyteller and news ✅ (inferences #156–159)
+- `data/story/story.json`, `story.h/.cpp`: events from state with causes, boiling points, pacing slider, personality,
+  core cast, decision cards, press conferences at big moments, the news feed, weekly recaps.
+- Export `json/franchise-story.json`; viewer tab **Storyteller** (Topic 5 pages: Morale, Locker room, Club,
+  Storyteller).
+- Tests: 178 doctest cases (`test_story.cpp`). One 32-team season: about 90 stories (35 speak-outs, 14 hot
+  seats, 14 streaks, 17 blowouts), 54 press conferences.
+- Next: MG31 owner (Topic 6).

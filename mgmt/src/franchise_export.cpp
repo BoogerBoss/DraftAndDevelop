@@ -515,6 +515,32 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["rivalries"] = riv;
         files["franchise-club.json"] = j;
     }
+    // ---- franchise-story.json: the storyteller's events (with causes), decision cards, press conferences, news, recaps (MG30)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-story", "The storyteller's events with their causes and decision cards, press conferences, the news feed (last 400 items), weekly recaps (this season) and the core cast.");
+        OJson ev = OJson::array();
+        for (const auto& e : w.stories) ev.push_back(OJson::array({iso_date(e.day), e.team, e.kind, e.major, e.cause, e.people, e.card, e.choice}));
+        j["events"] = ev;
+        j["eventColumns"] = OJson::array({"date", "team", "kind", "major", "cause", "people", "card", "choice"});
+        OJson labels = OJson::object();
+        for (auto it = w.storyData.at("events").begin(); it != w.storyData.at("events").end(); ++it) labels[it.key()] = it.value().value("label", it.key());
+        j["eventLabels"] = labels;
+        OJson pc = OJson::array();
+        for (const auto& p : w.pressers) pc.push_back({{"date", iso_date(p.day)}, {"team", p.team}, {"moment", p.moment}, {"tone", p.tone}, {"player", p.playerId}, {"opponent", p.opponent}, {"questions", p.questions}});
+        j["pressConferences"] = pc;
+        OJson news = OJson::array();
+        const std::size_t from = w.news.size() > 400 ? w.news.size() - 400 : 0;
+        for (std::size_t i = from; i < w.news.size(); ++i) news.push_back(OJson::array({iso_date(w.news[i].day), w.news[i].team, w.news[i].kind, w.news[i].playerId, w.news[i].headline}));
+        j["news"] = news;
+        OJson rec = OJson::array();
+        for (const auto& r : w.recaps)
+            if (r.season == w.year.season || r.season == w.year.season - 1) rec.push_back({{"season", r.season}, {"week", r.week}, {"lines", r.lines}});
+        j["recaps"] = rec;
+        j["cast"] = w.cast;
+        j["settings"] = OJson::parse(w.storyData.at("settings").dump());
+        files["franchise-story.json"] = j;
+    }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {
         OJson j;

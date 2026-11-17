@@ -210,3 +210,6 @@ file names its columns.
 
 ### `franchise-club.json` (MG29)
 `identityDefs[]` (`id`, `label`), `teams{id}`: `approval` (owner / staff / players / fans / media → `label`, `trend`, `value`), `identity` (id → intensity 0–100), `identityLabel`, `identityStrength` (emerging / established / defining), `campTone`, `incidentsThisSeason`, `discipline[]` ([date, kind, playerId, detail], last 60), `exitInterviews[]` ([date, playerId, said], last 40); `rivalries[]` ([teamA, teamB, intensity]).
+
+### `franchise-story.json` (MG30)
+`events[]` (`eventColumns`: date, team, kind, major, cause, people, card, choice), `eventLabels`, `pressConferences[]` (`date`, `team`, `moment`, `tone`, `player`, `opponent`, `questions`), `news[]` ([date, team, kind, playerId, headline], last 400), `recaps[]` (`season`, `week`, `lines`; this and last season), `cast` (player ids), `settings` (personality, pacing, ...).

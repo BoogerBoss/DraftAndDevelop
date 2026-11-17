@@ -608,6 +608,34 @@
     view.append(card("The league's fiercest rivalries", UI.table([
       { label: "Teams", get: (r) => `${teamName(r[0])} – ${teamName(r[1])}` }, { label: "Intensity", get: (r) => r[2], num: true }], top)));
   };
+  // ---------------------------------------------------------------- Storyteller and news (MG30)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["story", "Storyteller"]);
+  VIEWS.story = (view, args) => {
+    intro(view, "Storyteller and news", "Do the stories come from what actually happened? Every event names its cause; major ones are spaced by the pacing slider and may come with a decision card. Press conferences only at big moments; the news feed and weekly recaps come from the same state.");
+    if (!need(view, "franchise-story")) return;
+    const X = DATA["franchise-story"];
+    const team = args[0] && (args[0] === "all" || DATA.idx.team.get(args[0])) ? args[0] : "all";
+    view.append(h("div", { class: "controls" }, control("Team", select([{ value: "all", label: "Whole league" }, ...teamOptions()], team, (v) => (location.hash = "story/" + v)))));
+    view.append(h("p", { class: "note" }, `Settings: personality ${X.settings.personality}, pacing ${X.settings.pacing} of 5. Core cast: ${X.cast.map((id) => person(id).name).join(", ")}.`));
+    const c = X.eventColumns, ci = (k) => c.indexOf(k);
+    const events = X.events.filter((e) => team === "all" || e[ci("team")] === team).slice().reverse();
+    view.append(wide(`Events (${events.length})`, UI.table([
+      { label: "Date", get: (e) => e[ci("date")] }, { label: "Team", get: (e) => e[ci("team")] },
+      { label: "Event", get: (e) => (X.eventLabels[e[ci("kind")]] || e[ci("kind")]) + (e[ci("major")] ? " ●" : "") },
+      { label: "Who", get: (e) => e[ci("people")].map((id) => person(id).name).join(", ") }, { label: "Cause", get: (e) => e[ci("cause")] },
+      { label: "Decision", get: (e) => (e[ci("card")] ? label(e[ci("choice")]) : "") }], events.slice(0, 120))));
+    const pcs = X.pressConferences.filter((p) => team === "all" || p.team === team).slice().reverse();
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    grid.append(card(`Press conferences (${pcs.length})`, UI.table([
+      { label: "Date", get: (p) => p.date }, { label: "Team", get: (p) => p.team }, { label: "Moment", get: (p) => p.moment },
+      { label: "Tone", get: (p) => label(p.tone) }, { label: "Questions", get: (p) => p.questions.join(" / ") }], pcs.slice(0, 40))));
+    const recaps = X.recaps.slice().reverse();
+    grid.append(card("Weekly recaps", h("div", null, ...recaps.slice(0, 8).map((r) => h("div", { style: "margin-bottom:6px" }, h("b", null, `${r.season} week ${r.week}`), h("div", { class: "note" }, r.lines.join(" · ")))))));
+    const news = X.news.filter((n) => team === "all" || n[1] === team).slice().reverse();
+    view.append(wide(`News feed (${news.length})`, UI.table([
+      { label: "Date", get: (n) => n[0] }, { label: "Kind", get: (n) => label(n[2]) }, { label: "Headline", get: (n) => n[4] }], news.slice(0, 150))));
+  };
   // ---------------------------------------------------------------- League health over the run (MG23 soak)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["health", "League health"]);
   VIEWS.health = (view, args) => {

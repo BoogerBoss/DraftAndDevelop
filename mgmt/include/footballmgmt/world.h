@@ -79,6 +79,28 @@ struct LockerRoom {
     bool bonded = false;                      // team bonding this year
 };
 
+// MG30: the storyteller's records (Topic 5 D-E).
+struct StoryEvent {
+    int day = 0;
+    std::string team, kind, cause; // cause: what in the league state made it happen (traceable)
+    std::vector<std::string> people;
+    bool major = false;
+    std::string card, choice;      // a decision card's id and the response picked
+};
+struct NewsItem {
+    int day = 0;
+    std::string team, kind, playerId, headline;
+};
+struct PressConference {
+    int day = 0;
+    std::string team, moment, tone, playerId, opponent;
+    std::vector<std::string> questions;
+};
+struct WeekRecap {
+    int season = 0, week = 0;
+    std::vector<std::string> lines;
+};
+
 // MG26: the Wednesday injury report (P3): one line per listed player.
 struct InjuryReportLine {
     std::string playerId, bodyPart;
@@ -295,6 +317,15 @@ public:
     Json cultureData;                 // MG29
     std::map<std::string, double> rivalries; // MG29: "A|B" (sorted) -> intensity 0-100
     std::size_t rivalryLogCursor = 0;
+    // MG30 storyteller and news
+    Json storyData;
+    std::vector<StoryEvent> stories;
+    std::vector<NewsItem> news;
+    std::vector<PressConference> pressers;
+    std::vector<WeekRecap> recaps;
+    std::vector<std::string> cast;
+    std::map<std::string, int> lastMajorDay;
+    std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear

@@ -6,6 +6,7 @@
 #include "footballmgmt/mood.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/culture.h"
+#include "footballmgmt/story.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -315,6 +316,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     }
     assign_coach_traits(W); // MG26
     rivalry_init(W);        // MG29
+    story_cast_refresh(W);  // MG30
     init_facilities(W);     // MG26
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     begin_league_year(W, season);
@@ -383,6 +385,7 @@ void begin_league_year(World& w, int season)
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
         rivalry_new_league_year(w); // MG29
+        story_cast_refresh(w);      // MG30: the core cast
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
     for (auto& p : w.st.players) {
@@ -649,6 +652,7 @@ void play_game_day(World& w)
         post_game_meeting(w, team);
         approval_week(w, team);
     }
+    story_week(w, wk); // MG30: the storyteller, press conferences, the recap
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));
@@ -666,6 +670,7 @@ void play_playoffs_if_due(World& w)
         return std::pair<int, int>{sc.home, sc.away};
     });
     w.season.strength = strength;
+    story_playoffs(w); // MG30: playoff press conferences
     w.season.complete = true;
     w.history.push_back(w.season);
     w.lastFinish = w.season.standings.division_finish();
@@ -817,6 +822,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
+        news_scan(W);               // MG30: the news feed
         step = "fa_daily";
         fa_daily(W);
         if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
