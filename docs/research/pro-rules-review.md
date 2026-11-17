@@ -62,7 +62,7 @@ Read the full 2026 rulebook against 01 and 02. Same decision as B applies: every
   regular-season OT is a hard 10:00 cap · kickoff short / out of bounds = 25 yards from the kick spot · two-minute fumble
   rule covers tries and both teams · ineligible downfield has no "crosses the line" condition · enforcement method is
   "three-and-one".
-- **Unresolved:** fair catch on kickoffs (the 2026 text seems to allow it; check the casebook).
+- **Decided:** fair catch on kickoffs is allowed (Rob, 2026-11-17): dead at the spot of the catch.
 - **Added:** penalty enforcement model, clock triggers, catch / throwing-motion definitions, OT chance-to-possess and
   turnover rules, replay outcomes, challenge edge cases, kick details, jersey ranges, substitution hold.
   Lists in [01](pro-rules/01-on-field.md#2026-rulebook-additions-checked-2026-11-17) and

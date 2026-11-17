@@ -24,7 +24,7 @@ with tests, and log any choices in the inference log. Most are data changes._
    kick spot, the penalty enforcement model (auto first down default + exceptions, 7 loss-of-down fouls, basic spots,
    double fouls), a foul-code catalogue, replay outcomes and jersey ranges. Load and validate them as rules data with
    pro defaults (see `docs/research/pro-rules/01-on-field.md` and `02-game-operations.md`, "2026 rulebook
-   additions"). Tripping = 15. Leave the kickoff fair-catch value as a setting (unresolved).
+   additions"). Tripping = 15. Fair catch on kickoffs = on (dead at the spot of the catch).
 5. **League sliders (Topic 8 X2):** injury rate, penalty rate, fatigue, rust strength, and official error
    rate **which can only be lowered from realistic**.
 

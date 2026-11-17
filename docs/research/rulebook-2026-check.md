@@ -11,7 +11,7 @@ Four surprising findings were re-read in the rulebook before writing this up:
 - **Tripping is 15 yards** (12-2-14, personal foul) — our 01 doc says 10.
 - **Replay-ordered ejection of an unflagged act still carries 15 yards** (19-2) — our 02 doc says no yardage.
 - **Fair catch on kickoffs:** the definition (3-9) and Rule 6 fouls allow a fair catch on a free kick that hasn't
-  hit the ground; our 01 doc says "not allowed on dynamic kickoffs". **Check the casebook before changing the preset.**
+  hit the ground; our 01 doc said "not allowed on dynamic kickoffs". **Rob confirmed 2026-11-17: allowed; 01 and #20 updated.**
 
 ## Wrong in our docs (fix)
 1. 10-second runoff window (above); also add runoffs after a replay reversal / picked-up flag (4-7-4) and illegal
