@@ -10,7 +10,7 @@
 //  - Match reads (quarters, palms, cover 3 match) are locks too: who a defender is on comes from
 //    his key's release, read with his own reaction lag.
 //
-// Everything is decided from what each defender *sees* (positions delayed by his awareness), in
+// Everything is decided from what each defender *sees* (positions delayed by his anticipation), in
 // fixed defender order, so it stays deterministic.
 #include "footballsim/passplay.h"
 
@@ -569,7 +569,7 @@ void PassPlay::man_technique()
         const Body& r = w_.body(rid);
         const SkillRatings& dr = setup_.defenders[std::size_t(i)];
         const SkillRatings& rr = setup_.receivers[std::size_t(k)];
-        const Scalar mc = unit(dr.man_coverage), aw = unit(dr.awareness), route = unit(rr.route_running);
+        const Scalar mc = unit(dr.man_coverage), aw = unit(dr.anticipation), route = unit(rr.route_running);
         const Scalar rel = unit(rr.release);
         const int lag = defender_lag(i);
         const int turn_ticks = static_cast<int>(std::lround(48 - 20 * mc)); // ~38 poor, 33 average, 29 elite
@@ -1039,7 +1039,7 @@ void PassPlay::rubs(int i, int k, int lag)
     ManTech& m = man_tech_[std::size_t(i)];
     const int tick = static_cast<int>(w_.tick());
     const Body& d = w_.body(defenders_[std::size_t(i)]);
-    const Scalar aw = unit(setup_.defenders[std::size_t(i)].awareness);
+    const Scalar aw = unit(setup_.defenders[std::size_t(i)].anticipation);
     const Scalar mc = unit(setup_.defenders[std::size_t(i)].man_coverage);
     const Vec2 rp = seen(receivers_[std::size_t(k)], lag);
     const Vec2 rv = seen_vel(receivers_[std::size_t(k)], lag);

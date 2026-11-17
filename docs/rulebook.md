@@ -51,7 +51,18 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 
 ## 2. Seeing and reacting
 
-- **Reaction lag** (T): a defender sees everyone where they were 3 + 10 x (1 - awareness)
+**The ratings behind it** (names follow the agreed ratings draft, `docs/design/02-people.md`):
+- **Anticipation** (was "awareness"): how fast a player reacts to what he sees. It sets his
+  reaction lag, man-coverage reads and break reactions, spotting a rub, how fast he sees the throw,
+  a receiver's adjustment to the ball, and a blocker's read of a rush move.
+- **Play recognition:** reading what the offense is doing. Today: how fast he reads run (below).
+  Later: play-action, screens, concepts.
+- **Pursuit:** angles chasing the ball carrier (section 18).
+- **Hustle** (not built yet; Rob, 2026-11-17): effort, the helper for pursuit. Pursuit sets the
+  angle; hustle decides whether he runs 50 yards to make the play or jogs in that direction (how
+  hard he chases once the play is going away from him, and for how long).
+
+- **Reaction lag** (T): a defender sees everyone where they were 3 + 10 x (1 - anticipation)
   ticks ago (0.05 s elite, 0.22 s poor). Every read below uses what he sees, not where players are.
 - **Release read** (R, zone defender rules): a receiver's release is *unknown* until he has
   gained 5 yards or 40 ticks (0.67 s) have passed. Then:
@@ -62,6 +73,19 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 - **Going deep**: past a given depth, moving downfield over 2 m/s and mostly vertical
   (downfield speed > 1.2 x lateral speed).
 - **Threat lead** (T): deep players judge a vertical by where he will be in 0.6 s.
+- **Run recognition** (T; R: run/pass keys): on a designed run each back-seven defender keeps
+  playing his pass job (heading where his drop was taking him) until he reads run. That's this
+  long after the handoff:
+
+  | Defender | Reads run after |
+  |---|---|
+  | Box: hook, middle hole, Tampa Mike, robber, apex, blitzer, bracket-in, man on the back | 0.1 + 0.25 x (1 - play recognition) s |
+  | Man on a receiver (his man blocks him), hard-flat corner (force) | 0.22 + 0.3 x (1 - play recognition) |
+  | Curl-flat | 0.3 + 0.3 x (1 - play recognition) |
+  | Deep half (the two-high alley player) | 0.3 + 0.35 x (1 - play recognition) |
+  | Deep third, post / free safety, quarters and palms players, bracket-over | 0.5 + 0.5 x (1 - play recognition) |
+
+  After a catch everyone reacts at once.
 
 ## 3. Coverage calls
 
@@ -244,7 +268,7 @@ R (man coverage technique), parameters T against measured separation.
   - **Win:** the receiver is held up (5% speed) for 16 x edge - 7 ticks (at least 1), where
     edge = press - 0.5 x (release - 0.75), kept between 0 and 1. The defender opens as he releases.
 - **Off-man phases:**
-  1. *Read* steps: 18 + 12 x (1 - awareness) ticks.
+  1. *Read* steps: 18 + 12 x (1 - anticipation) ticks.
   2. *Pedal*: backing up at 0.5 + 0.15 x man coverage of full speed.
   3. *Hip turn*: when the cushion is down to 3.5 yd, or the receiver is past 7 yd at 85% of his
      top speed. It takes 48 - 20 x man coverage ticks (38 poor, 33 average, 29 elite) at half
@@ -259,7 +283,7 @@ R (man coverage technique), parameters T against measured separation.
   depth until the receiver gets to him.
 - **Breaks:** when his man's direction swings more than 30 degrees (at over 2.5 m/s), he keeps
   running the old line for his reaction time before he plants:
-  - **Reaction time:** 16 - 14 x awareness + 6 x (route running - 0.75) ticks.
+  - **Reaction time:** 16 - 14 x anticipation + 6 x (route running - 0.75) ticks.
   - **Wasted bucket step:** an extra 7 ticks, at chance 0.2 - 0.6 x (man coverage - 0.75),
     between 3% and 45%.
   - **Break toward his leverage side:** the reaction is halved, because he's already on that track.
@@ -269,7 +293,7 @@ R (man coverage technique), parameters T against measured separation.
 R (man coverage technique: rubs), numbers T. `PassPlay::rubs`.
 - **The read:** each man defender looks for his man's path crossing another receiver's within
   1.5 yd in the next 0.6 s (only paths that cross, not parallel ones, and only within 8 yd).
-  - **Spotting it:** chance 35% + 50% x awareness. If he sees it he takes his path **over** the
+  - **Spotting it:** chance 35% + 50% x anticipation. If he sees it he takes his path **over** the
     crossing (corners, 1.5 yd deeper) or **under** it (everyone else, 1.5 yd shallower) for
     40 ticks.
   - He looks again after 45 ticks.
@@ -305,7 +329,7 @@ middle as a robber instead.
   - **Center:** the four linemen block the four rushers one-on-one; the center helps.
     - **What he takes:** the first inside blitzer, within 3.5 yd of the middle and shallower
       than 3 yd.
-    - **When:** once he can see him, after 6 + 12 x (1 - awareness) ticks.
+    - **When:** once he can see him, after 6 + 12 x (1 - anticipation) ticks.
   - **Back:** checks for 0.3 s before releasing. Between 0.3 and 0.9 s, still in the backfield,
     he stays in for a blitzer coming inside 3 yd that the center can't take (outside, or the
     center is busy).
@@ -313,7 +337,7 @@ middle as a robber instead.
 - **Pickups** use the same hand fight as the line (section 16). As a rusher, a blitzer has his
   speed, strength = (hit power + tackling) / 2 - 15, technique 55, power moves = hit power - 10,
   finesse 60. As a blocker, the back has strength = break tackle - 20 and
-  technique = awareness - 20, both at least 30.
+  technique = anticipation - 20, both at least 30.
 - **Green dog:** a man defender whose man stays in to block joins the rush.
 - **Free rusher:** a blitzer nobody picks up reaches the line unblocked (counted in tuning).
 - **Hot throw:** after 0.45 s, a free blitzer within 5 yd of the QB triggers the hot check.
@@ -322,7 +346,8 @@ middle as a robber instead.
     0.15 + 0.25 x decisions per tick.
 - **Sack:** an unblocked rusher (linemen and blitzers) within arm's reach of the QB (0.6 m
   beyond touching). *Pressure* = any rusher within 2 yd.
-- *S:* on runs nobody is assigned to blitzers; they go straight at the backfield.
+- *S:* on runs only the center picks up a blitzer (section 16); others go straight at the
+  backfield.
 
 ## 11. The QB's eyes
 
@@ -483,7 +508,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
   | Contested | broken up |
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
-- **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x awareness m of where
+- **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x anticipation m of where
   his route takes him, and within 8 m of him.
 - **The catch costs speed:** 40% of his velocity, and 0.3 s of half drive while he tucks it.
 
@@ -499,38 +524,54 @@ Routes stay 3 m inside the sidelines and short of the end line.
     cues (hands out, leaning): a cue adds weight to the move that beats it, and he may jump on
     it early.
   - **Blocker:** kick-slides to stay between the rusher (as he saw him) and the QB, an arm's
-    length off. Reads moves after his awareness lag and counters them, with success by technique.
+    length off. Reads moves after his anticipation lag and counters them, with success by technique.
   - **Punches:** a random punch while nothing is happening, 1.2% per tick.
 - **Holding:** when a rusher tears free, the beaten blocker grabs him with chance
   0.12 x (1 - discipline)^1.3.
 - **At the throw:** all blocks let go; rushers chase the landing spot.
-- **Run blocking:**
-  - **Fit:** the blocker fits on the ball side of his man and drives through him.
-  - **Shed roll:** one roll when hands lock, edge = half technique difference + half strength
-    difference (defender minus blocker). Chance = 0.2 + 0.6 x edge, between 2% and 60%. If he
-    wins, he sheds at a random time 0.3-1.0 s after engagement.
+- **Run blocking (zone):**
+  - **Fit:** until the back is through the line, each blocker works to the side of his man that
+    faces the hole (playside); after that, the side the ball is on. He drives through his man.
+  - **Win roll:** one roll when hands lock, edge = half technique difference + half strength
+    difference (defender minus blocker):
+
+    | Outcome | Chance | When he's free |
+    |---|---|---|
+    | Penetration (in the backfield before the handoff) | 0.22 + 0.5 x edge, between 2% and 45% | 0.1-0.3 s after the hands lock |
+    | Late shed | 0.2 + 0.5 x edge, between 2% and 50% | 0.4-1.2 s after |
+    | Held | the rest | never |
+
+    At even ratings that's about 22% / 20% / 58%, near the NFL's ~30% run-stop win rate for
+    defensive linemen.
+  - **No rush moves on runs:** the roll alone decides whether he gets off (moves drop the hands,
+    which bypassed it).
   - **Held:** a defender who loses the roll drives at 45% while engaged.
+  - **The uncovered lineman** (the center) takes a blitzer coming through within 4 yd first;
+    otherwise he climbs to the nearest linebacker.
 
 ## 17. Runs
 
 `passplay.cpp` (`run_back_ai`, `run_direction`, `line_inputs`). T throughout.
 - **Plays:**
 
-  | Run | Hole (yards from the center, + = left) | Handoff from |
+  | Run | Aiming point (yards from the center, + = left) | Handoff from |
   |---|---|---|
   | Inside zone left | 1.5 | 0.35 s |
   | Inside zone right | -1.5 | 0.35 s |
-  | Outside zone left | 6.5 | 0.4 s |
-  | Outside zone right | -6.5 | 0.4 s |
+  | Outside zone left | 4 (the tackle's outside hip) | 0.4 s |
+  | Outside zone right | -4 | 0.4 s |
   | Dive | -0.8 | 0.3 s |
+- **Alignment:** the back lines up 5 yd deep, 1.5 yd to the side away from the hole, and takes
+  the handoff running across the QB's face (the usual shotgun zone mesh).
 - **The mesh:** the QB steps to meet the back on his path. The handoff happens once the back is
   within 1.6 m of the QB after the handoff time, or 0.4 s later regardless.
-- **Reading the hole:** at the handoff the back picks the designed hole or one 2.5 yd either
-  side.
+- **Reading the hole:** from the handoff until he reaches the line (re-read every 0.1 s), the
+  back picks the designed hole or one 2.5 yd either side; on outside zone also a bounce or
+  cutback 5 yd either side.
   - **Room:** for each hole, the distance from the hole (at 1 yd) to the closest defender.
     Blocked linemen count at double distance.
-  - **Choice:** the most room wins; the designed hole is preferred unless another has over 1 m
-    more.
+  - **Score:** room, minus 1 m for not being the designed hole, plus 0.8 m for the lane he's
+    already on, minus 0.15 x how far across it is from him. Highest score wins.
 - **Running:**
   - **Through the line:** the back aims through his hole until 1.5 yd past the line.
   - **After that:** he runs like any ball carrier (open-field run).
@@ -556,7 +597,8 @@ Routes stay 3 m inside the sidelines and short of the end line.
 
 `ContactSystem` (contact.cpp). T against NFL missed-tackle and yards-after-contact rates.
 - **Pursuit:** intercept course from where the carrier was seen
-  3 + 8 x (1 - pursuit) ticks ago, leading at most 1.5 s.
+  3 + 8 x (1 - pursuit) ticks ago, leading at most 1.5 s. Pursuit is the player's own pursuit
+  rating (linebackers, DBs and linemen alike).
 - **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling. A tackler who breaks
   down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed).
 - **Attempt range:** within 0.9 m of touching. Beyond 0.45 m it's a lunge.
@@ -627,9 +669,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 ## 20. Not built yet
 
 - **Defense:**
+  - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Run fits by gap; blockers assigned to blitzers on runs.
+  - Run fits by gap (defenders pursue the back; nobody owns a gap). Runs into Cover 0 average
+    about 1.6 yards (seven in the box against five blockers, and the offense never checks out).
   - Six-man protection with a tight end.
   - Disguise beyond the safety shell.
 - **Offense:**

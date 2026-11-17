@@ -56,6 +56,55 @@ TEST_CASE("runs gain yards on average and the line matters")
     CHECK(good_line > bad_line + 0.5);
 }
 
+TEST_CASE("runs have an NFL-like spread: stuffs, chunk runs, and a sane average")
+{
+    int n = 0, stuffs = 0, chunks = 0;
+    double yards = 0;
+    for (int i = 0; i < 400; ++i) {
+        PassSetup s;
+        s.run = i % static_cast<int>(run_book().size());
+        s.coverage = static_cast<Coverage>((i / 5) % kCoverageCount);
+        s.full_line = true;
+        s.seed = 8800 + std::uint64_t(i);
+        const PassReport r = PassPlay(s).run();
+        ++n;
+        yards += r.yards;
+        if (r.yards <= 0) ++stuffs;
+        if (r.yards >= 10) ++chunks;
+    }
+    MESSAGE("ypc " << yards / n << ", stuffed " << 100.0 * stuffs / n << "%, 10+ " << 100.0 * chunks / n << "%");
+    CHECK(yards / n > 3.5);
+    CHECK(yards / n < 5.5);
+    CHECK(stuffs > n / 20); // more than 5%
+    CHECK(chunks > n / 20);
+}
+
+TEST_CASE("play recognition and pursuit each matter against the run")
+{
+    auto ypc = [](int recognition, int pursuit) {
+        double yards = 0;
+        const int n = 400;
+        for (int i = 0; i < n; ++i) {
+            PassSetup s;
+            s.run = i % static_cast<int>(run_book().size());
+            s.coverage = static_cast<Coverage>((i / 5) % kCoverageCount);
+            s.full_line = true;
+            s.seed = 9900 + std::uint64_t(i);
+            for (auto& d : s.defenders) {
+                d.play_recognition = recognition;
+                d.pursuit = pursuit;
+            }
+            yards += PassPlay(s).run().yards;
+        }
+        return yards / n;
+    };
+    const double base = ypc(75, 75), slow_read = ypc(40, 75), quick_read = ypc(95, 75), bad_angles = ypc(75, 40), good_angles = ypc(75, 95);
+    MESSAGE("ypc: even " << base << "; recognition 40 / 95: " << slow_read << " / " << quick_read << "; pursuit 40 / 95: " << bad_angles
+                         << " / " << good_angles);
+    CHECK(slow_read > quick_read + 0.3);
+    CHECK(bad_angles > good_angles + 0.3);
+}
+
 TEST_CASE("a defender still in a block can reach out for an arm tackle, but not often")
 {
     int tries = 0, carries = 0;

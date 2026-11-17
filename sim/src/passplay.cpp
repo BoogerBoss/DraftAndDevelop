@@ -134,8 +134,8 @@ const std::vector<RunConcept>& run_book()
     static const std::vector<RunConcept> book = {
         {"Inside zone left", 1.5, 0.35},
         {"Inside zone right", -1.5, 0.35},
-        {"Outside zone left", 6.5, 0.4},
-        {"Outside zone right", -6.5, 0.4},
+        {"Outside zone left", 4.0, 0.4},
+        {"Outside zone right", -4.0, 0.4},
         {"Dive", -0.8, 0.3},
     };
     return book;
@@ -146,8 +146,15 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
 {
     const PassConcept& c = pass_concept();
     qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(5), 0}, {1, 0});
+    // On a designed run the back lines up on the side away from the hole and takes the handoff
+    // running across the QB's face (the usual shotgun zone mesh).
+    auto spot_of = [&](int i) {
+        Vec2 p = kReceiverSpots[i];
+        if (i == 4 && setup.run >= 0) p.y = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()].hole_y >= 0 ? Scalar(-1.5) : Scalar(1.5);
+        return p * kMetresPerYard;
+    };
     for (int i = 0; i < 5; ++i) {
-        const Vec2 spot = kReceiverSpots[i] * kMetresPerYard;
+        const Vec2 spot = spot_of(i);
         receivers_[std::size_t(i)] = w_.add_body(Side::Offense, skill_params(setup.receivers[std::size_t(i)]), spot, {1, 0});
         // Route waypoints in field metres.
         const Scalar outward = spot.y >= 0 ? 1 : -1;
@@ -168,7 +175,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     }
 
     // Defence: two corners, two nickels, a linebacker, two safeties. Spots and jobs by coverage.
-    for (int i = 0; i < 5; ++i) start_[std::size_t(i)] = kReceiverSpots[i] * kMetresPerYard;
+    for (int i = 0; i < 5; ++i) start_[std::size_t(i)] = spot_of(i);
     Vec2 spots[7];
     setup_coverage(spots);
     for (int i = 0; i < 7; ++i) {
@@ -211,7 +218,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     for (int i = 0; i < 7; ++i) {
         if (roles_[std::size_t(i)].job == Job::Blitz && setup.run < 0) ++report_.rushers;
     }
-    center_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup.line[2].awareness))));
+    center_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup.line[2].anticipation))));
 
     ball_.state = BallState::Held;
     ball_.holder = qb_;
@@ -247,7 +254,7 @@ Vec2 PassPlay::seen(BodyId id, int lag) const
 
 int PassPlay::defender_lag(int i) const
 {
-    return 3 + static_cast<int>(std::lround(10 * (1 - unit(setup_.defenders[std::size_t(i)].awareness))));
+    return 3 + static_cast<int>(std::lround(10 * (1 - unit(setup_.defenders[std::size_t(i)].anticipation))));
 }
 
 // Nearest defender to where the receiver is heading over the next moment.
@@ -329,6 +336,15 @@ void PassPlay::step(const Input* human)
     }
     if (contact_) {
         contact_->tackler_inputs(frame);
+        // Defenders who haven't read run yet keep going where their pass job was taking them.
+        for (int i = 0; i < 7 && is_run(); ++i) {
+            if (static_cast<int>(w_.tick()) >= run_seen_[std::size_t(i)]) continue;
+            const BodyId id = defenders_[std::size_t(i)];
+            const Body& d = w_.body(id);
+            for (BodyInput& bi : frame) {
+                if (bi.id == id && !d.is_down()) bi.input = Input::from_stick(steer_to(d.pos, prev_target_[std::size_t(i)], Scalar(0.5)), kButtonSprint);
+            }
+        }
     } else {
         if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) protection();
         read_coverage();
@@ -607,7 +623,7 @@ Input PassPlay::receiver_ai(int i)
 
     // Ball in the air near him: go get it (after a short read).
     if (phase_ == PlayPhase::BallInAir) {
-        const Scalar aw = unit(setup_.receivers[std::size_t(i)].awareness);
+        const Scalar aw = unit(setup_.receivers[std::size_t(i)].anticipation);
         const int react = i == report_.target ? 3 : 3 + static_cast<int>(std::lround(8 * (1 - aw)));
         const Vec2 spot{ball_target_.x, ball_target_.y};
         // He can only adjust a couple of yards from where his route takes him: a ball thrown well
@@ -821,17 +837,46 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     ball_.state = BallState::Held;
     ball_.holder = carrier;
     phase_ = PlayPhase::AfterCatch;
+    // Run recognition: on a designed run each defender keeps playing his pass job until he reads
+    // run - box players first, flat players next, deep players last (they must not bite on a
+    // play-action fake). Play recognition shortens it. After a catch everyone sees the ball at once.
+    run_seen_.fill(0);
+    if (is_run()) {
+        const int tick = static_cast<int>(w_.tick());
+        for (int i = 0; i < 7; ++i) {
+            const Job j = roles_[std::size_t(i)].job;
+            const Scalar aw = unit(setup_.defenders[std::size_t(i)].play_recognition); // reading run is play recognition
+            Scalar base = Scalar(0.3), spread = Scalar(0.3);                 // curl-flat players
+            if (j == Job::Hook || j == Job::MiddleHole || j == Job::TampaMike || j == Job::Robber || j == Job::Apex ||
+                j == Job::Blitz || j == Job::BracketIn || (j == Job::Man && man_[std::size_t(i)] == 4)) {
+                base = Scalar(0.1);                                          // the box: fit the run
+                spread = Scalar(0.25);
+            } else if (j == Job::Man || j == Job::HardFlat) {
+                base = Scalar(0.22);                                         // his receiver blocks him / the squat corner's force read
+                spread = Scalar(0.3);
+            } else if (j == Job::DeepHalf) {
+                base = Scalar(0.3);                                          // two-high safety: the alley player
+                spread = Scalar(0.35);
+            } else if (j == Job::DeepThird || j == Job::PostSafety || j == Job::DeepHalf || j == Job::FreeSafety ||
+                       j == Job::QuarterCorner || j == Job::QuarterSafety || j == Job::PalmsCorner || j == Job::PalmsSafety ||
+                       j == Job::BracketOver) {
+                base = Scalar(0.5);                                          // deep: pass first
+                spread = Scalar(0.5);
+            }
+            run_seen_[std::size_t(i)] = tick + static_cast<int>(std::lround((base + spread * (1 - aw)) * kTicksPerSecond));
+        }
+    }
     for (BodyId d : defenders_) w_.set_speed_scale(d, 1);
     for (BodyId r : receivers_) w_.set_speed_scale(r, 1);
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.awareness, dr.hit_power});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
             const LinemanRatings& lr = setup_.rush[k];
-            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.awareness, lr.strength});
+            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength});
         }
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_, CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security}, tacklers,
@@ -859,16 +904,23 @@ Input PassPlay::run_back_ai()
     return Input::from_stick(steer_to(rb.pos, hole, Scalar(0.5)), kButtonSprint);
 }
 
-// The carrier on a run: read the hole once at the handoff (the designed gap or one either side,
-// whichever is least crowded at the line), get through it, then run like any ball carrier.
+// The carrier on a run: read the hole from the handoff until he reaches the line (the designed
+// gap or one either side, or a bounce or cutback on outside zone - whichever is least crowded),
+// staying on his lane unless another is clearly better; get through it, then run like any carrier.
 Vec2 PassPlay::run_direction()
 {
     const Body& c = w_.body(carrier_);
-    if (!hole_read_) {
+    const int tick = static_cast<int>(w_.tick());
+    if (!hole_read_ || (c.pos.x < yards(0.5) && tick >= hole_tick_)) {
+        const bool first_read = !hole_read_;
         hole_read_ = true;
+        hole_tick_ = tick + 6;
         const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
-        Scalar best = -1;
-        for (Scalar dy : {Scalar(0), Scalar(-2.5), Scalar(2.5)}) {
+        const bool wide = abs(rcn.hole_y) > 3;
+        Scalar best = -1e9;
+        const Scalar current = hole_y_;
+        for (Scalar dy : {Scalar(0), Scalar(-2.5), Scalar(2.5), Scalar(-5), Scalar(5)}) {
+            if (abs(dy) > 3 && !wide) continue; // only outside zone bounces or cuts back that far
             const Scalar y = yards(rcn.hole_y + dy);
             // How much room: the closest defender to the hole at the line (blocked ones count half).
             Scalar room = 1e9;
@@ -887,10 +939,14 @@ Vec2 PassPlay::run_direction()
             if (setup_.full_line) {
                 for (BodyId d : dl_) look(d, true);
             }
-            // The designed hole gets the benefit of the doubt.
-            if (dy != 0) room -= Scalar(1.0);
-            if (room > best) {
-                best = room;
+            // The designed hole gets the benefit of the doubt, the lane he's on is kept unless
+            // another is clearly better, and a lane far across costs time to get to.
+            Scalar score = room;
+            if (dy != 0) score -= Scalar(1.0);
+            if (!first_read && abs(y - current) < Scalar(0.1)) score += Scalar(0.8);
+            score -= Scalar(0.15) * abs(y - c.pos.y);
+            if (score > best) {
+                best = score;
                 hole_y_ = y;
             }
         }
@@ -1012,6 +1068,10 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
     // the contact system is overridden while hands are on).
     const Vec2 qb = is_run() ? w_.body(receivers_[4]).pos : w_.body(qb_).pos;
     if (is_run()) {
+        // Zone blocking: until the back is through the line, each blocker works to the side of his
+        // man that faces the hole (playside), not wherever the back happens to be.
+        const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
+        const Vec2 lane = qb.x < yards(1) ? Vec2{qb.x, hole_read_ ? hole_y_ : yards(rcn.hole_y)} : qb;
         static constexpr int blocker_of[4] = {0, 1, 3, 4};
         for (std::size_t k = 0; k < pairs_.size(); ++k) {
             auto& p = pairs_[k];
@@ -1022,15 +1082,19 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                 const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.technique)) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength));
                 contact_->set_blocked(p->rusher(), p->engaged(), clamp(Scalar(0.6) + edge, 0, 1), p->blocker());
             }
-            frame.push_back({p->blocker(), p->run_block_input(qb)});
+            frame.push_back({p->blocker(), p->run_block_input(lane)});
             if (p->engaged() || !contact_) frame.push_back({p->rusher(), p->rusher_input(nullptr, qb)});
         }
         const Body& cn = w_.body(ol_[2]);
         Vec2 nearest = cn.pos + Vec2{yards(3), 0};
         Scalar best = 1e9;
-        for (BodyId d : defenders_) {
-            const Scalar dd = length(w_.body(d).pos - cn.pos);
-            if (dd < best && w_.body(d).pos.x > cn.pos.x) {
+        // The uncovered lineman: a blitzer coming through within 4 yards comes first (he'd be in
+        // the backfield), otherwise he climbs to the nearest linebacker.
+        for (int i = 0; i < 7; ++i) {
+            const BodyId d = defenders_[std::size_t(i)];
+            Scalar dd = length(w_.body(d).pos - cn.pos);
+            if (roles_[std::size_t(i)].job == Job::Blitz && dd < yards(4)) dd -= yards(4);
+            if (dd < best && w_.body(d).pos.x > cn.pos.x - Scalar(1)) {
                 best = dd;
                 nearest = w_.body(d).pos;
             }
@@ -1147,15 +1211,16 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back)
     rr.technique = 55;
     rr.power_moves = std::max(30, dr.hit_power - 10);
     rr.finesse_moves = 60;
-    rr.awareness = dr.awareness;
+    rr.anticipation = dr.anticipation;
+    rr.pursuit = dr.pursuit;
     LinemanRatings br = setup_.line[2];
     if (back) {
         // The back in pass protection: willing, but no lineman.
         const SkillRatings& rb = setup_.receivers[4];
         br = LinemanRatings::overall(55, rb.weight);
         br.strength = std::max(30, rb.break_tackle - 20);
-        br.technique = std::max(30, rb.awareness - 20);
-        br.awareness = rb.awareness;
+        br.technique = std::max(30, rb.anticipation - 20);
+        br.anticipation = rb.anticipation;
         br.speed = rb.speed;
         back_blocking_ = true;
     }
@@ -1278,7 +1343,9 @@ std::uint64_t PassPlay::hash() const
     h.add(hole_y_);
     for (int u : walled_until_) h.add_u32(static_cast<std::uint32_t>(u));
     for (bool b : walled_rolled_) h.add_u8(b ? 1 : 0);
+    for (int t : run_seen_) h.add_u32(static_cast<std::uint32_t>(t));
     h.add_u8(hole_read_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(hole_tick_));
     h.add_u32(static_cast<std::uint32_t>(read_ticks_));
     h.add_u32(static_cast<std::uint32_t>(release_ticks_));
     h.add_u32(static_cast<std::uint32_t>(pending_target_ + 1));

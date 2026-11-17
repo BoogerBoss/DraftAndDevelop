@@ -684,7 +684,7 @@ int main(int argc, char** argv)
         };
         const Attr attrs[] = {{"strength", &LinemanRatings::strength},   {"footwork", &LinemanRatings::footwork},
                               {"technique", &LinemanRatings::technique}, {"balance", &LinemanRatings::balance},
-                              {"awareness", &LinemanRatings::awareness}, {"speed", &LinemanRatings::speed},
+                              {"anticipation", &LinemanRatings::anticipation}, {"speed", &LinemanRatings::speed},
                               {"power moves", &LinemanRatings::power_moves},
                               {"finesse moves", &LinemanRatings::finesse_moves}};
         auto rate = [&](LinemanRatings b, LinemanRatings r) {

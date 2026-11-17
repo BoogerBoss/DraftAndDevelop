@@ -29,7 +29,7 @@ physically picked (contact with an offensive body while in a lock) so mesh produ
 separation the research measures (crossers +0.3 yd, open rate ×1.3 vs man).
 
 **Built: B** (`PassPlay::rubs`). A man defender predicts crossings 0.6 s ahead from what he sees;
-he reads it (35% + 50% x awareness) and takes his path over (corners) or under (everyone else)
+he reads it (35% + 50% x anticipation) and takes his path over (corners) or under (everyone else)
 by 1.5 yd. Another receiver in his path rolls a pick (20% if he read it, 55% if not, less for
 good cover men): picked, he's slowed for 0.25-0.4 s. Mesh against man: ~0.55 picks per play;
 vertical concepts ~0. The mesh routes now cross a yard apart. Not built: C (switch/banjo).

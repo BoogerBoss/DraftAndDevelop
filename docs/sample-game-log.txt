@@ -1,185 +1,188 @@
 Q1 15:00  1&10 at 28   Away take the kickoff at their 28
-Q1 15:00  1&10 at 28   Away Outside zone right for 5 [cover 1 (man)]
-Q1 14:20  2&5  at 33   Away Outside zone right for 1 [cover 4 (quarters)]
-Q1 13:42  3&4  at 34   Away Smash complete to B for 30 [cover 2 (zone)]
-Q1 12:59  1&10 at 64   Away Smash complete to A for 6 [cover 4 (quarters)]
-Q1 12:19  2&4  at 70   Away Dive for 21 [tampa 2]
-Q1 11:39  1&9  at 91   Away Mesh complete to X for 9 [cover 0 (blitz)]
-Q1 11:39  1&9  at 91   TOUCHDOWN Away, extra point no good
-Q1 11:35  1&10 at 30   Home take the kickoff at their 30
-Q1 11:35  1&10 at 30   Home Four verticals complete to RB for 5 [cover 3 match]
-Q1 10:54  2&5  at 35   Home Dive for 2 [cover 1 (man)]
-Q1 10:16  3&3  at 37   Home Mesh incomplete (dropped) [cover 4 (quarters)]
-Q1 10:14  4&3  at 37   Home punt, Away ball at their 15
-Q1 10:06  1&10 at 15   Away Outside zone right for 1 [cover 3 (zone)]
-Q1  9:28  2&9  at 16   Away Outside zone right for 3 [cover 1 (man)]
-Q1  8:50  3&6  at 19   Away Mesh complete to X for 28 [2-man]
-Q1  8:08  1&10 at 47   Away Inside zone left for 4 [cover 1 (man)]
-Q1  7:30  2&6  at 51   Away Curl-flat complete to B for 14 [palms (2-read)]
-Q1  6:49  1&10 at 65   Away Inside zone left for 3 [cover 3 match]
-Q1  6:11  2&7  at 68   Away Outside zone right for -1 [cover 1 (man), robber blitz]
-Q1  5:33  3&8  at 67   Away Four verticals incomplete (broken up) [cover 3 (zone)]
-Q1  5:29  4&8  at 67   Away field goal from 50 is GOOD
-Q1  5:24  1&10 at 31   Home take the kickoff at their 31
-Q1  5:24  1&10 at 31   Home Dagger incomplete (broken up) [cover 2 (zone)]
-Q1  5:21  2&10 at 31   Home Four verticals complete to X for 51 [cover 3 (zone)]
-Q1  4:39  1&10 at 82   Home Outside zone left for 1 [palms (2-read)]
-Q1  4:01  2&9  at 83   Home Outside zone right for 0 [cover 1 (man)]
-Q1  3:23  3&9  at 83   Home Smash complete to A for 6 [cover 3 (zone)]
-Q1  2:43  4&3  at 89   Home field goal from 28 is GOOD
-Q1  2:38  1&10 at 28   Away take the kickoff at their 28
-Q1  2:38  1&10 at 28   Away Inside zone right for 3 [cover 1 (man)]
-Q1  2:00  2&7  at 31   Away Inside zone left for 3 [cover 4 (quarters)]
-Q1  1:22  3&4  at 34   Away Slant-flat incomplete (broken up) [palms (2-read)]
-Q1  1:19  4&4  at 34   Away punt, Home ball at their 19
-Q1  1:11  1&10 at 19   Home Outside zone right for -1 [cover 1 (man)]
-Q1  0:33  2&11 at 18   Home Dive for 3 [cover 3 (zone)]
-Q2 15:00  3&8  at 21   End of quarter 1
-Q2 15:00  3&8  at 21   Home Smash complete to B for 30 [cover 2 (zone)]
-Q2 14:17  1&10 at 51   Home Smash incomplete (broken up) [cover 2 (zone)]
-Q2 14:12  2&10 at 51   Home Four verticals complete to A for 48 [cover 2 (zone)]
-Q2 13:30  1&1  at 99   Home Smash incomplete (broken up) [cover 1 (man)]
-Q2 13:28  2&1  at 99   Home Inside zone left for 1 [cover 3 match]
-Q2 12:50  1&1  at 99   Home Smash complete to A for 1 [cover 4 (quarters)]
-Q2 12:50  1&1  at 99   TOUCHDOWN Home, extra point no good
-Q2 12:47  1&10 at 24   Away take the kickoff at their 24
-Q2 12:47  1&10 at 24   Away Dive for 2 [cover 1 (man)]
-Q2 12:09  2&8  at 26   Away Smash complete to A for 8 [cover 4 (quarters)]
-Q2 11:28  1&10 at 34   Away sacked for -7 [cover 0 (blitz)]
-Q2 10:50  2&17 at 27   Away Mesh complete to X for 16 [cover 3 (zone)]
-Q2 10:10  3&1  at 43   Away Slant-flat incomplete (dropped) [cover 1 (man), robber blitz]
-Q2 10:07  4&1  at 43   Away punt, Home ball at their 20
-Q2  9:59  1&10 at 20   Home sacked for -8 [cover 4 (quarters)]
-Q2  9:20  2&18 at 12   Home Mesh complete to B for 5 [cover 1 (man), robber blitz]
-Q2  8:42  3&13 at 17   Home Dagger complete to Y for 8 [cover 3 match]
-Q2  8:01  4&5  at 25   Home punt, Away ball at their 32
-Q2  7:53  1&10 at 32   Away Mesh complete to B for 4 [cover 1 (man)]
-Q2  7:15  2&6  at 36   Away sacked for -8 [fire zone]
-Q2  6:36  3&14 at 28   Away Smash complete to A for 7 [cover 3 (zone)]
-Q2  5:56  4&7  at 35   Away punt, Home ball at their 21
-Q2  5:48  1&10 at 21   Home Outside zone left for 0 [cover 4 (quarters)]
-Q2  5:10  2&10 at 21   Home Smash complete to B for 78 [palms (2-read)]
-Q2  4:23  1&1  at 99   Home Dive for 1 [cover 3 (zone)]
-Q2  4:23  1&1  at 99   TOUCHDOWN Home, extra point good
-Q2  4:21  1&10 at 29   Away take the kickoff at their 29
-Q2  4:21  1&10 at 29   Away Inside zone right for 4 [palms (2-read)]
-Q2  3:43  2&6  at 33   Away Mesh complete to X for 10 [cover 3 match]
-Q2  3:03  1&10 at 43   Away Four verticals complete to X for 35 [cover 3 (zone)]
-Q2  2:23  1&10 at 78   Away Four verticals incomplete [cover 4 (quarters)]
-Q2  2:18  2&10 at 78   Away Dive for 3 [cover 3 match]
-Q2  2:00  3&7  at 81   Two-minute warning
-Q2  2:00  3&7  at 81   Away Mesh complete to X for 19 [cover 4 (quarters)]
-Q2  1:40  1&1  at 99   Away Dive for 1 [cover 3 (zone)]
-Q2  1:40  1&1  at 99   TOUCHDOWN Away, extra point good
-Q2  1:38  1&10 at 34   Home take the kickoff at their 34
-Q2  1:38  1&10 at 34   Home Smash incomplete [palms (2-read)]
-Q2  1:34  2&10 at 34   Home Smash complete to A for 6 [cover 4 (quarters)]
-Q2  1:16  3&4  at 40   Home Dagger complete to Y for 8 [cover 3 (zone)]
-Q2  0:57  1&10 at 48   Home sacked for -8 [palms (2-read)]
-Q2  0:40  2&18 at 40   Home Smash incomplete [palms (2-read)]
-Q2  0:35  3&18 at 40   Home sacked for -9 [cover 1 (man)]
-Q2  0:18  4&27 at 31   Home punt, Away ball at their 19
-Q2  0:10  1&10 at 19   Away Outside zone right for 2 [palms (2-read)]
-Q3 15:00  2&8  at 21   Halftime
+Q1 15:00  1&10 at 28   Away Outside zone right for 6 [cover 1 (man)]
+Q1 14:20  2&4  at 34   Away Outside zone right for 9 [cover 4 (quarters)]
+Q1 13:41  1&10 at 43   Away Inside zone right for 2 [cover 2 (zone)]
+Q1 13:03  2&8  at 45   Away Smash complete to A for 6 [cover 4 (quarters)]
+Q1 12:23  3&2  at 51   Away Dive for 3 [cover 3 match]
+Q1 11:45  1&10 at 54   Away Mesh complete to B for 5 [fire zone]
+Q1 11:06  2&5  at 59   Away Inside zone left for 4 [cover 3 match]
+Q1 10:28  3&1  at 63   Away Inside zone right for 9 [cover 1 (man)]
+Q1  9:49  1&10 at 72   Away Smash complete to B for 28 [palms (2-read)]
+Q1  9:49  1&10 at 72   TOUCHDOWN Away, extra point good
+Q1  9:44  1&10 at 25   Home take the kickoff at their 25
+Q1  9:44  1&10 at 25   Home Inside zone left for 6 [cover 1 (man)]
+Q1  9:05  2&4  at 31   Home Outside zone right for 4 [cover 1 (man)]
+Q1  8:26  1&10 at 35   Home sacked for -7 [2-man]
+Q1  7:47  2&17 at 28   Home Dagger complete to X for 8 [cover 1 (man)]
+Q1  7:47  2&17 at 28   Home FUMBLE, lost
+Q1  7:43  1&10 at 64   Away Four verticals incomplete [palms (2-read)]
+Q1  7:38  2&10 at 64   Away Inside zone left for 3 [cover 3 match]
+Q1  7:00  3&7  at 67   Away Mesh incomplete (broken up) [cover 1 (man), robber blitz]
+Q1  6:58  4&7  at 67   Away field goal from 50 is GOOD
+Q1  6:53  1&10 at 27   Home take the kickoff at their 27
+Q1  6:53  1&10 at 27   Home Inside zone left for 11 [cover 2 (zone)]
+Q1  6:15  1&10 at 38   Home Dagger incomplete (broken up) [cover 2 (zone)]
+Q1  6:12  2&10 at 38   Home Four verticals complete to X for 51 [cover 3 (zone)]
+Q1  5:30  1&10 at 89   Home Outside zone left for 6 [palms (2-read)]
+Q1  4:52  2&4  at 95   Home Outside zone right for 3 [cover 1 (man)]
+Q1  4:13  3&1  at 98   Home Curl-flat incomplete (broken up) [cover 2 (zone)]
+Q1  4:09  4&1  at 98   Home Inside zone right for 1 [cover 1 (man), robber blitz]
+Q1  3:31  1&1  at 99   Home Outside zone right for 0 [cover 2 (zone)]
+Q1  2:53  2&1  at 99   Home Mesh complete to X for 1 [cover 3 (zone)]
+Q1  2:53  2&1  at 99   TOUCHDOWN Home, extra point good
+Q1  2:51  1&10 at 34   Away take the kickoff at their 34
+Q1  2:51  1&10 at 34   Away Inside zone left for 5 [cover 4 (quarters)]
+Q1  2:13  2&5  at 39   Away Dagger complete to Y for 12 [cover 2 (zone)]
+Q1  1:33  1&10 at 51   Away Smash incomplete (dropped) [cover 4 (quarters)]
+Q1  1:30  2&10 at 51   Away Dive for 3 [cover 2 (zone)]
+Q1  0:52  3&7  at 54   Away Smash complete to A for 6 [cover 4 (quarters)]
+Q1  0:12  4&1  at 60   Away Inside zone right for 11 [cover 2 (zone)]
+Q2 15:00  1&10 at 71   End of quarter 1
+Q2 15:00  1&10 at 71   Away Inside zone left for 1 [cover 3 match]
+Q2 14:22  2&9  at 72   Away Dagger incomplete (broken up) [cover 1 (man), robber blitz]
+Q2 14:20  3&9  at 72   Away Dagger complete to B for 28 [cover 3 (zone)]
+Q2 14:20  3&9  at 72   TOUCHDOWN Away, extra point good
+Q2 14:15  1&10 at 32   Home take the kickoff at their 32
+Q2 14:15  1&10 at 32   Home Outside zone right for 0 [cover 3 (zone)]
+Q2 13:37  2&10 at 32   Home Dive for 4 [cover 2 (zone)]
+Q2 12:59  3&6  at 36   Home Four verticals incomplete (broken up) [cover 3 (zone)]
+Q2 12:55  4&6  at 36   Home punt, Away ball at their 23
+Q2 12:47  1&10 at 23   Away Inside zone right for 3 [fire zone]
+Q2 12:09  2&7  at 26   Away Outside zone right for -1 [cover 1 (man), robber blitz]
+Q2 11:31  3&8  at 25   Away Four verticals incomplete (broken up) [cover 1 (man)]
+Q2 11:27  4&8  at 25   Away punt, Home ball at their 26
+Q2 11:19  1&10 at 26   Home Outside zone left for 9 [cover 1 (man), robber blitz]
+Q2 10:39  2&1  at 35   Home Inside zone right for 5 [cover 3 (zone)]
+Q2 10:01  1&10 at 40   Home Inside zone right for 8 [cover 3 match]
+Q2  9:22  2&2  at 48   Home Curl-flat complete to X for 5 [cover 1 (man)]
+Q2  8:42  1&10 at 53   Home Dive for 2 [palms (2-read)]
+Q2  8:04  2&8  at 55   Home Mesh complete to X for 5 [cover 3 (zone)]
+Q2  7:24  3&3  at 60   Home Slant-flat complete to A for 15 [2-man]
+Q2  6:45  1&10 at 75   Home Dagger complete to X for 11 [cover 4 (quarters)]
+Q2  6:02  1&10 at 86   Home Smash complete to A for 5 [cover 4 (quarters)]
+Q2  5:22  2&5  at 91   Home Mesh complete to X for 9 [cover 3 (zone)]
+Q2  5:22  2&5  at 91   TOUCHDOWN Home, extra point good
+Q2  5:18  1&10 at 27   Away take the kickoff at their 27
+Q2  5:18  1&10 at 27   Away sacked for -9 [cover 4 (quarters)]
+Q2  4:39  2&19 at 18   Away Dive for 4 [cover 4 (quarters)]
+Q2  4:01  3&15 at 22   Away Dagger complete to X for 10 [cover 4 (quarters)]
+Q2  3:19  4&5  at 32   Away punt, Home ball at their 25
+Q2  3:11  1&10 at 25   Home Dagger incomplete (dropped) [cover 2 (zone)]
+Q2  3:07  2&10 at 25   Home Dagger complete to RB for 7 [fire zone]
+Q2  2:27  3&3  at 32   Home Curl-flat complete to B for 19 [palms (2-read)]
+Q2  2:00  1&10 at 51   Two-minute warning
+Q2  2:00  1&10 at 51   Home Dive for 2 [cover 4 (quarters)]
+Q2  1:44  2&8  at 53   Home Mesh complete to X for 5 [cover 3 (zone)]
+Q2  1:26  3&3  at 58   Home Slant-flat complete to B for 5 [palms (2-read)]
+Q2  1:08  1&10 at 63   Home Smash complete to A for 6 [cover 4 (quarters)]
+Q2  0:50  2&4  at 69   Home Smash complete to A for 6 [cover 1 (man)]
+Q2  0:32  1&10 at 75   Home Four verticals complete to A for 25 [cover 2 (zone)]
+Q2  0:32  1&10 at 75   TOUCHDOWN Home, extra point good
+Q2  0:27  1&10 at 32   Away take the kickoff at their 32
+Q2  0:27  1&10 at 32   Away Dagger incomplete (dropped) [cover 4 (quarters)]
+Q2  0:24  2&10 at 32   Away Mesh complete to B for 7 [cover 2 (zone)]
+Q2  0:06  3&3  at 39   Away Curl-flat complete to B for 4 [cover 4 (quarters)]
+Q2  0:06  3&3  at 39   Away FUMBLE, lost
+Q2  0:02  1&10 at 57   Home Smash complete to A for 7 [fire zone]
+Q3 15:00  2&3  at 64   Halftime
 Q3 15:00  1&10 at 24   Home take the kickoff at their 24
-Q3 15:00  1&10 at 24   Home sacked for -8 [cover 1 (man)]
-Q3 14:21  2&18 at 16   Home Dive for 4 [cover 3 (zone)]
-Q3 13:43  3&14 at 20   Home Four verticals complete to X for 35 [cover 3 (zone)]
-Q3 13:03  1&10 at 55   Home Outside zone right for 2 [cover 1 (man)]
-Q3 12:25  2&8  at 57   Home Inside zone right for 3 [tampa 2]
-Q3 11:47  3&5  at 60   Home Curl-flat incomplete (broken up) [cover 4 (quarters)]
-Q3 11:43  4&5  at 60   Home field goal from 57 is GOOD
-Q3 11:38  1&10 at 28   Away take the kickoff at their 28
-Q3 11:38  1&10 at 28   Away Mesh incomplete (dropped) [cover 2 (zone)]
-Q3 11:36  2&10 at 28   Away Outside zone right for -1 [cover 4 (quarters)]
-Q3 10:58  3&11 at 27   Away Smash incomplete (dropped) [cover 3 (zone)]
-Q3 10:55  4&11 at 27   Away punt, Home ball at their 34
-Q3 10:47  1&10 at 34   Home Inside zone left for 3 [cover 1 (man)]
-Q3 10:09  2&7  at 37   Home Dive for 3 [cover 2 (zone)]
-Q3  9:31  3&4  at 40   Home Inside zone right for 3 [cover 3 match]
-Q3  8:53  4&1  at 43   Home punt, Away ball at their 11
-Q3  8:45  1&10 at 11   Away Inside zone right for 10 [cover 3 match]
-Q3  8:05  1&10 at 21   Away Outside zone right for -1 [cover 3 match]
-Q3  7:27  2&11 at 20   Away Dive for 3 [palms (2-read)]
-Q3  6:49  3&8  at 23   Away Four verticals incomplete [cover 1 (man)]
-Q3  6:44  4&8  at 23   Away punt, Home ball at their 35
-Q3  6:36  1&10 at 35   Home Outside zone right for 3 [cover 3 (zone)]
-Q3  5:58  2&7  at 38   Home Inside zone right for 1 [cover 0 (blitz)]
-Q3  5:20  3&6  at 39   Home Curl-flat incomplete (broken up) [cover 4 (quarters)]
-Q3  5:17  4&6  at 39   Home punt, Away ball at their 20
-Q3  5:09  1&10 at 20   Away Outside zone right for -1 [palms (2-read)]
-Q3  4:31  2&11 at 19   Away Dagger incomplete (broken up) [palms (2-read)]
-Q3  4:28  3&11 at 19   Away Mesh complete to B for 4 [cover 1 (man)]
-Q3  3:50  4&7  at 23   Away punt, Home ball at their 33
-Q3  3:42  1&10 at 33   Home Inside zone right for 4 [cover 2 (zone)]
-Q3  3:04  2&6  at 37   Home Mesh complete to X for 6 [cover 3 match]
-Q3  2:24  1&10 at 43   Home Dagger complete to B for 40 [cover 3 (zone)]
-Q3  1:42  1&10 at 83   Home Four verticals incomplete (dropped) [cover 3 match]
-Q3  1:38  2&10 at 83   Home Dagger complete to X for 11 [cover 4 (quarters)]
-Q3  0:56  1&6  at 94   Home Inside zone left for 0 [cover 0 (blitz)]
-Q3  0:18  2&6  at 94   Home Inside zone right for 3 [cover 3 match]
-Q4 15:00  3&3  at 97   End of quarter 3
-Q4 15:00  3&3  at 97   Home Inside zone right for 1 [cover 0 (blitz)]
-Q4 14:22  4&2  at 98   Home field goal from 19 is GOOD
-Q4 14:17  1&10 at 32   Away take the kickoff at their 32
-Q4 14:17  1&10 at 32   Away Mesh complete to B for 5 [cover 2 (zone)]
-Q4 13:38  2&5  at 37   Away Dive for 3 [cover 3 (zone)]
-Q4 13:00  3&2  at 40   Away Smash complete to A for 9 [cover 1 (man)]
-Q4 12:19  1&10 at 49   Away Inside zone right for 3 [cover 4 (quarters)]
-Q4 11:41  2&7  at 52   Away Outside zone left for 0 [cover 4 (quarters)]
-Q4 11:03  3&7  at 52   Away Four verticals incomplete (broken up) [cover 3 (zone)]
-Q4 10:59  4&7  at 52   Away punt, Home ball at their 20
-Q4 10:51  1&10 at 20   Home Smash incomplete (broken up) [tampa 2]
-Q4 10:46  2&10 at 20   Home sacked for -7 [cover 1 (man), robber blitz]
-Q4 10:08  3&17 at 13   Home Dagger complete to Y for 8 [cover 3 (zone)]
-Q4  9:27  4&9  at 21   Home punt, Away ball at their 38
-Q4  9:19  1&10 at 38   Away Mesh complete to X for 18 [cover 0 (blitz)]
-Q4  8:39  1&10 at 56   Away Dagger incomplete (broken up) [cover 3 (zone)]
-Q4  8:35  2&10 at 56   Away Dive for 3 [2-man]
-Q4  7:57  3&7  at 59   Away Inside zone right for 4 [cover 2 (zone)]
-Q4  7:19  4&3  at 63   Away field goal from 54 is GOOD
-Q4  7:14  1&10 at 31   Home take the kickoff at their 31
-Q4  7:14  1&10 at 31   Home Dagger complete to X for 9 [cover 4 (quarters)]
-Q4  6:32  2&1  at 40   Home Dive for 3 [cover 3 (zone)]
-Q4  5:54  1&10 at 43   Home Smash complete to A for 7 [cover 3 (zone)]
-Q4  5:14  2&3  at 50   Home Inside zone right for 4 [cover 4 (quarters)]
-Q4  4:36  1&10 at 54   Home Outside zone left for 1 [cover 3 (zone)]
-Q4  3:55  2&9  at 55   Home Dive for 3 [cover 3 match]
-Q4  3:14  3&6  at 58   Home Slant-flat complete to Y for 2 [cover 4 (quarters)]
-Q4  2:32  4&4  at 60   Home field goal from 57 is GOOD
-Q4  2:27  1&10 at 34   Away take the kickoff at their 34
-Q4  2:27  1&10 at 34   Away Dagger incomplete (broken up) [cover 3 (zone)]
-Q4  2:23  2&10 at 34   Away Four verticals incomplete [cover 1 (man)]
-Q4  2:19  3&10 at 34   Away Four verticals incomplete [cover 4 (quarters)]
-Q4  2:14  4&10 at 34   Away Smash complete to A for 6 [cover 3 (zone)]
-Q4  2:00  5&4  at 40   Two-minute warning
-Q4  2:00  4&4  at 40   Away turnover on downs
-Q4  2:00  1&10 at 60   Home Inside zone right for 8 [cover 2 (zone)]
-Q4  1:57  2&2  at 68   Away timeout
-Q4  1:57  2&2  at 68   Home Outside zone left for 1 [cover 3 (zone)]
-Q4  1:55  3&1  at 69   Away timeout
-Q4  1:55  3&1  at 69   Home Inside zone right for 3 [cover 4 (quarters)]
-Q4  1:53  1&10 at 72   Away timeout
-Q4  1:53  1&10 at 72   Home Smash complete to A for 6 [cover 1 (man)]
-Q4  1:10  2&4  at 78   Home kneel
-Q4  0:29  3&5  at 77   Home kneel
-Q4  0:00  4&6  at 76   Final
+Q3 15:00  1&10 at 24   Home Inside zone left for 4 [cover 4 (quarters)]
+Q3 14:22  2&6  at 28   Home Outside zone left for 9 [cover 1 (man), robber blitz]
+Q3 13:41  1&10 at 37   Home Dagger complete to X for 21 [cover 1 (man)]
+Q3 12:59  1&10 at 58   Home Outside zone right for -1 [palms (2-read)]
+Q3 12:21  2&11 at 57   Home Mesh complete to B for 4 [cover 1 (man)]
+Q3 11:43  3&7  at 61   Home Smash incomplete [tampa 2]
+Q3 11:37  4&7  at 61   Home field goal from 56 is GOOD
+Q3 11:32  1&10 at 25   Away take the kickoff at their 25
+Q3 11:32  1&10 at 25   Away Outside zone right for 3 [cover 3 (zone)]
+Q3 10:54  2&7  at 28   Away Smash complete to RB for 4 [cover 1 (man)]
+Q3 10:14  3&3  at 32   Away Smash complete to Y for 5 [cover 1 (man)]
+Q3  9:33  1&10 at 37   Away Dagger complete to Y for 10 [cover 2 (zone)]
+Q3  8:53  1&10 at 47   Away Four verticals incomplete (broken up) [cover 2 (zone)]
+Q3  8:49  2&10 at 47   Away Outside zone right for 6 [palms (2-read)]
+Q3  8:10  3&4  at 53   Away Mesh complete to X for 7 [cover 3 (zone)]
+Q3  7:29  1&10 at 60   Away Mesh complete to B for 5 [cover 1 (man), robber blitz]
+Q3  6:50  2&5  at 65   Away Slant-flat complete to B for 4 [palms (2-read)]
+Q3  6:10  3&1  at 69   Away Inside zone right for 4 [cover 1 (man), robber blitz]
+Q3  5:32  1&10 at 73   Away Four verticals incomplete (broken up) [cover 4 (quarters)]
+Q3  5:25  2&10 at 73   Away Inside zone left for 4 [cover 2 (zone)]
+Q3  4:47  3&6  at 77   Away sacked for -8 [cover 4 (quarters)]
+Q3  4:09  4&14 at 69   Away field goal from 48 is GOOD
+Q3  4:04  1&10 at 35   Home take the kickoff at their 35
+Q3  4:04  1&10 at 35   Home Outside zone left for 2 [cover 4 (quarters)]
+Q3  3:26  2&8  at 37   Home Smash complete to A for 7 [cover 3 (zone)]
+Q3  2:46  3&1  at 44   Home Inside zone left for 2 [cover 4 (quarters)]
+Q3  2:08  1&10 at 46   Home Smash complete to RB for 3 [cover 1 (man), robber blitz]
+Q3  1:29  2&7  at 49   Home Outside zone right for 12 [cover 3 match]
+Q3  0:51  1&10 at 61   Home Inside zone left for 4 [cover 4 (quarters)]
+Q3  0:13  2&6  at 65   Home Curl-flat complete to RB for 5 [cover 2 (zone)]
+Q4 15:00  3&1  at 70   End of quarter 3
+Q4 15:00  3&1  at 70   Home Inside zone left for 4 [palms (2-read)]
+Q4 14:22  1&10 at 74   Home Dive for 6 [cover 1 (man)]
+Q4 13:43  2&4  at 80   Home Outside zone left for 5 [tampa 2]
+Q4 13:05  1&10 at 85   Home Mesh complete to B for 5 [cover 0 (blitz)]
+Q4 13:05  1&10 at 85   Home FUMBLE, lost
+Q4 13:03  1&10 at 10   Away Outside zone left for 2 [palms (2-read)]
+Q4 12:25  2&8  at 12   Away Dagger incomplete (dropped) [cover 2 (zone)]
+Q4 12:21  3&8  at 12   Away Mesh complete to X for 15 [palms (2-read)]
+Q4 11:41  1&10 at 27   Away Smash incomplete (broken up) [tampa 2]
+Q4 11:36  2&10 at 27   Away sacked for -7 [cover 1 (man), robber blitz]
+Q4 10:58  3&17 at 20   Away Dagger complete to Y for 8 [cover 3 (zone)]
+Q4 10:17  4&9  at 28   Away punt, Home ball at their 31
+Q4 10:09  1&10 at 31   Home Mesh complete to X for 18 [cover 0 (blitz)]
+Q4  9:28  1&10 at 49   Home Dagger incomplete (broken up) [cover 3 (zone)]
+Q4  9:25  2&10 at 49   Home Dive for 4 [2-man]
+Q4  8:46  3&6  at 53   Home Inside zone right for 3 [cover 1 (man), robber blitz]
+Q4  8:08  4&3  at 56   Home punt, Away ball at their 8
+Q4  8:00  1&10 at 8    Away Inside zone right for 7 [cover 3 (zone)]
+Q4  7:21  2&3  at 15   Away Inside zone right for 5 [cover 3 (zone)]
+Q4  6:43  1&10 at 20   Away Dagger incomplete (dropped) [cover 1 (man), robber blitz]
+Q4  6:41  2&10 at 20   Away Mesh complete to X for 9 [cover 4 (quarters)]
+Q4  6:01  3&1  at 29   Away Inside zone left for 4 [cover 4 (quarters)]
+Q4  5:23  1&10 at 33   Away Smash incomplete [palms (2-read)]
+Q4  5:19  2&10 at 33   Away Mesh complete to X for 10 [cover 3 (zone)]
+Q4  4:38  1&10 at 43   Away Dagger incomplete (broken up) [cover 3 (zone)]
+Q4  4:34  2&10 at 43   Away Four verticals incomplete [cover 1 (man)]
+Q4  4:30  3&10 at 43   Away Four verticals incomplete [cover 4 (quarters)]
+Q4  4:25  4&10 at 43   Away Smash complete to A for 6 [cover 3 (zone)]
+Q4  4:07  4&4  at 49   Away turnover on downs
+Q4  4:07  1&10 at 51   Home Inside zone right for 10 [cover 2 (zone)]
+Q4  3:25  1&10 at 61   Home Outside zone left for 1 [cover 3 (zone)]
+Q4  2:44  2&9  at 62   Home Inside zone right for 5 [cover 4 (quarters)]
+Q4  2:42  3&4  at 67   Away timeout
+Q4  2:42  3&4  at 67   Home pass to X INTERCEPTED
+Q4  2:39  1&10 at 33   Away Mesh complete to X for 14 [palms (2-read)]
+Q4  2:21  1&10 at 47   Away Smash complete to A for 7 [cover 3 (zone)]
+Q4  2:03  2&3  at 54   Away Mesh complete to X for 14 [palms (2-read)]
+Q4  1:59  1&10 at 68   Two-minute warning
+Q4  1:59  1&10 at 68   Away sacked for -9 [cover 4 (quarters)]
+Q4  1:42  2&19 at 59   Away Mesh complete to X for 17 [cover 4 (quarters)]
+Q4  1:37  3&2  at 76   Away Curl-flat incomplete (broken up) [cover 3 match]
+Q4  1:32  4&2  at 76   Away Mesh complete to X for 4 [cover 3 (zone)]
+Q4  1:16  1&10 at 80   Away Four verticals complete to RB for 18 [palms (2-read)]
+Q4  0:55  1&2  at 98   Away Curl-flat complete to X for 2 [cover 1 (man)]
+Q4  0:55  1&2  at 98   TOUCHDOWN Away, extra point good
+Q4  0:51  1&10 at 25   Home take the kickoff at their 25
+Q4  0:51  1&10 at 25   Home Mesh complete to X for 13 [palms (2-read)]
+Q4  0:33  1&10 at 38   Home Four verticals complete to RB for 4 [cover 3 match]
+Q4  0:14  2&6  at 42   Home Mesh complete to B for 5 [tampa 2]
+Q4  0:00  3&1  at 47   Final
 
-Final: Home 25, Away 19
+Final: Home 24, Away 27
 
 1 games, even teams (all ratings 75). Per team per game, vs NFL 2024:
 
-points            22.0   OK  (21-24)
-offensive plays   70.0   OFF (60-66, incl. sacks, punts, kicks)
-drives            13.0   OFF (10.5-12)
-rush att          27.0   OK  (25-29)   yds/carry 2.52 OFF (4.2-4.6)
-pass att          30.0   OFF (31-36)   comp 61.7% OFF (62-68)   yds/att 9.97 OFF (6.5-7.5)
-sacks             3.50   OFF (2.2-2.8)
-turnovers         0.00   OFF (1.0-1.5: 0.00 INT, 0.00 lost fumbles)
-first downs       12.0   OFF (18-21)
-3rd down conv    28.6%   OFF (37-41%)
-punts             6.50   OFF (3.4-4.2)
-field goals     3.00 / 3.00 att, 100.0% OFF (84-88%)
-touchdowns        2.00   OFF (2.3-2.8)
+points            25.5   OFF (21-24)
+offensive plays   70.5   OFF (60-66, incl. sacks, punts, kicks)
+drives            10.5   OK  (10.5-12)
+rush att          25.5   OK  (25-29)   yds/carry 4.47 OK  (4.2-4.6)
+pass att          38.5   OFF (31-36)   comp 70.1% OFF (62-68)   yds/att 7.01 OK  (6.5-7.5)
+sacks             2.50   OK  (2.2-2.8)
+turnovers         2.00   OFF (1.0-1.5: 0.50 INT, 1.50 lost fumbles)
+first downs       18.5   OK  (18-21)
+3rd down conv    50.0%   OFF (37-41%)
+punts             2.50   OFF (3.4-4.2)
+field goals     1.50 / 1.50 att, 100.0% OFF (84-88%)
+touchdowns        3.00   OFF (2.3-2.8)
 possession       30.0 min (both teams together should be about 60)
 overtime  0.0% of games, ties  0.0%

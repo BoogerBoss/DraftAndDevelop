@@ -33,7 +33,7 @@ constexpr Scalar kLungeForce = 1600;
 LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
-    r.strength = r.footwork = r.technique = r.balance = r.awareness = r.speed = value;
+    r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
     r.power_moves = r.finesse_moves = r.discipline = value;
     r.weight = weight;
     return r;
@@ -218,8 +218,9 @@ Input RushPair::ai_rusher_input(Vec2 qb)
     // A sharp rusher jumps on a cue even before his planned next move.
     const bool jump_on_cue = (cue_hands || cue_lean) && move_cooldown_ < 20
         && rng01() < Scalar(0.08) * (Scalar(0.5) + unit(rr_.technique));
-    // On a run he reads first (about 0.4 s) and fights to get off the block less often.
-    const bool run_gate = !run_ || (w_.tick() >= 24 && rng01() < Scalar(0.05));
+    // On a run he never uses rush moves: whether he gets off the block is the run-block roll alone
+    // (engage()), so the moves (which drop the hands) would bypass it.
+    const bool run_gate = !run_;
     if (run_gate && engaged() && move_.move == RushMove::None && stagger_ticks_ == 0 && (move_cooldown_ == 0 || jump_on_cue)) {
         Scalar wb = 25, ws = 25, wsp = 25, wl = 25;
         if (style_ == RushStyle::Power) { wb = 45; wl = 35; wsp = 10; ws = 10; }
@@ -242,8 +243,8 @@ Input RushPair::ai_rusher_input(Vec2 qb)
 Input RushPair::blocker_input(Vec2 qb) const
 {
     const Body& b = w_.body(blocker_);
-    // React to where the rusher was `lag` ticks ago (0.1-0.3 s by awareness); on a mirror he's on it.
-    const int lag = active_counter() == Counter::Mirror ? 0 : 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.awareness))));
+    // React to where the rusher was `lag` ticks ago (0.1-0.3 s by anticipation); on a mirror he's on it.
+    const int lag = active_counter() == Counter::Mirror ? 0 : 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
     const int n = static_cast<int>(rusher_trail_.size());
     const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
     const Vec2 to_r = seen - qb;
@@ -257,7 +258,7 @@ Input RushPair::blocker_input(Vec2 qb) const
 Input RushPair::run_block_input(Vec2 carrier) const
 {
     const Body& b = w_.body(blocker_);
-    const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.awareness))));
+    const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
     const int n = static_cast<int>(rusher_trail_.size());
     const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
     // Fit on the side of him the ball is on (his body between the defender and the lane), then
@@ -273,7 +274,7 @@ void RushPair::start_move(RushMove m, int side)
     move_ = {};
     move_.move = m;
     move_.side = side;
-    const Scalar aw = unit(br_.awareness);
+    const Scalar aw = unit(br_.anticipation);
     move_.read_tick = static_cast<int>(std::lround((Scalar(0.34) - Scalar(0.2) * aw) * kTicksPerSecond))
         + static_cast<int>(w_.rng().next_below(4));
     ++moves_;
@@ -447,11 +448,15 @@ void RushPair::engage()
 {
     if (run_ && !run_rolled_) {
         run_rolled_ = true;
-        // Defender's technique and strength against the blocker's: about one in eight gets off a
-        // block at even ratings, between 0.4 and 1.1 s after the snap.
+        // Defender's technique and strength against the blocker's. Some win at the snap and are in
+        // the backfield before the handoff (penetration: the tackle for loss); more get off later,
+        // 0.3-1.0 s after the hands lock.
         const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength));
-        const Scalar p_shed = clamp(Scalar(0.2) + Scalar(0.6) * edge, Scalar(0.02), Scalar(0.6));
-        if (w_.rng().next_unit() < p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 18 + static_cast<int>(w_.rng().next_below(42));
+        const Scalar p_pen = clamp(Scalar(0.22) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
+        const Scalar p_shed = clamp(Scalar(0.20) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        const Scalar roll = w_.rng().next_unit();
+        if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
+        else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
     }
     const Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
     hands_ = LinkParams{};

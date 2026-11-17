@@ -15,7 +15,8 @@ struct LinemanRatings {
     int footwork = 70;      // -> traction, turn rate
     int technique = 70;     // -> pad level, hand fight, countering
     int balance = 70;       // -> base width
-    int awareness = 70;     // -> how fast a blocker reads a move
+    int anticipation = 70;  // -> how fast a blocker reads a move
+    int pursuit = 70;       // -> angles chasing the ball carrier once off his block
     int speed = 70;         // -> top speed
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
@@ -91,7 +92,7 @@ struct MoveState {
 // M4: one blocker (offense, AI) vs one edge rusher (defense, AI or human), with a QB spot
 // `qb_depth` behind the line. Hands lock on contact; rush moves are force patterns layered on
 // the physics (HANDOFF 5.1); the blocker reads and counters them after a reaction time set by
-// awareness, with success set by technique. Everything random draws from the world's RNG.
+// anticipation, with success set by technique. Everything random draws from the world's RNG.
 //
 // Human controls (Input buttons): Primary = bull rush (with Sprint held: long arm),
 // Secondary = swim/rip (stick toward the middle = inside), Tertiary = spin.
@@ -169,7 +170,7 @@ private:
     bool run_rolled_ = false;
     std::uint16_t prev_buttons_ = 0;
     // Where the rusher was over the last half second: the blocker reacts to what he saw a
-    // moment ago (awareness sets how long ago), not to where the rusher is right now.
+    // moment ago (anticipation sets how long ago), not to where the rusher is right now.
     std::array<Vec2, 32> rusher_trail_{};
     int trail_pos_ = 0;
 
