@@ -149,6 +149,9 @@ shadow weight instead of lowering man; tendencies stored by situation.
    pass-off, **simulated pressure** (a lineman who drops).
 7. **Motion and shifts** with defensive answers (lock, bump, spin); motion reveals man vs zone.
 8. **Disguise both directions, rotation types and timing**, banjo / switch, two-high pressure, Cover 6.
+8b. **Live tipped and batted balls (Rob, 2026-11-17):** today a tip or breakup ends the play incomplete. A deflected
+   pass should stay live (ball flight after the touch; anyone may catch it: tipped interceptions, deflections caught
+   by another receiver, balls batted at the line staying in the air). The sim session confirmed none of this exists.
 9. **Third-down realism:** zone drops to sticks depth on 3rd and 5+; screens and draws on 3rd-and-15+ (mostly
    follows from 3 and 4).
 
@@ -156,6 +159,12 @@ shadow weight instead of lowering man; tendencies stored by situation.
 10. Screens, RPOs, zone / power read, option routes, a dozen more pass concepts.
 11. Live special teams: kickoff (frozen until landing, outcomes by landing zone, returner decision), punt
     (protection, gunner vs vise, return modes, fair catch and muffs), FG (snap-to-kick vs block), fakes.
+11b. **Pass-defence contact rules and defensive pass fouls (Rob, 2026-11-17):** continuous jam inside 5 yards
+   (receiver in front, release when level, no contact in the back, no re-contact); no initiated contact beyond 5
+   yards while the QB is in the pocket (illegal contact, holding: 5 yards + first down); restrictions end on a
+   handoff / throw / fumble / tackle (illegal contact also when the QB leaves the pocket); DPI and OPI with their
+   windows, ending when the ball is touched; offensive PI on rubs. Comes with "penalties beyond holding". Today the
+   sim has one jam at the line and no defensive penalties (sim session, 2026-11-17).
 12. Tempo and the substitution lock, six-OL sets, shadow coverage, timeouts / spikes / kneels, prevent.
 13. Game-plan and self-scouting AI: belief counts per situation that decay, call tilts capped at ×0.5–2.0 with a
     variety floor, changes only at series and halftime; flag any matchup above +0.3 EPA over 500+ snaps as an
