@@ -78,6 +78,34 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   Example: West Coast 17 after 5 years, then 10 years elsewhere → 17 after year 1, about 14 by year 4, about 11
   by year 10, floor 8.5; back on a West Coast team he returns to 17 in about 3 seasons.
 
+#### A3. Personnel packages, variants, matching and plays across personnel (Rob, 2026-11-17)
+- **Personnel matching table — core system.** For each situation (offensive personnel on the field, down,
+  distance, field zone, score / clock) it gives the defence's **package family** mix (base 4-3 / 3-4, nickel, big
+  nickel, dime, dollar, goal line), set by the defensive play-caller's scheme and dials ("match big with big" vs
+  "small ball", dime lean). Starting numbers from real data: 5+ DBs on about 96 % of snaps vs 11 personnel; about
+  60 / 40 base vs sub against 12 and 21; dime about 43 % on 3rd-and-7 to 10
+  ([research](../research/football-philosophy/10-deep-formations-alignment.md) §8). The offence sees which
+  defensive personnel ran on before the snap and can hunt mismatches; under tempo with no substitution the defence
+  is locked in its package.
+- **Package variants (presets).** A package is a personnel group plus who fills each slot. A **variant** keeps the
+  shape but changes the player type in a slot: e.g. nickel with 2 corners and 3 safeties (big nickel), 12
+  personnel with the flex TE on the boundary, a joker hybrid. Players out of their usual role play at their **role
+  grade** for that slot (Topic 2 proficiency per role), so variants have real costs and benefits.
+  - **Coaches bring presets:** play-callers carry signature variants as part of their philosophy (shown once
+    scouted); a new play-caller brings his.
+  - **The user can make, name and edit presets** for his team; they appear in the depth chart like any package.
+  - The matching table picks the package family; the play-caller's (or the user's) preset decides the variant.
+- **Plays across personnel.** A play = **concept + formation + allowed personnel**:
+  - Pass concepts assign routes **by alignment** (#1 / #2 / #3 from the outside on each side, plus the backs),
+    not by position, so the same concept runs from 11, 12, 21 etc. with whoever lines up in each spot.
+  - **Role tweaks** adjust a route by who runs it (e.g. a TE's seam bends at 12 yd; RB routes from the backfield).
+  - **Some plays are tied to personnel** (fullback lead, inline-TE runs, Y-option for a TE / big slot).
+  - Running the same play from different personnel is a tactic (harder to read, creates mismatches), and it
+    multiplies a playbook without designing every play per grouping.
+- **Packages to add** (research): offence 21, 13, 10 / empty, jumbo (6 OL); defence base 3-4, big nickel,
+  dollar / dime-plus.
+
+### B. Practice and training
 ### B. Practice and training
 | # | Item | Decision |
 |---|---|---|
