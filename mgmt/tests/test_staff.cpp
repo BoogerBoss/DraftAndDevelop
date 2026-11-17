@@ -37,7 +37,7 @@ const Fx& fx()
 double board_error(const std::vector<BoardEntry>& board, const LeagueState& st, const PlayerDefs& pd)
 {
     std::vector<std::pair<double, std::string>> truth;
-    for (const Player* p : st.draft_class()) truth.push_back({0.6 * p->overall + 0.4 * p->potential(pd), p->id});
+    for (const Player* p : st.draft_class()) truth.push_back({draft_value(pd, p->group, p->overall, p->potential(pd)), p->id});
     std::sort(truth.begin(), truth.end(), std::greater<>());
     std::map<std::string, int> tr;
     for (std::size_t i = 0; i < truth.size(); ++i) tr[truth[i].second] = static_cast<int>(i) + 1;

@@ -7,10 +7,14 @@
   const { h } = UI;
   const PAL = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `var(--c${i})`);
   const GROUP_ORDER = ["QB", "RB", "FB", "WR", "TE", "OL", "DL", "Edge", "LB", "CB", "S", "ST"];
-  // Letter scale used only to compare a scout's letter with the true value (mirror of the generator's
-  // mapping: F below 40, then one step per 5 points). TODO for the C++ run: export it in the contract.
-  const LETTERS = ["F", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"];
-  const letterIndex = (v) => (v < 40 ? 0 : Math.min(LETTERS.length - 1, Math.floor((v - 40) / 5) + 1));
+  // Letter scale used to compare a scout's letter with the true value. Read from the export
+  // (players.json -> letterScale: a value at or above "min" gets the grade); the constant is only a
+  // fallback for older sample files.
+  const DEFAULT_SCALE = [["F", 0], ["D-", 40], ["D", 45], ["D+", 50], ["C-", 55], ["C", 60], ["C+", 65], ["B-", 70], ["B", 75], ["B+", 80], ["A-", 85], ["A", 90], ["A+", 95]];
+  const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.letterScale.map((x) => [x.grade, x.min]) : DEFAULT_SCALE);
+  const letterPos = (grade) => scale().findIndex(([g]) => g === grade);
+  const letterIndex = (v) => { let i = 0; scale().forEach(([, min], k) => { if (v >= min) i = k; }); return i; };
+  const letterName = (v) => scale()[letterIndex(v)][0];
 
   const players = () => (DATA.players ? DATA.players.players : []);
   const teamIds = () => DATA.league.teams.map((t) => t.id);
@@ -103,7 +107,8 @@
     const b2b = [];
     for (const t of ids) {
       const list = byTeam.get(t);
-      for (let i = 1; i < list.length; i++) if (list[i].transatlantic && list[i - 1].transatlantic) b2b.push({ team: t, weeks: [list[i - 1].week, list[i].week] });
+      const trip = (g) => g.transatlantic && g.away === t; // hosting is not a trip
+      for (let i = 1; i < list.length; i++) if (trip(list[i]) && trip(list[i - 1])) b2b.push({ team: t, weeks: [list[i - 1].week, list[i].week] });
     }
     const byes = S.byes || {};
     const hasByes = Object.keys(byes).length > 0;
@@ -150,7 +155,7 @@
     view.append(wide("Season grid — rows are teams, columns are weeks",
       h("div", { class: "controls" }, control("Show", select(opts, filt, (v) => go("schedule/" + v)))),
       h("div", { class: "tablewrap" }, Charts.heatGrid(rows.map((t) => t.fullName), weeks.map(String), cell, { labelW: 170, cellW: 44 })),
-      Charts.legend([{ label: "home", color: "var(--c1)" }, { label: "away (@)", color: "var(--grid)" }, { label: "transatlantic trip", color: "var(--c2)" }, { label: "bye", color: "var(--unknown)" }, { label: "red outline = back-to-back transatlantic", color: "var(--bad)" }])));
+      Charts.legend([{ label: "home", color: "var(--c1)" }, { label: "away (@)", color: "var(--grid)" }, { label: "transatlantic game", color: "var(--c2)" }, { label: "bye", color: "var(--unknown)" }, { label: "red outline = back-to-back transatlantic away trips", color: "var(--bad)" }])));
   };
 
   // ================================================================== Season
@@ -272,7 +277,7 @@
 
   VIEWS.player = (view, args) => {
     if (!need(view, "players")) return;
-    const p = DATA.idx.player.get(args[0]) || players().filter((x) => x.status === "roster").sort((a, b) => b.overall - a.overall)[0];
+    const p = DATA.idx.player.get(args[0]) || players().filter((x) => x.status === "roster" && x.group !== "ST").sort((a, b) => b.overall - a.overall)[0];
     intro(view, "Player", "The full true player model. Does it read like a real player?");
     view.append(h("div", { class: "controls" }, control("Player", playerPicker(p.id))));
     const P = DATA.players;
@@ -310,7 +315,7 @@
     if (!need(view, "players", "boards")) return;
     intro(view, "Draft", "Is the class spread sensible, and where do the public board and a director's board disagree?");
     const cls = players().filter((p) => p.status === "draft_prospect");
-    const intl = cls.filter((p) => p.country !== "USA" && p.country !== "Canada");
+    const intl = cls.filter((p) => p.country !== "USA"); // design N2: Canada, Mexico, Europe, ... all count
     const grid = h("div", { class: "grid charts" });
     view.append(grid);
     const meanTop = (n) => { const s = cls.map((p) => p.overall).sort((a, b) => b - a).slice(0, n); return (s.reduce((a, b) => a + b, 0) / s.length).toFixed(1); };
@@ -366,7 +371,7 @@
       const r = rows.get(e.scoutId) || { scoutId: e.scoutId, players: 0, judged: 0, miss: 0, width: 0, bands: 0 };
       r.players++;
       for (const [k, b] of Object.entries(e.bands || {})) { r.judged++; r.bands++; r.width += b[1] - b[0]; if (p.ratings[k] < b[0] || p.ratings[k] > b[1]) r.miss++; }
-      for (const [k, l] of Object.entries(e.letters || {})) { r.judged++; if (Math.abs(LETTERS.indexOf(l.grade) - letterIndex(p.ratings[k])) > 1) r.miss++; }
+      for (const [k, l] of Object.entries(e.letters || {})) { r.judged++; if (Math.abs(letterPos(l.grade) - letterIndex(p.ratings[k])) > 1) r.miss++; }
       rows.set(e.scoutId, r);
     }
     return [...rows.values()].filter((r) => r.judged);
@@ -420,13 +425,13 @@
     const fogGrid = h("div", { class: "grid charts" });
     if (e.letters) {
       let within = 0, total = 0;
-      for (const [k, l] of Object.entries(e.letters)) { total++; if (Math.abs(LETTERS.indexOf(l.grade) - letterIndex(p.ratings[k])) <= 1) within++; }
+      for (const [k, l] of Object.entries(e.letters)) { total++; if (Math.abs(letterPos(l.grade) - letterIndex(p.ratings[k])) <= 1) within++; }
       view.append(h("h3", null, `Letter grades — ${Object.keys(e.letters).length} of ${DATA.players.ratingDefs.filter((x) => !x.derived).length} ratings graded; ${total ? pct(within / total) : "—"} within one step of the truth`));
       for (const g of Object.values(groups)) {
         fogGrid.append(card(g.label, h("table", { class: "data" }, h("thead", null, h("tr", null, h("th", null, "Rating"), h("th", null, "Team's letter"), h("th", { class: "num" }, "True"), h("th", null, "True letter"), h("th", { class: "num" }, "Steps off"))),
           h("tbody", null, g.defs.map((d) => {
-            const l = e.letters[d.key], tv = p.ratings[d.key], off = l ? Math.abs(LETTERS.indexOf(l.grade) - letterIndex(tv)) : null;
-            return h("tr", null, h("td", null, d.label), h("td", null, l ? chip(l.grade, l.confidence) : chip("?", null)), h("td", { class: "num" }, tv), h("td", null, LETTERS[letterIndex(tv)]),
+            const l = e.letters[d.key], tv = p.ratings[d.key], off = l ? Math.abs(letterPos(l.grade) - letterIndex(tv)) : null;
+            return h("tr", null, h("td", null, d.label), h("td", null, l ? chip(l.grade, l.confidence) : chip("?", null)), h("td", { class: "num" }, tv), h("td", null, letterName(tv)),
               h("td", { class: "num" + (off != null && off > 1 ? " hi-bad" : "") }, off ?? ""));
           })))));
       }
@@ -472,7 +477,7 @@
       control("Focus", select(cats.map((c) => ({ value: c, label: c })), focus, (v) => go(`development/${by}/${metric}/${v}`)))));
     const ageStats = (list) => {
       const m = new Map();
-      for (const t of list) for (const y of t.years) { if (!m.has(y.age)) m.set(y.age, []); m.get(y.age).push(y[metric]); }
+      for (const t of list) for (const y of t.years) { if (y[metric] == null) continue; if (!m.has(y.age)) m.set(y.age, []); m.get(y.age).push(y[metric]); }
       return [...m.entries()].filter(([, v]) => v.length >= 3).sort((a, b) => a[0] - b[0]);
     };
     const grid = h("div", { class: "grid charts" });
@@ -482,7 +487,7 @@
     const st = ageStats(tracked.filter((t) => keyOf(t) === focus));
     grid.append(card(`${focus}: median ${metric} with 10th–90th percentile band (n = ${tracked.filter((t) => keyOf(t) === focus).length})`,
       Charts.line([{ name: focus, points: st.map(([a, v]) => [a, median(v)]), band: st.map(([a, v]) => [a, quantile(v, 0.1), quantile(v, 0.9)]), color: "var(--c1)", width: 2.5, dots: true }], { xLabel: "age", yLabel: metric, width: 600 })));
-    const areas = ["physical", "technical", "mental"].map((a, i) => { const m = new Map(); for (const t of tracked.filter((x) => keyOf(x) === focus)) for (const y of t.years) { if (!m.has(y.age)) m.set(y.age, []); m.get(y.age).push(y[a]); } return { name: a, points: [...m.entries()].filter(([, v]) => v.length >= 3).sort((x, y) => x[0] - y[0]).map(([age, v]) => [age, median(v)]), color: PAL[i] }; });
+    const areas = ["physical", "technical", "mental"].map((a, i) => { const m = new Map(); for (const t of tracked.filter((x) => keyOf(x) === focus)) for (const y of t.years) { if (y[a] == null) continue; if (!m.has(y.age)) m.set(y.age, []); m.get(y.age).push(y[a]); } return { name: a, points: [...m.entries()].filter(([, v]) => v.length >= 3).sort((x, y) => x[0] - y[0]).map(([age, v]) => [age, median(v)]), color: PAL[i] }; });
     grid.append(card(`${focus}: the three areas — physical should turn first`, Charts.line(areas, { xLabel: "age", yLabel: "area median", width: 600 }), Charts.legend(areas.map((s) => ({ label: s.name, color: s.color })))));
     const g = D.tracked.find((t) => t.guardrail);
     if (g) {
@@ -494,11 +499,12 @@
     view.append(wide("Stat-sanity checks", UI.table([
       { label: "Check", get: (s) => s.check }, { label: "Value", get: (s) => s.value, num: true },
       { label: "Allowed", get: (s) => `${s.min} – ${s.max}` }, { label: "Result", get: (s) => (s.pass ? 1 : 0), fmt: (_, s) => badge(s.pass) }], D.sanity)));
-    const change = tracked.map((t) => ({ t, d: t.years[t.years.length - 1][metric] - t.years[0][metric] }));
+    const lastYear = (t) => t.years.filter((y) => y[metric] != null).slice(-1)[0];
+    const change = tracked.filter((t) => t.years[0][metric] != null && lastYear(t)).map((t) => ({ t, d: lastYear(t)[metric] - t.years[0][metric] }));
     const top = (list) => UI.table([
       { label: "Player", get: (x) => x.t.name, fmt: (_, x) => (DATA.idx.player.has(x.t.playerId) ? h("a", { href: "#player/" + x.t.playerId }, x.t.name) : x.t.name) },
       { label: "Group", get: (x) => x.t.group }, { label: "Dev. archetype", get: (x) => x.t.developmentArchetype },
-      { label: "Start", get: (x) => x.t.years[0][metric], num: true }, { label: "End", get: (x) => x.t.years[x.t.years.length - 1][metric], num: true },
+      { label: "Start", get: (x) => x.t.years[0][metric], num: true }, { label: "End", get: (x) => lastYear(x.t)[metric], num: true },
       { label: "Change", get: (x) => x.d, num: true, fmt: (v) => (v > 0 ? "+" : "") + v.toFixed(1) }], list);
     const g2 = h("div", { class: "grid" });
     view.append(g2);

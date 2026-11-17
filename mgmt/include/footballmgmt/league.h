@@ -64,6 +64,7 @@ struct ScheduleSettings {
     bool noBackToBackTransatlantic = true;
     bool byeAfterTransatlantic = false;
     int maxConsecutiveAway = 3;
+    bool avoidBackToBackRematch = true;
     int searchIterations = 400000;
     int searchRestarts = 20;
 };

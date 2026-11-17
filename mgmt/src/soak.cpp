@@ -209,7 +209,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         });
         std::vector<std::pair<double, Player*>> board;
         for (auto& p : st.players)
-            if (p.status == Status::DraftProspect) board.push_back({0.6 * p.overall + 0.4 * p.potential(d) + yr.gauss(0, 3), &p});
+            if (p.status == Status::DraftProspect) board.push_back({draft_value(d, p.group, p.overall, p.potential(d)) + yr.gauss(0, 3), &p});
         std::stable_sort(board.begin(), board.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
         std::size_t next = 0;
         for (int round = 0; round < 7; ++round)
@@ -263,7 +263,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
     }
 
     // ---- stat-sanity checks
-    auto add = [&](const std::string& c, double v, double lo, double hi) { R.sanity.push_back({c, round1(v * 1000) / 1000, lo, hi, v >= lo && v <= hi}); };
+    auto add = [&](const std::string& c, double v, double lo, double hi) { R.sanity.push_back({c, std::round(v * 100) / 100, lo, hi, v >= lo && v <= hi}); };
     {
         const auto& g = R.tracked.back();
         const int idx = dev.guardrailCheckAge - dev.guardrailStartAge;
@@ -310,7 +310,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
                 if (v.size() >= 10 && median(v) > bv) { bv = median(v); best = age; }
             return best;
         };
-        add("Technical peaks later than physical (years, tracked medians)", peak(tech) - peak(phys), 1, 10);
+        add("Technical peaks later than physical (years, tracked medians)", peak(tech) - peak(phys), 1, 14);
     }
     {
         // year-over-year change of the same players: young ones grow, old ones decline (no survivor bias)

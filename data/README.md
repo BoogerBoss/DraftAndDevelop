@@ -20,7 +20,13 @@ lists **every** problem it finds (file, field, what's wrong).
 | `league/schedule.json` | Schedule formula (pro rotation) and schedule rules (byes, transatlantic) |
 | `league/tiebreakers.json` | Tiebreaker chains (division, wild card) and their plain-English names |
 | `league/calendar.json` | The year's phases, which ones need a decision, and in-season events |
-| `players/*.json` | Rating definitions, roles and their weights, archetypes, groups and default ages, development archetypes, prospect types, personality archetypes, preferences, generator settings, development settings |
-| `players/names/*.json` | First / last names, hometowns, colleges, blocklist of real players' names |
-| `staff/*.json` | The 24 staff ratings, the role → ratings map (P9b), staff generator settings |
-| `fog/*.json` | Scouting and fog settings: letter scale, verdict words, reveal rates, potential-band minimum widths, scout biases, note rules |
+| `league/placeholder-results.json` | How placeholder game scores are drawn until the 11v11 sim plays games |
+| `players/ratings.json` | The 77 ratings (+ juke / pass block / run block composites), 11 hidden ratings, 15 tendencies, 9 personality traits, which ratings proficiency scales |
+| `players/positions.json` | 12 position groups: roles, rating weights per role, archetypes, the 6 ages, body and physical profiles, draft value by position, proficiency floors |
+| `players/personality.json`, `preferences.json` | Personality archetypes (recipes + labels) and player preferences |
+| `players/development-archetypes.json`, `prospect-types.json` | Where growth goes; the 18 hidden prospect types (generation recipes) |
+| `players/generator.json` | Roster shape, depth talent, ages, rating generation, draft-class curve and guardrails, college choice |
+| `players/development.json` | Yearly growth / decline, injury losses, retirement, the early-decline guardrail |
+| `players/names/*.json` | First / last names (+ international pools), hometowns, colleges, blocklist of real players' names |
+| `staff/staff.json` | The 24 staff ratings, the role → ratings map (P9b), team staff, staff generator, scout grades, scouting workload |
+| `fog/fog.json` | Scouting and fog: letter scale, error / band / reveal / confidence numbers, verdict words, potential-band minimum widths, starting knowledge, scout biases, notes, trends |

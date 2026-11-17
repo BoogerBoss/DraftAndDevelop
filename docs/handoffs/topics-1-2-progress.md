@@ -1,5 +1,75 @@
 # Topics 1–2 implementation — progress log
 
+## ▶ Summary (finished 2026-11-16 — all 14 milestones done)
+
+**What works.** A headless C++ management library (`mgmt/`, no Unreal) and a report tool
+(`tools/league/league.exe`). One seed builds a whole league: the default 32 teams (or the 8-team stage-4
+league) with 53-man rosters + practice squads (2,488 players), staff (head coach, 3 coordinators, GM,
+director of player personnel, 2 college scouts, a pro scout per team), the next draft class (280
+prospects), a full season on a rotation-formula schedule with placeholder results, pro tiebreakers and
+the 12-team bracket, every team's scouting knowledge (the fog), the public and directors' boards, and a
+10-season development soak with 11 stat-sanity checks. Everything structural is data in `data/`.
+Same seed → byte-identical output. 80 doctest cases + 6 CTest report checks pass; the sim's own tests
+are untouched and pass.
+
+**How to run it** (from the repo root — this worktree now, the main tree once merged):
+```
+cmake -S . -B build/all -G "Visual Studio 17 2022" -A x64
+cmake --build build/all --config Release --target footballmgmt_tests league
+build\all\mgmt\Release\footballmgmt_tests.exe
+build\all\tools\league\Release\league.exe --out docs\reports --seed 2027
+build\all\tools\league\Release\league.exe --out docs\reports-8 --seed 2027 --teams 8
+ctest --test-dir build\all\tools\league -C Release
+py tools\league\viewer\check_viewer.py docs\reports\index.html --shots docs\reports\screenshots
+```
+Options: `--seed N`, `--config default-32|stage4-8` (or `--teams 32|8`), `--fog-teams N` (teams with
+full per-rating fog, default 3), `--no-viewer`, `--soak-seasons N`. A run takes about 2.5 s.
+
+**How to look at the viewer.** Run the command above, then **double-click `docs/reports/index.html`**
+(no server, no internet, works offline). **Start with the Fog tab**: pick a team marked "full detail"
+(New York, Carolina or St. Louis) and a prospect — dots are the truth, bars and letters are what that
+team believes, and the scout-accuracy table at the bottom shows better scouts reading truer. Then
+Draft (class spread, public vs director's board), Development (curves, the 99-acceleration guardrail,
+stat-sanity table), Season, Schedule, League, Team, Player, Staff.
+
+**What's in `docs/reports/`.** `README.md` (index of files), `index.html` (the viewer),
+`league.md`, `rules.md` (Classic pro vs Modern pro), `season.md` + `standings.csv` + `schedule.csv`,
+`teams/<ID>.md` (32 team pages: staff + roster with true ratings), `staff.md`, `draft-class.md` +
+`draft-class.csv` (the truth), `draft-scouting.md` (what teams believe, boards, scout accuracy),
+`development.md` (the soak), `json/` (the export; contract `json/SCHEMA.md`) and `screenshots/`
+(one per tab). Only the Markdown / CSV reports and `index.html` are committed — the JSON and screenshots
+would push the total past ~20 MB, and the viewer already embeds the JSON (regenerate with the command).
+
+**Review these 10 inferences first** (full list: [topics-1-2-inferences.md](topics-1-2-inferences.md)):
+1. #24 — "No back-to-back transatlantic trips" = a team's own **away** trips; hosting doesn't count.
+2. #25 — The schedule planner gives a **whole division the same bye week**.
+3. #19 — The stage-4 league: NY, BOS / PIT, CLE / CHI, DET / LA, BAY, 14 games, 4-team playoff.
+4. #5 — What Classic pro and Modern pro contain (kickoffs, OT, touchbacks, preseason length…).
+5. #93 — Draft value by position (kickers −14, fullbacks −8, QBs +3): added after kickers topped boards.
+6. #62–63 — The development maths; potential acts as a ceiling (practice then only slows decline).
+7. #67 — Soak stand-ins for Topic 3 (placeholder draft, roster rebuilds) — and the mean-age gap below.
+8. #51 — All 11 personality archetypes as data, plus a neutral "Steady" label.
+9. #46 — DL roles split into LDE / RDE (design table says "DE").
+10. #81 / #86 — v1 staff per team includes a director of player personnel; practice reports come from
+    coordinators (no position coaches in v1).
+
+**Known gaps.**
+- The soak's league **mean age settles near 28.4** (real pro leagues ~26.5): roster turnover uses
+  placeholder logic until contracts and free agency (Topic 3) exist. The sanity check allows ≤ 28.5.
+- Name / college lists are a first cut (256 + 384 names, 100 + 40 colleges vs the design's ~2,000 /
+  ~5,000 and ~130 + ~80); the **real-name checks** (colleges, a full blocklist of current pro players)
+  still need a web sweep.
+- Not modelled yet: weekly in-season development, injuries during seasons (the regression hook exists),
+  combine / pro-day measurement variance (F2), interviews (F8), separate flags (F10 — they appear as
+  notes), scouts' special traits, the potential band loosening with pro snaps (age only), medical staff
+  (medical notes use a fixed skill), mentors and personality drift (later by design).
+- Placeholder game results everywhere (no 11v11 sim yet); the JSON export (14.5 MB) is near the ~15 MB
+  budget — players.json is half of it.
+- Sim-side needs are written up in [sim-integration-notes.md](sim-integration-notes.md) (Rules and the
+  ratings mapping); nothing under `sim/` or `unreal/` was changed.
+
+---
+
 _Branch `mgmt/topics-1-2`, worktree `E:\football\.claude\worktrees\topics-1-2`. Brief:
 [topics-1-2-implementation.md](topics-1-2-implementation.md). Inferences:
 [topics-1-2-inferences.md](topics-1-2-inferences.md)._
@@ -159,3 +229,16 @@ downloads doctest and raylib itself.)
 - Tests: 80 doctest cases + 6 CTest checks, all pass.
 - Next: MG14 viewer on real data (letter scale from the export, schedule rule fix, retired years,
   Canada as international), check_viewer on both configs, screenshots, commit the default reports.
+
+### MG14 — Report viewer on real data ✅
+- Viewer fixes found on real data (`views.js`, `viewer.js`): letter scale read from the export
+  (`players.json` → `letterScale`), schedule check counts only a team's own transatlantic away trips,
+  Canada counts as international, retired soak years skipped, Chart-kit strength scale, default player
+  card skips specialists.
+- Model fixes found through the viewer: positional draft value (kickers no longer top boards), soft
+  no-rematch schedule rule (0 back-to-back rematches), sanity values rounded, peak-order range widened.
+- `check_viewer.py`: every tab renders `data-ok="1"` in headless Edge for both configurations (CTest);
+  screenshots in `docs/reports/screenshots/` (not committed, see summary).
+- Default-seed reports committed: Markdown / CSV + `index.html`; `docs/reports/.gitignore` keeps the
+  JSON and screenshots out (size rule).
+- Tests: 80 doctest cases, 6 CTest checks, all pass; full tree builds; sim tests untouched and green.

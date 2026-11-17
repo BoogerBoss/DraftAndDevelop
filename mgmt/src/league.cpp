@@ -283,6 +283,7 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         S.noBackToBackTransatlantic = get_bool(s, "noBackToBackTransatlantic", p, true);
         S.byeAfterTransatlantic = get_bool(s, "byeAfterTransatlantic", p, false);
         S.maxConsecutiveAway = get_int(s, "maxConsecutiveAway", p, 3);
+        S.avoidBackToBackRematch = s.value("avoidBackToBackRematch", true);
         S.searchIterations = get_int(s, "searchIterations", p, 400000);
         S.searchRestarts = get_int(s, "searchRestarts", p, 20);
         if (S.byesPerTeam < 0 || S.byesPerTeam > 4) p.add("schedule.byesPerTeam must be 0–4");

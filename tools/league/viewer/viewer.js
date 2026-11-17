@@ -191,9 +191,11 @@ VIEWS.charts = (view) => {
 
   // bar: team strength
   if (DATA.season) {
+    // The real export's strength is "mean starter overall - 75"; the sample's is the top-22 average.
+    const offset = DATA.league.meta.sample ? 0 : 75;
     const items = Object.entries(DATA.season.teamStrength).sort((a, b) => b[1] - a[1]).slice(0, 12)
-      .map(([id, v]) => ({ label: UI.teamName(id), value: v, color: UI.divisionColour(DATA.idx.team.get(id).divisionId) }));
-    grid.append(UI.card("bar — strongest 12 teams (placeholder strength)", Charts.bar(items, { min: 60, xLabel: "average overall of top 22 players" })));
+      .map(([id, v]) => ({ label: UI.teamName(id), value: Math.round((v + offset) * 10) / 10, color: UI.divisionColour(DATA.idx.team.get(id).divisionId) }));
+    grid.append(UI.card("bar — strongest 12 teams", Charts.bar(items, { min: 60, xLabel: "mean overall of the starters" })));
   }
 
   // histogram: draft class overall
@@ -208,7 +210,7 @@ VIEWS.charts = (view) => {
     const D = DATA.development;
     const sample = D.tracked.filter((t) => !t.guardrail).slice(0, 8);
     const palette = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)", "var(--c7)", "var(--c8)"];
-    const series = sample.map((t, i) => ({ name: `${t.name} (${t.group}, ${t.developmentArchetype})`, points: t.years.map((y) => [y.age, y.overall]), color: palette[i], dots: true }));
+    const series = sample.map((t, i) => ({ name: `${t.name} (${t.group}, ${t.developmentArchetype})`, points: t.years.filter((y) => y.overall != null).map((y) => [y.age, y.overall]), color: palette[i], dots: true }));
     grid.append(UI.card("line — 8 players' overall by age (10-season soak)", Charts.line(series, { xLabel: "age", yLabel: "overall" })));
     const g = D.tracked.find((t) => t.guardrail);
     if (g) grid.append(UI.card("line — early-decline guardrail (99-acceleration rookie)",
@@ -248,7 +250,7 @@ VIEWS.charts = (view) => {
     };
     grid.append(h("section", { class: "card", style: "grid-column: 1 / -1" }, h("h3", null, `heatGrid — ${div.name} division schedule`),
       h("div", { class: "tablewrap" }, Charts.heatGrid(div.teams.map(UI.teamName), weeks.map(String), cell, { labelW: 130, cellW: 40 })),
-      Charts.legend([{ label: "home", color: "var(--c1)" }, { label: "away", color: "var(--grid)" }, { label: "transatlantic trip", color: "var(--c2)" }, { label: "bye", color: "var(--unknown)" }])));
+      Charts.legend([{ label: "home", color: "var(--c1)" }, { label: "away", color: "var(--grid)" }, { label: "transatlantic game", color: "var(--c2)" }, { label: "bye", color: "var(--unknown)" }])));
   }
 };
 

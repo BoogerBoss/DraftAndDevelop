@@ -202,6 +202,7 @@ public:
         noB2B_ = s.noBackToBackTransatlantic;
         byeAfterTA_ = s.byeAfterTransatlantic;
         maxAway_ = s.maxConsecutiveAway;
+        avoidRematch_ = s.avoidBackToBackRematch;
         ta_.resize(G_.size());
         teamGames_.assign(static_cast<std::size_t>(n_), {});
         for (std::size_t g = 0; g < G_.size(); ++g) {
@@ -383,17 +384,22 @@ public:
     // not rise (sideways moves let it drift across plateaus).
     void repair(Rng& rng, int iterations, long long& itersUsed)
     {
-        long long cur = total_cost();
-        for (int it = 0; it < iterations && total_cost(true) > 0; ++it) {
+        long long cur = total_cost(), curHard = total_cost(true);
+        int softBudget = iterations / 4; // extra effort on soft rules once every hard rule is met
+        for (int it = 0; it < iterations && cur > 0; ++it) {
+            if (curHard == 0 && --softBudget < 0) break;
             itersUsed++;
             const int x = rng.below(W_);
             int y = rng.below(W_ - 1);
             if (y >= x) ++y;
+            auto accept = [&] {
+                const long long now = total_cost(), nowHard = total_cost(true);
+                if (now <= cur && nowHard <= curHard) { cur = now; curHard = nowHard; return true; }
+                return false;
+            };
             if (rng.chance(0.35)) {
                 swap_weeks(x, y);
-                const long long now = total_cost();
-                if (now <= cur) cur = now;
-                else swap_weeks(x, y);
+                if (!accept()) swap_weeks(x, y);
             } else {
                 // a game in week x, preferably of a team with a problem
                 std::vector<int> cand;
@@ -403,9 +409,7 @@ public:
                 const int g = rng.pick(cand);
                 const std::vector<int> chain = kempe_chain(g, x, y);
                 swap_chain(chain, x, y);
-                const long long now = total_cost();
-                if (now <= cur) cur = now;
-                else swap_chain(chain, x, y);
+                if (!accept()) swap_chain(chain, x, y);
             }
         }
         for (int t = 0; t < n_; ++t) teamCost_[static_cast<std::size_t>(t)] = team_cost(t);
@@ -485,6 +489,18 @@ private:
             } else {
                 awayRun = 0;
             }
+        }
+        if (!hardOnly && avoidRematch_) {
+            // soft: the same opponent two weeks running (division rematches) is avoided where possible
+            std::vector<int> opp(static_cast<std::size_t>(W_), -1);
+            for (int g : teamGames_[static_cast<std::size_t>(t)]) {
+                const int w = week_[static_cast<std::size_t>(g)];
+                if (w < 0) continue;
+                const auto& p = G_[static_cast<std::size_t>(g)];
+                opp[static_cast<std::size_t>(w)] = p.home == t ? p.away : p.home;
+            }
+            for (int w = 0; w + 1 < W_; ++w)
+                if (opp[static_cast<std::size_t>(w)] >= 0 && opp[static_cast<std::size_t>(w)] == opp[static_cast<std::size_t>(w + 1)]) cost += 2;
         }
         if (byeAfterTA_) {
             // Optional rule: a team that makes transatlantic trips gets its bye right after one of them.
@@ -579,7 +595,7 @@ private:
     const std::vector<Pairing>& G_;
     int n_, W_;
     int wf_ = 0, wl_ = 0, maxByes_ = 0, maxAway_ = 3;
-    bool noB2B_ = true, byeAfterTA_ = false;
+    bool noB2B_ = true, byeAfterTA_ = false, avoidRematch_ = true;
     std::vector<char> ta_;
     std::vector<std::vector<int>> teamGames_;
     std::vector<int> week_, cnt_, away_, taAway_, empty_, tabu_;

@@ -174,6 +174,7 @@ PlayerDefs load_player_defs(const DataDir& dir)
             g.id = it.key();
             const Json& x = it.value();
             g.label = get_str(x, "label", p);
+            g.draftValueShift = x.value("draftValueShift", 0.0);
             for (const auto& r : x.at("roles")) g.roles.push_back(r.get<std::string>());
             for (const auto& r : x.value("extraRoles", Json::array())) g.extraRoles.push_back(r.get<std::string>());
             g.defaultPeak = x.at("defaultAges").value("peak", 27);
@@ -463,6 +464,11 @@ void refresh(const PlayerDefs& d, Player& p)
     p.overall = bestV;
     p.archetype = derive_archetype(d, p);
     p.personalityArchetype = derive_personality(d, p.personality);
+}
+
+double draft_value(const PlayerDefs& d, const std::string& group, double overall, double potential)
+{
+    return 0.6 * overall + 0.4 * potential + d.group(group).draftValueShift;
 }
 
 std::uint64_t truth_hash(const std::vector<Player>& players)

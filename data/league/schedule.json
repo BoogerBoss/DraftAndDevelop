@@ -18,6 +18,7 @@
   "noBackToBackTransatlantic": true,  // a team never makes transatlantic away trips in two games in a row
   "byeAfterTransatlantic": false,     // optional rule from the design; off by default
   "maxConsecutiveAway": 3,            // soft rule: no road trip longer than this
+  "avoidBackToBackRematch": true,     // soft rule: not the same opponent two weeks running
   "searchIterations": 60000,          // schedule solver effort per attempt
   "searchRestarts": 8
 }

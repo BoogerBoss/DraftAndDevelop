@@ -45,6 +45,7 @@ struct GroupDef {
     std::string id, label;
     std::vector<std::string> roles, extraRoles;
     int defaultPeak = 27, defaultRegression = 31;
+    double draftValueShift = 0; // positional value on draft boards
     std::array<std::array<int, 2>, 3> areaAges{}; // [area][peak, end]
     double heightMean = 73, heightSd = 1.5, weightMean = 220, weightSd = 12, armMean = 32.5, armSd = 1, handMean = 9.6, handSd = 0.4;
     std::map<int, double> physical; // rating index -> starter mean
@@ -197,6 +198,10 @@ std::string derive_archetype_from(const PlayerDefs& d, const std::string& group,
 std::string derive_personality(const PlayerDefs& d, const std::vector<int>& traits);
 // Recomputes role grades, best role, overall, archetype and personality label.
 void refresh(const PlayerDefs& d, Player& p);
+
+// Draft value of a prospect from (believed) overall and potential: 0.6 x overall + 0.4 x potential,
+// plus the position group's draft-value shift.
+double draft_value(const PlayerDefs& d, const std::string& group, double overall, double potential);
 
 // Hash of the TRUE model of a set of players (used to prove the fog never changes it).
 std::uint64_t truth_hash(const std::vector<Player>& players);
