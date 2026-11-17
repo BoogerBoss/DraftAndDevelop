@@ -22,3 +22,11 @@ downloads doctest and raylib itself.)
   lists); `Rng` (PCG32 wrapper) and `KeyedNoise`.
 - Tests: 5 cases, all pass.
 - Next: MG2 rules data.
+
+### MG2 — Rules data ✅
+- `data/rules/classic-pro.json` (every rule group from T1 #20 + sliders), `data/rules/modern-pro.json`
+  (`extends` classic, lists only differences). `fmgmt::Rules` typed struct + `load_rules` (preset +
+  overrides) with validation that lists every problem (ranges, options, unknown keys) and `rules_diff`.
+- `docs/handoffs/sim-integration-notes.md` started (rules section).
+- Tests: 10 cases, all pass.
+- Next: MG3 league data (cities, 32 teams, alignment, travel tiers, configs incl. stage4-8).

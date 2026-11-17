@@ -1,0 +1,176 @@
+{
+  // Classic pro rules: the default preset (design Topic 1 #20). Every rule the sim uses lives here.
+  // Values follow the pro game of roughly the late 2010s / early 2020s. Modern pro (modern-pro.json)
+  // extends this file and changes only what differs.
+  "id": "classic-pro",
+  "name": "Classic pro",
+  "description": "Default. The pro game of the late 2010s and early 2020s: classic kickoffs, touchback to the 25, modified sudden-death overtime.",
+
+  "timing": {
+    "quarterMinutes": 15,
+    "acceleratedClockSeconds": 0,          // runoff added between plays; 0 = off
+    "playClockSeconds": 40,
+    "playClockAfterStoppageSeconds": 25,
+    "twoMinuteWarning": true,
+    "timeoutsPerHalf": 3,
+    "clockStopsOnFirstDown": false,
+    "firstDownStopLastMinutesOfHalf": 0,   // college-style brief stop in the last N minutes; 0 = never
+    "tenSecondRunoff": true
+  },
+
+  "overtime": {
+    "regularSeasonFormat": "modified_first_possession",  // sudden_death | modified_first_possession | both_possess | alternating
+    "playoffFormat": "modified_first_possession",
+    "lengthMinutes": 10,
+    "playoffLengthMinutes": 15,
+    "tiesAllowedRegularSeason": true,
+    "alternatingStartYardLine": 25,        // only used by the alternating format
+    "alternatingTwoPointFromPeriod": 3,
+    "alternatingTwoPointPlaysOnlyFromPeriod": 5
+  },
+
+  "kicking": {
+    "kickoffYardLine": 35,
+    "kickoffTouchbackYardLine": 25,
+    "kickoffStyle": "classic",              // classic | modern (set-up alignment)
+    "kickoffFairCatchIsTouchback": true,    // fair catch inside the 25 on a kickoff = touchback spot
+    "onsideKick": true,
+    "onsideOnlyWhenTrailingInFourthQuarter": false,
+    "alternativeFourthDownPlay": false,     // replace the onside kick with one 4th-and-long play
+    "alternativeFourthDownYards": 15,
+    "patSnapYardLine": 15,                  // extra point snapped from the 15 (a 33-yard kick)
+    "missedFieldGoalSpot": "spot_of_kick"   // spot_of_kick | line_of_scrimmage | twenty_yard_line
+  },
+
+  "scoring": {
+    "touchdown": 6,
+    "fieldGoal": 3,
+    "safety": 2,
+    "pointAfter": 1,
+    "twoPoint": 2,
+    "twoPointYardLine": 2,
+    "defensiveReturnOfTry": true,
+    "defensiveReturnPoints": 2
+  },
+
+  "downsAndField": {
+    "downs": 4,
+    "yardsToGain": 10,
+    "puntTouchbackYardLine": 20,
+    "turnoverTouchbackYardLine": 20,
+    "spotOfFoul": "pro",                    // pro | college (how run-play fouls are enforced)
+    "hashMarkWidthFeet": 18.5,              // pro narrow 18'6"; college wide 40'; the sim reads this (field geometry)
+    "fieldLengthYards": 100,
+    "endZoneYards": 10,
+    "fieldWidthYards": 53.3
+  },
+
+  "catchAndPassing": {
+    "feetInBounds": 2,
+    "downByContactRequired": true,          // pro: a runner who falls untouched may get up; college: down when a knee touches
+    "intentionalGroundingStrictness": 50,   // 0 = lenient, 100 = strict
+    "passInterferenceSpotFoul": true,
+    "passInterferenceMaxYards": 0,          // cap when not a spot foul (0 = no cap)
+    "illegalContactYards": 5
+  },
+
+  "penalties": {
+    // Each penalty: on/off, how often it is called (1.0 = normal), yards, automatic first down,
+    // loss of down. Frequencies feed the sim's penalty model later.
+    "offside":                   { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "encroachment":              { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "neutral_zone_infraction":   { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "false_start":               { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "delay_of_game":             { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "illegal_formation":         { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "illegal_shift":             { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "too_many_men":              { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": false, "lossOfDown": false },
+    "offensive_holding":         { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
+    "defensive_holding":         { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": true,  "lossOfDown": false },
+    "defensive_pass_interference": { "enabled": true, "frequency": 1.0, "yards": 0, "autoFirstDown": true, "lossOfDown": false },
+    "offensive_pass_interference": { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
+    "illegal_contact":           { "enabled": true, "frequency": 1.0, "yards": 5,  "autoFirstDown": true,  "lossOfDown": false },
+    "illegal_use_of_hands":      { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
+    "intentional_grounding":     { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": true },
+    "facemask":                  { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
+    "roughing_the_passer":       { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
+    "roughing_the_kicker":       { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
+    "unnecessary_roughness":     { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
+    "horse_collar":              { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
+    "hip_drop_tackle":           { "enabled": false, "frequency": 1.0, "yards": 15, "autoFirstDown": true, "lossOfDown": false },
+    "illegal_block_in_the_back": { "enabled": true, "frequency": 1.0, "yards": 10, "autoFirstDown": false, "lossOfDown": false },
+    "chop_block":                { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": false, "lossOfDown": false },
+    "kick_catch_interference":   { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": false, "lossOfDown": false },
+    "unsportsmanlike_conduct":   { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false },
+    "taunting":                  { "enabled": true, "frequency": 1.0, "yards": 15, "autoFirstDown": true,  "lossOfDown": false }
+  },
+
+  "playerSafety": {
+    "roughingThePasserStrictness": 60,      // 0 = lenient, 100 = strict
+    "helmetContactRule": true,
+    "targetingEjections": false
+  },
+
+  "replay": {
+    "coachChallengesPerGame": 2,
+    "extraChallengeOnTwoSuccesses": true,
+    "boothReviewLastTwoMinutes": true,
+    "boothReviewScoringPlays": true,
+    "boothReviewTurnovers": true
+  },
+
+  "roster": {
+    "rosterSize": 53,
+    "gameDayActives": 48,
+    "practiceSquadSize": 16,
+    "practiceSquadVeterans": 6,
+    "injuredReserveMinGames": 4,
+    "injuredReserveReturns": 8,
+    "emergencyThirdQuarterback": false
+  },
+
+  "leagueAndCap": {
+    "capEnabled": true,
+    "capModel": "full",                     // full (pro-style bonuses, proration) | simple (salary = cap hit)
+    "offseasonOverCapWindow": true,
+    "capComplianceDate": "free_agency",     // calendar phase id when teams must be under the cap
+    "capAmount": 300000000,                 // USD, first season
+    "capGrowthPercent": 6.0,
+    "capFloorPercent": 89.0,
+    "capRollover": true,
+    "rookieScale": true,
+    "franchiseTag": true,
+    "transitionTag": true,
+    "maxContractYears": 7,
+    "rookieExtensionAfterYears": 3,         // P10: rookie deals can't be extended until after year 3
+    "contractCooldownWeeks": 26,            // P10: no second contract this soon after signing one
+    "tradeDeadlineWeek": 8,
+    "waivers": true,
+    "preseasonGames": 4,
+    "seasonGames": 16,
+    "playoffTeams": 12,
+    "playoffByes": 2                        // per conference: the top seeds skip the first round
+  },
+
+  "sliders": {
+    // Sliders tune difficulty and realism only; they are not rules (the committee never votes on them).
+    "injuries": true,
+    "injuryFrequency": 1.0,
+    "fatigue": true,
+    "fatigueRate": 1.0,
+    "weather": true,
+    "developmentRandomness": 1.0,           // design #10: the development randomness slider
+    "gameplay": {
+      "pass_accuracy":  { "user": 50, "cpu": 50 },
+      "catching":       { "user": 50, "cpu": 50 },
+      "pass_blocking":  { "user": 50, "cpu": 50 },
+      "pass_rush":      { "user": 50, "cpu": 50 },
+      "run_blocking":   { "user": 50, "cpu": 50 },
+      "tackling":       { "user": 50, "cpu": 50 },
+      "coverage":       { "user": 50, "cpu": 50 },
+      "fumbles":        { "user": 50, "cpu": 50 },
+      "interceptions":  { "user": 50, "cpu": 50 },
+      "kicking":        { "user": 50, "cpu": 50 }
+    }
+  }
+}

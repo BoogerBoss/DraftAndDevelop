@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.25)
 project(FootballMgmt VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -18,6 +18,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 add_library(footballmgmt
     src/data.cpp
+    src/rules.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -43,6 +44,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     add_executable(footballmgmt_tests
         tests/main.cpp
         tests/test_data.cpp
+        tests/test_rules.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     if(MSVC)

@@ -1,0 +1,36 @@
+{
+  // Modern pro rules: the pro game of the mid 2020s. Only the differences from Classic pro are listed.
+  "extends": "classic-pro",
+  "id": "modern-pro",
+  "name": "Modern pro",
+  "description": "The pro game of the mid 2020s: set-up (modern) kickoffs with a touchback to the 35, both teams possess in overtime, hip-drop tackle foul, emergency third quarterback.",
+
+  "overtime": {
+    "regularSeasonFormat": "both_possess",
+    "playoffFormat": "both_possess",
+    "playoffLengthMinutes": 15
+  },
+
+  "kicking": {
+    "kickoffStyle": "modern",
+    "kickoffTouchbackYardLine": 35,
+    "kickoffFairCatchIsTouchback": false,
+    "onsideOnlyWhenTrailingInFourthQuarter": true
+  },
+
+  "penalties": {
+    "hip_drop_tackle": { "enabled": true }
+  },
+
+  "playerSafety": {
+    "roughingThePasserStrictness": 70
+  },
+
+  "roster": {
+    "emergencyThirdQuarterback": true
+  },
+
+  "leagueAndCap": {
+    "preseasonGames": 3
+  }
+}
