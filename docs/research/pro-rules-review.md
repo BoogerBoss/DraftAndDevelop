@@ -11,6 +11,10 @@ and news reports. Items marked "(verify)" in the detail files — and every doll
 spot-checked against the rulebook / CBA before coding. Our game copies how rules work, never their
 wording or names.
 
+**2026-11-17:** the on-field, game-operations and replay rows were re-checked against the full 2026
+rulebook ([rulebook-2026-check.md](rulebook-2026-check.md)). Nine statements were corrected in 01 / 02 and many missing
+rules were added; see section D.
+
 **Overall:** most of the on-field rules and the league structure are already covered. The biggest
 problems are in contracts (an outdated cap floor and stale figures) and a few places where our design
 contradicts the pro rule.
@@ -37,7 +41,7 @@ contradicts the pro rule.
 | A9 | Tiebreakers | One chain | **Separate division and wild-card procedures** (wild card: conference record before common games, min. 4 common games, one club per division first, head-to-head only as a sweep, restart at step 1 when a club drops out) | Match pro, lock all steps now |
 
 ## B. Missing rules (recommendation: add all as rules data, pro defaults)
-**On-field (01):** out-of-bounds clock rule (clock restarts except last 2:00 of the 1st half / last 5:00 of the game) · penalty enforcement data (spot, half-the-distance, loss of down, accept / decline, carry-over on scores) · untimed down after an accepted defensive foul · kickoff detail (touchback spots 35 / 20 / 40, landing zone, safety-kick spot) · hip-drop tackle ban (on in Modern pro) · defenseless-player rule · late-game / 4th-down fumble rule and fumbles out of the end zone · ineligible-downfield distance (1 yd pro, 3 college) · current onside-kick rules.
+**On-field (01):** out-of-bounds clock rule (clock restarts except last 2:00 of the 1st half / last 5:00 of the game) · penalty enforcement data (spot, half-the-distance, loss of down, accept / decline, carry-over on scores) · untimed down after an accepted defensive foul · kickoff detail (touchback spots 35 / 20, short or out of bounds = 25 yards from the kick spot, landing zone, safety-kick spot) · hip-drop tackle ban (on in Modern pro) · defenseless-player rule · late-game / 4th-down fumble rule and fumbles out of the end zone · ineligible-downfield distance (1 yd pro, 3 college) · current onside-kick rules.
 
 **Game operations (02):** coin toss and choices (AI weighs wind) · injury runoff and the injured player sitting out a down · overtime detail (OT timeouts, two-minute warning, safety ends it) · expanded replay scope · **an official error-rate setting** (otherwise replay has nothing to fix) · automatic ejection after 2 unsportsmanlike fouls (ties to the emergency QB) · **who decides timeouts / challenges / the toss at each involvement level** (AI head coach in AI-run modes).
 
@@ -49,3 +53,17 @@ contradicts the pro rule.
 
 ## C. Different on purpose (keep, already decided)
 16 games + bye and a 12-team playoff · teams based abroad (not US teams visiting) · 4th-and-long onside alternative only as a Custom option · officials and the replay office not modelled as people · team-performance incentives simplified (paired with playing time) · contract cooling-off period (our own rule, labelled as such).
+
+## D. 2026 rulebook check (2026-11-17)
+Read the full 2026 rulebook against 01 and 02. Same decision as B applies: everything becomes rules data with pro defaults.
+- **Corrected:** 10-second runoff starts at the two-minute warning (not the last minute) · injury after the two-minute
+  warning charges the team's own timeout first · tripping is 15 · end-zone DPI from inside the 2 = half the distance ·
+  replay-ordered ejection costs 15 yards · replay-assist list (no illegal contact / ineligible downfield) ·
+  regular-season OT is a hard 10:00 cap · kickoff short / out of bounds = 25 yards from the kick spot · two-minute fumble
+  rule covers tries and both teams · ineligible downfield has no "crosses the line" condition · enforcement method is
+  "three-and-one".
+- **Unresolved:** fair catch on kickoffs (the 2026 text seems to allow it; check the casebook).
+- **Added:** penalty enforcement model, clock triggers, catch / throwing-motion definitions, OT chance-to-possess and
+  turnover rules, replay outcomes, challenge edge cases, kick details, jersey ranges, substitution hold.
+  Lists in [01](pro-rules/01-on-field.md#2026-rulebook-additions-checked-2026-11-17) and
+  [02](pro-rules/02-game-operations.md#replay-outcomes-and-other-2026-rulebook-additions-checked-2026-11-17).
