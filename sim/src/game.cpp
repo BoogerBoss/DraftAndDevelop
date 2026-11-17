@@ -160,7 +160,7 @@ void Game::try_after_touchdown()
     s.down = 4;
     s.to_go = to_int(r.two_point_from);
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
-    if (u01() < Scalar(0.27)) s.run = static_cast<int>(rng_.next_below(static_cast<std::uint32_t>(run_book().size())));
+    if (u01() < Scalar(0.27)) s.run = pick_run(u01());
     else {
         static const int short_game[] = {1, 4, 5, 2}; // slant-flat, curl-flat, mesh, smash
         s.play = short_game[rng_.next_below(4)];
@@ -400,7 +400,7 @@ PassSetup Game::setup_for_next()
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
 
     if (u01() < p_run) {
-        s.run = static_cast<int>(rng_.next_below(static_cast<std::uint32_t>(run_book().size())));
+        s.run = pick_run(u01());
     } else {
         // Concepts that fit the distance: quick game when it's short, shots and intermediate
         // routes when it's long.

@@ -596,13 +596,30 @@ int run_running(int reps)
     }
     std::printf("11-on-11 designed runs, %d reps per run x coverage (all ratings 75)\n\n", reps);
     print("ALL", total);
+    // The offense's call mix (RunConcept::weight: zone 60%, gap runs 40%): what the targets judge.
+    double w = 0, ypc = 0, bc = 0, stuff = 0, ten = 0, gap_w = 0;
+    for (std::size_t k = 0; k < book.size(); ++k) {
+        const Row& r = by_run[k];
+        const double c = r.carries ? r.carries : 1;
+        w += book[k].weight;
+        ypc += book[k].weight * r.yards / c;
+        bc += book[k].weight * r.before / c;
+        stuff += book[k].weight * r.stuffs / c;
+        ten += book[k].weight * r.ten / c;
+        if (book[k].scheme == RunScheme::Power || book[k].scheme == RunScheme::Counter || book[k].scheme == RunScheme::Trap) gap_w += book[k].weight;
+    }
+    w = w > 0 ? w : 1;
+    ypc /= w;
+    bc /= w;
+    stuff /= w;
+    ten /= w;
+    std::printf("CALL MIX (%2.0f%% gap)  ypc %5.2f  before contact %5.2f  stuffed %5.1f%%  10+ %5.1f%%\n", 100 * gap_w / w, ypc, bc, 100 * stuff, 100 * ten);
     std::printf("\n");
     for (std::size_t k = 0; k < book.size(); ++k) print(book[k].name, by_run[k]);
     std::printf("\n");
     for (int cov = 0; cov < kCoverageCount; ++cov) print(to_string(static_cast<Coverage>(cov)), by_cov[cov]);
     const double n = total.carries ? total.carries : 1;
-    const double ypc = total.yards / n, bc = total.before / n, stuff = total.stuffs / n, ten = total.ten / n;
-    std::printf("\nTargets (NFL 2024): yards/carry 4.2-4.6 %s, before contact 1.5-2.5 %s, stuffed (<=0) 15-20%% %s, 10+ yard runs 9-13%% %s\n",
+    std::printf("\nTargets on the call mix (NFL 2024): yards/carry 4.2-4.6 %s, before contact 1.5-2.5 %s, stuffed (<=0) 15-20%% %s, 10+ yard runs 9-13%% %s\n",
                 (ypc > 4.2 && ypc < 4.6) ? "OK" : "OFF", (bc > 1.5 && bc < 2.5) ? "OK" : "OFF", (stuff > 0.15 && stuff < 0.2) ? "OK" : "OFF",
                 (ten > 0.09 && ten < 0.13) ? "OK" : "OFF");
     // Logging (Phase 0): why runs were stuffed (research 11 10.3 targets, est: penetration playside

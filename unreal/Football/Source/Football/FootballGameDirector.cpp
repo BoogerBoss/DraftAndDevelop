@@ -263,8 +263,8 @@ AFootballGameDirector::FSnapshot AFootballGameDirector::Capture() const
 void AFootballGameDirector::PreSnapInput(APlayerController* PC)
 {
 	const int32 Old = Choice;
-	if (Pressed(PC, EKeys::Gamepad_DPad_Right, EKeys::Right)) Choice = (Choice + 1) % NumCalls;
-	if (Pressed(PC, EKeys::Gamepad_DPad_Left, EKeys::Left)) Choice = (Choice + NumCalls - 1) % NumCalls;
+	if (Pressed(PC, EKeys::Gamepad_DPad_Right, EKeys::Right)) Choice = (Choice + 1) % NumCalls();
+	if (Pressed(PC, EKeys::Gamepad_DPad_Left, EKeys::Left)) Choice = (Choice + NumCalls() - 1) % NumCalls();
 	if (Pressed(PC, EKeys::Gamepad_LeftShoulder, EKeys::Q))
 	{
 		Eyes = Eyes == fsim::EyesStart::Middle ? fsim::EyesStart::Left : (Eyes == fsim::EyesStart::Left ? fsim::EyesStart::Right : fsim::EyesStart::Middle);

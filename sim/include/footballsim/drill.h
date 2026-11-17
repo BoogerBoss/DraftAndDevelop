@@ -127,6 +127,26 @@ public:
     // block at the snap; if the defender comes across him, hands lock with the cutoff roll
     // (penetration 0.16 + 0.5e, late shed 0.25 + 0.5e: he chases from behind).
     void set_cutoff() { cutoff_ = true; }
+    // Run blocking, gap schemes (11 6.4-6.5, 6.8): this block type's roll (penetration pen + pen_e x e,
+    // late shed shed + 0.5e); a pulling blocker with no hands at the snap (late); a defender nobody
+    // blocks by design (inactive: hands never lock); and an outcome decided outside the roll (a
+    // puller's contest): he gets off at that tick, -1 never.
+    void set_run_roll(Scalar pen, Scalar pen_e, Scalar shed)
+    {
+        custom_roll_ = true;
+        roll_pen_ = pen;
+        roll_pen_e_ = pen_e;
+        roll_shed_ = shed;
+    }
+    void set_late() { late_ = true; }
+    void set_inactive() { inactive_ = true; }
+    bool inactive() const { return inactive_; }
+    bool late() const { return late_; }
+    void decide_run(int shed_tick)
+    {
+        run_rolled_ = true;
+        run_shed_tick_ = shed_tick;
+    }
     bool doubled() const { return double_; }
     // After the world stepped: re-engage, sheds, holding, random punches.
     Event after_step(Scalar t);
@@ -180,6 +200,10 @@ private:
     int run_shed_tick_ = -1;     // run block: when the defender gets off it (-1 = he doesn't)
     bool double_ = false;        // run block: doubled by a second blocker
     bool cutoff_ = false;        // run block: a backside cutoff (no block at the snap)
+    bool late_ = false;          // run block: a puller (no hands at the snap)
+    bool inactive_ = false;      // run block: unblocked by design
+    bool custom_roll_ = false;   // run block: a block type's own roll
+    Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;
     LinemanRatings helper_;
     bool run_rolled_ = false;
     std::uint16_t prev_buttons_ = 0;

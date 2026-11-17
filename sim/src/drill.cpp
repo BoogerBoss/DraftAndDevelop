@@ -469,8 +469,12 @@ void RushPair::engage()
             goto hands;
         }
         {
-        const Scalar p_pen = clamp((cutoff_ ? Scalar(0.16) : Scalar(0.22)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
-        const Scalar p_shed = clamp((cutoff_ ? Scalar(0.25) : Scalar(0.20)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        Scalar p_pen = clamp((cutoff_ ? Scalar(0.16) : Scalar(0.22)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
+        Scalar p_shed = clamp((cutoff_ ? Scalar(0.25) : Scalar(0.20)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        if (custom_roll_) {
+            p_pen = clamp(roll_pen_ + roll_pen_e_ * edge, Scalar(0.02), Scalar(0.5));
+            p_shed = clamp(roll_shed_ + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        }
         const Scalar roll = w_.rng().next_unit();
         if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
         else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
@@ -535,11 +539,11 @@ RushPair::Event RushPair::after_step(Scalar t)
     }
 
     // On a run the line fires off the ball: hands on at the snap from further away.
-    const Scalar reach = run_ && t < Scalar(0.35) && !cutoff_ ? Scalar(2.3) : kEngageDistance;
+    const Scalar reach = run_ && t < Scalar(0.35) && !cutoff_ && !late_ ? Scalar(2.3) : kEngageDistance;
     // A cutoff only picks him up if he comes across the blocker toward the ball (a slow-playing
     // end outside him is left alone).
     const bool crossing = !cutoff_ || dot(r.pos - b.pos, outside_) < Scalar(0.1);
-    if (!engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < reach && crossing) {
+    if (!inactive_ && !engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < reach && crossing) {
         engage();
     }
     return shed_time_ == t ? Event::Shed : Event::None;
@@ -569,6 +573,7 @@ void RushPair::hash_into(Hasher& h) const
     h.add_u8(run_rolled_ ? 1 : 0);
     h.add_u8(double_ ? 1 : 0);
     h.add_u8(cutoff_ ? 1 : 0);
+    h.add_u8(static_cast<std::uint8_t>((late_ ? 1 : 0) | (inactive_ ? 2 : 0) | (custom_roll_ ? 4 : 0)));
     h.add_u16(prev_buttons_);
     for (Vec2 p : rusher_trail_) h.add(p);
     h.add_u32(static_cast<std::uint32_t>(trail_pos_));

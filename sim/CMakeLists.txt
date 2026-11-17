@@ -15,6 +15,7 @@ add_library(footballsim
     src/game.cpp
     src/passplay.cpp
     src/qbread.cpp
+    src/gaprun.cpp
     src/tackledrill.cpp
     src/physics.cpp
     src/world.cpp
@@ -58,6 +59,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_contact.cpp
         tests/test_determinism.cpp
         tests/test_qbread.cpp
+        tests/test_gaprun.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
     if(MSVC)

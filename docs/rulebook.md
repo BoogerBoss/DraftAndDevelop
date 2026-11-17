@@ -738,6 +738,51 @@ The QB before the read engine, kept for A/B tuning. T throughout.
       chance 0.4 (R: 0.15 + 0.5 x shoots gaps, no QB keep threat yet), crashes at the mesh.
   - **The uncovered lineman** (the centre, when he isn't doubling) takes a blitzer coming through
     within 4 yd first; otherwise he climbs to the nearest linebacker.
+  - **Gap runs with pullers** (R: 11 6.4-6.9, 8.5-8.7; Phase A 4b, Rob 2026-11-17; `gaprun.cpp`).
+    PST / PSG / C / BSG / BST = play-side tackle and guard, centre, backside guard and tackle.
+
+    | | Play-side end | Play-side tackle | Backside tackle | Backside end | Pullers | Climbs |
+    |---|---|---|---|---|---|---|
+    | Power | PST base | PSG down | C blocks back | BST hinge | BSG wraps | - |
+    | Counter | BSG kicks / logs | PSG down | C blocks back | unblocked | BSG kicks, BST wraps | PST |
+    | Trap | PST base | **trapped** by the BSG | C blocks back | BST hinge | BSG traps | PSG |
+
+    - **Rolls by block type** (R: 11 6.5; penetration / late shed, e as above): base 0.18 + 0.5e /
+      0.20 + 0.5e; down 0.10 + 0.4e / 0.10 + 0.5e (T: the research's late shed is 0.15); block back
+      0.15 + 0.5e / 0.15 + 0.5e (T: the research's 0.28 / 0.20 is against a 3-technique across the
+      gap; our tackles shade the centre); hinge 0.16 + 0.5e / 0.25 + 0.5e.
+    - **The backside end** (T): on power and trap the backside tackle hinges on him from the snap
+      (the research leaves him unblocked to be out-run, but our pursuit takes perfect angles); on
+      counter he's unblocked (the tackle pulls): he holds his spot at the line until the handoff,
+      then chases.
+    - **The pull** (R: 11 6.8): a flat pull a yard behind the line (x = -1.6 m) at full speed (T:
+      the research's 85% got the guard to the end at 1.5 s, not 0.9-1.2), steering against his own
+      momentum on the lateral leg (he aims 0.25 s of his velocity short), then square up 1.5 yd
+      before the landmark. A second puller (counter's tackle) runs 0.8 m deeper.
+      - **Wrap:** turns up at the designed hole, then walls the first linebacker within 3 yd of it
+        and 0-6 yd deep (a lineman's wall, section 16); nobody there 0.4 s after turning up: the
+        nearest play-side defender (the alley).
+      - **Kick:** into the end's inside half (hands lock inside 1.05 m). **Trap:** into the trapped
+        tackle's inside half.
+    - **The end against a puller** (R: 11 4.5, 6.8): he spills (wrong-arms) or boxes, half and half
+      (T, until the coordinator has the dial). Until the puller meets him he plays it at the line:
+      box = squeeze a yard inside his spot; spill = attack the puller's inside half. He only leaves
+      it to tackle a back within 2.5 yd.
+    - **Kick or log**, decided when the puller is within 2 yd: the end squeezed inside the play-side
+      guard + 1 yd, or he's spilling and already inside the puller: **log** (seal him in; the back
+      goes 2.5 yd outside). Otherwise the contest when hands meet, e_k = his edge - 0.10:
+      - box: kicked 0.55 - 0.5e_k (held), stalemate 0.30 (he gets off 0.6-1.0 s later), else he
+        squeezes the hole shut (off at once);
+      - spill: kicked 0.45 - 0.5e_k, stalemate 0.20, else a pile at the line: the wrap is stuck in
+        it and the back bounces 5 yd outside.
+    - **The trapped tackle** feels no block: he squeezes into the line (a yard inside) with chance
+      0.25 + 0.5 x anticipation - 0.15 (anticipation stands in for play recognition; shoots gaps 0.5),
+      otherwise he comes 1.5 yd upfield. Squeezed: he wins the trap 45% of the time (off at once).
+      Upfield: the down block's roll with his edge - 0.20 (an easy kick).
+    - **Linebackers read the pull** (R: 11 8.5): each box linebacker follows it with chance
+      0.35 + 0.55 x play recognition - a play-side one to the hole, a backside one to the gap the
+      guard left. Counter: a linebacker misreads the counter step (0.2 s late) with chance
+      0.45 x (1 - play recognition).
 
 ## 17. Runs
 
@@ -751,13 +796,22 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   | Outside zone left | 4 (the tackle's outside hip) | 0.4 s |
   | Outside zone right | -4 | 0.4 s |
   | Dive | -0.8 | 0.3 s |
+  | Power left / right | +/-2.5 (B gap) | 0.45 s |
+  | Counter left / right | +/-2.5 | 0.5 s |
+  | Trap left / right | +/-0.5 (the centre's play-side hip) | 0.25 s |
+- **The call mix** (R: 11 8.11 adapted to one back and no tight end; gap runs 40%, Rob via the
+  design session): inside zone 30%, outside zone 20%, dive 10%, power 15%, counter 15%, trap 10%,
+  split evenly left and right.
 - **Alignment:** the back lines up 5 yd deep, 1.5 yd to the side away from the hole, and takes
-  the handoff running across the QB's face (the usual shotgun zone mesh).
+  the handoff running across the QB's face (the usual shotgun zone mesh). On counter he lines up
+  on the play side: his first 0.25 s is a counter step a yard away from the play (the fake).
 - **The mesh:** the QB steps to meet the back on his path. The handoff happens once the back is
   within 1.6 m of the QB after the handoff time, or 0.4 s later regardless.
 - **Press and patience** (R: 11 7.2): he runs his track at (0.70 + 0.30 x (1 - patience)) of full
   speed until his press point, x = -(1.0 + 0.8 x patience) yd, then sprints. Patience is 0.5 for
-  everyone until it's a rating (85% speed, press at -1.4 yd).
+  everyone until it's a rating (85% speed, press at -1.4 yd). Gap runs press at -0.5 yd (he follows
+  the puller to the line), and until his lead puller has met his man (kick, trap) or turned up
+  (wrap) he stays a yard and a half behind him: 50% speed behind a kicker, 75% behind a wrap (T).
 - **Reading the hole:** from the handoff until his press point (re-read every 0.1 s; then he's
   committed), the back picks the designed hole or one 2.5 yd either side. On outside zone he also
   considers a bounce or cutback 5 yd either side; on inside runs a back with vision over 60 sees
@@ -767,6 +821,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     reached on outside zone: bounce; penetrated (free behind the line): away from him. That lane
     gets +1.5 m. He reads it right with chance 0.55 + 0.45 x vision; a misread sends the bonus to
     another lane. (Vision 30 vs 99 on zone runs: 3.85 vs 4.12 yd per carry.)
+  - **Gap runs** (R: 11 8.5-8.7): in or out, never a cutback. The key is the kick-out: kicked, in
+    (the designed hole); logged, out (2.5 yd outside); piled up, bounce (5 yd outside). Power has no
+    kicker, so its key is the play-side tackle's base block: the end squeezed 0.75 yd inside his
+    spot, out. Trap: in. He reads it right with chance 0.55 + 0.45 x vision.
   - **Room:** for each hole, the distance from the hole (at 1 yd) to the closest defender.
     Blocked linemen count at double distance.
   - **Score:** room, plus his misread of that lane, minus 1 m for not being the designed hole,
@@ -938,7 +996,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Opponent tendencies on the call sheet.
   - Called fronts, slants and stunts (one even front today). Runs into Cover 0 and Cover 1 pressure
     gain 1.6-3 yd (seven in the box against five blockers, and the offense never checks out), which
-    drags game yards per carry to about 3.6 against the tuner's 4.3.
+    drags game yards per carry to about 3.4 against the tuner's 3.9 on the call mix.
+  - Gap runs (section 16): the tight-end and fullback versions (H-back kick-out, fullback lead) wait
+    for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 2.7 (39% stuffed, the
+    boom-or-bust run; NFL power about 4.0-4.3). The end's spill / box choice is a coin flip until
+    the coordinator has the dial.
   - Six-man protection with a tight end.
   - Disguise beyond the safety shell.
 - **Offense:**

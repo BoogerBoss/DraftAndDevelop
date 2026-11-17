@@ -238,14 +238,35 @@ const std::vector<PassConcept>& playbook()
 
 const std::vector<RunConcept>& run_book()
 {
+    using S = RunScheme;
+    // Call mix (11 8.11 adapted to one back and no tight end): zone 60%, gap runs 40%.
     static const std::vector<RunConcept> book = {
-        {"Inside zone left", 1.5, 0.35},
-        {"Inside zone right", -1.5, 0.35},
-        {"Outside zone left", 4.0, 0.4},
-        {"Outside zone right", -4.0, 0.4},
-        {"Dive", -0.8, 0.3},
+        {"Inside zone left", 1.5, 0.35, S::InsideZone, 0.15},
+        {"Inside zone right", -1.5, 0.35, S::InsideZone, 0.15},
+        {"Outside zone left", 4.0, 0.4, S::OutsideZone, 0.10},
+        {"Outside zone right", -4.0, 0.4, S::OutsideZone, 0.10},
+        {"Dive", -0.8, 0.3, S::Dive, 0.10},
+        {"Power left", 2.5, 0.45, S::Power, 0.075},
+        {"Power right", -2.5, 0.45, S::Power, 0.075},
+        {"Counter left", 2.5, 0.5, S::Counter, 0.075},
+        {"Counter right", -2.5, 0.5, S::Counter, 0.075},
+        {"Trap left", 0.5, 0.25, S::Trap, 0.05},
+        {"Trap right", -0.5, 0.25, S::Trap, 0.05},
     };
     return book;
+}
+
+int pick_run(Scalar u)
+{
+    const auto& book = run_book();
+    Scalar total = 0;
+    for (const RunConcept& r : book) total += r.weight;
+    Scalar acc = 0;
+    for (std::size_t i = 0; i < book.size(); ++i) {
+        acc += book[i].weight / total;
+        if (u < acc) return static_cast<int>(i);
+    }
+    return static_cast<int>(book.size()) - 1;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -257,7 +278,13 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     // running across the QB's face (the usual shotgun zone mesh).
     auto spot_of = [&](int i) {
         Vec2 p = kReceiverSpots[i];
-        if (i == 4 && setup.run >= 0) p.y = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()].hole_y >= 0 ? Scalar(-1.5) : Scalar(1.5);
+        if (i == 4 && setup.run >= 0) {
+            // The back lines up away from the hole (he takes it across the QB's face) - except on
+            // counter, where he's on the play side and his counter step is the fake.
+            const RunConcept& rb = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()];
+            const Scalar side = rb.hole_y >= 0 ? Scalar(1) : Scalar(-1);
+            p.y = (rb.scheme == RunScheme::Counter ? Scalar(1.5) : Scalar(-1.5)) * side;
+        }
         return p * kMetresPerYard;
     };
     for (int i = 0; i < 5; ++i) {
@@ -300,20 +327,26 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         for (int i = 0; i < 4; ++i) {
             dl_[std::size_t(i)] = w_.add_body(Side::Defense, body_params_from(setup.rush[std::size_t(i)]), {0.7, dl_y[i]}, {-1, 0});
         }
-        // Man protection: tackles on the ends, guards on the tackles, the center helps.
-        const int blocker_of[4] = {0, 1, 3, 4};
+        // Man protection: tackles on the ends, guards on the tackles, the center helps. Gap runs
+        // assign their own blocks (down blocks, the centre blocking back, pullers).
+        if (setup.run >= 0) {
+            const RunConcept& rcg = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()];
+            scheme_ = rcg.scheme;
+            if (rcg.scheme == RunScheme::Power || rcg.scheme == RunScheme::Counter || rcg.scheme == RunScheme::Trap) plan_gap_blocks(rcg);
+        }
         for (int i = 0; i < 4; ++i) {
             const Vec2 outside{0, dl_y[i] > 0 ? Scalar(1) : Scalar(-1)};
             const bool edge = i == 0 || i == 3;
-            pairs_.push_back(std::make_unique<RushPair>(w_, ol_[std::size_t(blocker_of[i])], dl_[std::size_t(i)],
-                                                        setup.line[std::size_t(blocker_of[i])], setup.rush[std::size_t(i)],
+            const std::size_t bo = std::size_t(pair_ol_[std::size_t(i)]);
+            pairs_.push_back(std::make_unique<RushPair>(w_, ol_[bo], dl_[std::size_t(i)], setup.line[bo], setup.rush[std::size_t(i)],
                                                         edge ? RushStyle::Balanced : RushStyle::Power, outside, edge));
         }
         if (setup_.pass_clock < 8) setup_.pass_clock = 8; // the rush is the clock now
         if (setup.run >= 0) {
             for (auto& p : pairs_) p->set_run(true);
             const RunConcept& rcz = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()];
-            if (abs(rcz.hole_y) >= 1 && abs(rcz.hole_y) < 3) { // inside zone (the dive stays man-blocked)
+            if (gap_scheme_) setup_gap_pairs();
+            if (rcz.scheme == RunScheme::InsideZone) { // inside zone (the dive stays man-blocked)
                 // Inside zone vs the even front: play side p = sign of the aim.
                 zone_scheme_ = true;
                 const bool left = rcz.hole_y >= 0;
@@ -349,8 +382,8 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     // tackle), outside zone the play-side end. He sees it right with chance 0.55 + 0.45 x vision.
     if (setup.run >= 0 && setup.full_line) {
         const Scalar aim = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()].hole_y;
-        if (abs(aim) >= 1 && abs(aim) < 3) key_dl_ = aim >= 0 ? 1 : 2;
-        else if (abs(aim) >= 3) key_dl_ = aim >= 0 ? 0 : 3;
+        if (scheme_ == RunScheme::InsideZone) key_dl_ = aim >= 0 ? 1 : 2;
+        else if (scheme_ == RunScheme::OutsideZone) key_dl_ = aim >= 0 ? 0 : 3;
         key_seen_right_ = w_.rng().next_unit() < Scalar(0.55) + Scalar(0.45) * unit(setup.receivers[4].vision);
         key_wrong_lane_ = 1 + static_cast<int>(w_.rng().next_below(2)); // a random other lane (bend or bounce)
     }
@@ -387,6 +420,8 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         }
     }
     assign_run_fits();
+    if (gap_scheme_) gap_pull_reads();
+    back_start_ = w_.body(receivers_[4]).pos;
     // Box count at the snap (logging): defenders within 7 yards deep and 5.1 across.
     if (setup.full_line) {
         for (const Body& b : w_.bodies()) {
@@ -580,6 +615,7 @@ void PassPlay::step(const Input* human)
         for (std::size_t k = 0; k < pairs_.size(); ++k) {
             if (pairs_[k]->after_step(w_.time()) == RushPair::Event::Hold) report_.holding = true;
         }
+        if (gap_scheme_) gap_contests();
         for (auto& pk : pickups_) {
             if (pk.pair->after_step(w_.time()) == RushPair::Event::Hold) report_.holding = true;
         }
@@ -1324,6 +1360,9 @@ Input PassPlay::run_back_ai()
     const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
     const Body& rb = w_.body(receivers_[4]);
     // Straight at the hole from the snap (the QB meets him on the way); outside zone aims wider.
+    // Counter: the first 0.25 s is a counter step, a yard away from the play (11 8.6).
+    if (scheme_ == RunScheme::Counter && w_.time() < Scalar(0.25))
+        return Input::from_stick(steer_to(rb.pos, {back_start_.x, back_start_.y - Scalar(run_side_) * yards(1)}, Scalar(0.3)), kButtonSprint);
     const Vec2 hole{yards(1), yards(rcn.hole_y)};
     return Input::from_stick(steer_to(rb.pos, hole, Scalar(0.5)), kButtonSprint);
 }
@@ -1338,14 +1377,14 @@ Vec2 PassPlay::run_direction()
     // Press point (11 7.2): he runs his track until x = -(1.0 + 0.8 x patience) yards, then commits
     // to one lane. Patience is 0.5 for everyone until it's a rating.
     const Scalar patience = Scalar(0.5);
-    const Scalar press_x = -yards(1 + Scalar(0.8) * patience);
+    const Scalar press_x = gap_scheme_ ? -yards(0.5) : -yards(1 + Scalar(0.8) * patience); // gap runs: he follows the puller to the line
     if (c.pos.x >= press_x) committed_ = true;
     if (!hole_read_ || (!committed_ && tick >= hole_tick_)) {
         const bool first_read = !hole_read_;
         hole_read_ = true;
         hole_tick_ = tick + 6;
         const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
-        const bool wide = abs(rcn.hole_y) > 3;
+        const bool wide = scheme_ == RunScheme::OutsideZone;
         Scalar best = -1e9;
         const Scalar current = hole_y_;
         Scalar best_truth = -1e9, chosen_truth = -1e9;
@@ -1374,10 +1413,25 @@ Vec2 PassPlay::run_direction()
             else key_lane = 0;                                                                 // sealed or held: the hole
             if (!key_seen_right_) key_lane = key_lane == 0 ? key_wrong_lane_ : 0;
         }
+        // Gap runs (11 8.5-8.7): the key is the kick-out - kicked: in (the designed hole); logged:
+        // out (2.5 yd outside); piled up: bounce (5 yd outside). Power has no kicker: the play-side
+        // tackle's base block on the end is the key (the end squeezed inside him: out).
+        const Scalar gps = Scalar(run_side_);
+        if (gap_scheme_) {
+            int key = gap_key_;
+            if (scheme_ == RunScheme::Power && emol_ >= 0) {
+                const Scalar snap_y = emol_ == 0 ? Scalar(3.9) : Scalar(-3.9);
+                if (w_.body(dl_[std::size_t(emol_)]).pos.y * gps < snap_y * gps - yards(0.75)) key = 1;
+            }
+            const int out = gps > 0 ? 2 : 1, bounce = gps > 0 ? 4 : 3;
+            key_lane = key == 0 ? 0 : key == 1 ? out : bounce;
+            if (!key_seen_right_) key_lane = key_lane == 0 ? out : 0;
+        }
         int lane = -1;
         for (Scalar dy : {Scalar(0), Scalar(-2.5), Scalar(2.5), Scalar(-5), Scalar(5)}) {
             ++lane;
-            if (abs(dy) > 3 && !wide && vis < Scalar(0.6)) continue; // only outside zone bounces that far, or a back who sees the cutback
+            if (gap_scheme_ && dy * gps < 0) continue; // gap runs: in or out, no cutback
+            if (abs(dy) > 3 && !wide && !gap_scheme_ && vis < Scalar(0.6)) continue; // only outside zone bounces that far, or a back who sees the cutback
             const Scalar y = yards(rcn.hole_y + dy);
             // How much room: the closest defender to the hole at the line (blocked ones count half).
             Scalar room = 1e9;
@@ -1402,7 +1456,7 @@ Vec2 PassPlay::run_direction()
             Scalar truth = room;
             if (lane == key_lane) score += Scalar(1.5); // what his key told him
             if (dy != 0) score -= Scalar(1.0);
-            if (abs(dy) > 3 && !wide) score -= Scalar(3) * (1 - vis); // the inside cutback: seen by backs with vision
+            if (abs(dy) > 3 && !wide && !gap_scheme_) score -= Scalar(3) * (1 - vis); // the inside cutback: seen by backs with vision
             if (!first_read && abs(y - current) < Scalar(0.1)) score += Scalar(0.8);
             score -= Scalar(0.15) * abs(y - c.pos.y);
             truth += score - room - hole_misread_[std::size_t(lane)]; // the same lane without his misread
@@ -1422,6 +1476,14 @@ Vec2 PassPlay::run_direction()
         dir = normalized_or(to + Vec2{Scalar(0.6), 0}, {1, 0});
         // Patient on his track: (0.70 + 0.30 x (1 - patience)) of full speed until the press point.
         if (!committed_) throttle = Scalar(0.7) + Scalar(0.3) * (1 - patience);
+        // Gap runs: he follows his lead puller (11 8.5), staying a yard and a half behind him until
+        // the puller has met his man (a kick or trap) or turned up into the hole (a wrap).
+        if (gap_scheme_ && puller_count_ > 0) {
+            const Puller& lead = pullers_[0];
+            const Body& pb = w_.body(ol_[std::size_t(lead.ol)]);
+            const bool there = lead.kind == PullKind::Wrap ? lead.up : lead.contested;
+            if (!there && c.pos.x > pb.pos.x - yards(1.5)) throttle = min(throttle, lead.kind == PullKind::Wrap ? Scalar(0.75) : Scalar(0.5)); // T
+        }
     } else {
         std::vector<BodyId> defs(defenders_.begin(), defenders_.end());
         if (setup_.full_line) defs.insert(defs.end(), dl_.begin(), dl_.end());
@@ -1550,7 +1612,6 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
         // man that faces the hole (playside), not wherever the back happens to be.
         const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
         const Vec2 lane = qb.x < yards(1) ? Vec2{qb.x, hole_read_ ? hole_y_ : yards(rcn.hole_y)} : qb;
-        static constexpr int blocker_of[4] = {0, 1, 3, 4};
         const int tick_now = static_cast<int>(w_.tick());
         const Scalar ps = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()].hole_y >= 0 ? Scalar(1) : Scalar(-1);
         for (std::size_t k = 0; k < pairs_.size(); ++k) {
@@ -1558,7 +1619,8 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             if (pair_off_[k] && !p->engaged()) {
                 // The backside tackle cuts off: a flat step into his play-side gap, then hinge.
                 const Body& bt = w_.body(p->blocker());
-                frame.push_back({p->blocker(), Input::from_stick(steer_to(bt.pos, {Scalar(-0.3), kOlY[cutoff_ol_] + ps * yards(0.9)}, Scalar(0.3)), kButtonSprint)});
+                if (cutoff_ol_ >= 0)
+                    frame.push_back({p->blocker(), Input::from_stick(steer_to(bt.pos, {Scalar(-0.3), kOlY[cutoff_ol_] + ps * yards(0.9)}, Scalar(0.3)), kButtonSprint)});
                 // The unblocked end: slow-play a yard inside his spot (or crash the mesh) until the
                 // handoff; after it the tackling system chases (overridden below for 0.15 s).
                 if (!contact_) {
@@ -1573,12 +1635,12 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             }
             if (contact_ && (!pair_off_[k] || p->engaged())) {
                 // How well the blocker has him: technique and strength, his against the defender's.
-                const LinemanRatings& br = setup_.line[std::size_t(blocker_of[k])];
+                const LinemanRatings& br = setup_.line[std::size_t(pair_ol_[k])];
                 const LinemanRatings& rr = setup_.rush[k];
                 const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.technique)) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength));
                 contact_->set_blocked(p->rusher(), p->engaged(), clamp(Scalar(0.6) + edge, 0, 1), p->blocker());
             }
-            frame.push_back({p->blocker(), p->run_block_input(lane)});
+            if (!(p->late() && !p->engaged())) frame.push_back({p->blocker(), p->run_block_input(lane)}); // a puller on his way: gap_line_inputs
             // A lineman who wins before the handoff aims at the mesh point (where the back will take
             // it), not at the back's spot now; after it the tackling system chases the carrier.
             Vec2 aim_at = qb;
@@ -1590,6 +1652,10 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             if (p->engaged() || !contact_) frame.push_back({p->rusher(), p->rusher_input(nullptr, aim_at)});
         }
         const Body& cn = w_.body(ol_[2]);
+        if (gap_scheme_) {
+            gap_line_inputs(frame);
+            goto second_level;
+        }
         if (zone_scheme_ && !center_released_) {
             // On the double, hip to hip with the guard on the play-side tackle. He climbs when the
             // Mike gets within 2 yards of the combo or declares (moves half a yard), at 0.60 s at the
@@ -1645,8 +1711,14 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                         by = bid;
                     }
                 };
-                check(ol_[2]);
+                if (!gap_scheme_) check(ol_[2]);
                 if (cutoff_ol_ >= 0) check(ol_[std::size_t(cutoff_ol_)]);
+                for (int c : climbers_)
+                    if (c >= 0) check(ol_[std::size_t(c)]);
+                for (int q = 0; q < puller_count_; ++q) {
+                    const Puller& pl = pullers_[std::size_t(q)];
+                    if (pl.kind == PullKind::Wrap && pl.up && !piled_) check(ol_[std::size_t(pl.ol)]);
+                }
                 for (int k = 0; k < 4; ++k) check(receivers_[std::size_t(k)]);
                 auto& until = walled_until_[std::size_t(i)];
                 if (on && !walled_rolled_[std::size_t(i)]) {
@@ -1888,6 +1960,12 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(center_released_ ? 1 : 0);
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
+    h.add_u8(static_cast<std::uint8_t>(gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0) | (trap_squeeze_ ? 32 : 0)));
+    for (int q = 0; q < puller_count_; ++q) {
+        h.add_u8(pullers_[std::size_t(q)].up ? 1 : 0);
+        h.add_u8(static_cast<std::uint8_t>(pullers_[std::size_t(q)].lb + 1));
+        h.add_u8(pullers_[std::size_t(q)].contested ? 1 : 0);
+    }
     h.add_u8(key_seen_right_ ? 1 : 0);
     h.add_u8(hole_read_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(hole_tick_));

@@ -139,12 +139,21 @@ const std::vector<PassConcept>& playbook();
 
 // A designed run: the back takes the handoff and heads for a hole (yards across from the
 // centre, + = left), then reads it: he may bounce a gap either way if it's clogged.
+// The blocking scheme (docs/research/football-philosophy/11 6, 8): zone (inside / outside), the
+// man-blocked dive, and the gap runs with pulling linemen - power (the backside guard wraps),
+// counter (the backside guard kicks out the end, the backside tackle wraps), trap (a lineman
+// left unblocked on purpose and trapped by the backside guard).
+enum class RunScheme : std::uint8_t { InsideZone, OutsideZone, Dive, Power, Counter, Trap };
 struct RunConcept {
     const char* name;
     Scalar hole_y;    // yards
     Scalar mesh_time; // s: when the handoff can happen
+    RunScheme scheme = RunScheme::Dive;
+    Scalar weight = 0; // share of the offense's run calls
 };
 const std::vector<RunConcept>& run_book();
+// A run call from the mix (u uniform in [0, 1)).
+int pick_run(Scalar u);
 
 // Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
 // starts his throw (then they go to his target); the AI uses it for his drop instead of his own
@@ -487,6 +496,36 @@ private:
     bool committed_ = false;             // he's past his press point: one lane, no more re-reads
     void assign_run_fits();
     void log_stuff();
+    // Gap runs (gaprun.cpp; 11 6.8, 8.5-8.7): power, counter, trap with today's five linemen.
+    enum class PullKind : std::uint8_t { Wrap, Kick, Trap };
+    struct Puller {
+        int ol = -1;                     // which lineman pulls
+        PullKind kind = PullKind::Wrap;
+        int pair = -1;                   // kick / trap: his pair (the defender he blocks)
+        bool up = false;                 // turned up into the hole
+        int up_tick = -1;
+        int lb = -1;                     // wrap: the linebacker he's on
+        bool contested = false;          // kick / trap: hands met, the contest is rolled
+    };
+    bool gap_scheme_ = false;
+    RunScheme scheme_ = RunScheme::Dive;
+    int run_side_ = 1;                   // +1: the play goes left
+    std::array<int, 4> pair_ol_{0, 1, 3, 4}; // the lineman on each defensive lineman
+    std::array<Puller, 2> pullers_{};
+    int puller_count_ = 0;
+    std::array<int, 2> climbers_{-1, -1}; // linemen climbing to linebackers
+    int emol_ = -1;                      // the play-side end (index into dl_)
+    bool spill_ = false;                 // he spills the puller (wrong-arm) instead of boxing
+    bool log_ = false;                   // the kick became a log: the ball goes outside him
+    bool piled_ = false;                 // the kick-out piled up: the wrap is blocked, the ball bounces
+    int gap_key_ = 0;                    // the back's key: 0 in (the designed hole), 1 out (+2.5 yd), 2 bounce (+5)
+    bool trap_squeeze_ = false;          // the trapped lineman read it and squeezed
+    Vec2 back_start_;
+    void plan_gap_blocks(const RunConcept& rc);
+    void setup_gap_pairs();
+    void gap_pull_reads();
+    void gap_line_inputs(std::vector<BodyInput>& frame);
+    void gap_contests();
     std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
     int pending_target_ = -1;
