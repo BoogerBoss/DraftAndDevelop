@@ -17,6 +17,9 @@ void ensure_picks(World& w);                                     // every team o
 std::vector<DraftPick*> draft_order(World& w, int year);         // the year's picks in order (numbers assigned)
 double pick_value(const World& w, int overallNumber);            // chart value
 double pick_value(const World& w, const DraftPick& p);           // a pick now (future picks at mid-round, discounted)
+// MG24M: future picks discounted by context (draft-day pick trades or player trades) and the team's win-now scale
+double pick_value(const World& w, const DraftPick& p, bool draftDay, const std::string& team);
+double future_pick_factor(const World& w, int yearsOut, bool draftDay, const std::string& team);
 DraftPick* find_pick(World& w, const std::string& id);
 std::vector<DraftPick*> picks_of(World& w, const std::string& team, int year = 0); // 0 = every year
 // Moves picks between teams (trades); checks ownership and the tradable window.

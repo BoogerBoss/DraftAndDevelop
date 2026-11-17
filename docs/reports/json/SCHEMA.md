@@ -192,3 +192,8 @@ file names its columns.
 - `schemes[]`: `id`, `label`, `side` (offence / defence / coverage), `packages` (package → share), `roleOverrides` ("package/slot" → role), `tendencies`, `manRate`, `playbook[]` (`playColumns`: name, concept, kind, package, situations).
 - `teams{id}`: `offence`, `defence`, `coverage`, `roleSnaps` (role → share of its side's snaps), `predictability` (0–1), `fit[]` (`fitColumns`: id, overall, scheme fit), `plans[]` (`planColumns`: season, week, opponent, pass %, play-action %, blitz %, man %, tilt %, target (their pass D − run D), read of us %, edge, featured ids).
 - `franchise.json` teams gain `packages` (the team's own, schemes applied) and `schemes`.
+
+### MG24T / MG24M additions
+- `franchise-soak.json` `seasons[].talentFlow`: `meanChange`, `perPlayer` (natural, invested, softCeiling, decline, cliff, stayersOther, rookiesIn, othersIn, retiredOut, othersOut, sizeEffect), `counts`, `means`, `abovePotential {n, meanBy}`; `churn` gains `playerTrades`, `deadlineDeals`, `capDumps`, `pickTrades`, `core_extension`; top-level `market` (`seasons`, `lastSeasons` / `perSeason`: position → `n`, `top5Pct`, `top10Pct`, `medianPct`, `p90Pct`, `top5Overall`, `top5Age`, `modelTop5Pct`; `stars85`: season → `reachedFa`, `tagged`, `extendedLastYear`; `veterans30`: season → `n`, `anchorMeanPct`, `phases`).
+- `franchise-trades.json` `trades[]` gain `kind` (player / deadline / cap_dump / picks) and `pickValues` (`[pick id, value as from saw it, as to saw it]`).
+- `franchise-draft.json` gains `classTiersNow` (year → `tiers` (tier → `truth`, `public`, `teams`), `missPct`), `classTiersAtDraft` (year → tier → `truth`, `public`, `teams`), `tierModel` (`levels`, `pickValueAdj`, `nextYearFactor`).

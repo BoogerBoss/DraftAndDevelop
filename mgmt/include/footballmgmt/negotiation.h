@@ -35,6 +35,10 @@ struct NegotiationResult {
 };
 
 // What the player asks this team for (the truth). Promises in the offer are valued by credibility.
+// MG24M veteran ask anchoring: his share (personality, honours), the fade today, and the anchor in dollars.
+double veteran_anchor_share(const World& w, const Player& p);
+double veteran_anchor_fade(const World& w);
+Money veteran_anchor(const World& w, const Player& p);
 Ask player_ask(const World& w, const std::string& playerId, const std::string& team, const std::vector<std::string>& promises = {});
 // How this team reads his preferences (1-20): own players clearly over time, others roughly (fog).
 std::map<std::string, int> believed_preferences(const World& w, const std::string& team, const std::string& playerId);

@@ -10,8 +10,27 @@
   "age": { "from": 28, "perYear": 0.12, "floor": 0.2 },
   // Contract: surplus per year (market - cap hit) x years left, as a share of 3 years' market, +/- max.
   "contract": { "max": 0.6 },
-  // Need: a thin position on the receiving team adds this share.
-  "need": 0.15,
+  // Need and fit (MG24M, Rob, mg23-market-changes.md section 1): a player's value to a team scales with
+  // the role he'd have there (both sides use it, so a backup on one team can be a starter's value to
+  // another): backup .. first backup .. starter .. starter at a need .. starter at a big need (2+ short),
+  // x (1 + fitPerPoint x (scheme fit - overall)).
+  "roleScale": { "backup": 0.8, "firstBackup": 0.92, "starter": 1.1, "starterNeed": 1.25, "starterBigNeed": 1.35, "fitPerPoint": 0.02 },
+  // Deadline sellers (MG24M): in the last `weeksBefore` weeks before the deadline, teams out of the race
+  // (at least `minGames` played, win share <= sellerMaxWinPct, or a rebuild GM below .500) shop veterans
+  // aged vetAge+ and expiring contracts (overall >= minOverall) for picks, valuing them x sellerDiscount;
+  // contenders (win share >= buyerMinWinPct) who'd start him call. At most maxPerWeek a week.
+  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerMaxWinPct": 0.4, "rebuildMaxWinNow": 7, "buyerMinWinPct": 0.55,
+                "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 4 },
+  // Cap dumps (MG24M): on offseason trade days, a team with cap room under `tightShare` of the cap moves its
+  // most overpaid player (cut saving beyond a minimum salary >= minExcessM, cap hit above his market value)
+  // to a team with room >= his hit + takerRoomShare of the cap that would at least back up with him; it
+  // attaches its latest late-round pick when the taker would only use him as a backup. maxPerWeek a week.
+  // Depth trades (MG24M; most real trades are small: a backup for a late pick): a team short at a position
+  // (chance x its aggressive scale / 10) calls about a player who is a backup on his own team (role scale <=
+  // firstBackup there) but would start or rotate for it (>= starter), overall >= minOverall; picks paid
+  // smallest first. At most maxPerWeek a week.
+  "depth": { "chance": 0.22, "minOverall": 60, "maxPerWeek": 4 },
+  "capDump": { "tightShare": 0.02, "minExcessM": 4, "takerRoomShare": 0.06, "sweetenerFromRound": 5, "maxPerWeek": 2 },
   // Philosophy (B9): win-now GMs value players more and picks less (per point from 10); GMs who trade
   // picks away value picks less.
   "winNowPerPoint": 0.03, "tradesPicksPerPoint": 0.025,
@@ -20,7 +39,9 @@
   "acceptMargin": 0.05,
   // AI-initiated offers: each week (and in the offseason window) a team calls with this chance, scaled by
   // its aggressive scale and the target's tag call rate; at most `maxPerWeek` league-wide.
-  "callChance": 0.35, "maxPerWeek": 5, "offseasonWeeks": [0, 8],
+  // MG24M timing (trade-patterns.md): offseason weeks after the league year, the weeks around the cut-down
+  // (`cutdownWeeks` before it, and its day), Tuesdays in season, and deadline day (up to deadlineDayMax deals).
+  "callChance": 0.5, "maxPerWeek": 7, "offseasonWeeks": [0, 8], "cutdownWeeks": 3, "deadlineDayMax": 10,
   // Packages: up to this many assets a side.
   "maxAssets": 4,
   // Head pro scout report: cap trouble when next season's committed money is above this share of the cap.

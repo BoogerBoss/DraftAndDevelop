@@ -161,13 +161,50 @@ void register_waiver_interest(World& w)
     }
 }
 
+// MG24M: after the cut-down an anchored veteran signs only when the team's offer (his market value x the
+// role he'd have there: an injury hole raises it) covers his ask.
+bool takes_in_season_offer(const World& w, const std::string& team, const Player& p)
+{
+    if (w.today < w.year.day_of("cutdown") || veteran_anchor(w, p) <= 0) return true;
+    const double offer = static_cast<double>(market_apy(w, p, cap_season(w))) * trade_role_scale(w, team, p);
+    return offer >= static_cast<double>(player_ask(w, p.id, team).apy);
+}
+
 Player* best_free_agent(World& w, const std::string& team, const std::string& group, double minValue)
 {
     Player* best = nullptr;
     for (auto& p : w.st.players)
-        if (p.status == Status::FreeAgent && (group.empty() || p.group == group) && w.value(p, team) >= minValue && (!best || w.value(p, team) > w.value(*best, team)))
+        if (p.status == Status::FreeAgent && (group.empty() || p.group == group) && w.value(p, team) >= minValue && (!best || w.value(p, team) > w.value(*best, team)) &&
+            takes_in_season_offer(w, team, p))
             best = &p;
     return best;
+}
+
+// MG24M: still unsigned after week N, a veteran may retire (weekly, by age and competitiveness).
+void unsigned_veterans_retire(World& w)
+{
+    const Json& A = w.faData.at("veteranAnchor");
+    const int zw = A.value("zeroAfterWeek", 4);
+    bool weekly = false;
+    for (std::size_t i = static_cast<std::size_t>(std::max(0, zw - 1)); i < w.year.weekGames.size(); ++i) weekly = weekly || w.today == w.year.weekGames[i] + 1;
+    if (!weekly) return;
+    Rng r = w.rng("unsigned-retire");
+    const int minAge = A.value("retireMinAge", 30);
+    std::set<std::string> gone;
+    for (const auto& p : w.st.players) {
+        if (p.status != Status::FreeAgent || p.age < minAge) continue;
+        auto f = w.files.find(p.id);
+        if (f == w.files.end() || f->second.seasons.empty()) continue;
+        const double comp = p.personality[static_cast<std::size_t>(w.pd.trait("competitiveness"))];
+        const double chance = (A.value("weeklyBase", 0.06) + A.value("perYearOver", 0.01) * (p.age - minAge)) * std::max(0.1, 1.0 - A.value("competitivenessPull", 0.3) * (comp - 10) / 10.0);
+        if (!r.chance(chance)) continue;
+        record_retirement(w, p);
+        w.log_tx("", "retire", p.id, "unsigned veteran");
+        gone.insert(p.id);
+    }
+    if (gone.empty()) return;
+    w.st.players.erase(std::remove_if(w.st.players.begin(), w.st.players.end(), [&](const Player& p) { return gone.count(p.id) > 0; }), w.st.players.end());
+    w.reindex();
 }
 
 std::string neediest_group(World& w, const std::string& team)
@@ -710,6 +747,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             for (int gd : W.year.weekGames) tradeDay = tradeDay || W.today == gd + 2;
             const auto& ow = W.tradeData.at("offseasonWeeks");
             for (int k = ow[0].get<int>(); k <= ow[1].get<int>(); ++k) tradeDay = tradeDay || W.today == W.year.start + 7 * k + 3;
+            // MG24M timing: the weeks before the cut-down, its day, and deadline day
+            const int cut = W.year.day_of("cutdown");
+            for (int k = 1; k <= W.tradeData.value("cutdownWeeks", 3); ++k) tradeDay = tradeDay || W.today == cut - 7 * k;
+            tradeDay = tradeDay || W.today == cut || W.today == W.year.tradeDeadline;
             if (tradeDay) {
                 step = "ai_trade_week";
                 ai_trade_week(W);
@@ -722,6 +763,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         contracts_daily(W);
         step = "holdouts_daily";
         holdouts_daily(W);
+        step = "unsigned_veterans_retire";
+        unsigned_veterans_retire(W);
         if (W.today == W.year.tradeDeadline) {
             W.afterTradeDeadline = true;
             W.log_tx("", "event", "", "Trade deadline");

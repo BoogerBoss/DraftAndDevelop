@@ -1,6 +1,7 @@
 #include "footballmgmt/free_agency.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <set>
 
@@ -58,7 +59,7 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
     std::vector<std::string> considering;
     for (const auto& x : w.faOffers)
         if (x.playerId == o.playerId && x.team != o.team) considering.push_back(x.team);
-    w.faLog.push_back({w.today, o.playerId, o.team, o.apy, o.years, how, considering});
+    w.faLog.push_back({w.today, o.playerId, o.team, o.apy, o.years, how, considering, p->overall, p->age, p->group == "ST" ? p->position : p->group});
     drop_offers(w, o.playerId);
     return "";
 }
@@ -223,6 +224,25 @@ void fa_negotiating_window(World& w)
 
 void fa_open(World& w)
 {
+    // MG24M reports: veterans 30+ on the market and stars (85+) who reached it, tagged or extended first
+    {
+        const int s = cap_season(w);
+        const int minAge = w.faData.at("veteranAnchor").value("retireMinAge", 30);
+        std::array<int, 3> stars{};
+        for (const auto& p : w.st.players) {
+            if (p.status == Status::FreeAgent && p.age >= minAge && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) {
+                const Money m = market_apy(w, p, s);
+                w.vetFa.push_back({s, p.id, p.age, m > 0 ? static_cast<double>(veteran_anchor(w, p)) / static_cast<double>(m) : 0.0});
+            }
+            if (p.overall < 85) continue;
+            if (p.status == Status::FreeAgent && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) ++stars[0];
+            if (auto c = w.contracts.find(p.id); c != w.contracts.end() && (c->second.kind == "franchise" || c->second.kind == "transition")) ++stars[1];
+        }
+        for (const auto& t : w.log)
+            if (t.day > w.today - 365 && (t.kind == "extension" || t.kind == "core_extension"))
+                if (const Player* p = w.player(t.playerId); p && p->overall >= 85) ++stars[2];
+        w.starFa[s] = stars;
+    }
     Rng r = w.rng("fa-open");
     std::vector<FaOffer> verbals;
     for (const auto& o : w.faOffers)

@@ -12,12 +12,21 @@
   "clockMinutes": [8, 7, 5, 5, 5, 5, 4],
   // Pick value chart (a modern analytics-style chart: value of the nth overall pick), log-linear between
   // anchors. Future picks are valued at the middle of their round, discounted per year out.
-  "pickValue": [[1, 1000], [5, 760], [10, 590], [16, 450], [32, 290], [48, 200], [64, 150], [96, 92], [128, 58], [160, 38], [192, 25], [224, 16], [260, 10]],
+  // MG24M (Rob, mg23-market-changes.md 1.7; docs/research/trade-patterns.md): a Johnson-shaped chart
+  // (scaled to #1 = 1000): steep through round 1, late rounds worth little.
+  "pickValue": [[1, 1000], [2, 867], [5, 567], [10, 433], [16, 333], [24, 250], [32, 197], [48, 140], [64, 90], [96, 39], [128, 15], [160, 9], [192, 5.7], [224, 2.7], [260, 1.2]],
   "futureDiscount": 0.85,
+  // Future picks: x1 / x2 years out, in draft-day pick trades and in player trades; a win-now GM discounts
+  // them more, a rebuilding one less (up to winNowShift at the ends of the scale).
+  "futurePicks": { "draftDay": [0.6, 0.55], "playerTrades": [0.85, 0.8], "winNowShift": 0.1 },
   // Draft-day trades: a team trades up when its top target is clearly better (board value) than what it
   // expects at its own pick and the price is fair on the chart. The owner of the pick accepts at
   // `ownerMinGain` over his pick's value. At most `maxTradesPerDraft` across the league.
-  "tradeUp": { "minBoardGap": 3.0, "premium": 0.06, "ownerMinGain": 0.03, "maxPicksPackage": 3, "maxTradesPerDraft": 26, "lookAhead": 12 },
+  // MG24M: teams trading up pay a premium between premiumMin and premiumMax (qbPremiumMax for a QB);
+  // up to maxTradesPerDraft draft-weekend trades (target 25-40, ~33). The GM's draft_lean scale (1-20,
+  // data/ai/philosophies.json) tilts who moves up (high) and who moves down (low).
+  "tradeUp": { "minBoardGap": 3.0, "premium": 0.06, "premiumMin": 0.05, "premiumMax": 0.25, "qbPremiumMax": 0.4, "ownerMinGain": 0.03,
+               "maxPicksPackage": 3, "maxTradesPerDraft": 36, "lookAhead": 12 },
   // How AI teams pick: board value + need bonus (points per missing starter at the position, scaled by
   // the GM's win-now scale) x the GM's positional value for the group.
   // scarcityPoints: board points added at most when a position is thin in this class (class strength).
@@ -36,5 +45,30 @@
   // Staff-hire picks (B7): two 3rd-round picks, one in each of the next two drafts, outside the 32.
   "staffHirePicks": { "round": 3, "drafts": 2 },
   // Conditional picks (R10): checked at season end.
-  "conditionKinds": ["snap_share", "games_started", "playoffs", "re_signed", "pro_bowl"]
+  "conditionKinds": ["snap_share", "games_started", "playoffs", "re_signed", "pro_bowl"],
+
+  // Draft-day trade-downs (MG24M, Rob): at its pick, a team with nobody it rates left (its best available
+  // within `maxBoardGap` board points of the prospect it could still get `lookAhead` picks later) shops the
+  // pick; chance x its aggressive scale / 10. A later team that wants to move up pays by the chart, as in
+  // a trade-up. Trade-ups and trade-downs share tradeUp.maxTradesPerDraft.
+  "tradeDown": { "maxBoardGap": 1.0, "lookAhead": 10, "chance": 0.45, "weakClassChance": 0.5 },
+
+  // Pick values follow class quality by tier (MG24M, Rob, mg23-market-changes.md section 5). Each class has
+  // a true level per tier (round 1, rounds 2-3, rounds 4-7): the tier's mean true draft value against a
+  // reference sampled from the generator (`referenceClasses` classes), as a z-score cut at `zCuts` into
+  // barren / weak / normal / deep / elite. Each team sees the true level or one step either side: a miss
+  // chance from its director of player personnel and scouts (judging ratings) and how far the season has
+  // gone; next year's class misses more; classes 2+ years out have no view. Pick trade values move by
+  // `pickValueAdj` (by level, per tier) from the team's own view; next year's picks by `nextYearFactor` of
+  // that. Pundits read the public view (`publicMiss`).
+  "classTiers": {
+    "tiers": [ { "id": "r1", "label": "Round 1", "rounds": [1, 1] }, { "id": "r23", "label": "Rounds 2-3", "rounds": [2, 3] },
+               { "id": "r47", "label": "Rounds 4-7", "rounds": [4, 7] } ],
+    "levels": ["barren", "weak", "normal", "deep", "elite"],
+    "zCuts": [-1.3, -0.5, 0.5, 1.3],
+    "referenceClasses": 8,
+    "pickValueAdj": { "r1": [-0.15, -0.08, 0, 0.08, 0.15], "r23": [-0.1, -0.05, 0, 0.05, 0.1], "r47": [-0.06, -0.03, 0, 0.03, 0.06] },
+    "nextYearFactor": 0.5,
+    "view": { "missMax": 0.6, "missMin": 0.05, "skillWeight": 0.3, "progressWeight": 0.25, "nextYearExtra": 0.2, "publicMiss": 0.3 }
+  }
 }

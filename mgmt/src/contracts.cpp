@@ -405,6 +405,7 @@ void on_release(World& w, const std::string& team, const std::string& id, bool w
     w.contracts.erase(it);
     if (c.kind == "practice_squad") return;
     PlayerFile& f = w.file(id);
+    f.lastApy = c.apy();
     const int s = cap_season(w);
     if (full_model(w)) {
         const bool afterJune1 = w.today >= june1_day(s) && w.today < w.year.nextStart;
@@ -516,7 +517,7 @@ std::string extend_contract(World& w, const std::string& team, const std::string
     if (it == w.contracts.end() || it->second.teamId != team) return id + " has no contract with " + team;
     Contract& c = it->second;
     const int s = cap_season(w);
-    if (c.kind == "rookie" && s - c.first_season() < w.rules.leagueAndCap.rookieExtensionAfterYears)
+    if (c.kind == "rookie" && s - c.signedSeason < w.rules.leagueAndCap.rookieExtensionAfterYears) // MG24M: signed season (past years roll off the contract)
         return "rookie deals can't be extended until after his " + std::to_string(w.rules.leagueAndCap.rookieExtensionAfterYears) + "rd season";
     if (!full_model(w)) bonus = 0;
     const Player* p = w.player(id);
@@ -893,13 +894,14 @@ void contracts_new_league_year(World& w)
             PlayerFile& f = w.file(id);
             f.reserve = Reserve::None;
             f.lastTeam = c.teamId;
+            f.lastApy = c.apy();
             if (free_agent_class(w, id) == "ufa") { f.expiredFrom = c.teamId; f.expiredSeason = s; }
             w.log_tx(c.teamId, "contract_expired", id, free_agent_class(w, id));
         }
     }
     // proven performance escalator: rounds 2-7 entering their 4th season
     for (auto& [id, c] : w.contracts) {
-        if (c.kind != "rookie" || c.draftRound < 2 || c.ppeLevel > 0 || s - c.first_season() != 3) continue;
+        if (c.kind != "rookie" || c.draftRound < 2 || c.ppeLevel > 0 || s - c.signedSeason != 3) continue; // MG24M: signed season (past years roll off)
         const int lvl = ppe_level(w, id);
         if (lvl == 0) continue;
         ContractYear* y = c.year(s);
@@ -1054,7 +1056,9 @@ void generate_initial_contracts(World& w)
             }
     }
 }
-// MG24T (public): what releasing `id` today would save this season (cap hit minus the dead money it creates now).
+// MG24T (public): what releasing `id` today would save this season (the cap hit that stops counting minus
+// the dead money it creates now). MG24M: under the offseason top-51 rule only a top-51 hit counts, and
+// releasing one lets the 52nd count instead; a player outside the 51 saves nothing.
 Money release_saving(const World& w, const std::string& id)
 {
     auto it = w.contracts.find(id);
@@ -1062,6 +1066,22 @@ Money release_saving(const World& w, const std::string& id)
     const Contract& c = it->second;
     const int s = cap_season(w);
     Money hit = cap_hit(w, c, s), dead = 0;
+    if (top51_now(w) && s == w.year.season && c.kind != "practice_squad") {
+        auto& cache = w.top51Cache[c.teamId];
+        if (cache.day != w.today || cache.contracts != w.contracts.size()) {
+            cache.day = w.today;
+            cache.contracts = w.contracts.size();
+            cache.hits.clear();
+            for (const auto& [k, x] : w.contracts)
+                if (x.teamId == c.teamId && x.kind != "practice_squad") cache.hits.push_back(cap_hit(w, x, s));
+            std::sort(cache.hits.rbegin(), cache.hits.rend());
+        }
+        const auto n = static_cast<std::size_t>(w.rules.leagueAndCap.top51Count);
+        if (cache.hits.size() > n) {
+            const Money cut51 = cache.hits[n - 1], next = cache.hits[n];
+            hit = hit < cut51 ? 0 : hit - next; // outside the 51: nothing; inside: the 52nd takes his place
+        }
+    }
     const bool afterJune1 = w.today >= day_number(s, 6, 1);
     if (w.rules.leagueAndCap.capModel == CapModel::Full)
         for (const auto& y : c.years) {

@@ -24,5 +24,8 @@ struct SoakCheck {
 // Checks read at equilibrium (MG24T): the last `window` snapshots (all of them if window <= 0 or fewer
 // exist), plus trend checks: mean age and mean overall must move less than about 0.1 a season.
 std::vector<SoakCheck> franchise_sanity(const World& w, int window = 5);
+// MG24M market report: free-agent prices by position (last `lastSeasons` seasons pooled, and per season,
+// with the market model's own value), stars (85+) reaching free agency, veterans 30+ signing by phase.
+Json market_report(const World& w, int lastSeasons = 5);
 
 } // namespace fmgmt

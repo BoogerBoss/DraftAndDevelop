@@ -32,7 +32,15 @@
   // Holdouts (R13): at camp, a player well underpaid against his market (market / cap hit >= ratio) with
   // two or fewer years left and enough leverage holds out (stays away: fined daily) or holds in (reports,
   // won't practise). The AI team then extends him or waits; he returns by the opener.
-  "holdout": { "marketRatio": 2.0, "minOverall": 82, "maxYearsLeft": 2, "ambitionMin": 14, "holdInIfProfessionalism": 12, "teamExtendChance": 0.75 },
+  // MG24M (Rob, mg23-market-changes.md section 2): a holdout or hold-in also needs `minAccrued` accrued
+  // seasons; under the daily-fine rules most report and refuse to practise (hold in): only ambition >=
+  // `holdOutAmbition` with professionalism <= `holdOutMaxProfessionalism` stays away.
+  "holdout": { "marketRatio": 2.0, "minOverall": 82, "maxYearsLeft": 2, "ambitionMin": 14, "teamExtendChance": 0.85,
+               "minAccrued": 3, "holdOutAmbition": 17, "holdOutMaxProfessionalism": 8 },
+  // MG24M: AI teams extend young core starters early, from the end of a player's third season (the rules'
+  // first chance), before camp: overall >= minOverall, age <= maxAge, on his rookie deal. Chance per camp
+  // = chance x (1 - ruthlessPerPoint x (ruthless - 10)) x (1 + capPlanningPerPoint x (GM cap_management - 10)).
+  "coreExtension": { "fromAccrued": 3, "minOverall": 78, "maxAge": 27, "chance": 0.7, "ruthlessPerPoint": 0.04, "capPlanningPerPoint": 0.02 },
   // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
   // signing one; restructures are allowed.
   "coolingOff": true

@@ -499,6 +499,64 @@
       { label: "Retired out", get: (s) => `${s.talentFlow.counts.retiredOut} (${s.talentFlow.means.retiredOut})` },
       { label: "Others out", get: (s) => `${s.talentFlow.counts.othersOut} (${s.talentFlow.means.othersOut})` }], S)));
   };
+  // ---------------------------------------------------------------- Market: FA prices, veterans, trades by kind, class tiers (MG24M)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["market", "Market"]);
+  VIEWS.market = (view, args) => {
+    intro(view, "Market", "Free-agent prices by position over the last five seasons (APY as % of the cap) against the market model's own value; stars reaching free agency; when veterans 30+ sign; trades by kind; and each team's view of the coming classes by tier, against the truth.");
+    if (!need(view, "franchise-soak")) return;
+    const M = DATA["franchise-soak"].market || {};
+    const S = DATA["franchise-soak"].seasons;
+    const L = M.lastSeasons || {};
+    const rows = Object.entries(L).sort((a, b) => b[1].top5Pct - a[1].top5Pct);
+    view.append(wide(`Free-agent prices, seasons ${(M.seasons || []).join("–")} (APY as % of the cap)`, UI.table([
+      { label: "Position", get: (e) => e[0] }, { label: "Signings", get: (e) => e[1].n, num: true },
+      { label: "Top 5", get: (e) => e[1].top5Pct, num: true }, { label: "Top 10", get: (e) => e[1].top10Pct, num: true },
+      { label: "Median", get: (e) => e[1].medianPct, num: true }, { label: "90th pct", get: (e) => e[1].p90Pct, num: true },
+      { label: "Model value (top-5 overall, age 27)", get: (e) => e[1].modelTop5Pct, num: true },
+      { label: "Top-5 overall / age", get: (e) => `${e[1].top5Overall} / ${e[1].top5Age}` }], rows)));
+    const per = M.perSeason || {};
+    const seasons = Object.keys(per).sort();
+    const groups = [...new Set(seasons.flatMap((s) => Object.keys(per[s])))].sort();
+    if (seasons.length) view.append(wide("Top-5 mean by season (% of the cap) — swings show here", UI.table([
+      { label: "Position", get: (g) => g }, ...seasons.map((s) => ({ label: s, get: (g) => (per[s][g] ? per[s][g].top5Pct : ""), num: true }))], groups)));
+    const stars = M.stars85 || {};
+    const grid = h("div", { class: "grid" });
+    view.append(grid);
+    grid.append(card("Stars (85+): reached free agency vs tagged / extended", UI.table([
+      { label: "Season", get: (e) => e[0] }, { label: "Reached FA", get: (e) => e[1].reachedFa, num: true },
+      { label: "Tagged", get: (e) => e[1].tagged, num: true }, { label: "Extended (prev. 12 months)", get: (e) => e[1].extendedLastYear, num: true }], Object.entries(stars))));
+    const vets = M.veterans30 || {};
+    const phases = ["fa_week1", "fa_rest", "camp", "cutdown", "weeks1_4", "later", "never"];
+    grid.append(card("Veterans 30+ on the market: when they signed (and their opening anchor)", UI.table([
+      { label: "Season", get: (e) => e[0] }, { label: "Veterans", get: (e) => e[1].n, num: true }, { label: "Anchored", get: (e) => e[1].anchored ?? "", num: true }, { label: "Anchor % of market (anchored)", get: (e) => e[1].anchorMeanPct, num: true },
+      ...phases.map((p) => ({ label: label(p), get: (e) => e[1].phases[p] || 0, num: true }))], Object.entries(vets))));
+    view.append(wide("Trades by kind, per season", UI.table([
+      { label: "Season", get: (s) => s.season }, { label: "Player trades", get: (s) => s.churn.playerTrades ?? "", num: true },
+      { label: "of which deadline deals", get: (s) => s.churn.deadlineDeals ?? "", num: true }, { label: "Cap dumps", get: (s) => s.churn.capDumps ?? "", num: true },
+      { label: "Pick trades", get: (s) => s.churn.pickTrades ?? "", num: true }, { label: "Holdouts", get: (s) => s.churn.holdout, num: true },
+      { label: "Hold-ins", get: (s) => s.churn.hold_in, num: true }, { label: "Early core extensions", get: (s) => s.churn.core_extension ?? "", num: true }], S)));
+    if (DATA["franchise-draft"] && DATA["franchise-draft"].classTiersNow) {
+      const D = DATA["franchise-draft"];
+      const team = args[0] && DATA.idx.team.get(args[0]) ? args[0] : DATA.league.teams[0].id;
+      view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "market/" + v)))));
+      const tierRows = [];
+      for (const [y, yj] of Object.entries(D.classTiersNow))
+        for (const [tier, t] of Object.entries(yj.tiers)) tierRows.push({ year: y, tier, truth: t.truth, pub: t.public, mine: t.teams[team], miss: yj.missPct[team] });
+      for (const [y, h0] of Object.entries(D.classTiersAtDraft || {}))
+        for (const [tier, t] of Object.entries(h0)) tierRows.push({ year: y + " (draft day)", tier, truth: t.truth, pub: t.public, mine: t.teams[team], miss: "" });
+      const mark = (r) => (r.mine === r.truth ? "right" : r.mine ? "one step off" : "no view");
+      view.append(wide(`Class quality by tier — ${teamName(team)}'s view vs the truth`, UI.table([
+        { label: "Class", get: (r) => r.year }, { label: "Tier", get: (r) => ({ r1: "Round 1", r23: "Rounds 2–3", r47: "Rounds 4–7" })[r.tier] || r.tier },
+        { label: "Truth", get: (r) => r.truth }, { label: "Our view", get: (r) => r.mine || "—" }, { label: "Read", get: mark },
+        { label: "Pundits", get: (r) => r.pub || "—" }, { label: "Miss chance %", get: (r) => r.miss, num: true }], tierRows.reverse())));
+      if (DATA["franchise-trades"]) {
+        const mine = DATA["franchise-trades"].trades.filter((t) => (t.from === team || t.to === team) && t.pickValues && t.pickValues.length);
+        view.append(wide(`Pick values in ${teamName(team)}'s trades (chart points as each side saw them)`, UI.table([
+          { label: "Date", get: (t) => t.date }, { label: "Kind", get: (t) => t.kind }, { label: "With", get: (t) => (t.from === team ? t.to : t.from) },
+          { label: "Picks: id (from's value / to's value)", get: (t) => t.pickValues.map((p) => `${p[0]} (${p[1]} / ${p[2]})`).join(", ") }], mine.slice().reverse())));
+      }
+    }
+  };
   // ---------------------------------------------------------------- Trades (MG22)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["trades", "Trades"]);
   VIEWS.trades = (view, args) => {
@@ -509,7 +567,7 @@
     view.append(h("div", { class: "controls" }, control("Pro scout report for", select(teamOptions(), team, (v) => (location.hash = "trades/" + v)))));
     const asset = (ps, picks) => [...ps.map((id) => `${person(id).name} (${person(id).position})`), ...picks].join(", ") || "—";
     view.append(wide(`Every trade (${X.trades.length})`, UI.table([
-      { label: "Date", get: (t) => t.date }, { label: "Caller", get: (t) => t.from }, { label: "Caller gets", get: (t) => asset(t.toPlayers, t.toPicks) },
+      { label: "Date", get: (t) => t.date }, { label: "Kind", get: (t) => label(t.kind || "player") }, { label: "Caller", get: (t) => t.from }, { label: "Caller gets", get: (t) => asset(t.toPlayers, t.toPicks) },
       { label: "Partner", get: (t) => t.to }, { label: "Partner gets", get: (t) => asset(t.fromPlayers, t.fromPicks) },
       { label: "Caller give / get", get: (t) => `${Math.round(t.fromGive)} / ${Math.round(t.fromGet)}` },
       { label: "Partner give / get", get: (t) => `${Math.round(t.toGive)} / ${Math.round(t.toGet)}` }], X.trades.slice().reverse())));

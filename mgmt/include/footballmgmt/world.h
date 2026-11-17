@@ -69,7 +69,8 @@ struct PlayerFile {
     int expiredSeason = 0;
     int waiverDay = -1;
     bool ipp = false;                  // International pathway player (practice-squad exemption)
-    bool ippSlot = false;              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
+    bool ippSlot = false;
+    Money lastApy = 0;                 // MG24M: APY of his previous contract (veteran ask anchoring)              // signed into the practice squad's international slot (MG24T: explicit, not first-found)
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
     int peakOverall = 0, peakAge = 0, firstSeenAge = 0; // MG23: tracked at each season snapshot
@@ -111,6 +112,7 @@ struct TeamFile {
     std::vector<DepthPackage> packages;          // the depth packages its schemes use (shares and roles applied)
     std::map<std::string, double> roleSnaps;     // role -> share of its side's snaps (scheme fit)
     std::vector<GamePlan> plans;                 // every game's plan, oldest first (tendencies, P7)
+    bool selling = false;                        // MG24M: a deadline seller this week
 };
 
 struct RosterPolicy {
@@ -174,6 +176,12 @@ public:
     std::vector<FaOffer> faOffers;
     std::vector<OfferSheet> offerSheets;
     std::vector<FaSigning> faLog;
+    // MG24M: veterans 30+ in free agency at its opening (anchor as a share of market value) and the stars who
+    // reached it (season -> reached / tagged / extended, overall 85+)
+    struct VetFa { int season = 0; std::string playerId; int age = 0; double anchorShare = 0; };
+    std::vector<VetFa> vetFa;
+    std::map<int, std::array<int, 3>> starFa;
+    std::map<int, Json> tierHistory; // MG24M: draft year -> tier -> {truth, public, teams{}} as seen on draft day
     // long-run health (MG23): one snapshot per season at week 1, every retirement, daily invariant results
     Json seasonSnapshots = Json::array();
     std::vector<RetirementRecord> retirements;
@@ -225,6 +233,11 @@ public:
     double value(const Player& p, const std::string& byTeam) const; // roster value as a team reads it
     double cap_tightness(const std::string& team) const; // MG24T: 1 = no room .. minTight = plenty (cached per day)
     mutable std::map<std::string, std::pair<int, double>> roomCache;
+    struct Top51Cache { int day = -1; std::size_t contracts = 0; std::vector<Money> hits; };
+    mutable std::map<std::string, Top51Cache> top51Cache; // MG24M: release savings under the top-51 rule
+    // MG24M class tiers: the generator reference (tier -> mean, sd) and the truth per class (cached per day)
+    mutable std::map<std::string, std::pair<double, double>> tierRef;
+    mutable std::map<int, std::pair<int, std::map<std::string, std::string>>> tierTruthCache;
     Rng rng(const std::string& purpose) const;                      // deterministic: seed + day + purpose
 
     // --- time

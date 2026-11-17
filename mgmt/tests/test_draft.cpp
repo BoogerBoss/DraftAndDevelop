@@ -61,7 +61,7 @@ TEST_CASE("draft: classes two years ahead; every team has a GM philosophy")
     CHECK(byYear.count(2028));
     CHECK(w.classStrength.count(2028));
     for (const auto& [id, t] : w.teams) {
-        CHECK(t.philosophy.scale.size() == 6);
+        CHECK(t.philosophy.scale.size() == 7); // MG24M: + draft_lean
         for (const auto& [k, v] : t.philosophy.scale) { CHECK(v >= 1); CHECK(v <= 20); }
     }
 }

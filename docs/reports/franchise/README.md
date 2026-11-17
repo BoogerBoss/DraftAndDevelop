@@ -17,13 +17,13 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Baltimore Harbormasters |
-| 2028 | DC Statesmen |
-| 2029 | Pittsburgh Forge |
-| 2030 | Miami Sol |
-| 2031 | Paris Lumière |
-| 2032 | Houston Slicks |
-| 2033 | Denver Prospectors |
+| 2027 | Seattle Evergreens |
+| 2028 | Los Angeles Comets |
+| 2029 | Houston Slicks |
+| 2030 | Houston Slicks |
+| 2031 | Madrid Imperials |
+| 2032 | Mexico City Quetzales |
+| 2033 | Paris Lumière |
 | 2034 | Madrid Imperials |
-| 2035 | Dallas Wranglers |
-| 2036 | London Swans |
+| 2035 | Minneapolis Pines |
+| 2036 | Cleveland Iron |

@@ -383,6 +383,35 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
            << ch.at("holdout").get<int>() + ch.at("hold_in").get<int>() << " | " << r.at("n").get<int>() << " (" << r.at("medianAge").get<double>() << ", "
            << r.at("medianCareer").get<double>() << ") |\n";
     }
+    // MG24M: trades by kind, free-agent prices, stars and veterans
+    md << "\n## Trades by kind and holdouts (MG24M)\n\n| Season | Player trades | Deadline deals | Cap dumps | Pick trades | Holdouts | Hold-ins | Early core extensions |\n|---|---|---|---|---|---|---|---|\n";
+    for (const auto& s : w.seasonSnapshots) {
+        const auto& ch = s.at("churn");
+        md << "| " << s.at("season").get<int>() << " | " << ch.value("playerTrades", 0) << " | " << ch.value("deadlineDeals", 0) << " | " << ch.value("capDumps", 0) << " | "
+           << ch.value("pickTrades", 0) << " | " << ch.value("holdout", 0) << " | " << ch.value("hold_in", 0) << " | " << ch.value("core_extension", 0) << " |\n";
+    }
+    {
+        const Json M = market_report(w);
+        md << "\n## Free-agent prices by position (MG24M, report only), seasons " << M.at("seasons")[0].get<int>() << "-" << M.at("seasons")[1].get<int>()
+           << "\n\nAPY as % of the cap. Model = market.json's value for a player of the top five's overall at age 27.\n\n"
+              "| Position | Signings | Top 5 | Top 10 | Median | 90th pct | Model | Top-5 overall / age |\n|---|---|---|---|---|---|---|---|\n";
+        for (auto it = M.at("lastSeasons").begin(); it != M.at("lastSeasons").end(); ++it) {
+            const auto& g = it.value();
+            md << "| " << it.key() << " | " << g.at("n").get<int>() << " | " << g.at("top5Pct").get<double>() << " | " << g.at("top10Pct").get<double>() << " | "
+               << g.at("medianPct").get<double>() << " | " << g.at("p90Pct").get<double>() << " | " << g.at("modelTop5Pct").get<double>() << " | "
+               << g.at("top5Overall").get<double>() << " / " << g.at("top5Age").get<double>() << " |\n";
+        }
+        md << "\n### Stars (85+) at free agency\n\n| Season | Reached FA | Tagged | Extended in the 12 months before |\n|---|---|---|---|\n";
+        for (auto it = M.at("stars85").begin(); it != M.at("stars85").end(); ++it)
+            md << "| " << it.key() << " | " << it.value().at("reachedFa").get<int>() << " | " << it.value().at("tagged").get<int>() << " | " << it.value().at("extendedLastYear").get<int>() << " |\n";
+        md << "\n### Veterans 30+ on the market: when they signed\n\n| Season | Veterans | Anchor % of market (anchored only) | FA week 1 | Rest of FA | Camp | Cut-down | Weeks 1-4 | Later | Never |\n|---|---|---|---|---|---|---|---|---|---|\n";
+        for (auto it = M.at("veterans30").begin(); it != M.at("veterans30").end(); ++it) {
+            const auto& v = it.value();
+            md << "| " << it.key() << " | " << v.at("n").get<int>() << " | " << v.at("anchorMeanPct").get<double>();
+            for (const char* p : {"fa_week1", "fa_rest", "camp", "cutdown", "weeks1_4", "later", "never"}) md << " | " << v.at("phases").value(p, 0);
+            md << " |\n";
+        }
+    }
     md << "\n## Talent flow (MG24T)\n\nChange in mean rostered overall since the previous snapshot, per rostered player: the "
           "players who stayed (natural growth, invested growth, soft-ceiling overshoot, decline, cliff, other) and the "
           "players in and out.\n\n| Season | Change | Natural | Invested | Soft ceiling | Decline | Cliff | Stayers other | Rookies in | "

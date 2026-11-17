@@ -7,6 +7,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
+#include "footballmgmt/calendar.h"
 
 namespace fmgmt {
 
@@ -151,12 +152,23 @@ void take_season_snapshot(World& w)
     for (const auto& t : w.log)
         if (t.day > from) kinds[t.kind]++;
     Json churn;
-    for (const char* k : {"sign", "release", "waive", "claim", "extension", "restructure", "holdout", "hold_in", "injury", "position_change",
+    for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "restructure", "holdout", "hold_in", "injury", "position_change",
                           "retire", "tag", "tender"})
         churn[k] = kinds[k];
-    int trades = 0;
-    for (const auto& t : w.trades) trades += t.day > from;
+    int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
+    for (const auto& t : w.trades) {
+        if (t.day <= from) continue;
+        ++trades;
+        if (t.kind == "cap_dump") ++dumps;
+        else if (t.kind == "picks") ++pickTrades;
+        else { ++playerTrades; deadline += t.kind == "deadline"; }
+    }
+    for (const auto& t : w.pickTrades) pickTrades += t.day > from;
     churn["trades"] = trades;
+    churn["playerTrades"] = playerTrades;
+    churn["deadlineDeals"] = deadline;
+    churn["capDumps"] = dumps;
+    churn["pickTrades"] = pickTrades;
     churn["transactions"] = [&] { int n = 0; for (const auto& t : w.log) n += t.day > from; return n; }();
     s["churn"] = churn;
 
@@ -240,6 +252,111 @@ void take_season_snapshot(World& w)
     w.seasonSnapshots.push_back(s);
 }
 
+Json market_report(const World& w, int lastSeasons)
+{
+    Json out;
+    // league year of a signing day: the season whose year starts on or before it
+    auto season_of = [&](int day) {
+        const CivilDate c = civil(day);
+        return c.month < 3 || (c.month == 3 && c.day < 11) ? c.year - 1 : c.year;
+    };
+    std::map<int, std::map<std::string, std::vector<const FaSigning*>>> by;
+    int maxSeason = 0;
+    for (const auto& f : w.faLog) {
+        const Player* p = w.player(f.playerId);
+        const std::string g = !f.pos.empty() ? f.pos : p ? (p->group == "ST" ? p->position : p->group) : "";
+        if (g.empty()) continue;
+        const int s = season_of(f.day);
+        by[s][g].push_back(&f);
+        maxSeason = std::max(maxSeason, s);
+    }
+    auto stats = [&](std::vector<const FaSigning*> v, int season) {
+        const double cap = static_cast<double>(league_cap(w, season));
+        std::sort(v.begin(), v.end(), [](const FaSigning* a, const FaSigning* b) { return a->apy > b->apy; });
+        std::vector<double> pct;
+        for (const auto* f : v) pct.push_back(static_cast<double>(f->apy) / cap * 100.0);
+        auto meanTop = [&](std::size_t k) { double s = 0; std::size_t n = std::min(k, pct.size()); for (std::size_t i = 0; i < n; ++i) s += pct[i]; return n ? s / n : 0.0; };
+        double ovr = 0, age = 0;
+        const std::size_t n5 = std::min<std::size_t>(5, v.size());
+        for (std::size_t i = 0; i < n5; ++i) { ovr += v[i]->overall; age += v[i]->age; }
+        Json j;
+        j["n"] = v.size();
+        j["top5Pct"] = r2(meanTop(5));
+        j["top10Pct"] = r2(meanTop(10));
+        j["medianPct"] = r2(median(pct));
+        std::vector<double> sorted = pct;
+        std::sort(sorted.begin(), sorted.end());
+        j["p90Pct"] = sorted.empty() ? 0.0 : r2(sorted[static_cast<std::size_t>(std::min<double>(sorted.size() - 1, std::floor(0.9 * (sorted.size() - 1))))]);
+        j["top5Overall"] = r2(n5 ? ovr / n5 : 0);
+        j["top5Age"] = r2(n5 ? age / n5 : 0);
+        return j;
+    };
+    // the market model's value for a player like the top five (overall, age 27), as % of the cap
+    auto model = [&](const std::string& g, double overall, int season) {
+        Player x;
+        x.id = "model";
+        const bool st = g == "K" || g == "P" || g == "LS";
+        x.group = st ? "ST" : g;
+        x.position = st ? g : (w.pd.group(x.group).roles.empty() ? g : w.pd.group(x.group).roles.front());
+        x.overall = static_cast<int>(std::lround(overall));
+        x.age = 27;
+        return r2(static_cast<double>(market_apy(w, x, season)) / static_cast<double>(league_cap(w, season)) * 100.0);
+    };
+    const int first = maxSeason - lastSeasons + 1;
+    Json last = Json::object();
+    std::map<std::string, std::vector<const FaSigning*>> pooled;
+    for (const auto& [s, groups] : by)
+        if (s >= first)
+            for (const auto& [g, v] : groups) pooled[g].insert(pooled[g].end(), v.begin(), v.end());
+    for (const auto& [g, v] : pooled) {
+        Json j = stats(v, maxSeason);
+        j["modelTop5Pct"] = model(g, j.at("top5Overall").get<double>(), maxSeason);
+        last[g] = j;
+    }
+    out["seasons"] = {first, maxSeason};
+    out["lastSeasons"] = last;
+    Json per = Json::object();
+    for (const auto& [s, groups] : by) {
+        Json ss = Json::object();
+        for (const auto& [g, v] : groups) {
+            Json j = stats(v, s);
+            j["modelTop5Pct"] = model(g, j.at("top5Overall").get<double>(), s);
+            ss[g] = j;
+        }
+        per[std::to_string(s)] = ss;
+    }
+    out["perSeason"] = per;
+    Json stars = Json::object();
+    for (const auto& [s, a] : w.starFa) stars[std::to_string(s)] = {{"reachedFa", a[0]}, {"tagged", a[1]}, {"extendedLastYear", a[2]}};
+    out["stars85"] = stars;
+    // veterans 30+ in free agency: when they signed, by phase, and their anchors
+    Json vets = Json::object();
+    for (const auto& v : w.vetFa) {
+        const int s = v.season;
+        int signedDay = -1;
+        for (const auto& t : w.log)
+            if (t.playerId == v.playerId && (t.kind == "sign" || t.kind == "udfa") && season_of(t.day) == s) { signedDay = t.day; break; }
+        std::string phase = "never";
+        if (signedDay >= 0) {
+            const LeagueYearDates yd = resolve_year(w.yearData, s, w.rules.leagueAndCap.preseasonGames, w.season.schedule.weeks, 0, w.rules.leagueAndCap.tradeDeadlineWeek);
+            const int open = yd.start, camp = yd.day_of("camp"), cut = yd.day_of("cutdown");
+            const int wk4 = yd.weekGames.size() >= 4 ? yd.weekGames[3] + 1 : cut + 28;
+            phase = signedDay < open + 7 ? "fa_week1" : signedDay < camp ? "fa_rest" : signedDay < cut ? "camp" : signedDay <= (yd.weekGames.empty() ? cut : yd.weekGames[0]) ? "cutdown" : signedDay <= wk4 ? "weeks1_4" : "later";
+        }
+        Json& sj = vets[std::to_string(s)];
+        if (sj.is_null()) sj = {{"n", 0}, {"anchored", 0}, {"anchorMeanPct", 0.0}, {"phases", Json::object()}};
+        sj["n"] = sj["n"].get<int>() + 1;
+        if (v.anchorShare > 0) {
+            sj["anchored"] = sj["anchored"].get<int>() + 1;
+            sj["anchorMeanPct"] = sj["anchorMeanPct"].get<double>() + v.anchorShare * 100.0;
+        }
+        sj["phases"][phase] = sj["phases"].value(phase, 0) + 1;
+    }
+    for (auto it = vets.begin(); it != vets.end(); ++it) it.value()["anchorMeanPct"] = r2(it.value()["anchorMeanPct"].get<double>() / std::max(1, it.value()["anchored"].get<int>()));
+    out["veterans30"] = vets;
+    return out;
+}
+
 std::vector<SoakCheck> franchise_sanity(const World& w, int window)
 {
     std::vector<SoakCheck> out;
@@ -306,9 +423,13 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("cap", "Teams over the cap at week 1", avg([](const Json& s) { return s.at("cap").at("overCap").get<double>(); }), 0, 0, -1e18, 0.5);
     add("cap", "Mean cap use at week 1 (%)", avg([](const Json& s) { return s.at("cap").at("usePctMean").get<double>(); }), 88, 99);
     add("cap", "Mean dead money (% of cap)", avg([](const Json& s) { return s.at("cap").at("deadPctMean").get<double>(); }), 3, 12, -1e18, 25);
-    add("churn", "Trades a year", avg([](const Json& s) { return s.at("churn").at("trades").get<double>(); }), 15, 60);
+    // targets corrected from real data (Rob, trade-patterns.md): player 40-70, draft weekend 25-40, dumps 2-6, all 85-110
+    add("churn", "Player trades a year (incl. deadline deals)", avg([](const Json& s) { return s.at("churn").value("playerTrades", 0.0); }), 40, 70);
+    add("churn", "Pick trades a year (draft weekend and pick-only)", avg([](const Json& s) { return s.at("churn").value("pickTrades", 0.0); }), 25, 40);
+    add("churn", "Cap dumps a year", avg([](const Json& s) { return s.at("churn").value("capDumps", 0.0); }), 2, 6);
+    add("churn", "All trades a year", avg([](const Json& s) { return s.at("churn").value("playerTrades", 0.0) + s.at("churn").value("pickTrades", 0.0) + s.at("churn").value("capDumps", 0.0); }), 85, 110);
     add("churn", "Free-agent signings a year", avg([](const Json& s) { return s.at("churn").at("sign").get<double>(); }), 300, 1200, -1e18, 3000);
-    add("churn", "Holdouts and hold-ins a year", avg([](const Json& s) { return s.at("churn").at("holdout").get<double>() + s.at("churn").at("hold_in").get<double>(); }), 1, 8);
+    add("churn", "Holdouts and hold-ins a year", avg([](const Json& s) { return s.at("churn").at("holdout").get<double>() + s.at("churn").at("hold_in").get<double>(); }), 2, 6);
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);
     add("health", "Rostered players rated 90+", avg([](const Json& s) { return s.at("n90").get<double>(); }), 20, 80);
     // equilibrium: the trend over the window (least-squares slope a season)

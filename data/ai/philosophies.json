@@ -8,7 +8,9 @@
     { "key": "ruthless",       "low": "Loyal",              "high": "Ruthless" },
     { "key": "aggressive",     "low": "Cautious",           "high": "Aggressive" },
     { "key": "trades_picks",   "low": "Builds through the draft", "high": "Trades picks away" },
-    { "key": "fa_spender",     "low": "Thrifty in free agency", "high": "Spends in free agency" }
+    { "key": "fa_spender",     "low": "Thrifty in free agency", "high": "Spends in free agency" },
+    // MG24M: on draft weekend some GMs mostly trade down, some only up
+    { "key": "draft_lean",     "low": "Trades down",        "high": "Trades up" }
   ],
   "sd": 4.5,
   // positional values (Rob, 2026-11-17): each GM adds a small shift to the league's draft-value shift

@@ -1,4 +1,5 @@
 #include "footballmgmt/draft.h"
+#include "footballmgmt/class_tiers.h"
 
 #include <algorithm>
 #include <cmath>
@@ -53,6 +54,12 @@ DraftData load_draft_data(const DataDir& dir)
     for (std::size_t i = 1; i < d.pickValue.size(); ++i)
         if (d.pickValue[i].first <= d.pickValue[i - 1].first || d.pickValue[i].second > d.pickValue[i - 1].second) p.add("pickValue must fall as picks rise");
     d.philosophy = dir.load("ai/philosophies.json");
+    d.tradeDown = j.value("tradeDown", Json::object());
+    d.futurePicks = j.value("futurePicks", Json::object());
+    d.tuPremiumMin = tu.value("premiumMin", 0.05);
+    d.tuPremiumMax = tu.value("premiumMax", 0.25);
+    d.tuQbPremiumMax = tu.value("qbPremiumMax", 0.4);
+    d.classTiers = j.at("classTiers");
     p.throw_if_any();
     return d;
 }
@@ -176,12 +183,25 @@ std::vector<DraftPick*> draft_order(World& w, int year)
 
 double pick_value(const World& w, int n) { return interp_log(w.draftData.pickValue, n); }
 
-double pick_value(const World& w, const DraftPick& p)
+double future_pick_factor(const World& w, int yearsOut, bool draftDay, const std::string& team)
+{
+    if (yearsOut <= 0) return 1.0;
+    const Json& F = w.draftData.futurePicks;
+    if (F.is_null() || F.empty()) return std::pow(w.draftData.futureDiscount, yearsOut);
+    const Json& arr = F.at(draftDay ? "draftDay" : "playerTrades");
+    double f = arr[static_cast<std::size_t>(std::min<int>(yearsOut, static_cast<int>(arr.size())) - 1)].get<double>();
+    if (!team.empty() && w.teams.count(team)) f -= F.value("winNowShift", 0.1) * (w.teams.at(team).philosophy.get("win_now") - 10) / 10.0;
+    return std::clamp(f, 0.2, 1.0);
+}
+
+double pick_value(const World& w, const DraftPick& p) { return pick_value(w, p, false, ""); }
+
+double pick_value(const World& w, const DraftPick& p, bool draftDay, const std::string& team)
 {
     if (p.number > 0 && p.year == w.upcoming_draft_year()) return pick_value(w, p.number);
     const int teams = w.L.team_count();
     const double mid = (p.round - 1) * teams + teams / 2.0;
-    return pick_value(w, static_cast<int>(mid)) * std::pow(w.draftData.futureDiscount, std::max(0, p.year - w.upcoming_draft_year()));
+    return pick_value(w, static_cast<int>(mid)) * future_pick_factor(w, p.year - w.upcoming_draft_year(), draftDay, team);
 }
 
 DraftPick* find_pick(World& w, const std::string& id)
@@ -425,21 +445,41 @@ double kth_available(const World& w, const std::string& team, const std::set<std
 
 int trades_this_draft = 0;
 
-void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::set<std::string>& gone)
+// A team moves up to `pk` (or, MG24M, the owner shops `pk` and moves down: `ownerShops`).
+void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::set<std::string>& gone, bool ownerShops = false)
 {
     const auto& d = w.draftData;
     if (trades_this_draft >= d.tuMaxTrades) return;
-    Rng r = w.rng("trade-up/" + pk.id);
+    Rng r = w.rng((ownerShops ? "trade-down/" : "trade-up/") + pk.id);
     const double ownerTop = kth_available(w, pk.owner, gone, 1), ownerNext = kth_available(w, pk.owner, gone, 4);
-    if (ownerTop - ownerNext > d.tuMinGap * 1.5) return; // the owner wants his man
-    const double need = pick_value(w, pk.number) * (1.0 + d.tuPremium);
+    if (!ownerShops && ownerTop - ownerNext > d.tuMinGap * 1.5) return; // the owner wants his man
+    if (ownerShops) {
+        // nobody it rates is left (its best now is about what it could still get `lookAhead` picks later), or
+        // it reads this year's class as weak in the pick's tier and would rather move into next year
+        const int ahead = d.tradeDown.value("lookAhead", 10);
+        const std::string view = class_tier_view(w, pk.owner, pk.year, tier_of_round(w, pk.round));
+        const bool weak = view == "weak" || view == "barren";
+        const Philosophy& oph = w.teams.at(pk.owner).philosophy;
+        const double lean = (21.0 - oph.get("draft_lean")) / 10.0; // trade-down GMs shop more
+        if (!weak && ownerTop - kth_available(w, pk.owner, gone, ahead) > d.tradeDown.value("maxBoardGap", 1.0)) return;
+        if (!r.chance((weak ? d.tradeDown.value("weakClassChance", 0.5) : d.tradeDown.value("chance", 0.45)) * oph.get("aggressive") / 10.0 * lean)) return;
+    }
+    // the premium for moving up: 5-25 %, up to 40 % when a QB is the target (MG24M)
+    bool qbTarget = false;
+    {
+        double best = -1e18;
+        for (const auto& b : team_board(w, pk.owner))
+            if (!gone.count(b.playerId) && b.value > best) { best = b.value; const Player* q = w.player(b.playerId); qbTarget = q && q->group == "QB"; }
+    }
+    const double premium = d.tuPremiumMin + r.unit() * ((qbTarget ? d.tuQbPremiumMax : d.tuPremiumMax) - d.tuPremiumMin);
+    const double need = pick_value(w, pk.number) * (1.0 + premium);
     std::vector<std::string> teams;
     for (const auto& t : w.L.teams)
         if (t.id != pk.owner) teams.push_back(t.id);
     r.shuffle(teams);
     for (const auto& t : teams) {
         const Philosophy& ph = w.teams.at(t).philosophy;
-        if (!r.chance(ph.get("aggressive") / 40.0)) continue;
+        if (!r.chance(ph.get("aggressive") / (ownerShops ? 20.0 : 40.0) * ph.get("draft_lean") / 10.0)) continue; // trade-up GMs call more
         // this team's next pick this draft
         DraftPick* mine = nullptr;
         for (DraftPick* q : order)
@@ -451,8 +491,10 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
         std::vector<DraftPick*> pkg{mine};
         double val = pick_value(w, *mine);
         for (DraftPick* q : picks_of(w, t))
-            if (val < need && q != mine && static_cast<int>(pkg.size()) < d.tuMaxPicks) { pkg.push_back(q); val += pick_value(w, *q); }
-        if (val < pick_value(w, pk.number) * (1.0 + d.tuOwnerGain)) continue;
+            if (val < need && q != mine && static_cast<int>(pkg.size()) < d.tuMaxPicks) { pkg.push_back(q); val += pick_value(w, *q, true, t); }
+        double ownerSees = 0;
+        for (DraftPick* q : pkg) ownerSees += pick_value(w, *q, true, pk.owner) * (1.0 + pick_class_adj(w, pk.owner, *q));
+        if (ownerSees < pick_value(w, pk.number) * (1.0 + pick_class_adj(w, pk.owner, pk)) * (1.0 + d.tuOwnerGain)) continue;
         std::vector<std::string> gave;
         for (DraftPick* q : pkg) gave.push_back(q->id);
         const std::string owner = pk.owner;
@@ -466,7 +508,7 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
         tr.got = {pk.id};
         tr.valueGiven = val;
         tr.valueGot = pick_value(w, pk.number);
-        tr.note = t + " moves up to #" + std::to_string(pk.number);
+        tr.note = ownerShops ? owner + " trades down from #" + std::to_string(pk.number) + " (" + t + " moves up)" : t + " moves up to #" + std::to_string(pk.number);
         w.pickTrades.push_back(tr);
         w.log_tx(t, "draft_trade", "", tr.note + " from " + owner, owner);
         ++trades_this_draft;
@@ -482,6 +524,19 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
     if (firstRound == 1) {
         trades_this_draft = 0;
         w.classPundits[year] = pundit_view(w, year);
+        // MG24M: each tier's truth and every team's (and the public's) view on draft day
+        Json h = Json::object();
+        const auto truth = class_tier_truth(w, year);
+        for (const auto& [tier, level] : truth) {
+            Json tj;
+            tj["truth"] = level;
+            tj["public"] = class_tier_view(w, "", year, tier);
+            Json teams = Json::object();
+            for (const auto& t : w.L.teams) teams[t.id] = class_tier_view(w, t.id, year, tier);
+            tj["teams"] = teams;
+            h[tier] = tj;
+        }
+        w.tierHistory[year] = h;
     }
     build_boards(w);
     auto order = draft_order(w, year);
@@ -492,6 +547,7 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
     for (DraftPick* pk : order) {
         if (pk->round < firstRound || pk->round > lastRound || !pk->usedOn.empty()) continue;
         try_trade_up(w, *pk, order, gone);
+        try_trade_up(w, *pk, order, gone, true); // MG24M: or the owner trades down
         // the owner's choice: best AI score among the available prospects on his board
         const std::string team = pk->owner;
         std::string pid;

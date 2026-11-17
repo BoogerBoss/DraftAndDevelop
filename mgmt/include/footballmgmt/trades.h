@@ -16,7 +16,11 @@ struct TradeProposal {
     std::vector<std::string> fromPlayers, toPlayers;        // players going from -> to, and to -> from
     std::vector<std::string> fromPicks, toPicks;
     std::vector<std::pair<std::string, PickCondition>> conditions; // pick id -> condition
+    std::string kind = "player"; // MG24M: player | deadline | cap_dump | picks (no players)
 };
+
+// MG24M: the role he'd have on `team` (backup x0.8 .. starter at a big need x1.35, x scheme fit).
+double trade_role_scale(const World& w, const std::string& team, const Player& p);
 
 struct TradeValuation {
     double give = 0, get = 0; // as `team` sees it

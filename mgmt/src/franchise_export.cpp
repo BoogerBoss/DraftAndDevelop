@@ -9,6 +9,7 @@
 #include "footballmgmt/trades.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
 namespace fmgmt {
@@ -268,6 +269,25 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             roleShifts[g] = rs;
         }
         j["boardModel"] = {{"groupShares", shares}, {"shifts", shifts}, {"roleShifts", roleShifts}, {"scarcityPoints", w.draftData.scarcityPoints}};
+        // MG24M class tiers: the coming classes now (truth, public, each team, miss chance) and every past draft day
+        OJson tiers = OJson::object();
+        for (int y = w.upcoming_draft_year(); y <= w.upcoming_draft_year() + 1; ++y) {
+            OJson yj = OJson::object();
+            for (const auto& [tier, level] : class_tier_truth(w, y)) {
+                OJson teams = OJson::object();
+                for (const auto& t : w.L.teams) teams[t.id] = class_tier_view(w, t.id, y, tier);
+                yj[tier] = {{"truth", level}, {"public", class_tier_view(w, "", y, tier)}, {"teams", teams}};
+            }
+            OJson miss = OJson::object();
+            for (const auto& t : w.L.teams) miss[t.id] = round1(class_tier_miss(w, t.id, y) * 100);
+            tiers[std::to_string(y)] = {{"tiers", yj}, {"missPct", miss}};
+        }
+        j["classTiersNow"] = tiers;
+        OJson hist = OJson::object();
+        for (const auto& [y, h] : w.tierHistory) hist[std::to_string(y)] = OJson::parse(h.dump());
+        j["classTiersAtDraft"] = hist;
+        OJson adj = OJson::parse(w.draftData.classTiers.at("pickValueAdj").dump());
+        j["tierModel"] = {{"levels", OJson::parse(w.draftData.classTiers.at("levels").dump())}, {"pickValueAdj", adj}, {"nextYearFactor", w.draftData.classTiers.value("nextYearFactor", 0.5)}};
         files["franchise-draft.json"] = j;
     }
     // ---- franchise-trades.json: every trade with each side's valuation, and the pro scouts' reports (MG22)
@@ -275,10 +295,13 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson j;
         j["meta"] = meta(w, run, "franchise-trades", "Trades with what each side gave and got in pick-chart points as that team valued it; each team's head pro scout report now.");
         OJson ts = OJson::array();
-        for (const auto& t : w.trades)
-            ts.push_back({{"date", iso_date(t.day)}, {"from", t.from}, {"to", t.to}, {"fromPlayers", t.fromPlayers}, {"toPlayers", t.toPlayers},
+        for (const auto& t : w.trades) {
+            OJson pvs = OJson::array();
+            for (const auto& [pid, a, b] : t.pickValues) pvs.push_back(OJson::array({pid, round1(a), round1(b)}));
+            ts.push_back({{"kind", t.kind}, {"pickValues", pvs}, {"date", iso_date(t.day)}, {"from", t.from}, {"to", t.to}, {"fromPlayers", t.fromPlayers}, {"toPlayers", t.toPlayers},
                           {"fromPicks", t.fromPicks}, {"toPicks", t.toPicks}, {"fromGive", round1(t.fromGive)}, {"fromGet", round1(t.fromGet)},
                           {"toGive", round1(t.toGive)}, {"toGet", round1(t.toGet)}});
+        }
         j["trades"] = ts;
         OJson reports = OJson::object();
         for (const auto& t : w.L.teams) {
@@ -342,6 +365,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["retirements"] = ret;
         j["retirementColumns"] = OJson::array({"season", "id", "group", "position", "age", "careerSeasons", "peakAge", "peakOverall", "overall"});
         j["invariants"] = {{"daysChecked", w.invariantDays}, {"daysWithViolation", w.invariantViolations}, {"samples", w.invariantSamples}};
+        j["market"] = OJson::parse(market_report(w).dump()); // MG24M
         files["franchise-soak.json"] = j;
     }
     // ---- franchise-fa.json: free agency day by day (MG21)

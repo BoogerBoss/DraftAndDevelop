@@ -4,6 +4,17 @@
   // (his preferences, the team's reputation: negotiation.h), x (1 + the team's FA-interest reputation).
   // He takes the best offer once its pull reaches the day's bar; the bar falls as the market cools.
   "activeDays": 40,
+  // Veteran ask anchoring (MG24M, Rob, mg23-market-changes.md section 4). A free agent paid more on his
+  // previous contract asks up to `maxShare` of the gap above his current market value. His share of that:
+  // base + per-point traits (ambition and ego push it up; coachability, loyalty and professionalism pull it
+  // down) + honours (per Pro Bowl / All-League, at most honoursMax), clamped 0-1. The anchor fades from free
+  // agency opening with a half-life of `halfLifeWeeks` up to the cut-down, then linearly to zero by the end
+  // of week `zeroAfterWeek`. Teams' offers don't change. Unsigned veterans aged `retireMinAge`+ who have
+  // played get a weekly retirement chance after week `zeroAfterWeek`: weeklyBase + perYearOver x (age -
+  // retireMinAge), x (1 - competitivenessPull x (competitiveness - 10) / 10).
+  "veteranAnchor": { "maxShare": 0.2, "base": 0.5, "ambition": 0.04, "ego": 0.03, "coachability": -0.03, "loyalty": -0.03, "professionalism": -0.03,
+                     "perProBowl": 0.04, "perAllPro": 0.08, "honoursMax": 0.3, "halfLifeWeeks": 8.5, "zeroAfterWeek": 4,
+                     "retireMinAge": 30, "weeklyBase": 0.06, "perYearOver": 0.01, "competitivenessPull": 0.3 },
   "bar": [[0, 1.04], [2, 1.0], [5, 0.96], [10, 0.92], [20, 0.86], [40, 0.8]],
   // In the negotiating window (2 days before the league year) teams may agree terms with pending
   // unrestricted free agents; nothing is signed until free agency opens, and a verbal deal can fall through.

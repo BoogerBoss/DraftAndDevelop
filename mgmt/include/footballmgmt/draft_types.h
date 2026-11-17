@@ -3,6 +3,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "footballmgmt/data.h"
@@ -79,6 +80,8 @@ struct FaSigning {
     int years = 1;
     std::string how;                      // verbal agreement | free agency
     std::vector<std::string> considering; // the other teams that had offers in (public: names only)
+    int overall = 0, age = 0;             // MG24M: at signing (price report)
+    std::string pos;                      // group (K / P / LS for specialists) at signing
 };
 
 // A completed trade (MG22) with each side's valuation (pick-chart points, as that team saw it).
@@ -87,6 +90,8 @@ struct TradeRecord {
     std::string from, to;
     std::vector<std::string> fromPlayers, toPlayers, fromPicks, toPicks;
     double fromGive = 0, fromGet = 0, toGive = 0, toGet = 0;
+    std::string kind = "player";                                 // MG24M: player | deadline | cap_dump | picks
+    std::vector<std::tuple<std::string, double, double>> pickValues; // pick id, value as `from` saw it, as `to` saw it
 };
 
 struct Philosophy {
@@ -118,6 +123,8 @@ struct DraftData {
     int staffHireRound = 3, staffHireDrafts = 2;
     // philosophies
     Json philosophy;
+    Json tradeDown, classTiers, futurePicks; // MG24M
+    double tuPremiumMin = 0.05, tuPremiumMax = 0.25, tuQbPremiumMax = 0.4;
 };
 DraftData load_draft_data(const DataDir& dir);
 

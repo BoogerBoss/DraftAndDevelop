@@ -235,3 +235,23 @@ MG24 commit: `fda7bf5`.
 - Tests: 151 doctest cases (`test_talent_flow.cpp`).
 - Next: MG24M trades, holdouts, FA price report, veteran ask anchoring, class-strength pick values
   (Rob, main `mg23-market-changes.md` 5bd821c / 509980c / 349d891), then MG25.
+
+MG24T commit: `d5abd89`.
+
+### MG24M — Trades, holdouts, FA price report, veteran anchoring, class-tier pick values ✅
+(Rob, main `mg23-market-changes.md` 5bd821c / 509980c / 349d891 / b171cea; inferences #112–119)
+- Trades: role scale on both sides, deadline sellers, cap dumps, depth trades, throw-ins, more trade days,
+  trade kinds and pick values in each record; Johnson-shaped chart, trade-up premiums (QB 40 %), future-pick
+  discounts by context and win-now, trade-downs (incl. weak-class reads), GM `draft_lean` scale.
+- Holdouts: 3+ accrued, hold-in unless very ambitious and unprofessional, early core extensions.
+- `class_tiers.h/.cpp`: true tier levels per class, team / public views one step at most, pick value moves.
+- Veteran ask anchoring with the eased fade; in-season offers by role; unsigned veterans' weekly retirement.
+- Reports: soak.md trade / holdout table, FA prices by position (last 5 seasons + per season + model value),
+  stars 85+, veterans 30+ by phase; viewer tab **Market** (and a kind column on Trades).
+- Bugs fixed: rookie extensions and PPE (signed season, #115), top-51 release savings (#116).
+- Result (10 seasons, last 5): player trades 64, draft-weekend pick trades 36 (always at the 36 cap), all
+  trades 101, cap dumps 1.4 (watch, target 2–6), holdouts + hold-ins 7.0 (watch, 2–6; nearly all hold-ins),
+  early core extensions ~20 a year; veterans 30+: most sign in free agency, 2–18 a year never; 0 violations.
+  Not built: the timing split of player trades is not measured yet (MG33).
+- Tests: 156 doctest cases (`test_market.cpp`, 5).
+- Next: MG25 practice, rust and training (Topic 4).

@@ -63,6 +63,44 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
 } // namespace
 
 // ------------------------------------------------------------------ asks
+double veteran_anchor_share(const World& w, const Player& p)
+{
+    const Json& A = w.faData.at("veteranAnchor");
+    double s = A.value("base", 0.5);
+    for (const char* k : {"ambition", "ego", "coachability", "loyalty", "professionalism"}) {
+        const std::string trait_key = std::string(k) == "ambition" ? "financial_ambition" : k;
+        s += A.value(k, 0.0) * (trait(w, p, trait_key.c_str()) - 10);
+    }
+    const auto f = w.files.find(p.id);
+    if (f != w.files.end())
+        s += std::min(A.value("honoursMax", 0.3), A.value("perProBowl", 0.04) * f->second.proBowls + A.value("perAllPro", 0.08) * f->second.allPros);
+    return std::clamp(s, 0.0, 1.0);
+}
+
+double veteran_anchor_fade(const World& w)
+{
+    const Json& A = w.faData.at("veteranAnchor");
+    const double hl = A.value("halfLifeWeeks", 8.5) * 7.0;
+    const int open = w.year.start, cut = w.year.day_of("cutdown");
+    const int zw = A.value("zeroAfterWeek", 4);
+    const int end = static_cast<int>(w.year.weekGames.size()) >= zw ? w.year.weekGames[static_cast<std::size_t>(zw - 1)] + 1 : cut + 28;
+    if (w.today < open) return 1.0;
+    if (w.today < cut) return std::pow(0.5, (w.today - open) / hl);
+    const double atCut = std::pow(0.5, (cut - open) / hl);
+    return atCut * std::max(0.0, 1.0 - static_cast<double>(w.today - cut) / std::max(1, end - cut));
+}
+
+Money veteran_anchor(const World& w, const Player& p)
+{
+    if (p.status != Status::FreeAgent) return 0;
+    const auto f = w.files.find(p.id);
+    if (f == w.files.end() || f->second.lastApy <= 0) return 0;
+    const Money market = market_apy(w, p, cap_season(w));
+    if (f->second.lastApy <= market) return 0;
+    const double a = w.faData.at("veteranAnchor").value("maxShare", 0.2) * static_cast<double>(f->second.lastApy - market) * veteran_anchor_share(w, p) * veteran_anchor_fade(w);
+    return static_cast<Money>(std::llround(a / 10000.0)) * 10000;
+}
+
 Ask player_ask(const World& w, const std::string& id, const std::string& team, const std::vector<std::string>& promises)
 {
     Ask a;
@@ -100,6 +138,11 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
             mult += v;
         }
     a.apy = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s), static_cast<Money>(std::llround(static_cast<double>(market) * std::max(0.6, mult) / 10000.0)) * 10000);
+    // a veteran anchors on his previous contract, fading as he sits unsigned (MG24M)
+    if (const Money anchor = veteran_anchor(w, *p); anchor > 0) {
+        a.apy += anchor;
+        a.reasons.push_back({"anchor", static_cast<double>(anchor) / std::max(1.0, static_cast<double>(market))});
+    }
     // length: security wants a year more, "prove it" a short deal
     ContractTerms t = market_terms(w, *p, a.apy);
     int dir = 1;
@@ -294,6 +337,7 @@ void holdouts_at_camp(World& w)
         const Money hit = std::max<Money>(1, cap_hit(w, c, s));
         if (static_cast<double>(market_apy(w, *p, s)) / static_cast<double>(hit) < H.at("marketRatio").get<double>()) continue;
         if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>()) continue;
+        if (w.file(id).accrued < H.value("minAccrued", 0)) continue; // MG24M
         const std::string team = c.teamId;
         // the team may simply pay him (AI; a user decides himself)
         if (r.chance(H.at("teamExtendChance").get<double>())) {
@@ -302,7 +346,8 @@ void holdouts_at_camp(World& w)
         }
         PlayerFile& f = w.file(id);
         f.holdoutUntil = std::min(w.year.day_of("cutdown") - 1, w.today + 7 + r.below(35));
-        if (trait(w, *p, "professionalism") >= H.at("holdInIfProfessionalism").get<int>()) {
+        const bool stayAway = trait(w, *p, "financial_ambition") >= H.value("holdOutAmbition", 17) && trait(w, *p, "professionalism") <= H.value("holdOutMaxProfessionalism", 8);
+        if (!stayAway) {
             f.holdIn = true;
             w.log_tx(team, "hold_in", id, "reports but won't practise until his deal is fixed");
         } else {
@@ -375,6 +420,32 @@ void ai_resign(World& w)
 void ai_core_extensions(World& w)
 {
     const int s = cap_season(w);
+    // MG24M: young core starters on rookie deals, from the end of their third season
+    {
+        const Json& E = w.negotiationData.at("coreExtension");
+        Rng r = w.rng("core-extensions");
+        for (const auto& t : w.L.teams) {
+            const Philosophy& ph = w.teams.at(t.id).philosophy;
+            double cm = 10;
+            for (const auto& st : w.st.staff)
+                if (st.teamId == t.id && st.role == "General manager") cm = st.ratings[static_cast<std::size_t>(w.sd.rating("cap_management"))];
+            const double chance = E.value("chance", 0.7) * (1.0 - E.value("ruthlessPerPoint", 0.04) * (ph.get("ruthless") - 10)) * (1.0 + E.value("capPlanningPerPoint", 0.02) * (cm - 10));
+            std::vector<std::string> ids;
+            for (const auto& [id, c] : w.contracts)
+                if (c.teamId == t.id && c.kind == "rookie") ids.push_back(id);
+            for (const auto& id : ids) {
+                Player* p = w.player(id);
+                if (!p || p->teamId != t.id || p->status != Status::Roster) continue;
+                // the end of his third season on the rookie deal (the rules' first chance)
+                if (s - w.contracts.at(id).signedSeason < E.value("fromAccrued", 3) || p->overall < E.value("minOverall", 78) || p->age > E.value("maxAge", 27)) continue;
+                if (!r.chance(chance)) continue;
+                const Ask a = player_ask(w, id, t.id);
+                if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
+                if (negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted)
+                    w.log_tx(t.id, "core_extension", id, "extended early (season " + std::to_string(s - w.contracts.at(id).signedSeason + 1) + " of his rookie deal)");
+            }
+        }
+    }
     for (const auto& t : w.L.teams) {
         const Philosophy& ph = w.teams.at(t.id).philosophy;
         for (auto& [id, c] : w.contracts) {
