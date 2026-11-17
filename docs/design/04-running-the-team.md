@@ -1,9 +1,9 @@
 # Topic 4 — Running the Team (Design)
 
-_Status: **Pass 2 done** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
+_Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
 (P1–P7). **Pass 3 done (T1–T5, v1 scope) — Scoped.** First needed: stage 2 (injuries / fatigue in the sim),
 stage 3 (schemes, game plan), stage 4–6 (the rest).
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)._
 
 ## Principles
 - **Every coach matters.** Position coaches and coordinators, not just the head coach, drive training

@@ -3,7 +3,7 @@
 _Status: **Scoped** (pass 3 done 2026-11-16) — pass 1 done 2026-11-15; pass 2 parts 2a–2d done (ratings, fog,
 roles / archetypes, development, personality, staff, early negotiation, lore). Items marked "pass 3" or ⚙
 are deferred. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 1 (ratings), stage 4–5 (the rest).
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--scoped)._
 
 ## Principles
 - **Scout-heavy game.** You rarely see the truth. Ratings, potential, personality and hidden traits sit
@@ -404,7 +404,7 @@ Locker-room cancer.
 | Later | Analytics department | Later |
 
 **Each role's skill ratings use 1–20** (Rob 2026-11-16); the skill lists per role: pass 3.
-**Departments later / elsewhere:** analytics department (later); **marketing department and business department** — roles designed in Topic 6.
+**Departments later / elsewhere:** analytics department (later); **marketing department and business department** — roles designed in Topic 6 (pass 3 U1–U2: CFO, marketing and sales director, PR director, all on the existing 5 business ratings; the 24-rating list is unchanged).
 ### Early negotiation (agreed 2026-11-16)
 | # | Item | Decision |
 |---|---|---|

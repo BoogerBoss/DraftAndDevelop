@@ -2,7 +2,7 @@
 
 _Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
 (L1–L8). **Pass 3 done (S1–S9, F1–F4, v1 scope) — Scoped.** First needed: stage 6.
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--scoped)._
 
 ## Principles
 - **You always see the direction, never the exact size.** Mood reasons show as + or −; how big each one
@@ -45,7 +45,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--pa
 | 14 | Storyteller | **Keep.** A director that builds events from real league state (players near boiling point, contract years, poachable coordinators, rivals) and fits them to the team's situation. Every event has a traceable cause. **It is not a shield for a poorly managed team** — bad things can come in spurts, and a badly run team earns its trouble |
 | 15 | Storyteller settings | Keep: personalities steady / calm / chaotic; frequency incl. off; never during games. **Pacing is a slider**: from "events come whenever the state says so (spurts allowed)" to "strongly spaced out". The "ease off when struggling" behaviour is part of that slider, not forced on |
 | 16 | Core cast | Keep: story weight on 8–12 marquee people |
-| 17 | Culture book | Merged into behavioural reputation (Topic 3 #26) — culture is earned; declared philosophies TBD later |
+| 17 | Culture book | Merged into behavioural reputation (Topic 3 #26) — culture is earned. _Declared philosophies replaced by earned **team identity** (pass 3, S8)_ |
 | 18 | Goals tied to stories | Keep |
 | 19 | Tone of off-field events | Realistic, not lurid; arrests / suspensions TBD in pass 2 |
 

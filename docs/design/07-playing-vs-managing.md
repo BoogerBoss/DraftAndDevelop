@@ -2,7 +2,7 @@
 
 _Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
 (G1–G4). **Pass 3 done (V1–V7, v1 scope) — Scoped.** First needed: stage 3 (grading), stage 4 (game modes).
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#7-playing-vs-managing--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#7-playing-vs-managing--scoped)._
 
 ## Principles
 - **One engine, any level of involvement.** Played, coached, called and simmed games all run the same

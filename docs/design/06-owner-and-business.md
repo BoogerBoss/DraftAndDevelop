@@ -2,7 +2,7 @@
 
 _Status: **Scoped** (2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
 (O1–O9). **Pass 3 done (U1–U10, v1 scope) — Scoped.** First needed: stage 6+.
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--scoped)._
 
 ## Principles
 - **You run everything; the owner holds you accountable.** As President of Football Operations you have the
@@ -80,7 +80,7 @@ business levers (10), marketing as a fan factor (13).
 
 ## Pushback — resolved 2026-11-15
 - **Role name:** combined into **President of Football Operations** (updated across docs).
-- **No massive funds in one area:** facility upgrades are one level at a time with build time (#7).
+- **No massive funds in one area:** ~~facility upgrades one level at a time~~ → _pass 3 (U5): any level can be bought directly, at a steeply rising cost; per-area maximums (O3) still apply._
 - **Business layer setting kept** (#11).
 - **Ticket demand model:** agreed (#10).
 - **Scope:** business builds after core football management (stage 6+); **how full it gets is decided
@@ -98,7 +98,7 @@ Already answered: all USD (Topic 1 #13b — replaces #12's currency note); stadi
 | O5 | Revenue and levers | Tickets (price per tier, season vs single — demand model incl. home-field atmosphere) · premium seating / suites (money vs a quieter crowd) · concessions (profit vs experience) · merchandise (pricing, campaigns, star jerseys — trading a star hurts sales) · media (league TV deal shared equally; no lever) · sponsors (money vs obligations and fan reaction; naming rights) · playoff revenue |
 | O6 | Business staff (skills 1–20, a strength and a drawback each) | **President of business operations / CFO** (lead: cost control, forecasts, budget talks) · **Marketing and sales director** (combined: brand, fan retention, campaigns, ticket and premium sales; **also partnerships — sponsors, naming rights**, pass 3) · **PR / communications director** (crises, media relations, players with a high media trait). Skill lists: pass 3 |
 | O7 | Fan base | **Seven fan types** (based on Football Manager's supporter profile, FM23): **Hardcore** (most loyal; identity, rivalries, effort; season tickets, loudest atmosphere) · **Core** (winning over a few years, fair prices; bulk of tickets / merch) · **Family** (patient; affordable tickets, family-friendly stadium; concessions, merch, grow into core fans) · **Fair-weather** (follow results now; big swings) · **Corporate** (premium seating, facilities, brand; suites revenue, quiet crowd) · **Casual** (stars, entertainment, marketing; merch spikes) · **International** (follow from abroad; merchandise and TV, rarely tickets — matters for the European and Mexico City teams; **grown by games played abroad and by international players on the roster, especially a foreign star**). Each team's mix comes from market size, set history and region; your decisions shift it (prices, suites, winning, trading stars). **Fan confidence** meter beside owner standing; home **atmosphere** comes mostly from hardcore and core fans and feeds home-field advantage |
-| O8 | Sponsors | Offers with value, length, obligations (e.g. appearances cost practice time) and fan reaction; a good partnerships director brings better offers |
+| O8 | Sponsors | Offers with value, length, obligations (e.g. appearances cost practice time) and fan reaction; a good marketing and sales director brings better offers (partnerships merged into that role, pass 3 U2) |
 | O9 | Local taxes | Each city has a tax level (data): none / low / medium / high. **Taxes are a player and coach preference** (Topic 5 L1): how much take-home pay matters to him in negotiations. All USD |
 
 ## Pass 3 (done 2026-11-16) — Scoped

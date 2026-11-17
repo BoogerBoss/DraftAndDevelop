@@ -3,7 +3,7 @@
 _Status: **Scoped** (pass 3 done 2026-11-16; pass 2 done 2026-11-16) — pass 1 done 2026-11-15; pass 2 decisions in the "Pass 2" section
 (R1–R15). Numbers / formulas (cap amounts, minimums, comp formula, AI GM philosophies, incentive types)
 are pass 3. Pass 3 (final review, details, tweaks, v1 scope) to come. First needed: stage 4–6.
-Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass-1-done)._
+Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--scoped)._
 
 ## Principles
 - **Scout heavy.** Almost everything you know about a player is an estimate from your staff, and your
@@ -124,7 +124,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--pass
 | Pre-FA pitch window | **Keep, merged** (32) |
 | Staged commitment, visits | **Keep**, pass 2; visits later (33) |
 | AI bidding | **Keep** (34) |
-| Player and pick trades; AI valuation; AI offers | **Keep**, picks 5 years out (35) |
+| Player and pick trades; AI valuation; AI offers | **Keep**, picks 3 drafts out (35) |
 | Counteroffer button; untouchables | **Keep** (36) |
 | Trade hub, rumour mill | **Changed → head pro scout report** (37) |
 | One good trade AI | **Keep** (38) |

@@ -18,7 +18,9 @@ results, and the inference log. Make those three things clear and readable.
 3. The pass 1 decision tables of the same docs.
 4. `docs/HANDOFF.md` (architecture, stages, working agreement) and `CLAUDE.md` (rules, commands).
 Later sections override earlier ones; where two docs disagree, follow the more recent decision and log
-it. Cross-topic references (Topics 3–8) are context only — don't build them.
+it. Cross-topic references (Topics 3–8) are context only — don't build them. The pro rules review
+(`docs/research/pro-rules-review.md`) is already folded into the design docs; use it only for background.
+The final **preference list** for players and coaches is in Topic 5 pass 3 (S1–S2): model those fields.
 
 ## 3. Scope
 
@@ -27,8 +29,8 @@ it. Cross-topic references (Topics 3–8) are context only — don't build them.
   validation); cities (climate, altitude, time zone, lat/long for travel, country, market size, tax
   level), the **default 32 teams** (names, colours, stadiums with roof / surface / capacity, founding
   year, identity line, rival), the 2 × 4 × 4 alignment; **schedule generator** (pro rotation formula,
-  16 games + bye, no back-to-back transatlantic trips); **standings, pro-style tiebreakers, 12-team
-  playoff bracket** (top 2 seeds bye, neutral-site World Championship); **calendar / phases state
+  16 games + bye, no back-to-back transatlantic trips); **standings, pro-style tiebreakers (separate division and wild-card procedures, per
+  the pro rules review), 12-team playoff bracket** (top 2 seeds bye, neutral-site World Championship); **calendar / phases state
   machine** with "sim to next decision"; **travel tiers** (data); a **season runner** that plays a
   full season + playoffs using **placeholder game results** (seeded, driven by team strength) until
   the real 11v11 sim exists. The 8-team stage-4 league must be just another configuration.
@@ -96,7 +98,7 @@ it. Cross-topic references (Topics 3–8) are context only — don't build them.
 | MG2 | Rules data | `Rules` object; Classic pro + Modern pro presets as data; validation tests; `sim-integration-notes.md` started |
 | MG3 | League data | Cities, 32 teams, stadiums, alignment, travel tiers, market / tax data load and validate; 8-team config works |
 | MG4 | Schedule | Rotation-formula generator; tests: 16 games, division twice, one bye, no back-to-back transatlantic, balanced fallback for odd sizes |
-| MG5 | Standings and playoffs | Tiebreaker chain as data; 12-team bracket with 2 byes; tests incl. multi-way ties |
+| MG5 | Standings and playoffs | Division and wild-card tiebreaker procedures as data (Topic 1 T5); 12-team bracket with 2 byes; tests incl. multi-way ties |
 | MG6 | Calendar | Year phases as a state machine; sim to next decision; tests |
 | MG7 | Season runner | Full season + playoffs with placeholder results; deterministic; report written |
 | MG8 | Player model | All rating groups, hidden ratings, tendencies, proficiency, roles, archetype derivation, personality, preferences, 6 ages, development archetype, prospect type; tests |
