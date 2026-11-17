@@ -48,6 +48,11 @@ struct GroupDef {
     int defaultPeak = 27, defaultRegression = 31;
     double draftValueShift = 0; // positional value on draft boards
     std::array<std::array<int, 2>, 3> areaAges{}; // [area][peak, end]
+    std::array<int, 2> cliff{33, 34};             // range of the age steep decline starts (MG22A)
+    double declineMultiplier = 1.0;               // after peak end (RBs steep, specialists gentle)
+    int rookieGapBonus = 0;                       // prospects start further below potential (TEs)
+    struct RoleAges { std::array<std::array<int, 2>, 3> areaAges{}; std::array<int, 2> cliff{33, 34}; };
+    std::map<std::string, RoleAges> roleAges;     // per-role overrides (K, P, LS)
     double heightMean = 73, heightSd = 1.5, weightMean = 220, weightSd = 12, armMean = 32.5, armSd = 1, handMean = 9.6, handSd = 0.4;
     std::map<int, double> physical; // rating index -> starter mean
     std::vector<ArchetypeDef> archetypes;
@@ -195,6 +200,7 @@ struct Player {
     std::vector<int> personality; // per PlayerDefs::traits, 1-20
     std::vector<Preference> preferences;
     std::array<AreaAges, 3> ages{};
+    int cliffAge = 0;           // steep decline from this age (hidden; 0 = none set)
     std::string devArchetype, prospectProfile, prospectType;
     std::string personalityRecipe; // the archetype used to generate him (the shown label is derived)
     // career

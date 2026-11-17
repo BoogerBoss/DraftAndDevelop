@@ -123,6 +123,7 @@ OJson player_json(const LeagueReport& r, const Player& p)
     OJson ages = OJson::object();
     for (int a = 0; a < 3; ++a) ages[to_string(static_cast<Area>(a))] = {{"peak", p.ages[static_cast<std::size_t>(a)].peak}, {"end", p.ages[static_cast<std::size_t>(a)].end}};
     j["ages"] = ages;
+    j["cliffAge"] = p.cliffAge; // MG22A: steep decline from this age (hidden)
     j["developmentArchetype"] = p.devArchetype;
     j["prospectType"] = {{"profile", p.prospectProfile}, {"type", p.prospectType}};
     // additions to the contract (keys may be added)

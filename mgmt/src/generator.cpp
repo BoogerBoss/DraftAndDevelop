@@ -280,12 +280,20 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
         p.devArchetype = D_.devArchetypes[static_cast<std::size_t>(rng.weighted(w))].name;
     }
     const DevArchetypeDef& DA = D_.dev_archetype(p.devArchetype);
+    const auto roleIt = gd.roleAges.find(p.position);
     for (int a = 0; a < 3; ++a) {
-        const auto& base = gd.areaAges[static_cast<std::size_t>(a)];
+        const auto& base = roleIt != gd.roleAges.end() ? roleIt->second.areaAges[static_cast<std::size_t>(a)] : gd.areaAges[static_cast<std::size_t>(a)];
         auto& ag = p.ages[static_cast<std::size_t>(a)];
         ag.peak = base[0] + roundi(rng.gauss(0, 0.9)) + DA.ageShift[static_cast<std::size_t>(a)][0] + T.ageShift;
         ag.end = base[1] + roundi(rng.gauss(0, 0.9)) + DA.ageShift[static_cast<std::size_t>(a)][1] + T.ageShift;
         if (ag.end < ag.peak + 2) ag.end = ag.peak + 2;
+    }
+    // the cliff (MG22A): a random age in the group's (or role's) range, +/- a little, moved by his
+    // development archetype's late shift; never before his physical peak end
+    {
+        const auto& cr = roleIt != gd.roleAges.end() ? roleIt->second.cliff : gd.cliff;
+        const int archShift = roundi((DA.ageShift[1][1] + DA.ageShift[2][1]) / 2.0);
+        p.cliffAge = std::max(p.ages[0].end + 1, rng.range(cr[0], cr[1]) + roundi(rng.gauss(0, 0.8)) + archShift);
     }
 
     // body
@@ -410,7 +418,7 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
     // potential: the ceiling of the headline overall
     {
         double gap;
-        if (prospect) gap = G_.rookieGapBase + std::max(0.0, rng.gauss(T.gapMean, T.gapSd));
+        if (prospect) gap = G_.rookieGapBase + gd.rookieGapBonus + std::max(0.0, rng.gauss(T.gapMean, T.gapSd));
         else gap = std::max(0.0, (ages[1].peak - p.age) * G_.veteranGapPerYear + rng.gauss(0.5, G_.veteranGapSd));
         p.hidden[static_cast<std::size_t>(D_.hidden_index("potential"))] = clampi(roundi(p.overall + gap), std::max(1, p.overall), 99);
     }

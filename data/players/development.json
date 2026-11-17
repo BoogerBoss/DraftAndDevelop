@@ -26,8 +26,12 @@
   // Decline per year. Before the peak end: tiny (the early-decline guardrail). After it: grows with
   // the years past the end: postEnd x (years past)^exponent.
   "preEndDecline": { "physical": 0.25, "technical": 0.05, "mental": 0.0 },
-  "postEndDecline": { "physical": 1.9, "technical": 0.9, "mental": 0.4 },
+  "postEndDecline": { "physical": 2.4, "technical": 1.4, "mental": 0.8 },
   "postEndExponent": 1.25,
+  // The cliff (MG22A, position-aging.md 1b): from a player's cliff age decline steepens by these rating
+  // points a year per area (physical hit hardest), growing by `growth` each further year. Targets:
+  // about -2 to -3 overall a year between peak end and the cliff, -5 to -7 a year from it.
+  "cliff": { "extra": { "physical": 3.2, "technical": 2.8, "mental": 2.2 }, "growth": 0.15, "injurySeverityForward": 7 },
   "practiceSlowsDecline": 0.35,   // share of post-end decline good practice + playing time can hold off
   "outOfLeagueMultiplier": 2.5,   // unsigned all season
   "missedSeasonMultiplier": 2.0,  // a whole season lost to injury

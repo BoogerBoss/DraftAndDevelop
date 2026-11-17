@@ -339,7 +339,43 @@ void begin_league_year(World& w, int season)
         w.reindex();
         for (const auto& id : retiring) w.file(id).reserve = Reserve::None;
         for (auto it = w.files.begin(); it != w.files.end();) it = w.player(it->first) || !it->second.seasons.empty() ? std::next(it) : w.files.erase(it);
+        ai_position_moves(w);
     }
+}
+
+int ai_position_moves(World& w)
+{
+    int moved = 0;
+    Rng r = w.rng("position-moves");
+    for (const auto& m : w.positionMoves.at("moves")) {
+        const std::string from = m.at("from"), to = m.at("to");
+        for (auto& p : w.st.players) {
+            if (p.group != from || p.teamId.empty() || p.age < m.at("minAge").get<int>() || p.age > m.at("maxAge").get<int>()) continue;
+            const double phys = area_score(w.pd, p, Area::Physical);
+            if (phys >= area_score(w.pd, p, Area::Technical) || phys >= area_score(w.pd, p, Area::Mental)) continue;
+            // his best role in the new group, with proficiency at the cross-role floor
+            Player trial = p;
+            trial.group = to;
+            std::string best;
+            double bestG = -1;
+            for (const auto& role : w.pd.graded_roles(to)) {
+                trial.proficiency[role] = std::max({trial.proficiency.count(role) ? trial.proficiency[role] : 0, w.pd.floor(p.position, role), m.value("proficiency", 0)});
+                const double g = role_overall(w.pd, trial, role);
+                const auto& main = w.pd.group(to).roles; // extra roles (returner, gunner) are not a position
+                if (g > bestG && std::find(main.begin(), main.end(), role) != main.end()) { bestG = g; best = role; }
+            }
+            if (best.empty() || bestG < p.overall - m.at("maxOverallLoss").get<double>() || !r.chance(m.at("chance").get<double>())) continue;
+            const std::string was = p.position;
+            trial.position = best;
+            trial.cliffAge += m.at("cliffGain").get<int>();
+            refresh(w.pd, trial);
+            p = std::move(trial);
+            w.log_tx(p.teamId, "position_change", p.id, from + " (" + was + ") to " + to + " (" + best + "): the staff moved him as his speed went");
+            ++moved;
+        }
+    }
+    if (moved) w.reindex();
+    return moved;
 }
 
 void ai_offseason_fill(World& w)

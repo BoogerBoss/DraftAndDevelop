@@ -80,6 +80,7 @@ Each file starts with a `meta` block:
 | `personality` | trait → 1–20 |
 | `preferences` | object: preference key → importance 1–20, **negative** when the player leans the second way of a two-way preference (`dirLabels["-1"]`, e.g. climate −16 = cold, 16/20). Every player has the full list (Topic 5 S1); labels in `players.json` → `preferenceDefs.players` |
 | `ages` | `physical`, `technical`, `mental` → `{peak, end}` (the 6 ages) |
+| `cliffAge` | hidden: the age steep decline starts (MG22A; 0 = none) |
 | `developmentArchetype` | hidden development archetype |
 | `prospectType` | `{profile, type}` — visible profile and hidden type |
 

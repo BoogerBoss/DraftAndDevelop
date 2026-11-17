@@ -159,3 +159,19 @@ MG21 commit: `75d4891`.
   big board with live shift edits (also covered by `check_viewer.py` through the draftvalue tab).
 - Tests: 136 doctest cases (5 new); 6 CTest checks pass. Report tool ~34 s.
 - Next: MG22A aging (Rob's aging targets and cliff age, main 09a87b5), then MG23 Topic 3 soak.
+
+MG22 commit: `d832511`.
+
+### MG22A — Aging ✅ (Rob's request, position-aging.md)
+- Data: positions.json per-area ages (§1), `cliff` ranges, `declineMultiplier` (RB 1.25, ST 0.35),
+  TE `rookieGapBonus` 4, ST `roleAges` for K / P / LS; MIKE weights less mental; development.json
+  steeper `postEndDecline` and the new `cliff` block; fog.json "Falling fast"; depth.json
+  `fallbackGroups`; new `data/ai/position_moves.json` (CB → S).
+- Code: `Player::cliffAge` (exported as `cliffAge`), rolled in the generator; development adds the cliff
+  decline and the group multiplier; serious injuries bring the cliff forward; `ai_position_moves()` at
+  the new league year; depth fallback groups.
+- Tests: 142 doctest cases (6 new in `test_aging.cpp` + the CB → S move in `test_trades.cpp`); 6 CTest
+  checks pass. The draft "boards near consensus" bound went 25 → 27 (25.4 after the class re-rolled).
+- Measured decline (see inference #79). The Topic 2 placeholder soak still shows mean age 28.3; the §3
+  targets are checked in the MG23 franchise soak.
+- Next: MG22B role shifts in draft value (Rob, main 1d0fed3), then MG23 Topic 3 soak.

@@ -155,6 +155,7 @@ public:
     std::map<std::string, std::string> june1Rights; // unsigned tendered UFA -> the team holding his rights
     // trades (MG22)
     Json tradeData;
+    Json positionMoves; // MG22A: data/ai/position_moves.json
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     int boardCacheYear = 0;

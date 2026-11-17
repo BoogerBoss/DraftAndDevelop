@@ -24,6 +24,7 @@ struct TagDef {
 };
 struct DepthData {
     int depth = 3;
+    std::map<std::string, std::vector<std::string>> fallbackGroups; // role -> groups that fill in when none can
     std::vector<DepthPackage> packages;
     std::map<std::string, double> rotation;
     double staffMaxNoise = 5.0;

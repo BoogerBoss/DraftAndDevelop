@@ -94,5 +94,5 @@
   "personalityGuessAtPct": 50,       // personality archetype guess from this % (interviews come later)
   // Trend words for pros (Topic 2 D1) from the estimated change since last season.
   "trend": [ { "min": 4, "label": "Rising fast" }, { "min": 1.5, "label": "Rising" }, { "min": -1.5, "label": "Steady" },
-             { "min": -99, "label": "Declining", "youngLabel": "Stalled", "youngAge": 26 } ]
+             { "min": -4, "label": "Declining", "youngLabel": "Stalled", "youngAge": 26 }, { "min": -99, "label": "Falling fast" } ]
 }

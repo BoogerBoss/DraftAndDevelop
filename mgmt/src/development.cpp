@@ -29,6 +29,12 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
     s.postEndExponent = get_num(j, "postEndExponent", p, 1.25);
     s.headroomFull = get_num(j, "headroomFull", p, 6.0);
     s.plateauHold = get_num(j, "plateauHold", p, 0.6);
+    if (j.contains("cliff")) {
+        const Json& cl = j.at("cliff");
+        s.cliffExtra = {cl.at("extra").at("physical").get<double>(), cl.at("extra").at("technical").get<double>(), cl.at("extra").at("mental").get<double>()};
+        s.cliffGrowth = cl.at("growth");
+        s.cliffInjurySeverity = cl.at("injurySeverityForward");
+    }
     if (j.contains("softCeiling")) {
         const Json& sc = j.at("softCeiling");
         s.softLimit = sc.at("limit");
@@ -134,10 +140,11 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
         double dec;
         if (p.age <= ag.end) dec = s.preEndDecline[ai];
         else {
-            dec = s.postEndDecline[ai] * std::pow(static_cast<double>(p.age - ag.end), s.postEndExponent) * DA.declineMultiplier[ai];
+            dec = s.postEndDecline[ai] * std::pow(static_cast<double>(p.age - ag.end), s.postEndExponent) * DA.declineMultiplier[ai] * d.group(p.group).declineMultiplier;
             const double effort = std::min(1.0, (in.snapShare + in.coaching) / 1.5) * work / 20.0;
             dec *= 1.0 - s.practiceSlowsDecline * effort;
         }
+        if (p.cliffAge > 0 && p.age >= p.cliffAge) dec += s.cliffExtra[ai] * (1.0 + s.cliffGrowth * (p.age - p.cliffAge)); // over the cliff
         if (in.outOfLeague) dec *= s.outOfLeagueMultiplier;
         if (in.missedSeason) dec *= s.missedSeasonMultiplier;
         dec *= std::max(0.0, 1.0 + rng.gauss(0, s.declineNoise * in.randomness));
@@ -176,6 +183,7 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
 
 double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::string& bodyPart, int severity)
 {
+    if (severity >= s.cliffInjurySeverity && p.cliffAge > 0) p.cliffAge = std::max(p.age + 1, p.cliffAge - 1); // a serious injury brings the cliff forward
     auto it = s.injuryBodyParts.find(bodyPart);
     if (it == s.injuryBodyParts.end()) throw DataError("unknown body part '" + bodyPart + "'");
     const int healing = p.hidden[static_cast<std::size_t>(d.hidden_index("healing"))];

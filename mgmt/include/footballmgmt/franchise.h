@@ -38,6 +38,7 @@ void play_playoffs_if_due(World& w);
 void ai_roster_daily(World& w);               // roster AI for every team (IR, holes, poaching, protections)
 void ai_cutdown(World& w);                    // to 53 on cut-down day
 void ai_form_practice_squads(World& w);
+int ai_position_moves(World& w);              // MG22A: staff-suggested moves (CB to S) at the new league year; returns how many
 void ai_offseason_fill(World& w);             // after the draft: undrafted free agents to the 90
 void ai_season_end(World& w);                 // futures deals; practice squads dissolve
 // Contract work (ai_contracts.cpp): stay cap-legal, tags, options, honours; stand-ins for re-signing and

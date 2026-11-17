@@ -187,6 +187,19 @@ PlayerDefs load_player_defs(const DataDir& dir)
                 g.areaAges[static_cast<std::size_t>(a)] = {aa[0].get<int>(), aa[1].get<int>()};
                 if (aa[0].get<int>() >= aa[1].get<int>()) p.add("group " + g.id + ": " + areas[a] + " peak must come before its end");
             }
+            if (x.contains("cliff")) g.cliff = {x.at("cliff")[0].get<int>(), x.at("cliff")[1].get<int>()};
+            g.declineMultiplier = x.value("declineMultiplier", 1.0);
+            g.rookieGapBonus = x.value("rookieGapBonus", 0);
+            if (x.contains("roleAges"))
+                for (auto ra = x.at("roleAges").begin(); ra != x.at("roleAges").end(); ++ra) {
+                    GroupDef::RoleAges r;
+                    for (int a = 0; a < 3; ++a) {
+                        const Json& aa = ra.value().at("areaAges").at(areas[a]);
+                        r.areaAges[static_cast<std::size_t>(a)] = {aa[0].get<int>(), aa[1].get<int>()};
+                    }
+                    r.cliff = {ra.value().at("cliff")[0].get<int>(), ra.value().at("cliff")[1].get<int>()};
+                    g.roleAges[ra.key()] = r;
+                }
             const Json& b = x.at("body");
             g.heightMean = b.at("height")[0]; g.heightSd = b.at("height")[1];
             g.weightMean = b.at("weight")[0]; g.weightSd = b.at("weight")[1];

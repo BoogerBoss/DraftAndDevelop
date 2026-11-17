@@ -120,3 +120,29 @@ TEST_CASE("trades: AI teams trade during a season; every deal looked fair to the
     const auto rep = pro_scout_report(w, w.L.teams[0].id);
     CHECK(std::any_of(rep.begin(), rep.end(), [](const ScoutReportLine& l) { return l.kind == "target"; }));
 }
+
+TEST_CASE("aging: a corner whose legs have gone moves to safety; a young or fast one does not (MG22A)")
+{
+    Lab L;
+    L.w.positionMoves["moves"][0]["chance"] = 1.0;
+    Player* old = by(L.w, L.A, "CB");
+    Player* young = by(L.w, L.B, "CB");
+    REQUIRE(old);
+    REQUIRE(young);
+    const std::string oldId = old->id, youngId = young->id;
+    old->age = 31;
+    for (std::size_t i = 0; i < L.w.pd.ratings.size(); ++i)
+        if (L.w.pd.ratings[i].area == Area::Physical) old->ratings[i] = std::max(30.0, old->ratings[i] - 25.0);
+    refresh(L.w.pd, *old);
+    const int cliffBefore = old->cliffAge;
+    young->age = 24;
+    ai_position_moves(L.w);
+    const Player* o = L.w.player(oldId);
+    const Player* y = L.w.player(youngId);
+    CHECK(o->group == "S");
+    CHECK(o->cliffAge == cliffBefore + 2);
+    CHECK(y->group == "CB");
+    int logged = 0;
+    for (const auto& t : L.w.log) logged += t.kind == "position_change" && t.playerId == oldId;
+    CHECK(logged == 1);
+}

@@ -18,9 +18,9 @@
     "QB": {
       "draftValueShift": 3,
       "label": "Quarterback", "roles": ["QB"], "extraRoles": ["Holder"],
-      // QB overall peak moved to 30-32 (Rob, 2026-11-17). Every position's ages are placeholders awaiting a tuning pass.
+      // Ages per area: docs/research/position-aging.md section 1 (Rob, 2026-11-17). cliff = the age range where steep decline starts.
       "defaultAges": { "peak": 31, "regression": 36 },
-      "areaAges": { "physical": [27, 32], "technical": [31, 36], "mental": [33, 38] },
+      "areaAges": { "physical": [26, 30], "technical": [31, 36], "mental": [34, 39] }, "cliff": [36, 38],
       "body": { "height": [75.0, 1.5], "weight": [222, 12], "arm": [32.5, 1.0], "hand": [9.8, 0.4] },
       "physical": { "speed": 68, "acceleration": 72, "agility": 70, "change_of_direction": 68, "balance": 70, "strength": 65, "jumping_reach": 60, "stamina": 80, "toughness": 75, "recovery": 76 },
       "archetypes": {
@@ -33,7 +33,7 @@
       "draftValueShift": -2,
       "label": "Running back", "roles": ["HB", "Third-down back", "Goal-line back"], "extraRoles": ["Returner"],
       "defaultAges": { "peak": 24, "regression": 28 },
-      "areaAges": { "physical": [24, 27], "technical": [25, 29], "mental": [27, 31] },
+      "areaAges": { "physical": [23, 27], "technical": [25, 29], "mental": [27, 31] }, "cliff": [29, 30], "declineMultiplier": 1.25,
       "body": { "height": [70.5, 1.5], "weight": [214, 12], "arm": [31.0, 1.0], "hand": [9.4, 0.4] },
       "physical": { "speed": 89, "acceleration": 91, "agility": 88, "change_of_direction": 87, "balance": 83, "strength": 70, "jumping_reach": 74, "stamina": 85, "toughness": 80, "recovery": 80 },
       "archetypes": {
@@ -46,7 +46,7 @@
       "draftValueShift": -8,
       "label": "Fullback", "roles": ["Fullback"], "extraRoles": [],
       "defaultAges": { "peak": 25, "regression": 30 },
-      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "areaAges": { "physical": [25, 29], "technical": [28, 32], "mental": [29, 33] }, "cliff": [31, 32],
       "body": { "height": [72.5, 1.3], "weight": [245, 10], "arm": [31.8, 1.0], "hand": [9.6, 0.4] },
       "physical": { "speed": 72, "acceleration": 76, "agility": 68, "change_of_direction": 66, "balance": 80, "strength": 82, "jumping_reach": 60, "stamina": 82, "toughness": 85, "recovery": 80 },
       "archetypes": {
@@ -57,7 +57,7 @@
       "draftValueShift": 0,
       "label": "Wide receiver", "roles": ["Boundary", "Slot", "Gadget"], "extraRoles": ["Returner", "Gunner"],
       "defaultAges": { "peak": 26, "regression": 31 },
-      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [28, 32] }, "cliff": [32, 33],
       "body": { "height": [73.0, 2.2], "weight": [200, 14], "arm": [32.5, 1.2], "hand": [9.5, 0.4] },
       "physical": { "speed": 90, "acceleration": 89, "agility": 87, "change_of_direction": 85, "balance": 75, "strength": 60, "jumping_reach": 82, "stamina": 85, "toughness": 72, "recovery": 80 },
       "archetypes": {
@@ -70,7 +70,7 @@
       "draftValueShift": -1,
       "label": "Tight end", "roles": ["Inline", "Flex"], "extraRoles": [],
       "defaultAges": { "peak": 27, "regression": 31 },
-      "areaAges": { "physical": [25, 29], "technical": [28, 32], "mental": [30, 34] },
+      "areaAges": { "physical": [25, 29], "technical": [28, 32], "mental": [30, 34] }, "cliff": [33, 34], "rookieGapBonus": 4,
       "body": { "height": [76.8, 1.2], "weight": [252, 9], "arm": [33.3, 1.0], "hand": [9.8, 0.4] },
       "physical": { "speed": 78, "acceleration": 79, "agility": 72, "change_of_direction": 70, "balance": 78, "strength": 76, "jumping_reach": 74, "stamina": 82, "toughness": 82, "recovery": 80 },
       "archetypes": {
@@ -81,7 +81,7 @@
       "draftValueShift": 0,
       "label": "Offensive line", "roles": ["LT", "LG", "C", "RG", "RT"], "extraRoles": [],
       "defaultAges": { "peak": 27, "regression": 33 },
-      "areaAges": { "physical": [26, 30], "technical": [28, 33], "mental": [30, 35] },
+      "areaAges": { "physical": [26, 30], "technical": [28, 33], "mental": [30, 36] }, "cliff": [33, 34],
       "body": { "height": [77.0, 1.1], "weight": [314, 12], "arm": [34.0, 1.0], "hand": [10.0, 0.4] },
       "physical": { "speed": 55, "acceleration": 66, "agility": 62, "change_of_direction": 58, "balance": 80, "strength": 88, "jumping_reach": 45, "stamina": 82, "toughness": 85, "recovery": 80 },
       "archetypes": {
@@ -93,7 +93,7 @@
       "draftValueShift": 0,
       "label": "Defensive line", "roles": ["NT", "DT", "LDE", "RDE"], "extraRoles": [],
       "defaultAges": { "peak": 26, "regression": 31 },
-      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "areaAges": { "physical": [26, 30], "technical": [28, 32], "mental": [29, 34] }, "cliff": [31, 32],
       "body": { "height": [76.0, 1.4], "weight": [302, 16], "arm": [33.8, 1.0], "hand": [10.0, 0.4] },
       "physical": { "speed": 64, "acceleration": 76, "agility": 66, "change_of_direction": 60, "balance": 80, "strength": 88, "jumping_reach": 58, "stamina": 78, "toughness": 85, "recovery": 78 },
       "archetypes": {
@@ -104,7 +104,7 @@
       "draftValueShift": 1,
       "label": "Edge rusher", "roles": ["Edge", "OLB", "Rush specialist"], "extraRoles": [],
       "defaultAges": { "peak": 26, "regression": 31 },
-      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "areaAges": { "physical": [25, 28], "technical": [27, 32], "mental": [28, 33] }, "cliff": [31, 32],
       "body": { "height": [76.2, 1.2], "weight": [260, 10], "arm": [34.0, 1.0], "hand": [9.9, 0.4] },
       "physical": { "speed": 80, "acceleration": 85, "agility": 76, "change_of_direction": 72, "balance": 78, "strength": 80, "jumping_reach": 70, "stamina": 80, "toughness": 82, "recovery": 80 },
       "archetypes": {
@@ -116,7 +116,7 @@
       "draftValueShift": -1,
       "label": "Linebacker", "roles": ["MIKE", "WILL", "SAM", "Sub linebacker"], "extraRoles": ["Gunner"],
       "defaultAges": { "peak": 25, "regression": 30 },
-      "areaAges": { "physical": [24, 28], "technical": [26, 30], "mental": [28, 32] },
+      "areaAges": { "physical": [24, 27], "technical": [26, 30], "mental": [28, 33] }, "cliff": [30, 31],
       "body": { "height": [74.0, 1.2], "weight": [238, 8], "arm": [32.5, 1.0], "hand": [9.7, 0.4] },
       "physical": { "speed": 80, "acceleration": 84, "agility": 76, "change_of_direction": 74, "balance": 78, "strength": 76, "jumping_reach": 70, "stamina": 82, "toughness": 82, "recovery": 80 },
       "archetypes": {
@@ -129,7 +129,7 @@
       "draftValueShift": 0,
       "label": "Cornerback", "roles": ["Outside", "Nickel"], "extraRoles": ["Returner", "Gunner"],
       "defaultAges": { "peak": 25, "regression": 30 },
-      "areaAges": { "physical": [24, 28], "technical": [26, 30], "mental": [28, 32] },
+      "areaAges": { "physical": [24, 27], "technical": [26, 30], "mental": [28, 32] }, "cliff": [30, 31],
       "body": { "height": [71.5, 1.4], "weight": [193, 8], "arm": [31.6, 1.0], "hand": [9.3, 0.4] },
       "physical": { "speed": 91, "acceleration": 90, "agility": 88, "change_of_direction": 89, "balance": 75, "strength": 58, "jumping_reach": 82, "stamina": 85, "toughness": 72, "recovery": 82 },
       "archetypes": {
@@ -141,7 +141,7 @@
       "draftValueShift": -1,
       "label": "Safety", "roles": ["Single high", "Two high", "Box", "Big nickel"], "extraRoles": ["Returner", "Gunner"],
       "defaultAges": { "peak": 26, "regression": 31 },
-      "areaAges": { "physical": [25, 29], "technical": [27, 31], "mental": [29, 33] },
+      "areaAges": { "physical": [25, 28], "technical": [27, 31], "mental": [29, 34] }, "cliff": [32, 33],
       "body": { "height": [72.4, 1.3], "weight": [205, 8], "arm": [31.9, 1.0], "hand": [9.4, 0.4] },
       "physical": { "speed": 87, "acceleration": 87, "agility": 82, "change_of_direction": 82, "balance": 76, "strength": 68, "jumping_reach": 78, "stamina": 85, "toughness": 78, "recovery": 80 },
       "archetypes": {
@@ -155,7 +155,7 @@
       "draftValueShift": -14,
       "label": "Specialists", "roles": ["K", "P", "LS"], "extraRoles": ["Kickoff specialist", "Holder"],
       "defaultAges": { "peak": 28, "regression": 37 },
-      "areaAges": { "physical": [27, 33], "technical": [29, 36], "mental": [31, 38] },
+      "areaAges": { "physical": [26, 34], "technical": [28, 38], "mental": [30, 40] }, "cliff": [40, 42], "declineMultiplier": 0.35, "roleAges": {"K": {"areaAges": {"physical": [26, 34], "technical": [28, 38], "mental": [30, 40]}, "cliff": [40, 42]}, "P": {"areaAges": {"physical": [26, 33], "technical": [28, 37], "mental": [30, 39]}, "cliff": [38, 40]}, "LS": {"areaAges": {"physical": [26, 33], "technical": [28, 38], "mental": [30, 40]}, "cliff": [38, 40]}},
       "body": { "height": [73.5, 2.0], "weight": [210, 18], "arm": [31.5, 1.0], "hand": [9.5, 0.4] },
       "physical": { "speed": 60, "acceleration": 62, "agility": 58, "change_of_direction": 56, "balance": 65, "strength": 55, "jumping_reach": 55, "stamina": 70, "toughness": 60, "recovery": 75 },
       "archetypes": {
@@ -196,7 +196,7 @@
     "OLB": { "group": "Edge", "weights": { "tackling": 4, "pursuit": 4, "block_shedding": 3, "speed_rush": 3, "get_off": 3, "zone_coverage": 3, "play_recognition": 3, "speed": 3, "acceleration": 3, "technique_rush": 2, "man_coverage": 1 } },
     "Rush specialist": { "group": "Edge", "weights": { "speed_rush": 5, "get_off": 5, "acceleration": 5, "technique_rush": 4, "speed": 3, "agility": 3, "power_rush": 2 } },
 
-    "MIKE": { "group": "LB", "weights": { "play_recognition": 5, "tackling": 5, "pre_snap": 4, "block_shedding": 4, "pursuit": 3, "zone_coverage": 3, "anticipation": 3, "hit_power": 2, "leadership": 2, "strength": 2, "speed": 2 } },
+    "MIKE": { "group": "LB", "weights": { "tackling": 5, "play_recognition": 4, "block_shedding": 4, "pursuit": 4, "pre_snap": 3, "zone_coverage": 3, "speed": 3, "anticipation": 2, "hit_power": 2, "leadership": 1, "strength": 2, "acceleration": 2 } },
     "WILL": { "group": "LB", "weights": { "pursuit": 5, "tackling": 4, "speed": 4, "zone_coverage": 4, "acceleration": 3, "play_recognition": 3, "man_coverage": 2, "block_shedding": 2, "change_of_direction": 2 } },
     "SAM": { "group": "LB", "weights": { "block_shedding": 4, "tackling": 4, "strength": 3, "anchor": 3, "pursuit": 3, "man_coverage": 3, "play_recognition": 3, "zone_coverage": 2, "hit_power": 2, "power_rush": 1 } },
     "Sub linebacker": { "group": "LB", "weights": { "zone_coverage": 5, "man_coverage": 4, "speed": 4, "coverage_footwork": 3, "acceleration": 3, "change_of_direction": 3, "tackling": 3, "pursuit": 3, "play_recognition": 3, "pass_breakups": 2 } },

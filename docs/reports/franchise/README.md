@@ -16,6 +16,6 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Baltimore Harbormasters |
-| 2028 | Vancouver Orcas |
-| 2029 | Kansas City Twisters |
+| 2027 | Seattle Evergreens |
+| 2028 | Denver Prospectors |
+| 2029 | Munich Monks |

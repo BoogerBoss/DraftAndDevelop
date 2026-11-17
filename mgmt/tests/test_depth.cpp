@@ -73,6 +73,7 @@ TEST_CASE("depth: every slot of every package is filled with healthy players who
             std::set<std::string> starters;
             for (const auto& sl : pk.slots) {
                 const auto& list = chart.at(pk.id).at(sl.id);
+                INFO(t.id << " " << pk.id << " " << sl.id << " (" << sl.role << ")");
                 REQUIRE_FALSE(list.empty());
                 for (const auto& id : list) {
                     const Player* p = w.player(id);
@@ -80,7 +81,9 @@ TEST_CASE("depth: every slot of every package is filled with healthy players who
                     CHECK(p->teamId == t.id);
                     CHECK_FALSE(w.injured(*p));
                     const auto roles = w.pd.graded_roles(p->group);
-                    CHECK(std::find(roles.begin(), roles.end(), sl.role) != roles.end());
+                    const auto fb = w.depthData.fallbackGroups.find(sl.role);
+                    CHECK((std::find(roles.begin(), roles.end(), sl.role) != roles.end() ||
+                           (fb != w.depthData.fallbackGroups.end() && std::count(fb->second.begin(), fb->second.end(), p->group))));
                 }
                 if (pk.side != "special") CHECK(starters.insert(list.front()).second); // nobody starts twice in a package
             }

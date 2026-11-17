@@ -7,7 +7,7 @@ _The league comes to Canada; a national team for the whole country_
 - **Division:** East Atlantic · founded 2014 · rival: New York Skyline
 - **Stadium:** Northway Air Centre (sponsor name) · retractable · turf · 64000 seats
 - **City:** Toronto, Canada · UTC-5 · 76 m · humid continental · market L · tax high
-- **2027:** 7-9 (371–342) · roster strength -3.0
+- **2027:** 6-10 (371–346) · roster strength -4.5
 
 ## Staff
 
@@ -27,77 +27,77 @@ _The league comes to Canada; a national team for the whole country_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Development | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Marshawn Ellwick | 24 | 71 | 84 | Dual threat | 6'3" / 213 | Professional | Physical only | Gasconade State |
-| QB | QB | Keneon Duner | 25 | 63 | 80 | Dual threat | 6'3" / 206 | Diva | Cerebral | Giant Forest University |
-| QB | QB | Emery Cain | 27 | 62 | 71 | Pocket passer | 6'3" / 233 | Professional | Prime athlete | Yucca Flats A&M |
-| RB | HB | Dashawn Mormore | 23 | 75 | 83 | Speed back | 5'10" / 213 | Competitor | Balanced | Tallgrass State University |
-| RB | Third-down back | Branson Stoneley | 21 | 66 | 78 | Speed back | 5'11" / 223 | Professional | Balanced | Coquina Coast Tech |
-| RB | Goal-line back | Bubba Boykin | 25 | 55 | 55 | Speed back | 5'10" / 212 | Captain | Balanced | Sweetwater State |
-| FB | Fullback | Tyler Stockings | 31 | 78 | 78 | Lead blocker | 6'0" / 243 | Competitor | Technician | Laurel Highlands University |
-| WR | Slot | Olu Garrson | 28 | 74 | 74 | YAC threat | 6'4" / 213 | Professional | Cerebral | Golden Strait University |
-| WR | Boundary | Jasean Hartwood | 26 | 72 | 72 | Deep threat | 6'3" / 208 | Steady | Technician | Red Rock University |
-| WR | Gadget | Quinvaun Greenby | 25 | 70 | 75 | YAC threat | 5'11" / 199 | Professional | Cerebral | Hollow Creek University |
-| WR | Boundary | Connor Ridgewood | 30 | 69 | 69 | Deep threat | 5'11" / 186 | Coaster | Balanced | Brazos Valley University |
-| WR | Boundary | Fletcher Lockett | 23 | 63 | 73 | Deep threat | 6'0" / 195 | Grinder | Balanced | Cacapon Tech |
-| WR | Slot | Doug Cliffell | 27 | 60 | 63 | Possession receiver | 6'1" / 196 | Professional | Cerebral | Narragansett State |
-| TE | Inline | Javon Hollcombe | 22 | 74 | 88 | Traditional TE | 6'5" / 237 | Free spirit | Technician | Tallgrass State University |
-| TE | Flex | Marante Fairberg | 29 | 61 | 61 | Pass catcher | 6'5" / 255 | Grinder | Balanced | Chattahoochee State |
-| TE | Inline | Judd Silverman | 27 | 56 | 57 | Traditional TE | 6'4" / 255 | Free spirit | Ageless athlete | Juniper Ridge College |
-| OL | C | Jerrod Garrstone | 28 | 79 | 81 | Road grader | 6'3" / 316 | Diva | Technician | Whispering Oaks College |
-| OL | RT | Ali Medland | 27 | 75 | 79 | Pass protector | 6'4" / 309 | Steady | Burner | Tidewater State |
-| OL | LG | Devin Pele | 24 | 70 | 80 | Road grader | 6'5" / 333 | Mercenary | Technician | Bayou Teche University |
-| OL | LG | Jay Barkwin | 31 | 68 | 68 | Road grader | 6'6" / 314 | Mercenary | Balanced | Celilo Falls University |
-| OL | LT | Ellery Chesterhurst | 25 | 67 | 71 | Road grader | 6'6" / 313 | Mercenary | Ageless athlete | Sleeping Bear State |
-| OL | LT | Kenion Thackdale | 27 | 64 | 64 | Road grader | 6'6" / 320 | Steady | Balanced | Celilo Falls University |
-| OL | RG | Blake Kingsford | 28 | 62 | 65 | Road grader | 6'7" / 323 | Professional | Prime athlete | Adirondack University |
-| OL | C | Desean Hartstone | 29 | 62 | 62 | Road grader | 6'5" / 310 | Professional | Prime athlete | Heartwood University |
-| OL | RT | Gerard Atherfield | 26 | 62 | 68 | Pass protector | 6'3" / 297 | Mercenary | Prime athlete | Pacific Crest University |
-| DL | RDE | Joaquin Cranley | 28 | 72 | 72 | Penetrator | 6'5" / 302 | Mentor | Late strength | Chattahoochee State |
-| DL | RDE | Spencer Stanhurst | 25 | 69 | 75 | Power rusher | 6'3" / 291 | Professional | Balanced | Harbor Point College |
-| DL | DT | Cory Carrham | 25 | 67 | 70 | Run stuffer | 6'5" / 293 | Steady | Balanced | Fort Larkin College |
-| DL | LDE | Roderick Evans | 26 | 67 | 67 | Power rusher | 6'3" / 300 | Diva | Late strength | Ironbelt University |
-| DL | NT | Trequan Hatherer | 24 | 66 | 74 | Run stuffer | 6'4" / 292 | Steady | Balanced | Blue Ridge University |
-| DL | DT | Timothy Oakhurst | 29 | 66 | 66 | Power rusher | 6'5" / 310 | Mercenary | Balanced | Dauphin Island University |
-| Edge | Edge | Kenarius Foxton | 28 | 74 | 74 | Speed rusher | 6'3" / 247 | Competitor | Technician | Great Lakes University |
-| Edge | Edge | Franklin Medard | 31 | 65 | 65 | Speed rusher | 6'5" / 276 | Hothead | Technician | Bayou Teche University |
-| Edge | Rush specialist | Darren Hamson | 26 | 62 | 64 | Speed rusher | 6'5" / 264 | Hothead | Technician | Heartwood University |
-| Edge | OLB | Jacoby Sellow | 27 | 57 | 63 | Speed rusher | 6'6" / 259 | Competitor | Technician | Klamath Basin State |
-| LB | MIKE | Anfernee Bencombe | 27 | 86 | 86 | Sideline chaser | 6'0" / 230 | Mercenary | Balanced | Bayou Teche University |
-| LB | SAM | Rarell Crawbrook | 25 | 75 | 81 | Field general | 6'2" / 244 | Steady | Cerebral | Suwannee State |
-| LB | WILL | Derrick Deanbrook | 28 | 70 | 70 | Sideline chaser | 6'3" / 235 | Free spirit | Balanced | Westmarch College |
-| LB | Sub linebacker | Dearius Birchfield | 28 | 66 | 66 | Sideline chaser | 6'0" / 226 | Diva | Prime athlete | Yazoo Delta A&M |
-| LB | MIKE | Percy Randall | 25 | 63 | 63 | Sideline chaser | 6'1" / 236 | Steady | Cerebral | Heartwood University |
-| CB | Outside | Luis Dorwin | 25 | 77 | 79 | Speed corner | 5'9" / 179 | Steady | Ageless athlete | Canadian Breaks University |
-| CB | Outside | Kenvaun Lockhurst | 26 | 71 | 71 | Speed corner | 5'11" / 183 | Professional | Prime athlete | High Plains State |
-| CB | Outside | LaVin Talden | 30 | 71 | 71 | Speed corner | 5'10" / 192 | Professional | Late strength | Blue Ridge University |
-| CB | Nickel | Sterling Pearce | 24 | 68 | 76 | Speed corner | 5'9" / 191 | Steady | Cerebral | Stonewater Falls College |
-| CB | Outside | Tristan Edworth | 23 | 63 | 71 | Speed corner | 5'11" / 186 | Competitor | Technician | Heartwood University |
-| CB | Nickel | Iosefa Hopkins | 23 | 58 | 67 | Speed corner | 6'0" / 194 | Steady | Prime athlete | Okefenokee A&M |
-| S | Single high | Baron Drumburn | 31 | 68 | 68 | Centre fielder | 6'2" / 222 | Mercenary | Prime athlete | Cedar Bluff University |
-| S | Big nickel | Markell Highdale | 28 | 67 | 75 | Centre fielder | 5'11" / 198 | Steady | Technician | Kettle Falls State |
-| S | Box | Ezra Greyfield | 27 | 65 | 65 | Centre fielder | 6'0" / 205 | Mercenary | Burner | Choptank University |
-| S | Two high | Tyante Harrell | 24 | 57 | 63 | Centre fielder | 6'1" / 197 | Free spirit | Late strength | Hollow Creek University |
-| ST | LS | Tyonte Thorndale | 27 | 69 | 79 | Long snapper | 6'0" / 198 | Grinder | Balanced | Golden Strait University |
-| ST | P | Preston Cliffmont | 27 | 68 | 68 | Long snapper | 6'0" / 190 | Professional | Prime athlete | High Plains State |
-| ST | K | Jude Thorncott | 29 | 66 | 66 | Accurate | 6'1" / 231 | Steady | Prime athlete | Tallgrass State University |
+| QB | QB | Trelon Darridge | 24 | 71 | 90 | Dual threat | 6'3" / 225 | Mentor | Physical only | Great Plains A&M |
+| QB | QB | Jeremy Shelworth | 23 | 69 | 91 | Field general | 6'3" / 207 | Diva | Balanced | Red Rock University |
+| QB | QB | Raheem Stoneman | 29 | 57 | 64 | Field general | 6'1" / 206 | Grinder | Physical only | Sonoran State |
+| RB | HB | Tevita Taufa | 25 | 72 | 81 | Speed back | 6'0" / 229 | Mercenary | Balanced | International pathway |
+| RB | Third-down back | Shanante Lockdale | 29 | 68 | 68 | Speed back | 5'9" / 230 | Diva | Technician | Laurel Highlands University |
+| RB | Goal-line back | Jerrod Redworth | 27 | 58 | 58 | Speed back | 6'1" / 236 | Mentor | Late strength | Giant Forest University |
+| FB | Fullback | Victor Silverdale | 25 | 58 | 67 | Lead blocker | 6'3" / 262 | Grinder | Technician | Heartwood University |
+| WR | Boundary | Atticus Walhurst | 33 | 73 | 73 | Deep threat | 6'3" / 172 | Grinder | Technician | Kankakee University |
+| WR | Slot | Jajuan Stonelow | 23 | 72 | 85 | Deep threat | 6'3" / 219 | Steady | Balanced | Blue Ridge University |
+| WR | Slot | Shanvin Rockcott | 27 | 70 | 74 | YAC threat | 6'0" / 219 | Competitor | Balanced | Great Plains A&M |
+| WR | Boundary | Ahmed Falsley | 28 | 68 | 68 | Deep threat | 6'0" / 182 | Competitor | Late strength | Sawgrass University |
+| WR | Boundary | Malik Woodford | 25 | 62 | 66 | Deep threat | 5'10" / 184 | Mentor | Technician | Sonoran State |
+| WR | Gadget | Hayden Rutfield | 22 | 61 | 72 | YAC threat | 6'0" / 203 | Competitor | Prime athlete | Clearwater State |
+| TE | Inline | Mitchell Cash | 29 | 65 | 65 | Traditional TE | 6'4" / 251 | Professional | Physical only | Sierra Vista State |
+| TE | Flex | Trevor Garrland | 27 | 65 | 73 | Move TE | 6'5" / 242 | Steady | Prime athlete | Cornbelt A&M |
+| TE | Inline | Kade Burhurst | 24 | 63 | 81 | Traditional TE | 6'6" / 257 | Professional | Balanced | Saltmarsh College |
+| OL | RG | Malcolm Elmwick | 30 | 72 | 72 | Road grader | 6'7" / 327 | Diva | Balanced | Pacific Crest University |
+| OL | RT | Darvon Blackstone | 28 | 72 | 73 | Road grader | 6'4" / 299 | Professional | Ageless athlete | Gila Valley University |
+| OL | C | Dustin Wilkinson | 23 | 70 | 88 | Road grader | 6'6" / 310 | Diva | Prime athlete | Blue Ridge University |
+| OL | RT | Brent Cranson | 27 | 67 | 75 | Road grader | 6'5" / 316 | Locker-room cancer | Cerebral | Gulfstream University |
+| OL | LT | Jack Granwin | 23 | 66 | 76 | Road grader | 6'5" / 308 | Mercenary | Burner | Fox River State |
+| OL | C | Ty Marfield | 28 | 65 | 65 | Road grader | 6'4" / 323 | Grinder | Prime athlete | Flint Hills State |
+| OL | LT | Rhys Crawwell | 28 | 64 | 64 | Road grader | 6'5" / 318 | Diva | Late strength | Sleeping Bear State |
+| OL | LG | Terarius Bradwell | 28 | 62 | 62 | Road grader | 6'5" / 314 | Diva | Physical only | Crescent Bay University |
+| OL | LG | Raquan Rocksley | 26 | 60 | 63 | Road grader | 6'4" / 304 | Grinder | Cerebral | Fox River State |
+| DL | NT | Malachi Ridgewood | 26 | 76 | 79 | Run stuffer | 6'2" / 288 | Steady | Cerebral | Great Plains A&M |
+| DL | LDE | Joey Bowman | 23 | 75 | 89 | Power rusher | 6'4" / 309 | Steady | Prime athlete | Narragansett State |
+| DL | DT | Darvin Melman | 30 | 66 | 66 | Power rusher | 6'7" / 313 | Diva | Burner | Bluegrass State University |
+| DL | RDE | Tuli Pruitt | 25 | 66 | 74 | Power rusher | 6'3" / 306 | Steady | Balanced | Tallgrass State University |
+| DL | DT | Gideon Aldsley | 29 | 64 | 66 | Power rusher | 6'4" / 304 | Competitor | Balanced | Coquina Coast Tech |
+| DL | RDE | Benny Wilton | 24 | 63 | 68 | Power rusher | 6'5" / 306 | Steady | Late strength | Redwood Coast University |
+| Edge | Edge | Rodrigo Wynley | 25 | 71 | 78 | Speed rusher | 6'5" / 248 | Diva | Late strength | Erie Shore University |
+| Edge | Edge | Alofa Thackwin | 33 | 65 | 65 | Speed rusher | 6'4" / 247 | Hothead | Prime athlete | Laurel Highlands University |
+| Edge | Rush specialist | Lavonte Westton | 29 | 63 | 63 | Speed rusher | 6'3" / 263 | Professional | Prime athlete | Wasatch Tech |
+| Edge | OLB | Bakari Temman | 24 | 61 | 70 | Speed rusher | 6'5" / 277 | Steady | Late strength | Redwood Coast University |
+| LB | MIKE | Cristian Raymond | 27 | 77 | 77 | Sideline chaser | 6'2" / 244 | Hothead | Physical only | Saguaro State |
+| LB | WILL | Jevon Leach | 27 | 73 | 75 | Sideline chaser | 6'1" / 241 | Grinder | Technician | Bayou Teche University |
+| LB | SAM | Nico Stonewin | 25 | 71 | 71 | Sideline chaser | 6'2" / 230 | Diva | Late strength | Elm Ridge College |
+| LB | Sub linebacker | Gilbert Jefferies | 22 | 66 | 72 | Sideline chaser | 6'1" / 231 | Professional | Physical only | Heartwood University |
+| LB | MIKE | Terquan Silvercott | 26 | 66 | 66 | Sideline chaser | 6'1" / 241 | Diva | Balanced | Celilo Falls University |
+| CB | Outside | Tyrick Drumfield | 31 | 75 | 75 | Speed corner | 5'11" / 196 | Mercenary | Ageless athlete | Canadian Breaks University |
+| CB | Outside | Shanjuan Ramfield | 23 | 69 | 80 | Speed corner | 5'11" / 201 | Diva | Late strength | Crescent Bay University |
+| CB | Outside | Garrett Ralhurst | 29 | 67 | 67 | Speed corner | 6'1" / 199 | Steady | Balanced | Texhoma State |
+| CB | Outside | Hugo Massey | 28 | 66 | 66 | Speed corner | 5'10" / 192 | Competitor | Physical only | Golden Strait University |
+| CB | Nickel | Russell Chesterwood | 26 | 64 | 64 | Speed corner | 5'11" / 206 | Coaster | Cerebral | Kankakee University |
+| CB | Nickel | Brennan Highhurst | 29 | 58 | 58 | Speed corner | 6'1" / 202 | Professional | Cerebral | Choptank University |
+| S | Box | Kenandre Eastard | 31 | 81 | 81 | Centre fielder | 6'3" / 206 | Professional | Late strength | Suwannee State |
+| S | Single high | Burke Farrell | 26 | 74 | 79 | Centre fielder | 6'1" / 214 | Locker-room cancer | Balanced | Monongahela State |
+| S | Big nickel | Dylan Hartmont | 26 | 62 | 63 | Big nickel | 6'1" / 199 | Diva | Cerebral | Platte River University |
+| S | Two high | Camden Camwood | 29 | 61 | 61 | Centre fielder | 6'1" / 205 | Captain | Balanced | Riverbend College |
+| ST | P | DeShawn Burham | 28 | 77 | 79 | Accurate | 6'1" / 220 | Steady | Burner | Magnolia Tech |
+| ST | LS | Gage Winberg | 28 | 70 | 70 | Long snapper | 6'3" / 216 | Captain | Balanced | Tallgrass State University |
+| ST | K | Tyvin Reed | 34 | 67 | 67 | Long snapper | 6'2" / 227 | Professional | Cerebral | Golden Strait University |
 
 ## Practice squad
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Development | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Kaden Cranworth | 24 | 53 | 68 | Scrambler | 6'3" / 200 | Professional | Burner | Kankakee University |
-| RB | HB | Cordell Drake | 25 | 58 | 59 | Speed back | 5'10" / 215 | Captain | Ageless athlete | Bluegrass State University |
-| RB | HB | Colton Pemstone | 24 | 55 | 57 | Workhorse back | 6'2" / 234 | Mercenary | Cerebral | Sleeping Bear State |
-| FB | Fullback | Raante Carrstone | 22 | 59 | 61 | Lead blocker | 6'1" / 246 | Steady | Ageless athlete | Lolo Pass State |
-| WR | Boundary | Quinmari Thorncombe | 24 | 64 | 73 | Deep threat | 6'1" / 186 | Grinder | Ageless athlete | Laurel Highlands University |
-| TE | Inline | Kevonte Warham | 23 | 47 | 60 | Move TE | 6'6" / 261 | Steady | Late strength | Monongahela State |
-| OL | LT | Makana Pickton | 24 | 62 | 64 | Pass protector | 6'5" / 309 | Professional | Balanced | Tallgrass State University |
-| OL | LT | Colin Locker | 25 | 55 | 66 | Road grader | 6'5" / 325 | Mentor | Ageless athlete | Tallgrass State University |
-| OL | LT | Jahmal Melland | 24 | 53 | 61 | Road grader | 6'3" / 294 | Competitor | Cerebral | Kankakee University |
-| OL | LT | Dominic Carrman | 23 | 51 | 67 | Road grader | 6'7" / 340 | Hothead | Technician | Monongahela State |
-| DL | NT | Quinante Brown | 24 | 64 | 72 | Run stuffer | 6'3" / 296 | Steady | Prime athlete | Celilo Falls University |
-| DL | NT | Drew Holcott | 23 | 52 | 67 | Power rusher | 6'3" / 306 | Mercenary | Technician | Lolo Pass State |
-| CB | Outside | Quinron Sumham | 25 | 63 | 66 | Speed corner | 5'11" / 191 | Steady | Prime athlete | Tallgrass State University |
-| CB | Outside | Alan Pickdale | 23 | 55 | 62 | Speed corner | 6'1" / 197 | Competitor | Balanced | Platte River University |
-| S | Single high | Tyeon Atkinson | 23 | 56 | 71 | Centre fielder | 6'0" / 209 | Steady | Technician | Crescent Bay University |
-| S | Single high | Treshawn Leahurst | 23 | 53 | 67 | Centre fielder | 5'11" / 202 | Grinder | Technician | Golden Strait University |
+| RB | HB | Raekwon Barkberg | 23 | 54 | 64 | Speed back | 5'11" / 215 | Professional | Technician | Hudson Valley State |
+| WR | Boundary | Liam Côté | 26 | 61 | 65 | Deep threat | 6'7" / 224 | Steady | Balanced | Giant Forest University |
+| WR | Boundary | Jamal Hayer | 23 | 60 | 65 | Deep threat | 6'3" / 208 | Professional | Balanced | Magnolia Tech |
+| WR | Boundary | Drew Hurst | 22 | 56 | 69 | Deep threat | 6'3" / 193 | Steady | Technician | Gila Valley University |
+| TE | Inline | Rashad Byrd | 23 | 58 | 69 | Traditional TE | 6'4" / 261 | Steady | Prime athlete | Prairie Wind University |
+| TE | Inline | Cyrus Wilwick | 25 | 58 | 62 | Traditional TE | 6'6" / 247 | Mercenary | Late strength | Heartwood University |
+| TE | Inline | Yusuf Sumcott | 24 | 56 | 69 | Traditional TE | 6'4" / 247 | Locker-room cancer | Balanced | Juniper Ridge College |
+| OL | LT | Marshall Mansridge | 22 | 64 | 76 | Pass protector | 6'4" / 305 | Steady | Technician | Ironbelt University |
+| OL | LT | Cortez Carthurst | 24 | 57 | 70 | Road grader | 6'1" / 296 | Captain | Technician | Tionesta A&M |
+| OL | LT | Ali Ellward | 24 | 57 | 71 | Road grader | 6'5" / 308 | Professional | Technician | Redwood Coast University |
+| DL | NT | Daquan Dobbins | 25 | 57 | 59 | Power rusher | 6'4" / 314 | Competitor | Ageless athlete | Clearwater State |
+| Edge | Edge | Kieran Huxton | 25 | 58 | 62 | Speed rusher | 6'4" / 261 | Grinder | Balanced | Golden Strait University |
+| CB | Outside | Rocco Manser | 24 | 61 | 70 | Speed corner | 6'0" / 196 | Diva | Burner | Blue Ridge University |
+| CB | Outside | Kieran Wadwin | 24 | 57 | 63 | Speed corner | 5'10" / 194 | Professional | Balanced | Canadian Breaks University |
+| S | Single high | Jarvis Marwin | 24 | 62 | 68 | Centre fielder | 6'1" / 215 | Steady | Late strength | Canadian Breaks University |
+| S | Single high | Trevon Raler | 21 | 57 | 68 | Split safety | 6'2" / 205 | Steady | Burner | Palmetto A&M |

@@ -80,6 +80,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_player.cpp
         tests/test_generator.cpp
         tests/test_development.cpp
+        tests/test_aging.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
         tests/test_staff.cpp

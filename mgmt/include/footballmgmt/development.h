@@ -18,6 +18,9 @@ struct DevSettings {
     std::array<double, 3> practiceGrowth{}, playingTimeGrowth{}, preEndDecline{}, postEndDecline{};
     double headroomFull = 6, plateauHold = 0.6;
     double softLimit = 3, softRate = 0.35, softCostExponent = 2.0, softFocusWeight = 1.0; // soft ceiling (MG18D)
+    std::array<double, 3> cliffExtra{4.5, 2.2, 1.2}; // MG22A
+    double cliffGrowth = 0.15;
+    int cliffInjurySeverity = 7;
     double postEndExponent = 1.25, practiceSlowsDecline = 0.35, outOfLeagueMultiplier = 2.5, missedSeasonMultiplier = 2.0;
     double workEthicWeight = 0.45, professionalismWeight = 0.25, coachabilityWeight = 0.5, coachingEffect = 0.35;
     double growthNoise = 0.35, declineNoise = 0.15;

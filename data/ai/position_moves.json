@@ -1,0 +1,13 @@
+{
+  // Position moves the staff suggest and AI teams make at the new league year (MG22A,
+  // docs/research/position-aging.md section 2.6): real corners often move to safety at 30-33 and gain
+  // 3-5 seasons. A move happens when the player is in the age range, his physical area score has fallen
+  // below both his technical and mental scores, and his best role in the new group grades within
+  // `maxOverallLoss` of his current overall (a short dip: his corner grade keeps falling with his legs,
+  // and proficiency in the new role grows each season). He keeps his ratings; proficiency in the new group's roles
+  // starts at `proficiency` (coverage skills carry over), or the cross-role floor if higher. `cliffGain` = years the move adds to his cliff (a safety's game
+  // asks less of his legs).
+  "moves": [
+    { "from": "CB", "to": "S", "minAge": 29, "maxAge": 33, "maxOverallLoss": 10, "chance": 0.6, "cliffGain": 2, "proficiency": 85 }
+  ]
+}

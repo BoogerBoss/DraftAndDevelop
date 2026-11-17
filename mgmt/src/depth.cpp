@@ -28,6 +28,9 @@ DepthData load_depth_data(const DataDir& dir)
     Problems p("roster/depth.json + roster/tags.json");
     const Json j = dir.load("roster/depth.json");
     d.depth = get_int(j, "depth", p);
+    const Json fbg = j.value("fallbackGroups", Json::object());
+    for (auto it = fbg.begin(); it != fbg.end(); ++it)
+        for (const auto& g : it.value()) d.fallbackGroups[it.key()].push_back(g.get<std::string>());
     const PlayerDefs pd = load_player_defs(dir);
     std::map<std::string, double> sideShare;
     for (const auto& x : j.at("packages")) {
@@ -157,6 +160,11 @@ void build_depth_chart(World& w, const std::string& team)
             std::vector<std::pair<double, const Player*>> cands;
             for (const Player* p : pool)
                 if (can_play(w, *p, sl.role)) cands.push_back({staff_grade(w, team, *p, sl.role, pk.side), p});
+            // nobody of the role's group: the data's fallback groups fill in, graded at the role
+            if (cands.empty() && w.depthData.fallbackGroups.count(sl.role))
+                for (const Player* p : pool)
+                    for (const auto& g : w.depthData.fallbackGroups.at(sl.role))
+                        if (p->group == g) cands.push_back({role_overall(w.pd, *p, sl.role), p});
             std::stable_sort(cands.begin(), cands.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
             auto& list = chart[sl.id];
             if (pinned.count(sl.id)) list.push_back(pinned[sl.id]);

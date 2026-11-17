@@ -5,6 +5,9 @@
   // the field for its side (offence and defence each sum to 1). Schemes (MG24) will choose packages and
   // roles per team; these are the defaults (a 4-3 defence and an 11-personnel offence).
   "depth": 3,
+  // When a team has no healthy player whose group plays a slot's role, the slot takes the best of these groups
+  // instead (MG22A: a team whose only fullback is hurt or retired plays a TE or RB there).
+  "fallbackGroups": { "Fullback": ["TE", "RB"], "LS": ["OL", "TE"] },
   "packages": [
     { "id": "base_off",  "label": "Base (11 personnel)",  "side": "offence", "share": 0.58, "slots": [
       ["QB", "QB"], ["LT", "LT"], ["RT", "RT"], ["C", "C"], ["LG", "LG"], ["RG", "RG"], ["WR1", "Boundary"], ["WR2", "Boundary"], ["SLOT", "Slot"], ["RB", "HB"], ["TE", "Inline"] ] },
