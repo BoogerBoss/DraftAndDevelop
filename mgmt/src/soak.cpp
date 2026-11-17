@@ -98,6 +98,24 @@ void rebuild_roster(LeagueState& st, const PlayerDefs& d, const GeneratorData& g
 
 } // namespace
 
+SpreadRow spread_of(const std::string& key, std::vector<double> v)
+{
+    SpreadRow r;
+    r.key = key;
+    r.n = static_cast<int>(v.size());
+    if (v.empty()) return r;
+    std::sort(v.begin(), v.end());
+    auto q = [&](double f) { const double i = (v.size() - 1) * f; const auto lo = static_cast<std::size_t>(i); const double fr = i - lo; return lo + 1 < v.size() ? v[lo] * (1 - fr) + v[lo + 1] * fr : v[lo]; };
+    r.p10 = round1(q(0.1));
+    r.median = round1(q(0.5));
+    r.p90 = round1(q(0.9));
+    r.max = round1(v.back());
+    double m = 0;
+    for (double x : v) m += x;
+    r.mean = round1(m / v.size());
+    return r;
+}
+
 SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, const GeneratorData& gen, const DevSettings& dev, const SoakOptions& opt)
 {
     SoakResult R;
@@ -132,6 +150,22 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
     }
     std::map<std::string, int> retiredAge; // tracked players who left: their age when they retired
 
+    std::map<std::string, std::vector<double>> retireAges; // group -> ages (and "all")
+    auto class_stats = [&](int year, const std::vector<const Player*>& cls) {
+        std::vector<double> ov;
+        int hp = 0;
+        for (const Player* p : cls) { ov.push_back(p->overall); hp += p->potential(d) >= 85; }
+        SpreadRow row = spread_of(std::to_string(year), ov);
+        std::sort(ov.begin(), ov.end(), std::greater<>());
+        double top = 0;
+        const std::size_t k = std::min<std::size_t>(32, ov.size());
+        for (std::size_t i = 0; i < k; ++i) top += ov[i];
+        row.mean = round1(top / std::max<std::size_t>(1, k));
+        R.review.draftClasses.push_back(row);
+        R.review.draftClassHighPotential.push_back(hp);
+    };
+    class_stats(st.season + 1, st.draft_class());
+
     std::map<std::string, int> lastFinish;
     double firstMean = 0;
     std::vector<double> retireShare;
@@ -149,6 +183,10 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         const auto strength = team_strength(st, gen);
         const SeasonResult sr = play_full_season(L, tb, model, season, lastFinish, strength, st.seed);
         lastFinish = sr.standings.division_finish();
+        for (const auto& t : sr.standings.teams) {
+            if (!t.divRankStep.empty()) { R.review.tiebreakerSteps[t.divRankStep]++; R.review.tiesDecided++; }
+            if (!t.seedStep.empty()) { R.review.tiebreakerSteps[t.seedStep]++; R.review.tiesDecided++; }
+        }
         SoakSeason ss;
         ss.season = season;
         ss.champion = sr.bracket.champion;
@@ -186,6 +224,8 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
             if (p.status != Status::DraftProspect && yr.chance(retirement_chance(d, dev, p, p.status == Status::FreeAgent))) {
                 if (p.status == Status::Roster) ++retired;
                 if (tIndex.count(p.id)) retiredAge[p.id] = p.age;
+                retireAges[p.group].push_back(p.age);
+                retireAges["all"].push_back(p.age);
                 continue;
             }
             keep.push_back(std::move(p));
@@ -229,9 +269,40 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         // next year's class
         Rng cr = yr.fork("class");
         auto cls = pg.draft_class(L.team_count(), season + 1, cr);
+        {
+            std::vector<const Player*> cp;
+            for (const auto& p : cls) cp.push_back(&p);
+            class_stats(season + 2, cp);
+        }
         st.players.insert(st.players.end(), cls.begin(), cls.end());
         st.season++;
         R.perSeason.push_back(ss);
+    }
+
+    // review numbers at the end of the soak
+    {
+        std::map<std::string, std::vector<double>> byGroup;
+        for (const auto& p : st.players)
+            if (p.status == Status::Roster) byGroup[p.group].push_back(p.overall);
+        for (const auto& g : d.groupOrder)
+            if (byGroup.count(g)) R.review.overallByGroup.push_back(spread_of(g, byGroup[g]));
+        R.review.retirementAgeByGroup.push_back(spread_of("all", retireAges["all"]));
+        for (const auto& g : d.groupOrder)
+            if (retireAges.count(g)) R.review.retirementAgeByGroup.push_back(spread_of(g, retireAges[g]));
+        std::map<std::string, std::vector<double>> peaks;
+        for (const auto& t : R.tracked) {
+            int seen = 0, bestAge = 0;
+            double best = -1;
+            for (const auto& y : t.years)
+                if (!y.retired) {
+                    ++seen;
+                    if (y.overall > best) { best = y.overall; bestAge = y.age; }
+                }
+            if (seen >= 6) { peaks[t.group].push_back(bestAge); peaks["all"].push_back(bestAge); }
+        }
+        R.review.peakAgeByGroup.push_back(spread_of("all", peaks["all"]));
+        for (const auto& g : d.groupOrder)
+            if (peaks.count(g)) R.review.peakAgeByGroup.push_back(spread_of(g, peaks[g]));
     }
 
     // The early-decline guardrail player, on the same seasons.

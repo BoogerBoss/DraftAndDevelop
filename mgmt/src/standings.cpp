@@ -339,7 +339,10 @@ Standings compute_standings(const League& L, const std::vector<GameResult>& resu
                 std::vector<std::string> behind;
                 for (std::size_t j = i + 1; j < order.size(); ++j)
                     if (std::find(tied[r.teamId].begin(), tied[r.teamId].end(), order[j].team) != tied[r.teamId].end()) behind.push_back(order[j].team);
-                if (!behind.empty()) r.divRankReason = "finished ahead of " + join_names(L, behind) + " (same record) on " + tb.label(order[i].step);
+                if (!behind.empty()) {
+                    r.divRankReason = "finished ahead of " + join_names(L, behind) + " (same record) on " + tb.label(order[i].step);
+                    r.divRankStep = order[i].step;
+                }
             }
         }
     }
@@ -363,7 +366,10 @@ Standings compute_standings(const League& L, const std::vector<GameResult>& resu
                 std::vector<std::string> behind;
                 for (std::size_t j = i + 1; j < wo.size(); ++j)
                     if (std::find(tied[r.teamId].begin(), tied[r.teamId].end(), wo[j].team) != tied[r.teamId].end()) behind.push_back(wo[j].team);
-                if (!behind.empty()) r.seedReason += " · seeded ahead of " + join_names(L, behind) + " (same record) on " + tb.label(wo[i].step);
+                if (!behind.empty()) {
+                    r.seedReason += " · seeded ahead of " + join_names(L, behind) + " (same record) on " + tb.label(wo[i].step);
+                    r.seedStep = wo[i].step;
+                }
             }
         }
         // Wild cards
@@ -399,6 +405,7 @@ Standings compute_standings(const League& L, const std::vector<GameResult>& resu
                     for (const auto& o : otherDiv)
                         if (std::find(reduced.begin(), reduced.end(), o) == reduced.end()) cut.push_back(o);
                     r.seedReason += " · won a tie with " + join_names(L, otherDiv) + " on " + tb.label(pick.step.empty() ? "coin_toss" : pick.step);
+                    r.seedStep = pick.step.empty() ? "coin_toss" : pick.step;
                     if (!cut.empty()) r.seedReason += " (" + join_names(L, cut) + " dropped out as lower in their own division)";
                 }
                 if (!sameDiv.empty()) r.seedReason += " · finished above " + join_names(L, sameDiv) + " in the division";

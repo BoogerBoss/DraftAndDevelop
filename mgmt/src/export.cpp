@@ -405,6 +405,17 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
             per.push_back({{"season", s.season}, {"champion", s.champion}, {"meanOverall", s.meanOverall}, {"meanAge", s.meanAge}, {"players", s.players},
                            {"elite", s.elite}, {"retirements", s.retirements}, {"drafted", s.drafted}, {"released", s.released}});
         j["perSeason"] = per;
+        auto rows = [](const std::vector<SpreadRow>& v) {
+            OJson a = OJson::array();
+            for (const auto& x : v) a.push_back({{"key", x.key}, {"n", x.n}, {"p10", x.p10}, {"median", x.median}, {"p90", x.p90}, {"max", x.max}, {"mean", x.mean}});
+            return a;
+        };
+        const SoakReview& rv = r.soak.review;
+        OJson steps = OJson::object();
+        for (const auto& [k, n] : rv.tiebreakerSteps) steps[k] = n;
+        j["review"] = {{"overallByGroup", rows(rv.overallByGroup)}, {"retirementAgeByGroup", rows(rv.retirementAgeByGroup)},
+                       {"peakAgeByGroup", rows(rv.peakAgeByGroup)}, {"draftClasses", rows(rv.draftClasses)},
+                       {"draftClassHighPotential", rv.draftClassHighPotential}, {"tiebreakerSteps", steps}, {"tiesDecided", rv.tiesDecided}};
         files["development.json"] = j;
     }
 

@@ -262,3 +262,17 @@ copied into this branch (docs only) so the branch builds from the same text.
 - Export schema **v2** (compact preferences; JSON 14.6 MB). Reports and viewer regenerated.
 - Tests: 90 doctest cases, 6 CTest checks, all pass.
 - Next: MG15R review pack (`docs/handoffs/topics-1-2-review.md`).
+
+MG15 commit: `c0839f0`.
+
+### MG15R — Review pack (2026-11-17) ✅
+- `docs/handoffs/topics-1-2-review.md`: what to open first (commands, viewer tabs in order,
+  screenshots), the top 10 inferences with alternatives, soak sanity numbers, known gaps.
+- The soak now records review numbers (`SoakResult::review`): overall spread by position at the end,
+  retirement ages, age at peak, draft-class quality per class, tiebreaker steps used (standings keep
+  the deciding step id). Shown in `development.md` ("Review" sections) and `development.json` → `review`.
+- Flagged for Rob: league ages to 28.2 and drifts up ~2 overall (stand-in roster logic); draft classes
+  very even; early "retirements" are unsigned free agents leaving.
+- Superseded inference rows marked (#7, #10, #30, #52, #55).
+- Tests: 90 doctest cases, 6 CTest checks, all pass.
+- Next: Part C — `git switch -c mgmt/topics-3-6`, MG16 roster rules.

@@ -35,6 +35,98 @@ _The whole league lives 10 seasons: placeholder games, playing time from depth c
 | 2035 | Boston Freedom | 72.7 | 28.3 | 42 | 189 | 224 | 118 |
 | 2036 | Dallas Wranglers | 72.3 | 28.2 | 36 | 177 | 224 | 114 |
 
+## Review: overall by position at the end
+
+_Active roster players after the last season._
+
+| Group | n | 10th pct | Median | 90th pct | Max | Mean |
+|---|---|---|---|---|---|---|
+| QB | 96 | 63.5 | 75 | 86 | 96 | 75.3 |
+| RB | 96 | 55.5 | 69.5 | 81 | 91 | 68.8 |
+| FB | 32 | 58.2 | 68 | 85.9 | 89 | 70 |
+| WR | 192 | 64 | 72 | 83 | 94 | 72.5 |
+| TE | 96 | 61 | 71 | 83 | 91 | 71 |
+| OL | 288 | 64.7 | 75 | 85 | 96 | 75.1 |
+| DL | 192 | 61 | 71 | 84 | 91 | 72 |
+| Edge | 128 | 60 | 70 | 83.3 | 92 | 71.4 |
+| LB | 160 | 59 | 69 | 81.1 | 96 | 70 |
+| CB | 192 | 59 | 68 | 81 | 92 | 69.6 |
+| S | 128 | 63 | 71 | 81 | 88 | 71.2 |
+| ST | 96 | 59 | 72 | 87 | 95 | 72.6 |
+
+## Review: retirement ages
+
+_Every retirement during the soak (roster players and free agents)._
+
+| Group | n | 10th pct | Median | 90th pct | Max | Mean |
+|---|---|---|---|---|---|---|
+| all | 2579 | 25 | 30 | 34 | 41 | 29.8 |
+| QB | 107 | 24 | 31 | 35 | 38 | 30.3 |
+| RB | 188 | 25 | 29 | 31 | 33 | 28.3 |
+| FB | 54 | 25 | 30 | 33 | 34 | 29.4 |
+| WR | 307 | 25 | 31 | 33 | 36 | 29.8 |
+| TE | 146 | 25 | 30 | 33 | 37 | 29.8 |
+| OL | 390 | 24 | 31 | 34 | 39 | 30.3 |
+| DL | 323 | 25 | 31 | 33 | 36 | 29.8 |
+| Edge | 195 | 26 | 31 | 33 | 35 | 30 |
+| LB | 255 | 26 | 30 | 33 | 36 | 29.6 |
+| CB | 328 | 26 | 30 | 32 | 35 | 29.3 |
+| S | 210 | 26 | 31 | 33 | 36 | 29.9 |
+| ST | 76 | 23 | 36 | 39.5 | 41 | 33.7 |
+
+## Review: age at peak overall
+
+_Tracked players followed for 6+ seasons: the age of their best overall._
+
+| Group | n | 10th pct | Median | 90th pct | Max | Mean |
+|---|---|---|---|---|---|---|
+| all | 292 | 26 | 28 | 30.9 | 33 | 28.2 |
+| QB | 18 | 28 | 29.5 | 32 | 32 | 29.7 |
+| RB | 10 | 23 | 26 | 29 | 29 | 26.2 |
+| FB | 2 | 25.4 | 27 | 28.6 | 29 | 27 |
+| WR | 34 | 26 | 28 | 30 | 32 | 28.2 |
+| TE | 20 | 26.9 | 28 | 30.1 | 31 | 28.5 |
+| OL | 53 | 27 | 29 | 30 | 32 | 28.7 |
+| DL | 38 | 25.7 | 27 | 30 | 31 | 27.7 |
+| Edge | 23 | 27 | 28 | 31 | 31 | 28.6 |
+| LB | 26 | 25.5 | 28 | 30 | 31 | 27.7 |
+| CB | 35 | 25.4 | 27 | 28.6 | 30 | 26.9 |
+| S | 23 | 27 | 29 | 31 | 33 | 28.6 |
+| ST | 10 | 27.9 | 29 | 31.2 | 33 | 29.2 |
+
+## Review: draft-class quality
+
+_Each generated class (key = draft year). Top-32 mean = the first round's worth of talent._
+
+| Draft year | n | 10th pct | Median | 90th pct | Max | Top-32 mean |
+|---|---|---|---|---|---|---|
+| 2028 | 280 | 44 | 54 | 69.1 | 78 | 72.8 |
+| 2029 | 280 | 44 | 54 | 69 | 79 | 72.2 |
+| 2030 | 280 | 45 | 55 | 70 | 79 | 72.8 |
+| 2031 | 280 | 44.9 | 55 | 70 | 79 | 72.8 |
+| 2032 | 280 | 45 | 54 | 70 | 79 | 72.5 |
+| 2033 | 280 | 44 | 55 | 70 | 78 | 73 |
+| 2034 | 280 | 45 | 54.5 | 70 | 79 | 73 |
+| 2035 | 280 | 44 | 55 | 69 | 79 | 72.3 |
+| 2036 | 280 | 44 | 55 | 69 | 79 | 72.5 |
+| 2037 | 280 | 45 | 54 | 69.1 | 79 | 72.8 |
+| 2038 | 280 | 45 | 55 | 70 | 78 | 72.2 |
+
+Prospects with potential 85+ per class: 16, 19, 17, 21, 21, 20, 24, 16, 20, 21, 24
+
+## Review: tiebreaker steps used
+
+_92 tied division places or seeds over the soak; the step that settled each._
+
+| Step | Times |
+|---|---|
+| head_to_head | 25 |
+| head_to_head_sweep | 21 |
+| conference_record | 17 |
+| division_record | 15 |
+| strength_of_victory | 7 |
+| common_games | 7 |
+
 ## Early-decline guardrail — a 99-acceleration rookie (must be 97+ at 26)
 
 | Age | Acceleration | Physical | Technical | Mental | Overall |

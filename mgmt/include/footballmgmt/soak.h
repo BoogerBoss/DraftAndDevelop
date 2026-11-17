@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -42,12 +43,32 @@ struct SoakSeason {
     int players = 0, elite = 0, retirements = 0, drafted = 0, released = 0;
 };
 
+// Review numbers for Rob (MG15R): where the league ends up after the soak.
+struct SpreadRow {
+    std::string key; // position group, or season
+    int n = 0;
+    double p10 = 0, median = 0, p90 = 0, max = 0, mean = 0;
+};
+struct SoakReview {
+    std::vector<SpreadRow> overallByGroup;     // active roster players at the end
+    std::vector<SpreadRow> retirementAgeByGroup; // every roster / free-agent retirement in the soak ("all" first)
+    std::vector<SpreadRow> peakAgeByGroup;     // tracked players followed 6+ seasons: age of their best overall
+    std::vector<SpreadRow> draftClasses;       // per class (key = draft year): overall spread; mean = top-32 mean
+    std::vector<int> draftClassHighPotential;  // per class: prospects with potential 85+
+    std::map<std::string, int> tiebreakerSteps; // step id -> times it decided a division place or a seed
+    int tiesDecided = 0;
+};
+
 struct SoakResult {
     std::vector<int> seasons;
     std::vector<SoakTracked> tracked;
     std::vector<SanityCheck> sanity;
     std::vector<SoakSeason> perSeason;
+    SoakReview review;
 };
+
+// p10 / median / p90 / max / mean of a list (key set by the caller).
+SpreadRow spread_of(const std::string& key, std::vector<double> v);
 
 struct SoakOptions {
     int seasons = 10;

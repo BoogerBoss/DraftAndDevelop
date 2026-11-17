@@ -408,6 +408,24 @@ void development_report(const std::string& outDir, const LeagueReport& rep)
     for (const auto& s : r.perSeason)
         md << "| " << s.season << " | " << L.team(s.champion).fullName << " | " << s.meanOverall << " | " << s.meanAge << " | " << s.elite << " | " << s.retirements << " | "
            << s.drafted << " | " << s.released << " |\n";
+    {
+        const SoakReview& v = r.review;
+        auto table = [&](const char* title, const char* what, const std::vector<SpreadRow>& rows, const char* keyName, bool meanIsTop32 = false) {
+            md << "\n## " << title << "\n\n_" << what << "_\n\n| " << keyName << " | n | 10th pct | Median | 90th pct | Max | " << (meanIsTop32 ? "Top-32 mean" : "Mean") << " |\n|---|---|---|---|---|---|---|\n";
+            for (const auto& x : rows) md << "| " << x.key << " | " << x.n << " | " << x.p10 << " | " << x.median << " | " << x.p90 << " | " << x.max << " | " << x.mean << " |\n";
+        };
+        table("Review: overall by position at the end", "Active roster players after the last season.", v.overallByGroup, "Group");
+        table("Review: retirement ages", "Every retirement during the soak (roster players and free agents).", v.retirementAgeByGroup, "Group");
+        table("Review: age at peak overall", "Tracked players followed for 6+ seasons: the age of their best overall.", v.peakAgeByGroup, "Group");
+        table("Review: draft-class quality", "Each generated class (key = draft year). Top-32 mean = the first round's worth of talent.", v.draftClasses, "Draft year", true);
+        md << "\nProspects with potential 85+ per class: ";
+        for (std::size_t i = 0; i < v.draftClassHighPotential.size(); ++i) md << (i ? ", " : "") << v.draftClassHighPotential[i];
+        md << "\n\n## Review: tiebreaker steps used\n\n_" << v.tiesDecided << " tied division places or seeds over the soak; the step that settled each._\n\n| Step | Times |\n|---|---|\n";
+        std::vector<std::pair<int, std::string>> steps;
+        for (const auto& [k, n] : v.tiebreakerSteps) steps.push_back({n, k});
+        std::sort(steps.rbegin(), steps.rend());
+        for (const auto& [n, k] : steps) md << "| " << k << " | " << n << " |\n";
+    }
     for (const auto& t : r.tracked) {
         if (!t.guardrail) continue;
         md << "\n## Early-decline guardrail — a 99-acceleration rookie (must be 97+ at 26)\n\n| Age | Acceleration | Physical | Technical | Mental | Overall |\n|---|---|---|---|---|---|\n";

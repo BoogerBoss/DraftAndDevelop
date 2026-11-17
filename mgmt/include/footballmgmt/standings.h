@@ -37,8 +37,10 @@ struct TeamRecord {
     int confW = 0, confL = 0, confT = 0;
     int divRank = 0;        // 1 = division winner
     std::string divRankReason; // how a tie for this place was broken (empty = no tie)
+    std::string divRankStep;   // the tiebreaker step id that decided it (empty = no tie)
     int seed = 0;           // 0 = not in the playoffs
     std::string seedReason; // plain English, names the tiebreaker step that decided it
+    std::string seedStep;   // the tiebreaker step id that decided the seed (empty = no tie)
     double pct() const { return (w + l + t) ? (w + 0.5 * t) / (w + l + t) : 0.0; }
     std::string record() const;
     std::string div_record() const;
