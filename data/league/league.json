@@ -1,4 +1,4 @@
-﻿{
+{
   // The league itself (design Topic 1, "Team history"). Assumes a 2027 start.
   "name": "Football League of America",
   "shortName": "FLA",
@@ -6,5 +6,8 @@
   "firstSeason": 2027,
   "championship": "World Championship",
   "championshipSite": "Neutral site",
+  // Playoff round names, counted back from the conference final (the last conference round). The
+  // championship game uses "championship" above.
+  "playoffRoundNames": ["Wild card", "Divisional", "Conference championship"],
   "defaultConfig": "default-32"
 }

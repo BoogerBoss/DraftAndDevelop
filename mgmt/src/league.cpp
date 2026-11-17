@@ -107,6 +107,8 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         L.firstSeason = get_int(j, "firstSeason", p, 2027);
         L.championship = get_str(j, "championship", p);
         L.championshipSite = get_str(j, "championshipSite", p);
+        for (const auto& r : j.value("playoffRoundNames", Json::array())) L.playoffRoundNames.push_back(r.get<std::string>());
+        if (L.playoffRoundNames.empty()) p.add("league.json: playoffRoundNames missing");
     }
 
     L.configId = get_str(cfg, "id", p, configId);
@@ -143,7 +145,7 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         if (x.region != "north_america" && x.region != "europe") cp.add("region must be north_america or europe");
         if (x.lat < -90 || x.lat > 90 || x.lon < -180 || x.lon > 180) cp.add("lat / lon out of range");
         if (x.market != "L" && x.market != "M" && x.market != "S") cp.add("market must be L, M or S");
-        if (x.marketIndex < 1 || x.marketIndex > 5) cp.add("marketIndex must be 1Ã¢â‚¬â€œ5");
+        if (x.marketIndex < 1 || x.marketIndex > 5) cp.add("marketIndex must be 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“5");
         if (x.tax != "low" && x.tax != "medium" && x.tax != "high") cp.add("tax must be low, medium or high");
         if (x.utcOffset < -12 || x.utcOffset > 14) cp.add("utcOffset out of range");
         for (const auto& m : cp.list()) p.add("city " + x.id + ": " + m);
@@ -222,7 +224,7 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         L.conferences.push_back(conf);
     }
     const int n = static_cast<int>(L.teams.size());
-    if (n < 4 || n > 40) p.add("league size " + std::to_string(n) + " outside 4Ã¢â‚¬â€œ40");
+    if (n < 4 || n > 40) p.add("league size " + std::to_string(n) + " outside 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“40");
 
     // Indexes, cities used, rivals inside the league
     for (int i = 0; i < n; ++i) L.teamIndex_[L.teams[static_cast<std::size_t>(i)].id] = i;
@@ -283,7 +285,7 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         S.maxConsecutiveAway = get_int(s, "maxConsecutiveAway", p, 3);
         S.searchIterations = get_int(s, "searchIterations", p, 400000);
         S.searchRestarts = get_int(s, "searchRestarts", p, 20);
-        if (S.byesPerTeam < 0 || S.byesPerTeam > 4) p.add("schedule.byesPerTeam must be 0Ã¢â‚¬â€œ4");
+        if (S.byesPerTeam < 0 || S.byesPerTeam > 4) p.add("schedule.byesPerTeam must be 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“4");
         const int weeks = L.rules.leagueAndCap.seasonGames + S.byesPerTeam;
         if (S.byeWindowFirst < 1 || S.byeWindowLast > weeks || S.byeWindowFirst > S.byeWindowLast) p.add("schedule.byeWindow outside the season's weeks");
     }

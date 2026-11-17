@@ -1,0 +1,29 @@
+﻿{
+  // Tiebreakers (design Topic 1 #6, T5: pro-style chain, defined as data). The code knows how to
+  // compute each step; this file decides which steps run and in which order. When a step separates
+  // some (not all) of the tied teams, the remaining tied teams start again from the first step
+  // ("restartWhenReduced"), as in the pro rules.
+  "steps": {
+    "head_to_head":          { "label": "head-to-head record" },
+    "head_to_head_sweep":    { "label": "head-to-head sweep" },
+    "division_record":       { "label": "division record" },
+    "common_games":          { "label": "record in common games" },
+    "conference_record":     { "label": "conference record" },
+    "strength_of_victory":   { "label": "strength of victory" },
+    "strength_of_schedule":  { "label": "strength of schedule" },
+    "net_points_conference": { "label": "net points in conference games" },
+    "net_points_common":     { "label": "net points in common games" },
+    "net_points_all":        { "label": "net points in all games" },
+    "coin_toss":             { "label": "coin toss" }
+  },
+  "division": ["head_to_head", "division_record", "common_games", "conference_record", "strength_of_victory",
+               "strength_of_schedule", "net_points_common", "net_points_all", "coin_toss"],
+  "wildcard": ["head_to_head_sweep", "conference_record", "common_games", "strength_of_victory",
+               "strength_of_schedule", "net_points_conference", "net_points_all", "coin_toss"],
+  "commonGamesMinimum": { "division": 1, "wildcard": 4 },
+  "restartWhenReduced": true,
+  // Seeding: division winners take the top seeds (ordered by record, ties by the wild-card chain);
+  // wild cards follow. Before the wild-card chain, tied teams from the same division are cut to the
+  // one ranked highest in that division.
+  "divisionWinnersSeededFirst": true
+}

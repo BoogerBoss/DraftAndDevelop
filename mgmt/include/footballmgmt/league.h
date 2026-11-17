@@ -71,6 +71,7 @@ struct ScheduleSettings {
 struct League {
     // identity
     std::string name, shortName, championship, championshipSite;
+    std::vector<std::string> playoffRoundNames; // counted back from the conference final
     int founded = 1946;
     int firstSeason = 2027;
     // configuration

@@ -53,3 +53,13 @@ downloads doctest and raylib itself.)
 - **Viewer note for MG14:** the Schedule tab's back-to-back check counts any two transatlantic games in
   a row (home or away); the rule is about the team's own away trips — fix in `views.js`.
 - Next: MG5 standings, tiebreakers, playoffs.
+
+### MG5 — Standings and playoffs ✅
+- `data/league/tiebreakers.json` (steps, labels, division and wild-card chains, common-games minimums);
+  playoff round names in `data/league/league.json`.
+- `compute_standings` → records, division ranks with "why" text, seeds per conference with a
+  plain-English `seedReason` naming the tiebreaker step; `run_playoffs` → reseeded bracket, byes,
+  neutral-site World Championship (also works for the 8-team league and a one-conference league).
+- Tests: 32 cases, all pass — 2-team, 3-team (two different paths) and 4-team ties, coin toss
+  determinism, wild-card cut-to-one-per-division, bracket shape and reseeding.
+- Next: MG6 calendar.
