@@ -95,3 +95,15 @@ downloads doctest and raylib itself.)
   `SkillRatings`, `QbRatings` map onto the full model.
 - Tests: 47 cases, all pass.
 - Next: MG9 player generator + name / hometown / college lists + draft class report.
+
+### MG9 — Player generator ✅
+- `data/players/generator.json` (roster shape, depth roles, talent and age spreads, rating generation,
+  tendency links, draft-class curve, guardrails, college prestige), `data/players/names/` (names +
+  international pools, hometowns, colleges, blocklist).
+- `PlayerGenerator::make` (target-overall calibration through the role weights, prospect-type recipes,
+  personality recipe, preferences, ages, identity), `roster` (53 + 16), `draft_class` (quotas, guardrail
+  retries), `check_class`.
+- Report tool now also writes `draft-class.md` / `draft-class.csv` (the truth: guardrails, histogram,
+  mixes, top 60).
+- Tests: 53 cases, all pass. Seed 2027 class: 280 prospects, 3.6 % international, 15 with potential 85+.
+- Next: MG10 development model + 10-season soak.

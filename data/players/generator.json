@@ -1,0 +1,72 @@
+{
+  // Player generator settings (design Topic 2 #11 guardrails, prospect types, N1-N5). Numbers are
+  // starting points for tuning.
+
+  // A 53-man roster by position group; specialists are one K, one P, one LS.
+  "rosterShape": { "QB": 3, "RB": 3, "FB": 1, "WR": 6, "TE": 3, "OL": 9, "DL": 6, "Edge": 4, "LB": 5, "CB": 6, "S": 4, "ST": 3 },
+  "specialistRoles": ["K", "P", "LS"],
+  // Primary role of each depth slot, per group (cycled when a group has more players than listed).
+  "depthRoles": {
+    "QB": ["QB"], "RB": ["HB", "Third-down back", "Goal-line back"], "FB": ["Fullback"],
+    "WR": ["Boundary", "Boundary", "Slot", "Boundary", "Slot", "Gadget"], "TE": ["Inline", "Flex", "Inline"],
+    "OL": ["LT", "LG", "C", "RG", "RT", "LT", "LG", "C", "RT"], "DL": ["NT", "DT", "LDE", "RDE", "DT", "RDE"],
+    "Edge": ["Edge", "Edge", "OLB", "Rush specialist"], "LB": ["MIKE", "WILL", "SAM", "Sub linebacker", "MIKE"],
+    "CB": ["Outside", "Outside", "Nickel", "Outside", "Nickel", "Outside"], "S": ["Single high", "Box", "Two high", "Big nickel"]
+  },
+  // Starters per group; depth talent (target overall) for starters, the next layer and the rest.
+  "starters": { "QB": 1, "RB": 1, "FB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 4, "Edge": 2, "LB": 3, "CB": 3, "S": 2, "ST": 3 },
+  "talent": { "starterMean": 75, "starterSd": 5.5, "backupMean": 66, "backupSd": 5, "depthMean": 60, "depthSd": 4.5,
+              "teamQualitySd": 2.6, "practiceSquadMean": 56, "practiceSquadSd": 4 },
+  "practiceSquadSize": 16,
+  // Roster ages: triangular(min, max, mode) for starters and for everyone else.
+  "starterAge": [22, 35, 26], "backupAge": [21, 33, 24], "practiceSquadAge": [21, 26, 23],
+
+  // Rating generation around a target overall.
+  "physicalPerTalent": 0.55,  // physical ratings move this much per point of talent above/below 75
+  "physicalSd": 4.0,
+  "relevantSd": 4.5,          // technical / mental ratings the player's roles use
+  "irrelevantMean": 34, "irrelevantSd": 9,
+  "mentalBase": 48, "mentalPerTalent": 0.55, "mentalSd": 6,
+  "hiddenMean": 50, "hiddenSd": 16,
+  "tendencySd": 17,
+  // Tendencies follow some ratings: tendency mean += (rating - pivot) * factor, for the listed groups.
+  "tendencyLinks": [
+    { "tendency": "scramble",      "rating": "speed",          "pivot": 70, "factor": 0.8, "groups": ["QB"] },
+    { "tendency": "throws_deep",   "rating": "arm_strength",   "pivot": 75, "factor": 0.6, "groups": ["QB"] },
+    { "tendency": "seeks_contact", "rating": "strength",       "pivot": 70, "factor": 0.6, "groups": ["RB", "FB", "TE"] },
+    { "tendency": "bounce",        "rating": "speed",          "pivot": 85, "factor": 0.8, "groups": ["RB"] },
+    { "tendency": "ball_hawk",     "rating": "interceptions",  "pivot": 60, "factor": 0.5, "groups": ["CB", "S", "LB"] },
+    { "tendency": "hit_or_wrap",   "rating": "hit_power",      "pivot": 65, "factor": 0.5, "groups": ["LB", "S", "CB"] },
+    { "tendency": "willingness",   "rating": "block_shedding", "pivot": 60, "factor": 0.5, "groups": ["LB", "S", "Edge", "DL"] },
+    { "tendency": "goes_for_sack", "rating": "speed_rush",     "pivot": 65, "factor": 0.4, "groups": ["Edge", "DL", "LB"] },
+    { "tendency": "over_the_middle", "rating": "toughness",    "pivot": 70, "factor": 0.6, "groups": ["WR", "TE"] }
+  ],
+
+  // Potential for veterans: room left to grow shrinks with age (points per year before the technical peak).
+  "veteranGapPerYear": 2.2, "veteranGapSd": 2.0,
+
+  // Draft class (design #11: classes are built from a spread of prospect types; guardrails).
+  "draftClass": {
+    "sizePerTeam": 8.75,        // ~280 prospects for 32 teams (7 rounds = 224 picks, plus the undrafted)
+    "topOverall": 74, "bottomOverall": 42, "curve": 2.0, "overallNoise": 2.5,
+    "maxOverall": 79,           // guardrail: no rookie above this
+    "maxPotential": 97,         // guardrail: no absurd ceilings
+    "minPotential": 40,
+    "rookieGapBase": 6,         // growth headroom every prospect has on top of his type's potential gap
+    "baseInternationalChance": 0.016, // non-International types born abroad (most international players)
+    "groupShares": { "QB": 3, "RB": 3, "FB": 1, "WR": 6, "TE": 3, "OL": 9, "DL": 6, "Edge": 4, "LB": 5, "CB": 6, "S": 4, "ST": 1.5 }
+  },
+  // Guardrail checks on every class (reported; the generator retries if a class fails them).
+  "classGuardrails": {
+    "minProfileShare": 0.10, "maxTypeShare": 0.16,
+    "top32Mean": [64, 73],
+    "highPotential": { "atLeast": 85, "count": [6, 40] },
+    "internationalShare": [0.02, 0.07]
+  },
+
+  // College choice by talent: chance of each prestige tier for a top prospect (talent 75) and a low
+  // one (talent 45); in between it blends.
+  "collegePrestige": { "top": { "Powerhouse": 0.50, "Solid": 0.32, "Mid": 0.13, "Small": 0.05 },
+                       "low": { "Powerhouse": 0.08, "Solid": 0.26, "Mid": 0.44, "Small": 0.22 } },
+  "internationalPathwayChance": 0.6   // International types: "International pathway" instead of a college
+}

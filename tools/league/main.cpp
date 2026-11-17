@@ -49,9 +49,16 @@ int main(int argc, char** argv)
         fmgmt::SeasonRunner run(L, dir, o.seed);
         run.play_season();
         freport::write_season_report(o.out, L, run.history().back(), o.seed);
+        const fmgmt::PlayerDefs defs = fmgmt::load_player_defs(dir);
+        const fmgmt::GeneratorData gdata = fmgmt::load_generator_data(dir, defs);
+        fmgmt::PlayerGenerator gen(defs, gdata);
+        fmgmt::Rng drng(o.seed ^ fmgmt::Rng::hash("draft"));
+        std::vector<fmgmt::GuardrailCheck> checks;
+        const auto cls = gen.draft_class(L.team_count(), L.firstSeason, drng, &checks);
+        freport::write_draft_report(o.out, defs, cls, checks, L.firstSeason + 1, o.seed);
         std::printf("%s (%s, seed %llu): champion %s\n", L.name.c_str(), o.config.c_str(), static_cast<unsigned long long>(o.seed),
                     L.team(run.history().back().bracket.champion).fullName.c_str());
-        std::printf("wrote %s/season.md, standings.csv, schedule.csv\n", o.out.c_str());
+        std::printf("wrote %s/season.md, standings.csv, schedule.csv, draft-class.md, draft-class.csv\n", o.out.c_str());
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());

@@ -1,0 +1,67 @@
+{
+  // Player and staff names (design N1). Invented combinations from common first and last names,
+  // weighted toward a realistic pro-football mix. Lists are a first cut (design target ~2,000 / ~5,000):
+  // extend freely. Full names in blocklist.json are never generated.
+  "first": [
+    "Aaron", "Adrian", "Aidan", "Alex", "Alonzo", "Amari", "Andre", "Andrew", "Angelo", "Anthony", "Antoine", "Antonio", "Armand", "Asher", "Austin", "Avery",
+    "Barrett", "Beau", "Ben", "Bennett", "Blake", "Bo", "Brady", "Brandon", "Braxton", "Brennan", "Brett", "Brian", "Brock", "Brody", "Bryce", "Byron",
+    "Cade", "Caleb", "Calvin", "Camden", "Cameron", "Carl", "Carson", "Carter", "Cedric", "Chad", "Chance", "Charles", "Chase", "Chris", "Christian", "Clay",
+    "Clayton", "Cody", "Colby", "Cole", "Colin", "Colton", "Connor", "Cooper", "Corey", "Cortez", "Craig", "Curtis", "Dakota", "Dallas", "Damian", "Damon",
+    "Dante", "Darius", "Darnell", "Darren", "Daryl", "Davion", "Dawson", "Dean", "DeAndre", "Demarcus", "Denzel", "Derek", "Derrick", "DeShawn", "Desmond", "Devin",
+    "Devon", "Dexter", "Diego", "Dominic", "Donovan", "Drew", "Dwayne", "Dylan", "Easton", "Eddie", "Eli", "Elijah", "Elliott", "Emmanuel", "Eric", "Ethan",
+    "Evan", "Ezekiel", "Felix", "Garrett", "Gavin", "Grant", "Grayson", "Greg", "Hayden", "Hunter", "Ian", "Isaac", "Isaiah", "Jace", "Jackson", "Jacob",
+    "Jaden", "Jahmal", "Jake", "Jalen", "Jamal", "Jamar", "Jamarcus", "James", "Jared", "Jarrett", "Jason", "Javier", "Jaxon", "Jay", "Jaylen", "Jeremiah",
+    "Jermaine", "Jerome", "Jesse", "Joel", "Johnny", "Jonah", "Jonathan", "Jordan", "Joseph", "Josh", "Josiah", "Julian", "Justin", "Kade", "Kaden", "Kai",
+    "Kareem", "Keenan", "Keith", "Kelvin", "Kendall", "Kendrick", "Kenny", "Keon", "Kevin", "Khalil", "Kobe", "Kyle", "Lamar", "Lance", "Landon", "Larry",
+    "Lawrence", "Leon", "Levi", "Logan", "Lorenzo", "Lucas", "Luke", "Malik", "Marcus", "Mario", "Marquis", "Marquise", "Marshall", "Mason", "Mateo", "Matt",
+    "Maurice", "Max", "Micah", "Michael", "Miles", "Mitchell", "Montez", "Myles", "Nate", "Nathan", "Nick", "Noah", "Nolan", "Omar", "Owen", "Parker",
+    "Patrick", "Paul", "Peyton", "Preston", "Quentin", "Quincy", "Raheem", "Rashad", "Ray", "Reggie", "Reid", "Rhett", "Ricky", "Riley", "Robert", "Rodney",
+    "Roman", "Ronnie", "Ryan", "Ryder", "Sam", "Samuel", "Sean", "Sebastian", "Seth", "Shane", "Shaun", "Spencer", "Stephen", "Sterling", "Tanner", "Tavon",
+    "Taylor", "Terrell", "Terrence", "Theo", "Thomas", "Tim", "Tobias", "Todd", "Travis", "Tre", "Trent", "Trevon", "Trevor", "Tristan", "Troy", "Ty",
+    "Tyler", "Tyrell", "Tyrone", "Vance", "Victor", "Vincent", "Wade", "Walker", "Wesley", "Weston", "Will", "Wyatt", "Xavier", "Zach", "Zaire", "Zeke"
+  ],
+  "last": [
+    "Abbott", "Abernathy", "Achterberg", "Adair", "Albright", "Alcott", "Alford", "Allman", "Alston", "Ambrose", "Ames", "Ashby", "Ashford", "Atwood", "Avant", "Ayers",
+    "Bailey", "Baldwin", "Bannister", "Barclay", "Barlow", "Barnett", "Barrow", "Bascom", "Batts", "Beasley", "Beckett", "Belcher", "Bellamy", "Benning", "Bivens", "Blackburn",
+    "Blackwood", "Blaylock", "Bledsoe", "Bolden", "Boone", "Bostic", "Bowden", "Boykin", "Bradshaw", "Brannigan", "Brantley", "Braswell", "Brennan", "Brewer", "Brightwell", "Brinson",
+    "Brockman", "Broussard", "Buckner", "Burgess", "Burkett", "Burris", "Calloway", "Campbell", "Carrington", "Carver", "Castillo", "Caudle", "Chambers", "Chandler", "Chatman", "Childress",
+    "Clayborn", "Clemons", "Coker", "Colburn", "Coleman", "Conway", "Corley", "Cottrell", "Crawley", "Crenshaw", "Crocker", "Crowder", "Culpepper", "Curry", "Dalton", "Danforth",
+    "Darby", "Daugherty", "Deacon", "Delacroix", "Denham", "Dillard", "Dixon", "Dobbins", "Donnelly", "Dorsett", "Dowdell", "Drayton", "Dubose", "Dunleavy", "Dupree", "Durham",
+    "Easley", "Easton", "Eckert", "Edmonds", "Elam", "Ellery", "Ellison", "Emmons", "Epps", "Esposito", "Estes", "Everett", "Fairbanks", "Farrow", "Faulk", "Fenton",
+    "Fields", "Finley", "Fitzgerald", "Fleet", "Fletcher", "Flowers", "Fontaine", "Ford", "Fortune", "Foster", "Franklin", "Frazier", "Fulton", "Gaines", "Galloway", "Garland",
+    "Garrison", "Gaskins", "Gentry", "Gibbs", "Gilchrist", "Gillespie", "Glover", "Goodwin", "Gordon", "Grady", "Granger", "Graves", "Grayson", "Greer", "Griffin", "Grimes",
+    "Hadley", "Haldane", "Hallman", "Hamlin", "Hancock", "Hardaway", "Hargrove", "Harlan", "Harper", "Harwell", "Hastings", "Hawkins", "Haywood", "Hendricks", "Hester", "Hightower",
+    "Hilliard", "Hinton", "Holbrook", "Holcomb", "Holloway", "Holt", "Horne", "Houston", "Howell", "Hubbard", "Huff", "Hutchins", "Ingram", "Irvin", "Iverson", "Jacobs",
+    "Jameson", "Jefferson", "Jennings", "Jessup", "Jett", "Joiner", "Jolly", "Keane", "Keller", "Kendrick", "Kessinger", "Kimbrough", "Kincaid", "Kingsley", "Kirkland", "Knowles",
+    "Lacy", "Lambert", "Langford", "Lanier", "Larkin", "Lassiter", "Lattimore", "Lawson", "Ledbetter", "Lindsey", "Livingston", "Lockett", "Loftus", "Lowery", "Lyles", "Mabry",
+    "Macklin", "Maddox", "Mallory", "Manning", "Marbury", "Marlow", "Mathis", "Maxwell", "Mayfield", "McAllister", "McBride", "McCall", "McClain", "McCray", "McDaniel", "McGee",
+    "McKinney", "McKnight", "Meadows", "Mercer", "Merriweather", "Middleton", "Milburn", "Mims", "Mitchum", "Monroe", "Montague", "Moody", "Morrow", "Moultrie", "Murdock", "Nash",
+    "Neely", "Nesbitt", "Newsome", "Norwood", "Oakley", "Odom", "Ogden", "Oliver", "Osborne", "Overton", "Pace", "Paige", "Parrish", "Patton", "Peebles", "Pemberton",
+    "Pendleton", "Perkins", "Pettway", "Pickering", "Pike", "Pittman", "Poindexter", "Pope", "Porterfield", "Prescott", "Presley", "Pritchard", "Pruitt", "Pugh", "Quarles", "Radford",
+    "Ragland", "Ramsey", "Randle", "Ransom", "Redding", "Redmond", "Reeves", "Rhodes", "Ridley", "Rivers", "Roach", "Rollins", "Rountree", "Ruffin", "Rutledge", "Sampson",
+    "Sanders", "Sawyer", "Scales", "Sellers", "Shackelford", "Sharpe", "Shelton", "Shepard", "Simmons", "Singletary", "Slater", "Sloan", "Snead", "Spears", "Stallworth", "Stanton",
+    "Steele", "Stokes", "Strickland", "Stroud", "Sutherland", "Sutton", "Swann", "Talbert", "Tate", "Teague", "Thornton", "Thorne", "Tillman", "Tolbert", "Tolliver", "Townsend",
+    "Trammell", "Tubbs", "Tucker", "Underwood", "Upshaw", "Vance", "Vaughn", "Venable", "Vickers", "Wakefield", "Walden", "Waller", "Warrick", "Watkins", "Weathers", "Westbrook",
+    "Wexley", "Whitcomb", "Whitfield", "Whitlock", "Wilder", "Winslow", "Womack", "Woodard", "Woodson", "Worthy", "Wright", "Wyatt", "Yarborough", "Yates", "Yeager", "Zeller"
+  ],
+  // Separate pools for players born abroad (design N1). "countries" lists the countries the pool is
+  // used for; hometowns.json picks the place.
+  "international": {
+    "canada":    { "countries": ["Canada"], "first": ["Liam", "Mathieu", "Olivier", "Gabriel", "Etienne", "Owen", "Nathan", "Felix", "Samuel", "Benoit", "Ian", "Kofi", "Jordan", "Luc"],
+                   "last": ["Tremblay", "Gagnon", "Bouchard", "Moreau", "Leblanc", "MacAllister", "Fraser", "Campbell", "Mensah-Boateng", "Pelletier", "Gauthier", "Côté", "Lapointe", "McLeod"] },
+    "mexico":    { "countries": ["Mexico"], "first": ["Diego", "Mateo", "Santiago", "Emiliano", "Javier", "Alejandro", "Rodrigo", "Luis", "Andrés", "Héctor", "Iker", "Joaquín"],
+                   "last": ["Arredondo", "Villarreal", "Quintanilla", "Garza", "Treviño", "Salazar", "Cárdenas", "Ochoa", "Montoya", "Zamora", "Elizondo", "Barajas"] },
+    "uk_ireland":{ "countries": ["UK", "Ireland"], "first": ["Finn", "Callum", "Rhys", "Oliver", "Harry", "Jack", "Ciaran", "Declan", "Lewis", "Rory", "Kieran", "Ollie"],
+                   "last": ["Gallagher", "O'Sullivan", "Whitmore", "Ashworth", "Pryce", "Hollins", "Kavanagh", "Pennington", "Doherty", "Lockhart", "McGrath", "Fairclough"] },
+    "germanic":  { "countries": ["Germany", "Austria", "Switzerland", "Netherlands"], "first": ["Henrik", "Lukas", "Jonas", "Felix", "Moritz", "Niklas", "Tobias", "Maximilian", "Jannik", "Daan", "Sven", "Leon"],
+                   "last": ["Vogel", "Hartmann", "Brandt", "Kessler", "Schreiber", "Lindemann", "Achterberg", "Van Dijkhuis", "Roth", "Engel", "Kraus", "Weidner"] },
+    "france_iberia_italy": { "countries": ["France", "Spain", "Portugal", "Italy"], "first": ["Luca", "Hugo", "Théo", "Mathis", "Pablo", "Álvaro", "Tiago", "Matteo", "Lorenzo", "Bastien", "Rafael", "Enzo"],
+                   "last": ["Ferrante", "Delacroix", "Morel", "Garnier", "Ibáñez", "Serrano", "Almeida", "Rinaldi", "Bertolini", "Lefèvre", "Carvalho", "Navarro"] },
+    "nordic_east": { "countries": ["Sweden", "Denmark", "Norway", "Finland", "Poland"], "first": ["Tobias", "Oskar", "Elias", "Viktor", "Mikkel", "Anders", "Kacper", "Jakub", "Aleksi", "Emil", "Magnus", "Filip"],
+                   "last": ["Lindqvist", "Rasmussen", "Bergström", "Halvorsen", "Nyström", "Kowalski", "Wiśniewski", "Lehtonen", "Eriksen", "Sandberg", "Holm", "Nowak"] },
+    "africa":    { "countries": ["Nigeria", "Ghana", "Cameroon", "Zambia", "Kenya", "South Africa"], "first": ["Chidi", "Emeka", "Kwame", "Kofi", "Ezekiel", "Tunde", "Samuel", "Obinna", "Yaw", "Daniel", "Mandla", "Joseph"],
+                   "last": ["Okafor", "Ogunleye", "Mensah", "Banda", "Nwosu", "Oyelaran", "Asante", "Mbeki", "Okonkwo", "Adeyemi", "Boateng", "Achebe"] },
+    "pacific":   { "countries": ["Samoa", "Tonga", "Fiji", "Australia", "New Zealand"], "first": ["Semisi", "Sione", "Lachlan", "Tevita", "Mitchell", "Isileli", "Jordan", "Malakai", "Josh", "Viliami", "Brodie", "Tane"],
+                   "last": ["Tauvaka", "Fonoti", "Pryce", "Latu", "Faleolo", "Havili", "McKenzie", "Tuilagi", "Vainikolo", "Robertson", "Taufa", "Ngata"] }
+  }
+}

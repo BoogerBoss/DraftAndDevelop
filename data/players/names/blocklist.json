@@ -1,0 +1,16 @@
+{
+  // Full names of real current pro players that must never be generated (design N1). A starter list;
+  // extend before release. Matching is exact on "First Last".
+  "fullNames": [
+    "Patrick Mahomes", "Josh Allen", "Lamar Jackson", "Joe Burrow", "Jalen Hurts", "Justin Herbert", "Trevor Lawrence", "Dak Prescott",
+    "Kyler Murray", "Tua Tagovailoa", "Brock Purdy", "Jordan Love", "Caleb Williams", "Jayden Daniels", "Drake Maye", "Bo Nix",
+    "Justin Jefferson", "Travis Kelce", "Tyreek Hill", "Davante Adams", "Stefon Diggs", "Cooper Kupp", "CeeDee Lamb", "Ja'Marr Chase",
+    "A.J. Brown", "DeVonta Smith", "Amon-Ra St. Brown", "Puka Nacua", "Garrett Wilson", "Chris Olave", "Malik Nabers", "Marvin Harrison",
+    "Christian McCaffrey", "Derrick Henry", "Saquon Barkley", "Bijan Robinson", "Jahmyr Gibbs", "Breece Hall", "Jonathan Taylor", "Josh Jacobs",
+    "Alvin Kamara", "Nick Chubb", "Joe Mixon", "Kenneth Walker", "George Kittle", "Mark Andrews", "Brock Bowers", "Sam LaPorta",
+    "Micah Parsons", "Myles Garrett", "Nick Bosa", "T.J. Watt", "Maxx Crosby", "Trey Hendrickson", "Danielle Hunter", "Chris Jones",
+    "Aaron Donald", "Quinnen Williams", "Dexter Lawrence", "Roquan Smith", "Fred Warner", "Bobby Wagner", "Jalen Ramsey", "Sauce Gardner",
+    "Patrick Surtain", "Derwin James", "Minkah Fitzpatrick", "Kyle Hamilton", "Jessie Bates", "Trent Williams", "Penei Sewell", "Lane Johnson",
+    "Zack Martin", "Quenton Nelson", "Creed Humphrey", "Justin Tucker", "Harrison Butker", "Aaron Rodgers", "Matthew Stafford", "Kirk Cousins"
+  ]
+}
