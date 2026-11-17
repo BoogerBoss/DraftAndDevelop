@@ -26,10 +26,13 @@ structs), so after the jam a faster receiver always runs away.
    edge then plays out normally. A large speed gap or several lost contests in a row should let him
    escape — physical corners neutralise speed often, not always.
 5. **Flags as the cost.** Each won contest beyond 5 yards carries a small flag chance: **illegal contact or
-   defensive holding** before the throw, **pass interference** once the ball is in the air; rising with the CB's aggression tendency and penalty
-   proneness, falling with route squeeze. Mutual hand fighting is let go. Use the rules-data penalty
+   defensive holding** before the throw, **pass interference** once the ball is in the air; **set only by the CB's penalty proneness** (hidden rating; Rob, 2026-11-16 — aggression plays no part). Mutual hand fighting is let go. Use the rules-data penalty
    tables and the official-error setting.
 6. **Same contest covers red-zone fades.**
+6b. **Aggression at the press (impulsiveness tendency, see 02-people):** an aggressive CB goes all-out
+   at the jam — a win is a bigger reroute (receiver's timing wrecked, CB in phase), a loss is a whiff
+   (CB beaten off the line, out of phase, no route squeeze). Whether he wins still comes from press vs
+   release; aggression only widens the outcomes.
 7. **Grading hooks (Topic 7 G2):** a won route squeeze is a positive CB action, a won hand fight a positive WR
    action, weighted by depth and down.
 

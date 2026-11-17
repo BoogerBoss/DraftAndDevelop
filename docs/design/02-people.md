@@ -177,7 +177,7 @@ fogged and revealed by tape like personality. Agreed 2026-11-16:
 | Tendency | One end ↔ other end |
 |---|---|
 | Ball hawk | Go for the pick / strip / jump the route ↔ safe swat / simple tackle / stay on top |
-| Aggression | Intense, plays on the edge ↔ controlled (moved from mental) |
+| Aggression | **Impulsive — commits early and all-out on his first read ↔ patient — waits to confirm** (redefined 2026-11-16). Raises variance, not quality: when the read is right he makes big plays, when it's wrong he's badly out of the play. **Whether the read is right comes from his ratings** (play recognition, anticipation, press, etc.), so aggressive + elite recognition = always flying to the ball; aggressive + poor recognition = boom or bust. Examples: LB / S trigger downhill on the first run key (fooled by play action, counters, screens) · CB lunges all-out at the press jam (big win or whiffed and beaten) and breaks on the first move in off coverage (double moves) · DL crashes on the snap read (traps, draws) · OL lunges / oversets (counter moves). **Not a penalty factor** — flags come from penalty proneness. The *timing* of commitment; Shoots gaps, Ball hawk and Goes for sack say *what* he commits to |
 | Throws deep | Higher = looks deep more ↔ lower = checks down more (replaces "check downs") |
 | Scramble | Takes off running ↔ stays in the pocket |
 | Throw away | Throws it away ↔ holds it looking for the play (takes sacks) |
