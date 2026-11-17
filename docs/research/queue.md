@@ -2,8 +2,8 @@
 
 Research runs Rob has asked for, in order. Each one becomes a doc in `docs/research/` when done.
 
-## Next: offence, defence and special teams philosophy (2026-11-17)
-In planning. Builds on the sim session's `docs/rulebook.md` (how the sim plays football) and the coverage
+## Done: offence, defence and special teams philosophy, broad pass (2026-11-17)
+See `football-philosophy/00-summary.md`. Deep pass on Rob's chosen areas next. Builds on the sim session's `docs/rulebook.md` (how the sim plays football) and the coverage
 research reports.
 
 ## Then (Rob, 2026-11-17)
