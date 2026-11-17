@@ -1,0 +1,726 @@
+// Pass coverage: who each defender plays, by the call. The rules follow the research in
+// reports/NFL defensive coverage review.md and reports/NFL zone defender rules.md:
+//
+//  - Receivers are numbered from the outside in on each side (#1, #2; the back is #3 to the side
+//    he releases). A release reads "unknown" until 5 yards or 4 steps (40 ticks), then vertical,
+//    out or under.
+//  - Underneath zone players drop to a landmark first, then wall, carry or pass off by their job.
+//    A carry turns into a man "lock" on that receiver until the job's hand-off depth.
+//  - Deep players stay deeper than the deepest threat in their zone and only break on the throw.
+//  - Match reads (quarters, palms, cover 3 match) are locks too: who a defender is on comes from
+//    his key's release, read with his own reaction lag.
+//
+// Everything is decided from what each defender *sees* (positions delayed by his awareness), in
+// fixed defender order, so it stays deterministic.
+#include "footballsim/passplay.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+
+#include "footballsim/ball.h"
+
+namespace fsim {
+
+namespace {
+
+Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
+
+Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
+{
+    const Vec2 d = to - from;
+    const Scalar dist = length(d);
+    if (dist < Scalar(0.05)) return {};
+    return d / dist * min(Scalar(1), dist / slow_radius);
+}
+
+// Steer to a spot that is itself moving at `spot_vel`: match its motion and close the gap no faster
+// than the legs can brake from (so a deep player doesn't overrun his landmark).
+Vec2 steer_track(const Body& b, Vec2 spot, Vec2 spot_vel)
+{
+    const Scalar top = b.params.sprint_speed;
+    const Scalar brake = Scalar(0.6) * b.params.max_drive_force / b.params.mass;
+    const Vec2 d = spot - b.pos;
+    const Scalar dist = length(d);
+    Vec2 want = spot_vel;
+    if (dist > Scalar(0.05)) want += d / dist * min(top, sqrt(2 * brake * dist));
+    return clamp_length(want / top, Scalar(1));
+}
+
+constexpr Scalar kSideline = Scalar(24.38);   // half of 53 1/3 yards
+constexpr Scalar kHash = yards(Scalar(3.08));   // NFL hashes: 70'9" in from each sideline
+constexpr Scalar kNumbers = yards(Scalar(17.67)); // top of the numbers: 9 yards in from the sideline
+constexpr int kClassifyTicks = 40;              // about 4 steps
+
+bool deep_job(Job j)
+{
+    switch (j) {
+    case Job::FreeSafety:
+    case Job::DeepThird:
+    case Job::PostSafety:
+    case Job::DeepHalf:
+    case Job::QuarterCorner:
+    case Job::QuarterSafety:
+    case Job::PalmsCorner:
+    case Job::PalmsSafety: return true;
+    default: return false;
+    }
+}
+
+} // namespace
+
+const char* to_string(Job j)
+{
+    static const char* names[] = {"man",        "free safety", "robber",      "deep third",   "post safety", "curl-flat",
+                                  "hook",       "deep half",   "hard flat",   "middle hole",  "tampa mike",  "quarters corner",
+                                  "quarters safety", "apex",   "palms corner", "palms safety"};
+    return names[static_cast<int>(j)];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Alignment and jobs. Defenders: 0 left corner, 1 right corner, 2 left nickel, 3 right nickel,
+// 4 Mike, 5 left safety, 6 right safety. Receivers: A (left #1), B (left #2), X (right #2),
+// Y (right #1), RB (#3 to the side he releases).
+void PassPlay::setup_coverage(Vec2 (&spots)[7])
+{
+    const Vec2 base[7] = {{6, 19}, {6, -19}, {5, 9}, {5, -9}, {5, 0}, {13, 5}, {13, -5}};
+    for (int i = 0; i < 7; ++i) spots[i] = base[i];
+    man_.fill(-1);
+    auto role = [](Job job, Scalar side, Scalar lx, Scalar ly, Scalar y0, Scalar y1, Scalar carry = 0) {
+        Role r;
+        r.job = job;
+        r.side = side;
+        r.landmark = Vec2{lx, ly} * kMetresPerYard;
+        r.y_min = y0 * kMetresPerYard;
+        r.y_max = y1 * kMetresPerYard;
+        r.carry = carry * kMetresPerYard;
+        return r;
+    };
+    // Single-high calls are disguised as two-high about 30% of the time (the earlier report's
+    // ~30% gap between the shell shown and the coverage played); the safeties rotate at the snap.
+    lean_ = rng01() < Scalar(0.5) ? Scalar(1) : Scalar(-1);
+    disguised_ = rng01() < Scalar(0.3);
+
+    switch (setup_.coverage) {
+    case Coverage::Cover1:
+        man_ = {0, 3, 1, 2, 4, -1, -1};
+        for (int i = 0; i < 5; ++i) roles_[std::size_t(i)] = role(Job::Man, 0, 0, 0, 0, 0);
+        spots[5] = disguised_ ? Vec2{13, 9} : Vec2{13, 0};
+        spots[6] = disguised_ ? Vec2{13, -9} : Vec2{8, -2};
+        roles_[5] = role(Job::FreeSafety, 0, 16, 0, -14, 14);
+        roles_[6] = role(Job::Robber, 0, 9, 0, -8, 8, 12);
+        break;
+    case Coverage::Cover3:
+    case Coverage::Cover3Match: {
+        const Scalar carry = setup_.coverage == Coverage::Cover3Match ? 15 : 11;
+        spots[0] = {7.5, 19};
+        spots[1] = {7.5, -19};
+        spots[2] = {5, 10};
+        spots[3] = {5, -10};
+        spots[5] = disguised_ ? Vec2{13, 9} : Vec2{13, 2};
+        spots[6] = disguised_ ? Vec2{13, -9} : Vec2{9, -6};
+        roles_[0] = role(Job::DeepThird, 1, 15, 16.2, 6, 26);
+        roles_[1] = role(Job::DeepThird, -1, 15, -16.2, -26, -6);
+        roles_[2] = role(Job::CurlFlat, 1, 12, 16, 8, 27, carry);
+        roles_[3] = role(Job::CurlFlat, -1, 12, -16, -27, -8, carry);
+        roles_[4] = role(Job::Hook, 1, 10, 4, -1, 10, 12);
+        roles_[6] = role(Job::Hook, -1, 10, -4, -10, 1, 12);
+        roles_[5] = role(Job::PostSafety, 0, 19, 0, -12, 12);
+        break;
+    }
+    case Coverage::Cover2:
+    case Coverage::Tampa2: {
+        const bool tampa = setup_.coverage == Coverage::Tampa2;
+        spots[0] = {4, 19.7};
+        spots[1] = {4, -19.7};
+        spots[2] = {5, 8.5};
+        spots[3] = {5, -8.5};
+        spots[5] = {14, 10};
+        spots[6] = {14, -10};
+        roles_[0] = role(Job::HardFlat, 1, 6, 18, 10, 27, 10);
+        roles_[1] = role(Job::HardFlat, -1, 6, -18, -27, -10, 10);
+        roles_[2] = role(Job::Hook, 1, 11, 10.5, 2, 17, 11);   // hook-curl: hash to numbers
+        roles_[3] = role(Job::Hook, -1, 11, -10.5, -17, -2, 11);
+        roles_[4] = tampa ? role(Job::TampaMike, 0, 12, 0, -7, 7, 20) : role(Job::MiddleHole, 0, 10, 0, -7, 7, 11);
+        roles_[5] = role(Job::DeepHalf, 1, 18, tampa ? 12 : 10.5, tampa ? 3 : -1, 26);
+        roles_[6] = role(Job::DeepHalf, -1, 18, tampa ? -12 : -10.5, -26, tampa ? -3 : 1);
+        break;
+    }
+    case Coverage::Cover4:
+    case Coverage::Palms: {
+        const bool palms = setup_.coverage == Coverage::Palms;
+        spots[0] = {palms ? 7.0 : 8.0, 19.5};
+        spots[1] = {palms ? 7.0 : 8.0, -19.5};
+        spots[2] = {5, 9.5};
+        spots[3] = {5, -9.5};
+        spots[4] = {5, 0};
+        spots[5] = {11, 7};
+        spots[6] = {11, -7};
+        roles_[0] = role(palms ? Job::PalmsCorner : Job::QuarterCorner, 1, 14, 16, 8, 26);
+        roles_[1] = role(palms ? Job::PalmsCorner : Job::QuarterCorner, -1, 14, -16, -26, -8);
+        roles_[2] = role(Job::Apex, 1, 8, 13, 6, 26, 8);
+        roles_[3] = role(Job::Apex, -1, 8, -13, -26, -6, 8);
+        roles_[4] = role(Job::Hook, 0, 9, 0, -9, 9, 12);
+        roles_[5] = role(palms ? Job::PalmsSafety : Job::QuarterSafety, 1, 13, 7, -2, 20);
+        roles_[6] = role(palms ? Job::PalmsSafety : Job::QuarterSafety, -1, 13, -7, -20, 2);
+        break;
+    }
+    }
+    lock_.fill(-1);
+    lever_.fill(Leverage::None);
+    read_.fill(Release::Unknown);
+    zone_match_.fill(-1);
+}
+
+int PassPlay::zone_match(int defender) const
+{
+    const auto d = static_cast<std::size_t>(defender);
+    return lock_[d] >= 0 ? lock_[d] : zone_match_[d];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Reading receivers.
+Vec2 PassPlay::seen_vel(BodyId id, int lag) const { return (seen(id, lag) - seen(id, lag + 4)) / (4 * kTickDt); }
+
+Scalar PassPlay::side_of(int k, int lag) const
+{
+    if (k < 2) return 1;
+    if (k < 4) return -1;
+    return seen(receivers_[4], lag).y >= 0 ? Scalar(1) : Scalar(-1); // the back: where he is
+}
+
+int PassPlay::number(Scalar side, int n, int lag) const
+{
+    if (n == 1) return side > 0 ? 0 : 3;
+    if (n == 2) return side > 0 ? 1 : 2;
+    if (side_of(4, lag) == side || side == 0) return 4;
+    return -1;
+}
+
+Release PassPlay::stem(int k, int lag) const
+{
+    const BodyId rid = receivers_[std::size_t(k)];
+    const Vec2 p = seen(rid, lag);
+    const Vec2 v = seen_vel(rid, lag);
+    const Scalar gained = p.x - start_[std::size_t(k)].x;
+    if (gained < yards(5) && static_cast<int>(w_.tick()) - lag < kClassifyTicks) return Release::Unknown;
+    const Scalar out = k == 4 ? side_of(4, lag) : (start_[std::size_t(k)].y >= 0 ? Scalar(1) : Scalar(-1));
+    const Scalar speed = length(v);
+    if (speed < Scalar(1.5)) return p.x > yards(8) ? Release::Vertical : Release::Under; // settled
+    const Scalar lateral = v.y * out;
+    if (lateral > Scalar(0.8) * v.x) return Release::Out;
+    if (-lateral > Scalar(0.8) * v.x) return Release::Under;
+    return v.x > 0 ? Release::Vertical : Release::Under;
+}
+
+// Past `depth` and still running downfield.
+bool PassPlay::going_deep(int k, int lag, Scalar depth) const
+{
+    const BodyId rid = receivers_[std::size_t(k)];
+    const Vec2 p = seen(rid, lag);
+    const Vec2 v = seen_vel(rid, lag);
+    return p.x >= depth && v.x > 2 && v.x > Scalar(1.2) * abs(v.y);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The reads: each tick, who is locked on whom. Underneath players first (a seam they carry is
+// one the post safety doesn't need to), then the deep players.
+void PassPlay::read_coverage()
+{
+    prev_lock_ = lock_;
+    prev_lever_ = lever_;
+    prev_match_ = zone_match_;
+    lock_.fill(-1);
+    lever_.fill(Leverage::None);
+    auto taken = [&](int k) {
+        for (int j = 0; j < 7; ++j) {
+            if (lock_[std::size_t(j)] == k) return true;
+        }
+        return false;
+    };
+    // Was he on k last tick with this kind of lock (a carry is not a flat assignment)?
+    auto had = [&](int i, int k, std::initializer_list<Leverage> kinds) {
+        if (prev_lock_[std::size_t(i)] != k) return false;
+        for (Leverage l : kinds) if (prev_lever_[std::size_t(i)] == l) return true;
+        return false;
+    };
+    auto lock = [&](int i, int k, Leverage l) {
+        if (k < 0) return;
+        lock_[std::size_t(i)] = k;
+        lever_[std::size_t(i)] = l;
+    };
+
+    for (int pass = 0; pass < 2; ++pass) {
+        for (int i = 0; i < 7; ++i) {
+            const Role& r = roles_[std::size_t(i)];
+            if (r.job == Job::Man) {
+                if (pass == 0) lock(i, man_[std::size_t(i)], Leverage::Cushion);
+                continue;
+            }
+            if (deep_job(r.job) != (pass == 1)) continue;
+            const int lag = defender_lag(i);
+            const Body& d = w_.body(defenders_[std::size_t(i)]);
+            const int n1 = number(r.side, 1, lag), n2 = number(r.side, 2, lag), n3 = number(r.side, 3, lag);
+
+            switch (r.job) {
+            case Job::HardFlat: {
+                // Flat first: the first receiver to show to the flat on his side gets driven on,
+                // unless he has already sunk too deep to get there.
+                if (d.pos.x > yards(10)) break;
+                for (int k : {n2, n3}) {
+                    if (k < 0 || taken(k)) continue;
+                    const Vec2 p = seen(receivers_[std::size_t(k)], lag);
+                    if (stem(k, lag) == Release::Out && p.x < yards(8)) {
+                        lock(i, k, Leverage::Drive);
+                        break;
+                    }
+                }
+                break;
+            }
+            case Job::CurlFlat: {
+                // Carry #2 up the seam (outside-under) to the hand-off depth. In the match call
+                // he also mans #2 to the flat; on an inside break ("under") he lets him go.
+                if (n2 < 0 || taken(n2)) break;
+                const Vec2 p = seen(receivers_[std::size_t(n2)], lag);
+                const Release rel = stem(n2, lag);
+                const bool match = r.carry > yards(12);
+                const bool carrying = had(i, n2, {Leverage::UnderOutside}) && rel != Release::Under;
+                // Smash: #1 sits short while #2 runs the corner - leave #2 to the corner and hunt #1
+                // (man in the match call, soft in spot-drop: curl first, the hitch is conceded).
+                if (n1 >= 0 && !taken(n1) && rel == Release::Vertical && stem(n1, lag) == Release::Under &&
+                    seen(receivers_[std::size_t(n1)], lag).x < yards(8)) {
+                    lock(i, n1, match ? Leverage::Drive : Leverage::Soft);
+                    break;
+                }
+                if ((carrying || rel == Release::Vertical || going_deep(n2, lag, yards(3))) && p.x < r.carry) {
+                    lock(i, n2, Leverage::UnderOutside);
+                    break;
+                }
+                // Not carrying: he's the flat player. The first of #2/#3 to show to the flat is
+                // his - softly in spot-drop (stay over it, rally on the catch), man in the match.
+                for (int k : {n2, n3}) {
+                    if (k < 0 || taken(k)) continue;
+                    if ((had(i, k, {Leverage::Soft, Leverage::Drive}) || stem(k, lag) == Release::Out) && seen(receivers_[std::size_t(k)], lag).x < yards(8)) {
+                        lock(i, k, match ? Leverage::Drive : Leverage::Soft);
+                        break;
+                    }
+                }
+                break;
+            }
+            case Job::Hook: {
+                // Match #3 (the back) to his side through his vertical or crossing release. In
+                // the match calls he also carries him through to the flat ("final 3 through");
+                // in spot-drop zone a back in the flat belongs to the flat player.
+                const int k = r.side == 0 ? 4 : n3;
+                if (k < 0 || taken(k)) break;
+                const Vec2 p = seen(receivers_[std::size_t(k)], lag);
+                const Release rel = stem(k, lag);
+                const bool kept = had(i, k, {Leverage::UnderInside});
+                const bool match = setup_.coverage == Coverage::Cover3Match || setup_.coverage == Coverage::Cover4 ||
+                                   setup_.coverage == Coverage::Palms;
+                if (rel != Release::Unknown && p.x < r.carry &&
+                    (kept || rel == Release::Vertical || rel == Release::Under || (match && rel == Release::Out)))
+                    lock(i, k, Leverage::UnderInside);
+                break;
+            }
+            case Job::TampaMike: {
+                // Tempo drop: run with an inside vertical that threatens the deep middle (inside
+                // trail) to safety depth; otherwise settle at 12 and rob.
+                // He opens to one side (his lean) and runs with the inside vertical there.
+                int best = -1;
+                Scalar best_score = -1e9;
+                for (int k = 0; k < 5; ++k) {
+                    if (taken(k)) continue;
+                    const Vec2 p = seen(receivers_[std::size_t(k)], lag);
+                    const bool kept = had(i, k, {Leverage::UnderInside}) && abs(p.y) < yards(12);
+                    if (!(kept || (abs(p.y) < yards(10) && going_deep(k, lag, yards(5)))) || p.x >= r.carry) continue;
+                    const Scalar score = (kept ? yards(100) : 0) + p.x + (p.y * lean_ > 0 ? yards(4) : 0);
+                    if (score > best_score) {
+                        best = k;
+                        best_score = score;
+                    }
+                }
+                lock(i, best, Leverage::UnderInside);
+                break;
+            }
+            case Job::Apex: {
+                // Wall #2, don't carry him; man the first receiver to the flat (#2 or #3).
+                for (int k : {n2, n3}) {
+                    if (k < 0 || taken(k)) continue;
+                    if ((had(i, k, {Leverage::Soft, Leverage::Drive}) || stem(k, lag) == Release::Out) && seen(receivers_[std::size_t(k)], lag).x < yards(8)) {
+                        lock(i, k, Leverage::Drive);
+                        break;
+                    }
+                }
+                break;
+            }
+            case Job::QuarterCorner: {
+                // MOD: man on #1 while he's vertical; once he breaks short or inside, zone off to
+                // the deep quarter.
+                const Release rel = stem(n1, lag);
+                const Vec2 p = seen(receivers_[std::size_t(n1)], lag);
+                if (!taken(n1) && (rel == Release::Unknown || rel == Release::Vertical || (rel == Release::Out && p.x > yards(9))))
+                    lock(i, n1, Leverage::Over);
+                break;
+            }
+            case Job::QuarterSafety: {
+                // #2 vertical past 7 yards: lock him. #2 out or under: eyes to #1 and rob his
+                // inside break.
+                if (n2 >= 0 && !taken(n2) && (had(i, n2, {Leverage::Over}) || going_deep(n2, lag, yards(7)))) {
+                    lock(i, n2, Leverage::Over);
+                } else if (n2 >= 0 && stem(n2, lag) != Release::Unknown && !taken(n1) && stem(n1, lag) == Release::Under &&
+                           seen(receivers_[std::size_t(n1)], lag).x > yards(8)) {
+                    lock(i, n1, Leverage::Over);
+                }
+                break;
+            }
+            case Job::PalmsCorner:
+            case Job::PalmsSafety: {
+                // The corner reads #2 at 4 steps / 5 yards and the call is fixed from then on:
+                // out -> corner traps #2, safety caps #1; vertical -> corner stays on #1, safety
+                // locks #2; inside -> corner on #1, safety helps deep and robs #1 inside.
+                Release& rd = read_[std::size_t(i)];
+                if (rd == Release::Unknown && n2 >= 0) rd = stem(n2, lag);
+                const bool corner = r.job == Job::PalmsCorner;
+                if (corner) {
+                    if (rd == Release::Out && !taken(n2)) lock(i, n2, Leverage::Drive);
+                    else if (!taken(n1)) lock(i, n1, Leverage::Over);
+                } else {
+                    if (rd == Release::Out && !taken(n1)) lock(i, n1, Leverage::Over);
+                    else if (rd == Release::Vertical && !taken(n2)) lock(i, n2, Leverage::Over);
+                }
+                break;
+            }
+            default: break;
+            }
+        }
+    }
+}
+
+// A zone player's spot as the routes declare: a hook player expands to the curl when #2 to his
+// side goes to the flat (wall #2, then hook-to-curl); the curl-flat player judges his area from
+// between the curl and the flat.
+Vec2 PassPlay::anchor(int i, int lag) const
+{
+    const Role& z = roles_[std::size_t(i)];
+    if (z.job == Job::CurlFlat) return {yards(8), z.side * yards(18)};
+    if (z.job == Job::Hook && z.side != 0) {
+        const int k2 = number(z.side, 2, lag);
+        if (k2 >= 0 && stem(k2, lag) == Release::Out) return {z.landmark.x, z.side * yards(10)};
+    }
+    return z.landmark;
+}
+
+// Zone defenders without a lock divide the receivers in their areas: every (defender, receiver)
+// pair where the receiver is in the defender's lane and depth band, best pairs first, one each.
+void PassPlay::assign_zone_matches()
+{
+    zone_match_.fill(-1);
+    struct Pair {
+        Scalar cost;
+        int d, r;
+    };
+    std::array<bool, 5> taken{};
+    for (int i = 0; i < 7; ++i) {
+        if (lock_[std::size_t(i)] >= 0) taken[std::size_t(lock_[std::size_t(i)])] = true;
+    }
+    std::vector<Pair> pairs;
+    for (int i = 0; i < 7; ++i) {
+        const Role& z = roles_[std::size_t(i)];
+        if (z.job == Job::Man || deep_job(z.job) || lock_[std::size_t(i)] >= 0) continue;
+        const Body& d = w_.body(defenders_[std::size_t(i)]);
+        const int lag = defender_lag(i);
+        const Vec2 home = anchor(i, lag);
+        const Scalar widen = home.y - z.landmark.y; // how far his area has shifted
+        for (int k = 0; k < 5; ++k) {
+            if (taken[std::size_t(k)]) continue;
+            const BodyId rid = receivers_[std::size_t(k)];
+            const Vec2 rp = seen(rid, lag);
+            const Vec2 rv = seen_vel(rid, lag);
+            if (rp.y < z.y_min + min(widen, Scalar(0)) - yards(3) || rp.y > z.y_max + max(widen, Scalar(0)) + yards(3)) continue;
+            if (rp.x < -yards(6) || rp.x > yards(15)) continue; // a swing behind the line counts too
+            // A vertical past his hand-off depth belongs to the deep players.
+            const bool vertical = rv.x > Scalar(5) && abs(rv.y) < rv.x;
+            if (vertical && rp.x > z.carry) continue;
+            // Who's in the heart of your area matters more than who's nearest you.
+            Scalar cost = Scalar(0.7) * length(rp - home) + Scalar(0.3) * length(rp - d.pos);
+            if (prev_match_[std::size_t(i)] == k) cost -= yards(2); // stay with your man unless it's clearly wrong
+            pairs.push_back({cost, i, k});
+        }
+    }
+    std::stable_sort(pairs.begin(), pairs.end(), [](const Pair& a, const Pair& b) { return a.cost < b.cost; });
+    for (const Pair& p : pairs) {
+        if (zone_match_[std::size_t(p.d)] >= 0 || taken[std::size_t(p.r)]) continue;
+        zone_match_[std::size_t(p.d)] = p.r;
+        taken[std::size_t(p.r)] = true;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Where each defender wants to be.
+Vec2 PassPlay::lock_target(int i, int lag) const
+{
+    const int k = lock_[std::size_t(i)];
+    const BodyId rid = receivers_[std::size_t(k)];
+    const Vec2 p = seen(rid, lag);
+    const Vec2 v = seen_vel(rid, lag);
+    const Scalar out = p.y >= 0 ? Scalar(1) : Scalar(-1); // toward his sideline
+    switch (lever_[std::size_t(i)]) {
+    case Leverage::Cushion: {
+        // Man: a cushion that shrinks as the receiver eats it up, shading inside.
+        const Scalar cushion = clamp(yards(5) - Scalar(0.7) * (p.x - start_[std::size_t(k)].x), Scalar(0.6), yards(5));
+        return p + v * Scalar(0.25) + Vec2{cushion, -out * Scalar(0.5)};
+    }
+    case Leverage::UnderOutside: return p + v * Scalar(0.25) + Vec2{Scalar(-0.3), out * Scalar(0.5)};
+    case Leverage::UnderInside: return p + v * Scalar(0.25) + Vec2{Scalar(-0.3), -out * Scalar(0.5)};
+    case Leverage::Over: {
+        // On top and inside; the cushion closes as he runs, but never under a yard and a half.
+        const Scalar cushion = clamp(yards(6) - Scalar(0.6) * (p.x - start_[std::size_t(k)].x), yards(1.5), yards(6));
+        return p + v * Scalar(0.3) + Vec2{cushion, -out * Scalar(0.6)};
+    }
+    case Leverage::Drive: {
+        const Vec2 qb = w_.body(qb_).pos;
+        return p + v * Scalar(0.35) + normalized_or(qb - p, {-1, 0}) * Scalar(0.6) + Vec2{0, -out * Scalar(0.3)};
+    }
+    case Leverage::Soft: {
+        // Over the top and inside of a shallow route, a few yards off: the catch is conceded,
+        // the yards after it aren't.
+        return p + v * Scalar(0.3) + Vec2{yards(2.5), -out * yards(1)};
+    }
+    case Leverage::None: break;
+    }
+    return p;
+}
+
+// Deep players: deeper than the deepest threat in the zone, positioned between threats by rule.
+Vec2 PassPlay::deep_target(int i, int lag) const
+{
+    const Role& r = roles_[std::size_t(i)];
+    struct Threat {
+        Vec2 p;     // where he is (as seen)
+        Scalar lead; // where he'll be in half a second: deep players bail early enough to stay on top
+        int k;
+    };
+    // Receivers inside the band [y0, y1] that are past `from` or running deep past `vertical_at`.
+    auto threats = [&](Scalar y0, Scalar y1, Scalar from, Scalar vertical_at, bool skip_locked) {
+        std::vector<Threat> out;
+        for (int k = 0; k < 5; ++k) {
+            if (skip_locked) {
+                bool carried = false;
+                for (int j = 0; j < 7; ++j) carried = carried || (j != i && lock_[std::size_t(j)] == k);
+                if (carried) continue;
+            }
+            const Vec2 p = seen(receivers_[std::size_t(k)], lag);
+            if (p.y < y0 || p.y > y1) continue;
+            const Scalar vx = seen_vel(receivers_[std::size_t(k)], lag).x;
+            if (p.x >= from || going_deep(k, lag, vertical_at)) out.push_back({p, p.x + max(vx, Scalar(0)) * Scalar(0.5), k});
+        }
+        std::stable_sort(out.begin(), out.end(), [](const Threat& a, const Threat& b) { return a.p.x > b.p.x; });
+        return out;
+    };
+    const Scalar s = r.side;
+
+    switch (r.job) {
+    case Job::DeepThird: {
+        // Everything vertical in his third: split two verticals favouring #1 (the outside one),
+        // funnel inside breaks to the post safety (his lane stops at the seam).
+        // Depth comes from every vertical in or near his third (a #2 stem that may break out to
+        // the corner included); width favours #1, since the post safety owns the seam.
+        const auto th = s > 0 ? threats(yards(7), kSideline, yards(9), yards(5), false)
+                              : threats(-kSideline, -yards(7), yards(9), yards(5), false);
+        if (th.empty()) return r.landmark;
+        Vec2 tgt{max(th[0].lead + yards(2), yards(12)), th[0].p.y};
+        if (th.size() >= 2) {
+            const Vec2 outer = abs(th[0].p.y) > abs(th[1].p.y) ? th[0].p : th[1].p;
+            const Vec2 inner = abs(th[0].p.y) > abs(th[1].p.y) ? th[1].p : th[0].p;
+            tgt.y = Scalar(0.75) * outer.y + Scalar(0.25) * inner.y;
+        }
+        tgt.y = s > 0 ? clamp(tgt.y, yards(6), kSideline - 1) : clamp(tgt.y, -kSideline + 1, -yards(6));
+        return tgt;
+    }
+    case Job::PostSafety: {
+        // Middle third, leaning 60/40 to one seam. With one seam carried underneath he takes the
+        // other; with both carried he's over the top of both; with neither (spot-drop against
+        // four verticals) he stays between them on his lean and one of them is open by design.
+        const auto all = threats(-yards(13), yards(13), yards(12), yards(9), false);
+        const auto free = threats(-yards(13), yards(13), yards(12), yards(9), true);
+        const Scalar lean_y = lean_ * yards(1.8);
+        if (all.empty()) return {r.landmark.x, lean_y};
+        Vec2 tgt{max(yards(18), all[0].lead + yards(3)), clamp(all[0].p.y, -yards(10), yards(10))};
+        if (free.size() == 1 && all.size() >= 2) {
+            tgt.y = clamp(free[0].p.y, -yards(10), yards(10)); // take the uncarried seam
+        } else if (all.size() >= 2) {
+            const Vec2 a = all[0].p, b = all[1].p;
+            const bool a_lean = a.y * lean_ >= b.y * lean_;
+            const Vec2 on = a_lean ? a : b, off = a_lean ? b : a;
+            tgt.y = clamp(Scalar(0.6) * on.y + Scalar(0.4) * off.y, -yards(6), yards(6));
+        }
+        return tgt;
+    }
+    case Job::DeepHalf: {
+        // Deep half: over a single threat, split two (biased to #1 outside), work 15 -> 18,
+        // between the hash and the top of the numbers.
+        const Scalar inner = s > 0 ? r.y_min : r.y_max; // the edge toward the middle
+        // A seam the Tampa Mike runs with still counts: the Mike is under it, the safety over it.
+        const auto th = s > 0 ? threats(inner - yards(1), kSideline, yards(14), yards(8), false)
+                              : threats(-kSideline, inner + yards(1), yards(14), yards(8), false);
+        Vec2 tgt = r.landmark;
+        if (!th.empty()) {
+            tgt = {max(yards(18), th[0].lead + yards(2.5)), th[0].p.y};
+            if (th.size() >= 2) {
+                const Vec2 outer = abs(th[0].p.y) > abs(th[1].p.y) ? th[0].p : th[1].p;
+                const Vec2 innr = abs(th[0].p.y) > abs(th[1].p.y) ? th[1].p : th[0].p;
+                tgt.y = Scalar(0.55) * outer.y + Scalar(0.45) * innr.y;
+                tgt.y = s > 0 ? clamp(tgt.y, kHash, kNumbers) : clamp(tgt.y, -kNumbers, -kHash);
+            }
+        }
+        tgt.y = clamp(tgt.y, r.y_min, r.y_max);
+        // Work from the alignment toward 18 over the first second rather than bailing flat out.
+        return tgt;
+    }
+    case Job::FreeSafety: {
+        // Lone post: never declares before the throw; drifts toward the deepest inside threat.
+        const auto th = threats(-yards(14), yards(14), yards(12), yards(9), true);
+        if (th.empty()) return r.landmark;
+        return {max(yards(16), th[0].lead + yards(3)), clamp(Scalar(0.4) * th[0].p.y, -yards(6), yards(6))};
+    }
+    case Job::QuarterCorner:
+    case Job::QuarterSafety:
+    case Job::PalmsCorner:
+    case Job::PalmsSafety: {
+        // Not locked: zone off to his deep quarter, over the deepest threat in it.
+        const Scalar y0 = s > 0 ? (r.job == Job::QuarterCorner || r.job == Job::PalmsCorner ? yards(8) : -yards(2)) : -kSideline;
+        const Scalar y1 = s > 0 ? kSideline : (r.job == Job::QuarterCorner || r.job == Job::PalmsCorner ? -yards(8) : yards(2));
+        const auto th = threats(y0, y1, yards(12), yards(8), true);
+        if (th.empty()) return r.landmark;
+        return {max(yards(12), th[0].lead + yards(2)), clamp(th[0].p.y, y0, y1)};
+    }
+    default: break;
+    }
+    return r.landmark;
+}
+
+// Underneath zone players without a lock.
+Vec2 PassPlay::zone_target(int i, int lag) const
+{
+    const Role& z = roles_[std::size_t(i)];
+    const Scalar t = w_.time();
+    const Scalar s = z.side;
+    const Vec2 qb = w_.body(qb_).pos;
+
+    // At the line: the hard-flat corner sits on #1's outside shoulder and turns him inside; the
+    // apex walls #2's inside release; the curl-flat player reroutes #2 if he's within reach.
+    if (t < Scalar(0.5)) {
+        if (z.job == Job::HardFlat) {
+            const Vec2 p = seen(receivers_[std::size_t(number(s, 1, lag))], lag);
+            if (p.x < yards(5)) return p + Vec2{yards(1), s * Scalar(0.5)};
+        } else if (z.job == Job::Apex) {
+            const Vec2 p = seen(receivers_[std::size_t(number(s, 2, lag))], lag);
+            return p + Vec2{yards(1.5), -s * Scalar(0.5)};
+        } else if (z.job == Job::CurlFlat) {
+            const Vec2 p = seen(receivers_[std::size_t(number(s, 2, lag))], lag);
+            const Body& d = w_.body(defenders_[std::size_t(i)]);
+            if (length(p - d.pos) < yards(2)) return p + Vec2{yards(1), s * Scalar(0.4)};
+        }
+    }
+    // Curl-flat and apex players stay on #2's stem (outside / inside shade) until it reads.
+    if (z.job == Job::CurlFlat || z.job == Job::Apex) {
+        const int k2 = number(s, 2, lag);
+        if (stem(k2, lag) == Release::Unknown) {
+            const Vec2 p = seen(receivers_[std::size_t(k2)], lag);
+            // Gain depth on the stem: never come up into him.
+            return {max(p.x + yards(4.5), z.job == Job::CurlFlat ? yards(5) : yards(4)), p.y + (z.job == Job::CurlFlat ? s : -s) * yards(1)};
+        }
+    }
+    if (t < Scalar(0.6)) return z.landmark; // the drop comes first: get to your spot
+
+    Vec2 target;
+    const int pick = zone_match_[std::size_t(i)];
+    if (pick >= 0) {
+        // Sit on the route between him and the QB, inside, without giving up depth: a soft flat
+        // player stays well over a shallow route (he gives up the catch, then tackles).
+        const Vec2 pp = seen(receivers_[std::size_t(pick)], lag);
+        const Scalar inside = pp.y >= 0 ? Scalar(-0.4) : Scalar(0.4);
+        target = pp + normalized_or(qb - pp, {-1, 0}) * Scalar(0.7) + Vec2{0, inside};
+        Scalar gap = yards(1);
+        if (z.job == Job::CurlFlat && pp.x < yards(7)) gap = yards(2.5);
+        if (z.job == Job::HardFlat) gap = yards(0.5);
+        if (z.job == Job::Apex) gap = yards(1.5);
+        if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike) gap = 0;
+        target.x = max(target.x, min(z.landmark.x, pp.x + gap));
+    } else if (z.job == Job::HardFlat) {
+        // No flat threat: shuffle, pivot and sink under #1 toward 10-12 yards, inside the numbers.
+        const Vec2 p = seen(receivers_[std::size_t(number(s, 1, lag))], lag);
+        target = {clamp(p.x - yards(1), yards(6), yards(12)), s * (kNumbers - yards(1.5)) + (p.y - s * (kNumbers - yards(1.5))) * Scalar(0.5)};
+    } else {
+        // Nobody to take: sit in the landmark, leaning toward the nearest receiver.
+        const Body& d = w_.body(defenders_[std::size_t(i)]);
+        const Vec2 home = z.job == Job::Hook ? anchor(i, lag) : z.landmark;
+        Vec2 nearest_pos = home;
+        Scalar nearest = 1e9;
+        for (int k = 0; k < 5; ++k) {
+            const Vec2 rp = seen(receivers_[std::size_t(k)], lag);
+            if (length(rp - d.pos) < nearest) {
+                nearest = length(rp - d.pos);
+                nearest_pos = rp;
+            }
+        }
+        target = home + (nearest_pos - home) * Scalar(0.3);
+    }
+    // The plain middle-hole player lives at 10 yards: completions 3-5 yards behind him are the
+    // price of Cover 2 (the Tampa Mike's deeper drop is what closes it).
+    if (z.job == Job::TampaMike && pick < 0) target.y = lean_ * yards(3); // opening to his side
+    const Scalar cap = z.job == Job::MiddleHole || z.job == Job::Robber ? yards(10) : (z.job == Job::TampaMike ? yards(13) : yards(15));
+    target.x = min(target.x, cap);
+    const Scalar widen = anchor(i, lag).y - z.landmark.y;
+    target.y = clamp(target.y, z.y_min + min(widen, Scalar(0)) - yards(3), z.y_max + max(widen, Scalar(0)) + yards(3));
+    return target;
+}
+
+Vec2 PassPlay::coverage_target(int i) const
+{
+    const int lag = defender_lag(i);
+    if (lock_[std::size_t(i)] >= 0) return lock_target(i, lag);
+    if (deep_job(roles_[std::size_t(i)].job)) return deep_target(i, lag);
+    return zone_target(i, lag);
+}
+
+Input PassPlay::defender_ai(int i)
+{
+    const BodyId id = defenders_[std::size_t(i)];
+    const Body& d = w_.body(id);
+    const int lag = defender_lag(i);
+
+    if (phase_ == PlayPhase::AfterCatch) {
+        // Pursue the carrier with a lead.
+        const Body& c = w_.body(carrier_);
+        const Scalar dist = length(c.pos - d.pos);
+        const Vec2 aim = seen(carrier_, lag) + c.vel * min(Scalar(0.8), dist / 9);
+        return Input::from_stick(steer_to(d.pos, aim, Scalar(0.3)), kButtonSprint);
+    }
+    if (phase_ == PlayPhase::Over) return Input{};
+
+    // Break on the ball once he's seen the throw, if he can get there.
+    if (phase_ == PlayPhase::BallInAir && static_cast<int>(w_.tick()) - throw_tick_ >= lag + 3) {
+        const Vec2 spot{ball_target_.x, ball_target_.y};
+        Vec3 at;
+        Scalar left = 0;
+        if (ball_arrival(ball_, kCatchHeight, at, left) && length(spot - d.pos) < d.params.sprint_speed * left + Scalar(4)) {
+            return Input::from_stick(steer_to(d.pos, spot, Scalar(0.4)), kButtonSprint);
+        }
+    }
+
+    const Vec2 target = coverage_target(i);
+    // How fast the spot moves (smoothed; a new read that jumps it is not a velocity).
+    const auto u = static_cast<std::size_t>(i);
+    if (w_.tick() > 1) {
+        const Vec2 jump = (target - prev_target_[u]) / kTickDt;
+        const Vec2 v = length(jump) > d.params.sprint_speed * Scalar(1.5) ? target_vel_[u] : jump;
+        target_vel_[u] = target_vel_[u] * Scalar(0.8) + v * Scalar(0.2);
+    }
+    prev_target_[u] = target;
+    return Input::from_stick(steer_track(d, target, target_vel_[u]), kButtonSprint);
+}
+
+} // namespace fsim

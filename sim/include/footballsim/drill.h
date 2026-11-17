@@ -2,7 +2,9 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 
+#include "footballsim/hash.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -93,6 +95,82 @@ struct MoveState {
 //
 // Human controls (Input buttons): Primary = bull rush (with Sprint held: long arm),
 // Secondary = swim/rip (stick toward the middle = inside), Tertiary = spin.
+class RushPair;
+
+// One blocker against one rusher, both AI or the rusher human, attacking a QB spot that may
+// move. Owns everything about that one-on-one: hands, moves, reads and counters, punches,
+// re-engagement. Used by the M4 drill (one pair) and by 11-on-11 plays (one pair per rusher).
+class RushPair {
+public:
+    enum class Event : std::uint8_t { None, Shed, Hold };
+
+    RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings& blocker_ratings,
+             const LinemanRatings& rusher_ratings, RushStyle style, Vec2 outside, bool edge);
+
+    // The rusher's input this tick: the human's (moves from buttons) or the AI's, then shaped by
+    // the active move. Also sets this tick's technique modifiers and hand spring.
+    Input rusher_input(const Input* human, Vec2 qb);
+    Input blocker_input(Vec2 qb) const;
+    // After the world stepped: re-engage, sheds, holding, random punches.
+    Event after_step(Scalar t);
+
+    BodyId blocker() const { return blocker_; }
+    BodyId rusher() const { return rusher_; }
+    bool engaged() const { return w_.link_between(blocker_, rusher_) != kNoLink; }
+    const MoveState& move() const { return move_; }
+    Counter active_counter() const { return counter_ticks_ > 0 ? counter_ : Counter::None; }
+    bool blocker_hands_out() const { return hands_out_ticks_ > 0; }
+    Scalar blocker_lean() const;
+    MoveTiming timing(RushMove m) const;
+
+    int moves() const { return moves_; }
+    int moves_countered() const { return moves_countered_; }
+    Scalar shed_time() const { return shed_time_; }
+    RushMove winning_move() const { return winning_move_; }
+
+    void hash_into(Hasher& h) const;
+
+private:
+    Input ai_rusher_input(Vec2 qb);
+    void start_move(RushMove m, int side);
+    void read_move();
+    Input apply_move(Input in, Vec2 qb);
+    void engage();
+    Scalar rng01() { return w_.rng().next_unit(); }
+
+    World& w_;
+    BodyId blocker_;
+    BodyId rusher_;
+    LinemanRatings br_;
+    LinemanRatings rr_;
+    RushStyle style_;
+    Vec2 outside_;
+    bool edge_;
+
+    MoveState move_;
+    LinkParams hands_;
+    int move_cooldown_ = 0;
+    Counter counter_ = Counter::None;
+    int counter_ticks_ = 0;
+    int hands_out_ticks_ = 0;
+    int punch_ticks_ = 0;
+    int stagger_ticks_ = 0;
+    int lunge_ticks_ = 0;
+    Vec2 lunge_dir_;
+    int no_link_ticks_ = 0;
+    bool spin_wasted_ = false;
+    std::uint16_t prev_buttons_ = 0;
+    // Where the rusher was over the last half second: the blocker reacts to what he saw a
+    // moment ago (awareness sets how long ago), not to where the rusher is right now.
+    std::array<Vec2, 32> rusher_trail_{};
+    int trail_pos_ = 0;
+
+    int moves_ = 0;
+    int moves_countered_ = 0;
+    Scalar shed_time_ = -1;
+    RushMove winning_move_ = RushMove::None;
+};
+
 class PassRushDrill {
 public:
     explicit PassRushDrill(const DrillSetup& setup);
@@ -110,55 +188,27 @@ public:
     BodyId blocker() const { return blocker_; }
     BodyId rusher() const { return rusher_; }
     Vec2 qb() const { return qb_; }
-    bool engaged() const { return w_.link_between(blocker_, rusher_) != kNoLink; }
+    bool engaged() const { return pair_->engaged(); }
 
-    const MoveState& move() const { return move_; }
-    Counter active_counter() const { return counter_ticks_ > 0 ? counter_ : Counter::None; }
+    const MoveState& move() const { return pair_->move(); }
+    Counter active_counter() const { return pair_->active_counter(); }
     // Timing cues for the rusher.
-    bool blocker_hands_out() const { return hands_out_ticks_ > 0; } // just punched: can't counter
-    Scalar blocker_lean() const; // 0..1: how hard he's leaning into you (spin bait)
+    bool blocker_hands_out() const { return pair_->blocker_hands_out(); } // just punched: can't counter
+    Scalar blocker_lean() const { return pair_->blocker_lean(); }         // 0..1: spin bait
+    MoveTiming timing(RushMove m) const { return pair_->timing(m); }
 
     std::uint64_t hash() const;
 
-    // This rusher's timing for a move: skilled rushers disguise it (shorter windup).
-    MoveTiming timing(RushMove m) const;
-
 private:
-    Input ai_rusher_input();
-    Input ai_blocker_input() const;
-    void start_move(RushMove m, int side);
-    void read_move();
-    Input apply_move(Input rusher_in);
-    void after_step();
-    void engage();
     void finish(DrillOutcome o);
-    Scalar rng01() { return w_.rng().next_unit(); }
 
     DrillSetup setup_;
     World w_;
     BodyId blocker_ = 0;
     BodyId rusher_ = 0;
     Vec2 qb_;
-    Vec2 outside_{0, -1};
-
-    MoveState move_;
-    LinkParams hands_;          // this engagement's hands (inside = stiff, outside = soft)
-    int move_cooldown_ = 0;     // AI rusher: ticks before the next move
-    Counter counter_ = Counter::None;
-    int counter_ticks_ = 0;
-    int hands_out_ticks_ = 0;   // blocker punch recovery
-    int punch_ticks_ = 0;       // punch force on the rusher still to apply
-    int stagger_ticks_ = 0;     // rusher pushed back after a countered move
-    int lunge_ticks_ = 0;       // blocker falling forward after a spin
-    Vec2 lunge_dir_;
-    int no_link_ticks_ = 0;     // hands can't re-lock yet (after a shed or spin)
-    bool spin_wasted_ = false;
+    std::unique_ptr<RushPair> pair_;
     bool blocker_was_down_ = false;
-    std::uint16_t prev_buttons_ = 0;
-    // Where the rusher was over the last half second: the blocker reacts to what he saw a
-    // moment ago (awareness sets how long ago), not to where the rusher is right now.
-    std::array<Vec2, 32> rusher_trail_{};
-    int trail_pos_ = 0;
     DrillReport report_;
 };
 

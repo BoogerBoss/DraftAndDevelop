@@ -48,6 +48,7 @@ struct Body {
     Scalar pad_shift = 0;   // added to pad_level (negative = lower pads)
     Scalar base_scale = 1;  // x base_width
     Scalar traction_scale = 1; // x traction (a juke plants harder)
+    Scalar speed_scale = 1;    // x top speed (carrying the ball costs a step)
 
     Posture posture = Posture::Upright;
     Scalar stability = 1;            // balance reserve, 0..1

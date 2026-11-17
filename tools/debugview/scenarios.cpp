@@ -322,7 +322,7 @@ private:
 // ball carrier. Plays and coverages rotate rep by rep.
 class SevenOnSeven final : public Scenario {
 public:
-    SevenOnSeven(const char* name, bool watch) : name_(name), watch_(watch) {}
+    SevenOnSeven(const char* name, bool watch, bool eleven = false) : name_(name), watch_(watch), eleven_(eleven) {}
 
     const char* name() const override { return name_; }
     const char* blurb() const override
@@ -422,14 +422,16 @@ private:
     {
         PassSetup s;
         s.play = rep_ % static_cast<int>(playbook().size());
-        s.coverage = static_cast<Coverage>((rep_ / static_cast<int>(playbook().size()) + rep_) % 3);
+        s.coverage = static_cast<Coverage>((rep_ / static_cast<int>(playbook().size()) + rep_) % fsim::kCoverageCount);
         s.seed = seed_ * 7919ULL + static_cast<std::uint64_t>(rep_);
+        s.full_line = eleven_;
         play_ = std::make_unique<PassPlay>(s);
         pause_ticks_ = 0;
     }
 
     const char* name_;
     bool watch_;
+    bool eleven_ = false;
     std::uint64_t seed_ = 0;
     int rep_ = 0;
     int completions_ = 0;
@@ -548,6 +550,8 @@ private:
 std::vector<std::unique_ptr<Scenario>> make_scenarios()
 {
     std::vector<std::unique_ptr<Scenario>> s;
+    s.push_back(std::make_unique<SevenOnSeven>("11-on-11 passing (you're the QB)", false, true));
+    s.push_back(std::make_unique<SevenOnSeven>("11-on-11 passing (watch)", true, true));
     s.push_back(std::make_unique<OpenFieldTackling>("Open-field tackling (you carry)", false));
     s.push_back(std::make_unique<OpenFieldTackling>("Open-field tackling (watch)", true));
     s.push_back(std::make_unique<SevenOnSeven>("7-on-7 passing (you're the QB)", false));

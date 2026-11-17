@@ -7,6 +7,7 @@
 
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
+#include "footballsim/drill.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -38,11 +39,32 @@ struct QbRatings {
 BodyParams skill_params(const SkillRatings& r);
 BodyParams qb_params(const QbRatings& r);
 
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag };
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow };
 const char* to_string(Route r);
 
-enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3 };
+// The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
+//  Cover1      man under a free safety, with a robber
+//  Cover2      two deep halves, squat (hard-flat) corners, a middle-hole linebacker
+//  Cover3      spot-drop thirds: curl-flat players carry a seam to 11 yards, then pass it on
+//  Cover3Match Rip/Liz-style: curl-flat players man up a vertical #2 to 15 yards
+//  Tampa2      Cover 2 with the Mike running the deep middle (tempo drop)
+//  Cover4      Quarters: safeties read #2, corners play #1 vertical (MOD)
+//  Palms       2-Read: the corner reads #2 - out, he traps it and the safety caps #1
+enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms };
+inline constexpr int kCoverageCount = 7;
 const char* to_string(Coverage c);
+
+// One defender's job in the call.
+enum class Job : std::uint8_t {
+    Man, FreeSafety, Robber,                                // cover 1
+    DeepThird, PostSafety, CurlFlat, Hook,                  // cover 3
+    DeepHalf, HardFlat, MiddleHole, TampaMike,              // cover 2 / tampa 2
+    QuarterCorner, QuarterSafety, Apex, PalmsCorner, PalmsSafety, // quarters / palms
+};
+const char* to_string(Job j);
+
+// How a receiver's release reads to a defender: unknown until 5 yards or 4 steps (40 ticks).
+enum class Release : std::uint8_t { Unknown, Vertical, Out, Under };
 
 // A pass concept: one route per receiver (A, B, X, Y, RB) and the QB's read order.
 struct PassConcept {
@@ -72,6 +94,9 @@ struct PassReport {
     Scalar end_time = 0;
     bool fumbled = false;
     bool defense_recovered = false;
+    bool pressured = false;        // a rusher got within 2 yards of the QB before the throw
+    Scalar pressure_time = -1;
+    bool holding = false;          // an offensive lineman grabbed a beaten rusher
     ContactStats tackling;         // after the catch
 };
 
@@ -84,6 +109,14 @@ struct PassSetup {
     std::uint64_t seed = 1;
     Scalar pass_clock = 4;         // 7-on-7: no rush, the QB must throw within this
     Scalar yards_to_goal = 65;
+
+    // 11-on-11 (stage 3): a five-man line (LT LG C RG RT) against a four-man rush (DE DT DT DE).
+    // The pass clock is then only a safety net; the rush decides how long the QB has.
+    bool full_line = false;
+    std::array<LinemanRatings, 5> line{LinemanRatings::tackle(75), LinemanRatings::overall(75, 142), LinemanRatings::overall(75, 138),
+                                       LinemanRatings::overall(75, 142), LinemanRatings::tackle(75)};
+    std::array<LinemanRatings, 4> rush{LinemanRatings::edge_rusher(75), LinemanRatings::overall(75, 135),
+                                       LinemanRatings::overall(75, 135), LinemanRatings::edge_rusher(75)};
 };
 
 // Build stage 1: one 7-on-7 passing play (QB + 5 receivers vs 7 defenders, no line). The
@@ -115,29 +148,65 @@ public:
     BodyId qb() const { return qb_; }
     BodyId receiver(int i) const { return receivers_[static_cast<std::size_t>(i)]; }
     BodyId defender(int i) const { return defenders_[static_cast<std::size_t>(i)]; }
+    bool full_line() const { return setup_.full_line; }
+    // Receiver the defender is on right now (a man or match lock, else his zone match), -1 none.
+    int zone_match(int defender) const;
+    Job job(int defender) const { return roles_[static_cast<std::size_t>(defender)].job; }
+    // Where a defender is heading before the throw (debug views).
+    Vec2 coverage_target(int defender) const;
+    // Nearest defender to where receiver i is heading (m): how open he is.
+    Scalar separation(int i) const { return separation_of(i); }
+    BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
+    BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.
     BodyId human_body() const;
     // Where the ball is coming down (valid while it's in the air).
     Vec3 ball_target() const { return ball_target_; }
+    bool throwing() const { return release_ticks_ > 0; } // in the throwing motion
+    // What the QB sees of receiver i right now (calibration and AI): out of his break yet,
+    // the window he'll have when the ball arrives (m), and how far the throw would be (m).
+    bool ready(int i) const { return route_ready(i); }
+    Scalar window(int i) const { return window_of(i); }
+    Scalar throw_distance(int i) const;
 
     std::uint64_t hash() const;
 
 private:
-    struct Zone {
-        Vec2 landmark;
-        Scalar y_min, y_max;
-        bool deep;
+    enum class Leverage : std::uint8_t { None, Cushion, UnderOutside, UnderInside, Over, Drive, Soft };
+    struct Role {
+        Job job = Job::Man;
+        Scalar side = 0;       // +1 left (+y), -1 right, 0 middle
+        Vec2 landmark;         // where his drop takes him (m)
+        Scalar y_min = 0, y_max = 0;
+        Scalar carry = 0;      // depth (m) to which he'll carry a vertical before handing it on
     };
 
     Input qb_ai();
     Input receiver_ai(int i);
     Input defender_ai(int i);
+    void setup_coverage(Vec2 (&spots)[7]);
+    void read_coverage();
+    void assign_zone_matches();
+    Vec2 lock_target(int i, int lag) const;
+    Vec2 deep_target(int i, int lag) const;
+    Vec2 zone_target(int i, int lag) const;
+    Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare
+    int number(Scalar side, int n, int lag) const; // receiver index of #n to a side, -1 none
+    Scalar side_of(int k, int lag) const;           // which side receiver k counts on
+    Release stem(int k, int lag) const;
+    bool going_deep(int k, int lag, Scalar depth) const;
+    Vec2 seen_vel(BodyId id, int lag) const;
     void throw_to(int target, ThrowType type, bool throw_away = false);
+    void release();
     void resolve_ball();
     void after_step();
     void end(PassOutcome o);
     Scalar separation_of(int i) const;
+    Scalar window_of(int i) const;
     bool route_ready(int i) const;
+    void line_inputs(std::vector<BodyInput>& frame);
+    void check_rush();
+    Scalar nearest_free_rusher() const;
     Vec2 predict_route(int i, Scalar t) const;
     Vec2 seen(BodyId id, int lag) const;
     int defender_lag(int i) const;
@@ -153,8 +222,25 @@ private:
     std::array<std::vector<Vec2>, 5> paths_;   // route waypoints per receiver
     std::array<int, 5> waypoint_{};
     std::array<int, 7> man_{};                  // man assignment (receiver index), -1 = zone
-    std::array<Zone, 7> zones_{};
-    std::array<bool, 13> tried_{};              // body already had his chance at this ball
+    std::array<Role, 7> roles_{};
+    std::array<int, 7> lock_{};                 // receiver he's locked on by his read (man/match), -1
+    std::array<Leverage, 7> lever_{};
+    std::array<Release, 7> read_{};             // latched read of his key (palms)
+    std::array<int, 7> zone_match_{};           // zone defender -> receiver he's matched on, -1 none
+    std::array<int, 7> prev_lock_{};            // last tick's locks and zone matches: reads stick
+    std::array<Leverage, 7> prev_lever_{};
+    std::array<int, 7> prev_match_{};
+    std::array<Vec2, 7> prev_target_{};         // where each defender was heading last tick
+    std::array<Vec2, 7> target_vel_{};          // and how fast that spot is moving (smoothed)
+    std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
+    Scalar lean_ = 1;                           // cover 3 post safety's 60/40 lean
+    bool disguised_ = false;                    // single-high call shown as two-high pre-snap
+    std::array<bool, 32> tried_{};              // body already had his chance at this ball
+    std::array<bool, 5> tracking_{};            // receiver has gone for the ball in the air
+    std::array<BodyId, 5> ol_{};
+    std::array<BodyId, 4> dl_{};
+    std::vector<std::unique_ptr<RushPair>> pairs_;
+    bool line_released_ = false;                // blocks let go at the throw
     // Everyone's position over the last half second, for reaction lag.
     std::vector<std::array<Vec2, 32>> trail_;
     int trail_pos_ = 0;
@@ -162,9 +248,15 @@ private:
     PlayPhase phase_ = PlayPhase::Dropback;
     BodyId carrier_ = kNoBody;
     Vec3 ball_target_;
+    Vec2 throw_from_;                           // where the ball left the QB's hand
+    Vec2 intended_;                             // where the QB meant to put it (before placement error)
     int throw_tick_ = -1;
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
+    int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
+    int pending_target_ = -1;
+    ThrowType pending_type_ = ThrowType::Bullet;
+    bool pending_away_ = false;
     std::uint16_t prev_buttons_ = 0;
     std::unique_ptr<ContactSystem> contact_; // after the catch
     PassReport report_;

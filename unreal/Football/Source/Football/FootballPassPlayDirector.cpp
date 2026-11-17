@@ -69,6 +69,7 @@ void AFootballPassPlayDirector::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifFrames="), GifFrames);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballGifStart="), GifStart);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballPlay="), PlayIndex);
+	bEleven = FParse::Param(FCommandLine::Get(), TEXT("FootballEleven"));
 	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowTo="), ScriptThrowTo);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballThrowAt="), ScriptThrowAt);
 	bScriptTouch = FParse::Param(FCommandLine::Get(), TEXT("FootballTouch"));
@@ -91,11 +92,12 @@ void AFootballPassPlayDirector::BeginPlay()
 
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	for (int32 i = 0; i < NumBodies; ++i)
+	for (int32 i = 0; i < MaxBodies; ++i)
 	{
 		AFootballPlayerVisual* V = GetWorld()->SpawnActor<AFootballPlayerVisual>(Params);
-		V->SetTeam(i < 6);
-		V->SetBodyScale(1.0f);
+		const bool bOffense = i < 6 || (i >= 13 && i < 18);
+		V->SetTeam(bOffense);
+		V->SetBodyScale(i >= 13 ? 1.12f : 1.0f); // linemen are bigger
 		Visuals.Add(V);
 	}
 	for (int32 i = 0; i < 5; ++i)
@@ -126,9 +128,12 @@ void AFootballPassPlayDirector::NewPlay()
 	fsim::PassSetup S;
 	const int32 Book = int32(fsim::playbook().size());
 	S.play = PlayIndex % Book;
-	S.coverage = static_cast<fsim::Coverage>((PlayIndex / Book + PlayIndex) % 3);
+	S.coverage = static_cast<fsim::Coverage>((PlayIndex / Book + PlayIndex) % fsim::kCoverageCount);
 	S.seed = uint64(Seed) * 7919ull + uint64(PlayIndex);
+	S.full_line = bEleven;
 	Play = MakeUnique<fsim::PassPlay>(S);
+	NumBodies = int32(Play->world().bodies().size());
+	for (int32 i = 0; i < MaxBodies; ++i) Visuals[i]->SetActorHiddenInGame(i >= NumBodies);
 	Curr = Capture();
 	Prev = Curr;
 	Accumulator = 0.0;
@@ -353,7 +358,7 @@ void AFootballPassPlayDirector::ShowHud() const
 	if (!GEngine) return;
 	const fsim::PassReport& R = Play->report();
 	GEngine->AddOnScreenDebugMessage(11, 0.f, FColor(250, 199, 117),
-		FString::Printf(TEXT("7-ON-7   play %d: %s vs %s   %d/%d, %.0f yds   %s"), PlayIndex + 1,
+		FString::Printf(TEXT("%s   play %d: %s vs %s   %d/%d, %.0f yds   %s"), bEleven ? TEXT("11-ON-11") : TEXT("7-ON-7"), PlayIndex + 1,
 			ANSI_TO_TCHAR(Play->pass_concept().name), ANSI_TO_TCHAR(fsim::to_string(Play->setup().coverage)), Completions, Attempts,
 			TotalYards, bWatchAI ? TEXT("[watching AI - Start/T to play]") : TEXT("[you're the QB - Start/T to watch]")));
 	GEngine->AddOnScreenDebugMessage(12, 0.f, FColor::White,
@@ -377,6 +382,24 @@ void AFootballPassPlayDirector::ShowHud() const
 			S.fumbled ? TEXT("   FUMBLE") : TEXT(""));
 	}
 	GEngine->AddOnScreenDebugMessage(13, 0.f, FColor::Green, Line);
+
+	// The result, big, while the play is dead.
+	if (Play->over())
+	{
+		FString Big;
+		FColor C = FColor::White;
+		if (R.touchdown) { Big = TEXT("TOUCHDOWN!"); C = FColor(93, 202, 165); }
+		else if (R.fumbled) { Big = R.defense_recovered ? TEXT("FUMBLE - DEFENSE BALL") : TEXT("FUMBLE - OFFENSE RECOVERS"); C = FColor(226, 75, 74); }
+		else if (R.outcome == fsim::PassOutcome::Complete) { Big = FString::Printf(TEXT("COMPLETE  %+.0f YARDS"), float(R.yards)); C = FColor(93, 202, 165); }
+		else if (R.outcome == fsim::PassOutcome::Interception) { Big = TEXT("INTERCEPTED"); C = FColor(226, 75, 74); }
+		else if (R.outcome == fsim::PassOutcome::Sack) { Big = FString::Printf(TEXT("SACK  %+.0f YARDS"), float(R.yards)); C = FColor(226, 75, 74); }
+		else if (R.dropped) { Big = TEXT("DROPPED"); C = FColor(239, 159, 39); }
+		else if (R.broken_up) { Big = TEXT("BROKEN UP"); C = FColor(239, 159, 39); }
+		else if (R.thrown_away) { Big = TEXT("THROWN AWAY"); C = FColor(200, 200, 200); }
+		else { Big = TEXT("INCOMPLETE"); C = FColor(200, 200, 200); }
+		if (R.holding) Big += TEXT("   (FLAG: HOLDING)");
+		GEngine->AddOnScreenDebugMessage(15, 0.f, C, Big, true, FVector2D(3.f, 3.f));
+	}
 	if (ScriptThrowTo >= 0)
 	{
 		const FColor C = bScriptLob ? FColor(80, 200, 255) : (bScriptTouch ? FColor(120, 230, 120) : FColor(255, 210, 60));

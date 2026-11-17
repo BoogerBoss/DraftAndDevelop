@@ -54,7 +54,7 @@ struct ContactStats {
 class ContactSystem {
 public:
     ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
-                  const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x);
+                  const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks = 0);
 
     // The carrier's input this tick. `human` drives him (stick + move buttons: A juke, B spin,
     // X stiff-arm, Y truck, RB dive); otherwise he runs `ai_stick` and picks moves himself.
@@ -103,6 +103,8 @@ private:
     int move_side_ = 1;
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
+    int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped
+    int secure_ticks_ = 0; // just caught it: tucking the ball, not yet at full drive
     bool first_input_ = true;
     std::uint16_t prev_buttons_ = 0;
     std::array<Vec2, 32> trail_{};

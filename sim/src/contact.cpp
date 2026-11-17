@@ -30,7 +30,8 @@ MoveTimingC timing(CarrierMove m)
     return {0, 0, 0};
 }
 
-constexpr Scalar kAttemptMargin = Scalar(0.55); // reach beyond touching
+constexpr Scalar kAttemptMargin = Scalar(0.9); // reach beyond touching: arms out, a lunge or a dive
+constexpr Scalar kCloseMargin = Scalar(0.45);  // inside this it's a square-up tackle, beyond it a lunge
 
 } // namespace
 
@@ -48,8 +49,8 @@ const char* to_string(CarrierMove m)
 }
 
 ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
-                             const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x)
-    : w_(w), carrier_(carrier), cr_(carrier_ratings), goal_x_(goal_x)
+                             const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks)
+    : w_(w), carrier_(carrier), cr_(carrier_ratings), goal_x_(goal_x), secure_ticks_(secure_ticks)
 {
     for (const auto& [id, r] : tacklers) {
         Tackler t;
@@ -59,6 +60,7 @@ ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& car
         tacklers_.push_back(t);
     }
     trail_.fill(w_.body(carrier_).pos);
+    w_.set_speed_scale(carrier_, Scalar(0.95)); // ball in his arm costs a step
 }
 
 int ContactSystem::wrapped_by() const
@@ -187,6 +189,11 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     } else if (move_cooldown_ > 0) {
         --move_cooldown_;
     }
+    // Just caught it: the ball gets tucked before he's back to full drive.
+    if (secure_ticks_ > 0) {
+        --secure_ticks_;
+        drive *= Scalar(0.5);
+    }
     // Each tackler wrapped around his legs makes him easier to put down.
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
     w_.set_modifiers(carrier_, drive, pad, base, traction);
@@ -242,7 +249,7 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
         const Scalar dist = length(c.pos - d.pos);
         // Only when he's heading right at you; if he's crossing your face, keep attacking the angle.
         const bool coming_at = length(c.vel) > 1 && dot(normalized_or(c.vel, {1, 0}), normalized_or(d.pos - c.pos, {1, 0})) > Scalar(0.75);
-        if (t.breaks_down && coming_at && dist < 5) stick *= clamp(Scalar(0.4) + Scalar(0.12) * (dist - 1), Scalar(0.4), Scalar(1));
+        if (t.breaks_down && coming_at && dist < Scalar(3.5)) stick *= clamp(Scalar(0.6) + Scalar(0.12) * (dist - 1), Scalar(0.6), Scalar(1));
         out.push_back({t.id, Input::from_stick(stick, kButtonSprint)});
     }
 }
@@ -264,12 +271,15 @@ void ContactSystem::attempt(Tackler& t)
 
     ++stats_.attempts;
 
-    Scalar p_miss = Scalar(0.45) * E - Scalar(0.32) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    Scalar p_miss = Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
     if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1);
     if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
+    // A lunge from the edge of his reach misses more than a square-up tackle.
+    const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
+    if (reach_used > 0) p_miss += Scalar(0.3) * reach_used;
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
@@ -392,6 +402,13 @@ void ContactSystem::after_step()
         if (stats_.fumbled) return;
     }
 
+    // Forward progress: wrapped up and stopped in a pile for half a second, he's down.
+    if (wrapped_by() > 0 && length(c.vel) < 1) {
+        if (++stall_ticks_ >= kTicksPerSecond / 2) w_.knock_down(carrier_);
+    } else {
+        stall_ticks_ = 0;
+    }
+
     // The dive: lay out, then he's down where he lands.
     if (dive_ticks_ > 0 && --dive_ticks_ == 0) w_.knock_down(carrier_);
 
@@ -414,7 +431,7 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add(t.hit_dir);
     }
     h.add_u8(static_cast<std::uint8_t>(move_));
-    for (int v : {move_tick_, move_side_, move_cooldown_, dive_ticks_, trail_pos_}) h.add_u32(static_cast<std::uint32_t>(v));
+    for (int v : {move_tick_, move_side_, move_cooldown_, dive_ticks_, stall_ticks_, secure_ticks_, trail_pos_}) h.add_u32(static_cast<std::uint32_t>(v));
     h.add_u8(first_input_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     for (Vec2 p : trail_) h.add(p);

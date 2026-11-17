@@ -10,6 +10,7 @@ add_library(footballsim
     src/version.cpp
     src/ball.cpp
     src/contact.cpp
+    src/coverage.cpp
     src/drill.cpp
     src/passplay.cpp
     src/tackledrill.cpp
@@ -49,6 +50,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_balance.cpp
         tests/test_drill.cpp
         tests/test_passplay.cpp
+        tests/test_coverage.cpp
         tests/test_contact.cpp
         tests/test_determinism.cpp
     )

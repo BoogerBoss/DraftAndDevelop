@@ -58,12 +58,13 @@ public:
 
     // Technique modifiers that last until changed (see Body::drive_scale etc.).
     void set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scalar base_scale, Scalar traction_scale = 1);
+    void set_speed_scale(BodyId id, Scalar s);
     // An outside force (a punch, a shove) acting on a body during the next step only. The body
     // braces against it like any other external force, and it counts toward balance.
     void apply_force(BodyId id, Vec2 force);
     // An instant change of momentum (a grab, a collision the sim resolves itself): velocity
     // changes now, and the shock counts against the body's balance on the next step.
-    void apply_impulse(BodyId id, Vec2 impulse);
+    void apply_impulse(BodyId id, Vec2 impulse, bool shock = true);
     // Change a link's spring (inside vs outside hands, a swim weakening the grip, a long arm).
     bool set_link_params(LinkId id, const LinkParams& params);
     // Id of the link joining a and b, or kNoLink.

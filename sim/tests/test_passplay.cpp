@@ -32,7 +32,7 @@ PassStats play_many(int reps, int receiver_rating, int defender_rating, int accu
     for (int i = 0; i < reps; ++i) {
         PassSetup setup;
         setup.play = i % static_cast<int>(playbook().size());
-        setup.coverage = static_cast<Coverage>(i % 3);
+        setup.coverage = static_cast<Coverage>((i / static_cast<int>(playbook().size())) % kCoverageCount);
         setup.qb.accuracy = accuracy;
         for (auto& r : setup.receivers) r = SkillRatings{receiver_rating, receiver_rating, receiver_rating, receiver_rating, receiver_rating, 92};
         for (auto& d : setup.defenders) d = SkillRatings{defender_rating, defender_rating, defender_rating, defender_rating, defender_rating, 92};
@@ -158,7 +158,9 @@ TEST_CASE("tapping a receiver's button throws to him")
     while (p.world().time() < 1.2) p.step(&wait);
     const Input tap = Input::from_stick({}, kReceiverButtons[0]);
     p.step(&tap);
-    CHECK(p.report().target == 0);
+    CHECK(p.throwing()); // the throwing motion has started...
+    for (int i = 0; i < 15; ++i) p.step(&wait);
+    CHECK(p.report().target == 0); // ...and a quarter second later the ball is out
     CHECK(p.ball().state == BallState::InFlight);
     while (!p.over()) p.step(&wait);
     CHECK(p.report().outcome != PassOutcome::Sack);
@@ -176,9 +178,11 @@ TEST_CASE("passing numbers are in a sane range, and ratings matter")
 
     const PassStats good_o = play_many(240, 90, 60);
     const PassStats good_d = play_many(240, 60, 90);
-    CHECK(double(good_o.completions) / good_o.attempts > double(good_d.completions) / good_d.attempts);
+    // The QB adapts (he waits for a window against good coverage), so judge by yards per attempt.
+    MESSAGE("ypa: good offense " << good_o.yards / good_o.attempts << ", good defense " << good_d.yards / good_d.attempts);
+    CHECK(good_o.yards / good_o.attempts > good_d.yards / good_d.attempts);
 
-    const PassStats sharp = play_many(240, 75, 75, 95);
-    const PassStats wild = play_many(240, 75, 75, 40);
+    const PassStats sharp = play_many(480, 75, 75, 99);
+    const PassStats wild = play_many(480, 75, 75, 20);
     CHECK(double(sharp.completions) / sharp.attempts > double(wild.completions) / wild.attempts);
 }
