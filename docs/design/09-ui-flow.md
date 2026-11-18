@@ -220,7 +220,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
   days, delegate filling the bottom of the roster for a week, then you're back in charge). Applies everywhere, not
   only free agency; the to-do list shows the delegation and when it ends.
 
-## Segment 5: deep tasks (in progress, 2026-11-17)
+## Segment 5: deep tasks (agreed 2026-11-18)
 
 ### 5a. Contract negotiation (agreed 2026-11-17)
 Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the free-agency board.
