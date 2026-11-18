@@ -70,6 +70,11 @@ Date and phase · **next-stop box** (below; it also shows the next deadline when
   - **Fast-forward** — sims straight there; staff make every decision. Confirmation: "Are you sure? Decisions will
     be made without you", with a **"don't ask again"** checkbox. The confirmation lists what lies between (days,
     games, decisions by type).
+- **Major events are hard stops** (Rob 2026-11-18): the draft, free-agency opening, trade deadline day, the UDFA
+  scramble, cut-down, Black Monday and the playoffs. **Continue always stops at them, whatever the settings**; the
+  only ways past are **Fast-forward** (its confirmation lists the major events you'll skip) or **delegating that
+  event itself** beforehand. The next-stop box labels them ("Next stop: Draft (major event)"). **Continue ignores
+  clicks for about half a second after any stop**, so a double-click can't skip one.
 - **Stop** is available at any time during any sim (Continue, Fast-forward, simming a week) and returns control at
   the next safe point.
 
@@ -686,7 +691,7 @@ Rules every screen follows, so the same job always looks and works the same.
   shortlist and the **alerts list** (every bell and "remind me" date). Free agency, trades and the draft keep the
   shortlist selector. Coach shortlists stay with hiring (Team → Staff).
 - _Open (answers pending): how players open on live screens (drawer vs page), the right rail vs the slide-out
-  section navigation, one confidence mark, Continue safety._
+  section navigation, one confidence mark._
 
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
