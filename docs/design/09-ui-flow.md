@@ -384,12 +384,12 @@ his interest** (facilities, coaches, scheme fit, team mood, reputation), shown a
 of the roster within a budget and priorities).
 
 ### 5g. Scouting (agreed 2026-11-18)
-**Auto-scouting** ("trustworthy", roster scoping #13): if you never touch assignments, the **director of scouting**
-assigns the scouts sensibly (likely top of the class, your needs, your shortlists, each scout on his strengths).
+**Auto-scouting** ("trustworthy", roster scoping #13): if you never touch assignments, the **director of player
+personnel** assigns the scouts sensibly (likely top of the class, your needs, your shortlists, each scout on his strengths).
 Trustworthy means sensible choices, not accurate reports: accuracy still follows your staff's ratings.
 
-**One director of scouting** writes both the college board and the pro report (Rob 2026-11-18; replaces a separate
-head pro scout as the report's author). The Scouting section has two top tabs, **College** and **Pro**; each uses
+**One director of player personnel** (the existing role all scouts report to) writes both the college board and
+the pro report (Rob 2026-11-18; replaces a separate head pro scout as the report's author). The Scouting section has two top tabs, **College** and **Pro**; each uses
 only the scouts hired into that role.
 
 #### College tab
@@ -414,12 +414,13 @@ Sub-tabs: **This year's draft** · **Next year's draft** · **Assignments** · *
   decides"** (default).
   Each scout's strengths shown; his organisation rating sets how many players he covers a week. **Film only** (no
   live trips); the deep dives are combine interviews and visits.
-- **Combine** (a live event week): **only the top 250 prospects are invited** (Rob 2026-11-18; the real combine
-  invites about 320–330). Results stream in, a risers / fallers board updates. **45 formal interviews per team**
+- **Combine** (a live event week): **the top 300 prospects are invited** (Rob 2026-11-18; close to the real combine's
+  about 320–330). Results stream in, a risers / fallers board updates. **45 formal interviews per team**
   (the real limit since 2020, down from 60); informal chats aren't modelled. Pro days on the calendar; choose which
   to attend; non-invitees are measured only there.
-- **Visits:** between the combine and the draft, **30 visits per team** (the real "top 30" limit): interview and
-  medical, no workouts (the real rule, as far as checked). Visits are the main deep dive on character and medicals.
+- **Visits:** between the combine and the draft, **30 visits per team** (the real "top 30" limit): interview,
+  medical and drills. **A visit gives a lump gain in % scouted for that player** (one figure, to tune; Rob
+  2026-11-18), on top of the personality and medical detail. Visits are the main deep dive before the draft.
 - **Hindsight:** after each season, each scout's hits and misses and his track record.
 
 #### Pro tab
