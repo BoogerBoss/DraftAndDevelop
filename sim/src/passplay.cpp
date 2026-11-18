@@ -71,7 +71,10 @@ constexpr Scalar kDefIntBase = Scalar(0.015);
 constexpr Scalar kDefIntBs = Scalar(0.08);
 constexpr Scalar kDefPbuBase = Scalar(0.08);
 constexpr Scalar kDefPbuBs = Scalar(0.18);
-constexpr Scalar kCatchSlow = Scalar(0.55); // the catch costs this share of his velocity (T: 0.4 left 5.5 yards after the catch, NFL ~5.1)
+// The catch costs this share of his velocity, from an easy catch to the hardest (Rob 2026-11-18; T: a
+// flat 0.4 left 5.5 yards after the catch, NFL ~5.1; a flat 0.55 gave 5.3).
+constexpr Scalar kCatchSlowEasy = Scalar(0.35);
+constexpr Scalar kCatchSlowHard = Scalar(0.95);
 constexpr Scalar kTipInt = Scalar(0.06); // a contested ball off the receiver's hands, picked by the nearest defender
 
 } // namespace
@@ -1365,8 +1368,21 @@ void PassPlay::resolve_ball()
                 - track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
             if (rng01() < p) {
                 report_.air_yards = b.pos.x / kMetresPerYard;
-                // The catch costs speed: hands up, ball tucked, then he gets going again.
-                w_.apply_impulse(ch.id, -b.vel * (kCatchSlow * b.params.mass), false);
+                // The catch costs speed by how hard it was (Rob 2026-11-18): an easy ball in stride
+                // costs little; reaching for it, adjusting to a ball off target, one thrown behind
+                // him or one fought for in traffic costs a lot. difficulty = 0.45 x (1 - placed) +
+                // 0.25 x (off target / 2 m) + 0.3 if it's behind him + 0.35 x contest, 0..1; he loses
+                // kCatchSlowEasy..kCatchSlowHard of his velocity.
+                {
+                    const Vec2 land{ball_target_.x, ball_target_.y};
+                    const Scalar off_t = min(Scalar(1), length(land - intended_) / 2);
+                    const bool behind = length(b.vel) > 1 && dot(normalized_or(b.vel, {1, 0}), land - b.pos) < Scalar(-0.3);
+                    const Scalar diff = clamp(Scalar(0.45) * (1 - placed) + Scalar(0.25) * off_t + (behind ? Scalar(0.3) : Scalar(0)) +
+                                                  Scalar(0.35) * min(Scalar(1), contest),
+                                              Scalar(0), Scalar(1));
+                    report_.catch_difficulty = diff;
+                    w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff) * b.params.mass), false);
+                }
                 start_carry(ch.id, setup_.receivers[ri]);
                 return;
             }

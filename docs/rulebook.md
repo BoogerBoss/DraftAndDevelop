@@ -901,8 +901,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   the catch point, 3 a contested catch not made, 4 a tipped ball.
 - **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x anticipation m of where
   his route takes him - on a deep ball (over 15 m) 2 + 1.5 x ball tracking - and within 8 m of him.
-- **The catch costs speed:** 55% of his velocity (T: at 40% yards after the catch were 5.5, NFL
-  ~5.1; now 5.3), and 0.3 s of half drive while he tucks it.
+- **The catch costs speed by how hard it was** (Rob 2026-11-18): difficulty = 0.45 x (1 - placed)
+  + 0.25 x (off target / 2 m, at most 1) + 0.3 if the ball is behind him (against his direction of
+  travel) + 0.35 x contest (at most 1), between 0 and 1; he loses 0.35 + 0.6 x difficulty of his
+  velocity (35% on an easy ball in stride, 95% on the hardest), then 0.3 s of half drive while he
+  tucks it. Mean difficulty 0.32; yards after the catch: easy catches (under 0.2) 5.8-6.3, hard
+  (0.6+) 2.9-3.4. (T: a flat 40% left 5.5 yards after the catch, NFL ~5.1; a flat 55% gave 5.3.)
 
 ## 16. Line play
 

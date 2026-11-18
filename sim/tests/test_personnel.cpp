@@ -358,3 +358,30 @@ TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement
     CHECK(elite.ints > poor.ints);
     CHECK(elite.touched > poor.touched);
 }
+
+TEST_CASE("a hard catch costs the receiver more speed than an easy one")
+{
+    // Rulebook section 15: the catch costs 35-95% of his velocity by how hard it was.
+    double easy_yac = 0, hard_yac = 0;
+    int easy = 0, hard = 0;
+    for (int k = 0; k < 30; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
+                PassSetup s = te_setup(-1, static_cast<Coverage>(c), 81000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);
+                s.play = pl;
+                const PassReport r = PassPlay(s).run();
+                if (r.outcome != PassOutcome::Complete || r.catch_difficulty < 0) continue;
+                CHECK(r.catch_difficulty <= 1);
+                if (r.catch_difficulty < Scalar(0.2)) {
+                    ++easy;
+                    easy_yac += r.yards - r.air_yards;
+                } else if (r.catch_difficulty >= Scalar(0.6)) {
+                    ++hard;
+                    hard_yac += r.yards - r.air_yards;
+                }
+            }
+        }
+    }
+    MESSAGE("yards after the catch: easy catches " << easy_yac / easy << " (" << easy << "), hard " << hard_yac / hard << " (" << hard << ")");
+    CHECK(easy_yac / easy > hard_yac / hard + 1);
+}
