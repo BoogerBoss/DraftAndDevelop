@@ -1,11 +1,11 @@
 # Topic 9 — UI flow (Design)
 
-_Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
+_Status: **all 7 segments agreed** (2026-11-18), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
 **Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks (done) · 6 Shared cards
-and pages (done) · 7 Settings.
+and pages (done) · 7 Settings (done).
 
 ## Principles (from the research)
 - **One dense PC layout first, controller support layered on top** (Rob, 2026-11-17). FM26 put a controller-style
@@ -655,7 +655,7 @@ The game's one reference (was "encyclopedia"; "almanac" stays the League section
 | **Ratings** | **Player ratings** (grouped as Topic 2) · **Staff ratings** (coaching, group sliders, scouting, medical, business): definition, what it affects, which positions or roles use it. The source of the Why? definitions |
 | **Systems** | No subtabs, a list down the left (about 10–15: development, morale, fog of war, chemistry, coach workload, owner standing…). Shows **the factors and which way each pushes, not formulas** (keeps some mystery; numbers stay free to tune) |
 
-## Segment 7: settings (in progress)
+## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
 
 ### 7a. The settings menu (agreed 2026-11-18)
@@ -663,16 +663,7 @@ Categories down the left, options on the right; each option has a one-line descr
 the Front Office Handbook; a search box and **Reset to default** per section. Three tabs:
 
 **1. League** (this save)
-- **Rules:** preset (Classic pro / Modern pro / Custom) and every rule group (Topic 1). **Lock** (Rob 2026-11-18):
-  - **Cap, contract and roster rules lock at the first transaction** (first signing, cut or trade), so changing
-    them can't break contracts or rosters.
-  - **On-field rules stay editable until the first regular-season game**, so a forgotten rule can be fixed after
-    seeing it in preseason instead of starting a new save.
-  - **Last-chance check:** before the first regular-season game, a one-time prompt "Rules lock at kickoff. Review
-    them?" linking to the rule settings.
-  - After the lock, rules change only through **competition committee votes**, or in **Commissioner mode** (Topic
-    8.15: the optional sandbox to edit players, teams and rules, control several teams, force moves), which gives
-    the save a permanent **Commissioner** badge.
+- **Rules:** preset (Classic pro / Modern pro / Custom) and every rule group (Topic 1). **Lock at setup.**
 - **Business layer: Off / Delegate / Full** (Rob 2026-11-18), **switchable any time**. Off = fixed budget, no
   business sim or screens; **Delegate** = the business staff (president of business operations / CFO) run it
   through the normal delegation system, you set priorities; Full = everything is yours.
@@ -681,7 +672,13 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
 - **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable), randomness.
 - **Events** (was "storyteller", Rob 2026-11-18): **event frequency** (off → rare → normal → frequent), **event
   style** (steady / calm / chaotic), **event pacing**, and the switch to turn off arrests.
-- _Open: whether difficulty, realism and events can change mid-save (there is no ironman mode now; see 7c)._
+- **Everything on the League tab locks at setup** (Rob 2026-11-18, replacing the earlier staged rule lock): rules,
+  difficulty, realism sliders and events are read-only once the save starts. Rules then change only through
+  **competition committee votes**. The one exception is the **business layer**, which stays switchable because it's
+  a delegation choice.
+- **Commissioner override:** turning on **Commissioner mode** (Topic 8.15: the optional sandbox to edit players,
+  teams and rules, control several teams, force moves) unlocks the League tab. A prompt warns first that **the save
+  gets a permanent Commissioner badge**.
 
 **2. Game** (this save, any time)
 - **Delegation defaults:** a link to **Team → Staff → Who handles what**, where they live (also reached from any
@@ -698,23 +695,22 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
   accessibility (shapes alongside colours, subtitles) · language (later).
 - **Units: yards and pounds** (Rob 2026-11-18); metric maybe much later.
 
-### 7b. New league setup (agreed 2026-11-18, start point open)
+### 7b. New league setup (agreed 2026-11-18)
 A short step-by-step setup; every step has defaults and a **Start with defaults** button.
 
 | Step | What you set |
 |---|---|
 | **1. You** | Your name as President of Football Operations. _Background traits / badges: nice to have later_ |
 | **2. League** | **League presets** (Rob 2026-11-18: Classic, plus your saved custom leagues) or Custom: size, alignment, season length, playoffs, preseason (Topic 1 #1–7); the generated team list, **rename any team** |
-| **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that they stay editable until they lock (7a) |
+| **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that **rules lock when the save starts** (7a) |
 | **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: nice to have later_ |
-| **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer |
+| **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer (all but the business layer lock when the save starts) · **Start point** (Rob 2026-11-18): **After the championship game** (a full offseason to rebuild: combine, tags, re-signings, free agency, draft) or **Start of preseason** (roll with the roster as it is and make tweaks) |
 | **6. Delegation** | Starting preset: **Hands-on / Balanced / President** (staff handle most, you approve big calls); fine-tune later in Who handles what |
 | **7. Summary** | Everything on one page with Edit links. On **Continue**, if anything was customised, a prompt to **save it as a preset** for future leagues |
 
-- **Start point, open:** Claude's pick is **right after the championship game** (combine, tags, re-signings, free
-  agency and draft ahead, time to learn the roster, can still fire staff). Alternatives: Black Monday (adds the
-  coaching cycle and a "you've just been hired" story, but breaks for playoff teams; maybe later for non-playoff
-  teams only) or the new league year in mid-March (skips tags, combine, re-signings, coaching cycle).
+- **Start point:** a choice in step 5 (above). Considered and not used: the new league year in mid-March (skips
+  tags, combine, re-signings). Black Monday for non-playoff teams only is a possible later option (adds the coaching
+  cycle and a "you've just been hired" story).
 
 ### 7c. Saves (Rob 2026-11-18)
 - **No week rewind.** The game **autosaves after every major event** by default (the end of each game, the end of
