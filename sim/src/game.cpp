@@ -353,6 +353,7 @@ PassSetup Game::setup_for_next()
             end_play(2, false);
             continue;
         }
+        if (presnap_foul()) continue;
         break;
     }
 
@@ -397,6 +398,8 @@ PassSetup Game::setup_for_next()
     s.yards_to_goal = static_cast<Scalar>(100 - state_.yardline);
     s.down = state_.down;
     s.to_go = dist;
+    s.fouls = r.penalties;
+    s.foul_rates = r.fouls;
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
 
     if (u01() < p_run) {
@@ -522,6 +525,7 @@ void Game::apply(const PassReport& rep)
     const Scalar elapsed = max(rep.end_time, Scalar(2));
     const int g = to_int(rep.yards);
     char buf[160];
+    if ((rep.off_foul != Foul::None || rep.def_foul != Foul::None) && live_foul(rep, elapsed)) return;
 
     // Turnovers first.
     if (rep.outcome == PassOutcome::Interception) {
@@ -638,6 +642,139 @@ void Game::apply(const PassReport& rep)
         note(name + " turnover on downs");
         turnover(d, 100 - state_.yardline);
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Penalties (rulebook 21).
+
+namespace {
+// How good a down-and-distance is for the offense, for accepting or declining a flag: a yard of
+// field position is a point, each down used costs 3, each yard to go 0.8, 4th down 20 more (a
+// punt is coming), a turnover on downs 80. Scores and turnovers are +-1000.
+Scalar situation_value(int down, int dist, int yardline)
+{
+    if (down > 4) return Scalar(yardline - 80);
+    return Scalar(yardline) - Scalar(3 * (down - 1)) - Scalar(0.8) * Scalar(dist) - (down == 4 ? Scalar(20) : Scalar(0));
+}
+
+// Half the distance to the goal: a penalty never takes more than half the way there.
+int half_distance(int yards, int to_goal) { return yards * 2 > to_goal ? to_goal / 2 : yards; }
+} // namespace
+
+void Game::enforce_offense(int team, Foul f, int yards)
+{
+    const int lost = half_distance(yards, state_.yardline);
+    state_.yardline -= lost;
+    state_.distance += lost;
+    TeamStats& st = stats_[std::size_t(team)];
+    ++st.penalties;
+    st.penalty_yards += lost;
+    ++st.fouls[static_cast<std::size_t>(f)];
+}
+
+void Game::enforce_defense(int team, Foul f, int to_yardline, bool first_down)
+{
+    const int gained = std::min(to_yardline, 99) - state_.yardline;
+    state_.yardline += gained;
+    TeamStats& st = stats_[std::size_t(team)];
+    ++st.penalties;
+    st.penalty_yards += gained;
+    ++st.fouls[static_cast<std::size_t>(f)];
+    if (first_down || gained >= state_.distance) {
+        TeamStats& off = stats_[std::size_t(1 - team)];
+        ++off.first_downs;
+        ++off.penalty_first_downs;
+        state_.down = 1;
+        state_.distance = std::min(setup_.rules.first_down_yards, 100 - state_.yardline);
+    } else {
+        state_.distance -= gained;
+    }
+}
+
+// Before the snap: a false start by the offense (the line's average proneness, worse on the road)
+// or the defence offside (its line's average proneness, worse against a hard count on 3rd or 4th
+// and 1-2). Dead ball: the down is replayed, nothing comes off the clock.
+bool Game::presnap_foul()
+{
+    const Rules& r = setup_.rules;
+    if (!r.penalties) return false;
+    const int o = state_.offense, d = 1 - o;
+    Scalar ol = 0, dl = 0;
+    for (const LinemanRatings& l : setup_.teams[std::size_t(o)].line) ol += foul_proneness(l.discipline) / 5;
+    for (const LinemanRatings& l : setup_.teams[std::size_t(d)].rush) dl += foul_proneness(l.discipline) / 4;
+    const Scalar p_fs = r.false_start_rate * ol * (o == 1 ? r.false_start_away : 2 - r.false_start_away);
+    const Scalar p_off = r.offside_rate * dl * (state_.down >= 3 && state_.distance <= 2 ? r.hard_count : Scalar(1));
+    const Scalar roll = u01();
+    if (roll < p_fs) {
+        note(setup_.teams[std::size_t(o)].name + " FLAG: false start, " + std::to_string(half_distance(r.false_start_yards, state_.yardline)) + " yards");
+        enforce_offense(o, Foul::FalseStart, r.false_start_yards);
+        return true;
+    }
+    if (roll < p_fs + p_off) {
+        const int gain = half_distance(r.offside_yards, 100 - state_.yardline);
+        note(setup_.teams[std::size_t(d)].name + " FLAG: offside, " + std::to_string(gain) + " yards");
+        enforce_defense(d, Foul::Offside, state_.yardline + gain, false);
+        return true;
+    }
+    return false;
+}
+
+// A flag on the play. Both sides fouled: offsetting, the down is replayed. Otherwise the offended
+// team takes the better of the play and the penalty (situation_value; the defence the worse for
+// the offense). Accepted: the play doesn't count (no stats, no down), the penalty is enforced.
+bool Game::live_foul(const PassReport& rep, Scalar elapsed)
+{
+    const Rules& r = setup_.rules;
+    const int o = state_.offense, d = 1 - o;
+    const std::string oname = setup_.teams[std::size_t(o)].name;
+    const std::string dname = setup_.teams[std::size_t(d)].name;
+    const bool stop = rep.outcome == PassOutcome::Incomplete;
+    if (rep.off_foul != Foul::None && rep.def_foul != Foul::None) {
+        note(oname + " play wiped out: offsetting fouls (" + to_string(rep.off_foul) + ", " + to_string(rep.def_foul) + "), replay the down");
+        end_play(elapsed, true);
+        return true;
+    }
+    // The play as it stands, for the offense.
+    const int g = to_int(rep.yards);
+    Scalar play_v;
+    if (rep.touchdown) play_v = 1000;
+    else if (rep.outcome == PassOutcome::Interception || (rep.fumbled && rep.defense_recovered) || state_.yardline + g <= 0) play_v = -1000;
+    else if (g >= state_.distance) play_v = situation_value(1, std::min(r.first_down_yards, 100 - state_.yardline - g), state_.yardline + g);
+    else play_v = situation_value(state_.down + 1, state_.distance - g, state_.yardline + g);
+
+    if (rep.def_foul != Foul::None) {
+        const Foul f = rep.def_foul;
+        int to = 0;
+        if (f == Foul::DefensivePI) to = std::min(99, state_.yardline + std::max(1, to_int(rep.def_foul_x)));
+        else to = state_.yardline + half_distance(r.defensive_holding_yards, 100 - state_.yardline);
+        const Scalar pen_v = situation_value(1, std::min(r.first_down_yards, 100 - to), to);
+        if (pen_v <= play_v) {
+            ++stats_[std::size_t(d)].declined;
+            note(dname + " flag (" + to_string(f) + ") declined");
+            return false;
+        }
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "%s FLAG: %s, %d yards, automatic first down (play nullified)", dname.c_str(), to_string(f), std::min(to, 99) - state_.yardline);
+        note(buf);
+        enforce_defense(d, f, to, true);
+        end_play(elapsed, stop);
+        return true;
+    }
+    const Foul f = rep.off_foul;
+    const int yards = f == Foul::OffensivePI ? r.opi_yards : r.holding_yards;
+    const int lost = half_distance(yards, state_.yardline);
+    const Scalar pen_v = situation_value(state_.down, state_.distance + lost, state_.yardline - lost);
+    if (pen_v >= play_v) {
+        ++stats_[std::size_t(o)].declined;
+        note(oname + " flag (" + to_string(f) + ") declined");
+        return false;
+    }
+    char buf[160];
+    std::snprintf(buf, sizeof buf, "%s FLAG: %s, %d yards, replay the down (play nullified)", oname.c_str(), to_string(f), lost);
+    note(buf);
+    enforce_offense(o, f, yards);
+    end_play(elapsed, stop);
+    return true;
 }
 
 // The clock after a play: the play's own time comes off; if the clock keeps running, so does the

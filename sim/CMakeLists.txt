@@ -68,6 +68,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_protect.cpp
         tests/test_a6.cpp
         tests/test_pocket.cpp
+        tests/test_penalties.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
     if(MSVC)

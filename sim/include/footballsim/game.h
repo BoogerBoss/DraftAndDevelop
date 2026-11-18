@@ -58,6 +58,19 @@ struct Rules {
     Scalar huddle_runoff = 38;
     Scalar hurry_runoff = 14;
     Scalar milk_runoff = 39;
+    // Penalties (docs/rulebook.md section 21). Yardage by the NFL rulebook; how often by the
+    // players' discipline (foul_proneness: 1 at 75). Defaults tuned to NFL 2024 accepted counts.
+    bool penalties = true;
+    int false_start_yards = 5;
+    int offside_yards = 5;                  // offside, encroachment, neutral zone infraction
+    int holding_yards = 10;                 // offensive holding, from the previous spot
+    int defensive_holding_yards = 5;        // defensive holding and illegal contact: + automatic first down
+    int opi_yards = 10;                     // offensive pass interference, from the previous spot
+    Scalar false_start_rate = Scalar(0.019); // per snap, at the line's average proneness 1
+    Scalar false_start_away = Scalar(1.15);  // crowd noise: the visitors' line (home x 0.85)
+    Scalar offside_rate = Scalar(0.0062);    // per snap, at the defensive line's average proneness 1
+    Scalar hard_count = Scalar(2.5);         // 3rd or 4th and 1-2: the hard count draws the defence offside
+    FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
@@ -108,6 +121,10 @@ struct TeamStats {
     int two_pt_att = 0, two_pt_made = 0, onside_att = 0, onside_rec = 0;
     int kick_returns = 0, kick_return_start_sum = 0, punt_net_sum = 0;
     std::array<int, 4> third_by_dist_att{}, third_by_dist_conv{};
+    // Penalties against this team (accepted), by type (Foul), their yards, and first downs the
+    // offense got from the other side's penalties (they count in first_downs too).
+    int penalties = 0, penalty_yards = 0, declined = 0, penalty_first_downs = 0;
+    std::array<int, kFoulCount> fouls{};
     Scalar possession_time = 0;
 };
 
@@ -163,6 +180,10 @@ public:
 
 private:
     bool fourth_down_kick();        // decided to punt or kick: resolved here
+    bool presnap_foul();            // a false start or offside before the snap: enforced here
+    bool live_foul(const PassReport& rep, Scalar elapsed); // a flag on the play: true if accepted (enforced)
+    void enforce_offense(int team, Foul f, int yards);           // yards back from the previous spot, replay the down
+    void enforce_defense(int team, Foul f, int to_yardline, bool first_down); // ball to the yard line, maybe a first down
     bool coach_errs(int team);      // a game-management error on this decision
     Scalar aggression(int team) const { return (Scalar(setup_.teams[std::size_t(team)].hc.aggression) - 50) / 50; }
     void try_after_touchdown();

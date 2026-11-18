@@ -105,6 +105,19 @@ const char* to_string(Coverage c)
     return "?";
 }
 
+const char* to_string(Foul f)
+{
+    static const char* names[] = {"none", "false start", "offside", "offensive holding", "defensive holding", "illegal contact",
+                                  "pass interference", "offensive pass interference"};
+    return names[static_cast<int>(f)];
+}
+
+Scalar foul_proneness(int discipline)
+{
+    const Scalar loose = clamp(Scalar(100 - discipline) / 25, 0, 4);
+    return std::pow(static_cast<double>(loose), 1.3);
+}
+
 const char* to_string(StuffCause c)
 {
     switch (c) {
@@ -660,14 +673,21 @@ void PassPlay::step(const Input* human)
     if (contact_) contact_->after_step();
     if (setup_.full_line && !line_released_) {
         for (std::size_t k = 0; k < pairs_.size(); ++k) {
-            if (pairs_[k]->after_step(w_.time()) == RushPair::Event::Hold) report_.holding = true;
+            if (pairs_[k]->after_step(w_.time()) == RushPair::Event::Hold) {
+                report_.holding = true;
+                if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding);
+            }
         }
         if (gap_scheme_) gap_contests();
         if (!is_run() && phase_ == PlayPhase::Dropback) pressure_after_step();
         for (auto& pk : pickups_) {
-            if (pk.pair->after_step(w_.time()) == RushPair::Event::Hold) report_.holding = true;
+            if (pk.pair->after_step(w_.time()) == RushPair::Event::Hold) {
+                report_.holding = true;
+                if (setup_.fouls && rng01() < setup_.foul_rates.pass_holding_called) flag_offense(Foul::OffensiveHolding);
+            }
         }
     }
+    if (setup_.fouls) check_fouls();
     if (phase_ == PlayPhase::BallInAir) {
         step_ball(ball_);
         resolve_ball();
@@ -1132,6 +1152,21 @@ void PassPlay::resolve_ball()
             }
             const bool contested = contest > 0;
             report_.contested = report_.contested || contested;
+            // Pass interference (rulebook 21): a defender within 1 m of the target as the ball gets
+            // there. He may have played through the receiver (DPI if it falls incomplete), or the
+            // receiver pushed off him or the throw followed a rub (OPI).
+            const bool tangled = setup_.fouls && static_cast<int>(ri) == report_.target && closest_k < 7 && closest < Scalar(1.0);
+            bool dpi_roll = false;
+            if (tangled) {
+                const Scalar opi = setup_.foul_rates.opi * foul_proneness(setup_.receivers[ri].discipline) + (report_.picks > 0 ? setup_.foul_rates.opi_rub : 0);
+                if (rng01() < opi) flag_offense(Foul::OffensivePI);
+                dpi_roll = rng01() < setup_.foul_rates.dpi * foul_proneness(setup_.defenders[closest_k].discipline);
+            }
+            auto flag_dpi = [&]() {
+                if (!dpi_roll) return;
+                flag_defense(Foul::DefensivePI);
+                report_.def_foul_x = max(Scalar(1), ball_target_.x / kMetresPerYard);
+            };
             if (closest_k < 7) {
                 const Scalar weight = (2 - closest) / 2;
                 const Scalar bs = unit(setup_.defenders[closest_k].ball_skills);
@@ -1144,6 +1179,7 @@ void PassPlay::resolve_ball()
                 }
                 if (roll < p_int + p_pbu) {
                     report_.broken_up = true;
+                    flag_dpi();
                     end(PassOutcome::Incomplete);
                     return;
                 }
@@ -1168,6 +1204,7 @@ void PassPlay::resolve_ball()
             const Scalar off = length(Vec2{ball_target_.x, ball_target_.y} - intended_);
             if (contested) report_.broken_up = true;
             else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
+            if (contested) flag_dpi();
             else report_.difficult = true;
             end(PassOutcome::Incomplete);
             return;
@@ -1564,6 +1601,55 @@ Vec2 PassPlay::run_direction()
         dir += perp(base) * (side * (Scalar(1.0) - abs(lateral)) * Scalar(0.8));
     }
     return normalized_or(dir, base) * throttle;
+}
+
+// Live-ball fouls (rulebook 21), checked every tick of a game play:
+//  - run holding: a run blocker whose man just beat him grabs him (chance run_holding x his
+//    proneness); the defender is held another 0.3 s;
+//  - holding / illegal contact downfield: once a receiver is past 5 yd while the QB is still in the
+//    pocket and the ball not out, the defender who was on him (within 1 m) and gets beaten (more than
+//    1.8 m off him) grabs him with chance coverage_holding x proneness; the receiver loses speed.
+void PassPlay::check_fouls()
+{
+    const FoulRates& fr = setup_.foul_rates;
+    const int tick = static_cast<int>(w_.tick());
+    if (is_run() && setup_.full_line && !line_released_) {
+        for (std::size_t k = 0; k < pairs_.size() && k < 4; ++k) {
+            RushPair& p = *pairs_[k];
+            if (run_hold_checked_[k] || p.inactive() || !p.run_beaten()) continue;
+            run_hold_checked_[k] = true;
+            if (!p.engaged()) continue;
+            const LinemanRatings& br = setup_.line[std::size_t(pair_ol_[k])];
+            if (rng01() < fr.run_holding * foul_proneness(br.discipline)) {
+                flag_offense(Foul::OffensiveHolding);
+                report_.holding = true;
+                p.decide_run(tick + 18);
+            }
+        }
+    }
+    if (is_run() || phase_ != PlayPhase::Dropback || report_.escaped || carrier_ == qb_) return;
+    for (int i = 0; i < 5; ++i) {
+        const std::size_t u = std::size_t(i);
+        if (cov_checked_[u]) continue;
+        const Body& r = w_.body(receivers_[u]);
+        if (r.pos.x < yards(5)) continue;
+        if (cov_close_[u] < 0) {
+            for (int k = 0; k < 7; ++k) {
+                if (length(w_.body(defenders_[std::size_t(k)]).pos - r.pos) < Scalar(1.0)) {
+                    cov_close_[u] = k;
+                    break;
+                }
+            }
+            continue;
+        }
+        const std::size_t k = std::size_t(cov_close_[u]);
+        if (length(w_.body(defenders_[k]).pos - r.pos) < Scalar(1.8)) continue;
+        cov_checked_[u] = true;
+        if (rng01() < fr.coverage_holding * foul_proneness(setup_.defenders[k].discipline)) {
+            flag_defense(rng01() < fr.illegal_contact_share ? Foul::IllegalContact : Foul::DefensiveHolding);
+            w_.apply_impulse(receivers_[u], -r.vel * (Scalar(0.35) * r.params.mass), false);
+        }
+    }
 }
 
 void PassPlay::after_step()
@@ -2121,6 +2207,8 @@ std::uint64_t PassPlay::hash() const
         h.add_u32(static_cast<std::uint32_t>(m.pick_until));
     }
     h.add_u32(static_cast<std::uint32_t>(report_.picks));
+    h.add_u32(static_cast<std::uint32_t>(report_.off_foul));
+    h.add_u32(static_cast<std::uint32_t>(report_.def_foul));
     return h.value();
 }
 

@@ -678,6 +678,7 @@ int run_games(int games, bool show_log)
            third_a = 0, third_c = 0, punts = 0, fga = 0, fgm = 0, td = 0, top = 0, drives = 0, ot = 0, ties = 0, total_plays = 0;
     double f_faced = 0, f_go = 0, f1 = 0, f1_go = 0, f1o = 0, f1o_go = 0, two_a = 0, two_m = 0, kr = 0, kr_start = 0, punt_net = 0, onside_a = 0, onside_r = 0;
     double td_bd_a[4] = {}, td_bd_c[4] = {};
+    double pen = 0, pen_yds = 0, pen_dec = 0, pen_fd = 0, by_foul[kFoulCount] = {};
     for (int g = 0; g < games; ++g) {
         GameSetup s;
         s.teams[0].name = "Home";
@@ -727,6 +728,11 @@ int run_games(int games, bool show_log)
             punt_net += st.punt_net_sum;
             onside_a += st.onside_att;
             onside_r += st.onside_rec;
+            pen += st.penalties;
+            pen_yds += st.penalty_yards;
+            pen_dec += st.declined;
+            pen_fd += st.penalty_first_downs;
+            for (int f = 0; f < kFoulCount; ++f) by_foul[f] += st.fouls[std::size_t(f)];
             for (int b = 0; b < 4; ++b) {
                 td_bd_a[b] += st.third_by_dist_att[std::size_t(b)];
                 td_bd_c[b] += st.third_by_dist_conv[std::size_t(b)];
@@ -753,6 +759,12 @@ int run_games(int games, bool show_log)
     std::printf("field goals     %4.2f / %4.2f att, %4.1f%% %s (84-88%%)\n", fgm / n, fga / n, fga ? 100 * fgm / fga : 0, ok(fga ? 100 * fgm / fga : 0, 84, 88));
     std::printf("touchdowns      %6.2f   %s (2.3-2.8)\n", td / n, ok(td / n, 2.3, 2.8));
     std::printf("possession      %5.1f min (both teams together should be about 60)\n", top / n / 60);
+    // NFL 2024 accepted, per team-game (nflpenalties.com): these seven types 4.1 of 6.4 in all.
+    std::printf("penalties       %6.2f   %s (4.1 of the kinds built; NFL all kinds 6.4)  %.1f yards, %.2f declined, %.2f first downs by penalty\n",
+                pen / n, ok(pen / n, 3.7, 4.5), pen_yds / n, pen_dec / n, pen_fd / n);
+    const double nfl_foul[kFoulCount] = {0, 1.24, 0.52, 1.24, 0.32, 0.10, 0.55, 0.13};
+    std::printf("  by type (NFL): ");
+    for (int f = 1; f < kFoulCount; ++f) std::printf("%s %.2f (%.2f)%s", to_string(static_cast<Foul>(f)), by_foul[f] / n, nfl_foul[f], f + 1 < kFoulCount ? ", " : "\n");
     std::printf("overtime %4.1f%% of games, ties %4.1f%%\n", 100.0 * ot / games, 100.0 * ties / games);
 
     // Situational football (docs/research/football-philosophy 07 and 08).

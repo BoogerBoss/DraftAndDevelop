@@ -469,8 +469,8 @@ void RushPair::engage()
             goto hands;
         }
         {
-        Scalar p_pen = clamp((cutoff_ ? Scalar(0.16) : Scalar(0.22)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
-        Scalar p_shed = clamp((cutoff_ ? Scalar(0.25) : Scalar(0.20)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        Scalar p_pen = clamp((cutoff_ ? Scalar(0.16) : Scalar(0.26)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
+        Scalar p_shed = clamp((cutoff_ ? Scalar(0.25) : Scalar(0.16)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
         if (custom_roll_) {
             p_pen = clamp(roll_pen_ + roll_pen_e_ * edge, Scalar(0.02), Scalar(0.5));
             p_shed = clamp(roll_shed_ + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));

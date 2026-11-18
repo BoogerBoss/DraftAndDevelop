@@ -38,6 +38,7 @@ struct SkillRatings {
     int man_coverage = 75;
     int press = 75;
     int release = 75; // receivers: getting off the line against a press jam
+    int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
 };
 
 struct QbRatings {
@@ -183,6 +184,25 @@ enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interc
 
 // Logging (docs/research/football-philosophy/11 10.3, 12, 13): why a run was stuffed, why the QB
 // threw when he did, and where pressure came from.
+// Fouls (docs/rulebook.md section 21). Pre-snap fouls (false start, offside) are the game's; the
+// play reports the live-ball ones it saw.
+enum class Foul : std::uint8_t { None, FalseStart, Offside, OffensiveHolding, DefensiveHolding, IllegalContact, DefensivePI, OffensivePI };
+constexpr int kFoulCount = 8;
+const char* to_string(Foul f);
+
+// How often players foul during a play, at discipline 75 (a rating's proneness is
+// ((1 - discipline) / 0.25)^1.3: 1 at 75, about 0.3 at 90, 2.5 at 50). Tuned to NFL 2024 counts.
+struct FoulRates {
+    Scalar pass_holding_called = Scalar(0.5); // a pass blocker's grab (RushPair: 0.12 x (1 - discipline)^1.3 at a tear-free) gets flagged
+    Scalar run_holding = Scalar(0.026);      // a run blocker beaten by his man grabs him (and is flagged)
+    Scalar coverage_holding = Scalar(0.042); // a defender beaten downfield (past 5 yd) grabs: holding or illegal contact
+    Scalar illegal_contact_share = Scalar(0.25);
+    Scalar dpi = Scalar(0.135);              // a defender within 1 m of the target at the ball, the pass not caught
+    Scalar opi = Scalar(0.02);               // the target with a defender within 1 m at the ball
+    Scalar opi_rub = Scalar(0.06);           // a pass thrown after a rub picked a man defender
+};
+Scalar foul_proneness(int discipline);
+
 enum class StuffCause : std::uint8_t { None, PenetrationPlayside, PenetrationBackside, Unblocked, EdgeSpill, LinebackerFill, BackError };
 enum class ThrowReason : std::uint8_t { None, Read, Hot, Pressure, Clock, Checkdown };
 enum class PressureSource : std::uint8_t { None, LineWin, UnblockedBlitz, BlitzBeatPickup };
@@ -216,6 +236,9 @@ struct PassReport {
     Scalar contact_yards = -1;     // runs: yards gained before first contact
     Scalar pressure_time = -1;
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
+    Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
+    Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
+    Scalar def_foul_x = 0;         // DPI: the spot, yards past the line of scrimmage
     int rushers = 0;               // pass rushers: four, or more on a blitz
     bool unblocked = false;        // a blitzer came through untouched (nobody picked him up)
     int picks = 0;                 // man defenders knocked off their man by traffic (rubs)
@@ -271,6 +294,8 @@ struct PassSetup {
     bool creeper = false;          // Cover 3 / 3 Match only: the Mike rushes the B gap, the end on his side drops
     int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
     int to_go = 0;
+    bool fouls = false;            // officials on the field: players can foul (games; off in drills and tuners)
+    FoulRates foul_rates;
 
     // 11-on-11 (stage 3): a five-man line (LT LG C RG RT) against a four-man rush (DE DT DT DE).
     // The pass clock is then only a safety net; the rush decides how long the QB has.
@@ -427,6 +452,9 @@ private:
     void release();
     void resolve_ball();
     void after_step();
+    void check_fouls();             // live-ball fouls this tick (holding downfield, run holding)
+    void flag_offense(Foul f) { if (report_.off_foul == Foul::None) report_.off_foul = f; }
+    void flag_defense(Foul f) { if (report_.def_foul == Foul::None) report_.def_foul = f; }
     void end(PassOutcome o);
     Scalar separation_of(int i) const;
     Scalar window_of(int i) const;
@@ -521,6 +549,9 @@ private:
     std::array<Scalar, 5> hole_misread_{}; // his misjudgement of each lane's room this play (m)
     std::array<int, 7> walled_until_{};  // runs: back-seven defender held up by a block until this tick (0 = free)
     std::array<bool, 7> walled_rolled_{};
+    std::array<bool, 4> run_hold_checked_{}; // runs: this pair's beaten blocker has had his chance to grab
+    std::array<int, 5> cov_close_{-1, -1, -1, -1, -1}; // the defender who was on each receiver downfield (-1 none)
+    std::array<bool, 5> cov_checked_{};     // ... and has had his chance to grab him once beaten
     std::array<int, 7> run_seen_{};      // runs: tick each back-seven defender recognises the run (until then he plays pass)
     std::array<Scalar, 7> gap_y_{};      // runs: the gap a defender fits (m across), or a sentinel if none
     // Run fits (docs/research/football-philosophy/11 4.2-4.5): each back-seven defender's job against

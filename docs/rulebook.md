@@ -836,7 +836,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     length off. Reads moves after his anticipation lag and counters them, with success by technique.
   - **Punches:** a random punch while nothing is happening, 1.2% per tick.
 - **Holding:** when a rusher tears free, the beaten blocker grabs him with chance
-  0.12 x (1 - discipline)^1.3.
+  0.12 x (1 - discipline)^1.3. In a game the officials flag half of these grabs (section 21).
 - **At the throw:** all blocks let go; rushers chase the landing spot.
 - **Run blocking (zone):**
   - **Fit:** until the back is through the line, each blocker works to the side of his man that
@@ -846,12 +846,13 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
     | Outcome | Chance | When he's free |
     |---|---|---|
-    | Penetration (in the backfield before the handoff) | 0.22 + 0.5 x edge, between 2% and 45% | 0.1-0.3 s after the hands lock |
-    | Late shed | 0.2 + 0.5 x edge, between 2% and 50% | 0.4-1.2 s after |
+    | Penetration (in the backfield before the handoff) | 0.26 + 0.5 x edge, between 2% and 45% | 0.1-0.3 s after the hands lock |
+    | Late shed | 0.16 + 0.5 x edge, between 2% and 50% | 0.4-1.2 s after |
     | Held | the rest | never |
 
-    At even ratings that's about 22% / 20% / 58%, near the NFL's ~30% run-stop win rate for
-    defensive linemen.
+    At even ratings that's about 26% / 16% / 58%, near the NFL's ~30% run-stop win rate for
+    defensive linemen (T: 22% / 20% stuffed 13.9% of runs on the call mix, research 15-20; the same
+    wins with more of them in the backfield stuff 15.0%).
   - **The beaten blocker lets go:** 0.2 s after his man gets off (T), the blocker stops fitting on
     him, so his body no longer walls him off. Before this a winner stayed stuck behind the man he
     beat: no lineman ever got into the backfield on inside zone, and inside zone was stuffed 3%.
@@ -1174,12 +1175,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
     the new concepts (stick, snag, spacing, flood, levels, mills, drive, shallow, Y-option, switch),
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
-  - Third downs still convert about 45% (NFL 37-41%): 3rd-and-3-to-6 is 36% of third downs (NFL 27)
-    and 3rd-and-11+ only 14% (NFL 20). By distance the rates are near the NFL's; the mix is short.
-    The game has no penalties yet (NFL: about 3 offensive penalties per team per game push 1st and
-    2nd downs into long yardage, and defensive ones give about 1.5 first downs).
-  - Runs (run tuner, call mix): 4.4 yards per carry, 13.9% stuffed, 10.3% of carries 10+ (NFL 9-13).
-    Inside zone is stuffed 8% (research 15-17). In full games runs make 4.0 a carry (4.1 between
+  - Third downs convert 41.7% (NFL 37-41%; 45% before penalties). 3rd-and-11+ is now 21% of third
+    downs (NFL 20; was 14). Still high: 3rd-and-3-to-6 is 33% of third downs (NFL 27) and converts 54%
+    (NFL 47); 3rd-and-1-2 converts 69% (NFL 63) - no short-yardage fronts or personnel yet.
+  - Runs (run tuner, call mix): 4.3 yards per carry, 15.0% stuffed, 10.0% of carries 10+ (NFL 9-13).
+    Inside zone is stuffed 10% (research 15-17). In full games runs make 3.9 a carry (4.1 between
     the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.4 a carry
     (research ~3.7): five blockers against six in the box with no tight end, so the blitzer or the
     Mike manned on the back is always free. 2-Man runs make 5.3 (27% of them 10+), its open bubble.
@@ -1195,5 +1195,42 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
-  - Penalties beyond offensive holding.
+  - Penalties beyond section 21's seven (delay of game, illegal formation and motion, roughing,
+    unnecessary roughness, face mask, kick fouls), the 10-second runoff, declining to keep the
+    clock running, and fouls by the defence after the ball is caught. Officials' errors.
+  - Contact rules 11b beyond the flags: the continuous jam inside 5 yards (receiver in front,
+    release when level) - today one jam at the line - and illegal contact once the QB leaves the
+    pocket is not called at all (the restriction just ends).
   - Live kicking plays (kickoffs, punts and field goals are rolls).
+
+## 21. Penalties
+
+Fouls come from the players (discipline: a hidden rating, 75 average, linemen's and skill
+players'), the game enforces them (yardage in `Rules`, game.h), and the offended team chooses.
+**Proneness** = ((100 - discipline) / 25)^1.3: 1 at 75, 0.3 at 90, 2.5 at 50. Counts are tuned to
+the NFL's 2024 accepted penalties per team-game (R: nflpenalties.com, all-penalties 2024; these
+seven kinds are 4.1 of the 6.4 a team is flagged for).
+
+| Foul | When | Enforcement | Chance (proneness 1) | NFL / sim per team-game |
+|---|---|---|---|---|
+| False start | before the snap | 5 yd back, replay the down | 1.9% of snaps x the line's average proneness; the visitors x1.15, home x0.85 | 1.24 / 1.28 |
+| Offside (offside, encroachment, neutral zone) | before the snap | 5 yd up; a first down only if it gains the distance | 0.62% of snaps x the defensive line's average proneness; x2.5 on 3rd or 4th and 1-2 (the hard count) | 0.52 / 0.57 |
+| Offensive holding, pass | a pass blocker grabs a rusher who tore free (0.12 x (1 - discipline)^1.3, section 16) | 10 yd back from the previous spot, replay the down | flagged on half the grabs (T: every grab flagged gave 2.4x the NFL count) | 1.24 / 1.34 (both kinds) |
+| Offensive holding, run | a run blocker whose man just beat him (the roll's shed time) and still has hands on him | as above | 2.6% x his proneness; the defender is held 0.3 s longer | (above) |
+| Defensive holding / illegal contact | a pass, the QB still in the pocket and the ball not out: a receiver past 5 yd separates (over 1.8 m) from the defender who was on him (within 1 m) | 5 yd + automatic first down | 4.2% x the defender's proneness, once per receiver per play; 25% of them illegal contact; the receiver loses 35% of his speed | 0.32 / 0.35 and 0.10 / 0.11 |
+| Defensive pass interference | the target with a defender within 1 m as the ball arrives, and the pass not caught (broken up or contested incomplete) | spot foul (at the ball's target, at least 1 yd past the line; in the end zone, at the 1) + automatic first down | 13.5% x the defender's proneness | 0.55 / 0.49 |
+| Offensive pass interference | the target with a defender within 1 m as the ball arrives (caught or not) | 10 yd back from the previous spot, replay the down | 2% x the receiver's proneness, + 6% if a rub picked a man defender on the play | 0.13 / 0.12 |
+
+- **Half the distance:** no penalty moves the ball more than half the way to the goal line.
+- **Accepted:** the play doesn't count (no stats, no down, not a 3rd-down attempt); the play's time
+  comes off; an incomplete pass stops the clock. Pre-snap fouls are dead balls: nothing comes off.
+- **Accept or decline** (T; the head coach's game-management settings can own it later): the
+  offended team takes whichever leaves the offense better or worse off by a simple value: field
+  position counts a point a yard, each down used -3, each yard to go -0.8, 4th down -20 more (a
+  punt is coming), a turnover on downs -80, a score +1000 and a turnover -1000. So a defensive foul
+  is declined on a touchdown or a longer gain with a first down, and accepted on an interception;
+  holding is declined on an interception or an incompletion on 3rd down.
+- **Both sides fouled:** offsetting, the down is replayed.
+- **First downs by penalty** count in first downs (NFL practice): about 1.1 per team-game.
+- Fouls are only called in games (`PassSetup::fouls`); drills and the tuners play without officials.
+- 2-point tries are played without fouls.
