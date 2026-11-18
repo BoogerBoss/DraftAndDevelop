@@ -38,7 +38,7 @@ Continue, the next-stop box and hard stops: Segment 1.
   (about 200 px, labels; ◂ closes it); a key does the same, and the choice is remembered.
 - Collapsed, clicking a section icon shows its screens in a small **flyout**; clicking the same icon twice goes to
   the screen you last used there. Open, the current section lists its screens. Flyouts close on a pick or a click
-  elsewhere. **Nothing opens on hover.**
+  elsewhere. **Nothing opens on hover** (one exception: a greyed-out option explains why on hover, Rob 2026-11-18).
 - **Shortcuts:** this phase's 3–4 screens, chosen automatically (game weeks: Depth chart · Game plan · Practice ·
   Injuries; carousel: Hiring · Staff chart · Firings; re-signings: Expiring · Tags · Cap table; free agency: Free
   agency · Contracts · Shortlists; draft: Draft room · Shortlists; camp and cut-down: Depth chart · Roster ·
@@ -159,6 +159,9 @@ own views in a **sub-row** beneath it (see **The layout**).
   only ways past are **Fast-forward** (its confirmation lists the major events you'll skip) or **delegating that
   event itself** beforehand. The next-stop box labels them ("Next stop: Draft (major event)"). **Continue ignores
   clicks for about half a second after any stop**, so a double-click can't skip one.
+- **Long processing** (Rob 2026-11-18; season end, generating the draft class): the next-stop box becomes a
+  **progress strip** ("Processing season end: development 3 of 6…"); the game **stays browsable read-only** while it
+  works and never looks frozen. Target remains a whole-league season in about a minute (Topic 8 X7).
 - **Stop** is available at any time during any sim (Continue, Fast-forward, simming a week) and returns control at
   the next safe point.
 
@@ -345,6 +348,11 @@ Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the fre
 - Delegation: the **Delegate** button (6g), e.g. the GM negotiates within limits (max per year, years, guarantees).
 - Bulk re-signing: "use the staff's recommended offer" in the re-signing table.
 - Quick actions, no negotiation: rookie-scale deals, tags and tenders, fifth-year options.
+- **Greyed-out options explain themselves on hover** (Rob 2026-11-18; the one hover exception): e.g. "No-trade
+  clause: only for players with 5+ years of service", "Can't offer 6 years: over the maximum for his age".
+- **Priority shifts are explained** (Rob 2026-11-18): when what matters to him changes between rounds, the agent's
+  response says why ("Security matters more to him now: another team offered 4 years guaranteed") and the changed
+  words in the player header briefly highlight.
 
 **Agents (lightweight now, Rob 2026-11-17; supersedes Topic 3 #24 "agents as people later" for these parts):**
 each player has an agent with a **name**, a **style** (e.g. tough, fair, quick-closer: sets base rounds, how hard he
