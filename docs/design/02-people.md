@@ -428,7 +428,7 @@ Locker-room cancer.
 | Front office | **GM** | Your number two: runs whatever you delegate (Topic 8 delegation), advises, and **handles cap management** (contract structures, cap projections, finding room) |
 | | **Assistant GM** | Backup; **assists with all GM activities**, so his unique skills can cover the GM's weak spots; can be promoted |
 | | **Director of player personnel** | **All scouts report to him** (no separate college / pro scouting directors); produces the consensus board (F11) |
-| | College scouts, Pro scouts | Hired from one pool into either role |
+| | College scouts, Pro scouts | Hired from one pool into either role. **3 college + 3 pro per team for now** (Rob 2026-11-18; **needs tuning**) |
 | Coaching | Head coach | Game management, staff culture, personality influence on players; hires assistants if delegated |
 | | Offensive, defensive, special teams coordinators | Scheme and play-calling (#22); practice reports for their side |
 | | Position coaches (8) | QB, RB (incl. FB), WR, TE, OL, **DL (covers Edge — no separate Edge coach)**, LB, DB — development, proficiency gains, practice reports |

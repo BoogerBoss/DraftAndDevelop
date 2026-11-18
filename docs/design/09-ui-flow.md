@@ -390,7 +390,7 @@ Trustworthy means sensible choices, not accurate reports: accuracy still follows
 
 **One director of player personnel** (the existing role all scouts report to) writes both the college board and
 the pro report (Rob 2026-11-18; replaces a separate head pro scout as the report's author). The Scouting section has two top tabs, **College** and **Pro**; each uses
-only the scouts hired into that role.
+only the scouts hired into that role. **3 college and 3 pro scouts per team for now (needs tuning).**
 
 #### College tab
 Sub-tabs: **This year's draft** · **Next year's draft** · **Assignments** · **Combine & pro days** · **Visits** ·
