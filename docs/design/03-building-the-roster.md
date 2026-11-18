@@ -213,7 +213,7 @@ positional fit → **position proficiency per role** (improves with practice), i
 - Scout ratings list, word grades, positional expertise, how director and scout biases combine.
 
 ## Open questions (TBD, not blocking)
-- Can positional fit improve with practice (Topic 4)?
+- ~~Can positional fit improve with practice (Topic 4)?~~ **Answered: retraining at a new position (Topic 4 #7), driven by the position coach's group slider (A4).**
 - Does a public "Not for sale" label hurt you if you trade the player anyway (reputation)?
 - Supplemental draft: who's eligible in a fictional college world?
-- Does the head pro scout's report cover other teams' cap trouble (hinting at cuts and trades)?
+- ~~Does the head pro scout's report cover other teams' cap trouble (hinting at cuts and trades)?~~ **Answered in Topic 9 5g: the director of player personnel's pro report includes cap-trouble hints.**

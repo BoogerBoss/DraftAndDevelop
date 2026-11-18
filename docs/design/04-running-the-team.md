@@ -289,5 +289,5 @@ athletic trainer, physios.
 
 ## Open questions (TBD, not blocking)
 - Can full-pads practice days improve tackling / blocking at a higher injury cost?
-- Does the game plan's focus reveal anything to opponents' scouts?
-- Rule limits on practice (e.g. number of full-pads days, a rules-as-data item for Topic 1)?
+- ~~Does the game plan's focus reveal anything to opponents' scouts?~~ **Answered in P7: opponents read your tendencies from what you actually do.**
+- ~~Rule limits on practice (e.g. number of full-pads days, a rules-as-data item for Topic 1)?~~ **Answered in Topic 9 Segment 2: CBA limits tracked by the planner (14 padded practices, hours, the weekly day off).**

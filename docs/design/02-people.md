@@ -490,6 +490,6 @@ slot in the set history. **Build later; store the history needed to compute them
 
 ## Open questions (TBD, not blocking)
 - ~~Can fog of war ever fully clear?~~ **Answered in Topic 4 #11: only for experienced veterans after about half a season, and only until next year — every player re-opens each year with a band, which hides regression.**
-- Does the owner / board set goals and budgets for you (Topic 6), and can you be fired by them?
-- Can a staff member you develop be poached by rivals (and can you block it)?
+- ~~Does the owner / board set goals and budgets for you (Topic 6), and can you be fired by them?~~ **Answered in Topic 6: owner goals, budget and standing; warning, then firing.**
+- ~~Can a staff member you develop be poached by rivals (and can you block it)?~~ **Answered in Topic 9 5h: interview requests (denied in season), promotions can't be blocked, lateral moves need permission; Rumours warn you and you can extend or make promises.**
 - ~~Does a player with a high work ethic push back his regression age?~~ **Answered in 2b (D4): personality and situation can move peak and peak end.**

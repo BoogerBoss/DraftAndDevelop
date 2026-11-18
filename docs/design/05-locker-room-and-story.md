@@ -151,5 +151,5 @@ coach; **events change mood and behaviour, never personality**.
 - Arrests / suspensions: in or out?
 
 ## Open questions (TBD, not blocking)
-- Can a player's on-field loafing be spotted by coaches / film, and does it clear fog on his mood?
+- ~~Can a player's on-field loafing be spotted by coaches / film, and does it clear fog on his mood?~~ **Answered (L3): film and practice reports log loafing, which clears the fog on his mood.**
 - Do teammates' moods affect each other on the field (e.g. a checked-out WR upsets the QB)?
