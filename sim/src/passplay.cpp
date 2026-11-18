@@ -55,6 +55,16 @@ std::vector<Vec2> route_shape(Route r)
 
 // Pre-snap spots in yards (x = off the line, negative = backfield; y = left of centre).
 const Vec2 kReceiverSpots[5] = {{-0.5, 19}, {-1, 9}, {-1, -9}, {-0.5, -19}, {-5, -1.5}};
+// Deep balls (Rob 2026-11-18; T): the hard part is the placement and the coverage, not catching
+// it once it's there. Placement error beyond 20 m grows with the square (weight); the catch loses
+// only a little per metre of air beyond 15 m (open, on target: held about 90% deep, 94% short);
+// adjusting to a deep ball and catching it contested cost more than on a short one.
+constexpr Scalar kDeepPlace = Scalar(12);
+constexpr Scalar kDeepDrop = Scalar(0.001);
+constexpr Scalar kDeepDropMax = Scalar(0.03);
+constexpr Scalar kDeepAdjust = Scalar(1.6);     // a deep ball he has to adjust to: x this on the adjustment penalty
+constexpr Scalar kDeepContest = Scalar(1.8);    // ... and contested: x this on the contest penalty
+constexpr Scalar kDeepContestMax = Scalar(0.7);
 
 } // namespace
 
@@ -1024,7 +1034,8 @@ void PassPlay::release()
         }
         // Placement error: grows with distance, worse for poor accuracy and for air under it.
         const Scalar dist = length(aim - q.pos);
-        const Scalar sigma = (Scalar(0.12) + (1 - unit(setup_.qb.accuracy))) * (Scalar(0.4) + dist / 30)
+        const Scalar deep = max(Scalar(0), dist - 20) / 30; // deep balls are harder to place: beyond 20 m the error grows with the square
+        const Scalar sigma = (Scalar(0.12) + (1 - unit(setup_.qb.accuracy))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
             * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) : Scalar(1)) // throwing with a man in his face
             * (escape_ ? Scalar(1.3) - Scalar(0.3) * unit(setup_.qb.accuracy) : Scalar(1)); // on the run (12 7.1)
@@ -1320,12 +1331,17 @@ void PassPlay::resolve_ball()
             // Ball tracking (Rob 2026-11-18): on a deep ball (over 15 m) the distance and adjustment
             // penalties scale by 1 + 1.6 x (0.75 - ball tracking) - 0.6 at 99, 1.4 at 50, 1 at 75.
             const Scalar track = air > 15 ? Scalar(1) + Scalar(1.6) * (Scalar(0.75) - unit(setup_.receivers[ri].ball_tracking)) : Scalar(1);
+            // How well it's placed for him: where the ball comes down against where he is (Rob
+            // 2026-11-18). (It was the distance on the first tick the ball came within his reach -
+            // always the edge of it - so nearly every catch paid the whole awkward-ball penalty:
+            // a routine uncontested catch was held 88% of the time.)
+            const Scalar placed = 1 - clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / kReach, Scalar(0), Scalar(1));
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-                - min(Scalar(0.45), contest * (Scalar(0.15) + Scalar(0.25) * best_bs))
-                - track * min(Scalar(0.4), Scalar(0.013) * max(Scalar(0), air - 15)) // T: 0.009 per m (max 0.3): 20+ air yards caught 44%, NFL ~37%
-                - (ball_speed > 21 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - q) * (1 - q)
+                - min(air > 15 ? kDeepContestMax : Scalar(0.45), contest * (Scalar(0.15) + Scalar(0.25) * best_bs) * (air > 15 ? kDeepContest : Scalar(1)))
+                - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
+                - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
-                - track * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
+                - track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
             if (rng01() < p) {
                 report_.air_yards = b.pos.x / kMetresPerYard;
                 // The catch costs speed: hands up, ball tucked, then he gets going again.
@@ -1339,7 +1355,7 @@ void PassPlay::resolve_ball()
             if (contested) report_.broken_up = true;
             else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
             if (contested) flag_dpi();
-            else report_.difficult = true;
+            else if (!report_.dropped) report_.difficult = true; // (it was both: a drop was also counted as a difficult catch)
             end(PassOutcome::Incomplete);
             return;
         }

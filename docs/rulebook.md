@@ -791,7 +791,9 @@ are all his **decisions** rating (r below = decisions / 100).
   - **Human:** tap = bullet, hold LT = touch, hold RT = lob.
 - **Lead:** he aims where the receiver's route takes him at the ball's arrival time.
 - **Placement error:** the aim is off by a random amount with spread
-  sigma = (0.12 + (1 - accuracy)) x (0.4 + distance / 30) m.
+  sigma = (0.12 + (1 - accuracy)) x (0.4 + distance / 30 + 12 x ((distance - 20) / 30)^2) m - the
+  last term only beyond 20 m (Rob 2026-11-18; T): deep balls are hard to place. About 14% of
+  throws of 20+ air yards land within a metre of where he aimed.
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
   - **Pressure:** x1.6 with a rusher within 2.5 m.
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
@@ -850,17 +852,31 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     breakup weight x (0.1 + 0.35 x ball skills); interception 0.07 x weight x ball skills if
     within 1 m.
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
-    - Contest: up to 0.45, by how many defenders are near and how good they are.
-    - Distance: 0.013 per m of air beyond 15 m, at most 0.4 (Rob 2026-11-18; T: at 0.009, at most
-      0.3, throws of 20+ air yards were caught 44%, of 30+ 40%; now about 39% and 34%, NFL ~37%
-      on 20+).
-    - **Ball tracking** (`SkillRatings::ball_tracking`, Rob 2026-11-18): on a ball over 15 m in the
-      air the distance penalty and the adjustment penalty (below) are scaled by 1 + 1.6 x (0.75 -
-      ball tracking): 0.6 at 99, 1 at 75, 1.4 at 50. Measured (all receivers at the rating):
-      throws of 30+ caught 23% at 50, 34% at 75, 40.5% at 95; 20+ 29% at 50, 45% at 95.
-    - A bullet over 21 m/s: 0.025.
-    - Placement at the edge of his reach: up to 0.07.
-    - A ball he had to adjust to: 0.09 per m off target beyond 0.6 m, at most 0.3.
+    - Contest: up to 0.45, by how many defenders are near and how good they are; on a ball over 15
+      m in the air x1.8, up to 0.7.
+    - Distance: 0.001 per m of air beyond 15 m, at most 0.03.
+    - A fastball over 24 m/s: 0.025 (T: at 21 m/s nearly every throw paid it).
+    - Placement for him: up to 0.07 x (1 - placed)^2, placed = 1 - (where the ball comes down to
+      where he is) / reach. (It was the distance on the first tick the ball came within reach -
+      always the edge of it - so every catch paid nearly all 0.07.)
+    - A ball he had to adjust to: 0.09 per m off target beyond 0.6 m, at most 0.3; on a ball over
+      15 m x1.6.
+    - **Ball tracking** (`SkillRatings::ball_tracking`): on a ball over 15 m the distance and
+      adjustment penalties are scaled by 1 + 1.6 x (0.75 - ball tracking): 0.6 at 99, 1 at 75, 1.4
+      at 50.
+  - **The deep ball** (Rob 2026-11-18): its difficulty is the placement (above, section 14) and
+    the coverage, not catching it once it's there.
+
+    | Throws of 20+ air yards | Ball tracking 50 | 75 | 95 | NFL |
+    |---|---|---|---|---|
+    | Caught, all | 30% | 35% | 41% | ~37% |
+    | He got to it uncontested: held | 67% | 73% | 78% | |
+    | Contested: caught | 27% | 32% | 37% | |
+    | Open and on target (within 1 m of the aim): held | ~90% | ~90% | ~90% | ~90% |
+
+    Open and on target, short (under 20 yards): held 92-94%. (T: before, a wide-open on-target deep
+    ball was held 60% of the time at 75 and 48% at 50 - a flat 0.013 per metre beyond 15 m whether
+    anyone was near or not; routine short catches 88%.) Throws of 30+ are intercepted 4.5%.
 - **Not caught:**
 
   | Situation | Counted as |
@@ -1440,7 +1456,8 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
     - 400 games with all three: 7.59 yards a pass attempt (target 6.5-7.5; 7.20 before the
       concepts), sacks 2.32, 3rd downs 42.3%, points 22.6. After the deep-ball and tackle fixes
       (Rob 2026-11-18): 7.12 yards an attempt, 62.7% complete, 3rd downs 39.3%, sacks 2.50,
-      points 21.0, 3.87 yards a carry.
+      points 21.0, 3.87 yards a carry. After open balls stopped being dropped (section 15): about
+      67% complete, 7.5 yards an attempt (at the top of 6.5-7.5), 3rd downs about 42%.
 - **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
   `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
   stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs

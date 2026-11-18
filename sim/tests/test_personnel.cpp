@@ -284,3 +284,35 @@ TEST_CASE("ball tracking decides deep catches")
     MESSAGE("throws of 20+ air yards caught: ball tracking 50 " << poor << "%, 95 " << elite << "%");
     CHECK(elite > poor + 8);
 }
+
+TEST_CASE("a wide-open receiver holds an on-target ball, short or deep")
+{
+    // Rulebook section 15: deep difficulty is placement and coverage, not dropping open balls.
+    int n_short = 0, held_short = 0, n_deep = 0, held_deep = 0;
+    for (int k = 0; k < 40; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
+                PassSetup s = te_setup(-1, static_cast<Coverage>(c), 51000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);
+                s.play = pl;
+                PassPlay p(s);
+                const PassReport& r = p.run();
+                if (r.target < 0 || r.thrown_away) continue;
+                const bool on = length(Vec2{p.ball_target().x, p.ball_target().y} - p.intended()) < 1;
+                const bool caught = r.outcome == PassOutcome::Complete;
+                const bool open_try = (caught && !r.contested) || r.dropped || (r.difficult && !r.contested);
+                if (!on || !open_try) continue;
+                if (p.ball_target().x < yards(20)) {
+                    ++n_short;
+                    held_short += caught;
+                } else {
+                    ++n_deep;
+                    held_deep += caught;
+                }
+            }
+        }
+    }
+    MESSAGE("open, on target: held " << 100.0 * held_short / n_short << "% short (" << n_short << "), " << 100.0 * held_deep / std::max(1, n_deep)
+                                     << "% deep (" << n_deep << ")");
+    CHECK(held_short > n_short * 90 / 100);
+    CHECK(held_deep > n_deep * 80 / 100);
+}

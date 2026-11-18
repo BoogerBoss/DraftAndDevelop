@@ -372,6 +372,7 @@ public:
     BodyId human_body() const;
     // Where the ball is coming down (valid while it's in the air).
     Vec3 ball_target() const { return ball_target_; }
+    Vec2 intended() const { return intended_; } // where the QB meant to put it (before placement error)
     bool throwing() const { return release_ticks_ > 0; } // in the throwing motion
     // What the QB sees of receiver i right now (calibration and AI): out of his break yet,
     // the window he'll have when the ball arrives (m), and how far the throw would be (m).
