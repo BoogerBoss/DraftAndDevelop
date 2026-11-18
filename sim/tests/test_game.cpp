@@ -98,11 +98,12 @@ TEST_CASE("play recognition and pursuit each matter against the run")
         }
         return yards / n;
     };
-    const double base = ypc(75, 75), slow_read = ypc(40, 75), quick_read = ypc(95, 75), bad_angles = ypc(75, 40), good_angles = ypc(75, 95);
-    MESSAGE("ypc: even " << base << "; recognition 40 / 95: " << slow_read << " / " << quick_read << "; pursuit 40 / 95: " << bad_angles
+    const double base = ypc(75, 75), slow_read = ypc(40, 75), quick_read = ypc(95, 75), bad_angles = ypc(75, 20), good_angles = ypc(75, 99);
+    MESSAGE("ypc: even " << base << "; recognition 40 / 95: " << slow_read << " / " << quick_read << "; pursuit 20 / 99: " << bad_angles
                          << " / " << good_angles);
     CHECK(slow_read > quick_read + 0.3);
-    // Pursuit is worth about 0.25 a carry over this spread (n 1200; at 400 runs the noise swamped a 0.3 bar).
+    // Pursuit 20 vs 99 is worth 0.3-0.7 a carry depending on the seeds (40 vs 95: 0.2-0.5, too
+    // close to the noise of 1200 runs for a fixed bar).
     CHECK(bad_angles > good_angles + 0.2);
 }
 
@@ -308,4 +309,34 @@ TEST_CASE("the back's vision matters now that he reads a key")
     const double poor = ypc(30), elite = ypc(99);
     MESSAGE("zone runs, yards per carry: vision 30 " << poor << ", vision 99 " << elite);
     CHECK(elite > poor + 0.2);
+}
+
+TEST_CASE("on a run the line picks up a blitzer walked down into the box")
+{
+    // Cover 1 robber blitz: the robber (defender 6) comes through a B gap. The free blocker (the
+    // centre, the backside tackle on inside zone) takes him, so he's walled off and rarely gets
+    // into the backfield; the linebacker that blocker would have climbed to goes free instead.
+    int walled = 0, backfield = 0, n = 0;
+    for (int k = 0; k < 240; ++k) {
+        PassSetup s;
+        s.run = k % 5; // the zone runs and the dive
+        s.coverage = Coverage::Cover1;
+        s.blitz = true;
+        s.full_line = true;
+        s.seed = 4400 + std::uint64_t(k);
+        PassPlay p(s);
+        bool w = false, b = false;
+        while (!p.over()) {
+            p.step();
+            const Body& bz = p.world().body(p.defender(6));
+            w = w || bz.drive_scale < Scalar(0.45);
+            b = b || bz.pos.x < Scalar(-0.3);
+        }
+        walled += w;
+        backfield += b;
+        ++n;
+    }
+    MESSAGE("robber blitz vs zone runs and the dive: walled " << 100.0 * walled / n << "%, in the backfield " << 100.0 * backfield / n << "%");
+    CHECK(walled > n * 6 / 10); // was 1-45% before the pickup
+    CHECK(backfield < n * 3 / 10); // was 57-76%
 }

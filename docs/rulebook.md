@@ -439,8 +439,8 @@ middle as a robber instead.
     0.15 + 0.25 x decisions per tick.
 - **Sack:** an unblocked rusher (linemen and blitzers) within arm's reach of the QB (0.6 m
   beyond touching). *Pressure* = any rusher within 2 yd.
-- *S:* on runs only the center picks up a blitzer (section 16); others go straight at the
-  backfield.
+- *S:* on runs the line IDs one blitzer before the snap and a free blocker takes him (section
+  16, *Blitz pickup*); any other blitzer goes straight at the backfield.
 
 ## 11. The QB's eyes
 
@@ -880,6 +880,30 @@ The QB before the read engine, kept for A/B tuning. T throughout.
       chance 0.4 (R: 0.15 + 0.5 x shoots gaps, no QB keep threat yet), crashes at the mesh.
   - **The uncovered lineman** (the centre, when he isn't doubling) takes a blitzer coming through
     within 4 yd first; otherwise he climbs to the nearest linebacker.
+  - **Blitz pickup** (Rob 2026-11-18; T): five linemen can't block six in the box, so the line
+    chooses who goes free. Before the snap it IDs the inside-most blitzer lined up 8 yd deep or
+    closer who isn't off the edge (ties: play side), and one free blocker takes him from the snap:
+
+    | Run | Who takes him | What it costs |
+    |---|---|---|
+    | Inside zone, blitzer backside | the backside tackle (he's coming through the gap the cutoff steps into) | nothing: the double stays on |
+    | Inside zone, blitzer play side; outside zone; dive | the centre | the double (IZ: the guard blocks the tackle alone); the linebacker he'd have climbed to goes free |
+    | Power | the backside guard stays home instead of pulling (the linebackers don't get a pull to read) | no wrap through the hole |
+    | Counter, trap | the climber or the wrapping puller nearest the blitzer's gap | his job |
+
+    He steps up to cut the blitzer off (aiming halfway between the blitzer and the blitzer's gap at
+    the line; T: aiming straight at him walled him 47% on outside zone, cutting him off 65%); a
+    guard who stayed home from a pull fills the blitzer's gap at the line instead (T: stepping up
+    left power at 2.3 a carry, filling 2.8; on trap the climber filling the gap stood in the trap
+    hole: 1.6). Within 2.5 yd he squares up between the blitzer and the ball. His block walls the
+    blitzer off like any second-level block (below) - and, unlike the others, before the handoff
+    too.
+    - Against the Cover 1 robber blitz (300 reps per run): the blitzer is walled 86-90% on inside
+      zone and the dive (was 29-47%), 65% on outside zone (was 1%), 94% on power; he reaches the
+      backfield 1-2% on inside zone (was 64%). Runs still make 2.3 a carry (was 2.34): the Mike is
+      now the free man (first tackler 19.5% of runs, was 6.3% when the robber doesn't blitz). The
+      count is the defence's: a sixth blocker (tight end, fullback) or a QB keep read is the
+      answer, not built yet.
   - **Gap runs with pullers** (R: 11 6.4-6.9, 8.5-8.7; Phase A 4b, Rob 2026-11-17; `gaprun.cpp`).
     PST / PSG / C / BSG / BST = play-side tackle and guard, centre, backside guard and tackle.
 
@@ -1006,7 +1030,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Center:** climbs to the nearest defender beyond him.
   - **Receivers:** stalk-block the nearest defender, between him and the ball.
   - **Walled off:** a back-seven defender with a blocker within 1.15 m, on the ball side, is
-    walled off.
+    walled off. Only after the handoff, except the blitz pickup's block (from the snap).
   - **Shed roll** (once): never gets off with chance 0.08 - 0.15 x (tackling - 0.75); otherwise
     sheds after 0.5-1.5 s (T: at 0.3-1.0 only 8% of carries went 10+, NFL 9-13).
   - **While walled:** 40% drive.
@@ -1180,9 +1204,10 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     (NFL 47); 3rd-and-1-2 converts 69% (NFL 63) - no short-yardage fronts or personnel yet.
   - Runs (run tuner, call mix): 4.3 yards per carry, 15.0% stuffed, 10.0% of carries 10+ (NFL 9-13).
     Inside zone is stuffed 10% (research 15-17). In full games runs make 3.9 a carry (4.1 between
-    the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.4 a carry
-    (research ~3.7): five blockers against six in the box with no tight end, so the blitzer or the
-    Mike manned on the back is always free. 2-Man runs make 5.3 (27% of them 10+), its open bubble.
+    the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.3 a carry
+    (research ~3.7): five blockers against six in the box with no tight end. The line now picks up
+    the blitzer (section 16, *Blitz pickup*), so the Mike is the free man instead. Cover 0 runs
+    make 2.9 (was 2.3), fire zone 4.8 (was 4.5). 2-Man runs make 5.3 (27% of them 10+), its open bubble.
   - (Before the let-go and the spot rule) Runs were stuffed about 7% of the time. Cause found then: yards
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)

@@ -122,6 +122,8 @@ public:
     // (penetration) rarely, otherwise he's held. release_double() is the helper climbing: the
     // defender gets a fresh single-block roll (a better one if the helper left too early).
     void set_double(const LinemanRatings& helper) { double_ = true; helper_ = helper; }
+    // Called off before the snap (the helper has a blitzer to pick up): a single block.
+    void cancel_double() { double_ = false; }
     void release_double(Scalar early_bonus);
     // Run blocking, a cutoff (11 6.4-6.5): the blocker hinges instead of firing out, so there's no
     // block at the snap; if the defender comes across him, hands lock with the cutoff roll
