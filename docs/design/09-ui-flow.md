@@ -599,6 +599,12 @@ trade finder). PC-first like the rest of the layout (controller layered on later
 - ⓘ quick card on every name; key ratings for the filtered position bold.
 - **Multi-select** (Rob 2026-11-18): **Ctrl-click** adds or removes rows, **Shift-click** selects everything between
   two rows; then add to a shortlist, compare, assign a scout.
+- **Where it's used:** every list of players, contracts or staff: roster, injuries, practice squad, draft boards,
+  prospect lists, combine results, the draft room boards, the free-agency market and offers, the UDFA scramble, trade
+  finder and trade block, waivers, expiring contracts, **the cap table and stats leaders** (Rob 2026-11-18: shared
+  table for now; **review later whether they need their own layouts**), other clubs' rosters, shortlists, search
+  results, the hiring market and staff lists. Not tables: depth chart, staff chart, calendar, to-do, the draft
+  ticker and Picks tab, standings, game day, player and coach pages.
 
 **Shortlists:** drag to rank, tier dividers, tags; rename, merge, delete; the selector on the draft, free agency,
 scouting and trade screens (as agreed). Coach shortlists work the same for hiring.
