@@ -424,17 +424,23 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             const Scalar pr = unit(setup.defenders[std::size_t(i)].play_recognition);
             Scalar base = Scalar(0.55), spread = Scalar(0.3);                // curl-flat players
             if (j == Job::Hook || j == Job::MiddleHole || j == Job::TampaMike || j == Job::Robber || j == Job::Apex ||
-                j == Job::Blitz || j == Job::BracketIn || (j == Job::Man && man_[std::size_t(i)] == 4)) {
+                j == Job::BracketIn || (j == Job::Man && man_[std::size_t(i)] == 4)) {
                 base = Scalar(0.3);                                          // the box: read the line, fill
                 spread = Scalar(0.25);
-            } else if (j == Job::Man || j == Job::HardFlat) {
+            } else if (j == Job::Blitz) {
+                base = Scalar(0.6);                                          // a blitzer rushes the passer until he sees the handoff
+                spread = Scalar(0.3);
+            } else if (j == Job::Man) {
+                base = Scalar(0.55);                                         // man: eyes on his receiver, who runs him off first
+                spread = Scalar(0.35);
+            } else if (j == Job::HardFlat) {
                 base = Scalar(0.45);                                         // his receiver blocks him / the squat corner's force read
                 spread = Scalar(0.3);
             } else if (j == Job::DeepHalf) {
                 base = Scalar(0.6);                                          // two-high safety: the alley player
                 spread = Scalar(0.35);
             } else if (j == Job::QuarterSafety || j == Job::PalmsSafety) {
-                base = Scalar(0.45);                                         // quarters safety: run-first, keyed on #2 blocking
+                base = Scalar(j == Job::QuarterSafety ? 0.6 : 0.45);                                         // quarters safety: run-first, keyed on #2 blocking
                 spread = Scalar(0.3);
             } else if (j == Job::DeepThird || j == Job::PostSafety || j == Job::FreeSafety || j == Job::QuarterCorner ||
                        j == Job::PalmsCorner || j == Job::BracketOver) {
@@ -623,7 +629,7 @@ void PassPlay::step(const Input* human)
                 if (bc.pos.x > yards(0.5) || abs(bc.pos.y - gy) < yards(1.5)) continue; // the back committed: pursue
                 // A blitzer comes through his gap into the backfield; a shooter attacks a yard into
                 // it; one who stays home sits a yard deep.
-                to = {roles_[u].job == Job::Blitz ? -yards(1.5) : (shoot_[u] ? -yards(1) : yards(1)), gy};
+                to = {roles_[u].job == Job::Blitz ? -yards(4) : (shoot_[u] ? -yards(1) : yards(1)), gy};
             } else if (fit_[u] == RunFit::Force) {
                 // Squeeze to a yard outside the last blocker, outside arm free, until the ball
                 // comes outside or crosses the line - then turn it in.

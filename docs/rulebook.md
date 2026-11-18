@@ -85,11 +85,14 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 
   | Defender | Reads run after |
   |---|---|
-  | Box: hook, middle hole, Tampa Mike, robber, apex, blitzer, bracket-in, man on the back | 0.3 + 0.25 x (1 - play recognition) s |
-  | Man on a receiver (his man blocks him), hard-flat corner (force) | 0.45 + 0.3 x (1 - play recognition) |
+  | Box: hook, middle hole, Tampa Mike, robber, apex, bracket-in, man on the back | 0.3 + 0.25 x (1 - play recognition) s |
+  | Hard-flat corner (force) | 0.45 + 0.3 x (1 - play recognition) |
+  | Blitzer (rushing the passer until he sees the handoff; T: at the box's 0.3 the Cover 1 robber blitz held runs to 2.0 yd a carry, research ~3.7) | 0.6 + 0.3 x (1 - play recognition) |
+  | Man on a receiver (eyes on his man, who releases before he blocks; T: at 0.45 Cover 1 runs made 3.4 a carry with 4% of 10+, research ~3.9) | 0.55 + 0.35 x (1 - play recognition) |
   | Curl-flat | 0.55 + 0.3 x (1 - play recognition) |
   | Deep half (the two-high alley player) | 0.6 + 0.35 x (1 - play recognition) |
-  | Quarters / palms safety (run-first, keyed on #2 blocking; R: 11 4.4) | 0.45 + 0.3 x (1 - play recognition) |
+  | Quarters safety (run-first, keyed on #2 blocking; R: 11 4.4; T: at 0.45 Cover 4 runs made 3.7 a carry with 3% of 10+) | 0.6 + 0.3 x (1 - play recognition) |
+  | Palms safety | 0.45 + 0.3 x (1 - play recognition) |
   | Deep third, post / free safety, quarters / palms corners, bracket-over | 0.8 + 0.5 x (1 - play recognition) |
 
   - **Fit:** a defender who reads run goes to his run fit (section 17): his gap, the force or alley
@@ -990,7 +993,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     or crosses the line. **Alley:** sits at (3.5, 3.6 yd) until the ball declares a side.
   - The Cover 3 rotated safety lines up at (8, -4) so he's in the box.
   - **Holding the gap:** once he has read run he holds his gap 1 yd deep, or, if he's shooting it
-    this snap, a yard into the backfield. A blitzer comes 1.5 yd into the backfield through his.
+    this snap, a yard into the backfield. A blitzer comes through his to 4 yd deep (where the QB would be; T: he waited 1.5 yd deep as a
+    spy) and doesn't stop there.
   - **Pursuing:** he only chases once the back commits to within 1.5 yd of his gap or crosses
     the line. Pick the right gap and nobody's there; pick a filled one and he's stuffed.
 - **Running:**
@@ -1170,14 +1174,15 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
     the new concepts (stick, snag, spacing, flood, levels, mills, drive, shallow, Y-option, switch),
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
-  - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
-    and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
-  - Runs (run tuner, call mix): 4.1 yards per carry, 14.7% stuffed, 8.8% of carries 10+ (NFL 9-13).
-    Inside zone is stuffed 8% (research 15-17). In full games runs make 3.8 a carry: Cover 1 holds
-    them to about 2.5 on 24% of game carries (research: about 3.9 against an eight-man box). Its
-    robber blitz is the worst of it - 2.0 a carry, 1.4% of carries 10+: the blitzer comes free on
-    23% of runs (nobody picks him up on a run) and waits in the backfield, and the Mike manned on
-    the back follows him to the ball.
+  - Third downs still convert about 45% (NFL 37-41%): 3rd-and-3-to-6 is 36% of third downs (NFL 27)
+    and 3rd-and-11+ only 14% (NFL 20). By distance the rates are near the NFL's; the mix is short.
+    The game has no penalties yet (NFL: about 3 offensive penalties per team per game push 1st and
+    2nd downs into long yardage, and defensive ones give about 1.5 first downs).
+  - Runs (run tuner, call mix): 4.4 yards per carry, 13.9% stuffed, 10.3% of carries 10+ (NFL 9-13).
+    Inside zone is stuffed 8% (research 15-17). In full games runs make 4.0 a carry (4.1 between
+    the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.4 a carry
+    (research ~3.7): five blockers against six in the box with no tight end, so the blitzer or the
+    Mike manned on the back is always free. 2-Man runs make 5.3 (27% of them 10+), its open bubble.
   - (Before the let-go and the spot rule) Runs were stuffed about 7% of the time. Cause found then: yards
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)
