@@ -55,7 +55,8 @@ and pages (done) · 7 Settings (done).
   panel out over the screen; moving away tucks it back.
 
 ### Always visible
-Date and phase · next deadline · to-do count · **Continue** · **Stop** (while simming) · search.
+Date and phase · **next-stop box** (below; it also shows the next deadline when that's a different event, Rob
+2026-11-18) · to-do count · **Continue** · **Stop** (while simming) · search · Front Office Handbook icon.
 
 ### Continue, sim to a date, Fast-forward, Stop
 - **Continue** sims ahead and stops only on urgent decisions; staff handle the rest under the delegation settings.
@@ -681,7 +682,11 @@ Rules every screen follows, so the same job always looks and works the same.
   this doc says Ask staff, read Suggestions; Topic 8 X4's 2–3 dissenting views are dropped).
 - **Back** (Rob 2026-11-18): always returns to the previous screen **with its tab, filters and scroll position kept**;
   if a drawer is open, Back closes the drawer first.
-- _Open (answers pending): the drawer's look and stacking, the right rail's fixed order, one confidence mark._
+- **Shortlists live in Scouting** (Rob 2026-11-18): a third top tab beside College and Pro, holding every player
+  shortlist and the **alerts list** (every bell and "remind me" date). Free agency, trades and the draft keep the
+  shortlist selector. Coach shortlists stay with hiring (Team → Staff).
+- _Open (answers pending): how players open on live screens (drawer vs page), the right rail vs the slide-out
+  section navigation, one confidence mark, Continue safety._
 
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
