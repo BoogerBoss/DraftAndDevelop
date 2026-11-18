@@ -24,6 +24,7 @@ struct SkillRatings {
     // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
     int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
     int ball_skills = 75;   // contested catches, breakups, interceptions
+    int ball_tracking = 75; // receivers: finding and adjusting to the deep ball (design 02 receiving)
     Scalar weight = 92;     // kg
     // With the ball (stage 2 contact)
     int elusiveness = 75;

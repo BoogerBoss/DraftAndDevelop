@@ -65,7 +65,9 @@ How the sim's current per-drill structs map onto the full model:
 | `SkillRatings.route_running` | `short_routes` / `medium_routes` / `deep_routes` by route depth; `release` against press; **`hand_fighting`** against downfield contact (counters route squeeze) |
 | `SkillRatings.hands` | `catching`; contested: `catch_in_traffic`; off-target: `spectacular_catch` |
 | `SkillRatings.awareness` | receivers `finding_space` (zone) + `anticipation`; defenders `play_recognition` |
-| `SkillRatings.ball_skills` | receivers `ball_tracking`, `spectacular_catch`; defenders `interceptions`, `pass_breakups`; coverage itself: `man_coverage`, `zone_coverage`, `press`, `coverage_footwork`, `flip_hips`, **`route_squeeze`** (downfield contact; while the CB wins, the receiver's top speed is capped — see `docs/handoffs/sim-note-downfield-contact.md`) |
+| `SkillRatings.ball_tracking` | receivers `ball_tracking` (own sim field since 6b83e89) |
+| `SkillRatings.block_shedding` | defenders `block_shedding` (own sim field since 1e04c30; replaced `tackling` as the stand-in for shedding blocks) |
+| `SkillRatings.ball_skills` | receivers `spectacular_catch`; defenders `interceptions`, `pass_breakups`; coverage itself: `man_coverage`, `zone_coverage`, `press`, `coverage_footwork`, `flip_hips`, **`route_squeeze`** (downfield contact; while the CB wins, the receiver's top speed is capped — see `docs/handoffs/sim-note-downfield-contact.md`) |
 | `SkillRatings.elusiveness / break_tackle / ball_security / tackling / hit_power` | as the carrier / tackler rows |
 | `QbRatings.arm` | `arm_strength`; `release_speed` for the time to throw |
 | `QbRatings.accuracy` | `short_accuracy` / `medium_accuracy` / `deep_accuracy` by throw depth, `throw_on_run` when moving, `throw_under_pressure` when hit |
@@ -136,3 +138,21 @@ has a clear interface and a placeholder; the sim replaces the placeholder, not t
   home crowd's atmosphere (0–100: fill rate, the loud fan types, fan confidence, less the premium seats'
   quiet). In the sim it should become a match-context value: crowd noise on the visitors' snap count
   (false starts, silent counts), not a flat rating boost. 0 with the business layer off.
+
+### 3.7 Coaching on game day (design Topic 4 A4, Topic 2 P9; added 2026-11-18)
+Coaches never change a player's ratings on game day; their own ratings shape **the calls, the plan and the
+decisions**. Staff ratings (1–20) live in `staff.h` today; **duties, sharing and workload are not built yet** (a later
+management milestone). Until then, read each effect from the coach in that role (OC / DC / ST coordinator, HC).
+The sim should take one small `CoachingContext` per team at kickoff (filled outside `sim/`), never mgmt headers.
+
+| Effect | Who and which rating | What it should do in the sim |
+|---|---|---|
+| **Play calling** (AI calls in simmed games, and the coordinator's suggestion in played games) | Each side's play-caller: **Play-calling** | Better callers pick calls that fit the situation and the opponent's weaknesses more often, and self-scout (less predictable). Feeds `recommend_play` weighting; no scripted outcomes |
+| **Game plan and install** | The game-plan holder per side: **Offence / Defence + Game preparation** | Plan quality and install: fewer busts and better pre-snap reads on the plan's calls (replaces the `install_edge` placeholder) |
+| **Situational plan** (short yardage, goal line, red zone, third down) | The **situational offence / defence** duty holder: **Offence / Defence**. **Nobody assigned: the game-plan holder covers it at about 75 %** (tune) | The same plan-quality effect, applied only in those situations |
+| **Game management** (always the head coach's) | HC: **Game management** | Clock, timeouts, 4th-down and 2-point decisions, challenges, onside calls when the user delegates them (Segment 3 pre-game settings). Weak HCs make the mistakes real coaches make (late timeouts, poor challenges, conservative or reckless 4th downs) |
+| **Workload stretch** | Any overloaded coach | Every effect above uses the coach's **effective** rating: `rating × (0.6 + 0.4 × effectiveness)`, effectiveness = capacity ÷ load, never below 60 % (tune) |
+| **Shared duties** | Up to 3 coaches on one duty (not play calling, not HC game management) | The duty's rating is the **average** of their effective ratings |
+| **Influence** (discipline and culture) | HC most, position coaches for their groups: **Influence** | Slightly fewer penalties (scales players' penalty proneness) and less loafing / freelancing (on top of `loaf_chance` / `freelance_chance`) |
+
+Development effects (position-group sliders, growth, scheme learning) are off-field and stay in management.

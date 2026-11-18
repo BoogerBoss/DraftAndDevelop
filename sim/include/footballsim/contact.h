@@ -94,6 +94,7 @@ private:
         int cooldown = 0;        // recovering after a whiff or being shed
         LinkId link = kNoLink;
         bool arm = false;
+        int arm_ticks = 0;         // how long this arm tackle has held
         bool spin_checked = false; // already rolled to hold on through this spin
         bool blocked = false;      // engaged with a blocker
         Scalar hold = 1;           // how well the blocker has him, 0..1

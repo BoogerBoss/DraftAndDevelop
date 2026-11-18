@@ -851,7 +851,13 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     within 1 m.
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
     - Contest: up to 0.45, by how many defenders are near and how good they are.
-    - Distance: 0.009 per m of air beyond 15 m, at most 0.3.
+    - Distance: 0.013 per m of air beyond 15 m, at most 0.4 (Rob 2026-11-18; T: at 0.009, at most
+      0.3, throws of 20+ air yards were caught 44%, of 30+ 40%; now about 39% and 34%, NFL ~37%
+      on 20+).
+    - **Ball tracking** (`SkillRatings::ball_tracking`, Rob 2026-11-18): on a ball over 15 m in the
+      air the distance penalty and the adjustment penalty (below) are scaled by 1 + 1.6 x (0.75 -
+      ball tracking): 0.6 at 99, 1 at 75, 1.4 at 50. Measured (all receivers at the rating):
+      throws of 30+ caught 23% at 50, 34% at 75, 40.5% at 95; 20+ 29% at 50, 45% at 95.
     - A bullet over 21 m/s: 0.025.
     - Placement at the edge of his reach: up to 0.07.
     - A ball he had to adjust to: 0.09 per m off target beyond 0.6 m, at most 0.3.
@@ -863,7 +869,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
 - **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x anticipation m of where
-  his route takes him, and within 8 m of him.
+  his route takes him - on a deep ball (over 15 m) 2 + 1.5 x ball tracking - and within 8 m of him.
 - **The catch costs speed:** 40% of his velocity, and 0.3 s of half drive while he tucks it.
 
 ## 16. Line play
@@ -1185,6 +1191,16 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Stiff-arm:** shoves tacklers in front within 1.6 m.
 - **Down:** knocked down by physics (balance), or forward progress: wrapped and under 1 m/s for
   0.75 s.
+- **Grips resolve** (Rob 2026-11-18; T): a tackle doesn't drag on.
+  - **Arm tackle:** 0.5 s after the grip he's pulled down with chance 0.72 + 0.3 x (tackling -
+    break tackle), +0.2 with another tackler on him; otherwise he tears free (the tackler 0.5 s
+    to recover). (T: held until physics or a pile settled it, a receiver caught deep dragged an
+    arm tackle from behind 10-15 yards; at 0.55 he tore free 45% of the time.)
+  - **Wrap:** 0.6 s on, down with chance 0.75 + 0.3 x (tackling - break tackle), +0.15 with
+    another tackler on him; else rolled again every 0.4 s.
+  - Measured: yards after the first tackle attempt - deep catches (20+) 8.9 -> 6.8-8.2, short
+    catches 2.6 -> 2.3, designed runs 2.47 -> 2.43. The open-field tackling tuner is unchanged
+    within noise.
 - **The spot is the ball, not his hips** (T): a carrier who goes down moving forward faster than
   0.5 m/s is spotted 0.3 m ahead of his body (the ball is carried in front of him) plus his fall,
   0.1 m per m/s up to 0.6 m. Hit going sideways or back: where his body is.
@@ -1320,8 +1336,10 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 - **Football rules:**
   - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, play-action
     beyond PA cross (boots, the line selling the run, the rush slowed by the fake), staying in to
-    block on passes, motion. Shot plays against single-high (four verticals,
-    stick-nod) complete far more than the NFL's deep throws: the seams against one post safety; the defence's
+    block on passes, motion. Deep catches still gain about 8 yards after the first tackle attempt (short
+    catches and runs about 2.5; NFL yards after the catch on 20+ air yards ~4): one defender near
+    the catch, and if he misses or is beaten the next is far away - often in the middle of the field,
+    where NFL deep balls are more often down the sideline; the defence's
     personnel and alignment adjustments beyond the call sheet (the slot defender over the tight
     end stays where his coverage puts him).
   - Penalties beyond section 21's seven (delay of game, illegal formation and motion, roughing,
@@ -1411,15 +1429,18 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
     - Stick-nod: 54% of the concept's throws to him, caught 62%, 22.6 yards a target - and 15.4
       yards a dropback (four verticals 14.8): against Cover 3 the hook carries him to 12 yards,
       the post safety takes the other seam, and the nod is alone (76% caught, 31 yards). Two seams
-      against one post safety is Cover 3's real weakness, but the shot plays complete far more
-      than the NFL's ~35-45% on deep throws - a coverage / accuracy calibration gap (section 20).
+      against one post safety is Cover 3's real weakness. (Measured before deep balls got harder
+      to catch and tackles stopped dragging, section 15 / 18: in the 11-on-11 tuner stick-nod is
+      now 41% complete, 7.4 yards an attempt; four verticals 42%, 11.1.)
       In the 11-on-11 tuner (10 personnel) it's sacked 14% of the time (the deep drop).
     - PA cross: he's thrown to on 73-77% of its throws, caught 69%, 13 yards a target; the concept
       makes 10.4 yards a dropback from 11 personnel (NFL play-action ~8.5 a pass), 68% complete and
       6.9% sacks in the 11-on-11 tuner; against Cover 2 / 3 the cross behind the bitten hooks is
       the big play (16-22 a dropback).
     - 400 games with all three: 7.59 yards a pass attempt (target 6.5-7.5; 7.20 before the
-      concepts), sacks 2.32, 3rd downs 42.3%, points 22.6.
+      concepts), sacks 2.32, 3rd downs 42.3%, points 22.6. After the deep-ball and tackle fixes
+      (Rob 2026-11-18): 7.12 yards an attempt, 62.7% complete, 3rd downs 39.3%, sacks 2.50,
+      points 21.0, 3.87 yards a carry.
 - **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
   `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
   stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs
