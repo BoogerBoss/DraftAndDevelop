@@ -265,7 +265,7 @@ void PassPlay::gap_line_inputs(std::vector<BodyInput>& frame)
         for (int i = 0; i < 7; ++i) {
             const Body& d = w_.body(defenders_[std::size_t(i)]);
             if (d.is_down() || d.pos.x < b.pos.x - Scalar(1)) continue;
-            const Scalar dd = length(d.pos - b.pos) - (roles_[std::size_t(i)].job == Job::Blitz ? yards(4) : 0);
+            const Scalar dd = length(d.pos - b.pos);
             bool taken = false;
             for (int q = 0; q < puller_count_; ++q) taken = taken || pullers_[std::size_t(q)].lb == i;
             if (!taken && dd < best) {

@@ -579,7 +579,7 @@ private:
     int key_wrong_lane_ = 0;             // the lane a misread sends him to (offset index)
     bool committed_ = false;             // he's past his press point: one lane, no more re-reads
     void assign_run_fits();
-    void id_run_blitzer();
+    void run_pickups();
     void log_stuff();
     // Gap runs (gaprun.cpp; 11 6.8, 8.5-8.7): power, counter, trap with today's five linemen.
     enum class PullKind : std::uint8_t { Wrap, Kick, Trap };
@@ -599,9 +599,7 @@ private:
     std::array<Puller, 2> pullers_{};
     int puller_count_ = 0;
     std::array<int, 2> climbers_{-1, -1}; // linemen climbing to linebackers
-    int pickup_d_ = -1;                  // runs: the blitzer the line IDs at the snap (defender index)
-    int pickup_ol_ = -1;                 // and the free lineman who takes him
-    bool pickup_fill_ = false;           // he stayed home from a pull: fills the gap at the line
+    std::array<int, 5> pickup_{-1, -1, -1, -1, -1}; // runs: the defender each free lineman has taken (in his gaps, or the Mike he climbed onto)
     int emol_ = -1;                      // the play-side end (index into dl_)
     bool spill_ = false;                 // he spills the puller (wrong-arm) instead of boxing
     bool log_ = false;                   // the kick became a log: the ball goes outside him
@@ -621,7 +619,7 @@ private:
     int helper_ol_ = 2;                  // the free blocker (the centre in Jet, the slide guard in a half slide)
     int helper_sees_ = 0;
     Scalar back_release_ = 0;            // the back checks (pass sets) until then
-    void declare_protection();
+    void declare_protection(bool run = false); // run: the Mike callout only
     bool half_slide() const;
     void half_slide_pickups();
     // Phase A6 (pressure.cpp).

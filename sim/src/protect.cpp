@@ -36,7 +36,7 @@ const char* to_string(Protection p)
 }
 
 // Before the snap, on the shown alignment (13 4.2): who could rush, the Mike, the slide.
-void PassPlay::declare_protection()
+void PassPlay::declare_protection(bool run)
 {
     struct Threat {
         int d;
@@ -90,6 +90,7 @@ void PassPlay::declare_protection()
     report_.declared_mike = mike;
     report_.slide = slide;
     report_.declare_error = err;
+    if (run) return; // a designed run blocks off the Mike (run_pickups); no protection, no hot
 
     // The call (13 4.5, 4.2 step 6): five linemen absorb five rushers (four down and the Mike), so
     // Jet unless the box shows a sixth (two or more off-ball threats) - and always for the quick

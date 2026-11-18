@@ -365,6 +365,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         // Man protection: tackles on the ends, guards on the tackles, the center helps. Gap runs
         // assign their own blocks (down blocks, the centre blocking back, pullers).
         if (setup.run >= 0) {
+            declare_protection(true); // the Mike callout: the line blocks a run off it too
             const RunConcept& rcg = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()];
             scheme_ = rcg.scheme;
             if (rcg.scheme == RunScheme::Power || rcg.scheme == RunScheme::Counter || rcg.scheme == RunScheme::Trap) plan_gap_blocks(rcg);
@@ -414,7 +415,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     for (int i = 0; i < 7; ++i) {
         if (roles_[std::size_t(i)].job == Job::Blitz && setup.run < 0) ++report_.rushers;
     }
-    start_mike_ = w_.body(defenders_[4]).pos;
+    start_mike_ = w_.body(defenders_[setup.run >= 0 && mike_ >= 0 ? std::size_t(mike_) : 4]).pos; // a run: the declared Mike
     // The back's key: inside zone reads the first lineman play side of the centre (the play-side
     // tackle), outside zone the play-side end. He sees it right with chance 0.55 + 0.45 x vision.
     if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_pressure(); // stunt, creeper, hot count
@@ -464,8 +465,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         }
     }
     assign_run_fits();
-    id_run_blitzer();
-    if (gap_scheme_ && puller_count_ > 0) gap_pull_reads();
+    if (gap_scheme_) gap_pull_reads();
     back_start_ = w_.body(receivers_[4]).pos;
     // Box count at the snap (logging): defenders within 7 yards deep and 5.1 across.
     if (setup.full_line) {
@@ -1381,74 +1381,54 @@ void PassPlay::assign_run_fits()
     }
 }
 
-// The blitz pickup on a designed run. Five linemen can't block six in the box, so the offence
-// chooses who goes free: before the snap the line IDs the inside-most blitzer walked down into the
-// box (8 yards or closer, not off the edge), and the free blocker takes him from the snap - the
-// centre on zone runs and the dive (off the inside-zone double), on gap runs the climber or the
-// wrapping puller nearest his gap (a guard who'd have pulled on power stays home). The linebacker
-// that blocker would have climbed to goes free instead, away from the blitzer's gap.
-void PassPlay::id_run_blitzer()
+// Run blocking off the Mike callout (Rob 2026-11-18). The line declares the Mike before a run as
+// it does for a pass (declare_protection(true): the same count, the same wrong-call roll). The
+// centre climbs to the declared Mike. The free blockers - the centre when he isn't doubling (or as
+// he comes off it), the inside-zone cutoff tackle, the gap runs' climbers - own the gaps around
+// their spot (the centre both A and B gaps, 2.6 yd either side; the others 2 yd). From 3 + 9 x
+// (1 - anticipation) ticks after the snap a free blocker takes the first off-ball defender coming
+// into his gaps - at the line (inside 1.5 yd) or charging it (inside 4 yd, closing faster than
+// 2 m/s) - and stays on him. Nobody knows who's blitzing: a blitzer is picked up because he came
+// through a free blocker's gaps; one who comes where there's no free blocker (power's backside, the
+// pulled guard's gap) or a wrong Mike call leaves free, is free.
+void PassPlay::run_pickups()
 {
-    pickup_d_ = -1;
-    pickup_ol_ = -1;
-    pickup_fill_ = false;
-    if (setup_.run < 0 || !setup_.full_line) return;
-    const Scalar aim = yards(run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()].hole_y);
-    Scalar best = 1e9;
-    for (int i = 0; i < 7; ++i) {
-        const std::size_t u = std::size_t(i);
-        if (roles_[u].job != Job::Blitz || fit_[u] != RunFit::Gap || w_.body(defenders_[u]).pos.x > yards(8)) continue;
-        const Scalar key = abs(gap_y_[u]) - (gap_y_[u] * aim > 0 ? Scalar(0.01) : Scalar(0)); // inside first, ties play side
-        if (key < best) {
-            best = key;
-            pickup_d_ = i;
+    if (!is_run() || !setup_.full_line) return;
+    const int tick = static_cast<int>(w_.tick());
+    int cand[4];
+    int nc = 0;
+    if (cutoff_ol_ >= 0) cand[nc++] = cutoff_ol_;
+    if (!gap_scheme_) cand[nc++] = 2;
+    for (int c : climbers_)
+        if (c >= 0 && nc < 4) cand[nc++] = c;
+    for (int k = 0; k < nc; ++k) {
+        const int o = cand[k];
+        if (pickup_[std::size_t(o)] >= 0) continue;
+        if (tick < 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(o)].anticipation))))) continue;
+        const Body& me = w_.body(ol_[std::size_t(o)]);
+        if (me.is_down()) continue;
+        bool busy = false; // the cutoff tackle once he's picked up the end
+        for (std::size_t q = 0; q < pairs_.size(); ++q)
+            if (pair_off_[q] && pairs_[q]->blocker() == ol_[std::size_t(o)] && pairs_[q]->engaged()) busy = true;
+        if (busy) continue;
+        const Scalar reach = o == 2 && !gap_scheme_ ? yards(2.6) : yards(2);
+        int best = -1;
+        Scalar bd = 1e9;
+        for (int i = 0; i < 7; ++i) {
+            bool taken = false;
+            for (int t : pickup_) taken = taken || t == i;
+            const Body& d = w_.body(defenders_[std::size_t(i)]);
+            if (taken || d.is_down() || abs(d.pos.y - kOlY[o]) > reach || d.pos.x < me.pos.x - 1) continue;
+            const bool at_line = d.pos.x < yards(1.5);
+            const bool charging = d.pos.x < yards(4) && d.vel.x < -2;
+            if (!at_line && !charging) continue;
+            const Scalar dd = length(d.pos - me.pos);
+            if (dd < bd) {
+                bd = dd;
+                best = i;
+            }
         }
-    }
-    if (pickup_d_ < 0) return;
-    const Scalar gy = gap_y_[std::size_t(pickup_d_)];
-    if (!gap_scheme_) {
-        // Inside zone: a backside blitzer comes through the gap the backside tackle is cutting
-        // off - he's his, and the double stays on. Play side the centre comes off the double.
-        if (zone_scheme_ && cutoff_ol_ >= 0 && gy * aim < 0) {
-            pickup_ol_ = cutoff_ol_;
-            return;
-        }
-        pickup_ol_ = 2;
-        if (zone_scheme_ && double_pair_ >= 0) {
-            pairs_[std::size_t(double_pair_)]->cancel_double();
-            center_released_ = true;
-        }
-        return;
-    }
-    // Gap runs: the free lineman nearest the blitzer's gap.
-    Scalar bd = 1e9;
-    int climber = -1, puller = -1;
-    for (int c = 0; c < 2; ++c) {
-        const int ol = climbers_[std::size_t(c)];
-        if (ol >= 0 && abs(kOlY[ol] - gy) < bd) {
-            bd = abs(kOlY[ol] - gy);
-            climber = c;
-            puller = -1;
-        }
-    }
-    for (int q = 0; q < puller_count_; ++q) {
-        const Puller& pl = pullers_[std::size_t(q)];
-        if (pl.kind == PullKind::Wrap && abs(kOlY[pl.ol] - gy) < bd) {
-            bd = abs(kOlY[pl.ol] - gy);
-            puller = q;
-            climber = -1;
-        }
-    }
-    if (climber >= 0) {
-        pickup_ol_ = climbers_[std::size_t(climber)];
-        climbers_[std::size_t(climber)] = -1;
-    } else if (puller >= 0) {
-        pickup_ol_ = pullers_[std::size_t(puller)].ol;
-        pickup_fill_ = true;
-        for (int q = puller; q + 1 < puller_count_; ++q) pullers_[std::size_t(q)] = pullers_[std::size_t(q + 1)];
-        --puller_count_;
-    } else {
-        pickup_d_ = -1;
+        if (best >= 0) pickup_[std::size_t(o)] = best;
     }
 }
 
@@ -1887,6 +1867,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             }
             if (p->engaged() || !contact_) frame.push_back({p->rusher(), p->rusher_input(nullptr, aim_at)});
         }
+        run_pickups();
         const Body& cn = w_.body(ol_[2]);
         if (gap_scheme_) {
             gap_line_inputs(frame);
@@ -1894,13 +1875,14 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
         }
         if (zone_scheme_ && !center_released_) {
             // On the double, hip to hip with the guard on the play-side tackle. He climbs when the
-            // Mike gets within 2 yards of the combo or declares (moves half a yard), at 0.60 s at the
-            // latest (no earlier than 0.30 s) - or too early, by mistake.
+            // (declared) Mike gets within 2 yards of the combo or declares (moves half a yard), at
+            // 0.60 s at the latest (no earlier than 0.30 s) - or too early, by mistake - or at once
+            // when someone comes through his gaps (run_pickups).
             const Body& dt = w_.body(dl_[std::size_t(double_pair_)]);
-            const Body& mike = w_.body(defenders_[4]);
+            const Body& mike = w_.body(defenders_[mike_ >= 0 ? std::size_t(mike_) : 4]);
             const Vec2 combo = dt.pos + Vec2{yards(1), ps * yards(1)};
             const bool declared = length(mike.pos - start_mike_) > yards(0.5);
-            const bool go = (early_release_tick_ >= 0 && tick_now >= early_release_tick_) ||
+            const bool go = pickup_[2] >= 0 || (early_release_tick_ >= 0 && tick_now >= early_release_tick_) ||
                             (tick_now >= 18 && (length(mike.pos - combo) < yards(2) || declared || tick_now >= 36));
             if (go) {
                 center_released_ = true;
@@ -1911,36 +1893,47 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             }
         }
         {
-        Vec2 nearest = cn.pos + Vec2{yards(3), 0};
-        Scalar best = 1e9;
-        // The uncovered lineman: a blitzer coming through within 4 yards comes first (he'd be in
-        // the backfield), otherwise he climbs to the nearest linebacker.
-        for (int i = 0; i < 7; ++i) {
-            const BodyId d = defenders_[std::size_t(i)];
-            Scalar dd = length(w_.body(d).pos - cn.pos);
-            if (roles_[std::size_t(i)].job == Job::Blitz && dd < yards(4)) dd -= yards(4);
-            if (dd < best && w_.body(d).pos.x > cn.pos.x - Scalar(1)) {
-                best = dd;
-                nearest = w_.body(d).pos;
+        // The uncovered lineman climbs to the declared Mike (anyone coming through his gaps first:
+        // run_pickups); with the Mike behind him or down, the nearest defender in front. Once he's
+        // on the Mike he stays on him.
+        const int mk = mike_ >= 0 ? mike_ : 4;
+        const Body& m = w_.body(defenders_[std::size_t(mk)]);
+        Vec2 to = cn.pos + Vec2{yards(3), 0};
+        bool mike_taken = false;
+        for (int t : pickup_) mike_taken = mike_taken || t == mk;
+        // (T: holding him at the line until the Mike declares or 0.6 s, to meet a B-gap blitzer
+        // there, made outside zone worse - 1.6 a carry against the robber blitz, 3.2 without it.)
+        if (!m.is_down() && !mike_taken && m.pos.x > cn.pos.x - Scalar(1)) {
+            to = m.pos;
+            if (length(m.pos - cn.pos) < Scalar(1.3) && pickup_[2] < 0) pickup_[2] = mk;
+        } else {
+            Scalar best = 1e9;
+            for (int i = 0; i < 7; ++i) {
+                const Body& d = w_.body(defenders_[std::size_t(i)]);
+                const Scalar dd = length(d.pos - cn.pos);
+                if (dd < best && d.pos.x > cn.pos.x - Scalar(1)) {
+                    best = dd;
+                    to = d.pos;
+                }
             }
         }
-        frame.push_back({ol_[2], Input::from_stick(steer_to(cn.pos, nearest, Scalar(0.4)), kButtonSprint)}); // up to the second level
+        frame.push_back({ol_[2], Input::from_stick(steer_to(cn.pos, to, Scalar(0.4)), kButtonSprint)}); // up to the second level
         }
     second_level:
 
-        // The blitz pickup (id_run_blitzer): he steps up to meet the blitzer - except a guard or
-        // tackle who stayed home from a pull, who fills the blitzer's gap at the line and takes him
-        // there. Either way he squares up between him and the ball.
-        if (pickup_ol_ >= 0) {
-            const BodyId me = ol_[std::size_t(pickup_ol_)];
+        // Pickups (run_pickups): he steps up to cut his man off (halfway between him and the gap
+        // he's coming at), then squares up between him and the ball.
+        for (int o = 0; o < 5; ++o) {
+            const int pd = pickup_[std::size_t(o)];
+            if (pd < 0) continue;
+            const BodyId me = ol_[std::size_t(o)];
             const Body& mb = w_.body(me);
-            const Body& bz = w_.body(defenders_[std::size_t(pickup_d_)]);
+            const Body& bz = w_.body(defenders_[std::size_t(pd)]);
             if (!mb.is_down()) {
                 const Vec2 ball = w_.body(contact_ ? carrier_ : receivers_[4]).pos;
                 const Vec2 on = bz.pos + normalized_or(ball - bz.pos, {-1, 0}) * Scalar(0.6);
-                const Vec2 gap{Scalar(-0.2), gap_y_[std::size_t(pickup_d_)]};
-                // Stepping up he cuts the blitzer's path off (halfway between him and his gap).
-                const Vec2 to = length(bz.pos - mb.pos) < yards(2.5) ? on : pickup_fill_ ? gap : (bz.pos + gap) * Scalar(0.5);
+                const Vec2 gap{Scalar(-0.2), gap_y_[std::size_t(pd)] < Scalar(100) ? gap_y_[std::size_t(pd)] : bz.pos.y};
+                const Vec2 to = length(bz.pos - mb.pos) < yards(2.5) ? on : (bz.pos + gap) * Scalar(0.5);
                 const Input in = Input::from_stick(steer_to(mb.pos, to, Scalar(0.3)), kButtonSprint);
                 bool found = false;
                 for (BodyInput& bi : frame) {
@@ -1957,12 +1950,14 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
         // with a blocker on him, between him and the ball, is walled off until he sheds (a
         // ratings roll the first time he's caught: most get off in 0.5-1.5 s (T: 0.3-1.0 left too few long runs); about one in twelve never does,
         // and he can still reach out of it for an arm tackle as the back goes by). Before the
-        // handoff only the blitz pickup holds (he's the one coming through the line by then).
+        // handoff only a pickup holds (run_pickups: someone coming through the line).
         {
             const Vec2 ball = w_.body(contact_ ? carrier_ : receivers_[4]).pos;
             const int tick = static_cast<int>(w_.tick());
             for (int i = 0; i < 7; ++i) {
-                if (!contact_ && i != pickup_d_) continue;
+                bool picked = false;
+                for (int t : pickup_) picked = picked || t == i;
+                if (!contact_ && !picked) continue;
                 const Body& d = w_.body(defenders_[std::size_t(i)]);
                 bool on = false;
                 BodyId by = kNoBody;
@@ -1974,7 +1969,8 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                         by = bid;
                     }
                 };
-                if (i == pickup_d_) check(ol_[std::size_t(pickup_ol_)]);
+                for (int o = 0; o < 5; ++o)
+                    if (pickup_[std::size_t(o)] == i) check(ol_[std::size_t(o)]);
                 if (contact_) {
                     if (!gap_scheme_) check(ol_[2]);
                     if (cutoff_ol_ >= 0) check(ol_[std::size_t(cutoff_ol_)]);
@@ -2235,9 +2231,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(zone_scheme_ ? 1 : 0);
     for (bool b : pair_off_) h.add_u8(b ? 1 : 0);
     h.add_u8(center_released_ ? 1 : 0);
-    h.add_u32(static_cast<std::uint32_t>(pickup_d_ + 1));
-    h.add_u32(static_cast<std::uint32_t>(pickup_ol_ + 1));
-    h.add_u8(pickup_fill_ ? 1 : 0);
+    for (int t : pickup_) h.add_u32(static_cast<std::uint32_t>(t + 1));
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>(prot_));

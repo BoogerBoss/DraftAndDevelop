@@ -311,32 +311,40 @@ TEST_CASE("the back's vision matters now that he reads a key")
     CHECK(elite > poor + 0.2);
 }
 
-TEST_CASE("on a run the line picks up a blitzer walked down into the box")
+TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes through a free blocker's gaps")
 {
-    // Cover 1 robber blitz: the robber (defender 6) comes through a B gap. The free blocker (the
-    // centre, the backside tackle on inside zone) takes him, so he's walled off and rarely gets
-    // into the backfield; the linebacker that blocker would have climbed to goes free instead.
-    int walled = 0, backfield = 0, n = 0;
-    for (int k = 0; k < 240; ++k) {
-        PassSetup s;
-        s.run = k % 5; // the zone runs and the dive
-        s.coverage = Coverage::Cover1;
-        s.blitz = true;
-        s.full_line = true;
-        s.seed = 4400 + std::uint64_t(k);
-        PassPlay p(s);
-        bool w = false, b = false;
-        while (!p.over()) {
-            p.step();
-            const Body& bz = p.world().body(p.defender(6));
-            w = w || bz.drive_scale < Scalar(0.45);
-            b = b || bz.pos.x < Scalar(-0.3);
+    // Cover 1 robber blitz: the robber (defender 6) comes through a B gap from 6 yd. Nobody knows
+    // he's blitzing. On inside zone a backside B-gap blitz runs into the cutoff tackle's gaps, so
+    // he's usually picked up; on power the backside guard has pulled and nobody's free on that
+    // side, so he usually comes clean.
+    struct Rate {
+        int walled = 0, n = 0;
+    };
+    auto rate = [](int run, bool backside_only) {
+        Rate r;
+        const Scalar aim = run_book()[std::size_t(run)].hole_y;
+        for (int k = 0; k < 300 && r.n < 120; ++k) {
+            PassSetup s;
+            s.run = run;
+            s.coverage = Coverage::Cover1;
+            s.blitz = true;
+            s.full_line = true;
+            s.seed = 4400 + std::uint64_t(k);
+            PassPlay p(s);
+            if (backside_only && p.world().body(p.defender(6)).pos.y * aim > 0) continue;
+            CHECK(p.declared_mike() >= 0); // the same callout as a pass
+            bool w = false;
+            while (!p.over()) {
+                p.step();
+                w = w || p.world().body(p.defender(6)).drive_scale < Scalar(0.45);
+            }
+            r.walled += w;
+            ++r.n;
         }
-        walled += w;
-        backfield += b;
-        ++n;
-    }
-    MESSAGE("robber blitz vs zone runs and the dive: walled " << 100.0 * walled / n << "%, in the backfield " << 100.0 * backfield / n << "%");
-    CHECK(walled > n * 6 / 10); // was 1-45% before the pickup
-    CHECK(backfield < n * 3 / 10); // was 57-76%
+        return r;
+    };
+    const Rate iz = rate(0, true), power = rate(5, true);
+    MESSAGE("backside robber blitz walled off: inside zone " << 100.0 * iz.walled / iz.n << "%, power " << 100.0 * power.walled / power.n << "%");
+    CHECK(iz.walled > iz.n * 6 / 10);
+    CHECK(power.walled < power.n * 4 / 10);
 }
