@@ -107,9 +107,52 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 
 #### A4. Coach workload (draft, Rob 2026-11-18; **all numbers need tuning**)
 - Every coach has a **capacity** (about 10, ±2 from his Organisation rating) and each duty he holds adds **load**:
-  head coach base (game management, culture, running the staff) 4 · calling plays 3 · game plan for one side
-  (coordinator job) 3 · **running offence practice 2 · running defence practice 2** · special teams 3 · coaching a
-  small position group (QB, RB, TE, WR, LB) 2 · a big group (OL, DL, DB) 3.
+
+  | Duty | Load | Can be shared? | Rating used |
+  |---|---|---|---|
+  | Head coach base: running the staff, culture, **game management (always the head coach's; it's what separates him from a coordinator)** | 4 | No | Game management, Influence |
+  | Calling plays, offence / defence | 3 each | **No** | Play-calling |
+  | Game plan, offence / defence (coordinator job) | 3 each | Yes | Offence / Defence + Game preparation |
+  | **Situational offence / defence** (short yardage, goal line, red zone) | 2 each | Yes | Offence / Defence |
+  | Running offence / defence practice | 2 each | Yes | Game preparation |
+  | Special teams | 3 | Yes | Special teams |
+  | **Cutting game film** | 2 | Yes | Game preparation |
+  | **Scout team and youth development** | 2 | Yes | Game preparation (the scout-team look) + group-sliced Technical / Mental / Physical (development) |
+  | Small position group: QB, RB, WR, TE, **Edge**, LB | 2 each | Yes | Group-sliced Technical / Mental / Physical |
+  | Big position group: OL, DL, DB | 3 each | Yes | Group-sliced Technical / Mental / Physical |
+  | Strength and conditioning | 3 | Yes | Group-sliced Physical + Conditioning |
+
+  - **Situational offence / defence** (Rob 2026-11-18): the short-yardage, goal-line and red-zone parts of the game
+    plan, which real teams often hand to separate coaches. **Draft:** if nobody holds it, the side's game-plan holder
+    covers it with no extra load but at a penalty (about 75 %, to tune). Whether third down belongs here is open. Ties
+    to the heavy fronts and short-yardage personnel in the packages work.
+  - **Cutting game film** (Rob 2026-11-18): opponent and own film breakdown that feeds game-plan quality and
+    practice reports.
+  - **Scout team and youth development** (Rob 2026-11-18): runs the scout team (how well practice mimics next
+    week's opponent) and develops **players who get little or no playing time** (backups, practice squad, young
+    players), who otherwise lean on the position coach alone.
+  - Considered and dropped (Rob 2026-11-18): kicking specialists coach, self-scouting, separate young player
+    development, seasonal pre-draft and free-agent recruiting duties, an assistant head coach taking base load.
+- **Sharing a duty** (Rob 2026-11-18): **up to 3 coaches** on any duty except calling plays and the head coach base.
+  Each coach's load is **the duty's load ÷ coaches, rounded up**: a 2-load duty is 1 each for 2 or 3 coaches (3
+  total with 3, too many cooks); a 3-load duty is 2 each for 2 coaches (4 total) and 1 each for 3 (3 total, since a big
+  group is easier to run with more hands). The duty's rating is the **average** of the coaches' effective ratings
+  (each after his own group slider and stretch); e.g. an OC at 20 and a QB coach at 10 sharing QBs give 15.
+- **Position-group sliders** (Rob 2026-11-18; Topic 2 P9): each coach has a 1–20 rating per group (QB, RB, WR, TE,
+  OL, DL, Edge, LB, DB). They **only pull a teaching rating down, never up**:
+  **effective = teaching × (1 − (20 − group) ÷ 30)** (the 30 needs tuning). Applies to Technical, Mental **and
+  Physical**. Example, an OL coach with Technical 15: OL 20 → 15 · TE 15 → 12.5 · QB 5 → 7.5. A poor teacher stays
+  poor in his best group (Technical 6, OL 20 → 6). An OC can be 20 at play-calling and a QB guru and still a poor OL
+  developer, which is why position coaches matter.
+  - **What the sliced ratings drive:** player growth (technical / mental / physical), **scheme familiarity** speed
+    (Mental), **position retraining** speed (Technical, using the new position's group), **veteran decline** slowed
+    slightly, **practice reports** on your own players (narrows the band by a fixed small amount), and a **small
+    morale / relationship effect** for players under a good coach for their position (a storyteller hook).
+    Discipline and penalties stay with Influence (Topic 5 L5). None of these act on game day.
+  - **S&C coaches** usually have high sliders across the board, but one can still be better with the 180 lb athlete
+    than the 320 lb lineman.
+  - Order: group slider → workload stretch → average across shared coaches. The "Why?" panel shows it, e.g. "TE
+    technique coaching 12.5 (Technical 15, TE 15)".
 - **Effectiveness = capacity ÷ load** (100 % at or under capacity). It applies to **his duties, not his ratings**:
   for each duty he holds, the rating that duty uses is scaled down:
   **effective = rating × (0.6 + 0.4 × effectiveness)** (Rob 2026-11-18), so a coach never drops below **60 % of his
