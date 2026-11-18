@@ -590,6 +590,30 @@ editing happens). **Fogged** for other clubs: grades, roster and depth chart are
 | **Season** | Schedule and results, team stats with league ranks, injuries |
 | **History** | Season records, titles, playoff runs, records, retired numbers, ring of honour, all-time greats, past coaches and GMs, draft history |
 
+### 6d. Tables, shortlists and compare (agreed 2026-11-18)
+**The shared table:** every list of players or coaches is one component (rosters, free agents, boards, search,
+trade finder). PC-first like the rest of the layout (controller layered on later, per the principles).
+- **Columns:** pick, reorder, resize; **saved views** per screen (Ratings, Contracts, Scouting, Stats) plus your own.
+- **Filter bar:** position, age, team, contract status, availability (free agent, trade block, expiring), range on
+  any column. Sort by any column; fogged ratings show as bands and sort by the middle.
+- ⓘ quick card on every name; key ratings for the filtered position bold.
+- **Multi-select** (Rob 2026-11-18): **Ctrl-click** adds or removes rows, **Shift-click** selects everything between
+  two rows; then add to a shortlist, compare, assign a scout.
+
+**Shortlists:** drag to rank, tier dividers, tags; rename, merge, delete; the selector on the draft, free agency,
+scouting and trade screens (as agreed). Coach shortlists work the same for hiring.
+- **Notes and tags follow the player** (Rob 2026-11-18), not the list: a note written while scouting him shows
+  again when he reaches free agency.
+
+**Player alerts** (Rob 2026-11-18): **set per player** (a bell on his page, card or row): released, trade block,
+free agency, injured, plus **"remind me about him in X days"**. They arrive as FYI items on the to-do list. A
+setting (Segment 7) can turn chosen alerts on for **every shortlisted player** (e.g. always tell me when one is cut).
+
+**Compare: 2 at most** (Rob 2026-11-18), side by side: aligned rating bars with the chosen position's key ratings
+bold, letter grades, contract, stats, age curve; the better value in each row highlighted. "Compare with my
+starter" on every player page. Coaches compare by their group grids; **team compare** uses the same layout (unit
+grades, cap, key people).
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
