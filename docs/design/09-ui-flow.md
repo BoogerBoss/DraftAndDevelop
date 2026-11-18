@@ -340,14 +340,18 @@ one panel), then straight into the **UDFA scramble** (5d). Media draft grades ar
 ### 5f. Free agency (agreed 2026-11-17)
 **One live screen for the whole period**, a precursor and then the main event:
 1. **Negotiating window** (the 2 days before the league year, the real legal tampering period): you enter the live
-   view, and **each Continue moves about half a day**. You can make offers and players can accept, but **nothing is
-   signed until the league year opens**; accepted deals complete then (and must fit the cap at that moment).
+   view, and **each Continue moves about half a day**. You can make offers, and a player who likes one gives a
+   **verbal agreement** (window only). **Nothing is signed until the league year opens**; verbal agreements then
+   become signings if they still fit the cap. **They can fall through before then** (Rob 2026-11-17): a rival tops
+   your offer, the player has second thoughts, or his agent shops the deal; the chance depends on the gap to the
+   rival offer, his personality (loyalty, professionalism) and the agent's style. Breaking one costs the player and
+   agent some reputation; you can break yours too (with a relationship hit).
 2. **Opening day: hourly steps**, pausable, like deadline day. The big names decide fast.
 3. **Daily rounds** (about 2 weeks): each morning players with offers decide.
 4. **Quiet weeks:** the market thins, leftover veterans' prices drop; some wait for camp or injuries.
 
-**Player responses** (no verbal agreements, Rob 2026-11-17):
-- **Accept** (he signs; in the window, he signs when the league year opens).
+**Player responses** (Rob 2026-11-17; verbal agreements exist **only in the negotiating window**):
+- **Accept:** he signs on the spot (in the window: a **verbal agreement** instead, as above).
 - **Reject.**
 - **Negotiate:** he asks for more (opens the 5a negotiation).
 - **Close to deciding:** he's near a choice, with the teams considered (fogged). His **agent may reveal what he'd sign
