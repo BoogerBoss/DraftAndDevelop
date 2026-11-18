@@ -203,7 +203,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 |---|---|---|
 | Season end + awards, season review | Season review, awards, retirements | ✅ |
 | Owner season review | Goals, standing, budget (Topic 6) | ✅ |
-| Staff hiring and firing | Coaches and front office, interviews, scheme fit | ✅ |
+| **Black Monday** + staff hiring and firing | Most coach firings the day after the regular season; the kick-off for the carousel (5h): interviews, scheme fit, relationships | ✅ |
 | Combine (and the tag window) | Measurables, prospect updates | ✅ |
 | Re-signings, tags and tenders | Expiring contracts with staff recommendations, bulk actions | ✅ |
 | Free agency (negotiating window → opening day → daily rounds → quiet weeks) | One live screen (5f): negotiating window in half-day steps, opening day hourly, then daily rounds | ✅ window opens |
@@ -442,6 +442,52 @@ scout, interview, visit.
   scouting report from his draft year** (frozen as it was, with the verdict and projected range you had), plus where
   he actually went. If your club never scouted him, only the public numbers and the consensus rank. A common way to
   look at league players, and it feeds the hindsight reports.
+
+### 5h. Hiring a coach (agreed 2026-11-18)
+**The coaching carousel runs on a calendar** (Rob 2026-11-18):
+- **Black Monday:** the day after the regular season's last game, when **most head coach, coordinator and position
+  coach firings happen** (yours and the AI's). It is the **kick-off date for coach hiring** and an offseason stop.
+- **In season:** you can fill any open position at any time (from free agent coaches or by promoting your own;
+  in-season firings make an interim coach from your staff). **Requests to interview other teams' coaches are denied
+  in season**, except **near the end of the season and in the playoffs** (back-channel interest only, as in early
+  negotiation E1–E3, until the real windows open).
+- **Real-style timeline for other teams' coaches** (rules data; the league memo changes yearly, so these are close
+  to the recent rules): first interviews (virtual) from a couple of days after Black Monday; coaches on **playoff
+  teams** can only have first interviews while their team is alive, **second (in-person) interviews and the hire
+  wait until they're eliminated**. Promotions can't be blocked; lateral moves need permission or a trade (E2).
+- Almost all head coach and coordinator movement happens in the weeks after Black Monday; AI teams compete for the
+  same candidates in daily steps.
+
+**Hiring screen (70 / 30).** Left: candidates with a **role filter** (head coach, coordinators, position coaches,
+front office and scouts, medical), the **shortlist selector**, columns: current job, age, **preferred schemes**
+(fogged until scouted), **proficiency in your current schemes** (word), key ratings (words), reputation and tree,
+**relationships** (people on your staff or candidates he'd want, or won't work with), availability (free /
+promotion only / needs permission / in the playoffs), interest in you, salary range. Right: your **staff chart**
+with vacancies, **scheme impact** ("moves your offence to West Coast, learning period about half a season"),
+**staff budget**, Ask staff.
+
+**Two-phase interviews, limited slots** (Rob 2026-11-18): a set number of **first interviews** (virtual), then
+fewer **second interviews** (in person) per search; numbers to tune. Interviews reveal his preferred schemes,
+personality, some ratings and **what he wants** (play-calling, hiring control, keeping or replacing coordinators,
+roster input). **A meddling owner may suggest candidates and fill one or two of your interview slots** with them
+(by owner personality), reducing your flexibility.
+
+**Relationships** (Rob 2026-11-18; replaces simple head coach recommendations): every coach has **relationships
+with people he has worked with**: ones he likes and would want you to bring in (his tree, former colleagues) and
+ones he won't work with. After a hire he **recommends** his people for open jobs. Hiring people he likes helps staff
+harmony and shares philosophy (shorter learning periods); hiring people he dislikes causes friction.
+
+**Offer and promises** (Rob 2026-11-18): contracts are **fully guaranteed** (firing = paying out the rest from the
+staff budget). To land big-name coaches you can add **promises**: play-calling, control over hiring his assistants,
+keeping or bringing named coordinators, roster input, contract length, facility upgrades, a QB plan ("we'll
+add a starting QB"). Promises are tracked like player promises: honoured or broken, they feed your front-office
+reputation (R4) and future candidates' interest. Lightweight agents as in 5a.
+
+**Assistants:** by default **you** hire them; the job can be delegated to the **head coach** (who uses his
+relationships) or the **GM**, via the delegation screen (and "Delegate for X days").
+
+**Firing:** from the staff page or on Black Monday: the rest of the contract is paid, the owner reacts, and players
+loyal to the coach react (morale).
 
 ### Shortlists (Rob 2026-11-17, applies everywhere)
 - **Unlimited shortlists of your own creation** (e.g. "trade targets", "2028 QBs"), each rankable and tierable.
