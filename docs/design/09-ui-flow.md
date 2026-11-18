@@ -4,7 +4,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (in progress) · 4 Offseason · 5 Deep tasks · 6 Shared cards
+**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason · 5 Deep tasks · 6 Shared cards
 and pages · 7 Settings.
 
 ## Principles (from the research)
@@ -158,7 +158,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 4. **Around the league:** one or two story headlines, **notable injuries** (upcoming opponents first) and **notable
    transactions of the week**.
 
-## Segment 3: game day (in progress, 2026-11-17)
+## Segment 3: game day (agreed 2026-11-17)
 
 ### Pre-game (Sunday's stop)
 - **Tab 1, Game:**
@@ -185,6 +185,8 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 - **Halftime screen** (in Call-and-result, Coach and Play): **tab 1** = the Monday recap's "Our game" view (score by
   quarter, team stats, top performers, injuries, key plays); **tab 2** = coordinators' suggestions and high-level
   adjustments, with a link to the depth chart.
+  A **scoreboard strip of the other games** sits on the halftime screen. A live in-game ticker is a later
+  nice-to-have.
 
 ### After the game
 - **Jump straight to Monday** (the four-tab recap). Press conferences only for big moments (Topic 5).
