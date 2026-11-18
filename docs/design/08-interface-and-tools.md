@@ -19,7 +19,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | 8.2 | Advisor council | Keep: staff advice, accuracy and bias from their ratings / traits |
 | 8.3 | Offseason checklist | Keep: calendar + checklist that explains each phase as it arrives |
 | 8.4 | "Why" tooltips | Keep, fog-aware: source and confidence of every number **Topic 9 6e: a click-to-open "Why?" drawer, not hover tooltips.** |
-| 8.5 | Layout | Keep: dense, fixed navigation, gamepad first, mouse / keyboard too **(superseded by Topic 9: one dense PC layout first, controller layered on top)**, density modes |
+| 8.5 | Layout | Keep: dense, fixed navigation, gamepad first, mouse / keyboard too **(superseded by Topic 9: one dense PC layout first, controller layered on top)**, density modes. **Full layout: Topic 9 "The layout" (2026-11-18): command sidebar, screen row and pills, context column.** |
 
 **8.1 inbox alternatives (pick or combine in pass 2):**
 - **Weekly staff briefing** — a short meeting each week (and at each offseason phase) where staff present
@@ -107,7 +107,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 |---|---|---|---|
 | To-do list (recommendation / more info / delegate, snooze, filters) | Full | — | 4–5 |
 | Delegation screen with policies | Full | More policy types | 5 |
-| Advisor council ("Ask staff") | Full | — | 5 |
+| Advisor council ("Ask staff", now **Suggestions**, Topic 9 6g) | Full | — | 5 |
 | Offseason calendar and checklist | Full | — | 4 |
 | "Why" tooltips (fog-aware) | Full | — | 5 |
 | Layout (dense, PC first, controller layered on, density modes) | Full | — | 4–7 |
