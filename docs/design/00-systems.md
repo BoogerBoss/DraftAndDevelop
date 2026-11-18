@@ -105,7 +105,7 @@ last section.**_
   individual ratings.
 - **Hidden (02 2a):** consistency · injury proneness · injury severity · healing · composure · concentration ·
   **learning** (rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability (new city or
-  country) · penalty proneness · dirtiness · potential (always a band). Shown only as scout notes.
+  country; also softens travel fatigue, §9) · penalty proneness · dirtiness · potential (always a band). Shown only as scout notes.
 - **Tendencies (02 2a, P2):** playstyle sliders, not quality (ball hawk, aggression, throws deep, scramble, throw away,
   willingness, hit or wrap, seeks contact, reach for it, fair catch, shoots gaps, goes over the middle, patience,
   bounce, goes for sack). Read by on-field AI; revealed by tape.
@@ -262,7 +262,8 @@ last section.**_
   per group ("keep fresh" / "grind it out").
 - **Rust (04 T2):** builds without game snaps or shells / full-pads practice, or after injury; a small temporary drop
   in technical and mental ratings by level; worn off by snaps, shells and full pads. Makes rest-only weeks a trade-off.
-- **Travel (04 P5; 09 Seg 2):** travel tier → fatigue at kickoff, a small dip, a little wear; east-bound harder;
+- **Travel (04 P5; 09 Seg 2):** travel tier → fatigue at kickoff, a small dip, a little wear; east-bound harder; a player's
+  hidden **adaptability** softens it (Rob 2026-11-18);
   director of team operations reduces it. ⚠ C12.
 
 ## 10. Practice and the offseason programme

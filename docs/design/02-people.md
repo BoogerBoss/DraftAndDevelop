@@ -201,7 +201,7 @@ Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → se
 Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
 composure (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
 gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
-(new city / country) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of
+(new city / country; also **softens travel fatigue**, Rob 2026-11-18) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of
 penalty: clean pre-snap → personal fouls / cheap shots) · potential (ceiling, always a band) ·
 **position proficiency** (replaces versatility — see below).
 
