@@ -997,7 +997,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Walled off:** a back-seven defender with a blocker within 1.15 m, on the ball side, is
     walled off.
   - **Shed roll** (once): never gets off with chance 0.08 - 0.15 x (tackling - 0.75); otherwise
-    sheds after 0.3-1.0 s.
+    sheds after 0.5-1.5 s (T: at 0.3-1.0 only 8% of carries went 10+, NFL 9-13).
   - **While walled:** 40% drive.
 - **A defender still in a block** (lineman or walled) can't square up and tackle. He gets one
   reach per pass of the back, when the back comes within 0.6 m of touching him (reset once the
@@ -1166,9 +1166,12 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
   - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
     and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
-  - Runs (run tuner, call mix): 4.0 yards per carry, 14.8% stuffed, 8% of carries 10+ (NFL 9-13).
-    Inside zone is stuffed 8% (research 15-17). In full games runs make 3.6 a carry: Cover 1 holds
-    them to 2.5 on 24% of game carries (research: about 3.9 against an eight-man box).
+  - Runs (run tuner, call mix): 4.1 yards per carry, 14.7% stuffed, 8.8% of carries 10+ (NFL 9-13).
+    Inside zone is stuffed 8% (research 15-17). In full games runs make 3.8 a carry: Cover 1 holds
+    them to about 2.5 on 24% of game carries (research: about 3.9 against an eight-man box). Its
+    robber blitz is the worst of it - 2.0 a carry, 1.4% of carries 10+: the blitzer comes free on
+    23% of runs (nobody picks him up on a run) and waits in the backfield, and the Mike manned on
+    the back follows him to the ball.
   - (Before the let-go and the spot rule) Runs were stuffed about 7% of the time. Cause found then: yards
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)

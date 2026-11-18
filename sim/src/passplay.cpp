@@ -1766,7 +1766,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
 
         // Second-level blocks (the center climbing, receivers stalking): a back-seven defender
         // with a blocker on him, between him and the ball, is walled off until he sheds (a
-        // ratings roll the first time he's caught: most get off in 0.3-1.0 s; about one in twelve never does,
+        // ratings roll the first time he's caught: most get off in 0.5-1.5 s (T: 0.3-1.0 left too few long runs); about one in twelve never does,
         // and he can still reach out of it for an arm tackle as the back goes by).
         if (contact_) {
             const Vec2 ball = w_.body(carrier_).pos;
@@ -1796,7 +1796,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                 if (on && !walled_rolled_[std::size_t(i)]) {
                     walled_rolled_[std::size_t(i)] = true;
                     const Scalar t = unit(setup_.defenders[std::size_t(i)].tackling);
-                    until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 18 + static_cast<int>(std::lround(rng01() * 42));
+                    until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 30 + static_cast<int>(std::lround(rng01() * 60));
                 }
                 const bool held = on && tick < until;
                 // A stalk block on a linebacker or safety is looser than a lineman's hands.

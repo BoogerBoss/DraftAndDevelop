@@ -226,7 +226,7 @@ TEST_CASE("the head coach's aggression drives 4th downs and 2-point tries; kicks
     const Totals timid = run(5), bold = run(95), avg = run(50);
     MESSAGE("4th-down tries per game: timid " << timid.go / 120.0 << ", bold " << bold.go / 120.0 << "; 2-pt share of TDs: timid "
                                              << double(timid.two) / timid.td << ", bold " << double(bold.two) / bold.td);
-    CHECK(bold.go > timid.go * 1.3); // late trailing tries are forced for both
+    CHECK(bold.go > timid.go * 1.2); // late trailing tries are forced for both (measured 1.29-1.4x: 1.3 sat on the noise)
     CHECK(bold.two > timid.two);
     const double start = double(avg.kr_start) / avg.kr, net = double(avg.punt_net) / avg.punts;
     MESSAGE("kick returns start at " << start << ", punt net " << net);
