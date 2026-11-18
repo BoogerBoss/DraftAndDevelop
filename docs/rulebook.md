@@ -568,6 +568,16 @@ Routes stay 3 m inside the sidelines and short of the end line.
 | Dagger | deep dig | seam | drag | curl | flat | A B Y X RB | 1.6 |
 | Curl-flat | curl | flat | flat | curl | drag | A Y B X RB | 1.2 |
 | Mesh | post | drag | shallow | corner | flat | B X Y A RB | 1.2 |
+| Y-option (by the tight end's side) | go (#1 his side) | **option** (the Y) | drag (#2 away) | dig (#1 away) | flat | Y, #1 away, #1 his side, #2 away, RB | 1.3 |
+| Stick-nod (by the tight end's side) | hitch (#1 his side) | **stick-nod** (the Y) | seam (#2 away) | post (#1 away) | flat | Y, #1 away, #1 his side, RB, #2 away | 1.6 |
+
+- **Tight-end concepts** (Rob 2026-11-18; section 22): routes and the read go by the tight end's
+  side - #1 there, the Y (him), #2 away, #1 away, the back - and the read starts on his side. In 10
+  personnel the left slot is the Y. (The classic QB's read order is written for a Y on the left.)
+  - **Option** (T): a 6-yard stem; at 5 yards he breaks. Against man: away from his man's leverage
+    - out if the defender is inside him, in if outside - flat across at 6 yards. Against zone: he
+    sits, sliding up to 2 yards away from the nearest underneath defender.
+  - **Stick-nod:** the stick's stem to 5 yards, a nod a yard outside at 6, then up the seam.
 
 The read engine's steps per concept are in section 14.
 
@@ -593,7 +603,9 @@ The read engine's steps per concept are in section 14.
   - **Head coach aggression** (`Team::hc`, 0-100, 50 = league average): +5 points of pass rate on
     early downs at 100, -5 at 0.
   - **Concepts by distance:** 3 or less to go: slant-flat, curl-flat, mesh, smash. 7 or more:
-    four verticals, smash, dagger, mesh. Otherwise any.
+    four verticals, smash, dagger, mesh. Otherwise any. With a tight end (11 personnel) Y-option
+    joins at 6 or less to go, and stick-nod - a shot - at 4 or more, but only on 30% of those calls
+    (T: every time it was eligible, 7.8 yards a pass attempt in games).
 
 ## 14. Offense: the quarterback (AI)
 
@@ -697,6 +709,8 @@ are all his **decisions** rating (r below = decisions / 100).
   | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
   | Mesh vs zone | high-low on the flat key: Y corner / RB flat (1.8-2.3); iso: the crossers (1.6-2.4); seam: A post (2.0-2.8) | RB from 2.2 |
   | Mesh vs man | iso: the crossers (1.4-1.9); progression: Y corner (1.9-2.4) | RB from 2.2 |
+  | Y-option | progression: the Y's option (1.45-2.1); #1 away dig (2.0-2.7); #1 his side go (2.3-2.9) | RB, then #2 away drag, from 2.4 |
+  | Stick-nod | seam: the Y's nod (2.0-2.7); #1 away post (2.3-3.0) | RB, then #1 his side hitch, from 2.6 |
 
 - **The window decides whether now** (12 7.4): a receiver out of his break is thrown to when his
   window (his separation where he'll be in 0.3 s, minus 1.8 m per second the ball is in the air at
@@ -1290,8 +1304,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
-  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, tight-end
-    concepts (Y-option, stick-nod, play-action), staying in to block on passes, motion; the defence's
+  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, play-action,
+    staying in to block on passes, motion. Shot plays against single-high (four verticals,
+    stick-nod) complete far more than the NFL's deep throws: the seams against one post safety; the defence's
     personnel and alignment adjustments beyond the call sheet (the slot defender over the tight
     end stays where his coverage puts him).
   - Penalties beyond section 21's seven (delay of game, illegal formation and motion, roughing,
@@ -1375,6 +1390,15 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
     concept's throws to him (51% caught, 19 yards a target); the curl-flat stick 18% of that
     concept's (76% caught, 5.3 yards); the smash corner 41% caught. Passes from 11 personnel: 7.3
     yards a dropback (10: 7.2), sacks 4.6-4.8%.
+  - **Tight-end concepts** (section 13): Y-option and stick-nod.
+    - Y-option (11 personnel, all coverages): he gets 25-26% of the concept's throws, caught 77-80%,
+      for 7.7-8.6 yards a target (NFL tight ends ~70%, ~7.5).
+    - Stick-nod: 54% of the concept's throws to him, caught 62%, 22.6 yards a target - and 15.4
+      yards a dropback (four verticals 14.8): against Cover 3 the hook carries him to 12 yards,
+      the post safety takes the other seam, and the nod is alone (76% caught, 31 yards). Two seams
+      against one post safety is Cover 3's real weakness, but the shot plays complete far more
+      than the NFL's ~35-45% on deep throws - a coverage / accuracy calibration gap (section 20).
+      In the 11-on-11 tuner (10 personnel) it's sacked 14% of the time (the deep drop).
 - **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
   `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
   stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs

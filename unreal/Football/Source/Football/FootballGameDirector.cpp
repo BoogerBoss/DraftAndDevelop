@@ -153,8 +153,8 @@ bool AFootballGameDirector::HumanOnOffense() const
 
 FString AFootballGameDirector::CallName(int32 C) const
 {
-	if (C < 6) return ANSI_TO_TCHAR(fsim::playbook()[size_t(C)].name);
-	return ANSI_TO_TCHAR(fsim::run_book()[size_t(C - 6)].name);
+	if (C < NumPass()) return ANSI_TO_TCHAR(fsim::playbook()[size_t(C)].name);
+	return ANSI_TO_TCHAR(fsim::run_book()[size_t(C - NumPass())].name);
 }
 
 // The game's next play. Fourth-down kicks, kneels, quarters and the end of the game are resolved
@@ -170,7 +170,7 @@ void AFootballGameDirector::NextSnap()
 		return;
 	}
 	SnapState = Game->state();
-	Choice = Call.run >= 0 ? 6 + Call.run : Call.play;
+	Choice = Call.run >= 0 ? NumPass() + Call.run : Call.play;
 	Eyes = fsim::EyesStart::Middle;
 	Play = MakeUnique<fsim::PassPlay>(Call); // the formation, shown before the snap
 	BuildField();
@@ -183,7 +183,7 @@ void AFootballGameDirector::Snap()
 {
 	if (HumanOnOffense())
 	{
-		Call = Game->call_offense(Choice < 6 ? Choice : 0, Choice >= 6 ? Choice - 6 : -1, Eyes);
+		Call = Game->call_offense(Choice < NumPass() ? Choice : 0, Choice >= NumPass() ? Choice - NumPass() : -1, Eyes);
 	}
 	Play = MakeUnique<fsim::PassPlay>(Call);
 	ShowPlay();
@@ -273,8 +273,8 @@ void AFootballGameDirector::PreSnapInput(APlayerController* PC)
 	{
 		// Show the new call's formation (the back lines up away from a run's hole).
 		fsim::PassSetup Preview = Call;
-		Preview.run = Choice >= 6 ? Choice - 6 : -1;
-		if (Choice < 6) Preview.play = Choice;
+		Preview.run = Choice >= NumPass() ? Choice - NumPass() : -1;
+		if (Choice < NumPass()) Preview.play = Choice;
 		Play = MakeUnique<fsim::PassPlay>(Preview);
 		ShowPlay();
 	}
@@ -417,7 +417,7 @@ void AFootballGameDirector::UpdateBall(float Alpha)
 // Button icons over the receivers' heads while you're the QB on a pass play.
 void AFootballGameDirector::UpdateLabels()
 {
-	const bool bShow = HumanOnOffense() && Call.run < 0 && Choice < 6 &&
+	const bool bShow = HumanOnOffense() && Call.run < 0 && Choice < NumPass() &&
 					   (Stage == EStage::PreSnap || (Stage == EStage::Live && Play->phase() == fsim::PlayPhase::Dropback));
 	const FVector CamLoc = Camera ? Camera->GetActorLocation() : FVector::ZeroVector;
 	for (int32 i = 0; i < 5; ++i)
@@ -469,7 +469,7 @@ void AFootballGameDirector::ShowHud() const
 		{
 			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(250, 199, 117),
 				FString::Printf(TEXT("YOUR CALL (%s):  < %s >      QB eyes start: %s      A / Space: snap it"), TeamNames[S.offense], *CallName(Choice),
-					Choice < 6 ? EyesName(Eyes) : TEXT("-")),
+					Choice < NumPass() ? EyesName(Eyes) : TEXT("-")),
 				true, FVector2D(1.8f, 1.8f));
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
 				TEXT("D-pad / arrows: change play    LB / Q: eyes middle-left-right    Start / T: watch the AI    Back / R: new game"));
@@ -480,7 +480,7 @@ void AFootballGameDirector::ShowHud() const
 		else
 		{
 			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(200, 200, 200),
-				FString::Printf(TEXT("%s offense: %s   %s"), TeamNames[S.offense], *CallName(Call.run >= 0 ? 6 + Call.run : Call.play),
+				FString::Printf(TEXT("%s offense: %s   %s"), TeamNames[S.offense], *CallName(Call.run >= 0 ? NumPass() + Call.run : Call.play),
 					bWatchAI ? TEXT("[watching - Start / T to take over]") : TEXT("[your defence is AI - hold Y / F to fast-forward]")));
 		}
 		break;

@@ -52,7 +52,9 @@ struct QbRatings {
 BodyParams skill_params(const SkillRatings& r);
 BodyParams qb_params(const QbRatings& r);
 
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig };
+// Option: a 6-yard stem, then away from his man's leverage (man) or a sit in the window (zone).
+// StickNod: the stick's stem and a nod outside at 5-6 yards, then up the seam.
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod };
 const char* to_string(Route r);
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
@@ -150,6 +152,10 @@ struct PassConcept {
     // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
     // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
     int te_route = -1;
+    // A tight-end concept (Rob 2026-11-18): routes[] and the read are by the tight end's side - slot 0
+    // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -
+    // and the read starts on his side.
+    bool te_concept = false;
 };
 const std::vector<PassConcept>& playbook();
 
