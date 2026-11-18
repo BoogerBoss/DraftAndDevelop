@@ -141,7 +141,7 @@ poisoning the water (23), franchise mode + quick game (24).
 | Development (6 ages, development archetypes, prospect types) | Full | Tuning | 5 |
 | Personality, preferences, personality archetypes | 9 traits, preferences, a couple of example personality archetypes | Drift toward coaches' personality (stage 6), full archetype list | 5–6 |
 | Mentors | — | Later | 6+ |
-| Staff (24 ratings, role map P9b) | Stage 4–5: head coach, coordinators, GM, scouts; stage 6: full list, careers, growth | Coach trades, coaching trees, special-trait list | 4–6 |
+| Staff (33 ratings incl. 9 group sliders, role map P9b) | Stage 4–5: head coach, coordinators, GM, scouts; stage 6: full list, careers, growth | Coach trades, coaching trees, special-trait list | 4–6 |
 | Early negotiation | In-season extensions, pitch window, contract cooling-off | Tampering risk, poisoning the water | 6 |
 | Legacy traits, sons of former players | History data stored from day one | Later | — |
 | Names, hometowns, colleges | Full lists + real-name check on colleges | — | 4–5 |

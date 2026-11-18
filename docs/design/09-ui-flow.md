@@ -46,7 +46,7 @@ and pages (done) · 7 Settings (done).
 | **Transactions** | Cap table and contracts · negotiations and extensions · tags and tenders · free agency (day by day) · trades (trade finder, offers, block) · waivers and practice squad · transaction log |
 | **League** | Standings · schedule and results · stats and leaders · news · awards and power rankings · other teams · history, records and almanac |
 | **Business** | Owner (goals, standing) · budget · revenue · tickets and fans · facilities (linked from Team). Hidden when the business setting is off |
-| **Settings** (a menu, not a section) | Delegation defaults, difficulty, alerts, density, accessibility, saves |
+| **Settings** (a menu, not a section) | League, Game and App tabs (Segment 7a); delegation defaults live in Team → Staff → Who handles what, linked from here |
 
 ### Collapsing side panels
 - On **Home** both side panels are open.
@@ -87,9 +87,10 @@ layout.
 - Later idea: context sets for game day or draft night.
 
 ### Also from the research (to apply across segments)
-Per-type alert settings (show / pause / mute, restore muted) · a "Why?" button opening a breakdown panel (not hover
-tooltips on a pad) · a "pin to compare" tray available anywhere · labelled shortcuts / bookmarks · preset column
-sets for dense tables on a pad · text readable on a TV.
+Per-type alert settings (show / pause / mute, restore muted) → **done in 7a** · a "Why?" breakdown panel → **done
+in 6e** (click to open a drawer, no hover) · a "pin to compare" tray → **replaced by Compare (6d, 2 players at
+most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset column sets → **saved table views
+(6d)** · text readable on a TV → _dropped for now: PC-first layout; revisit with controller support_.
 
 ## Segment 2: the regular-season week (agreed 2026-11-17)
 
@@ -195,7 +196,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 - **Phases follow the pro calendar** (order and dates checked against the pro rules files at build time). Shown on
   the calendar Home as **coloured bands**; the to-do list shows the current phase's checklist.
 - **Each phase opens with an intro card** (what it is, deadlines, what's yours, what staff do if you delegate), with
-  **"don't show again"**. All cards also live in the **encyclopedia** (see notes).
+  **"don't show again"**. All cards also live in the **Front Office Handbook** (Key dates, 6f).
 - **Bulk tools** wherever a chore repeats (re-signings, cut-down, practice squad). Every stop can be delegated; the
   whole offseason can run on Fast-forward.
 
@@ -433,7 +434,9 @@ Sub-tabs:
 - **Assignments:** pro scouts; target = a player, a team, a position group, a shortlist or "director decides".
 
 #### The player page (prospects and pros, opens from anywhere)
-Header: verdict, % scouted, projected range vs the mock (prospects), flags, profile type. Tabs: **Report** (grades
+_Superseded by **6a** (one page for every player, six tabs). Kept for the scouting detail; the "Draft profile" tab
+below became a sub-tab of 6a's Reports tab. The prospect "card in a drawer" in the draft room and free agency is the
+6a page shown in a drawer._ Original 5g version — Header: verdict, % scouted, projected range vs the mock (prospects), flags, profile type. Tabs: **Report** (grades
 at the level the fog allows) · **Scouts** (each scout's report, confidence, track record, disagreements) ·
 **Measurables** (combine, pro day, private workouts side by side) · **Production** (stats with strength of
 opposition) · **Personality** · **Medical** · **Comparables** · **Fit**. Actions: add to a shortlist, assign a
@@ -516,7 +519,7 @@ loyal to the coach react (morale).
 ## Segment 6: shared cards and pages (agreed 2026-11-18)
 The pieces that open from everywhere (everything is a link). Parts: **6a** player page and quick card · **6b** coach
 and staff page, staff chart · **6c** team page · **6d** tables, shortlists and compare · **6e** the "Why?" panel ·
-**6f** encyclopedia (intro cards, More info, rulebook, concepts, search).
+**6f** Front Office Handbook (intro cards, More info, rulebook, concepts, search).
 
 ### 6a. Player page and quick card (agreed 2026-11-18)
 **One page for every player** (yours, other teams', free agents, prospects); the tabs fill by context. Everything
@@ -627,7 +630,7 @@ coach ratings, owner standing, staff recommendations).
   leave the screen. In tables, clicking a cell opens it and clicking a column header sorts.
 - **Top to bottom:**
   1. **Definition** (Rob 2026-11-18): what this is in one or two lines (e.g. toughness: playing through pain and
-     knocks, how quickly he's back from minor hits) and a **More info** link to its encyclopedia entry.
+     knocks, how quickly he's back from minor hits) and a **More info** link to its Front Office Handbook entry.
   2. **The number and its confidence:** the band or letter and why it's that wide.
   3. **Source:** who says so and when ("OL coach, practice report, 2 days ago"; "pro scout, week 9").
   4. **How it's built:** **up to 5 contribution lines** with + / − ("playing time −8, contract +5, winning +4"),

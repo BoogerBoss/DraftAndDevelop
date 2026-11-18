@@ -18,8 +18,8 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | 8.1 | ~~Inbox~~ → **Alternative to the inbox** | **No traditional inbox.** Alternatives to choose from in pass 2 (see below). Whatever we pick must still sort Decision / FYI / Story and let you act in place |
 | 8.2 | Advisor council | Keep: staff advice, accuracy and bias from their ratings / traits |
 | 8.3 | Offseason checklist | Keep: calendar + checklist that explains each phase as it arrives |
-| 8.4 | "Why" tooltips | Keep, fog-aware: source and confidence of every number |
-| 8.5 | Layout | Keep: dense, fixed navigation, gamepad first, mouse / keyboard too, density modes |
+| 8.4 | "Why" tooltips | Keep, fog-aware: source and confidence of every number **Topic 9 6e: a click-to-open "Why?" drawer, not hover tooltips.** |
+| 8.5 | Layout | Keep: dense, fixed navigation, gamepad first, mouse / keyboard too **(superseded by Topic 9: one dense PC layout first, controller layered on top)**, density modes |
 
 **8.1 inbox alternatives (pick or combine in pass 2):**
 - **Weekly staff briefing** — a short meeting each week (and at each offseason phase) where staff present
@@ -54,7 +54,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | 8.14 | Editors | Keep, stage 7: players, teams, league, draft classes |
 | 8.15 | Commissioner and difficulty | Keep: God Mode, multi-team control; difficulty split into on-field (opponent AI level, Topic 7 V4 — _pass 3 X1_) and management (AI GM skill, fog strength, owner patience) |
 | 8.16 | Import / export, mods | Import / export of leagues, rules, draft classes keep; mods later |
-| 8.17 | Saves | Keep: multiple franchises, autosave, 30+ season soak tests, optional week rewind (off in ironman) |
+| 8.17 | Saves | Keep: multiple franchises, autosave, 30+ season soak tests, ~~optional week rewind (off in ironman)~~ **no rewind, no ironman (Topic 9 7c)** |
 | 8.18 | Scenario starts | **Long-term nice to have — the third game mode** (confirmed 2026-11-16) (after Franchise and Quick game), e.g. "rebuild a 2–15 team with no cap space" |
 | 8.19 | Game-wide rules | Adopt the research lessons as rules for every topic (see MANAGEMENT.md) |
 
@@ -64,8 +64,8 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | Triage inbox | **Replaced** → inbox alternatives, pass 2 (8.1) |
 | Advisor council | **Keep** (8.2) |
 | Offseason calendar and checklist | **Keep** (8.3) |
-| "Why" tooltips | **Keep**, fog-aware (8.4) |
-| Dense gamepad-friendly layouts | **Keep** (8.5) |
+| "Why" tooltips | **Keep**, fog-aware (8.4); click-to-open drawer (Topic 9 6e) |
+| Dense gamepad-friendly layouts | **Keep** (8.5); PC-first since Topic 9 |
 | News feed, stories, awards, rankings | **Keep** (8.6) |
 | Stat leaders, records, history, transactions | **Keep** (8.7) |
 | League almanac | **Keep** (8.8) |
@@ -79,7 +79,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | God Mode, multi-team, difficulty | **Keep** (8.15) |
 | Import / export; mods | **Keep**; mods later (8.16) |
 | Save / load multiple franchises | **Keep** (8.17) |
-| Week rewind, robust saves, soak tests | **Keep** (8.17) |
+| Week rewind, robust saves, soak tests | **Keep** (8.17); **rewind dropped (Topic 9 7c)** |
 | Challenge / scenario starts | **Keep — third game mode** (8.18) |
 
 ## Pass 2 (done 2026-11-16)
@@ -110,7 +110,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | Advisor council ("Ask staff") | Full | — | 5 |
 | Offseason calendar and checklist | Full | — | 4 |
 | "Why" tooltips (fog-aware) | Full | — | 5 |
-| Layout (dense, gamepad first, density modes) | Full | — | 4–7 |
+| Layout (dense, PC first, controller layered on, density modes) | Full | — | 4–7 |
 | Accessibility | Basics | Full set (low priority) | 7+ |
 | News, stories, weekly awards, power rankings | Full | — | 6 |
 | Stats, records, history, transaction log, almanac | Full | — | 4–6 |
@@ -118,7 +118,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | Stat sanity checks (developer tests) | Full | — | 3 |
 | Sim controls, fast multi-season sim, auto-management | Full | — | 4–5 |
 | Difficulty pickers, league sliders | Full | — | 4–6 |
-| Saves (versioned, autosave, rewind, ironman) | Full | — | 4 |
+| Saves (versioned, autosave after major events; no rewind or ironman, Topic 9 7c) | Full | — | 4 |
 | Editors (players, teams, league, draft classes) | Full | — | 7 |
 | Import / export (leagues, rules, draft classes) | Full | Mods | 7 |
 | Commissioner / God Mode, multi-team control | Full | — | 7 |
