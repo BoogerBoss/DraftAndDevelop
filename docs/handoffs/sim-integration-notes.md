@@ -65,7 +65,9 @@ How the sim's current per-drill structs map onto the full model:
 | `SkillRatings.route_running` | `short_routes` / `medium_routes` / `deep_routes` by route depth; `release` against press; **`hand_fighting`** against downfield contact (counters route squeeze) |
 | `SkillRatings.hands` | `catching`; contested: `catch_in_traffic`; off-target: `spectacular_catch` |
 | `SkillRatings.awareness` | receivers `finding_space` (zone) + `anticipation`; defenders `play_recognition` |
-| `SkillRatings.ball_skills` | receivers `ball_tracking`, `spectacular_catch`; defenders `interceptions`, `pass_breakups`; coverage itself: `man_coverage`, `zone_coverage`, `press`, `coverage_footwork`, `flip_hips`, **`route_squeeze`** (downfield contact; while the CB wins, the receiver's top speed is capped — see `docs/handoffs/sim-note-downfield-contact.md`) |
+| `SkillRatings.ball_tracking` | receivers `ball_tracking` (own sim field since 6b83e89) |
+| `SkillRatings.block_shedding` | defenders `block_shedding` (own sim field since 1e04c30; replaced `tackling` as the stand-in for shedding blocks) |
+| `SkillRatings.ball_skills` | receivers `spectacular_catch`; defenders `interceptions`, `pass_breakups`; coverage itself: `man_coverage`, `zone_coverage`, `press`, `coverage_footwork`, `flip_hips`, **`route_squeeze`** (downfield contact; while the CB wins, the receiver's top speed is capped — see `docs/handoffs/sim-note-downfield-contact.md`) |
 | `SkillRatings.elusiveness / break_tackle / ball_security / tackling / hit_power` | as the carrier / tackler rows |
 | `QbRatings.arm` | `arm_strength`; `release_speed` for the time to throw |
 | `QbRatings.accuracy` | `short_accuracy` / `medium_accuracy` / `deep_accuracy` by throw depth, `throw_on_run` when moving, `throw_under_pressure` when hit |
