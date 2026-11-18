@@ -35,14 +35,17 @@ and pages (done) · 7 Settings (done).
   with more than fits shows the first few plus "+N", which opens the day's full list. Selecting an icon opens that
   item. **Practice toggle:** switches the calendar to each day's practice plan, editable in place (intensity, focus,
   rest days). Month view only; a week view can come later if needed.
-- **Right — section navigation** (vertical; Rob 2026-11-18, see "Layout and navigation" below).
-- Home's columns (Rob 2026-11-18): **left rail open** (to-do list, pins, Settings, Handbook) · **calendar** (main
-  area) · **cards** (next game, snapshot) as its context column · **section navigation** on the far right.
+- **Navigation:** the command sidebar on the left (Rob 2026-11-18, see "Layout: the command sidebar" below).
+- Home (Rob 2026-11-18): **command sidebar open** · **calendar** (main area) · **cards** (next game, snapshot) as its
+  context column; the to-do list opens from the sidebar.
+- **Home's cards are customisable** (Rob 2026-11-18), **only on Home**: choose which cards show and their order
+  (e.g. next game, snapshot, standings, cap, injuries, news, owner standing, shortlist alerts). Every other screen's
+  context column is fixed, so each screen always looks the same.
 
 ### Sections (Rob 2026-11-18, replaces the original list)
-Clicking a section opens its main screen (**the screen you last used there**; Roster etc. on first visit). A
-**screen bar** along the top of the content lists the section's screens, so any sibling is one more click; a
-screen's own tabs sit below the screen bar (two levels at most).
+Clicking a section opens its main screen (**the screen you last used there**; Roster etc. on first visit). The
+**command sidebar** lists the section's screens, so any sibling is one more click; a screen's own tabs sit in one
+row at the top of the main area.
 
 | Section | Screens |
 |---|---|
@@ -54,25 +57,32 @@ screen's own tabs sit below the screen bar (two levels at most).
 | **League** | Standings (with a **power rankings** view) · Schedule and results · Stats and leaders · News · Awards · History, records and almanac. **No "other teams" screen**: every team name links to its team page (6c) |
 | **Business** | Owner · Budget · Revenue · Tickets and fans · Facilities (here only; Team links to it). Hidden when the business setting is Off |
 
-### Layout and navigation (Rob 2026-11-18)
-Every screen, left to right: **left rail · main area (~70 %) · context column (~30 %, collapsible) · section
-navigation strip**.
-- **Left rail** (your stuff): the **to-do** count (red badge for urgent; click slides the list out) · **pins** (up to 4
-  screens you keep one click away) · **Settings** and the **Front Office Handbook** at the bottom. Open on Home,
-  a thin icon strip elsewhere; **click**, never hover.
-- **Section navigation strip** (where to go), a permanent thin icon strip on the **far right edge**: the **"Now"
-  group** on top, then Home · Team · Staff · Scouting · Transactions · League · Business. Click expands its labels.
-  It sits **beside** the context column and the Why? drawer, never over them, so the right edge doesn't fight.
-- **"Now" group:** 3–4 shortcuts that follow the season phase (game weeks: Depth chart · Game plan · Practice ·
-  Injuries; carousel: Hiring · Staff chart · Firings; re-signings: Expiring · Tags · Cap table; free agency: Free
-  agency · Contracts · Shortlists; draft: Draft room · Shortlists; camp and cut-down: Depth chart · Roster · Waivers).
-  _Draft: automatic by default, any slot swappable per phase and remembered._
-- **Clicks:** 1 to any section (last screen used), any "Now" item or pin; 2 to any screen (the "≤2 presses"
-  budget from the research).
+### Layout: the command sidebar (Rob 2026-11-18, replaces the left-rail / right-strip split)
+Every screen, left to right: **command sidebar · main area (~70 %) · context column (~30 %, collapsible)**, under a
+slim top bar. The right edge holds only information (the context column and the Why? drawer), never navigation.
+- **Command sidebar** (all navigation in one place), top to bottom: **To-do** (red count; opens the list over the main
+  area) · **Shortcuts** · the seven **sections** · **Handbook** and **Settings** at the bottom.
+  - **Open** (about 200 px, labels): the current section is expanded to list its screens, so any screen in it is
+    one click; another section's screens are two (click the section, its list opens).
+  - **Collapsed** (about 56 px, icons): clicking a section icon shows its screens in a small **flyout**; clicking the
+    same icon twice goes to the screen you last used there. Flyouts close on a pick or a click elsewhere; never hover.
+  - _Draft default: open on Home, collapsed elsewhere, always collapsed on live screens; a toggle (button or key)
+    overrides and is remembered._
+- **Shortcuts** (Rob 2026-11-18: "Now" and pins merged into one group): on top, **this phase's** 3–4 screens, chosen
+  automatically (game weeks: Depth chart · Game plan · Practice · Injuries; carousel: Hiring · Staff chart · Firings;
+  re-signings: Expiring · Tags · Cap table; free agency: Free agency · Contracts · Shortlists; draft: Draft room ·
+  Shortlists; camp and cut-down: Depth chart · Roster · Waivers); below a thin line, **your pins** (any screen, kept
+  in every phase). Collapsed, it's one icon with a flyout.
+- **Top bar:** date and phase · a **wide search** (players, staff, teams, Handbook) · the **next-stop box** ·
+  **Continue** in the top-right corner (Stop while simming), so you read the next stop right before you press.
+- **Screen tabs** sit in one row at the top of the main area (the separate screen bar is gone; the sidebar lists a
+  section's screens).
+- **Clicks:** 1 to any screen in the current section, any shortcut or any section; 2 to any other screen.
 
 ### Always visible
-Date and phase · **next-stop box** (below; it also shows the next deadline when that's a different event, Rob
-2026-11-18) · **Continue** · **Stop** (while simming) · search. (To-do, Settings and the Handbook are on the left rail.)
+The top bar: date and phase · search · **next-stop box** (it also shows the next deadline when that's a different
+event, Rob 2026-11-18) · **Continue** top-right · **Stop** (while simming). To-do, Shortcuts, sections, Settings and
+the Handbook are in the command sidebar.
 
 ### Continue, sim to a date, Fast-forward, Stop
 - **Continue** sims ahead and stops only on urgent decisions; staff handle the rest under the delegation settings.
@@ -106,7 +116,7 @@ layout.
 | ↙ *Customisable* | ↓ **League** | ↘ **Business** (default; becomes customisable when business is off) |
 
 - The four directions, ↖ Staff (Rob 2026-11-18) and the centre are fixed; ↗ and ↙ are customisable. _Draft: the
-  customisable slots and the left rail's pins could share one list._
+  customisable slots could mirror your pinned shortcuts._
 - **Customisable slots start empty**, labelled "Customisable"; selecting one asks which screen to put there, and it
   stays until changed.
 - Later idea: context sets for game day or draft night.
@@ -681,7 +691,7 @@ coach ratings, owner standing, staff recommendations).
 ### 6f. The Front Office Handbook (agreed 2026-11-18)
 The game's one reference (was "encyclopedia"; "almanac" stays the League section's history and records). Every
 **More info** link and every Why? definition points into it.
-- **Getting in:** the book icon on the left rail, More info links, and the global search
+- **Getting in:** the Handbook icon in the command sidebar, More info links, and the global search
   (which returns players, coaches, teams and handbook entries together). Most people will arrive by following a
   rating's Why? down the rabbit hole. Opens as its own screen; **Back** returns you.
 - **Search box on every section** searching the whole handbook; results jump straight to the entry, even in a
@@ -751,7 +761,7 @@ Rules every screen follows, so the same job always looks and works the same.
 - **Meetings and dialogue only when something changed** (complaint review, Rob 2026-11-18): weekly meetings, press
   conferences and agent lines appear when there's news (a losing streak, a contract issue, a big win), not on a
   fixed schedule, and never as a forced weekly click (Topic 5 L6).
-- **Home follows the grid too:** with the left rail open and the section strip on the right, the rest of the screen is the same
+- **Home follows the grid too:** beside the command sidebar, the rest of the screen is the same
   ~70 / 30 split: the **calendar** is the main area and the **cards** (next game, snapshot) are its context column.
 
 ## Segment 7: settings (agreed 2026-11-18)
@@ -835,7 +845,7 @@ PC first; controller support is layered on later (principles). Notes collected f
 - Text readable on a TV: revisit when controller support is built.
 
 ## Notes for later segments
-- **1080p mock-up before building** (complaint review, Rob 2026-11-18): check a live screen with the left rail, the
+- **1080p mock-up before building** (complaint review, Rob 2026-11-18): check a live screen with the command sidebar, the
   70 / 30 grid, the context column and the Why? drawer all open at 1920 × 1080, so density holds where most players
   are (FM27 limited density modes to 1440p+ and drew complaints).
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
