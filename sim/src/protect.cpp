@@ -175,7 +175,13 @@ void PassPlay::half_slide_pickups()
             continue;
         }
         const Vec2 seen_back = seen(defenders_[std::size_t(i)], back_lag);
-        if (!back_blocking_ && t >= Scalar(0.15) && t < back_release_ && ys <= yards(0.5) && seen_back.x < yards(1.5)) {
+        // He's coming: at the line, or charging it (inside 4 yd, closing faster than 2 m/s) as the
+        // back sees him (13 4.4: a threat that has shown by the release keeps him in; T: the
+        // research's at-the-line trigger let the Cover 0 edge blitzer, 5 yd deep at the snap, come
+        // after the back had left on his route).
+        const Vec2 seen_back2 = seen(defenders_[std::size_t(i)], back_lag + 6);
+        const bool charging = seen_back.x < yards(4) && (seen_back.x - seen_back2.x) / (6 * kTickDt) < -2;
+        if (!back_blocking_ && t >= Scalar(0.15) && t < back_release_ && ys <= yards(0.5) && (seen_back.x < yards(1.5) || charging)) {
             pick_up(receivers_[4], i, true);
             continue;
         }

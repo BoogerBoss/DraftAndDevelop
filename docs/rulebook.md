@@ -373,8 +373,14 @@ middle as a robber instead.
     he helps inside as the centre does in Jet.
   - **The back** checks: he sets beside the QB on the man side (a yard across, 0.6 m in front)
     until 0.6 s, and takes the first man-side blitzer (half a yard into the slide side at most)
-    who's inside 1.5 yd of the line, as he sees him (lag 3 + 10 x (1 - anticipation) ticks), from
-    0.15 s. Then he runs his route from where he is.
+    who's inside 1.5 yd of the line - or charging it: inside 4 yd and closing faster than 2 m/s (T:
+    with the line alone the Cover 0 edge blitzer, 5 yd deep, came after the back had left) - as he
+    sees him (lag 3 + 10 x (1 - anticipation) ticks), from 0.15 s. Then he runs his route from where
+    he is.
+  - Against Cover 0 (R: 13, the Zero table) the slide takes the A-gap safety, the back the edge
+    safety, and the Mike - manned on the back - sees him block and rushes free inside (the green
+    dog: the QB's hot). Seven rush against six; a rusher comes free on 65% of Cover 0 snaps (was
+    83%; the research's 35-55% is for a six-man rush).
   - Anyone else coming is unaccounted (the QB's: hot). An edge blitzer outside the slide is one.
 - **The hot count** (R: 13 4.2 step 6, 5.1-5.2; `protect.cpp`, `pressure.cpp`): the off-ball threats
   the protection doesn't absorb - in Jet everyone past the Mike; in a half slide also the first
