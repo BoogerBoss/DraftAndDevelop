@@ -35,30 +35,44 @@ and pages (done) · 7 Settings (done).
   with more than fits shows the first few plus "+N", which opens the day's full list. Selecting an icon opens that
   item. **Practice toggle:** switches the calendar to each day's practice plan, editable in place (intensity, focus,
   rest days). Month view only; a week view can come later if needed.
-- **Section menu** (vertical): Home · Team · Scouting · Transactions · League · Business. **Moved to the left**
-  (Rob 2026-11-18, consistency pass): Home is now **section menu + to-do on the left · calendar in the middle · the
-  cards (next game, snapshot) on the right**, so the right edge belongs to content on every screen.
+- **Right — section navigation** (vertical; Rob 2026-11-18, see "Layout and navigation" below).
+- Home's columns (Rob 2026-11-18): **left rail open** (to-do list, pins, Settings, Handbook) · **calendar** (main
+  area) · **cards** (next game, snapshot) as its context column · **section navigation** on the far right.
 
-### Sections
-| Section | Contents |
+### Sections (Rob 2026-11-18, replaces the original list)
+Clicking a section opens its main screen (**the screen you last used there**; Roster etc. on first visit). A
+**screen bar** along the top of the content lists the section's screens, so any sibling is one more click; a
+screen's own tabs sit below the screen bar (two levels at most).
+
+| Section | Screens |
 |---|---|
-| **Home** | Calendar, to-do, the cards below the calendar where needed (next game, snapshot) |
-| **Team** | Roster · depth chart and package presets · game plan and playbook · practice and training · injuries and medical · locker room and morale · scheme proficiency · **Staff** (coaches, scouts, front office, hiring, "who handles what") |
-| **Scouting** | Draft boards and shortlists · prospects · scouting assignments · combine and pro days · **draft room** on draft day · **pro scouting** of other teams' players |
-| **Transactions** | Cap table and contracts · negotiations and extensions · tags and tenders · free agency (day by day) · trades (trade finder, offers, block) · waivers and practice squad · transaction log |
-| **League** | Standings · schedule and results · stats and leaders · news · awards and power rankings · other teams · history, records and almanac |
-| **Business** | Owner (goals, standing) · budget · revenue · tickets and fans · facilities (linked from Team). Hidden when the business setting is off |
-| **Settings** (a menu, not a section) | League, Game and App tabs (Segment 7a); delegation defaults live in Team → Staff → Who handles what, linked from here |
+| **Home** | Calendar, to-do, cards |
+| **Team** | Roster · Depth chart and packages · Game plan and playbook (**scheme proficiency** as a tab) · Practice and training · Injuries and medical · Locker room and morale |
+| **Staff** | **Staff chart** (opens here) · Who handles what · People · Hiring (live carousel view during the carousel; the Black Monday firings list opens here) |
+| **Scouting** | College · Pro · Shortlists (with the alerts list) · the draft room and combine week as events |
+| **Transactions** | **Contracts** (tabs: Cap table · Expiring and extensions · Tags and tenders) · Free agency · Trades · Waivers and practice squad · Transaction log |
+| **League** | Standings (with a **power rankings** view) · Schedule and results · Stats and leaders · News · Awards · History, records and almanac. **No "other teams" screen**: every team name links to its team page (6c) |
+| **Business** | Owner · Budget · Revenue · Tickets and fans · Facilities (here only; Team links to it). Hidden when the business setting is Off |
 
-### Collapsing side panels
-- On **Home** both side panels are open.
-- On **every other screen** they collapse to **one thin left rail**: the open to-do count on top (red badge for
-  urgent), the section icons below with the current one highlighted. **Click** (not hover) slides the to-do list or
-  the menu out over the screen; clicking away tucks it back. Nothing navigational sits on the right edge.
+### Layout and navigation (Rob 2026-11-18)
+Every screen, left to right: **left rail · main area (~70 %) · context column (~30 %, collapsible) · section
+navigation strip**.
+- **Left rail** (your stuff): the **to-do** count (red badge for urgent; click slides the list out) · **pins** (up to 4
+  screens you keep one click away) · **Settings** and the **Front Office Handbook** at the bottom. Open on Home,
+  a thin icon strip elsewhere; **click**, never hover.
+- **Section navigation strip** (where to go), a permanent thin icon strip on the **far right edge**: the **"Now"
+  group** on top, then Home · Team · Staff · Scouting · Transactions · League · Business. Click expands its labels.
+  It sits **beside** the context column and the Why? drawer, never over them, so the right edge doesn't fight.
+- **"Now" group:** 3–4 shortcuts that follow the season phase (game weeks: Depth chart · Game plan · Practice ·
+  Injuries; carousel: Hiring · Staff chart · Firings; re-signings: Expiring · Tags · Cap table; free agency: Free
+  agency · Contracts · Shortlists; draft: Draft room · Shortlists; camp and cut-down: Depth chart · Roster · Waivers).
+  _Draft: automatic by default, any slot swappable per phase and remembered._
+- **Clicks:** 1 to any section (last screen used), any "Now" item or pin; 2 to any screen (the "≤2 presses"
+  budget from the research).
 
 ### Always visible
 Date and phase · **next-stop box** (below; it also shows the next deadline when that's a different event, Rob
-2026-11-18) · to-do count · **Continue** · **Stop** (while simming) · search · Front Office Handbook icon.
+2026-11-18) · **Continue** · **Stop** (while simming) · search. (To-do, Settings and the Handbook are on the left rail.)
 
 ### Continue, sim to a date, Fast-forward, Stop
 - **Continue** sims ahead and stops only on urgent decisions; staff handle the rest under the delegation settings.
@@ -87,11 +101,12 @@ layout.
 
 | | | |
 |---|---|---|
-| ↖ *Customisable* | ↑ **Team** | ↗ *Customisable* |
+| ↖ **Staff** | ↑ **Team** | ↗ *Customisable* |
 | ← **Transactions** | **Centre: Home** | → **Scouting** |
 | ↙ *Customisable* | ↓ **League** | ↘ **Business** (default; becomes customisable when business is off) |
 
-- The four directions and the centre are fixed.
+- The four directions, ↖ Staff (Rob 2026-11-18) and the centre are fixed; ↗ and ↙ are customisable. _Draft: the
+  customisable slots and the left rail's pins could share one list._
 - **Customisable slots start empty**, labelled "Customisable"; selecting one asks which screen to put there, and it
   stays until changed.
 - Later idea: context sets for game day or draft night.
@@ -588,7 +603,7 @@ Scouts, medical and front-office staff use the same page with their own rating g
 numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates show words until scouted**
 (interviews, your staff's reports on him), then numbers. Replaces Topic 4's "the number stays hidden".
 
-**Staff chart (Team → Staff):**
+**Staff chart (the Staff section):**
 - **Opens by duty:** each duty a row with up to 3 coaches, the effective rating, **red when uncovered**, and "covered
   by the OC at 75 %" for situational duties. Drag a coach onto a duty to add him (up to 3), off to remove.
 - **Workload toggle:** switches to one row per coach with his load bar (Light / Full / Stretched / Overloaded) and
@@ -666,7 +681,7 @@ coach ratings, owner standing, staff recommendations).
 ### 6f. The Front Office Handbook (agreed 2026-11-18)
 The game's one reference (was "encyclopedia"; "almanac" stays the League section's history and records). Every
 **More info** link and every Why? definition points into it.
-- **Getting in:** a book icon next to search in the always-visible bar, More info links, and the global search
+- **Getting in:** the book icon on the left rail, More info links, and the global search
   (which returns players, coaches, teams and handbook entries together). Most people will arrive by following a
   rating's Why? down the rabbit hole. Opens as its own screen; **Back** returns you.
 - **Search box on every section** searching the whole handbook; results jump straight to the entry, even in a
@@ -701,7 +716,7 @@ Rules every screen follows, so the same job always looks and works the same.
   if a drawer is open, Back closes the drawer first.
 - **Shortlists live in Scouting** (Rob 2026-11-18): a third top tab beside College and Pro, holding every player
   shortlist and the **alerts list** (every bell and "remind me" date). Free agency, trades and the draft keep the
-  shortlist selector. Coach shortlists stay with hiring (Team → Staff).
+  shortlist selector. Coach shortlists stay with hiring (Staff → Hiring).
 - **One grid on every screen** (Rob 2026-11-18): the main area **~70 %** and a **context column ~30 %** on the right
   (the "rail"). It holds what supports the screen: live screens the ticker, offers and the counterpart's response;
   the player page suggestions, compare with my starter and alerts; tables needs and cap. **Fixed order top to
@@ -736,7 +751,7 @@ Rules every screen follows, so the same job always looks and works the same.
 - **Meetings and dialogue only when something changed** (complaint review, Rob 2026-11-18): weekly meetings, press
   conferences and agent lines appear when there's news (a losing streak, a contract issue, a big win), not on a
   fixed schedule, and never as a forced weekly click (Topic 5 L6).
-- **Home follows the grid too:** with the left panel (section menu + to-do) open, the rest of the screen is the same
+- **Home follows the grid too:** with the left rail open and the section strip on the right, the rest of the screen is the same
   ~70 / 30 split: the **calendar** is the main area and the **cards** (next game, snapshot) are its context column.
 
 ## Segment 7: settings (agreed 2026-11-18)
@@ -765,7 +780,7 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
   gets a permanent Commissioner badge**.
 
 **2. Game** (this save, any time)
-- **Delegation defaults:** a link to **Team → Staff → Who handles what**, where they live (also reached from any
+- **Delegation defaults:** a link to **Staff → Who handles what**, where they live (also reached from any
   to-do item's **Delegate**).
 - **Game day:** usual involvement level (Play / Coach / Call and result / Sim), the HC's game-management defaults.
 - **Simming:** what stops **Continue** (urgent only, all decisions, or chosen types); Fast-forward speed.

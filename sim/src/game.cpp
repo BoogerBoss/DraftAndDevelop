@@ -416,13 +416,14 @@ PassSetup Game::setup_for_next()
     } else {
         // Concepts that fit the distance: quick game when it's short, shots and intermediate
         // routes when it's long. With a tight end the tight-end concepts join in: Y-option on
-        // short and medium downs, stick-nod as a shot (6, 7).
+        // short and medium downs, stick-nod as a shot, PA cross on early downs (6, 7, 8).
         const bool te = s.personnel == 11;
         std::vector<int> pool;
         if (dist <= 3) pool = {1, 4, 5, 2};
         else if (dist >= 7) pool = {0, 2, 3, 5};
         else pool = {0, 1, 2, 3, 4, 5};
         if (te && dist <= 6) pool.push_back(6);
+        if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
     }

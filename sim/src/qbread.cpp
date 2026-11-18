@@ -21,6 +21,13 @@ namespace {
 
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
 Scalar sgn(Scalar v) { return v >= 0 ? Scalar(1) : Scalar(-1); }
+Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
+{
+    const Vec2 d = to - from;
+    const Scalar dist = length(d);
+    if (dist < Scalar(0.05)) return {};
+    return d / dist * min(Scalar(1), dist / slow_radius);
+}
 constexpr const char* kSlotName[5] = {"A", "B", "X", "Y", "RB"};
 
 Shell played_shell(Coverage c)
@@ -436,7 +443,7 @@ void PassPlay::presnap_read()
             break;
         }
     }
-    start_step(setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9));
+    start_step((setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + c.fake);
 }
 
 // 12 2.8: fooled by a disguise, he sees the rotation 0.15 + 0.35 x (1 - recognition) s after a
@@ -479,7 +486,15 @@ Input PassPlay::read_qb_ai()
     Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
     const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions);
-    const Scalar set = (setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + set_delay_;
+    const Scalar set = (setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + set_delay_ + c.fake;
+    // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
+    // drops.
+    if (c.fake > 0 && t < c.fake) {
+        const Body& q = w_.body(qb_);
+        const Body& rb = w_.body(receivers_[4]);
+        set_eyes(rb.pos);
+        return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
+    }
     const int lag = 2 + static_cast<int>(std::lround(8 * (1 - r))); // 12 5.1: he sees them a moment late
     const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
 
