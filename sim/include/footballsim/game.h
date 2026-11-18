@@ -70,6 +70,8 @@ struct Rules {
     Scalar false_start_away = Scalar(1.15);  // crowd noise: the visitors' line (home x 0.85)
     Scalar offside_rate = Scalar(0.0062);    // per snap, at the defensive line's average proneness 1
     Scalar hard_count = Scalar(2.5);         // 3rd or 4th and 1-2: the hard count draws the defence offside
+    Scalar personnel_11 = Scalar(0.8);      // share of snaps with an in-line tight end (else four wide)
+    Scalar personnel_11_long = Scalar(0.5); // ... on 3rd and 4th and 7+
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
 };
 
@@ -96,6 +98,7 @@ struct Team {
     Coordinator dc;
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
+    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight end as a blocker (11 personnel: receiver 1 or 2)
     std::array<SkillRatings, 7> defenders{};
     std::array<LinemanRatings, 5> line{LinemanRatings::tackle(75), LinemanRatings::overall(75, 142), LinemanRatings::overall(75, 138),
                                        LinemanRatings::overall(75, 142), LinemanRatings::tackle(75)};

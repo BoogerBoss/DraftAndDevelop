@@ -36,7 +36,6 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 }
 
 constexpr Scalar kOlY[5] = {Scalar(2.8), Scalar(1.4), Scalar(0), Scalar(-1.4), Scalar(-2.8)}; // m
-constexpr Scalar kDlY[4] = {Scalar(3.9), Scalar(0.8), Scalar(-0.8), Scalar(-3.9)};             // m
 constexpr Scalar kPullX = Scalar(-1.6); // the pull path: a yard behind the line's heels (m)
 
 void set_input(std::vector<BodyInput>& frame, BodyId id, Input in)
@@ -137,7 +136,7 @@ void PassPlay::setup_gap_pairs()
     // The backside end, unblocked on every gap run (11 6.9): he holds his spot at the line until
     // the handoff, then chases from behind (no crash at the mesh: that's the zone read's end).
     end_crash_ = false;
-    end_spot_y_ = kDlY[D(3)];
+    end_spot_y_ = dl_start_y_[D(3)];
     // The end's technique against a puller (11 4.5: a spill team wrong-arms, a box team keeps his
     // outside arm free; T: half and half until the coordinator has the dial).
     spill_ = w_.rng().next_unit() < Scalar(0.5);
@@ -256,7 +255,33 @@ void PassPlay::gap_line_inputs(std::vector<BodyInput>& frame)
         set_input(frame, me, in);
     }
 
-    // Climbers: the nearest linebacker nobody else has.
+    climber_inputs(frame);
+
+    // Until the puller gets there, the defender he's coming for plays his technique at the line:
+    // the end boxes (squeezes a yard, outside arm free) or spills (attacks the puller's inside
+    // half); the trapped tackle squeezes into the line or comes upfield. He only leaves it to
+    // tackle a back who comes within 2.5 yards of him.
+    for (int q = 0; q < puller_count_; ++q) {
+        const Puller& pl = pullers_[std::size_t(q)];
+        if (pl.pair < 0 || pl.contested || pairs_[std::size_t(pl.pair)]->engaged()) continue;
+        const BodyId id = dl_[std::size_t(pl.pair)];
+        const Body& d = w_.body(id);
+        if (contact_ && length(w_.body(carrier_).pos - d.pos) < yards(2.5)) continue;
+        Vec2 spot;
+        if (pl.kind == PullKind::Kick) {
+            const Body& pb = w_.body(ol_[std::size_t(pl.ol)]);
+            spot = spill_ && pl.up ? pb.pos + Vec2{Scalar(0.4), p * Scalar(0.3)} : Vec2{Scalar(0.4), dl_start_y_[std::size_t(pl.pair)] - p * yards(1)};
+        } else {
+            spot = trap_squeeze_ ? Vec2{Scalar(0.3), dl_start_y_[std::size_t(pl.pair)] - p * yards(0.5)} : Vec2{-yards(1.5), dl_start_y_[std::size_t(pl.pair)]};
+        }
+        set_input(frame, id, Input::from_stick(steer_to(d.pos, spot, Scalar(0.3)), kButtonSprint));
+    }
+}
+
+// Climbers (gap runs; any run where the tight end freed a tackle): the nearest linebacker nobody
+// else has.
+void PassPlay::climber_inputs(std::vector<BodyInput>& frame)
+{
     for (int c : climbers_) {
         if (c < 0) continue;
         const Body& b = w_.body(ol_[std::size_t(c)]);
@@ -274,26 +299,6 @@ void PassPlay::gap_line_inputs(std::vector<BodyInput>& frame)
             }
         }
         set_input(frame, ol_[std::size_t(c)], Input::from_stick(steer_to(b.pos, to, Scalar(0.4)), kButtonSprint));
-    }
-
-    // Until the puller gets there, the defender he's coming for plays his technique at the line:
-    // the end boxes (squeezes a yard, outside arm free) or spills (attacks the puller's inside
-    // half); the trapped tackle squeezes into the line or comes upfield. He only leaves it to
-    // tackle a back who comes within 2.5 yards of him.
-    for (int q = 0; q < puller_count_; ++q) {
-        const Puller& pl = pullers_[std::size_t(q)];
-        if (pl.pair < 0 || pl.contested || pairs_[std::size_t(pl.pair)]->engaged()) continue;
-        const BodyId id = dl_[std::size_t(pl.pair)];
-        const Body& d = w_.body(id);
-        if (contact_ && length(w_.body(carrier_).pos - d.pos) < yards(2.5)) continue;
-        Vec2 spot;
-        if (pl.kind == PullKind::Kick) {
-            const Body& pb = w_.body(ol_[std::size_t(pl.ol)]);
-            spot = spill_ && pl.up ? pb.pos + Vec2{Scalar(0.4), p * Scalar(0.3)} : Vec2{Scalar(0.4), kDlY[pl.pair] - p * yards(1)};
-        } else {
-            spot = trap_squeeze_ ? Vec2{Scalar(0.3), kDlY[pl.pair] - p * yards(0.5)} : Vec2{-yards(1.5), kDlY[pl.pair]};
-        }
-        set_input(frame, id, Input::from_stick(steer_to(d.pos, spot, Scalar(0.3)), kButtonSprint));
     }
 }
 

@@ -286,6 +286,11 @@ struct PassSetup {
     // The call's tags (the defensive play caller sets them):
     int bracket = -1;              // receiver to double (Cover 1 / 2-Man), -1 none
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
+    // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a
+    // tight end in-line on side te_side (+1 left: he replaces receiver 1; -1 right: receiver 2).
+    int personnel = 10;
+    int te_side = -1;
+    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight end as a blocker (and his weight)
     Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
@@ -346,6 +351,7 @@ public:
     // Nearest defender to where receiver i is heading (m): how open he is.
     Scalar separation(int i) const { return separation_of(i); }
     BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
+    int tight_end() const { return te_; } // receiver index of the in-line tight end, -1 none
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.
     BodyId human_body() const;
@@ -572,6 +578,12 @@ private:
     bool center_released_ = true;        // the centre has climbed off the double
     int early_release_tick_ = -1;        // the centre leaves before the double controls him (an error)
     int cutoff_ol_ = -1;                 // the backside tackle cutting off
+    int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
+    bool te_seals_ = false;              // runs: the play-side tight end seals the second level
+    bool te_seal_done_ = false;          // ... he lost his man (slipped): a receiver's stalk from there
+    std::unique_ptr<RushPair> te_pair_;  // ... his block once hands lock
+    int te_pair_def_ = -1;
+    std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
     bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
     Scalar end_spot_y_ = 0;              // his slow-play spot
     Vec2 start_mike_;                    // where the Mike lined up (has he declared?)
@@ -621,6 +633,11 @@ private:
     void setup_gap_pairs();
     void gap_pull_reads();
     void gap_line_inputs(std::vector<BodyInput>& frame);
+    void climber_inputs(std::vector<BodyInput>& frame);
+    void setup_te_run();
+    int te_seal_target() const;
+    void te_seal(std::vector<BodyInput>& frame);
+    const LinemanRatings& pair_blocker(std::size_t k) const; // a pair's blocker's ratings (pair_ol_ 5 = the tight end)
     void gap_contests();
     // Pass protection (protect.cpp).
     Protection prot_ = Protection::Jet;

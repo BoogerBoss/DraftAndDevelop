@@ -165,6 +165,9 @@ void Game::try_after_touchdown()
         static const int short_game[] = {1, 4, 5, 2}; // slant-flat, curl-flat, mesh, smash
         s.play = short_game[rng_.next_below(4)];
     }
+    s.personnel = u01() < r.personnel_11 ? 11 : 10;
+    s.te_side = u01() < Scalar(0.5) ? 1 : -1;
+    s.te_block = off.te_block;
     s.coverage = u01() < Scalar(0.6) ? Coverage::Cover1 : (u01() < Scalar(0.5) ? Coverage::Cover0 : Coverage::Cover3Match);
     const PassReport rep = PassPlay(s).run();
     const bool good = rep.touchdown;
@@ -413,6 +416,12 @@ PassSetup Game::setup_for_next()
         else pool = {0, 1, 2, 3, 4, 5};
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
     }
+    // Personnel (Rob 2026-11-18; T): a tight end in-line (11) on most snaps, four wide (10) more on
+    // 3rd and long. NFL 2024: about 95% of snaps have at least one tight end (11 personnel ~60%,
+    // 12 ~22%); 11 stands in for all of them until there are two-tight-end and fullback sets.
+    s.personnel = u01() < (state_.down >= 3 && dist >= 7 ? r.personnel_11_long : r.personnel_11) ? 11 : 10;
+    s.te_side = u01() < Scalar(0.5) ? 1 : -1;
+    s.te_block = off.te_block;
 
     // The defensive call sheet (docs/coverage-next.md item 4): the NFL mix, shifted by situation
     // (more man on 3rd and short and in the red zone, more two-high and fire zones on 3rd and long,
@@ -447,6 +456,11 @@ PassSetup Game::setup_for_next()
         scale(Coverage::Man2, Scalar(1.4));
         scale(Coverage::Cover0, Scalar(state_.yardline >= 95 ? 2.5 : 1.5));
     }
+    // Personnel (T; Rob 2026-11-18): an in-line tight end draws a safety down (single-high), four
+    // wide spreads the defence into two-high shells.
+    for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2})
+        scale(c, s.personnel == 11 ? Scalar(0.85) : Scalar(1.3));
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, s.personnel == 11 ? Scalar(1.1) : Scalar(0.9));
     // Two-minute defense: no blitzing, keep everything in front.
     const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
     if (two_minute) {

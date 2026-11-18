@@ -1263,13 +1263,14 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
     the new concepts (stick, snag, spacing, flood, levels, mills, drive, shallow, Y-option, switch),
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
-  - Third downs convert 43.4% (400 games; NFL 37-41%; 42.0% before Cover 0 and fire-zone
-    blitzers were timed, 41.7% after penalties). Fire zone gives up 10.1 yards a throw (YAC 9.0):
-    its underneath droppers sit at 10-12 yd (curl-flat 12, hook 10), so the hot throw into the
+  - Third downs convert 41.3% (400 games; NFL 37-41%; 43.4% before the tight end, 42.0% before
+    Cover 0 and fire-zone blitzers were timed). Fire zone gives up 10 yards a throw (YAC 9): its
+    underneath droppers sit at 10-12 yd (curl-flat 12, hook 10), so the hot throw into the
     blitzer's vacated area at 5-6 yd is open and runs; timed blitzers draw that hot more often.
     Left as is (Rob 2026-11-18): the space the hot zones leave is the fire zone's gamble.
-    3rd-and-3-to-6 is 33% of third downs (NFL 27) and converts 55% (NFL 47); 3rd-and-1-2 converts
-    71% (NFL 63) - no short-yardage fronts or personnel yet. Sacks 2.35 a game.
+    3rd-and-3-to-6 is 33% of third downs (NFL 27) and converts 52% (NFL 47); 3rd-and-1-2 converts
+    66.5% (NFL 63) - no short-yardage fronts yet. Sacks 2.09 a game (target 2.2-2.8; 2.35 before
+    the tight end - partly noise).
   - Runs (run tuner, call mix): 4.3 yards per carry, 15.0% stuffed, 10.0% of carries 10+ (NFL 9-13).
     Inside zone is stuffed 10% (research 15-17). In full games runs make 3.9 a carry (4.1 between
     the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.5 a carry
@@ -1289,6 +1290,10 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
+  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, a tight end's own
+    routes (today he runs the slot's), staying in to block on passes, motion; the defence's
+    personnel and alignment adjustments beyond the call sheet (the slot defender over the tight
+    end stays where his coverage puts him).
   - Penalties beyond section 21's seven (delay of game, illegal formation and motion, roughing,
     unnecessary roughness, face mask, kick fouls), the 10-second runoff, declining to keep the
     clock running, and fouls by the defence after the ball is caught. Officials' errors.
@@ -1328,3 +1333,47 @@ seven kinds are 4.1 of the 6.4 a team is flagged for).
 - **First downs by penalty** count in first downs (NFL practice): about 1.1 per team-game.
 - Fouls are only called in games (`PassSetup::fouls`); drills and the tuners play without officials.
 - 2-point tries are played without fouls.
+
+## 22. Personnel: the tight end
+
+Rob 2026-11-18 (stage 1: alignment, run blocking, his release; his own routes and two-tight-end
+sets are next). `PassSetup::personnel`: **10** = four receivers and a back (the 2x2 spread every
+snap had until now); **11** = an in-line **tight end** in place of a slot receiver - receiver 1
+(`te_side` +1, left) or 2 (-1, right). Blocking ratings `te_block` (a lineman's set; default 65
+across, 115 kg - he plays at that weight). The defence doesn't change personnel.
+
+- **Alignment:** on the line (half a yard off), 4.4 yd from the centre - 1.4 yd outside his
+  tackle. The end on his side stays put, on the tight end's inside shoulder (a 7 technique). (T:
+  aligned outside him, a 9, the tackle's reach got harder: 3.5 a carry from 11 personnel.)
+- **Runs, backside:** he hinges on the end on his side (0.16 + 0.5e penetration, 0.25 + 0.5e late
+  shed, e as section 16) - the end inside zone and counter leave unblocked, power and trap's
+  backside tackle's man. That tackle is free: he climbs to the nearest linebacker nobody else has
+  and takes anyone coming through his gaps first (section 16, *Run blocking off the Mike*);
+  inside zone's cutoff tackle climbs instead of cutting off. Counter's backside tackle still pulls.
+- **Runs, play side:** he seals the edge like the slot receiver he replaced, but with a lineman's
+  block: his man is the nearest defender outside him (wider than a yard inside his spot) within 8
+  yd, else the nearest; he leads him by 0.4 s. Within 1.6 m of him the pickup contest (section 16)
+  decides it with his footwork and technique - the defender slips it, or the hands lock (a real
+  block, the line's hand fight) and he's held until a late shed: 0.15 + 0.5 x (his block shedding
+  - the tight end's footwork and technique, averaged) of them get off, 0.4-1.2 s after. (T: as a
+  receiver's geometric stalk wall the squeezing force player slid inside him the next tick: 3.8 a
+  carry; going for the nearest defender he doubled the Mike with the centre and left the Cover 3
+  force free, 43% of first tackles; preferring the force player sent him to the Cover 2 corner the
+  wide receiver blocks.)
+- **Passes:** he runs the slot route the concept gives his receiver number, after an outside
+  release: until he's a yard past the line he steers outside the end (T: straight up his stem he
+  ran through the end into the tackle's block: 23% sacks from 11 personnel, 5% from 10).
+- **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
+  `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
+  stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs
+  a tight end two-high shells x0.85 and Cover 1 / 3 / 3 Match x1.1; vs four wide two-high x1.3 and
+  single-high x0.9 (T).
+- **Measured** (all coverages, 600-1,500 reps a cell): runs 4.36 yards a carry from 11 personnel
+  vs 4.14 from 10 (toward the tight end 4.58, away 4.06); 10+ runs 11.8% vs 10.1%; stuffed 17.6% vs
+  17.3%. Against Cover 2 / Tampa 2 a run toward him makes 5.8 (he seals the alley player; the
+  defence doesn't roll a safety down for personnel beyond the call sheet). Against the robber blitz
+  2.5 either way. Passes: sacks 4.4-4.8% (10 personnel 4.7-5.0), 7.1 yards a play; he's targeted on
+  14-15% of throws (NFL tight ends ~18-20%), caught 55% for 12.3 yards a target - slot routes up the
+  seam, not a tight end's.
+- **400 games:** 3.99 yards a carry (3.91 before), 3rd downs 41.3% (43.4%), 3rd-and-1-2 66.5%
+  (70.7%), sacks 2.09 a game (2.35).

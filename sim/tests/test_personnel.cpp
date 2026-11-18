@@ -1,0 +1,115 @@
+// Offensive personnel (docs/rulebook.md section 22): 10 = four receivers and a back, 11 = an in-line
+// tight end in place of a slot receiver.
+#include <doctest/doctest.h>
+
+#include "footballsim/game.h"
+#include "footballsim/passplay.h"
+
+using namespace fsim;
+
+namespace {
+
+PassSetup te_setup(int run, Coverage c, std::uint64_t seed, int side)
+{
+    PassSetup s;
+    s.run = run;
+    s.coverage = c;
+    s.full_line = true;
+    s.seed = seed;
+    s.personnel = 11;
+    s.te_side = side;
+    return s;
+}
+
+} // namespace
+
+TEST_CASE("11 personnel puts a tight end in-line next to the tackle")
+{
+    for (int side : {1, -1}) {
+        PassPlay p(te_setup(-1, Coverage::Cover3, 21, side));
+        const int te = p.tight_end();
+        REQUIRE(te == (side > 0 ? 1 : 2));
+        const Vec2 at = p.world().body(p.receiver(te)).pos;
+        CHECK(at.y * Scalar(side) > yards(4));
+        CHECK(at.y * Scalar(side) < yards(5));
+        CHECK(at.x < 0);
+        CHECK(p.world().body(p.receiver(te)).params.mass > Scalar(110)); // a tight end's frame
+    }
+    PassSetup ten;
+    ten.full_line = true;
+    CHECK(PassPlay(ten).tight_end() == -1);
+}
+
+TEST_CASE("runs from 11 personnel gain at least as much as from 10, more toward the tight end")
+{
+    double y10 = 0, y_ps = 0, y_bs = 0;
+    int n = 0;
+    for (int k = 0; k < 30; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            for (int run = 0; run < static_cast<int>(run_book().size()); ++run) {
+                const int side = run_book()[std::size_t(run)].hole_y >= 0 ? 1 : -1;
+                PassSetup s = te_setup(run, static_cast<Coverage>(c), 4100 + std::uint64_t(k * 31 + c * 7 + run), side);
+                y_ps += PassPlay(s).run().yards;
+                s.te_side = -side;
+                y_bs += PassPlay(s).run().yards;
+                s.personnel = 10;
+                y10 += PassPlay(s).run().yards;
+                ++n;
+            }
+        }
+    }
+    MESSAGE("yards a carry: 10 personnel " << y10 / n << ", tight end play side " << y_ps / n << ", backside " << y_bs / n);
+    CHECK((y_ps + y_bs) / (2 * n) > y10 / n - 0.1);
+    CHECK(y_ps > y_bs);
+}
+
+TEST_CASE("the tight end releases outside the end: passes from 11 personnel aren't sacked more")
+{
+    int sacks10 = 0, sacks11 = 0, n = 0, te_targets = 0;
+    for (int k = 0; k < 12; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
+                PassSetup s = te_setup(-1, static_cast<Coverage>(c), 7700 + std::uint64_t(k * 101 + c * 7 + pl), (k & 1) ? 1 : -1);
+                s.play = pl;
+                PassPlay p(s);
+                const PassReport& r = p.run();
+                sacks11 += r.outcome == PassOutcome::Sack;
+                te_targets += r.target == p.tight_end();
+                s.personnel = 10;
+                sacks10 += PassPlay(s).run().outcome == PassOutcome::Sack;
+                ++n;
+            }
+        }
+    }
+    MESSAGE("sacks: 10 personnel " << 100.0 * sacks10 / n << "%, 11 personnel " << 100.0 * sacks11 / n << "%; tight end targeted on "
+                                   << 100.0 * te_targets / n << "% of dropbacks");
+    CHECK(sacks11 < sacks10 + n / 50); // within 2 points
+    CHECK(te_targets > n / 20);
+}
+
+TEST_CASE("plays from 11 personnel are deterministic")
+{
+    for (int run : {-1, 0, 5, 7}) {
+        PassSetup s = te_setup(run, Coverage::Cover1, 333, 1);
+        s.blitz = run >= 0;
+        PassPlay a(s), b(s);
+        a.run();
+        b.run();
+        CHECK(a.hash() == b.hash());
+    }
+}
+
+TEST_CASE("the game's personnel rates reach the plays")
+{
+    GameSetup gs;
+    gs.seed = 77;
+    gs.rules.personnel_11 = 0;
+    gs.rules.personnel_11_long = 0;
+    Game none(gs);
+    none.play_all();
+    gs.rules.personnel_11 = 1;
+    gs.rules.personnel_11_long = 1;
+    Game all(gs);
+    all.play_all();
+    CHECK(none.hash() != all.hash()); // the personnel reaches the plays
+}
