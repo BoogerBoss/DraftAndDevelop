@@ -416,3 +416,5 @@ MG32 commit: `69c1620`.
 ### MG24R — Review: Market (Rob, 2026-11-18; inference #183)
 - Fix: value for money in base-season dollars (world.cpp `World::value`, ai_contracts.cpp `base_dollars`). 20 seasons: cap use 88.8 %, 0 FAIL, 6 watch.
 - Findings left open (Rob to decide): veterans 30+ never sign at camp, after cuts or in season; 15-25 stars (85+) reach free agency a year; RB / S / LB top contracts below their real shares.
+
+- Market follow-ups (#184-185): the late veteran market (free_agency.cpp `fa_late`, free_agency.json `late`, franchise.cpp post-draft fill takes free agents 26 or under); the star report split (World::starFaIds, franchise_soak.cpp, Market tab). Rob asked why the best RB is 87: RBs peak as high as other positions but hold it shortest (physical 23-27, decline x1.25, cliff 29-30), so fewer are at their best at any time; the market's single 58-94 scale is why their pay lags (open: per-position elite rating).

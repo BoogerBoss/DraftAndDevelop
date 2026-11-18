@@ -105,6 +105,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             const double v = w.value(*p, team);
             const double gain = v - worst_starter(w, team, p->group);
             if (gain <= 0 && need_gap(w, team, p->group) <= 0) continue;
+            if (p->age >= F(w).at("late").value("starterOnlyAge", 31) && gain < F(w).at("late").value("starterGain", 0.0)) continue; // a depth veteran waits for the late market (#184)
             targets.push_back({gain + 2.0 * std::max(0, need_gap(w, team, p->group)), id});
         }
         std::sort(targets.rbegin(), targets.rend());
@@ -232,12 +233,15 @@ void fa_open(World& w)
         const int minAge = w.faData.at("veteranAnchor").value("retireMinAge", 30);
         std::array<int, 3> stars{};
         for (const auto& p : w.st.players) {
-            if (p.status == Status::FreeAgent && p.age >= minAge && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) {
+            if (p.status == Status::FreeAgent && p.age >= minAge && w.files.count(p.id) && w.files.at(p.id).line_of(s - 1)) { // played last season (#184: not last year's unsigned again)
                 const Money m = market_apy(w, p, s);
                 w.vetFa.push_back({s, p.id, p.age, m > 0 ? static_cast<double>(veteran_anchor(w, p)) / static_cast<double>(m) : 0.0});
             }
             if (p.overall < 85) continue;
-            if (p.status == Status::FreeAgent && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) ++stars[0];
+            if (p.status == Status::FreeAgent && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) {
+                ++stars[0];
+                w.starFaIds[s].push_back({p.id, p.age, w.today});
+            }
             if (auto c = w.contracts.find(p.id); c != w.contracts.end() && (c->second.kind == "franchise" || c->second.kind == "transition")) ++stars[1];
         }
         for (const auto& t : w.log)
@@ -284,7 +288,9 @@ void fa_daily(World& w)
                 const double pl = offer_pull(w, o);
                 if (pl > bestPull) { bestPull = pl; best = &o; }
             }
-        if (!best || bestPull < bar) continue;
+        const Player* who = w.player(id);
+        const double hold = who && who->age >= F(w).at("late").value("holdAge", 30) ? F(w).at("late").value("holdBar", 0.0) : 0.0; // veterans hold out for more (#184)
+        if (!best || bestPull < bar + hold) continue;
         const FaOffer chosen = *best;
         if (!sign_offer(w, chosen, "free agency").empty())
             w.faOffers.erase(std::remove_if(w.faOffers.begin(), w.faOffers.end(), [&](const FaOffer& o) { return o.playerId == id && o.team == chosen.team; }), w.faOffers.end());
@@ -317,6 +323,74 @@ void fa_daily(World& w)
             match = cap_room(w, sh.oldTeam, cap_season(w)) >= cost;
         }
         if (!match_offer_sheet(w, sh.oldTeam, sh.playerId, match).empty() && match) match_offer_sheet(w, sh.oldTeam, sh.playerId, false);
+    }
+}
+
+// ---- The late market (#184): after the main free-agency period, unsigned veterans sign when a team has a
+// real hole - an injured starter, a position group below its minimum, or a veteran who would start - at a
+// discount that grows through camp and the cut-down, on one-year deals, until week `untilWeek` of the season.
+void fa_late(World& w)
+{
+    const Json& L = F(w).at("late");
+    const int day = fa_day(w);
+    const int active = F(w).at("activeDays").get<int>();
+    if (day <= active || (day - active) % L.value("everyDays", 7) != 0) return;
+    const int until = L.value("untilWeek", 4);
+    const int end = static_cast<int>(w.year.weekGames.size()) >= until ? w.year.weekGames[static_cast<std::size_t>(until - 1)] : w.year.day_of("cutdown") + 28;
+    if (w.today > end) return;
+    const int s = cap_season(w);
+    const int camp = w.year.day_of("camp"), cut = w.year.day_of("cutdown");
+    const double share = w.today < camp ? L.value("shareBeforeCamp", 0.85) : w.today < cut ? L.value("shareCamp", 0.75) : L.value("shareAfterCut", 0.7);
+    const Money reserve = static_cast<Money>(L.value("reserveShare", 0.01) * static_cast<double>(league_cap(w, s))); // what the in-season reserve is for
+    std::vector<const Player*> pool;
+    for (const auto& p : w.st.players)
+        if (p.status == Status::FreeAgent && p.age <= L.value("maxAge", 36) && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) pool.push_back(&p);
+    if (pool.empty()) return;
+    Rng r = w.rng("fa-late");
+    std::vector<std::string> teams;
+    for (const auto& t : w.L.teams) teams.push_back(t.id);
+    r.shuffle(teams);
+    for (const auto& team : teams) {
+        if (!r.chance(L.value("teamChance", 0.5))) continue;
+        // the team's holes: groups with an injured starter or below the minimum
+        std::set<std::string> holes;
+        for (const auto& [g, n] : w.gen.starters) {
+            std::vector<const Player*> grp;
+            for (const Player* p : w.on_team(team, Status::Roster))
+                if (p->group == g) grp.push_back(p);
+            std::sort(grp.begin(), grp.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
+            for (int i = 0; i < n && i < static_cast<int>(grp.size()); ++i)
+                if (w.injured(*grp[static_cast<std::size_t>(i)])) holes.insert(g);
+            const int minN = w.policy.minimumByGroup.count(g) ? w.policy.minimumByGroup.at(g) : 0;
+            if (static_cast<int>(grp.size()) < minN) holes.insert(g);
+        }
+        const Player* best = nullptr;
+        double bestScore = 0;
+        Money bestApy = 0;
+        const Money room = cap_room(w, team, s) - reserve;
+        for (const Player* p : pool) {
+            if (p->status != Status::FreeAgent) continue;
+            const Money apy = std::max(minimum_salary(w, w.file(p->id).credited, s), static_cast<Money>(static_cast<double>(market_apy(w, *p, s)) * share));
+            if (apy > room) continue; // only the veterans it can afford
+            const double v = w.value(*p, team);
+            const double gain = v - worst_starter(w, team, p->group);
+            double score = gain + (holes.count(p->group) ? L.value("holeBonus", 6.0) : 0.0);
+            if (score <= 0) { // a backup: better now (overall, not potential) than the weakest player at his position
+                double weakest = 1e9;
+                for (const Player* q : w.on_team(team, Status::Roster))
+                    if (q->group == p->group) weakest = std::min(weakest, static_cast<double>(q->overall));
+                if (p->overall > weakest + L.value("backupMargin", 2.0)) score = L.value("backupWeight", 0.3) * (p->overall - weakest);
+            }
+            if (score > bestScore) { bestScore = score; best = p; bestApy = apy; }
+        }
+        if (!best) continue;
+        const FaOffer o{team, best->id, 1, bestApy, w.today, false, false};
+        const double lateBar = w.today < camp ? L.value("barBeforeCamp", 0.9) : w.today < cut ? L.value("barCamp", 0.75) : L.value("barAfterCut", 0.6);
+        if (offer_pull(w, o) < lateBar) continue; // he holds out for more early on; his price falls as the season nears
+        if (roster_count(w, team) + 1 > roster_limit(w)) {      // a full roster: cut the weakest at his position if he's better
+            if (!w.makeRoom || !w.makeRoom(w, team, *best)) continue;
+        }
+        sign_offer(w, o, "late market");
     }
 }
 

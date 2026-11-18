@@ -21,6 +21,7 @@ double fa_bar(const World& w, int dayOfFa);
 void fa_negotiating_window(World& w); // pending UFAs: offers and verbal agreements; RFA / ERFA tenders
 void fa_open(World& w);               // league year day 0: verbal deals are signed (or fall through)
 void fa_daily(World& w);              // every day of the active period: AI offers, players decide, offer sheets
+void fa_late(World& w);               // weekly after it, to week 4: teams with a hole sign unsigned veterans (#184)
 void fa_june1(World& w);              // June 1 tenders for unsigned UFAs
 std::string offer_sheet(World& w, const std::string& team, const std::string& playerId, int years, Money apy);
 // Cap room the old team needs to match (the sheet's first-year hit less the tender's); matching without it is refused.

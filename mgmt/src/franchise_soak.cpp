@@ -383,7 +383,26 @@ Json market_report(const World& w, int lastSeasons)
     }
     out["perSeason"] = per;
     Json stars = Json::object();
-    for (const auto& [s, a] : w.starFa) stars[std::to_string(s)] = {{"reachedFa", a[0]}, {"tagged", a[1]}, {"extendedLastYear", a[2]}};
+    for (const auto& [s, a] : w.starFa) {
+        // #185: where the stars who reached free agency went - agreed in the negotiating window, re-signed with
+        // their old team, moved, or still unsigned - and how many were 29 or under
+        int early = 0, stayed = 0, moved = 0, unsignedN = 0, young = 0;
+        if (auto it = w.starFaIds.find(s); it != w.starFaIds.end())
+            for (const auto& st : it->second) {
+                young += st.age <= 29;
+                const FaSigning* first = nullptr;
+                for (const auto& g : w.faLog)
+                    if (g.playerId == st.id && g.day >= st.day - 3 && (!first || g.day < first->day)) first = &g;
+                const auto f = w.files.find(st.id);
+                const std::string last = f == w.files.end() ? std::string() : f->second.expiredFrom;
+                if (!first) ++unsignedN;
+                else if (first->how == "verbal agreement") ++early;
+                else if (!last.empty() && first->team == last) ++stayed;
+                else ++moved;
+            }
+        stars[std::to_string(s)] = {{"reachedFa", a[0]}, {"tagged", a[1]}, {"extendedLastYear", a[2]}, {"agreedEarly", early}, {"reSigned", stayed},
+                                    {"moved", moved}, {"unsigned", unsignedN}, {"aged29OrUnder", young}};
+    }
     out["stars85"] = stars;
     // veterans 30+ in free agency: when they signed, by phase, and their anchors
     Json vets = Json::object();

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <map>
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
@@ -60,9 +61,20 @@ TEST_CASE("free agency: the market runs in days — verbal deals, signings, tend
         else { loDay += d; ++lo; }
     }
     if (hi > 0 && lo > 0) CHECK(hiDay / hi <= loDay / lo + 3);
-    // every signing passed the cap: the two-year legality test covers it; here, no one signed twice
+    // every signing passed the cap: the two-year legality test covers it; here, no one signed twice in the
+    // main period (the late market can sign a veteran who was cut since: #184 - then a release sits between)
     std::set<std::string> ids;
-    for (const auto* s : y2028) CHECK(ids.insert(s->playerId).second);
+    std::map<std::string, int> lastSign;
+    for (const auto* s : y2028) {
+        if (s->how != "late market") CHECK(ids.insert(s->playerId).second);
+        if (auto it = lastSign.find(s->playerId); it != lastSign.end()) {
+            bool released = false;
+            for (const auto& t : w.log)
+                released = released || (t.playerId == s->playerId && (t.kind == "release" || t.kind == "waive") && t.day >= it->second && t.day <= s->day);
+            CHECK(released);
+        }
+        lastSign[s->playerId] = s->day;
+    }
 }
 
 TEST_CASE("free agency: the bar falls as the market cools; preferences can beat a bigger offer")
@@ -123,4 +135,24 @@ TEST_CASE("free agency: an RFA offer sheet — matched keeps him, not matched se
     w.today = w.year.day_of("rfa_offer_deadline") + 1;
     tender(ros[5], "original_round");
     CHECK_FALSE(offer_sheet(w, newer, ros[5]->id, 3, 2000000).empty()); // too late
+}
+
+TEST_CASE("free agency: a late market signs veterans after the main period, one-year deals; the star report adds up (#184-185)")
+{
+    Franchise f{DataDir(), {"default-32", 5151}};
+    f.run_league_year();
+    f.run_league_year();
+    World& w = f.w();
+    int late = 0;
+    for (const auto& g : w.faLog)
+        if (g.how == "late market") {
+            ++late;
+            CHECK(g.years == 1);
+        }
+    MESSAGE("late-market signings " << late);
+    CHECK(late > 0);
+    for (const auto& [s, a] : w.starFa) {
+        const auto it = w.starFaIds.find(s);
+        CHECK(static_cast<int>(it == w.starFaIds.end() ? 0 : it->second.size()) == a[0]);
+    }
 }

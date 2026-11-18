@@ -29,6 +29,7 @@ bool vested(const World& w, const std::string& id);               // 4+ accrued 
 bool practice_squad_veteran(const World& w, const std::string& id); // more accrued seasons than the PS limit allows for restricted spots
 std::vector<std::string> waiver_order(const World& w);              // claim priority, best first
 int roster_limit(const World& w);                                   // 90 in the offseason, 53 after the cut-down
+int roster_count(const World& w, const std::string& team);           // players counting against that limit today
 // The game-day actives: 48 if 8 offensive linemen are active, else 47 (+ an emergency third QB when the
 // rule is on). Healthy players only; elevated practice-squad players included.
 struct GameDay {

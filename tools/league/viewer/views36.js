@@ -731,6 +731,9 @@
     view.append(grid);
     grid.append(card("Stars (85+): reached free agency vs tagged / extended", UI.table([
       { label: "Season", get: (e) => e[0] }, { label: "Reached FA", get: (e) => e[1].reachedFa, num: true },
+      { label: "29 or under", get: (e) => e[1].aged29OrUnder ?? "", num: true }, { label: "Agreed early", get: (e) => e[1].agreedEarly ?? "", num: true },
+      { label: "Re-signed", get: (e) => e[1].reSigned ?? "", num: true }, { label: "Moved", get: (e) => e[1].moved ?? "", num: true },
+      { label: "Unsigned", get: (e) => e[1].unsigned ?? "", num: true },
       { label: "Tagged", get: (e) => e[1].tagged, num: true }, { label: "Extended (prev. 12 months)", get: (e) => e[1].extendedLastYear, num: true }], Object.entries(stars))));
     const vets = M.veterans30 || {};
     const phases = ["fa_week1", "fa_rest", "camp", "cutdown", "weeks1_4", "later", "never"];

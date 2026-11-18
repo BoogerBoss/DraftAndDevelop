@@ -513,4 +513,6 @@ void revert_elevations(World& w)
         if (f.elevated) f.elevated = false;
 }
 
+int roster_count(const World& w, const std::string& team) { return limit_count(w, team); }
+
 } // namespace fmgmt

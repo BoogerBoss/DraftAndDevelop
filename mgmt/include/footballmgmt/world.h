@@ -361,6 +361,8 @@ public:
     struct VetFa { int season = 0; std::string playerId; int age = 0; double anchorShare = 0; };
     std::vector<VetFa> vetFa;
     std::map<int, std::array<int, 3>> starFa;
+    struct StarFa { std::string id; int age = 0, day = 0; };
+    std::map<int, std::vector<StarFa>> starFaIds; // #185: the 85+ free agents at the opening, to split where they went
     std::map<int, Json> tierHistory; // MG24M: draft year -> tier -> {truth, public, teams{}} as seen on draft day
     // long-run health (MG23): one snapshot per season at week 1, every retirement, daily invariant results
     Json seasonSnapshots = Json::array();

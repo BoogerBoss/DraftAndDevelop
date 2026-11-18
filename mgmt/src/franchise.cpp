@@ -512,6 +512,7 @@ void ai_offseason_fill(World& w)
         w.reindex();
     }
     // undrafted free agents: teams take turns in draft order
+    std::map<std::string, int> vetsFilled; // #184: a few veterans per team now, the rest wait for the late market
     for (int round = 0; round < 40; ++round) {
         bool any = false;
         for (const auto& team : w.lastDraftOrder) {
@@ -519,9 +520,15 @@ void ai_offseason_fill(World& w)
             Player* best = nullptr;
             for (auto& p : w.st.players)
                 if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value(w, p, team) > ps_value(w, *best, team))) best = &p;
-            if (!best) {
-                best = best_free_agent(w, team, "", 0);
-                if (best && sign_player(w, team, best->id, Status::Roster).empty()) any = true;
+            if (!best) { // past the undrafted pool: young free agents, plus up to `fillVeterans` veterans a team (#184)
+                const Json& L = w.faData.at("late");
+                const int maxAge = vetsFilled[team] < L.value("fillVeterans", 99) ? 99 : L.value("fillMaxAge", 99);
+                for (auto& p : w.st.players)
+                    if (p.status == Status::FreeAgent && p.age <= maxAge && (!best || w.value(p, team) > w.value(*best, team))) best = &p;
+                if (best && sign_player(w, team, best->id, Status::Roster).empty()) {
+                    any = true;
+                    vetsFilled[team] += best->age > L.value("fillMaxAge", 99);
+                }
                 continue;
             }
             if (sign_player(w, team, best->id, Status::Roster, "udfa").empty()) any = true;
@@ -840,6 +847,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         news_scan(W);               // MG30: the news feed
         step = "fa_daily";
         fa_daily(W);
+        fa_late(W); // MG24R (#184): the late market
         if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
         step = "contracts_daily";
         contracts_daily(W);
