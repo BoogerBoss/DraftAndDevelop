@@ -216,7 +216,11 @@ double World::value(const Player& p, const std::string& byTeam) const
             if (excess > 0) {
                 const Philosophy& ph = teams.at(byTeam).philosophy;
                 const double f = std::max(0.2, 1.0 + policy.costRuthless * (ph.get("ruthless") - 10) - policy.costWinNow * (ph.get("win_now") - 10));
-                v -= policy.costPerMillion * f * cap_tightness(byTeam) * static_cast<double>(excess) / 1e6;
+                // per million in base-season dollars (#183): the cap grows with league revenue, so a fixed
+                // per-dollar charge tripled as the cap tripled and teams stopped paying their good players
+                const int s = cap_season(*this);
+                const double toBase = static_cast<double>(league_cap(*this, figures.baseSeason)) / static_cast<double>(std::max<Money>(1, league_cap(*this, s)));
+                v -= policy.costPerMillion * f * cap_tightness(byTeam) * static_cast<double>(excess) / 1e6 * toBase;
             }
         }
     // a team keeps the rookies it just drafted (or signed undrafted) through their first season

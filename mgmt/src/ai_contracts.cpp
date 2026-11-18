@@ -13,6 +13,16 @@
 namespace fmgmt {
 
 namespace {
+// $1 this season in base-season dollars (#183): saving scores keep pace with a cap that grows with revenue
+double base_dollars(const World& w)
+{
+    const int s = cap_season(w);
+    return static_cast<double>(league_cap(w, w.figures.baseSeason)) / static_cast<double>(std::max<Money>(1, league_cap(w, s)));
+}
+} // namespace
+
+
+namespace {
 
 std::string pos_key(const Player& p)
 {
@@ -43,7 +53,7 @@ bool dump_for_cap(World& w, const std::string& team)
         if (c == w.contracts.end() || w.files.at(p->id).poachedLockUntil > w.today) continue;
         const Money save = trade_saving(w, c->second, s);
         if (save <= 3 * minimum_salary(w, 0, s)) continue; // big enough to sit in the top 51 and outweigh a player coming back
-        cands.push_back({w.value(*p, team) - static_cast<double>(save) / 1.5e6, p->id});
+        cands.push_back({w.value(*p, team) - static_cast<double>(save) / 1.5e6 * base_dollars(w), p->id});
         bySave.push_back({-static_cast<double>(save), p->id});
     }
     std::sort(cands.begin(), cands.end());
@@ -120,7 +130,7 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
         for (Player* p : w.on_team(team, Status::Roster)) {
             const Money save = release_saving(w, p->id);
             if (save <= 0 || w.files.at(p->id).poachedLockUntil > w.today) continue;
-            const double score = w.value(*p, team) - static_cast<double>(save) / 1.5e6;
+            const double score = w.value(*p, team) - static_cast<double>(save) / 1.5e6 * base_dollars(w);
             if (score < worstScore) { worstScore = score; worst = p; }
         }
         if (worst && release_player(w, team, worst->id, "cap room").empty()) continue;

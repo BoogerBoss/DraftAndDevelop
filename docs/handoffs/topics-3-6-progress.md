@@ -412,3 +412,7 @@ MG32 commit: `69c1620`.
 - Careers: `PlayerFile::priorSeasons` (set at the franchise start from `yearsPro`) is added to career length, so generated veterans retiring early in a run no longer read as 2-season careers.
 - Mature start: generator.json talent (77 / 68.5 / 61.5), `rosterAgeShift` (starter +2.5, depth -2.5), `veteranGapPerYear` 1.5, `groupAgeShift.ST` 2.0. Draft fix: a trade-up must pay at least the chart value. 20 seasons: 0 FAIL, 7 watch (was 15). Quick check: a scratch script runs `league.exe --franchise-years 2|6 --soak-seasons 1` (about 30 s for 2 years) and prints the week-1 snapshots.
 - Next in Rob's review: Market.
+
+### MG24R — Review: Market (Rob, 2026-11-18; inference #183)
+- Fix: value for money in base-season dollars (world.cpp `World::value`, ai_contracts.cpp `base_dollars`). 20 seasons: cap use 88.8 %, 0 FAIL, 6 watch.
+- Findings left open (Rob to decide): veterans 30+ never sign at camp, after cuts or in season; 15-25 stars (85+) reach free agency a year; RB / S / LB top contracts below their real shares.

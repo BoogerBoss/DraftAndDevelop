@@ -8,90 +8,91 @@ _Topic 3 #24-29, R4, R13 (MG20). Asks start from market value and move with the 
 
 | Team | Credibility | Reputation tags |
 |---|---|---|
-| New York Skyline | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
-| Boston Freedom | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
-| Philadelphia Founders | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
-| Toronto Voyageurs | 60 | Lets stars walk, Revolving door, Plays its kids |
-| DC Statesmen | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Baltimore Harbormasters | 60 | Lets stars walk, Revolving door, Plays its kids |
-| Pittsburgh Forge | 60 | Lets stars walk, Cuts the injured, Revolving door, Trades veterans at 30 |
-| Cleveland Iron | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
-| Miami Sol | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
-| Atlanta Firebirds | 60 | Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
-| Carolina Charm | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
-| Nashville Troubadours | 60 | Lets stars walk, Revolving door, Plays its kids |
-| London Swans | 60 | Lets stars walk, Revolving door, Plays its kids |
-| Munich Monks | 60 | Lets stars walk, Revolving door |
-| Paris Lumière | 60 | Lets stars walk, Revolving door |
-| Madrid Imperials | 60 | Lets stars walk, Revolving door |
-| Chicago Blizzard | 60 | Revolving door, Plays its kids |
+| New York Skyline | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Boston Freedom | 60 | Lets stars walk, Revolving door, Plays its kids |
+| Philadelphia Founders | 60 | Lets stars walk, Revolving door, Plays its kids |
+| Toronto Voyageurs | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| DC Statesmen | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Baltimore Harbormasters | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Pittsburgh Forge | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
+| Cleveland Iron | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Miami Sol | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
+| Atlanta Firebirds | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Carolina Charm | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Nashville Troubadours | 60 | Revolving door, Plays its kids, Trades veterans at 30 |
+| London Swans | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Munich Monks | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
+| Paris Lumière | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
+| Madrid Imperials | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
+| Chicago Blizzard | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
 | Detroit Chrome | 60 | Lets stars walk, Cuts the injured, Revolving door, Trades veterans at 30 |
-| Minneapolis Pines | 60 | Revolving door, Plays its kids, Trades veterans at 30 |
-| Cincinnati Monarchs | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Kansas City Twisters | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
-| St. Louis Archers | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Denver Prospectors | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
-| Las Vegas Neon | 60 | Lets stars walk, Revolving door, Plays its kids |
-| Dallas Wranglers | 60 | Lets stars walk, Revolving door |
-| Houston Slicks | 60 | Lets stars walk, Cuts the injured, Revolving door, Trades veterans at 30 |
+| Minneapolis Pines | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
+| Cincinnati Monarchs | 60 | Lets stars walk, Revolving door, Plays its kids |
+| Kansas City Twisters | 60 | Pays its own, Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| St. Louis Archers | 60 | Cuts the injured, Revolving door |
+| Denver Prospectors | 60 | Lets stars walk, Revolving door |
+| Las Vegas Neon | 60 | Revolving door, Plays its kids |
+| Dallas Wranglers | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids |
+| Houston Slicks | 60 | Lets stars walk, Revolving door, Trades veterans at 30 |
 | New Orleans Bayou | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Mexico City Quetzales | 60 | Lets stars walk, Revolving door, Plays its kids |
-| Los Angeles Comets | 60 | Pays its own, Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
-| Bay Area Fog | 60 | Lets stars walk, Cuts the injured, Revolving door |
-| Seattle Evergreens | 60 | Revolving door, Trades veterans at 30 |
-| Vancouver Orcas | 60 | Lets stars walk, Cuts the injured, Revolving door, Plays its kids, Trades veterans at 30 |
+| Mexico City Quetzales | 60 | Lets stars walk, Revolving door, Plays its kids, Trades veterans at 30 |
+| Los Angeles Comets | 60 | Pays its own, Lets stars walk, Revolving door |
+| Bay Area Fog | 60 | Lets stars walk, Revolving door, Plays its kids |
+| Seattle Evergreens | 60 | Lets stars walk, Cuts the injured, Revolving door |
+| Vancouver Orcas | 60 | Lets stars walk, Revolving door, Plays its kids |
 
 ## What happened
 
 | Event | Count |
 |---|---|
 | extension | 1484 |
-| hold_in | 38 |
-| holdout_over | 38 |
-| negotiation | 809 |
-| reputation | 203 |
+| hold_in | 39 |
+| holdout | 1 |
+| holdout_over | 40 |
+| negotiation | 806 |
+| reputation | 212 |
 
 ## Holdouts and failed talks (latest 40)
 
 | Date | Team | Player | What |
 |---|---|---|---|
-| Mar 9 2037 | PAR | Jamie Coker | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | PAR | LaMond Stewart | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | PAR | Chance Temell | negotiation: won't re-sign: cooling-off: signed on Oct 19 2036 |
-| Mar 9 2037 | PAR | Mitchell Venable | negotiation: won't re-sign: cooling-off: signed on Oct 12 2036 |
-| Mar 9 2037 | PAR | Raron Norfield | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | PAR | Mario Pineburn | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
-| Mar 9 2037 | PAR | Joseph Saxcombe | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
-| Mar 9 2037 | MAD | Ford Temworth | negotiation: won't re-sign: cooling-off: signed on Oct 12 2036 |
-| Mar 9 2037 | CHI | Terlen Burmore | negotiation: won't re-sign: cooling-off: signed on Nov 16 2036 |
-| Mar 9 2037 | DET | Akeem Rodgers | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | DET | Rhett Fallow | negotiation: won't re-sign: cooling-off: signed on Sep 21 2036 |
-| Mar 9 2037 | CIN | David Dalwell | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | KC | Camden Ellcombe | negotiation: won't re-sign: cooling-off: signed on Oct 19 2036 |
-| Mar 9 2037 | STL | Damien Coleings | negotiation: won't re-sign: cooling-off: signed on Oct 26 2036 |
-| Mar 9 2037 | DEN | Jaymari Kelley | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | DEN | Clayton Belhurst | negotiation: won't re-sign: cooling-off: signed on Sep 21 2036 |
-| Mar 9 2037 | DEN | Rasean Foxburn | negotiation: won't re-sign: cooling-off: signed on Dec 21 2036 |
-| Mar 9 2037 | LV | Keshawn Atherwell | negotiation: won't re-sign: cooling-off: signed on Nov 9 2036 |
-| Mar 9 2037 | LV | Emeka Nwosu | negotiation: won't re-sign: cooling-off: signed on Nov 9 2036 |
-| Mar 9 2037 | DAL | Kieran Hollins | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | DAL | Chase Holings | negotiation: won't re-sign: cooling-off: signed on Dec 21 2036 |
-| Mar 9 2037 | HOU | Marion McClain | negotiation: won't re-sign: cooling-off: signed on Nov 30 2036 |
-| Mar 9 2037 | HOU | Ramond Eaton | negotiation: won't re-sign: cooling-off: signed on Oct 5 2036 |
-| Mar 9 2037 | NO | Ashanti Kirkwell | negotiation: won't re-sign: cooling-off: signed on Sep 14 2036 |
-| Mar 9 2037 | NO | Brian Coleham | negotiation: won't re-sign: cooling-off: signed on Sep 28 2036 |
-| Mar 9 2037 | MEX | Eduardo Wilmore | negotiation: won't re-sign: cooling-off: signed on Oct 5 2036 |
-| Mar 9 2037 | MEX | Luther Melridge | negotiation: won't re-sign: cooling-off: signed on Sep 14 2036 |
-| Mar 9 2037 | MEX | Jaime Wester | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
-| Mar 9 2037 | LA | Tersean Pencott | negotiation: won't re-sign: cooling-off: signed on Sep 21 2036 |
-| Mar 9 2037 | LA | Tom Burman | negotiation: won't re-sign: cooling-off: signed on Oct 5 2036 |
-| Mar 9 2037 | LA | Jay Camland | negotiation: won't re-sign: cooling-off: signed on Nov 2 2036 |
-| Mar 9 2037 | LA | Felix Lapointe | negotiation: won't re-sign: cooling-off: signed on Sep 21 2036 |
-| Mar 9 2037 | BAY | Esteban Venable | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | SEA | Quinn Wynham | negotiation: won't re-sign: cooling-off: signed on Sep 28 2036 |
-| Mar 9 2037 | SEA | Dre Medwick | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | SEA | Jaylin Dorwell | negotiation: won't re-sign: cooling-off: signed on Dec 14 2036 |
-| Mar 9 2037 | SEA | Asher Thackhurst | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | SEA | Shepherd Halson | negotiation: won't re-sign: wants to test free agency |
-| Mar 9 2037 | VAN | Baylor Sherlow | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
-| Mar 9 2037 | VAN | Shepherd Ellson | negotiation: won't re-sign: cooling-off: signed on Dec 14 2036 |
+| Mar 9 2037 | LON | Dayvon Hollward | negotiation: won't re-sign: cooling-off: signed on Dec 28 2036 |
+| Mar 9 2037 | LON | Jamie Midbrook | negotiation: won't re-sign: cooling-off: signed on Nov 30 2036 |
+| Mar 9 2037 | MUN | Trelon Winlow | negotiation: won't re-sign: cooling-off: signed on Sep 14 2036 |
+| Mar 9 2037 | MUN | Diego Redwin | negotiation: won't re-sign: cooling-off: signed on Sep 28 2036 |
+| Mar 9 2037 | MUN | Jensen Carrburn | negotiation: won't re-sign: cooling-off: signed on Dec 14 2036 |
+| Mar 9 2037 | PAR | Tremaine Noble | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | PAR | Quinvonte Blackhurst | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
+| Mar 9 2037 | PAR | Shanonte Hilliard | negotiation: won't re-sign: cooling-off: signed on Oct 19 2036 |
+| Mar 9 2037 | CHI | Vicente Huxburn | negotiation: won't re-sign: cooling-off: signed on Nov 9 2036 |
+| Mar 9 2037 | DET | Trevaun Warham | negotiation: won't re-sign: cooling-off: signed on Nov 30 2036 |
+| Mar 9 2037 | DET | Willis Darwick | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | DET | Penei Chestercombe | negotiation: won't re-sign: cooling-off: signed on Dec 28 2036 |
+| Mar 9 2037 | DET | Ronald Greyhurst | negotiation: won't re-sign: cooling-off: signed on Oct 26 2036 |
+| Mar 9 2037 | DET | Kenron Coleson | negotiation: won't re-sign: cooling-off: signed on Nov 16 2036 |
+| Mar 9 2037 | CIN | Darvin Caldford | negotiation: won't re-sign: cooling-off: signed on Sep 21 2036 |
+| Mar 9 2037 | KC | Jaymari Kelley | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | KC | Luther Melridge | negotiation: won't re-sign: cooling-off: signed on Nov 16 2036 |
+| Mar 9 2037 | KC | Jaden Deacon | negotiation: won't re-sign: cooling-off: signed on Nov 16 2036 |
+| Mar 9 2037 | KC | Gabe Cliffward | negotiation: won't re-sign: cooling-off: signed on Oct 12 2036 |
+| Mar 9 2037 | STL | Álvaro Serrano | negotiation: won't re-sign: cooling-off: signed on Dec 28 2036 |
+| Mar 9 2037 | DEN | DeVaun Westings | negotiation: won't re-sign: cooling-off: signed on Oct 26 2036 |
+| Mar 9 2037 | DEN | Abel Marcombe | negotiation: won't re-sign: cooling-off: signed on Oct 12 2036 |
+| Mar 9 2037 | DEN | Archie Knightby | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
+| Mar 9 2037 | HOU | Scott Reynolds | negotiation: won't re-sign: cooling-off: signed on Oct 12 2036 |
+| Mar 9 2037 | HOU | Cullen Shelman | negotiation: won't re-sign: cooling-off: signed on Nov 2 2036 |
+| Mar 9 2037 | HOU | LaRell Drummore | negotiation: won't re-sign: cooling-off: signed on Oct 19 2036 |
+| Mar 9 2037 | HOU | Termond Stockings | negotiation: won't re-sign: cooling-off: signed on Dec 14 2036 |
+| Mar 9 2037 | NO | Anthony Sandhurst | negotiation: won't re-sign: cooling-off: signed on Sep 21 2036 |
+| Mar 9 2037 | NO | Johnny Cranman | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
+| Mar 9 2037 | NO | Fletcher Hartberg | negotiation: won't re-sign: cooling-off: signed on Dec 21 2036 |
+| Mar 9 2037 | MEX | Abram Lamby | negotiation: won't re-sign: cooling-off: signed on Sep 14 2036 |
+| Mar 9 2037 | MEX | Cesar Granell | negotiation: won't re-sign: cooling-off: signed on Dec 21 2036 |
+| Mar 9 2037 | MEX | Esteban Venable | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | LA | LaMond Stewart | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | LA | Bradley Maddox | negotiation: won't re-sign: cooling-off: signed on Oct 5 2036 |
+| Mar 9 2037 | SEA | Marmar Garrer | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | SEA | Kolton Farnfield | negotiation: won't re-sign: wants to test free agency |
+| Mar 9 2037 | VAN | Thatcher Hancock | negotiation: won't re-sign: cooling-off: signed on Nov 23 2036 |
+| Mar 9 2037 | VAN | Walter Millby | negotiation: won't re-sign: cooling-off: signed on Dec 14 2036 |
+| Mar 9 2037 | VAN | Jared Evans | negotiation: won't re-sign: cooling-off: signed on Sep 14 2036 |

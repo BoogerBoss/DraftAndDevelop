@@ -18,12 +18,12 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Atlanta Firebirds |
-| 2028 | Denver Prospectors |
-| 2029 | Munich Monks |
-| 2030 | Denver Prospectors |
-| 2031 | Seattle Evergreens |
-| 2032 | Baltimore Harbormasters |
-| 2033 | Miami Sol |
-| 2034 | Houston Slicks |
-| 2035 | Los Angeles Comets |
+| 2028 | Carolina Charm |
+| 2029 | Chicago Blizzard |
+| 2030 | Kansas City Twisters |
+| 2031 | DC Statesmen |
+| 2032 | Seattle Evergreens |
+| 2033 | Atlanta Firebirds |
+| 2034 | Pittsburgh Forge |
+| 2035 | Cleveland Iron |
 | 2036 | Chicago Blizzard |

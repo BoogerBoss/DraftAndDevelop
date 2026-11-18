@@ -13,6 +13,7 @@
              "rookieKeepByRound": [14, 11, 9, 7, 6, 5, 4], "udfaKeep": 3,
              // MG24T (Rob's mg23-tuning note): value for money. Keeping a player costs what cutting him would
              // save (cap hit less the dead money) beyond a minimum-salary replacement: value -= perMillion x
+             // (#183: in base-season dollars, i.e. x base cap / this season's cap, so it keeps pace with a rising cap) x
              // that excess in $M, x (1 + ruthless x (scale - 10) - winNow x (scale - 10)) from the GM's
              // philosophy (ruthless GMs cut sooner; win-now GMs pay for veterans), x how tight the cap is:
              // 1 with no room, falling to `minTight` once cap room reaches `freeRoomShare` of the cap

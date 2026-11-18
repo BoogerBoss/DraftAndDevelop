@@ -45,7 +45,7 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 
 | # | Row | What I chose | Why it matters |
 |---|---|---|---|
-| 1 | #128–131 | The market fix landed only in part. Free-agent top-five prices are still 1.5–3× real at QB (17 % of the cap), WR and DL. Cap use runs 86–94 % for 12 seasons, then drifts to about 79 %. | This shapes every roster. The levers are stars' asks, the QB age discount and the tag; all live in data. |
+| 1 | #128–131, #183 | The market: prices follow the market model (top-5 QB 15.3 % of the cap vs a model 15.5 %). Since the Market review (#183) the value-for-money charge is in base-season dollars, so cap use holds as the cap grows. | 20 seasons: cap use 88.8 % (was 78.4); top contracts near real shares except RB, S, LB and the specialists. Open: veterans never sign late (camp, after cuts); 15–25 stars reach free agency a year. |
 | 2 | #167 | Revenue scale in 2027 dollars: TV $520M a team, ticket reference prices $125–215, premium seats, concessions, merchandise. Sponsors are left for later. Revenue averages about 2.05× the cap; the best / worst spread is only about 1.3. | The real spread is nearer 2×, because local revenue (sponsors, bigger stadium premiums) varies much more than it does here. |
 | 3 | #168, #178 | Ticket demand: elasticity 1.6. Since your review (#178) the price is set once a season from three seasons of form, games move ±10 % around it, never below 0.85×. Max price loses money and costs fan satisfaction. | This is the main business lever. Attendance averages about 94 %; a club losing for years drops to 65–80 % and can lose money at the gate. |
 | 4 | #163, #165, #179 | Owners give a GM at least 2 full seasons. A GM is fired after 6 game weeks at Very low, or at the review when standing is Very low and the primary goal was missed. The head coach goes too half the time. | 20 seasons: 4.4 GMs fired a year, 0–7 in any season (no waves since GM tenure is staggered at the start, #179); 2.2 head coaches. Real leagues change about 6 coaches a year; coach firings without a GM change don't exist yet. |
@@ -67,19 +67,19 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 `--franchise-years 20`, 2027–2046:
 
 - 7,305 days checked, 0 with a roster or cap violation.
-- 43 checks: 0 FAIL, 7 watch (rerun 2026-11-18 after the ticket pricing, #178, owner visions, #179-180, and the mature start and peak measurement, #181).
+- 43 checks: 0 FAIL, 6 watch (rerun 2026-11-18 after the ticket pricing, #178, owner visions, #179-180, the mature start and peak measurement, #181, and the market fix, #183).
 - Rows for cap, dead money, holdouts, trades, signings, firings, attendance and revenue spread are from the rerun; the free-agent price, morale, injury, fan, cap growth, age and talent rows are from the first run (they barely depend on tickets). The full refreshed report is [soak-20-seasons.md](../reports/franchise/soak-20-seasons.md).
 - Figures are the last 5 seasons unless the row says otherwise. Losing seasons: 8 of 640 club-seasons, mostly bonus-heavy years; Cleveland 2032 (65 % fill) is the first loss from the gate.
 
 | Area | Number | Target |
 |---|---|---|
-| Cap use at week 1 | 78.4 % (high 80s to low 90s early, then down) | 88–99 % (watch) |
-| Dead money | 10.6 % of the cap | 3–12 % |
-| Free-agent prices, top five, % of the cap | QB 17.2, WR 10.3, Edge 9.0, DL 8.9, OL 7.5, CB 6.3, TE 4.8, LB 4.1, S 3.7, RB 3.4, K 1.4, P 0.8, FB 0.7, LS 0.4 | Real: QB about 5.5 for free agents; the rest roughly half these |
+| Cap use at week 1 | 88.8 % (90–92 % for 12 seasons, a dip to 85.6 % in 2040, 90.6 % by 2046) | 88–99 % |
+| Dead money | 9.2 % of the cap | 3–12 % |
+| Free-agent prices, top five, % of the cap | QB 15.3, Edge 12.3, WR 10.9, DL 9.9, OL 7.8, CB 5.4, TE 4.6, S 3.6, LB 3.0, RB 1.9, K 1.4 | The market model's own values (QB 15.5, Edge 11.8, WR 12.1, DL 9.8) |
 | Free-agent medians, % of the cap | WR 2.5, OL 2.3, Edge 2.2, DL 1.7, TE 1.2, CB 1.2, S 1.0, LB 0.7, RB 0.4; QB 4.3 | — |
-| Holdouts + hold-ins a year | 6.8 (almost all hold-ins) | 2–6 (watch) |
-| Trades a year | 88 | 85–110 |
-| Free-agent signings a year | 654 | 300–1,200 |
+| Holdouts + hold-ins a year | 5.6 (almost all hold-ins) | 2–6 |
+| Trades a year | 97 (56 player, 36 pick, 5.4 cap dumps) | 85–110 |
+| Free-agent signings a year | 635 | 300–1,200 |
 | Injuries a year | about 750 (712–803; about 23 a team) | Placeholder |
 | Morale | 96.3 % Content, 2.8 % Happy, 0.9 % Unsettled, 0 Unhappy or worse | Wider spread wanted (watch) |
 | Owner firings | 2.6 GMs a season over the last 5 (no waves); head coaches only with a GM | GMs 2–7 |
@@ -106,8 +106,8 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
   - staff, off-field and league stories;
   - owner meddling beyond the storyteller.
 - **Head coaches** are only fired along with a GM.
-- **Market:** free-agent prices are still too high at the top and cap use drifts down late (row 1). The
-  revenue spread between clubs is too narrow (row 2).
+- **Market:** veterans never sign late (camp, after cuts, in season); RB, S and LB top contracts sit below
+  their real shares. The revenue spread between clubs is too narrow (row 2).
 - **Morale** clusters at Content (row 11). LS mean age 28 (target 30–31.5). In the first season about 14 rookies a team make the roster (normal
   is 9): the world starts with no free agents, so camps fill with undrafted rookies.
 - **The sim:** results are still the placeholder model. Every on-field hook (depth and packages, game plans,
