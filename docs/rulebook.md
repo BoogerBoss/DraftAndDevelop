@@ -843,6 +843,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
     At even ratings that's about 22% / 20% / 58%, near the NFL's ~30% run-stop win rate for
     defensive linemen.
+  - **The beaten blocker lets go:** 0.2 s after his man gets off (T), the blocker stops fitting on
+    him, so his body no longer walls him off. Before this a winner stayed stuck behind the man he
+    beat: no lineman ever got into the backfield on inside zone, and inside zone was stuffed 3%.
   - **No rush moves on runs:** the roll alone decides whether he gets off (moves drop the hands,
     which bypassed it).
   - **Held:** a defender who loses the roll drives at 45% while engaged; off the block he's back to
@@ -1055,6 +1058,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Stiff-arm:** shoves tacklers in front within 1.6 m.
 - **Down:** knocked down by physics (balance), or forward progress: wrapped and under 1 m/s for
   0.75 s.
+- **The spot is the ball, not his hips** (T): a carrier who goes down moving forward faster than
+  0.5 m/s is spotted 0.3 m ahead of his body (the ball is carried in front of him) plus his fall,
+  0.1 m per m/s up to 0.6 m. Hit going sideways or back: where his body is.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
   move. Elusive backs: juke 60%, spin 15%, stiff-arm 25%. Strong backs: truck 45%, stiff-arm
   40%, juke 15%. He dives at the goal line.
@@ -1160,7 +1166,10 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
   - Third downs still convert about 44% (NFL 37-41%): short and medium thirds convert too often,
     and the sim produces too few 3rd-and-longs (see docs/tuning-game.txt).
-  - Runs are stuffed (no gain or a loss) about 7% of the time (NFL 15-20%). Main cause found: yards
+  - Runs (run tuner, call mix): 4.0 yards per carry, 14.8% stuffed, 8% of carries 10+ (NFL 9-13).
+    Inside zone is stuffed 8% (research 15-17). In full games runs make 3.6 a carry: Cover 1 holds
+    them to 2.5 on 24% of game carries (research: about 3.9 against an eight-man box).
+  - (Before the let-go and the spot rule) Runs were stuffed about 7% of the time. Cause found then: yards
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)
     should end shorter; that's the tackling model's job next.

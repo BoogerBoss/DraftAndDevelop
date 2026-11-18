@@ -1587,6 +1587,7 @@ void PassPlay::after_step()
 
     const Body& c = w_.body(carrier_);
     ball_.pos = {c.pos, Scalar(1.1)};
+    if (!c.is_down()) carrier_vel_ = c.vel;
     if (c.pos.x >= yards(setup_.yards_to_goal)) {
         report_.touchdown = true;
         end(PassOutcome::Complete);
@@ -1602,6 +1603,10 @@ void PassPlay::after_step()
     if (contact_ && contact_->over()) {
         report_.fumbled = contact_->stats().fumbled;
         report_.defense_recovered = contact_->stats().defense_recovered;
+        // Forward progress is the ball, not his hips: carried 0.3 m ahead of him, plus the fall
+        // when he goes down moving forward (0.1 m per m/s, at most 0.6). Nothing if he was hit
+        // going sideways or back.
+        if (!report_.fumbled && carrier_vel_.x > Scalar(0.5)) fall_x_ = Scalar(0.3) + min(Scalar(0.6), Scalar(0.1) * carrier_vel_.x);
         end(PassOutcome::Complete); // tackled (or fumbled)
         return;
     }
@@ -1614,7 +1619,7 @@ void PassPlay::end(PassOutcome o)
     report_.outcome = o;
     report_.end_time = w_.time();
     if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
-    if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
+    if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).pos.x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
     if (contact_) report_.tackling = contact_->stats();
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
@@ -1703,7 +1708,11 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                 const Scalar edge = Scalar(0.5) * (unit(br.technique) - unit(rr.technique)) + Scalar(0.5) * (unit(br.strength) - unit(rr.strength));
                 contact_->set_blocked(p->rusher(), p->engaged(), clamp(Scalar(0.6) + edge, 0, 1), p->blocker());
             }
-            if (!(p->late() && !p->engaged())) frame.push_back({p->blocker(), p->run_block_input(lane)}); // a puller on his way: gap_line_inputs
+            // A puller on his way: gap_line_inputs. A blocker who's been beaten is still in the way
+            // while his man clears him, then he's lost him and stops walling him off with his body
+            // (T: 0.2 s; with no let-go nobody ever got into the backfield on inside zone).
+            if (p->run_beaten(12) && !p->engaged()) frame.push_back({p->blocker(), Input{}});
+            else if (!(p->late() && !p->engaged())) frame.push_back({p->blocker(), p->run_block_input(lane)});
             // A lineman who wins before the handoff aims at the mesh point (where the back will take
             // it), not at the back's spot now; after it the tackling system chases the carrier.
             Vec2 aim_at = qb;

@@ -1,32 +1,32 @@
 11-on-11 designed runs, 400 reps per run x coverage (all ratings 75)
 
-ALL                  ypc  4.06  before contact  2.30  stuffed  15.4%  10+   8.3%  lost fumbles  0.7%  TD  0.0%  tries from a block 0.05
-CALL MIX (40% gap)  ypc  4.15  before contact  2.39  stuffed  13.0%  10+   8.4%
+ALL                  ypc  3.97  before contact  1.86  stuffed  16.4%  10+   8.1%  lost fumbles  0.7%  TD  0.0%  tries from a block 0.05
+CALL MIX (40% gap)  ypc  4.00  before contact  1.89  stuffed  14.8%  10+   8.1%
 
-Inside zone left     ypc  4.33  before contact  2.61  stuffed   3.4%  10+   7.7%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.03
-Inside zone right    ypc  4.39  before contact  2.72  stuffed   3.2%  10+   7.4%  lost fumbles  1.0%  TD  0.0%  tries from a block 0.02
-Outside zone left    ypc  4.22  before contact  2.42  stuffed  12.0%  10+  10.4%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.03
-Outside zone right   ypc  4.26  before contact  2.41  stuffed  12.4%  10+   9.8%  lost fumbles  0.7%  TD  0.0%  tries from a block 0.03
-Dive                 ypc  4.16  before contact  2.34  stuffed   5.8%  10+   6.8%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.04
-Power left           ypc  3.87  before contact  2.23  stuffed  16.5%  10+   7.5%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.02
-Power right          ypc  4.01  before contact  2.30  stuffed  17.0%  10+   8.0%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.02
-Counter left         ypc  4.52  before contact  2.66  stuffed  31.1%  10+  13.2%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.07
-Counter right        ypc  4.15  before contact  2.34  stuffed  29.7%  10+  11.6%  lost fumbles  0.6%  TD  0.1%  tries from a block 0.08
-Trap left            ypc  3.43  before contact  1.70  stuffed  18.9%  10+   4.7%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.11
-Trap right           ypc  3.28  before contact  1.56  stuffed  19.0%  10+   4.4%  lost fumbles  0.8%  TD  0.1%  tries from a block 0.10
+Inside zone left     ypc  3.90  before contact  1.91  stuffed   8.6%  10+   6.5%  lost fumbles  0.5%  TD  0.0%  tries from a block 0.03
+Inside zone right    ypc  4.01  before contact  2.00  stuffed   8.2%  10+   6.8%  lost fumbles  1.1%  TD  0.0%  tries from a block 0.03
+Outside zone left    ypc  4.09  before contact  1.74  stuffed  14.9%  10+  10.0%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.02
+Outside zone right   ypc  4.08  before contact  1.82  stuffed  14.8%  10+   9.3%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.02
+Dive                 ypc  3.87  before contact  1.83  stuffed   9.7%  10+   6.4%  lost fumbles  0.5%  TD  0.0%  tries from a block 0.04
+Power left           ypc  3.83  before contact  1.79  stuffed  16.6%  10+   7.3%  lost fumbles  0.9%  TD  0.0%  tries from a block 0.02
+Power right          ypc  3.96  before contact  1.85  stuffed  16.8%  10+   8.1%  lost fumbles  1.0%  TD  0.0%  tries from a block 0.02
+Counter left         ypc  4.78  before contact  2.57  stuffed  25.9%  10+  13.2%  lost fumbles  0.5%  TD  0.0%  tries from a block 0.07
+Counter right        ypc  4.37  before contact  2.21  stuffed  25.9%  10+  11.7%  lost fumbles  0.5%  TD  0.1%  tries from a block 0.07
+Trap left            ypc  3.47  before contact  1.44  stuffed  19.0%  10+   5.2%  lost fumbles  0.7%  TD  0.0%  tries from a block 0.10
+Trap right           ypc  3.33  before contact  1.29  stuffed  19.7%  10+   4.3%  lost fumbles  0.6%  TD  0.1%  tries from a block 0.10
 
-cover 1 (man)        ypc  3.25  before contact  2.13  stuffed  11.3%  10+   3.3%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.04
-cover 2 (zone)       ypc  4.49  before contact  2.70  stuffed   9.5%  10+   5.2%  lost fumbles  1.0%  TD  0.0%  tries from a block 0.03
-cover 3 (zone)       ypc  4.67  before contact  2.96  stuffed  10.2%  10+  11.1%  lost fumbles  0.5%  TD  0.0%  tries from a block 0.04
-cover 3 match        ypc  4.46  before contact  2.79  stuffed  10.7%  10+   9.9%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.04
-tampa 2              ypc  4.57  before contact  2.65  stuffed   9.0%  10+   5.2%  lost fumbles  1.1%  TD  0.0%  tries from a block 0.03
-cover 4 (quarters)   ypc  3.84  before contact  2.29  stuffed  13.5%  10+   2.9%  lost fumbles  0.9%  TD  0.0%  tries from a block 0.05
-palms (2-read)       ypc  5.18  before contact  2.99  stuffed  13.5%  10+   7.4%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.06
-2-man                ypc  4.57  before contact  2.19  stuffed  28.7%  10+  23.3%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.06
-cover 0 (blitz)      ypc  1.42  before contact  0.27  stuffed  30.2%  10+   1.8%  lost fumbles  0.3%  TD  0.0%  tries from a block 0.07
-fire zone            ypc  4.12  before contact  2.00  stuffed  16.7%  10+  13.1%  lost fumbles  0.4%  TD  0.0%  tries from a block 0.06
+cover 1 (man)        ypc  3.20  before contact  1.73  stuffed  12.6%  10+   3.4%  lost fumbles  0.9%  TD  0.0%  tries from a block 0.04
+cover 2 (zone)       ypc  4.45  before contact  2.19  stuffed  10.9%  10+   5.3%  lost fumbles  0.9%  TD  0.0%  tries from a block 0.03
+cover 3 (zone)       ypc  4.57  before contact  2.41  stuffed  11.5%  10+  10.3%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.04
+cover 3 match        ypc  4.45  before contact  2.34  stuffed  11.7%  10+  10.1%  lost fumbles  0.7%  TD  0.0%  tries from a block 0.04
+tampa 2              ypc  4.47  before contact  2.14  stuffed  10.7%  10+   5.4%  lost fumbles  1.1%  TD  0.0%  tries from a block 0.03
+cover 4 (quarters)   ypc  3.73  before contact  1.78  stuffed  14.6%  10+   3.3%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.05
+palms (2-read)       ypc  5.08  before contact  2.49  stuffed  13.9%  10+   7.6%  lost fumbles  0.8%  TD  0.0%  tries from a block 0.06
+2-man                ypc  4.21  before contact  1.70  stuffed  29.2%  10+  21.1%  lost fumbles  0.6%  TD  0.0%  tries from a block 0.06
+cover 0 (blitz)      ypc  1.53  before contact  0.14  stuffed  30.5%  10+   1.6%  lost fumbles  0.3%  TD  0.0%  tries from a block 0.07
+fire zone            ypc  4.03  before contact  1.67  stuffed  18.2%  10+  12.5%  lost fumbles  0.3%  TD  0.0%  tries from a block 0.06
 
 Targets on the call mix (NFL 2024): yards/carry 4.2-4.6 OFF, before contact 1.5-2.5 OK, stuffed (<=0) 15-20% OFF, 10+ yard runs 9-13% OFF
 
-Stuff causes:  penetration (playside) 35%  penetration (backside) 28%  unblocked 19%  edge / spill 3%  LB fill 3%  back's misread 12%
+Stuff causes:  penetration (playside) 36%  penetration (backside) 35%  unblocked 13%  edge / spill 2%  LB fill 3%  back's misread 12%
 Box count at the snap: 5.10 defenders (x <= 7 yd, |y| <= 5.1 yd)

@@ -154,6 +154,8 @@ public:
         run_shed_tick_ = shed_tick;
     }
     bool doubled() const { return double_; }
+    // Run block: the roll's shed tick passed `after` ticks ago or more - he's clear of this blocker.
+    bool run_beaten(int after = 0) const { return run_ && run_shed_tick_ >= 0 && static_cast<int>(w_.tick()) >= run_shed_tick_ + after; }
     // After the world stepped: re-engage, sheds, holding, random punches.
     Event after_step(Scalar t);
 

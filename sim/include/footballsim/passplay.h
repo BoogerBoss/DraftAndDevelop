@@ -597,6 +597,8 @@ private:
     bool escape_ = false, scramble_ = false;
     Vec2 escape_dir_, scramble_dir_;
     int step_up_tick_ = -1;
+    Vec2 carrier_vel_;   // the carrier's last velocity on his feet (where a tackled back falls)
+    Scalar fall_x_ = 0;  // the spot is the ball, ahead of his hips when he goes down forward
     BodyId slipped_ = kNoBody;
     int slipped_until_ = 0;
     std::array<bool, 32> sack_rolled_{};
