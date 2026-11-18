@@ -81,7 +81,9 @@ Detail in Topic 8.
 ## Rule settings (#20)
 One `Rules` data set per league. It ships with **presets**: *Classic pro* = default, *Modern pro*, *Custom*, and
 *College* (**nice to have**, see [below](#college-preset-nice-to-have)). It's editable at setup (#25), in Commissioner / God Mode (Topic 8), and later through the
-competition committee (#21). Exact values and defaults are decided when each system is built. The list is
+competition committee (#21). **Lock (Topic 9 7a, Rob 2026-11-18):** in a new save, cap / contract / roster rules
+stay editable until the first transaction and on-field rules until the first regular-season game; after that only
+the committee or Commissioner mode (which badges the save). Exact values and defaults are decided when each system is built. The list is
 the minimum to support, not a cap. **Pro rules review (2026-11-16): every "Missing" rule in
 [research/pro-rules-review.md](../research/pro-rules-review.md) section B is added as a rule setting with the pro value as default. 2026 rulebook check (2026-11-17): the rules
 found in [research/rulebook-2026-check.md](../research/rulebook-2026-check.md) are added below the same way.**

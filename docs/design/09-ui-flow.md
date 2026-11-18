@@ -655,6 +655,48 @@ The game's one reference (was "encyclopedia"; "almanac" stays the League section
 | **Ratings** | **Player ratings** (grouped as Topic 2) · **Staff ratings** (coaching, group sliders, scouting, medical, business): definition, what it affects, which positions or roles use it. The source of the Why? definitions |
 | **Systems** | No subtabs, a list down the left (about 10–15: development, morale, fog of war, chemistry, coach workload, owner standing…). Shows **the factors and which way each pushes, not formulas** (keeps some mystery; numbers stay free to tune) |
 
+## Segment 7: settings (in progress)
+Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
+
+### 7a. The settings menu (agreed 2026-11-18)
+Categories down the left, options on the right; each option has a one-line description and a **More info** link into
+the Front Office Handbook; a search box and **Reset to default** per section. Three tabs:
+
+**1. League** (this save)
+- **Rules:** preset (Classic pro / Modern pro / Custom) and every rule group (Topic 1). **Lock** (Rob 2026-11-18):
+  - **Cap, contract and roster rules lock at the first transaction** (first signing, cut or trade), so changing
+    them can't break contracts or rosters.
+  - **On-field rules stay editable until the first regular-season game**, so a forgotten rule can be fixed after
+    seeing it in preseason instead of starting a new save.
+  - **Last-chance check:** before the first regular-season game, a one-time prompt "Rules lock at kickoff. Review
+    them?" linking to the rule settings.
+  - After the lock, rules change only through **competition committee votes**, or in **Commissioner mode** (Topic
+    8.15: the optional sandbox to edit players, teams and rules, control several teams, force moves), which gives
+    the save a permanent **Commissioner** badge.
+- **Business layer: Off / Delegate / Full** (Rob 2026-11-18), **switchable any time**. Off = fixed budget, no
+  business sim or screens; **Delegate** = the business staff (president of business operations / CFO) run it
+  through the normal delegation system, you set priorities; Full = everything is yours.
+- **Difficulty:** on-field (opponent AI level) and management (Easy to Brutal, or Custom: AI GM skill, fog strength,
+  owner patience, negotiation toughness).
+- **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable), randomness.
+- **Events** (was "storyteller", Rob 2026-11-18): **event frequency** (off → rare → normal → frequent), **event
+  style** (steady / calm / chaotic), **event pacing**, and the switch to turn off arrests.
+- _Draft, open: difficulty, realism and events changeable any time except in ironman, where they lock at setup._
+
+**2. Game** (this save, any time)
+- **Delegation defaults:** a link to **Team → Staff → Who handles what**, where they live (also reached from any
+  to-do item's **Delegate**).
+- **Game day:** usual involvement level (Play / Coach / Call and result / Sim), the HC's game-management defaults.
+- **Simming:** what stops **Continue** (urgent only, all decisions, or chosen types); Fast-forward speed.
+- **Alerts:** show / pause / mute each type, restore muted; the shortlist rule (chosen alerts on for every
+  shortlisted player).
+- **Draft and free agency:** untimed draft for you; free-agency step length.
+
+**3. App** (all saves)
+- Display (density mode, text size, UI scale, resolution, 3D graphics) · audio · controls (key bindings) ·
+  accessibility (shapes alongside colours, subtitles) · language (later).
+- **Units: yards and pounds** (Rob 2026-11-18); metric maybe much later.
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
