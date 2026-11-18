@@ -500,7 +500,7 @@ sideline. The back's depths count from the line.
 |---|---|
 | Go | (40, 0) |
 | Seam | (40, -1.5) |
-| Slant | (2, 0) → (7, -5) → (11, -16) → (12, -30) |
+| Slant | (3, 0) → (7.5, -4.5) → (11, -16) → (12, -30) (T: the research's 2-yd stem; three real steps cover about 3) |
 | Out | (10, 0) → (10, 8) → (10, 25) |
 | Dig | (12, 0) → (12, -14) → (12, -30) |
 | Post | (12, 0) → (32, -12) |
@@ -579,7 +579,8 @@ are all his **decisions** rating (r below = decisions / 100).
 - **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
   QB don't wait yet.)
-- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.45 s;
+- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.65 s
+  (T: the research's 0.45 left him 0.15 s after the snap reached him to catch it and set his feet);
   **rhythm** (smash, curl-flat, mesh) to 7 yd, 0.95 s; **deep** (four verticals, Dagger) to 8.5 yd,
   1.35 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
   at 0.9 s. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
@@ -664,7 +665,7 @@ are all his **decisions** rating (r below = decisions / 100).
   | Concept | Steps | Checkdown |
   |---|---|---|
   | Four verticals | vertical on the post / halves: the two seams (1.7-2.3); go routes (2.2, commit 2.3, close 2.7) | RB from 2.5 |
-  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.55-1.15); the same away (1.15-1.5) | RB from 1.3 |
+  | Slant-flat | out-in on the flat key: #2 flat / #1 slant (0.95-1.45); the same away (1.45-1.8) | RB from 1.6 |
   | Smash | high-low on the flat key: #2 corner (from 1.75) / #1 hitch (from 1.05), hitch by default at 1.5, close 2.4; the other hitch (1.6-2.0) | RB from 2.0 |
   | Dagger | seam (1.6-2.0); lane dig: the deep dig (1.9-2.9, T: the research's 2.6 needs throws before the break); Y curl (2.4-3.1) | RB, then X drag, from 2.7 (T: the research's 2.4; our dig breaks about 0.3 s later than its estimate) |
   | Curl-flat | high-low on the curl key: #1 curl (from 1.6) / #2 flat (from 1.0), flat by default at 2.2, close 2.5; the same away (default 2.4, close 2.7) | RB drag |
@@ -773,10 +774,14 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - Full games (200 AI-vs-AI, docs/tuning-game.txt): 18.9 points per team (22.4 with the classic QB
   and zone runs only), 6.7 yards per attempt, 3.0 sacks, 3rd down 41%.
 - Disguise: fooled on 8% of snaps; no time-to-throw cost yet (the research expects +0.1-0.2 s).
-- Known gaps: time to throw (NFL 2.8 s) is shorter, not longer, after A5 - the research's set times
-  are early and the quick game throws on the break (slant-flat 0.95 s). The research's next step
-  (pocket movement, scrambles, throwaways, sack avoidance) is where the long holds and the extra
-  sacks on four verticals (18.5%) and Smash (16%) get answered. Mesh's air yards still trail;
+- **Time to throw by concept** (11-on-11 tuner, against the research's window for the drop): four
+  verticals 2.70 s and Dagger 2.64 (deep, 2.5-3.2); Mesh 2.11, curl-flat 2.00, Smash 1.95 (rhythm,
+  2.0-2.7); slant-flat 1.31 (quick, 1.4-2.0; was 0.95 - the later quick set, the 3-yd slant stem and
+  the slant read opening at 0.95 s; slants are caught at about 7 yd, the research's 5-8, so we stopped
+  short of the window). Overall 2.10 s against the NFL's 2.81: with every concept in its window
+  this book would still average about 2.4 - the rest is play-action, longer concepts (deep crossers,
+  floods) and long holds, which the book doesn't have yet.
+- Known gaps: Mesh's air yards still trail;
   Smash against Cover 2 and curls against Cover 3 are still below the research's cells.
 
 ## 15. The catch

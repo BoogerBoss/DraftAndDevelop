@@ -35,7 +35,7 @@ std::vector<Vec2> route_shape(Route r)
 {
     switch (r) {
     case Route::Go: return {{40, 0}};
-    case Route::Slant: return {{2, 0}, {7, -5}, {11, -16}, {12, -30}}; // three-step slant: caught 5-8 yards, then flattens
+    case Route::Slant: return {{3, 0}, {7.5, -4.5}, {11, -16}, {12, -30}}; // three-step slant: caught 5-8 yards, then flattens
     case Route::Out: return {{10, 0}, {10, 8}, {10, 25}};
     case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
     case Route::Post: return {{12, 0}, {32, -12}};
@@ -129,7 +129,7 @@ const char* to_string(Drop d)
     return "?";
 }
 
-Scalar drop_set_time(Drop d) { return d == Drop::Quick ? Scalar(0.45) : d == Drop::Rhythm ? Scalar(0.95) : Scalar(1.35); }
+Scalar drop_set_time(Drop d) { return d == Drop::Quick ? Scalar(0.65) : d == Drop::Rhythm ? Scalar(0.95) : Scalar(1.35); }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
 const char* to_string(ThrowReason r)
@@ -218,9 +218,11 @@ const std::vector<PassConcept>& playbook()
         b[0].checkdown_from = 2.5;
         b[0].read_text = "seams off the safeties, then the go routes";
         // Slant-flat: out-in on the flat defender, then the other side.
-        steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.55, 0.55, 9, 1.15), st(T::OutIn, K::Flat, 2, 3, 1.15, 1.15, 9, 1.5, -1, -1)});
+        steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.95, 0.95, 9, 1.45)
+, st(T::OutIn, K::Flat, 2, 3, 1.4, 1.4, 9, 1.8, -1, -1)});
         b[1].checkdown = {4, -1};
-        b[1].checkdown_from = 1.3;
+        b[1].checkdown_from = 1.6;
+
         b[1].read_text = "flat or slant off the flat defender";
         // Smash: high-low the flat defender (corner over hitch), then the other hitch.
         b[2].pref = SidePref::Smash;
