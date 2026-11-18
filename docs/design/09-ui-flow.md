@@ -710,7 +710,8 @@ Rules every screen follows, so the same job always looks and works the same.
   remembered per screen.
 - **Players open as pages, never drawers** (Rob 2026-11-18): the ⓘ quick card for a quick look; otherwise the player
   page in the main area (on live screens the top-bar clock and the context column stay put; Back returns to the
-  board). **The Why? panel is the only drawer.**
+  board). **Drawers are only for short reference you read without leaving the screen** (Rob 2026-11-18): **the Why?
+  panel and comparable contracts** (5a). Anything with tabs or long tables is a page.
 - **One confidence mark: a 4-block meter** (Rob 2026-11-18). Four small rectangles **stacked vertically** beside every
   fogged value (ratings, grades, staff ratings once scouted, asks, interest), filling from the bottom as your staff
   get surer: **?** (no idea, no number shown) → 1 block → 2 → 3 → 4 (as sure as you can be). Plain facts that aren't
