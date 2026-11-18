@@ -4,8 +4,8 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks (in progress) · 6 Shared cards
-and pages · 7 Settings.
+**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks (done) · 6 Shared cards
+and pages (in progress) · 7 Settings.
 
 ## Principles (from the research)
 - **One dense PC layout first, controller support layered on top** (Rob, 2026-11-17). FM26 put a controller-style
@@ -512,6 +512,41 @@ loyal to the coach react (morale).
 - Any player can be added to any list from his card or any table (one press).
 - **A shortlist selector toggles through all your lists** in the Draft room, Free agency and Scouting (and the trade
   finder). Full design of the shared component in Segment 6.
+
+## Segment 6: shared cards and pages (in progress)
+The pieces that open from everywhere (everything is a link). Parts: **6a** player page and quick card · **6b** coach
+and staff page, staff chart · **6c** team page · **6d** tables, shortlists and compare · **6e** the "Why?" panel ·
+**6f** encyclopedia (intro cards, More info, rulebook, concepts, search).
+
+### 6a. Player page and quick card (agreed 2026-11-18)
+**One page for every player** (yours, other teams', free agents, prospects); the tabs fill by context. Everything
+follows the fog rules (Topic 2 F1–F12): you see what your staff believe. Replaces the 5g player page's tab list.
+
+**Header (always visible):** name, number, position, best role, archetype, age, years in the league, team; overall
+and potential at the fog's level; contract line (cap hit, years left); status flags (injury, contract unrest, trade
+block, morale, expiring). **Actions:** shortlist, compare; yours: extend, release, trade block, individual
+training, depth chart; others: trade for, scout; free agents: offer.
+
+**Six tabs:**
+| Tab | Contents |
+|---|---|
+| **Profile** | **Staff verdict** at the top: a one-line verdict ("starting-calibre LT, high floor, limited ceiling") · **letter grades: Athleticism · Technique · Mental · Potential** (same scale and confidence markers as scouting reports, F1; each grade weighs only the ratings that matter at his position) · up to **3 strengths and 3 weaknesses** as phrases (from key ratings vs his position, e.g. "top 10 % pass-block footwork among LTs") · **role fit** (best role, fit in your scheme, other positions). Written by the position coach (yours) or scouts (others), so fogged. Then **every rating by group**: **key ratings for his position bold**, the rest dimmed, toggle **Key only / All**; viewing him at another position moves the highlighting |
+| **Development and health** | Potential range, this season's growth and its sources (snaps, practice, training, **coaching by name**, e.g. "OL coaching 14.1"), scheme familiarity, peak and decline projection · **individual training set here**: focus (rating group or retraining at a new position), the coaches on that duty and their effective rating, expected effect · offseason programme and how well he sticks to it · **medical**: current injury, history, wear, risk |
+| **Stats and history** | Season, career, game log, splits · transactions, awards, milestones |
+| **Contract** | Year by year, guarantees, dead money if cut or traded, agent, extension eligibility, contract history (hidden for prospects) |
+| **Personality and morale** | Traits (fogged), character, morale and its reasons, relationships, mentor, locker-room role |
+| **Reports** | Sub-tabs: **Summary** first (consensus, disagreements, whose track record is better), then one per report. Yours: position coach · coordinator · draft profile. Other teams': each pro scout · director of player personnel's pro report · draft profile. Prospects: each scout · director of player personnel · measurables (combine, pro day, workouts) |
+
+Prospects use the same slots: Profile holds report grades, fit and comparables; Development and health the
+medicals; Stats and history college production; Reports the scouts and measurables.
+
+**"Why?" on a rating** (Topic 8.4): selecting a rating opens a panel with its **source** (practice report or which
+scout, and when), **confidence** (band width and why, e.g. "±3: OL coach 14.1, 2 seasons with us"), **what changed
+it** this season ("+2: practice +1, snaps +1") and a **small career graph**. Shared look in 6e.
+
+**Quick card:** a small **ⓘ** after a player's name everywhere opens it (click on PC; on a pad, focus the name and
+press the info button); the name itself opens the full page. Shows the header line, his 6 key ratings, contract
+line, flags and "Open page", to check a player without leaving the screen.
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
