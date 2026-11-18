@@ -293,7 +293,11 @@ double atmosphere_at(const World& w, const std::string& team, double fill)
 
 } // namespace
 
-std::string business_layer(const World& w) { return B(w).value("layer", std::string("full")); }
+std::string business_layer(const World& w)
+{
+    const std::string l = B(w).value("layer", std::string("full"));
+    return l == "light" ? "delegate" : l; // Topic 9 7a renamed light to delegate; older data files still read
+}
 
 std::string business_trait(const World& w, const std::string& team, const std::string& role)
 {

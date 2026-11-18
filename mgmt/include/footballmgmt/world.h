@@ -125,7 +125,7 @@ struct BusinessBooks {
     double result() const { return revenue() - playerCashM - operationsM; }
 };
 struct BusinessState {
-    std::string priority = "balanced";                    // fill_seats | balanced | profit (the light layer)
+    std::string priority = "balanced";                    // fill_seats | balanced | profit (the delegate layer)
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
     double seasonPrice = 1;                               // the ticket price set before the season (season tickets); games move within a band of it
     double totalBudgetM = 0, ownerShare = 0.25;

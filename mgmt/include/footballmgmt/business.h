@@ -9,7 +9,7 @@ namespace fmgmt {
 
 class World;
 
-std::string business_layer(const World& w); // off | light | full
+std::string business_layer(const World& w); // off | delegate | full ("light" in older data reads as delegate)
 
 // Set up fan bases, levers and the first budget (end of the Franchise constructor).
 void business_init(World& w);

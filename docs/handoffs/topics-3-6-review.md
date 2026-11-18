@@ -97,7 +97,7 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
   within their limits but don't yet change their departments. Staff salaries aren't modelled. Facilities
   (upkeep, purchases with the president's discount), marketing (fan growth and satisfaction) and player cash
   (the 90 % floor) do act.
-- **The user's levers:** the full business layer has no UI yet. Headless, every team runs the light layer,
+- **The user's levers:** the full business layer has no UI yet. Headless, every team runs the delegate layer (was "light"; renamed in Topic 9 7a),
   with a priority from the owner's motive. Ticket pricing has one general tier plus premium seats; season and
   single tickets aren't split.
 - **Later by design (v1 table):**

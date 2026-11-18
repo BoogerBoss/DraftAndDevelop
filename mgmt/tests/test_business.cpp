@@ -93,7 +93,11 @@ TEST_CASE("business: the layer off gives a fixed budget, no atmosphere edge and 
     }
     business_new_league_year(w, w.year.season + 1);
     const auto& b = w.teams.at(w.L.teams[0].id).business;
-    CHECK(b.budget.at("facilities") > 0);
+    CHECK(b.budget.at("facilities") > 0);    // Topic 9 7a renamed the layers Off / Delegate / Full; "light" in older data reads as delegate
+    w.businessData["layer"] = "light";
+    CHECK(business_layer(w) == "delegate");
+    w.businessData["layer"] = "delegate";
+    CHECK(business_layer(w) == "delegate");
 }
 
 TEST_CASE("business: years of losing empty seats - the season price can't go below the floor (#178)")

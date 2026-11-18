@@ -3,9 +3,10 @@
   // figure grows with `revenueGrowth` a season (the league's media deals and prices), and the cap follows the
   // league's revenue (U8).
   //
-  // Business layer (U7, #11): off = a fixed budget and no revenue model; light = the business staff run the
+  // Business layer (U7, #11; renamed Off / Delegate / Full in Topic 9 7a, switchable any time): off = a fixed
+  // budget and no revenue model; delegate = the business staff (the president of business operations) run the
   // levers to a priority you set ("fill_seats" | "balanced" | "profit"); full = every lever is yours. AI teams
-  // always run as "light" with a priority from the owner's motive.
+  // always run as "delegate" with a priority from the owner's motive.
   "layer": "full",
   "revenueGrowth": 0.06,
 
@@ -99,7 +100,7 @@
     ]
   },
 
-  // ---- AI levers (light layer): ticket price aims for this fill rate by priority; concessions and merch
+  // ---- AI levers (delegate layer): ticket price aims for this fill rate by priority; concessions and merch
   // price levers by priority.
   "priorities": { "fill_seats": { "fill": 1.00, "concessions": 0.9, "merch": 0.9, "suites": 0.03 },
                   "balanced":   { "fill": 0.97, "concessions": 1.0, "merch": 1.0, "suites": 0.04 },
