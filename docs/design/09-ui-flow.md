@@ -303,15 +303,19 @@ not even for round 1.
 - **My board = your shortlist.** The Scouting section has a **shortlist** you add prospects to (and rank / tier) all
   season; on draft day it is the "My board" tab. Optional: if you don't build one, the staff board does the job.
 - **Staff board** (your director's), **Consensus** (media and pundits), **Best available by position**.
-- **Draft grid:** every round × every pick in one table, so **earlier rounds are never hidden** (Madden 27 lesson).
 - On every board: drafted players drop out, **available players stand out**, **team-need markers**, **class-tier
   tags**, grades through the fog. Selecting a prospect opens his **card in a drawer** (profile, measurables, scout /
   medical / interview notes, comparable players, how sure the staff are).
 
-**Right ~30 %: war room.** A **pick feed**: the latest picks at the top, scrolling back through every pick so far,
-with a round selector to jump to any round (the full table is the Draft grid tab). Below it: **trade offers** and
-**"call teams"** to trade up or down (pick values follow your view of the class tier); **Ask staff** (scouts vs
-coaches can disagree); **rumours** (who likes whom, fogged); **your needs**.
+**Right ~30 %: war room,** two stacked parts (Rob 2026-11-17: one round at a time, no all-rounds grid):
+- **Top (about two-thirds): the round.** All picks of **one round**: made picks (player, position) and upcoming
+  slots (the team picking, traded picks marked with the original owner), the current pick highlighted and kept in
+  view, your picks marked. **◀ / ▶ round arrows** step back to earlier rounds or ahead to see where teams pick
+  later. Opens on the current round and snaps back to it when the clock moves.
+- **Bottom (about one-third): tabs** — **Offers** (trade offers for your pick, with a badge when new ones arrive,
+  plus **"call teams"** to trade up or down; pick values follow your view of the class tier) · **Ask staff** (scouts
+  vs coaches can disagree) · **Rumours** (who likes whom, fogged) · **Needs**. Offers comes to the front when you're
+  on the clock.
 
 **Flow and sim controls.** The draft **never sims on its own**, so you can always trade up before your pick. Controls:
 - **Next pick** (advance exactly one pick in the draft, whoever's it is)
