@@ -289,6 +289,8 @@ priorities.
   reservation of $160,000 ÷ the 2021 cap; about $265,000 at the 2026 cap). **Guaranteed base salary is open** (counts
   against the cap). Undrafted contracts: 3 years, no performance escalator, no option bonuses, no renegotiation before
   the end of year 2.
+- **Drafted rookies keep the rookie wage scale** (each slot a share of the cap; Rob 2026-11-17). No full rookie pool /
+  team allocations: the real pool mostly stops teams overpaying rookies, and the fixed scale already does that.
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
