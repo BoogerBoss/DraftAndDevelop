@@ -213,7 +213,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 | **UDFA** | **Its own screen / mini-game** (a live signing scramble, like trade deadline day; Segment 5) | ✅ |
 | Rookie minicamp | — | — |
 | **Code of conduct — at the start of camp** | Team rules, including the locked weekly day off | ✅ |
-| Training camp + preseason (3 games) | Position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
+| Training camp + preseason (game count set at league setup, 7b; default 4) | Position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
 | Cut-down to 53 | Bulk cut tool with recommendations, waivers, practice squad | ✅ |
 
 - **Delegate for X days** (Rob, 2026-11-17): any job can be handed to its staff owner **for a set number of days or
@@ -704,7 +704,7 @@ A short step-by-step setup; every step has defaults and a **Start with defaults*
 | Step | What you set |
 |---|---|
 | **1. You** | Your name as President of Football Operations. _Background traits / badges: nice to have later_ |
-| **2. League** | **League presets** (Rob 2026-11-18: Classic, plus your saved custom leagues) or Custom: size, alignment, season length, playoffs, preseason (Topic 1 #1–7); the generated team list, **rename any team** |
+| **2. League** | **League presets** (Rob 2026-11-18: Classic, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18; Classic: 16 games + bye, 4 preseason) (Topic 1 #1–7); the generated team list, **rename any team** |
 | **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that **rules lock when the save starts** (7a) |
 | **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: nice to have later_ |
 | **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer (all but the business layer lock when the save starts) · **Start point** (Rob 2026-11-18): **After the championship game** (a full offseason to rebuild: combine, tags, re-signings, free agency, draft) or **Start of preseason** (roll with the roster as it is and make tweaks) |

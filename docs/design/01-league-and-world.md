@@ -19,11 +19,11 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#1-league-and-world--scoped)
 |---|---|---|---|
 | 1 | League size | **32 teams** | 8–40 |
 | 2 | Alignment | **2 conferences × 4 divisions × 4 teams**; names, counts and alignment editable | Yes |
-| 3 | Season length | **16 games + 1 bye** (17 weeks) | 8–20 games |
+| 3 | Season length | **16 games + 1 bye** (17 weeks) | 8–20 games; **chosen at league setup** (Topic 9 7b, Rob 2026-11-18) |
 | 4 | Schedule formula | **Pro-style rotation**: division opponents twice, rotate through one division in each conference, remaining games set by last season's division finish | Formula is data |
 | 5 | Playoffs | **12 teams** (6 per conference), classic pro format: 4 division winners + 2 wild cards; **top 2 seeds get a bye**; wild card → divisional → conference championship → neutral-site championship game. Higher seed hosts until the final | Size and byes |
 | 6 | Tiebreakers | **Pro-style chain** (head-to-head, division record, common games, conference record, strength of victory, strength of schedule, … coin flip), defined as data | Yes |
-| 7 | Preseason | **4 games**, **played (not simmed) by default**. Purpose: a **self-scouting tool** — see your own fringe players and rookies in action before cuts. Sim option available. _Detail TBD (Topic 3/4)_ | Count, sim default |
+| 7 | Preseason | **4 games**, **played (not simmed) by default**. Purpose: a **self-scouting tool** — see your own fringe players and rookies in action before cuts. Sim option available. _Detail TBD (Topic 3/4)_ | Count, sim default; **count chosen at league setup** (Topic 9 7b, Rob 2026-11-18) |
 | 8 | All-star game | **Low priority.** Not in the plan until the core exists | — |
 
 ### B. Calendar
