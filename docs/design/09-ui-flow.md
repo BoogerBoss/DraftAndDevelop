@@ -38,6 +38,9 @@ and pages (done) · 7 Settings (done).
 - **Navigation:** the command sidebar on the left (Rob 2026-11-18, see "Layout: the command sidebar" below).
 - Home (Rob 2026-11-18): **command sidebar open** · **calendar** (main area) · **cards** (next game, snapshot) as its
   context column; the to-do list opens from the sidebar.
+- **Home's cards are customisable** (Rob 2026-11-18), **only on Home**: choose which cards show and their order
+  (e.g. next game, snapshot, standings, cap, injuries, news, owner standing, shortlist alerts). Every other screen's
+  context column is fixed, so each screen always looks the same.
 
 ### Sections (Rob 2026-11-18, replaces the original list)
 Clicking a section opens its main screen (**the screen you last used there**; Roster etc. on first visit). The
