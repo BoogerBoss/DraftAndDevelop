@@ -4,7 +4,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason · 5 Deep tasks · 6 Shared cards
+**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks · 6 Shared cards
 and pages · 7 Settings.
 
 ## Principles (from the research)
@@ -191,6 +191,38 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 ### After the game
 - **Jump straight to Monday** (the four-tab recap). Press conferences only for big moments (Topic 5).
 
+## Segment 4: the offseason (agreed 2026-11-17)
+- **Phases follow the pro calendar** (order and dates checked against the pro rules files at build time). Shown on
+  the calendar Home as **coloured bands**; the to-do list shows the current phase's checklist.
+- **Each phase opens with an intro card** (what it is, deadlines, what's yours, what staff do if you delegate), with
+  **"don't show again"**. All cards also live in the **encyclopedia** (see notes).
+- **Bulk tools** wherever a chore repeats (re-signings, cut-down, practice squad). Every stop can be delegated; the
+  whole offseason can run on Fast-forward.
+
+| Phase (pro order) | Key screens | Default stop |
+|---|---|---|
+| Season end + awards, season review | Season review, awards, retirements | ✅ |
+| Owner season review | Goals, standing, budget (Topic 6) | ✅ |
+| Staff hiring and firing | Coaches and front office, interviews, scheme fit | ✅ |
+| Combine (and the tag window) | Measurables, prospect updates | ✅ |
+| Re-signings, tags and tenders | Expiring contracts with staff recommendations, bulk actions | ✅ |
+| Free agency (negotiating window → opening day → daily rounds → quiet weeks) | Opening day as a live event; then daily rounds where players decide | ✅ opening day |
+| Offseason programme, OTAs, minicamp | Practice presets, attendance, scheme install and learning period | ✅ |
+| Draft | Draft room (Segment 5) | ✅ |
+| **UDFA** | **Its own screen / mini-game** (a live signing scramble, like trade deadline day; Segment 5) | ✅ |
+| Rookie minicamp | — | — |
+| **Code of conduct — at the start of camp** | Team rules, including the locked weekly day off | ✅ |
+| Training camp + preseason (3 games) | Position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
+| Cut-down to 53 | Bulk cut tool with recommendations, waivers, practice squad | ✅ |
+
+- **Delegate for X days** (Rob, 2026-11-17): any job can be handed to its staff owner **for a set number of days or
+  until a date**, then it returns to you automatically (e.g. sign the big free agents yourself in the first three
+  days, delegate filling the bottom of the roster for a week, then you're back in charge). Applies everywhere, not
+  only free agency; the to-do list shows the delegation and when it ends.
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
+- **Encyclopedia** (Rob, 2026-11-17): one page holding every intro card and "More info" explanation (phases,
+  rules, systems), searchable and cross-linked; available anywhere, not only in the offseason. Scope in Segment 6 or 7.
+- **UDFA scramble** gets its own screen / mini-game like trade deadline day. Scope both in Segment 5.
