@@ -5,7 +5,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 Topic 7 (game-day involvement)._
 
 **Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks (done) · 6 Shared cards
-and pages (in progress) · 7 Settings.
+and pages (done) · 7 Settings.
 
 ## Principles (from the research)
 - **One dense PC layout first, controller support layered on top** (Rob, 2026-11-17). FM26 put a controller-style
@@ -513,7 +513,7 @@ loyal to the coach react (morale).
 - **A shortlist selector toggles through all your lists** in the Draft room, Free agency and Scouting (and the trade
   finder). Full design of the shared component in Segment 6.
 
-## Segment 6: shared cards and pages (in progress)
+## Segment 6: shared cards and pages (agreed 2026-11-18)
 The pieces that open from everywhere (everything is a link). Parts: **6a** player page and quick card · **6b** coach
 and staff page, staff chart · **6c** team page · **6d** tables, shortlists and compare · **6e** the "Why?" panel ·
 **6f** encyclopedia (intro cards, More info, rulebook, concepts, search).
@@ -629,14 +629,29 @@ coach ratings, owner standing, staff recommendations).
   5. **What changed recently** and why.
   6. **A small history graph** where it makes sense.
   7. **What you can do:** a staff suggestion with **Accept** (reuses 6a / 6b suggestions).
-- Every line links to its thing: the coach, the game, the contract, the encyclopedia entry.
+- Every line links to its thing: the coach, the game, the contract, the Front Office Handbook entry.
+
+### 6f. The Front Office Handbook (agreed 2026-11-18)
+The game's one reference (was "encyclopedia"; "almanac" stays the League section's history and records). Every
+**More info** link and every Why? definition points into it.
+- **Getting in:** a book icon next to search in the always-visible bar, More info links, and the global search
+  (which returns players, coaches, teams and handbook entries together). Most people will arrive by following a
+  rating's Why? down the rabbit hole. Opens as its own screen; **Back** returns you.
+- **Search box on every section** searching the whole handbook; results jump straight to the entry, even in a
+  subtab. Everything is cross-linked (a coverage links to the ratings that beat it, a rule to its calendar
+  deadline). A **New / changed** marker when a rule changes or a system unlocks.
+
+| Section | Subtabs and contents |
+|---|---|
+| **Key dates** | **Regular season · Playoffs · Offseason**: timelines in date order, current phase highlighted. Each entry: this year's date, what happens, what you need to do, and its **intro card** (saved here after you first see it) |
+| **Rulebook** | Plain language, **generated from the active rule settings**, each rule with a one-line "why it matters to you". **Changes** (first): **only rule changes voted in by the league**, newest first, old rule vs new and the year · **On-field** (scoring, timing, play rules) · **Penalties** (each foul, yardage, what triggers it) · **Roster** (sizes, practice squad, injured lists, waivers) · **Cap and contracts** (cap, minimums, tags, RFA, rookie scale, plus **Terms explained**: guarantees, signing-bonus proration, void years, dead money, offsets) · **Draft** · **Discipline** |
+| **Concepts** | Football only, with **simple diagrams in version 1** (e.g. a Cover 3 drawing; animated plays later): **Offence** (personnel, formations, schemes, routes, run concepts) · **Defence** (fronts, coverages, pressures) · **Special teams** · **Roles and archetypes** |
+| **Ratings** | **Player ratings** (grouped as Topic 2) · **Staff ratings** (coaching, group sliders, scouting, medical, business): definition, what it affects, which positions or roles use it. The source of the Why? definitions |
+| **Systems** | No subtabs, a list down the left (about 10–15: development, morale, fog of war, chemistry, coach workload, owner standing…). Shows **the factors and which way each pushes, not formulas** (keeps some mystery; numbers stay free to tune) |
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
-- **Encyclopedia** (Rob, 2026-11-17): one page holding every intro card and "More info" explanation (phases,
-  rules, systems), searchable and cross-linked; available anywhere, not only in the offseason. Scope in Segment 6 or 7.
+- **Encyclopedia** (Rob, 2026-11-17): _done: the Front Office Handbook, 6f._
 - **UDFA scramble** gets its own screen / mini-game like trade deadline day. Scope both in Segment 5.
-- **Rulebook and concepts** (Rob, 2026-11-17): a plain-language **rulebook** (reflecting the league's active rule
-  settings) and a **concepts** library (schemes, coverages, fronts, routes, roles, contract terms), either inside the
-  encyclopedia or as their own entries in the same section.
+- **Rulebook and concepts** (Rob, 2026-11-17): _done: sections of the Front Office Handbook, 6f._
