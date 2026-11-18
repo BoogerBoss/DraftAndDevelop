@@ -63,23 +63,30 @@ Continue, the next-stop box and hard stops: Segment 1.
 ### Context column (supporting information)
 - **Fixed order, top to bottom:** (1) **status**: who you're dealing with or where you stand (the agent, the other
   GM, your cap, your picks, roster count, vacancies) · (2) **ticker**: what's happening around you · (3) tabs
-  **Suggestions · Needs · Rumours** (only the ones the screen uses).
+  **To-do · Suggestions · Needs · Rumours**.
+  - **To-do on every screen** (Rob 2026-11-18): your to-do items **for this area** (Staff screens: staff items;
+    roster: roster items…), each with its one-click action in place (Assign, Fix, Extend, Promote, Accept). The same
+    item as in the main to-do list; handling it in either place clears both. **When the area has no to-dos, the tab
+    is hidden** and the column opens on Suggestions; otherwise it opens on To-do.
+  - **Needs** means **position needs** only ("RT: starter 33, expiring"): information that guides choices, not tasks.
+    Shown where roster decisions happen (roster, free agency, draft, trades, deadline day, UDFA, scouting).
+  - Suggestions, Needs and Rumours appear only where the screen uses them.
 - A click **collapses** it so dense tables get the full width; remembered per screen.
 - **Only Home's is customisable** (choose and order its cards); every other screen's is fixed.
 
 | Screen | (1) Status | (2) Ticker | (3) Tabs |
 |---|---|---|---|
 | Home | Your chosen cards (next game, snapshot, standings, cap, injuries, news, owner, alerts) | — | — |
-| Roster and tables | Roster count, cap | — | Suggestions · Needs |
-| Player page | Compare with my starter, his alerts | — | Suggestions |
-| Negotiation (5a) | The agent: style, rounds left, gap meter, response, Submit / Walk away | Other teams' interest | Suggestions |
-| Trades (5b) | Their GM: interest, response, "What would make this work?" | Trades around the league | Suggestions · Needs · Rumours |
-| Free agency (5f) | Cap strip (now and after pending offers) | Latest signings, next decision round | Suggestions · Needs · Rumours |
-| Draft room (5e) | Your picks | Pick ticker (expands to every pick so far), Offers | Suggestions · Needs · Rumours |
-| Deadline day (5c) | Your cap and roster | Live league feed | Suggestions · Needs · Rumours |
-| UDFA scramble (5d) | Your pending offers, budget left | Signings feed | Suggestions · Needs |
-| Scouting (5g) | Scout workload | New reports | Suggestions · Needs |
-| Staff screens (5h, 6b) | Staff budget, vacancies | Other clubs' hires and firings | Suggestions · Needs · Rumours |
+| Roster and tables | Roster count, cap | — | To-do · Suggestions · Needs |
+| Player page | Compare with my starter, his alerts | — | To-do · Suggestions |
+| Negotiation (5a) | The agent: style, rounds left, gap meter, response, Submit / Walk away | Other teams' interest | To-do · Suggestions |
+| Trades (5b) | Their GM: interest, response, "What would make this work?" | Trades around the league | To-do · Suggestions · Needs · Rumours |
+| Free agency (5f) | Cap strip (now and after pending offers) | Latest signings, next decision round | To-do · Suggestions · Needs · Rumours |
+| Draft room (5e) | Your picks | Pick ticker (expands to every pick so far), Offers | To-do · Suggestions · Needs · Rumours |
+| Deadline day (5c) | Your cap and roster | Live league feed | To-do · Suggestions · Needs · Rumours |
+| UDFA scramble (5d) | Your pending offers, budget left | Signings feed | To-do · Suggestions · Needs |
+| Scouting (5g) | Scout workload | New reports | To-do · Suggestions · Needs |
+| Staff screens (5h, 6b) | Staff budget, vacancies | Other clubs' hires and firings | To-do · Suggestions · Rumours |
 
 ### Live events
 Free-agency window, opening day and daily rounds, trade deadline day, the UDFA scramble, the draft, the combine week
@@ -337,7 +344,7 @@ Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the fre
   cut**) with a **Scenarios** toggle (cut before / after June 1, restructure, extend, trade).
 - **Context column:** (1) **the agent**: name and style, **rounds left**, a gap meter (ask vs offer), his response in
   one or two lines with reasons, **Submit** and **Walk away** · (2) other teams' interest in free agency (fogged) ·
-  (3) Suggestions.
+  (3) To-do · Suggestions.
 
 **Negotiation rules.**
 - **You negotiate with the player's agent**, not the player. The player's preferences drive what he wants; the agent
@@ -366,7 +373,7 @@ The standard frame, like negotiation.
   showing your view of that class tier, e.g. "Round 1: Deep"; a conditional-pick builder); below, an **impact panel**:
   cap effect for both teams now and in future years, **dead money** from trading him, and **depth-chart impact**.
 - **Context column:** (1) **their GM**: name and philosophy tag, interest meter, response with reasons, **"What would
-  make this work?"**, link to your pro scout's report · (2) trades around the league · (3) Suggestions · Needs ·
+  make this work?"**, link to your pro scout's report · (2) trades around the league · (3) To-do · Suggestions · Needs ·
   Rumours.
 - **Ways in:** a **trade finder** in v1 (target a player / position → likely partners and packages; shop your player →
   likely offers), using your staff's valuations (fog); public tags (Untouchable, Listening, For sale); incoming offers
@@ -382,13 +389,13 @@ The standard frame, like negotiation.
 A **live event** (see **The layout**): the live event bar shows the **countdown**; **Continue moves one hour**. Screen
 row: **Offers** (calls and offers queue; offers expire) · **Shopping list** (targets and players you're shopping,
 with status) · **Buyers and sellers** · **Trade block** (with rumours). Context column: (1) your cap and roster ·
-(2) the **live league feed** of trades · (3) Suggestions · Needs · Rumours. **Delegate** lets the GM work the phones
+(2) the **live league feed** of trades · (3) To-do · Suggestions · Needs · Rumours. **Delegate** lets the GM work the phones
 within your policies, with a summary of what he did.
 
 ### 5d. The UDFA scramble (agreed 2026-11-17)
 A **live event** right after the draft's last pick (Continue moves one round). **Main area:** the undrafted pool ranked by your board, with position
 needs, an **opportunity indicator** ("clear path at LB" / "buried") and scheme fit. **Context column:** (1) **your pending
-offers** with short countdowns and the UDFA budget left · (2) a live feed of signings · (3) Suggestions · Needs. Players choose on **bonus**, **guaranteed salary**,
+offers** with short countdowns and the UDFA budget left · (2) a live feed of signings · (3) To-do · Suggestions · Needs. Players choose on **bonus**, **guaranteed salary**,
 opportunity, fit and reputation; other teams' offers are fogged; decisions come in rounds over a short window; signings
 must fit the 90-man roster. **Tryout invites** at rookie minicamp. **Delegate** hands the scramble to the scouts
 with your priorities.
@@ -478,7 +485,7 @@ one panel), then straight into the **UDFA scramble** (5d). Media draft grades ar
 Selecting a player opens his **player page in the main area** (6g grid) with a **quick offer** in the context column; "Negotiate" opens 5a.
 
 **Context column:** (1) **cap strip** (space now and after pending offers; the 5a Scenarios toggle) · (2) **ticker**
-(latest signings, time to the next decision round) · (3) **Suggestions · Needs · Rumours**.
+(latest signings, time to the next decision round) · (3) **To-do · Suggestions · Needs · Rumours**.
 
 **Offers and the cap:** you may **over-commit** pending offers with a warning. If an acceptance doesn't fit, you get
 until the next step to clear space (cut, trade, restructure), otherwise the deal falls through and the agent
@@ -507,7 +514,7 @@ Sub-row: **This year's draft** · **Next year's draft** · **Assignments** · **
 - **Boards (main area):** position filter, shortlist selector, tags "Undeclared" / "Returned to school". Columns: %
   scouted, verdict (Day 1 / Day 2 / Day 3 / Priority FA), staff projected range vs the public mock, flags (injury,
   character, legacy), depth-chart fit. **Context column:** (1) scout workload · (2) new reports (a **weekly batch**, rolled up in
-  the to-do list) · (3) Suggestions · Needs.
+  the to-do list) · (3) To-do · Suggestions · Needs.
 - **Juniors who go back to school** (Rob 2026-11-18): before the **early-entry deadline (mid-January)** eligible juniors
   carry an "Undeclared" tag with the staff's (fogged) estimate of whether he'll declare; personality and interviews
   sharpen it. At the deadline a news item and a to-do list who returned. A returning junior (occasionally a
@@ -577,7 +584,7 @@ front office and scouts, medical), the **shortlist selector**, columns: current 
 (fogged until scouted), **proficiency in your current schemes** (word), key ratings (**words until scouted, then numbers**, 6b), reputation and tree,
 **relationships** (people on your staff or candidates he'd want, or won't work with), availability (free /
 promotion only / needs permission / in the playoffs), interest in you, salary range. Context column: (1) **vacancies** and the
-**staff budget** · (2) other clubs' hires and firings · (3) Suggestions · Needs (with **scheme impact**: "moves your
+**staff budget** · (2) other clubs' hires and firings · (3) To-do · Suggestions (with **scheme impact**: "moves your
 offence to West Coast, learning period about half a season") · Rumours. The full staff chart is one click away.
 
 **Two-phase interviews, limited slots** (Rob 2026-11-18): a set number of **first interviews** (virtual), then
@@ -690,8 +697,8 @@ numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates 
   situational, practice, film, scout team, special teams, S&C and every position group), shaded, e.g. "Edge
   development 8.2: weak"; each links to hiring for that role.
 - **Suggestions** (context column): the HC suggests a layout; Accept or tweak.
-- **One-click fixes in the Staff screens' context column** (Rob 2026-11-18): **Needs** lists only problems, each
-  with its fix in place: an **uncovered duty** (red) → **Assign** (a dropdown of coaches who could take it, with
+- **One-click fixes in the Staff screens' context column** (Rob 2026-11-18): their **To-do** tab lists the staff
+  problems, each with its fix in place: an **uncovered duty** (red) → **Assign** (a dropdown of coaches who could take it, with
   their effective rating and the load it adds); an **overloaded coach** → **Fix** (applies the staff's suggested
   move, with **Undo**); an **expiring staff contract** → **Extend** at his current ask after **one confirm line with
   the figures**, or **Negotiate**; a **position group with no coach** (softer colour than red: allowed, but that
