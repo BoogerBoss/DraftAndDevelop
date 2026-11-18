@@ -614,6 +614,23 @@ bold, letter grades, contract, stats, age curve; the better value in each row hi
 starter" on every player page. Coaches compare by their group grids; **team compare** uses the same layout (unit
 grades, cap, key people).
 
+### 6e. The "Why?" panel (agreed 2026-11-18)
+One shared look for every explained number (ratings, overall, grades, morale, contract asks, cap figures, effective
+coach ratings, owner standing, staff recommendations).
+- **Click the number to open it; no hover** (Rob 2026-11-18). It opens in a **drawer on the right**, so you never
+  leave the screen. In tables, clicking a cell opens it and clicking a column header sorts.
+- **Top to bottom:**
+  1. **Definition** (Rob 2026-11-18): what this is in one or two lines (e.g. toughness: playing through pain and
+     knocks, how quickly he's back from minor hits) and a **More info** link to its encyclopedia entry.
+  2. **The number and its confidence:** the band or letter and why it's that wide.
+  3. **Source:** who says so and when ("OL coach, practice report, 2 days ago"; "pro scout, week 9").
+  4. **How it's built:** **up to 5 contribution lines** with + / − ("playing time −8, contract +5, winning +4"),
+     then **Show all**.
+  5. **What changed recently** and why.
+  6. **A small history graph** where it makes sense.
+  7. **What you can do:** a staff suggestion with **Accept** (reuses 6a / 6b suggestions).
+- Every line links to its thing: the coach, the game, the contract, the encyclopedia entry.
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
