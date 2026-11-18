@@ -82,7 +82,7 @@ TEST_CASE("Tex: the pass-off rolls on every stunt, cleaner for the slide side's 
 
 TEST_CASE("the Mike creeper: four rush, the end on the Mike's side drops into the hook window")
 {
-    int dropped = 0;
+    int dropped = 0, played = 0;
     for (int i = 0; i < 40; ++i) {
         PassSetup s = eleven(kSmash, Coverage::Cover3, 3000 + std::uint64_t(i));
         s.creeper = true;
@@ -92,10 +92,13 @@ TEST_CASE("the Mike creeper: four rush, the end on the Mike's side drops into th
         CHECK(p.blitzing(4)); // the Mike
         const Input hold{};
         while (p.world().time() < Scalar(1.5) && p.phase() == PlayPhase::Dropback) p.step(&hold);
+        if (p.world().time() < Scalar(1.5)) continue; // the ball came out first (the timed Mike draws a quick throw)
+        ++played;
         for (int k : {0, 3})
             if (p.world().body(p.rusher(k)).pos.x > yards(4)) ++dropped;
     }
-    CHECK(dropped == 40); // exactly one end drops, every time
+    CHECK(played > 30);
+    CHECK(dropped == played); // exactly one end drops, every time
 }
 
 TEST_CASE("pressure packages are deterministic")

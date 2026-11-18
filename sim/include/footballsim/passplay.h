@@ -376,6 +376,7 @@ public:
     // 0..4 = lineman, 5 = the back).
     bool blitzing(int defender) const { return roles_[static_cast<std::size_t>(defender)].job == Job::Blitz; }
     int picked_up_by(int defender) const;
+    bool blitzer_free(int i) const;
     // Runs: a back-seven defender's fit (0 none, 1 gap, 2 force, 3 alley) and his gap (yards across;
     // only for a gap fit), assigned at the snap.
     int run_fit(int defender) const { return static_cast<int>(fit_[static_cast<std::size_t>(defender)]); }
@@ -604,6 +605,8 @@ private:
     bool hinge_checked_ = false;         // power / trap: the hinge tackle has looked inside (once)
     std::array<int, 5> exchange_pair_{-1, -1, -1, -1, -1}; // a guard's pending exchange: the pair he hands the centre
     bool center_on_pair_ = false;        // the centre took a tackle in an exchange
+    std::array<bool, 7> beat_pickup_{};      // runs: he beat his pickup's block (no pickup holds him again)
+    std::array<bool, 7> lineman_hold_{}; // runs: a pickup lineman won the contest and has him
     bool pickup_on(int o) const { return pickup_[std::size_t(o)] >= 0 && static_cast<int>(w_.tick()) >= pickup_from_[std::size_t(o)]; }
     std::array<int, 5> pickup_{-1, -1, -1, -1, -1}; // runs: the defender each free lineman has taken (in his gaps, or the Mike he climbed onto)
     int emol_ = -1;                      // the play-side end (index into dl_)
@@ -656,6 +659,7 @@ private:
     int hot_side_ = 0, hot_rcv_ = -1;    // the count's hot side and the hot receiver
     bool qb_knows_hot_ = false;
     int hot_declared_tick_ = -1;         // a hot-side blitzer crossed the line unblocked
+    int hot_blitzer_ = -1;               // ... which one
     std::array<bool, 5> sight_rolled_{};
     std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
     int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out

@@ -341,15 +341,18 @@ R (coverage review), numbers T. A tag on Cover 1 and 2-Man (`PassSetup::bracket`
 R (coverage review: pressure packages), numbers T. 11-on-11 only. In 7-on-7 a blitzer spies the
 middle as a robber instead.
 - **Blitz lane:** a blitzer runs to his gap at the line, then straight at the QB.
-- **Timed blitz** (T; Rob 2026-11-18): a blitzer from depth (over 5.5 yd: the Cover 1 robber)
-  creeps and times the snap count: with chance 0.45 + 0.5 x anticipation (0.83 at 75) he's
-  already moving toward his gap at the snap, at 2.5 + 3 x anticipation m/s (4.75 at 75);
-  otherwise he's flat-footed. The robber now gets within a yard of the line in 0.82 s on average
-  (0.66 at anticipation 95, 0.98 at 40; was 1.0-1.1 s from a standstill). Blitzers already walked up to 4.5-5 yd (Cover 0, fire zone) start standing (T:
-  timing them too cut sacks to 2.06 a game and lifted 3rd downs to 44%: the protection and the
-  hot throw are tuned to them as they are). Against passes the timed robber is picked up by the
-  back more often (he's still checking): sacks 6.4% of robber-blitz dropbacks (was 9.1%),
-  4.9 yards a play (was 4.5).
+- **Timed blitz** (T; Rob 2026-11-18): a blitzer creeps and times the snap count: with chance
+  0.45 + 0.5 x anticipation (0.83 at 75) he's already moving toward his gap at the snap;
+  otherwise he's flat-footed.
+  - From depth (over 5.5 yd: the Cover 1 robber): 2.5 + 3 x anticipation m/s (4.75 at 75). The
+    robber gets within a yard of the line in 0.81 s on average (0.66 at anticipation 95, 1.0 at
+    40; was 1.0-1.1 s from a standstill).
+  - Walked up already (Cover 0, fire zone: 4.5-5 yd): a shorter run-up, 0.5 + 2 x anticipation
+    m/s (2.0 at 75). (T: 1.5 + 2 x anticipation drew the QB's hot throw sooner and cost fire-zone
+    sacks, 3.5% to 2.1%, with the hot trigger as it was.)
+  - 11-on-11 passing (400 reps): sacks 5.2% of dropbacks (was 4.9), Cover 0 12.9% (was 9.8), fire
+    zone 4.0% (was 3.5). The robber blitz against passes: sacks 7.1% (9.1 standing), 4.9 yards a
+    play (4.5).
 - **The count** (R: 13 4.2; `protect.cpp`), before the snap on the shown alignment (read engine
   passes; the classic QB always plays Jet):
   - **Potential rushers:** the four down linemen, plus off-ball defenders within 6 yd deep and 6 yd
@@ -402,7 +405,8 @@ middle as a robber instead.
   left, his side is hot and that side's slot (B or X) is the hot receiver. The QB knows it with
   chance 0.55 + 0.4 x decisions.
   - **Pre-snap hot throw:** once a hot-side blitzer is through the line (inside half a yard) with
-    nobody on him for 0.25 s, from 0.35 s, the QB throws the hot receiver if he's past 1 yd and his
+    nobody on him for 0.25 s - and he's still free when the QB would throw (*free blitzer*, below)
+    - from 0.35 s, the QB throws the hot receiver if he's past 1 yd and his
     window is over 0.9 - 0.4 x decisions m, with chance 0.3 + 0.4 x decisions per tick.
   - **Sight routes:** a receiver whose key - a blitzer lined up within 4 yd across of him - is
     coming at the line faster than 2 m/s as he sees it (his lag + 6 ticks) converts, before 0.6 s and
@@ -445,9 +449,11 @@ middle as a robber instead.
 - **Green dog:** a man defender whose man stays in to block joins the rush.
 - **Free rusher:** a blitzer nobody picks up reaches the line unblocked (counted in tuning).
 - **Hot throw:** after 0.45 s, a free blitzer within 5 yd of the QB triggers the hot check.
-  - **Target:** the receiver with the best window among those out of their break or past 3 yd.
-  - **Throw:** if that window is over 1.2 - 0.5 x decisions yd, he throws, with chance
-    0.15 + 0.25 x decisions per tick.
+  **Free blitzer:** not in a block, not down, and his assigned blocker isn't within 1.5 m of him
+  between him and the QB, about to take him (T, Rob 2026-11-18: counting him free until hands
+  landed made a timed fire-zone blitzer the hot on 69% of snaps, was 39%; counting any assigned
+  one as covered hid the ones who ran around their blocker: 43% sacks). The pre-snap hot uses the
+  same test when it's time to throw.
 - **Sack:** an unblocked rusher (linemen and blitzers) within arm's reach of the QB (0.6 m
   beyond touching). *Pressure* = any rusher within 2 yd.
 - *S:* on runs a blitzer is picked up only if he comes through a free blocker's gaps (section
@@ -921,32 +927,38 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     - **The pickup:** he steps up to cut his man off (aiming halfway between him and the gap he's
       coming at), then squares up between him and the ball. His block walls him off like any
       second-level block (below) - and, unlike the others, before the handoff too.
+    - **The pickup contest** (Rob 2026-11-18; T): when the lineman first gets to him, the
+      defender slips the block - dips under, rips past, shoots the gap - with chance 0.03 + 0.04 x
+      his speed at the line (m/s) + 0.3 x (speed - the lineman's technique) + 0.3 x (shoots gaps -
+      0.5), between 3% and 60%: about 0.25 for a timed robber at 5.5 m/s, 0.11 for a linebacker
+      filling at 2 m/s. Slipped, no pickup holds him again. Otherwise the lineman has him: held
+      1.0-2.5 s (never free with chance 0.15 - 0.15 x (tackling - 0.75)) with a lineman's grip
+      (0.6, as a defensive lineman in a block; a stalk block is 0.45), so he can't reach out for
+      the tackle as easily. (T: 0.05 + 0.06 per m/s let 40% of robbers through.) Measured: a fast
+      gap shooter (speed 95, shoots gaps 90) is picked up 50% of the time, a slow stay-home one
+      (55, 10) 86%.
     - **Who goes free:** a blitzer coming where no free blocker is - counter's backside (both
       backside linemen pull), the gap a puller left - or one read late, or one the free blocker
       can't reach in time, or anyone a wrong Mike call leaves out.
     - Against the Cover 1 robber blitz (600 reps per run, B gap from 6 yd, timed), picked up
-      (where: yards past the line):
+      (where: yards past the line; slipped: he beat the pickup and got into the backfield):
 
       | Run | Play side | Backside |
       |---|---|---|
-      | Inside zone | 97% at +1.3 (the guard, exchange) | 99-100% at +1.2 (cutoff tackle) |
-      | Outside zone | 97% at +1.2 (exchange) | 92-94% at +0.8 (the centre) |
-      | Dive | 98% | 97% |
-      | Power | 93-95% at -0.7 (in the backfield first 90%+) | 80-83% (hinge) |
-      | Counter | 100% at +1.6 (the climber) | 0% (both backside linemen pull) |
-      | Trap | 100% at +1.8 (the climber) | 84-85% (hinge) |
+      | Inside zone | 65-70% at +1.3; slipped 12-15% | 73-75% at +1.2 (cutoff tackle) |
+      | Outside zone | 64-66% at +1.2; slipped 24-26% | 61-65% (the centre); slipped 35-39% |
+      | Dive | 67%; slipped 20% | 61%; slipped 14% |
+      | Power | 93-95% at -0.7 (in the backfield first 90%+) | 50-55% (hinge) |
+      | Counter | 64-70% at +1.6 (the climber); slipped 8-11% | 0% (both backside linemen pull) |
+      | Trap | 73-75% at +1.8 (the climber); slipped 5-8% | 62-66% (hinge) |
 
-      Before the timed blitz the late read kept these at 67-96%; a robber arriving at 0.8 s
-      meets blockers who haven't committed yet, so the late read rarely costs anything now. He
-      never beats a climber into the backfield: the climb goes at the nearest second-level
-      defender, which is him. **Picked up isn't stopped:** the block is a second-level wall (he
-      gets off in 0.5-1.5 s and can reach out for an arm tackle), so the robber still makes the
-      first tackle on 66-71% of play-side outside zones, 35-37% of play-side traps, 20% of
-      play-side inside zones. Next (Rob's call): a lineman's block on a blitzer is a real block -
-      the blitzer sometimes beats it (shoots past), otherwise his play is over.
+      A robber who slips the climber on counter reads the run (section 3) and plays the ball
+      rather than running on into the backfield, so he meets the back near the line more often
+      than behind it. Picked up he still makes many first tackles where he's in the hole (play-side
+      outside zone 69-72%, trap 36-37%, inside zone 22%).
 
       All runs make 2.5 a carry against it (2.3 before any of this). Outside zone play side is
-      the worst (0.7-0.8), trap 1.4-2.0. The count is the defence's: a sixth blocker (tight end,
+      the worst (0.6-0.8), trap 1.6-1.9. The count is the defence's: a sixth blocker (tight end,
       fullback) or a QB keep read is the answer, not built yet. (T: holding the centre at the line
       until the Mike declares or 0.6 s made outside zone worse, 1.6 a carry, and cost it 0.5 a
       carry against plain Cover 1. A version where the line knew the blitz before the snap,
@@ -1248,9 +1260,12 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
     the new concepts (stick, snag, spacing, flood, levels, mills, drive, shallow, Y-option, switch),
     and a designated hot by protection count (Phase A6 and 12 11). Runs don't wait for the gun snap.
-  - Third downs convert 41.7% (NFL 37-41%; 45% before penalties). 3rd-and-11+ is now 21% of third
-    downs (NFL 20; was 14). Still high: 3rd-and-3-to-6 is 33% of third downs (NFL 27) and converts 54%
-    (NFL 47); 3rd-and-1-2 converts 69% (NFL 63) - no short-yardage fronts or personnel yet.
+  - Third downs convert 43.4% (400 games; NFL 37-41%; 42.0% before Cover 0 and fire-zone
+    blitzers were timed, 41.7% after penalties). Fire zone gives up 10.1 yards a throw (YAC 9.0):
+    its underneath droppers sit at 10-12 yd (curl-flat 12, hook 10), so the hot throw into the
+    blitzer's vacated area at 5-6 yd is open and runs; timed blitzers draw that hot more often.
+    3rd-and-3-to-6 is 33% of third downs (NFL 27) and converts 55% (NFL 47); 3rd-and-1-2 converts
+    71% (NFL 63) - no short-yardage fronts or personnel yet. Sacks 2.35 a game.
   - Runs (run tuner, call mix): 4.3 yards per carry, 15.0% stuffed, 10.0% of carries 10+ (NFL 9-13).
     Inside zone is stuffed 10% (research 15-17). In full games runs make 3.9 a carry (4.1 between
     the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.5 a carry

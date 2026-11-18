@@ -520,8 +520,7 @@ Input PassPlay::read_qb_ai()
         Scalar free_blitz = 1e9;
         for (int i = 0; i < 7; ++i) {
             const BodyId b = defenders_[std::size_t(i)];
-            if (roles_[std::size_t(i)].job == Job::Blitz && !held_by_blocker(b) && !w_.body(b).is_down())
-                free_blitz = min(free_blitz, length(w_.body(b).pos - w_.body(qb_).pos));
+            if (blitzer_free(i)) free_blitz = min(free_blitz, length(w_.body(b).pos - w_.body(qb_).pos));
         }
         if (free_blitz < yards(5)) {
             int cands[4] = {-1, -1, read_receiver(c.checkdown[0]), read_receiver(c.checkdown[1])};

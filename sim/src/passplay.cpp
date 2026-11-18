@@ -352,22 +352,21 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             w_.add_body(Side::Defense, skill_params(setup.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
     }
     // A timed blitz (T; Rob 2026-11-18): a blitzer creeps and times the snap count, so he's
-    // already moving at the snap - toward his gap at 2.5 + 3 x anticipation m/s (4.75 at 75) -
-    // with chance 0.45 + 0.5 x anticipation (0.83 at 75); otherwise he's flat-footed. Only a
-    // blitzer from depth (over 5.5 yd: the Cover 1 robber) needs it; one already walked up to
-    // 4.5-5 yd (Cover 0, fire zone) is there in time. (Standing still, the robber reached the line
-    // from 6 yd at 1.0-1.1 s; now 0.82 s on average, 0.66 at anticipation 95. T: timing
-    // every blitzer cut sacks to 2.06 a game and lifted 3rd downs to 44% - the protection and
-    // the hot throw are tuned to the walked-up ones as they are.)
+    // already moving at the snap toward his gap, with chance 0.45 + 0.5 x anticipation (0.83 at
+    // 75); otherwise he's flat-footed. From depth (over 5.5 yd: the Cover 1 robber) at 2.5 + 3 x
+    // anticipation m/s (4.75 at 75); walked up already (Cover 0, fire zone: 4.5-5 yd) a shorter
+    // run-up, 1.5 + 2 x anticipation (3.0 at 75). (Standing still, the robber reached the line
+    // from 6 yd at 1.0-1.1 s; timed, 0.82 s on average, 0.66 at anticipation 95.)
     if (setup.full_line) {
         for (int i = 0; i < 7; ++i) {
             const Role& r = roles_[std::size_t(i)];
-            if (r.job != Job::Blitz || w_.body(defenders_[std::size_t(i)]).pos.x <= yards(5.5)) continue;
+            if (r.job != Job::Blitz) continue;
             const Scalar a = unit(setup.defenders[std::size_t(i)].anticipation);
             if (w_.rng().next_unit() >= Scalar(0.45) + Scalar(0.5) * a) continue;
             const Body& b = w_.body(defenders_[std::size_t(i)]);
             const Vec2 dir = normalized_or(Vec2{Scalar(0.2), r.landmark.y} - b.pos, {-1, 0});
-            w_.set_velocity(defenders_[std::size_t(i)], dir * (Scalar(2.5) + Scalar(3) * a));
+            const bool deep = b.pos.x > yards(5.5);
+            w_.set_velocity(defenders_[std::size_t(i)], dir * (deep ? Scalar(2.5) + Scalar(3) * a : Scalar(0.5) + Scalar(2) * a));
         }
     }
 
@@ -766,12 +765,14 @@ Input PassPlay::qb_ai()
         set_eyes(w_.body(receivers_[std::size_t(cpt.progression[read_index_ % 5])]).pos);
     }
     // Hot: a blitzer coming free. Get it out now to whoever's open (sight adjustment), before the
-    // drop is even finished.
+    // drop is even finished. A blitzer with a blocker on the way to him who hasn't beaten him
+    // isn't free (T: counting him free until hands landed made a timed fire-zone blitzer a hot
+    // throw on 69% of snaps, was 39%).
     if (setup_.full_line && t > Scalar(0.45)) {
         Scalar free_blitz = 1e9;
         for (int i = 0; i < 7; ++i) {
             const BodyId b = defenders_[std::size_t(i)];
-            if (roles_[std::size_t(i)].job == Job::Blitz && !held_by_blocker(b) && !w_.body(b).is_down())
+            if (blitzer_free(i))
                 free_blitz = min(free_blitz, length(w_.body(b).pos - q.pos));
         }
         if (free_blitz < yards(5)) {
@@ -2081,8 +2082,12 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                         by = bid;
                     }
                 };
-                for (int o = 0; o < 5; ++o)
-                    if (pickup_[std::size_t(o)] == i && pickup_on(o)) check(ol_[std::size_t(o)]);
+                int via = -1; // the pickup lineman who has him
+                for (int o = 0; o < 5; ++o) {
+                    if (pickup_[std::size_t(o)] != i || !pickup_on(o) || beat_pickup_[std::size_t(i)]) continue;
+                    check(ol_[std::size_t(o)]);
+                    if (on && via < 0) via = o;
+                }
                 if (contact_) {
                     if (!gap_scheme_) check(ol_[2]);
                     if (cutoff_ol_ >= 0) check(ol_[std::size_t(cutoff_ol_)]);
@@ -2097,12 +2102,37 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                 auto& until = walled_until_[std::size_t(i)];
                 if (on && !walled_rolled_[std::size_t(i)]) {
                     walled_rolled_[std::size_t(i)] = true;
-                    const Scalar t = unit(setup_.defenders[std::size_t(i)].tackling);
-                    until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 30 + static_cast<int>(std::lround(rng01() * 60));
+                    const SkillRatings& dr = setup_.defenders[std::size_t(i)];
+                    const Scalar t = unit(dr.tackling);
+                    if (via >= 0) {
+                        // A lineman's pickup is a contest (Rob 2026-11-18; T). The defender slips
+                        // it - dips under, rips past, shoots the gap - with chance 0.03 + 0.04 x
+                        // his speed at the line (m/s) + 0.3 x (speed - the lineman's technique)
+                        // + 0.3 x (shoots gaps - 0.5), between 3% and 60% (about 0.25 for a timed
+                        // robber at 5.5 m/s, 0.11 for a linebacker filling at 2 m/s; T: 0.05 + 0.06 let 40% of
+                        // robbers through, pickups 45-65%). Slipped, no
+                        // pickup holds him again. Otherwise the lineman has him: 1.0-2.5 s, never
+                        // free with chance 0.15 - 0.15 x (tackling - 0.75), and a tighter hold
+                        // than a stalk block (he can't reach out of it as easily).
+                        const LinemanRatings& lr = setup_.line[std::size_t(via)];
+                        const Scalar coming = max(Scalar(0), -d.vel.x);
+                        const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * coming + Scalar(0.3) * (unit(dr.speed) - unit(lr.technique)) +
+                                                        Scalar(0.3) * (unit(dr.shoots_gaps) - Scalar(0.5)),
+                                                    Scalar(0.03), Scalar(0.6));
+                        if (rng01() < p_slip) {
+                            beat_pickup_[std::size_t(i)] = true;
+                            until = tick;
+                        } else {
+                            lineman_hold_[std::size_t(i)] = true;
+                            until = rng01() < Scalar(0.15) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 60 + static_cast<int>(std::lround(rng01() * 90));
+                        }
+                    } else {
+                        until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 30 + static_cast<int>(std::lround(rng01() * 60));
+                    }
                 }
                 const bool held = on && tick < until;
                 // A stalk block on a linebacker or safety is looser than a lineman's hands.
-                if (contact_) contact_->set_blocked(defenders_[std::size_t(i)], held, Scalar(0.45), by);
+                if (contact_) contact_->set_blocked(defenders_[std::size_t(i)], held, lineman_hold_[std::size_t(i)] ? Scalar(0.6) : Scalar(0.45), by);
                 if (held) w_.set_modifiers(defenders_[std::size_t(i)], Scalar(0.4), 0, 1);
             }
         }
@@ -2166,6 +2196,26 @@ bool PassPlay::held_by_blocker(BodyId rusher) const
         if (w_.link_between(b, rusher) != kNoLink) return true;
     }
     return w_.link_between(receivers_[4], rusher) != kNoLink;
+}
+
+// A blitzer coming free (the hot throw's trigger): not in a block, not down, and his assigned
+// blocker isn't right there in front of him (within 1.5 m, between him and the QB) about to take
+// him. (T: counting him free until hands landed made a timed fire-zone blitzer the hot on 69% of
+// snaps, was 39%; counting any assigned one as covered left the ones who ran around their blocker
+// unseen: 43% sacks.)
+bool PassPlay::blitzer_free(int i) const
+{
+    if (roles_[std::size_t(i)].job != Job::Blitz) return false;
+    const BodyId b = defenders_[std::size_t(i)];
+    const Body& d = w_.body(b);
+    if (held_by_blocker(b) || d.is_down()) return false;
+    const Vec2 to_qb = w_.body(qb_).pos - d.pos;
+    for (const Pickup& pk : pickups_) {
+        if (pk.defender != i) continue;
+        const Vec2 bp = w_.body(pk.pair->blocker()).pos - d.pos;
+        if (length(bp) < Scalar(1.5) && dot(bp, to_qb) > 0) return false;
+    }
+    return true;
 }
 
 int PassPlay::picked_up_by(int defender) const
@@ -2348,12 +2398,15 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(hinge_checked_ ? 1 : 0);
     for (int k : exchange_pair_) h.add_u32(static_cast<std::uint32_t>(k + 1));
     h.add_u8(center_on_pair_ ? 1 : 0);
+    for (bool b : beat_pickup_) h.add_u8(b ? 1 : 0);
+    for (bool b : lineman_hold_) h.add_u8(b ? 1 : 0);
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>(prot_));
     h.add_u8(static_cast<std::uint8_t>((escape_ ? 1 : 0) | (scramble_ ? 2 : 0)));
     h.add_u8(static_cast<std::uint8_t>((stunt_looped_ ? 1 : 0) | (stunt_passed_ ? 2 : 0) | (looper_free_ ? 4 : 0) | (qb_knows_hot_ ? 8 : 0)));
     h.add_u32(static_cast<std::uint32_t>(hot_declared_tick_ + 1));
+    h.add_u32(static_cast<std::uint32_t>(hot_blitzer_ + 1));
     h.add_u8(static_cast<std::uint8_t>(slide_ + 1));
     h.add_u8(static_cast<std::uint8_t>(mike_ + 1));
     h.add_u8(static_cast<std::uint8_t>(gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0) | (trap_squeeze_ ? 32 : 0)));

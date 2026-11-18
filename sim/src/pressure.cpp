@@ -238,7 +238,10 @@ void PassPlay::pressure_after_step()
         for (int i = 0; i < 7; ++i) {
             if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
             const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
-            if (p.x < yards(0.5) && p.y * static_cast<Scalar>(hot_side_) > -yards(1)) hot_declared_tick_ = tick;
+            if (p.x < yards(0.5) && p.y * static_cast<Scalar>(hot_side_) > -yards(1)) {
+                hot_declared_tick_ = tick;
+                hot_blitzer_ = i;
+            }
         }
     }
 }
@@ -281,6 +284,9 @@ bool PassPlay::presnap_hot()
     if (!qb_knows_hot_ || hot_rcv_ < 0 || hot_declared_tick_ < 0) return false;
     const int tick = static_cast<int>(w_.tick());
     if (w_.time() < Scalar(0.35) || tick < hot_declared_tick_ + 15) return false;
+    // Still free (blitzer_free): a blitzer picked up a moment after he crossed the line isn't the
+    // hot any more.
+    if (hot_blitzer_ >= 0 && !blitzer_free(hot_blitzer_)) return false;
     const Scalar d = unit(setup_.qb.decisions);
     const int i = hot_rcv_;
     if (window_of(i) < Scalar(0.9) - Scalar(0.4) * d || w_.body(receivers_[std::size_t(i)]).pos.x < yards(1)) return false;

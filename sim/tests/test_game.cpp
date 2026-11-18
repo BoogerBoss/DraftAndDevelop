@@ -349,8 +349,8 @@ TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes t
     MESSAGE("robber blitz picked up: inside zone backside " << pct(iz_back) << "%, play side " << pct(iz_play) << "%; power backside "
                                                             << pct(power_back) << "%; counter backside " << pct(counter_back) << "%");
     for (const Rate* r : {&iz_back, &iz_play, &power_back}) {
-        CHECK(pct(*r) > 60);
-        CHECK(pct(*r) < 99.5); // not a sure thing: late reads
+        CHECK(pct(*r) > 40); // 50-75% measured: he beats the pickup 20-30% of the time
+        CHECK(pct(*r) < 99.5); // not a sure thing: late reads, beaten pickups
     }
     CHECK(pct(counter_back) < 10);
 }
@@ -382,4 +382,34 @@ TEST_CASE("a blitzer from depth times the snap: the robber reaches the line soon
     MESSAGE("robber reaches 1 yd off the line at " << avg << " s (anticipation 95: " << sharp << ", 40: " << slow << ")");
     CHECK(avg < 0.9); // 0.82 measured; standing still he took 1.0-1.1 s
     CHECK(sharp < slow);
+}
+
+TEST_CASE("a lineman's pickup is a contest: a fast gap shooter beats it more often")
+{
+    // Docs: rulebook section 16, *The pickup contest*.
+    auto walled = [](int speed, int shoots) {
+        int w = 0, n = 0;
+        for (int k = 0; k < 300; ++k) {
+            PassSetup s;
+            s.run = k % 5;
+            s.coverage = Coverage::Cover1;
+            s.blitz = true;
+            s.full_line = true;
+            s.seed = 8800 + std::uint64_t(k);
+            s.defenders[6].speed = speed;
+            s.defenders[6].shoots_gaps = shoots;
+            PassPlay p(s);
+            bool held = false;
+            while (!p.over()) {
+                p.step();
+                held = held || p.world().body(p.defender(6)).drive_scale < Scalar(0.45);
+            }
+            w += held;
+            ++n;
+        }
+        return 100.0 * w / n;
+    };
+    const double shooter = walled(95, 90), stay_home = walled(55, 10);
+    MESSAGE("robber picked up: fast gap shooter " << shooter << "%, slow stay-home " << stay_home << "%");
+    CHECK(stay_home > shooter + 15);
 }
