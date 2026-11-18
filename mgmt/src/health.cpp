@@ -6,6 +6,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/development.h"
+#include "footballmgmt/owner.h"
 
 namespace fmgmt {
 
@@ -347,7 +348,7 @@ void facilities_new_league_year(World& w)
     const Json& F = w.facilityData;
     for (const auto& t : w.L.teams) {
         auto& fs = w.teams.at(t.id).facilities;
-        double budget = F.value("placeholderBudgetM", 18.0);
+        double budget = F.value("placeholderBudgetM", 18.0) + w.teams.at(t.id).owner.extraBudgetM; // MG31: an accepted pitch
         // upkeep, best first, else decline
         for (auto& [type, f] : fs) {
             f.spentM = 0;
@@ -364,6 +365,10 @@ void facilities_new_league_year(World& w)
         if (weakest.empty() || lowest >= 5) continue;
         const double cost = F.value("cost", 12.0) * (std::pow(lowest + 1.0, F.value("costExponent", 1.6)) - std::pow(static_cast<double>(lowest), F.value("costExponent", 1.6)));
         if (budget >= cost) buy_facility_level(w, t.id, weakest, lowest + 1);
+        else if (budget >= cost * 0.5) { // MG31: a facility opportunity - a one-off talk with the owner
+            const std::string ans = owner_talk(w, t.id, "a facility opportunity (" + weakest + ")");
+            if (ans == "yes" || ans.rfind("yes_if", 0) == 0) buy_facility_level(w, t.id, weakest, lowest + 1);
+        }
     }
 }
 

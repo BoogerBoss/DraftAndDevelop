@@ -783,4 +783,26 @@
       { label: "Kind", get: (l) => label(l[0]) }, { label: "Team", get: (l) => l[1] }, { label: "Note", get: (l) => l[3] },
       { label: "Est. cost", get: (l) => (l[4] ? Math.round(l[4]) : ""), num: true }], lines)));
   };
+  // ---------------------------------------------------------------- Owner (MG31)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["owner", "Owner"]);
+  VIEWS.owner = (view, args) => {
+    intro(view, "Owner", "Who do you answer to? Each owner has a personality on five scales (read through a fog that clears over seasons), tiered goals and a multi-year vision, and a standing shown as a label with a trend. Low standing brings an emergency meeting; a spell at Very low, or a bad review, gets the GM fired.");
+    if (!need(view, "franchise-owner")) return;
+    const X = DATA["franchise-owner"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    const arrow = { up: "↑", down: "↓", steady: "→" };
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "owner/" + v)))));
+    view.append(card(`${teamName(team)} — owner standing: ${T.standingLabel} ${arrow[T.trend]} (GM season ${T.gmSeasons + 1})`, UI.table([
+      { label: "Scale", get: (e) => `${X.scaleLabels[e[0]][0]} ↔ ${X.scaleLabels[e[0]][1]}` },
+      { label: "GM's read", get: (e) => T.seen[e[0]], num: true }, { label: "Truth", get: (e) => e[1], num: true }], Object.entries(T.scales))));
+    view.append(card(`Goals this season (vision: ${T.vision.label}, by ${T.vision.deadline})`, UI.table([
+      { label: "Tier", get: (g) => label(g.tier) }, { label: "Goal", get: (g) => g.label },
+      { label: "Result", get: (g) => (g.met === 1 ? "met" : g.met === 0 ? "missed" : "open") }], T.goals)));
+    view.append(wide("Reviews, meetings, talks", UI.table([
+      { label: "Date", get: (l) => l[0] }, { label: "What", get: (l) => label(l[1]) }, { label: "Detail", get: (l) => l[2] }], T.log.slice().reverse())));
+    view.append(wide(`Firings across the league (${X.firings.length})`, UI.table([
+      { label: "Season", get: (f) => f[0] }, { label: "Date", get: (f) => f[1] }, { label: "Team", get: (f) => teamName(f[2]) },
+      { label: "Role", get: (f) => f[3] }, { label: "Why", get: (f) => f[4] }], X.firings.slice().reverse())));
+  };
 })();

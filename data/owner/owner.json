@@ -1,0 +1,39 @@
+{
+  // The owner (Topic 6 A, O1-O2, U3-U4; MG31).
+  //
+  // Personality (U3): five scales 1-20 rolled per team (normal around 10.5, sd), a little fogged at first: the
+  // GM's read is the truth +/- fog[seasons known] (0 once known long enough).
+  "scales": ["patience", "spending", "horizon", "involvement", "motive"],
+  "scaleLabels": { "patience": ["Impatient", "Patient"], "spending": ["Frugal", "Spender"], "horizon": ["Win now", "Long term"],
+                   "involvement": ["Hands-off", "Meddling"], "motive": ["Pride", "Profit"] },
+  "roll": { "mean": 10.5, "sd": 4.0 },
+  "fog": [3, 2, 1, 0],
+  // Goals (#2, O1): each league year a primary, a secondary and a stretch goal from the team's situation
+  // (last season's win share and the owner's horizon / motive), plus a multi-year vision. Kinds:
+  //   wins (at least N regular-season wins), playoffs, division (win it), title, profit (positive operating
+  //   result, MG32), fans (fan approval at least Neutral), develop_qb (a young QB 75+), draft (a rookie
+  //   starting by week 8).
+  // Stakes: standing points for meeting / missing each tier.
+  "goals": { "stakes": { "primary": [10, -18], "secondary": [5, -7], "stretch": [8, 0] }, "rebuildWinShare": 0.4, "contendWinShare": 0.6,
+             "visionYears": 3, "vision": { "met": 15, "missed": -15 } },
+  // Standing (U4) 0-100: a 5-step label + trend. Each game week it moves toward a target set by results
+  // against expectations (and fan approval), at pace x (1.4 - patience / 20) (impatient owners move faster;
+  // bigger markets are more demanding: x (1 + market x (marketIndex - 3))). Emergency meeting the first time
+  // it falls to Low in a season (it sets a short-term condition: win `meetingWins` of the next
+  // `meetingGames`); missing it costs `meetingMiss`. Fired after `firedWeeks` game weeks at Very low (+1 per 5
+  // patience points), or at the review when standing is Very low and the primary goal was missed.
+  "standing": { "start": 55, "pace": 0.12, "market": 0.08,
+                "labels": [ { "min": 80, "label": "Very high" }, { "min": 60, "label": "High" }, { "min": 40, "label": "Neutral" }, { "min": 20, "label": "Low" }, { "min": -1, "label": "Very low" } ],
+                "meetingGames": 4, "meetingWins": 2, "meetingMiss": -8, "firedWeeks": 6, "fanWeight": 0.25 },
+  // The end-of-season review (O1): a report card, the owner's verdict, next year's goals, and one pitch for
+  // extra money in an area (the AI pitches for its weakest facility): accepted with chance spending / 25 +
+  // standing / 200; a rejected pitch costs `pitchRejected` standing.
+  "review": { "pitchRejected": -2, "pitchAmountM": 10 },
+  // One-off conversations (O2): at most `perSeason`, at key moments (a star's extension, a facility
+  // opportunity, the trade deadline). Answer: yes, no, or yes with a condition (the condition becomes a goal;
+  // missing it costs `conditionMiss`).
+  "talks": { "perSeason": 2, "conditionMiss": -6 },
+  // On firing: the GM (and, with chance `coachToo`, the head coach) is replaced; a new GM brings a new
+  // philosophy; standing resets to `start`. Owners give a GM at least `minSeasons` full seasons.
+  "firing": { "coachToo": 0.5, "minSeasons": 2 }
+}

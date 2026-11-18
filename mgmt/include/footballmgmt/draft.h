@@ -50,6 +50,7 @@ std::string award_staff_hire_picks(World& w, const std::string& team, const std:
 
 // --- philosophies
 void generate_philosophies(World& w);
+Philosophy roll_philosophy(const World& w, Rng& r); // MG31: a new GM's philosophy
 std::string philosophy_summary(const Philosophy& p);
 
 } // namespace fmgmt

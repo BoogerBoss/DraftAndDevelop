@@ -7,6 +7,7 @@
 #include "footballmgmt/locker.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/story.h"
+#include "footballmgmt/owner.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -324,6 +325,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     generate_philosophies(W);
     ensure_picks(W);
     generate_classes(W);
+    owner_init(W); // MG31: after the first league year is set (goals need the schedule)
 }
 
 static std::vector<std::string> retiring;
@@ -385,6 +387,7 @@ void begin_league_year(World& w, int season)
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
         rivalry_new_league_year(w); // MG29
+        owner_new_league_year(w);   // MG31: this year's goals
         story_cast_refresh(w);      // MG30: the core cast
     }
     // reserve lists clear at the new league year; offseason injuries heal (MG26 replaces)
@@ -651,6 +654,7 @@ void play_game_day(World& w)
         flagrant_fouls(w, team);
         post_game_meeting(w, team);
         approval_week(w, team);
+        owner_week(w, team); // MG31: standing, the emergency meeting, firing
     }
     story_week(w, wk); // MG30: the storyteller, press conferences, the recap
     pay_game_week(w);
@@ -793,6 +797,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 update_reputation_tags(W);
                 exit_interviews(W);      // MG29
                 identity_season_end(W);  // MG29
+                owner_review(W);         // MG31
                 ai_season_end(W);
             }
         }
@@ -833,6 +838,13 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         step = "unsigned_veterans_retire";
         unsigned_veterans_retire(W);
         if (W.today == W.year.tradeDeadline) {
+            // MG31: a contender's one-off talk with the owner about a deadline addition
+            for (const auto& t : W.L.teams) {
+                int g = 0, won = 0;
+                for (const auto& r : W.season.results)
+                    if (r.home == t.id || r.away == t.id) { ++g; won += (r.home == t.id ? r.homeScore > r.awayScore : r.awayScore > r.homeScore); }
+                if (g >= 6 && won * 10 >= g * 6) owner_talk(W, t.id, "a deadline addition");
+            }
             W.afterTradeDeadline = true;
             W.log_tx("", "event", "", "Trade deadline");
         }

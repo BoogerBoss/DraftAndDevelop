@@ -79,6 +79,31 @@ struct LockerRoom {
     bool bonded = false;                      // team bonding this year
 };
 
+// MG31: the owner (Topic 6 A).
+struct OwnerGoal {
+    std::string tier, kind, label; // tier: primary | secondary | stretch | condition
+    int target = 0;
+    int met = -1;                  // -1 open, 0 missed, 1 met
+};
+struct OwnerState {
+    std::map<std::string, int> scales; // patience, spending, horizon, involvement, motive (1-20)
+    int seasonsKnown = 0;
+    double standing = 55, standingWeekAgo = 55;
+    std::vector<OwnerGoal> goals;
+    OwnerGoal vision;
+    int visionDeadline = 0;
+    bool meetingThisSeason = false;
+    int meetingUntilGames = -1, meetingWinsAtStart = 0;
+    int veryLowWeeks = 0, talksThisSeason = 0;
+    int gmSeasons = 0; // full seasons the current GM has had
+    bool pitchAccepted = false;
+    double extraBudgetM = 0; // from an accepted pitch (MG32 reads it)
+};
+struct FiringRecord {
+    int season = 0, day = 0;
+    std::string team, role, reason;
+};
+
 // MG30: the storyteller's records (Topic 5 D-E).
 struct StoryEvent {
     int day = 0;
@@ -221,6 +246,7 @@ struct TeamFile {
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
     std::map<std::string, Facility> facilities;  // type -> facility
     LockerRoom locker;                           // MG28
+    OwnerState owner;                            // MG31
     // MG29
     std::string campTone;                         // the head coach's camp-opening message
     std::map<std::string, double> approval, approvalWeekAgo; // owner | staff | players | fans | media -> 0-100
@@ -317,6 +343,9 @@ public:
     Json cultureData;                 // MG29
     std::map<std::string, double> rivalries; // MG29: "A|B" (sorted) -> intensity 0-100
     std::size_t rivalryLogCursor = 0;
+    // MG31
+    Json ownerData;
+    std::vector<FiringRecord> firings;
     // MG30 storyteller and news
     Json storyData;
     std::vector<StoryEvent> stories;

@@ -55,6 +55,7 @@ add_library(footballmgmt
     src/locker.cpp
     src/culture.cpp
     src/story.cpp
+    src/owner.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -100,6 +101,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_locker.cpp
         tests/test_culture.cpp
         tests/test_story.cpp
+        tests/test_owner.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
         tests/test_staff.cpp

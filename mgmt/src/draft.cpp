@@ -688,6 +688,25 @@ std::string award_staff_hire_picks(World& w, const std::string& team, const std:
 }
 
 // ------------------------------------------------------------------ philosophies
+Philosophy roll_philosophy(const World& w, Rng& r)
+{
+    const Json& j = w.draftData.philosophy;
+    const double sd = j.at("sd"), psd = j.at("positionalValueSd"), pmax = j.value("positionalValueMax", 2.0);
+    Philosophy ph;
+    for (const auto& s : j.at("scales")) ph.scale[s.at("key").get<std::string>()] = std::clamp(static_cast<int>(std::lround(r.gauss(10.5, sd))), 1, 20);
+    for (const auto& g : w.pd.groupOrder) ph.positionalValue[g] = std::round(std::clamp(r.gauss(0.0, psd), -pmax, pmax) * 10.0) / 10.0;
+    for (const auto& l : j.at("labels")) {
+        bool ok = true;
+        for (auto it = l.at("when").begin(); it != l.at("when").end(); ++it) {
+            const std::string k = it.key();
+            const int v = it.value();
+            ok = ok && (k[0] == '-' ? ph.get(k.substr(1)) <= v : ph.get(k) >= v);
+        }
+        if (ok) ph.labels.push_back(l.at("label"));
+    }
+    return ph;
+}
+
 void generate_philosophies(World& w)
 {
     const Json& j = w.draftData.philosophy;

@@ -213,3 +213,6 @@ file names its columns.
 
 ### `franchise-story.json` (MG30)
 `events[]` (`eventColumns`: date, team, kind, major, cause, people, card, choice), `eventLabels`, `pressConferences[]` (`date`, `team`, `moment`, `tone`, `player`, `opponent`, `questions`), `news[]` ([date, team, kind, playerId, headline], last 400), `recaps[]` (`season`, `week`, `lines`; this and last season), `cast` (player ids), `settings` (personality, pacing, ...).
+
+### `franchise-owner.json` (MG31)
+`scaleLabels` (scale → [low label, high label]), `teams{id}`: `scales` (truth, 1–20), `seen` (the GM's fogged read), `seasonsKnown`, `standing` (0–100), `standingLabel`, `trend` (up / down / steady), `goals[]` (`tier` primary / secondary / stretch / condition, `label`, `met` 1 / 0 / -1 open), `vision` (`label`, `deadline` season, `met`), `gmSeasons`, `talksThisSeason`, `log[]` ([date, kind, detail]: reviews, meetings, talks, firings); `firings[]` ([season, date, team, role, reason]).

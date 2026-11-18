@@ -334,3 +334,14 @@ MG29 commits: `cb3f48d`, `65c20b1` (the culture tests, missed from the first).
 - Tests: 178 doctest cases (`test_story.cpp`). One 32-team season: about 90 stories (35 speak-outs, 14 hot
   seats, 14 streaks, 17 blowouts), 54 press conferences.
 - Next: MG31 owner (Topic 6).
+
+MG30 commit: `f329606`.
+
+### MG31 — Owner ✅ (inferences #160–165)
+- `data/owner/owner.json`, `owner.h/.cpp`: personality on five fogged scales, tiered goals and a vision, standing
+  (label + trend), emergency meetings, season reviews with a money pitch, one-off talks, GM / coach firing with a
+  new philosophy (`draft.cpp` `roll_philosophy`). Accepted pitches add to the facility budget (`health.cpp`).
+- Export `json/franchise-owner.json`; viewer tab **Owner**. Soak counts firings, meetings, rulings.
+- Tests: 181 doctest cases (`test_owner.cpp`). 10 seasons: 61 GMs and 35 coaches fired, 180 meetings, 105 talks. A last-resort cap dump (inference #166) fixed an 8-team CTest league stuck over the cap.
+- Commit: see below. Next: MG32 business (budget, revenue, fans, business staff; replaces the placeholder facility budget and the
+  owner's profit goal).

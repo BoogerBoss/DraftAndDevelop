@@ -19,11 +19,11 @@ Seasons played:
 |---|---|
 | 2027 | Seattle Evergreens |
 | 2028 | St. Louis Archers |
-| 2029 | Munich Monks |
-| 2030 | DC Statesmen |
-| 2031 | New York Skyline |
-| 2032 | Philadelphia Founders |
-| 2033 | Seattle Evergreens |
-| 2034 | Munich Monks |
-| 2035 | Philadelphia Founders |
-| 2036 | New York Skyline |
+| 2029 | Houston Slicks |
+| 2030 | London Swans |
+| 2031 | Las Vegas Neon |
+| 2032 | St. Louis Archers |
+| 2033 | Paris Lumière |
+| 2034 | Madrid Imperials |
+| 2035 | Detroit Chrome |
+| 2036 | Los Angeles Comets |

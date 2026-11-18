@@ -14,6 +14,7 @@
 #include "footballmgmt/mood.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/culture.h"
+#include "footballmgmt/owner.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -540,6 +541,33 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["cast"] = w.cast;
         j["settings"] = OJson::parse(w.storyData.at("settings").dump());
         files["franchise-story.json"] = j;
+    }
+    // ---- franchise-owner.json: owners, goals, standing, reviews, talks, firings (MG31)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-owner", "Each team's owner: personality (the truth and the GM's fogged read), this year's goals and the vision, standing (a label and a trend), reviews, meetings and talks; every firing.");
+        OJson labels = OJson::parse(w.ownerData.at("scaleLabels").dump());
+        j["scaleLabels"] = labels;
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const OwnerState& o = w.teams.at(t.id).owner;
+            OJson scales = OJson::object(), seen = OJson::object();
+            for (const auto& [k, v] : o.scales) { scales[k] = v; seen[k] = owner_scale_seen(w, t.id, k); }
+            OJson goals = OJson::array();
+            for (const auto& g : o.goals) goals.push_back({{"tier", g.tier}, {"label", g.label}, {"met", g.met}});
+            OJson log = OJson::array();
+            for (const auto& x : w.log)
+                if (x.teamId == t.id && (x.kind == "owner_review" || x.kind == "owner_meeting" || x.kind == "owner_talk" || x.kind == "gm_fired" || x.kind == "hc_fired"))
+                    log.push_back(OJson::array({iso_date(x.day), x.kind, x.detail}));
+            teams[t.id] = {{"scales", scales}, {"seen", seen}, {"seasonsKnown", o.seasonsKnown}, {"standing", round1(o.standing)}, {"standingLabel", standing_label(w, o.standing)},
+                           {"trend", standing_trend(w, t.id)}, {"goals", goals}, {"vision", {{"label", o.vision.label}, {"deadline", o.visionDeadline}, {"met", o.vision.met}}},
+                           {"gmSeasons", o.gmSeasons}, {"talksThisSeason", o.talksThisSeason}, {"log", log}};
+        }
+        j["teams"] = teams;
+        OJson fired = OJson::array();
+        for (const auto& f : w.firings) fired.push_back(OJson::array({f.season, iso_date(f.day), f.team, f.role, f.reason}));
+        j["firings"] = fired;
+        files["franchise-owner.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {

@@ -153,7 +153,7 @@ void take_season_snapshot(World& w)
         if (t.day > from) kinds[t.kind]++;
     Json churn;
     for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "restructure", "holdout", "hold_in", "injury", "position_change",
-                          "retire", "tag", "tender"})
+                          "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine"})
         churn[k] = kinds[k];
     int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
     for (const auto& t : w.trades) {

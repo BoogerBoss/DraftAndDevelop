@@ -7,6 +7,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/trades.h"
 
 namespace fmgmt {
 
@@ -19,6 +20,57 @@ std::string pos_key(const Player& p)
     return p.group;
 }
 
+
+// What a trade takes off the books this season: the cap hit less the proration that accelerates.
+Money trade_saving(const World& w, const Contract& c, int s)
+{
+    Money m = cap_hit(w, c, s);
+    for (const auto& y : c.years)
+        if (y.season >= s && (y.season == s || w.today < day_number(s, 6, 1))) m -= y.proration;
+    return m;
+}
+
+// Last resort when releases free nothing: send one contract to the team with the most room. A partner that
+// values the player takes him for nothing; failing that the team with the most room takes him with the
+// dumping team's latest pick attached.
+bool dump_for_cap(World& w, const std::string& team)
+{
+    const int s = cap_season(w);
+    std::vector<std::pair<double, std::string>> cands;
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        auto c = w.contracts.find(p->id);
+        if (c == w.contracts.end() || w.files.at(p->id).poachedLockUntil > w.today) continue;
+        const Money save = trade_saving(w, c->second, s);
+        if (save <= minimum_salary(w, 0, s)) continue;
+        cands.push_back({w.value(*p, team) - static_cast<double>(save) / 1.5e6, p->id});
+    }
+    std::sort(cands.begin(), cands.end());
+    std::vector<std::pair<Money, std::string>> partners;
+    for (const auto& o : w.L.teams)
+        if (o.id != team) partners.push_back({cap_room(w, o.id, s), o.id});
+    std::sort(partners.rbegin(), partners.rend());
+    const DraftPick* sweet = nullptr;
+    for (const auto& pk : w.picks)
+        if (pk.owner == team && pk.usedOn.empty() && pk.year >= w.upcoming_draft_year() && pk.year < w.upcoming_draft_year() + w.rules.leagueAndCap.tradeFutureDrafts &&
+            (!sweet || pk.round > sweet->round || (pk.round == sweet->round && pk.year > sweet->year)))
+            sweet = &pk;
+    for (std::size_t i = 0; i < cands.size() && i < 5; ++i)
+        for (int withPick = 0; withPick < 2; ++withPick)
+            for (const auto& [room, o] : partners) {
+                TradeProposal tp;
+                tp.from = team;
+                tp.to = o;
+                tp.fromPlayers = {cands[i].second};
+                tp.kind = "cap_dump";
+                if (withPick) {
+                    if (!sweet) break;
+                    tp.fromPicks = {sweet->id};
+                }
+                if (!check_trade(w, tp).empty() || !evaluate_trade(w, o, tp).accept) continue;
+                return execute_trade(w, tp).empty();
+            }
+    return false;
+}
 
 } // namespace
 
@@ -54,7 +106,10 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
             const double score = w.value(*p, team) - static_cast<double>(save) / 1.5e6;
             if (score < worstScore) { worstScore = score; worst = p; }
         }
-        if (!worst || !release_player(w, team, worst->id, "cap room").empty()) return false;
+        if (worst && release_player(w, team, worst->id, "cap room").empty()) continue;
+        // 3) nothing left that a release frees (a roster of guaranteed rookie deals): trade away the contract
+        //    that frees the most cap for the least value, to a team with room (MG31 fix; inference #166)
+        if (!dump_for_cap(w, team)) return false;
     }
     return cap_room(w, team, s) >= need;
 }
