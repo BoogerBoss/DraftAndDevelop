@@ -404,6 +404,46 @@ void ContactSystem::after_step()
         if (t.link != kNoLink && !w_.find_link(t.link)) t.link = kNoLink;
     }
 
+    // An arm tackle doesn't drag on (Rob 2026-11-18; T): 0.5 s after the grip it's decided - he's
+    // pulled down (tripped, hauled down: 0.72 + 0.3 x (tackling - break tackle), +0.2 with another
+    // tackler on him) or he tears free. (T: held until physics or a pile settled it, a receiver
+    // caught deep dragged an arm tackle from behind 10-15 yards: 11 yards after the catch on
+    // throws of 20+, NFL ~3.5; at 0.55 he tore free 45% of the time and ran on to the next man.)
+    // A wrap doesn't either (T): 0.6 s on, he's brought down with chance 0.75 + 0.3 x (tackling -
+    // break tackle), +0.15 with another tackler on him, else rolled again every 0.4 s - a strong back
+    // can still carry a tackler a few yards. (T: one wrap from behind on a deep receiver at speed
+    // ran 8.9 yards after the first attempt, short catches and runs 2.5.)
+    for (Tackler& t : tacklers_) {
+        if (t.link == kNoLink || t.arm) continue;
+        if (++t.arm_ticks < kTicksPerSecond * 6 / 10) continue;
+        t.arm_ticks = kTicksPerSecond * 2 / 10; // the next roll 0.4 s later
+        int others = 0;
+        for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
+        const Scalar p_down = clamp(Scalar(0.75) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.15) : Scalar(0)),
+                                    Scalar(0.3), Scalar(0.97));
+        if (rng01() < p_down) w_.knock_down(carrier_);
+    }
+    for (Tackler& t : tacklers_) {
+        if (t.link == kNoLink || !t.arm) {
+            if (t.link == kNoLink) t.arm_ticks = 0;
+            continue;
+        }
+        if (++t.arm_ticks < kTicksPerSecond / 2) continue;
+        t.arm_ticks = 0;
+        int others = 0;
+        for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
+        const Scalar p_down = clamp(Scalar(0.72) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.2) : Scalar(0)),
+                                    Scalar(0.15), Scalar(0.9));
+        if (rng01() < p_down) {
+            w_.knock_down(carrier_);
+        } else {
+            w_.remove_link(t.link);
+            t.link = kNoLink;
+            t.cooldown = 30;
+            ++stats_.broken;
+        }
+    }
+
     // Spin out of arm tackles: one roll per tackler per spin, elusiveness against tackling.
     if (move_active() && move_ == CarrierMove::Spin) {
         for (Tackler& t : tacklers_) {
@@ -486,6 +526,7 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u8(t.spin_checked ? 1 : 0);
         h.add_u8(t.blocked ? 1 : 0);
         h.add_u8(t.reach_rolled ? 1 : 0);
+        h.add_u32(static_cast<std::uint32_t>(t.arm_ticks));
         h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
     }

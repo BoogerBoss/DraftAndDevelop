@@ -1315,7 +1315,7 @@ void PassPlay::resolve_ball()
             const Scalar air = length(b.pos - throw_from_);
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
                 - min(Scalar(0.45), contest * (Scalar(0.15) + Scalar(0.25) * best_bs))
-                - min(Scalar(0.3), Scalar(0.009) * max(Scalar(0), air - 15))
+                - min(Scalar(0.4), Scalar(0.013) * max(Scalar(0), air - 15)) // T: 0.009 per m (max 0.3): 20+ air yards caught 44%, NFL ~37%
                 - (ball_speed > 21 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - q) * (1 - q)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
                 - min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));

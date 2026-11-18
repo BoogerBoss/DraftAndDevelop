@@ -221,3 +221,39 @@ TEST_CASE("play-action: the tight end's cross is the first read")
     MESSAGE("PA cross: thrown to the tight end on " << 100.0 * targets / n << "% of throws");
     CHECK(targets > n * 4 / 10);
 }
+
+TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't drag on")
+{
+    // Rulebook sections 15 (the catch: distance) and 18 (tackling: arm tackles and wraps resolve).
+    int deep = 0, caught = 0;
+    double after_first = 0;
+    int with_attempt = 0;
+    for (int k = 0; k < 12; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
+                PassSetup s = te_setup(-1, static_cast<Coverage>(c), 31000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);
+                s.play = pl;
+                PassPlay p(s);
+                Scalar first_x = -1e9;
+                while (!p.over()) {
+                    p.step();
+                    if (first_x < -1e8 && p.contact() && p.contact()->stats().attempts > 0) first_x = p.world().body(p.ball().holder).pos.x;
+                }
+                const PassReport& r = p.report();
+                if (r.target < 0 || p.ball_target().x < yards(20)) continue;
+                ++deep;
+                if (r.outcome != PassOutcome::Complete) continue;
+                ++caught;
+                if (first_x > -1e8) {
+                    after_first += r.yards - first_x / kMetresPerYard;
+                    ++with_attempt;
+                }
+            }
+        }
+    }
+    MESSAGE("throws of 20+ air yards: " << deep << ", caught " << 100.0 * caught / deep << "%; yards after the first tackle attempt "
+                                        << after_first / std::max(1, with_attempt));
+    CHECK(caught > deep * 30 / 100);
+    CHECK(caught < deep * 48 / 100);
+    CHECK(after_first / std::max(1, with_attempt) < 9);
+}
