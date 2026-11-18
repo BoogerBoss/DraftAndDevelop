@@ -196,7 +196,7 @@ positional fit → **position proficiency per role** (improves with practice), i
 | R3 | Draft boards | **Two boards:** the **consensus board** = the public standing of all draft prospects (media / league consensus), and **your director's board** (his version, with your pins). Each scout's own board one click away. AI teams have their own boards under their own fog. Live on draft day; GM suggests trade up / down |
 | R4 | Behavioural reputation | Tracked patterns (trading veterans at 30, letting stars walk, paying your own early, honouring promises, cutting injured players, churn, hard-ball, repeated tags, tampering caught, playing rookies) → agents' demands, FA interest, AI GM caution, media stories. Shown as front-office reputation tags |
 | R5 | Staged FA | FA runs in days; players review offers daily; you improve offers; fogged "teams he's considering" list; verbal agreement before signing (can fall through); visits later |
-| R6 | Supplemental draft | Late-eligible players (academic, transfer / injury rulings, late international entries, two-sport athletes); held in summer; bid a round, forfeit that round next year |
+| R6 | Supplemental draft | Late-eligible players (academic, transfer / injury rulings, late international entries, two-sport athletes); held in summer; bid a round, forfeit that round next year. **Where they come from** (Rob 2026-11-18): a **storyteller event** knocks a prospect out of the main draft (grades, an eligibility ruling, an off-field incident); he may be someone you already scouted, and his report gains a **big character concern** (or similar) from the event. **Rare:** about 0–2 a year, some years none (to tune) |
 | R7 | Pro scout report and cap trouble | Yes, as hints ("Team X must clear ~$12M"); accuracy from his ratings |
 | R8 | Scouting budget | Split pro / college (international inside college: costlier, slower) |
 | R9 | Compensatory picks | From net FA losses; rounds 3–7; max 4 per team per year; tradable; formula in pass 3 |
@@ -214,6 +214,6 @@ positional fit → **position proficiency per role** (improves with practice), i
 
 ## Open questions (TBD, not blocking)
 - ~~Can positional fit improve with practice (Topic 4)?~~ **Answered: retraining at a new position (Topic 4 #7), driven by the position coach's group slider (A4).**
-- Does a public "Not for sale" label hurt you if you trade the player anyway (reputation)?
-- Supplemental draft: who's eligible in a fictional college world?
+- ~~Does a public "Not for sale" label hurt you if you trade the player anyway (reputation)?~~ **Answered (R2, Rob 2026-11-18): yes. Every tag is public, so trading a "Not for sale" player costs credibility, most of all with that player and his agent.**
+- ~~Supplemental draft: who's eligible in a fictional college world?~~ **Answered (R6, Rob 2026-11-18): players are created by storyteller events that knock a prospect out of the main draft.**
 - ~~Does the head pro scout's report cover other teams' cap trouble (hinting at cuts and trades)?~~ **Answered in Topic 9 5g: the director of player personnel's pro report includes cap-trouble hints.**

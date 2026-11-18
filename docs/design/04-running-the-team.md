@@ -238,9 +238,9 @@ athletic trainer, physios.
 
 | # | Item | Decision |
 |---|---|---|
-| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — the only day that grows contact skills: tackling, blocking, shedding; highest fatigue / injury risk) · Conditioning (stamina, recovery). **Note: a "rust" penalty for not practising in shells or full pads** (detail in pass 3, T2) |
+| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — **the most effective practice for growing every rating** (Rob 2026-11-18), most of all the contact skills: tackling, blocking, shedding; **highest fatigue and injury cost**; capped by the CBA limits, T3) · Conditioning (stamina, recovery). **Note: a "rust" penalty for not practising in shells or full pads** (detail in pass 3, T2) |
 | P1b | Intensity and focus | Intensity Light / Normal / High; focus: opponent prep (install quality → Sunday execution), development, situational (red zone, two-minute, 3rd down), or one position group. Typical week: Mon recovery, Tue day off, Wed full pads / shells, Thu shells, Fri walkthrough, Sat walkthrough + travel |
-| P1c | Practice limits | Rules data (Topic 1), pro style (e.g. cap on in-season full-pads days, camp rules). Full pads do grow contact skills at an injury cost |
+| P1c | Practice limits | Rules data (Topic 1), pro style (e.g. cap on in-season full-pads days, camp rules). Full pads are the best for growth at the highest injury and fatigue cost (P1) |
 | P2 | Offseason programme | Phases: voluntary workouts (veterans may skip), mandatory minicamp, summer on their own. Focus: strength / bulk, speed / agility, technique, film / mental, weight targets, rehab. At the facility (supervised, coaches) or on his own. Adherence: work ethic, professionalism, coachability. Quality: S&C coach, position coach (facility only), facilities |
 | P3 | Injury report | **One official report a week, on Wednesday** (not daily — too tedious): each listed player's status and game outlook (Out / Doubtful / Questionable). League fines if caught misleading; AI teams bend theirs too, so opponents' reports can't be fully trusted. Player reactions as in #17a. _(Replaces the Wed / Thu / Fri format in #17a.)_ |
 | P4 | Coach traits | Each coach has 1–2 traits on top of his 1–20 skills (e.g. QB whisperer, Technician, Teacher, Motivator, Taskmaster, Player's coach, Scheme guru, Evaluator). **Full list TBD (pass 3)** |
@@ -288,6 +288,6 @@ athletic trainer, physios.
   coach quality, and the "X years + half a season" rule for exact numbers.
 
 ## Open questions (TBD, not blocking)
-- Can full-pads practice days improve tackling / blocking at a higher injury cost?
+- ~~Can full-pads practice days improve tackling / blocking at a higher injury cost?~~ **Answered (P1, Rob 2026-11-18): full pads are the most effective practice for every rating, at the highest injury and fatigue cost; the padded-practice cap keeps it a choice.**
 - ~~Does the game plan's focus reveal anything to opponents' scouts?~~ **Answered in P7: opponents read your tendencies from what you actually do.**
 - ~~Rule limits on practice (e.g. number of full-pads days, a rules-as-data item for Topic 1)?~~ **Answered in Topic 9 Segment 2: CBA limits tracked by the planner (14 padded practices, hours, the weekly day off).**
