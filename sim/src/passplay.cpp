@@ -71,6 +71,7 @@ constexpr Scalar kDefIntBase = Scalar(0.015);
 constexpr Scalar kDefIntBs = Scalar(0.08);
 constexpr Scalar kDefPbuBase = Scalar(0.08);
 constexpr Scalar kDefPbuBs = Scalar(0.18);
+constexpr Scalar kCatchSlow = Scalar(0.55); // the catch costs this share of his velocity (T: 0.4 left 5.5 yards after the catch, NFL ~5.1)
 constexpr Scalar kTipInt = Scalar(0.06); // a contested ball off the receiver's hands, picked by the nearest defender
 
 } // namespace
@@ -1357,7 +1358,7 @@ void PassPlay::resolve_ball()
             // a routine uncontested catch was held 88% of the time.)
             const Scalar placed = 1 - clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / kReach, Scalar(0), Scalar(1));
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-                - min(air > 15 ? kDeepContestMax : Scalar(0.45), contest * (Scalar(0.15) + Scalar(0.25) * best_bs) * (air > 15 ? kDeepContest : Scalar(1)))
+                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * (Scalar(0.18) + Scalar(0.3) * best_bs) * (air > 15 ? kDeepContest : Scalar(1)))
                 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
                 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
@@ -1365,7 +1366,7 @@ void PassPlay::resolve_ball()
             if (rng01() < p) {
                 report_.air_yards = b.pos.x / kMetresPerYard;
                 // The catch costs speed: hands up, ball tucked, then he gets going again.
-                w_.apply_impulse(ch.id, -b.vel * (Scalar(0.4) * b.params.mass), false);
+                w_.apply_impulse(ch.id, -b.vel * (kCatchSlow * b.params.mass), false);
                 start_carry(ch.id, setup_.receivers[ri]);
                 return;
             }

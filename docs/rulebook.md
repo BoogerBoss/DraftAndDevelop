@@ -859,8 +859,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
     defender: interception with chance 0.06 x (0.5 + ball skills) x weight.
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
-    - Contest: up to 0.45, by how many defenders are near and how good they are; on a ball over 15
-      m in the air x1.8, up to 0.7.
+    - Contest: contest x (0.18 + 0.3 x the best contester's ball skills), up to 0.5 (contest = the
+      sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
+      to 0.7. (T: 0.15 + 0.25, up to 0.45: 67.1% complete and 7.59 yards an attempt in games.)
     - Distance: 0.001 per m of air beyond 15 m, at most 0.03.
     - A fastball over 24 m/s: 0.025 (T: at 21 m/s nearly every throw paid it).
     - Placement for him: up to 0.07 x (1 - placed)^2, placed = 1 - (where the ball comes down to
@@ -900,7 +901,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   the catch point, 3 a contested catch not made, 4 a tipped ball.
 - **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x anticipation m of where
   his route takes him - on a deep ball (over 15 m) 2 + 1.5 x ball tracking - and within 8 m of him.
-- **The catch costs speed:** 40% of his velocity, and 0.3 s of half drive while he tucks it.
+- **The catch costs speed:** 55% of his velocity (T: at 40% yards after the catch were 5.5, NFL
+  ~5.1; now 5.3), and 0.3 s of half drive while he tucks it.
 
 ## 16. Line play
 
@@ -1471,7 +1473,10 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
       concepts), sacks 2.32, 3rd downs 42.3%, points 22.6. After the deep-ball and tackle fixes
       (Rob 2026-11-18): 7.12 yards an attempt, 62.7% complete, 3rd downs 39.3%, sacks 2.50,
       points 21.0, 3.87 yards a carry. After open balls stopped being dropped (section 15): about
-      67% complete, 7.5 yards an attempt (at the top of 6.5-7.5), 3rd downs about 42%.
+      67% complete, 7.5 yards an attempt (at the top of 6.5-7.5), 3rd downs about 42%. After the
+      contest and catch-speed tuning (Rob 2026-11-18): 66.0% complete, 7.24 yards an attempt, 3rd
+      downs 40.8% (1-2 to go still 68.9%, 3-6 51.0% - no short-yardage fronts), 0.84
+      interceptions, first downs 17.7, points 21.0.
 - **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
   `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
   stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs
