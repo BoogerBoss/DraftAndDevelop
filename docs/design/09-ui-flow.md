@@ -575,6 +575,21 @@ Scouts, medical and front-office staff use the same page with their own rating g
   development 8.2: weak"; each links to hiring for that role.
 - **Ask staff:** the HC suggests a layout; accept or tweak.
 
+### 6c. Team page (agreed 2026-11-18)
+One page for **any club, including yours** (yours is the same read view with links into the Team section, where
+editing happens). **Fogged** for other clubs: grades, roster and depth chart are your scouts' view.
+- **Header:** name, logo, record, division place, streak, owner, GM, HC, scheme each side, cap space, team identity
+  (lore). Actions: trade with them, their trade block, compare with your team.
+
+| Tab | Contents |
+|---|---|
+| **Overview** | **Unit letter grades** (QB, run game, pass game, OL, pass rush, run D, coverage, special teams; fogged) · **key people** (Rob 2026-11-18): the 5 most important members, players **or coaches** (e.g. 4 players and the HC, or a stud OC) · **needs** given enough room to be useful: the top needs with position, how urgent, and why ("LT: starter 34, expiring") · next game, recent results, recent moves, rumours |
+| **Roster and depth chart** | Roster and depth chart (fogged for others), position filter |
+| **Cap and contracts** | Cap table year by year, dead money (figures are public, plans aren't) · **expiring contracts for players and coaches** (Rob 2026-11-18) |
+| **Staff and front office** | Coaches, front office, scouts (links to 6b pages), hot-seat flags |
+| **Season** | Schedule and results, team stats with league ranks, injuries |
+| **History** | Season records, titles, playoff runs, records, retired numbers, ring of honour, all-time greats, past coaches and GMs, draft history |
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
