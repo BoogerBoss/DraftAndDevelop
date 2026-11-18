@@ -35,7 +35,9 @@ and pages (done) · 7 Settings (done).
   with more than fits shows the first few plus "+N", which opens the day's full list. Selecting an icon opens that
   item. **Practice toggle:** switches the calendar to each day's practice plan, editable in place (intensity, focus,
   rest days). Month view only; a week view can come later if needed.
-- **Right — section menu** (vertical): Home · Team · Scouting · Transactions · League · Business.
+- **Section menu** (vertical): Home · Team · Scouting · Transactions · League · Business. **Moved to the left**
+  (Rob 2026-11-18, consistency pass): Home is now **section menu + to-do on the left · calendar in the middle · the
+  cards (next game, snapshot) on the right**, so the right edge belongs to content on every screen.
 
 ### Sections
 | Section | Contents |
@@ -50,9 +52,9 @@ and pages (done) · 7 Settings (done).
 
 ### Collapsing side panels
 - On **Home** both side panels are open.
-- On **every other screen** they collapse to thin rails: the **left rail** shows the open to-do count (red badge
-  for urgent), the **right rail** shows section icons with the current one highlighted. **Hover** slides a
-  panel out over the screen; moving away tucks it back.
+- On **every other screen** they collapse to **one thin left rail**: the open to-do count on top (red badge for
+  urgent), the section icons below with the current one highlighted. **Click** (not hover) slides the to-do list or
+  the menu out over the screen; clicking away tucks it back. Nothing navigational sits on the right edge.
 
 ### Always visible
 Date and phase · **next-stop box** (below; it also shows the next deadline when that's a different event, Rob
@@ -319,7 +321,7 @@ not even for round 1.
   round.
 - **Every board has a position filter** (and an "available only" toggle), replacing a separate best-available tab.
   Drafted players drop out or grey out, **team-need markers**, **class-tier tags**, grades through the fog.
-  Selecting a prospect opens his **card in a drawer** (profile, measurables, scout / medical / interview notes,
+  Selecting a prospect opens his **player page in the main area** (6g grid; Back returns to the board) (profile, measurables, scout / medical / interview notes,
   comparable players, how sure the staff are).
 
 **Right ~30 %: war room,** stacked:
@@ -375,7 +377,7 @@ one panel), then straight into the **UDFA scramble** (5d). Media draft grades ar
   your projected comp picks).
 - **My offers:** each offer, its status, the player's latest response, when he decides next.
 - **Moves:** who went where and on what terms, sortable.
-Selecting a player opens his card in a drawer with a **quick offer**; "Negotiate" opens 5a.
+Selecting a player opens his **player page in the main area** (6g grid) with a **quick offer** in the context column; "Negotiate" opens 5a.
 
 **Right ~30 %, war room:** **cap strip** (space now and after pending offers; the 5a Scenarios toggle) · **ticker**
 (latest signings, time to the next decision round) · tabs **Ask staff / Needs / Rumours**.
@@ -443,8 +445,7 @@ Sub-tabs:
 
 #### The player page (prospects and pros, opens from anywhere)
 _Superseded by **6a** (one page for every player, six tabs). Kept for the scouting detail; the "Draft profile" tab
-below became a sub-tab of 6a's Reports tab. The prospect "card in a drawer" in the draft room and free agency is the
-6a page shown in a drawer._ Original 5g version — Header: verdict, % scouted, projected range vs the mock (prospects), flags, profile type. Tabs: **Report** (grades
+below became a sub-tab of 6a's Reports tab. The draft room and free agency open the 6a page in the main area (6g)._ Original 5g version — Header: verdict, % scouted, projected range vs the mock (prospects), flags, profile type. Tabs: **Report** (grades
 at the level the fog allows) · **Scouts** (each scout's report, confidence, track record, disagreements) ·
 **Measurables** (combine, pro day, private workouts side by side) · **Production** (stats with strength of
 opposition) · **Personality** · **Medical** · **Comparables** · **Fit**. Actions: add to a shortlist, assign a
@@ -532,6 +533,9 @@ and staff page, staff chart · **6c** team page · **6d** tables, shortlists and
 ### 6a. Player page and quick card (agreed 2026-11-18)
 **One page for every player** (yours, other teams', free agents, prospects); the tabs fill by context. Everything
 follows the fog rules (Topic 2 F1–F12): you see what your staff believe. Replaces the 5g player page's tab list.
+
+**Layout:** the standard 6g grid: the page in the main ~70 %, and a **context column** (~30 %) with his
+**Suggestions**, **Compare with my starter**, and his **alerts** (bell, "remind me"). Same width wherever it opens.
 
 **Header (always visible):** name, number, position, best role, archetype, age, years in the league, team; overall
 and potential at the fog's level; contract line (cap hit, years left); status flags (injury, contract unrest, trade
@@ -690,8 +694,16 @@ Rules every screen follows, so the same job always looks and works the same.
 - **Shortlists live in Scouting** (Rob 2026-11-18): a third top tab beside College and Pro, holding every player
   shortlist and the **alerts list** (every bell and "remind me" date). Free agency, trades and the draft keep the
   shortlist selector. Coach shortlists stay with hiring (Team → Staff).
-- _Open (answers pending): how players open on live screens (drawer vs page), the right rail vs the slide-out
-  section navigation, one confidence mark._
+- **One grid on every screen** (Rob 2026-11-18): the main area **~70 %** and a **context column ~30 %** on the right
+  (the "rail"). It holds what supports the screen: live screens the ticker, offers and the counterpart's response;
+  the player page suggestions, compare with my starter and alerts; tables needs and cap. **Fixed order top to
+  bottom:** (1) who you're dealing with or your status (agent, other GM, cap strip, staff chart) · (2) the ticker ·
+  (3) tabs **Suggestions · Needs · Rumours**. A click **collapses** it so dense tables get full width; the choice is
+  remembered per screen.
+- **Players open as pages, never drawers** (Rob 2026-11-18): the ⓘ quick card for a quick look; otherwise the player
+  page in the main area (on live screens the top-bar clock and the context column stay put; Back returns to the
+  board). **The Why? panel is the only drawer.**
+- _Open: one confidence mark (staged colours or another staged look)._
 
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
