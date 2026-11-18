@@ -43,7 +43,8 @@ Continue, the next-stop box and hard stops: Segment 1.
   Injuries; carousel: Hiring · Staff chart · Firings; re-signings: Expiring · Tags · Cap table; free agency: Free
   agency · Contracts · Shortlists; draft: Draft room · Shortlists; camp and cut-down: Depth chart · Roster ·
   Waivers), then below a thin line **your pins** (any screen, kept in every phase). Collapsed, one icon with a
-  flyout. _Draft: phase items swappable and remembered._
+  flyout. **Phase items are swappable** (Rob 2026-11-18): replace any for that phase; it's remembered every season,
+  other phases are untouched, and "reset to default" restores the game's picks.
 - A section opens on **the screen you last used there** (its first screen on the first visit).
 
 ### Main area: screen row, view sub-row, header
@@ -172,8 +173,8 @@ layout.
 | ← **Transactions** | **Centre: Home** | → **Scouting** |
 | ↙ *Customisable* | ↓ **League** | ↘ **Business** (default; becomes customisable when business is off) |
 
-- The four directions, ↖ Staff (Rob 2026-11-18) and the centre are fixed; ↗ and ↙ are customisable. _Draft: the
-  customisable slots could mirror your pinned shortcuts._
+- The four directions, ↖ Staff (Rob 2026-11-18) and the centre are fixed; ↗ and ↙ are customisable. The two
+  customisable slots **mirror your first two pins** (Rob 2026-11-18): one list to manage.
 - **Customisable slots start empty**, labelled "Customisable"; selecting one asks which screen to put there, and it
   stays until changed.
 - Later idea: context sets for game day or draft night.
