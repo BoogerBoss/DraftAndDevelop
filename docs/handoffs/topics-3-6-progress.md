@@ -406,3 +406,9 @@ MG32 commit: `69c1620`.
 - Next in Rob's review: League health, then Market.
 
 - Follow-up (#180, Rob): every suggested vision added (62 in all, 4 parked at weight 0 waiting for sponsors, stadium projects, team sales and owner meddling). First pass only: targets, weights and filters will get tuning, and more visions will come. New test: every kind in owner.json has a scoring rule; parked visions are never drawn.
+
+### MG24R — Review: peak ages, careers, a mature starting league (Rob, 2026-11-18; inference #181)
+- Peaks: not shifted. The development soak hits every target; the franchise check counted wash-outs. It now counts careers of 4+ seasons with a game (franchise_soak.cpp `kPeakMinCareer`).
+- Careers: `PlayerFile::priorSeasons` (set at the franchise start from `yearsPro`) is added to career length, so generated veterans retiring early in a run no longer read as 2-season careers.
+- Mature start: generator.json talent (77 / 68.5 / 61.5), `rosterAgeShift` (starter +2.5, depth -2.5), `veteranGapPerYear` 1.5, `groupAgeShift.ST` 2.0. Draft fix: a trade-up must pay at least the chart value. 20 seasons: 0 FAIL, 7 watch (was 15). Quick check: a scratch script runs `league.exe --franchise-years 2|6 --soak-seasons 1` (about 30 s for 2 years) and prints the week-1 snapshots.
+- Next in Rob's review: Market.

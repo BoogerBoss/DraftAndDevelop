@@ -12,7 +12,7 @@ G010,1,STL,CHI,20,3,422,local,no,conference_rotation
 G011,1,DEN,DET,20,26,1857,national,no,conference_rotation
 G012,1,LV,MIN,35,22,2081,national,no,conference_rotation
 G013,1,DAL,SEA,26,3,2703,national,no,conference_rotation
-G014,1,HOU,MEX,13,17,1210,regional,no,division
+G014,1,HOU,MEX,16,13,1210,regional,no,division
 G015,1,NO,LA,27,3,2686,national,no,conference_rotation
 G016,1,BAY,VAN,20,30,1301,regional,no,division
 G017,2,NY,TOR,15,16,550,regional,no,division
@@ -35,7 +35,7 @@ G033,3,BOS,NY,30,21,306,local,no,division
 G034,3,TOR,PHI,17,34,539,regional,no,division
 G035,3,DC,STL,24,17,1140,regional,no,interconference_rotation
 G036,3,CLE,BAL,26,24,495,local,no,division
-G037,3,LON,NSH,12,15,6736,intercontinental,yes,conference_rotation
+G037,3,LON,NSH,16,34,6736,intercontinental,yes,conference_rotation
 G038,3,MUN,MIA,23,35,8032,intercontinental,yes,conference_rotation
 G039,3,PAR,ATL,16,27,7037,intercontinental,yes,conference_rotation
 G040,3,MAD,CAR,23,7,6580,intercontinental,yes,conference_rotation
@@ -44,7 +44,7 @@ G042,3,DET,LV,27,20,2829,national,no,conference_rotation
 G043,3,MIN,KC,31,24,663,regional,no,conference_rotation
 G044,3,DEN,PIT,17,37,2120,national,no,interconference_rotation
 G045,3,MEX,NO,16,3,1484,regional,no,division
-G046,3,LA,HOU,13,3,2206,national,no,conference_rotation
+G046,3,LA,HOU,10,13,2206,national,no,conference_rotation
 G047,3,BAY,SEA,47,20,1113,regional,no,division
 G048,3,VAN,DAL,34,28,2845,national,no,conference_rotation
 G049,4,NY,CIN,35,47,913,regional,no,interconference_rotation
@@ -160,7 +160,7 @@ G158,11,ATL,MIA,22,21,976,regional,no,division
 G159,11,CAR,PAR,20,37,6685,intercontinental,yes,conference_rotation
 G160,11,NSH,MAD,13,30,6986,intercontinental,yes,conference_rotation
 G161,11,LON,VAN,7,34,7578,intercontinental,yes,interconference_rotation
-G162,11,MUN,LA,24,29,9606,intercontinental,yes,interconference_rotation
+G162,11,MUN,LA,26,22,9606,intercontinental,yes,interconference_rotation
 G163,11,MIN,DET,19,22,873,regional,no,division
 G164,11,CIN,CHI,33,3,406,local,no,division
 G165,11,DEN,STL,24,23,1279,regional,no,division
@@ -170,7 +170,7 @@ G168,12,PIT,LV,40,29,3082,cross_country,no,interconference_rotation
 G169,12,MIA,HOU,36,16,1557,national,no,interconference_rotation
 G170,12,ATL,DAL,28,13,1158,regional,no,interconference_rotation
 G171,12,CAR,MEX,32,13,2511,national,no,interconference_rotation
-G172,12,NSH,NO,9,10,755,regional,no,interconference_rotation
+G172,12,NSH,NO,6,17,755,regional,no,interconference_rotation
 G173,12,MUN,TOR,25,16,6628,intercontinental,yes,same_place
 G174,12,PAR,NY,44,16,5837,intercontinental,yes,same_place
 G175,12,MAD,LON,47,26,1263,regional,no,division
@@ -183,7 +183,7 @@ G181,13,NY,PHI,23,20,130,local,no,division
 G182,13,DC,TOR,25,6,562,regional,no,conference_rotation
 G183,13,PIT,BOS,15,28,775,regional,no,conference_rotation
 G184,13,MIA,LON,16,10,7127,intercontinental,yes,conference_rotation
-G185,13,ATL,MUN,20,27,7688,intercontinental,yes,conference_rotation
+G185,13,ATL,MUN,20,31,7688,intercontinental,yes,conference_rotation
 G186,13,NSH,CAR,13,3,546,regional,no,division
 G187,13,PAR,MAD,16,30,1053,regional,no,division
 G188,13,CHI,DET,26,20,381,local,no,division
@@ -231,7 +231,7 @@ G229,16,LON,PHI,27,22,5700,intercontinental,yes,same_place
 G230,16,PAR,MUN,20,15,684,regional,no,division
 G231,16,MAD,BOS,36,13,5471,intercontinental,yes,same_place
 G232,16,CHI,NY,24,19,1144,regional,no,interconference_rotation
-G233,16,DET,STL,40,14,731,regional,no,conference_rotation
+G233,16,DET,STL,37,17,731,regional,no,conference_rotation
 G234,16,MIN,DEN,23,20,1124,regional,no,conference_rotation
 G235,16,CIN,TOR,0,50,662,regional,no,interconference_rotation
 G236,16,KC,PIT,17,20,1254,regional,no,interconference_rotation

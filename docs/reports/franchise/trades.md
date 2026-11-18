@@ -4,765 +4,758 @@ _Football League of America · configuration `default-32` · seed 2027 · 10 lea
 
 _Topic 3 F, R7, B9 (MG22). One trade AI for every team: players and picks are valued in pick-chart points (talent, position, age, contract surplus, need, the GM's philosophy; the owner's asking price follows the player's public tag). A deal happens when the answering team gets at least 5 % more than it gives (more if the caller has a trade-caution reputation). No trades from the deadline to the new league year. Draft-day pick trades are in draft.md._
 
-## Every trade (674)
+## Every trade (677)
 
 | Date | Caller | Gets | Partner | Gets | Caller's view (give / get) | Partner's view (give / get) |
 |---|---|---|---|---|---|---|
-| Mar 14 2027 | NSH | P01617 | LV | 2029-R2-NSH | 100 / 149 | 81 / 137 |
-| Mar 14 2027 | TOR | Carlos Cartdale (Inline, 33) | ATL | 2027-R1-TOR, 2029-R3-TOR | 265 / 707 | 429 / 482 |
-| Mar 14 2027 | DAL | Adonis Bond (K, 38) | SEA | 2027-R1-DAL, 2028-R1-DAL, 2029-R1-DAL, 2029-R4-DAL | 608 / 764 | 585 / 616 |
-| Mar 14 2027 | LON | P01525 | DEN | 2027-R1-LON | 239 / 243 | 191 / 221 |
-| Mar 21 2027 | NO | P01625 | LV | 2027-R1-NO, 2028-R1-NO | 608 / 1030 | 676 / 728 |
-| Mar 28 2027 | HOU | Terrence Lindsey (RDE, 30) | LV | 2029-R1-HOU | 256 / 521 | 308 / 326 |
-| Mar 28 2027 | DET | P01707 | DAL | 2029-R3-DET | 36 / 37 | 27 / 30 |
-| Mar 28 2027 | DEN | P00327 | DC | 2027-R1-LON, 2027-R1-DEN, 2029-R2-DEN | 519 / 612 | 582 / 647 |
-| Mar 28 2027 | SEA | P00944 | MUN | 2027-R1-DAL, 2027-R1-SEA, 2029-R2-SEA | 541 / 665 | 585 / 639 |
-| Mar 28 2027 | MIN | P00117 | BOS | 2027-R1-MIN, 2029-R4-MIN | 353 / 513 | 389 / 415 |
-| Apr 4 2027 | TOR | P01592 | LV | 2028-R3-TOR | 31 / 83 | 35 / 60 |
-| Apr 11 2027 | CIN | P01632 | LV | 2029-R2-CIN | 108 / 182 | 104 / 137 |
-| Apr 11 2027 | LA | Wallace Shawell (LS, 36) | DEN | 2029-R3-LA | 31 / 35 | 24 / 32 |
-| Apr 18 2027 | DC | P01226 | DET | 2027-R7-DC | 3 / 4 | 3 / 3 |
-| Apr 18 2027 | CLE | Darvin Caldford (OLB, 31) | DC | 2027-R1-CLE, 2029-R3-CLE | 229 / 387 | 295 / 317 |
-| Apr 18 2027 | PHI | P01134 | CHI | 2029-R2-PHI | 113 / 176 | 99 / 120 |
-| Apr 18 2027 | HOU | P01870 | MEX | 2029-R2-HOU | 108 / 108 | 69 / 112 |
-| Apr 25 2027 | CIN | — | BAL | P01319 | 326 / 0 | 0 / 263 |
-| Apr 25 2027 | SEA | P00327 | DEN | 2028-R1-DAL, 2028-R1-SEA, 2029-R1-DAL, 2029-R1-SEA | 739 / 701 | 701 / 746 |
-| May 2 2027 | DET | P01732 | HOU | 2030-R3-DET | 36 / 38 | 24 / 46 |
-| May 2 2027 | DEN | P00327 | SEA | 2028-R1-DEN, 2028-R1-DAL, 2028-R1-SEA | 722 / 758 | 617 / 701 |
-| May 9 2027 | DEN | P01870 | HOU | 2028-R2-DEN | 96 / 135 | 104 / 145 |
-| Aug 10 2027 | LA | Taulia Caldham (LS, 29) | CLE | P01951 | 8 / 13 | 11 / 13 |
-| Aug 10 2027 | SEA | Toks Caldburn (P, 31) | MUN | 2030-R4-SEA | 13 / 15 | 13 / 15 |
-| Aug 10 2027 | NY | Jayjuan Seler (LS, 36) | PHI | 2030-R6-NY | 5 / 7 | 5 / 6 |
-| Aug 10 2027 | DEN | Easton Evermont (P, 36) | MIA | 2029-R1-DEN | 192 / 255 | 230 / 253 |
-| Aug 10 2027 | DC | Sergio Greyley (K, 38) | MIA | P00336, 2030-R1-DC | 212 / 229 | 186 / 242 |
-| Aug 10 2027 | STL | Kevon Walson (LS, 37) | ATL | 2030-R1-STL | 232 / 238 | 178 / 352 |
-| Aug 17 2027 | MIA | Kevon Walson (LS, 37) | STL | 2030-R1-DC | 237 / 220 | 220 / 232 |
-| Aug 24 2027 | DC | Terarius Silverton (P, 38) | NO | P00288, 2029-R2-DC | 131 / 174 | 139 / 150 |
-| Aug 24 2027 | DET | P01456 | STL | 2030-R2-DET | 85 / 93 | 85 / 98 |
-| Aug 24 2027 | STL | Easton Evermont (P, 36) | DEN | 2028-R1-STL, 2028-R4-STL | 337 / 309 | 245 / 259 |
-| Aug 31 2027 | DET | Damari Knightton (DT, 29) | HOU | P01234, 2029-R2-DET | 102 / 151 | 114 / 123 |
-| Aug 31 2027 | NY | P00651 | ATL | P00062, 2030-R2-NY | 105 / 253 | 142 / 158 |
-| Aug 31 2027 | BAL | P01609 | LV | P00357, 2030-R1-BAL | 286 / 351 | 277 / 370 |
-| Aug 31 2027 | CLE | P00929 | MUN | P00522, 2028-R1-CLE | 246 / 403 | 232 / 304 |
-| Aug 31 2027 | CIN | P01595 | LV | P02243, 2028-R1-CIN, 2029-R1-CIN, 2030-R1-CIN | 880 / 1589 | 1010 / 1071 |
-| Aug 31 2027 | PAR | Easton Evermont (P, 36) | STL | P00994, 2029-R2-PAR | 264 / 246 | 286 / 302 |
-| Sep 14 2027 | BAL | P01328 | CIN | P00884, 2030-R2-BAL | 106 / 116 | 98 / 113 |
-| Sep 14 2027 | SEA | Shanquan Carson (RT, 32) | MEX | P02078, 2030-R2-SEA | 155 / 273 | 161 / 175 |
-| Sep 14 2027 | LON | P01477 | STL | P00891, 2030-R2-LON | 84 / 131 | 96 / 106 |
-| Sep 14 2027 | NY | P00660 | ATL | P01985, 2028-R3-NY | 54 / 123 | 70 / 76 |
-| Sep 14 2027 | DAL | Sergio Greyley (K, 38) | DC | P01717, 2030-R1-DAL, 2028-R4-DAL | 191 / 276 | 218 / 233 |
-| Sep 14 2027 | KC | Easton Evermont (P, 36) | PAR | P02514, 2030-R1-KC | 275 / 262 | 228 / 298 |
-| Sep 21 2027 | MIN | P00102 | BOS | P02456, 2028-R1-MIN, 2029-R1-MIN, 2028-R3-MIN | 614 / 1088 | 825 / 870 |
-| Sep 28 2027 | MIN | P01898 | MEX | P01309, 2030-R2-MIN | 103 / 127 | 75 / 114 |
-| Sep 28 2027 | CHI | P01708 | DAL | P02008, 2029-R7-CHI | 6 / 7 | 6 / 7 |
-| Sep 28 2027 | PAR | P01157 | CHI | P02514 | 2 / 2 | 1 / 2 |
-| Sep 28 2027 | BAL | P01825 | NO | P00390, 2029-R2-BAL | 152 / 174 | 132 / 165 |
-| Sep 28 2027 | STL | Terarius Silverton (P, 38) | DC | P00891, 2030-R1-DC | 242 / 220 | 204 / 217 |
-| Sep 28 2027 | SEA | P02140 | VAN | P02119, 2028-R1-DEN, 2028-R3-SEA | 341 / 827 | 456 / 479 |
-| Sep 28 2027 | DC | Easton Evermont (P, 36) | KC | P00891, 2030-R1-DC | 217 / 309 | 262 / 280 |
-| Oct 5 2027 | LA | Ralon Stonewood (Rush specialist, 32) | MIA | P01505, 2028-R1-LA, 2030-R4-LA | 253 / 353 | 325 / 345 |
-| Oct 5 2027 | PIT | P00597 | MIA | P02579, 2028-R3-PIT | 45 / 62 | 51 / 59 |
-| Oct 5 2027 | MUN | P02116 | SEA | P00916, 2028-R4-MUN | 98 / 119 | 88 / 95 |
-| Oct 5 2027 | TOR | P00390 | NO | P00609, 2030-R2-TOR | 76 / 79 | 53 / 113 |
-| Oct 12 2027 | CLE | P01105 | CHI | P00498, 2029-R1-CLE, 2030-R2-CLE | 257 / 918 | 413 / 446 |
-| Oct 12 2027 | DC | P01933 | LA | P00885, 2028-R1-DC, 2030-R2-DC | 379 / 377 | 292 / 318 |
-| Oct 12 2027 | CLE | Cecil Fener (RT, 34) | MAD | Asher Pearce (K, 31), 2030-R1-CLE, 2028-R2-CLE, 2030-R3-CLE | 276 / 488 | 384 / 421 |
-| Oct 12 2027 | MIN | P00993 | PAR | P02354, 2030-R1-MIN, 2028-R2-MIN, 2029-R2-MIN | 481 / 726 | 501 / 582 |
-| Oct 12 2027 | SEA | Jacoby Kelberg (Gadget, 30) | LA | P03015, 2028-R1-DAL, 2028-R1-SEA, 2030-R3-SEA | 503 / 647 | 466 / 503 |
-| Oct 12 2027 | MAD | Raron Hazelward (LT, 32) | ATL | Asher Pearce (K, 31), 2029-R2-MAD | 108 / 233 | 147 / 158 |
-| Oct 12 2027 | PIT | P01422 | KC | P00451, 2030-R3-PIT | 75 / 99 | 68 / 88 |
-| Oct 12 2027 | NY | Kevon Walson (LS, 37) | MIA | P00548, 2030-R1-NY | 222 / 215 | 155 / 242 |
-| Oct 19 2027 | BAY | P00028 | NY | P00664, 2030-R1-BAY | 244 / 250 | 199 / 218 |
-| Oct 19 2027 | BAY | P01122 | CHI | P00028, 2030-R3-BAY | 293 / 370 | 222 / 234 |
-| Oct 19 2027 | NSH | P01044 | MAD | P00819, 2028-R1-NSH, 2030-R2-NSH | 422 / 417 | 362 / 414 |
-| Oct 19 2027 | BAY | P00999 | PAR | P00333, 2028-R1-BAY, 2028-R6-BAY | 336 / 581 | 365 / 384 |
-| Oct 19 2027 | MAD | Darante Eastworth (Gadget, 31) | NY | P00819, 2028-R1-NSH | 311 / 355 | 233 / 294 |
-| Oct 19 2027 | VAN | P00659 | ATL | P02195, 2030-R2-VAN | 135 / 198 | 131 / 152 |
-| Oct 26 2027 | DEN | P00284 | MAD | P00895, 2028-R1-STL, 2030-R1-DEN | 425 / 690 | 433 / 558 |
-| Oct 26 2027 | DEN | P00719 | CAR | P01527, 2029-R1-DAL | 309 / 409 | 322 / 401 |
-| Oct 26 2027 | CLE | P00028 | CHI | P00550, 2029-R2-CLE, 2028-R4-CLE | 98 / 371 | 147 / 156 |
-| Oct 26 2027 | BAY | P01735 | HOU | P00477, 2029-R1-BAY, 2028-R2-BAY, 2030-R2-BAY | 494 / 558 | 491 / 547 |
-| Oct 26 2027 | MAD | P02081 | SEA | P00895, 2028-R1-MAD | 312 / 301 | 194 / 238 |
-| Oct 26 2027 | TOR | P02105 | SEA | P00270, 2029-R2-TOR | 77 / 91 | 66 / 82 |
-| Oct 26 2027 | NO | P00658 | ATL | P02384, 2029-R1-NO, 2030-R4-NO | 286 / 591 | 377 / 400 |
-| Nov 2 2027 | DEN | P01758 | HOU | P01574, 2029-R1-SEA | 193 / 275 | 216 / 284 |
-| Nov 2 2027 | BAY | P01130 | CHI | P00360, 2029-R2-BAY, 2028-R4-BAY | 145 / 257 | 146 / 155 |
-| Nov 2 2027 | NSH | P01067 | MAD | P00823, 2029-R1-NSH, 2028-R2-NSH | 404 / 595 | 360 / 388 |
-| Nov 2 2027 | DET | Roderick Carrwin (RT, 35) | STL | P01176, 2028-R1-DET, 2029-R1-DET | 491 / 599 | 540 / 586 |
-| Nov 2 2027 | LA | Kavon Durham (LT, 32) | LON | P00885, 2028-R1-DC, 2028-R3-LA | 286 / 369 | 271 / 293 |
-| Mar 14 2028 | DAL | P01898 | MIN | 2028-R2-DAL, 2030-R3-DAL | 136 / 224 | 148 / 180 |
-| Mar 14 2028 | MIA | P00641 | ATL | 2030-R2-MIA | 100 / 153 | 78 / 148 |
-| Mar 14 2028 | DC | P01847 | KC | 2029-R5-DC | 8 / 21 | 10 / 10 |
-| Mar 14 2028 | DC | Valentin Presings (K, 36) | VAN | 2030-R1-DAL | 207 / 335 | 232 / 313 |
-| Mar 14 2028 | VAN | Easton Evermont (P, 36) | BOS | 2030-R1-DAL | 313 / 319 | 315 / 347 |
-| Mar 14 2028 | HOU | Easton Evermont (P, 36) | VAN | 2028-R1-HOU, 2030-R2-HOU | 326 / 642 | 455 / 535 |
-| Mar 21 2028 | HOU | P02541 | KC | 2029-R1-BAY | 206 / 436 | 293 / 302 |
-| Mar 21 2028 | LA | Easton Evermont (P, 36) | HOU | 2028-R1-DAL, 2028-R1-SEA, 2030-R1-LA | 642 / 642 | 595 / 681 |
-| Mar 28 2028 | CLE | P02123 | SEA | 2029-R5-CLE | 6 / 10 | 6 / 7 |
-| Mar 28 2028 | PIT | P00052 | KC | 2028-R7-PIT | 3 / 6 | 3 / 4 |
-| Apr 4 2028 | DET | P02054 | BAY | 2030-R7-DET | 2 / 3 | 2 / 3 |
-| Apr 4 2028 | PHI | P02311 | MAD | 2030-R6-NY | 6 / 6 | 4 / 5 |
-| Apr 4 2028 | LA | Valentin Presings (K, 36) | DC | 2029-R1-LA, 2028-R2-LA | 302 / 333 | 341 / 361 |
-| Apr 4 2028 | HOU | Valentin Presings (K, 36) | LA | 2028-R1-DAL, 2030-R2-BAY | 326 / 359 | 293 / 326 |
-| Apr 18 2028 | HOU | Easton Evermont (P, 36) | LA | 2028-R1-SEA, 2029-R1-SEA, 2030-R1-HOU | 659 / 595 | 595 / 622 |
-| Apr 18 2028 | SEA | Easton Evermont (P, 36) | HOU | 2028-R1-MAD, 2030-R1-SEA, 2028-R2-SEA | 526 / 642 | 523 / 568 |
-| May 2 2028 | PHI | Wallace Shawell (LS, 36) | NO | P02669, 2031-R4-PHI | 20 / 21 | 16 / 19 |
-| May 2 2028 | DC | Valentin Presings (K, 36) | HOU | P02347, 2029-R1-DC, 2031-R3-DC | 360 / 369 | 293 / 319 |
-| May 2 2028 | SEA | Kevon Walson (LS, 37) | NY | P02520, 2031-R1-SEA, 2031-R3-SEA | 207 / 218 | 236 / 257 |
-| May 9 2028 | DC | P01019 | SEA | P00331, 2031-R5-DC | 13 / 18 | 11 / 13 |
-| May 9 2028 | HOU | Valentin Presings (K, 36) | DC | P02347, 2029-R1-DC, 2031-R3-DC | 319 / 333 | 341 / 360 |
-| May 9 2028 | LA | Easton Evermont (P, 36) | SEA | Bennett Espinoza (RDE, 29), 2029-R1-SEA, 2030-R1-HOU, 2029-R2-LA | 557 / 642 | 523 / 572 |
-| Aug 8 2028 | DEN | P01433 | HOU | P02865, 2029-R6-DEN | 6 / 7 | 5 / 6 |
-| Aug 8 2028 | SEA | Terarius Silverton (P, 38) | STL | Bennett Espinoza (RDE, 29), 2030-R1-HOU | 195 / 188 | 171 / 239 |
-| Aug 8 2028 | DEN | Valentin Presings (K, 36) | HOU | P02462, 2031-R1-DEN, 2030-R2-DEN, 2029-R3-DEN | 307 / 333 | 293 / 318 |
-| Aug 8 2028 | PIT | Valentin Presings (K, 36) | DEN | P02596, 2029-R1-PIT, 2031-R3-PIT | 314 / 307 | 293 / 310 |
-| Aug 8 2028 | NY | Valentin Presings (K, 36) | PIT | P02972, 2029-R1-NY, 2029-R6-NY | 340 / 359 | 270 / 285 |
-| Aug 8 2028 | HOU | Sergio Greyley (K, 38) | DAL | P02865, 2030-R1-LA, 2029-R6-DEN | 204 / 192 | 182 / 192 |
-| Aug 15 2028 | DEN | P01708 | DC | P02596, 2029-R7-DEN | 4 / 6 | 4 / 5 |
-| Aug 15 2028 | CIN | P00741 | BOS | P02738, 2031-R7-CIN | 4 / 14 | 5 / 5 |
-| Aug 15 2028 | PIT | Valentin Presings (K, 36) | NY | P02972, 2029-R1-NY, 2029-R3-PIT | 325 / 307 | 359 / 388 |
-| Aug 15 2028 | DEN | Valentin Presings (K, 36) | PIT | P02280, 2029-R1-PIT, 2030-R6-DEN | 281 / 333 | 270 / 283 |
-| Aug 22 2028 | DC | Valentin Presings (K, 36) | DEN | P02347, 2029-R1-DC, 2031-R3-DC | 360 / 369 | 293 / 310 |
-| Aug 22 2028 | LA | Valentin Presings (K, 36) | DC | P02205, 2031-R1-LA, 2030-R2-DC, 2031-R2-LA | 328 / 333 | 341 / 388 |
-| Aug 29 2028 | DEN | Felipe Donnelly (Gadget, 33) | MEX | P00194, 2029-R1-DC | 286 / 355 | 176 / 372 |
-| Aug 29 2028 | CIN | Taulia Caldham (LS, 29) | LA | P03690, 2029-R5-CIN | 20 / 21 | 16 / 17 |
-| Aug 29 2028 | PAR | P01892 | MEX | P03084, 2029-R2-MIN | 178 / 248 | 142 / 157 |
-| Aug 29 2028 | LV | P00880 | LON | P03096, 2031-R7-LV | 15 / 15 | 17 / 19 |
-| Aug 29 2028 | DAL | P03060 | BAY | P01692, 2030-R1-LA, 2031-R1-DAL, 2031-R2-DAL | 451 / 824 | 588 / 629 |
-| Sep 12 2028 | BAY | Kerell Lockwood (Boundary, 32) | VAN | P02040, 2031-R1-DAL | 255 / 369 | 209 / 322 |
-| Sep 12 2028 | ATL | P02149 | VAN | Asher Pearce (K, 31), 2031-R3-ATL | 65 / 66 | 45 / 59 |
-| Sep 12 2028 | MIN | DaMond Ferguson (Gadget, 33) | LA | P02423, 2031-R1-MIN | 243 / 241 | 160 / 179 |
-| Sep 12 2028 | PHI | P00733 | CAR | P02425, 2029-R4-PHI | 30 / 42 | 30 / 32 |
-| Sep 19 2028 | PAR | Terjuan Porterfield (Nickel, 30) | MIA | P01001, 2030-R2-PAR | 176 / 167 | 154 / 164 |
-| Sep 19 2028 | BAY | P01832 | NO | P01987, 2031-R2-DAL | 117 / 123 | 90 / 121 |
-| Sep 19 2028 | NY | Toks Caldburn (P, 31) | SEA | P00895, 2031-R4-NY | 24 / 24 | 17 / 21 |
-| Sep 19 2028 | MAD | Liam Côté (Gadget, 29) | DC | P02354, 2031-R1-MAD | 249 / 251 | 162 / 210 |
-| Sep 26 2028 | CLE | P01840 | NO | P01662, 2031-R2-CLE | 71 / 151 | 96 / 110 |
-| Sep 26 2028 | CHI | P01904 | MEX | Theodore Rivers (Edge, 30), 2029-R1-CLE, 2029-R1-CHI, 2031-R1-CHI | 917 / 1449 | 951 / 1001 |
-| Oct 3 2028 | HOU | P00387 | BAL | P02189, 2031-R3-HOU | 71 / 110 | 62 / 69 |
-| Oct 10 2028 | DC | Gage Drumwick (LDE, 36) | MAD | P02354, 2029-R1-LA, 2031-R1-DC, 2031-R1-MAD | 739 / 1411 | 757 / 850 |
-| Oct 10 2028 | DEN | P01892 | PAR | P01584, 2031-R2-DEN, 2029-R3-LA, 2031-R3-DC | 166 / 259 | 235 / 257 |
-| Oct 10 2028 | DET | P01735 | BAY | P03123, 2030-R1-DET, 2031-R1-DET | 413 / 510 | 405 / 508 |
-| Oct 10 2028 | NO | P01412 | KC | P01662, 2030-R1-NO, 2031-R1-NO, 2029-R2-DC | 673 / 937 | 677 / 714 |
-| Oct 10 2028 | CHI | P01819 | NO | P02031, 2029-R2-PHI | 176 / 217 | 147 / 180 |
-| Oct 10 2028 | MUN | Craig Cliffburn (DT, 30) | LV | P00867, 2029-R2-MUN | 197 / 201 | 178 / 189 |
-| Oct 10 2028 | DC | Sergio Greyley (K, 38) | HOU | P03698, 2031-R1-LA | 216 / 215 | 154 / 194 |
-| Oct 17 2028 | LON | P01616 | LV | P00849, 2029-R1-LON, 2031-R1-LON | 602 / 1435 | 711 / 815 |
-| Oct 17 2028 | SEA | P01400 | KC | P02063, 2029-R1-SEA, 2029-R2-TOR, 2029-R3-SEA | 428 / 796 | 554 / 621 |
-| Oct 17 2028 | CIN | P01312 | MAD | P02672, 2031-R1-CIN, 2030-R2-BAL, 2031-R4-CIN | 394 / 433 | 355 / 378 |
-| Oct 17 2028 | DET | P00017 | NY | P01697, 2031-R2-DET | 137 / 150 | 136 / 151 |
-| Oct 17 2028 | DET | P01362 | SEA | P03105 | 16 / 21 | 14 / 16 |
-| Oct 17 2028 | HOU | P00648 | ATL | P02467, 2030-R1-SEA, 2031-R1-DEN, 2031-R1-HOU | 572 / 2000 | 962 / 1080 |
-| Oct 17 2028 | DAL | P00105 | BOS | P01663, 2029-R2-DAL, 2030-R2-DAL, 2029-R3-DET | 247 / 626 | 396 / 428 |
-| Oct 17 2028 | PIT | Valentin Presings (K, 36) | LA | P01355, 2029-R1-PIT, 2030-R2-PIT | 368 / 331 | 333 / 352 |
-| Oct 24 2028 | BAY | P01381 | KC | P01850, 2030-R1-DET, 2031-R1-DET | 514 / 589 | 483 / 562 |
-| Oct 24 2028 | DEN | P00037 | NY | P02023, 2030-R3-DEN, 2029-R5-DEN | 84 / 110 | 88 / 94 |
-| Oct 24 2028 | BAY | P01615 | LV | Evan Ridgeer (QB, 32), 2030-R1-LA, 2031-R1-BAY, 2031-R3-BAY | 573 / 1079 | 683 / 735 |
-| Oct 24 2028 | BAY | P00710 | CAR | P03092, 2031-R2-BAY, 2029-R3-BAY, 2030-R4-BAY | 202 / 272 | 233 / 246 |
-| Oct 24 2028 | DAL | P01421 | KC | P03677, 2029-R3-DAL, 2031-R3-DAL | 81 / 153 | 93 / 120 |
-| Oct 24 2028 | DET | P00190 | SEA | P01977, 2031-R7-DET | 9 / 12 | 8 / 9 |
-| Oct 24 2028 | LON | Valentin Presings (K, 36) | PIT | P01505, 2030-R1-LON, 2029-R2-LON, 2030-R6-LON | 306 / 369 | 307 / 322 |
-| Oct 31 2028 | CHI | P01413 | KC | P02724, 2030-R1-CHI, 2029-R2-CLE, 2031-R2-CHI | 502 / 464 | 483 / 552 |
-| Oct 31 2028 | MIN | P00731 | CAR | P03714, 2031-R2-MIN, 2031-R3-MIN | 146 / 174 | 159 / 186 |
-| Oct 31 2028 | DET | P00026 | NY | P03598, 2031-R3-DET, 2029-R4-DET, 2031-R4-DET | 79 / 110 | 77 / 82 |
-| Oct 31 2028 | LA | DeRon Presstone (Outside, 34) | LV | P02423, 2029-R1-PIT, 2031-R3-LA | 304 / 539 | 453 / 502 |
-| Oct 31 2028 | HOU | P01357 | CIN | P01172, 2029-R2-DET | 130 / 197 | 137 / 170 |
-| Oct 31 2028 | MIA | Nathaniel Morlow (LG, 32) | LV | P00586, 2031-R3-MIA | 121 / 181 | 96 / 105 |
-| Oct 31 2028 | PIT | P01431 | LON | P01505, 2029-R7-PIT | 12 / 20 | 12 / 13 |
-| Oct 31 2028 | LA | Valentin Presings (K, 36) | LON | P01973, 2031-R1-MIN, 2030-R2-PIT, 2030-R3-LA | 336 / 359 | 341 / 360 |
-| Mar 14 2029 | BOS | — | NY | P01554 | 111 / 0 | 0 / 159 |
-| Mar 14 2029 | NSH | Chidi Okonkwo (K, 40) | CHI | 2031-R2-NSH | 100 / 97 | 71 / 98 |
-| Mar 14 2029 | CLE | P01984 | NO | 2029-R4-CLE | 17 / 47 | 21 / 25 |
-| Mar 14 2029 | MAD | Morgan Clayford (QB, 31) | LV | 2029-R1-NSH, 2029-R1-MAD, 2031-R1-DC | 912 / 1045 | 1062 / 1153 |
-| Mar 14 2029 | PAR | P00245 | TOR | 2031-R1-PAR | 297 / 328 | 261 / 301 |
-| Mar 14 2029 | STL | P02274 | NSH | 2029-R1-DET, 2029-R1-STL | 678 / 831 | 660 / 732 |
-| Mar 21 2029 | MIN | P01814 | BAL | 2029-R3-MIN, 2030-R3-MIN | 108 / 163 | 90 / 103 |
-| Mar 21 2029 | STL | Craig Cliffburn (DT, 30) | MUN | 2031-R1-STL | 232 / 462 | 245 / 326 |
-| Mar 21 2029 | MIA | P00949 | CHI | 2031-R4-MIA | 17 / 21 | 14 / 17 |
-| Mar 21 2029 | LON | Terry Blackwick (P, 37) | SEA | 2031-R3-LON | 31 / 37 | 24 / 31 |
-| Mar 21 2029 | STL | DeLon Huxmont (Fullback, 33) | KC | 2030-R1-HOU, 2031-R2-STL | 356 / 355 | 305 / 326 |
-| Mar 28 2029 | DC | P00880 | CHI | 2031-R4-DC | 15 / 18 | 13 / 17 |
-| Mar 28 2029 | DEN | P01364 | MIN | 2031-R6-DEN | 4 / 8 | 5 / 5 |
-| Mar 28 2029 | KC | P00259 | CHI | 2029-R5-DC | 10 / 12 | 10 / 12 |
-| Apr 4 2029 | KC | P00396 | CHI | 2031-R4-KC | 16 / 16 | 15 / 17 |
-| Apr 4 2029 | DEN | P00742 | CHI | 2031-R5-DEN | 6 / 10 | 8 / 8 |
-| Apr 11 2029 | DEN | Rex Huxman (P, 32) | DC | 2031-R3-PIT | 32 / 37 | 26 / 37 |
-| Apr 11 2029 | LA | Sergio Greyley (K, 38) | DC | 2030-R2-LA, 2030-R2-BAY, 2031-R7-LA | 163 / 175 | 183 / 193 |
-| Apr 18 2029 | CLE | P00742 | DEN | 2031-R4-CLE | 11 / 14 | 7 / 13 |
-| Apr 18 2029 | DC | Jayjuan Seler (LS, 36) | CHI | 2031-R6-DC | 4 / 7 | 5 / 5 |
-| Apr 25 2029 | STL | — | NY | P01263 | 118 / 0 | 0 / 115 |
-| Apr 25 2029 | NO | — | TOR | P02105, 2031-R7-NO | 69 / 0 | 0 / 63 |
-| Apr 25 2029 | LON | P01293 | CHI | 2031-R4-LON | 13 / 13 | 10 / 17 |
-| Apr 25 2029 | CLE | P00352 | DAL | 2031-R1-CLE, 2031-R3-CLE | 183 / 230 | 185 / 198 |
-| May 2 2029 | NY | P00465 | CHI | P03139, 2030-R4-NY | 28 / 29 | 22 / 30 |
-| May 2 2029 | DC | P00536 | NO | P02826, 2032-R4-DC | 16 / 23 | 13 / 19 |
-| May 2 2029 | DET | P02053 | LA | P02904, 2032-R4-DET | 16 / 17 | 12 / 14 |
-| May 9 2029 | DC | P01225 | SEA | P02610, 2032-R5-DC | 9 / 11 | 7 / 8 |
-| Aug 21 2029 | DET | P00534 | DC | P04146, 2030-R4-DET | 22 / 24 | 18 / 23 |
-| Aug 28 2029 | LON | P00099 | BOS | P01176, 2030-R3-LON | 93 / 178 | 104 / 116 |
-| Aug 28 2029 | BAY | P00100 | BOS | P01930, 2032-R3-BAY | 87 / 139 | 91 / 100 |
-| Aug 28 2029 | CLE | P01750 | NSH | P01021, 2032-R2-CLE | 117 / 189 | 117 / 147 |
-| Aug 28 2029 | DAL | Valentin Presings (K, 36) | LA | P01675, 2031-R1-CLE, 2032-R2-DAL | 431 / 514 | 394 / 452 |
-| Sep 11 2029 | MAD | Brendan Harsley (RT, 29) | CHI | Hugo Pitts (NT, 32), 2030-R1-CLE | 385 / 404 | 390 / 423 |
-| Sep 11 2029 | NSH | P01150 | CHI | P01021, 2031-R1-NSH | 282 / 303 | 229 / 271 |
-| Sep 11 2029 | DAL | P02880 | CHI | P04255, 2032-R1-DAL | 174 / 203 | 146 / 238 |
-| Sep 11 2029 | CLE | Dejuan Edwards (LS, 39) | DAL | P01587 | 20 / 29 | 18 / 19 |
-| Sep 11 2029 | HOU | P01412 | NO | P02337, 2031-R1-LA, 2032-R1-HOU, 2032-R3-HOU | 422 / 982 | 527 / 568 |
-| Sep 18 2029 | BAY | P01206 | STL | P02026, 2032-R2-BAY | 214 / 236 | 193 / 222 |
-| Sep 18 2029 | DAL | P03375 | MUN | P01587, 2031-R3-CLE, 2030-R5-DAL | 61 / 164 | 85 / 90 |
-| Sep 18 2029 | STL | P00594 | MIA | P02026, 2030-R3-STL | 183 / 236 | 174 / 187 |
-| Sep 25 2029 | LA | Kerry Kingsell (Boundary, 31) | DC | P03378, 2031-R1-CLE | 190 / 261 | 182 / 208 |
-| Sep 25 2029 | NY | P01707 | STL | P02532 | 23 / 28 | 20 / 24 |
-| Sep 25 2029 | DC | P01433 | MIN | P03378, 2032-R7-DC | 6 / 8 | 4 / 6 |
-| Oct 2 2029 | CAR | P02232 | DC | P02213, 2031-R1-CAR | 252 / 256 | 204 / 228 |
-| Oct 2 2029 | SEA | P01081 | MAD | P02124, 2032-R1-SEA | 203 / 241 | 154 / 267 |
-| Oct 9 2029 | MIA | P01608 | LV | P02026, 2030-R1-NY | 517 / 904 | 491 / 530 |
-| Oct 9 2029 | MIA | Trelon Darridge (QB, 35) | CAR | P00570, 2030-R2-PAR | 307 / 438 | 285 / 336 |
-| Oct 9 2029 | MIA | P00742 | CLE | Brett Talwick (QB, 29), 2030-R6-MIA | 11 / 11 | 8 / 9 |
-| Oct 9 2029 | PIT | P00190 | DAL | P02924, 2030-R7-PIT | 8 / 8 | 8 / 8 |
-| Oct 9 2029 | LA | P03210 | NO | P01377, 2032-R1-LA | 179 / 309 | 215 / 254 |
-| Oct 16 2029 | STL | Maurion Thackfield (LT, 32) | CAR | P02532, 2032-R1-STL | 256 / 261 | 241 / 263 |
-| Oct 16 2029 | STL | P01613 | LV | P01956, 2030-R2-LON, 2030-R2-DET, 2032-R2-STL | 419 / 840 | 426 / 523 |
-| Oct 16 2029 | MAD | Dexter Bridgeard (Outside, 30) | BAL | P02124, 2032-R1-MAD | 267 / 277 | 199 / 259 |
-| Oct 16 2029 | CIN | P00041 | NY | P02450, 2030-R2-CIN | 167 / 166 | 129 / 137 |
-| Oct 16 2029 | NSH | Augustus Falham (MIKE, 30) | HOU | P02913, 2032-R1-NSH | 247 / 240 | 164 / 194 |
-| Oct 16 2029 | CAR | P02856 | PAR | P03672, 2032-R1-CAR | 239 / 416 | 245 / 302 |
-| Oct 23 2029 | STL | P01601 | LV | P01797, 2030-R2-STL, 2032-R2-BAY | 265 / 486 | 264 / 330 |
-| Oct 23 2029 | CIN | P01005 | PAR | P04178, 2032-R3-CIN | 50 / 77 | 45 / 57 |
-| Oct 30 2029 | HOU | P00713 | CAR | P02481, 2032-R1-NSH | 219 / 245 | 232 / 276 |
-| Oct 30 2029 | MIA | P01605 | LV | P02814, 2032-R1-MIA | 241 / 573 | 253 / 328 |
-| Oct 30 2029 | CAR | P00017 | DET | P02481, 2032-R2-CAR | 136 / 235 | 109 / 130 |
-| Oct 30 2029 | MAD | Kaleb Dunburn (Gadget, 29) | NY | P02467, 2030-R1-MAD, 2032-R3-MAD | 385 / 472 | 361 / 382 |
-| Oct 30 2029 | PIT | Valentin Presings (K, 36) | DAL | P00867, 2030-R1-PIT, 2032-R1-PIT | 492 / 473 | 411 / 444 |
-| Oct 30 2029 | LON | Valentin Presings (K, 36) | PIT | P00860, 2032-R1-LON, 2031-R1-MIN, 2032-R2-LON | 464 / 538 | 438 / 468 |
-| Mar 14 2030 | BOS | — | NY | P00112, 2032-R7-BOS | 8 / 0 | 0 / 8 |
-| Mar 14 2030 | DET | Zane Stoneton (Boundary, 28) | VAN | 2032-R1-DET | 211 / 310 | 146 / 313 |
-| Mar 14 2030 | DEN | Quinmarcus Cochran (Outside, 33) | BAL | 2032-R1-DEN | 180 / 310 | 162 / 243 |
-| Mar 14 2030 | LV | Quinron Woodcombe (DT, 33) | MUN | 2032-R2-STL | 105 / 200 | 115 / 137 |
-| Mar 14 2030 | MEX | Kerius Shepard (P, 32) | PHI | 2032-R1-MEX | 212 / 295 | 216 / 268 |
-| Mar 14 2030 | DAL | Valentin Presings (K, 36) | LON | 2030-R1-PIT, 2032-R1-PIT, 2030-R3-DAL-comp3 | 460 / 502 | 448 / 482 |
-| Mar 14 2030 | DC | Kerius Shepard (P, 32) | MEX | 2031-R1-CLE, 2032-R1-DC | 419 / 443 | 400 / 448 |
-| Mar 14 2030 | LV | DeLon Huxmont (Fullback, 33) | STL | 2030-R1-NY, 2032-R3-LV | 419 / 400 | 375 / 402 |
-| Mar 21 2030 | DET | P00880 | DC | 2030-R4-DET-comp31 | 22 / 22 | 13 / 22 |
-| Mar 21 2030 | LON | P01135 | LA | 2032-R1-PIT | 177 / 239 | 140 / 175 |
-| Mar 21 2030 | NY | P00618 | MIA | 2031-R2-NY | 123 / 130 | 101 / 109 |
-| Mar 21 2030 | NO | Kerius Shepard (P, 32) | DC | 2031-R1-LA, 2032-R1-HOU, 2030-R3-NO | 393 / 488 | 443 / 474 |
-| Mar 28 2030 | LA | P01767 | HOU | 2032-R1-PIT | 175 / 205 | 140 / 186 |
-| Mar 28 2030 | NSH | DeLon Huxmont (Fullback, 33) | LV | 2030-R1-NSH | 366 / 407 | 352 / 375 |
-| Mar 28 2030 | NO | P01453 | STL | 2032-R1-NO, 2032-R1-LA, 2030-R2-TOR, 2032-R3-HOU | 475 / 550 | 597 / 645 |
-| Apr 25 2030 | DC | — | NY | P01933, 2031-R7-DC | 524 / 0 | 0 / 297 |
-| Apr 25 2030 | ATL | — | NY | P00150 | 53 / 0 | 0 / 60 |
-| Aug 27 2030 | BAY | P02232 | CAR | P01130, 2032-R1-BAY | 383 / 430 | 325 / 390 |
-| Aug 27 2030 | VAN | P01815 | BAL | P02935, 2033-R2-VAN | 146 / 163 | 111 / 119 |
-| Aug 27 2030 | LA | P03988 | KC | P03152, 2033-R1-LA | 203 / 202 | 127 / 239 |
-| Aug 27 2030 | DAL | Toks Caldburn (P, 31) | NY | DaShawn Cranton (NT, 28), 2033-R1-DAL | 172 / 228 | 180 / 272 |
-| Aug 27 2030 | DET | P00898 | MAD | P00817, 2033-R1-DET | 250 / 397 | 181 / 277 |
-| Sep 10 2030 | MUN | Pierce Gladham (Outside, 30) | NY | P03301, 2031-R1-MUN, 2031-R4-MUN | 417 / 398 | 355 / 373 |
-| Sep 10 2030 | DEN | Samuel Fenman (DT, 31) | MIA | P02364, 2033-R1-DEN | 240 / 264 | 199 / 299 |
-| Sep 17 2030 | SEA | P00584 | NO | Treshawn Temson (QB, 29), 2033-R1-SEA, 2031-R2-SEA | 288 / 294 | 269 / 284 |
-| Oct 1 2030 | SEA | P02446 | DC | P03704, 2032-R2-SEA, 2031-R3-LON | 126 / 179 | 135 / 150 |
-| Oct 1 2030 | LON | Jarick Dean (Nickel, 30) | NY | P04029, 2033-R1-LON | 179 / 267 | 172 / 270 |
-| Oct 1 2030 | PHI | P01053 | MAD | P01277, 2033-R2-PHI | 157 / 169 | 111 / 156 |
-| Oct 8 2030 | CHI | Roderick Carrwin (RT, 35) | BAL | P01409, 2031-R1-NSH, 2032-R1-CHI, 2033-R1-CHI | 1095 / 1220 | 939 / 1014 |
-| Oct 8 2030 | LV | P00760 | MAD | Jaylon Cransley (Boundary, 30), 2031-R1-DC, 2033-R2-LV | 516 / 586 | 456 / 489 |
-| Oct 8 2030 | LV | P00787 | NSH | Terion Deansley (QB, 29), 2031-R1-LON, 2033-R1-LV | 705 / 800 | 675 / 713 |
-| Oct 8 2030 | SEA | P01819 | CHI | P02737, 2033-R2-SEA, 2033-R3-SEA | 153 / 335 | 195 / 211 |
-| Oct 8 2030 | KC | P03210 | LA | P04041, 2031-R1-DET, 2031-R3-KC | 414 / 437 | 388 / 409 |
-| Oct 8 2030 | PHI | Terry Wenwell (LT, 29) | CHI | P02054, 2033-R1-PHI | 270 / 339 | 204 / 279 |
-| Oct 8 2030 | BAY | Treron Stockman (Nickel, 30) | KC | P02956, 2033-R1-BAY | 254 / 277 | 204 / 223 |
-| Oct 8 2030 | MEX | Valentin Presings (K, 36) | DAL | P03488, 2031-R1-CLE, 2032-R1-DC | 505 / 466 | 372 / 401 |
-| Oct 15 2030 | NO | P00362 | BAL | P03916, 2033-R1-NO, 2033-R3-NO | 206 / 600 | 269 / 292 |
-| Oct 15 2030 | CAR | P00791 | NSH | P01130, 2032-R1-NSH, 2031-R2-CAR | 537 / 591 | 511 / 572 |
-| Oct 15 2030 | DET | Sergio Greyley (K, 38) | MEX | Herman Wesings (QB, 29) | 102 / 158 | 87 / 145 |
-| Oct 15 2030 | DC | P02192 | MEX | P03704, 2033-R3-DC | 42 / 47 | 30 / 43 |
-| Oct 15 2030 | MIN | P01482 | STL | P02206, 2033-R1-MIN | 249 / 243 | 155 / 242 |
-| Oct 15 2030 | PIT | Valentin Presings (K, 36) | MEX | P03172, 2031-R1-PIT, 2033-R1-PIT | 433 / 414 | 431 / 497 |
-| Oct 15 2030 | MAD | Valentin Presings (K, 36) | PIT | P04732, 2031-R1-DC, 2033-R2-PHI | 415 / 381 | 307 / 326 |
-| Oct 15 2030 | NY | Valentin Presings (K, 36) | MAD | P01160, 2031-R1-NY, 2033-R3-NY | 415 / 398 | 353 / 379 |
-| Oct 15 2030 | DAL | Valentin Presings (K, 36) | NY | P03192, 2031-R1-CLE, 2033-R3-DAL | 266 / 502 | 368 / 392 |
-| Oct 15 2030 | DC | Valentin Presings (K, 36) | DAL | P00697, 2031-R1-CAR, 2032-R1-HOU | 505 / 484 | 372 / 411 |
-| Oct 22 2030 | MAD | P00792 | NSH | P01277, 2031-R1-NY, 2033-R3-NY | 416 / 423 | 433 / 461 |
-| Oct 22 2030 | CIN | P01409 | BAL | P03343, 2033-R1-CIN | 262 / 421 | 204 / 247 |
-| Oct 22 2030 | MAD | P00929 | CLE | P01160, 2031-R1-MAD, 2031-R1-CIN, 2033-R1-MAD | 890 / 1020 | 1158 / 1373 |
-| Oct 22 2030 | ATL | P02709 | CHI | P00679, 2033-R2-ATL | 160 / 197 | 145 / 156 |
-| Oct 22 2030 | MIN | Liam Côté (Gadget, 29) | MAD | P01239, 2032-R1-MIN, 2033-R2-MIN | 346 / 482 | 302 / 364 |
-| Oct 22 2030 | DAL | Valentin Presings (K, 36) | DC | P00697, 2031-R1-CAR, 2032-R1-DC | 408 / 502 | 484 / 505 |
-| Oct 22 2030 | LV | Valentin Presings (K, 36) | DAL | P00165, 2031-R1-LV, 2031-R3-MIA | 469 / 431 | 372 / 400 |
-| Oct 22 2030 | DC | Valentin Presings (K, 36) | LV | P00697, 2031-R1-CAR, 2033-R2-DC | 379 / 484 | 399 / 445 |
-| Oct 29 2030 | NO | Cecil Fener (RT, 34) | CLE | P04776, 2033-R1-SEA, 2032-R2-NO | 247 / 1269 | 570 / 600 |
-| Oct 29 2030 | DC | Quinquan Harton (C, 31) | MEX | P00173, 2032-R2-DC | 174 / 237 | 157 / 194 |
-| Oct 29 2030 | NSH | P01893 | BAY | P03696, 2033-R2-NSH | 109 / 151 | 94 / 110 |
-| Oct 29 2030 | DAL | Valentin Presings (K, 36) | DC | P04756, 2031-R1-LV, 2032-R1-HOU | 401 / 502 | 484 / 499 |
-| Oct 29 2030 | MAD | Mario Willey (QB, 32) | STL | P01239, 2032-R1-MIN, 2032-R1-SEA, 2031-R2-MAD | 649 / 847 | 592 / 628 |
-| Oct 29 2030 | CHI | P02148 | CAR | P02737, 2033-R1-PHI, 2032-R1-DAL, 2031-R2-NSH | 749 / 710 | 598 / 643 |
-| Mar 14 2031 | MIN | — | NY | P01134 | 90 / 0 | 0 / 85 |
-| Mar 14 2031 | STL | — | NY | P01499, 2033-R7-STL | 111 / 0 | 0 / 90 |
-| Mar 14 2031 | DEN | LaMar Bramley (DT, 30) | PIT | 2032-R2-DEN, 2033-R2-DEN, 2033-R3-DEN | 193 / 334 | 233 / 247 |
-| Mar 14 2031 | MEX | Kerius Shepard (P, 32) | NO | 2031-R1-PIT, 2031-R2-MEX | 456 / 477 | 351 / 385 |
-| Mar 21 2031 | HOU | Darvin Wilmont (Two high, 30) | BAL | 2031-R2-HOU | 115 / 268 | 121 / 134 |
-| Mar 21 2031 | LA | Termar Granlow (Two high, 30) | HOU | 2031-R1-DET, 2032-R4-DET | 282 / 416 | 268 / 282 |
-| Mar 21 2031 | PHI | Terion Barkings (Inline, 31) | DC | 2031-R1-PHI | 366 / 359 | 280 / 322 |
-| Mar 28 2031 | DAL | P02378 | MEX | 2033-R2-DAL, 2031-R3-MIA, 2031-R6-DAL | 121 / 206 | 144 / 151 |
-| Apr 4 2031 | TOR | Rhys Hamland (Single high, 30) | BOS | 2031-R1-TOR, 2031-R1-PAR, 2033-R3-TOR | 868 / 884 | 977 / 1036 |
-| Apr 11 2031 | HOU | — | TOR | P00345, 2033-R7-HOU | 44 / 0 | 0 / 34 |
-| Apr 11 2031 | BAY | P01064 | MUN | 2033-R2-NSH | 103 / 186 | 96 / 137 |
-| Apr 25 2031 | CHI | — | TOR | Kequan Merriweather (LT, 31) | 113 / 0 | 0 / 105 |
-| Apr 25 2031 | STL | — | TOR | P02559 | 65 / 0 | 0 / 57 |
-| Apr 25 2031 | CAR | Jaron Claydale (P, 26) | VAN | 2033-R4-CAR | 17 / 23 | 14 / 19 |
-| May 9 2031 | STL | Kerius Shepard (P, 32) | MEX | P04663, 2032-R1-MIN, 2034-R1-STL | 426 / 442 | 389 / 496 |
-| Aug 5 2031 | LON | Jalen Medings (P, 37) | HOU | P04493, 2034-R3-LON | 32 / 34 | 22 / 33 |
-| Aug 19 2031 | BAY | DaVon Pope (DT, 34) | HOU | Wilson Wright (RG, 28), 2034-R1-BAY | 245 / 244 | 159 / 187 |
-| Aug 26 2031 | LON | Truman Belfield (RDE, 28) | MUN | P02514, 2034-R1-LON | 195 / 522 | 287 / 338 |
-| Aug 26 2031 | HOU | P00996 | PAR | P04708, 2034-R2-HOU | 85 / 198 | 103 / 140 |
-| Aug 26 2031 | NSH | Toks Caldburn (P, 31) | DAL | P00780, 2032-R1-NSH, 2034-R2-NSH | 692 / 654 | 561 / 606 |
-| Sep 9 2031 | ATL | P01130 | MUN | P03200, 2034-R6-ATL | 21 / 31 | 18 / 21 |
-| Sep 9 2031 | STL | P01646 | PIT | P04724, 2034-R2-STL | 103 / 149 | 109 / 119 |
-| Sep 9 2031 | HOU | P02244 | DC | P03397, 2034-R1-HOU | 203 / 200 | 140 / 224 |
-| Sep 9 2031 | LV | Toks Caldburn (P, 31) | NSH | Quinmond Adkins (Edge, 29), 2032-R1-MIA, 2032-R1-LV | 681 / 620 | 605 / 679 |
-| Sep 16 2031 | MEX | Toks Caldburn (P, 31) | LV | P04715, 2032-R1-MIN, 2033-R1-PIT | 514 / 654 | 574 / 594 |
-| Sep 23 2031 | LON | P02880 | DAL | Tony Drumstone (LT, 29), 2033-R2-LON, 2034-R2-LON | 157 / 167 | 126 / 154 |
-| Sep 23 2031 | DC | Toks Caldburn (P, 31) | MEX | P03397, 2032-R1-DC, 2032-R1-HOU, 2032-R3-DC | 674 / 671 | 605 / 636 |
-| Sep 30 2031 | DC | Miguel Whitley (Nickel, 27) | TOR | Roman Wynson (P, 28), 2034-R2-DC | 88 / 228 | 121 / 128 |
-| Sep 30 2031 | KC | P00309 | BAY | P05344, 2034-R1-KC | 217 / 381 | 207 / 247 |
-| Sep 30 2031 | LV | P01295 | PAR | P04828, 2034-R7-LV | 8 / 11 | 6 / 8 |
-| Sep 30 2031 | LA | P02319 | DET | P02472, 2034-R1-LA, 2032-R3-LA | 242 / 339 | 276 / 292 |
-| Sep 30 2031 | MEX | Toks Caldburn (P, 31) | DC | P03397, 2032-R1-DC, 2032-R1-HOU, 2034-R2-MEX | 672 / 654 | 671 / 709 |
-| Oct 7 2031 | PHI | DeVonte Welch (DT, 35) | MIN | P00188, 2032-R1-PHI, 2032-R1-MEX, 2034-R1-PHI | 987 / 1157 | 883 / 964 |
-| Oct 7 2031 | MUN | Matt Saxburn (SAM, 30) | PAR | P03200, 2032-R1-MUN, 2033-R1-MUN, 2034-R3-MUN | 785 / 822 | 749 / 794 |
-| Oct 14 2031 | DET | P00117 | MIN | P02472, 2034-R1-DET, 2034-R1-LA | 448 / 706 | 470 / 508 |
-| Oct 14 2031 | CAR | Tristan Hatherberg (DT, 29) | SEA | Winston Hinton (RG, 27), 2032-R1-STL, 2034-R3-CAR | 348 / 344 | 247 / 268 |
-| Oct 14 2031 | CHI | Ray Lindden (RDE, 28) | LV | P04462, 2032-R2-CHI | 150 / 170 | 138 / 146 |
-| Oct 21 2031 | DET | Jasean Preslow (QB, 34) | MIN | P05353, 2032-R2-CAR, 2032-R2-DET, 2034-R3-DET | 305 / 516 | 302 / 320 |
-| Oct 21 2031 | LA | Ryder Wenmont (QB, 36) | NY | P01929, 2032-R2-DAL, 2032-R2-LA, 2034-R2-LA | 337 / 845 | 410 / 455 |
-| Oct 21 2031 | KC | P02361 | PIT | P01420, 2034-R4-KC | 101 / 168 | 118 / 124 |
-| Oct 21 2031 | NO | Valentin Presings (K, 36) | DAL | P02907, 2034-R1-NO, 2033-R2-NO, 2032-R3-NO | 294 / 482 | 276 / 294 |
-| Oct 28 2031 | DET | P00731 | MIN | P00532, 2033-R2-DET, 2034-R2-DET, 2033-R3-DET | 253 / 383 | 255 / 285 |
-| Oct 28 2031 | DEN | P01500 | NO | P02867, 2034-R3-DEN | 41 / 40 | 31 / 39 |
-| Oct 28 2031 | HOU | Arnold Cliffby (LG, 30) | ATL | Kemarcus Hartmont (Outside, 30), 2032-R2-HOU | 150 / 265 | 154 / 189 |
-| Oct 28 2031 | DC | Rex Huxman (P, 32) | DEN | P03397, 2034-R2-MEX | 104 / 103 | 69 / 93 |
-| Mar 14 2032 | BOS | — | NY | P00077 | 62 / 0 | 0 / 100 |
-| Mar 14 2032 | ATL | — | NY | P00663, 2034-R7-ATL | 49 / 0 | 0 / 58 |
-| Mar 14 2032 | NSH | P03454 | LV | 2032-R2-CLE | 141 / 197 | 127 / 151 |
-| Mar 21 2032 | STL | — | NY | P00248, 2034-R7-STL | 189 / 0 | 0 / 140 |
-| Mar 21 2032 | CIN | Neal Key (RG, 30) | LV | 2034-R2-CIN | 108 / 129 | 88 / 105 |
-| Mar 21 2032 | DEN | P01293 | LV | 2032-R6-DEN | 5 / 11 | 7 / 7 |
-| Mar 21 2032 | HOU | Rafael Lefèvre (Nickel, 28) | MIA | 2032-R1-PIT | 285 / 335 | 222 / 320 |
-| Mar 21 2032 | KC | Chance Southcott (RT, 35) | CHI | 2032-R1-KC, 2033-R4-KC | 332 / 742 | 414 / 442 |
-| Mar 28 2032 | STL | — | TOR | P00439, 2032-R7-STL | 102 / 0 | 0 / 58 |
-| Mar 28 2032 | STL | P02755 | CHI | 2033-R1-MIN | 212 / 355 | 205 / 332 |
-| Mar 28 2032 | DAL | Markell Selwick (Sub linebacker, 29) | MAD | 2032-R1-NSH, 2034-R1-DAL, 2034-R1-NO | 652 / 1038 | 699 / 847 |
-| Mar 28 2032 | DEN | Taulia Caldham (LS, 29) | CIN | 2034-R1-DEN | 180 / 295 | 227 / 257 |
-| Apr 4 2032 | CIN | Jayandre Stanwood (C, 29) | LV | 2032-R2-CIN | 147 / 187 | 127 / 151 |
-| Apr 4 2032 | MIA | Grayson Kirkward (RG, 33) | TOR | 2034-R2-MIA | 89 / 146 | 72 / 127 |
-| Apr 11 2032 | MAD | P03236 | KC | 2033-R1-DET | 281 / 291 | 210 / 227 |
-| Apr 11 2032 | NSH | Kevon Wall (MIKE, 28) | LV | 2032-R1-MIA, 2032-R1-LV, 2033-R1-NSH | 997 / 1272 | 982 / 1027 |
-| Apr 18 2032 | PHI | P00248 | NY | 2032-R2-PHI, 2032-R5-PHI | 169 / 236 | 161 / 169 |
-| Apr 18 2032 | CIN | P00638 | ATL | 2032-R1-CIN, 2034-R4-CIN | 402 / 778 | 392 / 417 |
-| Apr 25 2032 | NY | — | NSH | P00077 | 150 / 0 | 0 / 205 |
-| Apr 25 2032 | DC | — | NSH | P02250, 2034-R7-DC | 141 / 0 | 0 / 147 |
-| May 2 2032 | DEN | Marquise Garrden (K, 37) | LV | Randall Whitward (Edge, 27), 2033-R4-DEN | 20 / 36 | 23 / 26 |
-| May 2 2032 | MAD | P00949 | MIA | Bastian Rockcott (OLB, 27), 2033-R6-MAD | 8 / 9 | 7 / 7 |
-| May 2 2032 | DC | Toks Caldburn (P, 31) | MEX | 2033-R1-DC, 2034-R1-DC, 2035-R3-DC | 544 / 671 | 533 / 561 |
-| May 9 2032 | DAL | Jalen Medings (P, 37) | LV | P03414, 2035-R4-DAL | 14 / 30 | 16 / 19 |
-| May 9 2032 | PIT | Terrius Clark (K, 39) | MIA | Reed Normont (Rush specialist, 27), 2035-R4-PIT | 18 / 19 | 15 / 17 |
-| May 9 2032 | MEX | Toks Caldburn (P, 31) | DC | 2033-R1-DC, 2033-R1-MEX, 2033-R3-DC | 662 / 605 | 621 / 654 |
-| Aug 10 2032 | BAY | Feleti Reddale (DT, 29) | LV | P04526, 2034-R1-KC | 250 / 257 | 194 / 248 |
-| Aug 10 2032 | CIN | P01898 | LV | P04601, 2035-R2-CIN | 110 / 113 | 84 / 108 |
-| Aug 24 2032 | STL | Ray Lindden (RDE, 28) | CHI | P05080, 2033-R2-STL | 109 / 247 | 154 / 164 |
-| Aug 24 2032 | MIN | Kenante Blackmore (QB, 38) | NY | P04535, 2035-R1-MIN, 2034-R1-PHI | 476 / 846 | 496 / 532 |
-| Aug 24 2032 | DC | Toks Caldburn (P, 31) | MEX | 2033-R1-DC, 2033-R1-MEX | 605 / 671 | 533 / 611 |
-| Aug 24 2032 | MEX | Toks Caldburn (P, 31) | DC | 2033-R1-DC, 2033-R1-MEX, 2033-R3-MEX | 662 / 605 | 621 / 654 |
-| Aug 31 2032 | MIN | Cyrus Aldberg (DT, 26) | NY | P02963, 2034-R1-DET | 260 / 292 | 203 / 287 |
-| Aug 31 2032 | DAL | Beau Prescombe (LT, 29) | LV | Kade Mayfield (P, 36), 2035-R1-DAL | 189 / 245 | 150 / 256 |
-| Sep 14 2032 | DET | P00594 | STL | P03489, 2035-R2-DET | 139 / 220 | 104 / 116 |
-| Sep 14 2032 | BOS | P00396 | PAR | P05042, 2035-R7-BOS | 7 / 8 | 5 / 6 |
-| Sep 14 2032 | HOU | P03524 | LV | P05953, 2034-R1-BAY | 191 / 207 | 145 / 248 |
-| Sep 14 2032 | CAR | Joseph Bridgeton (RT, 27) | LV | P01753, 2035-R1-CAR | 312 / 440 | 300 / 316 |
-| Sep 14 2032 | PIT | Toks Caldburn (P, 31) | MEX | P01248, 2034-R1-PIT, 2035-R1-PIT, 2033-R2-PHI | 608 / 620 | 533 / 566 |
-| Sep 21 2032 | DC | Kieran Midland (RDE, 29) | TOR | Torrey Marshstone (QB, 30), 2035-R2-DC | 96 / 199 | 98 / 133 |
-| Sep 21 2032 | BAY | Tom Lindcombe (Slot, 30) | CAR | P03410, 2033-R2-BAY | 181 / 265 | 178 / 194 |
-| Sep 21 2032 | NO | Antoine Sandfield (Outside, 28) | KC | P04866, 2035-R1-NO | 234 / 262 | 182 / 230 |
-| Sep 21 2032 | CAR | Ernest Rutburn (DT, 26) | KC | P03025, 2033-R1-PHI | 350 / 352 | 234 / 318 |
-| Sep 28 2032 | HOU | P01053 | SEA | Ansel Coker (Outside, 28), 2033-R2-HOU | 110 / 144 | 98 / 103 |
-| Sep 28 2032 | MIA | Toks Caldburn (P, 31) | PIT | Walker Caldmore (LT, 29), 2033-R1-MIA, 2033-R1-DEN | 621 / 637 | 574 / 674 |
-| Oct 5 2032 | PIT | Jamal Greenbrook (K, 37) | MIA | Walker Caldmore (LT, 29), 2033-R4-PIT | 43 / 52 | 38 / 41 |
-| Oct 5 2032 | ATL | P02555 | TOR | P05234, 2035-R2-ATL | 123 / 139 | 96 / 129 |
-| Oct 5 2032 | DC | Toks Caldburn (P, 31) | MIA | Branson Livingston (NT, 27), 2033-R1-DC, 2033-R1-MEX | 617 / 671 | 590 / 613 |
-| Oct 12 2032 | MIN | Dalton Falstone (RT, 33) | ATL | P04425, 2034-R1-MIN, 2034-R1-LA | 474 / 708 | 520 / 584 |
-| Oct 12 2032 | MIN | P05183 | TOR | Ezra Case (P, 27), 2033-R2-DET | 132 / 235 | 135 / 150 |
-| Oct 12 2032 | VAN | P00961 | MAD | P05980, 2035-R2-VAN | 118 / 129 | 70 / 109 |
-| Oct 19 2032 | NSH | P02334 | ATL | P00777, 2033-R1-LV | 443 / 511 | 404 / 446 |
-| Oct 19 2032 | HOU | LaMond Midridge (MIKE, 29) | MIA | P00320, 2033-R1-HOU | 383 / 574 | 381 / 434 |
-| Oct 26 2032 | BAY | Jasean Gilchrist (Inline, 28) | ATL | Arthur Skinner (QB, 31), 2035-R1-BAY, 2035-R3-BAY | 345 / 418 | 359 / 380 |
-| Oct 26 2032 | NO | P02244 | HOU | P01810, 2034-R2-NO, 2033-R4-NO | 167 / 188 | 142 / 152 |
-| Nov 2 2032 | ATL | P02322 | CIN | Arthur Skinner (QB, 31), 2035-R5-ATL | 53 / 87 | 57 / 61 |
-| Nov 2 2032 | MUN | P02268 | TOR | P03478, 2035-R3-MUN | 84 / 109 | 74 / 79 |
-| Nov 2 2032 | STL | P00534 | DC | Keith Weswell (MIKE, 27), 2033-R6-STL | 11 / 12 | 10 / 11 |
-| Nov 2 2032 | LA | Marron Iwuchukwu (RDE, 30) | CAR | Brayden Ralell (Outside, 29), 2033-R2-LA | 112 / 168 | 108 / 147 |
-| Nov 2 2032 | NSH | Tim Ramson (RT, 33) | TOR | Wilson Stephens (MIKE, 27), 2034-R1-NSH, 2034-R3-NSH | 293 / 944 | 345 / 365 |
-| Mar 14 2033 | MAD | — | PHI | P03339 | 38 / 0 | 0 / 57 |
-| Mar 14 2033 | DEN | — | NY | P01905, 2035-R7-DEN | 15 / 0 | 0 / 20 |
-| Mar 14 2033 | SEA | Kieran Midland (RDE, 29) | DC | 2033-R2-HOU | 135 / 132 | 112 / 124 |
-| Mar 14 2033 | CAR | Jakob Brookstone (Outside, 28) | NY | 2033-R2-CAR | 140 / 188 | 121 / 150 |
-| Mar 21 2033 | LV | — | NY | Clifford Winwin (SAM, 30) | 82 / 0 | 0 / 88 |
-| Mar 21 2033 | MEX | — | NY | Jack Huxson (Box, 29) | 47 / 0 | 0 / 51 |
-| Mar 21 2033 | LON | Brett Farnstone (DT, 27) | CHI | 2035-R1-LON, 2035-R3-LON | 208 / 496 | 333 / 368 |
-| Mar 28 2033 | BAY | — | NY | P01183 | 90 / 0 | 0 / 100 |
-| Mar 28 2033 | MUN | Tyrell Dunleavy (LDE, 29) | KC | 2033-R2-NSH | 117 / 179 | 106 / 121 |
-| Mar 28 2033 | BAY | Akeem Rodgers (C, 26) | MIN | 2035-R2-BAY | 103 / 135 | 94 / 101 |
-| Mar 28 2033 | VAN | Moritz Brandt (QB, 34) | HOU | 2033-R1-VAN, 2035-R3-VAN | 365 / 352 | 292 / 318 |
-| Mar 28 2033 | NSH | Marante Hollmont (P, 30) | STL | 2035-R3-NSH | 42 / 47 | 32 / 34 |
-| Apr 4 2033 | CAR | Lee Midwell (NT, 28) | KC | 2033-R2-LA | 140 / 158 | 105 / 121 |
-| Apr 4 2033 | SEA | P03155 | NY | 2033-R3-SEA-comp12 | 57 / 76 | 56 / 63 |
-| Apr 4 2033 | BAY | P01804 | NO | 2034-R2-BAY, 2034-R3-BAY | 163 / 189 | 138 / 145 |
-| Apr 4 2033 | HOU | Willie Fonoti (Outside, 31) | CIN | 2035-R1-HOU | 186 / 265 | 190 / 211 |
-| Apr 4 2033 | NY | Kelechi Talton (Outside, 31) | CLE | 2033-R1-NY, 2033-R1-LON, 2035-R1-NY | 1048 / 2220 | 1385 / 1484 |
-| Apr 11 2033 | STL | Brett Farnstone (DT, 27) | LON | 2033-R1-STL, 2035-R1-STL | 484 / 502 | 351 / 452 |
-| Apr 11 2033 | NO | Taulia Caldham (LS, 29) | DEN | 2034-R2-BAY, 2035-R4-NO | 118 / 318 | 192 / 208 |
-| Apr 18 2033 | DAL | Jerome Bridgewood (Edge, 27) | ATL | 2033-R2-LON, 2033-R2-NO, 2034-R4-DAL | 235 / 338 | 240 / 258 |
-| Apr 18 2033 | NSH | Ollie Pennington (Slot, 26) | VAN | 2035-R1-NSH | 239 / 287 | 175 / 236 |
-| Apr 18 2033 | SEA | Deante Goldhurst (OLB, 27) | PAR | 2035-R1-SEA | 238 / 293 | 186 / 304 |
-| Apr 25 2033 | NY | — | NSH | P00309 | 42 / 0 | 0 / 74 |
-| Apr 25 2033 | ATL | — | PIT | P00640 | 137 / 0 | 0 / 125 |
-| May 2 2033 | HOU | Drake Higher (Nickel, 29) | NY | P05094, 2036-R1-HOU, 2036-R3-HOU | 219 / 456 | 301 / 316 |
-| May 2 2033 | DC | Taulia Caldham (LS, 29) | NO | Joseph Leaburn (SAM, 24), 2034-R1-HOU, 2034-R5-DC | 291 / 310 | 259 / 274 |
-| Aug 9 2033 | NSH | P02099 | PIT | P05569, 2036-R2-NSH | 102 / 136 | 77 / 99 |
-| Aug 9 2033 | BAY | Hugo Pitts (NT, 32) | KC | Ira Dorwell (LG, 27), 2036-R2-BAY | 103 / 132 | 75 / 90 |
-| Aug 16 2033 | MIN | Quinrick Penley (K, 41) | STL | Tyeon Ralridge (Sub linebacker, 26), 2036-R3-MIN | 43 / 42 | 32 / 35 |
-| Aug 30 2033 | NSH | Al Atherstone (C, 33) | SEA | P02508 | 144 / 185 | 112 / 133 |
-| Aug 30 2033 | ATL | Willie Fonoti (Outside, 31) | HOU | P02376, 2036-R1-ATL | 277 / 279 | 217 / 258 |
-| Aug 30 2033 | CAR | Rashawn Crossridge (RT, 32) | SEA | P04872, 2034-R1-CAR, 2036-R1-CAR, 2034-R2-CAR | 710 / 832 | 643 / 693 |
-| Sep 13 2033 | DAL | P01622 | LV | P03894, 2034-R3-DAL | 90 / 153 | 80 / 97 |
-| Sep 13 2033 | SEA | P02752 | BAL | P04973, 2036-R2-SEA | 141 / 192 | 127 / 166 |
-| Sep 20 2033 | DEN | Derrell Manshurst (NT, 30) | BAY | P00071 | 34 / 61 | 58 / 65 |
-| Sep 20 2033 | NO | Kenonte Kelman (Nickel, 29) | VAN | Cesar Granell (WILL, 28), 2036-R3-NO | 74 / 111 | 69 / 75 |
-| Sep 20 2033 | KC | Toks Caldburn (P, 31) | DC | Brennan Whitcott (Slot, 30), 2035-R1-KC, 2036-R1-KC | 547 / 568 | 516 / 547 |
-| Sep 27 2033 | SEA | Raekwon Knighter (RDE, 25) | LON | Jayvaun Dorsett (LT, 28), 2034-R2-CAR | 151 / 153 | 116 / 124 |
-| Sep 27 2033 | SEA | P01747 | HOU | P02100, 2034-R1-CAR, 2035-R2-SEA | 534 / 514 | 428 / 464 |
-| Sep 27 2033 | TOR | P01126 | CHI | Marmarcus Highcombe (NT, 27), 2034-R1-TOR, 2034-R1-NSH, 2036-R1-TOR | 1019 / 931 | 1062 / 1157 |
-| Oct 4 2033 | MEX | Shanmari Ellison (DT, 27) | KC | Obi Brandale (Outside, 31), 2036-R4-MEX | 91 / 101 | 69 / 76 |
-| Oct 4 2033 | CIN | P02250 | LA | Norman Dunford (NT, 28), 2034-R1-CIN | 315 / 311 | 199 / 258 |
-| Oct 4 2033 | SEA | P02652 | NSH | Carter Easley (Outside, 25), 2034-R3-CAR | 60 / 79 | 59 / 65 |
-| Oct 4 2033 | HOU | Xzavier Ridgefield (LT, 27) | CAR | P02100, 2036-R2-HOU | 233 / 301 | 194 / 241 |
-| Oct 4 2033 | NY | P01126 | TOR | Quinante Hartman (QB, 28), 2034-R1-NY, 2034-R1-PHI, 2034-R1-DET | 1021 / 1220 | 1007 / 1065 |
-| Oct 11 2033 | SEA | Treron Stockman (Nickel, 30) | BAY | P05724, 2034-R1-SEA, 2034-R2-SEA | 442 / 462 | 407 / 479 |
-| Oct 11 2033 | MAD | Deacon Eastby (Edge, 32) | BOS | P05865, 2034-R1-MAD, 2034-R1-DAL, 2034-R1-NO | 930 / 1618 | 1204 / 1276 |
-| Oct 11 2033 | SEA | Shanvon Southland (Edge, 33) | DEN | P02508, 2036-R1-CAR, 2036-R1-SEA, 2036-R3-SEA | 642 / 865 | 843 / 912 |
-| Oct 11 2033 | HOU | Ed Blackward (LDE, 29) | TOR | Khalil Foxwin (P, 27), 2034-R1-CAR, 2036-R1-ATL, 2035-R2-HOU | 516 / 968 | 704 / 788 |
-| Oct 11 2033 | DET | P00929 | MAD | Charles Warmore (MIKE, 26), 2036-R2-DET | 93 / 200 | 80 / 106 |
-| Oct 11 2033 | MEX | P03221 | ATL | Evan Ridgeer (QB, 32), 2034-R4-MEX | 90 / 116 | 81 / 85 |
-| Oct 11 2033 | CHI | P01677 | NY | P06529, 2036-R2-CHI | 138 / 169 | 103 / 120 |
-| Oct 18 2033 | MAD | Percy Blackcott (Outside, 30) | BOS | Charles Warmore (MIKE, 26), 2035-R1-MAD, 2036-R1-MAD, 2036-R2-MAD | 595 / 943 | 780 / 850 |
-| Oct 18 2033 | DAL | P00553 | BAY | P05916, 2036-R1-DAL, 2034-R2-NSH, 2036-R3-DAL | 332 / 891 | 395 / 432 |
-| Oct 18 2033 | NY | Salvador Stonemont (C, 35) | TOR | P00059, 2036-R1-NY, 2034-R2-NY | 460 / 806 | 460 / 492 |
-| Oct 18 2033 | BAL | Rory McGrath (C, 32) | NY | P01647, 2035-R1-BAL | 310 / 330 | 180 / 267 |
-| Oct 18 2033 | ATL | Rodney Ralland (MIKE, 27) | MAD | P03395, 2034-R1-ATL, 2034-R1-MIN, 2034-R1-LA | 837 / 1199 | 896 / 941 |
-| Oct 18 2033 | PHI | Brody Fenburn (RT, 34) | TOR | LaMarcus Redton (NT, 26), 2035-R1-PHI | 266 / 377 | 173 / 297 |
-| Oct 25 2033 | NSH | Lefiti Woodlow (Slot, 31) | TOR | Carter Easley (Outside, 25), 2036-R1-NSH | 242 / 430 | 254 / 303 |
-| Oct 25 2033 | DAL | Kerell Lockwood (Boundary, 32) | BAY | P05069, 2034-R2-LON, 2034-R2-DAL, 2036-R2-DAL | 319 / 537 | 366 / 398 |
-| Oct 25 2033 | PAR | Toks Dorward (Gadget, 27) | CHI | P05864, 2034-R1-PAR, 2036-R5-PAR | 370 / 539 | 412 / 434 |
-| Oct 25 2033 | VAN | Deante Goldhurst (OLB, 27) | SEA | P05408, 2034-R1-VAN | 303 / 355 | 241 / 309 |
-| Oct 25 2033 | MIN | Toks Caldburn (P, 31) | KC | Damarion Westby (Goal-line back, 28), 2036-R1-MIN, 2034-R2-DET, 2034-R2-MIN | 526 / 585 | 421 / 468 |
-| Oct 25 2033 | NY | Kenrius Wenby (LT, 32) | MIA | P01647, 2036-R1-HOU, 2034-R2-LA | 421 / 427 | 307 / 337 |
-| Nov 1 2033 | CIN | Daonte Gill (OLB, 31) | BOS | Tama Hamham (Edge, 29), 2034-R1-DEN, 2036-R1-CIN | 519 / 1234 | 745 / 792 |
-| Nov 1 2033 | SEA | Tom Lindcombe (Slot, 30) | BAY | Saul Pickson (Edge, 26), 2034-R1-VAN, 2036-R4-SEA | 325 / 297 | 335 / 358 |
-| Nov 1 2033 | BAL | P00215 | BOS | P06009, 2036-R2-BAL | 138 / 278 | 133 / 152 |
-| Nov 1 2033 | STL | P00988 | PAR | Marshawn Ridgewood (Inline, 26), 2036-R2-STL | 86 / 344 | 116 / 132 |
-| Nov 1 2033 | BAY | Antwan Athermore (Boundary, 32) | BOS | P05724, 2034-R2-NSH | 141 / 411 | 156 / 180 |
-| Mar 14 2034 | PAR | — | NY | LaMari Kirkcombe (LG, 32), 2036-R7-PAR | 84 / 0 | 0 / 118 |
-| Mar 14 2034 | LV | — | TOR | P01591 | 28 / 0 | 0 / 33 |
-| Mar 14 2034 | MEX | LaMari Kirkcombe (LG, 32) | NY | 2036-R1-MEX | 212 / 227 | 132 / 268 |
-| Mar 14 2034 | ATL | Rob Warman (HB, 29) | NY | 2035-R1-ATL, 2034-R2-ATL | 344 / 588 | 379 / 442 |
-| Mar 14 2034 | MIN | Kenmond Clarke (QB, 33) | VAN | 2035-R2-MIN, 2035-R2-BAY, 2035-R3-MIN | 259 / 405 | 239 / 268 |
-| Mar 14 2034 | MEX | Toks Caldburn (P, 31) | MIN | 2034-R1-DC, 2035-R1-PIT | 552 / 592 | 514 / 602 |
-| Mar 21 2034 | DAL | — | NY | P01499 | 96 / 0 | 0 / 82 |
-| Mar 21 2034 | HOU | — | TOR | Terrence Lindsey (RDE, 30) | 2161 / 0 | 0 / 2290 |
-| Mar 21 2034 | CHI | Quinn Wynham (C, 28) | BAL | 2035-R2-CHI | 146 / 141 | 87 / 118 |
-| Mar 21 2034 | PHI | P04025 | KC | 2036-R1-PHI | 268 / 266 | 197 / 239 |
-| Mar 21 2034 | LV | P01096 | TOR | 2034-R2-CIN | 144 / 140 | 100 / 130 |
-| Mar 21 2034 | MUN | Keandre Saxwin (DT, 26) | NY | 2036-R2-MUN | 79 / 153 | 91 / 113 |
-| Mar 28 2034 | DET | Jerome Sumsley (RT, 27) | KC | 2036-R1-DET | 211 / 277 | 166 / 239 |
-| Mar 28 2034 | LON | LaJuan Woodley (LDE, 27) | ATL | 2034-R2-CAR | 110 / 151 | 96 / 120 |
-| Mar 28 2034 | PIT | P03221 | MEX | 2034-R2-PIT | 140 / 145 | 112 / 131 |
-| Mar 28 2034 | CIN | DaShawn Darland (RT, 29) | CAR | 2035-R1-CIN | 217 / 270 | 166 / 252 |
-| Apr 4 2034 | MIA | Termond Stockings (DT, 29) | HOU | 2036-R2-MIA | 89 / 100 | 70 / 78 |
-| Apr 4 2034 | MEX | Tobias Stoneell (OLB, 28) | VAN | 2035-R1-MEX | 226 / 264 | 194 / 241 |
-| Apr 4 2034 | TOR | DaShawn Darland (RT, 29) | CIN | 2036-R1-NY | 227 / 228 | 186 / 211 |
-| Apr 11 2034 | LA | Etienne Mensah-Boateng (Outside, 27) | MEX | 2035-R1-LA | 179 / 240 | 212 / 226 |
-| Apr 11 2034 | MIA | Nelson Radby (QB, 28) | PHI | 2034-R1-MIA, 2035-R1-MIA, 2035-R2-MIA | 645 / 1192 | 747 / 801 |
-| Apr 11 2034 | DAL | Weston Kirkden (Two high, 30) | BAL | 2035-R2-DAL, 2035-R3-DAL | 117 / 311 | 154 / 168 |
-| Apr 11 2034 | DET | Quinmarcus Burwick (QB, 27) | PAR | 2035-R1-DET, 2036-R3-DET | 264 / 569 | 351 / 376 |
-| Apr 18 2034 | PHI | — | TOR | Jay Camland (Outside, 28), 2036-R7-PHI | 50 / 0 | 0 / 37 |
-| Apr 18 2034 | DAL | — | TOR | Tyandre Hartworth (Slot, 33) | 613 / 0 | 0 / 509 |
-| Apr 25 2034 | PIT | — | NSH | Quinmond Adkins (Edge, 29) | 30 / 0 | 0 / 44 |
-| Apr 25 2034 | MAD | — | NSH | Jaylon Cransley (Boundary, 30), 2036-R7-MAD | 60 / 0 | 0 / 58 |
-| Apr 25 2034 | CAR | DeRius Mansson (Fullback, 28) | KC | 2035-R1-CIN, 2035-R2-CAR, 2036-R2-CAR, 2035-R4-CAR | 470 / 475 | 468 / 492 |
-| May 2 2034 | LON | Marshall Kelsley (DT, 30) | LV | P05559, 2035-R1-STL, 2037-R2-LON | 314 / 571 | 360 / 432 |
-| May 2 2034 | KC | Toks Caldburn (P, 31) | MEX | Daquan Foxwick (QB, 24), 2035-R1-CIN, 2036-R1-PHI | 562 / 574 | 483 / 511 |
-| May 9 2034 | KC | Andy Crawton (K, 27) | MEX | Aisea Chesterby (RT, 26), 2036-R1-DET | 246 / 236 | 213 / 228 |
-| Aug 22 2034 | NSH | Alessandro Wong (DT, 31) | DC | Tyler Wensley (Inline, 25), 2035-R2-NSH | 141 / 228 | 132 / 140 |
-| Aug 22 2034 | NO | Easton Evermont (P, 36) | SEA | Jaime Kingswick (P, 29), 2037-R1-NO | 251 / 246 | 220 / 239 |
-| Aug 29 2034 | PAR | Marante Hollmont (P, 30) | STL | P00071 | 30 / 57 | 55 / 65 |
-| Aug 29 2034 | NO | Kenmar Kingsland (LDE, 24) | BAY | P05431, 2036-R1-NO, 2035-R2-NO, 2037-R3-NO | 454 / 533 | 422 / 450 |
-| Aug 29 2034 | BAL | P01096 | LV | Jaymond Midby (Inline, 29), 2037-R2-BAL | 128 / 134 | 90 / 129 |
-| Aug 29 2034 | NY | Barrett Midmore (Edge, 32) | CLE | Malachi Silverburn (Third-down back, 29), 2035-R1-BAL, 2035-R1-ATL, 2037-R1-NY | 986 / 2230 | 1281 / 1392 |
-| Aug 29 2034 | CHI | Lachlan Birchberg (RG, 31) | PAR | Emery Saxwin (MIKE, 31), 2037-R1-CHI | 378 / 497 | 303 / 349 |
-| Sep 12 2034 | NY | Darvin Osborne (MIKE, 28) | ATL | P01905, 2035-R1-MIN | 347 / 343 | 247 / 281 |
-| Sep 12 2034 | CAR | Akeem Rutlow (Edge, 34) | VAN | P06147, 2037-R2-CAR | 106 / 102 | 66 / 108 |
-| Sep 12 2034 | MUN | P01022 | LV | Alex Kingscombe (Inline, 29), 2037-R2-MUN | 111 / 203 | 115 / 135 |
-| Sep 12 2034 | LON | Termond Lamwood (LDE, 26) | BAL | Uriah Stoneden (Fullback, 25), 2037-R1-LON | 179 / 359 | 204 / 260 |
-| Sep 12 2034 | SEA | Andy Crawton (K, 27) | KC | Jayshawn Oaklow (Outside, 28), 2037-R1-NO, 2037-R3-SEA | 311 / 327 | 282 / 310 |
-| Sep 12 2034 | STL | Andy Crawton (K, 27) | SEA | Raphael Valdez (Inline, 29), 2036-R1-STL, 2037-R2-STL | 303 / 355 | 303 / 360 |
-| Sep 12 2034 | MEX | P01126 | NY | LaRick Clayberg (Single high, 25), 2035-R1-CIN, 2035-R1-LA, 2035-R2-MEX | 695 / 1092 | 766 / 832 |
-| Sep 19 2034 | ATL | Devin Holwick (Slot, 30) | TOR | P01905, 2037-R1-ATL | 218 / 216 | 147 / 236 |
-| Sep 19 2034 | NSH | DeRius Birchings (C, 32) | CIN | P04977, 2037-R1-NSH | 256 / 284 | 209 / 226 |
-| Sep 19 2034 | SEA | Nathan Gladhurst (LS, 35) | STL | Raphael Valdez (Inline, 29), 2035-R5-SEA | 28 / 30 | 25 / 28 |
-| Sep 19 2034 | HOU | Darrick Medson (WILL, 29) | KC | P04553, 2037-R1-HOU | 186 / 298 | 214 / 240 |
-| Sep 19 2034 | VAN | Luke Blackcott (QB, 26) | BAL | P06147, 2035-R1-NSH, 2035-R1-MEX, 2037-R2-CAR | 706 / 1179 | 687 / 733 |
-| Sep 19 2034 | PAR | Ryan Goldton (C, 31) | BAL | Emery Saxwin (MIKE, 31), 2035-R1-PAR | 408 / 488 | 345 / 357 |
-| Sep 26 2034 | PAR | Marmar Garrer (Nickel, 26) | CLE | Grady Rockby (WILL, 26), 2037-R3-PAR | 98 / 113 | 74 / 106 |
-| Sep 26 2034 | NO | P03113 | NSH | Shanron Wadings (Fullback, 28), 2036-R2-NO, 2037-R4-NO | 133 / 164 | 119 / 129 |
-| Sep 26 2034 | MAD | Kameron Bradley (K, 26) | CLE | Rodell Pemhurst (LG, 29) | 31 / 37 | 19 / 34 |
-| Oct 3 2034 | TOR | Jacoby Talward (Outside, 26) | KC | Mack Saxland (C, 25), 2035-R1-PHI | 301 / 323 | 244 / 321 |
-| Oct 3 2034 | LA | Tervin Fenford (DT, 29) | NSH | P04206, 2037-R2-LA | 75 / 83 | 59 / 102 |
-| Oct 3 2034 | LA | Easton Evermont (P, 36) | NO | P05672, 2036-R1-LA, 2036-R3-LA | 238 / 370 | 303 / 319 |
-| Oct 10 2034 | MUN | Malakai Wyncombe (NT, 28) | ATL | P05750, 2035-R1-MUN, 2036-R1-MUN, 2037-R1-MUN | 641 / 780 | 667 / 715 |
-| Oct 10 2034 | ATL | Derrell Manshurst (NT, 30) | MUN | P04363, 2037-R2-ATL | 110 / 116 | 85 / 99 |
-| Oct 10 2034 | CAR | Keshawn Highmont (Outside, 26) | VAN | DeRon Fairell (Edge, 31), 2036-R2-HOU | 167 / 251 | 174 / 187 |
-| Oct 10 2034 | LON | Anson Mata (SAM, 28) | ATL | P04294, 2036-R1-LON | 203 / 248 | 163 / 240 |
-| Oct 10 2034 | HOU | P03155 | ATL | P05064, 2037-R3-HOU | 41 / 81 | 42 / 46 |
-| Oct 10 2034 | MAD | Toks Caldburn (P, 31) | KC | Octavio Halard (RT, 25), 2037-R1-MAD, 2035-R2-MAD, 2035-R6-MAD | 396 / 501 | 374 / 393 |
-| Oct 10 2034 | SEA | Toks Caldburn (P, 31) | MAD | P05667, 2036-R1-STL, 2037-R1-SEA | 484 / 537 | 371 / 500 |
-| Oct 17 2034 | BAY | DaRell Stockford (LT, 30) | NSH | Terion Gladwell (LS, 28), 2036-R1-DAL, 2036-R1-NO, 2036-R1-BAY | 783 / 858 | 745 / 768 |
-| Oct 17 2034 | DET | Jayandre Stanwood (C, 29) | CIN | P01037, 2035-R3-DET | 136 / 279 | 181 / 191 |
-| Oct 17 2034 | BAL | P03700 | DC | Uriah Stoneden (Fullback, 25), 2035-R3-BAL | 59 / 80 | 49 / 61 |
-| Oct 17 2034 | BAY | Toks Caldburn (P, 31) | SEA | Raul Saxfield (C, 26), 2037-R1-BAY, 2035-R2-NO, 2037-R3-NO | 447 / 537 | 398 / 436 |
-| Oct 17 2034 | MAD | Toks Caldburn (P, 31) | BAY | Dennis Fairland (Flex, 25), 2036-R1-STL, 2037-R1-SEA, 2036-R5-MAD | 517 / 501 | 497 / 522 |
-| Oct 17 2034 | LA | Toks Caldburn (P, 31) | MAD | Raandre Midson (Boundary, 26), 2037-R1-LA, 2035-R2-LA, 2036-R2-LA | 399 / 592 | 464 / 530 |
-| Oct 24 2034 | CIN | Tim Ramson (RT, 33) | NSH | P02605, 2035-R1-HOU, 2036-R1-NY, 2037-R1-NSH | 720 / 1054 | 713 / 818 |
-| Oct 24 2034 | MAD | P02709 | PHI | P05870, 2037-R1-LA | 254 / 263 | 185 / 275 |
-| Oct 24 2034 | SEA | P01569 | STL | Raul Saxfield (C, 26) | 21 / 27 | 20 / 23 |
-| Oct 24 2034 | VAN | Jacoby Talward (Outside, 26) | TOR | Terry Ramsey (NT, 27), 2036-R1-VAN | 255 / 305 | 238 / 257 |
-| Oct 24 2034 | KC | P01537 | CIN | Jayshawn Oaklow (Outside, 28), 2035-R2-CAR | 171 / 204 | 160 / 169 |
-| Oct 31 2034 | DET | Uriah Coleman (Edge, 28) | CIN | Demarcus Knightwin (RT, 27), 2037-R1-DET | 223 / 243 | 158 / 222 |
-| Mar 14 2035 | MAD | — | NY | P01052 | 237 / 0 | 0 / 253 |
-| Mar 14 2035 | KC | — | NY | Brooks Southford (RT, 33) | 346 / 0 | 0 / 288 |
-| Mar 14 2035 | SEA | Laquan Highmont (Outside, 27) | CAR | 2035-R2-NO | 155 / 149 | 118 / 137 |
-| Mar 14 2035 | PIT | LaJuan Woodley (LDE, 27) | LON | 2035-R2-PIT | 134 / 156 | 103 / 110 |
-| Mar 14 2035 | MIN | Turner Knightby (Gadget, 24) | MEX | 2035-R1-PIT | 335 / 491 | 219 / 326 |
-| Mar 14 2035 | BAL | Jayquan Everburn (QB, 30) | PHI | 2035-R1-NSH, 2035-R1-PAR, 2035-R1-MEX, 2036-R1-BAL | 1346 / 1407 | 1379 / 1466 |
-| Mar 14 2035 | NY | Elliott Wessley (LG, 25) | PAR | 2035-R1-CIN, 2035-R1-LA, 2036-R1-MEX, 2037-R3-NY | 1124 / 1424 | 1134 / 1202 |
-| Mar 21 2035 | LV | — | NY | Tuli Wilfield (MIKE, 28), 2037-R7-LV | 140 / 0 | 0 / 98 |
-| Mar 21 2035 | CHI | Duane Caldfield (Outside, 26) | CLE | 2037-R2-CHI | 131 / 148 | 107 / 113 |
-| Mar 21 2035 | TOR | Montrell Redwell (SAM, 30) | KC | 2036-R2-TOR | 104 / 128 | 100 / 113 |
-| Mar 21 2035 | BAY | Tuli Wilfield (MIKE, 28) | NY | 2037-R2-BAY | 103 / 144 | 95 / 113 |
-| Mar 21 2035 | VAN | Raymond Little (Boundary, 27) | BOS | 2035-R1-VAN, 2037-R1-VAN, 2035-R2-MIN, 2035-R3-MIN | 746 / 1409 | 1047 / 1113 |
-| Mar 28 2035 | MIN | Aaron Darford (Outside, 31) | STL | 2037-R1-MIN, 2037-R2-MIN | 340 / 324 | 239 / 271 |
-| Mar 28 2035 | CIN | Stanley Bridgebrook (Outside, 24) | MEX | 2037-R1-DET | 211 / 287 | 186 / 212 |
-| Apr 4 2035 | NO | P01357 | TOR | 2037-R2-NO | 105 / 116 | 79 / 96 |
-| Apr 4 2035 | PHI | DaRick Stanings (Two high, 25) | BOS | 2035-R1-MIA, 2035-R1-NSH, 2035-R1-PAR | 1170 / 1839 | 1367 / 1461 |
-| Apr 11 2035 | HOU | Robert Cranham (NT, 29) | LA | 2037-R2-HOU | 81 / 90 | 67 / 74 |
-| Apr 11 2035 | MUN | Marlen Ellson (QB, 26) | PAR | 2035-R2-MUN, 2037-R2-ATL, 2037-R6-MUN | 199 / 597 | 283 / 298 |
-| Apr 11 2035 | SEA | Jose Hazelham (Nickel, 26) | CLE | 2037-R2-STL | 116 / 121 | 97 / 113 |
-| Apr 18 2035 | LV | Archer Hollson (RDE, 27) | CLE | 2037-R2-BAL | 105 / 146 | 95 / 113 |
-| Apr 18 2035 | SEA | P02830 | MAD | 2035-R3-SEA | 66 / 69 | 55 / 60 |
-| Apr 25 2035 | CHI | — | LON | Roderick Carrwin (RT, 35) | 71 / 0 | 0 / 156 |
-| Apr 25 2035 | STL | — | NSH | Malakai Fonoti (Nickel, 26), 2037-R7-STL | 38 / 0 | 0 / 38 |
-| Apr 25 2035 | MIA | Jerome Sumsley (RT, 27) | DET | 2037-R1-MIA | 212 / 240 | 167 / 275 |
-| Apr 25 2035 | MEX | Tevita Ngata (QB, 25) | MAD | 2036-R1-PHI, 2036-R1-DET, 2036-R3-MEX | 528 / 836 | 562 / 592 |
-| May 2 2035 | ATL | Toks Caldburn (P, 31) | LA | P04484, 2036-R1-LON, 2036-R3-ATL | 369 / 427 | 301 / 316 |
-| May 9 2035 | MUN | Emmett Atherell (Single high, 33) | PHI | Quinarius Warcott (Outside, 24), 2038-R1-MUN | 188 / 387 | 211 / 269 |
-| May 9 2035 | DAL | DeRius Mansson (Fullback, 28) | CAR | LaVon Sandoval (LDE, 24), 2037-R1-DAL, 2038-R1-DAL, 2038-R3-DAL | 419 / 602 | 487 / 521 |
-| Aug 7 2035 | ATL | Taulia Caldham (LS, 29) | DC | Glenn Roberts (WILL, 25), 2036-R1-MUN | 315 / 349 | 282 / 365 |
-| Aug 14 2035 | KC | Taulia Caldham (LS, 29) | ATL | P06225, 2036-R1-MIN, 2038-R1-KC | 605 / 555 | 440 / 527 |
-| Aug 14 2035 | ATL | Tervin Briggs (MIKE, 28) | BOS | P06225, 2036-R1-MIN, 2037-R1-MUN, 2038-R3-ATL | 594 / 1132 | 859 / 918 |
-| Aug 28 2035 | TOR | Joseph Bridgeton (RT, 27) | CAR | P01672, 2037-R2-TOR | 168 / 292 | 199 / 220 |
-| Aug 28 2035 | STL | Chance Southcott (RT, 35) | CAR | Preston Granberg (Gadget, 27), 2036-R3-MIN | 84 / 133 | 74 / 82 |
-| Aug 28 2035 | CIN | Jarvis Cole (RT, 30) | LON | P02397, 2037-R1-CIN, 2038-R1-CIN | 768 / 791 | 614 / 676 |
-| Sep 11 2035 | STL | P02559 | DET | DeRell Faldale (Boundary, 26), 2037-R3-STL | 78 / 138 | 84 / 91 |
-| Sep 11 2035 | CIN | Clinton Hardin (LT, 27) | STL | Monroe Stanell (Rush specialist, 25), 2036-R2-CIN, 2036-R6-CIN | 157 / 205 | 133 / 140 |
-| Sep 11 2035 | MIN | Andy Leaward (Outside, 23) | CHI | Alofa Patton (Single high, 28), 2036-R2-MIN | 165 / 235 | 154 / 198 |
-| Sep 11 2035 | KC | Marmond Whitcott (LG, 24) | LV | Jamie Coker (Outside, 25), 2037-R3-KC | 110 / 157 | 104 / 112 |
-| Sep 11 2035 | STL | Rashawn Crossridge (RT, 32) | CAR | Monroe Stanell (Rush specialist, 25), 2037-R1-MIN, 2037-R1-STL, 2038-R2-STL | 535 / 774 | 563 / 615 |
-| Sep 18 2035 | CIN | P03454 | VAN | Jared Evans (C, 25), 2037-R2-CIN, 2038-R4-CIN | 120 / 219 | 127 / 134 |
-| Sep 25 2035 | PAR | Marron Iwuchukwu (RDE, 30) | LA | P01022 | 78 / 119 | 121 / 136 |
-| Sep 25 2035 | NO | Carlton Standale (LT, 32) | DET | P02304, 2036-R1-LA, 2038-R4-NO | 458 / 625 | 476 / 500 |
-| Oct 2 2035 | LA | Taulia Caldham (LS, 29) | KC | Keneon Rockland (OLB, 29), 2036-R1-LON, 2038-R1-LA | 469 / 570 | 514 / 624 |
-| Oct 9 2035 | LON | Keneon Jordan (RG, 26) | LV | Quinron Woodcombe (DT, 33), 2037-R1-CIN, 2038-R1-LON, 2036-R2-LON | 708 / 917 | 785 / 838 |
-| Oct 9 2035 | PHI | Aaron Cranard (QB, 31) | DEN | Jared Hollby (QB, 26), 2036-R1-BAL, 2038-R1-PHI | 666 / 815 | 728 / 890 |
-| Oct 9 2035 | NY | Rafe Aldwick (DT, 27) | PAR | P07019, 2038-R1-NY, 2036-R2-NY, 2036-R2-MUN | 598 / 922 | 598 / 644 |
-| Oct 9 2035 | TOR | Jamal Durham (RDE, 30) | KC | Tuli Stanridge (Single high, 24), 2036-R1-ATL, 2036-R1-NSH, 2036-R1-VAN | 1022 / 1561 | 1021 / 1089 |
-| Oct 9 2035 | HOU | LaJuan Woodley (LDE, 27) | PIT | Quincy Estrada (HB, 24), 2036-R2-MIA | 122 / 140 | 106 / 146 |
-| Oct 9 2035 | NO | DaVonte Thornward (K, 29) | LA | Demarcus Hardin (RT, 27) | 40 / 63 | 36 / 57 |
-| Oct 16 2035 | LON | Anders Farnford (HB, 30) | KC | Quinquan Easter (LT, 30), 2038-R1-CIN, 2038-R2-LON, 2038-R3-LON | 464 / 691 | 519 / 553 |
-| Oct 16 2035 | MIN | Dexter Midwick (LT, 33) | DEN | Tervon Lamard (Inline, 24), 2038-R1-MIN | 242 / 527 | 170 / 387 |
-| Oct 16 2035 | STL | Lamarr Fairburn (NT, 30) | BOS | Jayshawn Oaklow (Outside, 28), 2038-R1-STL, 2037-R2-MIN | 312 / 749 | 493 / 530 |
-| Oct 16 2035 | HOU | Mateo Haybrook (WILL, 29) | PAR | LaJuan Woodley (LDE, 27), 2038-R1-HOU, 2038-R2-HOU, 2038-R4-HOU | 417 / 783 | 536 / 571 |
-| Oct 16 2035 | NY | Jaarius Wardstone (C, 26) | STL | Arthur Skinner (QB, 31), 2036-R3-NY | 111 / 117 | 89 / 102 |
-| Oct 16 2035 | PAR | Alijah Prescott (Sub linebacker, 29) | NO | P07019, 2036-R1-PAR, 2038-R3-PAR | 473 / 507 | 400 / 436 |
-| Oct 23 2035 | TOR | Alijah Prescott (Sub linebacker, 29) | PAR | Tyarius Sutland (QB, 31), 2037-R1-TOR, 2038-R2-TOR | 416 / 740 | 445 / 520 |
-| Oct 23 2035 | MUN | Quinsean Greyman (Outside, 28) | DEN | Kareem Camson (Outside, 27), 2038-R2-MUN | 83 / 193 | 129 / 165 |
-| Oct 23 2035 | TOR | Quinrell Huxcombe (RT, 29) | BOS | Montrell Redwell (SAM, 30), 2037-R1-ATL | 393 / 786 | 477 / 546 |
-| Oct 23 2035 | NSH | Nash Chesterden (Inline, 28) | KC | Semisi Kirkstone (Third-down back, 26), 2036-R1-NY, 2037-R2-NSH | 442 / 565 | 460 / 489 |
-| Oct 23 2035 | PAR | Matt Ralman (WILL, 31) | ATL | Marron Iwuchukwu (RDE, 30), 2038-R4-PAR | 110 / 199 | 130 / 137 |
-| Oct 23 2035 | LV | Desean Stanland (LG, 30) | CAR | Quinron Woodcombe (DT, 33), 2037-R1-CIN | 444 / 473 | 378 / 418 |
-| Oct 30 2035 | MIN | Spencer Fairwick (MIKE, 30) | DEN | Jonas Brandt (NT, 25), 2038-R2-MIN | 105 / 286 | 126 / 167 |
-| Oct 30 2035 | NY | Dequan Hollberg (QB, 36) | BOS | Laante Whithurst (LT, 25), 2036-R2-CHI, 2037-R2-NY, 2038-R2-NY | 395 / 526 | 423 / 503 |
-| Oct 30 2035 | DET | Scott Blacksley (WILL, 29) | PAR | Darshawn Caldsley (Edge, 24), 2036-R1-LA | 407 / 484 | 340 / 408 |
-| Oct 30 2035 | NY | DaShawn Darland (RT, 29) | TOR | Kenmond Dorsey (NT, 25), 2037-R2-BAY, 2038-R3-NY | 188 / 197 | 142 / 161 |
-| Oct 30 2035 | HOU | Kieran Midland (RDE, 29) | BAL | Darjuan Ellmont (MIKE, 29), 2038-R3-HOU, 2036-R4-HOU, 2037-R7-HOU | 99 / 167 | 103 / 108 |
-| Mar 14 2036 | ATL | — | PHI | Joseph Ogunleye (Boundary, 32) | 29 / 0 | 0 / 31 |
-| Mar 14 2036 | KC | Denzel Bramman (DT, 24) | NSH | 2038-R1-CIN | 211 / 212 | 165 / 212 |
-| Mar 14 2036 | DAL | Marquis Hartridge (Goal-line back, 28) | BAL | 2037-R2-DAL, 2037-R3-DAL | 120 / 302 | 153 / 168 |
-| Mar 14 2036 | LV | DaMar Southstone (SAM, 27) | CAR | 2036-R1-LV, 2036-R3-LV | 435 / 579 | 355 / 377 |
-| Mar 21 2036 | ATL | Jayrell Rose (Boundary, 30) | CHI | 2038-R2-ATL | 104 / 193 | 101 / 131 |
-| Mar 21 2036 | MAD | Duke Dunwick (OLB, 26) | BAL | 2036-R1-PHI, 2038-R3-MAD | 398 / 522 | 348 / 378 |
-| Mar 28 2036 | DEN | Tremayne Reese (Outside, 25) | KC | 2036-R1-BAL, 2038-R4-DEN, 2038-R7-DEN, 2037-R7-DEN | 346 / 431 | 309 / 333 |
-| Mar 28 2036 | MIA | Clinton Hardin (LT, 27) | CIN | 2038-R1-MIA | 212 / 267 | 197 / 211 |
-| Mar 28 2036 | LV | Emerson Burward (P, 27) | BOS | 2037-R1-LV, 2036-R3-LV-comp6 | 339 / 346 | 267 / 284 |
-| Apr 4 2036 | VAN | Quinn Wynham (C, 28) | CHI | 2038-R2-VAN | 99 / 142 | 91 / 131 |
-| Apr 4 2036 | NY | P02652 | SEA | 2036-R3-HOU | 66 / 102 | 61 / 66 |
-| Apr 4 2036 | STL | Kenrius Gladden (LT, 28) | MIA | 2036-R2-CIN | 118 / 174 | 115 / 129 |
-| Apr 11 2036 | BOS | Hugo Woodworth (Outside, 25) | CLE | 2038-R2-NY | 86 / 153 | 104 / 113 |
-| Apr 11 2036 | LV | Tim Goldham (OLB, 33) | VAN | 2037-R2-LON | 115 / 145 | 102 / 111 |
-| Apr 11 2036 | KC | Frank Reyes (Outside, 24) | BAY | 2036-R1-NY, 2036-R1-BAL, 2036-R1-ATL, 2036-R1-NSH | 1250 / 1558 | 1364 / 1440 |
-| Apr 18 2036 | MEX | Lyle Harcott (QB, 31) | PHI | 2037-R1-DET, 2038-R3-MEX | 273 / 581 | 326 / 344 |
-| Apr 18 2036 | DAL | P03060 | NY | 2038-R2-DAL | 77 / 123 | 63 / 113 |
-| Apr 18 2036 | TOR | Nathaniel Ward (Boundary, 25) | BOS | 2038-R1-TOR, 2037-R2-NO | 332 / 419 | 270 / 300 |
-| Apr 18 2036 | MIA | Darlen Camstone (LG, 26) | MUN | 2036-R1-MIA, 2036-R1-HOU | 640 / 1267 | 756 / 859 |
-| Apr 25 2036 | MIA | — | DET | Hernan Granell (Outside, 30) | 407 / 0 | 0 / 462 |
-| Apr 25 2036 | MAD | — | DEN | Darante Eastworth (Gadget, 31) | 54 / 0 | 0 / 69 |
-| Apr 25 2036 | LA | Cecil Fener (RT, 34) | NO | 2038-R3-LA | 31 / 114 | 44 / 54 |
-| May 2 2036 | CHI | — | CIN | Jalin Pickell (MIKE, 30) | 295 / 0 | 0 / 406 |
-| May 2 2036 | DAL | — | CIN | Kerell Lockwood (Boundary, 32) | 83 / 0 | 0 / 124 |
-| May 2 2036 | BAL | Edwin Kirkwick (Gadget, 25) | MEX | Quade Higgins (OLB, 24), 2037-R1-BAL | 358 / 400 | 276 / 330 |
-| May 9 2036 | VAN | Otis Newsome (SAM, 25) | CLE | Terlen Cranley (QB, 22), 2037-R2-LON | 138 / 133 | 109 / 157 |
-| Aug 5 2036 | MEX | Toks Caldburn (P, 31) | ATL | Nathaniel Barkridge (HB, 22), 2039-R1-MEX | 213 / 329 | 226 / 247 |
-| Aug 26 2036 | LV | P00829 | ATL | Uchenna Thackhurst (LT, 22), 2039-R1-LV | 260 / 264 | 165 / 254 |
-| Aug 26 2036 | BAL | Shanmarcus Morcott (RG, 28) | CHI | LaMarcus Pineden (Outside, 26), 2039-R2-BAL | 130 / 195 | 147 / 155 |
-| Aug 26 2036 | BOS | Keshawn Highmont (Outside, 26) | CAR | Mario Mansson (Gadget, 26), 2039-R3-BOS | 192 / 278 | 216 / 237 |
-| Aug 26 2036 | SEA | Marquez Newwell (LT, 31) | CHI | Jacquez Foxhurst (QB, 24), 2039-R1-SEA | 283 / 357 | 302 / 321 |
-| Sep 9 2036 | PHI | Lee Midwell (NT, 28) | CLE | Nico Aldsley (Outside, 26), 2039-R2-PHI | 121 / 128 | 87 / 121 |
-| Sep 9 2036 | LA | Roderick Carrwin (RT, 35) | DC | Evan Ridgeer (QB, 32) | 55 / 121 | 35 / 40 |
-| Sep 9 2036 | NY | Leo Shelford (Boundary, 24) | BOS | Lefiti Brookworth (Box, 23), 2039-R1-NY, 2038-R2-DAL, 2039-R3-NY | 444 / 469 | 320 / 339 |
-| Sep 9 2036 | DET | Axel Kingston (Outside, 24) | BAL | Doug Hamham (QB, 28), 2039-R1-DET | 311 / 319 | 217 / 288 |
-| Sep 9 2036 | CIN | Dalton Falstone (RT, 33) | STL | Remy Summan (MIKE, 27), 2038-R1-MIA, 2039-R1-CIN, 2039-R3-CIN | 500 / 675 | 435 / 465 |
-| Sep 9 2036 | LA | Tim Ramson (RT, 33) | CIN | Kenante Newley (Outside, 22), 2039-R1-LA, 2037-R2-HOU, 2039-R2-LA | 361 / 446 | 410 / 438 |
-| Sep 9 2036 | SEA | Kerell Hatherridge (LT, 31) | NO | Beau Harsley (LS, 22), 2038-R1-SEA | 292 / 300 | 261 / 313 |
-| Sep 16 2036 | NY | Hugo Woodworth (Outside, 25) | BOS | Shanonte Ralwin (Gadget, 23), 2039-R2-NY | 140 / 145 | 107 / 122 |
-| Sep 16 2036 | VAN | Jaquan Giles (LDE, 24) | NSH | Sullivan Flynn (Boundary, 23), 2038-R1-VAN, 2039-R1-VAN | 541 / 601 | 491 / 511 |
-| Sep 16 2036 | PIT | Roman Fairton (Outside, 25) | MUN | Treandre Barkwood (LT, 30), 2039-R5-PIT | 93 / 158 | 87 / 94 |
-| Sep 23 2036 | DET | Darjuan Northton (LDE, 23) | CLE | Wilson Barkden (Nickel, 22), 2038-R1-DET | 315 / 350 | 243 / 307 |
-| Sep 23 2036 | PHI | Keandre Saxwin (DT, 26) | MUN | Robert Westward (Nickel, 26), 2039-R3-PHI | 55 / 109 | 59 / 63 |
-| Sep 23 2036 | DAL | Jamie Coker (Outside, 25) | LV | Finn Midmont (Inline, 22), 2039-R2-DAL | 96 / 174 | 115 / 123 |
-| Sep 30 2036 | DAL | Bear Cartard (DT, 23) | LV | Tremari Bridgebrook (Outside, 29), 2037-R4-DAL | 119 / 155 | 102 / 113 |
-| Sep 30 2036 | LA | Terry Wenwell (LT, 29) | CHI | Tim Ramson (RT, 33), 2039-R3-LA | 478 / 465 | 281 / 308 |
-| Oct 7 2036 | KC | Bobby Kingswood (C, 34) | DEN | Denzel Swann (MIKE, 24), 2037-R1-MAD, 2039-R3-KC | 443 / 477 | 431 / 469 |
-| Oct 7 2036 | KC | Gary Allman (DT, 31) | CHI | Bobby Kingswood (C, 34), 2037-R1-KC, 2037-R1-HOU, 2037-R1-NO | 1414 / 2456 | 1463 / 1576 |
-| Oct 7 2036 | CLE | Dakota Sutfield (Edge, 29) | MUN | Nico Aldsley (Outside, 26), 2037-R1-NY, 2037-R1-CLE, 2039-R1-CLE | 1009 / 1762 | 1007 / 1134 |
-| Oct 7 2036 | MEX | Walter Penstone (LG, 31) | NO | Carson Darings (MIKE, 23), 2037-R1-BAL, 2037-R1-MEX, 2039-R2-MEX | 742 / 1290 | 934 / 1022 |
-| Oct 7 2036 | VAN | Felipe Walstone (Nickel, 29) | KC | Branson Livingston (NT, 27), 2037-R2-CIN, 2039-R4-VAN | 188 / 250 | 179 / 188 |
-| Oct 7 2036 | DAL | Thomas Ridgemore (Edge, 29) | HOU | DeMarcus Wilell (Boundary, 23), 2039-R1-DAL | 192 / 269 | 187 / 201 |
-| Oct 14 2036 | MAD | Morgan Clayford (QB, 31) | PAR | Quinmarcus Cochran (Outside, 33), 2038-R1-MAD, 2039-R1-MAD, 2039-R3-MAD | 655 / 1071 | 668 / 715 |
-| Oct 14 2036 | HOU | Jett Hunt (QB, 33) | DEN | DeMarcus Wilell (Boundary, 23), 2039-R1-DAL, 2039-R1-HOU | 394 / 360 | 335 / 433 |
-| Oct 14 2036 | LV | Hernan Granell (Outside, 30) | DET | Tervaun Foxwood (MIKE, 30), 2038-R1-LON, 2037-R2-MUN | 421 / 467 | 440 / 470 |
-| Oct 14 2036 | CAR | Matt Saxburn (SAM, 30) | MUN | Dax Southden (Outside, 24), 2037-R1-CAR, 2039-R1-CAR | 561 / 702 | 677 / 735 |
-| Oct 14 2036 | MIN | Tommy Greenmore (Gadget, 26) | DC | Harrison Thackridge (Single high, 23), 2039-R1-MIN | 241 / 286 | 126 / 255 |
-| Oct 14 2036 | DC | Wilder Brockman (Edge, 31) | CHI | Harrison Thackridge (Single high, 23), 2039-R2-DC | 108 / 152 | 105 / 133 |
-| Oct 14 2036 | VAN | P01096 | MUN | Quinonte Radhurst (RDE, 23), 2039-R3-VAN | 57 / 107 | 43 / 69 |
-| Oct 14 2036 | BAL | Jaymari Kelley (Two high, 27) | TOR | Doug Hamham (QB, 28), 2037-R1-LON, 2038-R1-BAL, 2037-R2-CAR | 777 / 704 | 710 / 756 |
-| Oct 21 2036 | CIN | Malakai Wyncombe (NT, 28) | MUN | Tymarcus Durham (RDE, 23), 2039-R1-LA, 2038-R3-CIN | 263 / 649 | 352 / 392 |
-| Oct 21 2036 | CAR | Darlen Brookton (Big nickel, 29) | PAR | Jauan Cartstone (Outside, 26), 2038-R1-CAR | 255 / 549 | 291 / 318 |
-| Oct 21 2036 | NSH | Marmarcus Deanley (QB, 32) | DEN | Terante Wenden (DT, 24), 2039-R1-NSH | 216 / 197 | 179 / 216 |
-| Oct 21 2036 | MAD | Thomas Ridgemore (Edge, 29) | DAL | Treante Shawwell (C, 26), 2037-R2-MAD | 174 / 248 | 158 / 168 |
-| Oct 21 2036 | MIN | Kequan Merriweather (LT, 31) | DET | Elias Holford (QB, 27), 2039-R2-MIN | 162 / 205 | 133 / 175 |
-| Oct 28 2036 | CIN | Treshawn Foxmore (Flex, 28) | MUN | Kenante Newley (Outside, 22), 2037-R2-HOU, 2039-R2-CIN | 226 / 498 | 270 / 310 |
-| Oct 28 2036 | MIA | Danny Brancombe (QB, 29) | DEN | Davion Kirk (Boundary, 27), 2039-R1-MIA | 276 / 292 | 219 / 266 |
-| Oct 28 2036 | CIN | Daonte Gill (OLB, 31) | PAR | Tyjuan Haler (Rush specialist, 26), 2038-R2-CIN, 2039-R2-LA | 217 / 558 | 226 / 291 |
-| Oct 28 2036 | STL | Jerome Sumsley (RT, 27) | MIA | Roy Fontaine (Big nickel, 24), 2039-R1-CIN | 194 / 261 | 173 / 215 |
-| Oct 28 2036 | LV | Shansean Atherfield (C, 28) | MIA | Raheem Pencombe (QB, 26), 2037-R2-LV | 162 / 190 | 133 / 140 |
-| Oct 28 2036 | MAD | Javier Ames (Outside, 24) | LV | Najee Lindberg (Edge, 22), 2038-R2-MAD, 2039-R2-MAD, 2037-R4-MAD | 243 / 287 | 230 / 246 |
+| Mar 14 2027 | LON | P01874 | MEX | 2029-R1-LON | 177 / 345 | 141 / 266 |
+| Mar 14 2027 | CIN | P00652 | ATL | 2029-R3-CIN | 46 / 131 | 50 / 63 |
+| Mar 14 2027 | PHI | P01135 | CHI | 2029-R2-PHI | 113 / 183 | 103 / 120 |
+| Mar 14 2027 | MIN | P02186 | VAN | 2027-R1-MIN, 2029-R1-MIN | 575 / 914 | 650 / 686 |
+| Mar 21 2027 | NY | Ralon Stonewood (Rush specialist, 32) | MIA | 2027-R1-NY, 2029-R6-NY | 272 / 372 | 285 / 300 |
+| Mar 21 2027 | DET | P01617 | LV | 2029-R2-DET | 85 / 221 | 111 / 137 |
+| Mar 21 2027 | LON | P00752 | CAR | 2029-R7-LON | 2 / 4 | 2 / 4 |
+| Mar 21 2027 | CLE | P01629 | LV | 2029-R3-CLE | 28 / 192 | 43 / 58 |
+| Mar 21 2027 | NO | P01625 | LV | 2027-R1-NO, 2028-R1-NO, 2027-R2-NO | 752 / 1345 | 845 / 889 |
+| Mar 28 2027 | LA | Rex Huxman (P, 32) | DC | 2029-R6-LA | 4 / 5 | 3 / 4 |
+| Mar 28 2027 | LON | P02141 | VAN | 2028-R1-LON | 181 / 739 | 227 / 332 |
+| Mar 28 2027 | TOR | Carlos Cartdale (Inline, 34) | ATL | 2027-R1-TOR, 2028-R1-TOR, 2028-R3-TOR | 432 / 1371 | 833 / 876 |
+| Apr 4 2027 | MAD | Colby Presridge (LT, 31) | VAN | 2029-R1-MAD | 246 / 343 | 222 / 313 |
+| Apr 4 2027 | MUN | P00560 | MIA | 2028-R2-MUN | 93 / 130 | 97 / 104 |
+| Apr 4 2027 | NY | P00659 | ATL | 2028-R4-NY | 17 / 77 | 25 / 28 |
+| Apr 4 2027 | SEA | P01635 | LV | 2027-R1-SEA, 2029-R1-SEA | 409 / 897 | 583 / 708 |
+| Apr 11 2027 | PIT | P00583 | MIA | 2029-R1-PIT | 189 / 202 | 151 / 237 |
+| Apr 25 2027 | BAY | — | BAL | P02002, 2029-R7-BAY | 61 / 0 | 0 / 45 |
+| Apr 25 2027 | MIN | Jayjuan Seler (LS, 36) | PHI | 2029-R5-MIN | 8 / 8 | 6 / 9 |
+| Apr 25 2027 | BAY | Toks Caldburn (P, 31) | KC | 2028-R5-BAY | 9 / 15 | 10 / 10 |
+| Apr 25 2027 | TOR | P00350 | BAL | 2029-R2-TOR | 68 / 136 | 76 / 102 |
+| May 2 2027 | DET | P01525 | DEN | P01208, 2028-R1-DET, 2030-R3-DET | 309 / 291 | 261 / 277 |
+| May 2 2027 | DEN | P01525 | DET | 2028-R1-DET, 2028-R3-DEN | 281 / 346 | 298 / 317 |
+| Aug 10 2027 | LA | Darvaun Everwin (K, 37) | MIN | P01951, 2028-R5-LA | 13 / 21 | 15 / 15 |
+| Aug 10 2027 | BAY | P01294 | MIN | P02032, 2028-R1-BAY, 2030-R7-BAY | 319 / 292 | 300 / 317 |
+| Aug 10 2027 | NY | P01294 | BAY | 2028-R1-NY, 2030-R5-NY | 298 / 376 | 305 / 322 |
+| Aug 10 2027 | DEN | Easton Evermont (P, 36) | MIA | 2028-R1-DEN, 2030-R1-DEN | 421 / 489 | 441 / 558 |
+| Aug 10 2027 | PIT | Easton Evermont (P, 36) | DEN | P00435, 2028-R1-PIT, 2030-R1-PIT, 2030-R2-PIT | 514 / 499 | 477 / 501 |
+| Aug 10 2027 | STL | Sergio Greyley (K, 38) | MIA | 2028-R1-STL, 2030-R2-STL | 412 / 431 | 399 / 421 |
+| Aug 17 2027 | MIA | P01502 | STL | 2028-R6-MIA | 7 / 9 | 6 / 7 |
+| Aug 17 2027 | BAY | P00052 | NY | 2029-R5-BAY | 9 / 9 | 8 / 8 |
+| Aug 17 2027 | CIN | P01618 | LV | P01333, 2028-R1-CIN | 339 / 571 | 352 / 387 |
+| Aug 17 2027 | VAN | Kevon Walson (LS, 37) | ATL | P02172, 2030-R1-VAN | 314 / 303 | 327 / 353 |
+| Aug 17 2027 | DEN | Sergio Greyley (K, 38) | STL | 2028-R1-PIT, 2030-R1-PIT | 421 / 412 | 425 / 546 |
+| Aug 17 2027 | MIA | Kevon Walson (LS, 37) | VAN | 2030-R1-MIA | 237 / 438 | 266 / 313 |
+| Aug 17 2027 | STL | Easton Evermont (P, 36) | PIT | 2028-R1-PIT, 2029-R1-STL, 2028-R4-STL | 595 / 600 | 439 / 462 |
+| Aug 24 2027 | DC | Easton Evermont (P, 36) | STL | 2028-R1-DC, 2029-R1-DC, 2030-R4-DC | 516 / 556 | 556 / 589 |
+| Aug 24 2027 | DAL | Easton Evermont (P, 36) | DC | 2028-R1-DAL, 2029-R1-DAL, 2030-R4-DAL | 415 / 616 | 489 / 516 |
+| Aug 31 2027 | CAR | P01820 | NO | P00692, 2029-R3-CAR | 101 / 102 | 76 / 82 |
+| Aug 31 2027 | SEA | P00850 | LON | P02124, 2028-R1-SEA, 2028-R3-SEA | 280 / 363 | 267 / 286 |
+| Aug 31 2027 | LON | P00998 | PAR | P00887, 2030-R1-LON | 180 / 314 | 159 / 299 |
+| Aug 31 2027 | HOU | Billy Warward (DT, 31) | ATL | P01782, 2028-R2-HOU | 155 / 300 | 170 / 184 |
+| Aug 31 2027 | TOR | P00658 | ATL | P00251, 2029-R1-TOR, 2030-R1-TOR | 359 / 1087 | 602 / 743 |
+| Aug 31 2027 | LV | P01140 | CHI | P01604, 2028-R1-CIN, 2030-R2-LV | 604 / 633 | 516 / 584 |
+| Aug 31 2027 | MIN | P01294 | NY | P02997, 2028-R1-MIN, 2030-R2-MIN | 415 / 385 | 331 / 385 |
+| Sep 14 2027 | MIA | P01668 | DAL | P02483, 2030-R1-DEN | 239 / 230 | 161 / 170 |
+| Sep 14 2027 | NY | P02176 | VAN | P00138, 2028-R3-NY | 53 / 115 | 60 / 67 |
+| Sep 21 2027 | DEN | P01835 | NO | P01549, 2030-R2-PIT | 115 / 183 | 128 / 150 |
+| Sep 21 2027 | CLE | P01876 | MEX | P02414, 2030-R1-CLE | 157 / 511 | 202 / 267 |
+| Sep 28 2027 | TOR | P00183 | PHI | P00268, 2030-R2-TOR | 82 / 107 | 67 / 125 |
+| Sep 28 2027 | MIN | P01621 | LV | P01309, 2029-R2-MIN | 112 / 231 | 126 / 150 |
+| Sep 28 2027 | DAL | Kerell Hatherridge (LT, 31) | CIN | P01667, 2030-R1-DEN, 2029-R2-DAL | 259 / 489 | 360 / 384 |
+| Sep 28 2027 | DC | P00582 | MIA | P02208, 2028-R2-DC | 125 / 174 | 118 / 142 |
+| Sep 28 2027 | CLE | P00649 | ATL | P02064, 2028-R1-CLE, 2029-R1-CLE, 2030-R3-CLE | 424 / 1430 | 793 / 858 |
+| Sep 28 2027 | STL | P01294 | MIN | P02145, 2028-R1-DC | 324 / 417 | 285 / 319 |
+| Oct 5 2027 | PHI | Wallace Shawell (LS, 36) | DEN | P00141, 2030-R4-PHI | 41 / 46 | 35 / 37 |
+| Oct 5 2027 | DC | P01017 | STL | P03111, 2028-R6-DC | 7 / 9 | 6 / 8 |
+| Oct 5 2027 | MIN | P00189 | PHI | P00785, 2028-R7-MIN | 4 / 6 | 4 / 4 |
+| Oct 5 2027 | TOR | P01835 | DEN | P00250, 2028-R2-TOR, 2029-R3-TOR, 2030-R3-TOR | 161 / 214 | 153 / 171 |
+| Oct 12 2027 | MIN | P01105 | CHI | P01299, 2028-R1-DC, 2028-R1-BAY | 625 / 1173 | 608 / 673 |
+| Oct 12 2027 | BAY | P01067 | MAD | P00685, 2028-R1-NY, 2029-R1-BAY, 2028-R2-BAY | 698 / 710 | 641 / 692 |
+| Oct 12 2027 | NSH | P00999 | PAR | P00784, 2028-R1-NSH, 2030-R1-NSH | 575 / 1051 | 596 / 671 |
+| Oct 12 2027 | DC | Bradley Hayell (NT, 34) | CIN | P00318, 2028-R1-DAL, 2029-R1-DAL, 2030-R2-DC | 643 / 754 | 697 / 767 |
+| Oct 12 2027 | BAY | P01477 | STL | P01782, 2030-R2-BAY | 117 / 169 | 103 / 114 |
+| Oct 12 2027 | MEX | P02108 | SEA | P01061, 2030-R3-MEX | 87 / 90 | 77 / 87 |
+| Oct 12 2027 | PIT | P01140 | LV | P00472, 2028-R1-PIT, 2029-R1-STL | 448 / 845 | 628 / 744 |
+| Oct 12 2027 | KC | P01294 | STL | P02086, 2028-R1-KC | 352 / 353 | 309 / 329 |
+| Oct 12 2027 | MIN | Kevon Walson (LS, 37) | MIA | P01253, 2030-R1-MIN, 2028-R2-MIN | 395 / 405 | 325 / 399 |
+| Oct 12 2027 | SEA | P00454 | PIT | P02132, 2030-R1-SEA, 2030-R2-SEA | 258 / 356 | 235 / 277 |
+| Oct 19 2027 | CLE | P01122 | CHI | P00609, 2028-R2-CLE, 2029-R2-CLE, 2030-R2-CLE | 236 / 891 | 321 / 389 |
+| Oct 19 2027 | NSH | P01044 | MAD | P00802, 2029-R1-NSH, 2028-R2-NSH, 2029-R6-NSH | 445 / 581 | 404 / 424 |
+| Oct 19 2027 | DET | P00993 | PAR | P01241, 2028-R1-DET, 2030-R1-DET | 478 / 1067 | 521 / 664 |
+| Oct 19 2027 | BAL | P01334 | CIN | P03140, 2029-R2-TOR | 109 / 109 | 110 / 119 |
+| Oct 19 2027 | MIA | P01433 | KC | P02208, 2030-R7-MIA | 10 / 13 | 6 / 9 |
+| Oct 19 2027 | NSH | P00100 | BOS | P00803, 2030-R3-NSH | 110 / 151 | 91 / 117 |
+| Oct 26 2027 | DEN | P01063 | MAD | P00250, 2029-R1-DEN, 2030-R2-DEN | 278 / 554 | 306 / 360 |
+| Oct 26 2027 | DEN | P01108 | CHI | P01962, 2028-R2-TOR, 2029-R2-DEN | 193 / 443 | 262 / 280 |
+| Oct 26 2027 | CLE | Raron Hazelward (LT, 32) | ATL | P00520, 2028-R3-CLE, 2028-R4-CLE, 2029-R4-CLE | 114 / 358 | 169 / 178 |
+| Oct 26 2027 | STL | Kemar Dean (P, 38) | CHI | P01782, 2030-R1-PIT | 249 / 363 | 197 / 297 |
+| Nov 2 2027 | DEN | P01130 | CHI | P02223, 2028-R2-DEN, 2029-R3-TOR, 2029-R4-DEN | 146 / 485 | 206 / 217 |
+| Nov 2 2027 | MIN | P01064 | MAD | P01621, 2028-R3-MIN, 2030-R3-MIN | 308 / 479 | 304 / 331 |
+| Nov 2 2027 | LON | P01611 | LV | P02424, 2028-R3-LON | 46 / 136 | 67 / 71 |
+| Nov 2 2027 | MUN | P01547 | DEN | P00321, 2028-R1-MUN, 2030-R2-MUN | 372 / 466 | 309 / 326 |
+| Nov 2 2027 | MAD | Jacoby Kelberg (Gadget, 30) | MUN | P00685, 2028-R1-NY, 2030-R1-MAD | 558 / 578 | 443 / 487 |
+| Mar 14 2028 | NSH | P01610 | LV | 2030-R2-NSH | 100 / 158 | 80 / 137 |
+| Mar 14 2028 | DEN | P01002 | PAR | 2029-R3-DEN | 35 / 95 | 53 / 59 |
+| Mar 14 2028 | DET | P00424 | PIT | 2029-R1-DET | 215 / 272 | 171 / 209 |
+| Mar 14 2028 | LA | Terry Blackwick (P, 37) | STL | 2029-R3-LA | 35 / 60 | 42 / 45 |
+| Mar 14 2028 | MEX | P00625 | ATL | 2028-R1-MEX, 2030-R2-MEX | 454 / 646 | 526 / 601 |
+| Mar 14 2028 | MAD | P00245 | TOR | 2028-R1-MAD, 2030-R3-MAD | 377 / 538 | 381 / 408 |
+| Mar 14 2028 | STL | Tevita McKenzie (Single high, 35) | PAR | 2028-R1-KC, 2029-R1-DC, 2030-R1-STL, 2030-R2-BAY | 911 / 1410 | 1040 / 1140 |
+| Mar 21 2028 | SEA | Darante Eastworth (Gadget, 31) | NY | 2028-R2-SEA, 2029-R2-SEA, 2029-R3-SEA, 2030-R3-MEX | 247 / 547 | 294 / 309 |
+| Mar 21 2028 | MIA | P01087 | LV | 2030-R5-MIA | 8 / 16 | 8 / 11 |
+| Mar 21 2028 | DET | P01456 | STL | 2028-R2-DET | 119 / 125 | 93 / 139 |
+| Mar 28 2028 | DC | P01630 | NO | 2028-R3-DC | 50 / 87 | 50 / 58 |
+| Mar 28 2028 | PAR | P01606 | LV | 2028-R3-PAR | 68 / 109 | 63 / 68 |
+| Mar 28 2028 | LON | P00760 | MAD | 2028-R1-SEA, 2028-R2-LON, 2029-R2-LON, 2030-R2-LON | 519 / 1027 | 627 / 685 |
+| Apr 11 2028 | DAL | Kevon Walson (LS, 37) | MIN | 2030-R1-DAL, 2030-R2-DAL | 239 / 354 | 312 / 340 |
+| Apr 18 2028 | NY | P01707 | DAL | 2029-R3-NY | 42 / 42 | 31 / 33 |
+| Apr 25 2028 | BOS | — | NY | P00093, 2030-R7-BOS | 43 / 0 | 0 / 50 |
+| Apr 25 2028 | STL | P01456 | DET | 2029-R2-STL, 2029-R3-STL, 2030-R3-STL | 193 / 174 | 145 / 168 |
+| May 2 2028 | DC | P00352 | NSH | P02519, 2029-R2-DC | 130 / 158 | 129 / 148 |
+| May 2 2028 | SEA | P01387 | DAL | P02947, 2031-R1-SEA | 176 / 175 | 159 / 169 |
+| May 2 2028 | DET | P01387 | SEA | P02699, 2031-R1-DET, 2031-R2-DET | 287 / 260 | 234 / 249 |
+| May 2 2028 | DAL | P01456 | STL | P02947, 2031-R1-DAL | 169 / 177 | 153 / 233 |
+| May 2 2028 | STL | P01387 | DET | P02947, 2031-R1-STL, 2029-R3-LA | 295 / 273 | 229 / 253 |
+| May 9 2028 | DET | P00352 | DC | P02947, 2031-R1-STL, 2030-R6-DET | 207 / 215 | 202 / 213 |
+| Aug 8 2028 | PIT | Sergio Greyley (K, 38) | DEN | Marion Ramworth (Nickel, 29), 2029-R1-DET, 2031-R2-PIT | 343 / 338 | 310 / 337 |
+| Aug 8 2028 | DET | P01294 | KC | P01231, 2029-R2-STL, 2030-R2-DET | 216 / 298 | 253 / 289 |
+| Aug 8 2028 | MAD | Valentin Presings (K, 36) | VAN | P02695, 2031-R1-MAD | 247 / 247 | 217 / 313 |
+| Aug 8 2028 | DC | P00352 | DET | P02947, 2031-R1-DC | 208 / 230 | 189 / 202 |
+| Aug 8 2028 | NSH | P01294 | DET | P02519, 2031-R1-NSH, 2029-R2-DC, 2029-R3-NSH | 449 / 431 | 351 / 371 |
+| Aug 8 2028 | MIN | P01387 | STL | P03718, 2030-R1-DAL, 2031-R4-MIN | 263 / 252 | 240 / 256 |
+| Aug 15 2028 | NO | Valentin Presings (K, 36) | MAD | Jaime Lamell (NT, 31), 2031-R1-NO | 252 / 309 | 231 / 247 |
+| Aug 15 2028 | STL | P01387 | MIN | P03718, 2031-R1-DAL | 233 / 273 | 222 / 240 |
+| Aug 15 2028 | SEA | P00352 | DC | P02699, 2031-R1-DET, 2029-R6-SEA | 181 / 219 | 202 / 214 |
+| Aug 15 2028 | DC | P01387 | STL | P02699, 2030-R1-DC, 2031-R4-DC | 228 / 275 | 240 / 255 |
+| Aug 15 2028 | DEN | P01294 | NSH | Marion Ramworth (Nickel, 29), 2029-R1-DET, 2031-R2-PIT | 337 / 399 | 399 / 445 |
+| Aug 22 2028 | PIT | Bishop Brookell (K, 38) | STL | P00682, 2031-R1-PIT | 192 / 195 | 200 / 235 |
+| Aug 22 2028 | DC | Sergio Greyley (K, 38) | PIT | P02069, 2031-R1-DET, 2031-R1-STL | 417 / 383 | 288 / 381 |
+| Aug 29 2028 | NY | P01476 | STL | P00010 | 67 / 103 | 59 / 66 |
+| Aug 29 2028 | DEN | DaMond Ferguson (Gadget, 33) | LA | P02281, 2031-R1-DEN, 2031-R3-DEN | 215 / 318 | 194 / 208 |
+| Aug 29 2028 | CLE | P00598 | MIA | Emerson Thackland (QB, 31), 2031-R1-CLE | 163 / 274 | 134 / 245 |
+| Aug 29 2028 | MIA | P00421 | PIT | Emerson Thackland (QB, 31), 2030-R4-MIA | 26 / 31 | 19 / 21 |
+| Aug 29 2028 | MIA | P00245 | MAD | P03728, 2029-R1-PIT, 2031-R1-CLE | 588 / 608 | 539 / 583 |
+| Aug 29 2028 | BAL | P00179 | PHI | P00408, 2029-R1-BAL, 2030-R1-BAL, 2030-R4-BAL | 610 / 689 | 664 / 698 |
+| Aug 29 2028 | CHI | Morgan Clayford (QB, 31) | LV | Daniel Wilberg (Rush specialist, 32), 2029-R1-CHI, 2030-R1-PIT, 2031-R2-CHI | 928 / 1071 | 923 / 1011 |
+| Sep 12 2028 | BAY | Dakota Sutfield (Edge, 29) | BOS | P02070, 2030-R1-BAY, 2031-R1-BAY, 2030-R4-BAY | 540 / 1001 | 726 / 763 |
+| Sep 12 2028 | MAD | P00245 | MIA | P03728, 2029-R1-PIT, 2031-R1-CLE | 583 / 582 | 535 / 588 |
+| Sep 19 2028 | SEA | P00948 | DAL | P00963, 2031-R2-DET, 2031-R2-SEA | 160 / 159 | 124 / 153 |
+| Sep 19 2028 | LV | P00121 | BOS | P03562, 2029-R5-LV | 16 / 18 | 15 / 18 |
+| Sep 19 2028 | CLE | Henry Shackelford (Rush specialist, 32) | LV | P01510, 2031-R2-CLE, 2031-R3-CLE | 101 / 358 | 166 / 200 |
+| Sep 19 2028 | DET | P02666 | NO | P02142, 2031-R1-DC | 260 / 380 | 279 / 326 |
+| Sep 19 2028 | LA | Bastian Wesford (Slot, 33) | MUN | P02281, 2029-R1-LA, 2030-R1-LA, 2030-R3-LA | 466 / 1015 | 750 / 792 |
+| Sep 19 2028 | CIN | P01294 | DEN | P01182, 2029-R2-TOR | 417 / 404 | 351 / 389 |
+| Sep 26 2028 | BAY | Terry Wenwell (LT, 29) | BAL | P02041, 2031-R2-BAY | 151 / 233 | 132 / 151 |
+| Sep 26 2028 | MIA | P00105 | BOS | P03728, 2031-R1-CLE | 242 / 396 | 277 / 351 |
+| Sep 26 2028 | NSH | P01294 | CIN | P00464, 2029-R1-DET | 429 / 431 | 404 / 439 |
+| Oct 3 2028 | PIT | P02116 | SEA | Emerson Thackland (QB, 31), 2029-R2-PIT | 114 / 119 | 89 / 115 |
+| Oct 3 2028 | MUN | P00630 | ATL | P02659, 2031-R2-MUN | 140 / 145 | 102 / 150 |
+| Oct 3 2028 | NSH | P00582 | DC | P02055, 2031-R2-PIT | 117 / 123 | 93 / 104 |
+| Oct 10 2028 | DET | P01252 | MIN | P01774, 2031-R1-NSH, 2029-R2-DC, 2031-R4-DET | 343 / 498 | 386 / 407 |
+| Oct 10 2028 | MAD | Terjuan Porterfield (Nickel, 32) | MIA | Jaime Huxman (Slot, 29), 2029-R2-LON | 144 / 142 | 124 / 150 |
+| Oct 10 2028 | MUN | P01072 | MAD | P00945, 2030-R4-MUN | 65 / 89 | 71 / 75 |
+| Oct 10 2028 | DET | Tymari Sherer (LDE, 30) | PIT | P00018, 2029-R3-NSH, 2029-R3-DET, 2029-R6-DET | 173 / 196 | 148 / 156 |
+| Oct 17 2028 | MAD | P01596 | LV | P01563, 2029-R1-NSH, 2029-R1-DEN | 674 / 858 | 729 / 834 |
+| Oct 17 2028 | LA | P01268 | MIN | P03592, 2031-R1-DEN, 2031-R1-LA | 355 / 434 | 370 / 483 |
+| Oct 17 2028 | MIN | P01595 | LV | P01774, 2031-R1-NSH, 2031-R1-MIN, 2029-R2-DC | 629 / 1496 | 776 / 826 |
+| Oct 24 2028 | PAR | P01615 | LV | P02573, 2029-R1-DC, 2031-R1-PAR | 689 / 1066 | 668 / 741 |
+| Oct 24 2028 | PHI | P01022 | PAR | P03600, 2031-R3-PHI | 52 / 80 | 50 / 57 |
+| Oct 24 2028 | CLE | P01542 | NY | P01724, 2030-R4-CLE, 2029-R6-CLE | 41 / 90 | 41 / 45 |
+| Oct 24 2028 | DC | Sergio Belcombe (Outside, 30) | DEN | P02055, 2031-R2-DC, 2031-R2-PIT, 2029-R3-DC | 246 / 246 | 196 / 216 |
+| Oct 24 2028 | LON | P01847 | NO | P02967, 2031-R4-LON | 15 / 32 | 18 / 20 |
+| Oct 24 2028 | CIN | P01294 | NSH | P01346, 2029-R1-DET | 394 / 404 | 319 / 370 |
+| Oct 24 2028 | STL | P00581 | MIA | P00477, 2030-R1-DC, 2031-R1-PIT | 492 / 744 | 388 / 512 |
+| Oct 31 2028 | DEN | P01605 | LV | P02055, 2029-R2-TOR, 2030-R2-MUN, 2031-R2-DC | 283 / 737 | 436 / 467 |
+| Oct 31 2028 | LV | P01776 | NO | P01774, 2029-R6-LV | 15 / 16 | 14 / 16 |
+| Oct 31 2028 | MIA | Cornelius Hollsley (LDE, 30) | STL | P00477, 2029-R1-PIT, 2031-R1-PIT | 605 / 661 | 511 / 615 |
+| Mar 14 2029 | MIA | — | NY | P00578 | 379 / 0 | 0 / 404 |
+| Mar 14 2029 | DEN | — | NY | P01815 | 190 / 0 | 0 / 155 |
+| Mar 14 2029 | DEN | P02031 | BAY | 2029-R3-DC | 45 / 79 | 49 / 61 |
+| Mar 14 2029 | TOR | DeRell Radmore (OLB, 29) | ATL | 2031-R1-TOR, 2031-R2-TOR, 2031-R3-TOR | 481 / 624 | 528 / 563 |
+| Mar 14 2029 | DC | P02509 | MEX | 2030-R3-DC, 2031-R3-DC | 77 / 207 | 98 / 122 |
+| Mar 14 2029 | CIN | P00880 | CHI | 2029-R4-CIN | 26 / 25 | 19 / 24 |
+| Mar 14 2029 | CHI | P01294 | CIN | 2030-R1-CHI, 2030-R2-CLE | 374 / 401 | 357 / 405 |
+| Mar 14 2029 | MAD | P02334 | ATL | 2029-R1-BAY | 333 / 475 | 340 / 483 |
+| Mar 21 2029 | DEN | — | NY | P01130 | 298 / 0 | 0 / 322 |
+| Mar 21 2029 | STL | P00583 | PIT | 2031-R2-STL | 98 / 145 | 73 / 80 |
+| Mar 21 2029 | PIT | P00320 | CAR | 2031-R2-STL | 80 / 164 | 106 / 129 |
+| Mar 21 2029 | DET | P02122 | CHI | 2029-R3-STL, 2029-R5-DET | 60 / 94 | 69 / 73 |
+| Mar 21 2029 | DAL | Daonte Gill (OLB, 31) | BOS | 2031-R1-SEA | 168 / 616 | 317 / 347 |
+| Mar 21 2029 | STL | Alton Elmburn (Flex, 32) | DC | 2029-R1-PIT, 2030-R1-DAL, 2031-R1-PIT | 820 / 796 | 649 / 750 |
+| Mar 28 2029 | BAL | P02366 | MEX | 2031-R1-BAL, 2031-R5-BAL | 251 / 475 | 324 / 341 |
+| Mar 28 2029 | PIT | P01739 | HOU | 2030-R1-SEA | 209 / 364 | 253 / 280 |
+| Mar 28 2029 | DC | P02418 | PIT | 2031-R1-PIT | 207 / 217 | 133 / 189 |
+| Mar 28 2029 | MIN | Kenquan Harland (K, 34) | CHI | 2031-R3-MIN | 43 / 49 | 39 / 41 |
+| Mar 28 2029 | MAD | Kerius Shepard (P, 32) | PHI | 2031-R2-MAD | 104 / 107 | 88 / 113 |
+| Apr 4 2029 | CIN | P00121 | MAD | 2031-R4-CIN | 19 / 24 | 13 / 18 |
+| Apr 4 2029 | PIT | Laquan Stockwood (Two high, 33) | MAD | 2031-R1-PIT | 189 / 199 | 138 / 246 |
+| Apr 4 2029 | HOU | Valentin Presings (K, 36) | NO | 2030-R1-HOU | 280 / 292 | 263 / 278 |
+| Apr 4 2029 | LON | P01294 | CHI | 2031-R1-LON, 2031-R2-LON, 2029-R3-LON, 2031-R3-LON | 327 / 433 | 401 / 433 |
+| Apr 11 2029 | HOU | Kerius Shepard (P, 32) | MAD | 2030-R1-SEA | 280 / 281 | 247 / 281 |
+| Apr 18 2029 | BOS | P00092 | BAL | 2031-R3-BOS | 62 / 65 | 41 / 43 |
+| Apr 18 2029 | MAD | P00880 | CIN | 2030-R4-MUN | 19 / 22 | 18 / 20 |
+| Apr 18 2029 | PHI | Valentin Presings (K, 36) | HOU | 2031-R1-PHI | 268 / 302 | 238 / 253 |
+| Apr 25 2029 | CAR | — | CLE | P01324 | 31 / 0 | 0 / 48 |
+| Apr 25 2029 | LON | P01364 | DET | 2031-R5-LON | 6 / 10 | 5 / 7 |
+| Apr 25 2029 | NO | Alex Crosswin (K, 30) | MAD | 2031-R5-NO | 9 / 9 | 6 / 9 |
+| May 2 2029 | BAL | P01777 | KC | P03510, 2032-R4-BAL | 19 / 19 | 19 / 21 |
+| May 2 2029 | LON | P02191 | BAY | P02662, 2032-R5-LON | 7 / 17 | 8 / 9 |
+| May 2 2029 | NY | Sergio Greyley (K, 38) | DC | P03441, 2030-R1-NY, 2032-R2-NY | 406 / 378 | 348 / 391 |
+| May 2 2029 | CAR | Valentin Presings (K, 36) | PHI | P03367, 2031-R1-CAR | 303 / 292 | 246 / 266 |
+| May 9 2029 | DC | Quinmar Talton (LS, 39) | BAY | P04152, 2032-R4-DC | 15 / 19 | 11 / 18 |
+| May 9 2029 | CIN | Sergio Greyley (K, 38) | NY | P02950, 2030-R1-CHI, 2032-R3-CIN | 409 / 371 | 333 / 355 |
+| May 9 2029 | CHI | Sergio Greyley (K, 38) | CIN | P04181, 2031-R1-LON, 2030-R2-CHI | 376 / 396 | 371 / 417 |
+| Aug 7 2029 | STL | P01381 | NSH | P03306, 2032-R1-STL | 233 / 704 | 177 / 279 |
+| Aug 7 2029 | DET | Valentin Presings (K, 36) | CAR | Salvador Castillo (QB, 30), 2032-R1-DET | 202 / 345 | 271 / 307 |
+| Aug 14 2029 | DC | Tervaun Crawwick (P, 42) | CHI | P03441, 2032-R2-NY | 89 / 91 | 67 / 99 |
+| Aug 21 2029 | LON | Taulia Caldham (LS, 29) | DET | P00890, 2032-R3-LON | 36 / 43 | 30 / 41 |
+| Aug 28 2029 | PHI | P00594 | MIA | P00152, 2032-R1-PHI | 298 / 296 | 249 / 285 |
+| Aug 28 2029 | LA | Tavon Jackson (RDE, 30) | NO | P02715, 2032-R1-LA, 2032-R2-LA | 253 / 410 | 308 / 360 |
+| Aug 28 2029 | PIT | Tersean Oakby (QB, 32) | TOR | P04224, 2031-R1-DET, 2031-R1-STL, 2030-R2-SEA | 487 / 1086 | 710 / 778 |
+| Sep 11 2029 | CLE | P01887 | MEX | P01536, 2032-R3-CLE | 146 / 150 | 66 / 89 |
+| Sep 11 2029 | SEA | P01536 | MEX | P03353, 2032-R3-SEA | 33 / 105 | 34 / 60 |
+| Sep 11 2029 | MIA | Lefiti Woodlow (Slot, 31) | VAN | P03090, 2031-R2-MIA | 115 / 263 | 134 / 148 |
+| Sep 18 2029 | CLE | Camden Ellcombe (MIKE, 31) | MAD | P01435, 2032-R1-CLE | 174 / 328 | 190 / 261 |
+| Sep 18 2029 | DAL | P00387 | BAL | P01623, 2032-R6-DAL | 95 / 100 | 51 / 53 |
+| Sep 25 2029 | BAL | Alijah Prescott (Sub linebacker, 29) | VAN | P02959, 2030-R2-BAL | 129 / 217 | 148 / 174 |
+| Oct 2 2029 | PAR | P00720 | CAR | P03067, 2030-R3-PAR | 80 / 96 | 75 / 85 |
+| Oct 2 2029 | DAL | P01209 | DC | P00387, 2032-R3-DAL | 120 / 145 | 104 / 110 |
+| Oct 9 2029 | DC | P01384 | KC | P00736, 2030-R1-NY, 2030-R1-DAL, 2032-R3-DC | 666 / 895 | 758 / 810 |
+| Oct 9 2029 | PAR | P00792 | NSH | P02055, 2030-R1-NSH, 2032-R1-PAR | 711 / 671 | 599 / 670 |
+| Oct 16 2029 | DAL | P00787 | NSH | P02023, 2032-R1-DAL, 2032-R2-DAL | 309 / 600 | 396 / 456 |
+| Oct 16 2029 | HOU | P01401 | KC | P01891, 2031-R1-PHI, 2032-R4-HOU | 418 / 482 | 417 / 438 |
+| Oct 16 2029 | BAL | Kaleb Dunburn (Gadget, 29) | MIA | P01623, 2032-R1-BAL, 2032-R2-BAL | 383 / 372 | 388 / 425 |
+| Oct 23 2029 | SEA | P01064 | CLE | P01536, 2032-R1-SEA, 2032-R2-SEA, 2030-R4-SEA | 371 / 372 | 346 / 368 |
+| Oct 23 2029 | LON | P01400 | KC | P03739, 2032-R1-LON, 2032-R2-LON | 259 / 482 | 353 / 394 |
+| Oct 23 2029 | PAR | P00993 | NSH | P03402, 2030-R1-LON | 392 / 365 | 333 / 364 |
+| Oct 23 2029 | LA | Maurion Thackfield (LT, 32) | CAR | P02918, 2030-R2-LA, 2032-R3-LA | 141 / 351 | 208 / 233 |
+| Oct 23 2029 | DC | P00514 | DAL | P00282, 2032-R1-DC | 222 / 267 | 151 / 181 |
+| Oct 23 2029 | DEN | P02191 | LON | P02772, 2030-R5-DEN | 13 / 14 | 12 / 13 |
+| Oct 23 2029 | STL | P03092 | BOS | P04308, 2032-R3-STL | 47 / 74 | 42 / 66 |
+| Oct 30 2029 | DAL | P00776 | NSH | P02076, 2032-R1-DC | 177 / 584 | 248 / 286 |
+| Oct 30 2029 | TOR | P01544 | KC | P01474, 2032-R1-TOR | 348 / 324 | 287 / 333 |
+| Oct 30 2029 | CLE | P01126 | CHI | P01536, 2032-R2-CLE | 196 / 238 | 150 / 188 |
+| Oct 30 2029 | MIN | P00720 | PAR | P02656, 2032-R2-MIN | 105 / 124 | 73 / 128 |
+| Oct 30 2029 | LA | P01362 | CAR | P03250, 2032-R6-LA | 9 / 24 | 9 / 10 |
+| Mar 14 2030 | BOS | — | BAL | P00979 | 35 / 0 | 0 / 33 |
+| Mar 14 2030 | MUN | P00655 | ATL | 2032-R2-MUN | 137 / 192 | 122 / 148 |
+| Mar 14 2030 | CLE | P01378 | CIN | 2032-R2-SEA | 65 / 90 | 57 / 108 |
+| Mar 14 2030 | DC | Jarick Dean (Nickel, 30) | LV | 2032-R2-DC, 2032-R3-DAL | 124 / 360 | 177 / 195 |
+| Mar 14 2030 | STL | P01963 | LA | 2032-R2-STL, 2031-R3-STL | 124 / 120 | 89 / 107 |
+| Mar 14 2030 | MIA | Dante Sutburn (Two high, 32) | CAR | 2030-R1-DC, 2030-R1-MIN | 738 / 1498 | 848 / 972 |
+| Mar 14 2030 | KC | P00625 | MEX | 2030-R1-NY, 2032-R1-TOR | 666 / 882 | 589 / 770 |
+| Mar 14 2030 | CIN | Kerius Shepard (P, 32) | HOU | 2030-R1-CIN | 383 / 412 | 280 / 364 |
+| Mar 21 2030 | DET | Quinmar Talton (LS, 39) | CHI | 2032-R4-DET | 15 / 16 | 12 / 17 |
+| Mar 21 2030 | MIN | P03262 | MAD | 2031-R1-DEN | 226 / 362 | 238 / 272 |
+| Mar 21 2030 | PAR | Tersean Pencott (RDE, 30) | LV | 2032-R2-PAR | 125 / 154 | 85 / 137 |
+| Mar 21 2030 | PHI | P03155 | MAD | 2030-R3-PHI | 66 / 67 | 44 / 60 |
+| Mar 28 2030 | PIT | P02917 | BOS | 2031-R3-PIT | 37 / 106 | 64 / 69 |
+| Mar 28 2030 | BAY | P01646 | MIA | 2032-R3-BAY | 43 / 53 | 40 / 42 |
+| Mar 28 2030 | MEX | Ike Camford (DT, 31) | CAR | 2032-R3-CLE | 59 / 72 | 49 / 65 |
+| Mar 28 2030 | NO | Herman Edell (Outside, 30) | MIA | 2030-R1-HOU, 2030-R1-NO | 550 / 1004 | 621 / 738 |
+| Mar 28 2030 | CAR | P02578 | ATL | 2030-R1-DC, 2030-R1-CAR, 2030-R1-MIN, 2032-R6-CAR | 1465 / 1465 | 1384 / 1455 |
+| Mar 28 2030 | MIA | Kordell Medmore (Outside, 34) | PHI | 2030-R1-HOU, 2030-R1-NO, 2032-R1-PHI | 975 / 1300 | 925 / 1048 |
+| Apr 4 2030 | CLE | P01128 | CHI | 2032-R1-SEA | 155 / 186 | 127 / 232 |
+| Apr 4 2030 | SEA | Dorian Wynson (MIKE, 30) | KC | 2030-R3-SEA, 2031-R3-SEA | 79 / 189 | 112 / 120 |
+| Apr 4 2030 | DAL | Ramon Harwin (Nickel, 30) | CHI | 2031-R2-DET, 2032-R4-DAL | 91 / 155 | 111 / 121 |
+| Apr 4 2030 | PHI | P01131 | HOU | 2030-R2-PHI | 157 / 178 | 124 / 146 |
+| Apr 4 2030 | CHI | P01294 | LON | 2031-R1-CHI, 2030-R3-CHI | 307 / 349 | 227 / 250 |
+| Apr 11 2030 | SEA | P00436 | BAL | 2030-R3-SEA-comp12, 2030-R5-SEA | 52 / 179 | 61 / 65 |
+| Apr 11 2030 | DC | P02405 | CIN | 2030-R3-DC-comp3, 2030-R3-DC-comp16, 2030-R3-DC-comp23 | 164 / 241 | 152 / 196 |
+| Apr 18 2030 | VAN | Adonis Bond (K, 38) | CAR | 2030-R1-MIA | 429 / 397 | 372 / 486 |
+| Apr 18 2030 | MAD | Jamar Sumham (QB, 35) | DEN | 2030-R1-SEA, 2032-R1-CLE | 579 / 891 | 726 / 795 |
+| Apr 18 2030 | MIN | Adonis Bond (K, 38) | VAN | 2031-R1-DAL, 2032-R1-MIN | 430 / 823 | 510 / 645 |
+| Apr 25 2030 | CAR | — | CLE | P00772 | 26 / 0 | 0 / 48 |
+| Apr 25 2030 | BAY | — | NY | P01423 | 6 / 0 | 0 / 6 |
+| Apr 25 2030 | ATL | P01450 | VAN | 2032-R1-ATL | 352 / 337 | 248 / 313 |
+| Apr 25 2030 | DEN | P03349 | LV | 2032-R2-DEN | 137 / 158 | 99 / 137 |
+| Apr 25 2030 | MIN | Kerius Shepard (P, 32) | CIN | 2031-R1-LA, 2031-R2-MIN | 320 / 382 | 382 / 402 |
+| May 2 2030 | MAD | P00622 | BOS | P03880, 2031-R1-PIT | 333 / 581 | 442 / 458 |
+| May 2 2030 | NY | P01387 | DC | Shanvin Escobar (NT, 28), 2031-R1-NY | 314 / 292 | 264 / 303 |
+| May 2 2030 | DC | P01387 | NY | Shanvin Escobar (NT, 28), 2031-R1-NY | 303 / 300 | 257 / 314 |
+| May 9 2030 | CLE | P00053 | CHI | Jamond Sumwood (Flex, 28), 2033-R3-CLE | 28 / 38 | 23 / 42 |
+| May 9 2030 | NY | P01387 | DC | Shanvin Escobar (NT, 28), 2031-R1-NY | 314 / 292 | 264 / 303 |
+| Aug 6 2030 | LON | P01875 | MEX | P03993, 2033-R2-LON | 75 / 168 | 86 / 139 |
+| Aug 13 2030 | CLE | P01916 | CHI | P04304, 2031-R4-CLE | 23 / 43 | 27 / 29 |
+| Aug 13 2030 | SEA | Marante Ramworth (RDE, 28) | BOS | P04046, 2033-R1-SEA | 177 / 366 | 221 / 349 |
+| Aug 13 2030 | DC | P01387 | NY | Shanvin Escobar (NT, 28), 2031-R1-NY | 303 / 300 | 257 / 314 |
+| Aug 20 2030 | DC | P01845 | CAR | P04876, 2033-R6-DC | 5 / 28 | 6 / 8 |
+| Aug 20 2030 | NY | P01387 | DC | Shanvin Escobar (NT, 28), 2031-R1-NY | 314 / 292 | 264 / 303 |
+| Aug 27 2030 | CLE | Laquan Stockwood (Two high, 33) | PIT | P02898, 2033-R1-CLE | 170 / 253 | 144 / 201 |
+| Aug 27 2030 | MIA | P01190 | DET | P04247, 2031-R1-MIA, 2033-R1-MIA | 612 / 697 | 463 / 524 |
+| Aug 27 2030 | BAY | Zane Stoneton (Boundary, 28) | VAN | P02700, 2032-R1-BAY | 259 / 259 | 146 / 315 |
+| Aug 27 2030 | CHI | Karl Norham (LT, 32) | DET | Laonte Howard (OLB, 30), 2031-R2-LON | 351 / 455 | 302 / 326 |
+| Aug 27 2030 | SEA | P01006 | PAR | P00149, 2033-R2-SEA, 2031-R4-SEA | 187 / 441 | 226 / 239 |
+| Sep 10 2030 | LON | P01823 | STL | P04720, 2033-R1-LON | 179 / 175 | 119 / 205 |
+| Sep 10 2030 | CLE | P01933 | VAN | Aidan Bramland (RDE, 29), 2033-R2-CLE | 102 / 711 | 124 / 164 |
+| Sep 10 2030 | VAN | Matt Saxburn (SAM, 30) | PAR | P01964, 2031-R1-MAD, 2031-R1-DAL, 2033-R2-CLE | 966 / 951 | 828 / 873 |
+| Sep 17 2030 | NY | Deshon Bridgeell (SAM, 30) | CHI | P01249, 2033-R2-NY | 97 / 130 | 98 / 103 |
+| Sep 17 2030 | NSH | Matt Saxburn (SAM, 30) | VAN | P02653, 2033-R1-NSH, 2032-R1-DC, 2032-R1-NSH | 846 / 1046 | 880 / 927 |
+| Sep 24 2030 | BAY | P00322 | DC | P02629, 2031-R3-BAY | 73 / 75 | 62 / 68 |
+| Sep 24 2030 | ATL | Jack Wardton (OLB, 29) | BOS | P02685, 2031-R1-TOR | 457 / 496 | 433 / 462 |
+| Sep 24 2030 | MIA | Jarvis Cole (RT, 30) | CHI | P00165, 2032-R1-BAL, 2031-R4-MIA | 362 / 501 | 341 / 360 |
+| Sep 24 2030 | DC | Valentin Presings (K, 36) | DET | P02629, 2031-R1-NY, 2033-R2-DC | 406 / 377 | 363 / 389 |
+| Oct 1 2030 | DET | Braxton Copeland (C, 30) | CHI | P00282, 2033-R1-MIA | 212 / 205 | 143 / 243 |
+| Oct 1 2030 | STL | Derrell Manshurst (NT, 30) | NSH | P02644, 2033-R2-STL | 87 / 107 | 56 / 118 |
+| Oct 1 2030 | PAR | P00110 | BOS | P01964, 2031-R1-MAD, 2031-R1-DAL, 2033-R1-PAR | 1045 / 1372 | 1207 / 1289 |
+| Oct 8 2030 | LV | P02171 | KC | Jaylon Cransley (Boundary, 30), 2031-R1-NSH, 2031-R1-PAR, 2031-R1-MIN | 1306 / 1236 | 1163 / 1210 |
+| Oct 8 2030 | DET | Tim Ramson (RT, 33) | VAN | P02629, 2031-R1-NY, 2031-R1-MIA, 2033-R1-DET | 796 / 1749 | 1090 / 1131 |
+| Oct 8 2030 | LA | Grady Rocklow (MIKE, 28) | CAR | P03138, 2033-R2-LA | 87 / 229 | 134 / 164 |
+| Oct 8 2030 | LON | P01069 | CAR | P03579, 2031-R1-CHI | 289 / 388 | 205 / 473 |
+| Oct 15 2030 | DET | Evan Pensley (MIKE, 31) | NY | P03382, 2031-R2-LON, 2032-R2-DET, 2033-R2-DC | 306 / 311 | 311 / 329 |
+| Oct 15 2030 | CIN | Lance Barkell (C, 34) | VAN | P00963, 2031-R1-LON, 2032-R1-CIN | 641 / 948 | 612 / 732 |
+| Oct 15 2030 | DAL | Paul Newford (RG, 31) | CHI | P04890, 2031-R2-DAL | 106 / 168 | 112 / 142 |
+| Oct 15 2030 | NSH | P03259 | ATL | P02644, 2032-R1-PAR, 2032-R1-STL, 2032-R1-DAL | 852 / 1102 | 868 / 1077 |
+| Oct 22 2030 | PHI | P00553 | VAN | P03929, 2031-R1-CAR, 2031-R2-PHI | 519 / 1001 | 540 / 570 |
+| Oct 22 2030 | KC | P00021 | BAL | P01420, 2031-R1-PHI, 2031-R1-NSH, 2031-R1-PAR | 1205 / 1285 | 978 / 1043 |
+| Oct 22 2030 | BAY | P01197 | DET | P02956, 2032-R2-BAY | 117 / 128 | 94 / 99 |
+| Oct 22 2030 | NO | P00992 | SEA | P03163, 2033-R2-NO | 88 / 149 | 63 / 87 |
+| Oct 22 2030 | LA | P01387 | NY | P01968, 2033-R1-LA | 245 / 315 | 257 / 279 |
+| Oct 29 2030 | NY | Treandre Garrwell (Single high, 34) | BAL | P03166, 2032-R1-NY, 2033-R1-NY | 457 / 688 | 421 / 502 |
+| Oct 29 2030 | PAR | Stetson Wardburn (QB, 34) | VAN | P04138, 2031-R2-PAR, 2033-R2-CLE | 308 / 446 | 294 / 318 |
+| Oct 29 2030 | DET | P00396 | CHI | P01731, 2033-R5-DET | 14 / 24 | 14 / 15 |
+| Oct 29 2030 | NO | P01545 | NSH | P01080, 2032-R3-NO | 50 / 153 | 63 / 67 |
+| Oct 29 2030 | KC | Ryder Wenmont (QB, 38) | MAD | P03678, 2032-R1-LON | 280 / 457 | 249 / 263 |
+| Oct 29 2030 | MIN | Sawyer Talfield (P, 35) | PAR | P03959, 2033-R1-MIN | 211 / 264 | 205 / 302 |
+| Mar 14 2031 | MIA | — | NY | P00562 | 276 / 0 | 0 / 369 |
+| Mar 14 2031 | CHI | — | NY | P02109 | 134 / 0 | 0 / 146 |
+| Mar 14 2031 | CHI | Kenquan Harland (K, 34) | MIN | 2031-R3-LON | 61 / 64 | 39 / 52 |
+| Mar 14 2031 | PHI | LaMari Diaz (Rush specialist, 31) | LV | 2032-R1-PHI, 2033-R1-PHI | 541 / 1047 | 598 / 670 |
+| Mar 14 2031 | LA | Marante Hollmont (P, 30) | BOS | 2032-R5-LA | 7 / 21 | 12 / 13 |
+| Mar 14 2031 | PAR | Marquez Bridgeell (QB, 30) | CIN | 2033-R1-MIN | 297 / 293 | 202 / 257 |
+| Mar 14 2031 | BAL | Dante Sutburn (Two high, 32) | MIA | 2031-R1-PHI, 2031-R1-NSH, 2031-R1-PAR | 937 / 1247 | 1086 / 1187 |
+| Mar 14 2031 | SEA | Alijah Prescott (Sub linebacker, 29) | BAL | 2033-R2-NO, 2031-R3-SEA-comp19, 2033-R4-SEA | 130 / 328 | 161 / 176 |
+| Mar 14 2031 | PIT | Jamel Greenden (Nickel, 30) | LV | 2032-R1-PIT, 2033-R1-PIT, 2033-R1-CLE, 2033-R2-PIT | 667 / 1448 | 1075 / 1133 |
+| Mar 21 2031 | DAL | — | NY | Paul Newford (RG, 31) | 114 / 0 | 0 / 108 |
+| Mar 21 2031 | NY | P03955 | MUN | 2033-R4-NY | 16 / 42 | 22 / 24 |
+| Mar 21 2031 | BAY | Shanvon Oaklow (Goal-line back, 30) | LV | 2033-R1-BAY, 2033-R3-BAY | 259 / 484 | 348 / 383 |
+| Mar 28 2031 | PIT | P00938 | BAL | 2032-R2-PIT | 87 / 167 | 70 / 114 |
+| Mar 28 2031 | NO | P02244 | CIN | 2031-R2-NO | 110 / 215 | 123 / 154 |
+| Mar 28 2031 | VAN | Mateo Haybrook (WILL, 29) | PAR | 2031-R1-NY, 2033-R2-CLE | 472 / 568 | 469 / 515 |
+| Apr 11 2031 | DAL | Nalu Lambert (Two high, 32) | CHI | 2033-R1-DAL | 168 / 210 | 140 / 232 |
+| Apr 11 2031 | DET | Jayjuan Seler (LS, 36) | MIN | 2031-R6-DET | 6 / 8 | 5 / 6 |
+| Apr 11 2031 | DC | Tristan Hatherberg (DT, 29) | SEA | 2033-R1-DC, 2031-R3-BAY, 2031-R3-DC-comp7, 2033-R5-DC | 319 / 372 | 259 / 273 |
+| Apr 11 2031 | CIN | P02858 | MIA | 2031-R1-CIN, 2031-R1-LA, 2033-R1-MIN, 2032-R2-CIN | 1144 / 1624 | 1141 / 1206 |
+| Apr 11 2031 | NY | Tatum Midridge (Goal-line back, 29) | DEN | 2033-R1-LA, 2031-R2-NY, 2031-R2-LON, 2032-R3-NY | 527 / 577 | 729 / 768 |
+| Apr 18 2031 | PHI | P00640 | ATL | 2033-R3-PHI | 48 / 78 | 38 / 63 |
+| Apr 25 2031 | MIA | — | NY | P02348, 2033-R7-MIA | 52 / 0 | 0 / 73 |
+| Apr 25 2031 | CHI | — | NY | P01141 | 67 / 0 | 0 / 65 |
+| Apr 25 2031 | NO | Karl Radstone (LS, 37) | NSH | 2033-R5-NO | 6 / 8 | 4 / 6 |
+| Apr 25 2031 | PAR | Terrick Lamton (MIKE, 30) | VAN | 2032-R2-MIN, 2033-R2-CLE, 2033-R2-PAR | 385 / 398 | 312 / 343 |
+| May 2 2031 | SEA | P01387 | LA | P04553, 2034-R1-SEA, 2034-R2-SEA | 249 / 239 | 229 / 249 |
+| May 9 2031 | DET | P01019 | BAY | P04383, 2034-R5-DET | 8 / 13 | 8 / 9 |
+| Aug 12 2031 | DC | Toks Caldburn (P, 31) | BAY | P05307, 2034-R1-DC, 2034-R2-DC, 2034-R3-DC | 332 / 444 | 331 / 352 |
+| Aug 19 2031 | DET | P00398 | DC | P04364, 2032-R6-DET | 7 / 8 | 6 / 7 |
+| Aug 19 2031 | CHI | Shanshawn Sparks (K, 37) | DC | P04643, 2032-R1-BAL, 2032-R1-CHI, 2032-R1-SEA | 943 / 968 | 868 / 908 |
+| Aug 26 2031 | LON | Laonte Howard (OLB, 30) | DET | P03168, 2034-R1-LON, 2034-R3-LON | 220 / 342 | 228 / 251 |
+| Aug 26 2031 | NY | P01353 | CIN | Ahmed Rutlow (QB, 29), 2034-R1-NY | 276 / 387 | 214 / 305 |
+| Sep 9 2031 | BAY | Feleti Reddale (DT, 29) | LV | P00093, 2034-R2-DC | 131 / 279 | 162 / 175 |
+| Sep 9 2031 | LV | Kenquan Harland (K, 34) | CHI | P00093 | 38 / 43 | 43 / 82 |
+| Sep 9 2031 | MUN | P02790 | HOU | P04759, 2034-R2-MUN | 143 / 140 | 106 / 126 |
+| Sep 9 2031 | CIN | Rex Huxman (P, 32) | KC | Ahmed Rutlow (QB, 29) | 48 / 46 | 29 / 51 |
+| Sep 16 2031 | NY | Arturo Lindcott (Rush specialist, 30) | CHI | P03037, 2032-R2-DET, 2032-R3-CIN | 214 / 278 | 210 / 234 |
+| Sep 16 2031 | LON | P01707 | NSH | P04787 | 16 / 25 | 14 / 15 |
+| Sep 16 2031 | VAN | P01690 | DAL | P01468 | 155 / 242 | 200 / 247 |
+| Sep 16 2031 | BAY | Tristan Hatherberg (DT, 29) | DC | P02847, 2034-R1-DC, 2034-R3-DC | 297 / 311 | 270 / 295 |
+| Sep 23 2031 | NSH | Walker Southden (Boundary, 31) | MEX | Cruz Rutwell (Sub linebacker, 28), 2034-R2-NSH | 81 / 246 | 126 / 144 |
+| Sep 23 2031 | MUN | LaMari Kirkcombe (LG, 32) | MEX | Rory Lamham (Single high, 30), 2033-R2-MUN | 153 / 203 | 134 / 148 |
+| Sep 30 2031 | LON | P03915 | KC | P00138, 2034-R2-LON, 2032-R7-LON | 82 / 187 | 115 / 122 |
+| Sep 30 2031 | VAN | Treandre Huxcombe (LT, 31) | CIN | P01414 | 149 / 170 | 126 / 206 |
+| Sep 30 2031 | MUN | P01014 | PAR | P01584, 2032-R1-MUN, 2033-R1-MUN | 738 / 680 | 660 / 696 |
+| Oct 7 2031 | NO | P00236 | NSH | P03036, 2032-R1-NO, 2032-R1-LA, 2034-R2-NO | 573 / 807 | 516 / 546 |
+| Oct 7 2031 | DC | P01596 | VAN | P00324, 2032-R1-BAL, 2034-R1-DC | 590 / 854 | 473 / 656 |
+| Oct 7 2031 | DET | P01466 | MEX | P04849, 2034-R1-LON, 2034-R1-DET | 411 / 1250 | 557 / 665 |
+| Oct 7 2031 | PAR | Jamar Sumham (QB, 35) | MAD | P03389, 2032-R1-MUN, 2034-R1-PAR | 671 / 723 | 464 / 567 |
+| Oct 7 2031 | LON | Kenquan Harland (K, 34) | LV | P03971, 2034-R4-LON | 26 / 64 | 24 / 33 |
+| Oct 7 2031 | VAN | P00586 | PAR | P00324, 2034-R2-VAN | 175 / 321 | 163 / 203 |
+| Oct 7 2031 | LA | Archer Sandoval (Edge, 27) | BOS | P01979, 2034-R1-LA, 2034-R4-LA | 244 / 505 | 391 / 417 |
+| Oct 7 2031 | KC | P02345 | CAR | P00138, 2032-R1-KC, 2034-R1-KC, 2033-R2-KC | 736 / 1354 | 904 / 950 |
+| Oct 14 2031 | PAR | P01882 | MEX | P00126, 2033-R1-MUN, 2033-R2-SEA, 2034-R4-PAR | 497 / 788 | 498 / 526 |
+| Oct 14 2031 | CIN | P00899 | VAN | P01785, 2033-R1-CIN | 278 / 350 | 273 / 294 |
+| Oct 14 2031 | DAL | Timothy Medina (Outside, 35) | MAD | P05465, 2034-R1-DAL, 2033-R2-DAL, 2034-R2-DAL | 315 / 804 | 430 / 456 |
+| Oct 14 2031 | LA | Santiago Warson (MIKE, 30) | MIA | P04561, 2034-R1-SEA | 178 / 353 | 213 / 284 |
+| Oct 14 2031 | ATL | P00163 | PHI | P01577, 2032-R3-ATL | 85 / 105 | 67 / 70 |
+| Oct 14 2031 | CLE | Nalu Lambert (Two high, 32) | DAL | Antoine Ballard (LT, 29), 2034-R1-CLE | 166 / 211 | 148 / 178 |
+| Oct 14 2031 | CHI | Toks Caldburn (P, 31) | DC | P03037, 2033-R1-MIA, 2033-R1-CHI, 2032-R2-NY | 623 / 573 | 531 / 575 |
+| Oct 21 2031 | NO | P01540 | MAD | P03810, 2033-R1-NO, 2032-R2-NO | 285 / 838 | 377 / 408 |
+| Oct 21 2031 | NO | P01871 | MEX | Ade Pickfield (LT, 30), 2034-R1-NO | 183 / 690 | 319 / 341 |
+| Oct 21 2031 | SEA | P00586 | VAN | Leo Colewood (Boundary, 29), 2033-R1-DC | 202 / 347 | 263 / 301 |
+| Oct 21 2031 | CLE | Mario Woodby (LT, 28) | LV | P02467, 2034-R2-CLE, 2034-R3-CLE, 2034-R4-CLE | 122 / 398 | 218 / 230 |
+| Oct 21 2031 | MIA | Jamar Sumham (QB, 35) | PAR | Damian Holcombe (Outside, 28), 2032-R1-MIA, 2033-R1-MIN | 630 / 797 | 649 / 687 |
+| Oct 28 2031 | DAL | P01895 | MEX | P02997, 2034-R1-CLE | 178 / 752 | 224 / 340 |
+| Oct 28 2031 | BOS | P01835 | TOR | P01799, 2034-R3-BOS | 74 / 150 | 63 / 71 |
+| Oct 28 2031 | DC | Sergio Greyley (K, 38) | CHI | Tymar Fenby (Boundary, 28), 2033-R1-MIA | 225 / 239 | 163 / 242 |
+| Oct 28 2031 | LON | P00093 | CHI | P03249, 2033-R3-LON | 58 / 89 | 61 / 65 |
+| Oct 28 2031 | BAL | P01410 | LV | Victor Edmont (K, 30), 2034-R3-BAL | 48 / 74 | 42 / 61 |
+| Mar 14 2032 | CHI | — | NY | P01221 | 209 / 0 | 0 / 163 |
+| Mar 14 2032 | NSH | Walsh Everard (RDE, 28) | BOS | 2034-R2-NO | 74 / 232 | 137 / 146 |
+| Mar 14 2032 | BAL | Salvador Oakland (Single high, 30) | MUN | 2034-R1-BAL | 243 / 291 | 191 / 326 |
+| Mar 14 2032 | MAD | Joseph Benwood (Big nickel, 31) | HOU | 2032-R2-MAD | 142 / 179 | 144 / 159 |
+| Mar 14 2032 | PAR | King Dorsey (C, 29) | LV | 2034-R2-PAR | 125 / 134 | 83 / 137 |
+| Mar 14 2032 | DC | Shanshawn Sparks (K, 37) | CHI | 2032-R1-CHI, 2032-R1-SEA, 2034-R3-DC | 641 / 841 | 673 / 720 |
+| Mar 14 2032 | CHI | P02345 | KC | 2032-R1-CHI, 2032-R1-SEA, 2033-R1-MIA, 2034-R1-CHI | 1159 / 1713 | 1183 / 1348 |
+| Mar 21 2032 | NO | Shanquan Camwin (Rush specialist, 28) | CHI | 2032-R2-LA | 110 / 204 | 126 / 145 |
+| Mar 21 2032 | STL | Samuel Iverson (LDE, 28) | SEA | 2033-R1-LON | 224 / 257 | 171 / 194 |
+| Mar 21 2032 | HOU | LaJuan Woodley (LDE, 27) | VAN | 2033-R2-HOU | 122 / 152 | 109 / 116 |
+| Mar 21 2032 | MAD | Owen Morburn (RDE, 29) | DEN | 2032-R1-LON, 2032-R1-MUN, 2032-R1-MAD, 2033-R1-MAD | 1344 / 1584 | 1710 / 1768 |
+| Mar 21 2032 | VAN | P02171 | LV | 2032-R1-DC, 2032-R1-BAL, 2034-R3-VAN | 813 / 1281 | 891 / 939 |
+| Mar 21 2032 | MEX | Rodney Cartden (Outside, 28) | MIA | 2032-R1-TOR, 2032-R1-MEX, 2033-R1-MUN, 2033-R1-MEX | 1275 / 1747 | 1338 / 1390 |
+| Mar 28 2032 | MAD | P01690 | VAN | 2034-R1-PAR | 246 / 242 | 198 / 266 |
+| Mar 28 2032 | CIN | Wyatt Deanley (OLB, 30) | NY | 2034-R1-NY, 2034-R2-CIN | 365 / 411 | 266 / 309 |
+| Apr 4 2032 | ATL | Rafael Lefèvre (Nickel, 28) | VAN | 2034-R1-ATL | 226 / 303 | 195 / 266 |
+| Apr 11 2032 | CLE | P00227 | PHI | 2032-R4-CLE, 2033-R4-CLE, 2034-R7-CLE | 52 / 55 | 46 / 51 |
+| Apr 11 2032 | LA | P02250 | MEX | 2032-R2-STL, 2033-R4-LA | 122 / 264 | 156 / 171 |
+| Apr 18 2032 | CIN | P01291 | BAY | 2032-R3-CIN-comp4 | 65 / 85 | 49 / 54 |
+| Apr 18 2032 | DET | P01908 | MEX | 2034-R2-DET | 85 / 126 | 81 / 109 |
+| Apr 18 2032 | SEA | P01884 | CAR | 2034-R3-SEA | 31 / 153 | 46 / 65 |
+| Apr 18 2032 | VAN | LaMari Diaz (Rush specialist, 31) | PHI | 2032-R1-ATL, 2032-R1-NSH, 2032-R1-MIN, 2032-R1-CIN | 1532 / 1679 | 1409 / 1465 |
+| Apr 25 2032 | BOS | — | NY | P00102 | 575 / 0 | 0 / 730 |
+| Apr 25 2032 | PHI | — | NY | P00594 | 120 / 0 | 0 / 146 |
+| May 2 2032 | CHI | Zavier Mansridge (Boundary, 30) | LV | Kenrell Hazelman (C, 26), 2033-R2-NY | 133 / 287 | 141 / 154 |
+| May 2 2032 | LV | Wallace Shawell (LS, 36) | BOS | Kenrell Hazelman (C, 26), 2033-R5-LV | 15 / 16 | 14 / 16 |
+| May 2 2032 | DET | Kerius Shepard (P, 32) | MIN | Reed Normont (Rush specialist, 27), 2035-R1-DET, 2033-R2-DET, 2035-R2-DET | 401 / 661 | 536 / 575 |
+| May 9 2032 | LV | P01019 | BOS | Bryson Aldman (Boundary, 27), 2035-R6-LV | 8 / 9 | 6 / 9 |
+| May 9 2032 | CLE | Jalen Medings (P, 37) | LV | Arlen Hatherland (Box, 28), 2034-R5-CLE | 11 / 21 | 12 / 13 |
+| May 9 2032 | PAR | P01088 | LV | Donovan Newmore (Fullback, 27), 2033-R7-PAR | 5 / 10 | 5 / 5 |
+| Aug 17 2032 | PIT | Toks Caldburn (P, 31) | CHI | P05418, 2034-R1-PIT, 2035-R1-PIT, 2035-R2-PIT | 460 / 558 | 547 / 574 |
+| Aug 17 2032 | CHI | Toks Caldburn (P, 31) | PIT | P05418, 2033-R1-DAL, 2035-R1-PIT, 2035-R2-PIT | 675 / 621 | 491 / 535 |
+| Aug 31 2032 | DC | Ramond Dorford (Rush specialist, 32) | VAN | P02528, 2035-R1-DC | 220 / 430 | 248 / 278 |
+| Aug 31 2032 | NSH | P00310 | DC | P02851, 2035-R1-NSH, 2033-R3-NSH | 261 / 363 | 300 / 323 |
+| Aug 31 2032 | PIT | Toks Caldburn (P, 31) | CHI | Gordon Medsley (K, 29), 2033-R1-DAL, 2035-R1-PIT, 2035-R2-PIT | 535 / 603 | 621 / 676 |
+| Sep 14 2032 | NSH | Asher Curtis (RDE, 27) | VAN | Wilson Stephens (MIKE, 27), 2034-R1-NSH | 182 / 196 | 148 / 264 |
+| Sep 14 2032 | MAD | Harvey Floyd (Gadget, 30) | CHI | P04530, 2033-R1-NO, 2035-R4-MAD | 376 / 622 | 340 / 360 |
+| Sep 21 2032 | CLE | P00051 | PIT | Sven Schreiber (MIKE, 28), 2034-R6-CLE | 13 / 14 | 11 / 12 |
+| Sep 28 2032 | STL | P01880 | KC | Henry Wadmore (Outside, 28), 2033-R1-STL, 2034-R1-STL, 2035-R1-STL | 718 / 1395 | 833 / 932 |
+| Sep 28 2032 | DAL | Adonis Bond (K, 38) | LV | Trelen Greyland (Inline, 26), 2035-R1-DAL | 170 / 766 | 246 / 327 |
+| Oct 5 2032 | NY | P02140 | MIN | Tama Granlow (LT, 29), 2034-R1-NY | 232 / 279 | 175 / 304 |
+| Oct 5 2032 | NO | Cyrus Aldberg (DT, 26) | DEN | P06040, 2035-R1-NO | 173 / 337 | 177 / 330 |
+| Oct 12 2032 | NO | P01898 | NY | Baker Foxmore (NT, 27), 2033-R3-NO | 47 / 127 | 45 / 55 |
+| Oct 12 2032 | BAL | Fletcher Nelson (MIKE, 29) | BOS | P03840, 2033-R1-NY, 2035-R1-BAL | 556 / 833 | 725 / 806 |
+| Oct 19 2032 | PHI | Quinn Fencott (LG, 30) | LV | Jashawn Burmont (Box, 29), 2035-R2-PHI | 143 / 171 | 96 / 158 |
+| Oct 19 2032 | LA | Jayandre Stanwood (C, 29) | LV | P03670, 2033-R3-LA | 69 / 155 | 78 / 85 |
+| Oct 26 2032 | MIA | P01150 | CHI | P04494, 2033-R2-MIA | 200 / 199 | 184 / 212 |
+| Oct 26 2032 | CHI | Raron Hazelward (LT, 32) | CLE | P04169, 2033-R1-DAL, 2033-R1-NO, 2035-R1-PIT | 924 / 1208 | 862 / 1045 |
+| Nov 2 2032 | HOU | Jamal Durham (RDE, 30) | MUN | P04789, 2033-R1-HOU, 2035-R1-HOU | 688 / 804 | 634 / 753 |
+| Nov 2 2032 | LA | Ethan Garrhurst (RT, 28) | KC | P02979, 2035-R1-LA, 2034-R2-LA, 2035-R2-LA | 388 / 679 | 483 / 551 |
+| Nov 2 2032 | VAN | Cade Penbrook (Single high, 33) | MUN | P04268, 2033-R1-DC, 2035-R1-DC | 643 / 986 | 604 / 754 |
+| Mar 14 2033 | HOU | — | NY | P01401 | 213 / 0 | 0 / 275 |
+| Mar 14 2033 | MEX | Fred Rockmore (OLB, 29) | TOR | 2035-R1-MEX | 260 / 256 | 165 / 269 |
+| Mar 14 2033 | HOU | Boyd Halstone (RDE, 29) | LV | 2035-R2-HOU | 118 / 138 | 75 / 137 |
+| Mar 14 2033 | CHI | Darrick Medson (WILL, 29) | KC | 2035-R1-CHI | 232 / 283 | 164 / 273 |
+| Mar 14 2033 | SEA | Femi Radlow (Outside, 30) | DET | 2035-R1-SEA | 175 / 168 | 114 / 202 |
+| Mar 21 2033 | NY | Jerome Bridgewood (Edge, 27) | ATL | 2035-R1-NY, 2034-R2-NY | 318 / 407 | 307 / 332 |
+| Mar 21 2033 | BAY | Tremaine Noble (Slot, 28) | VAN | 2033-R2-BAY | 121 / 174 | 119 / 140 |
+| Mar 21 2033 | CIN | Rob Warman (HB, 29) | LV | 2035-R1-CIN | 211 / 464 | 296 / 326 |
+| Mar 21 2033 | STL | Bodie Walward (Outside, 28) | VAN | 2034-R2-STL, 2034-R5-STL | 101 / 212 | 122 / 129 |
+| Mar 28 2033 | LV | — | PHI | P03529 | 94 / 0 | 0 / 166 |
+| Mar 28 2033 | MAD | P01096 | DEN | 2034-R3-MAD | 47 / 90 | 62 / 65 |
+| Mar 28 2033 | PHI | Ollie Pennington (Slot, 26) | DEN | 2034-R2-PHI | 120 / 218 | 138 / 153 |
+| Mar 28 2033 | CHI | P00701 | CAR | 2035-R2-PIT | 98 / 187 | 83 / 153 |
+| Mar 28 2033 | BAL | Jerome Sumsley (RT, 27) | LV | 2035-R2-BAL | 102 / 174 | 114 / 137 |
+| Apr 4 2033 | DC | P04191 | CAR | 2035-R2-DC | 87 / 174 | 82 / 153 |
+| Apr 4 2033 | STL | Jalin Thornburn (RDE, 27) | LV | 2035-R2-STL | 85 / 187 | 92 / 137 |
+| Apr 11 2033 | NSH | — | CLE | P00171 | 10 / 0 | 0 / 7 |
+| Apr 11 2033 | STL | P00019 | DEN | 2033-R3-STL, 2035-R3-STL | 87 / 223 | 105 / 134 |
+| Apr 11 2033 | ATL | Darvin Osborne (MIKE, 28) | LV | 2035-R1-NY | 226 / 360 | 197 / 326 |
+| Apr 11 2033 | NO | Laonte Howard (OLB, 30) | BAY | 2035-R2-NO, 2034-R3-NO, 2035-R6-NO | 107 / 255 | 133 / 141 |
+| Apr 18 2033 | STL | — | TOR | P00087 | 239 / 0 | 0 / 80 |
+| Apr 18 2033 | DAL | Drew Dunward (LDE, 26) | NSH | 2035-R2-DAL, 2033-R3-DAL, 2035-R3-DAL | 144 / 234 | 128 / 147 |
+| Apr 18 2033 | DET | Termond Lamwood (LDE, 26) | MIA | 2035-R1-SEA | 202 / 218 | 137 / 282 |
+| Apr 25 2033 | NSH | — | TOR | Gerard Bell (Big nickel, 32), 2035-R7-NSH | 58 / 0 | 0 / 48 |
+| Apr 25 2033 | SEA | — | TOR | P02113 | 71 / 0 | 0 / 36 |
+| Apr 25 2033 | CAR | Taylor Benard (DT, 25) | BOS | 2034-R1-CAR, 2035-R3-CAR | 464 / 484 | 408 / 430 |
+| May 2 2033 | BAL | P00534 | BOS | Marshawn Ellery (QB, 25), 2036-R6-BAL | 6 / 9 | 7 / 8 |
+| May 9 2033 | BAL | P01312 | PIT | Elijah Radhurst (RDE, 27), 2036-R2-BAL | 103 / 198 | 141 / 151 |
+| Aug 9 2033 | DAL | Tremaine Wilcombe (K, 26) | BOS | Noel Kingsland (RDE, 25), 2036-R4-DAL | 13 / 34 | 19 / 26 |
+| Aug 9 2033 | DC | Adonis Bond (K, 38) | CLE | P05511, 2036-R1-DC | 208 / 710 | 271 / 287 |
+| Aug 16 2033 | STL | P01893 | NY | Lyle Midstone (QB, 24), 2036-R2-STL | 86 / 101 | 70 / 93 |
+| Aug 16 2033 | VAN | Toks Caldburn (P, 31) | PIT | P05739, 2034-R1-DC | 334 / 557 | 386 / 422 |
+| Aug 23 2033 | MEX | Jerome Bridgewood (Edge, 27) | NY | P03925, 2034-R1-CLE, 2034-R6-MEX | 333 / 334 | 283 / 297 |
+| Aug 30 2033 | BAY | Thaddeus Garland (MIKE, 25) | VAN | Keenan Sullivan (Fullback, 35), 2036-R1-BAY | 250 / 362 | 247 / 298 |
+| Aug 30 2033 | DET | Quinquan Harton (C, 31) | PAR | Brayden Ralell (Outside, 29), 2036-R2-DET | 93 / 199 | 111 / 133 |
+| Aug 30 2033 | CAR | P00942 | NO | Diego Fenwin (QB, 31) | 55 / 72 | 84 / 101 |
+| Aug 30 2033 | HOU | P00466 | DC | P06013, 2034-R6-HOU | 28 / 30 | 23 / 25 |
+| Sep 13 2033 | BAY | Jaarius Wardstone (C, 26) | DEN | P00206, 2035-R1-BAY | 261 / 298 | 203 / 363 |
+| Sep 13 2033 | LV | Bo Galloway (P, 40) | DC | Ricky Highlow (Inline, 28) | 9 / 11 | 10 / 13 |
+| Sep 13 2033 | NY | Jaymar Wencombe (RT, 26) | KC | Lefiti Harham (Boundary, 27), 2036-R1-NY | 240 / 360 | 256 / 287 |
+| Sep 20 2033 | DEN | Gunner Everwood (RG, 26) | MIA | P00206, 2035-R3-STL | 93 / 114 | 73 / 79 |
+| Sep 20 2033 | CAR | Cash Hatherfield (Outside, 29) | KC | P02847, 2034-R3-CAR | 130 / 134 | 120 / 127 |
+| Sep 20 2033 | LON | Devin Holwick (Slot, 30) | LV | P04271, 2036-R1-LON | 219 / 246 | 139 / 332 |
+| Sep 27 2033 | SEA | P01895 | NSH | Jaymond Foxwin (DT, 26), 2036-R2-SEA | 77 / 80 | 45 / 77 |
+| Sep 27 2033 | MIN | Toks Caldburn (P, 31) | VAN | LaVonte Greywood (C, 27), 2034-R1-NY, 2034-R2-MIN | 557 / 591 | 446 / 488 |
+| Sep 27 2033 | DEN | Shanquan Carson (RT, 32) | MEX | Kurt Dunridge (HB, 29), 2034-R1-DEN, 2036-R1-DEN, 2036-R2-DEN | 882 / 823 | 659 / 703 |
+| Sep 27 2033 | MEX | Raron Hazelward (LT, 32) | CHI | P01110, 2034-R1-LON, 2034-R1-DET, 2036-R1-DEN | 926 / 901 | 813 / 928 |
+| Oct 4 2033 | SEA | Fred Rockmore (OLB, 29) | MEX | P03164, 2036-R1-SEA | 241 / 293 | 175 / 316 |
+| Oct 4 2033 | LV | Maxwell Edwin (K, 29) | KC | P04271, 2036-R4-LV | 30 / 32 | 25 / 28 |
+| Oct 4 2033 | BAL | Kenrius Wenby (LT, 32) | MEX | P02377, 2036-R1-BAL, 2035-R3-BAL | 293 / 322 | 299 / 315 |
+| Oct 11 2033 | HOU | Toks Caldburn (P, 31) | MIN | P03546, 2034-R1-HOU, 2036-R2-HOU | 481 / 591 | 472 / 501 |
+| Oct 11 2033 | NO | P01457 | CLE | P05671, 2036-R1-NO | 169 / 737 | 260 / 287 |
+| Oct 11 2033 | STL | Quinmar Talton (LS, 39) | HOU | P03446 | 7 / 12 | 5 / 7 |
+| Oct 11 2033 | PIT | Percy Blackcott (Outside, 30) | MUN | P02421, 2034-R1-DC, 2036-R1-PIT, 2036-R3-PIT | 867 / 856 | 753 / 794 |
+| Oct 18 2033 | HOU | P01126 | CLE | P03446, 2036-R1-HOU | 287 / 309 | 229 / 292 |
+| Oct 18 2033 | NO | P01266 | MIN | P01805, 2036-R3-NO | 142 / 256 | 160 / 177 |
+| Oct 18 2033 | MUN | Deacon Eastby (Edge, 33) | BOS | P02421, 2034-R1-DC, 2034-R1-BAL, 2034-R1-MUN | 1173 / 1246 | 1229 / 1293 |
+| Oct 18 2033 | MEX | P01161 | NY | P02377, 2036-R2-DEN | 115 / 110 | 69 / 98 |
+| Oct 18 2033 | LA | Terence Aumua (SAM, 27) | LV | P00066, 2036-R1-LA | 178 / 296 | 159 / 328 |
+| Oct 18 2033 | PIT | Terence Cliffberg (RDE, 27) | LV | P00320, 2034-R4-PIT | 61 / 93 | 61 / 65 |
+| Oct 25 2033 | BAL | P01876 | CLE | Knox Preshurst (Outside, 26), 2034-R2-BAL, 2036-R3-BAL | 175 / 181 | 187 / 208 |
+| Oct 25 2033 | PAR | Ronald Whitwick (DT, 34) | BOS | P05404, 2035-R1-PAR | 298 / 446 | 345 / 359 |
+| Oct 25 2033 | MEX | Joel Bridgewin (Boundary, 33) | LV | P03164, 2034-R1-DEN, 2034-R1-NO | 708 / 1408 | 789 / 817 |
+| Oct 25 2033 | PHI | Boyd Halstone (RDE, 29) | HOU | Brock Ramwick (LT, 28), 2036-R2-PHI | 119 / 125 | 94 / 125 |
+| Oct 25 2033 | VAN | Toks Caldburn (P, 31) | HOU | Bridger Duncan (LT, 26), 2034-R1-NY, 2036-R1-BAY | 602 / 557 | 591 / 644 |
+| Oct 25 2033 | HOU | Toks Caldburn (P, 31) | VAN | Bridger Duncan (LT, 26), 2034-R1-NY, 2034-R2-MUN | 522 / 591 | 446 / 476 |
+| Nov 1 2033 | SEA | Camden Ellcombe (MIKE, 31) | CLE | Ahmad Erickson (Outside, 27), 2035-R2-SEA, 2036-R3-SEA | 125 / 257 | 176 / 187 |
+| Nov 1 2033 | NO | Sawyer Talfield (P, 35) | MIN | P05295, 2036-R2-NO, 2035-R3-NO | 110 / 271 | 152 / 183 |
+| Nov 1 2033 | NSH | Joseph Bridgeton (RT, 27) | DEN | P04283, 2036-R1-NSH, 2036-R5-NSH | 186 / 519 | 325 / 341 |
+| Nov 1 2033 | CLE | Pete Knightwell (MIKE, 27) | VAN | P03446, 2034-R2-BAL | 158 / 164 | 123 / 146 |
+| Mar 14 2034 | BAL | — | NY | P02100 | 103 / 0 | 0 / 165 |
+| Mar 14 2034 | KC | — | TOR | Benji Haycott (Goal-line back, 27), 2036-R7-KC | 65 / 0 | 0 / 62 |
+| Mar 14 2034 | NY | DeLon Wenard (Boundary, 28) | VAN | 2034-R2-CIN | 134 / 234 | 139 / 147 |
+| Mar 14 2034 | CLE | P04795 | CAR | 2036-R2-CLE | 120 / 175 | 108 / 153 |
+| Mar 14 2034 | DET | Asher Curtis (RDE, 27) | NSH | 2036-R1-DET | 202 / 250 | 160 / 175 |
+| Mar 14 2034 | SEA | Shanshawn Pollard (NT, 28) | BOS | 2035-R3-SEA | 34 / 84 | 49 / 66 |
+| Mar 14 2034 | CLE | Jayrick Foxley (LG, 26) | CAR | 2035-R1-PIT, 2035-R1-CLE, 2035-R2-CLE | 756 / 1143 | 839 / 961 |
+| Mar 14 2034 | MEX | DaRick Stanings (Two high, 25) | MIA | 2034-R1-MEX, 2036-R1-BAL, 2036-R1-MEX | 893 / 1107 | 803 / 960 |
+| Mar 14 2034 | CHI | Toks Caldburn (P, 31) | HOU | 2034-R1-PIT, 2036-R3-CHI | 380 / 532 | 433 / 464 |
+| Mar 21 2034 | VAN | — | NY | Kerell Lockwood (Boundary, 32) | 257 / 0 | 0 / 385 |
+| Mar 21 2034 | MIN | Tervin Fenford (DT, 29) | DEN | 2036-R3-MIN | 52 / 59 | 38 / 58 |
+| Mar 21 2034 | LA | Morgan Carrford (K, 25) | SEA | 2034-R3-LA | 44 / 54 | 37 / 46 |
+| Mar 21 2034 | KC | Kirk Bramfield (RT, 32) | DEN | 2034-R1-CHI, 2034-R1-STL, 2035-R1-CHI, 2035-R1-KC | 1389 / 1554 | 1554 / 1659 |
+| Mar 28 2034 | MAD | P04595 | VAN | 2036-R2-MAD | 116 / 136 | 98 / 112 |
+| Mar 28 2034 | ATL | P02213 | CLE | 2036-R3-ATL | 40 / 54 | 31 / 51 |
+| Mar 28 2034 | MIN | Taulia Caldham (LS, 29) | LON | 2036-R1-MIN | 293 / 267 | 150 / 329 |
+| Mar 28 2034 | VAN | Jayrick Foxley (LG, 26) | CLE | 2034-R1-NY, 2034-R1-ATL, 2034-R1-NSH, 2036-R1-VAN | 1415 / 1382 | 1257 / 1403 |
+| Apr 4 2034 | STL | Darrius Burward (Edge, 27) | ATL | 2036-R1-STL | 202 / 320 | 196 / 226 |
+| Apr 4 2034 | CIN | Jeffrey Greywood (OLB, 25) | HOU | 2036-R1-CIN | 211 / 207 | 125 / 281 |
+| Apr 11 2034 | LA | Rob Warman (HB, 29) | CIN | 2034-R2-SEA, 2036-R2-LA, 2034-R3-LA-comp8, 2034-R3-LA-comp9 | 264 / 450 | 313 / 336 |
+| Apr 11 2034 | SEA | P01096 | DET | 2034-R3-LA, 2036-R7-SEA | 48 / 65 | 50 / 55 |
+| Apr 11 2034 | CIN | Hugo Thackton (MIKE, 29) | KC | 2036-R2-CIN | 89 / 127 | 72 / 115 |
+| Apr 18 2034 | NY | P00586 | PAR | 2036-R3-NY | 39 / 83 | 43 / 53 |
+| Apr 18 2034 | TOR | Nelson Radby (QB, 28) | PHI | 2034-R1-TOR, 2035-R1-TOR, 2036-R1-TOR | 916 / 980 | 809 / 943 |
+| Apr 18 2034 | NO | Hugh Wesward (K, 25) | DAL | 2034-R4-NO | 18 / 19 | 13 / 17 |
+| Apr 25 2034 | NY | — | PAR | Darian Langdale (Two high, 32), 2036-R7-NY | 4 / 0 | 0 / 5 |
+| Apr 25 2034 | PHI | — | TOR | Fletcher Hartberg (MIKE, 29) | 74 / 0 | 0 / 61 |
+| Apr 25 2034 | DAL | Darvin Wilmont (Nickel, 30) | VAN | 2036-R1-DAL | 168 / 292 | 178 / 266 |
+| May 2 2034 | DEN | Gerard Dunn (Fullback, 28) | MUN | P06302, 2035-R1-CHI, 2037-R4-DEN | 466 / 524 | 384 / 408 |
+| May 9 2034 | DAL | Tim Farnson (P, 30) | NY | Daquan Foxwick (QB, 24), 2037-R1-DAL, 2036-R3-DAL | 201 / 296 | 247 / 261 |
+| Aug 8 2034 | BAY | Derrell Halwick (DT, 25) | VAN | Javion Broussard (HB, 25), 2037-R1-BAY, 2036-R3-BAY | 261 / 340 | 300 / 318 |
+| Aug 29 2034 | NO | Keshawn Greyby (Outside, 28) | PHI | Bennett Blackcombe (Boundary, 24), 2037-R1-NO | 173 / 229 | 133 / 273 |
+| Aug 29 2034 | SEA | Torrance Sherhurst (DT, 24) | VAN | Jarvis Ramford (Outside, 27), 2037-R1-SEA | 211 / 280 | 179 / 297 |
+| Aug 29 2034 | MUN | Marquez Newwell (LT, 31) | KC | Nathan Mensah-Boateng (MIKE, 27), 2035-R1-DC, 2035-R1-MUN | 782 / 797 | 628 / 699 |
+| Sep 12 2034 | MEX | Paul Newford (RG, 31) | NY | P05789, 2035-R2-MEX | 143 / 141 | 123 / 129 |
+| Sep 12 2034 | DAL | Stanley Selland (C, 24) | KC | Ari Stockwood (MIKE, 26), 2036-R2-DAL, 2037-R2-DAL | 154 / 319 | 216 / 244 |
+| Sep 12 2034 | MUN | Raron Hazelward (LT, 32) | MEX | Terarius Lamwood (Third-down back, 26), 2035-R1-CHI, 2037-R2-MUN | 535 / 498 | 408 / 451 |
+| Sep 12 2034 | MEX | Rodney Ralland (MIKE, 27) | CAR | Terarius Lamwood (Third-down back, 26), 2035-R1-CHI, 2036-R1-SEA, 2037-R3-MEX | 664 / 1187 | 857 / 901 |
+| Sep 19 2034 | CHI | Duane Caldfield (Outside, 26) | LV | Steven Wardmont (QB, 26), 2037-R3-CHI | 93 / 143 | 76 / 95 |
+| Sep 19 2034 | NY | Bobby Dickerson (LT, 25) | BAY | P06527, 2037-R1-NY, 2036-R3-DAL | 262 / 422 | 250 / 263 |
+| Sep 19 2034 | LA | P06324 | HOU | Quinvin Elmwell (Outside, 26), 2037-R2-LA | 85 / 176 | 119 / 128 |
+| Sep 19 2034 | MIN | Nelson Radby (QB, 28) | TOR | Joel Hamsley (NT, 25), 2035-R1-DET, 2035-R1-MIN, 2037-R1-MIN | 991 / 1200 | 784 / 905 |
+| Sep 26 2034 | DEN | Collin Crawberg (LG, 26) | LV | Rodell Mageo (Outside, 27), 2037-R3-DEN | 120 / 147 | 85 / 111 |
+| Sep 26 2034 | STL | P02244 | NSH | P05687, 2037-R1-STL | 220 / 228 | 138 / 191 |
+| Sep 26 2034 | MAD | Jaante Aldmont (Outside, 29) | CLE | Marrick Newstone (QB, 26), 2037-R3-MAD | 81 / 97 | 69 / 82 |
+| Oct 3 2034 | SEA | Rasean Pemburn (Outside, 25) | MUN | P01845, 2037-R2-SEA | 82 / 237 | 129 / 146 |
+| Oct 3 2034 | PIT | Terrell Harmore (Boundary, 28) | MAD | P05473, 2036-R2-BAL | 202 / 214 | 161 / 172 |
+| Oct 3 2034 | HOU | P02220 | PIT | Quinvin Elmwell (Outside, 26), 2037-R2-HOU | 128 / 151 | 84 / 159 |
+| Oct 10 2034 | HOU | Quinquan Easter (LT, 30) | MIN | P02220, 2037-R3-HOU | 190 / 222 | 178 / 193 |
+| Oct 10 2034 | DC | Jamal Durham (RDE, 30) | SEA | P02882, 2035-R1-NSH, 2037-R1-DC, 2036-R2-DC | 690 / 922 | 566 / 586 |
+| Oct 10 2034 | HOU | Byron Greysley (QB, 37) | CLE | P02770, 2036-R1-CIN, 2037-R1-HOU | 627 / 721 | 479 / 638 |
+| Oct 10 2034 | LA | P02915 | CLE | P01907, 2037-R3-LA | 88 / 150 | 67 / 87 |
+| Oct 10 2034 | BAY | Jose Hazelham (Nickel, 26) | MIA | P03582, 2037-R2-BAY | 94 / 122 | 85 / 121 |
+| Oct 10 2034 | SEA | Chad Benmore (Outside, 29) | MIA | P02882, 2035-R5-SEA | 87 / 116 | 70 / 75 |
+| Oct 10 2034 | KC | P02122 | MIN | Ari Stockwood (MIKE, 26), 2035-R7-KC | 11 / 20 | 12 / 13 |
+| Oct 17 2034 | HOU | Rex Harvey (Inline, 30) | MIN | Damien Underwood (RDE, 28), 2037-R2-LA | 151 / 247 | 144 / 157 |
+| Oct 17 2034 | DET | Mario Woodby (LT, 28) | CLE | P04193, 2037-R1-DET, 2037-R2-DET | 343 / 461 | 394 / 444 |
+| Oct 17 2034 | TOR | Addison Sumdale (Boundary, 31) | MEX | Tanner Lane (Fullback, 28), 2036-R2-TOR | 119 / 133 | 110 / 121 |
+| Oct 17 2034 | MIN | Shansean Atherfield (C, 28) | BAY | Jonas Brandt (NT, 25), 2035-R2-DET, 2037-R3-MIN | 215 / 230 | 148 / 158 |
+| Oct 24 2034 | DC | Richard Barkwick (LT, 32) | MIN | P03644, 2037-R2-DC | 124 / 177 | 121 / 151 |
+| Oct 24 2034 | TOR | LaMari Diaz (Rush specialist, 31) | DEN | Brayden Ralell (Outside, 29), 2035-R1-DET, 2035-R1-MIN, 2037-R1-TOR | 907 / 1180 | 1057 / 1216 |
+| Oct 24 2034 | DET | Pete Knightwell (MIKE, 27) | CLE | Trevaun Warham (LG, 27), 2035-R3-DET, 2036-R3-DET, 2037-R3-DET | 158 / 205 | 184 / 195 |
+| Oct 24 2034 | BAL | P02882 | MIA | P04946, 2037-R3-BAL | 69 / 93 | 62 / 71 |
+| Oct 31 2034 | BAY | Brennan Sheler (Slot, 28) | MIN | P06601, 2036-R2-BAY | 98 / 124 | 110 / 133 |
+| Oct 31 2034 | MAD | P00431 | DEN | Marandre Thackford (Two high, 24), 2035-R1-MAD, 2037-R2-MAD | 452 / 432 | 509 / 579 |
+| Oct 31 2034 | LA | Enzo Norwin (Nickel, 28) | BOS | P01286, 2036-R3-LA | 114 / 117 | 70 / 105 |
+| Mar 14 2035 | MIA | — | NY | Jalin Pickell (MIKE, 30) | 290 / 0 | 0 / 453 |
+| Mar 14 2035 | KC | — | NY | Carlton Shawer (Boundary, 30) | 408 / 0 | 0 / 547 |
+| Mar 14 2035 | CAR | Arturo Lindcott (Rush specialist, 30) | TOR | 2037-R1-CAR | 363 / 360 | 255 / 269 |
+| Mar 14 2035 | BAL | Keshawn Dormont (Outside, 28) | BOS | 2035-R3-BAL-comp1 | 57 / 97 | 70 / 83 |
+| Mar 14 2035 | CLE | Taylor Cross (C, 27) | MIA | 2037-R2-CLE | 120 / 137 | 96 / 119 |
+| Mar 14 2035 | MIN | Emerson Burward (P, 27) | PHI | 2035-R2-MIN, 2036-R2-MIN, 2037-R6-MIN | 310 / 305 | 274 / 288 |
+| Mar 21 2035 | MIA | — | NY | Kenonte Kelman (Nickel, 29) | 163 / 0 | 0 / 185 |
+| Mar 21 2035 | VAN | — | PHI | P02171 | 71 / 0 | 0 / 73 |
+| Mar 21 2035 | MEX | Tevita Ngata (QB, 25) | BOS | 2037-R1-MEX, 2036-R2-TOR, 2035-R3-BAL | 442 / 819 | 551 / 589 |
+| Mar 21 2035 | CAR | LaMari Diaz (Rush specialist, 31) | TOR | 2035-R1-PIT, 2035-R1-CLE, 2035-R2-DC | 1167 / 1123 | 830 / 873 |
+| Mar 28 2035 | BAL | Mitchell Venable (Outside, 30) | CLE | 2037-R2-BAL | 102 / 99 | 75 / 120 |
+| Mar 28 2035 | CLE | P01069 | CAR | 2037-R3-CLE | 51 / 70 | 45 / 65 |
+| Mar 28 2035 | STL | Joe Butler (LT, 26) | PHI | 2037-R2-STL, 2037-R3-STL | 121 / 252 | 150 / 160 |
+| Mar 28 2035 | SEA | Tyrick Goldwick (OLB, 28) | LV | 2037-R1-DC | 175 / 303 | 165 / 326 |
+| Apr 4 2035 | CHI | Jamar Oakman (Slot, 30) | PIT | 2035-R3-CHI | 53 / 105 | 62 / 79 |
+| Apr 11 2035 | KC | — | PHI | Kerell Hatherridge (LT, 31) | 480 / 0 | 0 / 408 |
+| Apr 25 2035 | VAN | — | TOR | Octavio Marhurst (C, 29) | 41 / 0 | 0 / 42 |
+| Apr 25 2035 | PAR | Luke Blackcott (QB, 26) | LV | 2036-R1-PAR, 2037-R1-PAR, 2036-R2-PAR, 2037-R2-PAR | 888 / 1112 | 884 / 969 |
+| May 9 2035 | MAD | Jaron Claydale (P, 26) | DEN | Kenlen Grimes (Boundary, 24), 2036-R2-BAL | 149 / 155 | 152 / 189 |
+| Aug 14 2035 | MAD | King Burmont (Third-down back, 26) | KC | P02400, 2036-R1-MAD, 2037-R1-MAD, 2038-R1-MAD | 968 / 889 | 807 / 972 |
+| Aug 28 2035 | BAL | Xzavier Ridgefield (LT, 27) | CAR | Fredrick Kelburn (MIKE, 24), 2038-R2-BAL | 105 / 193 | 122 / 155 |
+| Aug 28 2035 | PIT | Marshall Selham (Boundary, 30) | MAD | Tremar Ridley (QB, 25), 2037-R1-PIT, 2038-R1-PIT, 2036-R4-PIT | 844 / 867 | 635 / 670 |
+| Sep 11 2035 | MIA | Quinsean Chesterton (Nickel, 25) | ATL | Héctor Cárdenas (Flex, 27), 2038-R2-MIA | 146 / 152 | 101 / 163 |
+| Sep 11 2035 | KC | Luke Blackcott (QB, 26) | PAR | Chester Langland (P, 29), 2036-R1-NY, 2036-R1-MAD, 2036-R3-KC | 859 / 1344 | 861 / 910 |
+| Sep 11 2035 | DET | Akeem Rodgers (C, 26) | BAY | Bennett Harsley (QB, 25), 2038-R2-DET | 91 / 142 | 84 / 98 |
+| Sep 11 2035 | HOU | Tanner Granward (LG, 25) | KC | Tony Southberg (DT, 28), 2038-R3-HOU | 98 / 163 | 105 / 110 |
+| Sep 18 2035 | PHI | Lamar Moala (Box, 30) | VAN | Mareon Deanton (NT, 24), 2036-R2-MIN | 160 / 186 | 123 / 150 |
+| Sep 25 2035 | LA | Tyrone Ramby (C, 31) | BAY | Clay Wendale (MIKE, 25), 2037-R1-LA, 2038-R4-LA | 215 / 426 | 258 / 274 |
+| Oct 2 2035 | LON | Darsean Edmont (P, 29) | DAL | Gilbert Holson (Outside, 27), 2036-R6-LON | 21 / 21 | 24 / 26 |
+| Oct 9 2035 | DET | Emerson Burward (P, 27) | MIN | Richard Barkwick (LT, 32), 2038-R1-DET | 340 / 359 | 376 / 413 |
+| Oct 9 2035 | DC | Marion McClain (Boundary, 31) | CIN | Kelon Stanmont (LT, 24), 2038-R1-DC | 223 / 286 | 162 / 230 |
+| Oct 9 2035 | SEA | P03511 | MIA | Treandre Leasley (Edge, 23), 2038-R1-SEA | 181 / 468 | 251 / 286 |
+| Oct 9 2035 | MAD | Omar Kirkward (Outside, 28) | CHI | Ahmad Winwell (LT, 27), 2037-R1-PIT, 2038-R7-MAD | 323 / 313 | 253 / 268 |
+| Oct 9 2035 | MIN | Emerson Burward (P, 27) | DET | Richard Barkwick (LT, 32), 2038-R1-DET | 394 / 407 | 359 / 381 |
+| Oct 9 2035 | STL | Tim Farnson (P, 30) | DAL | DaMar Melby (Fullback, 26), 2038-R1-STL, 2038-R2-STL, 2036-R3-STL | 342 / 354 | 270 / 285 |
+| Oct 16 2035 | DET | Emerson Burward (P, 27) | MIN | Richard Barkwick (LT, 32), 2038-R1-DET | 367 / 359 | 376 / 436 |
+| Oct 16 2035 | CIN | Byron Greysley (QB, 37) | HOU | Kelon Stanmont (LT, 24), 2037-R1-CIN, 2038-R1-DC | 470 / 1172 | 542 / 614 |
+| Oct 16 2035 | DC | Franklin Woodland (Edge, 28) | ATL | Jaylon Cransley (Boundary, 30), 2038-R2-DC, 2036-R6-DC | 134 / 323 | 171 / 180 |
+| Oct 16 2035 | DAL | Kenquan Harland (K, 34) | CLE | Gilbert Holson (Outside, 27) | 21 / 36 | 11 / 16 |
+| Oct 16 2035 | LON | Joshua Carrburn (Boundary, 34) | PIT | Joel Hamsley (NT, 25), 2038-R4-LON | 30 / 33 | 30 / 33 |
+| Oct 16 2035 | DEN | Josh Perkins (Boundary, 28) | ATL | DeVaun Sumward (LT, 26), 2036-R1-NSH, 2037-R1-TOR, 2038-R1-DEN | 1165 / 1446 | 1002 / 1144 |
+| Oct 16 2035 | DAL | Emerson Burward (P, 27) | DET | P02570, 2038-R1-STL, 2038-R1-DAL | 370 / 464 | 359 / 435 |
+| Oct 23 2035 | DAL | Darvonte Grayson (MIKE, 29) | MIN | Elias Kingsley (OLB, 26), 2038-R2-STL, 2038-R2-DAL | 146 / 296 | 208 / 250 |
+| Oct 23 2035 | PHI | Keegan Pinehurst (Boundary, 30) | NSH | P01911, 2036-R1-PHI, 2038-R1-PHI | 670 / 619 | 460 / 555 |
+| Oct 23 2035 | HOU | Damari Knightton (DT, 29) | CLE | P01178, 2036-R1-BAY, 2037-R1-CIN, 2038-R1-DC | 1010 / 1610 | 973 / 1017 |
+| Oct 30 2035 | DET | Taulia Caldham (LS, 29) | MIN | P02570, 2038-R1-STL | 233 / 218 | 197 / 331 |
+| Oct 30 2035 | SEA | Dwayne Wardale (Outside, 24) | CHI | Randall Belmont (Outside, 27), 2036-R2-DC, 2038-R2-SEA, 2038-R3-SEA | 233 / 325 | 257 / 282 |
+| Mar 14 2036 | MIA | — | NY | Neal Key (RG, 30) | 105 / 0 | 0 / 173 |
+| Mar 14 2036 | KC | — | NY | Darmari Winton (Single high, 27) | 95 / 0 | 0 / 109 |
+| Mar 14 2036 | BAY | Quinsean Chesterton (Nickel, 25) | MIA | 2038-R2-DET | 92 / 162 | 104 / 119 |
+| Mar 14 2036 | CAR | Carlos Benberg (LG, 28) | LV | 2037-R3-CLE | 79 / 75 | 57 / 63 |
+| Mar 14 2036 | NY | Jamie Thackward (Fullback, 24) | KC | 2036-R3-NY-comp6 | 57 / 89 | 61 / 67 |
+| Mar 14 2036 | CIN | Jahmal Ridgeell (Two high, 29) | VAN | 2038-R2-CIN | 89 / 170 | 92 / 112 |
+| Mar 14 2036 | CLE | Gil Hull (C, 30) | MEX | 2036-R1-DC, 2036-R1-CLE, 2038-R3-CLE | 796 / 805 | 749 / 793 |
+| Mar 21 2036 | VAN | — | NY | Davion Weswood (MIKE, 30) | 60 / 0 | 0 / 73 |
+| Mar 21 2036 | DC | Akeem Pacheco (Edge, 23) | ATL | 2036-R3-DC, 2037-R3-DC | 95 / 229 | 130 / 134 |
+| Mar 21 2036 | PAR | Frank Reyes (Outside, 24) | CLE | 2036-R1-NY, 2036-R1-MAD, 2038-R1-PAR | 1129 / 1172 | 924 / 1031 |
+| Mar 28 2036 | SEA | Kenrell Jordan (Outside, 25) | MUN | 2037-R3-SEA, 2036-R4-SEA, 2038-R4-SEA | 65 / 204 | 99 / 113 |
+| Mar 28 2036 | VAN | Laandre Cranlow (C, 25) | DEN | 2036-R3-BAY | 62 / 104 | 71 / 80 |
+| Mar 28 2036 | VAN | Gil Hull (C, 30) | CLE | 2036-R1-DAL, 2037-R1-BAY, 2038-R4-VAN | 707 / 974 | 695 / 733 |
+| Mar 28 2036 | HOU | Elliott Wessley (LG, 25) | LV | 2038-R1-HOU, 2036-R2-PHI, 2038-R2-HOU, 2036-R3-CHI | 636 / 916 | 647 / 703 |
+| Apr 11 2036 | BOS | Tatum Midridge (Goal-line back, 29) | NY | 2036-R1-BOS, 2038-R1-BOS | 483 / 599 | 470 / 551 |
+| Apr 11 2036 | MUN | Frank Reyes (Outside, 24) | PAR | 2036-R1-PIT, 2036-R1-MUN, 2037-R1-MUN | 1212 / 1093 | 1102 / 1171 |
+| Apr 18 2036 | DC | Taylor Rutwood (Goal-line back, 29) | PHI | 2038-R3-DC, 2036-R4-DC, 2037-R5-DC | 66 / 118 | 79 / 84 |
+| Apr 25 2036 | BOS | — | TOR | Ryan Goldton (C, 31) | 248 / 0 | 0 / 178 |
+| Apr 25 2036 | NSH | — | TOR | Emmett Kelly (Slot, 31) | 360 / 0 | 0 / 213 |
+| Apr 25 2036 | CIN | Marlen Ellson (QB, 26) | VAN | 2038-R1-CIN, 2037-R2-CIN | 309 / 596 | 363 / 391 |
+| Apr 25 2036 | CLE | Thomas Ridgemore (Edge, 29) | TOR | Bert Lindley (HB, 29), 2038-R2-CLE | 145 / 166 | 105 / 135 |
+| Aug 26 2036 | MIA | Keshawn Atherwell (DT, 30) | SEA | P00678, 2039-R6-MIA | 51 / 82 | 81 / 85 |
+| Aug 26 2036 | DC | Denzel Bramman (DT, 24) | TOR | Jayshawn Oaklow (Outside, 28), 2039-R2-DC | 135 / 262 | 139 / 147 |
+| Aug 26 2036 | KC | Jacoby Talward (Outside, 26) | MUN | P03469, 2039-R2-KC | 145 / 214 | 129 / 158 |
+| Aug 26 2036 | CLE | Aaron Cranard (QB, 31) | ATL | Myles Fairden (MIKE, 23), 2037-R1-CLE, 2037-R1-DET, 2038-R1-DC | 1067 / 1455 | 1159 / 1235 |
+| Sep 9 2036 | MUN | Jayquan Hazelcott (Edge, 26) | KC | Darvon Mayer (Boundary, 25), 2039-R3-MUN | 116 / 125 | 104 / 109 |
+| Sep 9 2036 | PHI | LaRell Stockton (LDE, 23) | NSH | Carter Easley (Outside, 25), 2038-R2-PHI | 131 / 134 | 102 / 110 |
+| Sep 9 2036 | CIN | Keshawn Highmont (Outside, 26) | MUN | Walker Atherwood (QB, 22), 2039-R1-CIN | 216 / 270 | 135 / 324 |
+| Sep 9 2036 | HOU | Charlie Pineford (OLB, 24) | CAR | Álvaro Serrano (Big nickel, 24), 2039-R2-HOU | 130 / 238 | 130 / 180 |
+| Sep 16 2036 | CHI | Leo Shelford (Boundary, 24) | LV | Alden Blackmore (QB, 25), 2039-R1-CHI | 295 / 415 | 233 / 384 |
+| Sep 23 2036 | DET | Jayvon Newby (Outside, 25) | MUN | Larry Osborne (Slot, 27), 2039-R2-DET | 96 / 257 | 135 / 143 |
+| Sep 23 2036 | CHI | Javier Ames (Outside, 24) | MIA | Jamar Oakman (Slot, 30), 2039-R2-CHI | 149 / 252 | 170 / 191 |
+| Sep 23 2036 | BAL | Laandre Cranlow (C, 25) | VAN | Gabriel Gauthier (QB, 26) | 103 / 133 | 79 / 90 |
+| Sep 23 2036 | ATL | Tucker Walman (P, 27) | SEA | William Stanell (Edge, 24) | 12 / 12 | 11 / 16 |
+| Sep 23 2036 | PAR | Marquez Newwell (LT, 31) | MUN | Dre Bradman (Outside, 28), 2037-R1-MUN, 2039-R2-PAR | 578 / 785 | 505 / 571 |
+| Sep 23 2036 | HOU | Toks Caldburn (P, 31) | CHI | Treandre Lott (MIKE, 23), 2039-R1-HOU | 289 / 289 | 224 / 232 |
+| Sep 30 2036 | BAL | Shanvon Bramward (Outside, 29) | KC | Marquis Barkmore (LT, 23), 2039-R3-BAL | 45 / 86 | 43 / 54 |
+| Sep 30 2036 | CIN | Laonte Howard (OLB, 30) | LA | Jaarius Knightwin (LT, 23), 2039-R2-CIN, 2037-R3-CIN, 2037-R6-CIN | 164 / 190 | 130 / 136 |
+| Sep 30 2036 | BAY | Kirk Saxford (LG, 25) | CHI | Andres Pinewood (Rush specialist, 24), 2039-R2-BAY | 108 / 120 | 84 / 110 |
+| Oct 7 2036 | BAL | Remy Wesmont (WILL, 26) | MAD | Antwan Hatherson (Outside, 25), 2037-R1-BAL, 2038-R1-BAL, 2039-R1-BAL | 796 / 1159 | 948 / 998 |
+| Oct 7 2036 | NY | Jack Kavanagh (Outside, 29) | STL | Adrian Wadton (Single high, 24), 2037-R1-DAL, 2038-R1-NY, 2039-R2-NY | 654 / 611 | 573 / 613 |
+| Oct 7 2036 | CLE | Damari Knightton (DT, 29) | HOU | Kerick Radman (Sub linebacker, 21), 2037-R1-CIN, 2037-R1-HOU, 2037-R1-BAY | 1136 / 1196 | 1146 / 1267 |
+| Oct 7 2036 | ATL | Josh Perkins (Boundary, 28) | DEN | Terrence Best (QB, 26), 2037-R1-TOR, 2037-R1-CLE, 2037-R1-ATL | 1395 / 1398 | 1315 / 1483 |
+| Oct 7 2036 | CLE | Ignacio Pratt (Outside, 26) | MIA | Davis Watts (NT, 24), 2039-R2-CLE | 142 / 146 | 111 / 140 |
+| Oct 7 2036 | BAY | Andy Moss (QB, 33) | CLE | Dallas Marshwin (Single high, 23), 2037-R1-NY, 2037-R4-BAY | 339 / 677 | 378 / 400 |
+| Oct 7 2036 | BAL | Clinton Hardin (LT, 27) | MIA | Terrance Northden (Boundary, 26), 2039-R2-BAL, 2038-R3-BAL, 2039-R6-BAL | 161 / 333 | 186 / 195 |
+| Oct 7 2036 | DET | Wyatt Deanley (OLB, 30) | CAR | Garrett Gladell (Nickel, 26), 2039-R1-DET | 209 / 351 | 128 / 414 |
+| Oct 7 2036 | DEN | Josh Perkins (Boundary, 28) | ATL | Ahmad Erickson (Outside, 27), 2037-R1-TOR, 2037-R1-CLE, 2037-R1-ATL | 1437 / 1776 | 1230 / 1346 |
+| Oct 14 2036 | CLE | LaMari Diaz (Rush specialist, 31) | CAR | Antwan Chestermont (Two high, 24), 2037-R1-NY, 2039-R1-CLE | 676 / 1050 | 733 / 923 |
+| Oct 14 2036 | PHI | Kirk Bramfield (RT, 32) | HOU | Tereon Frost (NT, 27), 2037-R1-PHI, 2037-R1-NO | 797 / 908 | 788 / 841 |
+| Oct 14 2036 | CHI | Sullivan Chestermore (Slot, 23) | VAN | Treandre Lott (MIKE, 23), 2039-R1-HOU | 232 / 308 | 204 / 277 |
+| Oct 21 2036 | CLE | Tersean Oakby (QB, 32) | PIT | LaMari Diaz (Rush specialist, 31), 2038-R1-CLE | 1380 / 1977 | 1311 / 1440 |
+| Oct 21 2036 | DAL | Bakari Marson (QB, 27) | CAR | Mosese Hazelman (Inline, 27), 2039-R1-DAL | 187 / 372 | 205 / 421 |
+| Oct 21 2036 | CLE | Truman Belfield (RDE, 28) | HOU | Ignacio Pratt (Outside, 26), 2038-R1-PAR, 2037-R5-CLE | 460 / 465 | 431 / 454 |
+| Oct 21 2036 | DC | Fred Rockmore (OLB, 29) | PIT | Jonas Brandt (NT, 25), 2039-R1-DC | 216 / 231 | 68 / 364 |
+| Oct 21 2036 | HOU | Tyquan Whitsley (Boundary, 25) | LV | Callum Lawson (Fullback, 26), 2038-R1-PAR | 292 / 360 | 197 / 348 |
+| Oct 21 2036 | PAR | Mitchell Venable (Outside, 30) | KC | Camden Ellcombe (MIKE, 31), 2039-R3-PAR | 110 / 118 | 95 / 115 |
+| Oct 28 2036 | LA | Billy Warward (DT, 31) | HOU | Uchenna Cartham (Rush specialist, 29), 2039-R1-LA | 293 / 366 | 311 / 404 |
+| Oct 28 2036 | TOR | King Benson (Slot, 30) | ATL | Jayshawn Oaklow (Outside, 28), 2037-R1-CAR, 2037-R1-MIN, 2038-R3-TOR | 813 / 1165 | 932 / 980 |
+| Oct 28 2036 | MIN | Colby Presridge (LT, 31) | MAD | Harrison Thackridge (Single high, 23), 2038-R1-DET, 2038-R1-MIN, 2037-R2-DC | 776 / 1016 | 725 / 765 |
+| Oct 28 2036 | DAL | Arturo Lindcott (Rush specialist, 30) | CAR | Xavier Tate (QB, 24), 2039-R2-DAL, 2039-R4-DAL | 102 / 477 | 198 / 214 |
+| Oct 28 2036 | BAL | Tyrone Brooks (RT, 24) | LV | Semisi Kirkstone (Third-down back, 26), 2037-R4-BAL, 2038-R4-BAL, 2037-R6-BAL | 64 / 140 | 71 / 76 |
+| Oct 28 2036 | HOU | Daniel Goldfield (NT, 31) | LA | Daniel Wilberg (Rush specialist, 32), 2037-R4-HOU | 52 / 84 | 69 / 74 |
+| Oct 28 2036 | PAR | Esteban Oakford (Edge, 30) | PIT | Ricky Manswood (Boundary, 23), 2038-R3-PAR | 61 / 94 | 48 / 71 |
+| Oct 28 2036 | MAD | Carlos Benberg (LG, 28) | CAR | LaMar Edberg (Boundary, 22), 2039-R3-MAD | 53 / 93 | 41 / 77 |
+| Oct 28 2036 | PIT | DaRell Stockford (LT, 30) | ATL | Jonas Brandt (NT, 25), 2037-R2-PIT | 201 / 293 | 153 / 183 |
 
 ## New York Skyline — head pro scout report
 
 | Kind | Team | Note | Estimated cost (chart points) |
 |---|---|---|---|
-| available | BAL | Rory McGrath (C, 32) is for sale | 79 |
-| available | STL | Ryan Goldton (C, 31) is for sale | 182 |
-| available | ATL | Chad Cranwin (QB, 33) is for sale | 75 |
-| available | CAR | Quinvaun Lindridge (QB, 33) is for sale | 93 |
-| available | NO | Shanarius Chesterden (LT, 31) is for sale | 128 |
-| available | PHI | Joseph Ogunleye (Boundary, 32) is for sale | 41 |
-| available | MIN | Kenrell Silverlow (QB, 30) is for sale | 91 |
-| available | MIA | Cecil Fener (RT, 34) is for sale | 88 |
-| available | NO | Al Atherstone (C, 33) is for sale | 94 |
-| available | MIN | Darmarcus Branfield (LG, 34) is for sale | 20 |
-| available | PAR | Vernon Kingsley (C, 36) is for sale | 20 |
-| available | LA | Tremaine Penland (P, 37) is for sale | 27 |
-| available | DAL | Bryce Clayham (LT, 30) is for sale | 103 |
-| available | LON | Álvaro Ibáñez (QB, 31) is for sale | 301 |
-| available | MEX | Quinrell Temwood (QB, 32) is for sale | 113 |
-| available | MIA | Brooks Southford (RT, 33) is for sale | 210 |
-| available | CAR | LaVin Brookard (LT, 31) is for sale | 95 |
-| available | SEA | Laquan Hardy (Boundary, 33) is for sale | 43 |
-| available | CIN | Nathaniel Morlow (LG, 32) is for sale | 183 |
-| available | PHI | Jamal Greenbrook (K, 37) is for sale | 16 |
-| available | MIA | Kenion Shawford (C, 33) is for sale | 231 |
-| available | DET | Cullen Shelman (C, 31) is for sale | 208 |
-| available | BAY | Tyrone Ramby (C, 31) is for sale | 165 |
-| available | MUN | Quinquan Harton (C, 31) is for sale | 82 |
-| available | NO | Danny Shawden (LG, 31) is for sale | 142 |
-| available | TOR | Simon Westton (LDE, 31) is for sale | 143 |
-| available | MAD | Douglas Langwell (RT, 31) is for sale | 112 |
-| available | DAL | Malcolm Montague (Two high, 30) is for sale | 30 |
-| available | LA | Felix Knightfield (LT, 29) is for sale | 200 |
-| available | CLE | Alejandro Barajas (SAM, 31) is for sale | 70 |
-| available | LV | King Dorsey (C, 29) is for sale | 113 |
-| available | PIT | Joe Randolph (Outside, 30) is for sale | 66 |
-| available | LV | Curtis Darmont (Single high, 31) is for sale | 87 |
-| available | VAN | Jack Huxson (Box, 29) is for sale | 49 |
-| available | PIT | Kellen Faldale (LG, 30) is for sale | 129 |
-| available | DET | Jayandre Stanwood (C, 29) is for sale | 229 |
-| available | LON | Marshall Kelsley (DT, 30) is for sale | 348 |
-| available | BAY | Feleti Reddale (DT, 29) is for sale | 151 |
-| available | ATL | Jayrell Rose (Boundary, 30) is for sale | 120 |
-| available | PAR | Ford Redhurst (LT, 31) is for sale | 78 |
-| available | MAD | Thomas Ridgemore (Edge, 29) is for sale | 143 |
-| available | CLE | Jahmal Ridgeell (Two high, 29) is for sale | 80 |
-| available | NSH | Darmari Wadberg (NT, 29) is for sale | 490 |
-| available | TOR | Anson Radard (DT, 29) is for sale | 277 |
-| available | TOR | Quinvin Lammont (Nickel, 26) is for sale | 45 |
-| available | MEX | Felix Talings (Fullback, 28) is for sale | 16 |
-| available | SEA | Raekwon Knighter (RDE, 25) is for sale | 181 |
-| available | LON | Terry Ramsey (NT, 27) is for sale | 12 |
-| available | DAL | Jamie Coker (Outside, 25) is for sale | 113 |
-| available | PIT | Branson Tyler (P, 24) is for sale | 11 |
-| available | MAD | Nick Huxwin (LT, 25) is for sale | 37 |
-| cap_trouble | BOS | Boston Freedom must clear about $28M before next season |  |
-| cap_trouble | DC | DC Statesmen must clear about $32M before next season |  |
-| cap_trouble | PIT | Pittsburgh Forge must clear about $12M before next season |  |
-| cap_trouble | CLE | Cleveland Iron must clear about $95M before next season |  |
-| cap_trouble | CAR | Carolina Charm must clear about $89M before next season |  |
-| cap_trouble | NSH | Nashville Troubadours must clear about $38M before next season |  |
-| cap_trouble | MUN | Munich Monks must clear about $34M before next season |  |
-| cap_trouble | MAD | Madrid Imperials must clear about $48M before next season |  |
-| cap_trouble | KC | Kansas City Twisters must clear about $18M before next season |  |
-| cap_trouble | STL | St. Louis Archers must clear about $43M before next season |  |
-| cap_trouble | LV | Las Vegas Neon must clear about $23M before next season |  |
-| cap_trouble | HOU | Houston Slicks must clear about $44M before next season |  |
-| cap_trouble | MEX | Mexico City Quetzales must clear about $25M before next season |  |
-| cap_trouble | SEA | Seattle Evergreens must clear about $20M before next season |  |
-| shopping | LON | London Swans are looking for help at WR |  |
-| shopping | DET | Detroit Chrome are looking for help at OL |  |
-| shopping | MIN | Minneapolis Pines are looking for help at ST |  |
-| shopping | CIN | Cincinnati Monarchs are looking for help at Edge |  |
-| shopping | DEN | Denver Prospectors are looking for help at OL |  |
-| shopping | HOU | Houston Slicks are looking for help at DL |  |
-| shopping | NO | New Orleans Bayou are looking for help at CB |  |
+| available | NSH | Byron Blacklow (Slot, 34) is for sale | 33 |
+| available | NO | Anson Knightworth (C, 31) is for sale | 132 |
+| available | BAY | Alfred Donnelly (Boundary, 35) is for sale | 23 |
+| available | LV | Kenrius Wenby (LT, 32) is for sale | 144 |
+| available | PHI | Tyler Greenlow (Outside, 32) is for sale | 24 |
+| available | DET | Darshawn Bradwin (LG, 31) is for sale | 32 |
+| available | MAD | Mike Sumward (QB, 32) is for sale | 20 |
+| available | LA | Tyrone Ramby (C, 31) is for sale | 236 |
+| available | NO | Kerell Hatherridge (LT, 31) is for sale | 252 |
+| available | LV | Scott Reynolds (Big nickel, 31) is for sale | 61 |
+| available | LON | DaMarcus Lambert (RG, 32) is for sale | 22 |
+| available | MEX | Paul Newford (RG, 31) is for sale | 51 |
+| available | DET | Chandler Marwick (Third-down back, 31) is for sale | 7 |
+| available | TOR | Walker Southden (Boundary, 31) is for sale | 40 |
+| available | DC | Kerell Marburn (QB, 31) is for sale | 97 |
+| available | LON | Gabriel Pickwick (LT, 30) is for sale | 92 |
+| available | STL | King Dorsey (C, 29) is for sale | 69 |
+| available | MIA | Maurice Redham (Inline, 32) is for sale | 25 |
+| available | PHI | Alessandro Wong (DT, 31) is for sale | 99 |
+| available | MAD | DeVaun Westings (NT, 30) is for sale | 123 |
+| available | MEX | Dorian Wynson (MIKE, 30) is for sale | 70 |
+| available | CAR | Angelo Carr (RDE, 29) is for sale | 53 |
+| available | MUN | Jack Huxson (Box, 29) is for sale | 27 |
+| available | NO | Brian Coleham (Slot, 29) is for sale | 73 |
+| available | LV | Braxton Eastwood (C, 29) is for sale | 104 |
+| available | TOR | Keion Curtis (RDE, 30) is for sale | 179 |
+| available | BAL | Kaleb Dunburn (Gadget, 29) is for sale | 103 |
+| available | DAL | Kieran Hollins (MIKE, 30) is for sale | 107 |
+| available | LA | Santiago Warson (MIKE, 30) is for sale | 311 |
+| available | HOU | Israel Wenson (DT, 30) is for sale | 145 |
+| available | PHI | Hugo Thackton (MIKE, 29) is for sale | 68 |
+| available | BOS | Octavio Marhurst (C, 29) is for sale | 48 |
+| available | DC | Jarvis Foley (MIKE, 28) is for sale | 31 |
+| available | MIN | Jack Ramburn (P, 29) is for sale | 1 |
+| available | DET | Gabe Sandton (Slot, 26) is for sale | 64 |
+| available | STL | Jarick Shawward (Gadget, 24) is for sale | 33 |
+| available | DC | Brayan Thornridge (Nickel, 27) is for sale | 194 |
+| available | LON | Stetson Crawby (Boundary, 24) is for sale | 42 |
+| available | PHI | DeSean Silverings (LT, 25) is for sale | 79 |
+| available | DC | Brayan Cliffworth (Outside, 25) is for sale | 35 |
+| available | DET | Jack McGrath (Goal-line back, 26) is for sale | 3 |
+| available | DET | Raquan Birchwood (Slot, 23) is for sale | 19 |
+| available | SEA | Rex Lamcombe (LT, 25) is for sale | 20 |
+| available | DAL | Segun Crosshurst (LT, 24) is for sale | 36 |
+| available | DET | Brooks Wakefield (C, 22) is for sale | 68 |
+| cap_trouble | CLE | Cleveland Iron must clear about $17M before next season |  |
+| cap_trouble | MIA | Miami Sol must clear about $22M before next season |  |
+| cap_trouble | NSH | Nashville Troubadours must clear about $23M before next season |  |
+| cap_trouble | MUN | Munich Monks must clear about $101M before next season |  |
+| cap_trouble | MAD | Madrid Imperials must clear about $51M before next season |  |
+| cap_trouble | KC | Kansas City Twisters must clear about $36M before next season |  |
+| cap_trouble | LV | Las Vegas Neon must clear about $51M before next season |  |
+| cap_trouble | MEX | Mexico City Quetzales must clear about $79M before next season |  |
+| cap_trouble | SEA | Seattle Evergreens must clear about $25M before next season |  |
+| cap_trouble | VAN | Vancouver Orcas must clear about $63M before next season |  |
+| shopping | PHI | Philadelphia Founders are looking for help at OL |  |
+| shopping | PIT | Pittsburgh Forge are looking for help at OL |  |
+| shopping | ATL | Atlanta Firebirds are looking for help at ST |  |
+| shopping | CHI | Chicago Blizzard are looking for help at QB |  |
+| shopping | MIN | Minneapolis Pines are looking for help at S |  |
+| shopping | KC | Kansas City Twisters are looking for help at ST |  |
+| shopping | DAL | Dallas Wranglers are looking for help at WR |  |
 | shopping | LA | Los Angeles Comets are looking for help at ST |  |
-| target | VAN | Recommend: DaQuan Wadden (RDE) would fill a need | 5109 |
-| target | NSH | Recommend: DeQuan Cliffdale (DT) would fill a need | 3198 |
-| target | PHI | Recommend: DaRick Stanings (Two high) would fill a need | 3853 |
-| target | BAY | Recommend: Thatcher Pemward (DT) would fill a need | 3127 |
-| target | TOR | Recommend: Terrence Lindsey (RDE) would fill a need | 2597 |
-| target | KC | Recommend: Tommy Medwell (Slot) would fill a need | 1403 |
+| target | VAN | Recommend: Tommy Medwell (Slot) would fill a need | 4177 |
+| target | MIA | Recommend: Wilder Key (Boundary) would fill a need | 1981 |
+| target | DEN | Recommend: Josh Perkins (Boundary) would fill a need | 1141 |
+| target | TOR | Recommend: King Benson (Slot) would fill a need | 1035 |
+| target | LV | Recommend: Raymond Little (Boundary) would fill a need | 1357 |
+| target | CLE | Recommend: DaVaun McDaniel (Boundary) would fill a need | 1786 |

@@ -238,6 +238,7 @@ struct PlayerFile {
     std::string draftedBy;
     int draftYear = 0, draftRound = 0, draftPick = 0;
     int peakOverall = 0, peakAge = 0, firstSeenAge = 0; // MG23: tracked at each season snapshot
+    int priorSeasons = 0; // seasons before the simulation (generated veterans): counted in career length (#181)
     int injuryGames = 0;               // placeholder injury: games still to miss (MG26 replaces)
     std::string tag;                   // public tag (depth.h), "" = none
     int tagDay = -1;

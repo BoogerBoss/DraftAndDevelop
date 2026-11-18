@@ -312,6 +312,8 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& t : W.L.teams) order.push_back(t.id);
     std::stable_sort(order.begin(), order.end(), [&](const std::string& a, const std::string& b) { return W.st.teamQuality[a] < W.st.teamQuality[b]; });
     W.lastDraftOrder = order;
+    for (const auto& p : W.st.players) // a generated veteran's career began before the simulation (#181)
+        if (p.status != Status::DraftProspect) W.file(p.id).priorSeasons = p.yearsPro;
     for (const auto& [id, prime] : primes) { // the peak tracking starts at the prime he was aged from
         PlayerFile& f = W.file(id);
         if (const Player* p = W.player(id); p && prime > p->overall) { f.peakOverall = prime; f.peakAge = gen.preAgeFrom; }

@@ -60,36 +60,36 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 | 12 | #156 | The storyteller's thresholds (boiling point 13, hot seat after 3 straight losses, a blowout = 28+). | About 90 stories a season in a 32-team league. |
 | 13 | #102 | The game plan model (edges from matchups, readable tendencies). | It feeds the placeholder results until the sim plays the games. |
 | 14 | #133 | Placeholder injuries: about 750 a season (about 23 a team). | This waits for the sim's contact model (sim notes §3.4). |
-| 15 | #93, #98 | Roster age policy (headroom, age penalty, rookie keep bonus). | 20 seasons: mean age 26.1 (just under the 26.2 target) with no drift. But peak ages run a year young at CB, DL, Edge, OL, S and QB (QB 28 vs 30–32). |
+| 15 | #93, #98, #181 | Roster age policy (headroom, age penalty, rookie keep bonus) and a mature starting league (#181: older starters, younger depth, talent at the long-run level). Peak ages are measured on careers of 4+ seasons, as the development soak does. | 20 seasons: every position peaks on target (QB 30, OL 28, S 27, CB 26); mean career 4.8; mean overall flat at 69–71 from the first season (it used to climb from 67.5 for five years). Mean age 26.1, just under 26.2. |
 
 ## 4. The 20-season soak (every system on)
 
 `--franchise-years 20`, 2027–2046:
 
 - 7,305 days checked, 0 with a roster or cap violation.
-- 43 checks: 0 FAIL, 15 watch (rerun 2026-11-18 after the ticket pricing change, #178, and the owner visions, #179-180).
+- 43 checks: 0 FAIL, 7 watch (rerun 2026-11-18 after the ticket pricing, #178, owner visions, #179-180, and the mature start and peak measurement, #181).
 - Rows for cap, dead money, holdouts, trades, signings, firings, attendance and revenue spread are from the rerun; the free-agent price, morale, injury, fan, cap growth, age and talent rows are from the first run (they barely depend on tickets). The full refreshed report is [soak-20-seasons.md](../reports/franchise/soak-20-seasons.md).
 - Figures are the last 5 seasons unless the row says otherwise. Losing seasons: 8 of 640 club-seasons, mostly bonus-heavy years; Cleveland 2032 (65 % fill) is the first loss from the gate.
 
 | Area | Number | Target |
 |---|---|---|
-| Cap use at week 1 | 78.0 % (high 80s to low 90s early, then down) | 88–99 % (watch) |
-| Dead money | 10.5 % of the cap | 3–12 % |
+| Cap use at week 1 | 78.4 % (high 80s to low 90s early, then down) | 88–99 % (watch) |
+| Dead money | 10.6 % of the cap | 3–12 % |
 | Free-agent prices, top five, % of the cap | QB 17.2, WR 10.3, Edge 9.0, DL 8.9, OL 7.5, CB 6.3, TE 4.8, LB 4.1, S 3.7, RB 3.4, K 1.4, P 0.8, FB 0.7, LS 0.4 | Real: QB about 5.5 for free agents; the rest roughly half these |
 | Free-agent medians, % of the cap | WR 2.5, OL 2.3, Edge 2.2, DL 1.7, TE 1.2, CB 1.2, S 1.0, LB 0.7, RB 0.4; QB 4.3 | — |
-| Holdouts + hold-ins a year | 7.4 (almost all hold-ins) | 2–6 (watch) |
-| Trades a year | 89 (49 player, 36 pick, 3.6 cap dumps) | 85–110 |
-| Free-agent signings a year | 688 | 300–1,200 |
+| Holdouts + hold-ins a year | 6.8 (almost all hold-ins) | 2–6 (watch) |
+| Trades a year | 88 | 85–110 |
+| Free-agent signings a year | 654 | 300–1,200 |
 | Injuries a year | about 750 (712–803; about 23 a team) | Placeholder |
 | Morale | 96.3 % Content, 2.8 % Happy, 0.9 % Unsettled, 0 Unhappy or worse | Wider spread wanted (watch) |
-| Owner firings | 3.8 GMs a season (1–8 in any season); head coaches only with a GM | GMs 2–7 |
-| Attendance | League mean 94.6 % (last 5); 92.8–95.9 % a season in the first rerun; about 2.5 clubs under 85 % a season, 13 club-seasons under 75 % in 20 years (lowest 56 %) | 88–100 % |
-| Revenue spread | Best / worst team 1.30 (last 5 seasons) | 1.3–2.6 (watch, low) |
+| Owner firings | 2.6 GMs a season over the last 5 (no waves); head coaches only with a GM | GMs 2–7 |
+| Attendance | League mean 94.3 % (last 5); 92.8–95.9 % a season in the first rerun; about 2.5 clubs under 85 % a season, 13 club-seasons under 75 % in 20 years (lowest 56 %) | 88–100 % |
+| Revenue spread | Best / worst team 1.29 (last 5 seasons) | 1.3–2.6 (watch, low) |
 | Fan confidence | Team means 40–80, league mean 56 → 63 over the run | — |
 | Operating result | League mean $195M (2029) → $612M (2046) | Owners' margins are high |
 | Cap | $325M (2027) → $1,006M (2046), about 6.1 % a year from league revenue | — |
-| Ages and careers | Mean age 26.1, 30+ 14 %, median retirement 29, mean career 4.8 seasons; no drift (age slope +0.02 a season) | 26.2–26.9, 14–19 %, 27–29, 4.5–6 |
-| Talent | Mean rostered overall 69.8, 38 players at 90+ (overall slope −0.06 a season) | 60–72, 20–80 |
+| Ages and careers | Mean age 26.1, 30+ 14 %, median retirement 28, mean career 4.8 seasons (counting seasons before the simulation); every position peaks on target | 26.2–26.9, 14–19 %, 27–29, 4.5–6 |
+| Talent | Mean rostered overall 69.9, 41 players at 90+, flat from 2027 (slope −0.01 a season) | 60–72, 20–80 |
 
 ## 5. Known gaps
 
@@ -108,8 +108,8 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 - **Head coaches** are only fired along with a GM.
 - **Market:** free-agent prices are still too high at the top and cap use drifts down late (row 1). The
   revenue spread between clubs is too narrow (row 2).
-- **Morale** clusters at Content (row 11). Peak ages run a year young at several positions; LS mean age 28
-  (target 30–31.5).
+- **Morale** clusters at Content (row 11). LS mean age 28 (target 30–31.5). In the first season about 14 rookies a team make the roster (normal
+  is 9): the world starts with no free agents, so camps fill with undrafted rookies.
 - **The sim:** results are still the placeholder model. Every on-field hook (depth and packages, game plans,
   practice and rust, injuries and wear, morale, atmosphere) is in
   [sim-integration-notes.md](sim-integration-notes.md) §3; nothing under `sim/` or `unreal/` was touched.

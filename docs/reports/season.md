@@ -14,37 +14,37 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Boston Freedom | 7-9-0 | 343 | 375 | -32 | 4-2 | 7-5 | 4.0 | 4 | finished ahead of Toronto Voyageurs and Philadelphia Founders (same record) on head-to-head record |
-| 2 | Toronto Voyageurs | 7-9-0 | 371 | 342 | +29 | 3-3 | 5-7 | -3.6 |  | finished ahead of Philadelphia Founders (same record) on division record |
-| 3 | Philadelphia Founders | 7-9-0 | 321 | 310 | +11 | 2-4 | 5-7 | 0.0 |  |  |
-| 4 | New York Skyline | 6-10-0 | 313 | 400 | -87 | 3-3 | 6-6 | -2.4 |  |  |
+| 1 | Boston Freedom | 7-9-0 | 343 | 375 | -32 | 4-2 | 7-5 | 6.3 | 4 | finished ahead of Toronto Voyageurs and Philadelphia Founders (same record) on head-to-head record |
+| 2 | Toronto Voyageurs | 7-9-0 | 371 | 342 | +29 | 3-3 | 5-7 | -1.3 |  | finished ahead of Philadelphia Founders (same record) on division record |
+| 3 | Philadelphia Founders | 7-9-0 | 321 | 310 | +11 | 2-4 | 5-7 | 2.5 |  |  |
+| 4 | New York Skyline | 6-10-0 | 313 | 400 | -87 | 3-3 | 6-6 | -0.1 |  |  |
 
 **Capital**
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Pittsburgh Forge | 9-7-0 | 365 | 340 | +25 | 3-3 | 6-6 | 0.9 | 3 | finished ahead of Cleveland Iron (same record) on head-to-head record |
-| 2 | Cleveland Iron | 9-7-0 | 324 | 303 | +21 | 3-3 | 7-5 | -1.2 | 5 |  |
-| 3 | Baltimore Harbormasters | 8-8-0 | 302 | 294 | +8 | 4-2 | 8-4 | 1.4 |  |  |
-| 4 | DC Statesmen | 6-10-0 | 309 | 321 | -12 | 2-4 | 5-7 | 0.2 |  |  |
+| 1 | Pittsburgh Forge | 9-7-0 | 365 | 340 | +25 | 3-3 | 6-6 | 3.2 | 3 | finished ahead of Cleveland Iron (same record) on head-to-head record |
+| 2 | Cleveland Iron | 9-7-0 | 324 | 303 | +21 | 3-3 | 7-5 | 1.1 | 5 |  |
+| 3 | Baltimore Harbormasters | 8-8-0 | 302 | 294 | +8 | 4-2 | 8-4 | 3.5 |  |  |
+| 4 | DC Statesmen | 6-10-0 | 309 | 321 | -12 | 2-4 | 5-7 | 2.3 |  |  |
 
 **South**
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Atlanta Firebirds | 10-6-0 | 348 | 359 | -11 | 5-1 | 8-4 | 4.2 | 1 |  |
-| 2 | Nashville Troubadours | 9-7-0 | 320 | 289 | +31 | 4-2 | 7-5 | 0.6 | 6 |  |
-| 3 | Miami Sol | 7-9-0 | 342 | 341 | +1 | 2-4 | 5-7 | 4.4 |  |  |
-| 4 | Carolina Charm | 3-13-0 | 285 | 425 | -140 | 1-5 | 2-10 | -4.1 |  |  |
+| 1 | Atlanta Firebirds | 10-6-0 | 348 | 363 | -15 | 5-1 | 8-4 | 6.5 | 1 |  |
+| 2 | Nashville Troubadours | 9-7-0 | 336 | 300 | +36 | 4-2 | 7-5 | 2.7 | 6 |  |
+| 3 | Miami Sol | 7-9-0 | 342 | 341 | +1 | 2-4 | 5-7 | 6.9 |  |  |
+| 4 | Carolina Charm | 3-13-0 | 285 | 425 | -140 | 1-5 | 2-10 | -1.9 |  |  |
 
 **Europe**
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Madrid Imperials | 9-7-0 | 433 | 367 | +66 | 4-2 | 8-4 | 0.0 | 2 |  |
-| 2 | London Swans | 8-8-0 | 370 | 388 | -18 | 3-3 | 6-6 | 0.0 |  | finished ahead of Paris Lumière (same record) on division record |
-| 3 | Paris Lumière | 8-8-0 | 300 | 335 | -35 | 2-4 | 6-6 | 1.0 |  |  |
-| 4 | Munich Monks | 6-10-0 | 295 | 403 | -108 | 3-3 | 5-7 | 0.5 |  |  |
+| 1 | Madrid Imperials | 9-7-0 | 433 | 367 | +66 | 4-2 | 8-4 | 2.3 | 2 |  |
+| 2 | London Swans | 8-8-0 | 374 | 407 | -33 | 3-3 | 6-6 | 2.5 |  | finished ahead of Paris Lumière (same record) on division record |
+| 3 | Paris Lumière | 8-8-0 | 300 | 335 | -35 | 2-4 | 6-6 | 3.2 |  |  |
+| 4 | Munich Monks | 7-9-0 | 301 | 396 | -95 | 3-3 | 5-7 | 3.0 |  |  |
 
 **Playoff seeds — and why**
 
@@ -63,37 +63,37 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Detroit Chrome | 12-4-0 | 381 | 303 | +78 | 4-2 | 8-4 | -1.7 | 1 |  |
-| 2 | Cincinnati Monarchs | 11-5-0 | 424 | 287 | +137 | 4-2 | 9-3 | -0.2 | 5 |  |
-| 3 | Minneapolis Pines | 9-7-0 | 415 | 362 | +53 | 2-4 | 6-6 | -0.5 |  |  |
-| 4 | Chicago Blizzard | 6-10-0 | 301 | 381 | -80 | 2-4 | 3-9 | 1.2 |  |  |
+| 1 | Detroit Chrome | 12-4-0 | 378 | 306 | +72 | 4-2 | 8-4 | 0.5 | 1 |  |
+| 2 | Cincinnati Monarchs | 11-5-0 | 424 | 287 | +137 | 4-2 | 9-3 | 2.0 | 5 |  |
+| 3 | Minneapolis Pines | 9-7-0 | 415 | 362 | +53 | 2-4 | 6-6 | 1.7 |  |  |
+| 4 | Chicago Blizzard | 6-10-0 | 301 | 381 | -80 | 2-4 | 3-9 | 3.7 |  |  |
 
 **Frontier**
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Las Vegas Neon | 10-6-0 | 446 | 412 | +34 | 4-2 | 8-4 | 5.6 | 3 |  |
-| 2 | Kansas City Twisters | 8-8-0 | 339 | 322 | +17 | 4-2 | 6-6 | 2.2 |  | finished ahead of Denver Prospectors (same record) on head-to-head record |
-| 3 | Denver Prospectors | 8-8-0 | 358 | 326 | +32 | 3-3 | 5-7 | 1.8 |  |  |
-| 4 | St. Louis Archers | 7-9-0 | 348 | 339 | +9 | 1-5 | 4-8 | 0.6 |  |  |
+| 1 | Las Vegas Neon | 10-6-0 | 446 | 412 | +34 | 4-2 | 8-4 | 7.7 | 3 |  |
+| 2 | Kansas City Twisters | 8-8-0 | 339 | 322 | +17 | 4-2 | 6-6 | 4.8 |  | finished ahead of Denver Prospectors (same record) on head-to-head record |
+| 3 | Denver Prospectors | 8-8-0 | 358 | 326 | +32 | 3-3 | 5-7 | 4.1 |  |  |
+| 4 | St. Louis Archers | 7-9-0 | 351 | 336 | +15 | 1-5 | 4-8 | 3.0 |  |  |
 
 **Gulf**
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | New Orleans Bayou | 9-7-0 | 312 | 269 | +43 | 2-4 | 5-7 | 2.3 | 4 |  |
-| 2 | Mexico City Quetzales | 8-8-0 | 287 | 304 | -17 | 5-1 | 8-4 | 3.5 |  |  |
-| 3 | Dallas Wranglers | 7-9-0 | 416 | 418 | -2 | 2-4 | 5-7 | 2.6 |  |  |
-| 4 | Houston Slicks | 6-10-0 | 278 | 363 | -85 | 3-3 | 3-9 | 0.8 |  |  |
+| 1 | New Orleans Bayou | 9-7-0 | 319 | 266 | +53 | 2-4 | 5-7 | 4.8 | 4 |  |
+| 2 | Houston Slicks | 8-8-0 | 291 | 356 | -65 | 4-2 | 5-7 | 3.5 |  |  |
+| 3 | Mexico City Quetzales | 7-9-0 | 283 | 307 | -24 | 4-2 | 7-5 | 5.8 |  | finished ahead of Dallas Wranglers (same record) on head-to-head record |
+| 4 | Dallas Wranglers | 7-9-0 | 416 | 418 | -2 | 2-4 | 5-7 | 4.8 |  |  |
 
 **Pacific**
 
 | # | Team | W-L-T | PF | PA | Diff | Div | Conf | Strength | Seed | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Seattle Evergreens | 10-6-0 | 361 | 294 | +67 | 5-1 | 8-4 | 3.1 | 2 |  |
-| 2 | Bay Area Fog | 9-7-0 | 351 | 380 | -29 | 3-3 | 7-5 | -6.0 | 6 | finished ahead of Los Angeles Comets (same record) on head-to-head record |
-| 3 | Los Angeles Comets | 9-7-0 | 431 | 377 | +54 | 2-4 | 5-7 | -1.3 |  |  |
-| 4 | Vancouver Orcas | 8-8-0 | 356 | 416 | -60 | 2-4 | 6-6 | 3.2 |  |  |
+| 1 | Seattle Evergreens | 10-6-0 | 361 | 294 | +67 | 5-1 | 8-4 | 5.7 | 2 |  |
+| 2 | Bay Area Fog | 9-7-0 | 351 | 380 | -29 | 3-3 | 7-5 | -3.7 | 6 |  |
+| 3 | Vancouver Orcas | 8-8-0 | 356 | 416 | -60 | 2-4 | 6-6 | 5.7 |  |  |
+| 4 | Los Angeles Comets | 7-9-0 | 421 | 389 | +32 | 2-4 | 4-8 | 0.8 |  |  |
 
 **Playoff seeds — and why**
 
@@ -104,7 +104,7 @@ _**Placeholder results** (seeded, driven by roster strength and the home edge) u
 | 3 | Las Vegas Neon | 10-6 | Won the Frontier division (10-6) |
 | 4 | New Orleans Bayou | 9-7 | Won the Gulf division (9-7) |
 | 5 | Cincinnati Monarchs | 11-5 | Wild card (11-5) |
-| 6 | Bay Area Fog | 9-7 | Wild card (9-7) · won a tie with Minneapolis Pines on conference record · finished above Los Angeles Comets in the division |
+| 6 | Bay Area Fog | 9-7 | Wild card (9-7) · won a tie with Minneapolis Pines on conference record |
 
 ## Playoffs
 

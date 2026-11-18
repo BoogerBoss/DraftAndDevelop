@@ -9,31 +9,31 @@ _The whole league lives 10 seasons: placeholder games, playing time from depth c
 | Check | Value | Allowed | Result |
 |---|---|---|---|
 | Guardrail: 99-acceleration rookie at age 26 | 98.7 | 97 – 99 | pass |
-| League mean overall: change over the soak (active rosters) | 0.98 | -3 – 3 | pass |
-| Share of active players rated 90+ at the end | 0.02 | 0.003 – 0.06 | pass |
-| Mean age of active players at the end | 27.81 | 25 – 28.5 | pass |
-| First draft class: median overall gain over 4 years | 9.25 | 4 – 18 | pass |
-| Retirements per season (share of active players) | 0.09 | 0.04 – 0.16 | pass |
+| League mean overall: change over the soak (active rosters) | -1.79 | -3 – 3 | pass |
+| Share of active players rated 90+ at the end | 0.03 | 0.003 – 0.06 | pass |
+| Mean age of active players at the end | 27.77 | 25 – 28.5 | pass |
+| First draft class: median overall gain over 4 years | 9.1 | 4 – 18 | pass |
+| Retirements per season (share of active players) | 0.1 | 0.04 – 0.16 | pass |
 | Every rating inside 0-99 at the end (1 = yes) | 1 | 1 – 1 | pass |
 | Technical peaks later than physical (years, tracked medians) | 5 | 1 – 14 | pass |
 | Median yearly overall change, ages 21-23 (tracked) | 2.7 | 1 – 8 | pass |
-| Median yearly overall change, ages 32+ (tracked) | -0.75 | -8 – -0.5 | pass |
+| Median yearly overall change, ages 32+ (tracked) | -0.6 | -8 – -0.5 | pass |
 | Smallest active roster at the end | 53 | 53 – 53 | pass |
 
 ## The league season by season
 
 | Season | Champion | Mean overall | Mean age | 90+ players | Retired | Unsigned, left the league | Drafted | Released |
 |---|---|---|---|---|---|---|---|---|
-| 2027 | Pittsburgh Forge | 70.6 | 27.7 | 3 | 172 | 0 | 224 | 164 |
-| 2028 | Miami Sol | 70.8 | 27.2 | 10 | 147 | 95 | 224 | 124 |
-| 2029 | Carolina Charm | 71.1 | 27.3 | 21 | 125 | 97 | 224 | 130 |
-| 2030 | Boston Freedom | 71.7 | 27.5 | 26 | 132 | 103 | 224 | 168 |
-| 2031 | New York Skyline | 72.1 | 27.7 | 30 | 136 | 144 | 224 | 151 |
-| 2032 | Toronto Voyageurs | 72.3 | 27.9 | 36 | 169 | 161 | 224 | 110 |
-| 2033 | Munich Monks | 72.1 | 27.9 | 37 | 149 | 172 | 224 | 141 |
-| 2034 | Vancouver Orcas | 72.1 | 28 | 37 | 160 | 224 | 224 | 130 |
-| 2035 | Denver Prospectors | 72 | 28 | 39 | 193 | 222 | 224 | 122 |
-| 2036 | DC Statesmen | 71.7 | 27.9 | 35 | 167 | 223 | 224 | 128 |
+| 2027 | Pittsburgh Forge | 72.8 | 28.4 | 37 | 205 | 0 | 224 | 121 |
+| 2028 | DC Statesmen | 71.5 | 27.8 | 29 | 186 | 60 | 224 | 109 |
+| 2029 | Boston Freedom | 70.9 | 27.7 | 26 | 157 | 75 | 224 | 124 |
+| 2030 | St. Louis Archers | 70.9 | 27.7 | 28 | 149 | 102 | 224 | 154 |
+| 2031 | Seattle Evergreens | 70.9 | 27.8 | 25 | 142 | 137 | 224 | 157 |
+| 2032 | Toronto Voyageurs | 70.9 | 27.9 | 22 | 189 | 176 | 224 | 139 |
+| 2033 | New York Skyline | 70.8 | 27.8 | 24 | 141 | 176 | 224 | 116 |
+| 2034 | Atlanta Firebirds | 71 | 27.9 | 29 | 182 | 233 | 224 | 109 |
+| 2035 | Pittsburgh Forge | 71 | 27.8 | 31 | 160 | 219 | 224 | 125 |
+| 2036 | New York Skyline | 70.8 | 27.8 | 34 | 166 | 233 | 224 | 110 |
 
 ## Review: overall by position at the end
 
@@ -41,18 +41,18 @@ _Active roster players after the last season._
 
 | Group | n | 10th pct | Median | 90th pct | Max | Mean |
 |---|---|---|---|---|---|---|
-| QB | 96 | 62 | 74 | 85 | 94 | 73.7 |
-| RB | 96 | 56 | 63 | 75.5 | 94 | 65 |
-| FB | 32 | 64 | 69 | 82 | 85 | 71.7 |
-| WR | 192 | 61.2 | 72 | 82.9 | 94 | 72.4 |
-| TE | 96 | 65.5 | 77 | 88 | 93 | 77 |
-| OL | 288 | 64 | 74 | 84.3 | 93 | 74.1 |
-| DL | 192 | 61 | 71 | 84 | 95 | 71.8 |
-| Edge | 128 | 60 | 68 | 82 | 92 | 69.3 |
-| LB | 160 | 60 | 68 | 81.1 | 95 | 69.5 |
-| CB | 192 | 59 | 69 | 83 | 92 | 69.7 |
-| S | 128 | 62 | 72 | 85 | 95 | 72.9 |
-| ST | 96 | 56.5 | 68 | 85 | 93 | 69.5 |
+| QB | 96 | 59 | 72 | 84.5 | 93 | 71.7 |
+| RB | 96 | 56 | 66.5 | 78.5 | 93 | 67 |
+| FB | 32 | 59.1 | 66 | 75.8 | 79 | 66.1 |
+| WR | 192 | 62 | 72 | 85 | 95 | 72.7 |
+| TE | 96 | 63 | 76 | 88 | 96 | 76.3 |
+| OL | 288 | 61 | 70 | 82 | 93 | 70.6 |
+| DL | 192 | 60 | 70 | 83.9 | 92 | 71.1 |
+| Edge | 128 | 62.7 | 74 | 87 | 93 | 74.4 |
+| LB | 160 | 57 | 66 | 80 | 87 | 67.2 |
+| CB | 192 | 60 | 69 | 81 | 92 | 70.2 |
+| S | 128 | 60 | 70 | 85 | 95 | 71.4 |
+| ST | 96 | 58 | 71 | 86 | 95 | 71.2 |
 
 ## Review: retirement ages
 
@@ -60,19 +60,19 @@ _Real retirements during the soak (players under contract). Unsigned players lea
 
 | Group | n | 10th pct | Median | 90th pct | Max | Mean |
 |---|---|---|---|---|---|---|
-| all | 1686 | 25 | 31 | 35 | 42 | 30.4 |
-| QB | 54 | 23 | 31 | 36 | 40 | 29.9 |
-| RB | 169 | 24.8 | 28 | 31 | 37 | 28.2 |
-| FB | 38 | 28.1 | 32 | 34 | 37 | 31.3 |
-| WR | 179 | 25 | 31 | 34 | 39 | 30.3 |
-| TE | 80 | 25 | 30.5 | 33.1 | 37 | 29.7 |
-| OL | 211 | 24 | 32 | 35 | 37 | 30.7 |
-| DL | 195 | 26 | 31 | 34 | 37 | 31 |
-| Edge | 131 | 26 | 31 | 34 | 38 | 30.5 |
-| LB | 208 | 26 | 30 | 33 | 38 | 29.8 |
-| CB | 204 | 26 | 30 | 33 | 38 | 29.9 |
-| S | 132 | 25 | 31 | 34 | 38 | 30.5 |
-| ST | 85 | 28.4 | 37 | 40 | 42 | 36 |
+| all | 1792 | 25 | 31 | 35 | 42 | 30.8 |
+| QB | 49 | 23 | 33 | 38.2 | 40 | 31.3 |
+| RB | 164 | 25 | 28 | 31 | 38 | 28.3 |
+| FB | 50 | 26.9 | 31 | 34.1 | 39 | 30.8 |
+| WR | 186 | 25.5 | 31 | 34 | 39 | 30.7 |
+| TE | 90 | 25 | 31 | 34 | 39 | 30.3 |
+| OL | 245 | 24 | 32 | 36 | 40 | 31.1 |
+| DL | 200 | 28 | 32 | 35 | 39 | 31.6 |
+| Edge | 140 | 25 | 31 | 34 | 39 | 30.5 |
+| LB | 218 | 26 | 31 | 34 | 38 | 30.4 |
+| CB | 233 | 26 | 30 | 33 | 40 | 29.9 |
+| S | 142 | 27 | 32 | 35 | 40 | 31.3 |
+| ST | 75 | 32.4 | 38 | 41 | 42 | 36.9 |
 
 ## Review: unsigned players leaving the league
 
@@ -80,7 +80,7 @@ _Free agents nobody signed who left (not retirements)._
 
 | Who | n | 10th pct | Median | 90th pct | Max | Mean |
 |---|---|---|---|---|---|---|
-| unsigned, left the league | 1441 | 24 | 29 | 33 | 40 | 28.6 |
+| unsigned, left the league | 1411 | 24 | 28 | 33 | 40 | 28.3 |
 
 ## Review: age at peak overall
 
@@ -88,19 +88,19 @@ _Tracked players followed for 6+ seasons: the age of their best overall._
 
 | Group | n | 10th pct | Median | 90th pct | Max | Mean |
 |---|---|---|---|---|---|---|
-| all | 348 | 27 | 28.5 | 31 | 39 | 28.6 |
-| QB | 25 | 29 | 31 | 32 | 33 | 30.6 |
-| RB | 12 | 26.1 | 27 | 28 | 29 | 27.2 |
-| FB | 9 | 26.8 | 28 | 30 | 30 | 28.2 |
-| WR | 44 | 27 | 28 | 30 | 32 | 28.4 |
-| TE | 22 | 26.1 | 29 | 30.9 | 31 | 28.7 |
-| OL | 63 | 27 | 29 | 31 | 32 | 29.1 |
-| DL | 40 | 27 | 29 | 31 | 32 | 28.8 |
-| Edge | 25 | 27 | 28 | 30 | 31 | 28.2 |
-| LB | 27 | 25 | 28 | 29 | 30 | 27.6 |
-| CB | 41 | 26 | 27 | 29 | 30 | 27.4 |
-| S | 27 | 26.6 | 28 | 30 | 30 | 28.2 |
-| ST | 13 | 30 | 31 | 37.4 | 39 | 32.4 |
+| all | 351 | 26 | 28 | 31 | 39 | 28.6 |
+| QB | 23 | 28.2 | 31 | 33 | 33 | 30.6 |
+| RB | 15 | 24.4 | 27 | 28.6 | 30 | 26.7 |
+| FB | 7 | 28 | 30 | 30.4 | 31 | 29.3 |
+| WR | 41 | 26 | 28 | 30 | 32 | 28.4 |
+| TE | 23 | 27 | 29 | 31 | 32 | 28.9 |
+| OL | 65 | 27 | 29 | 31 | 32 | 29.2 |
+| DL | 37 | 27 | 28 | 31 | 32 | 28.7 |
+| Edge | 27 | 26.6 | 28 | 29.4 | 30 | 28 |
+| LB | 31 | 26 | 28 | 29 | 30 | 28 |
+| CB | 38 | 26 | 27 | 29.3 | 30 | 27.5 |
+| S | 31 | 26 | 28 | 29 | 30 | 27.6 |
+| ST | 13 | 29 | 31 | 36.4 | 39 | 31.8 |
 
 ## Review: draft-class quality
 
@@ -110,30 +110,30 @@ _Each generated class (key = draft year). Top-32 mean = the first round's worth 
 |---|---|---|---|---|---|---|
 | 2028 | 384 | 41 | 50 | 68 | 79 | 73 |
 | 2029 | 384 | 40 | 49 | 67 | 79 | 72.5 |
-| 2030 | 384 | 43 | 51 | 68.7 | 79 | 74 |
-| 2031 | 384 | 42 | 50 | 67 | 77 | 72.6 |
-| 2032 | 384 | 43 | 51 | 69 | 79 | 73.5 |
-| 2033 | 384 | 40 | 48.5 | 66 | 79 | 71.6 |
-| 2034 | 384 | 43 | 52 | 69 | 79 | 74.1 |
-| 2035 | 384 | 42 | 50 | 68 | 79 | 72.9 |
-| 2036 | 384 | 41 | 50 | 67.7 | 78 | 73 |
-| 2037 | 384 | 43 | 51 | 69 | 79 | 74.2 |
-| 2038 | 384 | 42 | 50 | 67 | 77 | 72.4 |
+| 2030 | 384 | 41.3 | 50 | 68 | 79 | 72.9 |
+| 2031 | 384 | 41 | 49 | 68 | 79 | 72.3 |
+| 2032 | 384 | 42 | 50 | 67.7 | 78 | 72.6 |
+| 2033 | 384 | 43 | 51 | 69 | 79 | 74.8 |
+| 2034 | 384 | 41 | 50 | 68 | 79 | 73.6 |
+| 2035 | 384 | 41.3 | 49.5 | 68 | 79 | 74.1 |
+| 2036 | 384 | 40 | 49 | 67 | 79 | 72.3 |
+| 2037 | 384 | 43 | 52 | 68 | 79 | 72.7 |
+| 2038 | 384 | 40 | 48 | 67 | 79 | 71.9 |
 
-Prospects with potential 85+ per class: 23, 28, 23, 22, 24, 23, 33, 21, 28, 35, 20
+Prospects with potential 85+ per class: 23, 28, 34, 24, 16, 40, 26, 28, 14, 18, 22
 
 ## Review: tiebreaker steps used
 
-_77 tied division places or seeds over the soak; the step that settled each._
+_80 tied division places or seeds over the soak; the step that settled each._
 
 | Step | Times |
 |---|---|
-| division_record | 20 |
-| head_to_head | 18 |
-| conference_record | 14 |
-| head_to_head_sweep | 12 |
-| common_games | 9 |
-| strength_of_victory | 4 |
+| conference_record | 20 |
+| division_record | 18 |
+| head_to_head | 16 |
+| common_games | 11 |
+| head_to_head_sweep | 10 |
+| strength_of_victory | 5 |
 
 _Position ages (peak and peak end per area) are placeholders awaiting a tuning pass (Rob, 2026-11-17); the QB overall peak was moved to 30-32._
 
@@ -157,51 +157,51 @@ _Position ages (peak and peak end per area) are placeholders awaiting a tuning p
 | Age | Players | Overall | Physical | Technical | Mental |
 |---|---|---|---|---|---|
 | 20 | 18 | 53.4 | 69.6 | 47.0 | 48.9 |
-| 21 | 88 | 51.8 | 69.8 | 45.8 | 47.5 |
-| 22 | 265 | 52.1 | 69.8 | 47.5 | 49.2 |
-| 23 | 373 | 54.5 | 71.4 | 50.0 | 50.5 |
-| 24 | 382 | 58.3 | 74.5 | 54.2 | 53.4 |
-| 25 | 362 | 60.8 | 77.7 | 57.0 | 55.6 |
-| 26 | 369 | 63.6 | 79.2 | 60.9 | 58.2 |
-| 27 | 365 | 66.0 | 79.8 | 62.6 | 61.2 |
-| 28 | 345 | 68.2 | 79.6 | 64.8 | 62.3 |
-| 29 | 316 | 69.5 | 80.5 | 66.0 | 63.8 |
-| 30 | 276 | 70.2 | 79.8 | 67.7 | 65.8 |
-| 31 | 205 | 71.6 | 76.7 | 70.7 | 67.8 |
-| 32 | 101 | 71.8 | 74.5 | 71.8 | 70.0 |
-| 33 | 45 | 71.9 | 70.7 | 71.5 | 73.4 |
-| 34 | 22 | 77.0 | 61.5 | 81.2 | 78.5 |
-| 35 | 18 | 76.7 | 58.2 | 79.3 | 77.2 |
-| 36 | 11 | 73.8 | 46.5 | 72.9 | 70.1 |
-| 37 | 6 | 73.0 | 50.9 | 73.0 | 71.8 |
-| 38 | 5 | 77.4 | 51.9 | 77.2 | 73.5 |
+| 21 | 89 | 51.9 | 69.9 | 46.0 | 48.0 |
+| 22 | 265 | 52.1 | 69.9 | 47.5 | 49.2 |
+| 23 | 378 | 54.5 | 71.6 | 50.0 | 50.5 |
+| 24 | 387 | 57.7 | 74.4 | 53.1 | 52.5 |
+| 25 | 379 | 59.9 | 76.0 | 55.8 | 54.2 |
+| 26 | 366 | 62.5 | 77.5 | 58.6 | 56.0 |
+| 27 | 359 | 64.4 | 79.0 | 61.7 | 58.9 |
+| 28 | 341 | 66.9 | 79.3 | 63.7 | 61.3 |
+| 29 | 319 | 68.1 | 78.3 | 65.1 | 62.9 |
+| 30 | 268 | 68.8 | 77.8 | 66.4 | 64.5 |
+| 31 | 195 | 70.2 | 75.9 | 69.9 | 67.3 |
+| 32 | 104 | 73.2 | 74.5 | 72.0 | 71.2 |
+| 33 | 42 | 73.3 | 70.4 | 74.2 | 73.8 |
+| 34 | 24 | 73.6 | 60.5 | 74.0 | 74.0 |
+| 35 | 16 | 72.2 | 53.1 | 73.5 | 72.0 |
+| 36 | 9 | 76.1 | 50.7 | 76.1 | 71.4 |
+| 37 | 8 | 75.4 | 58.7 | 75.2 | 73.3 |
+| 38 | 5 | 74.5 | 40.3 | 76.1 | 75.3 |
 
 ## Biggest risers (still active at the end)
 
 | Player | Group | Development archetype | Start | End | Change |
 |---|---|---|---|---|---|
-| Trerick Drake | TE | Ageless athlete | 50.3 (age 22) | 79.9 | +29.6 |
-| Jake Winard | TE | Prime athlete | 46.8 (age 20) | 74.6 | +27.8 |
-| DaShawn Darland | OL | Balanced | 54.6 (age 20) | 78.9 | +24.3 |
-| Shanvin Wynard | DL | Technician | 45.6 (age 22) | 69.9 | +24.3 |
-| Damian Temlow | Edge | Late strength | 62.4 (age 22) | 85.5 | +23.1 |
-| Darvaun Wenley | S | Balanced | 52.9 (age 20) | 75.8 | +22.9 |
-| Femi Radlow | CB | Ageless athlete | 56.8 (age 21) | 79.5 | +22.7 |
-| Toks Caldburn | ST | Physical only | 67.9 (age 22) | 90.3 | +22.4 |
-| Trevon Blackley | WR | Prime athlete | 55.2 (age 22) | 77.6 | +22.4 |
-| Israel Rockbrook | QB | Balanced | 51.8 (age 21) | 72.4 | +20.6 |
+| Jake Winard | TE | Prime athlete | 46.8 (age 20) | 74.2 | +27.4 |
+| Damian Coleings | TE | Balanced | 41.0 (age 22) | 68.4 | +27.4 |
+| Taulia Caldham | ST | Balanced | 69.6 (age 20) | 93.2 | +23.6 |
+| DaShawn Darland | OL | Balanced | 54.6 (age 20) | 78.2 | +23.6 |
+| Darvaun Wenley | S | Balanced | 52.9 (age 20) | 76.3 | +23.4 |
+| Kody Warden | TE | Ageless athlete | 50.0 (age 22) | 72.7 | +22.7 |
+| Shanvin Wynard | DL | Technician | 45.6 (age 22) | 67.9 | +22.3 |
+| Trevon Blackley | WR | Prime athlete | 55.2 (age 22) | 77.3 | +22.1 |
+| Toks Caldburn | ST | Physical only | 67.9 (age 22) | 89.7 | +21.8 |
+| Maurice Burer | CB | Prime athlete | 40.5 (age 22) | 62.2 | +21.7 |
 
 ## Biggest fallers (still active at the end)
 
 | Player | Group | Development archetype | Start | End | Change |
 |---|---|---|---|---|---|
-| Tunde Crawings | WR | Burner | 46.6 (age 22) | 35.3 | -11.3 |
-| DeVonte Welch | DL | Cerebral | 86.3 (age 26) | 78.3 | -8.0 |
-| Jaden Langham | Edge | Balanced | 67.7 (age 23) | 62.9 | -4.8 |
-| Cameron Caldton | ST | Late strength | 71.5 (age 30) | 66.8 | -4.7 |
-| Trerick Langburn | CB | Cerebral | 60.5 (age 23) | 58.6 | -1.9 |
-| Art Walcott | WR | Ageless athlete | 82.6 (age 26) | 81.0 | -1.6 |
-| Deacon Eastby | Edge | Cerebral | 86.9 (age 23) | 85.4 | -1.5 |
-| Wallace Shawell | ST | Prime athlete | 76.7 (age 27) | 76.0 | -0.7 |
-| Felix Gagnon | QB | Balanced | 77.5 (age 29) | 77.4 | -0.1 |
-| Shanmar Kelberg | Edge | Physical only | 64.2 (age 23) | 64.6 | +0.4 |
+| Brady Warren | S | Technician | 72.6 (age 26) | 65.3 | -7.3 |
+| Benoit Gauthier | WR | Burner | 70.2 (age 23) | 67.4 | -2.8 |
+| Dante Sutburn | CB | Balanced | 79.0 (age 23) | 76.2 | -2.8 |
+| Viktor Nyström | CB | Prime athlete | 53.3 (age 21) | 50.6 | -2.7 |
+| Wallace Shawell | ST | Prime athlete | 78.9 (age 27) | 77.9 | -1.0 |
+| Kendrick Lamwell | S | Balanced | 67.5 (age 22) | 67.4 | -0.1 |
+| Trerick Langburn | CB | Cerebral | 60.5 (age 23) | 61.1 | +0.6 |
+| Bishop Brookell | ST | Burner | 85.1 (age 29) | 85.7 | +0.6 |
+| Marvaun Marshbrook | DL | Late strength | 64.6 (age 24) | 65.9 | +1.3 |
+| Gabriel Moreau | ST | Ageless athlete | 72.8 (age 31) | 74.2 | +1.4 |

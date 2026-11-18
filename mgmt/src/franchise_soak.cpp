@@ -47,7 +47,7 @@ void record_retirement(World& w, const Player& p)
     RetirementRecord r;
     r.season = w.year.season;
     r.age = p.age;
-    r.careerSeasons = career_seasons(f);
+    r.careerSeasons = career_seasons(f) + f.priorSeasons;
     r.peakAge = f.peakAge;
     r.peakOverall = f.peakOverall;
     r.overall = p.overall;
@@ -460,20 +460,25 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("careers", "Median retirement age", median(retAge), 27, 29, -1e18, 30.5);
     add("careers", "Median career (seasons)", median(career), 3, 5, -1e18, 6);
     add("careers", "Mean career (seasons)", mean(career), 4.5, 6);
-    // overall peak age by group: players first seen at 23 or younger who are now 31+ or retired
+    // overall peak age by group: players first seen at 23 or younger who are now 31+ or retired, with a real
+    // career (4+ seasons with a game; the development soak counts 6+ seasons): fringe players
+    // who wash out after a season or two "peak" at 23-24 and say nothing about how careers age (#181)
     std::map<std::string, std::pair<double, double>> peakTarget{{"QB", {30, 32}}, {"RB", {25, 26}}, {"WR", {26, 27}}, {"TE", {27, 29}}, {"OL", {27, 29}},
                                                                  {"DL", {27, 29}}, {"Edge", {26, 28}}, {"LB", {25, 27}}, {"CB", {26, 27}}, {"S", {27, 28}}};
+    constexpr int kPeakMinCareer = 4;
     std::map<std::string, std::vector<double>> peaks;
     for (const auto& r : w.retirements) {
         const auto it = w.files.find(r.playerId);
-        if (it != w.files.end() && it->second.firstSeenAge > 0 && it->second.firstSeenAge <= 23 && r.peakAge > 0) peaks[r.group].push_back(r.peakAge);
+        if (it != w.files.end() && it->second.firstSeenAge > 0 && it->second.firstSeenAge <= 23 && r.peakAge > 0 && r.careerSeasons >= kPeakMinCareer) peaks[r.group].push_back(r.peakAge);
     }
     for (const auto& p : w.st.players) {
         const auto it = w.files.find(p.id);
-        if (it != w.files.end() && it->second.firstSeenAge > 0 && it->second.firstSeenAge <= 23 && p.age >= 31 && it->second.peakAge > 0) peaks[p.group].push_back(it->second.peakAge);
+        if (it != w.files.end() && it->second.firstSeenAge > 0 && it->second.firstSeenAge <= 23 && p.age >= 31 && it->second.peakAge > 0 &&
+            career_seasons(it->second) + it->second.priorSeasons >= kPeakMinCareer)
+            peaks[p.group].push_back(it->second.peakAge);
     }
     for (const auto& [grp, t] : peakTarget)
-        if (peaks[grp].size() >= 5) add("peaks", grp + " median overall peak age (n=" + std::to_string(peaks[grp].size()) + ")", median(peaks[grp]), t.first, t.second);
+        if (peaks[grp].size() >= 5) add("peaks", grp + " median overall peak age, careers of 4+ seasons (n=" + std::to_string(peaks[grp].size()) + ")", median(peaks[grp]), t.first, t.second);
     // rosters, cap and churn (HANDOFF section 9 / Topic 3)
     add("rosters", "Teams short of 53 at week 1", avg([](const Json& s) { return s.at("shortTeams").get<double>(); }), 0, 1, -1e18, 4);
     add("cap", "Teams over the cap at week 1", avg([](const Json& s) { return s.at("cap").at("overCap").get<double>(); }), 0, 0, -1e18, 0.5);

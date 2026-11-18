@@ -492,6 +492,7 @@ void try_trade_up(World& w, DraftPick& pk, std::vector<DraftPick*>& order, std::
         double val = pick_value(w, *mine);
         for (DraftPick* q : picks_of(w, t))
             if (val < need && q != mine && static_cast<int>(pkg.size()) < d.tuMaxPicks) { pkg.push_back(q); val += pick_value(w, *q, true, t); }
+        if (val < pick_value(w, pk.number)) continue; // the mover pays at least the chart value (the package hit its size limit short of it)
         double ownerSees = 0;
         for (DraftPick* q : pkg) ownerSees += pick_value(w, *q, true, pk.owner) * (1.0 + pick_class_adj(w, pk.owner, *q));
         if (ownerSees < pick_value(w, pk.number) * (1.0 + pick_class_adj(w, pk.owner, pk)) * (1.0 + d.tuOwnerGain)) continue;

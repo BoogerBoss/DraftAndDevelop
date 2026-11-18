@@ -15,7 +15,7 @@
   },
   // Starters per group; depth talent (target overall) for starters, the next layer and the rest.
   "starters": { "QB": 1, "RB": 1, "FB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 4, "Edge": 2, "LB": 3, "CB": 3, "S": 2, "ST": 3 },
-  "talent": { "starterMean": 75, "starterSd": 5.5, "backupMean": 66, "backupSd": 5, "depthMean": 60, "depthSd": 4.5,
+  "talent": { "starterMean": 77, "starterSd": 6.5, "backupMean": 68.5, "backupSd": 5, "depthMean": 61.5, "depthSd": 4.5,
               "teamQualitySd": 2.6, "practiceSquadMean": 56, "practiceSquadSd": 4 },
   "practiceSquadSize": 16,
   // Roster ages (MG24T, Rob's mg23-tuning note): the generated league starts at the real age
@@ -24,10 +24,16 @@
   // ~26.4, 30+ ~17 %, 33+ 4-5 %); starters shift `starterShift` years older, depth players
   // `depthShift`; groups shift by `groupAgeShift` (RBs young, QBs and specialists old). The triangles
   // are kept for the practice squad. Veterans' ratings are then aged to match (franchise start).
+  // #181 (Rob, 2026-11-18): a mature start - starters 2.5 years older and depth 2.5 younger (the roster AI
+  // keeps young depth with headroom and cuts aging depth), and talent up to the steady state (week 1 of the
+  // first season: overall about 70, 35+ players at 90+, 30+ about 16 %), so the league no longer climbs for
+  // five seasons before it settles. Generated veterans get less room to grow (`veteranGapPerYear` 2.2 -> 1.5)
+  // so the starting league doesn't grow into a 5-season hump; specialists' group shift 3.5 -> 2.0 keeps them
+  // at 42 or under now that starters run older.
   "rosterAgeShares": [[21, 0.01], [22, 0.04], [23, 0.08], [24, 0.105], [25, 0.115], [26, 0.115], [27, 0.11], [28, 0.1], [29, 0.085],
                       [30, 0.07], [31, 0.055], [32, 0.04], [33, 0.027], [34, 0.018], [35, 0.011], [36, 0.007], [37, 0.004], [38, 0.003], [39, 0.002]],
-  "rosterAgeShift": { "starter": 1.0, "depth": -1.0 },
-  "groupAgeShift": { "QB": 1.5, "RB": -1.2, "WR": -0.3, "CB": -0.6, "OL": 0.4, "ST": 3.5 },
+  "rosterAgeShift": { "starter": 2.5, "depth": -2.5 },
+  "groupAgeShift": { "QB": 1.5, "RB": -1.2, "WR": -0.3, "CB": -0.6, "OL": 0.4, "ST": 2.0 },
   // Veterans older than `fromAge` are generated at their current overall, then their ratings are aged:
   // lifted by the model's decline since `fromAge` and run through those years (snap share as a regular).
   "veteranPreAge": { "fromAge": 27, "snapShare": 0.7 },
@@ -65,7 +71,7 @@
   ],
 
   // Potential for veterans: room left to grow shrinks with age (points per year before the technical peak).
-  "veteranGapPerYear": 2.2, "veteranGapSd": 2.0,
+  "veteranGapPerYear": 1.5, "veteranGapSd": 2.0,
 
   // Draft class (design #11: classes are built from a spread of prospect types; guardrails).
   "draftClass": {
