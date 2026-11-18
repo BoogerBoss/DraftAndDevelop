@@ -12,6 +12,10 @@ holds every design decision, the architecture, the milestones (M0–M5) and the 
   steps with exact menu paths.
 - **Keep the sim free of Unreal.** Nothing under `sim/` may include an Unreal header or depend on
   `unreal/`. The sim builds and tests in seconds on its own.
+- **Keep the rulebook current.** `docs/rulebook.md` is the as-built rulebook (every football rule
+  the sim plays, with the numbers as coded and its source). Any change that adds or changes a sim
+  rule (coverage, routes, QB, line, runs, tackling, game management) updates its entry in the
+  same change; new areas get a new section. Rob reads this instead of the C++.
 - Every sim feature gets tests; where it applies, a headless tuning run (`tools/tune`) with
   numbers compared to the targets in HANDOFF section 9.
 - Show work visually (the 2D debug view or short screen captures) so Rob can judge feel.
@@ -48,9 +52,17 @@ build/all/sim/Release/footballsim_tests.exe
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
 ```
+Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11
+passes, judged on the NFL coverage mix), `--running` (designed runs), `--tackling`,
+`--separation` (how open each route gets per coverage), `--game N [--log]` (N full AI-vs-AI
+games vs NFL per-team averages; `--log` prints one game's play-by-play), `--calibrate`, and
+`--trace PLAY COV SEED [ai] [eleven] [run]` (positions, jobs and locks every 0.3 s).
+Coverage rules come from `reports/` (NFL coverage research); what's not built yet is in
+`docs/coverage-next.md`. Game rules (clock, downs, kicks) are data in `fsim::Rules` (game.h).
 Third-party code (doctest, raylib) comes in via CMake FetchContent as release archives (git
 clones of raylib stalled here). Debug view checks without a human:
-`debugview.exe --scenario N --frames N [--replay] --shot file.png` (exit code 2 = replay mismatch).
+`debugview.exe --scenario N --frames N [--replay] [--coverage C] --shot file.png` (exit code 2 = replay mismatch;
+`--coverage C` plays every pass rep against coverage call C, e.g. 8 = Cover 0).
 
 Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding blocks builds):
 ```
@@ -60,8 +72,13 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   a separate plugin module would need DLL exports on every sim symbol).
 - Characters use the engine's mannequin pack (`Content/Characters/Mannequins`) until the final
   character source is chosen.
-- Any map runs the 7-on-7 pass play via `AFootballDrillGameMode` (global default game mode;
-  `-FootballMode=drill` for the pass-rush drill instead); screenshot
+- Any map runs a full game via `AFootballDrillGameMode` (global default game mode) and
+  `AFootballGameDirector`: you call and play every offensive snap for both teams (pick the play
+  and the QB's eyes pre-snap, then play QB / ball carrier), the defences are AI;
+  `-FootballHomeOnly` plays only Home's offense; `-FootballWatch` watches AI vs AI,
+  `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
+  another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
+  `-FootballMode=tackle` tackling view. Screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.

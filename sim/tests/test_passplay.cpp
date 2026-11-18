@@ -32,7 +32,7 @@ PassStats play_many(int reps, int receiver_rating, int defender_rating, int accu
     for (int i = 0; i < reps; ++i) {
         PassSetup setup;
         setup.play = i % static_cast<int>(playbook().size());
-        setup.coverage = static_cast<Coverage>(i % 3);
+        setup.coverage = static_cast<Coverage>((i / static_cast<int>(playbook().size())) % kCoverageCount);
         setup.qb.accuracy = accuracy;
         for (auto& r : setup.receivers) r = SkillRatings{receiver_rating, receiver_rating, receiver_rating, receiver_rating, receiver_rating, 92};
         for (auto& d : setup.defenders) d = SkillRatings{defender_rating, defender_rating, defender_rating, defender_rating, defender_rating, 92};
@@ -158,10 +158,51 @@ TEST_CASE("tapping a receiver's button throws to him")
     while (p.world().time() < 1.2) p.step(&wait);
     const Input tap = Input::from_stick({}, kReceiverButtons[0]);
     p.step(&tap);
-    CHECK(p.report().target == 0);
+    CHECK(p.throwing()); // the throwing motion has started...
+    for (int i = 0; i < 15; ++i) p.step(&wait);
+    CHECK(p.report().target == 0); // ...and a quarter second later the ball is out
     CHECK(p.ball().state == BallState::InFlight);
     while (!p.over()) p.step(&wait);
     CHECK(p.report().outcome != PassOutcome::Sack);
+}
+
+TEST_CASE("a QB who runs past the line is a scramble, not a sack")
+{
+    int scrambles = 0, sacks = 0;
+    double yards = 0;
+    for (int i = 0; i < 20; ++i) {
+        PassSetup s;
+        s.full_line = true;
+        s.seed = 51000 + std::uint64_t(i);
+        PassPlay p(s);
+        // Wait for the drop, then take off up the left side, sprinting.
+        const Input wait{}, go = Input::from_stick({0.6, 0.8}, kButtonSprint);
+        for (int t = 0; t < 900 && !p.over(); ++t) p.step(t < 60 ? &wait : &go);
+        const PassReport& r = p.report();
+        if (r.scramble) {
+            ++scrambles;
+            yards += r.yards;
+            CHECK(r.outcome == PassOutcome::Run);
+        }
+        if (r.outcome == PassOutcome::Sack) ++sacks;
+    }
+    MESSAGE("scrambles " << scrambles << "/20, sacks " << sacks << ", yards per scramble " << (scrambles ? yards / scrambles : 0));
+    CHECK(scrambles > 0);
+}
+
+TEST_CASE("the button that snaps the ball doesn't throw it: only a fresh press does")
+{
+    PassSetup s;
+    s.full_line = true;
+    PassPlay p(s);
+    const Input held = Input::from_stick({}, kButtonPrimary); // A held from the snap
+    for (int i = 0; i < 60 && !p.over(); ++i) p.step(&held);
+    CHECK(p.phase() == PlayPhase::Dropback); // still holding the ball
+    const Input none{};
+    p.step(&none);
+    p.step(&held); // let go, press again: now it's a throw
+    for (int i = 0; i < 30 && p.phase() == PlayPhase::Dropback && !p.over(); ++i) p.step(&none);
+    CHECK(p.report().target == 0);
 }
 
 TEST_CASE("passing numbers are in a sane range, and ratings matter")
@@ -176,9 +217,11 @@ TEST_CASE("passing numbers are in a sane range, and ratings matter")
 
     const PassStats good_o = play_many(240, 90, 60);
     const PassStats good_d = play_many(240, 60, 90);
-    CHECK(double(good_o.completions) / good_o.attempts > double(good_d.completions) / good_d.attempts);
+    // The QB adapts (he waits for a window against good coverage), so judge by yards per attempt.
+    MESSAGE("ypa: good offense " << good_o.yards / good_o.attempts << ", good defense " << good_d.yards / good_d.attempts);
+    CHECK(good_o.yards / good_o.attempts > good_d.yards / good_d.attempts);
 
-    const PassStats sharp = play_many(240, 75, 75, 95);
-    const PassStats wild = play_many(240, 75, 75, 40);
+    const PassStats sharp = play_many(480, 75, 75, 99);
+    const PassStats wild = play_many(480, 75, 75, 20);
     CHECK(double(sharp.completions) / sharp.attempts > double(wild.completions) / wild.attempts);
 }

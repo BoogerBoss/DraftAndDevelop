@@ -19,11 +19,11 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#1-league-and-world--scoped)
 |---|---|---|---|
 | 1 | League size | **32 teams** | 8–40 |
 | 2 | Alignment | **2 conferences × 4 divisions × 4 teams**; names, counts and alignment editable | Yes |
-| 3 | Season length | **16 games + 1 bye** (17 weeks) | 8–20 games |
+| 3 | Season length | **16 games + 1 bye** (17 weeks) | 8–20 games; **chosen at league setup** (Topic 9 7b, Rob 2026-11-18; league presets Classic 16 games, Modern 17, both to tune later) |
 | 4 | Schedule formula | **Pro-style rotation**: division opponents twice, rotate through one division in each conference, remaining games set by last season's division finish | Formula is data |
 | 5 | Playoffs | **12 teams** (6 per conference), classic pro format: 4 division winners + 2 wild cards; **top 2 seeds get a bye**; wild card → divisional → conference championship → neutral-site championship game. Higher seed hosts until the final | Size and byes |
 | 6 | Tiebreakers | **Pro-style chain** (head-to-head, division record, common games, conference record, strength of victory, strength of schedule, … coin flip), defined as data | Yes |
-| 7 | Preseason | **4 games**, **played (not simmed) by default**. Purpose: a **self-scouting tool** — see your own fringe players and rookies in action before cuts. Sim option available. _Detail TBD (Topic 3/4)_ | Count, sim default |
+| 7 | Preseason | **4 games**, **played (not simmed) by default**. Purpose: a **self-scouting tool** — see your own fringe players and rookies in action before cuts. Sim option available. _Detail TBD (Topic 3/4)_ | Count, sim default; **count chosen at league setup** (Topic 9 7b, Rob 2026-11-18; Classic 4, Modern 3, both to tune later) |
 | 8 | All-star game | **Low priority.** Not in the plan until the core exists | — |
 
 ### B. Calendar
@@ -81,7 +81,8 @@ Detail in Topic 8.
 ## Rule settings (#20)
 One `Rules` data set per league. It ships with **presets**: *Classic pro* = default, *Modern pro*, *Custom*, and
 *College* (**nice to have**, see [below](#college-preset-nice-to-have)). It's editable at setup (#25), in Commissioner / God Mode (Topic 8), and later through the
-competition committee (#21). Exact values and defaults are decided when each system is built. The list is
+competition committee (#21). **Lock (Topic 9 7a, Rob 2026-11-18):** rules lock when a save starts; after that only the
+committee or Commissioner mode (which warns first and badges the save) can change them. Exact values and defaults are decided when each system is built. The list is
 the minimum to support, not a cap. **Pro rules review (2026-11-16): every "Missing" rule in
 [research/pro-rules-review.md](../research/pro-rules-review.md) section B is added as a rule setting with the pro value as default. 2026 rulebook check (2026-11-17): the rules
 found in [research/rulebook-2026-check.md](../research/rulebook-2026-check.md) are added below the same way.**

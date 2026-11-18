@@ -79,6 +79,16 @@ Added during scoping: call-and-result level (7.1), no-sim-penalty principle (7.3
 | Game priority suggestions, single-position mode | — | Later | 6+ |
 | Coordinator trust | — | Later, low priority | — |
 
+### Later: pre-snap protection controls (Rob, 2026-11-17)
+Not needed now; for when Play / Coach modes have a UI.
+- **See blocking assignments before the snap:** a visual overlay showing who each lineman, TE and back is
+  assigned to (pass protection and run blocks), the slide direction, the declared "Mike", and any defender
+  left unaccounted for (the QB's hot / unblocked man).
+- **Change the Mike as needed:** the user can re-declare the Mike (and so the slide and who each blocker owns)
+  before the snap, as the QB overriding the centre's call. The sim side already plans this (deep research
+  [13 §Mike ID](../research/football-philosophy/13-deep-pa-protection-pressure.md): the centre declares from the
+  look, the QB can override).
+
 ## For pass 2
 - Call-and-result presentation (text, 2D diagram, short highlight?).
 - Grading model: what each position is graded on.

@@ -10,8 +10,16 @@ add_library(footballsim
     src/version.cpp
     src/ball.cpp
     src/contact.cpp
+    src/coverage.cpp
     src/drill.cpp
+    src/game.cpp
     src/passplay.cpp
+    src/qbread.cpp
+    src/gaprun.cpp
+    src/routes.cpp
+    src/protect.cpp
+    src/pressure.cpp
+    src/pocket.cpp
     src/tackledrill.cpp
     src/physics.cpp
     src/world.cpp
@@ -49,8 +57,19 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_balance.cpp
         tests/test_drill.cpp
         tests/test_passplay.cpp
+        tests/test_coverage.cpp
+        tests/test_game.cpp
+        tests/test_pressure.cpp
         tests/test_contact.cpp
         tests/test_determinism.cpp
+        tests/test_qbread.cpp
+        tests/test_gaprun.cpp
+        tests/test_routes.cpp
+        tests/test_protect.cpp
+        tests/test_a6.cpp
+        tests/test_pocket.cpp
+        tests/test_penalties.cpp
+        tests/test_personnel.cpp
     )
     target_link_libraries(footballsim_tests PRIVATE footballsim doctest::doctest)
     if(MSVC)

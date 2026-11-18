@@ -33,3 +33,28 @@ Log each in the inference log as a *design decision*, not an inference.
 | College names | **Real-name check run** (results: `docs/research/college-name-check.md` on main). Rename every clash with the suggested replacement; borderline ones at your judgement, logged | `colleges.json` | **MG18D** (once that file exists on main; otherwise at MG19) |
 | Class-strength swings | Already sent: per-group strength rolls (02-people, prospect types) | — | MG19 |
 | League drift / aging | Watch at MG23 once contracts and FA exist | — | MG23 |
+
+## Role shifts in draft value (Rob, 2026-11-17)
+
+Rob: slot receivers are valued like boundary ones; the shift needs to be finer than the position group.
+**Draft value gets a second, smaller shift per role**, added to the group shift. A prospect's draft value
+uses his **best role after shifts** (max over his graded roles of role value + role shift), so a receiver
+who is just as good outside is valued as a boundary receiver. Starting defaults below (Rob adjusted S, C and HB on 2026-11-17; to be tuned by Rob
+in the viewer); they are data in `positions.json` next to `draftValueShift`.
+
+| Group | Role shifts (added to the group shift) |
+|---|---|
+| WR | Boundary 0 · **Slot −2** · Gadget −4 |
+| CB | Outside 0 · **Nickel −2** |
+| OL | **LT +2** · RT +1 · C −1 · LG −1 · RG −1 |
+| DL | DT 0 · LDE 0 · RDE 0 · **NT −2** |
+| Edge | Edge 0 · OLB 0 · Rush specialist −2 |
+| LB | MIKE 0 · WILL 0 · SAM −1 · Sub linebacker −2 |
+| S | Single high −1 · Two high −1 · Box −1 · Big nickel −1 (Rob: safeties are low value in general) |
+| TE | Flex 0 · Inline −1 |
+| RB | HB −1 · Third-down back −2 · Goal-line back −3 |
+| QB, FB, ST | none (K / P / LS keep the specialist shift) |
+
+Build: role shifts in data; boards, verdicts, AI drafting and trade value use them; the Draft value
+tuning tab shows the role used and its shift, and the live what-if has an input per role as well as per
+group (copyable JSON includes both). GM positional-value traits stay per group.

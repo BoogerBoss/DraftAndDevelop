@@ -2,11 +2,13 @@
 
 #include <array>
 #include <memory>
+#include <string>
 #include <cstdint>
 #include <vector>
 
 #include "footballsim/ball.h"
 #include "footballsim/contact.h"
+#include "footballsim/drill.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -16,16 +18,28 @@ struct SkillRatings {
     int speed = 75;
     int route_running = 75; // sharpness of cuts
     int hands = 75;         // catching
-    int awareness = 75;     // reaction time (coverage reads, tracking the ball)
+    int anticipation = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
+    int play_recognition = 75; // reads the play: run or pass (later play-action, screens, concepts)
+    int pursuit = 75;       // angles chasing the ball carrier
+    // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
+    int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
     int ball_skills = 75;   // contested catches, breakups, interceptions
     Scalar weight = 92;     // kg
     // With the ball (stage 2 contact)
     int elusiveness = 75;
     int break_tackle = 75;
+    int vision = 75;        // runs: how well he reads the holes (misjudges crowded lanes less)
     int ball_security = 75;
     // Tackling (defenders)
     int tackling = 75;
+    int block_shedding = 75; // getting off a block: beating a lineman's pickup, shedding a stalk block (design 02 run defence)
     int hit_power = 75;
+    // Man coverage (defensive backs): mirroring and transitions (hip turn, extra steps at the
+    // break), and the jam at the line (press vs the receiver's release).
+    int man_coverage = 75;
+    int press = 75;
+    int release = 75; // receivers: getting off the line against a press jam
+    int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
 };
 
 struct QbRatings {
@@ -38,21 +52,167 @@ struct QbRatings {
 BodyParams skill_params(const SkillRatings& r);
 BodyParams qb_params(const QbRatings& r);
 
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag };
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig };
 const char* to_string(Route r);
 
-enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3 };
+// The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
+//  Cover1      man under a free safety, with a robber
+//  Cover2      two deep halves, squat (hard-flat) corners, a middle-hole linebacker
+//  Cover3      spot-drop thirds: curl-flat players carry a seam to 11 yards, then pass it on
+//  Cover3Match Rip/Liz-style: curl-flat players man up a vertical #2 to 15 yards
+//  Tampa2      Cover 2 with the Mike running the deep middle (tempo drop)
+//  Cover4      Quarters: safeties read #2, corners play #1 vertical (MOD)
+//  Palms       2-Read: the corner reads #2 - out, he traps it and the safety caps #1
+//  Man2        2-Man: man underneath in trail technique, two deep halves over the top
+//  Cover0      man everywhere, no deep help, both safeties blitz (six rush): corners play inside
+//              leverage and never trail
+//  FireZone    five rush (the Mike blitzes), three under (seam-flat, hook, seam-flat), three deep
+// Man technique (press, pedal, hip turn, break reaction, trail) follows
+// reports/NFL man coverage technique.md. Pressure packages, brackets, rubs and the QB's eyes follow
+// docs/coverage-next.md.
+enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms, Man2, Cover0, FireZone };
+inline constexpr int kCoverageCount = 10;
 const char* to_string(Coverage c);
+
+// One defender's job in the call.
+enum class Job : std::uint8_t {
+    Man, FreeSafety, Robber,                                // cover 1
+    DeepThird, PostSafety, CurlFlat, Hook,                  // cover 3
+    DeepHalf, HardFlat, MiddleHole, TampaMike,              // cover 2 / tampa 2
+    QuarterCorner, QuarterSafety, Apex, PalmsCorner, PalmsSafety, // quarters / palms
+    Blitz,                                                  // rushes the QB through his gap
+    BracketOver, BracketIn,                                 // help on the bracketed receiver
+};
+const char* to_string(Job j);
+
+// How a receiver's release reads to a defender: unknown until 5 yards or 4 steps (40 ticks).
+enum class Release : std::uint8_t { Unknown, Vertical, Out, Under };
+
+// The QB's read engine (docs/research/football-philosophy/12 2, 5, 6).
+// The shell the QB sees: two deep safeties (open), one (closed), none (zero).
+enum class Shell : std::uint8_t { Closed, Open, Zero };
+const char* to_string(Shell s);
+// How a read step picks its receiver (12 5.3-5.9):
+//  HighLow     one key between a high route (a) and a low route (b): he sinks -> low, squats -> high
+//  OutIn       one key between an outside route (a) and an inside route (b): he widens -> inside, else outside
+//  Vertical    two seams (a, b) against the safeties: the one away from the post's lean, or the open half
+//  Seam        one vertical (a): thrown if nothing is under it and nothing over the top (open) or the post is away (closed)
+//  LaneDig     a deep dig (a) under a seam (b): thrown if the key carried the seam or the dig lane is empty
+//  Iso         the better window of two (a, b): man beaters, crossers
+//  Progression one receiver (a)
+//  GoRoute     two go routes (a, b): vs one-high the one whose corner is trailing, vs two-high the
+//              hole shot only if that half safety is inside the hash; vs man the better window
+enum class ReadType : std::uint8_t { HighLow, OutIn, Vertical, Seam, LaneDig, Iso, Progression, GoRoute };
+// Keys by geometry (12 5.2: the QB can't see jobs): the defender nearest a spot on the step's side.
+enum class ReadKey : std::uint8_t { None, Flat, Curl, Hook, Mike, Cb1, Post, SafetyS };
+// One step of a concept's read. Receivers are slots relative to the side the read starts on
+// (0 = #1 on that side, 1 = #2 on that side, 2 = #2 away, 3 = #1 away, 4 = the back).
+struct ReadStep {
+    ReadType type = ReadType::Progression;
+    ReadKey key = ReadKey::None;
+    int a = -1, b = -1;
+    Scalar open_a = 0, open_b = 0; // s from the snap: earliest throw to a, to b
+    Scalar commit = 9;             // the key never said by now: take the default
+    Scalar close = 9;              // the step has passed
+    int default_to = -1;           // slot taken at commit, -1 none
+    int key_side = 1;              // +1 the read's side, -1 the other side
+    int branch = 3;                // 1 vs zone, 2 vs man (his man/zone read), 3 both
+};
+// The QB's drop (12 4.1, from the gun): quick (1-step, set 6 yd deep at 0.45 s), rhythm (3-step,
+// 7.5 yd at 0.95 s), deep (5-step, 9 yd at 1.35 s). The read engine reads from the set; the
+// classic QB keeps the concept's read_at and a 7-yard drop.
+enum class Drop : std::uint8_t { Quick, Rhythm, Deep };
+const char* to_string(Drop d);
+Scalar drop_set_time(Drop d);  // s
+Scalar drop_depth(Drop d);     // yards behind the line
+// The shotgun snap reaches the QB this long after the snap (s; T, est.): with the read engine he
+// can't drop or throw before he has it.
+inline constexpr Scalar kGunSnapTime = Scalar(0.30);
+// How the side's chosen before the snap (12 2.6): the concept's own preference by shell.
+enum class SidePref : std::uint8_t { None, Smash, CurlFlat, Verticals };
 
 // A pass concept: one route per receiver (A, B, X, Y, RB) and the QB's read order.
 struct PassConcept {
     const char* name;
     Route routes[5];
-    int progression[5];
+    int progression[5];           // the classic QB's read order (PassSetup::classic_qb)
+    Scalar read_at = Scalar(1.5); // behind a line: when the drop ends and he starts reading (3-step ~0.9 s, 5-step ~1.5 s)
+    // The read engine: the side (0 = his choice by the look, +1 / -1 designed), the steps in order,
+    // the checkdowns (gated, 12 5.10) and the play art's line.
+    int side = 0;
+    SidePref pref = SidePref::None;
+    Drop drop = Drop::Rhythm;
+    std::array<ReadStep, 6> steps{};
+    int step_count = 0;
+    std::array<int, 2> checkdown{-1, -1};
+    Scalar checkdown_from = 0;
+    const char* read_text = "";
+    // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
+    // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
+    int te_route = -1;
 };
 const std::vector<PassConcept>& playbook();
 
-enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack };
+// A designed run: the back takes the handoff and heads for a hole (yards across from the
+// centre, + = left), then reads it: he may bounce a gap either way if it's clogged.
+// The blocking scheme (docs/research/football-philosophy/11 6, 8): zone (inside / outside), the
+// man-blocked dive, and the gap runs with pulling linemen - power (the backside guard wraps),
+// counter (the backside guard kicks out the end, the backside tackle wraps), trap (a lineman
+// left unblocked on purpose and trapped by the backside guard).
+enum class RunScheme : std::uint8_t { InsideZone, OutsideZone, Dive, Power, Counter, Trap };
+struct RunConcept {
+    const char* name;
+    Scalar hole_y;    // yards
+    Scalar mesh_time; // s: when the handoff can happen
+    RunScheme scheme = RunScheme::Dive;
+    Scalar weight = 0; // share of the offense's run calls
+};
+const std::vector<RunConcept>& run_book();
+// A run call from the mix (u uniform in [0, 1)).
+int pick_run(Scalar u);
+
+// Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
+// starts his throw (then they go to his target); the AI uses it for his drop instead of his own
+// choice, then reads his progression as usual. Auto: the AI decides; a human looks middle.
+enum class EyesStart : std::uint8_t { Auto, Left, Middle, Right };
+const char* to_string(EyesStart e);
+
+// Pass protection (docs/research/football-philosophy/13 2.1, 4): Jet (five man blocks, the centre
+// free for the first inside blitzer, the back checking), or a half slide left / right (the centre
+// and the slide side zone, the man side blocks man, the back scans the man side). Auto: Jet for
+// the quick game, otherwise a half slide toward the side the centre's count says.
+enum class Protection : std::uint8_t { Auto, Jet, HalfSlideL, HalfSlideR };
+const char* to_string(Protection p);
+
+enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
+
+// Logging (docs/research/football-philosophy/11 10.3, 12, 13): why a run was stuffed, why the QB
+// threw when he did, and where pressure came from.
+// Fouls (docs/rulebook.md section 21). Pre-snap fouls (false start, offside) are the game's; the
+// play reports the live-ball ones it saw.
+enum class Foul : std::uint8_t { None, FalseStart, Offside, OffensiveHolding, DefensiveHolding, IllegalContact, DefensivePI, OffensivePI };
+constexpr int kFoulCount = 8;
+const char* to_string(Foul f);
+
+// How often players foul during a play, at discipline 75 (a rating's proneness is
+// ((1 - discipline) / 0.25)^1.3: 1 at 75, about 0.3 at 90, 2.5 at 50). Tuned to NFL 2024 counts.
+struct FoulRates {
+    Scalar pass_holding_called = Scalar(0.5); // a pass blocker's grab (RushPair: 0.12 x (1 - discipline)^1.3 at a tear-free) gets flagged
+    Scalar run_holding = Scalar(0.026);      // a run blocker beaten by his man grabs him (and is flagged)
+    Scalar coverage_holding = Scalar(0.042); // a defender beaten downfield (past 5 yd) grabs: holding or illegal contact
+    Scalar illegal_contact_share = Scalar(0.25);
+    Scalar dpi = Scalar(0.135);              // a defender within 1 m of the target at the ball, the pass not caught
+    Scalar opi = Scalar(0.02);               // the target with a defender within 1 m at the ball
+    Scalar opi_rub = Scalar(0.06);           // a pass thrown after a rub picked a man defender
+};
+Scalar foul_proneness(int discipline);
+
+enum class StuffCause : std::uint8_t { None, PenetrationPlayside, PenetrationBackside, Unblocked, EdgeSpill, LinebackerFill, BackError };
+enum class ThrowReason : std::uint8_t { None, Read, Hot, Pressure, Clock, Checkdown };
+enum class PressureSource : std::uint8_t { None, LineWin, UnblockedBlitz, BlitzBeatPickup };
+const char* to_string(StuffCause c);
+const char* to_string(ThrowReason r);
+const char* to_string(PressureSource p);
 const char* to_string(PassOutcome o);
 
 enum class PlayPhase : std::uint8_t { Dropback, BallInAir, AfterCatch, Over };
@@ -61,6 +221,7 @@ struct PassReport {
     PassOutcome outcome = PassOutcome::InProgress;
     bool touchdown = false;
     bool dropped = false;
+    bool difficult = false;        // uncontested, but not a catchable ball (not counted as a drop)
     bool broken_up = false;
     bool contested = false;
     bool thrown_away = false;
@@ -72,11 +233,52 @@ struct PassReport {
     Scalar end_time = 0;
     bool fumbled = false;
     bool defense_recovered = false;
+    bool pressured = false;        // a rusher got within 2 yards of the QB before the throw
+    bool run = false;              // a designed run or a QB scramble (outcome Run)
+    bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
+    bool out_of_bounds = false;    // the carrier went out (stops the game clock)
+    Scalar contact_yards = -1;     // runs: yards gained before first contact
+    Scalar pressure_time = -1;
+    bool holding = false;          // an offensive lineman grabbed a beaten rusher
+    Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
+    Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
+    Scalar def_foul_x = 0;         // DPI: the spot, yards past the line of scrimmage
+    int rushers = 0;               // pass rushers: four, or more on a blitz
+    bool unblocked = false;        // a blitzer came through untouched (nobody picked him up)
+    int picks = 0;                 // man defenders knocked off their man by traffic (rubs)
     ContactStats tackling;         // after the catch
+    // Logging.
+    StuffCause stuff_cause = StuffCause::None; // runs for no gain or a loss
+    int box_count = 0;             // defenders in the box at the snap (x <= 7 yd, |y| <= 5.1 yd)
+    int read_step = -1;            // which step of the progression he threw on (0 = first read)
+    int read_branch = 0;           // read engine: 1 the key's trigger fired, 2 the step's default, 3 single-receiver step
+    Shell shell_seen = Shell::Closed; // the shell he read before the snap
+    bool disguised = false;        // the defence showed a disguised shell
+    bool fooled = false;           // a disguise fooled him before the snap
+    Scalar reid_time = -1;         // when he re-identified the played shell (s), -1 never needed / never did
+    Protection protection = Protection::Jet; // the protection played
+    int declared_mike = -1;        // the defender the centre named as the Mike, -1 none
+    int slide = 0;                 // the count's slide side (+1 left)
+    bool declare_error = false;    // the Mike or the slide was called wrong
+    // Phase A6 (13 5, 7, 8): the hot count, the Tex stunt, the Mike creeper.
+    bool hot_expected = false;     // the count left a rusher unaccounted and the QB knew the hot side
+    bool hot_thrown = false;       // he threw his pre-snap hot
+    bool sight_converted = false;  // a receiver ran his sight route
+    bool stunt = false;            // the defence ran a Tex stunt
+    int passoff = 0;               // the line's pass-off of the looper: 0 none, 1 clean, 2 late, 3 free
+    bool creeper = false;          // a Mike creeper (an end dropped)
+    bool tipped = false;           // a dropped lineman tipped the pass
+    // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
+    bool escaped = false;
+    bool sack_avoided = false;
+    bool grounding = false;
+    ThrowReason throw_reason = ThrowReason::None;
+    PressureSource pressure_source = PressureSource::None;
 };
 
 struct PassSetup {
     int play = 0;                  // index into playbook()
+    int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
@@ -84,18 +286,46 @@ struct PassSetup {
     std::uint64_t seed = 1;
     Scalar pass_clock = 4;         // 7-on-7: no rush, the QB must throw within this
     Scalar yards_to_goal = 65;
+    // The call's tags (the defensive play caller sets them):
+    int bracket = -1;              // receiver to double (Cover 1 / 2-Man), -1 none
+    bool blitz = false;            // Cover 1: the robber blitzes (five rush)
+    // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a
+    // tight end in-line on side te_side (+1 left: he replaces receiver 1; -1 right: receiver 2).
+    int personnel = 10;
+    int te_side = -1;
+    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight end as a blocker (and his weight)
+    Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
+    EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
+    bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
+    Protection protection = Protection::Auto;
+    // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):
+    bool stunt = false;            // a Tex stunt (tackle crashes out, end loops in) on one side
+    bool creeper = false;          // Cover 3 / 3 Match only: the Mike rushes the B gap, the end on his side drops
+    int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
+    int to_go = 0;
+    bool fouls = false;            // officials on the field: players can foul (games; off in drills and tuners)
+    FoulRates foul_rates;
+
+    // 11-on-11 (stage 3): a five-man line (LT LG C RG RT) against a four-man rush (DE DT DT DE).
+    // The pass clock is then only a safety net; the rush decides how long the QB has.
+    bool full_line = false;
+    std::array<LinemanRatings, 5> line{LinemanRatings::tackle(75), LinemanRatings::overall(75, 142), LinemanRatings::overall(75, 138),
+                                       LinemanRatings::overall(75, 142), LinemanRatings::tackle(75)};
+    std::array<LinemanRatings, 4> rush{LinemanRatings::edge_rusher(75), LinemanRatings::overall(75, 135),
+                                       LinemanRatings::overall(75, 135), LinemanRatings::edge_rusher(75)};
 };
 
 // Build stage 1: one 7-on-7 passing play (QB + 5 receivers vs 7 defenders, no line). The
 // offense attacks +x from a line of scrimmage at x = 0. Receivers run their routes, defenders
-// play man or zone off what they *see* (with a reaction lag set by awareness), the QB reads his
+// play man or zone off what they *see* (with a reaction lag set by anticipation), the QB reads his
 // progression (or the human taps a receiver's button), the 3D ball flies, and the sim decides
 // catch, drop, breakup or interception, then the run after the catch until he's tackled (the
 // stage 2 contact system: misses, arm tackles, wraps, broken tackles, hits, fumbles).
 //
 // Human controls: before the throw you are the QB (stick moves in the pocket; A/B/X/Y/RB
-// throws to that receiver: tap = bullet, hold LT (kButtonSixth) = touch, hold RT (Sprint) = lob).
-// After a catch you drive the carrier.
+// throws to that receiver: tap = bullet, hold LT (kButtonSixth) = touch, hold RT (Sprint) = lob;
+// his eyes start where he chose before the snap - PassSetup::eyes - and stay there until he
+// starts his throw; defenders read them). After a catch you drive the carrier.
 class PassPlay {
 public:
     explicit PassPlay(const PassSetup& setup);
@@ -115,29 +345,150 @@ public:
     BodyId qb() const { return qb_; }
     BodyId receiver(int i) const { return receivers_[static_cast<std::size_t>(i)]; }
     BodyId defender(int i) const { return defenders_[static_cast<std::size_t>(i)]; }
+    bool full_line() const { return setup_.full_line; }
+    // Receiver the defender is on right now (a man or match lock, else his zone match), -1 none.
+    int zone_match(int defender) const;
+    Job job(int defender) const { return roles_[static_cast<std::size_t>(defender)].job; }
+    // Where a defender is heading before the throw (debug views).
+    Vec2 coverage_target(int defender) const;
+    // Nearest defender to where receiver i is heading (m): how open he is.
+    Scalar separation(int i) const { return separation_of(i); }
+    BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
+    int tight_end() const { return te_; } // receiver index of the in-line tight end, -1 none
+    // The route receiver i runs (the concept's, or the tight end's substitute).
+    Route route_of(int i) const;
+    BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.
     BodyId human_body() const;
     // Where the ball is coming down (valid while it's in the air).
     Vec3 ball_target() const { return ball_target_; }
+    bool throwing() const { return release_ticks_ > 0; } // in the throwing motion
+    // What the QB sees of receiver i right now (calibration and AI): out of his break yet,
+    // the window he'll have when the ball arrives (m), and how far the throw would be (m).
+    bool ready(int i) const { return route_ready(i); }
+    Scalar window(int i) const { return window_of(i); }
+    Scalar throw_distance(int i) const;
+    // Where the QB is looking (a spot on the field): the AI's current read, a human's pre-snap choice.
+    Vec2 eye_spot() const { return eye_spot_; }
+    // The read engine's pre-snap plan (play art): the designated first read (receiver index, -1 on
+    // a run or the classic QB), the side (+1 left), the shell he sees and a one-line description.
+    int first_read() const { return first_read_; }
+    // The protection (13 4): the call, the Mike the centre named (defender index), the slide side.
+    Protection protection_call() const { return prot_; }
+    int declared_mike() const { return mike_; }
+    int slide_side() const { return slide_; }
+    int stunt_side() const { return stunt_side_; } // the Tex stunt's side (+1 left), 0 none
+    // Gap runs: how the kick resolved - bits 0-1 the back's key (0 in, 1 out, 2 bounce), 4 logged,
+    // 8 piled up, 16 the end spilled (debug views and tuning).
+    int gap_read() const { return gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0); }
+    int read_side() const { return read_side_; }
+    Shell shell_read() const { return shell_read_; }
+    std::string read_plan() const;
+    // A back-seven defender rushing the QB on this play (blitz), and who picked him up (-1 nobody,
+    // 0..4 = lineman, 5 = the back).
+    bool blitzing(int defender) const { return roles_[static_cast<std::size_t>(defender)].job == Job::Blitz; }
+    int picked_up_by(int defender) const;
+    bool blitzer_free(int i) const;
+    // Runs: a back-seven defender's fit (0 none, 1 gap, 2 force, 3 alley) and his gap (yards across;
+    // only for a gap fit), assigned at the snap.
+    int run_fit(int defender) const { return static_cast<int>(fit_[static_cast<std::size_t>(defender)]); }
+    Scalar run_gap(int defender) const { return gap_y_[static_cast<std::size_t>(defender)] / kMetresPerYard; }
 
     std::uint64_t hash() const;
 
 private:
-    struct Zone {
-        Vec2 landmark;
-        Scalar y_min, y_max;
-        bool deep;
+    enum class Leverage : std::uint8_t { None, Cushion, UnderOutside, UnderInside, Over, Drive, Soft, Trail };
+    // A man defender's technique state (reports/NFL man coverage technique.md).
+    enum class ManPhase : std::uint8_t { Read, Pedal, Turn, Run };
+    struct ManTech {
+        bool press = false;      // aligned in press
+        Scalar cushion0 = 0;     // depth off his man at the snap (m)
+        bool contested = false;  // the jam has been decided
+        ManPhase phase = ManPhase::Read;
+        int phase_until = 0;     // tick the current transition ends
+        int slow_until = 0;      // whiffed the jam: beaten off the line until this tick
+        int break_tick = -1;     // when he saw his man break
+        int react_until = -1;    // still running the old line until this tick
+        Vec2 react_from, react_vel; // the line he's still on
+        Vec2 dir;                // his man's heading as he last read it
+        // Rubs: traffic between him and his man.
+        int rub_side = 0;        // +1 going over the crossing (deeper), -1 under, 0 no read
+        int rub_until = 0;       // the over/under path lasts until this tick
+        int rub_look_until = 0;  // already looked for crossers (seen or missed) until this tick
+        int pick_until = 0;      // already rolled against this traffic until this tick
+        bool bracketed = false;  // his man is doubled: play trail / outside, the help has the rest
+    };
+    struct Role {
+        Job job = Job::Man;
+        Scalar side = 0;       // +1 left (+y), -1 right, 0 middle
+        Vec2 landmark;         // where his drop takes him (m)
+        Scalar y_min = 0, y_max = 0;
+        Scalar carry = 0;      // depth (m) to which he'll carry a vertical before handing it on
     };
 
     Input qb_ai();
+    Input pocket_move(Scalar depth_yards);
+    // The read engine (qbread.cpp).
+    Input read_qb_ai();
+    void presnap_read();
+    int read_receiver(int slot) const;
+    int read_key(ReadKey k, int side, int lag) const;
+    Vec2 catch_spot(int i) const;
+    int step_choice(const ReadStep& s, int lag, bool& trigger);
+    bool read_veto(int i, Scalar extra);
+    void reidentify(Scalar t, Scalar set);
+    void start_step(Scalar at);
+    // Route conversions (routes.cpp, 12 3.2-3.4).
+    void convert_routes();
+    void routes_to_sticks();
+    Scalar time_to_break(int i) const;
+    std::array<std::uint8_t, 5> converted_{}; // conversions done per receiver
+    std::array<std::uint8_t, 5> rcv_mz_{};    // his man / zone read: 0 not yet, 1 read, 2 re-checked
+    std::array<bool, 5> rcv_man_{};
+    int choose_side();
     Input receiver_ai(int i);
     Input defender_ai(int i);
+    void setup_coverage(Vec2 (&spots)[7]);
+    void read_coverage();
+    void man_technique();
+    void assign_zone_matches();
+    Vec2 lock_target(int i, int lag) const;
+    Vec2 deep_target(int i, int lag) const;
+    Vec2 zone_target(int i, int lag) const;
+    Vec2 anchor(int i, int lag) const;               // a zone player's landmark as the routes declare
+    int number(Scalar side, int n, int lag) const; // receiver index of #n to a side, -1 none
+    Scalar side_of(int k, int lag) const;           // which side receiver k counts on
+    Release stem(int k, int lag) const;
+    bool going_deep(int k, int lag, Scalar depth) const;
+    Vec2 seen_vel(BodyId id, int lag) const;
     void throw_to(int target, ThrowType type, bool throw_away = false);
+    void release();
     void resolve_ball();
     void after_step();
+    void check_fouls();             // live-ball fouls this tick (holding downfield, run holding)
+    void flag_offense(Foul f) { if (report_.off_foul == Foul::None) report_.off_foul = f; }
+    void flag_defense(Foul f) { if (report_.def_foul == Foul::None) report_.def_foul = f; }
     void end(PassOutcome o);
     Scalar separation_of(int i) const;
+    Scalar window_of(int i) const;
     bool route_ready(int i) const;
+    void line_inputs(std::vector<BodyInput>& frame);
+    void protection();
+    void pick_up(BodyId blocker, int defender, bool back);
+    bool held_by_blocker(BodyId rusher) const;
+    std::vector<BodyId> rush_bodies() const;
+    Input blitz_input(int i);
+    void set_eyes(Vec2 spot) { eye_spot_ = spot; }
+    Vec2 seen_eyes(int lag) const;
+    void rubs(int i, int k, int lag);
+    bool is_run() const { return setup_.run >= 0; }
+    Input run_qb_ai();
+    Input run_back_ai();
+    Vec2 run_direction();
+    void start_carry(BodyId carrier, const SkillRatings& rr);
+    void scramble();
+    void check_rush();
+    Scalar nearest_free_rusher() const;
     Vec2 predict_route(int i, Scalar t) const;
     Vec2 seen(BodyId id, int lag) const;
     int defender_lag(int i) const;
@@ -153,8 +504,27 @@ private:
     std::array<std::vector<Vec2>, 5> paths_;   // route waypoints per receiver
     std::array<int, 5> waypoint_{};
     std::array<int, 7> man_{};                  // man assignment (receiver index), -1 = zone
-    std::array<Zone, 7> zones_{};
-    std::array<bool, 13> tried_{};              // body already had his chance at this ball
+    std::array<Role, 7> roles_{};
+    std::array<int, 7> lock_{};                 // receiver he's locked on by his read (man/match), -1
+    std::array<Leverage, 7> lever_{};
+    std::array<Release, 7> read_{};             // latched read of his key (palms)
+    std::array<int, 7> zone_match_{};           // zone defender -> receiver he's matched on, -1 none
+    std::array<int, 7> prev_lock_{};            // last tick's locks and zone matches: reads stick
+    std::array<Leverage, 7> prev_lever_{};
+    std::array<int, 7> prev_match_{};
+    std::array<Vec2, 7> prev_target_{};         // where each defender was heading last tick
+    std::array<Vec2, 7> target_vel_{};          // and how fast that spot is moving (smoothed)
+    std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
+    Scalar lean_ = 1;                           // cover 3 post safety's 60/40 lean
+    bool disguised_ = false;                    // single-high call shown as two-high pre-snap
+    std::array<ManTech, 7> man_tech_{};
+    std::array<int, 5> jam_until_{};            // receiver held up at the line until this tick
+    std::array<bool, 32> tried_{};              // body already had his chance at this ball
+    std::array<bool, 5> tracking_{};            // receiver has gone for the ball in the air
+    std::array<BodyId, 5> ol_{};
+    std::array<BodyId, 4> dl_{};
+    std::vector<std::unique_ptr<RushPair>> pairs_;
+    bool line_released_ = false;                // blocks let go at the throw
     // Everyone's position over the last half second, for reaction lag.
     std::vector<std::array<Vec2, 32>> trail_;
     int trail_pos_ = 0;
@@ -162,11 +532,181 @@ private:
     PlayPhase phase_ = PlayPhase::Dropback;
     BodyId carrier_ = kNoBody;
     Vec3 ball_target_;
+    Vec2 throw_from_;                           // where the ball left the QB's hand
+    Vec2 intended_;                             // where the QB meant to put it (before placement error)
     int throw_tick_ = -1;
     int read_index_ = 0;   // QB AI: which progression receiver he's looking at
     int read_ticks_ = 0;   // and for how long
+    bool read_opened_ = false; // chose which side to start his reads on
+    // Read engine state.
+    Shell shell_shown_ = Shell::Closed, shell_played_ = Shell::Closed, shell_read_ = Shell::Closed;
+    int read_side_ = 1;          // +1: the read starts on the left (A/B) side
+    int first_read_ = -1;
+    bool fooled_ = false;        // reading the shown shell of a disguise
+    bool never_reid_ = false;    // ... and won't see the rotation
+    Scalar move_time_ = -1;      // when a pre-snap deep defender had moved 3 yd (the rotation)
+    bool man_read_ = false;      // his man/zone read
+    bool mz_done_ = false;
+    int step_ = 0;               // current step
+    int steps_used_ = 0;
+    Scalar step_start_ = 0;      // the step starts (after the switch)
+    Scalar step_noise_ = 0;      // his misjudgement of windows on this step (m)
+    Scalar set_delay_ = 0;       // re-scored the side late in the drop
+    bool sticks_defer_ = false;  // 3rd / 4th down: he looks past short steps early
+    std::array<int, 2> cb1_{-1, -1}; // the defender over #1, left and right, at the snap
+    std::array<Vec2, 7> snap_def_{}; // defenders' pre-snap spots
+    Scalar read_noise_ = 0;    // his misjudgement of the current read's window (m)
+    Scalar hole_y_ = 0;        // runs: the hole the back has chosen (m)
+    bool hole_read_ = false;
+    int hole_tick_ = 0;        // next re-read of the hole
+    std::array<Scalar, 5> hole_misread_{}; // his misjudgement of each lane's room this play (m)
+    std::array<int, 7> walled_until_{};  // runs: back-seven defender held up by a block until this tick (0 = free)
+    std::array<bool, 7> walled_rolled_{};
+    std::array<bool, 4> run_hold_checked_{}; // runs: this pair's beaten blocker has had his chance to grab
+    std::array<int, 5> cov_close_{-1, -1, -1, -1, -1}; // the defender who was on each receiver downfield (-1 none)
+    std::array<bool, 5> cov_checked_{};     // ... and has had his chance to grab him once beaten
+    std::array<int, 7> run_seen_{};      // runs: tick each back-seven defender recognises the run (until then he plays pass)
+    std::array<Scalar, 7> gap_y_{};      // runs: the gap a defender fits (m across), or a sentinel if none
+    // Run fits (docs/research/football-philosophy/11 4.2-4.5): each back-seven defender's job against
+    // the run, assigned at the snap from the front and the coverage call.
+    enum class RunFit : std::uint8_t { None, Gap, Force, Alley };
+    std::array<RunFit, 7> fit_{};
+    std::array<Scalar, 7> fit_side_{};   // force / alley: which side (+1 left)
+    std::array<Scalar, 4> dl_gap_y_{};   // the line's gaps (m)
+    bool misread_ = false;               // the back's last hole choice wasn't the roomiest lane
+    // Inside zone blocking (11 6.2-6.6, 8.1): covered linemen zone their man, the centre doubles the
+    // play-side tackle with the guard and climbs, the backside tackle cuts off, the backside end is
+    // unblocked by design (slow-play, or a crash at the mesh).
+    bool zone_scheme_ = false;
+    std::array<bool, 4> pair_off_{};     // this pair's lineman is unblocked (the backside end)
+    int double_pair_ = -1;               // the pair the centre doubles
+    bool center_released_ = true;        // the centre has climbed off the double
+    int early_release_tick_ = -1;        // the centre leaves before the double controls him (an error)
+    int cutoff_ol_ = -1;                 // the backside tackle cutting off
+    int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
+    bool te_seals_ = false;              // runs: the play-side tight end seals the second level
+    bool te_released_ = false;           // passes: he's past his outside release
+    bool te_seal_done_ = false;          // ... he lost his man (slipped): a receiver's stalk from there
+    std::unique_ptr<RushPair> te_pair_;  // ... his block once hands lock
+    int te_pair_def_ = -1;
+    std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
+    bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
+    Scalar end_spot_y_ = 0;              // his slow-play spot
+    Vec2 start_mike_;                    // where the Mike lined up (has he declared?)
+    // The back's key read (11 7.2-7.3): which lane the key defender says, whether he reads it right.
+    int key_dl_ = -1;                    // the key: a lineman (index into dl_), -1 none
+    bool key_seen_right_ = true;
+    int key_wrong_lane_ = 0;             // the lane a misread sends him to (offset index)
+    bool committed_ = false;             // he's past his press point: one lane, no more re-reads
+    void assign_run_fits();
+    void run_pickups();
+    bool late_read(int ol);
+    void log_stuff();
+    // Gap runs (gaprun.cpp; 11 6.8, 8.5-8.7): power, counter, trap with today's five linemen.
+    enum class PullKind : std::uint8_t { Wrap, Kick, Trap };
+    struct Puller {
+        int ol = -1;                     // which lineman pulls
+        PullKind kind = PullKind::Wrap;
+        int pair = -1;                   // kick / trap: his pair (the defender he blocks)
+        bool up = false;                 // turned up into the hole
+        int up_tick = -1;
+        int lb = -1;                     // wrap: the linebacker he's on
+        bool contested = false;          // kick / trap: hands met, the contest is rolled
+    };
+    bool gap_scheme_ = false;
+    RunScheme scheme_ = RunScheme::Dive;
+    int run_side_ = 1;                   // +1: the play goes left
+    std::array<int, 4> pair_ol_{0, 1, 3, 4}; // the lineman on each defensive lineman
+    std::array<Puller, 2> pullers_{};
+    int puller_count_ = 0;
+    std::array<int, 2> climbers_{-1, -1}; // linemen climbing to linebackers
+    std::array<int, 5> pickup_from_{};   // the tick he acts on it (a late read: 0.25 s after he saw him)
+    bool hinge_checked_ = false;         // power / trap: the hinge tackle has looked inside (once)
+    std::array<int, 5> exchange_pair_{-1, -1, -1, -1, -1}; // a guard's pending exchange: the pair he hands the centre
+    bool center_on_pair_ = false;        // the centre took a tackle in an exchange
+    std::array<bool, 7> beat_pickup_{};      // runs: he beat his pickup's block (no pickup holds him again)
+    std::array<bool, 7> lineman_hold_{}; // runs: a pickup lineman won the contest and has him
+    bool pickup_on(int o) const { return pickup_[std::size_t(o)] >= 0 && static_cast<int>(w_.tick()) >= pickup_from_[std::size_t(o)]; }
+    std::array<int, 5> pickup_{-1, -1, -1, -1, -1}; // runs: the defender each free lineman has taken (in his gaps, or the Mike he climbed onto)
+    int emol_ = -1;                      // the play-side end (index into dl_)
+    bool spill_ = false;                 // he spills the puller (wrong-arm) instead of boxing
+    bool log_ = false;                   // the kick became a log: the ball goes outside him
+    bool piled_ = false;                 // the kick-out piled up: the wrap is blocked, the ball bounces
+    int gap_key_ = 0;                    // the back's key: 0 in (the designed hole), 1 out (+2.5 yd), 2 bounce (+5)
+    bool trap_squeeze_ = false;          // the trapped lineman read it and squeezed
+    Vec2 back_start_;
+    void plan_gap_blocks(const RunConcept& rc);
+    void setup_gap_pairs();
+    void gap_pull_reads();
+    void gap_line_inputs(std::vector<BodyInput>& frame);
+    void climber_inputs(std::vector<BodyInput>& frame);
+    void setup_te_run();
+    int te_seal_target() const;
+    void te_seal(std::vector<BodyInput>& frame);
+    const LinemanRatings& pair_blocker(std::size_t k) const; // a pair's blocker's ratings (pair_ol_ 5 = the tight end)
+    void gap_contests();
+    // Pass protection (protect.cpp).
+    Protection prot_ = Protection::Jet;
+    int slide_ = 0;
+    int mike_ = -1;
+    int helper_ol_ = 2;                  // the free blocker (the centre in Jet, the slide guard in a half slide)
+    int helper_sees_ = 0;
+    Scalar back_release_ = 0;            // the back checks (pass sets) until then
+    void declare_protection(bool run = false); // run: the Mike callout only
+    bool half_slide() const;
+    void half_slide_pickups();
+    // Phase A6 (pressure.cpp).
+    // The pocket (pocket.cpp).
+    Input pocket_ai(Input move, Scalar set, bool steps_done);
+    bool maybe_throw_away();
+    bool slips_sack(BodyId rusher);
+    bool escape_ = false, scramble_ = false;
+    Vec2 escape_dir_, scramble_dir_;
+    int step_up_tick_ = -1;
+    Vec2 carrier_vel_;   // the carrier's last velocity on his feet (where a tackled back falls)
+    Scalar fall_x_ = 0;  // the spot is the ball, ahead of his hips when he goes down forward
+    BodyId slipped_ = kNoBody;
+    int slipped_until_ = 0;
+    std::array<bool, 32> sack_rolled_{};
+    void setup_pressure();
+    void pressure_inputs(std::vector<BodyInput>& frame);
+    void pressure_after_step();
+    void sight_routes();
+    bool presnap_hot();
+    int stunt_side_ = 0, stunt_dt_ = -1, stunt_de_ = -1;
+    Scalar stunt_loop_t_ = 0;
+    bool stunt_looped_ = false, stunt_passed_ = false, stunt_pick_ = false;
+    int stunt_pick_ticks_ = 0, stunt_swap_tick_ = -1;
+    bool looper_free_ = false;
+    int drop_de_ = -1;                   // creeper: the end in coverage
+    Vec2 drop_spot_;
+    int hot_side_ = 0, hot_rcv_ = -1;    // the count's hot side and the hot receiver
+    bool qb_knows_hot_ = false;
+    int hot_declared_tick_ = -1;         // a hot-side blitzer crossed the line unblocked
+    int hot_blitzer_ = -1;               // ... which one
+    std::array<bool, 5> sight_rolled_{};
+    std::array<bool, 7> shoot_{};        // runs: this snap he shoots his gap (into the backfield) instead of sitting
+    int release_ticks_ = 0; // throwing motion under way: ticks until the ball comes out
+    int pending_target_ = -1;
+    ThrowType pending_type_ = ThrowType::Bullet;
+    bool pending_away_ = false;
     std::uint16_t prev_buttons_ = 0;
+    bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
     std::unique_ptr<ContactSystem> contact_; // after the catch
+    // Blitz pickups: the center or the back on a blitzing defender.
+    struct Pickup {
+        std::unique_ptr<RushPair> pair;
+        int defender;
+        bool back;
+    };
+    std::vector<Pickup> pickups_;
+    bool back_blocking_ = false;
+    int center_sees_ = 0;                       // tick the center can first react to a blitzer
+    // The QB's eyes, and where they were over the last half second (defenders read them late).
+    Vec2 eye_spot_;
+    std::array<Vec2, 32> eye_trail_{};
+    bool look_off_ = false;                     // AI: holds the safety with his eyes before his first read
+    Vec2 start_eyes() const;                    // the pre-snap choice as a spot on the field
     PassReport report_;
 };
 

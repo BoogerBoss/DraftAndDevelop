@@ -114,6 +114,13 @@ Missing rules found in the full 2026 rulebook. Details and every article referen
 - **Safety vs touchback** decided by **impetus**. Holding in your own end zone, if enforced there = **safety**.
   **Momentum exception:** a defender carried into his own end zone after an interception gets the ball at the spot (11-5-1).
 - **Out-of-bounds spot** = where the ball crossed the sideline; a loose ball touching the pylon is out (3-20).
+- **Tipped / touched pass ends interference (Rob asked, 2026-11-17):** defensive pass interference applies from the
+  throw **until the ball is touched**; offensive PI from the snap until the ball is touched (8-5-1). Once any player
+  tips or touches it, both sides may contact for the ball (holding and personal fouls still apply). Any eligible
+  player may tip, bat or deflect a pass in flight in any direction (8-1). Ineligibles downfield / blocking rules also
+  end once the ball is touched (8-3). **Receiver contact limits (8-4):** jam within 5 yards while he's in front,
+  continuous only; beyond 5 yards no initiated contact while the QB is in the pocket with the ball; restrictions end
+  on a handoff / pitch / throw / fumble / tackle, and illegal contact ends (holding doesn't) when the QB leaves the pocket.
 
 **Penalty enforcement model** (Rule 14)
 - **Automatic first down is the default for every defensive foul**, except: offside, encroachment, neutral zone

@@ -12,7 +12,8 @@ class UStaticMeshComponent;
 // Build stage 2 in 3D: the open-field tackling drill (ball carrier vs one to three tacklers),
 // shown up close from the side so the contact reads: grabs, drag-downs, broken tackles, falls.
 // Run with -FootballMode=tackle. -FootballSlowMo=<0..1> slows the clock (for recordings).
-// Controller: you carry: A juke, B spin, X stiff-arm, Y truck, RB dive; Start: watch AI.
+// Controller: you carry: right stick left / right juke, up truck (Z / C, V); A stiff-arm, B spin,
+// X dive; Start: watch AI.
 UCLASS()
 class FOOTBALL_API AFootballTackleDirector : public AActor
 {

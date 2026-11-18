@@ -54,16 +54,26 @@ void World::set_modifiers(BodyId id, Scalar drive_scale, Scalar pad_shift, Scala
     b.traction_scale = traction_scale;
 }
 
+void World::set_speed_scale(BodyId id, Scalar s)
+{
+    if (id < bodies_.size()) bodies_[id].speed_scale = s;
+}
+
+void World::set_velocity(BodyId id, Vec2 v)
+{
+    if (id < bodies_.size()) bodies_[id].vel = v;
+}
+
 void World::apply_force(BodyId id, Vec2 force)
 {
     if (id < pending_force_.size()) pending_force_[id] += force;
 }
 
-void World::apply_impulse(BodyId id, Vec2 impulse)
+void World::apply_impulse(BodyId id, Vec2 impulse, bool shock)
 {
     if (id >= bodies_.size() || bodies_[id].is_down()) return;
     bodies_[id].vel += impulse / bodies_[id].params.mass;
-    pending_shock_[id] += impulse / kTickDt;
+    if (shock) pending_shock_[id] += impulse / kTickDt;
 }
 
 bool World::set_link_params(LinkId id, const LinkParams& params)
@@ -191,7 +201,7 @@ void World::drive_and_move()
             continue;
         }
         const Input& in = frame_inputs_[b.id];
-        const Scalar top = in.held(kButtonSprint) ? b.params.sprint_speed : b.params.max_speed;
+        const Scalar top = (in.held(kButtonSprint) ? b.params.sprint_speed : b.params.max_speed) * b.speed_scale;
         const Vec2 target_vel = in.move() * top;
         const Vec2 ext = link_force_[b.id];
 
@@ -325,6 +335,7 @@ std::uint64_t World::state_hash() const
         h.add(b.pad_shift);
         h.add(b.base_scale);
         h.add(b.traction_scale);
+        h.add(b.speed_scale);
         h.add_u8(static_cast<std::uint8_t>(b.posture));
         h.add(b.stability);
         h.add_u32(b.fallen_ticks);

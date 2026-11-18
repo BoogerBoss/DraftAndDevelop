@@ -33,7 +33,7 @@ constexpr Scalar kLungeForce = 1600;
 LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
-    r.strength = r.footwork = r.technique = r.balance = r.awareness = r.speed = value;
+    r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
     r.power_moves = r.finesse_moves = r.discipline = value;
     r.weight = weight;
     return r;
@@ -130,32 +130,25 @@ MoveTiming move_timing(RushMove m)
     return {0, 0, 0};
 }
 
-MoveTiming PassRushDrill::timing(RushMove m) const
+MoveTiming RushPair::timing(RushMove m) const
 {
     MoveTiming t = move_timing(m);
     const bool power = m == RushMove::BullRush || m == RushMove::LongArm;
-    const Scalar skill = unit(power ? setup_.rusher.power_moves : setup_.rusher.finesse_moves);
+    const Scalar skill = unit(power ? rr_.power_moves : rr_.finesse_moves);
     t.windup = static_cast<int>(max(Scalar(2), std::round(static_cast<Scalar>(t.windup) * (Scalar(1.3) - Scalar(0.6) * skill))));
     return t;
 }
 
 // ---------------------------------------------------------------------------------------------
-PassRushDrill::PassRushDrill(const DrillSetup& setup) : setup_(setup), w_(setup.seed)
+RushPair::RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings& blocker_ratings,
+                   const LinemanRatings& rusher_ratings, RushStyle style, Vec2 outside, bool edge)
+    : w_(w), blocker_(blocker), rusher_(rusher), br_(blocker_ratings), rr_(rusher_ratings), style_(style), outside_(outside),
+      edge_(edge)
 {
-    // Right tackle in a two-point stance; edge rusher outside his shoulder, a yard off the ball.
-    qb_ = {-setup.qb_depth, 0};
-    blocker_ = w_.add_body(Side::Offense, body_params_from(setup.blocker), {-yards(1), -yards(2.8)}, {1, 0});
-    rusher_ = w_.add_body(Side::Defense, body_params_from(setup.rusher), {yards(0.6), -yards(4.0)}, {-1, 0});
     rusher_trail_.fill(w_.body(rusher_).pos);
 }
 
-DrillReport PassRushDrill::run()
-{
-    while (!over()) step(nullptr);
-    return report_;
-}
-
-Scalar PassRushDrill::blocker_lean() const
+Scalar RushPair::blocker_lean() const
 {
     const Body& b = w_.body(blocker_);
     const Body& r = w_.body(rusher_);
@@ -165,10 +158,8 @@ Scalar PassRushDrill::blocker_lean() const
     return clamp(dot(b.drive_force, to_rusher) / most, 0, 1);
 }
 
-void PassRushDrill::step(const Input* human)
+Input RushPair::rusher_input(const Input* human, Vec2 qb)
 {
-    if (over()) return;
-
     Input rusher_in;
     if (human) {
         rusher_in = *human;
@@ -182,33 +173,49 @@ void PassRushDrill::step(const Input* human)
             else if (pressed & kButtonTertiary) start_move(RushMove::Spin, side);
         }
     } else {
-        rusher_in = ai_rusher_input();
+        rusher_in = ai_rusher_input(qb);
     }
-
-    rusher_in = apply_move(rusher_in);
-    const Input blocker_in = ai_blocker_input();
-
-    const BodyInput frame[2] = {{blocker_, blocker_in}, {rusher_, rusher_in}};
-    w_.step(frame);
-    after_step();
+    const Input out = apply_move(rusher_in, qb);
+    // Run block (decision 20: physics moves them, a ratings roll decides the block): a defender
+    // the roll says is held can't drive through his man; one who wins gets off at his shed tick.
+    if (run_ && engaged()) {
+        const int tick = static_cast<int>(w_.tick());
+        if (run_shed_tick_ >= 0 && tick >= run_shed_tick_) {
+            const LinkId l = w_.link_between(blocker_, rusher_);
+            if (l != kNoLink) w_.remove_link(l);
+            no_link_ticks_ = 90; // he's off it and gone
+        } else {
+            w_.set_modifiers(rusher_, Scalar(0.45), 0, 1);
+        }
+    } else if (run_) {
+        // Off the block (or never on it): full drive again - the held 45% must not linger. A
+        // lineman who just won comes out of it moving: a burst for half a second.
+        const int tick = static_cast<int>(w_.tick());
+        const bool burst = run_shed_tick_ >= 0 && tick >= run_shed_tick_ && tick < run_shed_tick_ + 30;
+        w_.set_modifiers(rusher_, burst ? Scalar(1.3) : Scalar(1), 0, 1);
+    }
+    return out;
 }
 
 // ---------------------------------------------------------------------------------------------
-// AI rusher: arc around the edge until the hands lock, then push for the QB and mix in moves,
-// biased by style and by the cues the blocker gives away.
-Input PassRushDrill::ai_rusher_input()
+// AI rusher: an edge rusher arcs around the edge until the hands lock; an interior rusher goes
+// straight through his man. Then push for the QB and mix in moves, biased by style and by the
+// cues the blocker gives away.
+Input RushPair::ai_rusher_input(Vec2 qb)
 {
     const Body& r = w_.body(rusher_);
     const Body& b = w_.body(blocker_);
     Vec2 stick;
-    if (!engaged()) {
+    if (run_) {
+        stick = normalized_or(qb - r.pos, {-1, 0}); // qb = the ball carrier on a run
+    } else if (!engaged() && edge_) {
         const bool level_with_blocker = r.pos.x < b.pos.x - Scalar(0.2);
-        Vec2 target = level_with_blocker ? qb_ : b.pos + outside_ * Scalar(1.3) - Vec2{Scalar(0.8), 0};
+        Vec2 target = level_with_blocker ? qb : b.pos + outside_ * Scalar(1.3) - Vec2{Scalar(0.8), 0};
         // Bend to the QB: never arc deeper than him.
-        target.x = max(target.x, qb_.x + Scalar(0.3));
+        target.x = max(target.x, qb.x + Scalar(0.3));
         stick = normalized_or(target - r.pos, {-1, 0});
     } else {
-        stick = normalized_or(qb_ - r.pos, {-1, 0});
+        stick = normalized_or(qb - r.pos, {-1, 0});
     }
 
     if (move_cooldown_ > 0) --move_cooldown_;
@@ -216,11 +223,14 @@ Input PassRushDrill::ai_rusher_input()
     const bool cue_lean = blocker_lean() > Scalar(0.6);
     // A sharp rusher jumps on a cue even before his planned next move.
     const bool jump_on_cue = (cue_hands || cue_lean) && move_cooldown_ < 20
-        && rng01() < Scalar(0.08) * (Scalar(0.5) + unit(setup_.rusher.technique));
-    if (engaged() && move_.move == RushMove::None && stagger_ticks_ == 0 && (move_cooldown_ == 0 || jump_on_cue)) {
+        && rng01() < Scalar(0.08) * (Scalar(0.5) + unit(rr_.technique));
+    // On a run he never uses rush moves: whether he gets off the block is the run-block roll alone
+    // (engage()), so the moves (which drop the hands) would bypass it.
+    const bool run_gate = !run_;
+    if (run_gate && engaged() && move_.move == RushMove::None && stagger_ticks_ == 0 && (move_cooldown_ == 0 || jump_on_cue)) {
         Scalar wb = 25, ws = 25, wsp = 25, wl = 25;
-        if (setup_.style == RushStyle::Power) { wb = 45; wl = 35; wsp = 10; ws = 10; }
-        if (setup_.style == RushStyle::Finesse) { ws = 45; wsp = 25; wb = 15; wl = 15; }
+        if (style_ == RushStyle::Power) { wb = 45; wl = 35; wsp = 10; ws = 10; }
+        if (style_ == RushStyle::Finesse) { ws = 45; wsp = 25; wb = 15; wl = 15; }
         if (cue_hands) ws += 30;
         if (cue_lean) wsp += 35;
         Scalar pick = rng01() * (wb + ws + wsp + wl);
@@ -236,46 +246,57 @@ Input PassRushDrill::ai_rusher_input()
 
 // AI blocker: kick-slide to stay on the line from the QB to the rusher, an arm's length in
 // front of him, shaded a touch outside; never retreat into the QB's lap.
-Input PassRushDrill::ai_blocker_input() const
+Input RushPair::blocker_input(Vec2 qb) const
 {
     const Body& b = w_.body(blocker_);
-    // React to where the rusher was `lag` ticks ago (0.1-0.3 s by awareness); on a mirror he's on it.
-    const int lag = active_counter() == Counter::Mirror
-        ? 0
-        : 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.blocker.awareness))));
+    // React to where the rusher was `lag` ticks ago (0.1-0.3 s by anticipation); on a mirror he's on it.
+    const int lag = active_counter() == Counter::Mirror ? 0 : 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
     const int n = static_cast<int>(rusher_trail_.size());
     const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
-    const Vec2 to_r = seen - qb_;
+    const Vec2 to_r = seen - qb;
     const Scalar d = length(to_r);
-    Vec2 spot = qb_ + normalized_or(to_r, {1, 0}) * max(yards(1.5), d - Scalar(0.95));
+    Vec2 spot = qb + normalized_or(to_r, {1, 0}) * max(yards(1.5), d - Scalar(0.95));
     spot += outside_ * Scalar(0.2);
     const bool hurry = length(spot - b.pos) > Scalar(0.8) || active_counter() == Counter::Mirror;
     return Input::from_stick(steer_to(b.pos, spot, Scalar(0.4)), hurry ? kButtonSprint : kButtonNone);
 }
 
+Input RushPair::run_block_input(Vec2 carrier) const
+{
+    const Body& b = w_.body(blocker_);
+    const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br_.anticipation))));
+    const int n = static_cast<int>(rusher_trail_.size());
+    const Vec2 seen = rusher_trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
+    // Fit on the side of him the ball is on (his body between the defender and the lane), then
+    // drive through him downfield.
+    const Scalar side = carrier.y >= seen.y ? Scalar(1) : Scalar(-1);
+    const Vec2 spot = seen + Vec2{Scalar(-0.55), side * Scalar(0.35)} + drive_ * Scalar(0.6);
+    return Input::from_stick(steer_to(b.pos, spot, Scalar(0.3)), kButtonSprint);
+}
+
 // ---------------------------------------------------------------------------------------------
-void PassRushDrill::start_move(RushMove m, int side)
+void RushPair::start_move(RushMove m, int side)
 {
     move_ = {};
     move_.move = m;
     move_.side = side;
-    const Scalar aw = unit(setup_.blocker.awareness);
+    const Scalar aw = unit(br_.anticipation);
     move_.read_tick = static_cast<int>(std::lround((Scalar(0.34) - Scalar(0.2) * aw) * kTicksPerSecond))
         + static_cast<int>(w_.rng().next_below(4));
-    ++report_.moves;
+    ++moves_;
 }
 
 // The blocker has seen enough to react. Which counter he can use depends on how early he read
 // it; whether it works depends on his technique against the rusher's skill with that move.
-void PassRushDrill::read_move()
+void RushPair::read_move()
 {
     move_.read = true;
     if (blocker_hands_out()) return; // hands still extended from his own punch: nothing to counter with
 
     const MoveTiming t = timing(move_.move);
     const bool power = move_.move == RushMove::BullRush || move_.move == RushMove::LongArm;
-    const Scalar skill = unit(power ? setup_.rusher.power_moves : setup_.rusher.finesse_moves);
-    const Scalar p = clamp(Scalar(0.3) + Scalar(0.45) * unit(setup_.blocker.technique) - Scalar(1.2) * (skill - Scalar(0.5)),
+    const Scalar skill = unit(power ? rr_.power_moves : rr_.finesse_moves);
+    const Scalar p = clamp(Scalar(0.3) + Scalar(0.45) * unit(br_.technique) - Scalar(1.2) * (skill - Scalar(0.5)),
                            Scalar(0.05), Scalar(0.95));
     if (rng01() >= p) return;
 
@@ -301,12 +322,12 @@ void PassRushDrill::read_move()
     move_.counter = c;
     counter_ = c;
     counter_ticks_ = t.windup + t.active - k;
-    ++report_.moves_countered;
+    ++moves_countered_;
 }
 
 // Turn the current move into force patterns: technique modifiers, hand changes, forces, and
 // stick overrides. Returns the rusher's input for this tick.
-Input PassRushDrill::apply_move(Input in)
+Input RushPair::apply_move(Input in, Vec2 qb)
 {
     const Body& r = w_.body(rusher_);
     const Body& b = w_.body(blocker_);
@@ -320,9 +341,9 @@ Input PassRushDrill::apply_move(Input in)
         const MoveTiming t = timing(move_.move);
         const int k = move_.tick;
         const bool active = k >= t.windup && k < t.windup + t.active;
-        const Scalar power = unit(setup_.rusher.power_moves);
-        const Scalar finesse = unit(setup_.rusher.finesse_moves);
-        const Vec2 to_qb = normalized_or(qb_ - r.pos, {-1, 0});
+        const Scalar power = unit(rr_.power_moves);
+        const Scalar finesse = unit(rr_.finesse_moves);
+        const Vec2 to_qb = normalized_or(qb - r.pos, {-1, 0});
 
         switch (move_.move) {
         case RushMove::BullRush:
@@ -363,7 +384,7 @@ Input PassRushDrill::apply_move(Input in)
                 if (l != kNoLink) w_.remove_link(l);
             }
             if (active) {
-                const Vec2 behind = b.pos + normalized_or(qb_ - b.pos, {-1, 0}) * Scalar(0.9)
+                const Vec2 behind = b.pos + normalized_or(qb - b.pos, {-1, 0}) * Scalar(0.9)
                     + outside_ * (Scalar(0.4) * static_cast<Scalar>(move_.side));
                 r_drive = spin_wasted_ ? Scalar(0.6) : Scalar(0.9) + Scalar(0.6) * finesse;
                 in = Input::from_stick(normalized_or(behind - r.pos, to_qb), kButtonSprint);
@@ -429,15 +450,48 @@ Input PassRushDrill::apply_move(Input in)
 
 // Hands lock on contact. The better technician wins the first hand fight (with some luck) and
 // gets inside hands; if that's the blocker, he lands a punch.
-void PassRushDrill::engage()
+void RushPair::engage()
 {
-    const Scalar edge = unit(setup_.blocker.technique) - unit(setup_.rusher.technique) + w_.rng().next_range(-0.3, 0.3);
+    if (run_ && !run_rolled_) {
+        run_rolled_ = true;
+        // Defender's technique and strength against the blocker's. Some win at the snap and are in
+        // the backfield before the handoff (penetration: the tackle for loss); more get off later,
+        // 0.3-1.0 s after the hands lock.
+        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength));
+        if (double_) {
+            // Under a double: e2 = his strength against the pair's average, half his technique
+            // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
+            // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
+            const Scalar e2 = unit(rr_.strength) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
+                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15);
+            const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
+            if (w_.rng().next_unit() < p_split) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
+            goto hands;
+        }
+        {
+        Scalar p_pen = clamp((cutoff_ ? Scalar(0.16) : Scalar(0.26)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.45));
+        Scalar p_shed = clamp((cutoff_ ? Scalar(0.25) : Scalar(0.16)) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        if (custom_roll_) {
+            p_pen = clamp(roll_pen_ + roll_pen_e_ * edge, Scalar(0.02), Scalar(0.5));
+            p_shed = clamp(roll_shed_ + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+        }
+        const Scalar roll = w_.rng().next_unit();
+        if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
+        else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+        }
+    }
+hands:
+    const Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
     hands_ = LinkParams{};
     hands_.stiffness = edge > 0 ? 26000 : 15000;
     // Grip strength: who's stronger, who won the hand fight.
-    const Scalar strength_edge = unit(setup_.blocker.strength) - unit(setup_.rusher.strength);
+    const Scalar strength_edge = unit(br_.strength) - unit(rr_.strength);
     hands_.break_force = max(Scalar(1200), 2500 + 1500 * strength_edge + (edge > 0 ? 500 : 0));
+    // Hands go on at whatever distance they meet (a run block engages from further away).
+    hands_.rest_length = max(hands_.rest_length, length(w_.body(rusher_).pos - w_.body(blocker_).pos));
+    if (expecting_) hands_.rest_length = min(hands_.rest_length, max(kEngageDistance, expect_rest_cap_));
     if (w_.add_link(blocker_, rusher_, hands_) == kNoLink) return;
+    expecting_ = false;
     if (edge > 0 && move_.move == RushMove::None) {
         punch_ticks_ = kPunchTicks;
         hands_out_ticks_ = kHandsOutTicks;
@@ -445,25 +499,39 @@ void PassRushDrill::engage()
     if (move_cooldown_ == 0) move_cooldown_ = 10 + static_cast<int>(w_.rng().next_below(25));
 }
 
-void PassRushDrill::after_step()
+// The helper climbs off the double: a fresh roll against the one blocker left, who has the
+// leverage now (penetration 0.05 + 0.3e, late shed 0.12 + 0.5e); a helper who left before the
+// defender was controlled gives him +0.15.
+void RushPair::release_double(Scalar early_bonus)
+{
+    if (!double_) return;
+    double_ = false;
+    if (run_shed_tick_ >= 0) return; // already split it
+    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + early_bonus;
+    const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
+    const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
+    const Scalar roll = w_.rng().next_unit();
+    if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
+    else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+}
+
+RushPair::Event RushPair::after_step(Scalar t)
 {
     const Body& r = w_.body(rusher_);
     const Body& b = w_.body(blocker_);
-    const Scalar t = w_.time();
     rusher_trail_[static_cast<std::size_t>(trail_pos_)] = r.pos;
     trail_pos_ = (trail_pos_ + 1) % static_cast<int>(rusher_trail_.size());
 
-    for (const Event& e : w_.events()) {
+    for (const fsim::Event& e : w_.events()) {
         if (e.type != EventType::LinkBroken) continue;
+        const bool ours = (e.body == blocker_ && e.other == rusher_) || (e.body == rusher_ && e.other == blocker_);
+        if (!ours) continue;
         // Torn free: a shed. A beaten blocker may grab him.
-        if (report_.shed_time < 0) report_.shed_time = t;
-        report_.winning_move = move_.move;
+        if (shed_time_ < 0) shed_time_ = t;
+        winning_move_ = move_.move;
         no_link_ticks_ = 30;
-        const Scalar hold_chance = Scalar(0.12) * std::pow(1 - unit(setup_.blocker.discipline), Scalar(1.3));
-        if (rng01() < hold_chance) {
-            finish(DrillOutcome::Hold);
-            return;
-        }
+        const Scalar hold_chance = Scalar(0.12) * std::pow(1 - unit(br_.discipline), Scalar(1.3));
+        if (rng01() < hold_chance) return Event::Hold;
     }
 
     // A blocker drawn into a random punch while nothing's happening.
@@ -472,11 +540,82 @@ void PassRushDrill::after_step()
         hands_out_ticks_ = kHandsOutTicks;
     }
 
-    if (!engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down()
-        && length(r.pos - b.pos) < kEngageDistance) {
+    // On a run the line fires off the ball: hands on at the snap from further away.
+    const Scalar reach = run_ && t < Scalar(0.35) && !cutoff_ && !late_ ? Scalar(2.3) : expecting_ ? Scalar(2.0) : kEngageDistance;
+    // A cutoff only picks him up if he comes across the blocker toward the ball (a slow-playing
+    // end outside him is left alone).
+    const bool crossing = !cutoff_ || dot(r.pos - b.pos, outside_) < Scalar(0.1);
+    if (!inactive_ && !engaged() && no_link_ticks_ == 0 && !r.is_down() && !b.is_down() && length(r.pos - b.pos) < reach && crossing) {
         engage();
     }
+    return shed_time_ == t ? Event::Shed : Event::None;
+}
 
+void RushPair::hash_into(Hasher& h) const
+{
+    h.add_u16(blocker_);
+    h.add_u16(rusher_);
+    h.add_u8(static_cast<std::uint8_t>(move_.move));
+    h.add_u32(static_cast<std::uint32_t>(move_.tick));
+    h.add_u32(static_cast<std::uint32_t>(move_.side + 1));
+    h.add_u32(static_cast<std::uint32_t>(move_.read_tick + 1));
+    h.add_u8(move_.read ? 1 : 0);
+    h.add_u8(static_cast<std::uint8_t>(move_.counter));
+    h.add(hands_.rest_length);
+    h.add(hands_.stiffness);
+    h.add(hands_.break_force);
+    for (int v : {move_cooldown_, counter_ticks_, hands_out_ticks_, punch_ticks_, stagger_ticks_, lunge_ticks_, no_link_ticks_}) {
+        h.add_u32(static_cast<std::uint32_t>(v));
+    }
+    h.add_u8(static_cast<std::uint8_t>(counter_));
+    h.add(lunge_dir_);
+    h.add_u8(spin_wasted_ ? 1 : 0);
+    h.add_u8(run_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(run_shed_tick_ + 1));
+    h.add_u8(run_rolled_ ? 1 : 0);
+    h.add_u8(double_ ? 1 : 0);
+    h.add_u8(cutoff_ ? 1 : 0);
+    h.add_u8(static_cast<std::uint8_t>((late_ ? 1 : 0) | (inactive_ ? 2 : 0) | (custom_roll_ ? 4 : 0) | (expecting_ ? 8 : 0)));
+    h.add_u16(prev_buttons_);
+    for (Vec2 p : rusher_trail_) h.add(p);
+    h.add_u32(static_cast<std::uint32_t>(trail_pos_));
+    h.add_u32(static_cast<std::uint32_t>(moves_));
+    h.add_u32(static_cast<std::uint32_t>(moves_countered_));
+    h.add(shed_time_);
+}
+
+// ---------------------------------------------------------------------------------------------
+PassRushDrill::PassRushDrill(const DrillSetup& setup) : setup_(setup), w_(setup.seed)
+{
+    // Right tackle in a two-point stance; edge rusher outside his shoulder, a yard off the ball.
+    qb_ = {-setup.qb_depth, 0};
+    blocker_ = w_.add_body(Side::Offense, body_params_from(setup.blocker), {-yards(1), -yards(2.8)}, {1, 0});
+    rusher_ = w_.add_body(Side::Defense, body_params_from(setup.rusher), {yards(0.6), -yards(4.0)}, {-1, 0});
+    pair_ = std::make_unique<RushPair>(w_, blocker_, rusher_, setup.blocker, setup.rusher, setup.style, Vec2{0, -1}, true);
+}
+
+DrillReport PassRushDrill::run()
+{
+    while (!over()) step(nullptr);
+    return report_;
+}
+
+void PassRushDrill::step(const Input* human)
+{
+    if (over()) return;
+    const Input rusher_in = pair_->rusher_input(human, qb_);
+    const Input blocker_in = pair_->blocker_input(qb_);
+    const BodyInput frame[2] = {{blocker_, blocker_in}, {rusher_, rusher_in}};
+    w_.step(frame);
+
+    const Scalar t = w_.time();
+    if (pair_->after_step(t) == RushPair::Event::Hold) {
+        finish(DrillOutcome::Hold);
+        return;
+    }
+
+    const Body& r = w_.body(rusher_);
+    const Body& b = w_.body(blocker_);
     if (b.is_down()) blocker_was_down_ = true;
     const Scalar to_qb = length(r.pos - qb_);
     if (r.is_down()) {
@@ -500,37 +639,21 @@ void PassRushDrill::finish(DrillOutcome o)
 {
     report_.outcome = o;
     report_.end_time = w_.time();
-    if (rusher_won(o) && report_.winning_move == RushMove::None) report_.winning_move = move_.move;
+    report_.moves = pair_->moves();
+    report_.moves_countered = pair_->moves_countered();
+    report_.shed_time = pair_->shed_time();
+    report_.winning_move = pair_->winning_move();
+    if (rusher_won(o) && report_.winning_move == RushMove::None) report_.winning_move = pair_->move().move;
 }
 
 std::uint64_t PassRushDrill::hash() const
 {
     Hasher h;
     h.add_u64(w_.state_hash());
-    h.add_u8(static_cast<std::uint8_t>(move_.move));
-    h.add_u32(static_cast<std::uint32_t>(move_.tick));
-    h.add_u32(static_cast<std::uint32_t>(move_.side + 1));
-    h.add_u32(static_cast<std::uint32_t>(move_.read_tick + 1));
-    h.add_u8(move_.read ? 1 : 0);
-    h.add_u8(static_cast<std::uint8_t>(move_.counter));
-    h.add(hands_.rest_length);
-    h.add(hands_.stiffness);
-    h.add(hands_.break_force);
-    for (int v : {move_cooldown_, counter_ticks_, hands_out_ticks_, punch_ticks_, stagger_ticks_, lunge_ticks_, no_link_ticks_}) {
-        h.add_u32(static_cast<std::uint32_t>(v));
-    }
-    h.add_u8(static_cast<std::uint8_t>(counter_));
-    h.add(lunge_dir_);
-    h.add_u8(spin_wasted_ ? 1 : 0);
+    pair_->hash_into(h);
     h.add_u8(blocker_was_down_ ? 1 : 0);
-    h.add_u16(prev_buttons_);
-    for (Vec2 p : rusher_trail_) h.add(p);
-    h.add_u32(static_cast<std::uint32_t>(trail_pos_));
     h.add_u8(static_cast<std::uint8_t>(report_.outcome));
     h.add(report_.pressure_time);
-    h.add(report_.shed_time);
-    h.add_u32(static_cast<std::uint32_t>(report_.moves));
-    h.add_u32(static_cast<std::uint32_t>(report_.moves_countered));
     return h.value();
 }
 

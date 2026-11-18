@@ -29,16 +29,19 @@ const char* to_string(CarrierMove m);
 enum class ContactKind : std::uint8_t { Miss, ArmTackle, Wrap };
 
 struct ContactStats {
+    BodyId first_tackler = kNoBody; // who made the first attempt
     int attempts = 0;
     int misses = 0;       // whiffed: no hands on him
     int arm_tackles = 0;  // hands on, but a weak grip
     int wraps = 0;        // solid wrap
     int broken = 0;       // a grip he tore out of
     int big_hits = 0;
+    int from_block = 0;   // attempts made reaching out of a block
     int moves = 0;
     bool fumbled = false;
     bool defense_recovered = false;
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
+    Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt
     Scalar down_x = 0;
 };
 
@@ -54,10 +57,11 @@ struct ContactStats {
 class ContactSystem {
 public:
     ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
-                  const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x);
+                  const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks = 0);
 
-    // The carrier's input this tick. `human` drives him (stick + move buttons: A juke, B spin,
-    // X stiff-arm, Y truck, RB dive); otherwise he runs `ai_stick` and picks moves himself.
+    // The carrier's input this tick. `human` drives him (left stick; right stick left/right juke
+    // to his left/right, right stick up truck; A stiff-arm, B spin, X dive); otherwise he runs
+    // `ai_stick` and picks moves himself.
     Input carrier_input(const Input* human, Vec2 ai_stick);
     // The tacklers' inputs this tick.
     void tackler_inputs(std::vector<BodyInput>& out);
@@ -66,8 +70,17 @@ public:
 
     bool down() const { return down_; }
     bool over() const { return down_ || stats_.fumbled; }
+    // A tackler locked up with a blocker. He can't square up and tackle, but when the carrier
+    // comes past within arm's reach he gets one roll to reach out of the block: an arm tackle at
+    // best, likelier when the blocker has him poorly (`hold` 0..1) or the carrier passes on the
+    // side away from the blocker (`blocker`, or kNoBody if unknown).
+    void set_blocked(BodyId id, bool blocked, Scalar hold = 1, BodyId blocker = kNoBody);
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
+    // Presentation: how far through his current move he is (0..1 over windup, active and
+    // recovery) and its side (+1 his left, -1 his right).
+    Scalar move_progress() const;
+    int move_side() const { return move_side_; }
     BodyId carrier() const { return carrier_; }
     int wrapped_by() const;
 
@@ -81,12 +94,17 @@ private:
         int cooldown = 0;        // recovering after a whiff or being shed
         LinkId link = kNoLink;
         bool arm = false;
+        bool spin_checked = false; // already rolled to hold on through this spin
+        bool blocked = false;      // engaged with a blocker
+        Scalar hold = 1;           // how well the blocker has him, 0..1
+        BodyId blocker = kNoBody;
+        bool reach_rolled = false; // already had his chance to reach out on this pass
         int hit_ticks = 0;
         Vec2 hit_dir;
     };
 
     void start_move(CarrierMove m, int side);
-    void attempt(Tackler& t);
+    void attempt(Tackler& t, bool from_block = false);
     Vec2 seen_carrier(int lag) const;
     Vec2 forward() const;
     bool move_active() const;
@@ -103,6 +121,8 @@ private:
     int move_side_ = 1;
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
+    int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped
+    int secure_ticks_ = 0; // just caught it: tucking the ball, not yet at full drive
     bool first_input_ = true;
     std::uint16_t prev_buttons_ = 0;
     std::array<Vec2, 32> trail_{};

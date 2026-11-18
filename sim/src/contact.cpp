@@ -30,7 +30,9 @@ MoveTimingC timing(CarrierMove m)
     return {0, 0, 0};
 }
 
-constexpr Scalar kAttemptMargin = Scalar(0.55); // reach beyond touching
+constexpr Scalar kAttemptMargin = Scalar(0.9); // reach beyond touching: arms out, a lunge or a dive
+constexpr Scalar kCloseMargin = Scalar(0.45);  // inside this it's a square-up tackle, beyond it a lunge
+constexpr Scalar kBlockReach = Scalar(0.6);    // a blocked defender's free arm
 
 } // namespace
 
@@ -48,8 +50,8 @@ const char* to_string(CarrierMove m)
 }
 
 ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& carrier_ratings,
-                             const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x)
-    : w_(w), carrier_(carrier), cr_(carrier_ratings), goal_x_(goal_x)
+                             const std::vector<std::pair<BodyId, TacklerRatings>>& tacklers, Scalar goal_x, int secure_ticks)
+    : w_(w), carrier_(carrier), cr_(carrier_ratings), goal_x_(goal_x), secure_ticks_(secure_ticks)
 {
     for (const auto& [id, r] : tacklers) {
         Tackler t;
@@ -59,6 +61,7 @@ ContactSystem::ContactSystem(World& w, BodyId carrier, const CarrierRatings& car
         tacklers_.push_back(t);
     }
     trail_.fill(w_.body(carrier_).pos);
+    w_.set_speed_scale(carrier_, Scalar(0.95)); // ball in his arm costs a step
 }
 
 int ContactSystem::wrapped_by() const
@@ -78,6 +81,14 @@ Vec2 ContactSystem::forward() const
 {
     const Body& c = w_.body(carrier_);
     return length_sq(c.vel) > Scalar(0.25) ? normalized_or(c.vel, c.facing) : c.facing;
+}
+
+Scalar ContactSystem::move_progress() const
+{
+    if (move_ == CarrierMove::None) return 0;
+    const MoveTimingC t = timing(move_);
+    const int total = t.windup + t.active + t.recovery;
+    return total > 0 ? clamp(static_cast<Scalar>(move_tick_) / static_cast<Scalar>(total), 0, 1) : 0;
 }
 
 bool ContactSystem::move_active() const
@@ -124,11 +135,12 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         prev_buttons_ = human->buttons;
         const Scalar lateral = cross(fwd, stick);
         const int side = abs(lateral) > Scalar(0.3) ? (lateral > 0 ? 1 : -1) : away_side;
-        if (pressed & kButtonPrimary) start_move(CarrierMove::Juke, side);
+        if (pressed & kButtonJukeLeft) start_move(CarrierMove::Juke, 1);       // to his left
+        else if (pressed & kButtonJukeRight) start_move(CarrierMove::Juke, -1); // to his right
+        else if (pressed & kButtonTruck) start_move(CarrierMove::Truck, side);
+        else if (pressed & kButtonPrimary) start_move(CarrierMove::StiffArm, side);
         else if (pressed & kButtonSecondary) start_move(CarrierMove::Spin, side);
-        else if (pressed & kButtonTertiary) start_move(CarrierMove::StiffArm, side);
-        else if (pressed & kButtonFourth) start_move(CarrierMove::Truck, side);
-        else if (pressed & kButtonFifth) start_move(CarrierMove::Dive, side);
+        else if (pressed & kButtonTertiary) start_move(CarrierMove::Dive, side);
     } else if (nearest && move_ == CarrierMove::None && move_cooldown_ == 0) {
         // AI: a tackler closing in front of him, about to strike: pick a move that suits him.
         const Body& t = w_.body(nearest->id);
@@ -187,10 +199,21 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     } else if (move_cooldown_ > 0) {
         --move_cooldown_;
     }
-    // Each tackler wrapped around his legs makes him easier to put down.
+    // Just caught it: the ball gets tucked before he's back to full drive.
+    if (secure_ticks_ > 0) {
+        --secure_ticks_;
+        drive *= Scalar(0.5);
+    }
+    // A strong runner keeps his feet and his legs churning through contact (yards after contact);
+    // each tackler wrapped around his legs makes him easier to put down.
+    const Scalar bt = unit(cr_.break_tackle);
+    base *= Scalar(0.95) + Scalar(0.25) * bt;
+    drive *= Scalar(0.95) + Scalar(0.2) * bt;
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
     w_.set_modifiers(carrier_, drive, pad, base, traction);
-    return Input::from_stick(stick, kButtonSprint);
+    // A human carrier jogs unless he holds sprint (RT); the AI always runs flat out.
+    const bool sprint = human ? human->held(kButtonSprint) : true;
+    return Input::from_stick(stick, sprint ? kButtonSprint : kButtonNone);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -242,13 +265,13 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
         const Scalar dist = length(c.pos - d.pos);
         // Only when he's heading right at you; if he's crossing your face, keep attacking the angle.
         const bool coming_at = length(c.vel) > 1 && dot(normalized_or(c.vel, {1, 0}), normalized_or(d.pos - c.pos, {1, 0})) > Scalar(0.75);
-        if (t.breaks_down && coming_at && dist < 5) stick *= clamp(Scalar(0.4) + Scalar(0.12) * (dist - 1), Scalar(0.4), Scalar(1));
+        if (t.breaks_down && coming_at && dist < Scalar(3.5)) stick *= clamp(Scalar(0.6) + Scalar(0.12) * (dist - 1), Scalar(0.6), Scalar(1));
         out.push_back({t.id, Input::from_stick(stick, kButtonSprint)});
     }
 }
 
 // The contact itself: miss, arm tackle or wrap, rolled from who's doing what.
-void ContactSystem::attempt(Tackler& t)
+void ContactSystem::attempt(Tackler& t, bool from_block)
 {
     const Body& c = w_.body(carrier_);
     const Body& d = w_.body(t.id);
@@ -263,13 +286,23 @@ void ContactSystem::attempt(Tackler& t)
     const bool active = move_active();
 
     ++stats_.attempts;
+    if (from_block) ++stats_.from_block;
+    if (stats_.first_tackler == kNoBody) {
+        stats_.first_tackler = t.id;
+        stats_.first_attempt_y = c.pos.y;
+    }
 
-    Scalar p_miss = Scalar(0.45) * E - Scalar(0.32) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
+    Scalar p_miss = Scalar(-0.14) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
     if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1);
     if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
+    // A lunge from the edge of his reach misses more than a square-up tackle.
+    const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
+    if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
+    if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
@@ -284,7 +317,7 @@ void ContactSystem::attempt(Tackler& t)
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
     if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass;
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
-    const bool wrap = rng01() < p_wrap;
+    const bool wrap = !from_block && rng01() < p_wrap; // out of a block it's an arm at best
 
     // The grip starts where they are (no spring snap), and doesn't jerk on the separation speed.
     LinkParams lp;
@@ -292,11 +325,11 @@ void ContactSystem::attempt(Tackler& t)
     if (wrap) {
         lp.stiffness = 20000;
         lp.damping = 600;
-        lp.break_force = 1400 + 2200 * T;
+        lp.break_force = 2700 + 2800 * T;
     } else {
         lp.stiffness = 10000;
         lp.damping = 300;
-        lp.break_force = 800 + 700 * T;
+        lp.break_force = 1600 + 1200 * T;
     }
     const LinkId l = w_.add_link(t.id, carrier_, lp);
     if (l == kNoLink) return;
@@ -311,7 +344,7 @@ void ContactSystem::attempt(Tackler& t)
     {
         const Scalar mc = c.params.mass, mt = d.params.mass;
         const Vec2 v_common = (c.vel * mc + d.vel * mt) / (mc + mt);
-        const Scalar k = wrap ? Scalar(0.6) + Scalar(0.3) * unit(t.r.hit_power) : Scalar(0.35);
+        const Scalar k = wrap ? Scalar(0.45) + Scalar(0.3) * unit(t.r.hit_power) : Scalar(0.3);
         const Vec2 dv_c = (v_common - c.vel) * k;
         const Vec2 dv_t = (v_common - d.vel) * k;
         w_.apply_impulse(carrier_, dv_c * mc);
@@ -319,7 +352,7 @@ void ContactSystem::attempt(Tackler& t)
     }
     if (wrap && closing > Scalar(4)) {
         ++stats_.big_hits;
-        const Scalar p_fumble = (Scalar(0.006) + Scalar(0.035) * (1 - unit(cr_.ball_security)))
+        const Scalar p_fumble = (Scalar(0.003) + Scalar(0.02) * (1 - unit(cr_.ball_security)))
             * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power));
         if (rng01() < p_fumble) {
             stats_.fumbled = true;
@@ -335,6 +368,16 @@ void ContactSystem::attempt(Tackler& t)
             }
             stats_.down_x = c.pos.x;
         }
+    }
+}
+
+void ContactSystem::set_blocked(BodyId id, bool blocked, Scalar hold, BodyId blocker)
+{
+    for (Tackler& t : tacklers_) {
+        if (t.id != id) continue;
+        t.blocked = blocked;
+        t.hold = clamp(hold, 0, 1);
+        t.blocker = blocker;
     }
 }
 
@@ -361,16 +404,21 @@ void ContactSystem::after_step()
         if (t.link != kNoLink && !w_.find_link(t.link)) t.link = kNoLink;
     }
 
-    // Spin out of arm tackles.
+    // Spin out of arm tackles: one roll per tackler per spin, elusiveness against tackling.
     if (move_active() && move_ == CarrierMove::Spin) {
         for (Tackler& t : tacklers_) {
-            if (t.link != kNoLink && t.arm) {
+            if (t.link == kNoLink || !t.arm || t.spin_checked) continue;
+            t.spin_checked = true;
+            const Scalar p_free = clamp(Scalar(0.3) + Scalar(0.5) * (unit(cr_.elusiveness) - unit(t.r.tackling)), Scalar(0.05), Scalar(0.8));
+            if (rng01() < p_free) {
                 w_.remove_link(t.link);
                 t.link = kNoLink;
                 t.cooldown = 30;
                 ++stats_.broken;
             }
         }
+    } else {
+        for (Tackler& t : tacklers_) t.spin_checked = false;
     }
 
     // Stiff-arm shoves away whoever's in front, inside arm's reach.
@@ -388,8 +436,33 @@ void ContactSystem::after_step()
     for (Tackler& t : tacklers_) {
         const Body& d = w_.body(t.id);
         if (d.is_down() || t.cooldown > 0 || t.link != kNoLink) continue;
-        if (length(d.pos - c.pos) <= d.params.radius + c.params.radius + kAttemptMargin) attempt(t);
+        const Scalar gap = length(d.pos - c.pos) - (d.params.radius + c.params.radius);
+        if (t.blocked) {
+            // Still in a block: one chance per pass to reach out an arm as he goes by.
+            if (gap > kBlockReach + Scalar(0.8)) t.reach_rolled = false;
+            if (gap > kBlockReach || t.reach_rolled) continue;
+            t.reach_rolled = true;
+            bool free_side = true;
+            if (t.blocker != kNoBody) {
+                const Vec2 to_b = w_.body(t.blocker).pos - d.pos;
+                free_side = dot(normalized_or(c.pos - d.pos, {1, 0}), normalized_or(to_b, {1, 0})) < 0;
+            }
+            const Scalar p_reach = clamp(Scalar(0.1) + Scalar(0.35) * (1 - t.hold) + Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.5))
+                                             + (free_side ? Scalar(0.2) : Scalar(0)),
+                                         Scalar(0.02), Scalar(0.75));
+            if (rng01() < p_reach) attempt(t, true);
+        } else {
+            t.reach_rolled = false;
+            if (gap <= kAttemptMargin) attempt(t);
+        }
         if (stats_.fumbled) return;
+    }
+
+    // Forward progress: wrapped up and stopped in a pile for half a second, he's down.
+    if (wrapped_by() > 0 && length(c.vel) < 1) {
+        if (++stall_ticks_ >= kTicksPerSecond * 3 / 4) w_.knock_down(carrier_);
+    } else {
+        stall_ticks_ = 0;
     }
 
     // The dive: lay out, then he's down where he lands.
@@ -410,11 +483,14 @@ void ContactSystem::hash_into(Hasher& h) const
         h.add_u32(static_cast<std::uint32_t>(t.cooldown));
         h.add_u32(t.link);
         h.add_u8(t.arm ? 1 : 0);
+        h.add_u8(t.spin_checked ? 1 : 0);
+        h.add_u8(t.blocked ? 1 : 0);
+        h.add_u8(t.reach_rolled ? 1 : 0);
         h.add_u32(static_cast<std::uint32_t>(t.hit_ticks));
         h.add(t.hit_dir);
     }
     h.add_u8(static_cast<std::uint8_t>(move_));
-    for (int v : {move_tick_, move_side_, move_cooldown_, dive_ticks_, trail_pos_}) h.add_u32(static_cast<std::uint32_t>(v));
+    for (int v : {move_tick_, move_side_, move_cooldown_, dive_ticks_, stall_ticks_, secure_ticks_, trail_pos_}) h.add_u32(static_cast<std::uint32_t>(v));
     h.add_u8(first_input_ ? 1 : 0);
     h.add_u16(prev_buttons_);
     for (Vec2 p : trail_) h.add(p);

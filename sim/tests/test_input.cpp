@@ -12,6 +12,11 @@ TEST_CASE("stick input is quantised and round-trips")
     CHECK(in.move() == Vec2{1, 0});
     CHECK(in.held(kButtonSprint));
     CHECK_FALSE(in.held(kButtonPrimary));
+    // The right stick as ball-carrier gestures: left / right juke, up truck, a small push nothing.
+    CHECK(carrier_gestures(-0.9f, 0.1f) == kButtonJukeLeft);
+    CHECK(carrier_gestures(0.9f, -0.2f) == kButtonJukeRight);
+    CHECK(carrier_gestures(0.2f, 0.9f) == kButtonTruck);
+    CHECK(carrier_gestures(0.3f, 0.3f) == kButtonNone);
 }
 
 TEST_CASE("stick input longer than 1 is clamped")

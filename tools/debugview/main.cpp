@@ -181,6 +181,7 @@ Input read_input()
         const Scalar len = length(s);
         constexpr Scalar kDeadzone = 0.15;
         if (len > kDeadzone) stick = s / len * min(Scalar(1), (len - kDeadzone) / (1 - kDeadzone));
+        buttons |= carrier_gestures(GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_X), -GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_Y));
         if (GetGamepadAxisMovement(gp, GAMEPAD_AXIS_RIGHT_TRIGGER) > 0.1f) buttons |= kButtonSprint;
         if (GetGamepadAxisMovement(gp, GAMEPAD_AXIS_LEFT_TRIGGER) > 0.1f) buttons |= kButtonSixth;
         if (IsGamepadButtonDown(gp, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) buttons |= kButtonPrimary;
@@ -203,6 +204,9 @@ Input read_input()
     if (IsKeyDown(KEY_L)) buttons |= kButtonTertiary;
     if (IsKeyDown(KEY_U)) buttons |= kButtonFourth;
     if (IsKeyDown(KEY_I)) buttons |= kButtonFifth;
+    if (IsKeyDown(KEY_Z)) buttons |= kButtonJukeLeft;  // ball carrier: juke left / right, truck
+    if (IsKeyDown(KEY_C)) buttons |= kButtonJukeRight;
+    if (IsKeyDown(KEY_V)) buttons |= kButtonTruck;
 
     return Input::from_stick(stick, buttons);
 }
@@ -260,12 +264,13 @@ void draw_field(const View& v)
     DrawLineEx({0, sideline_bot}, {float(GetScreenWidth()), sideline_bot}, 3, kLine);
 }
 
-void draw_bodies(const World& w, const View& v, BodyId human, bool forces, const std::vector<Vec2>& markers)
+void draw_bodies(const World& w, const View& v, BodyId human, bool forces, const std::vector<Vec2>& markers, const char* marker_text)
 {
     for (Vec2 m : markers) {
         const Vector2 s = v.to_screen(m);
         DrawRing(s, v.ppm * 0.45f, v.ppm * 0.6f, 0, 360, 32, Color{255, 255, 255, 160});
-        DrawText("QB", int(s.x) - 9, int(s.y) - 6, 14, Color{255, 255, 255, 200});
+        const int tw = MeasureText(marker_text, 14);
+        DrawText(marker_text, int(s.x) - tw / 2, int(s.y) - 6, 14, Color{255, 255, 255, 200});
     }
 
     for (const Link& l : w.links()) {
@@ -381,7 +386,9 @@ void draw_hud(App& app)
             "RT / LT     sprint (lob) / touch     Shift / Ctrl",
             "A B X Y RB  action / throw to that   J K L U I",
             "Start       pause                    Space",
-            "R-stick     step one tick (paused)   .",
+            "L-stick in  QB's eyes for next snap  Q  (middle/left/right)",
+            "R-stick     carrier: juke L/R, up truck  Z / C, V",
+            "R-stick in  step one tick (paused)   .",
             "LB          slow motion 1-.5-.25-.1  1-4",
             "D-pad down  switch player            Tab",
             "Back        restart                  R  (N = new seed)",
@@ -419,6 +426,7 @@ Args parse(int argc, char** argv)
     Args a;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--scenario") && i + 1 < argc) a.scenario = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--coverage") && i + 1 < argc) dv::g_force_coverage = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--frames") && i + 1 < argc) a.frames = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--shot") && i + 1 < argc) a.shot = argv[++i];
         else if (!std::strcmp(argv[i], "--replay")) a.replay = true;
@@ -438,7 +446,7 @@ void render(App& app)
     BeginDrawing();
     draw_field(app.view);
     const dv::Scenario& sc = app.scenario();
-    draw_bodies(sc.world(), app.view, app.human, app.show_forces, sc.markers());
+    draw_bodies(sc.world(), app.view, app.human, app.show_forces, sc.markers(), sc.marker_text());
     for (const dv::Scenario::Label& l : sc.labels()) {
         const Body& b = sc.world().body(l.body);
         const Vector2 p = app.view.to_screen(b.pos);
@@ -558,6 +566,10 @@ int main(int argc, char** argv)
         if (IsKeyPressed(KEY_F)) app.show_forces = !app.show_forces;
         if (IsKeyPressed(KEY_SPACE) || pad_pressed(GAMEPAD_BUTTON_MIDDLE_RIGHT)) app.paused = !app.paused;
         if (IsKeyPressed(KEY_TAB) || pad_pressed(GAMEPAD_BUTTON_LEFT_FACE_DOWN)) app.switch_body();
+        if (IsKeyPressed(KEY_Q) || pad_pressed(GAMEPAD_BUTTON_LEFT_THUMB)) {
+            // Pre-snap: where the QB starts his eyes on the next snap.
+            dv::g_eyes = dv::g_eyes == EyesStart::Middle ? EyesStart::Left : (dv::g_eyes == EyesStart::Left ? EyesStart::Right : EyesStart::Middle);
+        }
         if (IsKeyPressed(KEY_R) || pad_pressed(GAMEPAD_BUTTON_MIDDLE_LEFT)) app.restart();
         if (IsKeyPressed(KEY_N)) app.restart(true);
         if (IsKeyPressed(KEY_F5) || pad_pressed(GAMEPAD_BUTTON_LEFT_FACE_UP)) app.start_replay();

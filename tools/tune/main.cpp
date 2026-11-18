@@ -5,6 +5,7 @@
 //
 // Prints a summary table plus the HANDOFF section 9 checks, and writes one CSV row per matchup.
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "footballsim/drill.h"
+#include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/tackledrill.h"
 
@@ -96,62 +98,199 @@ RushStyle parse_style(const char* s)
 
 } // namespace
 
+bool g_classic_qb = false; // --classic: the old QB (fixed progression) instead of the read engine
+Protection g_protection = Protection::Auto; // --protection jet|left|right: force one protection
+bool g_stunt = false;   // --stunt: every four-man rush runs a Tex stunt
+bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike creeper
+
 // --passing: 7-on-7 pass plays, every concept against every coverage.
-int run_passing(int reps)
+int run_passing(int reps, bool eleven)
 {
     struct Row {
-        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, pbu = 0, away = 0, ground = 0, td = 0;
-        double yards = 0, air = 0, ttt = 0, sep = 0;
+        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
+        int rushers = 0, unblocked = 0, picks = 0, big = 0;
+        int reason[6] = {}, step[6] = {}, source[4] = {}, branch[4] = {};
+        int fooled = 0, fooled_att = 0, honest_att = 0, deep = 0;
+        int stunts = 0, passoff[4] = {}, hot_exp = 0, hot_thrown = 0, sight = 0, creepers = 0;
+        int scrambles = 0, escapes = 0, slips = 0, grounding = 0, throwaways = 0;
+        double yards = 0, air = 0, ttt = 0, sep = 0, fooled_ttt = 0, honest_ttt = 0, fooled_yds = 0, honest_yds = 0;
+        std::vector<double> pressure_times;
     };
     auto add = [](Row& row, const PassReport& r) {
         ++row.plays;
+        if (r.pressured) { ++row.pressured; row.pressure_times.push_back(r.pressure_time); }
+        if (r.holding) ++row.holds;
+        row.rushers += r.rushers;
+        if (r.unblocked) ++row.unblocked;
+        row.picks += r.picks;
+        if (r.yards >= 20) ++row.big;
+        ++row.source[static_cast<int>(r.pressure_source)];
+        if (r.outcome != PassOutcome::Sack) {
+            ++row.reason[static_cast<int>(r.throw_reason)];
+            if (r.throw_reason == ThrowReason::Read) ++row.step[std::min(5, std::max(0, r.read_step))];
+            if (r.throw_reason == ThrowReason::Read) ++row.branch[std::clamp(r.read_branch, 0, 3)];
+        }
+        if (r.fooled) ++row.fooled;
+        if (r.stunt) ++row.stunts;
+        ++row.passoff[std::clamp(r.passoff, 0, 3)];
+        if (r.hot_expected) ++row.hot_exp;
+        if (r.hot_thrown) ++row.hot_thrown;
+        if (r.sight_converted) ++row.sight;
+        if (r.creeper) ++row.creepers;
+        if (r.scramble) ++row.scrambles;
+        if (r.escaped) ++row.escapes;
+        if (r.sack_avoided) ++row.slips;
+        if (r.grounding) ++row.grounding;
+        if (r.thrown_away) ++row.throwaways;
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
+        if (r.disguised && r.fooled) { ++row.fooled_att; row.fooled_ttt += r.time_to_throw; row.fooled_yds += r.yards; }
+        else if (r.disguised) { ++row.honest_att; row.honest_ttt += r.time_to_throw; row.honest_yds += r.yards; }
         row.sep += r.separation;
         if (r.outcome == PassOutcome::Complete) { ++row.comp; row.yards += r.yards; row.air += r.air_yards; }
         if (r.outcome == PassOutcome::Interception) ++row.ints;
         if (r.touchdown) ++row.td;
         if (r.dropped) ++row.drops;
+        else if (r.difficult) ++row.hard;
         else if (r.broken_up) ++row.pbu;
         else if (r.thrown_away) ++row.away;
         else if (r.outcome == PassOutcome::Incomplete) ++row.ground;
     };
     auto print = [](const char* name, const Row& r) {
         const double a = r.att ? r.att : 1;
-        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f | drop %4.1f%% pbu %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
+        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f  air/catch %5.1f  YAC %5.1f | drop %4.1f%% hard %4.1f%% pbu %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
                     100 * r.comp / a, r.yards / a, 100 * r.ints / a, r.plays ? 100.0 * r.sacks / r.plays : 0, r.ttt / a, r.sep / a,
-                    100 * r.drops / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
+                    r.comp ? r.air / r.comp : 0, r.comp ? (r.yards - r.air) / r.comp : 0,
+                    100 * r.drops / a, 100 * r.hard / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
     };
     const auto& book = playbook();
-    Row total, by_cov[3];
+    Row total, by_cov[kCoverageCount], by_prot[4];
     std::vector<Row> by_play(book.size());
+    std::vector<Row> cell(book.size() * kCoverageCount);
     for (int c = 0; c < int(book.size()); ++c) {
-        for (int cov = 0; cov < 3; ++cov) {
+        for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
                 s.play = c;
                 s.coverage = static_cast<Coverage>(cov);
+                s.full_line = eleven;
+                s.classic_qb = g_classic_qb;
+                s.protection = g_protection;
+                s.stunt = g_stunt && !(s.coverage == Coverage::Cover0 || s.coverage == Coverage::FireZone);
+                s.creeper = g_creeper && (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match);
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
                 add(by_cov[cov], r);
+                add(by_prot[static_cast<int>(r.protection)], r);
                 add(by_play[std::size_t(c)], r);
+                add(cell[std::size_t(c * kCoverageCount + cov)], r);
             }
         }
     }
-    std::printf("7-on-7 passing, %d reps per play x coverage (all ratings 75-80)\n\n", reps);
+    std::printf("%s passing, %d reps per play x coverage (all ratings 75-80)%s\n\n", eleven ? "11-on-11" : "7-on-7", reps,
+                g_classic_qb ? ", CLASSIC QB" : ", read engine");
     std::printf("%-18s %6s %5s %6s %6s  %5s  %5s\n", "", "comp", "ypa", "int", "sack", "ttt", "sep");
     print("ALL", total);
     std::printf("\n");
-    for (int cov = 0; cov < 3; ++cov) print(to_string(static_cast<Coverage>(cov)), by_cov[cov]);
+    for (int cov = 0; cov < kCoverageCount; ++cov) print(to_string(static_cast<Coverage>(cov)), by_cov[cov]);
     std::printf("\n");
     for (std::size_t c = 0; c < book.size(); ++c) print(book[c].name, by_play[c]);
+    // Read-engine health (12 10.2): share of throws on the first step, from the checkdown, and on
+    // a key's trigger vs a step's default.
+    std::printf("\nRead health        1st step  checkdown  trigger  default  single  | hot  pressure  clock\n");
+    for (std::size_t c = 0; c < book.size(); ++c) {
+        const Row& r = by_play[c];
+        const double th = r.att ? r.att : 1;
+        const int reads = std::max(1, r.reason[1]);
+        std::printf("%-18s %7.0f%% %9.0f%% %7.0f%% %7.0f%% %6.0f%%  | %3.0f%% %8.0f%% %5.0f%%\n", book[c].name, 100.0 * r.step[0] / th,
+                    100.0 * r.reason[5] / th, 100.0 * r.branch[1] / reads, 100.0 * r.branch[2] / reads, 100.0 * r.branch[3] / reads,
+                    100.0 * r.reason[2] / th, 100.0 * r.reason[3] / th, 100.0 * r.reason[4] / th);
+    }
+    std::printf("Disguise: fooled on %.1f%% of snaps. Disguised snaps, fooled vs saw through it: time to throw %.2f vs %.2f s, yards per attempt %.1f vs %.1f\n",
+                100.0 * total.fooled / std::max(1, total.plays), total.fooled_att ? total.fooled_ttt / total.fooled_att : 0,
+                total.honest_att ? total.honest_ttt / total.honest_att : 0, total.fooled_att ? total.fooled_yds / total.fooled_att : 0,
+                total.honest_att ? total.honest_yds / total.honest_att : 0);
+    // Concept x coverage: yards per attempt (sacks count as attempts here, at their yardage).
+    std::printf("\nYards per dropback, concept x coverage (completion %%)\n%-16s", "");
+    for (int cov = 0; cov < kCoverageCount; ++cov) std::printf(" %13.13s", to_string(static_cast<Coverage>(cov)));
+    std::printf("\n");
+    for (std::size_t c = 0; c < book.size(); ++c) {
+        std::printf("%-16s", book[c].name);
+        for (int cov = 0; cov < kCoverageCount; ++cov) {
+            const Row& r = cell[c * kCoverageCount + std::size_t(cov)];
+            std::printf("   %5.1f (%3.0f)", r.plays ? r.yards / r.plays : 0, r.att ? 100.0 * r.comp / r.att : 0);
+        }
+        std::printf("\n");
+    }
     const double a = total.att ? total.att : 1;
-    std::printf("\nTargets (NFL-like, no pass rush): completion 60-70%% %s, yards/attempt 6.5-8.5 %s, interceptions 1.5-3.5%% %s\n",
-                (total.comp / a > 0.6 && total.comp / a < 0.7) ? "OK" : "OFF",
-                (total.yards / a > 6.5 && total.yards / a < 8.5) ? "OK" : "OFF",
-                (total.ints / a > 0.015 && total.ints / a < 0.035) ? "OK" : "OFF");
+    if (eleven) {
+        std::vector<double> t = total.pressure_times;
+        std::sort(t.begin(), t.end());
+        const double med = t.empty() ? -1 : t[t.size() / 2];
+        const double pr = double(total.pressured) / total.plays, sk = double(total.sacks) / total.plays;
+        std::printf("\nPass rush: pressure %.1f%% of dropbacks %s (30-35%%), sacks %.1f%% %s (6-7%%), median time to pressure %.2f s %s (about 2.5), holding %.1f%%\n",
+                    100 * pr, (pr > 0.27 && pr < 0.38) ? "OK" : "OFF", 100 * sk, (sk > 0.05 && sk < 0.08) ? "OK" : "OFF", med,
+                    (med > 2.1 && med < 2.9) ? "OK" : "OFF", 100.0 * total.holds / total.plays);
+        // Logging (Phase 0): why the QB threw, which read, where pressure came from.
+        const double thrown = total.att ? total.att : 1;
+        std::printf("Why he threw: read %.0f%%, checkdown %.0f%%, hot %.0f%%, pressure %.0f%%, clock %.0f%%   read step (of reads): 1st %.0f%%, 2nd %.0f%%, 3rd %.0f%%, 4th+ %.0f%%\n",
+                    100 * total.reason[1] / thrown, 100 * total.reason[5] / thrown, 100 * total.reason[2] / thrown, 100 * total.reason[3] / thrown, 100 * total.reason[4] / thrown,
+                    100.0 * total.step[0] / std::max(1, total.reason[1]), 100.0 * total.step[1] / std::max(1, total.reason[1]),
+                    100.0 * total.step[2] / std::max(1, total.reason[1]),
+                    100.0 * (total.step[3] + total.step[4] + total.step[5]) / std::max(1, total.reason[1]));
+        if (total.stunts) {
+            const int po = std::max(1, total.passoff[1] + total.passoff[2] + total.passoff[3]);
+            std::printf("Stunts: %d (%.0f%% of snaps); pass-off clean %.0f%%, late %.0f%%, free %.0f%%\n", total.stunts, 100.0 * total.stunts / total.plays,
+                        100.0 * total.passoff[1] / po, 100.0 * total.passoff[2] / po, 100.0 * total.passoff[3] / po);
+        }
+        if (total.creepers) std::printf("Creepers: %d snaps\n", total.creepers);
+        std::printf("Hot count: QB expected a hot on %.1f%% of snaps, threw it on %.1f%%; a receiver ran his sight route on %.1f%%\n",
+                    100.0 * total.hot_exp / total.plays, 100.0 * total.hot_thrown / total.plays, 100.0 * total.sight / total.plays);
+        std::printf("Pocket: scrambles %.1f%% of dropbacks (4.5-6), throwaways %.1f%% (3-5), escapes %.1f%%, sacks slipped %.1f%%, grounding %.1f%%; sacks per pressure %.0f%% (19-21)\n",
+                    100.0 * total.scrambles / total.plays, 100.0 * total.throwaways / total.plays, 100.0 * total.escapes / total.plays,
+                    100.0 * total.slips / total.plays, 100.0 * total.grounding / total.plays,
+                    100.0 * total.sacks / std::max(1, total.pressured));
+        std::printf("By protection:");
+        for (int k = 1; k < 4; ++k) {
+            const Row& r = by_prot[k];
+            if (!r.plays) continue;
+            std::printf("  %s %d snaps: pressure %.1f%%, sacks %.1f%%, unblocked %.1f%%;", to_string(static_cast<Protection>(k)), r.plays,
+                        100.0 * r.pressured / r.plays, 100.0 * r.sacks / r.plays, 100.0 * r.unblocked / r.plays);
+        }
+        std::printf("\n");
+        const int pressured = std::max(1, total.pressured);
+        std::printf("Pressure came from: a lineman beating his block %.0f%%, an unblocked blitzer %.0f%%, a blitzer beating his pickup %.0f%%\n",
+                    100.0 * total.source[1] / pressured, 100.0 * total.source[2] / pressured, 100.0 * total.source[3] / pressured);
+    }
+    // The NFL coverage mix (2024 charting, reports/NFL defensive coverage review.md: Cover 3 ~30%,
+    // Cover 1 ~22%, Quarters ~14%, Cover 2 ~15%, Cover 6 ~8%, Cover 0 ~4%) mapped onto our calls.
+    // Targets are judged on this blend, not on every call equally.
+    const double mix[kCoverageCount] = {0.21, 0.08, 0.18, 0.08, 0.04, 0.15, 0.08, 0.03, 0.04, 0.11};
+    if (eleven) {
+        std::printf("\nPressure packages and man traffic, per call\n%-18s %8s %8s %10s %8s %10s\n", "", "rushers", "sack", "unblocked", "picks", "20+ plays");
+        for (int cov = 0; cov < kCoverageCount; ++cov) {
+            const Row& r = by_cov[cov];
+            const double n = r.plays ? r.plays : 1;
+            std::printf("%-18s %8.2f %7.1f%% %9.1f%% %8.2f %9.1f%%\n", to_string(static_cast<Coverage>(cov)), r.rushers / n, 100 * r.sacks / n,
+                        100 * r.unblocked / n, r.picks / n, 100 * r.big / n);
+        }
+    }
+    double m_comp = 0, m_ypa = 0, m_int = 0, m_sack = 0;
+    for (int cov = 0; cov < kCoverageCount; ++cov) {
+        const Row& r = by_cov[cov];
+        const double at = r.att ? r.att : 1;
+        m_comp += mix[cov] * r.comp / at;
+        m_ypa += mix[cov] * r.yards / at;
+        m_int += mix[cov] * r.ints / at;
+        m_sack += mix[cov] * (r.plays ? double(r.sacks) / r.plays : 0);
+    }
+    std::printf("\nNFL coverage mix: completion %.1f%%, yards/attempt %.1f, interceptions %.1f%%, sacks %.1f%% (all-calls average: %.1f%%, %.1f)\n",
+                100 * m_comp, m_ypa, 100 * m_int, 100 * m_sack, 100 * total.comp / a, total.yards / a);
+    std::printf("Targets (NFL-like, on the coverage mix): completion 60-70%% %s, yards/attempt 6.5-8.5 %s, interceptions 1.5-3.5%% %s\n",
+                (m_comp > 0.6 && m_comp < 0.7) ? "OK" : "OFF", (m_ypa > 6.5 && m_ypa < 8.5) ? "OK" : "OFF",
+                (m_int > 0.015 && m_int < 0.035) ? "OK" : "OFF");
     return 0;
 }
 
@@ -247,6 +386,410 @@ int run_tackling(int reps)
     return 0;
 }
 
+// --calibrate: a "random QB" throws to a random ready receiver at a random moment, thousands of
+// times, in 7-on-7 and 11-on-11. Each throw is binned by the window the QB saw and the throw
+// distance; the value is what it actually produced (yards if caught, 0 if not, -25 for a pick).
+// Writes the tables the AI QB decides from: sim/src/throw_value_table.inc.
+namespace calib {
+constexpr int kWin = 13;   // window bins: -4 .. +8 m, 1 m wide (clamped)
+constexpr int kDist = 5;   // distance bins: 0-8, 8-16, 16-24, 24-32, 32+ m
+int win_bin(double w) { int b = int(std::floor(w + 4)); return b < 0 ? 0 : (b >= kWin ? kWin - 1 : b); }
+int dist_bin(double d) { int b = int(d / 8); return b >= kDist ? kDist - 1 : b; }
+}
+
+int run_calibrate(int plays, const char* out_path)
+{
+    using namespace calib;
+    double value[2][kDist][kWin] = {};
+    int count[2][kDist][kWin] = {};
+    int caught[2][kDist][kWin] = {};
+    for (int mode = 0; mode < 2; ++mode) {
+        Pcg32 script(4242 + std::uint64_t(mode));
+        for (int k = 0; k < plays; ++k) {
+            PassSetup s;
+            s.play = k % int(playbook().size());
+            s.coverage = static_cast<Coverage>((k / 6) % kCoverageCount);
+            s.full_line = mode == 1;
+            s.seed = 700000ULL + std::uint64_t(k) * 31ULL + std::uint64_t(mode);
+            PassPlay p(s);
+            const double start = mode == 1 ? 1.5 : 0.9;
+            const double when = start + script.next_unit() * 2.2;
+            int target = -1;
+            double win = 0, dist = 0;
+            while (!p.over()) {
+                std::uint16_t buttons = 0;
+                if (target < 0 && p.world().time() >= when && p.phase() == PlayPhase::Dropback && !p.throwing()) {
+                    int ready[5], n = 0;
+                    for (int i = 0; i < 5; ++i) if (p.ready(i)) ready[n++] = i;
+                    if (n > 0) {
+                        target = ready[script.next_below(std::uint32_t(n))];
+                        win = p.window(target);
+                        dist = p.throw_distance(target);
+                        buttons = kReceiverButtons[target];
+                    }
+                }
+                const Input in = Input::from_stick({}, buttons);
+                p.step(&in);
+            }
+            const PassReport& r = p.report();
+            if (target < 0 || r.outcome == PassOutcome::Sack || r.target != target) continue;
+            double v = 0;
+            if (r.outcome == PassOutcome::Complete) v = r.yards;
+            if (r.outcome == PassOutcome::Interception) v = -25;
+            const int db = dist_bin(dist), wb = win_bin(win);
+            value[mode][db][wb] += v;
+            ++count[mode][db][wb];
+            caught[mode][db][wb] += r.outcome == PassOutcome::Complete ? 1 : 0;
+        }
+    }
+
+    const char* names[2] = {"7-on-7", "11-on-11"};
+    for (int mode = 0; mode < 2; ++mode) {
+        std::printf("\n%s: expected yards per throw (completion %%) by window (columns, m) and distance (rows, m)\n        ", names[mode]);
+        for (int w = 0; w < kWin; ++w) std::printf("%9d", w - 4);
+        std::printf("\n");
+        for (int d = 0; d < kDist; ++d) {
+            std::printf("%3d-%-3d ", d * 8, d == kDist - 1 ? 99 : d * 8 + 8);
+            for (int w = 0; w < kWin; ++w) {
+                if (count[mode][d][w] < 20) std::printf("%9s", "-");
+                else std::printf(" %4.1f(%2.0f)", value[mode][d][w] / count[mode][d][w], 100.0 * caught[mode][d][w] / count[mode][d][w]);
+            }
+            std::printf("\n");
+        }
+    }
+
+    // The table the AI reads. Thin cells borrow from their neighbours (shrunk toward 0 = "no idea,
+    // don't throw it").
+    if (std::FILE* f = std::fopen(out_path, "w")) {
+        std::fprintf(f, "// Generated by `tune --calibrate` - expected yards per throw, measured from random throws.\n");
+        std::fprintf(f, "// [mode: 0 = 7-on-7, 1 = 11-on-11][distance bin: 8 m each, last = 32+][window bin: -4..+8 m]\n");
+        std::fprintf(f, "// Re-run the calibration whenever coverage, catching, tackling or throwing changes.\n");
+        std::fprintf(f, "inline constexpr int kThrowTableDist = %d;\ninline constexpr int kThrowTableWin = %d;\n", kDist, kWin);
+        std::fprintf(f, "inline constexpr double kThrowValue[2][%d][%d] = {\n", kDist, kWin);
+        for (int mode = 0; mode < 2; ++mode) {
+            std::fprintf(f, "    {\n");
+            for (int d = 0; d < kDist; ++d) {
+                std::fprintf(f, "        {");
+                for (int w = 0; w < kWin; ++w) {
+                    double sum = value[mode][d][w], n = count[mode][d][w];
+                    for (int dw = -1; dw <= 1; dw += 2) {
+                        const int ww = w + dw;
+                        if (ww >= 0 && ww < kWin) { sum += 0.5 * value[mode][d][ww]; n += 0.5 * count[mode][d][ww]; }
+                    }
+                    const double v = n > 0 ? sum / (n + 10) : 0; // +10: shrink thin cells toward 0
+                    std::fprintf(f, "%s%.2f", w ? ", " : "", v);
+                }
+                std::fprintf(f, "},\n");
+            }
+            std::fprintf(f, "    },\n");
+        }
+        std::fprintf(f, "};\n");
+        std::fclose(f);
+        std::printf("\nWrote %s\n", out_path);
+    }
+    return 0;
+}
+
+// --separation: how open each route gets against each coverage, with the QB holding the ball
+// (7-on-7, no throw). Mean separation (yards) of A, B, X, Y and the back at 1.8 s and 2.6 s.
+int run_separation(int reps)
+{
+    std::printf("Separation by route, QB holding the ball (7-on-7, %d reps): yards to the nearest defender at 1.8 s / 2.6 s\n", reps);
+    for (int play = 0; play < int(playbook().size()); ++play) {
+        const PassConcept& c = playbook()[std::size_t(play)];
+        std::printf("\n%-16s", c.name);
+        for (int i = 0; i < 5; ++i) std::printf("  %-12s", to_string(c.routes[i]));
+        std::printf("\n");
+        for (int cov = 0; cov < kCoverageCount; ++cov) {
+            double early[5] = {}, late[5] = {};
+            for (int k = 0; k < reps; ++k) {
+                PassSetup s;
+                s.play = play;
+                s.coverage = static_cast<Coverage>(cov);
+                s.seed = 9100ULL + std::uint64_t(k) * 17ULL;
+                PassPlay p(s);
+                const Input hold{};
+                while (!p.over() && p.world().time() < 2.6) {
+                    p.step(&hold);
+                    if (p.world().tick() == 108) for (int i = 0; i < 5; ++i) early[i] += p.separation(i) / kMetresPerYard;
+                }
+                for (int i = 0; i < 5; ++i) late[i] += p.separation(i) / kMetresPerYard;
+            }
+            std::printf("  %-14s", to_string(static_cast<Coverage>(cov)));
+            for (int i = 0; i < 5; ++i) std::printf("  %4.1f / %4.1f ", early[i] / reps, late[i] / reps);
+            std::printf("\n");
+        }
+    }
+    return 0;
+}
+
+// --trace PLAY COV SEED [ai] [eleven]: positions (yards), jobs and locks every 0.3 s. By default
+// the QB holds the ball; with "ai" the QB AI plays it out and the result is printed.
+int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool run)
+{
+    PassSetup s;
+    s.play = play;
+    s.coverage = static_cast<Coverage>(cov);
+    s.seed = seed;
+    s.full_line = eleven || run;
+    if (run) { s.run = play; ai = true; }
+    PassPlay p(s);
+    std::printf("%s vs %s, seed %llu\n", p.pass_concept().name, to_string(s.coverage), static_cast<unsigned long long>(seed));
+    const Input hold{};
+    while (!p.over() && (ai || p.world().time() < 3.01)) {
+        p.step(ai ? nullptr : &hold);
+        if (p.phase() == PlayPhase::BallInAir && p.report().target >= 0 && p.world().tick() % 6 == 0) {
+            const Body& tb = p.world().body(p.receiver(p.report().target));
+            std::printf("    ball (%.1f,%.1f,%.1f) -> lands (%.1f,%.1f)  target at (%.1f,%.1f) vel (%.1f,%.1f)\n", p.ball().pos.x / kMetresPerYard,
+                        p.ball().pos.y / kMetresPerYard, p.ball().pos.z, p.ball_target().x / kMetresPerYard, p.ball_target().y / kMetresPerYard,
+                        tb.pos.x / kMetresPerYard, tb.pos.y / kMetresPerYard, tb.vel.x, tb.vel.y);
+        }
+        if (p.world().tick() % 18 != 0) continue;
+        std::printf("t=%.1f %s\n  receivers:", p.world().time(), p.phase() == PlayPhase::Dropback ? "" : p.phase() == PlayPhase::BallInAir ? "(ball in air)" : "(after catch)");
+        for (int i = 0; i < 5; ++i) {
+            const Body& b = p.world().body(p.receiver(i));
+            std::printf(" %d(%5.1f,%6.1f sep %4.1f)", i, b.pos.x / kMetresPerYard, b.pos.y / kMetresPerYard, p.separation(i) / kMetresPerYard);
+        }
+        std::printf("\n");
+        if (s.full_line) {
+            const Body& q = p.world().body(p.qb());
+            const Body& rb = p.world().body(p.receiver(4));
+            std::printf("  RB vel (%.1f,%.1f) move %s\n", rb.vel.x, rb.vel.y, p.contact() ? to_string(p.contact()->move()) : "-");
+            std::printf("  QB (%5.1f,%5.1f)  OL", q.pos.x / kMetresPerYard, q.pos.y / kMetresPerYard);
+            for (int k = 0; k < 5; ++k) {
+                const Body& b = p.world().body(p.lineman(k));
+                std::printf(" (%4.1f,%5.1f)", b.pos.x / kMetresPerYard, b.pos.y / kMetresPerYard);
+            }
+            std::printf("  DL");
+            for (int k = 0; k < 4; ++k) {
+                const Body& b = p.world().body(p.rusher(k));
+                std::printf(" (%4.1f,%5.1f)%s", b.pos.x / kMetresPerYard, b.pos.y / kMetresPerYard, b.is_down() ? "v" : "");
+            }
+            std::printf("\n");
+        }
+        for (int d = 0; d < 7; ++d) {
+            const Body& b = p.world().body(p.defender(d));
+            const Vec2 tg = p.coverage_target(d);
+            std::printf("  D%d %-16s (%5.1f,%6.1f) on %2d -> (%5.1f,%6.1f)%s\n", d, to_string(p.job(d)), b.pos.x / kMetresPerYard,
+                        b.pos.y / kMetresPerYard, p.zone_match(d), tg.x / kMetresPerYard, tg.y / kMetresPerYard, b.is_down() ? " DOWN" : "");
+        }
+    }
+    const PassReport& r = p.report();
+    std::printf("result: %s, target %d, thrown at %.2f s, separation %.1f yd, air %.1f, yards %.1f%s\n", to_string(r.outcome), r.target,
+                r.time_to_throw, r.separation / kMetresPerYard, r.air_yards / kMetresPerYard, r.yards / kMetresPerYard, r.touchdown ? " TD" : "");
+    std::printf("  tackling: attempts %d misses %d arm %d wraps %d broken %d, ended at %.2f s, carrier %s\n", r.tackling.attempts, r.tackling.misses,
+                r.tackling.arm_tackles, r.tackling.wraps, r.tackling.broken, r.end_time,
+                r.target >= 0 && p.world().body(p.receiver(r.target)).is_down() ? "down" : "up");
+    {
+        const BodyId ft = r.tackling.first_tackler;
+        std::string who = "-";
+        for (int d = 0; d < 7; ++d) if (p.defender(d) == ft) who = "D" + std::to_string(d);
+        if (s.full_line) for (int k = 0; k < 4; ++k) if (p.rusher(k) == ft) who = "DL" + std::to_string(k);
+        std::printf("  first tackler: %s\n", who.c_str());
+    }
+    return 0;
+}
+
+// --running: 11-on-11 designed runs, every run concept against every coverage.
+int run_running(int reps)
+{
+    struct Row {
+        int carries = 0, stuffs = 0, ten = 0, fumbles = 0, td = 0, block_tries = 0;
+        int cause[7] = {};
+        double yards = 0, before = 0, box = 0;
+    };
+    auto add = [](Row& r, const PassReport& p) {
+        ++r.carries;
+        r.yards += p.yards;
+        r.before += p.contact_yards;
+        if (p.yards <= 0) ++r.stuffs;
+        if (p.yards >= 10) ++r.ten;
+        if (p.fumbled && p.defense_recovered) ++r.fumbles;
+        if (p.touchdown) ++r.td;
+        r.block_tries += p.tackling.from_block;
+        ++r.cause[static_cast<int>(p.stuff_cause)];
+        r.box += p.box_count;
+    };
+    auto print = [](const char* name, const Row& r) {
+        const double n = r.carries ? r.carries : 1;
+        std::printf("%-20s ypc %5.2f  before contact %5.2f  stuffed %5.1f%%  10+ %5.1f%%  lost fumbles %4.1f%%  TD %4.1f%%  tries from a block %4.2f\n", name,
+                    r.yards / n, r.before / n, 100 * r.stuffs / n, 100 * r.ten / n, 100 * r.fumbles / n, 100 * r.td / n, r.block_tries / n);
+    };
+    const auto& book = run_book();
+    Row total;
+    std::vector<Row> by_run(book.size());
+    Row by_cov[kCoverageCount];
+    for (int k = 0; k < int(book.size()); ++k) {
+        for (int cov = 0; cov < kCoverageCount; ++cov) {
+            for (int i = 0; i < reps; ++i) {
+                PassSetup s;
+                s.run = k;
+                s.coverage = static_cast<Coverage>(cov);
+                s.full_line = true;
+                s.seed = 880000ULL + std::uint64_t(k) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
+                const PassReport r = PassPlay(s).run();
+                add(total, r);
+                add(by_run[std::size_t(k)], r);
+                add(by_cov[cov], r);
+            }
+        }
+    }
+    std::printf("11-on-11 designed runs, %d reps per run x coverage (all ratings 75)\n\n", reps);
+    print("ALL", total);
+    // The offense's call mix (RunConcept::weight: zone 60%, gap runs 40%): what the targets judge.
+    double w = 0, ypc = 0, bc = 0, stuff = 0, ten = 0, gap_w = 0;
+    for (std::size_t k = 0; k < book.size(); ++k) {
+        const Row& r = by_run[k];
+        const double c = r.carries ? r.carries : 1;
+        w += book[k].weight;
+        ypc += book[k].weight * r.yards / c;
+        bc += book[k].weight * r.before / c;
+        stuff += book[k].weight * r.stuffs / c;
+        ten += book[k].weight * r.ten / c;
+        if (book[k].scheme == RunScheme::Power || book[k].scheme == RunScheme::Counter || book[k].scheme == RunScheme::Trap) gap_w += book[k].weight;
+    }
+    w = w > 0 ? w : 1;
+    ypc /= w;
+    bc /= w;
+    stuff /= w;
+    ten /= w;
+    std::printf("CALL MIX (%2.0f%% gap)  ypc %5.2f  before contact %5.2f  stuffed %5.1f%%  10+ %5.1f%%\n", 100 * gap_w / w, ypc, bc, 100 * stuff, 100 * ten);
+    std::printf("\n");
+    for (std::size_t k = 0; k < book.size(); ++k) print(book[k].name, by_run[k]);
+    std::printf("\n");
+    for (int cov = 0; cov < kCoverageCount; ++cov) print(to_string(static_cast<Coverage>(cov)), by_cov[cov]);
+    const double n = total.carries ? total.carries : 1;
+    std::printf("\nTargets on the call mix (NFL 2024): yards/carry 4.2-4.6 %s, before contact 1.5-2.5 %s, stuffed (<=0) 15-20%% %s, 10+ yard runs 9-13%% %s\n",
+                (ypc > 4.2 && ypc < 4.6) ? "OK" : "OFF", (bc > 1.5 && bc < 2.5) ? "OK" : "OFF", (stuff > 0.15 && stuff < 0.2) ? "OK" : "OFF",
+                (ten > 0.09 && ten < 0.13) ? "OK" : "OFF");
+    // Logging (Phase 0): why runs were stuffed (research 11 10.3 targets, est: penetration playside
+    // 35-40%, backside ~25%, unblocked ~20%, edge ~15%, LB fill / back's misread ~5%), and the box.
+    const double stuffs = total.stuffs ? total.stuffs : 1;
+    std::printf("\nStuff causes:");
+    for (int c = 1; c < 7; ++c) std::printf("  %s %.0f%%", to_string(static_cast<StuffCause>(c)), 100 * total.cause[c] / stuffs);
+    std::printf("\nBox count at the snap: %.2f defenders (x <= 7 yd, |y| <= 5.1 yd)\n", total.box / n);
+    return 0;
+}
+
+// --game N [--log]: N full AI-vs-AI games with even teams; per-team averages against NFL values.
+int run_games(int games, bool show_log)
+{
+    double pts = 0, plays = 0, rush = 0, rush_yds = 0, att = 0, comp = 0, pass_yds = 0, sacks = 0, ints = 0, fum = 0, fd = 0,
+           third_a = 0, third_c = 0, punts = 0, fga = 0, fgm = 0, td = 0, top = 0, drives = 0, ot = 0, ties = 0, total_plays = 0;
+    double f_faced = 0, f_go = 0, f1 = 0, f1_go = 0, f1o = 0, f1o_go = 0, two_a = 0, two_m = 0, kr = 0, kr_start = 0, punt_net = 0, onside_a = 0, onside_r = 0;
+    double td_bd_a[4] = {}, td_bd_c[4] = {};
+    double pen = 0, pen_yds = 0, pen_dec = 0, pen_fd = 0, by_foul[kFoulCount] = {};
+    for (int g = 0; g < games; ++g) {
+        GameSetup s;
+        s.teams[0].name = "Home";
+        s.teams[1].name = "Away";
+        s.seed = 31000ULL + std::uint64_t(g) * 977ULL;
+        Game game(s);
+        game.play_all();
+        if (show_log && g == 0) {
+            for (const PlayLog& l : game.log()) {
+                const int m = static_cast<int>(l.clock) / 60, sec = static_cast<int>(l.clock) % 60;
+                std::printf("Q%d %2d:%02d  %d&%-2d at %-3d  %s\n", l.quarter, m, sec, l.down, l.distance, l.yardline, l.text.c_str());
+            }
+            std::printf("\nFinal: Home %d, Away %d\n\n", game.state().score[0], game.state().score[1]);
+        }
+        for (int t = 0; t < 2; ++t) {
+            const TeamStats& st = game.stats()[std::size_t(t)];
+            pts += game.state().score[std::size_t(t)];
+            plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
+            rush += st.rush_att;
+            rush_yds += st.rush_yards;
+            att += st.pass_att;
+            comp += st.completions;
+            pass_yds += st.pass_yards;
+            sacks += st.sacks;
+            ints += st.interceptions;
+            fum += st.fumbles_lost;
+            fd += st.first_downs;
+            third_a += st.third_att;
+            third_c += st.third_conv;
+            punts += st.punts;
+            fga += st.fg_att;
+            fgm += st.fg_made;
+            td += st.touchdowns;
+            top += st.possession_time;
+            drives += st.drives;
+            total_plays += st.plays;
+            f_faced += st.fourth_faced;
+            f_go += st.fourth_go;
+            f1 += st.fourth1_faced;
+            f1_go += st.fourth1_go;
+            f1o += st.fourth1_opp_faced;
+            f1o_go += st.fourth1_opp_go;
+            two_a += st.two_pt_att;
+            two_m += st.two_pt_made;
+            kr += st.kick_returns;
+            kr_start += st.kick_return_start_sum;
+            punt_net += st.punt_net_sum;
+            onside_a += st.onside_att;
+            onside_r += st.onside_rec;
+            pen += st.penalties;
+            pen_yds += st.penalty_yards;
+            pen_dec += st.declined;
+            pen_fd += st.penalty_first_downs;
+            for (int f = 0; f < kFoulCount; ++f) by_foul[f] += st.fouls[std::size_t(f)];
+            for (int b = 0; b < 4; ++b) {
+                td_bd_a[b] += st.third_by_dist_att[std::size_t(b)];
+                td_bd_c[b] += st.third_by_dist_conv[std::size_t(b)];
+            }
+        }
+        if (game.state().quarter >= 5) ++ot;
+        if (game.state().score[0] == game.state().score[1]) ++ties;
+    }
+    const double n = 2.0 * games;
+    auto ok = [](double v, double lo, double hi) { return v >= lo && v <= hi ? "OK " : "OFF"; };
+    std::printf("%d games, even teams (all ratings 75). Per team per game, vs NFL 2024:\n\n", games);
+    std::printf("points          %6.1f   %s (21-24)\n", pts / n, ok(pts / n, 21, 24));
+    std::printf("offensive plays %6.1f   %s (60-66: runs, passes, sacks)\n", plays / n, ok(plays / n, 60, 66));
+    std::printf("drives          %6.1f   %s (10.5-12)\n", drives / n, ok(drives / n, 10.5, 12));
+    std::printf("rush att        %6.1f   %s (25-29)   yds/carry %4.2f %s (4.2-4.6)\n", rush / n, ok(rush / n, 25, 29), rush_yds / rush,
+                ok(rush_yds / rush, 4.2, 4.6));
+    std::printf("pass att        %6.1f   %s (31-36)   comp %4.1f%% %s (62-68)   yds/att %4.2f %s (6.5-7.5)\n", att / n, ok(att / n, 31, 36),
+                100 * comp / att, ok(100 * comp / att, 62, 68), pass_yds / att, ok(pass_yds / att, 6.5, 7.5));
+    std::printf("sacks           %6.2f   %s (2.2-2.8)\n", sacks / n, ok(sacks / n, 2.2, 2.8));
+    std::printf("turnovers       %6.2f   %s (1.0-1.5: %.2f INT, %.2f lost fumbles)\n", (ints + fum) / n, ok((ints + fum) / n, 1.0, 1.5), ints / n, fum / n);
+    std::printf("first downs     %6.1f   %s (18-21)\n", fd / n, ok(fd / n, 18, 21));
+    std::printf("3rd down conv   %5.1f%%   %s (37-41%%)\n", 100 * third_c / third_a, ok(100 * third_c / third_a, 37, 41));
+    std::printf("punts           %6.2f   %s (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)\n", punts / n, ok(punts / n, 3.3, 4.0));
+    std::printf("field goals     %4.2f / %4.2f att, %4.1f%% %s (84-88%%)\n", fgm / n, fga / n, fga ? 100 * fgm / fga : 0, ok(fga ? 100 * fgm / fga : 0, 84, 88));
+    std::printf("touchdowns      %6.2f   %s (2.3-2.8)\n", td / n, ok(td / n, 2.3, 2.8));
+    std::printf("possession      %5.1f min (both teams together should be about 60)\n", top / n / 60);
+    // NFL 2024 accepted, per team-game (nflpenalties.com): these seven types 4.1 of 6.4 in all.
+    std::printf("penalties       %6.2f   %s (4.1 of the kinds built; NFL all kinds 6.4)  %.1f yards, %.2f declined, %.2f first downs by penalty\n",
+                pen / n, ok(pen / n, 3.7, 4.5), pen_yds / n, pen_dec / n, pen_fd / n);
+    const double nfl_foul[kFoulCount] = {0, 1.24, 0.52, 1.24, 0.32, 0.10, 0.55, 0.13};
+    std::printf("  by type (NFL): ");
+    for (int f = 1; f < kFoulCount; ++f) std::printf("%s %.2f (%.2f)%s", to_string(static_cast<Foul>(f)), by_foul[f] / n, nfl_foul[f], f + 1 < kFoulCount ? ", " : "\n");
+    std::printf("overtime %4.1f%% of games, ties %4.1f%%\n", 100.0 * ot / games, 100.0 * ties / games);
+
+    // Situational football (docs/research/football-philosophy 07 and 08).
+    const char* bucket[4] = {"1-2", "3-6", "7-10", "11+"};
+    const double target_share[4] = {20, 26.5, 30, 20}, target_conv[4] = {63, 47, 34, 16};
+    double third_all = 0;
+    for (double v : td_bd_a) third_all += v;
+    std::printf("\n3rd downs by distance (share of 3rd downs / conversion; NFL share ~20/27/30/20%%, conversion 63/47/34/16%%):\n");
+    for (int b = 0; b < 4; ++b) {
+        const double share = third_all ? 100 * td_bd_a[b] / third_all : 0, conv = td_bd_a[b] ? 100 * td_bd_c[b] / td_bd_a[b] : 0;
+        std::printf("  3rd & %-4s  share %5.1f%% %s   conv %5.1f%% %s\n", bucket[b], share, ok(share, target_share[b] - 4, target_share[b] + 4), conv,
+                    ok(conv, target_conv[b] - 4, target_conv[b] + 4));
+    }
+    const double season = 17.0;
+    std::printf("4th downs: go-for-it %.1f per team-season %s (24-26), 4th-and-1 go rate %.0f%% %s (~71), in opp half %.0f%% %s (~88)\n",
+                season * f_go / n, ok(season * f_go / n, 22, 28), f1 ? 100 * f1_go / f1 : 0, ok(f1 ? 100 * f1_go / f1 : 0, 64, 78),
+                f1o ? 100 * f1o_go / f1o : 0, ok(f1o ? 100 * f1o_go / f1o : 0, 80, 95));
+    std::printf("2-point tries: %.1f%% of TDs %s (~10), made %.0f%% %s (~48)\n", td ? 100 * two_a / td : 0, ok(td ? 100 * two_a / td : 0, 7, 13),
+                two_a ? 100 * two_m / two_a : 0, ok(two_a ? 100 * two_m / two_a : 0, 40, 56));
+    std::printf("kickoffs: returned start %.1f (~29)   punts: net %.1f %s (41-42)   onside: %.0f tries, %.0f%% recovered (5-9)\n",
+                kr ? kr_start / kr : 0, punts ? punt_net / punts : 0, ok(punts ? punt_net / punts : 0, 40, 43), onside_a,
+                onside_a ? 100 * onside_r / onside_a : 0);
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     int reps = 400;
@@ -255,16 +798,49 @@ int main(int argc, char** argv)
     bool sweep = false;
     bool passing = false;
     bool tackling = false;
+    bool eleven = false;
+    bool calibrate = false;
+    bool separation = false;
+    bool running = false;
+    int games = 0;
+    bool game_log = false;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--sweep")) sweep = true;
         if (!std::strcmp(argv[i], "--passing")) passing = true;
         if (!std::strcmp(argv[i], "--tackling")) tackling = true;
+        if (!std::strcmp(argv[i], "--eleven")) eleven = true;
+        if (!std::strcmp(argv[i], "--classic")) g_classic_qb = true;
+        if (!std::strcmp(argv[i], "--stunt")) g_stunt = true;
+        if (!std::strcmp(argv[i], "--creeper")) g_creeper = true;
+        if (!std::strcmp(argv[i], "--protection") && i + 1 < argc) {
+            const char* v = argv[i + 1];
+            g_protection = !std::strcmp(v, "jet") ? Protection::Jet : !std::strcmp(v, "left") ? Protection::HalfSlideL
+                         : !std::strcmp(v, "right") ? Protection::HalfSlideR : Protection::Auto;
+        }
+        if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
+        if (!std::strcmp(argv[i], "--separation")) separation = true;
+        if (!std::strcmp(argv[i], "--running")) running = true;
+        if (!std::strcmp(argv[i], "--game") && i + 1 < argc) games = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--log")) game_log = true;
+        if (!std::strcmp(argv[i], "--trace") && i + 3 < argc) {
+            bool ai = false, el = false, rn = false;
+            for (int j = i + 4; j < argc; ++j) {
+                if (!std::strcmp(argv[j], "ai")) ai = true;
+                if (!std::strcmp(argv[j], "eleven")) el = true;
+                if (!std::strcmp(argv[j], "run")) rn = true;
+            }
+            return run_trace(std::atoi(argv[i + 1]), std::atoi(argv[i + 2]), std::strtoull(argv[i + 3], nullptr, 10), ai, el, rn);
+        }
         if (!std::strcmp(argv[i], "--reps") && i + 1 < argc) reps = std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--csv") && i + 1 < argc) csv_path = argv[++i];
         else if (!std::strcmp(argv[i], "--style") && i + 1 < argc) style = parse_style(argv[++i]);
     }
 
-    if (passing) return run_passing(reps);
+    if (games > 0) return run_games(games, game_log);
+    if (running) return run_running(reps);
+    if (separation) return run_separation(reps);
+    if (calibrate) return run_calibrate(reps, "sim/src/throw_value_table.inc");
+    if (passing || eleven) return run_passing(reps, eleven);
     if (tackling) return run_tackling(reps);
     if (sweep) {
         // One rating at a time: average tackle vs average edge, then raise a single attribute.
@@ -274,7 +850,7 @@ int main(int argc, char** argv)
         };
         const Attr attrs[] = {{"strength", &LinemanRatings::strength},   {"footwork", &LinemanRatings::footwork},
                               {"technique", &LinemanRatings::technique}, {"balance", &LinemanRatings::balance},
-                              {"awareness", &LinemanRatings::awareness}, {"speed", &LinemanRatings::speed},
+                              {"anticipation", &LinemanRatings::anticipation}, {"speed", &LinemanRatings::speed},
                               {"power moves", &LinemanRatings::power_moves},
                               {"finesse moves", &LinemanRatings::finesse_moves}};
         auto rate = [&](LinemanRatings b, LinemanRatings r) {

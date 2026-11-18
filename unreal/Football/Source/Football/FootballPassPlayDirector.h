@@ -37,11 +37,13 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	static constexpr int32 NumBodies = 13; // QB, 5 receivers, 7 defenders (sim ids 0..12)
+	static constexpr int32 MaxBodies = 22; // QB, 5 receivers, 7 defenders, then 5 OL + 4 DL in 11-on-11
+	int32 NumBodies = 13;
+	bool bEleven = false;
 
 	struct FSnapshot
 	{
-		FFootballBodyPose Body[NumBodies];
+		FFootballBodyPose Body[MaxBodies];
 		FVector Ball = FVector::ZeroVector;
 		FVector BallVelocity = FVector::ZeroVector;
 		fsim::BallState BallState = fsim::BallState::Held;

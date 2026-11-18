@@ -1,0 +1,216 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "footballsim/passplay.h"
+#include "footballsim/rng.h"
+
+namespace fsim {
+
+// Every rule the game uses is data (HANDOFF decision 22). Defaults follow the pro rules.
+struct Rules {
+    int quarters = 4;
+    Scalar quarter_seconds = 900;
+    Scalar overtime_seconds = 600;          // one period; both teams get a possession
+    Scalar play_clock = 40;
+    Scalar two_minute_warning = 120;        // clock stops at this time left in the 2nd and 4th (0 = none)
+    Scalar oob_stops_clock_q2 = 120;        // out of bounds stops the clock inside this much of the 2nd...
+    Scalar oob_stops_clock_q4 = 300;        // ...and of the 4th; otherwise it restarts on the spot
+    int timeouts_per_half = 3;
+    int first_down_yards = 10;
+    // Kickoffs (2025+ dynamic kickoff, docs/research/football-philosophy/07-special-teams.md):
+    // touchback to the 35 about 20%, returned about 74% (start about the 29, a fat tail: 4% go 40+
+    // yards, 0.4% all the way), short or out of bounds 2.5% (ball at the 40), a lost muff 0.8%.
+    int kickoff_touchback = 35;
+    Scalar kickoff_touchback_rate = Scalar(0.20);
+    Scalar kickoff_return_start = 29;       // average start after a return
+    Scalar kickoff_return_spread = 7;       // its standard deviation
+    Scalar kickoff_long_return = Scalar(0.04);
+    Scalar kickoff_return_td = Scalar(0.004);
+    Scalar kickoff_short_rate = Scalar(0.025);
+    int kickoff_short_start = 40;
+    Scalar kickoff_muff_lost = Scalar(0.008);
+    Scalar onside_recovery = Scalar(0.07);  // declared onside kick recovered by the kicking team
+    int punt_touchback = 20;
+    int safety_free_kick_start = 35;
+    int touchdown_points = 6;
+    int extra_point_points = 1;
+    Scalar extra_point_make = Scalar(0.95);
+    int two_point_points = 2;
+    Scalar two_point_from = 2;              // yards from the goal line
+    int field_goal_points = 3;
+    int safety_points = 2;
+    // Field goal make rate by kick distance (yards): piecewise linear between these points.
+    std::array<Scalar, 6> fg_distance{20, 30, 40, 50, 55, 63};
+    std::array<Scalar, 6> fg_make{Scalar(0.99), Scalar(0.955), Scalar(0.86), Scalar(0.745), Scalar(0.69), Scalar(0.4)}; // 40-49 ~78%, 50+ ~72%
+    Scalar punt_gross = Scalar(47.5);       // yards, average (net comes out about 41-42)
+    Scalar punt_gross_spread = 5;           // standard deviation
+    Scalar punt_fair_catch = Scalar(0.27);  // of punts that land in the field of play
+    Scalar punt_downed = Scalar(0.18);      // downed or out of bounds
+    Scalar punt_return_avg = Scalar(9.5);
+    Scalar punt_return_spread = 6;
+    Scalar punt_return_td = Scalar(0.005);
+    Scalar punt_blocked = Scalar(0.004);
+    // Time between snaps while the clock runs (s): normal pace, hurry-up, and burning clock.
+    Scalar huddle_runoff = 38;
+    Scalar hurry_runoff = 14;
+    Scalar milk_runoff = 39;
+    // Penalties (docs/rulebook.md section 21). Yardage by the NFL rulebook; how often by the
+    // players' discipline (foul_proneness: 1 at 75). Defaults tuned to NFL 2024 accepted counts.
+    bool penalties = true;
+    int false_start_yards = 5;
+    int offside_yards = 5;                  // offside, encroachment, neutral zone infraction
+    int holding_yards = 10;                 // offensive holding, from the previous spot
+    int defensive_holding_yards = 5;        // defensive holding and illegal contact: + automatic first down
+    int opi_yards = 10;                     // offensive pass interference, from the previous spot
+    Scalar false_start_rate = Scalar(0.019); // per snap, at the line's average proneness 1
+    Scalar false_start_away = Scalar(1.15);  // crowd noise: the visitors' line (home x 0.85)
+    Scalar offside_rate = Scalar(0.0062);    // per snap, at the defensive line's average proneness 1
+    Scalar hard_count = Scalar(2.5);         // 3rd or 4th and 1-2: the hard count draws the defence offside
+    Scalar personnel_11 = Scalar(0.8);      // share of snaps with an in-line tight end (else four wide)
+    Scalar personnel_11_long = Scalar(0.5); // ... on 3rd and 4th and 7+
+    FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
+};
+
+// The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
+// call sheet. 50 is a league-average coordinator on every dial.
+struct Coordinator {
+    int aggression = 50; // blitz rate: Cover 0, fire zones, Cover 1 robber blitz
+    int man_lean = 50;   // man calls (Cover 1, 2-Man, Cover 0) against zone
+    int disguise = 30;   // % of single-high calls shown as two-high before the snap
+    int bracket = 50;    // how readily he doubles the offense's best receiver in man
+};
+
+// The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
+// aggression shifts preferences (4th downs, 2-point tries, pass rate), game management shifts
+// accuracy (how often a late-game or 4th-down decision is a typical coaching error). 50 = league average.
+struct HeadCoach {
+    int aggression = 50;
+    int game_management = 50;
+};
+
+struct Team {
+    std::string name = "Team";
+    HeadCoach hc;
+    Coordinator dc;
+    QbRatings qb;
+    std::array<SkillRatings, 5> receivers{};
+    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight end as a blocker (11 personnel: receiver 1 or 2)
+    std::array<SkillRatings, 7> defenders{};
+    std::array<LinemanRatings, 5> line{LinemanRatings::tackle(75), LinemanRatings::overall(75, 142), LinemanRatings::overall(75, 138),
+                                       LinemanRatings::overall(75, 142), LinemanRatings::tackle(75)};
+    std::array<LinemanRatings, 4> rush{LinemanRatings::edge_rusher(75), LinemanRatings::overall(75, 135),
+                                       LinemanRatings::overall(75, 135), LinemanRatings::edge_rusher(75)};
+};
+
+struct GameSetup {
+    Rules rules;
+    std::array<Team, 2> teams;   // 0 = home, 1 = away
+    std::uint64_t seed = 1;
+};
+
+struct TeamStats {
+    int points = 0, plays = 0;
+    int pass_att = 0, completions = 0, pass_yards = 0, interceptions = 0, sacks = 0, sack_yards = 0;
+    int rush_att = 0, rush_yards = 0;
+    int first_downs = 0, third_att = 0, third_conv = 0, fourth_att = 0, fourth_conv = 0;
+    int punts = 0, fg_att = 0, fg_made = 0, fumbles_lost = 0, touchdowns = 0, drives = 0;
+    // Situational detail (tuning): 4th downs faced and gone for (all; 4th-and-1; 4th-and-1 in the
+    // opponent's half), 2-point tries, kick and punt results, 3rd downs by distance (1-2, 3-6, 7-10, 11+).
+    int fourth_faced = 0, fourth_go = 0, fourth1_faced = 0, fourth1_go = 0, fourth1_opp_faced = 0, fourth1_opp_go = 0;
+    int two_pt_att = 0, two_pt_made = 0, onside_att = 0, onside_rec = 0;
+    int kick_returns = 0, kick_return_start_sum = 0, punt_net_sum = 0;
+    std::array<int, 4> third_by_dist_att{}, third_by_dist_conv{};
+    // Penalties against this team (accepted), by type (Foul), their yards, and first downs the
+    // offense got from the other side's penalties (they count in first_downs too).
+    int penalties = 0, penalty_yards = 0, declined = 0, penalty_first_downs = 0;
+    std::array<int, kFoulCount> fouls{};
+    Scalar possession_time = 0;
+};
+
+// Where the game stands before a snap.
+struct GameState {
+    int quarter = 1;              // 5 = overtime
+    Scalar clock = 900;           // seconds left in the quarter
+    int offense = 0;              // team index with the ball
+    int down = 1, distance = 10;
+    int yardline = 25;            // yards from the offense's own goal line (1..99)
+    std::array<int, 2> score{};
+    std::array<int, 2> timeouts{};
+    bool clock_running = false;
+    bool warned = false;          // two-minute warning given this half
+    bool over = false;
+};
+
+// One snap, as the play-by-play shows it.
+struct PlayLog {
+    int quarter;
+    Scalar clock;
+    int offense, down, distance, yardline;
+    std::string text;
+};
+
+// A whole game, AI against AI (or driven one snap at a time by a front end: setup_for_next()
+// gives the play to simulate, apply() feeds the result back). Deterministic from the seed.
+class Game {
+public:
+    explicit Game(const GameSetup& setup);
+
+    bool over() const { return state_.over; }
+    const GameState& state() const { return state_; }
+    const std::array<TeamStats, 2>& stats() const { return stats_; }
+    const std::vector<PlayLog>& log() const { return log_; }
+    const Rules& rules() const { return setup_.rules; }
+
+    // The next scrimmage play: calls made by both play callers, ratings, field position.
+    PassSetup setup_for_next();
+    // A front end's own offensive call (a human picking the play): replaces the play, run and the
+    // QB's eyes in the pending call from setup_for_next() and returns the updated setup. play is
+    // an index into playbook() (used when run < 0), run an index into run_book() or -1.
+    PassSetup call_offense(int play, int run, EyesStart eyes);
+    // Apply a finished play (from setup_for_next()). Handles fourth downs, kicks, scores, the
+    // clock, quarters and the end of the game. setup_for_next() may resolve kicks itself first.
+    void apply(const PassReport& report);
+    // Play the next snap AI vs AI.
+    void play_next();
+    // Play to the end.
+    void play_all();
+
+    std::uint64_t hash() const;
+
+private:
+    bool fourth_down_kick();        // decided to punt or kick: resolved here
+    bool presnap_foul();            // a false start or offside before the snap: enforced here
+    bool live_foul(const PassReport& rep, Scalar elapsed); // a flag on the play: true if accepted (enforced)
+    void enforce_offense(int team, Foul f, int yards);           // yards back from the previous spot, replay the down
+    void enforce_defense(int team, Foul f, int to_yardline, bool first_down); // ball to the yard line, maybe a first down
+    bool coach_errs(int team);      // a game-management error on this decision
+    Scalar aggression(int team) const { return (Scalar(setup_.teams[std::size_t(team)].hc.aggression) - 50) / 50; }
+    void try_after_touchdown();
+    void punt();
+    void kickoff(int receiving);
+    void turnover(int new_offense, int new_yardline);
+    void score_touchdown();
+    void end_play(Scalar elapsed, bool stop_clock);
+    void advance_quarter();
+    void note(const std::string& s);
+    Scalar u01() { return rng_.next_unit(); }
+    // Roughly normal, mean 0, sd 1 (sum of four uniforms: deterministic and cheap).
+    Scalar gaussian() { return (u01() + u01() + u01() + u01() - 2) * Scalar(1.7320508); }
+
+    GameSetup setup_;
+    GameState state_;
+    std::array<TeamStats, 2> stats_{};
+    std::vector<PlayLog> log_;
+    Pcg32 rng_;
+    PassSetup pending_;
+    bool pending_valid_ = false;
+    int first_half_receiver_ = 0;
+    std::array<bool, 2> ot_possessed_{};
+    int play_count_ = 0;
+};
+
+} // namespace fsim

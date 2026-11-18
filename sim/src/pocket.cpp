@@ -1,0 +1,179 @@
+// The QB in the pocket (docs/research/football-philosophy/12-deep-qb-reads.md 7.1-7.3): step up,
+// escape, scramble, throw it away, slip a sack. Read engine only (the classic QB keeps his slide).
+//
+// Ratings: until the QB's split ratings exist (12 9), pocket presence, throw on the run, break sack
+// and the tendencies (scramble, throw away) use decisions or league-average 0.5 as noted.
+
+#include "footballsim/passplay.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace fsim {
+
+namespace {
+
+Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
+
+Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
+{
+    const Vec2 d = to - from;
+    const Scalar dist = length(d);
+    if (dist < Scalar(0.05)) return {};
+    return d / dist * min(Scalar(1), dist / slow_radius);
+}
+
+constexpr Scalar kTendScramble = Scalar(0.5); // tendencies at league average until they're ratings
+constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
+constexpr Scalar kBreakSack = Scalar(0.5);
+
+} // namespace
+
+// Movement after the drop: escape (a rusher closing, an open lane), else step up (the edge
+// closing behind him, nothing in front), else the slide. Then the scramble check.
+Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
+{
+    if (!setup_.full_line) return move;
+    const Body& q = w_.body(qb_);
+    const Scalar t = w_.time();
+    const int tick = static_cast<int>(w_.tick());
+    const Scalar r = unit(setup_.qb.decisions);
+    const std::vector<BodyId> rushers = rush_bodies();
+
+    // Escape (12 7.1): a rusher within 2 yd closing faster than 2 m/s, and a 60-degree lane (lateral
+    // or forward, away from him first) with no rusher within 3 yd.
+    if (!escape_ && t > Scalar(0.6)) {
+        int threat = -1;
+        for (std::size_t k = 0; k < rushers.size(); ++k) {
+            const Body& b = w_.body(rushers[k]);
+            if (b.is_down() || held_by_blocker(rushers[k])) continue;
+            const Vec2 to_q = q.pos - b.pos;
+            const Scalar d = length(to_q);
+            if (d < yards(2) && dot(b.vel - q.vel, normalized_or(to_q, {-1, 0})) > 2) threat = static_cast<int>(k);
+        }
+        if (threat >= 0) {
+            const Scalar away = w_.body(rushers[std::size_t(threat)]).pos.y >= q.pos.y ? Scalar(-1) : Scalar(1);
+            const Vec2 lanes[5] = {{0, away}, {Scalar(0.7), Scalar(0.7) * away}, {1, 0}, {Scalar(0.7), -Scalar(0.7) * away}, {0, -away}};
+            for (const Vec2& lane : lanes) {
+                bool open = true;
+                for (BodyId id : rushers) {
+                    const Vec2 rel = w_.body(id).pos - q.pos;
+                    const Scalar d = length(rel);
+                    if (d < yards(3) && dot(normalized_or(rel, lane), lane) > Scalar(0.866)) open = false;
+                }
+                if (open) {
+                    escape_ = true;
+                    escape_dir_ = lane;
+                    report_.escaped = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Scramble (12 7.2): checked every 0.1 s once his reads are done (or he's escaped past his
+    // first step, or it's man with nobody underneath within 7 yd of the middle) - if the point 5 yd
+    // ahead along his lane has nobody within 3 yd (T: the research's 5 almost never opened), he
+    // goes with chance
+    // (0.10 + 0.30 x scramble tendency) x (0.5 + speed).
+    if (!scramble_ && tick % 6 == 0 && t > set) {
+        bool man_bonus = false;
+        if (man_read_) {
+            man_bonus = true;
+            for (int i = 0; i < 7; ++i) {
+                const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
+                if (p.x > yards(1) && p.x < yards(10) && abs(p.y) < yards(7)) man_bonus = false;
+            }
+        }
+        if (steps_done || escape_ || man_bonus) { // T: the research waits for his first step to pass after an escape
+            const Vec2 dir = escape_ ? normalized_or(escape_dir_ + Vec2{1, 0}, {1, 0}) : Vec2{1, 0};
+            const Vec2 spot = q.pos + dir * yards(5);
+            bool open = true;
+            for (const Body& b : w_.bodies())
+                if (b.side == Side::Defense && !b.is_down() && length(b.pos - spot) < yards(3)) open = false; // T: research 5 yd
+            if (open && rng01() < (Scalar(0.10) + Scalar(0.30) * kTendScramble) * (Scalar(0.5) + kSpeedFactor)) {
+                scramble_ = true;
+                scramble_dir_ = dir;
+            }
+        }
+    }
+    if (scramble_) {
+        // Downhill through his lane; past half a yard beyond the line he's a ball carrier.
+        return Input::from_stick(normalized_or(scramble_dir_ + Vec2{Scalar(0.6), 0}, {1, 0}), kButtonSprint);
+    }
+    if (escape_) {
+        // Out of the pocket at a sprint, staying behind the line (he keeps reading on the move).
+        Vec2 to = q.pos + escape_dir_ * yards(3);
+        to.x = min(to.x, -yards(1.5));
+        to.y = clamp(to.y, -yards(18), yards(18));
+        return Input::from_stick(steer_to(q.pos, to, Scalar(0.5)), kButtonSprint);
+    }
+
+    // Step up (12 7.1): an end outside the tackle level with or behind him, nobody within 2 yd in
+    // front: a yard and a half up at 60% speed, 0.25 - 0.15 x pocket presence s after he sees it.
+    bool edge_behind = false, front_clear = true;
+    for (int k : {0, 3}) {
+        if (k == drop_de_) continue;
+        const Body& b = w_.body(dl_[std::size_t(k)]);
+        if (abs(b.pos.y) > Scalar(2.8) && b.pos.x <= q.pos.x + yards(1)) edge_behind = true;
+    }
+    for (BodyId id : rushers) {
+        const Vec2 rel = w_.body(id).pos - q.pos;
+        if (rel.x > 0 && length(rel) < yards(2)) front_clear = false;
+    }
+    if (edge_behind && front_clear && t > Scalar(0.6)) {
+        if (step_up_tick_ < 0) step_up_tick_ = tick + static_cast<int>(std::lround((Scalar(0.25) - Scalar(0.15) * r) * kTicksPerSecond));
+        if (tick >= step_up_tick_) {
+            const Vec2 to{min(q.pos.x + yards(1.5), -yards(4)), q.pos.y};
+            return Input::from_stick(steer_to(q.pos, to, Scalar(0.5)) * Scalar(0.6));
+        }
+    } else {
+        step_up_tick_ = -1;
+    }
+    return move;
+}
+
+// Throw it away (12 7.3): every 0.1 s with chance 0.06 + 0.3 x throw-away tendency x decisions, to the
+// sideline past the receiver nearest it. Logged as intentional grounding when nobody is within 10
+// yd of the spot and he's inside the tackle box (no penalty yet).
+bool PassPlay::maybe_throw_away()
+{
+    const Scalar r = unit(setup_.qb.decisions);
+    // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
+    // few hundredths and sacks fell to 4.5%.)
+    if (w_.tick() % 6 != 0 || rng01() >= Scalar(0.06) + Scalar(0.3) * Scalar(0.5) * r) return false;
+    int wide = 0;
+    for (int i = 0; i < 5; ++i)
+        if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;
+    const Vec2 spot{yards(4), (w_.body(receivers_[std::size_t(wide)]).pos.y >= 0 ? 1 : -1) * Scalar(27.4)};
+    bool near = false;
+    for (BodyId id : receivers_)
+        if (length(w_.body(id).pos - spot) < yards(10)) near = true;
+    if (!near && abs(w_.body(qb_).pos.y) < Scalar(2.8) && !escape_) report_.grounding = true;
+    throw_to(wide, ThrowType::Bullet, true);
+    return true;
+}
+
+// At arm's reach (12 7.3): one roll per rusher to slip him, 0.05 + 0.20 x break sack; then he's
+// free of that rusher for 0.5 s and escapes.
+bool PassPlay::slips_sack(BodyId rusher)
+{
+    if (setup_.classic_qb) return false;
+    const int tick = static_cast<int>(w_.tick());
+    if (rusher == slipped_ && tick < slipped_until_) return true;
+    if (sack_rolled_[rusher]) return false;
+    sack_rolled_[rusher] = true;
+    if (rng01() >= Scalar(0.05) + Scalar(0.20) * kBreakSack) return false;
+    slipped_ = rusher;
+    slipped_until_ = tick + 30;
+    report_.sack_avoided = true;
+    if (!escape_) {
+        const Vec2 rel = w_.body(qb_).pos - w_.body(rusher).pos;
+        escape_ = true;
+        escape_dir_ = normalized_or(Vec2{Scalar(0.3), rel.y}, {0, 1});
+        report_.escaped = true;
+    }
+    return true;
+}
+
+} // namespace fsim

@@ -46,3 +46,16 @@ comp-pick signing deadline. RFA figures differ slightly between NFL pages (NFL O
 - https://overthecap.com/explaining-the-post-june-1-designation
 - https://www.denverbroncos.com/news/broncos-lb-red-murdock-signs-rookie-contract
 - https://bleacherreport.com/articles/25422713-fernando-mendoza-raiders-agree-57m-rookie-contract-no-1-overall-pick-2026-nfl-draft
+
+## Build check (2026-11-17)
+Checked the Topics 3–6 build's data against this file and the 2026 rulebook:
+- **Fouls:** disconcerting acts / signals = 15 yards (12-3-1(i); previous spot if the ball was live, succeeding
+  spot if dead; defensive foul = automatic first down) and the kickoff set-up formation foul = 5 yards
+  (6-1-3 penalty) — both of the build's guesses are correct.
+- **Comp picks:** matches (expired UFAs only, signed by an early-May deadline, APY rank + snaps + honours → rounds
+  3–7, gains cancel losses, max 4 a team, 32 a year topped up at the end of round 7, tradable; staff-hire picks
+  two 3rds outside the 32). The 2026 total of 33 = 32 formula picks + 1 staff-hire pick, consistent with the top-up.
+- **Proven performance escalator:** matches (rounds 2–7; level 1 = original-round tender, level 2 = that +
+  $250K, level 3 = 2nd-round tender after a Pro Bowl). The level-2 snap threshold is still ambiguous between
+  sources; the build's data value stands.
+No changes needed.

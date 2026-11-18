@@ -7,6 +7,8 @@
 
 #include "footballsim/world.h"
 
+#include "footballsim/passplay.h"
+
 namespace dv {
 
 // A self-contained situation for the debug view. It owns a World, runs AI for every body the
@@ -30,6 +32,8 @@ public:
 
     // Fixed points to draw (QB spot, targets).
     virtual std::vector<fsim::Vec2> markers() const { return {}; }
+    // What the markers are ("QB" spot, "ball" landing spot, the QB's "eyes").
+    virtual const char* marker_text() const { return "QB"; }
     // Text tags next to bodies (receiver button icons). rgb = 0xRRGGBB.
     struct Label {
         fsim::BodyId body;
@@ -50,5 +54,10 @@ public:
 };
 
 std::vector<std::unique_ptr<Scenario>> make_scenarios();
+
+// Play every pass rep against this coverage call (--coverage N), or -1 to cycle through them.
+inline int g_force_coverage = -1;
+// Where the human QB starts his eyes on the next snap (Q / left stick click cycles it).
+inline fsim::EyesStart g_eyes = fsim::EyesStart::Middle;
 
 } // namespace dv

@@ -77,7 +77,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--scop
 |---|---|---|
 | 35 | Trades | Players and picks, **future picks up to 3 drafts out** (pro rule; changed from 5 in the pro rules review, 2026-11-16). AI valuation = talent × need × fit × age / contract × rebuild-or-contend, plus your public designations (#4). Cornerstones rarely moved. AI offers, deadline, lopsided deals rejected |
 | 36 | Counteroffers, untouchables | Keep ("what would make this work?") |
-| 37 | ~~Trade hub / rumour mill~~ → **Head pro scout report** | **Replaced:** your head pro scout reports back on the lay of the land — who's available, who's shopping, what's rumoured — and gives **recommendations and potential targets**. Quality follows his ratings and biases |
+| 37 | ~~Trade hub / rumour mill~~ → **Head pro scout report** | **Replaced:** your head pro scout reports back on the lay of the land — who's available, who's shopping, what's rumoured — and gives **recommendations and potential targets**. Quality follows his ratings and biases. _Rob 2026-11-18: written by the **director of player personnel**, who covers both the college board and the pro report (Topic 9, 5g)_ |
 | 38 | One trade AI | Keep: one good default, no "smarter" toggle |
 
 ### G. AI general managers
@@ -159,7 +159,8 @@ current pro CBA (2020). **Figures verified 2026-11-16** — see [contract-figure
 | B10 | Holdout fines | Low priority — pro style (daily camp / minicamp fines, bonus forfeiture), as rules data |
 | B9 | AI GM philosophies | **Seven sliding scales:** win now ↔ rebuild · analytics ↔ old school · loyal ↔ ruthless · aggressive ↔ cautious · **builds through the draft ↔ trades picks away** · **spends in free agency ↔ stays thrifty** · positional values (**Rob, 2026-11-17: a GM's traits shift the draft value per position group by a
 small amount, e.g. a run-first GM rates RBs 0 or −1 instead of −2; the shifts are data and tuned with
-example players**). Labels emerge (Gambler, Moneyball, Old guard, Patient builder); Topic 2 personality and ratings on top |
+example players**; plus a smaller **per-role shift** so e.g. slot receivers and nickel corners are worth
+less than boundary ones — see `handoffs/topics-1-2-review-decisions.md`). Labels emerge (Gambler, Moneyball, Old guard, Patient builder); Topic 2 personality and ratings on top |
 
 ### Version-1 scope (agreed 2026-11-16)
 | System | v1 | Later | Stage |
