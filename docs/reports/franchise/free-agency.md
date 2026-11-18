@@ -4,7 +4,7 @@ _Football League of America · configuration `default-32` · seed 2027 · 10 lea
 
 _Topic 3 E, R5, B6 (MG21). In the negotiating window teams may agree terms with pending free agents (verbal, can fall through). From the new league year every free agent reviews his offers each day: an offer's pull is its APY against what he asks that team for (his preferences, the team's reputation); he signs once the best pull clears the day's bar, which falls as the market cools. Restricted free agents are tendered; other teams may sign them to offer sheets, matched within 5 days or answered with the tender's draft pick._
 
-## 2028 — 243 signings
+## 2028 — 253 signings
 
 | Day | Signings |
 |---|---|
@@ -13,641 +13,648 @@ _Topic 3 E, R5, B6 (MG21). In the negotiating window teams may agree terms with 
 | day 2 | 12 |
 | day 3 | 19 |
 | day 4 | 15 |
-| day 5 | 14 |
-| day 6 | 19 |
-| day 7 | 18 |
+| day 5 | 12 |
+| day 6 | 20 |
+| day 7 | 24 |
 | day 8 | 23 |
-| day 9 | 18 |
-| day 10 | 22 |
+| day 9 | 21 |
+| day 10 | 20 |
 | day 11 | 14 |
 | day 12 | 11 |
-| day 13 | 9 |
-| day 14 | 3 |
-| day 15 | 2 |
-| day 16 | 2 |
-| day 19 | 3 |
+| day 13 | 13 |
+| day 14 | 5 |
+| day 15 | 3 |
+| day 16 | 5 |
+| day 17 | 1 |
+| day 18 | 1 |
+| day 19 | 1 |
 | day 20 | 1 |
-| day 21 | 2 |
-| day 22 | 1 |
-| day 23 | 4 |
-| day 26 | 1 |
-| day 28 | 2 |
-| day 29 | 1 |
-| day 31 | 2 |
-| day 34 | 1 |
+| day 23 | 1 |
+| day 28 | 1 |
+| day 29 | 4 |
+| day 30 | 2 |
 
 | Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Forrest Winfield | QB | 38 | 90 | LA | DET | 0 | $42.3M | 3 | verbal agreement | NY, MAD |
-| P01312 |  |  |  | MEX | MAD | 2 | $33.4M | 3 | free agency | MIA |
-| P01067 |  |  |  | DEN | MAD | 3 | $25.0M | 2 | free agency | — |
-| P00581 |  |  |  | LA | SEA | 0 | $23.1M | 3 | free agency | HOU |
-| P01064 |  |  |  | PIT | NO | 3 | $21.8M | 3 | free agency | LON |
-| P01319 |  |  |  | NSH | NSH | 2 | $21.6M | 3 | free agency | MUN, MAD |
-| P00719 |  |  |  | CIN | CIN | 0 | $20.3M | 4 | verbal agreement | LA, CHI, VAN, MEX, HOU |
-| P02097 |  |  |  | NO | SEA | 5 | $19.9M | 1 | free agency | LON |
-| P01688 |  |  |  | BOS | BAY | 4 | $19.2M | 2 | free agency | — |
-| P00284 |  |  |  | MUN | MUN | 3 | $19.2M | 2 | free agency | — |
-| P02099 |  |  |  | LA | KC | 2 | $18.4M | 3 | free agency | LON |
-| P02165 |  |  |  | VAN | PHI | 7 | $18.3M | 1 | free agency | HOU |
-| P00991 |  |  |  | PAR | STL | 5 | $15.4M | 2 | free agency | MIA, DAL |
-| P01551 |  |  |  | BOS | NO | 4 | $15.3M | 3 | free agency | BAY |
+| P00553 |  |  |  | DAL | DET | 0 | $42.3M | 3 | verbal agreement | NY, MAD |
+| P01312 |  |  |  | CIN | MAD | 2 | $33.4M | 3 | free agency | MIA |
+| P01067 |  |  |  | NSH | MAD | 3 | $25.0M | 2 | free agency | — |
+| P01795 |  |  |  | LON | LON | 16 | $24.6M | 1 | free agency | — |
+| P00284 |  |  |  | DEN | STL | 5 | $22.5M | 2 | free agency | LON, MUN, HOU, MAD, TOR, SEA |
+| P00719 |  |  |  | TOR | CHI | 0 | $21.7M | 4 | verbal agreement | LA, VAN, MEX, HOU, CIN |
+| P00581 |  |  |  | BAY | HOU | 0 | $21.6M | 4 | verbal agreement | — |
+| P01319 |  |  |  | PHI | NSH | 2 | $21.0M | 3 | free agency | — |
+| P01064 |  |  |  | TOR | KC | 2 | $20.6M | 3 | free agency | LON |
+| P02097 |  |  |  | SEA | SEA | 6 | $19.9M | 1 | free agency | PAR, LON, PHI, MEX, NY |
+| P01688 |  |  |  | BOS | BAY | 5 | $19.2M | 2 | free agency | — |
+| P02099 |  |  |  | PAR | SEA | 0 | $18.0M | 3 | free agency | — |
+| P02165 |  |  |  | DET | DET | 7 | $17.3M | 1 | free agency | PHI |
+| P02105 |  |  |  | NO | NO | 4 | $15.3M | 3 | free agency | BAY |
+| P01551 |  |  |  | DEN | NO | 4 | $15.3M | 3 | free agency | BAY |
 | P01344 |  |  |  | CIN | DET | 8 | $15.0M | 2 | free agency | — |
-| P01604 |  |  |  | TOR | STL | 7 | $14.2M | 1 | free agency | TOR |
-| P01554 |  |  |  | BAY | BOS | 1 | $14.1M | 2 | free agency | — |
-| P01182 |  |  |  | TOR | BAL | 7 | $13.7M | 1 | free agency | LA, MUN, DET |
-| P00164 |  |  |  | NY | NY | 7 | $13.7M | 1 | free agency | HOU, MEX |
-| P00656 |  |  |  | CIN | CIN | 6 | $13.7M | 3 | free agency | MAD, DAL |
-| P02112 |  |  |  | BAY | BAY | 3 | $13.3M | 3 | free agency | LON |
-| P01328 |  |  |  | HOU | NO | 3 | $13.1M | 3 | free agency | — |
-| P02028 |  |  |  | NO | DEN | 10 | $12.7M | 1 | free agency | HOU |
-| P00354 |  |  |  | NSH | BAL | 6 | $12.7M | 2 | free agency | LA |
-| P01279 |  |  |  | NY | BOS | 1 | $12.3M | 3 | free agency | MAD |
+| P00991 |  |  |  | DET | DC | 3 | $14.7M | 2 | free agency | — |
+| P01554 |  |  |  | MUN | BOS | 1 | $14.1M | 2 | free agency | MUN |
+| P01182 |  |  |  | TOR | BAL | 7 | $13.7M | 1 | free agency | HOU, MUN |
+| P00656 |  |  |  | CIN | CIN | 6 | $13.7M | 3 | free agency | MAD |
+| P02028 |  |  |  | NO | PAR | 13 | $13.5M | 1 | free agency | LON, MEX, LA, MUN |
+| P00164 |  |  |  | MEX | MEX | 7 | $13.4M | 1 | free agency | — |
+| P02112 |  |  |  | BAY | BAY | 3 | $13.3M | 3 | free agency | LON, DC |
+| P00992 |  |  |  | NO | NO | 5 | $13.3M | 3 | free agency | LON |
+| P01328 |  |  |  | NO | NO | 3 | $13.1M | 3 | free agency | — |
 
-## 2029 — 250 signings
+## 2029 — 267 signings
 
 | Day | Signings |
 |---|---|
-| day 0 | 12 |
-| day 1 | 7 |
-| day 2 | 8 |
-| day 3 | 8 |
-| day 4 | 11 |
-| day 5 | 12 |
-| day 6 | 9 |
-| day 7 | 12 |
-| day 8 | 14 |
-| day 9 | 13 |
-| day 10 | 14 |
+| day 0 | 13 |
+| day 1 | 8 |
+| day 2 | 10 |
+| day 3 | 11 |
+| day 4 | 14 |
+| day 5 | 15 |
+| day 6 | 12 |
+| day 7 | 13 |
+| day 8 | 11 |
+| day 9 | 16 |
+| day 10 | 13 |
 | day 11 | 20 |
-| day 12 | 16 |
-| day 13 | 15 |
-| day 14 | 11 |
-| day 15 | 9 |
-| day 16 | 9 |
-| day 17 | 13 |
-| day 18 | 7 |
+| day 12 | 15 |
+| day 13 | 17 |
+| day 14 | 10 |
+| day 15 | 13 |
+| day 16 | 13 |
+| day 17 | 10 |
+| day 18 | 3 |
 | day 19 | 2 |
-| day 20 | 4 |
+| day 20 | 6 |
 | day 21 | 2 |
-| day 22 | 3 |
-| day 23 | 5 |
+| day 22 | 4 |
+| day 23 | 6 |
 | day 24 | 2 |
-| day 25 | 1 |
-| day 26 | 2 |
-| day 27 | 2 |
-| day 28 | 2 |
+| day 25 | 2 |
+| day 27 | 1 |
 | day 29 | 1 |
-| day 31 | 1 |
 | day 32 | 1 |
+| day 34 | 2 |
+| day 39 | 1 |
+
+| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P01381 |  |  |  | CIN | BAL | 6 | $44.4M | 1 | free agency | — |
+| P02140 |  |  |  | NSH | NY | 11 | $42.6M | 1 | free agency | — |
+| P01616 |  |  |  | DC | LA | 2 | $35.4M | 2 | free agency | BAY, PHI, KC |
+| P00760 |  |  |  | MAD | MAD | 0 | $34.1M | 2 | verbal agreement | — |
+| P00898 |  |  |  | ATL | MAD | 10 | $30.8M | 2 | free agency | — |
+| P00761 |  |  |  | VAN | MAD | 11 | $26.4M | 1 | free agency | — |
+| P01413 |  |  |  | ATL | SEA | 2 | $25.7M | 4 | free agency | BAY, KC |
+| Louis Benell | QB | 35 | 82 | BAL | SEA | 3 | $25.5M | 3 | free agency | — |
+| P00484 |  |  |  | BAY | NY | 34 | $24.4M | 1 | free agency | — |
+| P00233 |  |  |  | BAY | BAY | 0 | $23.3M | 4 | free agency | CLE, PHI |
+| P01036 |  |  |  | PHI | NY | 27 | $22.8M | 1 | free agency | — |
+| P01409 |  |  |  | CIN | CHI | 4 | $22.4M | 2 | free agency | PHI |
+| P01406 |  |  |  | LON | SEA | 0 | $21.9M | 4 | verbal agreement | CLE, LA |
+| P01339 |  |  |  | VAN | CIN | 9 | $20.6M | 1 | free agency | KC |
+| P02002 |  |  |  | CIN | NY | 20 | $20.4M | 1 | free agency | — |
+| P00968 |  |  |  | BAL | NY | 25 | $20.4M | 2 | free agency | — |
+| P01803 |  |  |  | NO | BAY | 1 | $19.9M | 3 | free agency | — |
+| P00899 |  |  |  | HOU | TOR | 17 | $19.8M | 3 | free agency | NY |
+| P01815 |  |  |  | NO | BAL | 5 | $19.4M | 2 | free agency | NSH |
+| P01560 |  |  |  | — | DC | 5 | $18.6M | 3 | free agency | DET |
+| P01898 |  |  |  | CAR | MAD | 5 | $18.6M | 3 | free agency | — |
+| P02082 |  |  |  | SEA | ATL | 9 | $18.1M | 2 | free agency | — |
+| P01964 |  |  |  | BOS | KC | 3 | $17.8M | 3 | free agency | — |
+| P01664 |  |  |  | CHI | CHI | 3 | $17.6M | 3 | free agency | — |
+| P02027 |  |  |  | BAY | CHI | 2 | $17.2M | 3 | free agency | PHI |
+
+## 2030 — 247 signings
+
+| Day | Signings |
+|---|---|
+| day 0 | 8 |
+| day 1 | 5 |
+| day 2 | 6 |
+| day 3 | 3 |
+| day 4 | 4 |
+| day 5 | 7 |
+| day 6 | 4 |
+| day 7 | 6 |
+| day 8 | 10 |
+| day 9 | 6 |
+| day 10 | 8 |
+| day 11 | 7 |
+| day 12 | 8 |
+| day 13 | 7 |
+| day 14 | 8 |
+| day 15 | 13 |
+| day 16 | 15 |
+| day 17 | 16 |
+| day 18 | 11 |
+| day 19 | 15 |
+| day 20 | 15 |
+| day 21 | 13 |
+| day 22 | 8 |
+| day 23 | 9 |
+| day 24 | 4 |
+| day 25 | 4 |
+| day 26 | 6 |
+| day 27 | 4 |
+| day 28 | 3 |
+| day 29 | 3 |
+| day 30 | 3 |
+| day 32 | 1 |
+| day 34 | 1 |
 | day 35 | 1 |
+| day 37 | 2 |
+| day 39 | 1 |
+| day 40+ | 2 |
+
+| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P00930 |  |  |  | MUN | CIN | 0 | $60.3M | 3 | verbal agreement | PAR, LON, HOU, DET, BAY, KC |
+| P00829 |  |  |  | SEA | PIT | 13 | $54.0M | 1 | free agency | NY, KC |
+| Kenante Blackmore | QB | 38 | 80 | DAL | CAR | 5 | $53.2M | 1 | free agency | — |
+| P01381 |  |  |  | CIN | NY | 16 | $48.9M | 1 | free agency | KC, PIT, LON |
+| Eddie Bramland | Two high | 33 | 64 | SEA | BAL | 2 | $38.1M | 4 | free agency | CLE, DET, DEN, PHI |
+| Laante Lamwin | RT | 33 | 95 | BAL | BAL | 0 | $38.0M | 4 | verbal agreement | SEA, CLE, PHI, PAR, LON, PIT, LA, BAY, NY, MUN, MIN, KC |
+| Semisi Silverell | QB | 34 | 78 | DEN | CAR | 9 | $37.8M | 3 | free agency | — |
+| P01615 |  |  |  | BAY | CAR | 7 | $33.7M | 1 | free agency | DAL |
+| P00309 |  |  |  | ATL | BAY | 12 | $32.1M | 3 | free agency | — |
+| P00378 |  |  |  | BOS | BAY | 9 | $32.0M | 3 | free agency | — |
+| Roderick Carrwin | RT | 35 | 77 | LON | BAL | 1 | $31.9M | 3 | free agency | PHI, LA, NY |
+| P00305 |  |  |  | DC | PHI | 2 | $31.6M | 3 | free agency | — |
+| P00761 |  |  |  | VAN | PIT | 17 | $30.9M | 1 | free agency | KC |
+| P00446 |  |  |  | PIT | MEX | 1 | $30.6M | 4 | free agency | — |
+| P01481 |  |  |  | HOU | HOU | 15 | $29.6M | 2 | free agency | MIA |
+| P01896 |  |  |  | PIT | PIT | 14 | $29.6M | 2 | free agency | — |
+| DeRon Presstone | Outside | 34 | 64 | MIA | CAR | 3 | $23.4M | 3 | free agency | DEN |
+| P00286 |  |  |  | DET | DEN | 7 | $22.9M | 4 | free agency | — |
+| P01243 |  |  |  | CLE | SEA | 19 | $22.6M | 1 | free agency | KC |
+| P01820 |  |  |  | NO | CAR | 6 | $22.4M | 3 | free agency | DAL |
+| P01475 |  |  |  | STL | NO | 5 | $22.2M | 3 | free agency | — |
+| P01822 |  |  |  | CLE | CLE | 15 | $22.1M | 1 | free agency | — |
+| P01137 |  |  |  | SEA | MIN | 13 | $21.3M | 3 | free agency | MIA |
+| P01892 |  |  |  | LA | CAR | 5 | $21.2M | 3 | free agency | DAL |
+| P00146 |  |  |  | KC | MIN | 0 | $21.1M | 5 | verbal agreement | — |
+
+## 2031 — 180 signings
+
+| Day | Signings |
+|---|---|
+| day 0 | 1 |
+| day 1 | 2 |
+| day 2 | 1 |
+| day 3 | 3 |
+| day 4 | 4 |
+| day 5 | 7 |
+| day 6 | 8 |
+| day 7 | 4 |
+| day 8 | 4 |
+| day 9 | 4 |
+| day 10 | 5 |
+| day 11 | 6 |
+| day 12 | 7 |
+| day 13 | 10 |
+| day 14 | 5 |
+| day 15 | 3 |
+| day 16 | 1 |
+| day 17 | 3 |
+| day 18 | 5 |
+| day 19 | 4 |
+| day 20 | 2 |
+| day 21 | 4 |
+| day 22 | 4 |
+| day 23 | 6 |
+| day 24 | 5 |
+| day 25 | 5 |
+| day 26 | 8 |
+| day 27 | 6 |
+| day 28 | 4 |
+| day 29 | 7 |
+| day 30 | 3 |
+| day 31 | 4 |
+| day 32 | 6 |
+| day 33 | 4 |
+| day 34 | 5 |
+| day 35 | 5 |
+| day 36 | 6 |
+| day 37 | 2 |
+| day 38 | 3 |
+| day 39 | 3 |
 | day 40+ | 1 |
 
 | Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
 |---|---|---|---|---|---|---|---|---|---|---|
-| P00622 |  |  |  | PAR | LV | 0 | $51.0M | 1 | verbal agreement | — |
-| P00760 |  |  |  | VAN | BAL | 5 | $47.1M | 1 | free agency | SEA |
-| P02140 |  |  |  | NSH | SEA | 7 | $40.8M | 1 | free agency | — |
-| P01616 |  |  |  | MUN | CIN | 3 | $34.1M | 1 | free agency | LON |
-| P00898 |  |  |  | CHI | SEA | 10 | $31.3M | 2 | free agency | LA, CAR |
-| P00761 |  |  |  | LV | CAR | 11 | $30.9M | 1 | free agency | LA |
-| P01413 |  |  |  | BAL | BAL | 2 | $25.6M | 3 | free agency | DET |
-| P00899 |  |  |  | MUN | CLE | 14 | $23.2M | 3 | free agency | NY, MUN |
-| P01409 |  |  |  | NSH | NSH | 4 | $22.9M | 2 | free agency | — |
-| P00233 |  |  |  | TOR | BAL | 3 | $22.4M | 4 | free agency | LON |
-| P00787 |  |  |  | DAL | BAL | 1 | $21.8M | 4 | free agency | — |
-| P01964 |  |  |  | LA | MAD | 6 | $19.7M | 3 | free agency | SEA, CIN |
-| P01339 |  |  |  | VAN | VAN | 10 | $19.3M | 1 | free agency | — |
-| P02002 |  |  |  | DET | DET | 16 | $18.3M | 1 | free agency | — |
-| P01815 |  |  |  | NO | PIT | 8 | $17.7M | 2 | free agency | — |
-| P01891 |  |  |  | LA | LON | 11 | $17.1M | 2 | free agency | VAN, ATL, PHI, HOU, BAY |
-| Lance Barkell | C | 33 | 85 | MIN | MIN | 3 | $17.0M | 4 | free agency | CLE |
-| P01735 |  |  |  | MUN | BAL | 4 | $17.0M | 1 | free agency | — |
-| P02027 |  |  |  | KC | MAD | 5 | $16.5M | 3 | free agency | LON |
-| P01407 |  |  |  | BAY | BAY | 11 | $16.1M | 1 | free agency | — |
-| Moritz Brandt | QB | 34 | 78 | NY | LV | 12 | $15.7M | 4 | free agency | NY, LA, CAR |
-| P00656 |  |  |  | CIN | PHI | 12 | $15.5M | 2 | free agency | — |
-| P00239 |  |  |  | BAY | BAY | 8 | $15.3M | 3 | free agency | — |
-| P01910 |  |  |  | MAD | BAL | 4 | $15.1M | 2 | free agency | — |
-| P02167 |  |  |  | VAN | HOU | 13 | $15.1M | 1 | free agency | — |
+| P00070 |  |  |  | KC | KC | 12 | $77.2M | 2 | free agency | — |
+| Kenante Blackmore | QB | 38 | 80 | DAL | BAL | 14 | $64.5M | 1 | free agency | KC |
+| Ryder Wenmont | QB | 36 | 83 | VAN | NY | 7 | $54.5M | 2 | free agency | KC |
+| P01826 |  |  |  | MEX | BAY | 22 | $49.8M | 2 | free agency | KC, NSH, CLE, DET, LON |
+| P00898 |  |  |  | ATL | LA | 29 | $42.8M | 1 | free agency | LON, PIT |
+| P00422 |  |  |  | PIT | PAR | 3 | $42.8M | 3 | free agency | LON, DET |
+| P01933 |  |  |  | NSH | LA | 28 | $42.2M | 1 | free agency | LON |
+| P01615 |  |  |  | BAY | BAY | 18 | $31.9M | 1 | free agency | CLE |
+| P01613 |  |  |  | ATL | VAN | 5 | $31.2M | 2 | free agency | CLE, PAR |
+| Jarick Yeager | LDE | 35 | 64 | MUN | PAR | 6 | $30.2M | 2 | free agency | — |
+| P00236 |  |  |  | TOR | PAR | 6 | $27.8M | 2 | free agency | CLE |
+| P01168 |  |  |  | CHI | KC | 10 | $27.4M | 4 | free agency | — |
+| P00791 |  |  |  | CLE | KC | 21 | $27.1M | 1 | free agency | — |
+| P02099 |  |  |  | PAR | CLE | 13 | $25.8M | 2 | free agency | — |
+| P02148 |  |  |  | NSH | MUN | 22 | $25.0M | 2 | free agency | — |
+| P01547 |  |  |  | MUN | NSH | 29 | $24.0M | 2 | free agency | CLE, MUN |
+| P00938 |  |  |  | ATL | PAR | 5 | $23.7M | 3 | free agency | — |
+| P01389 |  |  |  | DET | PAR | 11 | $23.1M | 3 | free agency | — |
+| P00847 |  |  |  | LON | PAR | 10 | $21.2M | 2 | free agency | — |
+| P00584 |  |  |  | DET | DET | 28 | $21.0M | 1 | free agency | — |
+| DaVon Pope | DT | 34 | 78 | PIT | HOU | 6 | $20.4M | 3 | free agency | CLE |
+| P01064 |  |  |  | TOR | MUN | 29 | $20.2M | 2 | free agency | — |
+| Carlos Cartdale | Inline | 33 | 85 | TOR | VAN | 6 | $20.2M | 3 | free agency | — |
+| P01540 |  |  |  | LON | KC | 15 | $20.0M | 1 | free agency | — |
+| P01685 |  |  |  | LA | MUN | 24 | $19.7M | 1 | free agency | — |
 
-## 2030 — 251 signings
+## 2032 — 159 signings
+
+| Day | Signings |
+|---|---|
+| day 0 | 2 |
+| day 1 | 2 |
+| day 2 | 5 |
+| day 3 | 4 |
+| day 4 | 6 |
+| day 5 | 4 |
+| day 6 | 4 |
+| day 7 | 3 |
+| day 8 | 2 |
+| day 9 | 4 |
+| day 10 | 3 |
+| day 11 | 5 |
+| day 12 | 8 |
+| day 13 | 4 |
+| day 14 | 1 |
+| day 15 | 6 |
+| day 16 | 3 |
+| day 17 | 2 |
+| day 18 | 2 |
+| day 19 | 4 |
+| day 20 | 4 |
+| day 21 | 4 |
+| day 22 | 4 |
+| day 23 | 4 |
+| day 24 | 5 |
+| day 25 | 5 |
+| day 26 | 1 |
+| day 27 | 3 |
+| day 28 | 3 |
+| day 29 | 3 |
+| day 30 | 4 |
+| day 31 | 4 |
+| day 32 | 7 |
+| day 33 | 5 |
+| day 34 | 4 |
+| day 35 | 5 |
+| day 36 | 9 |
+| day 37 | 3 |
+| day 38 | 4 |
+| day 39 | 2 |
+| day 40+ | 2 |
+
+| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Dequan Hollberg | QB | 36 | 88 | NY | NY | 16 | $76.6M | 1 | free agency | — |
+| Aaron Cranard | QB | 31 | 85 | LA | CLE | 20 | $54.4M | 4 | free agency | — |
+| Montrell Hamsley | DT | 34 | 87 | DET | MIN | 3 | $53.5M | 2 | free agency | — |
+| P00975 |  |  |  | PAR | BAY | 0 | $53.2M | 4 | verbal agreement | — |
+| Alfred Sandwin | QB | 36 | 83 | MUN | DAL | 37 | $50.9M | 1 | free agency | LON |
+| Louis Benell | QB | 35 | 82 | BAL | NSH | 25 | $48.9M | 2 | free agency | DAL |
+| Monroe Lamby | NT | 35 | 78 | NY | LV | 5 | $47.2M | 2 | free agency | — |
+| P00596 |  |  |  | MIA | MIN | 5 | $36.3M | 4 | free agency | — |
+| Keron Lockwick | Edge | 35 | 65 | NY | CIN | 10 | $36.3M | 2 | free agency | — |
+| Damari Knightton | DT | 29 | 90 | DET | BAY | 4 | $35.0M | 4 | free agency | MIN |
+| Álvaro Ibáñez | QB | 31 | 82 | CIN | LON | 31 | $33.6M | 4 | free agency | — |
+| Davante Midden | HB | 31 | 62 | MIN | MIN | 2 | $33.6M | 4 | free agency | DAL, LON |
+| Joseph Wardridge | Inline | 31 | 94 | KC | MIN | 5 | $31.4M | 4 | free agency | DET, CIN, TOR, BAY, MEX |
+| Tremari Gomez | DT | 32 | 83 | MEX | MEX | 6 | $30.9M | 3 | free agency | — |
+| Salvador Stonemont | C | 35 | 88 | CAR | TOR | 7 | $30.2M | 2 | free agency | LA |
+| Lefiti Woodlow | Slot | 31 | 81 | NSH | TOR | 11 | $28.2M | 4 | free agency | — |
+| DaMond Ferguson | Gadget | 33 | 75 | STL | CLE | 32 | $27.9M | 3 | free agency | — |
+| Tim Ramson | RT | 33 | 81 | KC | TOR | 5 | $26.5M | 3 | free agency | LA |
+| P00117 |  |  |  | NO | NO | 12 | $26.0M | 2 | free agency | KC |
+| P00639 |  |  |  | KC | TOR | 10 | $24.4M | 1 | free agency | LA |
+| Kerry Kingsell | Boundary | 31 | 76 | DET | DET | 27 | $23.5M | 4 | free agency | TOR, CLE, NSH |
+| Blake Harthurst | QB | 31 | 77 | DAL | DAL | 29 | $23.0M | 4 | free agency | — |
+| Wilder Brockman | Edge | 31 | 75 | PHI | NO | 12 | $22.4M | 4 | free agency | — |
+| P01608 |  |  |  | PHI | LA | 18 | $21.6M | 1 | free agency | — |
+| P02492 |  |  |  | DC | TOR | 24 | $20.9M | 4 | free agency | — |
+
+## 2033 — 134 signings
 
 | Day | Signings |
 |---|---|
 | day 0 | 7 |
-| day 1 | 3 |
-| day 2 | 3 |
-| day 3 | 2 |
-| day 4 | 5 |
-| day 5 | 6 |
-| day 6 | 2 |
-| day 7 | 10 |
-| day 8 | 12 |
-| day 9 | 10 |
-| day 10 | 7 |
-| day 11 | 7 |
-| day 12 | 10 |
-| day 13 | 9 |
-| day 14 | 14 |
-| day 15 | 9 |
-| day 16 | 15 |
-| day 17 | 13 |
-| day 18 | 11 |
-| day 19 | 11 |
-| day 20 | 13 |
-| day 21 | 9 |
-| day 22 | 5 |
-| day 23 | 11 |
-| day 24 | 6 |
-| day 25 | 3 |
-| day 26 | 6 |
-| day 27 | 3 |
-| day 28 | 2 |
-| day 29 | 1 |
-| day 30 | 1 |
-| day 31 | 6 |
-| day 32 | 3 |
-| day 33 | 3 |
+| day 1 | 1 |
+| day 2 | 1 |
+| day 3 | 5 |
+| day 4 | 1 |
+| day 5 | 3 |
+| day 6 | 3 |
+| day 7 | 3 |
+| day 8 | 2 |
+| day 9 | 5 |
+| day 10 | 3 |
+| day 11 | 4 |
+| day 12 | 5 |
+| day 13 | 6 |
+| day 14 | 6 |
+| day 15 | 8 |
+| day 16 | 7 |
+| day 17 | 5 |
+| day 18 | 1 |
+| day 19 | 4 |
+| day 20 | 3 |
+| day 21 | 4 |
+| day 22 | 4 |
+| day 23 | 3 |
+| day 24 | 5 |
+| day 25 | 5 |
+| day 26 | 3 |
+| day 27 | 4 |
+| day 28 | 5 |
+| day 29 | 5 |
+| day 30 | 4 |
+| day 31 | 3 |
+| day 33 | 2 |
 | day 34 | 2 |
-| day 35 | 1 |
-| day 36 | 1 |
-| day 37 | 4 |
 | day 39 | 2 |
-| day 40+ | 3 |
 
 | Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Kenante Blackmore | QB | 38 | 76 | BAY | CAR | 6 | $51.1M | 1 | free agency | — |
-| P00760 |  |  |  | VAN | LA | 17 | $47.4M | 1 | free agency | MIA, PIT, BAL, NY, CLE |
-| Laante Lamwin | RT | 33 | 94 | CAR | CAR | 1 | $39.7M | 4 | free agency | PHI, PAR, TOR, VAN, HOU, PIT, LA, BAY, NY |
-| P00181 |  |  |  | CIN | CIN | 2 | $37.9M | 4 | free agency | PHI |
-| Roderick Carrwin | RT | 35 | 79 | PHI | PHI | 4 | $36.1M | 3 | free agency | PAR, TOR, LA, NO |
-| P00095 |  |  |  | BOS | CAR | 3 | $35.3M | 4 | free agency | VAN, BAY, MIN, NO, LON, CIN, PHI |
-| Semisi Silverell | QB | 34 | 84 | MIN | CAR | 6 | $35.1M | 3 | free agency | — |
-| P01615 |  |  |  | TOR | BAY | 11 | $33.9M | 1 | free agency | — |
-| P00446 |  |  |  | PIT | CAR | 5 | $31.8M | 4 | free agency | PHI, MEX, NO |
-| P00378 |  |  |  | CHI | CIN | 0 | $30.5M | 3 | verbal agreement | — |
-| P00578 |  |  |  | LON | CAR | 8 | $29.4M | 2 | free agency | PHI, MEX, LON |
-| P01616 |  |  |  | MUN | MEX | 11 | $27.9M | 1 | free agency | LON, PHI, DET, BAY |
-| P00077 |  |  |  | DET | DET | 9 | $27.0M | 2 | free agency | — |
-| Abram Alapati | Boundary | 32 | 80 | HOU | MAD | 5 | $22.8M | 4 | free agency | — |
-| P01686 |  |  |  | DAL | CIN | 7 | $22.4M | 4 | free agency | LON, MEX |
-| P01892 |  |  |  | CAR | CAR | 8 | $22.3M | 3 | free agency | LON |
-| P00629 |  |  |  | BAY | BAY | 14 | $22.1M | 3 | free agency | LA, VAN |
-| P01635 |  |  |  | DAL | ATL | 3 | $21.6M | 3 | free agency | — |
-| P01135 |  |  |  | MIN | MIN | 12 | $21.0M | 2 | free agency | LON |
-| P02072 |  |  |  | DC | NY | 19 | $20.8M | 1 | free agency | MIA |
-| P01540 |  |  |  | LON | TOR | 14 | $20.6M | 2 | free agency | DET, DEN, HOU |
-| P02181 |  |  |  | PHI | PHI | 7 | $20.0M | 1 | free agency | — |
-| P01243 |  |  |  | NO | PIT | 23 | $19.5M | 1 | free agency | MIA |
-| P00432 |  |  |  | LON | NO | 8 | $19.3M | 2 | free agency | — |
-| P00926 |  |  |  | LA | HOU | 18 | $18.7M | 1 | free agency | VAN |
+| LaMari Diaz | Rush specialist | 31 | 93 | NO | NO | 11 | $75.6M | 3 | free agency | SEA, KC, CLE |
+| Dequan Hollberg | QB | 36 | 88 | NY | LON | 28 | $72.0M | 1 | free agency | KC |
+| Morgan Clayford | QB | 31 | 88 | CLE | CLE | 13 | $69.3M | 3 | free agency | — |
+| Barrett Midmore | Edge | 32 | 87 | NY | CLE | 10 | $67.8M | 3 | free agency | — |
+| Dearius Birchham | LDE | 32 | 95 | SEA | PHI | 5 | $60.4M | 3 | free agency | — |
+| Stetson Wardburn | QB | 34 | 84 | STL | DET | 25 | $58.8M | 2 | free agency | — |
+| Gary Allman | DT | 31 | 92 | TOR | CHI | 3 | $52.9M | 3 | free agency | LON, PHI, VAN |
+| Byron Blacklow | Slot | 32 | 81 | MIA | MIA | 9 | $50.2M | 3 | free agency | — |
+| Kelechi Talton | Outside | 31 | 79 | NY | CLE | 11 | $48.8M | 3 | free agency | VAN, TOR, CIN |
+| Harvey Floyd | Gadget | 30 | 88 | MAD | SEA | 13 | $48.0M | 4 | free agency | BAL |
+| P01478 |  |  |  | CLE | CLE | 14 | $47.4M | 3 | free agency | TOR, VAN, DAL |
+| Semisi Silverell | QB | 34 | 78 | DEN | KC | 29 | $44.0M | 2 | free agency | — |
+| Akeem Rutlow | Edge | 34 | 61 | CLE | VAN | 18 | $42.7M | 2 | free agency | — |
+| P01768 |  |  |  | CIN | CIN | 12 | $34.5M | 3 | free agency | — |
+| P00787 |  |  |  | PAR | DAL | 16 | $33.7M | 2 | free agency | — |
+| Jose Thorncombe | Boundary | 34 | 75 | PHI | ATL | 15 | $32.8M | 2 | free agency | — |
+| P00378 |  |  |  | BOS | DET | 28 | $29.0M | 1 | free agency | — |
+| Jarick Yeager | LDE | 35 | 64 | MUN | LA | 39 | $28.5M | 1 | free agency | — |
+| P00171 |  |  |  | NY | MIA | 10 | $27.4M | 1 | free agency | — |
+| Marquez Newwell | LT | 31 | 83 | VAN | VAN | 13 | $27.4M | 3 | free agency | CIN |
+| DeLon Midson | LT | 34 | 71 | BAL | LON | 21 | $27.0M | 2 | free agency | CIN |
+| P00233 |  |  |  | BAY | DET | 26 | $26.5M | 2 | free agency | — |
+| P02755 |  |  |  | STL | BAL | 14 | $26.3M | 4 | free agency | — |
+| LaMar Bramley | DT | 30 | 81 | DEN | PHI | 10 | $25.4M | 4 | free agency | — |
+| Chance Southcott | RT | 35 | 68 | STL | TOR | 15 | $25.2M | 1 | free agency | CIN |
 
-## 2031 — 217 signings
+## 2034 — 84 signings
 
 | Day | Signings |
 |---|---|
 | day 0 | 3 |
-| day 1 | 2 |
-| day 2 | 2 |
+| day 1 | 3 |
+| day 2 | 1 |
 | day 3 | 3 |
-| day 4 | 4 |
-| day 5 | 6 |
-| day 6 | 6 |
-| day 7 | 8 |
-| day 8 | 8 |
-| day 9 | 8 |
-| day 10 | 5 |
-| day 11 | 10 |
-| day 12 | 7 |
-| day 13 | 9 |
-| day 14 | 12 |
-| day 15 | 10 |
-| day 16 | 14 |
-| day 17 | 7 |
-| day 18 | 6 |
-| day 19 | 7 |
-| day 20 | 10 |
-| day 21 | 5 |
-| day 22 | 7 |
-| day 23 | 4 |
-| day 24 | 6 |
-| day 25 | 4 |
-| day 26 | 3 |
-| day 27 | 4 |
-| day 28 | 4 |
-| day 29 | 2 |
-| day 30 | 2 |
-| day 31 | 5 |
-| day 32 | 4 |
-| day 33 | 2 |
-| day 34 | 6 |
-| day 35 | 4 |
-| day 36 | 2 |
-| day 37 | 1 |
-| day 39 | 2 |
-| day 40+ | 3 |
-
-| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Byron Greysley | QB | 36 | 92 | NSH | CHI | 6 | $80.5M | 2 | free agency | LA |
-| P00930 |  |  |  | BAY | BAY | 3 | $63.8M | 2 | free agency | — |
-| Kenante Blackmore | QB | 38 | 76 | BAY | NY | 13 | $59.7M | 1 | free agency | LA |
-| P01312 |  |  |  | MEX | PAR | 14 | $55.6M | 1 | free agency | NY, LA |
-| P00585 |  |  |  | CIN | BAY | 6 | $52.5M | 2 | free agency | — |
-| Manuel Norcott | NT | 33 | 88 | ATL | CHI | 0 | $48.1M | 4 | verbal agreement | BAL, VAN, CLE, NSH, BAY |
-| P00898 |  |  |  | CHI | BAL | 22 | $43.4M | 1 | free agency | BOS, NSH, LON |
-| Desean Benden | Boundary | 33 | 79 | TOR | BAY | 0 | $37.3M | 4 | verbal agreement | ATL |
-| P01733 |  |  |  | CIN | BAY | 5 | $36.5M | 3 | free agency | — |
-| Tim Ramson | RT | 33 | 83 | MUN | BAY | 4 | $33.2M | 3 | free agency | MAD |
-| Dante Foxmore | RG | 34 | 89 | PIT | BAY | 4 | $32.6M | 3 | free agency | BOS, NSH |
-| P00649 |  |  |  | MIN | BAY | 6 | $32.3M | 2 | free agency | — |
-| Liam Côté | Gadget | 29 | 86 | PAR | PAR | 9 | $31.3M | 4 | free agency | — |
-| Theo Barclay | QB | 32 | 77 | NO | LA | 15 | $31.2M | 4 | free agency | — |
-| P02099 |  |  |  | LA | VAN | 9 | $31.2M | 2 | free agency | — |
-| P01615 |  |  |  | TOR | PAR | 14 | $29.7M | 1 | free agency | — |
-| P00581 |  |  |  | LA | VAN | 11 | $29.1M | 2 | free agency | — |
-| Spencer Falburn | QB | 32 | 81 | DAL | NY | 13 | $28.8M | 4 | free agency | PIT |
-| Ramond Dorford | Rush specialist | 32 | 58 | HOU | PAR | 9 | $28.6M | 4 | free agency | NO |
-| Zion Wiggins | QB | 36 | 79 | LV | VAN | 15 | $28.1M | 2 | free agency | PIT |
-| P01064 |  |  |  | PIT | KC | 14 | $25.9M | 2 | free agency | ATL |
-| P01409 |  |  |  | NSH | NSH | 18 | $24.8M | 1 | free agency | ATL, LON |
-| P00239 |  |  |  | BAY | NSH | 19 | $23.9M | 2 | free agency | — |
-| P01268 |  |  |  | CIN | NO | 15 | $23.7M | 2 | free agency | ATL |
-| Carlos Cartdale | Inline | 33 | 85 | TOR | TOR | 7 | $22.7M | 3 | free agency | PHI, NO, PIT, CHI |
-
-## 2032 — 185 signings
-
-| Day | Signings |
-|---|---|
-| day 0 | 4 |
-| day 1 | 2 |
-| day 2 | 4 |
-| day 3 | 6 |
-| day 4 | 5 |
-| day 5 | 5 |
-| day 6 | 5 |
-| day 7 | 4 |
-| day 8 | 3 |
-| day 9 | 7 |
-| day 10 | 5 |
-| day 11 | 6 |
-| day 12 | 6 |
-| day 13 | 6 |
-| day 14 | 9 |
-| day 15 | 14 |
-| day 16 | 10 |
-| day 17 | 7 |
-| day 18 | 8 |
-| day 19 | 7 |
-| day 20 | 3 |
-| day 21 | 3 |
-| day 22 | 5 |
-| day 23 | 7 |
-| day 24 | 3 |
-| day 25 | 2 |
-| day 26 | 1 |
-| day 27 | 1 |
-| day 28 | 3 |
-| day 29 | 5 |
-| day 30 | 4 |
-| day 31 | 3 |
-| day 32 | 5 |
-| day 33 | 1 |
-| day 34 | 3 |
-| day 35 | 4 |
-| day 36 | 2 |
-| day 37 | 2 |
-| day 38 | 3 |
-| day 39 | 1 |
-| day 40+ | 1 |
-
-| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Dequan Hollberg | QB | 36 | 89 | BOS | NY | 4 | $81.2M | 1 | free agency | BAL |
-| P01312 |  |  |  | MEX | CLE | 22 | $66.8M | 1 | free agency | MIA |
-| Morgan Clayford | QB | 31 | 82 | LV | KC | 15 | $53.7M | 4 | free agency | — |
-| Joel Bridgewin | Boundary | 31 | 91 | PAR | DET | 0 | $52.3M | 4 | verbal agreement | NSH, MIN |
-| P01683 |  |  |  | BAL | CLE | 6 | $46.5M | 2 | free agency | LON |
-| Alfred Sandwin | QB | 36 | 82 | KC | MIA | 21 | $44.3M | 1 | free agency | BAL |
-| P01269 |  |  |  | HOU | CLE | 10 | $43.8M | 2 | free agency | LON |
-| P00308 |  |  |  | DET | DET | 1 | $40.9M | 2 | free agency | — |
-| Louis Benell | QB | 35 | 83 | MIN | BAL | 10 | $38.7M | 2 | free agency | — |
-| P02168 |  |  |  | MUN | DAL | 9 | $37.1M | 3 | free agency | LON, CLE |
-| P00649 |  |  |  | MIN | MIN | 16 | $34.5M | 2 | free agency | — |
-| Daonte Gill | OLB | 31 | 82 | BAL | DET | 7 | $34.4M | 4 | free agency | PHI, CLE |
-| P00297 |  |  |  | DC | DET | 4 | $34.3M | 2 | free agency | — |
-| Davante Midden | HB | 31 | 67 | NY | CLE | 0 | $33.6M | 4 | verbal agreement | MIA, LON, MIN |
-| P00303 |  |  |  | MIA | NSH | 15 | $30.9M | 1 | free agency | LON |
-| Lefiti Woodlow | Slot | 31 | 81 | VAN | NY | 7 | $30.1M | 4 | free agency | ATL |
-| Joseph Wardridge | Inline | 31 | 88 | KC | NO | 2 | $29.4M | 4 | free agency | CLE, MIA, NSH |
-| P01836 |  |  |  | NO | NO | 0 | $28.2M | 3 | free agency | LON |
-| P01481 |  |  |  | TOR | TOR | 16 | $26.4M | 1 | free agency | — |
-| Kellen Hamland | NT | 35 | 61 | MUN | CLE | 19 | $26.3M | 2 | free agency | — |
-| Alonzo Thorncombe | QB | 31 | 81 | DAL | DAL | 10 | $25.6M | 4 | free agency | BAL |
-| P02238 |  |  |  | MIA | NSH | 3 | $25.3M | 4 | free agency | LON |
-| P00484 |  |  |  | LV | NY | 28 | $24.6M | 1 | free agency | — |
-| P02148 |  |  |  | HOU | NSH | 19 | $24.0M | 1 | free agency | — |
-| Wilder Brockman | Edge | 31 | 75 | PHI | PHI | 5 | $23.6M | 4 | free agency | — |
-
-## 2033 — 98 signings
-
-| Day | Signings |
-|---|---|
-| day 0 | 10 |
-| day 1 | 1 |
-| day 3 | 4 |
-| day 4 | 4 |
-| day 5 | 6 |
+| day 4 | 3 |
+| day 5 | 1 |
 | day 6 | 2 |
-| day 7 | 2 |
-| day 8 | 3 |
-| day 9 | 6 |
-| day 10 | 6 |
-| day 11 | 5 |
+| day 7 | 3 |
+| day 8 | 5 |
+| day 9 | 3 |
+| day 10 | 3 |
+| day 11 | 4 |
 | day 12 | 2 |
-| day 13 | 5 |
-| day 14 | 3 |
+| day 13 | 3 |
+| day 14 | 2 |
 | day 15 | 3 |
 | day 16 | 2 |
 | day 17 | 2 |
 | day 18 | 2 |
 | day 19 | 1 |
-| day 20 | 3 |
-| day 21 | 5 |
-| day 22 | 3 |
-| day 23 | 1 |
-| day 24 | 1 |
-| day 26 | 2 |
-| day 27 | 4 |
-| day 28 | 1 |
-| day 29 | 2 |
-| day 31 | 1 |
-| day 34 | 2 |
-| day 35 | 2 |
-| day 38 | 1 |
-| day 40+ | 1 |
-
-| Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Byron Greysley | QB | 36 | 92 | NSH | CLE | 9 | $95.7M | 1 | free agency | — |
-| Deacon Eastby | Edge | 32 | 86 | BOS | CLE | 15 | $67.0M | 3 | free agency | VAN |
-| Dearius Birchham | LDE | 32 | 95 | SEA | NSH | 0 | $66.4M | 3 | free agency | VAN, CLE |
-| P02171 |  |  |  | VAN | VAN | 20 | $58.1M | 3 | free agency | — |
-| Darjuan Uche | LDE | 31 | 87 | MIA | KC | 0 | $55.6M | 3 | free agency | CLE, NSH |
-| King Benson | Slot | 30 | 89 | CAR | MIA | 0 | $50.6M | 4 | verbal agreement | VAN |
-| Byron Blacklow | Slot | 32 | 80 | PHI | HOU | 11 | $49.4M | 3 | free agency | NSH |
-| Terrence Lindsey | RDE | 30 | 93 | HOU | MIA | 0 | $47.8M | 4 | verbal agreement | BAY |
-| Spencer Falburn | QB | 32 | 81 | DAL | NSH | 14 | $43.8M | 3 | free agency | — |
-| Demario Walcombe | QB | 34 | 82 | STL | NY | 34 | $42.0M | 2 | free agency | — |
-| P00442 |  |  |  | PIT | VAN | 29 | $39.1M | 2 | free agency | — |
-| DaVon Radstone | OLB | 30 | 80 | MIA | CIN | 1 | $36.1M | 4 | free agency | — |
-| P00585 |  |  |  | CIN | VAN | 27 | $35.5M | 1 | free agency | — |
-| Salvador Stonemont | C | 35 | 86 | PHI | CLE | 9 | $30.8M | 1 | free agency | — |
-| Lance Barkell | C | 33 | 85 | MIN | BAL | 9 | $27.3M | 2 | free agency | CLE |
-| P02101 |  |  |  | VAN | LA | 24 | $27.3M | 2 | free agency | — |
-| Marquez Newwell | LT | 31 | 82 | PAR | BAY | 8 | $26.4M | 3 | free agency | CLE |
-| Omar Mathis | Goal-line back | 29 | 87 | MAD | MIA | 0 | $26.0M | 4 | free agency | — |
-| P00638 |  |  |  | ATL | VAN | 31 | $24.4M | 2 | free agency | — |
-| P00365 |  |  |  | BAL | DC | 11 | $23.3M | 1 | free agency | — |
-| Shanquan Camwin | Rush specialist | 28 | 72 | LA | VAN | 18 | $22.1M | 4 | free agency | — |
-| Tymari Sherer | LDE | 30 | 78 | CAR | SEA | 0 | $21.7M | 4 | free agency | — |
-| P02751 |  |  |  | LV | DAL | 10 | $20.6M | 4 | free agency | CLE |
-| P01427 |  |  |  | PAR | CLE | 11 | $20.5M | 2 | free agency | — |
-| Alejandro Barajas | SAM | 31 | 73 | CLE | HOU | 13 | $19.0M | 3 | free agency | VAN, DC, CLE, NSH |
-
-## 2034 — 99 signings
-
-| Day | Signings |
-|---|---|
-| day 0 | 5 |
-| day 1 | 3 |
-| day 2 | 6 |
-| day 3 | 7 |
-| day 4 | 2 |
-| day 5 | 3 |
-| day 6 | 4 |
-| day 7 | 5 |
-| day 8 | 1 |
-| day 9 | 4 |
-| day 10 | 2 |
-| day 11 | 4 |
-| day 12 | 3 |
-| day 13 | 1 |
-| day 14 | 1 |
-| day 15 | 3 |
-| day 16 | 5 |
-| day 17 | 6 |
-| day 18 | 4 |
-| day 19 | 3 |
 | day 20 | 1 |
 | day 21 | 4 |
-| day 22 | 3 |
-| day 24 | 2 |
-| day 25 | 4 |
-| day 28 | 1 |
-| day 31 | 4 |
-| day 32 | 2 |
-| day 33 | 2 |
-| day 34 | 1 |
+| day 22 | 2 |
+| day 23 | 3 |
+| day 24 | 4 |
+| day 25 | 1 |
+| day 26 | 2 |
+| day 28 | 2 |
+| day 29 | 1 |
+| day 30 | 2 |
+| day 31 | 2 |
+| day 32 | 1 |
+| day 33 | 1 |
+| day 35 | 2 |
 | day 36 | 1 |
 | day 37 | 1 |
-| day 38 | 1 |
+| day 39 | 1 |
+| day 40+ | 2 |
 
 | Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Jamar Sumham | QB | 34 | 92 | NY | LON | 18 | $89.7M | 1 | free agency | — |
-| Quinonte Dalburn | Boundary | 32 | 93 | CAR | BOS | 1 | $64.6M | 2 | free agency | — |
-| Stetson Wardburn | QB | 34 | 84 | PAR | BAL | 31 | $61.4M | 1 | free agency | — |
-| P01478 |  |  |  | DET | STL | 3 | $48.7M | 2 | free agency | DET, CIN, LA, NO |
-| Jett Hunt | QB | 33 | 82 | DET | DET | 15 | $41.8M | 2 | free agency | MUN |
-| Moritz Brandt | QB | 34 | 78 | NY | MUN | 25 | $41.6M | 1 | free agency | — |
-| Tavon Jackson | RDE | 30 | 85 | NO | DAL | 2 | $40.5M | 3 | free agency | DET, CIN, NO |
-| Marlen Holworth | LT | 33 | 87 | PAR | PAR | 11 | $36.7M | 2 | free agency | — |
-| P01269 |  |  |  | HOU | HOU | 9 | $35.8M | 1 | free agency | NO, CIN |
-| Laquan Hardy | Boundary | 33 | 78 | LV | MEX | 3 | $33.8M | 2 | free agency | — |
-| Hugo Harford | Boundary | 31 | 81 | LV | CIN | 34 | $32.7M | 3 | free agency | PIT |
-| Salvador Stonemont | C | 35 | 86 | PHI | LA | 7 | $32.3M | 1 | free agency | — |
-| P01755 |  |  |  | BAY | NO | 6 | $31.1M | 2 | free agency | — |
-| Kieran Hollins | MIKE | 30 | 86 | NY | NSH | 6 | $30.1M | 3 | free agency | BAL, LON, DEN, HOU, LA, DET |
-| Emery Belson | Box | 34 | 84 | NO | NO | 0 | $29.8M | 2 | free agency | — |
-| P03444 |  |  |  | DET | DET | 5 | $29.2M | 3 | free agency | CIN, VAN, LA, NO |
-| P01733 |  |  |  | CIN | CIN | 17 | $28.1M | 2 | free agency | — |
-| Kordell Medmore | Outside | 33 | 75 | PHI | DEN | 17 | $27.3M | 2 | free agency | — |
-| P01827 |  |  |  | LON | HOU | 4 | $26.9M | 1 | free agency | — |
-| P01077 |  |  |  | MAD | PAR | 17 | $26.7M | 2 | free agency | — |
-| P02147 |  |  |  | LON | MEX | 3 | $24.4M | 2 | free agency | — |
-| Feleti Reddale | DT | 29 | 78 | PHI | DAL | 2 | $23.9M | 4 | free agency | VAN |
-| P00996 |  |  |  | BAY | BAY | 11 | $23.7M | 2 | free agency | — |
-| DeRius Birchings | C | 32 | 79 | NO | NO | 18 | $22.3M | 2 | free agency | — |
-| Tersean Pencott | RDE | 30 | 77 | CAR | CIN | 15 | $21.0M | 3 | free agency | BAY |
+| Damarion Foxcott | Boundary | 31 | 89 | PIT | BAY | 3 | $74.1M | 3 | free agency | TOR, CIN |
+| Aaron Cranard | QB | 31 | 85 | LA | DEN | 32 | $67.5M | 3 | free agency | LA |
+| Shanvon Southland | Edge | 33 | 79 | DEN | DEN | 31 | $67.2M | 2 | free agency | TOR |
+| Thatcher Pemward | DT | 29 | 92 | MUN | BAY | 4 | $61.0M | 4 | free agency | CIN, VAN |
+| DaVaun McDaniel | Boundary | 30 | 90 | LV | CIN | 8 | $60.2M | 3 | free agency | LA |
+| Dakota Sutfield | Edge | 29 | 88 | LA | MUN | 8 | $54.4M | 4 | free agency | CIN |
+| Montrell Hamsley | DT | 34 | 87 | DET | MIN | 14 | $52.3M | 1 | free agency | — |
+| King Benson | Slot | 30 | 88 | CAR | LA | 22 | $52.3M | 3 | free agency | TOR |
+| Emmett Kelly | Slot | 31 | 86 | MEX | DET | 28 | $51.8M | 3 | free agency | TOR |
+| Kirk Stockson | DT | 34 | 92 | HOU | VAN | 11 | $49.4M | 1 | free agency | — |
+| Monroe Lamby | NT | 35 | 78 | NY | BAY | 7 | $46.5M | 1 | free agency | — |
+| P01337 |  |  |  | CIN | NSH | 8 | $42.5M | 2 | free agency | — |
+| Dante Foxmore | RG | 34 | 93 | MEX | CHI | 4 | $39.6M | 1 | free agency | CIN |
+| P00102 |  |  |  | CAR | CAR | 24 | $36.6M | 2 | free agency | — |
+| P03210 |  |  |  | KC | DC | 11 | $34.7M | 3 | free agency | VAN, CIN |
+| Salvador Stonemont | C | 35 | 88 | CAR | CIN | 14 | $28.7M | 1 | free agency | — |
+| Tom Lindcombe | Slot | 30 | 81 | SEA | TOR | 21 | $28.2M | 3 | free agency | — |
+| P01013 |  |  |  | PHI | NY | 16 | $27.6M | 1 | free agency | — |
+| Shanquan Camwin | Rush specialist | 28 | 70 | DET | MUN | 6 | $24.9M | 4 | free agency | — |
+| Devin Holwick | Slot | 30 | 76 | NY | TOR | 40 | $24.5M | 3 | free agency | — |
+| Samuel Fenman | DT | 31 | 81 | DEN | VAN | 26 | $24.4M | 3 | free agency | — |
+| P00180 |  |  |  | CIN | CIN | 21 | $23.4M | 2 | free agency | — |
+| Keron Lockwick | Edge | 35 | 65 | NY | DET | 24 | $23.0M | 1 | free agency | — |
+| Alden Edmonds | RDE | 29 | 77 | NO | STL | 8 | $21.4M | 4 | free agency | — |
+| Terion Barkings | Inline | 31 | 85 | PHI | TOR | 25 | $19.6M | 3 | free agency | — |
 
-## 2035 — 112 signings
+## 2035 — 134 signings
 
 | Day | Signings |
 |---|---|
-| day 0 | 5 |
-| day 2 | 3 |
+| day 0 | 6 |
+| day 1 | 2 |
+| day 2 | 4 |
 | day 3 | 3 |
-| day 4 | 4 |
-| day 5 | 5 |
-| day 6 | 3 |
-| day 7 | 4 |
-| day 8 | 2 |
+| day 4 | 5 |
+| day 5 | 4 |
+| day 6 | 2 |
+| day 7 | 3 |
+| day 8 | 3 |
 | day 9 | 3 |
-| day 10 | 3 |
-| day 11 | 3 |
-| day 12 | 4 |
-| day 13 | 4 |
-| day 14 | 1 |
-| day 15 | 6 |
-| day 16 | 5 |
+| day 10 | 6 |
+| day 11 | 1 |
+| day 12 | 5 |
+| day 13 | 6 |
+| day 14 | 3 |
+| day 15 | 3 |
+| day 16 | 4 |
 | day 17 | 7 |
-| day 18 | 7 |
-| day 19 | 5 |
-| day 20 | 7 |
-| day 23 | 1 |
-| day 24 | 3 |
+| day 18 | 5 |
+| day 19 | 4 |
+| day 20 | 5 |
+| day 21 | 5 |
+| day 22 | 4 |
+| day 23 | 4 |
+| day 24 | 4 |
 | day 25 | 1 |
 | day 26 | 2 |
 | day 27 | 2 |
 | day 28 | 3 |
-| day 30 | 1 |
+| day 29 | 3 |
+| day 30 | 2 |
 | day 31 | 1 |
+| day 32 | 2 |
 | day 33 | 1 |
-| day 35 | 3 |
-| day 36 | 3 |
-| day 37 | 1 |
+| day 34 | 3 |
+| day 35 | 5 |
+| day 36 | 5 |
 | day 38 | 1 |
-| day 39 | 4 |
-| day 40+ | 1 |
+| day 39 | 2 |
 
 | Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Jamar Sumham | QB | 34 | 92 | NY | NY | 16 | $112.9M | 1 | free agency | — |
-| LaMari Diaz | Rush specialist | 31 | 90 | TOR | MIN | 7 | $79.9M | 3 | free agency | — |
-| Morgan Clayford | QB | 31 | 82 | LV | DC | 20 | $61.9M | 2 | free agency | — |
-| Nelson Radby | QB | 28 | 83 | PHI | MUN | 13 | $55.1M | 4 | free agency | — |
-| Ronald Whitwick | DT | 33 | 91 | STL | STL | 5 | $53.7M | 1 | free agency | LON |
-| Laante Lamwin | RT | 33 | 94 | CAR | HOU | 0 | $52.7M | 2 | free agency | TOR |
-| Liam Côté | Gadget | 29 | 86 | PAR | MIN | 8 | $52.1M | 3 | free agency | — |
-| Jaymarcus Gladby | Edge | 29 | 83 | MAD | MAD | 16 | $49.6M | 3 | free agency | STL |
-| Peyton Rutdale | Boundary | 27 | 84 | TOR | BOS | 3 | $46.4M | 4 | free agency | NO |
-| Kenmond Clarke | QB | 33 | 83 | VAN | DEN | 17 | $46.1M | 1 | free agency | — |
-| Emmett Kelly | Slot | 31 | 85 | CHI | NO | 19 | $45.0M | 2 | free agency | LON, DC, DET |
-| Kaden Thornfield | Big nickel | 30 | 92 | BAL | PHI | 4 | $43.7M | 3 | free agency | STL, LON |
-| DeSean Tembrook | Edge | 31 | 77 | ATL | DET | 20 | $40.6M | 2 | free agency | — |
-| Ed Blackward | LDE | 29 | 84 | LV | STL | 10 | $40.2M | 3 | free agency | LON |
-| Darvin Caldford | OLB | 31 | 82 | CLE | BAL | 26 | $39.3M | 2 | free agency | — |
-| Tremari Gomez | DT | 32 | 82 | ATL | STL | 2 | $39.3M | 2 | free agency | — |
-| Darmari Wadberg | NT | 29 | 81 | MIN | CAR | 15 | $37.7M | 3 | free agency | STL, LON, DEN |
-| Gil Hull | C | 30 | 89 | MEX | BOS | 3 | $35.0M | 3 | free agency | MUN, PHI |
-| Marmarcus Colestone | OLB | 30 | 80 | NY | BAL | 35 | $33.0M | 3 | free agency | — |
-| Tim Ramson | RT | 33 | 83 | MUN | MUN | 19 | $32.1M | 1 | free agency | — |
-| Felipe Walstone | Nickel | 29 | 80 | PHI | STL | 18 | $31.0M | 3 | free agency | LON, MUN |
-| Percy Blackcott | Outside | 30 | 78 | NY | NSH | 16 | $30.7M | 3 | free agency | LON, MUN, STL, DEN |
-| Carlton Standale | LT | 32 | 84 | DET | BAL | 27 | $28.8M | 2 | free agency | LON |
-| Darlen Brookton | Big nickel | 29 | 85 | CHI | PHI | 10 | $28.5M | 3 | free agency | LON |
-| Omar Kirkward | Outside | 28 | 81 | MEX | NSH | 12 | $27.8M | 4 | free agency | LON |
+| Nash Gladward | Edge | 32 | 83 | LV | MIN | 0 | $88.4M | 2 | free agency | — |
+| Stetson Wardburn | QB | 34 | 84 | STL | STL | 13 | $65.0M | 1 | free agency | — |
+| Darjuan Uche | LDE | 31 | 90 | MIA | MIA | 5 | $60.8M | 2 | free agency | HOU |
+| LaLen Westford | Outside | 28 | 89 | NY | STL | 12 | $53.0M | 4 | free agency | DET, PHI, BAL, BAY |
+| Marshall Selham | Boundary | 30 | 84 | DC | DAL | 9 | $51.5M | 3 | free agency | — |
+| Jaymarcus Gladby | Edge | 29 | 82 | MAD | BAY | 17 | $50.7M | 3 | free agency | DET |
+| Darmari Wadberg | NT | 29 | 86 | ATL | NSH | 2 | $49.5M | 3 | free agency | STL, HOU |
+| Kirk Stockson | DT | 34 | 92 | HOU | HOU | 8 | $46.2M | 1 | free agency | — |
+| Montrell Hamsley | DT | 34 | 87 | DET | DET | 18 | $45.8M | 1 | free agency | HOU |
+| Kaden Thornfield | Big nickel | 30 | 91 | MEX | SEA | 0 | $44.0M | 3 | verbal agreement | BAY, DEN, CIN, MIA, STL |
+| Dante Foxmore | RG | 34 | 93 | MEX | MEX | 2 | $41.3M | 1 | free agency | NY |
+| Arlen Thackcott | DT | 31 | 84 | DEN | BAL | 16 | $41.3M | 2 | free agency | HOU, DET |
+| Keegan Pinehurst | Boundary | 30 | 83 | NO | BAY | 18 | $40.7M | 3 | free agency | — |
+| Ed Blackward | LDE | 29 | 84 | HOU | MIA | 5 | $39.5M | 3 | free agency | HOU |
+| Kaden Norley | Slot | 28 | 83 | CAR | DAL | 9 | $39.4M | 4 | free agency | — |
+| Jameson Stockings | Boundary | 33 | 85 | BAL | BAL | 17 | $39.1M | 1 | free agency | — |
+| Tremari Gomez | DT | 32 | 83 | MEX | ATL | 14 | $37.0M | 2 | free agency | — |
+| Patrick Goldland | Boundary | 31 | 81 | DEN | BAL | 20 | $36.5M | 2 | free agency | — |
+| Franklin Woodland | Edge | 28 | 78 | HOU | DET | 21 | $35.7M | 4 | free agency | PHI, CAR |
+| P01961 |  |  |  | CAR | DC | 32 | $33.8M | 1 | free agency | TOR |
+| Zachary Saxwell | DT | 29 | 83 | NY | SEA | 0 | $31.9M | 4 | verbal agreement | — |
+| DeVonte Welch | DT | 35 | 79 | LA | LA | 6 | $31.5M | 1 | free agency | — |
+| Colter Lamstone | QB | 32 | 74 | SEA | BAY | 19 | $31.5M | 2 | free agency | — |
+| Marante Ramworth | RDE | 28 | 80 | KC | MIN | 13 | $31.5M | 4 | free agency | ATL |
+| Bobby Kingswood | C | 34 | 85 | DET | DET | 22 | $29.7M | 1 | free agency | — |
 
-## 2036 — 183 signings
+## 2036 — 147 signings
 
 | Day | Signings |
 |---|---|
-| day 0 | 2 |
-| day 1 | 6 |
-| day 2 | 5 |
-| day 3 | 3 |
-| day 4 | 5 |
-| day 5 | 8 |
-| day 6 | 3 |
-| day 7 | 8 |
-| day 8 | 5 |
-| day 9 | 8 |
+| day 0 | 14 |
+| day 1 | 7 |
+| day 2 | 7 |
+| day 3 | 7 |
+| day 4 | 8 |
+| day 5 | 5 |
+| day 6 | 2 |
+| day 8 | 6 |
+| day 9 | 4 |
 | day 10 | 4 |
 | day 11 | 8 |
-| day 12 | 8 |
-| day 13 | 9 |
-| day 14 | 6 |
-| day 15 | 10 |
-| day 16 | 9 |
-| day 17 | 11 |
-| day 18 | 6 |
-| day 19 | 3 |
-| day 20 | 6 |
-| day 21 | 8 |
-| day 22 | 3 |
+| day 12 | 4 |
+| day 13 | 2 |
+| day 14 | 5 |
+| day 15 | 4 |
+| day 16 | 3 |
+| day 17 | 4 |
+| day 18 | 4 |
+| day 19 | 6 |
+| day 20 | 4 |
+| day 21 | 5 |
+| day 22 | 5 |
 | day 23 | 3 |
-| day 24 | 3 |
-| day 25 | 8 |
+| day 24 | 6 |
+| day 25 | 5 |
 | day 26 | 3 |
-| day 27 | 2 |
-| day 28 | 4 |
-| day 29 | 2 |
-| day 30 | 2 |
-| day 31 | 3 |
-| day 32 | 2 |
-| day 35 | 1 |
-| day 36 | 2 |
+| day 27 | 1 |
+| day 28 | 2 |
+| day 30 | 1 |
+| day 32 | 1 |
 | day 37 | 1 |
-| day 38 | 2 |
-| day 40+ | 1 |
+| day 38 | 3 |
+| day 39 | 3 |
 
 | Player | Pos | Age | Ovr | From | To | Day | APY | Years | How | Also in the running |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tersean Oakby | QB | 32 | 95 | TOR | DAL | 10 | $122.9M | 1 | free agency | — |
-| Mario Willey | QB | 32 | 87 | LA | MEX | 5 | $82.1M | 1 | free agency | — |
-| Jett Hunt | QB | 33 | 82 | DET | VAN | 20 | $69.7M | 1 | free agency | PIT |
-| Warren Hatherton | RDE | 28 | 91 | PAR | STL | 1 | $67.4M | 3 | free agency | PIT, NY, BAL, DET, CIN, DAL, HOU, VAN, LON, NO, TOR |
-| Montrell Silverden | QB | 28 | 82 | VAN | NY | 15 | $63.6M | 3 | free agency | VAN, PIT |
-| Alonzo Thorncombe | QB | 31 | 81 | DAL | DEN | 15 | $58.4M | 2 | free agency | VAN |
-| Ronald Whitwick | DT | 33 | 91 | STL | NO | 5 | $57.2M | 1 | free agency | BAL, TOR |
-| Álvaro Ibáñez | QB | 31 | 82 | BAL | DET | 12 | $57.0M | 2 | free agency | — |
-| Jack Wardton | OLB | 29 | 84 | MIN | MIN | 2 | $56.1M | 3 | free agency | — |
-| Louis Benell | QB | 35 | 83 | MIN | PIT | 25 | $53.9M | 1 | free agency | — |
-| LaLen Westford | Outside | 28 | 89 | VAN | HOU | 3 | $53.3M | 3 | free agency | BAL, DET, PAR, DAL, CHI, BOS |
-| Daonte Gill | OLB | 31 | 82 | BAL | MAD | 9 | $49.7M | 2 | free agency | — |
-| Marandre Falell | Edge | 30 | 83 | DC | CIN | 7 | $49.5M | 2 | free agency | — |
-| DaLen Marshworth | QB | 31 | 78 | DC | BAL | 35 | $48.8M | 2 | free agency | VAN |
-| Kavon Pemwick | QB | 32 | 79 | SEA | VAN | 21 | $44.2M | 1 | free agency | — |
-| Truman Belfield | RDE | 28 | 83 | DAL | HOU | 4 | $40.8M | 3 | free agency | VAN, BAL, TOR, NO |
-| Blake Harthurst | QB | 31 | 77 | LON | PIT | 17 | $40.2M | 2 | free agency | VAN |
-| Carlton Shawer | Boundary | 30 | 81 | MUN | MIN | 9 | $39.9M | 2 | free agency | CIN |
-| Tatum Gilchrist | LDE | 31 | 81 | DAL | BAL | 13 | $38.4M | 2 | free agency | TOR |
-| Anson Radard | DT | 29 | 82 | VAN | BAY | 1 | $38.3M | 3 | free agency | — |
-| Marlen Holworth | LT | 33 | 87 | PAR | NY | 13 | $35.0M | 1 | free agency | CHI |
-| Termar Granlow | Two high | 30 | 87 | VAN | CIN | 7 | $34.8M | 2 | free agency | MIN, CHI, LA |
-| Kerell Hatherridge | LT | 31 | 83 | ATL | HOU | 6 | $32.6M | 2 | free agency | BOS, CHI |
-| Wyatt Deanley | OLB | 30 | 77 | CAR | VAN | 36 | $32.4M | 2 | free agency | — |
-| Terry Wenwell | LT | 29 | 81 | CHI | PHI | 2 | $31.7M | 3 | free agency | PIT |
+| Tersean Oakby | QB | 32 | 94 | TOR | CLE | 0 | $118.8M | 2 | free agency | — |
+| Morgan Clayford | QB | 31 | 88 | CLE | PAR | 13 | $92.8M | 2 | free agency | — |
+| LaMari Diaz | Rush specialist | 31 | 93 | NO | HOU | 8 | $88.6M | 2 | free agency | CAR, CIN |
+| Barrett Midmore | Edge | 32 | 87 | NY | CAR | 0 | $69.1M | 2 | free agency | — |
+| Quinonte Dalburn | Boundary | 32 | 94 | CAR | NY | 0 | $65.1M | 2 | free agency | — |
+| Cornelius Hollsley | LDE | 30 | 90 | NY | NSH | 0 | $62.1M | 2 | free agency | BAL, CIN, PAR, HOU, PIT |
+| Tylon Wynwood | Slot | 29 | 88 | MAD | HOU | 8 | $57.1M | 3 | free agency | TOR |
+| Daonte Gill | OLB | 31 | 83 | CIN | PAR | 16 | $56.6M | 2 | free agency | CIN |
+| Trelon Pearce | QB | 31 | 81 | CAR | CAR | 19 | $51.1M | 2 | free agency | — |
+| Marandre Falell | Edge | 30 | 84 | PAR | LA | 12 | $50.7M | 2 | free agency | CIN |
+| Laante Lamwin | RT | 33 | 95 | BAL | MIA | 0 | $48.6M | 1 | free agency | DET, CHI |
+| Jonah Temings | QB | 31 | 79 | PAR | CAR | 19 | $45.4M | 2 | free agency | — |
+| Jaysean Wilbrook | Rush specialist | 30 | 79 | — | MEX | 2 | $43.3M | 2 | free agency | CIN |
+| Franklin Woodland | Edge | 28 | 78 | HOU | SEA | 8 | $36.8M | 3 | free agency | CIN |
+| Jabril Walley | Nickel | 30 | 83 | NSH | MEX | 1 | $35.2M | 2 | free agency | — |
+| Kelechi Talton | Outside | 31 | 79 | NY | CLE | 0 | $34.3M | 2 | verbal agreement | PIT, MIA, MEX, BAL, NO, SEA, NSH, HOU, PHI |
+| Keion Curtis | RDE | 30 | 81 | BAL | PIT | 4 | $34.2M | 2 | free agency | — |
+| Ollie Pennington | Slot | 26 | 78 | NSH | BAL | 18 | $34.1M | 4 | free agency | TOR, PHI |
+| Marquez Newwell | LT | 31 | 83 | VAN | CHI | 8 | $32.8M | 2 | free agency | DET |
+| Kerell Hatherridge | LT | 31 | 82 | ATL | NO | 23 | $32.2M | 2 | free agency | DET, CAR |
+| Kirk Bramfield | RT | 32 | 84 | BAL | DET | 15 | $31.8M | 1 | free agency | — |
+| Charles Wardward | Two high | 28 | 84 | BAL | CLE | 2 | $31.6M | 3 | free agency | MEX, DET, NO, CHI, BAL, NSH |
+| Lefiti Woodlow | Slot | 31 | 81 | NSH | DET | 38 | $31.2M | 2 | free agency | — |
+| Jameson Stockings | Boundary | 33 | 85 | BAL | BAL | 15 | $30.7M | 1 | free agency | — |
+| Ryan Goldton | C | 31 | 84 | PAR | STL | 5 | $29.8M | 2 | free agency | DET |
 
 ## Offer sheets
 
 | Date | Player | Old team | New team | APY | Tender | Outcome |
 |---|---|---|---|---|---|---|
 | Mar 14 2028 | P00586 | MIA | CIN | $10.0M | first_round | matched |
-| Mar 21 2028 | Louis Benell | STL | LA | $18.2M | first_round | matched |
-| Mar 24 2028 | P01664 | DAL | NY | $16.6M | first_round | matched |
+| Mar 21 2028 | P01430 | KC | NSH | $5.8M | original_round | matched |
+| Mar 24 2028 | P01634 | LV | NY | $9.5M | first_round | matched |
 | Apr 16 2028 | Demario Walcombe | PHI | NY | $6.0M | original_round | matched |
-| Apr 17 2028 | Lance Barkell | VAN | NY | $13.8M | first_round | matched |
-| Mar 12 2029 | P01209 | DET | NSH | $6.5M | original_round | matched |
-| Mar 20 2030 | P01395 | KC | BAL | $9.5M | second_round | matched |
-| Mar 22 2030 | P00269 | TOR | LON | $8.1M | original_round | matched |
-| Apr 6 2030 | P00476 | PIT | BOS | $10.1M | second_round | matched |
-| Apr 11 2030 | Rory McGrath | NY | BOS | $10.6M | first_round | matched |
-| Mar 14 2031 | P02292 | STL | ATL | $12.2M | first_round | matched |
-| Mar 13 2032 | Termar Granlow | VAN | NY | $24.0M | first_round | matched |
-| Apr 5 2032 | Thatcher Pemward | MUN | CLE | $41.9M | first_round | matched |
-| Apr 14 2032 | Zane Stoneton | MAD | BOS | $19.3M | first_round | matched |
-| Mar 12 2033 | Noah Hartworth | ATL | NY | $26.2M | first_round | matched |
-| Mar 18 2033 | Derwin Sherhurst | PAR | DAL | $15.2M | first_round | matched |
-| Mar 26 2033 | P03475 | MAD | BOS | $14.8M | first_round | matched |
-| Apr 13 2033 | P04168 | CIN | DET | $11.3M | second_round | matched |
-| Mar 20 2034 | Gerard Dunn | LV | BOS | $6.2M | original_round | matched |
-| Mar 24 2034 | Tyante Edburn | STL | BAL | $26.0M | first_round | matched |
-| Apr 2 2034 | Rafael Lefèvre | STL | BAL | $19.0M | first_round | matched |
-| Mar 20 2035 | Tremari Bridgebrook | SEA | MIA | $15.4M | first_round | matched |
-| Mar 24 2035 | Samuel Iverson | KC | DC | $20.8M | first_round | matched |
-| Apr 3 2035 | Ray Lindden | NSH | BAL | $20.8M | first_round | matched |
-| Apr 6 2036 | Curt Caldwood | MAD | BAL | $39.5M | first_round | matched |
+| Mar 12 2029 | P01278 | MIN | NY | $9.8M | first_round | matched |
+| Mar 22 2030 | P00100 | BAY | PHI | $14.0M | first_round | matched |
+| Apr 11 2030 | Rory McGrath | NY | TOR | $14.1M | first_round | matched |
+| Mar 14 2031 | Keegan Pinehurst | NO | NY | $17.8M | first_round | matched |
+| Mar 19 2031 | P02322 | CIN | BOS | $7.1M | original_round | matched |
+| Apr 1 2031 | Terrence Lindsey | HOU | TOR | $39.7M | first_round | matched |
+| Apr 16 2031 | P01096 | MAD | PHI | $12.1M | second_round | matched |
+| Mar 12 2032 | Terrick Nolan | LON | DAL | $6.3M | original_round | matched |
+| Mar 13 2032 | P02759 | PIT | BAL | $20.4M | first_round | matched |
+| Mar 28 2032 | P02942 | MIA | MIN | $7.9M | second_round | matched |
+| Mar 30 2032 | P02931 | BAL | ATL | $6.1M | original_round | matched |
+| Apr 5 2032 | Tervin Fenford | NSH | MIN | $10.1M | second_round | matched |
+| Apr 6 2032 | Ivan Dalden | CHI | CLE | $15.5M | first_round | matched |
+| Apr 14 2032 | Tatum Midridge | MEX | CLE | $27.0M | first_round | matched |
+| Apr 16 2032 | Deshon Bridgeell | CHI | MIN | $10.2M | second_round | matched |
+| Mar 12 2033 | Dante Roach | ATL | NSH | $12.3M | right_of_first_refusal | matched |
+| Mar 21 2033 | Lee Noble | DAL | DEN | $6.3M | right_of_first_refusal | matched |
+| Mar 26 2033 | Fletcher Nelson | MIA | NY | $22.5M | first_round | matched |
+| Apr 9 2033 | P03198 | CHI | DEN | $7.1M | original_round | matched |
+| Apr 13 2033 | Treandre Barkwood | PAR | DEN | $9.2M | second_round | matched |
+| Apr 16 2033 | Termarcus Ralwell | CHI | LV | $6.5M | original_round | matched |
+| Mar 20 2034 | Thomas Ridgemore | HOU | CAR | $19.5M | first_round | matched |
+| Apr 2 2034 | Andrew Knightman | NO | NSH | $9.3M | original_round | matched |
+| Mar 24 2035 | Truman Belfield | LON | PHI | $38.6M | first_round | matched |
+| Apr 3 2035 | Tanner Kingsberg | LV | CAR | $11.5M | second_round | matched |
+| Apr 11 2035 | Jaylon Blackwell | DEN | LV | $10.6M | second_round | matched |
+| Mar 11 2036 | Darrin Wader | NY | BOS | $14.5M | second_round | matched |
+| Apr 11 2036 | Joseph Bridgeton | TOR | BAL | $19.6M | first_round | matched |
+| Apr 17 2036 | Ron Cartworth | SEA | BAL | $22.1M | first_round | pending |

@@ -84,6 +84,13 @@ struct OwnerGoal {
     std::string tier, kind, label; // tier: primary | secondary | stretch | condition
     int target = 0;
     int met = -1;                  // -1 open, 0 missed, 1 met
+    // a vision (owner.json `visions`): its id, how seasons count (any | count | every | average | end), the
+    // threshold a season's metric must reach, seasons needed (count), the window, progress so far, and the
+    // metric's value when the vision was set (growth / improvement kinds)
+    std::string id, mode;
+    double threshold = 0, base = 0, sum = 0;
+    int need = 0, years = 0, progress = 0, startSeason = 0;
+    bool below = false; // the metric must stay at or under the threshold (dead money, rank, incidents)
 };
 struct OwnerState {
     std::map<std::string, int> scales; // patience, spending, horizon, involvement, motive (1-20)

@@ -15,7 +15,172 @@
   //   starting by week 8).
   // Stakes: standing points for meeting / missing each tier.
   "goals": { "stakes": { "primary": [10, -18], "secondary": [5, -7], "stretch": [8, 0] }, "rebuildWinShare": 0.4, "contendWinShare": 0.6,
-             "visionYears": 3, "vision": { "met": 15, "missed": -15 } },
+             "vision": { "met": 15, "missed": -15 } },
+
+  // Visions (#179): the owner's multi-season mandate. When one is settled (met or missed) or a GM is fired, a
+  // new one is drawn at the next league year from those whose `when` fits - last season's win share
+  // (`lastShare`), the owner's scales (1-20), `market` (1-5), `abroad` (a club outside the US / Canada) -
+  // weighted by `weight`. `kind` is the metric read at each season's review; `mode` how seasons count:
+  //   any = reach `target` in any season of the window; count = in `need` seasons; every = every season;
+  //   average = the window's mean; end = in the last season only.
+  // Kinds: title, playoffs, playoff_win, division, wins, win_share, winning_record, improve (win share gain
+  // over last season's), profit, develop_qb, fill (%), fan_confidence, fan_growth (% of the fan base),
+  // atmosphere, revenue_vs_league (x the league mean), young_core (25 or under, 75+), stars (90+),
+  // international_players, drafted_starters (own picks in years 1-3 starting 8+ games), facilities (mean
+  // level), players_approval, media_approval, fans_approval, identity (1 emerging, 2 established, 3 defining).
+  // Labels: {n} years left, {seasons}, {target}, {need}. A vision that needs the business layer has
+  // `needsBusiness`; `below` = the metric must stay at or under the target (dead money, ranks, incidents).
+  // More filters: `drought` (seasons since the last playoff trip), `hasRival` (the club's rival is in the league).
+  // More kinds (#180): conf_final, host_playoff, bye, rival_wins, home_division_unbeaten, top_pick_starter (own
+  // first-rounder, pick 15 or better, years 1-3, 8+ starts), late_pro_bowl (own pick from round 4+ at the Pro
+  // Bowl), homegrown_star (international, own pick, 85+), legacy (own pick, 10+ seasons with us),
+  // starters_age_drop (years, the top 22 by overall), homegrown_share (% of the top 22 drafted by us),
+  // dead_money_pct, stars_lost / big_fa (85+ free agents out / in this league year), ol_rank,
+  // tickets_share_gain / suites_share_gain (x the league mean, gain on last season), ops_share_drop (points of
+  // revenue), merch_rank, family_sat, core_gain / intl_fans_gain (points of the fan mix), region_vs_rival (fan
+  // base / the rival's), sellout_losing, incidents, hc_changes, unhappy_players, fa_reputation (the tags' free
+  // agent pull), proud, frugal_playoffs (cap use 90% or less and the playoffs), spend_win (97%+ and the
+  // playoffs), parked (waits for a system not built yet: weight 0 until then).
+  //
+  // FIRST PASS (Rob, 2026-11-18): every suggested vision is in; targets, weights and filters will get tuning,
+  // and more visions will be added later (sponsors, stadium projects, a team sale and owner meddling switch the
+  // parked ones on).
+  "visions": [
+    { "id": "title_window", "label": "Win a title within {n} {seasons}", "kind": "title", "mode": "any", "years": 3, "weight": 2.0,
+      "when": { "lastShare": [0.55, 1.0], "horizon": [1, 13] } },
+    { "id": "title_now", "label": "Win the championship this season or next - the owner's clock is running", "kind": "title", "mode": "any", "years": 2, "weight": 1.5,
+      "when": { "lastShare": [0.65, 1.0], "horizon": [1, 7], "patience": [1, 9] } },
+    { "id": "sustained", "label": "Make the playoffs in {need} of the next {n} {seasons}", "kind": "playoffs", "mode": "count", "need": 2, "years": 3, "weight": 2.0,
+      "when": { "lastShare": [0.6, 1.0], "horizon": [8, 20] } },
+    { "id": "deep_run", "label": "Win a playoff game within {n} {seasons}", "kind": "playoff_win", "mode": "any", "years": 3, "weight": 1.5,
+      "when": { "lastShare": [0.45, 0.75] } },
+    { "id": "playoff_team", "label": "Build a playoff team within {n} {seasons}", "kind": "playoffs", "mode": "any", "years": 3, "weight": 2.0,
+      "when": { "lastShare": [0.0, 0.55] } },
+    { "id": "division_crown", "label": "Win the division within {n} {seasons}", "kind": "division", "mode": "any", "years": 3, "weight": 1.5,
+      "when": { "lastShare": [0.45, 0.75] } },
+    { "id": "no_losing", "label": "No losing seasons: at least .500 every year for {n} {seasons}", "kind": "winning_record", "mode": "every", "target": 1, "years": 3, "weight": 1.0,
+      "when": { "lastShare": [0.5, 1.0], "patience": [1, 12] } },
+    { "id": "respectable", "label": "Be respectable: win {target}% of our games across the next {n} {seasons}", "kind": "win_share", "mode": "average", "target": 0.5, "years": 3, "weight": 1.5,
+      "when": { "lastShare": [0.3, 0.55] } },
+    { "id": "turnaround", "label": "Turn it around: win {target}% more of our games within {n} {seasons}", "kind": "improve", "mode": "any", "target": 0.2, "years": 2, "weight": 2.0,
+      "when": { "lastShare": [0.0, 0.35], "horizon": [1, 12] } },
+    { "id": "rebuild_core", "label": "Rebuild properly: {target} young players (25 or under, 75+) on the roster in {n} {seasons}", "kind": "young_core", "mode": "end", "target": 5, "years": 4, "weight": 2.0,
+      "when": { "lastShare": [0.0, 0.45], "horizon": [10, 20] } },
+    { "id": "draft_pipeline", "label": "Draft and develop: {target} of our own picks starting within {n} {seasons}", "kind": "drafted_starters", "mode": "any", "target": 4, "years": 3, "weight": 1.5,
+      "when": { "horizon": [11, 20] } },
+    { "id": "franchise_qb", "label": "Find a franchise quarterback (26 or under, 75+) within {n} {seasons}", "kind": "develop_qb", "mode": "any", "years": 3, "weight": 1.5,
+      "when": { "horizon": [9, 20] } },
+    { "id": "star_power", "label": "Put stars on the field: {target} players at 90+ within {n} {seasons}", "kind": "stars", "mode": "any", "target": 2, "years": 3, "weight": 1.0,
+      "when": { "involvement": [12, 20] } },
+    { "id": "profit_every_year", "label": "Turn a profit every season for {n} {seasons}", "kind": "profit", "mode": "every", "years": 3, "weight": 2.0, "needsBusiness": true,
+      "when": { "motive": [13, 20] } },
+    { "id": "rich_club", "label": "Become one of the league's richest clubs ({target}x the league's mean revenue) within {n} {seasons}", "kind": "revenue_vs_league", "mode": "any", "target": 1.1, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [12, 20], "market": [4, 5] } },
+    { "id": "sell_out", "label": "Fill the stadium: {target}% or better every season for {n} {seasons}", "kind": "fill", "mode": "every", "target": 95, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [11, 20] } },
+    { "id": "win_city_back", "label": "Win the city back: fan confidence {target}+ within {n} {seasons}", "kind": "fan_confidence", "mode": "any", "target": 62, "years": 3, "weight": 1.5, "needsBusiness": true,
+      "when": { "lastShare": [0.0, 0.45] } },
+    { "id": "grow_fans", "label": "Grow the fan base by {target}% within {n} {seasons}", "kind": "fan_growth", "mode": "any", "target": 2, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [10, 20] } },
+    { "id": "international", "label": "Build an international roster: {target}+ international players within {n} {seasons}", "kind": "international_players", "mode": "any", "target": 3, "years": 3, "weight": 2.0,
+      "when": { "abroad": true } },
+    { "id": "loudest", "label": "Make ours the loudest stadium in the league (atmosphere {target}+) within {n} {seasons}", "kind": "atmosphere", "mode": "any", "target": 80, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [1, 10] } },
+    { "id": "culture", "label": "Build a winning culture: player approval {target}+ within {n} {seasons}", "kind": "players_approval", "mode": "any", "target": 58, "years": 3, "weight": 1.0,
+      "when": { "patience": [10, 20] } },
+    { "id": "identity", "label": "Give the club an identity (established or better) within {n} {seasons}", "kind": "identity", "mode": "any", "target": 2, "years": 3, "weight": 1.0,
+      "when": { "horizon": [10, 20] } },
+    { "id": "facilities", "label": "World-class facilities: an average level of {target}+ in {n} {seasons}", "kind": "facilities", "mode": "end", "target": 4.5, "years": 4, "weight": 1.0,
+      "when": { "spending": [12, 20] } },
+    { "id": "keep_fans", "label": "Keep the fans with us: fan approval Neutral or better every season for {n} {seasons}", "kind": "fans_approval", "mode": "every", "target": 40, "years": 3, "weight": 1.0,
+      "when": { "patience": [12, 20] } },
+    { "id": "media_darling", "label": "Win the media over: media approval {target}+ within {n} {seasons}", "kind": "media_approval", "mode": "any", "target": 50, "years": 3, "weight": 0.7,
+      "when": { "involvement": [13, 20] } },
+
+    // ---- Winning, more (#180)
+    { "id": "conference_final", "label": "Reach the conference final within {n} {seasons}", "kind": "conf_final", "mode": "any", "years": 3, "weight": 1.5,
+      "when": { "lastShare": [0.55, 1.0] } },
+    { "id": "rival_sweep", "label": "Sweep our rival in {need} of the next {n} {seasons}", "kind": "rival_wins", "mode": "count", "target": 2, "need": 2, "years": 3, "weight": 1.0,
+      "when": { "hasRival": true, "involvement": [9, 20] } },
+    { "id": "host_playoff", "label": "Host a playoff game within {n} {seasons}", "kind": "host_playoff", "mode": "any", "years": 3, "weight": 1.5,
+      "when": { "lastShare": [0.45, 0.8] } },
+    { "id": "first_round_bye", "label": "Earn a first-round bye within {n} {seasons}", "kind": "bye", "mode": "any", "years": 4, "weight": 1.0,
+      "when": { "lastShare": [0.6, 1.0] } },
+    { "id": "dynasty", "label": "Build a dynasty: {need} titles in the next {n} {seasons}", "kind": "title", "mode": "count", "need": 2, "years": 5, "weight": 0.5,
+      "when": { "lastShare": [0.7, 1.0], "horizon": [8, 20] } },
+    { "id": "end_drought", "label": "End the playoff drought within {n} {seasons}", "kind": "playoffs", "mode": "any", "years": 3, "weight": 2.5,
+      "when": { "drought": [5, 99] } },
+
+    // ---- Building the roster, more
+    { "id": "first_round_hit", "label": "Hit on a first-round pick: one of our top-15 picks starting within {n} {seasons}", "kind": "top_pick_starter", "mode": "any", "target": 1, "years": 3, "weight": 1.0,
+      "when": { "lastShare": [0.0, 0.5] } },
+    { "id": "get_younger", "label": "Get younger: lower the starters' mean age by {target} year in {n} {seasons}", "kind": "starters_age_drop", "mode": "end", "target": 1, "years": 3, "weight": 1.0,
+      "when": { "horizon": [11, 20] } },
+    { "id": "win_with_our_own", "label": "Win with our own: {target}% of the starters drafted by us in {n} {seasons}", "kind": "homegrown_share", "mode": "end", "target": 50, "years": 4, "weight": 1.0,
+      "when": { "horizon": [12, 20], "spending": [1, 10] } },
+    { "id": "clean_books", "label": "Clean up the books: dead money under {target}% of the cap within {n} {seasons}", "kind": "dead_money_pct", "mode": "any", "below": true, "target": 5, "years": 2, "weight": 1.0,
+      "when": { "spending": [1, 10] } },
+    { "id": "keep_our_stars", "label": "Keep our stars: no 85+ player leaves in free agency for {n} {seasons}", "kind": "stars_lost", "mode": "every", "below": true, "target": 0, "years": 3, "weight": 1.0,
+      "when": { "spending": [11, 20] } },
+    { "id": "big_free_agent", "label": "Land a big free agent (85+) within {n} {seasons}", "kind": "big_fa", "mode": "any", "target": 1, "years": 2, "weight": 1.0,
+      "when": { "spending": [13, 20], "horizon": [1, 10] } },
+    { "id": "best_line", "label": "Build the best offensive line in the league (top {target}) within {n} {seasons}", "kind": "ol_rank", "mode": "any", "below": true, "target": 3, "years": 3, "weight": 0.7 },
+    { "id": "late_round_gem", "label": "Develop a Pro Bowler from a round-4-or-later pick within {n} {seasons}", "kind": "late_pro_bowl", "mode": "any", "target": 1, "years": 4, "weight": 0.7,
+      "when": { "horizon": [10, 20] } },
+
+    // ---- Money, more
+    { "id": "ticket_growth", "label": "Grow ticket revenue against the league by {target} without losing the crowd within {n} {seasons}", "kind": "tickets_share_gain", "mode": "any", "target": 0.1, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [12, 20] } },
+    { "id": "cut_costs", "label": "Cut operating costs by {target} points of revenue within {n} {seasons}", "kind": "ops_share_drop", "mode": "any", "target": 2, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [14, 20], "spending": [1, 9] } },
+    { "id": "premium_seats", "label": "Sell more premium seats: suite revenue up {target} against the league within {n} {seasons}", "kind": "suites_share_gain", "mode": "any", "target": 0.15, "years": 3, "weight": 0.7, "needsBusiness": true,
+      "when": { "motive": [12, 20], "market": [3, 5] } },
+    { "id": "merch_top5", "label": "Top-{target} merchandise sales within {n} {seasons}", "kind": "merch_rank", "mode": "any", "below": true, "target": 5, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [11, 20] } },
+    { "id": "naming_rights", "label": "Land a stadium naming-rights deal (waits for sponsors)", "kind": "parked", "mode": "any", "years": 3, "weight": 0 },
+    { "id": "stadium_funding", "label": "Win public money for a new stadium (waits for stadium projects)", "kind": "parked", "mode": "any", "years": 5, "weight": 0 },
+    { "id": "raise_value", "label": "Raise the club's value before a sale (waits for team sales)", "kind": "parked", "mode": "any", "years": 3, "weight": 0 },
+
+    // ---- Fans and the city, more
+    { "id": "families_back", "label": "Bring families back: family fan satisfaction {target}+ within {n} {seasons}", "kind": "family_sat", "mode": "any", "target": 65, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "motive": [1, 12] } },
+    { "id": "fans_for_life", "label": "Turn fair-weather fans into core fans: core share up {target} points within {n} {seasons}", "kind": "core_gain", "mode": "any", "target": 2, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "horizon": [10, 20] } },
+    { "id": "win_the_region", "label": "Win the region: a bigger fan base than our rival's within {n} {seasons}", "kind": "region_vs_rival", "mode": "any", "target": 1.0, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "hasRival": true, "motive": [1, 12] } },
+    { "id": "loyal_crowd", "label": "A loyal crowd: sell out ({target}%+) through a losing season within {n} {seasons}", "kind": "sellout_losing", "mode": "any", "target": 1, "years": 3, "weight": 0.5, "needsBusiness": true,
+      "when": { "lastShare": [0.0, 0.5] } },
+
+    // ---- Culture and the club, more
+    { "id": "clean_house", "label": "A clean house: no league discipline incidents for {n} {seasons}", "kind": "incidents", "mode": "every", "below": true, "target": 0, "years": 2, "weight": 1.0,
+      "when": { "involvement": [10, 20] } },
+    { "id": "stability", "label": "Keep the head coach for {n} {seasons}", "kind": "hc_changes", "mode": "every", "below": true, "target": 0, "years": 3, "weight": 1.0,
+      "when": { "patience": [13, 20] } },
+    { "id": "happy_room", "label": "A locker room with no Unhappy players at season end for {n} {seasons}", "kind": "unhappy_players", "mode": "every", "below": true, "target": 0, "years": 2, "weight": 1.0,
+      "when": { "patience": [10, 20] } },
+    { "id": "destination", "label": "Be a destination: a reputation free agents like within {n} {seasons}", "kind": "fa_reputation", "mode": "any", "target": 0.05, "years": 3, "weight": 1.0,
+      "when": { "spending": [10, 20] } },
+
+    // ---- International, more
+    { "id": "homegrown_star", "label": "Develop a homegrown international star (our pick, 85+) within {n} {seasons}", "kind": "homegrown_star", "mode": "any", "target": 1, "years": 4, "weight": 1.0,
+      "when": { "abroad": true } },
+    { "id": "intl_merch", "label": "Grow our international following: international fans up {target} points within {n} {seasons}", "kind": "intl_fans_gain", "mode": "any", "target": 2, "years": 3, "weight": 1.0, "needsBusiness": true,
+      "when": { "abroad": true } },
+    { "id": "fortress", "label": "Make home a fortress: no home loss to a division rival in a season within {n} {seasons}", "kind": "home_division_unbeaten", "mode": "any", "target": 1, "years": 3, "weight": 1.0,
+      "when": { "abroad": true } },
+
+    // ---- Owner-specific (personality)
+    { "id": "city_proud", "label": "Make this city proud: a winning season with fan confidence {target}+ within {n} {seasons}", "kind": "proud", "mode": "any", "target": 65, "years": 3, "weight": 1.5, "needsBusiness": true,
+      "when": { "motive": [1, 7] } },
+    { "id": "play_my_guy", "label": "Play my guy: the owner's favourite starts every game (waits for owner meddling)", "kind": "parked", "mode": "every", "years": 2, "weight": 0,
+      "when": { "involvement": [15, 20] } },
+    { "id": "frugal_contender", "label": "Stay at 90% of the cap or less and still make the playoffs within {n} {seasons}", "kind": "frugal_playoffs", "mode": "any", "target": 1, "years": 3, "weight": 1.5,
+      "when": { "spending": [1, 6] } },
+    { "id": "spend_and_win", "label": "Spend to the cap (97%+) and make the playoffs within {n} {seasons}", "kind": "spend_win", "mode": "any", "target": 1, "years": 2, "weight": 1.5,
+      "when": { "spending": [15, 20], "horizon": [1, 10] } },
+    { "id": "retire_a_jersey", "label": "Retire a jersey: one of our own picks plays 10 seasons for us, within {n} {seasons}", "kind": "legacy", "mode": "any", "target": 1, "years": 5, "weight": 0.5,
+      "when": { "horizon": [14, 20] } }
+  ],
   // Standing (U4) 0-100: a 5-step label + trend. Each game week it moves toward a target set by results
   // against expectations (and fan approval), at pace x (1.4 - patience / 20) (impatient owners move faster;
   // bigger markets are more demanding: x (1 + market x (marketIndex - 3))). Emergency meeting the first time
@@ -34,6 +199,8 @@
   // missing it costs `conditionMiss`).
   "talks": { "perSeason": 2, "conditionMiss": -6 },
   // On firing: the GM (and, with chance `coachToo`, the head coach) is replaced; a new GM brings a new
-  // philosophy; standing resets to `start`. Owners give a GM at least `minSeasons` full seasons.
-  "firing": { "coachToo": 0.5, "minSeasons": 2 }
+  // philosophy and a fresh vision, and reads the owner through the fog again; standing resets to `start`.
+  // Owners give a GM at least `minSeasons` full seasons. At league start each GM has already served
+  // `startTenure` seasons (random in the range) so the owners' clocks don't all run out together (#179).
+  "firing": { "coachToo": 0.5, "minSeasons": 2, "startTenure": [0, 6] }
 }

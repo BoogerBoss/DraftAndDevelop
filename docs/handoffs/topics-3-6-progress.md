@@ -398,3 +398,11 @@ MG32 commit: `69c1620`.
 - `tickets` in business.json: a season price set before the season (`seasonPrice` in BusinessState, exported in `levers`), `inSeasonBand` 0.1, `priceMin` 0.85, demand `form` over three seasons, `winShare` 2.0 with `winRange` [0.55, 1.5].
 - New test: two 2-15 seasons put a club at the floor price filling about 65 %; a 15-2 club sells out at a higher price.
 - Next in Rob's section-by-section review: the rest of Business, then Owner, League health, Market.
+
+### MG31R — Review: owner visions, staggered GM tenure, fog reset (Rob, 2026-11-18; inference #179)
+- Visions: `visions` in owner.json (25), chosen in `choose_vision` and scored each season in `score_vision` (owner.cpp); exported with id, mode, progress, need, since; the Owner tab has a vision card and a league-wide visions table.
+- `firing.startTenure` [0, 6]: GMs start part-way through their time; `fire_gm` resets `seasonsKnown` and the vision.
+- New test: vision variety, staggered tenure and deadlines, `every` and `count` modes, a fired GM back in the fog.
+- Next in Rob's review: League health, then Market.
+
+- Follow-up (#180, Rob): every suggested vision added (62 in all, 4 parked at weight 0 waiting for sponsors, stadium projects, team sales and owner meddling). First pass only: targets, weights and filters will get tuning, and more visions will come. New test: every kind in owner.json has a scoring rule; parked visions are never drawn.

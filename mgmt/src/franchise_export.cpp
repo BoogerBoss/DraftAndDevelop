@@ -562,7 +562,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if (x.teamId == t.id && (x.kind == "owner_review" || x.kind == "owner_meeting" || x.kind == "owner_talk" || x.kind == "gm_fired" || x.kind == "hc_fired"))
                     log.push_back(OJson::array({iso_date(x.day), x.kind, x.detail}));
             teams[t.id] = {{"scales", scales}, {"seen", seen}, {"seasonsKnown", o.seasonsKnown}, {"standing", round1(o.standing)}, {"standingLabel", standing_label(w, o.standing)},
-                           {"trend", standing_trend(w, t.id)}, {"goals", goals}, {"vision", {{"label", o.vision.label}, {"deadline", o.visionDeadline}, {"met", o.vision.met}}},
+                           {"trend", standing_trend(w, t.id)}, {"goals", goals}, {"vision", {{"id", o.vision.id}, {"label", o.vision.label}, {"kind", o.vision.kind}, {"mode", o.vision.mode}, {"deadline", o.visionDeadline}, {"met", o.vision.met}, {"progress", o.vision.progress}, {"need", o.vision.need}, {"since", o.vision.startSeason}}},
                            {"gmSeasons", o.gmSeasons}, {"talksThisSeason", o.talksThisSeason}, {"log", log}};
         }
         j["teams"] = teams;

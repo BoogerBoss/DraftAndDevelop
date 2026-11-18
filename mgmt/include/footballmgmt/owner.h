@@ -19,5 +19,7 @@ std::string standing_label(const World& w, double standing);
 std::string standing_trend(const World& w, const std::string& team);
 int owner_scale_seen(const World& w, const std::string& team, const std::string& scale); // the GM's read (fogged)
 void fire_gm(World& w, const std::string& team, const std::string& reason);
+// A vision kind's metric for a team now; `known` = false when owner.json names a kind with no rule.
+double owner_vision_metric(const World& w, const std::string& team, const OwnerGoal& v, bool& known);
 
 } // namespace fmgmt

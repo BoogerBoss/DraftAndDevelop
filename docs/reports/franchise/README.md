@@ -19,11 +19,11 @@ Seasons played:
 |---|---|
 | 2027 | Atlanta Firebirds |
 | 2028 | Denver Prospectors |
-| 2029 | Chicago Blizzard |
-| 2030 | Seattle Evergreens |
+| 2029 | Munich Monks |
+| 2030 | Philadelphia Founders |
 | 2031 | Madrid Imperials |
-| 2032 | Dallas Wranglers |
-| 2033 | Dallas Wranglers |
-| 2034 | Munich Monks |
-| 2035 | Nashville Troubadours |
-| 2036 | Boston Freedom |
+| 2032 | St. Louis Archers |
+| 2033 | New York Skyline |
+| 2034 | Pittsburgh Forge |
+| 2035 | Houston Slicks |
+| 2036 | New York Skyline |

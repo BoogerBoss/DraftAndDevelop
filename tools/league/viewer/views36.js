@@ -796,9 +796,16 @@
     view.append(card(`${teamName(team)} — owner standing: ${T.standingLabel} ${arrow[T.trend]} (GM season ${T.gmSeasons + 1})`, UI.table([
       { label: "Scale", get: (e) => `${X.scaleLabels[e[0]][0]} ↔ ${X.scaleLabels[e[0]][1]}` },
       { label: "GM's read", get: (e) => T.seen[e[0]], num: true }, { label: "Truth", get: (e) => e[1], num: true }], Object.entries(T.scales))));
-    view.append(card(`Goals this season (vision: ${T.vision.label}, by ${T.vision.deadline})`, UI.table([
+    const vstat = (v) => (v.met === 1 ? "met" : v.met === 0 ? "missed" : v.mode === "count" ? `open (${v.progress} of ${v.need} so far)` : v.mode === "every" && v.progress ? `open (${v.progress} season(s) kept)` : "open");
+    view.append(card(`Vision: ${T.vision.label}`, UI.kv([["Set", String(T.vision.since)], ["Deadline", String(T.vision.deadline)], ["How seasons count", label(T.vision.mode || "")], ["Status", vstat(T.vision)]])));
+    view.append(card("Goals this season", UI.table([
       { label: "Tier", get: (g) => label(g.tier) }, { label: "Goal", get: (g) => g.label },
       { label: "Result", get: (g) => (g.met === 1 ? "met" : g.met === 0 ? "missed" : "open") }], T.goals)));
+    const vrows = Object.entries(X.teams).map(([id, t]) => ({ id, t }));
+    view.append(wide("Visions across the league", UI.table([
+      { label: "Team", get: (r) => teamName(r.id) }, { label: "Vision", get: (r) => r.t.vision.label }, { label: "Set", get: (r) => r.t.vision.since, num: true },
+      { label: "Deadline", get: (r) => r.t.vision.deadline, num: true }, { label: "Status", get: (r) => vstat(r.t.vision) },
+      { label: "GM season", get: (r) => r.t.gmSeasons + 1, num: true }, { label: "Standing", get: (r) => r.t.standingLabel }], vrows)));
     view.append(wide("Reviews, meetings, talks", UI.table([
       { label: "Date", get: (l) => l[0] }, { label: "What", get: (l) => label(l[1]) }, { label: "Detail", get: (l) => l[2] }], T.log.slice().reverse())));
     view.append(wide(`Firings across the league (${X.firings.length})`, UI.table([
