@@ -384,10 +384,10 @@ TEST_CASE("a blitzer from depth times the snap: the robber reaches the line soon
     CHECK(sharp < slow);
 }
 
-TEST_CASE("a lineman's pickup is a contest: a fast gap shooter beats it more often")
+TEST_CASE("a lineman's pickup is a contest: speed and block shedding against footwork and technique")
 {
     // Docs: rulebook section 16, *The pickup contest*.
-    auto walled = [](int speed, int shoots) {
+    auto walled = [](int speed, int shed, int ol = 70) {
         int w = 0, n = 0;
         for (int k = 0; k < 300; ++k) {
             PassSetup s;
@@ -397,7 +397,11 @@ TEST_CASE("a lineman's pickup is a contest: a fast gap shooter beats it more oft
             s.full_line = true;
             s.seed = 8800 + std::uint64_t(k);
             s.defenders[6].speed = speed;
-            s.defenders[6].shoots_gaps = shoots;
+            s.defenders[6].block_shedding = shed;
+            for (LinemanRatings& l : s.line) {
+                l.footwork = ol;
+                l.technique = ol;
+            }
             PassPlay p(s);
             bool held = false;
             while (!p.over()) {
@@ -409,7 +413,9 @@ TEST_CASE("a lineman's pickup is a contest: a fast gap shooter beats it more oft
         }
         return 100.0 * w / n;
     };
-    const double shooter = walled(95, 90), stay_home = walled(55, 10);
-    MESSAGE("robber picked up: fast gap shooter " << shooter << "%, slow stay-home " << stay_home << "%");
+    const double shooter = walled(95, 90), stay_home = walled(55, 50), good_line = walled(75, 75, 95), poor_line = walled(75, 75, 45);
+    MESSAGE("robber picked up: fast, sheds blocks well " << shooter << "%, slow, poor shedder " << stay_home << "%; line footwork and technique 95 "
+                                                         << good_line << "%, 45 " << poor_line << "%");
     CHECK(stay_home > shooter + 15);
+    CHECK(good_line > poor_line + 15);
 }

@@ -2103,22 +2103,25 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                 if (on && !walled_rolled_[std::size_t(i)]) {
                     walled_rolled_[std::size_t(i)] = true;
                     const SkillRatings& dr = setup_.defenders[std::size_t(i)];
-                    const Scalar t = unit(dr.tackling);
+                    const Scalar t = unit(dr.block_shedding);
                     if (via >= 0) {
-                        // A lineman's pickup is a contest (Rob 2026-11-18; T). The defender slips
-                        // it - dips under, rips past, shoots the gap - with chance 0.03 + 0.04 x
-                        // his speed at the line (m/s) + 0.3 x (speed - the lineman's technique)
-                        // + 0.3 x (shoots gaps - 0.5), between 3% and 60% (about 0.25 for a timed
-                        // robber at 5.5 m/s, 0.11 for a linebacker filling at 2 m/s; T: 0.05 + 0.06 let 40% of
-                        // robbers through, pickups 45-65%). Slipped, no
-                        // pickup holds him again. Otherwise the lineman has him: 1.0-2.5 s, never
-                        // free with chance 0.15 - 0.15 x (tackling - 0.75), and a tighter hold
-                        // than a stalk block (he can't reach out of it as easily).
+                        // A lineman's pickup is a contest (Rob 2026-11-18). The defender slips it -
+                        // dips under, rips past - with chance 0.03 + 0.04 x his speed at the line
+                        // (m/s: a timed blitz's momentum) + 0.6 x (his speed and block shedding,
+                        // averaged, - the lineman's footwork and technique, averaged), between 3%
+                        // and 70%: about 0.25 for a timed robber at 5.5 m/s, 0.11 for a linebacker
+                        // filling at 2 m/s, at even ratings (T: 0.05 + 0.06 per m/s let 40% of
+                        // robbers through; at 0.4 x the ratings moved it only 11-14 points
+                        // between extremes).
+                        // Shoots gaps is a tendency (how often he tries), not a skill: it's not in
+                        // the roll. Slipped, no pickup holds him again. Otherwise the lineman has
+                        // him: 1.0-2.5 s, never free with chance 0.15 - 0.15 x (block shedding -
+                        // 0.75), and a tighter hold than a stalk block (he can't reach out of it
+                        // as easily).
                         const LinemanRatings& lr = setup_.line[std::size_t(via)];
                         const Scalar coming = max(Scalar(0), -d.vel.x);
-                        const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * coming + Scalar(0.3) * (unit(dr.speed) - unit(lr.technique)) +
-                                                        Scalar(0.3) * (unit(dr.shoots_gaps) - Scalar(0.5)),
-                                                    Scalar(0.03), Scalar(0.6));
+                        const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - Scalar(0.5) * (unit(lr.footwork) + unit(lr.technique));
+                        const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * coming + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
                         if (rng01() < p_slip) {
                             beat_pickup_[std::size_t(i)] = true;
                             until = tick;

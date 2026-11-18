@@ -32,6 +32,7 @@ struct SkillRatings {
     int ball_security = 75;
     // Tackling (defenders)
     int tackling = 75;
+    int block_shedding = 75; // getting off a block: beating a lineman's pickup, shedding a stalk block (design 02 run defence)
     int hit_power = 75;
     // Man coverage (defensive backs): mirroring and transitions (hip turn, extra steps at the
     // break), and the jam at the line (press vs the receiver's release).

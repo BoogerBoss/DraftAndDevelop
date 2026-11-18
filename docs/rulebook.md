@@ -927,16 +927,19 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     - **The pickup:** he steps up to cut his man off (aiming halfway between him and the gap he's
       coming at), then squares up between him and the ball. His block walls him off like any
       second-level block (below) - and, unlike the others, before the handoff too.
-    - **The pickup contest** (Rob 2026-11-18; T): when the lineman first gets to him, the
-      defender slips the block - dips under, rips past, shoots the gap - with chance 0.03 + 0.04 x
-      his speed at the line (m/s) + 0.3 x (speed - the lineman's technique) + 0.3 x (shoots gaps -
-      0.5), between 3% and 60%: about 0.25 for a timed robber at 5.5 m/s, 0.11 for a linebacker
-      filling at 2 m/s. Slipped, no pickup holds him again. Otherwise the lineman has him: held
-      1.0-2.5 s (never free with chance 0.15 - 0.15 x (tackling - 0.75)) with a lineman's grip
-      (0.6, as a defensive lineman in a block; a stalk block is 0.45), so he can't reach out for
-      the tackle as easily. (T: 0.05 + 0.06 per m/s let 40% of robbers through.) Measured: a fast
-      gap shooter (speed 95, shoots gaps 90) is picked up 50% of the time, a slow stay-home one
-      (55, 10) 86%.
+    - **The pickup contest** (Rob 2026-11-18; numbers T): when the lineman first gets to him, the
+      defender slips the block - dips under, rips past - with chance 0.03 + 0.04 x his speed at
+      the line (m/s: a timed blitz's momentum) + 0.6 x (his speed and **block shedding**, averaged,
+      - the lineman's **footwork** and **technique**, averaged), between 3% and 70%: about 0.25 for
+      a timed robber at 5.5 m/s, 0.11 for a linebacker filling at 2 m/s, at even ratings. Shoots
+      gaps is a tendency (how often he tries), not a skill, so it's not in the roll. Slipped, no
+      pickup holds him again. Otherwise the lineman has him: held 1.0-2.5 s (never free with
+      chance 0.15 - 0.15 x (block shedding - 0.75)) with a lineman's grip (0.6, as a defensive
+      lineman in a block; a stalk block is 0.45), so he can't reach out for the tackle as easily.
+      (T: 0.05 + 0.06 per m/s let 40% of robbers through; at 0.4 x the ratings moved it only 11-14
+      points between extremes.) Measured (robber blitz, zone runs and the dive): speed 95 / block
+      shedding 90 picked up 54%, 55 / 50 78%; the line's footwork and technique 95 picks him up
+      74%, 45 53%.
     - **Who goes free:** a blitzer coming where no free blocker is - counter's backside (both
       backside linemen pull), the gap a puller left - or one read late, or one the free blocker
       can't reach in time, or anyone a wrong Mike call leaves out.
@@ -1092,7 +1095,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Receivers:** stalk-block the nearest defender, between him and the ball.
   - **Walled off:** a back-seven defender with a blocker within 1.15 m, on the ball side, is
     walled off. Only after the handoff, except a pickup's block (from the snap).
-  - **Shed roll** (once): never gets off with chance 0.08 - 0.15 x (tackling - 0.75); otherwise
+  - **Shed roll** (once): never gets off with chance 0.08 - 0.15 x (block shedding - 0.75); otherwise
     sheds after 0.5-1.5 s (T: at 0.3-1.0 only 8% of carries went 10+, NFL 9-13).
   - **While walled:** 40% drive.
 - **A defender still in a block** (lineman or walled) can't square up and tackle. He gets one
@@ -1264,6 +1267,7 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     blitzers were timed, 41.7% after penalties). Fire zone gives up 10.1 yards a throw (YAC 9.0):
     its underneath droppers sit at 10-12 yd (curl-flat 12, hook 10), so the hot throw into the
     blitzer's vacated area at 5-6 yd is open and runs; timed blitzers draw that hot more often.
+    Left as is (Rob 2026-11-18): the space the hot zones leave is the fire zone's gamble.
     3rd-and-3-to-6 is 33% of third downs (NFL 27) and converts 55% (NFL 47); 3rd-and-1-2 converts
     71% (NFL 63) - no short-yardage fronts or personnel yet. Sacks 2.35 a game.
   - Runs (run tuner, call mix): 4.3 yards per carry, 15.0% stuffed, 10.0% of carries 10+ (NFL 9-13).
