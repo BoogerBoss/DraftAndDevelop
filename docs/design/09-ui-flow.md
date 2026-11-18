@@ -138,7 +138,11 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 | Sat | **Walkthrough** (locked) | **Travel** (away, locked) | — | Practice-squad call-ups executed (decided Friday) | — |
 | Sun | — | — | — | **Game day** (Segment 3) | ✅ |
 
-- **Default stops: Monday, Wednesday, Friday** (plus game day). Every stop can be delegated, down to game day only.
+- **Default stops: Monday (recap) and game day** (complaint review, Rob 2026-11-18; was Monday, Wednesday and
+  Friday). **Wednesday and Friday stop only when something needs you** (an injury call, a game-plan decision, a
+  designation the staff won't make alone); otherwise staff handle them and they show as summary lines. A setting
+  restores the Monday / Wednesday / Friday stops for hands-on players. Every stop can be delegated, down to game
+  day only. The ✅ marks in the table below are the hands-on setting.
 - The game plan lives on the **Game plan screen** with the opponent matchup panel.
 - **The day before every game is locked** (Rob, 2026-11-17): **home games → walkthrough; away games in North America
   → walkthrough + travel.** Transatlantic trips use the chosen flight day instead.
@@ -326,7 +330,8 @@ not even for round 1.
 
 **Right ~30 %: war room,** stacked:
 - **Pick ticker** (small): the last 3 picks and the next 3 on the clock, so you can follow the draft from any board
-  tab; selecting it opens the Picks tab.
+  tab. **It expands in place into a scrolling list of every pick so far** (complaint review, Rob 2026-11-18: earlier
+  rounds are never hidden); the Picks tab still shows full rounds.
 - **Offers:** trade offers for your pick (badge when new ones arrive) and **"call teams"** to trade up or down; pick
   values follow your view of the class tier. Expands when you're on the clock.
 - **Ask staff** (scouts vs coaches can disagree) · **Rumours** (who likes whom, fogged) · **Needs**, as tabs under
@@ -615,6 +620,9 @@ trade finder). PC-first like the rest of the layout (controller layered on later
 - **Filter bar:** position, age, team, contract status, availability (free agent, trade block, expiring), range on
   any column. Sort by any column; fogged ratings show as bands and sort by the middle.
 - ⓘ quick card on every name; key ratings for the filtered position bold.
+- **"Vs my starter" column** (complaint review, Rob 2026-11-18): the default views of the free-agency market, draft
+  boards and trade finder show your current starter at that position beside each player (his overall and the
+  difference), so you compare where you decide.
 - **Multi-select** (Rob 2026-11-18): **Ctrl-click** adds or removes rows, **Shift-click** selects everything between
   two rows; then add to a shortlist, compare, assign a scout.
 - **Where it's used:** every list of players, contracts or staff: roster, injuries, practice squad, draft boards,
@@ -708,7 +716,21 @@ Rules every screen follows, so the same job always looks and works the same.
   get surer: **?** (no idea, no number shown) → 1 block → 2 → 3 → 4 (as sure as you can be). Plain facts that aren't
   fogged (height, contract figures, stats) carry no meter. The value itself stays plain text in one colour, so
   tables read cleanly; the exact range is in the Why? drawer. Blocks use one accent colour (never red / yellow /
-  green, which read as quality). Replaces dots, bands and confidence words across the docs.
+  green, which read as quality). Replaces dots, bands and confidence words across the docs. **Clicking the meter**
+  (Rob 2026-11-18) opens the Why? drawer at its **confidence** part: the range behind the number, who reported it and
+  when, how many looks your staff have had, and **what would raise it** ("one more practice report", "assign a pro
+  scout", "a visit"), with the action one click away. Where a scale was shown as a word (interest, scheme
+  proficiency, visit result), prefer **a number with the meter** (complaint review: words-only is a top complaint).
+- **Delegation never does anything stupid** (complaint review, Rob 2026-11-18; extends 5g's "trustworthy"
+  auto-scouting to every delegated job): staff ratings decide how **well** a delegated job is done (judgement,
+  accuracy, value), never whether it's **sensible**. A weak GM overpays or misjudges; he never cuts your starting
+  QB, leaves a starter's slot empty or breaks a policy you set.
+- **The to-do list doesn't flood** (complaint review, Rob 2026-11-18): FYI and story items of the same kind **roll up
+  into one line** ("3 shortlisted players cut today", "5 new scouting reports"), expanding on click. **Suggestions
+  live on their pages and in the context column**, not as to-do items, unless they come with a deadline.
+- **Meetings and dialogue only when something changed** (complaint review, Rob 2026-11-18): weekly meetings, press
+  conferences and agent lines appear when there's news (a losing streak, a contract issue, a big win), not on a
+  fixed schedule, and never as a forced weekly click (Topic 5 L6).
 - **Home follows the grid too:** with the left panel (section menu + to-do) open, the rest of the screen is the same
   ~70 / 30 split: the **calendar** is the main area and the **cards** (next game, snapshot) are its context column.
 
@@ -793,6 +815,9 @@ PC first; controller support is layered on later (principles). Notes collected f
 - Text readable on a TV: revisit when controller support is built.
 
 ## Notes for later segments
+- **1080p mock-up before building** (complaint review, Rob 2026-11-18): check a live screen with the left rail, the
+  70 / 30 grid, the context column and the Why? drawer all open at 1920 × 1080, so density holds where most players
+  are (FM27 limited density modes to 1440p+ and drew complaints).
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
 - **Encyclopedia** (Rob, 2026-11-17): _done: the Front Office Handbook, 6f._
