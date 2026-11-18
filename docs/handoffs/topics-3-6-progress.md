@@ -418,3 +418,5 @@ MG32 commit: `69c1620`.
 - Findings left open (Rob to decide): veterans 30+ never sign at camp, after cuts or in season; 15-25 stars (85+) reach free agency a year; RB / S / LB top contracts below their real shares.
 
 - Market follow-ups (#184-185): the late veteran market (free_agency.cpp `fa_late`, free_agency.json `late`, franchise.cpp post-draft fill takes free agents 26 or under); the star report split (World::starFaIds, franchise_soak.cpp, Market tab). Rob asked why the best RB is 87: RBs peak as high as other positions but hold it shortest (physical 23-27, decline x1.25, cliff 29-30), so fewer are at their best at any time; the market's single 58-94 scale is why their pay lags (open: per-position elite rating).
+
+- Late market tightened (#186): backup margin 0 with an open spot / 2 when a cut is needed; in season a veteran must beat the best practice-squad player once system knowledge and money count (free_agency.cpp `system_knowledge`, `beats_own_practice_squad`; free_agency.json `late.knowledge`). Replace `system_knowledge` with Topic 4's player scheme proficiency when that is built.

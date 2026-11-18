@@ -326,6 +326,46 @@ void fa_daily(World& w)
     }
 }
 
+// #184 (Rob): how well a player knows a team's system, 0-1. Players have no per-scheme proficiency yet (Topic 4
+// designs one); until then it comes from history: on the team a full season -> `ownYear`, joined this year ->
+// `ownNew`; from outside -> `sameScheme` when his last team ran this team's scheme on his side of the ball, else
+// `otherScheme`. Specialists don't learn a scheme (`noSide`).
+double system_knowledge(const World& w, const Player& p, const std::string& team)
+{
+    const Json& K = F(w).at("late").at("knowledge");
+    static const std::set<std::string> offence{"QB", "RB", "FB", "WR", "TE", "OL"}, defence{"DL", "Edge", "LB", "CB", "S"};
+    const bool off = offence.count(p.group) > 0, def = defence.count(p.group) > 0;
+    if (!off && !def) return K.value("noSide", 1.0);
+    if (p.teamId == team) return p.yearsWithTeam >= 1 ? K.value("ownYear", 1.0) : K.value("ownNew", 0.8);
+    const auto f = w.files.find(p.id);
+    std::string last;
+    if (f != w.files.end())
+        for (auto it = f->second.seasons.rbegin(); it != f->second.seasons.rend() && last.empty(); ++it) last = it->teamId;
+    if (last.empty() || !w.teams.count(last) || !w.teams.count(team)) return K.value("otherScheme", 0.3);
+    const TeamFile& a = w.teams.at(last);
+    const TeamFile& b = w.teams.at(team);
+    const bool same = off ? (!a.offScheme.empty() && a.offScheme == b.offScheme) : (!a.defScheme.empty() && a.defScheme == b.defScheme);
+    return same ? K.value("sameScheme", 0.9) : K.value("otherScheme", 0.3);
+}
+
+// In season (practice squads exist): a veteran must beat the team's best practice-squad player at his position
+// once system knowledge and money are counted - the team would rather promote its own (#184, Rob).
+bool beats_own_practice_squad(const World& w, const Player& vet, const std::string& team, Money apy)
+{
+    const Json& K = F(w).at("late").at("knowledge");
+    const Player* own = nullptr;
+    for (const Player* q : w.on_team(team, Status::PracticeSquad))
+        if (q->group == vet.group && !w.injured(*q) && (!own || q->overall > own->overall)) own = q;
+    if (!own) return true;
+    const int s = cap_season(w);
+    const double toBase = static_cast<double>(league_cap(w, w.figures.baseSeason)) / static_cast<double>(std::max<Money>(1, league_cap(w, s)));
+    const double extraM = std::max(0.0, static_cast<double>(apy - minimum_salary(w, w.files.at(own->id).credited, s))) / 1e6 * toBase;
+    const double weight = K.value("weight", 6.0);
+    const double vetScore = vet.overall + weight * system_knowledge(w, vet, team) - K.value("costPerMillion", 0.5) * extraM;
+    const double ownScore = own->overall + weight * system_knowledge(w, *own, team);
+    return vetScore > ownScore + K.value("overPracticeSquad", 1.0);
+}
+
 // ---- The late market (#184): after the main free-agency period, unsigned veterans sign when a team has a
 // real hole - an injured starter, a position group below its minimum, or a veteran who would start - at a
 // discount that grows through camp and the cut-down, on one-year deals, until week `untilWeek` of the season.
@@ -379,8 +419,11 @@ void fa_late(World& w)
                 double weakest = 1e9;
                 for (const Player* q : w.on_team(team, Status::Roster))
                     if (q->group == p->group) weakest = std::min(weakest, static_cast<double>(q->overall));
-                if (p->overall > weakest + L.value("backupMargin", 2.0)) score = L.value("backupWeight", 0.3) * (p->overall - weakest);
+                // an open roster spot takes a better player; one that costs someone his place must be clearly better
+                const double margin = roster_count(w, team) + 1 > roster_limit(w) ? L.value("backupMarginCut", 2.0) : L.value("backupMarginOpen", 0.0);
+                if (p->overall > weakest + margin) score = L.value("backupWeight", 0.3) * (p->overall - weakest);
             }
+            if (score > 0 && w.today >= cut && !beats_own_practice_squad(w, *p, team, apy)) continue; // promote our own instead
             if (score > bestScore) { bestScore = score; best = p; bestApy = apy; }
         }
         if (!best) continue;

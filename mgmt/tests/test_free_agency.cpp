@@ -156,3 +156,33 @@ TEST_CASE("free agency: a late market signs veterans after the main period, one-
         CHECK(static_cast<int>(it == w.starFaIds.end() ? 0 : it->second.size()) == a[0]);
     }
 }
+
+TEST_CASE("free agency: in season a veteran must beat the team's own practice-squad player once system knowledge and money count (#184)")
+{
+    Franchise f{DataDir(), {"stage4-8", 6161}};
+    f.run_league_year();
+    World& w = f.w();
+    // a team with a practice-squad player, and a free-agent veteran at the same group from another scheme
+    for (const auto& t : w.L.teams) {
+        const Player* own = nullptr;
+        for (const Player* q : w.on_team(t.id, Status::PracticeSquad))
+            if (q->group != "ST") { own = q; break; } // specialists don't learn a scheme
+        if (!own) continue;
+        CHECK(system_knowledge(w, *own, t.id) >= 0.8);
+        Player vet = *own;
+        vet.id = "TEST-VET";
+        vet.teamId.clear();
+        vet.status = Status::FreeAgent;
+        vet.yearsWithTeam = 0;
+        w.files[vet.id] = PlayerFile{};
+        CHECK(system_knowledge(w, vet, t.id) <= 0.31); // no history with a team running this scheme
+        const Money minimum = minimum_salary(w, 0, cap_season(w));
+        vet.overall = own->overall + 2; // a little better on paper: knowledge keeps the team's own
+        CHECK_FALSE(beats_own_practice_squad(w, vet, t.id, minimum));
+        vet.overall = own->overall + 12; // clearly better
+        CHECK(beats_own_practice_squad(w, vet, t.id, minimum));
+        CHECK_FALSE(beats_own_practice_squad(w, vet, t.id, minimum + 40'000'000)); // but not at any price
+        w.files.erase(vet.id);
+        break;
+    }
+}

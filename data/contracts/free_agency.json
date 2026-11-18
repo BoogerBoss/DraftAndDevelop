@@ -11,10 +11,16 @@
   // team (with chance `teamChance`) looks for its best unsigned veteran (age <= maxAge) - one who would start,
   // or + `holeBonus` at a group with an injured starter or below its minimum - and offers one year at market x
   // `shareBeforeCamp` / `shareCamp` / `shareAfterCut` (never under the minimum); failing those, a backup who
-  // is rated (overall, now) above the team's weakest player at his position by `backupMargin` (scored x `backupWeight`). He signs when the offer's pull
+  // is rated (overall, now) above the team's weakest player at his position (by `backupMarginOpen` with an open
+  // roster spot, `backupMarginCut` when someone must be cut; scored x `backupWeight`). In season a veteran must also
+  // beat the team's best practice-squad player at the position by `overPracticeSquad` once system knowledge (0-1 x
+  // `weight` points: own players `ownYear` / `ownNew`, outsiders `sameScheme` / `otherScheme` by their last team's
+  // scheme) and money (`costPerMillion` points per base-season $M above the minimum) are counted. He signs when the offer's pull
   // reaches `barBeforeCamp` / `barCamp` / `barAfterCut` (veterans hold out early, settle late) (his anchored ask fades through this period); a full roster cuts its weakest at the position.
-  "late": { "fillMaxAge": 28, "fillVeterans": 2, "starterOnlyAge": 29, "starterGain": 0, "holdAge": 30, "holdBar": 0.04, "everyDays": 7, "untilWeek": 8, "teamChance": 1.0, "maxAge": 36, "holeBonus": 6, "backupMargin": 0, "backupWeight": 0.3,
-            "shareBeforeCamp": 0.85, "shareCamp": 0.75, "shareAfterCut": 0.7, "barBeforeCamp": 0.9, "barCamp": 0.75, "barAfterCut": 0.6, "reserveShare": 0.01 },
+  "late": { "fillMaxAge": 28, "fillVeterans": 2, "starterOnlyAge": 29, "starterGain": 0, "holdAge": 30, "holdBar": 0.04, "everyDays": 7, "untilWeek": 8, "teamChance": 1.0, "maxAge": 36, "holeBonus": 6, "backupMarginOpen": 0, "backupMarginCut": 2, "backupWeight": 0.3,
+            "shareBeforeCamp": 0.85, "shareCamp": 0.75, "shareAfterCut": 0.7, "barBeforeCamp": 0.9, "barCamp": 0.75, "barAfterCut": 0.6, "reserveShare": 0.01,
+            "knowledge": { "ownYear": 1.0, "ownNew": 0.8, "sameScheme": 0.9, "otherScheme": 0.3, "noSide": 1.0,
+                           "weight": 6, "costPerMillion": 0.5, "overPracticeSquad": 1 } },
   // Veteran ask anchoring (MG24M, Rob, mg23-market-changes.md section 4). A free agent paid more on his
   // previous contract asks up to `maxShare` of the gap above his current market value. His share of that:
   // base + per-point traits (ambition and ego push it up; coachability, loyalty and professionalism pull it
