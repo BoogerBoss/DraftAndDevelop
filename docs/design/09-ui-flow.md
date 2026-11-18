@@ -408,7 +408,10 @@ Sub-tabs: **This year's draft** · **Next year's draft** · **Assignments** · *
   character notes stay. Next year's board also holds underclassmen eligible next year (scoutable early, but they'll
   change).
 - **Assignments:** one row per college scout; target = a **player**, a **shortlist**, a **position group**, a
-  **region** (Rob 2026-11-18: geographic college regions plus international) or **"director decides"** (default).
+  **region** (Rob 2026-11-18: geographic college regions plus international), a **part of the draft** (Rob
+  2026-11-18: **Day 1**, **Day 2**, **Day 3 – undrafted**, by the consensus range) or **hidden gems** (prospects
+  ranked low or unranked by the consensus, so the scout digs for players others are missing), or **"director
+  decides"** (default).
   Each scout's strengths shown; his organisation rating sets how many players he covers a week. **Film only** (no
   live trips); the deep dives are combine interviews and visits.
 - **Combine** (a live event week): **only the top 250 prospects are invited** (Rob 2026-11-18; the real combine
