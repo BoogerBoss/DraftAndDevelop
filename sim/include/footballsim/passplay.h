@@ -341,6 +341,9 @@ public:
     int declared_mike() const { return mike_; }
     int slide_side() const { return slide_; }
     int stunt_side() const { return stunt_side_; } // the Tex stunt's side (+1 left), 0 none
+    // Gap runs: how the kick resolved - bits 0-1 the back's key (0 in, 1 out, 2 bounce), 4 logged,
+    // 8 piled up, 16 the end spilled (debug views and tuning).
+    int gap_read() const { return gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0); }
     int read_side() const { return read_side_; }
     Shell shell_read() const { return shell_read_; }
     std::string read_plan() const;

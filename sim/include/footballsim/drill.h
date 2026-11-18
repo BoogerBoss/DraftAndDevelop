@@ -139,6 +139,9 @@ public:
         roll_shed_ = shed;
     }
     void set_late() { late_ = true; }
+    // Run block: which way he drives his man once he's on him (default downfield; a kick-out or
+    // trap drives him out toward the sideline).
+    void set_drive(Vec2 d) { drive_ = d; }
     // A pass-off: the blocker expects his new man and reaches for him (hands lock from 2 m until
     // the first time they do).
     void set_expecting(Scalar rest_cap = 9) { expecting_ = true; expect_rest_cap_ = rest_cap; }
@@ -204,6 +207,7 @@ private:
     bool double_ = false;        // run block: doubled by a second blocker
     bool cutoff_ = false;        // run block: a backside cutoff (no block at the snap)
     bool late_ = false;          // run block: a puller (no hands at the snap)
+    Vec2 drive_{1, 0};           // run block: drive direction
     bool expecting_ = false;     // pass block: a stunt's pass-off (reaches for his new man)
     Scalar expect_rest_cap_ = 9; // ... and pulls him in to this hand distance (m)
     bool inactive_ = false;      // run block: unblocked by design

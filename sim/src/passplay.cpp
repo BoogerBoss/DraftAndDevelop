@@ -270,8 +270,8 @@ const std::vector<RunConcept>& run_book()
         {"Dive", -0.8, 0.3, S::Dive, 0.10},
         {"Power left", 2.5, 0.45, S::Power, 0.075},
         {"Power right", -2.5, 0.45, S::Power, 0.075},
-        {"Counter left", 2.5, 0.5, S::Counter, 0.075},
-        {"Counter right", -2.5, 0.5, S::Counter, 0.075},
+        {"Counter left", 3.0, 0.5, S::Counter, 0.075},
+        {"Counter right", -3.0, 0.5, S::Counter, 0.075},
         {"Trap left", 0.5, 0.25, S::Trap, 0.05},
         {"Trap right", -0.5, 0.25, S::Trap, 0.05},
     };

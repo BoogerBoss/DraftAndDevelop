@@ -888,6 +888,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
       the research's 85% got the guard to the end at 1.5 s, not 0.9-1.2), steering against his own
       momentum on the lateral leg (he aims 0.25 s of his velocity short), then square up 1.5 yd
       before the landmark. A second puller (counter's tackle) runs 0.8 m deeper.
+      - **Kick and trap drive him out** (R: 11, the pull-kick block): once on him, the kicker (and the
+        trapper) drives his man out and up - toward the sideline, (0.5, 1) - instead of straight
+        downfield like the other run blocks.
       - **Wrap:** turns up at the designed hole, then walls the first linebacker within 3 yd of it
         and 0-6 yd deep (a lineman's wall, section 16); nobody there 0.4 s after turning up: the
         nearest play-side defender (the alley).
@@ -926,7 +929,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   | Outside zone right | -4 | 0.4 s |
   | Dive | -0.8 | 0.3 s |
   | Power left / right | +/-2.5 (B gap) | 0.45 s |
-  | Counter left / right | +/-2.5 | 0.5 s |
+  | Counter left / right | +/-3.0 (T: the C gap, the spot the play-side tackle leaves when he climbs; at the research's 2.5 the back ran past the kicked end within arm's reach: 39% stuffed, 2.7 yd a carry) | 0.5 s |
   | Trap left / right | +/-0.5 (the centre's play-side hip) | 0.25 s |
 - **The call mix** (R: 11 8.11 adapted to one back and no tight end; gap runs 40%, Rob via the
   design session): inside zone 30%, outside zone 20%, dive 10%, power 15%, counter 15%, trap 10%,
@@ -1127,8 +1130,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     gain 1.6-3 yd (seven in the box against five blockers, and the offense never checks out), which
     drags game yards per carry to about 3.4 against the tuner's 3.9 on the call mix.
   - Gap runs (section 16): the tight-end and fullback versions (H-back kick-out, fullback lead) wait
-    for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 2.7 (39% stuffed, the
-    boom-or-bust run; NFL power about 4.0-4.3). The end's spill / box choice is a coin flip until
+    for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 4.3 (30% stuffed, 12% of
+    carries 10+: the boom-or-bust run; NFL power about 4.0-4.3). Inside zone is stuffed only 3%
+    (NFL about 17%). The end's spill / box choice is a coin flip until
     the coordinator has the dial.
   - Six-man protection with a tight end.
   - The call sheet's pressure: a Mike creeper on 10.4% of Cover 3 / 3 Match calls (26% sims x 40%

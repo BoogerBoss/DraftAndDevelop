@@ -270,7 +270,7 @@ Input RushPair::run_block_input(Vec2 carrier) const
     // Fit on the side of him the ball is on (his body between the defender and the lane), then
     // drive through him downfield.
     const Scalar side = carrier.y >= seen.y ? Scalar(1) : Scalar(-1);
-    const Vec2 spot = seen + Vec2{Scalar(-0.55), side * Scalar(0.35)} + Vec2{Scalar(0.6), 0};
+    const Vec2 spot = seen + Vec2{Scalar(-0.55), side * Scalar(0.35)} + drive_ * Scalar(0.6);
     return Input::from_stick(steer_to(b.pos, spot, Scalar(0.3)), kButtonSprint);
 }
 

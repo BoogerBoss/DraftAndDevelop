@@ -119,6 +119,7 @@ void PassPlay::setup_gap_pairs()
         break;
     case RunScheme::Counter:
         pairs_[D(0)]->set_late();
+        pairs_[D(0)]->set_drive(normalized_or(Vec2{Scalar(0.5), Scalar(p)}, {1, 0})); // the kick-out drives him out (11 6.8)
         pairs_[D(1)]->set_run_roll(Scalar(0.10), Scalar(0.4), Scalar(0.10));
         pairs_[D(2)]->set_run_roll(Scalar(0.15), Scalar(0.5), Scalar(0.15)); // block back (T, as power)
         pair_off_[D(3)] = true;                                                // the backside end: unblocked (the tackle pulls)
@@ -127,6 +128,7 @@ void PassPlay::setup_gap_pairs()
     case RunScheme::Trap:
         pairs_[D(0)]->set_run_roll(Scalar(0.18), Scalar(0.5), Scalar(0.20));
         pairs_[D(1)]->set_late();
+        pairs_[D(1)]->set_drive(normalized_or(Vec2{Scalar(0.5), Scalar(p)}, {1, 0})); // the trap drives him out
         pairs_[D(2)]->set_run_roll(Scalar(0.15), Scalar(0.5), Scalar(0.15)); // block back (T, as power)
         pairs_[D(3)]->set_run_roll(Scalar(0.16), Scalar(0.5), Scalar(0.25)); // hinge on the end (T, as power)
         break;
