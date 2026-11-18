@@ -111,10 +111,12 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   (coordinator job) 3 · **running offence practice 2 · running defence practice 2** · special teams 3 · coaching a
   small position group (QB, RB, TE, WR, LB) 2 · a big group (OL, DL, DB) 3.
 - **Effectiveness = capacity ÷ load** (100 % at or under capacity). It applies to **his duties, not his ratings**:
-  for each duty he holds, the rating that duty uses is pulled toward a floor:
-  **effective = floor + (rating − floor) × effectiveness**, floor about 6 (a bare-minimum coach). Example at 80 %:
-  a 16 play-caller calls like a 14, a 10 like a 9.2; the stretch costs more the better he is. His true ratings and
-  growth are unchanged; the "Why?" panel shows "calling plays like a 14 (stretched)".
+  for each duty he holds, the rating that duty uses is scaled down:
+  **effective = rating × (0.6 + 0.4 × effectiveness)** (Rob 2026-11-18), so a coach never drops below **60 % of his
+  rating** however stretched (**the 60 % floor and 0.4 slope need tuning**). Examples: at 80 % effectiveness a 16
+  play-caller calls like a 14.7 and a 10 like a 9.2; at 50 % (double load) a 16 calls like a 12.8. A stretched coach
+  never gets better, and the stretch costs more the better he is. His true ratings and growth are unchanged; the
+  "Why?" panel shows "calling plays like a 14.7 (stretched)".
 - **Burnout** (Rob 2026-11-18): above about 150 % load, a growing risk over the season of burnout: worse mood,
   more game-management mistakes, **more likely to retire** and **more open to interviews elsewhere**.
 - **Staff chart:** each coach's load bar (Light / Full / Stretched / Overloaded); duties dragged between coaches; an
