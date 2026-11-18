@@ -476,6 +476,13 @@ personality, some ratings and **what he wants** (play-calling, hiring control, k
 roster input). **A meddling owner may suggest candidates and fill one or two of your interview slots** with them
 (by owner personality), reducing your flexibility.
 
+**The interview panel** (Rob 2026-11-18): your **head coach, GM and owner sit in on interviews** (the head coach
+not when you're hiring his replacement). After each interview each gives a **recommendation with reasons**: shared
+relationships, similar scheme, similar personality, ratings, fit with the staff ("I worked with him in Denver",
+"same defence we run", "too soft for this room"). Their reads are fogged by their own ratings and biases. **Going
+against them has a cost:** the more stubborn the person (personality), the stronger the reaction to being
+disregarded (mood, his relationship with you, friction with the new hire; for the owner, standing).
+
 **Relationships** (Rob 2026-11-18; replaces simple head coach recommendations): every coach has **relationships
 with people he has worked with**: ones he likes and would want you to bring in (his tree, former colleagues) and
 ones he won't work with. After a hire he **recommends** his people for open jobs. Hiring people he likes helps staff

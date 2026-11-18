@@ -115,11 +115,14 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   **effective = floor + (rating − floor) × effectiveness**, floor about 6 (a bare-minimum coach). Example at 80 %:
   a 16 play-caller calls like a 14, a 10 like a 9.2; the stretch costs more the better he is. His true ratings and
   growth are unchanged; the "Why?" panel shows "calling plays like a 14 (stretched)".
-- Above about 150 % (open question): burnout risk over the season (mood, more game-management mistakes).
+- **Burnout** (Rob 2026-11-18): above about 150 % load, a growing risk over the season of burnout: worse mood,
+  more game-management mistakes, **more likely to retire** and **more open to interviews elsewhere**.
 - **Staff chart:** each coach's load bar (Light / Full / Stretched / Overloaded); duties dragged between coaches; an
   empty position coach job goes to someone (extra load) or stays uncovered (no position coaching for that group).
   Quality control coaches can take a group at lower quality.
-- Open: can one person hold two mandatory jobs (e.g. head coach as his own DC)? Burnout in or out?
+- **Duties move, jobs stay** (Rob 2026-11-18): a head coach can take a side's duties (run defence practice, call
+  the defensive plays, make the defensive game plan), but **the coordinator job must still be filled**; the
+  coordinator keeps whatever duties are left (e.g. coaching a position group) and his title.
 
 ### B. Practice and training
 | # | Item | Decision |
