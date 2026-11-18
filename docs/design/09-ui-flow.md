@@ -720,8 +720,12 @@ Rules every screen follows, so the same job always looks and works the same.
   green, which read as quality). Replaces dots, bands and confidence words across the docs. **Clicking the meter**
   (Rob 2026-11-18) opens the Why? drawer at its **confidence** part: the range behind the number, who reported it and
   when, how many looks your staff have had, and **what would raise it** ("one more practice report", "assign a pro
-  scout", "a visit"), with the action one click away. Where a scale was shown as a word (interest, scheme
-  proficiency, visit result), prefer **a number with the meter** (complaint review: words-only is a top complaint).
+  scout", "a visit"), with the action one click away. **Numbers vs words** (Rob 2026-11-18): **numbers (with the meter) for
+  skill and quality scales; words for states, personality and categories**, where a number would add false
+  precision. Stay words: **scheme proficiency** (Novice → Expert), **negotiation preferences** ("what matters to
+  him"), personality traits, morale, injury status (Questionable / Doubtful / Out, weeks), prospect verdict,
+  archetype and best role, locker-room role, agent style, owner personality, team identity, relationships, **interest
+  in you** (Low / Some / Strong / Very strong), visit results, fan mood and media pressure.
 - **Delegation never does anything stupid** (complaint review, Rob 2026-11-18; extends 5g's "trustworthy"
   auto-scouting to every delegated job): staff ratings decide how **well** a delegated job is done (judgement,
   accuracy, value), never whether it's **sensible**. A weak GM overpays or misjudges; he never cuts your starting
