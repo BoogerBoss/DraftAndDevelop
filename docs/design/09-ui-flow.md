@@ -38,7 +38,7 @@ Continue, the next-stop box and hard stops: Segment 1.
   (about 200 px, labels; ◂ closes it); a key does the same, and the choice is remembered.
 - Collapsed, clicking a section icon shows its screens in a small **flyout**; clicking the same icon twice goes to
   the screen you last used there. Open, the current section lists its screens. Flyouts close on a pick or a click
-  elsewhere. **Nothing opens on hover** (one exception: a greyed-out option explains why on hover, Rob 2026-11-18).
+  elsewhere. **Nothing opens on hover.**
 - **Shortcuts:** this phase's 3–4 screens, chosen automatically (game weeks: Depth chart · Game plan · Practice ·
   Injuries; carousel: Hiring · Staff chart · Firings; re-signings: Expiring · Tags · Cap table; free agency: Free
   agency · Contracts · Shortlists; draft: Draft room · Shortlists; camp and cut-down: Depth chart · Roster ·
@@ -348,8 +348,8 @@ Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the fre
 - Delegation: the **Delegate** button (6g), e.g. the GM negotiates within limits (max per year, years, guarantees).
 - Bulk re-signing: "use the staff's recommended offer" in the re-signing table.
 - Quick actions, no negotiation: rookie-scale deals, tags and tenders, fifth-year options.
-- **Greyed-out options explain themselves on hover** (Rob 2026-11-18; the one hover exception): e.g. "No-trade
-  clause: only for players with 5+ years of service", "Can't offer 6 years: over the maximum for his age".
+- **Greyed-out options carry an ⓘ** (Rob 2026-11-18, same as the quick card's ⓘ): clicking it explains why, e.g.
+  "No-trade clause: only for players with 5+ years of service", "Can't offer 6 years: over the maximum for his age".
 - **Priority shifts are explained** (Rob 2026-11-18): when what matters to him changes between rounds, the agent's
   response says why ("Security matters more to him now: another team offered 4 years guaranteed") and the changed
   words in the player header briefly highlight.
@@ -690,6 +690,14 @@ numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates 
   situational, practice, film, scout team, special teams, S&C and every position group), shaded, e.g. "Edge
   development 8.2: weak"; each links to hiring for that role.
 - **Suggestions** (context column): the HC suggests a layout; Accept or tweak.
+- **One-click fixes in the Staff screens' context column** (Rob 2026-11-18): **Needs** lists only problems, each
+  with its fix in place: an **uncovered duty** (red) → **Assign** (a dropdown of coaches who could take it, with
+  their effective rating and the load it adds); an **overloaded coach** → **Fix** (applies the staff's suggested
+  move, with **Undo**); an **expiring staff contract** → **Extend** at his current ask after **one confirm line with
+  the figures**, or **Negotiate**; a **position group with no coach** (softer colour than red: allowed, but that
+  group's development suffers) → **Assign** or **Find candidates**. **Status** lists vacancies with **Promote** (a
+  dropdown of internal candidates) and **Find candidates** (Hiring filtered to that role). **Rumours** ("Denver
+  asked about your OC") offer **Extend** or **Promise** to head off a poach.
 
 ### 6c. Team page (agreed 2026-11-18)
 One page for **any club, including yours** (yours is the same read view with links into the Team section, where
