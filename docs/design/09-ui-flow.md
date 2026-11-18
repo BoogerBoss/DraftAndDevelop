@@ -4,7 +4,7 @@ _Status: **in progress** (2026-11-17), scoped one segment at a time. Research:
 [research/ui-flow/00-summary.md](../research/ui-flow/00-summary.md). Builds on Topic 8 (interface and tools) and
 Topic 7 (game-day involvement)._
 
-**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks · 6 Shared cards
+**Segments:** 1 Shell (done) · 2 Regular-season week (done) · 3 Game day (done) · 4 Offseason (done) · 5 Deep tasks (in progress) · 6 Shared cards
 and pages · 7 Settings.
 
 ## Principles (from the research)
@@ -219,6 +219,39 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
   until a date**, then it returns to you automatically (e.g. sign the big free agents yourself in the first three
   days, delegate filling the bottom of the roster for a week, then you're back in charge). Applies everywhere, not
   only free agency; the to-do list shows the delegation and when it ends.
+
+## Segment 5: deep tasks (in progress, 2026-11-17)
+
+### 5a. Contract negotiation (agreed 2026-11-17)
+Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the free-agency board.
+
+**Layout: about 70 / 30.**
+- **Player bar** across the top (compact, always visible): name, position, age, overall / grades (fogged), current
+  deal; **what matters to him in words with a staff confidence** (e.g. "Security ●●○"); **comparable contracts**
+  open in a slide-over drawer.
+- **Left ~70 %:** the **offer builder** with **Simple / Advanced** (Simple = years, per year, total guaranteed, the
+  structure filled in by the cap manager; for bottom-of-roster re-signings. Advanced = per-year base, signing
+  bonus, roster / workout bonuses, incentives, escalators, full / injury guarantees). **Promises:** starting role,
+  no-trade, future extension. Directly below: the **live cap table** (each year's cap hit, cap room, **dead money if
+  cut**) with a **Scenarios** toggle (cut before / after June 1, restructure, extend, trade).
+- **Right ~30 %: the agent rail.** Agent name and style; **rounds left**; a gap meter (ask vs offer); his response in
+  one or two lines with reasons; staff advice and "Ask staff"; other teams' interest in free agency (fogged);
+  Submit and Walk away. On a pad, shoulder buttons move between builder, cap table and rail; Submit keeps one button.
+
+**Negotiation rules.**
+- **You negotiate with the player's agent**, not the player. The player's preferences drive what he wants; the agent
+  is the voice and the style.
+- **Rounds left are variable:** a close offer earns more rounds, an extreme lowball can leave only one. The agent's
+  style sets the base. When rounds run out he walks for now and a cooling-off period starts.
+- Lowballs and broken promises hurt the agent relationship and the team's reputation (Topic 3 #26).
+- Delegation: "let the GM negotiate within limits" (max per year, years, guarantees).
+- Bulk re-signing: "use the staff's recommended offer" in the re-signing table.
+- Quick actions, no negotiation: rookie-scale deals, tags and tenders, fifth-year options.
+
+**Agents (lightweight now, Rob 2026-11-17; supersedes Topic 3 #24 "agents as people later" for these parts):**
+each player has an agent with a **name**, a **style** (e.g. tough, fair, quick-closer: sets base rounds, how hard he
+pushes, guarantees vs total money) and a **relationship score with your front office**; one agent represents
+several players. **Later:** bundling clients, agent-driven holdouts, steering free agents to favoured teams.
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
