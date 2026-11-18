@@ -570,6 +570,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
 | Mesh | post | drag | shallow | corner | flat | B X Y A RB | 1.2 |
 | Y-option (by the tight end's side) | go (#1 his side) | **option** (the Y) | drag (#2 away) | dig (#1 away) | flat | Y, #1 away, #1 his side, #2 away, RB | 1.3 |
 | Stick-nod (by the tight end's side) | hitch (#1 his side) | **stick-nod** (the Y) | seam (#2 away) | post (#1 away) | flat | Y, #1 away, #1 his side, RB, #2 away | 1.6 |
+| PA cross (by the tight end's side) | post (#1 his side) | dig (the Y's cross at 12) | drag (#2 away) | go (#1 away) | flat after the fake | #1 his side, Y, RB, #2 away, #1 away | 2.0 |
 
 - **Tight-end concepts** (Rob 2026-11-18; section 22): routes and the read go by the tight end's
   side - #1 there, the Y (him), #2 away, #1 away, the back - and the read starts on his side. In 10
@@ -578,6 +579,17 @@ Routes stay 3 m inside the sidelines and short of the end line.
     - out if the defender is inside him, in if outside - flat across at 6 yards. Against zone: he
     sits, sliding up to 2 yards away from the nearest underneath defender.
   - **Stick-nod:** the stick's stem to 5 yards, a nod a yard outside at 6, then up the seam.
+  - **Play-action** (`PassConcept::fake`; Rob 2026-11-18; T): the QB and the back fake an inside
+    zone away from the tight end for 0.55 s - the QB rides the back to the mesh, eyes on him; the
+    back runs the fake toward the hole (a yard past the line, 1.5 yd across) until 0.7 s, then his
+    route from there - and the QB drops after it (his set, and the read, 0.55 s later).
+    - **The bite:** the defenders who key the backfield - hook, middle hole, Tampa Mike, robber,
+      apex, curl-flat, the man on the back, and the quarters / palms safeties - read run at their
+      run-recognition time (box 0.3 + 0.25 x (1 - play recognition) s; those safeties 0.45 + 0.3 x)
+      and play it - two yards downhill, drifting toward the fake - until 0.1 + 0.6 x (1 - play
+      recognition) s after the fake ends (0.8 s at 75). Man defenders on a receiver and deep players
+      don't bite. Measured: the Cover 3 hooks are a yard shallower at 0.85 s (7.7 yd vs 8.7 on a
+      dropback); the bite is worth about 0.6 yards a dropback to PA cross (10.4 vs 9.8 without).
 
 The read engine's steps per concept are in section 14.
 
@@ -604,8 +616,9 @@ The read engine's steps per concept are in section 14.
     early downs at 100, -5 at 0.
   - **Concepts by distance:** 3 or less to go: slant-flat, curl-flat, mesh, smash. 7 or more:
     four verticals, smash, dagger, mesh. Otherwise any. With a tight end (11 personnel) Y-option
-    joins at 6 or less to go, and stick-nod - a shot - at 4 or more, but only on 30% of those calls
-    (T: every time it was eligible, 7.8 yards a pass attempt in games).
+    joins at 6 or less to go, stick-nod - a shot - at 4 or more but only on 30% of those calls (T:
+    every time it was eligible, 7.8 yards a pass attempt in games), and PA cross on 1st and 2nd
+    down at 4 or more to go (NFL: play-action about 25% of early-down dropbacks).
 
 ## 14. Offense: the quarterback (AI)
 
@@ -711,6 +724,7 @@ are all his **decisions** rating (r below = decisions / 100).
   | Mesh vs man | iso: the crossers (1.4-1.9); progression: Y corner (1.9-2.4) | RB from 2.2 |
   | Y-option | progression: the Y's option (1.45-2.1); #1 away dig (2.0-2.7); #1 his side go (2.3-2.9) | RB, then #2 away drag, from 2.4 |
   | Stick-nod | seam: the Y's nod (2.0-2.7); #1 away post (2.3-3.0) | RB, then #1 his side hitch, from 2.6 |
+  | PA cross | progression: the Y's cross (2.4-3.1; T: a 15-yard deep dig broke at 2.6 s and was thrown into the hook, 13% caught); #1 his side post (2.6-3.3); #2 away drag (2.8-3.4) | RB from 3.0 |
 
 - **The window decides whether now** (12 7.4): a receiver out of his break is thrown to when his
   window (his separation where he'll be in 0.3 s, minus 1.8 m per second the ball is in the air at
@@ -1304,8 +1318,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
-  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, play-action,
-    staying in to block on passes, motion. Shot plays against single-high (four verticals,
+  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, play-action
+    beyond PA cross (boots, the line selling the run, the rush slowed by the fake), staying in to
+    block on passes, motion. Shot plays against single-high (four verticals,
     stick-nod) complete far more than the NFL's deep throws: the seams against one post safety; the defence's
     personnel and alignment adjustments beyond the call sheet (the slot defender over the tight
     end stays where his coverage puts him).
@@ -1399,6 +1414,12 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
       against one post safety is Cover 3's real weakness, but the shot plays complete far more
       than the NFL's ~35-45% on deep throws - a coverage / accuracy calibration gap (section 20).
       In the 11-on-11 tuner (10 personnel) it's sacked 14% of the time (the deep drop).
+    - PA cross: he's thrown to on 73-77% of its throws, caught 69%, 13 yards a target; the concept
+      makes 10.4 yards a dropback from 11 personnel (NFL play-action ~8.5 a pass), 68% complete and
+      6.9% sacks in the 11-on-11 tuner; against Cover 2 / 3 the cross behind the bitten hooks is
+      the big play (16-22 a dropback).
+    - 400 games with all three: 7.59 yards a pass attempt (target 6.5-7.5; 7.20 before the
+      concepts), sacks 2.32, 3rd downs 42.3%, points 22.6.
 - **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
   `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
   stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs

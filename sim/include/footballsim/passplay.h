@@ -156,6 +156,9 @@ struct PassConcept {
     // #1 on his side, 1 the Y (him; in 10 personnel the left slot), 2 #2 away, 3 #1 away, 4 the back -
     // and the read starts on his side.
     bool te_concept = false;
+    // Play-action (Rob 2026-11-18): the QB and the back fake an inside zone away from the tight end
+    // for this long (s) before the drop; box defenders who read it bite (PassPlay::pa_bite_).
+    Scalar fake = 0;
 };
 const std::vector<PassConcept>& playbook();
 
@@ -592,6 +595,9 @@ private:
     int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
     bool te_seals_ = false;              // runs: the play-side tight end seals the second level
     bool te_released_ = false;           // passes: he's past his outside release
+    std::array<int, 7> pa_bite_from_{};   // play-action: when each defender bites on the fake (tick)
+    std::array<int, 7> pa_bite_to_{};     // ... and sees it's a pass (tick); 0 = he doesn't bite
+    Scalar pa_hole_y_ = 0;               // play-action: where the fake goes (m across)
     bool te_seal_done_ = false;          // ... he lost his man (slipped): a receiver's stalk from there
     std::unique_ptr<RushPair> te_pair_;  // ... his block once hands lock
     int te_pair_def_ = -1;

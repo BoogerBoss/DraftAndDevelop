@@ -175,3 +175,49 @@ TEST_CASE("the Y-option: away from man leverage, a sit against zone; thrown to h
     CHECK(targets > n / 5);
     CHECK(caught > targets * 6 / 10);
 }
+
+TEST_CASE("play-action: the QB and the back carry out the fake, and the box bites")
+{
+    // PA cross (playbook 8): a 0.55 s inside-zone fake away from the tight end (rulebook section 22).
+    double hook_pa = 0, hook_dropback = 0;
+    int n = 0;
+    for (int k = 0; k < 40; ++k) {
+        PassSetup s = te_setup(-1, Coverage::Cover3, 2200 + std::uint64_t(k), (k & 1) ? 1 : -1);
+        s.play = 8;
+        PassPlay p(s);
+        while (p.world().time() < Scalar(0.45)) p.step();
+        // The fake: the QB has met the back, the back is heading into the line.
+        CHECK(length(p.world().body(p.qb()).pos - p.world().body(p.receiver(4)).pos) < yards(2));
+        CHECK(p.world().body(p.receiver(4)).pos.x > -yards(4.5));
+        while (p.world().time() < Scalar(0.85)) p.step();
+        for (int d = 0; d < 7; ++d)
+            if (p.job(d) == Job::Hook) hook_pa += p.world().body(p.defender(d)).pos.x;
+        s.play = 3; // dagger: a straight dropback
+        PassPlay q(s);
+        while (q.world().time() < Scalar(0.85)) q.step();
+        for (int d = 0; d < 7; ++d)
+            if (q.job(d) == Job::Hook) hook_dropback += q.world().body(q.defender(d)).pos.x;
+        ++n;
+    }
+    MESSAGE("Cover 3 hook depth at 0.85 s: play-action " << hook_pa / (2 * n) / kMetresPerYard << " yd, dropback " << hook_dropback / (2 * n) / kMetresPerYard
+                                                          << " yd");
+    CHECK(hook_pa / (2 * n) < hook_dropback / (2 * n) - yards(0.5)); // about a yard shallower
+}
+
+TEST_CASE("play-action: the tight end's cross is the first read")
+{
+    int targets = 0, n = 0;
+    for (int k = 0; k < 30; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            PassSetup s = te_setup(-1, static_cast<Coverage>(c), 4400 + std::uint64_t(k * 13 + c), (k & 1) ? 1 : -1);
+            s.play = 8;
+            PassPlay p(s);
+            const PassReport& r = p.run();
+            if (r.target < 0) continue;
+            ++n;
+            targets += r.target == p.tight_end();
+        }
+    }
+    MESSAGE("PA cross: thrown to the tight end on " << 100.0 * targets / n << "% of throws");
+    CHECK(targets > n * 4 / 10);
+}

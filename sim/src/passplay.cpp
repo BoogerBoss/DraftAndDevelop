@@ -223,6 +223,7 @@ const std::vector<PassConcept>& playbook()
             // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
             {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Flat}, {1, 3, 0, 2, 4}, 1.3},
             {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Flat}, {1, 3, 0, 4, 2}, 1.6},
+            {"PA cross", {R::Post, R::Dig, R::Drag, R::Go, R::Flat}, {1, 0, 4, 2, 3}, 2.0},
         };
         // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
         b[0].pref = SidePref::Verticals;
@@ -295,6 +296,18 @@ const std::vector<PassConcept>& playbook()
         b[7].checkdown = {4, 0};
         b[7].checkdown_from = 2.6;
         b[7].read_text = "the Y's nod up the seam, then the post away";
+        // PA cross (Rob 2026-11-18): fake the inside zone away from the tight end (0.55 s); he runs
+        // the cross at 12 yards behind the linebackers who bit, under the post on his side; the drag
+        // and the go away, the back leaks to the flat after the fake. (T: as a 15-yard deep dig he
+        // broke at 2.6 s and was thrown to before it, into the hook: 13% caught.)
+        b[8].te_concept = true;
+        b[8].drop = Drop::Rhythm;
+        b[8].fake = Scalar(0.55);
+        steps(b[8], {st(T::Progression, K::None, 1, -1, 2.4, 2.4, 9, 3.1), st(T::Progression, K::None, 0, -1, 2.6, 2.6, 9, 3.3),
+                     st(T::Progression, K::None, 2, -1, 2.8, 2.8, 9, 3.4)});
+        b[8].checkdown = {4, -1};
+        b[8].checkdown_from = 3.0;
+        b[8].read_text = "play-action: the Y's deep cross, then the post, then the drag";
         return b;
     }();
     return book;
@@ -522,6 +535,28 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         }
     }
     assign_run_fits();
+    // Play-action (Rob 2026-11-18; T): the defenders who key the backfield bite on the fake - the
+    // box (hook, middle hole, Tampa Mike, robber, apex, curl-flat, the man on the back) and the
+    // run-first safeties (quarters, palms). He reads it as a run at his run-recognition time (as on
+    // a designed run) and sees the pass 0.1 + 0.6 x (1 - play recognition) s after the fake ends
+    // (0.25 s at 75). Man defenders on a receiver and deep players don't bite.
+    if (setup.run < 0 && setup.full_line && pass_concept().fake > 0) {
+        pa_hole_y_ = (te_ >= 0 && setup.te_side > 0) || te_ < 0 ? -yards(1.5) : yards(1.5); // away from the tight end
+        for (int i = 0; i < 7; ++i) {
+            const std::size_t u = std::size_t(i);
+            const Job j = roles_[u].job;
+            const bool box = j == Job::Hook || j == Job::MiddleHole || j == Job::TampaMike || j == Job::Robber || j == Job::Apex ||
+                             j == Job::CurlFlat || (j == Job::Man && man_[u] == 4);
+            const bool safety = j == Job::QuarterSafety || j == Job::PalmsSafety;
+            if (!box && !safety) continue;
+            const Scalar pr = unit(setup.defenders[u].play_recognition);
+            const Scalar from = box ? Scalar(0.3) + Scalar(0.25) * (1 - pr) : Scalar(0.45) + Scalar(0.3) * (1 - pr);
+            const Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr);
+            if (to <= from) continue;
+            pa_bite_from_[u] = static_cast<int>(std::lround(from * kTicksPerSecond));
+            pa_bite_to_[u] = static_cast<int>(std::lround(to * kTicksPerSecond));
+        }
+    }
     if (gap_scheme_) gap_pull_reads();
     back_start_ = w_.body(receivers_[4]).pos;
     // Box count at the snap (logging): defenders within 7 yards deep and 5.1 across.
@@ -657,6 +692,9 @@ void PassPlay::step(const Input* human)
             in = contact_->carrier_input(human, ai);
         } else if (is_run() && i == 4 && phase_ == PlayPhase::Dropback) {
             in = run_back_ai();
+        } else if (i == 4 && pass_concept().fake > 0 && phase_ == PlayPhase::Dropback && w_.time() < pass_concept().fake + Scalar(0.15)) {
+            // Play-action: the back carries out the fake through the mesh toward the hole.
+            in = Input::from_stick(steer_to(w_.body(id).pos, {yards(1), pa_hole_y_}, Scalar(0.5)), kButtonSprint);
         } else if (i == 4 && !back_blocking_ && phase_ == PlayPhase::Dropback && w_.time() < back_release_) {
             // Check-release (13 4.4): he sets beside the QB on the man side, scanning, until his release.
             const Vec2 q = w_.body(qb_).pos;
@@ -723,6 +761,17 @@ void PassPlay::step(const Input* human)
         man_technique();
         assign_zone_matches();
         for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
+        // Play-action: a defender who bit plays the run - two yards downhill toward the fake -
+        // until he sees the pass (pa_bite_).
+        const int tk = static_cast<int>(w_.tick());
+        for (int i = 0; i < 7 && phase_ == PlayPhase::Dropback; ++i) {
+            const std::size_t u = std::size_t(i);
+            if (pa_bite_to_[u] == 0 || tk < pa_bite_from_[u] || tk >= pa_bite_to_[u]) continue;
+            const Body& d = w_.body(defenders_[u]);
+            const Vec2 to{max(yards(1.5), d.pos.x - yards(2)), d.pos.y + (pa_hole_y_ - d.pos.y) * Scalar(0.3)};
+            for (BodyInput& bi : frame)
+                if (bi.id == defenders_[u]) bi.input = Input::from_stick(steer_to(d.pos, to, Scalar(0.4)), kButtonSprint);
+        }
     }
     if (setup_.full_line) line_inputs(frame);
     if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) pressure_inputs(frame);
@@ -2611,6 +2660,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(te_ + 1));
     h.add_u8(te_seals_ ? 1 : 0);
     h.add_u8(te_released_ ? 1 : 0);
+    for (int v : pa_bite_to_) h.add_u32(static_cast<std::uint32_t>(v));
     for (bool b : beat_pickup_) h.add_u8(b ? 1 : 0);
     for (bool b : lineman_hold_) h.add_u8(b ? 1 : 0);
     h.add_u8(end_crash_ ? 1 : 0);
