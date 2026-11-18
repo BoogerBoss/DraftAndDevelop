@@ -234,6 +234,9 @@ struct PassReport {
     bool difficult = false;        // uncontested, but not a catchable ball (not counted as a drop)
     bool broken_up = false;
     bool contested = false;
+    // How the ball was played (Rob 2026-11-18): 1 a defender got to it first, 2 a defender's swipe at
+    // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball. 0 otherwise.
+    int ball_play = 0;
     bool thrown_away = false;
     int target = -1;               // receiver index 0..4
     Scalar time_to_throw = -1;     // s

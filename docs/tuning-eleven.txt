@@ -1,28 +1,28 @@
 11-on-11 passing, 400 reps per play x coverage (all ratings 75-80), read engine
 
                      comp   ypa    int   sack    ttt    sep
-ALL                 62.8%   7.5   2.3%   6.3%   2.25   5.23  air/catch   6.4  YAC   5.5 | drop  2.8% hard  0.6% pbu 20.6% away  1.4% missed  7.6%
+ALL                 63.0%   7.5   2.6%   6.3%   2.25   5.23  air/catch   6.5  YAC   5.5 | drop  2.8% hard  0.6% pbu  9.7% contested 10.3% away  1.5% missed  7.5%
 
-cover 1 (man)       56.8%   6.2   2.3%   2.3%   2.30   6.45  air/catch   5.7  YAC   5.2 | drop  2.5% hard  0.1% pbu 20.0% away  0.1% missed 17.9%
-cover 2 (zone)      56.0%   7.0   2.2%   8.4%   2.56   4.81  air/catch   8.9  YAC   3.6 | drop  2.5% hard  1.2% pbu 20.4% away  3.5% missed  9.6%
-cover 3 (zone)      73.5%   8.9   1.3%   2.4%   2.26   6.37  air/catch   7.1  YAC   5.0 | drop  4.1% hard  1.1% pbu 16.1% away  0.0% missed  3.8%
-cover 3 match       60.9%   7.1   3.1%   2.4%   2.30   5.48  air/catch   7.1  YAC   4.5 | drop  2.5% hard  0.4% pbu 29.0% away  0.1% missed  3.8%
-tampa 2             59.7%   8.8   1.3%  10.1%   2.54   4.53  air/catch   9.1  YAC   5.6 | drop  3.1% hard  1.5% pbu 16.6% away  5.1% missed  7.3%
-cover 4 (quarters)  61.6%   5.9   2.8%   4.8%   2.36   4.61  air/catch   5.9  YAC   3.6 | drop  2.6% hard  0.3% pbu 24.0% away  1.1% missed  5.0%
-palms (2-read)      66.4%   7.1   1.9%   7.9%   2.39   4.83  air/catch   4.3  YAC   6.4 | drop  2.7% hard  0.2% pbu 19.6% away  2.6% missed  2.4%
-2-man               54.7%   7.4   2.8%   4.2%   2.44   5.18  air/catch   6.8  YAC   6.8 | drop  1.7% hard  0.5% pbu 21.1% away  1.7% missed 14.8%
-cover 0 (blitz)     59.7%   5.6   3.8%  15.3%   1.49   3.32  air/catch   5.1  YAC   4.3 | drop  1.0% hard  0.2% pbu 28.2% away  0.2% missed  7.0%
-fire zone           77.8%  10.6   1.3%   5.6%   1.77   6.38  air/catch   5.0  YAC   8.7 | drop  5.2% hard  0.4% pbu 11.2% away  0.0% missed  4.1%
+cover 1 (man)       56.8%   6.3   2.2%   2.3%   2.30   6.45  air/catch   5.9  YAC   5.2 | drop  2.6% hard  0.1% pbu  9.7% contested 10.5% away  0.1% missed 17.8%
+cover 2 (zone)      56.3%   7.0   2.5%   8.4%   2.56   4.81  air/catch   8.9  YAC   3.5 | drop  2.3% hard  1.3% pbu  9.3% contested 10.6% away  3.7% missed  9.5%
+cover 3 (zone)      73.6%   8.9   1.7%   2.4%   2.26   6.37  air/catch   7.2  YAC   5.0 | drop  4.0% hard  1.1% pbu  6.8% contested  8.7% away  0.0% missed  3.8%
+cover 3 match       60.7%   7.1   3.7%   2.4%   2.30   5.48  air/catch   7.2  YAC   4.5 | drop  2.4% hard  0.4% pbu 14.1% contested 14.8% away  0.1% missed  3.5%
+tampa 2             60.0%   8.8   1.9%  10.1%   2.54   4.53  air/catch   9.1  YAC   5.6 | drop  3.1% hard  1.5% pbu  7.1% contested  8.6% away  5.3% missed  7.1%
+cover 4 (quarters)  62.0%   5.9   3.1%   4.8%   2.36   4.61  air/catch   5.9  YAC   3.6 | drop  2.7% hard  0.3% pbu 11.2% contested 12.2% away  1.2% missed  4.8%
+palms (2-read)      66.6%   7.1   1.9%   7.9%   2.39   4.83  air/catch   4.3  YAC   6.4 | drop  2.7% hard  0.2% pbu  9.1% contested  9.9% away  2.9% missed  2.3%
+2-man               54.9%   7.4   3.3%   4.2%   2.44   5.18  air/catch   6.7  YAC   6.7 | drop  1.8% hard  0.5% pbu  9.7% contested 10.8% away  1.9% missed 14.4%
+cover 0 (blitz)     59.9%   5.7   4.1%  15.3%   1.49   3.32  air/catch   5.2  YAC   4.3 | drop  1.0% hard  0.2% pbu 14.8% contested 12.5% away  0.3% missed  7.1%
+fire zone           78.4%  10.8   1.4%   5.6%   1.77   6.38  air/catch   5.0  YAC   8.8 | drop  5.3% hard  0.4% pbu  5.7% contested  4.6% away  0.0% missed  4.1%
 
-Four verticals      39.8%   9.1   2.5%  11.3%   2.66   5.15  air/catch  11.1  YAC  11.7 | drop  1.5% hard  1.4% pbu 19.9% away  3.4% missed 22.4%
-Slant-flat          73.5%   8.0   1.2%   0.1%   1.30   4.09  air/catch   6.6  YAC   4.3 | drop  2.5% hard  0.0% pbu 22.7% away  0.0% missed  0.1%
-Smash               69.9%   7.1   1.5%   8.3%   1.95   5.39  air/catch   4.4  YAC   5.7 | drop  3.4% hard  0.8% pbu 14.1% away  3.7% missed  4.1%
-Dagger              57.0%   6.8   3.2%   8.9%   2.59   5.65  air/catch   8.0  YAC   3.9 | drop  2.4% hard  1.0% pbu 29.8% away  0.2% missed  6.1%
-Curl-flat           78.5%   5.1   1.4%   1.4%   1.97   6.35  air/catch   3.0  YAC   3.5 | drop  4.2% hard  0.1% pbu 12.8% away  0.6% missed  1.8%
-Mesh                68.2%   5.8   3.1%   1.5%   2.09   5.13  air/catch   3.4  YAC   5.1 | drop  2.8% hard  0.1% pbu 23.5% away  0.0% missed  2.3%
-Y-option            60.2%   7.6   3.1%   4.5%   2.37   5.18  air/catch   7.3  YAC   5.4 | drop  2.6% hard  0.2% pbu 27.2% away  0.1% missed  6.5%
-Stick-nod           43.0%   7.4   2.2%  14.1%   2.80   6.14  air/catch   6.9  YAC  10.2 | drop  2.0% hard  1.9% pbu 19.6% away  5.3% missed 20.5%
-PA cross            70.2%  10.6   2.4%   6.9%   2.65   4.09  air/catch  10.6  YAC   4.4 | drop  3.7% hard  0.1% pbu 15.7% away  0.1% missed  7.6%
+Four verticals      40.3%   9.3   2.5%  11.3%   2.66   5.15  air/catch  11.4  YAC  11.6 | drop  1.5% hard  1.4% pbu  8.5% contested 11.1% away  3.6% missed 21.9%
+Slant-flat          74.3%   8.1   1.8%   0.1%   1.30   4.09  air/catch   6.6  YAC   4.3 | drop  2.5% hard  0.0% pbu  8.8% contested 12.5% away  0.0% missed  0.1%
+Smash               70.3%   7.1   1.4%   8.3%   1.95   5.39  air/catch   4.4  YAC   5.7 | drop  3.4% hard  0.8% pbu  6.5% contested  6.8% away  3.9% missed  4.1%
+Dagger              57.1%   6.9   3.7%   8.9%   2.59   5.65  air/catch   8.1  YAC   3.9 | drop  2.5% hard  1.0% pbu 13.3% contested 15.7% away  0.3% missed  6.1%
+Curl-flat           78.6%   5.1   1.5%   1.4%   1.97   6.35  air/catch   3.0  YAC   3.5 | drop  4.2% hard  0.1% pbu  6.2% contested  6.4% away  0.6% missed  1.7%
+Mesh                68.2%   5.8   3.7%   1.5%   2.09   5.13  air/catch   3.4  YAC   5.2 | drop  2.8% hard  0.1% pbu 12.3% contested 10.7% away  0.0% missed  2.3%
+Y-option            60.4%   7.6   3.1%   4.5%   2.37   5.18  air/catch   7.2  YAC   5.4 | drop  2.6% hard  0.2% pbu 13.0% contested 13.8% away  0.1% missed  6.5%
+Stick-nod           43.3%   7.5   2.5%  14.1%   2.80   6.14  air/catch   7.1  YAC  10.3 | drop  2.0% hard  1.9% pbu  9.4% contested  9.5% away  5.6% missed 19.9%
+PA cross            69.7%  10.5   2.9%   6.9%   2.65   4.09  air/catch  10.6  YAC   4.4 | drop  3.6% hard  0.1% pbu  9.4% contested  6.3% away  0.1% missed  7.6%
 
 Read health        1st step  checkdown  trigger  default  single  | hot  pressure  clock
 Four verticals          25%        27%     100%       0%      0%  |  17%        7%     0%
@@ -34,19 +34,19 @@ Mesh                    60%        10%      48%       0%     52%  |  15%        
 Y-option                 9%        28%       0%       0%    100%  |  17%        7%     0%
 Stick-nod               13%        50%      98%       0%      2%  |  17%        8%     0%
 PA cross                72%         6%       0%       0%    100%  |  16%        7%     0%
-Disguise: fooled on 7.6% of snaps. Disguised snaps, fooled vs saw through it: time to throw 2.13 vs 2.16 s, yards per attempt 8.9 vs 8.9
+Disguise: fooled on 7.6% of snaps. Disguised snaps, fooled vs saw through it: time to throw 2.13 vs 2.16 s, yards per attempt 8.9 vs 9.0
 
 Yards per dropback, concept x coverage (completion %)
                  cover 1 (man) cover 2 (zone cover 3 (zone cover 3 match       tampa 2 cover 4 (quar palms (2-read         2-man cover 0 (blit     fire zone
-Four verticals       8.3 ( 33)     6.8 ( 18)    10.0 ( 38)     3.4 ( 35)     6.0 ( 19)    10.6 ( 50)    11.3 ( 55)     7.8 ( 19)     7.3 ( 62)     9.3 ( 67)
-Slant-flat           4.1 ( 51)     7.0 ( 67)    11.3 ( 89)    11.2 ( 90)     6.5 ( 62)     7.2 ( 69)     7.0 ( 94)     9.5 ( 64)     3.0 ( 59)    13.4 ( 88)
-Smash                3.4 ( 65)     7.6 ( 59)    11.2 ( 90)     9.4 ( 93)     3.3 ( 43)     3.8 ( 68)     2.2 ( 53)     4.7 ( 64)     5.2 ( 67)    14.1 ( 88)
-Dagger               7.7 ( 60)     4.1 ( 53)     2.6 ( 40)     2.6 ( 38)    11.7 ( 49)     5.4 ( 73)     6.0 ( 79)     6.7 ( 40)     6.6 ( 61)     8.4 ( 79)
-Curl-flat            3.1 ( 67)     6.9 ( 90)     6.0 ( 91)     3.7 ( 63)     7.7 ( 89)     5.7 ( 93)     5.8 ( 94)     2.7 ( 65)     3.5 ( 55)     4.9 ( 78)
-Mesh                 8.8 ( 80)     6.6 ( 77)     4.3 ( 90)     2.5 ( 45)     6.8 ( 78)     4.0 ( 57)     2.9 ( 53)     5.8 ( 65)     4.1 ( 64)    11.6 ( 73)
-Y-option             6.2 ( 60)     3.6 ( 33)     7.7 ( 72)     9.1 ( 67)    16.3 ( 81)     2.6 ( 39)     4.7 ( 42)     9.0 ( 60)     4.8 ( 67)     8.9 ( 82)
-Stick-nod            5.2 ( 30)     2.2 ( 10)     9.4 ( 68)     4.8 ( 35)     1.6 (  9)     2.1 ( 21)    11.7 ( 55)     8.8 ( 44)     5.8 ( 62)    11.6 ( 87)
-PA cross             7.5 ( 63)    12.6 ( 78)    15.6 ( 79)    15.5 ( 81)    11.1 ( 81)     8.9 ( 82)     7.7 ( 66)     8.7 ( 71)     2.5 ( 40)     8.2 ( 54)
+Four verticals       9.0 ( 35)     7.1 ( 19)    10.4 ( 39)     3.7 ( 38)     5.9 ( 19)    10.4 ( 49)    11.1 ( 54)     7.6 ( 18)     7.7 ( 63)     9.4 ( 68)
+Slant-flat           4.1 ( 52)     7.3 ( 70)    11.3 ( 89)    11.2 ( 90)     6.6 ( 64)     7.2 ( 69)     6.9 ( 94)     9.6 ( 65)     3.0 ( 60)    13.5 ( 89)
+Smash                3.4 ( 66)     7.7 ( 60)    11.1 ( 90)     9.3 ( 92)     3.2 ( 43)     3.8 ( 68)     2.2 ( 53)     4.8 ( 65)     5.4 ( 70)    14.1 ( 88)
+Dagger               7.9 ( 60)     4.1 ( 54)     2.6 ( 38)     2.6 ( 36)    12.0 ( 50)     5.5 ( 75)     5.9 ( 78)     6.8 ( 40)     6.7 ( 61)     8.7 ( 81)
+Curl-flat            3.0 ( 67)     6.9 ( 89)     6.0 ( 90)     3.8 ( 64)     7.7 ( 88)     5.7 ( 93)     5.8 ( 94)     2.7 ( 64)     3.6 ( 56)     4.9 ( 77)
+Mesh                 8.8 ( 79)     6.7 ( 78)     4.4 ( 91)     2.3 ( 41)     6.8 ( 79)     4.0 ( 59)     3.0 ( 55)     5.8 ( 66)     4.1 ( 62)    11.7 ( 73)
+Y-option             6.1 ( 58)     3.5 ( 33)     7.8 ( 74)     9.2 ( 69)    16.2 ( 81)     2.6 ( 40)     4.8 ( 44)     9.0 ( 60)     4.7 ( 65)     8.9 ( 82)
+Stick-nod            5.5 ( 30)     2.2 ( 10)     9.5 ( 69)     5.0 ( 35)     1.6 (  8)     2.5 ( 21)    11.7 ( 55)     8.8 ( 44)     5.9 ( 63)    11.7 ( 87)
+PA cross             7.5 ( 63)    12.0 ( 75)    15.5 ( 78)    15.2 ( 80)    11.1 ( 80)     8.9 ( 81)     7.7 ( 65)     8.7 ( 72)     2.6 ( 41)     8.5 ( 56)
 
 Pass rush: pressure 39.4% of dropbacks OFF (30-35%), sacks 6.3% OK (6-7%), median time to pressure 2.55 s OK (about 2.5), holding 3.4%
 Why he threw: read 52%, checkdown 26%, hot 13%, pressure 5%, clock 0%   read step (of reads): 1st 81%, 2nd 19%, 3rd 0%, 4th+ 0%
@@ -57,16 +57,16 @@ Pressure came from: a lineman beating his block 92%, an unblocked blitzer 0%, a 
 
 Pressure packages and man traffic, per call
                     rushers     sack  unblocked    picks  20+ plays
-cover 1 (man)          4.00     2.3%       0.0%     0.18       5.2%
+cover 1 (man)          4.00     2.3%       0.0%     0.18       5.5%
 cover 2 (zone)         4.00     8.4%       0.0%     0.00       5.2%
-cover 3 (zone)         4.00     2.4%       0.0%     0.00      10.7%
-cover 3 match          4.00     2.4%       0.0%     0.00       8.4%
+cover 3 (zone)         4.00     2.4%       0.0%     0.00      10.8%
+cover 3 match          4.00     2.4%       0.0%     0.00       8.5%
 tampa 2                4.00    10.1%       0.0%     0.00      13.0%
 cover 4 (quarters)     4.00     4.8%       0.0%     0.00       5.9%
 palms (2-read)         4.00     7.9%       0.0%     0.00      12.2%
 2-man                  4.00     4.2%       0.0%     0.05      11.3%
-cover 0 (blitz)        7.00    15.3%      70.4%     0.00       5.7%
-fire zone              5.00     5.6%       0.0%     0.00      11.2%
+cover 0 (blitz)        7.00    15.3%      70.4%     0.00       6.1%
+fire zone              5.00     5.6%       0.0%     0.00      11.4%
 
-NFL coverage mix: completion 64.0%, yards/attempt 7.4, interceptions 2.2%, sacks 4.9% (all-calls average: 62.8%, 7.5)
+NFL coverage mix: completion 64.2%, yards/attempt 7.5, interceptions 2.4%, sacks 4.9% (all-calls average: 63.0%, 7.5)
 Targets (NFL-like, on the coverage mix): completion 60-70% OK, yards/attempt 6.5-8.5 OK, interceptions 1.5-3.5% OK

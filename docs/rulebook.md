@@ -844,13 +844,20 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
 `PassPlay::resolve_ball`. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
-  high, nearest first, once each. Only the five eligible receivers can catch for the offense.
-- **Defender at the ball:** interception (0.03 + 0.25 x ball skills) x placement; breakup
-  (0.15 + 0.35 x ball skills) x placement, where placement = 1 - distance / reach.
+  high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
+  throwaway nobody does (it's thrown high and out of bounds).
+- **Defender at the ball first** (Rob 2026-11-18; T): interception (0.015 + 0.08 x ball skills) x
+  placed^2; breakup (0.08 + 0.18 x ball skills) x placed^2, where placed = 1 - how far the ball's
+  flight passes from him / reach - he can meet it on its way, undercutting the route. (It was 1 -
+  his distance on the first tick it came within reach, always near the edge: 0.03 + 0.25 / 0.15 +
+  0.35 x a placement near 0. By where the ball comes down instead, interceptions fell to 1.4%; by
+  the flight with the old rates they rose to 5.5%, passes defensed 23%.)
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it. The closest gets a swipe first:
-    breakup weight x (0.1 + 0.35 x ball skills); interception 0.07 x weight x ball skills if
-    within 1 m.
+    breakup weight x (0.08 + 0.3 x ball skills) (T: 0.1 + 0.35 made passes defensed 12%);
+    interception 0.07 x weight x ball skills if within 1 m. weight = (2 - his distance) / 2.
+  - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
+    defender: interception with chance 0.06 x (0.5 + ball skills) x weight.
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
     - Contest: up to 0.45, by how many defenders are near and how good they are; on a ball over 15
       m in the air x1.8, up to 0.7.
@@ -881,9 +888,16 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 
   | Situation | Counted as |
   |---|---|
-  | Contested | broken up |
+  | Contested | broken up (`ball_play` 3: nobody touched it - the tuner's "contested") |
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
+- **Interceptions and passes defensed** (11-on-11, every concept and coverage, ball skills 75):
+  interceptions 2.0-2.4% of attempts (NFL ~2.3; 0-9 yards 1.7-2.1%, 10-19 2.0-2.2%, 20+ 3.4-4.4%),
+  about a sixth of them off tipped balls (NFL about the same); passes defensed - interceptions and
+  balls a defender touched - 11-12% (NFL ~11). All defenders at ball skills 50: INT 1.9%, passes
+  defensed 8.8%; at 95: 2.9% and 12.8%. Games: 0.89 interceptions a team-game (NFL ~0.8-0.85).
+  `PassReport::ball_play` says how it was played: 1 a defender at the ball first, 2 the swipe at
+  the catch point, 3 a contested catch not made, 4 a tipped ball.
 - **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x anticipation m of where
   his route takes him - on a deep ball (over 15 m) 2 + 1.5 x ball tracking - and within 8 m of him.
 - **The catch costs speed:** 40% of his velocity, and 0.3 s of half drive while he tucks it.

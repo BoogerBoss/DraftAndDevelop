@@ -65,6 +65,13 @@ constexpr Scalar kDeepDropMax = Scalar(0.03);
 constexpr Scalar kDeepAdjust = Scalar(1.6);     // a deep ball he has to adjust to: x this on the adjustment penalty
 constexpr Scalar kDeepContest = Scalar(1.8);    // ... and contested: x this on the contest penalty
 constexpr Scalar kDeepContestMax = Scalar(0.7);
+// A defender at the ball first (Rob 2026-11-18; T): interception and breakup chances x placed^2,
+// placed = 1 - how far the ball's flight passes from him / reach.
+constexpr Scalar kDefIntBase = Scalar(0.015);
+constexpr Scalar kDefIntBs = Scalar(0.08);
+constexpr Scalar kDefPbuBase = Scalar(0.08);
+constexpr Scalar kDefPbuBs = Scalar(0.18);
+constexpr Scalar kTipInt = Scalar(0.06); // a contested ball off the receiver's hands, picked by the nearest defender
 
 } // namespace
 
@@ -1080,6 +1087,7 @@ void PassPlay::release()
         if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25)) {
             report_.broken_up = true;
             report_.tipped = true;
+            report_.ball_play = 4;
             end(PassOutcome::Incomplete);
         }
     }
@@ -1255,20 +1263,30 @@ void PassPlay::resolve_ball()
 
     const Scalar ball_speed = length(ball_.vel);
     for (const Chance& ch : chances) {
+        if (report_.thrown_away) break; // thrown high and out of bounds on purpose: nobody gets a hand on it
         tried_[ch.id] = true;
         const Body& b = w_.body(ch.id);
-        const Scalar q = 1 - ch.dist / kReach; // how well placed he is
         if (b.side == Side::Defense) {
             const auto di = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), ch.id) - defenders_.begin());
             const Scalar bs = di < 7 ? unit(setup_.defenders[di].ball_skills) : Scalar(0.3); // a rusher getting a hand on it
-            const Scalar p_int = (Scalar(0.03) + Scalar(0.25) * bs) * q;
-            const Scalar p_pbu = (Scalar(0.15) + Scalar(0.35) * bs) * q;
+            // How well he's placed: how close the ball's flight passes him - he may meet it on its
+            // way, undercutting the route, not where it comes down (Rob 2026-11-18). It was his
+            // distance on the first tick it came within reach (always near the edge of it). T: by the
+            // landing spot, interceptions fell to 1.4% of attempts.
+            const Vec2 bdir = normalized_or(Vec2{ball_.vel.x, ball_.vel.y}, {1, 0});
+            const Vec2 rel = b.pos - Vec2{ball_.pos.x, ball_.pos.y};
+            const Scalar off_path = abs(rel.x * bdir.y - rel.y * bdir.x);
+            const Scalar placed = 1 - clamp(off_path / kReach, Scalar(0), Scalar(1));
+            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed;
+            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bs) * placed * placed;
             const Scalar roll = rng01();
             if (roll < p_int) {
+                report_.ball_play = 1;
                 end(PassOutcome::Interception);
                 return;
             }
             if (roll < p_int + p_pbu) {
+                report_.ball_play = 1;
                 report_.broken_up = true;
                 end(PassOutcome::Incomplete);
                 return;
@@ -1313,13 +1331,15 @@ void PassPlay::resolve_ball()
                 const Scalar weight = (2 - closest) / 2;
                 const Scalar bs = unit(setup_.defenders[closest_k].ball_skills);
                 const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.07) * bs : Scalar(0);
-                const Scalar p_pbu = weight * (Scalar(0.1) + Scalar(0.35) * bs);
+                const Scalar p_pbu = weight * (Scalar(0.08) + Scalar(0.3) * bs); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
                 if (roll < p_int) {
+                    report_.ball_play = 2;
                     end(PassOutcome::Interception);
                     return;
                 }
                 if (roll < p_int + p_pbu) {
+                    report_.ball_play = 2;
                     report_.broken_up = true;
                     flag_dpi();
                     end(PassOutcome::Incomplete);
@@ -1352,7 +1372,22 @@ void PassPlay::resolve_ball()
             // Uncontested: a drop if it was a catchable ball, otherwise just a difficult catch not
             // made (deep over the shoulder, well off target, at the edge of his reach).
             const Scalar off = length(Vec2{ball_target_.x, ball_target_.y} - intended_);
-            if (contested) report_.broken_up = true;
+            if (contested) {
+                // Off his hands in traffic: the nearest defender may catch the ricochet (Rob
+                // 2026-11-18; T): chance kTipInt x (0.5 + ball skills) x how close he is (NFL: about
+                // a sixth of interceptions come off tipped balls).
+                if (closest_k < 7) {
+                    const Scalar w = (2 - closest) / 2;
+                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w) {
+                        report_.ball_play = 4;
+                        report_.tipped = true;
+                        end(PassOutcome::Interception);
+                        return;
+                    }
+                }
+                report_.broken_up = true;
+                report_.ball_play = 3;
+            }
             else if (air < 25 && off < Scalar(1.2)) report_.dropped = true;
             if (contested) flag_dpi();
             else if (!report_.dropped) report_.difficult = true; // (it was both: a drop was also counted as a difficult catch)

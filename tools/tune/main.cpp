@@ -107,7 +107,7 @@ bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike cre
 int run_passing(int reps, bool eleven)
 {
     struct Row {
-        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
+        int plays = 0, att = 0, comp = 0, ints = 0, sacks = 0, drops = 0, hard = 0, pbu = 0, cmiss = 0, away = 0, ground = 0, td = 0, pressured = 0, holds = 0;
         int rushers = 0, unblocked = 0, picks = 0, big = 0;
         int reason[6] = {}, step[6] = {}, source[4] = {}, branch[4] = {};
         int fooled = 0, fooled_att = 0, honest_att = 0, deep = 0;
@@ -153,16 +153,17 @@ int run_passing(int reps, bool eleven)
         if (r.touchdown) ++row.td;
         if (r.dropped) ++row.drops;
         else if (r.difficult) ++row.hard;
-        else if (r.broken_up) ++row.pbu;
+        else if (r.broken_up && r.ball_play == 3) ++row.cmiss; // contested, not caught: nobody touched it
+        else if (r.broken_up) ++row.pbu;                       // a defender got a hand on it
         else if (r.thrown_away) ++row.away;
         else if (r.outcome == PassOutcome::Incomplete) ++row.ground;
     };
     auto print = [](const char* name, const Row& r) {
         const double a = r.att ? r.att : 1;
-        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f  air/catch %5.1f  YAC %5.1f | drop %4.1f%% hard %4.1f%% pbu %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
+        std::printf("%-18s %5.1f%% %5.1f %5.1f%% %5.1f%%  %5.2f  %5.2f  air/catch %5.1f  YAC %5.1f | drop %4.1f%% hard %4.1f%% pbu %4.1f%% contested %4.1f%% away %4.1f%% missed %4.1f%%\n", name,
                     100 * r.comp / a, r.yards / a, 100 * r.ints / a, r.plays ? 100.0 * r.sacks / r.plays : 0, r.ttt / a, r.sep / a,
                     r.comp ? r.air / r.comp : 0, r.comp ? (r.yards - r.air) / r.comp : 0,
-                    100 * r.drops / a, 100 * r.hard / a, 100 * r.pbu / a, 100 * r.away / a, 100 * r.ground / a);
+                    100 * r.drops / a, 100 * r.hard / a, 100 * r.pbu / a, 100 * r.cmiss / a, 100 * r.away / a, 100 * r.ground / a);
     };
     const auto& book = playbook();
     Row total, by_cov[kCoverageCount], by_prot[4];

@@ -316,3 +316,45 @@ TEST_CASE("a wide-open receiver holds an on-target ball, short or deep")
     CHECK(held_short > n_short * 90 / 100);
     CHECK(held_deep > n_deep * 80 / 100);
 }
+
+TEST_CASE("interceptions and pass breakups: NFL-like rates, decided by placement and ball skills")
+{
+    // Rulebook section 15: a defender at the ball first (placed by how close the flight passes him),
+    // the swipe at the catch point, and balls tipped off a receiver's hands in traffic.
+    struct T {
+        int att = 0, ints = 0, touched = 0, tipped = 0;
+    };
+    auto run = [](int ball_skills) {
+        T t;
+        for (int k = 0; k < 16; ++k) {
+            for (int c = 0; c < kCoverageCount; ++c) {
+                for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
+                    PassSetup s = te_setup(-1, static_cast<Coverage>(c), 61000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);
+                    s.play = pl;
+                    for (SkillRatings& d : s.defenders) d.ball_skills = ball_skills;
+                    const PassReport r = PassPlay(s).run();
+                    if (r.target < 0 || r.thrown_away || r.outcome == PassOutcome::Sack) continue;
+                    ++t.att;
+                    if (r.outcome == PassOutcome::Interception) {
+                        ++t.ints;
+                        ++t.touched;
+                        t.tipped += r.ball_play == 4;
+                    } else if (r.broken_up && r.ball_play != 3) {
+                        ++t.touched;
+                    }
+                }
+            }
+        }
+        return t;
+    };
+    const T avg = run(75), poor = run(50), elite = run(95);
+    MESSAGE("ball skills 75: INT " << 100.0 * avg.ints / avg.att << "%, passes defensed " << 100.0 * avg.touched / avg.att << "%, tipped INTs " << avg.tipped
+                                   << "; 50: INT " << 100.0 * poor.ints / poor.att << "%; 95: INT " << 100.0 * elite.ints / elite.att << "%");
+    CHECK(avg.ints * 100 > avg.att * 1);     // over 1% of attempts
+    CHECK(avg.ints * 100 < avg.att * 4);     // under 4%
+    CHECK(avg.touched * 100 > avg.att * 7);  // passes defensed 7-16%
+    CHECK(avg.touched * 100 < avg.att * 16);
+    CHECK(avg.tipped > 0);
+    CHECK(elite.ints > poor.ints);
+    CHECK(elite.touched > poor.touched);
+}
