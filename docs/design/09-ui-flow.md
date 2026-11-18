@@ -292,6 +292,43 @@ priorities.
 - **Drafted rookies keep the rookie wage scale** (each slot a share of the cap; Rob 2026-11-17). No full rookie pool /
   team allocations: the real pool mostly stops teams overpaying rookies, and the fixed scale already does that.
 
+### 5e. Draft day: the draft room (agreed 2026-11-17)
+**One sitting:** all seven rounds run in one go (one offseason stop, not three nights). **No announcement moments**,
+not even for round 1.
+
+**Top bar:** current round and pick, who's on the clock, the countdown, **your next pick** and every pick you own
+(comp and conditional picks included).
+
+**Left ~70 %: boards,** as tabs:
+- **My board = your shortlist.** The Scouting section has a **shortlist** you add prospects to (and rank / tier) all
+  season; on draft day it is the "My board" tab. Optional: if you don't build one, the staff board does the job.
+- **Staff board** (your director's), **Consensus** (media and pundits), **Best available by position**.
+- **Draft grid:** every round × every pick in one table, so **earlier rounds are never hidden** (Madden 27 lesson).
+- On every board: drafted players drop out, **available players stand out**, **team-need markers**, **class-tier
+  tags**, grades through the fog. Selecting a prospect opens his **card in a drawer** (profile, measurables, scout /
+  medical / interview notes, comparable players, how sure the staff are).
+
+**Right ~30 %: war room.** A **pick feed**: the latest picks at the top, scrolling back through every pick so far,
+with a round selector to jump to any round (the full table is the Draft grid tab). Below it: **trade offers** and
+**"call teams"** to trade up or down (pick values follow your view of the class tier); **Ask staff** (scouts vs
+coaches can disagree); **rumours** (who likes whom, fogged); **your needs**.
+
+**Flow and sim controls.** The draft **never sims on its own**, so you can always trade up before your pick. Controls:
+- **Next pick** (advance exactly one pick in the draft, whoever's it is)
+- **Sim to pick X**
+- **Sim to my next pick**
+- **Sim to end of draft**
+
+Simming past one of your own picks **warns first** that the staff will make the pick from their board (or yours, if
+built). **Delegation:** any portion of the draft (a range of picks or rounds, e.g. 4–7) can be handed to the staff
+with your priorities (needs, positions to avoid, best available vs need).
+
+**The clock:** when you're on it, a **real countdown** with offers arriving; if it runs out, the pick is auto-made
+from your board (else the staff's). A setting makes it **untimed for you** (AI teams' picks still paced).
+
+**After the last pick:** a **draft recap** screen (every pick by round and by team, yours highlighted, your class on
+one panel), then straight into the **UDFA scramble** (5d). Media draft grades arrive the next day as a news item.
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
