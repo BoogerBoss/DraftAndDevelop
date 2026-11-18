@@ -148,7 +148,7 @@ last section.**_
 - **Early-decline guardrail (02 2b):** decline before peak end is tiny unless injured or out a season.
 - **Trend shown (02 D1):** Rising fast · Rising · Steady · Stalled · Declining (fogged). ⚠ C29 ("Falling fast").
 - **Retirement (02 #13, D5):** age, decline, injuries, contract, titles, personality, playing time; some announce a
-  season ahead.
+  season ahead; un-retiring is rare. Retired players can become staff (02 #23).
 - v1: full, stage 5; all ages to tune with multi-season soak tests.
 
 ## 6. Players: personality, preferences, prospects
@@ -226,6 +226,9 @@ last section.**_
 - **Market (02 #23, 2c; 09 Seg 4):** a living coaching carousel (Black Monday, two-phase interviews, interview panel,
   AI competing day by day). Promotions can't be blocked; in-season interview requests denied. ⚠ C31 (lateral moves).
   Developing a coach or exec who becomes a head coach or GM elsewhere earns two 3rd-round picks (03 B7).
+- **Coach relationships (09 5h):** every coach has people he likes (his tree, former colleagues) and people he won't
+  work with; after a hire he recommends his people. Liked hires help harmony and share philosophy; disliked ones cause
+  friction.
 - **Coaching summary to the sim:** sim-integration-notes.md §3.7.
 - v1: head coach, coordinators, GM, scouts stage 4–5; full list, careers and growth stage 6; coaching trees, coach
   trades, coordinator trust later.
@@ -249,6 +252,9 @@ last section.**_
 - **Pro report (03 #37, Rob 2026-11-18):** the director of player personnel's report replaces a trade hub:
   availability, shopping, rumours, targets, cap-trouble hints; quality from his ratings and biases.
 - **Budget (03 R8):** split pro / college; international inside college (costlier, slower).
+- **Assignments (09 5g):** each college scout is pointed at a player, shortlist, position group, region (college
+  regions plus international), part of the draft, hidden gems, or "director decides". Scouts have no regional skill;
+  regions are only where you send them. Film only; the deep looks are combine interviews and visits.
 - v1: stage 5.
 
 ## 9. Health: injuries, fatigue, rust, travel
@@ -317,7 +323,7 @@ last section.**_
 - **Hierarchy and groups (05 S4, S4b, F1–F4):** tiers Team leaders (1–3) · Highly influential · Influential · Others;
   3–5 social groups (position, age, college, tenure, personality); a leader's mood pulls his group. **Chemistry**
   grows with time together, drops with heavy turnover; same-group players get a small boost; optional camp
-  team-bonding event. **Buy-in** = how much the players back you (leaders weigh most). Captains.
+  team-bonding event. **Pairings** (05 #6): QB–WR duos and O-line continuity give small boosts. **Buy-in** = how much the players back you (leaders weigh most). Captains.
 - **Coach influence (05 L5):** one rating: enforces conduct, cuts loafing and penalties, softens bad news, scales
   reactions; head coach counts most.
 - **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, exit interviews; appear only when something
@@ -352,7 +358,8 @@ last section.**_
   (4 years, 5th-year option for first-rounders); franchise and transition tags; RFA tenders; incentives (LTBE / NLTBE);
   holdouts or hold-ins by personality. Full figures in 03 B1–B8.
 - **Negotiation (03 #24–29; 02 E1–E5):** transparent; offer value dominates; agents and mood adjust; your business
-  staff's ratings matter; tracked promises and credibility; anchoring; performance drives asks. Early talks with your
+  staff's ratings matter; tracked promises and credibility; anchoring; performance drives asks; a fogged "risk of leaving" estimate
+  (03 #28). Early talks with your
   own anytime; a legal pitch window before free agency.
 - **Free agency (03 R5):** runs in days; players review offers daily against their preferences; verbal agreements can
   fall through; fogged "teams he's considering".
@@ -366,9 +373,12 @@ last section.**_
 
 ## 14. Owner, money and fans
 - **Owner (06 U3, U4, O1, O2):** personality on 5 scales (patience, spending, time horizon, involvement, motive).
-  Season goals; **standing** as a 5-step label + arrow; fired after a spell at "very low" or a severe miss. End-of-season
+  Goals tiered primary / secondary / stretch each season, plus a multi-year vision (06 #2); **standing** as a 5-step
+  label + arrow; fired after a spell at "very low" or a severe miss. End-of-season
   review (report card, verdict, next goals, budget, one pitch for extra money). Max 2 one-off conversations a season.
   ⚠ C37 (emergency meeting trigger), ⚠ C22.
+- **Your career (02 #25):** reputation; a warning before firing; being fired continues the save; rival approaches;
+  interest elsewhere hurts your standing. How the job market works after a firing is not designed yet.
 - **Budget (06 O3, O4, U6):** revenue minus the owner's share = budget; owner sets a minimum and maximum per area
   (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash). League 90 % cash
   floor applies whatever the owner.
@@ -408,8 +418,20 @@ last section.**_
   with a permanent badge. **No rewind, no ironman; autosave after every major event**; one save per franchise;
   versioned saves that never break. Presets Hands-on / Balanced / President for delegation.
 - **Speed (08 X7; 09):** a league season in about a minute; ~5 minutes of management a week when simming.
+- **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings and
+  systems explained (factors and direction, not formulas). The player page also shows a peak-and-decline projection
+  (09 6a).
 - **Layout:** see 09 "The layout".
 - v1: stages 4–6; editors, Commissioner, import/export stage 7; scenario mode later.
+
+## 16. History, records and news
+- **News (08 8.6; 05 #20–21):** news feed, breaking-news decision cards, weekly recap, weekly awards, power rankings
+  (a view of Standings, 09). Player social posts later.
+- **Records (08 8.7, 8.8; 02 #27):** stats, records, history and a transaction log; the league almanac with everything
+  cross-linked; career stats, awards and the Hall of Fame. The set history (§1) seeds all of it.
+- **Later:** honours (retired numbers, ring of honour, Hall of Fame vote stories, contract history; 08 8.9), sons of
+  former players (02 #28), franchise legacy traits.
+- v1: stages 4–6; honours stage 7.
 
 ---
 
