@@ -257,3 +257,30 @@ TEST_CASE("deep throws: caught at about the NFL rate, and an arm tackle doesn't 
     CHECK(caught < deep * 48 / 100);
     CHECK(after_first / std::max(1, with_attempt) < 9);
 }
+
+TEST_CASE("ball tracking decides deep catches")
+{
+    // Rulebook section 15: on a deep ball the distance and adjustment penalties scale with ball
+    // tracking, and it sets how far he can adjust to it.
+    auto deep_rate = [](int tracking) {
+        int deep = 0, caught = 0;
+        for (int k = 0; k < 12; ++k) {
+            for (int c = 0; c < kCoverageCount; ++c) {
+                for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
+                    PassSetup s = te_setup(-1, static_cast<Coverage>(c), 31000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);
+                    s.play = pl;
+                    for (SkillRatings& r : s.receivers) r.ball_tracking = tracking;
+                    PassPlay p(s);
+                    const PassReport& r = p.run();
+                    if (r.target < 0 || p.ball_target().x < yards(20)) continue;
+                    ++deep;
+                    caught += r.outcome == PassOutcome::Complete;
+                }
+            }
+        }
+        return 100.0 * caught / std::max(1, deep);
+    };
+    const double poor = deep_rate(50), elite = deep_rate(95);
+    MESSAGE("throws of 20+ air yards caught: ball tracking 50 " << poor << "%, 95 " << elite << "%");
+    CHECK(elite > poor + 8);
+}

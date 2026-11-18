@@ -1114,7 +1114,11 @@ Input PassPlay::receiver_ai(int i)
         Scalar left = 0;
         const bool lands = ball_arrival(ball_, kCatchHeight, at, left);
         const Vec2 on_route = predict_route(i, lands ? left : Scalar(0.5));
-        const bool reachable = length(spot - on_route) < Scalar(2) + Scalar(1.5) * aw;
+        // On a deep ball (over 15 m in the air) his ball tracking decides it instead of his
+        // anticipation (Rob 2026-11-18).
+        const bool deep_ball = length(spot - throw_from_) > Scalar(15);
+        const Scalar adjust = deep_ball ? unit(setup_.receivers[std::size_t(i)].ball_tracking) : aw;
+        const bool reachable = length(spot - on_route) < Scalar(2) + Scalar(1.5) * adjust;
         bool& going = tracking_[std::size_t(i)];
         if (static_cast<int>(w_.tick()) - throw_tick_ >= react && (going || reachable) && length(spot - r.pos) < Scalar(8)) {
             // Once he's gone for it he stays on it, and he gets there under control: full speed
@@ -1313,12 +1317,15 @@ void PassPlay::resolve_ball()
             }
             // Longer throws are harder to catch: over the shoulder, in traffic, a harder ball.
             const Scalar air = length(b.pos - throw_from_);
+            // Ball tracking (Rob 2026-11-18): on a deep ball (over 15 m) the distance and adjustment
+            // penalties scale by 1 + 1.6 x (0.75 - ball tracking) - 0.6 at 99, 1.4 at 50, 1 at 75.
+            const Scalar track = air > 15 ? Scalar(1) + Scalar(1.6) * (Scalar(0.75) - unit(setup_.receivers[ri].ball_tracking)) : Scalar(1);
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
                 - min(Scalar(0.45), contest * (Scalar(0.15) + Scalar(0.25) * best_bs))
-                - min(Scalar(0.4), Scalar(0.013) * max(Scalar(0), air - 15)) // T: 0.009 per m (max 0.3): 20+ air yards caught 44%, NFL ~37%
+                - track * min(Scalar(0.4), Scalar(0.013) * max(Scalar(0), air - 15)) // T: 0.009 per m (max 0.3): 20+ air yards caught 44%, NFL ~37%
                 - (ball_speed > 21 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - q) * (1 - q)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
-                - min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
+                - track * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
             if (rng01() < p) {
                 report_.air_yards = b.pos.x / kMetresPerYard;
                 // The catch costs speed: hands up, ball tucked, then he gets going again.

@@ -854,6 +854,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     - Distance: 0.013 per m of air beyond 15 m, at most 0.4 (Rob 2026-11-18; T: at 0.009, at most
       0.3, throws of 20+ air yards were caught 44%, of 30+ 40%; now about 39% and 34%, NFL ~37%
       on 20+).
+    - **Ball tracking** (`SkillRatings::ball_tracking`, Rob 2026-11-18): on a ball over 15 m in the
+      air the distance penalty and the adjustment penalty (below) are scaled by 1 + 1.6 x (0.75 -
+      ball tracking): 0.6 at 99, 1 at 75, 1.4 at 50. Measured (all receivers at the rating):
+      throws of 30+ caught 23% at 50, 34% at 75, 40.5% at 95; 20+ 29% at 50, 45% at 95.
     - A bullet over 21 m/s: 0.025.
     - Placement at the edge of his reach: up to 0.07.
     - A ball he had to adjust to: 0.09 per m off target beyond 0.6 m, at most 0.3.
@@ -865,7 +869,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   | Uncontested, air under 25 m, off target under 1.2 m | drop |
   | Uncontested, otherwise | difficult catch not made |
 - **Adjusting:** a receiver only goes for a ball landing within 2 + 1.5 x anticipation m of where
-  his route takes him, and within 8 m of him.
+  his route takes him - on a deep ball (over 15 m) 2 + 1.5 x ball tracking - and within 8 m of him.
 - **The catch costs speed:** 40% of his velocity, and 0.3 s of half drive while he tucks it.
 
 ## 16. Line play
