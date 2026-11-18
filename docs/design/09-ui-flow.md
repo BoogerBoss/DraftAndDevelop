@@ -704,7 +704,7 @@ A short step-by-step setup; every step has defaults and a **Start with defaults*
 | Step | What you set |
 |---|---|
 | **1. You** | Your name as President of Football Operations. _Background traits / badges: nice to have later_ |
-| **2. League** | **League presets** (Rob 2026-11-18: Classic, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18; Classic: 16 games + bye, 4 preseason) (Topic 1 #1–7); the generated team list, **rename any team** |
+| **2. League** | **League presets** (Rob 2026-11-18: Classic, Modern, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18). **Classic:** 16 games + bye, 4 preseason · **Modern:** 17 games + bye, 3 preseason (current real format) · both presets **to be tuned later** (Topic 1 #1–7); the generated team list, **rename any team** |
 | **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that **rules lock when the save starts** (7a) |
 | **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: nice to have later_ |
 | **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer (all but the business layer lock when the save starts) · **Start point** (Rob 2026-11-18): **After the championship game** (a full offseason to rebuild: combine, tags, re-signings, free agency, draft) or **Start of preseason** (roll with the roster as it is and make tweaks) |
