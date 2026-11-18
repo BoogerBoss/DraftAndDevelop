@@ -299,23 +299,26 @@ not even for round 1.
 **Top bar:** current round and pick, who's on the clock, the countdown, **your next pick** and every pick you own
 (comp and conditional picks included).
 
-**Left ~70 %: boards,** as tabs:
+**Left ~70 %: tabs** (Rob 2026-11-17):
 - **My board = your shortlist.** The Scouting section has a **shortlist** you add prospects to (and rank / tier) all
   season; on draft day it is the "My board" tab. Optional: if you don't build one, the staff board does the job.
-- **Staff board** (your director's), **Consensus** (media and pundits), **Best available by position**.
-- On every board: drafted players drop out, **available players stand out**, **team-need markers**, **class-tier
-  tags**, grades through the fog. Selecting a prospect opens his **card in a drawer** (profile, measurables, scout /
-  medical / interview notes, comparable players, how sure the staff are).
+- **Staff board** (your director's) and **Consensus** (media and pundits).
+- **Picks:** all picks of **one round** as a full-size table: made picks (player, position, school) and upcoming slots
+  (the team picking, traded picks marked with the original owner), the current pick highlighted, your picks marked.
+  **◀ / ▶ round arrows** step back to earlier rounds or ahead to see where teams pick later; opens on the current
+  round.
+- **Every board has a position filter** (and an "available only" toggle), replacing a separate best-available tab.
+  Drafted players drop out or grey out, **team-need markers**, **class-tier tags**, grades through the fog.
+  Selecting a prospect opens his **card in a drawer** (profile, measurables, scout / medical / interview notes,
+  comparable players, how sure the staff are).
 
-**Right ~30 %: war room,** two stacked parts (Rob 2026-11-17: one round at a time, no all-rounds grid):
-- **Top (about two-thirds): the round.** All picks of **one round**: made picks (player, position) and upcoming
-  slots (the team picking, traded picks marked with the original owner), the current pick highlighted and kept in
-  view, your picks marked. **◀ / ▶ round arrows** step back to earlier rounds or ahead to see where teams pick
-  later. Opens on the current round and snaps back to it when the clock moves.
-- **Bottom (about one-third): tabs** — **Offers** (trade offers for your pick, with a badge when new ones arrive,
-  plus **"call teams"** to trade up or down; pick values follow your view of the class tier) · **Ask staff** (scouts
-  vs coaches can disagree) · **Rumours** (who likes whom, fogged) · **Needs**. Offers comes to the front when you're
-  on the clock.
+**Right ~30 %: war room,** stacked:
+- **Pick ticker** (small): the last 3 picks and the next 3 on the clock, so you can follow the draft from any board
+  tab; selecting it opens the Picks tab.
+- **Offers:** trade offers for your pick (badge when new ones arrive) and **"call teams"** to trade up or down; pick
+  values follow your view of the class tier. Expands when you're on the clock.
+- **Ask staff** (scouts vs coaches can disagree) · **Rumours** (who likes whom, fogged) · **Needs**, as tabs under
+  Offers.
 
 **Flow and sim controls.** The draft **never sims on its own**, so you can always trade up before your pick. Controls:
 - **Next pick** (advance exactly one pick in the draft, whoever's it is)
