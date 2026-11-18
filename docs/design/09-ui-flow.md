@@ -36,7 +36,7 @@ and pages (done) · 7 Settings (done).
   item. **Practice toggle:** switches the calendar to each day's practice plan, editable in place (intensity, focus,
   rest days). Month view only; a week view can come later if needed.
 - **Navigation:** the command sidebar on the left (Rob 2026-11-18, see "Layout: the command sidebar" below).
-- Home (Rob 2026-11-18): **command sidebar open** · **calendar** (main area) · **cards** (next game, snapshot) as its
+- Home (Rob 2026-11-18): **command sidebar** (collapsed by default like everywhere) · **calendar** (main area) · **cards** (next game, snapshot) as its
   context column; the to-do list opens from the sidebar.
 - **Home's cards are customisable** (Rob 2026-11-18), **only on Home**: choose which cards show and their order
   (e.g. next game, snapshot, standings, cap, injuries, news, owner standing, shortlist alerts). Every other screen's
@@ -66,8 +66,8 @@ slim top bar. The right edge holds only information (the context column and the 
     one click; another section's screens are two (click the section, its list opens).
   - **Collapsed** (about 56 px, icons): clicking a section icon shows its screens in a small **flyout**; clicking the
     same icon twice goes to the screen you last used there. Flyouts close on a pick or a click elsewhere; never hover.
-  - _Draft default: open on Home, collapsed elsewhere, always collapsed on live screens; a toggle (button or key)
-    overrides and is remembered._
+  - **Collapsed by default on every screen** (Rob 2026-11-18). A small **▸ triangle in its top corner** opens it
+    (◂ closes it again); a key does the same, and the choice is remembered.
 - **Shortcuts** (Rob 2026-11-18: "Now" and pins merged into one group): on top, **this phase's** 3–4 screens, chosen
   automatically (game weeks: Depth chart · Game plan · Practice · Injuries; carousel: Hiring · Staff chart · Firings;
   re-signings: Expiring · Tags · Cap table; free agency: Free agency · Contracts · Shortlists; draft: Draft room ·
