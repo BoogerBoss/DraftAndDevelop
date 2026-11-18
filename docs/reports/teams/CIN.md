@@ -27,6 +27,9 @@ _Proud river town, royal purple tradition_
 | Strength and conditioning coach | Willis Thornwood | 43 | 12.3 | Poor |  | Competitor |
 | Team doctor | Marvonte Morard | 52 | 13.0 | Poor |  | Steady |
 | Head athletic trainer | Kobe Ridley | 41 | 13.7 | Average |  | Mercenary |
+| President of business operations | Antonio Langton | 54 | 14.2 | Average |  | Coaster |
+| Marketing and sales director | Danny Wardcombe | 34 | 15.7 | Average |  | Steady |
+| PR director | Neal Walburn | 34 | 12.7 | Poor |  | Locker-room cancer |
 
 ## Roster (true ratings)
 

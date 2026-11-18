@@ -27,6 +27,9 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 | Strength and conditioning coach | Kahlil Blake | 50 | 12.7 | Poor |  | Steady |
 | Team doctor | Maurion Westdale | 36 | 8.3 | Poor |  | Grinder |
 | Head athletic trainer | Miguel Rockwood | 59 | 9.3 | Poor |  | Steady |
+| President of business operations | Walker Fuentes | 63 | 12.6 | Poor |  | Steady |
+| Marketing and sales director | Ralen Benell | 42 | 16.7 | Poor |  | Competitor |
+| PR director | Marshawn Drumden | 59 | 9.3 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

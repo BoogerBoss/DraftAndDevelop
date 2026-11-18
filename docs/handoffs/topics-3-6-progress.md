@@ -345,3 +345,21 @@ MG30 commit: `f329606`.
 - Tests: 181 doctest cases (`test_owner.cpp`). 10 seasons: 61 GMs and 35 coaches fired, 180 meetings, 105 talks. A last-resort cap dump (inference #166) fixed an 8-team CTest league stuck over the cap.
 - Commit: see below. Next: MG32 business (budget, revenue, fans, business staff; replaces the placeholder facility budget and the
   owner's profit goal).
+
+MG31 commit: `2cf02ad`.
+
+### MG32 — Business ✅ (inferences #167–177)
+- `data/business/business.json`, `business.h/.cpp`: revenue (TV, tickets with a demand model, premium seats,
+  concessions, merchandise, playoff gates), the budget from revenue less the owner's share with 7 areas and
+  owner minimums / maximums, 3 business staff roles with a strength and a drawback (staff per team 14 → 17),
+  7 fan types with satisfaction and fan confidence, atmosphere → home field, the business layer setting, the
+  cap two seasons out from league revenue growth. Facilities spend the facilities area (CFO discount); fan
+  approval = fan confidence; the PR director moves media approval; the owner's profit goal reads the books.
+  Local taxes were already a negotiation preference (MG20, `cities.json`).
+- Cap dumps: a forced swap when every roster is full (#176); the 8-team CTest league stays legal.
+- Export `json/franchise-business.json`; viewer tab **Business** (Topic 6 pages: Owner, Business). Soak gains
+  revenue, fill, confidence, morale levels, and checks for GMs fired, revenue spread and attendance.
+- Tests: 185 doctest cases (`test_business.cpp`; staff count and one free-agency preference test updated for
+  the new staff). 10 seasons: revenue $1.09–1.35B (2036, spread 1.32), fill 96.5 %, fan confidence 51–71,
+  4.8 GMs fired a year; all checks ok, 0 violations.
+- Next: MG33 20-season soak with every system on, `topics-3-6-review.md`, summary at the top of this log.

@@ -27,6 +27,9 @@ _Elegant, showtime passing_
 | Strength and conditioning coach | Charles Duncan | 50 | 9.0 | Poor |  | Steady |
 | Team doctor | Laird Crosscott | 34 | 9.7 | Poor |  | Mentor |
 | Head athletic trainer | Pierce Winby | 56 | 13.5 | Poor |  | Locker-room cancer |
+| President of business operations | Benicio Deancombe | 53 | 13.3 | Poor |  | Hothead |
+| Marketing and sales director | Grant Greyridge | 40 | 11.0 | Average |  | Hothead |
+| PR director | Levi Dowdell | 47 | 12.7 | Poor |  | Mercenary |
 
 ## Roster (true ratings)
 

@@ -27,6 +27,9 @@ _Pack-hunting, swarming defence; born a rival to Seattle_
 | Strength and conditioning coach | Grady Stark | 55 | 9.0 | Poor |  | Steady |
 | Team doctor | DeVon Pruitt | 39 | 8.3 | Average |  | Mercenary |
 | Head athletic trainer | Kareem Westburn | 54 | 10.7 | Poor |  | Steady |
+| President of business operations | Brooks Southwell | 45 | 10.0 | Poor |  | Steady |
+| Marketing and sales director | Tervon Goldson | 53 | 11.7 | Poor |  | Steady |
+| PR director | Dareon Cliffwell | 43 | 11.7 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

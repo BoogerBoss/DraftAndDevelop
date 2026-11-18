@@ -27,6 +27,9 @@ _Swampy, physical defence; Mardi Gras in the stands_
 | Strength and conditioning coach | Felipe Faulkner | 52 | 12.3 | Poor |  | Grinder |
 | Team doctor | Austin Hayberg | 58 | 12.0 | Poor |  | Coaster |
 | Head athletic trainer | Jaymar Harman | 45 | 9.3 | Average |  | Steady |
+| President of business operations | Richard Hazelson | 53 | 9.7 | Average |  | Diva |
+| Marketing and sales director | Lavonte Wallow | 60 | 12.3 | Average |  | Competitor |
+| PR director | Barry Kincaid | 46 | 10.3 | Poor |  | Hothead |
 
 ## Roster (true ratings)
 

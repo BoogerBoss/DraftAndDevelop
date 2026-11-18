@@ -27,6 +27,9 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 | Strength and conditioning coach | Turner Woodell | 56 | 12.0 | Poor |  | Diva |
 | Team doctor | Dareon Anae | 43 | 10.3 | Poor |  | Steady |
 | Head athletic trainer | Moses Selhurst | 44 | 11.8 | Average |  | Free spirit |
+| President of business operations | Fletcher Sharpe | 36 | 8.6 | Poor |  | Mentor |
+| Marketing and sales director | Timothy Hartman | 53 | 10.7 | Poor |  | Professional |
+| PR director | Baker Stoneell | 47 | 9.7 | Poor |  | Professional |
 
 ## Roster (true ratings)
 

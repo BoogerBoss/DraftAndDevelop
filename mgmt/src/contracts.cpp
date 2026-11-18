@@ -78,6 +78,11 @@ Money league_cap(const World& w, int season)
     auto it = w.capBySeason.find(season);
     if (it != w.capBySeason.end()) return it->second;
     const auto& lc = w.rules.leagueAndCap;
+    if (!w.capBySeason.empty() && w.capBySeason.begin()->first < season) { // MG32: project from the last cap set (league revenue, U8)
+        auto last = w.capBySeason.lower_bound(season);
+        --last;
+        return round_to(static_cast<double>(last->second) * std::pow(1.0 + lc.capGrowthPercent / 100.0, season - last->first), 100000);
+    }
     return round_to(static_cast<double>(lc.capAmount) * std::pow(1.0 + lc.capGrowthPercent / 100.0, season - w.figures.baseSeason), 100000);
 }
 

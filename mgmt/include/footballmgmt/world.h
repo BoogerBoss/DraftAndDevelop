@@ -99,6 +99,37 @@ struct OwnerState {
     bool pitchAccepted = false;
     double extraBudgetM = 0; // from an accepted pitch (MG32 reads it)
 };
+// MG32 business (Topic 6): one home game's gate, a season's books, the team's business state.
+struct GateRecord {
+    int day = 0;
+    std::string opponent;
+    bool playoff = false;
+    double price = 1, attendance = 0, capacity = 0, ticketsM = 0, suitesM = 0, concessionsM = 0, atmosphere = 0;
+};
+struct BusinessBooks {
+    int season = 0;
+    double ticketsM = 0, suitesM = 0, concessionsM = 0, merchM = 0, tvM = 0, playoffsM = 0; // revenue
+    double playerCashM = 0, operationsM = 0;                                                // spending
+    double attendance = 0, capacity = 0;                                                     // regular-season home games
+    int homeGames = 0;
+    double confidence = 0, atmosphere = 0;
+    std::map<std::string, double> mix;
+    double revenue() const { return ticketsM + suitesM + concessionsM + merchM + tvM + playoffsM; }
+    double result() const { return revenue() - playerCashM - operationsM; }
+};
+struct BusinessState {
+    std::string priority = "balanced";                    // fill_seats | balanced | profit (the light layer)
+    double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers
+    double totalBudgetM = 0, ownerShare = 0.25;
+    std::map<std::string, double> budget;                 // area -> $M this league year
+    double fanBaseK = 0;                                  // thousands
+    std::map<std::string, double> mix, sat;               // fan type -> share / satisfaction 0-100
+    std::map<std::string, double> baseMix;                // the club's own mix (market, history, region): shifts drift back to it
+    double confidence = 55, confidenceWeekAgo = 55, atmosphere = 60;
+    BusinessBooks books;                                  // this season so far
+    std::vector<BusinessBooks> history;
+    std::vector<GateRecord> gates;                        // this season's home games
+};
 struct FiringRecord {
     int season = 0, day = 0;
     std::string team, role, reason;
@@ -247,6 +278,7 @@ struct TeamFile {
     std::map<std::string, Facility> facilities;  // type -> facility
     LockerRoom locker;                           // MG28
     OwnerState owner;                            // MG31
+    BusinessState business;                      // MG32
     // MG29
     std::string campTone;                         // the head coach's camp-opening message
     std::map<std::string, double> approval, approvalWeekAgo; // owner | staff | players | fans | media -> 0-100
@@ -345,6 +377,7 @@ public:
     std::size_t rivalryLogCursor = 0;
     // MG31
     Json ownerData;
+    Json businessData; // MG32
     std::vector<FiringRecord> firings;
     // MG30 storyteller and news
     Json storyData;

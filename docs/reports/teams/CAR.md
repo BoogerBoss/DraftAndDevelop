@@ -27,6 +27,9 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 | Strength and conditioning coach | Jaymarcus Granwick | 50 | 10.0 | Average |  | Captain |
 | Team doctor | Vance Bransley | 37 | 10.7 | Poor |  | Competitor |
 | Head athletic trainer | Jayvin Shelstone | 52 | 13.5 | Poor |  | Professional |
+| President of business operations | Joshua Stockfield | 47 | 10.9 | Poor |  | Steady |
+| Marketing and sales director | Kekoa Radsley | 47 | 8.0 | Average |  | Steady |
+| PR director | Emmett Drumden | 48 | 10.3 | Poor |  | Competitor |
 
 ## Roster (true ratings)
 

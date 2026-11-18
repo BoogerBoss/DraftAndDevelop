@@ -3,6 +3,7 @@
 // the same calls a user makes (contracts.h, roster.h).
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
@@ -36,37 +37,53 @@ Money trade_saving(const World& w, const Contract& c, int s)
 bool dump_for_cap(World& w, const std::string& team)
 {
     const int s = cap_season(w);
-    std::vector<std::pair<double, std::string>> cands;
+    std::vector<std::pair<double, std::string>> cands, bySave;
     for (const Player* p : w.on_team(team, Status::Roster)) {
         auto c = w.contracts.find(p->id);
         if (c == w.contracts.end() || w.files.at(p->id).poachedLockUntil > w.today) continue;
         const Money save = trade_saving(w, c->second, s);
-        if (save <= minimum_salary(w, 0, s)) continue;
+        if (save <= 3 * minimum_salary(w, 0, s)) continue; // big enough to sit in the top 51 and outweigh a player coming back
         cands.push_back({w.value(*p, team) - static_cast<double>(save) / 1.5e6, p->id});
+        bySave.push_back({-static_cast<double>(save), p->id});
     }
     std::sort(cands.begin(), cands.end());
+    std::sort(bySave.begin(), bySave.end()); // the forced pass moves the biggest saving
     std::vector<std::pair<Money, std::string>> partners;
     for (const auto& o : w.L.teams)
         if (o.id != team) partners.push_back({cap_room(w, o.id, s), o.id});
     std::sort(partners.rbegin(), partners.rend());
-    const DraftPick* sweet = nullptr;
+    // picks to attach: the latest late-rounder, then the earliest pick (a real sweetener)
+    const DraftPick *late = nullptr, *early = nullptr;
     for (const auto& pk : w.picks)
-        if (pk.owner == team && pk.usedOn.empty() && pk.year >= w.upcoming_draft_year() && pk.year < w.upcoming_draft_year() + w.rules.leagueAndCap.tradeFutureDrafts &&
-            (!sweet || pk.round > sweet->round || (pk.round == sweet->round && pk.year > sweet->year)))
-            sweet = &pk;
-    for (std::size_t i = 0; i < cands.size() && i < 5; ++i)
-        for (int withPick = 0; withPick < 2; ++withPick)
+        if (pk.owner == team && pk.usedOn.empty() && pk.year >= w.upcoming_draft_year() && pk.year < w.upcoming_draft_year() + w.rules.leagueAndCap.tradeFutureDrafts) {
+            if (!late || pk.round > late->round || (pk.round == late->round && pk.year > late->year)) late = &pk;
+            if (!early || pk.round < early->round || (pk.round == early->round && pk.year < early->year)) early = &pk;
+        }
+    // passes: no pick, a late pick, the best pick (each needing the partner's yes); last, any team with room takes
+    // the cheapest player with the best pick (the league requires compliance: inference #166)
+    for (int pass = 0; pass < 4; ++pass)
+        for (std::size_t i = 0; i < cands.size() && i < 5; ++i)
             for (const auto& [room, o] : partners) {
                 TradeProposal tp;
                 tp.from = team;
                 tp.to = o;
-                tp.fromPlayers = {cands[i].second};
+                tp.fromPlayers = {(pass == 3 ? bySave : cands)[i].second};
                 tp.kind = "cap_dump";
-                if (withPick) {
-                    if (!sweet) break;
-                    tp.fromPicks = {sweet->id};
+                const DraftPick* pk = pass == 1 ? late : pass >= 2 ? early : nullptr;
+                if (pass > 0 && !pk) continue;
+                if (pk) tp.fromPicks = {pk->id};
+                if (pass == 3) {
+                    // a full roster (just after the draft): the partner sends back its cheapest, least valuable player
+                    const Player* back = nullptr;
+                    for (const Player* p : w.on_team(o, Status::Roster)) {
+                        auto c = w.contracts.find(p->id);
+                        if (c == w.contracts.end() || cap_hit(w, c->second, s) > 2 * minimum_salary(w, 0, s)) continue;
+                        if (!back || w.value(*p, o) < w.value(*back, o)) back = p;
+                    }
+                    if (back && !check_trade(w, tp).empty()) tp.toPlayers = {back->id};
                 }
-                if (!check_trade(w, tp).empty() || !evaluate_trade(w, o, tp).accept) continue;
+                if (!check_trade(w, tp).empty()) continue;
+                if (pass < 3 && !evaluate_trade(w, o, tp).accept) continue;
                 return execute_trade(w, tp).empty();
             }
     return false;

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "footballmgmt/business.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/health.h"
@@ -93,7 +94,11 @@ int goal_met(const World& w, const std::string& team, const OwnerGoal& g)
     if (g.kind == "title") return w.season.bracket.champion == team;
     if (g.kind == "division") return division_winner(w, team);
     if (g.kind == "fans") { auto it = w.teams.at(team).approval.find("fans"); return it == w.teams.at(team).approval.end() || it->second >= 40; }
-    if (g.kind == "profit") { auto it = w.teams.at(team).approval.find("owner"); return it == w.teams.at(team).approval.end() || it->second >= 45; } // MG32 replaces with the books
+    if (g.kind == "profit") { // MG32: the books - the owner's share of revenue delivered (80% of it counts)
+        if (business_layer(w) == "off") return true;
+        const BusinessState& b = w.teams.at(team).business;
+        return operating_result(w, team) >= O(w).at("goals").value("profitDelivered", 0.8) * b.ownerShare * b.books.revenue();
+    }
     if (g.kind == "develop_qb") {
         for (const Player* p : w.on_team(team, Status::Roster))
             if (p->group == "QB" && p->age <= 26 && p->overall >= 75) return 1;

@@ -27,6 +27,9 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 | Strength and conditioning coach | Wesley Mansward | 56 | 10.0 | Poor |  | Diva |
 | Team doctor | Doug Carrwick | 49 | 12.0 | Poor |  | Competitor |
 | Head athletic trainer | Roland Deanley | 45 | 11.2 | Poor |  | Competitor |
+| President of business operations | Rory Lockridge | 36 | 11.9 | Poor |  | Grinder |
+| Marketing and sales director | Louis Halden | 45 | 9.0 | Poor |  | Professional |
+| PR director | Lincoln Belward | 46 | 11.0 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

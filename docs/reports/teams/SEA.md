@@ -27,6 +27,9 @@ _Rain-soaked durability; loudest outdoor stadium_
 | Strength and conditioning coach | Lamarr Crosslow | 60 | 12.3 | Average |  | Steady |
 | Team doctor | Hugo Manswick | 47 | 8.3 | Poor |  | Mercenary |
 | Head athletic trainer | Malcom Burns | 41 | 11.7 | Poor |  | Free spirit |
+| President of business operations | Jayion Kelmore | 40 | 12.4 | Poor |  | Grinder |
+| Marketing and sales director | Dareon Eastford | 44 | 11.3 | Average |  | Mercenary |
+| PR director | Nelson Oakell | 40 | 13.7 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

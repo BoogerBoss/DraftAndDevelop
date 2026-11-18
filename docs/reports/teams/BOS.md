@@ -27,6 +27,9 @@ _Revolutionary underdog pride; smart, gritty, hates New York money_
 | Strength and conditioning coach | Lewis Medford | 46 | 13.3 | Poor |  | Mercenary |
 | Team doctor | Rudy Fenmont | 56 | 16.3 | Poor |  | Professional |
 | Head athletic trainer | Russell Northmont | 65 | 12.8 | Poor |  | Steady |
+| President of business operations | Raquan Cliffridge | 44 | 15.7 | Poor |  | Steady |
+| Marketing and sales director | Bobby Pensley | 54 | 13.3 | Poor |  | Steady |
+| PR director | Franklin Holer | 33 | 14.3 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

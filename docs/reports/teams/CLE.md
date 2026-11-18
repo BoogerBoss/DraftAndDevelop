@@ -27,6 +27,9 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 | Strength and conditioning coach | Al Westridge | 49 | 10.0 | Poor |  | Coaster |
 | Team doctor | DaSean Randolph | 50 | 9.3 | Poor |  | Steady |
 | Head athletic trainer | DeMar Atherridge | 44 | 11.0 | Average |  | Steady |
+| President of business operations | Cedric Barkwood | 50 | 9.0 | Poor |  | Grinder |
+| Marketing and sales director | Will Bramward | 46 | 10.3 | Poor |  | Competitor |
+| PR director | Josh Dorell | 45 | 10.3 | Poor |  | Hothead |
 
 ## Roster (true ratings)
 

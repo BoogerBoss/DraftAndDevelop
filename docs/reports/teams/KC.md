@@ -27,6 +27,9 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 | Strength and conditioning coach | Yusuf Aldcombe | 47 | 7.0 | Poor |  | Mercenary |
 | Team doctor | Lewis Crosswood | 44 | 9.7 | Poor |  | Locker-room cancer |
 | Head athletic trainer | Tremaine Elmfield | 42 | 11.0 | Poor |  | Mentor |
+| President of business operations | Josh Redfield | 52 | 12.0 | Average |  | Professional |
+| Marketing and sales director | Steve Midbrook | 44 | 12.3 | Poor |  | Mercenary |
+| PR director | Marrius Highham | 55 | 13.3 | Poor |  | Grinder |
 
 ## Roster (true ratings)
 

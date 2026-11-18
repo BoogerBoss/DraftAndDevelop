@@ -37,7 +37,11 @@
     "Head athletic trainer":        { "primary": ["treatment", "prevention"], "secondary": ["diagnosis", "conditioning"] },
     "Physio":                       { "primary": ["treatment"], "secondary": ["conditioning"] },
     "Strength and conditioning coach": { "primary": ["co_physical", "conditioning"], "secondary": ["prevention"] },
-    "Director of team operations":  { "primary": ["organisation"], "secondary": ["relationships", "negotiation"] }
+    "Director of team operations":  { "primary": ["organisation"], "secondary": ["relationships", "negotiation"] },
+    // Business staff (Topic 6 U1-U2, MG32): the 5 business ratings; strengths and drawbacks in data/business/business.json.
+    "President of business operations": { "primary": ["organisation", "negotiation", "cap_management"], "secondary": ["relationships"] },
+    "Marketing and sales director": { "primary": ["relationships", "negotiation", "organisation"], "secondary": [] },
+    "PR director":                  { "primary": ["relationships", "organisation"], "secondary": ["negotiation"] }
   },
 
   // Stage 4-5 staff per team (v1 scope): head coach, coordinators, GM, director of player personnel,
@@ -46,7 +50,8 @@
   // and a head athletic trainer (added at the end so the earlier staff are generated as before).
   "teamStaff": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "General manager",
                 "Director of player personnel", "College scout", "College scout", "Pro scout",
-                "Position coach", "Position coach", "Strength and conditioning coach", "Team doctor", "Head athletic trainer"],
+                "Position coach", "Position coach", "Strength and conditioning coach", "Team doctor", "Head athletic trainer",
+                "President of business operations", "Marketing and sales director", "PR director"],
 
   // Generation: rating means for a role's primary / secondary / other ratings, spread, ages.
   "generator": {

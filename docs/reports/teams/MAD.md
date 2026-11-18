@@ -27,6 +27,9 @@ _Rich aristocrats who expect to win_
 | Strength and conditioning coach | Oscar Bridgehurst | 57 | 12.0 | Poor |  | Mentor |
 | Team doctor | Trelon Wenlow | 47 | 13.7 | Poor |  | Professional |
 | Head athletic trainer | Alden Dotson | 60 | 8.3 | Poor |  | Steady |
+| President of business operations | Tremari Shawwin | 47 | 13.2 | Poor |  | Competitor |
+| Marketing and sales director | LaVin Coleward | 52 | 14.7 | Average |  | Hothead |
+| PR director | Tyson Stoneham | 55 | 12.0 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

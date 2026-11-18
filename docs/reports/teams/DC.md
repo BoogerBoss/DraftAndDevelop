@@ -27,6 +27,9 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 | Strength and conditioning coach | Doug Cliffridge | 60 | 12.0 | Poor |  | Coaster |
 | Team doctor | Adrian Warard | 40 | 10.3 | Poor |  | Mercenary |
 | Head athletic trainer | Dade Kirklow | 55 | 11.2 | Average |  | Mentor |
+| President of business operations | Noel Wesridge | 43 | 13.9 | Poor |  | Captain |
+| Marketing and sales director | Dashawn Granden | 48 | 13.0 | Poor |  | Steady |
+| PR director | Felipe Sutfield | 51 | 11.0 | Poor |  | Hothead |
 
 ## Roster (true ratings)
 

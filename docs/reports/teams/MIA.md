@@ -27,6 +27,9 @@ _Flashy and fast; free-agent destination_
 | Strength and conditioning coach | Ty Gladberg | 45 | 13.7 | Average |  | Steady |
 | Team doctor | Mike Sumworth | 53 | 10.3 | Poor |  | Grinder |
 | Head athletic trainer | Truman Radard | 42 | 14.3 | Poor |  | Steady |
+| President of business operations | Isaac Presden | 60 | 14.8 | Average |  | Steady |
+| Marketing and sales director | Ignacio Falcombe | 33 | 12.7 | Poor |  | Hothead |
+| PR director | Hudson Shawwick | 49 | 15.0 | Poor |  | Competitor |
 
 ## Roster (true ratings)
 

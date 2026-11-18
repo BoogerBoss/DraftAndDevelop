@@ -27,6 +27,9 @@ _Rose from the ashes; loud, proud home crowd_
 | Strength and conditioning coach | Ty Bridgeberg | 47 | 13.0 | Poor |  | Steady |
 | Team doctor | Jeff Warberg | 50 | 9.7 | Poor |  | Steady |
 | Head athletic trainer | Laarius Iverson | 58 | 11.2 | Poor |  | Competitor |
+| President of business operations | Jeffrey Granden | 59 | 11.8 | Poor |  | Coaster |
+| Marketing and sales director | Archie Wynland | 47 | 13.0 | Poor |  | Steady |
+| PR director | Eddie Crawward | 44 | 12.0 | Poor |  | Captain |
 
 ## Roster (true ratings)
 

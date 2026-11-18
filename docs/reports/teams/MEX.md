@@ -27,6 +27,9 @@ _Huge fan base, altitude; first team outside the US_
 | Strength and conditioning coach | Lance Sherlow | 52 | 14.7 | Poor |  | Coaster |
 | Team doctor | Kendrick Salave | 39 | 13.3 | Average |  | Grinder |
 | Head athletic trainer | Craig Bradby | 51 | 14.5 | Average |  | Steady |
+| President of business operations | Kenjuan Garrson | 41 | 13.0 | Poor |  | Competitor |
+| Marketing and sales director | Teronte Warley | 42 | 12.7 | Poor |  | Steady |
+| PR director | Marcel Stockwick | 44 | 13.7 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

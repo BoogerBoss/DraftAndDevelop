@@ -27,6 +27,9 @@ _Old-school defence, cold-weather fortress in December_
 | Strength and conditioning coach | Melvin Dalford | 37 | 10.3 | Average |  | Steady |
 | Team doctor | Torrance Drumberg | 62 | 11.0 | Average |  | Diva |
 | Head athletic trainer | Adrian Redell | 62 | 11.5 | Average |  | Competitor |
+| President of business operations | Shanmarcus Penard | 41 | 10.0 | Poor |  | Mentor |
+| Marketing and sales director | Richard Brookwell | 43 | 13.0 | Poor |  | Hothead |
+| PR director | Terante Dorhurst | 39 | 12.3 | Poor |  | Mercenary |
 
 ## Roster (true ratings)
 

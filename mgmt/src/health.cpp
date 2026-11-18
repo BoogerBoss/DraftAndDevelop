@@ -1,4 +1,5 @@
 #include "footballmgmt/health.h"
+#include "footballmgmt/business.h"
 
 #include <algorithm>
 #include <cmath>
@@ -321,7 +322,7 @@ std::string buy_facility_level(World& w, const std::string& team, const std::str
     Facility& f = w.teams.at(team).facilities[type];
     if (level <= f.level || level > 5) return "level must be above the current one and at most 5";
     if (f.target > 0) return "already building";
-    const double cost = F.value("cost", 12.0) * std::pow(static_cast<double>(level), F.value("costExponent", 1.6)) - F.value("cost", 12.0) * std::pow(static_cast<double>(f.level), F.value("costExponent", 1.6));
+    const double cost = facility_cost_mult(w, team) * (F.value("cost", 12.0) * std::pow(static_cast<double>(level), F.value("costExponent", 1.6)) - F.value("cost", 12.0) * std::pow(static_cast<double>(f.level), F.value("costExponent", 1.6)));
     f.target = level;
     f.readyDay = w.today + 7 * F.value("buildWeeks", 10) * (level - f.level);
     f.spentM += cost;
@@ -348,7 +349,7 @@ void facilities_new_league_year(World& w)
     const Json& F = w.facilityData;
     for (const auto& t : w.L.teams) {
         auto& fs = w.teams.at(t.id).facilities;
-        double budget = F.value("placeholderBudgetM", 18.0) + w.teams.at(t.id).owner.extraBudgetM; // MG31: an accepted pitch
+        double budget = facilities_budget(w, t.id); // MG32: the facilities area of the budget (with an accepted pitch, MG31)
         // upkeep, best first, else decline
         for (auto& [type, f] : fs) {
             f.spentM = 0;
@@ -363,7 +364,7 @@ void facilities_new_league_year(World& w)
         for (const auto& [type, f] : fs)
             if (f.target == 0 && f.level < lowest) { lowest = f.level; weakest = type; }
         if (weakest.empty() || lowest >= 5) continue;
-        const double cost = F.value("cost", 12.0) * (std::pow(lowest + 1.0, F.value("costExponent", 1.6)) - std::pow(static_cast<double>(lowest), F.value("costExponent", 1.6)));
+        const double cost = facility_cost_mult(w, t.id) * F.value("cost", 12.0) * (std::pow(lowest + 1.0, F.value("costExponent", 1.6)) - std::pow(static_cast<double>(lowest), F.value("costExponent", 1.6)));
         if (budget >= cost) buy_facility_level(w, t.id, weakest, lowest + 1);
         else if (budget >= cost * 0.5) { // MG31: a facility opportunity - a one-off talk with the owner
             const std::string ans = owner_talk(w, t.id, "a facility opportunity (" + weakest + ")");

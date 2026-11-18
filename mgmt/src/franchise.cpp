@@ -8,6 +8,7 @@
 #include "footballmgmt/culture.h"
 #include "footballmgmt/story.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/business.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -326,6 +327,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     ensure_picks(W);
     generate_classes(W);
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
+    business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
 }
 
 static std::vector<std::string> retiring;
@@ -383,6 +385,7 @@ void begin_league_year(World& w, int season)
         // MG26: season wear carries in part; reports clear; facilities decline or are kept up
         for (auto& [id, f] : w.files) f.wear *= w.healthData.at("wear").value("carry", 0.25);
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
+        business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
         facilities_new_league_year(w);
         mood_new_league_year(w); // MG27: how each team fits each player's preferences
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
@@ -635,6 +638,7 @@ void play_game_day(World& w)
             if (*side == g.away && !g.neutral) withPlans[*side] -= travel_penalty(w, g.home, g.away); // MG26: travel fatigue
             withPlans[*side] += morale_strength(w, *side); // MG27: the starters' morale
             withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
+            if (*side == g.home && !g.neutral) withPlans[*side] += atmosphere_edge(w, *side); // MG32: the home crowd
         }
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, withPlans, g.home, g.away, g.neutral, w.rules.overtime.tiesAllowedRegularSeason, r);
         GameResult res{g.id, g.week, g.home, g.away, sc.home, sc.away};
@@ -642,6 +646,7 @@ void play_game_day(World& w)
         res.awayTd = sc.awayTd;
         w.season.results.push_back(res);
         rivalry_after_game(w, res, false); // MG29
+        if (!g.neutral) business_home_game(w, g.home, g.away, false); // MG32: the gate
     }
     for (const auto& team : playing) {
         record_game(w, team);
@@ -653,6 +658,7 @@ void play_game_day(World& w)
         league_discipline_week(w, team);
         flagrant_fouls(w, team);
         post_game_meeting(w, team);
+        fans_week(w, team);     // MG32: fan types, confidence, merchandise
         approval_week(w, team);
         owner_week(w, team); // MG31: standing, the emergency meeting, firing
     }
@@ -671,6 +677,7 @@ void play_playoffs_if_due(World& w)
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(season) + "/playoff/" + h + "-" + a), Rng::hash(h + a) | 1u);
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, strength, h, a, neutral, false, r);
         rivalry_after_game(w, GameResult{"", 0, h, a, sc.home, sc.away}, true); // MG29: a playoff elimination
+        if (!neutral) business_home_game(w, h, a, true); // MG32: a playoff gate
         return std::pair<int, int>{sc.home, sc.away};
     });
     w.season.strength = strength;
@@ -797,6 +804,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 update_reputation_tags(W);
                 exit_interviews(W);      // MG29
                 identity_season_end(W);  // MG29
+                business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
                 ai_season_end(W);
             }

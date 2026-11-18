@@ -27,6 +27,9 @@ _Flagship of European football; traditional, disciplined_
 | Strength and conditioning coach | Kenmar Bridgeley | 62 | 13.7 | Average |  | Steady |
 | Team doctor | Mercer Camward | 41 | 9.7 | Poor |  | Steady |
 | Head athletic trainer | Aisea Colecombe | 55 | 12.0 | Poor |  | Hothead |
+| President of business operations | Holden Windale | 38 | 9.3 | Poor |  | Steady |
+| Marketing and sales director | Quinshawn Hamard | 41 | 12.0 | Poor |  | Steady |
+| PR director | Chad Hazelson | 64 | 10.0 | Poor |  | Hothead |
 
 ## Roster (true ratings)
 

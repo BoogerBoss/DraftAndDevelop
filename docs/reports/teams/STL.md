@@ -27,6 +27,9 @@ _Original river-city power; precision passing tradition_
 | Strength and conditioning coach | Dararius Cartwell | 47 | 10.0 | Average |  | Steady |
 | Team doctor | Carlos Blackard | 59 | 12.0 | Good |  | Professional |
 | Head athletic trainer | Kearius Farnberg | 46 | 10.5 | Poor |  | Captain |
+| President of business operations | Tunde Hamilton | 44 | 10.1 | Average |  | Grinder |
+| Marketing and sales director | Kenandre Elmmont | 60 | 9.7 | Poor |  | Mentor |
+| PR director | DaLen Pendale | 47 | 9.3 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

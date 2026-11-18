@@ -27,6 +27,9 @@ _Disciplined, efficient, quietly ruthless_
 | Strength and conditioning coach | Lance Owens | 62 | 14.0 | Poor |  | Competitor |
 | Team doctor | Treandre Shelson | 42 | 11.7 | Poor |  | Captain |
 | Head athletic trainer | Tyante Wenson | 44 | 11.3 | Poor |  | Professional |
+| President of business operations | Kavon Hollby | 51 | 8.8 | Poor |  | Free spirit |
+| Marketing and sales director | Jaante Hayings | 57 | 11.0 | Poor |  | Steady |
+| PR director | Quinrick Dunworth | 65 | 11.0 | Average |  | Captain |
 
 ## Roster (true ratings)
 

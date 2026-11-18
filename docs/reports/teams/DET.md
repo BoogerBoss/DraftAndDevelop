@@ -27,6 +27,9 @@ _Motor City glamour; auto-boom owners, boom and bust_
 | Strength and conditioning coach | Jimmy Young | 50 | 12.3 | Poor |  | Grinder |
 | Team doctor | Ethan Goldberg | 46 | 14.0 | Poor |  | Steady |
 | Head athletic trainer | Alden Redsley | 47 | 10.5 | Poor |  | Mercenary |
+| President of business operations | Austin Greenby | 41 | 11.8 | Poor |  | Steady |
+| Marketing and sales director | Tyreek McGee | 40 | 12.0 | Poor |  | Steady |
+| PR director | Amir Caldman | 53 | 14.3 | Average |  | Hothead |
 
 ## Roster (true ratings)
 

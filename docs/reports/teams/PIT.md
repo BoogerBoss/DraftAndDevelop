@@ -27,6 +27,9 @@ _Steel-town trenches; "built, not bought"_
 | Strength and conditioning coach | Maurice Saxer | 46 | 11.3 | Poor |  | Hothead |
 | Team doctor | Ryan Lamton | 41 | 11.7 | Poor |  | Coaster |
 | Head athletic trainer | Tyjuan Haycott | 45 | 15.3 | Poor |  | Mentor |
+| President of business operations | Rudy Carey | 39 | 12.4 | Poor |  | Captain |
+| Marketing and sales director | Alonzo Ellwell | 53 | 14.3 | Average |  | Grinder |
+| PR director | Paxton Ashburn | 55 | 11.0 | Poor |  | Mentor |
 
 ## Roster (true ratings)
 

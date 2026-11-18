@@ -27,6 +27,9 @@ _Harbour town, blue-collar; masters of their own waters_
 | Strength and conditioning coach | Albert Ingram | 54 | 10.3 | Poor |  | Steady |
 | Team doctor | Hernan Deacon | 57 | 13.0 | Average |  | Steady |
 | Head athletic trainer | Tymarcus Wesson | 60 | 11.7 | Average |  | Coaster |
+| President of business operations | Winston Ralhurst | 46 | 10.3 | Poor |  | Steady |
+| Marketing and sales director | Jeremy Klein | 54 | 9.3 | Poor |  | Hothead |
+| PR director | Antwan Edward | 52 | 12.3 | Poor |  | Coaster |
 
 ## Roster (true ratings)
 

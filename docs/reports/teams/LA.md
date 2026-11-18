@@ -27,6 +27,9 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 | Strength and conditioning coach | Quentin Holden | 45 | 9.3 | Poor |  | Steady |
 | Team doctor | Lionel Kelfield | 39 | 7.3 | Average |  | Captain |
 | Head athletic trainer | Carlos Finley | 63 | 13.7 | Poor |  | Steady |
+| President of business operations | Reece Langford | 53 | 11.3 | Poor |  | Coaster |
+| Marketing and sales director | Jabril Hinton | 51 | 9.3 | Poor |  | Free spirit |
+| PR director | Dylan Mardale | 47 | 12.7 | Poor |  | Steady |
 
 ## Roster (true ratings)
 

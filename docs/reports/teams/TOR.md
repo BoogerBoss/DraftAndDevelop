@@ -27,6 +27,9 @@ _The league comes to Canada; a national team for the whole country_
 | Strength and conditioning coach | Darrell Kendrick | 60 | 10.7 | Poor |  | Steady |
 | Team doctor | Dario Birchham | 48 | 10.0 | Poor |  | Mentor |
 | Head athletic trainer | Jim Athercott | 51 | 8.3 | Poor |  | Professional |
+| President of business operations | Paxton Marard | 54 | 11.1 | Poor |  | Steady |
+| Marketing and sales director | Rasean Winwell | 39 | 10.3 | Poor |  | Steady |
+| PR director | Kequan Penland | 57 | 10.0 | Poor |  | Grinder |
 
 ## Roster (true ratings)
 

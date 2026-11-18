@@ -27,6 +27,9 @@ _Cerebral innovators; invent schemes the league copies_
 | Strength and conditioning coach | Camron Falberg | 50 | 10.0 | Poor |  | Steady |
 | Team doctor | Abel Ellworth | 43 | 10.0 | Average |  | Locker-room cancer |
 | Head athletic trainer | Brad Granwin | 49 | 14.7 | Average |  | Professional |
+| President of business operations | Jeremiah Hatherby | 52 | 12.0 | Poor |  | Competitor |
+| Marketing and sales director | Clayton Elmham | 54 | 12.3 | Poor |  | Professional |
+| PR director | Dean Phelps | 41 | 8.3 | Average |  | Grinder |
 
 ## Roster (true ratings)
 

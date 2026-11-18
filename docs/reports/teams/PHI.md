@@ -27,6 +27,9 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | Strength and conditioning coach | Grayson Dorings | 48 | 7.0 | Poor |  | Competitor |
 | Team doctor | Jasean Dean | 47 | 12.7 | Poor |  | Competitor |
 | Head athletic trainer | Casey Iwuchukwu | 57 | 11.2 | Average |  | Professional |
+| President of business operations | Winston Caldard | 51 | 10.4 | Poor |  | Grinder |
+| Marketing and sales director | Shanmari Sutwood | 38 | 11.3 | Poor |  | Competitor |
+| PR director | Carl Ledbetter | 50 | 9.0 | Poor |  | Diva |
 
 ## Roster (true ratings)
 

@@ -1,4 +1,5 @@
 #include "footballmgmt/culture.h"
+#include "footballmgmt/business.h"
 
 #include <algorithm>
 #include <cmath>
@@ -220,7 +221,8 @@ void approval_week(World& w, const std::string& team)
     std::map<std::string, double> target;
     target["owner"] = 50 + 120 * (ws - expected);
     target["fans"] = 50 + 90 * (ws - 0.5) + 4 * (tf.identity.count("perennial_loser") ? -tf.identity.at("perennial_loser") / 20.0 : 0.0);
-    target["media"] = 50 + 70 * (ws - 0.5) - A.value("incidentMedia", 4.0) * tf.incidentsThisSeason;
+    target["media"] = 50 + 70 * (ws - 0.5) - A.value("incidentMedia", 4.0) * tf.incidentsThisSeason * pr_incident_shield(w, team) + pr_media_term(w, team); // MG32: the PR director
+    if (const double fc = fan_confidence(w, team); fc >= 0) target["fans"] = fc; // MG32: the fans' group is fan confidence
     target["staff"] = 25 + 0.5 * tf.locker.buyIn + 30 * (ws - 0.5);
     for (auto& [g, v] : target) v = std::clamp(v, 0.0, 100.0);
     if (tf.approval.empty())

@@ -27,6 +27,9 @@ _Showmen; game day built like a concert_
 | Strength and conditioning coach | Gerard Brennan | 48 | 11.7 | Poor |  | Mercenary |
 | Team doctor | Keante Lamcombe | 53 | 12.7 | Poor |  | Steady |
 | Head athletic trainer | Ryan Midfield | 40 | 10.0 | Poor |  | Competitor |
+| President of business operations | Jaysean Benworth | 55 | 9.9 | Poor |  | Professional |
+| Marketing and sales director | Terence Highwick | 40 | 10.7 | Average |  | Competitor |
+| PR director | Vernon Falden | 58 | 15.0 | Poor |  | Grinder |
 
 ## Roster (true ratings)
 

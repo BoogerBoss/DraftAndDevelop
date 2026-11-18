@@ -110,6 +110,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     cultureData = d.load("locker/culture.json");
     storyData = d.load("story/story.json");
     ownerData = d.load("owner/owner.json");
+    businessData = d.load("business/business.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
         tf.id = t.id;

@@ -130,3 +130,9 @@ has a clear interface and a placeholder; the sim replaces the placeholder, not t
 - `loaf_chance(w, player)` and `freelance_chance(w, player)`: per-play chances of not sprinting on backside
   plays and of not following the play call (never for professionalism ≥ 14). Film and practice reports should
   log loafing; that clears the fog on his mood (L3).
+
+### 3.6 Home crowd and atmosphere (MG32) — `business.h`
+- `atmosphere_edge(w, homeTeam)`: strength points the placeholder result gives the home side, from the last
+  home crowd's atmosphere (0–100: fill rate, the loud fan types, fan confidence, less the premium seats'
+  quiet). In the sim it should become a match-context value: crowd noise on the visitors' snap count
+  (false starts, silent counts), not a flat rating boost. 0 with the business layer off.

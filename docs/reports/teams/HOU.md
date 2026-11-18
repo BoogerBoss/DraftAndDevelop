@@ -27,6 +27,9 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 | Strength and conditioning coach | Taylor Kane | 39 | 14.0 | Average |  | Steady |
 | Team doctor | DaQuan Thorndale | 41 | 11.7 | Poor |  | Free spirit |
 | Head athletic trainer | Alex Estrada | 60 | 13.8 | Average |  | Grinder |
+| President of business operations | Treron Ashmont | 49 | 9.7 | Poor |  | Steady |
+| Marketing and sales director | Turner Temley | 43 | 13.7 | Poor |  | Mentor |
+| PR director | Rodrigo Northley | 43 | 14.0 | Poor |  | Competitor |
 
 ## Roster (true ratings)
 

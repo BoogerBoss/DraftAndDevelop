@@ -27,6 +27,9 @@ _Big-bet owners; all-in on trades and FA every year_
 | Strength and conditioning coach | Torrey Burmore | 52 | 11.3 | Poor |  | Professional |
 | Team doctor | Ernest Barkford | 56 | 11.3 | Poor |  | Steady |
 | Head athletic trainer | Dontae Colefield | 36 | 12.2 | Poor |  | Steady |
+| President of business operations | DaLen Brookdale | 39 | 11.0 | Poor |  | Steady |
+| Marketing and sales director | Jamie Atherworth | 49 | 16.0 | Average |  | Steady |
+| PR director | Cassius Selwell | 42 | 13.3 | Average |  | Steady |
 
 ## Roster (true ratings)
 

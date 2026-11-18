@@ -8,6 +8,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/calendar.h"
+#include "footballmgmt/mood.h"
 
 namespace fmgmt {
 
@@ -185,6 +186,44 @@ void take_season_snapshot(World& w)
         faj[k] = {{"n", v.size()}, {"top5Pct", r2(mean(top))}, {"medianPct", r2(median(v))}};
     }
     s["faPrices"] = faj;
+    // MG32 / MG33: the business (last closed season's books), morale levels and injuries for the review
+    {
+        std::vector<double> rev, fill, conf, result, atm;
+        for (const auto& t : w.L.teams) {
+            const auto& h = w.teams.at(t.id).business.history;
+            if (h.empty()) continue;
+            const BusinessBooks& k = h.back();
+            rev.push_back(k.revenue());
+            if (k.capacity > 0) fill.push_back(k.attendance / k.capacity * 100.0);
+            conf.push_back(k.confidence);
+            result.push_back(k.result());
+            atm.push_back(k.atmosphere);
+        }
+        Json b;
+        b["revenueMeanM"] = r2(mean(rev));
+        b["revenueMinM"] = rev.empty() ? 0.0 : r2(*std::min_element(rev.begin(), rev.end()));
+        b["revenueMaxM"] = rev.empty() ? 0.0 : r2(*std::max_element(rev.begin(), rev.end()));
+        b["fillPctMean"] = r2(mean(fill));
+        b["fillPctMin"] = fill.empty() ? 0.0 : r2(*std::min_element(fill.begin(), fill.end()));
+        b["confidenceMean"] = r2(mean(conf));
+        b["confidenceMin"] = conf.empty() ? 0.0 : r2(*std::min_element(conf.begin(), conf.end()));
+        b["confidenceMax"] = conf.empty() ? 0.0 : r2(*std::max_element(conf.begin(), conf.end()));
+        b["resultMeanM"] = r2(mean(result));
+        b["resultMinM"] = result.empty() ? 0.0 : r2(*std::min_element(result.begin(), result.end()));
+        b["atmosphereMean"] = r2(mean(atm));
+        b["capM"] = r2(static_cast<double>(league_cap(w, season)) / 1e6);
+        s["business"] = b;
+        Json m = Json::object();
+        int n = 0;
+        for (const auto& p : w.st.players)
+            if (p.status == Status::Roster && !p.teamId.empty()) {
+                const Json& lv = morale_level(w, p.id);
+                m[lv.value("label", std::string("?"))] = m.value(lv.value("label", std::string("?")), 0) + 1;
+                ++n;
+            }
+        s["morale"] = m;
+        s["moraleN"] = n;
+    }
     // MG24P: the biggest contract in force per position (APY as % of the cap) against market.json's top share
     {
         std::map<std::string, double> top;
@@ -459,6 +498,10 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("churn", "All trades a year", avg([](const Json& s) { return s.at("churn").value("playerTrades", 0.0) + s.at("churn").value("pickTrades", 0.0) + s.at("churn").value("capDumps", 0.0); }), 85, 110);
     add("churn", "Free-agent signings a year", avg([](const Json& s) { return s.at("churn").at("sign").get<double>(); }), 300, 1200, -1e18, 3000);
     add("churn", "Holdouts and hold-ins a year", avg([](const Json& s) { return s.at("churn").at("holdout").get<double>() + s.at("churn").at("hold_in").get<double>(); }), 2, 6);
+    // MG31-32: owners and the business (targets: about 5-7 coach / GM changes a year; real revenue spreads ~2x)
+    add("owner", "GMs fired a year", avg([](const Json& s) { return s.at("churn").value("gm_fired", 0.0); }), 2, 7, -1e18, 12);
+    add("business", "Revenue spread, best / worst team", avg([](const Json& s) { const Json& b = s.value("business", Json::object()); return b.value("revenueMinM", 0.0) > 0 ? b.value("revenueMaxM", 0.0) / b.value("revenueMinM", 1.0) : 1.6; }), 1.3, 2.6, 1.05, 4.0);
+    add("business", "Mean home attendance (% of capacity)", avg([](const Json& s) { return s.value("business", Json::object()).value("fillPctMean", 95.0); }), 88, 100, 70, 100.01);
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);
     add("health", "Rostered players rated 90+", avg([](const Json& s) { return s.at("n90").get<double>(); }), 20, 80);
     // equilibrium: the trend over the window (least-squares slope a season)

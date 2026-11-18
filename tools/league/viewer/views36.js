@@ -805,4 +805,40 @@
       { label: "Season", get: (f) => f[0] }, { label: "Date", get: (f) => f[1] }, { label: "Team", get: (f) => teamName(f[2]) },
       { label: "Role", get: (f) => f[3] }, { label: "Why", get: (f) => f[4] }], X.firings.slice().reverse())));
   };
+  // ---------------------------------------------------------------- Business (MG32)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["business", "Business"]);
+  VIEWS.business = (view, args) => {
+    intro(view, "Business", "Where does the money come from, and where does it go? Revenue (TV shared equally; tickets from a demand model; premium seats; concessions; merchandise; playoff gates) makes the budget, less the owner's share. The owner sets a minimum and a maximum per area. Seven fan types make up fan confidence; the home crowd's atmosphere adds to home field.");
+    if (!need(view, "franchise-business")) return;
+    const X = DATA["franchise-business"];
+    const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
+    const T = X.teams[team];
+    view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "business/" + v)))));
+    // league table
+    const rows = Object.entries(X.teams).map(([id, t]) => ({ id, t, last: t.history.length ? t.history[t.history.length - 1] : t.books }));
+    rows.sort((a, b) => b.last.revenue - a.last.revenue);
+    view.append(wide(`League: last closed season (business layer: ${X.layer})`, UI.table([
+      { label: "Team", get: (r) => teamName(r.id) }, { label: "Revenue $M", get: (r) => r.last.revenue, num: true }, { label: "Tickets", get: (r) => r.last.tickets, num: true },
+      { label: "Merch", get: (r) => r.last.merch, num: true }, { label: "Player cash", get: (r) => r.last.playerCash, num: true }, { label: "Result $M", get: (r) => r.last.result, num: true },
+      { label: "Fill %", get: (r) => r.last.fill, num: true }, { label: "Fan confidence", get: (r) => r.last.confidence, num: true }, { label: "Atmosphere", get: (r) => r.last.atmosphere, num: true }], rows)));
+    view.append(card(`${teamName(team)} — budget $${T.totalBudget}M (owner keeps ${T.ownerShare}%; priority: ${label(T.priority)})`, UI.table([
+      { label: "Area", get: (e) => X.areas[e[0]].label }, { label: "$M", get: (e) => e[1], num: true },
+      { label: "Min (2027 $)", get: (e) => X.areas[e[0]].min, num: true }, { label: "Max (2027 $)", get: (e) => X.areas[e[0]].max, num: true }], Object.entries(T.budget))));
+    view.append(card(`Fans: ${T.fanBaseK}K — confidence ${T.confidence}, atmosphere ${T.atmosphere}`, UI.table([
+      { label: "Type", get: (e) => label(e[0]) }, { label: "Share %", get: (e) => e[1], num: true }, { label: "Satisfaction", get: (e) => T.satisfaction[e[0]], num: true }], Object.entries(T.mix))));
+    view.append(card("Ticket demand curve (price vs the market reference)", UI.table([
+      { label: "Price ×", get: (c) => c[0].toFixed(1) }, { label: "Fill %", get: (c) => c[1], num: true }, { label: "Gate $M", get: (c) => c[2], num: true }], T.curve)));
+    view.append(card("Business staff", UI.table([
+      { label: "Role", get: (s) => s.role }, { label: "Name", get: (s) => s.name }, { label: "Fit", get: (s) => s.fit, num: true },
+      { label: "Trait", get: (s) => s.trait.label || "" }, { label: "Strength", get: (s) => s.trait.strength || "" }, { label: "Drawback", get: (s) => s.trait.drawback || "" }], T.staff)));
+    view.append(wide("Seasons", UI.table([
+      { label: "Season", get: (k) => k.season }, { label: "Revenue", get: (k) => k.revenue, num: true }, { label: "TV", get: (k) => k.tv, num: true },
+      { label: "Tickets", get: (k) => k.tickets, num: true }, { label: "Suites", get: (k) => k.suites, num: true }, { label: "Concessions", get: (k) => k.concessions, num: true },
+      { label: "Merch", get: (k) => k.merch, num: true }, { label: "Playoffs", get: (k) => k.playoffs, num: true }, { label: "Player cash", get: (k) => k.playerCash, num: true },
+      { label: "Operations", get: (k) => k.operations, num: true }, { label: "Result", get: (k) => k.result, num: true }, { label: "Fill %", get: (k) => k.fill, num: true }], T.history.slice().reverse())));
+    view.append(wide("Home gates this season", UI.table([
+      { label: "Date", get: (g) => g[0] }, { label: "Opponent", get: (g) => teamName(g[1]) }, { label: "Playoff", get: (g) => (g[2] ? "yes" : "") },
+      { label: "Price ×", get: (g) => g[3], num: true }, { label: "Attendance", get: (g) => g[4], num: true }, { label: "Capacity", get: (g) => g[5], num: true },
+      { label: "Gate $M", get: (g) => g[6], num: true }, { label: "Atmosphere", get: (g) => g[7], num: true }], T.gates)));
+  };
 })();

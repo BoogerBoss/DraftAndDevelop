@@ -27,6 +27,9 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 | Strength and conditioning coach | Quinvonte Mayer | 58 | 12.7 | Poor |  | Coaster |
 | Team doctor | Shanandre Westlow | 42 | 12.0 | Poor |  | Competitor |
 | Head athletic trainer | Marcus Bramsley | 58 | 14.7 | Poor |  | Hothead |
+| President of business operations | Kenmari Ridgebrook | 40 | 12.6 | Poor |  | Mercenary |
+| Marketing and sales director | Bradley Harmore | 58 | 14.3 | Poor |  | Diva |
+| PR director | Marshawn Richardson | 39 | 14.3 | Average |  | Steady |
 
 ## Roster (true ratings)
 

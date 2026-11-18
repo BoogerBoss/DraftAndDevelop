@@ -84,9 +84,13 @@ TEST_CASE("free agency: the bar falls as the market cools; preferences can beat 
         if (w.L.city_of(t.id).decemberHighC <= 3 && cold.empty()) cold = t.id;
     }
     if (!warm.empty() && !cold.empty()) {
+        // MG32: compare against the same teams without the preference, so the teams' other pulls (amenities,
+        // reputation, ...) cancel out
+        const double warm0 = offer_pull(w, {warm, p->id, 3, base}), cold0 = offer_pull(w, {cold, p->id, 3, base * 102 / 100});
         for (auto& pr : p->preferences)
             if (pr.key == "climate") { pr.importance = 20; pr.raw = 20; pr.direction = 1; }
-        CHECK(offer_pull(w, {warm, p->id, 3, base}) > offer_pull(w, {cold, p->id, 3, base * 102 / 100}));
+        const double warm1 = offer_pull(w, {warm, p->id, 3, base}), cold1 = offer_pull(w, {cold, p->id, 3, base * 102 / 100});
+        CHECK(warm1 - warm0 > cold1 - cold0 + 0.02);
     }
 }
 

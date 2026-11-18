@@ -15,6 +15,8 @@
 #include "footballmgmt/locker.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/business.h"
+#include "footballmgmt/staff.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
 
@@ -568,6 +570,62 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         for (const auto& f : w.firings) fired.push_back(OJson::array({f.season, iso_date(f.day), f.team, f.role, f.reason}));
         j["firings"] = fired;
         files["franchise-owner.json"] = j;
+    }
+    // ---- franchise-business.json: budget, revenue, the demand curve, fans, business staff (MG32)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-business", "Each team's business: the budget by area (with the owner's limits), the season's books and past seasons, every home gate, the ticket demand curve, the seven fan types with fan confidence and atmosphere, and the three business staff with their strength and drawback.");
+        const Json& BD = w.businessData;
+        j["layer"] = business_layer(w);
+        OJson areas = OJson::object();
+        for (const auto& [k, a] : BD.at("areas").items()) areas[k] = {{"label", a.at("label").get<std::string>()}, {"min", a.at("min").get<double>()}, {"max", a.at("max").get<double>()}};
+        j["areas"] = areas;
+        OJson caps = OJson::array();
+        for (const auto& [s, c] : w.capBySeason) caps.push_back(OJson::array({s, round1(static_cast<double>(c) / 1e6)}));
+        j["capBySeason"] = caps;
+        auto books = [](const BusinessBooks& k) {
+            return OJson{{"season", k.season}, {"tickets", round1(k.ticketsM)}, {"suites", round1(k.suitesM)}, {"concessions", round1(k.concessionsM)}, {"merch", round1(k.merchM)},
+                         {"tv", round1(k.tvM)}, {"playoffs", round1(k.playoffsM)}, {"revenue", round1(k.revenue())}, {"playerCash", round1(k.playerCashM)},
+                         {"operations", round1(k.operationsM)}, {"result", round1(k.result())}, {"fill", k.capacity > 0 ? round1(100.0 * k.attendance / k.capacity) : 0.0},
+                         {"confidence", round1(k.confidence)}, {"atmosphere", round1(k.atmosphere)}};
+        };
+        OJson teams = OJson::object();
+        for (const auto& t : w.L.teams) {
+            const BusinessState& b = w.teams.at(t.id).business;
+            OJson budget = OJson::object();
+            for (const auto& [k, v] : b.budget) budget[k] = round1(v);
+            OJson mix = OJson::object(), sat = OJson::object();
+            for (const auto& [k, v] : b.mix) mix[k] = round1(100.0 * v);
+            for (const auto& [k, v] : b.sat) sat[k] = round1(v);
+            OJson hist = OJson::array();
+            for (const auto& k : b.history) hist.push_back(books(k));
+            OJson gates = OJson::array();
+            for (const auto& g : b.gates)
+                gates.push_back(OJson::array({iso_date(g.day), g.opponent, g.playoff, round1(100.0 * g.price) / 100.0, static_cast<int>(g.attendance), static_cast<int>(g.capacity),
+                                              round1(g.ticketsM + g.suitesM + g.concessionsM), round1(g.atmosphere)}));
+            OJson curve = OJson::array();
+            for (int i = 6; i <= 20; ++i) {
+                const GateQuote q = ticket_quote(w, t.id, "", i / 10.0);
+                curve.push_back(OJson::array({i / 10.0, round1(100.0 * q.fill), round1(q.revenueM * 10.0) / 10.0}));
+            }
+            OJson staff = OJson::array();
+            for (const char* role : {"President of business operations", "Marketing and sales director", "PR director"})
+                for (const auto& s : w.st.staff)
+                    if (s.teamId == t.id && s.role == role) {
+                        const std::string tr = business_trait(w, t.id, role);
+                        OJson trait = OJson::object();
+                        for (const auto& x : BD.at("traits").at(role))
+                            if (x.at("id").get<std::string>() == tr)
+                                trait = {{"label", x.at("label").get<std::string>()}, {"strength", x.at("strength").get<std::string>()}, {"drawback", x.at("drawback").get<std::string>()}};
+                        staff.push_back({{"role", role}, {"id", s.id}, {"name", s.first + " " + s.last}, {"fit", round1(role_fit(w.sd, s, role))}, {"trait", trait}});
+                    }
+            teams[t.id] = {{"priority", b.priority}, {"levers", {{"ticketPrice", round1(100.0 * b.ticketPrice) / 100.0}, {"concessionPrice", b.concessionPrice}, {"merchPrice", b.merchPrice}, {"suiteShare", b.suiteShare}}},
+                           {"totalBudget", round1(b.totalBudgetM)}, {"ownerShare", round1(100.0 * b.ownerShare)}, {"budget", budget}, {"fanBaseK", static_cast<int>(b.fanBaseK)},
+                           {"mix", mix}, {"satisfaction", sat}, {"confidence", round1(b.confidence)}, {"atmosphere", round1(b.atmosphere)},
+                           {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff}};
+        }
+        j["teams"] = teams;
+        files["franchise-business.json"] = j;
     }
     // ---- franchise-soak.json: one snapshot per season, sanity checks, retirements, daily invariants (MG23)
     {
