@@ -580,6 +580,7 @@ private:
     bool committed_ = false;             // he's past his press point: one lane, no more re-reads
     void assign_run_fits();
     void run_pickups();
+    bool late_read(int ol);
     void log_stuff();
     // Gap runs (gaprun.cpp; 11 6.8, 8.5-8.7): power, counter, trap with today's five linemen.
     enum class PullKind : std::uint8_t { Wrap, Kick, Trap };
@@ -599,6 +600,11 @@ private:
     std::array<Puller, 2> pullers_{};
     int puller_count_ = 0;
     std::array<int, 2> climbers_{-1, -1}; // linemen climbing to linebackers
+    std::array<int, 5> pickup_from_{};   // the tick he acts on it (a late read: 0.25 s after he saw him)
+    bool hinge_checked_ = false;         // power / trap: the hinge tackle has looked inside (once)
+    std::array<int, 5> exchange_pair_{-1, -1, -1, -1, -1}; // a guard's pending exchange: the pair he hands the centre
+    bool center_on_pair_ = false;        // the centre took a tackle in an exchange
+    bool pickup_on(int o) const { return pickup_[std::size_t(o)] >= 0 && static_cast<int>(w_.tick()) >= pickup_from_[std::size_t(o)]; }
     std::array<int, 5> pickup_{-1, -1, -1, -1, -1}; // runs: the defender each free lineman has taken (in his gaps, or the Mike he climbed onto)
     int emol_ = -1;                      // the play-side end (index into dl_)
     bool spill_ = false;                 // he spills the puller (wrong-arm) instead of boxing

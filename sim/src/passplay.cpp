@@ -1391,18 +1391,88 @@ void PassPlay::assign_run_fits()
 // 2 m/s) - and stays on him. Nobody knows who's blitzing: a blitzer is picked up because he came
 // through a free blocker's gaps; one who comes where there's no free blocker (power's backside, the
 // pulled guard's gap) or a wrong Mike call leaves free, is free.
+// A late read: chance 0.12 + 0.4 x (1 - anticipation), 0.22 at 75 (T: at 0.1 + 0.35 and 0.25 s
+// late every zone pickup still got there, 98-99%).
+bool PassPlay::late_read(int ol)
+{
+    return rng01() < Scalar(0.12) + Scalar(0.4) * (1 - unit(setup_.line[std::size_t(ol)].anticipation));
+}
+
 void PassPlay::run_pickups()
 {
     if (!is_run() || !setup_.full_line) return;
     const int tick = static_cast<int>(w_.tick());
+    // The exchange (zone runs and the dive): a guard whose read has come due hands his tackle to
+    // the centre - hip to hip on the double already, or stepping over - and takes the man coming
+    // through his B gap. The tackle gets a fresh roll against the centre (as when a double
+    // releases: penetration 0.05 + 0.3e, late shed 0.12 + 0.5e).
+    for (int o : {1, 3}) {
+        const int k = exchange_pair_[std::size_t(o)];
+        if (k < 0 || !pickup_on(o)) continue;
+        exchange_pair_[std::size_t(o)] = -1;
+        if (center_on_pair_) continue;
+        const LinkId l = w_.link_between(ol_[std::size_t(o)], dl_[std::size_t(k)]);
+        if (l != kNoLink) w_.remove_link(l);
+        pairs_[std::size_t(k)] = std::make_unique<RushPair>(w_, ol_[2], dl_[std::size_t(k)], setup_.line[2], setup_.rush[std::size_t(k)],
+                                                            RushStyle::Power, Vec2{0, k < 2 ? Scalar(1) : Scalar(-1)}, false);
+        pairs_[std::size_t(k)]->set_run(true);
+        pairs_[std::size_t(k)]->set_run_roll(Scalar(0.05), Scalar(0.3), Scalar(0.12));
+        pairs_[std::size_t(k)]->set_expecting();
+        pair_ol_[std::size_t(k)] = 2;
+        center_on_pair_ = true;
+        center_released_ = true;
+        if (pickup_[2] >= 0) pickup_[2] = -1; // he was climbing to the Mike: the Mike goes free
+    }
+    if (!gap_scheme_ && !center_on_pair_) {
+        for (int s : {1, -1}) {
+            const int g = s > 0 ? 1 : 3;
+            if (pickup_[std::size_t(g)] >= 0 || pickup_on(2)) continue;
+            if (zone_scheme_ && cutoff_ol_ >= 0 && kOlY[cutoff_ol_] * Scalar(s) > 0) continue; // the cutoff tackle's side
+            if (tick < 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(g)].anticipation))))) continue;
+            int k = -1;
+            for (std::size_t q = 0; q < pairs_.size(); ++q)
+                if (pair_ol_[q] == g && !pair_off_[q]) k = int(q);
+            if (k < 0) continue;
+            const Body& me = w_.body(ol_[std::size_t(g)]);
+            int best = -1;
+            Scalar bd = 1e9;
+            for (int i = 0; i < 7; ++i) {
+                bool taken = false;
+                for (int t : pickup_) taken = taken || t == i;
+                const Body& d = w_.body(defenders_[std::size_t(i)]);
+                const Scalar side_y = d.pos.y * Scalar(s);
+                if (taken || d.is_down() || side_y < yards(1.5) || side_y > yards(3.2) || d.pos.x < me.pos.x - 1) continue;
+                if (!(d.pos.x < yards(1.5) || (d.pos.x < yards(4) && d.vel.x < -2))) continue;
+                const Scalar dd = length(d.pos - me.pos);
+                if (dd < bd) {
+                    bd = dd;
+                    best = i;
+                }
+            }
+            if (best < 0) continue;
+            pickup_[std::size_t(g)] = best;
+            pickup_from_[std::size_t(g)] = late_read(g) ? tick + 24 : tick;
+            exchange_pair_[std::size_t(g)] = k;
+            break; // one exchange: the centre can only take one tackle
+        }
+    }
     int cand[4];
     int nc = 0;
     if (cutoff_ol_ >= 0) cand[nc++] = cutoff_ol_;
-    if (!gap_scheme_) cand[nc++] = 2;
+    if (!gap_scheme_ && !center_on_pair_) cand[nc++] = 2;
     for (int c : climbers_)
         if (c >= 0 && nc < 4) cand[nc++] = c;
+    // Power and trap: the backside tackle hinges on the end, but his rule is inside gap first.
+    int hinge_ol = -1, hinge_pair = -1;
+    if (gap_scheme_ && scheme_ != RunScheme::Counter && !hinge_checked_) {
+        hinge_ol = run_side_ > 0 ? 4 : 0;
+        for (std::size_t q = 0; q < pairs_.size(); ++q)
+            if (pair_ol_[q] == hinge_ol && !pair_off_[q]) hinge_pair = int(q);
+        if (hinge_pair >= 0 && nc < 4) cand[nc++] = hinge_ol;
+    }
     for (int k = 0; k < nc; ++k) {
         const int o = cand[k];
+        const bool hinge = o == hinge_ol && hinge_pair >= 0;
         if (pickup_[std::size_t(o)] >= 0) continue;
         if (tick < 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(o)].anticipation))))) continue;
         const Body& me = w_.body(ol_[std::size_t(o)]);
@@ -1419,8 +1489,12 @@ void PassPlay::run_pickups()
             for (int t : pickup_) taken = taken || t == i;
             const Body& d = w_.body(defenders_[std::size_t(i)]);
             if (taken || d.is_down() || abs(d.pos.y - kOlY[o]) > reach || d.pos.x < me.pos.x - 1) continue;
+            if (hinge && abs(d.pos.y) > abs(kOlY[o]) + Scalar(0.3)) continue; // the hinge: his inside gap only
             const bool at_line = d.pos.x < yards(1.5);
-            const bool charging = d.pos.x < yards(4) && d.vel.x < -2;
+            // (The hinge tackle's eyes start inside: he reads a box defender coming downhill at
+            // his inside gap from 6 yd, 1.5 m/s - T: at the others' 4 yd he came off the end too
+            // late to get back inside.)
+            const bool charging = hinge ? d.pos.x < yards(6) && d.vel.x < Scalar(-1.5) : d.pos.x < yards(4) && d.vel.x < -2;
             if (!at_line && !charging) continue;
             const Scalar dd = length(d.pos - me.pos);
             if (dd < bd) {
@@ -1428,7 +1502,25 @@ void PassPlay::run_pickups()
                 best = i;
             }
         }
-        if (best >= 0) pickup_[std::size_t(o)] = best;
+        if (best < 0) continue;
+        const Scalar ant = unit(setup_.line[std::size_t(o)].anticipation);
+        if (hinge) {
+            // Already on the end: he comes off him for the man in his inside gap with chance
+            // 0.5 + 0.4 x anticipation (0.8 at 75), once; the end goes free, chasing from behind.
+            hinge_checked_ = true;
+            if (rng01() >= Scalar(0.5) + Scalar(0.4) * ant) continue;
+            RushPair& hp = *pairs_[std::size_t(hinge_pair)];
+            const LinkId l = w_.link_between(hp.blocker(), hp.rusher());
+            if (l != kNoLink) w_.remove_link(l);
+            hp.set_inactive();
+            pair_off_[std::size_t(hinge_pair)] = true;
+            pickup_[std::size_t(o)] = best;
+            continue;
+        }
+        // A late read (late_read: chance 0.12 + 0.4 x (1 - anticipation), 0.22 at 75): he sees him 0.4 s
+        // later and keeps doing what he was doing until then.
+        pickup_[std::size_t(o)] = best;
+        pickup_from_[std::size_t(o)] = late_read(o) ? tick + 24 : tick;
     }
 }
 
@@ -1873,6 +1965,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             gap_line_inputs(frame);
             goto second_level;
         }
+        if (center_on_pair_) goto second_level; // he took a tackle in an exchange: the pair blocks him
         if (zone_scheme_ && !center_released_) {
             // On the double, hip to hip with the guard on the play-side tackle. He climbs when the
             // (declared) Mike gets within 2 yards of the combo or declares (moves half a yard), at
@@ -1882,7 +1975,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             const Body& mike = w_.body(defenders_[mike_ >= 0 ? std::size_t(mike_) : 4]);
             const Vec2 combo = dt.pos + Vec2{yards(1), ps * yards(1)};
             const bool declared = length(mike.pos - start_mike_) > yards(0.5);
-            const bool go = pickup_[2] >= 0 || (early_release_tick_ >= 0 && tick_now >= early_release_tick_) ||
+            const bool go = pickup_on(2) || (early_release_tick_ >= 0 && tick_now >= early_release_tick_) ||
                             (tick_now >= 18 && (length(mike.pos - combo) < yards(2) || declared || tick_now >= 36));
             if (go) {
                 center_released_ = true;
@@ -1925,7 +2018,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
         // he's coming at), then squares up between him and the ball.
         for (int o = 0; o < 5; ++o) {
             const int pd = pickup_[std::size_t(o)];
-            if (pd < 0) continue;
+            if (pd < 0 || !pickup_on(o)) continue;
             const BodyId me = ol_[std::size_t(o)];
             const Body& mb = w_.body(me);
             const Body& bz = w_.body(defenders_[std::size_t(pd)]);
@@ -1970,7 +2063,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                     }
                 };
                 for (int o = 0; o < 5; ++o)
-                    if (pickup_[std::size_t(o)] == i) check(ol_[std::size_t(o)]);
+                    if (pickup_[std::size_t(o)] == i && pickup_on(o)) check(ol_[std::size_t(o)]);
                 if (contact_) {
                     if (!gap_scheme_) check(ol_[2]);
                     if (cutoff_ol_ >= 0) check(ol_[std::size_t(cutoff_ol_)]);
@@ -2232,6 +2325,10 @@ std::uint64_t PassPlay::hash() const
     for (bool b : pair_off_) h.add_u8(b ? 1 : 0);
     h.add_u8(center_released_ ? 1 : 0);
     for (int t : pickup_) h.add_u32(static_cast<std::uint32_t>(t + 1));
+    for (int t : pickup_from_) h.add_u32(static_cast<std::uint32_t>(t));
+    h.add_u8(hinge_checked_ ? 1 : 0);
+    for (int k : exchange_pair_) h.add_u32(static_cast<std::uint32_t>(k + 1));
+    h.add_u8(center_on_pair_ ? 1 : 0);
     h.add_u8(end_crash_ ? 1 : 0);
     h.add_u8(committed_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>(prot_));

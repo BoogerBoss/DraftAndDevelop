@@ -314,13 +314,14 @@ TEST_CASE("the back's vision matters now that he reads a key")
 TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes through a free blocker's gaps")
 {
     // Cover 1 robber blitz: the robber (defender 6) comes through a B gap from 6 yd. Nobody knows
-    // he's blitzing. On inside zone a backside B-gap blitz runs into the cutoff tackle's gaps, so
-    // he's usually picked up; on power the backside guard has pulled and nobody's free on that
-    // side, so he usually comes clean.
+    // he's blitzing. He's picked up most of the time, but not always (late reads), from either
+    // side: inside zone backside by the cutoff tackle, play side by the guard (exchange with the
+    // centre); power backside by the hinge tackle (the end goes free). Counter's backside is empty
+    // (both backside linemen pull): he comes clean there.
     struct Rate {
         int walled = 0, n = 0;
     };
-    auto rate = [](int run, bool backside_only) {
+    auto rate = [](int run, bool backside) {
         Rate r;
         const Scalar aim = run_book()[std::size_t(run)].hole_y;
         for (int k = 0; k < 300 && r.n < 120; ++k) {
@@ -331,7 +332,7 @@ TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes t
             s.full_line = true;
             s.seed = 4400 + std::uint64_t(k);
             PassPlay p(s);
-            if (backside_only && p.world().body(p.defender(6)).pos.y * aim > 0) continue;
+            if ((p.world().body(p.defender(6)).pos.y * aim > 0) == backside) continue;
             CHECK(p.declared_mike() >= 0); // the same callout as a pass
             bool w = false;
             while (!p.over()) {
@@ -343,8 +344,13 @@ TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes t
         }
         return r;
     };
-    const Rate iz = rate(0, true), power = rate(5, true);
-    MESSAGE("backside robber blitz walled off: inside zone " << 100.0 * iz.walled / iz.n << "%, power " << 100.0 * power.walled / power.n << "%");
-    CHECK(iz.walled > iz.n * 6 / 10);
-    CHECK(power.walled < power.n * 4 / 10);
+    const Rate iz_back = rate(0, true), iz_play = rate(0, false), power_back = rate(5, true), counter_back = rate(7, true);
+    auto pct = [](const Rate& r) { return 100.0 * r.walled / r.n; };
+    MESSAGE("robber blitz picked up: inside zone backside " << pct(iz_back) << "%, play side " << pct(iz_play) << "%; power backside "
+                                                            << pct(power_back) << "%; counter backside " << pct(counter_back) << "%");
+    for (const Rate* r : {&iz_back, &iz_play, &power_back}) {
+        CHECK(pct(*r) > 60);
+        CHECK(pct(*r) < 99.5); // not a sure thing: late reads
+    }
+    CHECK(pct(counter_back) < 10);
 }

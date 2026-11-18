@@ -893,22 +893,48 @@ The QB before the read engine, kept for A/B tuning. T throughout.
       first off-ball defender coming into his gaps - at the line (inside 1.5 yd) or charging it
       (inside 4 yd, closing faster than 2 m/s) - and stays on him. A centre still on the inside-zone
       double comes off it for him.
+    - **Late reads** (T): each pickup is read late with chance 0.12 + 0.4 x (1 - anticipation)
+      (0.22 at 75); he acts on it 0.4 s later and keeps doing what he was doing until then. (At
+      0.1 + 0.35 and 0.25 s late every zone pickup still got there, 98-99%.)
+    - **The exchange** (zone runs and the dive; R: zone rules, the guard takes the B gap): a man
+      coming into a B gap (1.5-3.2 yd out; not the inside-zone cutoff tackle's side) is the guard's.
+      The guard hands his defensive tackle to the centre - hip to hip on the double already, or
+      stepping over - and takes him (same read lag and late read as above). The tackle gets a fresh
+      roll against the centre, as when a double releases (penetration 0.05 + 0.3e, late shed 0.12
+      + 0.5e); the centre no longer climbs, so the Mike goes free. One exchange a play. (T: before
+      it the centre had to get around the guard and tackle to a play-side B-gap blitzer and got
+      him 3-12% of the time.)
+    - **The hinge** (power, trap; R: hinge rule, inside gap first): the backside tackle on the
+      backside end reads his inside gap from the snap - a box defender coming downhill at it from
+      6 yd at 1.5 m/s (T: at the others' 4 yd he came off the end too late to get back inside). He
+      comes off the end for him with chance 0.5 + 0.4 x anticipation (0.8 at 75), once a play;
+      the end goes free, chasing from behind.
     - **The pickup:** he steps up to cut his man off (aiming halfway between him and the gap he's
       coming at), then squares up between him and the ball. His block walls him off like any
       second-level block (below) - and, unlike the others, before the handoff too.
-    - **Who goes free:** a blitzer coming where no free blocker is - power's backside (the guard
-      pulled, the centre blocked back), the gap a puller left - or one the free blocker can't reach
-      in time, or anyone a wrong Mike call leaves out.
-    - Against the Cover 1 robber blitz (300 reps per run, B gap from 6 yd): a backside blitz is
-      picked up on 100% of inside zones (the cutoff tackle) and 1% of powers. All runs make 2.6 a
-      carry (2.3 before: then nobody's gaps covered him and the centre only went for a blitzer
-      within 4 yd). Outside zone stays the worst (1.7-2.0, the blitzer in the backfield on about
-      three in four, picked up late): the centre is climbing when the robber reaches the B gap (T:
-      holding the centre at the line until the Mike declares or 0.6 s made it worse, 1.6 a carry,
-      and cost outside zone 0.5 a carry against plain Cover 1). The count is the defence's: a
-      sixth blocker (tight end, fullback) or a QB keep read is the answer, not built yet. (A
+    - **Who goes free:** a blitzer coming where no free blocker is - counter's backside (both
+      backside linemen pull), the gap a puller left - or one read late, or one the free blocker
+      can't reach in time, or anyone a wrong Mike call leaves out.
+    - Against the Cover 1 robber blitz (400 reps per run, B gap from 6 yd), picked up:
+
+      | Run | Play side | Backside |
+      |---|---|---|
+      | Inside zone | 85-87% (the guard, exchange) | 95-96% (cutoff tackle) |
+      | Outside zone | 84-87% (exchange) | 75-76% (the centre) |
+      | Dive | 86% | 91% |
+      | Power | 67-69% | 80% (hinge) |
+      | Counter | 100% (the climber) | 0% (both backside linemen pull) |
+      | Trap | 99-100% (the climber) | 75-79% (hinge) |
+
+      All runs make 2.6 a carry against it (2.3 before any of this). Outside zone play side is
+      still the worst (1.2-1.4 a carry even when he's picked up: the Mike is free), trap 1.6-1.9.
+      The count is the defence's: a sixth blocker (tight end, fullback) or a QB keep read is the
+      answer, not built yet. (T: holding the centre at the line until the Mike declares or 0.6 s
+      made outside zone worse, 1.6 a carry, and cost it 0.5 a carry against plain Cover 1. A
       version where the line knew the blitz before the snap, 7a6f35f, blocked the blitzer 86-94%
       but held runs to 2.3: the Mike went free instead.)
+    - Without a blitz the hinge also comes off for a linebacker filling his inside gap: trap is
+      stuffed 20% (was 18%).
   - **Gap runs with pullers** (R: 11 6.4-6.9, 8.5-8.7; Phase A 4b, Rob 2026-11-17; `gaprun.cpp`).
     PST / PSG / C / BSG / BST = play-side tackle and guard, centre, backside guard and tackle.
 
@@ -1212,7 +1238,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the 20s; 1.6 goal-to-go). The Cover 1 robber blitz still holds runs to about 2.6 a carry
     (research ~3.7; outside zone 1.7-2.0): five blockers against six in the box with no tight end,
     and the line only picks a blitzer up when he comes through a free blocker's gaps (section 16,
-    *Run blocking off the Mike*). Cover 0 runs make 2.4, fire zone 4.4. 2-Man runs make 5.3 (27% of them 10+), its open bubble.
+    *Run blocking off the Mike*: 67-96% of the time, counter's backside never). Cover 0 runs make
+    2.8, fire zone 4.4. 2-Man runs make 5.3 (27% of them 10+), its open bubble.
   - (Before the let-go and the spot rule) Runs were stuffed about 7% of the time. Cause found then: yards
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)
