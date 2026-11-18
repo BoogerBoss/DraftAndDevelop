@@ -405,23 +405,27 @@ PassSetup Game::setup_for_next()
     s.foul_rates = r.fouls;
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
 
-    if (u01() < p_run) {
-        s.run = pick_run(u01());
-    } else {
-        // Concepts that fit the distance: quick game when it's short, shots and intermediate
-        // routes when it's long.
-        std::vector<int> pool;
-        if (dist <= 3) pool = {1, 4, 5, 2};
-        else if (dist >= 7) pool = {0, 2, 3, 5};
-        else pool = {0, 1, 2, 3, 4, 5};
-        s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
-    }
     // Personnel (Rob 2026-11-18; T): a tight end in-line (11) on most snaps, four wide (10) more on
     // 3rd and long. NFL 2024: about 95% of snaps have at least one tight end (11 personnel ~60%,
     // 12 ~22%); 11 stands in for all of them until there are two-tight-end and fullback sets.
     s.personnel = u01() < (state_.down >= 3 && dist >= 7 ? r.personnel_11_long : r.personnel_11) ? 11 : 10;
     s.te_side = u01() < Scalar(0.5) ? 1 : -1;
     s.te_block = off.te_block;
+    if (u01() < p_run) {
+        s.run = pick_run(u01());
+    } else {
+        // Concepts that fit the distance: quick game when it's short, shots and intermediate
+        // routes when it's long. With a tight end the tight-end concepts join in: Y-option on
+        // short and medium downs, stick-nod as a shot (6, 7).
+        const bool te = s.personnel == 11;
+        std::vector<int> pool;
+        if (dist <= 3) pool = {1, 4, 5, 2};
+        else if (dist >= 7) pool = {0, 2, 3, 5};
+        else pool = {0, 1, 2, 3, 4, 5};
+        if (te && dist <= 6) pool.push_back(6);
+        if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
+        s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
+    }
 
     // The defensive call sheet (docs/coverage-next.md item 4): the NFL mix, shifted by situation
     // (more man on 3rd and short and in the red zone, more two-high and fire zones on 3rd and long,

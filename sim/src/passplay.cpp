@@ -47,6 +47,8 @@ std::vector<Vec2> route_shape(Route r)
     case Route::Drag: return {{3, -1}, {6, -20}, {6, -35}};
     case Route::Shallow: return {{2, -1}, {5, -20}, {5, -35}}; // a yard under the drag: they nearly slap hands (the mesh)
     case Route::DeepDig: return {{15, 0}, {15, -14}, {15, -30}}; // Dagger's dig, under the seam (12 6.8)
+    case Route::Option: return {{6, 0}};                            // the break is decided at 5 yards (convert_routes)
+    case Route::StickNod: return {{5, 0}, {6, 1}, {36, 1.5}};       // the stick's stem, a nod outside, up the seam
     }
     return {{10, 0}};
 }
@@ -84,7 +86,8 @@ BodyParams qb_params(const QbRatings& r)
 
 const char* to_string(Route r)
 {
-    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig"};
+    static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig",
+                                  "option", "stick-nod"};
     return names[static_cast<int>(r)];
 }
 
@@ -217,6 +220,9 @@ const std::vector<PassConcept>& playbook()
             {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}, 1.6},
             {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
             {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}, 1.2},
+            // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
+            {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Flat}, {1, 3, 0, 2, 4}, 1.3},
+            {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Flat}, {1, 3, 0, 4, 2}, 1.6},
         };
         // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
         b[0].pref = SidePref::Verticals;
@@ -271,6 +277,24 @@ const std::vector<PassConcept>& playbook()
         b[5].checkdown = {4, -1};
         b[5].checkdown_from = 2.2;
         b[5].read_text = "vs man the crossers; vs zone corner-flat, then the crossers";
+        // Y-option (Rob 2026-11-18): the Y's option first (away from his man's leverage, or sitting
+        // in the zone window), then the dig away, then the go; the back and the drag underneath.
+        b[6].te_concept = true;
+        b[6].drop = Drop::Rhythm;
+        steps(b[6], {st(T::Progression, K::None, 1, -1, 1.45, 1.45, 9, 2.1), st(T::Progression, K::None, 3, -1, 2.0, 2.0, 9, 2.7),
+                     st(T::Progression, K::None, 0, -1, 2.3, 2.3, 9, 2.9)});
+        b[6].checkdown = {4, 2};
+        b[6].checkdown_from = 2.4;
+        b[6].read_text = "the Y's option, then the dig away, then the go";
+        // Stick-nod (a shot): the Y sells the stick and goes up the seam - read like a seam (open
+        // two-high: nobody under or over him; one-high: the post safety away); then the post away;
+        // the back's flat and the hitch outside underneath.
+        b[7].te_concept = true;
+        b[7].drop = Drop::Deep;
+        steps(b[7], {st(T::Seam, K::None, 1, -1, 2.0, 2.0, 9, 2.7), st(T::Progression, K::None, 3, -1, 2.3, 2.3, 9, 3.0)});
+        b[7].checkdown = {4, 0};
+        b[7].checkdown_from = 2.6;
+        b[7].read_text = "the Y's nod up the seam, then the post away";
         return b;
     }();
     return book;
@@ -1447,6 +1471,11 @@ void PassPlay::assign_run_fits()
 Route PassPlay::route_of(int i) const
 {
     const PassConcept& c = pass_concept();
+    if (c.te_concept) {
+        // By the tight end's side (in 10 personnel the left slot is the Y).
+        const bool left = te_ < 0 || setup_.te_side > 0;
+        return c.routes[static_cast<std::size_t>(left || i == 4 ? i : 3 - i)];
+    }
     return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(i)];
 }
 

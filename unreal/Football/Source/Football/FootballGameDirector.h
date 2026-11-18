@@ -47,7 +47,8 @@ protected:
 private:
 	enum class EStage : uint8 { PreSnap, Live, Result, Over };
 	static constexpr int32 MaxBodies = 22;
-	static int32 NumCalls() { return 6 + int32(fsim::run_book().size()); } // six pass concepts, then the run book
+	static int32 NumPass() { return int32(fsim::playbook().size()); }  // the pass concepts come first
+	static int32 NumCalls() { return NumPass() + int32(fsim::run_book().size()); } // then the run book
 
 	struct FSnapshot
 	{

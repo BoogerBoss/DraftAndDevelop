@@ -133,3 +133,45 @@ TEST_CASE("the tight end runs the stick in the quick game and is thrown to on it
     MESSAGE("curl-flat: the tight end's stick thrown on " << 100.0 * sticks / n << "% of dropbacks");
     CHECK(sticks > n / 10);
 }
+
+TEST_CASE("tight-end concepts: routes and the read follow his side")
+{
+    for (int side : {1, -1}) {
+        PassSetup s = te_setup(-1, Coverage::Cover3, 515, side);
+        s.play = 6; // Y-option
+        PassPlay p(s);
+        const int te = p.tight_end();
+        CHECK(p.route_of(te) == Route::Option);
+        CHECK(p.route_of(te == 1 ? 0 : 3) == Route::Go);     // #1 on his side clears
+        CHECK(p.route_of(te == 1 ? 3 : 0) == Route::Dig);    // #1 away runs the dig
+        CHECK(p.route_of(te == 1 ? 2 : 1) == Route::Drag);   // #2 away drags underneath
+        s.play = 7; // stick-nod
+        PassPlay q(s);
+        CHECK(q.route_of(q.tight_end()) == Route::StickNod);
+    }
+}
+
+TEST_CASE("the Y-option: away from man leverage, a sit against zone; thrown to him most")
+{
+    int targets = 0, caught = 0, n = 0;
+    double yards_on = 0;
+    for (int k = 0; k < 30; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            PassSetup s = te_setup(-1, static_cast<Coverage>(c), 3300 + std::uint64_t(k * 19 + c), (k & 1) ? 1 : -1);
+            s.play = 6;
+            PassPlay p(s);
+            const PassReport& r = p.run();
+            if (r.target < 0) continue;
+            ++n;
+            if (r.target == p.tight_end()) {
+                ++targets;
+                caught += r.outcome == PassOutcome::Complete;
+                yards_on += r.yards;
+            }
+        }
+    }
+    MESSAGE("Y-option: the tight end gets " << 100.0 * targets / n << "% of the throws, " << 100.0 * caught / std::max(1, targets) << "% caught, "
+                                            << yards_on / std::max(1, targets) << " yards a target");
+    CHECK(targets > n / 5);
+    CHECK(caught > targets * 6 / 10);
+}

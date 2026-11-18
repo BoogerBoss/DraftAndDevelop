@@ -25,6 +25,7 @@ enum : std::uint8_t {
     kShifted = 2,  // a curl / hitch has slid
     kSeamRead = 4, // the seam read is done
     kCornerRead = 8,
+    kOption = 16,  // the option's break is decided
 };
 
 } // namespace
@@ -136,6 +137,39 @@ void PassPlay::convert_routes()
         };
 
         switch (route) {
+        case Route::Option:
+            // The option (Y-option; Rob 2026-11-18; T): at 5 yards he breaks. Man: away from his
+            // man's leverage - out if he's inside him, in if he's outside - flat across at 6
+            // yards. Zone: he sits, sliding up to 2 yards away from the nearest underneath
+            // defender, facing the QB.
+            if (!(done & kOption) && r.pos.x - start_[u].x >= yards(5)) {
+                done |= kOption;
+                if (rcv_man_[u]) {
+                    int m = -1;
+                    for (int d = 0; d < 7; ++d)
+                        if (man_[std::size_t(d)] == i) m = d;
+                    Scalar dd = 0;
+                    if (m < 0) m = nearest_under(r.pos, dd);
+                    const Scalar inside = m >= 0 && (seen(defenders_[std::size_t(m)], lag).y - r.pos.y) * out < 0 ? Scalar(1) : Scalar(-1);
+                    const Scalar dir = inside > 0 ? out : -out; // break away from him
+                    const Scalar x = r.pos.x + yards(0.5);
+                    path = {Vec2{x, r.pos.y + dir * yards(6)}, Vec2{x, clamp(r.pos.y + dir * yards(16), -kSideline + 3, kSideline - 3)}};
+                    for (Vec2& q : path) q.y = clamp(q.y, -kSideline + 3, kSideline - 3);
+                    wp = 0;
+                } else {
+                    Vec2 spot = r.pos + Vec2{yards(1), 0};
+                    Scalar d = 0;
+                    const int k = nearest_under(spot, d);
+                    if (k >= 0 && d < yards(4)) {
+                        const Scalar away = sgn(spot.y - seen(defenders_[std::size_t(k)], lag).y);
+                        spot.y = clamp(spot.y + away * yards(2) * (1 - d / yards(4) * Scalar(0.5)), -kSideline + 3, kSideline - 3);
+                    }
+                    path = {spot};
+                    wp = 0;
+                    done |= kSat;
+                }
+            }
+            break;
         case Route::Drag:
         case Route::Shallow:
             // Zone: settle in the first window once across the middle (a yard past it, at his depth -
