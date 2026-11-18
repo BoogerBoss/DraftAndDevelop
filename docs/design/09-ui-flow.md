@@ -206,7 +206,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 | Staff hiring and firing | Coaches and front office, interviews, scheme fit | ✅ |
 | Combine (and the tag window) | Measurables, prospect updates | ✅ |
 | Re-signings, tags and tenders | Expiring contracts with staff recommendations, bulk actions | ✅ |
-| Free agency (negotiating window → opening day → daily rounds → quiet weeks) | Opening day as a live event; then daily rounds where players decide | ✅ opening day |
+| Free agency (negotiating window → opening day → daily rounds → quiet weeks) | One live screen (5f): negotiating window in half-day steps, opening day hourly, then daily rounds | ✅ window opens |
 | Offseason programme, OTAs, minicamp | Practice presets, attendance, scheme install and learning period | ✅ |
 | Draft | Draft room (Segment 5) | ✅ |
 | **UDFA** | **Its own screen / mini-game** (a live signing scramble, like trade deadline day; Segment 5) | ✅ |
@@ -300,8 +300,9 @@ not even for round 1.
 (comp and conditional picks included).
 
 **Left ~70 %: tabs** (Rob 2026-11-17):
-- **My board = your shortlist.** The Scouting section has a **shortlist** you add prospects to (and rank / tier) all
-  season; on draft day it is the "My board" tab. Optional: if you don't build one, the staff board does the job.
+- **My board = your shortlists.** Opens on the default **prospect shortlist** (ranked / tiered all season in
+  Scouting), with a selector to **toggle to any of your shortlists** (see "Shortlists" below). Optional: if you don't
+  build one, the staff board does the job.
 - **Staff board** (your director's) and **Consensus** (media and pundits).
 - **Picks:** all picks of **one round** as a full-size table: made picks (player, position, school) and upcoming slots
   (the team picking, traded picks marked with the original owner), the current pick highlighted, your picks marked.
@@ -335,6 +336,54 @@ from your board (else the staff's). A setting makes it **untimed for you** (AI t
 
 **After the last pick:** a **draft recap** screen (every pick by round and by team, yours highlighted, your class on
 one panel), then straight into the **UDFA scramble** (5d). Media draft grades arrive the next day as a news item.
+
+### 5f. Free agency (agreed 2026-11-17)
+**One live screen for the whole period**, a precursor and then the main event:
+1. **Negotiating window** (the 2 days before the league year, the real legal tampering period): you enter the live
+   view, and **each Continue moves about half a day**. You can make offers and players can accept, but **nothing is
+   signed until the league year opens**; accepted deals complete then (and must fit the cap at that moment).
+2. **Opening day: hourly steps**, pausable, like deadline day. The big names decide fast.
+3. **Daily rounds** (about 2 weeks): each morning players with offers decide.
+4. **Quiet weeks:** the market thins, leftover veterans' prices drop; some wait for camp or injuries.
+
+**Player responses** (no verbal agreements, Rob 2026-11-17):
+- **Accept** (he signs; in the window, he signs when the league year opens).
+- **Reject.**
+- **Negotiate:** he asks for more (opens the 5a negotiation).
+- **Close to deciding:** he's near a choice, with the teams considered (fogged). His **agent may reveal what he'd sign
+  for with another team and give you the chance to outbid** (by agent style and relationship; the figure can be
+  inflated by a hard-bargaining agent).
+
+**Left ~70 %, tabs:**
+- **Market:** every free agent, **position filter** and "available only" toggle, a **shortlist selector** (opens on the
+  default free-agent shortlist). Columns: age, role overall (fogged), asking range, interest in you, teams considering
+  (count), status. Tags: UFA, RFA (tender and compensation owed), **comp pick impact** (signing him cancels one of
+  your projected comp picks).
+- **My offers:** each offer, its status, the player's latest response, when he decides next.
+- **Moves:** who went where and on what terms, sortable.
+Selecting a player opens his card in a drawer with a **quick offer**; "Negotiate" opens 5a.
+
+**Right ~30 %, war room:** **cap strip** (space now and after pending offers; the 5a Scenarios toggle) · **ticker**
+(latest signings, time to the next decision round) · tabs **Ask staff / Needs / Rumours**.
+
+**Offers and the cap:** you may **over-commit** pending offers with a warning. If an acceptance doesn't fit, you get
+until the next step to clear space (cut, trade, restructure), otherwise the deal falls through and the agent
+relationship takes a hit.
+
+**RFA offer sheets:** his team has **5 days to match** (real rule); the draft-pick compensation shows before you send.
+
+**Visits (simple version now):** invite a free agent to visit (limited slots per day); the visit **raises or lowers
+his interest** (facilities, coaches, scheme fit, team mood, reputation), shown afterwards as a word.
+
+**Delegation:** "Delegate for X days" as agreed (e.g. big names yourself on opening day, then the GM fills the bottom
+of the roster within a budget and priorities).
+
+### Shortlists (Rob 2026-11-17, applies everywhere)
+- **Unlimited shortlists of your own creation** (e.g. "trade targets", "2028 QBs"), each rankable and tierable.
+- **Two defaults:** a **free-agent shortlist** and a **prospect shortlist** (the draft "My board").
+- Any player can be added to any list from his card or any table (one press).
+- **A shortlist selector toggles through all your lists** in the Draft room, Free agency and Scouting (and the trade
+  finder). Full design of the shared component in Segment 6.
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
