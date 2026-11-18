@@ -113,3 +113,23 @@ TEST_CASE("the game's personnel rates reach the plays")
     all.play_all();
     CHECK(none.hash() != all.hash()); // the personnel reaches the plays
 }
+
+TEST_CASE("the tight end runs the stick in the quick game and is thrown to on it")
+{
+    // Slant-flat and curl-flat: the slot's flat becomes the tight end's stick (section 22).
+    int sticks = 0, n = 0;
+    for (int k = 0; k < 40; ++k) {
+        for (int c = 0; c < kCoverageCount; ++c) {
+            PassSetup s = te_setup(-1, static_cast<Coverage>(c), 6600 + std::uint64_t(k * 17 + c), (k & 1) ? 1 : -1);
+            s.play = 4; // curl-flat
+            PassPlay p(s);
+            CHECK(p.route_of(p.tight_end()) == Route::Hitch);
+            CHECK(p.route_of(p.tight_end() == 1 ? 2 : 1) == Route::Flat); // the other slot keeps his flat
+            const PassReport& r = p.run();
+            sticks += r.target == p.tight_end();
+            ++n;
+        }
+    }
+    MESSAGE("curl-flat: the tight end's stick thrown on " << 100.0 * sticks / n << "% of dropbacks");
+    CHECK(sticks > n / 10);
+}

@@ -237,6 +237,10 @@ const std::vector<PassConcept>& playbook()
         b[1].checkdown_from = 1.6;
 
         b[1].read_text = "flat or slant off the flat defender";
+        // From 11 personnel the tight end's flat would come open too late for the quick game: he
+        // runs the stick (6 yards, settling at 5; T: as a flat from in-line he was thrown to on
+        // 0.2% of slant-flats, the slot's flat 18%).
+        b[1].te_route = static_cast<int>(R::Hitch);
         // Smash: high-low the flat defender (corner over hitch), then the other hitch.
         b[2].pref = SidePref::Smash;
         steps(b[2], {st(T::HighLow, K::Flat, 1, 0, 1.75, 1.05, 1.5, 2.4, 0), st(T::Progression, K::None, 3, -1, 1.6, 1.6, 9, 2.0)});
@@ -257,6 +261,7 @@ const std::vector<PassConcept>& playbook()
         steps(b[4], {st(T::HighLow, K::Curl, 0, 1, 1.6, 1.0, 2.2, 2.5, 1), st(T::HighLow, K::Curl, 3, 2, 1.6, 1.0, 2.4, 2.7, 2, -1)});
         b[4].checkdown = {4, -1};
         b[4].read_text = "curl or flat off the curl defender";
+        b[4].te_route = static_cast<int>(R::Hitch); // the stick under the curl (as slant-flat)
         // Mesh (designed to the corner side, right): vs zone corner-flat, then the crossers
         // sitting, then the post; vs man the crossers out of the mesh, then the corner.
         b[5].side = -1;
@@ -307,7 +312,6 @@ int pick_run(Scalar u)
 // ---------------------------------------------------------------------------------------------
 PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
 {
-    const PassConcept& c = pass_concept();
     qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(5), 0}, {1, 0});
     // On a designed run the back lines up on the side away from the hole and takes the handoff
     // running across the QB's face (the usual shotgun zone mesh).
@@ -336,7 +340,8 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         // Route depths count from the line: a back's flat or drag gets past the line of scrimmage
         // after its first step instead of running out its whole shape in the backfield.
         bool first = true;
-        for (Vec2 p : route_shape(c.routes[i])) {
+        const Route rt = route_of(i);
+        for (Vec2 p : route_shape(rt)) {
             Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
             if (!first && spot.x < -yards(2)) at.x = max(at.x, yards(p.x - 1));
             path.push_back(at);
@@ -1058,7 +1063,10 @@ Input PassPlay::receiver_ai(int i)
     // An in-line tight end releases outside the end shaded on his inside shoulder before he runs
     // his route (T: straight up his stem he ran through the end and pushed him into the tackle's
     // block: 23% sacks from 11 personnel, 5% from the spread).
-    if (i == te_ && phase_ == PlayPhase::Dropback && r.pos.x < yards(1)) {
+    // Once: a route that stays at the line (a flat) mustn't send him back to it (T: it did - the flat
+    // was thrown to him 0.2% of the time, the slot's 18%).
+    if (i == te_ && r.pos.x >= yards(1)) te_released_ = true;
+    if (i == te_ && phase_ == PlayPhase::Dropback && !te_released_) {
         const Scalar out = start_[std::size_t(i)].y >= 0 ? Scalar(1) : Scalar(-1);
         const Vec2 rel{yards(1.3), start_[std::size_t(i)].y + out * yards(1.3)};
         return Input::from_stick(steer_to(r.pos, rel, Scalar(0.3)), kButtonSprint);
@@ -1436,6 +1444,12 @@ void PassPlay::assign_run_fits()
 // 2 m/s) - and stays on him. Nobody knows who's blitzing: a blitzer is picked up because he came
 // through a free blocker's gaps; one who comes where there's no free blocker (power's backside, the
 // pulled guard's gap) or a wrong Mike call leaves free, is free.
+Route PassPlay::route_of(int i) const
+{
+    const PassConcept& c = pass_concept();
+    return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(i)];
+}
+
 const LinemanRatings& PassPlay::pair_blocker(std::size_t k) const
 {
     return pair_ol_[k] == 5 ? setup_.te_block : setup_.line[std::size_t(pair_ol_[k])];
@@ -2567,6 +2581,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(center_on_pair_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(te_ + 1));
     h.add_u8(te_seals_ ? 1 : 0);
+    h.add_u8(te_released_ ? 1 : 0);
     for (bool b : beat_pickup_) h.add_u8(b ? 1 : 0);
     for (bool b : lineman_hold_) h.add_u8(b ? 1 : 0);
     h.add_u8(end_crash_ ? 1 : 0);

@@ -34,7 +34,6 @@ enum : std::uint8_t {
 void PassPlay::routes_to_sticks()
 {
     if (setup_.classic_qb || setup_.run >= 0 || setup_.down < 3 || setup_.to_go < 3) return;
-    const PassConcept& c = pass_concept();
     const Scalar tg = static_cast<Scalar>(setup_.to_go);
     for (int i = 0; i < 5; ++i) {
         auto& path = paths_[std::size_t(i)];
@@ -46,7 +45,7 @@ void PassPlay::routes_to_sticks()
             p.x = min(p.x, yards(setup_.yards_to_goal + 9));
             return p;
         };
-        switch (c.routes[i]) {
+        switch (route_of(i)) {
         case Route::Hitch: {
             const Scalar stem = clamp(max(Scalar(6), tg + 1), Scalar(6), Scalar(9));
             path = {at(stem, 0), at(stem - 1, 0)};
@@ -104,7 +103,7 @@ void PassPlay::convert_routes()
         auto& path = paths_[u];
         int& wp = waypoint_[u];
         std::uint8_t& done = converted_[u];
-        const Route route = pass_concept().routes[i];
+        const Route route = route_of(i);
         const Scalar out = start_[u].y >= 0 ? Scalar(1) : Scalar(-1);
         const int lag = defender_lag(4);
         auto nearest_under = [&](Vec2 p, Scalar& dist) {

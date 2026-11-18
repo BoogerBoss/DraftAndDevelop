@@ -147,6 +147,9 @@ struct PassConcept {
     std::array<int, 2> checkdown{-1, -1};
     Scalar checkdown_from = 0;
     const char* read_text = "";
+    // 11 personnel: the route the in-line tight end runs in place of his slot's (Route as int; -1
+    // the slot's own). A flat from in-line is too slow for the quick game: he runs the stick.
+    int te_route = -1;
 };
 const std::vector<PassConcept>& playbook();
 
@@ -352,6 +355,8 @@ public:
     Scalar separation(int i) const { return separation_of(i); }
     BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
     int tight_end() const { return te_; } // receiver index of the in-line tight end, -1 none
+    // The route receiver i runs (the concept's, or the tight end's substitute).
+    Route route_of(int i) const;
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.
     BodyId human_body() const;
@@ -580,6 +585,7 @@ private:
     int cutoff_ol_ = -1;                 // the backside tackle cutting off
     int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
     bool te_seals_ = false;              // runs: the play-side tight end seals the second level
+    bool te_released_ = false;           // passes: he's past his outside release
     bool te_seal_done_ = false;          // ... he lost his man (slipped): a receiver's stalk from there
     std::unique_ptr<RushPair> te_pair_;  // ... his block once hands lock
     int te_pair_def_ = -1;

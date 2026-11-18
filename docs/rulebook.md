@@ -1290,8 +1290,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
-  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, a tight end's own
-    routes (today he runs the slot's), staying in to block on passes, motion; the defence's
+  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, tight-end
+    concepts (Y-option, stick-nod, play-action), staying in to block on passes, motion; the defence's
     personnel and alignment adjustments beyond the call sheet (the slot defender over the tight
     end stays where his coverage puts him).
   - Penalties beyond section 21's seven (delay of game, illegal formation and motion, roughing,
@@ -1336,8 +1336,8 @@ seven kinds are 4.1 of the 6.4 a team is flagged for).
 
 ## 22. Personnel: the tight end
 
-Rob 2026-11-18 (stage 1: alignment, run blocking, his release; his own routes and two-tight-end
-sets are next). `PassSetup::personnel`: **10** = four receivers and a back (the 2x2 spread every
+Rob 2026-11-18 (alignment, run blocking, his routes; two-tight-end sets and tight-end concepts
+are next). `PassSetup::personnel`: **10** = four receivers and a back (the 2x2 spread every
 snap had until now); **11** = an in-line **tight end** in place of a slot receiver - receiver 1
 (`te_side` +1, left) or 2 (-1, right). Blocking ratings `te_block` (a lineman's set; default 65
 across, 115 kg - he plays at that weight). The defence doesn't change personnel.
@@ -1360,9 +1360,21 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
   carry; going for the nearest defender he doubled the Mike with the centre and left the Cover 3
   force free, 43% of first tackles; preferring the force player sent him to the Cover 2 corner the
   wide receiver blocks.)
-- **Passes:** he runs the slot route the concept gives his receiver number, after an outside
-  release: until he's a yard past the line he steers outside the end (T: straight up his stem he
-  ran through the end into the tackle's block: 23% sacks from 11 personnel, 5% from 10).
+- **Passes** (Rob 2026-11-18): his routes (`route_of`) are the slot's where a tight end runs them
+  too - the seam (four verticals, dagger), the corner (smash), the drag and shallow (mesh, dagger) -
+  but in the quick game the slot's flat becomes **the stick** (6 yards, settling at 5: slant-flat,
+  curl-flat; `PassConcept::te_route`). He releases outside first: until he's a yard past the line
+  (once) he steers outside the end (T: straight up his stem he ran through the end into the
+  tackle's block, 23% sacks from 11 personnel, 5% from 10; while the release came back whenever a
+  route stayed at the line, his flat was thrown 0.2% of the time). The read's windows for his
+  short routes (stick, flat, drag, shallow) open and close 0.25 s later than a slot's (T: on
+  slant-flat's 0.95-1.45 s window his stick was thrown 0.7% of the time; shifting his seams and
+  corners too got them thrown later and more open, 13.7 yards a target).
+  - Measured (all concepts and coverages): he's targeted on 18% of throws (NFL tight ends ~18-20%),
+    caught 58% for 11.1 yards a target (NFL ~70%, ~7.5) - the four-verticals seam is 35% of that
+    concept's throws to him (51% caught, 19 yards a target); the curl-flat stick 18% of that
+    concept's (76% caught, 5.3 yards); the smash corner 41% caught. Passes from 11 personnel: 7.3
+    yards a dropback (10: 7.2), sacks 4.6-4.8%.
 - **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
   `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
   stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs

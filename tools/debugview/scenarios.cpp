@@ -381,7 +381,7 @@ public:
         static const char* keys[5] = {"A", "B", "X", "Y", "RB"};
         static const unsigned colours[5] = {0x5DCAA5, 0xE24B4A, 0x378ADD, 0xEF9F27, 0xB4B2A9};
         for (int i = 0; i < 5; ++i) {
-            std::string t = std::string(keys[i]) + " " + to_string(play_->pass_concept().routes[i]);
+            std::string t = std::string(keys[i]) + " " + to_string(play_->route_of(i));
             if (play_->setup().bracket == i) t += " (bracketed)";
             out.push_back({play_->receiver(i), t, colours[i]});
         }

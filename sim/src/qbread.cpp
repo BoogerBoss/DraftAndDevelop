@@ -576,13 +576,23 @@ Input PassPlay::read_qb_ai()
         return move;
     }
 
+    // An in-line tight end's routes come open 0.25 s after a slot's (his outside release, his
+    // weight): the step's windows for him shift by that much (T: on slant-flat's 0.95-1.45 s window
+    // his stick was thrown 0.7% of the time, a slot's flat 18%).
+    // Short routes only: a seam or corner is timed by its depth (T: shifting those too got the seam
+    // thrown later and more open - 13.7 yards a target, 7.9 a dropback from 11 personnel).
+    auto te_late = [&](int rcv) {
+        if (rcv < 0 || rcv != te_) return Scalar(0);
+        const Route rt = route_of(rcv);
+        return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag || rt == Route::Shallow ? Scalar(0.25) : Scalar(0);
+    };
     // The step: the key picks the receiver, the window says whether now.
     if (cur && t >= step_start_) {
         bool trig = false;
         const int ch = step_choice(*cur, lag, trig);
         if (ch >= 0) {
             set_eyes(pos(ch));
-            const Scalar open = ch == read_receiver(cur->b) ? cur->open_b : cur->open_a;
+            const Scalar open = (ch == read_receiver(cur->b) ? cur->open_b : cur->open_a) + te_late(ch);
             // 3rd / 4th down (12 8.2): early on he looks past a catch short of the sticks - to the
             // step's other route if that one gets there, else the short one needs a clearly bigger
             // window.
@@ -594,7 +604,7 @@ Input PassPlay::read_qb_ai()
                 const int other = ch == read_receiver(cur->a) ? read_receiver(cur->b) : read_receiver(cur->a);
                 if (other >= 0 && catch_spot(other).x >= sticks) {
                     pick = other;
-                    pick_open = other == read_receiver(cur->b) ? cur->open_b : cur->open_a;
+                    pick_open = (other == read_receiver(cur->b) ? cur->open_b : cur->open_a) + te_late(other);
                 } else {
                     extra = 1;
                 }
@@ -617,7 +627,8 @@ Input PassPlay::read_qb_ai()
         const Scalar step_len = Scalar(0.55) - Scalar(0.25) * r;
         // Nothing there by the commit and no default: he's off it now (12 5.9).
         const bool nothing = ch < 0 && cur->default_to < 0 && t >= cur->commit;
-        if (nothing || t >= max(cur->close, step_start_ + step_len)) {
+        const Scalar close = cur->close + max(te_late(read_receiver(cur->a)), te_late(read_receiver(cur->b)));
+        if (nothing || t >= max(close, step_start_ + step_len)) {
             ++step_;
             ++steps_used_;
             start_step(t + Scalar(0.30) - Scalar(0.15) * r); // the switch to the next read
