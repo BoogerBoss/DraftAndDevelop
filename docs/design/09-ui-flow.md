@@ -44,8 +44,8 @@ and pages (done) · 7 Settings (done).
 
 ### Sections (Rob 2026-11-18, replaces the original list)
 Clicking a section opens its main screen (**the screen you last used there**; Roster etc. on first visit). The
-**command sidebar** lists the section's screens, so any sibling is one more click; a screen's own tabs sit in one
-row at the top of the main area.
+**screen row** at the top of the main area lists the section's screens (one click to any sibling), with the screen's
+own views in a **sub-row** beneath it (see "Layout" below).
 
 | Section | Screens |
 |---|---|
@@ -75,8 +75,13 @@ slim top bar. The right edge holds only information (the context column and the 
   in every phase). Collapsed, it's one icon with a flyout.
 - **Top bar:** date and phase · a **wide search** (players, staff, teams, Handbook) · the **next-stop box** ·
   **Continue** in the top-right corner (Stop while simming), so you read the next stop right before you press.
-- **Screen tabs** sit in one row at the top of the main area (the separate screen bar is gone; the sidebar lists a
-  section's screens).
+- **Screen row and view sub-row** (Rob 2026-11-18): the top of the main area has a slim **screen row** listing the
+  section's screens (e.g. Team: Roster · Depth chart · Game plan · Practice · Injuries · Locker room), so a sibling
+  screen is **one click** even with the sidebar collapsed. Under it, a **sub-row** holds the current screen's own
+  views or tabs (Roster: Ratings · Contracts · Stats · Development · your saved views; Game plan: Offence · Defence ·
+  Special teams), shown only when the screen has them. Pages with their own tabs (the player page) keep them in the
+  page. On live events the screen row holds the event's tabs (draft room: My board · Staff board · Consensus ·
+  Picks), under the live event bar.
 - **Clicks:** 1 to any screen in the current section, any shortcut or any section; 2 to any other screen.
 
 ### Always visible
