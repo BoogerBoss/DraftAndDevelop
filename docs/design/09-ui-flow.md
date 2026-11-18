@@ -10,13 +10,13 @@ and pages (done) · 7 Settings (done).
 ## Principles (from the research)
 - **One dense PC layout first, controller support layered on top** (Rob, 2026-11-17). FM26 put a controller-style
   interface on PC and it became its top complaint; FM27 walked it back. Density modes must work at 1080p.
-- **Menus navigate, content informs.** Cards show real information and open straight to their screen, never a
-  pop-up. Every section opens on its main content.
+- **Menus navigate, content informs.** Cards show real information and open straight to their screen. **No pop-up
+  instead of a screen** (consistency pass, Rob 2026-11-18): confirmations, warnings and the quick card are fine;
+  anything you'd browse is a screen or a to-do item. Every section opens on its main content.
 - **Never remove an expert tool** — hide it behind a density mode instead.
 - **Everything is a link** (players, teams, coaches, contracts, dates).
 - **Instant screens**, skippable transitions.
-- **Controller:** every button keeps the same job on every screen; button prompts always visible; no virtual mouse;
-  an obvious focus highlight.
+- **Controller:** layered on later; all pad notes live in the **Controller layer appendix** at the end.
 - **Time budget:** about 5 minutes of management a week for a player who sims games, 30–60 minutes with a coached
   game; simming takes seconds a week and doesn't slow as a save ages.
 
@@ -27,7 +27,7 @@ and pages (done) · 7 Settings (done).
   - **Act in the list** for simple decisions: Accept the recommendation · Delegate · Snooze · More info.
   - **Go to it**: opens the right screen with the context loaded (a contract item opens negotiation with that
     player; "hole at left guard" opens the depth chart on that slot; a trade offer opens the trade screen with the
-    offer on the table). **Back** returns to the list where you were; a **next item** key (one press on a pad)
+    offer on the table). **Back** returns to the list where you were; a **next item** key
     jumps to the next open item.
 - **Middle — a full month calendar** filling the space. Each day shows small icons by priority: **our games**
   (opponent, home / away) → **deadlines** (contracts, waivers, trade deadline, cut-downs) → **key league dates**
@@ -51,15 +51,17 @@ and pages (done) · 7 Settings (done).
 ### Collapsing side panels
 - On **Home** both side panels are open.
 - On **every other screen** they collapse to thin rails: the **left rail** shows the open to-do count (red badge
-  for urgent), the **right rail** shows section icons with the current one highlighted. **Hover** (PC) slides a
-  panel out over the screen; moving away tucks it back. On a pad, one button press expands each rail.
+  for urgent), the **right rail** shows section icons with the current one highlighted. **Hover** slides a
+  panel out over the screen; moving away tucks it back.
 
 ### Always visible
 Date and phase · next deadline · to-do count · **Continue** · **Stop** (while simming) · search.
 
 ### Continue, sim to a date, Fast-forward, Stop
 - **Continue** sims ahead and stops only on urgent decisions; staff handle the rest under the delegation settings.
-- **Hover over Continue (PC) / hold it (pad)** shows a preview: **what will be simmed** (e.g. "4 days: practice
+- **Next-stop box** (Rob 2026-11-18, replaces a hover preview): a small always-visible box beside Continue in the top
+  bar shows **the next stop** in one line ("Next stop: Wed, Smith's contract deadline (urgent) · 3 days"); clicking
+  it expands the detail: **what will be simmed** (e.g. "4 days: practice
   Tue–Fri, 2 waiver claims and 1 injury report handled by staff") and **the next stop** (e.g. "Sunday: game day vs
   Chicago" or "Wednesday: Smith's contract deadline — urgent").
 - **Sim to a date from the calendar:** select a future day and choose:
@@ -144,7 +146,7 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
   road game) is a practice focus.
 
 ### Monday post-game recap (agreed 2026-11-17)
-Four tabs (shoulder buttons cycle them); opens on tab 1; Continue moves on from any tab; stays reachable from that
+Four tabs; opens on tab 1; Continue moves on from any tab; stays reachable from that
 game's calendar icon; on a bye week it opens on Scores; fully delegable (then just a calendar entry).
 1. **Our game:** score by quarter + total (the familiar post-game layout); team stat comparison (total yards,
    passing / rushing, turnovers, third downs, time of possession, penalties); **top performers for each team**, side by side
@@ -237,7 +239,7 @@ Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the fre
   cut**) with a **Scenarios** toggle (cut before / after June 1, restructure, extend, trade).
 - **Right ~30 %: the agent rail.** Agent name and style; **rounds left**; a gap meter (ask vs offer); his response in
   one or two lines with reasons; staff advice and "Ask staff"; other teams' interest in free agency (fogged);
-  Submit and Walk away. On a pad, shoulder buttons move between builder, cap table and rail; Submit keeps one button.
+  Submit and Walk away.
 
 **Negotiation rules.**
 - **You negotiate with the player's agent**, not the player. The player's preferences drive what he wants; the agent
@@ -450,9 +452,9 @@ scout, interview, visit.
 **The coaching carousel runs on a calendar** (Rob 2026-11-18):
 - **Black Monday:** the day after the regular season's last game (the same moment every year, not a fixed date),
   when **most head coach, coordinator and position coach firings happen** (yours and the AI's). It is the
-  **kick-off date for coach hiring** and an offseason stop, with a **pop-up listing every firing in the league**
-  (team, coach, role, record, reason), with a **toggle by coaching role** (head coaches, coordinators, position
-  coaches, all), linking to each coach's card and the new vacancies.
+  **kick-off date for coach hiring** and an offseason stop. **Black Monday arrives as a to-do item** (Rob 2026-11-18, replaces a pop-up) that opens
+  the **firings list** (team, coach, role, record, reason) with a **toggle by coaching role** (head coaches,
+  coordinators, position coaches, all), linking to each coach's card and the new vacancies.
 - **In season:** you can fill any open position at any time (from free agent coaches or by promoting your own;
   in-season firings make an interim coach from your staff). **Free-agent coaches can be interviewed and hired any
   time. Requests to interview coaches employed by other teams are denied in season** (Rob 2026-11-18); near the end
@@ -467,7 +469,7 @@ scout, interview, visit.
 
 **Hiring screen (70 / 30).** Left: candidates with a **role filter** (head coach, coordinators, position coaches,
 front office and scouts, medical), the **shortlist selector**, columns: current job, age, **preferred schemes**
-(fogged until scouted), **proficiency in your current schemes** (word), key ratings (words), reputation and tree,
+(fogged until scouted), **proficiency in your current schemes** (word), key ratings (**words until scouted, then numbers**, 6b), reputation and tree,
 **relationships** (people on your staff or candidates he'd want, or won't work with), availability (free /
 promotion only / needs permission / in the playoffs), interest in you, salary range. Right: your **staff chart**
 with vacancies, **scheme impact** ("moves your offence to West Coast, learning period about half a season"),
@@ -547,8 +549,7 @@ medicals; Stats and history college production; Reports the scouts and measurabl
 scout, and when), **confidence** (band width and why, e.g. "±3: OL coach 14.1, 2 seasons with us"), **what changed
 it** this season ("+2: practice +1, snaps +1") and a **small career graph**. Shared look in 6e.
 
-**Quick card:** a small **ⓘ** after a player's name everywhere opens it (click on PC; on a pad, focus the name and
-press the info button); the name itself opens the full page. Shows the header line, his 6 key ratings, contract
+**Quick card:** a small **ⓘ** after a player's name everywhere opens it; the name itself opens the full page. Shows the header line, his 6 key ratings, contract
 line, flags and "Open page", to check a player without leaving the screen.
 
 ### 6b. Coach and staff page, staff chart (agreed 2026-11-18)
@@ -567,6 +568,10 @@ line, flags and "Open page", to check a player without leaving the screen.
 
 Scouts, medical and front-office staff use the same page with their own rating groups and no duties tab
 (their assignments live in Scouting and Medical).
+
+**Showing staff ratings** (Rob 2026-11-18, consistency pass): **your own staff show numbers** (1–20, and effective
+numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates show words until scouted**
+(interviews, your staff's reports on him), then numbers. Replaces Topic 4's "the number stays hidden".
 
 **Staff chart (Team → Staff):**
 - **Opens by duty:** each duty a row with up to 3 coaches, the effective rating, **red when uncovered**, and "covered
@@ -658,6 +663,26 @@ The game's one reference (was "encyclopedia"; "almanac" stays the League section
 | **Ratings** | **Player ratings** (grouped as Topic 2) · **Staff ratings** (coaching, group sliders, scouting, medical, business): definition, what it affects, which positions or roles use it. The source of the Why? definitions |
 | **Systems** | No subtabs, a list down the left (about 10–15: development, morale, fog of war, chemistry, coach workload, owner standing…). Shows **the factors and which way each pushes, not formulas** (keeps some mystery; numbers stay free to tune) |
 
+### 6g. Shared patterns (consistency pass, Rob 2026-11-18)
+Rules every screen follows, so the same job always looks and works the same.
+- **Live event frame:** every live event (free-agency window, opening day and daily rounds, trade deadline day, the
+  UDFA scramble, the draft, the combine week, the coaching carousel) uses one frame: a **clock and countdown** on
+  top; the same controls (**Step** · **Sim to the next thing that needs me** · **Sim to end** · **Stop**); the event's
+  content on the left ~70 %; the right rail; the Delegate button. Each event only sets its **step size** (half a day
+  in the window, an hour on opening day and deadline day, a day in daily rounds, the carousel and the combine, one
+  pick in the draft, one round in the UDFA scramble). "Sim to the next thing that needs me" means hourly steps never
+  mean clicking through empty hours.
+- **One Delegate button** everywhere (replaces "let the GM work the phones", "let the scouts run the scramble",
+  "let the GM negotiate within limits", delegating draft picks): it opens the same panel: **who owns the job**, the
+  **mode** (Do it / Propose, I approve / Me), the **policies** (limits, priorities), and **for how long** (until
+  further notice, X days, a range of picks).
+- **Suggestions are the only staff-advice component** (Rob 2026-11-18): who suggests it, the reason, **Accept**.
+  The to-do list's "Accept the recommendation" is a suggestion, and **"Ask staff" becomes a suggestion** (wherever
+  this doc says Ask staff, read Suggestions; Topic 8 X4's 2–3 dissenting views are dropped).
+- **Back** (Rob 2026-11-18): always returns to the previous screen **with its tab, filters and scroll position kept**;
+  if a drawer is open, Back closes the drawer first.
+- _Open (answers pending): the drawer's look and stacking, the right rail's fixed order, one confidence mark._
+
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
 
@@ -722,6 +747,21 @@ A short step-by-step setup; every step has defaults and a **Start with defaults*
 - **Save points are a setting** (Game tab) a player can change, e.g. to save more often or allow manual saves; by
   default you're locked in.
 - One save per franchise; versioned files that migrate forward; "saves never break" enforced by tests (Topic 8 X6).
+
+## Controller layer appendix (for later)
+PC first; controller support is layered on later (principles). Notes collected from the segments:
+- Every button keeps the same job on every screen; button prompts always visible; no virtual mouse; an obvious
+  focus highlight.
+- To-do list: a **next item** button jumps to the next open item.
+- Side rails: one button press expands each rail.
+- Continue: holding it expands the next-stop box's detail.
+- The 9-panel overlay: a direction + confirm (or release on a direction) picks a panel (Segment 1).
+- Tabs (e.g. the Monday recap): shoulder buttons cycle them.
+- Negotiation: shoulder buttons move between the offer builder, cap table and agent rail; Submit keeps one button.
+- Quick card: focus the name and press the info button.
+- Tables: shoulder buttons jump between columns; one button opens the filters.
+- Why? and other explanations open by a button, never by hovering.
+- Text readable on a TV: revisit when controller support is built.
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and

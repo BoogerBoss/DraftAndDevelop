@@ -34,7 +34,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   two families are (below).
 - **Proficiency in every scheme.** Every coach has a proficiency in **every** scheme, separate from his
   preference, shown as a **word with a 1–20 rating behind it** (e.g. Unfamiliar 1–4 · Learning 5–8 · Competent
-  9–12 · Proficient 13–16 · Expert 17–20; the number stays hidden like other staff ratings). Grows with exposure
+  9–12 · Proficient 13–16 · Expert 17–20; the number stays hidden like other staff ratings; **Topic 9 6b, 2026-11-18: your own staff now show numbers, others words until scouted**). Grows with exposure
   (years in an organisation running it, working under a coach who runs it, his learning / adaptability), fades
   slowly without use. **Related schemes share part of it** (a similarity table in data), so moving between
   neighbouring systems costs less.
