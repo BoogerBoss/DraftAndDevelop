@@ -226,3 +226,6 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 - **Encyclopedia** (Rob, 2026-11-17): one page holding every intro card and "More info" explanation (phases,
   rules, systems), searchable and cross-linked; available anywhere, not only in the offseason. Scope in Segment 6 or 7.
 - **UDFA scramble** gets its own screen / mini-game like trade deadline day. Scope both in Segment 5.
+- **Rulebook and concepts** (Rob, 2026-11-17): a plain-language **rulebook** (reflecting the league's active rule
+  settings) and a **concepts** library (schemes, coverages, fronts, routes, roles, contract terms), either inside the
+  encyclopedia or as their own entries in the same section.
