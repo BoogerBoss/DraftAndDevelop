@@ -531,7 +531,7 @@ training, depth chart; others: trade for, scout; free agents: offer.
 | Tab | Contents |
 |---|---|
 | **Profile** | **Staff verdict** at the top: a one-line verdict ("starting-calibre LT, high floor, limited ceiling") · **letter grades: Athleticism · Technique · Mental · Potential** (same scale and confidence markers as scouting reports, F1; each grade weighs only the ratings that matter at his position) · up to **3 strengths and 3 weaknesses** as phrases (from key ratings vs his position, e.g. "top 10 % pass-block footwork among LTs") · **role fit** (best role, fit in your scheme, other positions). Written by the position coach (yours) or scouts (others), so fogged. Then **every rating by group**: **key ratings for his position bold**, the rest dimmed, toggle **Key only / All**; viewing him at another position moves the highlighting |
-| **Development and health** | Potential range, this season's growth and its sources (snaps, practice, training, **coaching by name**, e.g. "OL coaching 14.1"), scheme familiarity, peak and decline projection · **individual training set here**: focus (rating group or retraining at a new position), the coaches on that duty and their effective rating, expected effect · offseason programme and how well he sticks to it · **medical**: current injury, history, wear, risk |
+| **Development and health** | Potential range, this season's growth and its sources (snaps, practice, training, **coaching by name**, e.g. "OL coaching 14.1"), scheme familiarity, peak and decline projection · **individual training set here**: focus (rating group or retraining at a new position), the coaches on that duty and their effective rating, expected effect · offseason programme and how well he sticks to it · **medical**: current injury, history, wear, risk · **Suggestions** (Rob 2026-11-18): the position coach (or HC) proposes ways to speed his growth, e.g. "more snaps: he's ready", "individual training on hand technique", "try him at guard"; **Accept** applies it in place; quality follows the coach's ratings |
 | **Stats and history** | Season, career, game log, splits · transactions, awards, milestones |
 | **Contract** | Year by year, guarantees, dead money if cut or traded, agent, extension eligibility, contract history (hidden for prospects) |
 | **Personality and morale** | Traits (fogged), character, morale and its reasons, relationships, mentor, locker-room role |
@@ -547,6 +547,33 @@ it** this season ("+2: practice +1, snaps +1") and a **small career graph**. Sha
 **Quick card:** a small **ⓘ** after a player's name everywhere opens it (click on PC; on a pad, focus the name and
 press the info button); the name itself opens the full page. Shows the header line, his 6 key ratings, contract
 line, flags and "Open page", to check a player without leaving the screen.
+
+### 6b. Coach and staff page, staff chart (agreed 2026-11-18)
+**Coach page**, same shape as the player page.
+- **Header:** name, role, age, team, preferred scheme, personality label, contract line (salary, years left; fully
+  guaranteed). Flags: burnout risk, expiring, hot candidate, open to interviews elsewhere. **Actions:** yours: assign
+  duties, extend, promote, fire; others: request interview (when the rules allow), shortlist.
+
+| Tab | Contents |
+|---|---|
+| **Profile** | **Verdict line plus up to 3 strengths and 3 weaknesses in words** (as players, e.g. "elite QB developer", "weak with linemen", "slow to adjust in-game"), then ratings in groups: Knowledge (offence, defence, special teams) · Teaching (technical, mental, physical) · Game (play-calling, game preparation, game management) · Influence; **key ratings for his role bold** (Topic 2 P9b). Then the **position-group grid**: 9 cells (QB, RB, WR, TE, OL, DL, Edge, LB, DB), each showing his **effective** Technical / Mental / Physical for that group (raw slider only in the Why?), shaded strong to weak |
+| **Duties and workload** | His duties and loads, load bar, effectiveness, the effective rating per duty with Why? (slider → stretch → shared average), burnout risk |
+| **Development** | Potential, growth this season, **where slider growth came from** ("QB +1: coaching QBs; Edge +1: learning from the DC"), career path (ready for coordinator / HC?) · **Suggestions** (Rob 2026-11-18): the HC (or his side's coordinator) proposes ways to grow him, e.g. "move him to the defensive side to round him out", "give him Edge alongside the DL coach"; **Accept** applies it |
+| **Career and relationships** | Past jobs and records, coaching tree, players he developed, people he likes / won't work with, scheme history |
+| **Reports** | Sub-tabs as players: what your staff and others think of him (mostly for hiring) |
+
+Scouts, medical and front-office staff use the same page with their own rating groups and no duties tab
+(their assignments live in Scouting and Medical).
+
+**Staff chart (Team → Staff):**
+- **Opens by duty:** each duty a row with up to 3 coaches, the effective rating, **red when uncovered**, and "covered
+  by the OC at 75 %" for situational duties. Drag a coach onto a duty to add him (up to 3), off to remove.
+- **Workload toggle:** switches to one row per coach with his load bar (Light / Full / Stretched / Overloaded) and
+  duty chips; drag chips between coaches.
+- **Coverage summary for every duty** (Rob 2026-11-18): the effective rating of each duty (game plans,
+  situational, practice, film, scout team, special teams, S&C and every position group), shaded, e.g. "Edge
+  development 8.2: weak"; each links to hiring for that role.
+- **Ask staff:** the HC suggests a layout; accept or tweak.
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
