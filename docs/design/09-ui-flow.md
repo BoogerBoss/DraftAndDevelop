@@ -253,6 +253,43 @@ each player has an agent with a **name**, a **style** (e.g. tough, fair, quick-c
 pushes, guarantees vs total money) and a **relationship score with your front office**; one agent represents
 several players. **Later:** bundling clients, agent-driven holdouts, steering free agents to favoured teams.
 
+### 5b. Trades (agreed 2026-11-17)
+Same 70 / 30 layout as negotiation.
+- **Top bar:** both teams' cap room and roster count before / after.
+- **Left ~70 %: trade board** — your side and their side as asset columns (players with contract summaries; picks
+  showing your view of that class tier, e.g. "Round 1: Deep"; a conditional-pick builder); below, an **impact panel**:
+  cap effect for both teams now and in future years, **dead money** from trading him, and **depth-chart impact**.
+- **Right ~30 %: their GM's rail** — name and philosophy tag, interest meter, response with reasons, **"What would make
+  this work?"**, staff advice / "Ask staff", link to your pro scout's report.
+- **Ways in:** a **trade finder** in v1 (target a player / position → likely partners and packages; shop your player →
+  likely offers), using your staff's valuations (fog); public tags (Untouchable, Listening, For sale); incoming offers
+  as to-do items (Accept / Counter / Decline in place).
+- **Trade block:** a league-wide list of every player with a chosen public tag, filterable by position, age, contract
+  and team status (buyer / seller); selecting one opens the trade board with him added. **Rumours** are their own
+  **toggle / filter**: untagged players your sources say may be available. Each rumour shows its **source** (pro scouts,
+  front-office relationships rating, news leaks) and **confidence**; rumours can be stale, overhyped or planted (better
+  scouts and relationships → more accurate), grow more frequent near the deadline and in the offseason, and fade.
+  Calling the team tests a rumour (their GM's real response).
+
+### 5c. Trade deadline day (agreed 2026-11-17)
+A dedicated event screen: **countdown** · **live league feed** of trades · **calls / offers queue** (offers expire) ·
+**your shopping list** (targets and players you're shopping, with status) · **buyers / sellers board** · the **trade
+block** (with rumours). **Time moves hour by hour**, pausable. "Let the GM work the phones" within your policies, with
+a summary of what he did.
+
+### 5d. The UDFA scramble (agreed 2026-11-17)
+A live event right after the draft's last pick. **Left ~70 %:** the undrafted pool ranked by your board, with position
+needs, an **opportunity indicator** ("clear path at LB" / "buried") and scheme fit. **Right ~30 %:** a live feed of
+signings and **your pending offers** with short countdowns. Players choose on **bonus**, **guaranteed salary**,
+opportunity, fit and reputation; other teams' offers are fogged; decisions come in rounds over a short window; signings
+must fit the 90-man roster. **Tryout invites** at rookie minicamp. "Let the scouts run the scramble" with your
+priorities.
+- **UDFA money (real rule, CBA Art. 7 §1(i) "Undrafted Rookie Reservation"):** each team has an **undrafted signing-bonus
+  budget**, shared across all its undrafted signings — defined as **about 0.088 % of the salary cap** (the 2021
+  reservation of $160,000 ÷ the 2021 cap; about $265,000 at the 2026 cap). **Guaranteed base salary is open** (counts
+  against the cap). Undrafted contracts: 3 years, no performance escalator, no option bonuses, no renegotiation before
+  the end of year 2.
+
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
   calls, a countdown, other teams' moves as they happen, buyers / sellers). Scope in Segment 5 (deep tasks).
