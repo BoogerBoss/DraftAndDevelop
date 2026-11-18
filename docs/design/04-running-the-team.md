@@ -113,7 +113,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   | Head coach base: running the staff, culture, **game management (always the head coach's; it's what separates him from a coordinator)** | 4 | No | Game management, Influence |
   | Calling plays, offence / defence | 3 each | **No** | Play-calling |
   | Game plan, offence / defence (coordinator job) | 3 each | Yes | Offence / Defence + Game preparation |
-  | **Situational offence / defence** (short yardage, goal line, red zone) | 2 each | Yes | Offence / Defence |
+  | **Situational offence / defence** (short yardage, goal line, red zone, third down) | 2 each | Yes | Offence / Defence |
   | Running offence / defence practice | 2 each | Yes | Game preparation |
   | Special teams | 3 | Yes | Special teams |
   | **Cutting game film** | 2 | Yes | Game preparation |
@@ -122,10 +122,9 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   | Big position group: OL, DL, DB | 3 each | Yes | Group-sliced Technical / Mental / Physical |
   | Strength and conditioning | 3 | Yes | Group-sliced Physical + Conditioning |
 
-  - **Situational offence / defence** (Rob 2026-11-18): the short-yardage, goal-line and red-zone parts of the game
-    plan, which real teams often hand to separate coaches. **Draft:** if nobody holds it, the side's game-plan holder
-    covers it with no extra load but at a penalty (about 75 %, to tune). Whether third down belongs here is open. Ties
-    to the heavy fronts and short-yardage personnel in the packages work.
+  - **Situational offence / defence** (Rob 2026-11-18): the short-yardage, goal-line, red-zone and third-down parts
+    of the game plan, which real teams often hand to separate coaches. If nobody holds it, the side's game-plan holder
+    covers it with no extra load but at **about 75 %** (agreed; to tune). Ties to the heavy fronts and short-yardage personnel in the packages work.
   - **Cutting game film** (Rob 2026-11-18): opponent and own film breakdown that feeds game-plan quality and
     practice reports.
   - **Scout team and youth development** (Rob 2026-11-18): runs the scout team (how well practice mimics next
