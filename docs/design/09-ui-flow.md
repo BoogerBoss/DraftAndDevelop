@@ -383,6 +383,62 @@ his interest** (facilities, coaches, scheme fit, team mood, reputation), shown a
 **Delegation:** "Delegate for X days" as agreed (e.g. big names yourself on opening day, then the GM fills the bottom
 of the roster within a budget and priorities).
 
+### 5g. Scouting (agreed 2026-11-18)
+**Auto-scouting** ("trustworthy", roster scoping #13): if you never touch assignments, the **director of scouting**
+assigns the scouts sensibly (likely top of the class, your needs, your shortlists, each scout on his strengths).
+Trustworthy means sensible choices, not accurate reports: accuracy still follows your staff's ratings.
+
+**One director of scouting** writes both the college board and the pro report (Rob 2026-11-18; replaces a separate
+head pro scout as the report's author). The Scouting section has two top tabs, **College** and **Pro**; each uses
+only the scouts hired into that role.
+
+#### College tab
+Sub-tabs: **This year's draft** · **Next year's draft** · **Assignments** · **Combine & pro days** · **Visits** ·
+**Hindsight**.
+- **Boards (left ~70 %):** position filter, shortlist selector, tags "Undeclared" / "Returned to school". Columns: %
+  scouted, verdict (Day 1 / Day 2 / Day 3 / Priority FA), staff projected range vs the public mock, flags (injury,
+  character, legacy), depth-chart fit. **Right ~30 %:** new reports (a **weekly batch**, counted in the to-do list),
+  scout workload, Ask staff.
+- **Juniors who go back to school** (Rob 2026-11-18): before the **early-entry deadline (mid-January)** eligible juniors
+  carry an "Undeclared" tag with the staff's (fogged) estimate of whether he'll declare; personality and interviews
+  sharpen it. At the deadline a news item and a to-do list who returned. A returning junior (occasionally a
+  third-round talent) **drops off this year's board** ("Returned to school") and **moves to next year's board keeping
+  your scouting** (a head start on teams that ignored him). He then develops for a year (ratings and measurables can
+  rise or fall), so the **changeable parts of what you know widen a little** until re-scouted; personality and
+  character notes stay. Next year's board also holds underclassmen eligible next year (scoutable early, but they'll
+  change).
+- **Assignments:** one row per college scout; target = a **player**, a **shortlist**, a **position group**, a
+  **region** (Rob 2026-11-18: geographic college regions plus international) or **"director decides"** (default).
+  Each scout's strengths shown; his organisation rating sets how many players he covers a week. **Film only** (no
+  live trips); the deep dives are combine interviews and visits.
+- **Combine** (a live event week): **only the top 250 prospects are invited** (Rob 2026-11-18; the real combine
+  invites about 320–330). Results stream in, a risers / fallers board updates. **45 formal interviews per team**
+  (the real limit since 2020, down from 60); informal chats aren't modelled. Pro days on the calendar; choose which
+  to attend; non-invitees are measured only there.
+- **Visits:** between the combine and the draft, **30 visits per team** (the real "top 30" limit): interview and
+  medical, no workouts (the real rule, as far as checked). Visits are the main deep dive on character and medicals.
+- **Hindsight:** after each season, each scout's hits and misses and his track record.
+
+#### Pro tab
+Sub-tabs:
+- **Director's pro report** (home): who's available, who's shopping, cap-trouble hints, recommendations.
+- **League players:** every player on other teams, filters and shortlists (trade targets, future free agents).
+- **Rumours:** the **trade block** and **rumoured available** players (as in 5b, with the Rumours toggle), so you can
+  scout players who might be had.
+- **Upcoming free agents:** next year's class, with each player's chance of reaching the market.
+- **Assignments:** pro scouts; target = a player, a team, a position group, a shortlist or "director decides".
+
+#### The player page (prospects and pros, opens from anywhere)
+Header: verdict, % scouted, projected range vs the mock (prospects), flags, profile type. Tabs: **Report** (grades
+at the level the fog allows) · **Scouts** (each scout's report, confidence, track record, disagreements) ·
+**Measurables** (combine, pro day, private workouts side by side) · **Production** (stats with strength of
+opposition) · **Personality** · **Medical** · **Comparables** · **Fit**. Actions: add to a shortlist, assign a
+scout, interview, visit.
+- **Pros also get a "Draft profile" tab** (Rob 2026-11-18): his combine and pro day numbers and **your club's
+  scouting report from his draft year** (frozen as it was, with the verdict and projected range you had), plus where
+  he actually went. If your club never scouted him, only the public numbers and the consensus rank. A common way to
+  look at league players, and it feeds the hindsight reports.
+
 ### Shortlists (Rob 2026-11-17, applies everywhere)
 - **Unlimited shortlists of your own creation** (e.g. "trade targets", "2028 QBs"), each rankable and tierable.
 - **Two defaults:** a **free-agent shortlist** and a **prospect shortlist** (the draft "My board").

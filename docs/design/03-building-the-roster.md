@@ -77,7 +77,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#3-building-the-roster--scop
 |---|---|---|
 | 35 | Trades | Players and picks, **future picks up to 3 drafts out** (pro rule; changed from 5 in the pro rules review, 2026-11-16). AI valuation = talent × need × fit × age / contract × rebuild-or-contend, plus your public designations (#4). Cornerstones rarely moved. AI offers, deadline, lopsided deals rejected |
 | 36 | Counteroffers, untouchables | Keep ("what would make this work?") |
-| 37 | ~~Trade hub / rumour mill~~ → **Head pro scout report** | **Replaced:** your head pro scout reports back on the lay of the land — who's available, who's shopping, what's rumoured — and gives **recommendations and potential targets**. Quality follows his ratings and biases |
+| 37 | ~~Trade hub / rumour mill~~ → **Head pro scout report** | **Replaced:** your head pro scout reports back on the lay of the land — who's available, who's shopping, what's rumoured — and gives **recommendations and potential targets**. Quality follows his ratings and biases. _Rob 2026-11-18: written by the **director of scouting**, who covers both the college board and the pro report (Topic 9, 5g)_ |
 | 38 | One trade AI | Keep: one good default, no "smarter" toggle |
 
 ### G. AI general managers
