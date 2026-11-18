@@ -59,6 +59,11 @@ void World::set_speed_scale(BodyId id, Scalar s)
     if (id < bodies_.size()) bodies_[id].speed_scale = s;
 }
 
+void World::set_velocity(BodyId id, Vec2 v)
+{
+    if (id < bodies_.size()) bodies_[id].vel = v;
+}
+
 void World::apply_force(BodyId id, Vec2 force)
 {
     if (id < pending_force_.size()) pending_force_[id] += force;

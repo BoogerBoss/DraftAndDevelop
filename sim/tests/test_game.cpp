@@ -354,3 +354,32 @@ TEST_CASE("run blocking: the line declares the Mike and picks up whoever comes t
     }
     CHECK(pct(counter_back) < 10);
 }
+
+TEST_CASE("a blitzer from depth times the snap: the robber reaches the line sooner")
+{
+    // Docs: rulebook section 10, *Timed blitz*. Anticipation sets how often he times it and how
+    // fast he's moving at the snap.
+    auto mean_arrival = [](int anticipation) {
+        double t = 0;
+        int n = 0;
+        for (int k = 0; k < 200; ++k) {
+            PassSetup s;
+            s.run = k % 5;
+            s.coverage = Coverage::Cover1;
+            s.blitz = true;
+            s.full_line = true;
+            s.seed = 6100 + std::uint64_t(k);
+            s.defenders[6].anticipation = anticipation;
+            PassPlay p(s);
+            while (!p.over() && p.world().body(p.defender(6)).pos.x > yards(1)) p.step();
+            if (p.over()) continue;
+            t += p.world().time();
+            ++n;
+        }
+        return t / n;
+    };
+    const double avg = mean_arrival(75), sharp = mean_arrival(95), slow = mean_arrival(40);
+    MESSAGE("robber reaches 1 yd off the line at " << avg << " s (anticipation 95: " << sharp << ", 40: " << slow << ")");
+    CHECK(avg < 0.9); // 0.82 measured; standing still he took 1.0-1.1 s
+    CHECK(sharp < slow);
+}

@@ -351,6 +351,25 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         defenders_[std::size_t(i)] =
             w_.add_body(Side::Defense, skill_params(setup.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
     }
+    // A timed blitz (T; Rob 2026-11-18): a blitzer creeps and times the snap count, so he's
+    // already moving at the snap - toward his gap at 2.5 + 3 x anticipation m/s (4.75 at 75) -
+    // with chance 0.45 + 0.5 x anticipation (0.83 at 75); otherwise he's flat-footed. Only a
+    // blitzer from depth (over 5.5 yd: the Cover 1 robber) needs it; one already walked up to
+    // 4.5-5 yd (Cover 0, fire zone) is there in time. (Standing still, the robber reached the line
+    // from 6 yd at 1.0-1.1 s; now 0.82 s on average, 0.66 at anticipation 95. T: timing
+    // every blitzer cut sacks to 2.06 a game and lifted 3rd downs to 44% - the protection and
+    // the hot throw are tuned to the walked-up ones as they are.)
+    if (setup.full_line) {
+        for (int i = 0; i < 7; ++i) {
+            const Role& r = roles_[std::size_t(i)];
+            if (r.job != Job::Blitz || w_.body(defenders_[std::size_t(i)]).pos.x <= yards(5.5)) continue;
+            const Scalar a = unit(setup.defenders[std::size_t(i)].anticipation);
+            if (w_.rng().next_unit() >= Scalar(0.45) + Scalar(0.5) * a) continue;
+            const Body& b = w_.body(defenders_[std::size_t(i)]);
+            const Vec2 dir = normalized_or(Vec2{Scalar(0.2), r.landmark.y} - b.pos, {-1, 0});
+            w_.set_velocity(defenders_[std::size_t(i)], dir * (Scalar(2.5) + Scalar(3) * a));
+        }
+    }
 
     if (setup.full_line) {
         // Offensive line just off the ball, LT on the left (+y); four rushers across from them.
