@@ -448,7 +448,8 @@ scout, interview, visit.
 - **Black Monday:** the day after the regular season's last game (the same moment every year, not a fixed date),
   when **most head coach, coordinator and position coach firings happen** (yours and the AI's). It is the
   **kick-off date for coach hiring** and an offseason stop, with a **pop-up listing every firing in the league**
-  (team, coach, role, record, reason) that links to each coach's card and the new vacancies.
+  (team, coach, role, record, reason), with a **toggle by coaching role** (head coaches, coordinators, position
+  coaches, all), linking to each coach's card and the new vacancies.
 - **In season:** you can fill any open position at any time (from free agent coaches or by promoting your own;
   in-season firings make an interim coach from your staff). **Free-agent coaches can be interviewed and hired any
   time. Requests to interview coaches employed by other teams are denied in season** (Rob 2026-11-18); near the end
@@ -489,6 +490,8 @@ reputation (R4) and future candidates' interest. Lightweight agents as in 5a.
 **Required roles** (Rob 2026-11-18): the **head coach and the coordinators are mandatory**. **Position coaches are
 optional**: you can go without one to save money or by choice; that group's development and practice reports
 suffer, but it never blocks you.
+
+**Coach workload:** see Topic 4 A4 (capacity, load per duty, effectiveness; load bars on the staff chart).
 
 **Assistants:** by default **you** hire them; the job can be delegated to the **head coach** (who uses his
 relationships) or the **GM**, via the delegation screen (and "Delegate for X days").

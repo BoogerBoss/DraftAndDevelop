@@ -105,7 +105,22 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 - **Packages to add** (research): offence 21, 13, 10 / empty, jumbo (6 OL); defence base 3-4, big nickel,
   dollar / dime-plus.
 
-### B. Practice and training
+#### A4. Coach workload (draft, Rob 2026-11-18; **all numbers need tuning**)
+- Every coach has a **capacity** (about 10, ±2 from his Organisation rating) and each duty he holds adds **load**:
+  head coach base (game management, culture, running the staff) 4 · calling plays 3 · game plan for one side
+  (coordinator job) 3 · **running offence practice 2 · running defence practice 2** · special teams 3 · coaching a
+  small position group (QB, RB, TE, WR, LB) 2 · a big group (OL, DL, DB) 3.
+- **Effectiveness = capacity ÷ load** (100 % at or under capacity). It applies to **his duties, not his ratings**:
+  for each duty he holds, the rating that duty uses is pulled toward a floor:
+  **effective = floor + (rating − floor) × effectiveness**, floor about 6 (a bare-minimum coach). Example at 80 %:
+  a 16 play-caller calls like a 14, a 10 like a 9.2; the stretch costs more the better he is. His true ratings and
+  growth are unchanged; the "Why?" panel shows "calling plays like a 14 (stretched)".
+- Above about 150 % (open question): burnout risk over the season (mood, more game-management mistakes).
+- **Staff chart:** each coach's load bar (Light / Full / Stretched / Overloaded); duties dragged between coaches; an
+  empty position coach job goes to someone (extra load) or stays uncovered (no position coaching for that group).
+  Quality control coaches can take a group at lower quality.
+- Open: can one person hold two mandatory jobs (e.g. head coach as his own DC)? Burnout in or out?
+
 ### B. Practice and training
 | # | Item | Decision |
 |---|---|---|
