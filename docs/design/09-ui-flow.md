@@ -86,10 +86,11 @@ slim top bar. The right edge holds only information (the context column and the 
     from underlined, a small **trail** ("← Roster / #72 Okafor") sits under it, and the page's own tabs (the player
     page's Profile · Development and health · Stats and history · Contract · Personality and morale · Reports) are
     **pills** under the page header. The context column becomes the page's (his suggestions, compare, alerts).
-  - **Live events:** a **live event bar** on top (clock and countdown, Step · Sim to the next thing that needs me ·
-    Sim to end · Delegate; 6g), the **screen row holds the event's tabs** (draft room: My board · Staff board ·
-    Consensus · Picks) and the **sub-row its filters** (shortlist, position, available only). _Draft: the live event
-    bar's controls replace Continue during a major event._
+  - **Live events:** a **live event bar** on top (clock and countdown, Sim to the next thing that needs me · Sim to
+    end · Delegate; 6g), the **screen row holds the event's tabs** (draft room: My board · Staff board · Consensus ·
+    Picks) and the **sub-row its filters** (shortlist, position, available only). **Continue stays the same button**
+    (Rob 2026-11-18): inside a live event it advances one step of the event's clock, and the next-stop box shows that
+    step ("Next: +1 hour", "Next: half a day", "Next: pick 15").
 - **Clicks:** 1 to any screen in the current section, any shortcut or any section; 2 to any other screen.
 
 ### Always visible
@@ -723,7 +724,8 @@ The game's one reference (was "encyclopedia"; "almanac" stays the League section
 Rules every screen follows, so the same job always looks and works the same.
 - **Live event frame:** every live event (free-agency window, opening day and daily rounds, trade deadline day, the
   UDFA scramble, the draft, the combine week, the coaching carousel) uses one frame: a **clock and countdown** on
-  top; the same controls (**Step** · **Sim to the next thing that needs me** · **Sim to end** · **Stop**); the event's
+  top; the same controls (**Continue** in the top bar advances one step, Rob 2026-11-18 · **Sim to the next thing that
+  needs me** · **Sim to end** · **Stop**); the event's
   content on the left ~70 %; the right rail; the Delegate button. Each event only sets its **step size** (half a day
   in the window, an hour on opening day and deadline day, a day in daily rounds, the carousel and the combine, one
   pick in the draft, one round in the UDFA scramble). "Sim to the next thing that needs me" means hourly steps never
