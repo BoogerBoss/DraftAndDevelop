@@ -445,12 +445,15 @@ scout, interview, visit.
 
 ### 5h. Hiring a coach (agreed 2026-11-18)
 **The coaching carousel runs on a calendar** (Rob 2026-11-18):
-- **Black Monday:** the day after the regular season's last game, when **most head coach, coordinator and position
-  coach firings happen** (yours and the AI's). It is the **kick-off date for coach hiring** and an offseason stop.
+- **Black Monday:** the day after the regular season's last game (the same moment every year, not a fixed date),
+  when **most head coach, coordinator and position coach firings happen** (yours and the AI's). It is the
+  **kick-off date for coach hiring** and an offseason stop, with a **pop-up listing every firing in the league**
+  (team, coach, role, record, reason) that links to each coach's card and the new vacancies.
 - **In season:** you can fill any open position at any time (from free agent coaches or by promoting your own;
-  in-season firings make an interim coach from your staff). **Requests to interview other teams' coaches are denied
-  in season**, except **near the end of the season and in the playoffs** (back-channel interest only, as in early
-  negotiation E1–E3, until the real windows open).
+  in-season firings make an interim coach from your staff). **Free-agent coaches can be interviewed and hired any
+  time. Requests to interview coaches employed by other teams are denied in season** (Rob 2026-11-18); near the end
+  of the season and in the playoffs only back-channel interest is possible (early negotiation E1–E3) until the real
+  windows open.
 - **Real-style timeline for other teams' coaches** (rules data; the league memo changes yearly, so these are close
   to the recent rules): first interviews (virtual) from a couple of days after Black Monday; coaches on **playoff
   teams** can only have first interviews while their team is alive, **second (in-person) interviews and the hire
@@ -482,6 +485,10 @@ staff budget). To land big-name coaches you can add **promises**: play-calling, 
 keeping or bringing named coordinators, roster input, contract length, facility upgrades, a QB plan ("we'll
 add a starting QB"). Promises are tracked like player promises: honoured or broken, they feed your front-office
 reputation (R4) and future candidates' interest. Lightweight agents as in 5a.
+
+**Required roles** (Rob 2026-11-18): the **head coach and the coordinators are mandatory**. **Position coaches are
+optional**: you can go without one to save money or by choice; that group's development and practice reports
+suffer, but it never blocks you.
 
 **Assistants:** by default **you** hire them; the job can be delegated to the **head coach** (who uses his
 relationships) or the **GM**, via the delegation screen (and "Delegate for X days").
