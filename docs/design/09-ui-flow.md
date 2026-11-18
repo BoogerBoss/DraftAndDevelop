@@ -79,9 +79,17 @@ slim top bar. The right edge holds only information (the context column and the 
   section's screens (e.g. Team: Roster · Depth chart · Game plan · Practice · Injuries · Locker room), so a sibling
   screen is **one click** even with the sidebar collapsed. Under it, a **sub-row** holds the current screen's own
   views or tabs (Roster: Ratings · Contracts · Stats · Development · your saved views; Game plan: Offence · Defence ·
-  Special teams), shown only when the screen has them. Pages with their own tabs (the player page) keep them in the
-  page. On live events the screen row holds the event's tabs (draft room: My board · Staff board · Consensus ·
-  Picks), under the live event bar.
+  Special teams · Playbook · Scheme proficiency), shown only when the screen has them.
+  - **Two looks** (Rob 2026-11-18): the screen row is **underlined tabs** ("go to another screen"); views and page
+    tabs are **coloured pills** ("change what this screen shows").
+  - **Pages opened from a screen** (player, coach, team pages): the **screen row stays** with the screen you came
+    from underlined, a small **trail** ("← Roster / #72 Okafor") sits under it, and the page's own tabs (the player
+    page's Profile · Development and health · Stats and history · Contract · Personality and morale · Reports) are
+    **pills** under the page header. The context column becomes the page's (his suggestions, compare, alerts).
+  - **Live events:** a **live event bar** on top (clock and countdown, Step · Sim to the next thing that needs me ·
+    Sim to end · Delegate; 6g), the **screen row holds the event's tabs** (draft room: My board · Staff board ·
+    Consensus · Picks) and the **sub-row its filters** (shortlist, position, available only). _Draft: the live event
+    bar's controls replace Continue during a major event._
 - **Clicks:** 1 to any screen in the current section, any shortcut or any section; 2 to any other screen.
 
 ### Always visible
