@@ -4,6 +4,26 @@ _Branch `mgmt/topics-3-6` (from `mgmt/topics-1-2` at MG15R `12050ed`), worktree
 `E:\football\.claude\worktrees\topics-1-2`. Brief: `docs/handoffs/topics-3-6-implementation.md`.
 Inferences: [topics-3-6-inferences.md](topics-3-6-inferences.md)._
 
+## Summary (MG33, 2026-11-17): done — review pack in [topics-3-6-review.md](topics-3-6-review.md)
+
+- **Status:** Parts A–C are done. Topics 3–6 v1 are built as MG16–MG33 on `mgmt/topics-3-6`, one commit
+  per milestone. Nothing was pushed or merged.
+- **Topic 3:** a day-by-day league year with rosters, contracts, the cap, negotiation, free agency, trades
+  and the draft.
+- **Topic 4:** schemes and game plans, practice, injuries and facilities.
+- **Topic 5:** mood, the locker room, culture and the storyteller.
+- **Topic 6:** the owner and the business.
+- **Health:** the build is green, 185 doctest cases pass and CTest passes 6/6 (both leagues, the JSON
+  contract, the viewer).
+- **20-season soak:** 0 legality violations, 0 FAIL, 15 watch.
+- **Biggest open items:**
+  - free-agent top prices are still too high and cap use drifts to about 79 % late (#131);
+  - the revenue spread is narrow (#167);
+  - morale clusters at Content;
+  - five budget areas don't yet change their departments.
+- **For a fresh session:** read the review pack, then the inference log's ⚑ rows. Sim-side needs are in
+  `sim-integration-notes.md` §3.
+
 ## How to build, test and regenerate
 
 ```
@@ -12,7 +32,7 @@ build\all\mgmt\Release\footballmgmt_tests.exe
 build\all\tools\league\Release\league.exe --out docs\reports --seed 2027
 ctest --test-dir build\all\tools\league -C Release
 ```
-`league.exe --franchise-years N` (default 3) runs the franchise simulation N league years day by day;
+`league.exe --franchise-years N` (default 10, about 5 minutes) runs the franchise simulation N league years day by day;
 `--franchise-years 0` skips it. Use `--out build\reports-8 --teams 8` for the 8-team league (don't write
 it into `docs/`).
 
@@ -363,3 +383,12 @@ MG31 commit: `2cf02ad`.
   the new staff). 10 seasons: revenue $1.09–1.35B (2036, spread 1.32), fill 96.5 %, fan confidence 51–71,
   4.8 GMs fired a year; all checks ok, 0 violations.
 - Next: MG33 20-season soak with every system on, `topics-3-6-review.md`, summary at the top of this log.
+
+MG32 commit: `69c1620`.
+
+### MG33 — Full soak and review pack ✅
+- 20 seasons with every system on (`--franchise-years 20`, about 12 minutes): 7,305 days, 0 violations,
+  43 checks, 0 FAIL, 15 watch. The report replaces `docs/reports/franchise/soak-20-seasons.md`.
+- `docs/handoffs/topics-3-6-review.md`: regeneration, viewer pages, the top 15 inferences, the soak numbers,
+  known gaps. Summary at the top of this log.
+- Next: Rob's review. Likely first levers: the market (#131), the revenue spread (#167), the morale spread.
