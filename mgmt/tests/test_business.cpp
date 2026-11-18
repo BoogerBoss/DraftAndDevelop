@@ -95,3 +95,33 @@ TEST_CASE("business: the layer off gives a fixed budget, no atmosphere edge and 
     const auto& b = w.teams.at(w.L.teams[0].id).business;
     CHECK(b.budget.at("facilities") > 0);
 }
+
+TEST_CASE("business: years of losing empty seats - the season price can't go below the floor (#178)")
+{
+    Franchise f{DataDir(), {"stage4-8", 4545}};
+    f.run_league_year();
+    World& w = f.w();
+    REQUIRE_FALSE(w.history.empty());
+    const std::string loser = w.L.teams[0].id, winner = w.L.teams[1].id;
+    // two past seasons: 2-15 for one club, 15-2 for the other; same fan confidence, nothing played yet
+    w.history.push_back(w.history.back());
+    for (auto it = w.history.rbegin(); it != w.history.rbegin() + 2; ++it) {
+        auto& l = it->standings.of(loser);
+        auto& v = it->standings.of(winner);
+        l.w = 2; l.l = 15; l.t = 0;
+        v.w = 15; v.l = 2; v.t = 0;
+    }
+    w.season.results.clear();
+    for (const auto& id : {loser, winner}) w.teams.at(id).business.confidence = 45;
+    business_new_league_year(w, w.year.season);
+    const double floor = w.businessData.at("tickets").at("priceMin").get<double>();
+    const BusinessState& L = w.teams.at(loser).business;
+    const BusinessState& V = w.teams.at(winner).business;
+    CHECK(L.seasonPrice >= floor - 1e-9);
+    const GateQuote ql = ticket_quote(w, loser, "", L.seasonPrice), qv = ticket_quote(w, winner, "", V.seasonPrice);
+    MESSAGE("loser price " << L.seasonPrice << " fill " << ql.fill << "; winner price " << V.seasonPrice << " fill " << qv.fill);
+    CHECK(ql.fill < 0.9);
+    CHECK(ql.fill > 0.5);
+    CHECK(qv.fill > 0.9);
+    CHECK(V.seasonPrice > L.seasonPrice);
+}

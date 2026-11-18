@@ -619,7 +619,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                                 trait = {{"label", x.at("label").get<std::string>()}, {"strength", x.at("strength").get<std::string>()}, {"drawback", x.at("drawback").get<std::string>()}};
                         staff.push_back({{"role", role}, {"id", s.id}, {"name", s.first + " " + s.last}, {"fit", round1(role_fit(w.sd, s, role))}, {"trait", trait}});
                     }
-            teams[t.id] = {{"priority", b.priority}, {"levers", {{"ticketPrice", round1(100.0 * b.ticketPrice) / 100.0}, {"concessionPrice", b.concessionPrice}, {"merchPrice", b.merchPrice}, {"suiteShare", b.suiteShare}}},
+            teams[t.id] = {{"priority", b.priority}, {"levers", {{"ticketPrice", round1(100.0 * b.ticketPrice) / 100.0}, {"seasonPrice", round1(100.0 * b.seasonPrice) / 100.0}, {"concessionPrice", b.concessionPrice}, {"merchPrice", b.merchPrice}, {"suiteShare", b.suiteShare}}},
                            {"totalBudget", round1(b.totalBudgetM)}, {"ownerShare", round1(100.0 * b.ownerShare)}, {"budget", budget}, {"fanBaseK", static_cast<int>(b.fanBaseK)},
                            {"mix", mix}, {"satisfaction", sat}, {"confidence", round1(b.confidence)}, {"atmosphere", round1(b.atmosphere)},
                            {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff}};

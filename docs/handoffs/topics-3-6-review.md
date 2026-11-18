@@ -47,14 +47,14 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 |---|---|---|---|
 | 1 | #128–131 | The market fix landed only in part. Free-agent top-five prices are still 1.5–3× real at QB (17 % of the cap), WR and DL. Cap use runs 86–94 % for 12 seasons, then drifts to about 79 %. | This shapes every roster. The levers are stars' asks, the QB age discount and the tag; all live in data. |
 | 2 | #167 | Revenue scale in 2027 dollars: TV $520M a team, ticket reference prices $125–215, premium seats, concessions, merchandise. Sponsors are left for later. Revenue averages about 2.05× the cap; the best / worst spread is only about 1.3. | The real spread is nearer 2×, because local revenue (sponsors, bigger stadium premiums) varies much more than it does here. |
-| 3 | #168 | Ticket demand: elasticity 1.6, with the business staff pricing for a fill target by priority. Max price loses money, and it also costs fan satisfaction. | This is the main business lever. Attendance runs about 96.5 %. |
+| 3 | #168, #178 | Ticket demand: elasticity 1.6. Since your review (#178) the price is set once a season from three seasons of form, games move ±10 % around it, never below 0.85×. Max price loses money and costs fan satisfaction. | This is the main business lever. Attendance averages about 94 %; a club losing for years drops to 65–80 % and can lose money at the gate. |
 | 4 | #163, #165 | Owners give a GM at least 2 full seasons. A GM is fired after 6 game weeks at Very low, or at the review when standing is Very low and the primary goal was missed. The head coach goes too half the time. | 20 seasons: 4.4 GMs and 2.6 head coaches fired a year (5.8 GMs in the last 5). Real leagues change about 6 coaches a year; coach firings without a GM change don't exist yet. |
 | 5 | #169 | Budget = revenue × (1 − owner's share of 15–32 %). Player cash comes first, then 7 areas with minimums and maximums. | Only facilities and marketing change anything yet (see gaps). Owners keep large margins (about $300–600M a year). |
 | 6 | #172 | Atmosphere gives the home side (atmosphere − 60) × 0.03 strength, about ±0.7. | This is a new home-field input. The sim should turn it into crowd noise (sim notes §3.6). |
 | 7 | #173 | The cap two seasons out grows with league revenue, clamped to 0–10 %. | 20 seasons: $325M → $1,006M (about 6.1 % a year). |
 | 8 | #171, #177 | Seven fan types with drivers; fan confidence is the fans' approval group. Each season the mix drifts 10 % back toward the club's own. | This drives attendance, merchandise and the owner's fan goal. Casual fans still run high (19–34 %). |
 | 9 | #166, #176 | A last-resort cap dump, ending in a forced swap if no one accepts. | It only fires when a roster of guaranteed rookie deals can't get under the cap. It is rare, but it is a trade no GM agreed to. |
-| 10 | #114, #94 | Holdout rules (3+ accrued seasons, an ambition / professionalism gate, teams extending first). | 20 seasons: about 8 hold-ins a year and almost no holdouts (target 2–6 in total). |
+| 10 | #114, #94 | Holdout rules (3+ accrued seasons, an ambition / professionalism gate, teams extending first). | 20 seasons: about 5–6 a year, almost all hold-ins; real holdouts are rare. |
 | 11 | #142 | Morale levels and their thresholds. | The spread is narrow: 96 % Content, 3 % Happy, 1 % Unsettled over the last 5 seasons. The storyteller has less to work with than it should. |
 | 12 | #156 | The storyteller's thresholds (boiling point 13, hot seat after 3 straight losses, a blowout = 28+). | About 90 stories a season in a 32-team league. |
 | 13 | #102 | The game plan model (edges from matchups, readable tendencies). | It feeds the placeholder results until the sim plays the games. |
@@ -66,23 +66,24 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 `--franchise-years 20`, 2027–2046:
 
 - 7,305 days checked, 0 with a roster or cap violation.
-- 43 checks: 0 FAIL, 15 watch.
-- Figures are the last 5 seasons unless the row says otherwise.
+- 43 checks: 0 FAIL, 13 watch (rerun 2026-11-18 after the ticket pricing change, #178).
+- Rows for cap, dead money, holdouts, trades, signings, firings, attendance and revenue spread are from the rerun; the free-agent price, morale, injury, fan, cap growth, age and talent rows are from the first run (they barely depend on tickets). The full refreshed report is [soak-20-seasons.md](../reports/franchise/soak-20-seasons.md).
+- Figures are the last 5 seasons unless the row says otherwise. Losing seasons: 8 of 640 club-seasons, mostly bonus-heavy years; Cleveland 2032 (65 % fill) is the first loss from the gate.
 
 | Area | Number | Target |
 |---|---|---|
-| Cap use at week 1 | 79 % (86–94 % in 2028–2038, then down) | 88–99 % (watch) |
-| Dead money | 11.6 % of the cap (9–14 % a season) | 3–12 % |
+| Cap use at week 1 | 78.6 % (high 80s to low 90s early, then down) | 88–99 % (watch) |
+| Dead money | 10.9 % of the cap | 3–12 % |
 | Free-agent prices, top five, % of the cap | QB 17.2, WR 10.3, Edge 9.0, DL 8.9, OL 7.5, CB 6.3, TE 4.8, LB 4.1, S 3.7, RB 3.4, K 1.4, P 0.8, FB 0.7, LS 0.4 | Real: QB about 5.5 for free agents; the rest roughly half these |
 | Free-agent medians, % of the cap | WR 2.5, OL 2.3, Edge 2.2, DL 1.7, TE 1.2, CB 1.2, S 1.0, LB 0.7, RB 0.4; QB 4.3 | — |
-| Holdouts + hold-ins a year | 7.2 (0–1 holdouts, 4–11 hold-ins) | 2–6 (watch) |
-| Trades a year | 94 (53 player, 36 pick, 5.2 cap dumps) | 85–110 |
-| Free-agent signings a year | 654 | 300–1,200 |
+| Holdouts + hold-ins a year | 5.6 (almost all hold-ins) | 2–6 |
+| Trades a year | 92 (51 player, 36 pick, 4.4 cap dumps) | 85–110 |
+| Free-agent signings a year | 673 | 300–1,200 |
 | Injuries a year | about 750 (712–803; about 23 a team) | Placeholder |
 | Morale | 96.3 % Content, 2.8 % Happy, 0.9 % Unsettled, 0 Unhappy or worse | Wider spread wanted (watch) |
-| Owner firings | 4.4 GMs a season over the 20 (0–10; 5.8 in the last 5) and 2.6 head coaches (0–9) | GMs 2–7 |
-| Attendance | 96.5–97.0 % of capacity every season (team minimum 93 %) | 88–100 % |
-| Revenue spread | Best / worst team 1.22–1.39 (2046: $1.85B–$2.32B, mean $2.05B) | 1.3–2.6 (watch, low) |
+| Owner firings | 6.0 GMs a season over the last 5; head coaches only with a GM | GMs 2–7 |
+| Attendance | League mean 92.8–95.9 % a season; about 2.5 clubs under 85 % a season, 13 club-seasons under 75 % in 20 years (lowest 56 %) | 88–100 % |
+| Revenue spread | Best / worst team 1.29 (last 5 seasons) | 1.3–2.6 (watch, low) |
 | Fan confidence | Team means 40–80, league mean 56 → 63 over the run | — |
 | Operating result | League mean $195M (2029) → $612M (2046) | Owners' margins are high |
 | Cap | $325M (2027) → $1,006M (2046), about 6.1 % a year from league revenue | — |

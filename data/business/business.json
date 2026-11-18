@@ -12,12 +12,18 @@
   // ---- Revenue (O5). Media is the league's TV deal, shared equally, no lever.
   "tvM": 520,
   // Tickets: a demand model. Demand for a home game (as a share of capacity) =
-  //   base[marketIndex] x (0.55 + 0.45 x fan confidence / 100) x (1 + winShare x (win share - 0.5))
+  //   base[marketIndex] x (0.55 + 0.45 x fan confidence / 100) x clamp(1 + winShare x (form - 0.5), winRange)
   //   x (1 + rival for a rival or division opponent) x (price / reference) ^ -elasticity
   // Attendance = min(capacity, demand). With elasticity > 1 revenue falls once a game stops selling out, and
   // a price above the reference also costs core and family fans' satisfaction - so max price never wins.
+  // Form = win share weighted over this season (`form.thisSeason`, growing with games played) and the last
+  // two (`form.past`), so years of losing wear down the season-ticket base (#178).
+  // The price is set once before the season (season tickets) for the priority's fill rate; single games move
+  // within `inSeasonBand` of it, never below `priceMin`. A losing team can't give tickets away to stay full:
+  // chronic losers fill about 75-85%.
   "tickets": { "refPrice": [0, 125, 140, 160, 185, 215], "base": [0, 1.00, 1.04, 1.08, 1.12, 1.16], "elasticity": 1.6,
-               "winShare": 0.8, "rival": 0.06, "playoffMultiplier": 1.6, "priceMin": 0.6, "priceMax": 2.0 },
+               "winShare": 2.0, "winRange": [0.55, 1.5], "form": { "thisSeason": 0.5, "past": [0.3, 0.2] }, "inSeasonBand": 0.1,
+               "rival": 0.06, "playoffMultiplier": 1.6, "priceMin": 0.85, "priceMax": 2.0 },
   // Premium seating / suites (O5): a share of capacity sold as premium seats at `pricePerSeat` a game, demand
   // from corporate fans and the stadium amenities; more suites means a quieter crowd (atmosphere).
   "suites": { "pricePerSeat": 1500, "shareMin": 0.02, "shareMax": 0.08, "shareDefault": 0.04, "quiet": 2.5 },

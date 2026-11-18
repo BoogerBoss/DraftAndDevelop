@@ -107,6 +107,28 @@ double multi_year_share(const World& w, const std::string& team)
     return sum / n;
 }
 
+// Ticket demand's memory of winning: this season's win share and the last two seasons', weighted by
+// `tickets.form`. This season's weight grows with the games played, so before the season (when the season
+// price is set) only the past counts, and years of losing wear down the season-ticket base.
+double ticket_form(const World& w, const std::string& team)
+{
+    const Json& F = B(w).at("tickets").at("form");
+    int played = 0, scheduled = 0;
+    for (const auto& r : w.season.results) played += r.home == team || r.away == team;
+    for (const auto& g : w.season.schedule.games) scheduled += g.home == team || g.away == team;
+    const double wThis = F.value("thisSeason", 0.5) * (scheduled > 0 ? std::min(1.0, static_cast<double>(played) / scheduled) : 0.0);
+    double sum = played > 0 ? wThis * season_share(w, team) : 0.0, wsum = played > 0 ? wThis : 0.0;
+    const Json& past = F.at("past");
+    auto it = w.history.rbegin();
+    for (std::size_t i = 0; i < past.size(); ++i) {
+        const double wt = past[i].get<double>();
+        sum += wt * (it != w.history.rend() ? it->standings.of(team).pct() : 0.5);
+        wsum += wt;
+        if (it != w.history.rend()) ++it;
+    }
+    return wsum > 0 ? sum / wsum : 0.5;
+}
+
 int stars(const World& w, const std::string& team, bool internationalOnly)
 {
     int n = 0;
@@ -287,7 +309,7 @@ GateQuote ticket_quote(const World& w, const std::string& team, const std::strin
     const double cap = capacity_of(w, team) * (1.0 - b.suiteShare);
     GateQuote q;
     q.price = priceIndex;
-    q.demand = T.at("base")[mi].get<double>() * (0.55 + 0.45 * b.confidence / 100.0) * (1.0 + T.at("winShare").get<double>() * (season_share(w, team) - 0.5)) *
+    q.demand = T.at("base")[mi].get<double>() * (0.55 + 0.45 * b.confidence / 100.0) * std::clamp(1.0 + T.at("winShare").get<double>() * (ticket_form(w, team) - 0.5), T.at("winRange")[0].get<double>(), T.at("winRange")[1].get<double>()) *
                (1.0 + (rival_game(w, team, opponent) ? T.at("rival").get<double>() : 0.0)) * trait_mult(w, team, "tickets") * marketing_mult(w, team) *
                std::pow(priceIndex, -T.at("elasticity").get<double>());
     q.fill = std::min(1.0, q.demand);
@@ -339,6 +361,21 @@ double pr_incident_shield(const World& w, const std::string& team)
     return trait_mult(w, team, "mediaShield");
 }
 
+// The season ticket price, set before the season: the price that would sell the priority's fill rate on
+// past form and today's fan confidence (the president's forecast has an error), never below the floor.
+static void set_season_price(World& w, const std::string& team)
+{
+    BusinessState& b = w.teams.at(team).business;
+    const Json& T = B(w).at("tickets");
+    const double fill = B(w).at("priorities").at(b.priority).at("fill").get<double>();
+    double price = std::pow(ticket_quote(w, team, "", 1.0).demand / fill, 1.0 / T.at("elasticity").get<double>());
+    const bool forecaster = business_trait(w, team, "President of business operations") == "forecaster";
+    Rng r(w.seed ^ Rng::hash("season-price/" + team + "/" + std::to_string(w.year.season)), 37);
+    const double err = forecaster ? 0.0 : std::max(0.0, 0.03 - 0.003 * (fit_of(w, team, "President of business operations") - 10.0));
+    price *= 1.0 + r.gauss(0.0, err);
+    b.seasonPrice = b.ticketPrice = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
+}
+
 void business_init(World& w)
 {
     const Json& J = B(w);
@@ -360,6 +397,7 @@ void business_init(World& w)
         b.confidence = b.confidenceWeekAgo = 55;
         b.atmosphere = 60;
         set_levers(w, t.id);
+        set_season_price(w, t.id);
         b.books = BusinessBooks{};
         b.books.season = w.year.season;
         set_budget(w, t.id, projected_revenue(w, t.id), w.year.season);
@@ -391,6 +429,7 @@ void business_new_league_year(World& w, int season)
     for (const auto& t : w.L.teams) {
         BusinessState& b = w.teams.at(t.id).business;
         set_levers(w, t.id);
+        set_season_price(w, t.id);
         const double lastRevenue = b.history.empty() ? projected_revenue(w, t.id) : b.history.back().revenue() * (1.0 + B(w).value("revenueGrowth", 0.06));
         b.books = BusinessBooks{};
         b.books.season = s;
@@ -404,15 +443,15 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     if (business_layer(w) == "off") return;
     BusinessState& b = w.teams.at(home).business;
     const Json& T = B(w).at("tickets");
-    // the business staff price for the priority's fill rate (the president's forecast has an error)
+    // Most seats are sold before the season at the season price; single-game pricing moves within a band of
+    // it toward the priority's fill rate for this opponent and today's form. It cannot go below the floor, so a
+    // collapsing season shows as empty seats rather than giveaway tickets.
     const double fill = B(w).at("priorities").at(b.priority).at("fill").get<double>();
     const GateQuote at1 = ticket_quote(w, home, away, 1.0);
-    double price = std::pow(at1.demand / fill, 1.0 / T.at("elasticity").get<double>());
-    const bool forecaster = business_trait(w, home, "President of business operations") == "forecaster";
-    Rng r(w.seed ^ Rng::hash("price/" + home + "/" + std::to_string(w.today)), 37);
-    const double err = forecaster ? 0.0 : std::max(0.0, 0.03 - 0.003 * (fit_of(w, home, "President of business operations") - 10.0));
-    price *= 1.0 + r.gauss(0.0, err);
-    if (playoff) price *= std::pow(T.value("playoffMultiplier", 1.6), 1.0 / T.at("elasticity").get<double>());
+    const double want = std::pow(at1.demand / fill, 1.0 / T.at("elasticity").get<double>());
+    const double band = T.value("inSeasonBand", 0.1);
+    double price = std::clamp(want, b.seasonPrice * (1.0 - band), b.seasonPrice * (1.0 + band));
+    if (playoff) price = b.seasonPrice * std::pow(T.value("playoffMultiplier", 1.6), 1.0 / T.at("elasticity").get<double>());
     price = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
     b.ticketPrice = playoff ? b.ticketPrice : price;
     GateQuote q = ticket_quote(w, home, away, price);

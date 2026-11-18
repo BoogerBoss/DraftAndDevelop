@@ -392,3 +392,9 @@ MG32 commit: `69c1620`.
 - `docs/handoffs/topics-3-6-review.md`: regeneration, viewer pages, the top 15 inferences, the soak numbers,
   known gaps. Summary at the top of this log.
 - Next: Rob's review. Likely first levers: the market (#131), the revenue spread (#167), the morale spread.
+
+### MG32R — Review: ticket pricing and losing (Rob, 2026-11-18; inference #178)
+- Rob: fill looked too high; a club losing year after year should drop toward 75 %. Cause: per-game re-pricing down to 0.6x kept every club full.
+- `tickets` in business.json: a season price set before the season (`seasonPrice` in BusinessState, exported in `levers`), `inSeasonBand` 0.1, `priceMin` 0.85, demand `form` over three seasons, `winShare` 2.0 with `winRange` [0.55, 1.5].
+- New test: two 2-15 seasons put a club at the floor price filling about 65 %; a 15-2 club sells out at a higher price.
+- Next in Rob's section-by-section review: the rest of Business, then Owner, League health, Market.
