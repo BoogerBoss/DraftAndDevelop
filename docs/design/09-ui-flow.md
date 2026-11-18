@@ -703,7 +703,14 @@ Rules every screen follows, so the same job always looks and works the same.
 - **Players open as pages, never drawers** (Rob 2026-11-18): the ⓘ quick card for a quick look; otherwise the player
   page in the main area (on live screens the top-bar clock and the context column stay put; Back returns to the
   board). **The Why? panel is the only drawer.**
-- _Open: one confidence mark (staged colours or another staged look)._
+- **One confidence mark: a 4-block meter** (Rob 2026-11-18). Four small rectangles **stacked vertically** beside every
+  fogged value (ratings, grades, staff ratings once scouted, asks, interest), filling from the bottom as your staff
+  get surer: **?** (no idea, no number shown) → 1 block → 2 → 3 → 4 (as sure as you can be). Plain facts that aren't
+  fogged (height, contract figures, stats) carry no meter. The value itself stays plain text in one colour, so
+  tables read cleanly; the exact range is in the Why? drawer. Blocks use one accent colour (never red / yellow /
+  green, which read as quality). Replaces dots, bands and confidence words across the docs.
+- **Home follows the grid too:** with the left panel (section menu + to-do) open, the rest of the screen is the same
+  ~70 / 30 split: the **calendar** is the main area and the **cards** (next game, snapshot) are its context column.
 
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
