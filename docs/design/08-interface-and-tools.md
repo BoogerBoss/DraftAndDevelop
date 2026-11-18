@@ -98,7 +98,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | X3 | To-do list details | Urgent items stop "sim to next decision"; **snooze** up to the deadline; FYI and story lines clear after a week; filters Decision / FYI / Story / department. A missed deadline → the owning staff member decides, and you see what he did |
 | X4 | Advisor council | Each item's recommendation comes from the job's owner; **"Ask staff"** shows 2–3 other views when staff disagree (e.g. GM vs HC on a trade), each from that person's ratings and biases |
 | X5 | Accessibility | **Low priority:** shapes / icons alongside confidence and grade colours, text size, full remapping, subtitles |
-| X6 | Saves | One save per franchise, 3 rotating autosaves, week rewind (off in ironman), set history stored per save (Topic 1). **Versioned save files that migrate forward**; "saves never break" enforced by tests |
+| X6 | Saves | One save per franchise, set history stored per save (Topic 1). **Changed (Topic 9 7c, Rob 2026-11-18): no week rewind and no ironman mode; autosave after every major event (end of a game, end of each offseason phase) so you're locked into results by default; save points are a setting.** _Was: 3 rotating autosaves, week rewind (off in ironman)._ **Versioned save files that migrate forward**; "saves never break" enforced by tests |
 | X7 | Sim speed target ⚙ | Whole-league season in about a minute or less; 30-season soak overnight at most. Measured at build time |
 | X8 | Scenario mode | Long-term nice to have. First ideas: rebuild a 2–15 team with no cap space · one last run with an ageing QB · fix a toxic locker room · new owner wants a winner now. Built as a saved league + goals + constraints (data) |
 

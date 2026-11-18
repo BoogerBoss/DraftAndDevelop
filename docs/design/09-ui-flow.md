@@ -681,7 +681,7 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
 - **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable), randomness.
 - **Events** (was "storyteller", Rob 2026-11-18): **event frequency** (off → rare → normal → frequent), **event
   style** (steady / calm / chaotic), **event pacing**, and the switch to turn off arrests.
-- _Draft, open: difficulty, realism and events changeable any time except in ironman, where they lock at setup._
+- _Open: whether difficulty, realism and events can change mid-save (there is no ironman mode now; see 7c)._
 
 **2. Game** (this save, any time)
 - **Delegation defaults:** a link to **Team → Staff → Who handles what**, where they live (also reached from any
@@ -691,11 +691,38 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
 - **Alerts:** show / pause / mute each type, restore muted; the shortlist rule (chosen alerts on for every
   shortlisted player).
 - **Draft and free agency:** untimed draft for you; free-agency step length.
+- **Save points** (7c).
 
 **3. App** (all saves)
 - Display (density mode, text size, UI scale, resolution, 3D graphics) · audio · controls (key bindings) ·
   accessibility (shapes alongside colours, subtitles) · language (later).
 - **Units: yards and pounds** (Rob 2026-11-18); metric maybe much later.
+
+### 7b. New league setup (agreed 2026-11-18, start point open)
+A short step-by-step setup; every step has defaults and a **Start with defaults** button.
+
+| Step | What you set |
+|---|---|
+| **1. You** | Your name as President of Football Operations. _Background traits / badges: nice to have later_ |
+| **2. League** | **League presets** (Rob 2026-11-18: Classic, plus your saved custom leagues) or Custom: size, alignment, season length, playoffs, preseason (Topic 1 #1–7); the generated team list, **rename any team** |
+| **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that they stay editable until they lock (7a) |
+| **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: nice to have later_ |
+| **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer |
+| **6. Delegation** | Starting preset: **Hands-on / Balanced / President** (staff handle most, you approve big calls); fine-tune later in Who handles what |
+| **7. Summary** | Everything on one page with Edit links. On **Continue**, if anything was customised, a prompt to **save it as a preset** for future leagues |
+
+- **Start point, open:** Claude's pick is **right after the championship game** (combine, tags, re-signings, free
+  agency and draft ahead, time to learn the roster, can still fire staff). Alternatives: Black Monday (adds the
+  coaching cycle and a "you've just been hired" story, but breaks for playoff teams; maybe later for non-playoff
+  teams only) or the new league year in mid-March (skips tags, combine, re-signings, coaching cycle).
+
+### 7c. Saves (Rob 2026-11-18)
+- **No week rewind.** The game **autosaves after every major event** by default (the end of each game, the end of
+  each offseason phase such as free agency or the draft, and on quit), so **you live with your results**: you can't
+  load back to before something went wrong.
+- **Save points are a setting** (Game tab) a player can change, e.g. to save more often or allow manual saves; by
+  default you're locked in.
+- One save per franchise; versioned files that migrate forward; "saves never break" enforced by tests (Topic 8 X6).
 
 ## Notes for later segments
 - **Trade deadline day needs its own system** (Rob, 2026-11-17): a dedicated deadline-day flow (live offers and
