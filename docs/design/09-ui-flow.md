@@ -345,7 +345,8 @@ one panel), then straight into the **UDFA scramble** (5d). Media draft grades ar
    become signings if they still fit the cap. **They can fall through before then** (Rob 2026-11-17): a rival tops
    your offer, the player has second thoughts, or his agent shops the deal; the chance depends on the gap to the
    rival offer, his personality (loyalty, professionalism) and the agent's style. Breaking one costs the player and
-   agent some reputation; you can break yours too (with a relationship hit).
+   agent some reputation; you can break yours too (with a relationship hit). **Needs tuning and scoping later** (Rob
+   2026-11-17): the costs must be big enough that breaking an agreement isn't simply worth it.
 2. **Opening day: hourly steps**, pausable, like deadline day. The big names decide fast.
 3. **Daily rounds** (about 2 weeks): each morning players with offers decide.
 4. **Quiet weeks:** the market thins, leftover veterans' prices drop; some wait for camp or injuries.
