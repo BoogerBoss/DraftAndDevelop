@@ -211,8 +211,6 @@ void KickPlay::returner_ai(std::vector<BodyInput>& frame)
                 lane = Scalar(0.5) * (ys[k] + ys[k + 1]);
             }
         }
-        // A punt return goes behind the wall: to its side while he's within 15 yd of the catch.
-        if (setup_.type == KickType::Punt && rb.pos.x < land_.x + yards(15)) lane = land_.y + (land_.y >= 0 ? Scalar(-1) : Scalar(1)) * yards(12);
         Vec2 dir = normalized_or(Vec2{yards(8), lane - rb.pos.y}, {1, 0});
         const int tick = static_cast<int>(w_.tick());
         for (int i = 0; i <= 10; ++i) {
@@ -286,11 +284,11 @@ void KickPlay::coverage_ai(std::vector<BodyInput>& frame)
 }
 
 // The return blocks: on a kickoff frozen until the release, then each to his man. On a punt the
-// vises are on the gunners from the snap; the rest hold up the man across from them until the
-// kick, then peel back to build a wall - spots 12-16 yd in front of where it comes down, 4-14 yd
-// across - and from there each takes the nearest coverer nobody has (research 07 3.1; T: staying on
-// the man across from them they chased the coverage from behind and never blocked anyone - 5.6 yd
-// a return). A blocker works between his man and the returner.
+// vises are on the gunners from the snap and the rest hold up the man across from them until the
+// kick; then each rides his man down the field, working between him and the returner, and blocks
+// him again as he closes on the catch (walls(); research 07 3.1). A blocker works between his man
+// and the returner. (T: peeling back to a wall 8-20 yd in front of the catch, blockers who started
+// shoulder to shoulder with the coverage never got ahead of it - the wall never formed.)
 void KickPlay::blocker_ai(std::vector<BodyInput>& frame)
 {
     const bool ko = setup_.type == KickType::Kickoff;
@@ -300,33 +298,6 @@ void KickPlay::blocker_ai(std::vector<BodyInput>& frame)
         const Body& b = w_.body(id);
         Input in;
         const bool go = ko ? released_ : true;
-        if (!ko && i >= 2 && kicked_ && !walling_[std::size_t(i)]) {
-            // The wall goes up along the wider side of the field: a line from 8 yd in front of the catch,
-            // 4 yd across, to 20 yd in front and 15 across.
-            const Scalar side = land_.y >= 0 ? Scalar(-1) : Scalar(1);
-            const Scalar k = Scalar(i - 2) / 7;
-            const Vec2 spot{land_.x + yards(8 + 12 * k), land_.y + side * yards(4 + 11 * k)};
-            if (length(spot - b.pos) > yards(2)) {
-                frame.push_back({id, Input::from_stick(steer_to(b.pos, spot, Scalar(0.5)), kButtonSprint)});
-                continue;
-            }
-            // On the wall: the nearest coverer nobody has.
-            walling_[std::size_t(i)] = true;
-            int best = -1;
-            Scalar bd = 1e9;
-            for (int c = 0; c < 10; ++c) {
-                bool taken = false;
-                for (int o = 0; o < 10; ++o) taken = taken || (o != i && walling_[std::size_t(o)] && man_[std::size_t(o)] == c);
-                if (taken) continue;
-                const Scalar dd = length(w_.body(cover_[std::size_t(c)]).pos - b.pos);
-                if (dd < bd) {
-                    bd = dd;
-                    best = c;
-                }
-            }
-            man_[std::size_t(i)] = best;
-            rolled_[std::size_t(std::max(0, best))] = false;
-        }
         // The kickoff's second man deep leads the returner: onto the nearest coverer nobody has (T: by
         // count he drew a man 30 yd away, and the free one ran the returner down at the 22-26).
         if (ko && i == 9 && go && !rolled_[std::size_t(std::max(0, man_[9]))]) {
@@ -375,8 +346,15 @@ void KickPlay::walls()
         // apart: they meet within a step) - within 6 yd of him then, he has him.
         const bool at_release = setup_.type == KickType::Kickoff && released_ && !rolled_[std::size_t(m)] && length(b.pos - c.pos) < yards(6);
         const bool on = at_release || (!b.is_down() && !c.is_down() && length(b.pos - c.pos) < Scalar(2) && dot(normalized_or(ret - c.pos, {-1, 0}), b.pos - c.pos) > -Scalar(0.3));
-        if (on && !rolled_[std::size_t(m)]) {
+        // A punt's second block: after the jam the blocker rides his man down the field and blocks
+        // him again as he closes on the returner (within 12 yd of him, 0.5 s after the jam came off).
+        // (T: one block a coverer, the jam used it up - the blockers ran beside the coverage to the
+        // catch and never touched it again: 2.6 yd a return.)
+        const bool reblock = setup_.type == KickType::Punt && kicked_ && engaged_[std::size_t(m)] == 1 && hands_[std::size_t(m)] == kNoLink &&
+                             tick > freed_at_[std::size_t(m)] + 30 && length(c.pos - ret) < yards(12);
+        if (on && (!rolled_[std::size_t(m)] || reblock)) {
             rolled_[std::size_t(m)] = true;
+            ++engaged_[std::size_t(m)];
             ++report_.blocks;
             const Scalar edge = unit(setup_.blockers[std::size_t(i)].blocking) - unit(setup_.coverage[std::size_t(m)].block_shedding);
             held_until_[std::size_t(m)] = rng01() < Scalar(0.06) + Scalar(0.1) * edge
@@ -385,7 +363,11 @@ void KickPlay::walls()
             // A punt's jams: the hold-up at the line lasts to the kick and 0.3 s more, a vise's on a
             // gunner 0.2-0.7 s (research 07 3.1; T: held as long as a return block, or 0.5-1.5 s, the coverage got to
             // the catch 13 yd short - no fair catches).
-            if (setup_.type == KickType::Punt && !walling_[std::size_t(i)]) {
+            // The block at the return is a running one, from the side: 0.5-1.5 s (T: held as long as a
+            // kickoff's, 1 punt in 37 went back for a touchdown).
+            if (setup_.type == KickType::Punt && engaged_[std::size_t(m)] == 2)
+                held_until_[std::size_t(m)] = tick + std::max(10, 30 + static_cast<int>(std::lround(rng01() * 60 + edge * 42)));
+            if (setup_.type == KickType::Punt && engaged_[std::size_t(m)] == 1) {
                 const int jam = i < 2 ? tick + 12 + static_cast<int>(std::lround(rng01() * 30 + edge * 30))
                                       : static_cast<int>(std::lround((kick_time_ + Scalar(0.3)) * kTicksPerSecond));
                 held_until_[std::size_t(m)] = std::min(held_until_[std::size_t(m)], jam);
@@ -401,6 +383,7 @@ void KickPlay::walls()
         if (l != kNoLink && (!w_.find_link(l) || tick >= held_until_[std::size_t(m)])) {
             if (w_.find_link(l)) w_.remove_link(l);
             l = kNoLink;
+            freed_at_[std::size_t(m)] = tick;
         }
         const bool held = l != kNoLink;
         if (contact_) contact_->set_blocked(cid, held, Scalar(0.45), bid);

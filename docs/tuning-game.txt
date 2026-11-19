@@ -1,27 +1,27 @@
 400 games, even teams (all ratings 75). Per team per game, vs NFL 2024:
 
-points            21.1   OK  (21-24)
-offensive plays   62.1   OK  (60-66: runs, passes, sacks)
-drives            11.2   OK  (10.5-12)
+points            22.1   OK  (21-24)
+offensive plays   62.6   OK  (60-66: runs, passes, sacks)
+drives            11.4   OK  (10.5-12)
 rush att          22.9   OFF (25-29)   yds/carry 4.15 OFF (4.2-4.6)
-pass att          36.6   OFF (31-36)   comp 66.3% OK  (62-68)   yds/att 7.15 OK  (6.5-7.5)
-sacks             2.62   OK  (2.2-2.8)
-turnovers         1.21   OK  (1.0-1.5: 0.93 INT, 0.28 lost fumbles)
-first downs       17.3   OFF (18-21)
-3rd down conv    39.8%   OK  (37-41%)
-punts             4.18   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
-field goals     1.50 / 1.76 att, 85.1% OK  (84-88%)
-touchdowns        2.36   OK  (2.3-2.8)
+pass att          37.1   OFF (31-36)   comp 65.8% OK  (62-68)   yds/att 7.12 OK  (6.5-7.5)
+sacks             2.64   OK  (2.2-2.8)
+turnovers         1.21   OK  (1.0-1.5: 0.90 INT, 0.31 lost fumbles)
+first downs       17.4   OFF (18-21)
+3rd down conv    39.4%   OK  (37-41%)
+punts             4.12   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
+field goals     1.53 / 1.80 att, 85.1% OK  (84-88%)
+touchdowns        2.47   OK  (2.3-2.8)
 possession       30.1 min (both teams together should be about 60)
-penalties         3.85   OK  (4.1 of the kinds built; NFL all kinds 6.4)  26.4 yards, 0.42 declined, 0.87 first downs by penalty
-  by type (NFL): false start 1.34 (1.24), offside 0.45 (0.52), offensive holding 1.20 (1.24), defensive holding 0.30 (0.32), illegal contact 0.09 (0.10), pass interference 0.41 (0.55), offensive pass interference 0.08 (0.13)
-overtime  3.8% of games, ties  0.2%
+penalties         3.99   OK  (4.1 of the kinds built; NFL all kinds 6.4)  27.4 yards, 0.44 declined, 0.96 first downs by penalty
+  by type (NFL): false start 1.35 (1.24), offside 0.46 (0.52), offensive holding 1.23 (1.24), defensive holding 0.32 (0.32), illegal contact 0.09 (0.10), pass interference 0.46 (0.55), offensive pass interference 0.08 (0.13)
+overtime  4.8% of games, ties  0.2%
 
 3rd downs by distance (share of 3rd downs / conversion; NFL share ~20/27/30/20%, conversion 63/47/34/16%):
-  3rd & 1-2   share  13.1% OFF   conv  66.5% OK 
-  3rd & 3-6   share  32.5% OFF   conv  50.9% OK 
-  3rd & 7-10  share  30.9% OK    conv  34.3% OK 
-  3rd & 11+   share  23.5% OK    conv  16.7% OK 
-4th downs: go-for-it 25.1 per team-season OK  (24-26), 4th-and-1 go rate 69% OK  (~71), in opp half 84% OK  (~88)
-2-point tries: 9.4% of TDs OK  (~10), made 55% OK  (~48)
-kickoffs: returned start 27.2 (~29)   punts: net 43.9 OFF (41-42)   onside: 65 tries, 8% recovered (5-9)
+  3rd & 1-2   share  13.0% OFF   conv  66.3% OK 
+  3rd & 3-6   share  31.8% OFF   conv  49.5% OK 
+  3rd & 7-10  share  31.4% OK    conv  34.6% OK 
+  3rd & 11+   share  23.8% OK    conv  17.6% OK 
+4th downs: go-for-it 26.5 per team-season OK  (24-26), 4th-and-1 go rate 72% OK  (~71), in opp half 84% OK  (~88)
+2-point tries: 9.1% of TDs OK  (~10), made 60% OFF (~48)
+kickoffs: returned start 27.2 (~29)   punts: net 40.8 OK  (41-42)   onside: 72 tries, 11% recovered (5-9)

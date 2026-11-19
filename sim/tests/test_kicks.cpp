@@ -9,7 +9,7 @@ using namespace fsim;
 namespace {
 
 struct Tally {
-    double n = 0, spot = 0, returned = 0, touchback = 0, fair = 0, gross = 0, inside20 = 0;
+    double n = 0, spot = 0, returned = 0, touchback = 0, fair = 0, gross = 0, inside20 = 0, ret_yards = 0;
 };
 
 Tally kickoffs(bool deep, const SkillRatings& returner, int reps = 150)
@@ -51,6 +51,10 @@ Tally punts(Scalar los_from_own_goal, int reps = 150)
         t.fair += r.result == KickResult::FairCatch ? 1 : 0;
         t.touchback += r.result == KickResult::Touchback ? 1 : 0;
         t.inside20 += r.spot <= 20 ? 1 : 0;
+        if (r.result == KickResult::Returned || r.result == KickResult::ReturnTD) {
+            t.returned += 1;
+            t.ret_yards += r.return_yards;
+        }
     }
     return t;
 }
@@ -80,12 +84,16 @@ TEST_CASE("a better returner brings it back further")
 
 TEST_CASE("the punt: about 47 yards, fair catches with the coverage on him, pinned from midfield")
 {
-    const Tally own30 = punts(30), mid = punts(50);
+    const Tally own30 = punts(30, 300), mid = punts(50);
     MESSAGE("from own 30: gross " << own30.gross / own30.n << ", net " << 70 - own30.spot / own30.n << ", fair catch " << own30.fair / own30.n
-                                  << "; from midfield inside the 20 " << mid.inside20 / mid.n << ", touchback " << mid.touchback / mid.n);
+                                  << ", returns " << own30.ret_yards / own30.returned << " yd; from midfield inside the 20 " << mid.inside20 / mid.n
+                                  << ", touchback " << mid.touchback / mid.n);
     CHECK(own30.gross / own30.n > 43);
     CHECK(own30.gross / own30.n < 51);
     CHECK(own30.fair / own30.n > 0.1);
+    // Punt returns (NFL 9-10 yd): the return blockers ride their men and block them again at the catch.
+    CHECK(own30.ret_yards / own30.returned > 6);
+    CHECK(own30.ret_yards / own30.returned < 13);
     CHECK(mid.inside20 / mid.n > 0.75);
     CHECK(mid.touchback / mid.n < 0.2);
 }

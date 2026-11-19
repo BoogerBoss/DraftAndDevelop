@@ -112,8 +112,9 @@ private:
     std::array<int, 10> man_{};         // each blocker's coverage man
     std::array<int, 10> held_until_{};  // a coverer held by his blocker until this tick (0 = not yet caught)
     std::array<bool, 10> rolled_{};
-    std::array<bool, 10> walling_{};
-    std::array<LinkId, 10> hands_{kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink}; // a coverer's blocker's hands on him    // a punt's return blocker set on the wall (his man picked there)
+    std::array<int, 10> engaged_{};     // blocks made on a coverer (a punt's: the jam, then the block at the return)
+    std::array<int, 10> freed_at_{};    // the tick his last block came off
+    std::array<LinkId, 10> hands_{kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink, kNoLink}; // a coverer's blocker's hands on him
     std::array<Scalar, 10> lane_{};     // each coverer's lane (m across, relative to the ball)
     std::unique_ptr<ContactSystem> contact_;
     Vec3 land_;                          // where the kick comes down

@@ -1656,7 +1656,7 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     release when level) - today one jam at the line - and illegal contact once the QB leaves the
     pocket is not called at all (the restriction just ends).
   - Kicking plays beyond section 24: kick-return schemes (pulls, doubles, reverses), punt-block and
-    punt-safe modes, fakes, penalties on kicks, weather and wind. Punt returns are short (section 24).
+    punt-safe modes, fakes, penalties on kicks, weather and wind.
 
 ## 21. Penalties
 
@@ -1921,17 +1921,21 @@ block shedding 68, the new **blocking** rating - blocking in space - 70).
     (T: chasing the ball in the punter's hands, they ran back toward him for 2.5 s; in their wide
     lanes they got there 13 yd short); the rest at the kick, in lanes that squeeze as they close.
   - **The return team:** a vise on each gunner (a 0.2-0.7 s jam), the line holding up the man
-    across to 0.3 s after the kick; then they peel back to a wall along the wider side of the field
-    (8 yd in front of the catch and 4 across, to 20 in front and 15 across), each taking the nearest
-    coverer nobody has.
+    across to 0.3 s after the kick; then each rides his man down the field, working between him and
+    the returner, and blocks him again once he's within 10 yd of the returner and 0.5 s off the jam -
+    a running block from the side, held 0.5-1.5 s plus 0.7 s per point of edge (see Blocks in space).
+    (T: a coverer could be blocked only once, so the jam used it up and the blockers ran beside the
+    coverage to the catch without touching it - 2.6 yd a return. Peeling back to a wall in front of
+    the catch never worked: starting shoulder to shoulder with the coverage, they never got ahead of
+    it. The second block from 12-15 yd out came off before the returner got there - 6.7-7.9 yd a
+    return; held as long as a kickoff block, 1 punt in 37 went back for a touchdown.)
   - **The returner:** lets it go if it'll land inside his 10 or out of bounds (it rolls on at 4.5
     m/s, 1.5 on a pooch, and is downed where it stops or a coverer gets to it; into the end zone - the
     20); calls a fair catch when the nearest coverer would be on him within 0.7 s of the catch (8.5
-    m/s); otherwise catches it and returns it behind the wall.
+    m/s); otherwise catches it and returns it.
 - **The return** (both): a muff with chance 0.01 + 0.03 x (1 - hands) (twice that on a bouncing
   ball) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
-  the widest seam among the coverers in the next 15 yd (a punt return: behind the wall while he's
-  within 15 yd of the catch), steering around the free coverers within 6 m in front of him, not the
+  the widest seam among the coverers in the next 15 yd, steering around the free coverers within 6 m in front of him, not the
   blocked ones. The kicker trails as the last man.
 - **Blocks in space:** a blocker within 2 m of his man, not behind him, gets his hands on him - a
   hands link as the line's (12000 N/m, torn free beyond 2200 + 1500 x edge N; edge = his blocking -
@@ -1951,13 +1955,14 @@ block shedding 68, the new **blocking** rating - blocking in space - 70).
   | Kickoff, landing zone: returned / start | 93% / the 28 | 74% returned, start ~29 |
   | Kickoff, deep: touchback | 65% | - |
   | Kickoff start, returner 97s vs 55s | the 28.9 vs 25.7 | - |
-  | Punt from own 30: gross / net / fair catch | 46.4 / 44.2 / 37% | 47.5 / 41-42 / 25-30% |
+  | Punt from own 30: gross / net / fair catch | 46.9 / 42.1 / 31% | 47.5 / 41-42 / 25-30% |
+  | Punt return (returned punts, 1000 from own 30) | 8.1 yd; 20+ yd 6%, TD 1.7% | 9-10 yd; TD ~1% |
   | Punt from midfield: inside the 20 / touchback | 99% / 2% | ~40% inside 20 overall |
   | Field goals: 33 / 45 / 52 / 60 yd | 97% / 82% / 70% / 33% | ~95% / 77-80% / ~72% / ~50% (few tries) |
   | Field goal at 52, elite (95s) vs weak (55s) kicker | 81% vs 57% | - |
 
-  400 games: 21.1 points, field goals 85.1% (NFL 84-88%), kickoff returns start at the 27.2 (NFL ~29),
-  punt net 43.9 (NFL 41-42), 2-point tries 55%.
-- **Short of the NFL:** punt returns average about 3 yards (NFL 9-10): the coverage tackles him
-  soon after the catch and the wall rarely springs one - so punt net runs about 2.5 yards high. Not
-  built: kick-return schemes, punt-block and punt-safe modes, fakes, penalties on kicks, wind.
+  400 games: 22.1 points, field goals 85.1% (NFL 84-88%), kickoff returns start at the 27.2 (NFL ~29),
+  punt net 40.8 (NFL 41-42).
+- **Short of the NFL:** punt returns are all-or-nothing - mostly 0-10 yd or a breakaway, few of
+  10-20 (about 6% against the NFL's ~20%), and touchdowns run a little high. Not built: kick-return
+  schemes, punt-block and punt-safe modes, fakes, penalties on kicks, wind.
