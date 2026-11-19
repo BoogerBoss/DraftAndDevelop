@@ -9,7 +9,7 @@ _Status: proposal for Rob's review (2026-11-18). Group 3 of the implementation o
   ego · loyalty · competitiveness · resilience · financial ambition · media. Shown as a derived **personality
   archetype** plus scout notes (02 P8, F8). Drifts slowly toward the staff's personality within a per-season cap;
   **events never change it** (02 #19, 2b).
-- **Hidden ratings (02 2a; 00 §3):** consistency · injury proneness · injury severity · healing · composure ·
+- **Hidden ratings (02 2a; 00 §3):** consistency · injury proneness · injury severity · healing · clutch ·
   concentration · learning · adaptability · penalty proneness · dirtiness · potential. Shown only as scout notes
   (02 F6). 02 2a also lists position proficiency here; it is now a fogged rating (00 §4, #26).
 - **Potential is now per rating** (progression.md §2): every rating has a hidden potential; overall potential is
@@ -78,7 +78,7 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
 | **Learning** | Hidden trait | 1–20 | Yes | Yes | Fixed | Players: technical and mental growth ×0.8–1.2, scheme and position proficiency speed (progression §5e), rookie readiness, settling after a move. Staff: growth, decline, slider drift, staying current (02 #21), scheme proficiency growth (#3) |
 | Adaptability | Hidden trait | 1–20 | Yes | No | Fixed | New city or country, travel fatigue (00 §9) |
 | Consistency | Hidden trait | 1–20 | Yes | No | Fixed | Sim: play-to-play variance |
-| Composure | Hidden trait | 1–20 | Yes | No | Fixed | Sim: late and big moments; reverting to old habits under pressure (#4) |
+| Clutch (was composure) | Hidden trait | 1–20 | Yes | No | Fixed (see Q9) | Sim: **two-sided** in big moments, about −5 to +5 (#31, Rob 2026-11-19); reverting to old habits under pressure (#4) |
 | Concentration | Hidden trait | 1–20 | Yes | No | Fixed | Sim: lapses (drops, busts); busts also scale with scheme knowledge (#3) |
 | Penalty proneness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: how often flags |
 | Dirtiness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: which kind of flag |
@@ -96,7 +96,7 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
 | Preferences | Label (importance 1–20, shown as words) | — | Player list | Coach list | Slow with age | Mood, negotiation |
 
 **Notes on the overlaps** (kept apart on purpose, each with its own job):
-- **Composure vs resilience:** composure is in the moment (hidden); resilience is afterwards (personality), as 2b says.
+- **Clutch vs resilience:** clutch is in the moment (hidden); resilience is afterwards (personality), as 2b says.
 - **Concentration vs consistency:** concentration = lapses (a dropped ball, a blown assignment); consistency = how
   much his level swings play to play and game to game.
 - **Coachability vs learning:** coachability is **willingness** (personality, can drift); learning is **capacity**
@@ -107,7 +107,7 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
 
 ### 3. Who has what, in short
 - **Both:** the 9 personality traits, learning, preferences (own lists), scheme proficiency, a development profile.
-- **Players only:** the 9 other hidden traits (adaptability, consistency, composure, concentration,
+- **Players only:** the 9 other hidden traits (adaptability, consistency, clutch, concentration,
   penalty proneness, dirtiness, injury proneness, injury severity, healing), tendencies, leadership and hustle.
 - **Staff only:** the 33 ratings, coach traits, preferred schemes, scout biases, GM philosophy.
 - **Coaches don't get the on-field or body traits**: nothing reads them for a coach (game management already covers
@@ -146,7 +146,7 @@ Same lists, same rules. AI GMs and AI hiring read the same fogged notes you do.
 - **progression.md:** learning ×0.8–1.2 (§5e) on the 1–20 scale; personality in the practice grade (§5d); per-rating
   potentials (§2) replace the single potential.
 - **#3 scheme knowledge:** learning and coachability set learning speed; concentration scales busts.
-- **#4 tendencies:** coachability and ego set how far and how fast; composure sets reverting under pressure.
+- **#4 tendencies:** coachability and ego set how far and how fast; clutch sets reverting under pressure.
 - **#8 mentoring, #13 staff loop:** personality drift and coach growth read this list.
 - **#33 injuries:** owns how injury proneness and healing change.
 - **#24 wording:** the word ladders for notes and labels.
@@ -164,7 +164,7 @@ Same lists, same rules. AI GMs and AI hiring read the same fogged notes you do.
 ## Questions for Rob
 1. **One scale, 1–20, for every hidden and personality trait (players and staff)?** Recommended: **yes**; matches
    progression §5e and the staff scale.
-2. **Coaches get learning only, not the other hidden traits (adaptability, composure, etc.)?** Recommended: **yes**;
+2. **Coaches get learning only, not the other hidden traits (adaptability, clutch, etc.)?** Recommended: **yes**;
    nothing would read them.
 3. **Staff potential per rating like players** (04 A2 already implies a knowledge-rating potential)? Recommended:
    **yes in principle; design it with #13 staff loop**, keeping one potential until then.
@@ -177,3 +177,6 @@ Same lists, same rules. AI GMs and AI hiring read the same fogged notes you do.
    revert those four._
 8. **Consistency:** injury proneness and healing changes are "owned by #33 / #32" here, but neither defines them.
    _Recommend: #33 adds them (see its consistency question)._
+9. **Clutch** (renamed from composure, two-sided, Rob 2026-11-19): should it **grow with big-game experience** (the wily
+   clutch veteran)? _Recommend: a small rise from playoff and late-and-close snaps, about +1 per two seasons of real
+   big-game experience, at most +3 in a career, never past 20; otherwise fixed._

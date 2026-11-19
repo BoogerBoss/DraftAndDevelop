@@ -107,7 +107,7 @@ last section.**_
   or management, or it's cut.
 - **Overall (02 #3, 2a):** per role (role weights + proficiency), display only; headline = best role. The sim reads
   individual ratings.
-- **Hidden (02 2a):** consistency · injury proneness · injury severity · healing · composure · concentration ·
+- **Hidden (02 2a):** consistency · injury proneness · injury severity · healing · clutch · concentration ·
   **learning** (rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability (new city or
   country; also softens travel fatigue, §9) · penalty proneness · dirtiness · potential (always a band). Shown only as scout notes.
 - **Tendencies (02 2a, P2):** playstyle sliders, not quality (ball hawk, aggression, throws deep, scramble, throw away,
@@ -401,7 +401,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   development. Outcomes come from ratings plus seeded draws (same save + same decisions = same result). **A player's
   ratings are his ceiling; inconsistency only takes away:** each game a roll from **consistency** decides whether he
   has an **off day** (5 % of games at 20 → 35 % at 1; −1 to −6 on technical and mental ratings); lapses from
-  concentration; composure in big moments; per-rep noise is the same for everyone. Aggression is the timing of
+  concentration; **clutch** (renamed from composure) **two-sided in big moments**, about −5 to +5 on technical and
+  mental ratings, the one exception to the ceiling rule; per-rep noise is the same for everyone. Aggression is the timing of
   commitment (02 P2), not consistency. The weekly practice grade has one-sided **off weeks** the same way, re-centred so
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
 

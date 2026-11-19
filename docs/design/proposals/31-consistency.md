@@ -5,10 +5,10 @@ _Status: approved by Rob 2026-11-19 after review in chat (no luck setting; consi
 day and in practice; the league average re-centred; aggression as defined in 02 P2). Group 2 of the implementation
 order. Folded into 00 §11, progression.md §5d, 02 #10 / 2b and 09 7a. Every number is a placeholder to tune._
 
-_**Sim side built** (sim session, commit 95d0174; docs/rulebook.md §23): consistency, concentration and composure
+_**Sim side built** (sim session, commit 95d0174; docs/rulebook.md §23): consistency, concentration and clutch
 (1–20) on the sim ratings; off days rolled once per player per game on their own seeded stream; lapses per snap from
-concentration (energy and rust multipliers wait on #32); composure a one-sided drop in big moments (Q4 last 5 min
-within 8, overtime, playoffs); aggression on run triggers, play-action bite and QB window. League stats unchanged with
+concentration (energy and rust multipliers wait on #32); clutch (then "composure") a one-sided drop in big moments (Q4 last 5
+min within 8, overtime, playoffs) — **now two-sided and renamed clutch: queued for the sim**; aggression on run triggers, play-action bite and QB window. League stats unchanged with
 off days on, so no re-centring was needed in the sim. All sizes are Rules fields for tuning._
 
 ## What existed
@@ -27,7 +27,8 @@ off days on, so no re-centring was needed in the sim. All sizes are Rules fields
    and item).
 4. **Luck must read as cause:** a bad outcome traces back to visible state (a streaky player, a rookie, rust, wear, a
    tough matchup), never to a hidden dice setting.
-5. **A player's ratings are his ceiling; inconsistency only takes away** (Rob 2026-11-19). A streaky player is someone
+5. **A player's ratings are his ceiling; inconsistency only takes away** (Rob 2026-11-19). **One exception: clutch**
+   (two-sided in big moments, Rob 2026-11-19). A streaky player is someone
    you can't count on to show up, not a lottery ticket who sometimes plays above himself.
 6. **Development surprises come from scouting, performance and injuries** (progression.md principle 8); no growth noise.
 
@@ -37,7 +38,7 @@ off days on, so no re-centring was needed in the sim. All sizes are Rules fields
 | **Per-rep execution** (a throw, a cut, a block, a catch) | The ratings in the contest + the sim's seeded noise, **the same spread for every player** (consistency doesn't touch it) |
 | **Reads and decisions** | The read's accuracy from play recognition, anticipation (and the like); **aggression sets how early and fully he commits to it** (02 P2: impulsive ↔ patient), which magnifies a right or wrong read; it adds nothing random of its own |
 | **Lapses** (drops, busted assignments, late reactions) | Rare per-play events from **concentration**; more with low energy (#32) or high rust |
-| **Big moments** (late and close, playoffs) | **Composure** |
+| **Big moments** (late and close, playoffs) | **Clutch** (renamed from composure, Rob 2026-11-19), **two-sided**: in big moments his technical and mental ratings move by (clutch − 10.5) ÷ 9.5 × 5, from about −5 (clutch 1) to about +5 (clutch 20). **The one exception to "ratings are the ceiling"**: a clutch veteran really is better when it matters; the league average is unchanged because the trait averages 10.5 |
 | **Game form: an off day** | One roll per player per game from **consistency** (below) |
 | Ball physics, weather, officials' errors, injuries | Their own rules and realism sliders (08 X2; #32, #33) |
 
@@ -83,7 +84,7 @@ the same decisions replay the same way.
 Same draws and seeds by the same rules; consistency matters to AI valuation through its own scouting (#9).
 
 ## Interactions
-Sim session (unblocked: off-day rolls from consistency, lapses from concentration, composure late and close, seeded
+Sim session (unblocked: off-day rolls from consistency, lapses from concentration, clutch late and close, seeded
 streams; no consistency term on per-rep noise; calibrate with off days on) · progression.md §5d (off weeks, re-centred
 baseline) · #28 (reading error on top) · #32 / #33 (energy and rust feed lapses; injury draws) · #2 / #21 (generation
 odds) · 08 I3 / X2, 09 7a (no luck setting).
@@ -96,7 +97,7 @@ same seed + same decisions → identical season (extend to the 11v11 sim); team 
 Rules: remove `sliders.developmentRandomness` (classic-pro.json, rules.h/.cpp, soak.cpp, franchise.cpp, tests).
 development.json: drop `growthNoise`, `declineNoise` with the weekly rewrite. practice / development data: off-week
 chances, sizes and the re-centring term. Sim: per-player per-game off-day roll, lapse chance from concentration,
-composure shift late and close; per-rep noise unchanged by consistency.
+clutch shift late and close; per-rep noise unchanged by consistency.
 
 ## Questions for Rob (answered 2026-11-19)
 1. No luck setting: **yes.** 2. No play-outcome luck setting: **yes.** 3. Game form from consistency: **yes,

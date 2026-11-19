@@ -199,7 +199,7 @@ Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → se
 
 ### Hidden ratings — current draft
 Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
-composure (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
+clutch (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
 gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
 (new city / country; also **softens travel fatigue**, Rob 2026-11-18) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of
 penalty: clean pre-snap → personal fouls / cheap shots) · potential (ceiling, always a band) ·
@@ -290,7 +290,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 **Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
 (Poor / Average / Good / Great / Elite). **Agreed 2026-11-16:**
 - **Judging skills (1–20):** athleticism (physical ratings) · technique (technical ratings, position
-  proficiency, penalty proneness) · mental (mental ratings, tendencies from tape, composure /
+  proficiency, penalty proneness) · mental (mental ratings, tendencies from tape, clutch /
   concentration / learning / consistency) · potential (potential band **and peak / regression timing** — the whole career arc,
   so pro scouts need it too for aging veterans) · character (personality, leadership, adaptability, dirtiness).
 - **Also:** coverage (how fast % scouted rises) — **comes from Organisation, not a separate skill** (Rob 2026-11-18) — and position expertise (1–2 groups).
@@ -355,7 +355,7 @@ little past it; nobody goes far past it.
 | Ego | Demands for stats / touches / status; **role acceptance** (benching, new position, smaller role) |
 | Loyalty | Hometown discounts, re-signing, reaction to trade rumours |
 | Competitiveness | Wants to win; chases rings; frustrated by losing |
-| **Resilience** (new) | Bouncing back from mistakes, criticism, losing streaks, bad press (composure = in the moment; resilience = afterwards) |
+| **Resilience** (new) | Bouncing back from mistakes, criticism, losing streaks, bad press (clutch = in the moment; resilience = afterwards) |
 | Financial ambition (was greed) | Money first in negotiations, holdouts |
 | Media | Provocative to the press, creates stories (Topic 5) |
 
@@ -445,7 +445,7 @@ Locker-room cancer.
 | | **Head athletic trainer** | Day-to-day injury care; decides when an injured player is ready to return, and the re-injury risk of rushing him |
 | | **Physios / physical therapists (a few)** | Rehab speed; reduce permanent rating loss from serious injuries |
 | | Strength and conditioning coach | Fatigue recovery, physical development, slowing physical decline, injury prevention — **also covers sports science / load management and nutrition** |
-| | ~~Director of player development~~, ~~mental performance coach~~ | **Merged into the head coach's culture** (settling newcomers, off-field trouble, morale support, composure / resilience support) |
+| | ~~Director of player development~~, ~~mental performance coach~~ | **Merged into the head coach's culture** (settling newcomers, off-field trouble, morale support, clutch / resilience support) |
 | Operations | **Director of team operations** | Travel and logistics — reduces travel fatigue (Topic 1 #13a) |
 | Later | Analytics department | Later |
 
