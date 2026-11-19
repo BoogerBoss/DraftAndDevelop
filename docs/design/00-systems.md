@@ -78,7 +78,7 @@ last section.**_
   a slot inherits its champions, records and legends (⚠ C9: shown at setup or not). Expansion waves: 26 teams to 2013, 28 for 2014–19, 32 from 2020.
 - **Rules as data (01 E20, Rule settings):** every rule the sim uses is a setting; presets Classic pro (default) and
   Modern pro, Custom; College later. Rules lock when the save starts; afterwards committee votes (build later) or
-  the player's override (behind a confirm prompt, §15) change them. Committee specifics are in the design backlog (#18). Rulebook detail:
+  Commissioner mode (§15) change them. Committee specifics are in the design backlog (#18). Rulebook detail:
   docs/rulebook.md.
 - **Currency:** USD only (01 C13b).
 - **Later:** expansion, relocation, league crises, committee votes, all-star game, alternate-city teams. Rebrand and
@@ -347,7 +347,7 @@ last section.**_
 - **Storyteller / Events (05 L7–L7c; 09 7a):** builds events from real state (players near their **boiling point**,
   contract years, poachable coordinators, rivals); 8–12 marquee people; pacing 1–5 (default 3); categories contracts,
   locker room, media, on-field (v1), staff, off-field, league (later). Supplemental draft entrants come from story
-  events (03 R6). Event settings lock at save start like every setting, with a player override behind a prompt
+  events (03 R6). Event settings lock at save start like every setting; changing them means Commissioner mode
   (§15).
 - **Discipline (05 L8, S5):** code of conduct; league suspensions (conduct, substances), rare minor arrests (can be
   off); flagrant-foul fines.
@@ -434,8 +434,8 @@ last section.**_
 - **Shortlists, alerts, compare (09):** unlimited shortlists; notes follow the player; player alerts and "remind me in
   X days"; compare 2 at most.
 - **Settings and saves (09 7a–7c):** every setting locks at save start (except the business layer, switchable any
-  time); **the player can override any setting behind a confirm prompt** (Rob 2026-11-18). Commissioner mode unlocks
-  everything with a permanent badge. **No rewind, no ironman; autosave after every major event**; one save per franchise;
+  time). **The only way to change a locked setting is Commissioner mode**: a confirm prompt, then the save is a
+  Commissioner save with a permanent badge, no different from starting in Commissioner mode (Rob 2026-11-18). **No rewind, no ironman; autosave after every major event**; one save per franchise;
   versioned saves that never break. Presets Hands-on / Balanced / President for delegation.
 - **Speed (08 X7; 09):** a league season in about a minute; ~5 minutes of management a week when simming.
 - **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings and

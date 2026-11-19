@@ -864,11 +864,10 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
   style** (steady / calm / chaotic), **event pacing**, and the switch to turn off arrests.
 - **Everything on the League tab locks at setup** (Rob 2026-11-18, replacing the earlier staged rule lock): rules,
   difficulty, realism sliders and events are read-only once the save starts. Rules then change through
-  **competition committee votes** or the player's override. The one exception is the **business layer**, which stays
+  **competition committee votes** or Commissioner mode. The one exception is the **business layer**, which stays
   switchable because it's a delegation choice.
-- **Player override** (Rob 2026-11-18): any locked setting can be changed by the player behind a **confirm
-  prompt**.
-- **Commissioner override:** turning on **Commissioner mode** (Topic 8.15: the optional sandbox to edit players,
+- **Commissioner override** (Rob 2026-11-18: this is the only override; it is no different from starting the save
+  in Commissioner mode): turning on **Commissioner mode** (Topic 8.15: the optional sandbox to edit players,
   teams and rules, control several teams, force moves) unlocks the League tab. A prompt warns first that **the save
   gets a permanent Commissioner badge**.
 
