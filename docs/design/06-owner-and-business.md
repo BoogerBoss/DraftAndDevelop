@@ -42,7 +42,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--scope
 |---|---|---|
 | 13 | Fans | Keep: winning, stars, rivalries, your behaviour. **More factors in pass 2, e.g. marketing**, ticket prices |
 | 14 | Player popularity | Keep: marketability drives fans and merchandise |
-| 15 | Sponsors | **TBD later.** Obligations may cost something (e.g. practice time). **Sponsors can affect the fan base positively or negatively** (a popular local brand vs an unpopular one) **Stadium naming rights (agreed 2026-11-16, Topic 1 pass 2):** sponsor stadium names change when deals end; you (or business staff) can sell naming rights, even on a local-name stadium — revenue vs fan unhappiness |
+| 15 | Sponsors | **In (Rob 2026-11-18)**, to be designed with staff and marketing (00 design backlog #29). Obligations may cost something (e.g. practice time). **Sponsors can affect the fan base positively or negatively** (a popular local brand vs an unpopular one) **Stadium naming rights (agreed 2026-11-16, Topic 1 pass 2):** sponsor stadium names change when deals end; you (or business staff) can sell naming rights, even on a local-name stadium — revenue vs fan unhappiness |
 
 ### D. Stadium and relocation
 | # | Item | Decision |
@@ -64,7 +64,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#6-owner-and-business--scope
 | Budget below revenue split across areas | **Changed** — owner minimums per area, you allocate the rest (7) |
 | Budget, ticket prices, stadium, fans, revenue | **Keep, full detail** (9–10, 13, 16) |
 | Each finance line switchable off | **Keep** (11) |
-| Sponsors with obligations | **TBD later**, can move the fan base (15) |
+| Sponsors with obligations | **In**, design pending (15), can move the fan base |
 | Marketability / popularity | **Keep** (14) |
 | Caution: knobs that change nothing | **Keep as a rule** (18) |
 
@@ -91,7 +91,7 @@ Already answered: all USD (Topic 1 #13b — replaces #12's currency note); stadi
 
 | # | Item | Decision |
 |---|---|---|
-| O1 | Owner review | **End of season:** report card vs goals, owner's verdict (standing up / down), next season's goals (you can suggest emphasis), next year's budget from revenue + personality; **one pitch for extra money in a specific area** (rejected pitch costs a little standing). **Mid-season: if you greatly underperform, the owner calls an emergency meeting** — repeated or severe underperformance can **get you fired** |
+| O1 | Owner review | **End of season:** report card vs goals, owner's verdict (standing up / down), next season's goals (you can suggest emphasis), next year's budget from revenue + personality; **one pitch for extra money in a specific area** (rejected pitch costs a little standing). **Mid-season: when your standing drops to "low", the owner calls an emergency meeting** (Rob 2026-11-18, as U4) — repeated or severe underperformance can **get you fired** |
 | O2 | One-off owner conversations | Only at key moments (FA, trade deadline, a star's extension, a facility opportunity); **max 2 per season**; answer yes / no / yes-with-a-condition, and the condition becomes a goal; missing it costs standing |
 | O3 | Per-area limits | **The owner sets a minimum and a maximum per area**, plus build times and diminishing returns |
 | O4 | Budget areas | Football staff, scouting, medical and performance, facilities, travel and operations, marketing, business staff, player cash (signing bonuses). Owner personality sets the total and the limits, adjusted for market size |
@@ -106,11 +106,11 @@ Already answered: all USD (Topic 1 #13b — replaces #12's currency note); stadi
 |---|---|---|
 | U1 | Business staff ratings | **Use the existing 5 business ratings** (negotiation, cap management, trades, relationships, organisation) — no new rating group (staff total was 24; **33 since the coaching group sliders, Topic 2 P9**) |
 | U2 | Business roles | **Three roles:** **President of business operations / CFO** (organisation, negotiation, cap management for budgets) · **Marketing and sales director** (absorbs the partnerships director: brand, fans, tickets, suites, merchandise, sponsors, naming rights — relationships, negotiation, organisation) · **PR / communications director** (relationships, organisation). Each has **one strength and one drawback** (e.g. "Discount hunter": cheaper facility costs, weaker sales) that set them apart beyond ratings |
-| U3 | Owner personality | 5 scales, 1–20: patience · spending (frugal ↔ spender) · time horizon (win-now ↔ long-term) · involvement (hands-off ↔ meddling) · motive (pride ↔ profit). Generated per team, a little fogged at first |
+| U3 | Owner personality | 5 scales, stored 1–20, **shown as words** (Rob 2026-11-18): patience · spending (frugal ↔ spender) · time horizon (win-now ↔ long-term) · involvement (hands-off ↔ meddling) · motive (pride ↔ profit). Generated per team, a little fogged at first |
 | U4 | Owner standing | 5-step label (very low → very high) plus trend arrow. Emergency meeting at "low"; fired after a spell at "very low" or a severe miss. Patience and market size set how fast it moves |
 | U5 | **Facilities** | **Training facility** (development) · **medical centre** (recovery, injury prevention) · **film and analytics room** (game preparation, fog) · **weight room / performance centre** (physical growth, wear) · **stadium amenities** (revenue, family and corporate fans). Levels 1–5. **You can buy any level directly** (e.g. 1 → 5 at once), but **cost rises steeply with each level jumped**, so a big jump is a heavy financial burden you usually can't afford (it must fit the facilities budget or need a one-off owner talk, O2). Building takes time (~a season). **Facilities decline progressively over time no matter what you spend** — they age and need reinvestment to stay at their level |
 | U6 | Budget from revenue | Revenue minus the owner's share (profit-minded owners keep more) = total budget. League rule: player cash spending must meet the 90% cash floor (pro rules review), whatever the owner's personality |
-| U7 | Business layer setting (#11) | **Off:** fixed budget, no revenue screens. **Light:** business staff run the levers; you set priorities (e.g. "fill seats" vs "maximise profit"). **Full:** everything is yours. **Topic 9 7a (Rob 2026-11-18): renamed Off / Delegate / Full, switchable any time; Delegate runs through the normal delegation system (business jobs owned by the president of business operations / CFO)** |
+| U7 | Business layer setting (#11) | **Off:** fixed budget, no revenue screens. **Light:** business staff run the levers; you set priorities (e.g. "fill seats" vs "maximise profit"). **Full:** everything is yours. **Topic 9 7a (Rob 2026-11-18): renamed Off / Delegate / Full, switchable any time; Delegate runs through the normal delegation system (business jobs owned by the president of business operations / CFO)**. **When Off, the Business section still shows, with the parts that are off greyed out; owner and facilities stay usable** (Rob 2026-11-18) |
 | U8 | Rising cap | The cap grows with league-wide revenue (rules data) |
 | U9 | Parked | Team sale / owner change, stadium projects, relocation: later |
 | U10 | Numbers ⚙ | Ticket demand curve, budget sizes, revenue mix, facility costs and decline rate: tuned at build time |

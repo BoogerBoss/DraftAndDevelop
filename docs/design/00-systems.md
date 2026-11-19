@@ -62,37 +62,41 @@ last section.**_
   conference, top 2 seeds bye), 4 rounds, neutral-site **World Championship**. Tiebreakers: pro procedures, locked
   (01 T5).
 - **Season length (01 A3, A7; 09 7b):** chosen at setup by league preset. **Classic: 16 games + bye, 4 preseason.
-  Modern: 17 games + bye, 3 preseason.** Both to tune. ⚠ C2 (default preset, and whether this lives in the league or
-  rules preset). Preseason is a self-scouting tool before cuts. ⚠ C3 (played by default or usual involvement).
+  Modern: 17 games + bye, 3 preseason.** Both to tune. **Classic is the default**; season length lives in the league
+  preset, and league setup shows every preset rule for you to confirm or edit (pick Classic, then change one rule).
+  Preseason is a self-scouting tool before cuts; **a preseason week runs like an in-season game week** (Rob 2026-11-18).
 - **Teams (01 C11–C15):** hand-made fictional teams; default 32 = 25 US, 2 Canada, Mexico City, 4 Europe; 16 slots
   locked, others drawn from alternates pools (67 hand-made teams in all; alternates after v1). Each city has market
   size (L/M/S), climate, altitude, time zone, tax level. Real city names, no real team names or logos.
 - **Weather and travel (01 C13, C13a):** climate drives weather, which affects traction and ball handling (small home
   edge). Travel disadvantage in steps by trip length (transatlantic worst), mostly through fatigue (§9). No
-  back-to-back transatlantic trips. ⚠ C12 (how much travel detail is v1).
+  back-to-back transatlantic trips. **Every trip leaves the day before, except transatlantic games, where you pick the
+  flight day** (Rob 2026-11-18).
 - **Stadiums (01 C14):** name, capacity, roof, surface. Local names permanent; sponsor names change when deals end;
   naming rights can be sold. Stadium projects later.
 - **Set history (01 F23, B2):** the FLA, founded 1946; one shipped history 1946–2026 stored **per slot**, so a team in
-  a slot inherits its champions, records and legends. Expansion waves: 26 teams to 2013, 28 for 2014–19, 32 from 2020.
+  a slot inherits its champions, records and legends (⚠ C9: shown at setup or not). Expansion waves: 26 teams to 2013, 28 for 2014–19, 32 from 2020.
 - **Rules as data (01 E20, Rule settings):** every rule the sim uses is a setting; presets Classic pro (default) and
-  Modern pro, Custom; College later. Rules lock when the save starts; afterwards only committee votes (build later)
-  or Commissioner mode change them. ⚠ C7 (v1 has no committee). Rulebook detail: docs/rulebook.md.
+  Modern pro, Custom; College later. Rules lock when the save starts; afterwards committee votes (build later) or
+  the player's override (behind a confirm prompt, §15) change them. Committee specifics are in the design backlog (#18). Rulebook detail:
+  docs/rulebook.md.
 - **Currency:** USD only (01 C13b).
-- **Later:** expansion, relocation, league crises, committee votes, all-star game, alternate-city teams. ⚠ C8
-  (rebrand).
+- **Later:** expansion, relocation, league crises, committee votes, all-star game, alternate-city teams. Rebrand and
+  create-your-own-team are in the design backlog (#23).
 - v1: structure full, stage 4 (8-team subset) → 6; set history stage 5–6.
 
 ## 2. The calendar
 - **In season (09 Seg 2):** the standard week, Sunday game: Mon recovery/film + recap · Tue day off (locked) · Wed
   install + the week's padded slot + opponent scouting report + game plan · Thu shells · Fri walkthrough (red zone,
   two-minute) + doctor's recommendations + game designations · Sat walkthrough/travel (locked) · Sun game. Short-week
-  presets for Thursday, Monday night, Saturday, international and post-bye weeks. ⚠ C10 (injury report days).
+  presets for Thursday, Monday night, Saturday, international and post-bye weeks. **Injury report Wed (you), Thu and
+  Fri (delegated)** (09 Seg 2).
 - **Trade deadline:** default after week 8 (data, 01 B9).
-- **Offseason (09 Seg 4, default stops ✅):** season end + awards ✅ · owner season review ✅ · Black Monday (day after
-  the regular season) + staff hiring and firing ✅ · combine + tag window ✅ · re-signings, tags, tenders ✅ · free agency
-  (window → opening day → daily rounds → quiet weeks) ✅ · offseason programme, OTAs, minicamp ✅ · draft ✅ · UDFA ✅ ·
-  rookie minicamp · code of conduct ✅ · camp + preseason ✅ each game · cut-down to 53 ✅. Dates checked against pro
-  rules at build. ⚠ C1 (order differs in 01 B9 and 04 T4), ⚠ C5 (code of conduct timing).
+- **Offseason (09 Seg 4, default stops ✅; follows the real pro order, Rob 2026-11-18):** season end + awards ✅ ·
+  owner season review ✅ · Black Monday (day after the regular season) + staff hiring and firing ✅ · combine + tag
+  window ✅ · re-signings, tags, tenders ✅ · free agency (window → opening day → daily rounds → quiet weeks) ✅ ·
+  offseason programme opens ✅ · draft ✅ · UDFA ✅ · rookie minicamp · OTAs and mandatory minicamp ✅ · camp opens with
+  the code of conduct ✅ · preseason ✅ each game · cut-down to 53 ✅. Dates checked against pro rules at build.
 - **Start point (09 7b):** after the championship game (full offseason) or start of preseason.
 
 ## 3. Players: ratings
@@ -113,13 +117,14 @@ last section.**_
 ## 4. Players: positions, roles, proficiency
 - **Groups, roles, archetypes (02 2a):** players listed by group; each role has its own overall (role grade). Archetype
   = a two-word, derived "how he plays" label, display only, fogged.
-- **Proficiency (02 2a, Rob 2026-11-18):** 1–100 per position. ⚠ C25 (per position or per role). Out of position,
+- **Proficiency (02 2a, Rob 2026-11-18):** 1–100 per position (per position or per role is still to decide: design backlog #26). Out of position,
   **skill ratings (technique, footwork, assignment and pre-snap knowledge) scale linearly with proficiency; physicals
   don't** ("speed is speed"). Raised by practice reps, game snaps and the learning rating; unused positions fall only to
   a similarity floor (a LG is always ≥ 90 at RG, ≥ 70 at C). Retraining speed comes from the position coach's Technical,
   sliced by the new position's group (04 A4).
 - **Scheme proficiency (04 A2):** every player and coach has 1–20 in every scheme, shown as a word: Unfamiliar 1–4 ·
-  Learning 5–8 · Competent 9–12 · Proficient 13–16 · Expert 17–20. ⚠ C16. Grows with time in the system, coaching and
+  Learning 5–8 · Competent 9–12 · Proficient 13–16 · Expert 17–20. **Your own staff show the number; other teams' and
+  free-agent coaches show the word** (Rob 2026-11-18; one wording standard: design backlog #24). Grows with time in the system, coaching and
   learning. **Players gain and lose about 1.5× faster than coaches.** Loss: grace year, then about −1 a season while
   above 12 and −0.5 below, floor about half of peak, related schemes fade slower, 8+ years halves the fade, relearning
   about 2× normal speed. **A player can't grow past the higher of his head coach's and that side's coordinator's
@@ -134,7 +139,8 @@ last section.**_
 - **Ages (02 2b):** a peak age and a peak end for each of physical, technical and mental (typical: physical ~24–26 /
   ~29; technical ~27–29 / ~31–32; mental ~30+ / ~34+), from position defaults, per-player variation and the
   development archetype. Plus **one cliff age per player** (group default ± 1–2, brought forward by serious injury,
-  hidden): peak end → cliff about −2 to −3 overall a year; from the cliff −5 to −7 a year, physicals hardest. ⚠ C29.
+  hidden): peak end → cliff about −2 to −3 overall a year; from the cliff −5 to −7 a year, physicals hardest. (Ages and trend labels get reviewed in the progression rework,
+  design backlog #1–2.)
 - **Development archetypes (02 2b, hidden):** decide where growth goes (e.g. Prime athlete 40/30/30, Cerebral 10/40/50,
   Technician 10/60/30, Burner, Ageless athlete, Late strength, Physical only, Balanced).
 - **Soft ceiling (02 2b, Rob 2026-11-17):** natural growth stops at potential. **Invested growth** (individual focus,
@@ -146,7 +152,7 @@ last section.**_
 - **Injuries (02 2b):** a serious injury can permanently cost the ratings it touches (a knee → speed, acceleration,
   change of direction), less for good healers; physios reduce the loss.
 - **Early-decline guardrail (02 2b):** decline before peak end is tiny unless injured or out a season.
-- **Trend shown (02 D1):** Rising fast · Rising · Steady · Stalled · Declining (fogged). ⚠ C29 ("Falling fast").
+- **Trend shown (02 D1):** Rising fast · Rising · Steady · Stalled · Declining (fogged). Labels reviewed in the progression rework (design backlog #1–2).
 - **Retirement (02 #13, D5):** age, decline, injuries, contract, titles, personality, playing time; some announce a
   season ahead; un-retiring is rare. Retired players can become staff (02 #23).
 - v1: full, stage 5; all ages to tune with multi-season soak tests.
@@ -161,10 +167,10 @@ last section.**_
 - **Preferences (05 L1, S1, S2):** every player has the full list, importance 1–20 (some with a direction): winning,
   playing time / role, money, contract length, hometown, loyalty, climate, market, scheme fit, home country, taxes,
   coaching style, playing with friends. Most low, **2–4 that matter a lot**; shift slowly with age; fogged.
-  ⚠ C18 (shown as 16/20 or words). Coaches have their own list (winning, money, job security, control, scheme freedom,
+  **Shown as words** (09 numbers-vs-words rule). Coaches have their own list (winning, money, job security, control, scheme freedom,
   market, climate, hometown).
 - **Prospects (02 2b, 03 R14):** hidden prospect type is the generation recipe (Blue chip, Raw athlete, Small-school
-  gem, Pro-ready, Late bloomer…), seen as a visible profile; exact type only in hindsight. ⚠ C28. Classes generated two
+  gem, Pro-ready, Late bloomer…), seen as a visible profile; exact type only in hindsight (whether the type is stored: design backlog #2). Classes generated two
   years ahead; juniors may return to school. **Class strength swings** per position group (sometimes weak or deep,
   rarely elite or barren); AI boards and trade values react to scarcity.
 - **Names and colleges (02 N1–N8):** fictional, real-name checked; ~130 top schools + ~80 small; college prestige sets
@@ -177,9 +183,10 @@ last section.**_
     preparation · play-calling · game management · influence (motivation, discipline, man management, culture).
   - Medical (4): diagnosis · treatment · prevention · conditioning.
   - Business (5): negotiation · cap management · trades · relationships · organisation (also workload capacity).
-  - **Group sliders (9):** QB, RB, WR, TE, OL, DL, Edge, LB, DB. ⚠ C26 (Edge and FB coaching).
-  - Plus: 9 personality traits, preferences, potential and ages, 1–2 coach traits, and a hidden **learning** rating
-    (02 #21). ⚠ C27 (is learning a 34th rating).
+  - **Group sliders (9):** QB, RB, WR, TE, OL, DL, Edge, LB, DB. **FB falls under RB; the DL coach covers Edge, with
+    separate DL and Edge duties** (Rob 2026-11-18).
+  - Plus: 9 personality traits, preferences, potential and ages, 1–2 coach traits, and **learning, a hidden trait**
+    outside the 33 (02 #21; Rob 2026-11-18). Aligning player and coach traits: design backlog #27.
 - **Group sliders (02 P9; 04 A4):** only pull teaching down for that group:
   **effective = teaching × (1 − (20 − group) ÷ 30)**. E.g. Technical 15: OL 20 → 15, TE 15 → 12.5, QB 5 → 7.5.
   They drive player growth (T/M/P), scheme learning speed (Mental), retraining speed (Technical), slightly slower
@@ -195,7 +202,8 @@ last section.**_
 - **Coach traits (04 T1):** 1–2 each: QB whisperer, Technician, Teacher, Motivator, Taskmaster, Player's coach, Scheme
   guru, Evaluator, Aggressive, Conservative, Innovator, Recruiter.
 - **Schemes (04 A2):** every coach prefers an offensive and a defensive scheme (hidden until scouted). **Only the
-  play-callers' schemes run.** ⚠ C23.
+  play-callers' schemes run.** The coach page shows both preferred schemes and includes Organisation and
+  Conditioning (Rob 2026-11-18).
 - **Duties and workload (04 A4, all to tune):** capacity about 10, ±2 from Organisation.
 
   | Duty | Load | Shared? |
@@ -224,7 +232,9 @@ last section.**_
   3 college + 3 pro scouts (to tune); head coach, OC, DC, ST coordinator, position coaches, QC coaches; team doctor,
   head athletic trainer, physios, S&C coach; director of team operations; business staff (§15).
 - **Market (02 #23, 2c; 09 Seg 4):** a living coaching carousel (Black Monday, two-phase interviews, interview panel,
-  AI competing day by day). Promotions can't be blocked; in-season interview requests denied. ⚠ C31 (lateral moves).
+  AI competing day by day). Promotions can't be blocked; in-season interview requests denied.
+  **Other teams' coaches under contract: no contact until the regular season ends, then talks with permission; trades for them only outside the season. Out-of-contract coaches:
+  any time. Your own staff can be promoted any time into an open role, or one whose holder you fire** (Rob 2026-11-18).
   Developing a coach or exec who becomes a head coach or GM elsewhere earns two 3rd-round picks (03 B7).
 - **Coach relationships (09 5h):** every coach has people he likes (his tree, former colleagues) and people he won't
   work with; after a hire he recommends his people. Liked hires help harmony and share philosophy; disliked ones cause
@@ -242,13 +252,14 @@ last section.**_
   scout notes, which can be wrong. Personality from scouting and interviews.
 - **Seasonal bands (04 #11, P6):** every player reopens each year with a band (hides regression), narrowing through
   the season with practice, games and better coaches. Example widths rookies ±10, 2–4 years ±6, 5+ years ±4 (to tune).
-  ⚠ C21 (when, or whether, a veteran is "exact").
+  Exact ratings still exist; when a rating becomes exact is to tune (design backlog #25).
 - **Display (09 6g):** the value plain, with a **4-block confidence meter** (? then 1–4); the range and "what would
-  raise it" in the Why? panel. ⚠ C19.
+  raise it" in the Why? panel. Tables show the same plain value and meter (Rob 2026-11-18).
 - **Scouts (02 2a, P6):** five judging ratings; 1–2 small hidden biases each (≤ half a letter or half a round), exposed
-  by hindsight reports; position expertise; one pool hired into college or pro roles; no regions. ⚠ C33.
+  by hindsight reports; position expertise; one pool hired into college or pro roles; no regions. Scout coverage comes from **Organisation** (Rob 2026-11-18).
 - **Boards (03 R3):** a consensus board and your director's board (with your pins); each scout's board one click away.
-  ⚠ C32. **Practice reports** for your own players (02 F12). ⚠ C30.
+  The consensus is the **public media / league consensus**, shown beside your director's board (Rob 2026-11-18).
+  **Practice reports** for your own players (02 F12); making their accuracy a duty: design backlog #28.
 - **Pro report (03 #37, Rob 2026-11-18):** the director of player personnel's report replaces a trade hub:
   availability, shopping, rumours, targets, cap-trouble hints; quality from his ratings and biases.
 - **Budget (03 R8):** split pro / college; international inside college (costlier, slower).
@@ -263,28 +274,29 @@ last section.**_
   accuracy. Playing hurt: medical recommends, you decide, personality affects willingness. In game: minor injuries can
   return at higher risk; major can't.
 - **Injury report (04 P3):** published league-wide; fines if caught misleading; AI teams bend theirs; players react by
-  personality. ⚠ C10 (one a week or three).
+  personality. Wednesday (you), Thursday and Friday (delegated).
 - **Fatigue (04 #18):** in-game fatigue (sim) · season wear from hits · career health pool (later). Rotation setting
   per group ("keep fresh" / "grind it out").
 - **Rust (04 T2):** builds without game snaps or shells / full-pads practice, or after injury; a small temporary drop
   in technical and mental ratings by level; worn off by snaps, shells and full pads. Makes rest-only weeks a trade-off.
 - **Travel (04 P5; 09 Seg 2):** travel tier → fatigue at kickoff, a small dip, a little wear; east-bound harder; a player's
   hidden **adaptability** softens it (Rob 2026-11-18);
-  director of team operations reduces it. ⚠ C12.
+  director of team operations reduces it. Every trip leaves the day before; you pick only the transatlantic flight day.
 
 ## 10. Practice and the offseason programme
 - **Practice (04 P1, P1b; 09 Seg 2):** each day has 3 slots. Day types: day off · recovery / treatment · walkthrough
   (install, mental) · film / meetings (mental, fog) · shells (technique, moderate fatigue) · **full pads (the most
   effective practice for every rating, most of all contact skills; highest fatigue and injury cost)** · conditioning.
-  ⚠ C11. Intensity Light / Normal / High; focus opponent prep, development, situational, a position group, weather.
-  Scheduling beyond the defaults costs fatigue and morale. ⚠ C13 (who runs practice).
+  The day-type and slot spec is design backlog #22. Intensity Light / Normal / High; focus opponent prep, development, situational, a position group, weather.
+  Scheduling beyond the defaults costs fatigue and morale. Practice is run by whoever holds the **running offence /
+  defence practice** duty (§7).
 - **Limits (09 Seg 2; 04 T3):** **14 padded practices a season (11 in the first 11 weeks, 3 in the last 6), at most one
   a week (two in one week once in the first 11)**; ≤ 3 h on the field a day; one padded practice a day in camp; no live
   contact in voluntary work; a full day off each week (default Tuesday, locked); the day before a game is locked. The
   planner won't confirm an illegal week.
 - **Individual work (04 #7; 09 Seg 2, 6a):** per-player focus on a rating group or a new position, quality from the
   position coach and coordinator; extra training in the third slot if the player is willing (no fatigue, slight injury
-  risk). ⚠ C14 (one system or two).
+  risk). **One system** (Rob 2026-11-18).
 - **Offseason programme (04 P2, T4):** focus (strength, speed, technique, film, weight targets, rehab), at the facility
   or on his own; adherence from work ethic, professionalism, coachability; quality from the S&C coach, position coach
   and facilities. Phases: S&C only → individual drills → OTAs and minicamps.
@@ -301,7 +313,8 @@ last section.**_
 - **Tendencies (04 P7):** opponents read what you actually do; repeat a plan or call one play ~80 % of the time and
   you get read. The Innovator trait slows it.
 - **Involvement (07 7.1–7.3):** per game: Play · Coach · Call and result · Sim; jump in or out at any snap; simming is
-  never a penalty (plays like an average player). ⚠ C15 (who calls in sims).
+  never a penalty (plays like an average player). Whoever holds the **play-calling** duty (§7) calls plays in simmed
+  games.
 - **Game-day decisions (07 V1; 09 Seg 3):** game-day roster (53 + up to 2 practice-squad call-ups; 48 active, 47
   unless 8 OL, + emergency third QB); coin toss, timeouts, challenges, 4th downs, 2-point tries — yours or the head
   coach's (game management rating, Aggressive / Conservative). Halftime adjustments. Monday recap after.
@@ -309,12 +322,15 @@ last section.**_
   −2…+2 weighted by difficulty and importance; play grade = sum, no cap; game grade 0–100; season grade = snap-weighted.
   Feeds fog, development, pay demands, morale, awards. Fogged for other teams.
 - **Difficulty (07 V4; 08 I3):** on-field = smarter opponent AI, never your controls or ratings; management Easy /
-  Normal / Hard / Brutal / Custom (AI GM skill, fog, owner patience, negotiation). ⚠ C4.
+  Normal / Hard / Brutal / Custom (AI GM skill, fog, owner patience, negotiation). **Per-skill gameplay sliders (you
+  and CPU) apply only to snaps played at the Play level**; coach, call-and-result and simmed snaps ignore them, and
+  grades, development and value use the unadjusted result (Rob 2026-11-18). Weather toggle: nice-to-have. A randomness
+  slider is dropped for now (design backlog #31).
 
 ## 12. Locker room and story
 - **Mood (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
   you've treated him, location), shaped by personality and preferences; each reason fades (benching ~4 weeks, a broken
-  promise a season). ⚠ C17 (reasons shown as +/− or numbers).
+  promise a season). Reasons show as **+ or −, never a number** (05; Rob 2026-11-18).
 - **Morale on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
   ~−5, occasional loafing · Checked out −10 or worse, loafing, freelancing, ignoring calls. Professionalism limits it.
   Film and practice reports spot loafing (clears mood fog).
@@ -327,15 +343,16 @@ last section.**_
 - **Coach influence (05 L5):** one rating: enforces conduct, cuts loafing and penalties, softens bad news, scales
   reactions; head coach counts most.
 - **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, exit interviews; appear only when something
-  changed. ⚠ C24.
+  changed, except **camp opening and exit interviews, which happen every year** (Rob 2026-11-18).
 - **Storyteller / Events (05 L7–L7c; 09 7a):** builds events from real state (players near their **boiling point**,
   contract years, poachable coordinators, rivals); 8–12 marquee people; pacing 1–5 (default 3); categories contracts,
   locker room, media, on-field (v1), staff, off-field, league (later). Supplemental draft entrants come from story
-  events (03 R6). ⚠ C6 (locked or not).
+  events (03 R6). Event settings lock at save start like every setting, with a player override behind a prompt
+  (§15).
 - **Discipline (05 L8, S5):** code of conduct; league suspensions (conduct, substances), rare minor arrests (can be
   off); flagrant-foul fines.
 - **Media and approval (05 S6, S7):** press conferences at big moments only (tone answers move media, moods, opponent
-  motivation). Approval groups owner, staff, players, fans, media: 5-step label + trend arrow. ⚠ C20.
+  motivation). Approval groups owner, staff, players, fans, media: 5-step label + trend arrow, **never a number**.
 - **Team identity (05 S8):** never declared; earned from what you do (Built through the draft, Big spenders, QB
   factory, Cutthroat…), with strength; affects free agents, fans and media.
 - v1: stage 6 (sim hooks from stage 3).
@@ -351,7 +368,7 @@ last section.**_
 - **Draft (03 #19–20, R6, R9, R10, B7):** 7 rounds, live draft room with pick trades; **conditional picks** (any
   condition, checked at season end); **comp picks** from net free-agent losses (rounds 3–7, max 4 a team, tradable);
   staff-hire picks; **supplemental draft** for prospects knocked out of the main draft by story events (about 0–2 a
-  year; bid a round, forfeit it next year) ⚠ C34; UDFA scramble after the last pick.
+  year; bid a round, forfeit it next year), **in** (Rob 2026-11-18); UDFA scramble after the last pick.
 - **Contracts and cap (03 #22, B1–B10, R11–R13):** two cap models (full pro-style / simple). Cap ~$325M in 2027
   (placeholder), rising with revenue; floor 90 % cash per team over blocks + 95 % league-wide; full rollover; top-51
   offseason rule. Minimum salaries by credited seasons; signing bonus prorated over max 5 years; rookie deals slotted
@@ -376,22 +393,23 @@ last section.**_
   Goals tiered primary / secondary / stretch each season, plus a multi-year vision (06 #2); **standing** as a 5-step
   label + arrow; fired after a spell at "very low" or a severe miss. End-of-season
   review (report card, verdict, next goals, budget, one pitch for extra money). Max 2 one-off conversations a season.
-  ⚠ C37 (emergency meeting trigger), ⚠ C22.
+  An emergency meeting comes at **low** standing. Owner personality is stored 1–20 and **shown as words**.
 - **Your career (02 #25):** reputation; a warning before firing; being fired continues the save; rival approaches;
   interest elsewhere hurts your standing. How the job market works after a firing is not designed yet.
 - **Budget (06 O3, O4, U6):** revenue minus the owner's share = budget; owner sets a minimum and maximum per area
   (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash). League 90 % cash
   floor applies whatever the owner.
 - **Revenue (06 O5):** tickets (demand model incl. atmosphere), suites, concessions, merchandise (stars sell), shared
-  TV deal, playoffs. Every lever has a real trade-off. ⚠ C36 (sponsors).
+  TV deal, playoffs. Every lever has a real trade-off. **Sponsors are in**, to be designed with staff and
+  marketing (design backlog #29).
 - **Fans (06 O7):** 7 types (Hardcore, Core, Family, Fair-weather, Corporate, Casual, International); mix from market
   and history, shifted by your choices; fan confidence; home atmosphere from hardcore and core fans → home-field edge.
 - **Facilities (06 U5):** training (development) · medical centre (recovery, prevention) · film and analytics (game
   prep, fog) · weight room (physical growth, wear) · stadium amenities (revenue). Levels 1–5, any level bought directly
   at steep cost, about a season to build, decline without reinvestment.
 - **Taxes (06 O9):** each city none / low / medium / high; a player and coach preference.
-- **Business layer (06 U7; 09 7a):** **Off / Delegate / Full, switchable any time.** ⚠ C35 (owner and facilities when
-  Off).
+- **Business layer (06 U7; 09 7a):** **Off / Delegate / Full, switchable any time.** The Business section always shows; when
+  Off, the parts that are off are greyed out (owner and facilities stay usable) (Rob 2026-11-18).
 - **Business staff (06 U1, U2):** President of business operations / CFO, marketing and sales director, PR director;
   the 5 business ratings; one strength and one drawback each.
 - v1: stage 6; team sale, stadium projects, relocation later.
@@ -406,16 +424,18 @@ last section.**_
   is sensible.
 - **Why? and numbers (09 6e, 6g):** every explained number opens a Why? panel (definition, number and confidence,
   source, contributions, changes, history, suggestion). **Numbers for skill and quality scales; words for states,
-  personality and categories.** Your own staff show numbers; others' show words until scouted.
+  personality and categories.** Your own staff show numbers; other clubs' staff, free-agent coaches and candidates show words (Rob 2026-11-18).
 - **Sim controls (09 Seg 1):** Continue (stops on urgent decisions; setting), next-stop box, sim to a date or
   Fast-forward, Stop. **Hard stops** at the draft, FA opening, trade deadline day, UDFA scramble, cut-down, Black
-  Monday, playoffs. **Default week stops: Monday recap and game day.** ⚠ C38.
+  Monday, playoffs. **Default week stops: Monday recap and game day.** These replace 01 B10 / 08 8.11's "sim to next
+  decision, week, phase".
 - **Live events (09 Layout):** Continue moves one step: half a day (FA window) · 1 hour (FA opening day, deadline day) ·
   1 day (daily rounds, carousel, combine) · 1 round (UDFA) · 1 pick (draft).
 - **Shortlists, alerts, compare (09):** unlimited shortlists; notes follow the player; player alerts and "remind me in
   X days"; compare 2 at most.
-- **Settings and saves (09 7a–7c):** League tab locks at setup (except the business layer); Commissioner mode unlocks it
-  with a permanent badge. **No rewind, no ironman; autosave after every major event**; one save per franchise;
+- **Settings and saves (09 7a–7c):** every setting locks at save start (except the business layer, switchable any
+  time); **the player can override any setting behind a confirm prompt** (Rob 2026-11-18). Commissioner mode unlocks
+  everything with a permanent badge. **No rewind, no ironman; autosave after every major event**; one save per franchise;
   versioned saves that never break. Presets Hands-on / Balanced / President for delegation.
 - **Speed (08 X7; 09):** a league season in about a minute; ~5 minutes of management a week when simming.
 - **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings and
@@ -435,78 +455,96 @@ last section.**_
 
 ---
 
+## Design backlog (Rob, 2026-11-18)
+Systems still to design, from the FM26 and genre reviews (docs/research/fm26-systems-review.md,
+genre-systems-review.md) and Rob's picks. Grouped where items should be designed together; not yet in priority order.
+When one is designed it moves into the sections above and leaves this list.
+
+**Players**
+1. **Progression rework** (with 2). 02 2b (D1–D5, soft ceiling) and data/players/development.json give yearly growth
+   from potential, ages, practice and playing time, but not a clear, readable answer to "what takes a player from 80 to
+   81": what earns each point, when it lands (week by week or offseason), step size, randomness, and how the player sees it.
+2. **Draft class and prospect rework** (with 1). Class generation and tiers (class_tiers.cpp), prospect types (was C28),
+   how prospects develop into pros. Items 1–2 also cover **aging and the trend labels** (was C29).
+3. **Scheme knowledge for players.** 04 A2 gives each player a proficiency in every scheme (grown by time in the
+   system, coaching and learning; fades without use; team proficiency is snap-weighted). Design it fully: what knowing a
+   scheme does on the field, how fast it grows, carry-over between related schemes, new signings, and how it is shown
+   (was C16).
+4. **Tendencies that coaching can shift.**
+
+**Locker room** (design 5 and 6 together)
+5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
+   memories brought up later, practice fights. (Keep "events change mood, never personality".)
+6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
+   uniting behind a demand, holdout → public trade demand, letting an agent seek a trade.
+7. **Promises with conditions:** measurable targets with tracked progress (e.g. "start if your grade is 70+ over 4
+   games").
+8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
+
+**Roster and market** (design 9 and 10 together)
+9. **AI valuation rules:** value from the AI's own scouted view, never the displayed overall; no buying a star with
+   quantity; pick value from the team's strength after the trade; conditional picks priced at their real chance;
+   market-clearing free-agent asks; negotiation patience and walk-away.
+10. **League moves and news:** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the
+    transaction log becomes news with the AI GM's real "why". The storyteller keeps stories and decision cards.
+11. **Succession planner:** a 3-season future depth chart with contract ends, cliff ages and rookie-deal dates.
+12. **Saved depth charts** and a rule that the AI keeps your manual changes.
+
+**Staff and front office**
+13. **Staff loop:** staff mood with visible effects, clinics, raise or resign pressure, how coach salaries are set,
+    coach inflow in long saves.
+14. **Analytics department:** analytics staff, in-game advice, win probability, an advanced-stats catalogue.
+15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
+    optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
+16. **Your career after a firing:** job offers, interviews, a résumé (02 #25).
+
+**League over time** (design 17 and 18 together)
+17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
+    of different sizes at irregular intervals (extends 06 U8, 03 B1). No CBA or lockout.
+18. **Changes between seasons:** specifics for committee votes and rule changes (01 #21, was C7), schedule changes
+    (extra game, international games), scheme trends, coaching-carousel trends.
+
+**Practice**
+19. **Joint practices** in camp.
+
+**Testing**
+20. **Enhanced soak test:** add to the existing 20-season soak (mgmt soak.cpp): elite players per position, injury
+    mix, coach pool size and quality, champion variety and dynasty length, long-run AI cap health; work through the
+    current "watch" items.
+21. **Draft soak:** class quality spread, position depth by year, hit and bust rates by round, how drafted players
+    develop over a career.
+
+**From the conflicts review (Rob, 2026-11-18)**
+22. **Practice types and the weekly schedule:** one spec for the day types and slots (was C11; 04 P1, 09 Seg 2).
+23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
+    set history) and later expansion / relocation (§1).
+24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
+    ladders everywhere (e.g. scheme proficiency is "Unfamiliar → Expert" in 04 and "Novice → Expert" in 09).
+25. **When a rating becomes exact** (was C21): exact still exists; the timing is open for tuning.
+26. **Proficiency per position or per role** (was C25): to decide.
+27. **Align personality traits and hidden traits** for players and coaches (was C27): learning is a hidden trait; one
+    consistent list of what is personality and what is hidden, on both sides.
+28. **Practice-report accuracy as a duty** (was C30): not a duty yet; decide its load, who can hold it, and how the
+    Scouting rating and group slider feed it.
+29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
+30. **Why? scope:** is the Why? panel worth what it shows? Check whether it shows too much (exposes the model, invites
+    min-maxing) or does more harm than good, and set what it may and may not show.
+31. **Randomness, revisit** (was C4): 09's realism slider is undefined. Decide whether a play-outcome luck setting is
+    wanted at all (it would sit in the one engine, so it affects played and simmed games alike); development luck stays
+    with item 1.
+
+**Long-term nice to have:** fantasy-draft league start.
+**Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
+sale tag cover it); CBA and lockouts.
+
+---
+
 ## Conflicts to settle (found 2026-11-18)
-Each needs Rob's call; until then neither version is "current".
+Each needs Rob's call; until then neither version is "current". C1–C38 were settled on 2026-11-18 and folded into the
+sections above, except:
 
-**Calendar and settings**
-- **C1 Offseason order.** 01 B9: staff hiring → re-signing and tags → combine → FA → draft. 09 Seg 4: combine (+ tag
-  window) → re-signings → FA → offseason programme and OTAs → draft → UDFA → rookie minicamp → code of conduct → camp.
-  04 T4 puts rookie minicamp with OTAs.
-- **C2 Default league preset.** Classic (16 + 4) or Modern (17 + 3)? And do season length and preseason count live in
-  the league preset (09 7b) or the rules data (01)?
-- **C3 Preseason games.** 01 A7: played by default. 09: your usual involvement level.
-- **C4 Sliders.** 01 has per-skill gameplay sliders for user and CPU and a weather toggle; 07 V4, 08 X2 and 09 7a have
-  neither (09 adds randomness).
-- **C5 Code of conduct.** 09 Seg 2: at the start of the year. 09 Seg 4: at the start of camp.
-- **C6 Events settings.** 05: frequency and the arrests switch are settings; 09 7a locks them at save start.
-- **C7 Rules after start in v1.** Committee votes are "later", so in v1 only Commissioner mode can change rules.
-  Confirm.
-- **C8 Rebrand.** 01 D18: keep, any offseason. 01 v1 table: later.
 - **C9 Setup.** 01 #25 exposes the set history at setup; 09 7b has no history step and says "generated team list"
-  though teams are hand-made.
-
-**Health, practice and game week**
-- **C10 Injury report.** 04 P3: one a week, Wednesday (replacing Wed / Thu / Fri). 09 Seg 2: Wed (you), Thu and Fri
-  (delegated).
-- **C11 Practice types.** 04 P1 has Conditioning; 09's slot list drops it and uses "Light" and "Travel" as slots.
-- **C12 Travel.** 04 v1: leaving early and time zones are later. 09 Seg 2: east-bound teams may leave a day early, and
-  you pick transatlantic flight days.
-- **C13 Who runs practice.** 04 #9: the head coach by default. 04 A4: the "running practice" duty, any coach.
-- **C14 Individual training vs extra training.** One system or two?
-- **C15 Play-caller in simmed games.** 04 #4: coordinators. 04 A2 / A4: whoever holds the play-calling duty (can be the
-  head coach).
-
-**Display: numbers or words**
-- **C16 Scheme proficiency.** 04 A2: Unfamiliar · Learning · Competent · Proficient · Expert. 09 6g: Novice → Expert,
-  words only; 04 A2's note says your own staff show numbers.
-- **C17 Mood reasons.** 05: + or − only, never a number. 09 6e Why?: "playing time −8, contract +5".
-- **C18 Preferences.** 05 L1: "warm, 16/20". 09 6g: words.
-- **C19 Fogged values in tables.** 09 6d: bands, sorted by the middle. 09 6g: plain value + meter, range only in Why?.
-- **C20 Owner standing.** 05 S7: never a number. 09 6e lists it among Why? numbers.
-- **C21 Exact ratings.** 04 #11: a veteran may be exact by week 4. 04 P6: 5+ years and half a season. Does "exact"
-  still exist under the meter?
-- **C22 Owner personality.** 06 U3: 1–20 scales. 09 6g: shown as words. (Stored 1–20, shown as words?)
-
-**People**
-- **C23 Coach page.** 04 A2: an offensive and a defensive preferred scheme. 09 6b header: one "preferred scheme". 09 6b
-  rating groups also leave out Organisation and Conditioning.
-- **C24 Meetings.** 09 6g: only when something changed. Do camp opening and exit interviews still happen every year?
-- **C25 Proficiency.** Per position (02 2a, 03 code) or per role (02 2a roles)?
-- **C26 Edge and FB coaching.** 02 2c: the DL coach covers Edge, 8 position coaches. 04 A4 / 02 P9: an Edge duty and
-  slider. FB has a group but no slider or duty (RB?).
-- **C27 Staff learning.** A hidden extra like players, outside the 33? (02 #21 just added it.)
-- **C28 Prospect type stored?** 02 2a: no. 02 2b / P8: hindsight reveal and personality nudge imply yes.
-- **C29 Ages and trend labels.** "6 ages" plus the cliff age makes 7; "Falling fast" isn't in the 5 trend labels.
-- **C30 Practice-report accuracy.** Coaches' Scouting ratings (02 P9), the coordinator and position coach (02 F12), or
-  the group slider narrowing (04 A4)? Probably all three, order unstated.
-- **C31 Lateral coach moves.** 02 E2: need permission. 02 2c: blocked under contract, but a trade can be offered. Coach
-  trades are "later".
-
-**Roster and scouting**
-- **C32 Consensus board.** 02 F11 / 2c: the director of player personnel's consensus. 03 R3: the public media / league
-  consensus, beside your director's board.
-- **C33 Scout coverage.** 02 2a: a "coverage speed" skill. 02 P9b: coverage is Organisation.
-- **C34 Supplemental draft timing.** 03 principles: in. 03 v1 table: later (stage 6+).
-
-**Business**
-- **C35 Business Off.** The Business section (Owner, Facilities) is hidden when Off, but owner reviews and facilities
-  still matter. Where do they live?
-- **C36 Sponsors.** 06 #15: TBD later. 06 O5 / O8 define them, 08 I2 gives them a delegate; 06 v1: later.
-- **C37 Emergency meeting.** 06 O1: when you greatly underperform. 06 U4: at "low" standing.
-
-**Interface**
-- **C38 Sim controls.** 01 B10 / 08 8.11 "sim to next decision, week, to phase" vs 09 Continue / Fast-forward / hard
-  stops. 09 looks like the replacement but never says so.
+  though teams are hand-made. **Rob: depends on how long generating the history takes; measure it, then decide.**
 
 ## Stale text to tidy (no decision needed)
 These are already settled by a later, dated decision; the old text just needs updating in its topic doc.

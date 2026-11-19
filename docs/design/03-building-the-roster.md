@@ -170,7 +170,7 @@ less than boundary ones — see `handoffs/topics-1-2-review-decisions.md`). Labe
 | Tags (always public) | Full, AI teams react | — | 6 |
 | Draft (7 rounds, two boards, UDFA, juniors returning) | Full | — | 5 |
 | Draft-day trades, conditional and comp picks | Full | — | 6 |
-| Supplemental draft | — | Later (conditional, rare) | 6+ |
+| Supplemental draft | **In** (Rob 2026-11-18; entrants from story events, R6) | — | 5–6 |
 | Contracts | Stage 5: simple cap model + basic incentives; stage 6: full pro model (proration, dead money, June 1, restructures, rookie scale and option, tags, RFA / ERFA, top-51, cash floor) | — | 5 → 6 |
 | Negotiation, behavioural reputation, holdouts | Full | Agents as people | 6 |
 | Free agency in days, verbal agreements | Full | Visits | 6 |
@@ -193,7 +193,7 @@ positional fit → **position proficiency per role** (improves with practice), i
 | R13 | Holdouts vs hold-ins | **Either, depending on the player's situation and personality** (stays away with fines and missed practice, or shows up and won't practise) |
 | R14 | Draft class lead time | Classes generated **2 years ahead**. **Juniors appear in the current year's class**, and **some decide to go back to school** (you may have scouted a player who then withdraws) |
 | R15 | Waivers after the deadline | **Match pro rules** (e.g. vested veterans exempt) |
-| R3 | Draft boards | **Two boards:** the **consensus board** = the public standing of all draft prospects (media / league consensus), and **your director's board** (his version, with your pins). Each scout's own board one click away. AI teams have their own boards under their own fog. Live on draft day; GM suggests trade up / down |
+| R3 | Draft boards | **Two boards:** the **consensus board** = the public standing of all draft prospects (media / league consensus), shown **beside** **your director's board** (Rob 2026-11-18) (his version, with your pins). Each scout's own board one click away. AI teams have their own boards under their own fog. Live on draft day; GM suggests trade up / down |
 | R4 | Behavioural reputation | Tracked patterns (trading veterans at 30, letting stars walk, paying your own early, honouring promises, cutting injured players, churn, hard-ball, repeated tags, tampering caught, playing rookies) → agents' demands, FA interest, AI GM caution, media stories. Shown as front-office reputation tags |
 | R5 | Staged FA | FA runs in days; players review offers daily; you improve offers; fogged "teams he's considering" list; verbal agreement before signing (can fall through); visits later |
 | R6 | Supplemental draft | Late-eligible players (academic, transfer / injury rulings, late international entries, two-sport athletes); held in summer; bid a round, forfeit that round next year. **Where they come from** (Rob 2026-11-18): a **storyteller event** knocks a prospect out of the main draft (grades, an eligibility ruling, an off-field incident); he may be someone you already scouted, and his report gains a **big character concern** (or similar) from the event. **Rare:** about 0–2 a year, some years none (to tune) |

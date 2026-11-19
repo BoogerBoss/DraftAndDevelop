@@ -21,7 +21,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 | 1 | Schemes | Scheme families as data (offence: West Coast, Air Raid, Spread, Power run, Zone run…; defence: 4-3, 3-4, Nickel base + coverage styles). Coordinators bring them. **A scheme decides which positions it uses; a player's value to you is his positional fit (Topic 3 #14) at those positions** |
 | 2 | Playbooks | Stock playbook per scheme; custom playbooks by picking plays from the library; full play designer later |
 | 3 | Weekly game plan | Coordinators produce an opponent scouting report (fogged, quality from their ratings); you set focus (run / pass balance, featured players, blitz rate, coverage tendencies); coordinator auto-suggests. **The game plan also drives in-game behaviour: automated substitutions and the play recommendations you get during games** |
-| 4 | Play-calling | Coordinators call plays in simmed games and suggest in played games (suggestions shaped by the game plan, #3). Trust effects later (Topic 2) |
+| 4 | Play-calling | **Whoever holds the play-calling duty (A4) calls plays in simmed games** (Rob 2026-11-18; was "coordinators") and suggest in played games (suggestions shaped by the game plan, #3). Trust effects later (Topic 2) |
 | 5 | Game priority tags | Later / TBD (Topic 7) |
 
 #### A2. Coach philosophies, scheme proficiency and learning periods (Rob, 2026-11-17)
@@ -34,8 +34,8 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   two families are (below).
 - **Proficiency in every scheme.** Every coach has a proficiency in **every** scheme, separate from his
   preference, shown as a **word with a 1–20 rating behind it** (e.g. Unfamiliar 1–4 · Learning 5–8 · Competent
-  9–12 · Proficient 13–16 · Expert 17–20; the number stays hidden like other staff ratings; **Topic 9 6b, 2026-11-18: your own staff now show numbers, others words until scouted**). Grows with exposure
-  (years in an organisation running it, working under a coach who runs it, his learning / adaptability), fades
+  9–12 · Proficient 13–16 · Expert 17–20; the number stays hidden like other staff ratings; **Topic 9 6b, 2026-11-18: your own staff now show numbers; other clubs' and free-agent coaches show words (Rob 2026-11-18)**). Grows with exposure
+  (years in an organisation running it, working under a coach who runs it, his learning), fades
   slowly without use. **Related schemes share part of it** (a similarity table in data), so moving between
   neighbouring systems costs less.
 - **Young coaches start with little knowledge of everything** and can develop in completely different
@@ -172,11 +172,11 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 | # | Item | Decision |
 |---|---|---|
 | 6 | Weekly practice | **Practice days.** Each day of the week is set as **off day, walkthrough, shells, full pads**, etc., **each with an intensity and a focus** (opponent prep vs development, position groups). The weekly practice plan **partially influences how players grow**, and drives fatigue and injury risk. Exact day types in pass 2 |
-| 7 | Individual training | Keep: per-player focus on a rating group or **retraining at a new position** (how positional fit improves). **Quality is driven by the player's position coach and coordinator, not the head coach**, so every coach matters and coaches with the right traits are valuable |
+| 7 | Individual training | Keep: per-player focus on a rating group or **retraining at a new position** (how positional fit improves). **Quality is driven by the player's position coach and coordinator, not the head coach**, so every coach matters and coaches with the right traits are valuable. **Individual training and extra training (Topic 9 Seg 2) are one system** (Rob 2026-11-18) |
 | 8 | Camp and offseason | Keep training-camp programmes (development vs injury risk). **New: offseason programme** — you assign it; **whether a player sticks to it and how well he does depends on his personality** (work ethic, professionalism…) |
-| 9 | Delegation and templates | Keep: head coach runs practice by default; you set policy or override; reusable templates |
+| 9 | Delegation and templates | Keep: **whoever holds the running offence / defence practice duty (A4) runs practice** (Rob 2026-11-18; was "head coach by default"); you set policy or override; reusable templates |
 | 10 | Development sources | **Not only snaps played:** snaps, practice days, individual training, offseason programme, coaching quality and personality all feed development (with Topic 2 #8–9) |
-| 11 | Practice clears fog | **Seasonal bands.** Every player **opens each year with a band** (**narrower the longer he's been in the league**) that shrinks as the season goes on (practice, games, coaches watching). You only see **an exact number for experienced veterans** — roughly a veteran of X years you've watched for about half a season (e.g. a 30-year-old might be exact by week 4). A **rookie still has a wide band at year end**. Because veterans re-open each year with a band, **regression is hidden**: you may re-sign a player expecting last year's version and get a worse one — or be pleasantly surprised. Exact X and shrink rates in pass 2 |
+| 11 | Practice clears fog | **Seasonal bands.** Every player **opens each year with a band** (**narrower the longer he's been in the league**) that shrinks as the season goes on (practice, games, coaches watching). You only see **an exact number for experienced veterans** — roughly a veteran of X years you've watched for about half a season (e.g. a 30-year-old might be exact by week 4). A **rookie still has a wide band at year end**. Because veterans re-open each year with a band, **regression is hidden**: you may re-sign a player expecting last year's version and get a worse one — or be pleasantly surprised. Exact X and shrink rates in pass 2. **Exact numbers still exist; when a rating becomes exact is open for tuning (00 design backlog #25, Rob 2026-11-18)** |
 
 ### C. Facilities
 | # | Item | Decision |
@@ -238,13 +238,13 @@ athletic trainer, physios.
 
 | # | Item | Decision |
 |---|---|---|
-| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — **the most effective practice for growing every rating** (Rob 2026-11-18), most of all the contact skills: tackling, blocking, shedding; **highest fatigue and injury cost**; capped by the CBA limits, T3) · Conditioning (stamina, recovery). **Note: a "rust" penalty for not practising in shells or full pads** (detail in pass 3, T2) |
+| P1 | Practice day types | **Day off** (full recovery) · Recovery / treatment (injured players, wear) · Walkthrough (game-plan install, mental, almost no fatigue) · Film / meetings (mental, fog) · Shells (technique, moderate fatigue) · **Full pads** (live contact — **the most effective practice for growing every rating** (Rob 2026-11-18), most of all the contact skills: tackling, blocking, shedding; **highest fatigue and injury cost**; capped by the CBA limits, T3) · Conditioning (stamina, recovery). **Note: a "rust" penalty for not practising in shells or full pads** (detail in pass 3, T2). _Day types and Topic 9's slots (Light, Travel) to be specified as one spec: 00 design backlog #22 (Rob 2026-11-18)_ |
 | P1b | Intensity and focus | Intensity Light / Normal / High; focus: opponent prep (install quality → Sunday execution), development, situational (red zone, two-minute, 3rd down), or one position group. Typical week: Mon recovery, Tue day off, Wed full pads / shells, Thu shells, Fri walkthrough, Sat walkthrough + travel |
 | P1c | Practice limits | Rules data (Topic 1), pro style (e.g. cap on in-season full-pads days, camp rules). Full pads are the best for growth at the highest injury and fatigue cost (P1) |
 | P2 | Offseason programme | Phases: voluntary workouts (veterans may skip), mandatory minicamp, summer on their own. Focus: strength / bulk, speed / agility, technique, film / mental, weight targets, rehab. At the facility (supervised, coaches) or on his own. Adherence: work ethic, professionalism, coachability. Quality: S&C coach, position coach (facility only), facilities |
-| P3 | Injury report | **One official report a week, on Wednesday** (not daily — too tedious): each listed player's status and game outlook (Out / Doubtful / Questionable). League fines if caught misleading; AI teams bend theirs too, so opponents' reports can't be fully trusted. Player reactions as in #17a. _(Replaces the Wed / Thu / Fri format in #17a.)_ |
+| P3 | Injury report | **Wednesday (you set it), Thursday and Friday (delegated)** (Rob 2026-11-18, as Topic 9 Seg 2; replaces "one a week"): each listed player's status and game outlook (Out / Doubtful / Questionable). League fines if caught misleading; AI teams bend theirs too, so opponents' reports can't be fully trusted. Player reactions as in #17a. |
 | P4 | Coach traits | Each coach has 1–2 traits on top of his 1–20 skills (e.g. QB whisperer, Technician, Teacher, Motivator, Taskmaster, Player's coach, Scheme guru, Evaluator). **Full list TBD (pass 3)** |
-| P5 | Travel fatigue | Uses Topic 1 travel tiers: fatigue at kickoff, small performance dip, a little season wear. Reduced by the director of team operations, leaving a day early (costs a practice day), a bye after Europe. East-bound is harder than west-bound. **A player's hidden adaptability rating softens it** (Rob 2026-11-18) |
+| P5 | Travel fatigue | Uses Topic 1 travel tiers: fatigue at kickoff, small performance dip, a little season wear. Reduced by the director of team operations and a bye after Europe. Every trip leaves the day before; only transatlantic trips let you pick the flight day (Rob 2026-11-18, Topic 9 Seg 2). East-bound is harder than west-bound. **A player's hidden adaptability rating softens it** (Rob 2026-11-18) |
 | P6 | Seasonal fog band numbers ⚙ pass 3 | Starting width e.g. rookies ±10, 2–4 yrs ±6, 5+ yrs ±4, narrower with time on your team; shrinks weekly with practice / games, faster with better coaches; exact at 5+ yrs in league and ~half a season watched |
 | P7 | Game plan and tendencies | **Yes:** opponents scout what you actually do. Run the same game plan, or call the same play ~80% of the time, and other teams pick up on it — **especially week-over-week consistent tendencies**. A reason to break your own tendencies |
 
@@ -254,7 +254,7 @@ athletic trainer, physios.
 | T1 | Coach special traits (each coach has 1–2) | **QB whisperer:** QB development. **Technician:** technical growth. **Teacher:** young players develop faster. **Motivator:** effort and morale. **Taskmaster:** more growth and discipline, but more fatigue and friction with big egos. **Player's coach:** morale up, discipline down. **Scheme guru:** faster proficiency in his roles. **Evaluator:** sharper practice reports. **Aggressive:** goes for it on 4th down, blitzes more. **Conservative:** punts, plays it safe. **Innovator:** opponents need longer to read his tendencies. **Recruiter:** free agents want to play for him |
 | T2 | **Rust** (replaces "sharpness") | A player builds up **rust** when he goes too long without **playing in a game** or **practising in shells or full pads**, or when he's **returning from injury**. Rust is a level, and it causes a **small temporary drop in his technical and mental ratings** that scales with that level. **Ratings only:** no forced outcomes such as scripted missed tackles; the lower ratings produce those effects naturally in the sim. Game snaps, shells and full pads wear rust off. **This puts a cost on a week spent just recovering** (only day off, recovery and walkthrough days): players stay fresh but build rust, so resting versus staying sharp is a real weekly trade-off |
 | T3 | Practice limits | Pro style, as rules data: a season cap on full-pads practices (most allowed in the first half of the season), one padded practice a day in camp, no live contact in voluntary workouts. Numbers checked at build time |
-| T4 | Offseason phases | Phase 1: strength and conditioning only. Phase 2: individual drills, no offence vs defence. Phase 3: organised team activities (~10 days, no live contact), plus rookie minicamp and the mandatory minicamp. Ties into the offseason programme (P2) |
+| T4 | Offseason phases | Phase 1: strength and conditioning only. Phase 2: individual drills, no offence vs defence. Phase 3: organised team activities (~10 days, no live contact), with rookie minicamp right after the draft and the mandatory minicamp after OTAs (real pro order, Rob 2026-11-18). Ties into the offseason programme (P2) |
 | T5 | Fog band numbers ⚙ | No decision now; tuned at build time |
 
 ### Version-1 scope
@@ -272,7 +272,7 @@ athletic trainer, physios.
 | Recovery ranges, re-injury, the Wednesday report, playing through injury | Full | — | 5–6 |
 | Fatigue: in-game / season wear / career health | In-game (stage 2), season wear (stage 5) | Career health pool (stage 6) | 2 → 6 |
 | Rotation ("keep fresh" vs "grind") | Full | — | 4 |
-| Travel fatigue | Simple tiers | Leaving a day early, time zones | 6 |
+| Travel fatigue | Simple tiers; transatlantic flight day | Time zones | 6 |
 | Seasonal fog bands | Full | Tuning | 5 |
 | Coach special traits | Full list (T1) | More traits | 6 |
 | Game priority tags | — | Later | — |

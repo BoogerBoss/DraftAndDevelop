@@ -26,7 +26,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
   the agenda: decisions, warnings, stories. You decide in the meeting.
 - **Attention markers in context** — issues appear where they live (contract unrest on the player card,
   a depth-chart hole on the depth chart) plus one "needs you" bar.
-- **Calendar deadlines** — decisions sit on the calendar with due dates; "sim to next decision" stops there.
+- **Calendar deadlines** — decisions sit on the calendar with due dates; Continue (Topic 9) stops there.
 - **Phone / messages from people** — agents, the owner and other GMs call or text; diegetic and personal.
 - **Office hub** — a physical office where people come to your door. Atmospheric, but slower than lists.
 - _Claude's lean: briefing + context markers + calendar deadlines, with phone calls for agents / owner /
@@ -44,7 +44,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 ### C. Simulation and automation
 | # | Item | Decision |
 |---|---|---|
-| 8.11 | Sim controls | Keep: week, to phase, to next decision |
+| 8.11 | Sim controls | **Replaced by Topic 9 Seg 1** (Continue, next-stop box, sim to a date / Fast-forward, hard stops; Rob 2026-11-18) |
 | 8.12 | Fast multi-season sim | Keep, with auto-management for non-user teams |
 | 8.13 | Delegation | **Core system** (agreed 2026-11-15: make-or-break for the President role, not an extra). Keep, central: hand any job to a named staff member; results from his ratings; must cut messages; one "who handles what" screen |
 
@@ -71,9 +71,9 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | League almanac | **Keep** (8.8) |
 | Retired numbers, ring of honour, HoF stories | **Keep, later** (8.9) |
 | Sim-stat sanity checks | **Keep** (8.10) |
-| Sim week / phase / season | **Keep** (8.11) |
+| Sim week / phase / season | **Keep**, as Topic 9's controls (8.11) |
 | Fast multi-season sim, auto-management | **Keep** (8.12) |
-| Sim to next decision | **Keep** (8.11) |
+| Sim to next decision | **Keep**, as Topic 9's Continue (8.11) |
 | Delegation matrix | **Keep** (8.13) |
 | Editors | **Keep** (8.14) |
 | God Mode, multi-team, difficulty | **Keep** (8.15) |
@@ -94,8 +94,8 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#8-interface-and-tools--scop
 | # | Item | Decision |
 |---|---|---|
 | X1 | Difficulty in one place | Setup has two pickers: **on-field** = opponent AI level (Topic 7 V4); **management** = Easy–Brutal presets (I3). Replaces the old "on-field sliders" wording |
-| X2 | League sliders (not difficulty) | Realism settings under Custom: injury rate, penalty rate, fatigue, **rust strength** (Topic 4 T2) and **official error rate — which can only be lowered from realistic** (fewer errors, never more). Defaults are realistic |
-| X3 | To-do list details | Urgent items stop "sim to next decision"; **snooze** up to the deadline; FYI and story lines clear after a week; filters Decision / FYI / Story / department. A missed deadline → the owning staff member decides, and you see what he did |
+| X2 | League sliders (not difficulty) | Realism settings under Custom: injury rate, penalty rate, fatigue, **rust strength** (Topic 4 T2) and **official error rate — which can only be lowered from realistic** (fewer errors, never more); weather on/off is a nice-to-have. **Per-skill gameplay sliders (Topic 1) apply only to snaps played at the Play level and never change grades, development or value** (Rob 2026-11-18). Defaults are realistic |
+| X3 | To-do list details | Urgent items stop Continue (Topic 9); **snooze** up to the deadline; FYI and story lines clear after a week; filters Decision / FYI / Story / department. A missed deadline → the owning staff member decides, and you see what he did |
 | X4 | Advisor council | Each item's recommendation comes from the job's owner; **"Ask staff"** shows 2–3 other views when staff disagree (e.g. GM vs HC on a trade), each from that person's ratings and biases **Topic 9 6g (Rob 2026-11-18): advice is one Suggestions component; "Ask staff" becomes a suggestion and the 2–3 dissenting views are dropped.** |
 | X5 | Accessibility | **Low priority:** shapes / icons alongside confidence and grade colours, text size, full remapping, subtitles |
 | X6 | Saves | One save per franchise, set history stored per save (Topic 1). **Changed (Topic 9 7c, Rob 2026-11-18): no week rewind and no ironman mode; autosave after every major event (end of a game, end of each offseason phase) so you're locked into results by default; save points are a setting.** _Was: 3 rotating autosaves, week rewind (off in ironman)._ **Versioned save files that migrate forward**; "saves never break" enforced by tests |

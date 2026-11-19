@@ -203,7 +203,7 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 - **Weekly day off (CBA):** players get at least one full **24-hour day off** every calendar week (Sun–Sat); on it
   a team may only require **injured players' treatment** and **QB coaches' meetings** (CBA Art. 35 §2–3). A day of
   recovery + film + off does not count.
-  - **The off day is announced in the code of conduct at the start of the year** (Topic 5 team rules) and is then
+  - **The off day is announced in the code of conduct at the start of camp** (Rob 2026-11-18) (Topic 5 team rules) and is then
     **locked** for practice scheduling. Default **Tuesday**.
   - **Thursday-game weeks:** there is **no day off between the Sunday and the Thursday game** — the CBA's 3 days off
     after the Thursday game satisfy that week, so the locked off day is lifted (Tuesday becomes a walkthrough day).
@@ -239,8 +239,8 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 - The game plan lives on the **Game plan screen** with the opponent matchup panel in its context column.
 - **The day before every game is locked** (Rob, 2026-11-17): **home games → walkthrough; away games in North America
   → walkthrough + travel.** Transatlantic trips use the chosen flight day instead.
-- **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game;
-  teams heading east across several time zones may leave a day earlier) — nothing to set. **Only transatlantic trips
+- **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game,
+  every trip; Rob 2026-11-18) — nothing to set. **Only transatlantic trips
   let the user pick the flight day:** early in the week (less travel fatigue and jet lag, limited practice access
   at the away site) or late (most of the week's practice, more fatigue).
 - **Short weeks** get their own presets: Thursday game (Mon recovery / film; Tue scouting report, game plan, injury
@@ -300,7 +300,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 - **Jump straight to Monday** (the recap). Press conferences only for big moments (Topic 5).
 
 ## Segment 4: the offseason (agreed 2026-11-17)
-- **Phases follow the pro calendar** (order and dates checked against the pro rules files at build time). Shown on
+- **Phases follow the pro calendar** (Rob 2026-11-18: align to the real pro order; order and dates checked against the pro rules files at build time). Shown on
   the calendar Home as **coloured bands**; the to-do list shows the current phase's checklist.
 - **Each phase opens with an intro card** (what it is, deadlines, what's yours, what staff do if you delegate), with
   **"don't show again"**. All cards also live in the **Front Office Handbook** (Key dates, 6f).
@@ -315,10 +315,11 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 | Combine (and the tag window) | Measurables, prospect updates | ✅ |
 | Re-signings, tags and tenders | Expiring contracts with staff recommendations, bulk actions | ✅ |
 | Free agency (negotiating window → opening day → daily rounds → quiet weeks) | One live screen (5f): negotiating window in half-day steps, opening day hourly, then daily rounds | ✅ window opens |
-| Offseason programme, OTAs, minicamp | Practice presets, attendance, scheme install and learning period | ✅ |
+| Offseason programme opens | Practice presets, attendance, scheme install and learning period | ✅ |
 | Draft | Draft room (Segment 5) | ✅ |
 | **UDFA** | **Its own screen / mini-game** (a live signing scramble, like trade deadline day; Segment 5) | ✅ |
 | Rookie minicamp | — | — |
+| OTAs and mandatory minicamp | Practice presets, attendance, install | ✅ |
 | **Code of conduct — at the start of camp** | Team rules, including the locked weekly day off | ✅ |
 | Training camp + preseason (game count set at league setup, 7b; default 4) | Position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
 | Cut-down to 53 | Bulk cut tool with recommendations, waivers, practice squad | ✅ |
@@ -581,7 +582,7 @@ scout, interview, visit.
 
 **Hiring screen** (Staff → Hiring, standard frame). Main area: candidates with a **role filter** (head coach, coordinators, position coaches,
 front office and scouts, medical), the **shortlist selector**, columns: current job, age, **preferred schemes**
-(fogged until scouted), **proficiency in your current schemes** (word), key ratings (**words until scouted, then numbers**, 6b), reputation and tree,
+(fogged until scouted), **proficiency in your current schemes** (word), key ratings (**words**; scouting sharpens them, 6b), reputation and tree,
 **relationships** (people on your staff or candidates he'd want, or won't work with), availability (free /
 promotion only / needs permission / in the playoffs), interest in you, salary range. Context column: (1) **vacancies** and the
 **staff budget** · (2) other clubs' hires and firings · (3) To-do · Suggestions (with **scheme impact**: "moves your
@@ -669,13 +670,13 @@ line, flags and "Open page", to check a player without leaving the screen.
 
 ### 6b. Coach and staff page, staff chart (agreed 2026-11-18)
 **Coach page**, same shape as the player page.
-- **Header:** name, role, age, team, preferred scheme, personality label, contract line (salary, years left; fully
+- **Header:** name, role, age, team, **preferred offensive and defensive schemes** (Rob 2026-11-18), personality label, contract line (salary, years left; fully
   guaranteed). Flags: burnout risk, expiring, hot candidate, open to interviews elsewhere. **Actions:** yours: assign
   duties, extend, promote, fire; others: request interview (when the rules allow), shortlist.
 
 | Tab | Contents |
 |---|---|
-| **Profile** | **Verdict line plus up to 3 strengths and 3 weaknesses in words** (as players, e.g. "elite QB developer", "weak with linemen", "slow to adjust in-game"), then ratings in groups: Knowledge (offence, defence, special teams) · Teaching (technical, mental, physical) · Game (play-calling, game preparation, game management) · Influence; **key ratings for his role bold** (Topic 2 P9b). Then the **position-group grid**: 9 cells (QB, RB, WR, TE, OL, DL, Edge, LB, DB), each showing his **effective** Technical / Mental / Physical for that group (raw slider only in the Why?), shaded strong to weak |
+| **Profile** | **Verdict line plus up to 3 strengths and 3 weaknesses in words** (as players, e.g. "elite QB developer", "weak with linemen", "slow to adjust in-game"), then ratings in groups: Knowledge (offence, defence, special teams) · Teaching (technical, mental, physical) · Game (play-calling, game preparation, game management) · Influence · **Organisation · Conditioning** (Rob 2026-11-18); **key ratings for his role bold** (Topic 2 P9b). Then the **position-group grid**: 9 cells (QB, RB, WR, TE, OL, DL, Edge, LB, DB), each showing his **effective** Technical / Mental / Physical for that group (raw slider only in the Why?), shaded strong to weak |
 | **Duties and workload** | His duties and loads, load bar, effectiveness, the effective rating per duty with Why? (slider → stretch → shared average), burnout risk |
 | **Development** | Potential, growth this season, **where slider growth came from** ("QB +1: coaching QBs; Edge +1: learning from the DC"), career path (ready for coordinator / HC?) · **Suggestions** (Rob 2026-11-18): the HC (or his side's coordinator) proposes ways to grow him, e.g. "move him to the defensive side to round him out", "give him Edge alongside the DL coach"; **Accept** applies it |
 | **Career and relationships** | Past jobs and records, coaching tree, players he developed, people he likes / won't work with, scheme history |
@@ -685,8 +686,8 @@ Scouts, medical and front-office staff use the same page with their own rating g
 (their assignments live in Scouting and Medical).
 
 **Showing staff ratings** (Rob 2026-11-18, consistency pass): **your own staff show numbers** (1–20, and effective
-numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates show words until scouted**
-(interviews, your staff's reports on him), then numbers. Replaces Topic 4's "the number stays hidden".
+numbers such as "OL coaching 14.1"). **Other clubs' staff, free-agent coaches and hiring candidates show words**
+(Rob 2026-11-18; scouting them sharpens the words, not into numbers). Replaces Topic 4's "the number stays hidden".
 
 **Staff chart (the Staff section):**
 - **By duty** (sub-row view, the default): each duty a row with up to 3 coaches, the effective rating, **red when uncovered**, and "covered
@@ -726,7 +727,7 @@ editing happens). **Fogged** for other clubs: grades, roster and depth chart are
 trade finder). PC-first like the rest of the layout (controller layered on later, per the principles).
 - **Columns:** pick, reorder, resize; **saved views** per screen (Ratings, Contracts, Scouting, Stats) plus your own.
 - **Filter bar:** position, age, team, contract status, availability (free agent, trade block, expiring), range on
-  any column. Sort by any column; fogged ratings show as bands and sort by the middle.
+  any column. Sort by any column; fogged ratings show the **plain value with the confidence meter**, the range only in Why? (Rob 2026-11-18).
 - ⓘ quick card on every name; key ratings for the filtered position bold.
 - **"Vs my starter" column** (complaint review, Rob 2026-11-18): the default views of the free-agency market, draft
   boards and trade finder show your current starter at that position beside each player (his overall and the
@@ -764,8 +765,8 @@ coach ratings, owner standing, staff recommendations).
      knocks, how quickly he's back from minor hits) and a **More info** link to its Front Office Handbook entry.
   2. **The number and its confidence:** the band or letter and why it's that wide.
   3. **Source:** who says so and when ("OL coach, practice report, 2 days ago"; "pro scout, week 9").
-  4. **How it's built:** **up to 5 contribution lines** with + / − ("playing time −8, contract +5, winning +4"),
-     then **Show all**.
+  4. **How it's built:** **up to 5 contribution lines**, then **Show all**. **Morale and owner standing show + or −
+     only, never a number** ("playing time −, contract +, winning +"; Rob 2026-11-18, as Topic 5).
   5. **What changed recently** and why.
   6. **A small history graph** where it makes sense.
   7. **What you can do:** a staff suggestion with **Accept** (reuses 6a / 6b suggestions).
@@ -822,7 +823,7 @@ Rules every screen follows, so the same job always looks and works the same.
   when, how many looks your staff have had, and **what would raise it** ("one more practice report", "assign a pro
   scout", "a visit"), with the action one click away. **Numbers vs words** (Rob 2026-11-18): **numbers (with the meter) for
   skill and quality scales; words for states, personality and categories**, where a number would add false
-  precision. Stay words: **scheme proficiency** (Novice → Expert), **negotiation preferences** ("what matters to
+  precision. Stay words: **scheme proficiency** (Unfamiliar → Expert, as Topic 4 A2; **your own staff show the number**, Rob 2026-11-18), **negotiation preferences** ("what matters to
   him"), personality traits, morale, injury status (Questionable / Doubtful / Out, weeks), prospect verdict,
   archetype and best role, locker-room role, agent style, owner personality, team identity, relationships, **interest
   in you** (Low / Some / Strong / Very strong), visit results, fan mood and media pressure.
@@ -835,7 +836,8 @@ Rules every screen follows, so the same job always looks and works the same.
   live on their pages and in the context column**, not as to-do items, unless they come with a deadline.
 - **Meetings and dialogue only when something changed** (complaint review, Rob 2026-11-18): weekly meetings, press
   conferences and agent lines appear when there's news (a losing streak, a contract issue, a big win), not on a
-  fixed schedule, and never as a forced weekly click (Topic 5 L6).
+  fixed schedule, and never as a forced weekly click (Topic 5 L6). **Exception: camp opening and exit interviews
+  happen every year** (Rob 2026-11-18).
 
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
@@ -848,17 +850,24 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
 **1. League** (this save)
 - **Rules:** preset (Classic pro / Modern pro / Custom) and every rule group (Topic 1). **Lock at setup.**
 - **Business layer: Off / Delegate / Full** (Rob 2026-11-18), **switchable any time**. Off = fixed budget, no
-  business sim or screens; **Delegate** = the business staff (president of business operations / CFO) run it
+  business sim; **the Business section still shows, with the parts that are off greyed out** (owner and facilities
+  stay usable; Rob 2026-11-18); **Delegate** = the business staff (president of business operations / CFO) run it
   through the normal delegation system, you set priorities; Full = everything is yours.
 - **Difficulty:** on-field (opponent AI level) and management (Easy to Brutal, or Custom: AI GM skill, fog strength,
   owner patience, negotiation toughness).
-- **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable), randomness.
+- **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable); weather on/off
+  is a nice-to-have. _Randomness removed until defined (00 design backlog #31, Rob 2026-11-18)._
+- **Gameplay sliders** (per skill, you and CPU; Topic 1): **apply only to snaps played at the Play level**; coach,
+  call-and-result and simmed snaps ignore them, and grades, development and value use the unadjusted result
+  (Rob 2026-11-18).
 - **Events** (was "storyteller", Rob 2026-11-18): **event frequency** (off → rare → normal → frequent), **event
   style** (steady / calm / chaotic), **event pacing**, and the switch to turn off arrests.
 - **Everything on the League tab locks at setup** (Rob 2026-11-18, replacing the earlier staged rule lock): rules,
-  difficulty, realism sliders and events are read-only once the save starts. Rules then change only through
-  **competition committee votes**. The one exception is the **business layer**, which stays switchable because it's
-  a delegation choice.
+  difficulty, realism sliders and events are read-only once the save starts. Rules then change through
+  **competition committee votes** or the player's override. The one exception is the **business layer**, which stays
+  switchable because it's a delegation choice.
+- **Player override** (Rob 2026-11-18): any locked setting can be changed by the player behind a **confirm
+  prompt**.
 - **Commissioner override:** turning on **Commissioner mode** (Topic 8.15: the optional sandbox to edit players,
   teams and rules, control several teams, force moves) unlocks the League tab. A prompt warns first that **the save
   gets a permanent Commissioner badge**.
@@ -884,9 +893,9 @@ A short step-by-step setup; every step has defaults and a **Start with defaults*
 | Step | What you set |
 |---|---|
 | **1. You** | Your name as President of Football Operations. _Background traits / badges: nice to have later_ |
-| **2. League** | **League presets** (Rob 2026-11-18: Classic, Modern, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18). **Classic:** 16 games + bye, 4 preseason · **Modern:** 17 games + bye, 3 preseason (current real format) · both presets **to be tuned later** (Topic 1 #1–7); the generated team list, **rename any team** |
+| **2. League** | **League presets** (Rob 2026-11-18: Classic, Modern, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18). **Classic:** 16 games + bye, 4 preseason · **Modern:** 17 games + bye, 3 preseason (current real format) · both presets **to be tuned later** (Topic 1 #1–7); the team list (hand-made teams), **rename any team**. _Whether the set history appears here: open (00 C9)_ |
 | **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that **rules lock when the save starts** (7a) |
-| **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: nice to have later_ |
+| **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: 00 design backlog #23 (Rob 2026-11-18)_ |
 | **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer (all but the business layer lock when the save starts) · **Start point** (Rob 2026-11-18): **After the championship game** (a full offseason to rebuild: combine, tags, re-signings, free agency, draft) or **Start of preseason** (roll with the roster as it is and make tweaks) |
 | **6. Delegation** | Starting preset: **Hands-on / Balanced / President** (staff handle most, you approve big calls); fine-tune later in Who handles what |
 | **7. Summary** | Everything on one page with Edit links. On **Continue**, if anything was customised, a prompt to **save it as a preset** for future leagues |

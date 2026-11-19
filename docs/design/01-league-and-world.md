@@ -19,31 +19,33 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#1-league-and-world--scoped)
 |---|---|---|---|
 | 1 | League size | **32 teams** | 8–40 |
 | 2 | Alignment | **2 conferences × 4 divisions × 4 teams**; names, counts and alignment editable | Yes |
-| 3 | Season length | **16 games + 1 bye** (17 weeks) | 8–20 games; **chosen at league setup** (Topic 9 7b, Rob 2026-11-18; league presets Classic 16 games, Modern 17, both to tune later) |
+| 3 | Season length | **16 games + 1 bye** (17 weeks) | 8–20 games; **chosen at league setup** (Topic 9 7b, Rob 2026-11-18; league presets Classic 16 games, Modern 17, both to tune later). **Classic is the default; season length lives in the league preset, and setup shows every preset rule to confirm or edit (pick Classic, then change one rule)** (Rob 2026-11-18) |
 | 4 | Schedule formula | **Pro-style rotation**: division opponents twice, rotate through one division in each conference, remaining games set by last season's division finish | Formula is data |
 | 5 | Playoffs | **12 teams** (6 per conference), classic pro format: 4 division winners + 2 wild cards; **top 2 seeds get a bye**; wild card → divisional → conference championship → neutral-site championship game. Higher seed hosts until the final | Size and byes |
 | 6 | Tiebreakers | **Pro-style chain** (head-to-head, division record, common games, conference record, strength of victory, strength of schedule, … coin flip), defined as data | Yes |
-| 7 | Preseason | **4 games**, **played (not simmed) by default**. Purpose: a **self-scouting tool** — see your own fringe players and rookies in action before cuts. Sim option available. _Detail TBD (Topic 3/4)_ | Count, sim default; **count chosen at league setup** (Topic 9 7b, Rob 2026-11-18; Classic 4, Modern 3, both to tune later) |
+| 7 | Preseason | **4 games**; **a preseason week runs like an in-season game week**, at your usual involvement level (Rob 2026-11-18). Purpose: a **self-scouting tool** — see your own fringe players and rookies in action before cuts. Sim option available. _Detail TBD (Topic 3/4)_ | Count, sim default; **count chosen at league setup** (Topic 9 7b, Rob 2026-11-18; Classic 4, Modern 3, both to tune later) |
 | 8 | All-star game | **Low priority.** Not in the plan until the core exists | — |
 
 ### B. Calendar
-**9. Year order** (each phase is a calendar entry defined as data, so phases can be added or moved):
+**9. Year order** (each phase is a calendar entry defined as data, so phases can be added or moved). **Follows the
+real pro order (Rob 2026-11-18); full stop list in Topic 9 Seg 4.**
 
-1. Season end
-2. Awards
-3. Staff hiring and firing
-4. Re-signing and tag window
-5. Combine
-6. Free agency, opening with a pitch window
+1. Season end, awards, owner season review
+2. Black Monday: staff hiring and firing
+3. Combine, with the tag window
+4. Re-signings, tags and tenders
+5. Free agency, opening with a pitch window
+6. Offseason programme opens
 7. Draft
 8. Undrafted free agents
-9. Training camp and 4 preseason games
-10. Final cuts to 53
-11. Regular season — 16 games, 17 weeks, trade deadline around mid-season (default after week 8; data)
-12. Playoffs (4 rounds)
+9. Rookie minicamp, then OTAs and mandatory minicamp
+10. Training camp (opens with the code of conduct) and preseason games (4 in Classic, 3 in Modern)
+11. Final cuts to 53
+12. Regular season — 16 games, 17 weeks in Classic, trade deadline around mid-season (default after week 8; data)
+13. Playoffs (4 rounds)
 
-**10. Time step:** week by week in season, phase by phase in the offseason, with "sim to next decision".
-Detail in Topic 8.
+**10. Time step:** _Replaced by Topic 9's sim controls (Continue, next-stop box, Fast-forward, hard stops; Rob
+2026-11-18)._
 
 ### C. Teams and identity
 | # | Item | Decision |
@@ -61,7 +63,7 @@ Detail in Topic 8.
 |---|---|---|
 | 16 | Expansion | **Later, but planned for.** Data must allow team count to change mid-save; expansion draft comes with it. (The set history's 2014 / 2020 expansions are handled by the internal dev tool, not the game — #23) |
 | 17 | Relocation | **Later.** Needs new stadium + city deal; ties to Topic 6 |
-| 18 | Rebrand (no move) | **Keep, cheap.** Change name, colours, logo in any offseason |
+| 18 | Rebrand (no move) | **Design backlog (00 #23, Rob 2026-11-18)**, together with creating your own team at save start |
 | 19 | Promotion / relegation | **Cut.** Doesn't fit pro American football |
 
 ### E. Rules and the competition committee
@@ -81,8 +83,9 @@ Detail in Topic 8.
 ## Rule settings (#20)
 One `Rules` data set per league. It ships with **presets**: *Classic pro* = default, *Modern pro*, *Custom*, and
 *College* (**nice to have**, see [below](#college-preset-nice-to-have)). It's editable at setup (#25), in Commissioner / God Mode (Topic 8), and later through the
-competition committee (#21). **Lock (Topic 9 7a, Rob 2026-11-18):** rules lock when a save starts; after that only the
-committee or Commissioner mode (which warns first and badges the save) can change them. Exact values and defaults are decided when each system is built. The list is
+competition committee (#21). **Lock (Topic 9 7a, Rob 2026-11-18):** rules lock when a save starts; after that the
+committee, the player's override (behind a confirm prompt, Rob 2026-11-18) or Commissioner mode (which badges the
+save) can change them. Exact values and defaults are decided when each system is built. The list is
 the minimum to support, not a cap. **Pro rules review (2026-11-16): every "Missing" rule in
 [research/pro-rules-review.md](../research/pro-rules-review.md) section B is added as a rule setting with the pro value as default. 2026 rulebook check (2026-11-17): the rules
 found in [research/rulebook-2026-check.md](../research/rulebook-2026-check.md) are added below the same way.**
@@ -100,7 +103,7 @@ found in [research/rulebook-2026-check.md](../research/rulebook-2026-check.md) a
 | **Replay and challenges** | Coach challenges per game; **extra challenge after one success (max 3); a lost challenge costs a timeout** (pro rules review); **timeout + lost challenge = 2 timeouts; challenge with no timeouts = 15 yards**; booth review scope (last 2 min / scoring plays / turnovers / tries / failed 4th downs / DQs / kick recoveries / OT); **"clear and obvious" standard; reversal outcomes (who gets the ball, clock reset, runoff, time added never removed)**; **replay assist (remove-only foul list)**; **not-reviewable list** |
 | **Roster rules** | Roster size (53); game-day actives; practice squad size + veterans allowed; IR rules (min. games, number of return designations); emergency 3rd QB rule; **jersey-number ranges by position (2026) and reporting eligible / ineligible** |
 | **League and cap** | Cap on/off; **cap model (full pro-style / simple: salary = cap hit)**; **offseason cap rule: pro top-51 (default) or over-cap window + compliance date (option)**; cap amount, growth and floor; rollover; rookie scale on/off; tags (franchise / transition) on/off; max contract length; trade deadline week; waiver rules; preseason games count; season length; playoff size and byes |
-| **Simulation realism** | Injuries on/off + frequency; fatigue on/off + rate; weather on/off; gameplay sliders per skill, separately for user and CPU (accuracy, pass blocking, tackling, etc.) |
+| **Simulation realism** | Injuries on/off + frequency; fatigue on/off + rate; weather on/off (nice-to-have); gameplay sliders per skill, separately for user and CPU (accuracy, pass blocking, tackling, etc.) — **these apply only to snaps played at the Play level; coach, call-and-result and simmed snaps ignore them, and grades, development and value use the unadjusted result** (Rob 2026-11-18) |
 
 **Rules vs sliders:** *rules* change the game being played (and the committee can vote on them).
 *Sliders* only tune difficulty and realism. Both are data, but they're stored and shown separately.
@@ -166,7 +169,7 @@ Every city in every pool gets a hand-made team (part 1b): 25 US default + 18 US 
 | Generated team names, cities, colours, logos; renamable | **Changed** → hand-made league with 4–8 swapped alternates; international cities (11–12) |
 | Expansion | **Later** (16) |
 | Relocation with stadium / city subsidy | **Later** (17) |
-| Rebrand without relocating | **Keep** (18) |
+| Rebrand without relocating | **Design backlog** (18) |
 | Tiered leagues, promotion / relegation | **Cut** (19) |
 | City climate and weather familiarity | **Keep** (13) |
 | Competition committee | **Keep, later** (21) |
@@ -206,11 +209,11 @@ all-star game (8, low priority), setup screen (25).
 |---|---|---|---|
 | Rules as data | Every rule the sim reads; **Classic pro and Modern pro presets**; editable values | College preset (nice to have) | 1 → |
 | League structure (2×4×4, 16 games, 12-team playoffs, tiebreakers) | Full | — | 4 (8-team subset) → 6 |
-| Calendar and phases | Full year order, sim to next decision | — | 4–5 |
+| Calendar and phases | Full year order, Topic 9 sim controls | — | 4–5 |
 | Teams | **Default 32** (names, colours, stadiums, history lines) | Alternates + city swaps (needs the 35 extra teams) | 4–6 |
 | Logos | Two-colour placeholder SVGs (Claude) | Final art | 6 → 7 |
 | Climate and weather | Climate per city; weather affects traction / ball handling | — | 3 |
-| Travel fatigue | Simple travel tiers | Leaving early, east / west time-zone detail | 6 |
+| Travel fatigue | Simple travel tiers; every trip leaves the day before, you pick only the transatlantic flight day (Rob 2026-11-18) | East / west time-zone detail | 6 |
 | Stadiums, market size | Basic profile data | Stadium projects | 4 |
 | Set history 1946–2026 | Champions, awards, HoF, records, legends — made once with the internal tool | Generate a new history (nice to have) | 5–6 |
 | New-league setup | Pick a team, main rules, business layer setting | Advanced editing (God Mode) | 6 |
