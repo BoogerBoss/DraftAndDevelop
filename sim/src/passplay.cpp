@@ -24,6 +24,8 @@ constexpr Scalar kGapCharge = Scalar(0.12);
 // The even front, the alignment the line was tuned on (m across: left end, left tackle, right
 // tackle, right end).
 constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
+// A tight end or fullback staying in releases into his route if no blitzer has come by then (s).
+constexpr Scalar kStayRelease = Scalar(1.0);
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
@@ -454,15 +456,16 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     // 11 personnel: a tight end in-line, 1.4 yd outside his tackle (Rob 2026-11-18).
     if (setup.personnel >= 11 && setup.full_line) {
         te_ = setup.te_side > 0 ? 1 : 2;
-        if (setup.personnel == 12) te2_ = 3 - te_;
-        if (setup.personnel == 21) fb_ = 3 - te_;
+        if (setup.personnel == 12 || setup.personnel == 13) te2_ = 3 - te_;
+        if (setup.personnel == 21 || setup.personnel == 22) fb_ = 3 - te_;
+        if (setup.personnel == 13 || setup.personnel == 22) wing_ = setup.te_side > 0 ? 0 : 3; // the #1 on his side
     }
     // The defence's package (Rob 2026-11-18; T): against 12 and 21 the base defence - linebackers
     // in place of both nickels (defender 2 faces receiver 1, defender 3 receiver 2). Against 11 a
     // big nickel stays over the tight end. (T: a linebacker there too - the nickel package - took
     // 11 personnel to 3.7 a carry and 5.7 yards a dropback, 19 points a game.)
     for (int k : {2, 3}) {
-        if (te2_ < 0 && fb_ < 0) continue;
+        if (te2_ < 0 && fb_ < 0) continue; // 12, 21, 13, 22: base
         lb_[std::size_t(k)] = true;
         setup_.defenders[std::size_t(k)] = setup_.backers[std::size_t(k - 2)];
     }
@@ -471,6 +474,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         if (i == te_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(4.4) : Scalar(-4.4)};
         if (i == te2_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(-4.4) : Scalar(4.4)};
         if (i == fb_) p = {Scalar(-2.5), setup.te_side > 0 ? Scalar(-2.0) : Scalar(2.0)}; // offset behind the guard
+        if (i == wing_) p = {Scalar(-1.0), setup.te_side > 0 ? Scalar(5.8) : Scalar(-5.8)}; // a yard off, outside the tight end
         if (i == 4 && setup.run >= 0) {
             // The back lines up away from the hole (he takes it across the QB's face) - except on
             // counter, where he's on the play side and his counter step is the fake.
@@ -483,7 +487,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     for (int i = 0; i < 5; ++i) {
         const Vec2 spot = spot_of(i);
         SkillRatings sr = setup.receivers[std::size_t(i)];
-        if (inline_te(i)) sr.weight = setup.te_block.weight; // a tight end's frame
+        if (inline_te(i) || i == wing_) sr.weight = setup.te_block.weight; // a tight end's frame
         if (i == fb_) sr.weight = setup.fb_block.weight;
         receivers_[std::size_t(i)] = w_.add_body(Side::Offense, skill_params(sr), spot, {1, 0});
         // Route waypoints in field metres.
@@ -721,6 +725,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         routes_to_sticks();
         presnap_read();
     }
+    if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_stay_in_and_motion();
 
     ball_.state = BallState::Held;
     ball_.holder = qb_;
@@ -924,7 +929,10 @@ void PassPlay::step(const Input* human)
         }
     }
     if (setup_.full_line) line_inputs(frame);
-    if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) pressure_inputs(frame);
+    if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) {
+        pressure_inputs(frame);
+        stay_in_inputs(frame);
+    }
 
     w_.step(frame);
     if (contact_) contact_->after_step();
@@ -1024,7 +1032,7 @@ Input PassPlay::qb_ai()
             int best = -1;
             Scalar best_sep = 0;
             for (int i = 0; i < 5; ++i) {
-                if (i == 4 && back_blocking_) continue;
+                if (blocking(i)) continue;
                 const Scalar sp = window_of(i);
                 if (sp > best_sep && (route_ready(i) || w_.body(receivers_[std::size_t(i)]).pos.x > yards(3))) {
                     best_sep = sp;
@@ -1048,7 +1056,7 @@ Input PassPlay::qb_ai()
         Scalar best_sep = 0;
         for (int i = 0; i < 5; ++i) {
             const Scalar s = window_of(i);
-            if (route_ready(i) && s > best_sep && !(i == 4 && back_blocking_)) {
+            if (route_ready(i) && s > best_sep && !blocking(i)) {
                 best_sep = s;
                 best = i;
             }
@@ -1087,7 +1095,7 @@ Input PassPlay::qb_ai()
                                     : clamp(Scalar(2.2) - Scalar(0.25) * (t - Scalar(0.9)), Scalar(1.2), Scalar(2.2)))
         - Scalar(0.6) * (1 - d);
     const int look = c.progression[read_index_ % 5];
-    if (look == 4 && back_blocking_) {
+    if (blocking(look)) {
         ++read_index_; // the back stayed in to block: next read
         return move;
     }
@@ -1116,7 +1124,7 @@ Input PassPlay::qb_ai()
         Scalar best_sep = 0;
         for (int i = 0; i < 5; ++i) {
             const Scalar s = separation_of(i);
-            if (route_ready(i) && s > best_sep && !(i == 4 && back_blocking_)) {
+            if (route_ready(i) && s > best_sep && !blocking(i)) {
                 best_sep = s;
                 best = i;
             }
@@ -1809,7 +1817,7 @@ void PassPlay::setup_te_run()
     // Each tight end seals the second-level man outside him, a lineman's block (see the walls); the
     // fullback leads through the hole (seal_target). (T: a tight end blocking the end instead - his
     // tackle free to climb - ran worse: 11 personnel 3.8 a carry; 12 personnel 2.4-3.8.)
-    for (int i : {te_, te2_, fb_})
+    for (int i : {te_, te2_, fb_, wing_})
         if (i >= 0) seals_[std::size_t(i)] = true;
 }
 
@@ -2753,7 +2761,98 @@ int PassPlay::picked_up_by(int defender) const
     return -1;
 }
 
-void PassPlay::pick_up(BodyId blocker, int defender, bool back)
+// Who stays in to block, and the motion (Rob 2026-11-19; section 22). PassSetup::stay_in 1: on a
+// dropback that isn't the quick game, the fullback (21, 22) - else the second in-line tight end (12,
+// 13) - stays in to block unless he's the first read; the count's hot is off (he's the sixth
+// blocker). The AI doesn't use it yet (T). Motion (10 and 11 personnel): the slot away from the
+// tight end (the right slot in 10) motions; the QB knows man or zone from it.
+void PassPlay::setup_stay_in_and_motion()
+{
+    const PassConcept& c = pass_concept();
+    // He stays in unless he's the first read (T: only when the read never used him, nobody ever
+    // did - he stands in a slot's place, which every read uses); the QB skips a step that's only
+    // his (read_qb_ai). The AI doesn't keep anyone in yet (T, 12 and 21, 40 reps x 6 concepts:
+    // Cover 3 10.4 -> 8.8 yards a dropback; Cover 0 sacks 18.8% -> 28.3% - he'd have been the hot,
+    // and the sacks come from the line, not the edge).
+    auto first_read = [&](int i) { return c.step_count > 0 && read_receiver(c.steps[0].a) == i; };
+    const bool want = setup_.stay_in == 1;
+    if (want && c.drop != Drop::Quick) {
+        if (fb_ >= 0 && !first_read(fb_)) stay_in_[std::size_t(fb_)] = true;
+        else if (te2_ >= 0 && !first_read(te2_)) stay_in_[std::size_t(te2_)] = true;
+        for (bool b : stay_in_) report_.stayed_in += b ? 1 : 0;
+        if (report_.stayed_in > 0) {
+            // He's the sixth blocker the count wanted: no hot (he'd have been the hot receiver).
+            hot_side_ = 0;
+            hot_rcv_ = -1;
+            qb_knows_hot_ = false;
+            report_.hot_expected = false;
+        }
+    }
+    if (setup_.motion && (setup_.personnel == 10 || setup_.personnel == 11)) {
+        // A short motion, set by the snap: what it buys is the look - a man defender travels with
+        // him, a zone bumps over. (T: still moving at the snap - 3 m/s across, or 1 upfield and
+        // 0.8 across - his route, built from a standing start, lost 0.4-0.5 yards a dropback.)
+        motion_ = te_ >= 0 ? 3 - te_ : 2;
+        mz_done_ = true;
+        man_read_ = setup_.coverage == Coverage::Cover1 || setup_.coverage == Coverage::Man2 || setup_.coverage == Coverage::Cover0; // as qbread's man_call
+        report_.motion = true;
+    }
+}
+
+// A tight end or fullback staying in (section 22): he takes the first blitzer coming off his edge
+// (outside the guard on his side, inside 3 yd of the line) once he sees him (lag 3 + 9 x (1 -
+// anticipation) ticks); nobody by 1 s, he releases into his route.
+void PassPlay::stay_in_inputs(std::vector<BodyInput>& frame)
+{
+    const Vec2 qb = w_.body(qb_).pos;
+    for (int i = 0; i < 5; ++i) {
+        const std::size_t u = std::size_t(i);
+        if (!stay_in_[u]) continue;
+        const BodyId me = receivers_[u];
+        const Body& mb = w_.body(me);
+        if (mb.is_down()) continue;
+        const LinemanRatings& br = i == fb_ ? setup_.fb_block : setup_.te_block;
+        const Scalar s = start_[u].y >= 0 ? Scalar(1) : Scalar(-1);
+        Input in;
+        bool have = false;
+        for (const Pickup& pk : pickups_)
+            if (pk.pair->blocker() == me) {
+                in = pk.pair->blocker_input(qb);
+                have = true;
+            }
+        if (!have && stay_pick_[u] < 0) {
+            const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br.anticipation))));
+            for (int d = 0; d < 7 && stay_pick_[u] < 0; ++d) {
+                if (roles_[std::size_t(d)].job != Job::Blitz || picked_up_by(d) >= 0) continue;
+                const Vec2 at = seen(defenders_[std::size_t(d)], lag);
+                if (at.y * s > yards(1.5) && at.x < yards(3)) {
+                    pick_up(me, d, false, &br);
+                    stay_pick_[u] = d;
+                }
+            }
+        }
+        if (!have && stay_pick_[u] < 0 && w_.time() >= kStayRelease) {
+            // Nobody came: he releases into his route (the check-release).
+            stay_in_[u] = false;
+            continue;
+        }
+        if (!have) {
+            // He sets just behind where he lined up, out of his tackle's way, scanning. (T: setting
+            // between the end and the QB to help, he crowded the tackle's block - 18% sacks from 12
+            // personnel, 4.5% with him running his route.)
+            in = Input::from_stick(steer_to(mb.pos, Vec2{min(start_[u].x, -yards(1.5)), start_[u].y}, Scalar(0.5)));
+        }
+        bool found = false;
+        for (BodyInput& bi : frame)
+            if (bi.id == me) {
+                bi.input = in;
+                found = true;
+            }
+        if (!found) frame.push_back({me, in});
+    }
+}
+
+void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRatings* ratings)
 {
     const SkillRatings& dr = setup_.defenders[std::size_t(defender)];
     // A linebacker or safety as a rusher: quick, lighter, less hand technique than a lineman.
@@ -2765,7 +2864,7 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back)
     rr.finesse_moves = 60;
     rr.anticipation = dr.anticipation;
     rr.pursuit = dr.pursuit;
-    LinemanRatings br = setup_.line[2];
+    LinemanRatings br = ratings ? *ratings : setup_.line[2];
     if (back) {
         // The back in pass protection: willing, but no lineman.
         const SkillRatings& rb = setup_.receivers[4];
@@ -2933,6 +3032,10 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(te_ + 1));
     h.add_u32(static_cast<std::uint32_t>(te2_ + 1));
     h.add_u32(static_cast<std::uint32_t>(fb_ + 1));
+    h.add_u32(static_cast<std::uint32_t>(wing_ + 1));
+    h.add_u32(static_cast<std::uint32_t>(motion_ + 1));
+    for (int v : stay_pick_) h.add_u32(static_cast<std::uint32_t>(v + 1));
+    for (bool v : stay_in_) h.add_u8(v ? 1 : 0);
     for (bool b : lb_) h.add_u8(b ? 1 : 0);
     for (bool b : seals_) h.add_u8(b ? 1 : 0);
     for (bool b : released_) h.add_u8(b ? 1 : 0);
@@ -3027,13 +3130,20 @@ LineLook PassPlay::line_look() const
     int mike = -1, left = 0, right = 0;
     Scalar widest = -1, widest_y = 0, mike_y = 1e9;
     bool deep = false;
-    const Scalar te_y = te_ >= 0 ? w_.body(receivers_[std::size_t(te_)]).pos.y : Scalar(1e9);
+    // The tight ends (in-line and the wing): the man over one has a blocker.
+    Scalar te_ys[3] = {Scalar(1e9), Scalar(1e9), Scalar(1e9)};
+    {
+        int n = 0;
+        for (int t : {te_, te2_, wing_})
+            if (t >= 0) te_ys[n++] = w_.body(receivers_[std::size_t(t)]).pos.y;
+    }
     std::array<bool, 7> up{};
     for (int i = 0; i < 7; ++i) {
         const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
         if (p.x > yards(10.5)) deep = true;
         if (p.x > yards(6.5) || abs(p.y) > yards(7)) continue;
-        if (abs(p.y - te_y) < yards(1)) continue; // the man over the tight end (his shade: 0.7 yd): he has a blocker
+        if (abs(p.y - te_ys[0]) < yards(1) || abs(p.y - te_ys[1]) < yards(1) || abs(p.y - te_ys[2]) < yards(1))
+            continue; // the man over a tight end (his shade: 0.7 yd): he has a blocker
         if (lb_[std::size_t(i)] && roles_[std::size_t(i)].job != Job::Blitz) continue; // the base package's linebacker: the extra blocker has him
         up[std::size_t(i)] = true;
         if (abs(p.y) < mike_y) {

@@ -334,6 +334,8 @@ struct PassReport {
     // Phase A6 (13 5, 7, 8): the hot count, the Tex stunt, the Mike creeper.
     bool hot_expected = false;     // the count left a rusher unaccounted and the QB knew the hot side
     bool hot_thrown = false;       // he threw his pre-snap hot
+    bool motion = false;           // a receiver was in motion at the snap (the QB knew man or zone)
+    int stayed_in = 0;             // tight ends or fullbacks kept in to block at the snap (section 22)
     bool sight_converted = false;  // a receiver ran his sight route
     bool stunt = false;            // the defence ran a stunt (PassSetup::stunt_kind)
     Front front = Front::Even;     // the front played
@@ -367,8 +369,16 @@ struct PassSetup {
     // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a
     // tight end in-line on side te_side (+1 left: he replaces receiver 1; -1 right: receiver 2);
     // 12 = a second tight end in-line on the other side (the other slot); 21 = a fullback in the
-    // other slot's place, offset behind the guard on the side away from the tight end.
+    // other slot's place, offset behind the guard on the side away from the tight end. 13 = 12 plus
+    // a wing tight end (a yard off the line outside the tight end) in the #1's place on his side;
+    // 22 = 21 plus that wing (Rob 2026-11-19).
     int personnel = 10;
+    // Pre-snap motion (Rob 2026-11-19; 10 and 11 personnel, passes): the slot away from the tight
+    // end (the right slot in 10) is in motion at the snap.
+    bool motion = false;
+    // A tight end or fullback staying in to block on a dropback (section 22): -1 the AI's rule (only
+    // against an all-out pressure look: nobody deep), 0 never, 1 whenever he isn't the first read.
+    int stay_in = -1;
     int te_side = -1;
     LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight ends as blockers (and their weight)
     LinemanRatings fb_block = LinemanRatings::overall(62, 112); // the fullback as a blocker (and his weight)
@@ -444,7 +454,12 @@ public:
     BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
     int tight_end() const { return te_; } // receiver index of the in-line tight end, -1 none
     int second_tight_end() const { return te2_; } // 12 personnel: the other in-line tight end
-    int fullback() const { return fb_; }          // 21 personnel: the fullback's receiver index
+    int fullback() const { return fb_; }          // 21 / 22 personnel: the fullback's receiver index
+    int wing() const { return wing_; }            // 13 / 22 personnel: the wing tight end's receiver index
+    bool stays_in(int i) const { return stay_in_[static_cast<std::size_t>(i)]; } // blocking on a pass
+    // Not a target: the back picking up a blitzer, or a tight end / fullback staying in.
+    bool blocking(int i) const { return (i == 4 && back_blocking_) || (i >= 0 && i < 5 && stay_in_[static_cast<std::size_t>(i)]); }
+    int motion() const { return motion_; }        // the receiver in motion, -1 none
     bool linebacker(int d) const { return d >= 0 && d < 7 && lb_[std::size_t(d)]; } // a base-package linebacker in a nickel's place
     // The route receiver i runs (the concept's, or the tight end's substitute).
     Route route_of(int i) const;
@@ -567,7 +582,9 @@ private:
     bool route_ready(int i) const;
     void line_inputs(std::vector<BodyInput>& frame);
     void protection();
-    void pick_up(BodyId blocker, int defender, bool back);
+    void pick_up(BodyId blocker, int defender, bool back, const LinemanRatings* ratings = nullptr);
+    void stay_in_inputs(std::vector<BodyInput>& frame); // the tight end or fullback staying in to block
+    void setup_stay_in_and_motion();
     bool held_by_blocker(BodyId rusher) const;
     std::vector<BodyId> rush_bodies() const;
     Input blitz_input(int i);
@@ -678,7 +695,11 @@ private:
     int cutoff_ol_ = -1;                 // the backside tackle cutting off
     int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
     int te2_ = -1;                       // 12 personnel: the second tight end
-    int fb_ = -1;                        // 21 personnel: the fullback
+    int fb_ = -1;                        // 21 / 22 personnel: the fullback
+    int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
+    std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass
+    std::array<int, 5> stay_pick_{-1, -1, -1, -1, -1}; // ... and the blitzer he's picked up
+    int motion_ = -1;                    // the receiver in motion at the snap
     std::array<bool, 7> lb_{};           // defenders playing as base-package linebackers
     bool inline_te(int i) const { return i >= 0 && (i == te_ || i == te2_); }
     std::array<bool, 5> seals_{};        // runs: this tight end / fullback blocks a second-level man (seal or lead)

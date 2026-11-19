@@ -13,19 +13,23 @@
 namespace fsim {
 
 namespace {
-const int kPersonnel[4] = {10, 11, 12, 21};
-int pick_personnel(const std::array<Scalar, 4>& mix, Scalar u)
+const int kPersonnel[6] = {10, 11, 12, 21, 13, 22};
+int pick_personnel(const std::array<Scalar, 6>& mix, Scalar u)
 {
     Scalar total = 0;
     for (Scalar v : mix) total += v;
     Scalar acc = 0;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 6; ++i) {
         acc += mix[std::size_t(i)] / total;
         if (u < acc) return kPersonnel[i];
     }
     return 11;
 }
-int personnel_slot(int personnel) { return personnel == 10 ? 0 : personnel == 12 ? 2 : personnel == 21 ? 3 : 1; }
+int personnel_slot(int personnel)
+{
+    return personnel == 10 ? 0 : personnel == 12 ? 2 : personnel == 21 ? 3 : personnel == 13 ? 4 : personnel == 22 ? 5 : 1;
+}
+bool heavy_personnel(int personnel) { return personnel == 12 || personnel == 21 || personnel == 13 || personnel == 22; }
 } // namespace
 
 namespace {
@@ -448,7 +452,7 @@ PassSetup Game::setup_for_next()
         if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
         if (te && state_.down <= 2 && dist >= 3) pool.push_back(9); // the bootleg (Rob 2026-11-19)
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
-        if (s.personnel == 12 || s.personnel == 21) {
+        if (heavy_personnel(s.personnel)) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat
             // and mesh need him, and from 12 / 21 he's a blocker (T: 2.2-3.9 yards a dropback). Verticals
             // with the tight ends up the seams, dagger, slant-flat, Y-option, and play-action twice
@@ -459,6 +463,7 @@ PassSetup Game::setup_for_next()
             if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);
         }
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
+        s.motion = (s.personnel == 10 || s.personnel == 11) && u01() < r.motion_rate; // pre-snap motion (Rob 2026-11-19)
     }
 
     // The defensive call sheet (docs/coverage-next.md item 4): the NFL mix, shifted by situation
@@ -497,7 +502,7 @@ PassSetup Game::setup_for_next()
     // Personnel (T; Rob 2026-11-18): an in-line tight end draws a safety down (single-high), four
     // wide spreads the defence into two-high shells.
     // Two tight ends or a fullback (12, 21) more so: base defence, a safety down.
-    const bool heavy = s.personnel == 12 || s.personnel == 21;
+    const bool heavy = heavy_personnel(s.personnel);
     for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2})
         scale(c, heavy ? Scalar(0.7) : s.personnel == 11 ? Scalar(0.85) : Scalar(1.3));
     for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match})

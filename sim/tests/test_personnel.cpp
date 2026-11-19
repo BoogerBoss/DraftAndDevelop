@@ -103,10 +103,10 @@ TEST_CASE("the game's personnel rates reach the plays")
 {
     GameSetup gs;
     gs.seed = 77;
-    gs.rules.personnel_mix = gs.rules.personnel_long = gs.rules.personnel_short = {1, 0, 0, 0};
+    gs.rules.personnel_mix = gs.rules.personnel_long = gs.rules.personnel_short = {1, 0, 0, 0, 0, 0};
     Game none(gs);
     none.play_all();
-    gs.rules.personnel_mix = gs.rules.personnel_long = gs.rules.personnel_short = {0, 1, 0, 0};
+    gs.rules.personnel_mix = gs.rules.personnel_long = gs.rules.personnel_short = {0, 1, 0, 0, 0, 0};
     Game all(gs);
     all.play_all();
     CHECK(none.hash() != all.hash()); // the personnel reaches the plays
@@ -491,7 +491,7 @@ TEST_CASE("the play caller picks personnel by situation")
             if (game.over()) break;
             if ((s.down >= 3 && s.to_go <= 2) || s.yards_to_goal <= 3) {
                 ++short_n;
-                if (s.personnel == 12 || s.personnel == 21) ++short_heavy;
+                if (s.personnel != 10 && s.personnel != 11) ++short_heavy; // 12, 21, 13, 22
             } else if (s.down >= 3 && s.to_go >= 7) {
                 ++long_n;
                 if (s.personnel == 10) ++long_ten;

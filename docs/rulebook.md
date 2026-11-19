@@ -1521,10 +1521,12 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
-  - Personnel (section 22): 13 and 22 (three tight ends, goal-line sets), play-action beyond PA
+  - Personnel (section 22): the offense's own goal-line sets (three tight ends in-line, jumbo
+    packages), play-action beyond PA
     cross and the boot (the line physically selling the run - it costs the pass set today; the
-    naked boot with the end unblocked; throwing on the run less accurately), a tight end or the
-    fullback staying in to block on passes, motion, checks to a pass at the line. Deep catches still gain about 8 yards after the first tackle attempt (short
+    naked boot with the end unblocked; throwing on the run less accurately), the AI keeping a tight end or the
+    fullback in to block (built, not worth it yet), motion with a running start (jet, orbit),
+    checks to a pass at the line. Deep catches still gain about 8 yards after the first tackle attempt (short
     catches and runs about 2.5; NFL yards after the catch on 20+ air yards ~4): one defender near
     the catch, and if he misses or is beaten the next is far away - often in the middle of the field,
     where NFL deep balls are more often down the sideline; the defence's
@@ -1651,19 +1653,46 @@ lineman's set; default 65 across, 115 kg - the tight ends play at that weight) a
   12 ~22%, 21 ~6%, 13 / 22 ~4%, 10 a few percent, more on 3rd and long), the tight end on either
   side at random:
 
-  | Situation | 10 | 11 | 12 | 21 |
-  |---|---|---|---|---|
-  | Normal | 8% | 62% | 22% | 8% |
-  | 3rd / 4th and 7+ | 45% | 50% | 5% | - |
-  | Short yardage (3rd / 4th and 1-2, or inside the 3) | - | 25% | 45% | 30% |
+  | Situation | 10 | 11 | 12 | 21 | 13 | 22 |
+  |---|---|---|---|---|---|---|
+  | Normal | 7% | 61% | 22% | 7% | 1.5% | 1.5% |
+  | 3rd / 4th and 7+ | 45% | 50% | 5% | - | - | - |
+  | Short yardage (3rd / 4th and 1-2, or inside the 3) | - | 20% | 35% | 20% | 12% | 13% |
 
   The run chance scales by personnel (`Rules::personnel_run`): x0.55 from 10, 0.95 from 11, 1.15
-  from 12, 1.3 from 21 (T: NFL 2024 about 47% runs from 12, 55% from 21; in games 15% from 10, 36%
-  from 11, 48% from 12, 54% from 21). From 12 and 21 the pass menu drops the concepts built on a
+  from 12, 1.3 from 21, 1.4 from 13, 1.45 from 22 (T: NFL 2024 about 47% runs from 12, 55% from 21;
+  in games 15% from 10, 36% from 11, 48% from 12, 54% from 21). From 12, 21, 13 and 22 the pass menu drops the concepts built on a
   slot receiver (smash, curl-flat, mesh: 2.2-3.9 yards a dropback with a blocker in his place) for
   four verticals, slant-flat, dagger, Y-option (6 or less to go), play-action twice over on early
   downs and in short yardage, and stick-nod now and then. The call sheet knows the personnel
-  (section 12).
+  (section 12); 13 and 22 count as heavy sets everywhere 12 and 21 do (the base defence, the call
+  sheet, the pass menu).
+- **13 and 22** (Rob 2026-11-19): a **wing** tight end - a yard off the line, 5.8 yd across
+  (1.4 yd outside the in-line tight end) - in the place of the #1 receiver on the tight end's side.
+  13 = 12 plus the wing, 22 = 21 plus the wing. He has a tight end's frame and blocking ratings;
+  on runs he seals like the in-line tight ends; on passes he runs the #1's route. The run check
+  (section 17) doesn't count the man over any tight end, the wing included. Measured (Cover 3, 20
+  reps x every run): 12 5.17 a carry, 21 5.23, 13 5.21, 22 5.53; across every coverage 13 4.11, 22
+  3.95 (12 3.98, 21 3.77).
+- **Staying in to block** (`PassSetup::stay_in`; Rob 2026-11-19): on a dropback that isn't the
+  quick game the fullback - else the second in-line tight end - stays in unless he's the first
+  read. He sets just behind where he lined up (out of his tackle's way), takes the first blitzer
+  coming off his edge (outside the guard on his side, inside 3 yd of the line) once he sees him
+  (lag 3 + 9 x (1 - anticipation) ticks), and if nobody's come by 1 s he releases into his route (the
+  check-release). He's not a target until then; the QB skips a read step that's only his; the
+  count's hot is off (he's the sixth blocker).
+  - **The AI doesn't use it yet** (T, 12 and 21, 40 reps x 6 concepts): it costs more than it
+    saves - Cover 3 10.4 -> 8.8 yards a dropback, Cover 0 sacks 18.8% -> 28.3%. The man staying in
+    is the slot-side hot receiver the QB beats the blitz with, and the sim's sacks come from the
+    defensive tackles beating the guards, which a sixth blocker on the edge doesn't touch. (Setting
+    between the end and the QB to help, he crowded the tackle: 18% sacks from 12 personnel.)
+- **Motion** (`PassSetup::motion`, `Rules::motion_rate`; Rob 2026-11-19): on half of the
+  dropbacks from 10 and 11 personnel the slot away from the tight end (the right slot in 10) goes in
+  a short motion, set by the snap. What it buys is the look: a man defender travels with him, a zone
+  bumps over, and the QB knows man or zone before the snap (his read engine's man / zone call is
+  made, and right). (T: a running start at the snap - 3 m/s across and 1.5 upfield, or 1 and 0.8 -
+  cost 0.4-0.5 yards a dropback: his route is built from a standing start.) Measured (11 personnel,
+  every coverage, concepts 0-5): 7.12 yards a dropback with it, 7.01 without.
 - **Measured, heavy sets** (Rob 2026-11-18):
   - Against Cover 3 (all runs, 1,300 reps each): 11 4.7 a carry, 12 4.1, 21 4.5 (10 4.6). NFL 12
     personnel runs ~0.2-0.3 below 11: two-tight-end runs are about 0.3 short - a known gap.

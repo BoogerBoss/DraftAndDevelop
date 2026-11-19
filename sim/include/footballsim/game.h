@@ -70,15 +70,20 @@ struct Rules {
     Scalar false_start_away = Scalar(1.15);  // crowd noise: the visitors' line (home x 0.85)
     Scalar offside_rate = Scalar(0.0062);    // per snap, at the defensive line's average proneness 1
     Scalar hard_count = Scalar(2.5);         // 3rd or 4th and 1-2: the hard count draws the defence offside
-    // Offensive personnel (Rob 2026-11-18): shares of 10, 11, 12 and 21 on a normal down, on 3rd
-    // and 4th and 7+, and in short yardage (3rd and 4th and 1-2, or inside the 3). NFL 2024: 11 ~60%,
-    // 12 ~22%, 21 ~6%, 13 / 22 ~4%, 10 a few percent (more on 3rd and long).
-    std::array<Scalar, 4> personnel_mix{Scalar(0.08), Scalar(0.62), Scalar(0.22), Scalar(0.08)};
-    std::array<Scalar, 4> personnel_long{Scalar(0.45), Scalar(0.50), Scalar(0.05), Scalar(0)};
-    std::array<Scalar, 4> personnel_short{Scalar(0), Scalar(0.25), Scalar(0.45), Scalar(0.30)};
-    // Run share by personnel: the call's run chance x 0.55 (10), 0.95 (11), 1.15 (12), 1.3 (21) (T: NFL
-    // 2024 runs about 47% from 12, 55% from 21; at 1.3 / 1.45 it was 53% / 62%).
-    std::array<Scalar, 4> personnel_run{Scalar(0.55), Scalar(0.95), Scalar(1.15), Scalar(1.3)};
+    // Offensive personnel (Rob 2026-11-18; 13 and 22 2026-11-19): shares of 10, 11, 12, 21, 13 and
+    // 22 on a normal down, on 3rd and 4th and 7+, and in short yardage (3rd and 4th and 1-2, or
+    // inside the 3). NFL 2024: 11 ~60%, 12 ~22%, 21 ~6%, 13 / 22 ~4% (most of them in short yardage
+    // and at the goal line), 10 a few percent (more on 3rd and long).
+    std::array<Scalar, 6> personnel_mix{Scalar(0.07), Scalar(0.61), Scalar(0.22), Scalar(0.07), Scalar(0.015), Scalar(0.015)};
+    std::array<Scalar, 6> personnel_long{Scalar(0.45), Scalar(0.50), Scalar(0.05), Scalar(0), Scalar(0), Scalar(0)};
+    std::array<Scalar, 6> personnel_short{Scalar(0), Scalar(0.2), Scalar(0.35), Scalar(0.2), Scalar(0.12), Scalar(0.13)};
+    // Run share by personnel: the call's run chance x 0.55 (10), 0.95 (11), 1.15 (12), 1.3 (21),
+    // 1.4 (13), 1.45 (22) (T: NFL 2024 runs about 47% from 12, 55% from 21; at 1.3 / 1.45 it was 53% /
+    // 62%; 13 and 22 run about 60-65%).
+    std::array<Scalar, 6> personnel_run{Scalar(0.55), Scalar(0.95), Scalar(1.15), Scalar(1.3), Scalar(1.4), Scalar(1.45)};
+    // Pre-snap motion on dropbacks from 10 and 11 personnel (Rob 2026-11-19; NFL 2024: motion at or
+    // before the snap on well over half of snaps).
+    Scalar motion_rate = Scalar(0.5);
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
 };
 
