@@ -200,7 +200,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Group sliders (02 P9; 04 A4):** only pull teaching down for that group:
   **effective = teaching × (1 − (20 − group) ÷ 30)**. E.g. Technical 15: OL 20 → 15, TE 15 → 12.5, QB 5 → 7.5.
   They drive player growth (T/M/P), scheme learning speed (Mental), retraining speed (Technical), slightly slower
-  veteran decline, practice-report accuracy (a fixed small narrowing), and a small morale effect. **Never on game
+  veteran decline, and a small morale effect (no longer practice-report accuracy: #28). **Never on game
   day.**
 - **How coaches grow (02 P9, #21):** sliders grow mostly from coaching that group. **Young coaches' sliders drift
   toward the head coach's and coordinators'** (weighted to their own side of the ball), **only upward**, roughly full
@@ -225,6 +225,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   | Running offence / defence practice | 2 each | Yes |
   | Special teams | 3 | Yes |
   | Cutting game film | 2 | Yes |
+  | Practice reports, offence / defence (#28) | 2 each | Yes |
   | Scout team and youth development | 2 | Yes |
   | Small group: QB, RB, WR, TE, Edge, LB | 2 each | Yes |
   | Big group: OL, DL, DB | 3 each | Yes |
@@ -269,7 +270,13 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   by hindsight reports; position expertise; one pool hired into college or pro roles; no regions. Scout coverage comes from **Organisation** (Rob 2026-11-18).
 - **Boards (03 R3):** a consensus board and your director's board (with your pins); each scout's board one click away.
   The consensus is the **public media / league consensus**, shown beside your director's board (Rob 2026-11-18).
-  **Practice reports** for your own players (02 F12); making their accuracy a duty: design backlog #28.
+  **Practice reports (#28, approved 2026-11-19; proposals/28-practice-report-duty.md):** the **Practice reports,
+  offence / defence** duty (load 2, shareable; default the coordinator; uncovered → the coach running that side's
+  practice at 75 %) writes every report on that side from his Scouting ratings. A **weekly note** at the Friday stop
+  (grade with meter, a football note, anything new; only notable ones flagged) and a **full evaluation** at the end of
+  camp, the bye and season end. Accuracy sets how fast own-player bands narrow (one formula: 0.3 × (0.6 + 0.8 × A ÷ 20)
+  × film × Evaluator × exposure), the shown value's error and the practice grade's error; decisions read the shown
+  grade. **Potential** keeps an error floor and a random band offset (#25 §3b), so a band's midpoint never gives it away.
 - **Pro report (03 #37, Rob 2026-11-18):** the director of player personnel's report replaces a trade hub:
   availability, shopping, rumours, targets, cap-trouble hints; quality from his ratings and biases.
 - **Budget (03 R8):** split pro / college; international inside college (costlier, slower).
@@ -591,8 +598,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 26. **Proficiency per position or per role** (was C25): to decide.
 27. **Align personality traits and hidden traits** for players and coaches (was C27): learning is a hidden trait; one
     consistent list of what is personality and what is hidden, on both sides.
-28. **Practice-report accuracy as a duty** (was C30): not a duty yet; decide its load, who can hold it, and how the
-    Scouting rating and group slider feed it.
+28. ~~**Practice-report accuracy as a duty**~~ — **done:** approved 2026-11-19 (§8; proposals/28-practice-report-duty.md).
 29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
 30. ~~**Why? scope**~~ — **done:** approved 2026-11-19 (§15 "What Why? may show"; proposals/30-why-scope.md).
 31. **Randomness, revisit** (was C4): 09's realism slider is undefined. Decide whether a play-outcome luck setting is

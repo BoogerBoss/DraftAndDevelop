@@ -285,7 +285,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 | F9 | Prospect profile | Shows the **visible profile** of his hidden prospect type (Traits-based · Production-based · Polished · Project), plus **your staff's projected draft range** and **where he'd fit on your depth chart**, shown **against the public mock-draft range**. Scouts can mislabel; the exact type only appears in hindsight |
 | F10 | Flags | Injury (medicals; severity fogged) · Character (interviews / background) · Legacy (public) |
 | F11 | Whose numbers | Default: your director of player personnel's board, with the **public media / league consensus shown beside it** (Rob 2026-11-18); each scout's own report one click away (name, confidence, track record); disagreements flagged |
-| F12 | Own players: **practice reports** | Your own players get **practice reports** (same format as prospect reports), written by **that side's coordinator and the position coach**; the **head coach's ability also influences** their accuracy. Better coaches = tighter, truer reads |
+| F12 | Own players: **practice reports** | Your own players get **practice reports** (same format as prospect reports), written by **that side's practice-reports duty holder** (default the coordinator; #28, Rob 2026-11-19, replaces "the coordinator and the position coach, the head coach influencing"): a weekly note and a full evaluation at camp's end, the bye and season end. Better coaches = tighter, truer reads |
 
 **Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
 (Poor / Average / Good / Great / Elite). **Agreed 2026-11-16:**

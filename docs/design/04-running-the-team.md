@@ -117,6 +117,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   | Running offence / defence practice | 2 each | Yes | Game preparation |
   | Special teams | 3 | Yes | Special teams |
   | **Cutting game film** | 2 | Yes | Game preparation |
+  | **Practice reports, offence / defence** (#28, 2026-11-19) | 2 each | Yes | Scouting (the five, by area) |
   | **Scout team and youth development** | 2 | Yes | Game preparation (the scout-team look) + group-sliced Technical / Mental / Physical (development) |
   | Small position group: QB, RB, WR, TE, **Edge**, LB | 2 each | Yes | Group-sliced Technical / Mental / Physical |
   | Big position group: OL, DL, DB | 3 each | Yes | Group-sliced Technical / Mental / Physical |
@@ -145,8 +146,9 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   developer, which is why position coaches matter.
   - **What the sliced ratings drive:** player growth (technical / mental / physical), **scheme familiarity** speed
     (Mental), **position retraining** speed (Technical, using the new position's group), **veteran decline** slowed
-    slightly, **practice reports** on your own players (narrows the band by a fixed small amount), and a **small
-    morale / relationship effect** for players under a good coach for their position (a storyteller hook).
+    slightly, and a **small
+    morale / relationship effect** for players under a good coach for their position (a storyteller hook). (They no
+    longer narrow practice-report bands: only the practice-reports duty holder reads, #28, Rob 2026-11-19.)
     Discipline and penalties stay with Influence (Topic 5 L5). None of these act on game day.
   - **S&C coaches** usually have high sliders across the board, but one can still be better with the 180 lb athlete
     than the 320 lb lineman.
