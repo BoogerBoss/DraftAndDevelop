@@ -18,7 +18,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--sc
 | # | Item | Decision |
 |---|---|---|
 | 1 | Mood model | Factors: playing time / snaps, role vs promises, contract, winning, coaches and teammates, how you've treated him (injury report, promises, trade shopping), location. **Shaped by personality and personality traits**, e.g. "Home-team player" (happier near home / with his original team), "Warm-weather player" (unhappy in cold cities). Trait list in pass 2 |
-| 2–3 | Reasons and visibility | **Dated, fading reasons shown as + or − only — never a number.** You can always see *how* a player reacted to something, but **how much it matters is your coach's estimate, and it can be wrong**. Accuracy from position coach, captains and staff relationships; a guarded player can hide unhappiness |
+| 2–3 | Reasons and visibility | **Dated, fading reasons shown as + / ++ or − / −− only — never a number** (two levels: #30, Rob 2026-11-19). You can always see *how* a player reacted to something, but **how much it matters is your coach's estimate, and it can be wrong**. Accuracy from position coach, captains and staff relationships; a guarded player can hide unhappiness |
 | 4 | What mood affects | Negotiation willingness, trade requests, holdouts, influence on teammates, development — **and on-field performance, scaling exponentially with bad morale**: slightly upset ≈ −2, completely checked out = a major hit. **Possible on-field behaviours** from a mix of mood and personality: not sprinting / loafing, freelancing or not following the play call. Detail in pass 2 |
 | 4a | **Coaches modulate morale** | **New.** Coaching ratings affect how positive or negative a morale reaction is (a great motivator softens bad news and boosts good news). A dedicated **discipline** rating is TBD |
 
@@ -43,7 +43,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--sc
 |---|---|---|
 | 13 | Rivalries | Keep: team–team and player–player, from close games, eliminations, trades, FA departures |
 | 14 | Storyteller | **Keep.** A director that builds events from real league state (players near boiling point, contract years, poachable coordinators, rivals) and fits them to the team's situation. Every event has a traceable cause. **It is not a shield for a poorly managed team** — bad things can come in spurts, and a badly run team earns its trouble |
-| 15 | Storyteller settings | Keep: personalities steady / calm / chaotic; frequency incl. off; never during games. **Pacing is a slider**: from "events come whenever the state says so (spurts allowed)" to "strongly spaced out". The "ease off when struggling" behaviour is part of that slider, not forced on **In the settings menu this is called "Events"** (Topic 9 7a: event frequency, style, pacing). |
+| 15 | Storyteller settings | Keep: personalities steady / calm / chaotic; frequency incl. off; never during games. **Pacing is a slider**: from "events come whenever the state says so (spurts allowed)" to "strongly spaced out". The "ease off when struggling" behaviour is part of that slider, not forced on **In the settings menu this is called "Events"** (Topic 9 7a: event frequency, style, pacing). **Like every setting, Events lock at save start; changing them switches the save to Commissioner mode** (Rob 2026-11-18). |
 | 16 | Core cast | Keep: story weight on 8–12 marquee people |
 | 17 | Culture book | Merged into behavioural reputation (Topic 3 #26) — culture is earned. _Declared philosophies replaced by earned **team identity** (pass 3, S8)_ |
 | 18 | Goals tied to stories | Keep |
@@ -61,7 +61,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#5-locker-room-and-story--sc
 | Player mood factors | **Keep + personality traits** (1) |
 | Chemistry, leaders, troublemakers, trade requests | **Keep** (5, 7) |
 | Hierarchy and social groups | **Keep** (5) |
-| Dated, decaying reasons in tooltips | **Changed** — + / − only, size estimated by coaches (2–3) |
+| Dated, decaying reasons in tooltips | **Changed** — + / ++ / − / −− only, size estimated by coaches (2–3) |
 | Named pairings; playoff grudges | **Keep**; grudges later (6) |
 | Code of conduct | **Keep** (10) |
 | Team meetings | **Keep + weekly post-game meeting** (11) |
@@ -92,12 +92,12 @@ coach; **events change mood and behaviour, never personality**.
 
 | # | Item | Decision |
 |---|---|---|
-| L1 | **Preferences** (was "home-team / warm-weather" traits) | **Every player has the full list of preferences**, each rated **1–20 from unimportant to highly important** (changed from 1–5). Preferences with a direction carry both (e.g. climate: **warm, 16/20**; market: big stage or quiet town). **Importance shifts slowly over time** (e.g. veterans care more about winning). They affect **interest in negotiations** and **general happiness with a team**. Draft list: hometown, original team, climate (warm / cold), market size (big stage / quiet town), scheme, home country (international players), **taxes / take-home pay** (added 2026-11-16, Topic 6). **Coaches have preferences too** (used when hiring / negotiating with staff). Fogged. **Full detail in pass 3** |
+| L1 | **Preferences** (was "home-team / warm-weather" traits) | **Every player has the full list of preferences**, each rated **1–20 from unimportant to highly important** (changed from 1–5). Preferences with a direction carry both (e.g. climate: **warm, 16/20** — _stored like this, **shown as words** (Rob 2026-11-18, Topic 9 numbers-vs-words rule)_; market: big stage or quiet town). **Importance shifts slowly over time** (e.g. veterans care more about winning). They affect **interest in negotiations** and **general happiness with a team**. Draft list: hometown, original team, climate (warm / cold), market size (big stage / quiet town), scheme, home country (international players), **taxes / take-home pay** (added 2026-11-16, Topic 6). **Coaches have preferences too** (used when hiring / negotiating with staff). Fogged. **Full detail in pass 3** |
 | L2 | Morale on the field | 5 levels, exponential: Happy (+1) · Content (0) · Unsettled (−2 key ratings) · Unhappy (~−5, occasional loafing on backside plays) · Checked out (−10 or worse; loafing, freelancing, ignoring play calls). High professionalism limits the dip and blocks loafing; low professionalism + low resilience worsen it |
 | L3 | Spotting loafing | Yes — film and practice reports show it, and that clears the fog on his mood |
-| L4 | Teammates on the field | A little: a checked-out WR lowers the QB's trust (fewer targets); an upset leader spreads unrest through his social group |
+| L4 | Teammates on the field | A little: a checked-out WR lowers the QB's trust (fewer targets); an upset leader spreads unrest through his social group. **Only between players in the same social group, or from a player high in the hierarchy** (Rob 2026-11-18). Small, works **both ways** (a happy, influential veteran lifts his group), and shown in the Why? panel as a mood reason (e.g. "unsettled by WR1, same group −"); its on-field effect is the morale level's temporary modifier on the rating's Why? (− only). No hidden rating is named and no number shown (#30, 2026-11-19) |
 | L5 | Coach influence | _Pass 3 (Topic 2 P9): discipline and motivation are merged into one coach rating, **Influence** (motivation, discipline, man management, culture)._ It enforces the code of conduct, cuts loafing and penalties, softens bad news, lifts effort and scales morale reactions (#4a); strict coaches can still irritate high-ego players (personality). Head coach counts most; position coaches for their rooms |
-| L6 | Meetings (all delegable) | **Camp opening:** one tone-setting message ("Championship or bust", "Development year", "Earn your spot") that sets expectations. **Weekly post-game:** 1–2 talking points (praise / criticise team or individuals, call out effort). **End of season:** **exit interviews with the captains and any player who requests one** (he may ask for a new role next year, etc.), plus a team review **Topic 9 6g (Rob 2026-11-18): meetings appear only when something changed, never as a forced weekly click.** |
+| L6 | Meetings (all delegable) | **Camp opening:** one tone-setting message ("Championship or bust", "Development year", "Earn your spot") that sets expectations. **Weekly post-game:** 1–2 talking points (praise / criticise team or individuals, call out effort). **End of season:** **exit interviews with the captains and any player who requests one** (he may ask for a new role next year, etc.), plus a team review **Topic 9 6g (Rob 2026-11-18): meetings appear only when something changed, never as a forced weekly click — except camp opening and exit interviews, which happen every year (Rob 2026-11-18).** |
 | L7 | Storyteller events | Contracts, locker room, media, staff, off-field, on-field (milestones, streaks, slumps), league |
 | L7b | Boiling point | Hidden pressure per player, built from negative mood reasons; low resilience / professionalism fill it faster; thresholds let the storyteller fire events |
 | L7c | Pacing slider | 1 (calm: at most one major event every ~4 weeks) to 5 (state-driven, bursts allowed); default 3 |
@@ -151,5 +151,5 @@ coach; **events change mood and behaviour, never personality**.
 - Arrests / suspensions: in or out?
 
 ## Open questions (TBD, not blocking)
-- Can a player's on-field loafing be spotted by coaches / film, and does it clear fog on his mood?
-- Do teammates' moods affect each other on the field (e.g. a checked-out WR upsets the QB)?
+- ~~Can a player's on-field loafing be spotted by coaches / film, and does it clear fog on his mood?~~ **Answered (L3): film and practice reports log loafing, which clears the fog on his mood.**
+- ~~Do teammates' moods affect each other on the field (e.g. a checked-out WR upsets the QB)?~~ **Answered (L4, Rob 2026-11-18): yes, only within a social group or from an influential player; small, both ways.**

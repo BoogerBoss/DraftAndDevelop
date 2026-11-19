@@ -205,6 +205,7 @@ Input RushPair::ai_rusher_input(Vec2 qb)
 {
     const Body& r = w_.body(rusher_);
     const Body& b = w_.body(blocker_);
+    if (run_read_) return Input::from_stick(normalized_or(qb - r.pos, {-1, 0}) * Scalar(0.45)); // playing the fake: no moves
     Vec2 stick;
     if (run_) {
         stick = normalized_or(qb - r.pos, {-1, 0}); // qb = the ball carrier on a run
@@ -457,13 +458,13 @@ void RushPair::engage()
         // Defender's technique and strength against the blocker's. Some win at the snap and are in
         // the backfield before the handoff (penetration: the tackle for loss); more get off later,
         // 0.3-1.0 s after the hands lock.
-        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength));
+        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + run_edge_;
         if (double_) {
             // Under a double: e2 = his strength against the pair's average, half his technique
             // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
             // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
             const Scalar e2 = unit(rr_.strength) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
-                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15);
+                              Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15) + run_edge_;
             const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
             if (w_.rng().next_unit() < p_split) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
             goto hands;
@@ -507,7 +508,7 @@ void RushPair::release_double(Scalar early_bonus)
     if (!double_) return;
     double_ = false;
     if (run_shed_tick_ >= 0) return; // already split it
-    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + early_bonus;
+    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + early_bonus + run_edge_;
     const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
     const Scalar roll = w_.rng().next_unit();
@@ -571,8 +572,10 @@ void RushPair::hash_into(Hasher& h) const
     h.add(lunge_dir_);
     h.add_u8(spin_wasted_ ? 1 : 0);
     h.add_u8(run_ ? 1 : 0);
+    h.add_u8(run_read_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(run_shed_tick_ + 1));
     h.add_u8(run_rolled_ ? 1 : 0);
+    h.add(run_edge_);
     h.add_u8(double_ ? 1 : 0);
     h.add_u8(cutoff_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>((late_ ? 1 : 0) | (inactive_ ? 2 : 0) | (custom_roll_ ? 4 : 0) | (expecting_ ? 8 : 0)));

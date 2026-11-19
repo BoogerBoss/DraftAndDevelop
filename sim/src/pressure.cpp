@@ -50,8 +50,22 @@ void PassPlay::setup_pressure()
     if (setup_.stunt && !setup_.creeper) {
         const Scalar away = w_.body(receivers_[4]).pos.y >= 0 ? Scalar(-1) : Scalar(1);
         stunt_side_ = static_cast<int>(w_.rng().next_unit() < Scalar(1.3) / Scalar(2.3) ? away : -away);
-        stunt_dt_ = stunt_side_ > 0 ? 1 : 2;
-        stunt_de_ = stunt_side_ > 0 ? 0 : 3;
+        // stunt_dt_ is the penetrator, stunt_de_ the looper: Tex the tackle penetrates and the end
+        // loops; E-T the other way round.
+        const int tackle = stunt_side_ > 0 ? 1 : 2, end = stunt_side_ > 0 ? 0 : 3;
+        const bool et = setup_.stunt_kind == StuntKind::ET;
+        stunt_dt_ = et ? end : tackle;
+        stunt_de_ = et ? tackle : end;
+        // E-T: the end rushes as an inside man - straight through the tackle's inside shoulder, the
+        // hand fight deciding it (T: steered inside with the tackle's hands on him he went through
+        // the B gap untouched - 11.7% sacks against Tex's 6.6%; steered only until hands locked, as
+        // an edge rusher he arced back outside and never got inside).
+        if (et) {
+            const std::size_t ke = std::size_t(end);
+            const int bo = pair_ol_[ke];
+            pairs_[ke] = std::make_unique<RushPair>(w_, ol_[std::size_t(bo)], dl_[ke], setup_.line[std::size_t(bo)], setup_.rush[ke], RushStyle::Power,
+                                                    Vec2{0, -static_cast<Scalar>(stunt_side_)}, false);
+        }
         stunt_loop_t_ = Scalar(0.40) - Scalar(0.15) * unit(setup_.rush[std::size_t(stunt_de_)].speed);
         report_.stunt = true;
     }
@@ -75,13 +89,15 @@ void PassPlay::pressure_inputs(std::vector<BodyInput>& frame)
     if (stunt_side_ != 0) {
         const Scalar s = static_cast<Scalar>(stunt_side_);
         const BodyId dt = dl_[std::size_t(stunt_dt_)], de = dl_[std::size_t(stunt_de_)];
-        // The penetrator: into the tackle's inside shoulder until the loop, occupying the guard and
-        // the tackle.
+        const bool et = setup_.stunt_kind == StuntKind::ET;
+        // The penetrator: Tex, the tackle into the offensive tackle's inside shoulder; E-T, the end
+        // into the B gap at the guard's outside shoulder - at the line until the loop, occupying the
+        // guard and the tackle.
         if (!stunt_looped_ && !w_.link_between(pairs_[std::size_t(stunt_dt_)]->blocker(), dt)) {
             const Body& b = w_.body(dt);
             // (T: the research then sends him upfield-outside to (-1.5, 3.6); here that handed him a
             // free lane behind the tackle, so he stays on the tackle's inside shoulder at the line.)
-            const Vec2 aim{0, s * yards(2.7)};
+            const Vec2 aim{0, s * yards(et ? 1.9 : 2.7)};
             set_input(frame, dt, Input::from_stick(steer_to(b.pos, aim, Scalar(0.3)), kButtonSprint));
         }
         // The looper: two jab steps upfield; on a failed pass-off, flat inside behind the penetrator
@@ -90,7 +106,19 @@ void PassPlay::pressure_inputs(std::vector<BodyInput>& frame)
         if (!looper_held && (!stunt_looped_ || looper_free_)) {
             const Body& b = w_.body(de);
             Vec2 aim;
-            if (t < stunt_loop_t_) aim = Vec2{yards(0.3), s * yards(4.1)};
+            if (et) {
+                // E-T: the tackle jabs at the guard, then loops outside behind the crashing end (a yard
+                // and a bit into the backfield, round the pile) and turns up at the QB once he's
+                // half a metre outside him. (T: looping at 0.3 yd he ran into the pile; looping on to
+                // 4 yd took him 1.5 s.)
+                const Scalar end_y = w_.body(dt).pos.y * s;
+                if (t < stunt_loop_t_) aim = Vec2{yards(0.3), s * yards(1.0)};
+                else if (!stunt_turned_ && b.pos.y * s < end_y + Scalar(0.5)) aim = Vec2{-yards(1.3), s * (end_y + Scalar(1.2))};
+                else {
+                    stunt_turned_ = true;
+                    aim = qb;
+                }
+            } else if (t < stunt_loop_t_) aim = Vec2{yards(0.3), s * yards(4.1)};
             else if (b.pos.y * s > yards(2.2) + Scalar(0.3)) aim = Vec2{-yards(0.3), s * yards(2.2)};
             else aim = qb;
             set_input(frame, de, Input::from_stick(steer_to(b.pos, aim, Scalar(0.3)), kButtonSprint));
@@ -179,6 +207,9 @@ void PassPlay::pressure_after_step()
                 pairs_[ke]->set_inactive();
                 looper_free_ = true;
                 stunt_swap_tick_ = late ? tick + 9 + static_cast<int>(w_.rng().next_below(10)) : 1 << 30;
+                // E-T: nobody inside can net a looper going outside; free, his guard (or the tackle
+                // he looped round) gets back to him 0.45-0.65 s later.
+                if (setup_.stunt_kind == StuntKind::ET && !late) stunt_swap_tick_ = tick + 27 + static_cast<int>(w_.rng().next_below(12));
             }
         }
     }

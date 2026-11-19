@@ -302,7 +302,7 @@ int PassPlay::step_choice(const ReadStep& s, int lag, bool& trigger)
 // rusher on him.
 bool PassPlay::read_veto(int i, Scalar extra)
 {
-    if (i < 0 || (i == 4 && back_blocking_)) return false;
+    if (i < 0 || blocking(i)) return false;
     const Scalar air = throw_distance(i) / kMetresPerYard;
     Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : Scalar(1.6);
     if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
@@ -505,7 +505,9 @@ Input PassPlay::read_qb_ai()
         man_read_ = man_call(setup_.coverage);
         if (rng01() < Scalar(0.20) - Scalar(0.15) * r) man_read_ = !man_read_;
     }
-    while (step_ < c.step_count && !(c.steps[std::size_t(step_)].branch & (man_read_ ? 2 : 1))) ++step_;
+    // A step that's only a blocker's (a tight end or fullback staying in, section 22) is skipped.
+    auto blocker_step = [&](const ReadStep& s) { return blocking(read_receiver(s.a)) && (s.b < 0 || blocking(read_receiver(s.b))); };
+    while (step_ < c.step_count && (!(c.steps[std::size_t(step_)].branch & (man_read_ ? 2 : 1)) || blocker_step(c.steps[std::size_t(step_)]))) ++step_;
     const int max_steps = 2 + static_cast<int>(std::lround(2 * r)); // a poor reader never gets to his third read
     const bool steps_done = step_ >= c.step_count || steps_used_ >= max_steps;
     const ReadStep* cur = steps_done ? nullptr : &c.steps[std::size_t(step_)];
@@ -547,7 +549,7 @@ Input PassPlay::read_qb_ai()
             int best = -1;
             Scalar best_sep = 0;
             for (int i : cands) {
-                if (i < 0 || (i == 4 && back_blocking_)) continue;
+                if (i < 0 || blocking(i)) continue;
                 const Scalar sp = window_of(i);
                 if (sp > best_sep && (route_ready(i) || pos(i).x > yards(3))) {
                     best_sep = sp;
@@ -578,7 +580,7 @@ Input PassPlay::read_qb_ai()
         Scalar best_sep = 0;
         for (int i = 0; i < 5; ++i) {
             const Scalar s = window_of(i);
-            if (route_ready(i) && s > best_sep && !(i == 4 && back_blocking_)) {
+            if (route_ready(i) && s > best_sep && !blocking(i)) {
                 best_sep = s;
                 best = i;
             }
@@ -598,7 +600,7 @@ Input PassPlay::read_qb_ai()
     // Short routes only: a seam or corner is timed by its depth (T: shifting those too got the seam
     // thrown later and more open - 13.7 yards a target, 7.9 a dropback from 11 personnel).
     auto te_late = [&](int rcv) {
-        if (rcv < 0 || rcv != te_) return Scalar(0);
+        if (!inline_te(rcv)) return Scalar(0);
         const Route rt = route_of(rcv);
         return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag || rt == Route::Shallow ? Scalar(0.25) : Scalar(0);
     };
@@ -675,7 +677,7 @@ Input PassPlay::read_qb_ai()
         Scalar best_sep = 0;
         for (int i = 0; i < 5; ++i) {
             const Scalar s = separation_of(i);
-            if (route_ready(i) && s > best_sep && !(i == 4 && back_blocking_)) {
+            if (route_ready(i) && s > best_sep && !blocking(i)) {
                 best_sep = s;
                 best = i;
             }

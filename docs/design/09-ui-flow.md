@@ -38,7 +38,7 @@ Continue, the next-stop box and hard stops: Segment 1.
   (about 200 px, labels; ◂ closes it); a key does the same, and the choice is remembered.
 - Collapsed, clicking a section icon shows its screens in a small **flyout**; clicking the same icon twice goes to
   the screen you last used there. Open, the current section lists its screens. Flyouts close on a pick or a click
-  elsewhere. **Nothing opens on hover** (one exception: a greyed-out option explains why on hover, Rob 2026-11-18).
+  elsewhere. **Nothing opens on hover.**
 - **Shortcuts:** this phase's 3–4 screens, chosen automatically (game weeks: Depth chart · Game plan · Practice ·
   Injuries; carousel: Hiring · Staff chart · Firings; re-signings: Expiring · Tags · Cap table; free agency: Free
   agency · Contracts · Shortlists; draft: Draft room · Shortlists; camp and cut-down: Depth chart · Roster ·
@@ -63,23 +63,30 @@ Continue, the next-stop box and hard stops: Segment 1.
 ### Context column (supporting information)
 - **Fixed order, top to bottom:** (1) **status**: who you're dealing with or where you stand (the agent, the other
   GM, your cap, your picks, roster count, vacancies) · (2) **ticker**: what's happening around you · (3) tabs
-  **Suggestions · Needs · Rumours** (only the ones the screen uses).
+  **To-do · Suggestions · Needs · Rumours**.
+  - **To-do on every screen** (Rob 2026-11-18): your to-do items **for this area** (Staff screens: staff items;
+    roster: roster items…), each with its one-click action in place (Assign, Fix, Extend, Promote, Accept). The same
+    item as in the main to-do list; handling it in either place clears both. **When the area has no to-dos, the tab
+    is hidden** and the column opens on Suggestions; otherwise it opens on To-do.
+  - **Needs** means **position needs** only ("RT: starter 33, expiring"): information that guides choices, not tasks.
+    Shown where roster decisions happen (roster, free agency, draft, trades, deadline day, UDFA, scouting).
+  - Suggestions, Needs and Rumours appear only where the screen uses them.
 - A click **collapses** it so dense tables get the full width; remembered per screen.
 - **Only Home's is customisable** (choose and order its cards); every other screen's is fixed.
 
 | Screen | (1) Status | (2) Ticker | (3) Tabs |
 |---|---|---|---|
 | Home | Your chosen cards (next game, snapshot, standings, cap, injuries, news, owner, alerts) | — | — |
-| Roster and tables | Roster count, cap | — | Suggestions · Needs |
-| Player page | Compare with my starter, his alerts | — | Suggestions |
-| Negotiation (5a) | The agent: style, rounds left, gap meter, response, Submit / Walk away | Other teams' interest | Suggestions |
-| Trades (5b) | Their GM: interest, response, "What would make this work?" | Trades around the league | Suggestions · Needs · Rumours |
-| Free agency (5f) | Cap strip (now and after pending offers) | Latest signings, next decision round | Suggestions · Needs · Rumours |
-| Draft room (5e) | Your picks | Pick ticker (expands to every pick so far), Offers | Suggestions · Needs · Rumours |
-| Deadline day (5c) | Your cap and roster | Live league feed | Suggestions · Needs · Rumours |
-| UDFA scramble (5d) | Your pending offers, budget left | Signings feed | Suggestions · Needs |
-| Scouting (5g) | Scout workload | New reports | Suggestions · Needs |
-| Staff screens (5h, 6b) | Staff budget, vacancies | Other clubs' hires and firings | Suggestions · Needs · Rumours |
+| Roster and tables | Roster count, cap | — | To-do · Suggestions · Needs |
+| Player page | Compare with my starter, his alerts | — | To-do · Suggestions |
+| Negotiation (5a) | The agent: style, rounds left, gap meter, response, Submit / Walk away | Other teams' interest | To-do · Suggestions |
+| Trades (5b) | Their GM: interest, response, "What would make this work?" | Trades around the league | To-do · Suggestions · Needs · Rumours |
+| Free agency (5f) | Cap strip (now and after pending offers) | Latest signings, next decision round | To-do · Suggestions · Needs · Rumours |
+| Draft room (5e) | Your picks | Pick ticker (expands to every pick so far), Offers | To-do · Suggestions · Needs · Rumours |
+| Deadline day (5c) | Your cap and roster | Live league feed | To-do · Suggestions · Needs · Rumours |
+| UDFA scramble (5d) | Your pending offers, budget left | Signings feed | To-do · Suggestions · Needs |
+| Scouting (5g) | Scout workload | New reports | To-do · Suggestions · Needs |
+| Staff screens (5h, 6b) | Staff budget, vacancies | Other clubs' hires and firings | To-do · Suggestions · Rumours |
 
 ### Live events
 Free-agency window, opening day and daily rounds, trade deadline day, the UDFA scramble, the draft, the combine week
@@ -191,12 +198,17 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 ## Segment 2: the regular-season week (agreed 2026-11-17)
 
 ### Practice structure
-- **Three practice slots a day.** Day types per slot as Topic 4 P1 (recovery, film / meetings, walkthrough,
-  shells, full pads, off). Scheduling more than the defaults costs fatigue and morale.
+- **Three blocks a day (#22, approved 2026-11-19; proposals/22-practice-types.md).** Blocks 1–2 hold sessions,
+  **block 3 is always extra work**. Fixed shapes: game day walkthrough · game · post-game; domestic travel day
+  walkthrough · travel · travel; transatlantic flight day travel × 3. A session is **two clicks: level** (full pads ·
+  shells · helmets · walkthrough · classroom · strength and conditioning · recovery) **then focus** (Red zone,
+  Two-minute, Inside run, 7-on-7, … or Standard), each session half the level's Standard and half the focus. The
+  **limits bar** sits across the top of the planner. Rep plans and practice groups (the depth chart's Practice toggle)
+  split team snaps. Scheduling more than the defaults costs fatigue and morale.
 - **Weekly day off (CBA):** players get at least one full **24-hour day off** every calendar week (Sun–Sat); on it
   a team may only require **injured players' treatment** and **QB coaches' meetings** (CBA Art. 35 §2–3). A day of
   recovery + film + off does not count.
-  - **The off day is announced in the code of conduct at the start of the year** (Topic 5 team rules) and is then
+  - **The off day is announced in the code of conduct at the start of camp** (Rob 2026-11-18) (Topic 5 team rules) and is then
     **locked** for practice scheduling. Default **Tuesday**.
   - **Thursday-game weeks:** there is **no day off between the Sunday and the Thursday game** — the CBA's 3 days off
     after the Thursday game satisfy that week, so the locked off day is lifted (Tuesday becomes a walkthrough day).
@@ -207,22 +219,21 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 - **Other CBA limits tracked by the planner:** 14 padded practices a season (11 in the first 11 weeks, 3 in the last
   6; at most one a week, two in one week once in the first 11); on-field time at most 3 hours a day (+30 minutes of
   position-coach work; helmet-less walkthroughs don't count). The planner warns and won't confirm an illegal week.
-- **Individual work:** the third slot can hold a player's **extra training**: not team-mandated and not on the
-  calendar, it happens if the player is willing to stay after (work ethic and personality decide). **No fatigue cost,
-  a slight injury risk** (Rob, 2026-11-17).
+- **Individual work:** block 3 is **extra work** on the focus you assign; how much he gets from it (about 20–95 % of
+  its benefit) is his personality. **No fatigue cost, a slight injury risk** (Rob, 2026-11-17; #22).
 - **Practice presets:** built and named by the user; "same as last week" always available; **delegation with
   rules** (e.g. "Standard week unless we play Thursday, then Short week").
 
 ### The standard week (Sunday game)
 | Day | Slot 1 | Slot 2 | Slot 3 | What happens | Stop |
 |---|---|---|---|---|---|
-| Mon | Recovery | Film (last game) | Off | **Post-game recap; waiver-claim prompt** | ✅ |
+| Mon | S&C · weight room (fatigue scales its value) | Classroom · own film | Extra work | **Post-game recap; waiver-claim prompt** | ✅ |
 | Tue | **Day off** (locked) | | | Claims process; free agents / practice squad can be signed | — |
-| Wed | Film / install | Full pads (the week's padded slot) | Walkthrough | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
-| Thu | Film | Shells | Walkthrough | Injury report (delegated) | — |
-| Fri | Walkthrough (red zone, two-minute) | Light | Film | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
-| Sat | **Walkthrough** (locked) | **Travel** (away, locked) | — | Practice-squad call-ups executed (decided Friday) | — |
-| Sun | — | — | — | **Game day** (Segment 3) | ✅ |
+| Wed | Classroom · install | Full pads · Standard (the week's padded session) | Extra work | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
+| Thu | Classroom · opponent film | Shells · Red zone | Extra work | Injury report (delegated) | — |
+| Fri | Walkthrough · Situational | Helmets · Two-minute | Extra work | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
+| Sat | **Walkthrough** (locked) | Classroom (home) / **Travel** (away, locked) | Extra work (home) / Travel (away) | Practice-squad call-ups executed (decided Friday) | — |
+| Sun | Walkthrough | **Game** | Post-game | **Game day** (Segment 3) | ✅ |
 
 - **Default stops: Monday (recap) and game day** (complaint review, Rob 2026-11-18; was Monday, Wednesday and
   Friday). **Wednesday and Friday stop only when something needs you** (an injury call, a game-plan decision, a
@@ -232,8 +243,8 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 - The game plan lives on the **Game plan screen** with the opponent matchup panel in its context column.
 - **The day before every game is locked** (Rob, 2026-11-17): **home games → walkthrough; away games in North America
   → walkthrough + travel.** Transatlantic trips use the chosen flight day instead.
-- **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game;
-  teams heading east across several time zones may leave a day earlier) — nothing to set. **Only transatlantic trips
+- **Travel:** games in North America follow the **standard cadence automatically** (fly the day before the game,
+  every trip; Rob 2026-11-18) — nothing to set. **Only transatlantic trips
   let the user pick the flight day:** early in the week (less travel fatigue and jet lag, limited practice access
   at the away site) or late (most of the week's practice, more fatigue).
 - **Short weeks** get their own presets: Thursday game (Mon recovery / film; Tue scouting report, game plan, injury
@@ -293,7 +304,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 - **Jump straight to Monday** (the recap). Press conferences only for big moments (Topic 5).
 
 ## Segment 4: the offseason (agreed 2026-11-17)
-- **Phases follow the pro calendar** (order and dates checked against the pro rules files at build time). Shown on
+- **Phases follow the pro calendar** (Rob 2026-11-18: align to the real pro order; order and dates checked against the pro rules files at build time). Shown on
   the calendar Home as **coloured bands**; the to-do list shows the current phase's checklist.
 - **Each phase opens with an intro card** (what it is, deadlines, what's yours, what staff do if you delegate), with
   **"don't show again"**. All cards also live in the **Front Office Handbook** (Key dates, 6f).
@@ -308,10 +319,11 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 | Combine (and the tag window) | Measurables, prospect updates | ✅ |
 | Re-signings, tags and tenders | Expiring contracts with staff recommendations, bulk actions | ✅ |
 | Free agency (negotiating window → opening day → daily rounds → quiet weeks) | One live screen (5f): negotiating window in half-day steps, opening day hourly, then daily rounds | ✅ window opens |
-| Offseason programme, OTAs, minicamp | Practice presets, attendance, scheme install and learning period | ✅ |
+| Offseason programme opens | Practice presets, attendance, scheme install and learning period | ✅ |
 | Draft | Draft room (Segment 5) | ✅ |
 | **UDFA** | **Its own screen / mini-game** (a live signing scramble, like trade deadline day; Segment 5) | ✅ |
 | Rookie minicamp | — | — |
+| OTAs and mandatory minicamp | Practice presets, attendance, install | ✅ |
 | **Code of conduct — at the start of camp** | Team rules, including the locked weekly day off | ✅ |
 | Training camp + preseason (game count set at league setup, 7b; default 4) | Position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
 | Cut-down to 53 | Bulk cut tool with recommendations, waivers, practice squad | ✅ |
@@ -337,7 +349,7 @@ Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the fre
   cut**) with a **Scenarios** toggle (cut before / after June 1, restructure, extend, trade).
 - **Context column:** (1) **the agent**: name and style, **rounds left**, a gap meter (ask vs offer), his response in
   one or two lines with reasons, **Submit** and **Walk away** · (2) other teams' interest in free agency (fogged) ·
-  (3) Suggestions.
+  (3) To-do · Suggestions.
 
 **Negotiation rules.**
 - **You negotiate with the player's agent**, not the player. The player's preferences drive what he wants; the agent
@@ -348,8 +360,8 @@ Entry: an expiring-contract to-do item, "Negotiate" on a player card, or the fre
 - Delegation: the **Delegate** button (6g), e.g. the GM negotiates within limits (max per year, years, guarantees).
 - Bulk re-signing: "use the staff's recommended offer" in the re-signing table.
 - Quick actions, no negotiation: rookie-scale deals, tags and tenders, fifth-year options.
-- **Greyed-out options explain themselves on hover** (Rob 2026-11-18; the one hover exception): e.g. "No-trade
-  clause: only for players with 5+ years of service", "Can't offer 6 years: over the maximum for his age".
+- **Greyed-out options carry an ⓘ** (Rob 2026-11-18, same as the quick card's ⓘ): clicking it explains why, e.g.
+  "No-trade clause: only for players with 5+ years of service", "Can't offer 6 years: over the maximum for his age".
 - **Priority shifts are explained** (Rob 2026-11-18): when what matters to him changes between rounds, the agent's
   response says why ("Security matters more to him now: another team offered 4 years guaranteed") and the changed
   words in the player header briefly highlight.
@@ -366,7 +378,7 @@ The standard frame, like negotiation.
   showing your view of that class tier, e.g. "Round 1: Deep"; a conditional-pick builder); below, an **impact panel**:
   cap effect for both teams now and in future years, **dead money** from trading him, and **depth-chart impact**.
 - **Context column:** (1) **their GM**: name and philosophy tag, interest meter, response with reasons, **"What would
-  make this work?"**, link to your pro scout's report · (2) trades around the league · (3) Suggestions · Needs ·
+  make this work?"**, link to your pro scout's report · (2) trades around the league · (3) To-do · Suggestions · Needs ·
   Rumours.
 - **Ways in:** a **trade finder** in v1 (target a player / position → likely partners and packages; shop your player →
   likely offers), using your staff's valuations (fog); public tags (Untouchable, Listening, For sale); incoming offers
@@ -382,13 +394,13 @@ The standard frame, like negotiation.
 A **live event** (see **The layout**): the live event bar shows the **countdown**; **Continue moves one hour**. Screen
 row: **Offers** (calls and offers queue; offers expire) · **Shopping list** (targets and players you're shopping,
 with status) · **Buyers and sellers** · **Trade block** (with rumours). Context column: (1) your cap and roster ·
-(2) the **live league feed** of trades · (3) Suggestions · Needs · Rumours. **Delegate** lets the GM work the phones
+(2) the **live league feed** of trades · (3) To-do · Suggestions · Needs · Rumours. **Delegate** lets the GM work the phones
 within your policies, with a summary of what he did.
 
 ### 5d. The UDFA scramble (agreed 2026-11-17)
 A **live event** right after the draft's last pick (Continue moves one round). **Main area:** the undrafted pool ranked by your board, with position
 needs, an **opportunity indicator** ("clear path at LB" / "buried") and scheme fit. **Context column:** (1) **your pending
-offers** with short countdowns and the UDFA budget left · (2) a live feed of signings · (3) Suggestions · Needs. Players choose on **bonus**, **guaranteed salary**,
+offers** with short countdowns and the UDFA budget left · (2) a live feed of signings · (3) To-do · Suggestions · Needs. Players choose on **bonus**, **guaranteed salary**,
 opportunity, fit and reputation; other teams' offers are fogged; decisions come in rounds over a short window; signings
 must fit the 90-man roster. **Tryout invites** at rookie minicamp. **Delegate** hands the scramble to the scouts
 with your priorities.
@@ -478,7 +490,7 @@ one panel), then straight into the **UDFA scramble** (5d). Media draft grades ar
 Selecting a player opens his **player page in the main area** (6g grid) with a **quick offer** in the context column; "Negotiate" opens 5a.
 
 **Context column:** (1) **cap strip** (space now and after pending offers; the 5a Scenarios toggle) · (2) **ticker**
-(latest signings, time to the next decision round) · (3) **Suggestions · Needs · Rumours**.
+(latest signings, time to the next decision round) · (3) **To-do · Suggestions · Needs · Rumours**.
 
 **Offers and the cap:** you may **over-commit** pending offers with a warning. If an acceptance doesn't fit, you get
 until the next step to clear space (cut, trade, restructure), otherwise the deal falls through and the agent
@@ -507,7 +519,7 @@ Sub-row: **This year's draft** · **Next year's draft** · **Assignments** · **
 - **Boards (main area):** position filter, shortlist selector, tags "Undeclared" / "Returned to school". Columns: %
   scouted, verdict (Day 1 / Day 2 / Day 3 / Priority FA), staff projected range vs the public mock, flags (injury,
   character, legacy), depth-chart fit. **Context column:** (1) scout workload · (2) new reports (a **weekly batch**, rolled up in
-  the to-do list) · (3) Suggestions · Needs.
+  the to-do list) · (3) To-do · Suggestions · Needs.
 - **Juniors who go back to school** (Rob 2026-11-18): before the **early-entry deadline (mid-January)** eligible juniors
   carry an "Undeclared" tag with the staff's (fogged) estimate of whether he'll declare; personality and interviews
   sharpen it. At the deadline a news item and a to-do list who returned. A returning junior (occasionally a
@@ -574,10 +586,10 @@ scout, interview, visit.
 
 **Hiring screen** (Staff → Hiring, standard frame). Main area: candidates with a **role filter** (head coach, coordinators, position coaches,
 front office and scouts, medical), the **shortlist selector**, columns: current job, age, **preferred schemes**
-(fogged until scouted), **proficiency in your current schemes** (word), key ratings (**words until scouted, then numbers**, 6b), reputation and tree,
+(fogged until scouted), **proficiency in your current schemes** (word), key ratings (**words**; scouting sharpens them, 6b), reputation and tree,
 **relationships** (people on your staff or candidates he'd want, or won't work with), availability (free /
 promotion only / needs permission / in the playoffs), interest in you, salary range. Context column: (1) **vacancies** and the
-**staff budget** · (2) other clubs' hires and firings · (3) Suggestions · Needs (with **scheme impact**: "moves your
+**staff budget** · (2) other clubs' hires and firings · (3) To-do · Suggestions (with **scheme impact**: "moves your
 offence to West Coast, learning period about half a season") · Rumours. The full staff chart is one click away.
 
 **Two-phase interviews, limited slots** (Rob 2026-11-18): a set number of **first interviews** (virtual), then
@@ -655,20 +667,22 @@ medicals; Stats and history college production; Reports the scouts and measurabl
 
 **"Why?" on a rating** (Topic 8.4): selecting a rating opens a panel with its **source** (practice report or which
 scout, and when), **confidence** (band width and why, e.g. "±3: OL coach 14.1, 2 seasons with us"), **what changed
-it** this season ("+2: practice +1, snaps +1") and a **small career graph**. Shared look in 6e.
+it** this season as a **net change** ("+2 this season, as your staff see it") with a link to the Development page,
+where growth sources show by sign only (#30, 2026-11-19; progression §10), and a **small career graph**. Shared look
+in 6e.
 
 **Quick card:** a small **ⓘ** after a player's name everywhere opens it; the name itself opens the full page. Shows the header line, his 6 key ratings, contract
 line, flags and "Open page", to check a player without leaving the screen.
 
 ### 6b. Coach and staff page, staff chart (agreed 2026-11-18)
 **Coach page**, same shape as the player page.
-- **Header:** name, role, age, team, preferred scheme, personality label, contract line (salary, years left; fully
+- **Header:** name, role, age, team, **preferred offensive and defensive schemes** (Rob 2026-11-18), personality label, contract line (salary, years left; fully
   guaranteed). Flags: burnout risk, expiring, hot candidate, open to interviews elsewhere. **Actions:** yours: assign
   duties, extend, promote, fire; others: request interview (when the rules allow), shortlist.
 
 | Tab | Contents |
 |---|---|
-| **Profile** | **Verdict line plus up to 3 strengths and 3 weaknesses in words** (as players, e.g. "elite QB developer", "weak with linemen", "slow to adjust in-game"), then ratings in groups: Knowledge (offence, defence, special teams) · Teaching (technical, mental, physical) · Game (play-calling, game preparation, game management) · Influence; **key ratings for his role bold** (Topic 2 P9b). Then the **position-group grid**: 9 cells (QB, RB, WR, TE, OL, DL, Edge, LB, DB), each showing his **effective** Technical / Mental / Physical for that group (raw slider only in the Why?), shaded strong to weak |
+| **Profile** | **Verdict line plus up to 3 strengths and 3 weaknesses in words** (as players, e.g. "elite QB developer", "weak with linemen", "slow to adjust in-game"), then ratings in groups: Knowledge (offence, defence, special teams) · Teaching (technical, mental, physical) · Game (play-calling, game preparation, game management) · Influence · **Organisation · Conditioning** (Rob 2026-11-18); **key ratings for his role bold** (Topic 2 P9b). Then the **position-group grid**: 9 cells (QB, RB, WR, TE, OL, DL, Edge, LB, DB), each showing his **effective** Technical / Mental / Physical for that group (raw slider only in the Why?), shaded strong to weak |
 | **Duties and workload** | His duties and loads, load bar, effectiveness, the effective rating per duty with Why? (slider → stretch → shared average), burnout risk |
 | **Development** | Potential, growth this season, **where slider growth came from** ("QB +1: coaching QBs; Edge +1: learning from the DC"), career path (ready for coordinator / HC?) · **Suggestions** (Rob 2026-11-18): the HC (or his side's coordinator) proposes ways to grow him, e.g. "move him to the defensive side to round him out", "give him Edge alongside the DL coach"; **Accept** applies it |
 | **Career and relationships** | Past jobs and records, coaching tree, players he developed, people he likes / won't work with, scheme history |
@@ -678,8 +692,8 @@ Scouts, medical and front-office staff use the same page with their own rating g
 (their assignments live in Scouting and Medical).
 
 **Showing staff ratings** (Rob 2026-11-18, consistency pass): **your own staff show numbers** (1–20, and effective
-numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates show words until scouted**
-(interviews, your staff's reports on him), then numbers. Replaces Topic 4's "the number stays hidden".
+numbers such as "OL coaching 14.1"). **Other clubs' staff, free-agent coaches and hiring candidates show words**
+(Rob 2026-11-18; scouting them sharpens the words, not into numbers). Replaces Topic 4's "the number stays hidden".
 
 **Staff chart (the Staff section):**
 - **By duty** (sub-row view, the default): each duty a row with up to 3 coaches, the effective rating, **red when uncovered**, and "covered
@@ -690,6 +704,14 @@ numbers such as "OL coaching 14.1"). **Other clubs' staff and hiring candidates 
   situational, practice, film, scout team, special teams, S&C and every position group), shaded, e.g. "Edge
   development 8.2: weak"; each links to hiring for that role.
 - **Suggestions** (context column): the HC suggests a layout; Accept or tweak.
+- **One-click fixes in the Staff screens' context column** (Rob 2026-11-18): their **To-do** tab lists the staff
+  problems, each with its fix in place: an **uncovered duty** (red) → **Assign** (a dropdown of coaches who could take it, with
+  their effective rating and the load it adds); an **overloaded coach** → **Fix** (applies the staff's suggested
+  move, with **Undo**); an **expiring staff contract** → **Extend** at his current ask after **one confirm line with
+  the figures**, or **Negotiate**; a **position group with no coach** (softer colour than red: allowed, but that
+  group's development suffers) → **Assign** or **Find candidates**. **Status** lists vacancies with **Promote** (a
+  dropdown of internal candidates) and **Find candidates** (Hiring filtered to that role). **Rumours** ("Denver
+  asked about your OC") offer **Extend** or **Promise** to head off a poach.
 
 ### 6c. Team page (agreed 2026-11-18)
 One page for **any club, including yours** (yours is the same read view with links into the Team section, where
@@ -711,7 +733,7 @@ editing happens). **Fogged** for other clubs: grades, roster and depth chart are
 trade finder). PC-first like the rest of the layout (controller layered on later, per the principles).
 - **Columns:** pick, reorder, resize; **saved views** per screen (Ratings, Contracts, Scouting, Stats) plus your own.
 - **Filter bar:** position, age, team, contract status, availability (free agent, trade block, expiring), range on
-  any column. Sort by any column; fogged ratings show as bands and sort by the middle.
+  any column. Sort by any column; fogged ratings show the **plain value with the confidence meter**, the range only in Why? (Rob 2026-11-18).
 - ⓘ quick card on every name; key ratings for the filtered position bold.
 - **"Vs my starter" column** (complaint review, Rob 2026-11-18): the default views of the free-agency market, draft
   boards and trade finder show your current starter at that position beside each player (his overall and the
@@ -744,13 +766,21 @@ One shared look for every explained number (ratings, overall, grades, morale, co
 coach ratings, owner standing, staff recommendations).
 - **Click the number to open it; no hover** (Rob 2026-11-18). It opens in a **drawer on the right**, so you never
   leave the screen. In tables, clicking a cell opens it and clicking a column header sorts.
+- **Key values look clickable (#30, Rob 2026-11-19):** key words and numbers on cards, headers and summaries (overall,
+  development label, morale, owner standing, fans, contract asks, cap space, dead money, grades, verdicts, staff
+  effective ratings) carry a **Why? link style (dotted underline)**, distinct from ordinary links to a page (names,
+  teams, contracts). Table cells stay plain but still open on click; plain text isn't styled, except Handbook terms on
+  first use in a report.
+- **What it may show:** the rules per kind of number are in proposals/30-why-scope.md (approved 2026-11-19; 00 §15):
+  named factors and signs, never the engine's arithmetic, except your own staff's effective ratings and cap rules.
 - **Top to bottom:**
   1. **Definition** (Rob 2026-11-18): what this is in one or two lines (e.g. toughness: playing through pain and
      knocks, how quickly he's back from minor hits) and a **More info** link to its Front Office Handbook entry.
   2. **The number and its confidence:** the band or letter and why it's that wide.
   3. **Source:** who says so and when ("OL coach, practice report, 2 days ago"; "pro scout, week 9").
-  4. **How it's built:** **up to 5 contribution lines** with + / − ("playing time −8, contract +5, winning +4"),
-     then **Show all**.
+  4. **How it's built:** **up to 5 contribution lines**, then **Show all**. **Every non-skill number shows named
+     factors as + / ++ or − / −−, never a size** ("playing time −−, contract −, winning +"; Rob 2026-11-18 for morale
+     and standing, extended to all kinds by #30, 2026-11-19), ordered biggest first by your staff's estimate.
   5. **What changed recently** and why.
   6. **A small history graph** where it makes sense.
   7. **What you can do:** a staff suggestion with **Accept** (reuses 6a / 6b suggestions).
@@ -807,7 +837,7 @@ Rules every screen follows, so the same job always looks and works the same.
   when, how many looks your staff have had, and **what would raise it** ("one more practice report", "assign a pro
   scout", "a visit"), with the action one click away. **Numbers vs words** (Rob 2026-11-18): **numbers (with the meter) for
   skill and quality scales; words for states, personality and categories**, where a number would add false
-  precision. Stay words: **scheme proficiency** (Novice → Expert), **negotiation preferences** ("what matters to
+  precision. Stay words: **scheme proficiency** (Unfamiliar → Expert, as Topic 4 A2; **your own staff show the number**, Rob 2026-11-18), **negotiation preferences** ("what matters to
   him"), personality traits, morale, injury status (Questionable / Doubtful / Out, weeks), prospect verdict,
   archetype and best role, locker-room role, agent style, owner personality, team identity, relationships, **interest
   in you** (Low / Some / Strong / Very strong), visit results, fan mood and media pressure.
@@ -820,7 +850,8 @@ Rules every screen follows, so the same job always looks and works the same.
   live on their pages and in the context column**, not as to-do items, unless they come with a deadline.
 - **Meetings and dialogue only when something changed** (complaint review, Rob 2026-11-18): weekly meetings, press
   conferences and agent lines appear when there's news (a losing streak, a contract issue, a big win), not on a
-  fixed schedule, and never as a forced weekly click (Topic 5 L6).
+  fixed schedule, and never as a forced weekly click (Topic 5 L6). **Exception: camp opening and exit interviews
+  happen every year** (Rob 2026-11-18).
 
 ## Segment 7: settings (agreed 2026-11-18)
 Parts: **7a** the settings menu · **7b** new league setup · **7c** saves.
@@ -833,18 +864,24 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
 **1. League** (this save)
 - **Rules:** preset (Classic pro / Modern pro / Custom) and every rule group (Topic 1). **Lock at setup.**
 - **Business layer: Off / Delegate / Full** (Rob 2026-11-18), **switchable any time**. Off = fixed budget, no
-  business sim or screens; **Delegate** = the business staff (president of business operations / CFO) run it
+  business sim; **the Business section still shows, with the parts that are off greyed out** (owner and facilities
+  stay usable; Rob 2026-11-18); **Delegate** = the business staff (president of business operations / CFO) run it
   through the normal delegation system, you set priorities; Full = everything is yours.
 - **Difficulty:** on-field (opponent AI level) and management (Easy to Brutal, or Custom: AI GM skill, fog strength,
   owner patience, negotiation toughness).
-- **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable), randomness.
+- **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable); weather on/off
+  is a nice-to-have. _Randomness removed until defined (00 design backlog #31, Rob 2026-11-18)._
+- **Gameplay sliders** (per skill, you and CPU; Topic 1): **apply only to snaps played at the Play level**; coach,
+  call-and-result and simmed snaps ignore them, and grades, development and value use the unadjusted result
+  (Rob 2026-11-18).
 - **Events** (was "storyteller", Rob 2026-11-18): **event frequency** (off → rare → normal → frequent), **event
   style** (steady / calm / chaotic), **event pacing**, and the switch to turn off arrests.
 - **Everything on the League tab locks at setup** (Rob 2026-11-18, replacing the earlier staged rule lock): rules,
-  difficulty, realism sliders and events are read-only once the save starts. Rules then change only through
-  **competition committee votes**. The one exception is the **business layer**, which stays switchable because it's
-  a delegation choice.
-- **Commissioner override:** turning on **Commissioner mode** (Topic 8.15: the optional sandbox to edit players,
+  difficulty, realism sliders and events are read-only once the save starts. Rules then change through
+  **competition committee votes** or Commissioner mode. The one exception is the **business layer**, which stays
+  switchable because it's a delegation choice.
+- **Commissioner override** (Rob 2026-11-18: this is the only override; it is no different from starting the save
+  in Commissioner mode): turning on **Commissioner mode** (Topic 8.15: the optional sandbox to edit players,
   teams and rules, control several teams, force moves) unlocks the League tab. A prompt warns first that **the save
   gets a permanent Commissioner badge**.
 
@@ -869,9 +906,9 @@ A short step-by-step setup; every step has defaults and a **Start with defaults*
 | Step | What you set |
 |---|---|
 | **1. You** | Your name as President of Football Operations. _Background traits / badges: nice to have later_ |
-| **2. League** | **League presets** (Rob 2026-11-18: Classic, Modern, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18). **Classic:** 16 games + bye, 4 preseason · **Modern:** 17 games + bye, 3 preseason (current real format) · both presets **to be tuned later** (Topic 1 #1–7); the generated team list, **rename any team** |
+| **2. League** | **League presets** (Rob 2026-11-18: Classic, Modern, plus your saved custom leagues) or Custom: size, alignment, **number of regular-season games**, playoffs, **number of preseason games** (Rob 2026-11-18). **Classic:** 16 games + bye, 4 preseason · **Modern:** 17 games + bye, 3 preseason (current real format) · both presets **to be tuned later** (Topic 1 #1–7); the team list (hand-made teams), **rename any team**. _Whether the set history appears here: open (00 C9)_ |
 | **3. Rules** | Preset (Classic pro / Modern pro / Custom); a note that **rules lock when the save starts** (7a) |
-| **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: nice to have later_ |
+| **4. Your team** | A grid of every club with a team card: market size, owner personality and expectations, cap space, roster grade, key people, a tag ("Rebuild", "Contender", "Cap hell"); **Random team**. _Build your own team: 00 design backlog #23 (Rob 2026-11-18)_ |
 | **5. Your experience** | Difficulty (on-field, management), realism sliders, Events, business layer (all but the business layer lock when the save starts) · **Start point** (Rob 2026-11-18): **After the championship game** (a full offseason to rebuild: combine, tags, re-signings, free agency, draft) or **Start of preseason** (roll with the roster as it is and make tweaks) |
 | **6. Delegation** | Starting preset: **Hands-on / Balanced / President** (staff handle most, you approve big calls); fine-tune later in Who handles what |
 | **7. Summary** | Everything on one page with Edit links. On **Continue**, if anything was customised, a prompt to **save it as a preset** for future leagues |

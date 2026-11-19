@@ -112,11 +112,17 @@ public:
     // the active move. Also sets this tick's technique modifiers and hand spring.
     Input rusher_input(const Input* human, Vec2 qb);
     Input blocker_input(Vec2 qb) const;
+    // Play-action (Rob 2026-11-19): he's read run off the fake and the line firing out, and plays
+    // it - squeezing toward the mesh at 45% drive, no rush moves - until he reads pass.
+    void set_run_read(bool on) { run_read_ = on; }
+    bool run_read() const { return run_read_; }
     // Run blocking: drive into the man and wall him off from the ball carrier's side.
     Input run_block_input(Vec2 carrier) const;
     // A run play: the rusher reads before he uses moves, uses them less, and attacks the ball
     // carrier instead of arcing for a QB.
     void set_run(bool run) { run_ = run; }
+    // Run block: the defender's leverage from the front and the slant, added to his edge in the rolls.
+    void add_run_edge(Scalar e) { run_edge_ += e; }
     // Run blocking, a double team (docs/research/football-philosophy/11 6.6): a second blocker
     // (`helper`) is hip to hip on this defender. The run roll becomes the double's: he splits it
     // (penetration) rarely, otherwise he's held. release_double() is the helper climbing: the
@@ -205,6 +211,7 @@ private:
     int no_link_ticks_ = 0;
     bool spin_wasted_ = false;
     bool run_ = false;
+    bool run_read_ = false;      // play-action: he's playing the run fake
     int run_shed_tick_ = -1;     // run block: when the defender gets off it (-1 = he doesn't)
     bool double_ = false;        // run block: doubled by a second blocker
     bool cutoff_ = false;        // run block: a backside cutoff (no block at the snap)
@@ -213,6 +220,7 @@ private:
     bool expecting_ = false;     // pass block: a stunt's pass-off (reaches for his new man)
     Scalar expect_rest_cap_ = 9; // ... and pulls him in to this hand distance (m)
     bool inactive_ = false;      // run block: unblocked by design
+    Scalar run_edge_ = 0;        // run block: leverage from the front and the slant
     bool custom_roll_ = false;   // run block: a block type's own roll
     Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;
     LinemanRatings helper_;

@@ -12,14 +12,18 @@ namespace fsim {
 // Ratings are 0..100.
 struct CarrierRatings {
     int elusiveness = 75;   // makes tacklers miss (jukes, spins)
-    int break_tackle = 75;  // shrugs off arm tackles, stiff-arm, trucking
+    int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
     int ball_security = 75; // holds on through big hits
+    int trucking = 75;      // wins the collision: the truck move, and driving the pile forward
+    int balance = 75;       // stays up through a grip, falls forward instead of being spun down
+    int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
 };
 
 struct TacklerRatings {
     int tackling = 75;  // gets a solid wrap instead of an arm or a whiff
     int pursuit = 75;   // reads the carrier quickly, takes good angles
-    int hit_power = 75; // how hard he arrives (big hits, fumbles)
+    int hit_power = 75; // how hard he arrives (big hits, fumbles; stopping the carrier's momentum)
+    int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
@@ -43,6 +47,9 @@ struct ContactStats {
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
     Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt
     Scalar down_x = 0;
+    Scalar fall = 0;               // m: how far the ball goes forward past his hips as he goes down
+    bool reached = false;          // he stretched the ball out for the line to gain or the goal line
+    int pile = 0;                  // tacklers holding him when he went down (2+ with one in front: a gang tackle)
 };
 
 // Build stage 2: a ball carrier against tacklers in the open field.
@@ -75,6 +82,8 @@ public:
     // best, likelier when the blocker has him poorly (`hold` 0..1) or the carrier passes on the
     // side away from the blocker (`blocker`, or kNoBody if unknown).
     void set_blocked(BodyId id, bool blocked, Scalar hold = 1, BodyId blocker = kNoBody);
+    // The line to gain (field x): a carrier with the reach-for-it tendency stretches for it.
+    void set_line_to_gain(Scalar x) { line_x_ = x; }
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
     // Presentation: how far through his current move he is (0..1 over windup, active and
@@ -123,6 +132,18 @@ private:
     int move_cooldown_ = 0;
     int dive_ticks_ = 0;
     int stall_ticks_ = 0;  // wrapped up and not moving: forward progress stopped
+    bool stalled_ = false; // ... and downed for it
+    // The collision (falling forward): the pile's forward momentum and mass since the first grip.
+    Scalar pile_p_ = 0, pile_m_ = 0;
+    Scalar grip_stop_ = 0; // how well the grips stop his fall (0 = an ankle tackle, 1 = a square wrap)
+    Scalar last_vx_ = 0;   // his forward speed on his feet, last tick
+    // The pile as it is each tick he's on his feet (Rob 2026-11-19): its speed downfield (momentum
+    // / weight of him and everyone holding him), how many hold him, and how many of those aren't
+    // behind him pushing him on.
+    Scalar live_v_ = 0;
+    int live_n_ = 0, live_front_ = 0;
+    Scalar line_x_ = 1e9;
+    void finish_fall();
     int secure_ticks_ = 0; // just caught it: tucking the ball, not yet at full drive
     bool first_input_ = true;
     std::uint16_t prev_buttons_ = 0;

@@ -75,7 +75,7 @@ void PassPlay::convert_routes()
     const Scalar t = w_.time();
     for (int i = 0; i < 5; ++i) {
         const std::size_t u = std::size_t(i);
-        if (i == 4 && back_blocking_) continue;
+        if (blocking(i)) continue;
         const Body& r = w_.body(receivers_[u]);
         const Scalar rr = unit(setup_.receivers[u].route_running);
         // Man or zone (12 3.2): at 0.7 s or 5 yards, again at 1.2 s for match coverage (a match

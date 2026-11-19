@@ -251,6 +251,19 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     }
     }
 
+    // A base-package linebacker (Rob 2026-11-18; T) lines up in the box over the tight end or on the
+    // fullback's side, 4.5 yd deep and 4 yd across (quarters' apex 6.5 across, the overhang), and
+    // drops to his zone from there; in man he's on his man already. He reads run like the zone
+    // player he is (T: reading it like the Mike, 0.3 s, he ran down runs from 12 personnel at 3.75
+    // a carry against Cover 3; like his zone, 4.1 - 10 personnel 4.55, 11 4.3, 21 4.4).
+    for (int k : {2, 3}) {
+        if (!lb_[std::size_t(k)]) continue;
+        const Job j = roles_[std::size_t(k)].job;
+        if (j == Job::Man || j == Job::Blitz) continue;
+        const Scalar wide = j == Job::Apex ? Scalar(6.5) : Scalar(4); // quarters' apex: the overhang outside the tight end
+        spots[k] = {4.5, k == 2 ? wide : -wide};
+    }
+
     // Bracket: double one receiver (docs/coverage-next.md item 2). Outside (#1): over/under - his
     // man plays trail underneath and a safety caps him. Slot or back in Cover 1: in/out - his man
     // takes outside leverage and the robber sits on his inside breaks.

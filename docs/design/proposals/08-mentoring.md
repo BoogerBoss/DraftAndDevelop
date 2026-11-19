@@ -1,0 +1,194 @@
+# #08 Mentoring, full review — proposal
+
+_Status: proposal for Rob's review (2026-11-18). Group 7 of the implementation order. Not current until approved.
+Replaces the "Mentors later, stage 6+" notes (02 v1 scope; 00 §6) if approved._
+
+## What exists today
+
+**Docs**
+- **Personality is dynamic** (02 #19): influenced by **veteran mentoring**, coaching staff, team reputation and team
+  composition. "Mentoring build timing TBD" (02 #19); "Mentors: TBD — pass 3" (02 2b).
+- **02 P7 (pass 3, "build later"):** **one mentor, one mentee**; bonus for the same position; effectiveness from the
+  mentor's **leadership, professionalism, years in the league, place in the hierarchy, captaincy, career success and
+  overall rating, against the mentee's personality**; the mentee's personality **slowly drifts toward the mentor's
+  (within the per-season cap)**.
+- **How personality changes** (02 2b #19; 00 §6): slowly, **within a per-season cap**; drift toward staff (head coach
+  first, then coordinators, then position coaches) if he takes coaching; team culture and composition; age (young
+  change fast). **No number for the cap is set anywhere.** **Events never change personality.**
+- **progression.md §5e:** a **Mentor** column multiplier, **mental column, up to ×1.1, placeholder (#8)**; the table
+  is headed "each counted once". _Note: the brief for this item says §5e also states that "the position room counts
+  only through the mentor"; progression.md doesn't say that. This proposal adopts the intent (see section 4)._
+- **progression.md §9:** **leadership** grows slowly with years in the league, starting experience, captaincy and
+  professionalism, and declines late. Not trained by practice.
+- **Tags** (03 R2): **Veteran leader (mentor)** is a tag; `tags.json` gives it the promise "mentor" (= a leadership
+  role), break cost 2, AI tags one veteran (31+, overall 76+) per team.
+- **Personality archetypes** include **Mentor** (02 2b; `personality.json`: professionalism 16, loyalty 15,
+  coachability 13, ego 5).
+- **Player page** has a "mentor" slot on Personality and morale (09 6a).
+- **Coaches:** "mentors speed learning but don't cap it" (04 A2) is about **coaches** learning schemes from coaches,
+  not players. Out of scope.
+- **Research:** FM's mentoring **groups** (several seniors and juniors; personality passes on; hierarchy status
+  matters), recommended as "position-room groups, drift within the existing cap" (fm26-systems-review #35 and ranked
+  item 10); 00 backlog #8 asks for position-room groups.
+
+**Code (mgmt):** no mentoring. Personality drift is **not built** (only preference importance drifts,
+`player.cpp drift_preferences`). The AI hands out the Veteran leader tag (`depth.cpp`) but nothing reads its
+"mentor" promise.
+
+**Conflict to settle:** 02 P7 says one-to-one; backlog #8 asks for groups. Section 2 proposes a group model where
+one-to-one is the smallest group (Q1).
+
+## Principles
+1. **Mentoring is a relationship, not an event.** It works slowly over a season, so it may shape personality
+   (02 #19 lists it); single events still never do (00 §6).
+2. **One drift budget.** Mentoring shares the per-season personality cap with staff, culture and age; it never adds
+   a second cap.
+3. **Counted once.** Growth from mentoring is the one ×1.1 mental multiplier (progression §5e). The position room is
+   how mentors are organised, not a second bonus.
+4. **Choosing the mentor matters.** Mentees drift toward the mentor's traits, good or bad.
+5. **No weekly chore.** Set once a season (staff suggest it); you're asked again only when something changes.
+6. **Shown in words.** Fit and progress are words with the confidence meter; personality numbers stay hidden.
+7. **AI teams mentor by the same rules.**
+
+---
+
+## The design
+
+### 1. Who can mentor and be mentored
+| | Rule (placeholders) |
+|---|---|
+| **Mentee** | ≤ 3 accrued seasons **or** age ≤ 25; on the roster or practice squad; one mentor at a time |
+| **Mentor** | ≥ 5 seasons in the league and at least 3 years older than each mentee; on the 53; not a mentee himself |
+| **Blocked** | A Dislike or Grudge between them (#05) |
+
+### 2. Position-room groups
+- **The room** is the position group (QB, RB, WR, TE, OL, DL, Edge, LB, DB — the nine group sliders, 00 §7).
+- Each room has **one mentor** (two in the big rooms: OL, DL, DB, matching the "big group" duties in 00 §7), each
+  leading **1–3 mentees**. One-to-one (02 P7) is the one-mentee case.
+- **Dilution:** each mentee gets the mentor's full effect with one mentee, **×0.9** each with two, **×0.8** each with
+  three.
+- **Across rooms:** a mentor may take a mentee from another room for **personality only** (half the drift, no growth
+  multiplier): a veteran Captain at LB can steady a young WR's professionalism, but can't teach him routes.
+
+### 3. Effectiveness (one hidden 0–1 value, shown as a word)
+From 02 P7's list, all placeholders:
+
+| Input | Weight |
+|---|---|
+| Mentor **leadership** rating | high |
+| Mentor **professionalism** | high |
+| **Years in the league** | medium (tapers after 10) |
+| **Hierarchy tier** (05 S4) and **captaincy** | medium |
+| **Career success** (Pro Bowls, All-Pros, titles; 08 records) | low |
+| Mentor **overall** at the mentee's position | low |
+| Same room | ×1.0 (other room: personality only, as above) |
+| Mentee **coachability** | multiplies: (0.5 + coachability ÷ 20) |
+| Mentee **ego** | divides: ×(1 − 0.03 × (ego − 10)) when above 10 |
+| Their tie (#05) | Friends ×1.1, Close friends ×1.2 |
+| **Heir problem:** mentor ego ≥ 15 and the mentee is his likely replacement | ×0.5, and the #05 "competing for one job" dislike runs |
+
+**Shown as words** (09 6g relationships and states): **Poor · Fair · Good · Excellent fit**, with the 4-block
+meter (it rests on fogged personality). The Why? lists factors as + / ++ or − / −− only (#30).
+
+### 4. What mentoring does
+**a) Growth (counted once).** The mentee's **mental column** multiplier (progression §5e):
+**×(1 + 0.10 × effectiveness × dilution)**, up to ×1.1, **same room only**. Nothing else in development reads the
+room or the mentor, so the position room counts only through this one multiplier.
+
+**b) Personality drift (within the per-season cap).** Each week the mentee's traits move a little toward the
+mentor's, both up and down:
+
+  pull per season = **0.10 × (mentor trait − mentee trait) × effectiveness × dilution** (× 0.5 across rooms)
+
+- **Traits that drift through mentoring:** work ethic, professionalism, competitiveness, resilience, coachability,
+  ego, media. **Not** loyalty or financial ambition (these follow his own career and money, not a role model).
+- **The shared cap.** All drift sources for a trait — staff (02 #19 order), culture and composition, mentor — are
+  summed for the season, then clamped to the **per-season cap**. 02 #19 sets no number; proposed placeholders by
+  age: **±1.0 a trait at ≤ 23, ±0.6 at 24–27, ±0.3 at 28–31, ±0.1 at 32+**. Once the cap is reached, further pull
+  that season is lost. Personality archetype labels update from the new traits (02 P8).
+- **Bad mentors are a real risk:** a low-work-ethic veteran pulls a rookie's work ethic down. His low
+  professionalism already cuts his effectiveness, so the damage is limited, and the Why? flags it ("watch: work
+  ethic").
+- Personality drift for anyone is not built yet; this lands with it (stage 6).
+
+**c) The mentor himself.**
+- **Mood:** standing **+ "Mentoring role"** for mentors with professionalism ≥ 12 or the Veteran leader tag; a
+  reluctant mentor (the heir problem) gets **− "Asked to train his replacement"**.
+- **Leadership:** **no new source**: leadership keeps growing only as progression §9 says (see Q4).
+- **Veteran leader tag:** the tag's "mentor" promise is **kept** while he mentors at least one player that season
+  (see Q5).
+
+**d) The bond (#05).** Mentor and mentee gain **+4 a season** on their tie; a mentorship of a season or more that
+ends at Good or better adds **+10** and the **"Mentored by him"** memory (Major, good). Later, the mentee is more
+willing to sign where his mentor is (friends preference), and the tie may bring them into the same social group.
+
+### 5. Assignment and endings
+- **Who sets it:** the **head coach** owns it by default (delegable like any job, 08 I2); **position coaches
+  suggest** pairs through Suggestions (09 6g), with the fit word and reason. You can Accept, change or set your own.
+- **When:** suggestions appear **at the cut-down** (rosters settle) and **when something changes**: a mentor or
+  mentee leaves, a new young player joins a room, a pairing goes bad. No weekly prompt.
+- **Graduation:** the mentee reaches 4 accrued seasons or age 26; the pairing ends at the next cut-down.
+- **Early end:** either leaves the team; a Dislike forms between them (#05); you end it.
+- **Delegation never does anything stupid:** staff never pair a mentee with a mentor whose traits they read as worse
+  than his own on work ethic or professionalism, and never use a Grudge pair.
+
+---
+
+## What you see
+- **Locker room screen → Mentoring** (a sub-row pill): rooms as rows; each mentor with his mentees, the fit word and
+  meter, how long they've been together, and a short "what's rubbing off" line from the staff's read ("work ethic
+  rising"). Empty rooms with young players show a suggestion (Accept in place).
+- **Player page → Personality and morale** (09 6a "mentor" slot): his mentor or mentees, fit, since when; past
+  mentors in history.
+- **Development and health tab** (09 6a): "Mentor (J. Ruiz): mental growth +" among the sources of growth, as words,
+  like the other sources (progression §10).
+- **To-do:** only suggestions with a reason when something changed, rolled up ("2 new mentoring suggestions").
+
+## AI teams
+- AI head coaches assign by the same rules, favouring young high-potential players and their best-fit veterans; the
+  AI's Veteran leader tag (existing) points to its preferred mentor.
+- AI teams suffer bad mentors the same way when their staff misread personality (fog applies to them too).
+
+## Interactions
+- **Progression (§5e, §9, §10):** fills the mentor multiplier; leaves leadership unchanged; adds a growth source line.
+- **#05 Relationships and memory:** blocks Grudge pairs, builds likes, writes "Mentored by him".
+- **#06 Upside:** "Takes a kid under his wing" produces a mentoring suggestion.
+- **#27 Align personality and hidden traits (Group 3):** the drifting trait list must match its final trait list.
+- **#3 Scheme knowledge (Group 3):** a same-room mentor could also speed scheme learning (see Q6).
+- **Tags (03 R2):** Veteran leader's "mentor" promise becomes checkable.
+- **Social groups (05 S4):** mentoring ties feed group similarity through #05.
+
+## Soak checks
+- Share of young players with a mentor (AI teams): 40–70 %.
+- Average personality drift per season by age, from all sources together (stays within the cap; no trait drifts
+  toward the extremes league-wide over 20 seasons).
+- League mean of work ethic and professionalism over 20 seasons (no slow inflation from mentoring).
+- Mental growth of mentored vs unmentored young players (a small, visible edge, ≤ ~10 %).
+
+## Build notes
+- **Data:** `locker/mentoring.json`: eligibility, room sizes and mentor counts, dilution, effectiveness weights, the
+  drift factor and drifting traits, the per-season cap by age (shared with the staff drift build), mood reasons.
+- **Code:** mentor assignments per team (in `LockerRoom` or the depth data); effectiveness weekly; the mental
+  multiplier in the weekly progression step; drift accumulated into the shared per-season personality budget
+  (needs the personality-drift build, 02 #19); suggestions; graduation at the cut-down; export for the UI.
+- **Tags:** read the `mentor` promise from `tags.json` for Veteran leader.
+
+## Questions for Rob
+1. **Groups (1 mentor, 1–3 mentees, per position room) instead of 02 P7's strict one-to-one?** Recommend **yes**:
+   one-to-one stays as the one-mentee case, and FM shows groups are the main youth lever.
+2. **Mentees drift toward the mentor's traits both ways (bad mentors exist)?** Recommend **yes**, as 02 P7 says;
+   effectiveness already limits the worst cases.
+3. **Per-season personality cap by age (±1.0 / 0.6 / 0.3 / 0.1), shared by all drift sources?** Recommend **yes** as
+   placeholders; 02 #19 never set a number.
+4. **Should mentoring raise the mentor's leadership?** Recommend **no**: progression §9 already lists its sources;
+   adding one would change an approved spec.
+5. **Veteran leader tag: its promise is kept while he mentors someone; not assigning him is a mood hit, not a
+   credibility hit?** Recommend **yes**.
+6. **Should a same-room mentor also speed the mentee's scheme learning?** Recommend **no** (consistency review, with
+   #3, Group 3): progression §5e gives the mentor the mental column only, and learning already sets scheme speed; if
+   Rob wants it, fold it into the same ×1.1, not a second multiplier.
+7. **Cross-room mentoring for personality only?** Recommend **yes**.
+8. **Consistency:** fit words "Poor · Fair · Good · Excellent" vs #24's one quality ladder (Poor · Average · Good ·
+   Great · Elite). _Recommend: #24's ladder ("Great fit")._
+9. **Consistency:** Q6 now recommends **no** (with #3): the mentor stays at the one ×1.1 mental multiplier.
+   _Recommend: no._

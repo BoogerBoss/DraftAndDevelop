@@ -51,7 +51,9 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--scoped)._
 | # | Item | Decision |
 |---|---|---|
 | 20 | Staff roles | **Wider front office**, because you sit above it (#24): add **GM** and front-office roles (e.g. assistant GM, director of player personnel, pro / college scouting directors, cap manager) alongside HC, 3 coordinators, ~6 grouped position coaches, strength & conditioning, scouts, medical, analytics. All auto-fillable. Exact list in pass 2 |
-| 21 | Staff ratings and careers | **1–20 scale** (changed from 1–10 in pass 2, 2026-11-16). **Staff have potential, peaks and regression** like players. Careers progress: a position coach can grow into a coordinator, then a head coach, if he reaches his potential — you can develop your own. **Coach career curve (Rob 2026-11-18, all ages and rates need tuning):** growth into the 30s (coaching his groups, drift until about 35, experience); peak about 40–60; slow, uneven decline from about 60, not a cliff. **Knowledge barely fades; teaching fades slightly more** (Rob 2026-11-18: slowing down, less willing to put in 80-hour weeks); **Organisation (his workload capacity) slips with age; play-calling and game preparation can fall behind the game at any age** unless he keeps up (an adaptability personality trait sets how fast) — "the game passed him by"; **Influence** can rise (veteran respect) or fall (generation gap) by personality. **Retirement** from age, burnout (Topic 4 A4), health or success (walking away on top) |
+| 21 | Staff ratings and careers | **1–20 scale** (changed from 1–10 in pass 2, 2026-11-16). **Staff have potential, peaks and regression** like players. Careers progress: a position coach can grow into a coordinator, then a head coach, if he reaches his potential — you can develop your own. **Coach career curve (Rob 2026-11-18, all ages and rates need tuning):** growth into the 30s (coaching his groups, drift until about 35, experience); peak about 40–60; slow, uneven decline from about 60, not a cliff. **Knowledge barely fades; teaching fades slightly more** (Rob 2026-11-18: slowing down, less willing to put in 80-hour weeks); **Organisation (his workload capacity) slips with age; play-calling and game preparation can fall behind the game at any age** unless he keeps up (his **learning** rating sets how fast) — "the game passed him by";
+**Learning for staff** (Rob 2026-11-18): staff carry the same hidden **learning** rating as players (a **hidden trait** outside the 33 ratings, Rob 2026-11-18; aligning player and coach traits is 00 design backlog #27); it **raises
+growth, slows decline and speeds the drift toward the head coach and coordinators** (P9); **Influence** can rise (veteran respect) or fall (generation gap) by personality. **Retirement** from age, burnout (Topic 4 A4), health or success (walking away on top) |
 | 22 | Coordinators and schemes | Keep: coordinators bring scheme and play-calling style; new hires change the team scheme |
 | 23 | Staff and player market | Keep: hiring / firing / contracts, living coaching carousel, retired players as staff, unstaffed-department warnings. **New: early negotiation** — before the offseason you can sound out coaches and players (yours and others'), gauge their interest, get a leg up on rivals, or **poison the water** for a rival. Rules, risks (e.g. tampering) and limits in pass 2. Later: coaching trees, coordinator trust, analytics dept, staff / alumni reports |
 
@@ -127,7 +129,8 @@ poisoning the water (23), franchise mode + quick game (24).
 | P6 | Scout bias | 1–2 hidden bias types per scout (size, speed, production, small schools, avoids character risks, favours a position); at most ~half a letter / half a round on overall grades; exposed by hindsight reports |
 | P7 | Mentors (**build later**) | **One mentor, one mentee**; bonus for the same position. Effectiveness from the mentor's **leadership, professionalism, years in the league, place in the locker-room hierarchy, captaincy, career success and overall rating, against the mentee's personality**. The mentee's personality slowly drifts toward the mentor's (within the per-season cap) |
 | P8 | Personality archetypes | **A generation recipe:** each new player gets a personality archetype first (nudged by his prospect type), his 9 traits are rolled around its profile, then the traits drift over time; the displayed label is recalculated from current traits, so it can change. **v1: a couple of example archetypes; build out the list later** |
-| P9 | Staff ratings | **Position-group sliders (Rob 2026-11-18): 9 more coaching ratings (1–20), one per group: QB, RB, WR, TE, OL, DL, Edge, LB, DB** (33 ratings in all). They only scale Technical, Mental and Physical **down** for that group (formula, uses and duties in Topic 4 A4). Generated coaches get high sliders where they played or coached; **sliders grow like other staff ratings**, mostly from coaching that group, so a young coach put on DEs at 5 can blossom into a well-rounded coach (part of developing your staff, #21). **Young coaches' sliders also drift toward the head coach's and coordinators' sliders** (Rob 2026-11-18), weighted toward their own side of the ball (a QB coach learns most from the offensive coaches), which rewards moving a young coach to the other side to round him out. **The drift only pulls up, never down** (Rob 2026-11-18: a weak staff stops a young coach growing, it never shrinks him), **and fades with age** (Rob 2026-11-18): roughly full until 35, tapering to almost none by 50 (numbers to tune). S&C coaches tend to be high across the board. **Original pass 3 list:** **One shared list of 24 ratings (1–20) for every staff member**; each role uses the parts it needs (same names reused to keep the count low). **Scouting (5):** athleticism · technique · mental · potential · character (judging those areas; coaches use these for practice reports). **Coaching (10):** offence · defence · special teams (knowledge) · technical · mental · **physical** (teaching those ratings — **physical = all development of athletic ratings: strength, speed, agility, explosiveness**, used by position coaches and the S&C coach; technical / mental also cover proficiency in new roles and scheme learning) · **game preparation** (game planning + practice management: opponent reports, game plans, reading and hiding tendencies, balancing intensity / fatigue / sharpness, install) · play-calling · game management (clock, timeouts, 4th downs, challenges, adjustments) · **influence** (motivation, discipline, man management and culture in one: effort, standards, handling bad news and egos, how strongly players drift toward the staff's personality). **Medical (4):** diagnosis · treatment · prevention · conditioning (**medical side of the body:** fatigue recovery, load management, nutrition, wear, slowing physical decline — not rating growth, which is Physical). The **S&C coach** uses Physical (development) + Conditioning (body maintenance). **Business (5):** negotiation · cap management · trades · relationships (agents, GMs, FA appeal, media) · organisation (scout coverage, board, logistics, scheduling, cost control). Plus for everyone: 9 personality traits, preferences, potential / peak ages, 1–2 special traits (list TBD); scouts also have position expertise |
+| P9 | Staff ratings | **Position-group sliders (Rob 2026-11-18): 9 more coaching ratings (1–20), one per group: QB, RB, WR, TE, OL, DL, Edge, LB, DB** (33 ratings in all). They only scale Technical, Mental and Physical **down** for that group (formula, uses and duties in Topic 4 A4). Generated coaches get high sliders where they played or coached; **sliders grow like other staff ratings**, mostly from coaching that group, so a young coach put on DEs at 5 can blossom into a well-rounded coach (part of developing your staff, #21). **Young coaches' sliders also drift toward the head coach's and coordinators' sliders** (Rob 2026-11-18), weighted toward their own side of the ball (a QB coach learns most from the offensive coaches), which rewards moving a young coach to the other side to round him out. **The drift only pulls up, never down** (Rob 2026-11-18: a weak staff stops a young coach growing, it never shrinks him), **and fades with age** (Rob 2026-11-18): roughly full until 35, tapering to almost none by 50 (numbers to tune); **a higher learning
+rating speeds it** (#21). S&C coaches tend to be high across the board. **Original pass 3 list:** **One shared list of 24 ratings (1–20) for every staff member**; each role uses the parts it needs (same names reused to keep the count low). **Scouting (5):** athleticism · technique · mental · potential · character (judging those areas; coaches use these for practice reports). **Coaching (10):** offence · defence · special teams (knowledge) · technical · mental · **physical** (teaching those ratings — **physical = all development of athletic ratings: strength, speed, agility, explosiveness**, used by position coaches and the S&C coach; technical / mental also cover proficiency in new roles and scheme learning) · **game preparation** (game planning + practice management: opponent reports, game plans, reading and hiding tendencies, balancing intensity / fatigue / sharpness, install) · play-calling · game management (clock, timeouts, 4th downs, challenges, adjustments) · **influence** (motivation, discipline, man management and culture in one: effort, standards, handling bad news and egos, how strongly players drift toward the staff's personality). **Medical (4):** diagnosis · treatment · prevention · conditioning (**medical side of the body:** fatigue recovery, load management, nutrition, wear, slowing physical decline — not rating growth, which is Physical). The **S&C coach** uses Physical (development) + Conditioning (body maintenance). **Business (5):** negotiation · cap management · trades · relationships (agents, GMs, FA appeal, media) · organisation (scout coverage, board, logistics, scheduling, cost control). Plus for everyone: 9 personality traits, preferences, potential / peak ages, 1–2 special traits (list TBD); scouts also have position expertise |
 | P9b | Staff roles → ratings (draft) | Primary ratings drive the job; secondary ones add to it. **GM / AGM:** Business (all 5) · Scouting (all 5). **Director of player personnel:** Scouting (all 5), Organisation. **College scouts:** Scouting (all 5; potential and character matter most), Organisation (coverage); position expertise. **Pro scouts:** Scouting (all 5; technique and mental matter most), Organisation; position expertise. **Head coach:** Game management, Influence, Game preparation · his side's knowledge (Offence / Defence), Play-calling (if he calls plays), Relationships, Scouting (reports). **OC / DC:** Offence or Defence, Play-calling, Game preparation · Technical, Mental, Influence, Scouting. **Special teams coordinator:** Special teams, Play-calling, Game preparation · Technical, Physical, Influence, Scouting. **Position coaches:** Technical, Mental, Physical · their side's knowledge, Influence, Scouting. **Quality control coaches:** Game preparation · side knowledge, Technical, Mental, Scouting. **Team doctor:** Diagnosis, Treatment · Prevention. **Head athletic trainer:** Treatment, Prevention · Diagnosis, Conditioning. **Physios:** Treatment · Conditioning. **S&C coach:** Physical, Conditioning · Prevention. **Director of team operations:** Organisation · Relationships, Negotiation (cost control). **Business staff:** Topic 6 pass 3 (reuse the Business group + a few business ratings) |
 | P10 | Contract restrictions | Rookie deals can't be extended until after year 3; **players won't sign two contracts back to back** (a cooling-off period after any signing — length as rules data); other restrictions as rules data |
 | P11 | Development tuning | At build time, with multi-season automated tests |
@@ -160,7 +163,7 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 | Physical | Speed, acceleration, agility, change of direction, **balance**, strength, jumping reach, stamina, toughness, recovery (fatigue, mid-week) |
 | Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
-| Ball carrying | Ball security, vision, break tackle, trucking, stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
+| Ball carrying | Ball security, vision, break tackle, **leg drive** (was trucking: powering through tackles and falling forward; Rob 2026-11-18), stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
 | Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **hand fighting** (added 2026-11-16: beats a corner's downfield contact — swipes / clubs his hands, keeps the stem, gets on top; counters route squeeze), **finding space** (reads zones, settles in the soft spot — beats zone) |
 | Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
 | Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off, double teams |
@@ -198,15 +201,16 @@ Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → se
 Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
 composure (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
 gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
-(new city / country) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of
+(new city / country; also **softens travel fatigue**, Rob 2026-11-18) · penalty proneness (how often; replaces "discipline") · dirtiness (which kind of
 penalty: clean pre-snap → personal fouls / cheap shots) · potential (ceiling, always a band) ·
 **position proficiency** (replaces versatility — see below).
 
 ### Position proficiency (agreed 2026-11-16; replaces "versatility")
 - Every player has a **proficiency 1–100 at every position** (e.g. a left guard: LG 100, RG 90, C 70, T 50).
 - Out of position, **select ratings are scaled by proficiency** (position skills: technique, footwork,
-  assignment / pre-snap knowledge); raw physicals (speed, strength, size) are not. Which ratings, and
-  whether the scaling is one-to-one or a curve: **TBD**.
+  assignment / pre-snap knowledge); raw physicals (speed, strength, size) are not ("speed is speed"). **The scaling is linear**
+  (Rob 2026-11-18): at 70 proficiency those ratings play at 70 % of their value. (Deliberately different from the
+  coaches' group sliders, which model a teaching cap, not missing technique.)
 - The overall at a position includes proficiency, so depth charts and AI see true value there.
 - **It changes:** practice reps at the position, game snaps and a good **learning** rating raise it.
   **Unused positions fall only to a floor** set by similarity (a LG is always ≥ 90 at RG and ≥ 70 at C).
@@ -218,7 +222,7 @@ penalty: clean pre-snap → personal fouls / cheap shots) · potential (ceiling,
 ### Position groups and roles (agreed 2026-11-16)
 Players are listed by **group** (a free agent "is a defensive lineman"); whether he fits your team comes
 from his **role grades** — his ratings through each role's weights, plus his proficiency in that role.
-**Proficiency is per role.** Role = where / how he's used; archetype = how he plays. Schemes / game plans
+**Proficiency is per role.** _Per position or per role is now open again: 00 design backlog #26 (Rob 2026-11-18)._ Role = where / how he's used; archetype = how he plays. Schemes / game plans
 (Topic 4) choose which roles the formation needs. Each role has its own overall; his headline overall is
 his best role. **Display (Rob, 2026-11-17):** a player shows his position, his best role and the overall
 for that role; his overall at every other role is one click away (player card / depth chart).
@@ -280,7 +284,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 | F8 | Personality | **Revealed by scouting and interviews.** Scouting reveals it slowly alongside everything else; **interviews reveal only personality, at a much greater rate.** Shown as personality archetype + notes |
 | F9 | Prospect profile | Shows the **visible profile** of his hidden prospect type (Traits-based · Production-based · Polished · Project), plus **your staff's projected draft range** and **where he'd fit on your depth chart**, shown **against the public mock-draft range**. Scouts can mislabel; the exact type only appears in hindsight |
 | F10 | Flags | Injury (medicals; severity fogged) · Character (interviews / background) · Legacy (public) |
-| F11 | Whose numbers | Default: scouting director's consensus; each scout's own report one click away (name, confidence, track record); disagreements flagged |
+| F11 | Whose numbers | Default: your director of player personnel's board, with the **public media / league consensus shown beside it** (Rob 2026-11-18); each scout's own report one click away (name, confidence, track record); disagreements flagged |
 | F12 | Own players: **practice reports** | Your own players get **practice reports** (same format as prospect reports), written by **that side's coordinator and the position coach**; the **head coach's ability also influences** their accuracy. Better coaches = tighter, truer reads |
 
 **Scouts' own ratings:** each scout has **ratings for specific skills plus an overall word grade**
@@ -289,7 +293,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
   proficiency, penalty proneness) · mental (mental ratings, tendencies from tape, composure /
   concentration / learning / consistency) · potential (potential band **and peak / regression timing** — the whole career arc,
   so pro scouts need it too for aging veterans) · character (personality, leadership, adaptability, dirtiness).
-- **Also:** coverage speed (how fast % scouted rises) and position expertise (1–2 groups).
+- **Also:** coverage (how fast % scouted rises) — **comes from Organisation, not a separate skill** (Rob 2026-11-18) — and position expertise (1–2 groups).
 - **Bias:** every scout has one, **small**, and it **only affects his overall grades** — the round / draft recommendation (or role verdict for pros) and the athleticism / technical / mental letters. **Bias design: pass 3.**
 - **Injuries:** scouts can report a player's **injury history**; **injury proneness / severity /
   healing are judged by the medical team** (combine medicals, FA physicals).
@@ -297,6 +301,10 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 (e.g. weak at projecting potential → pro scout on veteran free agents; strong → college scout).
 
 ## Pass 2 — part 2b: development and personality (done 2026-11-16; mentors and personality archetypes → pass 3)
+
+> **Superseded for development (Rob 2026-11-18): [progression.md](progression.md)** replaces D1's trend words and
+> timing, the development model, the soft ceiling, the development archetypes, the per-area ages and the prospect
+> types below. They are kept here as history. Personality (traits, how it changes) is unchanged.
 
 ### Development
 | # | Item | Decision |
@@ -406,7 +414,7 @@ mental ~30+ / ~34+. These replace the single peak / regression pair in #9 and th
 **Cliff age (Rob, 2026-11-17):** a third stage after peak end. **Peak end → cliff: steady decline
 (target −2 to −3 overall a year); from the cliff: steep decline (−5 to −7 a year), physical ratings hit
 hardest.** One cliff age per player (not per area), from a group default ± 1–2, shifted by the
-development archetype and brought forward by serious injuries. Hidden; the trend shows "Falling fast".
+development archetype and brought forward by serious injuries. Hidden; the trend shows "Falling fast" (not one of D1's five labels; ages and trend labels are reviewed in 00 design backlog #1–2).
 Amounts and defaults are data; targets in [research/position-aging.md](../research/position-aging.md).
 **Tuning (Rob, 2026-11-17):** QBs should peak overall at **30–32** (the first soak gave 29.5). **Every
 position's ages still need a tuning pass** against real peak / decline ages; treat today's defaults as
@@ -447,16 +455,15 @@ Locker-room cancer.
 | # | Item | Decision |
 |---|---|---|
 | E1 | Your own players and staff | Talk to them anytime — **within pro-style restrictions to confirm in pass 3** (e.g. rookie contracts can't be renegotiated early; rules as data, Topic 1 #20), and players can refuse ("I just signed, I'm not renegotiating") |
-| E2 | Other teams' coaches | Promotions always allowed; lateral moves need the team's permission |
+| E2 | Other teams' coaches | Promotions always allowed. **Rob 2026-11-18:** other teams' coaches under contract can't be approached until the regular season ends, then talks need permission; trades for coaches under contract happen outside the season only; out-of-contract coaches can be approached any time; your own staff can be promoted any time into an open role (or one whose holder you fire). |
 | E3 | Other teams' players before FA | Legal pitch window before free agency. Before it, **back-channel feelers through agents carry no risk; actual negotiation does** — you choose how far to go and so how much tampering risk to take (fine / lost pick / voided deal if caught) |
 | E4 | Poisoning the water | **Nice to have** (leaking interest, planting rumours, whispering about a rival's cap) |
 | E5 | AI does it too | Rival front offices act the same way, scaled by their personality / ethics |
 
 ### Open questions (answered 2026-11-16)
 - Owner goals / budgets / firing: answered in Topic 6 and #25.
-- **Staff poaching:** promotions can't be blocked (builds your coaching tree). Lateral moves are blocked
-  while a coach is under contract, **but teams can offer a trade for him** — head coach for head coach,
-  coordinator for coordinator (e.g. for draft picks).
+- **Staff poaching:** promotions can't be blocked (builds your coaching tree). **Rob 2026-11-18:** other teams' coaches under contract can't be approached until the regular season ends, then talks need permission; trades for coaches under contract happen outside the season only; out-of-contract coaches can be approached any time; your own staff can be promoted any time into an open role (or one whose holder you fire). Trades are head coach for
+  head coach, coordinator for coordinator (e.g. for draft picks).
 
 ### Legacy traits (#29, agreed 2026-11-16)
 Franchise reputations earned over decades ("QB factory", "Free-agent destination", "Cursed"…), stored per
@@ -490,6 +497,6 @@ slot in the set history. **Build later; store the history needed to compute them
 
 ## Open questions (TBD, not blocking)
 - ~~Can fog of war ever fully clear?~~ **Answered in Topic 4 #11: only for experienced veterans after about half a season, and only until next year — every player re-opens each year with a band, which hides regression.**
-- Does the owner / board set goals and budgets for you (Topic 6), and can you be fired by them?
-- Can a staff member you develop be poached by rivals (and can you block it)?
+- ~~Does the owner / board set goals and budgets for you (Topic 6), and can you be fired by them?~~ **Answered in Topic 6: owner goals, budget and standing; warning, then firing.**
+- ~~Can a staff member you develop be poached by rivals (and can you block it)?~~ **Answered in Topic 9 5h: interview requests (denied in season), promotions can't be blocked, lateral moves need permission; Rumours warn you and you can extend or make promises.**
 - ~~Does a player with a high work ethic push back his regression age?~~ **Answered in 2b (D4): personality and situation can move peak and peak end.**
