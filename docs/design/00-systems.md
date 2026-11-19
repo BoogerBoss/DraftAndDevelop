@@ -467,8 +467,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## Design backlog (Rob, 2026-11-18)
 Systems still to design, from the FM26 and genre reviews (docs/research/fm26-systems-review.md,
-genre-systems-review.md) and Rob's picks. Grouped where items should be designed together; not yet in priority order.
-When one is designed it moves into the sections above and leaves this list.
+genre-systems-review.md) and Rob's picks. **Groups and implementation order: proposals/00-implementation-order.md**;
+each item's proposal is proposals/NN-*.md. When one is approved it moves into the sections above and leaves this list.
 
 **Players**
 1. ~~**Progression rework**~~ — **done:** progression.md (approved 2026-11-18).
