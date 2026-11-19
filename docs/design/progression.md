@@ -244,7 +244,8 @@ falls with age only late. Neither is trained by practice type.
   Starting to decline · Declining · Recovering from injury** (replaces D1's trend words; settles C29).
 - **Weekly practice grade** at the Friday stop.
 - **Sources of growth and decline** on the player's **Development** and **Health** pages, not in the rating's
-  Why?.
+  Why?, shown **by sign only** (+ / ++ / − / −−: "OL coaching (14.1) +", "Snaps ++", "Wear −"; a source with no
+  clear effect isn't listed), never as shares of the change (#30, Rob 2026-11-19).
 - **Practice reports:** "close to a jump", "frame filling out", "maxed out physically".
 - **End-of-season development report** for the team: who grew, who didn't, and why.
 - **Scout notes** for profile and curve hints; exact profile and curve only in hindsight.

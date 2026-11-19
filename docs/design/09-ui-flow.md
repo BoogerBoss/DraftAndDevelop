@@ -663,7 +663,9 @@ medicals; Stats and history college production; Reports the scouts and measurabl
 
 **"Why?" on a rating** (Topic 8.4): selecting a rating opens a panel with its **source** (practice report or which
 scout, and when), **confidence** (band width and why, e.g. "±3: OL coach 14.1, 2 seasons with us"), **what changed
-it** this season ("+2: practice +1, snaps +1") and a **small career graph**. Shared look in 6e.
+it** this season as a **net change** ("+2 this season, as your staff see it") with a link to the Development page,
+where growth sources show by sign only (#30, 2026-11-19; progression §10), and a **small career graph**. Shared look
+in 6e.
 
 **Quick card:** a small **ⓘ** after a player's name everywhere opens it; the name itself opens the full page. Shows the header line, his 6 key ratings, contract
 line, flags and "Open page", to check a player without leaving the screen.
@@ -760,13 +762,21 @@ One shared look for every explained number (ratings, overall, grades, morale, co
 coach ratings, owner standing, staff recommendations).
 - **Click the number to open it; no hover** (Rob 2026-11-18). It opens in a **drawer on the right**, so you never
   leave the screen. In tables, clicking a cell opens it and clicking a column header sorts.
+- **Key values look clickable (#30, Rob 2026-11-19):** key words and numbers on cards, headers and summaries (overall,
+  development label, morale, owner standing, fans, contract asks, cap space, dead money, grades, verdicts, staff
+  effective ratings) carry a **Why? link style (dotted underline)**, distinct from ordinary links to a page (names,
+  teams, contracts). Table cells stay plain but still open on click; plain text isn't styled, except Handbook terms on
+  first use in a report.
+- **What it may show:** the rules per kind of number are in proposals/30-why-scope.md (approved 2026-11-19; 00 §15):
+  named factors and signs, never the engine's arithmetic, except your own staff's effective ratings and cap rules.
 - **Top to bottom:**
   1. **Definition** (Rob 2026-11-18): what this is in one or two lines (e.g. toughness: playing through pain and
      knocks, how quickly he's back from minor hits) and a **More info** link to its Front Office Handbook entry.
   2. **The number and its confidence:** the band or letter and why it's that wide.
   3. **Source:** who says so and when ("OL coach, practice report, 2 days ago"; "pro scout, week 9").
-  4. **How it's built:** **up to 5 contribution lines**, then **Show all**. **Morale and owner standing show + or −
-     only, never a number** ("playing time −, contract +, winning +"; Rob 2026-11-18, as Topic 5).
+  4. **How it's built:** **up to 5 contribution lines**, then **Show all**. **Every non-skill number shows named
+     factors as + / ++ or − / −−, never a size** ("playing time −−, contract −, winning +"; Rob 2026-11-18 for morale
+     and standing, extended to all kinds by #30, 2026-11-19), ordered biggest first by your staff's estimate.
   5. **What changed recently** and why.
   6. **A small history graph** where it makes sense.
   7. **What you can do:** a staff suggestion with **Accept** (reuses 6a / 6b suggestions).

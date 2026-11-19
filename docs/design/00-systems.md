@@ -435,6 +435,21 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Why? and numbers (09 6e, 6g):** every explained number opens a Why? panel (definition, number and confidence,
   source, contributions, changes, history, suggestion). **Numbers for skill and quality scales; words for states,
   personality and categories.** Your own staff show numbers; other clubs' staff, free-agent coaches and candidates show words (Rob 2026-11-18).
+- **What Why? may show (#30, approved 2026-11-19; proposals/30-why-scope.md):** Why? explains what your staff know and
+  how they know it, **never the engine's arithmetic**. Contributions are **named factors with + / ++ or − / −−**
+  (two levels only; ++ = a main reason as your staff judge it), ordered biggest first by your staff's estimate, which
+  can be wrong. **Exceptions with full arithmetic:** your own staff's effective ratings and public cap and contract
+  rules. **Never shown:** formulas or weights, the size of a factor, hidden ratings and traits (scout notes only),
+  rating potentials, profiles and curves before hindsight, true values behind the fog, random rolls, event
+  thresholds, other teams' internal values, the number behind a word. Per kind: a rating shows temporary modifiers
+  and its net change (growth sources by sign only on the Development and Health pages, no shares); overall lists
+  the role's key ratings in order of importance, no weights; contract asks show factors by sign and comparable
+  contracts, never dollars per factor (agents may state their own demands in numbers; agent design work); owner
+  standing by area plus this season's expectation in words (#15); facts get a definition, plus a worked example
+  with your own figures for complex ones (bonus vs cap); game-day advice shows public win probabilities and your
+  staff's estimated chance (#14). **Opened by click, never hover; key words and numbers on cards, headers and
+  summaries carry a Why? link style (dotted underline), distinct from links to a page; table cells stay plain but
+  open on click.**
 - **Sim controls (09 Seg 1):** Continue (stops on urgent decisions; setting), next-stop box, sim to a date or
   Fast-forward, Stop. **Hard stops** at the draft, FA opening, trade deadline day, UDFA scramble, cut-down, Black
   Monday, playoffs. **Default week stops: Monday recap and game day.** These replace 01 B10 / 08 8.11's "sim to next
@@ -536,8 +551,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 28. **Practice-report accuracy as a duty** (was C30): not a duty yet; decide its load, who can hold it, and how the
     Scouting rating and group slider feed it.
 29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
-30. **Why? scope:** is the Why? panel worth what it shows? Check whether it shows too much (exposes the model, invites
-    min-maxing) or does more harm than good, and set what it may and may not show.
+30. ~~**Why? scope**~~ — **done:** approved 2026-11-19 (§15 "What Why? may show"; proposals/30-why-scope.md).
 31. **Randomness, revisit** (was C4): 09's realism slider is undefined. Decide whether a play-outcome luck setting is
     wanted at all (it would sit in the one engine, so it affects played and simmed games alike); development luck stays
     with item 1.

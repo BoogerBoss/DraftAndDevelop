@@ -231,6 +231,10 @@ and demand, and make the ask itself move so what you see is what decides.
    S, TE). The star-retention and core-extension rules exist (`negotiation.json`); they should value with §2 too.
 
 ### 8. Negotiation patience and walk-away
+_Note for agent design work (Rob 2026-11-19, from #30): agents may state demands in their own terms, numbers
+included ("he'd sign if the signing bonus were about $3M higher", "he wants a fourth year"), whether or not the
+demand is fair value. The Why? factor lines still never show dollars per factor._
+
 Specifies the rules 09 5a agreed, for your talks, your delegated GM's and every AI team's.
 
 **Rounds.** Base by agent style: quick-closer 2 · fair 3 · tough 4. ± 1 from the agent's relationship with your front

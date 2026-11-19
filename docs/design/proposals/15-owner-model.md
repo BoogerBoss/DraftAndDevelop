@@ -15,8 +15,8 @@ Every number is a placeholder to tune._
   and market size; being fired continues the save (the job market after a firing is backlog #16).
 - **Standing (06 U4; 00 §14; 05 S7):** a **5-step label (very low → very high) plus a trend arrow, never a number**
   (Rob 2026-11-18). **Emergency meeting at "low"** (06 O1, U4; Rob 2026-11-18). Fired after a spell at "very low" or a
-  severe miss. The owner is one of the five approval groups (05 S7). Owner standing's Why? shows **+ or − only**
-  (09 6e).
+  severe miss. The owner is one of the five approval groups (05 S7). Owner standing's Why? shows **+ / ++ or − / −− only**
+  (09 6e; two levels since #30, 2026-11-19).
 - **Season review (06 O1):** report card vs goals, verdict, next season's goals (**you can suggest emphasis**), next
   year's budget, **one pitch for extra money** (a rejected pitch costs a little standing).
 - **One-off conversations (06 O2):** max 2 a season at key moments; yes / no / yes-with-a-condition, and the

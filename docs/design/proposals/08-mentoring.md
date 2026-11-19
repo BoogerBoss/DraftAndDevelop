@@ -88,7 +88,7 @@ From 02 P7's list, all placeholders:
 | **Heir problem:** mentor ego ≥ 15 and the mentee is his likely replacement | ×0.5, and the #05 "competing for one job" dislike runs |
 
 **Shown as words** (09 6g relationships and states): **Poor · Fair · Good · Excellent fit**, with the 4-block
-meter (it rests on fogged personality). The Why? lists factors as + or − only.
+meter (it rests on fogged personality). The Why? lists factors as + / ++ or − / −− only (#30).
 
 ### 4. What mentoring does
 **a) Growth (counted once).** The mentee's **mental column** multiplier (progression §5e):

@@ -74,7 +74,7 @@ Every number is a placeholder to tune._
 **Levels:** the player words (05 L2), so one ladder serves both: **Happy · Content · Unsettled · Unhappy · Checked
 out**. Shown as a word plus a trend arrow, never a number (09 6g, words for states).
 
-**Reasons:** dated, fading, + or − only (as 05 #2–3). Each reason is weighted by the matching coach preference
+**Reasons:** dated, fading, + / ++ or − / −− only (as 05 #2–3; #30). Each reason is weighted by the matching coach preference
 (00 §6) and his personality.
 
 | Reason | Driven by | Preference / trait that scales it | Fades over |
@@ -222,7 +222,7 @@ convex, so stars cost far more (genre review 7.3).
 
 **What you see:** the hiring screen's salary-range column (09 5h) shows the ask as a value with the confidence meter.
 Its Why? explains it with up to 5 contribution lines (role, reputation, demand, interest in you, money preference),
-+ / − only, never dollars per line (#30).
++ / ++ / − / −− only, never dollars per line (#30).
 For your own staff, Staff → People has a "Contracts" view with each person's salary, years left and current ask.
 
 ### 5. Promotion readiness and the career ladder
