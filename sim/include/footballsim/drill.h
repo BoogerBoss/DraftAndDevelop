@@ -112,6 +112,10 @@ public:
     // the active move. Also sets this tick's technique modifiers and hand spring.
     Input rusher_input(const Input* human, Vec2 qb);
     Input blocker_input(Vec2 qb) const;
+    // Play-action (Rob 2026-11-19): he's read run off the fake and the line firing out, and plays
+    // it - squeezing toward the mesh at 45% drive, no rush moves - until he reads pass.
+    void set_run_read(bool on) { run_read_ = on; }
+    bool run_read() const { return run_read_; }
     // Run blocking: drive into the man and wall him off from the ball carrier's side.
     Input run_block_input(Vec2 carrier) const;
     // A run play: the rusher reads before he uses moves, uses them less, and attacks the ball
@@ -207,6 +211,7 @@ private:
     int no_link_ticks_ = 0;
     bool spin_wasted_ = false;
     bool run_ = false;
+    bool run_read_ = false;      // play-action: he's playing the run fake
     int run_shed_tick_ = -1;     // run block: when the defender gets off it (-1 = he doesn't)
     bool double_ = false;        // run block: doubled by a second blocker
     bool cutoff_ = false;        // run block: a backside cutoff (no block at the snap)

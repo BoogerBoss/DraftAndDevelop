@@ -205,6 +205,7 @@ Input RushPair::ai_rusher_input(Vec2 qb)
 {
     const Body& r = w_.body(rusher_);
     const Body& b = w_.body(blocker_);
+    if (run_read_) return Input::from_stick(normalized_or(qb - r.pos, {-1, 0}) * Scalar(0.45)); // playing the fake: no moves
     Vec2 stick;
     if (run_) {
         stick = normalized_or(qb - r.pos, {-1, 0}); // qb = the ball carrier on a run
@@ -571,6 +572,7 @@ void RushPair::hash_into(Hasher& h) const
     h.add(lunge_dir_);
     h.add_u8(spin_wasted_ ? 1 : 0);
     h.add_u8(run_ ? 1 : 0);
+    h.add_u8(run_read_ ? 1 : 0);
     h.add_u32(static_cast<std::uint32_t>(run_shed_tick_ + 1));
     h.add_u8(run_rolled_ ? 1 : 0);
     h.add(run_edge_);

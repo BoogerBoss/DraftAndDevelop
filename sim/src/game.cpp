@@ -446,6 +446,7 @@ PassSetup Game::setup_for_next()
         else pool = {0, 1, 2, 3, 4, 5};
         if (te && dist <= 6) pool.push_back(6);
         if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
+        if (te && state_.down <= 2 && dist >= 3) pool.push_back(9); // the bootleg (Rob 2026-11-19)
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         if (s.personnel == 12 || s.personnel == 21) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat
@@ -454,7 +455,7 @@ PassSetup Game::setup_for_next()
             // over on early downs and in short yardage (NFL: play-action is heaviest from 12 and 21).
             pool = {0, 1, 3};
             if (dist <= 6) pool.push_back(6);
-            if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {8, 8});
+            if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {8, 8, 9});
             if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);
         }
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];

@@ -287,6 +287,7 @@ const std::vector<PassConcept>& playbook()
             {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Flat}, {1, 3, 0, 2, 4}, 1.3},
             {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Flat}, {1, 3, 0, 4, 2}, 1.6},
             {"PA cross", {R::Post, R::Dig, R::Drag, R::Go, R::Flat}, {1, 0, 4, 2, 3}, 2.0},
+            {"Boot", {R::DeepDig, R::Drag, R::Flat, R::Go, R::Flat}, {0, 2, 1, 4, 3}, 2.0},
         };
         // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
         b[0].pref = SidePref::Verticals;
@@ -371,6 +372,20 @@ const std::vector<PassConcept>& playbook()
         b[8].checkdown = {4, -1};
         b[8].checkdown_from = 3.0;
         b[8].read_text = "play-action: the Y's deep cross, then the post, then the drag";
+        // Boot (Rob 2026-11-19; routes by the tight end's side): fake the outside zone toward the
+        // tight end, the QB boots the other way. The flood to the boot side: #1 there clears deep
+        // (go), #2 there runs the flat, the tight end drags across under it; #1 on his side runs
+        // the deep over (the 15-yard dig across the field). Read high to low on the boot side: the
+        // over, then the flat, then the drag.
+        b[9].te_concept = true;
+        b[9].drop = Drop::Rhythm;
+        b[9].fake = Scalar(0.55);
+        b[9].boot = true;
+        steps(b[9], {st(T::Progression, K::None, 2, -1, 1.7, 1.7, 9, 2.4), st(T::Progression, K::None, 0, -1, 2.3, 2.3, 9, 3.0),
+                     st(T::Progression, K::None, 1, -1, 2.2, 2.2, 9, 3.4)});
+        b[9].checkdown = {4, -1};
+        b[9].checkdown_from = 3.0;
+        b[9].read_text = "bootleg: the over, then the flat, then the drag";
         return b;
     }();
     return book;
@@ -664,6 +679,19 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     // (0.25 s at 75). Man defenders on a receiver and deep players don't bite.
     if (setup.run < 0 && setup.full_line && pass_concept().fake > 0) {
         pa_hole_y_ = (te_ >= 0 && setup.te_side > 0) || te_ < 0 ? -yards(1.5) : yards(1.5); // away from the tight end
+        if (pass_concept().boot) {
+            // The boot: the fake is the outside zone toward the tight end, the QB rolls the other way.
+            pa_hole_y_ = -pa_hole_y_ * 2;
+            boot_y_ = (pa_hole_y_ > 0 ? -1 : 1) * yards(5); // 5 yd across, away from the fake
+        }
+        // The rush reads the fake (Rob 2026-11-19; T): with the line firing out to sell the run for
+        // the length of the fake, each defensive lineman plays run - squeezing toward the mesh at 45%
+        // drive, no rush moves - until he reads pass, 0.3 + 0.35 x (1 - anticipation) s + 0.15 s for
+        // the line's sell (0.54 s at 75).
+        for (int k = 0; k < 4; ++k) {
+            const Scalar read = Scalar(0.3) + Scalar(0.35) * (1 - unit(setup.rush[std::size_t(k)].anticipation)) + Scalar(0.15);
+            pa_read_tick_[std::size_t(k)] = static_cast<int>(std::lround(read * kTicksPerSecond));
+        }
         for (int i = 0; i < 7; ++i) {
             const std::size_t u = std::size_t(i);
             const Job j = roles_[u].job;
@@ -942,6 +970,9 @@ Input PassPlay::pocket_move(Scalar depth_yards)
     const Body& q = w_.body(qb_);
     const Scalar t = w_.time();
     Vec2 drop{-yards(depth_yards), 0};
+    // A bootleg: after the fake he rolls out to 6 yd deep, 5 across.
+    const bool boot = boot_y_ != 0 && t >= pass_concept().fake;
+    if (boot) drop = {-yards(6), boot_y_};
     // In the pocket: slide away from the nearest free rusher, step up if the edge closes.
     Scalar heat = 1e9;
     if (setup_.full_line) {
@@ -952,10 +983,12 @@ Input PassPlay::pocket_move(Scalar depth_yards)
             heat = min(heat, dist);
             if (dist < 4 && t > Scalar(0.6)) drop += normalized_or(q.pos - r.pos, {-1, 0}) * min(Scalar(1.5), (4 - dist) * Scalar(0.6));
         }
-        drop.y = clamp(drop.y, Scalar(-3), Scalar(3));
+        const Scalar wide = boot ? yards(7) : Scalar(3);
+        drop.y = clamp(drop.y, -wide, wide);
         drop.x = clamp(drop.x, -yards(9), -yards(4));
     }
-    return Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 ? kButtonSprint : kButtonNone);
+    const bool rolling = boot && length(drop - q.pos) > Scalar(1.5);
+    return Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 || rolling ? kButtonSprint : kButtonNone);
 }
 
 Input PassPlay::qb_ai()
@@ -2636,7 +2669,13 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
         for (BodyId d : dl_) frame.push_back({d, Input::from_stick(steer_to(w_.body(d).pos, spot, Scalar(1)), kButtonSprint)});
         return;
     }
-    for (auto& p : pairs_) {
+    // Play-action (Rob 2026-11-19): each rusher plays the run fake until he reads pass
+    // (pa_read_tick_; the line's sell is in his read time - T: the line firing out for the fake and
+    // then setting left it out of position, 58% sacks on PA cross).
+    const int tick_now = static_cast<int>(w_.tick());
+    for (std::size_t k = 0; k < pairs_.size(); ++k) {
+        auto& p = pairs_[k];
+        if (k < 4) p->set_run_read(pass_concept().fake > 0 && tick_now < pa_read_tick_[k]);
         frame.push_back({p->rusher(), p->rusher_input(nullptr, qb)});
         frame.push_back({p->blocker(), p->blocker_input(qb)});
     }
@@ -2877,6 +2916,7 @@ std::uint64_t PassPlay::hash() const
     for (RunFit f : fit_) h.add_u8(static_cast<std::uint8_t>(f));
     for (Scalar v : fit_side_) h.add(v);
     for (Scalar v : dl_gap_y_) h.add(v);
+    h.add(boot_y_);
     h.add_u8(misread_ ? 1 : 0);
     h.add_u8(zone_scheme_ ? 1 : 0);
     for (bool b : pair_off_) h.add_u8(b ? 1 : 0);

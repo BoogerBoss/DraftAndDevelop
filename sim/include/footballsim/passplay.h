@@ -181,6 +181,9 @@ struct PassConcept {
     // Play-action (Rob 2026-11-18): the QB and the back fake an inside zone away from the tight end
     // for this long (s) before the drop; box defenders who read it bite (PassPlay::pa_bite_).
     Scalar fake = 0;
+    // A bootleg (Rob 2026-11-19): the fake goes toward the tight end (outside zone) and the QB rolls
+    // out the other way after it, to 6 yd deep and 5 yd across.
+    bool boot = false;
 };
 const std::vector<PassConcept>& playbook();
 
@@ -683,6 +686,8 @@ private:
     std::array<int, 7> pa_bite_from_{};   // play-action: when each defender bites on the fake (tick)
     std::array<int, 7> pa_bite_to_{};     // ... and sees it's a pass (tick); 0 = he doesn't bite
     Scalar pa_hole_y_ = 0;               // play-action: where the fake goes (m across)
+    std::array<int, 4> pa_read_tick_{};  // play-action: when each defensive lineman reads pass (tick)
+    Scalar boot_y_ = 0;                  // a bootleg: where the QB rolls out to (m across), 0 none
     std::array<bool, 5> seal_done_{};    // ... he lost his man (slipped): a receiver's stalk from there
     std::array<std::unique_ptr<RushPair>, 5> seal_pair_; // ... his block once hands lock
     std::array<int, 5> seal_def_{-1, -1, -1, -1, -1};

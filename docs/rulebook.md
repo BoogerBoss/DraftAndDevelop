@@ -588,6 +588,7 @@ Routes stay 3 m inside the sidelines and short of the end line.
 | Y-option (by the tight end's side) | go (#1 his side) | **option** (the Y) | drag (#2 away) | dig (#1 away) | flat | Y, #1 away, #1 his side, #2 away, RB | 1.3 |
 | Stick-nod (by the tight end's side) | hitch (#1 his side) | **stick-nod** (the Y) | seam (#2 away) | post (#1 away) | flat | Y, #1 away, #1 his side, RB, #2 away | 1.6 |
 | PA cross (by the tight end's side) | post (#1 his side) | dig (the Y's cross at 12) | drag (#2 away) | go (#1 away) | flat after the fake | #1 his side, Y, RB, #2 away, #1 away | 2.0 |
+| Boot (by the tight end's side) | deep dig (the over, #1 his side) | drag (the Y, across) | flat (#2 away) | go (#1 away) | flat after the fake | #1 his side, #2 away, Y, RB, #1 away | 2.0 |
 
 - **Tight-end concepts** (Rob 2026-11-18; section 22): routes and the read go by the tight end's
   side - #1 there, the Y (him), #2 away, #1 away, the back - and the read starts on his side. In 10
@@ -607,6 +608,23 @@ Routes stay 3 m inside the sidelines and short of the end line.
       recognition) s after the fake ends (0.8 s at 75). Man defenders on a receiver and deep players
       don't bite. Measured: the Cover 3 hooks are a yard shallower at 0.85 s (7.7 yd vs 8.7 on a
       dropback); the bite is worth about 0.6 yards a dropback to PA cross (10.4 vs 9.8 without).
+    - **The rush plays the fake** (Rob 2026-11-19; T): each defensive lineman reads run off the
+      fake and the line, and plays it - squeezing toward the mesh at 45% drive, no rush moves -
+      until he reads pass at 0.3 + 0.35 x (1 - anticipation) s + 0.15 s for the line's sell (0.54 s
+      at 75). The line itself pass-sets as usual. (T: the line firing out to sell the run for the
+      length of the fake, then setting, left it out of position - PA cross sacked on 58% of
+      dropbacks.) The rushers are about half a metre shallower at 0.9 s than on a straight drop.
+      PA cross (11 personnel, every coverage): 8.74 yards a dropback, sacks 11.5%, pressure 50%
+      (8.22, 13.0% and 62% without it).
+    - **The bootleg** (`PassConcept::boot`; Rob 2026-11-19): the fake is the outside zone toward
+      the tight end (the back runs at 3 yd across), and after it the QB rolls out the other way -
+      sprinting to 6 yd deep and 5 yd across (the pocket's slide room widened to 7 yd that side).
+      The flood to the boot side: #1 there clears deep (go), #2 there runs the flat, the tight end
+      drags across under it, and #1 on his side runs the over (the 15-yard deep dig across). Read:
+      the flat (1.7-2.4 s), then the over (2.3-3.0), then the drag (2.2-3.4); the back after 3.0.
+      (T: reading the over first, 5.5 yards a dropback and 11.8% sacks: he waited on it with the
+      boot-side end closing.) Measured (11 personnel, every coverage): 5.8 yards a dropback, 71%
+      complete, sacks 4.0%, pressure 22%, thrown at 2.1 s.
 
 The read engine's steps per concept are in section 14.
 
@@ -634,8 +652,10 @@ The read engine's steps per concept are in section 14.
   - **Concepts by distance:** 3 or less to go: slant-flat, curl-flat, mesh, smash. 7 or more:
     four verticals, smash, dagger, mesh. Otherwise any. With a tight end (11 personnel) Y-option
     joins at 6 or less to go, stick-nod - a shot - at 4 or more but only on 30% of those calls (T:
-    every time it was eligible, 7.8 yards a pass attempt in games), and PA cross on 1st and 2nd
-    down at 4 or more to go (NFL: play-action about 25% of early-down dropbacks).
+    every time it was eligible, 7.8 yards a pass attempt in games), PA cross on 1st and 2nd
+    down at 4 or more to go (NFL: play-action about 25% of early-down dropbacks), and the boot on
+    1st and 2nd down at 3 or more to go. From 12 and 21 (section 22) the boot joins PA cross on
+    early downs and in short yardage.
 
 ## 14. Offense: the quarterback (AI)
 
@@ -1502,7 +1522,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
   - Personnel (section 22): 13 and 22 (three tight ends, goal-line sets), play-action beyond PA
-    cross (boots, the line selling the run, the rush slowed by the fake), a tight end or the
+    cross and the boot (the line physically selling the run - it costs the pass set today; the
+    naked boot with the end unblocked; throwing on the run less accurately), a tight end or the
     fullback staying in to block on passes, motion, checks to a pass at the line. Deep catches still gain about 8 yards after the first tackle attempt (short
     catches and runs about 2.5; NFL yards after the catch on 20+ air yards ~4): one defender near
     the catch, and if he misses or is beaten the next is far away - often in the middle of the field,
