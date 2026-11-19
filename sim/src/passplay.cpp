@@ -1475,16 +1475,18 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
             const LinemanRatings& lr = setup_.rush[k];
-            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength});
+            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60}); // linemen take him on square
         }
     }
-    contact_ = std::make_unique<ContactSystem>(w_, carrier_, CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security}, tacklers,
-                                               yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
+    contact_ = std::make_unique<ContactSystem>(w_, carrier_,
+                                               CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it},
+                                               tacklers, yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
+    if (setup_.to_go > 0) contact_->set_line_to_gain(yards(Scalar(setup_.to_go)));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2232,10 +2234,9 @@ void PassPlay::after_step()
     if (contact_ && contact_->over()) {
         report_.fumbled = contact_->stats().fumbled;
         report_.defense_recovered = contact_->stats().defense_recovered;
-        // Forward progress is the ball, not his hips: carried 0.3 m ahead of him, plus the fall
-        // when he goes down moving forward (0.1 m per m/s, at most 0.6). Nothing if he was hit
-        // going sideways or back.
-        if (!report_.fumbled && carrier_vel_.x > Scalar(0.5)) fall_x_ = Scalar(0.3) + min(Scalar(0.6), Scalar(0.1) * carrier_vel_.x);
+        // Forward progress is the ball, not his hips: the fall forward (contact.cpp finish_fall:
+        // the collision's momentum, his balance, the grips, reaching for the line).
+        if (!report_.fumbled) fall_x_ = contact_->stats().fall;
         end(PassOutcome::Complete); // tackled (or fumbled)
         return;
     }

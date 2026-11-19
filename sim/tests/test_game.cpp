@@ -74,7 +74,9 @@ TEST_CASE("runs have an NFL-like spread: stuffs, chunk runs, and a sane average"
     }
     MESSAGE("ypc " << yards / n << ", stuffed " << 100.0 * stuffs / n << "%, 10+ " << 100.0 * chunks / n << "%");
     CHECK(yards / n > 3.5);
-    CHECK(yards / n < 5.5);
+    // Every call equally, no game situations: above the game's 4.2. Since falling forward (Rob
+    // 2026-11-18) about 5.7.
+    CHECK(yards / n < 6.2);
     CHECK(stuffs > n / 20); // more than 5%
     CHECK(chunks > n / 20);
 }

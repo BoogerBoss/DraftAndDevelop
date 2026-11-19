@@ -158,6 +158,12 @@ AFootballPassPlayDirector::FSnapshot AFootballPassPlayDirector::Capture() const
 		P.MaxDrive = float(fsim::max_drive_force(B));
 		P.Stability = float(B.stability);
 		P.Posture = uint8(B.posture);
+		// The tackled carrier falls forward (the sim's fall: the ball goes down ahead of his hips):
+		// his ragdoll starts with a downfield push sized to it.
+		if (B.is_down() && B.id == Play->carrier() && Play->fall_forward() > 0)
+		{
+			P.Velocity = ToUE(fsim::Vec2{fsim::Scalar(1.5) + fsim::Scalar(1.5) * Play->fall_forward(), 0});
+		}
 	}
 	const fsim::Ball& Ball = Play->ball();
 	S.Ball = ToUE3(Ball.pos);

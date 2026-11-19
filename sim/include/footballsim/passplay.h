@@ -28,7 +28,11 @@ struct SkillRatings {
     Scalar weight = 92;     // kg
     // With the ball (stage 2 contact)
     int elusiveness = 75;
-    int break_tackle = 75;
+    int break_tackle = 75;  // shrugs off arm tackles, stiff-arm
+    int trucking = 75;      // wins the collision: the truck move, driving the pile forward
+    int balance = 75;       // stays up through a grip, falls forward instead of being spun down
+    int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
+    int willingness = 50;   // tendency (tacklers): takes him on head-on and square <-> tackles at the ankles
     int vision = 75;        // runs: how well he reads the holes (misjudges crowded lanes less)
     int ball_security = 75;
     // Tackling (defenders)
@@ -398,6 +402,10 @@ public:
 
     const World& world() const { return w_; }
     const Ball& ball() const { return ball_; }
+    // The tackled carrier's fall forward (m, the ball ahead of his hips; 0 until he's down) and who
+    // he is - presentation pitches his body forward by it.
+    Scalar fall_forward() const { return fall_x_; }
+    BodyId carrier() const { return carrier_; }
     const ContactSystem* contact() const { return contact_.get(); }
     BodyId qb() const { return qb_; }
     BodyId receiver(int i) const { return receivers_[static_cast<std::size_t>(i)]; }
@@ -733,7 +741,7 @@ private:
     Vec2 escape_dir_, scramble_dir_;
     int step_up_tick_ = -1;
     Vec2 carrier_vel_;   // the carrier's last velocity on his feet (where a tackled back falls)
-    Scalar fall_x_ = 0;  // the spot is the ball, ahead of his hips when he goes down forward
+    Scalar fall_x_ = 0;  // the spot is the ball, ahead of his hips when he goes down forward (ContactStats::fall)
     BodyId slipped_ = kNoBody;
     int slipped_until_ = 0;
     std::array<bool, 32> sack_rolled_{};

@@ -315,7 +315,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
         - (front < Scalar(-0.3) ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25);
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
-    if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass;
+    if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.trucking));
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
     const bool wrap = !from_block && rng01() < p_wrap; // out of a block it's an arm at best
 
@@ -331,8 +331,29 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
         lp.damping = 300;
         lp.break_force = 1600 + 1200 * T;
     }
+    // The collision for falling forward (Rob 2026-11-18): the first grip starts a pile carrying his
+    // forward momentum (weight x speed downfield, x 1 + 0.6 x (trucking - 0.75)); each tackler adds
+    // his weight and his own downfield momentum - head-on that's against him, scaled by how hard
+    // he drives into it (0.6 + 0.4 x hit power + 0.4 x (willingness - 0.5)); from behind or the
+    // side he's carried along.
+    const bool first_grip = wrapped_by() == 0;
     const LinkId l = w_.add_link(t.id, carrier_, lp);
     if (l == kNoLink) return;
+    {
+        const Scalar vc = max(Scalar(0), c.vel.x), vt = d.vel.x;
+        if (first_grip) {
+            pile_p_ = c.params.mass * vc * (1 + Scalar(0.6) * (unit(cr_.trucking) - Scalar(0.75)));
+            pile_m_ = c.params.mass;
+            grip_stop_ = 0;
+        }
+        const Scalar drive = Scalar(0.6) + Scalar(0.4) * unit(t.r.hit_power) + Scalar(0.4) * (unit(t.r.willingness) - Scalar(0.5));
+        pile_p_ += d.params.mass * (vt < 0 ? vt * drive : vt);
+        pile_m_ += d.params.mass;
+        // A square wrap at the waist stops the fall; an arm or an ankle tackle doesn't.
+        const Scalar stop = wrap ? clamp(Scalar(0.3) + Scalar(0.4) * unit(t.r.tackling) + Scalar(0.6) * (unit(t.r.willingness) - Scalar(0.5)), Scalar(0), Scalar(1))
+                                 : Scalar(0.1);
+        grip_stop_ = max(grip_stop_, stop);
+    }
     t.link = l;
     t.arm = !wrap;
     (wrap ? stats_.wraps : stats_.arm_tackles)++;
@@ -387,6 +408,7 @@ void ContactSystem::after_step()
     trail_[static_cast<std::size_t>(trail_pos_)] = c.pos;
     trail_pos_ = (trail_pos_ + 1) % static_cast<int>(trail_.size());
     if (over()) return;
+    if (!c.is_down()) last_vx_ = c.vel.x;
 
     // Grips torn free or released.
     for (const Event& e : w_.events()) {
@@ -419,7 +441,9 @@ void ContactSystem::after_step()
         t.arm_ticks = kTicksPerSecond * 2 / 10; // the next roll 0.4 s later
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
-        const Scalar p_down = clamp(Scalar(0.75) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.15) : Scalar(0)),
+        // Balance (Rob 2026-11-18): -0.35 x (balance - 0.75) - he keeps his feet and keeps driving.
+        const Scalar p_down = clamp(Scalar(0.75) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.15) : Scalar(0))
+                                        - Scalar(0.35) * (unit(cr_.balance) - Scalar(0.75)),
                                     Scalar(0.3), Scalar(0.97));
         if (rng01() < p_down) w_.knock_down(carrier_);
     }
@@ -432,7 +456,8 @@ void ContactSystem::after_step()
         t.arm_ticks = 0;
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
-        const Scalar p_down = clamp(Scalar(0.72) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.2) : Scalar(0)),
+        const Scalar p_down = clamp(Scalar(0.72) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.2) : Scalar(0))
+                                        - Scalar(0.3) * (unit(cr_.balance) - Scalar(0.75)),
                                     Scalar(0.15), Scalar(0.9));
         if (rng01() < p_down) {
             w_.knock_down(carrier_);
@@ -500,7 +525,10 @@ void ContactSystem::after_step()
 
     // Forward progress: wrapped up and stopped in a pile for half a second, he's down.
     if (wrapped_by() > 0 && length(c.vel) < 1) {
-        if (++stall_ticks_ >= kTicksPerSecond * 3 / 4) w_.knock_down(carrier_);
+        if (++stall_ticks_ >= kTicksPerSecond * 3 / 4) {
+            stalled_ = true;
+            w_.knock_down(carrier_);
+        }
     } else {
         stall_ticks_ = 0;
     }
@@ -511,7 +539,46 @@ void ContactSystem::after_step()
     if (c.is_down()) {
         down_ = true;
         stats_.down_x = c.pos.x;
+        finish_fall();
     }
+}
+
+// Falling forward (Rob 2026-11-18; T): the ball goes down ahead of his hips by 0.3 m plus 0.6 m per
+// m/s the pile is still moving downfield - half the collision's momentum (pile_p_ / pile_m_), half
+// his own speed on his feet the tick before he went down - times (1 - 0.6 x how well the grips
+// stop him) and (0.75 + 0.45 x balance), at most 2 m. Stopped in a pile (forward progress), or no
+// grip at all (a dive, a shove down), only the 0.3. Reach for it: if that leaves the ball within a
+// yard of the line to gain or the goal line, he stretches for it with chance 0.8 x the tendency -
+// up to 0.5 m more, and the ball comes out with chance 0.004 + 0.016 x (1 - ball security).
+void ContactSystem::finish_fall()
+{
+    const Body& c = w_.body(carrier_);
+    Scalar fall = Scalar(0.3);
+    if (!stalled_ && pile_m_ > 0) {
+        const Scalar v = max(Scalar(0), Scalar(0.5) * pile_p_ / pile_m_ + Scalar(0.5) * last_vx_);
+        fall += Scalar(0.6) * v * (1 - Scalar(0.6) * grip_stop_) * (Scalar(0.75) + Scalar(0.45) * unit(cr_.balance));
+    }
+    if (last_vx_ < Scalar(-0.5)) fall = 0; // going backward: the ball is at his hips
+    fall = min(fall, Scalar(2));
+    const Scalar target = min(line_x_, goal_x_);
+    const Scalar short_by = target - (c.pos.x + fall);
+    if (short_by > 0 && short_by < kMetresPerYard && rng01() < Scalar(0.8) * unit(cr_.reach_for_it)) {
+        stats_.reached = true;
+        fall += min(Scalar(0.5), short_by + Scalar(0.05));
+        if (rng01() < Scalar(0.004) + Scalar(0.016) * (1 - unit(cr_.ball_security))) {
+            stats_.fumbled = true;
+            Scalar best = 1e9;
+            for (const Body& b : w_.bodies()) {
+                if (b.id == carrier_) continue;
+                const Scalar dd = length(b.pos - c.pos);
+                if (dd < best) {
+                    best = dd;
+                    stats_.defense_recovered = b.side == Side::Defense;
+                }
+            }
+        }
+    }
+    stats_.fall = fall;
 }
 
 void ContactSystem::hash_into(Hasher& h) const
@@ -540,6 +607,12 @@ void ContactSystem::hash_into(Hasher& h) const
     h.add_u32(static_cast<std::uint32_t>(stats_.misses));
     h.add_u32(static_cast<std::uint32_t>(stats_.broken));
     h.add_u8(stats_.fumbled ? 1 : 0);
+    h.add(pile_p_);
+    h.add(pile_m_);
+    h.add(grip_stop_);
+    h.add(last_vx_);
+    h.add(stats_.fall);
+    h.add_u8(stalled_ ? 1 : 0);
 }
 
 } // namespace fsim

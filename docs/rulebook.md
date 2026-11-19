@@ -1236,7 +1236,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   | From behind | -0.05 |
   | Stiff-arm | -0.25 |
   | Spin | -0.2 |
-  | Truck | -0.15 x carrier mass / tackler mass |
+  | Truck | -0.15 x carrier mass / tackler mass x (0.25 + trucking) |
 - **The grip** is a spring between them:
   - **Wrap:** stiffness 20000, breaks at 2700 + 2800 x tackling N.
   - **Arm:** stiffness 10000, breaks at 1600 + 1200 x tackling N.
@@ -1260,12 +1260,41 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     arm tackle from behind 10-15 yards; at 0.55 he tore free 45% of the time.)
   - **Wrap:** 0.6 s on, down with chance 0.75 + 0.3 x (tackling - break tackle), +0.15 with
     another tackler on him; else rolled again every 0.4 s.
+  - **Balance** (Rob 2026-11-18): the wrap's chance - 0.35 x (balance - 0.75), the arm tackle's
+    - 0.3 x (balance - 0.75): he keeps his feet and keeps driving.
   - Measured: yards after the first tackle attempt - deep catches (20+) 8.9 -> 6.8-8.2, short
     catches 2.6 -> 2.3, designed runs 2.47 -> 2.43. The open-field tackling tuner is unchanged
     within noise.
-- **The spot is the ball, not his hips** (T): a carrier who goes down moving forward faster than
-  0.5 m/s is spotted 0.3 m ahead of his body (the ball is carried in front of him) plus his fall,
-  0.1 m per m/s up to 0.6 m. Hit going sideways or back: where his body is.
+- **Falling forward** (Rob 2026-11-18; `ContactSystem::finish_fall`): the spot is the ball, not
+  his hips. The tackle is a collision:
+  - **The pile:** the first grip starts it with his downfield momentum, weight x speed x (1 + 0.6
+    x (trucking - 0.75)). Each tackler who grips him adds his weight and his own downfield
+    momentum - head-on that pushes against him, x (0.6 + 0.4 x hit power + 0.4 x (willingness -
+    0.5)); from the side or behind he's carried along. Its speed is momentum / weight.
+  - **How well the grips stop the fall:** a wrap 0.3 + 0.4 x tackling + 0.6 x (willingness - 0.5)
+    (0 to 1; the strongest grip counts), an arm tackle 0.1.
+  - **The fall:** 0.3 m (the ball is carried ahead of him) + 0.6 m per m/s of forward speed - half
+    the pile's, half his own on his feet the tick before he went down - x (1 - 0.6 x the stop) x
+    (0.75 + 0.45 x balance), at most 2 m. Stopped in a pile (forward progress) or downed with no
+    grip (a dive, a shove), only the 0.3; going backward, none.
+  - **Reach for it** (tendency, 0-100): if the fall leaves the ball within a yard short of the
+    line to gain or the goal line, he stretches with chance 0.8 x the tendency: up to 0.5 m more,
+    and the ball comes out with chance 0.004 + 0.016 x (1 - ball security).
+  - New ratings (design 02's list): **trucking** and **balance** (carriers, default 75);
+    tendencies **reach for it** (carriers) and **willingness** (tacklers: square and head-on <->
+    at the ankles), default 50; defensive linemen tackle at willingness 60.
+  - Measured (T, designed runs from 11 personnel, all coverages): yards after the first tackle
+    attempt 2.07 -> 2.7-2.8 a carry (NFL ~2.9), the fall 0.51 -> 1.2 yd. An average back (95 kg,
+    75s) 2.7 after contact; a power back (108 kg, trucking 95, balance 90) 3.1; a scat back (86
+    kg, trucking 45, balance 60) 2.4. Trucking 40 -> 99 adds 0.13 yd to the fall, balance 40 ->
+    99 about 0.2 yd after contact; ankle tacklers (willingness 5) let him fall 0.2 yd further than
+    square hitters (willingness and hit power 95). On 3rd and 2 a back who always reaches converts
+    71% against 66%. Catches: the fall 1.1 yd, yards after the catch 5.8.
+  - 400 games: 4.20 yards a carry (3.69 before), 22.5 points (20.0), first downs 19.0, touchdowns
+    2.59, punts 3.3; passes 7.59 yards an attempt (7.29) and 3rd downs 43.5% (39.4%; 1-2 to go
+    69%, 3-6 54% - NFL 63 / 47) - both a little over the NFL range.
+  - Presentation: the tackled carrier's ragdoll starts with a downfield push of 1.5 + 1.5 m/s per
+    m of fall.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
   move. Elusive backs: juke 60%, spin 15%, stiff-arm 25%. Strong backs: truck 45%, stiff-arm
   40%, juke 15%. He dives at the goal line.
