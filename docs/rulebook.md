@@ -432,6 +432,15 @@ middle as a robber instead.
     the B gap at 0.3 yd behind the line, 2.2 out, then at the QB) for 0.15-0.30 s, then his tackle
     reaches for him again (hands from 2 m) - and 40% **free**: loose until the free blocker (the
     centre in Jet, the slide guard) is within 1.5 yd of him.
+  - **E-T** (Rob 2026-11-19; the paths T): the other way round - the end crashes inside into the B
+    gap (the guard's outside shoulder, 1.9 yd), and keeps driving there with the tackle's hands on
+    him (T: steered only until hands locked, he never got inside the tackle); the tackle jabs at
+    the guard (0.3, 1.0 yd) until t_loop, then loops outside behind the end - 1.3 yd into the
+    backfield, round the pile, aiming 1.2 m outside him - and turns up at the QB once he's half a
+    metre outside the end. The pass-off rolls as for Tex. Late: the guard gets back to him 0.15-0.30
+    s later; free: nobody inside can net a man looping outside, so the guard gets back to him
+    0.45-0.65 s later. (T: 40 E-T rushes, the end got inside the tackle on all 40; the looper went
+    free on 9 and got outside the end on 8.)
   - Measured: stunting every four-man rush, clean 51% (slide side 79%, man side 48%), pressure and
     sacks about level with no stunt (clean ones cost the end's jab; late and free ones pressure 44%
     and 52%). The research expects +6 points of pressure and +2 of sacks on stunt snaps.
@@ -518,6 +527,10 @@ zones, Cover 0, and the Cover 1 robber blitz.
 - **Personnel** (section 22): against an in-line tight end (11) two-high shells x0.85 and Cover
   1 / 3 / 3 Match x1.1; against 12 or 21 (base defence) x0.7 and x1.2; against four wide (10) x1.3
   and x0.9.
+- **Front** (Rob 2026-11-19; section 16, *Fronts*; mix T): inside the 3, or 3rd / 4th and 1, the
+  goal-line front on 70%; 3rd / 4th and 7+ and the two-minute drill wide 9 45%, even 35%, over and
+  under 10% each; otherwise even 30%, over 35%, under 25%, wide 9 10%. A slant on 15% of the
+  other snaps on 1st and 2nd down, 8% later, either way.
 - Decision 19: only what a coordinator can know (down, distance, field, clock, score,
   personnel). No reading the offense's call.
 
@@ -1091,6 +1104,58 @@ The QB before the read engine, kept for A/B tuning. T throughout.
       guard left. Counter: a linebacker misreads the counter step (0.2 s late) with chance
       0.45 x (1 - play recognition).
 
+### Fronts
+
+Rob 2026-11-19 (`PassSetup::front`, `slant`; `PassPlay::front_y`, `front_run_edges`). Four down
+linemen in every front; *strength* is the tight end's side (the left with none). Across in metres
+(the offensive line is at 0, ±1.4, ±2.8; the even front is the one everything above was tuned on):
+
+| Front | Strong end | Strong tackle | Weak tackle | Weak end | Gaps (end / tackle / tackle / end) |
+|---|---|---|---|---|---|
+| Even | 3.9 | 0.8 (2i) | 0.8 (2i) | 3.9 | C / A / A / C |
+| Over | 3.9 | 2.0 (3-technique) | 0.6 (1) | 4.2 | C / B / A / C |
+| Under | 3.5 (5) | 0.6 (1) | 2.0 (3-technique) | 4.2 | C / A / B / C |
+| Wide 9 | 5.0 | 2.0 | 2.0 | 5.0 | C / B / B / C |
+| Goal line | 2.1 | 0.69 | 0.69 | 2.1 | B / A / A / B |
+
+- **Gaps:** each lineman owns the gap nearest where he lines up (ends first; section 17's run fits),
+  and the box players take the open ones - against the wide 9 the A gaps, against the goal line
+  the C gaps.
+- **The goal-line front:** the box walks up a yard and a half (no closer than 2.5 yd), and
+  everyone fires low into a gap: +0.12 to each lineman's edge in the run rolls (T). On passes the
+  ends rush straight through like tackles. (T: +0.05 converted 66.6% of 3rd-and-1 runs from 12
+  personnel against the even front's 68.5%; +0.12 63.0%.)
+- **Leverage on runs** (T): each lineman's edge in the run rolls + 0.08 per 1.2 m he lines up
+  toward the play side from where the even front had him (at most ±0.08): the blocker has to
+  reach him; lined up away from it, the angle is the blocker's.
+- **Slants:** the whole line steps flat into the next gap over at the snap (1 m/s; its gaps move
+  1.45 m that way, so a box player takes the gap it left). On runs +0.10 to the edge going toward
+  the play side, -0.08 going away. On passes the tackle on the side an end slants out kicks with
+  him (below).
+- **The tackle sets to the end's width** (T): an end lined up wider than the even front's - or
+  slanting out - gets a kick step with him at the snap: 0.8 m/s back and 1 m/s out per 1.1 m of
+  extra width. (T: without it the wide 9 was first to the QB on 48% of dropbacks and sacked him on
+  29%, a weak-side end 0.3 m wider got there on 11% - the even front's ends 0.6%: the edge rush is
+  all or nothing on width. At 3 m/s the wide end never got there.)
+- **A slide-side 3-technique:** in a half slide the guard blocks him and the centre is the free
+  zone blocker (section 10).
+- **Measured** (T; 11 personnel, every coverage, 12 reps: designed runs / dropbacks):
+
+  | Front | Runs a carry | Stuffed | 10+ | Pass yards a play | Pressure | Sacks |
+  |---|---|---|---|---|---|---|
+  | Even | 4.47 | 16.4% | 12.3% | 7.41 | 38% | 6.8% |
+  | Over | 4.33 | 19.5% | 9.4% | 7.26 | 36% | 6.3% |
+  | Under | 4.31 | 20.0% | 9.7% | 6.94 | 36% | 5.6% |
+  | Wide 9 | 4.08 | 19.5% | 9.5% | 6.57 | 38% | 6.3% |
+  | Goal line | 5.04 | 23.8% | 16.4% | 6.60 | 34% | 3.1% |
+  | Even, slanting | 4.19-4.28 | 20% | 9-10% | 6.2-6.9 | 39-40% | 6.9-7.2% |
+
+  A slant into the run: 3.6-3.9 a carry; away from it 4.4-5.1. 3rd and 1 from 12 personnel:
+  converted 63% against the goal-line front, 68.5% against the even front, 71-72% against the others.
+  The goal-line front is boom or bust: more stuffs and more 10+ runs (the C gaps belong to walked-up
+  linebackers).
+- **In games:** the call sheet's mix (section 12).
+
 ## 17. Runs
 
 `passplay.cpp` (`run_back_ai`, `run_direction`, `line_inputs`). T throughout.
@@ -1374,9 +1439,11 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     to vision, stamina and the run read (section 17), and to hustle on the defensive side.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Called fronts, slants and stunts (one even front today; no goal-line front - the base
-    package's linebackers are the only heavy answer). Runs into the robber blitz still make about
-    2.6 yd: the QB flips them away from the robber (section 17), but nothing blocks him.
+  - Fronts beyond the five four-man ones (section 16, *Fronts*): odd fronts (a nose and two 4i / 5
+    techniques with a stand-up outside linebacker), the linebackers shifting with Over / Under,
+    line games beyond Tex and E-T (twists, the two-tackle game), the coordinator's front and slant
+    dials. Runs into the robber blitz still make about 2.6 yd: the QB flips them away from the
+    robber (section 17), but nothing blocks him.
   - Gap runs (section 16): the tight-end and fullback versions (H-back kick-out, fullback lead) wait
     for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 4.3 (30% stuffed, 12% of
     carries 10+: the boom-or-bust run; NFL power about 4.0-4.3). Inside zone is stuffed only 3%
@@ -1385,8 +1452,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Six-man protection with a tight end.
   - The call sheet's pressure: a Mike creeper on 10.4% of Cover 3 / 3 Match calls (26% sims x 40%
     creepers; x1.5 on 2nd down and 3rd-and-3-to-7; x the aggression dial), a Tex stunt on 18% of
-    four-man rushes (x1.5 on 3rd and 7+, x1.3 in the two-minute drill, x0.5 on 1st and 10). Ex,
-    Twist, the other sims, fire-zone variants, mugs, overloads and the pressure-style dial are next
+    four-man rushes (x1.5 on 3rd and 7+, x1.3 in the two-minute drill, x0.5 on 1st and 10), 40% of
+    them E-T (section 10). Twists, the other sims, fire-zone variants, mugs, overloads and the
+    pressure-style dial are next
     (13 step 5).
   - Protections beyond Jet and the half slide (full slide, BOB, Seven, Max, scan and chip tags), the
     zone blocker's roll to an edge rusher, a man blocker freed by a dropping lineman, the pair pool

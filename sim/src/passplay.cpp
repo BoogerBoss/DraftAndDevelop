@@ -14,6 +14,17 @@ namespace {
 
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
 
+// Fronts (section 16, *Fronts*; Rob 2026-11-19). A slant's first step: flat at 1 m/s, into the
+// gap 1.45 m over (T).
+constexpr Scalar kSlantStep = Scalar(1.0);
+constexpr Scalar kSlantGap = Scalar(1.45);
+// The goal-line front's gap charge: everyone fires low into a gap (T: +0.05 converted 66.6% of 3rd-and-1
+// runs from 12 personnel, the even front 68.5%; +0.12 63.0%, NFL 3rd-and-1 runs about 63-65%).
+constexpr Scalar kGapCharge = Scalar(0.12);
+// The even front, the alignment the line was tuned on (m across: left end, left tackle, right
+// tackle, right end).
+constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
+
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
     const Vec2 d = to - from;
@@ -140,6 +151,27 @@ Scalar foul_proneness(int discipline)
 {
     const Scalar loose = clamp(Scalar(100 - discipline) / 25, 0, 4);
     return std::pow(static_cast<double>(loose), 1.3);
+}
+
+const char* to_string(Front f)
+{
+    switch (f) {
+    case Front::Even: return "even";
+    case Front::Over: return "over";
+    case Front::Under: return "under";
+    case Front::Wide: return "wide 9";
+    case Front::GoalLine: return "goal line";
+    }
+    return "?";
+}
+
+const char* to_string(StuntKind k)
+{
+    switch (k) {
+    case StuntKind::Tex: return "Tex";
+    case StuntKind::ET: return "E-T";
+    }
+    return "?";
 }
 
 const char* to_string(RunCheck c)
@@ -399,6 +431,8 @@ int run_of(RunScheme scheme, int side)
 PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
 {
     report_.run_check = setup.run_check;
+    report_.front = setup.front;
+    report_.slant = setup.slant;
     qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(5), 0}, {1, 0});
     // On a designed run the back lines up on the side away from the hole and takes the handoff
     // running across the QB's face (the usual shotgun zone mesh).
@@ -460,6 +494,12 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     for (int i = 0; i < 5; ++i) start_[std::size_t(i)] = spot_of(i);
     Vec2 spots[7];
     setup_coverage(spots);
+    // The goal-line front (section 16, *Fronts*): the box walks up a yard and a half to fill the C
+    // gaps the line leaves (no closer than 2.5 yd).
+    if (setup.full_line && setup.front == Front::GoalLine) {
+        for (Vec2& p : spots)
+            if (p.x <= 7 && abs(p.y) <= Scalar(6)) p.x = max(p.x - Scalar(1.5), Scalar(2.5));
+    }
     for (int i = 0; i < 7; ++i) {
         defenders_[std::size_t(i)] =
             w_.add_body(Side::Defense, skill_params(setup_.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
@@ -489,13 +529,18 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         for (int i = 0; i < 5; ++i) {
             ol_[std::size_t(i)] = w_.add_body(Side::Offense, body_params_from(setup.line[std::size_t(i)]), {-0.6, ol_y[i]}, {1, 0});
         }
-        const Scalar dl_y[4] = {3.9, 0.8, -0.8, -3.9};
+        // The front (section 16, *Fronts*): where each lineman lines up across (m; 0 the left end,
+        // 1 the left tackle, 2 the right tackle, 3 the right end).
         // Against a tight end the end on his side stays put: on the tight end's inside shoulder (a 7
         // technique). (T: aligned outside him, a 9, the tackle's reach got harder and the slot's
         // stalk block on the nickel was lost: 3.5 a carry from 11 personnel.)
+        Scalar dl_y[4];
+        front_y(setup.front, dl_y);
         for (int i = 0; i < 4; ++i) dl_start_y_[std::size_t(i)] = dl_y[i];
         for (int i = 0; i < 4; ++i) {
             dl_[std::size_t(i)] = w_.add_body(Side::Defense, body_params_from(setup.rush[std::size_t(i)]), {0.7, dl_y[i]}, {-1, 0});
+            // A slant: his first step is flat into the next gap over.
+            if (setup.slant != 0) w_.set_velocity(dl_[std::size_t(i)], Vec2{0, Scalar(setup.slant) * kSlantStep});
         }
         // Man protection: tackles on the ends, guards on the tackles, the center helps. Gap runs
         // assign their own blocks (down blocks, the centre blocking back, pullers).
@@ -509,16 +554,27 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         }
         for (int i = 0; i < 4; ++i) {
             const Vec2 outside{0, dl_y[i] > 0 ? Scalar(1) : Scalar(-1)};
-            const bool edge = i == 0 || i == 3;
+            // In the goal-line front the ends are in the B gaps, inside the tackles: they rush
+            // straight through like tackles.
+            const bool edge = (i == 0 || i == 3) && setup.front != Front::GoalLine;
             const std::size_t bo = std::size_t(pair_ol_[std::size_t(i)]);
             pairs_.push_back(std::make_unique<RushPair>(w_, ol_[bo], dl_[std::size_t(i)], setup.line[bo], setup.rush[std::size_t(i)],
                                                         edge ? RushStyle::Balanced : RushStyle::Power, outside, edge));
+            // The tackle sets to the end's width (section 16, *Fronts*; T): an end lined up wider than
+            // the even front's (or slanting out) gets a kick step with him - 0.8 m/s back and 1 m/s out
+            // per 1.1 m of extra width. (T: without it the wide 9 got home first on 48% of dropbacks,
+            // a weak-side end 0.3 m wider 11%; the even front's ends 0.6%. Any faster and the wide
+            // end never won.)
+            Scalar extra = abs(dl_y[i]) - kEvenY[0];
+            if (Scalar(setup.slant) * outside.y > 0) extra += kSlantGap; // the end slanting out: he kicks with him
+            if (setup.run < 0 && edge && extra > 0) w_.set_velocity(ol_[bo], Vec2{-Scalar(0.8), outside.y * extra / Scalar(1.1)});
         }
         if (setup_.pass_clock < 8) setup_.pass_clock = 8; // the rush is the clock now
         if (setup.run >= 0) {
             for (auto& p : pairs_) p->set_run(true);
             const RunConcept& rcz = run_book()[static_cast<std::size_t>(setup.run) % run_book().size()];
             if (gap_scheme_) setup_gap_pairs();
+            front_run_edges(dl_y);
             if (rcz.scheme == RunScheme::InsideZone) { // inside zone (the dive stays man-blocked)
                 // Inside zone vs the even front: play side p = sign of the aim.
                 zone_scheme_ = true;
@@ -1498,6 +1554,43 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
 //  4. force and alley players come from the coverage call;
 //  5. a gap nobody owns (a bubble) goes to the alley player on that side, who fills it late; with no
 //     alley that side it stays open - the defence's designed weakness.
+// The front's alignment (m across, the left end first). Strength is the tight end's side (the
+// left with none): Over puts the 3-technique there, Under on the weak side with the strong end
+// tightened to a 5. (Standard 4-3 alignments; the yards T.)
+void PassPlay::front_y(Front f, Scalar out[4]) const
+{
+    // Strong side left (+y); mirrored for a tight end on the right.
+    Scalar b[4] = {kEvenY[0], kEvenY[1], kEvenY[2], kEvenY[3]};
+    switch (f) {
+    case Front::Even: break;
+    case Front::Over: b[0] = 3.9; b[1] = 2.0; b[2] = -0.6; b[3] = -4.2; break;     // 3-tech strong, 1-tech weak
+    case Front::Under: b[0] = 3.5; b[1] = 0.6; b[2] = -2.0; b[3] = -4.2; break;    // 1-tech strong, 3-tech weak
+    case Front::Wide: b[0] = 5.0; b[1] = 2.0; b[2] = -2.0; b[3] = -5.0; break;     // two 3-techs, wide 9s
+    case Front::GoalLine: b[0] = 2.1; b[1] = 0.69; b[2] = -0.69; b[3] = -2.1; break; // A and B gaps
+    }
+    const bool right = te_ >= 0 && setup_.te_side < 0;
+    for (int i = 0; i < 4; ++i) out[i] = right ? -b[3 - i] : b[i];
+}
+
+// A run's leverage against the front (section 16, *Fronts*; T), added to each defender's edge in
+// the run rolls:
+//  - alignment: moved toward the play side from where the even front had him, the blocker has to
+//    reach him (+0.08 per 1.2 m, at most 0.08 either way); moved away, the angle is the blocker's;
+//  - the goal-line gap charge: +0.12 (everyone fires low into a gap);
+//  - a slant toward the play side +0.10 (he's across the blocker's face into the hole), away -0.08
+//    (he's run himself out of it).
+void PassPlay::front_run_edges(const Scalar dl_y[4])
+{
+    const Scalar aim = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()].hole_y;
+    const Scalar p = aim >= 0 ? Scalar(1) : Scalar(-1);
+    for (int k = 0; k < 4; ++k) {
+        Scalar e = Scalar(0.08) * clamp((dl_y[k] - kEvenY[k]) * p / Scalar(1.2), Scalar(-1), Scalar(1));
+        if (setup_.front == Front::GoalLine) e += kGapCharge;
+        if (setup_.slant != 0) e += Scalar(setup_.slant) * p > 0 ? Scalar(0.10) : -Scalar(0.08);
+        pairs_[std::size_t(k)]->add_run_edge(e);
+    }
+}
+
 void PassPlay::assign_run_fits()
 {
     gap_y_.fill(Scalar(1000));
@@ -1505,9 +1598,24 @@ void PassPlay::assign_run_fits()
     fit_side_.fill(0);
     shoot_.fill(false);
     const Scalar G[6] = {yards(0.75), -yards(0.75), yards(2.3), -yards(2.3), yards(3.9), -yards(3.9)}; // A L/R, B L/R, C L/R
-    dl_gap_y_ = {G[4], G[0], G[1], G[5]};
+    // 1. The line's gaps from the front (section 16, *Fronts*): each lineman owns the gap nearest
+    //    where he lines up - the next one over if the line slants - ends first.
+    int owner[6] = {1000, 1000, 1000, 1000, 1000, 1000}; // 100+k = lineman k, 1000 = open, else a defender
+    for (int k : {0, 3, 1, 2}) {
+        const Scalar y = dl_start_y_[std::size_t(k)] + Scalar(setup_.slant) * kSlantGap;
+        int best = -1;
+        Scalar bd = 1e9;
+        for (int g = 0; g < 6; ++g) {
+            if (owner[g] != 1000) continue;
+            if (abs(G[g] - y) < bd) {
+                bd = abs(G[g] - y);
+                best = g;
+            }
+        }
+        owner[best] = 100 + k;
+        dl_gap_y_[std::size_t(k)] = G[best];
+    }
     if (setup_.run < 0) return;
-    int owner[6] = {101, 102, 1000, 1000, 100, 103}; // 100+k = lineman k, 1000 = open, else a defender
     auto nearest_gap = [&](Scalar y, bool open_only) {
         int best = -1;
         Scalar bd = 1e9;

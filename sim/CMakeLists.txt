@@ -57,6 +57,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_balance.cpp
         tests/test_drill.cpp
         tests/test_runcheck.cpp
+        tests/test_fronts.cpp
         tests/test_fall.cpp
         tests/test_passplay.cpp
         tests/test_coverage.cpp

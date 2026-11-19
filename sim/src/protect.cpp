@@ -111,6 +111,12 @@ void PassPlay::declare_protection(bool run)
         pair_ol_ = {0, 1, 2, 4};
         helper_ol_ = 3;
     }
+    // A slide-side 3-technique (outside the guard: Over, Under, Wide 9; section 16, *Fronts*): the
+    // guard has him and the centre is the free zone blocker (the uncovered man slides).
+    if ((p == Protection::HalfSlideL && dl_start_y_[1] > Scalar(1.4)) || (p == Protection::HalfSlideR && dl_start_y_[2] < -Scalar(1.4))) {
+        pair_ol_ = {0, 1, 3, 4};
+        helper_ol_ = 2;
+    }
     // The hot count (13 4.2 step 6, 5.1): the off-ball threats the protection doesn't absorb - in
     // Jet everyone past the Mike; in a half slide also the first slide-side threat inside 3.5 yd
     // (the free guard) and the first man-side one (the back). The first one left is the hot side;

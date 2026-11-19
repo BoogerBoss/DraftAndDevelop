@@ -220,6 +220,21 @@ struct LineLook {
 enum class RunCheck : std::uint8_t { None, Flip, Bounce };
 const char* to_string(RunCheck c);
 
+// The defensive line's front (Rob 2026-11-19; docs/rulebook.md section 16, *Fronts*). Four down
+// linemen; "strength" is the tight end's side (the left with no tight end).
+//  Even:     ends wide (outside the tackles), both tackles shading the centre (A gaps).
+//  Over:     the strong-side tackle a 3-technique (outside the guard: B gap), the weak one a 1.
+//  Under:    the weak-side tackle a 3-technique, the strong one a 1, the strong end tighter (a 5).
+//  Wide:     pass-rush front: both tackles 3-techniques, the ends a yard wider (wide 9s).
+//  GoalLine: gap charge: tackles in the A gaps, ends in the B gaps, everyone firing low.
+enum class Front : std::uint8_t { Even, Over, Under, Wide, GoalLine };
+constexpr int kFrontCount = 5;
+const char* to_string(Front f);
+// A four-man game on one side: Tex (the tackle crashes out, the end loops inside) or ET (the end
+// crashes inside, the tackle loops outside).
+enum class StuntKind : std::uint8_t { Tex, ET };
+const char* to_string(StuntKind k);
+
 // Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
 // starts his throw (then they go to his target); the AI uses it for his drop instead of his own
 // choice, then reads his progression as usual. Auto: the AI decides; a human looks middle.
@@ -317,7 +332,9 @@ struct PassReport {
     bool hot_expected = false;     // the count left a rusher unaccounted and the QB knew the hot side
     bool hot_thrown = false;       // he threw his pre-snap hot
     bool sight_converted = false;  // a receiver ran his sight route
-    bool stunt = false;            // the defence ran a Tex stunt
+    bool stunt = false;            // the defence ran a stunt (PassSetup::stunt_kind)
+    Front front = Front::Even;     // the front played
+    int slant = 0;                 // the line's slant (+1 left)
     int passoff = 0;               // the line's pass-off of the looper: 0 none, 1 clean, 2 late, 3 free
     bool creeper = false;          // a Mike creeper (an end dropped)
     bool tipped = false;           // a dropped lineman tipped the pass
@@ -360,7 +377,10 @@ struct PassSetup {
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
     Protection protection = Protection::Auto;
     // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):
-    bool stunt = false;            // a Tex stunt (tackle crashes out, end loops in) on one side
+    bool stunt = false;            // a four-man game on one side (stunt_kind)
+    StuntKind stunt_kind = StuntKind::Tex;
+    Front front = Front::Even;     // the line's alignment
+    int slant = 0;                 // the line slants a gap at the snap: +1 toward the left (+y), -1 right, 0 none
     bool creeper = false;          // Cover 3 / 3 Match only: the Mike rushes the B gap, the end on his side drops
     int down = 0;                  // the situation (0 = unknown, e.g. drills): down and yards to go
     int to_go = 0;
@@ -667,6 +687,8 @@ private:
     std::array<std::unique_ptr<RushPair>, 5> seal_pair_; // ... his block once hands lock
     std::array<int, 5> seal_def_{-1, -1, -1, -1, -1};
     std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
+    void front_y(Front f, Scalar out[4]) const;  // the front's alignment across (m), strength from the tight end
+    void front_run_edges(const Scalar dl_y[4]);  // a run's leverage against the front and the slant
     bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
     Scalar end_spot_y_ = 0;              // his slow-play spot
     Vec2 start_mike_;                    // where the Mike lined up (has he declared?)
@@ -752,7 +774,7 @@ private:
     bool presnap_hot();
     int stunt_side_ = 0, stunt_dt_ = -1, stunt_de_ = -1;
     Scalar stunt_loop_t_ = 0;
-    bool stunt_looped_ = false, stunt_passed_ = false, stunt_pick_ = false;
+    bool stunt_looped_ = false, stunt_passed_ = false, stunt_pick_ = false, stunt_turned_ = false;
     int stunt_pick_ticks_ = 0, stunt_swap_tick_ = -1;
     bool looper_free_ = false;
     int drop_de_ = -1;                   // creeper: the end in coverage

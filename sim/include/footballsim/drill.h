@@ -117,6 +117,8 @@ public:
     // A run play: the rusher reads before he uses moves, uses them less, and attacks the ball
     // carrier instead of arcing for a QB.
     void set_run(bool run) { run_ = run; }
+    // Run block: the defender's leverage from the front and the slant, added to his edge in the rolls.
+    void add_run_edge(Scalar e) { run_edge_ += e; }
     // Run blocking, a double team (docs/research/football-philosophy/11 6.6): a second blocker
     // (`helper`) is hip to hip on this defender. The run roll becomes the double's: he splits it
     // (penetration) rarely, otherwise he's held. release_double() is the helper climbing: the
@@ -213,6 +215,7 @@ private:
     bool expecting_ = false;     // pass block: a stunt's pass-off (reaches for his new man)
     Scalar expect_rest_cap_ = 9; // ... and pulls him in to this hand distance (m)
     bool inactive_ = false;      // run block: unblocked by design
+    Scalar run_edge_ = 0;        // run block: leverage from the front and the slant
     bool custom_roll_ = false;   // run block: a block type's own roll
     Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;
     LinemanRatings helper_;
