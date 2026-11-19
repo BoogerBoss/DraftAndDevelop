@@ -198,8 +198,13 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 ## Segment 2: the regular-season week (agreed 2026-11-17)
 
 ### Practice structure
-- **Three practice slots a day.** Day types per slot as Topic 4 P1 (recovery, film / meetings, walkthrough,
-  shells, full pads, off). Scheduling more than the defaults costs fatigue and morale.
+- **Three blocks a day (#22, approved 2026-11-19; proposals/22-practice-types.md).** Blocks 1–2 hold sessions,
+  **block 3 is always extra work**. Fixed shapes: game day walkthrough · game · post-game; domestic travel day
+  walkthrough · travel · travel; transatlantic flight day travel × 3. A session is **two clicks: level** (full pads ·
+  shells · helmets · walkthrough · classroom · strength and conditioning · recovery) **then focus** (Red zone,
+  Two-minute, Inside run, 7-on-7, … or Standard), each session half the level's Standard and half the focus. The
+  **limits bar** sits across the top of the planner. Rep plans and practice groups (the depth chart's Practice toggle)
+  split team snaps. Scheduling more than the defaults costs fatigue and morale.
 - **Weekly day off (CBA):** players get at least one full **24-hour day off** every calendar week (Sun–Sat); on it
   a team may only require **injured players' treatment** and **QB coaches' meetings** (CBA Art. 35 §2–3). A day of
   recovery + film + off does not count.
@@ -214,22 +219,21 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 - **Other CBA limits tracked by the planner:** 14 padded practices a season (11 in the first 11 weeks, 3 in the last
   6; at most one a week, two in one week once in the first 11); on-field time at most 3 hours a day (+30 minutes of
   position-coach work; helmet-less walkthroughs don't count). The planner warns and won't confirm an illegal week.
-- **Individual work:** the third slot can hold a player's **extra training**: not team-mandated and not on the
-  calendar, it happens if the player is willing to stay after (work ethic and personality decide). **No fatigue cost,
-  a slight injury risk** (Rob, 2026-11-17).
+- **Individual work:** block 3 is **extra work** on the focus you assign; how much he gets from it (about 20–95 % of
+  its benefit) is his personality. **No fatigue cost, a slight injury risk** (Rob, 2026-11-17; #22).
 - **Practice presets:** built and named by the user; "same as last week" always available; **delegation with
   rules** (e.g. "Standard week unless we play Thursday, then Short week").
 
 ### The standard week (Sunday game)
 | Day | Slot 1 | Slot 2 | Slot 3 | What happens | Stop |
 |---|---|---|---|---|---|
-| Mon | Recovery | Film (last game) | Off | **Post-game recap; waiver-claim prompt** | ✅ |
+| Mon | S&C · weight room (fatigue scales its value) | Classroom · own film | Extra work | **Post-game recap; waiver-claim prompt** | ✅ |
 | Tue | **Day off** (locked) | | | Claims process; free agents / practice squad can be signed | — |
-| Wed | Film / install | Full pads (the week's padded slot) | Walkthrough | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
-| Thu | Film | Shells | Walkthrough | Injury report (delegated) | — |
-| Fri | Walkthrough (red zone, two-minute) | Light | Film | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
-| Sat | **Walkthrough** (locked) | **Travel** (away, locked) | — | Practice-squad call-ups executed (decided Friday) | — |
-| Sun | — | — | — | **Game day** (Segment 3) | ✅ |
+| Wed | Classroom · install | Full pads · Standard (the week's padded session) | Extra work | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
+| Thu | Classroom · opponent film | Shells · Red zone | Extra work | Injury report (delegated) | — |
+| Fri | Walkthrough · Situational | Helmets · Two-minute | Extra work | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
+| Sat | **Walkthrough** (locked) | Classroom (home) / **Travel** (away, locked) | Extra work (home) / Travel (away) | Practice-squad call-ups executed (decided Friday) | — |
+| Sun | Walkthrough | **Game** | Post-game | **Game day** (Segment 3) | ✅ |
 
 - **Default stops: Monday (recap) and game day** (complaint review, Rob 2026-11-18; was Monday, Wednesday and
   Friday). **Wednesday and Friday stop only when something needs you** (an injury call, a game-plan decision, a

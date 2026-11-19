@@ -80,7 +80,7 @@ Energy **E**, 0–100, per player, live in the game.
   | Game | kickoff energy (section 1) |
   | Injury (practice and game) | chance × (1 + 0.8 × F) |
   | Practice grade | −20 × (F − 0.25) when F > 0.25 (Exhausted ≈ −7 to −15) |
-  | Growth | only through the practice grade |
+  | Growth | through the practice grade, **and** each practice session's value × fatigue at its start: Rested ×1.0 · Fine ×0.9 · Tired ×0.6 · Exhausted ×0.25 (#22 §5, Rob 2026-11-19: overworking costs twice, deliberately); his load and session fatigue/injury scale the same way |
 - **Typical levels** (targets): a starter on game day after a standard week ~0.10–0.20; after a Thursday short week
   ~0.30; after a recovery week ~0.05.
 - AI recovery week stays at team mean F > 0.42.

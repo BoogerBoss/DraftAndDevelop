@@ -105,6 +105,16 @@ _Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation o
 - Rotation (04 #21) still splits snaps between the starter and the first backup; pins don't change the rotation setting
   unless the saved chart carries one.
 
+### 5b. Snap limit tag (added 2026-11-19 with #22, Rob)
+- An optional tag per player on the depth chart: **Full · About 75 % · About half · Situational only**. The sim subs him
+  out to keep near it (a player back from injury, a veteran kept fresh for the playoffs, a rookie being eased in).
+  Rotation (04 #21) still sets the group's pattern; the tag only protects one player without changing the group.
+- Staff keep it like a pin (§2): they never change your tag; the head athletic trainer may suggest one (a Suggestion,
+  09 6g) for a player returning from injury or heavily worn (#32).
+- Saved charts (§3) can carry tags. Shown as a small chip beside the name ("½"); the post-game box shows his snap share
+  against it. AI teams use the same tags by the same suggestion rule.
+- Practice reps are separate: #22's practice groups and rep tags.
+
 ### 6. Through the year
 - **Season rollover:** pins for players still on the roster survive. At **camp opening**, the head coach gives **one**
   Suggestion: "camp depth chart" (his full chart); Accept replaces Auto entries only, or **Accept and clear pins**.
@@ -178,3 +188,5 @@ _Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation o
    every year anyway, 05 L6)._
 8. **Consistency:** #7 places a Met Start or Role promise through the builder's start-promise step, not as a pin;
    §4's line on #7 changed to match. _Recommend: yes._
+9. **Snap limit tag (§5b):** Full / About 75 % / About half / Situational only per player, kept like a pin?
+   _Recommend yes (Rob asked for it in the #22 review)._

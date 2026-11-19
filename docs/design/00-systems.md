@@ -294,19 +294,39 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   director of team operations reduces it. Every trip leaves the day before; you pick only the transatlantic flight day.
 
 ## 10. Practice and the offseason programme
-- **Practice (04 P1, P1b; 09 Seg 2):** each day has 3 slots. Day types: day off · recovery / treatment · walkthrough
-  (install, mental) · film / meetings (mental, fog) · shells (technique, moderate fatigue) · **full pads (the most
-  effective practice for every rating, most of all contact skills; highest fatigue and injury cost)** · conditioning.
-  The day-type and slot spec is design backlog #22. Intensity Light / Normal / High; focus opponent prep, development, situational, a position group, weather.
-  Scheduling beyond the defaults costs fatigue and morale. Practice is run by whoever holds the **running offence /
-  defence practice** duty (§7).
-- **Limits (09 Seg 2; 04 T3):** **14 padded practices a season (11 in the first 11 weeks, 3 in the last 6), at most one
-  a week (two in one week once in the first 11)**; ≤ 3 h on the field a day; one padded practice a day in camp; no live
-  contact in voluntary work; a full day off each week (default Tuesday, locked); the day before a game is locked. The
-  planner won't confirm an illegal week.
-- **Individual work (04 #7; 09 Seg 2, 6a):** per-player focus on a rating group or a new position, quality from the
-  position coach and coordinator; extra training in the third slot if the player is willing (no fatigue, slight injury
-  risk). **One system** (Rob 2026-11-18).
+- **Practice (#22, approved 2026-11-19; proposals/22-practice-types.md):** a day has **three blocks**: blocks 1–2 open,
+  **block 3 always extra work**. Fixed shapes: **game day** walkthrough · game · post-game; **domestic travel day**
+  walkthrough · travel · travel; **transatlantic flight day** travel in all three; **day off** the same day every week,
+  set at the code-of-conduct meeting (default Tuesday), moved only when the schedule forces it. Offseason: all three
+  blocks open within each phase's rules.
+- **Sessions are two clicks: level, then focus.** Levels: **full pads** (live, padded, the best for every rating;
+  contact skills 1.5) · shells (thud) · helmets · walkthrough · classroom (own film, opponent film, install) · strength
+  and conditioning (weight room, conditioning, speed and agility) · recovery. The level sets the cost (fatigue, injury,
+  field time, padded, rust) and the training strength. **Every session is half the level's Standard, then half the
+  focus.** Football focuses, each with an offence and a defence rating list: Red zone · Two-minute · Four-minute ·
+  Situational · Goal line / short yardage · Inside run · Perimeter run · 7-on-7 · Vertical offence · Quick game and RPO ·
+  Pass protection · Blitz period · One-on-ones · Play action and boots · Ball security and takeaways · Space game ·
+  Contact fundamentals · Pre-snap · Special teams · Install; Standard is the default; Scrimmage (camp) and Joint
+  practice (joint weeks: a little more growth and injury). Intensity Light / Normal / High; weather and crowd-noise
+  toggles. Scheduling beyond the defaults gives a small "hard practice week" mood reason.
+- **Reps:** practice groups (first, second, scout team) from the depth chart, changed on its **Practice toggle**; the
+  practice squad is on the scout team by default. **Rep plans** (share of team snaps, always first ≥ second ≥ scout):
+  Game prep 70/20/10 · Balanced 55/30/15 · Development 40/35/25 · Competition 35/35/30; per-player rep tags More ·
+  Normal · Fewer · Rest. Scout-look snaps count for contact and physical work; the scout-team duty holder improves them.
+- **Fatigue scales each session** (Rested ×1.0 · Fine ×0.9 · Tired ×0.6 · Exhausted ×0.25), on top of fatigue's penalty
+  on the practice grade: overworking costs twice (Rob). How fatigue builds and clears is #32.
+- **Participation:** Full · Limited (half, no contact) · DNP (classroom, half the walkthroughs), with a reason; medical
+  staff decide for the injured, rest days follow your policy. Feeds growth, rust, the injury report, fog and the grade.
+- **Limits (09 Seg 2; 04 T3), always on screen in a limits bar:** **14 padded sessions a season (11 in weeks 1–11), at
+  most one a week (two in one week once in weeks 1–11)**; ≤ 3 h on the field a day + 30 min extra work; one padded block
+  a day in camp; no live contact in voluntary work; the day off; a 4+ day bye break; the day before a game is locked. The
+  planner won't confirm an illegal week and explains why.
+- **Who plans, who runs:** you plan (grid, presets, or delegate). The **running offence / defence practice** duty
+  holders (§7) run it: one third of the coaching input to the weekly practice grade, plus install and practice
+  injuries.
+- **Individual work (04 #7; one system):** you assign a focus (a rating group, up to 3 ratings, or a new position);
+  20 % of his practice growth shifts to it. Block 3 extra work earns **about 20–95 % of its benefit by personality**.
+  No team cap; each focus adds load to his position coach.
 - **Offseason programme (04 P2, T4):** focus (strength, speed, technique, film, weight targets, rehab), at the facility
   or on his own; adherence from work ethic, professionalism, coachability; quality from the S&C coach, position coach
   and facilities. Phases: S&C only → individual drills → OTAs and minicamps.
@@ -538,8 +558,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     develop over a career.
 
 **From the conflicts review (Rob, 2026-11-18)**
-22. **Practice types and the weekly schedule:** about 20 practice types (each with the ratings it trains, fatigue,
-    injury risk and contact level), practice participation rules (full / limited / none), and one spec for the day types and slots (was C11; 04 P1, 09 Seg 2).
+22. ~~**Practice types and the weekly schedule**~~ — **done:** approved 2026-11-19 (§10; proposals/22-practice-types.md).
 23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
     set history) and later expansion / relocation (§1).
 24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word

@@ -149,15 +149,17 @@ Within a column it goes to ratings **in proportion to their room** (a rating nea
 nothing). A terrible environment wastes a little of it (×0.8–1.0, from the practice grade).
 
 ### 5b. Practice growth
-- **Each practice type has a training list** (backlog #22, ~20 types): which ratings it trains and how
-  strongly. **Full pads trains every rating, with extra for contact skills**, and is the most effective type.
+- **Each session has a training list** (#22, approved 2026-11-19): its **level** (full pads, shells, helmets,
+  walkthrough, classroom, strength and conditioning) sets the strength and its **focus** the ratings; every session is
+  half the level's Standard and half the focus. Rep plans set each player's share of team snaps, and fatigue scales
+  each session (Rested ×1.0 → Exhausted ×0.25). **Full pads trains every rating, with extra for contact skills**, and is the most effective type.
   Shells: technique. Walkthrough and film: mental. Conditioning: stamina and recovery. Weight-room sessions:
   size, strength and power.
-- **Participation** (full / limited / none) decides how much of the week he actually did. **Participation
-  rules are to be designed** (with #22 and #32).
-- **Individual training** (one system; the third slot for willing players): a **tunable share** of his
-  practice growth (start ~20 %) moves to the chosen ratings; the rest get less. It doesn't add growth on its
-  own; extra reps in the third slot add volume at a small injury cost.
+- **Participation** (full / limited / none) decides how much of the week he actually did (#22 §7: Limited half
+  and no contact; DNP classroom and half the walkthroughs).
+- **Individual training** (one system): a **tunable share** of his practice growth (start ~20 %) moves to the
+  chosen ratings; the rest get less. It doesn't add growth on its own; block 3 extra work adds volume at a small
+  injury cost, earning about 20–95 % of its benefit by personality (#22).
 - **× practice grade factor** (5d) **× column multipliers** (5e).
 
 ### 5c. Game growth
@@ -265,7 +267,7 @@ many come from scouting misses vs performance vs injuries · physical change by 
 targets).
 
 ## Open points
-1. Practice types and their training lists (#22); practice participation rules (#22, #32). _TBD (Rob)._
+1. ~~Practice types and their training lists; participation rules~~ — **done:** #22 approved 2026-11-19.
 2. Rust, fatigue and wear numbers (#32), mentors (#8), randomness (#31). _TBD (Rob)._
 3. Per position or per role (#26) changes which ratings "his role uses" in 5c. _TBD (Rob)._
 4. Injury impact on current ratings and potential: full design (#33).

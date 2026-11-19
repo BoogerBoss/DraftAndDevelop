@@ -1,352 +1,278 @@
-# #22 Practice types, the weekly schedule and practice participation — proposal
+# #22 Practice: levels and focuses, the weekly schedule, reps and participation — proposal (revised)
 
-_Status: proposal for Rob's review (2026-11-18). Group 2 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: revised 2026-11-19 after Rob's review in chat (three blocks; fixed game, travel and day-off shapes; levels
+and football focuses, each session half standard and half focus; rep plans by snap share; practice groups; fatigue per
+session; block 3 extra work; limits on screen; you plan, the practice runner sets how well it goes). For Rob's final
+look before approval. Group 2 of the implementation order. Every number is a placeholder to tune._
 
-## What exists today
-**Docs**
-- **Day types (04 P1, 00 §10):** day off · recovery / treatment · walkthrough · film / meetings · shells · full pads ·
-  conditioning. Full pads is "the most effective practice for growing every rating, most of all the contact skills;
-  highest fatigue and injury cost; capped by the CBA limits" (04 P1, Rob 2026-11-18; progression.md principle 4).
-- **Intensity and focus (04 P1b):** intensity Light / Normal / High; focus opponent prep, development, situational,
-  one position group; weather prep is a focus (09 Seg 2).
-- **Slots (09 Seg 2):** three slots a day, each holding a P1 type. 09's standard week also puts **"Light"** (Fri slot 2)
-  and **"Travel"** (Sat slot 2) in slots, which are not P1 types; P1 has **Conditioning**, which 09's week never uses.
-  00 §10 and 04 P1 hand the reconciliation to this item.
-- **Limits (04 T3, 09 Seg 2, 00 §10):** 14 padded practices a season, 11 of them in the first 11 weeks and 3 in the
-  last 6; at most one a week (two in one week, once, in the first 11); ≤ 3 h on the field a day (+30 min of position-coach
-  work; helmet-less walkthroughs don't count); one padded practice a day in camp; no live contact in voluntary work; a
-  locked full day off each week (default Tuesday); the day before a game is locked. Thursday-game and bye-week rules in
-  09 Seg 2. The planner won't confirm an illegal week.
-- **Individual work (04 #7, 09 Seg 2, 00 §10):** per-player focus on a rating group or a new position; quality from the
-  position coach and coordinator; **extra training** in the third slot if the player is willing (no fatigue, slight
-  injury risk); **one system** (Rob 2026-11-18). Progression.md §5b: a tunable share (~20 %) of his practice growth moves
-  to the chosen ratings; extra reps add volume at a small injury cost.
-- **Who runs practice (04 #9, 00 §10):** whoever holds the **running offence / defence practice** duty (04 A4).
-  _08 I2 still lists "practice plan → head coach" as the default owner; 04 #9 (Rob 2026-11-18) supersedes it — stale text._
-- **Offseason programme (04 P2, T4; progression.md §8):** phases S&C only → individual drills → OTAs and minicamps; focus
-  strength / speed / technique / film / weight targets / rehab; at the facility or on his own; adherence from work
-  ethic, professionalism, coachability. Offseason activities "count as practice types" (progression.md §8).
-- **Participation:** 04 #17a names the three levels (did not practise / limited / full) for the injury report; the
-  rules are "to be designed with #22 and #32" (progression.md §5b).
-- **Training lists:** progression.md §5b needs one per type. "Scheduling beyond the defaults costs fatigue and
-  morale" (09 Seg 2, 00 §10) has no numbers.
-
-**Code and data** (mgmt practice.cpp, data/practice/practice.json)
-- Seven day types with fatigue, injury weight, rust, growth **by area** (physical / technical / mental), contact flag
-  and install. **One type per day** (a 6-entry week), not three slots.
-- Intensity and focus multipliers; AI weeks `typical`, `noPads`, `recovery` (recovery week when team mean fatigue
-  > 0.42).
-- Pads cap: season total and a "first half" share (`firstHalfFullPads` 11 against half the season's weeks). **It does
-  not check the 11-in-the-first-11-weeks rule as written, nor one per week, nor the hours cap.**
-- Contact skills grow only from full pads, for players ≤ 29 (`contactGrowth`). Practice growth is a season total
-  (`practiceUnits`) used once a year. Individual training: up to 8 players a team, focus by area. Offseason programme
-  and camp are one-off lumps at the end of each phase.
-- **No participation:** every healthy player on the 53 and practice squad does everything; the injured do nothing.
+## What exists today (short)
+- **Docs:** 04 P1 has seven day types (day off · recovery · walkthrough · film · shells · full pads · conditioning);
+  full pads is the best practice (Rob 2026-11-18; progression.md principle 4). 09 Seg 2 has three slots a day but uses
+  "Light" and "Travel" as if they were types. CBA limits: 04 T3, 09 Seg 2. Individual work is one system (04 #7).
+  Participation levels named (04 #17a), not designed. Progression.md §5b needs what each session trains.
+- **Code** (practice.cpp, practice.json): one type per day, growth by area, a season total of practice used once a
+  year; the pads cap doesn't check 11-in-weeks-1–11, one a week or the hours cap; no participation; individual
+  training capped at 8 a team; contact growth only for players 29 or under.
 
 ## Principles
-1. **One vocabulary.** A day has three slots; each slot holds one **practice type** (or a calendar entry such as
-   Travel). "Day type" goes away.
-2. **Full pads is the best practice**, rating by rating, at equal intensity and focus: no other type trains any rating
-   more. Other types are cheaper, narrower, or allowed when pads are not.
-3. **Every type has a cost profile**: fatigue, injury risk, contact level, field minutes. The choice each week is
-   growth and sharpness against freshness and health.
-4. **The planner never lets you break the CBA**, and delegation never builds a silly week (09 6g).
-5. **Practice is mostly automatic.** The default presets are good; you change them when something changed (a short
-   week, a tired team, a young roster).
-6. **Players don't all get the same reps.** Starters get the team reps; backups and the practice squad live on the
-   scout team, which is why that duty exists (04 A4).
+1. **A day has three blocks.** Blocks 1 and 2 hold practice sessions; **block 3 is always extra work.** Game days,
+   travel days and the day off have fixed shapes.
+2. **A session is two clicks: level, then focus.** The level (pads or not) sets the cost and how strongly it trains;
+   the focus sets what is trained. **Every session is half the level's standard practice, then half the focus**, so
+   an inside-run day still has pass work in it.
+3. **Full pads is the best level** for every focus and every rating.
+4. **Every session has a cost:** fatigue, injury risk, contact, field time.
+5. **You plan practice** (or use presets, or delegate it). **The coach who runs it decides how well it goes.**
+6. **The limits are always on screen**, and the planner never lets you break them.
+7. **Reps follow practice groups**, which you can steer without counting snaps.
 
-## The design
-
-### 1. The week grid
-- **A day = 3 slots** (morning, afternoon, evening). Each slot holds one of:
-  - a **practice type** (section 2) with an **intensity** (Light / Normal / High) and a **focus** (opponent prep ·
-    development · situational · one position group · weather), as 04 P1b;
-  - **Rest** (nothing scheduled; 09's "Off" in a slot);
-  - **Travel** (locked by the schedule; see 3);
-  - **Game** (game day uses all three).
-- **Day off** is a day status, not a slot: the CBA's 24-hour day off (09 Seg 2). Only treatment for injured players
-  and QB-coach meetings are allowed on it.
-- **Extra training** (individual work) is attached to slot 3 of every practice day: it happens **after** the team's
-  last session, whatever slot 3 holds, unless the day is a day off, game day or travel day (section 5).
-
-**09's "Light" and "Travel", reconciled:**
-| 09 entry | Becomes |
-|---|---|
-| Fri slot 2 "Light" | the **Helmets** practice type (a light team practice in helmets, no pads, no contact) at Light intensity. Real Friday practices are helmets-and-shorts sessions. |
-| Sat slot 2 "Travel" | a **Travel** calendar entry, locked; travel fatigue per #32 |
-| Mon slot 3 "Off" | **Rest** |
-| P1 "Conditioning" | a practice type, used by default on Monday for players who didn't play (section 4) and heavily in camp and the offseason |
-
-### 2. The practice types (20)
-**Contact level:** None · Thud (contact, no tackling to the ground) · Live. **Padded** = counts toward the CBA padded
-cap. **Field min** = minutes toward the 3-hour cap (walkthroughs without helmets, meetings and the weight room don't
-count). **Fatigue** uses the existing 0–1 scale (practice.json). **Injury** is a weight per participant-slot (full pads
-= 1.0). **Rust** is the change to his rust level (#32: only game snaps, shells and full pads wear it off, 04 T2; the
-partial-pads periods below are shells periods).
-
-| # | Type | Contact | Padded | Field min | Fatigue | Injury | Rust | When |
-|---|---|---|---|---|---|---|---|---|
-| 1 | **Full pads** | Live | Yes | 120 | 0.14 | 1.0 | −0.50 | Season, camp |
-| 2 | **Scrimmage** (game situations, officials, tackling to the ground) | Live | Yes | 150 | 0.20 | 1.3 | −0.60 | Camp only |
-| 3 | **Joint practice** (#19) | Live | Yes | 120 | 0.16 | 1.15 | −0.50 | Camp only |
-| 4 | **Shells** (helmets and shoulder pads) | Thud | No | 110 | 0.07 | 0.30 | −0.35 | Season, camp |
-| 5 | **One-on-ones** (OL v DL, WR v DB, RB/TE v LB) in shells | Thud | No | 45 | 0.06 | 0.35 | −0.20 | Season, camp |
-| 6 | **Team run** (inside run, 9-on-7) in shells | Thud | No | 60 | 0.07 | 0.40 | −0.30 | Season, camp |
-| 7 | **Tackling circuit** (bags, form and thud tackling) in shells | Thud | No | 30 | 0.04 | 0.15 | −0.10 | Season, camp |
-| 8 | **Helmets** (09's "Light"; also OTA team sessions) | None | No | 90 | 0.04 | 0.10 | 0 | All year except phase 1–2 |
-| 9 | **Skeleton** (7-on-7, no linemen) | None | No | 60 | 0.05 | 0.10 | 0 | All year except phase 1–2 |
-| 10 | **Position drills** ("indy", by group) | None | No | 60 | 0.04 | 0.15 | 0 | All year from phase 2 |
-| 11 | **Special teams** | None | No | 45 | 0.04 | 0.15 | −0.35 for K / P / LS only | Season, camp, OTAs |
-| 12 | **Walkthrough** (helmet-less) | None | No | 0 | 0.01 | 0 | 0 | All year from phase 2 |
-| 13 | **Film / meetings** (own and opponent film, install) | None | No | 0 | 0 | 0 | 0 | All year |
-| 14 | **Conditioning** | None | No | 45 | 0.06 | 0.10 | 0 | All year |
-| 15 | **Speed and agility** | None | No | 40 | 0.05 | 0.12 | 0 | All year |
-| 16 | **Weight room** | None | No | 0 | 0.04 | 0.05 | 0 | All year |
-| 17 | **Recovery / treatment** | None | No | 0 | −0.22 | 0 | 0 | All year |
-| 18 | **Rehab** (injured players only) | None | No | 0 | −0.10 | 0 | 0 | All year |
-| 19 | **Own workouts** (away from the facility) | None | No | — | 0.03 | 0.05 | 0 | Offseason dead periods |
-| 20 | **Extra training** (individual, after practice) | None | No | ≤ 30 | 0 | 0.05 | 0 | Practice days |
-
-- **Scrimmage and joint practice are full-pads sessions** (same training list) with their own extras: a scrimmage
-  is evaluated like a game (fog and position battles, #28) and clears rust like snaps; a joint practice adds scouting
-  of the partner (#19). Their higher cost is the price of those extras.
-- **Partial periods (5–11):** players not in the period do **position drills** in the same slot (e.g. linemen during
-  skeleton). The slot's field minutes are the longest period's.
-- **Fatigue, injury and rust values for 1, 4, 12–14 and 17 are today's practice.json numbers**, now per slot.
-
-### 3. Training lists (feeds progression.md §5b)
-Strength per rating, per slot, relative to full pads: **Full** 1.0 · **High** 0.8–0.9 · **Medium** 0.5–0.6 · **Low**
-0.25–0.3 · **Trace** 0.1. Ratings use 02 2a / ratings.json names. **Contact skills** (data list): tackling, hit power,
-block shedding, pursuit, anchor, double teams, power rush, every run- and pass-block rating, lead block, blocking in
-space, break tackle, leg drive, stiff arm, ball security, catch in traffic, press, route squeeze, hand fighting.
-
-| Type | Trains |
-|---|---|
-| **Full pads / Scrimmage / Joint** | **Every rating 1.0; contact skills 1.5.** Install 0.7 (scrimmage 0.5, joint 0.4) |
-| **Shells** | Technical (non-contact) 0.6 · contact skills 0.4 · speed/movement 0.3 · size/strength/power 0.2 · mental 0.4 · install 0.6 |
-| **One-on-ones** | Pass block (power, technique, footwork) · pass rush (speed, power, technique rush, get off) · release · press · man coverage · coverage footwork · flip hips · hand fighting · short / medium routes: High 0.9 · mental Trace |
-| **Team run** | Run block (all) · lead block · double teams · block shedding · anchor · vision · ball security · break tackle · run-defence tackling: High 0.8 · play recognition, scheme discipline Medium 0.5 · install 0.5 |
-| **Tackling circuit** | Tackling 0.8 · pursuit 0.6 · hit power 0.4 · ball security (strip drills) Low 0.3 |
-| **Helmets** | Technical non-contact Medium 0.4 · pre-snap, scheme discipline Medium 0.5 · speed/movement Low 0.2 · install 0.6 |
-| **Skeleton** | Short / medium / deep accuracy · progressions · release speed · routes · catching · ball tracking · finding space · zone / man coverage · pass breakups · interceptions · route squeeze: High 0.8 · anticipation, play recognition Medium 0.6 · install 0.4 |
-| **Position drills** | His group's non-contact technical ratings High 0.8 · his group's contact skills Low 0.3 · speed/movement Low 0.3 |
-| **Special teams** | Kick / punt power and accuracy · long snap · returns: High 0.9 · coverage tackling, blocking in space Medium 0.4 |
-| **Walkthrough** | Scheme discipline, pre-snap 0.8 · anticipation, play recognition 0.5 · technical Trace · install 0.5 |
-| **Film / meetings** | Anticipation, play recognition 0.8 · scheme discipline, pre-snap 0.6 · install 0.4 · coaches watch film: fog (#28) |
-| **Conditioning** | Stamina 0.9 · recovery 0.8 · speed, acceleration Low 0.3 |
-| **Speed and agility** | Speed, acceleration, agility, change of direction, balance, jumping reach: High 0.8 |
-| **Weight room** | Strength 0.9 · arm strength, kick power, punt power, hit power, leg drive 0.6 · toughness 0.5 · speed/movement Trace · body weight moves toward his target (offseason focus) |
-| **Recovery / treatment** | Mental Trace 0.1 (as today); clears fatigue and wear (#32); treatment step for the injured |
-| **Rehab** | Speeds return (adds a treatment roll, 04 #20); maintenance only: size/strength/power of uninjured body parts Low 0.2 |
-| **Own workouts** | His offseason focus area at 0.5, × adherence; no coaching multipliers (no position coach, 04 P2) |
-| **Extra training** | His individual-training focus ratings (or new-position proficiency) at 0.5 |
-
-- **Ratings his role doesn't use** take a share of each list (today's `unusedRatingGrowth` 0.3), so a guard's full
-  pads don't build a kicker. Leadership and hustle are never trained (progression.md §9). Height, arm length and hand
-  size never change.
-- **The rule check:** no row exceeds 1.0 on any rating, so full pads is the best type for every rating at equal
-  intensity and focus (High intensity and a group focus multiply every type alike).
-- **Install** (game-plan readiness, practice.json `install`) stays as today, summed per slot.
-- **Old limits retired:** the age-29 cap on contact growth and the separate `contactGrowth` lump go; contact skills
-  are just weighted ratings in the list.
-
-### 4. Reps: who gets how much of a slot
-Team periods (full pads, scrimmage, joint, shells, team run, helmets, skeleton) are split by the depth chart:
-| Rep group | Share of the slot's training |
-|---|---|
-| First team (starters and main rotation) | 1.0 |
-| Second team | 0.7 |
-| Scout team (the rest, practice squad) | 0.6 × scout-team factor |
-
-- **Scout-team factor** = 0.8 + 0.3 × (effective rating on the **Scout team and youth development** duty ÷ 20)
-  (04 A4). A strong duty holder makes scout-team reps nearly as useful as second-team reps; the scout team's look also
-  sets how well practice mimics the opponent (install × 0.9–1.1).
-- Drills, one-on-ones, conditioning, weight room, film and walkthroughs give everyone 1.0.
-- **Monday rule:** in the default preset, players with less than 25 % of the snaps in the last game do **Weight room
-  + Conditioning** in Monday's slot 1 instead of Recovery (what real teams do with inactives and the practice squad).
-
-### 5. Individual training and extra training (one system)
-- **The focus** is set on the player page (09 6a): a rating group, a list of up to 3 ratings, or **retraining at a new
-  position**. It does two things:
-  1. **Shift** (progression.md §5b): 20 % of his weekly practice growth moves to the focus ratings. No extra growth.
-  2. **Extra training:** on each practice day he may stay after practice. Chance per day =
-     0.15 + 0.03 × (work ethic − 10) + 0.02 × (professionalism − 10) + 0.01 × (competitiveness − 10), −0.15 when his
-     mood is Unhappy or worse, clamped 0–0.9. A session adds the Extra training row (0.5 on his focus) at no fatigue
-     (09 Seg 2) and a small injury weight.
-- **Quality** of both = position coach's effective teaching for his group (A4 slider → stretch → shared average) and
-  the side's coordinator (04 #7), as today's `individual.positionCoach` 0.6 / `coordinator` 0.4.
-- **Retraining** gains position proficiency from his reps at the new position (position drills, team periods at that
-  spot, extra training), × the position coach's Technical sliced by the **new** position's group (00 §4).
-- **No team cap** (today's 8 a team goes): the shift costs nothing extra, and extra training is the player's own time.
-  The CBA's +30 minutes of position-coach work is what extra training uses.
-
-### 6. Participation: full, limited, did not practise
-Recorded per player per practice day, and published on the injury report Wednesday to Friday (04 P3, 09 Seg 2).
-
-| Level | Field slots | Off-field slots (film, walkthrough, weight room) | Contact |
+## 1. The day: three blocks
+| Day | Block 1 | Block 2 | Block 3 |
 |---|---|---|---|
-| **Full** | 100 % | 100 % | as scheduled |
-| **Limited** | 50 % of training, fatigue, rust clearing; first-team reps go to the next man | 100 % | none: full pads count as shells for him (no contact bonus), injury weight × 0.3 |
-| **Did not practise (DNP)** | 0 | Film / meetings 100 %, walkthrough 50 % (mental reps from the side) | none |
+| **Practice day** | open | open | **Extra work** |
+| **Game day** (fixed) | Walkthrough | **Game** | Post-game |
+| **Travel day, domestic** (fixed) | Walkthrough | Travel | Travel |
+| **Travel day, transatlantic** (the flight day you pick, 01 C12) | Travel | Travel | Travel |
+| **Day off** | — | — | — |
 
-**Reasons** shown with the level: Injury (body part) · Rest · Illness · Personal · Not injury related (hold-in,
-suspension, discipline).
+- **Day off:** the same day every week, set at the code-of-conduct meeting (default Tuesday). It moves only when the
+  schedule forces it (Thursday-game week; the bye's 4+ days off), and the planner says so.
+- **The day before a game:** walkthrough and light work only (travel when away), as today.
+- **Offseason:** all three blocks are open (inside each phase's allowed levels and the daily hours, section 9). In
+  camp and the preseason, block 3 stays extra work.
+- **Injured players** do rehab in the open blocks and treatment in block 3, whatever the team does.
 
-**Who decides:**
-- **Injured players:** the medical staff set it from his status (Out → DNP · Doubtful → DNP, Limited Friday at best ·
-  Questionable → Limited · a listed knock → Full or Limited). Playing through an injury (04 #19) → Limited.
-- **Rest days:** the head athletic trainer suggests resting players who are Worn or worse (#32), weighted to
-  veterans 30+ (Wednesday DNP-Rest, as real teams do). The holder of the running-practice duty accepts or not under
-  your policy ("rest worn veterans on Wednesday: yes / ask me / never"). Delegation never rests a healthy starter on
-  the day of the padded slot two weeks running.
-- **Hold-ins** (03 R13): present, DNP "Not injury related". Holdouts are absent.
-- **Player reactions** (04 #17a): a player who wants to practise and is held out grumbles (competitiveness, ego);
-  a rested veteran with high professionalism doesn't mind. Mood reasons only, never personality.
+## 2. Click 1: the level
+| Level | Contact | Padded (CBA) | Field time | Fatigue | Injury | Rust | Training strength |
+|---|---|---|---|---|---|---|---|
+| **Full pads** | Live | Yes | 2 h | 0.14 | 1.0 | −0.50 | 1.0; contact skills 1.5 |
+| **Shells** | Thud | No | 1 h 50 | 0.07 | 0.30 | −0.35 | Technical 0.6 · contact 0.4 · mental 0.4 · physical 0.2–0.3 |
+| **Helmets** | None | No | 1 h 30 | 0.04 | 0.10 | 0 | Technical 0.4 · mental 0.5 · physical low |
+| **Walkthrough** | None | No | 0 | 0.01 | 0 | 0 | Mental and scheme 0.5–0.8 · technical trace |
+| **Classroom** | — | No | 0 | 0 | 0 | 0 | Mental and scheme; coaches' reads (#28) |
+| **Strength and conditioning** | — | No | 0–45 min | 0.04–0.06 | 0.05–0.12 | 0 | Physical (its own focuses) |
+| **Recovery** | — | No | 0 | −0.22 | 0 | 0 | Removes fatigue; rehab for the injured |
 
-**What participation feeds:** practice growth (share of slots done), rust (#32), the injury report, fog (#28: no reps,
-no new reads), the weekly practice grade (progression.md §5d: graded on what he did; a DNP week has no grade, shown
-"—"), and short-week reports marked "(estimate)" when the team held no real practice (09 Seg 2).
+- **Contact skills** (data list): tackling, hit power, block shedding, pursuit, anchor, double teams, power rush, all
+  run- and pass-block ratings, lead block, blocking in space, break tackle, leg drive, stiff arm, ball security, catch
+  in traffic, press, route squeeze, hand fighting.
+- **Rust** clears only in contact (full pads, shells; game snaps per #32); special teams clears it for K, P and LS.
+- **Intensity** (Light / Normal / High) is an optional third setting, default Normal; it scales training, fatigue and
+  injury alike. **Weather** and **crowd noise** are toggles on any field session.
 
-### 7. Limits, as rules data (planner checks every one)
-| Rule | Default | Source | Today's code |
+## 3. Click 2: the focus
+**Standard** is the default: the level's balanced script (drills, then team periods), training every rating at the
+level's strength. Any other focus = **half Standard, then half the focus** (training value = 50 % the level's standard
+list + 50 % the focus list, at the level's strength). Levels: P full pads · S shells · H helmets · W walkthrough.
+
+| Focus | Offence trains | Defence trains | Levels |
 |---|---|---|---|
-| Padded practices (types 1–3) in the regular season | 14 | 04 T3, 09 Seg 2 | Yes |
-| … of which in the first N weeks | 11 in weeks 1–11; the rest after | 09 Seg 2 | **No** (uses half the season) |
-| Padded per week | 1; 2 in one week, once, in weeks 1–11 | 09 Seg 2 | **No** |
-| Field minutes a day | 180 + 30 position-coach (extra training) | 09 Seg 2 | **No** |
-| Padded per day in camp | 1 | 04 T3 | Yes |
-| Camp acclimation | first days without pads (count from the pro rules at build) | pro rules | No |
-| Live contact in voluntary work | none (types 1–7 barred in phases 1–3, OTAs, minicamps) | 04 T3 | Flag only |
-| Day off | 1 a calendar week, locked from the code of conduct; lifted in Thursday-game weeks | 09 Seg 2 | No |
-| Bye week | ≥ 4 days off in a row incl. Saturday and Sunday | 09 Seg 2 | No |
-| Day before a game | locked: walkthrough (+ travel away) | 09 Seg 2 | No |
+| **Red zone** | Short accuracy · Catch in traffic · Short routes · Ball tracking · Spectacular catch · Vision · Leg drive · Run block power | Route squeeze · Man coverage · Press · Block shedding · Anchor · Tackling | P S H W |
+| **Two-minute** (no run game) | Medium accuracy · Arm strength · Throw on the run · Release speed · Progressions · Pre-snap · Medium routes · Finding space · Catching · Pass block footwork | Speed rush · Power rush · Technique rush · Get-off · Man coverage · Zone coverage · Pass breakups · Coverage footwork | P S H W |
+| **Four-minute** | Ball security · Vision · Break tackle · Leg drive · Run block power · Run block technique | Block shedding · Anchor · Double teams · Pursuit · Hit power | P S H W |
+| **Situational** (third and fourth down, backed up, end of half) | Progressions · Throw under pressure · Anticipation · Short accuracy · Short routes · Hand fighting · Pass block technique | Technique rush · Get-off · Zone coverage · Route squeeze · Pre-snap · Play recognition | P S H W |
+| **Goal line / short yardage** | Leg drive · Break tackle · Ball security · Balance · Play fake · Run block power · Lead block · Strength | Anchor · Double teams · Block shedding · Tackling · Hit power · Strength | P S |
+| **Inside run** | Vision · Ball security · Break tackle · Leg drive · Stiff arm · Spin · Run block power · Run block technique · Lead block | Block shedding · Anchor · Double teams · Tackling · Scheme discipline · Play recognition | P S |
+| **Perimeter run** | Vision · Jump cut · Dead leg · Stop and go · Acceleration · Run block footwork · Blocking in space · Lead block | Pursuit · Tackling · Block shedding · Change of direction · Scheme discipline | P S H |
+| **7-on-7** | Short accuracy · Medium accuracy · Anticipation · Progressions · Short routes · Medium routes · Catching · Finding space | Zone coverage · Man coverage · Coverage footwork · Pass breakups · Interceptions · Play recognition | P S H |
+| **Vertical offence** | Arm strength · Deep accuracy · Medium accuracy · Pocket presence · Deep routes · Release · Ball tracking · Spectacular catch · Pass block footwork | Press · Flip hips · Man coverage · Interceptions · Pass breakups · Speed rush | P S H |
+| **Quick game and RPO** | Short accuracy · Release speed · Anticipation · Play fake · Short routes · Finding space · Catching · Run block footwork | Zone coverage · Route squeeze · Play recognition · Scheme discipline · Pursuit | P S H |
+| **Pass protection** | Pass block power · Pass block technique · Pass block footwork · Pocket presence · Break sack | Speed rush · Power rush · Technique rush · Get-off · Double teams | P S |
+| **Blitz period** | Pass block technique · Throw under pressure · Break sack · Release speed · Short routes · Pre-snap · Progressions | Get-off · Speed rush · Man coverage · Press · Pre-snap · Scheme discipline | P S H W |
+| **One-on-ones** | Pass block power · Pass block technique · Pass block footwork · Release · Hand fighting · Short routes · Medium routes | Power rush · Technique rush · Speed rush · Press · Man coverage · Flip hips · Coverage footwork | P S |
+| **Play action and boots** | Play fake · Throw on the run · Arm strength · Deep accuracy · Medium routes · Deep routes · Run block technique | Scheme discipline · Play recognition · Zone coverage · Pursuit · Coverage footwork | P S H W |
+| **Ball security and takeaways** | Ball security · Catch in traffic · Catching · Break tackle | Tackling · Hit power · Interceptions · Pass breakups | P S H |
+| **Space game** | Blocking in space · Finding space · Vision · Jump cut · Dead leg · Hurdle · Stop and go · Catching | Pursuit · Tackling · Change of direction · Acceleration · Agility | P S H |
+| **Contact fundamentals** | Break tackle · Leg drive · Stiff arm · Spin · Balance · Run block power · Pass block power | Tackling · Hit power · Block shedding · Anchor · Toughness | P S |
+| **Pre-snap** | Pre-snap · Scheme discipline · Anticipation · Progressions | Pre-snap · Scheme discipline · Play recognition · Anticipation | P S H W |
+| **Special teams** | Kick power · Kick accuracy · Punt power · Punt accuracy · Long snap · Returns · Blocking in space | Tackling · Pursuit (coverage) | P S H W |
+| **Install** | New plays and the game plan for both sides: scheme knowledge (#3) · Scheme discipline · Pre-snap | | H W |
+| **Scrimmage** (camp) | Every rating at full value, physical included; evaluated like a game (#28) | | P |
+| **Joint practice** (joint-practice weeks only, #19) | As a scrimmage, against another team: growth ×1.1, injury ×1.1; you scout them | | P |
 
-The week counts run over the **regular season's weeks**, so a Modern 18-week season keeps "11 in weeks 1–11" and
-spreads the other 3 over 7 weeks.
-
-### 8. The presets (in-season)
-**Standard week (Sunday game)**, 09 Seg 2 in the new terms:
-| Day | Slot 1 | Slot 2 | Slot 3 |
-|---|---|---|---|
-| Mon | Recovery (played) / Weight room + Conditioning (didn't) | Film (last game) | Rest |
-| Tue | **Day off** (locked) | | |
-| Wed | Film / install | **Full pads** (Normal, opponent prep) | Walkthrough |
-| Thu | Film | Shells (Normal, opponent prep) | Walkthrough |
-| Fri | Walkthrough (situational) | Helmets (Light) | Film |
-| Sat | Walkthrough (locked) | Travel (away, locked) | Rest |
-| Sun | Game | | |
-
-- **No-pads week** (cap used up, or a tired team): Wednesday's full pads → shells.
-- **Recovery week** (team mean fatigue above 0.42, today's `tiredTeam`): Wednesday and Thursday become film +
-  walkthrough + Helmets (Light); rust builds (#32), which is the trade-off 04 T2 wants.
-- **Short weeks** as 09 Seg 2 (Thursday game: recovery, walkthroughs and film only; Monday night: one day later).
-- **Bye week:** Mon recovery/film, Tue shells or full pads (if one is left and wanted) + position drills, Wed–Sun off.
-- **Development week** (late season, out of contention): position drills, one-on-ones and shells with development
-  focus, young players moved up a rep group.
-
-**Beyond the defaults costs morale** (09 Seg 2): a week with **more field minutes than the standard week by 20 %+**,
-**two padded slots**, or **3+ High-intensity slots** gives every player a "Hard practice week" mood reason (−), larger
-for low work ethic and high ego, fading over ~2 weeks; a Taskmaster on staff adds friction (04 T1), a Player's coach
-softens it. Fatigue costs come from the slots themselves (#32).
-
-### 9. Camp, preseason and the offseason programme
-| Period | Allowed types | Default |
+**Non-field levels' focuses:**
+| Level | Focus | Trains |
 |---|---|---|
-| **Dead periods** (season end → programme; minicamp → camp) | Own workouts only (his focus; adherence from work ethic and professionalism) | automatic |
-| **Programme phase 1** (2 weeks; S&C only, 04 T4) | Weight room, speed and agility, conditioning, film / meetings, recovery, rehab | 4 days a week |
-| **Phase 2** (3 weeks; individual drills, no offence v defence) | + position drills, walkthrough | 4 days a week |
-| **Phase 3: OTAs** (~10 days) and **mandatory minicamp** (3 days) | + helmets (7-on-7, 11-on-11), skeleton, special teams; no pads, no live contact | as the pro rules |
-| **Rookie minicamp** | position drills, helmets, walkthrough, film | after the draft |
-| **Camp** | everything; one padded slot a day; acclimation days first | camp preset |
-| **Preseason weeks** | as an in-season week (00 §1); the padded cap is camp's, not the season's | standard week |
+| Classroom | Own film | Anticipation · Play recognition · Scheme discipline |
+| Classroom | Opponent film | Play recognition · Pre-snap · Anticipation (and install for the game plan) |
+| Classroom | Install | Scheme knowledge (#3) · Scheme discipline · Pre-snap |
+| Strength and conditioning | Weight room | Strength · Toughness · Arm strength · Kick power · Punt power · Hit power · Leg drive |
+| Strength and conditioning | Conditioning | Stamina · Recovery · Toughness |
+| Strength and conditioning | Speed and agility | Speed · Acceleration · Agility · Change of direction · Balance · Jumping reach |
+| Recovery | Treatment | Removes fatigue and some wear (#32); the injured do rehab (speeds return, 04 #20) |
 
-- **Offseason focus** (04 P2: strength / bulk, speed / agility, technique, film / mental, weight targets, rehab) picks
-  how **his** slots in the programme are filled: e.g. strength → weight room in two of three slots. Weight targets
-  move body weight about 1 lb a week toward the target (placeholder) through weight room and conditioning.
-- **Attendance** (progression.md §8): voluntary phases use today's adherence (base 0.62 + work ethic, professionalism,
-  coachability; veterans with 4+ accrued seasons and low professionalism skip more), now as a **daily chance to attend**;
-  absent days become own workouts. Mandatory minicamp and camp: everyone but holdouts.
-- **At the facility vs on his own** (04 P2): own workouts get no position-coach or facility multipliers, only his
-  work ethic.
+**Rules:**
+- **Ratings his role doesn't use** gain at the reduced share (today's 0.3), so a guard learns little in 7-on-7.
+- **Physical ratings** grow mostly from natural growth and strength and conditioning (progression.md §5e); practice
+  adds on top (full pads, scrimmage and joint practice train them at full value; shells lightly).
+- **Leadership and hustle** are never trained (progression.md §9). Height, arm length and hand size never change.
+- Today's age-29 contact cap and separate contact lump go.
 
-### 10. Who plans it
-- The **running offence / defence practice** duty holders (04 A4, #9) own the plan; their effective **Game preparation**
-  sets small things only: install × 0.9–1.1, practice-injury weight × 1.1–0.9 (sensible rep management), and how well the
-  delegated plan reacts (recovery weeks at the right time, padded slots saved for the right weeks).
-- **Delegation never does anything stupid:** it never plans an illegal week, never plans pads in a short week, never
-  uses the last padded practice before week 12 unless you set that policy, and always gives a tired team a recovery
-  week.
+**Coverage check** (number of focuses training each rating): nearly every skill rating is in 2–6 focuses; tackling 8
+(the base skill of every defender); dead leg and hurdle 1–2 (niche moves); kicking ratings 1 (Special teams covers them
+all); physical ratings 0–2 (left to strength and conditioning). By position, every group has 7–10 focuses that train
+its ratings; specialists have Special teams.
+
+## 4. Reps: practice groups and rep plans
+**Practice groups:** first team, second team, scout team. By default from the game depth chart (starters and main
+rotation = first team; next on the chart = second team; the rest, the bottom of the 53 and the **practice squad** =
+scout team). You can move a player between groups without changing the game depth chart (a rookie with the 2s; a
+promising practice-squad QB up to the second team). A practice-squad player elevated for a game practises that week
+with the group his game role needs.
+
+**Rep plans:** how the team periods' snaps are split (always first ≥ second ≥ scout):
+| Rep plan | Snaps: first / second / scout | Practice value: first / second / scout |
+|---|---|---|
+| **Game prep** (in-season default) | 70 / 20 / 10 % | 1.00 / 0.64 / 0.57 |
+| **Balanced** | 55 / 30 / 15 % | 0.89 / 0.71 / 0.61 |
+| **Development** | 40 / 35 / 25 % | 0.79 / 0.75 / 0.68 |
+| **Competition** (camp) | 35 / 35 / 30 % | 0.75 / 0.75 / 0.71 |
+
+- Value = half the session's drills (everyone full) + half team snaps relative to game-prep starters (70 %). More reps
+  for the backups cost the starters.
+- **Scout-look snaps:** the scout team also runs the opponent's plays against your starters; those count for contact
+  and physical work only. The **scout team and youth development** duty holder (04 A4) makes them more useful (× 0.8–1.1)
+  and makes the look more realistic for the starters (install × 0.9–1.1).
+- **Per-player rep tags** (optional): **More reps · Normal · Fewer reps · Rest** (Rest = DNP-Rest, section 6). Tags move a
+  player within his group's share; more reps for one come out of the others in his group.
+- **The rep plan applies to team-style focuses** (Standard, Red zone, Two-minute, Four-minute, Situational, Goal line,
+  Inside run, Perimeter run, 7-on-7, Vertical offence, Quick game, Blitz period, Play action, Scrimmage, Joint). Drills,
+  one-on-ones, special teams, classroom, strength and conditioning give everyone full value. Inside run and 7-on-7
+  involve only the groups in them; the rest do position drills alongside.
+
+## 5. Fatigue sets what a session is worth
+Each session's training value is scaled by the player's fatigue at its start (#32's words):
+**Rested ×1.0 · Fine ×0.9 · Tired ×0.6 · Exhausted ×0.25.** His load scales the same way (the S&C staff lighten it), so
+the session's fatigue cost and injury risk for him drop too. **This is on top of #32's fatigue penalty on the weekly
+practice grade:** overworking players costs twice, and that's the point (Rob 2026-11-19).
+
+## 6. Block 3: individual training and extra work
+- **You assign individual training** on the player page: a rating group, up to 3 ratings, or **a new position**.
+  20 % of his practice growth moves to it (progression.md §5b); no extra growth from the shift.
+- **Whether he puts the time in is his personality.** Block 3 extra work on his focus earns **about 20 % of its
+  possible benefit for a poor personality, up to about 95 % for a great one** (work ethic, professionalism,
+  competitiveness; lower while unhappy). Shown as "stays after 3 of 4 days".
+- **No team cap** (today's 8 goes). Each assigned focus adds a little load to his position coach (04 A4); overload him
+  and his teaching drops for his whole group.
+- **Quality** = his position coach and coordinator (as today).
+
+## 7. Participation
+| Level | What he does |
+|---|---|
+| **Full** | Everything scheduled |
+| **Limited** | Half of field training, no contact (full pads count as shells for him), team reps go to the next man |
+| **Did not practise (DNP)** | Classroom, half of walkthroughs; the injured do rehab |
+
+Reasons: Injury (body part) · Rest · Illness · Personal · Not injury related (hold-in, suspension). The medical staff
+set it for the injured; the head athletic trainer suggests rest for worn players (#32) and the practice runner accepts
+under your policy (yes / ask me / never) unless you've tagged him yourself. Held-out players who want to practise
+grumble (mood reason only). Participation feeds growth, rust, the injury report (Wed–Fri), fog (no reps, no new reads)
+and the weekly practice grade (a DNP week shows "—").
+
+## 8. Limits, always on screen
+A **limits bar across the top of the planner**, items amber when close and red when a change would break them:
+**Padded 6 / 14 · weeks 1–11: 6 / 11 · this week 1 / 1 · double weeks left 1 · field time today 2 h 40 / 3 h ·
+day off Tuesday · locked: Sat walkthrough.**
+
+| Rule | Default |
+|---|---|
+| Padded sessions a regular season | 14: 11 in weeks 1–11, the rest after |
+| Padded a week | 1; 2 in one week, once, in weeks 1–11 |
+| Field time a day | 3 h + 30 min extra work |
+| Camp | 1 padded block a day; acclimation days first (count from the pro rules at build) |
+| Voluntary offseason | no full pads or shells (no live contact) |
+| Day off | 1 a week, the code-of-conduct day; moves only when the schedule forces it |
+| Bye | 4+ days off in a row incl. the weekend |
+| Day before a game | walkthrough and light work (+ travel when away) |
+
+Week counts run over the regular season's weeks (an 18-week season keeps 11 in weeks 1–11). A blocked change explains
+itself in one line ("This would be your second double-pads week").
+
+## 9. Presets, camp and the offseason
+**Standard week (Sunday game):**
+| Day | Block 1 | Block 2 | Block 3 |
+|---|---|---|---|
+| Mon | S&C · weight room | Classroom · own film | Extra work |
+| Tue | **Day off** | | |
+| Wed | Classroom · install | **Full pads · Standard** | Extra work |
+| Thu | Classroom · opponent film | Shells · Red zone | Extra work |
+| Fri | Walkthrough · Situational | Helmets · Two-minute | Extra work |
+| Sat (home / away) | Walkthrough | Classroom · opponent film / Travel | Extra work / Travel |
+| Sun | Walkthrough | **Game** | Post-game |
+
+Monday's weight room is just the preset's choice: fatigue makes it worth little to the starters who played and full
+value to the inactives. **Other presets:** No pads · Recovery (team fatigue high: classroom, walkthrough, helmets,
+recovery) · Short week (Thursday game) · Bye · Development (out of contention: Development rep plan) · your own saved
+presets, and "same as last week".
+
+**Going past the defaults** (20 %+ more field time, two padded blocks, 3+ High-intensity blocks) gives a small "Hard
+practice week" mood reason (−) that fades over about 2 weeks.
+
+**Offseason (all three blocks open):**
+| Period | Levels allowed |
+|---|---|
+| Dead periods | Own workouts only (his focus × his work ethic; no coaching multipliers) |
+| Programme phase 1 | Strength and conditioning, classroom, recovery |
+| Phase 2 | + walkthrough, helmets · Standard as individual drills only (no offence against defence) |
+| OTAs, mandatory minicamp | + helmets (any focus without contact) |
+| Rookie minicamp | Helmets, walkthrough, classroom |
+| Camp | Everything; one padded block a day; block 3 extra work; Competition rep plan |
+
+Voluntary attendance is a daily chance (work ethic, professionalism, coachability; low-professionalism veterans skip
+more); absent days become own workouts. Mandatory minicamp and camp: everyone but holdouts. Each player's offseason
+focus (strength, speed, technique, film, weight target, rehab) weights what he gets from the team's sessions.
+
+## 10. Who plans it, who runs it
+- **You plan practice** in the grid, apply a preset, or **delegate** it (09 6g: owner, mode, policies). Delegation never
+  plans an illegal week, never puts pads in a short week, never spends the late padded sessions early, and always gives
+  a tired team a recovery week.
+- **The coach who runs practice** (the running offence / defence practice duty holders, 04 A4) decides how well it goes:
+  **one third of the coaching input to every player's weekly practice grade** (progression.md §5d; the position coach
+  and coordinator are the other two thirds), install × 0.9–1.1, practice injuries × 1.1–0.9 (rep management), and, when
+  delegated, how well the plan reacts.
 
 ## What you see
-- **Team → Practice and training** (09 Sections): the **week grid** (7 days × 3 slots). Each slot is a chip: type,
-  intensity, focus; click to change. A strip above it: **Padded 6 / 14 (weeks 1–11: 6 / 11)**, field minutes per day
-  against 180, the day off, locked days greyed. Presets: Standard / No pads / Recovery / Short week / Development /
-  your own, "same as last week", and the delegation rules of 09 Seg 2.
-- **Context column:** team fatigue, wear and rust as words with counts ("Tired: 7 · Worn: 4 · Rusty: 3", #32); this
-  week's participation list; Suggestions (the running-practice coach: "rest Smith Wednesday", "use a padded week now,
-  we have 5 left for 10 weeks"); the to-do.
-- **Individual training** tab: every player's focus, his coaches and their effective rating, extra-training attendance
-  this month (e.g. "stays after 3 of 4 days"); bulk set by position group.
-- **Home calendar's practice toggle** (09 Seg 1) shows the same grid inline.
-- **Friday stop:** injury report with Wed / Thu / Fri participation (DNP / Limited / Full + reason), doctor's
-  recommendations, and the weekly practice grades (#28).
-- **The planner explains refusals** in one line: "Two padded practices this week would be your second double week."
-- **Front Office Handbook:** one card per practice type (trains, cost, when allowed).
+- **Team → Practice and training:** the limits bar; the 7-day grid of chips ("Pads · Red zone", "Walkthrough ·
+  Situational"; block 3 "Extra work: 14 staying"); the week's rep plan; presets.
+- **Depth chart → Practice toggle:** each player's practice group, rep tag and expected share of team snaps this week;
+  move players between groups here; participation beside it.
+- **Context column:** team fatigue, wear and rust as words with counts; suggestions ("rest Smith Wednesday", "5 padded
+  sessions left for 10 weeks").
+- **Individual training tab:** each player's focus, his coach and the coach's load, "stays after X of Y days".
+- **Friday stop:** injury report with Wed–Fri participation and the weekly practice grades.
+- **Handbook:** one card per level and per focus (what it trains, its cost, when allowed).
 
 ## AI teams
-- Same types, limits and presets. Today's logic stays: standard week; no-pads week when the cap would break; recovery
-  week above the tiredness threshold. Added: rest worn veterans on Wednesday by the same suggestion rule; save 3 padded
-  practices for weeks 12+; development weeks once eliminated.
-- AI quality varies only through the duty holders' ratings, never through sillier plans.
+Same levels, focuses, limits, presets and rep plans; quality varies only through their staff's ratings.
 
 ## Interactions
-- **progression.md §5b, 5d:** training lists, rep shares and participation are the practice-growth input; the weekly
-  grade is graded over what he did.
-- **#32:** every type's fatigue, wear and rust; the Monday split; recovery weeks.
-- **#33:** rehab type; injured players' DNP; owed points regained through these same lists.
-- **#28:** film slots and reps feed reports; DNP gives no new reads.
-- **#19:** joint practice is type 3.
-- **#3 scheme knowledge:** walkthrough, film and helmets are where scheme proficiency grows (install focus).
-- **#26:** "ratings his role uses" for the unused-rating share.
-- **04 A4 duties:** running practice, scout team and youth development, position groups, S&C.
-- **05 mood:** hard-week reason; rest reactions.
+progression.md §5b, §5d (training, reps, participation, grade) · #32 (fatigue, wear, rust; fatigue scales each session)
+· #33 (rehab, DNP) · #28 (classroom and reps feed reports) · #19 (joint practice) · #3 (install, walkthrough and film
+grow scheme knowledge) · #12 (game-day snap-limit tag) · 04 A4 duties (practice runner, scout team, position coaches'
+load, S&C) · 05 (hard-week and held-out mood reasons).
 
 ## Soak checks
-- No team ever breaks a limit; padded practices used per team per season (target AI 12–14).
-- Practice share of a young starter's yearly growth vs games vs natural (progression.md §5 targets).
-- Scout-team players' growth vs second-team players' (should trail, closer with a strong duty holder).
-- Practice injuries as a share of all injuries (target from the pro data at build; roughly a minority).
-- Extra-training attendance by work ethic (high work ethic ~70 %+ of days, low ~10 %).
+No limit ever broken; padded sessions used (AI 12–14); practice share of a young starter's growth; scout-team growth
+trails second-team growth (closer with a strong duty holder); practice injuries a minority of all injuries; extra-work
+benefit by personality (about 20 % to 95 %).
 
 ## Build notes
-- **practice.json:** `dayTypes` → `practiceTypes` (20 rows: contact, padded, fieldMinutes, fatigue, injury, rust,
-  install, `trains` as rating → strength, `when`); a `contactSkills` list; `repShares`; `weeks` presets as 7 × 3 slot
-  grids; participation factors; hard-week mood thresholds. Drop `contactGrowth` and `individual.maxPerTeam`.
-- **Rules `practice` group:** add `paddedEarlyWeeks` 11, `paddedPerWeek` 1, `doubleWeeksAllowed` 1, `fieldMinutes` 180,
-  `positionCoachMinutes` 30, `campAcclimationDays`, `byeDaysOff` 4; replace the half-season check.
-- **practice.cpp:** slot loop instead of day loop; per-rating units into the weekly development step (replaces
-  `practiceUnits`, `contactUnits` and the season-end lumps for camp and the offseason programme); participation per
-  player per day stored for the injury report; extra-training roll; Monday split.
-- **PlayerFile:** participation for the current week (Wed/Thu/Fri), individual focus as ratings list or role.
+- **practice.json:** `levels` (7: contact, padded, field minutes, fatigue, injury, rust, strengths), `focuses` (offence
+  and defence rating lists, allowed levels, team-style flag, cost nudges), `contactSkills`, `repPlans` (snap shares),
+  rep tags, fatigue-to-value table, block-3 benefit range, presets as 7 × 3 grids with fixed game, travel and day-off
+  shapes. Drop `dayTypes`, `contactGrowth` and the 8-player cap.
+- **Rules `practice` group:** padded early weeks 11, per week 1, double weeks 1, field minutes 180 + 30, camp
+  acclimation days, bye days off 4.
+- **practice.cpp:** block loop; per-rating units into the weekly development step; practice groups from the depth chart
+  with overrides; participation per player per day; coach load from assigned focuses.
 
 ## Questions for Rob
-1. Is 09's Friday "Light" meant to be the **Helmets** practice type at Light intensity? _Recommend yes: it matches real
-   Friday practices and keeps "Light" as an intensity word only._
-2. Accept **20 types** as listed (adding scrimmage, joint practice, one-on-ones, team run, tackling circuit, helmets,
-   skeleton, position drills, special teams, speed and agility, weight room, rehab, own workouts, extra training to P1's
-   seven)? _Recommend yes._
-3. Scrimmage and joint practice **count as padded** and train exactly like full pads (no extra growth), their value
-   being evaluation and scouting? _Recommend yes, so full pads stays the single best._
-4. **Rep shares** by depth chart (1.0 / 0.7 / 0.6 × scout-team factor)? _Recommend yes; it gives the scout-team duty
-   real weight._
-5. **Monday split** (players who didn't play lift and condition instead of recovering)? _Recommend yes._
-6. Drop today's **8-player cap** on individual training? _Recommend yes: the shift adds nothing, and extra training is
-   the player's own time._
-7. **Rest days** suggested by the head athletic trainer and decided by the running-practice coach under your policy?
-   _Recommend yes._
-8. **Hard-week mood thresholds** (+20 % minutes, two padded slots, 3+ High slots)? _Recommend yes, small and fading in
-   ~2 weeks._
-9. Fix 08 I2's stale default owner of the practice plan (head coach → the running-practice duty holder, 04 #9)?
-   _Recommend yes (stale text, no decision needed)._
+**Answered in review (2026-11-19):** three blocks with fixed shapes · levels then focuses, half standard and half focus ·
+the focus list and what each trains · Standard as the default · joint practice in joint weeks only, a little more
+growth and injury than a scrimmage · rep plans by snap share, first ≥ second ≥ scout · practice-groups view on the depth
+chart; practice squad on the scout team by default · fatigue scales each session on top of the grade penalty · Monday's
+plan is a choice, not a rule · block 3 extra work at 20–95 % of its benefit, no "ask to stay" · limits bar · you plan;
+practice runner one third of the grade's coaching input · Q1–Q3, Q7–Q9 of the first draft · game-day snap limits go
+to #12.
+
+**Left for the final look:** none beyond confirming this write-up.
