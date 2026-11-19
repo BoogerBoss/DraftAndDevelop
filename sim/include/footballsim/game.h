@@ -97,8 +97,9 @@ struct Rules {
     int lapse_read_drop = 40;
     int lapse_hands_drop = 20;
     // Big moments (the 4th quarter's last 5 minutes within 8 points, overtime, a playoff game): his
-    // technical and mental ratings down (20 - composure) / 19 x this many points.
-    Scalar composure_drop = Scalar(5);
+    // technical and mental ratings move by (clutch - 10.5) / 9.5 x this many points - up for the
+    // clutch, down for the rest (Rob 2026-11-19, design #31: two-sided).
+    Scalar clutch_shift = Scalar(5);
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
 };
 
@@ -139,7 +140,7 @@ struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
     std::uint64_t seed = 1;
-    bool playoff = false;        // a playoff game: every snap is a big moment (composure)
+    bool playoff = false;        // a playoff game: every snap is a big moment (clutch)
 };
 
 // One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
@@ -252,7 +253,7 @@ private:
     std::vector<OffDay> off_days_;
     Pcg32 lapse_rng_;                  // lapses and nothing else (its own stream: the calls don't move)
     void roll_form();                  // the off days, once at kickoff
-    void snap_conditions(PassSetup& s, int offense); // composure and lapses for this snap
+    void snap_conditions(PassSetup& s, int offense); // clutch and lapses for this snap
     PassSetup pending_;
     bool pending_valid_ = false;
     int first_half_receiver_ = 0;

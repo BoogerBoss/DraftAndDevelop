@@ -1,5 +1,5 @@
 // Consistency (docs/rulebook.md section 23; design proposal #31): off days from consistency, lapses
-// from concentration, composure in big moments, aggression as the timing of commitment.
+// from concentration, clutch in big moments, aggression as the timing of commitment.
 #include <doctest/doctest.h>
 
 #include "footballsim/game.h"
@@ -105,7 +105,7 @@ TEST_CASE("lapses follow concentration")
     CHECK(lapses[0] / snaps[0] > 5 * lapses[1] / snaps[1]);
 }
 
-TEST_CASE("composure: a big moment takes from the nervous, not the steady")
+TEST_CASE("clutch: a big moment lifts the clutch and takes from the rest")
 {
     // Find a snap late and close in a game and compare the setup's ratings with the game-day ones.
     int checked = 0;
@@ -113,9 +113,9 @@ TEST_CASE("composure: a big moment takes from the nervous, not the steady")
         GameSetup gs;
         gs.seed = 9700 + std::uint64_t(g);
         for (Team& t : gs.teams) {
-            every_player(t, [](auto& r) { r.concentration = 20; }); // few lapses: see composure alone
-            t.qb.composure = 1;
-            t.receivers[0].composure = 20;
+            every_player(t, [](auto& r) { r.concentration = 20; }); // few lapses: see clutch alone
+            t.qb.clutch = 1;
+            t.receivers[0].clutch = 20;
         }
         Game game(gs);
         for (int guard = 0; guard < 400 && !game.over(); ++guard) {
@@ -124,7 +124,7 @@ TEST_CASE("composure: a big moment takes from the nervous, not the steady")
             if (s.big_moment && s.lapses == 0) {
                 const Team& day = game.game_day(game.state().offense);
                 CHECK(s.qb.accuracy == day.qb.accuracy - 5);
-                CHECK(s.receivers[0].hands == day.receivers[0].hands);
+                CHECK(s.receivers[0].hands == day.receivers[0].hands + 5);
                 ++checked;
                 break;
             }

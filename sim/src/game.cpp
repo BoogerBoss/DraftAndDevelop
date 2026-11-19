@@ -37,7 +37,7 @@ Scalar by_trait(int trait, const std::array<Scalar, 3>& at)
     const Scalar c = clamp(Scalar(trait), Scalar(1), Scalar(20));
     return c <= 10 ? at[0] + (at[1] - at[0]) * (c - 1) / 9 : at[1] + (at[2] - at[1]) * (c - 10) / 10;
 }
-int lower(int v, int d) { return v - d < 1 ? 1 : v - d; }
+int lower(int v, int d) { return v - d < 1 ? 1 : (v - d > 99 ? 99 : v - d); } // (d < 0 raises: clutch)
 // Technical and mental ratings (design 02's groups). Physical (speed, strength, balance), body,
 // tendencies and hidden ratings are untouched.
 void take(SkillRatings& r, int d)
@@ -123,9 +123,10 @@ void Game::roll_form()
     }
 }
 
-// This snap (rulebook section 23). Composure in a big moment - the 4th quarter's last 5 minutes
-// within 8 points, overtime, a playoff game - takes (20 - composure) / 19 x Rules::composure_drop
-// points off his technical and mental ratings. Then each player lapses with chance
+// This snap (rulebook section 23). Clutch in a big moment - the 4th quarter's last 5 minutes within
+// 8 points, overtime, a playoff game - moves his technical and mental ratings by (clutch - 10.5) /
+// 9.5 x Rules::clutch_shift points: up for the clutch, down for the rest (the one exception to
+// "his ratings are his ceiling"). Then each player lapses with chance
 // Rules::lapse_rate by concentration: a late reaction, his reads down. Lapses roll on their own
 // stream, so the play calls don't move.
 void Game::snap_conditions(PassSetup& s, int offense)
@@ -133,10 +134,11 @@ void Game::snap_conditions(PassSetup& s, int offense)
     const Rules& r = setup_.rules;
     const int lead = state_.score[std::size_t(offense)] - state_.score[std::size_t(1 - offense)];
     s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
-    auto comp = [&](int composure) { return static_cast<int>(std::lround(r.composure_drop * Scalar(20 - std::clamp(composure, 1, 20)) / 19)); };
+    // The drop (negative: a lift) for his clutch.
+    auto comp = [&](int clutch) { return -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))); };
     int n = 0;
     auto each = [&](auto& rr, int hands) {
-        if (s.big_moment) take(rr, comp(rr.composure));
+        if (s.big_moment) take(rr, comp(rr.clutch));
         if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate)) {
             lapse(rr, r.lapse_read_drop, hands);
             ++n;

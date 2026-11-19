@@ -1844,7 +1844,7 @@ setting: what happens comes from the ratings plus seeded draws, and the same gam
 Every number is a placeholder to tune.
 
 - **The traits:** every player has three hidden ratings, 1-20 (10 = average) - **consistency**,
-  **concentration** and **composure** - and defenders and the QB an **aggression** tendency, 0-100
+  **concentration** and **clutch** - and defenders and the QB an **aggression** tendency, 0-100
   (50 = neither). Per-rep noise (a throw, a cut, a block, a catch) is the same for everyone;
   consistency doesn't touch it.
 - **Off days** (game form): once per player per game, at kickoff, on its own seeded stream (the
@@ -1871,11 +1871,15 @@ Every number is a placeholder to tune.
   points, a receiver's hands down 20. Measured: about 0.10 lapses a snap at the default (14 a game,
   both sides); concentration 1 0.29 a snap, 20 0.02. Low energy and rust will raise them when #32
   is built.
-- **Big moments:** the 4th quarter's last 5 minutes within 8 points, overtime, and every snap of a
-  playoff game (`GameSetup::playoff`). Each player's technical and mental ratings drop (20 -
-  composure) / 19 x 5 points on those snaps: 5 at composure 1, about 2.4 at 10, none at 20.
+- **Clutch in big moments** (Rob 2026-11-19, design #31: renamed from composure and made
+  two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, and every snap of a
+  playoff game (`GameSetup::playoff`). Each player's technical and mental ratings move by (clutch -
+  10.5) / 9.5 x 5 points on those snaps (`Rules::clutch_shift`): -5 at clutch 1, 0 at 10-11 (rounded),
+  +5 at 20. The clutch player is genuinely better when it matters - the one deliberate exception to
+  "his ratings are his ceiling"; off days and lapses stay one-sided. League numbers with it on (all
+  10): 21.4 points, 4.16 yards a carry, 2.61 sacks, 2.39 touchdowns - unchanged.
 - **The order on game day:** true rating -> (position proficiency, scheme, rust, morale: not built)
-  -> the off day -> composure and lapses on the snap -> (in-game energy: not built).
+  -> the off day -> clutch and lapses on the snap -> (in-game energy: not built).
 - **Aggression** (02 P2: impulsive <-> patient; it adds no luck of its own - it sets how early and how
   fully he commits to his read):
   - Defenders read run at x(1.2 - 0.4 x aggression) of their run-recognition time (x0.8 at 100,
