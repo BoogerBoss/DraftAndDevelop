@@ -360,12 +360,22 @@
     "eligibleReceiverNumbers": [[0, 49], [80, 89]]
   },
 
-  // Practice limits (Topic 4 P1c / T3, MG25), pro style: a season cap on in-season full-pads practices with
-  // most of them in the first half, one padded practice a day in camp, no live contact in voluntary workouts.
+  // Practice limits (Topic 4 P1c / T3, MG25; #22 section 8), pro style: 14 padded practices a regular season,
+  // at most 11 of them in weeks 1-11 (the rest after); one padded practice a week, two in one week once (in
+  // weeks 1-11); never two padded practices on one day (season and camp); 3 hours of field time a day plus 30 minutes of extra work; one padded block a day in camp
+  // after the acclimation days; no live contact in voluntary workouts; a bye gives 4+ days off in a row.
   "practice": {
     "seasonFullPads": 14,
-    "firstHalfFullPads": 11,
+    "earlyWeeks": 11,
+    "earlyWeeksFullPads": 11,
+    "fullPadsPerWeek": 1,
+    "fullPadsPerDay": 1,
+    "doubleFullPadsWeeks": 1,
+    "fieldMinutesPerDay": 180,
+    "extraWorkMinutes": 30,
     "campPaddedPerDay": 1,
+    "campAcclimationDays": 5,
+    "byeDaysOff": 4,
     "voluntaryContact": false,
     "offseasonProgramWeeks": 9
   },

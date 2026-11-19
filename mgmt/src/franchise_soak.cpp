@@ -305,6 +305,7 @@ void take_season_snapshot(World& w)
         w.lastSnapRoster = now;
         w.devParts.clear();
     }
+    if (!w.lastPracticeSummary.is_null()) s["practice"] = w.lastPracticeSummary; // #22 / #32: the season before
     w.seasonSnapshots.push_back(s);
 }
 
@@ -526,6 +527,38 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("owner", "GMs fired a year", avg([](const Json& s) { return s.at("churn").value("gm_fired", 0.0); }), 2, 7, -1e18, 12);
     add("business", "Revenue spread, best / worst team", avg([](const Json& s) { const Json& b = s.value("business", Json::object()); return b.value("revenueMinM", 0.0) > 0 ? b.value("revenueMaxM", 0.0) / b.value("revenueMinM", 1.0) : 1.6; }), 1.3, 2.6, 1.05, 4.0);
     add("business", "Mean home attendance (% of capacity)", avg([](const Json& s) { return s.value("business", Json::object()).value("fillPctMean", 95.0); }), 88, 100, 70, 100.01);
+    // #22 / #32: practice and health (the season before each snapshot)
+    {
+        std::vector<const Json*> ps;
+        for (const Json* s : snaps)
+            if (s->contains("practice")) ps.push_back(&s->at("practice"));
+        auto pavg = [&](const char* k) {
+            std::vector<double> v;
+            for (const Json* p : ps)
+                if (p->contains(k)) v.push_back(p->at(k).get<double>());
+            return v.empty() ? 0.0 : mean(v);
+        };
+        auto wavg = [&](const char* g) {
+            std::vector<double> v;
+            for (const Json* p : ps)
+                if (p->at("peakWear").contains(g)) v.push_back(p->at("peakWear").at(g).get<double>());
+            return v.empty() ? 0.0 : mean(v);
+        };
+        if (!ps.empty()) {
+            add("practice", "Padded practices a team a season (AI 12-14)", pavg("paddedMean"), 12, 14, 8, 14.01);
+            add("practice", "Practice limits broken a season", pavg("limitBreaks"), 0, 0, -1e18, 0);
+            add("practice", "Practice and camp injuries, share of all injuries (%)", pavg("practiceInjuryPct"), 10, 40, -1e18, 50);
+            add("practice", "Out of shape at camp, a team", pavg("outOfShapeMean"), 1, 3, 0.2, 6);
+            add("practice", "Team-weeks stuck Tired 3+ weeks in a row", pavg("stuckTired"), 0, 0, -1e18, 5);
+            add("practice", "Extra work stays, poorest personalities (%)", pavg("extraLowPct"), 15, 45);
+            add("practice", "Extra work stays, best personalities (%)", pavg("extraHighPct"), 75, 96);
+            add("practice", "Mean weekly practice grade", pavg("meanGrade"), 55, 66, 45, 75);
+            add("wear", "RB peak wear, full-time starters", wavg("RB"), 0.65, 0.95);
+            add("wear", "OL peak wear, full-time starters", wavg("OL"), 0.5, 0.75);
+            add("wear", "WR peak wear, full-time starters", wavg("WR"), 0.3, 0.5);
+            add("wear", "QB peak wear, full-time starters", wavg("QB"), 0.25, 0.45);
+        }
+    }
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);
     add("health", "Rostered players rated 90+", avg([](const Json& s) { return s.at("n90").get<double>(); }), 20, 80);
     // equilibrium: the trend over the window (least-squares slope a season)

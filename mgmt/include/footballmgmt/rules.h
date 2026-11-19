@@ -199,8 +199,9 @@ struct Sliders {
     double developmentRandomness = 1.0;
 };
 
-struct PracticeRules { // MG25 (Topic 4 T3)
-    int seasonFullPads = 14, firstHalfFullPads = 11, campPaddedPerDay = 1, offseasonProgramWeeks = 9;
+struct PracticeRules { // MG25 (Topic 4 T3); #22 section 8
+    int seasonFullPads = 14, earlyWeeks = 11, earlyWeeksFullPads = 11, fullPadsPerWeek = 1, fullPadsPerDay = 1, doubleFullPadsWeeks = 1;
+    int fieldMinutesPerDay = 180, extraWorkMinutes = 30, campPaddedPerDay = 1, campAcclimationDays = 5, byeDaysOff = 4, offseasonProgramWeeks = 9;
     bool voluntaryContact = false;
 };
 

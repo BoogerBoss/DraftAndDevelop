@@ -25,17 +25,50 @@
   // league fines a misleading report found out (catchChance, fine $). Player reactions are recorded for the
   // mood model (MG27): resentment when left off while hurt or labelled when he expects to play.
   "report": { "bendBase": 0.08, "bendPerAggressive": 0.015, "catchChance": 0.15, "fine": 100000 },
-  // Season wear (#18): + wearPerSnapShare x snap share each game (x rotation: keep fresh 0.8, normal 1, grind
-  // 1.15), x 0.5 at recovery; resets to carry x wear at the new league year. Rotation also moves snaps
-  // (keep fresh gives the backup +0.08 share, grind takes 0.05).
-  "wear": { "perSnapShare": 0.045, "carry": 0.25 },
+  // Fatigue (#32 section 2): F 0-1 per player, day by day. Gains: each practice session (its level's fatigue x
+  // intensity x the coaches' style x participation x his fatigue value), each game (gameLoad x snap share x his
+  // group's `groupLoad`; until the sim reports game load), travel. Recovery each night: F x (1 - n), n =
+  // nightly x (0.7 + 0.6 x recovery / 99) x (0.9 + 0.2 x recovery staff / 20) x medical centre; recovery staff
+  // = the physios' and S&C coach's Conditioning (60 / 40). A day off takes `dayOff` more, a recovery session
+  // its level's 0.22. Words: Rested < 0.15, Normal < 0.35, Tired < 0.6, Exhausted (practice.json).
+  "fatigue": { "nightly": 0.08, "dayOff": 0.30, "gameLoad": 0.30,
+               "groupLoad": { "RB": 1.2, "DL": 1.1, "LB": 1.0, "OL": 1.0, "TE": 1.0, "FB": 1.0, "WR": 0.9, "CB": 0.9, "S": 0.9, "QB": 0.7, "ST": 0.3 },
+               "staff": { "physio": 0.6, "sc": 0.4 }, "medicalCentre": [0.95, 0.98, 1.0, 1.05, 1.1] },
+  // Season wear (#32 section 3): W 0-1. Games: snap share x his group's `game` x rotation (keep fresh 0.8,
+  // normal 1, grind 1.15) (until the sim reports contact events); contact practice (levels' wear); weight-room
+  // sessions `lifting` x the weight room (the strength facility: x1.2 at level 1 to x0.6 at 5); intercontinental travel
+  // (travel.wear). Hits and contact practice x toughness (1.2 - 0.4 x toughness / 99) x prevention (1.1 - 0.2 x
+  // prevention / 20; head athletic trainer and S&C coach). Clearing: weeklyClear a week x (0.7 + 0.6 x
+  // recovery / 99) x (0.85 + 0.3 x recovery staff / 20) x medical centre; a bye `bye` more; offseasonWeekly a
+  // week from the season's end to camp. Physical growth x `physicalGrowth` by the season's peak wear (from
+  // [wear, multiplier] points, interpolated: x1.0 to Some wear, x0.8 at Heavily worn, x0.6 at Beaten up).
+  // Words: Fresh < 0.2, Some wear < 0.4, Worn < 0.6, Heavily worn < 0.8, Beaten up.
+  "wear": { "game": { "RB": 0.085, "FB": 0.05, "OL": 0.05, "DL": 0.05, "LB": 0.05, "TE": 0.045, "S": 0.04, "WR": 0.03, "CB": 0.03, "QB": 0.03, "ST": 0.004 },
+            "lifting": 0.001,
+            "weeklyClear": 0.012, "bye": 0.05, "offseasonWeekly": 0.04,
+            "physicalGrowth": [[0.4, 1.0], [0.6, 0.8], [0.8, 0.6], [1.0, 0.6]],
+            "words": [ { "word": "Fresh", "below": 0.2 }, { "word": "Some wear", "below": 0.4 }, { "word": "Worn", "below": 0.6 },
+                       { "word": "Heavily worn", "below": 0.8 }, { "word": "Beaten up", "below": 2.0 } ] },
   "rotation": { "keep_fresh": { "wear": 0.8, "backupShare": 0.08 }, "normal": { "wear": 1.0, "backupShare": 0 }, "grind": { "wear": 1.15, "backupShare": -0.05 },
                 "aiFreshAboveWear": 0.45 },
-  // Travel fatigue (P5, simple tiers): the travelling team loses tierPenalty points in the placeholder result
-  // (on top of the home edge), x eastBound when it travels east across `eastHours`+ time zones; a trip in
-  // the intercontinental tier adds `wear` to every travelling starter.
-  "travel": { "tierPenalty": { "local": 0, "regional": 0.1, "national": 0.2, "cross_country": 0.35, "intercontinental": 0.6 },
+  // Injury chance by state (#32): x (1 + fatigue x F) x (1 + wear x W) x (1 + rust x R); the team's injuries x
+  // prevention (1.1 - 0.2 x prevention / 20).
+  "injuryChance": { "fatigue": 0.8, "wear": 0.6, "rust": 0.5 },
+  // Travel (#32 section 5): added to fatigue on the travel day: tierLoad x eastBound (2+ time zones east) x
+  // adaptability (1.2 - 0.4 x adaptability / 99) x operations (1.1 - 0.2 x the director of team operations'
+  // Organisation / 20). Transatlantic: a cross-country day plus a little (0.10), and `wear` for every
+  // traveller. The placeholder result keeps tierPenalty points for the away team until the sim reads energy.
+  "travel": { "tierLoad": { "local": 0, "regional": 0.02, "national": 0.04, "cross_country": 0.07, "intercontinental": 0.10 },
+              "tierPenalty": { "local": 0, "regional": 0.1, "national": 0.2, "cross_country": 0.35, "intercontinental": 0.6 },
               "eastBound": 1.25, "eastHours": 2, "wear": 0.03 },
+  // Reporting to camp out of shape (#32 section 5b): chance = base + span x (1 - (work ethic + professionalism)
+  // / 40) ^ power, + egoAfterContract x (ego + financial ambition) / 40 after a big new contract (`bigContract`+
+  // APY signed since the last camp), + nudges: skipped the offseason work (adherence below `skippedBelow`),
+  // a big new contract, aged 30+, a holdout. `severe` of them are Out of shape (fatigue 0.45, wear 0.30), the
+  // rest A little out of shape (fatigue 0.25, wear 0.15).
+  "outOfShape": { "base": 0.004, "span": 0.15, "power": 3, "egoAfterContract": 0.02, "bigContract": 10000000, "skippedBelow": 0.5,
+                  "nudges": { "skipped": 0.03, "contract": 0.015, "age30": 0.01, "holdout": 0.03 }, "severe": 0.3,
+                  "levels": { "little": { "fatigue": 0.25, "wear": 0.15 }, "out": { "fatigue": 0.45, "wear": 0.30 } } },
   // Seasonal fog bands (#11, P6): what a team sees of its own players' overall. Opening width by years in
   // the league (rookie / 2-4 / 5+), narrower by `teamYear` per season on the team, shrinking per week watched
   // (x the staff's evaluating: Evaluator coaches, film facilities); exact at 5+ years once `exactWeeks` have

@@ -146,12 +146,12 @@ void injuries_after_game(World& w, const std::string& team)
     if (!w.rules.sliders.injuries) return;
     Rng r = w.rng("injury/" + team);
     const GameDay gd = game_day_actives(w, team);
-    const int n = poisson(r, w.policy.injuriesPerTeamPerGame * w.rules.sliders.injuryRate);
-    // MG26: the tired, the worn and those in a re-injury window are hurt more often
+    const int n = poisson(r, w.policy.injuriesPerTeamPerGame * w.rules.sliders.injuryRate * prevention_mult(w, team)); // #32: prevention
+    // MG26 / #32: the tired, the worn, the rusty and those in a re-injury window are hurt more often
     std::vector<double> pw;
     for (const auto& id : gd.actives) {
         const PlayerFile& f = w.files.at(id);
-        pw.push_back(1.0 + f.fatigue + f.wear + (f.playingThrough ? 1.0 : 0.0) + (w.today <= f.reinjuryUntil ? w.healthData.at("reinjury").value("mult", 3.0) - 1.0 : 0.0));
+        pw.push_back(injury_weight(w, f) + (f.playingThrough ? 1.0 : 0.0) + (w.today <= f.reinjuryUntil ? w.healthData.at("reinjury").value("mult", 3.0) - 1.0 : 0.0));
     }
     for (int k = 0; k < n && !gd.actives.empty(); ++k) {
         const std::string& id = gd.actives[static_cast<std::size_t>(r.weighted(pw))];
@@ -357,13 +357,17 @@ void begin_league_year(World& w, int season)
             in.snapShare = l ? std::min(1.0, l->snaps / std::max(1.0, static_cast<double>(w.rules.leagueAndCap.seasonGames))) : (p.status == Status::DraftProspect ? 0.7 : 0.0);
             in.outOfLeague = p.status == Status::FreeAgent;
             in.randomness = w.rules.sliders.developmentRandomness;
-            // MG25: the season's practice, individual training and full-pads contact work
-            if (l) in.practiceQuality = practice_quality(w, p.id);
+            // #22 / #32: the season's practice through one interface (per area, per rating, wear's physical cost)
+            if (l) {
+                const PracticeGrowth pg = practice_growth(w, p);
+                in.practiceArea = pg.area;
+                in.practiceEmphasis = pg.emphasis;
+                in.physicalGrowth = pg.physicalWear;
+            }
             if (!p.teamId.empty()) in.coaching = coaching_input(w, p.teamId, p); // MG26: coordinator, traits, training facilities
             in.environment = std::clamp(0.5 + mood_score(w, p.id) / w.moodData.at("effects").value("environmentScale", 30.0), 0.0, 1.0); // MG27
             if (!f.trainFocus.empty() && !p.teamId.empty()) in.practiceFocus = individual_quality(w, p.teamId, p);
             const DevYear dy = develop_one_year(w.pd, w.dev, p, in, r);
-            apply_contact_growth(w, p);
             refresh(w.pd, p);
             if (!p.teamId.empty()) {
                 auto& parts = w.devParts[p.id];
@@ -384,8 +388,7 @@ void begin_league_year(World& w, int season)
         w.st.players = std::move(keep);
         w.reindex();
         practice_new_league_year(w); // MG25: practice counters were read by development above
-        // MG26: season wear carries in part; reports clear; facilities decline or are kept up
-        for (auto& [id, f] : w.files) f.wear *= w.healthData.at("wear").value("carry", 0.25);
+        // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
         business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
         facilities_new_league_year(w);
@@ -632,8 +635,10 @@ void play_game_day(World& w)
             }
     for (const auto& team : playing) {
         health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt, the Wednesday report
-        practice_week(w, team, wk); // Topic 4 B (MG25): the practice week before the game
+        practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
     }
+    for (const auto& t : w.L.teams)
+        if (!playing.count(t.id)) practice_week(w, t.id, wk); // #22: the bye week
     const auto strength = healthy_strength(w);
     make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
     for (const auto& g : w.season.schedule.games) {
@@ -782,6 +787,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_front_load(W);          // MG24P
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
+                training_camp_start(W);    // #32 5b: who reports out of shape
                 ai_core_extensions(W);
             }
             else if (e->id == "league_year") {
@@ -815,6 +821,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
+                W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
                 ai_season_end(W);
             }
         }
@@ -841,6 +848,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             if (W.today == W.year.start + O.value("startDays", 35) + 7 * weeks) { step = "offseason_programme"; offseason_programme_end(W); }
         }
         facilities_daily(W); // MG26
+        practice_daily(W);   // #22: camp, day by day
+        health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams

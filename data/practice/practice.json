@@ -1,80 +1,268 @@
 {
-  // Practice, rust and training (Topic 4 B #6-#11, P1-P2, T2-T4; MG25). Limits live in the rules
-  // (rules "practice" group); this file is what each day does and how the AI plans.
+  // Practice (Topic 4 B; #22 practice types, approved 2026-11-19; #32 rust, fatigue and wear). Limits live in
+  // the rules ("practice" group); this file is what each session does, the presets and how the AI plans.
+  // Every number is a placeholder to tune.
   //
-  // Day types (P1): per day, per player who takes part (healthy, on the 53 or the practice squad):
-  //   fatigue  change in his fatigue (0-1; negative = recovery)
-  //   injury   practice-injury weight (full pads = 1)
-  //   rust     change in his rust (negative wears it off; only shells and full pads do)
-  //   growth   development units by area (feeds the season's practice quality)
-  //   contact  grows contact skills (tackling, blocking, shedding) - full pads only
-  //   install  game-plan install toward Sunday (opponent prep)
-  "dayTypes": {
-    "day_off":      { "label": "Day off",            "fatigue": -0.3,  "injury": 0,   "rust": 0,     "growth": { "physical": 0,   "technical": 0,   "mental": 0 },   "contact": 0, "install": 0 },
-    "recovery":     { "label": "Recovery / treatment", "fatigue": -0.22, "injury": 0, "rust": 0,     "growth": { "physical": 0,   "technical": 0,   "mental": 0.1 }, "contact": 0, "install": 0.05 },
-    "walkthrough":  { "label": "Walkthrough",        "fatigue": 0.01,  "injury": 0,   "rust": 0,     "growth": { "physical": 0,   "technical": 0.1, "mental": 0.6 }, "contact": 0, "install": 0.5 },
-    "film":         { "label": "Film / meetings",    "fatigue": 0,     "injury": 0,   "rust": 0,     "growth": { "physical": 0,   "technical": 0,   "mental": 0.8 }, "contact": 0, "install": 0.4 },
-    "shells":       { "label": "Shells",             "fatigue": 0.07,  "injury": 0.3, "rust": -0.35, "growth": { "physical": 0.2, "technical": 1.0, "mental": 0.3 }, "contact": 0, "install": 0.6 },
-    "full_pads":    { "label": "Full pads",          "fatigue": 0.14,  "injury": 1.0, "rust": -0.5,  "growth": { "physical": 0.4, "technical": 1.0, "mental": 0.2 }, "contact": 1, "install": 0.7 },
-    "conditioning": { "label": "Conditioning",       "fatigue": 0.05,  "injury": 0.2, "rust": 0,     "growth": { "physical": 0.8, "technical": 0,   "mental": 0 },   "contact": 0, "install": 0 }
+  // A day has three blocks. Blocks 1 and 2 hold sessions; block 3 is always extra work on practice days. Game
+  // days (walkthrough · game · post-game), away Saturdays (walkthrough · travel · travel) and the day off
+  // have fixed shapes. A session is a level, then a focus: every session is half the level's Standard and
+  // half the focus.
+  //
+  // Levels, per player who takes part:
+  //   minutes   field time (the rules cap a day's field time)
+  //   padded    counts against the padded-practice limits
+  //   fatigue   added to his fatigue (#32; negative = recovery)
+  //   injury    practice-injury weight (full pads = 1)
+  //   rust      change in his rust (#32: helmets -0.1, shells -0.35, full pads -0.5; walkthrough none)
+  //   wear      season wear from contact practice (#32), x toughness and prevention
+  //   strength  training strength by area; contact skills train at `contact` instead
+  //   install   game-plan install points toward the next game
+  //   standardHalf  false = the focus list is all the session trains (classroom, strength and conditioning)
+  "levels": {
+    "full_pads":   { "label": "Full pads",   "minutes": 120, "padded": true,  "field": true,  "fatigue": 0.14, "injury": 1.0,  "rust": -0.5,  "wear": 0.006,
+                     "strength": { "physical": 1.0, "technical": 1.0, "mental": 1.0 }, "contact": 1.5, "install": 0.7, "standardHalf": true },
+    "shells":      { "label": "Shells",      "minutes": 110, "padded": false, "field": true,  "fatigue": 0.07, "injury": 0.3,  "rust": -0.35, "wear": 0.002,
+                     "strength": { "physical": 0.25, "technical": 0.6, "mental": 0.4 }, "contact": 0.4, "install": 0.6, "standardHalf": true },
+    "helmets":     { "label": "Helmets",     "minutes": 90,  "padded": false, "field": true,  "fatigue": 0.04, "injury": 0.1,  "rust": -0.1,  "wear": 0,
+                     "strength": { "physical": 0.1, "technical": 0.4, "mental": 0.5 }, "contact": 0.05, "install": 0.5, "standardHalf": true },
+    "walkthrough": { "label": "Walkthrough", "minutes": 0,   "padded": false, "field": true,  "fatigue": 0.01, "injury": 0,    "rust": 0,     "wear": 0,
+                     "strength": { "physical": 0, "technical": 0.1, "mental": 0.65 }, "contact": 0, "install": 0.5, "standardHalf": true },
+    "classroom":   { "label": "Classroom",   "minutes": 0,   "padded": false, "field": false, "fatigue": 0,    "injury": 0,    "rust": 0,     "wear": 0,
+                     "strength": { "physical": 0, "technical": 0, "mental": 0.6 }, "contact": 0, "install": 0.4, "standardHalf": false },
+    "sc":          { "label": "Strength and conditioning", "minutes": 30, "padded": false, "field": false, "fatigue": 0.05, "injury": 0.08, "rust": 0, "wear": 0,
+                     "strength": { "physical": 1.0, "technical": 0.5, "mental": 0 }, "contact": 0.5, "install": 0, "standardHalf": false, "lifting": true },
+    "recovery":    { "label": "Recovery",    "minutes": 0,   "padded": false, "field": false, "fatigue": -0.22, "injury": 0,   "rust": 0,     "wear": -0.004,
+                     "strength": { "physical": 0, "technical": 0, "mental": 0 }, "contact": 0, "install": 0, "standardHalf": false }
   },
-  // Intensity (P1b): multipliers on fatigue, injury, growth and install.
-  "intensity": {
-    "light":  { "fatigue": 0.6, "injury": 0.5, "growth": 0.7, "install": 0.8 },
-    "normal": { "fatigue": 1.0, "injury": 1.0, "growth": 1.0, "install": 1.0 },
-    "high":   { "fatigue": 1.4, "injury": 1.6, "growth": 1.25, "install": 1.15 }
+  // Intensity (optional third setting, default normal): scales training, fatigue and injury alike.
+  "intensity": { "light": 0.75, "normal": 1.0, "high": 1.25 },
+  // The focus half: a rating on the focus list trains at strength x (0.5 + 0.5 x focusWeight); one off it at
+  // strength x 0.5. Standard trains everything at the level's strength.
+  "focusWeight": 2.0,
+  // Ratings that train at the level's `contact` strength (full pads x1.5; #22 section 2).
+  "contactSkills": ["tackling", "hit_power", "block_shedding", "pursuit", "anchor", "double_teams", "power_rush",
+                    "pass_block_power", "pass_block_technique", "pass_block_footwork", "run_block_power", "run_block_technique", "run_block_footwork",
+                    "lead_block", "blocking_in_space", "break_tackle", "trucking", "stiff_arm", "ball_security", "catch_in_traffic",
+                    "press", "route_squeeze", "hand_fighting"],
+  // Never trained (progression.md section 9).
+  "neverTrained": ["leadership", "hustle"],
+  // Ratings his role doesn't use train at this share (a guard learns little in 7-on-7).
+  "unusedShare": 0.3,
+  // Focuses (#22 section 3): what offence and defence train, the levels they're allowed at (P full pads, S
+  // shells, H helmets, W walkthrough, C classroom, X strength and conditioning, R recovery), team-style (the
+  // rep plan applies) and install. Specialists (K, P, LS) train the offence and defence lists together.
+  // "Leg drive" is the trucking rating.
+  "focuses": {
+    "standard":       { "label": "Standard", "levels": "PSHW", "team": true, "off": [], "def": [] },
+    "red_zone":       { "label": "Red zone", "levels": "PSHW", "team": true,
+                        "off": ["short_accuracy", "catch_in_traffic", "short_routes", "ball_tracking", "spectacular_catch", "vision", "trucking", "run_block_power"],
+                        "def": ["route_squeeze", "man_coverage", "press", "block_shedding", "anchor", "tackling"] },
+    "two_minute":     { "label": "Two-minute", "levels": "PSHW", "team": true,
+                        "off": ["medium_accuracy", "arm_strength", "throw_on_run", "release_speed", "progressions", "pre_snap", "medium_routes", "finding_space", "catching", "pass_block_footwork"],
+                        "def": ["speed_rush", "power_rush", "technique_rush", "get_off", "man_coverage", "zone_coverage", "pass_breakups", "coverage_footwork"] },
+    "four_minute":    { "label": "Four-minute", "levels": "PSHW", "team": true,
+                        "off": ["ball_security", "vision", "break_tackle", "trucking", "run_block_power", "run_block_technique"],
+                        "def": ["block_shedding", "anchor", "double_teams", "pursuit", "hit_power"] },
+    "situational":    { "label": "Situational", "levels": "PSHW", "team": true,
+                        "off": ["progressions", "throw_under_pressure", "anticipation", "short_accuracy", "short_routes", "hand_fighting", "pass_block_technique"],
+                        "def": ["technique_rush", "get_off", "zone_coverage", "route_squeeze", "pre_snap", "play_recognition"] },
+    "goal_line":      { "label": "Goal line / short yardage", "levels": "PS", "team": true,
+                        "off": ["trucking", "break_tackle", "ball_security", "balance", "play_fake", "run_block_power", "lead_block", "strength"],
+                        "def": ["anchor", "double_teams", "block_shedding", "tackling", "hit_power", "strength"] },
+    "inside_run":     { "label": "Inside run", "levels": "PS", "team": true,
+                        "off": ["vision", "ball_security", "break_tackle", "trucking", "stiff_arm", "spin", "run_block_power", "run_block_technique", "lead_block"],
+                        "def": ["block_shedding", "anchor", "double_teams", "tackling", "scheme_discipline", "play_recognition"] },
+    "perimeter_run":  { "label": "Perimeter run", "levels": "PSH", "team": true,
+                        "off": ["vision", "jump_cut", "dead_leg", "stop_and_go", "acceleration", "run_block_footwork", "blocking_in_space", "lead_block"],
+                        "def": ["pursuit", "tackling", "block_shedding", "change_of_direction", "scheme_discipline"] },
+    "seven_on_seven": { "label": "7-on-7", "levels": "PSH", "team": true,
+                        "off": ["short_accuracy", "medium_accuracy", "anticipation", "progressions", "short_routes", "medium_routes", "catching", "finding_space"],
+                        "def": ["zone_coverage", "man_coverage", "coverage_footwork", "pass_breakups", "interceptions", "play_recognition"] },
+    "vertical":       { "label": "Vertical offence", "levels": "PSH", "team": true,
+                        "off": ["arm_strength", "deep_accuracy", "medium_accuracy", "pocket_presence", "deep_routes", "release", "ball_tracking", "spectacular_catch", "pass_block_footwork"],
+                        "def": ["press", "flip_hips", "man_coverage", "interceptions", "pass_breakups", "speed_rush"] },
+    "quick_game":     { "label": "Quick game and RPO", "levels": "PSH", "team": true,
+                        "off": ["short_accuracy", "release_speed", "anticipation", "play_fake", "short_routes", "finding_space", "catching", "run_block_footwork"],
+                        "def": ["zone_coverage", "route_squeeze", "play_recognition", "scheme_discipline", "pursuit"] },
+    "pass_protection":{ "label": "Pass protection", "levels": "PS", "team": false,
+                        "off": ["pass_block_power", "pass_block_technique", "pass_block_footwork", "pocket_presence", "break_sack"],
+                        "def": ["speed_rush", "power_rush", "technique_rush", "get_off", "double_teams"] },
+    "blitz":          { "label": "Blitz period", "levels": "PSHW", "team": true,
+                        "off": ["pass_block_technique", "throw_under_pressure", "break_sack", "release_speed", "short_routes", "pre_snap", "progressions"],
+                        "def": ["get_off", "speed_rush", "man_coverage", "press", "pre_snap", "scheme_discipline"] },
+    "one_on_ones":    { "label": "One-on-ones", "levels": "PS", "team": false,
+                        "off": ["pass_block_power", "pass_block_technique", "pass_block_footwork", "release", "hand_fighting", "short_routes", "medium_routes"],
+                        "def": ["power_rush", "technique_rush", "speed_rush", "press", "man_coverage", "flip_hips", "coverage_footwork"] },
+    "play_action":    { "label": "Play action and boots", "levels": "PSHW", "team": true,
+                        "off": ["play_fake", "throw_on_run", "arm_strength", "deep_accuracy", "medium_routes", "deep_routes", "run_block_technique"],
+                        "def": ["scheme_discipline", "play_recognition", "zone_coverage", "pursuit", "coverage_footwork"] },
+    "ball_security":  { "label": "Ball security and takeaways", "levels": "PSH", "team": false,
+                        "off": ["ball_security", "catch_in_traffic", "catching", "break_tackle"],
+                        "def": ["tackling", "hit_power", "interceptions", "pass_breakups"] },
+    "space_game":     { "label": "Space game", "levels": "PSH", "team": false,
+                        "off": ["blocking_in_space", "finding_space", "vision", "jump_cut", "dead_leg", "hurdle", "stop_and_go", "catching"],
+                        "def": ["pursuit", "tackling", "change_of_direction", "acceleration", "agility"] },
+    "contact":        { "label": "Contact fundamentals", "levels": "PS", "team": false,
+                        "off": ["break_tackle", "trucking", "stiff_arm", "spin", "balance", "run_block_power", "pass_block_power"],
+                        "def": ["tackling", "hit_power", "block_shedding", "anchor", "toughness"] },
+    "pre_snap":       { "label": "Pre-snap", "levels": "PSHW", "team": false,
+                        "off": ["pre_snap", "scheme_discipline", "anticipation", "progressions"],
+                        "def": ["pre_snap", "scheme_discipline", "play_recognition", "anticipation"] },
+    "special_teams":  { "label": "Special teams", "levels": "PSHW", "team": false, "specialists": true,
+                        "off": ["kick_power", "kick_accuracy", "punt_power", "punt_accuracy", "long_snap", "returns", "blocking_in_space"],
+                        "def": ["tackling", "pursuit"] },
+    "install":        { "label": "Install", "levels": "HWC", "team": false, "install": 1.5,
+                        "off": ["scheme_discipline", "pre_snap"], "def": ["scheme_discipline", "pre_snap"] },
+    // Scrimmage (camp): every rating at full value, physical included; joint practice (joint weeks, #19): as a
+    // scrimmage against another team, growth and injury x1.1.
+    "scrimmage":      { "label": "Scrimmage", "levels": "P", "team": true, "all": true, "rust": -0.6, "wear": 0.008, "injury": 1.2 },
+    "joint":          { "label": "Joint practice", "levels": "P", "team": true, "all": true, "rust": -0.5, "wear": 0.008, "growth": 1.1, "injury": 1.32 },
+    // Non-field levels' focuses.
+    "own_film":       { "label": "Own film", "levels": "C", "team": false, "off": ["anticipation", "play_recognition", "scheme_discipline"], "def": ["anticipation", "play_recognition", "scheme_discipline"] },
+    "opponent_film":  { "label": "Opponent film", "levels": "C", "team": false, "install": 1.3, "off": ["play_recognition", "pre_snap", "anticipation"], "def": ["play_recognition", "pre_snap", "anticipation"] },
+    "weight_room":    { "label": "Weight room", "levels": "X", "team": false,
+                        "off": ["strength", "toughness", "arm_strength", "kick_power", "punt_power", "hit_power", "trucking"],
+                        "def": ["strength", "toughness", "arm_strength", "kick_power", "punt_power", "hit_power", "trucking"] },
+    "conditioning":   { "label": "Conditioning", "levels": "X", "team": false, "off": ["stamina", "recovery", "toughness"], "def": ["stamina", "recovery", "toughness"] },
+    "speed_agility":  { "label": "Speed and agility", "levels": "X", "team": false,
+                        "off": ["speed", "acceleration", "agility", "change_of_direction", "balance", "jumping_reach"],
+                        "def": ["speed", "acceleration", "agility", "change_of_direction", "balance", "jumping_reach"] },
+    "treatment":      { "label": "Treatment", "levels": "R", "team": false, "off": [], "def": [] }
   },
-  // Focus (P1b): opponent prep raises install; development raises growth; situational sharpens install for
-  // the game's big moments; a position group focus doubles that group's growth that day.
-  "focus": {
-    "opponent_prep": { "growth": 0.8, "install": 1.2 },
-    "development":   { "growth": 1.25, "install": 0.6 },
-    "situational":   { "growth": 0.9, "install": 1.1 },
-    "group":         { "growth": 1.0, "install": 0.9, "groupGrowth": 2.0 }
-  },
-  // The typical week (P1b): Mon recovery, Tue off, Wed full pads, Thu shells, Fri walkthrough, Sat walkthrough
-  // and travel; a recovery week for a tired team; the AI drops full pads once the season cap or the
-  // first-half share would be broken, and takes a recovery week when the team's mean fatigue is above
-  // `tiredTeam`.
-  "weeks": {
-    "typical":  [["recovery", "normal", "development"], ["day_off", "normal", ""], ["full_pads", "normal", "opponent_prep"],
-                 ["shells", "normal", "opponent_prep"], ["walkthrough", "light", "opponent_prep"], ["walkthrough", "light", "situational"]],
-    "noPads":   [["recovery", "normal", "development"], ["day_off", "normal", ""], ["shells", "normal", "opponent_prep"],
-                 ["shells", "normal", "opponent_prep"], ["walkthrough", "light", "opponent_prep"], ["walkthrough", "light", "situational"]],
-    "recovery": [["recovery", "light", "development"], ["day_off", "normal", ""], ["walkthrough", "light", "opponent_prep"],
-                 ["film", "normal", "opponent_prep"], ["walkthrough", "light", "opponent_prep"], ["walkthrough", "light", "situational"]],
-    "tiredTeam": 0.42
-  },
-  // Weekly fatigue: what's left of last week's (x carryOver) + practice + a game (gameFatigue x snap share).
-  "fatigue": { "carryOver": 0.55, "gameFatigue": 0.25 },
-  // Practice injuries (placeholder until MG26 / the sim): expected injuries per team per practice day at
-  // injury weight 1, normal intensity.
-  "practiceInjuriesPerDay": 0.12,
-  // Install: the week's install points (sum of day install x intensity x focus) against `reference`; the
-  // placeholder result gains edgePerPoint x (install / reference - 1) strength points (MG24 game plan).
-  "install": { "reference": 2.6, "edgePerPoint": 1.0, "maxEdge": 0.6 },
-  // Rust (T2): a level 0-1. +perWeekIdle a week a healthy player neither played nor practised in shells /
-  // full pads; +perWeekInjured while hurt; game snaps wear it off (gameClear x snap share) and so do pads days
-  // (their rust value). Effect: technical ratings -techDip x level, mental -mentalDip x level (ratings only;
-  // the sim reads them; the placeholder result reads the starters' mean).
-  "rust": { "perWeekIdle": 0.22, "perWeekInjured": 0.3, "gameClear": 0.7, "techDip": 4.0, "mentalDip": 3.0 },
-  // The season's practice quality for development: the player's growth units / reference, clamped.
-  "development": { "reference": 34.0, "min": 0.6, "max": 1.4 },
-  // Contact skills grow only in full pads (P1): at development, players aged <= maxAge gain perUnit x their
-  // full-pads days (at most `max` points) on these ratings.
-  "contactGrowth": { "ratings": ["tackling", "block_shedding", "hit_power", "run_block_power", "run_block_technique", "pass_block_power", "lead_block"],
-                     "perUnit": 0.05, "max": 0.8, "maxAge": 29 },
+  // Level letters for the focus `levels` strings.
+  "levelLetters": { "P": "full_pads", "S": "shells", "H": "helmets", "W": "walkthrough", "C": "classroom", "X": "sc", "R": "recovery" },
 
-  // Individual training (#7): each team trains up to `maxPerTeam` players individually (AI: young players with
-  // room; retraining when another role in his group would grade `retrainGain`+ better at full proficiency).
-  // Quality = positionCoach x his position coach's coaching ratings / 20 + coordinator x his coordinator's
-  // side rating / 20. Focus feeds development's practiceFocus; retraining adds retrainPerWeek x quality x
-  // (0.5 + learning / 100) proficiency points a week at the new role.
-  "individual": { "maxPerTeam": 8, "maxAge": 25, "minHeadroom": 4, "retrainGain": 2, "retrainPerWeek": 3.0, "positionCoach": 0.6, "coordinator": 0.4 },
+  // Rep plans (#22 section 4): practice value for first / second / scout team in team-style sessions (half
+  // drills, everyone full; half team snaps relative to game-prep starters).
+  "repPlans": {
+    "game_prep":   { "label": "Game prep",   "snaps": [70, 20, 10], "value": [1.00, 0.64, 0.57] },
+    "balanced":    { "label": "Balanced",    "snaps": [55, 30, 15], "value": [0.89, 0.71, 0.61] },
+    "development": { "label": "Development", "snaps": [40, 35, 25], "value": [0.79, 0.75, 0.68] },
+    "competition": { "label": "Competition", "snaps": [35, 35, 30], "value": [0.75, 0.75, 0.71] }
+  },
+  // Rep tags move a player within his group's share (the group's total stays the same); rest = DNP-Rest.
+  "repTags": { "more": 1.3, "normal": 1.0, "fewer": 0.7 },
+  // Scout-look snaps: the scout team's contact and physical ratings train at the second team's value x the
+  // scout-team duty holder (the quality control coach for now: x0.8-1.1 by game preparation); the same
+  // holder makes the look more realistic for the starters (install x0.9-1.1).
+  "scoutLook": { "min": 0.8, "max": 1.1, "installMin": 0.9, "installMax": 1.1 },
 
-  // Offseason programme (P2, T4): phases from `startDays` after the league year: 1 strength and conditioning
-  // only, 2 individual drills (no offence vs defence), 3 OTAs (no live contact) and minicamps. The AI picks a
-  // focus per player; adherence = base + per-point trait weights (work ethic, professionalism,
+  // Fatigue sets what a session is worth (#22 section 5, #32 words): his state at the session's start scales
+  // its training value, and his load (fatigue cost and injury risk) the same way.
+  "fatigueStates": [ { "word": "Rested", "below": 0.15, "value": 1.0 }, { "word": "Normal", "below": 0.35, "value": 0.9 },
+                     { "word": "Tired", "below": 0.6, "value": 0.6 }, { "word": "Exhausted", "below": 2.0, "value": 0.25 } ],
+
+  // Participation (#22 section 7): Limited = half of field training, no contact (full pads count as shells for
+  // him), team reps go to the next man; DNP = classroom and half the walkthroughs. AI policy ("yes"): the head
+  // athletic trainer rests veterans aged `restAge`+ on padded days: Limited at wear `limitedWear`+, DNP-Rest at
+  // `restWear`+. Players playing through an injury are Limited; held-in and suspended players DNP.
+  "participation": { "limited": 0.5, "dnpWalkthrough": 0.5, "restAge": 30, "limitedWear": 0.45, "restWear": 0.6 },
+
+  // Block 3 extra work (#22 section 6): a player with an individual focus stays after practice on a share of
+  // days from his personality (work ethic, professionalism, competitiveness; 1-20): `benefit[0]` for the
+  // worst to `benefit[1]` for the best, x `unhappy` while unhappy (mood below `unhappyBelow`). Each stay adds
+  // `units` x his coach's quality on his focus ratings (x his fatigue value) and a little injury weight. 20 %
+  // of his practice growth also moves to the focus (`shift`; no extra growth from the shift).
+  "extraWork": { "benefit": [0.2, 0.95], "unhappy": 0.8, "unhappyBelow": -10, "units": 0.35, "injury": 0.01, "shift": 0.2 },
+
+  // Practice injuries: expected injuries per team per session at injury weight 1, normal intensity (x the
+  // practice runner: 1.1 - 0.2 x quality); camp sessions x `campMult` (90 players, acclimation).
+  "practiceInjuriesPerSession": 0.12, "campInjuryMult": 0.45,
+
+  // Who plans and runs it (#22 section 10): the offensive and defensive coordinators run practice for now
+  // (the practice duty holders come with 04 A4): their game preparation is the runner's quality, one third
+  // of the coaching input to every player's weekly practice grade; install x (0.9 + 0.2 x quality).
+  //
+  // The weekly practice grade (progression.md 5d, #32 section 7), 0-100: base + coaching x (input - 0.5)
+  // (input = position coach, coordinator, practice runner, a third each, 0-1) + personality x (mean of work
+  // ethic, professionalism, coachability - 10.5) + mood x his mood / 30 (capped at +-moodCap), minus the
+  // health penalties: fatigue 20 x (F - 0.25) above 0.25, wear 12 x (W - 0.3) / 0.7 above 0.3, rust 5 x R,
+  // 5 for a week practised Limited through an injury, capped at `healthCap`. A DNP week has no grade. The
+  // grade factor (5f) is read from `factor` (interpolated).
+  "grade": { "base": 58, "coaching": 30, "personality": 1.2, "mood": 6, "moodCap": 6,
+             "fatigue": [0.25, 20], "wear": [0.3, 12, 0.7], "rust": 5, "limitedHurt": 5, "healthCap": 25,
+             "factor": [[30, 0.25], [40, 0.45], [50, 0.7], [60, 1.0], [70, 1.15], [85, 1.3]] },
+
+  // The yearly development step reads practice through one interface (practice_growth): per area, the
+  // season's training units per used rating against `reference` (clamped to [min, max]) x the season's mean
+  // grade factor; per rating, its share of the area's units (blended `emphasisBlend` toward even, clamped to
+  // `emphasisRange`). The weekly step (progression.md) will read the same units week by week.
+  "development": { "reference": { "physical": 24.0, "technical": 39.0, "mental": 68.0 }, "min": 0.5, "max": 1.4,
+                   "emphasisBlend": 0.5, "emphasisRange": [0.5, 1.6] },
+
+  // Presets (#22 section 9): 7 days (Monday to the game day) x 3 blocks, "level:focus" ("off", "extra",
+  // "game", "post_game"; "travel" is put in on an away Saturday). Each preset names its rep plan.
+  "presets": {
+    "standard": { "label": "Standard week", "repPlan": "game_prep", "days": [
+      ["sc:weight_room", "classroom:own_film", "extra"], ["off", "off", "off"],
+      ["classroom:install", "full_pads:standard", "extra"], ["classroom:opponent_film", "shells:red_zone", "extra"],
+      ["walkthrough:situational", "helmets:two_minute", "extra"], ["walkthrough:standard", "classroom:opponent_film", "extra"],
+      ["walkthrough:standard", "game", "post_game"] ] },
+    "no_pads": { "label": "No pads", "repPlan": "game_prep", "days": [
+      ["sc:weight_room", "classroom:own_film", "extra"], ["off", "off", "off"],
+      ["classroom:install", "shells:standard", "extra"], ["classroom:opponent_film", "shells:red_zone", "extra"],
+      ["walkthrough:situational", "helmets:two_minute", "extra"], ["walkthrough:standard", "classroom:opponent_film", "extra"],
+      ["walkthrough:standard", "game", "post_game"] ] },
+    "recovery": { "label": "Recovery", "repPlan": "game_prep", "days": [
+      ["recovery:treatment", "classroom:own_film", "extra"], ["off", "off", "off"],
+      ["classroom:install", "walkthrough:standard", "extra"], ["classroom:opponent_film", "helmets:red_zone", "extra"],
+      ["walkthrough:situational", "recovery:treatment", "extra"], ["walkthrough:standard", "classroom:opponent_film", "extra"],
+      ["walkthrough:standard", "game", "post_game"] ] },
+    "development": { "label": "Development", "repPlan": "development", "days": [
+      ["sc:weight_room", "classroom:own_film", "extra"], ["off", "off", "off"],
+      ["classroom:install", "full_pads:standard", "extra"], ["classroom:opponent_film", "shells:seven_on_seven", "extra"],
+      ["walkthrough:situational", "helmets:perimeter_run", "extra"], ["walkthrough:standard", "classroom:opponent_film", "extra"],
+      ["walkthrough:standard", "game", "post_game"] ] },
+    "bye": { "label": "Bye", "repPlan": "development", "days": [
+      ["recovery:treatment", "classroom:own_film", "extra"], ["sc:conditioning", "helmets:standard", "extra"],
+      ["classroom:own_film", "shells:standard", "extra"], ["off", "off", "off"], ["off", "off", "off"], ["off", "off", "off"], ["off", "off", "off"] ] },
+    // Camp (one padded block a day; Competition rep plan), run day by day from camp to the cut-down. The
+    // first `campAcclimationDays` (rules) have helmets in place of pads.
+    "camp_balanced": { "label": "Camp: balanced", "repPlan": "competition", "days": [
+      ["classroom:install", "full_pads:standard", "extra"], ["walkthrough:install", "full_pads:one_on_ones", "extra"],
+      ["classroom:own_film", "shells:seven_on_seven", "extra"], ["classroom:install", "full_pads:inside_run", "extra"],
+      ["walkthrough:situational", "full_pads:scrimmage", "extra"], ["recovery:treatment", "classroom:own_film", "extra"], ["off", "off", "off"] ] },
+    "camp_development": { "label": "Camp: development", "repPlan": "competition", "days": [
+      ["classroom:install", "full_pads:standard", "extra"], ["walkthrough:install", "full_pads:one_on_ones", "extra"],
+      ["classroom:own_film", "full_pads:seven_on_seven", "extra"], ["classroom:install", "full_pads:inside_run", "extra"],
+      ["walkthrough:situational", "full_pads:scrimmage", "extra"], ["sc:speed_agility", "shells:two_minute", "extra"], ["off", "off", "off"] ] },
+    "camp_safe": { "label": "Camp: safe", "repPlan": "competition", "days": [
+      ["classroom:install", "shells:standard", "extra"], ["walkthrough:install", "full_pads:one_on_ones", "extra"],
+      ["classroom:own_film", "helmets:seven_on_seven", "extra"], ["classroom:install", "shells:inside_run", "extra"],
+      ["walkthrough:situational", "full_pads:scrimmage", "extra"], ["recovery:treatment", "classroom:own_film", "extra"], ["off", "off", "off"] ] }
+  },
+  // How the AI (and delegation) plans a week: a bye week on a bye; a recovery week when the roster's mean
+  // fatigue is above `tiredTeam`; the development preset once out of contention (from `outOfContentionWeek`,
+  // win share below `outOfContentionShare`); otherwise standard when a padded practice is due, else no pads.
+  // Padded practices are spread evenly over the weeks left (never spending the late ones early); the AI never
+  // takes a double-pads week.
+  "ai": { "tiredTeam": 0.42, "outOfContentionWeek": 12, "outOfContentionShare": 0.3 },
+
+  // Rust (#32 section 4): +perWeekIdle a week with no game snaps and no contact practice (shells or full
+  // pads); +perWeekInjured while hurt; +offseasonWeekly a week from the season's end to camp. Game snaps clear
+  // gameClear x snap share; field sessions clear their level's rust (scrimmage -0.6, joint -0.5); specialists
+  // (K, P, LS) clear `specialistField` in any field session, `specialistFocus` in a special-teams one; Limited
+  // halves clearing. Effect: technical -techDip x R, mental -mentalDip x R (ratings only).
+  "rust": { "perWeekIdle": 0.22, "perWeekInjured": 0.3, "offseasonWeekly": 0.22, "gameClear": 0.7, "specialistField": 0.2, "specialistFocus": 0.35,
+            "techDip": 4.0, "mentalDip": 3.0,
+            "words": [ { "word": "Sharp", "below": 0.1 }, { "word": "A little rusty", "below": 0.35 }, { "word": "Rusty", "below": 0.65 }, { "word": "Very rusty", "below": 2.0 } ] },
+
+  // Install: the week's install points (sum of session install x intensity x focus install x film facility x
+  // the practice runner x the scout look) against `reference`; the placeholder result gains edgePerPoint x
+  // (install / reference - 1) strength points (MG24 game plan).
+  "install": { "reference": 4.9, "edgePerPoint": 1.0, "maxEdge": 0.6 },
+
+  // Individual training (#22 section 6): every young player with room gets a focus (no team cap); retraining
+  // when another role in his group would grade `retrainGain`+ better at full proficiency. Quality =
+  // positionCoach x his position coach's coaching ratings / 20 + coordinator x his coordinator's side rating /
+  // 20, x capacity / load when his position coach has more than `coachCapacity` players assigned. Retraining
+  // adds retrainPerWeek x quality x (0.5 + learning / 100) proficiency points a week at the new role (from
+  // field sessions, x participation).
+  "individual": { "maxAge": 25, "minHeadroom": 4, "retrainGain": 2, "retrainPerWeek": 3.0, "positionCoach": 0.6, "coordinator": 0.4, "coachCapacity": 14 },
+
+  // Offseason programme (P2, T4; #22 section 9): phases from `startDays` after the league year: 1 strength and
+  // conditioning only, 2 individual drills (no offence vs defence), 3 OTAs (no live contact) and minicamps. The
+  // AI picks a focus per player; adherence = base + per-point trait weights (work ethic, professionalism,
   // coachability); veterans (`vetAccrued`+) skip voluntary phases 1-2 when professionalism < `skipBelow`
   // (adherence x skipFactor). Quality: the S&C coach for strength / speed / bulk, the position coach for
   // technique / film. Effect when phase 3 ends: the focus area's ratings + gainMax x adherence x quality x
@@ -86,10 +274,6 @@
     "vetAccrued": 4, "skipBelow": 9, "skipFactor": 0.6,
     "gainMax": 0.6, "youngAge": 26, "olderFactor": 0.4
   },
-  // Training camp (#8): the head coach's programme from camp to the cut-down: growth for players 25 and under
-  // (technical / mental points x camp days / 30) against camp injuries (per team per camp day).
-  "camp": {
-    "programmes": { "development": { "growth": 1.2, "injury": 1.3 }, "balanced": { "growth": 0.8, "injury": 1.0 }, "safe": { "growth": 0.4, "injury": 0.6 } },
-    "default": "balanced", "injuriesPerDay": 0.08
-  }
+  // Training camp (#8, #22): the head coach's programme picks the camp preset.
+  "camp": { "programmes": { "development": "camp_development", "balanced": "camp_balanced", "safe": "camp_safe" }, "default": "balanced" }
 }

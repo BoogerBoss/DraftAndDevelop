@@ -44,16 +44,29 @@ struct SeasonLine {
 };
 
 // Franchise-side facts about a player (the model itself stays in Player).
-// MG25: one practice day (Topic 4 P1).
+// #22: one block of a practice day: a level and a focus ("off", "extra", "game", "post_game" and "travel" are
+// fixed blocks with no focus).
+struct PracticeSession {
+    std::string level, focus, intensity = "normal";
+};
+// A day has three blocks; block 3 is extra work on practice days.
 struct PracticeDay {
-    std::string type, intensity, focus; // focus: opponent_prep | development | situational | group:<G> | ""
+    std::array<PracticeSession, 3> blocks;
+};
+// A week of practice: 7 days, Monday to the game day (#22 section 9).
+struct PracticeWeek {
+    std::string preset, repPlan;
+    std::vector<PracticeDay> days;
 };
 struct PracticeWeekLog {
     int season = 0, week = 0;
-    std::string kind;               // typical | noPads | recovery | custom
+    std::string kind;               // the preset (standard | no_pads | recovery | development | bye | camp_*)
+    std::string repPlan;
     std::vector<PracticeDay> days;
-    double install = 0, meanFatigue = 0, meanRust = 0;
-    int injuries = 0, fullPads = 0;
+    double install = 0, meanFatigue = 0, meanRust = 0, meanWear = 0, meanGrade = 0;
+    int injuries = 0, fullPads = 0, maxFieldMinutes = 0;
+    int full = 0, limited = 0, dnp = 0, rested = 0; // participation (player-days on practice days)
+    int extraDays = 0, extraStayed = 0;            // block 3: player-days with a focus, and those who stayed
 };
 
 // MG27: one dated mood reason (Topic 5 S3): a true size that fades to nothing over fadeDays.
@@ -169,6 +182,7 @@ struct WeekRecap {
 struct InjuryReportLine {
     std::string playerId, bodyPart;
     std::string truth, reported; // Out | Doubtful | Questionable | "" (not listed)
+    std::array<std::string, 3> practice{}; // #22: Wed / Thu / Fri participation (Full | Limited | DNP)
 };
 struct InjuryReportWeek {
     int season = 0, week = 0;
@@ -213,10 +227,20 @@ struct PlayerFile {
     Money lastApy = 0;                 // MG24M: APY of his previous contract (veteran ask anchoring)
     // MG25 practice and training
     double rust = 0, fatigue = 0;      // 0-1 levels
-    double practiceUnits = 0;          // this season's practice growth units (development)
-    double contactUnits = 0;           // full-pads days this season (contact skills)
-    bool paddedThisWeek = false;
-    std::string trainFocus;            // individual training: an area (physical / technical / mental) or ""
+    double practiceUnits = 0;          // this season's practice training units, all ratings (display)
+    bool contactThisWeek = false;      // practised in shells or full pads this week (rust)
+    std::vector<double> practiceRatingUnits; // #22: this season's training units per rating (development reads them)
+    double gradeFactorSum = 0;         // #22 / progression 5d: the season's weekly practice grades (factor sum, count)
+    int gradeWeeks = 0;
+    double lastGrade = -1;             // last week's practice grade (-1 = DNP / none)
+    int partFull = 0, partLimited = 0, partDnp = 0; // practice days this season by participation
+    std::array<std::string, 3> lastParticipation{}; // Wed / Thu / Fri of the latest week (Full | Limited | DNP)
+    int extraDays = 0, extraStayed = 0; // block 3 extra work this season
+    double retrainProgress = 0;        // fractional proficiency points toward the retraining role
+    double seasonPeakWear = 0;         // #32: the season's highest wear (physical growth reads it)
+    double careerLoad = 0;             // #32 section 8 hook: the sum of each season's peak wear
+    std::string outOfShape;            // #32 5b: "" | little | out (this camp)
+    std::string trainFocus;            // individual training: a rating group (blocking, coverage, physical, ...) or ""
     std::string retrainRole;           // position retraining toward this role, or ""
     std::string offseasonFocus;        // the offseason programme's focus this year
     // MG26 health
@@ -279,8 +303,13 @@ struct TeamFile {
     std::vector<GamePlan> plans;                 // every game's plan, oldest first (tendencies, P7)
     bool selling = false;                        // MG24M: a deadline seller this week
     // MG25 practice
-    int fullPadsUsed = 0, fullPadsFirstHalf = 0; // this season, against the rules' limits
+    int fullPadsUsed = 0, fullPadsEarly = 0;     // this season, against the rules' limits (early = weeks 1-earlyWeeks)
+    int doubleWeeksUsed = 0;                     // weeks with two padded practices
+    double padCredit = 0;                        // the AI's even spread of padded practices
     std::string campProgramme = "balanced";
+    std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
+    std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
+    int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
     std::vector<PracticeWeekLog> practiceLog;   // this season's weeks
     // MG26
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports
@@ -366,6 +395,7 @@ public:
     std::map<int, Json> tierHistory; // MG24M: draft year -> tier -> {truth, public, teams{}} as seen on draft day
     // long-run health (MG23): one snapshot per season at week 1, every retirement, daily invariant results
     Json seasonSnapshots = Json::array();
+    Json lastPracticeSummary;          // #22 / #32: the last finished season's practice and health summary (soak)
     std::vector<RetirementRecord> retirements;
     int lastSnapshotDay = -1;
     long long invariantDays = 0, invariantViolations = 0;

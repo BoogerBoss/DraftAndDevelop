@@ -343,11 +343,20 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         GroupReader g(j, "practice", p);
         auto& pr = r.practice;
         pr.seasonFullPads = g.i("seasonFullPads", 0, 40);
-        pr.firstHalfFullPads = g.i("firstHalfFullPads", 0, 40);
+        pr.earlyWeeks = g.i("earlyWeeks", 0, 30);
+        pr.earlyWeeksFullPads = g.i("earlyWeeksFullPads", 0, 40);
+        pr.fullPadsPerWeek = g.i("fullPadsPerWeek", 0, 7);
+        pr.fullPadsPerDay = g.i("fullPadsPerDay", 0, 2);
+        pr.doubleFullPadsWeeks = g.i("doubleFullPadsWeeks", 0, 20);
+        pr.fieldMinutesPerDay = g.i("fieldMinutesPerDay", 0, 600);
+        pr.extraWorkMinutes = g.i("extraWorkMinutes", 0, 240);
         pr.campPaddedPerDay = g.i("campPaddedPerDay", 0, 3);
+        pr.campAcclimationDays = g.i("campAcclimationDays", 0, 30);
+        pr.byeDaysOff = g.i("byeDaysOff", 0, 7);
         pr.voluntaryContact = g.b("voluntaryContact");
         pr.offseasonProgramWeeks = g.i("offseasonProgramWeeks", 0, 20);
-        if (pr.firstHalfFullPads > pr.seasonFullPads) p.add("practice.firstHalfFullPads is larger than seasonFullPads");
+        if (pr.campPaddedPerDay > pr.fullPadsPerDay) p.add("practice.campPaddedPerDay is larger than fullPadsPerDay");
+        if (pr.earlyWeeksFullPads > pr.seasonFullPads) p.add("practice.earlyWeeksFullPads is larger than seasonFullPads");
     }
     {
         GroupReader g(j, "waivers", p);

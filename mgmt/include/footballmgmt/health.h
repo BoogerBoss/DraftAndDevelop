@@ -20,8 +20,20 @@ namespace fmgmt {
 void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& bodyPart = "");
 // Weekly: treatment, ranges narrowing, re-injury windows, playing-hurt decisions, the Wednesday report.
 void health_week(World& w, const std::string& team, int week);
-// After a game: wear from snaps (x rotation), aggravation for those who played hurt.
+// After a game: wear from snaps (x his group, rotation, toughness and prevention), aggravation for those who
+// played hurt.
 void health_after_game(World& w, const std::string& team, const std::map<std::string, double>& snapShares);
+// #32: a player's injury-chance weight from his state: (1 + 0.8 F) x (1 + 0.6 W) x (1 + 0.5 R).
+double injury_weight(const World& w, const PlayerFile& f);
+// #32: the team's prevention (head athletic trainer and S&C coach): injuries and wear from hits x (1.1 - 0.2 x prevention / 20).
+double prevention_mult(const World& w, const std::string& team);
+// #32: how much wear each hit adds for him (1.2 - 0.4 x toughness / 99).
+double toughness_mult(const World& w, const Player& p);
+// #32: the recovery staff (physios' and S&C coach's Conditioning, 60 / 40; 1-20) and the medical centre's multiplier.
+double recovery_staff(const World& w, const std::string& team);
+double medical_centre_mult(const World& w, const std::string& team);
+// Every day outside camp and the season: fatigue recovers, wear clears and rust builds a week at a time (#32).
+void health_daily(World& w);
 // The placeholder result's travel penalty for the away team (strength points).
 double travel_penalty(const World& w, const std::string& home, const std::string& away);
 // Rotation adjustment to the backup's share for a group this week (keep fresh / grind).

@@ -119,7 +119,7 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
             const double yrs = std::max(1, ag.peak - p.age);
             nat = gap * (DA.split[ai] / splitNorm) / yrs * s.naturalGrowth;
         }
-        double practice = s.practiceGrowth[ai] * coachFactor * in.practiceQuality;
+        double practice = s.practiceGrowth[ai] * coachFactor * in.practiceQuality * in.practiceArea[ai];
         double playing = s.playingTimeGrowth[ai] * in.snapShare;
         if (in.outOfLeague) practice = playing = 0;
         if (in.missedSeason) playing = 0;
@@ -135,9 +135,10 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
         }
         double hold = (practice + playing) * pers;
         double extra = hold * headroom;
-        double growth = (nat * envFactor * coachFactor) * pers + extra;
+        const double wearMult = a == static_cast<int>(Area::Physical) ? in.physicalGrowth : 1.0; // #32
         const double gf = std::max(0.0, 1.0 + rng.gauss(0, s.growthNoise * in.randomness));
-        growth *= gf;
+        const double growthNat = (nat * envFactor * coachFactor) * pers * gf * wearMult;
+        const double growthExtra = extra * gf * wearMult;
         y.natural += roleShare[ai] * nat * envFactor * coachFactor * pers * gf;
         (gap > 0 ? y.invested : y.soft) += roleShare[ai] * extra * gf;
 
@@ -162,11 +163,21 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
             y.decline += roleShare[ai] * raw * (1.0 - cliffShare);
         }
 
+        // #22: practice's per-rating emphasis spreads the practice / playing part, averaging 1 over used ratings
+        double emphMean = 1.0;
+        if (in.practiceEmphasis.size() == d.ratings.size()) {
+            double sum = 0;
+            int n = 0;
+            for (std::size_t i = 0; i < d.ratings.size(); ++i)
+                if (static_cast<int>(d.ratings[i].area) == a && used[i]) { sum += in.practiceEmphasis[i]; ++n; }
+            if (n > 0 && sum > 0) emphMean = sum / n;
+        }
         for (std::size_t i = 0; i < d.ratings.size(); ++i) {
             if (static_cast<int>(d.ratings[i].area) != a) continue;
             double& r = p.ratings[i];
             const double taper = (99.0 - r) / (99.0 - r + s.growthTaper);
-            const double g = growth * (used[i] ? 1.0 : s.unusedRatingGrowth) * std::max(0.0, taper);
+            const double emph = in.practiceEmphasis.size() == d.ratings.size() ? in.practiceEmphasis[i] / emphMean : 1.0;
+            const double g = (growthNat + growthExtra * emph) * (used[i] ? 1.0 : s.unusedRatingGrowth) * std::max(0.0, taper);
             r = clampd(r + g - dec, 0, 99);
         }
     }

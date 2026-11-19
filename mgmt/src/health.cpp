@@ -156,7 +156,7 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
     const Json& PH = H(w).at("playingHurt");
     Rng r = w.rng("health-after/" + team);
     const auto& plans = w.teams.at(team).plans;
-    const double strength = facility_effect(w, team, "strength");
+    const double prevention = prevention_mult(w, team);
     for (Player* p : w.on_team(team, Status::Roster)) {
         PlayerFile& f = w.file(p->id);
         auto it = snapShares.find(p->id);
@@ -165,13 +165,67 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
         if (!plans.empty())
             if (auto ro = plans.back().rotation.find(p->group); ro != plans.back().rotation.end()) rot = ro->second;
         const double mult = H(w).at("rotation").contains(rot) ? H(w).at("rotation").at(rot).value("wear", 1.0) : 1.0;
-        f.wear = std::min(1.0, f.wear + WR.value("perSnapShare", 0.045) * share * mult * strength);
+        f.wear = std::min(1.0, f.wear + WR.at("game").value(p->group, 0.045) * share * mult * toughness_mult(w, *p) * prevention);
+        f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear);
         if (f.playingThrough && share > 0 && r.chance(PH.value("aggravate", 0.2))) {
             const int extra = r.range(PH.at("aggravateGames")[0].get<int>(), PH.at("aggravateGames")[1].get<int>());
             f.injuryGames += extra;
             f.injuryHi += extra;
             f.playingThrough = false;
             w.log_tx(team, "injury_aggravated", p->id, "played hurt: " + std::to_string(extra) + " more game(s)");
+        }
+    }
+}
+
+double injury_weight(const World& w, const PlayerFile& f)
+{
+    const Json& I = H(w).at("injuryChance");
+    return (1.0 + I.value("fatigue", 0.8) * f.fatigue) * (1.0 + I.value("wear", 0.6) * f.wear) * (1.0 + I.value("rust", 0.5) * f.rust);
+}
+
+double prevention_mult(const World& w, const std::string& team)
+{
+    const double prev = (srating(w, staff_of(w, team, "Head athletic trainer"), "prevention") + srating(w, staff_of(w, team, "Strength and conditioning coach"), "prevention")) / 2.0;
+    return 1.1 - 0.2 * prev / 20.0;
+}
+
+double toughness_mult(const World& w, const Player& p) { return 1.2 - 0.4 * p.ratings[static_cast<std::size_t>(w.pd.rating("toughness"))] / 99.0; }
+
+double recovery_staff(const World& w, const std::string& team)
+{
+    const Json& S = H(w).at("fatigue").at("staff");
+    double physio = 0;
+    int n = 0;
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == "Physio") { physio += s.ratings[static_cast<std::size_t>(w.sd.rating("conditioning"))]; ++n; }
+    physio = n ? physio / n : 10.0;
+    return S.value("physio", 0.6) * physio + S.value("sc", 0.4) * srating(w, staff_of(w, team, "Strength and conditioning coach"), "conditioning");
+}
+
+double medical_centre_mult(const World& w, const std::string& team)
+{
+    const auto t = w.teams.find(team);
+    int level = 3;
+    if (t != w.teams.end())
+        if (auto it = t->second.facilities.find("medical"); it != t->second.facilities.end()) level = std::clamp(it->second.level, 1, 5);
+    return H(w).at("fatigue").at("medicalCentre")[static_cast<std::size_t>(level - 1)].get<double>();
+}
+
+void health_daily(World& w)
+{
+    // camp (practice_daily) and the season's weeks (practice_week) run their own days
+    const int camp = w.year.day_of("camp");
+    const int lastGame = w.year.weekGames.empty() ? camp : w.year.weekGames.back();
+    if (w.today >= camp && w.today <= lastGame) return;
+    const Json& FA = H(w).at("fatigue");
+    const bool weekly = (w.today - w.year.start) % 7 == 0;
+    const double wearClear = H(w).at("wear").value("offseasonWeekly", 0.04);
+    const double rustAdd = w.practiceData.at("rust").value("offseasonWeekly", 0.22);
+    for (auto& [id, f] : w.files) {
+        if (f.fatigue > 0) f.fatigue *= 1.0 - FA.value("nightly", 0.08);
+        if (weekly) {
+            f.wear = std::max(0.0, f.wear - wearClear);
+            f.rust = std::min(1.0, f.rust + rustAdd);
         }
     }
 }

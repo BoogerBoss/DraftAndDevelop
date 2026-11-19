@@ -9,7 +9,7 @@
     "training":  { "label": "Training",                   "effect": "development coaching +", "effects": [-0.04, -0.02, 0, 0.03, 0.06] },
     "medical":   { "label": "Medical and rehab",          "effect": "treatment chance +",     "effects": [-0.04, -0.02, 0, 0.03, 0.06] },
     "film":      { "label": "Film and analytics",         "effect": "install x / bands narrow x", "effects": [0.9, 0.95, 1.0, 1.06, 1.12] },
-    "strength":  { "label": "Strength and conditioning",  "effect": "wear x",                 "effects": [1.08, 1.04, 1.0, 0.95, 0.9] },
+    "strength":  { "label": "Strength and conditioning",  "effect": "lifting wear x",         "effects": [1.2, 1.05, 0.9, 0.75, 0.6] },
     "amenities": { "label": "Player amenities",           "effect": "free-agent pull +",      "effects": [-0.03, -0.015, 0, 0.015, 0.03] }
   },
   "startLevel": [2, 4], "cost": 12, "costExponent": 1.6, "buildWeeks": 10, "declinePerYear": 0.25, "upkeep": 1.5,

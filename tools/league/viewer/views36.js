@@ -429,48 +429,71 @@
       { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
       { label: "Overall", get: (r) => r[fi("overall")], num: true }, { label: "Scheme fit", get: (r) => r[fi("fit")], num: true }], fit.slice(0, 12))));
   };
-  // ---------------------------------------------------------------- Practice week (MG25)
+  // ---------------------------------------------------------------- Practice week (MG25, #22, #32)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["practice", "Practice"]);
   VIEWS.practice = (view, args) => {
-    intro(view, "Practice week", "Does the week shape the team? Six practice days (type, intensity, focus) build fatigue, grow players, wear rust off in pads and install the game plan; individual training and the offseason programme add their part.");
+    intro(view, "Practice week", "Does the week shape the team? Three blocks a day: two sessions (a level - full pads, shells, helmets, walkthrough, classroom, weights, recovery - and a focus) and extra work. Reps follow practice groups and the rep plan; tired players get less from a session; every player gets a weekly practice grade. Fatigue, wear and rust show as words.");
     if (!need(view, "franchise-practice")) return;
     const X = DATA["franchise-practice"];
     const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
     const T = X.teams[team];
     view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "practice/" + v)))));
+    view.append(card("Limits", h("div", { style: "font-weight:600" }, T.limitsLine)));
+    const c = X.playerColumns, ci = (k) => c.indexOf(k);
+    const count = (k, word) => T.players.filter((r) => r[ci(k)] === word).length;
     view.append(card(`${teamName(team)} — this season`, UI.kv([
-      ["Full-pads practices", `${T.fullPadsUsed} of ${X.limits.seasonFullPads} (first half ${T.fullPadsFirstHalf}; the rules allow ${X.limits.firstHalfFullPads} there)`],
-      ["Camp programme", label(T.campProgramme)], ["Install edge next game", String(T.installEdge)], ["Starters' rust (strength points)", String(T.rustPenalty)]])));
+      ["Padded practices", `${T.fullPadsUsed} of ${X.limits.seasonFullPads} (weeks 1-${X.limits.earlyWeeks}: ${T.fullPadsEarly} of ${X.limits.earlyWeeksFullPads}; double weeks ${T.doubleWeeksUsed} of ${X.limits.doubleFullPadsWeeks})`],
+      ["Camp programme", label(T.campProgramme)], ["Reported to camp out of shape", String(T.outOfShapeCamp)],
+      ["Install edge next game", String(T.installEdge)], ["Starters' rust (strength points)", String(T.rustPenalty)],
+      ["Fatigue now", ["Rested", "Normal", "Tired", "Exhausted"].map((x) => `${x} ${count("fatigue", x)}`).join(" · ")],
+      ["Wear now", ["Fresh", "Some wear", "Worn", "Heavily worn", "Beaten up"].map((x) => `${x} ${count("wear", x)}`).join(" · ")],
+      ["Rust now", ["Sharp", "A little rusty", "Rusty", "Very rusty"].map((x) => `${x} ${count("rust", x)}`).join(" · ")]])));
     const weeks = T.weeks.slice().reverse();
-    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const chip = (b) => {
+      if (b === "off") return "—";
+      if (b === "extra") return "Extra work";
+      if (b === "game") return "GAME";
+      if (b === "post_game") return "Post-game";
+      if (b === "travel") return "Travel";
+      const [lv, fo] = b.split(":");
+      return `${X.levels[lv] || lv}${fo && fo !== "standard" ? " · " + (X.focuses[fo] || fo) : ""}`;
+    };
     if (weeks.length) {
       const w0 = weeks[0];
-      view.append(card(`Week ${w0.week} plan (${label(w0.kind)})`, UI.table([
-        { label: "Day", get: (d, i) => dayNames[w0.days.indexOf(d)] || "" }, { label: "Type", get: (d) => X.dayTypes[d[0]] || d[0] },
-        { label: "Intensity", get: (d) => label(d[1]) }, { label: "Focus", get: (d) => (d[2] ? label(d[2]) : "") }], w0.days)));
-      view.append(card("Fatigue and rust through the season (team means, %)", Charts.line([
-        { name: "Fatigue", points: T.weeks.map((w) => [w.week, w.meanFatigue * 100]), color: "var(--c1)", dots: true },
-        { name: "Rust", points: T.weeks.map((w) => [w.week, w.meanRust * 100]), color: "var(--c2)", dots: true }], { yMin: 0, xFmt: (x) => String(x) })));
+      view.append(card(`${w0.week === 0 ? "Camp" : "Week " + w0.week} plan (${label(w0.kind)}, rep plan ${X.repPlans[w0.repPlan] || w0.repPlan})`, UI.table([
+        { label: "Day", get: (d) => dayNames[w0.days.indexOf(d)] || "" },
+        { label: "Block 1", get: (d) => chip(d[0]) }, { label: "Block 2", get: (d) => chip(d[1]) }, { label: "Block 3", get: (d) => chip(d[2]) }], w0.days)));
+      const season = T.weeks.filter((w) => w.week > 0);
+      view.append(card("Fatigue, wear and rust through the season (team means, %)", Charts.line([
+        { name: "Fatigue", points: season.map((w) => [w.week, w.meanFatigue * 100]), color: "var(--c1)", dots: true },
+        { name: "Wear", points: season.map((w) => [w.week, w.meanWear * 100]), color: "var(--c3)", dots: true },
+        { name: "Rust", points: season.map((w) => [w.week, w.meanRust * 100]), color: "var(--c2)", dots: true }], { yMin: 0, xFmt: (x) => String(x) })));
     }
-    view.append(wide("Every week", UI.table([
-      { label: "Week", get: (w) => w.week, num: true }, { label: "Kind", get: (w) => label(w.kind) },
-      { label: "Days", get: (w) => w.days.map((d) => (X.dayTypes[d[0]] || d[0]).split(" ")[0]).join(" · ") },
-      { label: "Install", get: (w) => w.install, num: true }, { label: "Full pads", get: (w) => w.fullPads, num: true },
-      { label: "Injuries", get: (w) => w.injuries, num: true }, { label: "Fatigue %", get: (w) => Math.round(w.meanFatigue * 100), num: true },
+    view.append(wide("Every week (week 0 = camp)", UI.table([
+      { label: "Week", get: (w) => w.week, num: true }, { label: "Preset", get: (w) => label(w.kind) }, { label: "Rep plan", get: (w) => X.repPlans[w.repPlan] || w.repPlan },
+      { label: "Pads", get: (w) => w.fullPads, num: true }, { label: "Longest day (min)", get: (w) => w.maxFieldMinutes, num: true },
+      { label: "Install", get: (w) => w.install, num: true }, { label: "Injuries", get: (w) => w.injuries, num: true },
+      { label: "Full / Ltd / DNP (rest)", get: (w) => `${w.full} / ${w.limited} / ${w.dnp} (${w.rested})` },
+      { label: "Stayed after", get: (w) => (w.extraDays ? `${w.extraStayed} of ${w.extraDays}` : "") },
+      { label: "Grade", get: (w) => w.meanGrade, num: true },
+      { label: "Fatigue %", get: (w) => Math.round(w.meanFatigue * 100), num: true }, { label: "Wear %", get: (w) => Math.round(w.meanWear * 100), num: true },
       { label: "Rust %", get: (w) => Math.round(w.meanRust * 100), num: true }], weeks)));
-    const c = X.playerColumns, ci = (k) => c.indexOf(k);
     const trained = T.players.filter((r) => r[ci("trainFocus")] || r[ci("retrainRole")]);
     view.append(card(`Individual training (${trained.length})`, UI.table([
       { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
       { label: "Focus", get: (r) => (r[ci("retrainRole")] ? "Retrain → " + r[ci("retrainRole")] : label(r[ci("trainFocus")])) },
-      { label: "Quality %", get: (r) => r[ci("trainingQualityPct")], num: true }], trained)));
-    const rows = T.players.slice().sort((a, b) => b[ci("rustPct")] - a[ci("rustPct")]);
-    view.append(wide("Roster: rust, fatigue, practice quality and the offseason programme", UI.table([
+      { label: "Quality %", get: (r) => r[ci("trainingQualityPct")], num: true },
+      { label: "Stays after", get: (r) => (r[ci("extraDays")] ? `${r[ci("extraStayed")]} of ${r[ci("extraDays")]} days` : `~${Math.round(r[ci("extraBenefitPct")])} %`) }], trained)));
+    const rows = T.players.slice().sort((a, b) => (b[ci("grade")] ?? -1) - (a[ci("grade")] ?? -1));
+    view.append(wide("Roster: state, practice group, grade and the offseason programme", UI.table([
       { label: "Player", get: (r) => person(r[0]).name }, { label: "Pos", get: (r) => person(r[0]).position },
-      { label: "Rust %", get: (r) => r[ci("rustPct")], num: true }, { label: "Fatigue %", get: (r) => r[ci("fatiguePct")], num: true },
+      { label: "Group", get: (r) => label(r[ci("group")]) }, { label: "Grade", get: (r) => r[ci("grade")] ?? "—", num: true },
+      { label: "Fatigue", get: (r) => r[ci("fatigue")] }, { label: "Wear", get: (r) => r[ci("wear")] }, { label: "Rust", get: (r) => r[ci("rust")] },
+      { label: "Days Full / Ltd / DNP", get: (r) => `${r[ci("daysFull")]} / ${r[ci("daysLimited")]} / ${r[ci("daysDnp")]}` },
       { label: "Practice quality %", get: (r) => r[ci("practiceQualityPct")], num: true },
-      { label: "Offseason focus", get: (r) => label(r[ci("offseasonFocus")] || "") }, { label: "Adherence %", get: (r) => r[ci("adherencePct")], num: true },
-      { label: "Gain", get: (r) => r[ci("offseasonGain")], num: true }], rows)));
+      { label: "Out of shape", get: (r) => (r[ci("outOfShape")] === "out" ? "Out of shape" : r[ci("outOfShape")] === "little" ? "A little" : "") },
+      { label: "Offseason focus", get: (r) => label(r[ci("offseasonFocus")] || "") }, { label: "Adherence %", get: (r) => r[ci("adherencePct")], num: true }], rows)));
   };
   // ---------------------------------------------------------------- Health: injury report, wear, seasonal bands (MG26)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["injuries", "Injury report"]);
@@ -486,7 +509,8 @@
     if (r0) view.append(card(`Latest Wednesday report (week ${r0.week})${r0.bent ? " — bent" : ""}${r0.fined ? ", fined" : ""}`, UI.table([
       { label: "Player", get: (l) => h("a", { href: "#player/" + l[0] }, person(l[0]).name) }, { label: "Pos", get: (l) => person(l[0]).position },
       { label: "Injury", get: (l) => label(l[1]) }, { label: "Truth", get: (l) => l[2] },
-      { label: "Reported", get: (l) => h("span", { style: l[3] !== l[2] ? "color:var(--warn);font-weight:600" : "" }, l[3] || "(not listed)") }], r0.lines)));
+      { label: "Reported", get: (l) => h("span", { style: l[3] !== l[2] ? "color:var(--warn);font-weight:600" : "" }, l[3] || "(not listed)") },
+      { label: "Wed", get: (l) => l[4] || "" }, { label: "Thu", get: (l) => l[5] || "" }, { label: "Fri", get: (l) => l[6] || "" }], r0.lines)));
     view.append(wide("Every report this season", UI.table([
       { label: "Week", get: (r) => r.week, num: true }, { label: "Listed", get: (r) => r.lines.length, num: true },
       { label: "Out", get: (r) => r.lines.filter((l) => l[2] === "Out").length, num: true },

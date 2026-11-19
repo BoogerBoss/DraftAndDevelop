@@ -115,3 +115,8 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
   [sim-integration-notes.md](sim-integration-notes.md) §3; nothing under `sim/` or `unreal/` was touched.
 - **Cap-dump safety net:** a forced swap (#176) can move a player the partner didn't choose. It only fires
   when nothing else makes a team legal.
+- **Practice and health (#22, #32):** built on today's yearly development through `practice_growth()`;
+  not built yet: the in-game energy model (sim), joint practices, the short week, practice duty holders, the
+  UI levers (rep tags, group moves, saved presets), the offseason programme by phase, career load's effects.
+  20 seasons: cap use 81.5 % in the last 5 (a late dip every run shows; watch). A test variant found one team
+  $0.9M over the cap for 38 days (April-May 2040): a cap-compliance gap to fix.

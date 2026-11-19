@@ -43,7 +43,12 @@ struct DevInputs {
     double environment = 0.5;    // 0-1 team culture / composition (placeholder until Topic 5)
     bool outOfLeague = false;    // unsigned all season
     double practiceFocus = 0;    // 0-1 individual practice focus on him (Topic 4, MG25); feeds the soft ceiling
-    double practiceQuality = 1.0; // MG25: the season's practice (day types, intensity, focus) x his part in it
+    double practiceQuality = 1.0; // MG25: the season's practice x his part in it (all areas)
+    // #22: practice by area (physical, technical, mental) and per rating (a multiplier on each rating's share of
+    // the practice / playing part, renormalised to average 1 over the ratings his role uses); from practice_growth()
+    std::array<double, 3> practiceArea{1.0, 1.0, 1.0};
+    std::vector<double> practiceEmphasis;
+    double physicalGrowth = 1.0;  // #32: season wear's multiplier on physical growth
     bool missedSeason = false;   // lost the season to injury
     double randomness = 1.0;     // the league's development randomness slider
 };

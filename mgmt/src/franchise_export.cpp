@@ -358,35 +358,58 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["planColumns"] = OJson::array({"season", "week", "opponent", "passPct", "playActionPct", "blitzPct", "manPct", "tiltPct", "target", "readOfUsPct", "edge", "featured"});
         files["franchise-schemes.json"] = j;
     }
-    // ---- franchise-practice.json: practice weeks, rust, fatigue, individual training, offseason programme (MG25)
+    // ---- franchise-practice.json: practice weeks (#22: blocks, rep plan, participation, extra work, grades), the
+    // limits, rust / fatigue / wear words, individual training, the offseason programme (MG25, #22, #32)
     {
         OJson j;
-        j["meta"] = meta(w, run, "franchise-practice", "Each team's practice weeks this season (days, intensity, focus, install, injuries), full-pads use against the rules, and every rostered player's rust, fatigue, individual training and offseason programme.");
-        OJson types = OJson::object();
-        for (auto it = w.practiceData.at("dayTypes").begin(); it != w.practiceData.at("dayTypes").end(); ++it) types[it.key()] = it.value().value("label", it.key());
-        j["dayTypes"] = types;
-        j["limits"] = {{"seasonFullPads", w.rules.practice.seasonFullPads}, {"firstHalfFullPads", w.rules.practice.firstHalfFullPads}, {"campPaddedPerDay", w.rules.practice.campPaddedPerDay}};
+        j["meta"] = meta(w, run, "franchise-practice", "Each team's practice this season (camp and every week: three blocks a day, level and focus, the rep plan, participation, extra work, install, injuries, grades), the limits bar, and every rostered player's fatigue, wear and rust, practice group, weekly grade, individual training and offseason programme.");
+        OJson levels = OJson::object(), focuses = OJson::object(), plans = OJson::object();
+        for (auto it = w.practiceData.at("levels").begin(); it != w.practiceData.at("levels").end(); ++it) levels[it.key()] = it.value().value("label", it.key());
+        for (auto it = w.practiceData.at("focuses").begin(); it != w.practiceData.at("focuses").end(); ++it) focuses[it.key()] = it.value().value("label", it.key());
+        for (auto it = w.practiceData.at("repPlans").begin(); it != w.practiceData.at("repPlans").end(); ++it) plans[it.key()] = it.value().value("label", it.key());
+        j["levels"] = levels;
+        j["focuses"] = focuses;
+        j["repPlans"] = plans;
+        const auto& R = w.rules.practice;
+        j["limits"] = {{"seasonFullPads", R.seasonFullPads}, {"earlyWeeks", R.earlyWeeks}, {"earlyWeeksFullPads", R.earlyWeeksFullPads}, {"fullPadsPerWeek", R.fullPadsPerWeek}, {"fullPadsPerDay", R.fullPadsPerDay},
+                       {"doubleFullPadsWeeks", R.doubleFullPadsWeeks}, {"fieldMinutesPerDay", R.fieldMinutesPerDay}, {"extraWorkMinutes", R.extraWorkMinutes},
+                       {"campPaddedPerDay", R.campPaddedPerDay}, {"byeDaysOff", R.byeDaysOff}};
         OJson teams = OJson::object();
         for (const auto& t : w.L.teams) {
             const TeamFile& tf = w.teams.at(t.id);
             OJson weeks = OJson::array();
             for (const auto& wk : tf.practiceLog) {
                 OJson days = OJson::array();
-                for (const auto& d : wk.days) days.push_back(OJson::array({d.type, d.intensity, d.focus}));
-                weeks.push_back({{"season", wk.season}, {"week", wk.week}, {"kind", wk.kind}, {"days", days}, {"install", wk.install}, {"meanFatigue", wk.meanFatigue},
-                                 {"meanRust", wk.meanRust}, {"injuries", wk.injuries}, {"fullPads", wk.fullPads}});
+                for (const auto& d : wk.days) {
+                    OJson blocks = OJson::array();
+                    for (const auto& b : d.blocks) blocks.push_back(b.focus.empty() ? b.level : b.level + ":" + b.focus);
+                    days.push_back(blocks);
+                }
+                weeks.push_back({{"season", wk.season}, {"week", wk.week}, {"kind", wk.kind}, {"repPlan", wk.repPlan}, {"days", days}, {"install", wk.install},
+                                 {"meanFatigue", wk.meanFatigue}, {"meanRust", wk.meanRust}, {"meanWear", wk.meanWear}, {"meanGrade", wk.meanGrade},
+                                 {"injuries", wk.injuries}, {"fullPads", wk.fullPads}, {"maxFieldMinutes", wk.maxFieldMinutes},
+                                 {"full", wk.full}, {"limited", wk.limited}, {"dnp", wk.dnp}, {"rested", wk.rested}, {"extraDays", wk.extraDays}, {"extraStayed", wk.extraStayed}});
             }
             OJson players = OJson::array();
-            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+            static const char* groups[] = {"first", "second", "scout"};
+            auto add = [&](const Player* p) {
                 const PlayerFile& f = w.files.at(p->id);
-                players.push_back(OJson::array({p->id, round1(f.rust * 100), round1(f.fatigue * 100), f.trainFocus, f.retrainRole, f.offseasonFocus,
-                                                round1(f.offseasonAdherence * 100), round1(f.offseasonGain), round1(practice_quality(w, p->id) * 100), round1(individual_quality(w, t.id, *p) * 100)}));
-            }
-            teams[t.id] = {{"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsFirstHalf", tf.fullPadsFirstHalf}, {"campProgramme", tf.campProgramme},
+                players.push_back(OJson::array({p->id, fatigue_word(w, f.fatigue), round1(f.fatigue * 100), wear_word(w, f.wear), round1(f.wear * 100), rust_word(w, f.rust),
+                                                round1(f.rust * 100), groups[practice_group(w, t.id, p->id)], f.lastGrade < 0 ? OJson() : OJson(f.lastGrade),
+                                                f.partFull, f.partLimited, f.partDnp, f.trainFocus, f.retrainRole, f.extraDays, f.extraStayed,
+                                                round1(extra_work_benefit(w, *p) * 100), f.offseasonFocus, round1(f.offseasonAdherence * 100), round1(f.offseasonGain),
+                                                round1(practice_quality(w, p->id) * 100), round1(individual_quality(w, t.id, *p) * 100), f.outOfShape, round1(f.seasonPeakWear * 100)}));
+            };
+            for (const Player* p : w.on_team(t.id, Status::Roster)) add(p);
+            for (const Player* p : w.on_team(t.id, Status::PracticeSquad)) add(p);
+            teams[t.id] = {{"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsEarly", tf.fullPadsEarly}, {"doubleWeeksUsed", tf.doubleWeeksUsed}, {"campProgramme", tf.campProgramme},
+                           {"outOfShapeCamp", tf.outOfShapeCamp}, {"limitsLine", practice_limits_line(w, t.id)},
                            {"installEdge", round1(install_edge(w, t.id))}, {"rustPenalty", round1(rust_penalty(w, t.id))}, {"weeks", weeks}, {"players", players}};
         }
         j["teams"] = teams;
-        j["playerColumns"] = OJson::array({"id", "rustPct", "fatiguePct", "trainFocus", "retrainRole", "offseasonFocus", "adherencePct", "offseasonGain", "practiceQualityPct", "trainingQualityPct"});
+        j["playerColumns"] = OJson::array({"id", "fatigue", "fatiguePct", "wear", "wearPct", "rust", "rustPct", "group", "grade", "daysFull", "daysLimited", "daysDnp",
+                                           "trainFocus", "retrainRole", "extraDays", "extraStayed", "extraBenefitPct", "offseasonFocus", "adherencePct", "offseasonGain",
+                                           "practiceQualityPct", "trainingQualityPct", "outOfShape", "peakWearPct"});
         files["franchise-practice.json"] = j;
     }
     // ---- franchise-health.json: injuries (truth vs what's reported), wear, seasonal bands, coaches, facilities (MG26)
@@ -405,7 +428,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson reps = OJson::array();
             for (const auto& r : tf.injuryReports) {
                 OJson lines = OJson::array();
-                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported}));
+                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2]}));
                 reps.push_back({{"season", r.season}, {"week", r.week}, {"bent", r.bent}, {"fined", r.fined}, {"lines", lines}});
             }
             OJson players = OJson::array();
