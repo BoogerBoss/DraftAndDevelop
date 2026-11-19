@@ -49,6 +49,7 @@ struct ContactStats {
     Scalar down_x = 0;
     Scalar fall = 0;               // m: how far the ball goes forward past his hips as he goes down
     bool reached = false;          // he stretched the ball out for the line to gain or the goal line
+    int pile = 0;                  // tacklers holding him when he went down (2+ with one in front: a gang tackle)
 };
 
 // Build stage 2: a ball carrier against tacklers in the open field.
@@ -136,6 +137,11 @@ private:
     Scalar pile_p_ = 0, pile_m_ = 0;
     Scalar grip_stop_ = 0; // how well the grips stop his fall (0 = an ankle tackle, 1 = a square wrap)
     Scalar last_vx_ = 0;   // his forward speed on his feet, last tick
+    // The pile as it is each tick he's on his feet (Rob 2026-11-19): its speed downfield (momentum
+    // / weight of him and everyone holding him), how many hold him, and how many of those aren't
+    // behind him pushing him on.
+    Scalar live_v_ = 0;
+    int live_n_ = 0, live_front_ = 0;
     Scalar line_x_ = 1e9;
     void finish_fall();
     int secure_ticks_ = 0; // just caught it: tucking the ball, not yet at full drive

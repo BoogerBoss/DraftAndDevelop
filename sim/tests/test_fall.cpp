@@ -62,7 +62,9 @@ TEST_CASE("a big, trucking back falls forward further than a small one")
     });
     MESSAGE("yards after contact / fall: average " << avg.after / avg.n << " / " << avg.fall / avg.n << ", power " << power.after / power.n << " / "
                                                     << power.fall / power.n << ", scat " << scat.after / scat.n << " / " << scat.fall / scat.n);
-    CHECK(avg.after / avg.n > 2.5); // NFL ~2.9 (2.07 before falling forward was the collision)
+    // NFL ~2.9; 2.07 before falling forward, 2.75 with the pile measured at the first grip, 2.3 with
+    // it measured at the down and gang tackles stopping him (Rob 2026-11-19).
+    CHECK(avg.after / avg.n > 2.15);
     CHECK(avg.after / avg.n < 3.3);
     CHECK(power.after / power.n > scat.after / scat.n + 0.5);
     CHECK(power.fall / power.n > scat.fall / scat.n + 0.15);
@@ -84,7 +86,7 @@ TEST_CASE("trucking alone moves the pile; a square, willing tackler stops it")
         }
     });
     MESSAGE("fall: ankle tacklers " << ankles.fall / ankles.n << ", square hitters " << square.fall / square.n);
-    CHECK(ankles.fall / ankles.n > square.fall / square.n + 0.15);
+    CHECK(ankles.fall / ankles.n > square.fall / square.n + 0.1);
 }
 
 TEST_CASE("balance keeps him up and falling forward")
@@ -92,7 +94,38 @@ TEST_CASE("balance keeps him up and falling forward")
     const Carry lo = carries([](PassSetup& s) { s.receivers[4].balance = 40; });
     const Carry hi = carries([](PassSetup& s) { s.receivers[4].balance = 99; });
     MESSAGE("yards after contact: balance 40 " << lo.after / lo.n << ", 99 " << hi.after / hi.n);
-    CHECK(hi.after / hi.n > lo.after / lo.n + 0.12); // about 0.2: most tackles are settled before balance matters
+    CHECK(hi.after / hi.n > lo.after / lo.n + 0.08); // about 0.13: most tackles are settled before balance matters
+}
+
+TEST_CASE("a gang tackle stops his fall")
+{
+    double gang = 0, ng = 0, one = 0, n1 = 0;
+    for (int k = 0; k < 40; ++k) {
+        for (int cv = 0; cv < kCoverageCount; ++cv) {
+            for (int r = 0; r < int(run_book().size()); ++r) {
+                PassSetup s;
+                s.full_line = true;
+                s.seed = 620000 + std::uint64_t(k) * 131 + std::uint64_t(cv) * 17 + std::uint64_t(r);
+                s.personnel = 11;
+                s.coverage = Coverage(cv);
+                s.run = r;
+                PassPlay p(s);
+                const PassReport rep = p.run();
+                if (!rep.run || rep.touchdown || rep.out_of_bounds || rep.fumbled || !p.contact()) continue;
+                const ContactStats& st = p.contact()->stats();
+                if (st.pile >= 2) {
+                    gang += st.fall / kMetresPerYard;
+                    ++ng;
+                } else if (st.pile == 1) {
+                    one += st.fall / kMetresPerYard;
+                    ++n1;
+                }
+            }
+        }
+    }
+    MESSAGE("fall: one tackler " << one / n1 << " yd (" << n1 << "), two or more " << gang / ng << " yd (" << ng << ")");
+    REQUIRE(ng > 50);
+    CHECK(gang / ng < one / n1 - 0.25);
 }
 
 TEST_CASE("he reaches for the line to gain on 3rd and short, by his tendency")

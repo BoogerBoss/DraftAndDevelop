@@ -11,6 +11,19 @@ namespace {
 
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
 
+// How hard a head-on tackler drives into the pile (falling forward): 0.6 + 0.4 x hit power + 0.4
+// x (willingness - 0.5).
+Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * unit(r.hit_power) + Scalar(0.4) * (unit(r.willingness) - Scalar(0.5)); }
+
+// Falling forward: m of fall per m/s of the pile's speed, and what a gang tackle leaves of it.
+// (T: 0.6 m with the pile measured at the first grip and half his own speed made 72% of 3rd-and-
+// 1-2 runs; the pile at the down and 0.75 / 0.25 make 65%, NFL 63%.)
+constexpr Scalar kFallPerSpeed = Scalar(0.75);
+constexpr Scalar kGangFall = Scalar(0.25);
+// A tackler in front of him holding on drives his legs: m/s against the pile per point of drive
+// over 0.7 (an average tackler 0.4 m/s, a square hard hitter 0.9, an ankle tackler none).
+constexpr Scalar kLegDrive = Scalar(2);
+
 struct MoveTimingC {
     int windup;
     int active;
@@ -346,8 +359,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
             pile_m_ = c.params.mass;
             grip_stop_ = 0;
         }
-        const Scalar drive = Scalar(0.6) + Scalar(0.4) * unit(t.r.hit_power) + Scalar(0.4) * (unit(t.r.willingness) - Scalar(0.5));
-        pile_p_ += d.params.mass * (vt < 0 ? vt * drive : vt);
+        pile_p_ += d.params.mass * (vt < 0 ? vt * drive_of(t.r) : vt);
         pile_m_ += d.params.mass;
         // A square wrap at the waist stops the fall; an arm or an ankle tackle doesn't.
         const Scalar stop = wrap ? clamp(Scalar(0.3) + Scalar(0.4) * unit(t.r.tackling) + Scalar(0.6) * (unit(t.r.willingness) - Scalar(0.5)), Scalar(0), Scalar(1))
@@ -408,7 +420,27 @@ void ContactSystem::after_step()
     trail_[static_cast<std::size_t>(trail_pos_)] = c.pos;
     trail_pos_ = (trail_pos_ + 1) % static_cast<int>(trail_.size());
     if (over()) return;
-    if (!c.is_down()) last_vx_ = c.vel.x;
+    if (!c.is_down()) {
+        last_vx_ = c.vel.x;
+        // The pile now: his momentum (x trucking) and everyone holding him - head-on, driving into
+        // him; from behind or the side, carried along.
+        Scalar p = c.params.mass * max(Scalar(0), c.vel.x) * (1 + Scalar(0.6) * (unit(cr_.trucking) - Scalar(0.75)));
+        Scalar m = c.params.mass;
+        live_n_ = live_front_ = 0;
+        for (const Tackler& t : tacklers_) {
+            if (t.link == kNoLink) continue;
+            const Body& d = w_.body(t.id);
+            p += d.params.mass * (d.vel.x < 0 ? d.vel.x * drive_of(t.r) : d.vel.x);
+            m += d.params.mass;
+            ++live_n_;
+            if (!(d.pos.x < c.pos.x - Scalar(0.3) && d.vel.x > Scalar(0.5))) {
+                ++live_front_;
+                // In front of him he keeps driving his legs: square and hard more, at the ankles not at all.
+                p -= d.params.mass * kLegDrive * max(Scalar(0), drive_of(t.r) - Scalar(0.7));
+            }
+        }
+        live_v_ = p / m;
+    }
 
     // Grips torn free or released.
     for (const Event& e : w_.events()) {
@@ -543,10 +575,11 @@ void ContactSystem::after_step()
     }
 }
 
-// Falling forward (Rob 2026-11-18; T): the ball goes down ahead of his hips by 0.3 m plus 0.6 m per
-// m/s the pile is still moving downfield - half the collision's momentum (pile_p_ / pile_m_), half
-// his own speed on his feet the tick before he went down - times (1 - 0.6 x how well the grips
-// stop him) and (0.75 + 0.45 x balance), at most 2 m. Stopped in a pile (forward progress), or no
+// Falling forward (Rob 2026-11-18, the pile at the down 2026-11-19; T): the ball goes down ahead of
+// his hips by 0.3 m plus 0.75 m per m/s the pile is still moving downfield the tick he goes down -
+// the momentum of him and everyone holding him over their weight - times (1 - 0.6 x how well the
+// grips stop him) and (0.75 + 0.45 x balance); a gang tackle (two or more on him, one not behind
+// him) leaves a quarter of that; at most 2 m. Stopped in a pile (forward progress), or no
 // grip at all (a dive, a shove down), only the 0.3. Reach for it: if that leaves the ball within a
 // yard of the line to gain or the goal line, he stretches for it with chance 0.8 x the tendency -
 // up to 0.5 m more, and the ball comes out with chance 0.004 + 0.016 x (1 - ball security).
@@ -554,9 +587,15 @@ void ContactSystem::finish_fall()
 {
     const Body& c = w_.body(carrier_);
     Scalar fall = Scalar(0.3);
+    stats_.pile = live_n_;
     if (!stalled_ && pile_m_ > 0) {
-        const Scalar v = max(Scalar(0), Scalar(0.5) * pile_p_ / pile_m_ + Scalar(0.5) * last_vx_);
-        fall += Scalar(0.6) * v * (1 - Scalar(0.6) * grip_stop_) * (Scalar(0.75) + Scalar(0.45) * unit(cr_.balance));
+        // Still held: the pile as it was the tick he went down. Nobody holding him (a big hit
+        // knocked him down, a grip just tore): the collision as it was when they grabbed him.
+        const Scalar v = max(Scalar(0), live_n_ > 0 ? live_v_ : pile_p_ / pile_m_);
+        Scalar f = kFallPerSpeed * v * (1 - Scalar(0.6) * grip_stop_) * (Scalar(0.6) + Scalar(0.6) * unit(cr_.balance));
+        // A gang tackle: two or more on him, one of them in front - his forward progress is stopped.
+        if (live_n_ >= 2 && live_front_ >= 1) f *= kGangFall;
+        fall += f;
     }
     if (last_vx_ < Scalar(-0.5)) fall = 0; // going backward: the ball is at his hips
     fall = min(fall, Scalar(2));
@@ -609,6 +648,8 @@ void ContactSystem::hash_into(Hasher& h) const
     h.add_u8(stats_.fumbled ? 1 : 0);
     h.add(pile_p_);
     h.add(pile_m_);
+    h.add(live_v_);
+    h.add_u32(static_cast<std::uint32_t>(live_n_ * 16 + live_front_));
     h.add(grip_stop_);
     h.add(last_vx_);
     h.add(stats_.fall);

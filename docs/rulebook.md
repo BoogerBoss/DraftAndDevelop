@@ -1267,16 +1267,23 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     within noise.
 - **Falling forward** (Rob 2026-11-18; `ContactSystem::finish_fall`): the spot is the ball, not
   his hips. The tackle is a collision:
-  - **The pile:** the first grip starts it with his downfield momentum, weight x speed x (1 + 0.6
-    x (trucking - 0.75)). Each tackler who grips him adds his weight and his own downfield
-    momentum - head-on that pushes against him, x (0.6 + 0.4 x hit power + 0.4 x (willingness -
-    0.5)); from the side or behind he's carried along. Its speed is momentum / weight.
+  - **The pile, measured the tick he goes down** (Rob 2026-11-19: "if two people tackle him he
+    shouldn't be able to fall forward"): his downfield momentum, weight x speed x (1 + 0.6 x
+    (trucking - 0.75)), plus everyone still holding him: each adds his weight and his own downfield
+    momentum - moving upfield into him, x the drive 0.6 + 0.4 x hit power + 0.4 x (willingness -
+    0.5); from behind or the side he's carried along. A holder who isn't behind him (more than
+    0.3 m back and moving downfield) also drives his legs: 2 m/s x (drive - 0.7) of his weight
+    against the pile. Its speed is momentum / weight. If nobody holds him any more (a big hit
+    knocked him down, a grip tore), the collision as it was when they grabbed him.
+  - **Gang tackle:** two or more holding him, at least one not behind him - the fall past the
+    0.3 m is cut to a quarter.
   - **How well the grips stop the fall:** a wrap 0.3 + 0.4 x tackling + 0.6 x (willingness - 0.5)
     (0 to 1; the strongest grip counts), an arm tackle 0.1.
-  - **The fall:** 0.3 m (the ball is carried ahead of him) + 0.6 m per m/s of forward speed - half
-    the pile's, half his own on his feet the tick before he went down - x (1 - 0.6 x the stop) x
-    (0.75 + 0.45 x balance), at most 2 m. Stopped in a pile (forward progress) or downed with no
-    grip (a dive, a shove), only the 0.3; going backward, none.
+  - **The fall:** 0.3 m (the ball is carried ahead of him) + 0.75 m per m/s of the pile's speed x
+    (1 - 0.6 x the stop) x (0.6 + 0.6 x balance), at most 2 m. Stopped in a pile (forward progress)
+    or downed with no grip (a dive, a shove), only the 0.3; going backward, none. (T: the first
+    version - the pile at the first grip, half his own speed, 0.6 m - converted 72% of 3rd-and-1-2
+    runs, 22% of them only by the fall.)
   - **Reach for it** (tendency, 0-100): if the fall leaves the ball within a yard short of the
     line to gain or the goal line, he stretches with chance 0.8 x the tendency: up to 0.5 m more,
     and the ball comes out with chance 0.004 + 0.016 x (1 - ball security).
@@ -1284,15 +1291,16 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     tendencies **reach for it** (carriers) and **willingness** (tacklers: square and head-on <->
     at the ankles), default 50; defensive linemen tackle at willingness 60.
   - Measured (T, designed runs from 11 personnel, all coverages): yards after the first tackle
-    attempt 2.07 -> 2.7-2.8 a carry (NFL ~2.9), the fall 0.51 -> 1.2 yd. An average back (95 kg,
-    75s) 2.7 after contact; a power back (108 kg, trucking 95, balance 90) 3.1; a scat back (86
-    kg, trucking 45, balance 60) 2.4. Trucking 40 -> 99 adds 0.13 yd to the fall, balance 40 ->
-    99 about 0.2 yd after contact; ankle tacklers (willingness 5) let him fall 0.2 yd further than
-    square hitters (willingness and hit power 95). On 3rd and 2 a back who always reaches converts
-    71% against 66%. Catches: the fall 1.1 yd, yards after the catch 5.8.
-  - 400 games: 4.20 yards a carry (3.69 before), 22.5 points (20.0), first downs 19.0, touchdowns
-    2.59, punts 3.3; passes 7.59 yards an attempt (7.29) and 3rd downs 43.5% (39.4%; 1-2 to go
-    69%, 3-6 54% - NFL 63 / 47) - both a little over the NFL range.
+    attempt 2.07 before falling forward, 2.3 now (NFL ~2.9); the fall 0.8 yd - 0.89 with one
+    tackler on him, 0.49 in a gang tackle. An average back (95 kg, 75s) 2.3 after contact; a power
+    back (108 kg, trucking 95, balance 90) 2.75; a scat back (86 kg, trucking 45, balance 60) 2.05.
+    Trucking 40 -> 99 adds 0.14 yd to the fall, balance 40 -> 99 0.13 yd after contact; ankle
+    tacklers (willingness 5) let him fall 0.14 yd further than square hitters (willingness and hit
+    power 95). On 3rd and 2 a back who always reaches converts 65% against 62%. Run tuner (call
+    mix, all coverages) 4.49 a carry.
+  - 400 games: 3.93 yards a carry (3.69 with no fall, 4.20 with the first version), 21.8 points,
+    first downs 18.6, touchdowns 2.47, punts 3.65; passes 7.56 yards an attempt; 3rd downs 41.9%
+    (3rd-and-1-2 64.7%, NFL 63; 3-6 52.2%, NFL 47 - passes, not the fall).
   - Presentation: the tackled carrier's ragdoll starts with a downfield push of 1.5 + 1.5 m/s per
     m of fall.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
