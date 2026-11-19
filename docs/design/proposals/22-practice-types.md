@@ -218,6 +218,9 @@ practice week" mood reason (−) that fades over about 2 weeks.
 | Rookie minicamp | Helmets, walkthrough, classroom |
 | Camp | Everything; one padded block a day; block 3 extra work; Competition rep plan |
 
+_Players who skipped the offseason work may report to camp **out of shape**, starting camp tired and with some wear
+(#32 §5b)._
+
 Voluntary attendance is a daily chance (work ethic, professionalism, coachability; low-professionalism veterans skip
 more); absent days become own workouts. Mandatory minicamp and camp: everyone but holdouts. Each player's offseason
 focus (strength, speed, technique, film, weight target, rehab) weights what he gets from the team's sessions.

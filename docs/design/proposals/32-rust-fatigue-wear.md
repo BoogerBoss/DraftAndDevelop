@@ -1,228 +1,238 @@
-# #32 Rust, fatigue and wear — proposal
+# #32 Rust, fatigue and wear — proposal (revised)
 
-_Status: proposal for Rob's review (2026-11-18). Group 2 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: revised 2026-11-19 after Rob's review in chat (per-play energy with recovery every play, +5 a play off the
+field, game workload slowing recovery, mental drops with low energy, fatigue words, physios and S&C for recovery,
+weight room and lifting wear, rust's injury effect and general clearing, transatlantic travel, wear's growth curve).
+For Rob's final look before approval. Group 2 of the implementation order. Every number is a placeholder to tune;
+**the energy recovery rates especially need tuning in the sim** (Rob)._
 
-## What exists today
-**Docs**
-- **Three layers (04 #18, 00 §9):** in-game fatigue (sim) · season wear from hits taken · career health pool feeding
-  aging and retirement (later, stage 6; 04 v1 scope).
-- **Rust (04 T2, 00 §9):** builds without game snaps or shells / full-pads practice, and when returning from injury; a
-  level; a small temporary drop in **technical and mental** ratings by level; **ratings only**, no scripted outcomes;
-  worn off by snaps, shells and full pads; makes rest-only weeks a trade-off.
-- **Injuries (04 #16, 00 §9):** from sim contact + fatigue + wear + hidden proneness.
-- **Rotation (04 #21):** "keep fresh" / "grind it out" per group.
-- **Travel (04 P5, 00 §9, 01 #13a):** tier → fatigue at kickoff, a small dip, a little wear; east-bound harder;
-  **adaptability softens it** (Rob 2026-11-18); director of team operations reduces it; bye after Europe; transatlantic
-  flight day chosen (09 Seg 2).
-- **Ratings that touch this (02 2a, 09 6e):** stamina; **recovery** ("fatigue, mid-week"); **toughness** ("playing
-  through pain and knocks, how quickly he's back from minor hits"). Medical rating **Conditioning** = fatigue recovery,
-  load management, wear (02 P9); the **S&C duty** uses Physical + Conditioning (04 A4).
-- **Facilities (06 U5):** weight room covers physical growth **and wear**; medical centre covers recovery and prevention.
-- **Progression.md:** practice grade includes fatigue, wear and injury (§5d); **season wear lowers physical gains, down to
-  ×0.8** (§5e).
-- **Sliders (08 X2, 09 7a):** fatigue, rust strength, injury rate.
-
-**Code and data** (mgmt practice.cpp, health.cpp; data/practice/practice.json, data/health/health.json)
-- **Fatigue** (`PlayerFile.fatigue`, 0–1): weekly; × 0.55 carry-over each week, + practice days, + 0.25 × snap share per
-  game. Taskmaster ×1.12 / Player's coach ×0.92 on practice fatigue. AI recovery week above team mean 0.42.
-- **Rust** (0–1): +0.22 a week idle, +0.3 a week injured; −0.7 × snap share, −0.5 full pads, −0.35 shells; camp resets it
-  to 0. Effect: technical −4 × level, mental −3 × level (`rusted_rating`).
-- **Wear** (0–1): +0.045 × snap share per game × rotation (0.8 / 1.0 / 1.15) × weight-room facility; carries 25 % into
-  the new league year. Wear lengthens injuries (games out × (1 + 0.8 × wear)); fatigue and wear weight who gets hurt.
-- **Travel:** a strength-point penalty by tier (0 → 0.6), × 1.25 east-bound across 2+ time zones; intercontinental
-  trips add 0.03 wear. Adaptability and operations not used yet.
-- **Nothing reaches the sim yet:** the 11v11 sim has no in-game fatigue (sim-integration-notes §3.3–3.4 ask for it).
+## What exists today (short)
+- **Docs:** three layers (04 #18, 00 §9): in-game fatigue (sim) · season wear · career health pool (later). Rust (04
+  T2): builds without snaps or contact practice and after injury; a small temporary drop in technical and mental
+  ratings; ratings only. Rotation "keep fresh" / "grind" per group (04 #21). Travel by tier, east-bound harder,
+  adaptability softens it (Rob 2026-11-18). Facilities (06 U5): weight room covers physical growth and wear; medical
+  centre recovery and prevention. Staff (02 P9b, #445–447): head athletic trainer, physios (Treatment, Conditioning),
+  S&C coach (Physical, Conditioning, Prevention).
+- **Code** (practice.cpp, health.cpp, practice.json, health.json): weekly fatigue (× 0.55 carry-over), rust, wear
+  (+0.045 × snap share a game × rotation × weight room; 25 % carried into the new year), a travel strength penalty.
+  **Nothing reaches the 11v11 sim yet** (sim-integration-notes §3.3–3.4).
 
 ## Principles
-1. **Four separate things, four time scales:** in-game energy (a play to a game), fatigue (days), wear (a season),
-   career load (a career, later). Rust is the fifth, and it runs the other way: it builds with rest.
-2. **Ratings only** on the field (04 T2): every effect is a rating change or a probability input the sim already reads.
-3. **Every lever has a cost.** Rest clears fatigue and wear but builds rust; pads clear rust but add fatigue, wear and
+1. **Five things on five time scales:** in-game energy (a play to a game) · fatigue (days) · wear (a season) · career
+   load (a career, later) · rust (builds with rest, not work).
+2. **In the game, energy is what lowers ratings.** Fatigue sets the energy he starts at and wear caps how high it can
+   go, so both act through energy. **Rust** keeps its own small rating dip (04 T2).
+3. **Ratings only** (04 T2): every effect is a rating change or a chance the sim already reads.
+4. **Every lever has a cost.** Rest clears fatigue and wear but builds rust; pads clear rust but add fatigue, wear and
    injury risk.
-4. **States show as words** (09 6g): Rested / Tired, Worn, Rusty; the numbers stay hidden.
-5. **Same rules for every team.**
+5. **States show as words** (09 6g); numbers stay hidden. **Same rules for every team.**
 
-## The design
+## The three ratings
+| Rating | Does |
+|---|---|
+| **Stamina** | In games: how much each play costs him and how fast he recovers between plays and on the sideline; how slowly his recovery fades over a game (capacity). |
+| **Recovery** | Between games: how fast fatigue comes off overnight and wear clears each week (with the staff). |
+| **Toughness** | How much wear each hit adds; playing through pain and minor knocks (02, used by #33). |
 
-### 1. In-game energy (the sim)
+**How much each of these three ratings matters needs tuning** (Rob 2026-11-19): the stamina terms in play cost,
+recovery and capacity; recovery's term in nightly fatigue and weekly wear clearing; toughness's term in wear from hits.
+
+## 1. In-game energy (the sim)
 Energy **E**, 0–100, per player, live in the game.
-- **Kickoff:** E = min(100 − 30 × F, Emax), with F = his fatigue (section 2) and **Emax = 100 − 20 × W** (wear,
-  section 3). Travel fatigue arrives through F.
-- **Drain per snap he plays:** effort × (1.35 − 0.7 × stamina ÷ 99) × conditions × fatigue slider.
-  Effort: 1.0 light (QB handoff, a backside lineman on a quick pass) · 2.0 normal · 3.0 heavy (a carry, a deep route, a
-  full-speed rush, a kick return). Conditions: heat and altitude from the city's climate (01 #13), 1.0–1.2.
-- **Recovery off the field:** +2.5 × (0.6 + 0.8 × stamina ÷ 99) per snap on the sideline; +3 between quarters; +15 at
-  halftime; never above Emax.
-- **Effect (ratings only):** below 80, every speed/movement rating and strength −0.3 per point of E under 80 (E 60 →
-  −6); technical −0.1 per point; mental unchanged (concentration lapses are the hidden rating's job, read as before).
-- **Injury:** contact-injury chance × (1 + (80 − E) ÷ 40) below 80.
-- **Substitution thresholds** (game plan rotation, 04 #21): out / back in at **keep fresh 82 / 92 · normal 72 / 88 ·
-  grind 60 / 85**. QBs, OL and specialists never sub for energy above 50.
-- **Targets for the sim to tune to** (placeholders, from pro snap-share norms): QB, OL ~100 %; CB, S 95 %+; WR1 85–95 %;
-  LB 85–100 %; Edge 75–85 %; DL starters 60–75 %; RB1 55–70 %; TE1 70–90 %.
-- **After the game** the sim reports each player's **game load** = energy drained ÷ 400 (a full-time starter ≈ 0.30).
-  Until the sim exists: 0.30 × snap share × position factor (RB 1.2 · DL, Edge 1.1 · LB, OL, TE 1.0 · WR, CB, S 0.9 ·
-  QB 0.7 · K, P, LS 0.3).
+- **Kickoff:** E = min(100 − 30 × F, Emax), F = fatigue (§2), **Emax = 100 − 20 × W** (wear, §3).
+- **Cost of a play he is on the field for** (from what he actually did, as the sim measures it; × (1.35 − 0.7 ×
+  stamina ÷ 99) × heat and altitude 1.0–1.2 × fatigue slider):
 
-### 2. Fatigue (days to weeks)
-**F**, 0–1, per player, updated daily (today's weekly value, made daily).
-- **Gains:** each practice slot: type fatigue (#22) × intensity × coach traits (Taskmaster ×1.12, Player's coach ×0.92,
-  as data) × participation (Full 1, Limited 0.5, DNP 0) × fatigue slider · each game: game load (section 1) · travel
-  (section 5).
-- **Nightly recovery:** F × (1 − n), n = 0.08 × (0.7 + 0.6 × recovery ÷ 99) × (0.9 + 0.2 × S&C Conditioning ÷ 20).
-  At average ratings that is today's ~0.55 weekly carry-over. **Day off** −0.30, **Recovery slot** −0.22 (today's
-  values).
-- **Words:** **Rested** < 0.15 · **Fine** 0.15–0.35 · **Tired** 0.35–0.6 · **Exhausted** 0.6+.
-- **Effects:**
-  | On | Effect |
+  | What he did | Cost |
   |---|---|
-  | Game | kickoff energy (section 1) |
-  | Injury (practice and game) | chance × (1 + 0.8 × F) |
-  | Practice grade | −20 × (F − 0.25) when F > 0.25 (Exhausted ≈ −7 to −15) |
-  | Growth | through the practice grade, **and** each practice session's value × fatigue at its start: Rested ×1.0 · Fine ×0.9 · Tired ×0.6 · Exhausted ×0.25 (#22 §5, Rob 2026-11-19: overworking costs twice, deliberately); his load and session fatigue/injury scale the same way |
-- **Typical levels** (targets): a starter on game day after a standard week ~0.10–0.20; after a Thursday short week
-  ~0.30; after a recovery week ~0.05.
-- AI recovery week stays at team mean F > 0.42.
+  | Uninvolved (backside receiver jogging on a run) | 0.5 |
+  | Light (QB handoff, backside lineman on a quick pass) | 1 |
+  | Normal snap | 3.5 |
+  | Hard snap (a carry, a deep route, a full-speed rush) | 6 |
+  | A long run or return (scales with distance at full speed; a 75-yard run) | 25–35 |
 
-### 3. Season wear (a season)
+- **Recovery every play** (× (0.6 + 0.8 × stamina ÷ 99) × the workload factor below):
+
+  | When | Recovery |
+  |---|---|
+  | On the field, between snaps | +2.5 (+1 in a no-huddle / hurry-up drive) |
+  | **Off the field, every play, including the opponent's plays** | **+5** |
+  | A timeout | +4 |
+  | Between quarters | +6 |
+  | Halftime | back to near his kickoff level (never above Emax) |
+
+  So a QB handing off on a 12-play drive gains energy; a back's 75-yard run costs about 30 and he's back after three
+  plays on the sideline; a defence facing a long drive wears down while its own offence rests; hurry-up tires the
+  defence. Kicks and punts are plays: the units on the field pay, everyone else rests.
+- **Game workload slows recovery:** every play's cost adds to his game workload; all his recovery is × **(1 − 0.4 ×
+  workload ÷ capacity)**, never below ×0.6. **Capacity comes from stamina.** **Halftime clears a third of the
+  workload.** A back's fourth-quarter long run costs the same as his first, but he recovers at about ×0.65 after 25
+  carries; a lightly used QB is barely affected; this is what makes a late run game work against a tired front and
+  rotation pay off.
+- **Effects below 80** (ratings only; **the sizes need tuning**, Rob): speed, movement and strength −0.3 per point
+  under 80 (a softer start is −0.2); technical −0.1; **mental −0.1 (focus slips when tired)**. Concentration lapses
+  stay with the hidden rating too.
+- **Injury:** contact-injury chance × (1 + (80 − E) ÷ 40) below 80.
+- **Substitutions** (rotation, 04 #21): out / back in at **keep fresh 82 / 92 · normal 72 / 88 · grind 60 / 85**; QBs,
+  OL and specialists never sub for energy above 50. Per-player snap limits: #12's snap-limit tag.
+- **Snap-share targets for the sim** (placeholders): QB, OL ~100 %; CB, S 95 %+; WR1 85–95 %; LB 85–100 %; Edge
+  75–85 %; DL starters 60–75 %; RB1 55–70 %; TE1 70–90 %.
+- **Game load** reported to management after the game = his game workload ÷ 400 (a full-time starter ≈ 0.30). Until
+  the sim exists: 0.30 × snap share × position factor (RB 1.2 · DL, Edge 1.1 · LB, OL, TE 1.0 · WR, CB, S 0.9 · QB 0.7
+  · K, P, LS 0.3).
+
+## 2. Fatigue (days to weeks)
+**F**, 0–1, per player, updated daily.
+- **Gains:** each practice session: its level's fatigue (#22: full pads 0.14, shells 0.07, helmets 0.04 …) ×
+  intensity × the practice coach's style (taskmaster ×1.12, player's coach ×0.92) × participation (Full 1, Limited
+  0.5, DNP 0) × fatigue at its start (#22 §5: a tired player's load is lightened) · each game: game load · travel (§5).
+- **Recovery:** nightly F × (1 − n), n = 0.08 × (0.7 + 0.6 × recovery ÷ 99) × (0.9 + 0.2 × recovery staff ÷ 20) ×
+  medical centre (0.95–1.1). **Recovery staff** = the physios' and S&C coach's Conditioning, 60 % physios / 40 % S&C.
+  Day off −0.30; a recovery session −0.22.
+- **Words:** **Rested** < 0.15 · **Normal** 0.15–0.35 · **Tired** 0.35–0.6 · **Exhausted** 0.6+.
+- **Effects:** kickoff energy (§1) · injury chance × (1 + 0.8 × F) · practice grade −20 × (F − 0.25) when F > 0.25 ·
+  **each practice session's value × Rested 1.0 · Normal 0.9 · Tired 0.6 · Exhausted 0.25** (#22 §5; on top of the
+  grade penalty: overworking costs twice, Rob).
+- **Targets:** a starter on game day after a standard week ~0.10–0.20; after a Thursday short week ~0.30; after a
+  recovery week ~0.05. AI recovery week above team mean 0.42.
+
+## 3. Season wear (a season)
 **W**, 0–1, per player.
-- **Gains:** from **hits** in the sim: each contact event he takes or makes adds k × force (0.3 a routine block or
-  engagement, 1 a tackle or being tackled, 2 a big hit or sack) × (1.2 − 0.4 × toughness ÷ 99) × weight-room factor
-  (06 U5, today's facility effect); k (start 0.0015) is calibrated so the season shape below holds. Practice adds per
-  slot: full pads 0.006, scrimmage and joint 0.008, shells 0.002, one-on-ones and team run 0.002, tackling circuit 0.001.
-  Intercontinental travel 0.03 (today's value).
-  **Until contact events exist:** per game, snap share × position factor (RB 0.065 · OL, DL, Edge, LB 0.05 · TE 0.045 ·
-  S 0.04 · WR, CB, QB 0.03 · K, P, LS 0.004) × rotation (keep fresh 0.8, normal 1, grind 1.15, today's values).
-- **Clearing:** −0.012 a week × (0.7 + 0.6 × recovery ÷ 99) × (0.85 + 0.3 × S&C Conditioning ÷ 20); a recovery slot
-  −0.004 extra; **a bye week −0.05**; offseason weeks −0.04 (no games), which replaces today's 25 % carry into the new
-  league year with the same result by camp.
-- **Season shape** (targets): a full-time RB ends the regular season around 0.8 (Beaten up); OL ~0.6; WR, CB ~0.4; QB
-  ~0.35; kickers ~0.05.
+| Source | Adds | Lowered by |
+|---|---|---|
+| **Hits in games** | each contact event: 0.3 a block or engagement, 1 a tackle or being tackled, 2 a big hit or sack, × k (start 0.0015, calibrated to the season shape) | **Toughness** (× (1.2 − 0.4 × toughness ÷ 99)); **medical team and S&C prevention** (× (1.1 − 0.2 × prevention ÷ 20), prevention = head athletic trainer and S&C coach) |
+| **Contact practice** | full pads 0.006 · scrimmage and joint 0.008 · shells 0.002 a session; helmets, walkthrough, classroom 0 | Same as hits |
+| **Weight lifting** (new) | 0.001 a weight-room session | **A better weight room** (× 1.2 at level 1 → × 0.6 at level 5) |
+| Intercontinental travel | 0.03 | — |
+
+Until contact events exist: per game, snap share × position factor (RB 0.065 · OL, DL, Edge, LB 0.05 · TE 0.045 · S
+0.04 · WR, CB, QB 0.03 · K, P, LS 0.004) × rotation (keep fresh 0.8, normal 1, grind 1.15).
+- **Clearing:** −0.012 a week × (0.7 + 0.6 × recovery ÷ 99) × (0.85 + 0.3 × recovery staff ÷ 20) × medical centre
+  (0.95–1.1); a recovery session −0.004 extra; **a bye −0.05**; offseason weeks −0.04 (replaces the 25 % carry into
+  the new year, same result by camp).
+- **Season shape** (targets): a full-time RB ends the regular season ~0.8; OL ~0.6; WR, CB ~0.4; QB ~0.35; kickers ~0.05.
 - **Words:** **Fresh** < 0.2 · **Some wear** 0.2–0.4 · **Worn** 0.4–0.6 · **Heavily worn** 0.6–0.8 · **Beaten up** 0.8+.
 - **Effects:**
   | On | Effect |
   |---|---|
-  | Game | Emax = 100 − 20 × W (worn players start lower and recover to less) |
+  | Game | Emax = 100 − 20 × W |
   | Injury chance | × (1 + 0.6 × W) |
-  | Injury length | games out × (1 + 0.8 × W) (today's `wearFactor`) |
+  | Injury length | games out × (1 + 0.8 × W) |
   | Practice grade | −12 × (W − 0.3) ÷ 0.7 when W > 0.3 |
-  | Physical growth (progression.md §5e) | ×1.0 at W ≤ 0.3, falling linearly to **×0.8 at W ≥ 0.8**, on size/strength/power and speed/movement |
-- **Levers:** rotation, rest days (#22), fewer padded slots, the bye, a good S&C coach and weight room.
+  | Physical growth (size/strength/power, speed/movement) | ×1.0 to Some wear · falling through Worn · **×0.8 at Heavily worn · ×0.6 at Beaten up** (Rob 2026-11-19; updates progression.md §5e's "down to ×0.8") |
+- **Levers:** rotation and snap limits, rest days and rep tags (#22), fewer padded sessions, the bye, good recovery
+  staff, prevention and facilities.
 
-### 4. Rust
-**R**, 0–1, per player (04 T2; today's numbers kept).
-- **Builds:** +0.22 for a week with **no game snaps and no shells-or-pads work** (full pads, scrimmage, joint, shells,
-  one-on-ones, team run, tackling circuit); +0.30 a week while injured; dead periods and the programme add +0.22 a week
-  (no pads allowed) until camp.
-- **Clears:** game snaps −0.7 × snap share; per slot: scrimmage −0.6, full pads and joint −0.5, shells −0.35, team run
-  −0.3, one-on-ones −0.2, tackling circuit −0.1; **specialists** (K, P, LS) also clear −0.35 per special-teams slot.
-  Limited participation halves clearing. Camp's padded days clear it the normal way (today's hard reset to 0 goes).
+## 4. Rust
+**R**, 0–1, per player.
+- **Builds:** +0.22 a week with no game snaps and no contact practice; +0.30 a week while injured; dead periods and
+  the programme +0.22 a week until camp.
+- **Clears:** game snaps −0.7 × snap share. **Any field session clears some for everyone** (Rob): helmets −0.1,
+  shells −0.35, full pads −0.5, scrimmage −0.6, joint practice −0.5. **Specialists** (K, P, LS) clear −0.2 in any field
+  session (kicking reps), −0.35 in a special-teams focus. Limited participation halves clearing. Camp's padded days
+  clear it normally (no hard reset).
 - **Words:** **Sharp** < 0.1 · **A little rusty** 0.1–0.35 · **Rusty** 0.35–0.65 · **Very rusty** 0.65+.
 - **Effects:**
   | On | Effect |
   |---|---|
-  | Game | technical −4 × R, mental −3 × R, × the rust-strength slider (today) |
-  | Practice grade | −5 × R (out of rhythm) |
-  | Injury | none of its own: a returning player's risk is the re-injury window (#33, 04 #17) |
-  | Growth | none of its own |
-- **Examples:** a starter after a recovery week (no shells, no pads) ~0.22 → about −1 technical on Sunday, gone after the
-  game. A player back from 6 weeks out: 1.0 → −4 technical / −3 mental in his first game, ~0.3 after a full week of
-  practice and a game, Sharp after two.
+  | Game | technical −4 × R, mental −3 × R, × rust-strength slider (unchanged) |
+  | **Injury** | **chance × (1 + 0.5 × R)** (Rob: a player who hasn't played in a long time is more likely to get hurt) |
+  | Practice grade | −5 × R |
+  | Growth | none of its own (practice covers it) |
+- **Example:** back from 6 weeks out: −4 technical / −3 mental and a higher injury chance in his first game; Sharp after
+  about two weeks of practice and games.
 
-### 5. Travel
-Added to F on the travel day (section 2), so it acts through kickoff energy and a little wear.
-- **Tier load** (01 #13a tiers): local 0 · regional 0.02 · national 0.04 · cross-country 0.07 · intercontinental 0.15.
-- **× 1.25 east-bound** across 2+ time zones (today's rule).
-- **× adaptability:** 1.2 − 0.4 × adaptability ÷ 20 (1–20 scale, #27: a 20 travels at ×0.8, a 1 at about ×1.2) (00 §9, Rob 2026-11-18).
-- **× operations:** 1.1 − 0.2 × the director of team operations' Organisation ÷ 20 (04 P5).
-- **Transatlantic flight day** (09 Seg 2): flying late lands the whole load the day before the game; each day earlier
-  removes a third of it by game day (jet lag passes), at the cost of practising at the away site (the planner offers
-  only walkthrough, helmets, film and shells there).
-- **Bye after a Europe trip** (04 P5) clears the extra wear with the normal bye rate.
-- The placeholder strength-point penalty (`tierPenalty`) goes once the sim reads kickoff energy.
+## 5. Travel
+Added to F on the travel day.
+- **Tier load** (01 #13a): local 0 · regional 0.02 · national 0.04 · cross-country 0.07 · **transatlantic = a normal
+  travel day plus a little for the longer flight: 0.07 + 0.03** (Rob 2026-11-19).
+- × 1.25 east-bound across 2+ time zones; × adaptability (1.2 − 0.4 × adaptability ÷ 20; hidden traits on 1–20, Rob);
+  × operations (1.1 − 0.2 × director of team operations' Organisation ÷ 20).
+- **The transatlantic flight day** you pick (01 C12) only decides where you practise; once there, managing fatigue is
+  your practice choices. The old "a third off per day early" rule goes.
+- A bye after a Europe trip clears wear at the normal bye rate. The placeholder strength penalty goes once the sim reads
+  kickoff energy.
 
-### 6. Medical and staff inputs
-| Input | Acts on |
+## 5b. Reporting to camp out of shape (Rob 2026-11-19)
+Occasionally a player reports to camp out of shape and **starts camp with fatigue and wear**.
+- **Chance** (placeholders): 2 % + 25 % × (1 − his offseason adherence, #22 §9) · +5 % after a big new contract ·
+  +3 % aged 30+ · +10 % after a holdout · lower with high work ethic and professionalism. Target: about 1–3 players a
+  team each camp, most of them mildly.
+- **How badly:**
+  | Level | Starts camp with | Also |
+  |---|---|---|
+  | **A little out of shape** | fatigue 0.25 (Normal), wear 0.15 | — |
+  | **Out of shape** | fatigue 0.45 (Tired), wear 0.30 (Some wear) | body weight 10–15 lb over his target (#22 §9 weight targets) |
+- **Effects** come through the normal rules: lower value from every camp session (#22 §5), a lower practice grade,
+  higher injury risk, a lower energy cap in preseason games. It wears off over the first two to three weeks of camp
+  with normal recovery; a recovery-heavy start clears it faster at the cost of camp reps.
+- **What you see:** a camp report-day line ("Reported out of shape: 2", with names) and the state chips; a news item for
+  a notable player. The code-of-conduct meeting (05 L6) can set a conditioning standard with a fine for missing it
+  (a team rule, as other rules there). Mood: a player fined or called out reacts by personality (05), never a change
+  in personality.
+- **AI teams:** same rules; their camp plans give out-of-shape players lighter early reps.
+
+## 6. Staff and facilities
+| Who / what | Acts on |
 |---|---|
-| S&C duty: effective Conditioning (04 A4) | fatigue recovery, wear clearing (sections 2–3) |
-| S&C duty: effective Physical | physical growth (progression.md §5e, unchanged) |
-| Prevention (average of head athletic trainer and S&C coach) | injury chance × (1.1 − 0.2 × prevention ÷ 20) |
-| Weight room (06 U5) | wear gain (today's effect) and physical growth |
-| Medical centre (06 U5) | treatment and prevention (today's effect) |
+| **Recovery staff:** physios' and S&C coach's Conditioning (60 / 40) | fatigue recovery, wear clearing |
+| **Prevention:** head athletic trainer and S&C coach | injury chance × (1.1 − 0.2 × prevention ÷ 20); wear from hits and contact practice |
+| S&C coach's Physical | physical growth (progression.md §5e) |
+| **Weight room** | physical growth; wear from lifting |
+| **Medical centre** | fatigue recovery and wear clearing × 0.95–1.1; treatment (#33) |
 
-### 7. The weekly practice grade's health term (progression.md §5d)
-Fatigue, wear and rust penalties above, plus **−5 for a week practised Limited through an injury**; the health term is
-capped at **−25** in total. A DNP week has no grade.
+## 7. Practice-grade health term (progression.md §5d)
+Fatigue, wear and rust penalties above, plus −5 for a week practised Limited through an injury; capped at −25.
+A DNP week has no grade.
 
-### 8. Career health pool (later, stage 6 — hook only)
-Each season adds that season's **average W** to his **career load**. Not designed here; the hook is that a career load
-well above his position's norm brings his cliff age forward (02 2b) and raises retirement chance (02 #13). Its numbers
-belong with #20 soak data.
+## 8. Career load (hook only)
+Each season adds his average W to a career load; later, a load well above his position's norm brings his cliff age
+forward and raises retirement chance. Designed with #20's soak data.
+
+## 9. Game-day rating order (consistency, agreed 2026-11-19)
+True rating → × position proficiency (#26) → scheme (#3) → rust → morale (05) → game form (#31) → in-game energy.
+Example, a true 80 corner: at safety (95 %) 76 → new to the scheme −2 → 74 → a little rusty −1 → 73 → unhappy −1 → 72
+→ a good day +1 → 73 → energy 70 on this play: speed −3.
 
 ## What you see
-- **Words everywhere, numbers nowhere** (09 6g): fatigue, wear and rust as words with the state's colour-free label.
-- **Player page → Development and health** (09 6a): medical block shows "Fatigue: Fine · Wear: Worn (rising) · Rust:
-  Sharp"; the Why? lists the sources in words ("+ 3 full games running", "− bye week").
-- **Team → Practice and training**, context column: counts by state (#22).
-- **Depth chart:** a small state chip on worn and rusty starters.
-- **Game day:** the pre-game screen lists Tired / Heavily worn starters; during games, key players' energy appears as a
-  bar in the jump-in context screen (07 G3 already lists "key players' fatigue").
-- **Front Office Handbook:** one card each for fatigue, wear and rust (factors and direction, no formulas, 09 6f).
+- **Words everywhere, numbers nowhere:** player page "Fatigue: Normal · Wear: Worn (rising) · Rust: Sharp"; the Why?
+  lists sources by sign (#30).
+- **Practice planner** context column: counts by state (#22). **Depth chart:** a state chip on worn and rusty starters.
+- **Game day:** pre-game list of Tired and Heavily worn starters; key players' energy bars in the jump-in screen.
+- **Handbook:** fatigue, wear, rust and energy cards (factors and direction, no formulas).
 
 ## AI teams
-Same rules. AI rotation: keep fresh for a group when its average W > 0.45 (today's `aiFreshAboveWear`); recovery week
-above team F 0.42; rest worn veterans on Wednesdays (#22).
+Same rules. AI rotation keep fresh for a group when its average W > 0.45; recovery week above team F 0.42; rest worn
+veterans on Wednesdays (#22); snap-limit tags by the same suggestion rule (#12).
 
 ## Interactions
-- **#22:** each type's fatigue, wear, rust; participation; rest days; the Monday split.
-- **#33 / 04 #16:** fatigue, wear and energy multiply injury chance; wear lengthens injuries; rust returns after injury.
-- **progression.md:** practice grade health term (§5d), wear's physical multiplier (§5e).
-- **The sim:** kickoff energy, Emax, drain and recovery, energy effects on ratings, contact events → wear, game load
-  back to management (sim-integration-notes §3.3–3.4).
-- **Sliders:** fatigue rate scales drain and practice fatigue; rust strength scales the rust dip; injury rate untouched.
+#22 (session fatigue, wear and rust by level; fatigue scales each session; rest days, rep tags) · #12 (snap-limit tag)
+· #33 / 04 #16 (energy, fatigue, wear and rust multiply injury chance; wear lengthens injuries; toughness) ·
+progression.md (§5d health term, §5e wear multiplier now ×0.8 / ×0.6) · the sim (energy model, contact events → wear,
+game load out) · sliders (fatigue rate scales costs and practice fatigue; rust strength scales the dip).
 
 ## Soak checks
-- Snap shares by position match the sim targets (section 1).
-- Average wear by position at weeks 9 and 17; share of starters Heavily worn or worse by week 17 (RB high, QB low).
-- Team mean fatigue never stuck above the recovery threshold for 3+ weeks.
-- Rust: average technical dip of players returning from 4+ week injuries in their first game (~−3 to −4).
-- Wear's growth cost: physical growth of heavy-workload young players vs light-workload ones (gap visible, not huge).
-- Travel: away win % by tier (small slope; transatlantic worst).
+Snap shares by position match the sim targets; average wear by position at weeks 9 and 17 (RB high, QB low); team
+fatigue never stuck above the recovery threshold 3+ weeks; rusty returners' first-game dip ~−3 to −4 technical and a
+higher injury rate; wear's growth cost visible but not huge; away win % by travel tier (small slope).
 
 ## Build notes
-- **health.json:** `wear` gains per contact / per slot / per position (placeholder), weekly clearing, bye and
-  offseason rates; drop `carry`. `travel`: tier loads, adaptability and operations factors; keep east-bound.
-- **practice.json:** per-type fatigue and rust per slot (#22); daily recovery `n`; state word thresholds; practice
-  grade penalties.
-- **Code:** daily fatigue step; rust clear per slot and per specialist ST slot; wear clearing weekly; physical growth
-  multiplier from W in the weekly development step; `travel_penalty` → a fatigue load; `rusted_rating` unchanged.
-- **Sim hand-off:** E model (kickoff, drain, recovery, effects, thresholds), contact force → wear, game load out.
+- **health.json:** wear by contact, practice level and lifting; weight-room lifting factor; prevention and recovery-staff
+  weights; weekly clearing, bye and offseason rates (drop `carry`); travel tier loads incl. transatlantic, adaptability
+  and operations factors; rust injury factor.
+- **practice.json:** fatigue and rust by level (#22); daily recovery; state words; practice-grade penalties.
+- **Code:** daily fatigue step; per-session fatigue scaling; rust clearing by level and for specialists; weekly wear
+  clearing; physical growth multiplier from W; `travel_penalty` → a fatigue load.
+- **Sim hand-off:** per-play costs from measured effort, the recovery table, tempo, game workload and capacity, halftime,
+  effects, thresholds, contact events → wear, game load out. **Recovery rates to be tuned in the sim** (Rob).
 
 ## Questions for Rob
-1. **Recovery drives day-to-day fatigue and wear clearing; stamina drives in-game drain and sideline recovery;
-   toughness lowers wear from hits.** _Recommend yes (fits 02's definitions)._
-2. Energy below 80 lowers **speed/movement and strength** most, technical a little, **mental not at all**? _Recommend
-   yes; concentration lapses stay with the hidden rating._
-3. Wear shown in **five words** (Fresh → Beaten up)? _Recommend yes._
-4. Replace the 25 % wear carry into the new league year with **weekly offseason clearing**? _Recommend yes (same result
-   by camp, fewer special cases)._
-5. Rust gets **a small practice-grade penalty** (−5 at full rust) but no growth or injury effect of its own?
-   _Recommend yes._
-6. **Specialists' rust** clears with special-teams slots? _Recommend yes, or kickers rust every quiet week._
-7. Transatlantic **early flight** removes a third of the travel load per day, at the cost of a limited practice menu
-   abroad? _Recommend yes._
-8. Leave the **career health pool** as a hook (season average wear → career load) until the soak work (#20)?
-   _Recommend yes._
-9. **Consistency:** hidden traits on #27's 1–20 scale: this proposal was written on today's 1–99 code scale; the
-   review converted the adaptability factor in §5 to ÷ 20 (shown in the text). If Rob keeps 1–99 (#27 Q1), revert.
-   _Recommend: 1–20._
-10. **Consistency:** fatigue's lowest word was "Fresh", the same as wear's lowest. Renamed to **Rested** (§2,
-   principle 4) so each word means one thing (#24 rule 3); #24 now lists fatigue, wear and rust as states with these
-   words, not on its risk ladder. _Recommend: yes._
-11. **Consistency:** one rating-modifier order on game day: **true rating → × position proficiency (#26) → scheme
-   offset (#3) → rust (#32) → morale (05 L2) → game form (#31) → in-game energy (#32)**. #3 and #26 stopped at
-   morale; #31 and #32 didn't place theirs. _Recommend: yes._
-12. **Consistency:** progression §5e says season wear lowers physical gains "down to ×0.8 when heavily worn"; here
-   ×0.8 is reached only at Beaten up (W ≥ 0.8), Heavily worn giving about ×0.84–0.88. _Recommend: keep this curve and
-   read progression's "heavily worn" loosely (no approved threshold is defined there)._
+**Answered 2026-11-19:** Q1 stamina, recovery and toughness as above · energy recovers every play, +5 a play off the
+field incl. the opponent's plays, recovery slows with game workload (tune) · low energy lowers mental too; sizes to tune
+· fatigue words Rested · Normal · Tired · Exhausted · physios and S&C drive recovery and wear clearing; medical and S&C
+limit wear; the weight room lowers lifting wear · Q3 wear in five words · Q4 weekly offseason clearing · Q5 rust keeps
+its rating dip, gains an injury effect, no growth effect · Q6 every field session clears some rust; specialists too ·
+Q7 transatlantic = a travel day plus a little · Q8 career load a hook · Q9 hidden traits 1–20 · Q10 Rested ·
+Q11 the game-day order · Q12 ×0.8 at Heavily worn, ×0.6 at Beaten up.
+
+**Left for the final look:** none beyond confirming this write-up.

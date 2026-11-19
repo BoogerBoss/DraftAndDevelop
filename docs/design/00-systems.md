@@ -285,11 +285,22 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   return at higher risk; major can't.
 - **Injury report (04 P3):** published league-wide; fines if caught misleading; AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
-- **Fatigue (04 #18):** in-game fatigue (sim) · season wear from hits · career health pool (later). Rotation setting
-  per group ("keep fresh" / "grind it out").
-- **Rust (04 T2):** builds without game snaps or shells / full-pads practice, or after injury; a small temporary drop
-  in technical and mental ratings by level; worn off by snaps, shells and full pads. Makes rest-only weeks a trade-off.
-- **Travel (04 P5; 09 Seg 2):** travel tier → fatigue at kickoff, a small dip, a little wear; east-bound harder; a player's
+- **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
+  **In-game energy** (0–100): each play costs what he did (uninvolved 0.5 · light 1 · normal 3.5 · hard 6 · a long run
+  25–35); recovers every play (+2.5 on the field, +1 in hurry-up; **+5 every play off the field, the opponent's
+  included**; timeouts, quarters, halftime); recovery slows as his game workload builds (to ×0.6; halftime clears a
+  third). Below 80 it lowers speed, movement and strength most, technical and mental a little, and raises injury
+  chance. **In the game only energy (and rust) lowers ratings; fatigue sets the starting energy and wear caps it.**
+  Subs follow rotation (keep fresh / normal / grind) and #12's snap-limit tag. **Fatigue** (days; Rested · Normal ·
+  Tired · Exhausted) from practice by level, games and travel, cleared nightly by recovery and the recovery staff
+  (physios 60 % / S&C 40 % Conditioning) and the medical centre; it scales each practice session and lowers the
+  grade. **Wear** (a season; Fresh → Beaten up) from hits, contact practice and a little from lifting; toughness and
+  prevention (head athletic trainer + S&C) lower football wear, a better weight room lowers lifting wear; cleared
+  weekly, faster at the bye; physical growth ×0.8 at Heavily worn, ×0.6 at Beaten up. **Rust** keeps its technical and
+  mental dip (04 T2), raises injury chance, clears in every field session (specialists too). **Out of shape at camp:**
+  occasionally a player reports with fatigue and wear (chance from skipped offseason work, a big new contract, age,
+  holdouts). Career load: a hook. **Stamina, recovery and toughness's weights and all recovery rates are to tune.**
+- **Travel (04 P5; 09 Seg 2; #32):** travel tier → fatigue (transatlantic = a travel day plus a little), a little wear; east-bound harder; a player's
   hidden **adaptability** softens it (Rob 2026-11-18);
   director of team operations reduces it. Every trip leaves the day before; you pick only the transatlantic flight day.
 
@@ -574,9 +585,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 31. **Randomness, revisit** (was C4): 09's realism slider is undefined. Decide whether a play-outcome luck setting is
     wanted at all (it would sit in the one engine, so it affects played and simmed games alike); development luck stays
     with item 1.
-32. **Rust, fatigue and wear:** turn the concepts (04 #18, T2) into numbers: how in-game fatigue, season wear and
-    rust build and clear, and what each does to performance, injury risk, practice quality and growth (e.g. heavy
-    wear lowers physical gains). Feeds item 1.
+32. ~~**Rust, fatigue and wear**~~ — **done:** approved 2026-11-19 (§9; proposals/32-rust-fatigue-wear.md).
 33. **Injury impact on ratings and potential:** which ratings each injury lowers (physical and body-dependent
     technical; mental only from concussions), how lost ratings come back (faster than new growth), and the chance
     of losing rating potential (lower with high healing). Feeds item 1.

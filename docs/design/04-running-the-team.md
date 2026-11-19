@@ -192,7 +192,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 | 16 | Injury source | **Injuries come out of the on-field sim**: contact events (who, how hard, angle) + fatigue + wear + hidden injury proneness → type and severity by body part. **Affects sim code from stage 2** |
 | 17 | Recovery and status | Recovery as a narrowing range of weeks; re-injury risk |
 | 17a | **Wednesday injury report** | **New.** Weekly practice participation report (e.g. Wed / Thu / Fri: did not practise / limited / full) and a final game status (Out / Doubtful / Questionable). Published league-wide for every team, so you read opponents' reports too. **You can set your report manually or delegate it** (e.g. to the head coach / medical staff), and players react: a banged-up player may resent not being listed; one who expects to play may resent being labelled; one with a minor knock may appreciate being listed. Reactions depend on personality. Detail in pass 2 |
-| 18 | Fatigue and wear | 3 layers: in-game fatigue (sim), season-long wear from hits taken, career health pool feeding aging and retirement |
+| 18 | Fatigue and wear | 3 layers: in-game fatigue (sim), season-long wear from hits taken, career health pool feeding aging and retirement. **Numbers: #32 (approved 2026-11-19; 00 §9): per-play energy, daily fatigue, season wear, rust, out of shape at camp** |
 | 19 | Playing through injury | Medical staff recommend, you decide, personality affects his willingness; risk of aggravation |
 | 20 | Medical staff | Quality affects recovery speed, in-game risk and diagnosis accuracy (injury fog) |
 | 21 | Rotation | "Keep fresh" vs "grind it out" per position group |

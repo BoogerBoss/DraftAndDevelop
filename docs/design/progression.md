@@ -63,6 +63,14 @@ Four columns describe a player's profile and decide which rules a rating follows
   costs steeply more, **capped at +3 per rating**. Players can study a little past their natural limit, never
   far.
 - **Overall safety rail:** overall never ends more than **+3 above overall potential**; the soak checks it.
+- **The top of the scale (Rob 2026-11-19).** **Generated players' overall potential is capped in the low 90s
+  (placeholder 92)**: prospects, generated veterans at league start and the set history. A **93** is potentially the
+  best player in the league; a **94–95** is the best player in league history at his position. Only the soft
+  overshoot (+3, technical and mental, steeply costly) carries a 92-potential player past 92, so 95 is the practical
+  ceiling and 94–95 happen a handful of times in a long save. Individual ratings still run to 99 (a 99-speed receiver
+  is fine); the cap is on overall. Generation scales a player's rating potentials down when they would derive an
+  overall potential above the cap. Targets for the soak (#20): the best at each position in a typical season about
+  90–93; a 94+ at any position rare (placeholder: under one a decade league-wide per position).
 
 ## 3. The prospect profile (the matrix)
 For each column a profile sets two things independently:
@@ -190,7 +198,7 @@ too; they act as their own growth source (5c) and as a share of practice (5b) so
 | **Training facility / practice fields** (1–5) | all practice growth | ×0.95 → ×1.08 |
 | **Film and analytics facility** (1–5) | mental | ×0.95 → ×1.08 |
 | **Staff stability** (years with his position coach: 1st, 2nd, 3rd+) | technical, mental | ×0.95 / ×1.0 / ×1.05 |
-| **Season wear** (#32) | size/strength/power, speed/movement | down to ×0.8 when heavily worn |
+| **Season wear** (#32) | size/strength/power, speed/movement | ×1.0 to Some wear · ×0.8 at Heavily worn · ×0.6 at Beaten up (#32, Rob 2026-11-19) |
 | **Mentor** (#8, placeholder) | mental | up to ×1.1 |
 | **Medical staff** | no direct effect: fewer and shorter injuries mean more practice weeks | — |
 

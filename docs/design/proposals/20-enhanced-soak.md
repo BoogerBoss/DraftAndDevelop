@@ -74,7 +74,8 @@ over the three seeds. Kickers, punters and long snappers are left out of the rat
 | FB | report only | |
 | K / P / LS | own check: median about 72–78, 2–4 at 85+ league-wide, 90+ in at most 1 season in 5 | |
 | 85+ total | 90–200 | |
-| Rostered 90+ (existing) | 20–80 | |
+| Rostered 90+ (existing) | 20–80, **to re-base** under the overall cap (progression.md §2: generated potential ~92; best at a position ~90–93, 94+ rare); 85+ ratios stay the main check | |
+| 94+ players | rare: under about one a decade per position league-wide | |
 
 Table: group × season (90+ / 85+), plus the top 3 overall per group in the last season. This also tells the
 "top contract by position" watch item whether a position has stars to pay (§7f).

@@ -389,6 +389,8 @@ draft age.
 8. **International share:** 3.5 % in 2027, +0.5 points a decade, capped at 6 %? _Recommend yes._
 9. **02's type table:** mark 02's "Prospect types" table superseded by this mapping (Raw athlete → Project player;
    International → origin flag)? _Recommend yes (stale-text tidy)._
+10a. **Overall cap (Rob 2026-11-19, progression.md §2):** generated overall potential capped at about 92 (today's
+    `maxPotential` 97 goes); kickers' lower ceiling in §9b scales down with it (about 88)? _Recommend yes._
 10. **Position shape (§9b, added 2026-11-19):** add per-position elite share, spread and class share as in §9b's
     table, as odds tuned by #20 and #21, never caps? _Recommend yes; the targets came from your calls on QB, RB and
     kickers in the position review._
