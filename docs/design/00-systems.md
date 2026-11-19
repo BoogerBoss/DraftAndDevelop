@@ -355,6 +355,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Who plans, who runs:** you plan (grid, presets, or delegate). The **running offence / defence practice** duty
   holders (§7) run it: one third of the coaching input to the weekly practice grade, plus install and practice
   injuries.
+- **Joint practices (#19, approved 2026-11-19):** in camp only, up to 2 partners × 2 days, **host at most one**
+  (with two, host one and travel to the other); within the national travel tier. A "Full pads · Joint practice"
+  session (growth and injury ×1.1); a little extra evaluation of your own players (×1.25 that session) and a modest
+  read on the partner's (+4 % starters, +6 % depth); lets you rest starters in that preseason game. Scuffles (about
+  10 % a session; brawls end it) are news, mood and discipline. **You book it** at camp opening (delegable to the head
+  coach); partners accept by coach relationships. AI teams book by the same rules.
 - **Individual work (04 #7; one system):** you assign a focus (a rating group, up to 3 ratings, or a new position);
   20 % of his practice growth shifts to it. Block 3 extra work earns **about 20–95 % of its benefit by personality**.
   No team cap; each focus adds load to his position coach.
@@ -579,7 +585,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     (extra game, international games), scheme trends, coaching-carousel trends.
 
 **Practice**
-19. **Joint practices** in camp.
+19. ~~**Joint practices** in camp~~ — **done:** approved 2026-11-19 (§10; proposals/19-joint-practices.md). Cross-team
+    relationships from them: noted for #5.
 
 **Testing**
 20. **Enhanced soak test:** add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury

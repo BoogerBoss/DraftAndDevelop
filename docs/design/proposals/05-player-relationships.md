@@ -252,8 +252,10 @@ sections 1–5.
 - **#07 Conditional promises:** a broken conditional promise after the target was met is a Defining memory; kept
   ones are Major good memories.
 - **#08 Mentoring:** mentorships create lasting likes and the "Mentored by him" memory; a Grudge blocks a pairing.
-- **#19 Joint practices (Group 2):** recommend fights there **don't** create cross-team grudges (news and discipline
-  only), to stay clear of section 7.
+- **#19 Joint practices (Group 2, approved 2026-11-19):** **Rob wants joint practices to create relationships across
+  teams** (a scuffle that starts a grudge, a mutual respect between rivals who battled all week). Design it here,
+  inside section 7's limits (no rise from a tie, symmetric, nothing generated to oppose the user) and after the legal
+  check. Until then, joint-practice scuffles are news, mood and discipline only.
 - **#13 Staff loop (Group 8):** can add staff memories to the same store (a coach you fired).
 - **02 #23 retired players becoming staff:** their memories and ties come with them, so "won't work with" (09 5h) can
   come from a player-era Grudge.
