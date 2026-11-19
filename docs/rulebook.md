@@ -1511,19 +1511,14 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     24-26).
 - **Kneel:** leading in the 4th with the clock running, when the downs left can burn the clock
   (40 s each, minus 40 per defensive timeout).
-- **Kicks** (rolls against Rules data until they're live plays; R: 07-special-teams.md, 2025+):
-  - **Kickoffs:** touchback to the 35 20%; short / out of bounds 2.5% (ball at the 40); lost muff
-    0.8% (kicking team at the 25); otherwise returned, starting at about the 29 (sd 7), 4% returned
-    to the 40-60, 0.4% for a touchdown. Average start after a return about the 30 (NFL ~31).
+- **Kicks** are live plays (section 24) except the onside kick:
   - **Onside:** declared by a team down 1-16 in the last 3 min of the 4th; recovered 7% (NFL 5-9%);
     ball at the 45 either way.
-  - **Punts:** gross 47.5 (sd 5); from plus territory he aims short of the goal line (inside the
-    10) instead. Into the end zone: touchback (20). Otherwise fair catch 27% / downed or out 18% (35%
-    / 35% when pinning) / returned the rest (9.5 yd, sd 6; 0.5% for a touchdown); blocked 0.4%.
-    Net about 40 (NFL 41-42).
-  - **Field goals:** make rate by distance, piecewise: 99% at 20, 95.5% at 30, 86% at 40, 74.5% at
-    50, 69% at 55, 40% at 63 (40-49 ~78%, 50+ ~72%; NFL 77-80% and ~72%).
-  - **Extra point** 95%.
+  - **Kickoffs:** 28% aimed through the end zone (`Rules::kickoff_deep_rate`), the rest into the
+    landing zone. **Punts:** from his own 42 on (`Rules::punt_pin_from`) he aims inside the 10.
+  - **Field goals and extra points** (the extra point a 33-yard kick) are kicked live from the hash
+    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`; more from 46+). The 57-yard limit
+    above and the make table in Rules (now only the decision's guide) stay.
 - **Two-point tries** (R: 07 4.4, 08 6): the 4th-quarter chart by margin after the touchdown: go
   when down 2 or 5 or up 1, 5 or 12; down 8 at 45% (+35 points x aggression); otherwise kick (4%).
   Earlier in the game 6% of touchdowns (x(1 + 1.5a) for aggressive coaches, x(1 - 0.7a)
@@ -1660,7 +1655,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Contact rules 11b beyond the flags: the continuous jam inside 5 yards (receiver in front,
     release when level) - today one jam at the line - and illegal contact once the QB leaves the
     pocket is not called at all (the restriction just ends).
-  - Live kicking plays (kickoffs, punts and field goals are rolls).
+  - Kicking plays beyond section 24: kick-return schemes (pulls, doubles, reverses), punt-block and
+    punt-safe modes, fakes, penalties on kicks, weather and wind. Punt returns are short (section 24).
 
 ## 21. Penalties
 
@@ -1893,3 +1889,75 @@ Every number is a placeholder to tune.
   4.16 yards a carry, 7.30 yards a pass attempt, 2.74 sacks, 2.51 touchdowns, 3rd downs 39.7% - the
   same as without it within the noise, so no re-centring was needed: the tuning targets hold with
   off days on.
+
+## 24. Kicking plays
+
+Rob 2026-11-19 (`KickPlay`, `kick_field_goal`; research docs/research/football-philosophy/
+07-special-teams.md 1-4, 9). Played on the field with 22 players: the kicking team tackles, the
+return team blocks and carries. Ratings: the kicker's and punter's `KickerRatings` (power,
+accuracy, hang), the returner (`Team::returner`: speed 88, elusiveness 82, vision 80, hands 80 by
+default - a specialist), the units (`Team::st_coverage`, `st_blockers`: speed 80, tackling 72,
+block shedding 68, the new **blocking** rating - blocking in space - 70).
+
+- **The dynamic kickoff:** kicked from the kicking team's 35; ten coverers across the receivers' 40
+  (evenly from 20 yd one side to 20 the other); five blockers on their 35, four on their 30, a
+  second man up at the 18, the returner at the 3. Everyone but the returner is frozen until the ball
+  comes down or he touches it.
+  - **The kick** (T): through the end zone - landing 3 yd deep to 1 yd out (+-(1 + 3 x (1 - power))),
+    hang 3.9 s - or into the landing zone, landing at the 7 (sd 2.5 + 5 x (1 - accuracy)), hang
+    3.7 s; toward a numbers, 6 yd either side (sd 3 + 6 x (1 - accuracy)).
+  - **Where it comes down:** in the end zone in the air - a touchback, the 35; beyond the 20 or out
+    of bounds - the 40; in the landing zone and not caught - it rolls back 3 m/s, he picks it up; if
+    it rolls into the end zone - the 20.
+  - **Blocks:** each front blocker takes his man by count (both lines sorted across the field) and
+    at the release has his hands on him if he's within 6 yd (the lines start 5 yd apart); the
+    second man leads the returner onto the nearest coverer nobody has.
+- **The punt** (spread punt): the gunners split 22 yd, the five linemen, two wings and the
+  personal protector; the punter 14 yd deep. Snap 0.8 s, the kick at 2.05 s. Blocked 0.4% (a roll).
+  - **The kick** (T): for distance, gross 43.5 + 5 x power (sd 3.5 + 3 x (1 - accuracy)), hang
+    0.075 x gross + 0.3 + 0.8 x hang (4.2-4.5 s); from his own 42 on, pinned - aimed at the 8 (sd 3
+    + 5 x (1 - accuracy)), hang 4.3 s. Directional: 8 yd to one side.
+  - **Coverage:** the gunners go at the snap, downfield in their lanes, then straight at the catch
+    (T: chasing the ball in the punter's hands, they ran back toward him for 2.5 s; in their wide
+    lanes they got there 13 yd short); the rest at the kick, in lanes that squeeze as they close.
+  - **The return team:** a vise on each gunner (a 0.2-0.7 s jam), the line holding up the man
+    across to 0.3 s after the kick; then they peel back to a wall along the wider side of the field
+    (8 yd in front of the catch and 4 across, to 20 in front and 15 across), each taking the nearest
+    coverer nobody has.
+  - **The returner:** lets it go if it'll land inside his 10 or out of bounds (it rolls on at 4.5
+    m/s, 1.5 on a pooch, and is downed where it stops or a coverer gets to it; into the end zone - the
+    20); calls a fair catch when the nearest coverer would be on him within 0.7 s of the catch (8.5
+    m/s); otherwise catches it and returns it behind the wall.
+- **The return** (both): a muff with chance 0.01 + 0.03 x (1 - hands) (twice that on a bouncing
+  ball) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
+  the widest seam among the coverers in the next 15 yd (a punt return: behind the wall while he's
+  within 15 yd of the catch), steering around the free coverers within 6 m in front of him, not the
+  blocked ones. The kicker trails as the last man.
+- **Blocks in space:** a blocker within 2 m of his man, not behind him, gets his hands on him - a
+  hands link as the line's (12000 N/m, torn free beyond 2200 + 1500 x edge N; edge = his blocking -
+  the coverer's block shedding) - held 1.0-2.5 s plus 0.7 s per point of edge, never let go with
+  chance 0.06 + 0.1 x edge; held, the coverer drives at 40% and can only reach out for an arm tackle.
+  (T: as a wall that held only while the blocker stayed square in front, a coverer slid off him in a
+  tick: kick returns ended at the 24 whatever the hold.)
+- **The field goal** (and the extra point, a 33-yard kick): launched from the hold 7 yd behind the
+  line at 36 degrees and 21.8 + 4 x power m/s (sd 0.6), aimed from the hash at the middle of the
+  uprights with a line error of (1.25 + 1.6 x (1 - accuracy)) x (0.5 + distance / 40 m) degrees, x
+  (1 + hash offset / 20 yd); good if it crosses the end line between the uprights (18.5 ft) and over
+  the bar (10 ft).
+- **Measured** (T; the default ratings):
+
+  | | Sim | NFL |
+  |---|---|---|
+  | Kickoff, landing zone: returned / start | 93% / the 28 | 74% returned, start ~29 |
+  | Kickoff, deep: touchback | 65% | - |
+  | Kickoff start, returner 97s vs 55s | the 28.9 vs 25.7 | - |
+  | Punt from own 30: gross / net / fair catch | 46.4 / 44.2 / 37% | 47.5 / 41-42 / 25-30% |
+  | Punt from midfield: inside the 20 / touchback | 99% / 2% | ~40% inside 20 overall |
+  | Field goals: 33 / 45 / 52 / 60 yd | 97% / 82% / 70% / 33% | ~95% / 77-80% / ~72% / ~50% (few tries) |
+  | Field goal at 52, elite (95s) vs weak (55s) kicker | 81% vs 57% | - |
+
+  400 games: 21.1 points, field goals 85.1% (NFL 84-88%), kickoff returns start at the 27.2 (NFL ~29),
+  punt net 43.9 (NFL 41-42), 2-point tries 55%.
+- **Short of the NFL:** punt returns average about 3 yards (NFL 9-10): the coverage tackles him
+  soon after the catch and the wall rarely springs one - so punt net runs about 2.5 yards high. Not
+  built: kick-return schemes, punt-block and punt-safe modes, fakes, penalties on kicks, wind.

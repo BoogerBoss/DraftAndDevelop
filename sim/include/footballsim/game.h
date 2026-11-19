@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
 #include "footballsim/rng.h"
 
@@ -34,6 +35,12 @@ struct Rules {
     int kickoff_short_start = 40;
     Scalar kickoff_muff_lost = Scalar(0.008);
     Scalar onside_recovery = Scalar(0.07);  // declared onside kick recovered by the kicking team
+    // Live kicks (Rob 2026-11-19): the share of kickoffs aimed through the end zone (the rest into
+    // the landing zone), the field-goal block rate (research 07 4.2: about 1-2%), and the punt's
+    // pin line - from here (yards from his own goal) the punter aims inside the 10.
+    Scalar kickoff_deep_rate = Scalar(0.28);
+    Scalar fg_block_rate = Scalar(0.012);
+    int punt_pin_from = 42;
     int punt_touchback = 20;
     int safety_free_kick_start = 35;
     int touchdown_points = 6;
@@ -120,6 +127,31 @@ struct HeadCoach {
     int game_management = 50;
 };
 
+// A special teamer's default ratings (core coverage and return-unit players: backup linebackers,
+// safeties, receivers): quick, sound tacklers, decent blockers in space.
+inline SkillRatings st_ratings()
+{
+    SkillRatings r;
+    r.speed = 80;
+    r.tackling = 72;
+    r.block_shedding = 68;
+    r.pursuit = 75;
+    r.blocking = 70;
+    r.weight = 100;
+    return r;
+}
+// A returner's: fast, elusive, sure-handed.
+inline SkillRatings returner_ratings()
+{
+    SkillRatings r;
+    r.speed = 88;
+    r.elusiveness = 82;
+    r.vision = 80;
+    r.hands = 80;
+    r.weight = 90;
+    return r;
+}
+
 struct Team {
     std::string name = "Team";
     HeadCoach hc;
@@ -134,6 +166,15 @@ struct Team {
                                        LinemanRatings::overall(75, 142), LinemanRatings::tackle(75)};
     std::array<LinemanRatings, 4> rush{LinemanRatings::edge_rusher(75), LinemanRatings::overall(75, 135),
                                        LinemanRatings::overall(75, 135), LinemanRatings::edge_rusher(75)};
+    // Special teams (Rob 2026-11-19; live kicks, docs/rulebook.md section 24): the specialists, the
+    // returner (a specialist too: fast and elusive) and the units.
+    KickerRatings kicker;
+    KickerRatings punter;
+    SkillRatings returner = returner_ratings();
+    std::array<SkillRatings, 10> st_coverage{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
+                                            st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
+    std::array<SkillRatings, 10> st_blockers{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
+                                            st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
 };
 
 struct GameSetup {

@@ -45,6 +45,7 @@ struct SkillRatings {
     int press = 75;
     int release = 75; // receivers: getting off the line against a press jam
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
+    int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
     // Consistency (Rob 2026-11-19; docs/design/proposals/31, docs/rulebook.md section 23). Hidden,
     // 1..20, 10 = average: how often he has an off day (Game), how often he lapses on a snap, and
     // clutch - better or worse in big moments (the one rating that can lift him above his ratings).
