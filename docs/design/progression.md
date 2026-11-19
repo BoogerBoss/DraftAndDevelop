@@ -282,7 +282,7 @@ targets).
 
 ## Open points
 1. ~~Practice types and their training lists; participation rules~~ — **done:** #22 approved 2026-11-19.
-2. ~~Rust, fatigue and wear (#32), randomness (#31)~~ — **done** 2026-11-19. Mentors (#8): _TBD (Rob)._
+2. ~~Rust, fatigue and wear (#32), consistency (#31)~~ — **done** 2026-11-19. Mentors (#8): _TBD (Rob)._
 3. Per position or per role (#26) changes which ratings "his role uses" in 5c. _TBD (Rob)._
 4. Injury impact on current ratings and potential: full design (#33).
 5. Build: a **weekly step** replacing `develop_one_year`; rating potentials, profile, curve and per-column ages

@@ -392,12 +392,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Normal / Hard / Brutal / Custom (AI GM skill, fog, owner patience, negotiation). **Per-skill gameplay sliders (you
   and CPU) apply only to snaps played at the Play level**; coach, call-and-result and simmed snaps ignore them, and
   grades, development and value use the unadjusted result (Rob 2026-11-18). Weather toggle: nice-to-have.
-- **Randomness (#31, approved 2026-11-19; proposals/31-randomness.md):** **no randomness setting**, on the field or in
+- **Consistency (#31, approved 2026-11-19; proposals/31-consistency.md):** **no luck setting**, on the field or in
   development. Outcomes come from ratings plus seeded draws (same save + same decisions = same result). **A player's
   ratings are his ceiling; inconsistency only takes away:** each game a roll from **consistency** decides whether he
   has an **off day** (5 % of games at 20 → 35 % at 1; −1 to −6 on technical and mental ratings); lapses from
   concentration; composure in big moments; per-rep noise is the same for everyone. Aggression is the timing of
-  commitment (02 P2), not randomness. The weekly practice grade has one-sided **off weeks** the same way, re-centred so
+  commitment (02 P2), not consistency. The weekly practice grade has one-sided **off weeks** the same way, re-centred so
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
 
 ## 12. Locker room and story
@@ -614,7 +614,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 28. ~~**Practice-report accuracy as a duty**~~ — **done:** approved 2026-11-19 (§8; proposals/28-practice-report-duty.md).
 29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
 30. ~~**Why? scope**~~ — **done:** approved 2026-11-19 (§15 "What Why? may show"; proposals/30-why-scope.md).
-31. ~~**Randomness, revisit**~~ — **done:** approved 2026-11-19 (§11; proposals/31-randomness.md).
+31. ~~**Consistency**~~ — **done:** approved 2026-11-19 (§11; proposals/31-consistency.md).
 32. ~~**Rust, fatigue and wear**~~ — **done:** approved 2026-11-19 (§9; proposals/32-rust-fatigue-wear.md).
 33. ~~**Injury impact on ratings and potential**~~ — **done:** approved 2026-11-19 (§9; proposals/33-injury-impact.md).
 

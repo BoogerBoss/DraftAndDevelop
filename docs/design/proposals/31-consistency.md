@@ -1,18 +1,19 @@
-# #31 Randomness — proposal (approved)
+# #31 Consistency — proposal (approved)
 
-_Status: approved by Rob 2026-11-19 after review in chat (no randomness setting; consistency only takes away, on game
+
+_Status: approved by Rob 2026-11-19 after review in chat (no luck setting; consistency only takes away, on game
 day and in practice; the league average re-centred; aggression as defined in 02 P2). Group 2 of the implementation
 order. Folded into 00 §11, progression.md §5d, 02 #10 / 2b and 09 7a. Every number is a placeholder to tune._
 
 ## What existed
-- **Docs disagreed:** 02 #10 kept a development randomness slider as a league setting; 09 7a removed the realism
-  "randomness" slider until defined; progression.md §5d waited on this item for the practice grade's noise.
+- **Docs disagreed:** 02 #10 kept a development slider as a league setting; 09 7a removed an undefined realism
+  slider; progression.md §5d waited on this item for the practice grade's noise.
 - **Code:** management's `rules.sliders.developmentRandomness` (0–5) scaled `growthNoise` / `declineNoise` in the yearly
   step; nothing else read it. The sim (one seeded PCG32 per game) has per-play noise but no consistency, game form or
   lapses yet; the sim session was holding this work.
 
 ## Principles
-1. **Randomness lives in ratings, not in a dial.** Who wins a rep comes from the ratings in the contest plus a fair,
+1. **Outcomes live in ratings, not in a dial.** Who wins a rep comes from the ratings in the contest plus a fair,
    seeded draw.
 2. **One engine, one set of rules:** played and simmed snaps alike (07); the only exception is the per-skill gameplay
    sliders on snaps played at the Play level (00 §11).
@@ -28,7 +29,7 @@ order. Folded into 00 §11, progression.md §5d, 02 #10 / 2b and 09 7a. Every nu
 | Source | How |
 |---|---|
 | **Per-rep execution** (a throw, a cut, a block, a catch) | The ratings in the contest + the sim's seeded noise, **the same spread for every player** (consistency doesn't touch it) |
-| **Reads and decisions** | The read's accuracy from play recognition, anticipation (and the like); **aggression sets how early and fully he commits to it** (02 P2: impulsive ↔ patient), which magnifies a right or wrong read; it adds no randomness of its own |
+| **Reads and decisions** | The read's accuracy from play recognition, anticipation (and the like); **aggression sets how early and fully he commits to it** (02 P2: impulsive ↔ patient), which magnifies a right or wrong read; it adds nothing random of its own |
 | **Lapses** (drops, busted assignments, late reactions) | Rare per-play events from **concentration**; more with low energy (#32) or high rust |
 | **Big moments** (late and close, playoffs) | **Composure** |
 | **Game form: an off day** | One roll per player per game from **consistency** (below) |
@@ -57,10 +58,10 @@ football.
 | **Weekly growth and decline** | **No extra noise:** fully set by their inputs. The yearly `growthNoise` / `declineNoise` go |
 
 ## 3. Settings
-- **No randomness setting**, on the field or in development (Rob 2026-11-19). The development randomness slider is
-  removed; **02 #10's "keep" and 2b's "plus the randomness slider" are superseded.** The bust and steal spread comes
+- **No luck setting**, on the field or in development (Rob 2026-11-19). The development slider is removed; **02 #10's
+  "keep" and 2b's slider line are superseded.** The bust and steal spread comes
   from fog strength (08 I3) and class generation (#2, #21).
-- **Events keep their own style setting** (steady / calm / chaotic, 09 7a): the storyteller's randomness.
+- **Events keep their own style setting** (steady / calm / chaotic, 09 7a): the storyteller's own.
 
 ## 4. Fairness checks
 Draws are independent; real streaks happen. The soak watches for clustering that would read as a bug (one team's
@@ -79,7 +80,7 @@ Same draws and seeds by the same rules; consistency matters to AI valuation thro
 Sim session (unblocked: off-day rolls from consistency, lapses from concentration, composure late and close, seeded
 streams; no consistency term on per-rep noise; calibrate with off days on) · progression.md §5d (off weeks, re-centred
 baseline) · #28 (reading error on top) · #32 / #33 (energy and rust feed lapses; injury draws) · #2 / #21 (generation
-odds) · 08 I3 / X2, 09 7a (no randomness setting).
+odds) · 08 I3 / X2, 09 7a (no luck setting).
 
 ## Soak checks
 Off days per player by consistency band; league mean weekly practice grade stays ≈ 60; league mean overall flat (#20);
@@ -92,8 +93,8 @@ chances, sizes and the re-centring term. Sim: per-player per-game off-day roll, 
 composure shift late and close; per-rep noise unchanged by consistency.
 
 ## Questions for Rob (answered 2026-11-19)
-1. No randomness setting: **yes.** 2. No play-outcome luck setting: **yes.** 3. Game form from consistency: **yes,
+1. No luck setting: **yes.** 2. No play-outcome luck setting: **yes.** 3. Game form from consistency: **yes,
 one-sided** (an off day or not). 4. Practice grade: **one-sided off weeks, re-centred**; no growth or decline noise:
 **yes.** 5. Tell the sim session to start: **yes.** 6. Traits 1–20: **yes.** 7. Game-day order: **yes.** 8. Practice-grade
 chain (true = model with off weeks; shown = true + #28's reading error, with the meter): **yes.** Aggression: as 02 P2
-defines it (timing of commitment), not randomness.
+defines it (timing of commitment), not consistency.
