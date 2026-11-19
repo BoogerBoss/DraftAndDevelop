@@ -1,0 +1,207 @@
+# #07 Promises with conditions — proposal
+
+_Status: proposal for Rob's review (2026-11-18). Group 7 of the implementation order. Not current until approved._
+
+## What exists today
+
+**Docs**
+- **Tracked promises and a credibility score** (03 #26; 00 §13), with **behavioural reputation** for patterns
+  (03 R4: "honouring promises" is tracked).
+- **Negotiation promises** (09 5a): starting role, no-trade, future extension. **Broken promises hurt the agent
+  relationship and the team's reputation** (09 5a; 03 #26). The **pitch window** allows binding promises (03 #32).
+- **Mood:** "role vs promises" is a mood factor (05 #1); a broken promise fades over **a season** (05 S3; 00 §12).
+- **Buy-in** is built partly from **promises kept** (05 F1).
+- **Tags carry promises** (03 R2): Franchise player, Cornerstone, Day 1 starter promise a start; Not for sale
+  promises a stay; **breaking a tag costs credibility**.
+- **Exit interviews:** a player may ask for a new role next year (05 L6).
+- **Coach promises** (09 5h) are "tracked like player promises" (out of scope here, but they should reuse this).
+- **Per-play grades** (07 G2, G2b, V3; 00 §11): every action −2…+2, game grade 0–100, season grade snap-weighted;
+  **you always see your own team's grades**. **Weekly practice grade** 0–100 on the same scale (progression §5d).
+- **Research:** FM24's targets and conditional promises ("start if grade ≥ 70 over 4 games"; "keeping a promise
+  early satisfies immediately"); FM's broken-promise frustration — **every promise must show its condition,
+  deadline and progress** (fm26-systems-review ranked item 2 and the "promise traps" anti-pattern).
+
+**Code (mgmt)**
+- `negotiation.cpp`: three kinds — `start`, `no_trade`, `extension` — each with a **due season**, checked **once at
+  season end** (`resolve_promises`): start = started at least half his active games; no-trade = still here (a release
+  isn't a trade); extension = under a contract running past this season. Kept: credibility **+4**; broken: **−12**
+  and the `breaks_promises` pattern (`negotiation.json promises`: start credibility 60).
+- In talks, a promise lowers his ask by its value × credibility ÷ 100 (start 5 %, no-trade 4 %, extension 3 %).
+- `trades.cpp`: trading a player breaks his open no-trade promise at once. `depth.cpp`: the chart puts tag-promised
+  starters first; **overriding one breaks the tag** (credibility −2 × the tag's break cost) without a warning.
+- `mood.cpp`: `promise_kept` +5 and `promise_broken` −8, both fading over 52 weeks (`mood.json`).
+- **No conditions, no progress, no in-season checks, no game grades in mgmt yet** (results are placeholders;
+  `SeasonLine.production` stands in until the 11v11 sim hands back grades).
+
+## Principles
+1. **Every promise is checkable.** It names what you give, what he must do (if anything), and by when, and shows
+   progress in numbers he and you both see.
+2. **He has to earn conditional promises; you have to deliver once he does.** Missing his target costs you nothing.
+   Not delivering after he met it costs you the most.
+3. **Keeping it early pays at once** (FM24's fix).
+4. **Injuries never decide a promise.** Games he misses hurt don't count, and a season-ending injury voids it.
+5. **No chores.** Staff honour met promises automatically (delegation never does anything stupid, 00 §15); you're
+   only asked when you are about to break one.
+6. **Built on what exists:** the same credibility, the same mood reasons, the same reputation pattern, the same
+   promise list; today's three kinds become conditionless cases of the new model.
+
+---
+
+## The design
+
+### 1. What a promise is
+**Promise = commitment + (optional) condition + window + delivery deadline.**
+
+**Commitments (what you give):**
+
+| Commitment | Kept when | Notes |
+|---|---|---|
+| **Start** | He starts in the base package whenever healthy, for N games or the rest of the season | Exists (season-end check today); now checked weekly |
+| **Role** | He plays a named role or position (e.g. LT, slot, nickel) as a starter for N games | Uses the depth chart |
+| **Snap share** | ≥ X % of his unit's snaps over N games | For "more playing time" asks |
+| **Extension talks** | You make an extension offer **inside his ask band** before the deadline | Kept even if he turns it down |
+| **Extension** | A new deal signed before the deadline | Exists |
+| **No trade** | Not traded before the date (a release isn't a trade) | Exists |
+| **Tag** | He gets a named tag (e.g. Day 1 starter) by the date | Then the tag's own promise applies (03 R2) |
+| **Keep a teammate** | A named teammate (#05 friend) is re-signed or kept | For "Pay him" / "Keep him" causes (#06) |
+
+**Conditions (what he must do) — only measures he and you can both see:**
+
+| Measure | Example | Source |
+|---|---|---|
+| **Game grade** average over his next N games (games with ≥ 20 % of snaps count) | "Start if your grade is 70+ over 4 games" | 07 G2 |
+| **Season grade** by a date | "Extension talks if you grade 75+ this season" | 07 G2, V3 |
+| **Practice grade** average over N weeks | "Earn the LT job: practice grade 65+ for 3 weeks" | progression §5d |
+| **Stat** total by a date | "Extension talks at 8+ sacks" | box-score stats (exact) |
+| **Body weight** reached or kept by a date | "Move to LT at 315 lb" | measured fact (progression §1) |
+| **Conduct** | "No fines for 8 weeks" | code of conduct (05 #10) |
+
+No condition can use a hidden or fogged number (ratings, overall, potential, personality).
+
+**Window:** N games he plays (injury games don't count, and the window extends by the games missed, up to double
+its length) or a date. **Delivery deadline** once the condition is met: Start / Role / Snap share → **the next
+game**; Extension talks → **21 days** (or before the league year ends); Tag → **at once**.
+
+### 2. Statuses
+**On track · Behind · Met — deliver by [date] · Kept · Broken · Missed · Void** (words; 09 6g states).
+
+| Status | Means | Effect (placeholders) |
+|---|---|---|
+| **Kept** | Delivered, or an unconditional promise held to its end | Credibility **+4** (today's keptGain); mood "A promise kept" (+5, 52 weeks, exists); "Promise kept" memory (#05, Major good); `keeps_word` pattern |
+| **Broken (no condition)** | As today | Credibility **−12**; mood −8; `breaks_promises`; memory Major bad |
+| **Broken after he met it** | He did his part, you didn't deliver | Credibility **−18** (× 1.5); mood **−10**; **Defining** bad memory (#05) with his agent and close friends; buy-in −2 |
+| **Missed** | He didn't meet the condition in the window | **No credibility change.** Mood: nothing, or "Fell short" (−1, 4 weeks) for ego ≥ 14. He may ask again at the exit interview |
+| **Void** | Season-ending injury, he left the team (released, retired), or the league blocked it | Nothing |
+
+**Early delivery:** met with games to spare? Deliver now and it's **Kept** at once (FM24). A "rest of the season"
+start promise is kept at season end, but the Met → started step already counts as "deliver on time".
+
+### 3. While it's open
+- **His mood:** a standing **"Promised a chance"** (+1, × playing-time importance) while On track or Behind;
+  replaced by the outcome.
+- **Staff honour it automatically:** once a Start or Role promise is Met (or is unconditional), the depth-chart
+  builder puts him in (as it already does for tag starters, `depth.cpp`). **A manual change that would break it asks
+  first:** "Benching him breaks your promise to T. Hill (credibility −18). Bench anyway?" Today's code breaks
+  silently.
+- **Conflicts:** the builder refuses two **unconditional** Start promises for one starting slot. Two **conditional**
+  ones for the same slot are allowed with a warning ⓘ ("both could meet it; you'd have to break one").
+- **Limits (placeholders):** at most **2 open promises per player** and **12 per team** (stops spam and keeps the
+  list readable).
+
+### 4. What a promise is worth in talks
+Today: ask × (1 − value × credibility ÷ 100). Conditional promises are worth less because he might not meet them:
+
+**value = base value × credibility ÷ 100 × his belief he'll meet it.**
+
+- **Belief** = his recent form against the target (e.g. his last 4 game grades vs 70), shifted by ego (×(1 + 0.03 ×
+  (ego − 10)); egos overrate themselves), clamped 0.1–1.0.
+- Base values stay as today (start 5 %, no-trade 4 %, extension 3 %); new kinds get their own (role 4 %, snap share
+  3 %, extension talks 2 %, tag 3 %, keep a teammate 2 %). All placeholders.
+- The agent says it plainly: "He values the chance, not the guarantee."
+
+### 5. Where promises are made
+| Place | Who can promise |
+|---|---|
+| **Negotiation** (09 5a) and the **pitch window** (03 #32, binding) | You; the GM if delegated, within a policy ("may offer conditional starts") |
+| **Exit interviews** (05 L6) | You; the head coach if delegated |
+| **Decision cards** (#06: breaks, ultimatums, holdouts, trade requests) | You; the owner of that card if delegated |
+| **Player page** (Personality and morale), **only when he has an open grievance** (a break, a request) | You |
+
+Delegated staff never make a promise that conflicts with an open one, and never promise a Start to a player their own
+depth chart wouldn't play if he met the target.
+
+### 6. Tags and existing promises
+- **Tags stay unconditional** (03 R2): a tag is a public message; a conditional promise is private (but his agent may
+  leak it, like any promise, 03 R2 "a promise is also a signal").
+- A conditional promise **can promise a tag** ("Day 1 starter next season if you grade 70+").
+- **Migration:** today's `start`, `no_trade` and `extension` promises become conditionless promises with a date
+  (end of the due season). Behaviour is the same except the Start check runs weekly.
+
+---
+
+## What you see
+- **Locker room screen → Promises** (a sub-row pill): every open promise — player, **commitment**, **condition**,
+  **progress in numbers** ("avg grade 71.8 over 3 of 4 games", "6.5 of 8 sacks", "309 of 315 lb"), **deadline**, and
+  the **status word**. Filters: open / met — act now / closed this season. Grades and stats are numbers (09 6g:
+  quality scales); statuses are words.
+- **Player page:** the promise line on the **Contract** tab (promises made in talks) and on **Personality and
+  morale** (all promises to him), with history (kept / broken / missed).
+- **To-do:** **"Met: start T. Hill by Sunday"** as a Decision with a deadline (Accept = the staff do it); **"At risk"**
+  FYI one week before a deadline you're on course to miss; outcomes as rolled-up FYI.
+- **Monday recap → Our game:** a small line under top performers when a promise moved ("Hill 74.1 — 3 of 4 games
+  done").
+- **The promise builder** (in 5a, cards and exit interviews): pick a commitment, add a condition, set the window; it
+  shows **his belief** as a likelihood word (#24 ladder E: Very unlikely → Very likely) and the **credibility at stake** if broken after he
+  meets it. Greyed options carry an ⓘ (09 5a).
+
+## AI teams
+- Same rules. AI GMs offer conditional promises in talks when they want to cut a price without a guarantee, and use
+  them to answer breaks and ultimatums (#06).
+- **AI teams honour met promises** through the same depth-chart rule. A ruthless GM (03 B9) may still break one for a
+  trade or a cut when the value is large enough, paying the same credibility and memory costs.
+
+## Interactions
+- **#05 Memories:** kept → Major good; broken → Major bad; broken after met → **Defining** bad, shared with his agent
+  and close friends.
+- **#06 Escalation:** Promise is an answer on every break, ultimatum, holdout and trade-demand card.
+- **Per-play grades (07 G2):** conditions need per-game grades stored per player (mgmt has none yet).
+- **Progression (§5d):** practice-grade conditions; a Start promise gives snaps, so growth (§5c).
+- **Coach promises (09 5h):** reuse this model when #13 (staff loop) lands.
+- **#11 Succession planner:** open Start / Role promises show on the future depth chart.
+
+## Soak checks
+- Promises per team-season by kind and by status (made, kept, broken, broken after met, missed, void).
+- AI "broken after met" rate: low (≤ 5 % of met conditional promises).
+- Credibility spread across teams after 10 and 20 seasons (no collapse to 0 or pile-up at 100).
+- Share of conditional promises met (aim 40–60 %: a real target, not a formality).
+
+## Build notes
+- **Data:** `contracts/negotiation.json promises` grows: commitment kinds (base value, delivery days), condition
+  measures, limits, window rules, credibility deltas (kept, broken, broken after met), belief formula.
+  `mood.json`: `promise_open` (+1), `fell_short` (−1), `promise_broken_met` (−10).
+- **Code:** `Promise` gains commitment parameters, a condition (measure, target, window, minimum snap share),
+  progress, status and delivery deadline; a **weekly check** after games (beside `mood_week`) replaces the
+  season-end-only `resolve_promises`; `depth.cpp` asks before breaking (UI) and places Met promises; `PlayerFile`
+  stores **per-game grades** (placeholder grade from production until the sim provides them).
+- **Export:** open promises with progress, for the Promises view and the to-do.
+
+## Questions for Rob
+1. **Missing his own target costs you no credibility?** Recommend **yes**: he didn't earn it.
+2. **Breaking a promise after he met the condition costs 1.5× a normal break and writes a Defining memory?**
+   Recommend **yes**: it's the most visible betrayal in the game.
+3. **Conditions only on visible measures (grades, stats, weight, conduct), never ratings or overall?** Recommend
+   **yes**: no hidden numbers leak, and the player can see his own progress.
+4. **Ask before a manual depth change breaks a promise (today it breaks silently)?** Recommend **yes**.
+5. **Limits of 2 open per player and 12 per team?** Recommend **yes** as placeholders.
+6. **Targets with no promise attached (FM's "set a target" with only praise)?** Recommend **not in v1**: promises
+   already carry the drama; targets alone would add chores.
+7. **Should coach promises (09 5h) move to this model with #13?** Recommend **yes**.
+8. **Consistency:** which practice grade counts for a promise condition (#7) and for the depth chart: the true grade
+   (#31) or the grade your staff report (#28, with reading error)? _Recommend: the shown grade: it is what he and you
+   both see, and #28 already says the shown grade drives decisions._
+9. **Consistency:** progress words for tracked conditions differ: #7 promises (On track · Behind · Met · Missed …),
+   #15 goals (On track · At risk · Off track · Met · Missed), #17 cap floor (On track · Behind · Short), and #15 says
+   owner conditions reuse #7's component. _Recommend: one set, **On track · Behind · Met · Missed** (Short = Missed),
+   with Kept / Broken / Void kept for promises only._
+10. **Consistency:** his belief now uses #24's likelihood words (Very unlikely → Very likely) in place of Doubtful /
+   Hopeful / Confident. _Recommend: yes._

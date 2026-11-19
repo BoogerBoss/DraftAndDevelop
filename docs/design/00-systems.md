@@ -516,7 +516,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 19. **Joint practices** in camp.
 
 **Testing**
-20. **Enhanced soak test:** add to the existing 20-season soak (mgmt soak.cpp): elite players per position, injury
+20. **Enhanced soak test:** add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury
     mix, coach pool size and quality, champion variety and dynasty length, long-run AI cap health; work through the
     current "watch" items.
 21. **Draft soak:** class quality spread, position depth by year, hit and bust rates by round, how drafted players
@@ -528,7 +528,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
     set history) and later expansion / relocation (§1).
 24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
-    ladders everywhere (e.g. scheme proficiency is "Unfamiliar → Expert" in 04 and "Novice → Expert" in 09).
+    ladders everywhere.
 25. **When a rating becomes exact** (was C21): exact still exists; the timing is open for tuning.
 26. **Proficiency per position or per role** (was C25): to decide.
 27. **Align personality traits and hidden traits** for players and coaches (was C27): learning is a hidden trait; one
