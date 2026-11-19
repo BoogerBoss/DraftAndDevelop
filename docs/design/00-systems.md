@@ -279,10 +279,23 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - v1: stage 5.
 
 ## 9. Health: injuries, fatigue, rust, travel
-- **Injuries (04 #16–20):** from sim contact (force, angle) + fatigue + wear + hidden proneness, by body part and
-  severity. Recovery is a narrowing range; re-injury risk. Medical staff set recovery speed, prevention and diagnosis
-  accuracy. Playing hurt: medical recommends, you decide, personality affects willingness. In game: minor injuries can
-  return at higher risk; major can't.
+- **Injuries (04 #16–20):** from sim contact (force, angle) + fatigue + wear + rust + hidden proneness, by body part
+  and severity. Recovery is a narrowing range; re-injury risk. Medical staff set recovery speed, prevention and
+  diagnosis accuracy. In game: minor injuries can return at higher risk; major can't.
+- **Injury impact (#33, approved 2026-11-19; proposals/33-injury-impact.md; research: docs/research/injuries.md):**
+  **35 injury types** (hamstring the most common, ~13 %; ACL, Achilles, patellar tendon, multi-ligament knee and
+  biceps/triceps the lasting ones), each with a spread of time out, primary and secondary ratings and a potential factor;
+  position rates (WR highest, K/P lowest); games ~5× as risky as practice; a camp spike. **Tiers** by games out: Minor
+  0–1 · Moderate 2–3 · Serious 4–8 · Severe 9–16 · Major 17+. **Serious+** take an owed current-rating loss (earned back
+  ~2× faster, faster with healing, even past his peak) and roll for **potential loss** (5 / 25 / 50 %; healing and
+  physios lower it). Injuries from Moderate add rust. **Concussions** are the only mental damage (none for the first in
+  3 seasons). Severe and Major have a **chance** to bring the cliff age forward (at most twice). **Proneness** rises
+  after Severe/Major injuries and from about 28; healing falls past 30 (to tune). **Fog:** your doctor's words and
+  ranges; **potential loss never as a number, but the doctor's note is a real signal**. **Prospects** can arrive
+  injured or with a history: no special penalty, just the lowest certainty (widest bands) and missed camp or rookie
+  time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
+  aggravation 20 % / 35 %; **your call at the Friday stop** (Play · limited snaps · Sit); rushing a return raises
+  re-injury risk only. Soak: physical ratings must not drift down league-wide.
 - **Injury report (04 P3):** published league-wide; fines if caught misleading; AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
@@ -586,9 +599,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     wanted at all (it would sit in the one engine, so it affects played and simmed games alike); development luck stays
     with item 1.
 32. ~~**Rust, fatigue and wear**~~ — **done:** approved 2026-11-19 (§9; proposals/32-rust-fatigue-wear.md).
-33. **Injury impact on ratings and potential:** which ratings each injury lowers (physical and body-dependent
-    technical; mental only from concussions), how lost ratings come back (faster than new growth), and the chance
-    of losing rating potential (lower with high healing). Feeds item 1.
+33. ~~**Injury impact on ratings and potential**~~ — **done:** approved 2026-11-19 (§9; proposals/33-injury-impact.md).
 
 **From the position review (Rob, 2026-11-19)**
 34. **How much each position matters on the field:** measure, in the 11v11 sim, what a rating at each position and

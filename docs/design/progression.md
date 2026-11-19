@@ -226,7 +226,7 @@ Every source above is multiplied by:
 - **Practice and playing time slow decline** after the peak end. **Not playing speeds it up**, whether he's
   unsigned or sitting on a bench; a lost season does too.
 
-## 7. Injuries (full design is backlog #33)
+## 7. Injuries (full design: #33, approved 2026-11-19; proposals/33-injury-impact.md)
 - **Serious injuries lower current ratings.** They can be **earned back** through development.
 - **Lost ratings come back faster than new growth** (Rob 2026-11-18) (the body knows the level: e.g. about 2× the
   normal rate until he's back to his pre-injury number, faster with a high **healing** rating). Shown as
@@ -238,6 +238,10 @@ Every source above is multiplied by:
   anticipation and play recognition). _(Agreed by Rob; confirm the exact lists at implementation.)_
 - Weeks out mean no practice or game growth; natural growth continues.
 - Repeated or major injuries are one of the three ways a player busts.
+- **#33's numbers:** 35 injury types with primary and secondary ratings; Serious+ (4+ games) lose current ratings,
+  earned back at 1.6–2.5× by healing (owed points count as room even past his peak); potential-loss chance 5 / 25 / 50 %
+  by tier × the type's factor × healing × physios; the pre-injury mark follows age; injury rust from Moderate; a chance
+  (not certainty) of an earlier cliff for Severe / Major. Soak: physical ratings don't drift down league-wide.
 
 ## 8. The offseason
 The same weekly calculation. Offseason programme activities count as practice types; **attendance** (driven by
