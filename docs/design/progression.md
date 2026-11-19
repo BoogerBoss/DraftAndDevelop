@@ -183,7 +183,9 @@ nothing). A terrible environment wastes a little of it (×0.8–1.0, from the pr
 - **Team morale and his own mood.**
 - **Scheme understanding** (his proficiency in the scheme being run; item #3).
 - **Fatigue, wear and injury** (item #32).
-- **Randomness:** small noise once #31 defines it (held until then).
+- **Off weeks (#31, approved 2026-11-19):** the model's grade is his best that week; an off week takes away (5 % of
+  weeks at consistency 20, −3 to −5 · 35 % at 1, −4 to −12), re-centred (≈ +1.1 on the baseline) so the league
+  average stays 60. No noise on weekly growth or decline.
 
 Reported at the **Friday stop** (injury report and doctor's recommendations). Feeds practice growth, fog
 (coaches watching), depth-chart decisions and mood. _Snap share and individual training were in Rob's list
@@ -280,7 +282,7 @@ targets).
 
 ## Open points
 1. ~~Practice types and their training lists; participation rules~~ — **done:** #22 approved 2026-11-19.
-2. Rust, fatigue and wear numbers (#32), mentors (#8), randomness (#31). _TBD (Rob)._
+2. ~~Rust, fatigue and wear (#32), consistency (#31)~~ — **done** 2026-11-19. Mentors (#8): _TBD (Rob)._
 3. Per position or per role (#26) changes which ratings "his role uses" in 5c. _TBD (Rob)._
 4. Injury impact on current ratings and potential: full design (#33).
 5. Build: a **weekly step** replacing `develop_one_year`; rating potentials, profile, curve and per-column ages

@@ -83,10 +83,10 @@ in the proposals that own the choice.
 - §4 "per position or per role is still to decide" (#26); §7 duty table gains evaluation duties (#28), the mood step
   (#13) and the scheme factor (#3); §13 AI GM scales: draft lean in code, positional values separate, analytics
   scale read nowhere, philosophy stored on the team (#9 Q1–Q3, #16); §13 minimum salary (#17 Q7).
-- §11 randomness line once #31 is settled.
+- §11 consistency line once #31 is settled (done 2026-11-19).
 
 **Topic docs**
-- **02:** #10 and 2b still say "keep the randomness slider" (#31 Q1); "Prospect types" table superseded (#2 Q9); F1
+- **02:** #10 and 2b still kept a development slider (#31 Q1; done 2026-11-19); "Prospect types" table superseded (#2 Q9); F1
   colour confidence and open-ended pro verdicts (#24); F1 vs 04 P6 exactness (#25 Q3); 2a "proficiency is per role"
   and DL role names (#26); 2a hidden list (potential, proficiency) (#27); P7 one-to-one mentoring vs groups, #19 no
   personality-drift cap number (#8); B2 minimum salary "+$45K a year" vs code cap-linked (#17 Q7).

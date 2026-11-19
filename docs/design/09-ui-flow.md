@@ -870,7 +870,7 @@ the Front Office Handbook; a search box and **Reset to default** per section. Th
 - **Difficulty:** on-field (opponent AI level) and management (Easy to Brutal, or Custom: AI GM skill, fog strength,
   owner patience, negotiation toughness).
 - **Realism sliders:** injury rate, penalty rate, fatigue, rust, official error rate (only lowerable); weather on/off
-  is a nice-to-have. _Randomness removed until defined (00 design backlog #31, Rob 2026-11-18)._
+  is a nice-to-have. _No luck setting (#31 Consistency, approved 2026-11-19): outcomes come from ratings plus seeded draws; consistency gives off days._
 - **Gameplay sliders** (per skill, you and CPU; Topic 1): **apply only to snaps played at the Play level**; coach,
   call-and-result and simmed snaps ignore them, and grades, development and value use the unadjusted result
   (Rob 2026-11-18).
