@@ -43,6 +43,23 @@ struct SkillRatings {
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
 };
 
+// A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
+// at the point of attack than the nickel he replaces, slower in space and in man coverage.
+inline SkillRatings linebacker_ratings()
+{
+    SkillRatings r;
+    r.speed = 70;
+    r.weight = 106;
+    r.tackling = 78;
+    r.block_shedding = 78;
+    r.hit_power = 78;
+    r.man_coverage = 62;
+    r.press = 62;
+    r.ball_skills = 62;
+    r.hands = 60;
+    return r;
+}
+
 struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
@@ -180,6 +197,24 @@ struct RunConcept {
 const std::vector<RunConcept>& run_book();
 // A run call from the mix (u uniform in [0, 1)).
 int pick_run(Scalar u);
+// The same run to the other side (Inside zone left <-> right, ...); the dive has none (itself).
+int mirror_run(int run);
+// The run of this scheme to a side (+1 left), -1 if the book has none.
+int run_of(RunScheme scheme, int side);
+
+// What the QB sees at the line on a called run (Rob 2026-11-18): second-level defenders walked
+// up into the box (within 6.5 yd of the line and 7 yd of the ball) beyond the Mike and the man
+// over a tight end, the side they overload (+1 left; a tie goes to the widest of them, the edge
+// blitzer), and an empty deep middle (nobody deeper than 10.5 yd: Cover 0).
+struct LineLook {
+    int extra = 0;
+    int side = 0;
+    bool zero = false;
+};
+// A run check (game.cpp): Flip turns the run away from the overload, Bounce checks to the outside
+// zone away from it (Cover 0: no safety behind).
+enum class RunCheck : std::uint8_t { None, Flip, Bounce };
+const char* to_string(RunCheck c);
 
 // Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
 // starts his throw (then they go to his target); the AI uses it for his drop instead of his own
@@ -287,6 +322,7 @@ struct PassReport {
     bool sack_avoided = false;
     bool grounding = false;
     ThrowReason throw_reason = ThrowReason::None;
+    RunCheck run_check = RunCheck::None; // the QB checked the called run at the line
     PressureSource pressure_source = PressureSource::None;
 };
 
@@ -303,11 +339,18 @@ struct PassSetup {
     // The call's tags (the defensive play caller sets them):
     int bracket = -1;              // receiver to double (Cover 1 / 2-Man), -1 none
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
+    RunCheck run_check = RunCheck::None; // the offense's check at the line (logged; run already holds the new call)
     // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a
-    // tight end in-line on side te_side (+1 left: he replaces receiver 1; -1 right: receiver 2).
+    // tight end in-line on side te_side (+1 left: he replaces receiver 1; -1 right: receiver 2);
+    // 12 = a second tight end in-line on the other side (the other slot); 21 = a fullback in the
+    // other slot's place, offset behind the guard on the side away from the tight end.
     int personnel = 10;
     int te_side = -1;
-    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight end as a blocker (and his weight)
+    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight ends as blockers (and their weight)
+    LinemanRatings fb_block = LinemanRatings::overall(62, 112); // the fullback as a blocker (and his weight)
+    // The defence matches personnel: a linebacker replaces the nickel across from a tight end or a
+    // fullback (11: nickel, 12 / 21: base). backers[0] is the left one (defender 2), [1] the right (3).
+    std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()};
     Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
@@ -369,6 +412,9 @@ public:
     Scalar separation(int i) const { return separation_of(i); }
     BodyId lineman(int i) const { return ol_[static_cast<std::size_t>(i)]; }
     int tight_end() const { return te_; } // receiver index of the in-line tight end, -1 none
+    int second_tight_end() const { return te2_; } // 12 personnel: the other in-line tight end
+    int fullback() const { return fb_; }          // 21 personnel: the fullback's receiver index
+    bool linebacker(int d) const { return d >= 0 && d < 7 && lb_[std::size_t(d)]; } // a base-package linebacker in a nickel's place
     // The route receiver i runs (the concept's, or the tight end's substitute).
     Route route_of(int i) const;
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
@@ -398,6 +444,7 @@ public:
     int gap_read() const { return gap_key_ | (log_ ? 4 : 0) | (piled_ ? 8 : 0) | (spill_ ? 16 : 0); }
     int read_side() const { return read_side_; }
     Shell shell_read() const { return shell_read_; }
+    LineLook line_look() const;
     std::string read_plan() const;
     // A back-seven defender rushing the QB on this play (blitz), and who picked him up (-1 nobody,
     // 0..4 = lineman, 5 = the back).
@@ -599,14 +646,18 @@ private:
     int early_release_tick_ = -1;        // the centre leaves before the double controls him (an error)
     int cutoff_ol_ = -1;                 // the backside tackle cutting off
     int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
-    bool te_seals_ = false;              // runs: the play-side tight end seals the second level
-    bool te_released_ = false;           // passes: he's past his outside release
+    int te2_ = -1;                       // 12 personnel: the second tight end
+    int fb_ = -1;                        // 21 personnel: the fullback
+    std::array<bool, 7> lb_{};           // defenders playing as base-package linebackers
+    bool inline_te(int i) const { return i >= 0 && (i == te_ || i == te2_); }
+    std::array<bool, 5> seals_{};        // runs: this tight end / fullback blocks a second-level man (seal or lead)
+    std::array<bool, 5> released_{};     // passes: an in-line tight end is past his outside release
     std::array<int, 7> pa_bite_from_{};   // play-action: when each defender bites on the fake (tick)
     std::array<int, 7> pa_bite_to_{};     // ... and sees it's a pass (tick); 0 = he doesn't bite
     Scalar pa_hole_y_ = 0;               // play-action: where the fake goes (m across)
-    bool te_seal_done_ = false;          // ... he lost his man (slipped): a receiver's stalk from there
-    std::unique_ptr<RushPair> te_pair_;  // ... his block once hands lock
-    int te_pair_def_ = -1;
+    std::array<bool, 5> seal_done_{};    // ... he lost his man (slipped): a receiver's stalk from there
+    std::array<std::unique_ptr<RushPair>, 5> seal_pair_; // ... his block once hands lock
+    std::array<int, 5> seal_def_{-1, -1, -1, -1, -1};
     std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
     bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
     Scalar end_spot_y_ = 0;              // his slow-play spot
@@ -659,7 +710,7 @@ private:
     void gap_line_inputs(std::vector<BodyInput>& frame);
     void climber_inputs(std::vector<BodyInput>& frame);
     void setup_te_run();
-    int te_seal_target() const;
+    int seal_target(int i) const;
     void te_seal(std::vector<BodyInput>& frame);
     const LinemanRatings& pair_blocker(std::size_t k) const; // a pair's blocker's ratings (pair_ol_ 5 = the tight end)
     void gap_contests();

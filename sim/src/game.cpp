@@ -13,6 +13,22 @@
 namespace fsim {
 
 namespace {
+const int kPersonnel[4] = {10, 11, 12, 21};
+int pick_personnel(const std::array<Scalar, 4>& mix, Scalar u)
+{
+    Scalar total = 0;
+    for (Scalar v : mix) total += v;
+    Scalar acc = 0;
+    for (int i = 0; i < 4; ++i) {
+        acc += mix[std::size_t(i)] / total;
+        if (u < acc) return kPersonnel[i];
+    }
+    return 11;
+}
+int personnel_slot(int personnel) { return personnel == 10 ? 0 : personnel == 12 ? 2 : personnel == 21 ? 3 : 1; }
+} // namespace
+
+namespace {
 
 int to_int(Scalar v) { return static_cast<int>(std::lround(v)); }
 
@@ -165,9 +181,11 @@ void Game::try_after_touchdown()
         static const int short_game[] = {1, 4, 5, 2}; // slant-flat, curl-flat, mesh, smash
         s.play = short_game[rng_.next_below(4)];
     }
-    s.personnel = u01() < r.personnel_11 ? 11 : 10;
+    s.personnel = pick_personnel(r.personnel_short, u01());
     s.te_side = u01() < Scalar(0.5) ? 1 : -1;
     s.te_block = off.te_block;
+    s.fb_block = off.fb_block;
+    s.backers = def.backers;
     s.coverage = u01() < Scalar(0.6) ? Coverage::Cover1 : (u01() < Scalar(0.5) ? Coverage::Cover0 : Coverage::Cover3Match);
     const PassReport rep = PassPlay(s).run();
     const bool good = rep.touchdown;
@@ -405,19 +423,23 @@ PassSetup Game::setup_for_next()
     s.foul_rates = r.fouls;
     s.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
 
-    // Personnel (Rob 2026-11-18; T): a tight end in-line (11) on most snaps, four wide (10) more on
-    // 3rd and long. NFL 2024: about 95% of snaps have at least one tight end (11 personnel ~60%,
-    // 12 ~22%); 11 stands in for all of them until there are two-tight-end and fullback sets.
-    s.personnel = u01() < (state_.down >= 3 && dist >= 7 ? r.personnel_11_long : r.personnel_11) ? 11 : 10;
+    // Personnel (Rob 2026-11-18; T): mostly 11, two tight ends (12) or a fullback (21) in short
+    // yardage and at the goal line, four wide (10) on 3rd and long (Rules::personnel_*). Heavy sets
+    // run more: the run chance scales by personnel (Rules::personnel_run).
+    const bool short_yardage = (state_.down >= 3 && dist <= 2) || s.yards_to_goal <= 3;
+    s.personnel = pick_personnel(short_yardage ? r.personnel_short : state_.down >= 3 && dist >= 7 ? r.personnel_long : r.personnel_mix, u01());
     s.te_side = u01() < Scalar(0.5) ? 1 : -1;
     s.te_block = off.te_block;
+    s.fb_block = off.fb_block;
+    s.backers = def.backers;
+    p_run = clamp(p_run * r.personnel_run[std::size_t(personnel_slot(s.personnel))], Scalar(0.03), Scalar(0.95));
     if (u01() < p_run) {
         s.run = pick_run(u01());
     } else {
         // Concepts that fit the distance: quick game when it's short, shots and intermediate
         // routes when it's long. With a tight end the tight-end concepts join in: Y-option on
         // short and medium downs, stick-nod as a shot, PA cross on early downs (6, 7, 8).
-        const bool te = s.personnel == 11;
+        const bool te = s.personnel != 10;
         std::vector<int> pool;
         if (dist <= 3) pool = {1, 4, 5, 2};
         else if (dist >= 7) pool = {0, 2, 3, 5};
@@ -425,6 +447,16 @@ PassSetup Game::setup_for_next()
         if (te && dist <= 6) pool.push_back(6);
         if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
+        if (s.personnel == 12 || s.personnel == 21) {
+            // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat
+            // and mesh need him, and from 12 / 21 he's a blocker (T: 2.2-3.9 yards a dropback). Verticals
+            // with the tight ends up the seams, dagger, slant-flat, Y-option, and play-action twice
+            // over on early downs and in short yardage (NFL: play-action is heaviest from 12 and 21).
+            pool = {0, 1, 3};
+            if (dist <= 6) pool.push_back(6);
+            if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {8, 8});
+            if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);
+        }
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
     }
 
@@ -463,9 +495,12 @@ PassSetup Game::setup_for_next()
     }
     // Personnel (T; Rob 2026-11-18): an in-line tight end draws a safety down (single-high), four
     // wide spreads the defence into two-high shells.
+    // Two tight ends or a fullback (12, 21) more so: base defence, a safety down.
+    const bool heavy = s.personnel == 12 || s.personnel == 21;
     for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2})
-        scale(c, s.personnel == 11 ? Scalar(0.85) : Scalar(1.3));
-    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, s.personnel == 11 ? Scalar(1.1) : Scalar(0.9));
+        scale(c, heavy ? Scalar(0.7) : s.personnel == 11 ? Scalar(0.85) : Scalar(1.3));
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match})
+        scale(c, heavy ? Scalar(1.2) : s.personnel == 11 ? Scalar(1.1) : Scalar(0.9));
     // Two-minute defense: no blitzing, keep everything in front.
     const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
     if (two_minute) {
@@ -520,6 +555,33 @@ PassSetup Game::setup_for_next()
         }
         const Scalar margin = best_r - (sum - best_r) / 3;
         if (best >= 0 && margin >= 4 && u01() < Scalar(0.8) * clamp(Scalar(dc.bracket) / 100, 0, 1)) s.bracket = best;
+    }
+    // The run check at the line (Rob 2026-11-18; T): on a called run the QB looks for defenders
+    // walked up into the box beyond the Mike (passplay.h LineLook) and sees them with chance 0.5 +
+    // 0.45 x decisions (0.84 at 75). Against Cover 0 (nobody deep) he bounces it to the outside zone
+    // away from the overload: past the first level there's nobody behind (T: 7.5 a carry, toward the
+    // edge blitzer 0.9). Otherwise, if the run goes at the overload, he flips it to the other side
+    // (T: robber blitz 1.85 toward him, 2.8 away). Checking to a pass doesn't pay yet: the quick
+    // game makes 1-5 yards a pass attempt against these blitzes.
+    if (s.run >= 0) {
+        const LineLook look = PassPlay(s).line_look();
+        if (look.extra > 0 && look.side != 0 && u01() < Scalar(0.5) + Scalar(0.45) * clamp(Scalar(s.qb.decisions) / 100, 0, 1)) {
+            const bool toward = run_book()[std::size_t(s.run)].hole_y * Scalar(look.side) > 0;
+            if (look.zero) {
+                const int b = run_of(RunScheme::OutsideZone, -look.side);
+                if (b >= 0 && b != s.run) {
+                    s.run = b;
+                    s.run_check = RunCheck::Bounce;
+                }
+            } else if (toward) {
+                int m = mirror_run(s.run);
+                if (m == s.run) m = run_of(RunScheme::InsideZone, -look.side); // the dive: inside zone away
+                if (m >= 0 && m != s.run) {
+                    s.run = m;
+                    s.run_check = RunCheck::Flip;
+                }
+            }
+        }
     }
     (void)r;
     pending_ = s;

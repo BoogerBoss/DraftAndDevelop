@@ -44,8 +44,9 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 | | Rush DE DT DT DE (11-on-11) | x 0.8, y 4.3 / 0.9 / -0.9 / -4.3 |
 
 - **Receiver numbering** (R, zone defender rules): counted from the outside in on each side:
-  A and Y are #1, B and X are #2, the back is #3 to whichever side he is on. *S*: one formation
-  only (2x2, one back, no tight end).
+  A and Y are #1, B and X are #2, the back is #3 to whichever side he is on. The table is 10
+  personnel (2x2, one back); 11, 12 and 21 put tight ends and a fullback in the slots' places and
+  the defence brings linebackers for D2 / D3 against 12 and 21 (section 22).
 - **Lean**: each play the defense rolls a lean, left or right, 50/50. It decides the post
   safety's 60/40 shade, the Tampa Mike's opening side and which side blitzes come from.
 
@@ -514,6 +515,9 @@ zones, Cover 0, and the Cover 1 robber blitz.
 - **Bracket:** in Cover 1 (no blitz) or 2-Man, if the offense's best receiver beats the
   average of the other three by 4 or more, with chance 0.8 x bracket dial.
   "Best" = (speed + route running + hands) / 3.
+- **Personnel** (section 22): against an in-line tight end (11) two-high shells x0.85 and Cover
+  1 / 3 / 3 Match x1.1; against 12 or 21 (base defence) x0.7 and x1.2; against four wide (10) x1.3
+  and x0.9.
 - Decision 19: only what a coordinator can know (down, distance, field, clock, score,
   personnel). No reading the offense's call.
 
@@ -1090,6 +1094,28 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 ## 17. Runs
 
 `passplay.cpp` (`run_back_ai`, `run_direction`, `line_inputs`). T throughout.
+- **The check at the line** (Rob 2026-11-18; `Game::setup_for_next`, `PassPlay::line_look`): on a
+  run the AI called, the QB counts second-level defenders walked up into the box - within 6.5 yd of
+  the line and 7 yd of the ball - beyond the Mike (the one nearest the middle), the man over a tight
+  end (within a yard of him) and a base-package linebacker. The side they overload is the side
+  with more of them; a tie goes to the widest one (the edge blitzer). Nobody deeper than 10.5 yd
+  is Cover 0. He sees the extra man with chance 0.5 + 0.45 x decisions (0.84 at 75), and then:
+
+  | Look | Check |
+  |---|---|
+  | Cover 0 (nobody deep) | bounce: the outside zone away from the overload |
+  | Anything else, the run going at the overload | flip: the same run the other way (the dive: inside zone away) |
+
+  Checking to a pass doesn't pay yet: quick passes make 1-5 yards a pass attempt against these
+  blitzes in the sim (Cover 0 sacks 25-35% on slant-flat and curl-flat). A human's own call isn't
+  checked. Logged as `PassReport::run_check`.
+  - Measured before the check (T, 3,000 reps each): against the robber blitz runs toward him 1.85
+    a carry, away 2.79; against Cover 0 toward the edge blitzer 0.9, away 3.8, the outside zone
+    away 7.5.
+  - In 300 games (before heavy personnel): Cover 0 runs 2.31 -> 4.80 a carry, the robber blitz 2.24
+    -> 2.72, all runs 3.85 -> 3.93. Checked runs make 4.85 a carry against 1.3 for runs into the
+    pressure he missed. With heavy personnel in (section 22) Cover 0 runs are 3.8 a carry, the
+    robber blitz 2.6.
 - **Plays:**
 
   | Run | Aiming point (yards from the center, + = left) | Handoff from |
@@ -1311,9 +1337,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     to vision, stamina and the run read (section 17), and to hustle on the defensive side.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Called fronts, slants and stunts (one even front today). Runs into Cover 0 and Cover 1 pressure
-    gain 1.6-3 yd (seven in the box against five blockers, and the offense never checks out), which
-    drags game yards per carry to about 3.4 against the tuner's 3.9 on the call mix.
+  - Called fronts, slants and stunts (one even front today; no goal-line front - the base
+    package's linebackers are the only heavy answer). Runs into the robber blitz still make about
+    2.6 yd: the QB flips them away from the robber (section 17), but nothing blocks him.
   - Gap runs (section 16): the tight-end and fullback versions (H-back kick-out, fullback lead) wait
     for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 4.3 (30% stuffed, 12% of
     carries 10+: the boom-or-bust run; NFL power about 4.0-4.3). Inside zone is stuffed only 3%
@@ -1370,9 +1396,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     defender mirroring. In the sim it would be an input bit that holds the body's facing while
     the legs move (sideways and backward movement capped below full speed).
 - **Football rules:**
-  - Personnel beyond one tight end (section 22): two-tight-end and fullback sets, play-action
-    beyond PA cross (boots, the line selling the run, the rush slowed by the fake), staying in to
-    block on passes, motion. Deep catches still gain about 8 yards after the first tackle attempt (short
+  - Personnel (section 22): 13 and 22 (three tight ends, goal-line sets), play-action beyond PA
+    cross (boots, the line selling the run, the rush slowed by the fake), a tight end or the
+    fullback staying in to block on passes, motion, checks to a pass at the line. Deep catches still gain about 8 yards after the first tackle attempt (short
     catches and runs about 2.5; NFL yards after the catch on 20+ air yards ~4): one defender near
     the catch, and if he misses or is beaten the next is far away - often in the middle of the field,
     where NFL deep balls are more often down the sideline; the defence's
@@ -1418,25 +1444,39 @@ seven kinds are 4.1 of the 6.4 a team is flagged for).
 - Fouls are only called in games (`PassSetup::fouls`); drills and the tuners play without officials.
 - 2-point tries are played without fouls.
 
-## 22. Personnel: the tight end
+## 22. Personnel: tight ends, the fullback and the base defence
 
-Rob 2026-11-18 (alignment, run blocking, his routes; two-tight-end sets and tight-end concepts
-are next). `PassSetup::personnel`: **10** = four receivers and a back (the 2x2 spread every
-snap had until now); **11** = an in-line **tight end** in place of a slot receiver - receiver 1
-(`te_side` +1, left) or 2 (-1, right). Blocking ratings `te_block` (a lineman's set; default 65
-across, 115 kg - he plays at that weight). The defence doesn't change personnel.
+Rob 2026-11-18. `PassSetup::personnel`: **10** = four receivers and a back (the 2x2 spread);
+**11** = an in-line **tight end** in place of a slot receiver - receiver 1 (`te_side` +1, left)
+or 2 (-1, right); **12** = a second in-line tight end in the other slot's place, on the other
+side; **21** = a **fullback** in the other slot's place, offset 2.5 yd off the ball and 2 yd
+across on the side away from the tight end (behind the guard). Blocking ratings `te_block` (a
+lineman's set; default 65 across, 115 kg - the tight ends play at that weight) and `fb_block`
+(62 across, 112 kg). Receiving ratings are the slot's.
+
+- **The defence's package:** against 12 and 21 the **base defence** - a linebacker
+  (`PassSetup::backers`, `Team::backers`; default speed 70, 106 kg, tackling, block shedding and
+  hit power 78, man coverage and press 62) in place of each nickel (D2, D3). In zone calls he lines
+  up in the box, 4.5 yd deep and 4 yd across (quarters' apex 6.5 across, the overhang), and drops
+  to his zone from there; in man he's on his man (the tight end, the fullback). He reads run like
+  the zone player he is (section 17's run recognition). Against 11 a big nickel stays over the
+  tight end. (T: reading run like the Mike, in 0.3 s, he ran down runs from 12 at 3.75 a carry
+  against Cover 3; like his zone 4.1. A linebacker against 11 too - the nickel package - took 11
+  personnel to 3.7 a carry and 5.7 yards a dropback, 19 points a game.)
 
 - **Alignment:** on the line (half a yard off), 4.4 yd from the centre - 1.4 yd outside his
   tackle. The end on his side stays put, on the tight end's inside shoulder (a 7 technique). (T:
   aligned outside him, a 9, the tackle's reach got harder: 3.5 a carry from 11 personnel.)
-- **Runs, backside:** he hinges on the end on his side (0.16 + 0.5e penetration, 0.25 + 0.5e late
-  shed, e as section 16) - the end inside zone and counter leave unblocked, power and trap's
-  backside tackle's man. That tackle is free: he climbs to the nearest linebacker nobody else has
-  and takes anyone coming through his gaps first (section 16, *Run blocking off the Mike*);
-  inside zone's cutoff tackle climbs instead of cutting off. Counter's backside tackle still pulls.
-- **Runs, play side:** he seals the edge like the slot receiver he replaced, but with a lineman's
-  block: his man is the nearest defender outside him (wider than a yard inside his spot) within 8
-  yd, else the nearest; he leads him by 0.4 s. Within 1.6 m of him the pickup contest (section 16)
+- **Runs:** whichever side the run goes, each tight end seals the edge like the slot receiver he
+  replaced, but with a lineman's block: his man is the nearest defender outside him (wider than a
+  yard inside his spot) within 8 yd that no other tight end or fullback has, else the nearest; he
+  leads him by 0.4 s. (T: blocking the end on his side instead - his tackle free to climb - ran
+  worse: 3.8 a carry from 11; from 12, with either tight end on the end, 2.4-3.8.)
+- **The fullback on runs:** he leads through the hole onto the second-level defender nearest it (a
+  yard past the line at the hole, within 8 yd) and blocks him the same way - the lead, the pickup
+  contest with his footwork and technique, the hands locking. On passes he runs to the flat on his
+  side.
+- **The block:** Within 1.6 m of him the pickup contest (section 16)
   decides it with his footwork and technique - the defender slips it, or the hands lock (a real
   block, the line's hand fight) and he's held until a late shed: 0.15 + 0.5 x (his block shedding
   - the tight end's footwork and technique, averaged) of them get off, 0.4-1.2 s after. (T: as a
@@ -1481,11 +1521,33 @@ across, 115 kg - he plays at that weight). The defence doesn't change personnel.
       contest and catch-speed tuning (Rob 2026-11-18): 66.0% complete, 7.24 yards an attempt, 3rd
       downs 40.8% (1-2 to go still 68.9%, 3-6 51.0% - no short-yardage fronts), 0.84
       interceptions, first downs 17.7, points 21.0.
-- **In games:** 11 personnel on 80% of snaps, 50% on 3rd and 4th and 7+ (`Rules::personnel_11`,
-  `personnel_11_long`; T - NFL 2024 about 95% of snaps have a tight end, 11 ~60% and 12 ~22%; 11
-  stands in for all of them), on either side at random. The call sheet (section 19) knows it: vs
-  a tight end two-high shells x0.85 and Cover 1 / 3 / 3 Match x1.1; vs four wide two-high x1.3 and
-  single-high x0.9 (T).
+- **In games** (`Rules::personnel_mix`, `personnel_long`, `personnel_short`; NFL 2024: 11 ~60%,
+  12 ~22%, 21 ~6%, 13 / 22 ~4%, 10 a few percent, more on 3rd and long), the tight end on either
+  side at random:
+
+  | Situation | 10 | 11 | 12 | 21 |
+  |---|---|---|---|---|
+  | Normal | 8% | 62% | 22% | 8% |
+  | 3rd / 4th and 7+ | 45% | 50% | 5% | - |
+  | Short yardage (3rd / 4th and 1-2, or inside the 3) | - | 25% | 45% | 30% |
+
+  The run chance scales by personnel (`Rules::personnel_run`): x0.55 from 10, 0.95 from 11, 1.15
+  from 12, 1.3 from 21 (T: NFL 2024 about 47% runs from 12, 55% from 21; in games 15% from 10, 36%
+  from 11, 48% from 12, 54% from 21). From 12 and 21 the pass menu drops the concepts built on a
+  slot receiver (smash, curl-flat, mesh: 2.2-3.9 yards a dropback with a blocker in his place) for
+  four verticals, slant-flat, dagger, Y-option (6 or less to go), play-action twice over on early
+  downs and in short yardage, and stick-nod now and then. The call sheet knows the personnel
+  (section 12).
+- **Measured, heavy sets** (Rob 2026-11-18):
+  - Against Cover 3 (all runs, 1,300 reps each): 11 4.7 a carry, 12 4.1, 21 4.5 (10 4.6). NFL 12
+    personnel runs ~0.2-0.3 below 11: two-tight-end runs are about 0.3 short - a known gap.
+    Against Cover 4 heavy runs make 2.5-3.2 (quarters was already the hardest call to run on:
+    10 personnel 3.7).
+  - 400 games: 11 runs 4.0-4.1 a carry, 12 3.2-3.3, 21 2.9-3.2 (heavy sets carry most of the
+    short-yardage and goal-line runs); all runs 3.69 (3.93 with the run check alone), goal-to-go
+    runs 1.4. Passes 7.29 yards an attempt (12 personnel 6.2-6.6 a dropback, 21 4.5-4.8: the
+    fullback's flat), 3rd downs 39.4%, 3rd-and-1-2 63.4% (NFL 63%; 66-69% with 11 against the
+    nickel), punts 4.0, points 20.0 (21.2 before).
 - **Measured** (all coverages, 600-1,500 reps a cell): runs 4.36 yards a carry from 11 personnel
   vs 4.14 from 10 (toward the tight end 4.58, away 4.06); 10+ runs 11.8% vs 10.1%; stuffed 17.6% vs
   17.3%. Against Cover 2 / Tampa 2 a run toward him makes 5.8 (he seals the alley player; the

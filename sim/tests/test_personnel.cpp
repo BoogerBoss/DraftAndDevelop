@@ -103,12 +103,10 @@ TEST_CASE("the game's personnel rates reach the plays")
 {
     GameSetup gs;
     gs.seed = 77;
-    gs.rules.personnel_11 = 0;
-    gs.rules.personnel_11_long = 0;
+    gs.rules.personnel_mix = gs.rules.personnel_long = gs.rules.personnel_short = {1, 0, 0, 0};
     Game none(gs);
     none.play_all();
-    gs.rules.personnel_11 = 1;
-    gs.rules.personnel_11_long = 1;
+    gs.rules.personnel_mix = gs.rules.personnel_long = gs.rules.personnel_short = {0, 1, 0, 0};
     Game all(gs);
     all.play_all();
     CHECK(none.hash() != all.hash()); // the personnel reaches the plays
@@ -384,4 +382,129 @@ TEST_CASE("a hard catch costs the receiver more speed than an easy one")
     }
     MESSAGE("yards after the catch: easy catches " << easy_yac / easy << " (" << easy << "), hard " << hard_yac / hard << " (" << hard << ")");
     CHECK(easy_yac / easy > hard_yac / hard + 1);
+}
+
+// Heavy personnel (Rob 2026-11-18; rulebook section 22): 12 = two tight ends, 21 = a tight end and a
+// fullback; the defence answers both with its base package (linebackers for both nickels).
+TEST_CASE("12 and 21 personnel line up, and the defence brings its linebackers")
+{
+    for (int side : {1, -1}) {
+        PassSetup s = te_setup(-1, Coverage::Cover3, 31, side);
+        s.personnel = 12;
+        PassPlay twelve(s);
+        const int a = twelve.tight_end(), b = twelve.second_tight_end();
+        REQUIRE(a >= 0);
+        REQUIRE(b >= 0);
+        const Vec2 pa = twelve.world().body(twelve.receiver(a)).pos, pb = twelve.world().body(twelve.receiver(b)).pos;
+        CHECK(pa.y * pb.y < 0); // one each side
+        CHECK(fsim::abs(fsim::abs(pa.y) - yards(4.4)) < Scalar(0.01));
+        CHECK(fsim::abs(fsim::abs(pb.y) - yards(4.4)) < Scalar(0.01));
+        CHECK(twelve.fullback() == -1);
+        CHECK(twelve.linebacker(2));
+        CHECK(twelve.linebacker(3));
+        s.personnel = 21;
+        PassPlay twentyone(s);
+        const int fb = twentyone.fullback();
+        REQUIRE(fb >= 0);
+        CHECK(twentyone.second_tight_end() == -1);
+        const Vec2 pf = twentyone.world().body(twentyone.receiver(fb)).pos;
+        CHECK(fsim::abs(pf.x + yards(2.5)) < Scalar(0.01));
+        CHECK(pf.y * Scalar(side) < 0); // away from the tight end
+        CHECK(twentyone.linebacker(2));
+        CHECK(twentyone.linebacker(3));
+        for (int pers : {10, 11}) {
+            s.personnel = pers;
+            PassPlay light(s);
+            CHECK_FALSE(light.linebacker(2)); // nickel / dime: defensive backs stay on
+            CHECK_FALSE(light.linebacker(3));
+        }
+    }
+}
+
+TEST_CASE("the fullback leads through the hole")
+{
+    int at_hole = 0, n = 0;
+    for (std::uint64_t seed = 1; seed <= 60; ++seed) {
+        for (int run : {0, 1}) { // inside zone left / right
+            PassSetup s = te_setup(run, Coverage::Cover3, 5100 + seed, (seed & 1) ? 1 : -1);
+            s.personnel = 21;
+            PassPlay p(s);
+            while (!p.over() && p.world().time() < Scalar(1.2)) p.step();
+            if (p.over()) continue;
+            ++n;
+            const Vec2 f = p.world().body(p.receiver(p.fullback())).pos;
+            const Scalar hole = yards(run_book()[std::size_t(run)].hole_y);
+            if (f.x > -yards(0.5) && fsim::abs(f.y - hole) < yards(3)) ++at_hole;
+        }
+    }
+    MESSAGE("fullback at the hole at 1.2 s: " << at_hole << " / " << n);
+    CHECK(at_hole > n * 7 / 10);
+}
+
+TEST_CASE("heavy sets are deterministic, runs and passes")
+{
+    for (int pers : {12, 21}) {
+        for (int run : {-1, 0, 5}) {
+            PassSetup s = te_setup(run, Coverage::Cover1, 777, 1);
+            s.personnel = pers;
+            s.play = 8;
+            PassPlay a(s), b(s);
+            a.run();
+            b.run();
+            CHECK(a.hash() == b.hash());
+        }
+    }
+}
+
+TEST_CASE("against Cover 3, runs from 12 and 21 make about what 11 does")
+{
+    auto ypc = [](int pers) {
+        double y = 0, n = 0;
+        for (std::uint64_t k = 0; k < 120; ++k) {
+            for (int r = 0; r < int(run_book().size()); ++r) {
+                PassSetup s = te_setup(r, Coverage::Cover3, 300000 + k * 37 + std::uint64_t(r), (k & 1) ? 1 : -1);
+                s.personnel = pers;
+                y += PassPlay(s).run().yards;
+                n += 1;
+            }
+        }
+        return y / n;
+    };
+    const double y11 = ypc(11), y12 = ypc(12), y21 = ypc(21);
+    MESSAGE("Cover 3 yards a carry: 11 " << y11 << ", 12 " << y12 << ", 21 " << y21);
+    // The base defence's linebackers cost two-tight-end runs about 0.6 a carry against the nickel's
+    // 11 (11 4.7, 12 4.1, 21 4.5 when written; NFL 2024 12 personnel runs ~0.2-0.3 below 11): a
+    // known shortfall, guarded here against getting worse.
+    CHECK(y12 > y11 - 0.7);
+    CHECK(y21 > y11 - 0.5);
+}
+
+TEST_CASE("the play caller picks personnel by situation")
+{
+    int short_heavy = 0, short_n = 0, long_ten = 0, long_n = 0, normal_11 = 0, normal_n = 0;
+    for (int g = 0; g < 20; ++g) {
+        GameSetup gs;
+        gs.seed = 9100 + std::uint64_t(g) * 7;
+        Game game(gs);
+        for (int guard = 0; guard < 400 && !game.over(); ++guard) {
+            const PassSetup s = game.setup_for_next();
+            if (game.over()) break;
+            if ((s.down >= 3 && s.to_go <= 2) || s.yards_to_goal <= 3) {
+                ++short_n;
+                if (s.personnel == 12 || s.personnel == 21) ++short_heavy;
+            } else if (s.down >= 3 && s.to_go >= 7) {
+                ++long_n;
+                if (s.personnel == 10) ++long_ten;
+            } else {
+                ++normal_n;
+                if (s.personnel == 11) ++normal_11;
+            }
+            game.apply(PassPlay(s).run());
+        }
+    }
+    MESSAGE("heavy in short yardage " << double(short_heavy) / short_n << ", four wide on 3rd and long " << double(long_ten) / long_n
+                                      << ", 11 otherwise " << double(normal_11) / normal_n);
+    CHECK(double(short_heavy) / short_n > 0.6);
+    CHECK(double(long_ten) / long_n > 0.3);
+    CHECK(double(normal_11) / normal_n > 0.5);
 }

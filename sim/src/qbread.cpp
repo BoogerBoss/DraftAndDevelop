@@ -598,7 +598,7 @@ Input PassPlay::read_qb_ai()
     // Short routes only: a seam or corner is timed by its depth (T: shifting those too got the seam
     // thrown later and more open - 13.7 yards a target, 7.9 a dropback from 11 personnel).
     auto te_late = [&](int rcv) {
-        if (rcv < 0 || rcv != te_) return Scalar(0);
+        if (!inline_te(rcv)) return Scalar(0);
         const Route rt = route_of(rcv);
         return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag || rt == Route::Shallow ? Scalar(0.25) : Scalar(0);
     };
