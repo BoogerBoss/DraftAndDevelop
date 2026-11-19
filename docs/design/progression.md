@@ -1,8 +1,8 @@
-# Player progression — proposal (design backlog #1, with #2)
+# Player progression (design backlog #1)
 
-_Status: **proposal for Rob's review** (2026-11-18; revised the same day with Rob's notes). Nothing here is
-current until Rob approves it; then it moves into 02 and 00 §5 and this file is retired. All numbers are
-placeholders to tune._
+_Status: **approved by Rob 2026-11-18.** This is the progression spec; 00 §5 summarises it and it replaces the
+development parts of 02 2b (D1, the development model, soft ceiling, development archetypes, per-area ages). All
+numbers are placeholders to tune._
 
 ## What this replaces
 - **Timing:** today development runs **once a year** at the league-year rollover (mgmt development.cpp
@@ -216,16 +216,16 @@ Every source above is multiplied by:
 - **Practice and playing time slow decline** after the peak end. **Not playing speeds it up**, whether he's
   unsigned or sitting on a bench; a lost season does too.
 
-## 7. Injuries (proposal; full design is backlog #33)
+## 7. Injuries (full design is backlog #33)
 - **Serious injuries lower current ratings.** They can be **earned back** through development.
-- **Proposed: lost ratings come back faster than new growth** (the body knows the level: e.g. about 2× the
+- **Lost ratings come back faster than new growth** (Rob 2026-11-18) (the body knows the level: e.g. about 2× the
   normal rate until he's back to his pre-injury number, faster with a high **healing** rating). Shown as
   **Recovering from injury**.
 - **Serious injuries have a chance to lower rating potentials**; a higher **healing** rating makes it less
   likely. Lower rating potentials lower overall potential (section 2).
 - **Which ratings:** physical ratings and the body-dependent technical ones (e.g. footwork, release, change of
   direction in route running). **Mental ratings only from concussions** (repeated concussions can cost
-  anticipation and play recognition). _(Proposed; confirm.)_
+  anticipation and play recognition). _(Agreed by Rob; confirm the exact lists at implementation.)_
 - Weeks out mean no practice or game growth; natural growth continues.
 - Repeated or major injuries are one of the three ways a player busts.
 

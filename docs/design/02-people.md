@@ -163,7 +163,7 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 | Physical | Speed, acceleration, agility, change of direction, **balance**, strength, jumping reach, stamina, toughness, recovery (fatigue, mid-week) |
 | Mental | Anticipation (was awareness), play recognition, scheme discipline (follows the play design), pre-snap (QB reads / audibles, C protection calls, MLB / S defensive calls), **leadership** (the rating; dropped from the personality list in 2b), **hustle** (effort / motor — pursuit is the ability) |
 | Passing | **Arm strength** (was throw power), short / medium / deep accuracy, throw on the run, throw under pressure, play fake, break sack, release speed, pocket presence, progressions |
-| Ball carrying | Ball security, vision, break tackle, trucking, stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
+| Ball carrying | Ball security, vision, break tackle, **leg drive** (was trucking: powering through tackles and falling forward; Rob 2026-11-18), stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
 | Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **hand fighting** (added 2026-11-16: beats a corner's downfield contact — swipes / clubs his hands, keeps the stem, gets on top; counters route squeeze), **finding space** (reads zones, settles in the soft spot — beats zone) |
 | Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
 | Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off, double teams |
@@ -301,6 +301,10 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 (e.g. weak at projecting potential → pro scout on veteran free agents; strong → college scout).
 
 ## Pass 2 — part 2b: development and personality (done 2026-11-16; mentors and personality archetypes → pass 3)
+
+> **Superseded for development (Rob 2026-11-18): [progression.md](progression.md)** replaces D1's trend words and
+> timing, the development model, the soft ceiling, the development archetypes, the per-area ages and the prospect
+> types below. They are kept here as history. Personality (traits, how it changes) is unchanged.
 
 ### Development
 | # | Item | Decision |

@@ -131,28 +131,38 @@ last section.**_
   proficiency**; a coach can't exceed his side knowledge rating.
 
 ## 5. Players: growth, aging, retirement
-- **Model (02 D1, 2b):** nothing stored as a tier; each year's change is calculated. **Every rating grows and declines
-  every year from day one.** Before the area's peak: natural growth (potential, athleticism) + practice and playing
-  time beat decline. Peak to peak end: only practice and playing time hold it off (a plateau). After peak end: decline
-  wins; good play and practice slow it. Unsigned or a missed season: much more regression. Small weekly changes in
-  season, a bigger offseason jump.
-- **Ages (02 2b):** a peak age and a peak end for each of physical, technical and mental (typical: physical ~24–26 /
-  ~29; technical ~27–29 / ~31–32; mental ~30+ / ~34+), from position defaults, per-player variation and the
-  development archetype. Plus **one cliff age per player** (group default ± 1–2, brought forward by serious injury,
-  hidden): peak end → cliff about −2 to −3 overall a year; from the cliff −5 to −7 a year, physicals hardest. (Ages and trend labels get reviewed in the progression rework,
-  design backlog #1–2.)
-- **Development archetypes (02 2b, hidden):** decide where growth goes (e.g. Prime athlete 40/30/30, Cerebral 10/40/50,
-  Technician 10/60/30, Burner, Ageless athlete, Late strength, Physical only, Balanced).
-- **Soft ceiling (02 2b, Rob 2026-11-17):** natural growth stops at potential. **Invested growth** (individual focus,
-  training emphasis, coaching, playing time, work ethic) can pass it with steep diminishing returns, **hard limit +3**,
-  only before the area's peak age. Effort must always show some movement. AI uses the same rules.
-- **Drivers of growth (04 #10; 02 D1):** snaps, practice days and type (§10), individual training, the offseason
-  programme, coaching quality (group-sliced, §7), facilities, personality (work ethic, professionalism, coachability),
-  team composition, randomness (league setting). **Full pads are the most effective practice for every rating.**
-- **Injuries (02 2b):** a serious injury can permanently cost the ratings it touches (a knee → speed, acceleration,
-  change of direction), less for good healers; physios reduce the loss.
-- **Early-decline guardrail (02 2b):** decline before peak end is tiny unless injured or out a season.
-- **Trend shown (02 D1):** Rising fast · Rising · Steady · Stalled · Declining (fogged). Labels reviewed in the progression rework (design backlog #1–2).
+Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the development parts of 02 2b).
+- **Weekly, per rating, all year:** growth = (natural + practice + games) × cost, minus decline. The offseason is not
+  a boost, just more opportunity (no games). Ratings are stored as decimals.
+- **Rating columns:** size, strength and power (incl. arm strength, kick and punt power, hit power, **leg drive**,
+  formerly trucking) and speed and movement have **hard** potentials; technical and mental (processing) have **soft**
+  potentials (+3 per rating at steep cost). Leadership and hustle sit outside (personality, age, experience).
+- **Potential:** every rating has a hidden potential; **overall potential is derived from the main ratings'
+  potentials**. Natural growth gets ~80 % of the way (varied per player, to tune); practice and games the rest.
+  Overall never ends more than +3 above overall potential.
+- **Prospect profile:** per column, arrival High / Mid / Low × room Big / Some / Little; 24 profiles (Blue chip,
+  Pro-ready, Project player, Frame to fill out, Maxed-out frame, New to the game…). International is an origin flag.
+- **Growth curves** time natural growth (Year-one leap, Steady climb, Second-year leap, Late bloomer, Fast finisher,
+  Slow burn, Stall and break, Lifelong learner); every curve delivers the same total. Physical natural growth tapers
+  with **age** (body maturity).
+- **Busts** come only from scouting misjudgement, sustained poor play or injuries — no bust curves.
+- **Practice:** each practice type has a training list; **full pads trains every rating** with extra for contact
+  skills. Individual training moves a tunable share (~20 %) to chosen ratings. **Weekly practice grade** (0–100, =
+  practice quality: personality, coaching, morale and mood, scheme understanding, fatigue / wear / injury) reported at
+  the Friday stop.
+- **Games:** snaps train the ratings his role uses; **grades scale growth, harsher on the bad side** (×1.3 at 85+ …
+  ×0.25 at 30 or less).
+- **Cost:** room to the rating's potential and the rating's level (98 → 99 far harder than 50 → 51).
+- **Multipliers:** learning (technical, mental), S&C coach and weight room (physical), practice fields (all), film
+  facility (mental), years with his position coach, season wear, mentor (placeholder).
+- **Decline:** weekly from day one, outweighed early; per-column peak start and peak end plus one cliff age
+  (replaces aging archetypes); speed and movement first and hardest, mental last. Not playing (unsigned or benched)
+  speeds it.
+- **Injuries:** serious injuries lower current ratings (earned back faster than new growth) and may lower rating
+  potentials (less likely with high healing); physical and body-dependent technical ratings, mental only from
+  concussions (backlog #33).
+- **Development label:** Room to grow · Nearing his ceiling · In his prime · Starting to decline · Declining ·
+  Recovering from injury. Sources show on the Development and Health pages.
 - **Retirement (02 #13, D5):** age, decline, injuries, contract, titles, personality, playing time; some announce a
   season ahead; un-retiring is rare. Retired players can become staff (02 #23).
 - v1: full, stage 5; all ages to tune with multi-season soak tests.
@@ -169,8 +179,8 @@ last section.**_
   coaching style, playing with friends. Most low, **2–4 that matter a lot**; shift slowly with age; fogged.
   **Shown as words** (09 numbers-vs-words rule). Coaches have their own list (winning, money, job security, control, scheme freedom,
   market, climate, hometown).
-- **Prospects (02 2b, 03 R14):** hidden prospect type is the generation recipe (Blue chip, Raw athlete, Small-school
-  gem, Pro-ready, Late bloomer…), seen as a visible profile; exact type only in hindsight (whether the type is stored: design backlog #2). Classes generated two
+- **Prospects (progression.md §3; 03 R14):** each prospect has a hidden **prospect profile** and **growth curve**
+  (stored; shown through scout notes under the visible groups, exact only in hindsight). Prospect age varies. Classes generated two
   years ahead; juniors may return to school. **Class strength swings** per position group (sometimes weak or deep,
   rarely elite or barren); AI boards and trade values react to scarcity.
 - **Names and colleges (02 N1–N8):** fictional, real-name checked; ~130 top schools + ~80 small; college prestige sets
@@ -461,9 +471,7 @@ genre-systems-review.md) and Rob's picks. Grouped where items should be designed
 When one is designed it moves into the sections above and leaves this list.
 
 **Players**
-1. **Progression rework** (with 2). 02 2b (D1–D5, soft ceiling) and data/players/development.json give yearly growth
-   from potential, ages, practice and playing time, but not a clear, readable answer to "what takes a player from 80 to
-   81": what earns each point, when it lands (week by week or offseason), step size, randomness, and how the player sees it.
+1. ~~**Progression rework**~~ — **done:** progression.md (approved 2026-11-18).
 2. **Draft class and prospect rework** (with 1). Class generation and tiers (class_tiers.cpp), prospect types (was C28),
    how prospects develop into pros. Items 1–2 also cover **aging and the trend labels** (was C29).
 3. **Scheme knowledge for players.** 04 A2 gives each player a proficiency in every scheme (grown by time in the
