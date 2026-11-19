@@ -1785,7 +1785,7 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
 
 ## 23. Consistency
 
-Rob 2026-11-19 (design proposal #31; `Game::roll_form`, `Game::snap_conditions`, `Rules`). No luck
+Rob 2026-11-19 (design proposal #31, docs/design/proposals/31-consistency.md; `Game::roll_form`, `Game::snap_conditions`, `Rules`). No luck
 setting: what happens comes from the ratings plus seeded draws, and the same game replays the same.
 Every number is a placeholder to tune.
 
@@ -1822,7 +1822,7 @@ Every number is a placeholder to tune.
   composure) / 19 x 5 points on those snaps: 5 at composure 1, about 2.4 at 10, none at 20.
 - **The order on game day:** true rating -> (position proficiency, scheme, rust, morale: not built)
   -> the off day -> composure and lapses on the snap -> (in-game energy: not built).
-- **Aggression** (02 P2: impulsive <-> patient; it adds no randomness - it sets how early and how
+- **Aggression** (02 P2: impulsive <-> patient; it adds no luck of its own - it sets how early and how
   fully he commits to his read):
   - Defenders read run at x(1.2 - 0.4 x aggression) of their run-recognition time (x0.8 at 100,
     x1.2 at 0), and on play-action bite from that much sooner and stay fooled 0.05 s longer at 100
