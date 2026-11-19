@@ -432,15 +432,18 @@ middle as a robber instead.
     the B gap at 0.3 yd behind the line, 2.2 out, then at the QB) for 0.15-0.30 s, then his tackle
     reaches for him again (hands from 2 m) - and 40% **free**: loose until the free blocker (the
     centre in Jet, the slide guard) is within 1.5 yd of him.
-  - **E-T** (Rob 2026-11-19; the paths T): the other way round - the end crashes inside into the B
-    gap (the guard's outside shoulder, 1.9 yd), and keeps driving there with the tackle's hands on
-    him (T: steered only until hands locked, he never got inside the tackle); the tackle jabs at
-    the guard (0.3, 1.0 yd) until t_loop, then loops outside behind the end - 1.3 yd into the
-    backfield, round the pile, aiming 1.2 m outside him - and turns up at the QB once he's half a
-    metre outside the end. The pass-off rolls as for Tex. Late: the guard gets back to him 0.15-0.30
-    s later; free: nobody inside can net a man looping outside, so the guard gets back to him
-    0.45-0.65 s later. (T: 40 E-T rushes, the end got inside the tackle on all 40; the looper went
-    free on 9 and got outside the end on 8.)
+  - **E-T** (Rob 2026-11-19; the paths T): the other way round - the end crashes inside, aiming
+    at the B gap (the guard's outside shoulder, 1.9 yd) until hands lock, and rushes as an inside
+    man - straight through the tackle's inside shoulder, the hand fight deciding it; the tackle
+    jabs at the guard (0.3, 1.0 yd) until t_loop, then loops outside behind the end - 1.3 yd into
+    the backfield, round the pile, aiming 1.2 m outside him - and turns up at the QB once he's half
+    a metre outside him. The pass-off rolls as for Tex. Late: the guard gets back to him 0.15-0.30 s
+    later; free: nobody inside can net a man looping outside, so the guard gets back to him
+    0.45-0.65 s later. (T: steered inside with the tackle's hands on him, the end went through the
+    B gap untouched - sacks 11.7% of dropbacks against Tex's 6.6% and no stunt's 3.9%; steered
+    only until hands locked as an edge rusher, he arced back outside.) Measured (Cover 2 / 3 /
+    Match / Tampa 2, 9 concepts): no stunt 3.9% sacks, Tex 6.6%, E-T 4.4%; the end gets more than
+    0.8 yd inside his spot on about 60% of them.
   - Measured: stunting every four-man rush, clean 51% (slide side 79%, man side 48%), pressure and
     sacks about level with no stunt (clean ones cost the end's jab; late and free ones pressure 44%
     and 52%). The research expects +6 points of pressure and +2 of sacks on stunt snaps.
@@ -1189,16 +1192,17 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
   | Look | Check |
   |---|---|
-  | 3 or more to go, outside the 3, not protecting a 4th-quarter lead (Rob 2026-11-19) | **to a pass: four verticals** - go routes against man with nobody (or one safety) deep |
+  | 3 or more to go, outside the 3, not protecting a 4th-quarter lead, and a heavy look - nobody deep, or two or more extra men walked up (Rob 2026-11-19) | **to a pass: four verticals** - go routes against man with nobody (or one safety) deep |
   | Otherwise, Cover 0 (nobody deep) | bounce: the outside zone away from the overload |
   | Otherwise, the run going at the overload | flip: the same run the other way (the dive: inside zone away) |
 
   Why four verticals (T, 11 personnel, 80 reps per concept): against Cover 0 it made 6.5 yards a
   play (sacks 12%), Y-option 5.8, slant-flat -0.5 (39% sacks: the quick game's hot reads don't
   beat zero in the sim); against the robber blitz 6.1, slant-flat 4.0; runs into either 2.4-2.6.
-  In 90 games: 406 checks to a pass, 3.4 yards a play; 145 run checks left (short yardage), 2.5 a
-  carry; runs into the pressure he didn't check 1.6 (64). A human's own call isn't checked. Logged
-  as `PassReport::run_check` (`RunCheck::Pass`).
+  (T: checking to a pass against every look - the single robber too - turned 2.3 runs a team a
+  game into passes: 22.2 carries a game, NFL 25-29.) In 90 games: 103 checks to a pass, 4.6 yards
+  a play; 225 run checks (flips and bounces), 4.0 a carry; runs into the pressure he didn't check
+  1.7 (58). A human's own call isn't checked. Logged as `PassReport::run_check` (`RunCheck::Pass`).
   - Measured before the check (T, 3,000 reps each): against the robber blitz runs toward him 1.85
     a carry, away 2.79; against Cover 0 toward the edge blitzer 0.9, away 3.8, the outside zone
     away 7.5.
@@ -1218,6 +1222,13 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   | Power left / right | +/-2.5 (B gap) | 0.45 s |
   | Counter left / right | +/-3.0 (T: the C gap, the spot the play-side tackle leaves when he climbs; at the research's 2.5 the back ran past the kicked end within arm's reach: 39% stuffed, 2.7 yd a carry) | 0.5 s |
   | Trap left / right | +/-0.5 (the centre's play-side hip) | 0.25 s |
+- **The QB sneak** (`PassSetup::sneak`; Rob 2026-11-19): from under center (the QB 1.4 yd deep, the
+  centre's body in front of him), the line blocking the dive, he keeps it 0.1 s after the snap and
+  goes straight ahead (carry ratings: elusiveness 40, break tackle 55, ball security 75, trucking
+  70, balance 80, reach for it 90; his own weight). Called on half the runs at 3rd / 4th and 1 and
+  a yard from the goal line (NFL: about 80% converted, most teams' first answer at a yard).
+  Measured (12 personnel, 4 coverages): 3rd and 1 converted 73-76% (48% against the goal-line
+  front), from the 1 scored 69-71% (44% against it).
 - **The call mix** (R: 11 8.11 adapted to one back and no tight end; gap runs 40%, Rob via the
   design session): inside zone 30%, outside zone 20%, dive 10%, power 15%, counter 15%, trap 10%,
   split evenly left and right.
@@ -1366,7 +1377,8 @@ linemen in every front; *strength* is the tight end's side (the left with none).
     against the pile. Its speed is momentum / weight. If nobody holds him any more (a big hit
     knocked him down, a grip tore), the collision as it was when they grabbed him.
   - **Gang tackle:** two or more holding him, at least one not behind him - the fall past the
-    0.3 m is cut to a quarter.
+    0.3 m is cut to 0.4 of it (T: a quarter took 3rd-and-1-2 runs to 65%; 0.4 keeps them at 65% in
+    games with the goal-line front and the sneak, and gives back about 0.05 a carry).
   - **How well the grips stop the fall:** a wrap 0.3 + 0.4 x tackling + 0.6 x (willingness - 0.5)
     (0 to 1; the strongest grip counts), an arm tackle 0.1.
   - **The fall:** 0.3 m (the ball is carried ahead of him) + 0.75 m per m/s of the pile's speed x
@@ -1395,7 +1407,15 @@ linemen in every front; *strength* is the tight end's side (the left with none).
     m of fall.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
   move. Elusive backs: juke 60%, spin 15%, stiff-arm 25%. Strong backs: truck 45%, stiff-arm
-  40%, juke 15%. He dives at the goal line.
+  40%, juke 15%. He dives for the goal line when he can get there: within 1.3 m of it (a 0.2 s
+  lunge and the ball ahead of him), going forward faster than 1 m/s, a tackler within 3 m (Rob
+  2026-11-19; T: from 2.5 m out, at the 1 he dove behind his own line into the pile - runs from
+  the 1 scored 20% and lost yards 30-47%).
+- **The touchdown** (Rob 2026-11-19): the ball breaking the plane - on his feet the ball is 0.3 m
+  ahead of his hips while he's going forward; tackled, his fall (above) counts. (T: his hips had to
+  cross, and a fall that carried the ball over was spotted on the goal line with no score.) Runs
+  from the 1 (12 personnel, 4 coverages): scored 71%, lost yards 21%; from the 2 56-65%; NFL from
+  the 1 about 55-60%.
 - **Human carrier controls** (Rob, 2026-11-17): right stick left / right jukes to the runner's
   left / right, right stick up trucks (keyboard Z / C, V); A stiff-arm, B spin, X dive. He jogs
   (his cruising speed, 1.5 m/s under his sprint) unless RT (Shift) is held; AI carriers always
@@ -1457,15 +1477,14 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 
 ## 20. Not built yet
 
-- **Game balance after fronts, play-action, 13 / 22, motion and the pass check** (Rob 2026-11-19;
-  400 games, docs/tuning-game.txt): 18.8 points a team (NFL 21-24), 3.78 yards a carry (4.2-4.6),
-  3.19 sacks (2.2-2.8), 2.01 touchdowns (2.3-2.8), 7.01 yards a pass attempt, 3rd downs 39.3%. Where
-  it goes (200 games): runs from heavy sets (12 3.5 a carry, 21 3.1, 13 3.1, 22 2.8 against 11's
-  4.0); runs against the over / under fronts 3.8-3.9 (even 4.1) and into slants; passes against
-  the over / under / wide 9 fronts 5.2-5.9 yards a play (even 6.5), the 3-techniques beating the
-  guards (half slides: 10-16% sacks against them). Inside the 5, runs make 0.6 a carry against the
-  goal-line front. Next: a tuning pass on the guards' pass sets against a 3-technique, heavy-set
-  run blocking, and the red zone.
+- **Game balance** (Rob 2026-11-19; 400 games, docs/tuning-game.txt). After fronts, play-action,
+  13 / 22, motion and the pass check the offense fell to 18.8 points, 3.78 a carry, 3.19 sacks,
+  2.01 touchdowns. The tuning pass fixed the goal line (the ball breaking the plane, the dive only
+  when it gets there, the QB sneak), the E-T stunt (11.7% sacks -> 4.4%), the pass check (heavy
+  looks only), the tight end / fullback blocking defaults (72) and the gang tackle (0.4). Now:
+  22.1 points, 2.51 touchdowns, 2.71 sacks, 7.30 yards a pass attempt, 3rd downs 40.0% - in range.
+  Still short: 4.08 yards a carry (4.2-4.6; heavy sets 3.6-3.7, Cover 1 and Cover 4 3.4-3.5), 23.6
+  carries a game (25-29), 17.6 first downs (18-21), 3rd-and-3-6 51% (47).
 - **Defense:**
   - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
   - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
@@ -1593,8 +1612,10 @@ Rob 2026-11-18. `PassSetup::personnel`: **10** = four receivers and a back (the 
 or 2 (-1, right); **12** = a second in-line tight end in the other slot's place, on the other
 side; **21** = a **fullback** in the other slot's place, offset 2.5 yd off the ball and 2 yd
 across on the side away from the tight end (behind the guard). Blocking ratings `te_block` (a
-lineman's set; default 65 across, 115 kg - the tight ends play at that weight) and `fb_block`
-(62 across, 112 kg). Receiving ratings are the slot's.
+lineman's set; default 72 across, 115 kg - the tight ends play at that weight) and `fb_block`
+(72 across, 112 kg). Receiving ratings are the slot's. (T, 2026-11-19: at 65 / 62 - below the
+league-average 75 the rest of the default team plays at, against base linebackers at 78 - heavy
+sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a carry overall.)
 
 - **The defence's package:** against 12 and 21 the **base defence** - a linebacker
   (`PassSetup::backers`, `Team::backers`; default speed 70, 106 kg, tackling, block shedding and

@@ -141,27 +141,26 @@ TEST_CASE("the E-T stunt: the end crashes inside, the tackle loops outside")
         const int side = p.stunt_side();
         REQUIRE(side != 0);
         const BodyId tackle = p.rusher(side > 0 ? 1 : 2), end = p.rusher(side > 0 ? 0 : 3);
-        Scalar end_in = 1e9;
-        bool outside = false; // the tackle got outside the end
+        Scalar end_in = 1e9, tackle_out = 0;
         while (p.phase() == PlayPhase::Dropback && p.world().time() < 2) {
             p.step();
             const Scalar ty = p.world().body(tackle).pos.y * Scalar(side), ey = p.world().body(end).pos.y * Scalar(side);
-            outside = outside || ty > ey;
+            tackle_out = max(tackle_out, ty);
             end_in = min(end_in, ey);
         }
         ++n;
-        if (end_in < yards(3.2)) ++crashed;
+        if (end_in < yards(3.5)) ++crashed; // in from 4.3 yd
         // A clean pass-off: the guard keeps the looper; late, the guard gets back to him; free, he
         // gets round the end.
         if (p.report().passoff == 3) {
             ++failed;
-            if (outside) ++looped;
+            if (tackle_out > yards(2.5)) ++looped; // out from 0.9 yd, past the guard
         }
         CHECK(p.report().stunt);
     }
     MESSAGE("E-T: the end crashed inside on " << crashed << " of " << n << "; the looper went free on " << failed << ", the tackle looped round on "
                                              << looped);
-    CHECK(crashed > n * 3 / 4);
+    CHECK(crashed > n / 2); // the hand fight decides it: the tackle walls him off some of the time
     REQUIRE(failed > 0);
     CHECK(looped > failed / 2);
 }

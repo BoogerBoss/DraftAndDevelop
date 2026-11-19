@@ -26,6 +26,8 @@ constexpr Scalar kGapCharge = Scalar(0.12);
 constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 // A tight end or fullback staying in releases into his route if no blitzer has come by then (s).
 constexpr Scalar kStayRelease = Scalar(1.0);
+// The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
+constexpr Scalar kBallAhead = Scalar(0.3);
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
@@ -451,7 +453,10 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     report_.run_check = setup.run_check;
     report_.front = setup.front;
     report_.slant = setup.slant;
-    qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(5), 0}, {1, 0});
+    // Shotgun; a sneak is from under center (1.4 yd deep: the centre's body is in front of him).
+    const bool sneak = setup.sneak && setup.run >= 0 && setup.full_line;
+    qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(sneak ? 1.4 : 5), 0}, {1, 0});
+    report_.sneak = sneak;
     // On a designed run the back lines up on the side away from the hole and takes the handoff
     // running across the QB's face (the usual shotgun zone mesh).
     // 11 personnel: a tight end in-line, 1.4 yd outside his tackle (Rob 2026-11-18).
@@ -832,9 +837,9 @@ void PassPlay::step(const Input* human)
         }
     }
     if (carrier_ == qb_ && contact_) {
-        // A scrambling QB is a ball carrier like any other.
+        // A scrambling QB is a ball carrier like any other; a sneak goes straight ahead.
         const std::vector<BodyId> defs(defenders_.begin(), defenders_.end());
-        qb_in = contact_->carrier_input(human, open_field_run(w_, carrier_, defs, contact_.get()));
+        qb_in = contact_->carrier_input(human, report_.sneak ? Vec2{1, 0} : open_field_run(w_, carrier_, defs, contact_.get()));
     }
     frame.push_back({qb_, qb_in});
 
@@ -961,6 +966,21 @@ void PassPlay::step(const Input* human)
         resolve_ball();
     }
     // The mesh: the back takes it once he's on the QB and the mesh time has come.
+    if (is_run() && phase_ == PlayPhase::Dropback && report_.sneak && w_.time() >= Scalar(0.1)) {
+        // The sneak: the QB keeps it behind the centre (a QB's carry ratings as a scramble's, his
+        // own weight; he leans in: balance 80).
+        report_.run = true;
+        report_.time_to_throw = w_.time();
+        SkillRatings q;
+        q.weight = setup_.qb.weight;
+        q.elusiveness = 40;
+        q.break_tackle = 55;
+        q.ball_security = 75;
+        q.trucking = 70;
+        q.balance = 80;
+        q.reach_for_it = 90;
+        start_carry(qb_, q);
+    }
     if (is_run() && phase_ == PlayPhase::Dropback) {
         const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
         const Body& rb = w_.body(receivers_[4]);
@@ -2369,7 +2389,10 @@ void PassPlay::after_step()
     const Body& c = w_.body(carrier_);
     ball_.pos = {c.pos, Scalar(1.1)};
     if (!c.is_down()) carrier_vel_ = c.vel;
-    if (c.pos.x >= yards(setup_.yards_to_goal)) {
+    // The ball breaking the plane (Rob 2026-11-19): carried 0.3 m ahead of his hips while he's going
+    // forward. (T: his hips had to cross - and a fall that carried the ball over was spotted on the
+    // goal line with no score: runs from the 1 scored 20%.)
+    if (c.pos.x + (c.vel.x > Scalar(0.5) ? kBallAhead : Scalar(0)) >= yards(setup_.yards_to_goal)) {
         report_.touchdown = true;
         end(PassOutcome::Complete);
         return;
@@ -2387,6 +2410,7 @@ void PassPlay::after_step()
         // Forward progress is the ball, not his hips: the fall forward (contact.cpp finish_fall:
         // the collision's momentum, his balance, the grips, reaching for the line).
         if (!report_.fumbled) fall_x_ = contact_->stats().fall;
+        if (!report_.fumbled && c.pos.x + fall_x_ >= yards(setup_.yards_to_goal)) report_.touchdown = true; // down across the plane
         end(PassOutcome::Complete); // tackled (or fumbled)
         return;
     }

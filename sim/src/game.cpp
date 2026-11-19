@@ -593,7 +593,10 @@ PassSetup Game::setup_for_next()
             // against man with nobody (or one safety) deep. (T, 11 personnel: against Cover 0 four
             // verticals made 6.5 yards a play and slant-flat -0.5 (39% sacks); the robber blitz
             // 6.1 and 4.0; runs into them 2.4-2.6, checked runs 2.7-4.8.)
-            const bool keep_run = dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0);
+            // Only against the heavy looks - nobody deep, or two or more extra men walked up; a
+            // single robber gets the run flipped (T: checking against every look turned 2.3 runs a
+            // team a game into passes - 22.2 carries a game, NFL 25-29).
+            const bool keep_run = dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0) || !(look.zero || look.extra >= 2);
             if (!keep_run) {
                 s.run = -1;
                 s.play = 0; // four verticals
@@ -614,6 +617,14 @@ PassSetup Game::setup_for_next()
                 }
             }
         }
+    }
+    // The QB sneak (Rob 2026-11-19): on a run call at 3rd / 4th and 1, or a yard from the goal line,
+    // half the time (NFL: the sneak converts about 80% and is most teams' first answer at a yard).
+    if (s.run >= 0 && ((state_.down >= 3 && dist <= 1) || s.yards_to_goal <= 1) && u01() < Scalar(0.5)) {
+        for (std::size_t i = 0; i < run_book().size(); ++i)
+            if (run_book()[i].scheme == RunScheme::Dive) s.run = static_cast<int>(i);
+        s.sneak = true;
+        s.run_check = RunCheck::None;
     }
     (void)r;
     pending_ = s;

@@ -110,8 +110,8 @@ struct Team {
     Coordinator dc;
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
-    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight ends as blockers (11 / 12 personnel: receiver 1 or 2)
-    LinemanRatings fb_block = LinemanRatings::overall(62, 112); // the fullback as a blocker (21 personnel)
+    LinemanRatings te_block = LinemanRatings::overall(72, 115); // the tight ends as blockers (11 / 12 personnel: receiver 1 or 2)
+    LinemanRatings fb_block = LinemanRatings::overall(72, 112); // the fullback as a blocker (21 personnel)
     std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()}; // base-package linebackers (Sam / Will)
     std::array<SkillRatings, 7> defenders{};
     std::array<LinemanRatings, 5> line{LinemanRatings::tackle(75), LinemanRatings::overall(75, 142), LinemanRatings::overall(75, 138),

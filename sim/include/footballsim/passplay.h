@@ -336,6 +336,7 @@ struct PassReport {
     bool hot_thrown = false;       // he threw his pre-snap hot
     bool motion = false;           // a receiver was in motion at the snap (the QB knew man or zone)
     int stayed_in = 0;             // tight ends or fullbacks kept in to block at the snap (section 22)
+    bool sneak = false;            // a QB sneak
     bool sight_converted = false;  // a receiver ran his sight route
     bool stunt = false;            // the defence ran a stunt (PassSetup::stunt_kind)
     Front front = Front::Even;     // the front played
@@ -376,12 +377,15 @@ struct PassSetup {
     // Pre-snap motion (Rob 2026-11-19; 10 and 11 personnel, passes): the slot away from the tight
     // end (the right slot in 10) is in motion at the snap.
     bool motion = false;
+    // A QB sneak (Rob 2026-11-19; run must be the dive): under center, the QB keeps it straight
+    // ahead behind the centre a tenth of a second after the snap.
+    bool sneak = false;
     // A tight end or fullback staying in to block on a dropback (section 22): -1 the AI's rule (only
     // against an all-out pressure look: nobody deep), 0 never, 1 whenever he isn't the first read.
     int stay_in = -1;
     int te_side = -1;
-    LinemanRatings te_block = LinemanRatings::overall(65, 115); // the tight ends as blockers (and their weight)
-    LinemanRatings fb_block = LinemanRatings::overall(62, 112); // the fullback as a blocker (and his weight)
+    LinemanRatings te_block = LinemanRatings::overall(72, 115); // the tight ends as blockers (and their weight)
+    LinemanRatings fb_block = LinemanRatings::overall(72, 112); // the fullback as a blocker (and his weight)
     // The defence matches personnel: a linebacker replaces the nickel across from a tight end or a
     // fullback (11: nickel, 12 / 21: base). backers[0] is the left one (defender 2), [1] the right (3).
     std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()};

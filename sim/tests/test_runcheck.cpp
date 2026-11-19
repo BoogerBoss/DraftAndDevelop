@@ -105,10 +105,10 @@ TEST_CASE("in games the QB checks runs only against walked-up pressure, and it p
                     << pass_checks << " (" << pass_yards / pass_checks << " a play); unchecked runs into the pressure " << toward << " ("
                     << toward_yards / toward << ")");
     CHECK(quiet_checks == 0);
-    CHECK(pass_checks > runs / 40);
+    CHECK(pass_checks > runs / 80); // only against the heavy looks (nobody deep, or two extra walked up)
     CHECK(short_pass_checks == 0);   // short yardage and the goal line keep the run
     CHECK(checks > 0);
     // (Rob 2026-11-19: from 3 or more to go he checks to four verticals; the run checks left are
     // short yardage, where a carry is short anyway.)
-    CHECK(pass_yards / pass_checks > toward_yards / toward + 1);
+    CHECK(pass_yards / pass_checks > toward_yards / toward + 0.5); // about 70 unchecked runs: noisy (1.6-2.4)
 }

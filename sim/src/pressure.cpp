@@ -56,6 +56,16 @@ void PassPlay::setup_pressure()
         const bool et = setup_.stunt_kind == StuntKind::ET;
         stunt_dt_ = et ? end : tackle;
         stunt_de_ = et ? tackle : end;
+        // E-T: the end rushes as an inside man - straight through the tackle's inside shoulder, the
+        // hand fight deciding it (T: steered inside with the tackle's hands on him he went through
+        // the B gap untouched - 11.7% sacks against Tex's 6.6%; steered only until hands locked, as
+        // an edge rusher he arced back outside and never got inside).
+        if (et) {
+            const std::size_t ke = std::size_t(end);
+            const int bo = pair_ol_[ke];
+            pairs_[ke] = std::make_unique<RushPair>(w_, ol_[std::size_t(bo)], dl_[ke], setup_.line[std::size_t(bo)], setup_.rush[ke], RushStyle::Power,
+                                                    Vec2{0, -static_cast<Scalar>(stunt_side_)}, false);
+        }
         stunt_loop_t_ = Scalar(0.40) - Scalar(0.15) * unit(setup_.rush[std::size_t(stunt_de_)].speed);
         report_.stunt = true;
     }
@@ -83,9 +93,7 @@ void PassPlay::pressure_inputs(std::vector<BodyInput>& frame)
         // The penetrator: Tex, the tackle into the offensive tackle's inside shoulder; E-T, the end
         // into the B gap at the guard's outside shoulder - at the line until the loop, occupying the
         // guard and the tackle.
-        // (E-T: the end keeps crashing inside with the tackle's hands on him - he takes the tackle
-        // down with him; T: steered only until hands locked, he never got inside the tackle.)
-        if (!stunt_looped_ && (et || !w_.link_between(pairs_[std::size_t(stunt_dt_)]->blocker(), dt))) {
+        if (!stunt_looped_ && !w_.link_between(pairs_[std::size_t(stunt_dt_)]->blocker(), dt)) {
             const Body& b = w_.body(dt);
             // (T: the research then sends him upfield-outside to (-1.5, 3.6); here that handed him a
             // free lane behind the tackle, so he stays on the tackle's inside shoulder at the line.)

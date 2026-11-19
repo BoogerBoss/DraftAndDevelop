@@ -19,7 +19,7 @@ Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * un
 // (T: 0.6 m with the pile measured at the first grip and half his own speed made 72% of 3rd-and-
 // 1-2 runs; the pile at the down and 0.75 / 0.25 make 65%, NFL 63%.)
 constexpr Scalar kFallPerSpeed = Scalar(0.75);
-constexpr Scalar kGangFall = Scalar(0.25);
+constexpr Scalar kGangFall = Scalar(0.4);
 // A tackler in front of him holding on drives his legs: m/s against the pile per point of drive
 // over 0.7 (an average tackler 0.4 m/s, a square hard hitter 0.9, an ankle tackler none).
 constexpr Scalar kLegDrive = Scalar(2);
@@ -160,7 +160,10 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         const Vec2 to_t = t.pos - c.pos;
         const bool in_front = dot(normalized_or(to_t, fwd), fwd) > Scalar(0.2);
         const bool closing = dot(t.vel - c.vel, -normalized_or(to_t, fwd)) > 1;
-        if (goal_x_ - c.pos.x < Scalar(2.5) && nearest_d < 3) {
+        // The dive for the goal line: only when it can get there - 1.3 m (a 0.2 s lunge plus the
+        // ball ahead of him) and going forward (Rob 2026-11-19; T: from 2.5 m, at the 1 a back dove
+        // behind his own line into the pile, and runs from the 1 lost yards 30-47% of the time).
+        if (goal_x_ - c.pos.x < Scalar(1.3) && c.vel.x > 1 && nearest_d < 3) {
             start_move(CarrierMove::Dive, away_side);
         } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < Scalar(0.08)) {
             const Scalar e = unit(cr_.elusiveness), s = unit(cr_.break_tackle);
