@@ -21,6 +21,7 @@ struct LinemanRatings {
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
     int discipline = 70;    // blocker: resists holding when beaten
+    int consistency = 10, concentration = 10, composure = 10; // hidden, 1..20 (passplay.h SkillRatings)
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.

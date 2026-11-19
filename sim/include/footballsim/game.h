@@ -84,6 +84,21 @@ struct Rules {
     // Pre-snap motion on dropbacks from 10 and 11 personnel (Rob 2026-11-19; NFL 2024: motion at or
     // before the snap on well over half of snaps).
     Scalar motion_rate = Scalar(0.5);
+    // Consistency (Rob 2026-11-19; proposal #31; docs/rulebook.md section 23). Every number a
+    // placeholder to tune. Off days: one roll per player per game from consistency (1, 10, 20 -
+    // interpolated between), a drop in rating points to his technical and mental ratings for the game.
+    std::array<Scalar, 3> off_day_chance{Scalar(0.35), Scalar(0.20), Scalar(0.05)};
+    std::array<int, 3> off_day_min{2, 1, 1};
+    std::array<int, 3> off_day_max{6, 4, 2};
+    // Lapses: per player per snap from concentration (1, 10, 20); a lapse is a late reaction on that
+    // snap - his reads (anticipation, play recognition; a QB's decisions) down this many points, a
+    // receiver's hands too.
+    std::array<Scalar, 3> lapse_rate{Scalar(0.012), Scalar(0.004), Scalar(0.001)};
+    int lapse_read_drop = 40;
+    int lapse_hands_drop = 20;
+    // Big moments (the 4th quarter's last 5 minutes within 8 points, overtime, a playoff game): his
+    // technical and mental ratings down (20 - composure) / 19 x this many points.
+    Scalar composure_drop = Scalar(5);
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
 };
 
@@ -124,6 +139,14 @@ struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
     std::uint64_t seed = 1;
+    bool playoff = false;        // a playoff game: every snap is a big moment (composure)
+};
+
+// One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
+struct OffDay {
+    int team;
+    std::string who; // "qb", "receiver 2", "line 0", "defender 5", "rush 1", "backer 0", "te", "fb"
+    int drop;
 };
 
 struct TeamStats {
@@ -142,6 +165,7 @@ struct TeamStats {
     // offense got from the other side's penalties (they count in first_downs too).
     int penalties = 0, penalty_yards = 0, declined = 0, penalty_first_downs = 0;
     std::array<int, kFoulCount> fouls{};
+    int off_days = 0, lapses = 0; // consistency: players having an off day this game; lapses on its snaps (both sides of the ball)
     Scalar possession_time = 0;
 };
 
@@ -177,6 +201,10 @@ public:
     const GameState& state() const { return state_; }
     const std::array<TeamStats, 2>& stats() const { return stats_; }
     const std::vector<PlayLog>& log() const { return log_; }
+    // Consistency: who has an off day this game, and the game-day ratings (the teams' ratings with
+    // the off days taken off).
+    const std::vector<OffDay>& off_days() const { return off_days_; }
+    const Team& game_day(int team) const { return day_[static_cast<std::size_t>(team)]; }
     const Rules& rules() const { return setup_.rules; }
 
     // The next scrimmage play: calls made by both play callers, ratings, field position.
@@ -220,6 +248,11 @@ private:
     std::array<TeamStats, 2> stats_{};
     std::vector<PlayLog> log_;
     Pcg32 rng_;
+    std::array<Team, 2> day_;          // game-day ratings: the teams with the off days applied
+    std::vector<OffDay> off_days_;
+    Pcg32 lapse_rng_;                  // lapses and nothing else (its own stream: the calls don't move)
+    void roll_form();                  // the off days, once at kickoff
+    void snap_conditions(PassSetup& s, int offense); // composure and lapses for this snap
     PassSetup pending_;
     bool pending_valid_ = false;
     int first_half_receiver_ = 0;

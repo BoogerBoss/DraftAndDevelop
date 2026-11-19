@@ -306,6 +306,10 @@ bool PassPlay::read_veto(int i, Scalar extra)
     const Scalar air = throw_distance(i) / kMetresPerYard;
     Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : Scalar(1.6);
     if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
+    // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive QB takes a window 0.2 m tighter
+    // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
+    // balls; accuracy and decisions decide how often it works.
+    bar -= Scalar(0.4) * (unit(setup_.qb.aggression) - Scalar(0.5));
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
         // lead = 0.30 x anticipation s (decisions stands in), judging the window where the break

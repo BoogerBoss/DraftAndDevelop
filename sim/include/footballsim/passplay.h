@@ -45,6 +45,15 @@ struct SkillRatings {
     int press = 75;
     int release = 75; // receivers: getting off the line against a press jam
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
+    // Consistency (Rob 2026-11-19; docs/design/proposals/31, docs/rulebook.md section 23). Hidden,
+    // 1..20, 10 = average: how often he has an off day (Game), how often he lapses on a snap, how he
+    // holds up in big moments.
+    int consistency = 10;
+    int concentration = 10;
+    int composure = 10;
+    // Tendency (0..100): impulsive - commits early and all-out on his first read <-> patient - waits
+    // to confirm. It magnifies a right or wrong read; it isn't better or worse.
+    int aggression = 50;
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -68,6 +77,8 @@ struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
     int decisions = 80; // reading the field: on time, and not into coverage
+    int consistency = 10, concentration = 10, composure = 10; // hidden, 1..20 (as SkillRatings)
+    int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     Scalar weight = 102;
 };
 
@@ -380,6 +391,8 @@ struct PassSetup {
     // A QB sneak (Rob 2026-11-19; run must be the dive): under center, the QB keeps it straight
     // ahead behind the centre a tenth of a second after the snap.
     bool sneak = false;
+    int lapses = 0;                // consistency (Game): players who lapsed on this snap (logged; their ratings carry it)
+    bool big_moment = false;       // consistency (Game): composure applied to this snap
     // A tight end or fullback staying in to block on a dropback (section 22): -1 the AI's rule (only
     // against an all-out pressure look: nobody deep), 0 never, 1 whenever he isn't the first read.
     int stay_in = -1;

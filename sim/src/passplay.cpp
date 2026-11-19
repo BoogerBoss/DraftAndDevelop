@@ -678,7 +678,11 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
                 base = Scalar(0.8);                                          // deep: pass first
                 spread = Scalar(0.5);
             }
-            run_seen_[std::size_t(i)] = static_cast<int>(std::lround((base + spread * (1 - pr)) * kTicksPerSecond));
+            // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive commit sooner (x0.8 at
+            // 100), the patient wait to confirm (x1.2 at 0) - on a real run he's there first, on
+            // play-action he's fooled longer (below).
+            const Scalar ag = unit(setup_.defenders[std::size_t(i)].aggression);
+            run_seen_[std::size_t(i)] = static_cast<int>(std::lround((base + spread * (1 - pr)) * (Scalar(1.2) - Scalar(0.4) * ag) * kTicksPerSecond));
         }
     }
     assign_run_fits();
@@ -710,8 +714,11 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             const bool safety = j == Job::QuarterSafety || j == Job::PalmsSafety;
             if (!box && !safety) continue;
             const Scalar pr = unit(setup_.defenders[u].play_recognition);
-            const Scalar from = box ? Scalar(0.3) + Scalar(0.25) * (1 - pr) : Scalar(0.45) + Scalar(0.3) * (1 - pr);
-            const Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr);
+            // Aggression (section 23): the impulsive bite sooner and stay fooled 0.2 s longer at 100
+            // (0.2 s less at 0).
+            const Scalar ag = unit(setup_.defenders[u].aggression);
+            const Scalar from = (box ? Scalar(0.3) + Scalar(0.25) * (1 - pr) : Scalar(0.45) + Scalar(0.3) * (1 - pr)) * (Scalar(1.2) - Scalar(0.4) * ag);
+            const Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr) + Scalar(0.1) * (ag - Scalar(0.5));
             if (to <= from) continue;
             pa_bite_from_[u] = static_cast<int>(std::lround(from * kTicksPerSecond));
             pa_bite_to_[u] = static_cast<int>(std::lround(to * kTicksPerSecond));

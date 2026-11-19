@@ -1782,3 +1782,56 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
   seam, not a tight end's.
 - **400 games:** 3.99 yards a carry (3.91 before), 3rd downs 41.3% (43.4%), 3rd-and-1-2 66.5%
   (70.7%), sacks 2.09 a game (2.35).
+
+## 23. Consistency
+
+Rob 2026-11-19 (design proposal #31; `Game::roll_form`, `Game::snap_conditions`, `Rules`). No luck
+setting: what happens comes from the ratings plus seeded draws, and the same game replays the same.
+Every number is a placeholder to tune.
+
+- **The traits:** every player has three hidden ratings, 1-20 (10 = average) - **consistency**,
+  **concentration** and **composure** - and defenders and the QB an **aggression** tendency, 0-100
+  (50 = neither). Per-rep noise (a throw, a cut, a block, a catch) is the same for everyone;
+  consistency doesn't touch it.
+- **Off days** (game form): once per player per game, at kickoff, on its own seeded stream (the
+  game's seed), consistency decides whether he has an off day. His ratings are his ceiling - he
+  plays to them or below, never above.
+
+  | Consistency | Off-day chance | Drop (rating points) |
+  |---|---|---|
+  | 20 | 5% | 1-2 |
+  | 10 | 20% | 1-4 |
+  | 1 | 35% | 2-6 |
+
+  Straight lines between. The drop applies for the whole game to his technical and mental
+  ratings (receivers and backs: route running, hands, the reads, ball skills and tracking, the
+  carrier's moves, vision, ball security; defenders: tackling, block shedding, hit power,
+  pursuit, coverage, press; linemen: footwork, technique, anticipation, pursuit, the rush moves;
+  the QB: accuracy and decisions). Speed, strength, balance, size, tendencies and the hidden
+  ratings don't move. The tight end's and fullback's blocking sets roll their own. Measured (200
+  games per band): consistency 20 5.7% of players a game (mean drop 1.5), 10 20.4% (2.4), 1 36.3%
+  (4.0). At the default (all 10) a game has about 10 off days among its 50 players.
+- **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
+  0.1% at 20 (straight lines between), on their own stream (the play calls don't move). A lapse is a
+  late reaction on that snap: his anticipation and play recognition (a QB's decisions) down 40
+  points, a receiver's hands down 20. Measured: about 0.10 lapses a snap at the default (14 a game,
+  both sides); concentration 1 0.29 a snap, 20 0.02. Low energy and rust will raise them when #32
+  is built.
+- **Big moments:** the 4th quarter's last 5 minutes within 8 points, overtime, and every snap of a
+  playoff game (`GameSetup::playoff`). Each player's technical and mental ratings drop (20 -
+  composure) / 19 x 5 points on those snaps: 5 at composure 1, about 2.4 at 10, none at 20.
+- **The order on game day:** true rating -> (position proficiency, scheme, rust, morale: not built)
+  -> the off day -> composure and lapses on the snap -> (in-game energy: not built).
+- **Aggression** (02 P2: impulsive <-> patient; it adds no randomness - it sets how early and how
+  fully he commits to his read):
+  - Defenders read run at x(1.2 - 0.4 x aggression) of their run-recognition time (x0.8 at 100,
+    x1.2 at 0), and on play-action bite from that much sooner and stay fooled 0.05 s longer at 100
+    (0.05 s less at 0).
+  - The QB takes windows 0.2 m tighter at 100 and waits for them 0.2 m wider at 0.
+  - Measured (all defenders at 100 / 0; 40 reps): designed runs 3.70 / 4.56 a carry; PA cross 13.4
+    / 8.7 yards a play. (T: staying fooled 0.2 s longer at 100 put the late-recovering hooks in the
+    deep cross's window - 3.9 yards a play, 40% complete - so the bite's extension is small.)
+- **League numbers with consistency on** (400 games, all traits at their defaults): 22.4 points,
+  4.16 yards a carry, 7.30 yards a pass attempt, 2.74 sacks, 2.51 touchdowns, 3rd downs 39.7% - the
+  same as without it within the noise, so no re-centring was needed: the tuning targets hold with
+  off days on.

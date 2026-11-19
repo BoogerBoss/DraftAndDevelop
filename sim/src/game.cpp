@@ -30,6 +30,41 @@ int personnel_slot(int personnel)
     return personnel == 10 ? 0 : personnel == 12 ? 2 : personnel == 21 ? 3 : personnel == 13 ? 4 : personnel == 22 ? 5 : 1;
 }
 bool heavy_personnel(int personnel) { return personnel == 12 || personnel == 21 || personnel == 13 || personnel == 22; }
+
+// Consistency (docs/rulebook.md section 23): a value at trait 1, 10 and 20, straight lines between.
+Scalar by_trait(int trait, const std::array<Scalar, 3>& at)
+{
+    const Scalar c = clamp(Scalar(trait), Scalar(1), Scalar(20));
+    return c <= 10 ? at[0] + (at[1] - at[0]) * (c - 1) / 9 : at[1] + (at[2] - at[1]) * (c - 10) / 10;
+}
+int lower(int v, int d) { return v - d < 1 ? 1 : v - d; }
+// Technical and mental ratings (design 02's groups). Physical (speed, strength, balance), body,
+// tendencies and hidden ratings are untouched.
+void take(SkillRatings& r, int d)
+{
+    for (int* v : {&r.route_running, &r.hands, &r.anticipation, &r.play_recognition, &r.pursuit, &r.ball_skills, &r.ball_tracking,
+                   &r.elusiveness, &r.break_tackle, &r.trucking, &r.vision, &r.ball_security, &r.tackling, &r.block_shedding, &r.hit_power,
+                   &r.man_coverage, &r.press, &r.release})
+        *v = lower(*v, d);
+}
+void take(LinemanRatings& r, int d)
+{
+    for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves}) *v = lower(*v, d);
+}
+void take(QbRatings& r, int d)
+{
+    r.accuracy = lower(r.accuracy, d);
+    r.decisions = lower(r.decisions, d);
+}
+// A lapse on this snap: a late reaction - his reads down (a receiver's hands too).
+void lapse(SkillRatings& r, int d, int hands)
+{
+    r.anticipation = lower(r.anticipation, d);
+    r.play_recognition = lower(r.play_recognition, d);
+    r.hands = lower(r.hands, hands);
+}
+void lapse(LinemanRatings& r, int d, int) { r.anticipation = lower(r.anticipation, d); }
+void lapse(QbRatings& r, int d, int) { r.decisions = lower(r.decisions, d); }
 } // namespace
 
 namespace {
@@ -40,13 +75,83 @@ const char* kRouteName[] = {"A", "B", "X", "Y", "RB"};
 
 } // namespace
 
-Game::Game(const GameSetup& setup) : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77)
+Game::Game(const GameSetup& setup)
+    : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
+      lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL)
 {
+    roll_form();
     const Rules& r = setup_.rules;
     state_.clock = r.quarter_seconds;
     state_.timeouts = {r.timeouts_per_half, r.timeouts_per_half};
     first_half_receiver_ = static_cast<int>(rng_.next_below(2));
     kickoff(first_half_receiver_);
+}
+
+// Game form (Rob 2026-11-19; proposal #31; rulebook section 23): once per player per game, on its
+// own seeded stream, consistency decides whether he has an off day - a drop to his technical and
+// mental ratings for the whole game. His ratings are his ceiling: nobody plays above them.
+void Game::roll_form()
+{
+    const Rules& r = setup_.rules;
+    Pcg32 form(setup_.seed * 0x9E3779B97F4A7C15ULL + 77, 0xf02aULL);
+    const std::array<Scalar, 3> lo{Scalar(r.off_day_min[0]), Scalar(r.off_day_min[1]), Scalar(r.off_day_min[2])};
+    const std::array<Scalar, 3> hi{Scalar(r.off_day_max[0]), Scalar(r.off_day_max[1]), Scalar(r.off_day_max[2])};
+    auto roll = [&](int team, const std::string& who, int consistency) {
+        if (form.next_unit() >= by_trait(consistency, r.off_day_chance)) return 0;
+        const int a = static_cast<int>(std::lround(by_trait(consistency, lo)));
+        const int b = static_cast<int>(std::lround(by_trait(consistency, hi)));
+        const int d = a + static_cast<int>(form.next_below(static_cast<std::uint32_t>(std::max(1, b - a + 1))));
+        off_days_.push_back({team, who, d});
+        ++stats_[std::size_t(team)].off_days;
+        return d;
+    };
+    for (int t = 0; t < 2; ++t) {
+        Team& tm = day_[std::size_t(t)];
+        if (const int d = roll(t, "qb", tm.qb.consistency)) take(tm.qb, d);
+        for (int i = 0; i < 5; ++i)
+            if (const int d = roll(t, "receiver " + std::to_string(i), tm.receivers[std::size_t(i)].consistency)) take(tm.receivers[std::size_t(i)], d);
+        if (const int d = roll(t, "te", tm.te_block.consistency)) take(tm.te_block, d);
+        if (const int d = roll(t, "fb", tm.fb_block.consistency)) take(tm.fb_block, d);
+        for (int i = 0; i < 5; ++i)
+            if (const int d = roll(t, "line " + std::to_string(i), tm.line[std::size_t(i)].consistency)) take(tm.line[std::size_t(i)], d);
+        for (int i = 0; i < 7; ++i)
+            if (const int d = roll(t, "defender " + std::to_string(i), tm.defenders[std::size_t(i)].consistency)) take(tm.defenders[std::size_t(i)], d);
+        for (int i = 0; i < 2; ++i)
+            if (const int d = roll(t, "backer " + std::to_string(i), tm.backers[std::size_t(i)].consistency)) take(tm.backers[std::size_t(i)], d);
+        for (int i = 0; i < 4; ++i)
+            if (const int d = roll(t, "rush " + std::to_string(i), tm.rush[std::size_t(i)].consistency)) take(tm.rush[std::size_t(i)], d);
+    }
+}
+
+// This snap (rulebook section 23). Composure in a big moment - the 4th quarter's last 5 minutes
+// within 8 points, overtime, a playoff game - takes (20 - composure) / 19 x Rules::composure_drop
+// points off his technical and mental ratings. Then each player lapses with chance
+// Rules::lapse_rate by concentration: a late reaction, his reads down. Lapses roll on their own
+// stream, so the play calls don't move.
+void Game::snap_conditions(PassSetup& s, int offense)
+{
+    const Rules& r = setup_.rules;
+    const int lead = state_.score[std::size_t(offense)] - state_.score[std::size_t(1 - offense)];
+    s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+    auto comp = [&](int composure) { return static_cast<int>(std::lround(r.composure_drop * Scalar(20 - std::clamp(composure, 1, 20)) / 19)); };
+    int n = 0;
+    auto each = [&](auto& rr, int hands) {
+        if (s.big_moment) take(rr, comp(rr.composure));
+        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate)) {
+            lapse(rr, r.lapse_read_drop, hands);
+            ++n;
+        }
+    };
+    each(s.qb, 0);
+    for (auto& x : s.receivers) each(x, r.lapse_hands_drop);
+    for (auto& x : s.line) each(x, 0);
+    each(s.te_block, 0);
+    each(s.fb_block, 0);
+    for (auto& x : s.defenders) each(x, 0);
+    for (auto& x : s.backers) each(x, 0);
+    for (auto& x : s.rush) each(x, 0);
+    s.lapses = n;
+    stats_[std::size_t(offense)].lapses += n;
 }
 
 void Game::note(const std::string& s)
@@ -168,8 +273,8 @@ void Game::try_after_touchdown()
     // Two-point try: a goal-line call (pass about 73%), played out by the sim.
     ++stats_[std::size_t(o)].two_pt_att;
     PassSetup s;
-    const Team& off = setup_.teams[std::size_t(o)];
-    const Team& def = setup_.teams[std::size_t(d)];
+    const Team& off = day_[std::size_t(o)]; // game-day ratings (consistency: off days)
+    const Team& def = day_[std::size_t(d)];
     s.qb = off.qb;
     s.receivers = off.receivers;
     s.line = off.line;
@@ -191,6 +296,7 @@ void Game::try_after_touchdown()
     s.fb_block = off.fb_block;
     s.backers = def.backers;
     s.coverage = u01() < Scalar(0.6) ? Coverage::Cover1 : (u01() < Scalar(0.5) ? Coverage::Cover0 : Coverage::Cover3Match);
+    snap_conditions(s, o);
     const PassReport rep = PassPlay(s).run();
     const bool good = rep.touchdown;
     if (good) {
@@ -412,8 +518,8 @@ PassSetup Game::setup_for_next()
     Scalar p_run = 1 - clamp(p_pass, Scalar(0.05), Scalar(0.97));
 
     PassSetup s;
-    const Team& off = setup_.teams[std::size_t(o)];
-    const Team& def = setup_.teams[std::size_t(d)];
+    const Team& off = day_[std::size_t(o)]; // game-day ratings (consistency: off days)
+    const Team& def = day_[std::size_t(d)];
     s.qb = off.qb;
     s.receivers = off.receivers;
     s.line = off.line;
@@ -626,6 +732,7 @@ PassSetup Game::setup_for_next()
         s.sneak = true;
         s.run_check = RunCheck::None;
     }
+    snap_conditions(s, o);
     (void)r;
     pending_ = s;
     pending_valid_ = true;
