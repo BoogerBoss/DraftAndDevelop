@@ -32,7 +32,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#2-people--scoped)._
 | 7 | Potential | Hidden **soft** ceiling (see "Soft ceiling" under the development model, 2026-11-17); you see a scouted grade / range that tightens over time |
 | 8 | Development drivers | Age, potential, work ethic, coaching quality, playing time, practice focus (Topic 4). Small weekly in-season changes, bigger offseason jump / drop |
 | 9 | Development model | **Development tiers (or a sliding development scale) plus two per-player ages:** **peak age** — development stops (or growth equals regression; a plateau); **regression age** — regression outweighs development and the player declines. Position defaults as data, each player varies around them. Performance can still nudge the tier / scale, capped per season |
-| 10 | Randomness slider | Keep, as a league setting |
+| 10 | Randomness slider | ~~Keep, as a league setting~~ **Superseded by #31 (Rob 2026-11-19): no randomness setting**; consistency gives one-sided off days and off weeks |
 | 11 | Guardrails | Keep: no absurd outliers, no systematic flaws. **Prospect types (#4) are an extra guardrail** — classes are built from a spread of types |
 | 12 | Aging curves | Position-specific, data-driven; physicals fall first, mental grows longest. Feeds the peak / regression ages in #9 |
 | 13 | Retirement | Keep: age, decline, injuries, contract, titles, personality; vets may announce a season ahead; un-retiring rare. **Reports keep real retirements apart from unsigned players leaving the league** (Rob, 2026-11-17) |
@@ -79,7 +79,7 @@ growth, slows decline and speeds the drift toward the head coach and coordinator
 | Potential, development curves | **Keep / changed** — peak and regression ages (7–9) |
 | Position aging curves, decline, retirement | **Keep** (12–13) |
 | Development tiers from performance, capped per season | **Keep** (9) |
-| Development randomness slider | **Keep** (10) |
+| Development randomness slider | ~~Keep~~ **Dropped** (#31, 2026-11-19) |
 | Potential guardrails | **Keep**, plus prospect types (11) |
 | Career stats, awards, Hall of Fame | **Keep** (27) |
 | Personality traits | **Keep**, pass 2 deep dive (15) |
@@ -257,8 +257,8 @@ A player's future is three hidden things — **no separate "prospect archetype" 
 - **Shape of growth = peak age and regression age** (#9). No separate "development curve": a late
   bloomer is simply a late peak age; an early peaker has early peak and regression ages.
 - **Year-to-year growth varies** even between players with the same peak age: **playing time,
-  personality, coaching and team composition** speed it up or slow it down each year (plus the
-  randomness slider, #10) — so breakout years and stalled years emerge naturally, no stored curve.
+  personality, coaching and team composition** speed it up or slow it down each year (the randomness
+  slider is dropped: #31) — so breakout years and stalled years emerge naturally, no stored curve.
 - **Likelihood of reaching potential = personality + environment.** Personality (traits in 2b — e.g. work
   ethic, professionalism, coachability, complacency after a payday) and environment (coaching quality,
   playing time, practice focus, team culture, mentors — Topics 4 and 5). Personality is dynamic (#19),
@@ -309,7 +309,7 @@ Builds on Topic 3 #8 and Topic 4 #11 (% scouted, passive scouting, seasonal band
 ### Development
 | # | Item | Decision |
 |---|---|---|
-| D1 | Tiers vs sliding scale | **Neither stored.** Each year's growth is calculated from potential, ages, personality, playing time, coaching, team composition (+ randomness). You see a fogged **trend**: Rising fast · Rising · Steady · Stalled · Declining |
+| D1 | Tiers vs sliding scale | **Neither stored.** Each year's growth is calculated from potential, ages, personality, playing time, coaching, team composition (no randomness slider: #31). You see a fogged **trend**: Rising fast · Rising · Steady · Stalled · Declining |
 | D2 | Peak / regression ages | _Superseded by per-area ages (below)._ **Position defaults are only a starting point** (data): each player is generated with his own ages around them, and D4 shifts them further. Draft defaults: QB 28/35 · RB 24/28 · FB 25/30 · WR 26/31 · TE 27/31 · OL 27/33 · DL 26/31 · Edge 26/31 · LB 25/30 · CB 25/30 · S 26/31 · K/P 28/37 |
 | D3 | What changes when | Physicals peak first and decline first. **Technique keeps growing past the peak, slowly.** Mental grows longest and holds past regression |
 | D4 | What "peak" means | **Peak = the point where athleticism and potential stop driving growth.** Personality and situation can bring a player to his peak **early or late**, and push regression later |
