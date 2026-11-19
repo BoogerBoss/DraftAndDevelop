@@ -298,8 +298,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   prevention (head athletic trainer + S&C) lower football wear, a better weight room lowers lifting wear; cleared
   weekly, faster at the bye; physical growth ×0.8 at Heavily worn, ×0.6 at Beaten up. **Rust** keeps its technical and
   mental dip (04 T2), raises injury chance, clears in every field session (specialists too). **Out of shape at camp:**
-  occasionally a player reports with fatigue and wear (chance from skipped offseason work, a big new contract, age,
-  holdouts). Career load: a hook. **Stamina, recovery and toughness's weights and all recovery rates are to tune.**
+  occasionally a player reports with fatigue and wear (chance mostly from personality: work ethic and
+  professionalism; small nudges for skipped offseason work, a big new contract, age, holdouts). Career load: a hook. **Stamina, recovery and toughness's weights and all recovery rates are to tune.**
 - **Travel (04 P5; 09 Seg 2; #32):** travel tier → fatigue (transatlantic = a travel day plus a little), a little wear; east-bound harder; a player's
   hidden **adaptability** softens it (Rob 2026-11-18);
   director of team operations reduces it. Every trip leaves the day before; you pick only the transatlantic flight day.

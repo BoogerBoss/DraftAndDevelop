@@ -155,9 +155,11 @@ Added to F on the travel day.
 
 ## 5b. Reporting to camp out of shape (Rob 2026-11-19)
 Occasionally a player reports to camp out of shape and **starts camp with fatigue and wear**.
-- **Chance** (placeholders): 2 % + 25 % × (1 − his offseason adherence, #22 §9) · +5 % after a big new contract ·
-  +3 % aged 30+ · +10 % after a holdout · lower with high work ethic and professionalism. Target: about 1–3 players a
-  team each camp, most of them mildly.
+- **Chance: mostly personality** (Rob 2026-11-19). Placeholder: 1 % for a grinder up to about 20 % for a low work
+  ethic, low professionalism player (work ethic and professionalism carry most of it; high ego and financial ambition
+  add a little after a big new contract). **Small situational nudges** on top: skipping offseason work (#22 §9), a big
+  new contract, aged 30+, a holdout (each a few points). Target: about 1–3 players a team each camp, most of them
+  mildly.
 - **How badly:**
   | Level | Starts camp with | Also |
   |---|---|---|
