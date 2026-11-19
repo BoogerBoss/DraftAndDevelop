@@ -545,6 +545,12 @@ PassSetup Game::setup_for_next()
     p_run = clamp(p_run * r.personnel_run[std::size_t(personnel_slot(s.personnel))], Scalar(0.03), Scalar(0.95));
     if (u01() < p_run) {
         s.run = pick_run(u01());
+        // Options on inside zone (Rob 2026-11-19; T): from 10 and 11 personnel, an RPO (the bubble
+        // tag) on 30% of them, a zone read on 25% of the rest.
+        if (run_book()[std::size_t(s.run)].scheme == RunScheme::InsideZone && (s.personnel == 10 || s.personnel == 11)) {
+            if (u01() < Scalar(0.3)) s.rpo = true;
+            else if (u01() < Scalar(0.25)) s.zone_read = true;
+        }
     } else {
         // Concepts that fit the distance: quick game when it's short, shots and intermediate
         // routes when it's long. With a tight end the tight-end concepts join in: Y-option on
@@ -557,6 +563,12 @@ PassSetup Game::setup_for_next()
         if (te && dist <= 6) pool.push_back(6);
         if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
         if (te && state_.down <= 2 && dist >= 3) pool.push_back(9); // the bootleg (Rob 2026-11-19)
+        // Screens (Rob 2026-11-19; NFL: about a tenth of passes): the bubble on half the early-down
+        // calls from three or more to go, the back's slip screen on half the 2nd-and-longs (T: in
+        // every eligible pool, and on 3rd and long too, they cost 1.9 points a game and 3rd-and-7-10
+        // fell to 30.5%).
+        if (state_.down <= 2 && dist >= 3 && u01() < Scalar(0.5)) pool.push_back(10);
+        if (state_.down == 2 && dist >= 7 && u01() < Scalar(0.5)) pool.push_back(11);
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         if (heavy_personnel(s.personnel)) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat

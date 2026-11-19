@@ -661,6 +661,39 @@ The read engine's steps per concept are in section 14.
     1st and 2nd down at 3 or more to go. From 12 and 21 (section 22) the boot joins PA cross on
     early downs and in short yardage.
 
+### Screens
+
+Rob 2026-11-19 (`Route::Bubble`, `Stalk`, `Screen`; `PassPlay::setup_screen`, `screen_inputs`,
+`second_level_walls`).
+
+- **The bubble** (concept "Bubble"): both slots bubble - a step back and out behind the line (0.7
+  yd back, 2 out), then flat out to 5 and upfield; both #1s and the back **stalk** (no route: each
+  blocks the defender on his side nearest the bubble, underneath, inside 9 yd - T: on his own
+  corner the man over the slot was free and 57% of bubbles lost yards; the back in the flat ran
+  under the throw and caught it 4 yd deep). The QB picks the side with the numbers (fewer underneath
+  defenders: the side choice, section 14), never a tight end's side (he stalks), and throws it as he
+  catches the snap (set at 0.4 s; the route counts as ready once the receiver is moving).
+- **The back's slip screen** (concept "RB screen"): the receivers clear out deep, the back slips out
+  at once (no check, no blitz pickup) to 2 yd behind the line outside his tackle and settles; the
+  line pass-sets, then at 0.9 s the guard, centre and tackle on his side let their men go - a 3 m/s
+  first step out - and lead it: to spots in front of the catch (0.5-3.5 yd downfield, 6.5-3.5 yd
+  out), then after the catch onto the nearest defender in front of the ball. The QB sells the deep
+  drop and dumps it at 1.1 s (T: at the drop's 1.35 s the rushers let go got there first: 7.7%
+  sacks).
+- **The line holds on a screen:** when the ball goes to a screen the blocks don't let go at the
+  throw (T: with every block let go the linemen ran the bubble down behind the line - 58-76% of its
+  first tackles); after the catch a lineman still on his man keeps him (he can reach out as the
+  carrier passes), and the stalkers and escorts wall defenders off like a run's second-level blocks
+  (section 16).
+- **Measured** (every coverage, 30 reps): the bubble 2.8-2.9 yards a play, 73-76% complete, thrown at
+  0.7 s, 25-28% for a loss, 14-15% for 10+ - by coverage from 9.7 against Cover 4 and 8.0 against
+  Palms to about 0 against Cover 2, Tampa 2 and the fire zone (the squat corner and the flat
+  defender sit on it). The RB screen 3.3-3.9 a play, 82-85% complete, thrown at 1.4 s, sacks about
+  1%. (NFL screens about 5 a play: these are low-risk, low-yield.)
+- **In games:** the bubble joins half the early-down pass menus at 3 or more to go, the RB screen half
+  the 2nd-and-7+ menus (T: in every eligible menu and on 3rd and long too they cost 1.9 points a game
+  and 3rd-and-7-10 fell to 30.5%).
+
 ## 14. Offense: the quarterback (AI)
 
 R: docs/research/football-philosophy/12-deep-qb-reads.md (sections 2, 5, 6, 7.4, 8); numbers est.
@@ -1222,6 +1255,27 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   | Power left / right | +/-2.5 (B gap) | 0.45 s |
   | Counter left / right | +/-3.0 (T: the C gap, the spot the play-side tackle leaves when he climbs; at the research's 2.5 the back ran past the kicked end within arm's reach: 39% stuffed, 2.7 yd a carry) | 0.5 s |
   | Trap left / right | +/-0.5 (the centre's play-side hip) | 0.25 s |
+- **Options on inside zone** (Rob 2026-11-19; `PassSetup::zone_read`, `rpo`; `PassPlay::option_mesh`):
+  the QB reads at the mesh (inside zone's handoff time, 0.35 s) and reads it right with chance 0.6 +
+  0.35 x decisions (0.88 at 80).
+  - **Zone read:** the key is the unblocked backside end - crashing the mesh or slow-playing (section
+    16, *The unblocked end*). He crashes: the QB keeps it out the backside (to 1 yd past the line, 8
+    yd across, then open field), pulling it already moving at 4 m/s; the end, committed to the back,
+    carries on through where the back was for 0.6 s (no tackle try); the back carries out the fake
+    through the hole. He slow-plays: the QB gives it. (T: reading the end's position or speed, the
+    slow-play's yard inside read as a crash - kept 60-88%, -1.6 to -2.6 a keep; with the end turning
+    at once and the QB from a standstill, keeps lost 1.8.) The end still crashes 40% of the time
+    (the research's formula has a QB run threat that isn't rated yet).
+  - **RPO** (inside zone with a bubble tag): the backside slot (the other one if it's a tight end)
+    runs the bubble, his #1 stalks; the key is the defender nearest a spot 5 yd deep, two thirds of
+    the way out to the slot (the overhang or apex). If he fits the run - half a yard inside where he
+    was, coming downhill faster than 1 m/s, or 0.7 yd closer to the line - the QB pulls it and throws
+    the bubble (the line keeps run-blocking); otherwise he hands off. A throw counts as a pass.
+  - Measured (inside zone left and right, every coverage, 40 reps): plain inside zone 4.3-4.5 a carry;
+    zone read 4.7-4.8 (kept 40% for 4.8-4.9); RPO 6.4 a play (thrown 48-49%: 9.3 yards, 86%
+    complete; handed off 3.6). NFL RPOs about 6 a play.
+  - **In games:** inside-zone calls from 10 and 11 personnel are RPOs 30% of the time and zone reads on
+    25% of the rest.
 - **The QB sneak** (`PassSetup::sneak`; Rob 2026-11-19): from under center (the QB 1.4 yd deep, the
   centre's body in front of him), the line blocking the dive, he keeps it 0.1 s after the snap and
   goes straight ahead (carry ratings: elusiveness 40, break tackle 55, ball security 75, trucking
@@ -1556,7 +1610,7 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).
   - Motion.
-  - Play-action, screens, sight adjustments beyond the hot throw.
+  - Screens beyond the bubble and the slip (tunnel, jailbreak, the tight-end screen), RPOs beyond the bubble tag (glance, stick, the QB run threat as a rating), sight adjustments beyond the hot throw.
   - The QB read engine (section 14) still lacks: receivers' scramble drill when the QB escapes,
     flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
