@@ -1263,8 +1263,14 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   - **Misread** (vision): each lane gets a fixed error for the play, a normal spread of
     0.3 + 2.4 x (1 - vision) m.
 - **Run fits** (R: 11 4.1-4.5), assigned once at the snap. Gaps: A 0.75 yd either side of the
-  centre, B 2.3, C 3.9.
-  1. **The line** owns gaps: the ends the C gaps, the tackles the A gaps.
+  centre, B 2.3, C 3.9 - and a **D gap** a yard outside each in-line tight end (Rob 2026-11-19:
+  the gap a tight end makes; the defence has to fit it, so heavy sets stretch it). Measured (T,
+  every run, 40 reps per coverage): 12 personnel against Cover 1 3.59 -> 4.04 a carry, Cover 3
+  4.38 -> 4.65, Cover 4 2.99 -> 3.09, Palms 5.33 -> 5.48; 11 personnel within the noise. In games
+  12 personnel 3.69 -> 3.90 a carry, 21 3.62 -> 3.76.
+  1. **The line** owns gaps: each lineman the one nearest where he lines up (section 16,
+     *Fronts*) - in the even front the ends the C gaps, the tackles the A gaps; a wide 9 or an end
+     slanting out on a tight end's side can take the D gap.
   2. **A blitzer** owns his blitz gap; a tackle whose A gap it is steps out to the B gap. A blitzer
      off the edge (wider than 4.6 yd) is the force on his side.
   3. **Box players** (a hook within 5 yd of the middle, middle hole, Tampa Mike, robber,
@@ -1500,6 +1506,20 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     unchanged at 4.08), a longer stalk block for receivers (0.5-1.5 -> 0.7-1.8 s: +0.03 a carry,
     the 11 / 12 gap wider, the pursuit and vision rating effects weaker). Next: the D gap in run
     fits and the force against heavy sets, and Cover 1's corners off a stalk.
+  - **Built and measured** (Rob 2026-11-19): the D gap stays (above, section 17). Two more were
+    tried and left out: the force squeezing a yard and a half outside the tight end instead of at
+    4.6 yd made runs worse (11 personnel against Cover 3 5.64 -> 5.16, Palms 5.74 -> 5.16; 12
+    against Palms 5.33 -> 4.39); the corners containing - outside and 3 yd in front of the ball
+    until it's past the line - against Cover 1 / 4, Palms and 2-Man was a wash (Cover 1 3.48 ->
+    3.42; Palms up, Cover 4 from 12 down). 400 games: 4.10 a carry (4.08), 21.7 points, 2.43
+    touchdowns, 2.77 sacks.
+  - **Where it really sits:** runs against Cover 1 make 3.1-3.5 a carry, about the NFL's figure
+    against eight-man boxes (about 3.5), and the call sheet plays Cover 1 against 27% of runs, near
+    the NFL's rate of eight-man boxes. Against the other coverages runs are at or above the NFL's.
+    So the per-look numbers look right and the game sits 0.1-0.2 low because the neutral run (the
+    tuner, 4.49) is calibrated to the NFL's whole-season average, which already includes the
+    loaded boxes, heavy sets and short yardage. The fix that's left is calibration - aiming the
+    tuner's neutral run at about 4.7 - not a missing rule.
 - **Defense:**
   - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
   - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
