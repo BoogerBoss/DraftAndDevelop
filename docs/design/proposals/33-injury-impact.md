@@ -139,6 +139,37 @@ One roll per Serious-or-worse injury:
 - **Re-injury window:** today's 4 weeks × 3 on the same part; Major injuries 8 weeks.
 - **Rust** builds while he's out (#32).
 
+### 7b. Proneness and healing change over a career (consistency Q11, added 2026-11-19)
+Hidden traits on 1–20 (Rob 2026-11-19). Placeholders:
+- **Injury proneness** +1 after each Severe or Major injury (at most +3 in a career from injuries) and +1 for every
+  3 years past 30.
+- **Healing** −1 for every 3 years past 30.
+- Hidden as always; your doctor's read of them (02 fog) may notice ("his body is starting to break down").
+
+### 9. Prospects with injuries (Rob 2026-11-19)
+Some prospects arrive at the draft injured or with an injury history. Rolled when the class is generated (#2 step 6).
+| Kind | Share of a class (placeholder) | What he carries |
+|---|---|---|
+| **Current injury** (e.g. a torn knee ligament or a ruptured Achilles in his final college season) | ~2 % | The injury's remaining games out (may miss part or all of his rookie year), its owed current-rating loss (§3), and the potential-loss roll already made (§6) |
+| **Injury history** (one or more Serious college injuries) | ~6 % | Higher injury proneness (+1 to +3), sometimes a small loss already taken (a lower rating potential on the affected ratings) |
+| **Concussion history** | ~1 % | Counts toward his concussion window (§5) |
+
+- **Draft value:** true draft value (fog.json) reads his real outlook; boards read **their** doctor's view, so injured
+  prospects slide, and a team with a good medical staff finds steals and avoids busts.
+- **Combine and pro-day medicals** (02 fog pass, 03 combine): each team's **team doctor** examines him; his
+  **Diagnosis** sets how clearly he sees the injury's outlook and the proneness: a strong doctor reads it close to the
+  truth; a weak one may miss a red flag or scare you off a healthy player. Shown as the doctor's words ("knee should be
+  fine by camp", "medical red flag: degenerative knee") with a confidence meter. Teams that skip a prospect's medical
+  see only the public injury history.
+- **Projection difficulty:** a serious college injury makes him harder to project (#2 §11): wider, slower-narrowing
+  potential band.
+- **After the draft:** he joins with his owed loss and rehab (#22), the label **Recovering from injury**, and the
+  normal comeback rules (§4). Rookies are young, so they usually earn most of it back.
+- **AI teams** read prospects through their own doctors (§8), so they make medical mistakes too; a win-now GM avoids
+  injured prospects more than a rebuilding one (#9).
+- **Soak (#21):** share of injured prospects by round, their careers against healthy players drafted at the same
+  value, and how often the medical read was wrong by doctor quality.
+
 ### 8. Fog: what your staff know
 - **The injury** (type, tier, time out) is public on the injury report; the length is the doctor's range (04 #17).
 - **The loss:** your doctor's estimate in words: "should be back to full speed by next season", "may have lost a step".
@@ -216,3 +247,6 @@ One roll per Serious-or-worse injury:
 11. **Consistency:** #27 says injury proneness rises after serious injuries and with age, and healing falls with age,
    "owned by #33", but this proposal has no such rule. _Recommend: add it here at build (small steps, placeholders),
    rather than #27 marking both fixed._
+12. **Prospects with injuries (§9, Rob 2026-11-19):** about 2 % of a class arrive injured, 6 % with an injury
+    history, 1 % with concussions; read through each team's doctor at the combine medicals? _Recommend yes._
+13. **Proneness and healing over a career (§7b):** small steps as listed, answering Q11? _Recommend yes._

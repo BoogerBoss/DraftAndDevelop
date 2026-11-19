@@ -301,6 +301,22 @@ plus at most one curve hint. Notes are words, never numbers (09 6g).
 | Mental room | Big: "still learning to read the game" · High arrival: "sees the game early" | mental + potential | same | ~8 % |
 | Curve hint | "ready to help right away" (Year-one leap, Fast finisher) · "needs a year" (Second-year leap) · "long-term project, be patient" (Late bloomer, Slow burn) · "could click suddenly" (Stall and break) · "keeps getting better" (Lifelong learner) · none for Steady climb | potential only | half the note chance | ~12 % |
 
+- **Projection difficulty (Rob 2026-11-19).** Some prospects are simply harder to project. Not a separate roll: it
+  comes from what he is.
+  | Harder to project | Easier |
+  |---|---|
+  | Big room in a column (the more room, the more doubt) | Little room |
+  | Project player, New to the game, Position convert, Two-sport athlete, Young for class | College veteran, Pro-ready, Maxed-out frame |
+  | Small school, international pathway | Powerhouse program, a long starting record |
+  | A serious college injury (#33 §9) | — |
+
+  Effect (placeholders): his potential band starts wider and **narrows more slowly per look**, with a higher floor
+  while young (#25 §2: about 30 wide for the hardest 21-year-old, about 18 for the easiest, around today's 24); scouts'
+  notes on him are wrong a little more often (wrong-note chance up to ×1.5). **Shown only as the band width and the
+  meter**, never as a rating: a raw athlete reads "68–92 ▮▯▯▯" beside a polished senior's "74–82 ▮▮▮▯" after the same
+  scouting. It creates no busts by itself; it makes judging him harder, so more busts and steals come from these
+  players (progression.md principle 8). AI teams face the same difficulty through their own scouts; an upside-loving
+  GM gambles on wide bands (#9).
 - **Notes, potential band and group label come from one belief.** The scout's estimated arrival and room per
   column produce his notes, his potential band and the group he labels, so they never contradict each other. A
   mislabel always has a reason (he misjudged a column), never a dice roll on the label itself.
@@ -389,6 +405,9 @@ draft age.
 8. **International share:** 3.5 % in 2027, +0.5 points a decade, capped at 6 %? _Recommend yes._
 9. **02's type table:** mark 02's "Prospect types" table superseded by this mapping (Raw athlete → Project player;
    International → origin flag)? _Recommend yes (stale-text tidy)._
+10b. **Projection difficulty (§11, Rob 2026-11-19):** harder-to-project prospects (big room, raw profiles, small
+    school, international, college injuries) get wider, slower-narrowing potential bands, shown only as width and
+    meter? _Approved in chat; confirm the placeholders at build._
 10a. **Overall cap (Rob 2026-11-19, progression.md §2):** generated overall potential capped at about 92 (today's
     `maxPotential` 97 goes); kickers' lower ceiling in §9b scales down with it (about 88)? _Recommend yes._
 10. **Position shape (§9b, added 2026-11-19):** add per-position elite share, spread and class share as in §9b's

@@ -31,7 +31,9 @@ All numbers are placeholders to tune._
   exact**. A first-year player can never be exact.
 - Other teams' players and prospects are never exact; their bands come from % scouted (band = 11 × (1 − %) + 1.5).
 - Potential band: never narrower than the age minimum (≤ 23: 24 wide, ≤ 25: 14, older: 6) minus 3 per season in the
-  league, floor 6. An "exact" own player's potential estimate is the truth, but the band still has the floor width.
+  league, floor 6. **Added 2026-11-19 (Rob, #2 §11 projection difficulty):** the young floors scale with how hard he
+  is to project (≤ 23: about 18 for the easiest to about 30 for the hardest), and the hardest narrow more slowly per
+  look; the difference fades as the age floors fall. An "exact" own player's potential estimate is the truth, but the band still has the floor width.
 - **Seasonal bands are not built**: nothing reopens at the league year.
 
 **Conflicts**
