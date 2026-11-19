@@ -115,9 +115,17 @@ last section.**_
   or management, or it's cut.
 - **Overall (02 #3, 2a):** per role (role weights + proficiency), display only; headline = best role. The sim reads
   individual ratings.
-- **Hidden (02 2a):** consistency · injury proneness · injury severity · healing · clutch · concentration ·
-  **learning** (rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability (new city or
-  country; also softens travel fatigue, §9) · penalty proneness · dirtiness · potential (always a band). Shown only as scout notes.
+- **Hidden traits (02 2a; #27, approved 2026-11-19; proposals/27-traits-alignment.md):** one term, **1–20**, shown
+  only as scout notes (never numbers, even your own). **Mind traits, players and coaches:** learning (fixed for
+  everyone) · adaptability (new city or country, travel; a coach settling at a new club) · consistency (off days;
+  a coach's off game) · concentration (lapses; a coach's rare game-management blunder) · **clutch** (renamed from
+  composure; two-sided in big moments; grows a little with big-game experience, at most +3). **Players only:** injury
+  proneness · injury severity · healing · penalty proneness · dirtiness. **Potential is no longer a hidden trait:** it
+  is the development profile (per-rating potentials, profile, curve, ages; progression.md). Which traits change over a
+  career beyond proneness, healing and clutch: _TBD (Rob, #27 Q6)._
+- **Personality** (9 traits, 1–20, everyone): resilience also gives a short in-game dip after a player's own mistake
+  and after a costly call for a play-caller (#27). Coaches' personality drifts with age and, for young coaches, toward
+  the staff above them by **coachability** (learning sets how fast the skill part sinks in).
 - **Tendencies (02 2a, P2):** playstyle sliders, not quality (ball hawk, aggression, throws deep, scramble, throw away,
   willingness, hit or wrap, seeks contact, reach for it, fair catch, shoots gaps, goes over the middle, patience,
   bounce, goes for sack). Read by on-field AI; revealed by tape.
@@ -208,7 +216,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   - Business (5): negotiation · cap management · trades · relationships · organisation (also workload capacity).
   - **Group sliders (9):** QB, RB, WR, TE, OL, DL, Edge, LB, DB. **FB falls under RB; the DL coach covers Edge, with
     separate DL and Edge duties** (Rob 2026-11-18).
-  - Plus: 9 personality traits, preferences, potential and ages, 1–2 coach traits, and **learning, a hidden trait**
+  - Plus (one person model, #27): 9 personality traits, the mind traits (learning, adaptability, consistency,
+    concentration, clutch), preferences from the one master list, potential and ages, 1–2 coach traits; previously
+    **learning, a hidden trait**
     outside the 33 (02 #21; Rob 2026-11-18). Aligning player and coach traits: design backlog #27.
 - **Group sliders (02 P9; 04 A4):** only pull teaching down for that group:
   **effective = teaching × (1 − (20 − group) ÷ 30)**. E.g. Technical 15: OL 20 → 15, TE 15 → 12.5, QB 5 → 7.5.
@@ -623,8 +633,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     ladders everywhere.
 25. **When a rating becomes exact** (was C21): exact still exists; the timing is open for tuning.
 26. ~~**Proficiency per position or per role**~~ — **done:** per position, approved 2026-11-19 (§4; proposals/26-proficiency-position-or-role.md).
-27. **Align personality traits and hidden traits** for players and coaches (was C27): learning is a hidden trait; one
-    consistent list of what is personality and what is hidden, on both sides.
+27. ~~**Align personality traits and hidden traits**~~ — **done:** approved 2026-11-19 as the **one person model**
+    (header principle; §3; proposals/27-traits-alignment.md). Q6 (which hidden traits change) TBD.
 28. ~~**Practice-report accuracy as a duty**~~ — **done:** approved 2026-11-19 (§8; proposals/28-practice-report-duty.md).
 29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
 30. ~~**Why? scope**~~ — **done:** approved 2026-11-19 (§15 "What Why? may show"; proposals/30-why-scope.md).

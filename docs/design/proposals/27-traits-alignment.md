@@ -1,8 +1,8 @@
 # #27 One person model: align traits, knowledge and preferences for every person — proposal
 
-_Status: revised 2026-11-19 with Rob's review (clutch; coaches gain hidden traits; resilience after mistakes;
-learning fixed; coachability drives coaches' drift toward the staff above them). For Rob's final look. Group 3 of the
-implementation order. Not current until approved._
+_Status: **approved by Rob 2026-11-19** as the one person model (shared person layer and systems; clutch; coaches'
+mind traits; resilience after mistakes; learning fixed; coachability drift; staff potential per rating). Q6 TBD.
+Group 3 of the implementation order. Folded into 00 (header, §3, §7) and 02 2a._
 
 ## What exists today
 

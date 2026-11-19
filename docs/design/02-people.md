@@ -198,6 +198,7 @@ fogged and revealed by tape like personality. Agreed 2026-11-16:
 Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → seeks contact; jump routes → ball hawk.
 
 ### Hidden ratings — current draft
+_Superseded by #27 (approved 2026-11-19; 00 §3): one term, **hidden traits**, 1–20; clutch is two-sided; coaches share the mind traits; potential and position proficiency are no longer hidden traits (development profile, #26)._
 Consistency · injury proneness (how often) · injury severity (how bad) · healing (injury recovery speed) ·
 clutch (pressure and big games; replaces "big game") · concentration (lapses) · learning (how fast he
 gains knowledge: rookie readiness, settling after a move, scheme changes, coaching gains) · adaptability
