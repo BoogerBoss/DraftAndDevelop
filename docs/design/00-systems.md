@@ -13,6 +13,11 @@ last section.**_
 - **⚠ Cn** marks a point where the docs disagree. It is listed under **Conflicts to settle** and this doc does not
   pick a side until Rob does.
 - **All numbers are data and need tuning** unless stated. Formulas are shown exactly as agreed.
+- **One person model (Rob 2026-11-19; proposals/27-traits-alignment.md §0):** every person — player, coach, scout,
+  executive, agent, owner, media — shares one person layer (personality, mind traits, preferences, relationships,
+  reputation, career history, position and scheme knowledge), with a body layer for players and one shared list of job
+  ratings for everyone else. A trait or preference exists once, with one name, scale and definition, and looks the
+  same on every screen; a career change keeps the person layer. Every new design follows this.
 - **The sim always reads true ratings.** Fog, words, grades and confidence are a management-side knowledge layer,
   stored per team, and never leak into the sim (02 code notes; 03 code notes). The sim is pure C++; Unreal only
   presents.

@@ -1,6 +1,8 @@
-# #27 Align personality traits and hidden traits for players and coaches — proposal
+# #27 One person model: align traits, knowledge and preferences for every person — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 3 of the implementation order. Not current until approved._
+_Status: revised 2026-11-19 with Rob's review (clutch; coaches gain hidden traits; resilience after mistakes;
+learning fixed; coachability drives coaches' drift toward the staff above them). For Rob's final look. Group 3 of the
+implementation order. Not current until approved._
 
 ## What exists today
 
@@ -54,6 +56,45 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
 
 ## The design
 
+### 0. One person model (Rob 2026-11-19)
+**Everyone in the game is the same kind of person underneath** — players, coaches, scouts, executives, agents, owners,
+media. Their job only decides which parts are used. A trait, rating or preference exists **once**, with one name, one
+scale, one definition and one look on every screen. Purpose: fewer ratings, standard definitions, continuity across
+screens and careers.
+
+| Layer | Who | Contents |
+|---|---|---|
+| **Person** | Everyone | Age and origin · the 9 personality traits · mind traits (learning, adaptability, consistency, concentration, clutch) where the job reads them · preferences from **one master list** · relationships and memories (#5) · reputation (one ladder, #16) · career history · **knowledge: position proficiency (1–100 per position, #26) and scheme proficiency (1–20 per scheme, #3)** |
+| **Body** | Players | Physical, technical and mental ratings (0–99) · body traits (injury proneness and severity, healing) · penalty proneness, dirtiness · tendencies · leadership, hustle |
+| **Job skills** | Coaches, scouts, executives, agents, owners, media | **One shared list of 1–20 job ratings** (02 P9's one staff list, extended); each job uses the ones it needs (an agent: Negotiation, Relationships; a scout: the five Scouting ratings) |
+| **Job labels** | By job | Coach traits, preferred schemes, scout biases, GM football beliefs: they describe a job, not a person |
+
+**Continuity:** a player who retires into coaching, scouting, an agency or the media keeps his person layer —
+personality, mind traits, preferences, relationships, reputation and **knowledge** (his position and scheme
+proficiencies) — and starts his job skills fresh. Only the body layer becomes history.
+
+**Agreed directions (designed in detail where noted):**
+1. **Position knowledge is one thing** for players and coaches: coaches' group sliders become **position proficiency**
+   (the 25 positions); a coach's effectiveness with a group = his teaching (Technical / Mental / Physical) × his
+   knowledge of that group's positions. **Teaching stays separate**: a great former QB can be a mediocre QB coach.
+   A player turned coach starts with the proficiencies he earned playing. _Design in #13 (staff loop) and 02 #23;
+   touches 00 §7 (sliders, duty table, slider drift)._
+2. **Scheme proficiency carries over** from player to coach (same 1–20 scale, 04 A2). _A line in #3 and 02 #23._
+3. **Players' preferred scheme is derived, not stored:** the system that suits him (ratings, archetype, where his
+   scheme proficiency is highest). It feeds free agency ("fits my game"), a mild mood reason when he's played out of
+   system, and seeds his preferred scheme if he becomes a coach. _Design in #3._
+4. **One preferences list** with the same names and 1–20 importance (shown as words), each item tagged player, coach
+   or both — shared: money, winning, location and home, climate, market and media, stability, facilities, family,
+   loyalty to the club, the people he'd work with; players only: playing time, role, position, scheme fit; coaches
+   only: authority and control, choosing his staff, owner interference, play-calling. Shared items carry over a career
+   change. _Design in 05 L1 and #13, worded per #24._
+
+**Mapping still to do, in each system's own proposal:** owners' 5 personality scales onto the 9 traits, keeping only
+true owner-only items as labels (#15) · GM philosophy split into personality (from the 9 traits) and football beliefs
+(GM labels) (#9) · agents as people with Negotiation and Relationships (#13 / #16 / negotiation) · media members as
+people if they become characters.
+
+
 ### 1. Names and scales
 - Call the hidden items **hidden traits** everywhere (00 §3 "Hidden" and 00 §7 "hidden trait" become one term).
   "Rating" means a trainable skill only.
@@ -72,14 +113,14 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
 | Ego | Personality | 1–20 | Yes | Yes | Slow drift | Players: role acceptance, demands (2b), resisting tendency changes (#4). Staff: wants control (coach preference), friction when duties move (04 A4) |
 | Loyalty | Personality | 1–20 | Yes | Yes | Slow drift | Contracts, re-signing, reaction to rumours; staff: openness to interviews elsewhere |
 | Competitiveness | Personality | 1–20 | Yes | Yes | Slow drift | Winning preference, hustle (§9); staff: winning preference, walking away on top (02 #21) |
-| Resilience | Personality | 1–20 | Yes | Yes | Slow drift | Boiling point (05 L7b), mood recovery; staff: hot seat, losing streaks, burnout |
+| Resilience | Personality | 1–20 | Yes | Yes | Slow drift | Boiling point (05 L7b), mood recovery, playing hurt; **in games (Rob 2026-11-19): a short dip after his own mistake** (an interception, fumble or drop: low resilience plays a bit worse for the next few snaps; one-sided). Staff: hot seat, losing streaks, burnout; **after a costly call or turnover, a low-resilience play-caller's next few calls dip briefly** |
 | Financial ambition | Personality | 1–20 | Yes | Yes | Slow drift | Negotiation, holdouts (03 R13); staff: salary demands |
 | Media | Personality | 1–20 | Yes | Yes | Slow drift | Stories, press (05 S6) |
-| **Learning** | Hidden trait | 1–20 | Yes | Yes | Fixed | Players: technical and mental growth ×0.8–1.2, scheme and position proficiency speed (progression §5e), rookie readiness, settling after a move. Staff: growth, decline, slider drift, staying current (02 #21), scheme proficiency growth (#3) |
-| Adaptability | Hidden trait | 1–20 | Yes | No | Fixed | New city or country, travel fatigue (00 §9) |
-| Consistency | Hidden trait | 1–20 | Yes | No | Fixed | Sim: play-to-play variance |
-| Clutch (was composure) | Hidden trait | 1–20 | Yes | No | **Grows a little with big-game experience** (Rob 2026-11-19): about +1 per two seasons of real playoff and late-and-close snaps, at most +3 in a career, never past 20 | Sim: **two-sided** in big moments, about −5 to +5 (#31, Rob 2026-11-19); reverting to old habits under pressure (#4) |
-| Concentration | Hidden trait | 1–20 | Yes | No | Fixed | Sim: lapses (drops, busts); busts also scale with scheme knowledge (#3) |
+| **Learning** | Hidden trait | 1–20 | Yes | Yes | **Fixed for everyone** (Rob 2026-11-19) | Players: technical and mental growth ×0.8–1.2, scheme and position proficiency speed (progression §5e), rookie readiness, settling after a move. Staff: growth, decline, slider drift, staying current (02 #21), scheme proficiency growth (#3) |
+| Adaptability | Hidden trait | 1–20 | Yes | **Yes** | Fixed | New city or country, travel fatigue (00 §9). **Coaches: settling into a new club** — a small dip in his effective ratings for his first weeks, shorter with high adaptability, bigger for a move abroad |
+| Consistency | Hidden trait | 1–20 | Yes | **Yes** | Fixed | Off days (#31). **Coaches: an off game** — play-calling and game management below his ratings for that game, the same one-sided table |
+| Clutch (was composure) | Hidden trait | 1–20 | Yes | **Yes** | **Grows a little with big-game experience** (Rob 2026-11-19): about +1 per two seasons of real playoff and late-and-close snaps, at most +3 in a career, never past 20 | Sim: **two-sided** in big moments, about −5 to +5 (#31, Rob 2026-11-19); reverting to old habits under pressure (#4). **Coaches: play-calling and game management lift or drop in big games** |
+| Concentration | Hidden trait | 1–20 | Yes | **Yes** | Fixed | Sim: lapses (drops, busts); busts also scale with scheme knowledge (#3). **Coaches: the rare game-management blunder** in a key moment (a wasted timeout, a clock or challenge mistake, a wrong fourth-down call) |
 | Penalty proneness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: how often flags |
 | Dirtiness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: which kind of flag |
 | Injury proneness | Hidden trait | 1–20 | Yes | No | Rises with serious injuries and age (#33, #32) | Injury model (00 §9) |
@@ -106,16 +147,23 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
   personality is who he is and what players drift toward.
 
 ### 3. Who has what, in short
-- **Both:** the 9 personality traits, learning, preferences (own lists), scheme proficiency, a development profile.
-- **Players only:** the 9 other hidden traits (adaptability, consistency, clutch, concentration,
-  penalty proneness, dirtiness, injury proneness, injury severity, healing), tendencies, leadership and hustle.
+- **Both:** the 9 personality traits, **learning, adaptability, consistency, concentration, clutch**, preferences (own
+  lists), scheme proficiency, a development profile.
+- **Players only:** penalty proneness, dirtiness, injury proneness, injury severity, healing; tendencies, leadership
+  and hustle.
 - **Staff only:** the 33 ratings, coach traits, preferred schemes, scout biases, GM philosophy.
-- **Coaches don't get the on-field or body traits**: nothing reads them for a coach (game management already covers
-  decisions under pressure; health is a retirement reason with no rating, 02 #21).
+- **Coaches don't get the body or flag traits** (injury traits, penalty proneness, dirtiness): nothing would read them.
+  They do get the on-field mind traits (Rob 2026-11-19), applied to play-calling and game management.
 
 ### 4. How each kind changes
 - **Personality:** players as 02 #19 and 2b (drift toward staff, culture, age; per-season cap; events never).
-  **Coaches: drift only with age, slower than players**, never toward players; events never change it.
+  **Coaches (Rob 2026-11-19):** drift with age, and **young coaches drift toward the coaches above them** (the head
+  coach; the coordinator over a position coach), **scaled by coachability**, fading with age and experience, capped
+  per season, never toward players or juniors; events never change it.
+- **Coachability vs learning for coaches:** coachability (openness) decides whether and how much he absorbs from the
+  staff above him: slider drift (02 #21, upward only), preferred-scheme drift (04 A2) and personality drift. Learning
+  (capacity) decides how fast the skill part sinks in, his own slider growth from coaching a group, scheme proficiency
+  growth and staying current. Personality drift reads coachability only.
 - **Hidden traits:** fixed for life, except injury proneness (up after serious injuries and with age) and healing
   (slowly down with age), both owned by #33 / #32.
 - **Labels:** archetypes are recalculated from current traits (02 P8); coach traits fixed; preferred schemes can
@@ -162,20 +210,12 @@ Same lists, same rules. AI GMs and AI hiring read the same fogged notes you do.
   ("special traits" = coach traits).
 
 ## Questions for Rob
-1. **One scale, 1–20, for every hidden and personality trait (players and staff)?** Recommended: **yes**; matches
-   progression §5e and the staff scale.
-2. **Coaches get learning only, not the other hidden traits (adaptability, clutch, etc.)?** Recommended: **yes**;
-   nothing would read them.
-3. **Staff potential per rating like players** (04 A2 already implies a knowledge-rating potential)? Recommended:
-   **yes in principle; design it with #13 staff loop**, keeping one potential until then.
-4. **Coaches' personality drifts only with age?** Recommended: **yes**.
-5. **A separate coach personality-label list (Workaholic, Company man, Climber…)?** Recommended: **yes**, built from
-   the same 9 traits.
-6. **Hidden traits fixed for life except injury proneness and healing?** Recommended: **yes**.
-7. **Consistency:** #19, #31, #32 and #33 were written on today's 1–99 hidden scale; the review converted their
-   formulas to 1–20 (÷ 20) to match this proposal and progression §5e. _Recommend: 1–20 (Q1); if Rob keeps 1–99,
-   revert those four._
-8. **Consistency:** injury proneness and healing changes are "owned by #33 / #32" here, but neither defines them.
-   _Recommend: #33 adds them (see its consistency question)._
-9. **Clutch** (renamed from composure, two-sided): **grows a little with big-game experience** — answered (Rob
-   2026-11-19): about +1 per two seasons of real playoff and late-and-close snaps, at most +3 in a career, never past 20.
+**Answered 2026-11-19:** Q1 1–20 for every trait · composure renamed **clutch**, two-sided, growing a little with
+big-game experience · Q2 changed: **coaches get learning, adaptability, consistency, concentration and clutch** (not
+the body or flag traits) · **resilience** also gives a short in-game dip after a player's own mistake, and after a
+costly call for a play-caller · **learning fixed for everyone** · Q4 changed: coaches drift with age, and young coaches
+drift toward the staff above them by **coachability** · Q5 a separate coach personality-label list: **yes** (to be
+edited later) · Q7, Q8 settled (#33 §7b).
+**One person model (§0): approved in principle (Rob 2026-11-19)**, with the four agreed directions.
+**Open:** 3. Staff potential per rating, designed with #13 (one potential until then)? _Recommend yes._ · 6. Hidden
+traits fixed for life except injury proneness, healing and clutch? _Recommend yes._
