@@ -557,7 +557,7 @@ PassSetup Game::setup_for_next()
         const bool passing = (state_.down >= 3 && dist >= 7) || two_minute;
         const Scalar fr = u01();
         if (goal_line && fr < Scalar(0.7)) s.front = Front::GoalLine;
-        else if (passing) s.front = fr < Scalar(0.45) ? Front::Wide : fr < Scalar(0.8) ? Front::Even : fr < Scalar(0.9) ? Front::Over : Front::Under;
+        else if (passing) s.front = fr < Scalar(0.3) ? Front::Wide : fr < Scalar(0.8) ? Front::Even : fr < Scalar(0.9) ? Front::Over : Front::Under;
         else s.front = fr < Scalar(0.3) ? Front::Even : fr < Scalar(0.65) ? Front::Over : fr < Scalar(0.9) ? Front::Under : Front::Wide;
         if (s.front != Front::GoalLine && u01() < (state_.down <= 2 ? Scalar(0.15) : Scalar(0.08))) s.slant = u01() < Scalar(0.5) ? 1 : -1;
     }
@@ -588,7 +588,18 @@ PassSetup Game::setup_for_next()
         const LineLook look = PassPlay(s).line_look();
         if (look.extra > 0 && look.side != 0 && u01() < Scalar(0.5) + Scalar(0.45) * clamp(Scalar(s.qb.decisions) / 100, 0, 1)) {
             const bool toward = run_book()[std::size_t(s.run)].hole_y * Scalar(look.side) > 0;
-            if (look.zero) {
+            // Check to a pass (Rob 2026-11-19; T): from 3 or more to go, outside the 3, and not
+            // when he's protecting a lead in the 4th, he checks to four verticals - the go routes
+            // against man with nobody (or one safety) deep. (T, 11 personnel: against Cover 0 four
+            // verticals made 6.5 yards a play and slant-flat -0.5 (39% sacks); the robber blitz
+            // 6.1 and 4.0; runs into them 2.4-2.6, checked runs 2.7-4.8.)
+            const bool keep_run = dist <= 2 || s.yards_to_goal <= 3 || (state_.quarter == 4 && lead > 0);
+            if (!keep_run) {
+                s.run = -1;
+                s.play = 0; // four verticals
+                s.motion = false;
+                s.run_check = RunCheck::Pass;
+            } else if (look.zero) {
                 const int b = run_of(RunScheme::OutsideZone, -look.side);
                 if (b >= 0 && b != s.run) {
                     s.run = b;

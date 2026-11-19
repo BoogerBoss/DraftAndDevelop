@@ -66,8 +66,8 @@ TEST_CASE("the line look: the robber's side, Cover 0's empty middle, nothing ext
 
 TEST_CASE("in games the QB checks runs only against walked-up pressure, and it pays")
 {
-    int checks = 0, quiet_checks = 0, runs = 0;
-    double checked_yards = 0, toward_yards = 0, toward = 0;
+    int checks = 0, quiet_checks = 0, runs = 0, pass_checks = 0, short_pass_checks = 0;
+    double checked_yards = 0, pass_yards = 0, toward_yards = 0, toward = 0;
     for (int g = 0; g < 90; ++g) {
         GameSetup gs;
         gs.seed = 4400 + std::uint64_t(g) * 31;
@@ -75,19 +75,23 @@ TEST_CASE("in games the QB checks runs only against walked-up pressure, and it p
         for (int guard = 0; guard < 400 && !game.over(); ++guard) {
             const PassSetup s = game.setup_for_next();
             if (game.over()) break;
-            if (s.run >= 0) {
-                ++runs;
-                const bool pressure = s.coverage == Coverage::Cover0 || (s.coverage == Coverage::Cover1 && s.blitz);
-                if (s.run_check != RunCheck::None) {
+            const bool pressure = s.coverage == Coverage::Cover0 || (s.coverage == Coverage::Cover1 && s.blitz);
+            if (s.run >= 0) ++runs;
+            if (s.run_check != RunCheck::None) {
+                if (!pressure) ++quiet_checks;
+                if (s.run_check == RunCheck::Pass) {
+                    ++pass_checks;
+                    if (s.to_go <= 2 || s.yards_to_goal <= 3) ++short_pass_checks;
+                } else {
                     ++checks;
-                    if (!pressure) ++quiet_checks;
                 }
             }
             const PassReport r = PassPlay(s).run();
             if (s.run >= 0 && r.run_check != RunCheck::None) checked_yards += r.yards;
+            if (s.run_check == RunCheck::Pass) pass_yards += r.yards;
             // The same snap had he not checked: the original run is gone, so compare with runs
             // into the pressure he didn't check (missed it, or it was already going away).
-            if (s.run >= 0 && s.run_check == RunCheck::None && (s.coverage == Coverage::Cover0 || (s.coverage == Coverage::Cover1 && s.blitz))) {
+            if (s.run >= 0 && s.run_check == RunCheck::None && pressure) {
                 const LineLook look = PassPlay(s).line_look();
                 if (run_book()[std::size_t(s.run)].hole_y * Scalar(look.side) > 0) {
                     toward_yards += r.yards;
@@ -97,12 +101,14 @@ TEST_CASE("in games the QB checks runs only against walked-up pressure, and it p
             game.apply(r);
         }
     }
-    MESSAGE("runs " << runs << ", checked " << checks << " (" << checked_yards / checks << " a carry); unchecked runs into the pressure "
-                    << toward << " (" << toward_yards / toward << ")");
+    MESSAGE("runs " << runs << ", run checks (short yardage) " << checks << " (" << checked_yards / checks << " a carry); checks to a pass "
+                    << pass_checks << " (" << pass_yards / pass_checks << " a play); unchecked runs into the pressure " << toward << " ("
+                    << toward_yards / toward << ")");
     CHECK(quiet_checks == 0);
-    CHECK(checks > runs / 40);
-    // (90 games: with called fronts in the unchecked runs into the pressure are few - about 50 -
-    // so the margin is loose.)
-    CHECK(checked_yards / checks > toward_yards / toward); // 3.3 against 3.0 with fronts in (2.8 against 1.3 before)
-    CHECK(checked_yards / checks > 2.8);
+    CHECK(pass_checks > runs / 40);
+    CHECK(short_pass_checks == 0);   // short yardage and the goal line keep the run
+    CHECK(checks > 0);
+    // (Rob 2026-11-19: from 3 or more to go he checks to four verticals; the run checks left are
+    // short yardage, where a carry is short anyway.)
+    CHECK(pass_yards / pass_checks > toward_yards / toward + 1);
 }

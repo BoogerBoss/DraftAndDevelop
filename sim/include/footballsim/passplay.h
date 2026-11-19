@@ -220,7 +220,7 @@ struct LineLook {
 };
 // A run check (game.cpp): Flip turns the run away from the overload, Bounce checks to the outside
 // zone away from it (Cover 0: no safety behind).
-enum class RunCheck : std::uint8_t { None, Flip, Bounce };
+enum class RunCheck : std::uint8_t { None, Flip, Bounce, Pass };
 const char* to_string(RunCheck c);
 
 // The defensive line's front (Rob 2026-11-19; docs/rulebook.md section 16, *Fronts*). Four down

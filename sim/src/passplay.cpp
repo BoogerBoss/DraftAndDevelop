@@ -182,6 +182,7 @@ const char* to_string(RunCheck c)
     case RunCheck::None: return "none";
     case RunCheck::Flip: return "flipped away";
     case RunCheck::Bounce: return "bounced outside";
+    case RunCheck::Pass: return "checked to a pass";
     }
     return "?";
 }

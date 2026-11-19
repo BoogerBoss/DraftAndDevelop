@@ -528,9 +528,10 @@ zones, Cover 0, and the Cover 1 robber blitz.
   1 / 3 / 3 Match x1.1; against 12 or 21 (base defence) x0.7 and x1.2; against four wide (10) x1.3
   and x0.9.
 - **Front** (Rob 2026-11-19; section 16, *Fronts*; mix T): inside the 3, or 3rd / 4th and 1, the
-  goal-line front on 70%; 3rd / 4th and 7+ and the two-minute drill wide 9 45%, even 35%, over and
-  under 10% each; otherwise even 30%, over 35%, under 25%, wide 9 10%. A slant on 15% of the
-  other snaps on 1st and 2nd down, 8% later, either way.
+  goal-line front on 70%; 3rd / 4th and 7+ and the two-minute drill wide 9 30%, even 50%, over and
+  under 10% each (T: wide 9 at 45% - 3rd-and-long sacks 11.9% against it, 6.3% against the even
+  front: its two 3-techniques beat the guards in game situations); otherwise even 30%, over 35%,
+  under 25%, wide 9 10%. A slant on 15% of the other snaps on 1st and 2nd down, 8% later, either way.
 - Decision 19: only what a coordinator can know (down, distance, field, clock, score,
   personnel). No reading the offense's call.
 
@@ -1188,12 +1189,16 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 
   | Look | Check |
   |---|---|
-  | Cover 0 (nobody deep) | bounce: the outside zone away from the overload |
-  | Anything else, the run going at the overload | flip: the same run the other way (the dive: inside zone away) |
+  | 3 or more to go, outside the 3, not protecting a 4th-quarter lead (Rob 2026-11-19) | **to a pass: four verticals** - go routes against man with nobody (or one safety) deep |
+  | Otherwise, Cover 0 (nobody deep) | bounce: the outside zone away from the overload |
+  | Otherwise, the run going at the overload | flip: the same run the other way (the dive: inside zone away) |
 
-  Checking to a pass doesn't pay yet: quick passes make 1-5 yards a pass attempt against these
-  blitzes in the sim (Cover 0 sacks 25-35% on slant-flat and curl-flat). A human's own call isn't
-  checked. Logged as `PassReport::run_check`.
+  Why four verticals (T, 11 personnel, 80 reps per concept): against Cover 0 it made 6.5 yards a
+  play (sacks 12%), Y-option 5.8, slant-flat -0.5 (39% sacks: the quick game's hot reads don't
+  beat zero in the sim); against the robber blitz 6.1, slant-flat 4.0; runs into either 2.4-2.6.
+  In 90 games: 406 checks to a pass, 3.4 yards a play; 145 run checks left (short yardage), 2.5 a
+  carry; runs into the pressure he didn't check 1.6 (64). A human's own call isn't checked. Logged
+  as `PassReport::run_check` (`RunCheck::Pass`).
   - Measured before the check (T, 3,000 reps each): against the robber blitz runs toward him 1.85
     a carry, away 2.79; against Cover 0 toward the edge blitzer 0.9, away 3.8, the outside zone
     away 7.5.
@@ -1452,6 +1457,15 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 
 ## 20. Not built yet
 
+- **Game balance after fronts, play-action, 13 / 22, motion and the pass check** (Rob 2026-11-19;
+  400 games, docs/tuning-game.txt): 18.8 points a team (NFL 21-24), 3.78 yards a carry (4.2-4.6),
+  3.19 sacks (2.2-2.8), 2.01 touchdowns (2.3-2.8), 7.01 yards a pass attempt, 3rd downs 39.3%. Where
+  it goes (200 games): runs from heavy sets (12 3.5 a carry, 21 3.1, 13 3.1, 22 2.8 against 11's
+  4.0); runs against the over / under fronts 3.8-3.9 (even 4.1) and into slants; passes against
+  the over / under / wide 9 fronts 5.2-5.9 yards a play (even 6.5), the 3-techniques beating the
+  guards (half slides: 10-16% sacks against them). Inside the 5, runs make 0.6 a carry against the
+  goal-line front. Next: a tuning pass on the guards' pass sets against a 3-technique, heavy-set
+  run blocking, and the red zone.
 - **Defense:**
   - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
   - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
