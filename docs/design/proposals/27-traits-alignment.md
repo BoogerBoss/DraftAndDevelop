@@ -78,7 +78,7 @@ how it is shown. The words "hidden rating" and "hidden trait" are both in use fo
 | **Learning** | Hidden trait | 1–20 | Yes | Yes | Fixed | Players: technical and mental growth ×0.8–1.2, scheme and position proficiency speed (progression §5e), rookie readiness, settling after a move. Staff: growth, decline, slider drift, staying current (02 #21), scheme proficiency growth (#3) |
 | Adaptability | Hidden trait | 1–20 | Yes | No | Fixed | New city or country, travel fatigue (00 §9) |
 | Consistency | Hidden trait | 1–20 | Yes | No | Fixed | Sim: play-to-play variance |
-| Clutch (was composure) | Hidden trait | 1–20 | Yes | No | Fixed (see Q9) | Sim: **two-sided** in big moments, about −5 to +5 (#31, Rob 2026-11-19); reverting to old habits under pressure (#4) |
+| Clutch (was composure) | Hidden trait | 1–20 | Yes | No | **Grows a little with big-game experience** (Rob 2026-11-19): about +1 per two seasons of real playoff and late-and-close snaps, at most +3 in a career, never past 20 | Sim: **two-sided** in big moments, about −5 to +5 (#31, Rob 2026-11-19); reverting to old habits under pressure (#4) |
 | Concentration | Hidden trait | 1–20 | Yes | No | Fixed | Sim: lapses (drops, busts); busts also scale with scheme knowledge (#3) |
 | Penalty proneness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: how often flags |
 | Dirtiness | Hidden trait | 1–20 | Yes | No | Fixed | Sim: which kind of flag |
@@ -177,6 +177,5 @@ Same lists, same rules. AI GMs and AI hiring read the same fogged notes you do.
    revert those four._
 8. **Consistency:** injury proneness and healing changes are "owned by #33 / #32" here, but neither defines them.
    _Recommend: #33 adds them (see its consistency question)._
-9. **Clutch** (renamed from composure, two-sided, Rob 2026-11-19): should it **grow with big-game experience** (the wily
-   clutch veteran)? _Recommend: a small rise from playoff and late-and-close snaps, about +1 per two seasons of real
-   big-game experience, at most +3 in a career, never past 20; otherwise fixed._
+9. **Clutch** (renamed from composure, two-sided): **grows a little with big-game experience** — answered (Rob
+   2026-11-19): about +1 per two seasons of real playoff and late-and-close snaps, at most +3 in a career, never past 20.
