@@ -548,6 +548,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     technical; mental only from concussions), how lost ratings come back (faster than new growth), and the chance
     of losing rating potential (lower with high healing). Feeds item 1.
 
+**From the position review (Rob, 2026-11-19)**
+34. **How much each position matters on the field:** measure, in the 11v11 sim, what a rating at each position and
+    role is worth in results (e.g. a 99 tackle vs a 99 guard, a 90 running back vs a 70 one, holding the rest of the
+    team equal), and check it against real positional value (research: position-tiers.md, real-league notes). Decide
+    whether any position matters too much or too little and how to fix it in the sim (not by changing overall). The
+    results set the positional values the AI and the market use (item 9, market.json's position weights) and the
+    draft's position shifts. Runs in the 11v11 sim (proposal: proposals/34-position-impact.md).
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.

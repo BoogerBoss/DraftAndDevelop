@@ -270,3 +270,11 @@ targets).
 4. Injury impact on current ratings and potential: full design (#33).
 5. Build: a **weekly step** replacing `develop_one_year`; rating potentials, profile, curve and per-column ages
    on every player; a migration for the 1946–2026 set history.
+6. **Position primes (position review, 2026-11-19; docs/research/position-tiers.md).** For Rob's review with #2
+   §9b: (a) **TE:** technical peak end and cliff about 2 years earlier (cliff 31–32 instead of 33–34), because real
+   TEs stay near their peak 4–5 years and ours pile up stars; (b) **RB:** the extra RB decline (×1.25) starts at
+   the cliff (29–30) instead of the physical peak end (27), so star backs get a prime of about 24–28; (c) **OL:**
+   check whether the +3 soft ceiling builds up over the long OL plateau (OL stars rose from 12 to 41 between seasons
+   10 and 20 in one seed) before changing OL ages; (d) **QB:** keep the long prime, and watch that the soft ceiling
+   and long plateau don't over-fill the top (target about ×1.2–1.5 of roster share, #20 §2). All placeholders;
+   odds and watch items, never caps.

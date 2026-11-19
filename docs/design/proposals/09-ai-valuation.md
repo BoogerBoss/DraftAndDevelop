@@ -103,6 +103,14 @@ For each season *y* in a four-season horizon (Y1 = the rest of this season in se
 - **v(r)** = the existing convex value curve, 10 × 2.2^((r − 60) ÷ 5) (`trades.json` playerValue). Keep it: it makes a
   star worth far more than two starters, which the quantity rule (§4) relies on.
 - **pos** = the existing position factor (market top shares, plus the GM's positional value shift, 03 B9).
+- **Value over replacement (added 2026-11-19, position review):** v(r) is taken over the position's **replacement
+  level**, not from zero: v(r) − v(rep), where rep = the overall the team could get cheaply at that position (the
+  best of its own backups, the free-agent pool and a late-round rookie, projected the same way). A position with a
+  deep pool of good players (RB by design, #2 §9b) has a high replacement level, so an 88 back is worth less than an
+  88 receiver even though both are stars. This is how positional value is priced: through pay, trades and the draft,
+  **never by how many players at a position are rated highly** (overall is quality within a position;
+  docs/research/position-tiers.md). Until #34 measures what each position is worth on the field, `pos` keeps today's
+  market weights.
 - **role_y** = the existing role scale, but **per season** from the projected depth chart (he may be a backup now and the
   starter in Y2 when the veteran's deal ends).
 - **cost** = his cap hits in the years under contract, in the same currency (existing contract-surplus term, applied per
@@ -372,3 +380,6 @@ scouts. AI–AI trades come from the decision loop in #10.
 12. **Consistency:** words: agent relationship now uses #24's attitude ladder (High / Low) and conditional-pick odds
    its likelihood ladder (Very unlikely → Very likely), in place of Good / Poor and Unlikely / Even / Likely.
    _Recommend: yes._
+13. **Value over replacement (§2, added 2026-11-19):** price players by how much better they are than the cheap
+    replacement at their position, so deep positions (RB) are paid less even when they have stars? _Recommend yes;
+    it keeps positional value in pay and trades instead of in ratings._

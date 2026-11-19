@@ -22,4 +22,14 @@ share data or would contradict each other if designed apart.
 | **10** | **League over time and setup** | #17 cap changes · #18 changes between seasons · #23 league identity (rebrand, create your own team) | The league calendar, committee and setup; long-save variety. |
 | **11** | **Long-run testing** | #20 enhanced soak test | Adds checks for the systems above; the management session builds it alongside each group as they land. |
 
+**Added after the order (Rob, 2026-11-19):** #34 how much each position matters on the field. It needs the 11v11
+sim, so it runs on the sim's timeline rather than at a fixed place: headline cells now (the sim already plays full
+even-team games), the full grid once line-play and coverage tuning settle. Its results feed group 6 (#9's positional
+values and the market's position weights) and #2's draft position shifts; until then those use today's values.
+Proposal: 34-position-impact.md.
+
+**Position review (2026-11-19):** star shares by position (docs/research/position-tiers.md) added to #2 §9b (elite
+share, spread, class share per position), #9 §2 (value over replacement), #20 §2 (per-position watch bands) and
+progression.md open point 6 (TE prime, RB decline timing, OL creep, QB watch). Odds and watch items, never caps.
+
 **Parked:** fantasy-draft league start (long-term nice to have).

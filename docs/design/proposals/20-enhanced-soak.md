@@ -54,11 +54,25 @@ An enhancement for the management session, not a new system. Every target is a p
 
 ### 2. Elite players per position
 Per season at week 1: rostered players rated **90+** and **85+** by position group (true overall, best role).
+Revised 2026-11-19 after the position review (docs/research/position-tiers.md; #2 §9b). **Watch items, not
+guardrails (Rob):** a band outside its range flags something to look at; nothing in the game pushes a position back.
+The measure is the **ratio**: a group's share of all 85+ players ÷ its share of roster spots, at seasons 5, 10 and 20,
+over the three seeds. Kickers, punters and long snappers are left out of the ratios and checked on their own.
 
-| Check | Target (ok) | FAIL if |
+| Group | 85+ ratio (ok) | Also |
 |---|---|---|
-| 90+ by group (mean of last 5): QB · RB · WR · TE · OL · DL · Edge · LB · CB · S · K/P | 2–6 · 1–4 · 4–10 · 1–4 · 5–12 · 3–8 · 3–8 · 1–5 · 3–8 · 2–6 · 1–4 | a group at 0 for 5 seasons running |
-| Each group's share of all 90+ players vs its share of rosters | within ×0.5–×2 | |
+| QB | ×1.2–1.5 | 32nd-best QB about 66–74 (a long tail of bad starters) |
+| RB | ×1.2–1.5 | 32nd-best RB about 76–82 (a deep pool); 90+ RBs most seasons |
+| WR | ×1.1–1.4 | |
+| TE | ×0.5–0.9 | |
+| OL | ×0.8–1.2 | No steady rise from season 5 to 20 |
+| DL | ×0.8–1.1 | |
+| Edge | ×0.85–1.2 | |
+| LB | ×0.55–0.9 | |
+| CB | ×0.8–1.2 | |
+| S | ×0.7–1.0 | |
+| FB | report only | |
+| K / P / LS | own check: median about 72–78, 2–4 at 85+ league-wide, 90+ in at most 1 season in 5 | |
 | 85+ total | 90–200 | |
 | Rostered 90+ (existing) | 20–80 | |
 

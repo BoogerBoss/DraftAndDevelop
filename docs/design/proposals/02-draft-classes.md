@@ -255,12 +255,35 @@ Small multipliers on §3's weights per position group (placeholder; 1 = no chang
 | Group | More likely | Less likely |
 |---|---|---|
 | QB | Pro-ready, Project player, Film junkie (1.5) | Physical only, One-trick, Size prospect (0.3) |
-| RB | Early peaker (1.5), Workout warrior (1.3) | Late bloomer, Film junkie (0.5) |
+| RB | Early peaker, Pro-ready (1.5), Workout warrior (1.3) | Late bloomer, Film junkie (0.5) |
 | WR / CB | Workout warrior, One-trick (speed) (1.5) | Size prospect, Needs to drop weight (0.4) |
 | TE | Position convert, Two-sport athlete (1.5) | — |
 | OL / DL | Frame to fill out, Size prospect, Needs to drop weight (1.5) | One-trick (0.5) |
 | Edge / LB / S | Physical only, Project player (1.3) | Maxed-out frame (0.6) |
 | K / P / LS | Overachiever, College veteran (2) | Blue chip (0), Frame to fill out (0.3) |
+
+### 9b. Position shape: elite share, spread and class share (added 2026-11-19 after the position review)
+Measured on the current build (3 seeds × 20 seasons) against the video game's ratings and real peak lengths:
+docs/research/position-tiers.md. Today every position gets the same talent curve, so positions with long primes
+pile up stars (TE, OL, kickers) and short-prime positions run thin (RB, CB). **These are odds, never rules (Rob,
+2026-11-19):** a position can still have a great class or none, and nothing pushes a position back toward its
+target. Real top-100 lists are context only; they reflect positional value and fame, not quality within a position.
+
+Three new per-position settings (all placeholders, tuned by #20 and #21):
+- **Elite share:** a multiplier on how many of a class's elite-potential slots (85+ potential) go to the group.
+- **Spread:** a multiplier on how far ceilings vary within the group (more elite and more poor ceilings).
+- **Class share:** prospects per position in a class (today the roster shape).
+
+| Group | Target shape (share of 85+ players ÷ roster share) | Elite share | Spread | Class share | Other |
+|---|---|---|---|---|---|
+| QB | A few stars and a long tail of bad starters (Rob): ×1.2–1.5; 32nd-best QB about 70 | ×1.2 | **×1.5** (widest) | 3 | Best ones can reach 85+ by year 3–4 (Pro-ready tilt; progression's processing growth) |
+| RB | High-end quality and a deep pool (Rob): ×1.2–1.5; 32nd-best about 78–80 | ×1.4 | ×1.0 | **3 → 4** | More often ready on arrival (§9 tilts); short prime (progression.md) |
+| WR | ×1.2–1.3 | ×1.15 | ×1.0 | 6 | — |
+| TE | About ×0.7 | **×0.6** | ×1.0 | 3 | Rookies start low through lower arrival, not +4 room (drop `rookieGapBonus`) |
+| OL | About ×1.0, steady over 20 seasons | ×0.85 | ×1.0 | 9 | Find the long-save creep first (#20) |
+| DL / Edge / LB / S / FB | As now (about ×0.9–1.0 / ×1.0 / ×0.7 / ×0.8–0.9 / few) | ×1.0 | ×1.0 | as now | Edge's premium is pay (#9), not more stars |
+| CB | About ×1.0 | ×1.3 | ×1.0 | 6 | Higher arrival tilt (good corners play early) |
+| K / P / LS | A tight band, median about 75, 2–4 at 85+ league-wide, 90+ almost never | ×0.3 | **×0.5** | 1.5 | Potential ceiling about 90 instead of 97 |
 
 ### 10. Guardrails (extend `classGuardrails`)
 Keep today's; add: blue chips 4–16 a class; share of drafted non-blue-chips arriving 50–69 ≥ 0.75; every group
@@ -339,7 +362,8 @@ draft age.
   age range, curve tilts, position tilts, special rules); add `growth-curves.json` (8 curves + base shares); move
   the maturity table to development data (shared with progression); `generator.json draftClass`: a value-slot curve
   replaces `topOverall` / `bottomOverall` / `curve`; `classStrength` gains the blue-chip multipliers; international
-  base and decade growth; guardrails as §10. `draft.json`: declare-chance personality terms, college-year share.
+  base and decade growth; guardrails as §10; per-group `eliteShare`, `spread`, `potentialCap` and `groupShares` as
+  §9b (positions.json `rookieGapBonus` for TE goes). `draft.json`: declare-chance personality terms, college-year share.
 - **Code:** `generator.cpp draft_class` follows §1's order; `make` builds per-rating arrival and potentials from
   cells; drop development archetypes and `ageShift`. `draft.cpp generate_classes` back-dates next year's class one
   college year; the league-year rollover gives prospects a college year instead of `develop_one_year` at 0.7 snaps.
@@ -365,3 +389,6 @@ draft age.
 8. **International share:** 3.5 % in 2027, +0.5 points a decade, capped at 6 %? _Recommend yes._
 9. **02's type table:** mark 02's "Prospect types" table superseded by this mapping (Raw athlete → Project player;
    International → origin flag)? _Recommend yes (stale-text tidy)._
+10. **Position shape (§9b, added 2026-11-19):** add per-position elite share, spread and class share as in §9b's
+    table, as odds tuned by #20 and #21, never caps? _Recommend yes; the targets came from your calls on QB, RB and
+    kickers in the position review._
