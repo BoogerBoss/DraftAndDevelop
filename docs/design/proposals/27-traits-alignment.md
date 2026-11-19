@@ -89,6 +89,22 @@ proficiencies) — and starts his job skills fresh. Only the body layer becomes 
    only: authority and control, choosing his staff, owner interference, play-calling. Shared items carry over a career
    change. _Design in 05 L1 and #13, worded per #24._
 
+**Shared systems, not only shared traits (Rob 2026-11-19).** Where two kinds of people do the same kind of thing,
+they go through **one system**, with different multipliers or small tweaks per job, never a parallel system:
+| System | Shared by | Notes |
+|---|---|---|
+| **Development** (progression.md) | Every person's ratings | **Every rating has its own hidden potential**, overall potential derived (staff too: Q3); **development profiles** (players: prospect profiles; staff: e.g. former player, career assistant, analytics hire, rising star, late bloomer — #13); **growth curves**; the **weekly step** with job-appropriate inputs (players: practice, snaps; staff: experience doing the job, learning from the staff above him scaled by coachability, his learning and work ethic, facilities where relevant); **peak, peak-end and cliff ages per rating area**; soft and hard potentials (most staff skills are soft). Players stay on 0–99 and staff on 1–20: **same engine, different multipliers** |
+| **Preferences** | Every person | **One master list** (above) **and one model** for how preferences work: importance 1–20 shown as words, how they drive mood (met / unmet), job and contract choices (free agency, coaching vacancies, interviews), negotiation asks and walk-aways, and how they shift slowly with age and career. Each item tagged player, coach, both, or other jobs (agents, executives) as those are designed |
+| **Mood and morale** | Players and staff | One model, one set of words (#13 already uses the player morale words) |
+| **Contracts and negotiation** | Players and staff | One system: asks, factors, Why? rules (#30), walk-aways |
+| **Relationships and memories** | Everyone | One store (#5) |
+| **Retirement** | Players and staff | One model: age, decline, personality, money, health or burnout |
+| **Reports and fog** | Judging players and judging staff | Who judges, how accurately, bands and words (#25, #28) |
+| **Consistency, clutch, concentration** | Players and coaches | Already shared (#31, §2) |
+
+**Rule for every later proposal:** look for an existing shared system before designing a new one; if one kind of
+person needs something different, add a multiplier or a small tweak to the shared system.
+
 **Mapping still to do, in each system's own proposal:** owners' 5 personality scales onto the 9 traits, keeping only
 true owner-only items as labels (#15) · GM philosophy split into personality (from the 9 traits) and football beliefs
 (GM labels) (#9) · agents as people with Negotiation and Relationships (#13 / #16 / negotiation) · media members as
@@ -216,6 +232,8 @@ the body or flag traits) · **resilience** also gives a short in-game dip after 
 costly call for a play-caller · **learning fixed for everyone** · Q4 changed: coaches drift with age, and young coaches
 drift toward the staff above them by **coachability** · Q5 a separate coach personality-label list: **yes** (to be
 edited later) · Q7, Q8 settled (#33 §7b).
-**One person model (§0): approved in principle (Rob 2026-11-19)**, with the four agreed directions.
-**Open:** 3. Staff potential per rating, designed with #13 (one potential until then)? _Recommend yes._ · 6. Hidden
-traits fixed for life except injury proneness, healing and clutch? _Recommend yes._
+**One person model (§0): approved in principle (Rob 2026-11-19)**, with the four agreed directions and **shared
+systems** (development for every rating incl. staff, one preferences model, mood, contracts, relationships, retirement,
+reports; same engines with different multipliers; staff 1–20, players 0–99).
+**Q3 answered: yes** — staff potential per rating, through the same development engine (#13 designs the staff instance).
+**Open:** 6. Hidden traits fixed for life except injury proneness, healing and clutch? _TBD (Rob)._

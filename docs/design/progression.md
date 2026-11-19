@@ -34,6 +34,10 @@ numbers are placeholders to tune._
 
 ---
 
+_**One engine for every person (Rob 2026-11-19; #27 §0):** this model develops every person's ratings, staff included
+(per-rating potentials, profiles, curves, per-area ages, the weekly step), with job-appropriate inputs and multipliers.
+The physical columns, body maturity and injuries are the players' body layer. #13 designs the staff instance._
+
 ## 1. Rating columns
 Four columns describe a player's profile and decide which rules a rating follows.
 

@@ -17,7 +17,10 @@ last section.**_
   executive, agent, owner, media — shares one person layer (personality, mind traits, preferences, relationships,
   reputation, career history, position and scheme knowledge), with a body layer for players and one shared list of job
   ratings for everyone else. A trait or preference exists once, with one name, scale and definition, and looks the
-  same on every screen; a career change keeps the person layer. Every new design follows this.
+  same on every screen; a career change keeps the person layer. **Systems are shared too:** development (every rating, staff included, has its
+  own potential, profiles, curves and per-area ages: one engine, different multipliers; staff 1–20, players 0–99),
+  preferences (one list and one model), mood, contracts and negotiation, relationships, retirement, reports and fog.
+  Every new design follows this: reuse a shared system, add a multiplier or a small tweak, never a parallel one.
 - **The sim always reads true ratings.** Fog, words, grades and confidence are a management-side knowledge layer,
   stored per team, and never leak into the sim (02 code notes; 03 code notes). The sim is pure C++; Unreal only
   presents.
