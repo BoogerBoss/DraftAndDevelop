@@ -182,7 +182,7 @@ less than boundary ones — see `handoffs/topics-1-2-review-decisions.md`). Labe
 ## Pass 2 (done 2026-11-16)
 Answered by Topic 2 pass 2: fog display (F1–F12), scouts (5 judging skills 1–20, small bias, one pool
 hired into pro / college roles, **no regions** — #8 / #11 / #18 "region" wording is superseded),
-positional fit → **position proficiency per role** (improves with practice), interviews (personality only).
+positional fit → **position proficiency per position** (#26: best role grade at a position among the roles your schemes use; improves with practice to 90, games past it), interviews (personality only).
 
 | # | Item | Decision |
 |---|---|---|

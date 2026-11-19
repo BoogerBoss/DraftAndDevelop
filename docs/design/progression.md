@@ -283,7 +283,9 @@ targets).
 ## Open points
 1. ~~Practice types and their training lists; participation rules~~ — **done:** #22 approved 2026-11-19.
 2. ~~Rust, fatigue and wear (#32), consistency (#31)~~ — **done** 2026-11-19. Mentors (#8): _TBD (Rob)._
-3. Per position or per role (#26) changes which ratings "his role uses" in 5c. _TBD (Rob)._
+3. ~~Per position or per role~~ — **done:** #26 approved 2026-11-19: snaps train the ratings of the role he filled
+   (weighted like that role's overall) and that role's position's proficiency; per-role snaps from the depth chart
+   until the sim reports them.
 4. Injury impact on current ratings and potential: full design (#33).
 5. Build: a **weekly step** replacing `develop_one_year`; rating potentials, profile, curve and per-column ages
    on every player; a migration for the 1946–2026 set history.

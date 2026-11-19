@@ -1,6 +1,8 @@
 # #26 Proficiency per position or per role — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 3 of the implementation order. Not current until approved._
+_Status: **approved by Rob 2026-11-19** (per position; off-ball LB merged; CB–FS 55; practice reps by #22's rep plan;
+practice and retraining alone cap at 90; per-role snaps from the depth chart until the sim reports them). Group 3 of
+the implementation order. Folded into 00 §4, 02 2a, 03 #14, 04 A3 and progression.md §5c._
 
 ## What exists today
 
@@ -85,8 +87,9 @@ _Status: proposal for Rob's review (2026-11-18). Group 3 of the implementation o
   position every snap teaches him the RB position.
 
 **What per position gives up:** a real difference inside one position is lost unless it gets its own position. The
-fix is to draw positions where technique and assignments really change (below): MIKE is separate because he makes
-the calls; the 3-4 stand-up OLB is separate from Edge because he drops into coverage.
+fix is to draw positions where technique and assignments really change (below): the 3-4 stand-up OLB is separate
+from Edge because he drops into coverage. The MIKE stays inside off-ball LB: his calls and reads are in his role's
+weights (more mental), which is enough (Rob 2026-11-19).
 
 **Recommendation: per position.** It matches Rob's 2026-11-18 wording in 00 §4 and 02 2a's examples, removes the
 double count, reads as football, and lets roles multiply freely. Role grades, role overalls and the "best role"
@@ -111,15 +114,15 @@ Every role belongs to exactly one position. A role's grade reads the proficiency
 | LDE · RDE | DL | one role each |
 | Edge | Edge | Edge, Rush specialist |
 | Stand-up OLB (3-4) | Edge | OLB |
-| MIKE | LB | MIKE |
-| Outside LB (4-3) | LB | WILL, SAM, Sub linebacker |
+| **Off-ball LB** | LB | MIKE, WILL, SAM, Sub linebacker |
 | CB (outside) | DB | Outside |
 | Nickel (slot CB) | DB | Nickel |
 | FS | DB | Single high, Two high |
 | SS | DB | Box, Big nickel |
 | K · P · LS | Special teams | K and Kickoff specialist · P · LS |
 
-**26 positions.** Special-teams jobs (Returner, Gunner, Holder) have **no proficiency**: everyone plays special teams,
+**25 positions** (Rob 2026-11-19: MIKE and the 4-3 outside linebackers are one position, **off-ball LB**; the
+MIKE's extra mental demands live in his role's weights, not a separate position). Special-teams jobs (Returner, Gunner, Holder) have **no proficiency**: everyone plays special teams,
 and the skill lives in its own ratings (returns, tackling, release, catching). Their role grades read ratings
 unscaled.
 
@@ -133,12 +136,12 @@ Unused positions fall only to their floor (00 §4). Pairs work both ways.
 | LG–C, RG–C | 70 | | DT–LDE / DT–RDE | 60 / 55 |
 | RT–RG / LT–LG | 65 / 60 | | NT–LDE / NT–RDE | 45 / 40 |
 | LT–RG / RT–LG | 50 / 55 | | Edge–Stand-up OLB | 60 |
-| LT–C / RT–C | 40 | | MIKE–Outside LB | 75 |
+| LT–C / RT–C | 40 | | — | |
 | WR–Slot WR | 60 | | CB–Nickel | 60 |
 | K–P | 30 | | FS–SS | 60 |
 | **New, cross-group:** RDE–Edge | 70 | | LDE–Edge | 60 |
-| Stand-up OLB–Outside LB | 60 | | Nickel–SS | 55 |
-| CB–FS | 45 | | TE–FB | 50 |
+| Stand-up OLB–Off-ball LB | 60 | | Nickel–SS | 55 |
+| CB–FS | 55 | | TE–FB | 50 |
 
 Other pairs in the same group: 30 (as today). Other cross-group pairs: no floor. Cross-group floors are what 03 #14
 asks for: "a defensive lineman rated for DT, NT, DE and EDGE".
@@ -153,9 +156,14 @@ lines up in**. Order with the other modifiers: true rating → × position profi
 Runs in progression's weekly step. All numbers are placeholders to tune.
 - **Game snaps:** each snap trains the **position of the role he filled**. A full-time starter below 100 gains about
   **+1 a week**, scaled by his snap share at that position.
-- **Practice reps:** team practice trains the position he is listed at on the depth chart (and second-team reps
-  at a backup position): about **+0.3 a week**, × his rep share (#22 §4: first team 1.0, second team 0.7, scout team
-  0.6 × the scout-team factor).
+- **Practice reps:** practice trains the position he is listed at on the depth chart (and second-team reps at a
+  backup position): about **+0.3 a week**, × his **practice value under the week's rep plan** (#22 §4: half drills at
+  his position, everyone full; half team snaps by practice group). Game prep: starter ×1.00 (≈ +0.30), second team
+  ×0.64 (≈ +0.19), scout team ×0.57 (≈ +0.17; scout-look snaps add nothing to his own position). × participation
+  (Limited half, DNP none) × fatigue (#22 §5).
+- **Practice alone tops out at 90** (Rob 2026-11-19, placeholder): a listed backup learns the position in practice,
+  but **only game snaps carry him past 90**: he has to play it to fully learn it. Retraining (below) is practice too,
+  so it also stops at 90 until he plays there (Rob 2026-11-19).
 - **Retraining** (individual training at a new position, 04 #7, 00 §10): about **+2 a week** at the new position
   while it is his focus.
 - **Multipliers:** learning ×0.8–1.2 (progression §5e: "also scheme knowledge and position proficiency speed");
@@ -163,14 +171,19 @@ Runs in progression's weekly step. All numbers are placeholders to tune.
   applied here (see #3, question 6 there).
 - **Room:** half speed above 90.
 - **Unused positions:** about −2 a season, never below the floor (as the code does today).
-- **Example:** a LG (C 70) retrained at centre for six weeks of camp reaches about 82; starting at centre he is
-  about 95 by mid-season and 100 by the end of it.
+- **Example:** a LG (C 70) retrained at centre for six weeks of camp reaches about 82; practice can take him to 90;
+  starting at centre he is about 95 by mid-season and 100 by the end of it. The backup centre who never plays there
+  stays at 90 at most.
 
 ### 5. What progression.md §5c reads ("his role")
 - **Rating growth from games:** each snap trains the ratings of **the role he filled on that snap**, weighted like
   that role's overall. Roles stay the finer unit for growth; this needs **snaps per role** from the sim (each package
   slot names a role, 04 A3), not one snap total.
 - **Proficiency growth from games:** the same snaps train **that role's position**.
+- **Snaps per role, until the sim reports them** (approved 2026-11-19): management splits a player's snaps by where
+  the depth chart lists him in each package × how often that package was used (third-down back in dime, dime on
+  20 % of snaps → about 20 % of his snaps count as third-down back). Later the sim reports snaps per role from each
+  package slot (04 A3); a queued note for the sim session, not urgent.
 - **Grades already price in out-of-position play:** his true ratings grow as normal, but he plays with scaled
   ratings, so his grades are lower and the grade factor (progression §5f) slows his growth. No extra rule.
 - **Special-teams snaps** train their own ratings (progression §5c); no proficiency.
@@ -229,18 +242,14 @@ Runs in progression's weekly step. All numbers are placeholders to tune.
 - **Docs to tidy on approval:** 00 §4 (drop "still to decide"), 02 2a (role paragraph and DL role names), 03 #14,
   04 Pass 2 / A3 wording, sim-integration-notes §2 ("per role" → per position).
 
-## Questions for Rob
-1. **Per position or per role?** Recommended: **per position**, roles nest inside positions and keep their own
-   grades and weights.
-2. **The position list (26, table in §1)?** Recommended: approve it, with NT and DT separate, MIKE separate from
-   WILL / SAM, and single-high / two-high merged as FS.
-3. **Cross-group floors** (RDE–Edge 70, Nickel–SS 55, etc.)? Recommended: **yes**; that is what 03 #14 describes.
-4. **Special-teams jobs (returner, gunner, holder) without proficiency?** Recommended: **yes**; their ratings carry
-   the skill.
-5. **Rates (+1 a week starting, +2 retraining, −2 a season unused)?** Recommended: keep as placeholders and tune in the
-   soak.
-6. **Consistency:** one rating-modifier order on game day: **true rating → × position proficiency (#26) → scheme
-   offset (#3) → rust (#32) → morale (05 L2) → game form (#31) → in-game energy (#32)**. #3 and #26 stopped at
-   morale; #31 and #32 didn't place theirs. _Recommend: yes._
-7. **Consistency:** proficiency from practice reps now scales by #22's rep share (first team 1.0, second 0.7, scout
-   team 0.6 × factor), like rating growth from practice (§4 updated). _Recommend: yes._
+## Questions for Rob (answered 2026-11-19)
+1. **Per position**, roles nested inside with their own grades and weights: **yes.**
+2. Position list: **25**, with **MIKE, WILL, SAM and Sub linebacker as one position, off-ball LB** (the MIKE's mental
+   demands live in his role's weights); NT and DT separate; single-high / two-high as FS; the 3-4 stand-up OLB separate
+   from Edge.
+3. Cross-group floors: **yes**, with **CB–FS 55**.
+4. Returner, gunner, holder without proficiency: **yes** (their own ratings carry it).
+5. Rates as placeholders: **yes.**
+6. Game-day order: **yes** (agreed earlier).
+7. Practice proficiency by #22's rep-plan practice value: **yes**, and **practice alone caps at 90**; only game snaps
+   take a position past 90.

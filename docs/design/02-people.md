@@ -222,7 +222,7 @@ penalty: clean pre-snap → personal fouls / cheap shots) · potential (ceiling,
 ### Position groups and roles (agreed 2026-11-16)
 Players are listed by **group** (a free agent "is a defensive lineman"); whether he fits your team comes
 from his **role grades** — his ratings through each role's weights, plus his proficiency in that role.
-**Proficiency is per role.** _Per position or per role is now open again: 00 design backlog #26 (Rob 2026-11-18)._ Role = where / how he's used; archetype = how he plays. Schemes / game plans
+**Proficiency is per position** (#26, approved 2026-11-19: 25 positions, roles nest inside them with their own grades; replaces "per role"). Role = where / how he's used; archetype = how he plays. Schemes / game plans
 (Topic 4) choose which roles the formation needs. Each role has its own overall; his headline overall is
 his best role. **Display (Rob, 2026-11-17):** a player shows his position, his best role and the overall
 for that role; his overall at every other role is one click away (player card / depth chart).

@@ -117,7 +117,12 @@ last section.**_
 ## 4. Players: positions, roles, proficiency
 - **Groups, roles, archetypes (02 2a):** players listed by group; each role has its own overall (role grade). Archetype
   = a two-word, derived "how he plays" label, display only, fogged.
-- **Proficiency (02 2a, Rob 2026-11-18):** 1–100 per position (per position or per role is still to decide: design backlog #26). Out of position,
+- **Proficiency (02 2a; #26, approved 2026-11-19; proposals/26-proficiency-position-or-role.md):** 1–100 **per
+  position** (25 positions; roles nest inside with their own grades and weights; MIKE, WILL, SAM and sub are one
+  position, off-ball LB; returner, gunner, holder have none). Proficiency = knows the spot; role weights = suits the
+  job. Game snaps (~+1 a week), practice (~+0.3 a week × the rep plan's practice value) and retraining (~+2 a week);
+  **practice and retraining alone cap at 90**: only game snaps take a position past 90. Cross-group floors (RDE–Edge
+  70, CB–FS 55, Nickel–SS 55 …). Out of position,
   **skill ratings (technique, footwork, assignment and pre-snap knowledge) scale linearly with proficiency; physicals
   don't** ("speed is speed"). Raised by practice reps, game snaps and the learning rating; unused positions fall only to
   a similarity floor (a LG is always ≥ 90 at RG, ≥ 70 at C). Retraining speed comes from the position coach's Technical,
@@ -608,7 +613,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
     ladders everywhere.
 25. **When a rating becomes exact** (was C21): exact still exists; the timing is open for tuning.
-26. **Proficiency per position or per role** (was C25): to decide.
+26. ~~**Proficiency per position or per role**~~ — **done:** per position, approved 2026-11-19 (§4; proposals/26-proficiency-position-or-role.md).
 27. **Align personality traits and hidden traits** for players and coaches (was C27): learning is a hidden trait; one
     consistent list of what is personality and what is hidden, on both sides.
 28. ~~**Practice-report accuracy as a duty**~~ — **done:** approved 2026-11-19 (§8; proposals/28-practice-report-duty.md).

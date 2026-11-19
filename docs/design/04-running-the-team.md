@@ -90,7 +90,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 - **Package variants (presets).** A package is a personnel group plus who fills each slot. A **variant** keeps the
   shape but changes the player type in a slot: e.g. nickel with 2 corners and 3 safeties (big nickel), 12
   personnel with the flex TE on the boundary, a joker hybrid. Players out of their usual role play at their **role
-  grade** for that slot (Topic 2 proficiency per role), so variants have real costs and benefits.
+  grade** for that slot (role weights × ratings, skill ratings × his proficiency at the role's position: #26), so variants have real costs and benefits.
   - **Coaches bring presets:** play-callers carry signature variants as part of their philosophy (shown once
     scouted); a new play-caller brings his.
   - **The user can make, name and edit presets** for his team; they appear in the depth chart like any package.
@@ -234,7 +234,7 @@ report with player reactions (17a), travel fatigue (22).
 - **Stage 6:** facilities, travel fatigue, career health pool.
 
 ## Pass 2 (done 2026-11-16)
-Answered by Topic 2 pass 2: #1 / #7 positional fit and retraining → **position proficiency per role**
+Answered by Topic 2 pass 2: #1 / #7 positional fit and retraining → **position proficiency per position** (#26, 2026-11-19)
 (schemes choose which **roles** they use); #10 → Topic 2 development model; #20 → team doctor, head
 athletic trainer, physios.
 
