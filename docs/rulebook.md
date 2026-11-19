@@ -1485,6 +1485,21 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   22.1 points, 2.51 touchdowns, 2.71 sacks, 7.30 yards a pass attempt, 3rd downs 40.0% - in range.
   Still short: 4.08 yards a carry (4.2-4.6; heavy sets 3.6-3.7, Cover 1 and Cover 4 3.4-3.5), 23.6
   carries a game (25-29), 17.6 first downs (18-21), 3rd-and-3-6 51% (47).
+  - **The run game, diagnosed** (Rob 2026-11-19; T): the run tuner (11 personnel, even front, every
+    coverage alike) makes 4.49 a carry, games 4.08. The gap is by coverage, not by situation: in
+    the tuner, runs make 3.5 a carry against Cover 1 (the robber and the safety down: eight in the
+    box) and 4.3 against Cover 4, against 5.6 against Cover 3 and 5.7 against Palms, and the call
+    sheet plays Cover 1 (with and without the robber blitz) against 27% of runs. Against Cover 1 and
+    Cover 4 the corners make 20-60% of the first tackles on outside zone, power and counter, 2.6-4.5
+    yards downfield (they're the force: Cover 4's by the call, Cover 1's off their man's stalk
+    block). From 12 personnel the back gains 1.4 yards before contact against 11's 2.0 (the base
+    linebackers line up in the box) - the extra gap a tight end makes (the D gap) isn't in the
+    defence's run fits, so heavy sets don't stretch it. Defensive linemen make 52-66% of first
+    tackles on runs (NFL about 30% of run tackles), yet the tuner's stuff rate (16.8%) and yards
+    are in range. Tried and left out: a lower late-shed rate for linemen (0.16 -> 0.10: games
+    unchanged at 4.08), a longer stalk block for receivers (0.5-1.5 -> 0.7-1.8 s: +0.03 a carry,
+    the 11 / 12 gap wider, the pursuit and vision rating effects weaker). Next: the D gap in run
+    fits and the force against heavy sets, and Cover 1's corners off a stalk.
 - **Defense:**
   - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
   - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
