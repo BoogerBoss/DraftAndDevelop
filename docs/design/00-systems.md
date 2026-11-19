@@ -515,7 +515,8 @@ When one is designed it moves into the sections above and leaves this list.
     develop over a career.
 
 **From the conflicts review (Rob, 2026-11-18)**
-22. **Practice types and the weekly schedule:** one spec for the day types and slots (was C11; 04 P1, 09 Seg 2).
+22. **Practice types and the weekly schedule:** about 20 practice types (each with the ratings it trains, fatigue,
+    injury risk and contact level) and one spec for the day types and slots (was C11; 04 P1, 09 Seg 2).
 23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
     set history) and later expansion / relocation (§1).
 24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
@@ -532,6 +533,9 @@ When one is designed it moves into the sections above and leaves this list.
 31. **Randomness, revisit** (was C4): 09's realism slider is undefined. Decide whether a play-outcome luck setting is
     wanted at all (it would sit in the one engine, so it affects played and simmed games alike); development luck stays
     with item 1.
+32. **Rust, fatigue and wear:** turn the concepts (04 #18, T2) into numbers: how in-game fatigue, season wear and
+    rust build and clear, and what each does to performance, injury risk, practice quality and growth (e.g. heavy
+    wear lowers physical gains). Feeds item 1.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
