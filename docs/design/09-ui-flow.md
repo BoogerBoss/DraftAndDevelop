@@ -325,7 +325,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 | Rookie minicamp | — | — |
 | OTAs and mandatory minicamp | Practice presets, attendance, install | ✅ |
 | **Code of conduct — at the start of camp** | Team rules, including the locked weekly day off | ✅ |
-| Training camp + preseason (game count set at league setup, 7b; default 4) | Position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
+| Training camp + preseason (game count set at league setup, 7b; default 4) | Joint practices booked at camp opening (#19: up to 2 partners, host one) · position battles, roster-bubble watch; **each preseason game can be played like any regular game** (involvement chosen as usual) | ✅ each game |
 | Cut-down to 53 | Bulk cut tool with recommendations, waivers, practice squad | ✅ |
 
 - **Delegate for X days** (Rob, 2026-11-17): any job can be handed to its staff owner **for a set number of days or
@@ -660,7 +660,7 @@ training, depth chart; others: trade for, scout; free agents: offer.
 | **Stats and history** | Season, career, game log, splits · transactions, awards, milestones |
 | **Contract** | Year by year, guarantees, dead money if cut or traded, agent, extension eligibility, contract history (hidden for prospects) |
 | **Personality and morale** | Traits (fogged), character, morale and its reasons, relationships, mentor, locker-room role |
-| **Reports** | Sub-views (pills): **Summary** first (consensus, disagreements, whose track record is better), then one per report. Yours: position coach · coordinator · draft profile. Other teams': each pro scout · director of player personnel's pro report · draft profile. Prospects: each scout · director of player personnel · measurables (combine, pro day, workouts) |
+| **Reports** | Sub-views (pills): **Summary** first (consensus, disagreements, whose track record is better), then one per report. Yours: **practice report** (the latest full evaluation, then the weekly notes; #28) · draft profile. Other teams': each pro scout · director of player personnel's pro report · draft profile. Prospects: each scout · director of player personnel · measurables (combine, pro day, workouts) |
 
 Prospects use the same slots: Profile holds report grades, fit and comparables; Development and health the
 medicals; Stats and history college production; Reports the scouts and measurables.

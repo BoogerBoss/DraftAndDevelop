@@ -317,6 +317,8 @@ plus at most one curve hint. Notes are words, never numbers (09 6g).
   scouting. It creates no busts by itself; it makes judging him harder, so more busts and steals come from these
   players (progression.md principle 8). AI teams face the same difficulty through their own scouts; an upside-loving
   GM gambles on wide bands (#9).
+- **Potential bands never give the truth away:** an error floor and a random offset (#25 §3b), so the midpoint is not
+  a tell even for a fully scouted prospect and a great scout.
 - **Notes, potential band and group label come from one belief.** The scout's estimated arrival and room per
   column produce his notes, his potential band and the group he labels, so they never contradict each other. A
   mislabel always has a reason (he misjudged a column), never a dice roll on the label itself.

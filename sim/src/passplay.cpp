@@ -1659,15 +1659,23 @@ void PassPlay::assign_run_fits()
     fit_.fill(RunFit::None);
     fit_side_.fill(0);
     shoot_.fill(false);
-    const Scalar G[6] = {yards(0.75), -yards(0.75), yards(2.3), -yards(2.3), yards(3.9), -yards(3.9)}; // A L/R, B L/R, C L/R
+    // A L/R, B L/R, C L/R - and a D gap a yard outside each in-line tight end (Rob 2026-11-19: the
+    // gap a tight end makes; the defence has to fit it, so heavy sets stretch it).
+    Scalar G[8] = {yards(0.75), -yards(0.75), yards(2.3), -yards(2.3), yards(3.9), -yards(3.9), 0, 0};
+    int ng = 6;
+    for (int t : {te_, te2_}) {
+        if (t < 0 || !setup_.full_line) continue;
+        const Scalar ty = w_.body(receivers_[std::size_t(t)]).pos.y;
+        G[ng++] = ty + (ty >= 0 ? Scalar(1) : Scalar(-1)) * yards(1.0);
+    }
     // 1. The line's gaps from the front (section 16, *Fronts*): each lineman owns the gap nearest
     //    where he lines up - the next one over if the line slants - ends first.
-    int owner[6] = {1000, 1000, 1000, 1000, 1000, 1000}; // 100+k = lineman k, 1000 = open, else a defender
+    int owner[8] = {1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000}; // 100+k = lineman k, 1000 = open, else a defender
     for (int k : {0, 3, 1, 2}) {
         const Scalar y = dl_start_y_[std::size_t(k)] + Scalar(setup_.slant) * kSlantGap;
         int best = -1;
         Scalar bd = 1e9;
-        for (int g = 0; g < 6; ++g) {
+        for (int g = 0; g < ng; ++g) {
             if (owner[g] != 1000) continue;
             if (abs(G[g] - y) < bd) {
                 bd = abs(G[g] - y);
@@ -1681,7 +1689,7 @@ void PassPlay::assign_run_fits()
     auto nearest_gap = [&](Scalar y, bool open_only) {
         int best = -1;
         Scalar bd = 1e9;
-        for (int g = 0; g < 6; ++g) {
+        for (int g = 0; g < ng; ++g) {
             if (open_only && owner[g] != 1000) continue;
             if (abs(G[g] - y) < bd) {
                 bd = abs(G[g] - y);
@@ -1732,7 +1740,7 @@ void PassPlay::assign_run_fits()
         if (!box || fit_[u] != RunFit::None) continue;
         const Vec2 at = w_.body(defenders_[u]).pos;
         const Scalar y = man_on_back ? w_.body(receivers_[4]).pos.y : at.y; // the man on the back plays the back's side
-        for (int g = 0; g < 6; ++g) {
+        for (int g = 0; g < ng; ++g) {
             if (owner[g] != 1000) continue;
             Scalar cost = abs(y - G[g]) / kMetresPerYard + Scalar(0.5) * (at.x / kMetresPerYard - 4);
             if (G[g] * lean_ < 0) cost += Scalar(0.01); // ties go to strength
@@ -1785,7 +1793,7 @@ void PassPlay::assign_run_fits()
     }
     // 5. Bubbles to the alley player on that side (he fills them late). In 2-Man the half safeties
     // are only late support: the bubble stays open (11 4.3).
-    for (int g = 0; g < 6 && setup_.coverage != Coverage::Man2; ++g) {
+    for (int g = 0; g < ng && setup_.coverage != Coverage::Man2; ++g) {
         if (owner[g] != 1000) continue;
         const Scalar side = G[g] > 0 ? Scalar(1) : Scalar(-1);
         for (int i = 0; i < 7; ++i) {

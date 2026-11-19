@@ -117,6 +117,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   | Running offence / defence practice | 2 each | Yes | Game preparation |
   | Special teams | 3 | Yes | Special teams |
   | **Cutting game film** | 2 | Yes | Game preparation |
+  | **Practice reports, offence / defence** (#28, 2026-11-19) | 2 each | Yes | Scouting (the five, by area) |
   | **Scout team and youth development** | 2 | Yes | Game preparation (the scout-team look) + group-sliced Technical / Mental / Physical (development) |
   | Small position group: QB, RB, WR, TE, **Edge**, LB | 2 each | Yes | Group-sliced Technical / Mental / Physical |
   | Big position group: OL, DL, DB | 3 each | Yes | Group-sliced Technical / Mental / Physical |
@@ -145,8 +146,9 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
   developer, which is why position coaches matter.
   - **What the sliced ratings drive:** player growth (technical / mental / physical), **scheme familiarity** speed
     (Mental), **position retraining** speed (Technical, using the new position's group), **veteran decline** slowed
-    slightly, **practice reports** on your own players (narrows the band by a fixed small amount), and a **small
-    morale / relationship effect** for players under a good coach for their position (a storyteller hook).
+    slightly, and a **small
+    morale / relationship effect** for players under a good coach for their position (a storyteller hook). (They no
+    longer narrow practice-report bands: only the practice-reports duty holder reads, #28, Rob 2026-11-19.)
     Discipline and penalties stay with Influence (Topic 5 L5). None of these act on game day.
   - **S&C coaches** usually have high sliders across the board, but one can still be better with the 180 lb athlete
     than the 320 lb lineman.
@@ -193,7 +195,7 @@ Pool and sources in [MANAGEMENT.md](../MANAGEMENT.md#4-running-the-team--scoped)
 | 17 | Recovery and status | Recovery as a narrowing range of weeks; re-injury risk |
 | 17a | **Wednesday injury report** | **New.** Weekly practice participation report (e.g. Wed / Thu / Fri: did not practise / limited / full) and a final game status (Out / Doubtful / Questionable). Published league-wide for every team, so you read opponents' reports too. **You can set your report manually or delegate it** (e.g. to the head coach / medical staff), and players react: a banged-up player may resent not being listed; one who expects to play may resent being labelled; one with a minor knock may appreciate being listed. Reactions depend on personality. Detail in pass 2 |
 | 18 | Fatigue and wear | 3 layers: in-game fatigue (sim), season-long wear from hits taken, career health pool feeding aging and retirement. **Numbers: #32 (approved 2026-11-19; 00 §9): per-play energy, daily fatigue, season wear, rust, out of shape at camp** |
-| 19 | Playing through injury | Medical staff recommend, you decide, personality affects his willingness; risk of aggravation |
+| 19 | Playing through injury | Medical staff recommend, you decide, personality affects his willingness; risk of aggravation. **Detail: #33 §7c (approved 2026-11-19):** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness; aggravation 20 % / 35 %; your call at the Friday stop (Play · limited snaps · Sit) |
 | 20 | Medical staff | Quality affects recovery speed, in-game risk and diagnosis accuracy (injury fog) |
 | 21 | Rotation | "Keep fresh" vs "grind it out" per position group |
 | 22 | Travel fatigue | Keep, light; detail in pass 2 (Europe trips, time zones, byes) |

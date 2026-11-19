@@ -200,7 +200,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Group sliders (02 P9; 04 A4):** only pull teaching down for that group:
   **effective = teaching × (1 − (20 − group) ÷ 30)**. E.g. Technical 15: OL 20 → 15, TE 15 → 12.5, QB 5 → 7.5.
   They drive player growth (T/M/P), scheme learning speed (Mental), retraining speed (Technical), slightly slower
-  veteran decline, practice-report accuracy (a fixed small narrowing), and a small morale effect. **Never on game
+  veteran decline, and a small morale effect (no longer practice-report accuracy: #28). **Never on game
   day.**
 - **How coaches grow (02 P9, #21):** sliders grow mostly from coaching that group. **Young coaches' sliders drift
   toward the head coach's and coordinators'** (weighted to their own side of the ball), **only upward**, roughly full
@@ -225,6 +225,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   | Running offence / defence practice | 2 each | Yes |
   | Special teams | 3 | Yes |
   | Cutting game film | 2 | Yes |
+  | Practice reports, offence / defence (#28) | 2 each | Yes |
   | Scout team and youth development | 2 | Yes |
   | Small group: QB, RB, WR, TE, Edge, LB | 2 each | Yes |
   | Big group: OL, DL, DB | 3 each | Yes |
@@ -269,7 +270,13 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   by hindsight reports; position expertise; one pool hired into college or pro roles; no regions. Scout coverage comes from **Organisation** (Rob 2026-11-18).
 - **Boards (03 R3):** a consensus board and your director's board (with your pins); each scout's board one click away.
   The consensus is the **public media / league consensus**, shown beside your director's board (Rob 2026-11-18).
-  **Practice reports** for your own players (02 F12); making their accuracy a duty: design backlog #28.
+  **Practice reports (#28, approved 2026-11-19; proposals/28-practice-report-duty.md):** the **Practice reports,
+  offence / defence** duty (load 2, shareable; default the coordinator; uncovered → the coach running that side's
+  practice at 75 %) writes every report on that side from his Scouting ratings. A **weekly note** at the Friday stop
+  (grade with meter, a football note, anything new; only notable ones flagged) and a **full evaluation** at the end of
+  camp, the bye and season end. Accuracy sets how fast own-player bands narrow (one formula: 0.3 × (0.6 + 0.8 × A ÷ 20)
+  × film × Evaluator × exposure), the shown value's error and the practice grade's error; decisions read the shown
+  grade. **Potential** keeps an error floor and a random band offset (#25 §3b), so a band's midpoint never gives it away.
 - **Pro report (03 #37, Rob 2026-11-18):** the director of player personnel's report replaces a trade hub:
   availability, shopping, rumours, targets, cap-trouble hints; quality from his ratings and biases.
 - **Budget (03 R8):** split pro / college; international inside college (costlier, slower).
@@ -279,10 +286,23 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - v1: stage 5.
 
 ## 9. Health: injuries, fatigue, rust, travel
-- **Injuries (04 #16–20):** from sim contact (force, angle) + fatigue + wear + hidden proneness, by body part and
-  severity. Recovery is a narrowing range; re-injury risk. Medical staff set recovery speed, prevention and diagnosis
-  accuracy. Playing hurt: medical recommends, you decide, personality affects willingness. In game: minor injuries can
-  return at higher risk; major can't.
+- **Injuries (04 #16–20):** from sim contact (force, angle) + fatigue + wear + rust + hidden proneness, by body part
+  and severity. Recovery is a narrowing range; re-injury risk. Medical staff set recovery speed, prevention and
+  diagnosis accuracy. In game: minor injuries can return at higher risk; major can't.
+- **Injury impact (#33, approved 2026-11-19; proposals/33-injury-impact.md; research: docs/research/injuries.md):**
+  **35 injury types** (hamstring the most common, ~13 %; ACL, Achilles, patellar tendon, multi-ligament knee and
+  biceps/triceps the lasting ones), each with a spread of time out, primary and secondary ratings and a potential factor;
+  position rates (WR highest, K/P lowest); games ~5× as risky as practice; a camp spike. **Tiers** by games out: Minor
+  0–1 · Moderate 2–3 · Serious 4–8 · Severe 9–16 · Major 17+. **Serious+** take an owed current-rating loss (earned back
+  ~2× faster, faster with healing, even past his peak) and roll for **potential loss** (5 / 25 / 50 %; healing and
+  physios lower it). Injuries from Moderate add rust. **Concussions** are the only mental damage (none for the first in
+  3 seasons). Severe and Major have a **chance** to bring the cliff age forward (at most twice). **Proneness** rises
+  after Severe/Major injuries and from about 28; healing falls past 30 (to tune). **Fog:** your doctor's words and
+  ranges; **potential loss never as a number, but the doctor's note is a real signal**. **Prospects** can arrive
+  injured or with a history: no special penalty, just the lowest certainty (widest bands) and missed camp or rookie
+  time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
+  aggravation 20 % / 35 %; **your call at the Friday stop** (Play · limited snaps · Sit); rushing a return raises
+  re-injury risk only. Soak: physical ratings must not drift down league-wide.
 - **Injury report (04 P3):** published league-wide; fines if caught misleading; AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
@@ -335,6 +355,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Who plans, who runs:** you plan (grid, presets, or delegate). The **running offence / defence practice** duty
   holders (§7) run it: one third of the coaching input to the weekly practice grade, plus install and practice
   injuries.
+- **Joint practices (#19, approved 2026-11-19):** in camp only, up to 2 partners × 2 days, **host at most one**
+  (with two, host one and travel to the other); within the national travel tier. A "Full pads · Joint practice"
+  session (growth and injury ×1.1); a little extra evaluation of your own players (×1.25 that session) and a modest
+  read on the partner's (+4 % starters, +6 % depth); lets you rest starters in that preseason game. Scuffles (about
+  10 % a session; brawls end it) are news, mood and discipline. **You book it** at camp opening (delegable to the head
+  coach); partners accept by coach relationships. AI teams book by the same rules.
 - **Individual work (04 #7; one system):** you assign a focus (a rating group, up to 3 ratings, or a new position);
   20 % of his practice growth shifts to it. Block 3 extra work earns **about 20–95 % of its benefit by personality**.
   No team cap; each focus adds load to his position coach.
@@ -559,7 +585,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     (extra game, international games), scheme trends, coaching-carousel trends.
 
 **Practice**
-19. **Joint practices** in camp.
+19. ~~**Joint practices** in camp~~ — **done:** approved 2026-11-19 (§10; proposals/19-joint-practices.md). Cross-team
+    relationships from them: noted for #5.
 
 **Testing**
 20. **Enhanced soak test:** add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury
@@ -578,17 +605,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 26. **Proficiency per position or per role** (was C25): to decide.
 27. **Align personality traits and hidden traits** for players and coaches (was C27): learning is a hidden trait; one
     consistent list of what is personality and what is hidden, on both sides.
-28. **Practice-report accuracy as a duty** (was C30): not a duty yet; decide its load, who can hold it, and how the
-    Scouting rating and group slider feed it.
+28. ~~**Practice-report accuracy as a duty**~~ — **done:** approved 2026-11-19 (§8; proposals/28-practice-report-duty.md).
 29. **Sponsors** (was C36): in, designed with staff and marketing; belongs beside 15 (owner model).
 30. ~~**Why? scope**~~ — **done:** approved 2026-11-19 (§15 "What Why? may show"; proposals/30-why-scope.md).
 31. **Randomness, revisit** (was C4): 09's realism slider is undefined. Decide whether a play-outcome luck setting is
     wanted at all (it would sit in the one engine, so it affects played and simmed games alike); development luck stays
     with item 1.
 32. ~~**Rust, fatigue and wear**~~ — **done:** approved 2026-11-19 (§9; proposals/32-rust-fatigue-wear.md).
-33. **Injury impact on ratings and potential:** which ratings each injury lowers (physical and body-dependent
-    technical; mental only from concussions), how lost ratings come back (faster than new growth), and the chance
-    of losing rating potential (lower with high healing). Feeds item 1.
+33. ~~**Injury impact on ratings and potential**~~ — **done:** approved 2026-11-19 (§9; proposals/33-injury-impact.md).
 
 **From the position review (Rob, 2026-11-19)**
 34. **How much each position matters on the field:** measure, in the 11v11 sim, what a rating at each position and

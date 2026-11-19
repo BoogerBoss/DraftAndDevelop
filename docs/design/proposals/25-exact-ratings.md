@@ -90,8 +90,8 @@ accrued seasons and time with you, then **narrow every week** he practises or pl
 - **Weekly narrowing:** half-width falls by `shrink × coaching × exposure` a week, where
   - `shrink` ≈ 0.3 a week (placeholder);
   - **coaching** = #28's accuracy factor: (0.6 + 0.8 × A ÷ 20) × the film-duty factor × the Evaluator trait, where A
-    is the weighted Scouting rating of his report writers (position coach, evaluation duty holder, head coach; 02
-    F12) after workload; group sliders add only #28's fixed narrowing. _(Consistency review: was "0.7–1.3 … group
+    is the **practice-reports duty holder's** Scouting rating for the area after workload and mood (#28, approved
+    2026-11-19: one reader; group sliders no longer narrow bands). _(Consistency review: was "0.7–1.3 … group
     slider and workload included"; #28 owns this factor.)_
   - **exposure** = 1.0 for a full week (practice + game snaps), 0.6 practice only, 0.3 limited, 0 out or away.
     Offseason programme weeks at the facility count 0.5; on his own, 0.
@@ -107,6 +107,17 @@ rounded. It stays exact until:
 - the **next league year opens** (reopens per the table: offseason change is hidden until seen again), or
 - a **serious injury** (backlog #33): the ratings that injury can lower reopen to ±3 and narrow again from his return
   to practice (exposure as above), so injury losses aren't shown exactly the day they happen.
+
+### 3b. Potential: an error floor and an offset (Rob 2026-11-19)
+Potential is a judgement about the future, so its midpoint must never give the truth away.
+- **Error floor:** a scout's (or reader's) potential estimate keeps an error that scouting can't remove: error =
+  (10 × (1 − % scouted) + **6**) × (1.45 − 0.9 × skill ÷ 20) (today's floor term 1 → 6, placeholder). Fully scouted:
+  about ±4 for a skill-20 judge, ±5–6 for skill 10, ±7–8 for skill 1.
+- **Offset:** the band is placed around his estimate with a random offset of up to a third of its width (a 24-wide
+  band's middle can sit up to ~8 off his estimate), so the truth can be anywhere in the band.
+- **The band can miss:** good judges' bands contain the truth more often (targets: about 90 %+ for skill 20, about
+  75 % for a weak judge), tuned in the draft soak (#21). Busts and steals stay possible with great staff
+  (progression.md §2: the band can be wrong). Current ratings keep their small error (they can become exact).
 
 ### 3. Other teams' players and free agents
 - Bands come from **% scouted** as today (pro scouting, passive scouting of starters, playing against him; 03 #8),

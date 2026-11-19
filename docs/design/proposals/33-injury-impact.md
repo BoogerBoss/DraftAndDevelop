@@ -197,6 +197,42 @@ Hidden traits on 1–20 (Rob 2026-11-19). Placeholders:
 - **Healing** −1 for every 3 years past 30.
 - Hidden as always; your doctor's read of them (02 fog) may notice ("his body is starting to break down").
 
+### 7c. Playing through an injury (04 #19; added 2026-11-19, Rob)
+**Today:** the code decides on its own (a starter with an injury of 1 game or less plays if his resilience and
+competitiveness average 12+); he is listed Questionable, practises Limited (#22), and each game played hurt has a 20 %
+chance to add 1–3 games. He plays as if healthy. **Changes:**
+- **Eligibility:** **Minor** injuries freely; **Moderate** only when the doctor clears him as "can play, limited";
+  **Serious and worse never.**
+- **The playing-hurt dip** (temporary, gone when healed; placeholders): the injury's primary ratings −4 (Minor) or −8
+  (Moderate), secondary half. **Toughness softens it** (× (1.25 − 0.75 × toughness ÷ 99): a very tough player loses
+  about half). A back with a sprained ankle loses burst; a QB with a sore shoulder loses arm.
+- **Aggravation** per game played hurt: 20 % (Minor) or 35 % (Moderate), adding 1–3 games; it can push the injury up a
+  tier (§1), with that tier's losses and potential roll. Higher with heavy snaps and low energy (#32).
+- **Willingness** = toughness, resilience and competitiveness (1–20 traits and the toughness rating scaled), nudged
+  by mood (a happy player is more willing, #6).
+- **The call is yours at the Friday stop:** the doctor's recommendation, the player's wish ("wants to play" / "would
+  rather sit"), and three choices: **Play · Play, limited snaps** (#12's snap-limit tag) · **Sit**. Delegated, the head
+  coach decides under your policy (e.g. "only play hurt in must-win games", "never with Moderate injuries"). Sitting a
+  player who wants to play, or playing one who wanted to sit, is a mood reason by personality (05).
+- **What you see:** "Playing through: high ankle sprain" on the player and the depth chart; the rating's Why? lists it
+  as a temporary effect by sign (#30); the injury report lists him Questionable (04 P3).
+- **AI teams:** same rules; a win-now GM in December plays hurt players more often (#9).
+
+### 8. Fog: what your staff know
+- **The injury** (type, tier, time out) is public on the injury report; the length is the doctor's range (04 #17).
+- **The loss:** your doctor's estimate in words: "should be back to full speed by next season", "may have lost a step".
+  Its accuracy follows his **Diagnosis**; a weak doctor can be wrong both ways.
+- **Your rating bands reopen** on the affected ratings by #25 §2's rule (to ±3, narrowing again at the normal weekly
+  rate from his return to practice), so you can't read the exact loss off the screen. _(Consistency review: was "+2
+  width until two Full practice weeks"; aligned with #25, which owns bands.)_
+- **Potential loss is never shown as a number, but the notes matter** (Rob): when it happens, your doctor adds a note
+  ("may have lost a step", "never quite the same after the knee") with a confidence meter; the chance he notices and
+  gets it right follows his Diagnosis (placeholder: 85 % for a top doctor, 50 % for a weak one, with a small chance of a
+  false alarm on a player who lost nothing). Scouts may add their own notes after watching him back on the field. Your
+  potential band shifts as your staff re-judge him.
+- **Other teams** see the injury history (public) and judge the rest through their own medical staff at a physical
+  (02 fog pass: the medical team judges proneness, severity and healing at combine medicals and free-agent physicals).
+
 ### 9. Prospects with injuries (Rob 2026-11-19)
 Some prospects arrive at the draft injured or with an injury history, rolled when the class is generated (#2 step 6).
 | Kind | Share of a class (placeholder) | What he carries |
@@ -234,7 +270,7 @@ Some prospects arrive at the draft injured or with an injury history, rolled whe
 - **#32:** fatigue, wear and energy raise injury chance and length; rust after return.
 - **#22:** rehab type, DNP / Limited while injured; owed points regained through normal practice lists.
 - **#28:** practice reports re-narrow the reopened bands.
-- **04 #19 playing hurt:** aggravation adds games and can push an injury into a higher tier (with its losses).
+- **04 #19 playing hurt:** §7c (eligibility, the dip, aggravation, your Friday call).
 - **02 #13 retirement:** Major injuries and repeated concussions raise retirement chance.
 - **#9 AI valuation, #20 / #21 soaks.**
 
@@ -290,3 +326,5 @@ Some prospects arrive at the draft injured or with an injury history, rolled whe
 **Also answered 2026-11-19:** Q3 yes · Q4 yes, with a soak check that speed doesn't drift down league-wide · Q5 yes ·
 Q7 a chance, not certain · Q8 yes · potential-loss chances 5 / 25 / 50 % · injury rust from Moderate.
 **Open:** Q1 tier lines and Q2 the injury list (§2, rebuilt from the research) for Rob's look.
+14. **Playing through injuries (§7c, Rob 2026-11-19):** Minor freely, Moderate when cleared; a temporary dip softened by
+    toughness; higher aggravation for Moderate; your call on Friday (Play / limited snaps / Sit). _Approved in chat._
