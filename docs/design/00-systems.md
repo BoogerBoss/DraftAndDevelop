@@ -516,7 +516,7 @@ When one is designed it moves into the sections above and leaves this list.
 
 **From the conflicts review (Rob, 2026-11-18)**
 22. **Practice types and the weekly schedule:** about 20 practice types (each with the ratings it trains, fatigue,
-    injury risk and contact level) and one spec for the day types and slots (was C11; 04 P1, 09 Seg 2).
+    injury risk and contact level), practice participation rules (full / limited / none), and one spec for the day types and slots (was C11; 04 P1, 09 Seg 2).
 23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
     set history) and later expansion / relocation (§1).
 24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
@@ -536,6 +536,9 @@ When one is designed it moves into the sections above and leaves this list.
 32. **Rust, fatigue and wear:** turn the concepts (04 #18, T2) into numbers: how in-game fatigue, season wear and
     rust build and clear, and what each does to performance, injury risk, practice quality and growth (e.g. heavy
     wear lowers physical gains). Feeds item 1.
+33. **Injury impact on ratings and potential:** which ratings each injury lowers (physical and body-dependent
+    technical; mental only from concussions), how lost ratings come back (faster than new growth), and the chance
+    of losing rating potential (lower with high healing). Feeds item 1.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
