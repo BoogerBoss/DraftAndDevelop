@@ -5,6 +5,12 @@ _Status: approved by Rob 2026-11-19 after review in chat (no luck setting; consi
 day and in practice; the league average re-centred; aggression as defined in 02 P2). Group 2 of the implementation
 order. Folded into 00 §11, progression.md §5d, 02 #10 / 2b and 09 7a. Every number is a placeholder to tune._
 
+_**Sim side built** (sim session, commit 95d0174; docs/rulebook.md §23): consistency, concentration and composure
+(1–20) on the sim ratings; off days rolled once per player per game on their own seeded stream; lapses per snap from
+concentration (energy and rust multipliers wait on #32); composure a one-sided drop in big moments (Q4 last 5 min
+within 8, overtime, playoffs); aggression on run triggers, play-action bite and QB window. League stats unchanged with
+off days on, so no re-centring was needed in the sim. All sizes are Rules fields for tuning._
+
 ## What existed
 - **Docs disagreed:** 02 #10 kept a development slider as a league setting; 09 7a removed an undefined realism
   slider; progression.md §5d waited on this item for the practice grade's noise.
