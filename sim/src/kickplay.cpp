@@ -582,7 +582,9 @@ FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, S
     const Scalar z = Scalar(0.2) + vz * t - Scalar(0.5) * kGravity * t * t;
     const Scalar sigma = (Scalar(1.25) + Scalar(1.6) * (1 - acc)) * (Scalar(0.5) + d / 40) * (Scalar(1) + std::abs(hash_y) / yards(20)) * Scalar(3.14159265) / 180;
     const Scalar aim = std::atan2(-hash_y, d);                // from the hash to the middle
-    const Scalar y = hash_y + d * std::tan(aim + sigma * gaussian(rng));
+    const Scalar line = aim + sigma * gaussian(rng);
+    const Scalar y = hash_y + d * std::tan(line);
+    r.launch_vel = {vx, vx * std::tan(line), vz};
     const Scalar half = Scalar(5.64) / 2;
     r.short_ = z < Scalar(3.05);
     r.miss_by = max(Scalar(0), std::abs(y) - half);

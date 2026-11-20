@@ -12,6 +12,7 @@
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "UnrealClient.h"
 
 #include "FootballField.h"
@@ -92,6 +93,9 @@ void AFootballGameDirector::BeginPlay()
 	FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
 	FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballShotKicks="), ShotKicks);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballShotKickAt="), ShotKickAt);
+	FParse::Value(FCommandLine::Get(), TEXT("FootballSpeed="), SnapSpeed);
 
 	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
 	{
@@ -142,6 +146,8 @@ void AFootballGameDirector::NewGame()
 	GS.teams[1].name = "Away";
 	Game = MakeUnique<fsim::Game>(GS);
 	LogSeen = 0;
+	KicksSeen = 0;
+	Kick.Reset();
 	Ticker.Reset();
 	NextSnap();
 }
@@ -162,6 +168,24 @@ FString AFootballGameDirector::CallName(int32 C) const
 void AFootballGameDirector::NextSnap()
 {
 	Call = Game->setup_for_next();
+	// Kicks the game played since the last snap (in apply() after the last play, or just now): show
+	// them first.
+	PendingKicks.Reset();
+	const auto& Kicks = Game->kicks();
+	for (int32 k = KicksSeen; k < int32(Kicks.size()); ++k) PendingKicks.Add(Kicks[size_t(k)]);
+	KicksSeen = int32(Kicks.size());
+	if (PendingKicks.Num() > 0)
+	{
+		KickIndex = 0;
+		StartKick();
+		return;
+	}
+	ShowNextSnap();
+}
+
+void AFootballGameDirector::ShowNextSnap()
+{
+	Kick.Reset();
 	PullLog();
 	if (Game->over())
 	{
@@ -193,14 +217,19 @@ void AFootballGameDirector::Snap()
 
 void AFootballGameDirector::BuildField()
 {
+	BuildFieldFor(SnapState.offense, SnapState.yardline, SnapState.distance, true);
+}
+
+void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 ToGo, bool bScrimmageLines)
+{
 	for (AActor* A : FieldActors)
 	{
 		if (A) A->Destroy();
 	}
 	FieldActors.Reset();
-	const bool bHome = SnapState.offense == 0;
-	for (AActor* A : FootballField::SpawnGame(GetWorld(), SnapState.yardline, SnapState.distance, bHome ? HomeColour : AwayColour,
-											   bHome ? AwayColour : HomeColour))
+	const bool bHome = Offense == 0;
+	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, bHome ? HomeColour : AwayColour, bHome ? AwayColour : HomeColour,
+											   bScrimmageLines))
 	{
 		FieldActors.Add(A);
 	}
@@ -222,16 +251,17 @@ void AFootballGameDirector::ShowPlay()
 	Accumulator = 0.0;
 }
 
-void AFootballGameDirector::PullLog()
+void AFootballGameDirector::PullLog(int32 UpTo)
 {
 	const auto& Log = Game->log();
-	for (int32 k = LogSeen; k < int32(Log.size()); ++k)
+	const int32 End = UpTo < 0 ? int32(Log.size()) : FMath::Min(UpTo, int32(Log.size()));
+	for (int32 k = LogSeen; k < End; ++k)
 	{
 		const fsim::PlayLog& L = Log[size_t(k)];
 		const int32 Clock = FMath::Max(0, int32(L.clock));
 		Ticker.Add(FString::Printf(TEXT("Q%d %d:%02d  %s"), L.quarter, Clock / 60, Clock % 60, ANSI_TO_TCHAR(L.text.c_str())));
 	}
-	LogSeen = int32(Log.size());
+	LogSeen = FMath::Max(LogSeen, End);
 	while (Ticker.Num() > 5) Ticker.RemoveAt(0);
 }
 
@@ -329,7 +359,7 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 void AFootballGameDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (!Game || !Play) return;
+	if (!Game || (!Play && Stage != EStage::Kick && Stage != EStage::KickDone)) return;
 	PlayTime += DeltaSeconds;
 	StageTime += DeltaSeconds;
 
@@ -341,8 +371,9 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		return;
 	}
 	// Fast-forward while watching the AI (the Away team's drives, or the whole game).
-	const bool bFast = !HumanOnOffense() && PC && (PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top) || PC->IsInputKeyDown(EKeys::F));
-	const float Speed = bFast ? 4.f : 1.f;
+	const bool bKickStage = Stage == EStage::Kick || Stage == EStage::KickDone;
+	const bool bFast = (bKickStage || !HumanOnOffense()) && PC && (PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Top) || PC->IsInputKeyDown(EKeys::F));
+	const float Speed = bFast ? 4.f : (bKickStage || HumanOnOffense() ? 1.f : SnapSpeed);
 
 	switch (Stage)
 	{
@@ -360,7 +391,9 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		if (Play->over())
 		{
 			Game->apply(Play->report());
-			PullLog();
+			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
+			// show when the kick is shown.
+			PullLog(int32(Game->kicks().size()) > KicksSeen ? int32(Game->kicks()[size_t(KicksSeen)].log_begin) : -1);
 			Stage = EStage::Result;
 			StageTime = 0.f;
 		}
@@ -368,24 +401,45 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	case EStage::Result:
 		if (StageTime * Speed > 2.5f) NextSnap();
 		break;
+	case EStage::Kick:
+		if (Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
+		{
+			// Skip to the end of the kick.
+			StepKick(60.f);
+			Prev = Curr;
+		}
+		else
+		{
+			StepKick(DeltaSeconds * Speed);
+		}
+		break;
+	case EStage::KickDone:
+		if (StageTime * Speed > 2.2f || Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
+		{
+			if (++KickIndex < PendingKicks.Num()) StartKick();
+			else ShowNextSnap();
+		}
+		break;
 	case EStage::Over:
 		break;
 	}
 
+	if (Stage == EStage::Kick || Stage == EStage::KickDone)
+	{
+		const float KickAlpha = Stage == EStage::Kick && Kick ? float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0)) : 1.f;
+		DrawPlayers(KickAlpha, DeltaSeconds);
+		PlaceBall(KickAlpha);
+		LandingRing->SetVisibility(false);
+		EyesRing->SetVisibility(false);
+		for (UTextRenderComponent* T : Labels) T->SetVisibility(false);
+		UpdateCamera(DeltaSeconds);
+		ShowHud();
+		HandleCapture();
+		return;
+	}
+
 	const float Alpha = Stage == EStage::Live ? float(FMath::Clamp(Accumulator / fsim::kTickDt, 0.0, 1.0)) : 1.f;
-	for (int32 i = 0; i < NumBodies; ++i)
-	{
-		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
-	}
-	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
-	for (const fsim::Link& L : Play->world().links())
-	{
-		if (L.a < NumBodies && L.b < NumBodies)
-		{
-			const bool bADefends = Play->world().body(L.a).side == fsim::Side::Defense;
-			Visuals[bADefends ? int32(L.a) : int32(L.b)]->ReachFor(Visuals[bADefends ? int32(L.b) : int32(L.a)], DeltaSeconds);
-		}
-	}
+	DrawPlayers(Alpha, DeltaSeconds);
 	UpdateBall(Alpha);
 	UpdateLabels();
 	UpdateCamera(DeltaSeconds);
@@ -393,7 +447,44 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	HandleCapture();
 }
 
+void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
+{
+	for (int32 i = 0; i < NumBodies; ++i)
+	{
+		Visuals[i]->ApplyPose(Lerp(Prev.Body[i], Curr.Body[i], Alpha), DeltaSeconds);
+	}
+	// The world being shown: the kick's, the play's - none for a field goal (only the ball moves).
+	const bool bFieldGoal = (Stage == EStage::Kick || Stage == EStage::KickDone) && !Kick;
+	if (bFieldGoal) return;
+	const fsim::World& W = Kick ? Kick->world() : Play->world();
+	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
+	for (const fsim::Link& L : W.links())
+	{
+		if (L.a < NumBodies && L.b < NumBodies)
+		{
+			const bool bADefends = W.body(L.a).side == fsim::Side::Defense;
+			Visuals[bADefends ? int32(L.a) : int32(L.b)]->ReachFor(Visuals[bADefends ? int32(L.b) : int32(L.a)], DeltaSeconds);
+		}
+	}
+}
+
 void AFootballGameDirector::UpdateBall(float Alpha)
+{
+	PlaceBall(Alpha);
+	const bool bInAir = Stage == EStage::Live && Play->phase() == fsim::PlayPhase::BallInAir;
+	LandingRing->SetVisibility(bInAir);
+	if (bInAir)
+	{
+		const fsim::Vec3 T = Play->ball_target();
+		LandingRing->SetWorldLocation(ToUE(fsim::Vec2{T.x, T.y}, 3.f));
+	}
+	// Your QB's eyes while he holds the ball: where the defence sees him looking.
+	const bool bEyes = HumanOnOffense() && Stage == EStage::Live && Play->phase() == fsim::PlayPhase::Dropback && Call.run < 0;
+	EyesRing->SetVisibility(bEyes);
+	if (bEyes) EyesRing->SetWorldLocation(ToUE(Play->eye_spot(), 3.f));
+}
+
+void AFootballGameDirector::PlaceBall(float Alpha)
 {
 	if (Curr.BallState == fsim::BallState::Held && Curr.Holder >= 0)
 	{
@@ -407,17 +498,162 @@ void AFootballGameDirector::UpdateBall(float Alpha)
 		const FRotator Rot = Curr.BallState == fsim::BallState::InFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
 		BallMesh->SetWorldLocationAndRotation(Pos + FVector(0, 0, 9.f), Rot);
 	}
-	const bool bInAir = Stage == EStage::Live && Play->phase() == fsim::PlayPhase::BallInAir;
-	LandingRing->SetVisibility(bInAir);
-	if (bInAir)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Kicks. A kickoff or punt is drawn in the kick's own frame (the receivers' goal line at X = 0,
+// the returner running +X); a field goal in the kicking team's (the line of scrimmage at X = 0).
+
+void AFootballGameDirector::StartKick()
+{
+	const fsim::KickRecord& K = PendingKicks[KickIndex];
+	PullLog(int32(K.log_begin)); // the ticker stops before this kick's result
+	SnapState = K.before;
+	KickTeam = K.kicking;
+	if (K.field_goal)
 	{
-		const fsim::Vec3 T = Play->ball_target();
-		LandingRing->SetWorldLocation(ToUE(fsim::Vec2{T.x, T.y}, 3.f));
+		Kick.Reset();
+		NumBodies = 22;
+		const int32 Yl = FMath::Clamp(100 - FMath::RoundToInt(float(K.fg_distance) - 17.f), 1, 99);
+		SnapState.offense = KickTeam;
+		SnapState.yardline = Yl;
+		BuildFieldFor(KickTeam, Yl, 100, true);
+		PoseFieldGoal(0.f, Curr);
 	}
-	// Your QB's eyes while he holds the ball: where the defence sees him looking.
-	const bool bEyes = HumanOnOffense() && Stage == EStage::Live && Play->phase() == fsim::PlayPhase::Dropback && Call.run < 0;
-	EyesRing->SetVisibility(bEyes);
-	if (bEyes) EyesRing->SetWorldLocation(ToUE(Play->eye_spot(), 3.f));
+	else
+	{
+		Kick = MakeUnique<fsim::KickPlay>(K.setup);
+		NumBodies = FMath::Min(MaxBodies, int32(Kick->world().bodies().size()));
+		BuildFieldFor(1 - KickTeam, 0, 100, false);
+		Curr = CaptureKick();
+	}
+	for (int32 i = 0; i < MaxBodies; ++i)
+	{
+		AFootballPlayerVisual* V = Visuals[i];
+		V->SetActorHiddenInGame(i >= NumBodies);
+		// A field goal: the kicking team are bodies 0-10. A kickoff or punt: the kicking team is the
+		// sim's Defense (they tackle).
+		const bool bKicking = Kick ? (i < NumBodies && Kick->world().body(fsim::BodyId(i)).side == fsim::Side::Defense) : i <= 10;
+		V->SetTeam(bKicking == (KickTeam == 0));
+	}
+	Prev = Curr;
+	Accumulator = 0.0;
+	KickTime = 0.f;
+	bKickShotPending = ShotKicks > ShotsDone;
+	Stage = EStage::Kick;
+	StageTime = 0.f;
+}
+
+// Dt > 1 s: skip to the end.
+void AFootballGameDirector::StepKick(float Dt)
+{
+	if (Kick)
+	{
+		Accumulator = Dt > 1.f ? 1e6 : FMath::Min(Accumulator + Dt, 1.0);
+		while (Accumulator >= fsim::kTickDt && !Kick->over())
+		{
+			Prev = Curr;
+			Kick->step();
+			Curr = CaptureKick();
+			Accumulator -= fsim::kTickDt;
+		}
+		if (Kick->over()) FinishKick();
+		return;
+	}
+	KickTime = Dt > 1.f ? 30.f : KickTime + Dt;
+	Prev = Curr;
+	if (PoseFieldGoal(KickTime, Curr)) FinishKick();
+}
+
+void AFootballGameDirector::FinishKick()
+{
+	Accumulator = 0.0;
+	Stage = EStage::KickDone;
+	StageTime = 0.f;
+	PullLog(KickIndex + 1 < PendingKicks.Num() ? int32(PendingKicks[KickIndex + 1].log_begin) : -1);
+}
+
+AFootballGameDirector::FSnapshot AFootballGameDirector::CaptureKick() const
+{
+	FSnapshot S;
+	const fsim::World& W = Kick->world();
+	for (int32 i = 0; i < NumBodies; ++i)
+	{
+		const fsim::Body& B = W.body(fsim::BodyId(i));
+		FFootballBodyPose& P = S.Body[i];
+		P.Location = ToUE(B.pos);
+		P.Yaw = YawOf(B.facing);
+		P.Velocity = ToUE(B.vel);
+		P.Drive = ToUE(B.drive_force);
+		P.MaxDrive = float(fsim::max_drive_force(B));
+		P.Stability = float(B.stability);
+		P.Posture = uint8(B.posture);
+	}
+	const fsim::Ball& Ball = Kick->ball();
+	S.Ball = ToUE3(Ball.pos);
+	S.BallVelocity = ToUE3(Ball.vel);
+	S.BallState = Ball.state;
+	S.Holder = Ball.state == fsim::BallState::Held && Ball.holder != fsim::kNoBody ? int32(Ball.holder) : -1;
+	return S;
+}
+
+// The field goal as the sim kicked it: the field-goal unit lines up on the hash, the snap to the
+// hold 7 yd back, the kicker's approach, and at 1.3 s (an NFL operation time) the ball off his foot
+// with the sim's launch - flying until it's well past the uprights or comes down. The rush surges
+// a yard; nobody else moves (the sim plays only the ball).
+bool AFootballGameDirector::PoseFieldGoal(float T, FSnapshot& S) const
+{
+	const fsim::KickRecord& K = PendingKicks[KickIndex];
+	const float Yd = 0.9144f;
+	const float H = float(K.fg_hash); // m, the field's y
+	auto Put = [&](int32 i, float Xyd, float Yyd, float Yaw, fsim::Vec2 Vel) {
+		FFootballBodyPose& P = S.Body[i];
+		P = FFootballBodyPose();
+		P.Location = ToUE(fsim::Vec2{fsim::Scalar(Xyd * Yd), fsim::Scalar(H + Yyd * Yd)});
+		P.Yaw = Yaw;
+		P.Velocity = ToUE(Vel);
+	};
+	const float Launch = 1.3f;
+	// The kicker (body 0): from 2 yd back and 1.6 across, to the ball, 0.6-1.3 s.
+	const float Run = FMath::Clamp((T - 0.6f) / (Launch - 0.6f), 0.f, 1.f);
+	const bool bRunning = T > 0.6f && T < Launch;
+	const fsim::Vec2 RunVel = bRunning ? fsim::Vec2{fsim::Scalar(2.f * Yd / 0.7f), fsim::Scalar(-1.4f * Yd / 0.7f)} : fsim::Vec2{};
+	Put(0, FMath::Lerp(-9.6f, -7.6f, Run), FMath::Lerp(1.6f, 0.2f, Run), 0.f, RunVel);
+	Put(1, -7.f, -0.7f, 0.f, {}); // the holder
+	const float Line[9][2] = {{-0.4f, 0.f}, {-0.4f, 1.f}, {-0.4f, -1.f}, {-0.4f, 2.f}, {-0.4f, -2.f}, {-0.4f, 3.f}, {-0.4f, -3.f}, {-1.2f, 4.3f}, {-1.2f, -4.3f}};
+	for (int32 i = 0; i < 9; ++i) Put(2 + i, Line[i][0], Line[i][1], 0.f, {});
+	// The rush: a yard's surge after the snap.
+	const float Surge = FMath::Clamp((T - 0.15f) / 0.7f, 0.f, 1.f);
+	const fsim::Vec2 SurgeVel = T > 0.15f && T < 0.85f ? fsim::Vec2{fsim::Scalar(-Yd / 0.7f), 0} : fsim::Vec2{};
+	for (int32 i = 0; i < 11; ++i)
+	{
+		const float Y = i < 9 ? float(i - 4) : (i == 9 ? 6.f : -6.f);
+		Put(11 + i, (i < 9 ? 0.8f : 1.5f) - Surge, Y, 180.f, SurgeVel);
+	}
+	// The ball.
+	S.Holder = -1;
+	const fsim::Vec3 Hold{fsim::Scalar(-7.f * Yd), fsim::Scalar(H), fsim::Scalar(0.2f)};
+	if (T < Launch)
+	{
+		const fsim::Vec3 SnapAt{0, fsim::Scalar(H), fsim::Scalar(0.3f)};
+		const float A = FMath::Clamp((T - 0.1f) / 0.3f, 0.f, 1.f);
+		S.Ball = ToUE3(SnapAt + (Hold - SnapAt) * fsim::Scalar(A));
+		S.BallVelocity = FVector::ZeroVector;
+		S.BallState = fsim::BallState::Dead;
+		return false;
+	}
+	// Blocked: a low ball off a hand that dies a few yards on.
+	const fsim::Vec3 V = K.fg.blocked ? fsim::Vec3{4, fsim::Scalar(0.8f), 3} : K.fg.launch_vel;
+	const float Dt = T - Launch;
+	const float G = float(fsim::kGravity);
+	fsim::Vec3 P{Hold.x + V.x * fsim::Scalar(Dt), Hold.y + V.y * fsim::Scalar(Dt), Hold.z + V.z * fsim::Scalar(Dt) - fsim::Scalar(0.5f * G * Dt * Dt)};
+	const float Uprights = (float(K.fg_distance) - 7.f) * Yd; // m from the line of scrimmage
+	const bool bDone = Dt > 0.2f && (P.z <= 0 || float(P.x) > Uprights + 10.f);
+	if (P.z < 0) P.z = 0;
+	S.Ball = ToUE3(P);
+	S.BallVelocity = ToUE3(fsim::Vec3{V.x, V.y, V.z - fsim::Scalar(G * Dt)});
+	S.BallState = bDone ? fsim::BallState::Dead : fsim::BallState::InFlight;
+	return bDone;
 }
 
 // Button icons over the receivers' heads while you're the QB on a pass play.
@@ -441,11 +677,39 @@ void AFootballGameDirector::UpdateLabels()
 // Behind the QB, high enough to see the whole field; once the ball is out, drift with it.
 void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 {
+	const bool bKickStage = Stage == EStage::Kick || Stage == EStage::KickDone;
+	if (bKickStage && !Kick)
+	{
+		// A field goal: fixed, behind and above the holder, looking down the ball's line at the uprights.
+		const fsim::KickRecord& K = PendingKicks[KickIndex];
+		const FVector Hold(-7.f * 91.44f, -float(K.fg_hash) * 100.f, 0.f);
+		const float Uprights = (float(K.fg_distance) - 7.f) * 91.44f;
+		const FVector Loc(Hold.X - 1500.f, Hold.Y * 0.8f, 650.f);
+		const FVector LookAt(Hold.X + (Uprights - Hold.X) * 0.55f, 0.f, 250.f);
+		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		return;
+	}
+	if (bKickStage)
+	{
+		// A kickoff or punt: behind the returner, high, looking up the field at the ball coming down
+		// and the coverage coming at him; then with the ball carrier (or the ball, if it's left to roll).
+		FVector Focus = Curr.Body[int32(Kick->returner())].Location;
+		if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
+		else if (Curr.BallState == fsim::BallState::Dead) Focus = Curr.Ball;
+		Focus.Z = 0.f;
+		CameraFocus = Stage == EStage::Kick && StageTime < 0.05f ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
+		// (In front of the goalposts on the end line - 10 yd deep - not behind them.)
+		const FVector Loc(FMath::Max(CameraFocus.X - 2100.f, -10.f * 91.44f + 150.f), CameraFocus.Y * 0.6f, 1300.f);
+		const FVector LookAt(CameraFocus.X + 1700.f, CameraFocus.Y * 0.7f, 0.f);
+		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		return;
+	}
 	FVector Focus = Curr.Body[0].Location;
 	if (Curr.BallState == fsim::BallState::InFlight) Focus = Curr.Ball;
 	else if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
 	Focus.Z = 0.f;
-	CameraFocus = Stage == EStage::PreSnap && StageTime < 0.05f ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
+	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
+	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
 	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
 	const FVector LookAt(CameraFocus.X + 1000.f, CameraFocus.Y * 0.6f, 0.f);
 	Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
@@ -463,10 +727,23 @@ void AFootballGameDirector::ShowHud() const
 	const int32 Yl = S.yardline;
 	const FString Spot = Yl == 50 ? TEXT("midfield") : (Yl < 50 ? FString::Printf(TEXT("own %d"), Yl) : FString::Printf(TEXT("opp %d"), 100 - Yl));
 	const FString ToGo = Yl + S.distance >= 100 ? TEXT("goal") : FString::FromInt(S.distance);
-	GEngine->AddOnScreenDebugMessage(20, 0.f, FColor::White,
-		FString::Printf(TEXT("HOME %d   AWAY %d      %s %d:%02d      %s ball, %s & %s at %s      timeouts %d-%d"), G.score[0], G.score[1], *Period,
-			Clock / 60, Clock % 60, TeamNames[S.offense], *Ordinal(S.down), *ToGo, *Spot, G.timeouts[0], G.timeouts[1]),
-		true, FVector2D(1.6f, 1.6f));
+	if (Stage == EStage::Kick || Stage == EStage::KickDone)
+	{
+		// During a kick: the score as it stood (once it's done, as it stands before the next kick).
+		const bool bAfter = Stage == EStage::KickDone;
+		const fsim::GameState& At = !bAfter ? S : (KickIndex + 1 < PendingKicks.Num() ? PendingKicks[KickIndex + 1].before : G);
+		GEngine->AddOnScreenDebugMessage(20, 0.f, FColor::White,
+			FString::Printf(TEXT("HOME %d   AWAY %d      %s %d:%02d      timeouts %d-%d"), At.score[0], At.score[1], *Period, Clock / 60, Clock % 60,
+				At.timeouts[0], At.timeouts[1]),
+			true, FVector2D(1.6f, 1.6f));
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(20, 0.f, FColor::White,
+			FString::Printf(TEXT("HOME %d   AWAY %d      %s %d:%02d      %s ball, %s & %s at %s      timeouts %d-%d"), G.score[0], G.score[1], *Period,
+				Clock / 60, Clock % 60, TeamNames[S.offense], *Ordinal(S.down), *ToGo, *Spot, G.timeouts[0], G.timeouts[1]),
+			true, FVector2D(1.6f, 1.6f));
+	}
 
 	switch (Stage)
 	{
@@ -516,6 +793,31 @@ void AFootballGameDirector::ShowHud() const
 		GEngine->AddOnScreenDebugMessage(24, 0.f, FColor(200, 200, 200), Def);
 		break;
 	}
+	case EStage::Kick:
+	case EStage::KickDone:
+	{
+		const fsim::KickRecord& K = PendingKicks[KickIndex];
+		const TCHAR* Kicker = TeamNames[K.kicking];
+		FString What;
+		if (K.extra_point) What = FString::Printf(TEXT("EXTRA POINT - %s"), Kicker);
+		else if (K.field_goal) What = FString::Printf(TEXT("FIELD GOAL - %s from %d yards"), Kicker, FMath::RoundToInt(float(K.fg_distance)));
+		else if (K.setup.type == fsim::KickType::Kickoff) What = FString::Printf(TEXT("KICKOFF - %s kick to %s"), Kicker, TeamNames[1 - K.kicking]);
+		else What = FString::Printf(TEXT("PUNT - %s punt to %s"), Kicker, TeamNames[1 - K.kicking]);
+		GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(250, 199, 117), What, true, FVector2D(1.8f, 1.8f));
+		GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200), TEXT("Hold Y / F: fast-forward    A / Space: skip"));
+		if (Stage == EStage::KickDone)
+		{
+			// The game's own line for it.
+			const auto& Log = Game->log();
+			const bool bHasLine = K.log_begin < Log.size();
+			FString Line = bHasLine ? FString(ANSI_TO_TCHAR(Log[K.log_begin].text.c_str())) : FString();
+			const bool bScore = Line.Contains(TEXT("TOUCHDOWN")) || Line.Contains(TEXT("GOOD")) || Line.Contains(TEXT("good")) && !Line.Contains(TEXT("no good"));
+			const bool bBad = Line.Contains(TEXT("no good")) || Line.Contains(TEXT("MUFF")) || Line.Contains(TEXT("BLOCKED"));
+			const FColor C = bBad ? FColor(226, 75, 74) : (bScore ? FColor(93, 202, 165) : FColor::White);
+			GEngine->AddOnScreenDebugMessage(23, 0.f, C, Line, true, FVector2D(2.2f, 2.2f));
+		}
+		break;
+	}
 	case EStage::Over:
 	{
 		const auto& St = Game->stats();
@@ -544,6 +846,19 @@ void AFootballGameDirector::ShowHud() const
 void AFootballGameDirector::HandleCapture()
 {
 	if (ShotPath.IsEmpty()) return;
+	if (ShotKicks > 0)
+	{
+		// Kick checks: one shot into each kick.
+		if (bKickShotPending && Stage == EStage::Kick && StageTime >= ShotKickAt)
+		{
+			bKickShotPending = false;
+			++ShotsDone;
+			FScreenshotRequest::RequestScreenshot(FPaths::GetBaseFilename(ShotPath, false) + FString::Printf(TEXT("_k%d.png"), ShotsDone), true, false);
+			if (ShotsDone >= ShotKicks) ExitAt = PlayTime + 1.f;
+		}
+		if (ExitAt > 0.f && PlayTime >= ExitAt) FPlatformMisc::RequestExit(false, TEXT("FootballShot"));
+		return;
+	}
 	if (!bShotTaken && PlayTime >= ShotTime)
 	{
 		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);

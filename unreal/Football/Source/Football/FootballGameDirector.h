@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "FootballPlayerVisual.h"
 #include "footballsim/game.h"
+#include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
 #include "FootballGameDirector.generated.h"
 
@@ -11,9 +12,14 @@ class ACameraActor;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
-// A whole game in 3D: runs fsim::Game snap by snap (11-on-11 plays, kicks resolved by the sim's
-// rules), shows each play with mannequins and a 3D ball, and keeps a scoreboard and play-by-play.
-// The sim decides everything; this actor reads input, picks the human's play, and draws.
+// A whole game in 3D: runs fsim::Game snap by snap (11-on-11 plays), shows each play with
+// mannequins and a 3D ball, and keeps a scoreboard and play-by-play. The sim decides everything;
+// this actor reads input, picks the human's play, and draws.
+//
+// Kicks: the game plays them itself (kickoffs, punts, field goals, extra points) and records each
+// one; before the next snap this replays them - a kickoff or punt tick by tick with all 22 (the
+// same play: the sim is deterministic), a field goal as the ball's flight from the hold. All AI;
+// hold Y (F) to fast-forward, A (Space) to skip.
 //
 // You play offense: before each snap pick the play (the AI's call is the default) and where the QB
 // starts his eyes, then snap it; you're the QB, then the ball carrier. Until defence control
@@ -27,6 +33,8 @@ class UTextRenderComponent;
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
 // Command line: -FootballWatch, -FootballHomeOnly, -FootballSeed=<n>, -FootballShot=<png> -FootballShotTime=<s>.
+// Kick checks: -FootballShotKicks=<n> -FootballShotKickAt=<s> take a shot <s> into each of the first
+// n kicks (<png> gets _k1, _k2...), then quit; -FootballSpeed=<x> runs the snaps between faster.
 UCLASS()
 class FOOTBALL_API AFootballGameDirector : public AActor
 {
@@ -45,7 +53,7 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	enum class EStage : uint8 { PreSnap, Live, Result, Over };
+	enum class EStage : uint8 { PreSnap, Live, Result, Kick, KickDone, Over };
 	static constexpr int32 MaxBodies = 22;
 	static int32 NumPass() { return int32(fsim::playbook().size()); }  // the pass concepts come first
 	static int32 NumCalls() { return NumPass() + int32(fsim::run_book().size()); } // then the run book
@@ -72,7 +80,16 @@ private:
 	void UpdateCamera(float DeltaSeconds);
 	void ShowHud() const;
 	void HandleCapture();
-	void PullLog();
+	void PullLog(int32 UpTo = -1);   // the play-by-play into the ticker (up to a line index; -1 all)
+	void ShowNextSnap();             // the prepared snap's field and formation, pre-snap
+	void StartKick();                // show PendingKicks[KickIndex]
+	void StepKick(float Dt);
+	void FinishKick();
+	FSnapshot CaptureKick() const;
+	bool PoseFieldGoal(float T, FSnapshot& S) const; // true once the ball is done
+	void PlaceBall(float Alpha);
+	void DrawPlayers(float Alpha, float DeltaSeconds);
+	void BuildFieldFor(int32 Offense, int32 Yardline, int32 ToGo, bool bScrimmageLines);
 	bool HumanOnOffense() const;
 	FString CallName(int32 Choice) const;
 
@@ -94,6 +111,12 @@ private:
 	FString ShotPath;
 	float ShotTime = 3.f;
 	bool bShotTaken = false;
+	int32 ShotKicks = 0;             // kick checks: shots wanted, one per kick
+	int32 ShotsDone = 0;
+	float ShotKickAt = 2.f;
+	bool bKickShotPending = false;
+	float ExitAt = -1.f;
+	float SnapSpeed = 1.f;           // -FootballSpeed: the watched snaps between kicks
 
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
 	UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Labels;
@@ -103,4 +126,12 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> EyesRing;
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	FVector CameraFocus = FVector::ZeroVector;
+
+	// Kicks being shown before the next snap.
+	TUniquePtr<fsim::KickPlay> Kick;
+	TArray<fsim::KickRecord> PendingKicks;
+	int32 KickIndex = 0;
+	int32 KicksSeen = 0;
+	float KickTime = 0.f;            // a field goal's clock (s from the snap)
+	int32 KickTeam = 0;              // the kicking team
 };

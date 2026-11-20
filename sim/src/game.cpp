@@ -161,6 +161,30 @@ void Game::note(const std::string& s)
     log_.push_back({state_.quarter, state_.clock, state_.offense, state_.down, state_.distance, state_.yardline, s});
 }
 
+void Game::record_kick(const KickSetup& ks, int kicking)
+{
+    KickRecord k;
+    k.setup = ks;
+    k.kicking = kicking;
+    k.before = state_;
+    k.log_begin = log_.size();
+    kicks_.push_back(k);
+}
+
+void Game::record_field_goal(const FieldGoalResult& fg, Scalar distance, Scalar hash, bool extra_point)
+{
+    KickRecord k;
+    k.field_goal = true;
+    k.extra_point = extra_point;
+    k.fg = fg;
+    k.fg_distance = distance;
+    k.fg_hash = hash;
+    k.kicking = state_.offense;
+    k.before = state_;
+    k.log_begin = log_.size();
+    kicks_.push_back(k);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Possession changes.
 // A kickoff, played live (kickplay.h; the dynamic kickoff). Late in the 4th quarter a team down 1-16
@@ -198,7 +222,10 @@ void Game::kickoff(int receiving)
     ks.returner = rt.returner;
     ks.kickoff_touchback = static_cast<Scalar>(r.kickoff_touchback);
     ks.kickoff_short_spot = static_cast<Scalar>(r.kickoff_short_start);
+    record_kick(ks, kicking);
     const KickReport kr = KickPlay(ks).run();
+    kicks_.back().result = kr.result;
+    kicks_.back().spot = kr.spot;
     const int start = std::clamp(to_int(kr.spot), 1, 99);
     switch (kr.result) {
     case KickResult::ReturnTD:
@@ -270,7 +297,9 @@ void Game::try_after_touchdown()
     }
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
-        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), (u01() < Scalar(0.5) ? 0 : yards(3.1)), r.fg_block_rate, rng_);
+        const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
+        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_);
+        record_field_goal(xp, Scalar(33), xp_hash, true);
         (void)r.extra_point_make;
         if (xp.good) {
             state_.score[std::size_t(o)] += r.extra_point_points;
@@ -394,6 +423,7 @@ bool Game::fourth_down_kick()
         ++stats_[std::size_t(o)].plays;
         const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
         const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_);
+        record_field_goal(fg, fg_dist, hash, false);
         if (fg.good) {
             state_.score[std::size_t(o)] += r.field_goal_points;
             stats_[std::size_t(o)].fg_made++;
@@ -440,7 +470,10 @@ void Game::punt()
         ks.returner = rt.returner;
         ks.punt_touchback = static_cast<Scalar>(r.punt_touchback);
         ks.punt_block_rate = r.punt_blocked;
+        record_kick(ks, o);
         const KickReport kr = KickPlay(ks).run();
+        kicks_.back().result = kr.result;
+        kicks_.back().spot = kr.spot;
         const int spot = std::clamp(to_int(kr.spot), 1, 99);
         if (kr.result == KickResult::ReturnTD) {
             note(kick + " punt, " + recv + " return it for a TOUCHDOWN");

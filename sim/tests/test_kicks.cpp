@@ -143,4 +143,18 @@ TEST_CASE("kicks replay the same, and games play them live")
     }
     CHECK(returns > 0);
     CHECK(punts_ > 0);
+    // Every kick is recorded and a front end replaying it gets the same play.
+    int kickoffs = 0, fgs = 0;
+    for (const KickRecord& k : game.kicks()) {
+        if (k.field_goal) {
+            ++fgs;
+            continue;
+        }
+        kickoffs += k.setup.type == KickType::Kickoff ? 1 : 0;
+        const KickReport r = KickPlay(k.setup).run();
+        CHECK(r.result == k.result);
+        CHECK(r.spot == k.spot);
+    }
+    CHECK(kickoffs > 1);
+    CHECK(fgs > 0);
 }

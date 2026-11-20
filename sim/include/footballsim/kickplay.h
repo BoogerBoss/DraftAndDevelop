@@ -132,6 +132,9 @@ struct FieldGoalResult {
     bool blocked = false;
     bool short_ = false; // under the crossbar
     Scalar miss_by = 0;  // m wide of the nearer upright (0 if inside)
+    // The ball off the foot, for drawing: from the hold (z 0.2 m) with x toward the uprights, y as the
+    // field's (the ball's y = hash + v.y / v.x x the distance run). Zero if blocked.
+    Vec3 launch_vel{};
 };
 FieldGoalResult kick_field_goal(const KickerRatings& k, Scalar distance_yards, Scalar hash_y, Scalar block_rate, Pcg32& rng);
 

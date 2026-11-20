@@ -233,6 +233,23 @@ struct PlayLog {
     std::string text;
 };
 
+// A kick as the game played it, for a front end to show: a kickoff or punt replays exactly with
+// KickPlay(setup) (deterministic); a field goal or extra point is the ball's flight (fg). Onside
+// kicks are still rolls and aren't recorded.
+struct KickRecord {
+    bool field_goal = false;   // a field goal or extra point (setup unused)
+    bool extra_point = false;
+    KickSetup setup;
+    FieldGoalResult fg;
+    Scalar fg_distance = 0;    // yards (line of scrimmage + 17)
+    Scalar fg_hash = 0;        // m, the hold's y
+    int kicking = 0;           // the kicking team
+    GameState before;          // the situation as it was kicked
+    std::size_t log_begin = 0; // the play-by-play lines from here on describe it
+    KickResult result = KickResult::Returned; // a kickoff's or punt's, as the game played it
+    Scalar spot = 0;
+};
+
 // A whole game, AI against AI (or driven one snap at a time by a front end: setup_for_next()
 // gives the play to simulate, apply() feeds the result back). Deterministic from the seed.
 class Game {
@@ -243,6 +260,8 @@ public:
     const GameState& state() const { return state_; }
     const std::array<TeamStats, 2>& stats() const { return stats_; }
     const std::vector<PlayLog>& log() const { return log_; }
+    // Every kick so far (kickoffs, punts, field goals, extra points), in order.
+    const std::vector<KickRecord>& kicks() const { return kicks_; }
     // Consistency: who has an off day this game, and the game-day ratings (the teams' ratings with
     // the off days taken off).
     const std::vector<OffDay>& off_days() const { return off_days_; }
@@ -289,6 +308,9 @@ private:
     GameState state_;
     std::array<TeamStats, 2> stats_{};
     std::vector<PlayLog> log_;
+    std::vector<KickRecord> kicks_;
+    void record_kick(const KickSetup& ks, int kicking);
+    void record_field_goal(const FieldGoalResult& fg, Scalar distance, Scalar hash, bool extra_point);
     Pcg32 rng_;
     std::array<Team, 2> day_;          // game-day ratings: the teams with the off days applied
     std::vector<OffDay> off_days_;

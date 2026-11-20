@@ -24,7 +24,9 @@ void Spawn(UWorld* World, int32 MinYard, int32 MaxYard, bool bQbSpot);
 
 // The whole field for one snap of a game, drawn relative to the ball (the line of scrimmage at
 // X = 0, the offense going +X): end zones in the two teams' colours, a line every 5 yards (goal
-// lines heavier), the line of scrimmage in blue and the line to gain in yellow. Yardline is
-// measured from the offense's own goal line. Returns the actors so they can be cleared next snap.
-TArray<AActor*> SpawnGame(UWorld* World, int32 Yardline, int32 ToGo, const FLinearColor& OwnEndZone, const FLinearColor& TheirEndZone);
+// lines heavier), goalposts on both end lines, the line of scrimmage in blue and the line to gain
+// in yellow (bScrimmageLines: not for kickoffs and punts). Yardline is measured from the offense's
+// own goal line. Returns the actors so they can be cleared next snap.
+TArray<AActor*> SpawnGame(UWorld* World, int32 Yardline, int32 ToGo, const FLinearColor& OwnEndZone, const FLinearColor& TheirEndZone,
+						  bool bScrimmageLines = true);
 }
