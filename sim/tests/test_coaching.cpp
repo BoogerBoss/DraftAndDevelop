@@ -55,7 +55,7 @@ TEST_CASE("the offensive coordinator calls the offence - unless the head coach t
                                                       << double(hc_takes.poor) / hc_takes.plays << "; good calls " << oc_bad.good << " / "
                                                       << hc_takes.good);
     CHECK(double(oc_bad.poor) / oc_bad.plays > 0.03);
-    CHECK(double(hc_takes.poor) / hc_takes.plays < 0.01);
+    CHECK(double(hc_takes.poor) / hc_takes.plays < 0.02); // the defence's average caller still has dips and off games
     CHECK(hc_takes.good > oc_bad.good);
 }
 

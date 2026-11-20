@@ -297,7 +297,8 @@ void RushPair::read_move()
     const MoveTiming t = timing(move_.move);
     const bool power = move_.move == RushMove::BullRush || move_.move == RushMove::LongArm;
     const Scalar skill = unit(power ? rr_.power_moves : rr_.finesse_moves);
-    const Scalar p = clamp(Scalar(0.3) + Scalar(0.45) * unit(br_.technique) - Scalar(1.2) * (skill - Scalar(0.5)),
+    // A double team (pass_help_): a second pair of hands - +0.25 to the counter.
+    const Scalar p = clamp(Scalar(0.3) + Scalar(0.45) * unit(br_.technique) - Scalar(1.2) * (skill - Scalar(0.5)) + (pass_help_ ? Scalar(0.25) : 0),
                            Scalar(0.05), Scalar(0.95));
     if (rng01() >= p) return;
 
@@ -442,6 +443,13 @@ Input RushPair::apply_move(Input in, Vec2 qb)
     if (hands_out_ticks_ > 0) --hands_out_ticks_;
     if (no_link_ticks_ > 0) --no_link_ticks_;
 
+    // A double team (Rob 2026-11-20): two bodies on him - the blocker's drive x (1.1 + 0.25 x the
+    // helper's strength) and base x 1.25, the rusher's drive x 0.85.
+    if (pass_help_) {
+        b_drive *= Scalar(1.1) + Scalar(0.25) * help_strength_;
+        b_base *= Scalar(1.25);
+        r_drive *= Scalar(0.85);
+    }
     w_.set_modifiers(rusher_, r_drive, r_pad, r_base);
     w_.set_modifiers(blocker_, b_drive, b_pad, b_base);
     const LinkId l = w_.link_between(blocker_, rusher_);
@@ -556,6 +564,7 @@ void RushPair::hash_into(Hasher& h) const
 {
     h.add_u16(blocker_);
     h.add_u16(rusher_);
+    h.add_u8(pass_help_ ? 1 : 0);
     h.add_u8(static_cast<std::uint8_t>(move_.move));
     h.add_u32(static_cast<std::uint32_t>(move_.tick));
     h.add_u32(static_cast<std::uint32_t>(move_.side + 1));

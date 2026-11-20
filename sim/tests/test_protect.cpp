@@ -223,7 +223,7 @@ TEST_CASE("max against Cover 0: the fullback's man lines up at linebacker depth,
     }
 }
 
-TEST_CASE("max against Cover 0 gives up fewer sacks than it did (39.7%)")
+TEST_CASE("max against Cover 0: the QB throws the one-on-one - few sacks (it was 39.7%)")
 {
     int sacks = 0, n = 0;
     for (int c = 0; c < 8; ++c)
@@ -236,7 +236,21 @@ TEST_CASE("max against Cover 0 gives up fewer sacks than it did (39.7%)")
             sacks += PassPlay(s).run().outcome == PassOutcome::Sack ? 1 : 0;
         }
     MESSAGE("max vs Cover 0 sacks " << sacks << "/" << n);
-    CHECK(double(sacks) / n < 0.36);
+    CHECK(double(sacks) / n < 0.15);
+}
+
+TEST_CASE("double teams: the spare blocker joins a block against a four-man rush")
+{
+    int doubled = 0, n = 0;
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        PassSetup s = eleven(kSmash, Coverage::Cover3, 4300 + seed);
+        s.protection = seed % 2 ? Protection::Jet : Protection::HalfSlideL;
+        const PassReport r = PassPlay(s).run();
+        ++n;
+        if (r.doubles > 0) ++doubled;
+    }
+    MESSAGE("snaps with a double team (four-man rush, Jet / half slide): " << doubled << "/" << n);
+    CHECK(doubled >= n / 2);
 }
 
 TEST_CASE("the protection menu calls every protection over a run of looks, and is deterministic")

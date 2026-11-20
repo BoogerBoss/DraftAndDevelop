@@ -648,6 +648,30 @@ Input PassPlay::read_qb_ai()
                 return move;
             }
         }
+        // Against all-out pressure (a zero look) he doesn't wait for a window: at the top of his drop
+        // plus 0.4 s he throws it up to the better one-on-one downfield (5+ yd) - no safety to take
+        // it away; it's a contested ball. (T: holding it for a window, Max against Cover 0 was 33%
+        // coverage sacks with every rusher blocked.)
+        if (shot < 0 && t >= set + Scalar(0.4)) {
+            int best = -1;
+            Scalar best_w = -1e9;
+            for (int k = 0; k < n; ++k) {
+                const int i = order[k];
+                if (pos(i).x < yards(5)) continue;
+                const Scalar w = window_of(i);
+                if (w > best_w) {
+                    best_w = w;
+                    best = i;
+                }
+            }
+            if (best >= 0) {
+                set_eyes(pos(best));
+                report_.throw_reason = ThrowReason::Read;
+                report_.read_step = steps_used_;
+                throw_to(best, ThrowType::Bullet);
+                return move;
+            }
+        }
     }
     // The step: the key picks the receiver, the window says whether now.
     if (cur && t >= step_start_) {

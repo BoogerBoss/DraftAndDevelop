@@ -422,6 +422,7 @@ struct PassReport {
     int passoff = 0;               // the line's pass-off of the looper: 0 none, 1 clean, 2 late, 3 free
     bool creeper = false;          // a Mike creeper (an end dropped)
     bool exchange = false;         // a zone exchange: a rusher dropped, an underneath defender blitzed
+    int doubles = 0;               // ticks a spare blocker was doubling a rusher (/ 60: seconds of help)
     bool tipped = false;           // a dropped lineman tipped the pass
     // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
     bool escaped = false;
@@ -919,6 +920,8 @@ private:
     void bob_pickups();                  // BOB: the centre on the Mike, the back scanning both sides
     void extra_free_inputs(std::vector<BodyInput>& frame); // a full slide's second free blocker
     void chip_inputs(std::vector<BodyInput>& frame);
+    void help_inputs(std::vector<BodyInput>& frame); // spare blockers double-team and catch (protect.cpp)
+    std::array<int, 11> helping_{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}; // per rusher (0-3 the line, 4-10 defenders): the spare on him
     int back_pair_ = -1;                 // a full slide: the pair the back blocks (the backside end)
     std::array<int, 2> free_ol_{-1, -1}; // a full slide's free zone blockers (the first is helper_ol_)
     bool scan_ = false;

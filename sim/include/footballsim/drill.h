@@ -157,6 +157,10 @@ public:
     void set_inactive(bool on = true) { inactive_ = on; }
     bool inactive() const { return inactive_; }
     bool late() const { return late_; }
+    // Pass block (Rob 2026-11-20): a spare blocker on the rusher too - a double team; strength 0..1
+    // (the helper's). Set each tick; takes effect on the next.
+    void set_pass_help(bool on, Scalar strength = 0) { pass_help_ = on; help_strength_ = strength; }
+    bool pass_help() const { return pass_help_; }
     void decide_run(int shed_tick)
     {
         run_rolled_ = true;
@@ -223,6 +227,8 @@ private:
     bool expecting_ = false;     // pass block: a stunt's pass-off (reaches for his new man)
     Scalar expect_rest_cap_ = 9; // ... and pulls him in to this hand distance (m)
     bool inactive_ = false;      // run block: unblocked by design
+    bool pass_help_ = false;     // pass block: a spare blocker doubling the rusher
+    Scalar help_strength_ = 0;
     Scalar run_edge_ = 0;        // run block: leverage from the front and the slant
     bool custom_roll_ = false;   // run block: a block type's own roll
     Scalar roll_pen_ = 0, roll_pen_e_ = 0, roll_shed_ = 0;

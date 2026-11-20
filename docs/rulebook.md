@@ -479,23 +479,24 @@ middle as a robber instead.
     0.1 s after the set he reads them deepest first and throws the first whose window passes (before
     the concept's steps). Against a zero look (nobody deep) he takes a window 0.5 m tighter - no help
     over the top - and throws a man 8+ yd downfield with a 1 m step on his defender without waiting
-    for the break (the go).
+    for the break (the go); and at 0.4 s after the set he throws it up anyway to the route 5+ yd
+    downfield with the best window - a contested ball, nobody over the top to take it away.
   - **Max against Cover 0** (Rob 2026-11-20: it should be even or better there; 2-Man beating it is
     right). T, 11-on-11 tuner, 21 personnel, every concept forced into Max:
 
-    | | Sacks vs Cover 0 | Yards a dropback vs Cover 0 |
+    | | Sacks vs Cover 0 | Yards a pass attempt vs Cover 0 |
     |---|---|---|
-    | Before | 39.7% | about 3 |
+    | Before | 39.7% | - |
     | Kept in when first read; fullback's man off the line | 36.7% | - |
-    | Max's read | 33.9% | 4.8 |
-    | The go; the count's man for each kept-in blocker | 32.5% | 4.7 |
-    | Half slide, same personnel (for comparison) | 21.1% | 3.5 |
+    | Max's read | 33.9% | 6.0 |
+    | The go; the count's man for each kept-in blocker | 32.5% | 5.5 |
+    | Double teams; thrown up at the set + 0.4 s | 8.5% | 7.9 |
+    | Half slide, same personnel (for comparison, before double teams) | 21.1% | 4.1 |
 
-    Still behind the half slide: in the traces nearly every rusher is picked up, but blitzers beat
-    the back, tight end and free guard in their one-on-ones (46% of the pressures), the spare blockers
-    never double-team, and press-man receivers with no help have only about a yard of separation at
-    2 s - the concept's routes break after the sack comes. (T: keeping the back in to 1.4 s made it
-    worse, 46%: his man joins the rush.) Against zones Max is now the safest call (sacks 0.3-0.8%).
+    At that point it was still behind the half slide: nearly every rusher was picked up, but the
+    QB waited for the routes' breaks and the sack came first. (T: keeping the back in to 1.4 s made it
+    worse, 46%: his man joins the rush.) Then (same day) double teams and the throw-it-up rule: 8.5%
+    sacks against Cover 0 (table below).
   - **Kept-in blockers** (all of them, Rob 2026-11-20): with nobody coming between 0.15 and 0.8 s
     they give the end on their side one shove as he passes (within 1.2 m: about 1500 N back upfield
     and a little wider, 6 ticks); they release at 1 s unless a blitzer is still coming at the QB on
@@ -513,29 +514,43 @@ middle as a robber instead.
     with a tight end (0.15 other drops); Max 0.2 on deep drops with a fullback or second tight end;
     full slide 0.6 when the count shows three or more threats on a side (toward them), 0.3 toward an
     elite edge rusher (pass-rush average 85+), 0.08 otherwise; BOB 0.25 (0.05 against an overload).
-    Against a zero look (nobody deeper than 10.5 yd) Seven and Max x0.2. Scan on 15% of the rest
+    Against a zero look (nobody deeper than 10.5 yd) Seven x0.2 and Max x2 (Rob 2026-11-20: Max is
+    an answer to all-out pressure now, with its own read; it was x0.2). Scan on 15% of the rest
     (30% on 3rd and 7+); chip on 4% (50% against an elite edge rusher). The calls roll on the
     protection's own stream.
-  - **Measured** (T; 11-on-11 tuner, 60 reps x concept x coverage, every dropback forced):
+  - **Double teams** (Rob 2026-11-20; `help_inputs`): a spare blocker - the free guard or centre (a
+    full slide's second free man too) with no man of his own, a tight end or fullback kept in with
+    nobody coming by 0.6 s - helps. Unless a blitzer nobody has is within 6 yd of him (then he stays
+    ready for him), each tick he goes to the most dangerous rusher near him (within 1.8 yd for a
+    lineman, who doesn't leave his post; 2.5 for a kept-in man; closest to the QB and inside 7 yd of
+    him; one helper a rusher) and sets on the QB's side of him. Within 1.3 m, with a teammate's hands
+    on that rusher, it's a double team: the teammate's hand fight (section 16) gets +0.25 to his
+    counter of the rusher's move, his drive x (1.1 + 0.25 x the helper's strength / 100) and base
+    x 1.25, and the rusher's drive x 0.85.
+    - T: Max (21 personnel) pressure 13.4% -> 10.2%, Cover 1 sacks 4.6% -> 4.0%. Tried and dropped:
+      a push on the rusher instead (no effect); the spare taking over a rusher who'd beaten his man
+      (a fresh hand fight against the spare - Cover 1 sacks 4.6% -> 8.5%).
+    - Seven: a tight end who's the concept's first read runs his route (T: kept in with no read
+      built for it, Seven gave up 7.3% sacks; 5.3% this way). Max keeps both in.
+  - **Measured** (T; 11-on-11 tuner, 40 reps x concept x coverage, every dropback forced; Rob
+    2026-11-20, with double teams and Max's read; the scan and chip rows are from before):
 
-    | Protection | Personnel | Pressure | Sacks | Yards a dropback |
-    |---|---|---|---|---|
-    | Half slide | 10 | 21.8% | 4.5% | 6.14 |
-    | Full slide | 10 | 24.2% | 5.1% | - |
-    | BOB | 10 | 30.2% | 4.6% | 5.85 |
-    | Half slide + scan | 10 | 22.6% | 4.7% | 6.01 |
-    | Half slide + chip | 10 | 25.4% | 5.1% | 6.35 |
-    | Half slide | 11 | 22.2% | 5.2% | 6.33 |
-    | Seven | 11 | 23.2% | 5.5% | 6.21 |
-    | Half slide | 21 | 23.0% | 5.8% | 5.51 |
-    | Max | 21 | 26.3% | 8.2% | 5.15 |
+    | Protection | Personnel | Pressure | Sacks | Yards a dropback | Sacks vs Cover 0 |
+    |---|---|---|---|---|---|
+    | Half slide | 10 | 15.8% | 4.2% | 6.46 | 11.5% |
+    | Full slide | 10 | 17.7% | 4.9% | 6.75 | 15.4% |
+    | BOB | 10 | 15.2% | 3.3% | 6.33 | 6.2% |
+    | Half slide + scan (before) | 10 | 22.6% | 4.7% | 6.01 | - |
+    | Half slide + chip (before) | 10 | 25.4% | 5.1% | 6.35 | - |
+    | Seven | 11 | 16.6% | 5.3% | 6.48 | 19.6% |
+    | Max | 21 | 6.9% | 3.2% | 6.47 | 8.5% |
 
-    The chip cuts Cover 0 sacks (7.9% against 12.2%) and costs against man (Cover 1 3.3% against
-    1.2%: the back's route comes late). Max loses to Cover 0 (39.7% sacks: two or three routes
-    against tight man - coverage sacks after 3 s) and to 2-Man (9.6%), which is why the call keeps
-    it to shots and off zero looks. 400 games: 2.76 sacks per team (2.64 before), 21.7 points,
-    7.21 yards a pass attempt. The five-man share (only the line blocked) is about 90% of dropbacks
-    (research 70%+).
+    Max against Cover 0: 41% completions, 7.2 yards an attempt, 12% of snaps 20+ yards - the
+    one-on-ones thrown up; it still loses to 2-Man (11% sacks, 8 yards an attempt on 55%: two deep
+    halves over tight man). The chip cut Cover 0 sacks (7.9% against 12.2%) and cost against man
+    (Cover 1 3.3% against 1.2%: the back's route comes late). 400 games: 2.49 sacks per team, 22.0
+    points, 7.11 yards a pass attempt. The five-man share (only the line blocked) is about 90% of
+    dropbacks (research 70%+).
 - **The hot count** (R: 13 4.2 step 6, 5.1-5.2; `protect.cpp`, `pressure.cpp`): the off-ball threats
   the protection doesn't absorb - in Jet everyone past the Mike; in a half slide also the first
   slide-side threat inside 3.5 yd (the free guard) and the first man-side one (the back). If one is

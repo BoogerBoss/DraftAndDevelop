@@ -326,15 +326,17 @@ Protection PassPlay::call_protection(int threats, const int per_side[2], int sli
     const int el = edge(0), er = edge(3);
     const bool elite = std::max(el, er) >= 85;
     const int toward = overload ? (per_side[0] >= 3 ? 1 : -1) : (elite ? (el >= er ? 1 : -1) : slide);
-    // A zero look (nobody deep): keeping men in only adds rushers (their men green-dog) - the half
-    // slide and the hot instead (T: Max against Cover 0, 40% sacks).
+    // A zero look (nobody deep): keeping one man in only adds a rusher (his man green-dogs) - Seven
+    // x0.2, the half slide and the hot instead. Max is the other answer (Rob 2026-11-20): everyone
+    // blocked and the one-on-one thrown up - x2 on a deep drop. (T: before Max's read, 40% sacks
+    // against Cover 0; with it, 8.5%.)
     bool zero = true;
     for (BodyId d : defenders_) zero = zero && w_.body(d).pos.x < yards(10.5);
     const Scalar keep = zero ? Scalar(0.2) : Scalar(1);
     const Scalar w[5] = {
         Scalar(1.0),                                                                           // half slide
         keep * (te_ >= 0 ? (deep ? Scalar(0.45) : Scalar(0.15)) : Scalar(0)),                           // seven
-        keep * (te_ >= 0 && (fb_ >= 0 || te2_ >= 0) && deep ? Scalar(0.2) : Scalar(0)),                // max: shots only
+        (zero ? Scalar(2) : Scalar(1)) * (te_ >= 0 && (fb_ >= 0 || te2_ >= 0) && deep ? Scalar(0.2) : Scalar(0)), // max: shots only
         overload ? Scalar(0.6) : (elite ? Scalar(0.3) : Scalar(0.08)),                         // full slide
         !overload ? Scalar(0.25) : Scalar(0.05),                                               // BOB
     };
@@ -559,4 +561,105 @@ void PassPlay::half_slide_pickups()
     }
 }
 
+// Double teams (Rob 2026-11-20): a spare blocker - the free guard or centre (and a full slide's
+// second free man) with no man of his own, a tight end or fullback kept in with nobody coming by
+// 0.6 s - doesn't stand and watch. Unless a blitzer nobody has is within 6 yd of him (then he stays
+// ready for him), each tick he takes the most dangerous rusher near him (within 1.8 yd for a
+// lineman - he doesn't leave his post - 2.5 for a kept-in man; closest to the QB, inside 7 yd of
+// him, not already doubled) and sets on the QB's side of him. Within 1.3 m, with his teammate's
+// hands on the rusher, it's a double team: that hand fight gets the second pair of hands (RushPair:
+// +0.25 to the counter, the blocker's drive x 1.1 + 0.25 x the helper's strength, base x 1.25, the
+// rusher's drive x 0.85). (T: a push on the rusher instead did nothing; letting the spare take over
+// a rusher who'd beaten his man - a fresh hand fight - added sacks: Cover 1 4.6% -> 8.5%.)
+void PassPlay::help_inputs(std::vector<BodyInput>& frame)
+{
+    const Vec2 qb = w_.body(qb_).pos;
+    helping_.fill(-1);
+    for (auto& p : pairs_) p->set_pass_help(false);
+    for (Pickup& pk : pickups_) pk.pair->set_pass_help(false);
+    auto busy = [&](BodyId b) {
+        for (const Pickup& pk : pickups_)
+            if (pk.pair->blocker() == b) return true;
+        for (std::size_t k = 0; k < pairs_.size() && k < 4; ++k)
+            if (!pairs_[k]->inactive() && pairs_[k]->blocker() == b && w_.link_between(b, dl_[k]) != kNoLink) return true;
+        return false;
+    };
+    struct Spare {
+        BodyId id;
+        const LinemanRatings* r;
+        int ol;  // lineman index, -1 a kept-in receiver
+        int rcv; // receiver index, -1 a lineman
+    };
+    std::vector<Spare> spares;
+    for (int f : {helper_ol_, free_ol_[1]}) {
+        if (f < 0) continue;
+        bool dup = false;
+        for (const Spare& sp : spares) dup = dup || sp.ol == f;
+        if (dup) continue;
+        bool paired = false; // still has a man of his own on the line
+        for (std::size_t k = 0; k < 4 && k < pairs_.size(); ++k)
+            paired = paired || (!pairs_[k]->inactive() && pair_ol_[k] == f && !dropping(static_cast<int>(k)));
+        if (paired) continue;
+        spares.push_back({ol_[std::size_t(f)], &setup_.line[std::size_t(f)], f, -1});
+    }
+    for (int i = 0; i < 4; ++i)
+        if (stay_in_[std::size_t(i)] && stay_pick_[std::size_t(i)] < 0 && w_.time() >= Scalar(0.6))
+            spares.push_back({receivers_[std::size_t(i)], i == fb_ ? &setup_.fb_block : &setup_.te_block, -1, i});
+    for (const Spare& sp : spares) {
+        if (busy(sp.id)) continue;
+        const Body& me = w_.body(sp.id);
+        if (me.is_down()) continue;
+        // A blitzer nobody has, coming within 6 yd of him: he stays ready for him (his pickup rules).
+        bool threat = false;
+        for (int i = 0; i < 7; ++i) {
+            if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
+            const Body& db = w_.body(defenders_[std::size_t(i)]);
+            if (!db.is_down() && length(db.pos - me.pos) < yards(6)) threat = true;
+        }
+        if (threat) continue;
+        const Scalar reach = sp.ol >= 0 ? yards(1.8) : yards(2.5); // a lineman doesn't leave his post
+        // The rushers: the line (not a dropper) and the blitzers.
+        int best = -1;
+        Scalar best_d = 1e9;
+        for (int r = 0; r < 11; ++r) {
+            if (r < 4 && (dropping(r) || r >= static_cast<int>(dl_.size()))) continue;
+            if (r >= 4 && roles_[std::size_t(r - 4)].job != Job::Blitz) continue;
+            if (helping_[std::size_t(r)] >= 0) continue;
+            const BodyId rid = r < 4 ? dl_[std::size_t(r)] : defenders_[std::size_t(r - 4)];
+            const Body& rb = w_.body(rid);
+            if (rb.is_down() || length(rb.pos - me.pos) > reach || length(rb.pos - qb) > yards(7)) continue;
+            const Scalar dq = length(rb.pos - qb);
+            if (dq < best_d) {
+                best_d = dq;
+                best = r;
+            }
+        }
+        if (best < 0) continue;
+        helping_[std::size_t(best)] = sp.ol >= 0 ? sp.ol : 5 + sp.rcv;
+        const BodyId rid = best < 4 ? dl_[std::size_t(best)] : defenders_[std::size_t(best - 4)];
+        const Body& rb = w_.body(rid);
+        const Scalar gap = length(rb.pos - me.pos);
+        if (held_by_blocker(rid) && gap < Scalar(1.3)) {
+            // The double: his teammate's hand fight gets a second pair of hands (RushPair's pass help).
+            const Scalar st = clamp(static_cast<Scalar>(sp.r->strength) / 100, 0, 1);
+            for (std::size_t k = 0; k < 4 && k < pairs_.size(); ++k)
+                if (dl_[k] == rid && w_.link_between(pairs_[k]->blocker(), rid) != kNoLink) pairs_[k]->set_pass_help(true, st);
+            for (Pickup& pk : pickups_)
+                if (pk.pair->rusher() == rid && w_.link_between(pk.pair->blocker(), rid) != kNoLink) pk.pair->set_pass_help(true, st);
+            ++report_.doubles;
+        }
+        // Set on the QB's side of him.
+        const Vec2 spot = rb.pos + normalized_or(qb - rb.pos, {-1, 0}) * Scalar(0.9);
+        const Input in = Input::from_stick(steer_to(me.pos, spot, Scalar(0.4)));
+        bool found = false;
+        for (BodyInput& bi : frame)
+            if (bi.id == sp.id) {
+                bi.input = in;
+                found = true;
+            }
+        if (!found) frame.push_back({sp.id, in});
+    }
+}
+
 } // namespace fsim
+

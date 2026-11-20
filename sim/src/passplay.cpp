@@ -1015,6 +1015,7 @@ void PassPlay::step(const Input* human)
         pressure_inputs(frame);
         stay_in_inputs(frame);
         chip_inputs(frame);
+        help_inputs(frame);
     }
     if (setup_.full_line && !is_run() && !line_released_) screen_inputs(frame);
 
@@ -3278,12 +3279,14 @@ void PassPlay::setup_stay_in_and_motion()
     auto first_read = [&](int i) { return c.step_count > 0 && read_receiver(c.steps[0].a) == i; };
     const bool want = setup_.stay_in == 1;
     // Seven and Max (Rob 2026-11-20): the tight end stays in on his edge; Max keeps the fullback (or
-    // the second tight end) in too - even when he's the first read: the protection is the call, and
-    // the QB's progression skips the blockers' steps (read_qb_ai). (T: kept out when he was the first
-    // read, Max against Cover 0 put 7-8 rushers on 6 blockers - 39.7% sacks.)
+    // the second tight end) in too. In Max they stay in even when one is the first read - the
+    // protection is the call and the QB has Max's own read (read_qb_ai). (T: kept out when he was the
+    // first read, Max against Cover 0 put 7-8 rushers on 6 blockers - 39.7% sacks.) In Seven a
+    // first-read tight end runs his route (T: kept in, Seven had no read for it - 7.3% sacks, 5.3%
+    // this way).
     const bool seven = prot_ == Protection::SevenL || prot_ == Protection::SevenR || prot_ == Protection::MaxL || prot_ == Protection::MaxR;
     const bool max = prot_ == Protection::MaxL || prot_ == Protection::MaxR;
-    if (seven && te_ >= 0) stay_in_[std::size_t(te_)] = true;
+    if (seven && te_ >= 0 && (max || !first_read(te_))) stay_in_[std::size_t(te_)] = true;
     if (max) {
         if (fb_ >= 0) stay_in_[std::size_t(fb_)] = true;
         else if (te2_ >= 0) stay_in_[std::size_t(te2_)] = true;
