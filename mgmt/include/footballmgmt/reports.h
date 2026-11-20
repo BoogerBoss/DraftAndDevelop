@@ -41,8 +41,17 @@ struct Reader {
 Reader report_reader(const World& w, const std::string& team, const std::string& group);
 
 // --- bands (#28 section 2: one own-player band formula, owned here; #25 uses it)
-// Opening half-width (rookie / 2-4 years / 5+, narrower per season with the team, wider on a new team).
+// #25 section 2: opening half-width by accrued seasons (rookie 10, year 2 6, year 3 6, year 4+ 4); new to the team:
+// the wider of that and the band your scouts had on him, + 2; after a full season with you, 1 narrower (once).
 double band_open_width(const World& w, const std::string& team, const Player& p);
+// The narrowest his band can get this league year (rookie 3, year 2 2, year 3 1, year 4+ exact).
+double band_floor(const World& w, const Player& p);
+// A rating's half-width as his team reads it (the overall band, or wider where a serious injury reopened it).
+double rating_half_width(const World& w, const std::string& team, const Player& p, int rating);
+// One week's narrowing of his band (and any injury-reopened ratings, from his return), never under the floor.
+void band_narrow(World& w, const std::string& team, Player& p, double exposure);
+// #25 section 2: a serious injury reopens the ratings it can lower to injuryReopen (fog.json seasonalBands).
+void band_injury_reopen(World& w, const std::string& team, const Player& p, const std::vector<int>& ratings);
 // This week's narrowing for him: base x accuracy (0.6 + 0.8 x A / 20) x film (0.9 + 0.2 x film / 20, x the
 // film facility) x Evaluator x exposure.
 double band_narrowing(const World& w, const std::string& team, const Player& p, double exposure);

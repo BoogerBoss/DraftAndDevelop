@@ -274,6 +274,7 @@ struct PlayerFile {
     // #28 own-player band: the half-width the team's reader has narrowed his overall to (-1 = not opened);
     // opened at the league year (and when he joins), narrowed weekly by the reader (practice + games)
     double bandWidth = -1, bandOpen = 0;
+    std::map<int, double> ratingBand;  // #25 section 2: ratings a serious injury reopened (rating -> half-width, wider than bandWidth)
     std::string bandTeam;              // the team whose read this is
     std::string knownTeam;             // FS2: the team whose knowledge last recorded him joining (knowledge_daily)
     double exposureThisWeek = 0;       // #28: exposure for this week's read (full week 1, practice only 0.6, Limited 0.3)
@@ -420,6 +421,9 @@ RosterPolicy load_roster_policy(const DataDir& dir);
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
+    // A number unique to this World in the process: caches key on it, never on the address (a new World can take a
+    // destroyed one's address).
+    std::uint64_t serial = 0;
 
     // --- data and state
     const DataDir& dir;

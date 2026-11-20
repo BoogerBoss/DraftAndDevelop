@@ -4,6 +4,7 @@
 
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/reports.h"
 
 using namespace fmgmt;
 
@@ -111,4 +112,78 @@ TEST_CASE("knowledge: the migration - the old single % becomes football; charact
     CHECK(known_pct(L.w, L.A, *other, TrMedical) == doctest::Approx(public_floor(L.w, *other, TrMedical)));
     CHECK(known_pct(L.w, L.A, *mine, TrFootball) == doctest::Approx(88));
     CHECK(known_pct(L.w, L.A, *mine, TrMedical) == doctest::Approx(100));
+}
+
+TEST_CASE("bands: #25's opening table and floors; one step after a season with you; new arrivals start from your read + 2")
+{
+    Lab L;
+    Player* p = someone(L.w, L.A, true);
+    REQUIRE(p);
+    const auto& B = L.w.fog.bands;
+    Player q = *p;
+    for (int y = 0; y < 6; ++y) {
+        q.yearsPro = y;
+        q.yearsWithTeam = 0;
+        const std::size_t i = static_cast<std::size_t>(std::min(y, 3));
+        CHECK(band_floor(L.w, q) == doctest::Approx(B.floor[i]));
+        if (y == 0) CHECK(band_open_width(L.w, L.A, q) == doctest::Approx(B.open[0])); // a rookie: the table, no +2
+        q.yearsWithTeam = 2;
+        CHECK(band_open_width(L.w, L.A, q) == doctest::Approx(std::max(B.floor[i], B.open[i] - B.seasonWithYou)));
+    }
+    // an 8-year veteran signed this offseason after your scouts had him at +/-4: opens at +/-6
+    q.yearsPro = 7;
+    q.yearsWithTeam = 0;
+    known(L.w, L.A, q.id).arrivalBand = 4;
+    CHECK(band_open_width(L.w, L.A, q) == doctest::Approx(6));
+    known(L.w, L.A, q.id).arrivalBand = 8; // barely scouted: the wider read wins
+    CHECK(band_open_width(L.w, L.A, q) == doctest::Approx(10));
+}
+
+TEST_CASE("bands: weekly narrowing never under this year's floor; a veteran with you reaches exact; a serious injury reopens its ratings")
+{
+    Lab L;
+    Player* p = someone(L.w, L.A, true);
+    REQUIRE(p);
+    p->yearsPro = 7;
+    p->yearsWithTeam = 3;
+    PlayerFile& f = L.w.file(p->id);
+    f.bandWidth = -1;
+    band_narrow(L.w, L.A, *p, 0); // opens at +/-3
+    CHECK(f.bandWidth == doctest::Approx(3));
+    const double week = band_narrowing(L.w, L.A, *p, 1.0);
+    CHECK(week > 0.05);
+    int weeks = 0;
+    while (f.bandWidth > L.w.fog.bands.exactAt && weeks < 60) { band_narrow(L.w, L.A, *p, 1.0); ++weeks; }
+    MESSAGE("8-year veteran with you, this staff: exact after " << weeks << " full weeks (" << week << " a week)");
+    CHECK(weeks < 40);
+    CHECK(rating_half_width(L.w, L.A, *p, 0) == doctest::Approx(0));
+    // a serious injury: the ratings it can lower go back to +/-3; the rest stay exact; narrowing only with exposure
+    band_injury_reopen(L.w, L.A, *p, {0, 1});
+    CHECK(rating_half_width(L.w, L.A, *p, 0) == doctest::Approx(L.w.fog.bands.injuryReopen));
+    CHECK(rating_half_width(L.w, L.A, *p, 2) == doctest::Approx(0));
+    band_narrow(L.w, L.A, *p, 0);
+    CHECK(rating_half_width(L.w, L.A, *p, 0) == doctest::Approx(L.w.fog.bands.injuryReopen));
+    band_narrow(L.w, L.A, *p, 1.0);
+    CHECK(rating_half_width(L.w, L.A, *p, 0) < L.w.fog.bands.injuryReopen);
+    // a rookie never gets under +/-3 this league year
+    Player* r = nullptr;
+    for (auto& x : L.w.st.players)
+        if (on_team(x, L.A) && x.yearsPro == 0) { r = &x; break; }
+    if (r) {
+        PlayerFile& rf = L.w.file(r->id);
+        rf.bandWidth = -1;
+        for (int k = 0; k < 200; ++k) band_narrow(L.w, L.A, *r, 1.0);
+        CHECK(rf.bandWidth == doctest::Approx(L.w.fog.bands.floor[0]));
+    }
+}
+
+TEST_CASE("knowledge: own players' character rises with the camp-opening meeting and the exit interview")
+{
+    Lab L;
+    Player* p = someone(L.w, L.A, false);
+    REQUIRE(p);
+    Known& k = known(L.w, L.A, p->id);
+    k.pct[TrCharacter] = 40;
+    knowledge_meeting(L.w);
+    CHECK(known_pct(L.w, L.A, *p, TrCharacter) == doctest::Approx(40 + L.w.fog.tracks.at("own").value("meeting", 0.0)));
 }

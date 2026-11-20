@@ -162,10 +162,8 @@
   "outOfShape": { "base": 0.004, "span": 0.15, "power": 3, "egoAfterContract": 0.02, "bigContract": 10000000, "skippedBelow": 0.5,
                   "nudges": { "skipped": 0.03, "contract": 0.015, "age30": 0.01, "holdout": 0.03 }, "severe": 0.3,
                   "levels": { "little": { "fatigue": 0.25, "wear": 0.15 }, "out": { "fatigue": 0.45, "wear": 0.30 } } },
-  // Seasonal fog bands (#11, P6; #28): what a team sees of its own players' overall. Opening half-width by
-  // years in the league (rookie / 2-4 / 5+), narrower by `teamYear` per season on the team, wider by
-  // `newTeam` when he has just joined; narrowed each week by the practice-reports reader (practice.json
-  // reports: one formula); exact at 0. Until it narrows, the centre leans toward LAST year's overall (by the
-  // share still open), so regression is hidden, plus the reader's centre error.
-  "seasonBands": { "open": [10, 6, 4], "teamYear": 0.5, "newTeam": 2, "lastYearLean": 1.0 }
+  // Seasonal fog bands (#25; #28): the widths, floors and the injury reopen are in fog.json seasonalBands; the weekly
+  // narrowing is practice.json reports. Until it narrows, the centre leans toward LAST year's overall (by the share
+  // still open, x lastYearLean), so regression is hidden, plus the reader's centre error.
+  "seasonBands": { "lastYearLean": 1.0 }
 }

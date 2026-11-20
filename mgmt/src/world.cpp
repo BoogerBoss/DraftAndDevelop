@@ -95,6 +95,8 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
       depthData(load_depth_data(d)), schemes(load_scheme_data(d)), figures(load_contract_figures(d)), market(load_market_data(d)), draftData(load_draft_data(d)), fog(load_fog_settings(d, defs)), dev(load_dev_settings(d, defs)),
       yearData(load_year_data(d)), placeholder(load_placeholder_model(d)), tiebreakers(load_tiebreakers(d)), seed(st.seed)
 {
+    static std::uint64_t next = 0;
+    serial = ++next;
     reindex();
     negotiationData = d.load("contracts/negotiation.json");
     reputationData = d.load("contracts/reputation.json");

@@ -5,6 +5,7 @@
 #include <set>
 
 #include "footballmgmt/health.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/practice.h"
 
@@ -119,15 +120,54 @@ Reader report_reader(const World& w, const std::string& team, const std::string&
 
 // ------------------------------------------------------------------ bands
 
+double band_floor(const World& w, const Player& p) { return w.fog.bands.floor[static_cast<std::size_t>(std::clamp(p.yearsPro, 0, 3))]; }
+
 double band_open_width(const World& w, const std::string& team, const Player& p)
 {
-    const Json& B = w.healthData.at("seasonBands");
-    const Json& open = B.at("open");
-    double width = p.yearsPro == 0 ? open[0].get<double>() : p.yearsPro <= 4 ? open[1].get<double>() : open[2].get<double>();
-    width = std::max(1.0, width - B.value("teamYear", 0.5) * std::max(0, p.yearsWithTeam));
-    if (p.yearsWithTeam == 0 && p.yearsPro > 0) width += B.value("newTeam", 2.0); // he joined: your read starts wider
-    (void)team;
-    return width;
+    const auto& B = w.fog.bands;
+    double open = B.open[static_cast<std::size_t>(std::clamp(p.yearsPro, 0, 3))];
+    if (p.yearsWithTeam == 0 && p.yearsPro > 0) { // new to you: the wider of the table and what your scouts had, + 2
+        const Known* k = known_of(w, team, p.id);
+        open = std::max(open, k && k->arrivalBand >= 0 ? k->arrivalBand : open) + B.newTeam;
+    } else if (p.yearsWithTeam >= 1) open -= B.seasonWithYou; // one step after a full season with you
+    return std::max(band_floor(w, p), open);
+}
+
+double rating_half_width(const World& w, const std::string& team, const Player& p, int rating)
+{
+    const auto f = w.files.find(p.id);
+    if (f == w.files.end() || f->second.bandTeam != team || f->second.bandWidth < 0) return band_open_width(w, team, p);
+    double hw = f->second.bandWidth;
+    if (auto it = f->second.ratingBand.find(rating); it != f->second.ratingBand.end()) hw = std::max(hw, it->second);
+    return hw <= w.fog.bands.exactAt ? 0.0 : hw;
+}
+
+void band_narrow(World& w, const std::string& team, Player& p, double exposure)
+{
+    PlayerFile& f = w.file(p.id);
+    if (f.bandTeam != team || f.bandWidth < 0) {
+        f.bandTeam = team;
+        f.bandOpen = band_open_width(w, team, p);
+        f.bandWidth = f.bandOpen;
+        f.ratingBand.clear();
+    }
+    if (exposure <= 0) return;
+    const double by = band_narrowing(w, team, p, exposure);
+    const double floor = band_floor(w, p);
+    f.bandWidth = std::max(floor, f.bandWidth - by);
+    for (auto it = f.ratingBand.begin(); it != f.ratingBand.end();) {
+        it->second = std::max(floor, it->second - by);
+        if (it->second <= f.bandWidth + 1e-9) it = f.ratingBand.erase(it);
+        else ++it;
+    }
+}
+
+void band_injury_reopen(World& w, const std::string& team, const Player& p, const std::vector<int>& ratings)
+{
+    PlayerFile& f = w.file(p.id);
+    if (team.empty() || f.bandTeam != team || f.bandWidth < 0) return; // not read yet: it opens wide anyway
+    for (int i : ratings) f.ratingBand[i] = std::max(f.ratingBand.count(i) ? f.ratingBand[i] : 0.0, w.fog.bands.injuryReopen);
+    w.log_tx(team, "band_reopened", p.id, std::to_string(ratings.size()) + " rating(s) back to +/-" + std::to_string(static_cast<int>(w.fog.bands.injuryReopen)) + " after a serious injury");
 }
 
 double band_narrowing(const World& w, const std::string& team, const Player& p, double exposure)
@@ -215,14 +255,9 @@ void reports_week(World& w, const std::string& team, int week, const std::string
         const Reader rd = report_reader(w, team, p->group);
         const double A = std::clamp(rd.judging(), 1.0, 20.0);
         const std::string key = team + "/" + p->id + "/" + std::to_string(w.year.season) + "/" + std::to_string(week) + "/" + kind;
-        // the band: opened when he's new to this team's read, then narrowed by this week's exposure
-        if (f.bandTeam != team || f.bandWidth < 0) {
-            f.bandTeam = team;
-            f.bandOpen = band_open_width(w, team, *p);
-            f.bandWidth = f.bandOpen;
-        }
+        // the band: opened when he's new to this team's read, then narrowed by this week's exposure (#25 section 2)
         const double exposure = week_exposure(w, f);
-        if (f.bandWidth > 0 && exposure > 0) f.bandWidth = std::max(0.0, f.bandWidth - band_narrowing(w, team, *p, exposure));
+        band_narrow(w, team, *p, exposure);
         // the shown grade (the truth is f.lastGrade, set by practice_week / camp)
         const bool practised = f.exposureThisWeek > 0;
         if (f.lastGrade >= 0 && practised) {
@@ -338,6 +373,7 @@ void reports_new_league_year(World& w)
 {
     for (auto& [id, f] : w.files) {
         f.bandWidth = -1; // reopens at the first read (offseason change is hidden until seen again)
+        f.ratingBand.clear();
         f.shownGrade = -1;
         f.recentShown.clear();
         f.evaluations.clear();

@@ -482,6 +482,9 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct);
     for (std::size_t i = 0; i < d.ratings.size(); ++i) {
         if (kn.unit(base + "v" + std::to_string(i)) >= reveal) continue;
+        double half = ratingHalf;
+        if (own)
+            if (auto it = ctx.ownRatingWidth.find(static_cast<int>(i)); it != ctx.ownRatingWidth.end() && it->second > half) half = it->second;
         if (prospect) {
             LetterGrade lg;
             lg.grade = fs.letter(est[i]);
@@ -489,8 +492,8 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
                                                   kn.gauss(base + "c" + std::to_string(i)) * fs.confNoise, 0.05, 1.0) * 100.0) / 100.0;
             k.letters[static_cast<int>(i)] = lg;
         } else {
-            const double v = exact ? truth.ratings[i] : est[i];
-            k.bands[static_cast<int>(i)] = {clampi(roundi(v - ratingHalf), 0, 99), clampi(roundi(v + ratingHalf), 0, 99)};
+            const double v = half <= 0 ? truth.ratings[i] : est[i];
+            k.bands[static_cast<int>(i)] = {clampi(roundi(v - half), 0, 99), clampi(roundi(v + half), 0, 99)};
         }
     }
 

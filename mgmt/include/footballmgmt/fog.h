@@ -160,6 +160,7 @@ struct AssessContext {
     int season = 2027;
     int pctCharacter = -1, pctMedical = -1; // #36 tracks (-1 = the football %)
     double ownHalfWidth = -1;           // own player: his current-rating half-width this week (#25 section 2; -1 = not own)
+    std::map<int, double> ownRatingWidth; // own player: ratings a serious injury reopened (wider than ownHalfWidth)
     bool potentialInjury = false;       // an injury that can cost potential is unhealed (+6 on the potential band)
     const Known* known = nullptr;       // the stored notes found (else notes are rolled on the spot from the %s)
 };

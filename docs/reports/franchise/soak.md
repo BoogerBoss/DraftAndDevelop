@@ -67,7 +67,7 @@ Daily legality: 3653 days checked, 0 with a roster or cap violation.
 | joint | Teams holding joint practices (%; real share about 40-60) | 44.38 | 40-60 | ok |
 | joint | Joint-practice scuffles a camp, league-wide | 1.80 | 1-8 | ok |
 | joint | Joint-practice brawls a camp, league-wide | 0.00 | 0-2 | ok |
-| reports | Own-player band at season end: weak reader minus strong (points) | 0.34 | 0.2-5 | ok |
+| reports | Own-player band at season end: weak reader minus strong (points) | 0.27 | 0.2-5 | ok |
 | reports | Shown-grade error: weak reader minus strong | 1.73 | 0.5-6 | ok |
 | reports | Practice-report holders chronically overloaded (150 %+) | 0.00 | 0-0 | ok |
 | reports | Weekly notes flagged notable (%) | 23.48 | 10-50 | ok |

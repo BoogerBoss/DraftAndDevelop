@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "footballmgmt/draft.h"
+#include "footballmgmt/reports.h"
 
 namespace fmgmt {
 
@@ -34,15 +35,15 @@ bool combine_done(const World& w)
 int consensus_rank(const World& w, const std::string& playerId)
 {
     struct Cache {
-        const World* w = nullptr;
+        std::uint64_t w = 0;
         int year = 0, week = -1;
         std::size_t n = 0;
         std::map<std::string, int> rank;
     };
     static thread_local Cache c;
     const int year = w.upcoming_draft_year(), week = w.today / 7;
-    if (c.w != &w || c.year != year || c.week != week || c.n != w.st.players.size()) {
-        c.w = &w;
+    if (c.w != w.serial || c.year != year || c.week != week || c.n != w.st.players.size()) {
+        c.w = w.serial;
         c.year = year;
         c.week = week;
         c.n = w.st.players.size();
@@ -192,6 +193,52 @@ void knowledge_new_league_year(World& w)
             ++it;
         }
     }
+}
+
+std::string knowledge_phase(const World& w)
+{
+    try {
+        const int p1 = w.year.day_of("offseason_phase1"), summer = w.year.day_of("summer"), camp = w.year.day_of("rookies_report");
+        const int first = w.year.weekGames.empty() ? camp + 50 : w.year.weekGames.front(), end = w.year.day_of("season_end");
+        if (w.today >= p1 && w.today < summer) return "programme";
+        if (w.today >= camp && w.today < first) return "camp";
+        if (w.today >= first && w.today <= end) return "season";
+    } catch (const DataError&) {}
+    return "";
+}
+
+void knowledge_week(World& w)
+{
+    const std::string phase = knowledge_phase(w);
+    if (phase.empty()) return;
+    const Json& O = TR(w).at("own");
+    for (auto& p : w.st.players) {
+        if (!on_team(p, p.teamId)) continue;
+        const bool hurt = w.injured(p);
+        double fb = 0, ch = 0;
+        if (phase == "programme") {
+            if (hurt) continue;
+            fb = O.value("offseasonFootball", 1.5);
+            band_narrow(w, p.teamId, p, w.fog.bands.offseasonExposure); // #25: programme weeks at the facility count 0.5
+        } else if (phase == "camp") {
+            const double e = hurt ? 0.0 : 1.0;
+            fb = O.value("campFootball", 8.0) * e;
+            ch = O.value("campCharacter", 6.0) * e;
+        } else {
+            const auto f = w.files.find(p.id);
+            const double e = hurt ? 0.0 : (f != w.files.end() && f->second.lastGameShare > 0 ? 1.0 : 0.6);
+            fb = O.value("seasonFootball", 3.0) * e;
+            ch = O.value("seasonCharacter", 2.0) * e;
+        }
+        if (fb > 0 || ch > 0) knowledge_gain(w, p.teamId, p, {fb, ch, 0});
+    }
+}
+
+void knowledge_meeting(World& w)
+{
+    const double m = TR(w).at("own").value("meeting", 10.0);
+    for (const auto& p : w.st.players)
+        if (on_team(p, p.teamId)) knowledge_gain(w, p.teamId, p, {0, m, 0});
 }
 
 void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct)

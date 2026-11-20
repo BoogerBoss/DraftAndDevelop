@@ -40,6 +40,14 @@ void knowledge_new_league_year(World& w);
 // floors (own players' medical 100).
 void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct);
 
+// The weekly step (the development day): own players' football and character % rise (offseason programme, camp, the
+// season by exposure; #36 section 3) and, in offseason programme weeks, their bands narrow at offseasonExposure (#25).
+void knowledge_week(World& w);
+// The camp-opening meeting and the exit interview: character + own.meeting for every own player (#36 section 3).
+void knowledge_meeting(World& w);
+// Which part of the league year today is: "programme" (offseason programme), "camp", "season" or "" (#36 own gains).
+std::string knowledge_phase(const World& w);
+
 // The consensus board rank of a prospect in the upcoming class (0 = not in it); cached per week.
 int consensus_rank(const World& w, const std::string& playerId);
 

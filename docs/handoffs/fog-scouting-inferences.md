@@ -21,3 +21,10 @@ can answer by number. Every number is a placeholder to tune.
 | F13 | League-year fall | FS2 | Others' players fall 25 / 10 / 25 (+10 football and medical if he changed teams); your old physical no longer covers him (medical back under the 90 cap) | #36 §4 |
 | F14 | Older prospects | FS2 | The potential band starts 1.3 narrower for each year he entered the league past 21, which reproduces #25's "drafted at 24, easy: 14 → 10 → 6 → 4" row | #25 §4 |
 | F15 | The one-season export | FS2 | Without a franchise (league.exe's single-season reports) every team starts from the public floors by consensus rank and own players are read exactly | — |
+| F16 | Exact | FS3 | A rating is exact when its half-width is 0.5 or less (it rounds to the truth) | #25 §2 |
+| F17 | Offseason programme weeks | FS3 | From phase 1 to the summer break (about 10 weeks; #25's scenarios assumed 8), every rostered player who isn't hurt counts as at the facility (0.5); attendance is only recorded at the programme's end, so it isn't read | #25 §2 |
+| F18 | Own players' % | FS3 | Camp +8 football / +6 character a week, the season +3 / +2 × (1 if he played, 0.6 if not), the camp-opening meeting and exit interview +10 character, and +1.5 football a week in the offseason programme (not in #36's table: a small placeholder so a spring signing isn't frozen until camp) | #36 §3 |
+| F19 | The new-team +2 | FS3 | Only veterans: a drafted rookie opens at the rookie width (±10) | #25 §2 |
+| F20 | Serious injury reopen | FS3 | Tiers Serious, Severe and Major reopen the injury type's primary and secondary ratings (#33's lists) to ±3; they narrow at the same weekly rate once he has exposure again. The potential band widens by 6 while he is out with one of those tiers | #25 §2, Q16 |
+| F21 | Weekly shrink | FS3 | practice.json `narrowPerWeek` 0.3 → 0.2 (#25). With an average reader and no film coach (F5) that is 0.19 a full week: an 8-year veteran opening ±3 is exact about week 3 | #25 §2 |
+| F22 | Data snapshot for runs | FS3 | `FMGMT_DATA_OVERRIDE` (env) points the tools at another copy of `data/`, so a long regenerate can run while the data is being edited | tooling |

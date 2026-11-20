@@ -788,6 +788,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
                 camp_opening_meetings(W);  // MG29
+                knowledge_meeting(W);      // FS3 (#36): the camp-opening meeting reads character
                 ai_front_load(W);          // MG24P
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
@@ -826,6 +827,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                         if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
                 update_reputation_tags(W);
                 exit_interviews(W);      // MG29
+                knowledge_meeting(W);    // FS3 (#36): the exit interview
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
@@ -861,7 +863,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
         practice_daily(W);   // #22: camp, day by day
-        if (development_day(W)) { step = "development_week"; development_week(W); } // progression.md section 5: the weekly step
+        if (development_day(W)) { step = "development_week"; development_week(W); knowledge_week(W); } // progression.md section 5; FS3 own reads
         health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         league_discipline_daily(W); // MG29: rulings

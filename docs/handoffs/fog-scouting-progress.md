@@ -12,7 +12,7 @@ milestone on this branch; nothing is pushed or merged.
 | FS0 | Gap check | Done (below) |
 | FS1 | Coaching duties and the per-team coaching record | Done: `duties.h` (every 04 A4 duty, loads, sharing, stretch, AI layout, who calls each side), `coaching_record` in the sim's CoachingContext shape, staff chart on the Practice tab; 10 seasons 0 FAIL, 0 violations |
 | FS2 | Knowledge layer: three track % per team per player; seasonal band data; migration | Done: `knowledge.h` (`World::know`, public floors by player type, gains on top, joins with your physical and the arrival band, league-year falls, `migrate_knowledge`); fog.json `seasonalBands` and `tracks` replace the old % fields; `assess` reads three tracks; potential bands use #25's yearly step and S-curve margin; 10 seasons 0 FAIL, 0 violations |
-| FS3 | Own players' bands (#25) | — |
+| FS3 | Own players' bands (#25) | Done: opening table 10 / 6 / 6 / 4 with floors 3 / 2 / 1 / exact, one step after a season with you, new arrivals from your read + 2, shrink 0.2, offseason programme weeks at 0.5, serious injuries reopen their ratings to ±3, own %s rising through the year, potential never exact (floor 4 for own year-4+); an 8-year veteran with average staff is exact about week 3; 10 seasons 0 FAIL, 0 violations |
 | FS4 | Other teams' players and prospects: scouting margin, public floors, league-year falls | — |
 | FS5 | Three tracks and unlocks (#36 §1–2) | — |
 | FS6 | Sources and gains (#36 §3) | — |

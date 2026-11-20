@@ -10,6 +10,7 @@ _Topic 3 A (MG16). Every simulated day the league is checked: roster sizes for t
 |---|---|---|---|---|---|---|---|---|---|---|
 | activate | 125 | 133 | 115 | 132 | 132 | 114 | 128 | 126 | 109 | 138 |
 | all_league | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| band_reopened | 281 | 278 | 281 | 265 | 290 | 268 | 282 | 289 | 253 | 312 |
 | camp_injury | 31 | 35 | 40 | 33 | 26 | 31 | 34 | 35 | 29 | 46 |
 | camp_injury_knock | 16 | 15 | 20 | 18 | 18 | 12 | 10 | 23 | 18 | 23 |
 | cap_set | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
@@ -136,7 +137,7 @@ _Topic 3 A (MG16). Every simulated day the league is checked: roster sizes for t
 
 | Date | Move | Player | Detail |
 |---|---|---|---|
-| Dec 28 2036 | practice_injury_knock | Jake Knightings | Back strain, no time lost |
+| Dec 28 2036 | band_reopened | Cyrus Millton | 4 rating(s) back to +/-3 after a serious injury |
 | Dec 28 2036 | injury | Cyrus Millton | Groin / adductor strain (Serious), 4 game(s) (team sees 2-5) |
 | Dec 28 2036 | injury | Paxton Peters | Knee bruise (Minor), 1 game(s) (team sees 0-2) |
 | Dec 28 2036 | conduct_fine | Salvador Knightridge | missed_practice: fined $40000 |

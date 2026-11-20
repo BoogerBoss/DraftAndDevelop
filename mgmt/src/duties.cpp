@@ -16,14 +16,14 @@ const Json& D(const World& w) { return w.sd.duties; }
 const Staff* staff_by_id(const World& w, const std::string& id)
 {
     struct Index {
-        const World* w = nullptr;
+        std::uint64_t w = 0;
         const Staff* data = nullptr;
         std::size_t n = 0;
         std::map<std::string, const Staff*> byId;
     };
     static thread_local Index ix;
-    if (ix.w != &w || ix.data != w.st.staff.data() || ix.n != w.st.staff.size()) {
-        ix.w = &w;
+    if (ix.w != w.serial || ix.data != w.st.staff.data() || ix.n != w.st.staff.size()) {
+        ix.w = w.serial;
         ix.data = w.st.staff.data();
         ix.n = w.st.staff.size();
         ix.byId.clear();

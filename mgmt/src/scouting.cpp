@@ -165,6 +165,12 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
         const double pct = W ? known_pct(*W, teamId, *p, TrFootball) : 100.0;
         AssessContext ctx{teamId, &sk, clampi(roundi(pct), 0, 100), true, full, st.seed, st.season};
         ctx.ownHalfWidth = W ? season_band(*W, teamId, *p).second : 0.0;
+        if (W)
+            if (auto f = W->files.find(p->id); f != W->files.end() && f->second.bandTeam == teamId) {
+                ctx.ownRatingWidth = f->second.ratingBand;
+                const auto& tiers = fs.bands.potInjuryTiers;
+                ctx.potentialInjury = W->injured(*p) && std::find(tiers.begin(), tiers.end(), f->second.injuryTier) != tiers.end();
+            }
         tracks(*p, ctx);
         tk.players.push_back(assess(fs, pd, *p, ctx));
     }
