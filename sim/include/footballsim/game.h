@@ -122,6 +122,12 @@ struct Rules {
     int resilience_snaps = 4;
     int coach_dip_calls = 3;
     Scalar coach_scale = 2;
+    // The coaches' minds on game day (Rob 2026-11-20; #27; section 26): consistency - an off game, rolled
+    // as the players' off days (off_day_*) and x coach_scale on his play-calling and game management;
+    // clutch - in big moments both move by (clutch - 10.5) / 9.5 x clutch_shift x coach_scale;
+    // concentration - in a big moment each decision point (a fourth down, a snap, the hurry-up's pace)
+    // is a blunder with this chance (concentration 1, 10, 20).
+    std::array<Scalar, 3> coach_blunder{Scalar(0.04), Scalar(0.01), Scalar(0.002)};
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
@@ -290,6 +296,7 @@ struct TeamStats {
     std::array<int, kFoulCount> fouls{};
     int off_days = 0, lapses = 0; // consistency: players having an off day this game; lapses on its snaps (both sides of the ball)
     int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
+    int coach_off = 0, blunders = 0;  // the head coach's off game (points) and his blunders (section 26)
     Scalar possession_time = 0;
 };
 
@@ -350,6 +357,8 @@ public:
     // Energy and snaps (Rob 2026-11-20): each person's game so far (Person index), and how many snaps
     // each team's offense and defence have played.
     const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
+    // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
+    int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 1]; }
     int unit_snaps(int team, bool offense) const { return unit_snaps_[std::size_t(team)][offense ? 0 : 1]; }
     const Team& game_day(int team) const { return day_[static_cast<std::size_t>(team)]; }
     const Rules& rules() const { return setup_.rules; }
@@ -426,6 +435,12 @@ private:
     int resilience_of(int team, int person) const;
     void resilience_after(const PassReport& rep);
     bool poor_call(int team, bool offense);
+    // The coaches' minds (section 26): the off games (points, [team][0 head coach, 1 coordinator]),
+    // a big moment for this team, his effective rating today, and a blunder roll.
+    std::array<std::array<int, 2>, 2> coach_off_{};
+    bool big_moment(int team) const;
+    int coach_today(int team, bool head, int rating) const;
+    bool blunder(int team, const char* what);
     std::array<std::array<int, 2>, 2> unit_snaps_{}; // [team][0 offense, 1 defence]
     Lineup off_lineup_, def_lineup_;
     int lineup_offense_ = 0;

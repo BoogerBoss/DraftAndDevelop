@@ -3,47 +3,47 @@
 points            21.7   OK  (21-24)
 offensive plays   62.1   OK  (60-66: runs, passes, sacks)
 drives            11.3   OK  (10.5-12)
-rush att          22.9   OFF (25-29)   yds/carry 4.06 OFF (4.2-4.6)
-pass att          36.4   OFF (31-36)   comp 66.9% OK  (62-68)   yds/att 7.15 OK  (6.5-7.5)
-sacks             2.77   OK  (2.2-2.8)
-turnovers         1.19   OK  (1.0-1.5: 0.87 INT, 0.32 lost fumbles)
-first downs       17.3   OFF (18-21)
-3rd down conv    39.7%   OK  (37-41%)
-punts             4.15   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
-field goals     1.48 / 1.75 att, 84.3% OK  (84-88%)
+rush att          22.9   OFF (25-29)   yds/carry 4.09 OFF (4.2-4.6)
+pass att          36.4   OFF (31-36)   comp 66.9% OK  (62-68)   yds/att 7.19 OK  (6.5-7.5)
+sacks             2.75   OK  (2.2-2.8)
+turnovers         1.20   OK  (1.0-1.5: 0.88 INT, 0.32 lost fumbles)
+first downs       17.4   OFF (18-21)
+3rd down conv    39.9%   OK  (37-41%)
+punts             4.10   OFF (3.3-4.0; 2023-25 trend 4.2, 3.8, 3.5)
+field goals     1.47 / 1.75 att, 83.5% OFF (84-88%)
 touchdowns        2.44   OK  (2.3-2.8)
 possession       30.2 min (both teams together should be about 60)
-penalties         3.86   OK  (4.1 of the kinds built; NFL all kinds 6.4)  26.8 yards, 0.41 declined, 0.92 first downs by penalty
-  by type (NFL): false start 1.21 (1.24), offside 0.54 (0.52), offensive holding 1.24 (1.24), defensive holding 0.25 (0.32), illegal contact 0.10 (0.10), pass interference 0.45 (0.55), offensive pass interference 0.07 (0.13)
-overtime  6.8% of games, ties  0.2%
+penalties         3.86   OK  (4.1 of the kinds built; NFL all kinds 6.4)  27.1 yards, 0.43 declined, 0.95 first downs by penalty
+  by type (NFL): false start 1.19 (1.24), offside 0.55 (0.52), offensive holding 1.22 (1.24), defensive holding 0.26 (0.32), illegal contact 0.10 (0.10), pass interference 0.48 (0.55), offensive pass interference 0.08 (0.13)
+overtime  6.0% of games, ties  1.8%
 
 3rd downs by distance (share of 3rd downs / conversion; NFL share ~20/27/30/20%, conversion 63/47/34/16%):
-  3rd & 1-2   share  12.9% OFF   conv  67.9% OFF
-  3rd & 3-6   share  32.3% OFF   conv  50.1% OK 
-  3rd & 7-10  share  30.5% OK    conv  34.6% OK 
-  3rd & 11+   share  24.3% OFF   conv  17.3% OK 
-4th downs: go-for-it 25.8 per team-season OK  (24-26), 4th-and-1 go rate 73% OK  (~71), in opp half 84% OK  (~88)
-2-point tries: 10.0% of TDs OK  (~10), made 59% OFF (~48)
-kickoffs: returned start 27.2 (~29)   punts: net 41.1 OK  (41-42)   onside: 73 tries, 16% recovered (5-9)
+  3rd & 1-2   share  12.6% OFF   conv  68.6% OFF
+  3rd & 3-6   share  32.5% OFF   conv  50.5% OK 
+  3rd & 7-10  share  31.1% OK    conv  34.4% OK 
+  3rd & 11+   share  23.8% OK    conv  17.5% OK 
+4th downs: go-for-it 25.4 per team-season OK  (24-26), 4th-and-1 go rate 70% OK  (~71), in opp half 81% OK  (~88)
+2-point tries: 9.5% of TDs OK  (~10), made 58% OFF (~48)
+kickoffs: returned start 27.2 (~29)   punts: net 41.2 OK  (41-42)   onside: 70 tries, 10% recovered (5-9)
 
-Resilience: 2.77 player dips a team a game, 6.91 play-caller dips, 0.32 situation-blind calls
+Resilience: 2.76 player dips a team a game, 6.99 play-caller dips, 0.68 situation-blind calls
 
 Energy and snaps (share of his unit's snaps / lowest energy / energy at the end / game load):
-  qb                     100.0%  low  97.0  end  99.9  load 0.14
-  receiver 0              89.3%  low  80.2  end  95.5  load 0.40
-  receiver 1              89.5%  low  80.2  end  95.6  load 0.40
+  qb                     100.0%  low  97.1  end  99.9  load 0.14
+  receiver 0              89.4%  low  80.6  end  95.5  load 0.41
+  receiver 1              89.5%  low  80.5  end  95.4  load 0.40
   receiver 4              61.8%  low  89.8  end  99.5  load 0.24
-  bench back              38.2%  low  92.5  end  99.8  load 0.14
-  bench receiver          41.6%  low  88.3  end  99.1  load 0.17
-  line 2                 100.0%  low  91.8  end  99.0  load 0.26
-  rush 0                  79.7%  low  87.4  end  98.0  load 0.34
-  rush 1                  67.7%  low  90.0  end  98.9  load 0.31
-  bench edge              40.3%  low  91.9  end  99.6  load 0.17
-  bench tackle            64.0%  low  90.8  end  99.2  load 0.29
-  defender 0              96.0%  low  77.5  end  95.4  load 0.41
-  defender 2              68.3%  low  89.1  end  99.1  load 0.24
-  defender 4              92.3%  low  87.2  end  98.2  load 0.29
-  defender 5              96.5%  low  85.9  end  97.8  load 0.32
-  backer 0                31.3%  low  93.1  end  99.8  load 0.10
+  bench back              38.2%  low  92.6  end  99.8  load 0.14
+  bench receiver          41.5%  low  88.2  end  99.1  load 0.18
+  line 2                 100.0%  low  92.0  end  98.9  load 0.26
+  rush 0                  79.7%  low  87.5  end  97.8  load 0.34
+  rush 1                  67.7%  low  90.0  end  98.8  load 0.31
+  bench edge              40.3%  low  91.9  end  99.7  load 0.17
+  bench tackle            64.0%  low  90.9  end  99.1  load 0.29
+  defender 0              95.9%  low  77.7  end  95.2  load 0.42
+  defender 2              68.3%  low  89.1  end  99.0  load 0.24
+  defender 4              92.4%  low  87.3  end  98.1  load 0.29
+  defender 5              96.5%  low  86.1  end  97.7  load 0.32
+  backer 0                31.4%  low  93.0  end  99.8  load 0.10
   bench defensive back    15.2%  low  92.3  end  99.7  load 0.06
-  bench linebacker         7.7%  low  95.8  end 100.0  load 0.02
+  bench linebacker         7.7%  low  95.9  end 100.0  load 0.02

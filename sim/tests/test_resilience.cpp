@@ -95,7 +95,78 @@ TEST_CASE("an interception dips the QB and the play-caller; a poor play-caller m
         return double(calls) / plays;
     };
     const double avg = poor(50), bad = poor(10);
-    MESSAGE("poor calls per snap: play-calling 50 " << avg << " (resilience dips only), 10 " << bad);
-    CHECK(avg < 0.01);
+    MESSAGE("poor calls per snap: play-calling 50 " << avg << ", 10 " << bad);
+    CHECK(avg < 0.03); // resilience dips, off games and big moments only
     CHECK(bad > 0.08); // 0.25 x 0.9^1.5 - 0.088, offence and defence each
+}
+
+TEST_CASE("the coaches' minds: off games follow consistency; blunders come in big moments, more with poor concentration")
+{
+    auto off_share = [](int consistency) {
+        int off = 0, n = 0;
+        for (int g = 0; g < 300; ++g) {
+            GameSetup gs;
+            gs.seed = 8400 + std::uint64_t(g);
+            for (Team& t : gs.teams) {
+                t.hc.consistency = consistency;
+                t.dc.consistency = consistency;
+            }
+            Game game(gs);
+            for (int t = 0; t < 2; ++t)
+                for (bool head : {true, false}) {
+                    ++n;
+                    if (game.coach_off(t, head) > 0) ++off;
+                    CHECK(game.coach_off(t, head) >= 0);
+                }
+        }
+        return double(off) / n;
+    };
+    const double low = off_share(1), high = off_share(20);
+    MESSAGE("coaches' off games: consistency 1 " << low << ", 20 " << high);
+    CHECK(low > 0.28);
+    CHECK(high < 0.09);
+
+    auto blunders = [](int concentration) {
+        int b = 0;
+        for (int g = 0; g < 40; ++g) {
+            GameSetup gs;
+            gs.seed = 8600 + std::uint64_t(g);
+            for (Team& t : gs.teams) t.hc.concentration = concentration;
+            Game game(gs);
+            game.play_all();
+            for (const TeamStats& st : game.stats()) b += st.blunders;
+        }
+        return b;
+    };
+    const int sloppy = blunders(1), sharp = blunders(20);
+    MESSAGE("blunders in 40 games: concentration 1 " << sloppy << ", 20 " << sharp);
+    CHECK(sloppy > sharp);
+    CHECK(sloppy > 0);
+}
+
+TEST_CASE("a clutch coach calls better in big moments, a shaky one worse (only below an average caller's)")
+{
+    auto poor_late = [](int clutch) {
+        int calls = 0;
+        for (int g = 0; g < 30; ++g) {
+            GameSetup gs;
+            gs.seed = 8800 + std::uint64_t(g);
+            gs.playoff = true; // every snap a big moment
+            for (Team& t : gs.teams) {
+                t.hc.play_calling = 45;
+                t.dc.play_calling = 45;
+                t.hc.clutch = clutch;
+                t.dc.clutch = clutch;
+                t.hc.consistency = 20; // no off games
+                t.dc.consistency = 20;
+            }
+            Game game(gs);
+            game.play_all();
+            for (const TeamStats& st : game.stats()) calls += st.poor_calls;
+        }
+        return calls;
+    };
+    const int shaky = poor_late(1), clutch = poor_late(20);
+    MESSAGE("situation-blind calls in 30 playoff games at play-calling 45: clutch 1 " << shaky << ", 20 " << clutch);
+    CHECK(shaky > 3 * std::max(1, clutch));
 }

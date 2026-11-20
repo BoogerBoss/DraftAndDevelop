@@ -154,6 +154,20 @@ void Game::roll_form()
         for (int i = 0; i < 4; ++i)
             if (const int d = roll(t, "rush " + std::to_string(i), tm.rush[std::size_t(i)].consistency)) take(tm.rush[std::size_t(i)], d);
     }
+    // The coaches (Rob 2026-11-20; section 26): an off game from consistency, on the same table, x
+    // coach_scale on their dials - after the players, so their rolls don't move.
+    for (int t = 0; t < 2; ++t) {
+        const Team& tm = setup_.teams[std::size_t(t)];
+        for (int h = 0; h < 2; ++h) {
+            const int cons = h == 0 ? tm.hc.consistency : tm.dc.consistency;
+            if (form.next_unit() >= by_trait(cons, r.off_day_chance)) continue;
+            const int a = static_cast<int>(std::lround(by_trait(cons, lo)));
+            const int b = static_cast<int>(std::lround(by_trait(cons, hi)));
+            const int d = a + static_cast<int>(form.next_below(static_cast<std::uint32_t>(std::max(1, b - a + 1))));
+            coach_off_[std::size_t(t)][std::size_t(h)] = static_cast<int>(std::lround(Scalar(d) * r.coach_scale));
+            if (h == 0) stats_[std::size_t(t)].coach_off = coach_off_[std::size_t(t)][std::size_t(h)];
+        }
+    }
 }
 
 // This snap (rulebook section 23). Clutch in a big moment - the 4th quarter's last 5 minutes within
@@ -440,7 +454,7 @@ void Game::resilience_after(const PassReport& rep)
 bool Game::poor_call(int t, bool offense)
 {
     const int side = offense ? 0 : 1;
-    int pc = offense ? setup_.teams[std::size_t(t)].hc.play_calling : setup_.teams[std::size_t(t)].dc.play_calling;
+    int pc = coach_today(t, offense, offense ? setup_.teams[std::size_t(t)].hc.play_calling : setup_.teams[std::size_t(t)].dc.play_calling);
     int& calls = coach_dip_calls_[std::size_t(t)][std::size_t(side)];
     if (calls > 0) {
         pc -= coach_dip_pts_[std::size_t(t)][std::size_t(side)];
@@ -450,6 +464,38 @@ bool Game::poor_call(int t, bool offense)
     const Scalar p = Scalar(0.25) * std::pow(1 - e, Scalar(1.5)) - Scalar(0.25) * std::pow(Scalar(0.5), Scalar(1.5));
     if (p <= 0 || coach_rng_.next_unit() >= p) return false;
     ++stats_[std::size_t(t)].poor_calls;
+    return true;
+}
+
+// A big moment (the players' clutch test, section 23): a playoff game, overtime, or the 4th
+// quarter's last 5 minutes within 8 points.
+bool Game::big_moment(int team) const
+{
+    const int lead = state_.score[std::size_t(team)] - state_.score[std::size_t(1 - team)];
+    return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
+}
+
+// A coach's rating today: less his off game; in a big moment, his clutch both ways.
+int Game::coach_today(int team, bool head, int rating) const
+{
+    const Rules& r = setup_.rules;
+    const Team& tm = setup_.teams[std::size_t(team)];
+    int v = rating - coach_off_[std::size_t(team)][head ? 0 : 1];
+    if (big_moment(team)) {
+        const int clutch = head ? tm.hc.clutch : tm.dc.clutch;
+        v += static_cast<int>(std::lround(r.clutch_shift * r.coach_scale * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5)));
+    }
+    return v;
+}
+
+// A blunder at a key moment (concentration, section 26): only in a big moment; its own stream.
+bool Game::blunder(int team, const char* what)
+{
+    if (!big_moment(team)) return false;
+    const Scalar p = by_trait(setup_.teams[std::size_t(team)].hc.concentration, setup_.rules.coach_blunder);
+    if (coach_rng_.next_unit() >= p) return false;
+    ++stats_[std::size_t(team)].blunders;
+    note(setup_.teams[std::size_t(team)].name + " " + what);
     return true;
 }
 
@@ -651,7 +697,7 @@ bool Game::coach_errs(int team)
 {
     // The league tables already include an average coach's mistakes, so only the gap below an
     // average rating (50) adds errors: about 9% at 0, none at 50 and above.
-    const Scalar gm = clamp(Scalar(setup_.teams[std::size_t(team)].hc.game_management) / 100, 0, 1);
+    const Scalar gm = clamp(Scalar(coach_today(team, true, setup_.teams[std::size_t(team)].hc.game_management)) / 100, 0, 1);
     const Scalar p_err = Scalar(0.25) * std::pow(1 - gm, Scalar(1.5)) - Scalar(0.25) * std::pow(Scalar(0.5), Scalar(1.5));
     return p_err > 0 && u01() < p_err;
 }
@@ -700,6 +746,8 @@ bool Game::fourth_down_kick()
     if (state_.quarter == 4 && state_.clock < 120 && lead < 0 && fg_dist > 55) p_go = 1;
     bool go = u01() < p_go;
     if (go && p_go < 1 && coach_errs(o)) go = false;                                    // plays it safe when he shouldn't
+    // A blunder (section 26): the call the chart says not to make.
+    if (p_go > 0 && p_go < 1 && blunder(o, p_go < Scalar(0.5) ? "goes for it (a blunder)" : "kicks it away (a blunder)")) go = p_go < Scalar(0.5);
     if (go) {
         ++st.fourth_go;
         if (togo <= 1) {
@@ -826,6 +874,12 @@ PassSetup Game::setup_for_next()
             continue;
         }
         if (presnap_foul()) continue;
+        // A blunder (section 26): a timeout burned for nothing (confusion at the line).
+        if (state_.timeouts[std::size_t(state_.offense)] > 0 && blunder(state_.offense, "timeout (wasted)")) {
+            --state_.timeouts[std::size_t(state_.offense)];
+            state_.clock_running = false;
+            energy_rest(r.energy.timeout_recovery);
+        }
         break;
     }
 
@@ -1438,6 +1492,8 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     }
     Scalar runoff = r.huddle_runoff;
     if ((late4 && lead <= 0) || late2) runoff = r.hurry_runoff;
+    // A blunder (section 26): behind late and slow to the line - the clock runs as in a huddle.
+    if (runoff == r.hurry_runoff && blunder(o, "slow to the line (a clock blunder)")) runoff = r.huddle_runoff;
     if (late4 && lead > 0) runoff = r.milk_runoff;
     // The clock can't run through the two-minute warning.
     if (warning_quarter && !state_.warned && state_.clock - runoff < r.two_minute_warning) {

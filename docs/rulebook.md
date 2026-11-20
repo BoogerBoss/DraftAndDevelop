@@ -2174,3 +2174,24 @@ concentration, clutch for players and coaches). Every number a placeholder.
   fumble; his defence gave up a touchdown or a play of 20+ yards - his play-calling drops by twice the
   players' table (12 points at resilience 1, 6 at 10, 0 at 20) for his next 3 calls. In 400 games
   about 7 play-caller dips and 0.3 situation-blind calls a team a game at the defaults.
+- **The coaches' minds on game day** (Rob 2026-11-20; #27: the players' hidden traits, shared by the
+  head coach and the coordinator, 1..20):
+  - **Consistency - an off game:** rolled at kickoff on the players' off-day table (section 23: 20% at
+    10, 35% at 1, 5% at 20; 1-6 points), x2 on his play-calling and (the head coach) game management
+    for the game. One-sided.
+  - **Clutch - big moments** (the players' test: a playoff game, overtime, the 4th quarter's last 5
+    minutes within 8): both move by (clutch - 10.5) / 9.5 x 5 x 2 points - up to 10 either way. Like
+    every play-calling and game-management effect, only a rating below 50 makes mistakes, so a lift
+    shows only on a below-average coach. (T: playoff games at play-calling 45: 322 situation-blind
+    calls in 30 games at clutch 1, 5 at 20.)
+  - **Concentration - a blunder at a key moment:** in a big moment each decision point is a blunder
+    with chance 4% at concentration 1, 1% at 10, 0.2% at 20 (straight lines between): a fourth-down
+    call against the chart (the less likely of go or kick), a timeout wasted before a snap (it stops
+    the clock and gives everyone a timeout's rest), or slow to the line in the hurry-up (the clock runs
+    as in a huddle). Each is a line in the play-by-play. (T: 40 games, concentration 1: 12 blunders, 20:
+    none.)
+  - The off game and clutch move his play-calling (calls that ignore the situation) and the head
+    coach's game management (the 2-point chart and fourth-down errors, section 19).
+  - 400 games at the defaults: 0.7 situation-blind calls a team a game; points 21.7, sacks 2.75.
+  - Not built: coaches' off games shown anywhere but the API (`Game::coach_off`); an offensive
+    coordinator separate from the head coach; challenges.
