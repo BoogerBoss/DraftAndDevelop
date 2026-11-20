@@ -149,6 +149,11 @@ and roughly ties him for a win-now team. All numbers are placeholders to tune.
 - The projection is a band, widening each future year (seasonal bands, 04 #11; potential always a band).
 - Each r_y is read at a **quantile** of the band set by the **aggressive ↔ cautious** scale: cautious (1) 30th
   percentile · balanced (10) 40th · aggressive (20) 50th (placeholders).
+- **This quantile is the AI's only discount for not knowing a player** (Rob 2026-11-20): it replaces the fog build's
+  flat `uncertaintyPenalty` (0.8 × uncertainty), which stopped the winner's curse (claims 847 → ~230 a season). Tune
+  the quantile range so claims stay near ~230 and trades near ~90; **soak check:** claims, trades and the share of
+  claimed or traded-for players who turn out worse than the claiming team's read, split by the cautious ↔ aggressive
+  scale (aggressive GMs take visibly more fliers). Fog's start guess: 25th–40th percentile.
 - A proven 80 (band ±3) loses little; a prospect at 60 with a 72–92 potential band loses a lot. This is how busts come
   from misjudgement (progression.md principle 8): the AI's band can be wrong, and it pays for its own scouts' mistakes.
 - **Why a quantile and not the average:** v(r) is convex, so averaging over a wide band would make uncertainty *raise*

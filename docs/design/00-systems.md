@@ -278,7 +278,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   - **Burnout:** above ~150 % load: worse mood, more game-management mistakes, more likely to retire or leave.
   - Duties move, jobs stay: the coordinator job must be filled even if the head coach takes its duties.
 - **Roles (02 2c):** GM, assistant GM, director of player personnel (all scouts report to him; writes the pro report),
-  3 college + 3 pro scouts (to tune); head coach, OC, DC, ST coordinator, position coaches, QC coaches; team doctor,
+  up to 6 college + 2 pro scouts, the number set by the scouting budget (Rob 2026-11-20; to tune); head coach, OC, DC, ST coordinator, position coaches, QC coaches; team doctor,
   head athletic trainer, physios, S&C coach; director of team operations; business staff (§15).
 - **Market (02 #23, 2c; 09 Seg 4):** a living coaching carousel (Black Monday, two-phase interviews, interview panel,
   AI competing day by day). Promotions can't be blocked; in-season interview requests denied.
@@ -326,7 +326,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   / +30), combine medicals (+50 shared), games, TV, your physical, your building. **Access** slows scout weeks for
   small schools, internationals, short careers and injured seasons; direct access never slowed. **Scouting jobs**
   page: players, lists, team rosters (team knowledge), filter **searches** (prospects or pros per scout), regions,
-  draft parts, hidden gems; presented scouts or Auto-assign, queues, staff-recommended searches. Draft-day coverage
+  draft parts, hidden gems; presented scouts or Auto-assign, queues, staff-recommended searches; a **standing
+  scouting plan** the director runs (tiers mixed 2 : 2 : 1), which you can edit (Rob 2026-11-20). Draft-day coverage
   target ~50 deep / 120 fundamental / 140 light / 75 floor of ~384.
 - **Display (09 6g):** the value plain, with a **4-block confidence meter** (? then 1–4); the range and "what would
   raise it" in the Why? panel. Tables show the same plain value and meter (Rob 2026-11-18).
@@ -445,7 +446,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   you get read. The Innovator trait slows it.
 - **Involvement (07 7.1–7.3):** per game: Play · Coach · Call and result · Sim; jump in or out at any snap; simming is
   never a penalty (plays like an average player). Whoever holds the **play-calling** duty (§7) calls plays in simmed
-  games.
+  games. Play-calling is one duty per side, assignable to **any coach on staff**: you pick for your team; an AI head
+  coach gives each side to his best caller and takes a side himself only when he is at least 3 better (1–20; tune)
+  (Rob 2026-11-20).
 - **Game-day decisions (07 V1; 09 Seg 3):** game-day roster (53 + up to 2 practice-squad call-ups; 48 active, 47
   unless 8 OL, + emergency third QB); coin toss, timeouts, challenges, 4th downs, 2-point tries — yours or the head
   coach's (game management rating, Aggressive / Conservative). Halftime adjustments. Monday recap after.
@@ -678,7 +681,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     categories; **letters for everyone not on your team** (players, prospects, other clubs' staff), replacing the
     Poor → Elite words everywhere (scout grades, the summary beside your staff's numbers, game-grade bands); your own
     staff exact, only their potential banded; ladders: knowledge (Unfamiliar → Expert), attitude (Very low → Very
-    high, with arrow), amount (None · Low · Some · Strong · Very strong), likelihood (Very unlikely → Very likely),
+    high, with arrow), amount (None · Low · Some · Strong · Very strong), likelihood (Very unlikely → Very likely; shown first on the player page, contract screen and draft board, Rob
+    2026-11-20),
     two-ended (Very A → Very B, Balanced in the middle), risk (… Moderate …), states with their own words; one "Fans"
     value (#15); "Atmosphere" = the locker room, the stadium's crowd = "Home-field advantage"; owner goals in words;
     media approval is the one media reading; one data file `ladders.json`. The Cutthroat rename waits on #40.
