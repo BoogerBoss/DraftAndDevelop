@@ -83,6 +83,7 @@ TEST_CASE("an interception dips the QB and the play-caller; a poor play-caller m
             x.seed = 8300 + std::uint64_t(g);
             for (Team& t : x.teams) {
                 t.hc.play_calling = pc;
+                t.oc.play_calling = pc;
                 t.dc.play_calling = pc;
             }
             Game game2(x);
@@ -154,10 +155,13 @@ TEST_CASE("a clutch coach calls better in big moments, a shaky one worse (only b
             gs.playoff = true; // every snap a big moment
             for (Team& t : gs.teams) {
                 t.hc.play_calling = 45;
+                t.oc.play_calling = 45;
                 t.dc.play_calling = 45;
                 t.hc.clutch = clutch;
+                t.oc.clutch = clutch;
                 t.dc.clutch = clutch;
                 t.hc.consistency = 20; // no off games
+                t.oc.consistency = 20;
                 t.dc.consistency = 20;
             }
             Game game(gs);

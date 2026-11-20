@@ -484,6 +484,10 @@ struct PassSetup {
     // press_bail - Cover 3's corners show press and bail to their thirds at the snap.
     MugLook mug = MugLook::None;
     Exotic exotic = Exotic::None;  // a rusher in coverage (passes only: on a run the call is off)
+    // Coaching (Game; section 28): the offence's game plan edge on the QB's chance to spot a disguise,
+    // and the defence's disguise quality (0..1, 0.5 average) from its plan.
+    Scalar plan_presnap = 0;
+    Scalar disguise_quality = Scalar(0.5);
     bool press_bail = false;
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine

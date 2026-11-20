@@ -415,8 +415,10 @@ void PassPlay::presnap_read()
     shell_read_ = shell_shown_;
     report_.disguised = disguised_ && shell_shown_ != shell_played_;
     if (disguised_ && shell_shown_ != shell_played_) {
-        // 12 2.3: p = 0.05 + 0.40 x pre-snap x (1.3 - 0.6 x disguise quality 0.5).
-        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * r * Scalar(1.0), Scalar(0.02), Scalar(0.5));
+        // 12 2.3: p = 0.05 + 0.40 x pre-snap x (1.3 - 0.6 x disguise quality) - the quality from the
+        // defence's game plan, plus the offence's plan edge (section 28).
+        const Scalar dq = clamp(setup_.disguise_quality, 0, 1);
+        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * r * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.02), Scalar(0.6));
         if (rng01() < p_detect) {
             shell_read_ = shell_played_;
         } else {

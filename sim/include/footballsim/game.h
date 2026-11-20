@@ -128,6 +128,19 @@ struct Rules {
     // concentration - in a big moment each decision point (a fourth down, a snap, the hurry-up's pace)
     // is a blunder with this chance (concentration 1, 10, 20).
     std::array<Scalar, 3> coach_blunder{Scalar(0.04), Scalar(0.01), Scalar(0.002)};
+    // Coaching on game day (Rob 2026-11-20; docs/handoffs/sim-integration-notes.md 3.7; section 28).
+    // All placeholders until tuned. A play-caller above 50 makes a good call (the opponent's weakness,
+    // the situation's best calls) with chance good_call x (rating - 50) / 50 per call. The game plan
+    // (0..100, 50 average; edge = (plan - 50) / 50): busts (lapses) x (1 - plan_lapse x edge) for that
+    // side, the QB's chance to spot a disguise + plan_presnap x edge, the defence's disguise quality
+    // 0.5 + 0.5 x edge. Nobody on the situational duty: the plan holder covers it at situational_cover
+    // of his rating. Influence: the side's penalties x (1 - influence_fouls x edge), edge from
+    // 0.6 x the head coach + 0.4 x the position coach.
+    Scalar good_call = Scalar(0.30);
+    Scalar plan_lapse = Scalar(0.30);
+    Scalar plan_presnap = Scalar(0.10);
+    Scalar situational_cover = Scalar(0.75);
+    Scalar influence_fouls = Scalar(0.10);
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
@@ -143,6 +156,34 @@ struct Coordinator {
     int bracket = 50;    // how readily he doubles the offense's best receiver in man
     int odd_front = 50;  // the odd front (a 3-4 look): 15% of early-down snaps at 50, 0-30% (Rob 2026-11-20)
     int slant = 50;      // how often the line slants: x (slant / 50)
+};
+
+// The offensive coordinator (Rob 2026-11-20; staff roles, docs/handoffs/sim-integration-notes.md
+// 3.7): he calls the offence unless the head coach does (CoachingContext::hc_calls_offence).
+struct OffCoordinator {
+    int play_calling = 50; // how sound his calls are: below 50 now and then one that ignores the situation, above 50 good calls
+    int consistency = 10, concentration = 10, clutch = 10, resilience = 10; // mind traits (#27), as the coordinator's
+};
+
+// Coaching on game day (Rob 2026-11-20; docs/handoffs/sim-integration-notes.md 3.7; rulebook section
+// 28): what management's staff hands the sim at kickoff, filled outside sim/ (staff ratings 1..20 x 5:
+// 0..100, 50 = average). Coaches never change a player's ratings - they shape the calls, the plan and
+// the decisions. The duty ratings here are already effective ones (management averages a shared duty
+// and stretches an overloaded coach); the play-callers' play calling and the head coach's game
+// management come from hc / oc / dc and are stretched here by their coach's effectiveness.
+struct CoachingContext {
+    bool hc_calls_offence = false, hc_calls_defence = false; // the head coach takes a side's play calling
+    // Workload (capacity / load, at most 1): a rating x (0.6 + 0.4 x effectiveness).
+    Scalar effect_hc = 1, effect_oc = 1, effect_dc = 1;
+    // The play-callers' scheme knowledge (1..20): their calling x (0.7 + 0.3 x P / 17) (x1.0 at 17).
+    int scheme_off = 17, scheme_def = 17;
+    // Game plan and install: the plan holder's (Offence or Defence + Game preparation) / 2.
+    int plan_off = 50, plan_def = 50;
+    // The situational plan (3rd down, short yardage, the red zone): the duty holder's Offence /
+    // Defence; -1 nobody - the plan holder covers it at Rules::situational_cover.
+    int situational_off = 50, situational_def = 50;
+    // Influence (discipline): the head coach, the offensive and defensive position coaches.
+    int influence_hc = 50, influence_off = 50, influence_def = 50;
 };
 
 // The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
@@ -230,7 +271,9 @@ std::string person_name(int person);
 struct Team {
     std::string name = "Team";
     HeadCoach hc;
+    OffCoordinator oc;
     Coordinator dc;
+    CoachingContext coaching; // game-day staff effects (section 28)
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
     LinemanRatings te_block = LinemanRatings::overall(72, 115); // the tight ends as blockers (11 / 12 personnel: receiver 1 or 2)
@@ -301,6 +344,7 @@ struct TeamStats {
     int off_days = 0, lapses = 0; // consistency: players having an off day this game; lapses on its snaps (both sides of the ball)
     int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
     int coach_off = 0, blunders = 0;  // the head coach's off game (points) and his blunders (section 26)
+    int good_calls = 0;               // play calls that went at the opponent's weakness or the situation's best (section 28)
     Scalar possession_time = 0;
 };
 
@@ -362,7 +406,12 @@ public:
     // each team's offense and defence have played.
     const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
-    int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 1]; }
+    int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
+    // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
+    int coach_off_seat(int team, int seat) const { return coach_off_[std::size_t(team)][std::size_t(seat)]; }
+    // Who calls this side's plays (a seat), and the game plan's rating for this side now (section 28).
+    int caller_seat(int team, bool offense) const;
+    int plan_rating(int team, bool offense) const;
     int unit_snaps(int team, bool offense) const { return unit_snaps_[std::size_t(team)][offense ? 0 : 1]; }
     const Team& game_day(int team) const { return day_[static_cast<std::size_t>(team)]; }
     const Rules& rules() const { return setup_.rules; }
@@ -440,11 +489,14 @@ private:
     int resilience_of(int team, int person) const;
     void resilience_after(const PassReport& rep);
     bool poor_call(int team, bool offense);
-    // The coaches' minds (section 26): the off games (points, [team][0 head coach, 1 coordinator]),
-    // a big moment for this team, his effective rating today, and a blunder roll.
-    std::array<std::array<int, 2>, 2> coach_off_{};
+    // The coaches' minds (section 26): the off games (points, [team][seat: 0 head coach, 1 offensive
+    // coordinator, 2 defensive coordinator]), a big moment for this team, his effective rating today
+    // (workload, off game, clutch), and a blunder roll.
+    std::array<std::array<int, 3>, 2> coach_off_{};
     bool big_moment(int team) const;
-    int coach_today(int team, bool head, int rating) const;
+    int coach_today(int team, int seat, int rating) const;
+    bool good_call(int team, bool offense);
+    bool situational() const; // 3rd / 4th down, short yardage or the red zone (section 28)
     bool blunder(int team, const char* what);
     std::array<std::array<int, 2>, 2> unit_snaps_{}; // [team][0 offense, 1 defence]
     Lineup off_lineup_, def_lineup_;

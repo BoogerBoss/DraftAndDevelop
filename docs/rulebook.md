@@ -22,7 +22,9 @@ Contents: 1 Personnel and numbering · 2 Seeing and reacting · 3 Coverage calls
 5 Match reads · 6 Deep players · 7 Man technique · 8 Rubs · 9 Brackets · 10 Pressure and
 protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes and concepts ·
 14 Offense: the quarterback · 15 The catch · 16 Line play · 17 Runs · 18 Tackling ·
-19 Game management · 20 Not built yet.
+19 Game management · 20 Not built yet · 21 Penalties · 22 Personnel · 23 Consistency ·
+24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
+28 Coaching on game day.
 
 ---
 
@@ -2259,7 +2261,8 @@ concentration, clutch for players and coaches). Every number a placeholder.
   players' table (12 points at resilience 1, 6 at 10, 0 at 20) for his next 3 calls. In 400 games
   about 7 play-caller dips and 0.3 situation-blind calls a team a game at the defaults.
 - **The coaches' minds on game day** (Rob 2026-11-20; #27: the players' hidden traits, shared by the
-  head coach and the coordinator, 1..20):
+  head coach and the offensive and defensive coordinators, 1..20; the play-caller's own for his calls -
+  section 28 says who calls):
   - **Consistency - an off game:** rolled at kickoff on the players' off-day table (section 23: 20% at
     10, 35% at 1, 5% at 20; 1-6 points), x2 on his play-calling and (the head coach) game management
     for the game. One-sided.
@@ -2277,8 +2280,8 @@ concentration, clutch for players and coaches). Every number a placeholder.
   - The off game and clutch move his play-calling (calls that ignore the situation) and the head
     coach's game management (the 2-point chart and fourth-down errors, section 19).
   - 400 games at the defaults: 0.7 situation-blind calls a team a game; points 21.7, sacks 2.75.
-  - Not built: coaches' off games shown anywhere but the API (`Game::coach_off`); an offensive
-    coordinator separate from the head coach; challenges.
+  - Not built: coaches' off games shown anywhere but the API (`Game::coach_off`, `coach_off_seat`);
+    challenges.
 
 ## 27. Snaps per role
 
@@ -2300,3 +2303,52 @@ to estimate them from the depth chart.
   third-down, 2% goal line; the left end 78% end, 12% wide-9 edge, 7% stand-up OLB; the free safety
   63% single-high, 33% two-high. Not built: dime, big nickel, flex tight end, the gadget and Mike /
   Sam / Will in the nickel package (the nickel's linebacker is always the Mike).
+
+## 28. Coaching on game day
+
+Rob 2026-11-20; R: docs/handoffs/sim-integration-notes.md 3.7 (management's game-day staff spec).
+`CoachingContext` on each team (game.h), filled by management at kickoff (staff ratings 1..20 x 5:
+0..100, 50 average); the sim never reads management's headers. Every number here is a placeholder
+until tuned. Coaches never change a player's ratings: they shape the calls, the plan and the decisions.
+- **Who calls the plays:** the offensive coordinator (`Team::oc`) calls the offence and the defensive
+  coordinator (`Team::dc`) the defence, unless the head coach takes a side (`hc_calls_offence`,
+  `hc_calls_defence`). The caller's play calling and mind traits (section 26) are the ones that count:
+  his off game, his clutch, his resilience after a costly call. The head coach always has game
+  management (fourth downs, the 2-point chart, timeouts, the hurry-up's pace; section 19) and the
+  blunders.
+- **The play-caller's rating today:** play calling x his scheme knowledge's factor (0.7 + 0.3 x P / 17,
+  P 1..20: x1.0 at 17, x1.05 at 20, x0.72 at 1), x his workload (0.6 + 0.4 x effectiveness, where
+  effectiveness is capacity / load, at most 1), less his off game, plus or minus his clutch in a big
+  moment. The head coach's game management takes the same workload stretch.
+- **Poor calls** (section 26): below 50, a call that ignores the situation, as before.
+- **Good calls:** above 50, a call goes at the opponent's weakness or the situation's best with chance
+  0.30 x (rating - 50) / 50 per call (27% at 95), on the coaches' own random stream.
+  - Offence: at the defence's lean - its coordinator's man dial 55+ (man beaters: slant-flat, mesh,
+    Y-option) or 45 and below (zone beaters: smash, dagger, curl-flat, stick-nod) - from the concepts
+    that fit the down; a neutral defence, no change. (T: against a man dial of 90, man beaters went
+    from 32% of pass calls at caller 50 to 50% at 100.)
+  - Defence: the situation's favourites more so - every coverage weight to the power 1.5 before the draw.
+- **The game plan and install:** the plan holder's (Offence or Defence + Game preparation) / 2 per side;
+  edge = (plan - 50) / 50.
+  - Busts: each player's lapse chance (section 23) x (1 - 0.3 x edge) for his side (T: 0.069 lapses a
+    snap at plan 100, 0.124 at 0).
+  - Pre-snap reads: the QB's chance to spot a disguised shell (section 14) is 0.05 + 0.40 x decisions x
+    (1.3 - 0.6 x the defence's disguise quality) + 0.10 x the offence's edge, where the disguise quality
+    is 0.5 + 0.5 x the defence's edge. (T, Cover 3 shown two-high: fooled 64% on average plans, 73%
+    against a plan of 100, 56% for an offence with a plan of 100.)
+- **The situational plan:** on 3rd and 4th down and in the red zone (the 20 and in), the plan's rating
+  is the situational duty holder's Offence / Defence; with nobody on that duty (-1) the plan holder
+  covers it at 75% of his rating.
+- **Influence:** each side's penalties (false starts and offside; pass and run holding, OPI; coverage
+  holding and DPI) x (1 - 0.10 x edge), the edge from 0.6 x the head coach's influence + 0.4 x that
+  side's position coach's. (T: 3.4 penalties a team a game with every influence at 100, 4.0 at 0; at
+  0.15 it was 3.1 and 4.3 - more than "slightly".) Loafing and freelancing aren't modelled yet, so influence touches only penalties.
+- **Shared duties** (management): up to three coaches on a duty; the sim gets their average.
+- **Measured** (T; 400 games, the home team's whole staff - play calling, game management, plans,
+  situational, influence - at one value, the away team's at 50): staff 100: home wins 55.8%, margin
+  +1.4 points a game; staff 0: 47.5%, -0.8; both at 50: 47.5%, -0.6 (the noise is about 2.5%). A poor
+  staff costs less than a great one gains: a situation-blind call costs little in the sim. Defaults
+  unchanged: 21.3 points, 2.72 sacks. Tuner: `--staff N`.
+- **Not built:** special teams coordinator effects; recommend_play's playbook weighting (the sim's call
+  sheet stands in); a defence reading an offence's tendencies (predictability, self-scouting); challenges;
+  onside-kick calls; loafing and freelancing.

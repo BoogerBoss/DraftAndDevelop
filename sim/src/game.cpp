@@ -159,8 +159,8 @@ void Game::roll_form()
     // coach_scale on their dials - after the players, so their rolls don't move.
     for (int t = 0; t < 2; ++t) {
         const Team& tm = setup_.teams[std::size_t(t)];
-        for (int h = 0; h < 2; ++h) {
-            const int cons = h == 0 ? tm.hc.consistency : tm.dc.consistency;
+        for (int h = 0; h < 3; ++h) {
+            const int cons = h == 0 ? tm.hc.consistency : h == 1 ? tm.oc.consistency : tm.dc.consistency;
             if (form.next_unit() >= by_trait(cons, r.off_day_chance)) continue;
             const int a = static_cast<int>(std::lround(by_trait(cons, lo)));
             const int b = static_cast<int>(std::lround(by_trait(cons, hi)));
@@ -185,9 +185,14 @@ void Game::snap_conditions(PassSetup& s, int offense)
     // The drop (negative: a lift) for his clutch.
     auto comp = [&](int clutch) { return -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))); };
     int n = 0;
+    // The game plan (section 28): busts (lapses) x (1 - plan_lapse x edge) for each side.
+    const int d = 1 - offense;
+    const Scalar edge_o = clamp((Scalar(plan_rating(offense, true)) - 50) / 50, -1, 1);
+    const Scalar edge_d = clamp((Scalar(plan_rating(d, false)) - 50) / 50, -1, 1);
+    Scalar plan_k = 1 - r.plan_lapse * edge_o;
     auto each = [&](auto& rr, int hands) {
         if (s.big_moment) take(rr, comp(rr.clutch));
-        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate)) {
+        if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate) * plan_k) {
             lapse(rr, r.lapse_read_drop, hands);
             ++n;
         }
@@ -197,9 +202,28 @@ void Game::snap_conditions(PassSetup& s, int offense)
     for (auto& x : s.line) each(x, 0);
     each(s.te_block, 0);
     each(s.fb_block, 0);
+    plan_k = 1 - r.plan_lapse * edge_d;
     for (auto& x : s.defenders) each(x, 0);
     for (auto& x : s.backers) each(x, 0);
     for (auto& x : s.rush) each(x, 0);
+    // ... and the pre-snap read: the QB's chance to spot a disguise + plan_presnap x the offence's
+    // edge; the defence's disguise quality 0.5 + 0.5 x its edge.
+    s.plan_presnap = r.plan_presnap * edge_o;
+    s.disguise_quality = Scalar(0.5) + Scalar(0.5) * edge_d;
+    // Influence (section 28): each side's penalties x (1 - influence_fouls x edge), the edge from
+    // 0.6 x the head coach + 0.4 x the position coach.
+    auto inf_k = [&](int t, bool off_side) {
+        const CoachingContext& c = setup_.teams[std::size_t(t)].coaching;
+        const Scalar v = Scalar(0.6) * Scalar(c.influence_hc) + Scalar(0.4) * Scalar(off_side ? c.influence_off : c.influence_def);
+        return 1 - r.influence_fouls * clamp((v - 50) / 50, -1, 1);
+    };
+    const Scalar ko = inf_k(offense, true), kd = inf_k(d, false);
+    s.foul_rates.pass_holding_called *= ko;
+    s.foul_rates.run_holding *= ko;
+    s.foul_rates.opi *= ko;
+    s.foul_rates.opi_rub *= ko;
+    s.foul_rates.coverage_holding *= kd;
+    s.foul_rates.dpi *= kd;
     s.lapses = n;
     stats_[std::size_t(offense)].lapses += n;
 }
@@ -472,17 +496,39 @@ void Game::resilience_after(const PassReport& rep)
         coach_dip_pts_[std::size_t(t)][std::size_t(side)] = pts;
         ++stats_[std::size_t(t)].coach_dips;
     };
-    if (rep.outcome == PassOutcome::Interception || (rep.fumbled && rep.defense_recovered)) coach_dip(o, 0, setup_.teams[std::size_t(o)].hc.resilience);
-    if (rep.touchdown || rep.yards >= 20) coach_dip(d, 1, setup_.teams[std::size_t(d)].dc.resilience);
+    auto caller_res = [&](int t, bool offense) {
+        const Team& tm = setup_.teams[std::size_t(t)];
+        const int seat = caller_seat(t, offense);
+        return seat == 0 ? tm.hc.resilience : seat == 1 ? tm.oc.resilience : tm.dc.resilience;
+    };
+    if (rep.outcome == PassOutcome::Interception || (rep.fumbled && rep.defense_recovered)) coach_dip(o, 0, caller_res(o, true));
+    if (rep.touchdown || rep.yards >= 20) coach_dip(d, 1, caller_res(d, false));
 }
 
 // A call that ignores the situation (Rob 2026-11-20): only a play-caller below 50 makes them - the
 // league's tables already hold an average one's - 0.25 x (1 - pc)^1.5 - 0.25 x 0.5^1.5 per call, pc his
 // play-calling (0..1) less a running resilience dip. Its own stream.
+// The play-caller's play calling today (section 28): his rating x his scheme knowledge's factor
+// (0.7 + 0.3 x P / 17), then coach_today (workload, off game, clutch).
+static int caller_rating(const Team& tm, int seat, bool offense)
+{
+    const int pc = seat == 0 ? tm.hc.play_calling : seat == 1 ? tm.oc.play_calling : tm.dc.play_calling;
+    const int p = offense ? tm.coaching.scheme_off : tm.coaching.scheme_def;
+    return static_cast<int>(std::lround(Scalar(pc) * (Scalar(0.7) + Scalar(0.3) * Scalar(std::clamp(p, 1, 20)) / 17)));
+}
+
+int Game::caller_seat(int team, bool offense) const
+{
+    const CoachingContext& c = setup_.teams[std::size_t(team)].coaching;
+    if (offense) return c.hc_calls_offence ? 0 : 1;
+    return c.hc_calls_defence ? 0 : 2;
+}
+
 bool Game::poor_call(int t, bool offense)
 {
     const int side = offense ? 0 : 1;
-    int pc = coach_today(t, offense, offense ? setup_.teams[std::size_t(t)].hc.play_calling : setup_.teams[std::size_t(t)].dc.play_calling);
+    const int seat = caller_seat(t, offense);
+    int pc = coach_today(t, seat, caller_rating(setup_.teams[std::size_t(t)], seat, offense));
     int& calls = coach_dip_calls_[std::size_t(t)][std::size_t(side)];
     if (calls > 0) {
         pc -= coach_dip_pts_[std::size_t(t)][std::size_t(side)];
@@ -495,6 +541,35 @@ bool Game::poor_call(int t, bool offense)
     return true;
 }
 
+// A good call (Rob 2026-11-20; section 28): a play-caller above 50 goes at the opponent's weakness or
+// the situation's best calls with chance Rules::good_call x (rating - 50) / 50. Its own stream.
+bool Game::good_call(int t, bool offense)
+{
+    const int seat = caller_seat(t, offense);
+    const int pc = coach_today(t, seat, caller_rating(setup_.teams[std::size_t(t)], seat, offense));
+    const Scalar p = setup_.rules.good_call * clamp((Scalar(pc) - 50) / 50, 0, 1);
+    if (p <= 0 || coach_rng_.next_unit() >= p) return false;
+    ++stats_[std::size_t(t)].good_calls;
+    return true;
+}
+
+// The situational plan's downs (section 28): 3rd or 4th down, 3rd / 4th and 2 or less, the red zone.
+bool Game::situational() const
+{
+    return state_.down >= 3 || state_.yardline >= 80;
+}
+
+// The game plan's rating for a side now: the plan holder's, or in situational downs the situational
+// holder's (nobody: the plan holder's x Rules::situational_cover).
+int Game::plan_rating(int team, bool offense) const
+{
+    const CoachingContext& c = setup_.teams[std::size_t(team)].coaching;
+    const int plan = offense ? c.plan_off : c.plan_def;
+    if (!situational()) return plan;
+    const int sit = offense ? c.situational_off : c.situational_def;
+    return sit >= 0 ? sit : static_cast<int>(std::lround(Scalar(plan) * setup_.rules.situational_cover));
+}
+
 // A big moment (the players' clutch test, section 23): a playoff game, overtime, or the 4th
 // quarter's last 5 minutes within 8 points.
 bool Game::big_moment(int team) const
@@ -503,14 +578,17 @@ bool Game::big_moment(int team) const
     return setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
 }
 
-// A coach's rating today: less his off game; in a big moment, his clutch both ways.
-int Game::coach_today(int team, bool head, int rating) const
+// A coach's rating today: stretched by his workload (x (0.6 + 0.4 x effectiveness), section 28), less
+// his off game; in a big moment, his clutch both ways.
+int Game::coach_today(int team, int seat, int rating) const
 {
     const Rules& r = setup_.rules;
     const Team& tm = setup_.teams[std::size_t(team)];
-    int v = rating - coach_off_[std::size_t(team)][head ? 0 : 1];
+    const CoachingContext& c = tm.coaching;
+    const Scalar eff = clamp(seat == 0 ? c.effect_hc : seat == 1 ? c.effect_oc : c.effect_dc, 0, 1);
+    int v = static_cast<int>(std::lround(Scalar(rating) * (Scalar(0.6) + Scalar(0.4) * eff))) - coach_off_[std::size_t(team)][std::size_t(seat)];
     if (big_moment(team)) {
-        const int clutch = head ? tm.hc.clutch : tm.dc.clutch;
+        const int clutch = seat == 0 ? tm.hc.clutch : seat == 1 ? tm.oc.clutch : tm.dc.clutch;
         v += static_cast<int>(std::lround(r.clutch_shift * r.coach_scale * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5)));
     }
     return v;
@@ -726,7 +804,7 @@ bool Game::coach_errs(int team)
 {
     // The league tables already include an average coach's mistakes, so only the gap below an
     // average rating (50) adds errors: about 9% at 0, none at 50 and above.
-    const Scalar gm = clamp(Scalar(coach_today(team, true, setup_.teams[std::size_t(team)].hc.game_management)) / 100, 0, 1);
+    const Scalar gm = clamp(Scalar(coach_today(team, 0, setup_.teams[std::size_t(team)].hc.game_management)) / 100, 0, 1);
     const Scalar p_err = Scalar(0.25) * std::pow(1 - gm, Scalar(1.5)) - Scalar(0.25) * std::pow(Scalar(0.5), Scalar(1.5));
     return p_err > 0 && u01() < p_err;
 }
@@ -1010,6 +1088,19 @@ PassSetup Game::setup_for_next()
             if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);
         }
         if (poor_offense) pool = {0, 1, 2, 3, 4, 5};
+        // A good call (section 28): at the defence's lean - its coordinator's man dial 55+ (man
+        // beaters: slant-flat, mesh, Y-option) or 45- (zone beaters: smash, dagger, curl-flat,
+        // stick-nod) - from the concepts that fit the down. A neutral defence: no change.
+        if (!poor_offense && good_call(o, true)) {
+            const int lean = def.dc.man_lean >= 55 ? 1 : def.dc.man_lean <= 45 ? -1 : 0;
+            std::vector<int> fit;
+            for (int c : pool) {
+                const bool man_beater = c == 1 || c == 5 || c == 6;
+                const bool zone_beater = c == 2 || c == 3 || c == 4 || c == 7;
+                if ((lean > 0 && man_beater) || (lean < 0 && zone_beater)) fit.push_back(c);
+            }
+            if (!fit.empty()) pool = fit;
+        }
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
         s.motion = (s.personnel == 10 || s.personnel == 11) && u01() < r.motion_rate; // pre-snap motion (Rob 2026-11-19)
     }
@@ -1066,9 +1157,12 @@ PassSetup Game::setup_for_next()
     const Scalar man = Scalar(0.5) + clamp(Scalar(dc.man_lean) / 100, 0, 1);                          // 1.0 at 50
     for (Coverage c : {Coverage::Cover0, Coverage::FireZone}) scale(c, aggressive);
     for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0}) scale(c, man);
-    // A poor call (section 26): the league's base mix, whatever the situation.
+    // A poor call (section 26): the league's base mix, whatever the situation. A good call (section
+    // 28): the situation's favourites more so - every weight to the power 1.5.
     if (poor_call(d, false))
         w = {Scalar(0.21), Scalar(0.08), Scalar(0.18), Scalar(0.08), Scalar(0.04), Scalar(0.15), Scalar(0.08), Scalar(0.03), Scalar(0.04), Scalar(0.11)};
+    else if (good_call(d, false))
+        for (Scalar& v : w) v = std::pow(v, Scalar(1.5));
     Scalar total = 0;
     for (Scalar v : w) total += v;
     Scalar pick = u01() * total;
@@ -1428,6 +1522,14 @@ bool Game::presnap_foul()
     Scalar ol = 0, dl = 0;
     for (const LinemanRatings& l : setup_.teams[std::size_t(o)].line) ol += foul_proneness(l.discipline) / 5;
     for (const LinemanRatings& l : setup_.teams[std::size_t(d)].rush) dl += foul_proneness(l.discipline) / 4;
+    // Influence (section 28): x (1 - influence_fouls x edge) for each side.
+    auto inf_k = [&](int t, bool off_side) {
+        const CoachingContext& c = setup_.teams[std::size_t(t)].coaching;
+        const Scalar v = Scalar(0.6) * Scalar(c.influence_hc) + Scalar(0.4) * Scalar(off_side ? c.influence_off : c.influence_def);
+        return 1 - r.influence_fouls * clamp((v - 50) / 50, -1, 1);
+    };
+    ol *= inf_k(o, true);
+    dl *= inf_k(d, false);
     const Scalar p_fs = r.false_start_rate * ol * (o == 1 ? r.false_start_away : 2 - r.false_start_away);
     const Scalar p_off = r.offside_rate * dl * (state_.down >= 3 && state_.distance <= 2 ? r.hard_count : Scalar(1));
     const Scalar roll = u01();

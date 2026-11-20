@@ -68,6 +68,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_kicks.cpp
         tests/test_energy.cpp
         tests/test_resilience.cpp
+        tests/test_coaching.cpp
         tests/test_fall.cpp
         tests/test_passplay.cpp
         tests/test_coverage.cpp
