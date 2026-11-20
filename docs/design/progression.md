@@ -105,7 +105,8 @@ Every player gets **his own curve**: the position's base ages bent by four rolle
 - **Each column follows the curve its own way:** speed and movement peak and decline first, size and strength hold
   longer, technical and mental grow longest and decline last.
 - **Body limits stay hard:** no peak before 21; physical ratings still decline with age; the overall cap holds.
-- Outcome shares (good now, good later, late bloomer, long shelf life…) and the outlier watch are testing targets
+- The development measures (arrives within 6 of potential, room 15+, most growth after year 3…) and the outlier
+  watch are testing targets
   (#2 §5).
 - **Body maturity follows age, not pro year.** Natural growth in the two physical columns tapers with age: a
   21-year-old rookie still fills out, a 24-year-old mostly has. Beyond that, physical gains come from

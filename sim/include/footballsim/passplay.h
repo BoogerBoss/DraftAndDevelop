@@ -21,6 +21,7 @@ struct SkillRatings {
     int anticipation = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
     int play_recognition = 75; // reads the play: run or pass (later play-action, screens, concepts)
     int pursuit = 75;       // angles chasing the ball carrier
+    int hustle = 75;        // effort (Rob 2026-11-20): how long he keeps sprinting after a play going away from him
     // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
     int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
     int ball_skills = 75;   // contested catches, breakups, interceptions
@@ -55,6 +56,8 @@ struct SkillRatings {
     // Tendency (0..100): impulsive - commits early and all-out on his first read <-> patient - waits
     // to confirm. It magnifies a right or wrong read; it isn't better or worse.
     int aggression = 50;
+    int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
+    int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -80,6 +83,8 @@ struct QbRatings {
     int decisions = 80; // reading the field: on time, and not into coverage
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
+    int stamina = 75;    // in-game energy (energy.h)
+    int resilience = 10; // personality, 1..20 (#27)
     Scalar weight = 102;
 };
 
@@ -247,12 +252,16 @@ const char* to_string(RunCheck c);
 //  Under:    the weak-side tackle a 3-technique, the strong one a 1, the strong end tighter (a 5).
 //  Wide:     pass-rush front: both tackles 3-techniques, the ends a yard wider (wide 9s).
 //  GoalLine: gap charge: tackles in the A gaps, ends in the B gaps, everyone firing low.
-enum class Front : std::uint8_t { Even, Over, Under, Wide, GoalLine };
-constexpr int kFrontCount = 5;
+//  Odd:      (Rob 2026-11-20) a 3-4 look: a stand-up outside linebacker wide on the strong side, a 4i
+//            (inside shoulder of the strong tackle), a nose on the centre and a 5-technique (outside
+//            shoulder of the weak tackle).
+enum class Front : std::uint8_t { Even, Over, Under, Wide, GoalLine, Odd };
+constexpr int kFrontCount = 6;
 const char* to_string(Front f);
 // A four-man game on one side: Tex (the tackle crashes out, the end loops inside) or ET (the end
-// crashes inside, the tackle loops outside).
-enum class StuntKind : std::uint8_t { Tex, ET };
+// crashes inside, the tackle loops outside); Twist (Rob 2026-11-20): the two tackles - one crashes
+// across the centre to the far A gap, the other loops behind him to the near one.
+enum class StuntKind : std::uint8_t { Tex, ET, Twist };
 const char* to_string(StuntKind k);
 
 // Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
@@ -265,8 +274,14 @@ const char* to_string(EyesStart e);
 // free for the first inside blitzer, the back checking), or a half slide left / right (the centre
 // and the slide side zone, the man side blocks man, the back scans the man side). Auto: Jet for
 // the quick game, otherwise a half slide toward the side the centre's count says.
-enum class Protection : std::uint8_t { Auto, Jet, HalfSlideL, HalfSlideR };
+// Rob 2026-11-20 (rulebook section 10): Slide - all five zone one way, the back takes the backside
+// end; BOB (big on big) - the line man on the four down, the centre on the Mike, the back scans both
+// sides; Seven - a half slide with the tight end in on his edge; Max - Seven plus the fullback (or
+// the second tight end) in, two or three routes.
+enum class Protection : std::uint8_t { Auto, Jet, HalfSlideL, HalfSlideR, SlideL, SlideR, BOB, SevenL, SevenR, MaxL, MaxR };
+constexpr int kProtectionCount = 11;
 const char* to_string(Protection p);
+Vec2 kChipShove(Scalar side); // the chip's (and a kept-in blocker's help) shove on an end on that side
 
 enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
 
@@ -300,6 +315,35 @@ const char* to_string(PressureSource p);
 const char* to_string(PassOutcome o);
 
 enum class PlayPhase : std::uint8_t { Dropback, BallInAir, AfterCatch, Over };
+
+// What one player did on a play, as the sim measured it (energy.h, Rob 2026-11-20): how far he moved,
+// how far at a sprint (over 6 m/s), how long he was in a block or a grip (s), how many times hands
+// locked on him or by him, how many times he went down.
+struct BodyEffort {
+    Scalar metres = 0;
+    Scalar fast_metres = 0;
+    Scalar engaged = 0;
+    int engagements = 0;
+    int falls = 0;
+};
+// The players in a play's effort: 0 the QB, 1-5 the receivers (4 the back), 6-10 the line, 11-14 the
+// rushers, 15-21 the defenders.
+constexpr int kEffortSlots = 22;
+
+// The role a player lined up in on a snap (Rob 2026-11-20; proposal #26: the management roles, so
+// snaps train the right position). Back: HB, third-down back (3rd / 4th and 7+), goal-line back
+// (inside the 3); receivers: boundary (#1 outside), slot, an in-line or wing tight end, the fullback;
+// the five line spots; the front: nose (within 0.7 m of the centre), 3-technique / 2i tackle, left
+// and right ends, a wide-9 edge, the odd front's stand-up outside linebacker; the Mike, Sam (the base
+// linebacker on the tight end's side) and Will; outside corners and nickels; safeties single-high
+// (the middle of the field), two-high (a half or a quarter) or box (down: robber, hook, blitz, man).
+enum class SnapRole : std::uint8_t {
+    QB, HB, ThirdDownBack, GoalLineBack, Fullback, Boundary, Slot, TightEnd,
+    LT, LG, C, RG, RT, Nose, Tackle, LeftEnd, RightEnd, Edge, StandUpOLB,
+    Mike, Sam, Will, Outside, Nickel, SingleHigh, TwoHigh, Box,
+};
+constexpr int kSnapRoleCount = 27;
+const char* to_string(SnapRole r);
 
 struct PassReport {
     PassOutcome outcome = PassOutcome::InProgress;
@@ -342,9 +386,16 @@ struct PassReport {
     int read_branch = 0;           // read engine: 1 the key's trigger fired, 2 the step's default, 3 single-receiver step
     Shell shell_seen = Shell::Closed; // the shell he read before the snap
     bool disguised = false;        // the defence showed a disguised shell
+    bool mugged = false;           // ... showed A-gap pressure and dropped (mug / bail)
+    bool press_bail = false;       // ... showed press and bailed (Cover 3)
+    bool man_guess = false;        // the QB's pre-snap man / zone guess was man
     bool fooled = false;           // a disguise fooled him before the snap
     Scalar reid_time = -1;         // when he re-identified the played shell (s), -1 never needed / never did
     Protection protection = Protection::Jet; // the protection played
+    bool scan = false;             // the back's scan tag: he stays in looking until 0.9 s (not 0.6)
+    bool chip = false;             // the back's chip tag: he chips the edge rusher on his way out
+    bool chipped = false;          // ... and landed it
+    int blockers = 5;              // who blocked: the line, plus the back and anyone kept in
     int declared_mike = -1;        // the defender the centre named as the Mike, -1 none
     int slide = 0;                 // the count's slide side (+1 left)
     bool declare_error = false;    // the Mike or the slide was called wrong
@@ -371,6 +422,9 @@ struct PassReport {
     ThrowReason throw_reason = ThrowReason::None;
     RunCheck run_check = RunCheck::None; // the QB checked the called run at the line
     PressureSource pressure_source = PressureSource::None;
+    std::array<BodyEffort, kEffortSlots> effort{}; // what each player did (energy)
+    std::array<bool, 7> linebackers{};             // defender slots played by the base linebackers (2 / 3: backers 0 / 1)
+    std::array<SnapRole, kEffortSlots> roles{};    // the role each player lined up in (snaps per role)
 };
 
 struct PassSetup {
@@ -416,10 +470,22 @@ struct PassSetup {
     // The defence matches personnel: a linebacker replaces the nickel across from a tight end or a
     // fullback (11: nickel, 12 / 21: base). backers[0] is the left one (defender 2), [1] the right (3).
     std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()};
-    Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
+    Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap (a two-high call shows single-high: x0.5)
+    // More disguise (Rob 2026-11-20): mug - two defenders walk up into the A gaps showing pressure
+    // (Cover 3: both bail; the fire zone: one comes, one bails; Cover 0: both come; the other zone
+    // calls: the Mike alone, bailing); press_bail - Cover 3's corners show press and bail to their
+    // thirds at the snap.
+    bool mug = false;
+    bool press_bail = false;
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
     Protection protection = Protection::Auto;
+    // The offense's protection menu (Rob 2026-11-20): with Auto, the AI calls from every protection
+    // (Slide, BOB, Seven, Max and the scan and chip tags) by the look, the concept and the situation;
+    // off, Auto is Jet or the half slide only.
+    bool protection_menu = false;
+    int scan = -1;                 // the back's scan tag: -1 the AI's call, 0 no, 1 yes
+    int chip = -1;                 // the back's chip tag: -1 the AI's call, 0 no, 1 yes
     // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):
     bool stunt = false;            // a four-man game on one side (stunt_kind)
     StuntKind stunt_kind = StuntKind::Tex;
@@ -674,6 +740,7 @@ private:
     std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
     Scalar lean_ = 1;                           // cover 3 post safety's 60/40 lean
     bool disguised_ = false;                    // single-high call shown as two-high pre-snap
+    std::array<bool, 7> mug_{};                 // walked up into an A gap showing pressure (the mug look)
     std::array<ManTech, 7> man_tech_{};
     std::array<int, 5> jam_until_{};            // receiver held up at the line until this tick
     std::array<bool, 32> tried_{};              // body already had his chance at this ball
@@ -746,6 +813,10 @@ private:
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass
     std::array<int, 5> stay_pick_{-1, -1, -1, -1, -1}; // ... and the blitzer he's picked up
+    bool green_rolled_ = false;          // the man defenders on kept-in blockers have decided (rush or stay)
+    std::array<bool, 5> stay_helped_{};  // ... he's given his help on the end (one shove)
+    std::array<int, 5> stay_help_until_{};
+    std::array<int, 5> stay_help_de_{};
     int motion_ = -1;                    // the receiver in motion at the snap
     std::array<bool, 7> lb_{};           // defenders playing as base-package linebackers
     bool inline_te(int i) const { return i >= 0 && (i == te_ || i == te2_); }
@@ -761,6 +832,7 @@ private:
     std::array<int, 5> seal_def_{-1, -1, -1, -1, -1};
     std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
     void front_y(Front f, Scalar out[4]) const;  // the front's alignment across (m), strength from the tight end
+    void shift_box(Vec2 (&spots)[7]) const;      // the box linebackers shift with the front (yards)
     void front_run_edges(const Scalar dl_y[4]);  // a run's leverage against the front and the slant
     bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
     Scalar end_spot_y_ = 0;              // his slow-play spot
@@ -825,8 +897,21 @@ private:
     int helper_sees_ = 0;
     Scalar back_release_ = 0;            // the back checks (pass sets) until then
     void declare_protection(bool run = false); // run: the Mike callout only
-    bool half_slide() const;
+    bool half_slide() const;                     // a half slide, Seven or Max (the half-slide line)
+    bool full_slide() const { return prot_ == Protection::SlideL || prot_ == Protection::SlideR; }
     void half_slide_pickups();
+    Protection call_protection(int threats, const int per_side[2], int slide, Scalar u); // the AI's call (protection_menu)
+    void slide_pickups();                // a full slide's free zone blockers
+    void bob_pickups();                  // BOB: the centre on the Mike, the back scanning both sides
+    void extra_free_inputs(std::vector<BodyInput>& frame); // a full slide's second free blocker
+    void chip_inputs(std::vector<BodyInput>& frame);
+    int back_pair_ = -1;                 // a full slide: the pair the back blocks (the backside end)
+    std::array<int, 2> free_ol_{-1, -1}; // a full slide's free zone blockers (the first is helper_ol_)
+    bool scan_ = false;
+    int chip_side_ = 0;                  // the chip's side (+1 left), 0 none
+    int chip_de_ = -1;                   // ... the end he chips (index into dl_)
+    bool chip_done_ = false;             // landed or given up
+    int chip_force_until_ = -1;          // the chip's shove on the end lasts until this tick
     // Phase A6 (pressure.cpp).
     // The pocket (pocket.cpp).
     Input pocket_ai(Input move, Scalar set, bool steps_done);
@@ -840,6 +925,9 @@ private:
     BodyId slipped_ = kNoBody;
     int slipped_until_ = 0;
     std::array<bool, 32> sack_rolled_{};
+    std::array<bool, kEffortSlots> linked_prev_{}; // energy: in a block or grip last tick
+    void track_effort();
+    void tag_roles();                               // report_.roles, at the snap
     void setup_pressure();
     void pressure_inputs(std::vector<BodyInput>& frame);
     void pressure_after_step();

@@ -170,6 +170,7 @@ const char* to_string(Front f)
     case Front::Under: return "under";
     case Front::Wide: return "wide 9";
     case Front::GoalLine: return "goal line";
+    case Front::Odd: return "odd";
     }
     return "?";
 }
@@ -179,6 +180,7 @@ const char* to_string(StuntKind k)
     switch (k) {
     case StuntKind::Tex: return "Tex";
     case StuntKind::ET: return "E-T";
+    case StuntKind::Twist: return "twist";
     }
     return "?";
 }
@@ -496,6 +498,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         lb_[std::size_t(k)] = true;
         setup_.defenders[std::size_t(k)] = setup_.backers[std::size_t(k - 2)];
     }
+    for (int k = 0; k < 7; ++k) report_.linebackers[std::size_t(k)] = lb_[std::size_t(k)];
     auto spot_of = [&](int i) {
         Vec2 p = kReceiverSpots[i];
         if (i == te_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(4.4) : Scalar(-4.4)};
@@ -546,6 +549,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         for (Vec2& p : spots)
             if (p.x <= 7 && abs(p.y) <= Scalar(6)) p.x = max(p.x - Scalar(1.5), Scalar(2.5));
     }
+    if (setup.full_line) shift_box(spots);
     for (int i = 0; i < 7; ++i) {
         defenders_[std::size_t(i)] =
             w_.add_body(Side::Defense, skill_params(setup_.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
@@ -604,6 +608,20 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             // straight through like tackles.
             const bool edge = (i == 0 || i == 3) && setup.front != Front::GoalLine;
             const std::size_t bo = std::size_t(pair_ol_[std::size_t(i)]);
+            if (bo == 6) {
+                // A full slide: the back blocks the backside end (a back against an end: he loses
+                // most of them - 13 4.4).
+                const SkillRatings& rb = setup.receivers[4];
+                LinemanRatings br = LinemanRatings::overall(55, rb.weight);
+                br.strength = std::max(30, rb.break_tackle - 20);
+                br.technique = std::max(30, rb.anticipation - 20);
+                br.anticipation = rb.anticipation;
+                br.speed = rb.speed;
+                pairs_.push_back(std::make_unique<RushPair>(w_, receivers_[4], dl_[std::size_t(i)], br, setup.rush[std::size_t(i)],
+                                                            edge ? RushStyle::Balanced : RushStyle::Power, outside, edge));
+                pairs_.back()->set_expecting(); // he's coming from the backfield to meet him: hands from 2 m
+                continue;
+            }
             pairs_.push_back(std::make_unique<RushPair>(w_, ol_[bo], dl_[std::size_t(i)], setup.line[bo], setup.rush[std::size_t(i)],
                                                         edge ? RushStyle::Balanced : RushStyle::Power, outside, edge));
             // The tackle sets to the end's width (section 16, *Fronts*; T): an end lined up wider than
@@ -761,6 +779,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         presnap_read();
     }
     if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_stay_in_and_motion();
+    tag_roles();
     if (setup.run < 0 && !setup.classic_qb) setup_screen();
 
     ball_.state = BallState::Held;
@@ -970,6 +989,14 @@ void PassPlay::step(const Input* human)
         man_technique();
         assign_zone_matches();
         for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
+        // The mug look's bailers (Rob 2026-11-20; R: 13 8.2): a show step - half a yard forward for
+        // 0.2 s - then they drop to their jobs.
+        for (int i = 0; i < 7 && phase_ == PlayPhase::Dropback && w_.time() < Scalar(0.2); ++i) {
+            const std::size_t u = std::size_t(i);
+            if (!mug_[u] || roles_[u].job == Job::Blitz) continue;
+            for (BodyInput& bi : frame)
+                if (bi.id == defenders_[u]) bi.input = Input::from_stick(Vec2{-1, 0} * Scalar(0.6));
+        }
         // Play-action: a defender who bit plays the run - two yards downhill toward the fake -
         // until he sees the pass (pa_bite_).
         const int tk = static_cast<int>(w_.tick());
@@ -986,6 +1013,7 @@ void PassPlay::step(const Input* human)
     if (setup_.full_line && !is_run() && phase_ == PlayPhase::Dropback && !line_released_) {
         pressure_inputs(frame);
         stay_in_inputs(frame);
+        chip_inputs(frame);
     }
     if (setup_.full_line && !is_run() && !line_released_) screen_inputs(frame);
 
@@ -1918,12 +1946,12 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
             const LinemanRatings& lr = setup_.rush[k];
-            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60}); // linemen take him on square
+            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60, lr.hustle}); // linemen take him on square
         }
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
@@ -1954,9 +1982,61 @@ void PassPlay::front_y(Front f, Scalar out[4]) const
     case Front::Under: b[0] = 3.5; b[1] = 0.6; b[2] = -2.0; b[3] = -4.2; break;    // 1-tech strong, 3-tech weak
     case Front::Wide: b[0] = 5.0; b[1] = 2.0; b[2] = -2.0; b[3] = -5.0; break;     // two 3-techs, wide 9s
     case Front::GoalLine: b[0] = 2.1; b[1] = 0.69; b[2] = -0.69; b[3] = -2.1; break; // A and B gaps
+    case Front::Odd: b[0] = 5.0; b[1] = 2.4; b[2] = 0.0; b[3] = -3.0; break;          // OLB, 4i, nose, 5-tech
     }
     const bool right = te_ >= 0 && setup_.te_side < 0;
     for (int i = 0; i < 4; ++i) out[i] = right ? -b[3 - i] : b[i];
+}
+
+// The box linebackers shift with the front (Rob 2026-11-20; section 16, *Fronts*): each off-ball
+// defender in the box (within 6 yd deep and 3 across, not a blitzer) moves toward the open gap
+// nearest the one he'd have had against the even front - 70% of the way, at most 1.2 yd. Against the
+// even front nobody moves. Gaps: A, B and C each side (yards 0.75, 2.3, 3.9); each lineman owns the
+// one nearest where he lines up, ends first (as the run fits).
+void PassPlay::shift_box(Vec2 (&spots)[7]) const
+{
+    if (setup_.front == Front::Even || setup_.front == Front::GoalLine) return;
+    const Scalar G[6] = {Scalar(0.75), -Scalar(0.75), Scalar(2.3), -Scalar(2.3), Scalar(3.9), -Scalar(3.9)};
+    auto open_gaps = [&](Front f, bool open[6]) {
+        Scalar y[4];
+        front_y(f, y);
+        for (int g = 0; g < 6; ++g) open[g] = true;
+        for (int k : {0, 3, 1, 2}) {
+            const Scalar yy = (y[k] + Scalar(setup_.slant) * kSlantGap) / kMetresPerYard;
+            int best = -1;
+            Scalar bd = 1e9;
+            for (int g = 0; g < 6; ++g)
+                if (open[g] && abs(G[g] - yy) < bd) {
+                    bd = abs(G[g] - yy);
+                    best = g;
+                }
+            if (best >= 0) open[best] = false;
+        }
+    };
+    bool even_open[6], now_open[6];
+    open_gaps(Front::Even, even_open);
+    open_gaps(setup_.front, now_open);
+    auto nearest = [&](const bool open[6], Scalar y) {
+        int best = -1;
+        Scalar bd = 1e9;
+        for (int g = 0; g < 6; ++g)
+            if (open[g] && abs(G[g] - y) < bd) {
+                bd = abs(G[g] - y);
+                best = g;
+            }
+        return best;
+    };
+    for (int i = 0; i < 7; ++i) {
+        Vec2& p = spots[i];
+        // (T: out to 4.5 yd it moved the man over a tight end off him - the QB's run check then read
+        // him as an extra man in the box.)
+        if (roles_[std::size_t(i)].job == Job::Blitz || p.x > 6 || abs(p.y) > Scalar(3)) continue;
+        const int home = nearest(even_open, p.y);
+        if (home < 0) continue;
+        const int now = nearest(now_open, G[home]);
+        if (now < 0) continue;
+        p.y += clamp((G[now] - G[home]) * Scalar(0.7), -Scalar(1.2), Scalar(1.2));
+    }
 }
 
 // A run's leverage against the front (section 16, *Fronts*; T), added to each defender's edge in
@@ -2694,8 +2774,89 @@ void PassPlay::check_fouls()
     }
 }
 
+const char* to_string(SnapRole r)
+{
+    static const char* const names[kSnapRoleCount] = {"QB", "HB", "third-down back", "goal-line back", "fullback", "boundary WR", "slot WR",
+                                                      "tight end", "LT", "LG", "C", "RG", "RT", "nose", "tackle", "left end", "right end",
+                                                      "edge", "stand-up OLB", "Mike", "Sam", "Will", "outside corner", "nickel",
+                                                      "single-high safety", "two-high safety", "box safety"};
+    const int i = static_cast<int>(r);
+    return i >= 0 && i < kSnapRoleCount ? names[i] : "?";
+}
+
+// Snaps per role (Rob 2026-11-20; proposal #26): the role each player lines up in at the snap.
+void PassPlay::tag_roles()
+{
+    auto& R = report_.roles;
+    R[0] = SnapRole::QB;
+    for (int i = 0; i < 5; ++i) {
+        SnapRole r = (i == 0 || i == 3) ? SnapRole::Boundary : SnapRole::Slot;
+        if (i == 4) {
+            r = SnapRole::HB;
+            if (setup_.down >= 3 && setup_.to_go >= 7) r = SnapRole::ThirdDownBack;
+            if (setup_.yards_to_goal <= 3) r = SnapRole::GoalLineBack;
+        }
+        if (i == fb_) r = SnapRole::Fullback;
+        if (i == te_ || i == te2_ || i == wing_) r = SnapRole::TightEnd;
+        R[std::size_t(1 + i)] = r;
+    }
+    const SnapRole line[5] = {SnapRole::LT, SnapRole::LG, SnapRole::C, SnapRole::RG, SnapRole::RT};
+    for (int i = 0; i < 5; ++i) R[std::size_t(6 + i)] = line[i];
+    for (int k = 0; k < 4; ++k) {
+        const Scalar y = setup_.full_line ? dl_start_y_[std::size_t(k)] : kEvenY[k];
+        const Scalar ay = abs(y);
+        SnapRole r = ay < Scalar(0.7) ? SnapRole::Nose : ay <= Scalar(2.6) ? SnapRole::Tackle : (y > 0 ? SnapRole::LeftEnd : SnapRole::RightEnd);
+        if (ay >= Scalar(4.6)) r = setup_.front == Front::Odd ? SnapRole::StandUpOLB : SnapRole::Edge;
+        R[std::size_t(11 + k)] = r;
+    }
+    const bool strong_left = !(te_ >= 0 && setup_.te_side < 0);
+    for (int k = 0; k < 7; ++k) {
+        SnapRole r = SnapRole::Box;
+        const Job j = roles_[std::size_t(k)].job;
+        if (k < 2) r = SnapRole::Outside;
+        else if (k < 4) r = lb_[std::size_t(k)] ? (((k == 2) == strong_left) ? SnapRole::Sam : SnapRole::Will) : SnapRole::Nickel;
+        else if (k == 4) r = SnapRole::Mike;
+        else if (j == Job::FreeSafety || j == Job::PostSafety) r = SnapRole::SingleHigh;
+        else if (j == Job::DeepHalf || j == Job::QuarterSafety || j == Job::PalmsSafety || j == Job::BracketOver || j == Job::DeepThird) r = SnapRole::TwoHigh;
+        R[std::size_t(15 + k)] = r;
+    }
+}
+
+// Energy (Rob 2026-11-20): each player's distance, distance at a sprint, time in a block or grip,
+// engagements and falls this tick.
+void PassPlay::track_effort()
+{
+    std::array<bool, 32> linked{};
+    for (const Link& l : w_.links()) {
+        if (l.a < 32) linked[l.a] = true;
+        if (l.b < 32) linked[l.b] = true;
+    }
+    std::array<int, 32> fell{};
+    for (const Event& e : w_.events())
+        if (e.type == EventType::Fell && e.body < 32) ++fell[e.body];
+    auto add = [&](int slot, BodyId id) {
+        BodyEffort& ef = report_.effort[std::size_t(slot)];
+        const Body& b = w_.body(id);
+        const Scalar v = length(b.vel);
+        ef.metres += v * kTickDt;
+        if (v > 6) ef.fast_metres += v * kTickDt;
+        if (linked[id]) ef.engaged += kTickDt;
+        if (linked[id] && !linked_prev_[std::size_t(slot)]) ++ef.engagements;
+        linked_prev_[std::size_t(slot)] = linked[id];
+        ef.falls += fell[id];
+    };
+    add(0, qb_);
+    for (int i = 0; i < 5; ++i) add(1 + i, receivers_[std::size_t(i)]);
+    if (setup_.full_line) {
+        for (int i = 0; i < 5; ++i) add(6 + i, ol_[std::size_t(i)]);
+        for (int i = 0; i < 4; ++i) add(11 + i, dl_[std::size_t(i)]);
+    }
+    for (int i = 0; i < 7; ++i) add(15 + i, defenders_[std::size_t(i)]);
+}
+
 void PassPlay::after_step()
 {
+    track_effort();
     for (const Body& b : w_.bodies()) trail_[b.id][static_cast<std::size_t>(trail_pos_)] = b.pos;
     eye_trail_[static_cast<std::size_t>(trail_pos_)] = eye_spot_;
     trail_pos_ = (trail_pos_ + 1) % 32;
@@ -2761,6 +2922,13 @@ void PassPlay::end(PassOutcome o)
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
     if (o != PassOutcome::Complete && o != PassOutcome::Run) ball_.state = BallState::Dead;
+    if (setup_.full_line && !is_run()) {
+        // Who blocked (13 4.5: the five-man share): the line, the back if he blocked, anyone kept
+        // in who picked someone up.
+        int n = 5 + (back_blocking_ ? 1 : 0);
+        for (int sp : stay_pick_) n += sp >= 0 ? 1 : 0;
+        report_.blockers = n;
+    }
     phase_ = PlayPhase::Over;
 }
 
@@ -2965,7 +3133,13 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
     if (line_released_) {
         const Vec2 spot{ball_target_.x, ball_target_.y};
         for (BodyId b : ol_) frame.push_back({b, Input{}});
-        for (BodyId d : dl_) frame.push_back({d, Input::from_stick(steer_to(w_.body(d).pos, spot, Scalar(1)), kButtonSprint)});
+        // To the ball, at the effort his hustle gives a play going away from him (Rob 2026-11-20):
+        // 0.55 + 0.6 x hustle of a sprint, at most all of it (all at 75, 0.85 at 50).
+        for (int k = 0; k < 4; ++k) {
+            const BodyId d = dl_[std::size_t(k)];
+            const Scalar e = min(Scalar(1), Scalar(0.55) + Scalar(0.6) * unit(setup_.rush[std::size_t(k)].hustle));
+            frame.push_back({d, Input::from_stick(steer_to(w_.body(d).pos, spot, Scalar(1)) * e, e >= 1 ? kButtonSprint : kButtonNone)});
+        }
         return;
     }
     // Play-action (Rob 2026-11-19): each rusher plays the run fake until he reads pass
@@ -2986,6 +3160,7 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
         frame.push_back({pk.pair->blocker(), pk.pair->blocker_input(qb)});
         helper_on_one = helper_on_one || pk.pair->blocker() == ol_[std::size_t(helper_ol_)];
     }
+    extra_free_inputs(frame);
     if (helper_on_one) return;
     // The free blocker (the centre in Jet, the slide guard in a half slide) helps inside.
     const Body& c = w_.body(ol_[std::size_t(helper_ol_)]);
@@ -3021,7 +3196,11 @@ bool PassPlay::held_by_blocker(BodyId rusher) const
     for (BodyId b : ol_) {
         if (w_.link_between(b, rusher) != kNoLink) return true;
     }
-    return w_.link_between(receivers_[4], rusher) != kNoLink;
+    // The back, or a tight end or fullback kept in (Rob 2026-11-20: a blitzer the tight end had
+    // picked up still counted as unblocked - a sack when he was held next to the QB).
+    for (BodyId b : receivers_)
+        if (w_.link_between(b, rusher) != kNoLink) return true;
+    return false;
 }
 
 // A blitzer coming free (the hot throw's trigger): not in a block, not down, and his assigned
@@ -3067,7 +3246,27 @@ void PassPlay::setup_stay_in_and_motion()
     // and the sacks come from the line, not the edge).
     auto first_read = [&](int i) { return c.step_count > 0 && read_receiver(c.steps[0].a) == i; };
     const bool want = setup_.stay_in == 1;
-    if (want && c.drop != Drop::Quick) {
+    // Seven and Max (Rob 2026-11-20): the tight end stays in on his edge; Max keeps the fullback (or
+    // the second tight end) in too - unless he's the first read.
+    const bool seven = prot_ == Protection::SevenL || prot_ == Protection::SevenR || prot_ == Protection::MaxL || prot_ == Protection::MaxR;
+    const bool max = prot_ == Protection::MaxL || prot_ == Protection::MaxR;
+    if (seven && te_ >= 0 && !first_read(te_)) stay_in_[std::size_t(te_)] = true;
+    if (max) {
+        if (fb_ >= 0 && !first_read(fb_)) stay_in_[std::size_t(fb_)] = true;
+        else if (te2_ >= 0 && !first_read(te2_)) stay_in_[std::size_t(te2_)] = true;
+    }
+    if (seven) {
+        // The count already took the extra blockers off (declare_protection): the hot stands.
+        for (bool b : stay_in_) report_.stayed_in += b ? 1 : 0;
+        // The hot receiver kept in to block isn't hot.
+        if (hot_rcv_ >= 0 && stay_in_[std::size_t(hot_rcv_)]) {
+            hot_side_ = 0;
+            hot_rcv_ = -1;
+            qb_knows_hot_ = false;
+            report_.hot_expected = false;
+        }
+    }
+    if (want && !seven && c.drop != Drop::Quick) {
         if (fb_ >= 0 && !first_read(fb_)) stay_in_[std::size_t(fb_)] = true;
         else if (te2_ >= 0 && !first_read(te2_)) stay_in_[std::size_t(te2_)] = true;
         for (bool b : stay_in_) report_.stayed_in += b ? 1 : 0;
@@ -3116,13 +3315,39 @@ void PassPlay::stay_in_inputs(std::vector<BodyInput>& frame)
             for (int d = 0; d < 7 && stay_pick_[u] < 0; ++d) {
                 if (roles_[std::size_t(d)].job != Job::Blitz || picked_up_by(d) >= 0) continue;
                 const Vec2 at = seen(defenders_[std::size_t(d)], lag);
-                if (at.y * s > yards(1.5) && at.x < yards(3)) {
+                // The fullback, offset behind the guard, takes the first one on his side, inside or
+                // out (13 4.3, Max: "first from your side"); an in-line tight end his edge.
+                // In Seven or Max the tight end takes anyone on his half (the line has the rest of
+                // the count; T: on his edge only, the late green dogs came through untouched).
+                const bool seven = prot_ == Protection::SevenL || prot_ == Protection::SevenR || prot_ == Protection::MaxL || prot_ == Protection::MaxR;
+                const Scalar inside = i == fb_ ? -yards(0.5) : seven ? yards(0.5) : yards(1.5);
+                if (at.y * s > inside && at.x < yards(3)) {
                     pick_up(me, d, false, &br);
                     stay_pick_[u] = d;
                 }
             }
         }
-        if (!have && stay_pick_[u] < 0 && w_.time() >= kStayRelease) {
+        // Nobody coming yet (Rob 2026-11-20): he helps on the end on his side as he goes by - one
+        // shove on his hip (as the chip: about 1500 N for 6 ticks) between 0.15 and 0.8 s.
+        if (!have && stay_pick_[u] < 0 && !stay_helped_[u] && w_.time() >= Scalar(0.15) && w_.time() < Scalar(0.8)) {
+            const BodyId de = dl_[s > 0 ? 0 : 3];
+            const Body& db = w_.body(de);
+            if (!db.is_down() && length(db.pos - mb.pos) < Scalar(1.2) && w_.link_between(me, de) == kNoLink) {
+                stay_helped_[u] = true;
+                stay_help_until_[u] = static_cast<int>(w_.tick()) + 6;
+                stay_help_de_[u] = s > 0 ? 0 : 3;
+            }
+        }
+        if (static_cast<int>(w_.tick()) < stay_help_until_[u]) w_.apply_force(dl_[std::size_t(stay_help_de_[u])], kChipShove(s));
+        // Someone still coming at the QB on his side, unaccounted (a late green dog): he waits for
+        // him, to 2 s at most.
+        bool coming = false;
+        for (int d = 0; d < 7 && w_.time() < Scalar(2.0); ++d) {
+            if (roles_[std::size_t(d)].job != Job::Blitz || picked_up_by(d) >= 0) continue;
+            const Body& db = w_.body(defenders_[std::size_t(d)]);
+            if (!db.is_down() && db.pos.y * s > -yards(1) && length(db.pos - qb) < yards(8) && dot(db.vel, qb - db.pos) > 0) coming = true;
+        }
+        if (!have && stay_pick_[u] < 0 && w_.time() >= kStayRelease && !coming) {
             // Nobody came: he releases into his route (the check-release).
             stay_in_[u] = false;
             continue;
@@ -3176,7 +3401,24 @@ void PassPlay::protection()
     const int tick = static_cast<int>(w_.tick());
     const Scalar t = w_.time();
     const Body& rb = w_.body(receivers_[4]);
-    // Green dog: a man defender whose man stayed in to block rushes too.
+    // Green dog: a man defender whose man stayed in to block rushes too - the back, or (Rob
+    // 2026-11-20) half the time a tight end or fullback kept in, once he's seen him set (0.4 s);
+    // otherwise he stays on him (T: always rushing, Max gave up 9.3% sacks against the half
+    // slide's 5.8% from the same personnel).
+    if (t >= Scalar(0.4) && !green_rolled_) {
+        green_rolled_ = true;
+        for (int i = 0; i < 7; ++i) {
+            const int m = man_[std::size_t(i)];
+            if (roles_[std::size_t(i)].job == Job::Man && m >= 0 && m < 4 && stay_in_[std::size_t(m)] && rng01() < Scalar(0.5)) {
+                Role& r = roles_[std::size_t(i)];
+                r.job = Job::Blitz;
+                r.landmark = {0, w_.body(defenders_[std::size_t(i)]).pos.y};
+                man_[std::size_t(i)] = -1;
+                w_.set_speed_scale(defenders_[std::size_t(i)], 1);
+                ++report_.rushers;
+            }
+        }
+    }
     if (back_blocking_) {
         for (int i = 0; i < 7; ++i) {
             if (roles_[std::size_t(i)].job == Job::Man && man_[std::size_t(i)] == 4) {
@@ -3191,6 +3433,14 @@ void PassPlay::protection()
     }
     if (half_slide()) {
         half_slide_pickups();
+        return;
+    }
+    if (full_slide()) {
+        slide_pickups();
+        return;
+    }
+    if (prot_ == Protection::BOB) {
+        bob_pickups();
         return;
     }
     auto picked = [&](int i) {
@@ -3292,6 +3542,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(static_cast<std::uint8_t>(steps_used_));
     h.add_u8(man_read_ ? 1 : 0);
     h.add_u8(fooled_ ? 1 : 0);
+    for (bool m : mug_) h.add_u8(m ? 1 : 0);
     for (int i = 0; i < 5; ++i) {
         h.add_u8(converted_[std::size_t(i)]);
         h.add_u8(static_cast<std::uint8_t>(rcv_mz_[std::size_t(i)] | (rcv_man_[std::size_t(i)] ? 4 : 0)));

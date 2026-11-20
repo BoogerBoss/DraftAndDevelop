@@ -1,0 +1,74 @@
+// In-game energy (Rob 2026-11-20; proposal #32 section 1; docs/rulebook.md section 25).
+#include "footballsim/energy.h"
+
+#include <cmath>
+
+namespace fsim {
+
+namespace {
+
+Scalar st(int stamina) { return clamp(Scalar(stamina) / 99, 0, 1); }
+
+int lower(int v, int d) { return v - d < 1 ? 1 : v - d; }
+
+int points(Scalar energy, Scalar per, const EnergyRules& r)
+{
+    if (energy >= r.effect_from) return 0;
+    return static_cast<int>(std::lround((r.effect_from - max(energy, Scalar(0))) * per));
+}
+
+} // namespace
+
+Scalar play_cost(const BodyEffort& e, int stamina, const EnergyRules& r)
+{
+    const Scalar raw = r.base_cost + r.per_metre * e.metres + r.per_fast_metre * max(Scalar(0), e.fast_metres - r.fast_free) +
+                       r.per_engaged_s * e.engaged;
+    return raw * (Scalar(1.35) - Scalar(0.7) * st(stamina));
+}
+
+Scalar workload_capacity(int stamina, const EnergyRules& r) { return r.capacity_base + r.capacity_stamina * st(stamina); }
+
+Scalar recovery_scale(int stamina, Scalar workload, const EnergyRules& r)
+{
+    const Scalar load = max(r.workload_floor, 1 - r.workload_slow * workload / workload_capacity(stamina, r));
+    return (Scalar(0.6) + Scalar(0.8) * st(stamina)) * load;
+}
+
+// Physical: speed, strength, balance and the power behind his hits; technical: his skills; mental:
+// his reads (design 02's groups).
+void tire(SkillRatings& s, Scalar energy, const EnergyRules& r)
+{
+    const int p = points(energy, r.physical, r), t = points(energy, r.technical, r), m = points(energy, r.mental, r);
+    if (p == 0 && t == 0 && m == 0) return;
+    for (int* v : {&s.speed, &s.hit_power, &s.trucking, &s.break_tackle, &s.balance}) *v = lower(*v, p);
+    for (int* v : {&s.route_running, &s.hands, &s.man_coverage, &s.press, &s.release, &s.tackling, &s.block_shedding, &s.elusiveness,
+                   &s.ball_skills, &s.ball_tracking, &s.blocking, &s.ball_security})
+        *v = lower(*v, t);
+    for (int* v : {&s.anticipation, &s.play_recognition, &s.vision, &s.pursuit, &s.hustle}) *v = lower(*v, m);
+}
+
+void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
+{
+    const int p = points(energy, r.physical, r), t = points(energy, r.technical, r), m = points(energy, r.mental, r);
+    if (p == 0 && t == 0 && m == 0) return;
+    for (int* v : {&s.strength, &s.speed, &s.balance, &s.footwork}) *v = lower(*v, p);
+    for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves}) *v = lower(*v, t);
+    for (int* v : {&s.anticipation, &s.pursuit, &s.hustle}) *v = lower(*v, m);
+}
+
+void tire(QbRatings& s, Scalar energy, const EnergyRules& r)
+{
+    s.arm = lower(s.arm, points(energy, r.physical, r));
+    s.accuracy = lower(s.accuracy, points(energy, r.technical, r));
+    s.decisions = lower(s.decisions, points(energy, r.mental, r));
+}
+
+const char* energy_word(Scalar energy)
+{
+    if (energy >= 90) return "fresh";
+    if (energy >= 80) return "good";
+    if (energy >= 60) return "tired";
+    return "exhausted";
+}
+
+} // namespace fsim

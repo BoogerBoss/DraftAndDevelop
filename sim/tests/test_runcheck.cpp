@@ -75,7 +75,9 @@ TEST_CASE("in games the QB checks runs only against walked-up pressure, and it p
         for (int guard = 0; guard < 400 && !game.over(); ++guard) {
             const PassSetup s = game.setup_for_next();
             if (game.over()) break;
-            const bool pressure = s.coverage == Coverage::Cover0 || (s.coverage == Coverage::Cover1 && s.blitz);
+            // (The mug look - two walked up in the A gaps - is a pressure look too, even when they bail:
+            // that's the disguise.)
+            const bool pressure = s.coverage == Coverage::Cover0 || (s.coverage == Coverage::Cover1 && s.blitz) || s.mug;
             if (s.run >= 0) ++runs;
             if (s.run_check != RunCheck::None) {
                 if (!pressure) ++quiet_checks;

@@ -17,11 +17,13 @@ struct LinemanRatings {
     int balance = 70;       // -> base width
     int anticipation = 70;  // -> how fast a blocker reads a move
     int pursuit = 70;       // -> angles chasing the ball carrier once off his block
+    int hustle = 75;        // -> effort chasing a play going away from him (Rob 2026-11-20)
     int speed = 70;         // -> top speed
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
     int discipline = 70;    // blocker: resists holding when beaten
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
+    int stamina = 75;       // in-game energy (energy.h)
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.

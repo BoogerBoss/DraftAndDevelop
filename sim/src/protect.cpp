@@ -22,6 +22,28 @@ namespace {
 
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
 
+// The chip's window (T: from the gun spot the back reaches the end about 1 s after the snap - the
+// research's 0.7 s is from a closer, under-centre set).
+constexpr Scalar kChipWindow = Scalar(1.1);
+
+} // namespace
+
+// The chip's shove on an end on side s (+1 left): back upfield, off his rush, and a little wider
+// (T: pushed inward - the research's "toward his inside" - it cut the end's corner for him: pressure
+// 25.5% with every dropback chipped against 21.8% without).
+Vec2 kChipShove(Scalar s) { return Vec2{Scalar(1400), s * Scalar(500)}; }
+
+namespace {
+constexpr Scalar kOlSpot[5] = {Scalar(2.8), Scalar(1.4), Scalar(0), Scalar(-1.4), Scalar(-2.8)}; // the line's spots across (m)
+
+Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
+{
+    const Vec2 d = to - from;
+    const Scalar dist = length(d);
+    if (dist < Scalar(0.05)) return {};
+    return d / dist * min(Scalar(1), dist / slow_radius);
+}
+
 } // namespace
 
 const char* to_string(Protection p)
@@ -31,6 +53,13 @@ const char* to_string(Protection p)
     case Protection::Jet: return "jet";
     case Protection::HalfSlideL: return "half slide left";
     case Protection::HalfSlideR: return "half slide right";
+    case Protection::SlideL: return "slide left";
+    case Protection::SlideR: return "slide right";
+    case Protection::BOB: return "BOB";
+    case Protection::SevenL: return "seven left";
+    case Protection::SevenR: return "seven right";
+    case Protection::MaxL: return "max left";
+    case Protection::MaxR: return "max right";
     }
     return "?";
 }
@@ -98,24 +127,111 @@ void PassPlay::declare_protection(bool run)
     // research half-slides every dropback with a route for the back; against our even front that
     // cut the four-man rush's pressure from about 40% to 22%.)
     Protection p = setup_.protection;
+    if (p == Protection::Auto && setup_.protection_menu) p = call_protection(int(off.size()), per_side, slide, unit_roll());
     if (p == Protection::Auto)
         p = pass_concept().drop == Drop::Quick || off.size() <= 1 ? Protection::Jet : (slide > 0 ? Protection::HalfSlideL : Protection::HalfSlideR);
-    if (p == Protection::HalfSlideL) slide_ = 1;
-    if (p == Protection::HalfSlideR) slide_ = -1;
+    // Seven and Max need their extra blockers: no tight end, it's the half slide (Max without a
+    // fullback or second tight end is Seven).
+    if ((p == Protection::SevenL || p == Protection::SevenR || p == Protection::MaxL || p == Protection::MaxR) && te_ < 0)
+        p = (p == Protection::SevenL || p == Protection::MaxL) ? Protection::HalfSlideL : Protection::HalfSlideR;
+    if ((p == Protection::MaxL || p == Protection::MaxR) && fb_ < 0 && te2_ < 0) p = p == Protection::MaxL ? Protection::SevenL : Protection::SevenR;
+    // A full slide needs the back to block the backside end: on a screen, the half slide.
+    if ((p == Protection::SlideL || p == Protection::SlideR) && pass_concept().routes[4] == Route::Screen)
+        p = p == Protection::SlideL ? Protection::HalfSlideL : Protection::HalfSlideR;
+    if (p == Protection::HalfSlideL || p == Protection::SlideL || p == Protection::SevenL || p == Protection::MaxL) slide_ = 1;
+    if (p == Protection::HalfSlideR || p == Protection::SlideR || p == Protection::SevenR || p == Protection::MaxR) slide_ = -1;
     prot_ = p;
     report_.protection = p;
-    if (p == Protection::HalfSlideL) {
+    const bool half = half_slide();
+    if (half && slide_ > 0) {
         pair_ol_ = {0, 2, 3, 4}; // the centre on the left tackle, the left guard free
         helper_ol_ = 1;
-    } else if (p == Protection::HalfSlideR) {
+    } else if (half) {
         pair_ol_ = {0, 1, 2, 4};
         helper_ol_ = 3;
     }
     // A slide-side 3-technique (outside the guard: Over, Under, Wide 9; section 16, *Fronts*): the
     // guard has him and the centre is the free zone blocker (the uncovered man slides).
-    if ((p == Protection::HalfSlideL && dl_start_y_[1] > Scalar(1.4)) || (p == Protection::HalfSlideR && dl_start_y_[2] < -Scalar(1.4))) {
+    if (half && ((slide_ > 0 && dl_start_y_[1] > Scalar(1.4)) || (slide_ < 0 && dl_start_y_[2] < -Scalar(1.4)))) {
         pair_ol_ = {0, 1, 3, 4};
         helper_ol_ = 2;
+    }
+    // A full slide (13 4.3): every lineman zones the gap on his slide-side shoulder and owns the first
+    // down lineman in it (the slide side's first; a gap with two, the second goes to the next man
+    // back); the backside end - outside the backside tackle - is the back's. The linemen left with
+    // nobody are free zone blockers: they pick up blitzers into their gaps and help.
+    if (full_slide()) {
+        const Scalar s = static_cast<Scalar>(slide_);
+        int order[4] = {0, 1, 2, 3};
+        std::stable_sort(order, order + 4, [&](int a, int b) { return dl_start_y_[std::size_t(a)] * s > dl_start_y_[std::size_t(b)] * s; });
+        bool taken[5] = {false, false, false, false, false};
+        for (int k : order) {
+            const Scalar ys = dl_start_y_[std::size_t(k)] * s;
+            int own = -1; // the lineman whose slide-side gap he's in
+            for (int o = 0; o < 5; ++o) {
+                const Scalar lo = kOlSpot[o] * s;
+                const bool widest = lo >= Scalar(2.7);
+                if (ys >= lo && (widest || ys < lo + Scalar(1.4))) own = o;
+            }
+            // Walk back from his gap's owner to the first lineman free (none: the back).
+            int o = own;
+            while (o >= 0 && taken[o]) {
+                int next = -1;
+                for (int qq = 0; qq < 5; ++qq)
+                    if (kOlSpot[qq] * s < kOlSpot[o] * s - Scalar(0.1) && (next < 0 || kOlSpot[qq] * s > kOlSpot[next] * s)) next = qq;
+                o = next;
+            }
+            // The backside end with the backside tackle's gap empty: the tackle takes him and the back
+            // has the backside edge instead (T: the back on an end gave up 20% sacks to a four-man rush).
+            if (o < 0) {
+                int bt = -1;
+                for (int qq = 0; qq < 5; ++qq)
+                    if (bt < 0 || kOlSpot[qq] * s < kOlSpot[bt] * s) bt = qq;
+                if (!taken[bt]) o = bt;
+            }
+            if (o < 0) {
+                pair_ol_[std::size_t(k)] = 6; // the back
+                back_pair_ = k;
+            } else {
+                pair_ol_[std::size_t(k)] = o;
+                taken[o] = true;
+            }
+        }
+        // The free ones, slide side first: the first is the helper (as the half slide's guard).
+        int n = 0;
+        int ol_order[5] = {0, 1, 2, 3, 4};
+        std::stable_sort(ol_order, ol_order + 5, [&](int a, int b) { return kOlSpot[a] * s > kOlSpot[b] * s; });
+        for (int o : ol_order)
+            if (!taken[o] && n < 2) free_ol_[std::size_t(n++)] = o;
+        helper_ol_ = free_ol_[0] >= 0 ? free_ol_[0] : 2;
+        if (back_pair_ >= 0) back_blocking_ = true;
+    }
+    // The tags (13 2.1, 4.4): scan - the back stays in looking until 0.9 s; chip - on his way out he
+    // chips the edge rusher on the man side (the slide's other side; in Jet or BOB the better one).
+    {
+        const bool back_free = pass_concept().routes[4] != Route::Screen && !full_slide() && pass_concept().fake <= 0;
+        const bool third_long = setup_.down >= 3 && setup_.to_go >= 7;
+        const Scalar scan_p = third_long ? Scalar(0.30) : Scalar(0.15);
+        const bool scan_roll = setup_.protection_menu && unit_roll() < scan_p;
+        scan_ = back_free && p != Protection::Jet && (setup_.scan == 1 || (setup_.scan < 0 && scan_roll));
+        report_.scan = scan_;
+        int cs = 0;
+        if (half_slide()) cs = -slide_;
+        else {
+            const LinemanRatings& l = setup_.rush[0];
+            const LinemanRatings& r = setup_.rush[3];
+            cs = (l.speed + l.finesse_moves + l.power_moves) >= (r.speed + r.finesse_moves + r.power_moves) ? 1 : -1;
+        }
+        const int de = cs > 0 ? 0 : 3;
+        const LinemanRatings& er = setup_.rush[std::size_t(de)];
+        const int edge_overall = (er.speed + er.finesse_moves + er.power_moves + er.technique) / 4;
+        const Scalar chip_p = edge_overall >= 85 ? Scalar(0.5) : Scalar(0.04);
+        const bool chip_roll = setup_.protection_menu && unit_roll() < chip_p;
+        if (back_free && !scan_ && pass_concept().drop != Drop::Quick && (setup_.chip == 1 || (setup_.chip < 0 && chip_roll))) {
+            chip_side_ = cs;
+            chip_de_ = de;
+            report_.chip = true;
+        }
     }
     // The hot count (13 4.2 step 6, 5.1): the off-ball threats the protection doesn't absorb - in
     // Jet everyone past the Mike; in a half slide also the first slide-side threat inside 3.5 yd
@@ -125,19 +241,44 @@ void PassPlay::declare_protection(bool run)
         std::vector<Threat> rest;
         for (const Threat& t : off)
             if (t.d != mike_) rest.push_back(t);
-        if (p == Protection::HalfSlideL || p == Protection::HalfSlideR) {
-            const Scalar sd = static_cast<Scalar>(p == Protection::HalfSlideL ? 1 : -1);
+        if (half_slide() || full_slide()) {
+            const Scalar sd = static_cast<Scalar>(slide_);
             for (std::size_t k = 0; k < rest.size(); ++k)
                 if (rest[k].p.y * sd > -Scalar(0.5) && rest[k].p.y * sd < Scalar(3.5)) {
                     rest.erase(rest.begin() + std::ptrdiff_t(k));
                     break;
                 }
-            for (std::size_t k = 0; k < rest.size(); ++k)
-                if (rest[k].p.y * sd <= Scalar(0.5)) {
-                    rest.erase(rest.begin() + std::ptrdiff_t(k));
-                    break;
-                }
+            // The back takes the first man-side one - not in a full slide (he has the end), where
+            // the second free lineman takes the next slide-side one instead.
+            if (!full_slide()) {
+                for (std::size_t k = 0; k < rest.size(); ++k)
+                    if (rest[k].p.y * sd <= Scalar(0.5)) {
+                        rest.erase(rest.begin() + std::ptrdiff_t(k));
+                        break;
+                    }
+            } else if (free_ol_[1] >= 0) {
+                for (std::size_t k = 0; k < rest.size(); ++k)
+                    if (rest[k].p.y * sd > -Scalar(2)) {
+                        rest.erase(rest.begin() + std::ptrdiff_t(k));
+                        break;
+                    }
+            }
         }
+        if (p == Protection::BOB && !rest.empty()) rest.erase(rest.begin()); // the back: the next one, either side
+        // Seven and Max: each extra blocker absorbs the first threat left on his side (the tight end
+        // on his; Max's fullback or second tight end on his).
+        auto absorb = [&](int rcv) {
+            if (rcv < 0) return;
+            const Scalar side = w_.body(receivers_[std::size_t(rcv)]).pos.y >= 0 ? Scalar(1) : Scalar(-1);
+            for (std::size_t k = 0; k < rest.size(); ++k)
+                if (rest[k].p.y * side > 0) {
+                    rest.erase(rest.begin() + std::ptrdiff_t(k));
+                    return;
+                }
+        };
+        const bool seven = p == Protection::SevenL || p == Protection::SevenR || p == Protection::MaxL || p == Protection::MaxR;
+        if (seven) absorb(te_);
+        if (p == Protection::MaxL || p == Protection::MaxR) absorb(fb_ >= 0 ? fb_ : te2_);
         if (!rest.empty()) {
             hot_side_ = rest[0].p.y >= 0 ? 1 : -1;
             hot_rcv_ = hot_side_ > 0 ? 1 : 2;
@@ -145,14 +286,232 @@ void PassPlay::declare_protection(bool run)
             report_.hot_expected = qb_knows_hot_;
         }
     }
-    if (p == Protection::HalfSlideL || p == Protection::HalfSlideR) {
-        back_release_ = Scalar(0.6);
+    if (p == Protection::BOB) {
+        back_release_ = scan_ ? Scalar(0.9) : Scalar(0.6);
+        helper_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup_.line[2].anticipation))));
+    }
+    if (chip_side_ != 0) back_release_ = kChipWindow; // out by then, chip or no chip
+    if (half_slide() || full_slide()) {
+        back_release_ = scan_ ? Scalar(0.9) : chip_side_ != 0 ? kChipWindow : Scalar(0.6);
         // A zone blocker reads entry into his gap with his normal lag; he isn't late (13 4.3).
         helper_sees_ = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(helper_ol_)].anticipation))));
     }
 }
 
-bool PassPlay::half_slide() const { return prot_ == Protection::HalfSlideL || prot_ == Protection::HalfSlideR; }
+bool PassPlay::half_slide() const
+{
+    return prot_ == Protection::HalfSlideL || prot_ == Protection::HalfSlideR || prot_ == Protection::SevenL || prot_ == Protection::SevenR ||
+           prot_ == Protection::MaxL || prot_ == Protection::MaxR;
+}
+
+// The offense's call from the whole menu (Rob 2026-11-20; 13 4.5, the weights T): the quick game,
+// screens and play-action keep their protection (Jet, or the half slide); a dropback picks by the look
+// and personnel - a half slide by default; Seven with a tight end on a deep drop, Max with a second
+// back or tight end too; a full slide toward a side the count shows three or more threats on (or the
+// better edge rusher); BOB against a balanced box. u: one uniform roll.
+Protection PassPlay::call_protection(int threats, const int per_side[2], int slide, Scalar u)
+{
+    const PassConcept& c = pass_concept();
+    if (c.drop == Drop::Quick || threats <= 1 || c.fake > 0 || c.routes[4] == Route::Screen) return Protection::Auto;
+    const bool deep = c.drop == Drop::Deep;
+    const bool overload = per_side[0] >= 3 || per_side[1] >= 3;
+    // The elite edge: a full slide toward him (13 4.5: x1.5).
+    auto edge = [&](int k) {
+        const LinemanRatings& r = setup_.rush[std::size_t(k)];
+        return (r.speed + r.finesse_moves + r.power_moves + r.technique) / 4;
+    };
+    const int el = edge(0), er = edge(3);
+    const bool elite = std::max(el, er) >= 85;
+    const int toward = overload ? (per_side[0] >= 3 ? 1 : -1) : (elite ? (el >= er ? 1 : -1) : slide);
+    // A zero look (nobody deep): keeping men in only adds rushers (their men green-dog) - the half
+    // slide and the hot instead (T: Max against Cover 0, 40% sacks).
+    bool zero = true;
+    for (BodyId d : defenders_) zero = zero && w_.body(d).pos.x < yards(10.5);
+    const Scalar keep = zero ? Scalar(0.2) : Scalar(1);
+    const Scalar w[5] = {
+        Scalar(1.0),                                                                           // half slide
+        keep * (te_ >= 0 ? (deep ? Scalar(0.45) : Scalar(0.15)) : Scalar(0)),                           // seven
+        keep * (te_ >= 0 && (fb_ >= 0 || te2_ >= 0) && deep ? Scalar(0.2) : Scalar(0)),                // max: shots only
+        overload ? Scalar(0.6) : (elite ? Scalar(0.3) : Scalar(0.08)),                         // full slide
+        !overload ? Scalar(0.25) : Scalar(0.05),                                               // BOB
+    };
+    Scalar total = 0;
+    for (Scalar x : w) total += x;
+    Scalar r = u * total;
+    int pick = 4;
+    for (int k = 0; k < 5; ++k) {
+        if (r < w[k]) {
+            pick = k;
+            break;
+        }
+        r -= w[k];
+    }
+    const bool left = (pick == 3 ? toward : slide) > 0;
+    switch (pick) {
+    case 1: return left ? Protection::SevenL : Protection::SevenR;
+    case 2: return left ? Protection::MaxL : Protection::MaxR;
+    case 3: return left ? Protection::SlideL : Protection::SlideR;
+    case 4: return Protection::BOB;
+    default: return left ? Protection::HalfSlideL : Protection::HalfSlideR;
+    }
+}
+
+// A full slide's free zone blockers (13 4.3, zone rule): each owns his slide-side gap and picks up the
+// first blitzer into it (closest to the QB first) once he reads it; the back has the backside end.
+void PassPlay::slide_pickups()
+{
+    const int tick = static_cast<int>(w_.tick());
+    const Scalar s = static_cast<Scalar>(slide_);
+    int order[7] = {0, 1, 2, 3, 4, 5, 6};
+    const Vec2 qb = w_.body(qb_).pos;
+    std::stable_sort(order, order + 7, [&](int a, int b) {
+        return length(w_.body(defenders_[std::size_t(a)]).pos - qb) < length(w_.body(defenders_[std::size_t(b)]).pos - qb);
+    });
+    for (int i : order) {
+        if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
+        const Body& d = w_.body(defenders_[std::size_t(i)]);
+        if (d.is_down()) continue;
+        const Vec2 at = seen(defenders_[std::size_t(i)], 4);
+        const Scalar ys = at.y * s;
+        bool taken = false;
+        for (int f : free_ol_) {
+            if (f < 0 || taken) continue;
+            bool busy = false;
+            for (const Pickup& pk : pickups_) busy = busy || pk.pair->blocker() == ol_[std::size_t(f)];
+            if (busy) continue;
+            const int sees = 3 + static_cast<int>(std::lround(9 * (1 - unit(setup_.line[std::size_t(f)].anticipation))));
+            const Scalar lo = kOlSpot[f] * s - yards(0.5), hi = kOlSpot[f] * s + Scalar(1.4) + yards(0.5);
+            const bool widest = kOlSpot[f] * s >= Scalar(2.7);
+            if (ys > lo && (widest || ys < hi) && at.x < yards(3) && tick >= sees) {
+                pick_up(ol_[std::size_t(f)], i, false);
+                taken = true;
+            }
+        }
+        if (taken) continue;
+        // The back (when the backside tackle has the end): the first backside blitzer to declare,
+        // until his release - the widest first (the order is by distance to the QB; the edge comes
+        // from outside).
+        if (back_pair_ < 0 && !back_blocking_ && screen_rcv_ != 4 && w_.time() >= Scalar(0.15) && w_.time() < back_release_ && ys < yards(0.5)) {
+            const int back_lag = 3 + static_cast<int>(std::lround(10 * (1 - unit(setup_.receivers[4].anticipation))));
+            const Vec2 sb = seen(defenders_[std::size_t(i)], back_lag), sb2 = seen(defenders_[std::size_t(i)], back_lag + 6);
+            const bool charging = sb.x < yards(4) && (sb.x - sb2.x) / (6 * kTickDt) < -2;
+            if (sb.x < yards(1.5) || charging) {
+                pick_up(receivers_[4], i, true);
+                continue;
+            }
+        }
+        if (at.x < yards(1)) report_.unblocked = true;
+    }
+}
+
+// BOB (13 4.3): the four down linemen man-blocked, the centre on the declared Mike if he comes (else,
+// after his lag and 6 ticks more, any blitzer passing within 1.5 yd of him), the back scanning both
+// sides - closest to the QB first - for the first one who declares, until his release.
+void PassPlay::bob_pickups()
+{
+    const int tick = static_cast<int>(w_.tick());
+    const Scalar t = w_.time();
+    bool center_busy = false;
+    for (const Pickup& pk : pickups_) center_busy = center_busy || pk.pair->blocker() == ol_[2];
+    int order[7] = {0, 1, 2, 3, 4, 5, 6};
+    const Vec2 qb = w_.body(qb_).pos;
+    std::stable_sort(order, order + 7, [&](int a, int b) {
+        return length(w_.body(defenders_[std::size_t(a)]).pos - qb) < length(w_.body(defenders_[std::size_t(b)]).pos - qb);
+    });
+    const bool mike_rushes = mike_ >= 0 && roles_[std::size_t(mike_)].job == Job::Blitz;
+    const int back_lag = 3 + static_cast<int>(std::lround(10 * (1 - unit(setup_.receivers[4].anticipation))));
+    const Vec2 cpos = w_.body(ol_[2]).pos;
+    for (int i : order) {
+        if (roles_[std::size_t(i)].job != Job::Blitz || picked_up_by(i) >= 0) continue;
+        const Body& d = w_.body(defenders_[std::size_t(i)]);
+        if (d.is_down()) continue;
+        const Vec2 at = seen(defenders_[std::size_t(i)], 4);
+        const bool centre_man = mike_rushes ? i == mike_ : (tick >= helper_sees_ + 6 && length(at - cpos) < yards(1.5));
+        if (!center_busy && centre_man && at.x < yards(3) && tick >= helper_sees_) {
+            pick_up(ol_[2], i, false);
+            center_busy = true;
+            continue;
+        }
+        const Vec2 sb = seen(defenders_[std::size_t(i)], back_lag), sb2 = seen(defenders_[std::size_t(i)], back_lag + 6);
+        const bool charging = sb.x < yards(4) && (sb.x - sb2.x) / (6 * kTickDt) < -2;
+        if (!back_blocking_ && screen_rcv_ != 4 && t >= Scalar(0.15) && t < back_release_ && (sb.x < yards(1.5) || charging) &&
+            (i != mike_ || center_busy)) {
+            pick_up(receivers_[4], i, true);
+            continue;
+        }
+        if (at.x < yards(1)) report_.unblocked = true;
+    }
+}
+
+// The chip (13 4.4): on his way out the back aims at the edge rusher's outside hip; reaching him within
+// 1.2 m before 1.1 s (kChipWindow) he knocks him off his rush - a shove back upfield (about 1500 N) for 6 ticks -
+// then releases into his route. A blitzer declaring first: he blocks him instead (the scan comes
+// first: half_slide_pickups, until his release).
+void PassPlay::chip_inputs(std::vector<BodyInput>& frame)
+{
+    if (chip_side_ == 0 || chip_de_ < 0) return;
+    const int tick = static_cast<int>(w_.tick());
+    const BodyId de = dl_[std::size_t(chip_de_)];
+    const Scalar s = static_cast<Scalar>(chip_side_);
+    if (tick < chip_force_until_) w_.apply_force(de, kChipShove(s));
+    if (chip_done_ || back_blocking_ || phase_ != PlayPhase::Dropback) return;
+    const Scalar t = w_.time();
+    if (t >= kChipWindow) {
+        chip_done_ = true;
+        return;
+    }
+    const Body& rb = w_.body(receivers_[4]);
+    const Body& d = w_.body(de);
+    if (t >= Scalar(0.1) && length(d.pos - rb.pos) < Scalar(1.2) && !d.is_down()) {
+        chip_done_ = true;
+        report_.chipped = true;
+        chip_force_until_ = tick + 6;
+        back_release_ = t; // out now, into his route from here
+        return;
+    }
+    Vec2 hip = d.pos + Vec2{-yards(0.5), s * yards(0.6)};
+    // Round the tackle, not through him: still inside him, he aims a yard outside his set first.
+    const Body& tk = w_.body(ol_[chip_side_ > 0 ? 0 : 4]);
+    if (rb.pos.y * s < tk.pos.y * s + Scalar(0.6) && rb.pos.x < tk.pos.x - Scalar(0.4)) hip = Vec2{min(tk.pos.x - Scalar(0.9), hip.x), tk.pos.y + s * Scalar(1.1)};
+    const Input in = Input::from_stick(steer_to(rb.pos, hip, Scalar(0.3)), kButtonSprint);
+    bool found = false;
+    for (BodyInput& bi : frame)
+        if (bi.id == receivers_[4]) {
+            bi.input = in;
+            found = true;
+        }
+    if (!found) frame.push_back({receivers_[4], in});
+}
+
+// A full slide's second free lineman (the first helps as the half slide's guard does): with nobody in
+// his gap he sits on the inside shoulder of the nearest rusher to him (13 4.3: "looking for work").
+void PassPlay::extra_free_inputs(std::vector<BodyInput>& frame)
+{
+    const int f = free_ol_[1];
+    if (f < 0) return;
+    const BodyId me = ol_[std::size_t(f)];
+    for (const Pickup& pk : pickups_)
+        if (pk.pair->blocker() == me) {
+            frame.push_back({me, pk.pair->blocker_input(w_.body(qb_).pos)});
+            return;
+        }
+    const Body& mb = w_.body(me);
+    const Vec2 qb = w_.body(qb_).pos;
+    Scalar best = 1e9;
+    Vec2 threat = mb.pos + Vec2{yards(1), 0};
+    for (BodyId d : dl_) {
+        const Body& b = w_.body(d);
+        if (b.is_down()) continue;
+        const Scalar dd = length(b.pos - mb.pos);
+        if (dd < best) {
+            best = dd;
+            threat = b.pos;
+        }
+    }
+    const Vec2 to_t = threat - qb;
+    const Vec2 spot = qb + normalized_or(to_t, {1, 0}) * max(yards(1.5), length(to_t) - Scalar(1.1));
+    frame.push_back({me, Input::from_stick(steer_to(mb.pos, spot, Scalar(0.5)))});
+}
 
 // After the snap, the half slide's pickups (13 4.3): the free slide-side guard takes the first
 // blitzer into the slide-side A / B gaps; the back takes the first man-side threat that declares

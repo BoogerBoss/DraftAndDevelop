@@ -591,7 +591,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    rolls, no named types or curves, development dials with outlier tails, measured class strength, scout lines.
 3. ~~**Scheme knowledge for players**~~ — **done:** approved 2026-11-19 (§4; proposals/03-scheme-knowledge.md).
    Q6 (Scheme guru) waits on #35.
-4. **Tendencies that coaching can shift.**
+4. **Tendencies that coaching can shift.** _**Deferred (Rob 2026-11-19):** skipped for now, to return later with a full
+   evaluation of tendencies: more tendencies for players, and tendencies introduced for coaches (one person model,
+   #27). Proposal kept as a starting point: proposals/04-coachable-tendencies.md._
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
@@ -633,8 +635,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 20. **Enhanced soak test:** add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury
     mix, coach pool size and quality, champion variety and dynasty length, long-run AI cap health; work through the
     current "watch" items.
-21. **Draft soak:** class quality spread, position depth by year, hit and bust rates by round, how drafted players
-    develop over a career.
+21. ~~**Draft soak**~~ — **done:** approved 2026-11-19 (proposals/21-draft-soak.md): follows every class through
+    careers; tiers relative to the league by position (Star top 5 %, Starter inside the starting jobs); hit = Star
+    from round 1, Starter+ from round 2 on; bust = round 1 Backup or worse, rounds 2–4 Washout; every bust and hit
+    split by scouting / play / injuries ("other" > 20 % fails); checks #2's class shape, round targets, development
+    measures, outliers and readability; 3 seeds × 20 seasons. Targets set from draft-outcome research first.
 
 **From the conflicts review (Rob, 2026-11-18)**
 22. ~~**Practice types and the weekly schedule**~~ — **done:** approved 2026-11-19 (§10; proposals/22-practice-types.md).

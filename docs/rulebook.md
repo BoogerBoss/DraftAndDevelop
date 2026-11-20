@@ -64,9 +64,21 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
   0.15 + 0.5 x tendency (about 40% at the middle); see section 17.
 - **Vision** (ball carriers): how well a back reads the holes (section 17). *Weak so far:* 30 and
   99 vision gain about the same, because linebackers converge on whatever lane he picks.
-- **Hustle** (not built yet; Rob, 2026-11-17): effort, the helper for pursuit. Pursuit sets the
-  angle; hustle decides whether he runs 50 yards to make the play or jogs in that direction (how
-  hard he chases once the play is going away from him, and for how long).
+- **Hustle** (Rob 2026-11-17; built 2026-11-20, `hustle` on every player, 0-100): effort, the helper
+  for pursuit. Pursuit sets the angle; hustle decides whether he runs 50 yards to make the play or
+  jogs in that direction.
+  - **Chasing a play going away from him** (every tackler after the catch or handoff, kick coverage
+    too): with the carrier more than 6 m off and moving away from him at more than 0.3 of his speed,
+    he keeps sprinting for 0.2 + 2.5 x hustle^2 s (0.4 s at 30, 0.8 at 50, 1.6 at 75, 2.5 at 95), then
+    eases to 0.4 + 0.5 x hustle of his sprint until the play comes back toward him. (T: at 0.4 + 4 h^2 s
+    and 0.45 + 0.4 h nearly every chase ended first - hustle 30 and 95 played the same.)
+  - **The rushers after the throw** run to the ball at 0.55 + 0.6 x hustle of a sprint (all of it from
+    75 up; 0.85 at 50).
+  - Tired players hustle less: it's in energy's mental group (section 25), and in the off-day and
+    clutch groups (section 23).
+  - Measured (T): chasing a carrier from 8 m behind for 3 s, a hustle-20 defender ends 19 m back, a
+    99 7.5 m. Every defender at 30: runs 4.63 a carry (4.51 at 75, 4.50 at 95), yards after the catch
+    5.9 (5.6). 800 games at the default 75: 21.4 points, 4.16 a carry.
 
 - **Reaction lag** (T): a defender sees everyone where they were 3 + 10 x (1 - anticipation)
   ticks ago (0.05 s elite, 0.22 s poor). Every read below uses what he sees, not where players are.
@@ -109,6 +121,31 @@ the lateral area he owns; "carry" is how deep he runs with a vertical before han
 **Disguise** (R, coverage review): a single-high call (Cover 1, 3, 3 Match, fire zone) shows
 two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30% by default
 (`PassSetup::disguise`, the coordinator's disguise dial). They rotate at the snap.
+- **Two-high shown single-high** (Rob 2026-11-20): Cover 2, Tampa 2, quarters, palms and 2-Man show
+  one safety in the middle (13, 2 x lean) and the other down in the box at (8, -4 x lean), both
+  running to their halves at the snap - on 0.5 x the disguise share (15% at the default). The safety
+  rotating up from 8 yd is late to his half: it costs the defence about 0.2 yards a dropback against
+  Cover 2 / 4 when it doesn't fool the QB. (T: 0.6 x with the other disguises, 2.9 sacks a team a game.)
+- **The mug look** (Rob 2026-11-20; R: 13 8.1-8.2): two defenders walked up into the A gaps at
+  (1.5, ±1.0) showing pressure. What it is depends on the call - the protection's count can't tell:
+  - Cover 3 / 3 Match (*MugBail*): the Mike and the weak hook, both bail to their hooks.
+  - Fire zone (*MugFire*): the Mike (his blitz, the lean-side A gap) and the weak safety, who bails
+    to the middle hook.
+  - Cover 0 (*MugZero*): the A-gap safety (rushing) and the Mike (man on the back - he rushes when the
+    back stays in).
+  - Cover 2, Tampa 2, quarters, palms: the Mike alone, bailing.
+  - A bailer takes a show step at the snap (half a yard forward for 0.2 s), then drops to his job.
+  - Measured (T; 11-on-11 tuner, every eligible call mugged, yards a dropback / sacks): fire zone 8.3 /
+    5.0% (9.8 / 4.0% without), Cover 0 4.3 / 7.1% (5.3 / 11.5%: the A-gap safety is picked up more,
+    but the QB's hot comes sooner), Cover 3 7.3 / 1.9% (7.1 / 2.1%), Cover 2 6.5 (5.8): it pays with
+    pressure behind it and costs a little when everyone bails. The QB's run check reads the mugs as
+    walked-up pressure (section 17) - checking out of runs against a bail is the disguise working.
+- **Press-bail** (Rob 2026-11-20): Cover 3 / 3 Match corners show press on #1 (a yard off, half a yard
+  inside) and bail to their thirds at the snap: no jam, and a deep third played from the line. With
+  one safety deep and both #1s pressed, the QB's pre-snap guess is man (section 14).
+- **Call sheet** (T): the mug on 10% of Cover 0 and fire-zone calls and 5% of the other zone calls,
+  press-bail on 10% of Cover 3 / 3 Match - all x the disguise dial / 30; no mug inside the 5 or with a
+  creeper. (T: mugs at 15% / 8% gave 21.2 points and 2.88 sacks a team a game.)
 
 ### Cover 1 (man free) and Cover 1 robber blitz
 | Defender | Spot | Job |
@@ -400,6 +437,67 @@ middle as a robber instead.
     dog: the QB's hot). Seven rush against six; a rusher comes free on 65% of Cover 0 snaps (was
     83%; the research's 35-55% is for a six-man rush).
   - Anyone else coming is unaccounted (the QB's: hot). An edge blitzer outside the slide is one.
+- **The protection menu** (Rob 2026-11-20; R: 13 2.1, 4.3-4.5; `protect.cpp`). Games call from the
+  whole menu (`Rules::protection_menu`); with it off, Auto is Jet or the half slide as above.
+  - **Full slide** (toward a side): every lineman zones the gap on his slide-side shoulder and owns
+    the first down lineman in it; a second lineman in the same gap goes to the next man back. The
+    backside end - outside the backside tackle - is the back's, unless the backside tackle's own gap
+    is empty: then the tackle takes the end and the back checks the backside edge (the first
+    backside blitzer to declare, until 0.6 s). The linemen left with nobody are free zone blockers:
+    each picks up the first blitzer into his gap (half a yard either side), the first also helps
+    inside as the half slide's guard does, the second sits on the inside of the nearest rusher. A
+    back on an end blocks with the back's pickup ratings and reaches for him from 2 m. (T: the back
+    on the end against a plain four-man rush gave up 20% sacks; the tackle taking him when his gap
+    is empty brought it to the half slide's level.) A stunt toward the back's side plays on the
+    slide side instead (not built: a game against the back).
+  - **BOB** (big on big): the four down linemen man-blocked as in Jet; the centre on the declared
+    Mike if he rushes (else, after his read and 6 ticks more, any blitzer passing within 1.5 yd of
+    him); the back scans both sides, closest to the QB first, for the first blitzer to declare (at
+    the line or charging it), until 0.6 s.
+  - **Seven:** a half slide with the tight end kept in on his edge - he takes any blitzer on his half
+    (outside half a yard) inside 3 yd of the line. **Max:** Seven plus the fullback (or the second
+    tight end) - the fullback takes the first blitzer on his side, inside or out. A kept-in man who
+    is the first read runs his route. Each absorbs the next threat on his side in the hot count.
+  - **Kept-in blockers** (all of them, Rob 2026-11-20): with nobody coming between 0.15 and 0.8 s
+    they give the end on their side one shove as he passes (within 1.2 m: about 1500 N back upfield
+    and a little wider, 6 ticks); they release at 1 s unless a blitzer is still coming at the QB on
+    their side (then they wait, to 2 s). A man defender whose man stays in rushes half the time
+    (green dog), decided at 0.4 s; the other half he stays on him. (T: always rushing, Max gave up
+    9.3% sacks against the half slide's 5.8% from the same personnel.) The back's man still always
+    rushes.
+  - **Tags:** *scan* - the back stays in looking until 0.9 s (not 0.6). *Chip* - the back aims at the
+    man-side edge rusher's outside hip (round his tackle, not through him) and, reaching him within
+    1.2 m before 1.1 s, shoves him back upfield (as the kept-in help), then runs his route from
+    there; a blitzer declaring first, he blocks him instead. (T: the research's 0.7 s window - from
+    the gun spot the back never got there; pushed inward, the chip cut the end's corner for him.)
+  - **The call** (AI, T): the quick game, screens, play-action and a box with at most one off-ball
+    threat keep Jet / the half slide. Otherwise weights: half slide 1; Seven 0.45 on a deep drop
+    with a tight end (0.15 other drops); Max 0.2 on deep drops with a fullback or second tight end;
+    full slide 0.6 when the count shows three or more threats on a side (toward them), 0.3 toward an
+    elite edge rusher (pass-rush average 85+), 0.08 otherwise; BOB 0.25 (0.05 against an overload).
+    Against a zero look (nobody deeper than 10.5 yd) Seven and Max x0.2. Scan on 15% of the rest
+    (30% on 3rd and 7+); chip on 4% (50% against an elite edge rusher). The calls roll on the
+    protection's own stream.
+  - **Measured** (T; 11-on-11 tuner, 60 reps x concept x coverage, every dropback forced):
+
+    | Protection | Personnel | Pressure | Sacks | Yards a dropback |
+    |---|---|---|---|---|
+    | Half slide | 10 | 21.8% | 4.5% | 6.14 |
+    | Full slide | 10 | 24.2% | 5.1% | - |
+    | BOB | 10 | 30.2% | 4.6% | 5.85 |
+    | Half slide + scan | 10 | 22.6% | 4.7% | 6.01 |
+    | Half slide + chip | 10 | 25.4% | 5.1% | 6.35 |
+    | Half slide | 11 | 22.2% | 5.2% | 6.33 |
+    | Seven | 11 | 23.2% | 5.5% | 6.21 |
+    | Half slide | 21 | 23.0% | 5.8% | 5.51 |
+    | Max | 21 | 26.3% | 8.2% | 5.15 |
+
+    The chip cuts Cover 0 sacks (7.9% against 12.2%) and costs against man (Cover 1 3.3% against
+    1.2%: the back's route comes late). Max loses to Cover 0 (39.7% sacks: two or three routes
+    against tight man - coverage sacks after 3 s) and to 2-Man (9.6%), which is why the call keeps
+    it to shots and off zero looks. 400 games: 2.76 sacks per team (2.64 before), 21.7 points,
+    7.21 yards a pass attempt. The five-man share (only the line blocked) is about 90% of dropbacks
+    (research 70%+).
 - **The hot count** (R: 13 4.2 step 6, 5.1-5.2; `protect.cpp`, `pressure.cpp`): the off-ball threats
   the protection doesn't absorb - in Jet everyone past the Mike; in a half slide also the first
   slide-side threat inside 3.5 yd (the free guard) and the first man-side one (the back). If one is
@@ -447,6 +545,13 @@ middle as a robber instead.
   - Measured: stunting every four-man rush, clean 51% (slide side 79%, man side 48%), pressure and
     sacks about level with no stunt (clean ones cost the end's jab; late and free ones pressure 44%
     and 52%). The research expects +6 points of pressure and +2 of sacks on stunt snaps.
+  - **Twist** (T-T; Rob 2026-11-20): the stunt side's tackle crashes across the centre at the far A
+    gap (0.8 yd the other side) until hands lock; the other tackle jabs at his guard until t_loop,
+    then loops flat behind him to the near A gap on the stunt side (a yard into the backfield, a yard
+    across) and turns up at the QB. The pass-off rolls as for Tex with base 0.75 (0.88 when the
+    centre zones: a half or full slide) - the centre sees it all. (T: at 0.65 / 0.80 twisting every
+    four-man rush took sacks from 5.5% to 8.9%, Tex's 6.9%.) Measured (11 personnel, every four-man
+    rush twisting): sacks 7.9% (none 5.5%, Tex 6.9%; research +1.5 to +3), clean 79%.
 - **Mike creeper** (R: 13 8.1-8.2; Cover 3 / 3 Match only): the Mike rushes the lean-side B gap (2.3
   yd) from (4.5, 1.5), the weak hook takes the middle, and the lean-side end drops: a sell step
   (0.2 s to the line), then to the hook / curl window (7 yd deep, 5 out) at 85% speed, where he sits,
@@ -522,6 +627,8 @@ zones, Cover 0, and the Cover 1 robber blitz.
   | Man lean | Cover 1, 2-Man and Cover 0 weights x (0.5 + r) |
   | Disguise | the disguise share |
   | Bracket | chance of bracketing (below) |
+  | Odd front (Rob 2026-11-20) | the odd front's share x (r / 50): 15% of early-down snaps at 50 |
+  | Slant | the slant rate x (r / 50) |
 - **Robber blitz:** 45% of Cover 1 calls (60% on 3rd and 3-10) x the aggression factor (never in
   two-minute).
 - **Bracket:** in Cover 1 (no blitz) or 2-Man, if the offense's best receiver beats the
@@ -535,6 +642,10 @@ zones, Cover 0, and the Cover 1 robber blitz.
   under 10% each (T: wide 9 at 45% - 3rd-and-long sacks 11.9% against it, 6.3% against the even
   front: its two 3-techniques beat the guards in game situations); otherwise even 30%, over 35%,
   under 25%, wide 9 10%. A slant on 15% of the other snaps on 1st and 2nd down, 8% later, either way.
+  Then (Rob 2026-11-20) the odd front on 15% of the non-goal-line snaps (6% on passing downs) x the
+  coordinator's odd-front dial / 50, and the slant rate x his slant dial / 50.
+- **Stunt kinds** (Rob 2026-11-20): E-T 35%, the twist 15%, Tex 50% of the stunts. (T: twists on 20%
+  made 2.80 sacks a team a game, 2.77 at 15%.)
 - Decision 19: only what a coordinator can know (down, distance, field, clock, score,
   personnel). No reading the offense's call.
 
@@ -721,9 +832,14 @@ are all his **decisions** rating (r below = decisions / 100).
   **zero**; two deep, one 4+ yd left of the middle and one 4+ yd right = **two-high**; otherwise
   **one-high**. Honest looks always read right (Cover 2, Tampa 2, quarters, palms, 2-Man two-high;
   Cover 1, Cover 3, 3 Match, fire zone one-high; Cover 0 zero).
-- **Disguise** (12 2.3): a single-high call shown two-high (section 3, 30% of single-high calls)
-  fools him unless he spots it, chance 0.05 + 0.40 x r (disguise quality fixed at average until the
-  coordinator has a dial): 0.17 at 30, 0.37 at 80, 0.45 at 99.
+- **Disguise** (12 2.3): a single-high call shown two-high (section 3, 30% of single-high calls) -
+  or a two-high call shown single-high (15%) - fools him unless he spots it, chance 0.05 + 0.40 x r
+  (disguise quality fixed at average until the coordinator has a dial): 0.17 at 30, 0.37 at 80, 0.45
+  at 99.
+- **The press alert** (Rob 2026-11-20): his pre-snap man / zone guess (which branch the first read
+  takes) is man against no safety deep, or against one deep with both #1s pressed (a defender within
+  2 yd of each at the snap) - fooled by Cover 3's press-bail. He re-reads man or zone after the snap
+  as before.
 - **The side** (12 2.6): symmetric concepts start on the side that scores higher:
   - -1 per underneath defender (under 10 yd deep) more than 4 yd to that side;
   - one-high: +0.8 if the post safety is shaded 2+ yd the other way; +0.4 if the rotated-down
@@ -1174,6 +1290,7 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 | Under | 3.5 (5) | 0.6 (1) | 2.0 (3-technique) | 4.2 | C / A / B / C |
 | Wide 9 | 5.0 | 2.0 | 2.0 | 5.0 | C / B / B / C |
 | Goal line | 2.1 | 0.69 | 0.69 | 2.1 | B / A / A / B |
+| Odd (Rob 2026-11-20) | 5.0 (stand-up OLB) | 2.4 (4i) | 0 (nose) | 3.0 (5-technique) | C / B / A / C |
 
 - **Gaps:** each lineman owns the gap nearest where he lines up (ends first; section 17's run fits),
   and the box players take the open ones - against the wide 9 the A gaps, against the goal line
@@ -1211,6 +1328,30 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   converted 63% against the goal-line front, 68.5% against the even front, 71-72% against the others.
   The goal-line front is boom or bust: more stuffs and more 10+ runs (the C gaps belong to walked-up
   linebackers).
+- **The odd front** (Rob 2026-11-20; a 3-4 look): a stand-up outside linebacker wide on the strong
+  side (he rushes from there as an edge rusher with that end's ratings; the tackle kick-slides to his
+  width as against the wide 9), a 4i on the strong tackle's inside shoulder (the guard has him - in a
+  half slide he's the slide-side 3-technique), a nose head-up on the centre and a 5-technique outside
+  the weak tackle. The open gaps are the weak side's A and B; the box takes them. Not built: the
+  outside linebacker dropping into coverage, a second stand-up rusher.
+- **The box shifts with the front** (Rob 2026-11-20): each off-ball defender in the box (within 6 yd
+  deep and 3 yd across, not a blitzer) moves toward the open gap nearest the one he'd have had
+  against the even front - 70% of the way, at most 1.2 yd (the Mike about 1.1 yd weak against Over
+  and the odd front, none against Under, where the open gap is his). Same on runs and passes (the
+  defence doesn't know which). (T: out to 4.5 yd across it moved the man over a tight end off him and
+  the QB's run check read him as an extra man in the box.)
+- **Measured** (T; run tuner, 11 personnel, 40 reps x run x coverage; pass tuner 30 reps):
+
+  | Front | Runs a carry | Stuffed | 10+ | Pass yards a play | Pressure | Sacks |
+  |---|---|---|---|---|---|---|
+  | Even | 4.72 | 18.2% | 13.7% | 7.5 | 29.6% | 5.5% |
+  | Over | 3.98 | 20.3% | 9.3% | | | |
+  | Under | 4.24 | 21.3% | 10.2% | | | |
+  | Odd | 4.31 | 23.6% | 11.7% | 6.7 | 23.6% | 5.1% |
+
+  The box shift is worth 0.0-0.15 a carry to the defence (Over 3.98 against 3.98 unshifted, Under 4.24
+  against 4.39, odd 4.31 against 4.42). The odd front stops runs better than the even front and rushes
+  less (one fewer hand in the dirt inside).
 - **In games:** the call sheet's mix (section 12).
 
 ## 17. Runs
@@ -1570,38 +1711,40 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     loaded boxes, heavy sets and short yardage. The fix that's left is calibration - aiming the
     tuner's neutral run at about 4.7 - not a missing rule.
 - **Defense:**
-  - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
+  - Hustle (section 2, built 2026-11-20): effort on the backside before the ball declares (today he
+    plays his fit at full speed), loafing in coverage.
   - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
     behind his blocks, setting up a cut, then bursting through the hole; and he tires. Likely tied
     to vision, stamina and the run read (section 17), and to hustle on the defensive side.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Fronts beyond the five four-man ones (section 16, *Fronts*): odd fronts (a nose and two 4i / 5
-    techniques with a stand-up outside linebacker), the linebackers shifting with Over / Under,
-    line games beyond Tex and E-T (twists, the two-tackle game), the coordinator's front and slant
-    dials. Runs into the robber blitz still make about 2.6 yd: the QB flips them away from the
+  - Fronts (section 16, *Fronts*; the odd front, the box shift, the twist and the front and slant
+    dials built Rob 2026-11-20): the odd front's outside linebacker dropping, two stand-up rushers
+    (Tite / bear looks), games by the end and the outside linebacker. Runs into the robber blitz still make about 2.6 yd: the QB flips them away from the
     robber (section 17), but nothing blocks him.
   - Gap runs (section 16): the tight-end and fullback versions (H-back kick-out, fullback lead) wait
     for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 4.3 (30% stuffed, 12% of
     carries 10+: the boom-or-bust run; NFL power about 4.0-4.3). Inside zone is stuffed only 3%
     (NFL about 17%). The end's spill / box choice is a coin flip until
     the coordinator has the dial.
-  - Six-man protection with a tight end.
   - The call sheet's pressure: a Mike creeper on 10.4% of Cover 3 / 3 Match calls (26% sims x 40%
     creepers; x1.5 on 2nd down and 3rd-and-3-to-7; x the aggression dial), a Tex stunt on 18% of
     four-man rushes (x1.5 on 3rd and 7+, x1.3 in the two-minute drill, x0.5 on 1st and 10), 40% of
     them E-T (section 10). Twists, the other sims, fire-zone variants, mugs, overloads and the
     pressure-style dial are next
     (13 step 5).
-  - Protections beyond Jet and the half slide (full slide, BOB, Seven, Max, scan and chip tags), the
-    zone blocker's roll to an edge rusher, a man blocker freed by a dropping lineman, the pair pool
+  - Protections (section 10 has the menu, Rob 2026-11-20): the zone blocker's roll to an edge rusher,
+    a full slide's back against a stunt, the TE chip, the pair pool
     (a blocker passing his man off), and the pre-snap hot count with sight routes (13 steps 2-5).
     Against Cover 0 a rusher still comes free on 83% of snaps (the green dog or the edge; the
     research's target is 35-55%); with the hot count and sight routes Cover 0 sacks are 9.6% (were
     13.2%; target 8-10%). The QB throws his pre-snap hot on about a fifth of the snaps he expected
     it (target 50-70%). Full games: 3.4 sacks per team (NFL 2.2-2.8) - the call sheet blitzes and
     stunts more on 3rd and long than the tuner's mix, and the QB doesn't move in the pocket yet.
-  - Disguise beyond the safety shell.
+  - Disguise (section 3 has the mug look, press-bail and two-high shown single-high; Rob 2026-11-20):
+    a disguise-quality dial (how late the rotation shows), the safety rotation timed to the snap count,
+    the mug's late landmark (2 yd shallower for 1.2 s), RatCreeper / FireEdge / Overload5 / TwoHighFire.
+    800 games after all three: 21.7 points, 2.84 sacks a team (a hair over 2.8), 7.16 yards a pass.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).
   - Motion.
@@ -1966,3 +2109,123 @@ block shedding 68, the new **blocking** rating - blocking in space - 70).
 - **Short of the NFL:** punt returns are all-or-nothing - mostly 0-10 yd or a breakaway, few of
   10-20 (about 6% against the NFL's ~20%), and touchdowns run a little high. Not built: kick-return
   schemes, punt-block and punt-safe modes, fakes, penalties on kicks, wind.
+
+## 25. In-game energy and the rotation
+
+Rob 2026-11-20; R: docs/design/proposals/32-rust-fatigue-wear.md section 1 (every number a
+placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare_snap`,
+`Game::energy_play`; `Rules::energy`.
+- **Energy:** 0-100 per player, live in the game. At kickoff min(100 - 30 x fatigue, 100 - 20 x
+  wear) - fatigue and wear (0..1) come from management (`Team::fatigue`, `wear`, by person; 0 until
+  it sends them); the second is his cap all game.
+- **What a play costs** (as the sim measured it: `PassReport::effort`): 0.8 + 0.14 per metre he
+  moved + 0.45 per metre at a sprint (over 6 m/s) past the first 20 + 1.1 per second in a block or a
+  grip, x (1.35 - 0.7 x stamina / 99). At stamina 50: standing 0.8, a lineman's snap about 4, a deep
+  route about 10, a 75-yard run about 31 (the proposal: 1 / 3.5 / 6 / 25-35). (T: at 0.5 / 0.1 / 0.35
+  / 1.2 a receiver's average snap cost 2.1 and nobody's energy went under 86 in a game.) Every cost
+  adds to his game workload.
+- **Recovery** after every play, x (0.6 + 0.8 x stamina / 99) x (1 - 0.4 x workload / capacity, at
+  least 0.6), capacity = 120 + 120 x stamina / 99:
+  - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
+    minutes, not ahead; or the 2nd quarter's last 2);
+  - off the field (every play, the opponent's too): +5; a kick is a play with everyone off (the kick
+    units themselves aren't tracked yet);
+  - a timeout or the two-minute warning +4; the end of the 1st and 3rd quarter (and before overtime) +6;
+  - halftime: 90% of the way back to his kickoff level, and a third of his workload cleared.
+  - Never above his cap.
+- **Effects** below 80, per point under it: physical ratings -0.3 (speed, hit power, trucking,
+  breaking tackles, balance; a lineman's strength, speed, balance, footwork; a QB's arm), technical
+  -0.1 (route running, hands, coverage, press and release, tackling, shedding, elusiveness, ball
+  skills, blocking, ball security; a lineman's technique and moves; a QB's accuracy), mental -0.1
+  (anticipation, play recognition, vision, pursuit; a lineman's reads; a QB's decisions). Applied to
+  the ratings for each snap. Words (for display): fresh 90+, good 80-90, tired 60-80, exhausted.
+- **The bench and the rotation:** one backup per rotating group (`Team::bench`): a back, a receiver,
+  an edge rusher, an interior lineman, a defensive back, a linebacker (each the default starter less 7
+  points). Before each snap each backup takes at most one slot in his group: the tiredest starter
+  below 72 (or already out) if the backup is 10 fresher - that starter stays out until he's back to
+  88 - else the starter furthest over his slot's planned share of the snaps, if the backup is at 85+.
+  Planned shares: back 62%, receivers 90%, ends 80%, tackles 68%, linebackers 93%, defensive backs
+  97%. QBs and linemen never come out (no backups for them; the proposal subs them only below 50).
+- **Reported** (`Game::load`): each person's energy, kickoff level, cap, lowest, workload, game load
+  (workload / 400), snaps, engagements (hands locked on him or by him) and falls; each unit's snaps.
+- **Measured** (T; 400 games, all stamina 75; share of the unit's snaps / lowest energy / game load):
+
+  | | Snaps | Lowest | Load | Proposal |
+  |---|---|---|---|---|
+  | QB | 100% | 97 | 0.14 | 100% |
+  | Centre | 100% | 92 | 0.26 | 100% |
+  | Receiver (A) | 89% | 80 | 0.40 | WR1 85-95% |
+  | Back | 62% | 90 | 0.23 | RB1 55-70% |
+  | End / tackle | 80% / 68% | 87 / 90 | 0.34 / 0.31 | edge 75-85%, DL 60-75% |
+  | Corner / safety | 96% / 97% | 78 / 86 | 0.41 / 0.32 | 95%+ |
+  | Mike | 92% | 87 | 0.29 | LB 85-100% |
+
+  A corner with stamina 30 bottoms out about 58 in a game, with 95 about 84. Games are unchanged: 21.6
+  points, 2.76 sacks, 4.14 yards a carry. Energy matters in long drives, the hurry-up and after long
+  runs; a normal snap costs about what the time between snaps gives back.
+- **Not built:** injuries (the proposal's x (1 + (80 - E) / 40) below 80), the kick units' energy,
+  the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60, back at 92 / 88 /
+  85) and snap limits, backups for QBs and linemen, a second backup per group, heat and altitude.
+
+## 26. Resilience and the coaches' minds
+
+Rob 2026-11-20; R: docs/design/proposals/27-traits-alignment.md (resilience, consistency,
+concentration, clutch for players and coaches). Every number a placeholder.
+- **Resilience after a mistake** (players; personality, 1..20, `resilience`): after his own
+  interception (the QB), drop (the target) or fumble (whoever had it: the QB on a sack, scramble,
+  sneak or keep; the catcher after a catch; else the back) his technical and mental ratings (the
+  off-day groups, section 23; a QB's accuracy and decisions) drop 6 points at resilience 1, 3 at 10,
+  0 at 20 (straight lines between) for his next 4 snaps on the field. One-sided: nobody plays better
+  after a mistake. In 400 games about 2.8 dips a team a game.
+- **Play-calling** (Rob 2026-11-20; `HeadCoach::play_calling` calls the offence,
+  `Coordinator::play_calling` the defence; 0-100, 50 = league average): below 50, now and then a call
+  that ignores the situation - 0.25 x (1 - pc)^1.5 - 0.25 x 0.5^1.5 per call (0 at 50 and above: the
+  league's tables already hold an average caller's): on offence run or pass at even odds and the
+  concept from the six everyday ones whatever the distance; on defence the league's base coverage mix
+  with no situation, personnel or dial adjustments. At 10, 24% of calls. Its own random stream.
+- **A play-caller's resilience:** after a costly call - his offence threw an interception or lost a
+  fumble; his defence gave up a touchdown or a play of 20+ yards - his play-calling drops by twice the
+  players' table (12 points at resilience 1, 6 at 10, 0 at 20) for his next 3 calls. In 400 games
+  about 7 play-caller dips and 0.3 situation-blind calls a team a game at the defaults.
+- **The coaches' minds on game day** (Rob 2026-11-20; #27: the players' hidden traits, shared by the
+  head coach and the coordinator, 1..20):
+  - **Consistency - an off game:** rolled at kickoff on the players' off-day table (section 23: 20% at
+    10, 35% at 1, 5% at 20; 1-6 points), x2 on his play-calling and (the head coach) game management
+    for the game. One-sided.
+  - **Clutch - big moments** (the players' test: a playoff game, overtime, the 4th quarter's last 5
+    minutes within 8): both move by (clutch - 10.5) / 9.5 x 5 x 2 points - up to 10 either way. Like
+    every play-calling and game-management effect, only a rating below 50 makes mistakes, so a lift
+    shows only on a below-average coach. (T: playoff games at play-calling 45: 322 situation-blind
+    calls in 30 games at clutch 1, 5 at 20.)
+  - **Concentration - a blunder at a key moment:** in a big moment each decision point is a blunder
+    with chance 4% at concentration 1, 1% at 10, 0.2% at 20 (straight lines between): a fourth-down
+    call against the chart (the less likely of go or kick), a timeout wasted before a snap (it stops
+    the clock and gives everyone a timeout's rest), or slow to the line in the hurry-up (the clock runs
+    as in a huddle). Each is a line in the play-by-play. (T: 40 games, concentration 1: 12 blunders, 20:
+    none.)
+  - The off game and clutch move his play-calling (calls that ignore the situation) and the head
+    coach's game management (the 2-point chart and fourth-down errors, section 19).
+  - 400 games at the defaults: 0.7 situation-blind calls a team a game; points 21.7, sacks 2.75.
+  - Not built: coaches' off games shown anywhere but the API (`Game::coach_off`); an offensive
+    coordinator separate from the head coach; challenges.
+
+## 27. Snaps per role
+
+Rob 2026-11-20; R: docs/design/proposals/26-proficiency-position-or-role.md (the roles inside the
+positions). Each play tags the role every player lined up in (`PassReport::roles`, `SnapRole`) and
+the game counts each person's snaps by role (`PlayerLoad::role_snaps`), so management doesn't have
+to estimate them from the depth chart.
+- **Offence:** QB; the back - HB, third-down back (3rd / 4th and 7+), goal-line back (inside the 3);
+  receivers - boundary (#1, outside), slot, tight end (in-line or wing: 11, 12, 13, 22), fullback
+  (21, 22); LT, LG, C, RG, RT.
+- **The front** (by where he lines up across): nose (within 0.7 m of the centre: the 1-technique, the
+  odd front's nose), tackle (to 2.6 m: 2i, 3-technique, 4i), left / right end, edge (4.6 m or wider:
+  the wide 9), the odd front's stand-up outside linebacker.
+- **The back seven:** outside corners; the nickels - or in base (12, 21, 13, 22) the Sam (the
+  linebacker on the tight end's side) and the Will; the Mike; safeties single-high (free or post
+  safety), two-high (a deep half, a quarter, palms, the bracket's cap) or box (down: robber, hook,
+  blitz, man).
+- Measured (400 games): receiver B 40% slot, 56% tight end, 4% fullback; the back 86% HB, 12%
+  third-down, 2% goal line; the left end 78% end, 12% wide-9 edge, 7% stand-up OLB; the free safety
+  63% single-high, 33% two-high. Not built: dime, big nickel, flex tight end, the gadget and Mike /
+  Sam / Will in the nickel package (the nickel's linebacker is always the Mike).

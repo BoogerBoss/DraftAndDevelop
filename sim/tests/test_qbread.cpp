@@ -171,3 +171,77 @@ TEST_CASE("the classic QB is still there behind its flag, and both are determini
     classic.run();
     CHECK(engine.hash() != classic.hash());
 }
+
+// Rob 2026-11-20: disguise beyond the safety shell.
+TEST_CASE("a two-high call shown as single-high: the QB reads closed, the safeties rotate out to their halves")
+{
+    int disguised = 0, fooled = 0, reid = 0;
+    for (int i = 0; i < 100; ++i) {
+        PassSetup s = eleven(0, i % 2 ? Coverage::Cover2 : Coverage::Cover4, 1500 + std::uint64_t(i));
+        s.disguise = 1; // x0.5 for a two-high call
+        PassPlay p(s);
+        if (!p.report().disguised) continue;
+        ++disguised;
+        CHECK(p.report().shell_seen == (p.report().fooled ? Shell::Closed : Shell::Open));
+        if (p.report().fooled) ++fooled;
+        p.run();
+        if (p.report().reid_time > 0) ++reid;
+    }
+    MESSAGE("two-high shown single-high: disguised " << disguised << "/100, fooled " << fooled << ", re-identified " << reid);
+    CHECK(disguised > 35);
+    CHECK(disguised < 65);
+    CHECK(fooled > disguised / 3);
+    CHECK(reid > 0);
+}
+
+TEST_CASE("the mug look: two in the A gaps; Cover 3 bails both, the fire zone sends one, Cover 0 sends the safety")
+{
+    auto mugs = [](Coverage cov) {
+        PassSetup s = eleven(2, cov, 1600);
+        s.mug = true;
+        s.disguise = 0;
+        PassPlay p(s);
+        int at_line = 0, rushing = 0;
+        for (int i = 0; i < 7; ++i) {
+            const Vec2 d = p.world().body(p.defender(i)).pos;
+            if (d.x < yards(2) && fsim::abs(d.y) < yards(1.5)) {
+                ++at_line;
+                if (p.blitzing(i)) ++rushing;
+            }
+        }
+        CHECK(p.report().mugged);
+        // A bailer is 6 yd or more off the line by 1.5 s.
+        int deep = 0;
+        while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
+        for (int i = 0; i < 7; ++i)
+            if (!p.blitzing(i) && p.world().body(p.defender(i)).pos.x > yards(6)) ++deep;
+        return std::array<int, 3>{at_line, rushing, deep};
+    };
+    const auto c3 = mugs(Coverage::Cover3), fz = mugs(Coverage::FireZone), c0 = mugs(Coverage::Cover0);
+    MESSAGE("mugs at the line / rushing: cover 3 " << c3[0] << "/" << c3[1] << ", fire zone " << fz[0] << "/" << fz[1] << ", cover 0 " << c0[0] << "/" << c0[1]);
+    CHECK(c3[0] == 2);
+    CHECK(c3[1] == 0);
+    CHECK(fz[0] == 2);
+    CHECK(fz[1] == 1);
+    CHECK(c0[0] == 2);
+    CHECK(c0[1] >= 1);
+    CHECK(c3[2] >= 5); // everyone not rushing is in coverage
+}
+
+TEST_CASE("press-bail Cover 3: the corners show press, the QB guesses man, the corners bail to their thirds")
+{
+    PassSetup s = eleven(2, Coverage::Cover3, 1700);
+    s.press_bail = true;
+    s.disguise = 0;
+    PassPlay p(s);
+    CHECK(p.report().press_bail);
+    CHECK(p.world().body(p.defender(0)).pos.x < yards(2.5));
+    CHECK(p.report().man_guess);
+    while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
+    CHECK(p.job(0) == Job::DeepThird);
+    CHECK(p.world().body(p.defender(0)).pos.x > yards(7));
+    // Honest Cover 3: zone guess.
+    PassSetup h = eleven(2, Coverage::Cover3, 1700);
+    h.disguise = 0;
+    CHECK_FALSE(PassPlay(h).report().man_guess);
+}

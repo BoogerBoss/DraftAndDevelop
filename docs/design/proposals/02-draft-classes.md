@@ -200,16 +200,16 @@ early and fade fast, quarterbacks peak late and last) bent by four dials:
 - **Body limits stay hard:** no peak before 21; physical ratings still decline with age (a long prime holds
   technique and mind longer, not speed); the overall cap holds. Outliers stretch timing, not quality.
 
-**Outcome targets (emerge, never assigned; testing watch items):**
-| Outcome | Measured as | Share of each class |
-|---|---|---|
-| Good now | Arrives within 6 of his overall potential | ~20 % |
-| Good later | Room 15+ | ~25 % |
-| Flat | Room 3 or less | ~5 % |
-| Late bloomer | Most growth after year 3 | ~10 % |
-| Early peak and fade | Peak ends 2+ years before his position's base | ~10 % |
-| Long shelf life | Peak ends 2+ years after his position's base | ~10 % |
-| Steady | The rest | — |
+**Development measures (testing watch items only; named by what they measure, never labels on players, Rob
+2026-11-19):**
+| Measure | Share of each class |
+|---|---|
+| Arrives within 6 of his overall potential | ~20 % |
+| Room 15+ | ~25 % |
+| Room 3 or less | ~5 % |
+| Most growth after year 3 | ~10 % |
+| Peak ends 2+ years before his position's base | ~10 % |
+| Peak ends 2+ years after his position's base | ~10 % |
 
 They overlap. Each target holds across the class **and within each round band**: the check that talent and
 development stay unlinked.
@@ -350,7 +350,7 @@ Growth-timing reads and draft age feed AI value through #9 (a win-now GM discoun
 - **Shareable classes (03 #21, later):** the class file stores body, ratings, potentials and dials.
 
 ## Soak checks (#21)
-Rookie overall and potential by round band; outcome shares (§5) overall and per round band; outlier watch; class and
+Rookie overall and potential by round band; development measures (§5) overall and per round band; outlier watch; class and
 group level spread (modest overall, aggressive by group); position volume trends (drift, reversion, no lock-in);
 body limits; draft-age spread; juniors returned; international share; share reaching potential by draft age; scout
 leaning effects.

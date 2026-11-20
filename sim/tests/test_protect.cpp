@@ -114,3 +114,129 @@ TEST_CASE("protection is deterministic")
         CHECK(a.hash() == b.hash());
     }
 }
+
+// Rob 2026-11-20: the protection menu - full slide, BOB, Seven, Max, the scan and chip tags.
+TEST_CASE("a full slide: the backside tackle takes the end when his gap is empty; otherwise the back does")
+{
+    {
+        PassSetup s = eleven(kSmash, Coverage::Cover3, 31);
+        s.protection = Protection::SlideL;
+        PassPlay p(s);
+        CHECK_FALSE(p.blocking(4)); // even front: the right tackle has the right end, the back checks the backside edge
+        while (p.world().time() < Scalar(0.6)) p.step();
+        CHECK(p.world().link_between(p.lineman(4), p.rusher(3)) != kNoLink);
+    }
+    // The under front (no tight end: strength left) puts the weak tackle in the right B gap - the right
+    // tackle's - so the back has the right end.
+    PassSetup s = eleven(kSmash, Coverage::Cover3, 31);
+    s.protection = Protection::SlideL;
+    s.front = Front::Under;
+    PassPlay p(s);
+    CHECK(p.protection_call() == Protection::SlideL);
+    CHECK(p.blocking(4)); // the back blocks
+    Scalar closest = 99;
+    int linked_at = -1;
+    while (p.world().time() < Scalar(1.2) && !p.over()) {
+        p.step();
+        const Scalar d = length(p.world().body(p.receiver(4)).pos - p.world().body(p.rusher(3)).pos);
+        closest = min(closest, d);
+        if (linked_at < 0 && p.world().link_between(p.receiver(4), p.rusher(3)) != kNoLink) linked_at = int(p.world().tick());
+    }
+    MESSAGE("back to the right end: closest " << closest << " m, hands at tick " << linked_at << ", outcome " << to_string(p.report().outcome));
+    CHECK(linked_at > 0);
+}
+
+TEST_CASE("the chip: the back knocks the edge rusher off his arc, then releases")
+{
+    int landed = 0, n = 0;
+    for (int i = 0; i < 40; ++i) {
+        PassSetup s = eleven(kSmash, Coverage::Cover3, 900 + std::uint64_t(i));
+        s.protection = Protection::HalfSlideL;
+        s.chip = 1;
+        PassPlay p(s);
+        Scalar closest = 99;
+        while (p.world().time() < Scalar(1.2) && !p.over()) {
+            p.step();
+            closest = min(closest, length(p.world().body(p.receiver(4)).pos - p.world().body(p.rusher(3)).pos));
+        }
+        if (i < 3) MESSAGE("chip: closest " << closest << " m, back at " << p.world().body(p.receiver(4)).pos.x << "," << p.world().body(p.receiver(4)).pos.y);
+        ++n;
+        if (p.report().chipped) ++landed;
+    }
+    MESSAGE("chips landed " << landed << "/" << n);
+    CHECK(landed > n / 2);
+}
+TEST_CASE("BOB: the centre takes the Mike when he blitzes")
+{
+    int mike_by_centre = 0, n = 0;
+    for (int i = 0; i < 30; ++i) {
+        PassSetup s = eleven(kSmash, Coverage::FireZone, 1200 + std::uint64_t(i)); // the fire zone sends the Mike
+        s.protection = Protection::BOB;
+        s.line[2].anticipation = 100;
+        PassPlay p(s);
+        while (p.world().time() < Scalar(1.0) && !p.over()) p.step();
+        const int m = p.declared_mike();
+        if (m < 0 || !p.blitzing(m)) continue;
+        ++n;
+        if (p.picked_up_by(m) == 2) ++mike_by_centre;
+    }
+    MESSAGE("BOB vs fire zone: the centre on the blitzing Mike " << mike_by_centre << "/" << n);
+    CHECK(n > 10);
+    CHECK(mike_by_centre > n * 2 / 3);
+}
+
+TEST_CASE("Seven keeps the tight end in; Max the fullback too")
+{
+    int te_in = 0, fb_in = 0, n = 0;
+    for (int i = 0; i < 30; ++i) {
+        PassSetup s = eleven(3, Coverage::Cover3, 1300 + std::uint64_t(i)); // a dropback concept
+        s.personnel = 21;
+        s.te_side = i % 2 ? 1 : -1;
+        s.protection = Protection::MaxL;
+        PassPlay p(s);
+        ++n;
+        if (p.tight_end() >= 0 && p.stays_in(p.tight_end())) ++te_in;
+        if (p.fullback() >= 0 && p.stays_in(p.fullback())) ++fb_in;
+    }
+    MESSAGE("max: tight end in " << te_in << "/" << n << ", fullback in " << fb_in << "/" << n);
+    CHECK(te_in + fb_in >= n); // one of them is often the first read (he runs his route)
+    // Without a tight end, Seven is the half slide.
+    PassSetup s = eleven(kSmash, Coverage::Cover3, 5);
+    s.protection = Protection::SevenL;
+    CHECK(PassPlay(s).protection_call() == Protection::HalfSlideL);
+}
+
+TEST_CASE("the protection menu calls every protection over a run of looks, and is deterministic")
+{
+    int count[kProtectionCount] = {};
+    int tags = 0;
+    for (int i = 0; i < 600; ++i) {
+        PassSetup s = eleven(i % 4 == 0 ? 0 : 3, static_cast<Coverage>(i % kCoverageCount), 2000 + std::uint64_t(i));
+        s.protection_menu = true;
+        s.personnel = (i % 3 == 0) ? 10 : (i % 3 == 1) ? 11 : 21;
+        s.te_side = i % 2 ? 1 : -1;
+        s.down = 3;
+        s.to_go = 8;
+        PassPlay p(s);
+        ++count[static_cast<int>(p.protection_call())];
+        tags += p.report().scan || p.report().chip;
+    }
+    std::string line;
+    for (int k = 1; k < kProtectionCount; ++k) line += std::string(to_string(static_cast<Protection>(k))) + " " + std::to_string(count[k]) + ", ";
+    MESSAGE(line << "tags " << tags);
+    CHECK(count[static_cast<int>(Protection::BOB)] > 0);
+    CHECK(count[static_cast<int>(Protection::SlideL)] + count[static_cast<int>(Protection::SlideR)] > 0);
+    CHECK(count[static_cast<int>(Protection::SevenL)] + count[static_cast<int>(Protection::SevenR)] > 0);
+    CHECK(count[static_cast<int>(Protection::MaxL)] + count[static_cast<int>(Protection::MaxR)] > 0);
+    CHECK(tags > 0);
+    for (Protection prot : {Protection::SlideL, Protection::SlideR, Protection::BOB, Protection::SevenL, Protection::MaxR}) {
+        PassSetup s = eleven(3, Coverage::FireZone, 45);
+        s.personnel = 21;
+        s.protection = prot;
+        s.chip = 1;
+        PassPlay a(s), b(s);
+        a.run();
+        b.run();
+        CHECK(a.hash() == b.hash());
+    }
+}

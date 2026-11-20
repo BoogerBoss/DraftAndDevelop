@@ -24,6 +24,7 @@ struct TacklerRatings {
     int pursuit = 75;   // reads the carrier quickly, takes good angles
     int hit_power = 75; // how hard he arrives (big hits, fumbles; stopping the carrier's momentum)
     int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
+    int hustle = 75;      // effort (Rob 2026-11-20): how long he keeps sprinting after a carrier running away from him
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
@@ -107,6 +108,8 @@ private:
         TacklerRatings r;
         bool breaks_down = true; // approaches under control
         int cooldown = 0;        // recovering after a whiff or being shed
+        int trailing = 0;        // ticks the carrier has been running away from him (hustle)
+        bool eased = false;      // he's given up the sprint (hustle) until the play comes back to him
         LinkId link = kNoLink;
         bool arm = false;
         int arm_ticks = 0;         // how long this arm tackle has held

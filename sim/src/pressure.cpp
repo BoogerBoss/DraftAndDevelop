@@ -50,12 +50,17 @@ void PassPlay::setup_pressure()
     if (setup_.stunt && !setup_.creeper) {
         const Scalar away = w_.body(receivers_[4]).pos.y >= 0 ? Scalar(-1) : Scalar(1);
         stunt_side_ = static_cast<int>(w_.rng().next_unit() < Scalar(1.3) / Scalar(2.3) ? away : -away);
+        // A full slide's backside end is the back's: a game there plays on the slide side instead
+        // (not built: a stunt against the back).
+        if (full_slide() && back_pair_ >= 0 && stunt_side_ == -slide_) stunt_side_ = slide_;
         // stunt_dt_ is the penetrator, stunt_de_ the looper: Tex the tackle penetrates and the end
         // loops; E-T the other way round.
         const int tackle = stunt_side_ > 0 ? 1 : 2, end = stunt_side_ > 0 ? 0 : 3;
         const bool et = setup_.stunt_kind == StuntKind::ET;
         stunt_dt_ = et ? end : tackle;
         stunt_de_ = et ? tackle : end;
+        // A twist: the stunt side's tackle crashes across, the other tackle loops.
+        if (setup_.stunt_kind == StuntKind::Twist) stunt_de_ = stunt_side_ > 0 ? 2 : 1;
         // E-T: the end rushes as an inside man - straight through the tackle's inside shoulder, the
         // hand fight deciding it (T: steered inside with the tackle's hands on him he went through
         // the B gap untouched - 11.7% sacks against Tex's 6.6%; steered only until hands locked, as
@@ -74,6 +79,11 @@ void PassPlay::setup_pressure()
     if (setup_.creeper && (setup_.coverage == Coverage::Cover3 || setup_.coverage == Coverage::Cover3Match)) {
         drop_de_ = lean_ > 0 ? 0 : 3;
         pairs_[std::size_t(drop_de_)]->set_inactive();
+        // A full slide's back had him: he's free - his check, then his route.
+        if (drop_de_ == back_pair_) {
+            back_pair_ = -1;
+            back_blocking_ = false;
+        }
         drop_spot_ = Vec2{yards(7), lean_ * yards(5)};
         report_.creeper = true;
         report_.rushers = 4; // three linemen and the Mike
@@ -97,7 +107,9 @@ void PassPlay::pressure_inputs(std::vector<BodyInput>& frame)
             const Body& b = w_.body(dt);
             // (T: the research then sends him upfield-outside to (-1.5, 3.6); here that handed him a
             // free lane behind the tackle, so he stays on the tackle's inside shoulder at the line.)
-            const Vec2 aim{0, s * yards(et ? 1.9 : 2.7)};
+            const bool twist = setup_.stunt_kind == StuntKind::Twist;
+            // A twist: across the centre to the far A gap.
+            const Vec2 aim = twist ? Vec2{0, -s * yards(0.8)} : Vec2{0, s * yards(et ? 1.9 : 2.7)};
             set_input(frame, dt, Input::from_stick(steer_to(b.pos, aim, Scalar(0.3)), kButtonSprint));
         }
         // The looper: two jab steps upfield; on a failed pass-off, flat inside behind the penetrator
@@ -106,7 +118,16 @@ void PassPlay::pressure_inputs(std::vector<BodyInput>& frame)
         if (!looper_held && (!stunt_looped_ || looper_free_)) {
             const Body& b = w_.body(de);
             Vec2 aim;
-            if (et) {
+            if (setup_.stunt_kind == StuntKind::Twist) {
+                // The looper: a jab at his guard, then flat behind the crashing tackle to the near A
+                // gap on the stunt side (a yard into the backfield), then at the QB.
+                if (t < stunt_loop_t_) aim = Vec2{yards(0.3), dl_start_y_[std::size_t(stunt_de_)]};
+                else if (!stunt_turned_ && b.pos.y * s < yards(0.6)) aim = Vec2{-yards(1.0), s * yards(1.0)};
+                else {
+                    stunt_turned_ = true;
+                    aim = qb;
+                }
+            } else if (et) {
                 // E-T: the tackle jabs at the guard, then loops outside behind the crashing end (a yard
                 // and a bit into the backfield, round the pile) and turns up at the QB once he's
                 // half a metre outside him. (T: looping at 0.3 yd he ran into the pile; looping on to
@@ -189,8 +210,11 @@ void PassPlay::pressure_after_step()
         //         1.5 yd of him.
         if (!stunt_looped_ && t >= stunt_loop_t_) {
             stunt_looped_ = true;
-            const bool zone = half_slide() && slide_ == stunt_side_;
-            const Scalar base = zone ? Scalar(0.80) : Scalar(0.50); // both zone (the slide side) / both man
+            const bool zone = (half_slide() || full_slide()) && slide_ == stunt_side_;
+            Scalar base = zone ? Scalar(0.80) : Scalar(0.50); // both zone (the slide side) / both man
+            // A twist comes across the centre, who sees it all (T: at 0.65 / 0.80 every rush twisting
+            // took sacks from 5.5% to 8.9%, Tex's 6.9%): 0.75, 0.88 when the centre zones.
+            if (setup_.stunt_kind == StuntKind::Twist) base = (half_slide() || full_slide()) ? Scalar(0.88) : Scalar(0.75);
             const int gi = pair_ol_[kt], ti = pair_ol_[ke];
             const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].anticipation) + unit(setup_.line[std::size_t(ti)].anticipation));
             const Scalar p = clamp(base + Scalar(0.30) * (ant - Scalar(0.70)) - Scalar(0.25) * (unit(setup_.rush[ke].speed) - Scalar(0.70)) -
@@ -237,7 +261,7 @@ void PassPlay::pressure_after_step()
     }
     // A man blocker whose man dropped (13 4.3): after his lag + 6 ticks he picks up any unblocked
     // blitzer passing within 1.5 yd of him.
-    if (drop_de_ >= 0) {
+    if (drop_de_ >= 0 && pairs_[std::size_t(drop_de_)]->blocker() != receivers_[4]) {
         const BodyId bl = pairs_[std::size_t(drop_de_)]->blocker();
         int bi = 0;
         for (int k = 0; k < 5; ++k)
