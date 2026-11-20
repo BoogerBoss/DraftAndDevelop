@@ -128,8 +128,9 @@ width and meter, hindsight words, class and group strength labels, scheme profic
 - **League mean overall flat** (slope ±0.1; it was −0.22 over 10 seasons before this work).
 - **Rookie overall by round band** (#2 §8 watch items: round-1 arrival 60–79, median ~69; potential median ~84;
   rounds 2–3 ~62, 4–7 ~56, undrafted ~50).
-- **Outcome shares** overall and per round band (#2 §5: good now ~20 %, good later ~25 %, flat ~5 %, late bloomer
-  ~10 %, early peak and fade ~10 %, long shelf life ~10 %).
+- **Development measures** overall and per round band (#2 §5; test measures only, never player labels): arrives
+  within 6 of potential ~20 %, room 15+ ~25 %, room 3 or less ~5 %, most growth after year 3 ~10 %, peak ends 2+
+  years before his position's base ~10 %, 2+ years after ~10 %.
 - **Outlier watch** per 10 seasons (#2 §5): elite into mid-30s at non-QB 2–4, elite by 22 3–5, bloomer from nowhere
   3–6, early cliff 3–5, a 95+ rating on a sub-75 overall ~1–2 per class.
 - **Position star shares** vs position-tiers.md targets (QB ×1.2–1.5, RB ×1.2–1.5, WR ×1.2–1.3, TE ~×0.7, OL ~×1.0,

@@ -635,8 +635,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 20. **Enhanced soak test:** add to the existing 20-season soak (mgmt franchise_soak.cpp; soak.cpp is the older 10-season development soak): elite players per position, injury
     mix, coach pool size and quality, champion variety and dynasty length, long-run AI cap health; work through the
     current "watch" items.
-21. **Draft soak:** class quality spread, position depth by year, hit and bust rates by round, how drafted players
-    develop over a career.
+21. ~~**Draft soak**~~ — **done:** approved 2026-11-19 (proposals/21-draft-soak.md): follows every class through
+    careers; tiers relative to the league by position (Star top 5 %, Starter inside the starting jobs); hit = Star
+    from round 1, Starter+ from round 2 on; bust = round 1 Backup or worse, rounds 2–4 Washout; every bust and hit
+    split by scouting / play / injuries ("other" > 20 % fails); checks #2's class shape, round targets, development
+    measures, outliers and readability; 3 seeds × 20 seasons. Targets set from draft-outcome research first.
 
 **From the conflicts review (Rob, 2026-11-18)**
 22. ~~**Practice types and the weekly schedule**~~ — **done:** approved 2026-11-19 (§10; proposals/22-practice-types.md).
