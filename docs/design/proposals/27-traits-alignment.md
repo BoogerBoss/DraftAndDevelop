@@ -93,7 +93,7 @@ proficiencies) — and starts his job skills fresh. Only the body layer becomes 
 they go through **one system**, with different multipliers or small tweaks per job, never a parallel system:
 | System | Shared by | Notes |
 |---|---|---|
-| **Development** (progression.md) | Every person's ratings | **Every rating has its own hidden potential**, overall potential derived (staff too: Q3); **development profiles** (players: prospect profiles; staff: e.g. former player, career assistant, analytics hire, rising star, late bloomer — #13); **growth curves**; the **weekly step** with job-appropriate inputs (players: practice, snaps; staff: experience doing the job, learning from the staff above him scaled by coachability, his learning and work ethic, facilities where relevant); **peak, peak-end and cliff ages per rating area**; soft and hard potentials (most staff skills are soft). Players stay on 0–99 and staff on 1–20: **same engine, different multipliers** |
+| **Development** (progression.md) | Every person's ratings | **Every rating has its own hidden potential**, overall potential derived (staff too: Q3); **stacked rolls, no named types** (#2: talent, room, every rating on its own; staff backgrounds such as former player, career assistant or analytics hire are facts that nudge the rolls — #13); **development dials** (growth timing, peak start, peak length, decline, with outlier tails); the **weekly step** with job-appropriate inputs (players: practice, snaps; staff: experience doing the job, learning from the staff above him scaled by coachability, his learning and work ethic, facilities where relevant); **peak, peak-end and cliff ages per rating area**; soft and hard potentials (most staff skills are soft). Players stay on 0–99 and staff on 1–20: **same engine, different multipliers** |
 | **Preferences** | Every person | **One master list** (above) **and one model** for how preferences work: importance 1–20 shown as words, how they drive mood (met / unmet), job and contract choices (free agency, coaching vacancies, interviews), negotiation asks and walk-aways, and how they shift slowly with age and career. Each item tagged player, coach, both, or other jobs (agents, executives) as those are designed |
 | **Mood and morale** | Players and staff | One model, one set of words (#13 already uses the player morale words) |
 | **Contracts and negotiation** | Players and staff | One system: asks, factors, Why? rules (#30), walk-aways |
@@ -117,7 +117,7 @@ people if they become characters.
 - **All hidden traits and personality traits use 1–20**, players and staff alike. They are coarse "how much" values;
   1–99 adds false precision, and learning must be one scale on both sides (progression §5e already says 1–20). The
   sim reads them through its adapter, so only the conversion changes (old ÷ 5, rounded, for saves).
-- Potential leaves the hidden-trait list: it is a **development profile** (below), not one number.
+- Potential leaves the hidden-trait list: it is his **development rolls** (per-rating potentials, room, dials; #2), not one number.
 
 ### 2. The one list
 
@@ -164,7 +164,7 @@ people if they become characters.
 
 ### 3. Who has what, in short
 - **Both:** the 9 personality traits, **learning, adaptability, consistency, concentration, clutch**, preferences (own
-  lists), scheme proficiency, a development profile.
+  lists), scheme proficiency, development rolls (#2).
 - **Players only:** penalty proneness, dirtiness, injury proneness, injury severity, healing; tendencies, leadership
   and hustle.
 - **Staff only:** the 33 ratings, coach traits, preferred schemes, scout biases, GM philosophy.

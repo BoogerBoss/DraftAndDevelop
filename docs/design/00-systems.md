@@ -161,11 +161,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Potential:** every rating has a hidden potential; **overall potential is derived from the main ratings'
   potentials**. Natural growth gets ~80 % of the way (varied per player, to tune); practice and games the rest.
   Overall never ends more than +3 above overall potential.
-- **Prospect profile:** per column, arrival High / Mid / Low × room Big / Some / Little; 24 profiles (Blue chip,
-  Pro-ready, Project player, Frame to fill out, Maxed-out frame, New to the game…). International is an origin flag.
-- **Growth curves** time natural growth (Year-one leap, Steady climb, Second-year leap, Late bloomer, Fast finisher,
-  Slow burn, Stall and break, Lifelong learner); every curve delivers the same total. Physical natural growth tapers
-  with **age** (body maturity).
+- **No named types (#2, approved 2026-11-19; proposals/02-draft-classes.md):** every person is built from **stacked
+  random rolls**: body first (position limits), then **talent** (his level), **room** (now vs later) and **every
+  rating on its own** (position bell curves, body-only links, standout tails); potential = current + room per rating.
+  **Development dials** replace named curves: growth timing, peak start, peak length, decline rate around the
+  position's base ages, each with wide and extreme tails (**outliers are very important**). Physical natural growth
+  tapers with **age** (body maturity). International is an origin fact. One generator for every person.
 - **Busts** come only from scouting misjudgement, sustained poor play or injuries — no bust curves.
 - **Practice:** each practice type has a training list; **full pads trains every rating** with extra for contact
   skills. Individual training moves a tunable share (~20 %) to chosen ratings. **Weekly practice grade** (0–100, =
@@ -200,10 +201,14 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   coaching style, playing with friends. Most low, **2–4 that matter a lot**; shift slowly with age; fogged.
   **Shown as words** (09 numbers-vs-words rule). Coaches have their own list (winning, money, job security, control, scheme freedom,
   market, climate, hometown).
-- **Prospects (progression.md §3; 03 R14):** each prospect has a hidden **prospect profile** and **growth curve**
-  (stored; shown through scout notes under the visible groups, exact only in hindsight). Prospect age varies. Classes generated two
-  years ahead; juniors may return to school. **Class strength swings** per position group (sometimes weak or deep,
-  rarely elite or barren); AI boards and trade values react to scarcity.
+- **Prospects (#2, approved 2026-11-19; 03 R14):** generated bottom-up (above); **position volume** follows slow
+  random self-correcting trends (nothing reads league schemes); the whole class's level swings modestly and each
+  position group's more aggressively; **class and group strength are measured after generation** (barren to elite),
+  never set first. No profile labels: scouts write **"what the scout says" lines** from what they can read through
+  their bands; **projection difficulty** (room, timing, age, school, convert, injuries) plus a **readability roll**
+  widens bands; scout leanings shift bands slightly; peak length and decline hidden; the truth as words after year
+  four. Prospect age varies; classes generated two years ahead; juniors may return to school; a college year rolled
+  per prospect. AI boards and trade values react to scarcity.
 - **Names and colleges (02 N1–N8):** fictional, real-name checked; ~130 top schools + ~80 small; college prestige sets
   starting scouting knowledge.
 
@@ -574,8 +579,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **Players**
 1. ~~**Progression rework**~~ — **done:** progression.md (approved 2026-11-18).
-2. **Draft class and prospect rework** (with 1). Class generation and tiers (class_tiers.cpp), prospect types (was C28),
-   how prospects develop into pros. Items 1–2 also cover **aging and the trend labels** (was C29).
+2. ~~**Draft class and prospect rework**~~ — **done:** approved 2026-11-19 (proposals/02-draft-classes.md): stacked
+   rolls, no named types or curves, development dials with outlier tails, measured class strength, scout lines.
 3. **Scheme knowledge for players.** 04 A2 gives each player a proficiency in every scheme (grown by time in the
    system, coaching and learning; fades without use; team proficiency is snap-weighted). Design it fully: what knowing a
    scheme does on the field, how fast it grows, carry-over between related schemes, new signings, and how it is shown

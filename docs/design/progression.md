@@ -9,7 +9,8 @@ numbers are placeholders to tune._
   `develop_one_year`). 00 §5 already says weekly; the code never did. This proposal makes it a **weekly step**.
 - **Granularity:** today one growth number per area (physical / technical / mental) is added to every rating
   in that area. This proposal works **per rating**.
-- **Development archetypes, prospect types and aging archetypes** (02 2b) are replaced by a **prospect
+- **Development archetypes, prospect types and aging archetypes** (02 2b) are replaced (first by named profiles and
+  curves, then by **#2's stacked rolls and development dials**, 2026-11-19) — originally a **prospect
   profile** (where he arrives and where he can grow), a **growth curve** (when natural growth happens) and his
   **per-column peak, peak-end and cliff ages** (how he declines).
 - **Per-play grades** (07 7.5) finally feed development, and a new **weekly practice grade** does the same
@@ -35,7 +36,7 @@ numbers are placeholders to tune._
 ---
 
 _**One engine for every person (Rob 2026-11-19; #27 §0):** this model develops every person's ratings, staff included
-(per-rating potentials, profiles, curves, per-area ages, the weekly step), with job-appropriate inputs and multipliers.
+(per-rating potentials, talent and room rolls, development dials, per-area ages, the weekly step), with job-appropriate inputs and multipliers.
 The physical columns, body maturity and injuries are the players' body layer. #13 designs the staff instance._
 
 ## 1. Rating columns
@@ -76,75 +77,36 @@ Four columns describe a player's profile and decide which rules a rating follows
   overall potential above the cap. Targets for the soak (#20): the best at each position in a typical season about
   90–93; a 94+ at any position rare (placeholder: under one a decade league-wide per position).
 
-## 3. The prospect profile (the matrix)
-For each column a profile sets two things independently:
-- **Arrival:** High / Mid / Low (where his ratings in that column start, relative to his position).
-- **Room:** Big / Some / Little (how far that column's rating potentials sit above where he arrives).
+## 3. How a player is built (replaced by #2, approved 2026-11-19)
+_The 24 named profiles and the arrival / room matrix are **gone** (Rob 2026-11-19: no names at all). Full design:
+proposals/02-draft-classes.md §3–§7._
+- **Body first:** height, arm length, hand size, weight now and settled weight, inside per-position limits; the body
+  moves the centre of each physical rating's bell curve (the only links between ratings).
+- **Talent** (one roll: his level, never his shape) and **room** (one roll: good now vs good later; younger → more).
+- **Every rating rolled on its own** on its position's bell curve (±8 placeholder, standout tails), so any
+  combination happens. **Each rating's potential = current + room × column factor ± noise** (technical and mental
+  have the most room, speed/movement the least), never below current; older prospects get less physical room.
+- **Background facts** (age, school, international, convert, two-sport, new to the game, college injury) nudge the
+  rolls; they are not types. **Veterans and free agents** keep their rolls; what room is left is the rest.
+- **Scouting** shows "what the scout says" lines, fogged; the truth appears as words after his fourth pro season.
 
-So "arrives skinny, can't add strength" (Low / Little) and "arrives skinny, frame to fill out" (Low / Big) are
-different profiles. Individual ratings vary around the cell, so two players with the same profile never look
-identical. **Default room:** physical columns Little, technical and mental Some — unless the profile says
-otherwise.
+## 4. Development dials (replace the 8 named curves; #2 §5)
+Every player gets **his own curve**: the position's base ages bent by four rolled dials, each with a **wide tail**
+(placeholder 6 %, 2.5 × spread) and an **extreme tail** (0.5 %, 4 ×). Outliers are very important (Rob).
 
-### Proposed profiles (24)
-**SS** size/strength/power · **SM** speed/movement · **T** technical · **M** mental. Each cell is Arrival / Room.
+| Dial | Sets | Placeholder |
+|---|---|---|
+| Growth timing | When his natural growth lands: front-loaded, even or back-loaded | 0–2, centred on 1; later with more room and youth |
+| Peak start | When he reaches his best | Position base ± about 1 year |
+| Peak length | How long he stays there | Position base ± about 1.5 years |
+| Decline rate | How fast he falls after | Position base × 0.7–1.4 |
 
-| Profile | SS | SM | T | M | Scouts see / notes |
-|---|---|---|---|---|---|
-| **Blue chip** | High / Some | High / Some | High / Some | Mid / Big | Ready now and still growing; rare |
-| **Pro-ready** | High / Little | Mid / Little | High / Little | High / Little | Close to a finished product |
-| **Project player** | Mid / Some | High / Little | Low / Big | Low / Big | Elite tools, needs coaching |
-| **Workout warrior** | High / Little | High / Little | Low / Some | Low / Some | Combine star; athletic ceiling already reached |
-| **Technician** | Low / Some | Low / Little | High / Little | Mid / Some | Polished technique, limited athlete |
-| **Film junkie** | Mid / Little | Low / Little | Mid / Some | High / Some | Sees the game early; physical limits |
-| **Frame to fill out** | Low / Big | Mid / Some | Mid / Some | Mid / Some | Skinny now; the weight room will change him |
-| **Maxed-out frame** | Low / Little | Mid / Some | Mid / Some | Mid / Some | Skinny and will stay that way |
-| **Needs to drop weight** | High / Little | Low / Big | Mid / Some | Mid / Some | Speed and agility come as he slims (weight falls) |
-| **Size prospect** | High / Some | Low / Little | Low / Big | Low / Some | Measurables you can't teach; very raw |
-| **Small-school gem** | Mid / Some | Mid / Some | Low / Big | Low / Big | Dominated weak competition; big jump to the pros |
-| **Overachiever** | Low / Little | Low / Little | High / Little | High / Little | Gets the most out of limited tools |
-| **System product** | Mid / Little | Mid / Little | Mid / Little | Low / Some | College numbers inflated by the scheme; scouts tend to overrate a few technical ratings |
-| **College veteran** | High / Little | Mid / Little | High / Little | High / Little | Older; earlier peak ages |
-| **Late bloomer** | Low / Big | Low / Some | Low / Big | Low / Big | Little now, lots later (pairs with late curves) |
-| **Position convert** | Mid / Some | High / Little | Low / Big (at the new position) | Low / Big | Athlete learning a new spot |
-| **Young for class** | Low / Big | Mid / Some | Low / Big | Low / Big | Long runway; peak ages a year later |
-| **Two-sport athlete** | Mid / Some | High / Some | Low / Big (odd highs in unusual skills) | Low / Big | Raw, surprising skills |
-| **New to the game** | varies | varies | Low / Big | Low / Big | Started football late (abroad, another sport); physicals vary |
-| **One-trick** | Low / Little | Low / Little | one skill High / Little, the rest Low / Little | Low / Little | One elite skill (speed, a pass-rush move, hands), little else |
-| **Physical only** | High / Some | High / Some | Low / Little | Low / Little | Athlete who never quite learns the position |
-| **Early peaker** | High / Little | High / Little | High / Little | Mid / Little | Good early, flat soon; early peak ages |
-| **Balanced** | Mid / Some | Mid / Some | Mid / Some | Mid / Some | No standout strength or weakness |
-| **Balanced developer** | Mid / Some | Mid / Some | Mid / Big | Mid / Big | Solid all round with real upside in skill and reads |
-
-- **International** is an **origin flag**, not a profile: it can sit on any profile (New to the game is common
-  but not required).
-- **Where profiles come from in a class** (item #2): blue chips and pro-ready players cluster in round 1;
-  project, frame, small-school and similar profiles fill rounds 2–7 and arrive in the **50s and 60s**.
-  Frequencies live in the draft-class data and are tuned by the draft soak (#21).
-- **Prospect age varies** (roughly 20–24+ at the draft) and changes his runway to his peak ages and his body
-  maturity (below). The draft soak tests the age spread and its effect.
-- **Scouting** shows the profile as notes ("frame to add strength", "elite tools, raw technique", "won't get
-  faster"), fogged and sometimes wrong. The visible groups from 02 (Traits-based, Production-based, Polished,
-  Project) stay as the headline. The exact profile appears only in hindsight.
-- **Veterans and free agents** keep their profile for life; it describes what room is left.
-
-## 4. Growth curves (when natural growth happens)
-Each player gets a hidden curve at generation, independent of his profile (some pairings are more likely,
-e.g. Late bloomer profile → late curves). A curve is the **share of his natural growth that lands in each pro
-year** up to his peak ages. Shares below are for a 4-year run; data stretches them to each player's runway.
-**No curve is a bust or boom shape**: every curve delivers the same total; only the timing differs.
-
-| Curve | Y1 | Y2 | Y3 | Y4+ | Feels like |
-|---|---|---|---|---|---|
-| **Year-one leap** | 50 % | 20 % | 15 % | 15 % | Arrives raw, big jump as a rookie — prominent, not dominant |
-| **Steady climb** | 25 % | 25 % | 25 % | 25 % | Even growth to his peak |
-| **Second-year leap** | 20 % | 40 % | 20 % | 20 % | Quiet rookie year, breaks out in year 2 |
-| **Late bloomer** | 10 % | 10 % | 25 % | 55 % | Little for two years, then grows into it |
-| **Fast finisher** | 65 % | 30 % | 5 % | — | Gets where he's going fast, then flat |
-| **Slow burn** | 15 % | 20 % | 25 % | 40 % | Long runway to a late peak (common for QBs) |
-| **Stall and break** | 5 % | 5 % | 60 % | 30 % | Nothing, then a sudden jump |
-| **Lifelong learner** | 20 % | 20 % | 20 % | 40 % | Technical and mental keep inching up past the usual peak |
-
+- **No dial setting is a bust or boom:** timing moves *when* natural growth lands, not how much.
+- **Each column follows the curve its own way:** speed and movement peak and decline first, size and strength hold
+  longer, technical and mental grow longest and decline last.
+- **Body limits stay hard:** no peak before 21; physical ratings still decline with age; the overall cap holds.
+- Outcome shares (good now, good later, late bloomer, long shelf life…) and the outlier watch are testing targets
+  (#2 §5).
 - **Body maturity follows age, not pro year.** Natural growth in the two physical columns tapers with age: a
   21-year-old rookie still fills out, a 24-year-old mostly has. Beyond that, physical gains come from
   weight-room and conditioning volume, which fits better in the offseason.
@@ -156,7 +118,7 @@ Every week of the year, for every rating:
 **Growth = (natural + practice + games) × cost(room, level)**, then **minus decline**.
 
 ### 5a. Natural growth
-This year's natural share (curve × room, tapered by age for physical columns) spread over the year's weeks.
+This year's natural share (his dials' curve × room, tapered by age for physical columns) spread over the year's weeks.
 Within a column it goes to ratings **in proportion to their room** (a rating near its potential gets almost
 nothing). A terrible environment wastes a little of it (×0.8–1.0, from the practice grade).
 
@@ -268,18 +230,18 @@ falls with age only late. Neither is trained by practice type.
   clear effect isn't listed), never as shares of the change (#30, Rob 2026-11-19).
 - **Practice reports:** "close to a jump", "frame filling out", "maxed out physically".
 - **End-of-season development report** for the team: who grew, who didn't, and why.
-- **Scout notes** for profile and curve hints; exact profile and curve only in hindsight.
+- **"What the scout says" lines** (#2 §9); the truth about his rolls only in hindsight, as words.
 
 ## 11. AI and valuation
 - AI teams develop players by exactly these rules (they invest less deliberately).
 - **AI valuation (item #9):** a player is worth what he contributes over the years the team cares about. A
   win-now team weights this year; a rebuild weights years 2–4. An 80 with 85 potential beats a 60 with 87 for
   nearly everyone; higher overall also means less bust risk. Prospects are valued on overall **and** their
-  scouted profile and curve hints.
+  scout lines and timing reads (#2).
 
 ## 12. Checks for the soak (feeds #20 and #21)
-Rookie overall by round (non-blue-chips mostly 50s–60s) · prospect age spread and its effect · year-1 change
-distribution · share reaching potential by profile (not too consistent) · bust and hit rates by round, and how
+Rookie overall by round (#2 §8 watch items) · prospect age spread and its effect · year-1 change
+distribution · share reaching potential by room and timing (not too consistent); outlier watch (#2 §5) · bust and hit rates by round, and how
 many come from scouting misses vs performance vs injuries · physical change by age · overall past potential
 (≤ +3) · 90+ players per position · league mean overall drift · age at peak by position (keep the current
 targets).
@@ -291,7 +253,7 @@ targets).
    (weighted like that role's overall) and that role's position's proficiency; per-role snaps from the depth chart
    until the sim reports them.
 4. Injury impact on current ratings and potential: full design (#33).
-5. Build: a **weekly step** replacing `develop_one_year`; rating potentials, profile, curve and per-column ages
+5. Build: a **weekly step** replacing `develop_one_year`; rating potentials, body, room, dials and per-column ages
    on every player; a migration for the 1946–2026 set history.
 6. **Position primes (position review, 2026-11-19; docs/research/position-tiers.md).** For Rob's review with #2
    §9b: (a) **TE:** technical peak end and cliff about 2 years earlier (cliff 31–32 instead of 33–34), because real
