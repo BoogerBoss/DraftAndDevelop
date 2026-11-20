@@ -92,6 +92,27 @@ struct Rules {
     // Pre-snap motion on dropbacks from 10 and 11 personnel (Rob 2026-11-19; NFL 2024: motion at or
     // before the snap on well over half of snaps).
     Scalar motion_rate = Scalar(0.5);
+    // The defence's package against each offensive personnel (Rob 2026-11-20; rulebook section 30;
+    // R: docs/research/football-philosophy/04-formations-personnel.md 5.3 and 8.3 - PFF 2018-20 and
+    // 2023-25): shares of base, nickel, dime and big nickel against 10, 11, 12, 21, 13 and 22. On 3rd
+    // and 4th and 7+ the dime x package_dime_long (R: dime on 43% of 3rd-and-7-10), in the two-minute
+    // drill x package_dime_two_minute; against a flexed tight end the big nickel x package_flex_big
+    // (R: a big nickel or a safety on the move tight end). Draft values. (T: the research's 14% dime
+    // against 11 - its overall rate, 3rd and long included - gave 15% dime in games, NFL ~10%; 9%, the
+    // early-down rate, with the 3rd-and-long multiplier on top.)
+    std::array<std::array<Scalar, 4>, 6> package_mix{{{Scalar(0), Scalar(0.60), Scalar(0.40), Scalar(0)},
+                                                      {Scalar(0.04), Scalar(0.85), Scalar(0.09), Scalar(0.02)},
+                                                      {Scalar(0.55), Scalar(0.30), Scalar(0), Scalar(0.15)},
+                                                      {Scalar(0.60), Scalar(0.30), Scalar(0), Scalar(0.10)},
+                                                      {Scalar(0.75), Scalar(0), Scalar(0), Scalar(0.25)},
+                                                      {Scalar(1), Scalar(0), Scalar(0), Scalar(0)}}};
+    Scalar package_dime_long = Scalar(3);
+    Scalar package_dime_two_minute = Scalar(2);
+    Scalar package_flex_big = Scalar(3);
+    // The flexed tight end (Rob 2026-11-20; rulebook section 30): from 11 personnel he's in the slot on
+    // this share of snaps - early downs, and 3rd and 4th and 4+ (a passing down). Draft estimates.
+    Scalar te_flex_rate = Scalar(0.15);
+    Scalar te_flex_rate_passing = Scalar(0.40);
     // Consistency (Rob 2026-11-19; proposal #31; docs/rulebook.md section 23). Every number a
     // placeholder to tune. Off days: one roll per player per game from consistency (1, 10, 20 -
     // interpolated between), a drop in rating points to his technical and mental ratings for the game.
@@ -370,6 +391,10 @@ struct TeamStats {
     int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
     int coach_off = 0, blunders = 0;  // the head coach's off game (points) and his blunders (section 26)
     int good_calls = 0;               // play calls that went at the opponent's weakness or the situation's best (section 28)
+    // Packages (section 30), counted for the defence: snaps in each DefPackage, and on 3rd / 4th and 7+;
+    // and the offence's snaps with the tight end flexed.
+    std::array<int, kDefPackageCount> def_packages{}, def_packages_long{};
+    int te_flex_snaps = 0;
     Scalar possession_time = 0;
 };
 
@@ -504,6 +529,7 @@ private:
     void prepare_snap(PassSetup& s, int offense);
     void energy_play(const PassReport& rep, bool hurry);
     void count_snaps(const PassReport& rep); // snaps and snaps per role (with energy or without)
+    int def_person(const PassReport& rep, int k) const; // who played defender slot k (section 30)
     void energy_rest(Scalar amount);
     void energy_halftime();
     int stamina_of(int team, int person) const;

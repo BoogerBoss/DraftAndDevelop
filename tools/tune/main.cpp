@@ -109,6 +109,8 @@ MugLook g_mug = MugLook::None;            // --mug / --single-mug: every eligibl
 bool g_press_bail = false;                // --pressbail: every Cover 3 presses and bails
 int run_fastcheck(int games, int reps, int step_ticks, int substeps, double lead, double ahead, double hold, bool menu, std::uint64_t seed_base);
 std::uint64_t g_seed_base = 0;            // --seeds N: shift every fastcheck seed (a fresh sample) // fastcheck.cpp
+int run_impact(int games, bool headline_only, int full_check_games, bool fast); // impact.cpp
+int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
 int g_fastcheck = -1;                      // --fastcheck N: N games a mode, full vs fast (section 29)
 double g_fast_arm = FastMode{}.engage_arm; // --arm X: fast mode's engagement arm (m)
 double g_fast_ahead = FastMode{}.read_ahead; // --ahead X: fast mode's read-ahead
@@ -743,6 +745,7 @@ int run_games(int games, bool show_log)
     static double e_roles[kPeople][kSnapRoleCount] = {};
     int e_n = 0;
     double m_dips = 0, m_cdips = 0, m_poor = 0, m_good = 0; // resilience and play-calling (sections 26, 28)
+    double g_pk[kDefPackageCount] = {}, g_pk_long[kDefPackageCount] = {}, g_flex = 0; // packages (section 30)
     double staff_w = 0, staff_margin = 0;
     for (int g = 0; g < games; ++g) {
         GameSetup s;
@@ -796,6 +799,11 @@ int run_games(int games, bool show_log)
             m_cdips += st.coach_dips;
             m_poor += st.poor_calls;
             m_good += st.good_calls;
+            for (int k = 0; k < kDefPackageCount; ++k) {
+                g_pk[k] += st.def_packages[std::size_t(k)];
+                g_pk_long[k] += st.def_packages_long[std::size_t(k)];
+            }
+            g_flex += st.te_flex_snaps;
             pts += game.state().score[std::size_t(t)];
             plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
             rush += st.rush_att;
@@ -893,6 +901,20 @@ int run_games(int games, bool show_log)
     std::printf("\nResilience: %.2f player dips a team a game, %.2f play-caller dips, %.2f situation-blind calls\n", m_dips / std::max(1, e_n),
                 m_cdips / std::max(1, e_n), m_poor / std::max(1, e_n));
     std::printf("Coaching: %.2f good calls a team a game\n", m_good / std::max(1, e_n));
+    {
+        // Packages (section 30): NFL 2023-25 base 21-30%, nickel 59-67% (with the big nickel), dime 9.4-9.9%; dime 43% on 3rd and 7-10.
+        double pn = 0, pnl = 0;
+        for (int k = 0; k < kDefPackageCount; ++k) {
+            pn += g_pk[k];
+            pnl += g_pk_long[k];
+        }
+        pn = std::max(1.0, pn);
+        pnl = std::max(1.0, pnl);
+        std::printf("Packages: base %.1f%%, nickel %.1f%%, big nickel %.1f%%, dime %.1f%% (no call %.1f%%); on 3rd and 7+: base %.1f%%, nickel %.1f%%, "
+                    "big nickel %.1f%%, dime %.1f%%; tight end flexed on %.1f%% of snaps\n",
+                    100 * g_pk[1] / pn, 100 * g_pk[2] / pn, 100 * g_pk[4] / pn, 100 * g_pk[3] / pn, 100 * g_pk[0] / pn, 100 * g_pk_long[1] / pnl,
+                    100 * g_pk_long[2] / pnl, 100 * g_pk_long[4] / pnl, 100 * g_pk_long[3] / pnl, 100 * g_flex / pn);
+    }
     if (g_staff >= 0)
         std::printf("Staff %d at home vs an average staff: home wins %.1f%%, margin %+.2f points a game\n", g_staff, 100 * staff_w / games,
                     staff_margin / games);
@@ -962,6 +984,10 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--staff") && i + 1 < argc) g_staff = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--fast") && i + 1 < argc) g_fast = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--fastcheck") && i + 1 < argc) g_fastcheck = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--impact") && i + 1 < argc) g_impact = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--headline")) g_headline = true;
+        if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
+        if (!std::strcmp(argv[i], "--fullcheck") && i + 1 < argc) g_impact_full = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--substeps") && i + 1 < argc) g_fast_sub = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--arm") && i + 1 < argc) g_fast_arm = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ahead") && i + 1 < argc) g_fast_ahead = std::atof(argv[i + 1]);
@@ -993,6 +1019,7 @@ int main(int argc, char** argv)
         else if (!std::strcmp(argv[i], "--style") && i + 1 < argc) style = parse_style(argv[++i]);
     }
 
+    if (g_impact > 0) return run_impact(g_impact, g_headline, g_impact_full, g_impact_fast);
     if (g_fastcheck >= 0) return run_fastcheck(g_fastcheck, reps, g_fast > 0 ? g_fast : 2, g_fast_sub, g_fast_arm, g_fast_ahead, g_fast_hold, !g_no_menu, g_seed_base);
     if (games > 0) return run_games(games, game_log);
     if (running) return run_running(reps);

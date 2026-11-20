@@ -493,14 +493,35 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         if (setup.personnel == 21 || setup.personnel == 22) fb_ = 3 - te_;
         if (setup.personnel == 13 || setup.personnel == 22) wing_ = setup.te_side > 0 ? 0 : 3; // the #1 on his side
     }
+    // The flexed tight end (Rob 2026-11-20; rulebook section 30): he lines up in the slot and plays it -
+    // a slot's routes and stalk blocks, a tight end's frame; not in-line, so no Seven or Max.
+    if (setup.te_flex && setup.personnel == 11 && te_ >= 0) {
+        flex_ = te_;
+        te_ = -1;
+        report_.te_flex = true;
+    }
     // The defence's package (Rob 2026-11-18; T): against 12 and 21 the base defence - linebackers
     // in place of both nickels (defender 2 faces receiver 1, defender 3 receiver 2). Against 11 a
     // big nickel stays over the tight end. (T: a linebacker there too - the nickel package - took
     // 11 personnel to 3.7 a carry and 5.7 yards a dropback, 19 points a game.)
-    for (int k : {2, 3}) {
-        if (te2_ < 0 && fb_ < 0) continue; // 12, 21, 13, 22: base
-        lb_[std::size_t(k)] = true;
-        setup_.defenders[std::size_t(k)] = setup_.backers[std::size_t(k - 2)];
+    // Packages (Rob 2026-11-20; rulebook section 30): the call picks one; without a call the old rule
+    // (base against heavy sets, else two defensive backs in 2 and 3 - the dime).
+    DefPackage pk = setup.package;
+    if (pk == DefPackage::Auto) pk = (te2_ >= 0 || fb_ >= 0) ? DefPackage::Base : DefPackage::Dime;
+    report_.package = pk;
+    const SkillRatings sixth_db = setup_.defenders[3];
+    if (pk == DefPackage::Base) {
+        for (int k : {2, 3}) {
+            lb_[std::size_t(k)] = true;
+            setup_.defenders[std::size_t(k)] = setup_.backers[std::size_t(k - 2)];
+        }
+    } else if (pk == DefPackage::Nickel || pk == DefPackage::BigNickel) {
+        lb_[3] = true;
+        setup_.defenders[3] = setup_.backers[1];
+        if (pk == DefPackage::BigNickel) {
+            setup_.defenders[2] = sixth_db; // the third safety plays the nickel's spot
+            big_nickel_ = true;
+        }
     }
     for (int k = 0; k < 7; ++k) report_.linebackers[std::size_t(k)] = lb_[std::size_t(k)];
     auto spot_of = [&](int i) {
@@ -521,7 +542,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     for (int i = 0; i < 5; ++i) {
         const Vec2 spot = spot_of(i);
         SkillRatings sr = setup.receivers[std::size_t(i)];
-        if (inline_te(i) || i == wing_) sr.weight = setup.te_block.weight; // a tight end's frame
+        if (inline_te(i) || i == wing_ || i == flex_) sr.weight = setup.te_block.weight; // a tight end's frame
         if (i == fb_) sr.weight = setup.fb_block.weight;
         receivers_[std::size_t(i)] = w_.add_body(Side::Offense, skill_params(sr), spot, {1, 0});
         // Route waypoints in field metres.
@@ -2797,9 +2818,16 @@ const char* to_string(SnapRole r)
     static const char* const names[kSnapRoleCount] = {"QB", "HB", "third-down back", "goal-line back", "fullback", "boundary WR", "slot WR",
                                                       "tight end", "LT", "LG", "C", "RG", "RT", "nose", "tackle", "left end", "right end",
                                                       "edge", "stand-up OLB", "Mike", "Sam", "Will", "outside corner", "nickel",
-                                                      "single-high safety", "two-high safety", "box safety"};
+                                                      "single-high safety", "two-high safety", "box safety", "dime", "big nickel", "flex TE"};
     const int i = static_cast<int>(r);
     return i >= 0 && i < kSnapRoleCount ? names[i] : "?";
+}
+
+const char* to_string(DefPackage p)
+{
+    static const char* const names[kDefPackageCount] = {"auto", "base", "nickel", "dime", "big nickel"};
+    const int i = static_cast<int>(p);
+    return i >= 0 && i < kDefPackageCount ? names[i] : "?";
 }
 
 // Snaps per role (Rob 2026-11-20; proposal #26): the role each player lines up in at the snap.
@@ -2816,6 +2844,7 @@ void PassPlay::tag_roles()
         }
         if (i == fb_) r = SnapRole::Fullback;
         if (i == te_ || i == te2_ || i == wing_) r = SnapRole::TightEnd;
+        if (i == flex_) r = SnapRole::FlexTE;
         R[std::size_t(1 + i)] = r;
     }
     const SnapRole line[5] = {SnapRole::LT, SnapRole::LG, SnapRole::C, SnapRole::RG, SnapRole::RT};
@@ -2832,7 +2861,9 @@ void PassPlay::tag_roles()
         SnapRole r = SnapRole::Box;
         const Job j = roles_[std::size_t(k)].job;
         if (k < 2) r = SnapRole::Outside;
-        else if (k < 4) r = lb_[std::size_t(k)] ? (((k == 2) == strong_left) ? SnapRole::Sam : SnapRole::Will) : SnapRole::Nickel;
+        else if (k < 4 && lb_[std::size_t(k)]) r = ((k == 2) == strong_left) ? SnapRole::Sam : SnapRole::Will;
+        else if (k == 2) r = big_nickel_ ? SnapRole::BigNickel : SnapRole::Nickel;
+        else if (k == 3) r = SnapRole::Dime; // the sixth defensive back
         else if (k == 4) r = SnapRole::Mike;
         else if (j == Job::FreeSafety || j == Job::PostSafety) r = SnapRole::SingleHigh;
         else if (j == Job::DeepHalf || j == Job::QuarterSafety || j == Job::PalmsSafety || j == Job::BracketOver || j == Job::DeepThird) r = SnapRole::TwoHigh;
@@ -3762,7 +3793,10 @@ LineLook PassPlay::line_look() const
         if (p.x > yards(6.5) || abs(p.y) > yards(7)) continue;
         if (abs(p.y - te_ys[0]) < yards(1) || abs(p.y - te_ys[1]) < yards(1) || abs(p.y - te_ys[2]) < yards(1))
             continue; // the man over a tight end (his shade: 0.7 yd): he has a blocker
-        if (lb_[std::size_t(i)] && roles_[std::size_t(i)].job != Job::Blitz) continue; // the base package's linebacker: the extra blocker has him
+        // The base package's linebacker - or (section 30) the nickel corner in man on the fullback - the
+        // extra blocker has him.
+        const bool on_fb = fb_ >= 0 && roles_[std::size_t(i)].job == Job::Man && man_[std::size_t(i)] == fb_;
+        if ((lb_[std::size_t(i)] || on_fb) && roles_[std::size_t(i)].job != Job::Blitz) continue;
         up[std::size_t(i)] = true;
         if (abs(p.y) < mike_y) {
             mike_y = abs(p.y);

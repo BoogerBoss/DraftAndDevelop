@@ -63,7 +63,9 @@ options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`
 games: `--no-menu` (Jet and the half slide only). Fast mode (rulebook 29): `--fast 2` runs any mode in fast mode
 (`--substeps S --arm M --ahead X --hold X` override its settings); `--fastcheck N [--reps R] [--seeds B]` plays N games
 a mode and R reps a call in full and fast mode on the same seeds, on every core, and judges the match
-(`docs/tuning-fastmode.txt`).
+(`docs/tuning-fastmode.txt`). Position impact (proposal #34, draft): `--impact N [--headline] [--engine full]
+[--fullcheck M]` sets one slot to 60 / 90 / 99 on even teams, N games a cell on every core, and writes
+`docs/reports/position-impact.md`, its JSON and the draft `data/players/position-values.json`.
 Coverage rules come from `reports/` (NFL coverage research); what's not built yet is in
 `docs/coverage-next.md`. Game rules (clock, downs, kicks) are data in `fsim::Rules` (game.h).
 Third-party code (doctest, raylib) comes in via CMake FetchContent as release archives (git

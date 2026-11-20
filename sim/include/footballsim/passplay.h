@@ -348,8 +348,19 @@ enum class SnapRole : std::uint8_t {
     QB, HB, ThirdDownBack, GoalLineBack, Fullback, Boundary, Slot, TightEnd,
     LT, LG, C, RG, RT, Nose, Tackle, LeftEnd, RightEnd, Edge, StandUpOLB,
     Mike, Sam, Will, Outside, Nickel, SingleHigh, TwoHigh, Box,
+    Dime, BigNickel, FlexTE, // (Rob 2026-11-20; rulebook section 30)
 };
-constexpr int kSnapRoleCount = 27;
+constexpr int kSnapRoleCount = 30;
+
+// The defence's personnel package (Rob 2026-11-20; rulebook section 30). Defender slots 2 and 3:
+//  Base       linebackers in both (Team::backers: Sam and Will by the tight end's side)
+//  Nickel     the nickel corner in 2, a linebacker in 3 (backer 1: Sam or Will by the tight end's side)
+//  Dime       the nickel in 2, the sixth defensive back in 3 (Team::defenders[3])
+//  BigNickel  the third safety in 2 (the sixth defensive back, Team::defenders[3]), a linebacker in 3
+//  Auto       the old rule (no package call): base against 12 / 21 / 13 / 22, else the dime
+enum class DefPackage : std::uint8_t { Auto, Base, Nickel, Dime, BigNickel };
+constexpr int kDefPackageCount = 5;
+const char* to_string(DefPackage p);
 const char* to_string(SnapRole r);
 
 struct PassReport {
@@ -412,6 +423,8 @@ struct PassReport {
     bool hot_expected = false;     // the count left a rusher unaccounted and the QB knew the hot side
     bool hot_thrown = false;       // he threw his pre-snap hot
     bool motion = false;           // a receiver was in motion at the snap (the QB knew man or zone)
+    DefPackage package = DefPackage::Auto; // the defence's package as played (Base / Nickel / Dime / BigNickel)
+    bool te_flex = false;          // the tight end was flexed into the slot
     int stayed_in = 0;             // tight ends or fullbacks kept in to block at the snap (section 22)
     int screen = 0;                // a screen: 1 the bubble, 2 the back's slip screen
     bool qb_keep = false;          // a zone read: the QB kept it
@@ -463,6 +476,11 @@ struct PassSetup {
     // a wing tight end (a yard off the line outside the tight end) in the #1's place on his side;
     // 22 = 21 plus that wing (Rob 2026-11-19).
     int personnel = 10;
+    // The defence's package (rulebook section 30); Auto = the old rule.
+    DefPackage package = DefPackage::Auto;
+    // 11 personnel: the tight end flexed out into the slot (a detached Y, rulebook section 30) instead
+    // of in-line.
+    bool te_flex = false;
     // Pre-snap motion (Rob 2026-11-19; 10 and 11 personnel, passes): the slot away from the tight
     // end (the right slot in 10) is in motion at the snap.
     bool motion = false;
@@ -831,6 +849,8 @@ private:
     int te2_ = -1;                       // 12 personnel: the second tight end
     int fb_ = -1;                        // 21 / 22 personnel: the fullback
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
+    int flex_ = -1;                      // 11 personnel, flexed: the tight end in the slot (not in-line: te_ is -1)
+    bool big_nickel_ = false;            // defender 2 is the big nickel (a third safety)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass
     std::array<int, 5> stay_pick_{-1, -1, -1, -1, -1}; // ... and the blitzer he's picked up
     std::array<int, 5> stay_assign_{-1, -1, -1, -1, -1}; // Seven / Max: the threat the count gave him (his man if he comes)

@@ -192,3 +192,16 @@ game the user watches or plays runs the full engine (the default).
   +1 point of 3rd-down rate). See `docs/tuning-fastmode.txt` and rulebook section 29. If league-wide numbers are
   compared with watched games, expect that lean.
 - **Checking it again** after sim changes: `tune.exe --fastcheck 400 --reps 20 --seeds N` (5-10 s).
+
+### 3.9 Defensive packages and the flexed tight end (sim → management; added 2026-11-20, rulebook section 30)
+- **Who fills which slot:** `Team::defenders[2]` is the nickel corner; `Team::defenders[3]` is the **sixth defensive
+  back** - he plays the dime, and the big nickel's third safety (then the nickel corner sits); `Team::backers[0]` and
+  `[1]` are the base linebackers, and **backer 1 is the nickel's second linebacker** (with the Mike). Fill them from the
+  depth chart's base / nickel / dime / big-nickel packages.
+- **Snap roles** (`SnapRole`, `kSnapRoleCount` is now 30): new `Dime`, `BigNickel` and `FlexTE` (appended after `Box`;
+  the old values keep their numbers). Sam and Will now also come from the nickel's linebacker.
+- **Package rates** are data in `Rules::package_mix` (by offensive personnel), with the dime's 3rd-and-long and two-minute
+  multipliers and the big nickel's against a flexed tight end; the flexed tight end's rates in `Rules::te_flex_rate*`. A
+  coordinator dial (small ball / big on big) can later scale them per team.
+- **Counts:** `TeamStats::def_packages` (snaps in each package, counted for the defence), `def_packages_long` (on 3rd and
+  4th and 7+) and `te_flex_snaps`.

@@ -391,16 +391,22 @@ void Game::energy_play(const PassReport& rep, bool hurry)
     for (int i = 0; i < 5; ++i) charge(o, off_lineup_.rec[std::size_t(i)], rep.effort[std::size_t(1 + i)]);
     for (int i = 0; i < 5; ++i) charge(o, off_lineup_.line[std::size_t(i)], rep.effort[std::size_t(6 + i)]);
     for (int k = 0; k < 4; ++k) charge(d, def_lineup_.rush[std::size_t(k)], rep.effort[std::size_t(11 + k)]);
-    for (int k = 0; k < 7; ++k) {
-        const bool lb = (k == 2 || k == 3) && rep.linebackers[std::size_t(k)];
-        charge(d, lb ? def_lineup_.backers[std::size_t(k - 2)] : def_lineup_.def[std::size_t(k)], rep.effort[std::size_t(15 + k)]);
-    }
+    for (int k = 0; k < 7; ++k) charge(d, def_person(rep, k), rep.effort[std::size_t(15 + k)]);
     for (int t = 0; t < 2; ++t)
         for (int p = 0; p < kPeople; ++p) {
             PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
             const Scalar amount = on[std::size_t(t)][std::size_t(p)] ? (hurry ? er.hurry_recovery : er.field_recovery) : er.bench_recovery;
             pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), pl.workload, er));
         }
+}
+
+// Who played defender slot k (section 30): a linebacker (base, the nickel's 3), the big nickel's third
+// safety (the sixth defensive back, in 2) or the slot's own man.
+int Game::def_person(const PassReport& rep, int k) const
+{
+    if ((k == 2 || k == 3) && rep.linebackers[std::size_t(k)]) return def_lineup_.backers[std::size_t(k - 2)];
+    if (k == 2 && rep.package == DefPackage::BigNickel) return def_lineup_.def[3];
+    return def_lineup_.def[std::size_t(k)];
 }
 
 // Snaps (Rob 2026-11-20; proposal #26): each man on the field a snap, and a snap in the role he lined
@@ -417,10 +423,7 @@ void Game::count_snaps(const PassReport& rep)
     for (int i = 0; i < 5; ++i) add(o, off_lineup_.rec[std::size_t(i)], 1 + i);
     for (int i = 0; i < 5; ++i) add(o, off_lineup_.line[std::size_t(i)], 6 + i);
     for (int k = 0; k < 4; ++k) add(d, def_lineup_.rush[std::size_t(k)], 11 + k);
-    for (int k = 0; k < 7; ++k) {
-        const bool lb = (k == 2 || k == 3) && rep.linebackers[std::size_t(k)];
-        add(d, lb ? def_lineup_.backers[std::size_t(k - 2)] : def_lineup_.def[std::size_t(k)], 15 + k);
-    }
+    for (int k = 0; k < 7; ++k) add(d, def_person(rep, k), 15 + k);
     ++unit_snaps_[std::size_t(o)][0];
     ++unit_snaps_[std::size_t(d)][1];
 }
@@ -1108,6 +1111,8 @@ PassSetup Game::setup_for_next()
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
         s.motion = (s.personnel == 10 || s.personnel == 11) && u01() < r.motion_rate; // pre-snap motion (Rob 2026-11-19)
     }
+    // The flexed tight end (section 30): from 11 personnel, more on passing downs.
+    if (s.personnel == 11) s.te_flex = u01() < (state_.down >= 3 && dist >= 4 ? r.te_flex_rate_passing : r.te_flex_rate);
 
     // The defensive call sheet (docs/coverage-next.md item 4): the NFL mix, shifted by situation
     // (more man on 3rd and short and in the red zone, more two-high and fire zones on 3rd and long,
@@ -1152,6 +1157,27 @@ PassSetup Game::setup_for_next()
         scale(c, heavy ? Scalar(1.2) : s.personnel == 11 ? Scalar(1.1) : Scalar(0.9));
     // Two-minute defense: no blitzing, keep everything in front.
     const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
+    // The package (Rob 2026-11-20; section 30): matched to the personnel, the dime on passing downs.
+    {
+        std::array<Scalar, 4> pw = r.package_mix[std::size_t(personnel_slot(s.personnel))];
+        if (state_.down >= 3 && dist >= 7) pw[2] *= r.package_dime_long;
+        if (two_minute) pw[2] *= r.package_dime_two_minute;
+        if (s.te_flex) pw[3] *= r.package_flex_big;
+        Scalar tot = 0;
+        for (Scalar v : pw) tot += v;
+        const DefPackage order[4] = {DefPackage::Base, DefPackage::Nickel, DefPackage::Dime, DefPackage::BigNickel};
+        s.package = heavy_personnel(s.personnel) ? DefPackage::Base : DefPackage::Nickel;
+        if (tot > 0) {
+            Scalar u = u01() * tot;
+            for (int k = 0; k < 4; ++k) {
+                if (u < pw[std::size_t(k)]) {
+                    s.package = order[k];
+                    break;
+                }
+                u -= pw[std::size_t(k)];
+            }
+        }
+    }
     if (two_minute) {
         scale(Coverage::Cover0, Scalar(0.2));
         scale(Coverage::FireZone, Scalar(0.5));
@@ -1333,6 +1359,10 @@ void Game::apply(const PassReport& rep)
     ++play_count_;
     const Rules& r = setup_.rules;
     const int o = state_.offense, d = 1 - o;
+    // Packages and the flexed tight end (section 30), counted at the snap.
+    ++stats_[std::size_t(d)].def_packages[std::size_t(rep.package)];
+    if (state_.down >= 3 && state_.distance >= 7) ++stats_[std::size_t(d)].def_packages_long[std::size_t(rep.package)];
+    if (rep.te_flex) ++stats_[std::size_t(o)].te_flex_snaps;
     {
         // Energy: a hurry-up (the same test as the clock's) gives less back between snaps.
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];

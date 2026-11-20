@@ -24,7 +24,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 14 Offense: the quarterback · 15 The catch · 16 Line play · 17 Runs · 18 Tackling ·
 19 Game management · 20 Not built yet · 21 Penalties · 22 Personnel · 23 Consistency ·
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
-28 Coaching on game day · 29 Fast mode.
+28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end.
 
 ---
 
@@ -1930,8 +1930,8 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
   hit power 78, man coverage and press 62) in place of each nickel (D2, D3). In zone calls he lines
   up in the box, 4.5 yd deep and 4 yd across (quarters' apex 6.5 across, the overhang), and drops
   to his zone from there; in man he's on his man (the tight end, the fullback). He reads run like
-  the zone player he is (section 17's run recognition). Against 11 a big nickel stays over the
-  tight end. (T: reading run like the Mike, in 0.3 s, he ran down runs from 12 at 3.75 a carry
+  the zone player he is (section 17's run recognition). Against 11 (before section 30's packages)
+  two defensive backs stayed in D2 and D3 - in package terms the dime. (T: reading run like the Mike, in 0.3 s, he ran down runs from 12 at 3.75 a carry
   against Cover 3; like his zone 4.1. A linebacker against 11 too - the nickel package - took 11
   personnel to 3.7 a carry and 5.7 yards a dropback, 19 points a game.)
 
@@ -2316,8 +2316,8 @@ to estimate them from the depth chart.
   blitz, man).
 - Measured (400 games): receiver B 40% slot, 56% tight end, 4% fullback; the back 86% HB, 12%
   third-down, 2% goal line; the left end 78% end, 12% wide-9 edge, 7% stand-up OLB; the free safety
-  63% single-high, 33% two-high. Not built: dime, big nickel, flex tight end, the gadget and Mike /
-  Sam / Will in the nickel package (the nickel's linebacker is always the Mike).
+  63% single-high, 33% two-high. The packages' roles (dime, big nickel, the nickel's Sam / Will, the
+  flexed tight end) are section 30's. Not built: the gadget.
 
 ## 28. Coaching on game day
 
@@ -2434,3 +2434,53 @@ default; anything watched or played runs the full engine.
   physics are about a quarter of a game's time, so dice-only line play would add at most about 25%
   and needs its own validation. Management can also run league games on every core today (each game
   is its own deterministic sim).
+
+
+## 30. Defensive packages and the flexed tight end
+
+Rob 2026-11-20 (docs/handoffs/sim-fastmode-impact-packages.md C; R: docs/research/football-philosophy/
+04-formations-personnel.md 5 and 8.3 - PFF 2018-20 and 2023-25 package rates). `PassSetup::package`
+(`DefPackage`), played in defender slots 2 and 3 (the other five - two corners, the Mike, two safeties -
+are always on):
+
+| Package | Slot 2 | Slot 3 | Snap roles |
+|---|---|---|---|
+| Base (4-3) | a linebacker (`Team::backers[0]`) | a linebacker (`backers[1]`) | Sam (the tight end's side) / Will |
+| Nickel (4-2-5) | the nickel corner (`defenders[2]`) | a linebacker (`backers[1]`) | nickel; Sam or Will by the tight end's side |
+| Dime (4-1-6) | the nickel corner | the sixth defensive back (`defenders[3]`) | nickel, dime |
+| Big nickel | the third safety (the sixth defensive back, `defenders[3]`) | a linebacker (`backers[1]`) | big nickel; Sam / Will |
+
+- A linebacker in slot 2 or 3 plays as section 22's base linebacker (in the box in zone calls, reads
+  run like his zone, the base package's rules). The big nickel plays the nickel's coverage jobs with a
+  safety's ratings. Without a package call (`Auto`, the tuners' harnesses and the 2-point try) the old
+  rule stands: base against 12 / 21 / 13 / 22, else two defensive backs - the dime.
+- **The call** (the defensive coordinator, `Rules::package_mix`; R, PFF): base / nickel / dime / big
+  nickel shares by the offence's personnel - 10: 0 / 60 / 40 / 0%; 11: 4 / 85 / 9 / 2%; 12: 55 / 30 / 0 /
+  15%; 21: 60 / 30 / 0 / 10%; 13: 75 / 0 / 0 / 25%; 22: all base (no goal-line or short-yardage
+  defence yet). The dime x3 on 3rd and 4th and 7+ (R: dime on 43% of 3rd-and-7-10) and x2 in the two-
+  minute drill; the big nickel x3 against a flexed tight end (R: a safety on the move tight end).
+  - T: at 14% dime against 11 (the research's overall rate, 3rd and long included) games had 15% dime
+    against the NFL's ~10%; 9% is its early-down rate (13%), the 3rd-and-long multiplier on top.
+- **Measured** (400 games, `docs/tuning-game.txt`): base 21.2%, nickel 60.8%, big nickel 5.8%, dime 12.2%
+  (NFL 2023-25: base 21-30%, nickel 59-67% with the big nickel, dime 9.4-9.9%); on 3rd and 7+ the dime
+  41.9%, nickel 51.2% (NFL: dime 43% of 3rd-and-7-10).
+  - The league: 20.8 points a team (22.0 before), 4.01 yards a carry (4.13), 6.87 an
+    attempt (7.11), sacks 2.77 (2.49), 3rd downs 38.6% (38.9%), touchdowns 2.30 (2.46). A linebacker in the nickel (instead of
+    the old second defensive back against 11) stops runs better and his blitzes come from the box -
+    points are now 0.2 under the 21-24 target. Not retuned: the packages are the research's; what to
+    give back is Rob's call (review).
+  - A man defender on the fullback isn't an extra man walked up for the run check (section 17), as a
+    base linebacker wasn't (T: the nickel corner in man on the fullback from 21 personnel had the QB
+    checking runs against quiet looks).
+- **Who plays them** (management's depth chart fills the slots): the nickel's linebacker is backer 1;
+  the sixth defensive back (`defenders[3]`) plays the dime and the big nickel. Snaps per role (section
+  27) count dime, big nickel and Sam / Will in the nickel for the man who played them.
+- **The flexed tight end** (`PassSetup::te_flex`, `Rules::te_flex_rate`): from 11 personnel, the tight
+  end lines up in the slot (detached) on 15% of snaps, 40% on 3rd and 4th and 4+ (draft estimates). He
+  plays the slot - its routes, its stalk blocks on runs - with a tight end's frame; he's not in-line,
+  so no Seven or Max protection and no in-line seal. Snap role: flex TE. Defences answer with the big
+  nickel (above). Measured (400 games): flexed on 11.0% of all snaps.
+- **Not built:** the gadget (a receiver used on jet sweeps, reverses and end-arounds needs those run
+  plays first - the run book has none); goal-line and short-yardage defences; the coverage call
+  doesn't know the package yet (a dime calls the same mix as a nickel); a coordinator's small-ball /
+  big-on-big dial.
