@@ -47,9 +47,11 @@ TEST_CASE("reports: the duty - coaches only, up to 3, stretch lowers the read, u
     CHECK_FALSE(set_report_duty(L.w, L.A, "offence", {coaches[0], coaches[1], coaches[2], coaches[3]}).empty());
     const Staff* other = role_of(L.w, L.w.L.teams[1].id, "Offensive coordinator");
     CHECK_FALSE(set_report_duty(L.w, L.A, "offence", {other->id}).empty());
-    // the coordinator holding it: stretched by his implied load (other A4 duties) + 2
+    // the coordinator holding it carries its load (2) on top of his other duties (04 A4)
+    REQUIRE(set_report_duty(L.w, L.A, "offence", {}).empty());
+    const double ocWithout = coach_load(L.w, *oc);
     REQUIRE(set_report_duty(L.w, L.A, "offence", {oc->id}).empty());
-    CHECK(coach_load(L.w, *oc) == doctest::Approx(L.w.practiceData.at("reports").at("impliedLoad").value("Offensive coordinator", 0.0) + 2));
+    CHECK(coach_load(L.w, *oc) == doctest::Approx(ocWithout + 2));
     const Reader byOc = report_reader(L.w, L.A, "WR");
     CHECK(byOc.who == oc->id);
     CHECK(byOc.skills.technique <= scout_skills(L.w.sd, *oc).technique + 1e-9);
@@ -67,10 +69,9 @@ TEST_CASE("reports: the duty - coaches only, up to 3, stretch lowers the read, u
     // the AI's layout moves a side off a stretched holder to someone with room
     REQUIRE(set_report_duty(L.w, L.A, "offence", {oc->id}).empty());
     reports_ai_layout(L.w, L.A);
-    const auto& now = L.w.teams.at(L.A).reportDuty.at("offence");
+    const auto now = duty_holders(L.w, L.A, "reports_offence");
     REQUIRE(now.size() == 1);
-    for (const auto& s : L.w.st.staff)
-        if (s.id == now.front()) CHECK(coach_effectiveness(L.w, s) == doctest::Approx(1.0));
+    CHECK(coach_effectiveness(L.w, *now.front()) == doctest::Approx(1.0));
 }
 
 TEST_CASE("reports: one band formula - better readers, film and exposure narrow faster; the errors shrink with skill")
@@ -90,7 +91,7 @@ TEST_CASE("reports: one band formula - better readers, film and exposure narrow 
     Staff* holder = nullptr;
     const std::string side = p->group == "ST" ? "" : (p->group == "QB" || p->group == "RB" || p->group == "FB" || p->group == "WR" || p->group == "TE" || p->group == "OL") ? "offence" : "defence";
     REQUIRE_FALSE(side.empty());
-    const std::string id = L.w.teams.at(L.A).reportDuty.at(side).front();
+    const std::string id = duty_holders(L.w, L.A, "reports_" + side).front()->id;
     for (auto& s : L.w.st.staff)
         if (s.id == id) holder = &s;
     REQUIRE(holder);

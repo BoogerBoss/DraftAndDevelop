@@ -53,6 +53,7 @@ add_library(footballmgmt
     src/class_tiers.cpp
     src/practice.cpp
     src/reports.cpp
+    src/duties.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp
@@ -102,6 +103,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_market.cpp
         tests/test_practice.cpp
         tests/test_reports.cpp
+        tests/test_duties.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp

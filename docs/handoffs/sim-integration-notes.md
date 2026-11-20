@@ -173,3 +173,21 @@ The sim should take one small `CoachingContext` per team at kickoff (filled outs
 | **Influence** (discipline and culture) | HC most, position coaches for their groups: **Influence** | Slightly fewer penalties (scales players' penalty proneness) and less loafing / freelancing (on top of `loaf_chance` / `freelance_chance`) |
 
 Development effects (position-group sliders, growth, scheme learning) are off-field and stay in management.
+
+**Management side built (FS1, 2026-11-20; `mgmt/include/footballmgmt/duties.h`).** Every 04 A4 duty has holders
+(`TeamFile::duties`), loads, sharing and the stretch; `fmgmt::coaching_record(w, team)` fills one record per team in
+the shape of the sim's `CoachingContext` (game.h), on management's 1–20 scale, so the adapter multiplies by 5:
+- `hcCallsOffence` / `hcCallsDefence`: the AI gives the head coach a side's play calling when his Play-calling beats
+  that coordinator's by 3+ (one side at most).
+- `effectHc` / `effectOc` / `effectDc`: capacity ÷ load, at most 1 (the sim stretches play calling and game
+  management with them).
+- `schemeOff` / `schemeDef`: the actual callers' scheme knowledge in the team's schemes.
+- `planOff` / `planDef`: the game-plan duty's effective rating ((Offence | Defence + Game preparation) ÷ 2,
+  stretched, averaged across sharers). `situationalOff` / `situationalDef`: the situational duty's effective Offence /
+  Defence, or −1 when nobody holds it (the sim's own 75 % cover applies).
+- `influenceHc`, `influenceOff`, `influenceDef`: effective Influence of the head coach and of each side's position-group
+  coaches (the side's coordinator when it has none).
+- `offCaller`, `defCaller`, `headCoach`: play-calling and the mind traits (consistency, concentration, clutch) unstretched;
+  **resilience** is the coach's personality trait of that name (staff carry the players' nine traits).
+- Not built on the sim side yet: nothing reads `TeamFile::duties` outside management; the adapter that copies this
+  record into `CoachingContext` is the sim session's.

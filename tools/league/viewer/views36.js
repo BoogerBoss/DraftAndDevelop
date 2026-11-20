@@ -496,6 +496,27 @@
       { label: "Grade", get: (w) => w.meanGrade, num: true },
       { label: "Fatigue %", get: (w) => Math.round(w.meanFatigue * 100), num: true }, { label: "Wear %", get: (w) => Math.round(w.meanWear * 100), num: true },
       { label: "Rust %", get: (w) => Math.round(w.meanRust * 100), num: true }], weeks)));
+    // 04 A4 coaching duties: the staff chart (who holds each duty, load per coach) and the game-day coaching record
+    if (T.staffChart) {
+      const SC = T.staffChart;
+      view.append(card("Staff chart: coaches' load (capacity about 10)", UI.table([
+        { label: "Coach", get: (c) => c.name }, { label: "Role", get: (c) => c.role },
+        { label: "Load", get: (c) => `${c.load} of ${c.capacity}`, num: true }, { label: "", get: (c) => c.loadWord },
+        { label: "Working at", get: (c) => `${c.effectivenessPct} %`, num: true },
+        { label: "Duties", get: (c) => c.duties.map((id) => (SC.duties.find((d) => d.id === id) || {}).label || id).join(", ") }], SC.coaches)));
+      view.append(wide("Duties (effective rating 1-20 after the stretch; shared duties average their coaches)", UI.table([
+        { label: "Duty", get: (d) => d.label }, { label: "Load", get: (d) => d.load, num: true },
+        { label: "Held by", get: (d) => (d.holders.length ? d.holders.map((x) => x.name).join(", ") : d.coveredBy ? "nobody — covered at 75 %" : "nobody") },
+        { label: "Rating", get: (d) => (d.rating < 0 ? "—" : d.rating), num: true }], SC.duties)));
+      const C = SC.coaching;
+      view.append(card("Game day: what the staff hands the sim", UI.kv([
+        ["Offence called by", C.hcCallsOffence ? "the head coach" : "the offensive coordinator"], ["Defence called by", C.hcCallsDefence ? "the head coach" : "the defensive coordinator"],
+        ["Play-calling (off / def)", `${C.offCaller.playCalling} / ${C.defCaller.playCalling}`], ["Callers' scheme knowledge", `${C.schemeOff} / ${C.schemeDef}`],
+        ["Game plan (off / def)", `${C.planOff} / ${C.planDef}`],
+        ["Situational plan (off / def)", `${C.situationalOff < 0 ? "nobody (plan holder at 75 %)" : C.situationalOff} / ${C.situationalDef < 0 ? "nobody (plan holder at 75 %)" : C.situationalDef}`],
+        ["Head coach: game management", C.hcGameManagement], ["Influence (HC / off / def)", `${C.influenceHc} / ${C.influenceOff} / ${C.influenceDef}`],
+        ["Working at (HC / OC / DC)", `${Math.round(C.effectHc * 100)} / ${Math.round(C.effectOc * 100)} / ${Math.round(C.effectDc * 100)} %`]])));
+    }
     // #28 practice reports: who reads each side, the Friday notes, the latest full evaluations
     if (T.reports) {
       const D = T.reports.duty;

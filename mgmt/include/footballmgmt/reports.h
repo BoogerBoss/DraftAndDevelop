@@ -7,30 +7,25 @@
 // practice grade carries the reader's error (growth uses the true grade); the Friday stop gets a weekly note
 // per player who practised, and full evaluations come at the end of camp, the bye and season end.
 //
-// The staff loop (04 A4) isn't built yet: the other duties' loads are an implied load by role (staff.json
-// `impliedLoad`) so stretch and the AI's layout already work; staff mood (#13) isn't built (no mood step).
+// Every coaching duty's load counts (duties.h, 04 A4); staff mood (#13) isn't built (no mood step).
 
 #include <array>
 #include <string>
 #include <vector>
 
+#include "footballmgmt/duties.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/world.h"
 
 namespace fmgmt {
 
 // --- the duty
-// The coaches who can hold it on a team (coach roles, not scouts).
+// The duty is reports_offence / reports_defence in the coaching duty table (duties.h: capacity, load, stretch).
+// The coaches who can hold it (coach roles, not scouts).
 bool can_hold_report_duty(const World& w, const Staff& s);
-// A coach's capacity (about 10, +/-2 from Organisation) and load (implied by role + the report duties he holds:
-// a duty's load / its holders, rounded up). Effectiveness = min(1, capacity / load).
-double coach_capacity(const World& w, const Staff& s);
-double coach_load(const World& w, const Staff& s);
-double coach_effectiveness(const World& w, const Staff& s);
 // Sets a side's holders ("offence" | "defence"; up to 3 coaches of that team; empty = uncovered). "" = done.
 std::string set_report_duty(World& w, const std::string& team, const std::string& side, const std::vector<std::string>& staffIds);
-// Default holders (the coordinators) where a team has none set yet; the AI's layout moves a side off a
-// stretched coordinator to a QC or position coach of that side with room.
+// The whole duty layout (duties_init + duties_ai_layout).
 void reports_init_duties(World& w);
 void reports_ai_layout(World& w, const std::string& team);
 

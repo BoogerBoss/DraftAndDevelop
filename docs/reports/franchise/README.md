@@ -21,9 +21,9 @@ Seasons played:
 | 2028 | Detroit Chrome |
 | 2029 | New York Skyline |
 | 2030 | Denver Prospectors |
-| 2031 | Toronto Voyageurs |
-| 2032 | Baltimore Harbormasters |
-| 2033 | Vancouver Orcas |
-| 2034 | Chicago Blizzard |
-| 2035 | Kansas City Twisters |
-| 2036 | Kansas City Twisters |
+| 2031 | Denver Prospectors |
+| 2032 | Pittsburgh Forge |
+| 2033 | Chicago Blizzard |
+| 2034 | Philadelphia Founders |
+| 2035 | Houston Slicks |
+| 2036 | Paris Lumière |

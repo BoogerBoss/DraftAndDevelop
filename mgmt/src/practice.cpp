@@ -1,4 +1,6 @@
 #include "footballmgmt/practice.h"
+
+#include "footballmgmt/duties.h"
 #include "footballmgmt/reports.h"
 
 #include <algorithm>
@@ -138,7 +140,9 @@ double team_runner_quality(const World& w, const std::string& team)
 
 double scout_quality(const World& w, const std::string& team)
 {
-    return std::clamp(rating(w, staff_of(w, team, "Quality control coach"), "game_preparation") / 20.0, 0.0, 1.0);
+    // the Scout team and youth development duty (04 A4); uncovered keeps the neutral look (10) until the full staff (#13)
+    const double r = duty_rating(w, team, "scout_team");
+    return std::clamp((r < 0 ? 10.0 : r) / 20.0, 0.0, 1.0);
 }
 
 // Assigned individual-training players per position coach (0 offence, 1 defence and specialists).

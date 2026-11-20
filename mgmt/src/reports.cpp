@@ -20,13 +20,6 @@ std::string side_of(const std::string& group) { return group == "ST" ? "special"
 
 double srating(const World& w, const Staff& s, const char* key) { return s.ratings[static_cast<std::size_t>(w.sd.rating(key))]; }
 
-const Staff* staff_by_id(const World& w, const std::string& id)
-{
-    for (const auto& s : w.st.staff)
-        if (s.id == id) return &s;
-    return nullptr;
-}
-
 const Staff* staff_of(const World& w, const std::string& team, const std::string& role)
 {
     for (const auto& s : w.st.staff)
@@ -50,13 +43,6 @@ double keyed_unit(const World& w, const std::string& key)
 
 const char* coordinator_for(const std::string& side) { return side == "offence" ? "Offensive coordinator" : side == "defence" ? "Defensive coordinator" : "Special teams coordinator"; }
 
-std::string player_side(const Staff& s)
-{
-    if (s.role == "Offensive coordinator") return "offence";
-    if (s.role == "Defensive coordinator") return "defence";
-    return s.side;
-}
-
 ScoutSkills scaled(const World& w, const Staff& s, double mult)
 {
     ScoutSkills k = scout_skills(w.sd, s);
@@ -72,116 +58,35 @@ ScoutSkills scaled(const World& w, const Staff& s, double mult)
 
 // ------------------------------------------------------------------ the duty
 
-bool can_hold_report_duty(const World& w, const Staff& s)
-{
-    for (const auto& r : RP(w).at("coachRoles"))
-        if (r.get<std::string>() == s.role) return true;
-    return false;
-}
-
-double coach_capacity(const World& w, const Staff& s)
-{
-    const Json& C = RP(w).at("capacity");
-    return C.value("base", 10.0) + C.value("perOrganisation", 0.2) * (srating(w, s, "organisation") - 10.0);
-}
-
-double coach_load(const World& w, const Staff& s)
-{
-    double load = RP(w).at("impliedLoad").value(s.role, 0.0);
-    const auto t = w.teams.find(s.teamId);
-    if (t == w.teams.end()) return load;
-    const double dutyLoad = RP(w).value("dutyLoad", 2.0);
-    for (const auto& [side, ids] : t->second.reportDuty)
-        if (std::find(ids.begin(), ids.end(), s.id) != ids.end()) load += std::ceil(dutyLoad / static_cast<double>(ids.size()));
-    return load;
-}
-
-double coach_effectiveness(const World& w, const Staff& s)
-{
-    const double load = coach_load(w, s);
-    return load <= 0 ? 1.0 : std::min(1.0, coach_capacity(w, s) / load);
-}
+bool can_hold_report_duty(const World& w, const Staff& s) { return is_coach(w, s); }
 
 std::string set_report_duty(World& w, const std::string& team, const std::string& side, const std::vector<std::string>& staffIds)
 {
     if (side != "offence" && side != "defence") return "side must be offence or defence";
-    if (static_cast<int>(staffIds.size()) > RP(w).value("maxHolders", 3)) return "at most " + std::to_string(RP(w).value("maxHolders", 3)) + " coaches can share it";
-    std::set<std::string> seen;
-    for (const auto& id : staffIds) {
-        const Staff* s = staff_by_id(w, id);
-        if (!s || s->teamId != team) return id + " is not on this staff";
-        if (!can_hold_report_duty(w, *s)) return s->name() + " (" + s->role + ") can't hold it: coaches only";
-        if (!seen.insert(id).second) return id + " is listed twice";
-    }
-    auto& d = w.teams.at(team).reportDuty[side];
-    if (d != staffIds) {
-        d = staffIds;
-        std::string names;
-        for (const auto& id : staffIds) names += (names.empty() ? "" : ", ") + staff_by_id(w, id)->name();
-        w.log_tx(team, "report_duty", "", "practice reports, " + side + ": " + (names.empty() ? "uncovered" : names));
-    }
-    return "";
+    return set_duty(w, team, "reports_" + side, staffIds);
 }
 
-void reports_init_duties(World& w)
-{
-    for (const auto& t : w.L.teams) {
-        TeamFile& tf = w.teams.at(t.id);
-        for (const char* side : {"offence", "defence"}) {
-            if (tf.reportDuty.count(side)) continue;
-            const Staff* c = staff_of(w, t.id, coordinator_for(side));
-            tf.reportDuty[side] = c ? std::vector<std::string>{c->id} : std::vector<std::string>{};
-        }
-    }
-}
+void reports_init_duties(World& w) { duties_init(w); }
 
-void reports_ai_layout(World& w, const std::string& team)
-{
-    TeamFile& tf = w.teams.at(team);
-    for (const char* side : {"offence", "defence"}) {
-        auto& ids = tf.reportDuty[side];
-        bool stretched = ids.empty();
-        for (const auto& id : ids)
-            if (const Staff* s = staff_by_id(w, id); !s || s->teamId != team || coach_effectiveness(w, *s) < 1.0) stretched = true;
-        if (!stretched) continue;
-        // the best reader of that side with room for the duty (a QC or position coach first, then anyone)
-        const Staff* best = nullptr;
-        double bestScore = -1;
-        for (const auto& s : w.st.staff) {
-            if (s.teamId != team || !can_hold_report_duty(w, s)) continue;
-            const bool mine = std::find(ids.begin(), ids.end(), s.id) != ids.end();
-            const double after = coach_load(w, s) + (mine ? 0.0 : RP(w).value("dutyLoad", 2.0));
-            if (after > coach_capacity(w, s)) continue;
-            const ScoutSkills k = scout_skills(w.sd, s);
-            double score = (k.athleticism + k.technique + k.mental) / 3.0;
-            if (player_side(s) == side) score += 2.0;
-            if (s.role == "Head coach") score -= 4.0; // he has enough on
-            if (score > bestScore) { bestScore = score; best = &s; }
-        }
-        if (best) set_report_duty(w, team, side, {best->id});
-    }
-}
+void reports_ai_layout(World& w, const std::string& team) { duties_ai_layout(w, team); }
 
 Reader report_reader(const World& w, const std::string& team, const std::string& group)
 {
     Reader rd;
     const std::string side = side_of(group);
     if (side == "special") { // read within the special teams duty
-        if (const Staff* s = staff_of(w, team, "Special teams coordinator")) {
+        const auto st = duty_holders(w, team, "special_teams");
+        if (const Staff* s = st.empty() ? staff_of(w, team, "Special teams coordinator") : st.front()) {
             rd.skills = scaled(w, *s, 0.6 + 0.4 * coach_effectiveness(w, *s));
             rd.who = s->id;
             rd.evaluator = std::count(s->traits.begin(), s->traits.end(), "evaluator") > 0;
         }
         return rd;
     }
-    const auto t = w.teams.find(team);
-    std::vector<const Staff*> holders;
-    if (t != w.teams.end())
-        if (auto it = t->second.reportDuty.find(side); it != t->second.reportDuty.end())
-            for (const auto& id : it->second)
-                if (const Staff* s = staff_by_id(w, id); s && s->teamId == team) holders.push_back(s);
+    const std::vector<const Staff*> holders = duty_holders(w, team, "reports_" + side);
     if (holders.empty()) { // uncovered: the coach running that side's practice covers it
-        const Staff* runner = staff_of(w, team, coordinator_for(side));
+        const auto runners = duty_holders(w, team, "practice_" + side);
+        const Staff* runner = runners.empty() ? staff_of(w, team, coordinator_for(side)) : runners.front();
         if (!runner) runner = staff_of(w, team, "Head coach");
         if (!runner) return rd;
         rd.skills = scaled(w, *runner, RP(w).value("uncoveredShare", 0.75));
@@ -231,8 +136,8 @@ double band_narrowing(const World& w, const std::string& team, const Player& p, 
     const Reader rd = report_reader(w, team, p.group);
     const double A = std::clamp(rd.judging(), 1.0, 20.0);
     const double acc = R.at("accuracy")[0].get<double>() + R.at("accuracy")[1].get<double>() * A / 20.0;
-    const Staff* qc = staff_of(w, team, "Quality control coach"); // cutting game film (A4) until the staff loop
-    const double filmDuty = qc ? srating(w, *qc, "game_preparation") * (0.6 + 0.4 * coach_effectiveness(w, *qc)) : 10.0;
+    const double filmRating = duty_rating(w, team, "film"); // the Cutting game film duty (04 A4); uncovered: nobody cuts it
+    const double filmDuty = filmRating < 0 ? 0.0 : filmRating;
     const double film = (R.at("film")[0].get<double>() + R.at("film")[1].get<double>() * filmDuty / 20.0) * facility_effect(w, team, "film");
     const double eval = rd.evaluator ? R.value("evaluator", 1.5) : 1.0;
     return R.value("narrowPerWeek", 0.3) * acc * film * eval * exposure;
@@ -460,12 +365,12 @@ Json reports_season_summary(const World& w)
                 else if (A < 9) { eW += std::abs(f.shownGrade - f.lastGrade); ++gW; }
             }
         }
-        for (const auto& [side, ids] : tf.reportDuty) {
+        for (const char* side : {"offence", "defence"}) {
+            const auto ids = duty_holders(w, t.id, std::string("reports_") + side);
             if (ids.empty()) ++uncovered;
-            for (const auto& id : ids) {
+            for (const Staff* s : ids) {
                 ++holders;
-                for (const auto& s : w.st.staff)
-                    if (s.id == id && coach_load(w, s) > coach_capacity(w, s) * 1.5) ++overloaded;
+                if (coach_load(w, *s) > coach_capacity(w, *s) * 1.5) ++overloaded;
             }
         }
         for (const auto& n : tf.practiceNotes) { ++notes; notable += n.notable; }

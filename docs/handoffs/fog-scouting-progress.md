@@ -10,7 +10,7 @@ milestone on this branch; nothing is pushed or merged.
 | Milestone | What | Status |
 |---|---|---|
 | FS0 | Gap check | Done (below) |
-| FS1 | Coaching duties and the per-team coaching record | — |
+| FS1 | Coaching duties and the per-team coaching record | Done: `duties.h` (every 04 A4 duty, loads, sharing, stretch, AI layout, who calls each side), `coaching_record` in the sim's CoachingContext shape, staff chart on the Practice tab; 10 seasons 0 FAIL, 0 violations |
 | FS2 | Knowledge layer: three track % per team per player; seasonal band data; migration | — |
 | FS3 | Own players' bands (#25) | — |
 | FS4 | Other teams' players and prospects: scouting margin, public floors, league-year falls | — |

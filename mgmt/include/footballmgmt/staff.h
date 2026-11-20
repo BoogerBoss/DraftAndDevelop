@@ -24,6 +24,16 @@ struct StaffRole {
     std::map<int, double> weights;                       // optional per-rating weights inside a list
 };
 
+// One coaching duty (04 A4; data staff.json `duties.list`; duties.h).
+struct DutyDef {
+    std::string id, label, side, group, only, defaultRole;
+    double load = 2;
+    bool shareable = true;
+    std::vector<std::string> ratings; // "offence|defence" = the duty's side (offence or defence knowledge)
+    std::string coverDuty;            // uncovered: this duty's holders cover it ...
+    double coverShare = 0;            // ... at this share (0 = nobody covers it)
+};
+
 struct StaffDefs {
     std::vector<StaffRatingDef> ratings;
     std::map<std::string, StaffRole> roles;
@@ -38,6 +48,8 @@ struct StaffDefs {
     std::map<std::string, Assignment> assignments;
     std::vector<std::string> offenceGroups, defenceGroups, stGroups;
     Json personalityDrift; // #27 section 4: coaches' yearly drift (with age, toward the coach above)
+    Json duties;           // 04 A4 coaching duties (duties.h)
+    std::vector<DutyDef> dutyList; // parsed from duties.list
 
     int rating(const std::string& key) const;
     const StaffRole& role(const std::string& id) const;

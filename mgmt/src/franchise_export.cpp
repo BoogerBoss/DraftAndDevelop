@@ -1,5 +1,7 @@
 #include "footballmgmt/franchise_export.h"
 
+#include "footballmgmt/duties.h"
+
 #include <algorithm>
 #include <set>
 
@@ -452,12 +454,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             for (const char* side : {"offence", "defence"}) {
                 const Reader rd = report_reader(w, t.id, side == std::string("offence") ? "QB" : "LB");
                 OJson holders = OJson::array();
-                if (auto it = tf.reportDuty.find(side); it != tf.reportDuty.end())
-                    for (const auto& id : it->second)
-                        for (const auto& s : w.st.staff)
-                            if (s.id == id && s.teamId == t.id)
-                                holders.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"load", round1(coach_load(w, s))}, {"capacity", round1(coach_capacity(w, s))},
-                                                   {"effectivenessPct", round1(coach_effectiveness(w, s) * 100)}});
+                for (const Staff* s : duty_holders(w, t.id, std::string("reports_") + side))
+                    holders.push_back({{"id", s->id}, {"name", s->name()}, {"role", s->role}, {"load", round1(coach_load(w, *s))}, {"capacity", round1(coach_capacity(w, *s))},
+                                       {"effectivenessPct", round1(coach_effectiveness(w, *s) * 100)}});
                 std::string coverName;
                 for (const auto& s : w.st.staff)
                     if (s.id == rd.who) coverName = s.name() + " (" + s.role + ")";
@@ -491,7 +490,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                            {"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsEarly", tf.fullPadsEarly}, {"doubleWeeksUsed", tf.doubleWeeksUsed}, {"campProgramme", tf.campProgramme},
                            {"outOfShapeCamp", tf.outOfShapeCamp}, {"limitsLine", practice_limits_line(w, t.id)},
                            {"installEdge", round1(install_edge(w, t.id))}, {"rustPenalty", round1(rust_penalty(w, t.id))}, {"weeks", weeks}, {"players", players},
-                           {"development", development_rows(w, t.id)}};
+                           {"development", development_rows(w, t.id)}, {"staffChart", OJson::parse(staff_chart_json(w, t.id).dump())}};
         }
         j["teams"] = teams;
         // progression.md section 10: label, sources of growth and decline by sign only (#30), hindsight words after year 4

@@ -369,9 +369,10 @@ struct TeamFile {
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
     int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
-    // #28 practice reports: duty holders by side (offence | defence; up to 3 coaches each; empty = uncovered,
-    // the practice runner covers at 75 %), this season's weekly notes
-    std::map<std::string, std::vector<std::string>> reportDuty;
+    // 04 A4 coaching duties (duties.h): duty id -> holders (up to 3 where shareable; empty = uncovered; a missing
+    // duty = not set yet, its default role holds it). #28's practice reports are reports_offence / reports_defence.
+    // Then this season's weekly practice notes (#28).
+    std::map<std::string, std::vector<std::string>> duties;
     std::vector<PracticeNote> practiceNotes;
     // #33 7c playing hurt: the head coach's policy (default | never_moderate | must_win | always_sit) and this
     // week's calls (player -> play | limited | sit; the user's Friday call, cleared after the game)
