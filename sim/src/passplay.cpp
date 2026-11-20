@@ -28,6 +28,8 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+// The slip screen: the linemen on the back's side let their men go this long after the snap (s; T).
+constexpr Scalar kScreenRelease = Scalar(0.9);
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
@@ -64,6 +66,9 @@ std::vector<Vec2> route_shape(Route r)
     case Route::DeepDig: return {{15, 0}, {15, -14}, {15, -30}}; // Dagger's dig, under the seam (12 6.8)
     case Route::Option: return {{6, 0}};                            // the break is decided at 5 yards (convert_routes)
     case Route::StickNod: return {{5, 0}, {6, 1}, {36, 1.5}};       // the stick's stem, a nod outside, up the seam
+    case Route::Bubble: return {{-0.7, 2}, {0, 5}, {3, 12}, {6, 25}};    // a step back and out behind the line, then upfield
+    case Route::Stalk: return {{1, 0}};                               // he blocks (receiver_ai)
+    case Route::Screen: return {{1.5, 3}, {3, 4.5}, {3, 5.5}};        // the slip from 5 yd deep: to 2 yd behind the line outside his tackle, and settle
     }
     return {{10, 0}};
 }
@@ -123,7 +128,7 @@ BodyParams qb_params(const QbRatings& r)
 const char* to_string(Route r)
 {
     static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig",
-                                  "option", "stick-nod"};
+                                  "option", "stick-nod", "bubble", "stalk", "screen"};
     return names[static_cast<int>(r)];
 }
 
@@ -293,6 +298,8 @@ const std::vector<PassConcept>& playbook()
             {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Flat}, {1, 3, 0, 4, 2}, 1.6},
             {"PA cross", {R::Post, R::Dig, R::Drag, R::Go, R::Flat}, {1, 0, 4, 2, 3}, 2.0},
             {"Boot", {R::DeepDig, R::Drag, R::Flat, R::Go, R::Flat}, {0, 2, 1, 4, 3}, 2.0},
+            {"Bubble", {R::Stalk, R::Bubble, R::Bubble, R::Stalk, R::Stalk}, {1, 2, 4, 0, 3}, 0.4}, // the back blocks (T: in the flat he ran under the throw and caught it 4 yd deep)
+            {"RB screen", {R::Go, R::Seam, R::Seam, R::Go, R::Screen}, {4, 1, 2, 0, 3}, 1.4},
         };
         // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
         b[0].pref = SidePref::Verticals;
@@ -391,6 +398,20 @@ const std::vector<PassConcept>& playbook()
         b[9].checkdown = {4, -1};
         b[9].checkdown_from = 3.0;
         b[9].read_text = "bootleg: the over, then the flat, then the drag";
+        // Bubble (Rob 2026-11-19): both slots bubble, both #1s stalk the man over them; the QB picks
+        // the side with the numbers (fewer underneath defenders) and throws it at once. A tight end
+        // stalks (the QB goes away from him).
+        b[10].drop = Drop::Quick;
+        b[10].set_time = Scalar(0.4); // the shotgun snap reaches him at 0.3 s: catch and throw
+        steps(b[10], {st(T::Progression, K::None, 1, -1, 0.3, 0.3, 9, 1.2)});
+        b[10].read_text = "bubble to the side with the numbers";
+        b[10].te_route = static_cast<int>(R::Stalk);
+        // RB screen (Rob 2026-11-19): the receivers clear out deep, the line pass-sets and then
+        // releases to lead it, the back slips out behind his tackle; the QB drops and dumps it.
+        b[11].drop = Drop::Deep;
+        b[11].set_time = Scalar(1.1); // he sells the deep drop, then dumps it (T: at the drop's 1.35 s the rushers let go got there first: 7.7% sacks)
+        steps(b[11], {st(T::Progression, K::None, 4, -1, 1.15, 1.15, 9, 2.6)});
+        b[11].read_text = "the back's slip screen";
         return b;
     }();
     return book;
@@ -505,7 +526,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         const Route rt = route_of(i);
         for (Vec2 p : route_shape(rt)) {
             Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
-            if (!first && spot.x < -yards(2)) at.x = max(at.x, yards(p.x - 1));
+            if (!first && spot.x < -yards(2) && rt != Route::Screen) at.x = max(at.x, yards(p.x - 1)); // (a screen stays behind the line)
             path.push_back(at);
             first = false;
         }
@@ -621,6 +642,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             setup_te_run();
         }
     }
+    if (setup.run >= 0) setup_option();
 
     trail_.resize(w_.bodies().size());
     for (const Body& b : w_.bodies()) trail_[b.id].fill(b.pos);
@@ -739,6 +761,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         presnap_read();
     }
     if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_stay_in_and_motion();
+    if (setup.run < 0 && !setup.classic_qb) setup_screen();
 
     ball_.state = BallState::Held;
     ball_.holder = qb_;
@@ -846,7 +869,11 @@ void PassPlay::step(const Input* human)
     if (carrier_ == qb_ && contact_) {
         // A scrambling QB is a ball carrier like any other; a sneak goes straight ahead.
         const std::vector<BodyId> defs(defenders_.begin(), defenders_.end());
-        qb_in = contact_->carrier_input(human, report_.sneak ? Vec2{1, 0} : open_field_run(w_, carrier_, defs, contact_.get()));
+        Vec2 stick = report_.sneak ? Vec2{1, 0} : open_field_run(w_, carrier_, defs, contact_.get());
+        // A zone-read keep: out the backside, to 7 yd across, until he's past the line.
+        const Body& qbb = w_.body(qb_);
+        if (report_.qb_keep && qbb.pos.x < yards(1)) stick = normalized_or(Vec2{yards(1), keep_side_ * yards(8)} - qbb.pos, {1, 0});
+        qb_in = contact_->carrier_input(human, stick);
     }
     frame.push_back({qb_, qb_in});
 
@@ -856,10 +883,12 @@ void PassPlay::step(const Input* human)
         Input in;
         if (id == carrier_ && contact_) {
             const std::vector<BodyId> defs(defenders_.begin(), defenders_.end());
-            const Vec2 ai = is_run() ? run_direction() : open_field_run(w_, carrier_, defs, contact_.get());
+            const Vec2 ai = is_run() && i == 4 ? run_direction() : open_field_run(w_, carrier_, defs, contact_.get());
             in = contact_->carrier_input(human, ai);
-        } else if (is_run() && i == 4 && phase_ == PlayPhase::Dropback) {
-            in = run_back_ai();
+        } else if (is_run() && i == 4 && (phase_ == PlayPhase::Dropback || report_.qb_keep)) {
+            // (A zone-read keep: he carries out the fake through the hole - T: stopping at the mesh he
+            // stood in the QB's way.)
+            in = report_.qb_keep ? Input::from_stick(steer_to(w_.body(id).pos, {yards(3), w_.body(id).pos.y}, Scalar(0.5)), kButtonSprint) : run_back_ai();
         } else if (i == 4 && pass_concept().fake > 0 && phase_ == PlayPhase::Dropback && w_.time() < pass_concept().fake + Scalar(0.15)) {
             // Play-action: the back carries out the fake through the mesh toward the hole.
             in = Input::from_stick(steer_to(w_.body(id).pos, {yards(1), pa_hole_y_}, Scalar(0.5)), kButtonSprint);
@@ -878,6 +907,18 @@ void PassPlay::step(const Input* human)
     }
     if (contact_) {
         contact_->tackler_inputs(frame);
+        // A zone-read keep: the end who crashed has committed to the back - he carries on after him
+        // for 0.4 s before he can turn (T: turning at once he ran the QB down: -3.6 a keep).
+        if (report_.qb_keep && end_crash_ && static_cast<int>(w_.tick()) < keep_fooled_until_) {
+            for (int k = 0; k < 4; ++k) {
+                if (!pair_off_[std::size_t(k)]) continue;
+                const Body& de = w_.body(dl_[std::size_t(k)]);
+                // He overshoots inside: through where the back was, 2 yd on.
+                const Vec2 rb = w_.body(receivers_[4]).pos - Vec2{0, keep_side_ * yards(2)};
+                for (BodyInput& bi : frame)
+                    if (bi.id == dl_[std::size_t(k)]) bi.input = Input::from_stick(steer_to(de.pos, rb, Scalar(0.3)), kButtonSprint);
+            }
+        }
         // Defenders who haven't read run yet keep going where their pass job was taking them. Box
         // defenders who have read it fit their gap first: they hold it, a yard and a half deep,
         // until the back commits to it (within 1.5 yards of it across) or crosses the line - only
@@ -946,6 +987,7 @@ void PassPlay::step(const Input* human)
         pressure_inputs(frame);
         stay_in_inputs(frame);
     }
+    if (setup_.full_line && !is_run() && !line_released_) screen_inputs(frame);
 
     w_.step(frame);
     if (contact_) contact_->after_step();
@@ -988,7 +1030,10 @@ void PassPlay::step(const Input* human)
         q.reach_for_it = 90;
         start_carry(qb_, q);
     }
-    if (is_run() && phase_ == PlayPhase::Dropback) {
+    if (is_run() && phase_ == PlayPhase::Dropback && !option_read_ && (rpo_rcv_ >= 0 || setup_.zone_read) &&
+        w_.time() >= run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()].mesh_time)
+        option_mesh();
+    if (is_run() && phase_ == PlayPhase::Dropback && !report_.rpo_throw) { // (an RPO pulled: he's winding up to throw)
         const RunConcept& rcn = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
         const Body& rb = w_.body(receivers_[4]);
         if (w_.time() >= rcn.mesh_time && (length(rb.pos - w_.body(qb_).pos) < Scalar(1.6) || w_.time() > rcn.mesh_time + Scalar(0.4))) {
@@ -999,6 +1044,266 @@ void PassPlay::step(const Input* human)
         }
     }
     after_step();
+}
+
+// Second-level blocks (the center climbing, receivers stalking): a back-seven defender
+// with a blocker on him, between him and the ball, is walled off until he sheds (a
+// ratings roll the first time he's caught: most get off in 0.5-1.5 s (T: 0.3-1.0 left too few long runs); about one in twelve never does,
+// and he can still reach out of it for an arm tackle as the back goes by). Before the
+// handoff only a pickup holds (run_pickups: someone coming through the line).
+void PassPlay::second_level_walls()
+{
+    const Vec2 ball = w_.body(contact_ ? carrier_ : receivers_[4]).pos;
+    const int tick = static_cast<int>(w_.tick());
+    for (int i = 0; i < 7; ++i) {
+        bool picked = false;
+        for (int t : pickup_) picked = picked || t == i;
+        if (!contact_ && !picked) continue;
+        const Body& d = w_.body(defenders_[std::size_t(i)]);
+        bool on = false;
+        BodyId by = kNoBody;
+        auto check = [&](BodyId bid) {
+            const Body& b = w_.body(bid);
+            if (b.is_down() || length(b.pos - d.pos) > Scalar(1.15)) return;
+            if (dot(normalized_or(ball - d.pos, {-1, 0}), b.pos - d.pos) > 0) {
+                on = true;
+                by = bid;
+            }
+        };
+        int via = -1; // the pickup lineman who has him
+        for (int o = 0; o < 5; ++o) {
+            if (pickup_[std::size_t(o)] != i || !pickup_on(o) || beat_pickup_[std::size_t(i)]) continue;
+            check(ol_[std::size_t(o)]);
+            if (on && via < 0) via = o;
+        }
+        if (contact_ && !is_run()) {
+            // A screen (Rob 2026-11-19): the stalking receivers and the linemen escorting it.
+            for (int k = 0; k < 5; ++k)
+                if (stalk_[std::size_t(k)]) check(receivers_[std::size_t(k)]);
+            for (int o = 0; o < 5; ++o)
+                if (escort_[std::size_t(o)]) check(ol_[std::size_t(o)]);
+        } else if (contact_) {
+            if (!gap_scheme_) check(ol_[2]);
+            if (cutoff_ol_ >= 0) check(ol_[std::size_t(cutoff_ol_)]);
+            for (int c : climbers_)
+                if (c >= 0) check(ol_[std::size_t(c)]);
+            for (int q = 0; q < puller_count_; ++q) {
+                const Puller& pl = pullers_[std::size_t(q)];
+                if (pl.kind == PullKind::Wrap && pl.up && !piled_) check(ol_[std::size_t(pl.ol)]);
+            }
+            for (int k = 0; k < 4; ++k) check(receivers_[std::size_t(k)]);
+        }
+        auto& until = walled_until_[std::size_t(i)];
+        if (on && !walled_rolled_[std::size_t(i)]) {
+            walled_rolled_[std::size_t(i)] = true;
+            const SkillRatings& dr = setup_.defenders[std::size_t(i)];
+            const Scalar t = unit(dr.block_shedding);
+            if (via >= 0) {
+                // A lineman's pickup is a contest (Rob 2026-11-18). The defender slips it -
+                // dips under, rips past - with chance 0.03 + 0.04 x his speed at the line
+                // (m/s: a timed blitz's momentum) + 0.6 x (his speed and block shedding,
+                // averaged, - the lineman's footwork and technique, averaged), between 3%
+                // and 70%: about 0.25 for a timed robber at 5.5 m/s, 0.11 for a linebacker
+                // filling at 2 m/s, at even ratings (T: 0.05 + 0.06 per m/s let 40% of
+                // robbers through; at 0.4 x the ratings moved it only 11-14 points
+                // between extremes).
+                // Shoots gaps is a tendency (how often he tries), not a skill: it's not in
+                // the roll. Slipped, no pickup holds him again. Otherwise the lineman has
+                // him: 1.0-2.5 s, never free with chance 0.15 - 0.15 x (block shedding -
+                // 0.75), and a tighter hold than a stalk block (he can't reach out of it
+                // as easily).
+                const LinemanRatings& lr = setup_.line[std::size_t(via)];
+                const Scalar coming = max(Scalar(0), -d.vel.x);
+                const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - Scalar(0.5) * (unit(lr.footwork) + unit(lr.technique));
+                const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * coming + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
+                if (rng01() < p_slip) {
+                    beat_pickup_[std::size_t(i)] = true;
+                    until = tick;
+                } else {
+                    lineman_hold_[std::size_t(i)] = true;
+                    until = rng01() < Scalar(0.15) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 60 + static_cast<int>(std::lround(rng01() * 90));
+                }
+            } else {
+                until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 30 + static_cast<int>(std::lround(rng01() * 60));
+            }
+        }
+        const bool held = on && tick < until;
+        // A stalk block on a linebacker or safety is looser than a lineman's hands.
+        if (contact_) contact_->set_blocked(defenders_[std::size_t(i)], held, lineman_hold_[std::size_t(i)] ? Scalar(0.6) : Scalar(0.45), by);
+        if (held) w_.set_modifiers(defenders_[std::size_t(i)], Scalar(0.4), 0, 1);
+    }
+}
+
+// Screens (Rob 2026-11-19; rulebook section 13, *Screens*). The bubble: the receivers on a Stalk
+// route block the man over them from the snap; the screen's receiver is the bubble on the side the
+// QB picked (the numbers: fewer underneath defenders), never a tight end's side. The back's slip
+// screen: the line pass-sets, then at kScreenRelease the guard, centre and tackle on his side let
+// their men go and release to lead it.
+void PassPlay::setup_screen()
+{
+    const PassConcept& c = pass_concept();
+    bool screen = false;
+    for (int i = 0; i < 5; ++i) {
+        const Route rt = route_of(i);
+        stalk_[std::size_t(i)] = rt == Route::Stalk;
+        screen = screen || rt == Route::Bubble || rt == Route::Screen;
+    }
+    if (!screen) return;
+    if (route_of(4) == Route::Screen) {
+        screen_rcv_ = 4;
+        const Scalar side = start_[4].y >= 0 ? Scalar(1) : Scalar(-1);
+        const int os[3] = {side > 0 ? 0 : 4, side > 0 ? 1 : 3, 2};
+        for (int k = 0; k < 3; ++k) {
+            escort_[std::size_t(os[k])] = true;
+            // In front of the catch, stacked outward and downfield (yards).
+            escort_spot_[os[k]] = Vec2{yards(Scalar(0.5) + Scalar(1.5) * Scalar(k)), side * yards(Scalar(6.5) - Scalar(1.5) * Scalar(k))};
+        }
+        report_.screen = 2;
+        back_release_ = 0; // he slips out at once: no check, no blitz pickup (T: checking first he got to his spot after the ball)
+        return;
+    }
+    // The bubble: #2 on the read side; a tight end there stalks instead, so the QB goes the other way.
+    if (inline_te(read_receiver(1))) read_side_ = -read_side_;
+    screen_rcv_ = read_receiver(1);
+    (void)c;
+    report_.screen = 1;
+}
+
+// The slip screen's linemen (setup_screen): from kScreenRelease, still on the dropback, each lets
+// his man go and runs to his spot in front of the back; after the catch he leads - the nearest
+// defender in front of the ball (the walls hold them, second_level_walls).
+void PassPlay::screen_inputs(std::vector<BodyInput>& frame)
+{
+    if (screen_rcv_ != 4) return;
+    const Scalar t = w_.time();
+    if (t < kScreenRelease) return;
+    auto set_in = [&](BodyId id, Input in) { // every entry for him (a blocker can have two: his pair's and a pickup's)
+        bool found = false;
+        for (BodyInput& bi : frame)
+            if (bi.id == id) {
+                bi.input = in;
+                found = true;
+            }
+        if (!found) frame.push_back({id, in});
+    };
+    for (int o = 0; o < 5; ++o) {
+        if (!escort_[std::size_t(o)]) continue;
+        const BodyId me = ol_[std::size_t(o)];
+        // Let his man go (once).
+        for (auto& p : pairs_) {
+            if (p->blocker() != me || p->inactive()) continue;
+            const LinkId l = w_.link_between(me, p->rusher());
+            if (l != kNoLink) w_.remove_link(l);
+            p->set_inactive();
+            // He lets him by and gets out: a clean first step toward his spot (T: still tangled with his
+            // man he made 0.4-0.8 m by the throw).
+            w_.set_velocity(me, normalized_or(escort_spot_[o] - w_.body(me).pos, {0, 1}) * Scalar(3));
+        }
+        const Body& mb = w_.body(me);
+        Vec2 to = escort_spot_[o];
+        if (contact_) {
+            const Vec2 ball = w_.body(carrier_).pos;
+            Scalar best = yards(8);
+            for (BodyId d : defenders_) {
+                const Body& db = w_.body(d);
+                if (db.is_down() || db.pos.x < ball.x - yards(1)) continue;
+                const Scalar dd = length(db.pos - ball);
+                if (dd < best) {
+                    best = dd;
+                    to = db.pos + normalized_or(ball - db.pos, {-1, 0}) * Scalar(0.8);
+                }
+            }
+        }
+        set_in(me, Input::from_stick(steer_to(mb.pos, to, Scalar(0.4)), kButtonSprint));
+    }
+}
+
+// Options on inside zone (Rob 2026-11-19; rulebook section 17, *Options*). The RPO: the backside
+// slot (a tight end's side: the other slot) runs a bubble, his #1 stalks, and the key is the
+// defender nearest a spot 5 yd deep, two thirds of the way out to him - the overhang or apex who
+// has to choose between the run and the bubble.
+void PassPlay::setup_option()
+{
+    if (setup_.run < 0 || !setup_.full_line || scheme_ != RunScheme::InsideZone) return;
+    const Scalar hole = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()].hole_y;
+    if (setup_.rpo) {
+        int r = hole >= 0 ? 2 : 1; // the backside slot
+        if (inline_te(r) || r == fb_) r = 3 - r;
+        if (inline_te(r) || r == fb_) return;
+        rpo_rcv_ = r;
+        screen_rcv_ = r;
+        auto& path = paths_[std::size_t(r)];
+        path.clear();
+        const Vec2 spot = start_[std::size_t(r)];
+        const Scalar outward = spot.y >= 0 ? 1 : -1;
+        for (Vec2 p : route_shape(Route::Bubble)) path.push_back(spot + Vec2{p.x, p.y * outward} * kMetresPerYard);
+        waypoint_[std::size_t(r)] = 0;
+        const Vec2 look{yards(5), spot.y * Scalar(2) / 3};
+        Scalar best = 1e9;
+        for (int k = 0; k < 7; ++k) {
+            const Vec2 d = w_.body(defenders_[std::size_t(k)]).pos;
+            if (d.x > yards(9)) continue;
+            if (length(d - look) < best) {
+                best = length(d - look);
+                rpo_key_ = k;
+            }
+        }
+        if (rpo_key_ >= 0) rpo_key_start_ = w_.body(defenders_[std::size_t(rpo_key_)]).pos;
+    }
+    keep_side_ = hole >= 0 ? Scalar(-1) : Scalar(1);
+}
+
+// The mesh read (option plays): he reads it right with chance 0.6 + 0.35 x decisions. RPO: the key
+// fits the run - half a yard inside where he was, or coming downhill faster than 1 m/s - and he
+// throws the bubble; otherwise he hands it off. Zone read: the unblocked backside end crashes -
+// within 2.5 yd of the back, or a yard inside his spot - and he keeps it, out the backside;
+// otherwise he gives it.
+bool PassPlay::option_mesh()
+{
+    option_read_ = true;
+    const bool right = rng01() < Scalar(0.6) + Scalar(0.35) * unit(setup_.qb.decisions);
+    if (rpo_rcv_ >= 0 && rpo_key_ >= 0) {
+        const Body& k = w_.body(defenders_[std::size_t(rpo_key_)]);
+        const Scalar in = (abs(rpo_key_start_.y) - abs(k.pos.y));
+        const bool fits = in > yards(0.5) || k.vel.x < -1 || rpo_key_start_.x - k.pos.x > yards(0.7);
+        if (fits == right) {
+            report_.rpo_throw = true;
+            throw_to(rpo_rcv_, ThrowType::Bullet);
+            return true;
+        }
+        return false;
+    }
+    if (setup_.zone_read) {
+        int end = -1;
+        for (int k = 0; k < 4; ++k)
+            if (pair_off_[std::size_t(k)]) end = k;
+        if (end < 0) return false;
+        const Body& e = w_.body(dl_[std::size_t(end)]);
+        // What the end is doing: crashing the mesh or slow-playing (passplay end_crash_); the
+        // read's accuracy is the QB's (T: reading his position or speed instead, the slow-play's step
+        // inside looked like a crash - kept on 60-88% of snaps and lost 1.6-2.6 a keep).
+        (void)e;
+        const bool crash = end_crash_;
+        if (crash == right) {
+            report_.qb_keep = true;
+            report_.run = true;
+            keep_fooled_until_ = static_cast<int>(w_.tick()) + kTicksPerSecond * 6 / 10;
+            report_.time_to_throw = w_.time();
+            SkillRatings q;
+            q.weight = setup_.qb.weight;
+            q.elusiveness = 60;
+            q.break_tackle = 50;
+            q.ball_security = 65;
+            start_carry(qb_, q);
+            // The end who crashed has committed to the back: no try at the QB for 0.6 s. The QB was riding
+            // the mesh: he pulls it already moving, 4 m/s out the backside (T: from a standstill he made
+            // 2-3 m/s by the time the end turned: -1.8 a keep).
+            if (end_crash_ && contact_) contact_->hold_off(dl_[std::size_t(end)], kTicksPerSecond * 6 / 10);
+            w_.set_velocity(qb_, normalized_or(Vec2{Scalar(0.4), keep_side_}, {0, 1}) * Scalar(4));
+            return true;
+        }
+    }
+    return false;
 }
 
 Input PassPlay::pocket_move(Scalar depth_yards)
@@ -1227,7 +1532,10 @@ void PassPlay::release()
         sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
     }
 
-    if (setup_.full_line && !line_released_) {
+    // A screen thrown: the line keeps blocking (Rob 2026-11-19; T: with every block let go at the
+    // throw, the linemen ran the bubble down behind the line - 58-76% of its first tackles).
+    screen_thrown_ = screen_rcv_ >= 0 && target == screen_rcv_ && !throw_away;
+    if (setup_.full_line && !line_released_ && !screen_thrown_) {
         line_released_ = true;
         for (auto& p : pairs_) {
             const LinkId l = w_.link_between(p->blocker(), p->rusher());
@@ -1272,17 +1580,23 @@ Input PassPlay::receiver_ai(int i)
 {
     const BodyId id = receivers_[std::size_t(i)];
     const Body& r = w_.body(id);
-    if (is_run() && i != 4) {
-        // Stalk block: get between the nearest defender and the ball, square him up.
-        const Vec2 ball = w_.body(carrier_ != kNoBody ? carrier_ : receivers_[4]).pos;
+    if ((is_run() && i != 4 && i != rpo_rcv_) || stalk_[std::size_t(i)]) {
+        // Stalk block: get between the nearest defender and the ball, square him up. (A screen's
+        // stalker: the ball is the screen's receiver until the catch.)
+        const Vec2 ball = w_.body(carrier_ != kNoBody ? carrier_ : screen_rcv_ >= 0 ? receivers_[std::size_t(screen_rcv_)] : receivers_[4]).pos;
         Vec2 man = r.pos + Vec2{yards(5), 0};
         Scalar best = 1e9;
         // A tight end or the fullback leads the man he seals (seal_target, te_seal).
         const int seal = seals_[std::size_t(i)] && !seal_done_[std::size_t(i)] ? seal_target(i) : -1;
+        // A screen's stalker takes the defender nearest the screen's receiver, not just the man
+        // over him (T: on his own corner, the man over the slot was free: 57% of bubbles lost yards).
+        const bool screen_block = !is_run() && stalk_[std::size_t(i)] && screen_rcv_ >= 0;
+        const Vec2 from = screen_block ? w_.body(receivers_[std::size_t(screen_rcv_)]).pos : r.pos;
         for (int k = 0; k < 7; ++k) {
             const BodyId d = defenders_[std::size_t(k)];
             if (seal >= 0 && k != seal) continue;
-            const Scalar dd = length(w_.body(d).pos - r.pos);
+            if (screen_block && (w_.body(d).pos.x > yards(9) || w_.body(d).pos.y * from.y < 0)) continue; // his side, underneath
+            const Scalar dd = length(w_.body(d).pos - from);
             if (dd < best) {
                 best = dd;
                 // The tight end leads his man by 0.4 s (T: aimed at where the force player was, he
@@ -1405,6 +1719,10 @@ bool PassPlay::route_ready(int i) const
     const int wp = waypoint_[std::size_t(i)];
     const auto& path = paths_[std::size_t(i)];
     if (r.pos.x > yards(12)) return true;
+    // A screen is thrown as he gets moving (Rob 2026-11-19; T: waiting for the bubble's first turn
+    // threw it at 0.95 s).
+    const Route rt = route_of(i);
+    if ((rt == Route::Bubble || rt == Route::Screen) && w_.time() > Scalar(0.2)) return true;
     if (wp < 1) return false;
     if (wp >= static_cast<int>(path.size())) return true;
     const Scalar speed = length(r.vel);
@@ -2625,90 +2943,23 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
             }
         }
 
-        // Second-level blocks (the center climbing, receivers stalking): a back-seven defender
-        // with a blocker on him, between him and the ball, is walled off until he sheds (a
-        // ratings roll the first time he's caught: most get off in 0.5-1.5 s (T: 0.3-1.0 left too few long runs); about one in twelve never does,
-        // and he can still reach out of it for an arm tackle as the back goes by). Before the
-        // handoff only a pickup holds (run_pickups: someone coming through the line).
-        {
-            const Vec2 ball = w_.body(contact_ ? carrier_ : receivers_[4]).pos;
-            const int tick = static_cast<int>(w_.tick());
-            for (int i = 0; i < 7; ++i) {
-                bool picked = false;
-                for (int t : pickup_) picked = picked || t == i;
-                if (!contact_ && !picked) continue;
-                const Body& d = w_.body(defenders_[std::size_t(i)]);
-                bool on = false;
-                BodyId by = kNoBody;
-                auto check = [&](BodyId bid) {
-                    const Body& b = w_.body(bid);
-                    if (b.is_down() || length(b.pos - d.pos) > Scalar(1.15)) return;
-                    if (dot(normalized_or(ball - d.pos, {-1, 0}), b.pos - d.pos) > 0) {
-                        on = true;
-                        by = bid;
-                    }
-                };
-                int via = -1; // the pickup lineman who has him
-                for (int o = 0; o < 5; ++o) {
-                    if (pickup_[std::size_t(o)] != i || !pickup_on(o) || beat_pickup_[std::size_t(i)]) continue;
-                    check(ol_[std::size_t(o)]);
-                    if (on && via < 0) via = o;
-                }
-                if (contact_) {
-                    if (!gap_scheme_) check(ol_[2]);
-                    if (cutoff_ol_ >= 0) check(ol_[std::size_t(cutoff_ol_)]);
-                    for (int c : climbers_)
-                        if (c >= 0) check(ol_[std::size_t(c)]);
-                    for (int q = 0; q < puller_count_; ++q) {
-                        const Puller& pl = pullers_[std::size_t(q)];
-                        if (pl.kind == PullKind::Wrap && pl.up && !piled_) check(ol_[std::size_t(pl.ol)]);
-                    }
-                    for (int k = 0; k < 4; ++k) check(receivers_[std::size_t(k)]);
-                }
-                auto& until = walled_until_[std::size_t(i)];
-                if (on && !walled_rolled_[std::size_t(i)]) {
-                    walled_rolled_[std::size_t(i)] = true;
-                    const SkillRatings& dr = setup_.defenders[std::size_t(i)];
-                    const Scalar t = unit(dr.block_shedding);
-                    if (via >= 0) {
-                        // A lineman's pickup is a contest (Rob 2026-11-18). The defender slips it -
-                        // dips under, rips past - with chance 0.03 + 0.04 x his speed at the line
-                        // (m/s: a timed blitz's momentum) + 0.6 x (his speed and block shedding,
-                        // averaged, - the lineman's footwork and technique, averaged), between 3%
-                        // and 70%: about 0.25 for a timed robber at 5.5 m/s, 0.11 for a linebacker
-                        // filling at 2 m/s, at even ratings (T: 0.05 + 0.06 per m/s let 40% of
-                        // robbers through; at 0.4 x the ratings moved it only 11-14 points
-                        // between extremes).
-                        // Shoots gaps is a tendency (how often he tries), not a skill: it's not in
-                        // the roll. Slipped, no pickup holds him again. Otherwise the lineman has
-                        // him: 1.0-2.5 s, never free with chance 0.15 - 0.15 x (block shedding -
-                        // 0.75), and a tighter hold than a stalk block (he can't reach out of it
-                        // as easily).
-                        const LinemanRatings& lr = setup_.line[std::size_t(via)];
-                        const Scalar coming = max(Scalar(0), -d.vel.x);
-                        const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - Scalar(0.5) * (unit(lr.footwork) + unit(lr.technique));
-                        const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * coming + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
-                        if (rng01() < p_slip) {
-                            beat_pickup_[std::size_t(i)] = true;
-                            until = tick;
-                        } else {
-                            lineman_hold_[std::size_t(i)] = true;
-                            until = rng01() < Scalar(0.15) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 60 + static_cast<int>(std::lround(rng01() * 90));
-                        }
-                    } else {
-                        until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 30 + static_cast<int>(std::lround(rng01() * 60));
-                    }
-                }
-                const bool held = on && tick < until;
-                // A stalk block on a linebacker or safety is looser than a lineman's hands.
-                if (contact_) contact_->set_blocked(defenders_[std::size_t(i)], held, lineman_hold_[std::size_t(i)] ? Scalar(0.6) : Scalar(0.45), by);
-                if (held) w_.set_modifiers(defenders_[std::size_t(i)], Scalar(0.4), 0, 1);
-            }
-        }
+        second_level_walls();
         return;
     }
     if (contact_) {
-        for (BodyId b : ol_) frame.push_back({b, Input{}});
+        // After a screen's catch the line still has its men: each blocker stays between his man
+        // and the ball; a rusher still in a block is held (he can reach out as the carrier passes).
+        const Vec2 ball = w_.body(carrier_).pos;
+        for (int o = 0; o < 5; ++o) {
+            if (escort_[std::size_t(o)]) continue;
+            Input in;
+            for (auto& p : pairs_)
+                if (screen_thrown_ && p->blocker() == ol_[std::size_t(o)] && p->engaged()) in = p->run_block_input(ball);
+            frame.push_back({ol_[std::size_t(o)], in});
+        }
+        if (screen_thrown_)
+            for (auto& p : pairs_) contact_->set_blocked(p->rusher(), p->engaged(), Scalar(0.6), p->blocker());
+        second_level_walls(); // a screen's blockers
         return; // the rushers are tacklers now (in the contact system)
     }
     if (line_released_) {
@@ -2970,7 +3221,7 @@ void PassPlay::protection()
         }
         // The back checks (about a third of a second) before he releases: a blitzer committed to
         // the line that the center can't take, he stays in.
-        if (!back_blocking_ && t >= Scalar(0.3) && t < Scalar(0.9) && rb.pos.x < 0 && seen_at.x < yards(3) && (!inside || center_busy)) {
+        if (!back_blocking_ && screen_rcv_ != 4 && t >= Scalar(0.3) && t < Scalar(0.9) && rb.pos.x < 0 && seen_at.x < yards(3) && (!inside || center_busy)) {
             pick_up(receivers_[4], i, true);
             continue;
         }
@@ -3076,6 +3327,14 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(motion_ + 1));
     for (int v : stay_pick_) h.add_u32(static_cast<std::uint32_t>(v + 1));
     for (bool v : stay_in_) h.add_u8(v ? 1 : 0);
+    for (bool v : stalk_) h.add_u8(v ? 1 : 0);
+    for (bool v : escort_) h.add_u8(v ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(screen_rcv_ + 1));
+    h.add_u32(static_cast<std::uint32_t>(rpo_rcv_ + 1));
+    h.add_u32(static_cast<std::uint32_t>(rpo_key_ + 1));
+    h.add_u8(screen_thrown_ ? 1 : 0);
+    h.add_u8(option_read_ ? 1 : 0);
+    h.add_u32(static_cast<std::uint32_t>(keep_fooled_until_));
     for (bool b : lb_) h.add_u8(b ? 1 : 0);
     for (bool b : seals_) h.add_u8(b ? 1 : 0);
     for (bool b : released_) h.add_u8(b ? 1 : 0);

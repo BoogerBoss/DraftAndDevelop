@@ -45,12 +45,13 @@ struct SkillRatings {
     int press = 75;
     int release = 75; // receivers: getting off the line against a press jam
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
+    int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
     // Consistency (Rob 2026-11-19; docs/design/proposals/31, docs/rulebook.md section 23). Hidden,
-    // 1..20, 10 = average: how often he has an off day (Game), how often he lapses on a snap, how he
-    // holds up in big moments.
+    // 1..20, 10 = average: how often he has an off day (Game), how often he lapses on a snap, and
+    // clutch - better or worse in big moments (the one rating that can lift him above his ratings).
     int consistency = 10;
     int concentration = 10;
-    int composure = 10;
+    int clutch = 10;
     // Tendency (0..100): impulsive - commits early and all-out on his first read <-> patient - waits
     // to confirm. It magnifies a right or wrong read; it isn't better or worse.
     int aggression = 50;
@@ -77,7 +78,7 @@ struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
     int decisions = 80; // reading the field: on time, and not into coverage
-    int consistency = 10, concentration = 10, composure = 10; // hidden, 1..20 (as SkillRatings)
+    int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     Scalar weight = 102;
 };
@@ -87,7 +88,9 @@ BodyParams qb_params(const QbRatings& r);
 
 // Option: a 6-yard stem, then away from his man's leverage (man) or a sit in the window (zone).
 // StickNod: the stick's stem and a nod outside at 5-6 yards, then up the seam.
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod };
+// Screens (Rob 2026-11-19): Bubble - the slot drifts back and out for a throw behind the line;
+// Stalk - no route, he blocks the man over him; Screen - the back's slip screen behind the line.
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen };
 const char* to_string(Route r);
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
@@ -195,6 +198,9 @@ struct PassConcept {
     // A bootleg (Rob 2026-11-19): the fake goes toward the tight end (outside zone) and the QB rolls
     // out the other way after it, to 6 yd deep and 5 yd across.
     bool boot = false;
+    // When he's set and starts his read (s), if not the drop's (Rob 2026-11-19: a bubble is caught and
+    // thrown at once).
+    Scalar set_time = 0;
 };
 const std::vector<PassConcept>& playbook();
 
@@ -347,6 +353,9 @@ struct PassReport {
     bool hot_thrown = false;       // he threw his pre-snap hot
     bool motion = false;           // a receiver was in motion at the snap (the QB knew man or zone)
     int stayed_in = 0;             // tight ends or fullbacks kept in to block at the snap (section 22)
+    int screen = 0;                // a screen: 1 the bubble, 2 the back's slip screen
+    bool qb_keep = false;          // a zone read: the QB kept it
+    bool rpo_throw = false;        // an RPO: the QB pulled it and threw the bubble
     bool sneak = false;            // a QB sneak
     bool sight_converted = false;  // a receiver ran his sight route
     bool stunt = false;            // the defence ran a stunt (PassSetup::stunt_kind)
@@ -391,8 +400,13 @@ struct PassSetup {
     // A QB sneak (Rob 2026-11-19; run must be the dive): under center, the QB keeps it straight
     // ahead behind the centre a tenth of a second after the snap.
     bool sneak = false;
+    // Option plays on inside zone (Rob 2026-11-19; rulebook section 17, *Options*): zone_read - the
+    // QB reads the backside end at the mesh and keeps it if he crashes; rpo - a bubble tag on the
+    // backside slot, and the QB reads the defender over him: if he fits the run, the QB throws it.
+    bool zone_read = false;
+    bool rpo = false;
     int lapses = 0;                // consistency (Game): players who lapsed on this snap (logged; their ratings carry it)
-    bool big_moment = false;       // consistency (Game): composure applied to this snap
+    bool big_moment = false;       // consistency (Game): clutch applied to this snap
     // A tight end or fullback staying in to block on a dropback (section 22): -1 the AI's rule (only
     // against an all-out pressure look: nobody deep), 0 never, 1 whenever he isn't the first read.
     int stay_in = -1;
@@ -602,6 +616,22 @@ private:
     void pick_up(BodyId blocker, int defender, bool back, const LinemanRatings* ratings = nullptr);
     void stay_in_inputs(std::vector<BodyInput>& frame); // the tight end or fullback staying in to block
     void setup_stay_in_and_motion();
+    void second_level_walls();           // blockers walling off back-seven defenders (runs, screens)
+    void setup_screen();                 // screens and RPOs (Rob 2026-11-19)
+    void screen_inputs(std::vector<BodyInput>& frame);
+    std::array<bool, 5> stalk_{};        // a receiver stalk-blocking on a pass (a screen)
+    std::array<bool, 5> escort_{};       // a lineman released to lead a screen
+    int screen_rcv_ = -1;                // the screen's receiver (the bubble on the read side, the back)
+    bool screen_thrown_ = false;         // the ball went to the screen: the line holds its blocks
+    int rpo_rcv_ = -1;                   // an RPO's bubble receiver
+    int rpo_key_ = -1;                   // ... and the defender the QB reads (the one over him)
+    Vec2 rpo_key_start_;
+    bool option_read_ = false;           // the mesh read is done
+    Scalar keep_side_ = 0;               // a QB keep: the side he takes it (the backside)
+    int keep_fooled_until_ = 0;          // ... and the crashing end is still on the back until then (tick)
+    void setup_option();
+    bool option_mesh();                  // at the mesh: true if the QB kept it or threw
+    Vec2 escort_spot_[5];
     bool held_by_blocker(BodyId rusher) const;
     std::vector<BodyId> rush_bodies() const;
     Input blitz_input(int i);

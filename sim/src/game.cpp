@@ -37,7 +37,7 @@ Scalar by_trait(int trait, const std::array<Scalar, 3>& at)
     const Scalar c = clamp(Scalar(trait), Scalar(1), Scalar(20));
     return c <= 10 ? at[0] + (at[1] - at[0]) * (c - 1) / 9 : at[1] + (at[2] - at[1]) * (c - 10) / 10;
 }
-int lower(int v, int d) { return v - d < 1 ? 1 : v - d; }
+int lower(int v, int d) { return v - d < 1 ? 1 : (v - d > 99 ? 99 : v - d); } // (d < 0 raises: clutch)
 // Technical and mental ratings (design 02's groups). Physical (speed, strength, balance), body,
 // tendencies and hidden ratings are untouched.
 void take(SkillRatings& r, int d)
@@ -123,9 +123,10 @@ void Game::roll_form()
     }
 }
 
-// This snap (rulebook section 23). Composure in a big moment - the 4th quarter's last 5 minutes
-// within 8 points, overtime, a playoff game - takes (20 - composure) / 19 x Rules::composure_drop
-// points off his technical and mental ratings. Then each player lapses with chance
+// This snap (rulebook section 23). Clutch in a big moment - the 4th quarter's last 5 minutes within
+// 8 points, overtime, a playoff game - moves his technical and mental ratings by (clutch - 10.5) /
+// 9.5 x Rules::clutch_shift points: up for the clutch, down for the rest (the one exception to
+// "his ratings are his ceiling"). Then each player lapses with chance
 // Rules::lapse_rate by concentration: a late reaction, his reads down. Lapses roll on their own
 // stream, so the play calls don't move.
 void Game::snap_conditions(PassSetup& s, int offense)
@@ -133,10 +134,11 @@ void Game::snap_conditions(PassSetup& s, int offense)
     const Rules& r = setup_.rules;
     const int lead = state_.score[std::size_t(offense)] - state_.score[std::size_t(1 - offense)];
     s.big_moment = setup_.playoff || state_.quarter >= 5 || (state_.quarter == 4 && state_.clock < 300 && std::abs(lead) <= 8);
-    auto comp = [&](int composure) { return static_cast<int>(std::lround(r.composure_drop * Scalar(20 - std::clamp(composure, 1, 20)) / 19)); };
+    // The drop (negative: a lift) for his clutch.
+    auto comp = [&](int clutch) { return -static_cast<int>(std::lround(r.clutch_shift * (Scalar(std::clamp(clutch, 1, 20)) - Scalar(10.5)) / Scalar(9.5))); };
     int n = 0;
     auto each = [&](auto& rr, int hands) {
-        if (s.big_moment) take(rr, comp(rr.composure));
+        if (s.big_moment) take(rr, comp(rr.clutch));
         if (lapse_rng_.next_unit() < by_trait(rr.concentration, r.lapse_rate)) {
             lapse(rr, r.lapse_read_drop, hands);
             ++n;
@@ -161,8 +163,8 @@ void Game::note(const std::string& s)
 
 // ---------------------------------------------------------------------------------------------
 // Possession changes.
-// A kickoff, rolled against the 2025+ numbers in Rules (until kickoffs are live plays). Late in the
-// 4th quarter a team down 1-16 declares an onside kick.
+// A kickoff, played live (kickplay.h; the dynamic kickoff). Late in the 4th quarter a team down 1-16
+// declares an onside kick (still a roll).
 void Game::kickoff(int receiving)
 {
     const Rules& r = setup_.rules;
@@ -182,26 +184,24 @@ void Game::kickoff(int receiving)
         }
         return;
     }
-    const Scalar roll = u01();
-    if (roll < r.kickoff_touchback_rate) {
-        turnover(receiving, r.kickoff_touchback);
-        note(recv + " touchback, ball at their " + std::to_string(r.kickoff_touchback));
-        return;
-    }
-    if (roll < r.kickoff_touchback_rate + r.kickoff_short_rate) {
-        turnover(receiving, r.kickoff_short_start);
-        note("Kickoff short / out of bounds, " + recv + " ball at their " + std::to_string(r.kickoff_short_start));
-        return;
-    }
-    if (roll < r.kickoff_touchback_rate + r.kickoff_short_rate + r.kickoff_muff_lost) {
-        turnover(kicking, 75);
-        note(recv + " MUFF the kickoff, " + kick + " recover at the 25");
-        return;
-    }
-    // Returned.
-    int start;
-    const Scalar tail = u01();
-    if (tail < r.kickoff_return_td) {
+    // The kickoff, played live (Rob 2026-11-19; kickplay.h).
+    const Team& kt = setup_.teams[std::size_t(kicking)];
+    const Team& rt = setup_.teams[std::size_t(receiving)];
+    KickSetup ks;
+    ks.type = KickType::Kickoff;
+    ks.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
+    ks.spot = 65;
+    ks.deep = u01() < r.kickoff_deep_rate;
+    ks.kicker = kt.kicker;
+    ks.coverage = kt.st_coverage;
+    ks.blockers = rt.st_blockers;
+    ks.returner = rt.returner;
+    ks.kickoff_touchback = static_cast<Scalar>(r.kickoff_touchback);
+    ks.kickoff_short_spot = static_cast<Scalar>(r.kickoff_short_start);
+    const KickReport kr = KickPlay(ks).run();
+    const int start = std::clamp(to_int(kr.spot), 1, 99);
+    switch (kr.result) {
+    case KickResult::ReturnTD:
         ++stats_[std::size_t(receiving)].kick_returns;
         stats_[std::size_t(receiving)].kick_return_start_sum += 100;
         state_.offense = receiving;
@@ -209,13 +209,21 @@ void Game::kickoff(int receiving)
         score_touchdown();
         if (!state_.over) kickoff(kicking);
         return;
+    case KickResult::MuffLost:
+        turnover(kicking, 100 - start);
+        note(recv + " MUFF the kickoff, " + kick + " recover at the " + std::to_string(start));
+        return;
+    case KickResult::Returned:
+        ++stats_[std::size_t(receiving)].kick_returns;
+        stats_[std::size_t(receiving)].kick_return_start_sum += start;
+        turnover(receiving, start);
+        note(recv + " return the kickoff to their " + std::to_string(start));
+        return;
+    default:
+        turnover(receiving, start);
+        note(std::string("Kickoff ") + to_string(kr.result) + ", " + recv + " ball at their " + std::to_string(start));
+        return;
     }
-    if (tail < r.kickoff_return_td + r.kickoff_long_return) start = 40 + static_cast<int>(rng_.next_below(21));
-    else start = std::clamp(to_int(r.kickoff_return_start + gaussian() * r.kickoff_return_spread), 8, 45);
-    ++stats_[std::size_t(receiving)].kick_returns;
-    stats_[std::size_t(receiving)].kick_return_start_sum += start;
-    turnover(receiving, start);
-    note(recv + " return the kickoff to their " + std::to_string(start));
 }
 
 void Game::turnover(int new_offense, int new_yardline)
@@ -262,7 +270,9 @@ void Game::try_after_touchdown()
     }
     const std::string& name = setup_.teams[std::size_t(o)].name;
     if (u01() >= p_two) {
-        if (u01() < r.extra_point_make) {
+        const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), (u01() < Scalar(0.5) ? 0 : yards(3.1)), r.fg_block_rate, rng_);
+        (void)r.extra_point_make;
+        if (xp.good) {
             state_.score[std::size_t(o)] += r.extra_point_points;
             note(name + " extra point good");
         } else {
@@ -379,9 +389,12 @@ bool Game::fourth_down_kick()
             }
         }
         if (fg_dist < r.fg_distance.front()) p = r.fg_make.front();
+        (void)p; // (the table now only informs the kick-or-go decision above; the kick is live)
         stats_[std::size_t(o)].fg_att++;
         ++stats_[std::size_t(o)].plays;
-        if (u01() < p) {
+        const Scalar hash = (u01() < Scalar(0.35) ? 0 : (u01() < Scalar(0.5) ? 1 : -1)) * yards(3.1);
+        const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_);
+        if (fg.good) {
             state_.score[std::size_t(o)] += r.field_goal_points;
             stats_[std::size_t(o)].fg_made++;
             note(setup_.teams[std::size_t(o)].name + " field goal from " + std::to_string(to_int(fg_dist)) + " is GOOD");
@@ -400,9 +413,9 @@ bool Game::fourth_down_kick()
     return true;
 }
 
-// A punt, rolled against the 2015+ numbers in Rules (until punts are live plays): gross distance,
-// then touchback / fair catch / downed / returned / blocked. From plus territory he aims to pin
-// them inside the 10 instead of kicking it through the end zone.
+// A punt, played live (kickplay.h): the punter's distance and hang, the gunners and the coverage,
+// the return team's jams and wall, the returner's choice (field it, fair-catch it, let it go). From
+// his own 42 on he aims inside the 10 instead of kicking it through the end zone.
 void Game::punt()
 {
     const Rules& r = setup_.rules;
@@ -412,53 +425,46 @@ void Game::punt()
     stats_[std::size_t(o)].punts++;
     ++stats_[std::size_t(o)].plays;
     const int los = state_.yardline;
-    if (u01() < r.punt_blocked) {
-        const int spot = std::clamp(100 - (los - 8), 1, 99);
-        note(kick + " punt BLOCKED, " + recv + " ball at their " + std::to_string(spot));
-        stats_[std::size_t(o)].punt_net_sum += -8;
-        end_play(4, true);
+    // The punt, played live (Rob 2026-11-19; kickplay.h).
+    {
+        const Team& kt = setup_.teams[std::size_t(o)];
+        const Team& rt = setup_.teams[std::size_t(d)];
+        KickSetup ks;
+        ks.type = KickType::Punt;
+        ks.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
+        ks.spot = static_cast<Scalar>(100 - los);
+        ks.pin = los >= r.punt_pin_from;
+        ks.kicker = kt.punter;
+        ks.coverage = kt.st_coverage;
+        ks.blockers = rt.st_blockers;
+        ks.returner = rt.returner;
+        ks.punt_touchback = static_cast<Scalar>(r.punt_touchback);
+        ks.punt_block_rate = r.punt_blocked;
+        const KickReport kr = KickPlay(ks).run();
+        const int spot = std::clamp(to_int(kr.spot), 1, 99);
+        if (kr.result == KickResult::ReturnTD) {
+            note(kick + " punt, " + recv + " return it for a TOUCHDOWN");
+            stats_[std::size_t(o)].punt_net_sum += los - 100;
+            end_play(10, true);
+            if (state_.over) return;
+            turnover(d, 50);
+            score_touchdown();
+            if (!state_.over) kickoff(o);
+            return;
+        }
+        if (kr.result == KickResult::MuffLost) {
+            note(kick + " punt MUFFED, " + kick + " recover at the " + std::to_string(spot));
+            stats_[std::size_t(o)].punt_net_sum += (100 - spot) - los;
+            end_play(8, true);
+            if (!state_.over) turnover(o, 100 - spot);
+            return;
+        }
+        stats_[std::size_t(o)].punt_net_sum += (100 - spot) - los;
+        note(kick + " punt (" + to_string(kr.result) + "), " + recv + " ball at their " + std::to_string(spot));
+        end_play(8, true);
         if (!state_.over) turnover(d, spot);
         return;
     }
-    Scalar gross = r.punt_gross + gaussian() * r.punt_gross_spread;
-    const bool pin = los > 55;
-    if (pin) gross = min(gross, static_cast<Scalar>(100 - los - 6) + u01() * 6);
-    const int land = los + to_int(gross);
-    int spot;
-    std::string how;
-    if (land >= 100) {
-        spot = r.punt_touchback;
-        how = "touchback";
-    } else {
-        const Scalar fc = pin ? Scalar(0.35) : r.punt_fair_catch, dn = pin ? Scalar(0.35) : r.punt_downed;
-        const Scalar roll = u01();
-        const int land_spot = 100 - land; // receiving team's yardline
-        if (roll < fc) {
-            spot = land_spot;
-            how = "fair catch";
-        } else if (roll < fc + dn) {
-            spot = land_spot;
-            how = "downed";
-        } else {
-            if (u01() < r.punt_return_td) {
-                note(kick + " punt, " + recv + " return it for a TOUCHDOWN");
-                stats_[std::size_t(o)].punt_net_sum += los - 100;
-                end_play(10, true);
-                if (state_.over) return;
-                turnover(d, 50);
-                score_touchdown();
-                if (!state_.over) kickoff(o);
-                return;
-            }
-            const int ret = std::max(0, to_int(r.punt_return_avg + gaussian() * r.punt_return_spread));
-            spot = std::min(land_spot + ret, 99);
-            how = "returned " + std::to_string(ret);
-        }
-    }
-    stats_[std::size_t(o)].punt_net_sum += (100 - spot) - los;
-    note(kick + " punt (" + how + "), " + recv + " ball at their " + std::to_string(spot));
-    end_play(8, true);
-    if (!state_.over) turnover(d, spot);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -545,6 +551,12 @@ PassSetup Game::setup_for_next()
     p_run = clamp(p_run * r.personnel_run[std::size_t(personnel_slot(s.personnel))], Scalar(0.03), Scalar(0.95));
     if (u01() < p_run) {
         s.run = pick_run(u01());
+        // Options on inside zone (Rob 2026-11-19; T): from 10 and 11 personnel, an RPO (the bubble
+        // tag) on 30% of them, a zone read on 25% of the rest.
+        if (run_book()[std::size_t(s.run)].scheme == RunScheme::InsideZone && (s.personnel == 10 || s.personnel == 11)) {
+            if (u01() < Scalar(0.3)) s.rpo = true;
+            else if (u01() < Scalar(0.25)) s.zone_read = true;
+        }
     } else {
         // Concepts that fit the distance: quick game when it's short, shots and intermediate
         // routes when it's long. With a tight end the tight-end concepts join in: Y-option on
@@ -557,6 +569,12 @@ PassSetup Game::setup_for_next()
         if (te && dist <= 6) pool.push_back(6);
         if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
         if (te && state_.down <= 2 && dist >= 3) pool.push_back(9); // the bootleg (Rob 2026-11-19)
+        // Screens (Rob 2026-11-19; NFL: about a tenth of passes): the bubble on half the early-down
+        // calls from three or more to go, the back's slip screen on half the 2nd-and-longs (T: in
+        // every eligible pool, and on 3rd and long too, they cost 1.9 points a game and 3rd-and-7-10
+        // fell to 30.5%).
+        if (state_.down <= 2 && dist >= 3 && u01() < Scalar(0.5)) pool.push_back(10);
+        if (state_.down == 2 && dist >= 7 && u01() < Scalar(0.5)) pool.push_back(11);
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         if (heavy_personnel(s.personnel)) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat

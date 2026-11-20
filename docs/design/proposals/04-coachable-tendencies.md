@@ -114,8 +114,8 @@ The weekly game plan (04 #3) can carry **instructions** that shift tendencies **
 - Instructions are part of what you show: they feed the predictability that opponents read (04 P7).
 
 ### 6. Under pressure
-In high-leverage snaps (the sim's composure moments: late and close, playoffs), the sim reads current pulled back
-toward nature by **(1 − composure ÷ 20) × 50 %**. A composure-20 player keeps his coaching; a composure-1 player
+In high-leverage snaps (the sim's clutch moments: late and close, playoffs), the sim reads current pulled back
+toward nature by **(1 − clutch ÷ 20) × 50 %**. A clutch-20 player keeps his coaching; a clutch-1 player
 reverts halfway. Placeholder; ratings and tendencies only, no scripted outcomes.
 
 ### 7. Opponents' view
@@ -142,7 +142,7 @@ opponent with the same suggestion logic. Their quality follows the same teaching
 
 ## Interactions
 - **progression.md:** runs in the same weekly step; uses the individual-training slot (§5b); no XP, nothing to spend.
-- **#27 traits:** coachability (width and speed), ego (resistance), composure (pressure), personality-driven
+- **#27 traits:** coachability (width and speed), ego (resistance), clutch (pressure), personality-driven
   tendencies at generation.
 - **#3 scheme knowledge:** schemes carry default targets; scheme discipline sets instruction compliance.
 - **#26 position proficiency:** a moved player gets his new position's defaults (a corner moved to safety: Ball hawk
@@ -162,14 +162,14 @@ opponent with the same suggestion logic. Their quality follows the same teaching
   position; a game-plan instruction list with its shifts; rates and caps.
 - **Code:** `Player` gains `tendencyNature` (today's values move there) and per-player targets (in the player file);
   the weekly step moves current; `GamePlan` gains instructions; the sim adapter passes the game's effective tendency
-  (current + instruction) and the composure pull-back.
+  (current + instruction) and the clutch pull-back.
 - **Fog:** your own players' tendencies shown as 5-step words; opponents' beliefs built from past games.
 
 ## Questions for Rob
 1. **The coachable / partly / personality-driven split and widths (table §2)?** Recommended: **approve as
    placeholders**.
 2. **Coached habits slowly become his nature after two seasons?** Recommended: **yes**.
-3. **Under pressure, low-composure players revert part-way?** Recommended: **yes**, small.
+3. **Under pressure, low-clutch players revert part-way?** Recommended: **yes**, small.
 4. **Your own players' tendencies shown as 5-step words (others stay scout notes)?** Recommended: **yes**; still no
    numbers.
 5. **Schemes set default targets, so you only act when you want to?** Recommended: **yes**.

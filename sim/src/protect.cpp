@@ -188,7 +188,7 @@ void PassPlay::half_slide_pickups()
         // after the back had left on his route).
         const Vec2 seen_back2 = seen(defenders_[std::size_t(i)], back_lag + 6);
         const bool charging = seen_back.x < yards(4) && (seen_back.x - seen_back2.x) / (6 * kTickDt) < -2;
-        if (!back_blocking_ && t >= Scalar(0.15) && t < back_release_ && ys <= yards(0.5) && (seen_back.x < yards(1.5) || charging)) {
+        if (!back_blocking_ && screen_rcv_ != 4 && t >= Scalar(0.15) && t < back_release_ && ys <= yards(0.5) && (seen_back.x < yards(1.5) || charging)) {
             pick_up(receivers_[4], i, true);
             continue;
         }

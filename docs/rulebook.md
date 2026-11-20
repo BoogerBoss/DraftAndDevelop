@@ -661,6 +661,39 @@ The read engine's steps per concept are in section 14.
     1st and 2nd down at 3 or more to go. From 12 and 21 (section 22) the boot joins PA cross on
     early downs and in short yardage.
 
+### Screens
+
+Rob 2026-11-19 (`Route::Bubble`, `Stalk`, `Screen`; `PassPlay::setup_screen`, `screen_inputs`,
+`second_level_walls`).
+
+- **The bubble** (concept "Bubble"): both slots bubble - a step back and out behind the line (0.7
+  yd back, 2 out), then flat out to 5 and upfield; both #1s and the back **stalk** (no route: each
+  blocks the defender on his side nearest the bubble, underneath, inside 9 yd - T: on his own
+  corner the man over the slot was free and 57% of bubbles lost yards; the back in the flat ran
+  under the throw and caught it 4 yd deep). The QB picks the side with the numbers (fewer underneath
+  defenders: the side choice, section 14), never a tight end's side (he stalks), and throws it as he
+  catches the snap (set at 0.4 s; the route counts as ready once the receiver is moving).
+- **The back's slip screen** (concept "RB screen"): the receivers clear out deep, the back slips out
+  at once (no check, no blitz pickup) to 2 yd behind the line outside his tackle and settles; the
+  line pass-sets, then at 0.9 s the guard, centre and tackle on his side let their men go - a 3 m/s
+  first step out - and lead it: to spots in front of the catch (0.5-3.5 yd downfield, 6.5-3.5 yd
+  out), then after the catch onto the nearest defender in front of the ball. The QB sells the deep
+  drop and dumps it at 1.1 s (T: at the drop's 1.35 s the rushers let go got there first: 7.7%
+  sacks).
+- **The line holds on a screen:** when the ball goes to a screen the blocks don't let go at the
+  throw (T: with every block let go the linemen ran the bubble down behind the line - 58-76% of its
+  first tackles); after the catch a lineman still on his man keeps him (he can reach out as the
+  carrier passes), and the stalkers and escorts wall defenders off like a run's second-level blocks
+  (section 16).
+- **Measured** (every coverage, 30 reps): the bubble 2.8-2.9 yards a play, 73-76% complete, thrown at
+  0.7 s, 25-28% for a loss, 14-15% for 10+ - by coverage from 9.7 against Cover 4 and 8.0 against
+  Palms to about 0 against Cover 2, Tampa 2 and the fire zone (the squat corner and the flat
+  defender sit on it). The RB screen 3.3-3.9 a play, 82-85% complete, thrown at 1.4 s, sacks about
+  1%. (NFL screens about 5 a play: these are low-risk, low-yield.)
+- **In games:** the bubble joins half the early-down pass menus at 3 or more to go, the RB screen half
+  the 2nd-and-7+ menus (T: in every eligible menu and on 3rd and long too they cost 1.9 points a game
+  and 3rd-and-7-10 fell to 30.5%).
+
 ## 14. Offense: the quarterback (AI)
 
 R: docs/research/football-philosophy/12-deep-qb-reads.md (sections 2, 5, 6, 7.4, 8); numbers est.
@@ -1222,6 +1255,27 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   | Power left / right | +/-2.5 (B gap) | 0.45 s |
   | Counter left / right | +/-3.0 (T: the C gap, the spot the play-side tackle leaves when he climbs; at the research's 2.5 the back ran past the kicked end within arm's reach: 39% stuffed, 2.7 yd a carry) | 0.5 s |
   | Trap left / right | +/-0.5 (the centre's play-side hip) | 0.25 s |
+- **Options on inside zone** (Rob 2026-11-19; `PassSetup::zone_read`, `rpo`; `PassPlay::option_mesh`):
+  the QB reads at the mesh (inside zone's handoff time, 0.35 s) and reads it right with chance 0.6 +
+  0.35 x decisions (0.88 at 80).
+  - **Zone read:** the key is the unblocked backside end - crashing the mesh or slow-playing (section
+    16, *The unblocked end*). He crashes: the QB keeps it out the backside (to 1 yd past the line, 8
+    yd across, then open field), pulling it already moving at 4 m/s; the end, committed to the back,
+    carries on through where the back was for 0.6 s (no tackle try); the back carries out the fake
+    through the hole. He slow-plays: the QB gives it. (T: reading the end's position or speed, the
+    slow-play's yard inside read as a crash - kept 60-88%, -1.6 to -2.6 a keep; with the end turning
+    at once and the QB from a standstill, keeps lost 1.8.) The end still crashes 40% of the time
+    (the research's formula has a QB run threat that isn't rated yet).
+  - **RPO** (inside zone with a bubble tag): the backside slot (the other one if it's a tight end)
+    runs the bubble, his #1 stalks; the key is the defender nearest a spot 5 yd deep, two thirds of
+    the way out to the slot (the overhang or apex). If he fits the run - half a yard inside where he
+    was, coming downhill faster than 1 m/s, or 0.7 yd closer to the line - the QB pulls it and throws
+    the bubble (the line keeps run-blocking); otherwise he hands off. A throw counts as a pass.
+  - Measured (inside zone left and right, every coverage, 40 reps): plain inside zone 4.3-4.5 a carry;
+    zone read 4.7-4.8 (kept 40% for 4.8-4.9); RPO 6.4 a play (thrown 48-49%: 9.3 yards, 86%
+    complete; handed off 3.6). NFL RPOs about 6 a play.
+  - **In games:** inside-zone calls from 10 and 11 personnel are RPOs 30% of the time and zone reads on
+    25% of the rest.
 - **The QB sneak** (`PassSetup::sneak`; Rob 2026-11-19): from under center (the QB 1.4 yd deep, the
   centre's body in front of him), the line blocking the dive, he keeps it 0.1 s after the snap and
   goes straight ahead (carry ratings: elusiveness 40, break tackle 55, ball security 75, trucking
@@ -1457,19 +1511,14 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     24-26).
 - **Kneel:** leading in the 4th with the clock running, when the downs left can burn the clock
   (40 s each, minus 40 per defensive timeout).
-- **Kicks** (rolls against Rules data until they're live plays; R: 07-special-teams.md, 2025+):
-  - **Kickoffs:** touchback to the 35 20%; short / out of bounds 2.5% (ball at the 40); lost muff
-    0.8% (kicking team at the 25); otherwise returned, starting at about the 29 (sd 7), 4% returned
-    to the 40-60, 0.4% for a touchdown. Average start after a return about the 30 (NFL ~31).
+- **Kicks** are live plays (section 24) except the onside kick:
   - **Onside:** declared by a team down 1-16 in the last 3 min of the 4th; recovered 7% (NFL 5-9%);
     ball at the 45 either way.
-  - **Punts:** gross 47.5 (sd 5); from plus territory he aims short of the goal line (inside the
-    10) instead. Into the end zone: touchback (20). Otherwise fair catch 27% / downed or out 18% (35%
-    / 35% when pinning) / returned the rest (9.5 yd, sd 6; 0.5% for a touchdown); blocked 0.4%.
-    Net about 40 (NFL 41-42).
-  - **Field goals:** make rate by distance, piecewise: 99% at 20, 95.5% at 30, 86% at 40, 74.5% at
-    50, 69% at 55, 40% at 63 (40-49 ~78%, 50+ ~72%; NFL 77-80% and ~72%).
-  - **Extra point** 95%.
+  - **Kickoffs:** 28% aimed through the end zone (`Rules::kickoff_deep_rate`), the rest into the
+    landing zone. **Punts:** from his own 42 on (`Rules::punt_pin_from`) he aims inside the 10.
+  - **Field goals and extra points** (the extra point a 33-yard kick) are kicked live from the hash
+    (a third from the middle); blocked 1.2% (`Rules::fg_block_rate`; more from 46+). The 57-yard limit
+    above and the make table in Rules (now only the decision's guide) stay.
 - **Two-point tries** (R: 07 4.4, 08 6): the 4th-quarter chart by margin after the touchdown: go
   when down 2 or 5 or up 1, 5 or 12; down 8 at 45% (+35 points x aggression); otherwise kick (4%).
   Earlier in the game 6% of touchdowns (x(1 + 1.5a) for aggressive coaches, x(1 - 0.7a)
@@ -1556,7 +1605,7 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).
   - Motion.
-  - Play-action, screens, sight adjustments beyond the hot throw.
+  - Screens beyond the bubble and the slip (tunnel, jailbreak, the tight-end screen), RPOs beyond the bubble tag (glance, stick, the QB run threat as a rating), sight adjustments beyond the hot throw.
   - The QB read engine (section 14) still lacks: receivers' scramble drill when the QB escapes,
     flips of asymmetric concepts, pre-snap alerts (zero check, press alert),
     the split QB ratings, more route conversions (slant-sit, out throttle, option routes, wheels),
@@ -1606,7 +1655,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
   - Contact rules 11b beyond the flags: the continuous jam inside 5 yards (receiver in front,
     release when level) - today one jam at the line - and illegal contact once the QB leaves the
     pocket is not called at all (the restriction just ends).
-  - Live kicking plays (kickoffs, punts and field goals are rolls).
+  - Kicking plays beyond section 24: kick-return schemes (pulls, doubles, reverses), punt-block and
+    punt-safe modes, fakes, penalties on kicks, weather and wind.
 
 ## 21. Penalties
 
@@ -1790,7 +1840,7 @@ setting: what happens comes from the ratings plus seeded draws, and the same gam
 Every number is a placeholder to tune.
 
 - **The traits:** every player has three hidden ratings, 1-20 (10 = average) - **consistency**,
-  **concentration** and **composure** - and defenders and the QB an **aggression** tendency, 0-100
+  **concentration** and **clutch** - and defenders and the QB an **aggression** tendency, 0-100
   (50 = neither). Per-rep noise (a throw, a cut, a block, a catch) is the same for everyone;
   consistency doesn't touch it.
 - **Off days** (game form): once per player per game, at kickoff, on its own seeded stream (the
@@ -1817,11 +1867,15 @@ Every number is a placeholder to tune.
   points, a receiver's hands down 20. Measured: about 0.10 lapses a snap at the default (14 a game,
   both sides); concentration 1 0.29 a snap, 20 0.02. Low energy and rust will raise them when #32
   is built.
-- **Big moments:** the 4th quarter's last 5 minutes within 8 points, overtime, and every snap of a
-  playoff game (`GameSetup::playoff`). Each player's technical and mental ratings drop (20 -
-  composure) / 19 x 5 points on those snaps: 5 at composure 1, about 2.4 at 10, none at 20.
+- **Clutch in big moments** (Rob 2026-11-19, design #31: renamed from composure and made
+  two-sided): the 4th quarter's last 5 minutes within 8 points, overtime, and every snap of a
+  playoff game (`GameSetup::playoff`). Each player's technical and mental ratings move by (clutch -
+  10.5) / 9.5 x 5 points on those snaps (`Rules::clutch_shift`): -5 at clutch 1, 0 at 10-11 (rounded),
+  +5 at 20. The clutch player is genuinely better when it matters - the one deliberate exception to
+  "his ratings are his ceiling"; off days and lapses stay one-sided. League numbers with it on (all
+  10): 21.4 points, 4.16 yards a carry, 2.61 sacks, 2.39 touchdowns - unchanged.
 - **The order on game day:** true rating -> (position proficiency, scheme, rust, morale: not built)
-  -> the off day -> composure and lapses on the snap -> (in-game energy: not built).
+  -> the off day -> clutch and lapses on the snap -> (in-game energy: not built).
 - **Aggression** (02 P2: impulsive <-> patient; it adds no luck of its own - it sets how early and how
   fully he commits to his read):
   - Defenders read run at x(1.2 - 0.4 x aggression) of their run-recognition time (x0.8 at 100,
@@ -1835,3 +1889,80 @@ Every number is a placeholder to tune.
   4.16 yards a carry, 7.30 yards a pass attempt, 2.74 sacks, 2.51 touchdowns, 3rd downs 39.7% - the
   same as without it within the noise, so no re-centring was needed: the tuning targets hold with
   off days on.
+
+## 24. Kicking plays
+
+Rob 2026-11-19 (`KickPlay`, `kick_field_goal`; research docs/research/football-philosophy/
+07-special-teams.md 1-4, 9). Played on the field with 22 players: the kicking team tackles, the
+return team blocks and carries. Ratings: the kicker's and punter's `KickerRatings` (power,
+accuracy, hang), the returner (`Team::returner`: speed 88, elusiveness 82, vision 80, hands 80 by
+default - a specialist), the units (`Team::st_coverage`, `st_blockers`: speed 80, tackling 72,
+block shedding 68, the new **blocking** rating - blocking in space - 70).
+
+- **The dynamic kickoff:** kicked from the kicking team's 35; ten coverers across the receivers' 40
+  (evenly from 20 yd one side to 20 the other); five blockers on their 35, four on their 30, a
+  second man up at the 18, the returner at the 3. Everyone but the returner is frozen until the ball
+  comes down or he touches it.
+  - **The kick** (T): through the end zone - landing 3 yd deep to 1 yd out (+-(1 + 3 x (1 - power))),
+    hang 3.9 s - or into the landing zone, landing at the 7 (sd 2.5 + 5 x (1 - accuracy)), hang
+    3.7 s; toward a numbers, 6 yd either side (sd 3 + 6 x (1 - accuracy)).
+  - **Where it comes down:** in the end zone in the air - a touchback, the 35; beyond the 20 or out
+    of bounds - the 40; in the landing zone and not caught - it rolls back 3 m/s, he picks it up; if
+    it rolls into the end zone - the 20.
+  - **Blocks:** each front blocker takes his man by count (both lines sorted across the field) and
+    at the release has his hands on him if he's within 6 yd (the lines start 5 yd apart); the
+    second man leads the returner onto the nearest coverer nobody has.
+- **The punt** (spread punt): the gunners split 22 yd, the five linemen, two wings and the
+  personal protector; the punter 14 yd deep. Snap 0.8 s, the kick at 2.05 s. Blocked 0.4% (a roll).
+  - **The kick** (T): for distance, gross 43.5 + 5 x power (sd 3.5 + 3 x (1 - accuracy)), hang
+    0.075 x gross + 0.3 + 0.8 x hang (4.2-4.5 s); from his own 42 on, pinned - aimed at the 8 (sd 3
+    + 5 x (1 - accuracy)), hang 4.3 s. Directional: 8 yd to one side.
+  - **Coverage:** the gunners go at the snap, downfield in their lanes, then straight at the catch
+    (T: chasing the ball in the punter's hands, they ran back toward him for 2.5 s; in their wide
+    lanes they got there 13 yd short); the rest at the kick, in lanes that squeeze as they close.
+  - **The return team:** a vise on each gunner (a 0.2-0.7 s jam), the line holding up the man
+    across to 0.3 s after the kick; then each rides his man down the field, working between him and
+    the returner, and blocks him again once he's within 10 yd of the returner and 0.5 s off the jam -
+    a running block from the side, held 0.5-1.5 s plus 0.7 s per point of edge (see Blocks in space).
+    (T: a coverer could be blocked only once, so the jam used it up and the blockers ran beside the
+    coverage to the catch without touching it - 2.6 yd a return. Peeling back to a wall in front of
+    the catch never worked: starting shoulder to shoulder with the coverage, they never got ahead of
+    it. The second block from 12-15 yd out came off before the returner got there - 6.7-7.9 yd a
+    return; held as long as a kickoff block, 1 punt in 37 went back for a touchdown.)
+  - **The returner:** lets it go if it'll land inside his 10 or out of bounds (it rolls on at 4.5
+    m/s, 1.5 on a pooch, and is downed where it stops or a coverer gets to it; into the end zone - the
+    20); calls a fair catch when the nearest coverer would be on him within 0.7 s of the catch (8.5
+    m/s); otherwise catches it and returns it.
+- **The return** (both): a muff with chance 0.01 + 0.03 x (1 - hands) (twice that on a bouncing
+  ball) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
+  the widest seam among the coverers in the next 15 yd, steering around the free coverers within 6 m in front of him, not the
+  blocked ones. The kicker trails as the last man.
+- **Blocks in space:** a blocker within 2 m of his man, not behind him, gets his hands on him - a
+  hands link as the line's (12000 N/m, torn free beyond 2200 + 1500 x edge N; edge = his blocking -
+  the coverer's block shedding) - held 1.0-2.5 s plus 0.7 s per point of edge, never let go with
+  chance 0.06 + 0.1 x edge; held, the coverer drives at 40% and can only reach out for an arm tackle.
+  (T: as a wall that held only while the blocker stayed square in front, a coverer slid off him in a
+  tick: kick returns ended at the 24 whatever the hold.)
+- **The field goal** (and the extra point, a 33-yard kick): launched from the hold 7 yd behind the
+  line at 36 degrees and 21.8 + 4 x power m/s (sd 0.6), aimed from the hash at the middle of the
+  uprights with a line error of (1.25 + 1.6 x (1 - accuracy)) x (0.5 + distance / 40 m) degrees, x
+  (1 + hash offset / 20 yd); good if it crosses the end line between the uprights (18.5 ft) and over
+  the bar (10 ft).
+- **Measured** (T; the default ratings):
+
+  | | Sim | NFL |
+  |---|---|---|
+  | Kickoff, landing zone: returned / start | 93% / the 28 | 74% returned, start ~29 |
+  | Kickoff, deep: touchback | 65% | - |
+  | Kickoff start, returner 97s vs 55s | the 28.9 vs 25.7 | - |
+  | Punt from own 30: gross / net / fair catch | 46.9 / 42.1 / 31% | 47.5 / 41-42 / 25-30% |
+  | Punt return (returned punts, 1000 from own 30) | 8.1 yd; 20+ yd 6%, TD 1.7% | 9-10 yd; TD ~1% |
+  | Punt from midfield: inside the 20 / touchback | 99% / 2% | ~40% inside 20 overall |
+  | Field goals: 33 / 45 / 52 / 60 yd | 97% / 82% / 70% / 33% | ~95% / 77-80% / ~72% / ~50% (few tries) |
+  | Field goal at 52, elite (95s) vs weak (55s) kicker | 81% vs 57% | - |
+
+  400 games: 22.1 points, field goals 85.1% (NFL 84-88%), kickoff returns start at the 27.2 (NFL ~29),
+  punt net 40.8 (NFL 41-42).
+- **Short of the NFL:** punt returns are all-or-nothing - mostly 0-10 yd or a breakaway, few of
+  10-20 (about 6% against the NFL's ~20%), and touchdowns run a little high. Not built: kick-return
+  schemes, punt-block and punt-safe modes, fakes, penalties on kicks, wind.

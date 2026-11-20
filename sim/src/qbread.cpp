@@ -447,7 +447,7 @@ void PassPlay::presnap_read()
             break;
         }
     }
-    start_step((setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + c.fake);
+    start_step((setup_.full_line ? (c.set_time > 0 ? c.set_time : drop_set_time(c.drop)) : Scalar(0.9)) + c.fake);
 }
 
 // 12 2.8: fooled by a disguise, he sees the rotation 0.15 + 0.35 x (1 - recognition) s after a
@@ -490,7 +490,7 @@ Input PassPlay::read_qb_ai()
     Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
     const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions);
-    const Scalar set = (setup_.full_line ? drop_set_time(c.drop) : Scalar(0.9)) + set_delay_ + c.fake;
+    const Scalar set = (setup_.full_line ? (c.set_time > 0 ? c.set_time : drop_set_time(c.drop)) : Scalar(0.9)) + set_delay_ + c.fake;
     // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
     // drops.
     if (c.fake > 0 && t < c.fake) {

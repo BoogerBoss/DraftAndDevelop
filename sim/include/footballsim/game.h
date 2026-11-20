@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
 #include "footballsim/rng.h"
 
@@ -34,6 +35,12 @@ struct Rules {
     int kickoff_short_start = 40;
     Scalar kickoff_muff_lost = Scalar(0.008);
     Scalar onside_recovery = Scalar(0.07);  // declared onside kick recovered by the kicking team
+    // Live kicks (Rob 2026-11-19): the share of kickoffs aimed through the end zone (the rest into
+    // the landing zone), the field-goal block rate (research 07 4.2: about 1-2%), and the punt's
+    // pin line - from here (yards from his own goal) the punter aims inside the 10.
+    Scalar kickoff_deep_rate = Scalar(0.28);
+    Scalar fg_block_rate = Scalar(0.012);
+    int punt_pin_from = 42;
     int punt_touchback = 20;
     int safety_free_kick_start = 35;
     int touchdown_points = 6;
@@ -97,8 +104,9 @@ struct Rules {
     int lapse_read_drop = 40;
     int lapse_hands_drop = 20;
     // Big moments (the 4th quarter's last 5 minutes within 8 points, overtime, a playoff game): his
-    // technical and mental ratings down (20 - composure) / 19 x this many points.
-    Scalar composure_drop = Scalar(5);
+    // technical and mental ratings move by (clutch - 10.5) / 9.5 x this many points - up for the
+    // clutch, down for the rest (Rob 2026-11-19, design #31: two-sided).
+    Scalar clutch_shift = Scalar(5);
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
 };
 
@@ -119,6 +127,31 @@ struct HeadCoach {
     int game_management = 50;
 };
 
+// A special teamer's default ratings (core coverage and return-unit players: backup linebackers,
+// safeties, receivers): quick, sound tacklers, decent blockers in space.
+inline SkillRatings st_ratings()
+{
+    SkillRatings r;
+    r.speed = 80;
+    r.tackling = 72;
+    r.block_shedding = 68;
+    r.pursuit = 75;
+    r.blocking = 70;
+    r.weight = 100;
+    return r;
+}
+// A returner's: fast, elusive, sure-handed.
+inline SkillRatings returner_ratings()
+{
+    SkillRatings r;
+    r.speed = 88;
+    r.elusiveness = 82;
+    r.vision = 80;
+    r.hands = 80;
+    r.weight = 90;
+    return r;
+}
+
 struct Team {
     std::string name = "Team";
     HeadCoach hc;
@@ -133,13 +166,22 @@ struct Team {
                                        LinemanRatings::overall(75, 142), LinemanRatings::tackle(75)};
     std::array<LinemanRatings, 4> rush{LinemanRatings::edge_rusher(75), LinemanRatings::overall(75, 135),
                                        LinemanRatings::overall(75, 135), LinemanRatings::edge_rusher(75)};
+    // Special teams (Rob 2026-11-19; live kicks, docs/rulebook.md section 24): the specialists, the
+    // returner (a specialist too: fast and elusive) and the units.
+    KickerRatings kicker;
+    KickerRatings punter;
+    SkillRatings returner = returner_ratings();
+    std::array<SkillRatings, 10> st_coverage{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
+                                            st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
+    std::array<SkillRatings, 10> st_blockers{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
+                                            st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
 };
 
 struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
     std::uint64_t seed = 1;
-    bool playoff = false;        // a playoff game: every snap is a big moment (composure)
+    bool playoff = false;        // a playoff game: every snap is a big moment (clutch)
 };
 
 // One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
@@ -252,7 +294,7 @@ private:
     std::vector<OffDay> off_days_;
     Pcg32 lapse_rng_;                  // lapses and nothing else (its own stream: the calls don't move)
     void roll_form();                  // the off days, once at kickoff
-    void snap_conditions(PassSetup& s, int offense); // composure and lapses for this snap
+    void snap_conditions(PassSetup& s, int offense); // clutch and lapses for this snap
     PassSetup pending_;
     bool pending_valid_ = false;
     int first_half_receiver_ = 0;

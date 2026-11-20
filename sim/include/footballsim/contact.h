@@ -84,6 +84,12 @@ public:
     void set_blocked(BodyId id, bool blocked, Scalar hold = 1, BodyId blocker = kNoBody);
     // The line to gain (field x): a carrier with the reach-for-it tendency stretches for it.
     void set_line_to_gain(Scalar x) { line_x_ = x; }
+    // A tackler who can't try for him for this many ticks (he was fooled: a zone read's crashing end).
+    void hold_off(BodyId id, int ticks)
+    {
+        for (Tackler& t : tacklers_)
+            if (t.id == id && t.cooldown < ticks) t.cooldown = ticks;
+    }
     const ContactStats& stats() const { return stats_; }
     CarrierMove move() const { return move_; }
     // Presentation: how far through his current move he is (0..1 over windup, active and
