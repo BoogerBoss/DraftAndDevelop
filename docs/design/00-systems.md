@@ -150,6 +150,14 @@ last section.**_
   above 12 and −0.5 below, floor about half of peak, related schemes fade slower, 8+ years halves the fade, relearning
   about 2× normal speed. **A player can't grow past the higher of his head coach's and that side's coordinator's
   proficiency**; a coach can't exceed his side knowledge rating.
+  **Full design: #3, approved 2026-11-19 (proposals/03-scheme-knowledge.md).** Defence as **6 families** (front +
+  coverage base); related schemes share knowledge by similarity. **Mental only:** below Proficient, lower processing
+  ratings and more real assignment errors; Expert a small bonus (up to +2, fewer errors). Effects per player in the
+  sim; team proficiency for display and AI. **Weekly growth** (offseason programme and camp do most), slowing hard
+  near the top: an average player reaches Expert in about 4 seasons and 20 in 8–10 (only under a 20 coach); an
+  average coach 20 in 12–15. **Coaches grow by being in the system.** The play-caller's proficiency scales his
+  play-calling and game plan. Players' numbers shown as words with a trend arrow. An interim play-caller may keep
+  the scheme mid-season only, at his own proficiency in it. A trait (unnamed, #35) brings a prospect in at about 13.
 
 ## 5. Players: growth, aging, retirement
 Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the development parts of 02 2b).
@@ -581,10 +589,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 1. ~~**Progression rework**~~ — **done:** progression.md (approved 2026-11-18).
 2. ~~**Draft class and prospect rework**~~ — **done:** approved 2026-11-19 (proposals/02-draft-classes.md): stacked
    rolls, no named types or curves, development dials with outlier tails, measured class strength, scout lines.
-3. **Scheme knowledge for players.** 04 A2 gives each player a proficiency in every scheme (grown by time in the
-   system, coaching and learning; fades without use; team proficiency is snap-weighted). Design it fully: what knowing a
-   scheme does on the field, how fast it grows, carry-over between related schemes, new signings, and how it is shown
-   (was C16).
+3. ~~**Scheme knowledge for players**~~ — **done:** approved 2026-11-19 (§4; proposals/03-scheme-knowledge.md).
+   Q6 (Scheme guru) waits on #35.
 4. **Tendencies that coaching can shift.**
 
 **Locker room** (design 5 and 6 together)
@@ -654,6 +660,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     whether any position matters too much or too little and how to fix it in the sim (not by changing overall). The
     results set the positional values the AI and the market use (item 9, market.json's position weights) and the
     draft's position shifts. Runs in the 11v11 sim (proposal: proposals/34-position-impact.md).
+
+**Added 2026-11-19 (Rob, during the #3 review)**
+35. **Player and prospect traits:** design a list of traits for players and prospects (things a player *is* that
+    the rolls alone don't express), how they are rolled (#2's generator, odds not types), what each one does and how
+    scouts describe it. Known so far: **a prospect who enters the league at about 13 in his best scheme** (the old
+    "System product" idea, now a trait; unnamed for now, #3 §6). Also decides the **Scheme guru** coach trait's
+    effect (#3 Q6: scheme learning speed vs position retraining) so player and coach traits follow one model (#27).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

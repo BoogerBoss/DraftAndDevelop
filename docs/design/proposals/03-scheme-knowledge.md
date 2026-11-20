@@ -1,6 +1,7 @@
 # #3 Scheme knowledge for players — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 3 of the implementation order. Not current until approved._
+_Status: **approved by Rob 2026-11-19** (all recommended yeses; Q5 with a disadvantage; Q6 TBD in backlog #35;
+slower growth targets to 20). Group 3 of the implementation order. Folded into 00 §4._
 
 ## What exists today
 
@@ -116,30 +117,31 @@ Runs in progression's weekly step for every player and coach.
 
 | Input | Value (placeholders) |
 |---|---|
-| Base | Players 0.16; coaches 0.107 (players 1.5× faster, 04 A2) |
+| Base | Players 0.12; coaches 0.16 (coaches' activity is lower all year, so players still gain about 1.6× as much a year, 04 A2) |
 | Activity (players) | In-season week: 1.0 · practice-squad week: 0.6 (scout team runs the opponent's looks) · injured but at the facility (meetings): 0.4 · offseason phase 1: 0 (S&C only, 04 T4) · phase 2: 1.0 · OTAs and minicamps: 3.0 · camp and preseason: 3.0 · summer break, unsigned: 0. Once #22 lands, in-season activity = the week's **install units** from its practice types (walkthrough, film, shells, pads) ÷ the standard week |
 | Activity (coaches) | 0.5 every week on a staff whose side runs the scheme (head coach: both sides) |
 | Learning | ×0.8–1.2 (progression §5e) |
 | Teaching | ×0.7–1.3: half from the effective **Mental** of his group's position-coach duty (group slider, stretch, shared; 04 A4), half from how well his side's coaches on duty know the scheme. Coaches: from the play-caller's proficiency above his own (learning under a better coach) |
 | Coachability (players) | ×0.9–1.1 |
 | Scheme guru on his side's staff | ×1.2 (question 6) |
-| Room | (20 − P) ÷ (20 − P + 3): fast when new, slow near 20 |
+| Room | (20 − P) ÷ (20 − P + 3), **× 0.4 from 14 to 17 and × 0.25 above 17** (Rob 2026-11-19: reaching 20 is a career-long achievement in one system) |
 | Relearning | ×2 until back to his old peak (04 A2) |
 | Cap | Players: max(head coach, his side's coordinator) (04 A2). Coaches: side knowledge rating (02 P9) |
 
-**Targets the formula is tuned to** (average learning, Proficient staff; all placeholders):
+**Targets the formula is tuned to** (Rob 2026-11-19: the slower targets; starting from 3 in a new scheme, assuming
+staff high enough not to cap him; "20" means 19.5 or more; checked on a rough year calendar, to confirm in the soak):
 
-| Case | Start | Kickoff (after OTAs + camp) | End of season 1 | End of season 2 |
+| Who | End of season 1 | End of season 2 | Expert (17) | 20 |
 |---|---|---|---|---|
-| Veteran, new unrelated scheme, joins in March | 3 | 8 Learning | 10–11 Competent | 13–14 Proficient |
-| Veteran, related scheme (15 in a 0.6 neighbour) | 9 | 11 | 13 | 15 |
-| Rookie (college exposure 6) | 6 | 9 | 11 | 13 |
-| Fast learner, Expert staff | 3 | 9–10 | 12–13 | 15–16 |
-| Slow learner, Competent staff | 3 | 6–7 | 8–9 | 10–11 |
-| Relearning an old scheme (peak 15, now 9) | 9 | 12 | 15 | — |
-| Coach relearning (peak 17, now 8.5; 04 A2 example) | 8.5 | — | ~11 | about 17 in 3 seasons |
+| Average player | ~8 | ~13 | Season 4 | Season 8–10, and only under a 20 coach |
+| Fast learner, Expert staff | ~12 | ~16 | Season 3 | Season 6–7 |
+| Slow learner, Competent staff | ~6 | ~10 | Season 7 | 15+ seasons (rarely) |
+| Average coach | ~6.5 | ~10 | Season 7–8 | Season 12–15 |
+| Fast coach, better play-caller above | ~8 | ~13 | Season 5 | Season 9–10 |
 
-Players reach Expert in about their 4th season in one system, and only under Expert coaches (the cap).
+Related schemes start higher (a 15 in a 0.6 neighbour starts at 9) and relearning runs ×2 to the old peak, so those
+cases are much faster. **In practice the cap slows players further:** coaches at 20 are rare, so a 20 player is rarer
+still.
 
 **Fade** follows 04 A2 exactly: grace year, then about −1 a season above 12 and −0.5 below (players ×1.5), floor half
 the peak, × (1 − similarity to the scheme he runs now), halved after 8+ years in that scheme. Applied weekly as 1/52
@@ -155,7 +157,8 @@ of the season figure.
 
 ### 6. Where proficiency comes from at the start
 - **Prospects:** one **college scheme** (the nearest pro family) at 4–9 and 1–3 elsewhere, plus similarity. The
-  **System product** profile (progression §3) arrives at 9–12 in his college scheme. Scouts see it as a note ("ran a
+  **An unnamed trait (Rob 2026-11-19; backlog #35)** makes a prospect enter the league at about **13** in his best
+  scheme (replaces the System product profile, gone with #2). Scouts see it as a note ("ran a
   pure Air Raid at college").
 - **Veterans and coaches at league start:** a short career history of team schemes, run through the growth and fade
   rules, so a 10-year veteran is Proficient or Expert in one or two families and Competent in neighbours.
@@ -236,6 +239,14 @@ sim (players do).
 - **Generation:** college scheme for prospects, career scheme history for veterans and coaches.
 
 ## Questions for Rob
+**Answered 2026-11-19 (Rob):** Q1, Q2, Q3, Q4, Q7, Q8, Q9–Q12 yes as recommended. **Q5 yes, mid-season only, at an
+obvious disadvantage** when the interim caller isn't proficient in that scheme: his play-calling and game plan run at
+his own proficiency (§3: Learning ×0.81, Competent ×0.88), and his growth in it starts from there. **Q6 TBD** in
+backlog #35 (player and prospect traits). **Q8:** the college scheme stays; the strong-college-scheme case is a trait
+(13 on arrival, unnamed, #35), not a profile. **Coaches gain proficiency by being in the system** (§4: activity 0.5
+every week on a staff whose side runs it, faster under a play-caller who knows it better, capped by his knowledge
+rating). **Growth targets:** the slower targets (§4: Expert in about 4 seasons, 20 in 8–10 for an average player and 12–15
+for an average coach).
 1. **Defence as 6 families (front + coverage base), per 04 A2, replacing the code's separate front and coverage
    choice?** Recommended: **yes**; fronts and coverages stay as parts and dials.
 2. **Effects per player in the sim, with team proficiency for display and AI only?** Recommended: **yes**; same total
@@ -255,7 +266,7 @@ sim (players do).
    scheme factor (#3; play-calling and game plan only, per coach) → average across sharers**; evaluation readers
    (#28) skip the slider and scheme steps. _Recommend: yes; #3 and #28 text updated to this order._
 10. **Consistency:** one rating-modifier order on game day: **true rating → × position proficiency (#26) → scheme
-   offset (#3) → rust (#32) → morale (05 L2) → game form (#31) → in-game energy (#32)**. #3 and #26 stopped at
+   offset (#3) → rust (#32) → morale (05 L2) → consistency (#31) → in-game energy (#32)**. #3 and #26 stopped at
    morale; #31 and #32 didn't place theirs. _Recommend: yes._
 11. **Consistency:** #8 Q6 asked whether a same-room mentor also speeds scheme learning. _Recommend: no: progression
    §5e gives the mentor the mental column only, and learning already sets scheme speed; this proposal has no mentor
