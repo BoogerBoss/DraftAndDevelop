@@ -1,7 +1,8 @@
 # #2 Draft class and prospect rework — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 4 of the implementation order. Not current until approved.
-All numbers are placeholders to tune with the draft soak (#21)._
+_Status: **approved by Rob 2026-11-19** (bottom-up stacked rolls, no named types). Group 4 of the implementation
+order. Folded into 00 §5–§6, progression.md §3–4, 02 and #27. All numbers are placeholders that need a lot of testing and
+tuning (#20, #21)._
 
 ## What exists today
 
@@ -46,7 +47,7 @@ All numbers are placeholders to tune with the draft soak (#21)._
 - **Development soak** (docs/reports/development.md): class median ~50, 90th percentile ~68, max 79, **top-32 mean
   71.9–74.8**, 85+ potentials 14–40 a class. The draft-class report shows each class's truth by hidden type.
 
-**Missing or conflicting**
+**Missing or conflicting** (as found before the rework)
 - **02's type table conflicts with progression.md.** 02 lists 18 types (Raw athlete, One-trick athlete,
   International as a type); progression.md has 24 profiles and makes International an origin flag. Progression.md
   is later and approved, and 00 §5 says it replaces the 02 prospect types, so this proposal uses the 24. The 02 table
@@ -54,364 +55,325 @@ All numbers are placeholders to tune with the draft soak (#21)._
 - Nothing ties profiles to draft position, round-1 rookies run ~73 (higher than "50s and 60s" for most), there are
   no growth curves, no per-rating potentials, no body maturity, and no profile notes.
 
+**Rework, 2026-11-19 (Rob).** The first draft (value slots, 24 named profiles, 8 named curves, blue chips as the
+round-1 hinge) is **replaced**. Prospects are now **built from the bottom up from stacked random rolls**, with **no
+named types at all**; what kind of player he is emerges from his rolls, and the class's strength is **measured after
+it is generated**, never set first. **Every spread, tail and target below is a placeholder that needs a lot of
+testing and tuning** (#20, #21).
+
 ## Principles
 1. **The class is generated true.** A prospect's potentials are reachable by the normal rules of progression.md;
-   nothing in generation makes a bust or a boom. Every bust or hit the soak finds must trace to scouting,
-   play or injuries.
-2. **Value first, shape second.** Each prospect gets a true draft value slot, then a profile decides how that value
-   splits between where he arrives and how far he can grow. Round 1 is worth more than round 4 whatever the shape.
-3. **Most rookies are not ready.** Non-blue-chips mostly arrive in the 50s and 60s; blue chips near ~77
-   (progression.md §3). Development, not the draft alone, makes starters.
-4. **Classes differ.** Position groups and whole classes swing (02 Class-strength swings); scouts and pundits read
-   the swing through the fog.
-5. **Scouts see shapes as notes, never numbers.** The visible group headlines; the profile and curve show only as
-   scout notes, which can be wrong; the truth appears in hindsight (progression.md §3, principle 9).
-6. **AI teams draw from the same classes under the same fog** (00 §8).
+   nothing in generation makes a bust or a boom. Busts and hits come from scouting bands, play and injuries.
+   **Scouts are never wrong on purpose**, only through their bands (and their own leanings, §9).
+2. **No names, no types.** No profiles, no blue chips, no named curves. "Good now", "good later", "late bloomer",
+   "long prime" are where a player's rolls landed, described by scouts in words.
+3. **No two players alike.** Every rating is rolled on its own; any combination can happen (great speed,
+   acceleration and jumping with poor change of direction).
+4. **Talent and shape are separate.** How good he is never decides what kind of player he is, and the reverse.
+5. **Outliers are very important (Rob).** Every roll has fat tails; the systems never pull an outlier back toward
+   normal.
+6. **Classes differ** by position volume (slow trends), by where the talent sits (aggressive), and a little overall
+   (modest).
+7. **One generator for every person** (#27): prospects, generated veterans at league start, the set history and
+   staff, each with its own multipliers.
+8. **AI teams draw from the same classes under the same fog** (00 §8).
 
 ## The design
 
 ### 1. The generation order
-For each class, in this order (one data file per step, all tunable):
+For each class (one data file per step, all tunable):
 
-| Step | What is rolled | Today | Change |
-|---|---|---|---|
-| 1 | Class size and position quotas | 12 a team, roster-shape shares | Keep |
-| 2 | Class-strength rolls (group levels, whole-class level) | Yes | Keep, now acting on value slots (§6) |
-| 3 | **Value slots**: one true draft value per prospect, top to bottom | A target-overall curve | Replace with a draft-value curve |
-| 4 | Group per slot (strong groups win more top slots) | Yes | Keep |
-| 5 | **Origin flag** (International) | Part type, part 1.6 % | Rework (§8) |
-| 6 | **Profile**, by the slot's round tier, position and origin | Shuffled, not by tier | New (§3) |
-| 7 | **Draft age**, by profile; juniors | By type | Rework (§5) |
-| 8 | **Arrival and room per rating**, from the profile cells, scaled by body maturity | Area shifts + one potential | New (§4) |
-| 9 | **Calibrate** to the slot: shift his arrival and potentials together so his true draft value equals the slot | Calibrates overall | Keep the idea, on value |
-| 10 | **Growth curve**, per-column peak / peak-end / cliff ages | Development archetype, area ages | New (§7) |
-| 11 | Personality, hidden ratings, tendencies, college, name | Yes | Keep (P8 archetype nudge now reads the profile) |
-| 12 | Guardrails, retry up to 20 times | Yes | Extend (§10) |
+| Step | What is rolled | Section |
+|---|---|---|
+| 1 | **Position volume**: how many prospects per position, from the slow position trends plus this year's roll | §2 |
+| 2 | **Class level** (whole class, modest) and **position-in-class level** (per group, aggressive) | §2 |
+| 3 | Per prospect: **origin and background facts** (age, school level, international, convert, two-sport, new to the game, junior) | §6 |
+| 4 | **Body**: height, arm length, hand size, weight now and settled weight, inside his position's limits | §3 |
+| 5 | **Talent** (his level) and **room** (now vs later) | §4 |
+| 6 | **Every rating**: current on its position's bell curve, shifted by talent and body; potential = current + rating room | §4 |
+| 7 | **Development dials**: growth timing, peak start, peak length, decline rate | §5 |
+| 8 | **Person layer**: personality, mind and hidden traits, preferences: independent bell curves, no link to talent | §7 |
+| 9 | **Measure the class**: overall, potential and draft value per prospect; class and group strength labels | §8 |
+| 10 | Guardrails (watch items; retry only on broken data, never to force a shape) | §10 |
 
 **True draft value** stays fog.json's definition (0.6 × overall + 0.4 × overall potential, plus the position's draft
-shift), now with overall potential derived from the rating potentials (progression.md §2).
+shift), with overall potential derived from the rating potentials (progression.md §2). **There is no value-slot
+curve:** the order of the class comes out of the rolls.
 
-**The value-slot curve** (placeholder): the best slot ~82, the 32nd ~74 (fog.json's round-1 cutoff), the 96th ~67,
-the 224th ~58, the bottom ~46, smooth between, ± noise 1.5. The curve is tuned so the rookie-overall targets in §2
-hold, not the other way round.
+### 2. Class volume and level
+**Position volume: slow random trends (Rob).** Each position group's share of a class follows a slow random drift
+over roughly 5–10 years, always pulled back toward its normal share and capped (placeholder ±25 %). **Nothing reads
+the league's schemes** (no feedback loop). This year's roll sits on top, independently: a big crop of defensive ends
+says nothing about next year. Mean reversion applies to these trends only, never to a player.
 
-### 2. Targets: rookie overall and potential by round
-True values at the draft. Round tiers are the class-tier tiers (class_tiers.cpp) plus undrafted.
-
-| Tier (true value rank, 32 teams) | Arrival overall, most (p10–p90) | Median | Overall potential, median | Notes |
-|---|---|---|---|---|
-| **Blue chips** (any tier) | 74–79 | **~77** | ~86 | ~8 a class (§3) |
-| Round 1, other profiles (1–32) | 62–72 | ~67 | ~84 | Pro-ready at the top (~70), projects ~63 |
-| Rounds 2–3 (33–96) | 56–68 | ~62 | ~78 | |
-| Rounds 4–7 (97–256, incl. comp picks) | 50–62 | ~56 | ~72 | |
-| Undrafted (257–384) | 44–56 | ~50 | ~66 | |
-
-- **Check:** at least ~80 % of drafted non-blue-chips arrive between 50 and 69.
-- Top-32 mean drops from ~73 today to about **69–70** (8 blue chips at 77 + 24 others at ~67). The guardrail
-  64–75 already allows it.
-- **Knock-on to watch:** fewer ready rookies means the league's talent flow leans more on growth. The enhanced soak
-  (#20) must keep the league mean overall flat (today 70.2, target 60–72, slope ±0.1).
-- Ceilings stay: no rookie above 79 overall or 97 potential (generator.json).
-
-### 3. Profiles: frequency by round tier
-Share of each tier's slots (%). Each column sums to 100. A profile's row is its main home; nothing forbids a rare
-appearance elsewhere (the tilts in §9 move these a little per position and origin).
-
-| Profile | Visible group | R1 | R2–3 | R4–7 | UDFA | Usual draft age |
-|---|---|---|---|---|---|---|
-| Blue chip | Traits-based | 25 | 2 | 0 | 0 | 20–22 |
-| Pro-ready | Polished | 20 | 9 | 3 | 1 | 21–23 |
-| Project player | Traits-based | 12 | 7 | 4 | 2 | 20–22 |
-| Balanced developer | Project | 5 | 6 | 4 | 3 | 21–22 |
-| Young for class | Project | 5 | 5 | 4 | 3 | 20–21 only |
-| Workout warrior | Traits-based | 4 | 5 | 4 | 3 | 21–23 |
-| Frame to fill out | Project | 4 | 6 | 6 | 5 | 20–22 |
-| Early peaker | Polished | 4 | 4 | 3 | 2 | 21–23 |
-| Technician | Polished | 3 | 5 | 5 | 4 | 22–23 |
-| Size prospect | Traits-based | 3 | 5 | 4 | 4 | 21–23 |
-| Balanced | Production-based | 3 | 5 | 7 | 6 | 21–23 |
-| Film junkie | Polished | 2 | 4 | 4 | 4 | 22–23 |
-| System product | Production-based | 2 | 5 | 5 | 6 | 22–23 |
-| College veteran | Production-based | 2 | 5 | 5 | 6 | 23–25 |
-| Physical only | Traits-based | 2 | 4 | 4 | 5 | 21–23 |
-| Needs to drop weight | Project | 1 | 3 | 4 | 4 | 21–23 |
-| Small-school gem | Production-based | 1 | 5 | 6 | 6 | 22–24 |
-| Position convert | Project | 1 | 3 | 4 | 4 | 21–23 |
-| Two-sport athlete | Project | 1 | 2 | 3 | 3 | 21–23 |
-| Maxed-out frame | Production-based | 0 | 2 | 5 | 6 | 22–23 |
-| Overachiever | Production-based | 0 | 3 | 5 | 6 | 22–23 |
-| Late bloomer | Project | 0 | 2 | 4 | 7 | 21–23 |
-| One-trick | Traits-based | 0 | 2 | 4 | 6 | 21–23 |
-| New to the game | Project | 0 | 1 | 3 | 4 | 22–26 |
-
-- **Blue chips:** 25 % of round 1 + 2 % of rounds 2–3 ≈ **9 a class** (32 teams), before class-strength swings.
-  "Rare" (progression.md §3) at the level of the whole class (~2 %).
-- **Visible-group shares** across a class come out at about Traits-based 23 %, Production-based 31 %, Polished
-  16 %, Project 30 % (the existing guardrail ≥ 10 % each holds).
-- **Mapping to the four visible groups** (02 F9's headline; replaces 02's "Visible profile → Hidden types" table).
-  The rule: the group says *where scouts think his value comes from*: tools (Traits-based), college output
-  (Production-based), readiness (Polished) or growth still to come (Project).
-  - Traits-based: Blue chip, Project player (replaces 02's Raw athlete), Workout warrior, Size prospect, One-trick,
-    Physical only.
-  - Production-based: Overachiever, Small-school gem, System product, College veteran, Maxed-out frame, Balanced.
-  - Polished: Pro-ready, Technician, Early peaker, Film junkie.
-  - Project: Late bloomer, Position convert, Young for class, Two-sport athlete, New to the game, Frame to fill out,
-    Needs to drop weight, Balanced developer.
-
-### 4. Arrival and room: from cells to ratings
-Each profile cell (progression.md §3 table) becomes numbers per rating in that column, before calibration:
-
-| Arrival | Offset from the position's norm at his value | | Room | Rating potential above arrival |
-|---|---|---|---|---|
-| High | +6 | | Big | +12 to +20 |
-| Mid | 0 | | Some | +5 to +10 |
-| Low | −7 | | Little | 0 to +3 |
-
-- Each rating varies around its cell (sd ~3 on arrival, ~2 on room), so two players with one profile never match.
-- **Hard columns** (size/strength/power, speed/movement) stop at their potentials; **soft columns** (technical,
-  mental) can go +3 past theirs (progression.md §2). Generation sets the potentials only; it never plans the +3.
-- **Special cells:** One-trick picks one key skill High / Little, the rest Low / Little. Two-sport athlete gets 2–3
-  odd highs in unusual skills (today's `spikes`). Position convert's technical cells apply at the **new** position
-  and his proficiency there starts at 55–80 (today's data). New to the game rolls each physical cell
-  (any arrival, Some or Little room). Needs to drop weight: weight falls as speed/movement grows (body weight moves
-  with the size column, progression.md §1).
-- **Calibration** (step 9) shifts arrival and potential of every rating by the same amount, so the room the profile
-  set is kept and the slot's value is hit.
-- **Overall potential** is derived from the rating potentials, weighted like his overall (progression.md §2), and
-  then capped at 97.
-
-### 5. Prospect age, body maturity and juniors
-**Draft-age spread** (at the draft; placeholder, from the profile ranges in §3):
-
-| Age at the draft | 20 | 21 | 22 | 23 | 24 | 25+ |
-|---|---|---|---|---|---|---|
-| Share of the class | 4 % | 26 % | 40 % | 22 % | 6 % | 2 % |
-| Body maturity: physical natural growth multiplier at that age | 1.0 | 0.9 | 0.75 | 0.55 | 0.4 | 0.3 |
-
-- **The same maturity table feeds generation and growth.** Generation scales his **physical room** by the maturity
-  of his draft age (relative to 22), so a 24-year-old "Frame to fill out" gets less strength room than a
-  20-year-old one, and the natural growth he still has can deliver its usual ~80 % of the room. This keeps
-  principle 1: older prospects aren't hidden busts. Weight-room and conditioning volume (progression.md §4) carry
-  the rest, as for anyone.
-- **Age moves runway, not quality.** Per-column peak ages are absolute ages, so an older rookie has fewer years
-  before his peaks and his curve is stretched over a shorter runway (progression.md §4). Equal value at the draft,
-  shorter shelf life. The draft soak measures whether this is felt but not decisive (#21).
-- **Juniors** (03 R14; 09 5g): keep 28 % of a class as juniors, always 20–21 at the draft. **Declare chance**: keep
-  `draft.json`'s rank curve (0.95 at consensus rank ≤ 32 → 0.35 at 250+) and add personality: financial ambition
-  raises it, loyalty and Big mental room (still learning the game) lower it, up to ±0.15 (placeholder). Your
-  staff's "will he declare?" estimate reads the same factors through the fog (09 5g).
-- **A college year** (returning juniors, and every prospect in next year's class): the weekly model doesn't run on
-  prospects; instead each prospect gets **one college year** at the league-year rollover: natural growth only,
-  ~15 % of each column's room (physical × maturity). Rare events: ~5 % lose 1–3 points in a column (a college
-  injury; feeds #33 later), so ratings and measurables can rise or fall (09 5g). **Next year's class is generated
-  at its draft-day truth and back-dated one college year**, so the §2 targets hold at the draft. A junior who
-  returns gets a second college year and may change tier, which moves his new class's true strength
-  (class_tiers.cpp recomputes it).
-
-### 6. Class-strength swings on the new generator
-Keep 02's agreed rules and `generator.json`'s odds; only the target changes from "overall" to "value":
-- A group's level still sets its share of the top slots (`countMult`) and shifts the value of its top-quarter
-  slots (`shift` + `potShift` folded into one value shift: barren −5, weak −2, deep +2, elite +3.5).
-- **Blue chips follow strength**: the blue-chip share of a group's round-1 slots is ×2 for elite, ×1.4 deep, ×0.6
-  weak, **×0 barren**. A barren group gets **at most one round-1-value prospect** (02's "no first-round QB").
-- The whole-class roll (weak / normal / strong, ±1.2 value) stays smaller than the group rolls.
-- No group is ever empty; ceilings hold.
-- **Target spread across classes** (for #21): top-32 mean varies by about ±1.5 class to class (today's range is
-  71.9–74.8 with a mean ~73; the swing should stay at least that wide after the rework), and in any 20 drafts each
-  group sees at least one weak-or-barren and one deep-or-elite year.
-
-### 7. Growth curves
-Rolled at generation, independent of profile except for these tilts (progression.md §4: "some pairings are more
-likely").
-
-| Curve | Base share | Raised by (×) | Lowered by (×) |
-|---|---|---|---|
-| Year-one leap | 15 % | Pro-ready, Early peaker, College veteran (1.5) | Late bloomer, Young for class (0.5) |
-| Steady climb | 25 % | — | — |
-| Second-year leap | 18 % | Position convert, Two-sport, New to the game (1.5) | — |
-| Late bloomer | 8 % | Late bloomer profile (3), Young for class (1.5) | Pro-ready, Early peaker, College veteran (0.5) |
-| Fast finisher | 10 % | Early peaker (2), Pro-ready, College veteran (1.5); RB (1.3) | Late bloomer profile (0.3) |
-| Slow burn | 10 % | Late bloomer profile (2), Young for class (1.5); QB (1.5) | Pro-ready, College veteran (0.5) |
-| Stall and break | 4 % | New to the game, Position convert (2), Late bloomer profile (1.5) | — |
-| Lifelong learner | 10 % | Film junkie, Technician, Overachiever (2) | Physical only (0.3) |
-
-- Every curve delivers the same total natural growth (progression.md §4). The draft soak checks it.
-- **Per-column peak, peak-end and cliff ages** come from the position defaults (data) ± per-player variation, then
-  profile shifts: College veteran and Early peaker −1 year (earlier peaks, progression.md §3), Young for class +1
-  (peak ages a year later), others 0. These replace today's development archetypes and `ageShift`.
-
-### 8. The International origin flag
-- Rolled for every prospect before the profile (step 5): **3.5 % of a class** in 2027, **+0.5 points a decade**
-  from 2020 (02 N3), capped at 6 % (placeholder; inside 02 N2's 3–5 % for now and the 2–7 % guardrail).
-- A flagged prospect's profile odds tilt: New to the game ×4, Two-sport athlete ×1.5, Size prospect ×1.5, Project
-  player ×1.5 (New to the game is common but not required, progression.md §3).
-- Keeps today's effects: hometown abroad, "International pathway" instead of a college 60 % of the time,
-  lower starting % scouted (fog start −10), costlier and slower to scout (03 R8). Adds: his home-country preference
-  (05 S1) is rolled higher on average.
-
-### 9. Position tilts
-Small multipliers on §3's weights per position group (placeholder; 1 = no change):
-
-| Group | More likely | Less likely |
+**Two level rolls:**
+| Roll | Moves | Placeholder spread |
 |---|---|---|
-| QB | Pro-ready, Project player, Film junkie (1.5) | Physical only, One-trick, Size prospect (0.3) |
-| RB | Early peaker, Pro-ready (1.5), Workout warrior (1.3) | Late bloomer, Film junkie (0.5) |
-| WR / CB | Workout warrior, One-trick (speed) (1.5) | Size prospect, Needs to drop weight (0.4) |
-| TE | Position convert, Two-sport athlete (1.5) | — |
-| OL / DL | Frame to fill out, Size prospect, Needs to drop weight (1.5) | One-trick (0.5) |
-| Edge / LB / S | Physical only, Project player (1.3) | Maxed-out frame (0.6) |
-| K / P / LS | Overachiever, College veteran (2) | Blue chip (0), Frame to fill out (0.3) |
+| **Class level** | Every prospect's talent a little | ±1–2 (today's whole-class ±1.2): **the yearly swing in total talent stays modest** |
+| **Position-in-class level** | That group's prospects' talent | ±3–5 with tails: **where the talent sits swings more aggressively** (one year loaded at corner and thin at QB, the next the reverse) |
 
-### 9b. Position shape: elite share, spread and class share (added 2026-11-19 after the position review)
+No group is ever empty. **To be checked in testing (Rob).**
+
+### 3. The body first
+Each position has bell curves for **height, arm length, hand size, weight now and settled weight** (where his body
+will end up), weight rolled given height, arm length given height, all with **hard per-position limits** (placeholders):
+
+| Position | Height | Weight | Weight limits |
+|---|---|---|---|
+| Cornerback | 5'11.5" ± 1.5" | 192 lb + 6 lb per inch over 5'11.5", ± 7 | 175–215 |
+| Nose tackle | 6'2.5" ± 1.5" | 320 ± 12 | 295–360 |
+| Quarterback | 6'3" ± 1.5" | 222 ± 9 | 200–250 |
+| (every position) | in data | in data | in data |
+
+So a 240 lb nose tackle or a 300 lb quarterback can't happen. **The body moves the centre of each physical rating's
+bell curve** (cornerback placeholders: +10 lb over the position mean → speed −1.5, acceleration −1, agility and
+change of direction −1.5, strength +3, hit power +2; +1 inch height → jumping reach +1.5, change of direction −1,
+press +1; +1 inch arms → press +1.5, ball skills +0.5). Each rating's own roll still sits on top, so a heavy corner
+is usually a bit slower but can still roll 94 speed.
+
+- **Settled weight** replaces "frame to fill out" and "needs to drop weight": the gap between weight now and settled
+  weight moves over his first years (body weight moves with the size column, progression.md §1), and the ratings
+  tied to weight move with it.
+- **Body links only (Rob):** the only links between ratings are through the body (weight and height against speed
+  and agility, and so on). Everything else is rolled independently: no area tilts.
+- **Body mismatch (kept for testing, Rob):** a body that fits another position better is generated at that
+  position and flagged as a possible convert.
+
+### 4. Talent, room and every rating
+Rolls stacked in layers, so a player's highs and lows don't average everyone to the same overall:
+
+| Layer | Rolled once per | Moves | Placeholder spread |
+|---|---|---|---|
+| Class level | Class | Every prospect | ±1–2 (§2) |
+| Position-in-class level | Group, each year | That group | ±3–5 (§2) |
+| **Talent** | Prospect | All his ratings together: **his level, not his shape** | ±7, with tails |
+| **Room** | Prospect | All his potentials together: good now vs good later | Skewed: 10 % at ≤ 4, median 11, 10 % at ≥ 21; about +2 per year under 22; tails |
+| **Each rating** | Rating | That rating, on its **position's bell curve** (centre moved by talent and body) | **±8**, with standout tails: what makes him lopsided |
+| **Each rating's room** | Rating | That rating's potential = current + his room × column factor ± noise; **never below current** | Column factor placeholders: speed/movement 0.25, size/strength 0.6, technical 1.2, mental 1.3 |
+
+- **No area tilts (Rob).** Most prospects have a couple of ratings 15+ above their level and a couple 15+ below.
+- **Position shape** is each position's bell curves (centres, spreads, body limits) plus its elite share and spread
+  (§11): the tuning knobs, odds never caps.
+- **Tuning is "tune the bell curves":** too few stars → widen talent; not enough positional swing → widen
+  position-in-class; not enough projects → widen room.
+- **Older prospects get less physical room**, scaled by the body-maturity table at his draft age (§6), so a
+  24-year-old isn't secretly growing like a 20-year-old (principle 1).
+- **Hard columns** (size/strength/power, speed/movement) stop at their potentials; **soft columns** (technical,
+  mental) can go +3 past (progression.md §2). Generation sets potentials only.
+- **Caps:** single ratings can reach **99**. Overall potential for generated players is capped at about **92**
+  (progression.md §2); when the talent tail rolls past it, the cap holds and only the soft overshoot can carry him
+  higher later. **Kickers and punters have no cap of their own (Rob):** they're rarer at the top because far fewer
+  arrive each year.
+
+**Example (Rob approved the shape 2026-11-19; numbers illustrative).** Deep corner year (+3), class +0.5:
+
+| | Corner A | Corner B | Corner C |
+|---|---|---|---|
+| Body | 6'0", 198 lb, 32¼" arms | 6'2", 207 lb, 33½" arms | 5'9", 179 lb, 30¾" arms |
+| Talent / room | +9 / 11 | +1 / 19 (tail) | −8 / 6 |
+| Speed · acceleration · agility · change of direction | 91 · 90 · 89 · 87 | 86 · 83 · 76 · **68** | **96** · 93 · 92 · 90 |
+| Jumping · strength · hit power | 84 · 61 · 58 | 90 · 66 · 70 | 74 · 48 · 41 |
+| Man · zone · press · ball skills · tackling | 76 · 70 · **58** · 79 · 66 | 55 · 63 · 71 · 60 · 69 | 52 · 49 · 38 · 55 · 42 |
+| Play recognition · anticipation | 64 · 71 | 52 · 50 | 50 · 47 |
+| Overall → potential | ~76 → ~87 | ~65 → ~84 | ~55 → ~61 |
+| What the scout says | "Ready now, elite feet and hands, press needs work" | "Long and physical, a press-man project, stiff hips" | "Pure speed, small, a liability in run support" |
+
+### 5. Development: dials, not named curves
+Every player gets **his own curve**, built from the position's base (progression.md's base ages: running backs peak
+early and fade fast, quarterbacks peak late and last) bent by four dials:
+
+| Dial | What it sets | Placeholder spread |
+|---|---|---|
+| **Growth timing** | Front-loaded (years 1–2), even, or back-loaded (years 3–5) | 0 (front) to 2 (back), centred on 1, mostly 0.2–1.8; leans later with more room and a younger age |
+| **Peak start** | When he reaches his best | Position base ± about 1 year |
+| **Peak length** | How long he stays there | Position base ± about 1.5 years |
+| **Decline rate** | How fast he falls after | Position base × 0.7 to 1.4 |
+
+- **Each rating column follows the curve its own way:** speed and movement peak and decline first, size and strength
+  hold a bit longer, technique and mental keep growing longest and decline last.
+- **The weekly step reads the curve:** natural growth toward each rating's potential follows his timing; practice,
+  snaps and coaching add the rest (progression.md).
+- **Outlier tails on every dial (Rob: outliers are very important).** Two levels: a **wide tail** (placeholder 6 %,
+  2.5 × the spread) and an **extreme tail** (0.5 %, 4 ×), rolled per dial, so a player can be extreme on one dial
+  and normal on the rest. The dials are independent, so every pairing happens: early peak with a late end (a long
+  prime), early and short (a burst), late and long, late and short.
+- **Body limits stay hard:** no peak before 21; physical ratings still decline with age (a long prime holds
+  technique and mind longer, not speed); the overall cap holds. Outliers stretch timing, not quality.
+
+**Outcome targets (emerge, never assigned; testing watch items):**
+| Outcome | Measured as | Share of each class |
+|---|---|---|
+| Good now | Arrives within 6 of his overall potential | ~20 % |
+| Good later | Room 15+ | ~25 % |
+| Flat | Room 3 or less | ~5 % |
+| Late bloomer | Most growth after year 3 | ~10 % |
+| Early peak and fade | Peak ends 2+ years before his position's base | ~10 % |
+| Long shelf life | Peak ends 2+ years after his position's base | ~10 % |
+| Steady | The rest | — |
+
+They overlap. Each target holds across the class **and within each round band**: the check that talent and
+development stay unlinked.
+
+**Outlier watch (per 10 seasons, placeholders; flag if none appear):** elite into his mid-30s at a non-QB position
+2–4 · elite by 22: 3–5 · bloomer from nowhere (undrafted or late pick → top-10 at his position) 3–6 · early cliff (a
+starter finished by 27) 3–5 · a 95+ rating on a player under 75 overall: ~1–2 per class. Records and news pick
+outliers up (#6, #13): "oldest player on the all-league team", "biggest jump from his rookie season".
+
+### 6. Background facts, age and juniors
+**Facts, not profiles:** draft age, school level (powerhouse to small school), international, position convert,
+two-sport athlete, new to the game, junior, college injury. Each nudges a roll: a convert starts with low proficiency
+at the new position (55–80, #26) and more technique room; new to the game: lower technique, more room, later timing;
+young for his class: more room and later peaks.
+
+**Draft-age spread** (placeholder): 20: 4 % · 21: 26 % · 22: 40 % · 23: 22 % · 24: 6 % · 25+: 2 %. The body-maturity
+table (physical natural-growth multiplier 1.0 / 0.9 / 0.75 / 0.55 / 0.4 / 0.3 by those ages) feeds generation and
+growth alike. **Age moves runway, not quality:** peak ages are absolute, so an older rookie has fewer years before
+his peaks.
+
+**Juniors** (03 R14; 09 5g): 28 % of a class, 20–21 at the draft. Declare chance: `draft.json`'s rank curve (0.95 at
+consensus rank ≤ 32 → 0.35 at 250+) ± personality (financial ambition raises it, loyalty and lots of mental room
+lower it, up to ±0.15). Your staff's "will he declare?" estimate reads the same factors through the fog.
+
+**A college year** (returning juniors and every prospect in next year's class): at the league-year rollover each
+prospect gets one college year of natural growth. **Not a fixed share (Rob):** each prospect's gain is rolled each
+year, following his growth timing (placeholder: 0–35 % of each column's room, centred about 15 %, with tails), so
+next year's prospect can't be predicted from this year's. Rare events: ~5 % lose 1–3 points in a column (a college
+injury, #33). **Next year's class is generated at its draft-day truth and back-dated one college year.** A returning
+junior gets a second college year and may change his value, which moves his new class's measured strength.
+
+**International** (origin fact): **3.5 % of a class in 2027, +0.5 points a decade from 2020, capped at 6 %**. Keeps
+today's effects (hometown abroad, "International pathway" 60 % of the time, fog start −10, costlier to scout, 03 R8);
+leans toward new to the game and two-sport; home-country preference (05 S1) rolled higher on average.
+
+### 7. The person layer
+**Personality, mind traits, hidden traits and preferences** are rolled as **independent bell curves on 1–20, with
+tails, no link to talent or development** (#27 one person model). **The same generator makes every person** (Rob):
+prospects, generated veterans at league start, the set history, staff and later agents, executives, owners and
+media, each with its own multipliers (staff skills on 1–20, #13).
+
+### 8. Measuring the class
+Once every prospect exists, the class is measured: each prospect's true draft value, the class's level, and each
+position group's level, labelled **barren / weak / normal / deep / elite** from where the group landed against
+reference classes (class_tiers.cpp already measures per round tier; this adds per group). Nothing is set in advance.
+Pundits, the news and your scouts report the labels through the fog. AI boards and trade values react to scarcity
+as today. **Round targets become testing watch items:** round-1 arrival 60–79 with a median about 69 and overall
+potential median about 84; rounds 2–3 about 62, 4–7 about 56, undrafted about 50 (medians).
+
+### 9. How scouts see him: "what the scout says"
+**No headline type.** The visible profile groups (Traits-based · Production-based · Polished · Project, 02 F9) go
+with the named profiles. Scouts describe **what they can read from the rolls, through their bands**, in words:
+
+| What | Example lines |
+|---|---|
+| Room now vs later | "Ready to play now" · "Two or three years away" · "Close to a finished product" |
+| Growth timing | "Could click quickly" · "Will need patience" |
+| Body | "Body still filling out" · "Needs to drop weight to keep his speed" · "Maxed out physically" |
+| Standouts and holes | "Elite feet and hands" · "Stiff hips" · "A liability in run support" |
+| Style | "Long and physical" · "Pure speed" · "Sees the game early" |
+
+**Peak length and decline stay hidden** apart from what his age suggests: you find out by owning him.
+**Many "what the scout says" lines will be needed at implementation and polish (Rob):** a large line library per
+rating, combination and confidence level, worded per #24.
+
+- **One belief:** the scout's estimates per rating and room produce his lines and his potential band, so they never
+  contradict each other. A wrong line always has a reason (he misjudged a rating), never a roll on the line itself.
+- **Projection difficulty (Rob 2026-11-19):** harder to project: big room, late growth timing, small school,
+  international, convert, new to the game, young for class, a serious college injury (#33 §9); easier: little room,
+  older, powerhouse program, long starting record. Harder → wider, slower-narrowing potential bands with a higher
+  floor while young (#25 §2: about 30 wide for the hardest 21-year-old, about 18 for the easiest), lines wrong a
+  little more often (up to ×1.5). Shown only as band width and the meter.
+  **Readability roll (Rob 2026-11-19):** the factors move the odds, they don't decide it. Each prospect also rolls
+  his own readability (a bell curve with tails; placeholder: about 60 % of his difficulty from the factors, 40 % from
+  the roll), so some 23-year-old four-year starters are genuinely hard to read and some raw 20-year-olds read
+  cleanly (about 1 in 10 "easy" prospects ends up harder than the average "hard" one, and the reverse). A hard read
+  usually carries a visible reason, rolled from what fits him, which scouts can mention: inconsistent tape, limited
+  film, played out of position or in an unusual scheme, played through an injury, a coaching change. It only moves
+  band width and narrowing speed, never his quality; AI teams face it through their own scouts.
+- **Potential bands never give the truth away:** an error floor and a random offset (#25 §3b).
+- **Scout leanings (02 P6, Rob):** each scout has 0–2 hidden leanings (for example speed, size, small schools,
+  college production, technique). On a prospect a leaning touches, **his band shifts up or down slightly against the
+  actual value** (placeholder ±2 overall, ±3 potential). Never shown; learned from his track record on the
+  Hindsight screen.
+- **No built-in misreads:** the old System-product overrating is gone (Rob: no built-in busts).
+- **Hindsight:** after his **fourth pro season**, every team sees what his rolls really were, as words ("late
+  bloomer, long prime", "arrived ready, short shelf life") on the Draft profile tab, beside your frozen draft-year
+  report. Each scout's lines are scored on the Hindsight screen (09 5g).
+
+### 10. Guardrails
+Watch items, not shapes: no group empty; international share 2–7 %; no broken bodies (outside position limits);
+overall potential ≤ the cap; every rating 0–99. Retries only fix broken data, never push a class toward a target.
+
+### 11. Position shape (from the position review, 2026-11-19)
 Measured on the current build (3 seeds × 20 seasons) against the video game's ratings and real peak lengths:
-docs/research/position-tiers.md. Today every position gets the same talent curve, so positions with long primes
-pile up stars (TE, OL, kickers) and short-prime positions run thin (RB, CB). **These are odds, never rules (Rob,
-2026-11-19):** a position can still have a great class or none, and nothing pushes a position back toward its
-target. Real top-100 lists are context only; they reflect positional value and fame, not quality within a position.
+docs/research/position-tiers.md. **These are odds, never rules (Rob):** a position can still have a great class or
+none, and nothing pushes it back toward its target. Real top-100 lists are context only.
 
-Three new per-position settings (all placeholders, tuned by #20 and #21):
-- **Elite share:** a multiplier on how many of a class's elite-potential slots (85+ potential) go to the group.
-- **Spread:** a multiplier on how far ceilings vary within the group (more elite and more poor ceilings).
-- **Class share:** prospects per position in a class (today the roster shape).
+Per position: **elite share** (a multiplier on how often its talent rolls land high), **spread** (how far talent
+varies within the group) and **class share** (normal volume, before trends). Placeholders, tuned by #20 and #21:
 
 | Group | Target shape (share of 85+ players ÷ roster share) | Elite share | Spread | Class share | Other |
 |---|---|---|---|---|---|
-| QB | A few stars and a long tail of bad starters (Rob): ×1.2–1.5; 32nd-best QB about 70 | ×1.2 | **×1.5** (widest) | 3 | Best ones can reach 85+ by year 3–4 (Pro-ready tilt; progression's processing growth) |
-| RB | High-end quality and a deep pool (Rob): ×1.2–1.5; 32nd-best about 78–80 | ×1.4 | ×1.0 | **3 → 4** | More often ready on arrival (§9 tilts); short prime (progression.md) |
+| QB | A few stars and a long tail of bad starters (Rob): ×1.2–1.5; 32nd-best about 70 | ×1.2 | **×1.5** | 3 | Best can reach 85+ by year 3–4 |
+| RB | High-end quality and a deep pool (Rob): ×1.2–1.5; 32nd-best about 78–80 | ×1.4 | ×1.0 | **3 → 4** | Short prime (position base ages) |
 | WR | ×1.2–1.3 | ×1.15 | ×1.0 | 6 | — |
-| TE | About ×0.7 | **×0.6** | ×1.0 | 3 | Rookies start low through lower arrival, not +4 room (drop `rookieGapBonus`) |
+| TE | About ×0.7 | **×0.6** | ×1.0 | 3 | Drop `rookieGapBonus` |
 | OL | About ×1.0, steady over 20 seasons | ×0.85 | ×1.0 | 9 | Find the long-save creep first (#20) |
-| DL / Edge / LB / S / FB | As now (about ×0.9–1.0 / ×1.0 / ×0.7 / ×0.8–0.9 / few) | ×1.0 | ×1.0 | as now | Edge's premium is pay (#9), not more stars |
-| CB | About ×1.0 | ×1.3 | ×1.0 | 6 | Higher arrival tilt (good corners play early) |
-| K / P / LS | A tight band, median about 75, 2–4 at 85+ league-wide, 90+ almost never | ×0.3 | **×0.5** | 1.5 | Potential ceiling about 90 instead of 97 |
-
-### 10. Guardrails (extend `classGuardrails`)
-Keep today's; add: blue chips 4–16 a class; share of drafted non-blue-chips arriving 50–69 ≥ 0.75; every group
-has ≥ 1 prospect in the round-2–3 tier; international share 2–7 %; no profile above 12 % of a class.
-
-### 11. How scouts see profiles and curves
-**The headline** stays the visible group (02 F9). **Under it, scout notes**, one per column cell he has picked up,
-plus at most one curve hint. Notes are words, never numbers (09 6g).
-
-| What | Example notes | Judged by | Chance a note appears | Wrong-note chance |
-|---|---|---|---|---|
-| Size/strength room | Big: "frame to add strength" · Little: "maxed out physically" | athleticism + potential (average) | % scouted / 100 × (0.5 + skill / 40) (fog.json's note rule) | ~8 % |
-| Speed/movement room | Big: "will get quicker as he slims" · Little: "won't get faster" | athleticism + potential | same | ~8 % |
-| Technical room | Big: "raw technique, lots to coach" · Little: "technique close to finished" | technique + potential | same | ~8 % |
-| Mental room | Big: "still learning to read the game" · High arrival: "sees the game early" | mental + potential | same | ~8 % |
-| Curve hint | "ready to help right away" (Year-one leap, Fast finisher) · "needs a year" (Second-year leap) · "long-term project, be patient" (Late bloomer, Slow burn) · "could click suddenly" (Stall and break) · "keeps getting better" (Lifelong learner) · none for Steady climb | potential only | half the note chance | ~12 % |
-
-- **Projection difficulty (Rob 2026-11-19).** Some prospects are simply harder to project. Not a separate roll: it
-  comes from what he is.
-  | Harder to project | Easier |
-  |---|---|
-  | Big room in a column (the more room, the more doubt) | Little room |
-  | Project player, New to the game, Position convert, Two-sport athlete, Young for class | College veteran, Pro-ready, Maxed-out frame |
-  | Small school, international pathway | Powerhouse program, a long starting record |
-  | A serious college injury (#33 §9) | — |
-
-  Effect (placeholders): his potential band starts wider and **narrows more slowly per look**, with a higher floor
-  while young (#25 §2: about 30 wide for the hardest 21-year-old, about 18 for the easiest, around today's 24); scouts'
-  notes on him are wrong a little more often (wrong-note chance up to ×1.5). **Shown only as the band width and the
-  meter**, never as a rating: a raw athlete reads "68–92 ▮▯▯▯" beside a polished senior's "74–82 ▮▮▮▯" after the same
-  scouting. It creates no busts by itself; it makes judging him harder, so more busts and steals come from these
-  players (progression.md principle 8). AI teams face the same difficulty through their own scouts; an upside-loving
-  GM gambles on wide bands (#9).
-- **Potential bands never give the truth away:** an error floor and a random offset (#25 §3b), so the midpoint is not
-  a tell even for a fully scouted prospect and a great scout.
-- **Notes, potential band and group label come from one belief.** The scout's estimated arrival and room per
-  column produce his notes, his potential band and the group he labels, so they never contradict each other. A
-  mislabel always has a reason (he misjudged a column), never a dice roll on the label itself.
-- **System product:** 2–3 of his technical ratings are flagged at generation; scouts' estimates of those read
-  +4 high until he is on a pro roster, and the public board keeps today's +5 public bias (progression.md §3: "scouts
-  tend to overrate a few technical ratings").
-- **Scout biases** (02 P6) still act only on overall grades; "production" bias now reads Production-based scouts'
-  labels (unchanged code path).
-- **Hindsight** (00 §6: exact only in hindsight): the exact profile and curve appear on the player's **Draft profile**
-  tab at the end of his **fourth pro season** (the rookie deal's end), for every team (it's history). Each scout's
-  group labels and room notes are scored on the Hindsight screen (09 5g).
+| DL / Edge / LB / S / FB | As now (×0.9–1.0 / ×1.0 / ×0.7 / ×0.8–0.9 / few) | ×1.0 | ×1.0 | as now | Edge's premium is pay (#9) |
+| CB | About ×1.0 | ×1.3 | ×1.0 | 6 | — |
+| K / P / LS | Rarer at the top through **low volume** (Rob); median about 75, 2–4 at 85+ league-wide | ×1.0 | ×1.0 | 1.5 | **No cap of their own** |
 
 ## What you see
-- **College board** (09 5g): add an optional **Profile** column (the director's visible-group word) and a filter by
-  group. No confidence meter on the group, as with the verdict (02 F1: its vagueness does the job; scout notes show
-  the doubt).
-- **Board header strip** (This year's / Next year's draft): the pundits' class read by position ("deep receiver
-  class · weak QB year", from `pundit_view`) beside your director's read per round tier (`class_tier_view`). Both
-  can be wrong; hindsight shows the truth after the draft.
-- **Player page, Profile tab** (09 6a): visible group + notes, each with the scout's name; Reports tab shows which
-  scout wrote which note and his track record.
-- **Undeclared juniors**: as 09 5g; the to-do at the deadline lists who returned, with a note if a returning junior
-  was on your shortlist.
-- **News**: "Deep class at receiver, pundits say" at the combine; "X returns to school" at the deadline.
-- **Draft profile tab** (pros): after year four, "In hindsight: Frame to fill out · Second-year leap", beside your
-  frozen draft-year report.
+- **College board** (09 5g): ratings and bands as today, plus the scout's lines; no profile column.
+- **Board header strip:** the pundits' class read by position ("deep receiver class · weak QB year") beside your
+  director's read per round tier. Both can be wrong; hindsight shows the truth.
+- **Player page:** the scout's lines, each with the scout's name; the Reports tab shows his track record.
+- **News:** "Deep class at receiver, pundits say" at the combine; "X returns to school" at the deadline; outlier
+  stories later in careers.
+- **Draft profile tab** (pros): after year four, the hindsight words beside your frozen draft-year report.
 
 ## AI teams
-- Same classes, same fog, same notes (00 §8). AI boards already use their own estimates; potential estimates
-  include the room notes because both come from one belief.
-- AI drafting keeps value + need + scarcity + GM philosophy (draft.json). **Curve hints and draft age** feed AI
-  value through #9 (a win-now GM discounts "long-term project" and older-runway prospects less than a rebuilding
-  one discounts them; detail belongs to #9, Group 6).
-- Scarcity: unchanged (a barren-year QB is worth more), now with blue chips following group strength.
+Same classes, same fog, same lines (00 §8). AI drafting keeps value + need + scarcity + GM philosophy (draft.json).
+Growth-timing reads and draft age feed AI value through #9 (a win-now GM discounts "years away"; detail in #9).
 
 ## Interactions
-- **#1 progression:** reads the profile, curve, rating potentials, per-column ages and maturity table this
-  generates. Its weekly step does the rest.
-- **#21 draft soak:** proves the targets in §2, §5, §6 and the "no built-in busts" rule.
-- **#25 exactness:** profile and curve become known only in hindsight; rating potentials never.
-- **#9 AI valuation:** prices profile notes, curve hints and age.
-- **#33 injuries:** college injuries for returning juniors (rare); pro injuries are a bust cause.
-- **#24 wording:** note texts and visible-group words follow the one wording standard.
-- **Supplemental draft (03 R6):** entrants come from the main class, so they keep their profile and curve.
-- **UDFA scramble:** the undrafted tier is §3's UDFA column.
-- **Set history (progression.md open point 5):** generated veterans and the 1946–2026 history need a profile and
-  curve too; give veterans a profile by the same tier table using their generated overall, and a curve whose
-  remaining share is spent (they keep the profile for life, progression.md §3).
-- **Shareable classes (03 #21, later):** the class file format should store profile, curve and potentials.
+- **progression.md:** the 24 profiles and 8 curves are replaced by talent, room, per-rating rolls and the four dials
+  (position base ages stay). Folded in on approval.
+- **#27 / #13:** staff "development profiles" (former player, career assistant…) become background facts that nudge
+  the same dials, not named types.
+- **#21 draft soak:** proves the watch items in §5, §8 and §11 and the "no built-in busts" rule.
+- **#25 exactness:** dials known only in hindsight, as words; rating potentials never.
+- **#9 AI valuation:** prices scout lines, timing reads and age.
+- **#33 injuries:** college injuries; pro injuries.
+- **#24 wording:** the scout line library.
+- **Supplemental draft (03 R6), UDFA scramble:** from the same class.
+- **Set history and league start:** generated with the same generator, then aged forward.
+- **Shareable classes (03 #21, later):** the class file stores body, ratings, potentials and dials.
 
-## Soak checks
-All in #21 (draft soak): rookie overall and potential by tier and profile; share of drafted non-blue-chips at
-50–69; blue chips per class; profile mix by tier; draft-age spread and its effect; juniors returned per year;
-class-strength spread; international share; curve totals equal; share reaching potential by profile and by
-draft age.
+## Soak checks (#21)
+Rookie overall and potential by round band; outcome shares (§5) overall and per round band; outlier watch; class and
+group level spread (modest overall, aggressive by group); position volume trends (drift, reversion, no lock-in);
+body limits; draft-age spread; juniors returned; international share; share reaching potential by draft age; scout
+leaning effects.
 
 ## Build notes
-- **Data:** replace `prospect-types.json` with `prospect-profiles.json` (24 profiles: group, cells, tier weights,
-  age range, curve tilts, position tilts, special rules); add `growth-curves.json` (8 curves + base shares); move
-  the maturity table to development data (shared with progression); `generator.json draftClass`: a value-slot curve
-  replaces `topOverall` / `bottomOverall` / `curve`; `classStrength` gains the blue-chip multipliers; international
-  base and decade growth; guardrails as §10; per-group `eliteShare`, `spread`, `potentialCap` and `groupShares` as
-  §9b (positions.json `rookieGapBonus` for TE goes). `draft.json`: declare-chance personality terms, college-year share.
-- **Code:** `generator.cpp draft_class` follows §1's order; `make` builds per-rating arrival and potentials from
-  cells; drop development archetypes and `ageShift`. `draft.cpp generate_classes` back-dates next year's class one
-  college year; the league-year rollover gives prospects a college year instead of `develop_one_year` at 0.7 snaps.
-  `fog.cpp`: a profile guess and notes from the scout's per-column belief; System-product flags.
-  `class_tiers.cpp`: unchanged (it reads true draft value).
-- **Player record:** profile, visible group, curve, international flag, rating potentials, per-column ages (shared
-  with progression's build).
+- **Data:** `prospect-types.json` goes; new: per-position bell curves (rating centres and spreads, body curves and
+  limits, body-to-rating effects), talent / room / rating spreads with tail settings, column room factors, dial
+  spreads and tails, position trend settings, class and group level spreads, college-year spread, the body-maturity
+  table (shared with progression), scout leanings. `generator.json draftClass`: the target-overall curve and
+  `maxPotential` 97 go; cap 92.
+- **Code:** `generator.cpp draft_class` follows §1's order; drop development archetypes, `ageShift` and value
+  calibration. `draft.cpp generate_classes` back-dates next year's class one college year. `fog.cpp`: scout lines
+  from the scout's per-rating belief; leanings shift bands. `class_tiers.cpp`: add per-group measurement.
+- **Player record:** body (height, arms, hands, weight now, settled weight), rating potentials, room, dials, facts.
 
 ## Questions for Rob
-1. **24 → 4 mapping:** use the mapping in §3 (Project player under Traits-based, Maxed-out frame and Balanced under
-   Production-based, Frame / Needs to drop weight / Balanced developer / New to the game under Project)?
-   _Recommend yes._
-2. **Blue chips:** about 9 a class (a quarter of round 1), swinging with group strength? _Recommend yes._
-3. **Rookie targets:** round-1 non-blue-chips ~67 (62–72), rounds 2–3 ~62, rounds 4–7 ~56, undrafted ~50; top-32
-   mean falls from ~73 to ~69–70? _Recommend yes, tuned by #21 and watched by #20's league mean overall._
-4. **Age and room:** scale physical room by the age maturity table at generation, so older prospects aren't hidden
-   busts? _Recommend yes._
-5. **College year:** prospects get one college year of natural growth (~15 % of room) at each rollover instead of
-   today's yearly development at 0.7 snaps; next year's class is generated at draft-day truth and back-dated?
-   _Recommend yes._
-6. **Hindsight timing:** exact profile and curve shown after the fourth pro season, to every team? _Recommend yes._
-7. **Profile column:** shown as a word with no confidence meter, like the verdict? _Recommend yes._
-8. **International share:** 3.5 % in 2027, +0.5 points a decade, capped at 6 %? _Recommend yes._
-9. **02's type table:** mark 02's "Prospect types" table superseded by this mapping (Raw athlete → Project player;
-   International → origin flag)? _Recommend yes (stale-text tidy)._
-10b. **Projection difficulty (§11, Rob 2026-11-19):** harder-to-project prospects (big room, raw profiles, small
-    school, international, college injuries) get wider, slower-narrowing potential bands, shown only as width and
-    meter? _Approved in chat; confirm the placeholders at build._
-10a. **Overall cap (Rob 2026-11-19, progression.md §2):** generated overall potential capped at about 92 (today's
-    `maxPotential` 97 goes); kickers' lower ceiling in §9b scales down with it (about 88)? _Recommend yes._
-10. **Position shape (§9b, added 2026-11-19):** add per-position elite share, spread and class share as in §9b's
-    table, as odds tuned by #20 and #21, never caps? _Recommend yes; the targets came from your calls on QB, RB and
-    kickers in the position review._
+**Answered 2026-11-19:** bottom-up stacked rolls, no named types or curves, no areas (Rob's flow) · position volume
+from slow random self-correcting trends, nothing reads league schemes · class level modest, position-in-class
+aggressive, checked in testing · body first with position limits, body-only links · outliers are very important:
+fat tails everywhere · round targets as watch items · older prospects get less physical room · college year rolled
+per prospect, not a fixed 15 % · hindsight after year four, as words · international 3.5 % +0.5 a decade, cap 6 % ·
+overall cap ~92, no separate kicker cap · projection difficulty from the rolls and facts · position shape as odds ·
+scout leanings shift bands slightly · person layer rolled independently · one generator for every person · body
+mismatch → convert, kept for testing · 02's prospect types and visible profile groups superseded · a readability
+roll on top of the projection-difficulty factors · **approved 2026-11-19**.
+**Open:** none. Every number is a placeholder for testing and tuning.
