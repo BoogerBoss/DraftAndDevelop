@@ -9,7 +9,7 @@
 // target. Ratings the role doesn't weigh stay at 75. The sim keeps fewer ratings than management
 // (several management ratings feed one sim field), so the map is listed per slot in the report.
 //
-// Writes docs/reports/position-impact.md, docs/reports/json/position-impact.json and the DRAFT
+// Writes docs/reports/position-impact.md, docs/reports/position-impact.json and the DRAFT
 // data/players/position-values.json (value per slot, QB = 1; management doesn't read it until #34
 // is approved).
 #include <algorithm>
@@ -307,7 +307,7 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
     std::strftime(date, sizeof date, "%Y-%m-%d", std::localtime(&now));
 
     // ---- JSON table -------------------------------------------------------------------------
-    if (FILE* f = std::fopen("docs/reports/json/position-impact.json", "w")) {
+    if (FILE* f = std::fopen("docs/reports/position-impact.json", "w")) {
         std::fprintf(f, "{\n  \"status\": \"DRAFT - proposal #34 not approved\",\n  \"date\": \"%s\",\n  \"sim_version\": \"%s\",\n  \"games_per_cell\": %d,\n",
                      date, version(), games);
         std::fprintf(f, "  \"mode\": \"%s\",\n  \"baseline\": \"both teams even (every role 75)\",\n  \"slots\": [\n", fast ? "fast" : "full");
@@ -402,6 +402,6 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         std::fprintf(f, "\n%s", kept.empty() ? "<!-- findings -->\n## Findings\n\n(to be written)\n" : kept.c_str());
         std::fclose(f);
     }
-    std::printf("wrote docs/reports/position-impact.md, docs/reports/json/position-impact.json, data/players/position-values.json (%.0f s)\n", secs);
+    std::printf("wrote docs/reports/position-impact.md, docs/reports/position-impact.json, data/players/position-values.json (%.0f s)\n", secs);
     return 0;
 }

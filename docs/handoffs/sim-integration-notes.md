@@ -191,6 +191,9 @@ game the user watches or plays runs the full engine (the default).
   independent samples; what's left is a small lean - the passing game about 1.5% better (about +0.1 yards an attempt,
   +1 point of 3rd-down rate). See `docs/tuning-fastmode.txt` and rulebook section 29. If league-wide numbers are
   compared with watched games, expect that lean.
+- **Known limit:** fast mode may blunt the offensive line's ratings - a 99 left tackle was worth +0.4 points a game in
+  fast mode against +2.3 in the full engine on one code version, +0.7 against +1.2 on the current one (rulebook section
+  29). League-wide averages match; don't derive positional or player value from fast-mode games.
 - **Checking it again** after sim changes: `tune.exe --fastcheck 400 --reps 20 --seeds N` (5-10 s).
 
 ### 3.9 Defensive packages and the flexed tight end (sim → management; added 2026-11-20, rulebook section 30)

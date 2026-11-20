@@ -1,0 +1,39 @@
+{
+  // DRAFT (proposal #34 is not approved): how much each slot's rating is worth on the field, per
+  // rating point, from the sim's position impact grid (docs/reports/position-impact.md), QB = 1.
+  // value: the mean of the 75 -> 90 and 75 -> 99 point margins per point raised; weakLink: the
+  // 75 -> 60 margin per point lowered (also QB = 1 scale). Management must not read this file until
+  // Rob approves #34.
+  "status": "draft",
+  "date": "2026-11-20",
+  "simVersion": "0.1.0",
+  "gamesPerCell": 3000,
+  "slots": {
+    "QB": { "role": "QB", "value": 1.000, "weakLink": 1.072 },
+    "LT": { "role": "LT", "value": 0.244, "weakLink": 1.349 },
+    "RT": { "role": "RT", "value": 0.278, "weakLink": 1.160 },
+    "LG": { "role": "LG", "value": 0.271, "weakLink": 0.653 },
+    "C": { "role": "C", "value": 0.192, "weakLink": 0.551 },
+    "WR1": { "role": "Boundary", "value": 0.352, "weakLink": 0.276 },
+    "TE": { "role": "Inline", "value": 0.060, "weakLink": 0.061 },
+    "HB": { "role": "HB", "value": 0.824, "weakLink": 0.919 },
+    "LE": { "role": "Edge", "value": 1.369, "weakLink": 0.596 },
+    "RE": { "role": "Edge", "value": 1.124, "weakLink": 0.614 },
+    "DT": { "role": "DT", "value": 0.479, "weakLink": 0.363 },
+    "MIKE": { "role": "MIKE", "value": 0.256, "weakLink": 0.482 },
+    "CB1": { "role": "Outside", "value": 0.075, "weakLink": 0.583 },
+    "S1": { "role": "Single high", "value": 0.182, "weakLink": 0.164 },
+    "K": { "role": "K", "value": 0.186, "weakLink": 0.080 },
+    "P": { "role": "P", "value": 0.104, "weakLink": 0.169 },
+    "RG": { "role": "RG", "value": 0.442, "weakLink": 0.686 },
+    "WR2": { "role": "Boundary", "value": 0.263, "weakLink": 0.145 },
+    "SLOT": { "role": "Slot", "value": 0.258, "weakLink": 0.396 },
+    "FB": { "role": "Fullback", "value": 0.039, "weakLink": -0.093 },
+    "DT2": { "role": "DT", "value": 0.469, "weakLink": 0.375 },
+    "SAMWILL": { "role": "WILL", "value": 0.030, "weakLink": 0.122 },
+    "CB2": { "role": "Outside", "value": 0.173, "weakLink": 0.290 },
+    "NICKEL": { "role": "Nickel", "value": 0.374, "weakLink": 0.403 },
+    "S2": { "role": "Box", "value": 0.279, "weakLink": 0.228 },
+    "RET": { "role": "Returner", "value": 0.159, "weakLink": 0.522 }
+  }
+}

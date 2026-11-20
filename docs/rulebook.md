@@ -2429,6 +2429,16 @@ default; anything watched or played runs the full engine.
     downfield; cause not found), boots 2.5 points more sacks (3.2% against 5.7%), dropbacks about even. Everything else
     (pressure, sacks, runs, penalties, turnovers, red zone, explosives, the protection table) is
     level within its noise.
+- **Ratings, not just averages** (T; the position impact grid, proposal #34): a 99 left tackle against
+  an even team is worth +0.35 points a game in fast mode and +2.28 in the full engine (4,000 / 2,000
+  games); a 99 outside corner +0.68 against +1.46. The QB (+3.5 / +4.0), the back (+4.1 / +4.1) and
+  the left end (+5.0 / +5.4) agree. After the packages (section 30), 3,000 games a cell: the left
+  tackle +0.71 fast / +1.24 full, the corner +0.73 / +0.26, the left end +5.33 / +4.49, the QB +3.65 /
+  +3.73, the back +3.81 / +3.38 - mostly within the noise. So fast mode matches the league but may
+  blunt the offensive line's ratings (likely the longer arm at engagement, which helps every blocker
+  alike); the impact grid runs on the full engine for that reason.
+  - After section 30's packages the same lean (`--fastcheck`, seeds 0: yards a play +0.17, pressure
+    -1.1 points - not a match; seeds 9000000: matches).
 - **Not built:** dice-only line play (decision 25's other half: line results from a ratings roll with
   no hand-fight physics). The coarse step gave the speed; the line's logic and its share of the
   physics are about a quarter of a game's time, so dice-only line play would add at most about 25%
