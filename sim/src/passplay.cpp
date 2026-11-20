@@ -1945,12 +1945,12 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
             const LinemanRatings& lr = setup_.rush[k];
-            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60}); // linemen take him on square
+            tacklers.emplace_back(dl_[k], TacklerRatings{lr.technique, lr.pursuit, lr.strength, 60, lr.hustle}); // linemen take him on square
         }
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
@@ -3084,7 +3084,13 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
     if (line_released_) {
         const Vec2 spot{ball_target_.x, ball_target_.y};
         for (BodyId b : ol_) frame.push_back({b, Input{}});
-        for (BodyId d : dl_) frame.push_back({d, Input::from_stick(steer_to(w_.body(d).pos, spot, Scalar(1)), kButtonSprint)});
+        // To the ball, at the effort his hustle gives a play going away from him (Rob 2026-11-20):
+        // 0.55 + 0.6 x hustle of a sprint, at most all of it (all at 75, 0.85 at 50).
+        for (int k = 0; k < 4; ++k) {
+            const BodyId d = dl_[std::size_t(k)];
+            const Scalar e = min(Scalar(1), Scalar(0.55) + Scalar(0.6) * unit(setup_.rush[std::size_t(k)].hustle));
+            frame.push_back({d, Input::from_stick(steer_to(w_.body(d).pos, spot, Scalar(1)) * e, e >= 1 ? kButtonSprint : kButtonNone)});
+        }
         return;
     }
     // Play-action (Rob 2026-11-19): each rusher plays the run fake until he reads pass

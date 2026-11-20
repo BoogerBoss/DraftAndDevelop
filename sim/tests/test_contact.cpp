@@ -175,3 +175,28 @@ TEST_CASE("completed passes in 7-on-7 now end in tackles")
     // one gets a hand on him - deep safety angles and pursuit need work; see docs/tuning-eleven.txt.)
     CHECK(tackled > completes / 2);
 }
+
+// Hustle (Rob 2026-11-20; rulebook section 2): a defender behind a play going away from him keeps
+// sprinting for 0.2 + 2.5 x hustle^2 s, then eases off.
+TEST_CASE("hustle: a low-effort chaser eases off a carrier running away from him; a high-effort one keeps sprinting")
+{
+    auto gap_after = [](int hustle) {
+        World w(5);
+        const BodyId carrier = w.add_body(Side::Offense, skill_params(SkillRatings{}), {0, 0}, {1, 0});
+        const BodyId chaser = w.add_body(Side::Defense, skill_params(SkillRatings{}), {-8, 0}, {1, 0});
+        TacklerRatings tr;
+        tr.hustle = hustle;
+        ContactSystem cs(w, carrier, CarrierRatings{}, {{chaser, tr}}, 200);
+        for (int t = 0; t < 180; ++t) { // 3 s, the carrier straight downfield
+            std::vector<BodyInput> in;
+            in.push_back({carrier, cs.carrier_input(nullptr, {1, 0})});
+            cs.tackler_inputs(in);
+            w.step(in);
+            cs.after_step();
+        }
+        return length(w.body(carrier).pos - w.body(chaser).pos);
+    };
+    const Scalar loafer = gap_after(20), motor = gap_after(99);
+    MESSAGE("gap after 3 s chasing from 8 m behind: hustle 20 " << loafer << " m, 99 " << motor << " m");
+    CHECK(loafer > motor + 3);
+}

@@ -45,12 +45,12 @@ void take(SkillRatings& r, int d)
 {
     for (int* v : {&r.route_running, &r.hands, &r.anticipation, &r.play_recognition, &r.pursuit, &r.ball_skills, &r.ball_tracking,
                    &r.elusiveness, &r.break_tackle, &r.trucking, &r.vision, &r.ball_security, &r.tackling, &r.block_shedding, &r.hit_power,
-                   &r.man_coverage, &r.press, &r.release})
+                   &r.man_coverage, &r.press, &r.release, &r.hustle})
         *v = lower(*v, d);
 }
 void take(LinemanRatings& r, int d)
 {
-    for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves}) *v = lower(*v, d);
+    for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.hustle}) *v = lower(*v, d);
 }
 void take(QbRatings& r, int d)
 {

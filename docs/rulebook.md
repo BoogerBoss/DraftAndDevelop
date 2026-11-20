@@ -64,9 +64,21 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
   0.15 + 0.5 x tendency (about 40% at the middle); see section 17.
 - **Vision** (ball carriers): how well a back reads the holes (section 17). *Weak so far:* 30 and
   99 vision gain about the same, because linebackers converge on whatever lane he picks.
-- **Hustle** (not built yet; Rob, 2026-11-17): effort, the helper for pursuit. Pursuit sets the
-  angle; hustle decides whether he runs 50 yards to make the play or jogs in that direction (how
-  hard he chases once the play is going away from him, and for how long).
+- **Hustle** (Rob 2026-11-17; built 2026-11-20, `hustle` on every player, 0-100): effort, the helper
+  for pursuit. Pursuit sets the angle; hustle decides whether he runs 50 yards to make the play or
+  jogs in that direction.
+  - **Chasing a play going away from him** (every tackler after the catch or handoff, kick coverage
+    too): with the carrier more than 6 m off and moving away from him at more than 0.3 of his speed,
+    he keeps sprinting for 0.2 + 2.5 x hustle^2 s (0.4 s at 30, 0.8 at 50, 1.6 at 75, 2.5 at 95), then
+    eases to 0.4 + 0.5 x hustle of his sprint until the play comes back toward him. (T: at 0.4 + 4 h^2 s
+    and 0.45 + 0.4 h nearly every chase ended first - hustle 30 and 95 played the same.)
+  - **The rushers after the throw** run to the ball at 0.55 + 0.6 x hustle of a sprint (all of it from
+    75 up; 0.85 at 50).
+  - Tired players hustle less: it's in energy's mental group (section 25), and in the off-day and
+    clutch groups (section 23).
+  - Measured (T): chasing a carrier from 8 m behind for 3 s, a hustle-20 defender ends 19 m back, a
+    99 7.5 m. Every defender at 30: runs 4.63 a carry (4.51 at 75, 4.50 at 95), yards after the catch
+    5.9 (5.6). 800 games at the default 75: 21.4 points, 4.16 a carry.
 
 - **Reaction lag** (T): a defender sees everyone where they were 3 + 10 x (1 - anticipation)
   ticks ago (0.05 s elite, 0.22 s poor). Every read below uses what he sees, not where players are.
@@ -1699,7 +1711,8 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     loaded boxes, heavy sets and short yardage. The fix that's left is calibration - aiming the
     tuner's neutral run at about 4.7 - not a missing rule.
 - **Defense:**
-  - Hustle (effort in pursuit, section 2): today every defender chases at full speed.
+  - Hustle (section 2, built 2026-11-20): effort on the backside before the ball declares (today he
+    plays his fit at full speed), loafing in coverage.
   - AI ball carriers always sprint (Rob, 2026-11-17: revisit). A real back throttles: patience
     behind his blocks, setting up a cut, then bursting through the hole; and he tires. Likely tied
     to vision, stamina and the run read (section 17), and to hustle on the defensive side.

@@ -17,6 +17,7 @@ struct LinemanRatings {
     int balance = 70;       // -> base width
     int anticipation = 70;  // -> how fast a blocker reads a move
     int pursuit = 70;       // -> angles chasing the ball carrier once off his block
+    int hustle = 75;        // -> effort chasing a play going away from him (Rob 2026-11-20)
     int speed = 70;         // -> top speed
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin

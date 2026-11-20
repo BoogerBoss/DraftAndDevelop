@@ -104,6 +104,7 @@ bool g_stunt = false;   // --stunt: every four-man rush runs a Tex stunt
 bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike creeper
 Front g_front = Front::Even; // --front even|over|under|wide|goal|odd
 bool g_twist = false;
+int g_hustle = -1;                        // --hustle N: every defender's hustle (passing and running tuners)
 bool g_mug = false, g_press_bail = false; // --mug, --pressbail: every zone call mugs / every Cover 3 presses and bails
 double g_disguise = -1;                   // --disguise X: the disguise rate (default 0.3)        // --twist: the --stunt games are tackle twists
 bool g_no_menu = false; // --no-menu: games call only Jet and the half slide
@@ -194,6 +195,10 @@ int run_passing(int reps, bool eleven)
                 s.protection_menu = g_menu;
                 s.front = g_front;
                 s.personnel = g_personnel;
+                if (g_hustle >= 0) {
+                    for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
+                    for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
+                }
                 s.te_side = (i & 1) ? 1 : -1;
                 s.scan = g_scan;
                 s.chip = g_chip;
@@ -655,6 +660,10 @@ int run_running(int reps)
                 s.seed = 880000ULL + std::uint64_t(k) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 s.front = g_front;
                 s.personnel = g_personnel;
+                if (g_hustle >= 0) {
+                    for (SkillRatings& d : s.defenders) d.hustle = g_hustle;
+                    for (LinemanRatings& d : s.rush) d.hustle = g_hustle;
+                }
                 s.te_side = (i & 1) ? 1 : -1;
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
@@ -886,6 +895,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--no-menu")) g_no_menu = true;
         if (!std::strcmp(argv[i], "--twist")) g_twist = true;
         if (!std::strcmp(argv[i], "--mug")) g_mug = true;
+        if (!std::strcmp(argv[i], "--hustle") && i + 1 < argc) g_hustle = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--pressbail")) g_press_bail = true;
         if (!std::strcmp(argv[i], "--disguise") && i + 1 < argc) g_disguise = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--front") && i + 1 < argc) {

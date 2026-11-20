@@ -40,7 +40,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 // Roughly normal, mean 0, sd 1 (four uniforms).
 Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit() + r.next_unit() - 2) * Scalar(1.7320508); }
 
-TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness}; }
+TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle}; }
 
 } // namespace
 

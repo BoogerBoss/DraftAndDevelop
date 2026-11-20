@@ -277,6 +277,28 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
         const Vec2 aim = cp + cv * min(tt, Scalar(1.5));
         Vec2 stick = normalized_or(aim - d.pos, {1, 0});
 
+        // Hustle (Rob 2026-11-20; rulebook section 2): with the carrier running away from him -
+        // more than 6 m off and moving away at more than 0.3 of his speed - he keeps sprinting for
+        // 0.2 + 2.5 x hustle^2 s (1.6 s at 75, 0.8 at 50, 2.5 at 95), then eases to 0.4 + 0.5 x hustle
+        // of his sprint until the play comes back toward him. Pursuit stays the angle. (T: at 0.4 + 4 h^2
+        // and 0.45 + 0.4 h nearly every chase ended first: hustle 30 and 95 played the same.)
+        {
+            const Vec2 away = c.pos - d.pos;
+            const Scalar gap = length(away);
+            const bool running_away = gap > 6 && dot(c.vel, normalized_or(away, {1, 0})) > Scalar(0.3) * length(c.vel) && length(c.vel) > 3;
+            if (running_away) ++t.trailing;
+            else {
+                t.trailing = 0;
+                t.eased = false;
+            }
+            const Scalar h = unit(t.r.hustle);
+            if (t.trailing > static_cast<int>(std::lround((Scalar(0.2) + Scalar(2.5) * h * h) * kTicksPerSecond))) t.eased = true;
+            if (t.eased) {
+                out.push_back({t.id, Input::from_stick(stick * (Scalar(0.4) + Scalar(0.5) * h))});
+                continue;
+            }
+        }
+
         // Break down under control as he closes on you: chop the feet from about 5 m out.
         const Scalar dist = length(c.pos - d.pos);
         // Only when he's heading right at you; if he's crossing your face, keep attacking the angle.

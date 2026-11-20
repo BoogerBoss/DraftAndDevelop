@@ -21,6 +21,7 @@ struct SkillRatings {
     int anticipation = 75;  // how fast he reacts to what he sees: breaks, crossers, the throw, the ball in the air
     int play_recognition = 75; // reads the play: run or pass (later play-action, screens, concepts)
     int pursuit = 75;       // angles chasing the ball carrier
+    int hustle = 75;        // effort (Rob 2026-11-20): how long he keeps sprinting after a play going away from him
     // Tendencies (playstyle, not better or worse; docs/design/02-people.md), 0..100:
     int shoots_gaps = 50;   // shoots his gap for a play in the backfield <-> stays home and reads
     int ball_skills = 75;   // contested catches, breakups, interceptions
