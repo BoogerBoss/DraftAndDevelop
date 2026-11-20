@@ -60,6 +60,24 @@ const char* to_string(Shell s)
 
 // #34 fix pass: the chance a step's help defender goes unseen, x (1 - decisions)^2 (12.5% of steps at 75).
 constexpr Scalar kBlindRate = Scalar(2.0);
+// #34 fix pass, step 2: the QB plays to his receivers' quality.
+constexpr Scalar kMatchup = Scalar(2.5); // the read side: x (receiver quality - corner quality)
+constexpr Scalar kTrust = Scalar(1.2);   // the window bar: - x (receiver quality - 0.75) m
+
+// How good a receiver is at getting open and winning the ball, as his QB knows him (#34 fix pass):
+// the mean of route running, release, speed, hands and ball skills, 0..1.
+Scalar PassPlay::receiver_quality(int i) const
+{
+    const SkillRatings& r = setup_.receivers[std::size_t(i)];
+    return (unit(r.route_running) + unit(r.release) + unit(r.speed) + unit(r.hands) + unit(r.ball_skills)) / 5;
+}
+
+// ... and a cover man: man coverage, press, speed, anticipation and ball skills.
+Scalar PassPlay::corner_quality(int d) const
+{
+    const SkillRatings& r = setup_.defenders[std::size_t(d)];
+    return (unit(r.man_coverage) + unit(r.press) + unit(r.speed) + unit(r.anticipation) + unit(r.ball_skills)) / 5;
+}
 
 // Slot (relative to the read's side) -> receiver index.
 int PassPlay::read_receiver(int slot) const
@@ -314,6 +332,9 @@ bool PassPlay::read_veto(int i, Scalar extra)
     // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
     // balls; accuracy and decisions decide how often it works.
     bar -= Scalar(0.4) * (unit(setup_.qb.aggression) - Scalar(0.5));
+    // Trust (#34 fix pass): he gives a better receiver a tighter window - kTrust x (quality - 0.75)
+    // m (0.29 m at 99, -0.18 at 60): the star wins it even covered.
+    bar -= kTrust * (receiver_quality(i) - Scalar(0.75));
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
         // lead = 0.30 x anticipation s (decisions stands in), judging the window where the break
@@ -403,6 +424,16 @@ int PassPlay::choose_side()
         case SidePref::None: break;
         }
         sc += Scalar(0.6) * pref;
+        // The matchup (#34 fix pass): his better receiver on this side (A or B left, X or Y right) -
+        // kMatchup x (that receiver's quality - 0.75). (Not the corner's: reading away from a good
+        // corner pre-snap cost nothing with even receivers and left him worth nothing; the window
+        // still has to beat him.)
+        {
+            Scalar best = -1;
+            for (int i : {k == 0 ? 0 : 3, k == 0 ? 1 : 2})
+                if (!blocking(i)) best = max(best, receiver_quality(i));
+            if (best >= 0) sc += kMatchup * (best - Scalar(0.75));
+        }
         sc += normal() * (Scalar(0.2) + Scalar(0.6) * (1 - r)); // noise N(0, 0.2 + 0.6 (1 - r))
         score[k] = sc;
     }

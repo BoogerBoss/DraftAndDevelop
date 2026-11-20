@@ -83,8 +83,9 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
     99 7.5 m. Every defender at 30: runs 4.63 a carry (4.51 at 75, 4.50 at 95), yards after the catch
     5.9 (5.6). 800 games at the default 75: 21.4 points, 4.16 a carry.
 
-- **Reaction lag** (T): a defender sees everyone where they were 3 + 10 x (1 - anticipation)
-  ticks ago (0.05 s elite, 0.22 s poor). Every read below uses what he sees, not where players are.
+- **Reaction lag** (T): a defender sees everyone where they were 5.5 - 16 x (anticipation - 0.75)
+  ticks ago, at least 1 (0.03 s at 99, 0.09 s at 75, 0.13 s at 60; #34 fix pass, section 31 - it was
+  3 + 10 x (1 - anticipation)). Every read below uses what he sees, not where players are.
 - **Release read** (R, zone defender rules): a receiver's release is *unknown* until he has
   gained 5 yards or 40 ticks (0.67 s) have passed. Then:
   - *Out*: moving toward his sideline faster than 0.8 x his downfield speed.
@@ -331,7 +332,8 @@ deeper than the deepest threat in their area.
 R (man coverage technique), parameters T against measured separation.
 - **Press jam:** one contest when the receiver comes within 1.6 m (from tick 4); none by tick
   40 means the jam is over.
-  - **Whiff:** chance = 0.25 - 0.21 x press + 0.2 x (release - 0.75), kept between 2% and 45%.
+  - **Whiff:** chance = 0.25 - 0.21 x press + 0.4 x (release - 0.75), kept between 2% and 50%
+    (#34 fix pass: release x0.4, was x0.2).
     The defender is beaten off the line, at 40% speed for 18 + 12 x (1 - press) ticks.
   - **Win:** the receiver is held up (5% speed) for 16 x edge - 7 ticks (at least 1), where
     edge = press - 0.5 x (release - 0.75), kept between 0 and 1. The defender opens as he releases.
@@ -339,8 +341,8 @@ R (man coverage technique), parameters T against measured separation.
   1. *Read* steps: 18 + 12 x (1 - anticipation) ticks.
   2. *Pedal*: backing up at 0.5 + 0.15 x man coverage of full speed.
   3. *Hip turn*: when the cushion is down to 3.5 yd, or the receiver is past 7 yd at 85% of his
-     top speed. It takes 48 - 20 x man coverage ticks (38 poor, 33 average, 29 elite) at half
-     speed.
+     top speed. It takes 33 - 36 x (man coverage - 0.75) ticks (42 at 60, 33 at 75, 24 at 99; #34
+     fix pass - it was 48 - 20 x man coverage) at half speed.
   4. *Run.*
 - **Cushion** (off man): starts at his alignment depth and shrinks 0.7 yd per yd the receiver
   gains, never under 0.6 m. A route that goes flat or settles (flat, out, hitch, curl, drag)
@@ -351,9 +353,11 @@ R (man coverage technique), parameters T against measured separation.
   depth until the receiver gets to him.
 - **Breaks:** when his man's direction swings more than 30 degrees (at over 2.5 m/s), he keeps
   running the old line for his reaction time before he plants:
-  - **Reaction time:** 16 - 14 x anticipation + 6 x (route running - 0.75) ticks.
-  - **Wasted bucket step:** an extra 7 ticks, at chance 0.2 - 0.6 x (man coverage - 0.75),
-    between 3% and 45%.
+  - **Reaction time:** 5.5 - 24 x (anticipation - 0.75) + 16 x (route running - 0.75) ticks (#34 fix
+    pass; it was 16 - 14 x anticipation + 6 x (route running - 0.75)).
+  - **Wasted bucket step:** an extra 7 ticks, at chance 0.2 - 1.0 x (man coverage - 0.75) + 0.6 x
+    (route running - 0.75), between 3% and 50% (#34 fix pass; it was 0.2 - 0.6 x (man coverage -
+    0.75), between 3% and 45%).
   - **Break toward his leverage side:** the reaction is halved, because he's already on that track.
 
 ## 8. Rubs and mesh against man
@@ -1000,6 +1004,14 @@ are all his **decisions** rating (r below = decisions / 100).
   normal, spread 0.7 + 1.6 x (0.75 - r), at least 0.25 (0.32 m at 99, 0.7 at 75, 0.94 at 60; #34 fix
   pass, section 31 - it was 0.5 + 0.8 x (1 - r)), centred half a spread on the cautious side. A veto
   keeps the step alive until it closes.
+- **Playing to his receivers** (#34 fix pass, section 31): a receiver's quality is the mean of his
+  route running, release, speed, hands and ball skills. Picking the read's side, each side scores
+  2.5 x (its better receiver's quality - 0.75) on top of the coverage reasons (a 99 receiver: +0.6,
+  as much as the concept's own side preference). The window bar is 1.2 x (quality - 0.75) m lower
+  for him (0.29 m at 99, 0.18 m higher at 60): he trusts the star to win it covered. (A first version
+  also scored the corner on that side; reading away from a good corner before the snap then cost
+  nothing with even receivers and left the corner worth nothing, so the corner has to be beaten in the
+  window instead.)
 - **Not seeing the help** (#34 fix pass, section 31): each step is blind with chance 2 x (1 - r)^2
   (12.5% at 75, 32% at 60, none at 99). On a blind step, for each receiver he judges he misses the
   defender nearest that throwing lane (its last two thirds, within 5.5 yd; not the receiver's own
@@ -1141,7 +1153,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   the flight with the old rates they rose to 5.5%, passes defensed 23%.)
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it. The closest gets a swipe first:
-    breakup weight x (0.08 + 0.3 x ball skills) (T: 0.1 + 0.35 made passes defensed 12%);
+    breakup weight x (0.08 + 0.3 x ball skills) x (1 - 1.2 x (the receiver's ball skills - 0.75))
+    (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass);
     interception 0.053 x weight x ball skills if within 1 m. weight = (2 - his distance) / 2.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
     defender: interception with chance 0.045 x (0.5 + ball skills) x weight.
@@ -1149,7 +1162,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     0.07, 0.06 - since the QB's blind throws (section 14) now make a share of the picks; the league
     rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
-    - Contest: contest x (0.18 + 0.3 x the best contester's ball skills), up to 0.5 (contest = the
+    - Contest: contest x (0.18 + 0.3 x the best contester's ball skills - 0.35 x (his own ball
+      skills - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
       sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
       to 0.7. (T: 0.15 + 0.25, up to 0.45: 67.1% complete and 7.59 yards an attempt in games.)
     - Distance: 0.001 per m of air beyond 15 m, at most 0.03.

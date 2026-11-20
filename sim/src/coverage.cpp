@@ -689,7 +689,8 @@ void PassPlay::man_technique()
         const Scalar mc = unit(dr.man_coverage), aw = unit(dr.anticipation), route = unit(rr.route_running);
         const Scalar rel = unit(rr.release);
         const int lag = defender_lag(i);
-        const int turn_ticks = static_cast<int>(std::lround(48 - 20 * mc)); // ~38 poor, 33 average, 29 elite
+        // #34 fix pass: 33 - 36 x (man coverage - 0.75) ticks - 42 poor (60), 33 average, 24 elite (was 48 - 20 x mc: 36 / 33 / 28).
+        const int turn_ticks = static_cast<int>(std::lround(33 - 36 * (mc - Scalar(0.75))));
 
         // The jam: one contest when the release reaches him. A win holds the receiver up (about
         // half a yard at 1.5 s for an average corner, 1.3 for an elite one); a whiff leaves the
@@ -699,7 +700,7 @@ void PassPlay::man_technique()
                 m.contested = true;
                 const Scalar pr = unit(dr.press);
                 // Press rating against release rating.
-                const Scalar whiff = clamp(Scalar(0.25) - Scalar(0.21) * pr + Scalar(0.2) * (rel - Scalar(0.75)), Scalar(0.02), Scalar(0.45));
+                const Scalar whiff = clamp(Scalar(0.25) - Scalar(0.21) * pr + Scalar(0.4) * (rel - Scalar(0.75)), Scalar(0.02), Scalar(0.5)); // #34: release x0.4 (was 0.2)
                 if (rng01() < whiff) {
                     m.slow_until = tick + 18 + static_cast<int>(std::lround(12 * (1 - pr)));
                 } else {
@@ -743,8 +744,12 @@ void PassPlay::man_technique()
             if (length(m.dir) > Scalar(0.5) && dot(now, m.dir) < Scalar(0.866)) {
                 // With his perception lag this totals about 17 ticks for a poor cover man, 12 for an
                 // average one and 6 for an elite one (report: 21 / 15 / 9 including the plant).
-                int react = static_cast<int>(std::lround(16 - 14 * aw + 6 * (route - Scalar(0.75))));
-                if (rng01() < clamp(Scalar(0.2) - Scalar(0.6) * (mc - Scalar(0.75)), Scalar(0.03), Scalar(0.45))) react += 7; // bucket step
+                // #34 fix pass: route running x16 ticks (was x6) and it forces the bucket step too.
+                // #34 fix pass: 5.5 - 24 x (anticipation - 0.75) + 16 x (his route running - 0.75) (was
+                // 16 - 14 x anticipation + 6 x (route - 0.75)); the bucket step 0.2 - 1.0 x (man coverage -
+                // 0.75) + 0.6 x (route - 0.75).
+                int react = static_cast<int>(std::lround(Scalar(5.5) - 24 * (aw - Scalar(0.75)) + 16 * (route - Scalar(0.75))));
+                if (rng01() < clamp(Scalar(0.2) - Scalar(1.0) * (mc - Scalar(0.75)) + Scalar(0.6) * (route - Scalar(0.75)), Scalar(0.03), Scalar(0.5))) react += 7; // bucket step
                 // A break toward the side he's shading (inside for trail, outside for a Cover 1
                 // corner) runs into his leverage: he's already on that track.
                 const Scalar toward = (d.pos.y - rp.y) * now.y;

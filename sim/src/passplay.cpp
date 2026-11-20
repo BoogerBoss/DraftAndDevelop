@@ -845,7 +845,9 @@ Vec2 PassPlay::seen(BodyId id, int lag) const
 
 int PassPlay::defender_lag(int i) const
 {
-    return 3 + static_cast<int>(std::lround(10 * (1 - unit(setup_.defenders[std::size_t(i)].anticipation))));
+    // #34 fix pass: 5.5 - 16 x (anticipation - 0.75) ticks, at least 1 - 1.7 at 99, 7.9 at 60 (was 3 + 10 x
+    // (1 - anticipation): 3.1 / 5.5 / 7).
+    return std::max(1, static_cast<int>(std::lround(Scalar(5.5) - 16 * (unit(setup_.defenders[std::size_t(i)].anticipation) - Scalar(0.75)))));
 }
 
 // Nearest defender to where the receiver is heading over the next moment.
@@ -2014,7 +2016,8 @@ void PassPlay::resolve_ball()
                 const Scalar weight = (2 - closest) / 2;
                 const Scalar bs = unit(setup_.defenders[closest_k].ball_skills);
                 const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bs * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) : Scalar(0);
-                const Scalar p_pbu = weight * (Scalar(0.08) + Scalar(0.3) * bs); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
+                // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
+                const Scalar p_pbu = weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
                 if (roll < p_int) {
                     report_.ball_play = 2;
@@ -2040,7 +2043,7 @@ void PassPlay::resolve_ball()
             // a routine uncontested catch was held 88% of the time.)
             const Scalar placed = 1 - clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / kReach, Scalar(0), Scalar(1));
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * (Scalar(0.18) + Scalar(0.3) * best_bs) * (air > 15 ? kDeepContest : Scalar(1)))
+                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
                 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
                 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
