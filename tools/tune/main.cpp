@@ -107,6 +107,13 @@ bool g_twist = false;
 int g_hustle = -1;                        // --hustle N: every defender's hustle (passing and running tuners)
 MugLook g_mug = MugLook::None;            // --mug / --single-mug: every eligible call shows a double / single mug
 bool g_press_bail = false;                // --pressbail: every Cover 3 presses and bails
+int run_fastcheck(int games, int reps, int step_ticks, int substeps, double lead, double ahead, double hold, bool menu, std::uint64_t seed_base);
+std::uint64_t g_seed_base = 0;            // --seeds N: shift every fastcheck seed (a fresh sample) // fastcheck.cpp
+int g_fastcheck = -1;                      // --fastcheck N: N games a mode, full vs fast (section 29)
+double g_fast_arm = FastMode{}.engage_arm; // --arm X: fast mode's engagement arm (m)
+double g_fast_ahead = FastMode{}.read_ahead; // --ahead X: fast mode's read-ahead
+double g_fast_hold = FastMode{}.hold_scale;  // --hold X: fast mode's hold scale
+int g_fast = 0, g_fast_sub = 1;            // --fast N [--substeps S]: fast mode, a step of N ticks (section 29)
 int g_staff = -1;                         // --staff N: the home team's whole staff rated N (0..100), the away team's average (section 28)
 bool g_exchange = false;                  // --exchange: every eligible pass call plays the zone exchange (a rusher drops)
 double g_disguise = -1;                   // --disguise X: the disguise rate (default 0.3)        // --twist: the --stunt games are tackle twists
@@ -190,6 +197,7 @@ int run_passing(int reps, bool eleven)
         for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
                 s.play = c;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = eleven;
@@ -442,6 +450,7 @@ int run_calibrate(int plays, const char* out_path)
         Pcg32 script(4242 + std::uint64_t(mode));
         for (int k = 0; k < plays; ++k) {
             PassSetup s;
+            if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
             s.play = k % int(playbook().size());
             s.coverage = static_cast<Coverage>((k / 6) % kCoverageCount);
             s.full_line = mode == 1;
@@ -539,6 +548,7 @@ int run_separation(int reps)
             double early[5] = {}, late[5] = {};
             for (int k = 0; k < reps; ++k) {
                 PassSetup s;
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
                 s.play = play;
                 s.coverage = static_cast<Coverage>(cov);
                 s.seed = 9100ULL + std::uint64_t(k) * 17ULL;
@@ -563,6 +573,7 @@ int run_separation(int reps)
 int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool run)
 {
     PassSetup s;
+    if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
     s.play = play;
     s.coverage = static_cast<Coverage>(cov);
     s.seed = seed;
@@ -664,6 +675,7 @@ int run_running(int reps)
         for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
                 s.run = k;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = true;
@@ -738,6 +750,11 @@ int run_games(int games, bool show_log)
         s.teams[1].name = "Away";
         s.seed = 31000ULL + std::uint64_t(g) * 977ULL;
         s.rules.protection_menu = !g_no_menu;
+        if (g_fast > 0) {
+            s.fast.on = true;
+            s.fast.step_ticks = g_fast;
+            s.fast.substeps = g_fast_sub;
+        }
         if (g_staff >= 0) {
             Team& h = s.teams[0];
             h.hc.play_calling = h.oc.play_calling = h.dc.play_calling = g_staff;
@@ -943,6 +960,13 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--pressbail")) g_press_bail = true;
         if (!std::strcmp(argv[i], "--exchange")) g_exchange = true;
         if (!std::strcmp(argv[i], "--staff") && i + 1 < argc) g_staff = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--fast") && i + 1 < argc) g_fast = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--fastcheck") && i + 1 < argc) g_fastcheck = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--substeps") && i + 1 < argc) g_fast_sub = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--arm") && i + 1 < argc) g_fast_arm = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--ahead") && i + 1 < argc) g_fast_ahead = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--hold") && i + 1 < argc) g_fast_hold = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--seeds") && i + 1 < argc) g_seed_base = std::strtoull(argv[i + 1], nullptr, 10);
         if (!std::strcmp(argv[i], "--disguise") && i + 1 < argc) g_disguise = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--front") && i + 1 < argc) {
             const char* v = argv[i + 1];
@@ -969,6 +993,7 @@ int main(int argc, char** argv)
         else if (!std::strcmp(argv[i], "--style") && i + 1 < argc) style = parse_style(argv[++i]);
     }
 
+    if (g_fastcheck >= 0) return run_fastcheck(g_fastcheck, reps, g_fast > 0 ? g_fast : 2, g_fast_sub, g_fast_arm, g_fast_ahead, g_fast_hold, !g_no_menu, g_seed_base);
     if (games > 0) return run_games(games, game_log);
     if (running) return run_running(reps);
     if (separation) return run_separation(reps);

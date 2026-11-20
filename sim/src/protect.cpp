@@ -646,7 +646,7 @@ void PassPlay::help_inputs(std::vector<BodyInput>& frame)
                 if (dl_[k] == rid && w_.link_between(pairs_[k]->blocker(), rid) != kNoLink) pairs_[k]->set_pass_help(true, st);
             for (Pickup& pk : pickups_)
                 if (pk.pair->rusher() == rid && w_.link_between(pk.pair->blocker(), rid) != kNoLink) pk.pair->set_pass_help(true, st);
-            ++report_.doubles;
+            report_.doubles += w_.step_ticks();
         }
         // Set on the QB's side of him.
         const Vec2 spot = rb.pos + normalized_or(qb - rb.pos, {-1, 0}) * Scalar(0.9);

@@ -311,11 +311,36 @@ struct PlayerLoad {
     Scalar game_load() const { return workload / 400; }
 };
 
+// Fast mode (HANDOFF decision 25; rulebook section 29): for games nobody watches. The same engine
+// and the same decisions, made once every `step_ticks` ticks instead of every tick, with the
+// physics in `substeps` passes a step.
+struct FastMode {
+    bool on = false;
+    int step_ticks = 2;
+    int substeps = 1;
+    // Calibration (section 29; each measured with tools/tune --fastcheck):
+    // - engage_arm: a pass block's hands go on at the tick the pair would have met (the step
+    //   replayed a tick at a time), with an arm this many metres longer - the coarser hand fight
+    //   otherwise lets an engaged rusher sink into the pocket (T: 0 gave fast mode 3.5 points more
+    //   pressure; an arm scaled by the closing speed fixed dropbacks but not play-action, where the
+    //   rushers play the fake and close slowly - its sacks stayed 1.5 points high).
+    // - read_ahead: a decision held for a step reaches the field half a step late on average, so
+    //   every player reads the field this many of the step's extra ticks nearer now (T: 0 left the
+    //   defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
+    //   sharp - Cover 1 -1.3 yards a dropback; 0.65 passed 4 of 5 seed sets, 0.5 3 of 5).
+    // - hold_scale: with longer arms the hand fight tears free less often, so a grab at a tear-free
+    //   is this much likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1).
+    Scalar engage_arm = Scalar(0.09);
+    Scalar read_ahead = Scalar(0.65);
+    Scalar hold_scale = Scalar(1.8);
+};
+
 struct GameSetup {
     Rules rules;
     std::array<Team, 2> teams;   // 0 = home, 1 = away
     std::uint64_t seed = 1;
     bool playoff = false;        // a playoff game: every snap is a big moment (clutch)
+    FastMode fast;               // off: the full engine (anything watched or played)
 };
 
 // One player's off day in a game (Rules::off_day_*): which team, who, and how many points.
@@ -394,6 +419,8 @@ public:
     explicit Game(const GameSetup& setup);
 
     bool over() const { return state_.over; }
+    // A snap is waiting to be played (setup_for_next set one up; apply takes it).
+    bool pending() const { return pending_valid_; }
     const GameState& state() const { return state_; }
     const std::array<TeamStats, 2>& stats() const { return stats_; }
     const std::vector<PlayLog>& log() const { return log_; }
@@ -489,6 +516,16 @@ private:
     int resilience_of(int team, int person) const;
     void resilience_after(const PassReport& rep);
     bool poor_call(int team, bool offense);
+    // Fast mode: the step on a play's setup (section 29).
+    template <class S> void fast_step(S& s) const
+    {
+        if (!setup_.fast.on) return;
+        s.step_ticks = setup_.fast.step_ticks;
+        s.substeps = setup_.fast.substeps;
+        s.engage_arm = setup_.fast.engage_arm;
+        s.read_ahead = setup_.fast.read_ahead;
+        s.hold_scale = setup_.fast.hold_scale;
+    }
     // The coaches' minds (section 26): the off games (points, [team][seat: 0 head coach, 1 offensive
     // coordinator, 2 defensive coordinator]), a big moment for this team, his effective rating today
     // (workload, off game, clutch), and a blunder roll.

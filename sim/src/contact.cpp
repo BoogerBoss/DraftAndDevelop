@@ -86,8 +86,7 @@ int ContactSystem::wrapped_by() const
 
 Vec2 ContactSystem::seen_carrier(int lag) const
 {
-    const int n = static_cast<int>(trail_.size());
-    return trail_[static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
+    return w_.read_trail(trail_, trail_pos_, lag);
 }
 
 Vec2 ContactSystem::forward() const
@@ -165,7 +164,7 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         // behind his own line into the pile, and runs from the 1 lost yards 30-47% of the time).
         if (goal_x_ - c.pos.x < Scalar(1.3) && c.vel.x > 1 && nearest_d < 3) {
             start_move(CarrierMove::Dive, away_side);
-        } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < Scalar(0.08)) {
+        } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < w_.chance(Scalar(0.08))) {
             const Scalar e = unit(cr_.elusiveness), s = unit(cr_.break_tackle);
             const Scalar roll = rng01();
             CarrierMove m;
@@ -208,16 +207,16 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         case CarrierMove::None: break;
         }
         const MoveTimingC t = timing(move_);
-        if (++move_tick_ >= t.windup + t.active + t.recovery) {
+        if ((move_tick_ += w_.step_ticks()) >= t.windup + t.active + t.recovery) {
             move_ = CarrierMove::None;
             move_cooldown_ = 10;
         }
     } else if (move_cooldown_ > 0) {
-        --move_cooldown_;
+        move_cooldown_ = std::max(0, move_cooldown_ - w_.step_ticks());
     }
     // Just caught it: the ball gets tucked before he's back to full drive.
     if (secure_ticks_ > 0) {
-        --secure_ticks_;
+        secure_ticks_ = std::max(0, secure_ticks_ - w_.step_ticks());
         drive *= Scalar(0.5);
     }
     // A strong runner keeps his feet and his legs churning through contact (yards after contact);
@@ -250,7 +249,7 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
         }
         w_.set_modifiers(t.id, 1, 0, 1);
         if (t.cooldown > 0) {
-            --t.cooldown;
+            t.cooldown = std::max(0, t.cooldown - w_.step_ticks());
             out.push_back({t.id, Input::from_stick(normalized_or(c.pos - d.pos, {1, 0}) * Scalar(0.5))});
             continue;
         }
@@ -300,7 +299,9 @@ void ContactSystem::tackler_inputs(std::vector<BodyInput>& out)
         }
 
         // Break down under control as he closes on you: chop the feet from about 5 m out.
-        const Scalar dist = length(c.pos - d.pos);
+        // (Fast mode: braking for where they'll be after the step's extra ticks - section 29.)
+        const Scalar ahead = static_cast<Scalar>(w_.step_ticks() - 1) * kTickDt;
+        const Scalar dist = length(c.pos - d.pos) - (ahead > 0 ? max(Scalar(0), -dot(c.vel - d.vel, normalized_or(c.pos - d.pos, {1, 0}))) * ahead : Scalar(0));
         // Only when he's heading right at you; if he's crossing your face, keep attacking the angle.
         const bool coming_at = length(c.vel) > 1 && dot(normalized_or(c.vel, {1, 0}), normalized_or(d.pos - c.pos, {1, 0})) > Scalar(0.75);
         if (t.breaks_down && coming_at && dist < Scalar(3.5)) stick *= clamp(Scalar(0.6) + Scalar(0.12) * (dist - 1), Scalar(0.6), Scalar(1));
@@ -442,8 +443,12 @@ void ContactSystem::set_blocked(BodyId id, bool blocked, Scalar hold, BodyId blo
 void ContactSystem::after_step()
 {
     const Body& c = w_.body(carrier_);
-    trail_[static_cast<std::size_t>(trail_pos_)] = c.pos;
-    trail_pos_ = (trail_pos_ + 1) % static_cast<int>(trail_.size());
+    // One entry a tick (fast mode: in a straight line from the last).
+    for (int k = 1, st = w_.step_ticks(); k <= st; ++k) {
+        const Vec2 last = seen_carrier(0);
+        trail_[static_cast<std::size_t>(trail_pos_)] = k == st ? c.pos : last + (c.pos - last) * (Scalar(1) / static_cast<Scalar>(st - k + 1));
+        trail_pos_ = (trail_pos_ + 1) % static_cast<int>(trail_.size());
+    }
     if (over()) return;
     if (!c.is_down()) {
         last_vx_ = c.vel.x;
@@ -494,7 +499,7 @@ void ContactSystem::after_step()
     // ran 8.9 yards after the first attempt, short catches and runs 2.5.)
     for (Tackler& t : tacklers_) {
         if (t.link == kNoLink || t.arm) continue;
-        if (++t.arm_ticks < kTicksPerSecond * 6 / 10) continue;
+        if ((t.arm_ticks += w_.step_ticks()) < kTicksPerSecond * 6 / 10) continue;
         t.arm_ticks = kTicksPerSecond * 2 / 10; // the next roll 0.4 s later
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
@@ -509,7 +514,7 @@ void ContactSystem::after_step()
             if (t.link == kNoLink) t.arm_ticks = 0;
             continue;
         }
-        if (++t.arm_ticks < kTicksPerSecond / 2) continue;
+        if ((t.arm_ticks += w_.step_ticks()) < kTicksPerSecond / 2) continue;
         t.arm_ticks = 0;
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
@@ -582,7 +587,7 @@ void ContactSystem::after_step()
 
     // Forward progress: wrapped up and stopped in a pile for half a second, he's down.
     if (wrapped_by() > 0 && length(c.vel) < 1) {
-        if (++stall_ticks_ >= kTicksPerSecond * 3 / 4) {
+        if ((stall_ticks_ += w_.step_ticks()) >= kTicksPerSecond * 3 / 4) {
             stalled_ = true;
             w_.knock_down(carrier_);
         }
@@ -591,7 +596,7 @@ void ContactSystem::after_step()
     }
 
     // The dive: lay out, then he's down where he lands.
-    if (dive_ticks_ > 0 && --dive_ticks_ == 0) w_.knock_down(carrier_);
+    if (dive_ticks_ > 0 && (dive_ticks_ = std::max(0, dive_ticks_ - w_.step_ticks())) == 0) w_.knock_down(carrier_);
 
     if (c.is_down()) {
         down_ = true;

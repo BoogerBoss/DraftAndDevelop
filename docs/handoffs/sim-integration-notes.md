@@ -173,3 +173,22 @@ The sim should take one small `CoachingContext` per team at kickoff (filled outs
 | **Influence** (discipline and culture) | HC most, position coaches for their groups: **Influence** | Slightly fewer penalties (scales players' penalty proneness) and less loafing / freelancing (on top of `loaf_chance` / `freelance_chance`) |
 
 Development effects (position-group sliders, growth, scheme learning) are off-field and stay in management.
+
+### 3.8 Fast mode for league games (sim → management; added 2026-11-20, rulebook section 29)
+Games nobody watches (other teams' games each week, preseason, generated history) should run in **fast mode**; any
+game the user watches or plays runs the full engine (the default).
+
+- **How:** set `GameSetup::fast.on = true` before constructing the `Game`; leave the other `FastMode` fields at their
+  defaults (they are the calibrated values). Everything else is the same call: `Game game(setup); game.play_all();`
+  then read `stats()`, `state()`, the energy loads, injuries and snap roles exactly as for a full game.
+- **Determinism:** a fast game is deterministic from its seed like a full one, but it is a *different* game from the
+  full engine's game on the same seed (the step changes every roll after the snap). Pick the mode when the game is
+  scheduled and keep it: replaying a fast game in full mode will not reproduce it.
+- **Speed:** about 17 games a second on one core, 190 on 32 cores (each `Game` is self-contained, so a week's games can
+  run on parallel threads, one game per thread, results gathered by game). A 272-game regular season takes under 2 s on
+  this machine; the full engine about 10 games a second per core.
+- **How close it is:** league averages and their spread match the full engine within the noise of 400 games on 4 of 5
+  independent samples; what's left is a small lean - the passing game about 1.5% better (about +0.1 yards an attempt,
+  +1 point of 3rd-down rate). See `docs/tuning-fastmode.txt` and rulebook section 29. If league-wide numbers are
+  compared with watched games, expect that lean.
+- **Checking it again** after sim changes: `tune.exe --fastcheck 400 --reps 20 --seeds N` (5-10 s).

@@ -473,6 +473,10 @@ int run_of(RunScheme scheme, int side)
 // ---------------------------------------------------------------------------------------------
 PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
 {
+    w_.set_step(setup.step_ticks, setup.substeps);
+    w_.set_engage_arm(setup.engage_arm);
+    w_.set_read_ahead(setup.read_ahead);
+    w_.set_hold_scale(setup.hold_scale);
     report_.run_check = setup.run_check;
     report_.front = setup.front;
     report_.slant = setup.slant;
@@ -810,8 +814,7 @@ Scalar PassPlay::normal()
 
 Vec2 PassPlay::seen(BodyId id, int lag) const
 {
-    const int n = static_cast<int>(trail_[id].size());
-    return trail_[id][static_cast<std::size_t>(((trail_pos_ - 1 - lag) % n + n) % n)];
+    return w_.read_trail(trail_[id], trail_pos_, lag);
 }
 
 int PassPlay::defender_lag(int i) const
@@ -854,7 +857,7 @@ void PassPlay::step(const Input* human)
     std::vector<BodyInput> frame;
 
     // Quarterback (finishing a throwing motion first).
-    if (phase_ == PlayPhase::Dropback && release_ticks_ > 0 && --release_ticks_ == 0) release();
+    if (phase_ == PlayPhase::Dropback && release_ticks_ > 0 && (release_ticks_ = std::max(0, release_ticks_ - w_.step_ticks())) == 0) release();
     Input qb_in;
     if (phase_ == PlayPhase::Dropback && release_ticks_ > 0) {
         // Set and throwing: no new decisions until the ball is out.
@@ -1040,7 +1043,8 @@ void PassPlay::step(const Input* human)
         }
     }
     if (setup_.fouls) check_fouls();
-    if (phase_ == PlayPhase::BallInAir) {
+    // (Fast mode: the ball still moves a tick at a time, so a catch window isn't stepped over.)
+    for (int k = 0; k < w_.step_ticks() && phase_ == PlayPhase::BallInAir; ++k) {
         step_ball(ball_);
         resolve_ball();
     }
@@ -1403,7 +1407,7 @@ Input PassPlay::qb_ai()
                 }
             }
             const Scalar needed = Scalar(1.2) - Scalar(0.5) * unit(setup_.qb.decisions);
-            if (best >= 0 && best_sep > needed && rng01() < Scalar(0.15) + Scalar(0.25) * unit(setup_.qb.decisions)) {
+            if (best >= 0 && best_sep > needed && rng01() < w_.chance(Scalar(0.15) + Scalar(0.25) * unit(setup_.qb.decisions))) {
                 set_eyes(w_.body(receivers_[std::size_t(best)]).pos);
                 report_.throw_reason = ThrowReason::Hot;
                 throw_to(best, ThrowType::Bullet);
@@ -1428,7 +1432,7 @@ Input PassPlay::qb_ai()
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && Scalar(0.5) * unit(setup_.qb.decisions) > rng01()) throw_to(pass_concept().progression[0], ThrowType::Bullet, true);
+        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions)) > rng01()) throw_to(pass_concept().progression[0], ThrowType::Bullet, true);
         return move;
     }
 
@@ -1475,7 +1479,7 @@ Input PassPlay::qb_ai()
         return move;
     }
     const int read_len = static_cast<int>(std::lround((setup_.full_line ? Scalar(0.55) - Scalar(0.25) * d : Scalar(0.45) - Scalar(0.25) * d) * kTicksPerSecond));
-    if (++read_ticks_ >= read_len) {
+    if ((read_ticks_ += w_.step_ticks()) >= read_len) {
         read_ticks_ = 0;
         ++read_index_;
         read_noise_ = (normal() - Scalar(0.5)) * judge; // centred a little cautious: misjudging shuffles who he throws to, it doesn't make him braver
@@ -1708,7 +1712,10 @@ Input PassPlay::receiver_ai(int i)
     const Scalar top = r.params.sprint_speed;
     const Scalar break_speed = top * clamp(Scalar(0.25) + Scalar(0.75) * turn_cos + Scalar(0.25) * rr, Scalar(0.1), Scalar(1));
     const Scalar decel = r.params.max_drive_force / r.params.mass * Scalar(0.8);
-    const Scalar allowed = sqrt(break_speed * break_speed + 2 * decel * dist);
+    // (Fast mode: brake for where he'll be after the step's extra ticks - section 29; T: without it
+    // he overran his curl and the curl's catches came 1.3 yards deeper.)
+    const Scalar brake_ahead = static_cast<Scalar>(w_.step_ticks() - 1) * kTickDt;
+    const Scalar allowed = sqrt(break_speed * break_speed + 2 * decel * (brake_ahead > 0 ? max(Scalar(0), dist - length(r.vel) * brake_ahead) : dist));
 
     // Plant and cut harder near the break.
     const bool cutting = !last && dist < Scalar(2.0);
@@ -2849,9 +2856,9 @@ void PassPlay::track_effort()
         BodyEffort& ef = report_.effort[std::size_t(slot)];
         const Body& b = w_.body(id);
         const Scalar v = length(b.vel);
-        ef.metres += v * kTickDt;
-        if (v > 6) ef.fast_metres += v * kTickDt;
-        if (linked[id]) ef.engaged += kTickDt;
+        ef.metres += v * w_.dt();
+        if (v > 6) ef.fast_metres += v * w_.dt();
+        if (linked[id]) ef.engaged += w_.dt();
         if (linked[id] && !linked_prev_[std::size_t(slot)]) ++ef.engagements;
         linked_prev_[std::size_t(slot)] = linked[id];
         ef.falls += fell[id];
@@ -2868,9 +2875,17 @@ void PassPlay::track_effort()
 void PassPlay::after_step()
 {
     track_effort();
-    for (const Body& b : w_.bodies()) trail_[b.id][static_cast<std::size_t>(trail_pos_)] = b.pos;
-    eye_trail_[static_cast<std::size_t>(trail_pos_)] = eye_spot_;
-    trail_pos_ = (trail_pos_ + 1) % 32;
+    // One entry a tick (fast mode: the ticks a step covers, in a straight line from the last), so
+    // what players see "n ticks ago" means the same in both modes.
+    const int st = w_.step_ticks();
+    for (int k = 1; k <= st; ++k) {
+        for (const Body& b : w_.bodies()) {
+            const Vec2 last = seen(b.id, 0);
+            trail_[b.id][static_cast<std::size_t>(trail_pos_)] = k == st ? b.pos : last + (b.pos - last) * (Scalar(1) / static_cast<Scalar>(st - k + 1));
+        }
+        eye_trail_[static_cast<std::size_t>(trail_pos_)] = eye_spot_;
+        trail_pos_ = (trail_pos_ + 1) % 32;
+    }
 
     if (phase_ == PlayPhase::Dropback) {
         ball_.pos = {w_.body(qb_).pos, Scalar(1.2)};
@@ -2968,6 +2983,11 @@ void PassPlay::check_rush()
             report_.pressured = true;
             report_.pressure_time = w_.time();
             report_.pressure_source = PressureSource::LineWin;
+            report_.pressure_engaged = held_by_blocker(d);
+            for (int k = 0; k < 4; ++k)
+                if (dl_[std::size_t(k)] == d) report_.pressure_by = k;
+            for (int i = 0; i < 7; ++i)
+                if (defenders_[std::size_t(i)] == d) report_.pressure_by = 4 + i;
             for (int i = 0; i < 7; ++i) {
                 if (defenders_[std::size_t(i)] != d) continue;
                 report_.pressure_source = picked_up_by(i) >= 0 ? PressureSource::BlitzBeatPickup : PressureSource::UnblockedBlitz;

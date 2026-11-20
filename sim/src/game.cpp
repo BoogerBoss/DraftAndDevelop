@@ -663,6 +663,7 @@ void Game::kickoff(int receiving)
     const Team& kt = setup_.teams[std::size_t(kicking)];
     const Team& rt = setup_.teams[std::size_t(receiving)];
     KickSetup ks;
+    fast_step(ks);
     ks.type = KickType::Kickoff;
     ks.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
     ks.spot = 65;
@@ -763,6 +764,7 @@ void Game::try_after_touchdown()
     // Two-point try: a goal-line call (pass about 73%), played out by the sim.
     ++stats_[std::size_t(o)].two_pt_att;
     PassSetup s;
+    fast_step(s);
     const Team& off = day_[std::size_t(o)]; // game-day ratings (consistency: off days)
     const Team& def = day_[std::size_t(d)];
     s.qb = off.qb;
@@ -917,6 +919,7 @@ void Game::punt()
         const Team& kt = setup_.teams[std::size_t(o)];
         const Team& rt = setup_.teams[std::size_t(d)];
         KickSetup ks;
+    fast_step(ks);
         ks.type = KickType::Punt;
         ks.seed = (static_cast<std::uint64_t>(rng_.next_u32()) << 32) | rng_.next_u32();
         ks.spot = static_cast<Scalar>(100 - los);
@@ -1024,6 +1027,7 @@ PassSetup Game::setup_for_next()
     Scalar p_run = 1 - clamp(p_pass, Scalar(0.05), Scalar(0.97));
 
     PassSetup s;
+    fast_step(s);
     const Team& off = day_[std::size_t(o)]; // game-day ratings (consistency: off days)
     const Team& def = day_[std::size_t(d)];
     s.qb = off.qb;

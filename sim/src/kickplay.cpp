@@ -62,6 +62,10 @@ const char* to_string(KickResult r)
 
 KickPlay::KickPlay(const KickSetup& setup) : setup_(setup), w_(setup.seed)
 {
+    w_.set_step(setup.step_ticks, setup.substeps);
+    w_.set_engage_arm(setup.engage_arm);
+    w_.set_read_ahead(setup.read_ahead);
+    w_.set_hold_scale(setup.hold_scale);
     man_.fill(-1);
     held_until_.fill(0);
     rolled_.fill(false);
@@ -388,7 +392,7 @@ void KickPlay::walls()
         const bool held = l != kNoLink;
         if (contact_) contact_->set_blocked(cid, held, Scalar(0.45), bid);
         if (held) {
-            ++report_.held_ticks;
+            report_.held_ticks += w_.step_ticks();
             w_.set_modifiers(cid, Scalar(0.4), 0, 1);
         } else if (rolled_[std::size_t(m)]) {
             w_.set_modifiers(cid, 1, 0, 1);
@@ -432,12 +436,14 @@ void KickPlay::catch_or_land()
         contact_ = std::make_unique<ContactSystem>(w_, returner_, cr, t, kGoal100, kTicksPerSecond * 2 / 10);
         report_.return_yards = 0;
     };
-    if (ball_.state == BallState::InFlight) {
+    // (Fast mode: the ball still moves a tick at a time, so the catch isn't stepped over.)
+    for (int k = 0; k < w_.step_ticks() && ball_.state == BallState::InFlight; ++k) {
         if (!let_go_ && ball_.pos.z < Scalar(2.2) && length(Vec2{ball_.pos.x, ball_.pos.y} - rb.pos) < Scalar(1.2)) {
             possess(false);
             return;
         }
-        if (!step_ball(ball_)) {
+        if (step_ball(ball_)) continue;
+        {
             landed_ = true;
             released_ = true;
             ball_.state = BallState::Dead; // on the ground (rolling until it stops or is touched)
@@ -456,13 +462,14 @@ void KickPlay::catch_or_land()
         }
         return;
     }
+    if (ball_.state == BallState::InFlight) return;
     // On the ground, rolling.
     if (ball_.state != BallState::Dead || over_) return;
     const Scalar sp = length(Vec2{ball_.vel.x, ball_.vel.y});
     if (sp > 0) {
-        const Scalar ns = max(Scalar(0), sp - Scalar(3.5) * kTickDt);
+        const Scalar ns = max(Scalar(0), sp - Scalar(3.5) * w_.dt());
         ball_.vel = {ball_.vel.x * ns / sp, ball_.vel.y * ns / sp, 0};
-        ball_.pos = {ball_.pos.x + ball_.vel.x * kTickDt, ball_.pos.y + ball_.vel.y * kTickDt, 0};
+        ball_.pos = {ball_.pos.x + ball_.vel.x * w_.dt(), ball_.pos.y + ball_.vel.y * w_.dt(), 0};
     }
     const Scalar x = ball_.pos.x / kMetresPerYard;
     if (ko) {

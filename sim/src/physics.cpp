@@ -23,7 +23,7 @@ Scalar balance_threshold(const BodyParams& p, Scalar facing)
     return max_ground_force(p) * p.base_width * facing;
 }
 
-BalanceChange update_balance(Body& b, Vec2 external_force)
+BalanceChange update_balance(Body& b, Vec2 external_force, Scalar dt)
 {
     BalanceChange change;
     if (b.posture == Posture::Fallen) return change;
@@ -32,9 +32,9 @@ BalanceChange update_balance(Body& b, Vec2 external_force)
     const Scalar threshold =
         balance_threshold(b.params, facing_factor(b.facing, external_force)) * b.base_scale;
     if (force > threshold) {
-        b.stability -= kStabilityDrainRate * (force - threshold) / threshold * kTickDt;
+        b.stability -= kStabilityDrainRate * (force - threshold) / threshold * dt;
     } else {
-        b.stability = min(Scalar(1), b.stability + kStabilityRecoverRate * kTickDt);
+        b.stability = min(Scalar(1), b.stability + kStabilityRecoverRate * dt);
     }
 
     if (b.stability <= 0) {

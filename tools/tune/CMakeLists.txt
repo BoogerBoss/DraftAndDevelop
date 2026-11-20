@@ -1,5 +1,5 @@
 # Headless tuning runner: plays many drill reps per rating matchup and reports win rates.
-add_executable(tune main.cpp)
+add_executable(tune main.cpp fastcheck.cpp)
 target_link_libraries(tune PRIVATE footballsim)
 if(MSVC)
     target_compile_options(tune PRIVATE /W4 /permissive- /utf-8)

@@ -73,7 +73,7 @@ void World::apply_impulse(BodyId id, Vec2 impulse, bool shock)
 {
     if (id >= bodies_.size() || bodies_[id].is_down()) return;
     bodies_[id].vel += impulse / bodies_[id].params.mass;
-    if (shock) pending_shock_[id] += impulse / kTickDt;
+    if (shock) pending_shock_[id] += impulse / phys_dt_;
 }
 
 bool World::set_link_params(LinkId id, const LinkParams& params)
@@ -139,6 +139,14 @@ void World::fall(Body& b)
     events_.push_back({EventType::Fell, tick_, b.id});
 }
 
+void World::set_step(int ticks, int substeps)
+{
+    step_ticks_ = std::max(1, ticks);
+    substeps_ = std::clamp(substeps, 1, step_ticks_);
+    while (step_ticks_ % substeps_ != 0) --substeps_;
+    phys_dt_ = static_cast<Scalar>(step_ticks_ / substeps_) * kTickDt;
+}
+
 void World::step(std::span<const BodyInput> inputs)
 {
     events_.clear();
@@ -147,16 +155,23 @@ void World::step(std::span<const BodyInput> inputs)
     for (const BodyInput& bi : inputs) {
         if (bi.id < n) frame_inputs_[bi.id] = bi.input;
     }
+    for (int s = 0; s < substeps_; ++s) physics_step(s == 0);
+    for (Vec2& f : pending_force_) f = {};
+}
+
+void World::physics_step(bool first)
+{
+    const std::size_t n = bodies_.size();
     link_force_.assign(n, Vec2{});
     contact_force_.assign(n, Vec2{});
 
     apply_link_forces();
-    // Outside forces (punches, shoves) join the hand forces: braced against, felt by balance.
+    // Outside forces (punches, shoves) join the hand forces: braced against, felt by balance. A
+    // force lasts the whole step (every substep); a shock lands once.
     for (std::size_t i = 0; i < n; ++i) {
         if (!bodies_[i].is_down()) link_force_[i] += pending_force_[i];
-        pending_force_[i] = {};
-        contact_force_[i] += pending_shock_[i];
-        pending_shock_[i] = {};
+        if (first) contact_force_[i] += pending_shock_[i];
+        if (first) pending_shock_[i] = {};
     }
     drive_and_move();
     resolve_contacts();
@@ -164,7 +179,7 @@ void World::step(std::span<const BodyInput> inputs)
     update_balance_and_posture();
     release_links_of_fallen();
 
-    ++tick_;
+    tick_ += static_cast<std::uint64_t>(step_ticks_ / substeps_);
 }
 
 // Spring-damper along the line between the two centres. Pulling past break_force tears the
@@ -205,20 +220,29 @@ void World::drive_and_move()
         const Vec2 target_vel = in.move() * top;
         const Vec2 ext = link_force_[b.id];
 
-        const Vec2 wanted = (target_vel - b.vel) * (b.params.mass / kTickDt) - ext;
+        const Vec2 wanted = (target_vel - b.vel) * (b.params.mass / phys_dt_) - ext;
         b.drive_force = clamp_length(wanted, max_drive_force(b));
-        b.vel += (b.drive_force + ext) * (kTickDt / b.params.mass);
-        b.pos += b.vel * kTickDt;
+        b.vel += (b.drive_force + ext) * (phys_dt_ / b.params.mass);
+        b.pos += b.vel * phys_dt_;
     }
 }
 
+// Broad phase: only pairs within reach of touching this tick are checked (a pair further apart
+// than their radii + kContactReach can't meet inside one tick's iterations: the pushes apart are a
+// fraction of an overlap). Same pairs in the same order as checking every pair, so the same result.
 void World::resolve_contacts()
 {
     const std::size_t n = bodies_.size();
-    for (int iter = 0; iter < kContactIterations; ++iter) {
-        for (std::size_t i = 0; i < n; ++i) {
-            for (std::size_t j = i + 1; j < n; ++j) resolve_contact(bodies_[i], bodies_[j]);
+    near_.clear();
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = i + 1; j < n; ++j) {
+            const Scalar reach = bodies_[i].params.radius + bodies_[j].params.radius + kContactReach;
+            if (length_sq(bodies_[j].pos - bodies_[i].pos) < reach * reach)
+                near_.push_back({static_cast<std::uint16_t>(i), static_cast<std::uint16_t>(j)});
         }
+    }
+    for (int iter = 0; iter < contact_iterations_; ++iter) {
+        for (const auto& [i, j] : near_) resolve_contact(bodies_[i], bodies_[j]);
     }
 }
 
@@ -243,8 +267,8 @@ void World::resolve_contact(Body& a, Body& b)
         const Vec2 impulse = normal * (-closing / (ia + ib));
         a.vel -= impulse * ia;
         b.vel += impulse * ib;
-        contact_force_[a.id] -= impulse / kTickDt;
-        contact_force_[b.id] += impulse / kTickDt;
+        contact_force_[a.id] -= impulse / phys_dt_;
+        contact_force_[b.id] += impulse / phys_dt_;
     }
 
     const Scalar overlap = r - dist;
@@ -272,7 +296,7 @@ void World::update_facing()
         } else if (length_sq(b.vel) > Scalar(0.25) * Scalar(0.25)) {
             desired = normalized_or(b.vel, b.facing);
         }
-        b.facing = turn_toward(b.facing, desired, b.params.turn_rate * kTickDt);
+        b.facing = turn_toward(b.facing, desired, b.params.turn_rate * phys_dt_);
     }
 }
 
@@ -284,7 +308,8 @@ void World::update_balance_and_posture()
         if (b.is_down()) {
             const auto get_up_ticks = static_cast<std::uint32_t>(
                 std::lround(b.params.get_up_time * static_cast<Scalar>(kTicksPerSecond)));
-            if (++b.fallen_ticks >= get_up_ticks) {
+            b.fallen_ticks += static_cast<std::uint32_t>(step_ticks_ / substeps_);
+            if (b.fallen_ticks >= get_up_ticks) {
                 b.posture = Posture::Upright;
                 b.stability = kGetUpStability;
                 b.fallen_ticks = 0;
@@ -293,7 +318,7 @@ void World::update_balance_and_posture()
             continue;
         }
 
-        const BalanceChange c = update_balance(b, b.external_force);
+        const BalanceChange c = update_balance(b, b.external_force, phys_dt_);
         if (c.stumbled) events_.push_back({EventType::Stumbled, tick_, b.id});
         if (c.recovered) events_.push_back({EventType::Recovered, tick_, b.id});
         if (c.fell) events_.push_back({EventType::Fell, tick_, b.id});

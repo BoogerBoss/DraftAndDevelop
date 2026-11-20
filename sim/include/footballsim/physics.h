@@ -19,6 +19,7 @@ inline constexpr Scalar kGetUpStability = Scalar(0.5);
 inline constexpr int kContactIterations = 4;
 inline constexpr Scalar kContactSlop = Scalar(0.005);     // m of overlap allowed
 inline constexpr Scalar kContactCorrection = Scalar(0.8); // fraction of overlap fixed per pass
+inline constexpr Scalar kContactReach = Scalar(0.5);     // m beyond touching still checked (broad phase)
 
 // Pad level -> force multiplier: low pads win (1.15 at 0, 0.85 at 1).
 inline Scalar leverage(Scalar pad_level)
@@ -50,6 +51,6 @@ struct BalanceChange {
 // One tick of balance for an upright or stumbling body under `external_force`: force above
 // the threshold drains stability (in proportion to the overload), below it stability recovers.
 // Low stability -> stumble; zero -> fall. Does nothing to fallen bodies.
-BalanceChange update_balance(Body& b, Vec2 external_force);
+BalanceChange update_balance(Body& b, Vec2 external_force, Scalar dt = kTickDt);
 
 } // namespace fsim

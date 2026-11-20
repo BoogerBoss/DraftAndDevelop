@@ -60,7 +60,10 @@ games vs NFL per-team averages; `--log` prints one game's play-by-play), `--cali
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
 `--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,
 `--disguise X`, `--hustle N`, `--exchange` (a rusher drops, the slot defender blitzes); games: `--staff N` (home staff at N vs average); `--trace` takes `--protection`, `--personnel`, `--exchange`;
-games: `--no-menu` (Jet and the half slide only).
+games: `--no-menu` (Jet and the half slide only). Fast mode (rulebook 29): `--fast 2` runs any mode in fast mode
+(`--substeps S --arm M --ahead X --hold X` override its settings); `--fastcheck N [--reps R] [--seeds B]` plays N games
+a mode and R reps a call in full and fast mode on the same seeds, on every core, and judges the match
+(`docs/tuning-fastmode.txt`).
 Coverage rules come from `reports/` (NFL coverage research); what's not built yet is in
 `docs/coverage-next.md`. Game rules (clock, downs, kicks) are data in `fsim::Rules` (game.h).
 Third-party code (doctest, raylib) comes in via CMake FetchContent as release archives (git

@@ -574,7 +574,7 @@ Input PassPlay::read_qb_ai()
                 }
             }
             const Scalar needed = Scalar(1.2) - Scalar(0.5) * r;
-            if (best >= 0 && best_sep > needed && rng01() < Scalar(0.15) + Scalar(0.25) * r) {
+            if (best >= 0 && best_sep > needed && rng01() < w_.chance(Scalar(0.15) + Scalar(0.25) * r)) {
                 set_eyes(pos(best));
                 report_.throw_reason = ThrowReason::Hot;
                 throw_to(best, ThrowType::Bullet);

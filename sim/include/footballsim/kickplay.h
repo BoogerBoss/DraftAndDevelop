@@ -44,6 +44,10 @@ const char* to_string(KickResult r);
 struct KickSetup {
     KickType type = KickType::Kickoff;
     std::uint64_t seed = 1;
+    int step_ticks = 1, substeps = 1; // fast mode (World::set_step): ticks a step, physics passes a step
+    Scalar engage_arm = 0;            // ... and its engagement arm (m)
+    Scalar read_ahead = 0;            // ... and its read-ahead
+    Scalar hold_scale = 1;            // ... and its hold scale
     // Kickoff: the kick spot (yards from the receivers' goal; 65 = the kicking team's 35). Punt: the
     // line of scrimmage, yards from the receivers' goal.
     Scalar spot = 65;

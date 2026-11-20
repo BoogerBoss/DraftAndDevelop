@@ -193,7 +193,7 @@ private:
     void start_move(RushMove m, int side);
     void read_move();
     Input apply_move(Input in, Vec2 qb);
-    void engage();
+    void engage(Scalar at);
     Scalar rng01() { return w_.rng().next_unit(); }
 
     World& w_;
@@ -238,6 +238,7 @@ private:
     // Where the rusher was over the last half second: the blocker reacts to what he saw a
     // moment ago (anticipation sets how long ago), not to where the rusher is right now.
     std::array<Vec2, 32> rusher_trail_{};
+    Vec2 blocker_prev_{};          // the blocker where the last step left him (fast mode's engagement replay)
     int trail_pos_ = 0;
 
     int moves_ = 0;

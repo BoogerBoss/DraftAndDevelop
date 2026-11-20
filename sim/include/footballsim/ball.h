@@ -27,7 +27,7 @@ inline constexpr Scalar kCatchHeight = Scalar(1.3);   // where a pass is aimed: 
 
 // One tick of flight: gravity only for now (drag and spin later). Returns true while the ball
 // is still in the air; on reaching the ground it's left at z = 0.
-bool step_ball(Ball& b);
+bool step_ball(Ball& b, Scalar dt = kTickDt);
 
 // Where and when a ball in flight comes down through `height` (on the way down).
 // Returns false if it never will (already below and falling, or no flight).

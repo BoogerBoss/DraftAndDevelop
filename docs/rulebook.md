@@ -24,7 +24,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 14 Offense: the quarterback · 15 The catch · 16 Line play · 17 Runs · 18 Tackling ·
 19 Game management · 20 Not built yet · 21 Penalties · 22 Personnel · 23 Consistency ·
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
-28 Coaching on game day.
+28 Coaching on game day · 29 Fast mode.
 
 ---
 
@@ -2367,3 +2367,70 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
 - **Not built:** special teams coordinator effects; recommend_play's playbook weighting (the sim's call
   sheet stands in); a defence reading an offence's tendencies (predictability, self-scouting); challenges;
   onside-kick calls; loafing and freelancing.
+
+
+## 29. Fast mode
+
+Rob 2026-11-20 (HANDOFF decision 25; docs/handoffs/sim-fastmode-impact-packages.md A). Games nobody
+watches - other teams' games, generated history - run through the same engine in a **fast mode**
+(`GameSetup::fast`, `FastMode` in game.h). Everything that decides football is unchanged: the play
+calls, coverage, the QB's reads, line play's dice, tackling, coaching, energy, injuries. Off by
+default; anything watched or played runs the full engine.
+- **The coarser step:** the play logic decides once every 2 ticks instead of every tick (`step_ticks`
+  2); the physics moves the 2 ticks in one pass (`substeps` 1; 2 passes kept the physics exact but
+  bought nothing in the match and cost a third of the speed). Time still counts in ticks: a deadline
+  ("from 0.4 s") is met on the step that reaches it.
+  - Per-tick counters count the step's ticks; a chance rolled every tick is rolled once a step at
+    1 - (1 - p)^2 (the hot throw, the throw-it-away under pressure, the presnap hot, a carrier's move,
+    a rusher jumping a cue, a blocker's stray punch).
+  - What players "see n ticks ago" still means ticks: the position trails keep one entry a tick (the
+    step's two in a straight line), and so do the rusher's and the ball carrier's.
+  - The ball and the kicked ball still move a tick at a time (a catch window isn't stepped over).
+  - Exact-tick events take the step that covers them (the spin's hand drop).
+- **Calibration** (each a `FastMode` setting, measured with `tune --fastcheck`):
+  - *The engagement replay and arm* (`engage_arm` 0.09 m): a block is checked once a step, so the step
+    is replayed a tick at a time (both players in a straight line) and the hands go on at the tick
+    they'd have met, at that tick's distance - and a pass block's arm is 0.09 m longer. (T: checking
+    only where the step ended, fast mode gave up 5 points more pressure; the replay alone, 3.5 - the
+    coarser hand fight lets an engaged rusher sink into the pocket. An arm scaled by the closing speed
+    fixed dropbacks but not play-action, where the rushers play the fake and close slowly.)
+  - *Read-ahead* (`read_ahead` 0.65): a decision held for a step reaches the field half a step late on
+    average, so everyone reads the field 0.65 of a tick nearer now (between two trail entries). (T: 0
+    left the defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
+    sharp - Cover 1 -1.3 yards a dropback.)
+  - *Holding* (`hold_scale` 1.8): with the longer arm the hand fight tears free less often, so the grab
+    at a tear-free is 1.8 times likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1, 3.0%
+    at 1.8).
+  - *Braking ahead*: a receiver settling at the end of his route and a tackler breaking down brake for
+    where they'll be after the step's extra tick (T: without it the curl's catches came 1.3 yards
+    deeper).
+- **Speed** (this machine): one core - full 9.9 games a second, fast 17.0 (x1.7; this morning's engine
+  5.9). The full engine got 1.7 times faster too: contacts are only checked between players within
+  reach of touching (the same pairs in the same order - identical results, checked game by game). On
+  every core (the tuner, 32 threads): full about 110 games a second, fast about 190 - a 272-game season
+  in under 2 seconds.
+- **How it was checked** (`tune --fastcheck 400 --reps 20 --seeds N`; `docs/tuning-fastmode.txt`):
+  - *"Matches"*, written before the calibration (the per-call threshold refined once for the number of
+    tests, below): the same seeds in both modes; games - 13 league metrics per team-game (points,
+    plays, yards a play, sacks, pressure, completion %, yards an attempt, yards a carry, explosive
+    plays, turnovers, penalties, 3rd-down %, red-zone TD %): every mean within 3 standard errors of
+    the difference, at most 2 of the 13 past 2, and a Kolmogorov-Smirnov test of each distribution's
+    shape at the 0.1% level; per call - the 11-on-11 pass plays by protection, by coverage,
+    play-action and screens, and the designed runs by coverage: pressure, sacks and yards within 3.5
+    standard errors (the all-snaps rows 3); three independent seed sets must all pass.
+  - *Refined:* the per-call rows were first judged at 3, but that is about 90 tests a run - a true
+    match fails one run in five. 3.5 (and the shape test at 0.1% rather than 1%) is the same 1-2%
+    false alarm as the game metrics.
+  - *Result:* passes on 4 of 5 independent seed sets (0, 9000000, 13000000, 17000000); the fifth
+    (5000000, one of the three named) has 3 game metrics past 2 standard errors and none past 3. So by
+    the rule as written it does **not** fully pass. What's left is a small lean, the same sign on every
+    set: fast mode's passing game is about 1.5% hot (+0.1 yards an attempt, +1 point of 3rd-down rate
+    a game) - bubble screens about a yard a catch better (the catch comes about a yard further
+    downfield; cause not found), boots 2.5 points more sacks (3.2% against 5.7%), dropbacks about even. Everything else
+    (pressure, sacks, runs, penalties, turnovers, red zone, explosives, the protection table) is
+    level within its noise.
+- **Not built:** dice-only line play (decision 25's other half: line results from a ratings roll with
+  no hand-fight physics). The coarse step gave the speed; the line's logic and its share of the
+  physics are about a quarter of a game's time, so dice-only line play would add at most about 25%
+  and needs its own validation. Management can also run league games on every core today (each game
+  is its own deterministic sim).

@@ -378,6 +378,8 @@ struct PassReport {
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
     Scalar contact_yards = -1;     // runs: yards gained before first contact
     Scalar pressure_time = -1;
+    int pressure_by = -1;          // who got there: 0-3 a down lineman, 4-10 a defender (4 + slot)
+    bool pressure_engaged = false; // ... still in a blocker's hands at the time
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
     Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
     Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
@@ -437,6 +439,10 @@ struct PassReport {
 };
 
 struct PassSetup {
+    int step_ticks = 1, substeps = 1; // fast mode (rulebook section 29; World::set_step): ticks a step, physics passes a step
+    Scalar engage_arm = 0;            // ... and its engagement arm (m; FastMode::engage_arm)
+    Scalar read_ahead = 0;            // ... and its read-ahead (FastMode::read_ahead)
+    Scalar hold_scale = 1;            // ... and its hold scale (FastMode::hold_scale)
     int play = 0;                  // index into playbook()
     int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;

@@ -242,7 +242,7 @@ void PassPlay::pressure_after_step()
         const BodyId guard = pairs_[kt]->blocker(), tackle = pairs_[ke]->blocker();
         // The pick: the penetrator on both blockers at once for 4+ ticks.
         if (length(w_.body(dt).pos - w_.body(guard).pos) < Scalar(1.05) && length(w_.body(dt).pos - w_.body(tackle).pos) < Scalar(1.05)) {
-            if (++stunt_pick_ticks_ >= 4) stunt_pick_ = true;
+            if ((stunt_pick_ticks_ += w_.step_ticks()) >= 4) stunt_pick_ = true;
         }
         // The pass-off (13 7.2), rolled as the end starts his loop.
         //  Clean: the line absorbs it - everyone keeps a man (T: the research swaps the two blockers;
@@ -388,7 +388,7 @@ bool PassPlay::presnap_hot()
     const Scalar d = unit(setup_.qb.decisions);
     const int i = hot_rcv_;
     if (window_of(i) < Scalar(0.9) - Scalar(0.4) * d || w_.body(receivers_[std::size_t(i)]).pos.x < yards(1)) return false;
-    if (rng01() >= Scalar(0.3) + Scalar(0.4) * d) return false;
+    if (rng01() >= w_.chance(Scalar(0.3) + Scalar(0.4) * d)) return false;
     set_eyes(w_.body(receivers_[std::size_t(i)]).pos);
     report_.throw_reason = ThrowReason::Hot;
     report_.hot_thrown = true;

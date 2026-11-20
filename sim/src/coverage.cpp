@@ -1164,9 +1164,10 @@ Input PassPlay::defender_ai(int i)
     // How fast the spot moves (smoothed; a new read that jumps it is not a velocity).
     const auto u = static_cast<std::size_t>(i);
     if (w_.tick() > 1) {
-        const Vec2 jump = (target - prev_target_[u]) / kTickDt;
+        const Vec2 jump = (target - prev_target_[u]) / w_.dt();
         const Vec2 v = length(jump) > d.params.sprint_speed * Scalar(1.5) ? target_vel_[u] : jump;
-        target_vel_[u] = target_vel_[u] * Scalar(0.8) + v * Scalar(0.2);
+        if (w_.step_ticks() == 1) target_vel_[u] = target_vel_[u] * Scalar(0.8) + v * Scalar(0.2);
+        else target_vel_[u] = target_vel_[u] * (1 - w_.chance(Scalar(0.2))) + v * w_.chance(Scalar(0.2)); // fast mode: the same smoothing in time
     }
     prev_target_[u] = target;
     return Input::from_stick(steer_track(d, target, target_vel_[u]), kButtonSprint);

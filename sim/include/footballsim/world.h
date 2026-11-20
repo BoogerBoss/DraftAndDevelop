@@ -1,7 +1,10 @@
 #pragma once
 
+#include <cmath>
+#include <array>
 #include <cstdint>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "footballsim/body.h"
@@ -72,9 +75,43 @@ public:
     // Id of the link joining a and b, or kNoLink.
     LinkId link_between(BodyId a, BodyId b) const;
 
-    // Advance one tick. Bodies with no entry in `inputs` get a neutral input. If a body appears
-    // more than once, the last entry wins. Entries for unknown ids are ignored.
+    // Advance one step (one tick; step_ticks() ticks in fast mode). Bodies with no entry in `inputs`
+    // get a neutral input. If a body appears more than once, the last entry wins. Entries for
+    // unknown ids are ignored.
     void step(std::span<const BodyInput> inputs);
+
+    // Fast mode (HANDOFF decision 25): each step covers `ticks` ticks (the play logic decides once a
+    // step), its physics in `substeps` equal parts (ticks must be a multiple of substeps). Full mode
+    // is 1 / 1. Set before the first step.
+    void set_step(int ticks, int substeps);
+    int step_ticks() const { return step_ticks_; }
+    Scalar dt() const { return static_cast<Scalar>(step_ticks_) * kTickDt; } // seconds a step covers
+    // Fast mode's engagement arm (section 29): a pass block's hands go on this many metres further
+    // apart than where the pair met (0 in full mode).
+    void set_engage_arm(Scalar metres) { engage_arm_ = step_ticks_ == 1 ? 0 : metres; }
+    Scalar engage_arm() const { return engage_arm_; }
+    // ... and its read-ahead: a decision held for a step reaches the field up to a step late (half
+    // of its extra ticks on average), so what a player sees "lag ticks ago" is read that many ticks
+    // nearer now, between two trail entries (FastMode::read_ahead x the step's extra ticks; 0 in
+    // full mode).
+    void set_read_ahead(Scalar ticks_factor) { read_ahead_ = step_ticks_ == 1 ? 0 : ticks_factor * static_cast<Scalar>(step_ticks_ - 1); }
+    // A position trail (one entry a tick, newest at pos - 1): where it was `lag` ticks ago.
+    template <std::size_t N> Vec2 read_trail(const std::array<Vec2, N>& trail, int pos, int lag) const
+    {
+        const int n = static_cast<int>(N);
+        auto at = [&](int l) { return trail[static_cast<std::size_t>(((pos - 1 - l) % n + n) % n)]; };
+        if (read_ahead_ <= 0 || lag <= 0) return at(lag);
+        const Scalar l = max(Scalar(0), static_cast<Scalar>(lag) - read_ahead_);
+        const int i = static_cast<int>(l);
+        const Scalar f = l - static_cast<Scalar>(i);
+        return at(i) + (at(i + 1) - at(i)) * f;
+    }
+    // ... and its hold scale: fast mode's hand fight tears free less often (fewer grabs at a beaten
+    // rusher), so each tear-free's grab chance is scaled up (FastMode::hold_scale; 1 in full mode).
+    void set_hold_scale(Scalar s) { hold_scale_ = step_ticks_ == 1 ? 1 : s; }
+    Scalar hold_scale() const { return hold_scale_; }
+    // A chance rolled every tick, rolled once a step instead: 1 - (1 - p)^ticks (p itself in full mode).
+    Scalar chance(Scalar p) const { return step_ticks_ == 1 ? p : Scalar(1) - std::pow(Scalar(1) - p, static_cast<Scalar>(step_ticks_)); }
 
     std::uint64_t tick() const { return tick_; }
     Scalar time() const { return static_cast<Scalar>(tick_) * kTickDt; }
@@ -95,6 +132,7 @@ public:
     std::uint64_t state_hash() const;
 
 private:
+    void physics_step(bool first);
     void apply_link_forces();
     void drive_and_move();
     void resolve_contacts();
@@ -115,6 +153,14 @@ private:
     // Per-tick scratch, indexed by body id.
     std::vector<Input> frame_inputs_;
     std::vector<Vec2> link_force_;
+    std::vector<std::pair<std::uint16_t, std::uint16_t>> near_; // broad phase: pairs that may touch this tick
+    int contact_iterations_ = 4; // kContactIterations (physics.h)
+    int step_ticks_ = 1;         // ticks a step covers (fast mode 2)
+    int substeps_ = 1;           // physics passes a step
+    Scalar phys_dt_ = kTickDt;   // seconds a physics pass covers
+    Scalar engage_arm_ = 0;      // m: fast mode's longer arm at a pass block's engagement
+    Scalar read_ahead_ = 0;      // ticks: fast mode's read-ahead on trails
+    Scalar hold_scale_ = 1;      // fast mode's grab chance at a tear-free
     std::vector<Vec2> contact_force_;
     std::vector<Vec2> pending_force_; // from apply_force, consumed by the next step
     std::vector<Vec2> pending_shock_; // from apply_impulse: balance only, next step

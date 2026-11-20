@@ -4,11 +4,11 @@
 
 namespace fsim {
 
-bool step_ball(Ball& b)
+bool step_ball(Ball& b, Scalar dt)
 {
     if (b.state != BallState::InFlight) return false;
-    b.vel.z -= kGravity * kTickDt;
-    b.pos += b.vel * kTickDt;
+    b.vel.z -= kGravity * dt;
+    b.pos += b.vel * dt;
     if (b.pos.z <= 0) {
         b.pos.z = 0;
         return false;
