@@ -267,11 +267,14 @@ void PassPlay::declare_protection(bool run)
         if (p == Protection::BOB && !rest.empty()) rest.erase(rest.begin()); // the back: the next one, either side
         // Seven and Max: each extra blocker absorbs the first threat left on his side (the tight end
         // on his; Max's fullback or second tight end on his).
+        // Each has that threat as his man (Rob 2026-11-20): he sets up on him from the snap and takes him
+        // the moment he comes (stay_in_inputs); the back leaves him alone.
         auto absorb = [&](int rcv) {
             if (rcv < 0) return;
             const Scalar side = w_.body(receivers_[std::size_t(rcv)]).pos.y >= 0 ? Scalar(1) : Scalar(-1);
             for (std::size_t k = 0; k < rest.size(); ++k)
                 if (rest[k].p.y * side > 0) {
+                    stay_assign_[std::size_t(rcv)] = rest[k].d;
                     rest.erase(rest.begin() + std::ptrdiff_t(k));
                     return;
                 }
@@ -395,7 +398,7 @@ void PassPlay::slide_pickups()
             const int back_lag = 3 + static_cast<int>(std::lround(10 * (1 - unit(setup_.receivers[4].anticipation))));
             const Vec2 sb = seen(defenders_[std::size_t(i)], back_lag), sb2 = seen(defenders_[std::size_t(i)], back_lag + 6);
             const bool charging = sb.x < yards(4) && (sb.x - sb2.x) / (6 * kTickDt) < -2;
-            if (sb.x < yards(1.5) || charging) {
+            if ((sb.x < yards(1.5) || charging) && !kept_in_edge(sb)) {
                 pick_up(receivers_[4], i, true);
                 continue;
             }
@@ -547,7 +550,8 @@ void PassPlay::half_slide_pickups()
         // after the back had left on his route).
         const Vec2 seen_back2 = seen(defenders_[std::size_t(i)], back_lag + 6);
         const bool charging = seen_back.x < yards(4) && (seen_back.x - seen_back2.x) / (6 * kTickDt) < -2;
-        if (!back_blocking_ && screen_rcv_ != 4 && t >= Scalar(0.15) && t < back_release_ && ys <= yards(0.5) && (seen_back.x < yards(1.5) || charging)) {
+        if (!back_blocking_ && screen_rcv_ != 4 && t >= Scalar(0.15) && t < back_release_ && ys <= yards(0.5) && (seen_back.x < yards(1.5) || charging) &&
+            !kept_in_edge(seen_back)) {
             pick_up(receivers_[4], i, true);
             continue;
         }

@@ -91,6 +91,7 @@ std::string person_name(int p)
     case kPersonBenchDT: return "bench tackle";
     case kPersonBenchDB: return "bench defensive back";
     case kPersonBenchLB: return "bench linebacker";
+    case kPersonBenchOL: return "bench lineman";
     default: return "?";
     }
 }
@@ -221,6 +222,7 @@ int Game::stamina_of(int t, int p) const
     case kPersonBenchEdge: return tm.bench.edge.stamina;
     case kPersonBenchDT: return tm.bench.tackle.stamina;
     case kPersonBenchDB: return tm.bench.db.stamina;
+    case kPersonBenchOL: return tm.bench.ol.stamina;
     default: return tm.bench.lb.stamina;
     }
 }
@@ -228,7 +230,8 @@ int Game::stamina_of(int t, int p) const
 // Who plays this snap, and their ratings at their energy. Each backup takes at most one slot: the
 // tiredest starter in his group who's below Rules::energy.out_at (or already out) if the backup is
 // 10 fresher - the starter then stays out until he's back to back_at - else the starter furthest over
-// his slot's planned share of the snaps, if the backup is fresh. QBs and linemen don't rotate.
+// his slot's planned share of the snaps, if the backup is fresh. The swing lineman comes in only for
+// a lineman under ol_out_at, who stays out until ol_back_at. QBs don't rotate.
 void Game::prepare_snap(PassSetup& s, int o)
 {
     const int d = 1 - o;
@@ -243,14 +246,18 @@ void Game::prepare_snap(PassSetup& s, int o)
     for (int k = 0; k < 2; ++k) def.backers[std::size_t(k)] = kPersonBacker + k;
     if (er.on) {
         for (auto& team : load_)
-            for (PlayerLoad& pl : team)
-                if (pl.out && pl.energy >= er.back_at) pl.out = false;
-        auto rotate = [&](std::array<PlayerLoad, kPeople>& L, int snaps, int backup, std::initializer_list<int*> slots, Scalar share) {
+            for (int p = 0; p < kPeople; ++p) {
+                PlayerLoad& pl = team[std::size_t(p)];
+                const bool ol = p >= kPersonLine && p < kPersonRush;
+                if (pl.out && pl.energy >= (ol ? er.ol_back_at : er.back_at)) pl.out = false;
+            }
+        auto rotate = [&](std::array<PlayerLoad, kPeople>& L, int snaps, int backup, std::initializer_list<int*> slots, Scalar share,
+                          Scalar out_at) {
             int* pick = nullptr;
             Scalar lowest = 1e9;
             for (int* sl : slots) {
                 const PlayerLoad& pl = L[std::size_t(*sl)];
-                if ((pl.out || pl.energy < er.out_at) && pl.energy < lowest) {
+                if ((pl.out || pl.energy < out_at) && pl.energy < lowest) {
                     lowest = pl.energy;
                     pick = sl;
                 }
@@ -260,6 +267,7 @@ void Game::prepare_snap(PassSetup& s, int o)
                 *pick = backup;
                 return;
             }
+            if (share >= 1) return; // no planned rotation (the line)
             Scalar over = 0;
             pick = nullptr;
             for (int* sl : slots) {
@@ -274,12 +282,13 @@ void Game::prepare_snap(PassSetup& s, int o)
         auto& lo = load_[std::size_t(o)];
         auto& ld = load_[std::size_t(d)];
         const int os = unit_snaps_[std::size_t(o)][0], ds = unit_snaps_[std::size_t(d)][1];
-        rotate(lo, os, kPersonBenchRB, {&off.rec[4]}, er.share_rb);
-        rotate(lo, os, kPersonBenchWR, {&off.rec[0], &off.rec[1], &off.rec[2], &off.rec[3]}, er.share_wr);
-        rotate(ld, ds, kPersonBenchEdge, {&def.rush[0], &def.rush[3]}, er.share_edge);
-        rotate(ld, ds, kPersonBenchDT, {&def.rush[1], &def.rush[2]}, er.share_dt);
-        rotate(ld, ds, kPersonBenchDB, {&def.def[0], &def.def[1], &def.def[2], &def.def[3], &def.def[5], &def.def[6]}, er.share_db);
-        rotate(ld, ds, kPersonBenchLB, {&def.def[4], &def.backers[0], &def.backers[1]}, er.share_lb);
+        rotate(lo, os, kPersonBenchRB, {&off.rec[4]}, er.share_rb, er.out_at);
+        rotate(lo, os, kPersonBenchWR, {&off.rec[0], &off.rec[1], &off.rec[2], &off.rec[3]}, er.share_wr, er.out_at);
+        rotate(lo, os, kPersonBenchOL, {&off.line[0], &off.line[1], &off.line[2], &off.line[3], &off.line[4]}, 1, er.ol_out_at);
+        rotate(ld, ds, kPersonBenchEdge, {&def.rush[0], &def.rush[3]}, er.share_edge, er.out_at);
+        rotate(ld, ds, kPersonBenchDT, {&def.rush[1], &def.rush[2]}, er.share_dt, er.out_at);
+        rotate(ld, ds, kPersonBenchDB, {&def.def[0], &def.def[1], &def.def[2], &def.def[3], &def.def[5], &def.def[6]}, er.share_db, er.out_at);
+        rotate(ld, ds, kPersonBenchLB, {&def.def[4], &def.backers[0], &def.backers[1]}, er.share_lb, er.out_at);
     }
     const Team& T = day_[std::size_t(o)];
     const Team& D = day_[std::size_t(d)];
@@ -299,7 +308,7 @@ void Game::prepare_snap(PassSetup& s, int o)
     if (er.on) tire(s.qb, energy(o, kPersonQB), er);
     for (int i = 0; i < 5; ++i) {
         s.receivers[std::size_t(i)] = skill(T, off.rec[std::size_t(i)]);
-        s.line[std::size_t(i)] = T.line[std::size_t(i)];
+        s.line[std::size_t(i)] = off.line[std::size_t(i)] == kPersonBenchOL ? T.bench.ol : T.line[std::size_t(i)];
         if (!er.on) continue;
         tire(s.receivers[std::size_t(i)], energy(o, off.rec[std::size_t(i)]), er);
         tire(s.line[std::size_t(i)], energy(o, off.line[std::size_t(i)]), er);
@@ -1080,7 +1089,13 @@ PassSetup Game::setup_for_next()
         const bool zone = s.coverage == Coverage::Cover2 || s.coverage == Coverage::Tampa2 || s.coverage == Coverage::Cover3 ||
                           s.coverage == Coverage::Cover3Match || s.coverage == Coverage::Cover4 || s.coverage == Coverage::Palms;
         const Scalar um = u01(), up = u01();
-        s.mug = (pressure || zone) && state_.yardline < 95 && um < (pressure ? Scalar(0.10) : Scalar(0.05)) * dk;
+        const Scalar mug_rate = (pressure ? Scalar(0.10) : Scalar(0.05)) * dk;
+        // Double or single (Rob 2026-11-20): the double mug on 70% of the pressure looks and half the
+        // Cover 3 / 3 Match ones; the two-high calls mug single only. (One roll: um below the double
+        // share of the rate is a double mug.)
+        const bool c3 = s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match;
+        const Scalar dbl = pressure ? Scalar(0.7) : c3 ? Scalar(0.5) : Scalar(0);
+        if ((pressure || zone) && state_.yardline < 95 && um < mug_rate) s.mug = um < mug_rate * dbl ? MugLook::Double : MugLook::Single;
         s.press_bail = (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) && up < Scalar(0.10) * dk;
     }
     // Cover 1 with the robber sent: about 45% of Cover 1 calls at league average, 60% on 3rd and medium.

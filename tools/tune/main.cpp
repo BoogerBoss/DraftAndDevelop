@@ -105,7 +105,8 @@ bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike cre
 Front g_front = Front::Even; // --front even|over|under|wide|goal|odd
 bool g_twist = false;
 int g_hustle = -1;                        // --hustle N: every defender's hustle (passing and running tuners)
-bool g_mug = false, g_press_bail = false; // --mug, --pressbail: every zone call mugs / every Cover 3 presses and bails
+MugLook g_mug = MugLook::None;            // --mug / --single-mug: every eligible call shows a double / single mug
+bool g_press_bail = false;                // --pressbail: every Cover 3 presses and bails
 double g_disguise = -1;                   // --disguise X: the disguise rate (default 0.3)        // --twist: the --stunt games are tackle twists
 bool g_no_menu = false; // --no-menu: games call only Jet and the half slide
 bool g_menu = false;    // --protection menu: the offense's AI calls from the whole protection menu
@@ -563,6 +564,8 @@ int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool 
     s.coverage = static_cast<Coverage>(cov);
     s.seed = seed;
     s.full_line = eleven || run;
+    s.protection = g_protection; // --protection / --personnel apply to the trace too
+    s.personnel = g_personnel;
     if (run) { s.run = play; ai = true; }
     PassPlay p(s);
     std::printf("%s vs %s, seed %llu\n", p.pass_concept().name, to_string(s.coverage), static_cast<unsigned long long>(seed));
@@ -603,11 +606,14 @@ int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool 
             const Vec2 tg = p.coverage_target(d);
             std::printf("  D%d %-16s (%5.1f,%6.1f) on %2d -> (%5.1f,%6.1f)%s\n", d, to_string(p.job(d)), b.pos.x / kMetresPerYard,
                         b.pos.y / kMetresPerYard, p.zone_match(d), tg.x / kMetresPerYard, tg.y / kMetresPerYard, b.is_down() ? " DOWN" : "");
+            if (s.full_line && p.blitzing(d)) std::printf("      picked up: %s\n", p.picked_up_by(d) < 0 ? "NO" : p.picked_up_by(d) == 5 ? "back" : "line/kept-in");
         }
     }
     const PassReport& r = p.report();
     std::printf("result: %s, target %d, thrown at %.2f s, separation %.1f yd, air %.1f, yards %.1f%s\n", to_string(r.outcome), r.target,
                 r.time_to_throw, r.separation / kMetresPerYard, r.air_yards / kMetresPerYard, r.yards / kMetresPerYard, r.touchdown ? " TD" : "");
+    std::printf("  protection %s (personnel %d), rushers %d, unblocked %s, pressure %s, sack %s\n", to_string(r.protection), s.personnel, r.rushers,
+                r.unblocked ? "yes" : "no", r.pressured ? "yes" : "no", r.outcome == PassOutcome::Sack ? "yes" : "no");
     std::printf("  tackling: attempts %d misses %d arm %d wraps %d broken %d, ended at %.2f s, carrier %s\n", r.tackling.attempts, r.tackling.misses,
                 r.tackling.arm_tackles, r.tackling.wraps, r.tackling.broken, r.end_time,
                 r.target >= 0 && p.world().body(p.receiver(r.target)).is_down() ? "down" : "up");
@@ -908,7 +914,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--scan")) g_scan = 1;
         if (!std::strcmp(argv[i], "--no-menu")) g_no_menu = true;
         if (!std::strcmp(argv[i], "--twist")) g_twist = true;
-        if (!std::strcmp(argv[i], "--mug")) g_mug = true;
+        if (!std::strcmp(argv[i], "--mug")) g_mug = MugLook::Double;
+        if (!std::strcmp(argv[i], "--single-mug")) g_mug = MugLook::Single;
         if (!std::strcmp(argv[i], "--hustle") && i + 1 < argc) g_hustle = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--pressbail")) g_press_bail = true;
         if (!std::strcmp(argv[i], "--disguise") && i + 1 < argc) g_disguise = std::atof(argv[i + 1]);

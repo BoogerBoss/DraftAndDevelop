@@ -116,6 +116,9 @@ TEST_CASE("clutch: a big moment lifts the clutch and takes from the rest")
             every_player(t, [](auto& r) { r.concentration = 20; }); // few lapses: see clutch alone
             t.qb.clutch = 1;
             t.receivers[0].clutch = 20;
+            t.qb.resilience = 20;              // no dip after his own mistake: see clutch alone
+            t.receivers[0].resilience = 20;
+            t.bench.wr = t.receivers[0]; // a rotated-in receiver plays with the same ratings
         }
         Game game(gs);
         for (int guard = 0; guard < 400 && !game.over(); ++guard) {

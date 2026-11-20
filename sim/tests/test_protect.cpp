@@ -199,11 +199,44 @@ TEST_CASE("Seven keeps the tight end in; Max the fullback too")
         if (p.fullback() >= 0 && p.stays_in(p.fullback())) ++fb_in;
     }
     MESSAGE("max: tight end in " << te_in << "/" << n << ", fullback in " << fb_in << "/" << n);
-    CHECK(te_in + fb_in >= n); // one of them is often the first read (he runs his route)
+    CHECK(te_in == n); // even as the first read: the protection is the call (the QB skips his steps)
+    CHECK(fb_in == n);
     // Without a tight end, Seven is the half slide.
     PassSetup s = eleven(kSmash, Coverage::Cover3, 5);
     s.protection = Protection::SevenL;
     CHECK(PassPlay(s).protection_call() == Protection::HalfSlideL);
+}
+
+TEST_CASE("max against Cover 0: the fullback's man lines up at linebacker depth, never inside the line")
+{
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        PassSetup s = eleven(0, Coverage::Cover0, 4000 + seed);
+        s.personnel = 21;
+        s.protection = Protection::MaxL;
+        PassPlay p(s);
+        for (int d = 0; d < 7; ++d) CHECK(p.world().body(p.defender(d)).pos.x >= yards(0.5) - Scalar(0.01));
+        // The defender on the fullback: 4 yd off at least, not pressed.
+        const int fb = p.fullback();
+        REQUIRE(fb >= 0);
+        for (int d = 0; d < 5; ++d)
+            if (p.job(d) == Job::Man && p.zone_match(d) == fb) CHECK(p.world().body(p.defender(d)).pos.x >= yards(4) - Scalar(0.01));
+    }
+}
+
+TEST_CASE("max against Cover 0 gives up fewer sacks than it did (39.7%)")
+{
+    int sacks = 0, n = 0;
+    for (int c = 0; c < 8; ++c)
+        for (std::uint64_t seed = 1; seed <= 25; ++seed) {
+            PassSetup s = eleven(c, Coverage::Cover0, 4100 + seed * 7 + std::uint64_t(c));
+            s.personnel = 21;
+            s.te_side = seed % 2 ? 1 : -1;
+            s.protection = Protection::MaxL;
+            ++n;
+            sacks += PassPlay(s).run().outcome == PassOutcome::Sack ? 1 : 0;
+        }
+    MESSAGE("max vs Cover 0 sacks " << sacks << "/" << n);
+    CHECK(double(sacks) / n < 0.36);
 }
 
 TEST_CASE("the protection menu calls every protection over a run of looks, and is deterministic")

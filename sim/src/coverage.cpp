@@ -307,21 +307,40 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         }
     }
 
+    // Man alignment on a man in the backfield or on the line (Rob 2026-11-20): never on the offence's
+    // side of the ball. A fullback (or anyone 1.5+ yd off the line) can't be pressed - his man sits
+    // at linebacker depth, 4 yd off the ball at least; nobody lines up closer than half a yard. (T: pressed
+    // a yard off the fullback, the Cover 0 defender started inside the line and came free every time.)
+    for (int i = 0; i < 7; ++i) {
+        const int k = man_[std::size_t(i)];
+        if (k < 0 || roles_[std::size_t(i)].job != Job::Man) continue;
+        const Vec2 rs = start_[std::size_t(k)] / kMetresPerYard;
+        ManTech& m = man_tech_[std::size_t(i)];
+        if (rs.x < Scalar(-1.5)) {
+            if (m.press) m.phase = ManPhase::Read;
+            m.press = false;
+            spots[i].x = max(spots[i].x, Scalar(4));
+        }
+        spots[i].x = max(spots[i].x, Scalar(0.5));
+        m.cushion0 = yards(spots[i].x - rs.x);
+    }
     // A two-high call shown as single-high: the safety on the lean side sits in the middle, the
     // other is down in the box at 8 yd (as Cover 3's rotated safety).
     if (two_high && disguised_) {
         spots[5] = {13, lean_ * Scalar(2)};
         spots[6] = {8, -lean_ * Scalar(4)};
     }
-    // The mug look (Rob 2026-11-20; R: 13 8.1-8.2): two defenders walked up into the A gaps at 1.5 yd
-    // showing pressure. What comes from it depends on the call - the protection can't tell:
-    //  MugBail (Cover 3 / 3 Match): both bail to their hooks;
-    //  MugFire (the fire zone): the lean-side mug is the blitzing Mike, the other bails to the hook;
-    //  MugZero (Cover 0): the A-gap safety and the Mike (on the back) are the mugs;
-    //  the other zone calls: the Mike alone mugs and bails.
+    // The mug look (Rob 2026-11-20; R: 13 8.1-8.2): defenders walked up into the A gaps at 1.5 yd
+    // showing pressure - one (a single mug) or two (a double mug). What comes from it depends on the
+    // call - the protection can't tell:
+    //  Cover 3 / 3 Match: single - the Mike bails; double - the Mike and the weak hook, both bail;
+    //  the fire zone: single - the Mike, who blitzes; double - plus the weak safety, who bails;
+    //  Cover 0: single - the A-gap safety, rushing; double - plus the Mike (on the back);
+    //  the two-high calls: single only - the Mike, bailing.
     // A bailing mug takes a show step at the snap (half a yard forward, 0.2 s), then drops.
     mug_.fill(false);
-    if (setup_.mug && setup_.full_line && !setup_.creeper) {
+    if (setup_.mug != MugLook::None && setup_.full_line && !setup_.creeper) {
+        const bool two = setup_.mug == MugLook::Double;
         auto mug_at = [&](int i, Scalar s) {
             spots[i] = {1.5, s * Scalar(1.0)};
             mug_[std::size_t(i)] = true;
@@ -329,26 +348,28 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         switch (setup_.coverage) {
         case Coverage::Cover3:
         case Coverage::Cover3Match:
-            mug_at(4, lean_);
-            if (roles_[6].job == Job::Hook) mug_at(6, -lean_);
+            mug_at(4, two ? lean_ : Scalar(0));
+            if (two && roles_[6].job == Job::Hook) mug_at(6, -lean_);
             break;
         case Coverage::FireZone:
             mug_at(4, lean_);
-            mug_at(6, -lean_);
+            if (two) mug_at(6, -lean_);
             break;
         case Coverage::Cover0:
             mug_at(5, lean_);
-            mug_at(4, -lean_);
+            if (two) mug_at(4, -lean_);
             break;
         case Coverage::Cover2:
         case Coverage::Tampa2:
         case Coverage::Cover4:
         case Coverage::Palms:
-            mug_at(4, lean_);
+            mug_at(4, Scalar(0));
             break;
         default: break;
         }
-        for (bool m : mug_) report_.mugged = report_.mugged || m;
+        int n = 0;
+        for (bool m : mug_) n += m ? 1 : 0;
+        report_.mugged = n >= 2 ? MugLook::Double : n == 1 ? MugLook::Single : MugLook::None;
     }
     // Press-bail: Cover 3's corners show press on #1 (a yard off, inside shade) and bail to their
     // thirds at the snap.

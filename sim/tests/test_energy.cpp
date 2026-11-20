@@ -100,6 +100,36 @@ TEST_CASE("in games the rotation hits the planned shares; QBs and linemen play e
     CHECK(cb / n > 0.93);
 }
 
+TEST_CASE("the swing lineman: in only for a spent lineman (under 50), who sits until 70")
+{
+    auto run = [](Scalar out_at, int& bench, int& low_in) {
+    for (int g = 0; g < 6; ++g) {
+        GameSetup gs;
+        gs.seed = 7300 + std::uint64_t(g);
+        gs.rules.energy.ol_out_at = out_at;
+        for (Team& t : gs.teams) {
+            for (LinemanRatings& l : t.line) l.stamina = 1;
+            for (int i = 0; i < 5; ++i) t.fatigue[std::size_t(kPersonLine + i)] = 1; // kickoff at 70
+        }
+        Game game(gs);
+        game.play_all();
+        for (int t = 0; t < 2; ++t) {
+            bench += game.load(t, kPersonBenchOL).snaps;
+            for (int i = 0; i < 5; ++i) low_in += game.load(t, kPersonLine + i).low < 40 ? 1 : 0;
+        }
+    }
+    };
+    int bench = 0, low_in = 0, never = 0, low_never = 0;
+    run(50, bench, low_in);
+    run(0, never, low_never);
+    MESSAGE("6 worn-out games: swing lineman snaps " << bench << " (" << never << " with no subs), linemen under 40: " << low_in << " ("
+                                                      << low_never << ")");
+    CHECK(bench > 0);
+    CHECK(never == 0);
+    CHECK(low_in < low_never); // one backup: the tiredest gets a breather
+    // Normal stamina: he never plays (the rotation test: the centre takes every snap).
+}
+
 TEST_CASE("energy: fatigue and wear set the kickoff level, workload builds, halftime restores")
 {
     GameSetup gs;

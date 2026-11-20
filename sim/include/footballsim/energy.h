@@ -50,11 +50,12 @@ struct EnergyRules {
     Scalar physical = Scalar(0.3);
     Scalar technical = Scalar(0.1);
     Scalar mental = Scalar(0.1);
-    // Substitutions (normal rotation): out below, back in at; QBs and linemen only below the floor
-    // (and only with a backup - none yet).
+    // Substitutions (normal rotation): out below, back in at. Offensive linemen (Rob 2026-11-20): only
+    // when spent - out below ol_out_at, back at ol_back_at - and never for a planned share. QBs never.
     Scalar out_at = 72;
     Scalar back_at = 88;
-    Scalar never_sub_above = 50;
+    Scalar ol_out_at = 50;
+    Scalar ol_back_at = 70;
     // Planned shares of the snaps (proposal #32 placeholders): a starter rotates out for a snap when
     // he's above his slot's share so far and his backup is fresh.
     Scalar share_rb = Scalar(0.62);

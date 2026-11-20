@@ -126,14 +126,17 @@ two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30%
   running to their halves at the snap - on 0.5 x the disguise share (15% at the default). The safety
   rotating up from 8 yd is late to his half: it costs the defence about 0.2 yards a dropback against
   Cover 2 / 4 when it doesn't fool the QB. (T: 0.6 x with the other disguises, 2.9 sacks a team a game.)
-- **The mug look** (Rob 2026-11-20; R: 13 8.1-8.2): two defenders walked up into the A gaps at
-  (1.5, ±1.0) showing pressure. What it is depends on the call - the protection's count can't tell:
-  - Cover 3 / 3 Match (*MugBail*): the Mike and the weak hook, both bail to their hooks.
-  - Fire zone (*MugFire*): the Mike (his blitz, the lean-side A gap) and the weak safety, who bails
-    to the middle hook.
-  - Cover 0 (*MugZero*): the A-gap safety (rushing) and the Mike (man on the back - he rushes when the
-    back stays in).
-  - Cover 2, Tampa 2, quarters, palms: the Mike alone, bailing.
+- **The mug look** (Rob 2026-11-20; R: 13 8.1-8.2): defenders walked up into the A gaps at 1.5 yd
+  showing pressure - a **single mug** (one, the Mike, head up on the centre or in the lean-side A
+  gap) or a **double mug** (two, at ±1.0). What it is depends on the call - the protection's count
+  can't tell:
+  - Cover 3 / 3 Match: single - the Mike, who bails; double - the Mike and the weak hook, both bail
+    to their hooks.
+  - Fire zone: single - the Mike, who blitzes the lean-side A gap; double - plus the weak safety, who
+    bails to the middle hook.
+  - Cover 0: single - the A-gap safety, rushing; double - plus the Mike (man on the back - he rushes
+    when the back stays in).
+  - Cover 2, Tampa 2, quarters, palms: single only - the Mike, bailing.
   - A bailer takes a show step at the snap (half a yard forward for 0.2 s), then drops to his job.
   - Measured (T; 11-on-11 tuner, every eligible call mugged, yards a dropback / sacks): fire zone 8.3 /
     5.0% (9.8 / 4.0% without), Cover 0 4.3 / 7.1% (5.3 / 11.5%: the A-gap safety is picked up more,
@@ -142,10 +145,13 @@ two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30%
     walked-up pressure (section 17) - checking out of runs against a bail is the disguise working.
 - **Press-bail** (Rob 2026-11-20): Cover 3 / 3 Match corners show press on #1 (a yard off, half a yard
   inside) and bail to their thirds at the snap: no jam, and a deep third played from the line. With
-  one safety deep and both #1s pressed, the QB's pre-snap guess is man (section 14).
+  one safety deep and both #1s pressed, the QB sometimes guesses man before the snap (the press
+  alert, section 14: 35-80% by his decisions).
 - **Call sheet** (T): the mug on 10% of Cover 0 and fire-zone calls and 5% of the other zone calls,
   press-bail on 10% of Cover 3 / 3 Match - all x the disguise dial / 30; no mug inside the 5 or with a
-  creeper. (T: mugs at 15% / 8% gave 21.2 points and 2.88 sacks a team a game.)
+  creeper. Of the mugs, double on 70% of the Cover 0 / fire-zone ones and half the Cover 3 / 3 Match
+  ones; the two-high calls mug single. (T: mugs at 15% / 8% gave 21.2 points and 2.88 sacks a team a
+  game.) Tuner: `--mug` (every eligible call double-mugs), `--single-mug`.
 
 ### Cover 1 (man free) and Cover 1 robber blitz
 | Defender | Spot | Job |
@@ -170,6 +176,11 @@ two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30%
   (nickels), shaded **0.7 inside**, because with no help you take away the inside (R, man technique).
 - D5 blitzes the A gap from (4.5, 2 on the lean side); D6 comes off the edge (y = 5.5) on the
   other side. Six rush; seven if the back stays in to block (green dog, section 10).
+- **Man alignment on a back or a lineman** (Cover 0, Cover 1, 2-Man; Rob 2026-11-20): nobody lines
+  up on the offence's side of the ball. The man on a fullback (or anyone 1.5+ yd off the line) isn't
+  pressed - he sits at linebacker depth, 4 yd off the ball at least - and nobody is closer than half a
+  yard. (T: pressed a yard off the fullback, the Cover 0 defender started inside the offensive line
+  and came free on every snap.)
 
 ### Cover 3 and Cover 3 Match
 | Defender | Spot | Job | Landmark | Band | Carry |
@@ -456,8 +467,33 @@ middle as a robber instead.
     the line or charging it), until 0.6 s.
   - **Seven:** a half slide with the tight end kept in on his edge - he takes any blitzer on his half
     (outside half a yard) inside 3 yd of the line. **Max:** Seven plus the fullback (or the second
-    tight end) - the fullback takes the first blitzer on his side, inside or out. A kept-in man who
-    is the first read runs his route. Each absorbs the next threat on his side in the hot count.
+    tight end) - the fullback takes the first blitzer on his side, inside or out. They stay in even
+    when one is the concept's first read (the protection is the call; the QB skips their steps).
+    Each absorbs the next threat on his side in the hot count, and that threat is his man (Rob
+    2026-11-20): he takes him the moment he comes inside 4 yd of the line, with no scan lag, and the
+    back leaves him alone - as he does any blitzer coming from outside a kept-in man who hasn't got
+    anyone yet (the back starts 4-5 yd inside and lost that race to the edge).
+  - **Max's read** (Rob 2026-11-20): with two kept in, the two or three routes left are a shot. From
+    0.1 s after the set he reads them deepest first and throws the first whose window passes (before
+    the concept's steps). Against a zero look (nobody deep) he takes a window 0.5 m tighter - no help
+    over the top - and throws a man 8+ yd downfield with a 1 m step on his defender without waiting
+    for the break (the go).
+  - **Max against Cover 0** (Rob 2026-11-20: it should be even or better there; 2-Man beating it is
+    right). T, 11-on-11 tuner, 21 personnel, every concept forced into Max:
+
+    | | Sacks vs Cover 0 | Yards a dropback vs Cover 0 |
+    |---|---|---|
+    | Before | 39.7% | about 3 |
+    | Kept in when first read; fullback's man off the line | 36.7% | - |
+    | Max's read | 33.9% | 4.8 |
+    | The go; the count's man for each kept-in blocker | 32.5% | 4.7 |
+    | Half slide, same personnel (for comparison) | 21.1% | 3.5 |
+
+    Still behind the half slide: in the traces nearly every rusher is picked up, but blitzers beat
+    the back, tight end and free guard in their one-on-ones (46% of the pressures), the spare blockers
+    never double-team, and press-man receivers with no help have only about a yard of separation at
+    2 s - the concept's routes break after the sack comes. (T: keeping the back in to 1.4 s made it
+    worse, 46%: his man joins the rush.) Against zones Max is now the safest call (sacks 0.3-0.8%).
   - **Kept-in blockers** (all of them, Rob 2026-11-20): with nobody coming between 0.15 and 0.8 s
     they give the end on their side one shove as he passes (within 1.2 m: about 1500 N back upfield
     and a little wider, 6 ticks); they release at 1 s unless a blitzer is still coming at the QB on
@@ -837,9 +873,10 @@ are all his **decisions** rating (r below = decisions / 100).
   (disguise quality fixed at average until the coordinator has a dial): 0.17 at 30, 0.37 at 80, 0.45
   at 99.
 - **The press alert** (Rob 2026-11-20): his pre-snap man / zone guess (which branch the first read
-  takes) is man against no safety deep, or against one deep with both #1s pressed (a defender within
-  2 yd of each at the snap) - fooled by Cover 3's press-bail. He re-reads man or zone after the snap
-  as before.
+  takes) is man against no safety deep, and sometimes against one deep with both #1s pressed (a
+  defender within 2 yd of each at the snap): on 0.35 + 0.45 x decisions of those looks (T: 35% at 0,
+  82% at 100), so it isn't a sure thing either way - Cover 3's press-bail fools him only when he
+  bites. He re-reads man or zone after the snap as before.
 - **The side** (12 2.6): symmetric concepts start on the side that scores higher:
   - -1 per underneath defender (under 10 yd deep) more than 4 yd to that side;
   - one-high: +0.8 if the post safety is shaded 2+ yd the other way; +0.4 if the rotated-down
@@ -2145,7 +2182,12 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   below 72 (or already out) if the backup is 10 fresher - that starter stays out until he's back to
   88 - else the starter furthest over his slot's planned share of the snaps, if the backup is at 85+.
   Planned shares: back 62%, receivers 90%, ends 80%, tackles 68%, linebackers 93%, defensive backs
-  97%. QBs and linemen never come out (no backups for them; the proposal subs them only below 50).
+  97%. QBs never come out.
+- **The swing lineman** (Rob 2026-11-20): one backup offensive lineman (the default lineman less 7).
+  He comes in only for a spent lineman - the tiredest under 50, if he's 10 fresher - who sits until
+  he's back to 70; no planned share, so a normal line plays every snap. (T: 6 games with every
+  lineman at stamina 1 and kicking off at 70: the swing man played 167 snaps, and linemen ending a
+  game under 40 went from 33 to 10 - one backup can rest only one at a time.)
 - **Reported** (`Game::load`): each person's energy, kickoff level, cap, lowest, workload, game load
   (workload / 400), snaps, engagements (hands locked on him or by him) and falls; each unit's snaps.
 - **Measured** (T; 400 games, all stamina 75; share of the unit's snaps / lowest energy / game load):
@@ -2163,9 +2205,11 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   A corner with stamina 30 bottoms out about 58 in a game, with 95 about 84. Games are unchanged: 21.6
   points, 2.76 sacks, 4.14 yards a carry. Energy matters in long drives, the hurry-up and after long
   runs; a normal snap costs about what the time between snaps gives back.
+- **Review note** (Rob 2026-11-20): accepted for now - energy shouldn't be a big problem for a player
+  who isn't fatigued or worn. The costs and recovery may need tuning once it's played.
 - **Not built:** injuries (the proposal's x (1 + (80 - E) / 40) below 80), the kick units' energy,
   the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60, back at 92 / 88 /
-  85) and snap limits, backups for QBs and linemen, a second backup per group, heat and altitude.
+  85) and snap limits, a backup QB, a second backup per group, heat and altitude.
 
 ## 26. Resilience and the coaches' minds
 

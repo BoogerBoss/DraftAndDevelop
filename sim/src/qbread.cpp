@@ -441,13 +441,15 @@ void PassPlay::presnap_read()
     read_side_ = choose_side();
     sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * r;
     // His guess until he sees them move: man against no safety deep - or (Rob 2026-11-20, the press
-    // alert) against one deep with both #1s pressed (within 2 yd of them at the snap).
+    // alert) sometimes against one deep with both #1s pressed (within 2 yd of them at the snap): on
+    // 0.35 + 0.45 x decisions of those looks (35% to 80%), so press-bail can't count on him biting.
     bool press_look = true;
     for (int k = 0; k < 2; ++k) {
         const int cb = cb1_[std::size_t(k)];
         press_look = press_look && cb >= 0 && length(snap_def_[std::size_t(cb)] - start_[std::size_t(k == 0 ? 0 : 3)]) < yards(2);
     }
-    man_read_ = shell_read_ == Shell::Zero || (press_look && shell_read_ == Shell::Closed);
+    const bool press_guess = press_look && shell_read_ == Shell::Closed && rng01() < Scalar(0.35) + Scalar(0.45) * r;
+    man_read_ = shell_read_ == Shell::Zero || press_guess;
     report_.man_guess = man_read_;
     const PassConcept& c = pass_concept();
     for (int k = 0; k < c.step_count; ++k) {
@@ -617,6 +619,34 @@ Input PassPlay::read_qb_ai()
         const Route rt = route_of(rcv);
         return rt == Route::Hitch || rt == Route::Flat || rt == Route::Drag || rt == Route::Shallow ? Scalar(0.25) : Scalar(0);
     };
+    // Max protection's read (Rob 2026-11-20): with two kept in to block (Max), the two or three
+    // routes left are a shot - he reads them deepest first and throws to the first whose window
+    // passes, from the set on; the concept's steps (built for five) come after. Against Cover 0 the
+    // eight blockers buy the time and no safety helps the one-on-ones. (T: on the concept's steps -
+    // the blockers' skipped - Max against Cover 0 was coverage sacks.)
+    if (report_.stayed_in >= 2 && t >= set + Scalar(0.1)) {
+        int order[5] = {-1, -1, -1, -1, -1}, n = 0;
+        for (int i = 0; i < 5; ++i)
+            if (!blocking(i) && i != 4) order[n++] = i;
+        std::stable_sort(order, order + n, [&](int a, int b) { return catch_spot(a).x > catch_spot(b).x; });
+        // Nobody deep (a zero look): no help over the top - he gives his man a shot one-on-one,
+        // taking a window 0.5 m tighter.
+        const Scalar shot = shell_read_ == Shell::Zero ? -Scalar(0.5) : Scalar(0);
+        for (int k = 0; k < n; ++k) {
+            const int i = order[k];
+            // On a zero look he needn't wait for the break: a man 8+ yd downfield with a step on his
+            // defender (1 m) is thrown now - the go (T: waiting for the dig's break at 15 yd, the
+            // sack came first).
+            const bool go = shot < 0 && pos(i).x > yards(8) && window_of(i) + step_noise_ >= Scalar(1.0);
+            if ((route_ready(i) && read_veto(i, shot)) || go) {
+                set_eyes(pos(i));
+                report_.throw_reason = ThrowReason::Read;
+                report_.read_step = steps_used_;
+                throw_to(i, ThrowType::Bullet);
+                return move;
+            }
+        }
+    }
     // The step: the key picks the receiver, the window says whether now.
     if (cur && t >= step_start_) {
         bool trig = false;

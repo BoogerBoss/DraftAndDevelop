@@ -195,8 +195,10 @@ inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
 }
 
 // The bench (Rob 2026-11-20; energy): one backup per rotating group - a back, a receiver, an edge
-// rusher, an interior lineman, a defensive back and a linebacker. QBs and linemen don't rotate.
+// rusher, an interior lineman, a defensive back and a linebacker - and a swing offensive lineman, who
+// comes in only for a spent lineman (Rules::energy.ol_out_at). QBs never come out.
 struct Bench {
+    LinemanRatings ol = backup_of(LinemanRatings::overall(75, 140));
     SkillRatings rb = backup_of(SkillRatings{});
     SkillRatings wr = backup_of(SkillRatings{});
     LinemanRatings edge = backup_of(LinemanRatings::edge_rusher(75));
@@ -220,6 +222,7 @@ enum Person : int {
     kPersonBenchDT,
     kPersonBenchDB,
     kPersonBenchLB,
+    kPersonBenchOL, // the swing lineman
     kPeople
 };
 std::string person_name(int person);

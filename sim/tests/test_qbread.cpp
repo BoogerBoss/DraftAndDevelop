@@ -194,11 +194,11 @@ TEST_CASE("a two-high call shown as single-high: the QB reads closed, the safeti
     CHECK(reid > 0);
 }
 
-TEST_CASE("the mug look: two in the A gaps; Cover 3 bails both, the fire zone sends one, Cover 0 sends the safety")
+TEST_CASE("the double mug: two in the A gaps; Cover 3 bails both, the fire zone sends one, Cover 0 sends the safety")
 {
     auto mugs = [](Coverage cov) {
         PassSetup s = eleven(2, cov, 1600);
-        s.mug = true;
+        s.mug = MugLook::Double;
         s.disguise = 0;
         PassPlay p(s);
         int at_line = 0, rushing = 0;
@@ -209,7 +209,7 @@ TEST_CASE("the mug look: two in the A gaps; Cover 3 bails both, the fire zone se
                 if (p.blitzing(i)) ++rushing;
             }
         }
-        CHECK(p.report().mugged);
+        CHECK(p.report().mugged == MugLook::Double);
         // A bailer is 6 yd or more off the line by 1.5 s.
         int deep = 0;
         while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
@@ -228,6 +228,27 @@ TEST_CASE("the mug look: two in the A gaps; Cover 3 bails both, the fire zone se
     CHECK(c3[2] >= 5); // everyone not rushing is in coverage
 }
 
+TEST_CASE("the single mug: one walked up over the centre; Cover 3 and Cover 2 bail him, Cover 0 sends him")
+{
+    for (Coverage cov : {Coverage::Cover3, Coverage::Cover2, Coverage::Cover0}) {
+        PassSetup s = eleven(2, cov, 1650);
+        s.mug = MugLook::Single;
+        s.disguise = 0;
+        PassPlay p(s);
+        CHECK(p.report().mugged == MugLook::Single);
+        int at_line = 0, rushing = 0;
+        for (int i = 0; i < 7; ++i) {
+            const Vec2 d = p.world().body(p.defender(i)).pos;
+            if (d.x < yards(2) && fsim::abs(d.y) < yards(1.5)) {
+                ++at_line;
+                if (p.blitzing(i)) ++rushing;
+            }
+        }
+        CHECK(at_line == 1);
+        CHECK(rushing == (cov == Coverage::Cover0 ? 1 : 0));
+    }
+}
+
 TEST_CASE("press-bail Cover 3: the corners show press, the QB guesses man, the corners bail to their thirds")
 {
     PassSetup s = eleven(2, Coverage::Cover3, 1700);
@@ -236,10 +257,27 @@ TEST_CASE("press-bail Cover 3: the corners show press, the QB guesses man, the c
     PassPlay p(s);
     CHECK(p.report().press_bail);
     CHECK(p.world().body(p.defender(0)).pos.x < yards(2.5));
-    CHECK(p.report().man_guess);
     while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
     CHECK(p.job(0) == Job::DeepThird);
     CHECK(p.world().body(p.defender(0)).pos.x > yards(7));
+    // The press alert is a chance, not a rule: 0.35 + 0.45 x decisions of the looks.
+    auto guesses = [](int decisions) {
+        int n = 0;
+        for (std::uint64_t seed = 1; seed <= 200; ++seed) {
+            PassSetup g = eleven(2, Coverage::Cover3, 1700 + seed);
+            g.press_bail = true;
+            g.disguise = 0;
+            g.qb.decisions = decisions;
+            n += PassPlay(g).report().man_guess ? 1 : 0;
+        }
+        return n;
+    };
+    const int lo = guesses(0), hi = guesses(100);
+    MESSAGE("press alert man guesses of 200: decisions 0 " << lo << ", 100 " << hi);
+    CHECK(lo > 40);
+    CHECK(lo < 100);
+    CHECK(hi > 130);
+    CHECK(hi < 190);
     // Honest Cover 3: zone guess.
     PassSetup h = eleven(2, Coverage::Cover3, 1700);
     h.disguise = 0;

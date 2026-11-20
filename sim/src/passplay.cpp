@@ -3223,6 +3223,27 @@ bool PassPlay::blitzer_free(int i) const
     return true;
 }
 
+// Seven / Max (Rob 2026-11-20): a blitzer coming from outside a kept-in tight end or fullback who
+// hasn't got anyone yet is his, not the back's - the back starts 4-5 yd inside and loses the race
+// to the edge. (T: the back taking the Cover 0 edge blitzer, the tight end beside him released into
+// his route at 1 s and the blitzer came free.)
+bool PassPlay::kept_in_edge(Vec2 at) const
+{
+    for (int i = 0; i < 4; ++i) {
+        const std::size_t u = std::size_t(i);
+        if (!stay_in_[u] || stay_pick_[u] >= 0 || w_.time() >= Scalar(1.0)) continue;
+        bool busy = false;
+        for (const Pickup& pk : pickups_) busy = busy || pk.pair->blocker() == receivers_[u];
+        if (busy) continue;
+        const Vec2 me = w_.body(receivers_[u]).pos;
+        if (at.y * me.y > 0 && abs(at.y) >= abs(me.y) - yards(1)) return true;
+        // His assigned man (the count's): his, wherever he comes from.
+        const int a = stay_assign_[u];
+        if (a >= 0 && length(w_.body(defenders_[std::size_t(a)]).pos - at) < yards(1.5)) return true;
+    }
+    return false;
+}
+
 int PassPlay::picked_up_by(int defender) const
 {
     for (const Pickup& pk : pickups_) {
@@ -3247,13 +3268,15 @@ void PassPlay::setup_stay_in_and_motion()
     auto first_read = [&](int i) { return c.step_count > 0 && read_receiver(c.steps[0].a) == i; };
     const bool want = setup_.stay_in == 1;
     // Seven and Max (Rob 2026-11-20): the tight end stays in on his edge; Max keeps the fullback (or
-    // the second tight end) in too - unless he's the first read.
+    // the second tight end) in too - even when he's the first read: the protection is the call, and
+    // the QB's progression skips the blockers' steps (read_qb_ai). (T: kept out when he was the first
+    // read, Max against Cover 0 put 7-8 rushers on 6 blockers - 39.7% sacks.)
     const bool seven = prot_ == Protection::SevenL || prot_ == Protection::SevenR || prot_ == Protection::MaxL || prot_ == Protection::MaxR;
     const bool max = prot_ == Protection::MaxL || prot_ == Protection::MaxR;
-    if (seven && te_ >= 0 && !first_read(te_)) stay_in_[std::size_t(te_)] = true;
+    if (seven && te_ >= 0) stay_in_[std::size_t(te_)] = true;
     if (max) {
-        if (fb_ >= 0 && !first_read(fb_)) stay_in_[std::size_t(fb_)] = true;
-        else if (te2_ >= 0 && !first_read(te2_)) stay_in_[std::size_t(te2_)] = true;
+        if (fb_ >= 0) stay_in_[std::size_t(fb_)] = true;
+        else if (te2_ >= 0) stay_in_[std::size_t(te2_)] = true;
     }
     if (seven) {
         // The count already took the extra blockers off (declare_protection): the hot stands.
@@ -3310,6 +3333,16 @@ void PassPlay::stay_in_inputs(std::vector<BodyInput>& frame)
                 in = pk.pair->blocker_input(qb);
                 have = true;
             }
+        // His man from the count (Seven / Max): the moment he comes (a rusher inside 4 yd of the line),
+        // he's his - no scan lag; he's been watching him since the snap.
+        if (!have && stay_pick_[u] < 0) {
+            const int a = stay_assign_[u];
+            if (a >= 0 && roles_[std::size_t(a)].job == Job::Blitz && picked_up_by(a) < 0 && !w_.body(defenders_[std::size_t(a)]).is_down() &&
+                w_.body(defenders_[std::size_t(a)]).pos.x < yards(4)) {
+                pick_up(me, a, false, &br);
+                stay_pick_[u] = a;
+            }
+        }
         if (!have && stay_pick_[u] < 0) {
             const int lag = 3 + static_cast<int>(std::lround(9 * (1 - unit(br.anticipation))));
             for (int d = 0; d < 7 && stay_pick_[u] < 0; ++d) {
@@ -3577,6 +3610,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u32(static_cast<std::uint32_t>(wing_ + 1));
     h.add_u32(static_cast<std::uint32_t>(motion_ + 1));
     for (int v : stay_pick_) h.add_u32(static_cast<std::uint32_t>(v + 1));
+    for (int v : stay_assign_) h.add_u32(static_cast<std::uint32_t>(v + 1));
     for (bool v : stay_in_) h.add_u8(v ? 1 : 0);
     for (bool v : stalk_) h.add_u8(v ? 1 : 0);
     for (bool v : escort_) h.add_u8(v ? 1 : 0);

@@ -268,6 +268,8 @@ const char* to_string(StuntKind k);
 // starts his throw (then they go to his target); the AI uses it for his drop instead of his own
 // choice, then reads his progression as usual. Auto: the AI decides; a human looks middle.
 enum class EyesStart : std::uint8_t { Auto, Left, Middle, Right };
+// The mug look (Rob 2026-11-20): nobody walked up, one (single mug) or two (double mug) in the A gaps.
+enum class MugLook : std::uint8_t { None, Single, Double };
 const char* to_string(EyesStart e);
 
 // Pass protection (docs/research/football-philosophy/13 2.1, 4): Jet (five man blocks, the centre
@@ -386,7 +388,7 @@ struct PassReport {
     int read_branch = 0;           // read engine: 1 the key's trigger fired, 2 the step's default, 3 single-receiver step
     Shell shell_seen = Shell::Closed; // the shell he read before the snap
     bool disguised = false;        // the defence showed a disguised shell
-    bool mugged = false;           // ... showed A-gap pressure and dropped (mug / bail)
+    MugLook mugged = MugLook::None; // ... showed A-gap pressure: a single or a double mug
     bool press_bail = false;       // ... showed press and bailed (Cover 3)
     bool man_guess = false;        // the QB's pre-snap man / zone guess was man
     bool fooled = false;           // a disguise fooled him before the snap
@@ -471,11 +473,10 @@ struct PassSetup {
     // fullback (11: nickel, 12 / 21: base). backers[0] is the left one (defender 2), [1] the right (3).
     std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()};
     Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap (a two-high call shows single-high: x0.5)
-    // More disguise (Rob 2026-11-20): mug - two defenders walk up into the A gaps showing pressure
-    // (Cover 3: both bail; the fire zone: one comes, one bails; Cover 0: both come; the other zone
-    // calls: the Mike alone, bailing); press_bail - Cover 3's corners show press and bail to their
-    // thirds at the snap.
-    bool mug = false;
+    // More disguise (Rob 2026-11-20): the mug look - a single mug (the Mike alone) or a double mug
+    // (two) walked up into the A gaps showing pressure; who comes depends on the call (coverage.cpp);
+    // press_bail - Cover 3's corners show press and bail to their thirds at the snap.
+    MugLook mug = MugLook::None;
     bool press_bail = false;
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
@@ -556,6 +557,7 @@ public:
     bool stays_in(int i) const { return stay_in_[static_cast<std::size_t>(i)]; } // blocking on a pass
     // Not a target: the back picking up a blitzer, or a tight end / fullback staying in.
     bool blocking(int i) const { return (i == 4 && back_blocking_) || (i >= 0 && i < 5 && stay_in_[static_cast<std::size_t>(i)]); }
+    bool kept_in_edge(Vec2 at) const; // a free kept-in tight end / fullback owns this blitzer (outside him, on his side)
     int motion() const { return motion_; }        // the receiver in motion, -1 none
     bool linebacker(int d) const { return d >= 0 && d < 7 && lb_[std::size_t(d)]; } // a base-package linebacker in a nickel's place
     // The route receiver i runs (the concept's, or the tight end's substitute).
@@ -813,6 +815,7 @@ private:
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass
     std::array<int, 5> stay_pick_{-1, -1, -1, -1, -1}; // ... and the blitzer he's picked up
+    std::array<int, 5> stay_assign_{-1, -1, -1, -1, -1}; // Seven / Max: the threat the count gave him (his man if he comes)
     bool green_rolled_ = false;          // the man defenders on kept-in blockers have decided (rush or stay)
     std::array<bool, 5> stay_helped_{};  // ... he's given his help on the end (one shove)
     std::array<int, 5> stay_help_until_{};
