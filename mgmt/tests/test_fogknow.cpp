@@ -187,3 +187,27 @@ TEST_CASE("knowledge: own players' character rises with the camp-opening meeting
     knowledge_meeting(L.w);
     CHECK(known_pct(L.w, L.A, *p, TrCharacter) == doctest::Approx(40 + L.w.fog.tracks.at("own").value("meeting", 0.0)));
 }
+
+TEST_CASE("others: never exact, floor +/-2; the potential margin follows the S-curve; 0 % shows ?; a join starts from your read (#25 sections 3-4)")
+{
+    const PlayerDefs d = load_player_defs(DataDir());
+    const FogSettings f = load_fog_settings(DataDir(), d);
+    CHECK(others_half_width(f, 100) == doctest::Approx(f.bands.othersFloor));
+    CHECK(others_half_width(f, 0) == doctest::Approx(f.bands.othersBase + f.bands.othersFloor));
+    CHECK(meter_current(f, others_half_width(f, 100)) == 3); // others top out at 3 blocks
+    // the S-curve: the first looks close little of the margin, the fundamental evaluation most of it
+    CHECK(s_curve(0.25) == doctest::Approx(0.15625));
+    CHECK(s_curve(0.75) == doctest::Approx(0.84375));
+    CHECK(s_curve(0.5) == doctest::Approx(0.5));
+    // #25 section 4's grid (average difficulty): year 5+ at 50 % scouted 14 wide, at 75 % about 9
+    Player p;
+    p.status = Status::Roster;
+    p.readability = 0.5;
+    p.yearsPro = 4;
+    p.age = 25;
+    CHECK(potential_width(f, p, 50, false, false) == doctest::Approx(14));
+    CHECK(potential_width(f, p, 75, false, false) == doctest::Approx(8.5));
+    CHECK(potential_width(f, p, 0, false, false) == doctest::Approx(0));
+    CHECK(meter_potential(f, potential_width(f, p, 100, false, false)) == 4); // 6 wide: the floor
+    CHECK(meter_potential(f, 32) == 1);
+}
