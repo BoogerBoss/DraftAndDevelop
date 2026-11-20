@@ -508,6 +508,13 @@ middle as a robber instead.
   - Measured: stunting every four-man rush, clean 51% (slide side 79%, man side 48%), pressure and
     sacks about level with no stunt (clean ones cost the end's jab; late and free ones pressure 44%
     and 52%). The research expects +6 points of pressure and +2 of sacks on stunt snaps.
+  - **Twist** (T-T; Rob 2026-11-20): the stunt side's tackle crashes across the centre at the far A
+    gap (0.8 yd the other side) until hands lock; the other tackle jabs at his guard until t_loop,
+    then loops flat behind him to the near A gap on the stunt side (a yard into the backfield, a yard
+    across) and turns up at the QB. The pass-off rolls as for Tex with base 0.75 (0.88 when the
+    centre zones: a half or full slide) - the centre sees it all. (T: at 0.65 / 0.80 twisting every
+    four-man rush took sacks from 5.5% to 8.9%, Tex's 6.9%.) Measured (11 personnel, every four-man
+    rush twisting): sacks 7.9% (none 5.5%, Tex 6.9%; research +1.5 to +3), clean 79%.
 - **Mike creeper** (R: 13 8.1-8.2; Cover 3 / 3 Match only): the Mike rushes the lean-side B gap (2.3
   yd) from (4.5, 1.5), the weak hook takes the middle, and the lean-side end drops: a sell step
   (0.2 s to the line), then to the hook / curl window (7 yd deep, 5 out) at 85% speed, where he sits,
@@ -583,6 +590,8 @@ zones, Cover 0, and the Cover 1 robber blitz.
   | Man lean | Cover 1, 2-Man and Cover 0 weights x (0.5 + r) |
   | Disguise | the disguise share |
   | Bracket | chance of bracketing (below) |
+  | Odd front (Rob 2026-11-20) | the odd front's share x (r / 50): 15% of early-down snaps at 50 |
+  | Slant | the slant rate x (r / 50) |
 - **Robber blitz:** 45% of Cover 1 calls (60% on 3rd and 3-10) x the aggression factor (never in
   two-minute).
 - **Bracket:** in Cover 1 (no blitz) or 2-Man, if the offense's best receiver beats the
@@ -596,6 +605,10 @@ zones, Cover 0, and the Cover 1 robber blitz.
   under 10% each (T: wide 9 at 45% - 3rd-and-long sacks 11.9% against it, 6.3% against the even
   front: its two 3-techniques beat the guards in game situations); otherwise even 30%, over 35%,
   under 25%, wide 9 10%. A slant on 15% of the other snaps on 1st and 2nd down, 8% later, either way.
+  Then (Rob 2026-11-20) the odd front on 15% of the non-goal-line snaps (6% on passing downs) x the
+  coordinator's odd-front dial / 50, and the slant rate x his slant dial / 50.
+- **Stunt kinds** (Rob 2026-11-20): E-T 35%, the twist 15%, Tex 50% of the stunts. (T: twists on 20%
+  made 2.80 sacks a team a game, 2.77 at 15%.)
 - Decision 19: only what a coordinator can know (down, distance, field, clock, score,
   personnel). No reading the offense's call.
 
@@ -1235,6 +1248,7 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 | Under | 3.5 (5) | 0.6 (1) | 2.0 (3-technique) | 4.2 | C / A / B / C |
 | Wide 9 | 5.0 | 2.0 | 2.0 | 5.0 | C / B / B / C |
 | Goal line | 2.1 | 0.69 | 0.69 | 2.1 | B / A / A / B |
+| Odd (Rob 2026-11-20) | 5.0 (stand-up OLB) | 2.4 (4i) | 0 (nose) | 3.0 (5-technique) | C / B / A / C |
 
 - **Gaps:** each lineman owns the gap nearest where he lines up (ends first; section 17's run fits),
   and the box players take the open ones - against the wide 9 the A gaps, against the goal line
@@ -1272,6 +1286,30 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   converted 63% against the goal-line front, 68.5% against the even front, 71-72% against the others.
   The goal-line front is boom or bust: more stuffs and more 10+ runs (the C gaps belong to walked-up
   linebackers).
+- **The odd front** (Rob 2026-11-20; a 3-4 look): a stand-up outside linebacker wide on the strong
+  side (he rushes from there as an edge rusher with that end's ratings; the tackle kick-slides to his
+  width as against the wide 9), a 4i on the strong tackle's inside shoulder (the guard has him - in a
+  half slide he's the slide-side 3-technique), a nose head-up on the centre and a 5-technique outside
+  the weak tackle. The open gaps are the weak side's A and B; the box takes them. Not built: the
+  outside linebacker dropping into coverage, a second stand-up rusher.
+- **The box shifts with the front** (Rob 2026-11-20): each off-ball defender in the box (within 6 yd
+  deep and 3 yd across, not a blitzer) moves toward the open gap nearest the one he'd have had
+  against the even front - 70% of the way, at most 1.2 yd (the Mike about 1.1 yd weak against Over
+  and the odd front, none against Under, where the open gap is his). Same on runs and passes (the
+  defence doesn't know which). (T: out to 4.5 yd across it moved the man over a tight end off him and
+  the QB's run check read him as an extra man in the box.)
+- **Measured** (T; run tuner, 11 personnel, 40 reps x run x coverage; pass tuner 30 reps):
+
+  | Front | Runs a carry | Stuffed | 10+ | Pass yards a play | Pressure | Sacks |
+  |---|---|---|---|---|---|---|
+  | Even | 4.72 | 18.2% | 13.7% | 7.5 | 29.6% | 5.5% |
+  | Over | 3.98 | 20.3% | 9.3% | | | |
+  | Under | 4.24 | 21.3% | 10.2% | | | |
+  | Odd | 4.31 | 23.6% | 11.7% | 6.7 | 23.6% | 5.1% |
+
+  The box shift is worth 0.0-0.15 a carry to the defence (Over 3.98 against 3.98 unshifted, Under 4.24
+  against 4.39, odd 4.31 against 4.42). The odd front stops runs better than the even front and rushes
+  less (one fewer hand in the dirt inside).
 - **In games:** the call sheet's mix (section 12).
 
 ## 17. Runs
@@ -1637,10 +1675,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     to vision, stamina and the run read (section 17), and to hustle on the defensive side.
   - Switch or banjo calls against crossers.
   - Opponent tendencies on the call sheet.
-  - Fronts beyond the five four-man ones (section 16, *Fronts*): odd fronts (a nose and two 4i / 5
-    techniques with a stand-up outside linebacker), the linebackers shifting with Over / Under,
-    line games beyond Tex and E-T (twists, the two-tackle game), the coordinator's front and slant
-    dials. Runs into the robber blitz still make about 2.6 yd: the QB flips them away from the
+  - Fronts (section 16, *Fronts*; the odd front, the box shift, the twist and the front and slant
+    dials built Rob 2026-11-20): the odd front's outside linebacker dropping, two stand-up rushers
+    (Tite / bear looks), games by the end and the outside linebacker. Runs into the robber blitz still make about 2.6 yd: the QB flips them away from the
     robber (section 17), but nothing blocks him.
   - Gap runs (section 16): the tight-end and fullback versions (H-back kick-out, fullback lead) wait
     for personnel (Phase B). Power runs 3.9 yards per carry, trap 3.4, counter 4.3 (30% stuffed, 12% of

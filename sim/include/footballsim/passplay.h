@@ -247,12 +247,16 @@ const char* to_string(RunCheck c);
 //  Under:    the weak-side tackle a 3-technique, the strong one a 1, the strong end tighter (a 5).
 //  Wide:     pass-rush front: both tackles 3-techniques, the ends a yard wider (wide 9s).
 //  GoalLine: gap charge: tackles in the A gaps, ends in the B gaps, everyone firing low.
-enum class Front : std::uint8_t { Even, Over, Under, Wide, GoalLine };
-constexpr int kFrontCount = 5;
+//  Odd:      (Rob 2026-11-20) a 3-4 look: a stand-up outside linebacker wide on the strong side, a 4i
+//            (inside shoulder of the strong tackle), a nose on the centre and a 5-technique (outside
+//            shoulder of the weak tackle).
+enum class Front : std::uint8_t { Even, Over, Under, Wide, GoalLine, Odd };
+constexpr int kFrontCount = 6;
 const char* to_string(Front f);
 // A four-man game on one side: Tex (the tackle crashes out, the end loops inside) or ET (the end
-// crashes inside, the tackle loops outside).
-enum class StuntKind : std::uint8_t { Tex, ET };
+// crashes inside, the tackle loops outside); Twist (Rob 2026-11-20): the two tackles - one crashes
+// across the centre to the far A gap, the other loops behind him to the near one.
+enum class StuntKind : std::uint8_t { Tex, ET, Twist };
 const char* to_string(StuntKind k);
 
 // Where the QB starts his eyes, chosen before the snap. A human QB's eyes stay there until he
@@ -781,6 +785,7 @@ private:
     std::array<int, 5> seal_def_{-1, -1, -1, -1, -1};
     std::array<Scalar, 4> dl_start_y_{}; // where each defensive lineman lined up across (m)
     void front_y(Front f, Scalar out[4]) const;  // the front's alignment across (m), strength from the tight end
+    void shift_box(Vec2 (&spots)[7]) const;      // the box linebackers shift with the front (yards)
     void front_run_edges(const Scalar dl_y[4]);  // a run's leverage against the front and the slant
     bool end_crash_ = false;             // the unblocked end crashes the mesh instead of slow-playing
     Scalar end_spot_y_ = 0;              // his slow-play spot

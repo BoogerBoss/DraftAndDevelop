@@ -196,3 +196,80 @@ TEST_CASE("fronts, slants and stunts are deterministic and all show up in games"
     CHECK(slants > 0);
     CHECK(et > 0);
 }
+
+// Rob 2026-11-20: the odd front, the box shifting with the front, the tackle twist.
+TEST_CASE("the odd front: a stand-up linebacker wide on the strong side, a 4i, a nose on the centre, a 5-technique")
+{
+    PassPlay p(base(1, Front::Odd, 1)); // tight end left: strength left
+    CHECK(p.world().body(p.rusher(0)).pos.y > Scalar(4.5));               // the outside linebacker, wide
+    CHECK(fsim::abs(p.world().body(p.rusher(1)).pos.y - Scalar(2.4)) < Scalar(0.1)); // the 4i
+    CHECK(fsim::abs(p.world().body(p.rusher(2)).pos.y) < Scalar(0.1));          // the nose
+    CHECK(p.world().body(p.rusher(3)).pos.y < -Scalar(2.8));              // the 5-technique, outside the right tackle
+    PassPlay q(base(1, Front::Odd, -1)); // mirrored
+    CHECK(q.world().body(q.rusher(3)).pos.y < -Scalar(4.5));
+    CHECK(fsim::abs(q.world().body(q.rusher(1)).pos.y) < Scalar(0.1));
+}
+
+TEST_CASE("the box shifts with the front: the Mike moves toward the open gap")
+{
+    auto mike_y = [](Front f) {
+        PassSetup s = base(3, f, 1);
+        s.coverage = Coverage::Cover3;
+        PassPlay p(s);
+        return p.world().body(p.defender(4)).pos.y / kMetresPerYard;
+    };
+    const Scalar even = mike_y(Front::Even), over = mike_y(Front::Over), under = mike_y(Front::Under), odd = mike_y(Front::Odd);
+    MESSAGE("Mike across (yd): even " << even << ", over " << over << ", under " << under << ", odd " << odd);
+    CHECK(fsim::abs(over - even) > Scalar(0.3));
+    CHECK(fsim::abs(over - even) <= Scalar(1.25));
+    CHECK((over - even) * (under - even) <= 0); // over and under shift him opposite ways (or one not at all)
+}
+
+TEST_CASE("the twist: one tackle crosses the centre, the other loops behind him")
+{
+    int crossed = 0, looped = 0, n = 0, rolled = 0;
+    for (int k = 0; k < 40; ++k) {
+        PassSetup s = base(870000 + std::uint64_t(k), Front::Even);
+        s.coverage = Coverage::Cover3;
+        s.play = k % int(playbook().size());
+        s.stunt = true;
+        s.stunt_kind = StuntKind::Twist;
+        PassPlay p(s);
+        const int side = p.stunt_side();
+        REQUIRE(side != 0);
+        const BodyId pen = p.rusher(side > 0 ? 1 : 2), loop = p.rusher(side > 0 ? 2 : 1);
+        Scalar pen_y = 1e9, loop_y = -1e9;
+        while (p.phase() == PlayPhase::Dropback && p.world().time() < 2) {
+            p.step();
+            pen_y = min(pen_y, p.world().body(pen).pos.y * Scalar(side));
+            loop_y = max(loop_y, p.world().body(loop).pos.y * Scalar(side));
+        }
+        ++n;
+        if (pen_y < yards(0.5)) ++crossed; // into the A gap or across the centre
+        if (loop_y > 0) ++looped;   // the looper came over to the stunt side
+        if (p.report().passoff > 0) ++rolled;
+    }
+    MESSAGE("twist: crossed " << crossed << "/" << n << ", looped " << looped << ", pass-off rolled " << rolled);
+    CHECK(crossed > n / 3); // the hand fight decides it: the guard walls him off some of the time
+    CHECK(rolled == n);
+}
+
+TEST_CASE("odd fronts and twists show up in games")
+{
+    int odd = 0, twists = 0;
+    for (int g = 0; g < 6; ++g) {
+        GameSetup gs;
+        gs.seed = 5200 + std::uint64_t(g) * 7;
+        Game game(gs);
+        for (int guard = 0; guard < 400 && !game.over(); ++guard) {
+            const PassSetup ps = game.setup_for_next();
+            if (game.over()) break;
+            odd += ps.front == Front::Odd ? 1 : 0;
+            twists += ps.stunt && ps.stunt_kind == StuntKind::Twist ? 1 : 0;
+            game.apply(PassPlay(ps).run());
+        }
+    }
+    MESSAGE("6 games: odd fronts " << odd << ", twists " << twists);
+    CHECK(odd > 0);
+    CHECK(twists > 0);
+}

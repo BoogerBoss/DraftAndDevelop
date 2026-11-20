@@ -120,6 +120,8 @@ struct Coordinator {
     int man_lean = 50;   // man calls (Cover 1, 2-Man, Cover 0) against zone
     int disguise = 30;   // % of single-high calls shown as two-high before the snap
     int bracket = 50;    // how readily he doubles the offense's best receiver in man
+    int odd_front = 50;  // the odd front (a 3-4 look): 15% of early-down snaps at 50, 0-30% (Rob 2026-11-20)
+    int slant = 50;      // how often the line slants: x (slant / 50)
 };
 
 // The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):

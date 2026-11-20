@@ -102,6 +102,8 @@ bool g_classic_qb = false; // --classic: the old QB (fixed progression) instead 
 Protection g_protection = Protection::Auto; // --protection jet|left|right: force one protection
 bool g_stunt = false;   // --stunt: every four-man rush runs a Tex stunt
 bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike creeper
+Front g_front = Front::Even; // --front even|over|under|wide|goal|odd
+bool g_twist = false;        // --twist: the --stunt games are tackle twists
 bool g_no_menu = false; // --no-menu: games call only Jet and the half slide
 bool g_menu = false;    // --protection menu: the offense's AI calls from the whole protection menu
 int g_personnel = 10;   // --personnel N: the passing tuner's offensive personnel (10, 11, 12, 21, 13, 22)
@@ -188,12 +190,14 @@ int run_passing(int reps, bool eleven)
                 s.classic_qb = g_classic_qb;
                 s.protection = g_protection;
                 s.protection_menu = g_menu;
+                s.front = g_front;
                 s.personnel = g_personnel;
                 s.te_side = (i & 1) ? 1 : -1;
                 s.scan = g_scan;
                 s.chip = g_chip;
                 s.stunt = g_stunt && !(s.coverage == Coverage::Cover0 || s.coverage == Coverage::FireZone);
                 s.creeper = g_creeper && (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match);
+                if (g_twist && s.stunt) s.stunt_kind = StuntKind::Twist;
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
@@ -644,6 +648,9 @@ int run_running(int reps)
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = true;
                 s.seed = 880000ULL + std::uint64_t(k) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
+                s.front = g_front;
+                s.personnel = g_personnel;
+                s.te_side = (i & 1) ? 1 : -1;
                 const PassReport r = PassPlay(s).run();
                 add(total, r);
                 add(by_run[std::size_t(k)], r);
@@ -841,6 +848,12 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--personnel") && i + 1 < argc) g_personnel = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--scan")) g_scan = 1;
         if (!std::strcmp(argv[i], "--no-menu")) g_no_menu = true;
+        if (!std::strcmp(argv[i], "--twist")) g_twist = true;
+        if (!std::strcmp(argv[i], "--front") && i + 1 < argc) {
+            const char* v = argv[i + 1];
+            g_front = !std::strcmp(v, "over") ? Front::Over : !std::strcmp(v, "under") ? Front::Under : !std::strcmp(v, "wide") ? Front::Wide
+                    : !std::strcmp(v, "goal") ? Front::GoalLine : !std::strcmp(v, "odd") ? Front::Odd : Front::Even;
+        }
         if (!std::strcmp(argv[i], "--chip")) g_chip = 1;
         if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
         if (!std::strcmp(argv[i], "--separation")) separation = true;

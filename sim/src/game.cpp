@@ -704,7 +704,11 @@ PassSetup Game::setup_for_next()
         if (state_.down == 1 && dist >= 10) rate *= Scalar(0.5);
         s.stunt = u01() < rate;
         // E-T games on 40% of them (T: the research lists Tex and E-T as the two common two-man games).
-        if (s.stunt) s.stunt_kind = u01() < Scalar(0.4) ? StuntKind::ET : StuntKind::Tex;
+        // Twists (the two tackles) on 15% (Rob 2026-11-20; T: on 20%, 2.80 sacks a team a game).
+        if (s.stunt) {
+            const Scalar k = u01();
+            s.stunt_kind = k < Scalar(0.35) ? StuntKind::ET : k < Scalar(0.5) ? StuntKind::Twist : StuntKind::Tex;
+        }
     }
     // The front (Rob 2026-11-19; section 16, *Fronts*; mix T): inside the 3, or 3rd / 4th and 1,
     // the goal-line front on 70%; 3rd / 4th and 7+ and the two-minute drill a pass-rush mix (wide
@@ -717,7 +721,13 @@ PassSetup Game::setup_for_next()
         if (goal_line && fr < Scalar(0.7)) s.front = Front::GoalLine;
         else if (passing) s.front = fr < Scalar(0.3) ? Front::Wide : fr < Scalar(0.8) ? Front::Even : fr < Scalar(0.9) ? Front::Over : Front::Under;
         else s.front = fr < Scalar(0.3) ? Front::Even : fr < Scalar(0.65) ? Front::Over : fr < Scalar(0.9) ? Front::Under : Front::Wide;
-        if (s.front != Front::GoalLine && u01() < (state_.down <= 2 ? Scalar(0.15) : Scalar(0.08))) s.slant = u01() < Scalar(0.5) ? 1 : -1;
+        // The coordinator's dials (Rob 2026-11-20): the odd front (a 3-4 look) on 15% of the other
+        // snaps at 50 (0-30%), 6% on passing downs; the slant rate x (slant / 50).
+        const Scalar odd = (passing ? Scalar(0.06) : Scalar(0.15)) * clamp(Scalar(dc.odd_front) / 50, 0, 2);
+        const Scalar fo = u01();
+        if (s.front != Front::GoalLine && fo < odd) s.front = Front::Odd;
+        const Scalar slant_k = clamp(Scalar(dc.slant) / 50, 0, 2);
+        if (s.front != Front::GoalLine && u01() < (state_.down <= 2 ? Scalar(0.15) : Scalar(0.08)) * slant_k) s.slant = u01() < Scalar(0.5) ? 1 : -1;
     }
     // Bracket the offense's clear best receiver (by speed, routes and hands) in man.
     if ((s.coverage == Coverage::Cover1 && !s.blitz) || s.coverage == Coverage::Man2) {

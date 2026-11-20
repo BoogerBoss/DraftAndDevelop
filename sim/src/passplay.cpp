@@ -170,6 +170,7 @@ const char* to_string(Front f)
     case Front::Under: return "under";
     case Front::Wide: return "wide 9";
     case Front::GoalLine: return "goal line";
+    case Front::Odd: return "odd";
     }
     return "?";
 }
@@ -179,6 +180,7 @@ const char* to_string(StuntKind k)
     switch (k) {
     case StuntKind::Tex: return "Tex";
     case StuntKind::ET: return "E-T";
+    case StuntKind::Twist: return "twist";
     }
     return "?";
 }
@@ -546,6 +548,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         for (Vec2& p : spots)
             if (p.x <= 7 && abs(p.y) <= Scalar(6)) p.x = max(p.x - Scalar(1.5), Scalar(2.5));
     }
+    if (setup.full_line) shift_box(spots);
     for (int i = 0; i < 7; ++i) {
         defenders_[std::size_t(i)] =
             w_.add_body(Side::Defense, skill_params(setup_.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
@@ -1969,9 +1972,61 @@ void PassPlay::front_y(Front f, Scalar out[4]) const
     case Front::Under: b[0] = 3.5; b[1] = 0.6; b[2] = -2.0; b[3] = -4.2; break;    // 1-tech strong, 3-tech weak
     case Front::Wide: b[0] = 5.0; b[1] = 2.0; b[2] = -2.0; b[3] = -5.0; break;     // two 3-techs, wide 9s
     case Front::GoalLine: b[0] = 2.1; b[1] = 0.69; b[2] = -0.69; b[3] = -2.1; break; // A and B gaps
+    case Front::Odd: b[0] = 5.0; b[1] = 2.4; b[2] = 0.0; b[3] = -3.0; break;          // OLB, 4i, nose, 5-tech
     }
     const bool right = te_ >= 0 && setup_.te_side < 0;
     for (int i = 0; i < 4; ++i) out[i] = right ? -b[3 - i] : b[i];
+}
+
+// The box linebackers shift with the front (Rob 2026-11-20; section 16, *Fronts*): each off-ball
+// defender in the box (within 6 yd deep and 3 across, not a blitzer) moves toward the open gap
+// nearest the one he'd have had against the even front - 70% of the way, at most 1.2 yd. Against the
+// even front nobody moves. Gaps: A, B and C each side (yards 0.75, 2.3, 3.9); each lineman owns the
+// one nearest where he lines up, ends first (as the run fits).
+void PassPlay::shift_box(Vec2 (&spots)[7]) const
+{
+    if (setup_.front == Front::Even || setup_.front == Front::GoalLine) return;
+    const Scalar G[6] = {Scalar(0.75), -Scalar(0.75), Scalar(2.3), -Scalar(2.3), Scalar(3.9), -Scalar(3.9)};
+    auto open_gaps = [&](Front f, bool open[6]) {
+        Scalar y[4];
+        front_y(f, y);
+        for (int g = 0; g < 6; ++g) open[g] = true;
+        for (int k : {0, 3, 1, 2}) {
+            const Scalar yy = (y[k] + Scalar(setup_.slant) * kSlantGap) / kMetresPerYard;
+            int best = -1;
+            Scalar bd = 1e9;
+            for (int g = 0; g < 6; ++g)
+                if (open[g] && abs(G[g] - yy) < bd) {
+                    bd = abs(G[g] - yy);
+                    best = g;
+                }
+            if (best >= 0) open[best] = false;
+        }
+    };
+    bool even_open[6], now_open[6];
+    open_gaps(Front::Even, even_open);
+    open_gaps(setup_.front, now_open);
+    auto nearest = [&](const bool open[6], Scalar y) {
+        int best = -1;
+        Scalar bd = 1e9;
+        for (int g = 0; g < 6; ++g)
+            if (open[g] && abs(G[g] - y) < bd) {
+                bd = abs(G[g] - y);
+                best = g;
+            }
+        return best;
+    };
+    for (int i = 0; i < 7; ++i) {
+        Vec2& p = spots[i];
+        // (T: out to 4.5 yd it moved the man over a tight end off him - the QB's run check then read
+        // him as an extra man in the box.)
+        if (roles_[std::size_t(i)].job == Job::Blitz || p.x > 6 || abs(p.y) > Scalar(3)) continue;
+        const int home = nearest(even_open, p.y);
+        if (home < 0) continue;
+        const int now = nearest(now_open, G[home]);
+        if (now < 0) continue;
+        p.y += clamp((G[now] - G[home]) * Scalar(0.7), -Scalar(1.2), Scalar(1.2));
+    }
 }
 
 // A run's leverage against the front (section 16, *Fronts*; T), added to each defender's edge in
