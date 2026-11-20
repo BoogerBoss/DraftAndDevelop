@@ -785,6 +785,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     coordinators use each (04 game plans). The sim lists them as not built (rulebook §27 and §30).
 48. **Special teams units:** coverage and return units, who plays on them (backups, special-teams aces), how much
     they matter, and how the depth chart and practice cover them. #34 tests only K, P, LS and the returner.
+49. **Budget allocation and balance** (Rob 2026-11-20): go over the whole budget model in one pass: the areas
+    (football staff, scouting, medical, facilities, travel, marketing, business staff, player cash), what each dollar
+    buys in each area (staff counts such as the scouting budget setting up to 6 college + 2 pro scouts, ratings,
+    facilities), diminishing returns, how revenue and the owner's minimum and maximum per area shape it, how AI teams
+    split theirs by owner and GM type, and balance: no area a must-max or a dead spend, rich and poor markets both
+    viable. Soak: spend by area and its effect across teams and seasons.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
