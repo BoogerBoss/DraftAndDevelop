@@ -2208,3 +2208,24 @@ concentration, clutch for players and coaches). Every number a placeholder.
   - 400 games at the defaults: 0.7 situation-blind calls a team a game; points 21.7, sacks 2.75.
   - Not built: coaches' off games shown anywhere but the API (`Game::coach_off`); an offensive
     coordinator separate from the head coach; challenges.
+
+## 27. Snaps per role
+
+Rob 2026-11-20; R: docs/design/proposals/26-proficiency-position-or-role.md (the roles inside the
+positions). Each play tags the role every player lined up in (`PassReport::roles`, `SnapRole`) and
+the game counts each person's snaps by role (`PlayerLoad::role_snaps`), so management doesn't have
+to estimate them from the depth chart.
+- **Offence:** QB; the back - HB, third-down back (3rd / 4th and 7+), goal-line back (inside the 3);
+  receivers - boundary (#1, outside), slot, tight end (in-line or wing: 11, 12, 13, 22), fullback
+  (21, 22); LT, LG, C, RG, RT.
+- **The front** (by where he lines up across): nose (within 0.7 m of the centre: the 1-technique, the
+  odd front's nose), tackle (to 2.6 m: 2i, 3-technique, 4i), left / right end, edge (4.6 m or wider:
+  the wide 9), the odd front's stand-up outside linebacker.
+- **The back seven:** outside corners; the nickels - or in base (12, 21, 13, 22) the Sam (the
+  linebacker on the tight end's side) and the Will; the Mike; safeties single-high (free or post
+  safety), two-high (a deep half, a quarter, palms, the bracket's cap) or box (down: robber, hook,
+  blitz, man).
+- Measured (400 games): receiver B 40% slot, 56% tight end, 4% fullback; the back 86% HB, 12%
+  third-down, 2% goal line; the left end 78% end, 12% wide-9 edge, 7% stand-up OLB; the free safety
+  63% single-high, 33% two-high. Not built: dime, big nickel, flex tight end, the gadget and Mike /
+  Sam / Will in the nickel package (the nickel's linebacker is always the Mike).

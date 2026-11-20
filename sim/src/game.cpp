@@ -350,7 +350,6 @@ void Game::energy_play(const PassReport& rep, bool hurry)
         pl.energy = max(Scalar(0), pl.energy - c);
         pl.workload += c;
         pl.low = min(pl.low, pl.energy);
-        ++pl.snaps;
         pl.engagements += e.engagements;
         pl.falls += e.falls;
         on[std::size_t(t)][std::size_t(p)] = true;
@@ -363,14 +362,34 @@ void Game::energy_play(const PassReport& rep, bool hurry)
         const bool lb = (k == 2 || k == 3) && rep.linebackers[std::size_t(k)];
         charge(d, lb ? def_lineup_.backers[std::size_t(k - 2)] : def_lineup_.def[std::size_t(k)], rep.effort[std::size_t(15 + k)]);
     }
-    ++unit_snaps_[std::size_t(o)][0];
-    ++unit_snaps_[std::size_t(d)][1];
     for (int t = 0; t < 2; ++t)
         for (int p = 0; p < kPeople; ++p) {
             PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
             const Scalar amount = on[std::size_t(t)][std::size_t(p)] ? (hurry ? er.hurry_recovery : er.field_recovery) : er.bench_recovery;
             pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), pl.workload, er));
         }
+}
+
+// Snaps (Rob 2026-11-20; proposal #26): each man on the field a snap, and a snap in the role he lined
+// up in; each unit a snap.
+void Game::count_snaps(const PassReport& rep)
+{
+    const int o = lineup_offense_, d = 1 - o;
+    auto add = [&](int t, int p, int slot) {
+        PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
+        ++pl.snaps;
+        ++pl.role_snaps[std::size_t(rep.roles[std::size_t(slot)])];
+    };
+    add(o, off_lineup_.qb, 0);
+    for (int i = 0; i < 5; ++i) add(o, off_lineup_.rec[std::size_t(i)], 1 + i);
+    for (int i = 0; i < 5; ++i) add(o, off_lineup_.line[std::size_t(i)], 6 + i);
+    for (int k = 0; k < 4; ++k) add(d, def_lineup_.rush[std::size_t(k)], 11 + k);
+    for (int k = 0; k < 7; ++k) {
+        const bool lb = (k == 2 || k == 3) && rep.linebackers[std::size_t(k)];
+        add(d, lb ? def_lineup_.backers[std::size_t(k - 2)] : def_lineup_.def[std::size_t(k)], 15 + k);
+    }
+    ++unit_snaps_[std::size_t(o)][0];
+    ++unit_snaps_[std::size_t(d)][1];
 }
 
 // A break with everyone off the field (a kick: the units on it aren't tracked yet), a timeout or the
@@ -683,6 +702,7 @@ void Game::try_after_touchdown()
     prepare_snap(s, o);
     snap_conditions(s, o);
     const PassReport rep = PassPlay(s).run();
+    count_snaps(rep);
     energy_play(rep, false);
     resilience_after(rep);
     const bool good = rep.touchdown;
@@ -1191,6 +1211,7 @@ void Game::apply(const PassReport& rep)
         // Energy: a hurry-up (the same test as the clock's) gives less back between snaps.
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
         const bool hurry = (state_.quarter >= 4 && state_.clock < 300 && lead0 <= 0) || (state_.quarter == 2 && state_.clock < 120);
+        count_snaps(rep);
         energy_play(rep, hurry);
         resilience_after(rep);
     }

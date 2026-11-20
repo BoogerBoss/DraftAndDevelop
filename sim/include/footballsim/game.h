@@ -261,6 +261,7 @@ struct PlayerLoad {
     Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
     int snaps = 0, engagements = 0, falls = 0;
     bool out = false; // rotated out tired, until he's back to Rules::energy.back_at
+    std::array<int, kSnapRoleCount> role_snaps{}; // his snaps by the role he lined up in (proposal #26)
     Scalar game_load() const { return workload / 400; }
 };
 
@@ -423,6 +424,7 @@ private:
     };
     void prepare_snap(PassSetup& s, int offense);
     void energy_play(const PassReport& rep, bool hurry);
+    void count_snaps(const PassReport& rep); // snaps and snaps per role (with energy or without)
     void energy_rest(Scalar amount);
     void energy_halftime();
     int stamina_of(int team, int person) const;

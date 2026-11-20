@@ -718,6 +718,7 @@ int run_games(int games, bool show_log)
     double td_bd_a[4] = {}, td_bd_c[4] = {};
     double pen = 0, pen_yds = 0, pen_dec = 0, pen_fd = 0, by_foul[kFoulCount] = {};
     double e_share[kPeople] = {}, e_low[kPeople] = {}, e_end[kPeople] = {}, e_load[kPeople] = {};
+    static double e_roles[kPeople][kSnapRoleCount] = {};
     int e_n = 0;
     double m_dips = 0, m_cdips = 0, m_poor = 0; // resilience and play-calling (section 26)
     for (int g = 0; g < games; ++g) {
@@ -746,6 +747,7 @@ int run_games(int games, bool show_log)
                 e_low[p] += pl.low;
                 e_end[p] += pl.energy;
                 e_load[p] += pl.game_load();
+                for (int k = 0; k < kSnapRoleCount; ++k) e_roles[p][k] += pl.role_snaps[std::size_t(k)];
             }
             ++e_n;
             const TeamStats& st = game.stats()[std::size_t(t)];
@@ -856,6 +858,18 @@ int run_games(int games, bool show_log)
         const double en = e_n ? e_n : 1;
         std::printf("  %-22s %5.1f%%  low %5.1f  end %5.1f  load %.2f\n", person_name(p).c_str(), 100 * e_share[p] / en, e_low[p] / en, e_end[p] / en,
                     e_load[p] / en);
+    }
+    // Snaps per role (proposal #26): where each one lined up, share of his snaps.
+    std::printf("\nSnaps per role (share of his snaps):\n");
+    const int roles_of[] = {kPersonReceiver + 1, kPersonReceiver + 4, kPersonBenchRB, kPersonRush, kPersonRush + 1, kPersonDefender + 2,
+                            kPersonDefender + 5, kPersonDefender + 6, kPersonBacker, kPersonBenchDB};
+    for (int p : roles_of) {
+        double tot = 0;
+        for (int k = 0; k < kSnapRoleCount; ++k) tot += e_roles[p][k];
+        std::printf("  %-22s", person_name(p).c_str());
+        for (int k = 0; k < kSnapRoleCount; ++k)
+            if (tot > 0 && e_roles[p][k] / tot >= 0.01) std::printf("  %s %.0f%%", to_string(static_cast<SnapRole>(k)), 100 * e_roles[p][k] / tot);
+        std::printf("\n");
     }
     return 0;
 }

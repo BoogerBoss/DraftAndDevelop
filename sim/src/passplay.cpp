@@ -779,6 +779,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         presnap_read();
     }
     if (setup.run < 0 && setup.full_line && !setup.classic_qb) setup_stay_in_and_motion();
+    tag_roles();
     if (setup.run < 0 && !setup.classic_qb) setup_screen();
 
     ball_.state = BallState::Held;
@@ -2770,6 +2771,54 @@ void PassPlay::check_fouls()
             flag_defense(rng01() < fr.illegal_contact_share ? Foul::IllegalContact : Foul::DefensiveHolding);
             w_.apply_impulse(receivers_[u], -r.vel * (Scalar(0.35) * r.params.mass), false);
         }
+    }
+}
+
+const char* to_string(SnapRole r)
+{
+    static const char* const names[kSnapRoleCount] = {"QB", "HB", "third-down back", "goal-line back", "fullback", "boundary WR", "slot WR",
+                                                      "tight end", "LT", "LG", "C", "RG", "RT", "nose", "tackle", "left end", "right end",
+                                                      "edge", "stand-up OLB", "Mike", "Sam", "Will", "outside corner", "nickel",
+                                                      "single-high safety", "two-high safety", "box safety"};
+    const int i = static_cast<int>(r);
+    return i >= 0 && i < kSnapRoleCount ? names[i] : "?";
+}
+
+// Snaps per role (Rob 2026-11-20; proposal #26): the role each player lines up in at the snap.
+void PassPlay::tag_roles()
+{
+    auto& R = report_.roles;
+    R[0] = SnapRole::QB;
+    for (int i = 0; i < 5; ++i) {
+        SnapRole r = (i == 0 || i == 3) ? SnapRole::Boundary : SnapRole::Slot;
+        if (i == 4) {
+            r = SnapRole::HB;
+            if (setup_.down >= 3 && setup_.to_go >= 7) r = SnapRole::ThirdDownBack;
+            if (setup_.yards_to_goal <= 3) r = SnapRole::GoalLineBack;
+        }
+        if (i == fb_) r = SnapRole::Fullback;
+        if (i == te_ || i == te2_ || i == wing_) r = SnapRole::TightEnd;
+        R[std::size_t(1 + i)] = r;
+    }
+    const SnapRole line[5] = {SnapRole::LT, SnapRole::LG, SnapRole::C, SnapRole::RG, SnapRole::RT};
+    for (int i = 0; i < 5; ++i) R[std::size_t(6 + i)] = line[i];
+    for (int k = 0; k < 4; ++k) {
+        const Scalar y = setup_.full_line ? dl_start_y_[std::size_t(k)] : kEvenY[k];
+        const Scalar ay = abs(y);
+        SnapRole r = ay < Scalar(0.7) ? SnapRole::Nose : ay <= Scalar(2.6) ? SnapRole::Tackle : (y > 0 ? SnapRole::LeftEnd : SnapRole::RightEnd);
+        if (ay >= Scalar(4.6)) r = setup_.front == Front::Odd ? SnapRole::StandUpOLB : SnapRole::Edge;
+        R[std::size_t(11 + k)] = r;
+    }
+    const bool strong_left = !(te_ >= 0 && setup_.te_side < 0);
+    for (int k = 0; k < 7; ++k) {
+        SnapRole r = SnapRole::Box;
+        const Job j = roles_[std::size_t(k)].job;
+        if (k < 2) r = SnapRole::Outside;
+        else if (k < 4) r = lb_[std::size_t(k)] ? (((k == 2) == strong_left) ? SnapRole::Sam : SnapRole::Will) : SnapRole::Nickel;
+        else if (k == 4) r = SnapRole::Mike;
+        else if (j == Job::FreeSafety || j == Job::PostSafety) r = SnapRole::SingleHigh;
+        else if (j == Job::DeepHalf || j == Job::QuarterSafety || j == Job::PalmsSafety || j == Job::BracketOver || j == Job::DeepThird) r = SnapRole::TwoHigh;
+        R[std::size_t(15 + k)] = r;
     }
 }
 

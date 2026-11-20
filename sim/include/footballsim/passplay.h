@@ -330,6 +330,21 @@ struct BodyEffort {
 // rushers, 15-21 the defenders.
 constexpr int kEffortSlots = 22;
 
+// The role a player lined up in on a snap (Rob 2026-11-20; proposal #26: the management roles, so
+// snaps train the right position). Back: HB, third-down back (3rd / 4th and 7+), goal-line back
+// (inside the 3); receivers: boundary (#1 outside), slot, an in-line or wing tight end, the fullback;
+// the five line spots; the front: nose (within 0.7 m of the centre), 3-technique / 2i tackle, left
+// and right ends, a wide-9 edge, the odd front's stand-up outside linebacker; the Mike, Sam (the base
+// linebacker on the tight end's side) and Will; outside corners and nickels; safeties single-high
+// (the middle of the field), two-high (a half or a quarter) or box (down: robber, hook, blitz, man).
+enum class SnapRole : std::uint8_t {
+    QB, HB, ThirdDownBack, GoalLineBack, Fullback, Boundary, Slot, TightEnd,
+    LT, LG, C, RG, RT, Nose, Tackle, LeftEnd, RightEnd, Edge, StandUpOLB,
+    Mike, Sam, Will, Outside, Nickel, SingleHigh, TwoHigh, Box,
+};
+constexpr int kSnapRoleCount = 27;
+const char* to_string(SnapRole r);
+
 struct PassReport {
     PassOutcome outcome = PassOutcome::InProgress;
     bool touchdown = false;
@@ -409,6 +424,7 @@ struct PassReport {
     PressureSource pressure_source = PressureSource::None;
     std::array<BodyEffort, kEffortSlots> effort{}; // what each player did (energy)
     std::array<bool, 7> linebackers{};             // defender slots played by the base linebackers (2 / 3: backers 0 / 1)
+    std::array<SnapRole, kEffortSlots> roles{};    // the role each player lined up in (snaps per role)
 };
 
 struct PassSetup {
@@ -911,6 +927,7 @@ private:
     std::array<bool, 32> sack_rolled_{};
     std::array<bool, kEffortSlots> linked_prev_{}; // energy: in a block or grip last tick
     void track_effort();
+    void tag_roles();                               // report_.roles, at the snap
     void setup_pressure();
     void pressure_inputs(std::vector<BodyInput>& frame);
     void pressure_after_step();

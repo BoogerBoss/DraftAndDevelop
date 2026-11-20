@@ -131,7 +131,8 @@ TEST_CASE("energy off: every starter plays every snap at full energy; low stamin
     off.rules.energy.on = false;
     Game a(off);
     a.play_all();
-    CHECK(a.load(0, kPersonReceiver + 4).snaps == 0); // nothing tracked
+    CHECK(a.load(0, kPersonReceiver + 4).energy == doctest::Approx(100.0)); // no energy
+    CHECK(a.load(0, kPersonReceiver + 4).snaps == a.unit_snaps(0, true)); // and no rotation: every snap
     CHECK(a.load(0, kPersonBenchRB).snaps == 0);
 
     auto lows = [](int stamina) {
@@ -156,4 +157,62 @@ TEST_CASE("energy off: every starter plays every snap at full energy; low stamin
     x.play_all();
     y.play_all();
     CHECK(x.hash() == y.hash());
+}
+
+// Snaps per role (Rob 2026-11-20; proposal #26).
+TEST_CASE("snaps per role: each play tags the role every player lined up in")
+{
+    auto roles = [](PassSetup s) { return PassPlay(s).report().roles; };
+    PassSetup s;
+    s.full_line = true;
+    s.personnel = 21;
+    s.te_side = 1;
+    s.coverage = Coverage::Cover3;
+    s.front = Front::Odd;
+    s.down = 3;
+    s.to_go = 9;
+    auto r = roles(s);
+    CHECK(r[0] == SnapRole::QB);
+    CHECK(r[1 + 4] == SnapRole::ThirdDownBack);
+    CHECK(r[1 + 1] == SnapRole::TightEnd);     // 21: the tight end on the left (receiver 1)
+    CHECK(r[1 + 2] == SnapRole::Fullback);     // and the fullback in the other slot
+    CHECK(r[1 + 0] == SnapRole::Boundary);
+    CHECK(r[6 + 2] == SnapRole::C);
+    CHECK(r[11 + 0] == SnapRole::StandUpOLB);  // the odd front's outside linebacker
+    CHECK(r[11 + 2] == SnapRole::Nose);
+    CHECK(r[15 + 2] == SnapRole::Sam);         // base: the linebacker on the tight end's side
+    CHECK(r[15 + 3] == SnapRole::Will);
+    CHECK(r[15 + 5] == SnapRole::SingleHigh);  // Cover 3's post safety
+    CHECK(r[15 + 6] == SnapRole::Box);
+    s.personnel = 10;
+    s.coverage = Coverage::Cover2;
+    s.front = Front::Wide;
+    s.down = 1;
+    s.to_go = 10;
+    s.yards_to_goal = 2;
+    r = roles(s);
+    CHECK(r[1 + 4] == SnapRole::GoalLineBack);
+    CHECK(r[1 + 1] == SnapRole::Slot);
+    CHECK(r[11 + 0] == SnapRole::Edge);        // a wide 9
+    CHECK(r[11 + 1] == SnapRole::Tackle);
+    CHECK(r[15 + 2] == SnapRole::Nickel);
+    CHECK(r[15 + 5] == SnapRole::TwoHigh);
+
+    // In games every snap lands in one role, and the totals add up.
+    GameSetup gs;
+    gs.seed = 7700;
+    Game game(gs);
+    game.play_all();
+    for (int t = 0; t < 2; ++t)
+        for (int p = 0; p < kPeople; ++p) {
+            const PlayerLoad& pl = game.load(t, p);
+            int sum = 0;
+            for (int n : pl.role_snaps) sum += n;
+            CHECK(sum == pl.snaps);
+        }
+    const PlayerLoad& slot = game.load(0, kPersonReceiver + 1);
+    MESSAGE("receiver B: " << slot.snaps << " snaps - slot " << slot.role_snaps[int(SnapRole::Slot)] << ", tight end "
+                           << slot.role_snaps[int(SnapRole::TightEnd)] << ", fullback " << slot.role_snaps[int(SnapRole::Fullback)]);
+    CHECK(slot.role_snaps[int(SnapRole::Slot)] > 0);
+    CHECK(slot.role_snaps[int(SnapRole::TightEnd)] > 0);
 }
