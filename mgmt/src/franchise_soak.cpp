@@ -864,8 +864,14 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         for (const auto& [y, r] : w.fogReports) fr.push_back(&r);
         auto favg = [&](const char* part, auto get) {
             std::vector<double> v;
+            bool first = true;
             for (const Json* r : fr)
-                if (r->contains(part)) v.push_back(get(r->at(part)));
+                if (r->contains(part)) {
+                    // the franchise's first draft had only its last weeks of scouting: skip it when there are others
+                    if (first && std::string(part) == "draft" && fr.size() > 2) { first = false; continue; }
+                    first = false;
+                    v.push_back(get(r->at(part)));
+                }
             return v.empty() ? -1.0 : mean(v);
         };
         auto teamsAvg = [&](const char* k) {

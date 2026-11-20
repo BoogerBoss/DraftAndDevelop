@@ -71,7 +71,8 @@ TEST_CASE("scouting jobs: a week works the queue up to capacity; the focus split
     REQUIRE(home);
     const Staff* s = team_scouts(L.w, L.A, true).back();
     CHECK(scout_capacity(L.w, *s) >= 2);
-    CHECK(scout_gain(L.w, *s) == doctest::Approx(4 + 0.35 * s->ratings[static_cast<std::size_t>(L.w.sd.rating("organisation"))]));
+    const Json& W = L.w.fog.tracks.at("scoutWeek");
+    CHECK(scout_gain(L.w, *s) == doctest::Approx(W.value("gainBase", 0.0) + W.value("gainPerOrganisation", 0.0) * s->ratings[static_cast<std::size_t>(L.w.sd.rating("organisation"))]));
     CHECK(access_factor(L.w, *home) == doctest::Approx(1.0));
     if (abroad) CHECK(access_factor(L.w, *abroad) <= 0.5 + 1e-9);
     // a Background job: character only

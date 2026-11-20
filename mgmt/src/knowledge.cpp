@@ -185,7 +185,7 @@ void knowledge_new_league_year(World& w)
             const Player* p = w.player(it->first);
             if (!p || p->status == Status::Retired) { it = players.erase(it); continue; }
             Known& k = it->second;
-            if (!on_team(*p, team)) {
+            if (!on_team(*p, team) && p->status != Status::DraftProspect) { // the coming class is still being scouted: no fall
                 const auto f = w.files.find(p->id);
                 const bool changed = f != w.files.end() && !f->second.knownTeam.empty() && p->teamId != f->second.knownTeam;
                 for (int t = 0; t < 3; ++t)

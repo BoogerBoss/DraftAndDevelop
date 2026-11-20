@@ -181,7 +181,10 @@ void sweep(World& w, const std::string& team, const Staff& s, ScoutJob& job)
     const KeyedNoise kn{w.seed ^ Rng::hash("sweep/" + team + "/" + s.id + "/" + std::to_string(w.today))};
     std::vector<std::pair<double, const Player*>> order;
     for (const Player* p : pool) {
-        double key = known_pct(w, team, *p, TrFootball) + kn.unit(p->id) * 20.0;
+        // closest under the next stage first (25 / 50 %): a sweep is there to lift names into a light read
+        const double have = known_pct(w, team, *p, TrFootball);
+        const double next = have < 25 ? 25.0 : have < 50 ? 50.0 : 200.0;
+        double key = (next - have) + kn.unit(p->id) * 8.0;
         if (job.type == "gems") key -= (p->smallSchool ? 15.0 : 0.0) + (p->international || p->bg.newToGame ? 15.0 : 0.0);
         order.push_back({key, p});
     }
@@ -362,7 +365,8 @@ void roll_notes(World& w, const std::string& team, const Player& p, const ScoutS
         if (ns.hit) {
             const double skill = ns.track == TrMedical ? 12.0 : ns.track == TrCharacter ? clampd(sk.character, 1, 20) : clampd(sk.mental + (expert ? w.fog.expertiseBonus : 0.0), 1, 20);
             // 100 % on its track: everything this scout can find is found (#36 section 2, "the 100 % payoff")
-            if (tp >= 100 || kn.unit(key + std::to_string(i)) < tp / 100.0 * (0.5 + skill / 40.0)) k.found |= bit;
+            const double scale = w.fog.tracks.at("unlocks").value("noteChanceScale", 1.0); // tuned: rolled at every look, not once
+            if (tp >= 100 || kn.unit(key + std::to_string(i)) < tp / 100.0 * (0.5 + skill / 40.0) * scale) k.found |= bit;
         } else if (!(k.rolledWrong & bit)) {
             k.rolledWrong |= bit; // one roll per note: a wrong note now and then, more often the more he's been looked at
             const double skill = ns.track == TrMedical ? 12.0 : ns.track == TrCharacter ? clampd(sk.character, 1, 20) : clampd(sk.mental, 1, 20);
@@ -398,6 +402,7 @@ void ai_scouting(World& w, const std::string& team)
                 ScoutJob j;
                 j.automatic = true;
                 j.scoutId = s->id;
+                j.focus = T.value("sweepFocus", std::string("tape")); // a sweep is film work
                 if ((week / 4 + idx) % 3 == 0) j.type = "gems";
                 else {
                     j.type = "draft_part";
@@ -421,16 +426,33 @@ void ai_scouting(World& w, const std::string& team)
                 want.push_back({tier * 1000 + r - (expert ? 25 : 0), p->id});
             }
             std::sort(want.begin(), want.end());
-            ScoutJob j;
-            j.type = "list";
-            j.automatic = true;
-            j.scoutId = s->id;
-            for (const auto& [pr, id] : want) {
-                if (static_cast<int>(j.players.size()) >= cap - static_cast<int>(q.size())) break;
-                j.players.push_back(id);
-                queued.insert(id);
+            // the deep targets on a Full workup; further down the board, Tape (character and medical come later, if ever)
+            ScoutJob deepJob, tapeJob;
+            deepJob.type = tapeJob.type = "list";
+            deepJob.automatic = tapeJob.automatic = true;
+            deepJob.scoutId = tapeJob.scoutId = s->id;
+            tapeJob.focus = T.value("belowDeepFocus", std::string("tape"));
+            // the week's slots interleave the tiers (aiTargets.mix, e.g. 2 deep : 2 fundamental : 1 light), so the
+            // fundamental evaluation keeps moving while the targets go deep
+            std::array<std::vector<std::string>, 3> byTier;
+            for (const auto& [pr, id] : want) byTier[static_cast<std::size_t>(std::clamp(static_cast<int>(pr + 100) / 1000, 0, 2))].push_back(id);
+            const Json mix = T.value("mix", Json::array({2, 2, 1}));
+            std::array<std::size_t, 3> at{0, 0, 0};
+            int room = cap - static_cast<int>(q.size());
+            while (room > 0) {
+                bool any = false;
+                for (std::size_t tr = 0; tr < 3 && room > 0; ++tr)
+                    for (int k2 = 0; k2 < mix[tr].get<int>() && room > 0 && at[tr] < byTier[tr].size(); ++k2) {
+                        const std::string& id = byTier[tr][at[tr]++];
+                        (tr == 0 ? deepJob : tapeJob).players.push_back(id);
+                        queued.insert(id);
+                        --room;
+                        any = true;
+                    }
+                if (!any) break;
             }
-            if (!j.players.empty()) create_scout_job(w, team, j);
+            if (!deepJob.players.empty()) create_scout_job(w, team, deepJob);
+            if (!tapeJob.players.empty()) create_scout_job(w, team, tapeJob);
         }
     }
     // pro scouts: in season the next opponents' rosters (team knowledge) and players at the team's thin groups

@@ -101,7 +101,7 @@
     "medicalCap": 90,
     // A scout's week: he covers playersBase + playersPerOrganisation x Organisation players; each gains gainBase +
     // gainPerOrganisation x Organisation % in all, split by the job's focus (#36 section 3).
-    "scoutWeek": { "playersBase": 2, "playersPerOrganisation": 0.25, "gainBase": 4, "gainPerOrganisation": 0.35 },
+    "scoutWeek": { "playersBase": 2, "playersPerOrganisation": 0.25, "gainBase": 5, "gainPerOrganisation": 0.35 },
     "focus": {
       "full":       { "label": "Full workup", "split": [0.6, 0.25, 0.15] },
       "tape":       { "label": "Tape",        "split": [1, 0, 0] },
@@ -120,15 +120,15 @@
       "gameStarter": [3, 0, 0], "gameBit": [1, 0, 0], "gameStarterShare": 0.3,
       "freeAgentTalks": [0, 10, 0],
       "jointPractice": 1.0,
-      "searchFind": 5, "sweepEach": 3,
+      "searchFind": 5, "sweepEach": 4,
       // when the draft-process sources happen: days from the combine (the all-star game's week) and from the draft
       "dates": { "allStarFromCombine": -35, "proDaysFromDraft": -30, "visitsFromDraft": -21 }
     },
     // The AI's college scouting (#36 section 3c, coverage targets by draft day): its board's top `deep` prospects worked
     // toward deepTo %, the next `fundamental` toward fundamentalTo, the next `light` toward lightTo; each college scout
     // spends one week in sweepEvery on a sweep (a part of the draft, ranks sweepFrom-sweepTo, or hidden gems).
-    "aiTargets": { "deep": 50, "deepTo": 85, "fundamental": 120, "fundamentalTo": 62, "light": 140, "lightTo": 35,
-                   "sweepEvery": 4, "sweepFrom": 120, "sweepTo": 330 },
+    "aiTargets": { "deep": 50, "deepTo": 78, "fundamental": 120, "fundamentalTo": 55, "light": 140, "lightTo": 30,
+                   "sweepEvery": 3, "sweepFrom": 60, "sweepTo": 384, "sweepFocus": "tape", "belowDeepFocus": "tape", "mix": [2, 2, 1] },
     // Your own players (#36 section 3 table): football and character a week in camp and in season (x exposure), the
     // camp-opening meeting and exit interview (character), offseason programme weeks; medical 100 from your physical.
     "own": { "campFootball": 8, "seasonFootball": 3, "campCharacter": 6, "seasonCharacter": 2, "meeting": 10, "offseasonFootball": 1.5 },
@@ -154,7 +154,10 @@
       "letters": [ [10, 0.08], [25, 0.33], [50, 0.6], [75, 1.0] ],
       "verdictAt": [25, 50, 75], "archetypeAt": 40, "tendencyStrongAt": 40, "tendencyMildAt": 75,
       "personalityAt": 50, "notesStrongAt": 50, "notesSubtleAt": 75,
-      "traitStrongAt": 25, "traitMostAt": 75, "traitSubtleAt": 90, "medicalNotesAt": 50, "healingAt": 75
+      "traitStrongAt": 25, "traitMostAt": 75, "traitSubtleAt": 90, "medicalNotesAt": 50, "healingAt": 75,
+      // the weekly chance is % x (0.5 + skill / 40) x noteChanceScale, rolled at every look (strong notes found about 90 %
+      // of the time by 75 % with an average scout)
+      "noteChanceScale": 0.4
     },
     // The 100 % payoffs, per track (the "Fully scouted" marks)
     "complete": { "football": "Complete report", "character": "We know him", "medical": "Full records" }

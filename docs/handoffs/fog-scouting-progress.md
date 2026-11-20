@@ -5,6 +5,13 @@ main 516d1a5. Sources: #25 exact ratings, #36 scouting reveals, #24 wording stan
 sim-integration-notes §3.7 / rulebook §28. Inferences: `fog-scouting-inferences.md` (F1, F2…). A commit closes each
 milestone on this branch; nothing is pushed or merged.
 
+## Summary (2026-11-20, end of the overnight run)
+FS0–FS10 are built and committed on `mgmt/fog-scouting` (8 commits; nothing pushed or merged). Coaching duties fill a per-team
+record in the sim's CoachingContext shape; every team stores three %s per player; own players carry #25's seasonal bands;
+scouting runs on jobs and queues with #36's sources and unlocks; AI teams decide from their own beliefs (discounting what they
+haven't seen); #24's ladders drive the words. 10 seasons: 0 FAIL, 21 watch, no violations; 20 seasons: 0 FAIL, 26 watch; every
+fog check in range. 229/229 tests. Review: `fog-scouting-review.md`.
+
 ## Status by milestone
 
 | Milestone | What | Status |
@@ -19,7 +26,7 @@ milestone on this branch; nothing is pushed or merged.
 | FS7 | Scouting jobs (#36 §3b) | Done: `scoutjobs.h` (players, lists, rosters with team knowledge, filter searches, regions, parts of the draft, hidden gems; scout options and Auto-assign; queues; weekly report; overload; recommended searches); AI college and pro scouting; the Scouting tab in the viewer; 10 seasons 0 FAIL, 0 violations |
 | FS8 | AI teams read their own fogged knowledge | Done: `believed` (own players at their band centre, others at the truth plus the report's error by %, fixed for the league year); `World::value` and trade values read it, with a discount for uncertain reads (the winner's curse); AI scouting uses the same jobs and caps; the class-year bug in scouting fixed |
 | FS9 | Wording (#24) | Done: `data/display/ladders.json` + `label_for`; owner standing and approval read it; owner goals in words; scout grades as letters; letters for everyone not on your team and potential as a letter range; Fans and Home-field advantage; the 02 D1 trend words gone. 10 seasons: 0 violations, 2 FAIL (coverage breadth, tuned in FS10) |
-| FS10 | Soaks and tuning | — |
+| FS10 | Soaks and tuning | Done: 23 fog checks (#25, #36) in the soak; tuned (F50–F57). 10 seasons 0 FAIL / 21 watch, 20 seasons 0 FAIL / 26 watch, every fog check in range |
 
 ## FS0: gap list (code on main 516d1a5 against the sources)
 
