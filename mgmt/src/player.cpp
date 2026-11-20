@@ -17,6 +17,17 @@ const char* to_string(Area a)
     return "?";
 }
 
+const char* column_name(int c)
+{
+    switch (c) {
+    case ColSize: return "size";
+    case ColSpeed: return "speed";
+    case ColTechnical: return "technical";
+    case ColMental: return "mental";
+    default: return "outside";
+    }
+}
+
 const char* to_string(Status s)
 {
     switch (s) {
@@ -71,20 +82,6 @@ const RoleDef& PlayerDefs::role(const std::string& id) const
     return it->second;
 }
 
-const DevArchetypeDef& PlayerDefs::dev_archetype(const std::string& name) const
-{
-    for (const auto& a : devArchetypes)
-        if (a.name == name) return a;
-    throw DataError("unknown development archetype '" + name + "'");
-}
-
-const ProspectTypeDef& PlayerDefs::prospect_type(const std::string& type) const
-{
-    for (const auto& t : prospectTypes)
-        if (t.type == type) return t;
-    throw DataError("unknown prospect type '" + type + "'");
-}
-
 std::vector<std::string> PlayerDefs::graded_roles(const std::string& g) const
 {
     const GroupDef& gd = group(g);
@@ -114,12 +111,22 @@ PlayerDefs load_player_defs(const DataDir& dir)
             const std::string gid = get_str(g, "id", p), glabel = get_str(g, "label", p);
             const Area area = area_of(get_str(g, "area", p), p, "rating group " + gid);
             for (const auto& r : g.at("ratings")) {
-                RatingDef rd{get_str(r, "key", p), get_str(r, "label", p), gid, glabel, area};
+                RatingDef rd{get_str(r, "key", p), get_str(r, "label", p), gid, glabel, area, area == Area::Mental ? ColMental : ColTechnical};
                 if (d.ratingIdx_.count(rd.key)) p.add("rating '" + rd.key + "' defined twice");
                 d.ratingIdx_[rd.key] = static_cast<int>(d.ratings.size());
                 d.ratings.push_back(rd);
             }
         }
+        // growth columns: size and speed are listed; the rest follow their area (technical / mental)
+        const Json cols = j.value("columns", Json::object());
+        for (const auto& [key, col] : std::vector<std::pair<const char*, int>>{{"size", ColSize}, {"speed", ColSpeed}, {"outside", ColOutside}})
+            for (const auto& k : cols.value(key, Json::array())) {
+                auto it = d.ratingIdx_.find(k.get<std::string>());
+                if (it == d.ratingIdx_.end()) p.add(std::string("columns.") + key + ": unknown rating " + k.get<std::string>());
+                else d.ratings[static_cast<std::size_t>(it->second)].column = col;
+            }
+        for (const auto& rd : d.ratings)
+            if (rd.area == Area::Physical && !hard_column(rd.column)) p.add("rating " + rd.key + " is physical but in no physical column (size / speed)");
         for (const auto& x : j.value("derived", Json::array())) {
             DerivedDef dd{get_str(x, "key", p), get_str(x, "label", p), get_str(x, "group", p), {}};
             for (const auto& k : x.at("from")) {
@@ -134,7 +141,8 @@ PlayerDefs load_player_defs(const DataDir& dir)
             d.hiddenIdx_[nd.key] = static_cast<int>(d.hidden.size());
             d.hidden.push_back(nd);
         }
-        if (!d.hiddenIdx_.count("potential")) p.add("hidden ratings must include 'potential'");
+        for (const char* need : {"learning", "healing", "injury_proneness", "clutch", "consistency", "concentration", "adaptability", "dirtiness"})
+            if (!d.hiddenIdx_.count(need)) p.add(std::string("hidden traits must include '") + need + "'");
         for (const auto& x : j.at("tendencies")) {
             TendencyDef td{get_str(x, "key", p), get_str(x, "label", p), get_str(x, "low", p), get_str(x, "high", p)};
             d.tendencyIdx_[td.key] = static_cast<int>(d.tendencies.size());
@@ -191,14 +199,26 @@ PlayerDefs load_player_defs(const DataDir& dir)
             }
             if (x.contains("cliff")) g.cliff = {x.at("cliff")[0].get<int>(), x.at("cliff")[1].get<int>()};
             g.declineMultiplier = x.value("declineMultiplier", 1.0);
-            g.rookieGapBonus = x.value("rookieGapBonus", 0);
+            // the four columns from the three areas: speed and movement follow the physical ages, size and strength
+            // hold a year longer (progression.md section 6: "size and strength hold a little longer")
+            auto columns = [](const std::array<std::array<int, 2>, 3>& a) {
+                std::array<std::array<int, 2>, kColumns> c{};
+                c[ColSpeed] = a[0];
+                c[ColSize] = {a[0][0] + 1, a[0][1] + 1};
+                c[ColTechnical] = a[1];
+                c[ColMental] = a[2];
+                return c;
+            };
+            g.colAges = columns(g.areaAges);
             if (x.contains("roleAges"))
                 for (auto ra = x.at("roleAges").begin(); ra != x.at("roleAges").end(); ++ra) {
                     GroupDef::RoleAges r;
+                    std::array<std::array<int, 2>, 3> aa3{};
                     for (int a = 0; a < 3; ++a) {
                         const Json& aa = ra.value().at("areaAges").at(areas[a]);
-                        r.areaAges[static_cast<std::size_t>(a)] = {aa[0].get<int>(), aa[1].get<int>()};
+                        aa3[static_cast<std::size_t>(a)] = {aa[0].get<int>(), aa[1].get<int>()};
                     }
+                    r.colAges = columns(aa3);
                     r.cliff = {ra.value().at("cliff")[0].get<int>(), ra.value().at("cliff")[1].get<int>()};
                     g.roleAges[ra.key()] = r;
                 }
@@ -334,78 +354,6 @@ PlayerDefs load_player_defs(const DataDir& dir)
         }
     }
 
-    // ---- development-archetypes.json
-    {
-        const Json j = dir.load("players/development-archetypes.json");
-        const char* areas[3] = {"physical", "technical", "mental"};
-        for (const auto& x : j.at("archetypes")) {
-            DevArchetypeDef da;
-            da.name = get_str(x, "name", p);
-            da.weight = x.value("weight", 1.0);
-            double sum = 0;
-            for (int a = 0; a < 3; ++a) {
-                da.split[static_cast<std::size_t>(a)] = x.at("split").value(areas[a], 0.0);
-                sum += da.split[static_cast<std::size_t>(a)];
-                da.ageShift[static_cast<std::size_t>(a)] = {x.at("ageShift").at(areas[a])[0].get<int>(), x.at("ageShift").at(areas[a])[1].get<int>()};
-                da.declineMultiplier[static_cast<std::size_t>(a)] = x.at("declineMultiplier").value(areas[a], 1.0);
-            }
-            if (std::fabs(sum - 100) > 0.5) p.add("development archetype " + da.name + ": split must add up to 100");
-            for (auto& s : da.split) s /= 100.0;
-            d.devArchetypes.push_back(da);
-        }
-    }
-
-    // ---- prospect-types.json
-    {
-        const Json j = dir.load("players/prospect-types.json");
-        for (const auto& x : j.at("profiles")) d.prospectProfiles.push_back(x.get<std::string>());
-        for (const auto& x : j.at("types")) {
-            ProspectTypeDef t;
-            t.type = get_str(x, "type", p);
-            t.profile = get_str(x, "profile", p);
-            if (std::find(d.prospectProfiles.begin(), d.prospectProfiles.end(), t.profile) == d.prospectProfiles.end()) p.add("prospect type " + t.type + ": unknown profile " + t.profile);
-            t.weight = x.value("weight", 1.0);
-            t.overallShift = x.value("overallShift", 0.0);
-            t.gapMean = x.at("potentialGap")[0];
-            t.gapSd = x.at("potentialGap")[1];
-            const char* areas[3] = {"physical", "technical", "mental"};
-            for (int a = 0; a < 3; ++a) t.areaShift[static_cast<std::size_t>(a)] = x.at("areaShift").value(areas[a], 0.0);
-            t.draftAgeMean = x.at("draftAge")[0];
-            t.draftAgeSd = x.at("draftAge")[1];
-            t.ageShift = x.value("ageShift", 0);
-            for (const char* k : {"personality", "development"}) {
-                const Json m = x.value(k, Json::object());
-                for (auto it = m.begin(); it != m.end(); ++it) (std::string(k) == "personality" ? t.personality : t.development)[it.key()] = it.value().get<double>();
-            }
-            for (const auto& [name, mult] : t.personality) {
-                bool found = false;
-                for (const auto& pa : d.personalityArchetypes) found = found || pa.name == name;
-                if (!found) p.add("prospect type " + t.type + ": unknown personality archetype " + name);
-                (void)mult;
-            }
-            for (const auto& [name, mult] : t.development) {
-                bool found = false;
-                for (const auto& da : d.devArchetypes) found = found || da.name == name;
-                if (!found) p.add("prospect type " + t.type + ": unknown development archetype " + name);
-                (void)mult;
-            }
-            const Json fog = x.value("fog", Json::object());
-            t.fogStartPct = fog.value("startPct", 0.0);
-            t.fogPublicBias = fog.value("publicBias", 0.0);
-            if (x.contains("proficiency")) { t.profMin = x["proficiency"][0]; t.profMax = x["proficiency"][1]; }
-            t.smallSchool = x.value("smallSchool", false);
-            t.international = x.value("international", false);
-            t.spikeSpeed = x.value("spikeSpeed", false);
-            t.bodySd = x.value("bodySd", 1.0);
-            t.spikes = x.value("spikes", 0);
-            d.prospectTypes.push_back(t);
-        }
-        for (const auto& prof : d.prospectProfiles) {
-            bool any = false;
-            for (const auto& t : d.prospectTypes) any = any || t.profile == prof;
-            if (!any) p.add("prospect profile " + prof + " has no types");
-        }
-    }
     p.throw_if_any();
     return d;
 }
@@ -420,6 +368,21 @@ double role_overall(const PlayerDefs& d, const Player& p, const std::string& rol
     double s = 0;
     for (const auto& [i, w] : r.weights) {
         double v = p.ratings[static_cast<std::size_t>(i)];
+        if (d.proficiencyScaled[static_cast<std::size_t>(i)]) v *= prof;
+        s += w * v;
+    }
+    return s / r.weightSum;
+}
+
+double role_potential(const PlayerDefs& d, const Player& p, const std::string& role)
+{
+    if (p.pot.size() != p.ratings.size()) return role_overall(d, p, role);
+    const RoleDef& r = d.role(role);
+    auto it = p.proficiency.find(role);
+    const double prof = (it == p.proficiency.end() ? d.floor(p.position, role) : it->second) / 100.0;
+    double s = 0;
+    for (const auto& [i, w] : r.weights) {
+        double v = std::max(p.pot[static_cast<std::size_t>(i)], p.ratings[static_cast<std::size_t>(i)]);
         if (d.proficiencyScaled[static_cast<std::size_t>(i)]) v *= prof;
         s += w * v;
     }
@@ -509,6 +472,7 @@ void refresh(const PlayerDefs& d, Player& p)
     }
     p.bestRole = best;
     p.overall = bestV;
+    p.overallPotential = best.empty() ? bestV : std::max(bestV, clampi(roundi(role_potential(d, p, best)), 0, 99));
     p.archetype = derive_archetype(d, p);
     p.personalityArchetype = derive_personality(d, p.personality);
 }
@@ -605,14 +569,17 @@ std::uint64_t truth_hash(const std::vector<Player>& players)
     };
     auto adds = [&](const std::string& s) { add(s.data(), s.size()); };
     for (const auto& p : players) {
-        adds(p.id); adds(p.teamId); adds(p.group); adds(p.position); adds(p.devArchetype); adds(p.prospectType);
+        adds(p.id); adds(p.teamId); adds(p.group); adds(p.position);
         add(&p.age, sizeof p.age);
         for (double r : p.ratings) add(&r, sizeof r);
+        for (double r : p.pot) add(&r, sizeof r);
+        add(&p.room, sizeof p.room);
+        add(&p.dials, sizeof p.dials);
         for (int v : p.hidden) add(&v, sizeof v);
         for (int v : p.tendencies) add(&v, sizeof v);
         for (int v : p.personality) add(&v, sizeof v);
         for (const auto& [k, v] : p.proficiency) { adds(k); add(&v, sizeof v); }
-        for (const auto& a : p.ages) { add(&a.peak, sizeof a.peak); add(&a.end, sizeof a.end); }
+        for (const auto& a : p.colAges) { add(&a.peak, sizeof a.peak); add(&a.end, sizeof a.end); }
         add(&p.body.heightIn, sizeof p.body.heightIn);
         add(&p.body.weightLb, sizeof p.body.weightLb);
     }

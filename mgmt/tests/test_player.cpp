@@ -34,15 +34,19 @@ TEST_CASE("player model: the full lists from the design load")
     const auto& d = defs();
     CHECK(d.ratings.size() == 79); // 77 + route squeeze + hand fighting (2026-11-16)
     CHECK(d.derived.size() == 3);
-    CHECK(d.hidden.size() == 11);
+    CHECK(d.hidden.size() == 10); // #27: potential left the hidden traits
     CHECK(d.tendencies.size() == 15);
     CHECK(d.traits.size() == 9);
     CHECK(d.groups.size() == 12);
     CHECK(d.groupOrder.front() == "QB");
     CHECK(d.groupOrder.back() == "ST");
-    CHECK(d.devArchetypes.size() == 8);
-    CHECK(d.prospectProfiles.size() == 4);
-    CHECK(d.prospectTypes.size() == 18);
+    CHECK(d.hidden.size() == 10); // #27: hidden traits 1-20, no potential among them
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("speed"))].column == ColSpeed);
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("arm_strength"))].column == ColSize);
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("short_routes"))].column == ColTechnical);
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("play_recognition"))].column == ColMental);
+    CHECK(d.ratings[static_cast<std::size_t>(d.rating("leadership"))].column == ColOutside);
+    CHECK(d.hidden_index("clutch") >= 0);
     // the juke breakdown (P3)
     const auto& juke = d.derived[0];
     CHECK(juke.key == "juke");

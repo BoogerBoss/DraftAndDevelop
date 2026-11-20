@@ -190,12 +190,22 @@ void season_report(const std::string& outDir, const LeagueReport& rep)
     write_file(outDir + "/schedule.csv", sc.str());
 }
 
+// #2: a prospect's hidden rolls in words for the truth reports (no types)
+std::string rolls_text(const Player& p)
+{
+    char buf[96];
+    std::snprintf(buf, sizeof buf, "talent %+.1f / room %.0f / timing %.1f", p.talent, p.room, p.dials.timing);
+    return buf;
+}
+std::string rolls_band(const Player& p)
+{
+    return p.room <= 3 ? "room 3 or less (flat)" : p.room < 10 ? "room 4-9" : p.room < 15 ? "room 10-14" : "room 15+ (good later)";
+}
 // ------------------------------------------------------------------ teams + staff
 void team_reports(const std::string& outDir, const LeagueReport& r)
 {
     const League& L = r.state.league;
     const PlayerDefs& d = r.playerDefs;
-    const int pot = d.hidden_index("potential");
     for (const auto& t : L.teams) {
         std::ostringstream md;
         md << header(r, t.fullName);
@@ -220,11 +230,11 @@ void team_reports(const std::string& outDir, const LeagueReport& r)
         }
         const auto depth = depth_chart(r.state, t.id);
         auto row = [&](const Player* p) {
-            md << "| " << p->group << " | " << p->bestRole << " | " << p->name() << " | " << p->age << " | " << p->overall << " | " << p->hidden[static_cast<std::size_t>(pot)] << " | "
-               << p->archetype << " | " << height(p->body.heightIn) << " / " << p->body.weightLb << " | " << p->personalityArchetype << " | " << p->devArchetype << " | "
+            md << "| " << p->group << " | " << p->bestRole << " | " << p->name() << " | " << p->age << " | " << p->overall << " | " << p->overallPotential << " | "
+               << p->archetype << " | " << height(p->body.heightIn) << " / " << p->body.weightLb << " | " << p->personalityArchetype << " | " << hindsight_words(d, *p) << " | "
                << p->college << " |\n";
         };
-        const char* cols = "| Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Development | College |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+        const char* cols = "| Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
         md << "\n## Roster (true ratings)\n\n" << cols;
         std::vector<const Player*> ps;
         for (const auto& g : d.groupOrder) {
@@ -282,16 +292,15 @@ void draft_class_report(const std::string& outDir, const LeagueReport& r)
     const PlayerDefs& d = r.playerDefs;
     std::vector<const Player*> ps = r.state.draft_class();
     std::stable_sort(ps.begin(), ps.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
-    const int pot = d.hidden_index("potential");
     std::ostringstream md;
     md << header(r, std::to_string(r.state.season + 1) + " draft class — the truth");
-    md << "_This report shows TRUE ratings and the HIDDEN prospect type, which no team sees. What teams believe is in `draft-scouting.md`._\n\n";
+    md << "_This report shows TRUE ratings and the HIDDEN development rolls (#2), which no team sees. What teams believe is in `draft-scouting.md`._\n\n";
     int intl = 0;
     std::map<std::string, int> groups, types, schools;
     for (const auto* p : ps) {
         intl += p->international;
         groups[p->group]++;
-        types[p->prospectProfile + " → " + p->prospectType]++;
+        types[rolls_band(*p)]++;
         schools[p->college == r.gen.internationalPathway ? "International pathway" : p->smallSchool ? "Small school" : "Top-level school"]++;
     }
     md << "**" << ps.size() << " prospects** · born abroad " << intl << " (" << fixed1(100.0 * intl / std::max<std::size_t>(1, ps.size())) << " %)\n\n";
@@ -308,26 +317,25 @@ void draft_class_report(const std::string& outDir, const LeagueReport& r)
     md << "```\n\n## By position group\n\n| Group | Prospects |\n|---|---|\n";
     for (const auto& g : d.groupOrder)
         if (groups.count(g)) md << "| " << g << " | " << groups[g] << " |\n";
-    md << "\n## By prospect type (hidden) — visible profile → type\n\n| Profile → type | Prospects |\n|---|---|\n";
+    md << "\n## By room (hidden rolls, #2: no types)\n\n| Room | Prospects |\n|---|---|\n";
     for (const auto& [k, v] : types) md << "| " << k << " | " << v << " |\n";
     md << "\n## Schools\n\n";
     for (const auto& [k, v] : schools) md << "- " << k << ": " << v << "\n";
-    md << "\n## Top 60 by true overall\n\n| # | Name | Pos | Age | Ht / Wt | College | Hometown | Ovr | Pot | Archetype | Profile → type | Personality | Development |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+    md << "\n## Top 60 by true overall\n\n| # | Name | Pos | Age | Ht / Wt | College | Hometown | Ovr | Pot | Archetype | Rolls (talent / room / timing) | Personality | Hindsight |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
     for (std::size_t i = 0; i < ps.size() && i < 60; ++i) {
         const Player& p = *ps[i];
         md << "| " << i + 1 << " | " << p.name() << " | " << p.bestRole << " | " << p.age << " | " << height(p.body.heightIn) << " / " << p.body.weightLb << " | " << p.college
-           << " | " << p.hometown << " | " << p.overall << " | " << p.hidden[static_cast<std::size_t>(pot)] << " | " << p.archetype << " | " << p.prospectProfile << " → "
-           << p.prospectType << " | " << p.personalityArchetype << " | " << p.devArchetype << " |\n";
+           << " | " << p.hometown << " | " << p.overall << " | " << p.overallPotential << " | " << p.archetype << " | " << rolls_text(p) << " | " << p.personalityArchetype << " | " << hindsight_words(d, p) << " |\n";
     }
     md << "\nEvery prospect: `draft-class.csv`.\n";
     write_file(outDir + "/draft-class.md", md.str());
 
     std::ostringstream cs;
-    cs << "id,name,group,role,age,height_in,weight_lb,college,hometown,country,overall,potential,archetype,profile,type,personality,development\n";
+    cs << "id,name,group,role,age,height_in,weight_lb,college,hometown,country,overall,potential,archetype,talent,room,personality,hindsight\n";
     for (const auto* p : ps)
         cs << p->id << "," << csv(p->name()) << "," << p->group << "," << csv(p->bestRole) << "," << p->age << "," << p->body.heightIn << "," << p->body.weightLb << ","
-           << csv(p->college) << "," << csv(p->hometown) << "," << csv(p->country) << "," << p->overall << "," << p->hidden[static_cast<std::size_t>(pot)] << ","
-           << csv(p->archetype) << "," << csv(p->prospectProfile) << "," << csv(p->prospectType) << "," << csv(p->personalityArchetype) << "," << csv(p->devArchetype) << "\n";
+           << csv(p->college) << "," << csv(p->hometown) << "," << csv(p->country) << "," << p->overall << "," << p->overallPotential << ","
+           << csv(p->archetype) << "," << fixed1(p->talent) << "," << fixed1(p->room) << "," << csv(p->personalityArchetype) << "," << csv(hindsight_words(d, *p)) << "\n";
     write_file(outDir + "/draft-class.csv", cs.str());
 }
 
@@ -336,18 +344,17 @@ void draft_scouting_report(const std::string& outDir, const LeagueReport& r)
     const PlayerDefs& d = r.playerDefs;
     const FogSettings& fs = r.fog;
     const League& L = r.state.league;
-    const int pot = d.hidden_index("potential");
     std::ostringstream md;
     md << header(r, std::to_string(r.state.season + 1) + " draft — what the teams believe");
     md << "Teams never see the truth. Each team's scouts spend weeks on prospects (assignments in `staff.md`); the more a prospect is scouted, the more "
           "letters appear and the tighter the bands get. Poor scouts can be confidently wrong. The truth is shown next to each view for review only.\n\n";
     std::map<std::string, const Player*> byId;
     for (const Player* p : r.state.draft_class()) byId[p->id] = p;
-    md << "## Public consensus board — top 40\n\n| Rank | Player | Pos | College | True ovr | True pot | Hidden type |\n|---|---|---|---|---|---|---|\n";
+    md << "## Public consensus board — top 40\n\n| Rank | Player | Pos | College | True ovr | True pot | Hidden rolls |\n|---|---|---|---|---|---|---|\n";
     for (std::size_t i = 0; i < r.publicBoard.size() && i < 40; ++i) {
         const Player* p = byId[r.publicBoard[i].playerId];
-        md << "| " << r.publicBoard[i].rank << " | " << p->name() << " | " << p->bestRole << " | " << p->college << " | " << p->overall << " | " << p->hidden[static_cast<std::size_t>(pot)]
-           << " | " << p->prospectType << " |\n";
+        md << "| " << r.publicBoard[i].rank << " | " << p->name() << " | " << p->bestRole << " | " << p->college << " | " << p->overall << " | " << p->overallPotential
+           << " | " << rolls_text(*p) << " |\n";
     }
     std::map<std::string, int> pubRank;
     for (const auto& b : r.publicBoard) pubRank[b.playerId] = b.rank;
@@ -367,7 +374,7 @@ void draft_scouting_report(const std::string& outDir, const LeagueReport& r)
             md << "| " << b.rank << " | " << pubRank[b.playerId] << " | " << (diff > 0 ? "+" : "") << diff << (std::abs(diff) >= 25 ? " ⚑" : "") << " | " << p->name() << " | "
                << p->bestRole << " | " << e->pctScouted << " % | " << (e->verdict ? *e->verdict : "—") << " | "
                << (e->overallBand ? std::to_string(e->overallBand->first) + "–" + std::to_string(e->overallBand->second) : "?") << " | " << e->potentialBand.first << "–"
-               << e->potentialBand.second << " | " << p->overall << " | " << p->hidden[static_cast<std::size_t>(pot)] << " |\n";
+               << e->potentialBand.second << " | " << p->overall << " | " << p->overallPotential << " |\n";
         }
         struct Acc { int players = 0, letters = 0, within = 0, overallIn = 0, overallN = 0; };
         std::map<std::string, Acc> acc;

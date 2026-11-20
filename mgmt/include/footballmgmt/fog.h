@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -29,8 +30,13 @@ struct FogSettings {
     double combinePct = 10, everyoneDirectorPct = 3, perYearPro = 4, proMax = 36;
     double ownVeteranPct = 100, ownNewPct = 70, ownExactAtPct = 95;
     double weeklyBase = 4, weeklyPerOrganisation = 0.35;
-    double biasMagnitude = 2.5;
+    double biasMagnitude = 2.0, potentialLean = 3.0; // #2 section 9: a leaning shifts a prospect +/- 2 overall, +/- 3 potential
     std::vector<std::string> biasTypes;
+    // #2 section 9: projection difficulty (0 easy .. 1 hardest): potential band width x hardWidth (easy .. hard),
+    // narrowing slower (the % counts x (1 - hardNarrowing x difficulty)), rating misjudgements x (1 + hardLineError x it)
+    std::array<double, 2> hardWidth{0.75, 1.25};
+    double hardNarrowing = 0.35, hardLineError = 0.5;
+    int linesAtPct = 25;                                  // scout lines from this % scouted
     double publicBoardNoise = 4.5, falseNoteChance = 0.03;
     struct HiddenNote { int hidden; double above = -1, below = -1; std::string text, source; };
     struct TraitNote { int trait; double above = -1, below = -1; std::string text; };
@@ -85,6 +91,8 @@ struct PlayerKnowledge {
     std::vector<ScoutNote> notes;
     std::string trend;                                       // pros
     double draftValue = 0;                                   // the scout's draft value (for the director's board)
+    std::vector<std::string> scoutLines;                     // prospects (#2 section 9): "what the scout says"
+    std::string readReason;                                  // a hard read's visible reason, once the scout has seen it
 };
 
 struct AssessContext {

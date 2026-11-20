@@ -25,8 +25,19 @@ struct Scheme {
     std::vector<Play> playbook;
 };
 
+// #3: a defensive family (proficiency is held per family): a front base and a coverage base.
+struct DefFamily {
+    std::string id, label, front, coverage;
+    double weight = 1.0;
+};
+
 struct SchemeData {
     std::vector<Scheme> offence, defence, coverage;
+    std::vector<DefFamily> families;                   // #3
+    std::map<std::string, double> similarity;          // "a/b" (both orders) -> 0-1
+    Json knowledge;                                    // #3 section 4 growth, fade, words, practice grade
+    double similar(const std::string& a, const std::string& b) const;
+    const DefFamily* family(const std::string& id) const;
     double fitWeight = 0.6, unusedGroupPenalty = 6, fullShare = 0.25;
     Json gamePlan;
     const Scheme* find(const std::string& id) const;
@@ -42,6 +53,8 @@ struct GamePlan {
     double target = 0;        // how much weaker that unit is (rating points; + = their run defence is the weak one)
     double readOfUs = 0;      // how well this opponent reads our tendencies (0-1)
     double edge = 0;          // the placeholder result's strength adjustment from the plans
+    double callerFactor = 1.0;   // #3: the play-callers' scheme knowledge on the plan
+    double knowledgeEdge = 0;    // #3: the learning period (team scheme knowledge) in placeholder results
     std::vector<std::string> featured;              // featured players (ids)
     std::map<std::string, std::string> rotation;    // group -> keep_fresh | normal | grind
 };

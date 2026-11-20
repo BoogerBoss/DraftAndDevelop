@@ -60,12 +60,15 @@
   "ownPlayers": { "veteranPct": 100, "newPct": 70, "exactAtPct": 95 },  // practice reports; own veterans exact
   "weeklyCoverage": { "base": 4, "perOrganisation": 0.35 },         // % per week a scout spends on a player
 
-  // Scout biases (P6): 1-2 per scout, small, only on overall grades (verdict, area letters, board).
+  // Scout leanings (P6, #2 section 9): 0-2 per scout, small: overall grades and a prospect's potential band.
   // magnitude = rating points at full strength (~half a letter).
-  "biasMagnitude": 2.5,
-  "biasTypes": ["size", "speed", "production", "small schools", "avoids character risks", "favours a position"],
+  "biasMagnitude": 2.0, "potentialLean": 3.0,   // #2 section 9: a leaning moves a prospect +/- 2 overall, +/- 3 potential
+  "biasTypes": ["size", "speed", "production", "technique", "small schools", "avoids character risks", "favours a position"],
+  // #2 section 9: projection difficulty (0 easy .. 1 hardest, rolled per prospect): potential band width x hardWidth
+  // (easy .. hard), narrowing slower, ratings misjudged x (1 + hardLineError x difficulty); scout lines from linesAtPct %.
+  "projection": { "hardWidth": [0.75, 1.25], "hardNarrowing": 0.35, "hardLineError": 0.5, "linesAtPct": 25 },
 
-  // Public consensus board: true draft value + noise + the prospect type's public bias.
+  // Public consensus board: true draft value + noise (no prospect types since #2).
   "publicBoardNoise": 4.5,
 
   // Notes (F6): hidden ratings and tendencies are never numbers. A note appears when the truth is
@@ -73,18 +76,18 @@
   // appears falseNoteChance of the time.
   "falseNoteChance": 0.03,
   "hiddenNotes": [
-    { "hidden": "injury_proneness", "above": 72, "text": "Injury prone", "source": "medical" },
-    { "hidden": "injury_severity", "above": 75, "text": "Injuries tend to be serious", "source": "medical" },
-    { "hidden": "healing", "above": 78, "text": "Heals fast", "source": "medical" },
-    { "hidden": "learning", "below": 28, "text": "Slow learner", "source": "scout" },
-    { "hidden": "learning", "above": 78, "text": "Picks things up fast", "source": "scout" },
-    { "hidden": "composure", "above": 78, "text": "Ice in his veins", "source": "scout" },
-    { "hidden": "composure", "below": 25, "text": "Shrinks in big moments", "source": "scout" },
-    { "hidden": "consistency", "below": 28, "text": "Up and down week to week", "source": "scout" },
-    { "hidden": "concentration", "below": 26, "text": "Lapses in focus", "source": "scout" },
-    { "hidden": "penalty_proneness", "above": 74, "text": "Flag magnet", "source": "scout" },
-    { "hidden": "dirtiness", "above": 78, "text": "Plays dirty", "source": "scout" },
-    { "hidden": "adaptability", "below": 25, "text": "May struggle to settle somewhere new", "source": "scout" }
+    { "hidden": "injury_proneness", "above": 15, "text": "Injury prone", "source": "medical" },
+    { "hidden": "injury_severity", "above": 15, "text": "Injuries tend to be serious", "source": "medical" },
+    { "hidden": "healing", "above": 16, "text": "Heals fast", "source": "medical" },
+    { "hidden": "learning", "below": 6, "text": "Slow learner", "source": "scout" },
+    { "hidden": "learning", "above": 16, "text": "Picks things up fast", "source": "scout" },
+    { "hidden": "clutch", "above": 16, "text": "Ice in his veins", "source": "scout" },
+    { "hidden": "clutch", "below": 5, "text": "Shrinks in big moments", "source": "scout" },
+    { "hidden": "consistency", "below": 6, "text": "Up and down week to week", "source": "scout" },
+    { "hidden": "concentration", "below": 5, "text": "Lapses in focus", "source": "scout" },
+    { "hidden": "penalty_proneness", "above": 15, "text": "Flag magnet", "source": "scout" },
+    { "hidden": "dirtiness", "above": 16, "text": "Plays dirty", "source": "scout" },
+    { "hidden": "adaptability", "below": 5, "text": "May struggle to settle somewhere new", "source": "scout" }
   ],
   "traitNotes": [
     { "trait": "work_ethic", "above": 17, "text": "Tireless worker" },

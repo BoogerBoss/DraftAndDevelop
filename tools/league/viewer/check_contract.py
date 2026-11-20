@@ -30,10 +30,10 @@ REQUIRED = {
 }
 PLAYER_KEYS = ["id", "name", "teamId", "status", "group", "position", "age", "body", "ratings", "derived", "hidden",
                "tendencies", "proficiency", "roleOverall", "bestRole", "overall", "archetype", "personality",
-               "personalityArchetype", "preferences", "ages", "developmentArchetype", "prospectType"]
+               "personalityArchetype", "preferences", "ages", "development", "background"]
 # Fields that would mean truth has leaked into a fog file.
-TRUTH_KEYS = {"ratings", "hidden", "tendencies", "personality", "overall", "potential", "prospectType",
-              "developmentArchetype", "ages", "bias"}
+TRUTH_KEYS = {"ratings", "hidden", "tendencies", "personality", "overall", "potential", "development",
+              "background", "ages", "bias"}
 
 
 class Checker:
@@ -142,13 +142,16 @@ def run_checks(folder):
         ok = (set(p["ratings"]) == rkeys and set(p["hidden"]) == hkeys and set(p["tendencies"]) == tkeys
               and set(p["personality"]) == trkeys
               and all(in_range(v, 0, 99) for v in p["ratings"].values())
-              and all(in_range(v, 1, 99) for v in p["hidden"].values())
+              and all(in_range(v, 1, 20) for v in p["hidden"].values())  # #27: hidden traits 1-20
               and all(in_range(v, 1, 20) for v in p["personality"].values())
               and isinstance(p["preferences"], dict)
               and all(isinstance(v, int) and 1 <= abs(v) <= 20 for v in p["preferences"].values())
               and all(in_range(v, 1, 100) for v in p["proficiency"].values())
-              and set(p["ages"]) == {"physical", "technical", "mental"}
+              and set(p["ages"]) == {"size", "speed", "technical", "mental"}  # progression: growth columns
               and all(a["peak"] < a["end"] for a in p["ages"].values())
+              and set(p["development"]["potentials"]) == rkeys
+              and all(p["development"]["potentials"][k] >= p["ratings"][k] - 4 for k in rkeys)  # soft: up to +3 past (rounded)
+              and p["development"]["overallPotential"] >= p["overall"]
               and (p["teamId"] is None or p["teamId"] in team_ids)
               and p["bestRole"] in p["roleOverall"])
         if not ok:
@@ -159,8 +162,9 @@ def run_checks(folder):
 
     # knowledge (fog)
     by_id = {p["id"]: p for p in players["players"]}
-    # by age, loosened 3 points per accrued season (years in the league), never below 6 (MG18D)
-    min_width = lambda age, yrs=0: max(6, (24 if age <= 23 else 14 if age <= 25 else 6) - 3 * yrs)
+    # by age, loosened 3 points per accrued season (years in the league), never below 6 (MG18D); an easy-to-read
+    # prospect's band may be x0.75 of it (#2 section 9)
+    min_width = lambda age, yrs=0: max(6, (24 if age <= 23 else 14 if age <= 25 else 6) - 3 * yrs) * 0.75
     for name, k in knowledge.items():
         c.check(k["teamId"] in team_ids, f"{name}: unknown team")
         c.check(k["detail"] in ("full", "summary"), f"{name}: detail must be full or summary")

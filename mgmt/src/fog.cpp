@@ -81,6 +81,14 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     f.weeklyPerOrganisation = j.at("weeklyCoverage").value("perOrganisation", 0.35);
     f.biasMagnitude = get_num(j, "biasMagnitude", p);
     for (const auto& x : j.at("biasTypes")) f.biasTypes.push_back(x.get<std::string>());
+    f.potentialLean = j.value("potentialLean", 3.0);
+    if (j.contains("projection")) {
+        const Json& pj = j.at("projection");
+        f.hardWidth = {pj.at("hardWidth")[0].get<double>(), pj.at("hardWidth")[1].get<double>()};
+        f.hardNarrowing = pj.value("hardNarrowing", 0.35);
+        f.hardLineError = pj.value("hardLineError", 0.5);
+        f.linesAtPct = pj.value("linesAtPct", 25);
+    }
     f.publicBoardNoise = get_num(j, "publicBoardNoise", p);
     f.falseNoteChance = get_num(j, "falseNoteChance", p);
     for (const auto& x : j.at("hiddenNotes")) {
@@ -117,7 +125,8 @@ double bias_shift(const FogSettings& fs, const PlayerDefs& d, const Player& t, c
             const int sp = d.rating("speed");
             const double mean = g.physical.count(sp) ? g.physical.at(sp) : 75.0;
             s += clampd((t.ratings[static_cast<std::size_t>(sp)] - mean) / 8.0, -2, 2) * 0.5;
-        } else if (b == "production") s += t.prospectProfile == "Production-based" ? 1.0 : 0.0;
+        } else if (b == "production") s += area_score(d, t, Area::Technical) >= 62 ? 1.0 : 0.0; // a polished college producer
+        else if (b == "technique") s += area_score(d, t, Area::Technical) >= area_score(d, t, Area::Physical) - 8 ? 1.0 : 0.0;
         else if (b == "small schools") s += t.smallSchool ? 1.0 : 0.0;
         else if (b == "avoids character risks") {
             const bool risk = t.personality[static_cast<std::size_t>(d.trait("professionalism"))] <= 7 || t.personality[static_cast<std::size_t>(d.trait("ego"))] >= 16;
@@ -152,15 +161,18 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         return (fs.noiseBase * (1.0 - atPct / 100.0) + fs.noiseFloor) * (fs.skillHigh - sk / 20.0 * fs.skillSpan);
     };
     const double bias = bias_shift(fs, d, truth, sc);
-    const int potIdx = d.hidden_index("potential");
-    const double truePot = truth.hidden[static_cast<std::size_t>(potIdx)];
+    const double truePot = truth.overallPotential;
+    // #2 section 9: projection difficulty (prospects): wider, slower-narrowing potential bands and more misjudged
+    // ratings for a hard read; a scout's leaning moves the potential band too (+/- potentialLean)
+    const double hard = prospect ? clampd(truth.readability, 0, 1) : 0.0;
+    const double potBias = prospect && fs.biasMagnitude > 0 ? clampd(bias / fs.biasMagnitude, -1, 1) * fs.potentialLean : 0.0;
     const double potSkill = clampd(sc.potential + (expert ? fs.expertiseBonus : 0.0), 1, 20);
 
     // The scout's estimate of every rating at a given % (same noise, smaller as % rises).
     auto estimate = [&](double atPct) {
         std::vector<double> est(d.ratings.size());
         for (std::size_t i = 0; i < d.ratings.size(); ++i)
-            est[i] = clampd(truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct), 0, 99);
+            est[i] = clampd(truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard), 0, 99);
         return est;
     };
     auto est_overall = [&](const std::vector<double>& est) {
@@ -169,7 +181,8 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         return role_overall(d, view, truth.bestRole.empty() ? truth.position : truth.bestRole) + bias;
     };
     auto pot_est = [&](double atPct) { // #25 3b: never exact, an error floor scouting can't remove
-        return truePot + kn.gauss(base + "pot") * (fs.potentialNoiseBase * (1.0 - atPct / 100.0) + fs.potentialNoiseFloor) * (fs.skillHigh - potSkill / 20.0 * fs.skillSpan);
+        const double slow = atPct * (1.0 - fs.hardNarrowing * hard); // a hard read narrows slower
+        return truePot + potBias + kn.gauss(base + "pot") * (fs.potentialNoiseBase * (1.0 - slow / 100.0) + fs.potentialNoiseFloor) * (fs.skillHigh - potSkill / 20.0 * fs.skillSpan);
     };
     auto value_at = [&](double atPct) {
         Player view = truth; // the scout's picture picks the role he values him at
@@ -235,7 +248,9 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         const double w = exact ? 0.0 : fs.overallBandBase * (1.0 - pct / 100.0) + fs.overallBandFloor;
         k.overallBand = std::pair<int, int>{clampi(roundi(estO - w), 0, 99), clampi(roundi(estO + w), 0, 99)};
         const int minW = fs.potential_min_width(truth.age, truth.yearsPro); // years in the league stand for accrued seasons
-        const int width = std::min(98, std::max(minW, static_cast<int>(std::ceil(fs.potentialBandBase * (1.0 - pct / 100.0) + fs.potentialBandFloor))));
+        const double widen = prospect ? fs.hardWidth[0] + (fs.hardWidth[1] - fs.hardWidth[0]) * hard : 1.0; // easiest x0.75 .. hardest x1.25
+        const double slowPct = pct * (1.0 - fs.hardNarrowing * hard);
+        const int width = std::min(98, std::max(roundi(minW * widen), static_cast<int>(std::ceil((fs.potentialBandBase * (1.0 - slowPct / 100.0) + fs.potentialBandFloor) * widen))));
         const double offset = (kn.unit(base + "potoff") * 2.0 - 1.0) * fs.potentialBandOffset * width; // #25 3b
         const int lo = clampi(roundi(pot_est(pct) - width / 2.0 + offset), 1, 99 - width);
         k.potentialBand = {lo, lo + width};
@@ -259,6 +274,48 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         for (std::size_t i = 0; i < traits.size(); ++i)
             traits[i] = clampi(roundi(truth.personality[i] + kn.gauss(base + "p" + std::to_string(i)) * err(chSkill, pct) / 4.0), 1, 20);
         k.personalityGuess = derive_personality(d, traits);
+    }
+
+    // "What the scout says" (#2 section 9): lines from the scout's per-rating belief and his potential read, so they
+    // never contradict his band; a wrong line comes from a misjudged rating. Placeholder line set (the library is polish).
+    if (prospect && pct >= fs.linesAtPct) {
+        Player view = truth;
+        view.ratings = est;
+        const double room = pot_est(pct) - estO;
+        if (room >= 15) k.scoutLines.push_back("Two or three years away");
+        else if (room >= 9) k.scoutLines.push_back("Will need a year or two");
+        else if (room <= 4) k.scoutLines.push_back(estO >= 62 ? "Ready to play now" : "Close to a finished product");
+        // growth timing, read through the fog (a hard read blurs it)
+        const double timing = truth.dials.timing + kn.gauss(base + "timing") * (0.25 + 0.5 * hard) * (1.0 - pct / 200.0);
+        if (timing < 0.6) k.scoutLines.push_back("Could click quickly");
+        else if (timing > 1.4) k.scoutLines.push_back("Will need patience");
+        // body
+        const int fill = truth.body.settledLb - truth.body.weightLb;
+        if (fill >= 6) k.scoutLines.push_back("Body still filling out");
+        else if (fill <= -6) k.scoutLines.push_back("Needs to drop weight to keep his speed");
+        else if (truth.age >= 23) k.scoutLines.push_back("Maxed out physically");
+        // standouts and holes among the ratings his role uses, against his own level
+        const RoleDef& role = d.role(truth.bestRole.empty() ? truth.position : truth.bestRole);
+        int hi = -1, lo = -1;
+        double hiV = -1e9, loV = 1e9;
+        for (const auto& [i, wt] : role.weights) {
+            if (d.ratings[static_cast<std::size_t>(i)].column == ColOutside || wt < 2) continue;
+            const double v = est[static_cast<std::size_t>(i)] - estO;
+            if (v > hiV) { hiV = v; hi = i; }
+            if (v < loV) { loV = v; lo = i; }
+        }
+        auto lower = [](std::string s) { if (!s.empty() && s[0] >= 'A' && s[0] <= 'Z') s[0] = static_cast<char>(s[0] - 'A' + 'a'); return s; };
+        if (hi >= 0 && hiV >= 12) k.scoutLines.push_back("Elite " + lower(d.ratings[static_cast<std::size_t>(hi)].label));
+        if (lo >= 0 && loV <= -12) k.scoutLines.push_back(d.ratings[static_cast<std::size_t>(lo)].label + " needs work");
+        // style
+        const double sp = est[static_cast<std::size_t>(d.rating("speed"))], st = est[static_cast<std::size_t>(d.rating("strength"))];
+        const GroupDef& g = d.group(truth.group);
+        const double spMean = g.physical.count(d.rating("speed")) ? g.physical.at(d.rating("speed")) : 75.0;
+        if (sp >= spMean + 6) k.scoutLines.push_back("Pure speed");
+        else if (truth.body.armIn >= g.armMean + g.armSd && st >= 70) k.scoutLines.push_back("Long and physical");
+        if ((est[static_cast<std::size_t>(d.rating("anticipation"))] + est[static_cast<std::size_t>(d.rating("play_recognition"))]) / 2 >= estO + 6) k.scoutLines.push_back("Sees the game early");
+        // a hard read usually carries a visible reason once he's been watched enough
+        if (!truth.readReason.empty() && pct >= 40) k.readReason = truth.readReason;
     }
 
     if (!ctx.full) return k;
@@ -326,8 +383,7 @@ std::vector<BoardEntry> public_board(const FogSettings& fs, const PlayerDefs& d,
     const KeyedNoise kn{seed ^ Rng::hash("public-board")};
     std::vector<BoardEntry> out;
     for (const Player* p : prospects) {
-        double v = draft_value(d, *p, p->overall, p->potential(d)) + kn.gauss(p->id) * fs.publicBoardNoise;
-        if (!p->prospectType.empty()) v += d.prospect_type(p->prospectType).fogPublicBias;
+        const double v = draft_value(d, *p, p->overall, p->potential(d)) + kn.gauss(p->id) * fs.publicBoardNoise;
         out.push_back({0, p->id, v});
     }
     std::stable_sort(out.begin(), out.end(), [](const BoardEntry& a, const BoardEntry& b) { return a.value != b.value ? a.value > b.value : a.playerId < b.playerId; });

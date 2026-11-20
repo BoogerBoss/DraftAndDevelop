@@ -15,7 +15,7 @@ it on both league configurations).
   files**.
 - Ids are short strings: teams `NY`, players `P00001`, staff `S0001`, games `G001`. Every id that a
   file refers to exists in the file that owns it.
-- Rating scales: player ratings **0–99**; hidden ratings **1–99**; personality traits, preference
+- Rating scales: player ratings **0–99**; hidden traits **1–20** (#27; potential left the list); personality traits, preference
   importance and staff ratings **1–20**; proficiency **1–100**.
 - **Truth and fog never share a file.** `players.json` and `staff.json` hold the truth;
   `knowledge/<team>.json` holds only what that team believes. The viewer puts them side by side.
@@ -72,7 +72,7 @@ Each file starts with a `meta` block:
 | `body` | `heightIn`, `weightLb`, `armIn`, `handIn` |
 | `ratings` | every visible rating key → 0–99 |
 | `derived` | `juke`, `pass_block`, `run_block` |
-| `hidden` | every hidden rating key → 1–99 (incl. `potential`) |
+| `hidden` | every hidden trait key → 1–20 (#27: composure is now `clutch`; no `potential`) |
 | `tendencies` | tendency key → 0–99 (0 = the `low` end) |
 | `proficiency` | role → 1–100 |
 | `roleOverall`, `bestRole`, `overall` | overall per role; headline = best role |
@@ -80,10 +80,10 @@ Each file starts with a `meta` block:
 | `archetype`, `personalityArchetype` | derived labels |
 | `personality` | trait → 1–20 |
 | `preferences` | object: preference key → importance 1–20, **negative** when the player leans the second way of a two-way preference (`dirLabels["-1"]`, e.g. climate −16 = cold, 16/20). Every player has the full list (Topic 5 S1); labels in `players.json` → `preferenceDefs.players` |
-| `ages` | `physical`, `technical`, `mental` → `{peak, end}` (the 6 ages) |
+| `ages` | growth columns `size`, `speed`, `technical`, `mental` → `{peak, end}` (progression.md §6: the position's base ages bent by his dials) |
 | `cliffAge` | hidden: the age steep decline starts (MG22A; 0 = none) |
-| `developmentArchetype` | hidden development archetype |
-| `prospectType` | `{profile, type}` — visible profile and hidden type |
+| `development` | hidden rolls (#2): `talent`, `room`, `overallPotential` (derived from the rating potentials), `dials` (`timing` 0–2, `peakStart` / `peakLength` years, `decline` ×), `potentials` (rating key → its potential), `hindsight` (his rolls in words) |
+| `background` | #2 §6 facts: `draftAge`, `school`, `convert`, `convertFrom`, `twoSport`, `newToGame`, `junior`, `readability` (0–1 projection difficulty), `readReason` |
 
 ## knowledge/&lt;teamId&gt;.json (one team's fog)
 - `teamId`, `detail`: `full` (every rating) or `summary` (verdicts and bands only — written for all
@@ -110,7 +110,7 @@ Each file starts with a `meta` block:
 
 ## development.json
 - `seasons[]`: the soak seasons.
-- `tracked[]`: `playerId`, `name`, `group`, `developmentArchetype`, `guardrail` (true for the
+- `tracked[]`: `playerId`, `name`, `group`, `developmentArchetype` (since the progression rebuild: his rolls in hindsight words), `guardrail` (true for the
   99-acceleration test player), `years[]` (`season`, `age`, `overall`, `physical`, `technical`,
   `mental`, `snaps`, optional `acceleration`).
 - `sanity[]`: `check`, `value`, `min`, `max`, `pass`.
@@ -183,6 +183,7 @@ file names its columns.
 `trades[]` (`date`, `from`, `to`, `fromPlayers`, `toPlayers`, `fromPicks`, `toPicks`, each side's give / get in pick-chart points), `scoutReports` (team → `[kind, team, playerId, note, estimate]`).
 
 ### `franchise-soak.json` (MG23)
+- Progression rebuild: `classReports{year}` (each class at its draft: `bands` r1 / r2-3 / r4-7 / undrafted / all → `n`, `overallMedian`, `potentialMedian`, `outcomesPct` (goodNow, goodLater, flat, lateBloomer, earlyFade, longShelf); `rareOnLow`, `bodyBreaks`, `internationalPct`, `juniorsPct`, `draftAgePct`, `classZ`, `classLabel`, `classMean`, `groupZ`, `groupLabel`, `groupMean`); each season snapshot gains `progression` (`starShare` by group, `bestByGroup`, `stars85`, `abovePotentialPlus3`, `owedPlayers`, `owedMeanPoints`, `reachedPotentialPct27`, `potentialLosses`, `schemes` {offenceMean, defenceMean, sidesBelowCompetent, expertPct}, `positionTrend`, `outliersSoFar`).
 - `seasons[]`: one snapshot per season at week 1 — `season`, `date`, `age` (`mean`, `startersMean`, `share30/33/35` %, `n40`, `oldest`, `rookiesPerTeam`, `byGroup` incl. K / P / LS), `active`, `meanOverall`, `n90`, `cap` (`usePctMean/Min/Max`, `overCap`, `deadPctMean/Max`, `deadTotalM`), `shortTeams`, `churn` (counts by transaction kind since the last snapshot, `trades`, `transactions`), `faPrices` (position → `n`, `top5Pct`, `medianPct`: APY as % of the cap), `retired` (`n`, `medianAge`, `medianCareer`, `meanCareer`).
 - `checks[]`: `group`, `check`, `value`, `target`, `verdict` (ok / watch / FAIL).
 - `retirements[]` with `retirementColumns` (`season`, `id`, `group`, `position`, `age`, `careerSeasons`, `peakAge`, `peakOverall`, `overall`).
@@ -190,7 +191,7 @@ file names its columns.
 
 ### `franchise-schemes.json` (MG24)
 - `schemes[]`: `id`, `label`, `side` (offence / defence / coverage), `packages` (package → share), `roleOverrides` ("package/slot" → role), `tendencies`, `manRate`, `playbook[]` (`playColumns`: name, concept, kind, package, situations).
-- `teams{id}`: `offence`, `defence`, `coverage`, `roleSnaps` (role → share of its side's snaps), `predictability` (0–1), `fit[]` (`fitColumns`: id, overall, scheme fit), `plans[]` (`planColumns`: season, week, opponent, pass %, play-action %, blitz %, man %, tilt %, target (their pass D − run D), read of us %, edge, featured ids).
+- `teams{id}`: `offence`, `defence`, `coverage`, `roleSnaps` (role → share of its side's snaps), `predictability` (0–1), `fit[]` (`fitColumns`: id, overall, scheme fit, `scheme` = his effective knowledge of the side's scheme 1–20, `schemeWord`), `family` (#3 defensive family), `knowledge` (`offence` / `defence` team proficiency and words), `staffKnowledge[]` (`staffKnowledgeColumns`: id, name, role, offence, defence); top level `families[]` (`id`, `label`, `front`, `coverage`), `plans[]` (`planColumns`: season, week, opponent, pass %, play-action %, blitz %, man %, tilt %, target (their pass D − run D), read of us %, edge, featured ids).
 - `franchise.json` teams gain `packages` (the team's own, schemes applied) and `schemes`.
 
 ### MG24T / MG24M additions
@@ -199,6 +200,7 @@ file names its columns.
 - `franchise-draft.json` gains `classTiersNow` (year → `tiers` (tier → `truth`, `public`, `teams`), `missPct`), `classTiersAtDraft` (year → tier → `truth`, `public`, `teams`), `tierModel` (`levels`, `pickValueAdj`, `nextYearFactor`).
 
 ### `franchise-practice.json` (MG25; #22, #32)
+- Progression rebuild: `teams{id}.development[]` (`developmentColumns`: id, `label` (Room to grow · Nearing his ceiling · In his prime · Starting to decline · Declining · Recovering from injury), `sources` (this season's sources by sign only, e.g. "Snaps ++ · Age −"), `hindsight` (after his fourth season), `owedPoints` (injury points still owed)).
 `levels`, `focuses`, `repPlans` (id → label), `limits` (`seasonFullPads`, `earlyWeeks`, `earlyWeeksFullPads`, `fullPadsPerWeek`, `fullPadsPerDay`, `doubleFullPadsWeeks`, `fieldMinutesPerDay`, `extraWorkMinutes`, `campPaddedPerDay`, `byeDaysOff`), `teams{id}`: `fullPadsUsed`, `fullPadsEarly`, `doubleWeeksUsed`, `campProgramme`, `outOfShapeCamp`, `limitsLine` (the limits bar as text), `installEdge`, `rustPenalty`, `weeks[]` (week 0 = camp; `season`, `week`, `kind` (preset), `repPlan`, `days` [[block 1, block 2, block 3]] where a block is `level:focus` or `off` / `extra` / `game` / `post_game` / `travel`, `install`, `meanFatigue`, `meanRust`, `meanWear`, `meanGrade`, `injuries`, `fullPads`, `maxFieldMinutes`, `full`, `limited`, `dnp`, `rested` (player-days), `extraDays`, `extraStayed`), `players[]` (rostered and practice squad; `playerColumns`: id, fatigue word, fatigue %, wear word, wear %, rust word, rust %, practice group (first / second / scout), last weekly grade (null = DNP week), days Full / Limited / DNP, individual focus (a rating group), retrain role, extra-work days, days stayed, extra-work benefit %, offseason focus, adherence %, offseason gain, practice quality %, training quality %, out of shape (`little` / `out` / ""), peak wear %, shown grade (#28: the reader's view; null = no note)).
 - #28 / #19: `jointLimits` (`partnersMax`, `daysPerPartner`, `hostMax`, `maxTravelTier`); teams gain `reports` (`duty` (offence / defence → `holders[]` (`id`, `name`, `role`, `load`, `capacity`, `effectivenessPct`), `covering`, `reader`, `judging` 1-20, `evaluator`), `week` (the latest notes' week; 0 = camp), `notes[]` (`player`, `grade` (shown), `meter` 1-4, `participation`, `note`, `news[]`, `notable`), `evaluations` (player → `kind` (camp / bye / season_end / request), `date`, `verdict`, `letters` (athleticism / technique / mental / potential), `strengths[]`, `weaknesses[]`, `roleFit`, `outlook`, `comparison`)) and `joint[]` (`partner`, `host`, `campDays` (1 = camp opening), `scuffles`, `brawls`, `injuries`, `scouted`).
 

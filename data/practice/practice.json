@@ -181,7 +181,10 @@
   // grade factor (5f) is read from `factor` (interpolated).
   "grade": { "base": 58, "coaching": 30, "personality": 1.2, "mood": 6, "moodCap": 6,
              "fatigue": [0.25, 20], "wear": [0.3, 12, 0.7], "rust": 5, "limitedHurt": 5, "healthCap": 25,
-             "factor": [[30, 0.25], [40, 0.45], [50, 0.7], [60, 1.0], [70, 1.15], [85, 1.3]] },
+             "factor": [[30, 0.25], [40, 0.45], [50, 0.7], [60, 1.0], [70, 1.15], [85, 1.3]],
+             // #31 off weeks (one-sided): by consistency 1-20, the chance of an off week and its drop [from, to] in
+             // grade points; `recentre` gives the league's average off-week cost back to the baseline (about +1.1)
+             "offWeek": { "chance": [[1, 0.35], [10, 0.20], [20, 0.05]], "drop": [[1, 4, 12], [10, 3, 8], [20, 3, 5]], "recentre": 1.1 } },
 
   // The yearly development step reads practice through one interface (practice_growth): per area, the
   // season's training units per used rating against `reference` (clamped to [min, max]) x the season's mean

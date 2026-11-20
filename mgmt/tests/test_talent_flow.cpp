@@ -12,34 +12,37 @@
 
 using namespace fmgmt;
 
-TEST_CASE("talent flow: a generated veteran keeps his overall but carries his age (physical down)")
+TEST_CASE("talent flow: a generated veteran is rolled young and aged forward: on target, with an aged shape (physical down)")
 {
     const PlayerDefs pd = load_player_defs(DataDir());
     const GeneratorData gd = load_generator_data(DataDir(), pd);
-    const DevSettings dev = load_dev_settings(DataDir(), pd);
     PlayerGenerator g(pd, gd);
-    double dOverall = 0, dPhys = 0;
+    double off = 0, gapOld = 0, gapYoung = 0, physOld = 0, physYoung = 0;
     int n = 0;
     for (std::uint64_t s = 1; s <= 30; ++s) {
-        Rng r(s);
+        Rng r(s), r2(s + 1000);
         PlayerSpec sp;
         sp.group = "WR";
         sp.targetOverall = 78;
         sp.age = 32;
         sp.status = Status::Roster;
-        Player p = g.make(sp, r);
-        const Player before = p;
-        const int prime = pre_age_veteran(pd, dev, p, gd.preAgeFrom, gd.preAgeSnapShare, s);
-        CHECK(prime >= p.overall);
-        dOverall += p.overall - before.overall;
-        dPhys += area_score(pd, p, Area::Physical) - area_score(pd, before, Area::Physical);
+        const Player old = g.make(sp, r);
+        sp.age = 24;
+        const Player young = g.make(sp, r2);
+        CHECK(old.bg.draftAge < old.age);
+        off += std::abs(old.overall - 78);
+        gapOld += old.overallPotential - old.overall;
+        gapYoung += young.overallPotential - young.overall;
+        physOld += area_score(pd, old, Area::Physical) - area_score(pd, old, Area::Technical);
+        physYoung += area_score(pd, young, Area::Physical) - area_score(pd, young, Area::Technical);
         ++n;
     }
-    MESSAGE("pre-aged 32-year-old WRs: overall change " << dOverall / n << ", physical area change " << dPhys / n);
-    CHECK(std::abs(dOverall / n) < 3.0);
-    CHECK(dPhys / n < -1.0);
+    MESSAGE("aged 32-year-old WRs: off target " << off / n << "; room left " << gapOld / n << " (24-year-olds " << gapYoung / n << "); physical - technical "
+                                               << physOld / n << " (24: " << physYoung / n << ")");
+    CHECK(off / n < 1.5);
+    CHECK(gapOld / n < gapYoung / n);
+    CHECK(physOld / n < physYoung / n);
 }
-
 TEST_CASE("talent flow: the starting league has real ages; value for money; the flow adds up")
 {
     Franchise f{DataDir(), {"stage4-8", 31}};

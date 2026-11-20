@@ -142,7 +142,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         t.playerId = id;
         t.name = p->name();
         t.group = p->group;
-        t.developmentArchetype = p->devArchetype;
+        t.developmentArchetype = hindsight_words(d, *p);
         t.startStatus = to_string(p->status);
         tIndex[id] = R.tracked.size();
         R.tracked.push_back(t);
@@ -195,7 +195,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
             if (p.status == Status::Roster) { sumO += p.overall; sumA += p.age; ss.players++; ss.elite += p.overall >= 90; }
         ss.meanOverall = round1(sumO / std::max(1, ss.players));
         ss.meanAge = round1(sumA / std::max(1, ss.players));
-        if (s == 0) firstMean = ss.meanOverall;
+        if (s == 1) firstMean = ss.meanOverall; // the first season with a draft class in (the first snapshot is the generated rosters alone)
         // record the tracked players at the start of this season
         for (auto& t : R.tracked) {
             const Player* p = st.player(t.playerId);
@@ -212,10 +212,8 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
         // offseason: development, retirement, aging
         for (auto& p : st.players) {
             p.prevOverall = p.overall;
-            DevInputs in;
-            in.snapShare = share.count(p.id) ? share[p.id] : 0.0;
-            in.outOfLeague = p.status == Status::FreeAgent;
-            develop_one_year(d, dev, p, in, yr);
+            if (p.status == Status::DraftProspect) { Rng cr = yr.fork("college/" + p.id); college_year(d, gen.prog, p, cr); }
+            else develop_season_standard(d, gen.prog, p, share.count(p.id) ? share[p.id] : 0.0, p.status == Status::FreeAgent);
         }
         int retired = 0;
         std::vector<Player> keep;
@@ -312,27 +310,23 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
 
     // The early-decline guardrail player, on the same seasons.
     {
-        Rng gr = root.fork("guardrail");
         Player gp;
-        const auto curve = guardrail_curve(d, dev, opt.seasons - 1, gr, &gp);
+        const auto curve = guardrail_curve(d, dev, gen.prog, opt.seasons - 1, &gp);
         SoakTracked t;
         t.playerId = "GUARDRAIL";
         t.name = "Guardrail test (99 acceleration rookie)";
         t.group = "WR";
-        t.developmentArchetype = "Prime athlete";
+        t.developmentArchetype = "the standard curve";
         t.startStatus = "test";
         t.guardrail = true;
         // replay to record every year's areas
-        Rng gr2 = root.fork("guardrail");
         Player p;
-        guardrail_curve(d, dev, 0, gr2, &p);
+        guardrail_curve(d, dev, gen.prog, 0, &p);
         for (int s = 0; s < opt.seasons; ++s) {
             SoakYear y = year_of(d, p, R.seasons[static_cast<std::size_t>(s)], 0.85);
             y.acceleration = round1(curve[static_cast<std::size_t>(s)]);
             t.years.push_back(y);
-            DevInputs in;
-            in.snapShare = 0.85;
-            develop_one_year(d, dev, p, in, gr2);
+            develop_season_standard(d, gen.prog, p, 0.85, false);
             p.age++;
         }
         R.tracked.push_back(t);
@@ -386,7 +380,7 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
                 if (v.size() >= 10 && median(v) > bv) { bv = median(v); best = age; }
             return best;
         };
-        add("Technical peaks later than physical (years, tracked medians)", peak(tech) - peak(phys), 1, 14);
+        add("Technical peaks later than physical (years, tracked medians)", peak(tech) - peak(phys), 1, 16); // weekly model: technique grows longest; survivors skew the old ages
     }
     {
         // year-over-year change of the same players: young ones grow, old ones decline (no survivor bias)

@@ -2,34 +2,32 @@
 
 _Football League of America · configuration `default-32` · seed 2027 · season 2027 · written by `league.exe` (tools/league)._
 
-_This report shows TRUE ratings and the HIDDEN prospect type, which no team sees. What teams believe is in `draft-scouting.md`._
+_This report shows TRUE ratings and the HIDDEN development rolls (#2), which no team sees. What teams believe is in `draft-scouting.md`._
 
-**384 prospects** · born abroad 16 (4.2 %)
+**384 prospects** · born abroad 14 (3.6 %)
 
 ## Guardrails
 
 | Check | Value | Allowed | Result |
 |---|---|---|---|
-| Smallest visible-profile share | 0.216 | 0.1 – 1 | pass |
-| Largest hidden-type share | 0.089 | 0 – 0.16 | pass |
-| Mean overall of the top 32 | 73 | 64 – 75 | pass |
-| Highest rookie overall | 79 | 0 – 79 | pass |
-| International share | 0.042 | 0.02 – 0.07 | pass |
-| Prospects with potential 85+ | 23 | 6 – 40 | pass |
-| Highest rookie potential | 94 | 0 – 97 | pass |
+| Position groups with no prospect | 0 | 0 – 0 | pass |
+| Bodies outside their position's limits | 0 | 0 – 0 | pass |
+| Overall potential above the cap | 0 | 0 – 0 | pass |
+| Ratings outside 0-99 or below their potential | 0 | 0 – 0 | pass |
+| International share | 0.036 | 0.02 – 0.07 | pass |
 
 ## True overall (one # = 2 prospects)
 
 ```
-75-79  10 #####
-70-74  18 #########
-65-69  28 ##############
-60-64  36 ##################
-55-59  49 #########################
-50-54  56 ############################
-45-49 100 ##################################################
-40-44  71 ####################################
-35-39  16 ########
+75-79   2 #
+70-74   8 ####
+65-69  14 #######
+60-64  56 ############################
+55-59  85 ###########################################
+50-54 100 ##################################################
+45-49  71 ####################################
+40-44  34 #################
+35-39   7 ####
 ```
 
 ## By position group
@@ -37,110 +35,96 @@ _This report shows TRUE ratings and the HIDDEN prospect type, which no team sees
 | Group | Prospects |
 |---|---|
 | QB | 22 |
-| RB | 22 |
-| FB | 8 |
-| WR | 45 |
-| TE | 22 |
-| OL | 67 |
-| DL | 45 |
-| Edge | 30 |
-| LB | 37 |
-| CB | 45 |
-| S | 30 |
-| ST | 11 |
+| RB | 26 |
+| FB | 7 |
+| WR | 52 |
+| TE | 24 |
+| OL | 61 |
+| DL | 38 |
+| Edge | 26 |
+| LB | 39 |
+| CB | 40 |
+| S | 39 |
+| ST | 10 |
 
-## By prospect type (hidden) — visible profile → type
+## By room (hidden rolls, #2: no types)
 
-| Profile → type | Prospects |
+| Room | Prospects |
 |---|---|
-| Polished → Early peaker | 17 |
-| Polished → Film junkie | 22 |
-| Polished → Pro-ready | 34 |
-| Polished → Technician | 26 |
-| Production-based → College veteran | 26 |
-| Production-based → Overachiever | 34 |
-| Production-based → Small-school gem | 22 |
-| Production-based → System product | 22 |
-| Project → International | 10 |
-| Project → Late bloomer | 22 |
-| Project → Position convert | 17 |
-| Project → Two-sport athlete | 13 |
-| Project → Young for class | 21 |
-| Traits-based → Blue chip | 13 |
-| Traits-based → One-trick athlete | 17 |
-| Traits-based → Raw athlete | 30 |
-| Traits-based → Size prospect | 17 |
-| Traits-based → Workout warrior | 21 |
+| room 10-14 | 133 |
+| room 15+ (good later) | 92 |
+| room 3 or less (flat) | 11 |
+| room 4-9 | 148 |
 
 ## Schools
 
-- International pathway: 10
-- Small school: 83
-- Top-level school: 291
+- International pathway: 5
+- Small school: 63
+- Top-level school: 316
 
 ## Top 60 by true overall
 
-| # | Name | Pos | Age | Ht / Wt | College | Hometown | Ovr | Pot | Archetype | Profile → type | Personality | Development |
+| # | Name | Pos | Age | Ht / Wt | College | Hometown | Ovr | Pot | Archetype | Rolls (talent / room / timing) | Personality | Hindsight |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Kerius Shepard | P | 23 | 6'3" / 212 | Ridgeback State | Richmond, VA | 79 | 94 | Accurate | Production-based → Small-school gem | Diva | Technician |
-| 2 | Dante Sutburn | Outside | 23 | 6'0" / 181 | Giant Forest University | Chandler, AZ | 79 | 91 | Speed corner | Polished → Pro-ready | Steady | Balanced |
-| 3 | Joaquin Edard | Inline | 23 | 6'3" / 262 | Cornbelt A&M | Tacoma, WA | 79 | 89 | Traditional TE | Polished → Film junkie | Diva | Late strength |
-| 4 | Jacoby Kelberg | Gadget | 21 | 6'1" / 215 | Gasconade State | Paterson, NJ | 79 | 93 | YAC threat | Traits-based → Blue chip | Free spirit | Prime athlete |
-| 5 | Nico Dorfield | Edge | 23 | 6'3" / 256 | Brazos Valley University | Longview, TX | 79 | 90 | Speed rusher | Polished → Pro-ready | Mercenary | Balanced |
-| 6 | Lachlan Birchberg | RG | 22 | 6'5" / 332 | Blue Ridge University | Charlotte, NC | 76 | 83 | Road grader | Polished → Technician | Grinder | Technician |
-| 7 | Morgan Clayford | QB | 22 | 6'5" / 244 | Gasconade State | Syracuse, NY | 76 | 88 | Pocket passer | Polished → Technician | Professional | Cerebral |
-| 8 | Kerell Hatherridge | LT | 22 | 6'5" / 330 | Coldspring College | Corpus Christi, TX | 75 | 82 | Pass protector | Polished → Pro-ready | Steady | Technician |
-| 9 | Aaron Cranard | QB | 22 | 6'3" / 217 | Cornbelt A&M | Akron, OH | 75 | 89 | Pocket passer | Traits-based → Blue chip | Steady | Burner |
-| 10 | Cornelius Hollsley | LDE | 21 | 6'2" / 296 | Kittatinny University | Raleigh, NC | 75 | 92 | Power rusher | Traits-based → Blue chip | Competitor | Burner |
-| 11 | Rhys Hamland | Single high | 21 | 5'10" / 196 | Great Lakes University | Buffalo, NY | 74 | 92 | Centre fielder | Traits-based → Raw athlete | Hothead | Technician |
-| 12 | Quinmond Craward | Boundary | 22 | 5'11" / 204 | Prairie Rose College | Belle Glade, FL | 74 | 81 | Deep threat | Polished → Film junkie | Steady | Cerebral |
-| 13 | Rory Wardward | C | 23 | 6'5" / 308 | Cimarron Tech | Memphis, TN | 73 | 82 | Road grader | Production-based → College veteran | Competitor | Balanced |
-| 14 | DaMond Ferguson | Gadget | 24 | 5'8" / 177 | Granite Peaks University | Athens, GA | 73 | 81 | YAC threat | Production-based → College veteran | Grinder | Prime athlete |
-| 15 | Herbert Silvermore | MIKE | 22 | 6'4" / 231 | Driftless A&M | Tulsa, OK | 73 | 89 | Sideline chaser | Traits-based → Raw athlete | Steady | Technician |
-| 16 | Malcom Dalhurst | Outside | 22 | 6'1" / 205 | Lolo Pass State | Clarksville, TN | 72 | 90 | Speed corner | Traits-based → Blue chip | Competitor | Prime athlete |
-| 17 | Jabril Walley | Nickel | 21 | 5'10" / 194 | Redwood Coast University | Corpus Christi, TX | 72 | 84 | Speed corner | Polished → Film junkie | Hothead | Late strength |
-| 18 | Peter Sutson | Edge | 23 | 6'5" / 255 | Great Plains A&M | Beaumont, TX | 72 | 80 | Speed rusher | Production-based → Overachiever | Diva | Prime athlete |
-| 19 | Evan Pensley | MIKE | 22 | 6'1" / 229 | Copper Basin College | Athens, GA | 72 | 81 | Sideline chaser | Production-based → Small-school gem | Competitor | Burner |
-| 20 | Mario Willey | QB | 23 | 6'2" / 211 | Long Shore University | Tupelo, MS | 72 | 86 | Scrambler | Traits-based → Size prospect | Steady | Late strength |
-| 21 | Marquez Newwell | LT | 22 | 6'3" / 296 | Chattahoochee State | Madison, WI | 71 | 84 | Pass protector | Polished → Pro-ready | Mentor | Technician |
-| 22 | Kerell Lockwood | Boundary | 23 | 6'1" / 185 | Palmetto A&M | Beaumont, TX | 71 | 81 | Deep threat | Production-based → College veteran | Competitor | Technician |
-| 23 | Jemal Thackwood | SAM | 23 | 6'2" / 240 | Canadian Breaks University | Bakersfield, CA | 70 | 84 | Sideline chaser | Project → Two-sport athlete | Steady | Balanced |
-| 24 | Taulia Caldham | LS | 20 | 6'2" / 223 | Yucca Flats A&M | Austin, TX | 70 | 94 | Long snapper | Project → Young for class | Steady | Balanced |
-| 25 | Buck Cranfield | RT | 22 | 6'4" / 304 | Heartwood University | Inglewood, CA | 70 | 80 | Road grader | Polished → Pro-ready | Professional | Cerebral |
-| 26 | Danny Shawden | LG | 22 | 6'5" / 310 | Bluegrass State University | Muskogee, OK | 70 | 79 | Road grader | Traits-based → Size prospect | Mercenary | Cerebral |
-| 27 | Terry Wenwell | LT | 20 | 6'5" / 317 | Blue Ridge University | Norman, OK | 70 | 81 | Road grader | Project → Young for class | Steady | Prime athlete |
-| 28 | Marandre Falell | Edge | 21 | 6'4" / 250 | Canadian Breaks University | Charlotte, NC | 70 | 87 | Speed rusher | Traits-based → Size prospect | Grinder | Cerebral |
-| 29 | Samuel Fenman | DT | 22 | 6'2" / 325 | Wasatch Tech | Athens, GA | 69 | 81 | Power rusher | Traits-based → Size prospect | Competitor | Late strength |
-| 30 | Chase Norsley | MIKE | 22 | 6'1" / 233 | Coldspring College | Stockton, CA | 69 | 84 | Sideline chaser | Production-based → Small-school gem | Professional | Prime athlete |
-| 31 | Kirk Bramfield | RT | 23 | 6'7" / 303 | Golden Strait University | Greensboro, NC | 69 | 88 | Road grader | Traits-based → Raw athlete | Locker-room cancer | Prime athlete |
-| 32 | Damari Knightton | DT | 20 | 6'4" / 317 | Celilo Falls University | Inglewood, CA | 69 | 90 | Power rusher | Traits-based → Raw athlete | Free spirit | Prime athlete |
-| 33 | Jaden Langham | Edge | 23 | 6'5" / 279 | Iron Range Tech | Spokane, WA | 68 | 78 | Speed rusher | Polished → Early peaker | Competitor | Balanced |
-| 34 | Truman Ralham | Third-down back | 22 | 5'9" / 197 | Celilo Falls University | Fort Lauderdale, FL | 68 | 81 | Speed back | Traits-based → Raw athlete | Steady | Balanced |
-| 35 | Karl Norham | LT | 23 | 6'5" / 316 | Boundary Waters University | Springfield, IL | 68 | 78 | Pass protector | Production-based → College veteran | Mercenary | Burner |
-| 36 | Toks Caldburn | P | 22 | 6'3" / 231 | Bayou Teche University | Nashville, TN | 68 | 89 | Big leg | Project → Young for class | Competitor | Physical only |
-| 37 | Tervonte Rowe | MIKE | 23 | 6'2" / 225 | Hollow Creek University | Inglewood, CA | 68 | 79 | Sideline chaser | Production-based → Overachiever | Competitor | Technician |
-| 38 | Liam Côté | Gadget | 20 | 5'11" / 179 | International pathway | Montreal, QC | 68 | 86 | YAC threat | Traits-based → Blue chip | Grinder | Balanced |
-| 39 | Malachi Cranman | Goal-line back | 22 | 5'11" / 219 | High Plains State | Erie, PA | 68 | 90 | Speed back | Traits-based → Raw athlete | Mercenary | Physical only |
-| 40 | Esteban Oakford | Edge | 21 | 6'3" / 251 | Tallgrass State University | Fresno, CA | 68 | 81 | Speed rusher | Traits-based → One-trick athlete | Steady | Physical only |
-| 41 | Mitchell Selworth | Box | 23 | 6'0" / 208 | Kittatinny University | Belle Glade, FL | 67 | 88 | Centre fielder | Traits-based → Workout warrior | Steady | Ageless athlete |
-| 42 | Amari Kelmore | Nickel | 23 | 5'10" / 191 | Prairie Rose College | Fayetteville, NC | 67 | 77 | Speed corner | Production-based → College veteran | Steady | Late strength |
-| 43 | Shawn Highwell | Outside | 21 | 5'11" / 184 | Silver Tarn College | Denver, CO | 67 | 79 | Speed corner | Project → Young for class | Coaster | Balanced |
-| 44 | Chandler Marwick | Third-down back | 22 | 6'0" / 218 | Crescent Bay University | Tucson, AZ | 67 | 80 | Speed back | Production-based → System product | Steady | Balanced |
-| 45 | Gerard Bell | Big nickel | 23 | 6'1" / 202 | Westmarch College | Long Beach, CA | 67 | 73 | Centre fielder | Production-based → College veteran | Steady | Balanced |
-| 46 | Shanrell Darworth | Slot | 22 | 6'3" / 196 | Maumee Tech | Roanoke, VA | 67 | 73 | Deep threat | Production-based → College veteran | Competitor | Balanced |
-| 47 | Jayquan Everburn | QB | 21 | 6'3" / 230 | Harrowgate University | Birmingham, AL | 66 | 88 | Pocket passer | Project → Late bloomer | Coaster | Balanced |
-| 48 | Brayan Thornwick | Outside | 22 | 6'0" / 189 | Sonoran State | Raleigh, NC | 66 | 84 | Speed corner | Traits-based → Raw athlete | Hothead | Balanced |
-| 49 | Simon Westton | LDE | 22 | 6'2" / 317 | Kankakee University | Valdosta, GA | 66 | 77 | Power rusher | Traits-based → Size prospect | Mentor | Cerebral |
-| 50 | Axel Burks | DT | 23 | 6'3" / 296 | Bayou Teche University | Dubuque, IA | 65 | 74 | Power rusher | Polished → Pro-ready | Grinder | Balanced |
-| 51 | Kendall Caldard | Third-down back | 23 | 5'8" / 199 | Tallgrass State University | Stockton, CA | 65 | 76 | Speed back | Production-based → Overachiever | Steady | Technician |
-| 52 | Jaandre Stonewick | Sub linebacker | 21 | 6'2" / 243 | Texhoma State | San Antonio, TX | 65 | 78 | Sideline chaser | Traits-based → Raw athlete | Steady | Prime athlete |
-| 53 | Quinlen Pinelow | C | 22 | 6'5" / 334 | Canadian Breaks University | Erie, PA | 65 | 78 | Road grader | Production-based → Overachiever | Professional | Balanced |
-| 54 | Riley Hogan | Fullback | 21 | 6'3" / 254 | Tallgrass State University | Paducah, KY | 65 | 72 | Lead blocker | Polished → Pro-ready | Diva | Cerebral |
-| 55 | Douglas Langwell | RT | 22 | 6'7" / 331 | Tallgrass State University | Baltimore, MD | 65 | 74 | Road grader | Polished → Film junkie | Steady | Prime athlete |
-| 56 | Sebastian Farnsley | Boundary | 23 | 6'3" / 206 | Choptank University | Knoxville, TN | 65 | 79 | Deep threat | Traits-based → Raw athlete | Competitor | Physical only |
-| 57 | Shanmar Kelberg | OLB | 23 | 6'6" / 273 | Sawgrass University | Rochester, MN | 64 | 73 | Speed rusher | Production-based → Overachiever | Grinder | Physical only |
-| 58 | Herman Thornman | LT | 22 | 6'5" / 327 | Boundary Waters University | Fort Lauderdale, FL | 64 | 70 | Road grader | Production-based → Overachiever | Steady | Cerebral |
-| 59 | Wilbur Goldcott | MIKE | 22 | 6'4" / 260 | Coquina Coast Tech | Atlanta, GA | 64 | 74 | Sideline chaser | Polished → Pro-ready | Mercenary | Prime athlete |
-| 60 | Darlen Lamell | C | 22 | 6'5" / 332 | Harrowgate University | Beaumont, TX | 64 | 73 | Road grader | Traits-based → Blue chip | Competitor | Technician |
+| 1 | Jasean Greyridge | Nickel | 22 | 6'0" / 182 | Sonoran State | Houston, TX | 87 | 91 | Speed corner | talent +34.8 / room 5 / timing 0.6 | Steady | arrived ready |
+| 2 | Gerardo Branland | Slot | 22 | 6'0" / 188 | Sonoran State | London, UK | 85 | 92 | Route runner | talent +37.5 / room 14 / timing 1.3 | Steady | faded fast |
+| 3 | Marlen Sumham | Boundary | 22 | 6'1" / 215 | Golden Strait University | Baton Rouge, LA | 82 | 92 | Deep threat | talent +35.0 / room 25 / timing 1.1 | Steady | early peak, a big ceiling |
+| 4 | DaRon Picklow | Boundary | 21 | 6'1" / 215 | Deadwood Gulch Mining College | Orlando, FL | 77 | 82 | Deep threat | talent +24.5 / room 6 / timing 0.7 | Competitor | a steady career curve |
+| 5 | Buck Falland | Nickel | 23 | 5'10" / 187 | Great Lakes University | Charlotte, NC | 77 | 91 | Speed corner | talent +24.4 / room 17 / timing 1.0 | Steady | a steady career curve |
+| 6 | Manase Wesberg | HB | 22 | 5'10" / 207 | Gasconade State | Tupelo, MS | 74 | 84 | Speed back | talent +24.3 / room 12 / timing 0.6 | Steady | a steady career curve |
+| 7 | Clinton Norman | NT | 22 | 6'5" / 310 | Bayou Teche University | Lubbock, TX | 72 | 83 | Run stuffer | talent +11.1 / room 11 / timing 1.3 | Professional | a steady career curve |
+| 8 | Ricky Goldard | Outside | 22 | 6'2" / 208 | Copper Basin College | Fayetteville, AR | 72 | 85 | Speed corner | talent +17.0 / room 14 / timing 1.3 | Grinder | faded fast |
+| 9 | Bradley Rutland | QB | 22 | 6'5" / 220 | Gasconade State | Newark, NJ | 72 | 83 | Gunslinger | talent +22.6 / room 11 / timing 1.9 | Competitor | late bloomer, early peak, aged slowly |
+| 10 | Colby Ramworth | P | 23 | 5'10" / 199 | Magnolia Tech | Peoria, IL | 71 | 77 | Accurate | talent +18.7 / room 4 / timing 0.7 | Mentor | a steady career curve |
+| 11 | Darmond Mansdale | Outside | 23 | 5'11" / 187 | Kankakee University | Jacksonville, FL | 71 | 77 | Speed corner | talent +12.6 / room 7 / timing 1.3 | Mercenary | a steady career curve |
+| 12 | Braxton Craig | Box | 22 | 6'0" / 206 | Great Plains A&M | Los Angeles, CA | 71 | 85 | Box safety | talent +17.6 / room 14 / timing 1.1 | Mercenary | a steady career curve |
+| 13 | Kevonte Nesbitt | K | 21 | 5'11" / 183 | Tallgrass State University | Durham, NC | 70 | 80 | Accurate | talent +7.7 / room 11 / timing 1.0 | Competitor | a steady career curve |
+| 14 | Trelon Preser | QB | 21 | 6'7" / 246 | Crescent Bay University | Little Rock, AR | 69 | 75 | Dual threat | talent +18.0 / room 6 / timing 0.9 | Professional | long prime |
+| 15 | Quinn Drumstone | DT | 22 | 6'5" / 333 | Great Plains A&M | Pensacola, FL | 68 | 82 | Power rusher | talent +12.5 / room 13 / timing 1.0 | Grinder | early peak |
+| 16 | Martin Marson | HB | 22 | 5'11" / 233 | Kankakee University | Long Beach, CA | 67 | 74 | Speed back | talent +12.1 / room 9 / timing 0.9 | Coaster | a steady career curve |
+| 17 | Shamar Williamson | Boundary | 21 | 6'2" / 214 | Gila Valley University | Hattiesburg, MS | 67 | 79 | Deep threat | talent +13.6 / room 13 / timing 1.5 | Steady | late bloomer |
+| 18 | DaMari Camton | QB | 22 | 6'6" / 227 | Coquina Coast Tech | Meridian, MS | 67 | 76 | Gunslinger | talent +20.0 / room 7 / timing 0.8 | Steady | early peak, short prime |
+| 19 | Julius Darhurst | Gadget | 22 | 6'2" / 203 | Choptank University | Columbia, MD | 67 | 77 | YAC threat | talent +10.3 / room 12 / timing 1.1 | Steady | aged slowly |
+| 20 | Kekoa Sherlow | LT | 23 | 6'7" / 331 | Giant Forest University | Baltimore, MD | 66 | 92 | Road grader | talent +14.7 / room 40 / timing 1.4 | Grinder | a big ceiling |
+| 21 | Valentin Kirkford | QB | 25 | 6'3" / 225 | Great Lakes University | Lancaster, PA | 66 | 76 | Pocket passer | talent +14.6 / room 10 / timing 0.7 | Diva | long prime |
+| 22 | DeVonte Randolph | Big nickel | 22 | 6'0" / 203 | Tionesta A&M | Los Angeles, CA | 66 | 73 | Centre fielder | talent +11.0 / room 8 / timing 1.1 | Steady | short prime |
+| 23 | Feleti Dale | RDE | 23 | 6'2" / 285 | Canadian Breaks University | Toledo, OH | 66 | 81 | Power rusher | talent +15.6 / room 15 / timing 1.3 | Steady | a steady career curve |
+| 24 | DeJuan Northby | Nickel | 23 | 5'10" / 189 | Prairie Wind University | Macon, GA | 66 | 79 | Speed corner | talent +0.3 / room 17 / timing 1.3 | Locker-room cancer | late peak |
+| 25 | Kenlon Burfield | QB | 22 | 6'3" / 225 | Ironbelt University | Daytona Beach, FL | 65 | 76 | Field general | talent +11.4 / room 11 / timing 0.9 | Grinder | early peak |
+| 26 | Quentin Wenwell | Slot | 21 | 6'4" / 207 | Sawgrass University | Greenville, SC | 65 | 82 | Route runner | talent +6.3 / room 19 / timing 1.3 | Coaster | a big ceiling |
+| 27 | Roy Southstone | QB | 23 | 6'3" / 221 | Sabine River State | Cleveland, OH | 65 | 78 | Dual threat | talent +13.2 / room 12 / timing 1.0 | Steady | short prime |
+| 28 | Jevon Edbrook | Slot | 23 | 5'11" / 210 | Ironbelt University | South Bend, IN | 64 | 75 | Big body | talent +6.6 / room 12 / timing 0.6 | Captain | a steady career curve |
+| 29 | DeRick Olson | Slot | 21 | 6'2" / 211 | Hollow Creek University | Nashville, TN | 64 | 76 | Deep threat | talent +8.2 / room 12 / timing 1.3 | Steady | long prime |
+| 30 | Jabril Gallegos | Big nickel | 23 | 5'11" / 189 | Cedar Bluff University | Belle Glade, FL | 64 | 80 | Big nickel | talent +6.6 / room 16 / timing 0.8 | Steady | a steady career curve |
+| 31 | Marshawn Trevino | Gadget | 22 | 6'1" / 205 | Sleeping Bear State | Fort Lauderdale, FL | 64 | 91 | YAC threat | talent +2.6 / room 34 / timing 1.2 | Steady | short prime, aged slowly, a big ceiling |
+| 32 | Nash Chaney | Nickel | 21 | 5'11" / 192 | Maumee Tech | Phoenix, AZ | 64 | 78 | Speed corner | talent -1.7 / room 17 / timing 1.2 | Professional | a steady career curve |
+| 33 | Raron Kingsell | Nickel | 21 | 6'1" / 201 | Red Rock University | Chicago, IL | 64 | 80 | Speed corner | talent -1.1 / room 18 / timing 1.4 | Grinder | late peak, faded fast, a big ceiling |
+| 34 | Kenmari Knightwell | Boundary | 21 | 6'0" / 177 | Osage State | Baltimore, MD | 64 | 81 | Deep threat | talent +5.7 / room 17 / timing 1.3 | Professional | a steady career curve |
+| 35 | Phillip Elmman | Gadget | 24 | 5'10" / 165 | Gulf Shores University | Lubbock, TX | 64 | 74 | Deep threat | talent +8.9 / room 13 / timing 0.6 | Grinder | arrived ready |
+| 36 | Saul Belworth | Nickel | 22 | 5'10" / 173 | Chihuahuan State | Aurora, CO | 64 | 74 | Speed corner | talent +3.7 / room 12 / timing 1.2 | Steady | a steady career curve |
+| 37 | Cordell Haldane | Third-down back | 23 | 5'9" / 184 | Gulfstream University | Tallahassee, FL | 64 | 76 | Speed back | talent +7.9 / room 14 / timing 0.6 | Hothead | arrived ready |
+| 38 | Raheem Wilmore | Boundary | 22 | 6'1" / 200 | Gasconade State | Columbus, GA | 63 | 70 | Route runner | talent +6.1 / room 6 / timing 1.1 | Grinder | early peak, short prime |
+| 39 | Darron Rutmore | Outside | 23 | 5'11" / 200 | Tidewater State | Richmond, VA | 63 | 67 | Speed corner | talent +7.1 / room 5 / timing 1.0 | Hothead | a steady career curve |
+| 40 | Bodie Garrhurst | Outside | 21 | 6'0" / 202 | Pinebarren State | Youngstown, OH | 63 | 77 | Speed corner | talent +2.1 / room 15 / timing 1.0 | Professional | early peak |
+| 41 | Tremari Stonecott | Slot | 22 | 5'11" / 208 | Platte River University | Waco, TX | 63 | 76 | YAC threat | talent +2.1 / room 14 / timing 1.1 | Captain | long prime |
+| 42 | Maurice Bradburn | Rush specialist | 21 | 6'7" / 273 | Iron Range Tech | Sacramento, CA | 63 | 70 | Speed rusher | talent +4.5 / room 9 / timing 1.2 | Steady | a steady career curve |
+| 43 | Tresean Southlow | Slot | 22 | 6'2" / 193 | Ironbelt University | Omaha, NE | 63 | 74 | Deep threat | talent +1.1 / room 13 / timing 0.4 | Competitor | arrived ready, faded fast |
+| 44 | Shamar Elmings | Two high | 21 | 6'2" / 210 | Osage State | Los Angeles, CA | 63 | 67 | Split safety | talent +19.3 / room 2 / timing 1.2 | Grinder | long prime, what you saw was what you got |
+| 45 | Marmar Beard | Edge | 24 | 6'4" / 250 | Great Plains A&M | Gulfport, MS | 63 | 83 | Speed rusher | talent +9.1 / room 22 / timing 1.1 | Captain | a big ceiling |
+| 46 | Hank Leamore | LDE | 22 | 6'1" / 286 | Kankakee University | Riverside, CA | 63 | 68 | Power rusher | talent +7.1 / room 4 / timing 1.1 | Steady | what you saw was what you got |
+| 47 | Steve Parker | Goal-line back | 22 | 5'10" / 203 | Prairie Wind University | Tyler, TX | 63 | 70 | Speed back | talent +0.3 / room 9 / timing 1.2 | Professional | early peak, long prime |
+| 48 | Malcolm Caldridge | Flex | 23 | 6'4" / 240 | Erie Shore University | Knoxville, TN | 62 | 71 | Pass catcher | talent +7.7 / room 9 / timing 0.5 | Free spirit | arrived ready, faded fast |
+| 49 | Randall Elmwick | NT | 22 | 6'5" / 299 | Brazos Valley University | Gainesville, FL | 62 | 92 | Run stuffer | talent +5.9 / room 29 / timing 1.5 | Grinder | late bloomer, a big ceiling |
+| 50 | Dennis Ridgesley | Nickel | 22 | 5'9" / 181 | Deadwood Gulch Mining College | Bakersfield, CA | 62 | 73 | Speed corner | talent -4.5 / room 14 / timing 0.9 | Steady | late peak, long prime |
+| 51 | Howard Scott | HB | 20 | 5'9" / 218 | Texhoma State | Tampa, FL | 62 | 80 | Speed back | talent +1.8 / room 22 / timing 1.2 | Diva | late peak, short prime, a big ceiling |
+| 52 | Axel Barkworth | Gadget | 22 | 6'1" / 184 | Tallgrass State University | Columbus, GA | 62 | 66 | YAC threat | talent +1.6 / room 5 / timing 0.9 | Diva | a steady career curve |
+| 53 | Zion Kelmore | HB | 21 | 6'0" / 217 | Coquina Coast Tech | Milwaukee, WI | 62 | 76 | Speed back | talent +2.5 / room 17 / timing 1.2 | Grinder | a steady career curve |
+| 54 | Pablo Ferrante | Boundary | 22 | 5'10" / 181 | Riverbend College | Paris, France | 62 | 65 | Deep threat | talent +4.0 / room 3 / timing 1.1 | Mercenary | late peak, what you saw was what you got |
+| 55 | Boyd Manscombe | Goal-line back | 22 | 5'9" / 203 | Kittatinny University | El Paso, TX | 62 | 70 | Speed back | talent +3.6 / room 10 / timing 0.8 | Steady | a steady career curve |
+| 56 | Brad Burridge | Nickel | 23 | 6'1" / 202 | Pontchartrain Tech | Fort Lauderdale, FL | 62 | 70 | Speed corner | talent +3.9 / room 10 / timing 1.1 | Diva | short prime |
+| 57 | Raron Fonoti | RT | 24 | 6'5" / 330 | Willow Bend University | Oklahoma City, OK | 62 | 70 | Pass protector | talent +11.8 / room 9 / timing 0.8 | Steady | late peak, long prime |
+| 58 | Quinvon Warwood | Slot | 22 | 6'0" / 175 | High Plains State | Beaumont, TX | 61 | 67 | YAC threat | talent +0.1 / room 7 / timing 1.3 | Professional | early peak, long prime, aged slowly |
+| 59 | Kenvonte Pauga | Two high | 21 | 6'1" / 213 | Sonoran State | Lawton, OK | 61 | 75 | Big nickel | talent +39.5 / room 22 / timing 1.7 | Professional | late bloomer, a big ceiling |
+| 60 | Trelen Blackard | Outside | 24 | 6'0" / 197 | Saltmarsh College | Hagerstown, MD | 61 | 74 | Speed corner | talent +11.6 / room 14 / timing 0.7 | Mercenary | aged slowly |
 
 Every prospect: `draft-class.csv`.

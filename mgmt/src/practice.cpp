@@ -8,6 +8,7 @@
 #include "footballmgmt/dates.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
+#include "footballmgmt/schemes.h"
 
 namespace fmgmt {
 
@@ -317,7 +318,7 @@ void run_session(World& w, TeamCtx& c, const PracticeSession& s, const std::map<
         // retraining: reps at the new role in field sessions
         if (!f.retrainRole.empty() && field && pt != Part::Dnp) {
             const double learning = hidden(w, *p, "learning");
-            f.retrainProgress += ind.value("retrainPerWeek", 3.0) / 5.0 * individual_quality(w, c.team, *p) * (0.5 + learning / 100.0) * profMult * pm;
+            f.retrainProgress += ind.value("retrainPerWeek", 3.0) / 5.0 * individual_quality(w, c.team, *p) * (0.5 + learning / 21.0) * profMult * pm;
         }
         if (pt != Part::Dnp && my.value("injury", 0.0) > 0) { pool.push_back(p); wts.push_back(injury_pick_weight(w, *p, f) * pm * fv); }
     }
@@ -397,7 +398,7 @@ void travel(World& w, const TeamCtx& c, const Game& g)
     for (Player* p : c.people) {
         if (p->status != Status::Roster) continue;
         PlayerFile& f = w.file(p->id);
-        const double adapt = 1.2 - 0.4 * hidden(w, *p, "adaptability") / 99.0;
+        const double adapt = 1.2 - 0.4 * hidden(w, *p, "adaptability") / 20.0;
         f.fatigue = std::min(1.0, f.fatigue + load * adapt * ops);
         if (g.transatlantic) { f.wear = std::min(1.0, f.wear + T.value("wear", 0.03)); f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear); }
     }
@@ -481,6 +482,25 @@ double weekly_grade(const World& w, const std::string& team, const Player& p, in
     health += G.value("rust", 5.0) * f.rust;
     if (limitedDays > 0 && f.playingThrough) health += G.value("limitedHurt", 5.0);
     g -= std::min(health, G.value("healthCap", 25.0));
+    // #3 section 5: scheme understanding (his effective proficiency in the scheme his side runs)
+    g += scheme_grade_term(w, team, p);
+    // #31: off weeks, one-sided (the model's grade is his best that week), re-centred so the league average holds
+    if (G.contains("offWeek")) {
+        const Json& OW = G.at("offWeek");
+        const double c = p.trait_h(w.pd, "consistency");
+        auto at = [&](const Json& pts, std::size_t k) { // interpolate column k of [[consistency, ...], ...]
+            for (std::size_t i = 1; i < pts.size(); ++i)
+                if (c <= pts[i][0].get<double>()) {
+                    const double x0 = pts[i - 1][0].get<double>(), x1 = pts[i][0].get<double>();
+                    return pts[i - 1][k].get<double>() + (pts[i][k].get<double>() - pts[i - 1][k].get<double>()) * std::clamp((c - x0) / (x1 - x0), 0.0, 1.0);
+                }
+            return pts.back()[k].get<double>();
+        };
+        const KeyedNoise kn{w.seed ^ Rng::hash("off-week")};
+        const std::string key = p.id + "/" + std::to_string(w.today);
+        g += OW.value("recentre", 1.1);
+        if (kn.unit(key) < at(OW.at("chance"), 1)) g -= at(OW.at("drop"), 1) + kn.unit(key + "/drop") * (at(OW.at("drop"), 2) - at(OW.at("drop"), 1));
+    }
     return std::clamp(g, 0.0, 100.0);
 }
 
@@ -524,6 +544,8 @@ void close_log(World& w, const std::string& team, PracticeWeekLog& log, const We
 }
 
 } // namespace
+
+double practice_weekly_grade(const World& w, const std::string& team, const Player& p, int fullDays, int limitedDays) { return weekly_grade(w, team, p, fullDays, limitedDays); }
 
 // ------------------------------------------------------------------ planning and limits
 
@@ -796,7 +818,7 @@ JointBooking* booking_on(TeamFile& tf, int day)
     return nullptr;
 }
 
-double dirt20(const World& w, const Player& p) { return 1.0 + 19.0 * (hidden(w, p, "dirtiness") - 1.0) / 98.0; }
+double dirt20(const World& w, const Player& p) { return hidden(w, p, "dirtiness"); } // hidden traits are 1-20 (#27)
 
 std::vector<Player*> starters_of(World& w, const std::string& team)
 {
@@ -1007,7 +1029,7 @@ void practice_daily(World& w)
                 const double load = T.at("tierLoad").value(pair_tier(w, t.id, jb->partner), 0.0);
                 for (Player* p : w.on_team(t.id, Status::Roster)) {
                     PlayerFile& f = w.file(p->id);
-                    f.fatigue = std::min(1.0, f.fatigue + load * (1.2 - 0.4 * hidden(w, *p, "adaptability") / 99.0));
+                    f.fatigue = std::min(1.0, f.fatigue + load * (1.2 - 0.4 * hidden(w, *p, "adaptability") / 20.0));
                 }
             }
         }
@@ -1346,18 +1368,9 @@ void offseason_programme_end(World& w)
                            A.value("coachability", 0.015) * (tr("coachability") - 10);
         if (f.accrued >= O.value("vetAccrued", 4) && tr("professionalism") < O.value("skipBelow", 9)) adherence *= O.value("skipFactor", 0.6);
         adherence = std::clamp(adherence, 0.0, 1.0);
-        const std::string area = O.at("focuses").value(focus, std::string("physical"));
-        const Staff* sc = staff_of(w, p.teamId, "Strength and conditioning coach");
-        const Staff* pc = staff_of(w, p.teamId, "Position coach", offence_group(p.group) ? 0 : 1);
-        const double quality = area == "physical" ? (rating(w, sc, "co_physical") + rating(w, sc, "conditioning")) / 40.0 : (rating(w, pc, "co_technical") + rating(w, pc, "co_mental")) / 40.0;
-        const double gain = O.value("gainMax", 1.2) * adherence * quality * (p.age <= O.value("youngAge", 26) ? 1.0 : O.value("olderFactor", 0.4));
-        const Area a = area == "physical" ? Area::Physical : area == "technical" ? Area::Technical : Area::Mental;
-        for (std::size_t i = 0; i < w.pd.ratings.size(); ++i)
-            if (w.pd.ratings[i].area == a) p.ratings[i] = std::min(99.0, p.ratings[i] + gain);
-        refresh(w.pd, p);
         f.offseasonFocus = focus;
         f.offseasonAdherence = std::round(adherence * 100) / 100.0;
-        f.offseasonGain = std::round(gain * 100) / 100.0;
+        f.offseasonGain = 0; // the programme's growth runs through the weekly step (progression section 8)
     }
 }
 
@@ -1476,6 +1489,8 @@ void practice_new_league_year(World& w)
     for (auto& [id, f] : w.files) {
         f.practiceUnits = 0;
         f.practiceRatingUnits.clear();
+        f.devUnits.clear();       // the weekly step's bookmark into the season's units
+        f.devSources.clear();     // #30: a new season's sources of growth
         f.gradeFactorSum = 0;
         f.gradeWeeks = 0;
         f.lastGrade = -1;

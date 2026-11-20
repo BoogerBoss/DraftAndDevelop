@@ -234,7 +234,7 @@
     const G = DATA.players ? DATA.players.groups : {};
     const roleGradesOf = (p) => Object.fromEntries(((G[p.group] && G[p.group].roles) || []).filter((r) => p.roleOverall && r in p.roleOverall).map((r) => [r, p.roleOverall[r]]));
     const classes = {};
-    if (DATA.players) classes["snapshot"] = DATA.players.players.filter((p) => p.status === "draft_prospect").map((p) => ({ id: p.id, name: p.name, group: p.group, role: p.bestRole, overall: p.overall, potential: p.hidden.potential, roleGrades: roleGradesOf(p) }));
+    if (DATA.players) classes["snapshot"] = DATA.players.players.filter((p) => p.status === "draft_prospect").map((p) => ({ id: p.id, name: p.name, group: p.group, role: p.bestRole, overall: p.overall, potential: p.development ? p.development.overallPotential : p.overall, roleGrades: roleGradesOf(p) }));
     if (D && D.classes) {
       const c = D.classColumns;
       for (const [y, rows] of Object.entries(D.classes)) classes["franchise " + y] = rows.map((r) => Object.fromEntries(c.map((k, i) => [k, r[i]])));
@@ -314,7 +314,9 @@
         { label: "Base", get: (p) => base(p).toFixed(1), num: true }, { label: "Group shift", get: (p) => state.shifts[p.group], num: true },
         { label: "Valued as", get: (p) => va.get(p.id).role }, { label: "Role shift", get: (p) => va.get(p.id).shift, num: true },
         { label: "Scarcity", get: (p) => scarcity(p.group).toFixed(1), num: true }, { label: "Final", get: (p) => final(p).toFixed(1), num: true },
-        { label: "Rank without shift", get: (p) => rankNoShift.get(p.id), num: true }, { label: "Pos rank", get: (p) => pr.get(p.id) }], ranked.slice(0, state.show)));
+        { label: "Rank without shift", get: (p) => rankNoShift.get(p.id), num: true }, { label: "Pos rank", get: (p) => pr.get(p.id) },
+        { label: "What the scout says (average scout, 60 %)", get: (p) => (p.scoutLines || []).join(" · ") },
+        { label: "Band", get: (p) => p.potentialBandWidth ?? "", num: true }, { label: "Hard read", get: (p) => p.readReason || "" }], ranked.slice(0, state.show)));
     }
     draw();
   }
@@ -400,7 +402,15 @@
       ["Offence", `${o.label} (pass ${Math.round((o.tendencies.passRate || 0) * 100)} %, play action ${Math.round((o.tendencies.playAction || 0) * 100)} %)`],
       ["Defence", `${d.label} (blitz ${Math.round((d.tendencies.blitzRate || 0) * 100)} %)`],
       ["Coverage", `${c.label} (man ${Math.round((c.manRate || 0) * 100)} %)`],
-      ["How readable now", `${Math.round(T.predictability * 100)} % predictable over the last games`]])));
+      ["How readable now", `${Math.round(T.predictability * 100)} % predictable over the last games`],
+      ...(T.family ? [["Defensive family", ((X.families || []).find((f) => f.id === T.family) || { label: T.family }).label]] : []),
+      ...(T.knowledge ? [["Team scheme knowledge", `offence ${T.knowledge.offenceWord} (${T.knowledge.offence}) · defence ${T.knowledge.defenceWord} (${T.knowledge.defence})`]] : [])])));
+    if (T.staffKnowledge && T.staffKnowledge.length) {
+      const kc = X.staffKnowledgeColumns, ki = (k) => kc.indexOf(k);
+      view.append(card("Staff knowledge of our schemes (1–20; #3)", UI.table([
+        { label: "Coach", get: (r) => r[ki("name")] }, { label: "Role", get: (r) => r[ki("role")] },
+        { label: "Offence", get: (r) => r[ki("offence")], num: true }, { label: "Defence", get: (r) => r[ki("defence")], num: true }], T.staffKnowledge)));
+    }
     const grid = h("div", { class: "grid" });
     view.append(grid);
     for (const s of [o, d]) {
@@ -427,7 +437,14 @@
     const fit = T.fit.slice().sort((a, b) => (a[fi("fit")] - a[fi("overall")]) - (b[fi("fit")] - b[fi("overall")]));
     view.append(card("Worst scheme fits on the roster (fit vs overall)", UI.table([
       { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
-      { label: "Overall", get: (r) => r[fi("overall")], num: true }, { label: "Scheme fit", get: (r) => r[fi("fit")], num: true }], fit.slice(0, 12))));
+      { label: "Overall", get: (r) => r[fi("overall")], num: true }, { label: "Scheme fit", get: (r) => r[fi("fit")], num: true },
+      ...(fi("schemeWord") >= 0 ? [{ label: "Knows our scheme", get: (r) => (r[fi("schemeWord")] ? `${r[fi("schemeWord")]} (${r[fi("scheme")]})` : "") }] : [])], fit.slice(0, 12))));
+    if (fi("scheme") >= 0) {
+      const learning = T.fit.filter((r) => r[fi("schemeWord")] && r[fi("scheme")] < 9).sort((a, b) => a[fi("scheme")] - b[fi("scheme")]);
+      view.append(card(`Still learning our scheme (below Competent: ${learning.length})`, UI.table([
+        { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
+        { label: "Knows it", get: (r) => `${r[fi("schemeWord")]} (${r[fi("scheme")]})` }], learning.slice(0, 20))));
+    }
   };
   // ---------------------------------------------------------------- Practice week (MG25, #22, #32)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["practice", "Practice"]);
@@ -511,6 +528,14 @@
         { label: "Camp days", get: (b) => b.campDays.join(", ") }, { label: "Scuffles", get: (b) => b.scuffles, num: true }, { label: "Brawls", get: (b) => b.brawls, num: true },
         { label: "Injuries", get: (b) => b.injuries, num: true }, { label: "Their players scouted better", get: (b) => b.scouted, num: true }], T.joint)
         : h("div", {}, "None booked: the head coach didn't book a partner.")));
+    if (T.development && X.developmentColumns) {
+      const dc = X.developmentColumns, di = (k) => dc.indexOf(k);
+      view.append(wide("Development: how each player is coming along (sources by sign only; the truth about his rolls only in hindsight, after his fourth season)", UI.table([
+        { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
+        { label: "Development", get: (r) => r[di("label")] }, { label: "This season", get: (r) => r[di("sources")] || "" },
+        { label: "Owed (injury)", get: (r) => (r[di("owedPoints")] > 0 ? r[di("owedPoints")] : ""), num: true },
+        { label: "In hindsight", get: (r) => r[di("hindsight")] || "" }], T.development)));
+    }
     const trained = T.players.filter((r) => r[ci("trainFocus")] || r[ci("retrainRole")]);
     view.append(card(`Individual training (${trained.length})`, UI.table([
       { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },

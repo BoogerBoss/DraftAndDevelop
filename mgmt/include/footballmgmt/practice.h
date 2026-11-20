@@ -57,6 +57,9 @@ struct PracticeGrowth {
 };
 PracticeGrowth practice_growth(const World& w, const Player& p);
 double practice_quality(const World& w, const std::string& playerId); // the mean of practice_growth's areas
+// A player's weekly practice grade (progression 5d): personality, coaching, mood, health, scheme understanding (#3),
+// off weeks (#31). -1 when he did not practise.
+double practice_weekly_grade(const World& w, const std::string& team, const Player& p, int fullDays, int limitedDays);
 // Grades and words.
 double practice_grade_factor(const World& w, double grade);
 std::string fatigue_word(const World& w, double f);

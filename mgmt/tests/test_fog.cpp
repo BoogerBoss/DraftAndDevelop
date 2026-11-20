@@ -142,13 +142,14 @@ TEST_CASE("fog: poor scouts are confidently wrong — same band width, more miss
     CHECK(missPoor > missElite * 1.5);
 }
 
-TEST_CASE("fog: potential bands never narrower than the age minimum (F4)")
+TEST_CASE("fog: potential bands never narrower than the age minimum x the easiest read (F4, #2 section 9)")
 {
     const auto& f = fx();
     const ScoutSkills sc = scout(20);
     for (const auto& p : f.cls) {
         const auto k = assess(f.fog, f.defs, p, {"NY", &sc, 100, false, true, 1, 2027});
-        CHECK(k.potentialBand.second - k.potentialBand.first >= f.fog.potential_min_width(p.age));
+        // #2: the easiest read is about 18 wide at 21 (x0.75 of the age minimum), the hardest about 30 (x1.25)
+        CHECK(k.potentialBand.second - k.potentialBand.first >= std::floor(f.fog.potential_min_width(p.age) * f.fog.hardWidth[0]));
         CHECK(k.potentialBand.first >= 1);
         CHECK(k.potentialBand.second <= 99);
     }

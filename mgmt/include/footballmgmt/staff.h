@@ -37,6 +37,7 @@ struct StaffDefs {
     struct Assignment { int weeks = 30, perMin = 1, perMax = 4; std::string pool; };
     std::map<std::string, Assignment> assignments;
     std::vector<std::string> offenceGroups, defenceGroups, stGroups;
+    Json personalityDrift; // #27 section 4: coaches' yearly drift (with age, toward the coach above)
 
     int rating(const std::string& key) const;
     const StaffRole& role(const std::string& id) const;
@@ -61,6 +62,13 @@ struct Staff {
     std::string side;              // offence | defence for head coaches (their side of the ball)
     std::map<std::string, double> roleFit; // every role -> 1-20 (1 decimal)
     std::string scoutGrade;        // Poor ... Elite, from the 5 scouting ratings
+    // #27: coaches' mind traits (hidden, 1-20; the player list's names): learning, adaptability, consistency,
+    // concentration, clutch. Generated for every staff member; read for coaches (play-calling, game management,
+    // scheme learning).
+    std::map<std::string, int> mind;
+    std::map<std::string, SchemeProf> schemes; // #3: scheme family -> knowledge 1-20 (players and coaches share it)
+    int mind_of(const char* k) const { auto it = mind.find(k); return it == mind.end() ? 10 : it->second; }
+    std::vector<double> personalityCarry; // #27: fractional personality drift not yet a whole point
     std::string name() const { return first + " " + last; }
 };
 

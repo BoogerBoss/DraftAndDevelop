@@ -14,6 +14,9 @@ namespace fmgmt {
 // Appends one snapshot to w.seasonSnapshots and updates every player's tracked peak. Called by the day
 // loop on the first regular-season game day.
 void take_season_snapshot(World& w);
+// Progression soak (#2 sections 5, 8, 11): the class just drafted (rookies by round band, outcome shares, rare
+// ratings, labels, body limits), kept in w.classReports. Called at the end of the draft.
+void record_class_report(World& w, int year);
 // Called as a player retires (before he is removed).
 void record_retirement(World& w, const Player& p);
 

@@ -90,6 +90,7 @@ StaffDefs load_staff_defs(const DataDir& dir)
         if (!s.roles.count(it.key())) p.add("assignments: unknown role " + it.key());
         s.assignments[it.key()] = a;
     }
+    s.personalityDrift = j.value("personalityDrift", Json::object());
     const Json pr = j.at("practiceReports");
     for (const auto& x : pr.at("offence")) s.offenceGroups.push_back(x.get<std::string>());
     for (const auto& x : pr.at("defence")) s.defenceGroups.push_back(x.get<std::string>());
@@ -180,6 +181,10 @@ Staff generate_staff(const StaffDefs& sd, const PlayerDefs& pd, const GeneratorD
             s.personality[i] = clampi(roundi(it != pa.profile.end() ? rng.gauss(it->second, pd.personalityRollSd) : rng.gauss(pd.freeTraitMean, pd.freeTraitSd)), 1, 20);
         }
         s.preferences = roll_preferences(pd.coachPreferences, pd.prefGen, s.personality, false, rng);
+        // #27: the coaches' mind traits, independent 1-20 bell curves (a separate stream keeps the rest of the staff as before)
+        Rng mr(Rng::hash("mind/" + s.id + "/" + s.first + " " + s.last), static_cast<std::uint64_t>(s.age) * 2 + 1);
+        for (const char* k : {"learning", "adaptability", "consistency", "concentration", "clutch"})
+            s.mind[k] = clampi(roundi(gd.prog.hiddenMean + tail_gauss(mr, gd.prog.hiddenSd, gd.prog.tails)), 1, 20);
     }
     const bool scout = roleId == "College scout" || roleId == "Pro scout" || roleId == "Director of player personnel";
     if (scout) {

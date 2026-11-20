@@ -38,7 +38,7 @@ constants with `GameRules` fields is the integration step.
 ## 2. Ratings (`mgmt/include/footballmgmt/player.h`, definitions in `data/players/`)
 The full model: body (height, weight, arm, hand), **79 visible ratings 0–99** in 10 groups
 (`data/players/ratings.json`), composites (juke = average of spin, dead leg, jump cut, hurdle, stop and
-go; pass block; run block), **11 hidden ratings 1–99**, **15 tendencies 0–99**, proficiency per role
+go; pass block; run block), **10 hidden traits 1–20** (#27, 2026-11-19: potential left the list; composure is now **clutch**), **15 tendencies 0–99**, proficiency per role
 1–100. The sim reads **true** values (`fmgmt::Player::ratings`, `hidden`, `tendencies`, `body`) —
 never the fog layer. Suggested hand-off: at game start, fill the sim's per-body rating structs from the
 player (a small adapter outside `sim/`), so `sim/` keeps no dependency on management.
@@ -73,12 +73,29 @@ How the sim's current per-drill structs map onto the full model:
 | `QbRatings.accuracy` | `short_accuracy` / `medium_accuracy` / `deep_accuracy` by throw depth, `throw_on_run` when moving, `throw_under_pressure` when hit |
 | `QbRatings.decisions` | `progressions`, `anticipation`, `pocket_presence`; tendencies `throws_deep`, `throw_away`, `scramble` |
 
-Hidden ratings the sim should also read: `consistency` (play-to-play variance), `composure` (late /
-big moments), `concentration` (lapses: drops, busts), `penalty_proneness` / `dirtiness` (penalty
+Hidden traits the sim should also read (1–20 since the progression rebuild; old saves were ÷ 5): `consistency` (off days),
+`clutch` (was `composure`; two-sided in big moments, #31), `concentration` (lapses: drops, busts), `penalty_proneness` / `dirtiness` (penalty
 model), `injury_proneness` / `injury_severity` / `healing` (injury model, later). Out of position, the
 technical ratings and `pre_snap` / `scheme_discipline` / `play_recognition` are scaled by the player's
 proficiency in that role (`fmgmt::role_overall` shows the rule) — the sim should apply the same
 scaling when a player lines up out of position.
+### 2a. Progression rebuild hand-offs (2026-11-19 overnight; docs/handoffs/progression-rebuild-inferences.md)
+- **Hidden traits are 1–20** and composure is renamed **clutch** in management's data (`ratings.json`). The adapter
+  converts nothing any more; if the sim keeps 1–99 internally, multiply by 5.
+- **Scheme knowledge (#3, approved).** Every player has a 1–20 proficiency per scheme family
+  (`Player::schemes`, effective value from `fmgmt::effective_scheme(w, p.schemes, fmgmt::team_scheme(w, team, offence))`).
+  The sim has no field for it yet, so management applies it only in its placeholder results. Wanted on the sim side:
+  the **mental offset** on pre-snap, play recognition, anticipation and scheme discipline from
+  `fmgmt::scheme_mental_offset(P)` (P − 14 below 14, at most −12; 0 from 14 to 16; (P − 16) ÷ 2 above), and the
+  **assignment-error multiplier** × (1 + 0.15 × (14 − P)) below 14, × (1 − 0.05 × (P − 16)) above 16, on top of the
+  concentration base rate. Order: true rating → position proficiency → scheme offset → rust → morale.
+- **Coaches' mind traits** (learning, adaptability, consistency, concentration, clutch, `Staff::mind`): play-calling
+  off games, clutch in big games and the rare game-management blunder are the sim's (#27 §2).
+- **Snaps per role**: management estimates them from the depth chart (`fmgmt::role_snap_shares`); when the sim reports
+  snaps per package slot, development reads those instead (#26 §5).
+- **Game grades**: development multiplies game growth by a grade factor (progression §5f); it reads 1.0 until the sim
+  reports per-play grades.
+- **Trucking → leg drive** (progression §1 renames it): not renamed in management because the sim reads `trucking`.
 ## 3. Topics 3–6 hooks (management → sim)
 
 The management layer runs on placeholder game results until the 11v11 sim takes over. Each hook below

@@ -140,7 +140,7 @@ DERIVED = [
     ("pass_block", "Pass block", "blocking", ["pass_block_power", "pass_block_technique", "pass_block_footwork"]),
     ("run_block", "Run block", "blocking", ["run_block_power", "run_block_technique", "run_block_footwork"]),
 ]
-HIDDEN = ["consistency", "injury_proneness", "injury_severity", "healing", "composure", "concentration", "learning",
+HIDDEN = ["consistency", "injury_proneness", "injury_severity", "healing", "clutch", "concentration", "learning",
           "adaptability", "penalty_proneness", "dirtiness", "potential"]
 TENDENCIES = [
     ("ball_hawk", "Ball hawk", "Safe play", "Goes for the ball"),
@@ -768,7 +768,7 @@ def build(seed, fog_count, config="default-32"):
                     e["bands"] = bands
                 notes = []
                 checks = [("injury_proneness", 72, "Injury prone", "medical"), ("learning", 30, "Slow learner", "scout"),
-                          ("learning", 78, "Picks things up fast", "scout"), ("composure", 78, "Ice in his veins", "scout"),
+                          ("learning", 78, "Picks things up fast", "scout"), ("clutch", 78, "Ice in his veins", "scout"),
                           ("penalty_proneness", 74, "Flag magnet", "scout"), ("consistency", 28, "Up and down week to week", "scout")]
                 for hk, thr, text, src in checks:
                     hit = p["hidden"][hk] >= thr if thr > 50 else p["hidden"][hk] <= thr

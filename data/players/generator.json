@@ -15,7 +15,7 @@
   },
   // Starters per group; depth talent (target overall) for starters, the next layer and the rest.
   "starters": { "QB": 1, "RB": 1, "FB": 1, "WR": 3, "TE": 1, "OL": 5, "DL": 4, "Edge": 2, "LB": 3, "CB": 3, "S": 2, "ST": 3 },
-  "talent": { "starterMean": 77, "starterSd": 6.5, "backupMean": 68.5, "backupSd": 5, "depthMean": 61.5, "depthSd": 4.5,
+  "talent": { "starterMean": 76, "starterSd": 6.5, "backupMean": 67.5, "backupSd": 5, "depthMean": 61, "depthSd": 4.5,
               "teamQualitySd": 2.6, "practiceSquadMean": 56, "practiceSquadSd": 4 },
   "practiceSquadSize": 16,
   // Roster ages (MG24T, Rob's mg23-tuning note): the generated league starts at the real age
@@ -38,14 +38,11 @@
   // lifted by the model's decline since `fromAge` and run through those years (snap share as a regular).
   "veteranPreAge": { "fromAge": 27, "snapShare": 0.7 },
   "starterAge": [22, 34, 26], "backupAge": [21, 32, 24], "practiceSquadAge": [21, 26, 23],
+  // Generated veterans (#2 "one generator"): rolled at their draft age with the stacked rolls of
+  // data/players/progression.json, aged forward through the weekly model at this snap share by depth layer, then
+  // their ratings and potentials shifted together to the slot's target overall.
+  "agingShare": { "starter": 0.85, "backup": 0.35, "depth": 0.1 },
 
-  // Rating generation around a target overall.
-  "physicalPerTalent": 0.55,  // physical ratings move this much per point of talent above/below 75
-  "physicalSd": 4.0,
-  "relevantSd": 4.5,          // technical / mental ratings the player's roles use
-  "irrelevantMean": 34, "irrelevantSd": 9,
-  "mentalBase": 48, "mentalPerTalent": 0.55, "mentalSd": 6,
-  "hiddenMean": 50, "hiddenSd": 16,
   "tendencySd": 17,
   // Tendencies follow some ratings: tendency mean += (rating - pivot) * factor, for the listed groups.
   "tendencyLinks": [
@@ -60,63 +57,11 @@
     { "tendency": "over_the_middle", "rating": "toughness",    "pivot": 70, "factor": 0.6, "groups": ["WR", "TE"] }
   ],
 
-  // Some ratings follow others: rating mean += (source - pivot) * factor, for the listed groups. A source
-  // "body:arm" is arm length in inches. Added with route squeeze and hand fighting (catch-up 6-7).
-  "ratingLinks": [
-    { "rating": "route_squeeze", "source": "press",       "pivot": 60, "factor": 0.35, "groups": ["CB", "S"] },
-    { "rating": "route_squeeze", "source": "strength",    "pivot": 60, "factor": 0.15, "groups": ["CB", "S"] },
-    { "rating": "route_squeeze", "source": "body:arm",    "pivot": 31.5, "factor": 2.0, "groups": ["CB", "S"] },
-    { "rating": "hand_fighting", "source": "release",     "pivot": 60, "factor": 0.35, "groups": ["WR", "TE"] },
-    { "rating": "hand_fighting", "source": "strength",    "pivot": 60, "factor": 0.2,  "groups": ["WR", "TE"] }
-  ],
-
-  // Potential for veterans: room left to grow shrinks with age (points per year before the technical peak).
-  "veteranGapPerYear": 1.5, "veteranGapSd": 2.0,
-
-  // Draft class (design #11: classes are built from a spread of prospect types; guardrails).
-  "draftClass": {
-    "sizePerTeam": 12,          // 384 prospects for 32 teams: ~256 picks (with compensatory picks) and ~130 undrafted (MG19)
-    // curve steeper since the class grew to 12 a team (MG19): the same number of good prospects, more depth
-    "topOverall": 75, "bottomOverall": 44, "curve": 2.4, "overallNoise": 2.5,
-    "maxOverall": 79,           // guardrail: no rookie above this
-    "maxPotential": 97,         // guardrail: no absurd ceilings
-    "minPotential": 40,
-    "rookieGapBase": 6,         // growth headroom every prospect has on top of his type's potential gap
-    "baseInternationalChance": 0.016, // non-International types born abroad (most international players)
-    "groupShares": { "QB": 3, "RB": 3, "FB": 1, "WR": 6, "TE": 3, "OL": 9, "DL": 6, "Edge": 4, "LB": 5, "CB": 6, "S": 4, "ST": 1.5 }
-  },
-  // Class-strength swings (design 02-people.md "Class-strength swings", added 2026-11-17): each class
-  // rolls a hidden strength per position group, plus a smaller whole-class roll. A group's level changes
-  // how many of the class's top talent slots it gets (`countMult`) and lifts or lowers the top of its
-  // range (`shift` overall, `potShift` potential, applied to its prospects in the top `topShare` of the
-  // class). The ceilings (maxOverall / maxPotential) still hold and every group keeps its quota.
-  "classStrength": {
-    "enabled": true,
-    "topShare": 0.25,
-    "levels": [
-      { "id": "barren", "chance": 0.04, "countMult": 0.35, "shift": -5, "potShift": -6 },
-      { "id": "weak",   "chance": 0.16, "countMult": 0.7,  "shift": -2, "potShift": -3 },
-      { "id": "normal", "chance": 0.60, "countMult": 1.0,  "shift": 0,  "potShift": 0 },
-      { "id": "deep",   "chance": 0.16, "countMult": 1.45, "shift": 1.5, "potShift": 2 },
-      { "id": "elite",  "chance": 0.04, "countMult": 1.9,  "shift": 3,  "potShift": 4 }
-    ],
-    "classLevels": [
-      { "id": "weak",   "chance": 0.2, "shift": -1.2 },
-      { "id": "normal", "chance": 0.6, "shift": 0 },
-      { "id": "strong", "chance": 0.2, "shift": 1.2 }
-    ]
-  },
-  // Guardrail checks on every class (reported; the generator retries if a class fails them).
-  "classGuardrails": {
-    "minProfileShare": 0.10, "maxTypeShare": 0.16,
-    "top32Mean": [64, 75],      // wider since MG19: class-strength swings make some classes richer
-    "highPotential": { "atLeast": 85, "count": [6, 40] },
-    "internationalShare": [0.02, 0.07]
-  },
-
+  // Veterans and free agents generated outside a draft class are born abroad this often (prospects: progression.json).
+  "baseInternationalChance": 0.016,
   // College choice by talent: chance of each prestige tier for a top prospect (talent 75) and a low
   // one (talent 45); in between it blends.
   "collegePrestige": { "top": { "Powerhouse": 0.50, "Solid": 0.32, "Mid": 0.13, "Small": 0.05 },
                        "low": { "Powerhouse": 0.08, "Solid": 0.26, "Mid": 0.44, "Small": 0.22 } },
-  "internationalPathwayChance": 0.6   // International types: "International pathway" instead of a college
+  "internationalPathwayChance": 0.6   // players born abroad: "International pathway" instead of a college
 }

@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/weekly.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
@@ -123,6 +124,21 @@ void record_game(World& w, const std::string& team)
         l.snaps += share > 0 ? share : (special.count(id) ? 0.25 : 0.02); // specialists and core special-teamers
         if (share > 0) l.production += share * ((p->overall - 50) / 25.0 + r.gauss(0, 0.35));
         else if (special.count(id)) l.production += 0.25 * ((p->overall - 50) / 25.0);
+    }
+    // progression 5c / #26 5: the week's snaps by the role he filled; #27: late-and-close games count as big-game snaps
+    {
+        int margin = 99;
+        for (const auto& res : w.season.results)
+            if ((res.home == team || res.away == team) && res.week == w.current_week()) margin = std::abs(res.homeScore - res.awayScore);
+        const auto roles = role_snap_shares(w, team);
+        for (const auto& id : gd.actives) {
+            auto it = roles.find(id);
+            if (it == roles.end()) continue;
+            PlayerFile& f = w.file(id);
+            double total = 0;
+            for (const auto& [role, sh] : it->second) { f.devGame[role] += std::min(1.0, sh); total += sh; }
+            if (margin <= w.gen.prog.classes.value("clutch", Json::object()).value("closeMargin", 8)) f.bigSnaps += std::min(1.0, total);
+        }
     }
     rust_after_game(w, team, shares); // MG25
     health_after_game(w, team, shares); // MG26: wear, aggravation
@@ -287,14 +303,7 @@ Player* cut_candidate(World& w, const std::string& team, const std::string& grou
 Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd(load_player_defs(d)), gen(load_generator_data(d, pd))
 {
     LeagueState st = generate_league(d, opt, pd, gen);
-    // MG24T: generated veterans' ratings already reflect their age (and their tracked peak is the prime)
-    std::map<std::string, int> primes;
-    if (gen.preAgeFrom > 0) {
-        const DevSettings dev = load_dev_settings(d, pd);
-        for (auto& p : st.players)
-            if (p.status != Status::DraftProspect && p.age > gen.preAgeFrom)
-                primes[p.id] = pre_age_veteran(pd, dev, p, gen.preAgeFrom, gen.preAgeSnapShare, st.seed ^ Rng::hash("preage/" + p.id));
-    }
+    // generated veterans are rolled at their draft age and aged forward by the generator (#2: one generator)
     const StaffDefs sd = load_staff_defs(d);
     const FogSettings fog = load_fog_settings(d, pd);
     add_staff(st, sd, pd, gen, fog);
@@ -313,10 +322,6 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     W.lastDraftOrder = order;
     for (const auto& p : W.st.players) // a generated veteran's career began before the simulation (#181)
         if (p.status != Status::DraftProspect) W.file(p.id).priorSeasons = p.yearsPro;
-    for (const auto& [id, prime] : primes) { // the peak tracking starts at the prime he was aged from
-        PlayerFile& f = W.file(id);
-        if (const Player* p = W.player(id); p && prime > p->overall) { f.peakOverall = prime; f.peakAge = gen.preAgeFrom; }
-    }
     assign_coach_traits(W); // MG26
     reports_init_duties(W); // #28: the coordinators hold the practice-reports duty
     for (const auto& t : W.L.teams) reports_ai_layout(W, t.id);
@@ -324,6 +329,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     story_cast_refresh(W);  // MG30
     init_facilities(W);     // MG26
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
+    init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
     begin_league_year(W, season);
     generate_initial_contracts(W);
     generate_philosophies(W);
@@ -355,25 +361,13 @@ void begin_league_year(World& w, int season)
             PlayerFile& f = w.file(p.id);
             const SeasonLine* l = f.line_of(last);
             p.prevOverall = p.overall;
-            DevInputs in;
-            in.snapShare = l ? std::min(1.0, l->snaps / std::max(1.0, static_cast<double>(w.rules.leagueAndCap.seasonGames))) : (p.status == Status::DraftProspect ? 0.7 : 0.0);
-            in.outOfLeague = p.status == Status::FreeAgent;
-            // #22 / #32: the season's practice through one interface (per area, per rating, wear's physical cost)
-            if (l) {
-                const PracticeGrowth pg = practice_growth(w, p);
-                in.practiceArea = pg.area;
-                in.practiceEmphasis = pg.emphasis;
-                in.physicalGrowth = pg.physicalWear;
+            // development runs weekly (progression.md section 5; development_week); a prospect gets his college year
+            // here (#2 section 6), rolled per prospect and following his growth timing
+            if (p.status == Status::DraftProspect) {
+                Rng cr(w.seed ^ Rng::hash("college-year/" + std::to_string(season) + "/" + p.id), 37);
+                college_year(w.pd, w.gen.prog, p, cr);
             }
-            if (!p.teamId.empty()) in.coaching = coaching_input(w, p.teamId, p); // MG26: coordinator, traits, training facilities
-            in.environment = std::clamp(0.5 + mood_score(w, p.id) / w.moodData.at("effects").value("environmentScale", 30.0), 0.0, 1.0); // MG27
-            if (!f.trainFocus.empty() && !p.teamId.empty()) in.practiceFocus = individual_quality(w, p.teamId, p);
-            const DevYear dy = develop_one_year(w.pd, w.dev, p, in, r);
-            refresh(w.pd, p);
-            if (!p.teamId.empty()) {
-                auto& parts = w.devParts[p.id];
-                parts[0] += dy.natural; parts[1] += dy.invested; parts[2] += dy.soft; parts[3] += dy.decline; parts[4] += dy.cliff;
-            }
+            drift_preferences(w.pd, p.preferences, p.age); // importance drifts slowly with age (Topic 5 S2)
             double retireChance = p.status == Status::DraftProspect ? 0.0 : retirement_chance(w.pd, w.dev, p, p.status == Status::FreeAgent);
             if (p.status == Status::FreeAgent && !l && !f.seasons.empty()) retireChance = std::max(retireChance, w.dev.retireOutOfLeague);
             if (p.status != Status::DraftProspect && r.chance(retireChance)) {
@@ -391,6 +385,7 @@ void begin_league_year(World& w, int season)
         practice_new_league_year(w); // MG25: practice counters were read by development above
         health_new_league_year(w);   // #33 7b: proneness and healing by age; last season's injuries clear
         reports_new_league_year(w);  // #28: own-player bands reopen; notes and evaluations clear
+        coach_personality_season(w); // #27: coaches' personality drift
         // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
         business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
@@ -693,6 +688,8 @@ void play_playoffs_if_due(World& w)
     w.season.bracket = run_playoffs(w.L, w.season.standings, season, [&](const std::string& h, const std::string& a, bool neutral) {
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(season) + "/playoff/" + h + "-" + a), Rng::hash(h + a) | 1u);
         const ScoreLine sc = placeholder_score(w.L, w.placeholder, strength, h, a, neutral, false, r);
+        for (const std::string* side : {&h, &a}) // #27: playoff snaps are big-game experience
+            for (const auto& [id, sh] : snap_shares(w, *side)) w.file(id).bigSnaps += sh;
         rivalry_after_game(w, GameResult{"", 0, h, a, sc.home, sc.away}, true); // MG29: a playoff elimination
         if (!neutral) business_home_game(w, h, a, true); // MG32: a playoff gate
         return std::pair<int, int>{sc.home, sc.away};
@@ -781,6 +778,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
             else if (e->id == "draft_day3") {
                 run_draft_rounds(W, 4, W.draftData.rounds);
+                record_class_report(W, W.year.season); // the progression soak: this class at its draft
                 W.boardCache.clear();
             }
             else if (e->id == "declare_deadline") junior_declarations(W);
@@ -829,6 +827,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
+                clutch_season_end(W);    // #27: clutch grows with big-game experience
                 W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
                 ai_season_end(W);
             }
@@ -853,10 +852,12 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             const Json& O = W.practiceData.at("offseason");
             int weeks = 0;
             for (const auto& x : O.at("phaseWeeks")) weeks += x.get<int>();
-            if (W.today == W.year.start + O.value("startDays", 35) + 7 * weeks) { step = "offseason_programme"; offseason_programme_end(W); }
+            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); } // attendance and focus for the programme's weeks (progression section 8)
+            (void)weeks;
         }
         facilities_daily(W); // MG26
         practice_daily(W);   // #22: camp, day by day
+        if (development_day(W)) { step = "development_week"; development_week(W); } // progression.md section 5: the weekly step
         health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         league_discipline_daily(W); // MG29: rulings

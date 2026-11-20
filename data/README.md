@@ -6,8 +6,8 @@ lists **every** problem it finds (file, field, what's wrong).
 
 - **Format:** JSON, with `//` comments allowed. (SQLite may come later for saves; the data files stay
   JSON so they are easy to read and edit.)
-- **Scales:** player ratings 0–99, hidden ratings 1–99, personality / staff ratings / preference
-  importance 1–20, position proficiency 1–100.
+- **Scales:** player ratings 0–99, hidden traits / personality / staff ratings / preference importance / scheme
+  knowledge 1–20, position proficiency 1–100.
 
 | Folder / file | What it holds |
 |---|---|
@@ -21,12 +21,13 @@ lists **every** problem it finds (file, field, what's wrong).
 | `league/tiebreakers.json` | Tiebreaker chains (division, wild card) and their plain-English names |
 | `league/calendar.json` | The year's phases, which ones need a decision, and in-season events |
 | `league/placeholder-results.json` | How placeholder game scores are drawn until the 11v11 sim plays games |
-| `players/ratings.json` | The 79 ratings (+ juke / pass block / run block composites), 11 hidden ratings, 15 tendencies, 9 personality traits, which ratings proficiency scales |
+| `players/ratings.json` | The 79 ratings (+ juke / pass block / run block composites), their growth columns (size, speed, technical, mental), 10 hidden traits (1–20), 15 tendencies, 9 personality traits, which ratings proficiency scales |
 | `players/positions.json` | 12 position groups: roles, rating weights per role, archetypes, the 6 ages, body and physical profiles, draft value by position, proficiency floors |
 | `players/personality.json`, `preferences.json` | Personality archetypes (recipes + labels); the full player (13) and coach (8) preference lists, how they are rolled and how they drift with age |
-| `players/development-archetypes.json`, `prospect-types.json` | Where growth goes; the 18 hidden prospect types (generation recipes) |
-| `players/generator.json` | Roster shape, depth talent, ages, rating generation, draft-class curve and guardrails, college choice |
-| `players/development.json` | Yearly growth / decline, injury losses, retirement, the early-decline guardrail |
+| `players/progression.json` | The progression rebuild (progression.md, #2): generation rolls (talent, room, ratings, potentials, dials, body, tails, the 92 cap), draft classes (volume trends, levels, position shape, facts, college year, labels) and the weekly step (practice and game growth, cost, decline, the cliff, offseason, owed injury points, leadership and hustle) |
+| `players/development-archetypes.json`, `prospect-types.json` | No longer read (the old archetypes and 18 prospect types, replaced by #2's stacked rolls); kept until Rob says to delete them |
+| `players/generator.json` | Roster shape, depth talent, ages, veterans' aging snap shares, tendency links, college choice |
+| `players/development.json` | Position proficiency's weekly rule (#26), retirement, the early-decline guardrail |
 | `players/names/*.json` | First / last names (+ international pools), hometowns, colleges, blocklist of real players' names (exact full names, and famous surnames at their position) |
 | `staff/staff.json` | The 24 staff ratings, the role → ratings map (P9b), team staff, staff generator, scout grades, scouting workload |
 | `fog/fog.json` | Scouting and fog: letter scale, error / band / reveal / confidence numbers, verdict words, potential-band minimum widths, starting knowledge, scout biases, notes, trends |

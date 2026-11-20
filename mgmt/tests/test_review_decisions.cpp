@@ -10,14 +10,11 @@ using namespace fmgmt;
 
 // MG18D: Rob's Topics 1-2 review decisions (docs/handoffs/topics-1-2-review-decisions.md).
 
-TEST_CASE("review: potential is a soft ceiling — invested growth goes a little past it, young players only, never past the limit")
+TEST_CASE("review: potential is a soft ceiling for technical and mental ratings - invested growth goes a little past it, never past +3; hard ones stop")
 {
     DataDir dir;
     const PlayerDefs d = load_player_defs(dir);
     const GeneratorData g = load_generator_data(dir, d);
-    DevSettings s = load_dev_settings(dir, d);
-    s.growthNoise = s.declineNoise = 0; // #31: no luck slider; this check wants the plain curve
-    CHECK(s.softLimit == doctest::Approx(3));
     PlayerGenerator gen(d, g);
     Rng rng(77);
     PlayerSpec spec;
@@ -27,30 +24,20 @@ TEST_CASE("review: potential is a soft ceiling — invested growth goes a little
     spec.age = 22;
     spec.status = Status::Roster;
     Player young = gen.make(spec, rng);
-    const int potIdx = d.hidden_index("potential");
-    young.hidden[static_cast<std::size_t>(potIdx)] = young.overall; // already at his potential
-    const int pot = young.overall;
-    Player old = young;
-    old.age = 32;
-    DevInputs in;
-    in.snapShare = 1.0;
-    in.coaching = 0.9;
-    in.practiceFocus = 1.0;
-    int bestYoung = 0;
+    young.pot = young.ratings; // already at every potential
+    refresh(d, young);
+    const int pot = young.overallPotential;
+    int best = 0;
     for (int y = 0; y < 6; ++y) {
-        Rng r(1000 + y);
-        develop_one_year(d, s, young, in, r);
-        bestYoung = std::max(bestYoung, young.overall);
+        develop_season_standard(d, g.prog, young, 1.0, false);
+        best = std::max(best, young.overall);
         CHECK(young.overall <= pot + 3); // the hard limit
     }
-    MESSAGE("a 22-year-old at potential " << pot << " with full investment peaks at " << bestYoung);
-    CHECK(bestYoung > pot); // effort shows
-    Rng r2(5);
-    const int before = old.overall;
-    develop_one_year(d, s, old, in, r2);
-    CHECK(old.overall <= before); // past his peak: no overshoot
+    MESSAGE("a 22-year-old at potential " << pot << " with full investment peaks at " << best);
+    CHECK(best > pot); // effort shows
+    for (std::size_t i = 0; i < d.ratings.size(); ++i)
+        if (hard_column(d.ratings[i].column)) CHECK(young.ratings[i] <= young.pot[i] + 1e-6); // hard potentials stop
 }
-
 TEST_CASE("review: the potential band's minimum width loosens with accrued seasons")
 {
     const FogSettings f = load_fog_settings(DataDir(), load_player_defs(DataDir()));

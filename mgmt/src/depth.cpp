@@ -253,6 +253,29 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
     return out;
 }
 
+std::map<std::string, std::map<std::string, double>> role_snap_shares(const World& w, const std::string& team)
+{
+    std::map<std::string, std::map<std::string, double>> out;
+    const auto& td = w.teams.at(team).depth;
+    for (const auto& pk : team_packages(w, team)) {
+        if (pk.side == "special") continue;
+        auto it = td.chart.find(pk.id);
+        if (it == td.chart.end()) continue;
+        for (const auto& sl : pk.slots) {
+            auto s = it->second.find(sl.id);
+            if (s == it->second.end() || s->second.empty()) continue;
+            const Player* starter = w.player(s->second[0]);
+            double rot = starter ? std::clamp((w.depthData.rotation.count(starter->group) ? w.depthData.rotation.at(starter->group) : 0.0) + rotation_backup_share(w, team, starter->group), 0.0, 0.6) : 0.0;
+            if (starter && s->second.size() > 1)
+                if (auto f = w.files.find(starter->id); f != w.files.end() && f->second.playingThrough && f->second.hurtLimited)
+                    rot = 1.0 - (1.0 - rot) * w.healthData.at("playingHurt").value("limitedShare", 0.5);
+            out[s->second[0]][sl.role] += pk.share * (1.0 - rot);
+            if (s->second.size() > 1) out[s->second[1]][sl.role] += pk.share * rot;
+        }
+    }
+    return out;
+}
+
 double chart_strength(const World& w, const std::string& team)
 {
     const auto& td = w.teams.at(team).depth;

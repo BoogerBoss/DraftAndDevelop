@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/franchise.h"
 
 using namespace fmgmt;
@@ -124,7 +125,10 @@ TEST_CASE("roster: the rules say no (limits, waivers, protections, elevations, I
     World& w = f.w();
     // run into the regular season
     f.run_until(w.year.weekGames[1] + 1);
-    const std::string team = w.L.teams[0].id;
+    // the team with the most cap room (the known cap-compliance gap leaves some teams with none; which ones is the roll's)
+    std::string team = w.L.teams[0].id;
+    for (const auto& t : w.L.teams)
+        if (cap_room(w, t.id, cap_season(w)) > cap_room(w, team, cap_season(w))) team = t.id;
     // 53-man limit
     Player* fa = nullptr;
     for (auto& p : w.st.players)
@@ -134,7 +138,9 @@ TEST_CASE("roster: the rules say no (limits, waivers, protections, elevations, I
         Player* x = nullptr;
         for (auto& p : w.st.players)
             if (p.status == Status::FreeAgent && &p != fa) { x = &p; break; }
-        REQUIRE(sign_player(w, team, x->id, Status::Roster).empty());
+        const std::string why = sign_player(w, team, x->id, Status::Roster);
+        INFO(why);
+        REQUIRE(why.empty());
     }
     CHECK_FALSE(sign_player(w, team, fa->id, Status::Roster).empty());
     // a released non-vested player goes on waivers and can't be claimed by his own team

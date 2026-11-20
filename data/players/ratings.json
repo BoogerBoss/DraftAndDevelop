@@ -101,20 +101,29 @@
     { "key": "run_block", "label": "Run block", "group": "blocking", "from": ["run_block_power", "run_block_technique", "run_block_footwork"] }
   ],
 
-  // Hidden ratings, 1-99, never shown as numbers (scout notes only). Potential = the ceiling of the
-  // player's headline overall.
+  // Growth columns (progression.md section 1): which development rules a rating follows. size = size, strength and
+  // power (hard potential); speed = speed and movement (hard); technical and mental (soft) are the rating groups'
+  // areas; outside = leadership and hustle (progression section 9, not trained by practice type).
+  "columns": {
+    "size": ["strength", "stamina", "recovery", "toughness", "arm_strength", "kick_power", "punt_power", "hit_power", "trucking"],
+    "speed": ["speed", "acceleration", "agility", "change_of_direction", "balance", "jumping_reach"],
+    "outside": ["leadership", "hustle"]
+  },
+
+  // Hidden traits (#27), 1-20, never shown as numbers (scout notes only). Fixed for life except injury proneness
+  // (up with serious injuries and age), healing (down with age) and clutch (a little up with big-game experience).
+  // Potential is not a trait: every rating has its own (progression.md section 2).
   "hidden": [
-    { "key": "consistency", "label": "Consistency" },
-    { "key": "injury_proneness", "label": "Injury proneness" },
-    { "key": "injury_severity", "label": "Injury severity" },
-    { "key": "healing", "label": "Healing" },
-    { "key": "composure", "label": "Composure" },
-    { "key": "concentration", "label": "Concentration" },
-    { "key": "learning", "label": "Learning" },
-    { "key": "adaptability", "label": "Adaptability" },
-    { "key": "penalty_proneness", "label": "Penalty proneness" },
-    { "key": "dirtiness", "label": "Dirtiness" },
-    { "key": "potential", "label": "Potential" }
+    { "key": "consistency", "label": "Consistency", "drives": "Off days in games and off weeks in practice (#31)" },
+    { "key": "injury_proneness", "label": "Injury proneness", "drives": "How often he gets hurt" },
+    { "key": "injury_severity", "label": "Injury severity", "drives": "How long injuries last" },
+    { "key": "healing", "label": "Healing", "drives": "Recovery speed, earning lost ratings back, potential loss" },
+    { "key": "clutch", "label": "Clutch", "drives": "Big moments, two-sided (was composure)" },
+    { "key": "concentration", "label": "Concentration", "drives": "Lapses: drops and busted assignments" },
+    { "key": "learning", "label": "Learning", "drives": "Technical and mental growth, scheme and position learning" },
+    { "key": "adaptability", "label": "Adaptability", "drives": "New city, travel, settling in" },
+    { "key": "penalty_proneness", "label": "Penalty proneness", "drives": "How often he draws flags" },
+    { "key": "dirtiness", "label": "Dirtiness", "drives": "Which flags; scuffles" }
   ],
 
   // Tendencies: playstyle sliders 0-99 between two styles (not better or worse). 0 = the "low" end.

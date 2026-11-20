@@ -39,7 +39,9 @@ TEST_CASE("generator: a player hits his target overall with a sane, complete mod
         CHECK(p.ratings.size() == f.defs.ratings.size());
         for (double r : p.ratings) { CHECK(r >= 1); CHECK(r <= 99); }
         CHECK(p.potential(f.defs) >= p.overall);
-        for (const auto& a : p.ages) CHECK(a.peak < a.end);
+        for (const auto& a : p.colAges) CHECK(a.peak < a.end);
+        CHECK(p.pot.size() == p.ratings.size());
+        CHECK(p.overallPotential <= f.data.prog.overallPotentialCap);
         CHECK(p.proficiency.at(p.position) == 100);
         CHECK_FALSE(p.archetype.empty());
         CHECK_FALSE(p.personalityArchetype.empty());
@@ -99,37 +101,43 @@ TEST_CASE("generator: a roster has 53 players by the roster shape plus the pract
     CHECK(starters / ns > deep / nd + 8);
 }
 
-TEST_CASE("generator: a 32-team draft class is a spread of prospect types inside the guardrails")
+TEST_CASE("generator: a 32-team draft class from stacked rolls passes the broken-data guardrails (#2 sections 1, 10)")
 {
     const auto& f = fx();
     PlayerGenerator gen(f.defs, f.data);
     Rng rng(2027);
     std::vector<GuardrailCheck> checks;
-    const auto cls = gen.draft_class(32, 2027, rng, &checks);
-    CHECK(cls.size() == 384);
+    ClassStrength cs;
+    std::map<std::string, double> trend;
+    const auto cls = gen.draft_class(32, 2027, rng, &checks, &cs, &trend);
+    CHECK(cls.size() >= 384);
+    CHECK(cls.size() <= 390);
     for (const auto& c : checks) {
         INFO(c.check << " = " << c.value << " (allowed " << c.min << " - " << c.max << ")");
         CHECK(c.pass);
     }
-    std::set<std::string> profiles, ids;
-    int intl = 0, converts = 0, convertsLow = 0;
+    std::set<std::string> ids;
+    int intl = 0, converts = 0, convertsLow = 0, hard = 0, reasons = 0;
     for (const auto& p : cls) {
-        profiles.insert(p.prospectProfile);
         ids.insert(p.id);
         intl += p.international;
         CHECK(p.status == Status::DraftProspect);
         CHECK(p.teamId.empty());
         CHECK(p.age >= 20);
         CHECK(p.age <= 25);
-        if (p.prospectType == "Position convert") { ++converts; convertsLow += p.proficiency.at(p.position) < 100; }
+        CHECK(p.bg.draftAge == p.age);
+        if (p.bg.convert) { ++converts; convertsLow += p.proficiency.at(p.position) < 100; }
+        hard += p.readability >= 0.6;
+        reasons += !p.readReason.empty();
     }
-    CHECK(profiles.size() == 4);
     CHECK(ids.size() == cls.size());
     CHECK(converts > 0);
     CHECK(convertsLow == converts);
-    MESSAGE("international prospects: " << intl << " of " << cls.size());
+    CHECK(reasons == hard); // a hard read carries a visible reason
+    CHECK(trend.size() == f.data.classGroupShares.size());
+    CHECK(cs.groupLevel.size() == f.data.classGroupShares.size());
+    MESSAGE("international prospects: " << intl << " of " << cls.size() << "; converts " << converts << "; hard reads " << hard << "; class " << cs.classLevel);
 }
-
 TEST_CASE("generator: the 8-team league gets a smaller class through the same code")
 {
     const auto& f = fx();
@@ -151,7 +159,7 @@ TEST_CASE("generator: different seeds give different classes; same seed the same
     CHECK(truth_hash(a2.draft_class(32, 2027, ra2)) != truth_hash(c.draft_class(32, 2027, rc)));
 }
 
-TEST_CASE("generator: every player has the full preference list with 2-4 big ones; route squeeze follows press")
+TEST_CASE("generator: every player has the full preference list with 2-4 big ones; the body is the only link between ratings")
 {
     const auto& f = fx();
     const PlayerDefs& d = f.defs;
@@ -159,9 +167,6 @@ TEST_CASE("generator: every player has the full preference list with 2-4 big one
     Rng rng(515);
     const auto cls = gen.draft_class(32, 2027, rng);
     int bigTotal = 0;
-    double sxy = 0, sx = 0, sy = 0, sxx = 0, syy = 0;
-    int n = 0;
-    const int press = d.rating("press"), squeeze = d.rating("route_squeeze");
     for (const auto& p : cls) {
         REQUIRE(p.preferences.size() == d.preferences.size());
         int big = 0;
@@ -174,17 +179,28 @@ TEST_CASE("generator: every player has the full preference list with 2-4 big one
         CHECK(big >= 2);
         CHECK(big <= 5); // 2-4 rolled big, plus a home country one for players born abroad
         bigTotal += big;
-        if (p.group == "CB") {
-            const double x = p.ratings[static_cast<std::size_t>(press)], y = p.ratings[static_cast<std::size_t>(squeeze)];
-            sx += x; sy += y; sxy += x * y; sxx += x * x; syy += y * y; ++n;
-        }
     }
-    REQUIRE(n > 10);
-    const double corr = (n * sxy - sx * sy) / std::sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
-    MESSAGE("press / route squeeze correlation among CBs: " << corr << "; mean big preferences " << double(bigTotal) / cls.size());
-    CHECK(corr > 0.3);
+    MESSAGE("mean big preferences " << double(bigTotal) / cls.size());
+    // the same rolls on a heavier corner: a little slower, a little stronger (#2 section 3)
+    Player light, heavy;
+    for (Player* p : {&light, &heavy}) {
+        p->group = "CB";
+        p->position = "Outside";
+        p->age = 22;
+        p->body.heightIn = 72;
+        p->body.armIn = 32;
+    }
+    light.body.weightLb = 185;
+    heavy.body.weightLb = 205;
+    RollSpec rs;
+    rs.age = 22;
+    Rng r1(77), r2(77);
+    roll_development(d, f.data.prog, light, rs, r1);
+    roll_development(d, f.data.prog, heavy, rs, r2);
+    CHECK(heavy.ratings[static_cast<std::size_t>(d.rating("speed"))] < light.ratings[static_cast<std::size_t>(d.rating("speed"))]);
+    CHECK(heavy.ratings[static_cast<std::size_t>(d.rating("strength"))] > light.ratings[static_cast<std::size_t>(d.rating("strength"))]);
+    CHECK(heavy.ratings[static_cast<std::size_t>(d.rating("zone_coverage"))] == light.ratings[static_cast<std::size_t>(d.rating("zone_coverage"))]); // no area tilts
 }
-
 TEST_CASE("preferences: importance drifts with age (veterans care more about winning)")
 {
     DataDir dir;

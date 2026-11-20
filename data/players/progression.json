@@ -1,0 +1,136 @@
+{
+  // Player progression (docs/design/progression.md, approved 2026-11-18) and the stacked-roll generator
+  // (docs/design/proposals/02-draft-classes.md, approved 2026-11-19). Every number is a placeholder to tune (#20, #21).
+  // Columns: size = size, strength and power; speed = speed and movement; technical; mental.
+
+  // ---------------------------------------------------------------- generation (#2 sections 3-7)
+  "generation": {
+    // A tail on a roll (#2: outliers are very important): with chance `share` the roll's spread is x `mult`.
+    "tails": { "wide": [0.06, 2.5], "extreme": [0.005, 4.0] },
+    // Talent: his level, never his shape (sd, before tails). Prospects centre on `prospectLevel` (overall).
+    "talentSd": 7.0,
+    "prospectLevel": 50.5,
+    // Rookies arrive close to their adult athleticism (the room is mostly technique and mind): physical centres read
+    // the level + this bonus.
+    "physicalLevelBonus": 8.0,
+    // Room: good now vs good later. Skewed: about 10 % at <= 4, median 11, a long top tail (log-normal with a wider
+    // low side and a narrower high side), about +2 a year under 22, tails on top.
+    "room": { "median": 11.0, "logSdLow": 0.7, "logSdHigh": 0.4, "perYearUnder22": 2.0, "min": 0.0, "max": 40.0 },
+    // Every rating on its own on the position's bell curve (centre moved by talent and body), +/- sd with standout tails.
+    "ratingSd": 8.0,
+    "standout": { "share": 0.05, "mult": 2.0 },
+    // A generated rating above `from` is squeezed (x `factor` past it): 95+ stays rare on a modest player (#2 watch:
+    // about 1-2 a class on a sub-75 overall) while extreme rolls can still reach 99.
+    "highSqueeze": { "from": 90, "factor": 0.5 },
+    // Position bell-curve centres: physical from positions.json `physical` (a starter at talent 75) + (level - 75) x
+    // physicalPerTalent; skill ratings his roles use from irrelevantMean toward the level by relevance; mental from
+    // mentalBase + (level - 50) x mentalPerTalent, pulled toward the level by relevance.
+    "physicalPerTalent": 0.55, "irrelevantMean": 34, "irrelevantSd": 9, "mentalBase": 46, "mentalPerTalent": 0.55,
+    // Each rating's potential = current + room x column factor +/- noise, never below current (#2 section 4).
+    "columnRoom": { "size": 0.6, "speed": 0.25, "technical": 1.2, "mental": 1.3 },
+    "potentialNoise": 1.5,
+    // Generated players' overall potential cap (progression.md section 2): their rating potentials scale down to it.
+    "overallPotentialCap": 92,
+    // Body maturity by age (#2 section 6): physical natural growth and an older prospect's physical room.
+    "bodyMaturity": [[20, 1.0], [21, 0.9], [22, 0.75], [23, 0.55], [24, 0.4], [25, 0.3]],
+    // Development dials (#2 section 5), each with the tails above.
+    "dials": {
+      "timingSd": 0.25, "timingPerRoom": 0.015, "timingPerYearYoung": 0.1,
+      "peakStartSd": 0.65, "peakLengthSd": 0.95, "declineLogSd": 0.17,
+      "physicalLength": 0.5,          // a long prime holds technique and mind; physical columns take half the length dial
+      "minPeak": 21
+    },
+    // Natural growth's yearly share of the remaining room in his growth years (progression 5a: about 80 % of the room
+    // overall, varied per player).
+    "naturalShare": [0.65, 0.06],
+    // Body (#2 section 3): weight given height (lb per inch over the position mean), arms given height, hard limits
+    // as +/- sd from the position mean; settled weight moves the gap over his first years.
+    "body": {
+      "lbPerInch": 6.0, "armPerInch": 0.45, "limitSd": 2.5, "settledSd": 6.0,
+      // rating effects per 10 lb over the position mean / per inch of height / per inch of arm (every position)
+      "per10lb": { "speed": -1.5, "acceleration": -1.0, "agility": -1.5, "change_of_direction": -1.5, "strength": 3.0, "hit_power": 2.0, "trucking": 2.0, "anchor": 1.5, "run_block_power": 1.5, "pass_block_power": 1.5 },
+      "perInch": { "jumping_reach": 1.5, "change_of_direction": -1.0, "press": 1.0, "catch_in_traffic": 0.5 },
+      "perArmInch": { "press": 1.5, "pass_breakups": 0.5, "block_shedding": 1.0, "pass_block_technique": 0.5 },
+      // a body far outside his position that fits another is generated there, flagged as a possible convert
+      "mismatchZ": 2.2, "fitsZ": 1.0,
+      "neighbours": { "S": ["LB", "CB"], "LB": ["Edge", "S"], "Edge": ["DL", "LB"], "DL": ["Edge", "OL"], "TE": ["WR", "OL", "FB"], "CB": ["S", "WR"], "WR": ["TE", "CB"], "RB": ["FB", "WR"], "FB": ["RB", "TE"], "OL": ["DL"], "QB": [], "ST": [] }
+    },
+    // Hidden traits and personality: independent 1-20 bell curves with tails (#2 section 7, #27).
+    "hiddenMean": 10.5, "hiddenSd": 3.4
+  },
+
+  // ---------------------------------------------------------------- draft classes (#2 sections 2, 6, 8, 11)
+  "classes": {
+    "sizePerTeam": 12,          // 384 prospects for 32 teams: ~256 picks and ~130 undrafted (MG19)
+    // Position volume: slow random trends, pulled back toward normal, capped (#2 section 2); this year's roll on top.
+    "trend": { "step": 0.06, "pull": 0.15, "cap": 0.25, "yearRoll": 0.12 },
+    // Class level (modest) and position-in-class level (aggressive), in talent points, with tails.
+    "classLevelSd": 1.2, "groupLevelSd": 3.5,
+    // Position shape (#2 section 11): elite share x talent above the line, spread x talent sd; class shares.
+    "shape": {
+      "QB": { "elite": 1.1, "spread": 1.5 }, "RB": { "elite": 3.0, "spread": 1.0 }, "WR": { "elite": 2.0, "spread": 1.0 },
+      "TE": { "elite": 0.35, "spread": 1.0 }, "OL": { "elite": 0.85, "spread": 1.0 }, "CB": { "elite": 1.9, "spread": 1.0 },
+      "S": { "elite": 1.4, "spread": 1.0 }, "Edge": { "elite": 0.6, "spread": 1.0 }
+    },
+    "eliteLine": 8.0,
+    "groupShares": { "QB": 3, "RB": 4, "FB": 1, "WR": 6, "TE": 3, "OL": 9, "DL": 6, "Edge": 4, "LB": 5, "CB": 6, "S": 4, "ST": 1.5 },
+    // Draft-age spread (#2 section 6), juniors, international (3.5 % in 2027, +0.5 points a decade from 2020, cap 6 %).
+    "draftAge": [[20, 4], [21, 26], [22, 40], [23, 22], [24, 6], [25, 2]],
+    "juniorShare": 0.28,
+    "international": { "at2027": 0.035, "perDecade": 0.005, "from": 2020, "cap": 0.06 },
+    // Background facts (#2 section 6): chance, and what each nudges.
+    "facts": {
+      "convert": 0.03, "twoSport": 0.025, "newToGame": 0.02,
+      "convertProficiency": [55, 80], "convertTechRoom": 3.0,
+      "newToGameTechnique": -6.0, "newToGameRoom": 4.0, "newToGameTiming": 0.3
+    },
+    // A college year (#2 section 6): each prospect's gain rolled per year, 0-35 % of each column's room (centred ~15 %,
+    // following his growth timing), ~5 % lose 1-3 in a column.
+    "collegeYear": { "mean": 0.15, "sd": 0.07, "max": 0.35, "timingLean": 0.05, "lossChance": 0.05, "loss": [1, 3] },
+    // Class and group strength labels from where the class / group landed against the reference (z-score bands).
+    "labels": [["barren", -1.6], ["weak", -0.7], ["normal", 0.7], ["deep", 1.6], ["elite", 99]],
+    // Guardrails only catch broken data (#2 section 10).
+    "internationalShare": [0.02, 0.07]
+  },
+
+  // ---------------------------------------------------------------- the weekly step (progression.md sections 5-9)
+  "weekly": {
+    // Invested growth in rating points from one reference season (practice: practice.json development.reference
+    // units; games: a full-time starter's snaps), before the cost, the grade factor and the column multipliers.
+    "practiceSeason": { "size": 1.25, "speed": 0.55, "technical": 3.0, "mental": 2.5 },
+    "gameSeason": { "size": 0.55, "speed": 0.3, "technical": 3.7, "mental": 3.2 },
+    "unusedShare": 0.3,                 // ratings his role doesn't use train at this share
+    // Cost (5g): room factor room / (room + k) on invested growth (natural is already a share of the room); level
+    // factor (99 - r) / (99 - r + taper) on every source.
+    "roomK": 4.0, "levelTaper": 12.0,
+    // Soft potentials (technical, mental): past the potential a small share of invested growth still works, each
+    // point steeply costlier, capped at +3 (progression section 2).
+    "soft": { "limit": 3.0, "rate": 0.35, "costExponent": 2.0 },
+    // Natural growth: x 0.8-1.0 from the practice grade (a terrible environment wastes a little of it, 5a).
+    "naturalEnv": [0.8, 1.0], "naturalEnvGrade": [40, 60],
+    // Decline (section 6) per year, spread over 52 weeks. Before the column's peak end: small, on the current rating.
+    // After it: postEnd x (years past)^exponent x his decline dial, on the rating and its potential (the ceiling
+    // erodes). The cliff adds extra x (1 + growth x years past it).
+    "preEndDecline": { "size": 0.2, "speed": 0.3, "technical": 0.05, "mental": 0.0 },
+    "postEndDecline": { "size": 2.8, "speed": 3.9, "technical": 1.9, "mental": 1.1 },
+    "postEndExponent": 1.25,
+    "cliffExtra": { "size": 2.1, "speed": 2.4, "technical": 2.0, "mental": 1.5 }, "cliffGrowth": 0.15,
+    // Practice and playing slow post-end decline (activity 0-1); sitting speeds it up; unsigned x outOfLeague.
+    "activitySlows": 0.35, "benchSpeeds": 0.25, "outOfLeague": 1.6,
+    // Column multipliers (5e): learning (1-20) on technical / mental; S&C on size / speed; staff stability.
+    "learning": [0.8, 1.2], "sAndC": [0.85, 1.15], "stability": [0.95, 1.0, 1.05],
+    // Offseason (section 8): weeks without practice sessions train size / speed through the programme (adherence) and
+    // on his own (work ethic), in reference-season fractions per week.
+    "offseasonWeek": { "size": 0.035, "speed": 0.025, "technical": 0.01, "mental": 0.012 },
+    "summerShare": 0.4,
+    // Owed points after an injury (#33 section 4): natural recovery a year as a share of the owed gap, x the recovery
+    // multiplier 1.6 + 0.9 x healing / 20 (normalised to average healing); every growth source x that multiplier.
+    "owedRecovery": 1.0,
+    // Leadership and hustle (section 9): weekly drift toward a target.
+    "leadership": { "base": 35, "perYear": 2.2, "maxYears": 12, "professionalism": 1.2, "starter": 6, "declineFrom": 34, "drift": 0.04 },
+    "hustle": { "base": 45, "perTrait": 1.6, "mood": 0.3, "declineFrom": 32, "perYearOld": 1.5, "drift": 0.05 }
+  },
+
+  // ---------------------------------------------------------------- what you see (section 10)
+  "labels": { "roomToGrow": 4, "nearingCeiling": 2 }
+}

@@ -13,10 +13,18 @@ using namespace fmgmt;
 
 namespace {
 
+std::string roomiest(World& w, const std::string& not_)
+{
+    std::string best;
+    for (const auto& t : w.L.teams)
+        if (t.id != not_ && (best.empty() || cap_room(w, t.id, cap_season(w)) > cap_room(w, best, cap_season(w)))) best = t.id;
+    return best;
+}
+
 struct Lab {
     Franchise f{DataDir(), {"stage4-8", 909}};
     World& w = f.w();
-    std::string A = w.L.teams[0].id, B = w.L.teams[1].id;
+    std::string A = w.L.teams[0].id, B = roomiest(w, A); // B: the team with the most cap room (the known cap gap hits teams by the roll)
 };
 
 Player* by(World& w, const std::string& team, const std::string& group, bool best = true)
@@ -56,6 +64,7 @@ TEST_CASE("trades: legality — window, ownership, rosters and the cap")
     Lab L;
     Player* p = by(L.w, L.A, "WR");
     TradeProposal t{L.A, L.B, {p->id}, {}, {}, {}, {}};
+    INFO(check_trade(L.w, t));
     CHECK(check_trade(L.w, t).empty());
     TradeProposal bad{L.A, L.B, {by(L.w, L.B, "WR")->id}, {}, {}, {}, {}};
     CHECK_FALSE(check_trade(L.w, bad).empty()); // not his

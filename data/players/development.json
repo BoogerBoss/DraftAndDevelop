@@ -1,60 +1,16 @@
 {
-  // Development model (design Topic 2, 2b "growth and regression run together from day one", D1-D5,
-  // per-area ages, early-decline guardrail; P11: tuned with multi-season automated tests).
-  // Every rating grows and declines every year. Before an area's peak, natural growth closes the gap
-  // to potential; from peak to peak end only practice and playing time hold off decline; after the
-  // peak end decline takes over (slowed by good practice and playing time).
+  // Development outside the rating model (the weekly rating step is data/players/progression.json): position
+  // proficiency (#26 section 4), retirement (design #13, D5) and the early-decline guardrail.
 
-  // Natural growth: the area closes its share of (potential - overall) by its peak, scaled by these.
-  "naturalGrowth": 1.0,
-  "growthTaper": 6,               // ratings near 99 grow less: growth x (99 - r) / (99 - r + taper)
-  "unusedRatingGrowth": 0.3,      // ratings the player's role does not use grow at this share
-  // Practice and playing time (any age): rating points per year, before personality and coaching.
-  "practiceGrowth": { "physical": 0.15, "technical": 0.6, "mental": 0.5 },
-  "playingTimeGrowth": { "physical": 0.1, "technical": 1.0, "mental": 0.9 },
-  // Practice / playing time add growth only while the player is below his potential (full effect when
-  // headroomFull points or more below it); at his potential they hold off decline instead (a share
-  // plateauHold of their value), which gives the plateau between peak and peak end.
-  "headroomFull": 6,
-  // Soft ceiling (Rob, 2026-11-17; 02-people.md "Soft ceiling"): natural growth stops at potential, but
-  // invested growth (practice, playing time, coaching, work ethic; Topic 4's practice focus multiplies
-  // it) can go past it with steep diminishing returns, up to `limit` points over, only for young players
-  // (full before the area's peak age, nothing by its peak end). rate = share of the invested growth that
-  // still works at potential; costExponent makes each point above cost more than the last.
-  "softCeiling": { "limit": 3, "rate": 0.35, "costExponent": 2.0, "focusWeight": 1.0 },
-  "plateauHold": 0.6,
-  // Decline per year. Before the peak end: tiny (the early-decline guardrail). After it: grows with
-  // the years past the end: postEnd x (years past)^exponent.
-  "preEndDecline": { "physical": 0.25, "technical": 0.05, "mental": 0.0 },
-  "postEndDecline": { "physical": 2.4, "technical": 1.4, "mental": 0.8 },
-  "postEndExponent": 1.25,
-  // The cliff (MG22A, position-aging.md 1b): from a player's cliff age decline steepens by these rating
-  // points a year per area (physical hit hardest), growing by `growth` each further year. Targets:
-  // about -2 to -3 overall a year between peak end and the cliff, -5 to -7 a year from it.
-  "cliff": { "extra": { "physical": 3.2, "technical": 2.8, "mental": 2.2 }, "growth": 0.15 },
-  "practiceSlowsDecline": 0.35,   // share of post-end decline good practice + playing time can hold off
-  "outOfLeagueMultiplier": 2.5,   // unsigned all season
-  "missedSeasonMultiplier": 2.0,  // a whole season lost to injury
-  // Personality (1-20 traits) and environment (0-1) factors on growth.
-  "workEthicWeight": 0.45,        // growth x (1 - w/2 + w x workEthic/20)
-  "professionalismWeight": 0.25,
-  "coachabilityWeight": 0.5,      // how much of the coaching effect sticks
-  "coachingEffect": 0.35,         // growth x (1 - e/2 + e x coaching quality)
-  "growthNoise": 0.35,            // growth x (1 + N(0, noise)); #31: goes with the weekly rewrite (no luck slider)
-  "declineNoise": 0.15,
-  // Position proficiency (design: practice reps, game snaps and learning raise it; unused roles fall
-  // to their floor).
-  "proficiencyGainPerSeason": 8,
-  "proficiencyUnusedDecay": 2,
-  // Injury regression: a serious injury permanently costs the ratings it affects, less for good
-  // healers. loss = severity / 10 x lossPerSeverity x (1 - healing / healingProtection).
-  "injury": {
-    "lossPerSeverity": 1.2,
-    "healingProtection": 140,
-    "potentialShare": 0.5
-  },
-  // Retirement (design #13, D5): chance per offseason by age (relative to the group's default
-  // regression age), raised for low overalls and for players nobody signed.
+  // Position proficiency, weekly (#26 section 4). Game snaps train the role he filled: about +1 a week for a
+  // full-time starter below 100 (x his snap share). Practice trains the role he is listed at: about +0.3 a week x his
+  // practice value under the week's rep plan (first team 1.0, second 0.64, scout team 0.57) x participation.
+  // Practice (and retraining) alone stops at `practiceCap`; only game snaps carry him past it. Half speed above 90;
+  // learning x0.8-1.2; unused roles fall `unusedPerSeason` a season toward their floor.
+  "proficiency": { "gamePerWeek": 1.0, "practicePerWeek": 0.3, "practiceCap": 90, "slowAbove": 90, "slowFactor": 0.5, "unusedPerSeason": 2.0 },
+
+  // Retirement (design #13, D5): chance per offseason by age (relative to the group's default regression age),
+  // raised for low overalls and for players nobody signed.
   "retirement": {
     "byYearsPastRegression": [[-99, 0.02], [-4, 0.05], [-2, 0.1], [0, 0.22], [2, 0.42], [4, 0.65], [6, 0.85]],
     "lowOverall": 58, "lowOverallMultiplier": 2.2,

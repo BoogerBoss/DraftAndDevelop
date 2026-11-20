@@ -117,6 +117,48 @@
   // Scheme fit in roster value: value += weight x (fit - his overall); fit = his best over the roles his
   // team's schemes use of (grade - unusedGroupPenalty x (1 - snaps / fullShare)), snaps = the role's share
   // of its side's snaps (capped at fullShare). A fullback is worth little to an Air Raid team.
+  // #3 scheme knowledge (approved 2026-11-19). Defensive families: proficiency is held per family; a family sets a
+  // front base and a coverage base (the fronts and coverages above stay as its parts and as game-plan dials).
+  "defensiveFamilies": [
+    { "id": "cover3",   "label": "Single-high (Cover 3)",     "weight": 1.1, "front": "four_three",  "coverage": "cover3" },
+    { "id": "tampa2",   "label": "Tampa 2",                   "weight": 0.7, "front": "four_three",  "coverage": "tampa2" },
+    { "id": "two_high", "label": "Two-high match (quarters)", "weight": 0.9, "front": "nickel_base", "coverage": "quarters" },
+    { "id": "two_gap",  "label": "3-4 two-gap",               "weight": 0.8, "front": "three_four",  "coverage": "quarters" },
+    { "id": "pressure", "label": "Pressure",                  "weight": 0.7, "front": "three_four",  "coverage": "man_press" },
+    { "id": "multiple", "label": "Multiple",                  "weight": 0.8, "front": "nickel_base", "coverage": "cover3" }
+  ],
+  // Related schemes (#3 section 2): effective proficiency = max(own, similarity x his number in a related scheme).
+  "similarity": {
+    "offence": { "west_coast/air_raid": 0.5, "west_coast/spread": 0.4, "west_coast/power_run": 0.3, "west_coast/zone_run": 0.6,
+                 "air_raid/spread": 0.6, "air_raid/power_run": 0.1, "air_raid/zone_run": 0.2, "spread/power_run": 0.3, "spread/zone_run": 0.4,
+                 "power_run/zone_run": 0.5 },
+    "defence": { "cover3/tampa2": 0.5, "cover3/two_high": 0.4, "cover3/two_gap": 0.4, "cover3/pressure": 0.6, "cover3/multiple": 0.5,
+                 "tampa2/two_high": 0.6, "tampa2/two_gap": 0.3, "tampa2/pressure": 0.3, "tampa2/multiple": 0.5,
+                 "two_high/two_gap": 0.4, "two_high/pressure": 0.4, "two_high/multiple": 0.6,
+                 "two_gap/pressure": 0.5, "two_gap/multiple": 0.5, "pressure/multiple": 0.5 }
+  },
+  // How fast knowledge grows, weekly (#3 section 4): base x activity x learning x teaching x coachability x room x
+  // relearning, never past the cap (players: max(head coach, his side's coordinator); coaches: their side's
+  // knowledge rating). Room = (20 - P) / (23 - P), x0.4 from 14 to 17, x0.25 above 17. Fade (04 A2): a grace year,
+  // then -1 a season above 12 and -0.5 below (players x1.5) x (1 - similarity to what he runs now), floor half the
+  // peak, halved after 8+ years in it; applied weekly.
+  "knowledge": {
+    "base": { "player": 0.12, "coach": 0.16 },
+    "activity": { "season": 1.0, "practiceSquad": 0.6, "injured": 0.4, "phase1": 0.0, "phase2": 1.0, "phase3": 3.0, "camp": 3.0, "summer": 0.0, "coach": 0.5 },
+    "learning": [0.8, 1.2], "teaching": [0.7, 1.3], "coachability": [0.9, 1.1], "schemeGuru": 1.2, "relearning": 2.0,
+    "room": { "mid": 0.4, "midFrom": 14, "top": 0.25, "topFrom": 17 },
+    "fade": { "graceSeasons": 1, "above12": 1.0, "below12": 0.5, "playerMult": 1.5, "longYears": 8 },
+    // Prospects: a college scheme at 4-9 (the nearest pro family), 1-3 elsewhere. Veterans and coaches at league start
+    // get a short career history run through these rules.
+    "college": [4, 9], "elsewhere": [1, 3],
+    // Practice grade's scheme understanding (#3 section 5) by effective proficiency word.
+    "practiceGrade": { "Unfamiliar": -15, "Learning": -10, "Competent": -5, "Proficient": 0, "Expert": 5 },
+    "words": [["Unfamiliar", 4], ["Learning", 8], ["Competent", 12], ["Proficient", 16], ["Expert", 20]],
+    // The play-caller's scheme knowledge scales his play-calling and game-plan rating: x (0.7 + 0.3 x P / 17): 17 x1.0, 20 x1.05.
+    "callerBase": 0.7, "callerAt": 17,
+    // Team proficiency (display and AI): 0.8 x snap-weighted players + 0.2 x the staff's teaching.
+    "teamPlayers": 0.8
+  },
   "fit": { "weight": 0.6, "unusedGroupPenalty": 6, "fullShare": 0.25 },
   // The weekly game plan (Topic 4 #3, P7). The coordinators suggest it (AI teams take the suggestion):
   //   balance: the scheme's pass rate, tilted toward the opponent's weaker unit (pass defence vs run

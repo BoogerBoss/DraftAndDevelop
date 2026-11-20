@@ -16,25 +16,11 @@ LeagueReport build_league_report(const DataDir& dir, const ReportOptions& opt)
     r.staffDefs = load_staff_defs(dir);
     r.state = generate_league(dir, {opt.config, opt.seed}, r.playerDefs, r.gen);
     add_staff(r.state, r.staffDefs, r.playerDefs, r.gen, r.fog);
-    r.classChecks = check_class(r.gen, [&] {
+    r.classChecks = check_class(r.playerDefs, r.gen, [&] {
         std::vector<Player> cls;
         for (const Player* p : r.state.draft_class()) cls.push_back(*p);
         return cls;
     }(), r.state.league.team_count());
-    {
-        // the potential checks live in draft_class(); recompute them here for the report
-        const int pot = r.playerDefs.hidden_index("potential");
-        int high = 0, maxPot = 0;
-        for (const Player* p : r.state.draft_class()) {
-            high += p->hidden[static_cast<std::size_t>(pot)] >= r.gen.highPotentialAt;
-            maxPot = std::max(maxPot, p->hidden[static_cast<std::size_t>(pot)]);
-        }
-        const double scale = r.state.league.team_count() / 32.0;
-        const int lo = std::max(1, roundi(r.gen.highPotentialMin * scale)), hi = std::max(2, roundi(r.gen.highPotentialMax * scale));
-        r.classChecks.push_back({"Prospects with potential " + std::to_string(r.gen.highPotentialAt) + "+", static_cast<double>(high), static_cast<double>(lo), static_cast<double>(hi), high >= lo && high <= hi});
-        r.classChecks.push_back({"Highest rookie potential", static_cast<double>(maxPot), 0.0, static_cast<double>(r.gen.classMaxPotential), maxPot <= r.gen.classMaxPotential});
-    }
-
     // the first season, with team strength from the rosters
     const League& L = r.state.league;
     r.season = play_full_season(L, load_tiebreakers(dir), load_placeholder_model(dir), r.state.season, {}, team_strength(r.state, r.gen), opt.seed);
@@ -124,12 +110,18 @@ OJson player_json(const LeagueReport& r, const Player& p)
     OJson prefs = OJson::object(); // key -> importance (1-20) x direction (sign); see preferenceDefs
     for (const auto& pr : p.preferences) prefs[pr.key] = pr.importance * pr.direction;
     j["preferences"] = prefs;
-    OJson ages = OJson::object();
-    for (int a = 0; a < 3; ++a) ages[to_string(static_cast<Area>(a))] = {{"peak", p.ages[static_cast<std::size_t>(a)].peak}, {"end", p.ages[static_cast<std::size_t>(a)].end}};
+    OJson ages = OJson::object(); // per growth column (progression.md section 6): peak start and peak end
+    for (int c = 0; c < kColumns; ++c) ages[column_name(c)] = {{"peak", p.colAges[static_cast<std::size_t>(c)].peak}, {"end", p.colAges[static_cast<std::size_t>(c)].end}};
     j["ages"] = ages;
     j["cliffAge"] = p.cliffAge; // MG22A: steep decline from this age (hidden)
-    j["developmentArchetype"] = p.devArchetype;
-    j["prospectType"] = {{"profile", p.prospectProfile}, {"type", p.prospectType}};
+    // the development rolls (#2, hidden truth): talent, room, dials, rating potentials, background facts
+    OJson pots = OJson::object();
+    for (std::size_t i = 0; i < d.ratings.size() && i < p.pot.size(); ++i) pots[d.ratings[i].key] = roundi(p.pot[i]);
+    j["development"] = {{"talent", round1(p.talent)}, {"room", round1(p.room)}, {"overallPotential", p.overallPotential},
+                        {"dials", {{"timing", round1(p.dials.timing)}, {"peakStart", round1(p.dials.peakStart)}, {"peakLength", round1(p.dials.peakLength)}, {"decline", std::round(p.dials.decline * 100) / 100}}},
+                        {"potentials", pots}, {"hindsight", hindsight_words(d, p)}};
+    j["background"] = {{"draftAge", p.bg.draftAge}, {"school", p.bg.school}, {"convert", p.bg.convert}, {"convertFrom", p.bg.convertFrom}, {"twoSport", p.bg.twoSport},
+                       {"newToGame", p.bg.newToGame}, {"junior", p.bg.junior}, {"readability", round1(p.readability * 10) / 10}, {"readReason", p.readReason}};
     // additions to the contract (keys may be added)
     j["international"] = p.international;
     j["smallSchool"] = p.smallSchool;
@@ -289,7 +281,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         OJson j;
         j["meta"] = meta(r, "players", "The TRUE player model: what the sim reads. No team sees this; compare with knowledge/<team>.json.");
         OJson rd = OJson::array();
-        for (const auto& x : d.ratings) rd.push_back({{"key", x.key}, {"label", x.label}, {"group", x.group}, {"groupLabel", x.groupLabel}, {"scale", {0, 99}}, {"area", to_string(x.area)}});
+        for (const auto& x : d.ratings) rd.push_back({{"key", x.key}, {"label", x.label}, {"group", x.group}, {"groupLabel", x.groupLabel}, {"scale", {0, 99}}, {"column", column_name(x.column)}, {"area", to_string(x.area)}});
         for (const auto& x : d.derived) {
             OJson from = OJson::array();
             for (int i : x.from) from.push_back(d.ratings[static_cast<std::size_t>(i)].key);
@@ -299,7 +291,7 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
         }
         j["ratingDefs"] = rd;
         OJson hd = OJson::array();
-        for (const auto& x : d.hidden) hd.push_back({{"key", x.key}, {"label", x.label}, {"scale", {1, 99}}});
+        for (const auto& x : d.hidden) hd.push_back({{"key", x.key}, {"label", x.label}, {"scale", {1, 20}}}); // #27: hidden traits 1-20
         j["hiddenDefs"] = hd;
         OJson td = OJson::array();
         for (const auto& x : d.tendencies) td.push_back({{"key", x.key}, {"label", x.label}, {"low", x.low}, {"high", x.high}});

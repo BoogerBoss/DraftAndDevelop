@@ -1,4 +1,5 @@
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/depth.h"
 #include "footballmgmt/health.h"
 
 #include <algorithm>
@@ -92,6 +93,20 @@ double stdev(const std::vector<double>& v)
 
 } // namespace
 
+double SchemeData::similar(const std::string& a, const std::string& b) const
+{
+    if (a == b) return 1.0;
+    auto it = similarity.find(a + "/" + b);
+    return it == similarity.end() ? 0.0 : it->second;
+}
+
+const DefFamily* SchemeData::family(const std::string& id) const
+{
+    for (const auto& f : families)
+        if (f.id == id) return &f;
+    return nullptr;
+}
+
 const Scheme* SchemeData::find(const std::string& id) const
 {
     for (const auto* list : {&offence, &defence, &coverage})
@@ -112,6 +127,22 @@ SchemeData load_scheme_data(const DataDir& dir)
     d.unusedGroupPenalty = j.at("fit").value("unusedGroupPenalty", 6.0);
     d.fullShare = j.at("fit").value("fullShare", 0.25);
     d.gamePlan = j.at("gamePlan");
+    for (const auto& x : j.value("defensiveFamilies", Json::array()))
+        d.families.push_back({x.at("id").get<std::string>(), x.at("label").get<std::string>(), x.at("front").get<std::string>(), x.at("coverage").get<std::string>(), x.value("weight", 1.0)});
+    for (const char* side : {"offence", "defence"})
+        if (j.contains("similarity"))
+            for (auto it = j.at("similarity").at(side).begin(); it != j.at("similarity").at(side).end(); ++it) {
+                const auto slash = it.key().find('/');
+                const std::string a = it.key().substr(0, slash), b = it.key().substr(slash + 1);
+                d.similarity[a + "/" + b] = d.similarity[b + "/" + a] = it.value().get<double>();
+            }
+    d.knowledge = j.value("knowledge", Json::object());
+    for (const auto& f : d.families) {
+        const Scheme* fr = d.find(f.front);
+        const Scheme* cv = d.find(f.coverage);
+        if (!fr || fr->side != "defence") p.add("family " + f.id + ": unknown front " + f.front);
+        if (!cv || cv->side != "coverage") p.add("family " + f.id + ": unknown coverage " + f.coverage);
+    }
     for (const auto* list : {&d.offence, &d.defence})
         for (const auto& s : *list) {
             double sum = 0;
@@ -136,6 +167,12 @@ std::string set_team_schemes(World& w, const std::string& team, const std::strin
     tf.offScheme = offence;
     tf.defScheme = defence;
     tf.coverage = coverage;
+    // #3: the defensive family whose bases these are (a mix of parts is "multiple"); kept when it still matches
+    if (const DefFamily* cur = w.schemes.family(tf.defFamily); !cur || cur->front != defence || cur->coverage != coverage) {
+        tf.defFamily = "multiple";
+        for (const auto& f : w.schemes.families)
+            if (f.front == defence && f.coverage == coverage) { tf.defFamily = f.id; break; }
+    }
     tf.packages.clear();
     tf.roleSnaps.clear();
     for (const auto& base : w.depthData.packages) {
@@ -163,6 +200,14 @@ void assign_schemes(World& w)
         Rng ro(w.seed ^ Rng::hash("scheme/off/" + t.id + "/" + (oc ? oc->id : "")), 7);
         Rng rd(w.seed ^ Rng::hash("scheme/def/" + t.id + "/" + (dc ? dc->id : "")), 11);
         const Scheme* o = pick(w.schemes.offence, ro);
+        if (!w.schemes.families.empty()) { // #3: the defensive coordinator brings a family (front base + coverage base)
+            std::vector<double> fw;
+            for (const auto& f : w.schemes.families) fw.push_back(f.weight);
+            const DefFamily& f = w.schemes.families[static_cast<std::size_t>(rd.weighted(fw))];
+            w.teams.at(t.id).defFamily = f.id;
+            set_team_schemes(w, t.id, o ? o->id : "", f.front, f.coverage);
+            continue;
+        }
         const Scheme* d = pick(w.schemes.defence, rd);
         const Scheme* c = pick(w.schemes.coverage, rd);
         set_team_schemes(w, t.id, o ? o->id : "", d ? d->id : "", c ? c->id : "");
@@ -270,13 +315,20 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
         g.rotation[grp] = n && wear / n > w.healthData.at("rotation").value("aiFreshAboveWear", 0.45) ? "keep_fresh" : G.value("rotationDefault", std::string("normal"));
     }
     g.readOfUs = tendency_read(w, opponent, team);
+    // #3: the play-callers' scheme knowledge scales the plan; the players' knowledge is a learning period on the field
+    // (placeholder results: the team's mean mental offset x the mental share of an overall)
+    if (!w.schemes.families.empty()) {
+        g.callerFactor = (caller_factor(w, team, true) + caller_factor(w, team, false)) / 2.0;
+        const double mentalShare = G.value("mentalShare", 0.15);
+        g.knowledgeEdge = mentalShare * (scheme_mental_offset(team_scheme_proficiency(w, team, true)) + scheme_mental_offset(team_scheme_proficiency(w, team, false))) / 2.0;
+    }
     return g;
 }
 
 double game_plan_edge(const GamePlan& mine, const GamePlan& /*theirs*/, const World& w)
 {
     const Json& G = w.schemes.gamePlan;
-    return G.value("matchupEdge", 12.0) * std::abs(mine.tilt) - G.value("readPenalty", 1.2) * mine.readOfUs;
+    return G.value("matchupEdge", 12.0) * std::abs(mine.tilt) * mine.callerFactor - G.value("readPenalty", 1.2) * mine.readOfUs + mine.knowledgeEdge;
 }
 
 void make_game_plans(World& w, int week)
@@ -332,5 +384,300 @@ const Play* recommend_play(const World& w, const std::string& team, const std::s
     }
     return fits[static_cast<std::size_t>(rng.weighted(wts))];
 }
+
+// ------------------------------------------------------------------ #3 scheme knowledge
+
+namespace {
+
+const Json& K(const World& w) { return w.schemes.knowledge; }
+
+bool offence_side(const std::string& group) { return group == "QB" || group == "RB" || group == "FB" || group == "WR" || group == "TE" || group == "OL"; }
+
+std::vector<std::string> side_schemes(const World& w, bool off)
+{
+    std::vector<std::string> out;
+    if (off) for (const auto& s : w.schemes.offence) out.push_back(s.id);
+    else for (const auto& f : w.schemes.families) out.push_back(f.id);
+    return out;
+}
+
+double room_factor(const World& w, double P)
+{
+    const Json& R = K(w).at("room");
+    double r = std::max(0.0, 20.0 - P) / std::max(0.5, 23.0 - P);
+    if (P >= R.value("topFrom", 17.0)) r *= R.value("top", 0.25);
+    else if (P >= R.value("midFrom", 14.0)) r *= R.value("mid", 0.4);
+    return r;
+}
+
+double lerp3(const Json& range, double t) { return range[0].get<double>() + (range[1].get<double>() - range[0].get<double>()) * std::clamp(t, 0.0, 1.0); }
+
+// One season's worth of growth in a scheme with a given yearly activity (activity-weeks), for the start-of-league history.
+double grow_seasons_impl(const World& w, double P, double seasons, double base, double actWeeks, double mult, double cap)
+{
+    for (int k = 0; k < static_cast<int>(std::ceil(seasons * 4)); ++k) {
+        const double part = std::min(0.25, seasons - k * 0.25);
+        if (part <= 0) break;
+        P = std::min(cap, P + base * actWeeks * part * mult * room_factor(w, P));
+    }
+    return P;
+}
+
+bool side_coach(const Staff& s, bool off)
+{
+    if (s.role == "Head coach") return true;
+    if (s.role == "Offensive coordinator") return off;
+    if (s.role == "Defensive coordinator") return !off;
+    return false;
+}
+
+const Staff* staff_on(const World& w, const std::string& team, const std::string& role, int index = 0)
+{
+    int k = 0;
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == role && k++ == index) return &s;
+    return nullptr;
+}
+
+double grow_seasons(const World& w, double P, double seasons, double base, double actWeeks, double mult, double cap) { return grow_seasons_impl(w, P, seasons, base, actWeeks, mult, cap); }
+
+} // namespace
+
+double scheme_growth_seasons(const World& w, bool coach, double P, double seasons, double mult, double cap)
+{
+    const Json& A = K(w).at("activity");
+    const double weeks = coach ? 52 * A.value("coach", 0.5) : 18 * A.value("season", 1.0) + 3 * A.value("phase2", 1.0) + 4 * A.value("phase3", 3.0) + 5 * A.value("camp", 3.0);
+    return grow_seasons(w, P, seasons, K(w).at("base").value(coach ? "coach" : "player", 0.12), weeks, mult, cap);
+}
+
+std::string team_scheme(const World& w, const std::string& team, bool offence)
+{
+    auto it = w.teams.find(team);
+    if (it == w.teams.end()) return "";
+    return offence ? it->second.offScheme : it->second.defFamily;
+}
+
+double effective_scheme(const World& w, const std::map<std::string, SchemeProf>& known, const std::string& scheme)
+{
+    if (scheme.empty()) return 10.0;
+    double best = 1.0;
+    for (const auto& [id, sp] : known) best = std::max(best, id == scheme ? sp.value : w.schemes.similar(scheme, id) * sp.value);
+    return best;
+}
+
+std::string scheme_word(const World& w, double P)
+{
+    for (const auto& x : K(w).at("words"))
+        if (P <= x[1].get<double>() + 0.4999) return x[0].get<std::string>();
+    return "Expert";
+}
+
+double scheme_grade_term(const World& w, const std::string& team, const Player& p)
+{
+    if (p.group == "ST" || team.empty() || !K(w).contains("practiceGrade")) return 0.0;
+    const double P = effective_scheme(w, p.schemes, team_scheme(w, team, offence_side(p.group)));
+    return K(w).at("practiceGrade").value(scheme_word(w, P), 0.0);
+}
+
+double scheme_mental_offset(double P)
+{
+    if (P < 14) return std::max(-12.0, P - 14.0);
+    if (P <= 16) return 0.0;
+    return (P - 16.0) / 2.0;
+}
+
+double team_scheme_proficiency(const World& w, const std::string& team, bool offence)
+{
+    const std::string scheme = team_scheme(w, team, offence);
+    double sum = 0, wt = 0;
+    for (const auto& [id, sh] : snap_shares(w, team)) {
+        const Player* p = w.player(id);
+        if (!p || p->group == "ST" || offence_side(p->group) != offence) continue;
+        sum += sh * effective_scheme(w, p->schemes, scheme);
+        wt += sh;
+    }
+    const double players = wt > 0 ? sum / wt : 10.0;
+    double staff = 0;
+    int n = 0;
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && side_coach(s, offence)) { staff += effective_scheme(w, s.schemes, scheme); ++n; }
+    const double pw = K(w).value("teamPlayers", 0.8);
+    return pw * players + (1.0 - pw) * (n ? staff / n : players);
+}
+
+double caller_factor(const World& w, const std::string& team, bool offence)
+{
+    const Staff* caller = staff_on(w, team, offence ? "Offensive coordinator" : "Defensive coordinator");
+    if (!caller) caller = staff_on(w, team, "Head coach");
+    if (!caller) return 1.0;
+    const double P = effective_scheme(w, caller->schemes, team_scheme(w, team, offence));
+    const double cap = K(w).value("callerAt", 17.0), base = K(w).value("callerBase", 0.7);
+    return base + (1.0 - base) * P / cap; // rises past 17 too: 18 x1.02, 19 x1.04, 20 x1.05 (Rob 2026-11-19)
+}
+
+void init_scheme_knowledge(World& w)
+{
+    if (w.schemes.families.empty()) return;
+    const Json& B = K(w).at("base");
+    const Json& A = K(w).at("activity");
+    const double playerYear = B.value("player", 0.12), coachYear = B.value("coach", 0.16);
+    const double playerWeeks = 18 * A.value("season", 1.0) + 3 * A.value("phase2", 1.0) + 4 * A.value("phase3", 3.0) + 5 * A.value("camp", 3.0);
+    const double coachWeeks = 52 * A.value("coach", 0.5);
+    const auto& col = K(w).at("college");
+    const auto& els = K(w).at("elsewhere");
+    for (auto& p : w.st.players) {
+        if (!p.schemes.empty() || p.group == "ST") continue;
+        const bool off = offence_side(p.group);
+        const auto list = side_schemes(w, off);
+        if (list.empty()) continue;
+        Rng r(w.seed ^ Rng::hash("scheme-start/" + p.id), 41);
+        for (const auto& s : list) p.schemes[s] = {static_cast<double>(r.range(els[0].get<int>(), els[1].get<int>())), 0, 0, 0};
+        // college: the nearest pro family at 4-9
+        const std::string college = list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
+        auto& c = p.schemes[college];
+        c.value = r.range(col[0].get<int>(), col[1].get<int>());
+        if (p.status != Status::DraftProspect) {
+            // a short pro history: his years with this team in its scheme, the rest in another
+            const double learn = 0.8 + 0.4 * (p.trait_h(w.pd, "learning") - 1.0) / 19.0;
+            const std::string now = p.teamId.empty() ? college : team_scheme(w, p.teamId, off);
+            const std::string before = list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
+            const int withTeam = std::min(p.yearsWithTeam, p.yearsPro), elsewhere = std::max(0, p.yearsPro - withTeam);
+            if (elsewhere > 0 && !before.empty()) {
+                auto& b = p.schemes[before];
+                b.value = grow_seasons(w, b.value, elsewhere, playerYear, playerWeeks, learn, 20.0);
+                b.years = elsewhere;
+                b.lastSeason = w.year.season - 1 - withTeam;
+            }
+            if (!now.empty()) {
+                auto& n = p.schemes[now];
+                n.value = grow_seasons(w, std::max(n.value, effective_scheme(w, p.schemes, now)), std::max(0.5, static_cast<double>(withTeam)), playerYear, playerWeeks, learn, 20.0);
+                n.years = withTeam;
+                n.lastSeason = w.year.season - 1;
+            }
+        }
+        for (auto& [id, sp] : p.schemes) sp.peak = sp.value;
+    }
+    for (auto& s : w.st.staff) {
+        if (!s.schemes.empty()) continue;
+        const bool hc = s.role == "Head coach";
+        const bool oc = s.role == "Offensive coordinator", dc = s.role == "Defensive coordinator";
+        const bool pc = s.role == "Position coach";
+        if (!hc && !oc && !dc && !pc) continue;
+        Rng r(w.seed ^ Rng::hash("scheme-start/" + s.id), 43);
+        const double learn = 0.8 + 0.4 * (s.mind_of("learning") - 1.0) / 19.0;
+        const double years = std::clamp(s.age - 30.0, 2.0, 25.0);
+        for (const bool off : {true, false}) {
+            const auto list = side_schemes(w, off);
+            const double know = s.ratings[static_cast<std::size_t>(w.sd.rating(off ? "offence" : "defence"))];
+            for (const auto& id : list) s.schemes[id] = {static_cast<double>(r.range(els[0].get<int>(), els[1].get<int>())), 0, 0, 0};
+            const bool mine = hc || (oc && off) || (dc && !off) || pc;
+            if (!mine) continue;
+            // his main family (the one his team runs if he calls it) and one he ran before
+            const std::string main = !s.teamId.empty() && (hc || (oc && off) || (dc && !off)) ? team_scheme(w, s.teamId, off) : list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
+            const std::string other = list[static_cast<std::size_t>(r.below(static_cast<int>(list.size())))];
+            if (!other.empty() && other != main) s.schemes[other].value = grow_seasons(w, s.schemes[other].value, years * 0.35, coachYear, coachWeeks, learn, know);
+            if (!main.empty()) {
+                auto& m = s.schemes[main];
+                m.value = grow_seasons(w, std::max(m.value, effective_scheme(w, s.schemes, main)), years * 0.65, coachYear, coachWeeks, learn, know);
+                m.years = static_cast<int>(years * 0.65);
+                m.lastSeason = w.year.season - 1;
+            }
+        }
+        for (auto& [id, sp] : s.schemes) sp.peak = sp.value;
+    }
+}
+
+void scheme_knowledge_week(World& w)
+{
+    if (w.schemes.families.empty()) return;
+    init_scheme_knowledge(w); // newcomers (a new class, a new hire) get their starting knowledge
+    const Json& A = K(w).at("activity");
+    const Json& B = K(w).at("base");
+    const Json& F = K(w).at("fade");
+    const int season = w.year.season;
+    // the week's activity for players (#3 section 4): the season, the offseason programme's phases, camp
+    const Json& O = w.practiceData.at("offseason");
+    const int progStart = w.year.start + O.value("startDays", 35);
+    std::vector<int> phase;
+    for (const auto& x : O.at("phaseWeeks")) phase.push_back(x.get<int>());
+    double act = A.value("summer", 0.0);
+    const int camp = w.year.day_of("camp"), firstGame = w.year.weekGames.empty() ? camp + 40 : w.year.weekGames.front();
+    if (w.today >= firstGame && w.today < w.year.day_of("season_end")) act = A.value("season", 1.0);
+    else if (w.today >= camp && w.today < firstGame) act = A.value("camp", 3.0);
+    else {
+        int d = progStart;
+        const char* keys[3] = {"phase1", "phase2", "phase3"};
+        for (std::size_t k = 0; k < phase.size() && k < 3; ++k) {
+            if (w.today >= d && w.today < d + 7 * phase[k]) act = A.value(keys[k], 0.0);
+            d += 7 * phase[k];
+        }
+    }
+    const double guru = K(w).value("schemeGuru", 1.2);
+    auto fade_week = [&](std::map<std::string, SchemeProf>& known, const std::string& running, double mult) {
+        for (auto& [id, sp] : known) {
+            if (id == running || season - sp.lastSeason <= F.value("graceSeasons", 1)) continue;
+            double perSeason = (sp.value > 12 ? F.value("above12", 1.0) : F.value("below12", 0.5)) * mult * (1.0 - w.schemes.similar(id, running));
+            if (sp.years >= F.value("longYears", 8)) perSeason *= 0.5;
+            sp.value = std::max(sp.peak / 2.0, sp.value - perSeason / 52.0);
+        }
+    };
+    // players
+    for (auto& p : w.st.players) {
+        if (p.group == "ST" || p.schemes.empty() || p.status == Status::DraftProspect) continue;
+        const bool off = offence_side(p.group);
+        const std::string scheme = p.teamId.empty() ? "" : team_scheme(w, p.teamId, off);
+        if (!scheme.empty() && act > 0) {
+            double a = act;
+            if (p.status == Status::PracticeSquad) a *= A.value("practiceSquad", 0.6) / A.value("season", 1.0);
+            if (w.injured(p)) a *= A.value("injured", 0.4);
+            // the cap: the higher of his head coach's and his side's coordinator's knowledge
+            const Staff* hc = staff_on(w, p.teamId, "Head coach");
+            const Staff* co = staff_on(w, p.teamId, off ? "Offensive coordinator" : "Defensive coordinator");
+            const double cap = std::max(hc ? effective_scheme(w, hc->schemes, scheme) : 10.0, co ? effective_scheme(w, co->schemes, scheme) : 10.0);
+            auto& sp = p.schemes[scheme];
+            const double now = std::max(sp.value, effective_scheme(w, p.schemes, scheme));
+            if (now < cap) {
+                const Staff* pc = staff_on(w, p.teamId, "Position coach", off ? 0 : 1);
+                const double mental = pc ? pc->ratings[static_cast<std::size_t>(w.sd.rating("co_mental"))] : 10.0;
+                const double teach = lerp3(K(w).at("teaching"), 0.5 * mental / 20.0 + 0.5 * cap / 20.0);
+                const double learn = lerp3(K(w).at("learning"), (p.trait_h(w.pd, "learning") - 1.0) / 19.0);
+                const double coach = lerp3(K(w).at("coachability"), (p.personality[static_cast<std::size_t>(w.pd.trait("coachability"))] - 1.0) / 19.0);
+                const bool hasGuru = (hc && std::count(hc->traits.begin(), hc->traits.end(), "scheme_guru")) || (co && std::count(co->traits.begin(), co->traits.end(), "scheme_guru"));
+                const double relearn = now < sp.peak ? K(w).value("relearning", 2.0) : 1.0;
+                const double gain = B.value("player", 0.12) * a * learn * teach * coach * room_factor(w, now) * relearn * (hasGuru ? guru : 1.0);
+                sp.value = std::min({cap, 20.0, now + gain});
+                sp.peak = std::max(sp.peak, sp.value);
+            }
+            if (sp.lastSeason != season && w.today >= camp) { sp.lastSeason = season; ++sp.years; }
+        }
+        fade_week(p.schemes, scheme, F.value("playerMult", 1.5));
+    }
+    // coaches: 0.5 every week on a staff whose side runs the scheme (the head coach both sides)
+    for (auto& s : w.st.staff) {
+        if (s.schemes.empty() || s.teamId.empty()) continue;
+        for (const bool off : {true, false}) {
+            const bool onSide = side_coach(s, off) || (s.role == "Position coach" && ((off && staff_on(w, s.teamId, "Position coach", 0) == &s) || (!off && staff_on(w, s.teamId, "Position coach", 1) == &s)));
+            if (!onSide) continue;
+            const std::string scheme = team_scheme(w, s.teamId, off);
+            if (scheme.empty()) continue;
+            auto& sp = s.schemes[scheme];
+            const double now = std::max(sp.value, effective_scheme(w, s.schemes, scheme));
+            const double cap = s.ratings[static_cast<std::size_t>(w.sd.rating(off ? "offence" : "defence"))];
+            if (now < cap) {
+                const Staff* caller = staff_on(w, s.teamId, off ? "Offensive coordinator" : "Defensive coordinator");
+                const double callerP = caller && caller != &s ? effective_scheme(w, caller->schemes, scheme) : now;
+                const double teach = std::clamp(0.85 + 0.045 * (callerP - now), 0.7, 1.3); // learning under a better play-caller
+                const double learn = lerp3(K(w).at("learning"), (s.mind_of("learning") - 1.0) / 19.0);
+                const bool hasGuru = std::count(s.traits.begin(), s.traits.end(), "scheme_guru") > 0;
+                const double relearn = now < sp.peak ? K(w).value("relearning", 2.0) : 1.0;
+                sp.value = std::min({cap, 20.0, now + B.value("coach", 0.16) * A.value("coach", 0.5) * learn * teach * room_factor(w, now) * relearn * (hasGuru ? guru : 1.0)});
+                sp.peak = std::max(sp.peak, sp.value);
+            }
+            if (sp.lastSeason != season && w.today >= camp) { sp.lastSeason = season; ++sp.years; }
+            fade_week(s.schemes, scheme, 1.0);
+        }
+    }
+}
+
 
 } // namespace fmgmt

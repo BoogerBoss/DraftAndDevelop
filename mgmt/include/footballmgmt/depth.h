@@ -22,6 +22,8 @@ std::string clear_depth_override(World& w, const std::string& team, const std::s
 
 // Expected share of offensive / defensive snaps per player (0-1) from the chart (packages x rotation);
 // special-teams roles count separately.
+// #26 section 5: snaps per role, estimated from the depth chart (each package slot names a role) x package share.
+std::map<std::string, std::map<std::string, double>> role_snap_shares(const World& w, const std::string& team);
 std::map<std::string, double> snap_shares(const World& w, const std::string& team);
 // Team strength for placeholder results from the chart: package-weighted starter grades (truth) - 75.
 double chart_strength(const World& w, const std::string& team);

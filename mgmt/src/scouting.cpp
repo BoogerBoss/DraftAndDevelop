@@ -21,7 +21,9 @@ double prospect_base_pct(const FogSettings& fs, const PlayerDefs& pd, const Gene
                 if (c.name == p.college) { pct += gen.prestigeStartPct.count(prestige) ? gen.prestigeStartPct.at(prestige) : 0; goto found; }
     found:;
     }
-    if (!p.prospectType.empty()) pct += pd.prospect_type(p.prospectType).fogStartPct;
+    (void)pd;
+    if (p.international) pct -= 10; // #2 section 6: born abroad, harder to know (fog start -10)
+    if (p.bg.newToGame) pct -= 5;
     return clampd(pct, 0, 100);
 }
 

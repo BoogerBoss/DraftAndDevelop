@@ -12,10 +12,9 @@
   // Severity 1-99 = games x severityPerGame (display). The team sees a recovery RANGE: true games +/- width,
   // width = maxWidth x (1 - the team doctor's diagnosis / 20) + 1; it narrows each week (faster with a good
   // doctor). Treatment each week can take a game off: treatBase + treatPerPoint x (treatment - 10) +
-  // healingPerPoint x (healing - 50). Rating loss: until the progression rebuild (owed losses, potential
-  // rolls), today's permanent loss applies from `ratingLossFromTier` on the type's primary ratings (full) and
-  // secondary (half); ratings his role doesn't use x roleUnused. Primary / secondary use rating ids; "potential"
-  // is the potential-loss factor for the rebuild (stored now, unused). Concussions count in a 3-season window.
+  // healingPerPoint x (healing - 10.5) (hidden traits 1-20). Rating loss (`ratingLoss`, #33 sections 3-6) from
+  // `ratingLossFromTier` on the type's primary ratings (full) and secondary (half); "potential" is the type's
+  // potential-loss factor. Concussions count in a 3-season window.
   "injuryTypes": {
     "concussion": {"label": "Concussion", "part": "head", "share": 7, "games": [[0, 0.3], [1, 0.45], [2, 0.15], [3, 0.1]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.5},
     "neck_strain": {"label": "Neck strain / stinger", "part": "neck", "share": 2, "games": [[0, 0.6], [1, 0.35], [6, 0.05]], "primary": ["strength", "toughness"], "secondary": ["tackling", "hit_power"], "potential": 0.8, "reinjury": 1.2},
@@ -72,22 +71,34 @@
              { "tier": "Severe", "upTo": 16 }, { "tier": "Major", "upTo": 999 } ],
   // Injury rust (#33 section 1): added at the injury, on top of #32's weekly build while out.
   "injuryRust": { "Moderate": 0.1, "Serious": 0.2, "Severe": 0.3, "Major": 0.3 },
-  "ratingLossFromTier": "Severe", "roleUnused": 0.3,
-  // Cliff age forward a year (#33 section 7): Severe / Major only, a chance x (1.5 - healing / 99), at most
+  "ratingLossFromTier": "Serious",
+  // #33 section 3: current-rating loss on a primary rating (secondary x0.5) x healing (1.3 - 0.6 x healing / 20) x age
+  // (1 + agePerYear per year over ageFrom) x physios (1.1 - 0.2 x Treatment / 20) x the medical centre; the gap to the
+  // pre-injury mark is owed and earned back through development (progression weekly.owedRecovery). Section 6: one
+  // potential roll per Serious+ injury: chance x the type's potential factor x healing (1.5 - healing / 20) x repeat
+  // (same part within 3 seasons) x physios, capped; a hit lowers each primary rating's potential by `amount` (secondary
+  // half; a hard potential below the rating takes the rating down with it). Section 5: concussions in the window.
+  "ratingLoss": {
+    "current": { "Serious": [1, 3], "Severe": [2, 6], "Major": [3, 9] },
+    "ageFrom": 27, "agePerYear": 0.04,
+    "potential": { "chance": { "Serious": 0.05, "Severe": 0.25, "Major": 0.5 }, "amount": { "Serious": [1, 3], "Severe": [2, 5], "Major": [3, 8] }, "repeat": 1.5, "cap": 0.9 },
+    "concussion": { "second": [1, 2], "third": [2, 4], "potentialChance": [0.25, 0.4] }
+  },
+  // Cliff age forward a year (#33 section 7): Severe / Major only, a chance x (1.5 - healing / 20), at most
   // `max` times a career.
   "cliffForward": { "Severe": 0.2, "Major": 0.4, "max": 2 },
-  // Proneness and healing over a career (#33 7b; 1-99 code scale, 5 = one step on the 1-20 scale): proneness
+  // Proneness and healing over a career (#33 7b; hidden traits 1-20): proneness
   // +perSevere after each Severe or Major injury (at most severeMax from injuries), +ageStep at pronenessFromAge
   // and every pronenessEvery years after; healing -ageStep every healingEvery years past healingFromAge.
-  "career": { "perSevere": 5, "severeMax": 15, "pronenessFromAge": 28, "pronenessEvery": 3, "healingFromAge": 30, "healingEvery": 3, "ageStep": 5 },
+  "career": { "perSevere": 1, "severeMax": 3, "pronenessFromAge": 28, "pronenessEvery": 3, "healingFromAge": 30, "healingEvery": 3, "ageStep": 1 },
   // Prospects with injuries (#33 section 9), rolled when a class is generated: a current injury (a Severe or
   // Major type; he joins with its games out at camp), a history (proneness +historyProneness), concussion
   // history (one in his window). They get the lowest certainty: % scouted x `certainty`.
-  "prospects": { "current": 0.02, "history": 0.06, "concussion": 0.01, "historyProneness": [5, 15], "certainty": 0.7 },
+  "prospects": { "current": 0.02, "history": 0.06, "concussion": 0.01, "historyProneness": [1, 3], "certainty": 0.7 },
   "proneness": 0.6, "wearFactor": 0.8, "severityPerGame": 9,
   "range": { "maxWidth": 4, "narrowPerWeek": 0.5 },
   "reinjury": { "weeks": 4, "majorWeeks": 8, "samePart": 1.2, "rushed": 1.5 },
-  "treatment": { "treatBase": 0.12, "treatPerPoint": 0.015, "healingPerPoint": 0.003 },
+  "treatment": { "treatBase": 0.12, "treatPerPoint": 0.015, "healingPerPoint": 0.015 },
   // Playing through an injury (#33 7c): Minor freely; Moderate only once the doctor clears him (games left <=
   // moderateClearedAt); Serious and worse never. His wish: willingness = (toughness on 1-20 + resilience +
   // competitiveness) / 3 + mood (score / 30 x moodNudge, capped) >= wantWill. The call is the team's (the

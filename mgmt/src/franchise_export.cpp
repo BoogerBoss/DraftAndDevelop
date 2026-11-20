@@ -51,6 +51,30 @@ OJson person_row(const World& w, const Player& p)
     return OJson::array({p.name(), p.group, p.position, p.age, p.overall, p.teamId, to_string(p.status)});
 }
 
+// progression.md section 10 and #30: each rostered player's development label, this season's sources by sign only
+// ("Snaps ++", "Age -"; nothing for a source with no clear effect), his rolls as hindsight words after his fourth season.
+OJson development_rows(const World& w, const std::string& team)
+{
+    static const std::vector<std::pair<std::string, std::string>> names{{"natural", "Natural growth"}, {"practice", "Practice"}, {"games", "Snaps"},
+                                                                         {"study", "Extra study"}, {"recovery", "Earning back"}, {"age", "Age"}};
+    OJson rows = OJson::array();
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        const PlayerFile& f = w.files.at(p->id);
+        std::string src;
+        for (const auto& [k, label] : names) {
+            auto it = f.devSources.find(k);
+            if (it == f.devSources.end()) continue;
+            const double v = it->second;
+            const std::string sign = v >= 1.5 ? "++" : v >= 0.3 ? "+" : v <= -1.5 ? "−−" : v <= -0.3 ? "−" : "";
+            if (!sign.empty()) src += (src.empty() ? "" : " · ") + label + " " + sign;
+        }
+        double owed = 0;
+        for (std::size_t i = 0; i < p->mark.size(); ++i)
+            if (p->mark[i] >= 0) owed += p->mark[i] - p->ratings[i];
+        rows.push_back(OJson::array({p->id, development_label(w.pd, w.gen.prog, *p), src, p->yearsPro >= 4 ? hindsight_words(w.pd, *p) : std::string(), round1(owed)}));
+    }
+    return rows;
+}
 std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun& run)
 {
     std::map<std::string, OJson> files;
@@ -265,10 +289,14 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             {
                 OJson grades = OJson::object(); // the group's roles (MG22B: the board picks the best role after shifts)
                 for (const auto& r : w.pd.group(p.group).roles) grades[r] = std::round(role_overall(w.pd, p, r) * 10.0) / 10.0;
-                classes[std::to_string(p.classYear)].push_back(OJson::array({p.id, p.name(), p.group, p.bestRole, p.overall, p.potential(w.pd), grades}));
+                // #2 section 9: what an average scout says at 60 % scouted, his potential band's width, a hard read's reason
+                static const ScoutSkills average{};
+                const PlayerKnowledge k = assess(w.fog, w.pd, p, {"", &average, 60, false, false, w.seed, w.year.season});
+                classes[std::to_string(p.classYear)].push_back(OJson::array({p.id, p.name(), p.group, p.bestRole, p.overall, p.potential(w.pd), grades, k.scoutLines,
+                                                                             k.potentialBand.second - k.potentialBand.first, k.readReason, round1(p.readability * 100)}));
             }
         j["classes"] = classes;
-        j["classColumns"] = OJson::array({"id", "name", "group", "role", "overall", "potential", "roleGrades"});
+        j["classColumns"] = OJson::array({"id", "name", "group", "role", "overall", "potential", "roleGrades", "scoutLines", "potentialBandWidth", "readReason", "difficultyPct"});
         OJson shares = OJson::object(), shifts = OJson::object(), roleShifts = OJson::object();
         for (const auto& [g, s] : w.gen.classGroupShares) shares[g] = s;
         for (const auto& g : w.pd.groupOrder) {
@@ -344,18 +372,33 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         for (const auto& t : w.L.teams) {
             const TeamFile& tf = w.teams.at(t.id);
             OJson fit = OJson::array();
-            for (const Player* p : w.on_team(t.id, Status::Roster)) fit.push_back(OJson::array({p->id, p->overall, round1(scheme_fit(w, t.id, *p))}));
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const double P = p->group == "ST" ? 0.0 : effective_scheme(w, p->schemes, team_scheme(w, t.id, p->group == "QB" || p->group == "RB" || p->group == "FB" || p->group == "WR" || p->group == "TE" || p->group == "OL"));
+                fit.push_back(OJson::array({p->id, p->overall, round1(scheme_fit(w, t.id, *p)), round1(P), p->group == "ST" ? std::string() : scheme_word(w, P)}));
+            }
             OJson plans = OJson::array();
             for (const auto& g : tf.plans)
                 plans.push_back(OJson::array({g.season, g.week, g.opponent, round1(g.passRate * 100), round1(g.playAction * 100), round1(g.blitzRate * 100), round1(g.manRate * 100),
                                               round1(g.tilt * 100), round1(g.target), round1(g.readOfUs * 100), std::round(g.edge * 100) / 100.0, g.featured}));
             OJson snaps = OJson::object();
             for (const auto& [r, v] : tf.roleSnaps) snaps[r] = std::round(v * 100) / 100.0;
-            teams[t.id] = {{"offence", tf.offScheme}, {"defence", tf.defScheme}, {"coverage", tf.coverage}, {"roleSnaps", snaps},
+            // #3: team proficiency per side (display and AI), the staff's numbers in both schemes
+            OJson staffK = OJson::array();
+            for (const auto& s : w.st.staff)
+                if (s.teamId == t.id && !s.schemes.empty())
+                    staffK.push_back(OJson::array({s.id, s.name(), s.role, round1(effective_scheme(w, s.schemes, tf.offScheme)), round1(effective_scheme(w, s.schemes, tf.defFamily))}));
+            const double ko = team_scheme_proficiency(w, t.id, true), kd = team_scheme_proficiency(w, t.id, false);
+            teams[t.id] = {{"offence", tf.offScheme}, {"defence", tf.defScheme}, {"coverage", tf.coverage}, {"family", tf.defFamily}, {"roleSnaps", snaps},
+                           {"knowledge", {{"offence", round1(ko)}, {"offenceWord", scheme_word(w, ko)}, {"defence", round1(kd)}, {"defenceWord", scheme_word(w, kd)}}},
+                           {"staffKnowledge", staffK},
                            {"predictability", std::round(predictability(w, t.id) * 100) / 100.0}, {"fit", fit}, {"plans", plans}};
         }
         j["teams"] = teams;
-        j["fitColumns"] = OJson::array({"id", "overall", "fit"});
+        j["fitColumns"] = OJson::array({"id", "overall", "fit", "scheme", "schemeWord"});
+        j["staffKnowledgeColumns"] = OJson::array({"id", "name", "role", "offence", "defence"});
+        OJson fams = OJson::array();
+        for (const auto& f : w.schemes.families) fams.push_back({{"id", f.id}, {"label", f.label}, {"front", f.front}, {"coverage", f.coverage}});
+        j["families"] = fams;
         j["planColumns"] = OJson::array({"season", "week", "opponent", "passPct", "playActionPct", "blitzPct", "manPct", "tiltPct", "target", "readOfUsPct", "edge", "featured"});
         files["franchise-schemes.json"] = j;
     }
@@ -447,9 +490,12 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             teams[t.id] = {{"reports", {{"duty", duty}, {"week", lastWeek}, {"notes", notes}, {"evaluations", evals}}}, {"joint", joint},
                            {"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsEarly", tf.fullPadsEarly}, {"doubleWeeksUsed", tf.doubleWeeksUsed}, {"campProgramme", tf.campProgramme},
                            {"outOfShapeCamp", tf.outOfShapeCamp}, {"limitsLine", practice_limits_line(w, t.id)},
-                           {"installEdge", round1(install_edge(w, t.id))}, {"rustPenalty", round1(rust_penalty(w, t.id))}, {"weeks", weeks}, {"players", players}};
+                           {"installEdge", round1(install_edge(w, t.id))}, {"rustPenalty", round1(rust_penalty(w, t.id))}, {"weeks", weeks}, {"players", players},
+                           {"development", development_rows(w, t.id)}};
         }
         j["teams"] = teams;
+        // progression.md section 10: label, sources of growth and decline by sign only (#30), hindsight words after year 4
+        j["developmentColumns"] = OJson::array({"id", "label", "sources", "hindsight", "owedPoints"});
         j["playerColumns"] = OJson::array({"id", "fatigue", "fatiguePct", "wear", "wearPct", "rust", "rustPct", "group", "grade", "daysFull", "daysLimited", "daysDnp",
                                            "trainFocus", "retrainRole", "extraDays", "extraStayed", "extraBenefitPct", "offseasonFocus", "adherencePct", "offseasonGain",
                                            "practiceQualityPct", "trainingQualityPct", "outOfShape", "peakWearPct", "shownGrade"});
@@ -713,6 +759,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["retirementColumns"] = OJson::array({"season", "id", "group", "position", "age", "careerSeasons", "peakAge", "peakOverall", "overall"});
         j["invariants"] = {{"daysChecked", w.invariantDays}, {"daysWithViolation", w.invariantViolations}, {"samples", w.invariantSamples}};
         j["market"] = OJson::parse(market_report(w).dump()); // MG24M
+        OJson cr = OJson::object(); // the progression soak: each class at its draft (#2 sections 5, 8)
+        for (const auto& [y, r] : w.classReports) cr[std::to_string(y)] = OJson::parse(r.dump());
+        j["classReports"] = cr;
         files["franchise-soak.json"] = j;
     }
     // ---- franchise-fa.json: free agency day by day (MG21)

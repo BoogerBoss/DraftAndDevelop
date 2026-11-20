@@ -1,4 +1,5 @@
 #include "footballmgmt/draft.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/class_tiers.h"
 
 #include <algorithm>
@@ -293,24 +294,26 @@ void generate_classes(World& w)
         pg.next_id = w.st.nextPlayerId;
         Rng r(w.seed ^ Rng::hash("class/" + std::to_string(y)));
         ClassStrength cs;
-        auto cls = pg.draft_class(w.L.team_count(), y, r, nullptr, &cs);
+        auto cls = pg.draft_class(w.L.team_count(), y, r, nullptr, &cs, &w.positionTrend);
         w.classStrength[y] = cs;
         w.st.nextPlayerId = pg.next_id;
-        Rng jr = r.fork("juniors");
+        Rng br = r.fork("backdate");
         for (auto& p : cls) {
             p.classYear = y;
-            // a class generated a year early is a year younger
-            p.age -= y - first;
+            // #2 section 6: a class is generated at its draft-day truth; one generated a year early is back-dated a
+            // college year (a year younger, the year's growth undone; the real college year is rolled at the rollover)
+            for (int k = 0; k < y - first; ++k) {
+                college_year(w.pd, w.gen.prog, p, br, true);
+                p.age -= 1;
+                p.bg.draftAge = p.age + 1;
+            }
             w.st.players.push_back(std::move(p));
         }
         w.reindex();
         for (auto& p : w.st.players)
-            if (p.status == Status::DraftProspect && p.classYear == y) {
-                PlayerFile& f = w.file(p.id); // every prospect gets his franchise file now
-                f.junior = jr.chance(w.draftData.juniorShare);
-                if (f.junior) p.age = std::max(19, p.age - 1);
-            }
+            if (p.status == Status::DraftProspect && p.classYear == y) w.file(p.id).junior = p.bg.junior; // every prospect gets his file now
         w.log_tx("", "class", "", std::to_string(y) + " draft class generated (" + std::to_string(cls.size()) + " prospects)");
+        init_scheme_knowledge(w); // #3: the new class's college schemes
     }
 }
 
@@ -330,7 +333,13 @@ void junior_declarations(World& w)
         PlayerFile& f = w.file(b.playerId);
         if (!f.junior) continue;
         const double t = std::clamp(static_cast<double>(b.rank - d.declareTopRank) / std::max(1, d.declareBottomRank - d.declareTopRank), 0.0, 1.0);
-        const double chance = d.declareTop + t * (d.declareBottom - d.declareTop);
+        double chance = d.declareTop + t * (d.declareBottom - d.declareTop);
+        // #2 section 6: personality moves it (financial ambition up; loyalty and lots of mental room down), up to +/-0.15
+        {
+            const auto tr = [&](const char* k) { return (p->personality[static_cast<std::size_t>(w.pd.trait(k))] - 10.5) / 9.5; };
+            const double mentalRoom = std::clamp((p->room * w.gen.prog.columnRoom[ColMental] - 12.0) / 12.0, 0.0, 1.0);
+            chance = std::clamp(chance + std::clamp(0.1 * tr("financial_ambition") - 0.075 * tr("loyalty") - 0.05 * mentalRoom, -0.15, 0.15), 0.0, 1.0);
+        }
         f.junior = false;
         if (r.chance(chance)) continue;
         p->classYear = y + 1; // back to school for another year

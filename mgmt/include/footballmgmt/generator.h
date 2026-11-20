@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "footballmgmt/player.h"
+#include "footballmgmt/progression.h"
 #include "footballmgmt/rng.h"
 
 namespace fmgmt {
@@ -29,15 +30,16 @@ struct TendencyLink {
     std::set<std::string> groups;
 };
 
-// Class-strength swings: the levels a position group (or the whole class) can roll.
-struct StrengthLevel {
-    std::string id;
-    double chance = 0, countMult = 1, shift = 0, potShift = 0;
-};
+// A class's measured strength (#2 section 8): labels from where the class and each position group landed against the
+// reference (barren / weak / normal / deep / elite), never set first; plus the rolls behind it (for tests and the soak).
 struct ClassStrength {
     std::string classLevel = "normal";
-    double classShift = 0;
-    std::map<std::string, std::string> groupLevel; // group -> level id (hidden truth)
+    double classShift = 0;                          // the class-level roll (talent points)
+    double classZ = 0;                              // the measured class level (z against the reference)
+    std::map<std::string, std::string> groupLevel;  // group -> measured label (hidden truth)
+    std::map<std::string, double> groupShift, groupZ, groupCount; // the roll, the measure, the volume
+    double classMean = 0;                           // realised talent (with the levels): the whole class
+    std::map<std::string, double> groupMean;        // ... and each group
 };
 
 struct GeneratorData {
@@ -65,40 +67,30 @@ struct GeneratorData {
     double starterAge[3] = {22, 35, 26}, backupAge[3] = {21, 33, 24}, psAge[3] = {21, 26, 23};
     std::vector<std::pair<int, double>> rosterAgeShares; // MG24T: age -> share of a pre-draft roster
     double starterAgeShift = 1.0, depthAgeShift = -1.0;
-    int preAgeFrom = 0;            // 0 = off
-    double preAgeSnapShare = 0.7;
     std::map<std::string, double> groupAgeShift;
-    // ratings
-    double physicalPerTalent = 0.55, physicalSd = 4, relevantSd = 4.5, irrelevantMean = 34, irrelevantSd = 9;
-    double mentalBase = 48, mentalPerTalent = 0.55, mentalSd = 6, hiddenMean = 50, hiddenSd = 16, tendencySd = 17;
+    double agingStarter = 0.85, agingBackup = 0.35, agingDepth = 0.1;
+    double tendencySd = 17;
     std::vector<TendencyLink> tendencyLinks;
-    std::vector<RatingLink> ratingLinks;
-    double veteranGapPerYear = 2.2, veteranGapSd = 2.0;
-    // draft class + guardrails
-    double classSizePerTeam = 8.75, classTop = 74, classBottom = 42, classCurve = 2.0, classNoise = 2.5;
-    int classMaxOverall = 79, classMaxPotential = 97, classMinPotential = 40;
-    bool strengthEnabled = false;
-    double strengthTopShare = 0.25;
-    std::vector<StrengthLevel> strengthLevels, classLevels;
-    double rookieGapBase = 6;
     double baseInternationalChance = 0.016;
-    std::map<std::string, double> classGroupShares;
-    double minProfileShare = 0.10, maxTypeShare = 0.16, top32Min = 64, top32Max = 73;
-    int highPotentialAt = 85, highPotentialMin = 6, highPotentialMax = 40;
+    std::map<std::string, double> classGroupShares;   // progression.json classes.groupShares
     double intlShareMin = 0.02, intlShareMax = 0.07;
+    ProgSettings prog;                                // data/players/progression.json (#2, progression.md)
 };
-
 GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& defs);
 
 struct PlayerSpec {
     std::string group, role;   // role empty = the group's first depth role
-    double targetOverall = 65; // overall in the primary role at full proficiency
+    double targetOverall = 65; // veterans: his overall in the primary role after aging (calibrated to it)
     int age = 22;
     Status status = Status::FreeAgent;
     std::string teamId;
-    std::string prospectType;  // empty = drawn by weight
     bool forceInternational = false;
     int season = 2027;
+    // #2 prospects: the class rolls his talent and level (prospectLevel + class + position-in-class levels)
+    bool rolled = false;       // true = use level / talent as rolled (a prospect); false = calibrate to targetOverall
+    double level = 57, talent = 0;
+    double internationalChance = -1; // -1 = the generator's base chance
+    double share = 0.5;        // veterans: snap share while aged forward
 };
 
 struct GuardrailCheck {
@@ -111,29 +103,34 @@ class PlayerGenerator {
 public:
     PlayerGenerator(const PlayerDefs& defs, const GeneratorData& data) : D_(defs), G_(data) {}
 
+    // One generator for every player (#2 principle 7): body, talent and room, every rating and its potential, the
+    // dials, the person layer. A veteran (spec.rolled false) is rolled at his draft age, aged forward and calibrated.
     Player make(const PlayerSpec& spec, Rng& rng);
     // A full roster (53 by the roster shape) plus the practice squad.
     std::vector<Player> roster(const std::string& teamId, double teamQuality, int season, Rng& rng);
-    // A draft class for a league of `teams` teams, built from a spread of prospect types; retries until
-    // the guardrails pass (checks returned in `checks`).
-    // `strength` (optional) receives the class's hidden strength rolls; with classStrength off every
-    // group is "normal".
-    std::vector<Player> draft_class(int teams, int season, Rng& rng, std::vector<GuardrailCheck>* checks = nullptr, ClassStrength* strength = nullptr);
+    // A draft class (#2 section 1's order): position volume from the slow trends (`trend`, updated; may be null),
+    // class and position-in-class levels, then every prospect from the stacked rolls; the class is measured after
+    // (`strength`) and checked only for broken data (`checks`).
+    std::vector<Player> draft_class(int teams, int season, Rng& rng, std::vector<GuardrailCheck>* checks = nullptr, ClassStrength* strength = nullptr,
+                                    std::map<std::string, double>* trend = nullptr);
 
     int next_id = 1;
     const PlayerDefs& defs() const { return D_; }
     const GeneratorData& data() const { return G_; }
 
 private:
-    std::string pick_type(Rng& rng) const;
-    void identity(Player& p, const PlayerSpec& spec, const ProspectTypeDef& t, Rng& rng);
+    void identity(Player& p, const PlayerSpec& spec, double level, Rng& rng);
     const PlayerDefs& D_;
     const GeneratorData& G_;
 };
 
-std::vector<GuardrailCheck> check_class(const GeneratorData& g, const std::vector<Player>& cls, int teams);
+// Broken-data guardrails (#2 section 10): no group empty, body limits, overall potential <= the cap, ratings 0-99,
+// international share.
+std::vector<GuardrailCheck> check_class(const PlayerDefs& d, const GeneratorData& g, const std::vector<Player>& cls, int teams);
+// A college year (#2 section 6): each column grows by a rolled share of its room (following his growth timing);
+// ~5 % lose 1-3 in a column. `backward` undoes one (a class generated at draft-day truth is back-dated).
+void college_year(const PlayerDefs& d, const ProgSettings& s, Player& p, Rng& rng, bool backward = false);
 
 // Allocates `n` items over weighted buckets with whole numbers (largest remainder), in key order.
 std::map<std::string, int> allocate(const std::map<std::string, double>& weights, int n);
-
 } // namespace fmgmt

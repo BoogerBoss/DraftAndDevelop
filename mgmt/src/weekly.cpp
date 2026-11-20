@@ -1,0 +1,258 @@
+#include "footballmgmt/weekly.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "footballmgmt/depth.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/mood.h"
+#include "footballmgmt/practice.h"
+#include "footballmgmt/schemes.h"
+
+namespace fmgmt {
+
+namespace {
+
+const Staff* staff_on(const World& w, const std::string& team, const std::string& role)
+{
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == role) return &s;
+    return nullptr;
+}
+
+double srat(const World& w, const Staff* s, const char* key) { return s ? s->ratings[static_cast<std::size_t>(w.sd.rating(key))] : 10.0; }
+
+int facility_level(const World& w, const std::string& team, const char* type)
+{
+    const auto t = w.teams.find(team);
+    if (t == w.teams.end()) return 3;
+    auto it = t->second.facilities.find(type);
+    return it == t->second.facilities.end() ? 3 : std::clamp(it->second.level, 1, 5);
+}
+
+double lerp(double a, double b, double t) { return a + (b - a) * std::clamp(t, 0.0, 1.0); }
+
+// Season wear's multiplier on the physical columns (#32: x1.0 to Some wear, x0.8 heavily worn, x0.6 beaten up).
+double wear_mult(const World& w, double x)
+{
+    const Json& pts = w.healthData.at("wear").at("physicalGrowth");
+    if (x <= pts[0][0].get<double>()) return pts[0][1].get<double>();
+    for (std::size_t k = 1; k < pts.size(); ++k) {
+        const double x0 = pts[k - 1][0].get<double>(), x1 = pts[k][0].get<double>();
+        if (x <= x1 || k + 1 == pts.size()) return lerp(pts[k - 1][1].get<double>(), pts[k][1].get<double>(), (x - x0) / std::max(1e-9, x1 - x0));
+    }
+    return 1.0;
+}
+
+bool in_season(const World& w) { return w.today >= w.year.day_of("camp") && w.today < w.year.day_of("season_end"); }
+
+bool in_programme(const World& w)
+{
+    const Json& O = w.practiceData.at("offseason");
+    int weeks = 0;
+    for (const auto& x : O.at("phaseWeeks")) weeks += x.get<int>();
+    const int from = w.year.start + O.value("startDays", 35);
+    return w.today >= from && w.today < from + 7 * weeks;
+}
+
+} // namespace
+
+bool development_day(const World& w) { return w.today > w.year.start && (w.today - w.year.start) % 7 == 6; }
+
+std::array<double, kColumns> development_multipliers(const World& w, const Player& p)
+{
+    std::array<double, kColumns> m{1, 1, 1, 1};
+    const ProgSettings& s = w.gen.prog;
+    if (p.teamId.empty()) return m;
+    const Staff* sc = staff_on(w, p.teamId, "Strength and conditioning coach");
+    const double snc = lerp(s.sAndCLo, s.sAndCHi, ((srat(w, sc, "co_physical") + srat(w, sc, "conditioning")) / 2.0 - 1.0) / 19.0);
+    const double weight = lerp(0.9, 1.15, (facility_level(w, p.teamId, "strength") - 1) / 4.0);
+    const double training = lerp(0.95, 1.08, (facility_level(w, p.teamId, "training") - 1) / 4.0);
+    const double film = lerp(0.95, 1.08, (facility_level(w, p.teamId, "film") - 1) / 4.0);
+    const double stab = s.stability[static_cast<std::size_t>(std::clamp(p.yearsWithTeam, 0, 2))];
+    double wear = 1.0;
+    if (auto it = w.files.find(p.id); it != w.files.end()) wear = wear_mult(w, it->second.wear);
+    m[ColSize] = snc * weight * training * wear;
+    m[ColSpeed] = snc * (1.0 + (weight - 1.0) / 2.0) * training * wear;
+    m[ColTechnical] = training * stab;
+    m[ColMental] = training * stab * film;
+    return m;
+}
+
+void development_week(World& w)
+{
+    const ProgSettings& S = w.gen.prog;
+    const Json& ref = w.practiceData.at("development").at("reference");
+    const double refArea[3] = {ref.value("physical", 24.0), ref.value("technical", 39.0), ref.value("mental", 68.0)};
+    const double seasonGames = std::max(1, w.rules.leagueAndCap.seasonGames);
+    const bool season = in_season(w);
+    const bool programme = in_programme(w);
+    const double shift = w.practiceData.at("extraWork").value("shift", 0.2);
+    for (auto& p : w.st.players) {
+        if (p.status == Status::DraftProspect || p.status == Status::Retired) continue;
+        PlayerFile& f = w.file(p.id);
+        const std::size_t n = w.pd.ratings.size();
+        WeekInputs in;
+        in.practice.assign(n, 0.0);
+        in.game.assign(n, 0.0);
+        // this week's practice: the units practice added since last week, as a share of a reference season
+        double practised = 0;
+        if (f.practiceRatingUnits.size() == n) {
+            if (f.devUnits.size() != n) f.devUnits.assign(n, 0.0);
+            std::vector<double> delta(n, 0.0);
+            double total = 0, focusN = 0;
+            for (std::size_t i = 0; i < n; ++i) {
+                delta[i] = std::max(0.0, f.practiceRatingUnits[i] - f.devUnits[i]);
+                total += delta[i];
+                focusN += !f.trainFocus.empty() && w.pd.ratings[i].group == f.trainFocus && delta[i] > 0;
+            }
+            // individual training: a share of his practice growth moves to his focus (no extra growth from the shift)
+            if (focusN > 0 && total > 0)
+                for (std::size_t i = 0; i < n; ++i) {
+                    delta[i] *= 1.0 - shift;
+                    if (w.pd.ratings[i].group == f.trainFocus) delta[i] += shift * total / focusN;
+                }
+            for (std::size_t i = 0; i < n; ++i) {
+                in.practice[i] = delta[i] / refArea[static_cast<int>(w.pd.ratings[i].area)];
+                practised += in.practice[i];
+            }
+            f.devUnits = f.practiceRatingUnits;
+        }
+        practised /= static_cast<double>(n);
+        // the offseason (section 8): no practice sessions, so the programme (or his own summer work) trains size,
+        // speed and a little technique and film; attendance from work ethic and professionalism
+        if (practised <= 1e-9 && !p.teamId.empty() && !season) {
+            const double we = p.personality[static_cast<std::size_t>(w.pd.trait("work_ethic"))];
+            const double att = programme ? std::max(0.0, f.offseasonAdherence > 0 ? f.offseasonAdherence : 0.6) : S.summerShare * we / 10.5;
+            const RoleDef& role = w.pd.role(p.bestRole.empty() ? p.position : p.bestRole);
+            std::vector<bool> used(n, false);
+            for (const auto& [i, wt] : role.weights) used[static_cast<std::size_t>(i)] = true;
+            for (std::size_t i = 0; i < n; ++i) {
+                const int c = w.pd.ratings[i].column;
+                if (c == ColOutside) continue;
+                in.practice[i] = S.offseasonWeek[static_cast<std::size_t>(c)] * att * (used[i] ? 1.0 : S.unusedShare);
+            }
+        }
+        // this week's games: snaps train the ratings of the role he filled (#26 section 5)
+        double gameShare = 0;
+        std::string gameRole;
+        double bestRoleShare = 0;
+        for (const auto& [role, sh] : f.devGame) {
+            gameShare += sh;
+            if (sh > bestRoleShare) { bestRoleShare = sh; gameRole = role; }
+            if (!w.pd.roles.count(role)) continue;
+            const RoleDef& rd = w.pd.role(role);
+            double maxW = 0;
+            for (const auto& [i, wt] : rd.weights) maxW = std::max(maxW, wt);
+            for (const auto& [i, wt] : rd.weights) in.game[static_cast<std::size_t>(i)] += sh / seasonGames * wt / std::max(1e-9, maxW);
+        }
+        f.devGame.clear();
+        in.practiceGrade = practised > 0 ? f.lastGrade : -1;
+        in.envGrade = f.lastGrade;
+        in.colMult = development_multipliers(w, p);
+        in.injured = w.injured(p) && !f.playingThrough;
+        in.outOfLeague = p.status == Status::FreeAgent && season;
+        in.activity = std::clamp(practised * 20.0 + gameShare, 0.0, 1.0);
+        WeekResult res;
+        develop_weeks(w.pd, S, p, in, 1.0, &res);
+        // sources of growth and decline this season (#30 shows them by sign only)
+        auto& src = f.devSources;
+        src["natural"] += res.natural;
+        src["practice"] += res.practice;
+        src["games"] += res.game;
+        src["study"] += res.soft;
+        src["recovery"] += res.recovered;
+        src["age"] -= res.decline + res.cliff;
+        if (!p.teamId.empty()) {
+            auto& parts = w.devParts[p.id];
+            parts[0] += res.natural + res.recovered; parts[1] += res.practice + res.game; parts[2] += res.soft; parts[3] += res.decline; parts[4] += res.cliff;
+        }
+        // leadership and hustle (section 9)
+        leadership_hustle_week(w.pd, S, p, f.lastGameShare >= 0.5, mood_score(w, p.id), 1.0);
+        // position proficiency (#26 section 4)
+        double practiceValue = 0;
+        if (practised > 0 && !p.teamId.empty()) {
+            static const double groupValue[3] = {1.0, 0.64, 0.57};
+            double part = 0;
+            for (const auto& x : f.lastParticipation) part += x == "Full" ? 1.0 : x == "Limited" ? 0.5 : 0.0;
+            practiceValue = groupValue[std::clamp(practice_group(w, p.teamId, p.id), 0, 2)] * part / 3.0;
+        }
+        proficiency_week(w.pd, w.dev, p, gameRole, gameShare, practiceValue);
+        refresh(w.pd, p);
+    }
+    scheme_knowledge_week(w); // #3: players and coaches learn the schemes their side runs
+}
+
+void clutch_season_end(World& w)
+{
+    const Json& C = w.gen.prog.classes.value("clutch", Json::object());
+    const double need = C.value("bigGamesPerSeason", 3.0);
+    for (auto& p : w.st.players) {
+        auto it = w.files.find(p.id);
+        if (it == w.files.end()) continue;
+        PlayerFile& f = it->second;
+        if (f.bigSnaps >= need) ++f.bigSeasons;
+        f.bigSnaps = 0;
+        if (f.bigSeasons >= 2 && f.clutchGained < C.value("careerMax", 3)) {
+            f.bigSeasons -= 2;
+            int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("clutch"))];
+            if (v < 20) {
+                ++v;
+                ++f.clutchGained;
+            }
+        }
+    }
+}
+
+void coach_personality_season(World& w)
+{
+    const Json& D = w.sd.personalityDrift;
+    if (D.empty()) return;
+    const std::size_t nt = w.pd.traits.size();
+    // who each coach looks up to: the head coach; a position coach also to his side's coordinator
+    auto above = [&](const Staff& s) -> const Staff* {
+        auto find = [&](const char* role) -> const Staff* {
+            for (const auto& x : w.st.staff)
+                if (x.teamId == s.teamId && x.role == role && &x != &s) return &x;
+            return nullptr;
+        };
+        if (s.role == "Head coach" || s.teamId.empty()) return nullptr;
+        if (s.role == "Position coach") {
+            int k = 0, mine = -1;
+            for (const auto& x : w.st.staff)
+                if (x.teamId == s.teamId && x.role == "Position coach") { if (&x == &s) mine = k; ++k; }
+            if (const Staff* c = find(mine == 1 ? "Defensive coordinator" : "Offensive coordinator")) return c;
+        }
+        return find("Head coach");
+    };
+    const double toward = D.value("towardAbove", 0.25), cap = D.value("cap", 0.5);
+    const int young = D.value("youngUntil", 40), fade = D.value("fadeTo", 60);
+    const Json WA = D.value("withAge", Json::object());
+    std::vector<std::vector<double>> delta(w.st.staff.size(), std::vector<double>(nt, 0.0));
+    for (std::size_t k = 0; k < w.st.staff.size(); ++k) {
+        const Staff& s = w.st.staff[k];
+        if (s.personality.size() != nt) continue;
+        if (const Staff* a = above(s); a && a->personality.size() == nt && a->age > s.age) { // never toward juniors
+            const double coach = s.personality[static_cast<std::size_t>(w.pd.trait("coachability"))] / 20.0;
+            const double youth = std::clamp(static_cast<double>(fade - s.age) / std::max(1, fade - young), 0.0, 1.0);
+            for (std::size_t i = 0; i < nt; ++i) delta[k][i] += std::clamp((a->personality[i] - s.personality[i]) * toward * coach * youth, -cap, cap);
+        }
+        if (s.age >= WA.value("from", 55))
+            for (auto it = WA.at("perYear").begin(); it != WA.at("perYear").end(); ++it) delta[k][static_cast<std::size_t>(w.pd.trait(it.key()))] += it.value().get<double>();
+    }
+    for (std::size_t k = 0; k < w.st.staff.size(); ++k) {
+        Staff& s = w.st.staff[k];
+        if (s.personality.size() != nt) continue;
+        if (s.personalityCarry.size() != nt) s.personalityCarry.assign(nt, 0.0);
+        for (std::size_t i = 0; i < nt; ++i) {
+            double& c = s.personalityCarry[i];
+            c += std::clamp(delta[k][i], -cap, cap);
+            const int whole = c >= 1.0 ? static_cast<int>(std::floor(c)) : c <= -1.0 ? -static_cast<int>(std::floor(-c)) : 0;
+            if (whole != 0) {
+                c -= whole;
+                s.personality[i] = clampi(s.personality[i] + whole, 1, 20);
+            }
+        }
+    }
+}
+} // namespace fmgmt

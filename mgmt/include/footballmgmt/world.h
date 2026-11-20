@@ -261,6 +261,11 @@ struct PlayerFile {
     double practiceUnits = 0;          // this season's practice training units, all ratings (display)
     bool contactThisWeek = false;      // practised in shells or full pads this week (rust)
     std::vector<double> practiceRatingUnits; // #22: this season's training units per rating (development reads them)
+    std::vector<double> devUnits;      // progression: the practice units the weekly step has already used
+    std::map<std::string, double> devGame; // progression 5c / #26 5: this week's game snaps by the role he filled
+    std::map<std::string, double> devSources; // #30: this season's growth (+) and decline (-) by source, overall points
+    double bigSnaps = 0;               // #27: this season's playoff and late-and-close snaps (game equivalents)
+    int bigSeasons = 0, clutchGained = 0; // #27: seasons of big-game experience toward the next clutch point; points gained
     double gradeFactorSum = 0;         // #22 / progression 5d: the season's weekly practice grades (factor sum, count)
     int gradeWeeks = 0;
     double lastGrade = -1;             // last week's practice grade (-1 = DNP / none): the truth, growth reads it
@@ -351,6 +356,7 @@ struct TeamFile {
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
     // schemes and game plans (Topic 4 A, MG24)
     std::string offScheme, defScheme, coverage;
+    std::string defFamily;                       // #3: the defensive family (its front and coverage bases); proficiency is per family
     std::vector<DepthPackage> packages;          // the depth packages its schemes use (shares and roles applied)
     std::map<std::string, double> roleSnaps;     // role -> share of its side's snaps (scheme fit)
     std::vector<GamePlan> plans;                 // every game's plan, oldest first (tendencies, P7)
@@ -440,7 +446,8 @@ public:
     std::vector<DraftRecord> draftHistory;
     std::vector<PickTrade> pickTrades;
     std::vector<CfaRecord> cfa;
-    std::map<int, ClassStrength> classStrength; // draft year -> the class's hidden strength rolls
+    std::map<int, ClassStrength> classStrength; // draft year -> the class's measured strength (hidden truth)
+    std::map<std::string, double> positionTrend; // #2 section 2: each group's slow class-volume trend (-0.25..0.25)
     std::map<int, std::map<std::string, std::string>> classPundits;
     // negotiation (MG20)
     Json negotiationData, reputationData;
@@ -469,6 +476,8 @@ public:
     // (natural, invested, soft-ceiling, decline, cliff) and the rosters at the last snapshot (id -> overall)
     std::map<std::string, std::array<double, 5>> devParts;
     std::map<std::string, int> lastSnapRoster;
+    std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft
+    std::map<std::string, std::set<std::string>> outliers;  // progression soak (#2 section 5): kind -> players seen
     std::map<std::string, std::string> windowTeam; // pending free agent -> his team during the negotiating window
     std::map<std::string, std::string> june1Rights; // unsigned tendered UFA -> the team holding his rights
     // trades (MG22)

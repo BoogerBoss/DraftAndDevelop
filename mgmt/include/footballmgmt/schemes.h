@@ -42,4 +42,26 @@ struct PlaySituation {
 std::string situation_tag(const PlaySituation& s);
 const Play* recommend_play(const World& w, const std::string& team, const std::string& side, const PlaySituation& s, Rng& rng);
 
+// #3 scheme knowledge. A team's scheme on a side (offence: its offence; defence: its defensive family).
+std::string team_scheme(const World& w, const std::string& team, bool offence);
+// Effective proficiency in a scheme: the higher of his own number and similarity x his number in a related scheme.
+double effective_scheme(const World& w, const std::map<std::string, SchemeProf>& known, const std::string& scheme);
+// Unfamiliar 1-4 · Learning 5-8 · Competent 9-12 · Proficient 13-16 · Expert 17-20.
+std::string scheme_word(const World& w, double P);
+// The practice grade's scheme understanding term (#3 section 5): Expert +5 ... Unfamiliar -15.
+double scheme_grade_term(const World& w, const std::string& team, const Player& p);
+// The mental-rating offset a proficiency gives on the field (#3 section 3; for the sim adapter and the placeholder).
+double scheme_mental_offset(double P);
+// Team proficiency per side (display and AI): 0.8 x snap-weighted players + 0.2 x the side's coaches.
+double team_scheme_proficiency(const World& w, const std::string& team, bool offence);
+// The play-caller's factor on play-calling and the game plan: 0.7 + 0.3 x P / 17 (17 x1.0 ... 20 x1.05).
+double caller_factor(const World& w, const std::string& team, bool offence);
+// Starting knowledge: prospects a college scheme (4-9) and 1-3 elsewhere; veterans and coaches a short career history.
+void init_scheme_knowledge(World& w);
+// Growth over `seasons` on the rule's calendar (players: the season, OTAs, camp; coaches: 0.5 a week), x `mult`
+// (learning x teaching), to `cap`: the targets of #3 section 4 and the start-of-league histories.
+double scheme_growth_seasons(const World& w, bool coach, double P, double seasons, double mult, double cap);
+// One week of scheme knowledge for every player and coach (the weekly development step runs it).
+void scheme_knowledge_week(World& w);
+
 } // namespace fmgmt

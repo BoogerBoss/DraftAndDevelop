@@ -254,7 +254,7 @@ const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.let
       { label: "Status", get: (p) => (p.status === "roster" ? "active" : "practice squad") },
       { label: "Ht", get: (p) => p.body.heightIn, num: true, fmt: height },
       { label: "Wt", get: (p) => p.body.weightLb, num: true },
-      { label: "Potential (true)", get: (p) => p.hidden.potential, num: true },
+      { label: "Potential (true)", get: (p) => p.development.overallPotential, num: true },
       { label: "Personality", get: (p) => p.personalityArchetype },
       { label: "College", get: (p) => p.college },
     ], roster, { sortCol: 0, sortDir: 1 })));
@@ -299,10 +299,12 @@ const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.let
       ["Team", p.teamId ? teamLink(p.teamId) : "Draft prospect"], ["Status", label(p.status)], ["Group / role", `${p.group} · ${p.position} (best: ${p.bestRole})`],
       ["Overall", p.overall], ["Archetype", p.archetype], ["Age", p.age], ["Body", `${height(p.body.heightIn)} · ${p.body.weightLb} lb · arm ${p.body.armIn}" · hand ${p.body.handIn}"`],
       ["From", `${p.hometown} (${p.country})`], ["College", p.college], ["Personality", p.personalityArchetype],
-      ["Development (hidden)", p.developmentArchetype], ["Prospect type (hidden)", `${p.prospectType.profile} → ${p.prospectType.type}`], ["Potential (hidden)", p.hidden.potential],
+      ["Development rolls (hidden)", `talent ${p.development.talent >= 0 ? "+" : ""}${p.development.talent} · room ${p.development.room} · timing ${p.development.dials.timing} · peak ${p.development.dials.peakStart >= 0 ? "+" : ""}${p.development.dials.peakStart}y, length ${p.development.dials.peakLength >= 0 ? "+" : ""}${p.development.dials.peakLength}y, decline ×${p.development.dials.decline}`],
+      ["Overall potential (hidden)", p.development.overallPotential], ["In hindsight", p.development.hindsight],
+      ["Background", [p.background.school, p.background.convert ? `convert${p.background.convertFrom ? " from " + p.background.convertFrom : ""}` : "", p.background.twoSport ? "two-sport" : "", p.background.newToGame ? "new to the game" : "", p.background.junior ? "junior" : "", p.background.readReason ? `hard read: ${p.background.readReason}` : ""].filter(Boolean).join(" · ")],
       ["Seen by", seenBy.length ? h("span", null, seenBy.slice(0, 8).map(([t, e], i) => [i ? " · " : "", h("a", { href: `#fog/${t}/${p.id}` }, `${t} ${e.pctScouted}%`)])) : "no team file mentions him"],
     ])));
-    grid.append(card("Ages — peak → peak end per area (dot = now)", Charts.band(["physical", "technical", "mental"].map((a, i) => ({
+    grid.append(card("Ages — peak → peak end per growth column (dot = now)", Charts.band(["size", "speed", "technical", "mental"].map((a, i) => ({
       label: a, lo: p.ages[a].peak, hi: p.ages[a].end, marker: p.age, color: PAL[i], text: `${p.ages[a].peak} → ${p.ages[a].end}` })), { min: 18, max: 40, width: 460, labelW: 80, neutralMarker: true })));
     const roles = Object.keys(p.roleOverall).map((r) => ({ label: `${r} (prof. ${p.proficiency[r]})`, value: p.roleOverall[r], color: r === p.bestRole ? "var(--c1)" : "var(--c8)" }));
     grid.append(card("Role grades — overall per role, with proficiency", Charts.bar(roles, { max: 99, labelW: 170, width: 460 })));
@@ -313,7 +315,7 @@ const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.let
       for (const d of g.defs.filter((x) => x.derived)) items.push({ label: d.label + " (composite)", value: p.derived[d.key], color: "var(--c2)", title: `${d.label} = average of ${d.from.map(label).join(", ")}: ${p.derived[d.key]}` });
       grid.append(card(g.label, Charts.bar(items, { max: 99, labelW: 170, width: 460, rowH: 17 })));
     }
-    grid.append(card("Hidden ratings (truth)", Charts.bar(P.hiddenDefs.map((d) => ({ label: d.label, value: p.hidden[d.key], color: "var(--c5)" })), { max: 99, labelW: 150, width: 460, rowH: 17 })));
+    grid.append(card("Hidden traits (truth, 1–20)", Charts.bar(P.hiddenDefs.map((d) => ({ label: d.label, value: p.hidden[d.key], color: "var(--c5)" })), { max: 20, labelW: 150, width: 460, rowH: 17 })));
     grid.append(card("Tendencies — playstyle, not better or worse", tendencyRows(p)));
     grid.append(card("Personality (1–20)", Charts.bar(P.traitDefs.map((d) => ({ label: d.label, value: p.personality[d.key], color: "var(--c3)" })), { max: 20, labelW: 150, width: 460, rowH: 17 })));
     grid.append(card("Preferences (1–20; most low, a few that matter a lot)", UI.table([
@@ -334,10 +336,10 @@ const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.let
     grid.append(card("Class facts", UI.kv([["Prospects", cls.length], ["International", `${intl.length} (${pct(intl.length / cls.length)}) — target ~3–5 %`], ["Mean overall, top 32", meanTop(32)], ["Mean overall, whole class", meanTop(cls.length)]]),
       h("h3", null, "Spread by true overall"), Charts.bar(tiers, { labelW: 60, width: 460, xLabel: "prospects" })));
     grid.append(card("True overall", Charts.histogram(cls.map((p) => p.overall), { bins: 20, xLabel: "overall", width: 520, markers: [{ x: Number(meanTop(32)), label: "top-32 mean" }] })));
-    grid.append(card("True potential", Charts.histogram(cls.map((p) => p.hidden.potential), { bins: 20, xLabel: "potential", width: 520, color: "var(--c5)" })));
+    grid.append(card("True overall potential", Charts.histogram(cls.map((p) => p.development.overallPotential), { bins: 20, xLabel: "potential", width: 520, color: "var(--c5)" })));
     const count = (f) => Object.entries(cls.reduce((m, p) => ((m[f(p)] = (m[f(p)] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v }));
     grid.append(card("By position group", Charts.bar(count((p) => p.group), { labelW: 60, width: 460, rowH: 17 })));
-    grid.append(card("By hidden prospect type (visible profile → type)", Charts.bar(count((p) => `${p.prospectType.profile} → ${p.prospectType.type}`), { labelW: 260, width: 520, rowH: 16 })));
+    grid.append(card("By room (hidden rolls; #2: no types)", Charts.bar(count((p) => (p.development.room <= 3 ? "room 3 or less (flat)" : p.development.room < 10 ? "room 4–9" : p.development.room < 15 ? "room 10–14" : "room 15+ (good later)")), { labelW: 200, width: 520, rowH: 16 })));
 
     const B = DATA.boards;
     const dirTeams = Object.keys(B.directors);
@@ -363,7 +365,7 @@ const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.let
         { label: "Overall band", get: (r) => (r.e && r.e.overallBand ? r.e.overallBand[0] : null), fmt: (_, r) => band(r.e && r.e.overallBand) },
         { label: "Potential band", get: (r) => (r.e ? r.e.potentialBand[0] : null), fmt: (_, r) => band(r.e && r.e.potentialBand) },
         { label: "True ovr", get: (r) => r.p.overall, num: true },
-        { label: "True pot", get: (r) => r.p.hidden.potential, num: true },
+        { label: "True pot", get: (r) => r.p.development.overallPotential, num: true },
       ], rows, { sortCol: 0, sortDir: 1 })));
   };
 
@@ -418,12 +420,12 @@ const scale = () => (DATA.players && DATA.players.letterScale ? DATA.players.let
       ["Archetype guess", e.archetypeGuess ? h("span", null, e.archetypeGuess, " ", badge(e.archetypeGuess === p.archetype, "right", `wrong — truly ${p.archetype}`)) : "—"],
       ["Personality guess", e.personalityGuess ? h("span", null, e.personalityGuess, " ", badge(e.personalityGuess === p.personalityArchetype, "right", `wrong — truly ${p.personalityArchetype}`)) : "—"],
       ["Overall band", e.overallBand ? h("span", null, `${e.overallBand[0]}–${e.overallBand[1]} (true ${p.overall}) `, badge(inside(e.overallBand, p.overall), "inside", "outside")) : "?"],
-      ["Potential band", h("span", null, `${e.potentialBand[0]}–${e.potentialBand[1]} (true ${p.hidden.potential}) · width ${e.potentialBand[1] - e.potentialBand[0]}, minimum ${minW} at age ${p.age} `, badge(inside(e.potentialBand, p.hidden.potential), "inside", "outside"))],
+      ["Potential band", h("span", null, `${e.potentialBand[0]}–${e.potentialBand[1]} (true ${p.development.overallPotential}) · width ${e.potentialBand[1] - e.potentialBand[0]}, minimum ${minW} at age ${p.age} `, badge(inside(e.potentialBand, p.development.overallPotential), "inside", "outside"))],
       ["Trend", e.trend || "—"],
     ])));
     grid.append(card("Overall and potential — band vs truth", Charts.band([
       { label: "overall", lo: e.overallBand ? e.overallBand[0] : null, hi: e.overallBand ? e.overallBand[1] : null, marker: p.overall },
-      { label: "potential", lo: e.potentialBand[0], hi: e.potentialBand[1], marker: p.hidden.potential, color: "var(--c5)" }], { width: 460, labelW: 80 })));
+      { label: "potential", lo: e.potentialBand[0], hi: e.potentialBand[1], marker: p.development.overallPotential, color: "var(--c5)" }], { width: 460, labelW: 80 })));
     if (K.detail !== "full") {
       grid.append(h("section", { class: "card todo" }, h("h3", null, "Summary file only"), h("p", null, `Per-rating fog is written for ${Object.values(DATA.knowledge).filter((k) => k.detail === "full").length} teams only (the --fog-teams setting). Pick a team marked "full detail" to see letters, bands and notes.`)));
       return;

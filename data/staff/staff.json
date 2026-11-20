@@ -74,5 +74,12 @@
     "Director of player personnel": { "weeks": 12, "perPlayer": [1, 2], "pool": "prospects" }
   },
   // Practice reports on own players (F12): the side's coordinator, with the head coach's share.
-  "practiceReports": { "offence": ["QB", "RB", "FB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "CB", "S"], "specialTeams": ["ST"] }
+  "practiceReports": { "offence": ["QB", "RB", "FB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "CB", "S"], "specialTeams": ["ST"] },
+  // #27 section 4: coaches' personality drifts once a season, with age, and for young coaches toward the coach above
+  // them (the head coach; the side's coordinator over a position coach), x coachability / 20, fading from `youngUntil`
+  // to `fadeTo` years of age, capped at `cap` points a trait a season; never toward players or juniors.
+  "personalityDrift": {
+    "towardAbove": 0.25, "youngUntil": 40, "fadeTo": 60, "cap": 0.5,
+    "withAge": { "from": 55, "perYear": { "competitiveness": -0.08, "ego": -0.05, "financial_ambition": -0.05, "loyalty": 0.05 } }
+  }
 }

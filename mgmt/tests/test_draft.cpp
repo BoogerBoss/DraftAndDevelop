@@ -66,7 +66,7 @@ TEST_CASE("draft: classes two years ahead; every team has a GM philosophy")
     }
 }
 
-TEST_CASE("draft: class-strength swings — deep groups get more of the top, barren fewer; nothing empty, ceilings hold")
+TEST_CASE("draft: class strength is measured after the rolls (#2 section 8) — deep groups hold more of the top, weak fewer; nothing empty, the cap holds")
 {
     const PlayerDefs pd = load_player_defs(DataDir());
     const GeneratorData g = load_generator_data(DataDir(), pd);
@@ -91,8 +91,7 @@ TEST_CASE("draft: class-strength swings — deep groups get more of the top, bar
             topShareByLevel[lvl].push_back(static_cast<double>(top[grp]) / (64.0 * quota[grp] / cls.size()));
         }
         for (const auto& p : cls) {
-            CHECK(p.overall <= g.classMaxOverall + 1);
-            CHECK(p.potential(pd) <= g.classMaxPotential);
+            CHECK(p.potential(pd) <= g.prog.overallPotentialCap); // the cap holds; nothing else is capped
         }
     }
     auto mean = [](const std::vector<double>& v) { double s = 0; for (double x : v) s += x; return v.empty() ? 1.0 : s / v.size(); };
@@ -119,7 +118,7 @@ TEST_CASE("draft: a full draft — every pick used, boards near the consensus, s
         if (r.year == 2027 && r.number <= 64 && r.consensusRank > 0) { gap += std::abs(r.consensusRank - r.number); ++n; }
     MESSAGE("first two rounds: mean |consensus rank - pick| = " << gap / std::max(1, n) << "; draft-day trades " << w.pickTrades.size()
                                                                  << "; returned to school " << count_kind(w, "returns_to_school"));
-    CHECK(gap / std::max(1, n) < 32); // MG22A 25.4, MG22B 29.7 (role shifts: more near-ties, scouts pick roles from noisy ratings); watch at MG23
+    CHECK(gap / std::max(1, n) < 45); // MG22A 25.4, MG22B 29.7; the progression rebuild ~40 (per-rating potentials, hard reads widen and slow the potential bands: #2 section 9)
     CHECK_FALSE(w.pickTrades.empty());
     CHECK(static_cast<int>(w.pickTrades.size()) <= w.draftData.tuMaxTrades);
     for (const auto& t : w.pickTrades) CHECK(t.valueGiven >= t.valueGot); // the team moving up pays a premium

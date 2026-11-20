@@ -18,9 +18,17 @@ namespace fmgmt {
 enum class Area { Physical = 0, Technical = 1, Mental = 2 };
 const char* to_string(Area a);
 
+// Growth columns (progression.md section 1): size / strength / power and speed / movement have hard potentials;
+// technical and mental soft; outside = leadership and hustle (section 9).
+enum Column { ColSize = 0, ColSpeed = 1, ColTechnical = 2, ColMental = 3, ColOutside = 4 };
+constexpr int kColumns = 4; // the four growth columns (outside is not one)
+const char* column_name(int c);
+inline bool hard_column(int c) { return c == ColSize || c == ColSpeed; }
+
 struct RatingDef {
     std::string key, label, group, groupLabel;
     Area area = Area::Technical;
+    int column = ColTechnical;
 };
 struct DerivedDef {
     std::string key, label, group;
@@ -49,11 +57,11 @@ struct GroupDef {
     double draftValueShift = 0; // positional value on draft boards
     std::map<std::string, double> roleDraftShift; // per role, on top of the group shift (MG22B)
     double role_shift(const std::string& role) const { auto it = roleDraftShift.find(role); return it == roleDraftShift.end() ? 0.0 : it->second; }
-    std::array<std::array<int, 2>, 3> areaAges{}; // [area][peak, end]
+    std::array<std::array<int, 2>, 3> areaAges{}; // [area][peak, end] as in the data
+    std::array<std::array<int, 2>, kColumns> colAges{}; // [column][peak start, peak end]: the position's base ages
     std::array<int, 2> cliff{33, 34};             // range of the age steep decline starts (MG22A)
     double declineMultiplier = 1.0;               // after peak end (RBs steep, specialists gentle)
-    int rookieGapBonus = 0;                       // prospects start further below potential (TEs)
-    struct RoleAges { std::array<std::array<int, 2>, 3> areaAges{}; std::array<int, 2> cliff{33, 34}; };
+    struct RoleAges { std::array<std::array<int, 2>, kColumns> colAges{}; std::array<int, 2> cliff{33, 34}; };
     std::map<std::string, RoleAges> roleAges;     // per-role overrides (K, P, LS)
     double heightMean = 73, heightSd = 1.5, weightMean = 220, weightSd = 12, armMean = 32.5, armSd = 1, handMean = 9.6, handSd = 0.4;
     std::map<int, double> physical; // rating index -> starter mean
@@ -99,28 +107,6 @@ struct RatingLink {
     std::set<std::string> groups;
 };
 
-struct DevArchetypeDef {
-    std::string name;
-    double weight = 1;
-    std::array<double, 3> split{};          // growth share per area (sums to 1)
-    std::array<std::array<int, 2>, 3> ageShift{}; // [area][peak, end]
-    std::array<double, 3> declineMultiplier{1, 1, 1};
-};
-
-struct ProspectTypeDef {
-    std::string type, profile;
-    double weight = 1, overallShift = 0, gapMean = 5, gapSd = 3;
-    std::array<double, 3> areaShift{};
-    double draftAgeMean = 22, draftAgeSd = 0.6;
-    int ageShift = 0;
-    std::map<std::string, double> personality, development; // weight multipliers by name
-    double fogStartPct = 0, fogPublicBias = 0;
-    int profMin = 100, profMax = 100;
-    bool smallSchool = false, international = false, spikeSpeed = false;
-    double bodySd = 1.0;
-    int spikes = 0;
-};
-
 // Everything in data/players/ that defines what a player is.
 struct PlayerDefs {
     std::vector<RatingDef> ratings;
@@ -140,9 +126,6 @@ struct PlayerDefs {
     std::vector<PreferenceDef> coachPreferences; // coaches and other staff
     PreferenceGeneration prefGen;
     std::vector<PreferenceDrift> prefDrift;
-    std::vector<DevArchetypeDef> devArchetypes;
-    std::vector<std::string> prospectProfiles;
-    std::vector<ProspectTypeDef> prospectTypes;
 
     int rating(const std::string& key) const; // index, throws if unknown
     int hidden_index(const std::string& key) const;
@@ -150,8 +133,6 @@ struct PlayerDefs {
     int trait(const std::string& key) const;
     const GroupDef& group(const std::string& id) const;
     const RoleDef& role(const std::string& id) const;
-    const DevArchetypeDef& dev_archetype(const std::string& name) const;
-    const ProspectTypeDef& prospect_type(const std::string& type) const;
     // Roles a player of this group is graded at (own roles + extra roles).
     std::vector<std::string> graded_roles(const std::string& group) const;
     // Proficiency floor between two roles (100 for the same role).
@@ -167,10 +148,33 @@ PlayerDefs load_player_defs(const DataDir& dir);
 struct Body {
     int heightIn = 72, weightLb = 220;
     double armIn = 32, handIn = 9.5;
+    int settledLb = 0; // #2 section 3: where his weight will settle (0 = same as now); moves with the size column
 };
 
 struct AreaAges {
     int peak = 26, end = 30;
+};
+
+// #2 section 5: his own development curve, the position's base ages bent by four dials (hidden).
+struct Dials {
+    double timing = 1.0;     // growth timing 0 (front-loaded) .. 2 (back-loaded)
+    double peakStart = 0;    // years added to the position's peak start
+    double peakLength = 0;   // years added to the position's peak length
+    double decline = 1.0;    // x the position's decline rate after the peak
+};
+
+// #2 section 6: background facts (they nudge rolls; they are not types).
+struct Background {
+    int draftAge = 0;            // age at his draft (0 = not generated as a prospect)
+    std::string school;          // Powerhouse | Solid | Mid | Small | International
+    bool convert = false, twoSport = false, newToGame = false, junior = false, collegeInjury = false;
+    std::string convertFrom;     // a possible convert: the group his body was rolled for
+};
+
+// #3: knowledge of one scheme family, 1-20.
+struct SchemeProf {
+    double value = 1, peak = 1;
+    int years = 0, lastSeason = 0;
 };
 
 struct Preference {
@@ -194,16 +198,25 @@ struct Player {
     Status status = Status::FreeAgent;
     std::string group, position; // group and primary role
     Body body;
-    // ratings (true values; stored with decimals so yearly development can be fractional)
+    // ratings (true values; stored with decimals so weekly development can be fractional)
     std::vector<double> ratings;  // per PlayerDefs::ratings
-    std::vector<int> hidden;      // per PlayerDefs::hidden, 1-99 (incl. potential)
+    std::vector<double> pot;      // per rating: its hidden potential (progression.md section 2)
+    std::vector<double> mark;     // per rating: the pre-injury mark while points are owed (#33 section 3; -1 = none)
+    std::vector<int> hidden;      // per PlayerDefs::hidden, 1-20 hidden traits (#27)
     std::vector<int> tendencies;  // per PlayerDefs::tendencies, 0-99
     std::map<std::string, int> proficiency; // role -> 1-100
+    std::map<std::string, double> profCarry; // role -> fractional weekly proficiency change not yet a whole point
+    std::map<std::string, SchemeProf> schemes; // #3: scheme family -> knowledge 1-20
     std::vector<int> personality; // per PlayerDefs::traits, 1-20
     std::vector<Preference> preferences;
-    std::array<AreaAges, 3> ages{};
+    // development rolls (#2, hidden): talent and room, the dials, his per-column ages, natural growth's share
+    double talent = 0, room = 11, natShare = 0.8;
+    Dials dials;
+    std::array<AreaAges, kColumns> colAges{}; // [column] peak start and peak end
     int cliffAge = 0;           // steep decline from this age (hidden; 0 = none set)
-    std::string devArchetype, prospectProfile, prospectType;
+    Background bg;
+    double readability = 0.5;   // #2 section 9: projection difficulty 0 (easy) .. 1 (hardest)
+    std::string readReason;     // a hard read's visible reason ("" = none)
     std::string personalityRecipe; // the archetype used to generate him (the shown label is derived)
     // career
     int yearsPro = 0, yearsWithTeam = 0, draftYear = 0;
@@ -215,14 +228,18 @@ struct Player {
     std::map<std::string, int> roleOverall;
     std::string bestRole, archetype, personalityArchetype;
     int overall = 0;
+    int overallPotential = 0;   // derived from the rating potentials of his best role, weighted like his overall
 
     std::string name() const { return first + " " + last; }
     int rating_i(int idx) const;  // rounded, clamped 0-99
-    int potential(const PlayerDefs& d) const { return hidden[static_cast<std::size_t>(d.hidden_index("potential"))]; }
+    int potential(const PlayerDefs&) const { return overallPotential; }
+    int trait_h(const PlayerDefs& d, const char* key) const { return hidden[static_cast<std::size_t>(d.hidden_index(key))]; }
 };
 
 // Role overall: weighted average of the role's ratings, technical ones scaled by proficiency (P4).
 double role_overall(const PlayerDefs& d, const Player& p, const std::string& role);
+// The same weighting over the rating potentials (progression.md section 2: overall potential is derived).
+double role_potential(const PlayerDefs& d, const Player& p, const std::string& role);
 // Composite ratings (juke, pass block, run block).
 int derived_rating(const PlayerDefs& d, const Player& p, const DerivedDef& def);
 // Mean rating of an area over the ratings a role uses (development / reports).

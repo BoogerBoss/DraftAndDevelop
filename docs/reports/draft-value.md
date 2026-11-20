@@ -8,118 +8,118 @@ _Draft value = 0.6 × overall + 0.4 × potential + the position group's shift (`
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at 1 | Rank at 5 |
 |---|---|---|---|---|---|---|---|---|---|
-| Morgan Clayford | QB | 76 | 88 | 80.8 | +3 | 83.8 | 3 | 5 | 1 |
-| Aaron Cranard | QB | 75 | 89 | 80.6 | +3 | 83.6 | 5 | 7 | 2 |
-| Mario Willey | QB | 72 | 86 | 77.6 | +3 | 80.6 | 8 | 11 | 6 |
-| Jayquan Everburn | QB | 66 | 88 | 74.8 | +3 | 77.8 | 13 | 23 | 10 |
-| Drake Coleer | QB | 46 | 66 | 54.0 | +3 | 57.0 | 163 | 184 | 143 |
+| Bradley Rutland | QB | 72 | 83 | 76.4 | +3 | 79.4 | 5 | 6 | 5 |
+| Trelon Preser | QB | 69 | 75 | 71.4 | +3 | 74.4 | 13 | 16 | 8 |
+| DaMari Camton | QB | 67 | 76 | 70.6 | +3 | 73.6 | 15 | 21 | 12 |
+| Roy Southstone | QB | 65 | 78 | 70.2 | +3 | 73.2 | 18 | 22 | 14 |
+| Alfonso Woodburn | QB | 55 | 66 | 59.4 | +3 | 62.4 | 100 | 134 | 79 |
 
 ## Running back — shift -2
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -4 | Rank at 0 |
 |---|---|---|---|---|---|---|---|---|---|
-| Malachi Cranman | Goal-line back | 68 | 90 | 76.8 | -2 | 74.8 | 26 | 37 | 17 |
-| Truman Ralham | Third-down back | 68 | 81 | 73.2 | -2 | 71.2 | 45 | 56 | 37 |
-| Chandler Marwick | Third-down back | 67 | 80 | 72.2 | -2 | 70.2 | 52 | 65 | 39 |
-| Kendall Caldard | Third-down back | 65 | 76 | 69.4 | -2 | 67.4 | 70 | 83 | 55 |
-| Noel Foxard | HB | 45 | 60 | 51.0 | -2 | 49.0 | 298 | 323 | 251 |
+| Manase Wesberg | HB | 74 | 84 | 78.0 | -2 | 76.0 | 10 | 13 | 7 |
+| Martin Marson | HB | 67 | 74 | 69.8 | -2 | 67.8 | 40 | 49 | 30 |
+| Howard Scott | HB | 62 | 80 | 69.2 | -2 | 67.2 | 44 | 56 | 33 |
+| Cordell Haldane | Third-down back | 64 | 76 | 68.8 | -2 | 66.8 | 45 | 66 | 34 |
+| Roy Medby | Third-down back | 53 | 69 | 59.4 | -2 | 57.4 | 193 | 232 | 160 |
 
 ## Fullback — shift -8
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -10 | Rank at -6 |
 |---|---|---|---|---|---|---|---|---|---|
-| Riley Hogan | Fullback | 65 | 72 | 67.8 | -8 | 59.8 | 138 | 152 | 120 |
-| Maxwell Northridge | Fullback | 54 | 66 | 58.8 | -8 | 50.8 | 255 | 298 | 218 |
-| Travis Chesterton | Fullback | 56 | 62 | 58.4 | -8 | 50.4 | 269 | 303 | 224 |
-| Nalu Fairings | Fullback | 51 | 59 | 54.2 | -8 | 46.2 | 333 | 361 | 307 |
+| Stacy Shawcombe | Fullback | 61 | 82 | 69.4 | -8 | 61.4 | 117 | 156 | 87 |
+| Brett Glader | Fullback | 60 | 80 | 68.0 | -8 | 60.0 | 145 | 183 | 107 |
+| Guy Midmont | Fullback | 60 | 71 | 64.4 | -8 | 56.4 | 212 | 246 | 175 |
+| Tylon Rockburn | Fullback | 52 | 67 | 58.0 | -8 | 50.0 | 310 | 327 | 284 |
 
 ## Wide receiver — shift 0
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -2 | Rank at 2 |
 |---|---|---|---|---|---|---|---|---|---|
-| Jacoby Kelberg | Gadget | 79 | 93 | 84.6 | +0 | 84.6 | 1 | 5 | 1 |
-| Quinmond Craward | Boundary | 74 | 81 | 76.8 | +0 | 76.8 | 17 | 22 | 12 |
-| DaMond Ferguson | Gadget | 73 | 81 | 76.2 | +0 | 76.2 | 22 | 28 | 14 |
-| Liam Côté | Gadget | 68 | 86 | 75.2 | +0 | 75.2 | 24 | 35 | 19 |
-| Reginald Ralberg | Boundary | 54 | 60 | 56.4 | +0 | 56.4 | 171 | 195 | 148 |
+| Gerardo Branland | Slot | 85 | 92 | 87.8 | +0 | 87.8 | 2 | 2 | 1 |
+| Marlen Sumham | Boundary | 82 | 92 | 86.0 | +0 | 86.0 | 3 | 3 | 3 |
+| DaRon Picklow | Boundary | 77 | 82 | 79.0 | +0 | 79.0 | 6 | 7 | 5 |
+| Marshawn Trevino | Gadget | 64 | 91 | 74.8 | +0 | 74.8 | 12 | 19 | 8 |
+| Nathan Burson | Boundary | 54 | 71 | 60.8 | +0 | 60.8 | 131 | 159 | 100 |
 
 ## Tight end — shift -1
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -3 | Rank at 1 |
 |---|---|---|---|---|---|---|---|---|---|
-| Joaquin Edard | Inline | 79 | 89 | 83.0 | -1 | 82.0 | 6 | 9 | 3 |
-| Dakota Hollbrook | Inline | 61 | 78 | 67.8 | -1 | 66.8 | 76 | 89 | 60 |
-| Jayarius Crawworth | Inline | 59 | 70 | 63.4 | -1 | 62.4 | 114 | 131 | 95 |
-| Trerick Drake | Flex | 50 | 80 | 62.0 | -1 | 61.0 | 128 | 141 | 109 |
-| Damian Coleings | Flex | 41 | 69 | 52.2 | -1 | 51.2 | 243 | 291 | 216 |
+| Daronte Granward | Inline | 61 | 79 | 68.2 | -1 | 67.2 | 43 | 57 | 32 |
+| Danny Selmore | Inline | 57 | 79 | 65.8 | -1 | 64.8 | 68 | 93 | 45 |
+| Malcolm Caldridge | Flex | 62 | 71 | 65.6 | -1 | 64.6 | 71 | 97 | 48 |
+| Mark Kelly | Flex | 59 | 75 | 65.4 | -1 | 64.4 | 77 | 99 | 49 |
+| Marandre Saxridge | Flex | 52 | 68 | 58.4 | -1 | 57.4 | 189 | 235 | 159 |
 
 ## Offensive line — shift 0
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -2 | Rank at 2 |
 |---|---|---|---|---|---|---|---|---|---|
-| Lachlan Birchberg | RG | 76 | 83 | 78.8 | +0 | 78.8 | 11 | 15 | 8 |
-| Kerell Hatherridge | LT | 75 | 82 | 77.8 | +0 | 77.8 | 13 | 20 | 11 |
-| Rory Wardward | C | 73 | 82 | 76.6 | +0 | 76.6 | 19 | 24 | 13 |
-| Kirk Bramfield | RT | 69 | 88 | 76.6 | +0 | 76.6 | 19 | 24 | 13 |
-| Tyler Mansbrook | C | 51 | 58 | 53.8 | +0 | 53.8 | 203 | 228 | 179 |
+| Kekoa Sherlow | LT | 66 | 92 | 76.4 | +0 | 76.4 | 8 | 12 | 7 |
+| Raron Fonoti | RT | 62 | 70 | 65.2 | +0 | 65.2 | 59 | 92 | 44 |
+| Anders Claycott | RT | 59 | 74 | 65.0 | +0 | 65.0 | 61 | 94 | 46 |
+| Shanvon Rutmont | C | 58 | 74 | 64.4 | +0 | 64.4 | 77 | 98 | 49 |
+| DeVonte Marshham | LG | 50 | 54 | 51.6 | +0 | 51.6 | 287 | 313 | 270 |
 
 ## Defensive line — shift 0
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -2 | Rank at 2 |
 |---|---|---|---|---|---|---|---|---|---|
-| Cornelius Hollsley | LDE | 75 | 92 | 81.8 | +0 | 81.8 | 7 | 9 | 3 |
-| Damari Knightton | DT | 69 | 90 | 77.4 | +0 | 77.4 | 16 | 23 | 10 |
-| Samuel Fenman | DT | 69 | 81 | 73.8 | +0 | 73.8 | 34 | 39 | 24 |
-| Simon Westton | LDE | 66 | 77 | 70.4 | +0 | 70.4 | 50 | 63 | 38 |
-| Bennett Wardley | LDE | 48 | 61 | 53.2 | +0 | 53.2 | 214 | 236 | 192 |
+| Clinton Norman | NT | 72 | 83 | 76.4 | +0 | 76.4 | 8 | 12 | 7 |
+| Randall Elmwick | NT | 62 | 92 | 74.0 | +0 | 74.0 | 14 | 19 | 10 |
+| Quinn Drumstone | DT | 68 | 82 | 73.6 | +0 | 73.6 | 15 | 23 | 12 |
+| Feleti Dale | RDE | 66 | 81 | 72.0 | +0 | 72.0 | 21 | 29 | 16 |
+| Yusuf Stanworth | DT | 53 | 69 | 59.4 | +0 | 59.4 | 159 | 189 | 127 |
 
 ## Edge rusher — shift 1
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -1 | Rank at 3 |
 |---|---|---|---|---|---|---|---|---|---|
-| Nico Dorfield | Edge | 79 | 90 | 83.4 | +1 | 84.4 | 2 | 5 | 1 |
-| Marandre Falell | Edge | 70 | 87 | 76.8 | +1 | 77.8 | 13 | 22 | 10 |
-| Peter Sutson | Edge | 72 | 80 | 75.2 | +1 | 76.2 | 22 | 30 | 14 |
-| Esteban Oakford | Edge | 68 | 81 | 73.2 | +1 | 74.2 | 31 | 36 | 23 |
-| Salvador Barkley | Edge | 52 | 62 | 56.0 | +1 | 57.0 | 163 | 183 | 145 |
+| Marmar Beard | Edge | 63 | 83 | 71.0 | +1 | 72.0 | 21 | 29 | 14 |
+| Maurice Bradburn | Rush specialist | 63 | 70 | 65.8 | +1 | 66.8 | 45 | 65 | 32 |
+| Pierce Caldman | Edge | 58 | 74 | 64.4 | +1 | 65.4 | 56 | 83 | 43 |
+| LaVin Walhurst | Edge | 58 | 73 | 64.0 | +1 | 65.0 | 61 | 93 | 47 |
+| Damarion Saxridge | OLB | 47 | 72 | 57.0 | +1 | 58.0 | 184 | 213 | 147 |
 
 ## Linebacker — shift -1
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -3 | Rank at 1 |
 |---|---|---|---|---|---|---|---|---|---|
-| Herbert Silvermore | MIKE | 73 | 89 | 79.4 | -1 | 78.4 | 12 | 20 | 9 |
-| Jemal Thackwood | SAM | 70 | 84 | 75.6 | -1 | 74.6 | 27 | 35 | 19 |
-| Evan Pensley | MIKE | 72 | 81 | 75.6 | -1 | 74.6 | 27 | 35 | 19 |
-| Chase Norsley | MIKE | 69 | 84 | 75.0 | -1 | 74.0 | 32 | 38 | 26 |
-| Jeff Walberg | WILL | 52 | 66 | 57.6 | -1 | 56.6 | 168 | 193 | 146 |
+| Elias Wardale | Sub linebacker | 59 | 74 | 65.0 | -1 | 64.0 | 80 | 104 | 52 |
+| Joshua Cartward | SAM | 50 | 84 | 63.6 | -1 | 62.6 | 97 | 131 | 72 |
+| Knox Dunwick | WILL | 60 | 66 | 62.4 | -1 | 61.4 | 117 | 156 | 88 |
+| Leroy Carrworth | Sub linebacker | 58 | 66 | 61.2 | -1 | 60.2 | 140 | 178 | 105 |
+| Bryant Flynn | Sub linebacker | 47 | 60 | 52.2 | -1 | 51.2 | 293 | 315 | 264 |
 
 ## Cornerback — shift 0
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -2 | Rank at 2 |
 |---|---|---|---|---|---|---|---|---|---|
-| Dante Sutburn | Outside | 79 | 91 | 83.8 | +0 | 83.8 | 4 | 7 | 1 |
-| Malcom Dalhurst | Outside | 72 | 90 | 79.2 | +0 | 79.2 | 10 | 16 | 8 |
-| Jabril Walley | Nickel | 72 | 84 | 76.8 | +0 | 76.8 | 17 | 25 | 12 |
-| Brayan Thornwick | Outside | 66 | 84 | 73.2 | +0 | 73.2 | 36 | 42 | 24 |
-| Keron Atherley | Outside | 53 | 66 | 58.2 | +0 | 58.2 | 146 | 171 | 136 |
+| Jasean Greyridge | Nickel | 87 | 91 | 88.6 | +0 | 88.6 | 1 | 2 | 1 |
+| Buck Falland | Nickel | 77 | 91 | 82.6 | +0 | 82.6 | 4 | 4 | 4 |
+| Ricky Goldard | Outside | 72 | 85 | 77.2 | +0 | 77.2 | 7 | 11 | 6 |
+| Darmond Mansdale | Outside | 71 | 77 | 73.4 | +0 | 73.4 | 17 | 24 | 12 |
+| LaMari Stanwick | Outside | 61 | 67 | 63.4 | +0 | 63.4 | 87 | 112 | 63 |
 
 ## Safety — shift -1
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -3 | Rank at 1 |
 |---|---|---|---|---|---|---|---|---|---|
-| Rhys Hamland | Single high | 74 | 92 | 81.2 | -1 | 80.2 | 9 | 12 | 6 |
-| Mitchell Selworth | Box | 67 | 88 | 75.4 | -1 | 74.4 | 29 | 37 | 21 |
-| DeRell Shawworth | Box | 64 | 80 | 70.4 | -1 | 69.4 | 55 | 68 | 42 |
-| Gerard Bell | Big nickel | 67 | 73 | 69.4 | -1 | 68.4 | 65 | 76 | 51 |
-| Jordan Radmont | Two high | 56 | 62 | 58.4 | -1 | 57.4 | 159 | 179 | 145 |
+| Braxton Craig | Box | 71 | 85 | 76.6 | -1 | 75.6 | 11 | 14 | 7 |
+| Jabril Gallegos | Big nickel | 64 | 80 | 70.4 | -1 | 69.4 | 31 | 40 | 25 |
+| DeVonte Randolph | Big nickel | 66 | 73 | 68.8 | -1 | 67.8 | 39 | 49 | 31 |
+| Gilbert Presman | Two high | 61 | 77 | 67.4 | -1 | 66.4 | 47 | 73 | 35 |
+| Alijah Aldwell | Big nickel | 52 | 68 | 58.4 | -1 | 57.4 | 189 | 230 | 161 |
 
 ## Specialists — shift -14
 
 | Prospect | Role | Overall | Potential | Base value | Shift | Value | Rank | Rank at -16 | Rank at -12 |
 |---|---|---|---|---|---|---|---|---|---|
-| Kerius Shepard | P | 79 | 94 | 85.0 | -14 | 71.0 | 46 | 57 | 37 |
-| Taulia Caldham | LS | 70 | 94 | 79.6 | -14 | 65.6 | 82 | 105 | 67 |
-| Toks Caldburn | P | 68 | 89 | 76.4 | -14 | 62.4 | 111 | 132 | 95 |
-| Alex Crosswin | K | 57 | 68 | 61.4 | -14 | 47.4 | 322 | 347 | 296 |
-| Ethan Medsley | K | 54 | 64 | 58.0 | -14 | 44.0 | 363 | 371 | 338 |
+| Kevonte Nesbitt | K | 70 | 80 | 74.0 | -14 | 60.0 | 145 | 182 | 106 |
+| Colby Ramworth | P | 71 | 77 | 73.4 | -14 | 59.4 | 158 | 188 | 118 |
+| Jermaine Melton | P | 60 | 76 | 66.4 | -14 | 52.4 | 280 | 303 | 247 |
+| Angelo Everhurst | LS | 48 | 71 | 57.2 | -14 | 43.2 | 365 | 371 | 354 |
+| Termarcus Brookberg | K | 48 | 59 | 52.4 | -14 | 38.4 | 375 | 377 | 373 |
 

@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/schemes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -57,6 +58,188 @@ void record_retirement(World& w, const Player& p)
     w.retirements.push_back(r);
 }
 
+void record_class_report(World& w, int year)
+{
+    std::map<std::string, int> roundOf;
+    for (const auto& r : w.draftHistory)
+        if (r.year == year) roundOf[r.playerId] = r.round;
+    std::vector<const Player*> cls;
+    for (const auto& id : [&] { std::vector<std::string> v; for (const auto& [i, r] : roundOf) v.push_back(i); return v; }())
+        if (const Player* p = w.player(id)) cls.push_back(p);
+    for (const auto& p : w.st.players)
+        if (p.status == Status::DraftProspect && p.classYear == year) cls.push_back(&p);
+    auto band = [&](const Player* p) {
+        auto it = roundOf.find(p->id);
+        if (it == roundOf.end()) return std::string("undrafted");
+        return it->second == 1 ? std::string("r1") : it->second <= 3 ? std::string("r2-3") : std::string("r4-7");
+    };
+    std::map<std::string, std::vector<double>> ov, pot;
+    std::map<std::string, std::map<std::string, double>> outcome;
+    std::map<std::string, int> n;
+    int rare = 0, broken = 0, intl = 0, juniors = 0;
+    std::map<int, int> ages;
+    for (const Player* p : cls) {
+        const std::string b = band(p);
+        for (const std::string& k : {b, std::string("all")}) {
+            ov[k].push_back(p->overall);
+            pot[k].push_back(p->overallPotential);
+            ++n[k];
+            auto& o = outcome[k];
+            o["goodNow"] += p->overallPotential - p->overall <= 6;
+            o["goodLater"] += p->room >= 15;
+            o["flat"] += p->room <= 3;
+            o["lateBloomer"] += p->dials.timing >= 1.4;
+            const auto& gd = w.pd.group(p->group);
+            const auto ri = gd.roleAges.find(p->position);
+            const int baseEnd = (ri != gd.roleAges.end() ? ri->second.colAges : gd.colAges)[ColTechnical][1];
+            o["earlyFade"] += p->colAges[ColTechnical].end - baseEnd <= -2;
+            o["longShelf"] += p->colAges[ColTechnical].end - baseEnd >= 2;
+        }
+        bool hasRare = false;
+        for (double r : p->ratings) hasRare = hasRare || r >= 95;
+        rare += hasRare && p->overall < 75;
+        const GroupDef& gd = w.pd.group(p->group);
+        const double lim = w.gen.prog.limitSd + 0.01;
+        broken += std::fabs(p->body.weightLb - gd.weightMean) > lim * gd.weightSd + 1 || std::fabs(p->body.heightIn - gd.heightMean) > lim * gd.heightSd + 1;
+        intl += p->international;
+        juniors += p->bg.junior;
+        ages[p->bg.draftAge > 0 ? p->bg.draftAge : p->age]++;
+    }
+    Json r;
+    r["year"] = year;
+    Json bands = Json::object();
+    for (const auto& [k, v] : ov) {
+        Json o = Json::object();
+        for (const auto& [name, c] : outcome[k]) o[name] = r2(100.0 * c / std::max(1, n[k]));
+        bands[k] = {{"n", n[k]}, {"overallMedian", r2(median(v))}, {"potentialMedian", r2(median(pot[k]))}, {"outcomesPct", o}};
+    }
+    r["bands"] = bands;
+    r["rareOnLow"] = rare;
+    r["bodyBreaks"] = broken;
+    r["internationalPct"] = r2(100.0 * intl / std::max<std::size_t>(1, cls.size()));
+    r["juniorsPct"] = r2(100.0 * juniors / std::max<std::size_t>(1, cls.size()));
+    Json ag = Json::object();
+    for (const auto& [a, c] : ages) ag[std::to_string(a)] = r2(100.0 * c / std::max<std::size_t>(1, cls.size()));
+    r["draftAgePct"] = ag;
+    if (auto it = w.classStrength.find(year); it != w.classStrength.end()) {
+        Json gz = Json::object(), gl = Json::object();
+        for (const auto& [g, z] : it->second.groupZ) gz[g] = r2(z);
+        for (const auto& [g, l] : it->second.groupLevel) gl[g] = l;
+        r["classZ"] = r2(it->second.classZ);
+        r["classMean"] = r2(it->second.classMean);
+        Json gm = Json::object();
+        for (const auto& [g, m] : it->second.groupMean) gm[g] = r2(m);
+        r["groupMean"] = gm;
+        r["classLabel"] = it->second.classLevel;
+        r["groupZ"] = gz;
+        r["groupLabel"] = gl;
+    }
+    w.classReports[year] = r;
+}
+
+namespace {
+
+// Per-season progression measures at the week-1 snapshot; also keeps the outlier sets (#2 section 5).
+Json progression_snapshot(World& w)
+{
+    Json s;
+    std::map<std::string, int> n, n85, best;
+    int total = 0, stars = 0, overPot = 0, owed = 0, reached = 0, olderN = 0;
+    std::map<std::string, int> reachN, reachGot;
+    double owedPts = 0;
+    for (const auto& t : w.L.teams)
+        for (const Player* p : w.on_team(t.id, Status::Roster)) {
+            const std::string g = p->group == "ST" ? p->position : p->group;
+            ++n[g];
+            ++total;
+            if (p->overall >= 85) { ++n85[g]; ++stars; }
+            best[g] = std::max(best[g], p->overall);
+            overPot += p->overall > p->overallPotential + 3;
+            double gap = 0;
+            for (std::size_t i = 0; i < p->mark.size(); ++i)
+                if (p->mark[i] >= 0) gap += p->mark[i] - p->ratings[i];
+            if (gap > 0.05) { ++owed; owedPts += gap; }
+            if (p->age >= 27) {
+                ++olderN;
+                const bool got = p->overall >= p->overallPotential - 2;
+                reached += got;
+                const std::string rb = p->room < 9 ? "room under 9" : p->room < 16 ? "room 9-15" : "room 16+";
+                const std::string tb = p->dials.timing < 0.7 ? "front-loaded" : p->dials.timing > 1.3 ? "back-loaded" : "even";
+                for (const std::string& k : {rb, tb}) { reachN[k]++; reachGot[k] += got; }
+            }
+            const PlayerFile& f = w.files.at(p->id);
+            if (p->group != "QB" && p->group != "ST" && p->age >= 34 && p->overall >= 88) w.outliers["eliteMid30s"].insert(p->id);
+            if (p->age <= 22 && p->overall >= 85) w.outliers["eliteBy22"].insert(p->id);
+            if (f.peakOverall >= 78 && p->age <= 27 && p->overall <= f.peakOverall - 12) w.outliers["earlyCliff"].insert(p->id);
+        }
+    // early cliff: a starter-level player (peak 75+) whose career ended by 27
+    for (const auto& r : w.retirements)
+        if (r.age <= 27 && r.peakOverall >= 80) w.outliers["earlyCliff"].insert(r.playerId);
+    // bloomers from nowhere: undrafted or a late pick now top-10 at his group
+    std::map<std::string, std::vector<std::pair<int, std::string>>> byGroup;
+    for (const auto& t : w.L.teams)
+        for (const Player* p : w.on_team(t.id, Status::Roster)) byGroup[p->group].push_back({p->overall, p->id});
+    for (auto& [g, v] : byGroup) {
+        std::sort(v.rbegin(), v.rend());
+        for (std::size_t i = 0; i < v.size() && i < 10; ++i) {
+            const PlayerFile& f = w.files.at(v[i].second);
+            const Player* p = w.player(v[i].second);
+            if (p && p->classYear > 0 && g != "ST" && (f.draftRound == 0 || f.draftRound >= 5)) w.outliers["bloomerFromNowhere"].insert(v[i].second); // a class the sim made
+        }
+    }
+    Json share = Json::object(), top = Json::object();
+    for (const auto& [g, c] : n) {
+        if (stars > 0 && total > 0) share[g] = r2((static_cast<double>(n85[g]) / stars) / (static_cast<double>(c) / total));
+        top[g] = best[g];
+    }
+    s["starShare"] = share;
+    s["bestByGroup"] = top;
+    s["stars85"] = stars;
+    s["abovePotentialPlus3"] = overPot;
+    s["owedPlayers"] = owed;
+    s["owedMeanPoints"] = r2(owed ? owedPts / owed : 0);
+    s["reachedPotentialPct27"] = r2(100.0 * reached / std::max(1, olderN));
+    Json rby = Json::object();
+    for (const auto& [k, n] : reachN) rby[k] = r2(100.0 * reachGot[k] / std::max(1, n));
+    s["reachedPotentialBy"] = rby; // by his room and his growth timing (progression section 12: not too consistent)
+    // #33: lasting damage since the last snapshot, by the tier recorded in the log line
+    int potLoss = 0;
+    Json byTier = Json::object();
+    for (auto it = w.log.rbegin(); it != w.log.rend() && it->day >= w.lastSnapshotDay - 365; ++it)
+        if (it->kind == "potential_loss") {
+            ++potLoss;
+            for (const char* tier : {"Serious", "Severe", "Major"})
+                if (it->detail.find(std::string("(") + tier + ")") != std::string::npos) byTier[tier] = byTier.value(tier, 0) + 1;
+        }
+    s["potentialLosses"] = potLoss;
+    s["potentialLossesByTier"] = byTier;
+    // #3: team knowledge per side, Expert players, teams still learning
+    double ko = 0, kd = 0;
+    int learning = 0, expert = 0, nk = 0;
+    for (const auto& t : w.L.teams) {
+        const double o = team_scheme_proficiency(w, t.id, true), d = team_scheme_proficiency(w, t.id, false);
+        ko += o;
+        kd += d;
+        learning += (o < 9) + (d < 9);
+        for (const Player* p : w.on_team(t.id, Status::Roster)) {
+            if (p->group == "ST") continue;
+            const bool off = p->group == "QB" || p->group == "RB" || p->group == "FB" || p->group == "WR" || p->group == "TE" || p->group == "OL";
+            expert += effective_scheme(w, p->schemes, team_scheme(w, t.id, off)) >= 17;
+            ++nk;
+        }
+    }
+    const double T = std::max<std::size_t>(1, w.L.teams.size());
+    s["schemes"] = {{"offenceMean", r2(ko / T)}, {"defenceMean", r2(kd / T)}, {"sidesBelowCompetent", learning}, {"expertPct", r2(100.0 * expert / std::max(1, nk))}};
+    Json tr = Json::object();
+    for (const auto& [g, v] : w.positionTrend) tr[g] = r2(v);
+    s["positionTrend"] = tr;
+    Json out = Json::object();
+    for (const auto& [k, ids] : w.outliers) out[k] = static_cast<int>(ids.size());
+    s["outliersSoFar"] = out;
+    return s;
+}
+
+} // namespace
 void take_season_snapshot(World& w)
 {
     const int season = w.year.season;
@@ -306,6 +489,7 @@ void take_season_snapshot(World& w)
         w.devParts.clear();
     }
     if (!w.lastPracticeSummary.is_null()) s["practice"] = w.lastPracticeSummary; // #22 / #32: the season before
+    s["progression"] = progression_snapshot(w); // the progression rebuild's soak measures
     w.seasonSnapshots.push_back(s);
 }
 
@@ -572,15 +756,79 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("joint", "Teams holding joint practices (%; real share about 40-60)", navg("joint", "teamsPct"), 40, 60, 10, 90);
             add("joint", "Joint-practice scuffles a camp, league-wide", navg("joint", "scuffles"), 1, 8, 0, 20);
             add("joint", "Joint-practice brawls a camp, league-wide", navg("joint", "brawls"), 0, 2, -1e18, 6);
-            add("reports", "Own-player band at season end: weak reader minus strong (points)", navg("reports", "bandWeak") - navg("reports", "bandStrong"), 0.2, 5, -0.5, 8);
-            add("reports", "Shown-grade error: weak reader minus strong", navg("reports", "gradeErrWeak") - navg("reports", "gradeErrStrong"), 0.5, 6, 0, 10);
+            // only measurable when the league has both kinds of reader (a run can draw no weak readers at all)
+            if (navg("reports", "bandWeakN") >= 20 && navg("reports", "bandStrongN") >= 20) {
+                add("reports", "Own-player band at season end: weak reader minus strong (points)", navg("reports", "bandWeak") - navg("reports", "bandStrong"), 0.2, 5, -0.5, 8);
+                add("reports", "Shown-grade error: weak reader minus strong", navg("reports", "gradeErrWeak") - navg("reports", "gradeErrStrong"), 0.5, 6, 0, 10);
+            }
             add("reports", "Practice-report holders chronically overloaded (150 %+)", navg("reports", "overloadedHolders"), 0, 0, -1e18, 3);
             add("reports", "Weekly notes flagged notable (%)", navg("reports", "notablePct"), 10, 50, 2, 80);
         }
     }
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);
     add("health", "Rostered players rated 90+", avg([](const Json& s) { return s.at("n90").get<double>(); }), 20, 80);
-    // equilibrium: the trend over the window (least-squares slope a season)
+    // ---- the progression rebuild (#2 sections 5, 8, 11; progression.md section 12; #33; #3)
+    {
+        std::vector<const Json*> cr;
+        for (const auto& [y, r] : w.classReports) cr.push_back(&r);
+        auto cavg = [&](auto get) { std::vector<double> v; for (const Json* r : cr) v.push_back(get(*r)); return mean(v); };
+        auto bandv = [&](const char* b, const char* k) { return cavg([&](const Json& r) { return r.at("bands").contains(b) ? r.at("bands").at(b).value(k, 0.0) : 0.0; }); };
+        auto outc = [&](const char* b, const char* k) { return cavg([&](const Json& r) { return r.at("bands").contains(b) ? r.at("bands").at(b).at("outcomesPct").value(k, 0.0) : 0.0; }); };
+        if (!cr.empty()) {
+            add("draft", "Rookie overall, round 1 (median; #2 about 69, arrivals 60-79)", bandv("r1", "overallMedian"), 66, 72, 58, 80);
+            add("draft", "Rookie overall potential, round 1 (median; about 84)", bandv("r1", "potentialMedian"), 81, 87, 75, 92);
+            add("draft", "Rookie overall, rounds 2-3 (median; about 62)", bandv("r2-3", "overallMedian"), 59, 65, 53, 70);
+            add("draft", "Rookie overall, rounds 4-7 (median; about 56)", bandv("r4-7", "overallMedian"), 53, 59, 47, 64);
+            add("draft", "Undrafted overall (median; about 50)", bandv("undrafted", "overallMedian"), 47, 53, 40, 58);
+            add("development", "Arrives within 6 of potential, % of a class (about 20)", outc("all", "goodNow"), 15, 25);
+            add("development", "Room 15+, % of a class (about 25)", outc("all", "goodLater"), 20, 30);
+            add("development", "Room 3 or less, % of a class (about 5)", outc("all", "flat"), 2, 8);
+            add("development", "Most growth after year 3 (back-loaded timing), % (about 10)", outc("all", "lateBloomer"), 6, 14);
+            add("development", "Peak ends 2+ years before his position's base, % (about 10)", outc("all", "earlyFade"), 6, 14);
+            add("development", "Peak ends 2+ years after his position's base, % (about 10)", outc("all", "longShelf"), 6, 14);
+            for (const char* b : {"r1", "r4-7"}) // the development measures within the round bands (test measures, never labels on players): talent and development unlinked
+                for (const char* k : {"earlyFade", "longShelf"}) // (timing leans later with room by design, so it isn't one)
+                    add("development", std::string(k == std::string("earlyFade") ? "Peak ends 2+ years early" : "Peak ends 2+ years late") + ", " + b + " minus the class (points)", outc(b, k) - outc("all", k), -8, 8);
+            add("development", "A 95+ rating on a sub-75 overall, a class (about 1-2)", cavg([](const Json& r) { return r.value("rareOnLow", 0.0); }), 0.5, 4);
+            add("draft", "Bodies outside their position's limits, a class", cavg([](const Json& r) { return r.value("bodyBreaks", 0.0); }), 0, 0, -1e18, 0);
+            add("draft", "International share of a class (%; 3.5 in 2027, +0.5 a decade)", cavg([](const Json& r) { return r.value("internationalPct", 0.0); }), 2, 7);
+            add("draft", "Juniors, % of a class (28)", cavg([](const Json& r) { return r.value("juniorsPct", 0.0); }), 24, 32);
+            // class strength: modest overall, aggressive by group
+            std::vector<double> cz, gz;
+            for (const Json* r : cr) { // in talent points: the class's mean against each group's mean within it
+                const double cm = r->value("classMean", 0.0);
+                cz.push_back(cm);
+                if (r->contains("groupMean"))
+                    for (auto it = r->at("groupMean").begin(); it != r->at("groupMean").end(); ++it) gz.push_back(it.value().get<double>() - cm);
+            }
+            auto sd = [](const std::vector<double>& v) { const double m = mean(v); double s = 0; for (double x : v) s += (x - m) * (x - m); return v.size() > 1 ? std::sqrt(s / (v.size() - 1)) : 0.0; };
+            if (cr.size() >= 3) add("draft", "Group talent spread within a class over the class-to-class spread (groups swing more)", sd(gz) / std::max(0.05, sd(cz)), 1.5, 10);
+        }
+        const auto P = [](const Json& s, const char* k) { return s.value("progression", Json::object()).value(k, 0.0); };
+        add("stars", "Rostered players 85+", avg([&](const Json& s) { return P(s, "stars85"); }), 50, 200);
+        add("stars", "Rostered players above potential + 3 (never)", avg([&](const Json& s) { return P(s, "abovePotentialPlus3"); }), 0, 0, -1e18, 0.5);
+        add("stars", "Rostered 27+ within 2 of their potential (%)", avg([&](const Json& s) { return P(s, "reachedPotentialPct27"); }), 40, 85);
+        const std::map<std::string, std::pair<double, double>> starTarget{{"QB", {1.2, 1.5}}, {"RB", {1.2, 1.5}}, {"WR", {1.1, 1.4}}, {"TE", {0.5, 0.9}}, {"OL", {0.8, 1.2}},
+                                                                          {"Edge", {0.8, 1.2}}, {"LB", {0.5, 0.9}}, {"CB", {0.8, 1.2}}, {"S", {0.65, 1.05}}};
+        for (const auto& [g, rng] : starTarget)
+            add("stars", g + " share of 85+ players / roster share (position-tiers.md)",
+                avg([&](const Json& s) { return s.value("progression", Json::object()).value("starShare", Json::object()).value(g, 0.0); }), rng.first, rng.second);
+        add("injuries", "Players still owed injury points at week 1", avg([&](const Json& s) { return P(s, "owedPlayers"); }), 20, 400);
+        add("injuries", "Lasting potential damage a season, league-wide", avg([&](const Json& s) { return P(s, "potentialLosses"); }), 5, 120);
+        const auto S = [](const Json& s, const char* k) { return s.value("progression", Json::object()).value("schemes", Json::object()).value(k, 0.0); };
+        add("schemes", "Team scheme knowledge, offence (mean, 1-20)", avg([&](const Json& s) { return S(s, "offenceMean"); }), 9, 16);
+        add("schemes", "Team scheme knowledge, defence (mean, 1-20)", avg([&](const Json& s) { return S(s, "defenceMean"); }), 9, 16);
+        add("schemes", "Expert players in their team's scheme (%; rare outside long-tenured staffs)", avg([&](const Json& s) { return S(s, "expertPct"); }), 1, 20);
+        // outliers per 10 seasons (#2 section 5), from everything seen so far, scaled to 32 teams and 10 seasons
+        if (!w.seasonSnapshots.empty()) {
+            const Json& last = w.seasonSnapshots.back().value("progression", Json::object()).value("outliersSoFar", Json::object());
+            const double scale = 10.0 / std::max<std::size_t>(1, w.seasonSnapshots.size()) * 32.0 / std::max<std::size_t>(1, w.L.teams.size());
+            add("outliers", "Elite (88+) into his mid-30s at a non-QB position, per 10 seasons (2-4)", last.value("eliteMid30s", 0.0) * scale, 2, 4);
+            add("outliers", "Elite (85+) by 22, per 10 seasons (3-5)", last.value("eliteBy22", 0.0) * scale, 3, 5);
+            add("outliers", "Bloomer from nowhere (undrafted / round 5+ to top 10 at his group), per 10 seasons (3-6)", last.value("bloomerFromNowhere", 0.0) * scale, 3, 6);
+            add("outliers", "Early cliff (an 80+ player finished by 27), per 10 seasons (3-5)", last.value("earlyCliff", 0.0) * scale, 3, 5);
+        }
+    }    // equilibrium: the trend over the window (least-squares slope a season)
     auto slope = [&](auto get) {
         const double n = static_cast<double>(snaps.size());
         if (n < 3) return 0.0;

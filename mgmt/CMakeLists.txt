@@ -27,6 +27,8 @@ add_library(footballmgmt
     src/player.cpp
     src/generator.cpp
     src/development.cpp
+    src/progression.cpp
+    src/weekly.cpp
     src/leaguegen.cpp
     src/soak.cpp
     src/fog.cpp
@@ -96,6 +98,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_role_shift.cpp
         tests/test_schemes.cpp
         tests/test_talent_flow.cpp
+    tests/test_knowledge.cpp
         tests/test_market.cpp
         tests/test_practice.cpp
         tests/test_reports.cpp
