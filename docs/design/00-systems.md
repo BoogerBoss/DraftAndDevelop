@@ -673,8 +673,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 22. ~~**Practice types and the weekly schedule**~~ — **done:** approved 2026-11-19 (§10; proposals/22-practice-types.md).
 23. **League identity: rebrand and create your own team** (was C8). Fits with league setup (the editable preset, the
     set history) and later expansion / relocation (§1).
-24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
-    ladders everywhere.
+24. ~~**One wording standard across all rating displays**~~ — **done:** approved 2026-11-20
+    (proposals/24-wording-standard.md): numbers for skills and qualities, words for states, attitudes, likelihoods and
+    categories; **letters for everyone not on your team** (players, prospects, other clubs' staff), replacing the
+    Poor → Elite words everywhere (scout grades, the summary beside your staff's numbers, game-grade bands); your own
+    staff exact, only their potential banded; ladders: knowledge (Unfamiliar → Expert), attitude (Very low → Very
+    high, with arrow), amount (None · Low · Some · Strong · Very strong), likelihood (Very unlikely → Very likely),
+    two-ended (Very A → Very B, Balanced in the middle), risk (… Moderate …), states with their own words; one "Fans"
+    value (#15); "Atmosphere" = the locker room, the stadium's crowd = "Home-field advantage"; owner goals in words;
+    media approval is the one media reading; one data file `ladders.json`. The Cutthroat rename waits on #40.
 25. ~~**When a rating becomes exact**~~ — **done:** approved 2026-11-20 (proposals/25-exact-ratings.md); see §8.
 26. ~~**Proficiency per position or per role**~~ — **done:** per position, approved 2026-11-19 (§4; proposals/26-proficiency-position-or-role.md).
 27. ~~**Align personality traits and hidden traits**~~ — **done:** approved 2026-11-19 as the **one person model**
@@ -722,6 +729,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     code auto-protects the four most valuable at the cut-down), the cut-down to 53, practice-squad elevations and
     call-ups, IR and return designations, waivers and claims, roster-limit warnings, and how it all shows on the roster
     page (Rob 2026-11-20).
+40. **Trades, contracts, free agency and AI GMs: full review** (Rob 2026-11-20): the trade screen and trade finder,
+    extensions, holdouts, tags, rookie deals, the free-agency days, how AI GMs behave and are labelled (the
+    "Cutthroat" GM label clashes with the team identity: rename, #24 Q7). #9 (AI valuation) and #10 (league moves)
+    are the AI rules inside it.
+41. **Approval groups review** (Rob 2026-11-20): the five groups (owner, staff, players, fans, media; 05 S7, 00 §12):
+    what moves each, how each shows, what each does to you (owner patience, free agents' interest, staff mood, the
+    locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
+    owner's side.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

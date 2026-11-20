@@ -1,6 +1,6 @@
 # #24 One wording standard across all rating displays — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 5 of the implementation order. Not current until approved._
+_Status: **approved by Rob 2026-11-20** with the answers under Questions (letters replace the quality words; None added; one Fans value; Atmosphere and Home-field advantage; owner goals in words; own staff exact with banded potential; media approval only; likelihood words; consistency fixes). Q7 waits on backlog #40. Folded into 00. Cut points are placeholders to tune._
 
 ## What exists today
 
@@ -318,6 +318,17 @@ All cut points are **placeholders to tune**; they live in one data file (Build n
   home crowd); 07 V3 (band words); 09 6b (coverage word), 6g (interest gets None; drop media pressure).
 
 ## Questions for Rob
+**Answers 2026-11-20 (Rob):**
+- Q1: **letters, not quality words.** Everyone not on your team shows letters (#36); the quality ladder A becomes the
+  letter scale everywhere it was used (scout grades, the summary beside your own staff's numbers, game-grade bands).
+- Q2: **add None.** Q3: **one "Fans" value** (agreed; #15 settles it).
+- Q4: **"Atmosphere" stays for the locker room; the stadium becomes "Home-field advantage".**
+- Q5: **words** in owner goals. (The + / ++ / − / −− signs are #30's Why? contribution marks, approved 2026-11-19;
+  they stay for Why? factors, not for goals.)
+- Q6: **yes, your own staff exact; only their potential is banded.**
+- Q7: **waits on a full review** of trades, contracts and AI GMs (backlog, see below).
+- Q8: **media approval only.** Q9: **words.** Q10: **agreed.**
+
 1. **One quality ladder: Poor · Average · Good · Great · Elite** (today's scout words) for every quality word,
    including other clubs' staff, the staff chart and game-grade bands? _Recommend: yes._
 2. **Interest gets a fifth step, None** (Not interested), giving None · Low · Some · Strong · Very strong? _Recommend:
