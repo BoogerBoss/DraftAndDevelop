@@ -265,8 +265,14 @@ const char* to_string(EyesStart e);
 // free for the first inside blitzer, the back checking), or a half slide left / right (the centre
 // and the slide side zone, the man side blocks man, the back scans the man side). Auto: Jet for
 // the quick game, otherwise a half slide toward the side the centre's count says.
-enum class Protection : std::uint8_t { Auto, Jet, HalfSlideL, HalfSlideR };
+// Rob 2026-11-20 (rulebook section 10): Slide - all five zone one way, the back takes the backside
+// end; BOB (big on big) - the line man on the four down, the centre on the Mike, the back scans both
+// sides; Seven - a half slide with the tight end in on his edge; Max - Seven plus the fullback (or
+// the second tight end) in, two or three routes.
+enum class Protection : std::uint8_t { Auto, Jet, HalfSlideL, HalfSlideR, SlideL, SlideR, BOB, SevenL, SevenR, MaxL, MaxR };
+constexpr int kProtectionCount = 11;
 const char* to_string(Protection p);
+Vec2 kChipShove(Scalar side); // the chip's (and a kept-in blocker's help) shove on an end on that side
 
 enum class PassOutcome : std::uint8_t { InProgress, Complete, Incomplete, Interception, Sack, Run };
 
@@ -345,6 +351,10 @@ struct PassReport {
     bool fooled = false;           // a disguise fooled him before the snap
     Scalar reid_time = -1;         // when he re-identified the played shell (s), -1 never needed / never did
     Protection protection = Protection::Jet; // the protection played
+    bool scan = false;             // the back's scan tag: he stays in looking until 0.9 s (not 0.6)
+    bool chip = false;             // the back's chip tag: he chips the edge rusher on his way out
+    bool chipped = false;          // ... and landed it
+    int blockers = 5;              // who blocked: the line, plus the back and anyone kept in
     int declared_mike = -1;        // the defender the centre named as the Mike, -1 none
     int slide = 0;                 // the count's slide side (+1 left)
     bool declare_error = false;    // the Mike or the slide was called wrong
@@ -420,6 +430,12 @@ struct PassSetup {
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
     Protection protection = Protection::Auto;
+    // The offense's protection menu (Rob 2026-11-20): with Auto, the AI calls from every protection
+    // (Slide, BOB, Seven, Max and the scan and chip tags) by the look, the concept and the situation;
+    // off, Auto is Jet or the half slide only.
+    bool protection_menu = false;
+    int scan = -1;                 // the back's scan tag: -1 the AI's call, 0 no, 1 yes
+    int chip = -1;                 // the back's chip tag: -1 the AI's call, 0 no, 1 yes
     // Four-man rush games and simulated pressure (13 7, 8; the call sheet sets them):
     bool stunt = false;            // a four-man game on one side (stunt_kind)
     StuntKind stunt_kind = StuntKind::Tex;
@@ -746,6 +762,10 @@ private:
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
     std::array<bool, 5> stay_in_{};      // a tight end or the fullback staying in to block on a pass
     std::array<int, 5> stay_pick_{-1, -1, -1, -1, -1}; // ... and the blitzer he's picked up
+    bool green_rolled_ = false;          // the man defenders on kept-in blockers have decided (rush or stay)
+    std::array<bool, 5> stay_helped_{};  // ... he's given his help on the end (one shove)
+    std::array<int, 5> stay_help_until_{};
+    std::array<int, 5> stay_help_de_{};
     int motion_ = -1;                    // the receiver in motion at the snap
     std::array<bool, 7> lb_{};           // defenders playing as base-package linebackers
     bool inline_te(int i) const { return i >= 0 && (i == te_ || i == te2_); }
@@ -825,8 +845,21 @@ private:
     int helper_sees_ = 0;
     Scalar back_release_ = 0;            // the back checks (pass sets) until then
     void declare_protection(bool run = false); // run: the Mike callout only
-    bool half_slide() const;
+    bool half_slide() const;                     // a half slide, Seven or Max (the half-slide line)
+    bool full_slide() const { return prot_ == Protection::SlideL || prot_ == Protection::SlideR; }
     void half_slide_pickups();
+    Protection call_protection(int threats, const int per_side[2], int slide, Scalar u); // the AI's call (protection_menu)
+    void slide_pickups();                // a full slide's free zone blockers
+    void bob_pickups();                  // BOB: the centre on the Mike, the back scanning both sides
+    void extra_free_inputs(std::vector<BodyInput>& frame); // a full slide's second free blocker
+    void chip_inputs(std::vector<BodyInput>& frame);
+    int back_pair_ = -1;                 // a full slide: the pair the back blocks (the backside end)
+    std::array<int, 2> free_ol_{-1, -1}; // a full slide's free zone blockers (the first is helper_ol_)
+    bool scan_ = false;
+    int chip_side_ = 0;                  // the chip's side (+1 left), 0 none
+    int chip_de_ = -1;                   // ... the end he chips (index into dl_)
+    bool chip_done_ = false;             // landed or given up
+    int chip_force_until_ = -1;          // the chip's shove on the end lasts until this tick
     // Phase A6 (pressure.cpp).
     // The pocket (pocket.cpp).
     Input pocket_ai(Input move, Scalar set, bool steps_done);

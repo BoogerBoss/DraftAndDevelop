@@ -102,6 +102,10 @@ bool g_classic_qb = false; // --classic: the old QB (fixed progression) instead 
 Protection g_protection = Protection::Auto; // --protection jet|left|right: force one protection
 bool g_stunt = false;   // --stunt: every four-man rush runs a Tex stunt
 bool g_creeper = false; // --creeper: every Cover 3 / 3 Match call is a Mike creeper
+bool g_no_menu = false; // --no-menu: games call only Jet and the half slide
+bool g_menu = false;    // --protection menu: the offense's AI calls from the whole protection menu
+int g_personnel = 10;   // --personnel N: the passing tuner's offensive personnel (10, 11, 12, 21, 13, 22)
+int g_scan = -1, g_chip = -1; // --scan / --chip: force the tag on every dropback
 
 // --passing: 7-on-7 pass plays, every concept against every coverage.
 int run_passing(int reps, bool eleven)
@@ -113,6 +117,7 @@ int run_passing(int reps, bool eleven)
         int fooled = 0, fooled_att = 0, honest_att = 0, deep = 0;
         int stunts = 0, passoff[4] = {}, hot_exp = 0, hot_thrown = 0, sight = 0, creepers = 0;
         int scrambles = 0, escapes = 0, slips = 0, grounding = 0, throwaways = 0;
+        int five_man = 0, chips = 0, chipped = 0, scans = 0;
         double yards = 0, air = 0, ttt = 0, sep = 0, fooled_ttt = 0, honest_ttt = 0, fooled_yds = 0, honest_yds = 0;
         std::vector<double> pressure_times;
     };
@@ -142,6 +147,10 @@ int run_passing(int reps, bool eleven)
         if (r.sack_avoided) ++row.slips;
         if (r.grounding) ++row.grounding;
         if (r.thrown_away) ++row.throwaways;
+        if (r.blockers <= 5) ++row.five_man;
+        if (r.chip) ++row.chips;
+        if (r.chipped) ++row.chipped;
+        if (r.scan) ++row.scans;
         if (r.outcome == PassOutcome::Sack) { ++row.sacks; return; }
         ++row.att;
         row.ttt += r.time_to_throw;
@@ -166,7 +175,7 @@ int run_passing(int reps, bool eleven)
                     100 * r.drops / a, 100 * r.hard / a, 100 * r.pbu / a, 100 * r.cmiss / a, 100 * r.away / a, 100 * r.ground / a);
     };
     const auto& book = playbook();
-    Row total, by_cov[kCoverageCount], by_prot[4];
+    Row total, by_cov[kCoverageCount], by_prot[kProtectionCount];
     std::vector<Row> by_play(book.size());
     std::vector<Row> cell(book.size() * kCoverageCount);
     for (int c = 0; c < int(book.size()); ++c) {
@@ -178,6 +187,11 @@ int run_passing(int reps, bool eleven)
                 s.full_line = eleven;
                 s.classic_qb = g_classic_qb;
                 s.protection = g_protection;
+                s.protection_menu = g_menu;
+                s.personnel = g_personnel;
+                s.te_side = (i & 1) ? 1 : -1;
+                s.scan = g_scan;
+                s.chip = g_chip;
                 s.stunt = g_stunt && !(s.coverage == Coverage::Cover0 || s.coverage == Coverage::FireZone);
                 s.creeper = g_creeper && (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match);
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
@@ -253,14 +267,16 @@ int run_passing(int reps, bool eleven)
                     100.0 * total.scrambles / total.plays, 100.0 * total.throwaways / total.plays, 100.0 * total.escapes / total.plays,
                     100.0 * total.slips / total.plays, 100.0 * total.grounding / total.plays,
                     100.0 * total.sacks / std::max(1, total.pressured));
-        std::printf("By protection:");
-        for (int k = 1; k < 4; ++k) {
+        std::printf("By protection (pressure, sacks, unblocked, yards a dropback):\n");
+        for (int k = 1; k < kProtectionCount; ++k) {
             const Row& r = by_prot[k];
             if (!r.plays) continue;
-            std::printf("  %s %d snaps: pressure %.1f%%, sacks %.1f%%, unblocked %.1f%%;", to_string(static_cast<Protection>(k)), r.plays,
-                        100.0 * r.pressured / r.plays, 100.0 * r.sacks / r.plays, 100.0 * r.unblocked / r.plays);
+            std::printf("  %-17s %5d snaps: pressure %4.1f%%, sacks %4.1f%%, unblocked %4.1f%%, %5.2f yd\n", to_string(static_cast<Protection>(k)), r.plays,
+                        100.0 * r.pressured / r.plays, 100.0 * r.sacks / r.plays, 100.0 * r.unblocked / r.plays, r.yards / r.plays);
         }
-        std::printf("\n");
+        std::printf("Five-man protection (nobody but the line blocked) %.1f%% of dropbacks (70+); scan tag %.1f%%, chip tag %.1f%% (landed %.0f%% of them)\n",
+                    100.0 * total.five_man / total.plays, 100.0 * total.scans / total.plays, 100.0 * total.chips / total.plays,
+                    100.0 * total.chipped / std::max(1, total.chips));
         const int pressured = std::max(1, total.pressured);
         std::printf("Pressure came from: a lineman beating his block %.0f%%, an unblocked blitzer %.0f%%, a blitzer beating his pickup %.0f%%\n",
                     100.0 * total.source[1] / pressured, 100.0 * total.source[2] / pressured, 100.0 * total.source[3] / pressured);
@@ -685,6 +701,7 @@ int run_games(int games, bool show_log)
         s.teams[0].name = "Home";
         s.teams[1].name = "Away";
         s.seed = 31000ULL + std::uint64_t(g) * 977ULL;
+        s.rules.protection_menu = !g_no_menu;
         Game game(s);
         game.play_all();
         if (show_log && g == 0) {
@@ -816,8 +833,15 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--protection") && i + 1 < argc) {
             const char* v = argv[i + 1];
             g_protection = !std::strcmp(v, "jet") ? Protection::Jet : !std::strcmp(v, "left") ? Protection::HalfSlideL
-                         : !std::strcmp(v, "right") ? Protection::HalfSlideR : Protection::Auto;
+                         : !std::strcmp(v, "right") ? Protection::HalfSlideR : !std::strcmp(v, "slide") ? Protection::SlideL
+                         : !std::strcmp(v, "bob") ? Protection::BOB : !std::strcmp(v, "seven") ? Protection::SevenL
+                         : !std::strcmp(v, "max") ? Protection::MaxL : Protection::Auto;
+            g_menu = !std::strcmp(v, "menu");
         }
+        if (!std::strcmp(argv[i], "--personnel") && i + 1 < argc) g_personnel = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--scan")) g_scan = 1;
+        if (!std::strcmp(argv[i], "--no-menu")) g_no_menu = true;
+        if (!std::strcmp(argv[i], "--chip")) g_chip = 1;
         if (!std::strcmp(argv[i], "--calibrate")) calibrate = true;
         if (!std::strcmp(argv[i], "--separation")) separation = true;
         if (!std::strcmp(argv[i], "--running")) running = true;

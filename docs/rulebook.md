@@ -400,6 +400,67 @@ middle as a robber instead.
     dog: the QB's hot). Seven rush against six; a rusher comes free on 65% of Cover 0 snaps (was
     83%; the research's 35-55% is for a six-man rush).
   - Anyone else coming is unaccounted (the QB's: hot). An edge blitzer outside the slide is one.
+- **The protection menu** (Rob 2026-11-20; R: 13 2.1, 4.3-4.5; `protect.cpp`). Games call from the
+  whole menu (`Rules::protection_menu`); with it off, Auto is Jet or the half slide as above.
+  - **Full slide** (toward a side): every lineman zones the gap on his slide-side shoulder and owns
+    the first down lineman in it; a second lineman in the same gap goes to the next man back. The
+    backside end - outside the backside tackle - is the back's, unless the backside tackle's own gap
+    is empty: then the tackle takes the end and the back checks the backside edge (the first
+    backside blitzer to declare, until 0.6 s). The linemen left with nobody are free zone blockers:
+    each picks up the first blitzer into his gap (half a yard either side), the first also helps
+    inside as the half slide's guard does, the second sits on the inside of the nearest rusher. A
+    back on an end blocks with the back's pickup ratings and reaches for him from 2 m. (T: the back
+    on the end against a plain four-man rush gave up 20% sacks; the tackle taking him when his gap
+    is empty brought it to the half slide's level.) A stunt toward the back's side plays on the
+    slide side instead (not built: a game against the back).
+  - **BOB** (big on big): the four down linemen man-blocked as in Jet; the centre on the declared
+    Mike if he rushes (else, after his read and 6 ticks more, any blitzer passing within 1.5 yd of
+    him); the back scans both sides, closest to the QB first, for the first blitzer to declare (at
+    the line or charging it), until 0.6 s.
+  - **Seven:** a half slide with the tight end kept in on his edge - he takes any blitzer on his half
+    (outside half a yard) inside 3 yd of the line. **Max:** Seven plus the fullback (or the second
+    tight end) - the fullback takes the first blitzer on his side, inside or out. A kept-in man who
+    is the first read runs his route. Each absorbs the next threat on his side in the hot count.
+  - **Kept-in blockers** (all of them, Rob 2026-11-20): with nobody coming between 0.15 and 0.8 s
+    they give the end on their side one shove as he passes (within 1.2 m: about 1500 N back upfield
+    and a little wider, 6 ticks); they release at 1 s unless a blitzer is still coming at the QB on
+    their side (then they wait, to 2 s). A man defender whose man stays in rushes half the time
+    (green dog), decided at 0.4 s; the other half he stays on him. (T: always rushing, Max gave up
+    9.3% sacks against the half slide's 5.8% from the same personnel.) The back's man still always
+    rushes.
+  - **Tags:** *scan* - the back stays in looking until 0.9 s (not 0.6). *Chip* - the back aims at the
+    man-side edge rusher's outside hip (round his tackle, not through him) and, reaching him within
+    1.2 m before 1.1 s, shoves him back upfield (as the kept-in help), then runs his route from
+    there; a blitzer declaring first, he blocks him instead. (T: the research's 0.7 s window - from
+    the gun spot the back never got there; pushed inward, the chip cut the end's corner for him.)
+  - **The call** (AI, T): the quick game, screens, play-action and a box with at most one off-ball
+    threat keep Jet / the half slide. Otherwise weights: half slide 1; Seven 0.45 on a deep drop
+    with a tight end (0.15 other drops); Max 0.2 on deep drops with a fullback or second tight end;
+    full slide 0.6 when the count shows three or more threats on a side (toward them), 0.3 toward an
+    elite edge rusher (pass-rush average 85+), 0.08 otherwise; BOB 0.25 (0.05 against an overload).
+    Against a zero look (nobody deeper than 10.5 yd) Seven and Max x0.2. Scan on 15% of the rest
+    (30% on 3rd and 7+); chip on 4% (50% against an elite edge rusher). The calls roll on the
+    protection's own stream.
+  - **Measured** (T; 11-on-11 tuner, 60 reps x concept x coverage, every dropback forced):
+
+    | Protection | Personnel | Pressure | Sacks | Yards a dropback |
+    |---|---|---|---|---|
+    | Half slide | 10 | 21.8% | 4.5% | 6.14 |
+    | Full slide | 10 | 24.2% | 5.1% | - |
+    | BOB | 10 | 30.2% | 4.6% | 5.85 |
+    | Half slide + scan | 10 | 22.6% | 4.7% | 6.01 |
+    | Half slide + chip | 10 | 25.4% | 5.1% | 6.35 |
+    | Half slide | 11 | 22.2% | 5.2% | 6.33 |
+    | Seven | 11 | 23.2% | 5.5% | 6.21 |
+    | Half slide | 21 | 23.0% | 5.8% | 5.51 |
+    | Max | 21 | 26.3% | 8.2% | 5.15 |
+
+    The chip cuts Cover 0 sacks (7.9% against 12.2%) and costs against man (Cover 1 3.3% against
+    1.2%: the back's route comes late). Max loses to Cover 0 (39.7% sacks: two or three routes
+    against tight man - coverage sacks after 3 s) and to 2-Man (9.6%), which is why the call keeps
+    it to shots and off zero looks. 400 games: 2.76 sacks per team (2.64 before), 21.7 points,
+    7.21 yards a pass attempt. The five-man share (only the line blocked) is about 90% of dropbacks
+    (research 70%+).
 - **The hot count** (R: 13 4.2 step 6, 5.1-5.2; `protect.cpp`, `pressure.cpp`): the off-ball threats
   the protection doesn't absorb - in Jet everyone past the Mike; in a half slide also the first
   slide-side threat inside 3.5 yd (the free guard) and the first man-side one (the back). If one is
@@ -1586,15 +1647,14 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     carries 10+: the boom-or-bust run; NFL power about 4.0-4.3). Inside zone is stuffed only 3%
     (NFL about 17%). The end's spill / box choice is a coin flip until
     the coordinator has the dial.
-  - Six-man protection with a tight end.
   - The call sheet's pressure: a Mike creeper on 10.4% of Cover 3 / 3 Match calls (26% sims x 40%
     creepers; x1.5 on 2nd down and 3rd-and-3-to-7; x the aggression dial), a Tex stunt on 18% of
     four-man rushes (x1.5 on 3rd and 7+, x1.3 in the two-minute drill, x0.5 on 1st and 10), 40% of
     them E-T (section 10). Twists, the other sims, fire-zone variants, mugs, overloads and the
     pressure-style dial are next
     (13 step 5).
-  - Protections beyond Jet and the half slide (full slide, BOB, Seven, Max, scan and chip tags), the
-    zone blocker's roll to an edge rusher, a man blocker freed by a dropping lineman, the pair pool
+  - Protections (section 10 has the menu, Rob 2026-11-20): the zone blocker's roll to an edge rusher,
+    a full slide's back against a stunt, the TE chip, the pair pool
     (a blocker passing his man off), and the pre-snap hot count with sight routes (13 steps 2-5).
     Against Cover 0 a rusher still comes free on 83% of snaps (the green dog or the edge; the
     research's target is 35-55%); with the hot count and sight routes Cover 0 sacks are 9.6% (were

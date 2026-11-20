@@ -108,6 +108,9 @@ struct Rules {
     // clutch, down for the rest (Rob 2026-11-19, design #31: two-sided).
     Scalar clutch_shift = Scalar(5);
     FoulRates fouls;                         // live-ball fouls in the play (passplay.h)
+    // The offense's protection calls (Rob 2026-11-20): the whole menu (slide, BOB, Seven, Max, scan
+    // and chip) or only Jet and the half slide.
+    bool protection_menu = true;
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the

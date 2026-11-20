@@ -50,6 +50,9 @@ void PassPlay::setup_pressure()
     if (setup_.stunt && !setup_.creeper) {
         const Scalar away = w_.body(receivers_[4]).pos.y >= 0 ? Scalar(-1) : Scalar(1);
         stunt_side_ = static_cast<int>(w_.rng().next_unit() < Scalar(1.3) / Scalar(2.3) ? away : -away);
+        // A full slide's backside end is the back's: a game there plays on the slide side instead
+        // (not built: a stunt against the back).
+        if (full_slide() && back_pair_ >= 0 && stunt_side_ == -slide_) stunt_side_ = slide_;
         // stunt_dt_ is the penetrator, stunt_de_ the looper: Tex the tackle penetrates and the end
         // loops; E-T the other way round.
         const int tackle = stunt_side_ > 0 ? 1 : 2, end = stunt_side_ > 0 ? 0 : 3;
@@ -74,6 +77,11 @@ void PassPlay::setup_pressure()
     if (setup_.creeper && (setup_.coverage == Coverage::Cover3 || setup_.coverage == Coverage::Cover3Match)) {
         drop_de_ = lean_ > 0 ? 0 : 3;
         pairs_[std::size_t(drop_de_)]->set_inactive();
+        // A full slide's back had him: he's free - his check, then his route.
+        if (drop_de_ == back_pair_) {
+            back_pair_ = -1;
+            back_blocking_ = false;
+        }
         drop_spot_ = Vec2{yards(7), lean_ * yards(5)};
         report_.creeper = true;
         report_.rushers = 4; // three linemen and the Mike
@@ -189,7 +197,7 @@ void PassPlay::pressure_after_step()
         //         1.5 yd of him.
         if (!stunt_looped_ && t >= stunt_loop_t_) {
             stunt_looped_ = true;
-            const bool zone = half_slide() && slide_ == stunt_side_;
+            const bool zone = (half_slide() || full_slide()) && slide_ == stunt_side_;
             const Scalar base = zone ? Scalar(0.80) : Scalar(0.50); // both zone (the slide side) / both man
             const int gi = pair_ol_[kt], ti = pair_ol_[ke];
             const Scalar ant = Scalar(0.5) * (unit(setup_.line[std::size_t(gi)].anticipation) + unit(setup_.line[std::size_t(ti)].anticipation));
@@ -237,7 +245,7 @@ void PassPlay::pressure_after_step()
     }
     // A man blocker whose man dropped (13 4.3): after his lag + 6 ticks he picks up any unblocked
     // blitzer passing within 1.5 yd of him.
-    if (drop_de_ >= 0) {
+    if (drop_de_ >= 0 && pairs_[std::size_t(drop_de_)]->blocker() != receivers_[4]) {
         const BodyId bl = pairs_[std::size_t(drop_de_)]->blocker();
         int bi = 0;
         for (int k = 0; k < 5; ++k)
