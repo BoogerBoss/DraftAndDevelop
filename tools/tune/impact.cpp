@@ -100,13 +100,17 @@ std::vector<Slot> slots()
         {"RG", "line 3 (right guard)", "RG", ol_fields, false, ol(3)},
         {"WR1", "receiver 0 (outside, boundary)", "Boundary", "speed, hands, route_running, release, ball_tracking, ball_skills, anticipation", true, wr(0)},
         {"WR2", "receiver 3 (outside, boundary)", "Boundary", "speed, hands, route_running, release, ball_tracking, ball_skills, anticipation", false, wr(3)},
-        {"SLOT", "receiver 1 (slot WR, or the tight end's catching: 56% of his snaps are at TE)", "Slot",
+        {"SLOT", "receiver 1 (the left slot receiver; the tight end takes his spot when he lines up left)", "Slot",
          "route_running, hands, speed, anticipation, elusiveness, release, play_recognition, ball_security", false,
          [](Team& t, int v) {
              skill(t.receivers[1], v, {&S::route_running, &S::hands, &S::speed, &S::anticipation, &S::elusiveness, &S::release, &S::play_recognition, &S::ball_security});
          }},
-        {"TE", "the tight ends' blocking (te_block)", "Inline", "strength, technique, footwork, anticipation", true,
-         [](Team& t, int v) { line(t.te_block, v, {&L::strength, &L::technique, &L::footwork, &L::anticipation}); }},
+        {"TE", "the tight end (Team::tight_end, and te_block for his blocking)", "Inline",
+         "route_running, hands, speed, release, ball_skills, anticipation; blocking strength, technique, footwork, anticipation", true,
+         [](Team& t, int v) {
+             skill(t.tight_end, v, {&S::route_running, &S::hands, &S::speed, &S::release, &S::ball_skills, &S::anticipation});
+             line(t.te_block, v, {&L::strength, &L::technique, &L::footwork, &L::anticipation});
+         }},
         {"HB", "receiver 4 (the back)", "HB", "speed, elusiveness, balance, ball_security, break_tackle, trucking, vision, hands, anticipation, route_running", true,
          [](Team& t, int v) {
              skill(t.receivers[4], v,
@@ -312,6 +316,12 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         return std::nan("");
     };
     auto mean2 = [&](const char* a, const char* b) { return 0.5 * (m99(a) + m99(b)); };
+    auto m60 = [&](const char* id) {
+        for (const Result& r : res)
+            if (std::string(r.slot->id) == id) return r.cell[0].margin;
+        return std::nan("");
+    };
+    std::string also; // reported, not judged (#34 addendum 2): the Sam / Will and the fullback
     struct Watch {
         std::string item, result;
         bool pass;
@@ -342,6 +352,13 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         for (const char* id : {"LT", "LG", "C", "RG", "RT"}) ol = std::min(ol, m99(id));
         std::snprintf(buf, sizeof buf, "kicker %+.2f, punter %+.2f; the lowest starting lineman %+.2f", m99("K"), m99("P"), ol);
         watch.push_back({"A 99 kicker below every starting OL slot", buf, m99("K") < ol && m99("P") < ol});
+        // #34 addendum (Rob 2026-11-20): a 99 tight end clearly beats a 60 one - by more than a point a
+        // game (about 2.3 standard errors of the difference).
+        std::snprintf(buf, sizeof buf, "tight end %+.2f at 99, %+.2f at 60 (gap %.2f)", m99("TE"), m60("TE"), m99("TE") - m60("TE"));
+        watch.push_back({"A 99 TE clearly beats a 60 TE", buf, m99("TE") - m60("TE") > 1.0});
+        std::snprintf(buf, sizeof buf, "Sam / Will (base package) %+.2f at 99, %+.2f at 60; fullback %+.2f at 99, %+.2f at 60", m99("SAMWILL"),
+                      m60("SAMWILL"), m99("FB"), m60("FB"));
+        also = buf;
     }
     bool all_pass = true;
     for (const Watch& w : watch) all_pass = all_pass && w.pass;
@@ -417,7 +434,7 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
                      all_pass ? "they all pass - the values are final" : "not all pass yet - the values are pending");
         std::fprintf(f, "**Watch items** (#34 section 4; the 99 margins, judged on order):\n\n| Item | Result | Passes |\n|---|---|---|\n");
         for (const Watch& w : watch) std::fprintf(f, "| %s | %s | %s |\n", w.item.c_str(), w.result.c_str(), w.pass ? "yes" : "**no**");
-        std::fprintf(f, "\n");
+        std::fprintf(f, "\nAlso reported (not judged): %s.\n\n", also.c_str());
         std::fprintf(f, "**Method.** Two even teams (every role 75; the sim's default QB of 80 set to 75 for this). One slot of the test team is set to\n");
         std::fprintf(f, "60, 90 or 99 and the same %d seeds are played with and without it, in %s, the test team home in\n", games,
                      fast ? "fast mode (rulebook section 29)" : "the full engine (not fast mode: section 29's line calibration blunts the line's ratings)");
@@ -467,6 +484,12 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast)
     all.push_back({"QBdec", "QB decisions", "QB", "decisions", false, [](Team& t, int v) { t.qb.decisions = v; }});
     all.push_back({"QBarm", "QB arm", "QB", "arm", false, [](Team& t, int v) { t.qb.arm = v; }});
     all.push_back({"QBpkt", "QB pocket presence", "QB", "pocket", false, [](Team& t, int v) { t.qb.pocket = v; }});
+    // The back, one group at a time (#34 step 3).
+    all.push_back({"HBspd", "", "", "", false, [](Team& t, int v) { t.receivers[4].speed = v; }});
+    all.push_back({"HBelu", "", "", "", false, [](Team& t, int v) { t.receivers[4].elusiveness = v; }});
+    all.push_back({"HBpow", "", "", "", false, [](Team& t, int v) { t.receivers[4].break_tackle = t.receivers[4].trucking = t.receivers[4].balance = v; }});
+    all.push_back({"HBvis", "", "", "", false, [](Team& t, int v) { t.receivers[4].vision = v; }});
+    all.push_back({"HBrec", "", "", "", false, [](Team& t, int v) { t.receivers[4].hands = t.receivers[4].route_running = t.receivers[4].anticipation = v; }});
     std::vector<int> levels;
     for (const char* p = lvls; *p;) {
         levels.push_back(std::atoi(p));
@@ -592,6 +615,83 @@ int run_diag(int games, const char* ids, const char* lvls)
             }
             std::fflush(stdout);
         }
+    }
+    return 0;
+}
+
+// Where the passes go (#34 step 2b): N even-team games; for every throw (not thrown away), the
+// target's slot (A, B, X, Y, RB) - overall, by personnel, on 3rd down, and by concept. Also each
+// slot's catch rate and yards a target. Writes nothing.
+int run_targets(int games)
+{
+    const auto& book = playbook();
+    const std::size_t nc = book.size();
+    // [concept][slot]: targets, catches, yards; plus [nc] = all, [nc+1] = 3rd down, [nc+2..] personnel 10/11/12/21
+    const std::size_t rows = nc + 6;
+    std::vector<std::array<double, 15>> out(static_cast<std::size_t>(games) * rows);
+    std::vector<std::array<double, 32>> side_left(static_cast<std::size_t>(games)), side_n(static_cast<std::size_t>(games));
+    for (auto& x : side_left) x.fill(0);
+    for (auto& x : side_n) x.fill(0);
+    par_for(games, [&](int g) {
+        GameSetup gs;
+        gs.teams[0] = even_team("Home");
+        gs.teams[1] = even_team("Away");
+        gs.seed = 41000ULL + std::uint64_t(g) * 7919ULL;
+        Game game(gs);
+        auto* a = &out[std::size_t(g) * rows];
+        for (std::size_t r = 0; r < rows; ++r) a[r].fill(0);
+        for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+            const PassSetup ps = game.setup_for_next();
+            if (game.over()) break;
+            if (!game.pending()) continue;
+            PassPlay pp(ps);
+            const PassReport r = pp.run();
+            if (!r.run && ps.play >= 0 && std::size_t(ps.play) < nc) {
+                a[std::size_t(ps.play)][14] += 0; // (slot kept for yards)
+                side_left[std::size_t(g)][std::size_t(ps.play)] += pp.read_side() > 0;
+                side_n[std::size_t(g)][std::size_t(ps.play)] += 1;
+            }
+            if (!r.run && !r.thrown_away && r.target >= 0 && r.outcome != PassOutcome::Sack && ps.play >= 0 && std::size_t(ps.play) < nc) {
+                const int t = r.target;
+                const double c = r.outcome == PassOutcome::Complete, y = c ? r.yards / kMetresPerYard : 0;
+                const int pers = ps.personnel == 10 ? 0 : ps.personnel == 11 ? 1 : ps.personnel == 12 ? 2 : ps.personnel == 21 ? 3 : -1;
+                std::size_t rs[4] = {std::size_t(ps.play), nc, ps.down == 3 ? nc + 1 : rows, pers >= 0 ? nc + 2 + std::size_t(pers) : rows};
+                for (std::size_t rr : rs) {
+                    if (rr >= rows) continue;
+                    a[rr][std::size_t(t)] += 1;
+                    a[rr][5 + std::size_t(t)] += c;
+                    a[rr][10 + std::size_t(t)] += y;
+                }
+            }
+            game.apply(r);
+        }
+    });
+    std::vector<std::array<double, 15>> t(rows);
+    for (auto& x : t) x.fill(0);
+    for (int g = 0; g < games; ++g)
+        for (std::size_t r = 0; r < rows; ++r)
+            for (int k = 0; k < 15; ++k) t[r][std::size_t(k)] += out[std::size_t(g) * rows + r][std::size_t(k)];
+    auto line = [&](const char* name, const std::array<double, 15>& x) {
+        const double n = x[0] + x[1] + x[2] + x[3] + x[4];
+        if (n < 1) return;
+        std::printf("%-14s %6.0f thr |", name, n);
+        for (int k = 0; k < 5; ++k) std::printf(" %s %4.1f%%", k == 0 ? "A" : k == 1 ? "B" : k == 2 ? "X" : k == 3 ? "Y" : "RB", 100 * x[std::size_t(k)] / n);
+        std::printf(" | ypt");
+        for (int k = 0; k < 5; ++k) std::printf(" %4.1f", x[std::size_t(k)] > 0 ? x[10 + std::size_t(k)] / x[std::size_t(k)] : 0.0);
+        std::printf("\n");
+    };
+    line("ALL", t[nc]);
+    line("3rd down", t[nc + 1]);
+    const char* pn[4] = {"10 pers", "11 pers", "12 pers", "21 pers"};
+    for (int p = 0; p < 4; ++p) line(pn[p], t[nc + 2 + std::size_t(p)]);
+    for (std::size_t c = 0; c < nc; ++c) {
+        line(book[c].name, t[c]);
+        double l = 0, n = 0;
+        for (int g = 0; g < games; ++g) {
+            l += side_left[std::size_t(g)][c];
+            n += side_n[std::size_t(g)][c];
+        }
+        if (n > 0) std::printf("               read side left %4.1f%% of %0.f dropbacks\n", 100 * l / n, n);
     }
     return 0;
 }

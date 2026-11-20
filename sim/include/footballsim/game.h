@@ -285,6 +285,7 @@ enum Person : int {
     kPersonBenchDB,
     kPersonBenchLB,
     kPersonBenchOL, // the swing lineman
+    kPersonTE,      // the tight end (#34 step 2b): in the tight end's slot (receiver 1 or 2) whenever one is on the field
     kPeople
 };
 std::string person_name(int person);
@@ -297,6 +298,10 @@ struct Team {
     CoachingContext coaching; // game-day staff effects (section 28)
     QbRatings qb;
     std::array<SkillRatings, 5> receivers{};
+    // The tight end (#34 step 2b): his receiving and carrying ratings. He plays the tight end's slot
+    // (receiver 1 with the tight end left, receiver 2 right) in every personnel with one; te_block
+    // is his blocking (and the second tight end's in 12 personnel, who is the slot's receiver).
+    SkillRatings tight_end = tight_end_ratings();
     LinemanRatings te_block = LinemanRatings::overall(72, 115); // the tight ends as blockers (11 / 12 personnel: receiver 1 or 2)
     LinemanRatings fb_block = LinemanRatings::overall(72, 112); // the fullback as a blocker (21 personnel)
     std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()}; // base-package linebackers (Sam / Will)

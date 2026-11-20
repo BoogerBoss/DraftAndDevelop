@@ -53,7 +53,7 @@ std::vector<Vec2> route_shape(Route r)
     switch (r) {
     case Route::Go: return {{40, 0}};
     case Route::Slant: return {{3, 0}, {7.5, -4.5}, {11, -16}, {12, -30}}; // three-step slant: caught 5-8 yards, then flattens
-    case Route::Out: return {{10, 0}, {10, 8}, {10, 25}};
+    case Route::Out: return {{7, 0}, {7, 8}, {7, 25}}; // #34 step 2b: 7 yards (was 10; only the outs concept runs it)
     case Route::Dig: return {{12, 0}, {12, -14}, {12, -30}};
     case Route::Post: return {{12, 0}, {32, -12}};
     case Route::Corner: return {{12, 0}, {28, 10}};
@@ -307,6 +307,7 @@ const std::vector<PassConcept>& playbook()
             {"Boot", {R::DeepDig, R::Drag, R::Flat, R::Go, R::Flat}, {0, 2, 1, 4, 3}, 2.0},
             {"Bubble", {R::Stalk, R::Bubble, R::Bubble, R::Stalk, R::Stalk}, {1, 2, 4, 0, 3}, 0.4}, // the back blocks (T: in the flat he ran under the throw and caught it 4 yd deep)
             {"RB screen", {R::Go, R::Seam, R::Seam, R::Go, R::Screen}, {4, 1, 2, 0, 3}, 1.4},
+            {"Outs", {R::Out, R::Seam, R::Seam, R::Out, R::Flat}, {0, 3, 1, 2, 4}, 1.3},
         };
         // The read engine (12 6). Four verticals: the seams off the safeties, then the go routes.
         b[0].pref = SidePref::Verticals;
@@ -316,9 +317,11 @@ const std::vector<PassConcept>& playbook()
         b[3].drop = Drop::Deep;
         b[4].drop = Drop::Rhythm;
         b[5].drop = Drop::Rhythm;
-        steps(b[0], {st(T::Vertical, K::Post, 1, 2, 1.7, 1.7, 9, 2.3), st(T::GoRoute, K::None, 0, 3, 2.2, 2.2, 2.3, 2.7)});
+        // (#34 step 2b: the go step opens at 2.0 s, was 2.2, and stays to 3.0, was 2.7; the checkdown
+        // from 2.8, was 2.5. T: the outside go routes were thrown 2% of the time each.)
+        steps(b[0], {st(T::Vertical, K::Post, 1, 2, 1.7, 1.7, 9, 2.1), st(T::GoRoute, K::None, 0, 3, 2.0, 2.0, 2.3, 3.0)});
         b[0].checkdown = {4, -1};
-        b[0].checkdown_from = 2.5;
+        b[0].checkdown_from = 2.8;
         b[0].read_text = "seams off the safeties, then the go routes";
         // Slant-flat: out-in on the flat defender, then the other side.
         steps(b[1], {st(T::OutIn, K::Flat, 1, 0, 0.95, 0.95, 9, 1.45)
@@ -348,14 +351,19 @@ const std::vector<PassConcept>& playbook()
         b[3].read_text = "seam, then the deep dig off the hook, then the curl";
         // Curl-flat: high-low the curl defender, then the other side.
         b[4].pref = SidePref::CurlFlat;
-        steps(b[4], {st(T::HighLow, K::Curl, 0, 1, 1.6, 1.0, 2.2, 2.5, 1), st(T::HighLow, K::Curl, 3, 2, 1.6, 1.0, 2.4, 2.7, 2, -1)});
+        // (#34 step 2b: the curls open at 1.4 s, were 1.6; the back's drag from 2.3 s. T: the curls were
+        // thrown 2% / 11%, the back 42%.)
+        steps(b[4], {st(T::HighLow, K::Curl, 0, 1, 1.4, 1.0, 2.2, 2.5, 1), st(T::HighLow, K::Curl, 3, 2, 1.4, 1.0, 2.4, 2.7, 2, -1)});
         b[4].checkdown = {4, -1};
+        b[4].checkdown_from = 2.3;
         b[4].read_text = "curl or flat off the curl defender";
         b[4].te_route = static_cast<int>(R::Hitch); // the stick under the curl (as slant-flat)
         // Mesh (designed to the corner side, right): vs zone corner-flat, then the crossers
         // sitting, then the post; vs man the crossers out of the mesh, then the corner.
         b[5].side = -1;
-        steps(b[5], {st(T::HighLow, K::Flat, 0, 4, 1.8, 1.8, 9, 2.3, -1, 1, 1), st(T::Iso, K::None, 1, 2, 1.4, 1.4, 9, 1.9, -1, 1, 2),
+        // (#34 step 2b: vs zone the corner opens at 1.7 s and the back's flat at 2.0, both were 1.8. T:
+        // the back was 48% of mesh's targets.)
+        steps(b[5], {st(T::HighLow, K::Flat, 0, 4, 1.7, 2.0, 9, 2.3, -1, 1, 1), st(T::Iso, K::None, 1, 2, 1.4, 1.4, 9, 1.9, -1, 1, 2),
                      st(T::Iso, K::None, 1, 2, 1.6, 1.6, 9, 2.4, -1, 1, 1), st(T::Progression, K::None, 0, -1, 1.9, 1.9, 9, 2.4, -1, 1, 2),
                      st(T::Seam, K::None, 3, -1, 2.0, 2.0, 9, 2.8, -1, 1, 1)});
         b[5].checkdown = {4, -1};
@@ -386,8 +394,10 @@ const std::vector<PassConcept>& playbook()
         b[8].te_concept = true;
         b[8].drop = Drop::Rhythm;
         b[8].fake = Scalar(0.55);
-        steps(b[8], {st(T::Progression, K::None, 1, -1, 2.4, 2.4, 9, 3.1), st(T::Progression, K::None, 0, -1, 2.6, 2.6, 9, 3.3),
-                     st(T::Progression, K::None, 2, -1, 2.8, 2.8, 9, 3.4)});
+        // (#34 step 2b: the post from 2.5 s, was 2.6, and the go away as a last read. T: the outside
+        // receivers were 0.8% of PA cross's targets.)
+        steps(b[8], {st(T::Progression, K::None, 1, -1, 2.4, 2.4, 9, 3.1), st(T::Progression, K::None, 0, -1, 2.5, 2.5, 9, 3.3),
+                     st(T::Progression, K::None, 2, -1, 2.8, 2.8, 9, 3.4), st(T::Progression, K::None, 3, -1, 3.0, 3.0, 9, 3.6)});
         b[8].checkdown = {4, -1};
         b[8].checkdown_from = 3.0;
         b[8].read_text = "play-action: the Y's deep cross, then the post, then the drag";
@@ -419,6 +429,16 @@ const std::vector<PassConcept>& playbook()
         b[11].set_time = Scalar(1.1); // he sells the deep drop, then dumps it (T: at the drop's 1.35 s the rushers let go got there first: 7.7% sacks)
         steps(b[11], {st(T::Progression, K::None, 4, -1, 1.15, 1.15, 9, 2.6)});
         b[11].read_text = "the back's slip screen";
+        // Outs (#34 step 2b): both #1s run 10-yard outs, the #2s run the seams to hold the safeties,
+        // the back the flat. The out his side, then the seam his side, then the out away; the back
+        // from 2.4 s. (The playbook had no concept with an outside receiver's intermediate route as
+        // its first read; real offences give outside receivers ~36% of targets.)
+        b[12].drop = Drop::Rhythm;
+        steps(b[12], {st(T::Progression, K::None, 0, -1, 1.2, 1.2, 9, 1.9), st(T::Seam, K::None, 1, -1, 1.8, 1.8, 9, 2.4),
+                      st(T::Progression, K::None, 3, -1, 1.7, 1.7, 9, 2.5)});
+        b[12].checkdown = {4, -1};
+        b[12].checkdown_from = 2.4;
+        b[12].read_text = "the out, then the seam, then the out away";
         return b;
     }();
     return book;
@@ -521,12 +541,19 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
             setup_.defenders[std::size_t(k)] = setup_.backers[std::size_t(k - 2)];
         }
     } else if (pk == DefPackage::Nickel || pk == DefPackage::BigNickel) {
-        lb_[3] = true;
-        setup_.defenders[3] = setup_.backers[1];
-        if (pk == DefPackage::BigNickel) {
-            setup_.defenders[2] = sixth_db; // the third safety plays the nickel's spot
-            big_nickel_ = true;
-        }
+        // The linebacker's side (#34 step 2b): over an in-line tight end; away from a flexed one (the
+        // nickel or big nickel takes him); with neither, by the play's seed. (It was always the right
+        // slot, so the left side always had the extra defensive back: the QB read right 60-70% of
+        // the time and the left #1 was thrown to a third as often as the right.)
+        const bool lb_left = te_ >= 0 ? setup.te_side > 0 : flex_ >= 0 ? setup.te_side < 0 : ((setup.seed >> 11) & 1) != 0;
+        const SkillRatings nickel_db = pk == DefPackage::BigNickel ? sixth_db : setup_.defenders[2]; // the third safety plays the nickel's spot
+        big_nickel_ = pk == DefPackage::BigNickel;
+        const int lb = lb_left ? 2 : 3;
+        nickel_slot_ = 5 - lb;
+        lb_[std::size_t(lb)] = true;
+        setup_.defenders[std::size_t(lb)] = setup_.backers[1];
+        setup_.defenders[std::size_t(nickel_slot_)] = nickel_db;
+        report_.nickel_lb_left = lb_left;
     }
     for (int k = 0; k < 7; ++k) report_.linebackers[std::size_t(k)] = lb_[std::size_t(k)];
     auto spot_of = [&](int i) {
@@ -1864,7 +1891,8 @@ Input PassPlay::receiver_ai(int i)
 }
 
 // How open he'll still be when the ball gets there: defenders close while it's in the air, so a
-// deep window has to be wider than a short one.
+// deep window has to be wider than a short one. (#34 step 2b tried letting a man trailing a deep
+// receiver close slower: it opened the seams, not the outside, and sacks fell to 2.0 a game.)
 Scalar PassPlay::window_of(int i) const
 {
     const Vec2 qb = w_.body(qb_).pos;
@@ -2035,8 +2063,9 @@ void PassPlay::resolve_ball()
             // Longer throws are harder to catch: over the shoulder, in traffic, a harder ball.
             const Scalar air = length(b.pos - throw_from_);
             // Ball tracking (Rob 2026-11-18): on a deep ball (over 15 m) the distance and adjustment
-            // penalties scale by 1 + 1.6 x (0.75 - ball tracking) - 0.6 at 99, 1.4 at 50, 1 at 75.
-            const Scalar track = air > 15 ? Scalar(1) + Scalar(1.6) * (Scalar(0.75) - unit(setup_.receivers[ri].ball_tracking)) : Scalar(1);
+            // penalties scale by 1 + 2.2 x (0.75 - ball tracking) - 0.47 at 99, 1.55 at 50, 1 at 75 (#34 step 2b: was
+            // 1.6 x - 0.6 at 99, 1.4 at 50).
+            const Scalar track = air > 15 ? Scalar(1) + Scalar(2.2) * (Scalar(0.75) - unit(setup_.receivers[ri].ball_tracking)) : Scalar(1);
             // How well it's placed for him: where the ball comes down against where he is (Rob
             // 2026-11-18). (It was the distance on the first tick the ball came within his reach -
             // always the edge of it - so nearly every catch paid the whole awkward-ball penalty:
@@ -2988,7 +3017,7 @@ void PassPlay::tag_roles()
         const Job j = roles_[std::size_t(k)].job;
         if (k < 2) r = SnapRole::Outside;
         else if (k < 4 && lb_[std::size_t(k)]) r = ((k == 2) == strong_left) ? SnapRole::Sam : SnapRole::Will;
-        else if (k == 2) r = big_nickel_ ? SnapRole::BigNickel : SnapRole::Nickel;
+        else if (k == nickel_slot_) r = big_nickel_ ? SnapRole::BigNickel : SnapRole::Nickel;
         else if (k == 3) r = SnapRole::Dime; // the sixth defensive back
         else if (k == 4) r = SnapRole::Mike;
         else if (j == Job::FreeSafety || j == Job::PostSafety) r = SnapRole::SingleHigh;

@@ -97,6 +97,7 @@ std::string person_name(int p)
     case kPersonBenchDB: return "bench defensive back";
     case kPersonBenchLB: return "bench linebacker";
     case kPersonBenchOL: return "bench lineman";
+    case kPersonTE: return "tight end";
     default: return "?";
     }
 }
@@ -173,6 +174,11 @@ void Game::roll_form()
             coach_off_[std::size_t(t)][std::size_t(h)] = static_cast<int>(std::lround(Scalar(d) * r.coach_scale));
             if (h == 0) stats_[std::size_t(t)].coach_off = coach_off_[std::size_t(t)][std::size_t(h)];
         }
+    }
+    // The tight end (#34 step 2b; rolled last so the others' rolls don't move).
+    for (int t = 0; t < 2; ++t) {
+        Team& tm = day_[std::size_t(t)];
+        if (const int d = roll(t, "tight end", tm.tight_end.consistency)) take(tm.tight_end, d);
     }
 }
 
@@ -252,6 +258,7 @@ int Game::stamina_of(int t, int p) const
     case kPersonBenchDT: return tm.bench.tackle.stamina;
     case kPersonBenchDB: return tm.bench.db.stamina;
     case kPersonBenchOL: return tm.bench.ol.stamina;
+    case kPersonTE: return tm.tight_end.stamina;
     default: return tm.bench.lb.stamina;
     }
 }
@@ -319,6 +326,9 @@ void Game::prepare_snap(PassSetup& s, int o)
         rotate(ld, ds, kPersonBenchDB, {&def.def[0], &def.def[1], &def.def[2], &def.def[3], &def.def[5], &def.def[6]}, er.share_db, er.out_at);
         rotate(ld, ds, kPersonBenchLB, {&def.def[4], &def.backers[0], &def.backers[1]}, er.share_lb, er.out_at);
     }
+    // The tight end (#34 step 2b) takes the tight end's slot whenever one is on the field (no bench
+    // tight end: he doesn't rotate).
+    if (s.personnel != 10) off.rec[s.te_side > 0 ? 1 : 2] = kPersonTE;
     const Team& T = day_[std::size_t(o)];
     const Team& D = day_[std::size_t(d)];
     auto skill = [](const Team& tm, int p) -> SkillRatings {
@@ -329,6 +339,7 @@ void Game::prepare_snap(PassSetup& s, int o)
         case kPersonBenchRB: return tm.bench.rb;
         case kPersonBenchWR: return tm.bench.wr;
         case kPersonBenchDB: return tm.bench.db;
+        case kPersonTE: return tm.tight_end;
         default: return tm.bench.lb;
         }
     };
@@ -409,6 +420,13 @@ void Game::energy_play(const PassReport& rep, bool hurry)
 // safety (the sixth defensive back, in 2) or the slot's own man.
 int Game::def_person(const PassReport& rep, int k) const
 {
+    const bool nickel = rep.package == DefPackage::Nickel || rep.package == DefPackage::BigNickel;
+    if (nickel && rep.nickel_lb_left && (k == 2 || k == 3)) {
+        // The linebacker on the left (#34 step 2b): backer 1 in slot 2, the nickel (or the third
+        // safety) in slot 3.
+        if (k == 2) return def_lineup_.backers[1];
+        return rep.package == DefPackage::BigNickel ? def_lineup_.def[3] : def_lineup_.def[2];
+    }
     if ((k == 2 || k == 3) && rep.linebackers[std::size_t(k)]) return def_lineup_.backers[std::size_t(k - 2)];
     if (k == 2 && rep.package == DefPackage::BigNickel) return def_lineup_.def[3];
     return def_lineup_.def[std::size_t(k)];
@@ -468,6 +486,7 @@ int Game::resilience_of(int t, int p) const
     if (p >= kPersonReceiver && p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].resilience;
     if (p == kPersonBenchRB) return tm.bench.rb.resilience;
     if (p == kPersonBenchWR) return tm.bench.wr.resilience;
+    if (p == kPersonTE) return tm.tight_end.resilience;
     return 10;
 }
 
@@ -1076,9 +1095,13 @@ PassSetup Game::setup_for_next()
         // short and medium downs, stick-nod as a shot, PA cross on early downs (6, 7, 8).
         const bool te = s.personnel != 10;
         std::vector<int> pool;
-        if (dist <= 3) pool = {1, 4, 5, 2};
-        else if (dist >= 7) pool = {0, 2, 3, 5};
-        else pool = {0, 1, 2, 3, 4, 5};
+        // (#34 step 2b: four verticals only on long distances, curl-flat joins them there. T: verticals
+        // in every pool were 18% of throws and their outside go routes 2% each.)
+        // The concepts whose first reads are the outside receivers - slant-flat, smash, outs - twice
+        // (T: the outside receivers drew 22% of targets, NFL ~36%).
+        if (dist <= 3) pool = {1, 1, 4, 5, 2, 2};
+        else if (dist >= 7) pool = {0, 2, 2, 3, 5, 4, 12, 12};
+        else pool = {1, 1, 2, 2, 3, 4, 5, 12, 12};
         if (te && dist <= 6) pool.push_back(6);
         if (te && state_.down <= 2 && dist >= 4) pool.push_back(8); // play-action: early downs (NFL ~25% of early-down dropbacks)
         if (te && state_.down <= 2 && dist >= 3) pool.push_back(9); // the bootleg (Rob 2026-11-19)
@@ -1094,7 +1117,7 @@ PassSetup Game::setup_for_next()
             // and mesh need him, and from 12 / 21 he's a blocker (T: 2.2-3.9 yards a dropback). Verticals
             // with the tight ends up the seams, dagger, slant-flat, Y-option, and play-action twice
             // over on early downs and in short yardage (NFL: play-action is heaviest from 12 and 21).
-            pool = {0, 1, 3};
+            pool = {0, 1, 3, 12};
             if (dist <= 6) pool.push_back(6);
             if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {8, 8, 9});
             if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);

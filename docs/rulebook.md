@@ -784,6 +784,12 @@ Routes stay 3 m inside the sidelines and short of the end line.
 | Stick-nod (by the tight end's side) | hitch (#1 his side) | **stick-nod** (the Y) | seam (#2 away) | post (#1 away) | flat | Y, #1 away, #1 his side, RB, #2 away | 1.6 |
 | PA cross (by the tight end's side) | post (#1 his side) | dig (the Y's cross at 12) | drag (#2 away) | go (#1 away) | flat after the fake | #1 his side, Y, RB, #2 away, #1 away | 2.0 |
 | Boot (by the tight end's side) | deep dig (the over, #1 his side) | drag (the Y, across) | flat (#2 away) | go (#1 away) | flat after the fake | #1 his side, #2 away, Y, RB, #1 away | 2.0 |
+| Outs (#34 step 2b) | out (7 yd) | seam | seam | out (7 yd) | flat | A Y B X RB | 1.3 |
+
+- **Outs** (#34 step 2b; T): both #1s run 7-yard outs, the #2s run the seams to hold the safeties,
+  the back the flat. Read: the out on his side (from 1.2 s to 1.9), the seam on his side (1.8-2.4),
+  the out away (1.7-2.5); the back from 2.4 s. (The playbook had no concept whose first read was an
+  outside receiver's intermediate route; the out was 10 yards and nothing ran it.)
 
 - **Tight-end concepts** (Rob 2026-11-18; section 22): routes and the read go by the tight end's
   side - #1 there, the Y (him), #2 away, #1 away, the back - and the read starts on his side. In 10
@@ -844,8 +850,12 @@ The read engine's steps per concept are in section 14.
     17+ -10 points, trailing by 17+ +12 points.
   - **Head coach aggression** (`Team::hc`, 0-100, 50 = league average): +5 points of pass rate on
     early downs at 100, -5 at 0.
-  - **Concepts by distance:** 3 or less to go: slant-flat, curl-flat, mesh, smash. 7 or more:
-    four verticals, smash, dagger, mesh. Otherwise any. With a tight end (11 personnel) Y-option
+  - **Concepts by distance** (#34 step 2b; T): 3 or less to go: slant-flat x2, curl-flat, mesh,
+    smash x2. 7 or more: four verticals, smash x2, dagger, mesh, curl-flat, outs x2. Otherwise
+    slant-flat x2, smash x2, dagger, curl-flat, mesh, outs x2 (four verticals only on long
+    distances). From 12 and 21 personnel outs joins verticals, slant-flat and dagger. (The concepts
+    whose first reads are the outside receivers count twice: with each concept once and verticals
+    everywhere, outside receivers drew 22% of targets, NFL ~36%.) With a tight end (11 personnel) Y-option
     joins at 6 or less to go, stick-nod - a shot - at 4 or more but only on 30% of those calls (T:
     every time it was eligible, 7.8 yards a pass attempt in games), PA cross on 1st and 2nd
     down at 4 or more to go (NFL: play-action about 25% of early-down dropbacks), and the boot on
@@ -1006,9 +1016,9 @@ are all his **decisions** rating (r below = decisions / 100).
   keeps the step alive until it closes.
 - **Playing to his receivers** (#34 fix pass, section 31): a receiver's quality is the mean of his
   route running, release, speed, hands and ball skills. Picking the read's side, each side scores
-  2.5 x (its better receiver's quality - 0.75) on top of the coverage reasons (a 99 receiver: +0.6,
-  as much as the concept's own side preference). The window bar is 1.2 x (quality - 0.75) m lower
-  for him (0.29 m at 99, 0.18 m higher at 60): he trusts the star to win it covered. (A first version
+  4 x (its better receiver's quality - 0.75) on top of the coverage reasons (a 99 receiver: +0.96,
+  more than the concept's own side preference; step 2b, was 2.5). The window bar is 1.6 x (quality - 0.75) m lower
+  for him (0.38 m at 99, 0.24 m higher at 60; step 2b, was 1.2): he trusts the star to win it covered. (A first version
   also scored the corner on that side; reading away from a good corner before the snap then cost
   nothing with even receivers and left the corner worth nothing, so the corner has to be beaten in the
   window instead.)
@@ -1023,7 +1033,8 @@ are all his **decisions** rating (r below = decisions / 100).
   skills), knocked down 0.2 x (0.5 + ball skills) (a quarter each at 75); otherwise his chances at the
   ball and at the catch point are interceptions x4. In games about 5% of a 75 QB's throws are blind
   ones and 18% of those are picked.
-- **The checkdown** (12 5.10) isn't eligible until 1.1 s after the set (0.9 + 0.4 x a throws-
+- **The checkdown** (12 5.10) isn't eligible until 1.5 s after the set (#34 step 2b; it was 1.1, and the
+  back drew 26% of targets, NFL ~19%) (the research's 0.9 + 0.4 x a throws-
   deep tendency of 0.5) and its own "from" time, unless his steps are done. Then he takes it if its
   window passes the bar.
 - **3rd and 4th down** (12 8.2): if he's looking past short routes, for 0.6 s after the drop a catch
@@ -1174,8 +1185,9 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     - A ball he had to adjust to: 0.09 per m off target beyond 0.6 m, at most 0.3; on a ball over
       15 m x1.6.
     - **Ball tracking** (`SkillRatings::ball_tracking`): on a ball over 15 m the distance and
-      adjustment penalties are scaled by 1 + 1.6 x (0.75 - ball tracking): 0.6 at 99, 1 at 75, 1.4
-      at 50.
+      adjustment penalties are scaled by 1 + 2.2 x (0.75 - ball tracking): 0.47 at 99, 1 at 75, 1.55
+      at 50 (#34 step 2b; it was 1.6 x - 0.6 / 1 / 1.4). Deep balls caught: 33% at ball tracking 50,
+      43% at 95.
   - **The deep ball** (Rob 2026-11-18): its difficulty is the placement (above, section 14) and
     the coverage, not catching it once it's there.
 
@@ -2494,9 +2506,16 @@ are always on):
 | Package | Slot 2 | Slot 3 | Snap roles |
 |---|---|---|---|
 | Base (4-3) | a linebacker (`Team::backers[0]`) | a linebacker (`backers[1]`) | Sam (the tight end's side) / Will |
-| Nickel (4-2-5) | the nickel corner (`defenders[2]`) | a linebacker (`backers[1]`) | nickel; Sam or Will by the tight end's side |
+| Nickel (4-2-5) | the nickel corner (`defenders[2]`) or the linebacker | the linebacker (`backers[1]`) or the nickel corner | nickel; the linebacker is the Sam |
 | Dime (4-1-6) | the nickel corner | the sixth defensive back (`defenders[3]`) | nickel, dime |
-| Big nickel | the third safety (the sixth defensive back, `defenders[3]`) | a linebacker (`backers[1]`) | big nickel; Sam / Will |
+| Big nickel | the third safety (the sixth defensive back, `defenders[3]`) or the linebacker | the linebacker (`backers[1]`) or the third safety | big nickel; the linebacker is the Sam |
+
+- **The nickel's linebacker side** (#34 step 2b): the linebacker lines up over an in-line tight end
+  (slot 2 when he's left, 3 right), away from a flexed one (the nickel or big nickel takes him), and
+  with no tight end (10 personnel) on a side from the play's seed; the nickel (or the third safety)
+  takes the other slot (`PassReport::nickel_lb_left`). (It was always slot 3, the right: the left
+  side always had the extra defensive back, the QB read right 60-70% of the time and the left #1
+  drew a third of the right #1's targets.)
 
 - A linebacker in slot 2 or 3 plays as section 22's base linebacker (in the box in zone calls, reads
   run like his zone, the base package's rules). The big nickel plays the nickel's coverage jobs with a
@@ -2561,3 +2580,39 @@ entry in the section it belongs to.
   pocket +0.9 / 0.0, arm +0.3 / -1.4. Per play (decisions 60 / 75 / 99): interceptions 3.9 / 2.4 /
   1.8% of attempts; pocket presence 60 / 75 / 99: sacks 7.6 / 7.0 / 6.0% of dropbacks. League (400
   games, the default teams): points 21.8 (20.8 before), 0.81 interceptions and 2.55 sacks a team.
+
+### Step 2: separation (receivers and the secondary)
+- **The QB plays to his receivers** (section 14): the read side leans to his better receiver (4 x
+  (quality - 0.75)); the window bar is 1.6 x (quality - 0.75) m lower for a better receiver (quality:
+  route running, release, speed, hands, ball skills). A 99 WR1 draws 23% of the throws (NFL top WR1s
+  23-30%: Justin Jefferson 29.8%, Drake London 28.3% in 2024), 16.5% at 75.
+- **Contested catches** (section 15): the receiver's ball skills against the defender's.
+- **Man technique** (section 7): route running x16 on the cover man's reaction (was x6) and on the
+  bucket step; release x0.4 against the press (was x0.2); the hip turn 33 - 36 x (man coverage -
+  0.75) ticks; the break reaction and every defender's reaction lag spread wider with anticipation
+  (section 2). Unchanged at 75.
+
+### Step 2b: where the passes go
+- **Real target shares** (by position, NFL): wide receivers usually about 59.5% of all targets
+  (57.9% in 2025, their lowest since 2017; CBS Sports, Dave Richard's 2026 receiver tiers); tight
+  ends 23.8% in 2025, the highest on record, about 20-21% before; backs the rest, about 18-20%. Wide
+  receivers run 37-42% of their routes and draw about 42% of their targets from the slot (PFF, "The
+  rise of the NFL slot receiver", 2016: slot routes from under 33% in 2009 to nearly 37% in 2015;
+  42.1% slot target rate, Yahoo Sports' top slot receivers), so outside receivers draw about 35-40%
+  of all targets. A top WR1 draws 23-30% (Jefferson 29.8%, London 28.3% in 2024; Malik Nabers led
+  the league as a rookie). By personnel and down: heavier sets give the tight ends and backs more,
+  3rd down gives the back's checkdown and the slot more (no single sourced table; the sim's mix by
+  personnel is in docs/reports/position-impact.md's step 2b note).
+- **The sim (400 games, even teams):** A (left #1) 16.3%, Y (right #1) 17.7% - outside 34% - the
+  slots and tight ends (B, X) 43.6%, the back 22.4%. Before: outside 22%, slots 52%, back 26%.
+- **What changed:** the nickel's linebacker side (section 30), the outs concept and the concept mix
+  (section 13), the checkdown waits 1.5 s after the set (section 14), and **the tight end is a player**
+  (`Team::tight_end`, person `kPersonTE`): he plays the tight end's slot - receiver 1 when he lines up
+  left, receiver 2 right - in every personnel with a tight end, with his own receiving ratings
+  (default: speed 70, 114 kg); `te_block` stays his blocking. (Before, whichever of receivers 1 and 2
+  stood at tight end was "the tight end", so no tight end could be rated or valued.)
+- Tried and dropped: a 1.2 m window bar for 20+ air yards (outside targets up 3 points, but sacks
+  fell to 1.9 a game and interceptions rose to 1.05); letting a man trailing a deep receiver close
+  slower on the ball (it opened the seams, not the outside; sacks 2.0).
+- League (400 games, default teams): 21.1 points, 66.9% complete, 7.07 yards an attempt, 2.69 sacks,
+  0.82 interceptions a team.

@@ -209,3 +209,15 @@ game the user watches or plays runs the full engine (the default).
   coordinator dial (small ball / big on big) can later scale them per team.
 - **Counts:** `TeamStats::def_packages` (snaps in each package, counted for the defence), `def_packages_long` (on 3rd and
   4th and 7+) and `te_flex_snaps`.
+
+### 3.10 The tight end is a player (sim → management; added 2026-11-20, #34 step 2b, rulebook section 31)
+- **New:** `Team::tight_end` (`SkillRatings`: his receiving, carrying and stamina / consistency / resilience) and person
+  `kPersonTE` (appended after `kPersonBenchOL`; the older person numbers don't move, `kPeople` is one more). Fill it
+  with the depth chart's TE1. `Team::te_block` stays his blocking ratings (the `LinemanRatings` map in section 2) and
+  the second tight end's in 12 personnel.
+- **Where he plays:** the tight end's slot - receiver 1 when he lines up left (`te_side` +1), receiver 2 right - in
+  every personnel with a tight end (11, 12, 13, 21, 22). In 10 personnel he's off the field. The man he replaces
+  (receivers 1 / 2) is the slot receiver; in 12 personnel the other of them is the second tight end. Snaps, energy,
+  form and resilience dips count on `kPersonTE`; there's no bench tight end yet (he doesn't rotate).
+- **Ratings that matter for him:** route running, release, speed, hands, ball skills, ball tracking, anticipation,
+  the carrying ratings, and `te_block` for blocking. `tight_end_ratings()` is the default (speed 70, 114 kg).

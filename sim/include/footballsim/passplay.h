@@ -77,6 +77,15 @@ inline SkillRatings linebacker_ratings()
     return r;
 }
 
+// A tight end's receiving ratings (#34 step 2b): a big target, a step slower than a receiver.
+inline SkillRatings tight_end_ratings()
+{
+    SkillRatings r;
+    r.speed = 70;
+    r.weight = 114;
+    return r;
+}
+
 struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
@@ -388,6 +397,7 @@ struct PassReport {
     bool defense_recovered = false;
     bool pressured = false;        // a rusher got within 2 yards of the QB before the throw
     bool blind = false;            // he threw with a help defender unseen (#34 fix pass)
+    bool nickel_lb_left = false;   // nickel / big nickel: the linebacker in slot 2 (left), the defensive back in 3
     bool run = false;              // a designed run or a QB scramble (outcome Run)
     bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
@@ -821,6 +831,7 @@ private:
     int steps_used_ = 0;
     Scalar step_start_ = 0;      // the step starts (after the switch)
     Scalar step_noise_ = 0;      // his misjudgement of windows on this step (m)
+    int nickel_slot_ = 2;        // the nickel package's defensive back: slot 2 or 3 (#34 step 2b)
     bool blind_ = false;         // this step he misses the help in a receiver's throwing lane (#34 fix pass: decisions)
     BodyId jumper_ = kNoBody;    // ... and he was still unseen when the ball went: he jumps the throw
     int jump_ticks_ = -1;        // ball ticks until the ball passes where he meets its lane (-1: he can't)

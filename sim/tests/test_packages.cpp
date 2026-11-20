@@ -25,15 +25,20 @@ PassReport snap(int personnel, DefPackage pk, int te_side = 1, bool flex = false
 
 } // namespace
 
-TEST_CASE("the nickel: the nickel corner in 2, a linebacker in 3 - Sam on the tight end's side, Will away")
+TEST_CASE("the nickel: the linebacker over the tight end (the Sam), the nickel corner over the slot")
 {
-    const PassReport left = snap(11, DefPackage::Nickel, 1);  // tight end left: defender 3 (right) is away
-    const PassReport right = snap(11, DefPackage::Nickel, -1); // tight end right: defender 3 is on his side
+    // (#34 step 2b: the linebacker goes to the tight end's side; it was always slot 3, the right.)
+    const PassReport left = snap(11, DefPackage::Nickel, 1);   // tight end left: the linebacker in 2
+    const PassReport right = snap(11, DefPackage::Nickel, -1); // tight end right: the linebacker in 3
     CHECK(left.package == DefPackage::Nickel);
-    CHECK(!left.linebackers[2]);
-    CHECK(left.linebackers[3]);
-    CHECK(left.roles[15 + 2] == SnapRole::Nickel);
-    CHECK(left.roles[15 + 3] == SnapRole::Will);
+    CHECK(left.nickel_lb_left);
+    CHECK(left.linebackers[2]);
+    CHECK(!left.linebackers[3]);
+    CHECK(left.roles[15 + 2] == SnapRole::Sam);
+    CHECK(left.roles[15 + 3] == SnapRole::Nickel);
+    CHECK(!right.nickel_lb_left);
+    CHECK(right.linebackers[3]);
+    CHECK(right.roles[15 + 2] == SnapRole::Nickel);
     CHECK(right.roles[15 + 3] == SnapRole::Sam);
     CHECK(left.roles[15 + 4] == SnapRole::Mike);
 }
@@ -46,8 +51,9 @@ TEST_CASE("the dime and the big nickel")
     CHECK(dime.roles[15 + 2] == SnapRole::Nickel);
     CHECK(dime.roles[15 + 3] == SnapRole::Dime);
     const PassReport big = snap(12, DefPackage::BigNickel);
-    CHECK(big.linebackers[3]);
-    CHECK(big.roles[15 + 2] == SnapRole::BigNickel);
+    const int lb = big.nickel_lb_left ? 2 : 3;
+    CHECK(big.linebackers[std::size_t(lb)]);
+    CHECK(big.roles[std::size_t(15 + 5 - lb)] == SnapRole::BigNickel);
 }
 
 TEST_CASE("no package call: the old rule - base against two tight ends, else two defensive backs (the dime)")
