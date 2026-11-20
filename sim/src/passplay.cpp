@@ -87,15 +87,20 @@ constexpr Scalar kDeepContest = Scalar(1.8);    // ... and contested: x this on 
 constexpr Scalar kDeepContestMax = Scalar(0.7);
 // A defender at the ball first (Rob 2026-11-18; T): interception and breakup chances x placed^2,
 // placed = 1 - how far the ball's flight passes from him / reach.
-constexpr Scalar kDefIntBase = Scalar(0.015);
-constexpr Scalar kDefIntBs = Scalar(0.08);
+// #34 fix pass: x0.75 (0.015, 0.08) once the QB's unseen-help picks came in, keeping the league's rate.
+constexpr Scalar kDefIntBase = Scalar(0.011);
+constexpr Scalar kDefIntBs = Scalar(0.06);
 constexpr Scalar kDefPbuBase = Scalar(0.08);
 constexpr Scalar kDefPbuBs = Scalar(0.18);
 // The catch costs this share of his velocity, from an easy catch to the hardest (Rob 2026-11-18; T: a
 // flat 0.4 left 5.5 yards after the catch, NFL ~5.1; a flat 0.55 gave 5.3).
 constexpr Scalar kCatchSlowEasy = Scalar(0.35);
 constexpr Scalar kCatchSlowHard = Scalar(0.95);
-constexpr Scalar kTipInt = Scalar(0.06); // a contested ball off the receiver's hands, picked by the nearest defender
+constexpr Scalar kTipInt = Scalar(0.045); // #34 fix pass: was 0.06 (x0.75 with the other picks)
+constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
+constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
+constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
+constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate QB leads it away from the nearest defender (m) // a contested ball off the receiver's hands, picked by the nearest defender
 
 } // namespace
 
@@ -855,6 +860,51 @@ Scalar PassPlay::separation_of(int i) const
     return best;
 }
 
+// On a blind step (#34 fix pass): the defender nearest the lane from the QB to where receiver i is
+// heading (its last two thirds, within 5.5 yd), not counting i's own nearest man, whom he's
+// watching - the robber, the hook dropper, the safety driving on it.
+BodyId PassPlay::unseen_for(int i) const
+{
+    if (!blind_ || i < 0) return kNoBody;
+    const Body& r = w_.body(receivers_[std::size_t(i)]);
+    const Vec2 qb = w_.body(qb_).pos, spot = predict_route(i, Scalar(0.8));
+    BodyId cover = kNoBody, out = kNoBody;
+    Scalar dc = 1e9, best = yards(5.5);
+    for (BodyId d : defenders_) {
+        const Scalar dd = length(w_.body(d).pos - r.pos);
+        if (dd < dc) {
+            dc = dd;
+            cover = d;
+        }
+    }
+    const Vec2 lane = spot - qb;
+    for (BodyId d : defenders_) {
+        const Body& b = w_.body(d);
+        if (d == cover || b.is_down() || b.pos.x < 0) continue; // rushers aren't help
+        const Scalar u = clamp(dot(b.pos - qb, lane) / max(length_sq(lane), Scalar(1e-6)), Scalar(0.33), Scalar(1));
+        const Scalar off = length(qb + lane * u - b.pos);
+        if (off < best) {
+            best = off;
+            out = d;
+        }
+    }
+    return out;
+}
+
+Scalar PassPlay::separation_seen(int i) const
+{
+    const BodyId unseen = unseen_for(i);
+    if (unseen == kNoBody) return separation_of(i);
+    const Body& r = w_.body(receivers_[std::size_t(i)]);
+    const Vec2 soon = r.pos + r.vel * Scalar(0.3);
+    Scalar best = 1e9;
+    for (BodyId d : defenders_)
+        if (d != unseen) best = min(best, length(w_.body(d).pos - soon));
+    for (int k = 0; k < 4; ++k)
+        if (dropping(k)) best = min(best, length(w_.body(dl_[std::size_t(k)]).pos - soon));
+    return best;
+}
+
 // Where receiver i will be after t seconds if he keeps running his route.
 Vec2 PassPlay::predict_route(int i, Scalar t) const
 {
@@ -1550,6 +1600,7 @@ void PassPlay::release()
     if (type == ThrowType::Bullet && !throw_away) {
         const Vec2 r = w_.body(receivers_[std::size_t(target)]).pos;
         for (BodyId d : defenders_) {
+            if (d == unseen_for(target)) continue; // the help he didn't see (#34 fix pass): no air put under it for him
             const Vec2 p = w_.body(d).pos;
             const Vec2 lane = r - q.pos;
             const Scalar along = dot(p - q.pos, lane) / max(Scalar(1e-6), length_sq(lane));
@@ -1574,12 +1625,40 @@ void PassPlay::release()
             sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
             t = sol.time;
         }
-        // Placement error: grows with distance, worse for poor accuracy and for air under it.
+        // Ball placement (#34 fix pass): he puts it on the receiver's far side from the nearest
+        // defender at the catch (where that man will be halfway through the flight), by up to
+        // kPlaceAway x 2 x (accuracy - 0.5) m - 0.3 m at 75, 0.6 at 99 - less the farther the man
+        // is (nothing past 2.5 m).
+        {
+            const Scalar acc = unit(setup_.qb.accuracy);
+            BodyId near = kNoBody;
+            Scalar nd = Scalar(2.5);
+            for (BodyId d : defenders_) {
+                const Body& b = w_.body(d);
+                if (b.is_down()) continue;
+                const Scalar dd = length(b.pos + b.vel * (sol.time * Scalar(0.5)) - aim);
+                if (dd < nd) {
+                    nd = dd;
+                    near = d;
+                }
+            }
+            if (near != kNoBody) {
+                const Body& b = w_.body(near);
+                const Vec2 away = normalized_or(aim - (b.pos + b.vel * (sol.time * Scalar(0.5))), {1, 0});
+                aim += away * (kPlaceAway * 2 * max(Scalar(0), acc - Scalar(0.5)) * (1 - nd / Scalar(2.5)));
+                sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
+            }
+        }
+        // Placement error: grows with distance, worse for poor accuracy and for air under it. #34 fix
+        // pass: accuracy's share is 0.37 x e^(-4.5 x (accuracy - 0.75)) - 0.37 at 75 as before, 0.12 at
+        // 99, 0.73 at 60 (was 0.12 + (1 - accuracy): 0.13 to 0.52).
         const Scalar dist = length(aim - q.pos);
         const Scalar deep = max(Scalar(0), dist - 20) / 30; // deep balls are harder to place: beyond 20 m the error grows with the square
-        const Scalar sigma = (Scalar(0.12) + (1 - unit(setup_.qb.accuracy))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
+        const Scalar sigma = Scalar(0.37) * std::exp(Scalar(-4.5) * (unit(setup_.qb.accuracy) - Scalar(0.75))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
-            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) : Scalar(1)) // throwing with a man in his face
+            // Throwing with a man in his face: x 1.6, less for a calm pocket QB (#34 fix pass: 1.6 - 1.2 x
+            // (pocket - 0.75) - 1.31 at 99, 1.78 at 60).
+            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.pocket) - Scalar(0.75)) : Scalar(1))
             * (escape_ ? Scalar(1.3) - Scalar(0.3) * unit(setup_.qb.accuracy) : Scalar(1)); // on the run (12 7.1)
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
@@ -1613,8 +1692,33 @@ void PassPlay::release()
     phase_ = PlayPhase::BallInAir;
     throw_tick_ = static_cast<int>(w_.tick());
     report_.target = target;
+    jumper_ = throw_away ? kNoBody : unseen_for(target);
+    report_.blind = jumper_ != kNoBody;
+    // The help he didn't see (#34 fix pass) was reading his eyes: if he can get to the ball's lane
+    // (its last 80%) by the time it passes there (0.85 of his top speed, from 0.6 m away, 0.15 s of
+    // grace), he gets a play on it there (resolve_ball).
+    jump_ticks_ = -1;
+    if (jumper_ != kNoBody && arrive_t > 0) {
+        const Body& j = w_.body(jumper_);
+        const Vec2 a = throw_from_, b{ball_target_.x, ball_target_.y};
+        const Scalar u = clamp(dot(j.pos - a, b - a) / max(length_sq(b - a), Scalar(1e-6)), Scalar(0.2), Scalar(1));
+        const Scalar tb = u * arrive_t;
+        const Scalar td = max(Scalar(0), length(a + (b - a) * u - j.pos) - Scalar(0.6)) / (Scalar(0.85) * j.params.sprint_speed);
+        if (td <= tb + Scalar(0.15)) jump_ticks_ = std::max(1, static_cast<int>(std::lround(tb * kTicksPerSecond)));
+    }
     report_.time_to_throw = w_.time();
     report_.separation = separation_of(target);
+    {
+        const Body& tr = w_.body(receivers_[std::size_t(target)]);
+        Scalar bd = 1e9;
+        for (int k = 0; k < 7; ++k) {
+            const Scalar dd = length(w_.body(defenders_[std::size_t(k)]).pos - (tr.pos + tr.vel * Scalar(0.3)));
+            if (dd < bd) {
+                bd = dd;
+                report_.covered_by = k;
+            }
+        }
+    }
     report_.thrown_away = throw_away;
     // A dropped lineman in the lane (13 8.2): a throw passing within 1 m of him in the first 30% of
     // its flight is tipped with chance 0.25.
@@ -1763,7 +1867,7 @@ Scalar PassPlay::window_of(int i) const
 {
     const Vec2 qb = w_.body(qb_).pos;
     const Scalar flight = length(predict_route(i, Scalar(0.8)) - qb) / 20; // rough seconds in the air
-    return separation_of(i) - Scalar(1.8) * flight;
+    return separation_seen(i) - Scalar(1.8) * flight;
 }
 
 Scalar PassPlay::throw_distance(int i) const
@@ -1793,6 +1897,24 @@ bool PassPlay::route_ready(int i) const
 // it or knock it away, receivers catch or drop (worse when contested and on hard throws).
 void PassPlay::resolve_ball()
 {
+    // A jumped throw (#34 fix pass): the unseen help defender meets it in its lane - picked with
+    // chance kJumpInt x (0.5 + ball skills), knocked down with kJumpPbu x (0.5 + ball skills).
+    if (jump_ticks_ > 0 && --jump_ticks_ == 0 && !w_.body(jumper_).is_down()) {
+        const auto k = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), jumper_) - defenders_.begin());
+        const Scalar bs = k < 7 ? unit(setup_.defenders[k].ball_skills) : Scalar(0.3);
+        const Scalar roll = rng01();
+        if (roll < kJumpInt * (Scalar(0.5) + bs)) {
+            report_.ball_play = 5;
+            end(PassOutcome::Interception);
+            return;
+        }
+        if (roll < (kJumpInt + kJumpPbu) * (Scalar(0.5) + bs)) {
+            report_.ball_play = 5;
+            report_.broken_up = true;
+            end(PassOutcome::Incomplete);
+            return;
+        }
+    }
     if (ball_.pos.z <= 0) {
         end(PassOutcome::Incomplete);
         return;
@@ -1829,7 +1951,8 @@ void PassPlay::resolve_ball()
             const Vec2 rel = b.pos - Vec2{ball_.pos.x, ball_.pos.y};
             const Scalar off_path = abs(rel.x * bdir.y - rel.y * bdir.x);
             const Scalar placed = 1 - clamp(off_path / kReach, Scalar(0), Scalar(1));
-            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed;
+            // The help defender the QB didn't see (#34 fix pass) was reading his eyes: x kBlindInt.
+            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed * (ch.id == jumper_ ? kBlindInt : Scalar(1));
             const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bs) * placed * placed;
             const Scalar roll = rng01();
             if (roll < p_int) {
@@ -1890,7 +2013,7 @@ void PassPlay::resolve_ball()
             if (closest_k < 7) {
                 const Scalar weight = (2 - closest) / 2;
                 const Scalar bs = unit(setup_.defenders[closest_k].ball_skills);
-                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.07) * bs : Scalar(0);
+                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bs * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) : Scalar(0);
                 const Scalar p_pbu = weight * (Scalar(0.08) + Scalar(0.3) * bs); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
                 if (roll < p_int) {

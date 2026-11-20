@@ -1,39 +1,41 @@
 {
-  // DRAFT (proposal #34 is not approved): how much each slot's rating is worth on the field, per
-  // rating point, from the sim's position impact grid (docs/reports/position-impact.md), QB = 1.
+  // How much each slot's rating is worth on the field, per rating point, from the sim's position
+  // impact grid (docs/reports/position-impact.md), QB = 1. Proposal #34 (approved 2026-11-20).
   // value: the mean of the 75 -> 90 and 75 -> 99 point margins per point raised; weakLink: the
-  // 75 -> 60 margin per point lowered (also QB = 1 scale). Management must not read this file until
-  // Rob approves #34.
-  "status": "draft",
+  // 75 -> 60 margin per point lowered (also QB = 1 scale). Management reads this file only when
+  // status is "final" (every #34 watch item passes; #34 Q8).
+  "status": "pending",
+  "watchItems": {"QB has the largest effect, no other slot within half of him": false, "A 99 tackle above a 99 guard": true, "RB small but real: a 99 back below a 99 WR, above nothing": false, "Edge and CB above interior DL and LB": false, "A 99 kicker below every starting OL slot": true},
+  "engine": "full",
   "date": "2026-11-20",
   "simVersion": "0.1.0",
   "gamesPerCell": 3000,
   "slots": {
-    "QB": { "role": "QB", "value": 1.000, "weakLink": 1.072 },
-    "LT": { "role": "LT", "value": 0.244, "weakLink": 1.349 },
-    "RT": { "role": "RT", "value": 0.278, "weakLink": 1.160 },
-    "LG": { "role": "LG", "value": 0.271, "weakLink": 0.653 },
-    "C": { "role": "C", "value": 0.192, "weakLink": 0.551 },
-    "WR1": { "role": "Boundary", "value": 0.352, "weakLink": 0.276 },
-    "TE": { "role": "Inline", "value": 0.060, "weakLink": 0.061 },
-    "HB": { "role": "HB", "value": 0.824, "weakLink": 0.919 },
-    "LE": { "role": "Edge", "value": 1.369, "weakLink": 0.596 },
-    "RE": { "role": "Edge", "value": 1.124, "weakLink": 0.614 },
-    "DT": { "role": "DT", "value": 0.479, "weakLink": 0.363 },
-    "MIKE": { "role": "MIKE", "value": 0.256, "weakLink": 0.482 },
-    "CB1": { "role": "Outside", "value": 0.075, "weakLink": 0.583 },
-    "S1": { "role": "Single high", "value": 0.182, "weakLink": 0.164 },
-    "K": { "role": "K", "value": 0.186, "weakLink": 0.080 },
-    "P": { "role": "P", "value": 0.104, "weakLink": 0.169 },
-    "RG": { "role": "RG", "value": 0.442, "weakLink": 0.686 },
-    "WR2": { "role": "Boundary", "value": 0.263, "weakLink": 0.145 },
-    "SLOT": { "role": "Slot", "value": 0.258, "weakLink": 0.396 },
-    "FB": { "role": "Fullback", "value": 0.039, "weakLink": -0.093 },
-    "DT2": { "role": "DT", "value": 0.469, "weakLink": 0.375 },
-    "SAMWILL": { "role": "WILL", "value": 0.030, "weakLink": 0.122 },
-    "CB2": { "role": "Outside", "value": 0.173, "weakLink": 0.290 },
-    "NICKEL": { "role": "Nickel", "value": 0.374, "weakLink": 0.403 },
-    "S2": { "role": "Box", "value": 0.279, "weakLink": 0.228 },
-    "RET": { "role": "Returner", "value": 0.159, "weakLink": 0.522 }
+    "QB": { "role": "QB", "value": 1.000, "weakLink": 1.751 },
+    "LT": { "role": "LT", "value": 0.174, "weakLink": 0.681 },
+    "RT": { "role": "RT", "value": 0.220, "weakLink": 0.584 },
+    "LG": { "role": "LG", "value": 0.124, "weakLink": 0.338 },
+    "C": { "role": "C", "value": 0.134, "weakLink": 0.267 },
+    "WR1": { "role": "Boundary", "value": 0.144, "weakLink": 0.176 },
+    "TE": { "role": "Inline", "value": 0.019, "weakLink": 0.139 },
+    "HB": { "role": "HB", "value": 0.538, "weakLink": 0.494 },
+    "LE": { "role": "Edge", "value": 0.825, "weakLink": 0.251 },
+    "RE": { "role": "Edge", "value": 0.602, "weakLink": 0.187 },
+    "DT": { "role": "DT", "value": 0.284, "weakLink": 0.116 },
+    "MIKE": { "role": "MIKE", "value": 0.208, "weakLink": 0.141 },
+    "CB1": { "role": "Outside", "value": 0.053, "weakLink": 0.321 },
+    "S1": { "role": "Single high", "value": 0.130, "weakLink": 0.199 },
+    "K": { "role": "K", "value": 0.088, "weakLink": 0.113 },
+    "P": { "role": "P", "value": 0.037, "weakLink": 0.121 },
+    "RG": { "role": "RG", "value": 0.141, "weakLink": 0.322 },
+    "WR2": { "role": "Boundary", "value": 0.150, "weakLink": 0.042 },
+    "SLOT": { "role": "Slot", "value": 0.114, "weakLink": 0.132 },
+    "FB": { "role": "Fullback", "value": -0.008, "weakLink": 0.036 },
+    "DT2": { "role": "DT", "value": 0.309, "weakLink": 0.199 },
+    "SAMWILL": { "role": "WILL", "value": 0.001, "weakLink": 0.045 },
+    "CB2": { "role": "Outside", "value": 0.109, "weakLink": 0.172 },
+    "NICKEL": { "role": "Nickel", "value": 0.236, "weakLink": 0.119 },
+    "S2": { "role": "Box", "value": 0.132, "weakLink": 0.208 },
+    "RET": { "role": "Returner", "value": 0.119, "weakLink": 0.275 }
   }
 }

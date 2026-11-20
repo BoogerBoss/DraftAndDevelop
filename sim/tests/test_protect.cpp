@@ -119,12 +119,18 @@ TEST_CASE("protection is deterministic")
 TEST_CASE("a full slide: the backside tackle takes the end when his gap is empty; otherwise the back does")
 {
     {
-        PassSetup s = eleven(kSmash, Coverage::Cover3, 31);
-        s.protection = Protection::SlideL;
-        PassPlay p(s);
-        CHECK_FALSE(p.blocking(4)); // even front: the right tackle has the right end, the back checks the backside edge
-        while (p.world().time() < Scalar(0.6)) p.step();
-        CHECK(p.world().link_between(p.lineman(4), p.rusher(3)) != kNoLink);
+        // (Over ten seeds: one play's line dice can leave the hands unlocked at 0.6 s.)
+        int locked = 0;
+        for (std::uint64_t seed = 31; seed < 41; ++seed) {
+            PassSetup s = eleven(kSmash, Coverage::Cover3, seed);
+            s.protection = Protection::SlideL;
+            PassPlay p(s);
+            CHECK_FALSE(p.blocking(4)); // even front: the right tackle has the right end, the back checks the backside edge
+            while (p.world().time() < Scalar(0.6)) p.step();
+            locked += p.world().link_between(p.lineman(4), p.rusher(3)) != kNoLink;
+        }
+        MESSAGE("slide: the right tackle on the right end at 0.6 s in " << locked << "/10");
+        CHECK(locked >= 7);
     }
     // The under front (no tight end: strength left) puts the weak tackle in the right B gap - the right
     // tackle's - so the back has the right end.

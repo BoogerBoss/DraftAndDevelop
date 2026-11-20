@@ -262,7 +262,7 @@ TEST_CASE("ball tracking decides deep catches")
     // tracking, and it sets how far he can adjust to it.
     auto deep_rate = [](int tracking) {
         int deep = 0, caught = 0;
-        for (int k = 0; k < 12; ++k) {
+        for (int k = 0; k < 30; ++k) {
             for (int c = 0; c < kCoverageCount; ++c) {
                 for (int pl = 0; pl < static_cast<int>(playbook().size()); ++pl) {
                     PassSetup s = te_setup(-1, static_cast<Coverage>(c), 31000 + std::uint64_t(k * 211 + c * 13 + pl), (k & 1) ? 1 : -1);

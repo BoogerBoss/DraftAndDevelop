@@ -81,6 +81,7 @@ struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
     int decisions = 80; // reading the field: on time, and not into coverage
+    int pocket = 80;    // pocket presence (#34 fix pass): feels the rush, steps up, gets rid of it instead of taking the sack
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     int stamina = 75;    // in-game energy (energy.h)
@@ -371,19 +372,22 @@ struct PassReport {
     bool broken_up = false;
     bool contested = false;
     // How the ball was played (Rob 2026-11-18): 1 a defender got to it first, 2 a defender's swipe at
-    // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball. 0 otherwise.
+    // the catch point, 3 a contested catch not made (nobody touched it), 4 a tipped ball, 5 a jumped
+    // throw (the help defender the QB didn't see, #34). 0 otherwise.
     int ball_play = 0;
     Scalar catch_difficulty = -1; // how hard the catch was, 0..1 (sets the speed it cost him)
     bool thrown_away = false;
     int target = -1;               // receiver index 0..4
     Scalar time_to_throw = -1;     // s
     Scalar separation = -1;        // m: target's nearest defender at the throw
+    int covered_by = -1;           // ... who that was (defender slot 0-6; -1 a dropped lineman or nobody)
     Scalar air_yards = 0;          // where it was caught, past the line
     Scalar yards = 0;              // net gain on the play
     Scalar end_time = 0;
     bool fumbled = false;
     bool defense_recovered = false;
     bool pressured = false;        // a rusher got within 2 yards of the QB before the throw
+    bool blind = false;            // he threw with a help defender unseen (#34 fix pass)
     bool run = false;              // a designed run or a QB scramble (outcome Run)
     bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
@@ -713,6 +717,8 @@ private:
     void flag_defense(Foul f) { if (report_.def_foul == Foul::None) report_.def_foul = f; }
     void end(PassOutcome o);
     Scalar separation_of(int i) const;
+    Scalar separation_seen(int i) const; // separation_of as the QB judges it: without a defender he didn't see
+    BodyId unseen_for(int i) const;      // on a blind step, the help defender in receiver i's lane he misses
     Scalar window_of(int i) const;
     bool route_ready(int i) const;
     void line_inputs(std::vector<BodyInput>& frame);
@@ -813,6 +819,9 @@ private:
     int steps_used_ = 0;
     Scalar step_start_ = 0;      // the step starts (after the switch)
     Scalar step_noise_ = 0;      // his misjudgement of windows on this step (m)
+    bool blind_ = false;         // this step he misses the help in a receiver's throwing lane (#34 fix pass: decisions)
+    BodyId jumper_ = kNoBody;    // ... and he was still unseen when the ball went: he jumps the throw
+    int jump_ticks_ = -1;        // ball ticks until the ball passes where he meets its lane (-1: he can't)
     Scalar set_delay_ = 0;       // re-scored the side late in the drop
     bool sticks_defer_ = false;  // 3rd / 4th down: he looks past short steps early
     std::array<int, 2> cb1_{-1, -1}; // the defender over #1, left and right, at the snap

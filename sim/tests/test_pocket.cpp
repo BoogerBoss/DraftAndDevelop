@@ -54,8 +54,8 @@ TEST_CASE("the QB escapes, scrambles, throws it away and slips sacks; the classi
 
 TEST_CASE("man coverage with nobody in the middle invites the scramble")
 {
-    const Tally man = run_many(int(Coverage::Man2), 600, false, 41000), zone = run_many(int(Coverage::Cover2), 600, false, 41000);
-    MESSAGE("scrambles: 2-Man " << man.scrambles << "/600, Cover 2 " << zone.scrambles << "/600");
+    const Tally man = run_many(int(Coverage::Man2), 1500, false, 41000), zone = run_many(int(Coverage::Cover2), 1500, false, 41000);
+    MESSAGE("scrambles: 2-Man " << man.scrambles << "/1500, Cover 2 " << zone.scrambles << "/1500");
     CHECK(man.scrambles > zone.scrambles);
 }
 

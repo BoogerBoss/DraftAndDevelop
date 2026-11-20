@@ -56,6 +56,7 @@ void take(QbRatings& r, int d)
 {
     r.accuracy = lower(r.accuracy, d);
     r.decisions = lower(r.decisions, d);
+    r.pocket = lower(r.pocket, d);
 }
 // A lapse on this snap: a late reaction - his reads down (a receiver's hands too).
 void lapse(SkillRatings& r, int d, int hands)
@@ -65,7 +66,11 @@ void lapse(SkillRatings& r, int d, int hands)
     r.hands = lower(r.hands, hands);
 }
 void lapse(LinemanRatings& r, int d, int) { r.anticipation = lower(r.anticipation, d); }
-void lapse(QbRatings& r, int d, int) { r.decisions = lower(r.decisions, d); }
+void lapse(QbRatings& r, int d, int)
+{
+    r.decisions = lower(r.decisions, d);
+    r.pocket = lower(r.pocket, d);
+}
 } // namespace
 
 namespace {

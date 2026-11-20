@@ -1,8 +1,8 @@
 // The QB in the pocket (docs/research/football-philosophy/12-deep-qb-reads.md 7.1-7.3): step up,
 // escape, scramble, throw it away, slip a sack. Read engine only (the classic QB keeps his slide).
 //
-// Ratings: until the QB's split ratings exist (12 9), pocket presence, throw on the run, break sack
-// and the tendencies (scramble, throw away) use decisions or league-average 0.5 as noted.
+// Ratings: pocket presence is its own rating (QbRatings::pocket, #34 fix pass); throw on the run,
+// break sack and the tendencies (scramble, throw away) use decisions or league-average 0.5 as noted.
 
 #include "footballsim/passplay.h"
 
@@ -37,7 +37,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
     const Body& q = w_.body(qb_);
     const Scalar t = w_.time();
     const int tick = static_cast<int>(w_.tick());
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.pocket); // pocket presence
     const std::vector<BodyId> rushers = rush_bodies();
 
     // Escape (12 7.1): a rusher within 2 yd closing faster than 2 m/s, and a 60-degree lane (lateral
@@ -154,8 +154,9 @@ bool PassPlay::maybe_throw_away()
     return true;
 }
 
-// At arm's reach (12 7.3): one roll per rusher to slip him, 0.05 + 0.20 x break sack; then he's
-// free of that rusher for 0.5 s and escapes.
+// At arm's reach (12 7.3): one roll per rusher to slip him, 0.05 + 0.20 x break sack (0.15 at the
+// league-average 0.5), plus 0.6 x (pocket presence - 0.75) (#34 fix pass: he felt it coming and
+// slid away; at least 0.03); then he's free of that rusher for 0.5 s and escapes.
 bool PassPlay::slips_sack(BodyId rusher)
 {
     if (setup_.classic_qb) return false;
@@ -163,7 +164,7 @@ bool PassPlay::slips_sack(BodyId rusher)
     if (rusher == slipped_ && tick < slipped_until_) return true;
     if (sack_rolled_[rusher]) return false;
     sack_rolled_[rusher] = true;
-    if (rng01() >= Scalar(0.05) + Scalar(0.20) * kBreakSack) return false;
+    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)))) return false;
     slipped_ = rusher;
     slipped_until_ = tick + 30;
     report_.sack_avoided = true;

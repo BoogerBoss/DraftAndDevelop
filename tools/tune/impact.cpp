@@ -1,4 +1,4 @@
-// Position impact grid (proposal #34, a DRAFT run: #34 isn't approved; its recommended answers to
+// Position impact grid (proposal #34, approved 2026-11-20; its recommended answers to
 // questions 1-7 are the working assumptions). One depth-chart slot of one team is raised (or
 // lowered) to a target role overall; everyone else stays even. The same seeds are played with and
 // without the change, so the difference is the slot.
@@ -9,14 +9,16 @@
 // target. Ratings the role doesn't weigh stay at 75. The sim keeps fewer ratings than management
 // (several management ratings feed one sim field), so the map is listed per slot in the report.
 //
-// Writes docs/reports/position-impact.md, docs/reports/position-impact.json and the DRAFT
-// data/players/position-values.json (value per slot, QB = 1; management doesn't read it until #34
-// is approved).
+// Writes docs/reports/position-impact.md, docs/reports/position-impact.json and
+// data/players/position-values.json (value per slot, QB = 1; status "final" only once every #34
+// watch item passes - management reads it only then, #34 Q8).
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <ctime>
 #include <functional>
 #include <string>
@@ -90,7 +92,7 @@ std::vector<Slot> slots()
         };
     };
     return {
-        {"QB", "QB", "QB", "arm, accuracy, decisions (every QB rating the sim keeps)", true, [](Team& t, int v) { t.qb.arm = t.qb.accuracy = t.qb.decisions = v; }},
+        {"QB", "QB", "QB", "arm, accuracy, decisions, pocket (every QB rating the sim keeps)", true, [](Team& t, int v) { t.qb.arm = t.qb.accuracy = t.qb.decisions = t.qb.pocket = v; }},
         {"LT", "line 0 (left tackle)", "LT", ol_fields, true, ol(0)},
         {"RT", "line 4 (right tackle)", "RT", ol_fields, true, ol(4)},
         {"LG", "line 1 (left guard)", "LG", ol_fields, true, ol(1)},
@@ -143,7 +145,7 @@ Team even_team(const char* name)
 {
     Team t;
     t.name = name;
-    t.qb.arm = t.qb.accuracy = t.qb.decisions = 75;
+    t.qb.arm = t.qb.accuracy = t.qb.decisions = t.qb.pocket = 75;
     return t;
 }
 
@@ -249,7 +251,7 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         for (const Slot& s : all)
             if (!s.headline) grid.push_back(&s);
 
-    std::printf("Position impact (DRAFT, #34): %d games a cell, %s, paired seeds; %zu slots x 3 levels\n", games, fast ? "fast mode" : "the full engine",
+    std::printf("Position impact (#34): %d games a cell, %s, paired seeds; %zu slots x 3 levels\n", games, fast ? "fast mode" : "the full engine",
                 grid.size());
     const std::vector<GameRow> base = run(games, fast, nullptr);
     Cell base_cell = compare(base, base);
@@ -302,13 +304,56 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         if (std::string(r.slot->id) == "QB") qb = per_point(r);
     const double secs = std::chrono::duration<double>(clock::now() - t0).count();
 
+    // #34 section 4's watch items, judged on the 99 margins (order, not size). A missing slot (a
+    // headline-only run) fails its item.
+    auto m99 = [&](const char* id) {
+        for (const Result& r : res)
+            if (std::string(r.slot->id) == id) return r.cell[2].margin;
+        return std::nan("");
+    };
+    auto mean2 = [&](const char* a, const char* b) { return 0.5 * (m99(a) + m99(b)); };
+    struct Watch {
+        std::string item, result;
+        bool pass;
+    };
+    std::vector<Watch> watch;
+    {
+        char buf[256];
+        const double q = m99("QB");
+        double other = -1e9;
+        const char* who = "";
+        for (const Result& r : res)
+            if (std::string(r.slot->id) != "QB" && r.cell[2].margin > other) {
+                other = r.cell[2].margin;
+                who = r.slot->id;
+            }
+        std::snprintf(buf, sizeof buf, "QB %+.2f; the next, %s, %+.2f (half the QB: %+.2f)", q, who, other, 0.5 * q);
+        watch.push_back({"QB has the largest effect, no other slot within half of him", buf, other < 0.5 * q});
+        const double tk = mean2("LT", "RT"), gd = mean2("LG", "RG");
+        std::snprintf(buf, sizeof buf, "tackles %+.2f / %+.2f (mean %+.2f), guards %+.2f / %+.2f (mean %+.2f)", m99("LT"), m99("RT"), tk, m99("LG"), m99("RG"), gd);
+        watch.push_back({"A 99 tackle above a 99 guard", buf, tk > gd});
+        const double hb = m99("HB"), wr = mean2("WR1", "WR2");
+        std::snprintf(buf, sizeof buf, "back %+.2f, outside receivers %+.2f / %+.2f (mean %+.2f)", hb, m99("WR1"), m99("WR2"), wr);
+        watch.push_back({"RB small but real: a 99 back below a 99 WR, above nothing", buf, hb < wr && hb > 0.6});
+        const double edge = mean2("LE", "RE"), cb = mean2("CB1", "CB2"), idl = mean2("DT", "DT2"), lb = m99("MIKE");
+        std::snprintf(buf, sizeof buf, "ends %+.2f, outside corners %+.2f; defensive tackles %+.2f, Mike %+.2f (means)", edge, cb, idl, lb);
+        watch.push_back({"Edge and CB above interior DL and LB", buf, edge > idl && edge > lb && cb > idl && cb > lb});
+        double ol = 1e9;
+        for (const char* id : {"LT", "LG", "C", "RG", "RT"}) ol = std::min(ol, m99(id));
+        std::snprintf(buf, sizeof buf, "kicker %+.2f, punter %+.2f; the lowest starting lineman %+.2f", m99("K"), m99("P"), ol);
+        watch.push_back({"A 99 kicker below every starting OL slot", buf, m99("K") < ol && m99("P") < ol});
+    }
+    bool all_pass = true;
+    for (const Watch& w : watch) all_pass = all_pass && w.pass;
+
     char date[32];
     const std::time_t now = std::time(nullptr);
     std::strftime(date, sizeof date, "%Y-%m-%d", std::localtime(&now));
 
     // ---- JSON table -------------------------------------------------------------------------
     if (FILE* f = std::fopen("docs/reports/position-impact.json", "w")) {
-        std::fprintf(f, "{\n  \"status\": \"DRAFT - proposal #34 not approved\",\n  \"date\": \"%s\",\n  \"sim_version\": \"%s\",\n  \"games_per_cell\": %d,\n",
+        std::fprintf(f, all_pass ? "{\n  \"status\": \"final - every #34 watch item passes\",\n" : "{\n  \"status\": \"pending - #34 watch items not all passing\",\n");
+        std::fprintf(f, "  \"date\": \"%s\",\n  \"sim_version\": \"%s\",\n  \"games_per_cell\": %d,\n",
                      date, version(), games);
         std::fprintf(f, "  \"mode\": \"%s\",\n  \"baseline\": \"both teams even (every role 75)\",\n  \"slots\": [\n", fast ? "fast" : "full");
         for (std::size_t i = 0; i < res.size(); ++i) {
@@ -329,14 +374,18 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         std::fclose(f);
     }
 
-    // ---- Draft position values (management reads it only after #34 is approved) ------------
+    // ---- Position values (#34 Q8: management reads it only once every watch item passes) -----
     if (FILE* f = std::fopen("data/players/position-values.json", "w")) {
-        std::fprintf(f, "{\n  // DRAFT (proposal #34 is not approved): how much each slot's rating is worth on the field, per\n");
-        std::fprintf(f, "  // rating point, from the sim's position impact grid (docs/reports/position-impact.md), QB = 1.\n");
+        std::fprintf(f, "{\n  // How much each slot's rating is worth on the field, per rating point, from the sim's position\n");
+        std::fprintf(f, "  // impact grid (docs/reports/position-impact.md), QB = 1. Proposal #34 (approved 2026-11-20).\n");
         std::fprintf(f, "  // value: the mean of the 75 -> 90 and 75 -> 99 point margins per point raised; weakLink: the\n");
-        std::fprintf(f, "  // 75 -> 60 margin per point lowered (also QB = 1 scale). Management must not read this file until\n");
-        std::fprintf(f, "  // Rob approves #34.\n");
-        std::fprintf(f, "  \"status\": \"draft\",\n  \"date\": \"%s\",\n  \"simVersion\": \"%s\",\n  \"gamesPerCell\": %d,\n  \"slots\": {\n", date, version(), games);
+        std::fprintf(f, "  // 75 -> 60 margin per point lowered (also QB = 1 scale). Management reads this file only when\n");
+        std::fprintf(f, "  // status is \"final\" (every #34 watch item passes; #34 Q8).\n");
+        std::fprintf(f, all_pass ? "  \"status\": \"final\",\n" : "  \"status\": \"pending\",\n");
+        std::fprintf(f, "  \"watchItems\": {");
+        for (std::size_t i = 0; i < watch.size(); ++i) std::fprintf(f, "%s\"%s\": %s", i ? ", " : "", watch[i].item.c_str(), watch[i].pass ? "true" : "false");
+        std::fprintf(f, "},\n");
+        std::fprintf(f, "  \"engine\": \"%s\",\n  \"date\": \"%s\",\n  \"simVersion\": \"%s\",\n  \"gamesPerCell\": %d,\n  \"slots\": {\n", fast ? "fast" : "full", date, version(), games);
         for (std::size_t i = 0; i < res.size(); ++i) {
             const Result& r = res[i];
             const double weak = qb != 0 ? (-r.cell[0].margin / 15.0) / qb : 0;
@@ -362,11 +411,13 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         kept = at == std::string::npos ? std::string() : kept.substr(at);
     }
     if (FILE* f = std::fopen("docs/reports/position-impact.md", "w")) {
-        std::fprintf(f, "# Position impact (DRAFT)\n\n");
-        std::fprintf(f, "_Generated %s by `tune --impact` (sim %s). **Proposal #34 is not approved**: this run uses its recommended answers to\n", date, version());
-        std::fprintf(f, "questions 1-7 as working assumptions (points margin as the headline, levels 60 / 90 / 99 from an even 75, fix the sim not the\n");
-        std::fprintf(f, "overall, one value table, real WAR and pay as references judged on order, headline cells first, specialists included).\n");
-        std::fprintf(f, "Management does not read these values until Rob approves #34._\n\n");
+        std::fprintf(f, "# Position impact\n\n");
+        std::fprintf(f, "_Generated %s by `tune --impact` (sim %s). Proposal #34, approved 2026-11-20. Management reads the values\n", date, version());
+        std::fprintf(f, "(data/players/position-values.json) only once every watch item below passes (#34 Q8): **%s**._\n\n",
+                     all_pass ? "they all pass - the values are final" : "not all pass yet - the values are pending");
+        std::fprintf(f, "**Watch items** (#34 section 4; the 99 margins, judged on order):\n\n| Item | Result | Passes |\n|---|---|---|\n");
+        for (const Watch& w : watch) std::fprintf(f, "| %s | %s | %s |\n", w.item.c_str(), w.result.c_str(), w.pass ? "yes" : "**no**");
+        std::fprintf(f, "\n");
         std::fprintf(f, "**Method.** Two even teams (every role 75; the sim's default QB of 80 set to 75 for this). One slot of the test team is set to\n");
         std::fprintf(f, "60, 90 or 99 and the same %d seeds are played with and without it, in %s, the test team home in\n", games,
                      fast ? "fast mode (rulebook section 29)" : "the full engine (not fast mode: section 29's line calibration blunts the line's ratings)");
@@ -403,5 +454,144 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         std::fclose(f);
     }
     std::printf("wrote docs/reports/position-impact.md, docs/reports/position-impact.json, data/players/position-values.json (%.0f s)\n", secs);
+    return 0;
+}
+
+// A quick probe for the fix pass: the named slots (comma-separated ids, plus the single-rating
+// probes below) at the given levels, printing the margin and the test team's stats. Writes nothing.
+int run_probe(int games, const char* ids, const char* lvls, bool fast)
+{
+    std::vector<Slot> all = slots();
+    // Single-rating probes (not in the grid): one QB rating at a time.
+    all.push_back({"QBacc", "QB accuracy", "QB", "accuracy", false, [](Team& t, int v) { t.qb.accuracy = v; }});
+    all.push_back({"QBdec", "QB decisions", "QB", "decisions", false, [](Team& t, int v) { t.qb.decisions = v; }});
+    all.push_back({"QBarm", "QB arm", "QB", "arm", false, [](Team& t, int v) { t.qb.arm = v; }});
+    all.push_back({"QBpkt", "QB pocket presence", "QB", "pocket", false, [](Team& t, int v) { t.qb.pocket = v; }});
+    std::vector<int> levels;
+    for (const char* p = lvls; *p;) {
+        levels.push_back(std::atoi(p));
+        while (*p && *p != ',') ++p;
+        if (*p) ++p;
+    }
+    const std::vector<GameRow> base = run(games, fast, nullptr);
+    const Cell b = compare(base, base);
+    std::printf("probe: %d games, %s; base pf %.2f comp %.3f ypa %.2f ypc %.2f sacks %.2f to %.2f | opp ypa %.2f ypc %.2f\n", games,
+                fast ? "fast" : "full", b.avg.pf, b.avg.comp, b.avg.ypa, b.avg.ypc, b.avg.sacks_allowed, b.avg.to, b.avg.opp_ypa, b.avg.opp_ypc);
+    std::string want = std::string(",") + ids + ",";
+    for (const Slot& s : all) {
+        if (want.find(std::string(",") + s.id + ",") == std::string::npos) continue;
+        for (int v : levels) {
+            const Cell c = compare(base, run(games, fast, [&](Team& t) { s.set(t, v); }));
+            std::printf("%-8s %3d: %+6.2f (%.2f)  pf %.2f pa %.2f comp %.3f ypa %.2f ypc %.2f sk %.2f/%.2f to %.2f/%.2f opp ypa %.2f ypc %.2f\n", s.id, v,
+                        c.margin, c.se, c.avg.pf, c.avg.pa, c.avg.comp, c.avg.ypa, c.avg.ypc, c.avg.sacks_allowed, c.avg.sacks_made, c.avg.to, c.avg.opp_to,
+                        c.avg.opp_ypa, c.avg.opp_ypc);
+            std::fflush(stdout);
+        }
+    }
+    return 0;
+}
+
+// Per-play diagnostics for the fix pass: the named slot at each level on the home team (team 0),
+// every snap driven here so the play reports can be read. Prints, for the home offence and the
+// away offence: sacks a dropback, completion and interceptions a throw, yards an attempt, the
+// separation at the throw, the share of tight-window throws (under 1 yd), contested, broken up,
+// yards after the catch, and yards a carry. Writes nothing.
+int run_diag(int games, const char* ids, const char* lvls)
+{
+    std::vector<Slot> all = slots();
+    all.push_back({"QBacc", "", "", "", false, [](Team& t, int v) { t.qb.accuracy = v; }});
+    all.push_back({"QBdec", "", "", "", false, [](Team& t, int v) { t.qb.decisions = v; }});
+    all.push_back({"QBarm", "", "", "", false, [](Team& t, int v) { t.qb.arm = v; }});
+    all.push_back({"QBpkt", "", "", "", false, [](Team& t, int v) { t.qb.pocket = v; }});
+    std::vector<int> levels;
+    for (const char* p = lvls; *p;) {
+        levels.push_back(std::atoi(p));
+        while (*p && *p != ',') ++p;
+        if (*p) ++p;
+    }
+    enum { DROP, SACK, ATT, COMP, INT, PYDS, SEP, TIGHT, CONT, PBU, YAC, RUSH, RYDS, AWAY, PRESS, TTT, BLIND, BINT, BPLAY, DLANE, DMIN, FATT, FCOMP, FYDS, FSEP, FCONT, FINT, FPBU, N };
+    const std::string want = std::string(",") + ids + ",";
+    for (const Slot& s : all) {
+        if (want.find(std::string(",") + s.id + ",") == std::string::npos) continue;
+        // The slot's own throws: a receiver's targets (home offence), or a defender's - throws whose
+        // target he was nearest at the throw (away offence).
+        const std::string sid = s.id;
+        const int ridx = sid == "WR1" ? 0 : sid == "WR2" ? 3 : sid == "SLOT" ? 1 : sid == "HB" ? 4 : -1;
+        const int didx = sid == "CB1" ? 0 : sid == "CB2" ? 1 : sid == "NICKEL" ? 2 : sid == "MIKE" ? 4 : sid == "S1" ? 5 : sid == "S2" ? 6 : -1;
+        for (int v : levels) {
+            std::vector<std::array<double, 2 * N>> out(static_cast<std::size_t>(games));
+            par_for(games, [&](int g) {
+                GameSetup gs;
+                gs.teams[0] = even_team("Home");
+                gs.teams[1] = even_team("Away");
+                if (v != 75) s.set(gs.teams[0], v);
+                gs.seed = 41000ULL + std::uint64_t(g) * 7919ULL;
+                Game game(gs);
+                auto& a = out[std::size_t(g)];
+                a.fill(0);
+                for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+                    const PassSetup ps = game.setup_for_next();
+                    if (game.over()) break;
+                    if (!game.pending()) continue;
+                    const int o = game.state().offense;
+                    const PassReport r = PassPlay(ps).run();
+                    double* x = &a[std::size_t(o * N)];
+                    if (r.run && !r.scramble) {
+                        x[RUSH] += 1;
+                        x[RYDS] += r.yards / kMetresPerYard;
+                    } else {
+                        x[DROP] += 1;
+                        x[PRESS] += r.pressured;
+                        if (r.outcome == PassOutcome::Sack) x[SACK] += 1;
+                        else if (r.thrown_away) x[AWAY] += 1;
+                        else if (r.target >= 0 && !r.scramble) {
+                            x[ATT] += 1;
+                            x[TTT] += r.time_to_throw;
+                            x[BLIND] += r.blind;
+                            x[BINT] += r.blind && r.outcome == PassOutcome::Interception;
+                            x[BPLAY] += r.blind && r.ball_play == 1;
+                            if (r.blind) { x[DLANE] += r.ball_play == 5; x[DMIN] += r.ball_play == 5 && r.outcome == PassOutcome::Interception; }
+                            x[COMP] += r.outcome == PassOutcome::Complete;
+                            x[INT] += r.outcome == PassOutcome::Interception;
+                            x[PYDS] += r.outcome == PassOutcome::Complete ? r.yards / kMetresPerYard : 0;
+                            x[SEP] += r.separation / kMetresPerYard;
+                            x[TIGHT] += r.separation < kMetresPerYard;
+                            x[CONT] += r.contested;
+                            x[PBU] += r.broken_up;
+                            if (r.outcome == PassOutcome::Complete) x[YAC] += (r.yards - r.air_yards) / kMetresPerYard;
+                            if ((o == 0 && r.target == ridx) || (o == 1 && didx >= 0 && r.covered_by == didx)) {
+                                x[FATT] += 1;
+                                x[FCOMP] += r.outcome == PassOutcome::Complete;
+                                x[FYDS] += r.outcome == PassOutcome::Complete ? r.yards / kMetresPerYard : 0;
+                                x[FSEP] += r.separation / kMetresPerYard;
+                                x[FCONT] += r.contested;
+                                x[FINT] += r.outcome == PassOutcome::Interception;
+                                x[FPBU] += r.broken_up;
+                            }
+                        }
+                    }
+                    game.apply(r);
+                }
+            });
+            double t[2 * N] = {};
+            for (const auto& a : out)
+                for (int k = 0; k < 2 * N; ++k) t[k] += a[std::size_t(k)];
+            for (int o = 0; o < 2; ++o) {
+                const double* x = t + o * N;
+                std::printf("%-7s %3d %s: sack %5.2f%% press %4.1f%% away %4.1f%% | comp %4.1f%% int %4.2f%% ypa %5.2f ttt %4.2f | sep %4.2f tight %4.1f%% cont %4.1f%% pbu %4.1f%% yac %4.2f | ypc %4.2f | blind %4.1f%% (int %4.1f%% atball %4.1f%% jumped %4.2f jint %4.1f%%)\n",
+                            s.id, v, o == 0 ? "home off" : "away off", 100 * x[SACK] / x[DROP], 100 * x[PRESS] / x[DROP], 100 * x[AWAY] / x[DROP],
+                            100 * x[COMP] / x[ATT], 100 * x[INT] / x[ATT], x[PYDS] / x[ATT], x[TTT] / x[ATT], x[SEP] / x[ATT], 100 * x[TIGHT] / x[ATT],
+                            100 * x[CONT] / x[ATT], 100 * x[PBU] / x[ATT], x[YAC] / max(1.0, x[COMP]), x[RYDS] / max(1.0, x[RUSH]), 100 * x[BLIND] / x[ATT], 100 * x[BINT] / max(1.0, x[BLIND]), 100 * x[BPLAY] / max(1.0, x[BLIND]), x[DLANE] / max(1.0, x[BLIND]), 100 * x[DMIN] / max(1.0, x[BLIND]));
+            }
+            for (int o = 0; o < 2; ++o) {
+                const double* x = t + o * N;
+                if (x[FATT] < 1) continue;
+                std::printf("%-7s %3d   his throws (%s): %4.1f%% of attempts | comp %4.1f%% ypt %5.2f sep %4.2f cont %4.1f%% int %4.2f%% pbu %4.1f%%\n", s.id, v,
+                            o == 0 ? "targeted" : "covering", 100 * x[FATT] / x[ATT], 100 * x[FCOMP] / x[FATT], x[FYDS] / x[FATT], x[FSEP] / x[FATT],
+                            100 * x[FCONT] / x[FATT], 100 * x[FINT] / x[FATT], 100 * x[FPBU] / x[FATT]);
+            }
+            std::fflush(stdout);
+        }
+    }
     return 0;
 }

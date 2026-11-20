@@ -24,7 +24,8 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 14 Offense: the quarterback · 15 The catch · 16 Line play · 17 Runs · 18 Tackling ·
 19 Game management · 20 Not built yet · 21 Penalties · 22 Personnel · 23 Consistency ·
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
-28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end.
+28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
+31 Position impact: the #34 fix pass.
 
 ---
 
@@ -996,8 +997,20 @@ are all his **decisions** rating (r below = decisions / 100).
   window (his separation where he'll be in 0.3 s, minus 1.8 m per second the ball is in the air at
   20 m/s) plus his judging error is at least the bar: **1.2 m** under 10 yd of air, **1.4 m** 10-19,
   **1.6 m** 20+, 0.3 m lower with a rusher within 2 yd. The judging error is rolled per step:
-  normal, spread 0.5 + 0.8 x (1 - r), centred half a spread on the cautious side. A veto keeps the
-  step alive until it closes.
+  normal, spread 0.7 + 1.6 x (0.75 - r), at least 0.25 (0.32 m at 99, 0.7 at 75, 0.94 at 60; #34 fix
+  pass, section 31 - it was 0.5 + 0.8 x (1 - r)), centred half a spread on the cautious side. A veto
+  keeps the step alive until it closes.
+- **Not seeing the help** (#34 fix pass, section 31): each step is blind with chance 2 x (1 - r)^2
+  (12.5% at 75, 32% at 60, none at 99). On a blind step, for each receiver he judges he misses the
+  defender nearest that throwing lane (its last two thirds, within 5.5 yd; not the receiver's own
+  nearest man) - the robber, the hook dropper, the safety driving on it: his windows are judged
+  without that man and no air is put under the throw for him. Thrown that way, the man was reading
+  his eyes: he breaks on the ball as it leaves the hand and runs at the lane. If he can reach the
+  ball's lane (its last 80%, at 0.85 of his top speed, from 0.6 m away, with 0.15 s to spare) by the
+  time it passes there, he gets a play on it there: intercepted with chance 0.2 x (0.5 + ball
+  skills), knocked down 0.2 x (0.5 + ball skills) (a quarter each at 75); otherwise his chances at the
+  ball and at the catch point are interceptions x4. In games about 5% of a 75 QB's throws are blind
+  ones and 18% of those are picked.
 - **The checkdown** (12 5.10) isn't eligible until 1.1 s after the set (0.9 + 0.4 x a throws-
   deep tendency of 0.5) and its own "from" time, unless his steps are done. Then he takes it if its
   window passes the bar.
@@ -1005,14 +1018,16 @@ are all his **decisions** rating (r below = decisions / 100).
   more than a yard short of the line to gain gives way to the step's other route if that one gets
   there; otherwise the short one needs a 1 m bigger window.
 - **Pressure** (an unblocked rusher within 2 yd): the step's receiver if his window passes;
-  otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 m, the
+  otherwise his best window if over 0.9 + 0.6 x r m; otherwise, with a rusher within 1.6 + 1.2 x
+  (pocket presence - 0.75) m (1.89 at 99, 1.42 at 60: the calm one gets rid of it sooner), the
   throwaway roll (below).
-- **The pocket** (R: 12 7.1-7.3; `pocket.cpp`; ratings he doesn't have yet - pocket presence, throw
-  on the run, break sack, speed, the scramble and throw-away tendencies - are decisions, accuracy or
-  league average 0.5 as noted):
+- **The pocket** (R: 12 7.1-7.3; `pocket.cpp`). **Pocket presence** is its own rating
+  (`QbRatings::pocket`, #34 fix pass; management's `pocket_presence`, which fed decisions before).
+  Ratings he doesn't have yet - throw on the run, break sack, speed, the scramble and throw-away
+  tendencies - are decisions, accuracy or league average 0.5 as noted:
   - **Step up:** an end outside the tackle (2.8 m out) level with or behind him (within a yard) and
-    nobody within 2 yd in front: after 0.25 - 0.15 x decisions s he moves a yard and a half up (not
-    past 4 yd from the line) at 60% speed, still reading.
+    nobody within 2 yd in front: after 0.25 - 0.15 x pocket presence s he moves a yard and a half up
+    (not past 4 yd from the line) at 60% speed, still reading.
   - **Escape:** after 0.6 s, an unblocked rusher within 2 yd closing faster than 2 m/s, and a lane -
     lateral away from him, then 45 degrees forward-away, forward, forward-toward, lateral toward - with
     no rusher within 3 yd in a 60-degree sector: he sprints out that way (staying 1.5 yd behind the
@@ -1029,7 +1044,8 @@ are all his **decisions** rating (r below = decisions / 100).
     within 10 yd of the spot and he's inside the tackle box: logged as intentional grounding (no
     penalty yet).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
-    chance 0.05 + 0.20 x 0.5; he's free of that rusher for 0.5 s and escapes.
+    chance 0.05 + 0.20 x 0.5 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.15 at 75, 0.29 at 99,
+    0.06 at 60; #34 fix pass); he's free of that rusher for 0.5 s and escapes.
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
   downfield), with chance 0.15 + 0.25 x r per tick.
@@ -1056,12 +1072,17 @@ are all his **decisions** rating (r below = decisions / 100).
     touch throw.
   - **Human:** tap = bullet, hold LT = touch, hold RT = lob.
 - **Lead:** he aims where the receiver's route takes him at the ball's arrival time.
+- **Ball placement** (#34 fix pass, section 31): he puts it on the receiver's far side from the
+  nearest defender at the catch (that man's spot halfway through the flight, if within 2.5 m), by up
+  to 0.6 x 2 x (accuracy - 0.5) m (0.3 m at 75, 0.6 at 99), less the farther the man is.
 - **Placement error:** the aim is off by a random amount with spread
-  sigma = (0.12 + (1 - accuracy)) x (0.4 + distance / 30 + 12 x ((distance - 20) / 30)^2) m - the
-  last term only beyond 20 m (Rob 2026-11-18; T): deep balls are hard to place. About 14% of
-  throws of 20+ air yards land within a metre of where he aimed.
+  sigma = 0.37 x e^(-4.5 x (accuracy - 0.75)) x (0.4 + distance / 30 + 12 x ((distance - 20) / 30)^2) m -
+  the last term only beyond 20 m (Rob 2026-11-18; T): deep balls are hard to place. Accuracy's share
+  is 0.37 at 75 as before, 0.12 at 99, 0.73 at 60 (#34 fix pass; it was 0.12 + (1 - accuracy): 0.13
+  to 0.52). About 14% of throws of 20+ air yards land within a metre of where he aimed.
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
-  - **Pressure:** x1.6 with a rusher within 2.5 m.
+  - **Pressure:** x(1.6 - 1.2 x (pocket presence - 0.75)) with a rusher within 2.5 m (1.6 at 75,
+    1.31 at 99, 1.78 at 60).
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
 - **Arm:** ball speed 16 + 10 x arm m/s.
 
@@ -1112,7 +1133,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
-- **Defender at the ball first** (Rob 2026-11-18; T): interception (0.015 + 0.08 x ball skills) x
+- **Defender at the ball first** (Rob 2026-11-18; T): interception (0.011 + 0.06 x ball skills) x
   placed^2; breakup (0.08 + 0.18 x ball skills) x placed^2, where placed = 1 - how far the ball's
   flight passes from him / reach - he can meet it on its way, undercutting the route. (It was 1 -
   his distance on the first tick it came within reach, always near the edge: 0.03 + 0.25 / 0.15 +
@@ -1121,9 +1142,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it. The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x ball skills) (T: 0.1 + 0.35 made passes defensed 12%);
-    interception 0.07 x weight x ball skills if within 1 m. weight = (2 - his distance) / 2.
+    interception 0.053 x weight x ball skills if within 1 m. weight = (2 - his distance) / 2.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
-    defender: interception with chance 0.06 x (0.5 + ball skills) x weight.
+    defender: interception with chance 0.045 x (0.5 + ball skills) x weight.
+  - (#34 fix pass: these three interception chances are x0.75 of what they were - 0.015 + 0.08,
+    0.07, 0.06 - since the QB's blind throws (section 14) now make a share of the picks; the league
+    rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
     - Contest: contest x (0.18 + 0.3 x the best contester's ball skills), up to 0.5 (contest = the
       sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
@@ -2494,3 +2518,32 @@ are always on):
   plays first - the run book has none); goal-line and short-yardage defences; the coverage call
   doesn't know the package yet (a dime calls the same mix as a nickel); a coordinator's small-ball /
   big-on-big dial.
+
+## 31. Position impact: the #34 fix pass
+
+Proposal #34 (approved 2026-11-20) measures what one player is worth: two even teams (every rating
+75), one slot of one team set to 60, 90 or 99, the same games played with and without him on the
+full engine (`tune --impact`; docs/reports/position-impact.md). The first run had the order wrong
+(the ends above the QB, the back nearly level with him, corners near nothing). The fix pass changes
+how the sim uses a position - never an overall or the role weights - in Rob's order: the QB, then
+separation, then the back, then the line, re-running the grid after each. Targets are #34's watch
+items, judged on order against real wins above replacement and pay. Every rule below also has its
+entry in the section it belongs to.
+
+### Step 1: the quarterback
+- **Pocket presence** is its own rating (`QbRatings::pocket`; management's `pocket_presence`, which
+  fed decisions before). It sets: slipping a sack (0.15 + 0.6 x (pocket - 0.75)), the accuracy
+  penalty with a man in his face (x(1.6 - 1.2 x (pocket - 0.75))), how soon he throws it away under
+  pressure (rusher within 1.6 + 1.2 x (pocket - 0.75) m) and how soon he steps up (section 14).
+- **Decisions:** the judging error spreads wider for a poor reader (0.7 + 1.6 x (0.75 - r), at
+  least 0.25), and a step can be **blind** (chance 2 x (1 - r)^2): he misses the help defender in a
+  throwing lane, who then jumps the throw (section 14).
+- **Accuracy:** ball placement away from the nearest defender (up to 0.6 m at 99) and a steeper
+  error curve (0.37 x e^(-4.5 x (accuracy - 0.75)); section 14).
+- **Interceptions:** the other interception chances are x0.75 (section 15), so the league holds at
+  about 2.4% of attempts and the spread is the QB's.
+- Measured (2,000 paired games, full engine; points a game against an even team): QB 99 +6.5 (was
+  +3.7), 60 -7.3 (was -2.5). By rating at 99 / 60: accuracy +3.5 / -4.1, decisions +1.8 / -2.7,
+  pocket +0.9 / 0.0, arm +0.3 / -1.4. Per play (decisions 60 / 75 / 99): interceptions 3.9 / 2.4 /
+  1.8% of attempts; pocket presence 60 / 75 / 99: sacks 7.6 / 7.0 / 6.0% of dropbacks. League (400
+  games, the default teams): points 21.8 (20.8 before), 0.81 interceptions and 2.55 sacks a team.

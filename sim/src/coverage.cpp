@@ -13,6 +13,7 @@
 // Everything is decided from what each defender *sees* (positions delayed by his anticipation), in
 // fixed defender order, so it stays deterministic.
 #include "footballsim/passplay.h"
+#include "footballsim/physics.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1150,12 +1151,27 @@ Input PassPlay::defender_ai(int i)
         return Input::from_stick(steer_to(d.pos, fill, Scalar(0.4)), kButtonSprint);
     }
 
-    // Break on the ball once he's seen the throw, if he can get there.
-    if (phase_ == PlayPhase::BallInAir && static_cast<int>(w_.tick()) - throw_tick_ >= lag + 3) {
+    // Break on the ball once he's seen the throw, if he can get there. A help defender the QB didn't
+    // see (#34 fix pass) was reading his eyes: he breaks as it leaves the hand, from farther.
+    const bool jumper = defenders_[std::size_t(i)] == jumper_;
+    if (jumper && phase_ == PlayPhase::BallInAir) {
+        // He undercuts it: the earliest point of the ball's path (in reach of his hands' height)
+        // he can get to before it does.
+        for (Scalar t = Scalar(0.05); t < Scalar(3); t += Scalar(0.05)) {
+            const Vec3 p = ball_.pos + ball_.vel * t + Vec3{Scalar(0), Scalar(0), -Scalar(0.5) * kGravity * t * t};
+            if (p.z < Scalar(0.2)) break;
+            if (p.z > Scalar(2.6) || p.x < yards(1)) continue;
+            const Vec2 at{p.x, p.y};
+            if (length(at - d.pos) - Scalar(0.6) <= d.params.sprint_speed * Scalar(0.85) * t) {
+                return Input::from_stick(steer_to(d.pos, at, Scalar(0.2)), kButtonSprint);
+            }
+        }
+    }
+    if (phase_ == PlayPhase::BallInAir && (jumper || static_cast<int>(w_.tick()) - throw_tick_ >= lag + 3)) {
         const Vec2 spot{ball_target_.x, ball_target_.y};
         Vec3 at;
         Scalar left = 0;
-        if (ball_arrival(ball_, kCatchHeight, at, left) && length(spot - d.pos) < d.params.sprint_speed * left + Scalar(4)) {
+        if (ball_arrival(ball_, kCatchHeight, at, left) && length(spot - d.pos) < d.params.sprint_speed * left + (jumper ? Scalar(7) : Scalar(4))) {
             return Input::from_stick(steer_to(d.pos, spot, Scalar(0.4)), kButtonSprint);
         }
     }

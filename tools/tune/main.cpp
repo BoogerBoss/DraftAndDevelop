@@ -110,6 +110,10 @@ bool g_press_bail = false;                // --pressbail: every Cover 3 presses 
 int run_fastcheck(int games, int reps, int step_ticks, int substeps, double lead, double ahead, double hold, bool menu, std::uint64_t seed_base);
 std::uint64_t g_seed_base = 0;            // --seeds N: shift every fastcheck seed (a fresh sample) // fastcheck.cpp
 int run_impact(int games, bool headline_only, int full_check_games, bool fast); // impact.cpp
+int run_probe(int games, const char* ids, const char* lvls, bool fast); // impact.cpp
+int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
+bool g_diag = false;
+const char* g_probe = nullptr; const char* g_levels = "60,99";
 int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
 int g_fastcheck = -1;                      // --fastcheck N: N games a mode, full vs fast (section 29)
 double g_fast_arm = FastMode{}.engage_arm; // --arm X: fast mode's engagement arm (m)
@@ -986,6 +990,9 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--fastcheck") && i + 1 < argc) g_fastcheck = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--impact") && i + 1 < argc) g_impact = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--headline")) g_headline = true;
+        if (!std::strcmp(argv[i], "--probe") && i + 1 < argc) g_probe = argv[i + 1];
+        if (!std::strcmp(argv[i], "--diag")) g_diag = true;
+        if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
         if (!std::strcmp(argv[i], "--fullcheck") && i + 1 < argc) g_impact_full = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--substeps") && i + 1 < argc) g_fast_sub = std::atoi(argv[i + 1]);
@@ -1019,6 +1026,8 @@ int main(int argc, char** argv)
         else if (!std::strcmp(argv[i], "--style") && i + 1 < argc) style = parse_style(argv[++i]);
     }
 
+    if (g_impact > 0 && g_probe && g_diag) return run_diag(g_impact, g_probe, g_levels);
+    if (g_impact > 0 && g_probe) return run_probe(g_impact, g_probe, g_levels, g_impact_fast);
     if (g_impact > 0) return run_impact(g_impact, g_headline, g_impact_full, g_impact_fast);
     if (g_fastcheck >= 0) return run_fastcheck(g_fastcheck, reps, g_fast > 0 ? g_fast : 2, g_fast_sub, g_fast_arm, g_fast_ahead, g_fast_hold, !g_no_menu, g_seed_base);
     if (games > 0) return run_games(games, game_log);

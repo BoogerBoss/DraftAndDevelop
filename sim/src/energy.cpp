@@ -61,6 +61,7 @@ void tire(QbRatings& s, Scalar energy, const EnergyRules& r)
     s.arm = lower(s.arm, points(energy, r.physical, r));
     s.accuracy = lower(s.accuracy, points(energy, r.technical, r));
     s.decisions = lower(s.decisions, points(energy, r.mental, r));
+    s.pocket = lower(s.pocket, points(energy, r.mental, r));
 }
 
 const char* energy_word(Scalar energy)

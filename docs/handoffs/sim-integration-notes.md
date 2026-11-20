@@ -71,7 +71,8 @@ How the sim's current per-drill structs map onto the full model:
 | `SkillRatings.elusiveness / break_tackle / ball_security / tackling / hit_power` | as the carrier / tackler rows |
 | `QbRatings.arm` | `arm_strength`; `release_speed` for the time to throw |
 | `QbRatings.accuracy` | `short_accuracy` / `medium_accuracy` / `deep_accuracy` by throw depth, `throw_on_run` when moving, `throw_under_pressure` when hit |
-| `QbRatings.decisions` | `progressions`, `anticipation`, `pocket_presence`; tendencies `throws_deep`, `throw_away`, `scramble` |
+| `QbRatings.decisions` | `progressions`, `anticipation`; tendencies `throws_deep`, `throw_away`, `scramble` |
+| `QbRatings.pocket` | `pocket_presence` (its own sim rating since the #34 fix pass, 2026-11-20: sacks, throwing under pressure, stepping up) |
 
 Hidden traits the sim should also read (1–20 since the progression rebuild; old saves were ÷ 5): `consistency` (off days),
 `clutch` (was `composure`; two-sided in big moments, #31), `concentration` (lapses: drops, busts), `penalty_proneness` / `dirtiness` (penalty

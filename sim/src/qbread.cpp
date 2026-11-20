@@ -58,6 +58,9 @@ const char* to_string(Shell s)
     return "?";
 }
 
+// #34 fix pass: the chance a step's help defender goes unseen, x (1 - decisions)^2 (12.5% of steps at 75).
+constexpr Scalar kBlindRate = Scalar(2.0);
+
 // Slot (relative to the read's side) -> receiver index.
 int PassPlay::read_receiver(int slot) const
 {
@@ -322,7 +325,8 @@ bool PassPlay::read_veto(int i, Scalar extra)
         const int lag = 2 + static_cast<int>(std::lround(8 * (1 - unit(setup_.qb.decisions))));
         const Vec2 brk = paths_[std::size_t(i)][0];
         Scalar sep = 1e9;
-        for (BodyId d : defenders_) sep = min(sep, length(seen(d, lag) + seen_vel(d, lag) * min(ttb, Scalar(0.4)) - brk));
+        for (BodyId d : defenders_)
+            if (d != unseen_for(i)) sep = min(sep, length(seen(d, lag) + seen_vel(d, lag) * min(ttb, Scalar(0.4)) - brk));
         const Scalar flight = length(brk - w_.body(qb_).pos) / 20;
         return sep - Scalar(1.8) * (ttb + flight) + step_noise_ >= bar + extra;
     }
@@ -332,9 +336,17 @@ bool PassPlay::read_veto(int i, Scalar extra)
 void PassPlay::start_step(Scalar at)
 {
     step_start_ = at;
-    // His judging error for this step (12 7.4): N(-0.5 s, s), s = 0.5 + 0.8 x (1 - decisions).
-    const Scalar sigma = Scalar(0.5) + Scalar(0.8) * (1 - unit(setup_.qb.decisions));
+    const Scalar r = unit(setup_.qb.decisions);
+    // His judging error for this step (12 7.4): N(-0.5 s, s). #34 fix pass: s = 0.7 + 1.6 x (0.75 -
+    // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
+    // (1 - decisions): 0.51 to 0.82, too flat for the QB to lead the position values).
+    const Scalar sigma = max(Scalar(0.25), Scalar(0.7) + Scalar(1.6) * (Scalar(0.75) - r));
     step_noise_ = (normal() - Scalar(0.5)) * sigma;
+    // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - decisions)^2 this step
+    // is blind - for each receiver he judges, he misses the help defender in that throwing lane
+    // (unseen_for) and judges the window as if that man weren't there.
+    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r);
+    blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
 // The side his read starts on (12 2.6): fewer underneath defenders, the post safety shaded away,
@@ -513,6 +525,7 @@ Input PassPlay::read_qb_ai()
         return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
     }
     const int lag = 2 + static_cast<int>(std::lround(8 * (1 - r))); // 12 5.1: he sees them a moment late
+    const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
     const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
 
     reidentify(t, set);
@@ -605,8 +618,8 @@ Input PassPlay::read_qb_ai()
         if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6)) {
-            maybe_throw_away(); // nobody passes the pressure bar (12 7.3)
+        } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {
+            maybe_throw_away(); // nobody passes the pressure bar (12 7.3); a calm pocket QB gets rid of it sooner
         }
         return move;
     }
