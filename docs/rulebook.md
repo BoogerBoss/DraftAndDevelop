@@ -2153,3 +2153,24 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
 - **Not built:** injuries (the proposal's x (1 + (80 - E) / 40) below 80), the kick units' energy,
   the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60, back at 92 / 88 /
   85) and snap limits, backups for QBs and linemen, a second backup per group, heat and altitude.
+
+## 26. Resilience and the coaches' minds
+
+Rob 2026-11-20; R: docs/design/proposals/27-traits-alignment.md (resilience, consistency,
+concentration, clutch for players and coaches). Every number a placeholder.
+- **Resilience after a mistake** (players; personality, 1..20, `resilience`): after his own
+  interception (the QB), drop (the target) or fumble (whoever had it: the QB on a sack, scramble,
+  sneak or keep; the catcher after a catch; else the back) his technical and mental ratings (the
+  off-day groups, section 23; a QB's accuracy and decisions) drop 6 points at resilience 1, 3 at 10,
+  0 at 20 (straight lines between) for his next 4 snaps on the field. One-sided: nobody plays better
+  after a mistake. In 400 games about 2.8 dips a team a game.
+- **Play-calling** (Rob 2026-11-20; `HeadCoach::play_calling` calls the offence,
+  `Coordinator::play_calling` the defence; 0-100, 50 = league average): below 50, now and then a call
+  that ignores the situation - 0.25 x (1 - pc)^1.5 - 0.25 x 0.5^1.5 per call (0 at 50 and above: the
+  league's tables already hold an average caller's): on offence run or pass at even odds and the
+  concept from the six everyday ones whatever the distance; on defence the league's base coverage mix
+  with no situation, personnel or dial adjustments. At 10, 24% of calls. Its own random stream.
+- **A play-caller's resilience:** after a costly call - his offence threw an interception or lost a
+  fumble; his defence gave up a touchdown or a play of 20+ yards - his play-calling drops by twice the
+  players' table (12 points at resilience 1, 6 at 10, 0 at 20) for his next 3 calls. In 400 games
+  about 7 play-caller dips and 0.3 situation-blind calls a team a game at the defaults.

@@ -710,6 +710,7 @@ int run_games(int games, bool show_log)
     double pen = 0, pen_yds = 0, pen_dec = 0, pen_fd = 0, by_foul[kFoulCount] = {};
     double e_share[kPeople] = {}, e_low[kPeople] = {}, e_end[kPeople] = {}, e_load[kPeople] = {};
     int e_n = 0;
+    double m_dips = 0, m_cdips = 0, m_poor = 0; // resilience and play-calling (section 26)
     for (int g = 0; g < games; ++g) {
         GameSetup s;
         s.teams[0].name = "Home";
@@ -739,6 +740,9 @@ int run_games(int games, bool show_log)
             }
             ++e_n;
             const TeamStats& st = game.stats()[std::size_t(t)];
+            m_dips += st.dips;
+            m_cdips += st.coach_dips;
+            m_poor += st.poor_calls;
             pts += game.state().score[std::size_t(t)];
             plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
             rush += st.rush_att;
@@ -833,6 +837,8 @@ int run_games(int games, bool show_log)
                 onside_a ? 100 * onside_r / onside_a : 0);
     // Energy and snaps per person (targets: proposal #32 - QB, OL ~100%; CB, S 95+; WR1 85-95; LB 85-100;
     // edge 75-85; DL 60-75; RB1 55-70; TE1 70-90; a full-time starter's game load about 0.30).
+    std::printf("\nResilience: %.2f player dips a team a game, %.2f play-caller dips, %.2f situation-blind calls\n", m_dips / std::max(1, e_n),
+                m_cdips / std::max(1, e_n), m_poor / std::max(1, e_n));
     std::printf("\nEnergy and snaps (share of his unit's snaps / lowest energy / energy at the end / game load):\n");
     const int show[] = {kPersonQB, kPersonReceiver, kPersonReceiver + 1, kPersonReceiver + 4, kPersonBenchRB, kPersonBenchWR, kPersonLine + 2,
                         kPersonRush, kPersonRush + 1, kPersonBenchEdge, kPersonBenchDT, kPersonDefender, kPersonDefender + 2, kPersonDefender + 4,

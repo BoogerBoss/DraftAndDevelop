@@ -97,7 +97,7 @@ std::string person_name(int p)
 
 Game::Game(const GameSetup& setup)
     : setup_(setup), rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77), day_(setup.teams),
-      lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL)
+      lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL)
 {
     roll_form();
     // Energy at kickoff (proposal #32 section 1): min(100 - 30 x fatigue, 100 - 20 x wear), the second
@@ -310,6 +310,13 @@ void Game::prepare_snap(PassSetup& s, int o)
         s.backers[std::size_t(k)] = skill(D, def.backers[std::size_t(k)]);
         if (er.on) tire(s.backers[std::size_t(k)], energy(d, def.backers[std::size_t(k)]), er);
     }
+    // Resilience: a dip still running takes his technical and mental ratings down.
+    {
+        auto pts = [&](int p) { return dip_snaps_[std::size_t(o)][std::size_t(p)] > 0 ? dip_pts_[std::size_t(o)][std::size_t(p)] : 0; };
+        if (const int dq = pts(off.qb)) take(s.qb, dq);
+        for (int i = 0; i < 5; ++i)
+            if (const int dr = pts(off.rec[std::size_t(i)])) take(s.receivers[std::size_t(i)], dr);
+    }
     off_lineup_ = off;
     def_lineup_ = def;
     lineup_offense_ = o;
@@ -375,6 +382,75 @@ void Game::energy_halftime()
             if (pl.energy < pl.kickoff) pl.energy = min(pl.cap, pl.energy + (pl.kickoff - pl.energy) * er.halftime_back);
             pl.workload *= 1 - er.halftime_clear;
         }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Resilience (Rob 2026-11-20; proposal #27; docs/rulebook.md section 26).
+
+int Game::resilience_of(int t, int p) const
+{
+    const Team& tm = day_[std::size_t(t)];
+    if (p == kPersonQB) return tm.qb.resilience;
+    if (p >= kPersonReceiver && p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].resilience;
+    if (p == kPersonBenchRB) return tm.bench.rb.resilience;
+    if (p == kPersonBenchWR) return tm.bench.wr.resilience;
+    return 10;
+}
+
+// After a play: the dips running count down a snap for those who played it; then his own mistake -
+// an interception (the QB), a drop (the target), a fumble (whoever had it) - starts one; a costly call
+// - his offence turned it over, his defence gave up a touchdown or 20+ yards - starts the play-caller's.
+void Game::resilience_after(const PassReport& rep)
+{
+    const Rules& r = setup_.rules;
+    const int o = lineup_offense_, d = 1 - o;
+    auto& ds = dip_snaps_[std::size_t(o)];
+    for (int p : {off_lineup_.qb, off_lineup_.rec[0], off_lineup_.rec[1], off_lineup_.rec[2], off_lineup_.rec[3], off_lineup_.rec[4]})
+        if (ds[std::size_t(p)] > 0) --ds[std::size_t(p)];
+    int who = -1;
+    const int tgt = rep.target >= 0 && rep.target < 5 ? off_lineup_.rec[std::size_t(rep.target)] : -1;
+    if (rep.outcome == PassOutcome::Interception) who = off_lineup_.qb;
+    else if (rep.dropped && tgt >= 0) who = tgt;
+    else if (rep.fumbled) {
+        const bool qb_had_it = rep.outcome == PassOutcome::Sack || rep.scramble || rep.sneak || rep.qb_keep;
+        who = qb_had_it ? off_lineup_.qb : (rep.outcome == PassOutcome::Complete && tgt >= 0 ? tgt : off_lineup_.rec[4]);
+    }
+    if (who >= 0) {
+        const int pts = static_cast<int>(std::lround(by_trait(resilience_of(o, who), r.resilience_dip)));
+        if (pts > 0) {
+            dip_snaps_[std::size_t(o)][std::size_t(who)] = r.resilience_snaps;
+            dip_pts_[std::size_t(o)][std::size_t(who)] = pts;
+            ++stats_[std::size_t(o)].dips;
+        }
+    }
+    auto coach_dip = [&](int t, int side, int resilience) {
+        const int pts = static_cast<int>(std::lround(by_trait(resilience, r.resilience_dip) * r.coach_scale));
+        if (pts <= 0) return;
+        coach_dip_calls_[std::size_t(t)][std::size_t(side)] = r.coach_dip_calls;
+        coach_dip_pts_[std::size_t(t)][std::size_t(side)] = pts;
+        ++stats_[std::size_t(t)].coach_dips;
+    };
+    if (rep.outcome == PassOutcome::Interception || (rep.fumbled && rep.defense_recovered)) coach_dip(o, 0, setup_.teams[std::size_t(o)].hc.resilience);
+    if (rep.touchdown || rep.yards >= 20) coach_dip(d, 1, setup_.teams[std::size_t(d)].dc.resilience);
+}
+
+// A call that ignores the situation (Rob 2026-11-20): only a play-caller below 50 makes them - the
+// league's tables already hold an average one's - 0.25 x (1 - pc)^1.5 - 0.25 x 0.5^1.5 per call, pc his
+// play-calling (0..1) less a running resilience dip. Its own stream.
+bool Game::poor_call(int t, bool offense)
+{
+    const int side = offense ? 0 : 1;
+    int pc = offense ? setup_.teams[std::size_t(t)].hc.play_calling : setup_.teams[std::size_t(t)].dc.play_calling;
+    int& calls = coach_dip_calls_[std::size_t(t)][std::size_t(side)];
+    if (calls > 0) {
+        pc -= coach_dip_pts_[std::size_t(t)][std::size_t(side)];
+        --calls;
+    }
+    const Scalar e = clamp(Scalar(pc) / 100, 0, 1);
+    const Scalar p = Scalar(0.25) * std::pow(1 - e, Scalar(1.5)) - Scalar(0.25) * std::pow(Scalar(0.5), Scalar(1.5));
+    if (p <= 0 || coach_rng_.next_unit() >= p) return false;
+    ++stats_[std::size_t(t)].poor_calls;
+    return true;
 }
 
 void Game::note(const std::string& s)
@@ -562,6 +638,7 @@ void Game::try_after_touchdown()
     snap_conditions(s, o);
     const PassReport rep = PassPlay(s).run();
     energy_play(rep, false);
+    resilience_after(rep);
     const bool good = rep.touchdown;
     if (good) {
         state_.score[std::size_t(o)] += r.two_point_points;
@@ -779,6 +856,10 @@ PassSetup Game::setup_for_next()
     }
     if (second_half && lead >= 17) p_pass -= Scalar(0.10);
     if (second_half && lead <= -17) p_pass += Scalar(0.12);
+    // A poor call (play-calling, section 26): run or pass at even odds, the concept from the whole
+    // menu - whatever the down and distance.
+    const bool poor_offense = poor_call(o, true);
+    if (poor_offense) p_pass = Scalar(0.5);
     Scalar p_run = 1 - clamp(p_pass, Scalar(0.05), Scalar(0.97));
 
     PassSetup s;
@@ -845,6 +926,7 @@ PassSetup Game::setup_for_next()
             if (state_.down <= 2 || dist <= 3) pool.insert(pool.end(), {8, 8, 9});
             if (dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7);
         }
+        if (poor_offense) pool = {0, 1, 2, 3, 4, 5};
         s.play = pool[rng_.next_below(static_cast<std::uint32_t>(pool.size()))];
         s.motion = (s.personnel == 10 || s.personnel == 11) && u01() < r.motion_rate; // pre-snap motion (Rob 2026-11-19)
     }
@@ -901,6 +983,9 @@ PassSetup Game::setup_for_next()
     const Scalar man = Scalar(0.5) + clamp(Scalar(dc.man_lean) / 100, 0, 1);                          // 1.0 at 50
     for (Coverage c : {Coverage::Cover0, Coverage::FireZone}) scale(c, aggressive);
     for (Coverage c : {Coverage::Cover1, Coverage::Man2, Coverage::Cover0}) scale(c, man);
+    // A poor call (section 26): the league's base mix, whatever the situation.
+    if (poor_call(d, false))
+        w = {Scalar(0.21), Scalar(0.08), Scalar(0.18), Scalar(0.08), Scalar(0.04), Scalar(0.15), Scalar(0.08), Scalar(0.03), Scalar(0.04), Scalar(0.11)};
     Scalar total = 0;
     for (Scalar v : w) total += v;
     Scalar pick = u01() * total;
@@ -1053,6 +1138,7 @@ void Game::apply(const PassReport& rep)
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
         const bool hurry = (state_.quarter >= 4 && state_.clock < 300 && lead0 <= 0) || (state_.quarter == 2 && state_.clock < 120);
         energy_play(rep, hurry);
+        resilience_after(rep);
     }
     TeamStats& st = stats_[std::size_t(o)];
     const std::string& name = setup_.teams[std::size_t(o)].name;

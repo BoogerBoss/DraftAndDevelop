@@ -113,11 +113,24 @@ struct Rules {
     // and chip) or only Jet and the half slide.
     bool protection_menu = true;
     EnergyRules energy;                      // in-game energy and the rotation (energy.h)
+    // Resilience (Rob 2026-11-20; proposal #27; rulebook section 26): after his own interception,
+    // fumble or drop a player's technical and mental ratings drop this many points (resilience 1, 10,
+    // 20 - interpolated) for his next resilience_snaps snaps; one-sided. A play-caller after a costly
+    // call (his offence turns it over; his defence gives up a touchdown or 20+ yards) dips the same
+    // way for his next coach_dip_calls calls, x coach_scale on his 0-100 dials.
+    std::array<Scalar, 3> resilience_dip{Scalar(6), Scalar(3), Scalar(0)};
+    int resilience_snaps = 4;
+    int coach_dip_calls = 3;
+    Scalar coach_scale = 2;
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
 // call sheet. 50 is a league-average coordinator on every dial.
 struct Coordinator {
+    int play_calling = 50; // how sound his calls are (Rob 2026-11-20): below 50 now and then a call that ignores the situation
+    // Mind traits (#27; 1..20, 10 = average): consistency (an off game), concentration (a blunder in a
+    // key moment), clutch (big moments, both ways), resilience (after a costly call).
+    int consistency = 10, concentration = 10, clutch = 10, resilience = 10;
     int aggression = 50; // blitz rate: Cover 0, fire zones, Cover 1 robber blitz
     int man_lean = 50;   // man calls (Cover 1, 2-Man, Cover 0) against zone
     int disguise = 30;   // % of single-high calls shown as two-high before the snap
@@ -132,6 +145,8 @@ struct Coordinator {
 struct HeadCoach {
     int aggression = 50;
     int game_management = 50;
+    int play_calling = 50; // he calls the offence (Rob 2026-11-20): below 50 now and then a call that ignores the situation
+    int consistency = 10, concentration = 10, clutch = 10, resilience = 10; // mind traits (#27), as the coordinator's
 };
 
 // A special teamer's default ratings (core coverage and return-unit players: backup linebackers,
@@ -274,6 +289,7 @@ struct TeamStats {
     int penalties = 0, penalty_yards = 0, declined = 0, penalty_first_downs = 0;
     std::array<int, kFoulCount> fouls{};
     int off_days = 0, lapses = 0; // consistency: players having an off day this game; lapses on its snaps (both sides of the ball)
+    int dips = 0, coach_dips = 0, poor_calls = 0; // resilience dips (players, play-callers); calls that ignored the situation
     Scalar possession_time = 0;
 };
 
@@ -402,6 +418,14 @@ private:
     void energy_halftime();
     int stamina_of(int team, int person) const;
     std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
+    // Resilience (section 26): each person's dip - snaps left and points - and each play-caller's
+    // ([team][0 the head coach on offence, 1 the coordinator on defence]: calls left and points).
+    std::array<std::array<int, kPeople>, 2> dip_snaps_{}, dip_pts_{};
+    std::array<std::array<int, 2>, 2> coach_dip_calls_{}, coach_dip_pts_{};
+    Pcg32 coach_rng_;                  // the coaches' mind traits (its own stream: the calls don't move)
+    int resilience_of(int team, int person) const;
+    void resilience_after(const PassReport& rep);
+    bool poor_call(int team, bool offense);
     std::array<std::array<int, 2>, 2> unit_snaps_{}; // [team][0 offense, 1 defence]
     Lineup off_lineup_, def_lineup_;
     int lineup_offense_ = 0;

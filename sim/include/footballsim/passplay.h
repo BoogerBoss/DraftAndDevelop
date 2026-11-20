@@ -56,6 +56,7 @@ struct SkillRatings {
     // to confirm. It magnifies a right or wrong read; it isn't better or worse.
     int aggression = 50;
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
+    int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -82,6 +83,7 @@ struct QbRatings {
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     int stamina = 75;    // in-game energy (energy.h)
+    int resilience = 10; // personality, 1..20 (#27)
     Scalar weight = 102;
 };
 
