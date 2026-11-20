@@ -222,7 +222,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## 7. Staff and coaches
 - **Ratings (02 P9):** 33 ratings, 1–20, for every staff member; each role uses what it needs:
-  - Scouting (5): athleticism · technique · mental · potential · character.
+  - Scouting (5): athleticism · technique · mental · potential · character. _**Rename note (Rob 2026-11-20):** the
+    scouting "potential" rating becomes **Projection** (judging a player's future), so it isn't confused with a person's
+    own potential to grow. Rename in docs, data and code at build._
   - Coaching (10): offence · defence · special teams (knowledge) · technical · mental · physical (teaching) · game
     preparation · play-calling · game management · influence (motivation, discipline, man management, culture).
   - Medical (4): diagnosis · treatment · prevention · conditioning.
@@ -312,6 +314,20 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   after a year with you. **On screen:** overall and overall potential as bands on the scouting report and player
   page; other ratings number + meter; a display option switches all to bands. Meter cut-offs fixed (current: ±7+ /
   ±4–6 / ±1–3 / exact; potential width 25+ / 15–24 / 7–14 / 4–6).
+- **What scouting reveals (#36, approved 2026-11-20; proposals/36-scouting-reveals.md):** three tracks, each its own
+  % per team: **Football** (ratings, potential, archetype, tape traits, tendencies, proficiency, scheme), **Character**
+  (personality, leadership, coachability, learning, preferences, red flags, ties) and **Medical** (history, proneness,
+  wear; caps at 90 % without your own physical). **Organisation is the speed** on every track; the matching judging
+  skill (athleticism, technique, mental, Projection, character) sets **accuracy** and whether notes are noticed.
+  **Unlock ladders** per track (essentials 0–25, fundamental 25–75, fine tuning 75–90; 100 % = certainty and a "Fully
+  scouted" mark). **Everyone not on your team shows letters** (players, prospects, other clubs' coaches); overall
+  potential a letter range; your own players numbers and bands, your own staff exact. Sources: scout weeks by **job
+  focus** (Full workup default 60 / 25 / 15, Tape, Background, Records), interviews (+25 character), visits (+15 / +30
+  / +30), combine medicals (+50 shared), games, TV, your physical, your building. **Access** slows scout weeks for
+  small schools, internationals, short careers and injured seasons; direct access never slowed. **Scouting jobs**
+  page: players, lists, team rosters (team knowledge), filter **searches** (prospects or pros per scout), regions,
+  draft parts, hidden gems; presented scouts or Auto-assign, queues, staff-recommended searches. Draft-day coverage
+  target ~50 deep / 120 fundamental / 140 light / 75 floor of ~384.
 - **Display (09 6g):** the value plain, with a **4-block confidence meter** (? then 1–4); the range and "what would
   raise it" in the Why? panel. Tables show the same plain value and meter (Rob 2026-11-18).
 - **Scouts (02 2a, P6):** five judging ratings; 1–2 small hidden biases each (≤ half a letter or half a round), exposed
@@ -684,13 +700,28 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     scouts describe it. Known so far: **a prospect who enters the league at about 13 in his best scheme** (the old
     "System product" idea, now a trait; unnamed for now, #3 §6). Also decides the **Scheme guru** coach trait's
     effect (#3 Q6: scheme learning speed vs position retraining) so player and coach traits follow one model (#27).
-36. **What scouting reveals, and how fast** (Rob 2026-11-20, from #25): align % scouted with everything that can be
+36. ~~**What scouting reveals, and how fast**~~ — **done:** approved 2026-11-20 (proposals/36-scouting-reveals.md);
+    see §8. Original note (Rob 2026-11-20, from #25): align % scouted with everything that can be
     revealed: **unlock tiers** (at what % a scout becomes aware of traits, personality, hidden ratings, tendencies,
     injury proneness, verdicts, letters, bands); how **personality** fits the %s (interviews, visits); **how much %
     each kind of scouting gives** (film, games, the combine, visits, pro scouting, passive reads, practice reports);
     **public floors** by player type (other teams' drafted rookies, undrafted, starters, veterans); the league-year
     fall. Starting point: #25's S-curve (0–25 % the absolute essentials, 25–75 % the fundamental evaluation, 75–100 %
     fine tuning) and #25's public floors (placeholders). 02 F1's letter and verdict tiers are the existing ladder.
+
+**Added 2026-11-20 (Rob, during the #36 review)**
+37. **Confirm archetypes:** the play-style archetypes per group (positions.json; three names used by two groups:
+    Field general, Playmaker, Power rusher) and the personality archetypes (personality.json's 12: Captain …
+    Steady). Personality archetypes must be **derived from the 9 traits**, not a generation recipe nudged by prospect
+    type (#2 removed types); coach versions under the one person model (#27).
+38. **Draft board, draft day, consensus movement, risers and fallers:** the public consensus board must **move a lot
+    early in the season** (if its top 50 were the true top 50, you'd know exactly whom to scout) and settle toward the
+    draft; draft moves (risers and fallers through the season, all-star games, the combine, pro days); a review of
+    your director's board and the draft room (03 R3, 00 §8 and the draft section) after #2 and #36.
+39. **Roster management review:** choosing practice-squad protections (when, how often, a suggested four; today the
+    code auto-protects the four most valuable at the cut-down), the cut-down to 53, practice-squad elevations and
+    call-ups, IR and return designations, waivers and claims, roster-limit warnings, and how it all shows on the roster
+    page (Rob 2026-11-20).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
