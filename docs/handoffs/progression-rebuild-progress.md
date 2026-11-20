@@ -96,7 +96,7 @@ Five 10- and 20-season runs tuned the placeholders (P49–P60); the numbers belo
   band width / hard-read reason, the Game plan tab's defensive family, team knowledge, staff numbers and players
   still learning.
 
-_The development measures (formerly "outcome shares") are test measures only, never labels on players (Rob 2026-11-19). The play-caller's scheme factor rises to 20 (17 ×1.0 … 20 ×1.05); both changes came after the 20-season run, and the 10-season reports were regenerated with them._
+_The development measures (formerly "outcome shares") are test measures only, never labels on players (Rob 2026-11-19). The play-caller's scheme factor rises to 20 (17 ×1.0 … 20 ×1.05); both the 10-season reports and the 20-season run were redone with them (20 seasons: numbers identical to the run before; only the check names changed)._
 
 ## Hand-offs
 - **Sim session:** `docs/handoffs/sim-integration-notes.md` §2a (hidden traits 1–20 and clutch, scheme knowledge's

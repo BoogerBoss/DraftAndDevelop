@@ -76,17 +76,17 @@ Daily legality: 7305 days checked, 0 with a roster or cap violation.
 | draft | Rookie overall, rounds 2-3 (median; about 62) | 62.28 | 59-65 | ok |
 | draft | Rookie overall, rounds 4-7 (median; about 56) | 56.83 | 53-59 | ok |
 | draft | Undrafted overall (median; about 50) | 48.93 | 47-53 | ok |
-| outcomes | Good now (within 6 of his potential), % of a class (about 20) | 27.13 | 15-25 | **watch** |
-| outcomes | Good later (room 15+), % (about 25) | 28.87 | 20-30 | ok |
-| outcomes | Flat (room 3 or less), % (about 5) | 2.62 | 2-8 | ok |
-| outcomes | Late bloomer (back-loaded timing), % (about 10) | 11.23 | 6-14 | ok |
-| outcomes | Early peak and fade (peak end 2+ years early), % (about 10) | 11.47 | 6-14 | ok |
-| outcomes | Long shelf life (peak end 2+ years late), % (about 10) | 11.23 | 6-14 | ok |
-| outcomes | earlyFade share, r1 minus the class (points) | -1.16 | -8-8 | ok |
-| outcomes | longShelf share, r1 minus the class (points) | 0.49 | -8-8 | ok |
-| outcomes | earlyFade share, r4-7 minus the class (points) | 0.01 | -8-8 | ok |
-| outcomes | longShelf share, r4-7 minus the class (points) | -0.76 | -8-8 | ok |
-| outcomes | A 95+ rating on a sub-75 overall, a class (about 1-2) | 21.15 | 0.5-4 | **watch** |
+| development | Arrives within 6 of potential, % of a class (about 20) | 27.13 | 15-25 | **watch** |
+| development | Room 15+, % of a class (about 25) | 28.87 | 20-30 | ok |
+| development | Room 3 or less, % of a class (about 5) | 2.62 | 2-8 | ok |
+| development | Most growth after year 3 (back-loaded timing), % (about 10) | 11.23 | 6-14 | ok |
+| development | Peak ends 2+ years before his position's base, % (about 10) | 11.47 | 6-14 | ok |
+| development | Peak ends 2+ years after his position's base, % (about 10) | 11.23 | 6-14 | ok |
+| development | Peak ends 2+ years early, r1 minus the class (points) | -1.16 | -8-8 | ok |
+| development | Peak ends 2+ years late, r1 minus the class (points) | 0.49 | -8-8 | ok |
+| development | Peak ends 2+ years early, r4-7 minus the class (points) | 0.01 | -8-8 | ok |
+| development | Peak ends 2+ years late, r4-7 minus the class (points) | -0.76 | -8-8 | ok |
+| development | A 95+ rating on a sub-75 overall, a class (about 1-2) | 21.15 | 0.5-4 | **watch** |
 | draft | Bodies outside their position's limits, a class | 0.00 | 0-0 | ok |
 | draft | International share of a class (%; 3.5 in 2027, +0.5 a decade) | 4.31 | 2-7 | ok |
 | draft | Juniors, % of a class (28) | 27.00 | 24-32 | ok |
