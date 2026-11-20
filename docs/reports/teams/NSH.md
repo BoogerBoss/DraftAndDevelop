@@ -13,28 +13,28 @@ _Showmen; game day built like a concert_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Troy Pinecombe | 49 | 12.4 | Average |  | Steady |
-| Offensive coordinator | Jaylen Ellby | 47 | 12.4 | Good |  | Steady |
-| Defensive coordinator | Shanlen Rockbrook | 49 | 12.3 | Good |  | Professional |
-| Special teams coordinator | Ford Edlow | 40 | 10.8 | Average |  | Grinder |
-| General manager | Nalu Hernandez | 57 | 11.0 | Average |  | Steady |
-| Director of player personnel | Connor Hatherson | 36 | 12.2 | Great | TE | Professional |
-| College scout | Phil Cliffstone | 50 | 10.7 | Average | WR, CB | Professional |
-| College scout | Callum Medley | 55 | 9.8 | Average | DL | Hothead |
-| Pro scout | Uriah Aldman | 47 | 8.9 | Average | FB, QB | Steady |
-| Position coach (offence) | Baron Edden | 49 | 10.4 | Good |  | Captain |
-| Position coach (offence) | Kenjuan Summont | 63 | 9.0 | Average |  | Professional |
-| Strength and conditioning coach | Gerard Brennan | 48 | 11.7 | Poor |  | Mercenary |
-| Team doctor | Keante Lamcombe | 53 | 12.7 | Poor |  | Steady |
-| Head athletic trainer | Ryan Midfield | 40 | 10.0 | Poor |  | Competitor |
-| President of business operations | Jaysean Benworth | 55 | 9.9 | Poor |  | Professional |
-| Marketing and sales director | Terence Highwick | 40 | 10.7 | Average |  | Competitor |
-| PR director | Vernon Falden | 58 | 15.0 | Poor |  | Grinder |
-| College scout | Felix Key | 42 | 10.9 | Good | Edge | Competitor |
-| College scout | Sione Wilberg | 44 | 13.7 | Good | Edge, LB | Professional |
-| College scout | Silas Wynward | 54 | 13.8 | Great | FB | Diva |
-| College scout | Trerick Cranward | 53 | 8.1 | Average | WR, CB | Competitor |
-| Pro scout | Bart Holford | 43 | 13.0 | Great | OL | Coaster |
+| Head coach (offence) | Troy Pinecombe | 49 | 12.4 | C |  | Steady |
+| Offensive coordinator | Jaylen Ellby | 47 | 12.4 | B- |  | Steady |
+| Defensive coordinator | Shanlen Rockbrook | 49 | 12.3 | B- |  | Professional |
+| Special teams coordinator | Ford Edlow | 40 | 10.8 | C+ |  | Grinder |
+| General manager | Nalu Hernandez | 57 | 11.0 | C+ |  | Steady |
+| Director of player personnel | Connor Hatherson | 36 | 12.2 | B+ | TE | Professional |
+| College scout | Phil Cliffstone | 50 | 10.7 | C+ | WR, CB | Professional |
+| College scout | Callum Medley | 55 | 9.8 | C+ | DL | Hothead |
+| Pro scout | Uriah Aldman | 47 | 8.9 | C+ | FB, QB | Steady |
+| Position coach (offence) | Baron Edden | 49 | 10.4 | B- |  | Captain |
+| Position coach (offence) | Kenjuan Summont | 63 | 9.0 | C |  | Professional |
+| Strength and conditioning coach | Gerard Brennan | 48 | 11.7 | D+ |  | Mercenary |
+| Team doctor | Keante Lamcombe | 53 | 12.7 | C- |  | Steady |
+| Head athletic trainer | Ryan Midfield | 40 | 10.0 | D |  | Competitor |
+| President of business operations | Jaysean Benworth | 55 | 9.9 | D+ |  | Professional |
+| Marketing and sales director | Terence Highwick | 40 | 10.7 | C |  | Competitor |
+| PR director | Vernon Falden | 58 | 15.0 | D |  | Grinder |
+| College scout | Felix Key | 42 | 10.9 | B- | Edge | Competitor |
+| College scout | Sione Wilberg | 44 | 13.7 | B | Edge, LB | Professional |
+| College scout | Silas Wynward | 54 | 13.8 | B+ | FB | Diva |
+| College scout | Trerick Cranward | 53 | 8.1 | C+ | WR, CB | Competitor |
+| Pro scout | Bart Holford | 43 | 13.0 | B+ | OL | Coaster |
 
 ## Roster (true ratings)
 

@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "footballmgmt/draft.h"
+#include "footballmgmt/health.h"
 #include "footballmgmt/rng.h"
 #include "footballmgmt/reports.h"
 
@@ -279,16 +280,20 @@ Belief believed(const World& w, const std::string& team, const Player& p)
     const auto [judge, projection] = director_judging(w, team);
     const double zo = kn.gauss(p.id + "/o"), zp = kn.gauss(p.id + "/p");
     if (on_team(p, team)) {
-        // inside his seasonal band (#25 section 2): a half-width h reads within about h / 2
-        const auto f = w.files.find(p.id);
-        const double h = f != w.files.end() && f->second.bandTeam == team && f->second.bandWidth >= 0 ? f->second.bandWidth : 0.0;
-        b.overall = p.overall + std::clamp(zo * h * 0.5, -h, h);
+        // his seasonal band's centre (#25 section 2; health.h): leaning toward last year's overall until it narrows
+        const auto band = season_band(w, team, p);
+        b.overall = band.first;
+        b.overallSd = 0; // your own players: no discount (the band is what your staff show, not a reason to doubt him)
     } else {
-        const double sd = (fs.noiseBase * (1.0 - fb) + fs.noiseFloor) * (fs.skillHigh - judge / 20.0 * fs.skillSpan) * 0.5;
-        b.overall = p.overall + zo * sd;
+        // inside the band the team would show (#25 section 3): half its half-width, by the director's judging
+        b.overallSd = others_half_width(fs, fb * 100.0) * 0.5 * (fs.skillHigh - judge / 20.0 * fs.skillSpan);
+        b.overall = p.overall + zo * b.overallSd;
     }
-    const double psd = (fs.potentialNoiseBase * (1.0 - fb) + fs.potentialNoiseFloor) * (fs.skillHigh - projection / 20.0 * fs.skillSpan);
-    b.potential = p.overallPotential + zp * psd;
+    // potential: a quarter of the band the team would show (its width comes from his years and the %, #25 section 4),
+    // by the judge's Projection: tight on an established veteran, loose on an unknown youngster
+    const bool own = on_team(p, team);
+    const double pw = potential_width(fs, p, std::max(1.0, fb * 100.0), own, false);
+    b.potential = p.overallPotential + zp * pw / 4.0 * (fs.skillHigh - projection / 20.0 * fs.skillSpan);
     b.overall = std::clamp(b.overall, 0.0, 99.0);
     b.potential = std::clamp(std::max(b.potential, b.overall - 3.0), 0.0, 99.0);
     return b;

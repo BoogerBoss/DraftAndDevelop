@@ -13,28 +13,28 @@ _Rich aristocrats who expect to win_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Lonnie Falley | 62 | 13.7 | Average |  | Free spirit |
-| Offensive coordinator | Ravaun Gardner | 58 | 10.5 | Average |  | Coaster |
-| Defensive coordinator | Kenion Hathermont | 52 | 11.2 | Average |  | Mentor |
-| Special teams coordinator | Grant Haynes | 35 | 9.7 | Good |  | Professional |
-| General manager | Damien Oakcott | 48 | 14.0 | Good |  | Steady |
-| Director of player personnel | Trent Mitchell | 45 | 12.9 | Great | S | Coaster |
-| College scout | Clinton Leawood | 29 | 11.0 | Good | FB, WR | Steady |
-| College scout | Dakota Ridgeward | 44 | 11.4 | Good | WR, OL | Mentor |
-| Pro scout | Tyandre Wardberg | 45 | 14.0 | Good | S | Free spirit |
-| Position coach (defence) | Maurion Holward | 44 | 13.3 | Average |  | Steady |
-| Position coach (offence) | Leonard Midard | 48 | 12.5 | Average |  | Mercenary |
-| Strength and conditioning coach | Tre Bridgecombe | 57 | 12.3 | Average |  | Competitor |
-| Team doctor | Kenquan Oakdale | 48 | 11.3 | Poor |  | Professional |
-| Head athletic trainer | DaMond Adair | 43 | 8.8 | Poor |  | Steady |
-| President of business operations | Vernon Caldward | 53 | 12.1 | Poor |  | Mercenary |
-| Marketing and sales director | Shanion Harhurst | 39 | 12.7 | Poor |  | Professional |
-| PR director | Kane Clayson | 44 | 10.0 | Poor |  | Competitor |
-| College scout | Jalon Lockcott | 45 | 12.0 | Average | TE | Hothead |
-| College scout | Abel Ashwick | 40 | 12.1 | Good | Edge, CB | Professional |
-| College scout | Montez Saxbrook | 28 | 13.0 | Good | WR, LB | Professional |
-| College scout | Terrius Harlan | 39 | 10.6 | Good | DL, LB | Steady |
-| Pro scout | Stefan Orr | 43 | 12.0 | Good | CB, LB | Steady |
+| Head coach (defence) | Lonnie Falley | 62 | 13.7 | C+ |  | Free spirit |
+| Offensive coordinator | Ravaun Gardner | 58 | 10.5 | C+ |  | Coaster |
+| Defensive coordinator | Kenion Hathermont | 52 | 11.2 | C+ |  | Mentor |
+| Special teams coordinator | Grant Haynes | 35 | 9.7 | B- |  | Professional |
+| General manager | Damien Oakcott | 48 | 14.0 | B- |  | Steady |
+| Director of player personnel | Trent Mitchell | 45 | 12.9 | A- | S | Coaster |
+| College scout | Clinton Leawood | 29 | 11.0 | B- | FB, WR | Steady |
+| College scout | Dakota Ridgeward | 44 | 11.4 | B | WR, OL | Mentor |
+| Pro scout | Tyandre Wardberg | 45 | 14.0 | B | S | Free spirit |
+| Position coach (defence) | Maurion Holward | 44 | 13.3 | C+ |  | Steady |
+| Position coach (offence) | Leonard Midard | 48 | 12.5 | C+ |  | Mercenary |
+| Strength and conditioning coach | Tre Bridgecombe | 57 | 12.3 | C |  | Competitor |
+| Team doctor | Kenquan Oakdale | 48 | 11.3 | D+ |  | Professional |
+| Head athletic trainer | DaMond Adair | 43 | 8.8 | C- |  | Steady |
+| President of business operations | Vernon Caldward | 53 | 12.1 | C- |  | Mercenary |
+| Marketing and sales director | Shanion Harhurst | 39 | 12.7 | C- |  | Professional |
+| PR director | Kane Clayson | 44 | 10.0 | D+ |  | Competitor |
+| College scout | Jalon Lockcott | 45 | 12.0 | C+ | TE | Hothead |
+| College scout | Abel Ashwick | 40 | 12.1 | B- | Edge, CB | Professional |
+| College scout | Montez Saxbrook | 28 | 13.0 | B | WR, LB | Professional |
+| College scout | Terrius Harlan | 39 | 10.6 | B | DL, LB | Steady |
+| Pro scout | Stefan Orr | 43 | 12.0 | B- | CB, LB | Steady |
 
 ## Roster (true ratings)
 

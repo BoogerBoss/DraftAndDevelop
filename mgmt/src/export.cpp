@@ -170,7 +170,7 @@ OJson knowledge_entry(const LeagueReport& r, const PlayerKnowledge& k)
         OJson notes = OJson::array();
         for (const auto& n : k.notes) notes.push_back({{"text", n.text}, {"source", n.source}, {"staffId", nullable(n.staffId)}});
         e["notes"] = notes;
-        if (!k.trend.empty()) e["trend"] = k.trend;
+        if (!k.potentialLetters.empty()) e["potentialLetters"] = k.potentialLetters; // #36: not on this team
     }
     return e;
 }

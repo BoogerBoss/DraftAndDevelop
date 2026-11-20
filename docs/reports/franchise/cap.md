@@ -8,189 +8,203 @@ _Topic 3 D, B1–B8 (MG18). Cap model: **full pro-style**; offseason rule: top 5
 
 | Season | Cap | Minimum salary (rookie) |
 |---|---|---|
-| 2034 | $490.2M | $1.4M |
-| 2035 | $520.0M | $1.5M |
-| 2036 | $552.0M | $1.6M |
-| 2037 | $585.0M | $1.7M |
-| 2038 | $621.6M | $1.8M |
+| 2034 | $488.8M | $1.4M |
+| 2035 | $519.7M | $1.5M |
+| 2036 | $550.5M | $1.6M |
+| 2037 | $584.4M | $1.7M |
+| 2038 | $619.6M | $1.8M |
 
 ## Every team's books for 2036
 
 | Team | Used | Room | Dead money | Rollover in | Next season committed |
 |---|---|---|---|---|---|
-| New York Skyline | $532.4M | $55.4M | $15.8M | $35.9M | $503.3M |
-| Boston Freedom | $541.5M | $48.4M | $56.5M | $37.8M | $576.9M |
-| Philadelphia Founders | $592.6M | $27.4M | $12.1M | $68.0M | $510.6M |
-| Toronto Voyageurs | $372.2M | $422.8M | $23.5M | $243.1M | $292.9M |
-| DC Statesmen | $429.1M | $236.2M | $42.4M | $113.3M | $228.8M |
-| Baltimore Harbormasters | $562.7M | $2.0M | $43.7M | $12.7M | $605.4M |
-| Pittsburgh Forge | $529.2M | $40.9M | $159.5M | $18.1M | $454.4M |
-| Cleveland Iron | $457.0M | $303.4M | $51.4M | $208.4M | $293.2M |
-| Miami Sol | $598.4M | $0.2M | $16.1M | $46.5M | $428.7M |
-| Atlanta Firebirds | $548.0M | $52.8M | $54.0M | $48.8M | $553.9M |
-| Carolina Charm | $507.5M | $50.9M | $44.2M | $6.4M | $576.1M |
-| Nashville Troubadours | $603.6M | $234.7M | $15.8M | $286.2M | $329.5M |
-| London Swans | $543.8M | $8.5M | $61.0M | $0.3M | $611.6M |
-| Munich Monks | $568.1M | $29.5M | $39.8M | $45.5M | $539.6M |
-| Paris Lumière | $513.7M | $120.7M | $39.8M | $82.4M | $330.7M |
-| Madrid Imperials | $531.3M | $81.8M | $19.0M | $61.1M | $404.5M |
-| Chicago Blizzard | $510.4M | $52.7M | $62.4M | $11.2M | $595.7M |
-| Detroit Chrome | $593.3M | $71.4M | $48.4M | $112.7M | $319.5M |
-| Minneapolis Pines | $601.8M | $62.1M | $71.2M | $111.9M | $382.6M |
-| Cincinnati Monarchs | $430.8M | $281.1M | $62.4M | $159.9M | $377.1M |
-| Kansas City Twisters | $548.6M | $10.7M | $57.8M | $7.2M | $494.7M |
-| St. Louis Archers | $654.7M | $44.1M | $98.9M | $146.8M | $459.7M |
-| Denver Prospectors | $573.9M | $36.4M | $53.3M | $58.3M | $490.2M |
-| Las Vegas Neon | $550.4M | $10.3M | $171.8M | $8.7M | $539.8M |
-| Dallas Wranglers | $524.9M | $58.0M | $32.9M | $30.8M | $531.1M |
-| Houston Slicks | $574.6M | $45.2M | $135.6M | $67.8M | $550.5M |
-| New Orleans Bayou | $447.1M | $323.4M | $14.2M | $218.5M | $235.8M |
-| Mexico City Quetzales | $494.8M | $85.5M | $135.5M | $28.3M | $487.6M |
-| Los Angeles Comets | $466.5M | $743.3M | $15.4M | $657.8M | $339.1M |
-| Bay Area Fog | $505.4M | $83.7M | $69.1M | $37.1M | $389.5M |
-| Seattle Evergreens | $559.3M | $94.7M | $28.4M | $102.0M | $342.2M |
-| Vancouver Orcas | $566.4M | $17.0M | $45.9M | $31.4M | $612.4M |
+| New York Skyline | $599.9M | $10.5M | $43.8M | $59.9M | $432.2M |
+| Boston Freedom | $518.8M | $31.8M | $44.9M | $0.0M | $512.4M |
+| Philadelphia Founders | $502.0M | $73.6M | $41.6M | $25.1M | $481.5M |
+| Toronto Voyageurs | $633.6M | $164.5M | $22.8M | $247.7M | $487.7M |
+| DC Statesmen | $515.6M | $54.4M | $43.4M | $19.5M | $509.7M |
+| Baltimore Harbormasters | $529.6M | $33.2M | $82.8M | $12.4M | $574.7M |
+| Pittsburgh Forge | $551.1M | $147.7M | $33.5M | $148.3M | $289.7M |
+| Cleveland Iron | $532.8M | $82.5M | $53.6M | $64.8M | $509.6M |
+| Miami Sol | $595.4M | $12.2M | $96.5M | $57.1M | $562.4M |
+| Atlanta Firebirds | $509.5M | $294.6M | $68.5M | $253.6M | $443.4M |
+| Carolina Charm | $533.6M | $33.7M | $100.2M | $16.7M | $578.7M |
+| Nashville Troubadours | $566.7M | $42.9M | $45.6M | $59.1M | $473.4M |
+| London Swans | $478.3M | $87.0M | $53.9M | $14.7M | $477.9M |
+| Munich Monks | $560.3M | $24.7M | $72.1M | $34.5M | $451.5M |
+| Paris Lumière | $457.4M | $195.0M | $51.1M | $101.9M | $348.3M |
+| Madrid Imperials | $622.2M | $63.1M | $56.8M | $134.8M | $370.3M |
+| Chicago Blizzard | $525.6M | $56.9M | $51.4M | $32.1M | $557.0M |
+| Detroit Chrome | $581.3M | $111.1M | $70.2M | $141.9M | $276.4M |
+| Minneapolis Pines | $579.4M | $20.1M | $41.4M | $49.0M | $571.4M |
+| Cincinnati Monarchs | $452.0M | $309.3M | $33.5M | $210.8M | $361.5M |
+| Kansas City Twisters | $539.7M | $24.2M | $82.0M | $13.5M | $575.8M |
+| St. Louis Archers | $590.7M | $197.4M | $17.2M | $237.7M | $299.1M |
+| Denver Prospectors | $476.8M | $175.8M | $44.2M | $102.1M | $468.2M |
+| Las Vegas Neon | $586.0M | $20.2M | $55.3M | $55.7M | $508.1M |
+| Dallas Wranglers | $508.8M | $68.0M | $50.7M | $26.3M | $422.8M |
+| Houston Slicks | $503.0M | $67.2M | $49.9M | $19.7M | $488.6M |
+| New Orleans Bayou | $518.5M | $390.5M | $62.7M | $358.4M | $339.4M |
+| Mexico City Quetzales | $506.1M | $56.5M | $147.8M | $12.1M | $480.9M |
+| Los Angeles Comets | $456.8M | $765.4M | $63.8M | $671.7M | $282.2M |
+| Bay Area Fog | $560.6M | $5.6M | $159.0M | $15.6M | $455.9M |
+| Seattle Evergreens | $609.4M | $45.9M | $140.5M | $104.9M | $538.1M |
+| Vancouver Orcas | $556.1M | $24.6M | $112.3M | $30.2M | $515.4M |
 
 ## The 25 biggest contracts (average per year)
 
 | Player | Team | Pos | Age | Ovr | Kind | Years left | APY | Cap hit 2036 |
 |---|---|---|---|---|---|---|---|---|
-| Blake Cranman | BAL | QB | 30 | 87 | extension | 2 | $94.3M | $95.6M |
-| Bradley Rutland | DC | QB | 31 | 83 | franchise | 1 | $72.5M | $72.5M |
-| Davey Lloyd | NSH | QB | 30 | 82 | franchise | 1 | $72.5M | $72.5M |
-| Wyatt Northfield | NY | QB | 30 | 90 | extension | 3 | $62.4M | $28.0M |
-| Sebastian Walhurst | LON | RDE | 30 | 91 | franchise | 1 | $60.9M | $60.9M |
-| Raekwon Gomez | CAR | QB | 28 | 87 | extension | 5 | $60.1M | $49.4M |
-| Rafe Gladwick | VAN | DT | 31 | 90 | extension | 3 | $56.6M | $56.7M |
-| Brayan Deaner | CAR | Boundary | 31 | 87 | extension | 3 | $56.5M | $35.0M |
-| Maddox Millward | BOS | Slot | 30 | 85 | veteran | 3 | $54.8M | $53.0M |
-| Ryan Thacksley | MIA | QB | 32 | 91 | extension | 3 | $54.2M | $45.6M |
-| Ladarius Drumward | MUN | QB | 29 | 84 | extension | 3 | $52.5M | $52.5M |
-| Reece Sutton | KC | LT | 30 | 89 | franchise | 2 | $51.0M | $46.3M |
-| Calvin Clayworth | BAL | Edge | 29 | 89 | extension | 4 | $49.9M | $49.5M |
-| Stacy Bridgelow | MIN | QB | 31 | 81 | extension | 3 | $48.4M | $111.2M |
-| Kenshawn Duke | VAN | Boundary | 29 | 88 | extension | 2 | $43.8M | $32.2M |
-| Hunter Everford | NSH | Edge | 32 | 73 | veteran | 1 | $43.7M | $43.7M |
-| Shanvaun Colelow | MAD | Edge | 29 | 87 | extension | 5 | $43.5M | $48.5M |
-| Shanarius Preswick | KC | QB | 32 | 75 | extension | 1 | $43.2M | $43.2M |
-| August Alford | MUN | Edge | 31 | 76 | veteran | 2 | $43.0M | $42.2M |
-| Bridger Sherburn | VAN | RDE | 28 | 90 | extension | 3 | $42.7M | $29.6M |
-| Kevon Roberts | HOU | LT | 27 | 91 | franchise | 2 | $41.8M | $38.0M |
-| Ted Talard | LON | QB | 25 | 79 | extension | 7 | $40.9M | $17.8M |
-| Denzel Dorsley | HOU | Gadget | 29 | 82 | veteran | 3 | $39.9M | $66.7M |
-| Rarius Winward | BOS | LT | 32 | 86 | veteran | 2 | $39.8M | $39.1M |
-| Jesse Singleton | DAL | Outside | 28 | 88 | extension | 3 | $39.7M | $39.7M |
+| Stacy Bridgelow | BOS | QB | 31 | 84 | franchise | 1 | $78.8M | $78.8M |
+| Ryan Thacksley | TOR | QB | 32 | 91 | extension | 3 | $69.9M | $105.4M |
+| Blake Cranman | LV | QB | 30 | 87 | veteran | 2 | $68.9M | $67.7M |
+| Ladarius Drumward | SEA | QB | 29 | 84 | veteran | 3 | $66.1M | $63.5M |
+| Davey Lloyd | LON | QB | 30 | 82 | extension | 3 | $61.2M | $59.9M |
+| Calvin Clayworth | BAL | Edge | 29 | 90 | franchise | 2 | $57.3M | $37.1M |
+| Wyatt Northfield | CHI | QB | 30 | 90 | extension | 4 | $57.0M | $77.8M |
+| Raron Saxland | BAY | Rush specialist | 29 | 83 | veteran | 2 | $55.7M | $40.3M |
+| Randall Elmwick | CLE | NT | 31 | 87 | veteran | 2 | $50.5M | $49.7M |
+| Benjamin Southcombe | MAD | QB | 30 | 83 | extension | 3 | $49.8M | $31.0M |
+| Deacon Bradby | MUN | Slot | 29 | 84 | veteran | 2 | $47.4M | $46.6M |
+| Bradley Rutland | TOR | QB | 31 | 83 | veteran | 2 | $47.1M | $45.7M |
+| August Alford | DC | Edge | 31 | 77 | veteran | 2 | $46.8M | $45.9M |
+| Roy Southstone | STL | QB | 32 | 77 | veteran | 1 | $46.4M | $46.4M |
+| Brayan Deaner | NY | Boundary | 31 | 88 | extension | 3 | $46.0M | $54.6M |
+| Hunter Everford | BOS | Edge | 32 | 73 | extension | 2 | $44.7M | $28.3M |
+| Conrad Brooklow | MUN | Slot | 28 | 84 | veteran | 3 | $44.6M | $42.8M |
+| Kevon Roberts | MIN | LT | 27 | 93 | extension | 4 | $44.3M | $60.9M |
+| Kent Foxer | KC | Slot | 28 | 84 | veteran | 3 | $43.8M | $42.1M |
+| Elliott Corley | DC | QB | 30 | 77 | veteran | 2 | $42.7M | $41.8M |
+| Kemond Wynberg | MUN | RDE | 31 | 85 | extension | 3 | $42.7M | $56.2M |
+| Jamar Wilder | VAN | Edge | 29 | 89 | extension | 2 | $42.4M | $27.9M |
+| Addison Cartley | NO | Rush specialist | 30 | 83 | extension | 4 | $41.9M | $82.0M |
+| Raekwon Gomez | CAR | QB | 28 | 87 | extension | 2 | $41.4M | $31.1M |
+| Denzel Dorsley | KC | Gadget | 29 | 83 | extension | 3 | $41.1M | $41.1M |
 
 ## New York Skyline — every contract
 
 | Player | Pos | Kind | 2036 | 2037 | 2038 | 2039 | Guaranteed |
 |---|---|---|---|---|---|---|---|
-| Baylor Talbrook | Outside | extension | $54.6M | $28.2M | $13.4M | — | $20.7M |
-| Termar Knighter | C | extension | $35.3M | — | — | — | $0.0M |
-| Wyatt Northfield | QB | extension | $28.0M | $79.5M | $79.5M | — | $53.6M |
-| Carlos Chesterford | Boundary | extension | $27.5M | $27.5M | — | — | $19.3M |
-| Cody Northwell | RDE | extension | $24.3M | $24.3M | $16.0M | — | $0.0M |
-| Raron Kingsell | Nickel | extension | $21.9M | $21.9M | $21.9M | — | $15.4M |
-| Davey Knightmont | RT | extension | $21.2M | $21.2M | — | — | $14.9M |
-| Termar Jordan | Edge | extension | $20.6M | $20.5M | $20.5M | — | $0.0M |
-| Anthony Everfield | Nickel | extension | $17.9M | $16.3M | $16.3M | — | $0.0M |
-| Cason Riley | Single high | extension | $17.6M | $13.4M | $13.4M | — | $9.4M |
-| Maronte Falcott | Single high | rfa_tender | $14.9M | — | — | — | $0.0M |
-| Keneon Stockwin | NT | veteran | $14.5M | — | — | — | $14.5M |
-| Nalu Fener | Boundary | extension | $14.2M | $14.2M | $14.2M | $14.2M | $0.0M |
-| Walter Redfield | LT | veteran | $14.0M | $14.8M | — | — | $0.0M |
-| Shanvon Rutmont | C | veteran | $13.3M | $13.9M | — | — | $19.1M |
-| Quinton Ridgestone | DT | veteran | $13.3M | $14.0M | $14.8M | — | $0.0M |
-| Dax Radson | NT | extension | $12.7M | $12.7M | $12.7M | — | $0.0M |
-| Tevita Dalbrook | Flex | extension | $11.2M | — | — | — | $0.0M |
-| Terarius Wesstone | Boundary | extension | $11.1M | $11.1M | $11.1M | — | $0.0M |
+| Jordan Halley | NT | extension | $61.3M | $13.7M | — | — | $26.2M |
+| Trent Stockstone | Rush specialist | extension | $55.3M | $12.6M | — | — | $23.8M |
+| Brayan Deaner | Boundary | extension | $54.6M | $41.8M | $41.8M | — | $69.2M |
+| Maddox Millward | Slot | extension | $40.1M | $40.3M | $40.3M | — | $27.2M |
+| Nalu Lamby | QB | extension | $32.9M | — | — | — | $0.0M |
+| Tobias Nyström | RDE | extension | $22.6M | $26.1M | $26.1M | $26.1M | $18.2M |
+| Demario Pickard | Edge | extension | $18.1M | $18.1M | — | — | $0.0M |
+| Winston Pemby | RDE | veteran | $17.4M | — | — | — | $0.0M |
+| Terence Crossby | RT | rfa_tender | $14.8M | — | — | — | $0.0M |
+| Darrius Barkdale | P | rookie | $12.8M | $13.8M | $14.7M | $15.7M | $21.5M |
+| Donovan Fuller | Slot | extension | $11.5M | $31.9M | $31.9M | $31.2M | $22.3M |
+| Tate Stanstone | RT | extension | $11.3M | $11.3M | — | — | $0.0M |
+| Trearius Birchby | NT | rfa_tender | $10.6M | — | — | — | $0.0M |
 | Ralen Alcott | Big nickel | rfa_tender | $10.6M | — | — | — | $0.0M |
-| Pablo Ibáñez | QB | extension | $10.6M | $17.0M | $17.0M | $17.0M | $0.0M |
-| Jayandre Silverridge | Inline | extension | $9.3M | $9.3M | — | — | $0.0M |
-| Bobby Kelsley | Nickel | veteran | $8.4M | $8.9M | $9.4M | — | $0.0M |
-| Julius Irwin | LT | veteran | $7.4M | — | — | — | $0.0M |
-| Salvador Knightridge | Sub linebacker | extension | $6.7M | $11.1M | $11.1M | $11.1M | $0.0M |
-| Kevon Bridgeham | Outside | rfa_tender | $6.5M | — | — | — | $0.0M |
-| Axel Stanwood | SAM | extension | $4.9M | $4.9M | $4.9M | $4.9M | $0.0M |
-| Kemarcus Barkworth | Rush specialist | rfa_tender | $3.1M | $15.7M | — | — | $0.0M |
-| Darandre Holfield | LS | veteran | $2.9M | — | — | — | $0.0M |
-| Corey Sherburn | Goal-line back | rookie | $2.5M | $2.9M | — | — | $0.0M |
-| Shanrell Elmcott | Outside | rookie | $2.4M | $2.8M | $3.3M | $3.7M | $0.0M |
-| Monroe Knightland | SAM | extension | $2.4M | $7.2M | $7.2M | $7.2M | $0.0M |
-| Ezekiel Logan | Third-down back | rookie | $2.4M | $2.8M | $3.3M | $3.7M | $0.0M |
-| Freddie Atherburn | LT | veteran | $2.3M | $2.5M | $2.6M | — | $0.0M |
-| Anson Wadsley | RG | veteran | $2.3M | $2.4M | — | — | $0.0M |
-| Charlie Ellwell | Big nickel | rookie | $2.2M | $2.6M | $3.0M | — | $0.0M |
-| Gordon Howard | C | erfa_tender | $2.0M | $2.3M | — | — | $0.0M |
-| Jaonte Cottrell | RG | rookie | $2.0M | $2.4M | $2.9M | $3.3M | $0.0M |
-| Marvin Anderson | P | rookie | $2.0M | $2.3M | $2.7M | — | $0.0M |
-| Tymar Greyworth | Inline | veteran | $1.9M | $2.2M | $2.4M | $2.7M | $0.0M |
-| Quinn Brookton | Slot | extension | $1.9M | $19.0M | $19.0M | $19.0M | $0.0M |
-| Kenante Campbell | NT | erfa_tender | $1.9M | $2.1M | — | — | $0.0M |
-| Rhett Hartmont | Edge | minimum | $1.9M | — | — | — | $0.0M |
-| Shanron Carter | Fullback | minimum | $1.9M | — | — | — | $0.0M |
-| Damarion Thornbrook | QB | minimum | $1.9M | — | — | — | $0.0M |
-| Isaac Greymont | LS | minimum | $1.9M | — | — | — | $0.0M |
-| Noah Gladburn | Boundary | rookie | $1.9M | $2.2M | $2.6M | — | $0.0M |
-| Kenvonte Hogan | LT | erfa_tender | $1.8M | $1.9M | — | — | $0.0M |
-| Clark Ridgewood | Edge | extension | $1.8M | $6.2M | $6.2M | $6.2M | $0.0M |
-| Trevonte Garner | Outside | rookie | $1.7M | $2.1M | $2.5M | $2.9M | $0.0M |
-| Quadree Lockby | Sub linebacker | rookie | $1.7M | $2.1M | $2.5M | $2.9M | $0.0M |
-| Adonis Selstone | Goal-line back | rookie | $1.7M | $2.1M | $2.5M | $2.9M | $0.0M |
-| Juan Talmont | Outside | udfa | $1.6M | $1.9M | $2.1M | — | $0.0M |
-| Ethan Richards | Single high | udfa | $1.6M | $1.9M | $2.1M | — | $0.0M |
-| Demetrius Greyfield | MIKE | erfa_tender | $1.6M | $1.9M | — | — | $0.0M |
-| Thaddeus Ashhurst | NT | erfa_tender | $1.6M | $1.9M | — | — | $0.0M |
-| Raphael Darden | HB | erfa_tender | $1.6M | $1.9M | — | — | $0.0M |
-| Iosefa Bradridge | LT | futures | — | $1.9M | — | — | $0.0M |
-| Arthur Shawworth | Single high | futures | — | $1.9M | — | — | $0.0M |
-| Tylen Sandberg | QB | futures | — | $1.9M | — | — | $0.0M |
-| Gus Stoneton | Big nickel | futures | — | $2.0M | — | — | $0.0M |
-| Ricardo Bradham | QB | futures | — | $2.0M | — | — | $0.0M |
-| Jordan Stocksley | C | futures | — | $2.0M | — | — | $0.0M |
-| Sam Fairridge | Single high | futures | — | $2.0M | — | — | $0.0M |
-| Jaxon Ralard | RT | futures | — | $2.0M | — | — | $0.0M |
-| Bryant Wiley | Inline | futures | — | $1.9M | — | — | $0.0M |
-| Kelvin Strickland | Edge | futures | — | $2.0M | — | — | $0.0M |
+| Shanshawn Fairmore | RT | veteran | $10.3M | — | — | — | $0.0M |
+| Damarion Presell | QB | rfa_tender | $9.9M | $15.7M | — | — | $4.9M |
+| Tyion Lamburn | QB | veteran | $9.8M | — | — | — | $0.0M |
+| Tevita Dalbrook | Flex | extension | $9.5M | $9.5M | — | — | $6.7M |
+| Rhys Dorby | Two high | extension | $9.4M | $12.2M | $12.2M | — | $0.0M |
+| Davante Silverbrook | Edge | claimed | $9.3M | $9.3M | — | — | $0.0M |
+| Jamal Wilwin | Outside | extension | $9.0M | $9.0M | — | — | $0.0M |
+| Kerius Crowley | Slot | extension | $8.3M | — | — | — | $0.0M |
+| Boyd Stonewin | LT | veteran | $8.3M | $8.8M | $9.3M | — | $0.0M |
+| Jayandre Silverridge | Inline | extension | $8.2M | $8.2M | — | — | $0.0M |
+| Moses West | C | extension | $6.7M | $9.3M | $9.3M | $9.3M | $0.0M |
+| Pace Halhurst | Two high | rookie | $6.5M | $7.1M | — | — | $0.0M |
+| Terry Dunland | Boundary | rookie | $5.9M | $6.5M | — | — | $0.0M |
+| Kemarcus Barkworth | Rush specialist | rfa_tender | $5.8M | $15.7M | — | — | $0.0M |
+| Ali Dorings | MIKE | veteran | $5.4M | $5.7M | — | — | $0.0M |
+| Kelon Stockberg | Gadget | rookie | $3.9M | $4.4M | — | — | $0.0M |
+| Darlen Welch | C | extension | $3.8M | $3.8M | $3.8M | — | $0.0M |
+| Monroe Knightland | SAM | extension | $2.6M | $6.9M | $6.9M | $6.9M | $0.0M |
+| Greg Teague | Inline | extension | $2.4M | $15.5M | $15.5M | $15.5M | $10.8M |
+| Corey Sherburn | Goal-line back | rookie | $2.2M | $2.6M | — | — | $0.0M |
+| Ezekiel Logan | Third-down back | rookie | $2.2M | $2.6M | $3.1M | $3.5M | $0.0M |
+| Bradley Mansburn | Third-down back | rookie | $2.2M | $2.6M | $2.9M | — | $0.0M |
+| Dario Hickman | RT | rookie | $2.2M | $2.6M | $3.0M | $3.5M | $0.0M |
+| Ramarcus Foxwood | RT | rookie | $2.1M | $2.5M | — | — | $0.0M |
+| Eduardo Hicks | RDE | rfa_tender | $2.0M | $7.1M | — | — | $0.0M |
+| DaShawn Atkins | MIKE | claimed | $2.0M | — | — | — | $0.0M |
+| Jerrod Wadlow | LT | erfa_tender | $2.0M | $2.1M | — | — | $0.0M |
+| Shanrell Elmcott | Outside | rookie | $2.0M | $2.4M | $2.9M | $3.3M | $0.0M |
+| Lukas Vogel | Fullback | extension | $1.9M | $2.4M | $2.6M | $2.7M | $0.0M |
+| Tyrius Johnston | P | erfa_tender | $1.9M | $2.1M | — | — | $0.0M |
+| Jaonte Wenell | RDE | futures | $1.9M | — | — | — | $0.0M |
+| Ray Marton | Two high | minimum | $1.9M | — | — | — | $0.0M |
+| Montez Harworth | Inline | minimum | $1.9M | — | — | — | $0.0M |
+| Stephen Clayman | Two high | rookie | $1.9M | $2.2M | $2.6M | — | $0.0M |
+| Ignacio Knightridge | Nickel | rookie | $1.9M | $2.2M | $2.6M | — | $0.0M |
+| Bud Calddale | Flex | erfa_tender | $1.8M | $2.0M | — | — | $0.0M |
+| Marandre Rader | Outside | rookie | $1.6M | $2.0M | $2.4M | $2.8M | $0.0M |
+| Najee Hollfield | NT | udfa | $1.6M | $1.9M | $2.1M | — | $0.0M |
+| Ulises Coleden | Outside | erfa_tender | $1.6M | $1.9M | — | — | $0.0M |
+| Kevin Fields | K | claimed | $1.6M | $1.9M | $2.1M | — | $0.0M |
+| Freddie Sutman | Sub linebacker | rookie | $1.6M | $2.0M | $2.4M | $2.8M | $0.0M |
+| Tristan Deanlow | RT | erfa_tender | $1.6M | $1.9M | — | — | $0.0M |
+| Brandon Ellworth | Single high | futures | — | $1.9M | — | — | $0.0M |
+| Raymond Ridgewell | NT | futures | — | $1.9M | — | — | $0.0M |
+| Tresean Saxson | Outside | futures | — | $1.9M | — | — | $0.0M |
+| Quinarius Halburn | Boundary | futures | — | $2.0M | — | — | $0.0M |
+| Jaron Ramcombe | Outside | futures | — | $2.0M | — | — | $0.0M |
+| Freddie Garrfield | Slot | futures | — | $1.9M | — | — | $0.0M |
+| Art Colefield | QB | futures | — | $2.1M | — | — | $0.0M |
+| Sione Wadard | Single high | futures | — | $2.0M | — | — | $0.0M |
+| Tristan Rice | QB | futures | — | $2.0M | — | — | $0.0M |
+| Carl Shawton | Single high | futures | — | $2.0M | — | — | $0.0M |
 
 ## Dead money this season — New York Skyline
 
 | Date | Player | Why | Amount |
 |---|---|---|---|
-| Aug 24 2035 | Hayden Cranmore | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Bastian Kirkham | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Jackson Athermont | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Keion Mansden | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Greg Ralworth | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Roderick Thackden | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Wilson Temsley | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | Dashawn Bell | proration (post-June-1 release) | $0.0M |
-| Aug 28 2035 | P00124 | proration (post-June-1 release) | $0.6M |
-| Aug 28 2035 | Jayquan McCoy | proration (post-June-1 release) | $1.1M |
-| Aug 28 2035 | Darshawn Birchmont | proration (post-June-1 release) | $0.0M |
-| Aug 29 2035 | Jaylen Falbrook | proration (post-June-1 release) | $0.3M |
-| Aug 29 2035 | Jerrod Darcombe | proration (post-June-1 release) | $0.3M |
-| Oct 14 2035 | Cletus Saxsley | proration (post-June-1 release) | $0.0M |
-| Oct 27 2035 | Jaxon Barkland | proration (post-June-1 release) | $0.0M |
-| Jul 27 2036 | Ike Ridgeby | proration (release) | $0.0M |
-| Aug 26 2036 | Atticus Hayby | proration (release) | $0.0M |
-| Aug 26 2036 | Jaysean Blackard | proration (release) | $0.0M |
-| Aug 26 2036 | Iosefa Bradridge | proration (release) | $0.0M |
-| Aug 26 2036 | P01336 | proration (release) | $0.6M |
-| Aug 26 2036 | Tylen Sandberg | proration (release) | $0.0M |
-| Aug 26 2036 | Eldridge Shelley | proration (release) | $7.2M |
-| Aug 26 2036 | Javonte Silversley | proration (release) | $0.0M |
-| Aug 26 2036 | Malakai Stonestone | proration (release) | $1.0M |
-| Aug 26 2036 | P02422 | proration (release) | $0.8M |
-| Aug 26 2036 | Remy Farnburn | proration (release) | $0.2M |
-| Aug 26 2036 | P02612 | proration (release) | $0.4M |
-| Aug 26 2036 | Jaxon Ralard | proration (release) | $0.1M |
-| Aug 26 2036 | Rasean Radson | proration (release) | $0.4M |
-| Aug 26 2036 | Andre Stanward | proration (release) | $0.4M |
-| Aug 26 2036 | Marjuan Atkins | proration (release) | $0.1M |
-| Aug 26 2036 | Earl Whitman | proration (release) | $0.1M |
-| Aug 26 2036 | Dashawn Edcott | proration (release) | $0.9M |
-| Aug 26 2036 | Dominic Talson | proration (release) | $0.7M |
-| Aug 26 2036 | Demetrius Greyfield | proration (release) | $0.0M |
-| Aug 29 2036 | Jayshawn Hazelwell | proration (release) | $0.0M |
-| Dec 28 2036 | Terrell Lamstone | proration (release) | $0.5M |
+| Aug 11 2035 | Joaquin Winell | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Victor Burmore | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | LaMari Hazelell | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Emmanuel Wynham | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Treonte Warham | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Cason Pickering | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Raandre Westley | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Torrey Greenhurst | proration (post-June-1 release) | $0.5M |
+| Aug 28 2035 | Keion Halden | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Dennis Garrden | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Gage Drummore | proration (post-June-1 release) | $0.9M |
+| Aug 28 2035 | P02960 | proration (post-June-1 release) | $1.1M |
+| Aug 28 2035 | Jaquan Halard | proration (post-June-1 release) | $0.2M |
+| Aug 28 2035 | P02867 | proration (post-June-1 release) | $0.4M |
+| Aug 28 2035 | Kofi Gagnon | proration (post-June-1 release) | $1.2M |
+| Aug 28 2035 | Jerrod Wadlow | proration (post-June-1 release) | $1.2M |
+| Aug 28 2035 | Kerell Saxman | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | Kenvaun Fenstone | proration (post-June-1 release) | $0.0M |
+| Aug 28 2035 | P00285 | proration (post-June-1 release) | $9.1M |
+| Aug 30 2035 | Marquan Upshaw | proration (post-June-1 release) | $0.3M |
+| Oct 26 2035 | Emery Edlow | proration (post-June-1 release) | $6.1M |
+| Mar 11 2036 | P03567 | proration (release) | $0.2M |
+| Mar 11 2036 | P04098 | proration (release) | $2.3M |
+| Mar 11 2036 | P06835 | proration (release) | $0.4M |
+| Mar 21 2036 | Maxwell Hollward | proration (traded) | $16.1M |
+| Aug 26 2036 | Gabe Marshward | proration (release) | $0.0M |
+| Aug 26 2036 | Tyion Irwin | proration (release) | $0.0M |
+| Aug 26 2036 | DeLon Shawbrook | proration (release) | $0.0M |
+| Aug 26 2036 | Irvin Shelcombe | proration (release) | $0.1M |
+| Aug 26 2036 | Julio Silverwell | proration (release) | $0.2M |
+| Aug 26 2036 | Maddox Midstone | proration (release) | $0.4M |
+| Aug 26 2036 | Tresean Saxson | proration (release) | $0.0M |
+| Aug 26 2036 | Forrest Medworth | proration (release) | $0.2M |
+| Aug 26 2036 | Brayden Stoneard | proration (release) | $0.2M |
+| Aug 26 2036 | Raymond Ridgewell | proration (release) | $0.0M |
+| Aug 26 2036 | Dontae Williams | proration (release) | $0.0M |
+| Aug 26 2036 | Desean Farnmore | proration (release) | $0.2M |
+| Aug 26 2036 | Raandre Midworth | proration (release) | $0.3M |
+| Aug 26 2036 | Hunter Bowen | proration (release) | $0.0M |
+| Aug 26 2036 | Marrick Belby | proration (release) | $0.0M |
+| Aug 26 2036 | Bud Calddale | proration (release) | $0.2M |
+| Aug 26 2036 | Adonis Selstone | proration (release) | $0.1M |
+| Aug 26 2036 | Darvin Paul | proration (release) | $0.3M |
+| Aug 26 2036 | LaShawn Marshden | proration (release) | $0.0M |
+| Aug 26 2036 | Brandon Ellworth | proration (release) | $0.0M |
+| Aug 27 2036 | Gunner Sutman | proration (release) | $0.6M |
+| Aug 27 2036 | Wilder Prescombe | proration (release) | $0.5M |
+| Aug 27 2036 | P02689 | proration (release) | $0.2M |
+| Aug 27 2036 | Gilbert Wardton | proration (release) | $0.0M |
+| Aug 29 2036 | Andres Kelton | proration (release) | $0.0M |
+| Aug 29 2036 | Quadree Lockby | proration (release) | $0.1M |
+| Aug 29 2036 | Chris Valencia | proration (release) | $0.0M |

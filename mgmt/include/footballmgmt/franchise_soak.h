@@ -17,6 +17,11 @@ void take_season_snapshot(World& w);
 // Progression soak (#2 sections 5, 8, 11): the class just drafted (rookies by round band, outcome shares, rare
 // ratings, labels, body limits), kept in w.classReports. Called at the end of the draft.
 void record_class_report(World& w, int year);
+// FS10 (#25, #36 soak checks): the coming class's coverage, track %s and notes on draft day (before round 1); own
+// players' bands at week 4, week 9 and season end ("week4" | "week9" | "seasonEnd"); the belief error at camp opening.
+void record_fog_draft(World& w);
+void record_fog_week(World& w, const std::string& when);
+void record_fog_reopen(World& w);
 // Called as a player retires (before he is removed).
 void record_retirement(World& w, const Player& p);
 

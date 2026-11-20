@@ -13,28 +13,28 @@ _Disciplined, efficient, quietly ruthless_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | LaVonte Lynch | 41 | 12.0 | Average |  | Competitor |
-| Offensive coordinator | Lamont Stoneward | 51 | 11.0 | Average |  | Grinder |
-| Defensive coordinator | Jeremy Midwin | 44 | 10.6 | Average |  | Professional |
-| Special teams coordinator | Elvis Dardale | 50 | 13.4 | Average |  | Professional |
-| General manager | Jaarius Mansell | 57 | 11.5 | Good |  | Grinder |
-| Director of player personnel | Simon Marshson | 57 | 9.5 | Average | TE, FB | Professional |
-| College scout | Markell Foxridge | 57 | 13.0 | Good | CB | Diva |
-| College scout | Kaden Caldburn | 36 | 10.3 | Good | Edge | Professional |
-| Pro scout | DeVonte Marley | 48 | 16.4 | Great | QB | Steady |
-| Position coach (defence) | Lamont Ridgewood | 48 | 11.7 | Average |  | Grinder |
-| Position coach (defence) | Ramon Hamham | 44 | 11.6 | Average |  | Locker-room cancer |
-| Strength and conditioning coach | Larry Claymont | 37 | 11.3 | Poor |  | Competitor |
-| Team doctor | Kejuan Stanwood | 45 | 12.3 | Poor |  | Grinder |
-| Head athletic trainer | Byron Saxden | 39 | 8.7 | Poor |  | Mentor |
-| President of business operations | Moses Lockings | 40 | 11.6 | Poor |  | Steady |
-| Marketing and sales director | Darmond Midcombe | 57 | 13.3 | Poor |  | Steady |
-| PR director | Willie Stoneridge | 48 | 12.3 | Poor |  | Mentor |
-| College scout | Cyrus Blackford | 45 | 10.7 | Good | DL | Steady |
-| College scout | Freddie Lynch | 41 | 13.4 | Great | Edge, WR | Steady |
-| College scout | Davis Belsley | 49 | 11.0 | Good | OL, FB | Captain |
-| College scout | Tucker Atherworth | 49 | 12.0 | Good | CB, WR | Mercenary |
-| Pro scout | Shanquan Carrcott | 43 | 13.3 | Great | Edge, TE | Diva |
+| Head coach (offence) | LaVonte Lynch | 41 | 12.0 | C+ |  | Competitor |
+| Offensive coordinator | Lamont Stoneward | 51 | 11.0 | C+ |  | Grinder |
+| Defensive coordinator | Jeremy Midwin | 44 | 10.6 | C |  | Professional |
+| Special teams coordinator | Elvis Dardale | 50 | 13.4 | C+ |  | Professional |
+| General manager | Jaarius Mansell | 57 | 11.5 | B- |  | Grinder |
+| Director of player personnel | Simon Marshson | 57 | 9.5 | C | TE, FB | Professional |
+| College scout | Markell Foxridge | 57 | 13.0 | B- | CB | Diva |
+| College scout | Kaden Caldburn | 36 | 10.3 | B | Edge | Professional |
+| Pro scout | DeVonte Marley | 48 | 16.4 | A- | QB | Steady |
+| Position coach (defence) | Lamont Ridgewood | 48 | 11.7 | C |  | Grinder |
+| Position coach (defence) | Ramon Hamham | 44 | 11.6 | C+ |  | Locker-room cancer |
+| Strength and conditioning coach | Larry Claymont | 37 | 11.3 | D+ |  | Competitor |
+| Team doctor | Kejuan Stanwood | 45 | 12.3 | C- |  | Grinder |
+| Head athletic trainer | Byron Saxden | 39 | 8.7 | C- |  | Mentor |
+| President of business operations | Moses Lockings | 40 | 11.6 | D+ |  | Steady |
+| Marketing and sales director | Darmond Midcombe | 57 | 13.3 | D+ |  | Steady |
+| PR director | Willie Stoneridge | 48 | 12.3 | C- |  | Mentor |
+| College scout | Cyrus Blackford | 45 | 10.7 | B- | DL | Steady |
+| College scout | Freddie Lynch | 41 | 13.4 | B+ | Edge, WR | Steady |
+| College scout | Davis Belsley | 49 | 11.0 | B | OL, FB | Captain |
+| College scout | Tucker Atherworth | 49 | 12.0 | B | CB, WR | Mercenary |
+| Pro scout | Shanquan Carrcott | 43 | 13.3 | B+ | Edge, TE | Diva |
 
 ## Roster (true ratings)
 

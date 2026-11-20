@@ -128,15 +128,15 @@ TEST_CASE("fog: poor scouts are confidently wrong — same band width, more miss
     for (const auto& p : f.pros) {
         const auto a = assess(f.fog, f.defs, p, {"BOS", &poor, 70, false, true, 1, 2027});
         const auto b = assess(f.fog, f.defs, p, {"BOS", &elite, 70, false, true, 1, 2027});
-        for (const auto& [i, band] : a.bands) {
-            wPoor += band.second - band.first;
-            missPoor += p.ratings[static_cast<std::size_t>(i)] < band.first - 0.5 || p.ratings[static_cast<std::size_t>(i)] > band.second + 0.5;
-            ++n;
-        }
-        for (const auto& [i, band] : b.bands) {
-            wElite += band.second - band.first;
-            missElite += p.ratings[static_cast<std::size_t>(i)] < band.first - 0.5 || p.ratings[static_cast<std::size_t>(i)] > band.second + 0.5;
-        }
+        // another team's player shows letters (#36); the overall band behind them is the same width for any scout
+        REQUIRE(a.overallBand);
+        REQUIRE(b.overallBand);
+        const double o = p.overall;
+        wPoor += a.overallBand->second - a.overallBand->first;
+        missPoor += o < a.overallBand->first - 0.5 || o > a.overallBand->second + 0.5;
+        wElite += b.overallBand->second - b.overallBand->first;
+        missElite += o < b.overallBand->first - 0.5 || o > b.overallBand->second + 0.5;
+        ++n;
     }
     CHECK(std::abs(wPoor - wElite) / wElite < 0.05);
     CHECK(missPoor > missElite * 1.5);
@@ -194,7 +194,7 @@ TEST_CASE("fog: own players read through their seasonal band; exact only when it
     }
 }
 
-TEST_CASE("fog: deterministic, letters only for prospects, bands only for pros")
+TEST_CASE("fog: deterministic; letters for everyone not on your team, number bands for your own (#36 section 1)")
 {
     const auto& f = fx();
     const ScoutSkills sc = scout(12);
@@ -205,8 +205,15 @@ TEST_CASE("fog: deterministic, letters only for prospects, bands only for pros")
     CHECK(a.letters.size() == b.letters.size());
     CHECK(a.bands.empty());
     const auto c = assess(f.fog, f.defs, f.pros[3], {"BOS", &sc, 55, false, true, 9, 2027});
-    CHECK(c.letters.empty());
-    CHECK_FALSE(c.bands.empty());
+    CHECK(c.bands.empty()); // another team's pro: letters, and potential as a letter range
+    CHECK_FALSE(c.letters.empty());
+    CHECK_FALSE(c.potentialLetters.empty());
+    AssessContext own{"BOS", &sc, 55, true, true, 9, 2027};
+    own.ownHalfWidth = 4;
+    const auto o = assess(f.fog, f.defs, f.pros[3], own);
+    CHECK(o.letters.empty());
+    CHECK_FALSE(o.bands.empty());
+    CHECK(o.potentialLetters.empty());
     // another team sees the same player differently
     const auto d = assess(f.fog, f.defs, f.cls[3], {"BOS", &sc, 55, false, true, 9, 2027});
     CHECK((d.overallBand != a.overallBand || d.letters.size() != a.letters.size() || d.potentialBand != a.potentialBand));

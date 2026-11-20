@@ -780,7 +780,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         for (const YearEvent* e : W.year.on(W.today)) {
             step = e->id;
             W.log_tx("", "event", "", e->name);
-            if (e->id == "draft") run_draft_rounds(W, 1, 1);
+            if (e->id == "draft") { record_fog_draft(W); run_draft_rounds(W, 1, 1); } // FS10: the class's coverage on draft day
             else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
             else if (e->id == "draft_day3") {
                 run_draft_rounds(W, 4, W.draftData.rounds);
@@ -792,6 +792,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_individual_training(W); // MG25
                 camp_opening_meetings(W);  // MG29
                 knowledge_meeting(W);      // FS3 (#36): the camp-opening meeting reads character
+                record_fog_reopen(W);      // FS10 (#25): is the offseason's change still hidden at camp?
                 ai_front_load(W);          // MG24P
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
@@ -836,6 +837,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
+                record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
                 W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
                 ai_season_end(W);
@@ -904,6 +906,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         for (int gd : W.year.weekGames)
             if (W.today == gd + 1) revert_elevations(W);
+        if (W.year.weekGames.size() >= 9 && (W.today == W.year.weekGames[3] || W.today == W.year.weekGames[8]))
+            record_fog_week(W, W.today == W.year.weekGames[3] ? "week4" : "week9"); // FS10 (#25)
         if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
             step = "season_snapshot";
             take_season_snapshot(W);

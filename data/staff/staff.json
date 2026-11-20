@@ -66,8 +66,11 @@
     "expertise": [1, 2],                  // scouts: 1-2 position groups
     "biases": [1, 2]                      // scouts and the director: 1-2 hidden biases
   },
-  "scoutGrades": [ { "min": 0, "label": "Poor" }, { "min": 8, "label": "Average" }, { "min": 11, "label": "Good" },
-                   { "min": 13.5, "label": "Great" }, { "min": 16, "label": "Elite" } ],
+  // A scout's overall grade (#24 Q1: letters, not quality words; the cuts are display/ladders.json "quality" on 1-20)
+  "scoutGrades": [ { "min": 0, "label": "F" }, { "min": 4, "label": "D-" }, { "min": 5, "label": "D" }, { "min": 6, "label": "D+" },
+                   { "min": 7, "label": "C-" }, { "min": 8, "label": "C" }, { "min": 9.5, "label": "C+" }, { "min": 11, "label": "B-" },
+                   { "min": 12.5, "label": "B" }, { "min": 13.5, "label": "B+" }, { "min": 15, "label": "A-" }, { "min": 16.5, "label": "A" },
+                   { "min": 18, "label": "A+" } ],
 
   // Scouting assignments (one season): weeks each scout spends, and how long on one player.
   "assignments": {

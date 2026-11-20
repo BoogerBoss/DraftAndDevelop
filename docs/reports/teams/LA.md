@@ -13,28 +13,28 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | David Watkins | 50 | 10.2 | Poor |  | Hothead |
-| Offensive coordinator | Trelon Colemont | 59 | 8.9 | Average |  | Steady |
-| Defensive coordinator | Nicholas Branworth | 48 | 9.8 | Average |  | Steady |
-| Special teams coordinator | Keegan Greymont | 43 | 11.2 | Average |  | Diva |
-| General manager | Taulia Kelden | 54 | 11.9 | Good |  | Competitor |
-| Director of player personnel | Tucker Barkcott | 45 | 9.9 | Average | CB | Mentor |
-| College scout | Dejuan Burkett | 41 | 11.9 | Good | OL, QB | Competitor |
-| College scout | Quinrick Penfield | 36 | 8.4 | Average | FB | Steady |
-| Pro scout | DaJuan Crossfield | 36 | 10.1 | Good | OL | Steady |
-| Position coach (defence) | Zach Rockmore | 50 | 8.3 | Good |  | Steady |
-| Position coach (defence) | Quincy Warren | 44 | 12.0 | Good |  | Steady |
-| Strength and conditioning coach | Rudy Duncan | 41 | 9.0 | Poor |  | Steady |
-| Team doctor | Lionel Kelfield | 39 | 7.3 | Average |  | Captain |
-| Head athletic trainer | Carlos Finley | 63 | 13.7 | Poor |  | Steady |
-| President of business operations | Reece Langford | 53 | 11.3 | Poor |  | Coaster |
-| Marketing and sales director | Jabril Hinton | 51 | 9.3 | Poor |  | Free spirit |
-| PR director | Dylan Mardale | 47 | 12.7 | Poor |  | Steady |
-| College scout | Gregory Williams | 37 | 12.1 | Good | Edge, S | Steady |
-| College scout | Taulia Lacy | 43 | 11.2 | Good | RB | Grinder |
-| College scout | Penei Saxcott | 39 | 10.4 | Good | TE, OL | Competitor |
-| College scout | DaMar Birchhurst | 48 | 10.0 | Average | CB | Hothead |
-| Pro scout | Byron Hollridge | 50 | 10.1 | Average | LB | Competitor |
+| Head coach (defence) | David Watkins | 50 | 10.2 | C- |  | Hothead |
+| Offensive coordinator | Trelon Colemont | 59 | 8.9 | C |  | Steady |
+| Defensive coordinator | Nicholas Branworth | 48 | 9.8 | C |  | Steady |
+| Special teams coordinator | Keegan Greymont | 43 | 11.2 | C+ |  | Diva |
+| General manager | Taulia Kelden | 54 | 11.9 | B |  | Competitor |
+| Director of player personnel | Tucker Barkcott | 45 | 9.9 | C+ | CB | Mentor |
+| College scout | Dejuan Burkett | 41 | 11.9 | B- | OL, QB | Competitor |
+| College scout | Quinrick Penfield | 36 | 8.4 | C+ | FB | Steady |
+| Pro scout | DaJuan Crossfield | 36 | 10.1 | B- | OL | Steady |
+| Position coach (defence) | Zach Rockmore | 50 | 8.3 | B- |  | Steady |
+| Position coach (defence) | Quincy Warren | 44 | 12.0 | B- |  | Steady |
+| Strength and conditioning coach | Rudy Duncan | 41 | 9.0 | C- |  | Steady |
+| Team doctor | Lionel Kelfield | 39 | 7.3 | C |  | Captain |
+| Head athletic trainer | Carlos Finley | 63 | 13.7 | D |  | Steady |
+| President of business operations | Reece Langford | 53 | 11.3 | D+ |  | Coaster |
+| Marketing and sales director | Jabril Hinton | 51 | 9.3 | C- |  | Free spirit |
+| PR director | Dylan Mardale | 47 | 12.7 | C- |  | Steady |
+| College scout | Gregory Williams | 37 | 12.1 | B | Edge, S | Steady |
+| College scout | Taulia Lacy | 43 | 11.2 | B | RB | Grinder |
+| College scout | Penei Saxcott | 39 | 10.4 | B- | TE, OL | Competitor |
+| College scout | DaMar Birchhurst | 48 | 10.0 | C+ | CB | Hothead |
+| Pro scout | Byron Hollridge | 50 | 10.1 | C+ | LB | Competitor |
 
 ## Roster (true ratings)
 

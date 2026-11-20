@@ -17,8 +17,8 @@ milestone on this branch; nothing is pushed or merged.
 | FS5 | Three tracks and unlocks (#36 §1–2) | Done with FS6-FS7 (one commit: the code shares one module): notes on their track from their %, a weekly chance roll, one wrong-note roll each (~3 % of shown notes wrong), 100 % finds everything, medical capped at 90 without your physical |
 | FS6 | Sources and gains (#36 §3) | Done: focus splits, access factors, all-star week, combine medicals and 45 interviews, pro days, 30 visits, games against him, free-agent talks, joint practices, own-player gains |
 | FS7 | Scouting jobs (#36 §3b) | Done: `scoutjobs.h` (players, lists, rosters with team knowledge, filter searches, regions, parts of the draft, hidden gems; scout options and Auto-assign; queues; weekly report; overload; recommended searches); AI college and pro scouting; the Scouting tab in the viewer; 10 seasons 0 FAIL, 0 violations |
-| FS8 | AI teams read their own fogged knowledge | — |
-| FS9 | Wording (#24) | — |
+| FS8 | AI teams read their own fogged knowledge | Done: `believed` (own players at their band centre, others at the truth plus the report's error by %, fixed for the league year); `World::value` and trade values read it, with a discount for uncertain reads (the winner's curse); AI scouting uses the same jobs and caps; the class-year bug in scouting fixed |
+| FS9 | Wording (#24) | Done: `data/display/ladders.json` + `label_for`; owner standing and approval read it; owner goals in words; scout grades as letters; letters for everyone not on your team and potential as a letter range; Fans and Home-field advantage; the 02 D1 trend words gone. 10 seasons: 0 violations, 2 FAIL (coverage breadth, tuned in FS10) |
 | FS10 | Soaks and tuning | — |
 
 ## FS0: gap list (code on main 516d1a5 against the sources)

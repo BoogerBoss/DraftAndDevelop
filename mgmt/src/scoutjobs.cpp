@@ -69,7 +69,7 @@ std::string college_conference(const World& w, const std::string& college)
 std::vector<const Player*> team_board_order(const World& w, const std::string& team)
 {
     std::vector<std::pair<double, const Player*>> v;
-    for (const Player* p : w.st.draft_class()) {
+    for (const Player* p : current_class(w)) {
         if (p->classYear != 0 && p->classYear != w.upcoming_draft_year()) continue;
         const Belief b = believed(w, team, *p);
         v.push_back({draft_value(w.pd, *p, b.overall, b.potential), p});
@@ -169,7 +169,7 @@ void sweep(World& w, const std::string& team, const Staff& s, ScoutJob& job)
         for (const auto& p : w.st.players)
             if (matches(w, p, job.filters, team)) pool.push_back(&p);
     } else {
-        for (const Player* p : w.st.draft_class()) {
+        for (const Player* p : current_class(w)) {
             if (job.type == "region" && college_conference(w, p->college) != job.region) continue;
             const int rank = consensus_rank(w, p->id);
             if (job.type == "draft_part" && (rank < job.rankFrom || rank > job.rankTo || rank == 0)) continue;
@@ -539,7 +539,7 @@ void scouting_all_star(World& w)
 {
     w.allStars.clear();
     std::vector<std::pair<int, std::string>> seniors;
-    for (const Player* p : w.st.draft_class())
+    for (const Player* p : current_class(w))
         if (!p->bg.junior)
             if (const int r = consensus_rank(w, p->id); r > 0) seniors.push_back({r, p->id});
     std::sort(seniors.begin(), seniors.end());

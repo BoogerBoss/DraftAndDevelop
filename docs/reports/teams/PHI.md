@@ -13,28 +13,28 @@ _Wrote the first rulebook, never relocated; a civic institution_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Terlen Marcombe | 43 | 7.9 | Average |  | Mercenary |
-| Offensive coordinator | Jacoby Huxmont | 58 | 11.7 | Average |  | Grinder |
-| Defensive coordinator | Quincy Darman | 51 | 9.2 | Average |  | Competitor |
-| Special teams coordinator | Bridger Bramlow | 60 | 8.7 | Average |  | Competitor |
-| General manager | Mercer Cliffstone | 44 | 12.3 | Good |  | Steady |
-| Director of player personnel | Terrance Dorham | 47 | 10.0 | Good | Edge, TE | Steady |
-| College scout | Damari Byrd | 32 | 10.0 | Good | TE | Grinder |
-| College scout | Kamari Holell | 48 | 9.2 | Average | FB | Mercenary |
-| Pro scout | Devon Wesridge | 47 | 6.0 | Poor | RB, CB | Mentor |
-| Position coach (offence) | Darmarcus Medings | 53 | 9.8 | Average |  | Competitor |
-| Position coach (defence) | Phil Medland | 36 | 10.3 | Average |  | Mentor |
-| Strength and conditioning coach | Ade Moore | 52 | 9.3 | Poor |  | Steady |
-| Team doctor | Terrick Roberson | 59 | 9.7 | Poor |  | Competitor |
-| Head athletic trainer | Casey Iwuchukwu | 57 | 11.2 | Average |  | Professional |
-| President of business operations | Winston Caldard | 51 | 10.4 | Poor |  | Grinder |
-| Marketing and sales director | Shanmari Sutwood | 38 | 11.3 | Poor |  | Competitor |
-| PR director | Carl Ledbetter | 50 | 9.0 | Poor |  | Diva |
-| College scout | Cash Crossfield | 49 | 9.3 | Average | DL, S | Steady |
-| College scout | Nathan Woodmont | 48 | 10.6 | Average | LB, TE | Competitor |
-| College scout | Jamel Camwin | 46 | 9.0 | Average | OL | Hothead |
-| College scout | Jace Northby | 44 | 8.6 | Average | OL, RB | Hothead |
-| Pro scout | Eldridge Ralwick | 56 | 9.7 | Average | OL | Mercenary |
+| Head coach (offence) | Terlen Marcombe | 43 | 7.9 | C |  | Mercenary |
+| Offensive coordinator | Jacoby Huxmont | 58 | 11.7 | C |  | Grinder |
+| Defensive coordinator | Quincy Darman | 51 | 9.2 | C |  | Competitor |
+| Special teams coordinator | Bridger Bramlow | 60 | 8.7 | C |  | Competitor |
+| General manager | Mercer Cliffstone | 44 | 12.3 | B |  | Steady |
+| Director of player personnel | Terrance Dorham | 47 | 10.0 | B- | Edge, TE | Steady |
+| College scout | Damari Byrd | 32 | 10.0 | B- | TE | Grinder |
+| College scout | Kamari Holell | 48 | 9.2 | C+ | FB | Mercenary |
+| Pro scout | Devon Wesridge | 47 | 6.0 | D+ | RB, CB | Mentor |
+| Position coach (offence) | Darmarcus Medings | 53 | 9.8 | C+ |  | Competitor |
+| Position coach (defence) | Phil Medland | 36 | 10.3 | C |  | Mentor |
+| Strength and conditioning coach | Ade Moore | 52 | 9.3 | D+ |  | Steady |
+| Team doctor | Terrick Roberson | 59 | 9.7 | D+ |  | Competitor |
+| Head athletic trainer | Casey Iwuchukwu | 57 | 11.2 | C+ |  | Professional |
+| President of business operations | Winston Caldard | 51 | 10.4 | C- |  | Grinder |
+| Marketing and sales director | Shanmari Sutwood | 38 | 11.3 | D+ |  | Competitor |
+| PR director | Carl Ledbetter | 50 | 9.0 | D+ |  | Diva |
+| College scout | Cash Crossfield | 49 | 9.3 | C+ | DL, S | Steady |
+| College scout | Nathan Woodmont | 48 | 10.6 | C+ | LB, TE | Competitor |
+| College scout | Jamel Camwin | 46 | 9.0 | C | OL | Hothead |
+| College scout | Jace Northby | 44 | 8.6 | C+ | OL, RB | Hothead |
+| Pro scout | Eldridge Ralwick | 56 | 9.7 | C+ | OL | Mercenary |
 
 ## Roster (true ratings)
 

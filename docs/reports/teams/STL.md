@@ -13,28 +13,28 @@ _Original river-city power; precision passing tradition_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Demarcus Warcombe | 49 | 10.0 | Average |  | Competitor |
-| Offensive coordinator | James Wynwick | 46 | 11.4 | Good |  | Competitor |
-| Defensive coordinator | Kenrick Granwick | 45 | 11.2 | Average |  | Steady |
-| Special teams coordinator | Buck Rutwood | 58 | 13.0 | Average |  | Grinder |
-| General manager | Roderick Birchsley | 42 | 10.7 | Average |  | Grinder |
-| Director of player personnel | Quinvonte Foxlow | 53 | 11.7 | Average | DL, TE | Steady |
-| College scout | Terandre Weswell | 63 | 10.4 | Good | DL, CB | Mentor |
-| College scout | Clark Pineham | 39 | 9.3 | Average | Edge | Mercenary |
-| Pro scout | Shawn McLean | 42 | 8.9 | Average | QB | Mercenary |
-| Position coach (offence) | Jaylon Edmonds | 52 | 12.2 | Average |  | Steady |
-| Position coach (offence) | Manase Cliffberg | 34 | 10.7 | Average |  | Competitor |
-| Strength and conditioning coach | Tysean Crawford | 62 | 10.7 | Average |  | Steady |
-| Team doctor | Terjuan Ingram | 59 | 8.7 | Poor |  | Steady |
-| Head athletic trainer | Kearius Farnberg | 46 | 10.5 | Poor |  | Captain |
-| President of business operations | Tunde Hamilton | 44 | 10.1 | Average |  | Grinder |
-| Marketing and sales director | Kenandre Elmmont | 60 | 9.7 | Poor |  | Mentor |
-| PR director | DaLen Pendale | 47 | 9.3 | Poor |  | Steady |
-| College scout | Marmar Delacroix | 59 | 11.0 | Good | WR, TE | Free spirit |
-| College scout | DaLon Hazelmont | 56 | 9.3 | Good | LB | Competitor |
-| College scout | Dwayne Carter | 40 | 11.1 | Good | CB, DL | Steady |
-| College scout | Terrence Harfield | 48 | 10.7 | Good | WR | Steady |
-| Pro scout | Deonte Pruitt | 63 | 10.0 | Good | S | Steady |
+| Head coach (offence) | Demarcus Warcombe | 49 | 10.0 | C+ |  | Competitor |
+| Offensive coordinator | James Wynwick | 46 | 11.4 | B- |  | Competitor |
+| Defensive coordinator | Kenrick Granwick | 45 | 11.2 | C+ |  | Steady |
+| Special teams coordinator | Buck Rutwood | 58 | 13.0 | C |  | Grinder |
+| General manager | Roderick Birchsley | 42 | 10.7 | C |  | Grinder |
+| Director of player personnel | Quinvonte Foxlow | 53 | 11.7 | C+ | DL, TE | Steady |
+| College scout | Terandre Weswell | 63 | 10.4 | B- | DL, CB | Mentor |
+| College scout | Clark Pineham | 39 | 9.3 | C+ | Edge | Mercenary |
+| Pro scout | Shawn McLean | 42 | 8.9 | C+ | QB | Mercenary |
+| Position coach (offence) | Jaylon Edmonds | 52 | 12.2 | C |  | Steady |
+| Position coach (offence) | Manase Cliffberg | 34 | 10.7 | C+ |  | Competitor |
+| Strength and conditioning coach | Tysean Crawford | 62 | 10.7 | C |  | Steady |
+| Team doctor | Terjuan Ingram | 59 | 8.7 | C- |  | Steady |
+| Head athletic trainer | Kearius Farnberg | 46 | 10.5 | D |  | Captain |
+| President of business operations | Tunde Hamilton | 44 | 10.1 | C |  | Grinder |
+| Marketing and sales director | Kenandre Elmmont | 60 | 9.7 | D+ |  | Mentor |
+| PR director | DaLen Pendale | 47 | 9.3 | C- |  | Steady |
+| College scout | Marmar Delacroix | 59 | 11.0 | B | WR, TE | Free spirit |
+| College scout | DaLon Hazelmont | 56 | 9.3 | B- | LB | Competitor |
+| College scout | Dwayne Carter | 40 | 11.1 | B- | CB, DL | Steady |
+| College scout | Terrence Harfield | 48 | 10.7 | B- | WR | Steady |
+| Pro scout | Deonte Pruitt | 63 | 10.0 | B- | S | Steady |
 
 ## Roster (true ratings)
 

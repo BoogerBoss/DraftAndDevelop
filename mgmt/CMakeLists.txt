@@ -56,6 +56,7 @@ add_library(footballmgmt
     src/duties.cpp
     src/knowledge.cpp
     src/scoutjobs.cpp
+    src/ladders.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp
@@ -108,6 +109,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_duties.cpp
         tests/test_fogknow.cpp
         tests/test_scoutjobs.cpp
+        tests/test_ladders.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp

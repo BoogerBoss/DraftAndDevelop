@@ -13,28 +13,28 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Daniel Cranings | 57 | 8.3 | Poor |  | Hothead |
-| Offensive coordinator | Raul Eastfield | 33 | 11.6 | Good |  | Diva |
-| Defensive coordinator | Treonte Ralford | 36 | 11.4 | Good |  | Professional |
-| Special teams coordinator | Teague Fairridge | 47 | 12.9 | Good |  | Steady |
-| General manager | Babatunde Pemman | 51 | 11.4 | Good |  | Steady |
-| Director of player personnel | Clark Stanard | 55 | 11.7 | Good | LB | Coaster |
-| College scout | Marquez Redley | 48 | 10.3 | Good | WR, S | Mercenary |
-| College scout | David Caldhurst | 63 | 13.2 | Good | QB, WR | Mercenary |
-| Pro scout | Tershawn Caldlow | 51 | 12.9 | Great | S | Mercenary |
-| Position coach (defence) | LaRon Warham | 46 | 12.7 | Good |  | Mentor |
-| Position coach (defence) | Nestor Wesberg | 37 | 10.9 | Average |  | Mercenary |
-| Strength and conditioning coach | Marvin Hamcombe | 55 | 13.3 | Poor |  | Competitor |
-| Team doctor | Tyante Dean | 54 | 13.7 | Poor |  | Steady |
-| Head athletic trainer | Hans Foxward | 57 | 11.0 | Average |  | Steady |
-| President of business operations | Dash Chesterward | 54 | 10.9 | Average |  | Hothead |
-| Marketing and sales director | Bowen Melhurst | 44 | 12.3 | Poor |  | Coaster |
-| PR director | Duane Crosscombe | 47 | 13.0 | Average |  | Diva |
-| College scout | Marshall Wardcott | 40 | 11.9 | Good | OL, CB | Mentor |
-| College scout | Joey Wardley | 47 | 11.8 | Average | RB | Professional |
-| College scout | Jamond Chukwu | 59 | 11.3 | Good | TE | Competitor |
-| College scout | Emeka Woodhurst | 42 | 11.7 | Good | Edge | Steady |
-| Pro scout | Rob Branham | 55 | 12.8 | Good | FB, DL | Mercenary |
+| Head coach (offence) | Daniel Cranings | 57 | 8.3 | C- |  | Hothead |
+| Offensive coordinator | Raul Eastfield | 33 | 11.6 | B |  | Diva |
+| Defensive coordinator | Treonte Ralford | 36 | 11.4 | B- |  | Professional |
+| Special teams coordinator | Teague Fairridge | 47 | 12.9 | B- |  | Steady |
+| General manager | Babatunde Pemman | 51 | 11.4 | B- |  | Steady |
+| Director of player personnel | Clark Stanard | 55 | 11.7 | B- | LB | Coaster |
+| College scout | Marquez Redley | 48 | 10.3 | B | WR, S | Mercenary |
+| College scout | David Caldhurst | 63 | 13.2 | B | QB, WR | Mercenary |
+| Pro scout | Tershawn Caldlow | 51 | 12.9 | B+ | S | Mercenary |
+| Position coach (defence) | LaRon Warham | 46 | 12.7 | B- |  | Mentor |
+| Position coach (defence) | Nestor Wesberg | 37 | 10.9 | C+ |  | Mercenary |
+| Strength and conditioning coach | Marvin Hamcombe | 55 | 13.3 | C- |  | Competitor |
+| Team doctor | Tyante Dean | 54 | 13.7 | D |  | Steady |
+| Head athletic trainer | Hans Foxward | 57 | 11.0 | C |  | Steady |
+| President of business operations | Dash Chesterward | 54 | 10.9 | C |  | Hothead |
+| Marketing and sales director | Bowen Melhurst | 44 | 12.3 | C- |  | Coaster |
+| PR director | Duane Crosscombe | 47 | 13.0 | C |  | Diva |
+| College scout | Marshall Wardcott | 40 | 11.9 | B | OL, CB | Mentor |
+| College scout | Joey Wardley | 47 | 11.8 | C+ | RB | Professional |
+| College scout | Jamond Chukwu | 59 | 11.3 | B- | TE | Competitor |
+| College scout | Emeka Woodhurst | 42 | 11.7 | B- | Edge | Steady |
+| Pro scout | Rob Branham | 55 | 12.8 | B | FB, DL | Mercenary |
 
 ## Roster (true ratings)
 

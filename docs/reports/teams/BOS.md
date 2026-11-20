@@ -13,28 +13,28 @@ _Revolutionary underdog pride; smart, gritty, hates New York money_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Montrell Blackmore | 57 | 13.6 | Good |  | Hothead |
-| Offensive coordinator | Baron Saxwin | 49 | 13.9 | Average |  | Steady |
-| Defensive coordinator | Blake Atkins | 58 | 12.3 | Good |  | Coaster |
-| Special teams coordinator | Howard Medmont | 43 | 13.3 | Good |  | Locker-room cancer |
-| General manager | Seth Melsley | 43 | 14.9 | Great |  | Professional |
-| Director of player personnel | Dean Penell | 50 | 13.7 | Great | WR | Steady |
-| College scout | Ramarcus Hollbrook | 60 | 10.6 | Good | OL | Coaster |
-| College scout | DeRell Worthy | 57 | 12.6 | Great | QB, TE | Mercenary |
-| Pro scout | Anson Morford | 43 | 14.4 | Great | FB, DL | Steady |
-| Position coach (offence) | Colter Silverridge | 47 | 14.1 | Average |  | Mentor |
-| Position coach (defence) | Trelon Thackford | 62 | 14.0 | Average |  | Steady |
-| Strength and conditioning coach | Lewis Medford | 46 | 13.3 | Poor |  | Mercenary |
-| Team doctor | Rudy Fenmont | 56 | 16.3 | Poor |  | Professional |
-| Head athletic trainer | Russell Northmont | 65 | 12.8 | Poor |  | Steady |
-| President of business operations | Raquan Cliffridge | 44 | 15.7 | Poor |  | Steady |
-| Marketing and sales director | Bobby Pensley | 54 | 13.3 | Poor |  | Steady |
-| PR director | Franklin Holer | 33 | 14.3 | Poor |  | Steady |
-| College scout | Tyvon Sumwell | 50 | 14.1 | Great | TE, WR | Grinder |
-| College scout | Saul Sumwin | 56 | 11.3 | Great | WR | Free spirit |
-| College scout | Daante Fleming | 44 | 12.8 | Great | TE | Captain |
-| College scout | Wesley Walsh | 49 | 15.2 | Great | FB | Diva |
-| Pro scout | Joseph Ellings | 35 | 12.4 | Great | WR, OL | Steady |
+| Head coach (offence) | Montrell Blackmore | 57 | 13.6 | B- |  | Hothead |
+| Offensive coordinator | Baron Saxwin | 49 | 13.9 | C |  | Steady |
+| Defensive coordinator | Blake Atkins | 58 | 12.3 | B- |  | Coaster |
+| Special teams coordinator | Howard Medmont | 43 | 13.3 | B |  | Locker-room cancer |
+| General manager | Seth Melsley | 43 | 14.9 | B+ |  | Professional |
+| Director of player personnel | Dean Penell | 50 | 13.7 | A- | WR | Steady |
+| College scout | Ramarcus Hollbrook | 60 | 10.6 | B- | OL | Coaster |
+| College scout | DeRell Worthy | 57 | 12.6 | B+ | QB, TE | Mercenary |
+| Pro scout | Anson Morford | 43 | 14.4 | B+ | FB, DL | Steady |
+| Position coach (offence) | Colter Silverridge | 47 | 14.1 | C+ |  | Mentor |
+| Position coach (defence) | Trelon Thackford | 62 | 14.0 | C+ |  | Steady |
+| Strength and conditioning coach | Lewis Medford | 46 | 13.3 | C- |  | Mercenary |
+| Team doctor | Rudy Fenmont | 56 | 16.3 | C- |  | Professional |
+| Head athletic trainer | Russell Northmont | 65 | 12.8 | D |  | Steady |
+| President of business operations | Raquan Cliffridge | 44 | 15.7 | D+ |  | Steady |
+| Marketing and sales director | Bobby Pensley | 54 | 13.3 | C- |  | Steady |
+| PR director | Franklin Holer | 33 | 14.3 | C- |  | Steady |
+| College scout | Tyvon Sumwell | 50 | 14.1 | A- | TE, WR | Grinder |
+| College scout | Saul Sumwin | 56 | 11.3 | B+ | WR | Free spirit |
+| College scout | Daante Fleming | 44 | 12.8 | B+ | TE | Captain |
+| College scout | Wesley Walsh | 49 | 15.2 | A- | FB | Diva |
+| Pro scout | Joseph Ellings | 35 | 12.4 | B+ | WR, OL | Steady |
 
 ## Roster (true ratings)
 

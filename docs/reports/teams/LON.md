@@ -13,28 +13,28 @@ _Flagship of European football; traditional, disciplined_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Walker Wilbrook | 57 | 10.6 | Average |  | Mercenary |
-| Offensive coordinator | Chance Melwood | 39 | 11.6 | Good |  | Steady |
-| Defensive coordinator | Henry Cliffmore | 49 | 9.9 | Average |  | Steady |
-| Special teams coordinator | Ted Edridge | 56 | 11.8 | Average |  | Mentor |
-| General manager | Kekoa Penford | 50 | 11.7 | Good |  | Steady |
-| Director of player personnel | Fred Bramcombe | 54 | 10.7 | Good | OL | Steady |
-| College scout | Oliver Branmont | 47 | 11.8 | Good | S | Professional |
-| College scout | Griffin Chesterard | 51 | 13.0 | Good | FB | Hothead |
-| Pro scout | Kurt Lancaster | 66 | 9.0 | Average | LB | Hothead |
-| Position coach (offence) | Dorian Eastwell | 46 | 11.7 | Average |  | Steady |
-| Position coach (defence) | Herbert Haywick | 52 | 10.6 | Average |  | Free spirit |
-| Strength and conditioning coach | Saul Davidson | 46 | 9.3 | Average |  | Professional |
-| Team doctor | Bryant Marshworth | 45 | 9.3 | Average |  | Steady |
-| Head athletic trainer | Aisea Colecombe | 55 | 12.0 | Poor |  | Hothead |
-| President of business operations | Holden Windale | 38 | 9.3 | Poor |  | Steady |
-| Marketing and sales director | Quinshawn Hamard | 41 | 12.0 | Poor |  | Steady |
-| PR director | Chad Hazelson | 64 | 10.0 | Poor |  | Hothead |
-| College scout | Royce Oakden | 42 | 8.9 | Good | WR, CB | Steady |
-| College scout | Josh Stanings | 39 | 10.2 | Good | S, DL | Steady |
-| College scout | Dean Ramberg | 26 | 11.4 | Good | Edge, CB | Steady |
-| College scout | Darrick Belcombe | 65 | 11.7 | Good | RB | Coaster |
-| Pro scout | Roy Dalridge | 48 | 11.9 | Good | FB | Diva |
+| Head coach (defence) | Walker Wilbrook | 57 | 10.6 | C |  | Mercenary |
+| Offensive coordinator | Chance Melwood | 39 | 11.6 | B- |  | Steady |
+| Defensive coordinator | Henry Cliffmore | 49 | 9.9 | C |  | Steady |
+| Special teams coordinator | Ted Edridge | 56 | 11.8 | C+ |  | Mentor |
+| General manager | Kekoa Penford | 50 | 11.7 | B- |  | Steady |
+| Director of player personnel | Fred Bramcombe | 54 | 10.7 | B- | OL | Steady |
+| College scout | Oliver Branmont | 47 | 11.8 | B- | S | Professional |
+| College scout | Griffin Chesterard | 51 | 13.0 | B- | FB | Hothead |
+| Pro scout | Kurt Lancaster | 66 | 9.0 | C+ | LB | Hothead |
+| Position coach (offence) | Dorian Eastwell | 46 | 11.7 | C |  | Steady |
+| Position coach (defence) | Herbert Haywick | 52 | 10.6 | C |  | Free spirit |
+| Strength and conditioning coach | Saul Davidson | 46 | 9.3 | C |  | Professional |
+| Team doctor | Bryant Marshworth | 45 | 9.3 | C |  | Steady |
+| Head athletic trainer | Aisea Colecombe | 55 | 12.0 | D+ |  | Hothead |
+| President of business operations | Holden Windale | 38 | 9.3 | C- |  | Steady |
+| Marketing and sales director | Quinshawn Hamard | 41 | 12.0 | D+ |  | Steady |
+| PR director | Chad Hazelson | 64 | 10.0 | D+ |  | Hothead |
+| College scout | Royce Oakden | 42 | 8.9 | B- | WR, CB | Steady |
+| College scout | Josh Stanings | 39 | 10.2 | B- | S, DL | Steady |
+| College scout | Dean Ramberg | 26 | 11.4 | B | Edge, CB | Steady |
+| College scout | Darrick Belcombe | 65 | 11.7 | B- | RB | Coaster |
+| Pro scout | Roy Dalridge | 48 | 11.9 | B- | FB | Diva |
 
 ## Roster (true ratings)
 

@@ -13,28 +13,28 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Ted Dalward | 51 | 16.5 | Good |  | Professional |
-| Offensive coordinator | Valentin Chesterdale | 43 | 12.8 | Good |  | Mercenary |
-| Defensive coordinator | Justin Mansfield | 36 | 13.2 | Average |  | Steady |
-| Special teams coordinator | Samuel Clayworth | 46 | 14.7 | Good |  | Grinder |
-| General manager | Chandler Hathersley | 48 | 13.0 | Good |  | Free spirit |
-| Director of player personnel | Atticus Thackcombe | 55 | 15.6 | Elite | RB | Locker-room cancer |
-| College scout | Stefan Bradshaw | 43 | 12.3 | Good | S, RB | Diva |
-| College scout | Dararius Valdez | 53 | 13.0 | Great | LB, OL | Professional |
-| Pro scout | Nathanael Foxford | 34 | 13.5 | Elite | RB | Steady |
-| Position coach (defence) | Jamaal Cartmore | 59 | 13.0 | Good |  | Grinder |
-| Position coach (offence) | Uchenna Bivens | 41 | 13.0 | Good |  | Competitor |
-| Strength and conditioning coach | Quinvonte Mayer | 58 | 12.7 | Poor |  | Coaster |
-| Team doctor | Shanandre Westlow | 42 | 12.0 | Poor |  | Competitor |
-| Head athletic trainer | Marcus Bramsley | 58 | 14.7 | Poor |  | Hothead |
-| President of business operations | Kenmari Ridgebrook | 40 | 12.6 | Poor |  | Mercenary |
-| Marketing and sales director | Bradley Harmore | 58 | 14.3 | Poor |  | Diva |
-| PR director | Marshawn Richardson | 39 | 14.3 | Average |  | Steady |
-| College scout | DaQuan Chestercott | 35 | 13.0 | Great | CB | Competitor |
-| College scout | Earl Chesterard | 32 | 11.8 | Great | FB, RB | Locker-room cancer |
-| College scout | Jeff Hardy | 42 | 12.6 | Great | WR, RB | Mercenary |
-| College scout | Roland Birchlow | 38 | 15.7 | Elite | RB | Grinder |
-| Pro scout | Brandon Drummont | 40 | 15.3 | Great | S | Mercenary |
+| Head coach (defence) | Ted Dalward | 51 | 16.5 | B |  | Professional |
+| Offensive coordinator | Valentin Chesterdale | 43 | 12.8 | B- |  | Mercenary |
+| Defensive coordinator | Justin Mansfield | 36 | 13.2 | C+ |  | Steady |
+| Special teams coordinator | Samuel Clayworth | 46 | 14.7 | B |  | Grinder |
+| General manager | Chandler Hathersley | 48 | 13.0 | B |  | Free spirit |
+| Director of player personnel | Atticus Thackcombe | 55 | 15.6 | A- | RB | Locker-room cancer |
+| College scout | Stefan Bradshaw | 43 | 12.3 | B- | S, RB | Diva |
+| College scout | Dararius Valdez | 53 | 13.0 | B+ | LB, OL | Professional |
+| Pro scout | Nathanael Foxford | 34 | 13.5 | A- | RB | Steady |
+| Position coach (defence) | Jamaal Cartmore | 59 | 13.0 | B- |  | Grinder |
+| Position coach (offence) | Uchenna Bivens | 41 | 13.0 | B |  | Competitor |
+| Strength and conditioning coach | Quinvonte Mayer | 58 | 12.7 | D- |  | Coaster |
+| Team doctor | Shanandre Westlow | 42 | 12.0 | D+ |  | Competitor |
+| Head athletic trainer | Marcus Bramsley | 58 | 14.7 | C- |  | Hothead |
+| President of business operations | Kenmari Ridgebrook | 40 | 12.6 | D+ |  | Mercenary |
+| Marketing and sales director | Bradley Harmore | 58 | 14.3 | F |  | Diva |
+| PR director | Marshawn Richardson | 39 | 14.3 | C |  | Steady |
+| College scout | DaQuan Chestercott | 35 | 13.0 | B+ | CB | Competitor |
+| College scout | Earl Chesterard | 32 | 11.8 | B+ | FB, RB | Locker-room cancer |
+| College scout | Jeff Hardy | 42 | 12.6 | B+ | WR, RB | Mercenary |
+| College scout | Roland Birchlow | 38 | 15.7 | A | RB | Grinder |
+| Pro scout | Brandon Drummont | 40 | 15.3 | A- | S | Mercenary |
 
 ## Roster (true ratings)
 

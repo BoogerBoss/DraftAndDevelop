@@ -13,28 +13,28 @@ _Rain-soaked durability; loudest outdoor stadium_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Clinton Iverson | 45 | 12.3 | Average |  | Grinder |
-| Offensive coordinator | Tymarcus Crawland | 38 | 10.7 | Average |  | Grinder |
-| Defensive coordinator | Shanrell Deanard | 44 | 12.9 | Good |  | Steady |
-| Special teams coordinator | Iosefa Hardale | 46 | 10.8 | Good |  | Locker-room cancer |
-| General manager | Derrell Granworth | 52 | 12.1 | Great |  | Steady |
-| Director of player personnel | Shaneon Claywin | 44 | 10.3 | Good | LB, QB | Grinder |
-| College scout | Terrence Branley | 53 | 13.3 | Great | WR, Edge | Mercenary |
-| College scout | DeQuan Farnmore | 57 | 11.3 | Good | WR, OL | Professional |
-| Pro scout | Boyd Redman | 45 | 13.0 | Good | LB, RB | Steady |
-| Position coach (defence) | Kenneth Barkham | 45 | 11.7 | Average |  | Steady |
-| Position coach (offence) | Addison Walwick | 43 | 11.4 | Average |  | Professional |
-| Strength and conditioning coach | Travis Lynch | 40 | 11.0 | Average |  | Steady |
-| Team doctor | Tom Brathwaite | 39 | 8.7 | Poor |  | Captain |
-| Head athletic trainer | Brayden Westsley | 47 | 11.0 | Poor |  | Mercenary |
-| President of business operations | Braxton Hollson | 42 | 10.8 | Poor |  | Diva |
-| Marketing and sales director | Trejuan Wenson | 42 | 11.3 | Poor |  | Steady |
-| PR director | Clinton Wardden | 52 | 11.3 | Average |  | Coaster |
-| College scout | Matt Midmore | 56 | 12.0 | Good | Edge, LB | Steady |
-| College scout | Hugo Weshurst | 50 | 10.2 | Good | LB | Mercenary |
-| College scout | Nathan Bridgecott | 42 | 11.6 | Good | QB | Locker-room cancer |
-| College scout | Levi Hartson | 39 | 13.3 | Good | WR, TE | Grinder |
-| Pro scout | Buck Barkhurst | 52 | 10.6 | Good | TE | Diva |
+| Head coach (offence) | Clinton Iverson | 45 | 12.3 | C+ |  | Grinder |
+| Offensive coordinator | Tymarcus Crawland | 38 | 10.7 | C |  | Grinder |
+| Defensive coordinator | Shanrell Deanard | 44 | 12.9 | B- |  | Steady |
+| Special teams coordinator | Iosefa Hardale | 46 | 10.8 | B- |  | Locker-room cancer |
+| General manager | Derrell Granworth | 52 | 12.1 | B+ |  | Steady |
+| Director of player personnel | Shaneon Claywin | 44 | 10.3 | B- | LB, QB | Grinder |
+| College scout | Terrence Branley | 53 | 13.3 | B+ | WR, Edge | Mercenary |
+| College scout | DeQuan Farnmore | 57 | 11.3 | B- | WR, OL | Professional |
+| Pro scout | Boyd Redman | 45 | 13.0 | B | LB, RB | Steady |
+| Position coach (defence) | Kenneth Barkham | 45 | 11.7 | C+ |  | Steady |
+| Position coach (offence) | Addison Walwick | 43 | 11.4 | C |  | Professional |
+| Strength and conditioning coach | Travis Lynch | 40 | 11.0 | C |  | Steady |
+| Team doctor | Tom Brathwaite | 39 | 8.7 | C- |  | Captain |
+| Head athletic trainer | Brayden Westsley | 47 | 11.0 | D- |  | Mercenary |
+| President of business operations | Braxton Hollson | 42 | 10.8 | D+ |  | Diva |
+| Marketing and sales director | Trejuan Wenson | 42 | 11.3 | D+ |  | Steady |
+| PR director | Clinton Wardden | 52 | 11.3 | C |  | Coaster |
+| College scout | Matt Midmore | 56 | 12.0 | B- | Edge, LB | Steady |
+| College scout | Hugo Weshurst | 50 | 10.2 | B- | LB | Mercenary |
+| College scout | Nathan Bridgecott | 42 | 11.6 | B- | QB | Locker-room cancer |
+| College scout | Levi Hartson | 39 | 13.3 | B | WR, TE | Grinder |
+| Pro scout | Buck Barkhurst | 52 | 10.6 | B- | TE | Diva |
 
 ## Roster (true ratings)
 

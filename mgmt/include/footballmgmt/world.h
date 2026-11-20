@@ -433,6 +433,7 @@ struct TeamFile {
 
 struct RosterPolicy {
     double headroom = 0.5, agePenalty = 1.1, ageFrom = 28, valueNoiseSd = 1.5;
+    double uncertaintyPenalty = 0.8; // FS8: value less this x the belief's sd (a team discounts what it hasn't seen)
     std::map<std::string, double> ageFromByGroup;  // MG23: QBs and specialists age later
     std::vector<double> rookieKeepByRound;          // MG23: a team keeps its new draft picks (by round, first season)
     double udfaKeep = 0;
@@ -515,6 +516,7 @@ public:
     // (natural, invested, soft-ceiling, decline, cliff) and the rosters at the last snapshot (id -> overall)
     std::map<std::string, std::array<double, 5>> devParts;
     std::map<std::string, int> lastSnapRoster;
+    std::map<int, Json> fogReports;                         // FS10 (#25, #36): draft-day coverage, bands at weeks 4 / 9 / season end, the reopen
     std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft
     std::map<std::string, std::set<std::string>> outliers;  // progression soak (#2 section 5): kind -> players seen
     std::map<std::string, std::string> windowTeam; // pending free agent -> his team during the negotiating window
@@ -531,6 +533,7 @@ public:
     std::size_t rivalryLogCursor = 0;
     // MG31
     Json ownerData;
+    Json ladders;      // #24 the word ladders (data/display/ladders.json; ladders.h)
     Json businessData; // MG32
     std::vector<FiringRecord> firings;
     // MG30 storyteller and news

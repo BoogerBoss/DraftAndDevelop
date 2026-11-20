@@ -57,8 +57,6 @@ struct FogSettings {
     std::vector<HiddenNote> hiddenNotes;
     std::vector<TraitNote> traitNotes;
     int tendencyNoteThreshold = 20;
-    struct TrendWord { double min; std::string label, youngLabel; int youngAge = 0; };
-    std::vector<TrendWord> trend;
 
     std::string letter(double value) const;
     int letter_index(const std::string& grade) const; // -1 if unknown
@@ -141,10 +139,10 @@ struct PlayerKnowledge {
     int overallMeter = 0, potentialMeter = 0;                // the 4-block meter (0 = "?")
     bool exact = false;                                      // own player: his current ratings are exact this week
     bool full = false;                                       // per-rating detail below is filled
-    std::map<int, LetterGrade> letters;                      // prospects: rating index -> letter ("?" = missing)
-    std::map<int, std::pair<int, int>> bands;                // pros: rating index -> band ("???" = missing)
+    std::map<int, LetterGrade> letters;                      // everyone not on your team (#36): rating index -> letter ("?" = missing)
+    std::map<int, std::pair<int, int>> bands;                // your own players (#25): rating index -> band ("???" = missing)
+    std::string potentialLetters;                            // not on your team: overall potential as a letter range ("B to A-")
     std::vector<ScoutNote> notes;
-    std::string trend;                                       // pros
     double draftValue = 0;                                   // the scout's draft value (for the director's board)
     std::vector<std::string> scoutLines;                     // prospects (#2 section 9): "what the scout says"
     std::string readReason;                                  // a hard read's visible reason, once the scout has seen it

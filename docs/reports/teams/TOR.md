@@ -13,28 +13,28 @@ _The league comes to Canada; a national team for the whole country_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Dax Sanddale | 54 | 11.3 | Poor |  | Steady |
-| Offensive coordinator | LaLen Warard | 57 | 10.9 | Average |  | Competitor |
-| Defensive coordinator | LaRius Holell | 43 | 9.1 | Average |  | Mercenary |
-| Special teams coordinator | Shanrius Medridge | 48 | 9.3 | Poor |  | Professional |
-| General manager | Chance Jacobs | 57 | 11.5 | Average |  | Steady |
-| Director of player personnel | Tymar Ashden | 55 | 10.5 | Average | Edge, QB | Steady |
-| College scout | Sean Greencombe | 51 | 13.5 | Good | TE, DL | Captain |
-| College scout | Rodrigo Barksley | 49 | 8.4 | Good | WR | Steady |
-| Pro scout | Ramon Hazelton | 42 | 9.0 | Average | S, QB | Steady |
-| Position coach (offence) | Roland Asher | 47 | 11.8 | Average |  | Mercenary |
-| Position coach (offence) | Vaughn Faircott | 41 | 10.2 | Average |  | Mercenary |
-| Strength and conditioning coach | Quinvaun Melberg | 50 | 10.0 | Poor |  | Steady |
-| Team doctor | Jerry Pickfield | 33 | 6.7 | Poor |  | Mentor |
-| Head athletic trainer | Matt Grady | 53 | 9.2 | Poor |  | Mentor |
-| President of business operations | Perry Brammore | 39 | 10.7 | Poor |  | Captain |
-| Marketing and sales director | Terence Halberg | 43 | 11.3 | Poor |  | Steady |
-| PR director | Ryder Ryan | 48 | 10.3 | Poor |  | Steady |
-| College scout | Quinquan Granburn | 43 | 12.0 | Average | FB, TE | Hothead |
-| College scout | Julius Bridgemore | 45 | 9.7 | Good | RB, FB | Mercenary |
-| College scout | Ramarcus Mageo | 36 | 8.9 | Average | RB, DL | Grinder |
-| College scout | Jarvis Bridgeham | 32 | 9.3 | Average | CB | Steady |
-| Pro scout | Quinquan Northland | 43 | 11.1 | Good | S | Professional |
+| Head coach (defence) | Dax Sanddale | 54 | 11.3 | C- |  | Steady |
+| Offensive coordinator | LaLen Warard | 57 | 10.9 | C |  | Competitor |
+| Defensive coordinator | LaRius Holell | 43 | 9.1 | C |  | Mercenary |
+| Special teams coordinator | Shanrius Medridge | 48 | 9.3 | C- |  | Professional |
+| General manager | Chance Jacobs | 57 | 11.5 | C+ |  | Steady |
+| Director of player personnel | Tymar Ashden | 55 | 10.5 | C | Edge, QB | Steady |
+| College scout | Sean Greencombe | 51 | 13.5 | B- | TE, DL | Captain |
+| College scout | Rodrigo Barksley | 49 | 8.4 | B- | WR | Steady |
+| Pro scout | Ramon Hazelton | 42 | 9.0 | C+ | S, QB | Steady |
+| Position coach (offence) | Roland Asher | 47 | 11.8 | C+ |  | Mercenary |
+| Position coach (offence) | Vaughn Faircott | 41 | 10.2 | C |  | Mercenary |
+| Strength and conditioning coach | Quinvaun Melberg | 50 | 10.0 | C- |  | Steady |
+| Team doctor | Jerry Pickfield | 33 | 6.7 | D+ |  | Mentor |
+| Head athletic trainer | Matt Grady | 53 | 9.2 | D |  | Mentor |
+| President of business operations | Perry Brammore | 39 | 10.7 | C- |  | Captain |
+| Marketing and sales director | Terence Halberg | 43 | 11.3 | D |  | Steady |
+| PR director | Ryder Ryan | 48 | 10.3 | F |  | Steady |
+| College scout | Quinquan Granburn | 43 | 12.0 | C+ | FB, TE | Hothead |
+| College scout | Julius Bridgemore | 45 | 9.7 | B- | RB, FB | Mercenary |
+| College scout | Ramarcus Mageo | 36 | 8.9 | C | RB, DL | Grinder |
+| College scout | Jarvis Bridgeham | 32 | 9.3 | C | CB | Steady |
+| Pro scout | Quinquan Northland | 43 | 11.1 | B | S | Professional |
 
 ## Roster (true ratings)
 

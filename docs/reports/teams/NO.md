@@ -13,28 +13,28 @@ _Swampy, physical defence; Mardi Gras in the stands_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Adrian Marshdale | 47 | 10.0 | Good |  | Steady |
-| Offensive coordinator | Nelson Brookcombe | 40 | 11.3 | Average |  | Professional |
-| Defensive coordinator | Dion Morlow | 35 | 10.4 | Poor |  | Steady |
-| Special teams coordinator | Kirk Alcala | 48 | 10.2 | Good |  | Steady |
-| General manager | Nalu Daniels | 47 | 10.8 | Good |  | Captain |
-| Director of player personnel | Joseph Yeager | 52 | 9.1 | Average | Edge, TE | Free spirit |
-| College scout | Javaun Hazelell | 53 | 8.0 | Average | S | Diva |
-| College scout | Quentin Drumham | 45 | 10.4 | Average | TE | Captain |
-| Pro scout | Malakai Deanlow | 59 | 9.0 | Average | Edge, DL | Steady |
-| Position coach (offence) | Koa Goldfield | 43 | 11.5 | Average |  | Coaster |
-| Position coach (defence) | DaRell Atherson | 48 | 11.4 | Average |  | Steady |
-| Strength and conditioning coach | Thomas Midsley | 56 | 8.7 | Poor |  | Steady |
-| Team doctor | Austin Hayberg | 58 | 12.0 | Poor |  | Coaster |
-| Head athletic trainer | Jaymar Harman | 45 | 9.3 | Average |  | Steady |
-| President of business operations | Richard Hazelson | 53 | 9.7 | Average |  | Diva |
-| Marketing and sales director | Lavonte Wallow | 60 | 12.3 | Average |  | Competitor |
-| PR director | Barry Kincaid | 46 | 10.3 | Poor |  | Hothead |
-| College scout | Shanion Elmell | 42 | 10.8 | Good | Edge, FB | Free spirit |
-| College scout | Ronald Stockby | 34 | 11.0 | Good | RB, OL | Competitor |
-| College scout | Kavon Houston | 43 | 12.0 | Good | FB, LB | Steady |
-| College scout | Rob Farnton | 49 | 10.8 | Average | DL | Competitor |
-| Pro scout | Jayonte Southwell | 56 | 10.9 | Good | OL | Steady |
+| Head coach (defence) | Adrian Marshdale | 47 | 10.0 | B- |  | Steady |
+| Offensive coordinator | Nelson Brookcombe | 40 | 11.3 | C+ |  | Professional |
+| Defensive coordinator | Dion Morlow | 35 | 10.4 | C- |  | Steady |
+| Special teams coordinator | Kirk Alcala | 48 | 10.2 | B |  | Steady |
+| General manager | Nalu Daniels | 47 | 10.8 | B- |  | Captain |
+| Director of player personnel | Joseph Yeager | 52 | 9.1 | C+ | Edge, TE | Free spirit |
+| College scout | Javaun Hazelell | 53 | 8.0 | C+ | S | Diva |
+| College scout | Quentin Drumham | 45 | 10.4 | C+ | TE | Captain |
+| Pro scout | Malakai Deanlow | 59 | 9.0 | C | Edge, DL | Steady |
+| Position coach (offence) | Koa Goldfield | 43 | 11.5 | C+ |  | Coaster |
+| Position coach (defence) | DaRell Atherson | 48 | 11.4 | C |  | Steady |
+| Strength and conditioning coach | Thomas Midsley | 56 | 8.7 | D+ |  | Steady |
+| Team doctor | Austin Hayberg | 58 | 12.0 | C- |  | Coaster |
+| Head athletic trainer | Jaymar Harman | 45 | 9.3 | C |  | Steady |
+| President of business operations | Richard Hazelson | 53 | 9.7 | C |  | Diva |
+| Marketing and sales director | Lavonte Wallow | 60 | 12.3 | C |  | Competitor |
+| PR director | Barry Kincaid | 46 | 10.3 | C- |  | Hothead |
+| College scout | Shanion Elmell | 42 | 10.8 | B | Edge, FB | Free spirit |
+| College scout | Ronald Stockby | 34 | 11.0 | B- | RB, OL | Competitor |
+| College scout | Kavon Houston | 43 | 12.0 | B | FB, LB | Steady |
+| College scout | Rob Farnton | 49 | 10.8 | C+ | DL | Competitor |
+| Pro scout | Jayonte Southwell | 56 | 10.9 | B- | OL | Steady |
 
 ## Roster (true ratings)
 

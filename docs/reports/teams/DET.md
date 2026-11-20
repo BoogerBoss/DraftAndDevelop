@@ -13,28 +13,28 @@ _Motor City glamour; auto-boom owners, boom and bust_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Martin Thacksley | 53 | 9.4 | Good |  | Mercenary |
-| Offensive coordinator | Reuben Penwood | 49 | 13.0 | Good |  | Steady |
-| Defensive coordinator | Alex Fairham | 48 | 12.8 | Average |  | Steady |
-| Special teams coordinator | Bart Kirkden | 55 | 13.6 | Good |  | Hothead |
-| General manager | Percy Northson | 57 | 14.1 | Good |  | Free spirit |
-| Director of player personnel | Turner Eastham | 43 | 12.3 | Good | Edge | Mercenary |
-| College scout | Brayden Knighter | 45 | 13.0 | Great | QB | Mercenary |
-| College scout | Quinonte Thackridge | 31 | 13.3 | Great | QB, DL | Professional |
-| Pro scout | Aisea Silverden | 35 | 10.8 | Good | RB, Edge | Diva |
-| Position coach (offence) | Grayson Wenworth | 36 | 12.6 | Good |  | Steady |
-| Position coach (offence) | Bud Leamont | 38 | 12.0 | Average |  | Grinder |
-| Strength and conditioning coach | Brett Strong | 52 | 14.0 | Poor |  | Professional |
-| Team doctor | Bryant Lockwick | 50 | 13.0 | Poor |  | Diva |
-| Head athletic trainer | Kearius Greyford | 56 | 10.2 | Poor |  | Professional |
-| President of business operations | Dash Hartland | 47 | 11.2 | Poor |  | Steady |
-| Marketing and sales director | Christian Haycombe | 40 | 16.3 | Poor |  | Captain |
-| PR director | Anfernee Bradward | 56 | 14.0 | Poor |  | Competitor |
-| College scout | Kade Sutcott | 56 | 10.8 | Average | Edge | Free spirit |
-| College scout | Gregory Avery | 53 | 10.2 | Great | RB, OL | Captain |
-| College scout | Dwayne Colecombe | 58 | 12.3 | Great | LB | Hothead |
-| College scout | Emilio Norbrook | 38 | 12.7 | Good | QB | Competitor |
-| Pro scout | Marvin Battle | 62 | 12.0 | Good | DL, QB | Steady |
+| Head coach (offence) | Martin Thacksley | 53 | 9.4 | B- |  | Mercenary |
+| Offensive coordinator | Reuben Penwood | 49 | 13.0 | B |  | Steady |
+| Defensive coordinator | Alex Fairham | 48 | 12.8 | C+ |  | Steady |
+| Special teams coordinator | Bart Kirkden | 55 | 13.6 | B- |  | Hothead |
+| General manager | Percy Northson | 57 | 14.1 | B |  | Free spirit |
+| Director of player personnel | Turner Eastham | 43 | 12.3 | B- | Edge | Mercenary |
+| College scout | Brayden Knighter | 45 | 13.0 | B+ | QB | Mercenary |
+| College scout | Quinonte Thackridge | 31 | 13.3 | B+ | QB, DL | Professional |
+| Pro scout | Aisea Silverden | 35 | 10.8 | B- | RB, Edge | Diva |
+| Position coach (offence) | Grayson Wenworth | 36 | 12.6 | B- |  | Steady |
+| Position coach (offence) | Bud Leamont | 38 | 12.0 | C+ |  | Grinder |
+| Strength and conditioning coach | Brett Strong | 52 | 14.0 | D+ |  | Professional |
+| Team doctor | Bryant Lockwick | 50 | 13.0 | D- |  | Diva |
+| Head athletic trainer | Kearius Greyford | 56 | 10.2 | D+ |  | Professional |
+| President of business operations | Dash Hartland | 47 | 11.2 | C- |  | Steady |
+| Marketing and sales director | Christian Haycombe | 40 | 16.3 | D- |  | Captain |
+| PR director | Anfernee Bradward | 56 | 14.0 | C- |  | Competitor |
+| College scout | Kade Sutcott | 56 | 10.8 | C+ | Edge | Free spirit |
+| College scout | Gregory Avery | 53 | 10.2 | B+ | RB, OL | Captain |
+| College scout | Dwayne Colecombe | 58 | 12.3 | B+ | LB | Hothead |
+| College scout | Emilio Norbrook | 38 | 12.7 | B | QB | Competitor |
+| Pro scout | Marvin Battle | 62 | 12.0 | B- | DL, QB | Steady |
 
 ## Roster (true ratings)
 

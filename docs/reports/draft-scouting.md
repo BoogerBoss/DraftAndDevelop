@@ -98,13 +98,13 @@ Teams never see the truth. Each team's scouts spend weeks on prospects (assignme
 
 | Scout | Prospects led | Letters | Within one step | Overall inside band |
 |---|---|---|---|---|
-| Atticus Thackcombe (Director of player personnel, Elite) | 320 | 3470 | 75.6 % | 99.4 % |
-| Stefan Bradshaw (College scout, Good) | 8 | 244 | 79.1 % | 100.0 % |
-| Dararius Valdez (College scout, Great) | 12 | 271 | 75.6 % | 100.0 % |
-| DaQuan Chestercott (College scout, Great) | 11 | 316 | 86.7 % | 100.0 % |
-| Earl Chesterard (College scout, Great) | 9 | 163 | 83.4 % | 100.0 % |
-| Jeff Hardy (College scout, Great) | 12 | 286 | 78.0 % | 100.0 % |
-| Roland Birchlow (College scout, Elite) | 12 | 258 | 74.8 % | 100.0 % |
+| Atticus Thackcombe (Director of player personnel, A-) | 320 | 3470 | 75.6 % | 99.4 % |
+| Stefan Bradshaw (College scout, B-) | 8 | 244 | 79.1 % | 100.0 % |
+| Dararius Valdez (College scout, B+) | 12 | 271 | 75.6 % | 100.0 % |
+| DaQuan Chestercott (College scout, B+) | 11 | 316 | 86.7 % | 100.0 % |
+| Earl Chesterard (College scout, B+) | 9 | 163 | 83.4 % | 100.0 % |
+| Jeff Hardy (College scout, B+) | 12 | 286 | 78.0 % | 100.0 % |
+| Roland Birchlow (College scout, A) | 12 | 258 | 74.8 % | 100.0 % |
 
 ## Carolina Charm — director's board vs the consensus (⚑ = 25+ places apart)
 
@@ -155,13 +155,13 @@ Teams never see the truth. Each team's scouts spend weeks on prospects (assignme
 
 | Scout | Prospects led | Letters | Within one step | Overall inside band |
 |---|---|---|---|---|
-| Raandre Rockcott (Director of player personnel, Good) | 314 | 3564 | 71.8 % | 98.7 % |
-| Brett Drumworth (College scout, Good) | 13 | 268 | 71.3 % | 100.0 % |
-| Ashton Melland (College scout, Great) | 12 | 398 | 80.9 % | 100.0 % |
-| Myles Carrmore (College scout, Good) | 14 | 301 | 77.4 % | 100.0 % |
-| Leandro Saxings (College scout, Good) | 11 | 175 | 76.0 % | 100.0 % |
-| Jonas Falwell (College scout, Great) | 11 | 276 | 84.8 % | 100.0 % |
-| Lonnie Harfield (College scout, Good) | 9 | 201 | 75.1 % | 100.0 % |
+| Raandre Rockcott (Director of player personnel, B) | 314 | 3564 | 71.8 % | 98.7 % |
+| Brett Drumworth (College scout, B-) | 13 | 268 | 71.3 % | 100.0 % |
+| Ashton Melland (College scout, A-) | 12 | 398 | 80.9 % | 100.0 % |
+| Myles Carrmore (College scout, B) | 14 | 301 | 77.4 % | 100.0 % |
+| Leandro Saxings (College scout, B-) | 11 | 175 | 76.0 % | 100.0 % |
+| Jonas Falwell (College scout, B+) | 11 | 276 | 84.8 % | 100.0 % |
+| Lonnie Harfield (College scout, B-) | 9 | 201 | 75.1 % | 100.0 % |
 
 ## St. Louis Archers — director's board vs the consensus (⚑ = 25+ places apart)
 
@@ -212,10 +212,10 @@ Teams never see the truth. Each team's scouts spend weeks on prospects (assignme
 
 | Scout | Prospects led | Letters | Within one step | Overall inside band |
 |---|---|---|---|---|
-| Quinvonte Foxlow (Director of player personnel, Average) | 315 | 3607 | 69.1 % | 99.4 % |
-| Terandre Weswell (College scout, Good) | 13 | 262 | 77.1 % | 100.0 % |
-| Clark Pineham (College scout, Average) | 12 | 248 | 74.6 % | 100.0 % |
-| Marmar Delacroix (College scout, Good) | 11 | 245 | 76.7 % | 100.0 % |
-| DaLon Hazelmont (College scout, Good) | 11 | 264 | 80.3 % | 100.0 % |
-| Dwayne Carter (College scout, Good) | 11 | 285 | 73.3 % | 100.0 % |
-| Terrence Harfield (College scout, Good) | 11 | 206 | 77.2 % | 100.0 % |
+| Quinvonte Foxlow (Director of player personnel, C+) | 315 | 3607 | 69.1 % | 99.4 % |
+| Terandre Weswell (College scout, B-) | 13 | 262 | 77.1 % | 100.0 % |
+| Clark Pineham (College scout, C+) | 12 | 248 | 74.6 % | 100.0 % |
+| Marmar Delacroix (College scout, B) | 11 | 245 | 76.7 % | 100.0 % |
+| DaLon Hazelmont (College scout, B-) | 11 | 264 | 80.3 % | 100.0 % |
+| Dwayne Carter (College scout, B-) | 11 | 285 | 73.3 % | 100.0 % |
+| Terrence Harfield (College scout, B-) | 11 | 206 | 77.2 % | 100.0 % |

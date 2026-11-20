@@ -13,28 +13,28 @@ _Elegant, showtime passing_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Akeem Harden | 60 | 10.9 | Average |  | Steady |
-| Offensive coordinator | Kahlil Radwell | 48 | 9.9 | Average |  | Captain |
-| Defensive coordinator | Ellis Wardfield | 47 | 10.3 | Average |  | Diva |
-| Special teams coordinator | Mercer Farnwick | 52 | 10.4 | Good |  | Steady |
-| General manager | Kevon Silverdale | 51 | 12.1 | Good |  | Competitor |
-| Director of player personnel | Raante Walcombe | 49 | 11.9 | Good | OL, RB | Mentor |
-| College scout | Brad Colemore | 56 | 11.3 | Average | CB, OL | Competitor |
-| College scout | Bruce Everman | 39 | 10.6 | Good | TE, LB | Steady |
-| Pro scout | Baker Sloan | 48 | 10.6 | Average | DL, RB | Mercenary |
-| Position coach (defence) | Clay Bramton | 41 | 10.8 | Average |  | Diva |
-| Position coach (offence) | Huck Langberg | 48 | 12.1 | Average |  | Steady |
-| Strength and conditioning coach | Diego Wadcombe | 55 | 12.3 | Poor |  | Competitor |
-| Team doctor | Quincy Banks | 33 | 11.0 | Average |  | Steady |
-| Head athletic trainer | Sawyer Goldworth | 57 | 11.2 | Poor |  | Mercenary |
-| President of business operations | Jaymond Branland | 53 | 10.0 | Average |  | Steady |
-| Marketing and sales director | Jayrius Paige | 57 | 10.7 | Poor |  | Steady |
-| PR director | Ricardo Everlow | 39 | 12.0 | Poor |  | Grinder |
-| College scout | Jaymari Norfield | 31 | 12.1 | Good | WR | Professional |
-| College scout | Bryant Harstone | 41 | 10.9 | Good | DL, OL | Hothead |
-| College scout | Tatum Sanders | 49 | 11.3 | Good | FB, CB | Mentor |
-| College scout | Kareem Ramhurst | 53 | 11.6 | Average | FB | Steady |
-| Pro scout | Jimmy Drumings | 45 | 11.5 | Good | Edge, OL | Grinder |
+| Head coach (defence) | Akeem Harden | 60 | 10.9 | C+ |  | Steady |
+| Offensive coordinator | Kahlil Radwell | 48 | 9.9 | C |  | Captain |
+| Defensive coordinator | Ellis Wardfield | 47 | 10.3 | C |  | Diva |
+| Special teams coordinator | Mercer Farnwick | 52 | 10.4 | B- |  | Steady |
+| General manager | Kevon Silverdale | 51 | 12.1 | B |  | Competitor |
+| Director of player personnel | Raante Walcombe | 49 | 11.9 | B- | OL, RB | Mentor |
+| College scout | Brad Colemore | 56 | 11.3 | C+ | CB, OL | Competitor |
+| College scout | Bruce Everman | 39 | 10.6 | B- | TE, LB | Steady |
+| Pro scout | Baker Sloan | 48 | 10.6 | C+ | DL, RB | Mercenary |
+| Position coach (defence) | Clay Bramton | 41 | 10.8 | C+ |  | Diva |
+| Position coach (offence) | Huck Langberg | 48 | 12.1 | C+ |  | Steady |
+| Strength and conditioning coach | Diego Wadcombe | 55 | 12.3 | D- |  | Competitor |
+| Team doctor | Quincy Banks | 33 | 11.0 | C |  | Steady |
+| Head athletic trainer | Sawyer Goldworth | 57 | 11.2 | D+ |  | Mercenary |
+| President of business operations | Jaymond Branland | 53 | 10.0 | C |  | Steady |
+| Marketing and sales director | Jayrius Paige | 57 | 10.7 | C- |  | Steady |
+| PR director | Ricardo Everlow | 39 | 12.0 | D+ |  | Grinder |
+| College scout | Jaymari Norfield | 31 | 12.1 | B | WR | Professional |
+| College scout | Bryant Harstone | 41 | 10.9 | B- | DL, OL | Hothead |
+| College scout | Tatum Sanders | 49 | 11.3 | B- | FB, CB | Mentor |
+| College scout | Kareem Ramhurst | 53 | 11.6 | C+ | FB | Steady |
+| Pro scout | Jimmy Drumings | 45 | 11.5 | B- | Edge, OL | Grinder |
 
 ## Roster (true ratings)
 

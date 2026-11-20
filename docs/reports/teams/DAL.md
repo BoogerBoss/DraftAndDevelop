@@ -13,28 +13,28 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Edgar Waldale | 55 | 12.3 | Average |  | Steady |
-| Offensive coordinator | Ansel Woodcombe | 46 | 10.0 | Good |  | Competitor |
-| Defensive coordinator | Sawyer Lindwin | 49 | 10.2 | Average |  | Coaster |
-| Special teams coordinator | Sean Foxton | 57 | 10.2 | Good |  | Mercenary |
-| General manager | Russell Blackham | 52 | 9.2 | Average |  | Diva |
-| Director of player personnel | Cody Kingsward | 39 | 10.6 | Average | TE | Free spirit |
-| College scout | Trelen Edham | 47 | 12.0 | Good | Edge | Steady |
-| College scout | Dontae Standen | 56 | 10.1 | Average | CB | Hothead |
-| Pro scout | Kahlil Singletary | 53 | 8.5 | Average | RB, QB | Steady |
-| Position coach (offence) | Lamont Lester | 52 | 11.2 | Average |  | Steady |
-| Position coach (offence) | Tevita Millwick | 44 | 10.7 | Average |  | Diva |
-| Strength and conditioning coach | Terlen Pickwin | 48 | 13.3 | Poor |  | Competitor |
-| Team doctor | Wilbur Southlow | 49 | 12.7 | Poor |  | Diva |
-| Head athletic trainer | Marion Tanner | 53 | 9.3 | Average |  | Captain |
-| President of business operations | Khalil Blackward | 52 | 10.3 | Poor |  | Steady |
-| Marketing and sales director | Alden Radsley | 60 | 14.3 | Poor |  | Professional |
-| PR director | Rashad Belton | 41 | 9.0 | Poor |  | Free spirit |
-| College scout | Emeka Wilridge | 51 | 9.7 | Average | DL, FB | Competitor |
-| College scout | Bobby Walker | 65 | 11.1 | Average | OL, Edge | Diva |
-| College scout | LaJuan Wardford | 59 | 10.3 | Good | CB, FB | Mentor |
-| College scout | Barry Sutmont | 57 | 9.4 | Average | OL | Professional |
-| Pro scout | Hernan Pemridge | 48 | 11.0 | Good | Edge, FB | Mercenary |
+| Head coach (offence) | Edgar Waldale | 55 | 12.3 | C+ |  | Steady |
+| Offensive coordinator | Ansel Woodcombe | 46 | 10.0 | B- |  | Competitor |
+| Defensive coordinator | Sawyer Lindwin | 49 | 10.2 | C+ |  | Coaster |
+| Special teams coordinator | Sean Foxton | 57 | 10.2 | B- |  | Mercenary |
+| General manager | Russell Blackham | 52 | 9.2 | C |  | Diva |
+| Director of player personnel | Cody Kingsward | 39 | 10.6 | C+ | TE | Free spirit |
+| College scout | Trelen Edham | 47 | 12.0 | B- | Edge | Steady |
+| College scout | Dontae Standen | 56 | 10.1 | C+ | CB | Hothead |
+| Pro scout | Kahlil Singletary | 53 | 8.5 | C+ | RB, QB | Steady |
+| Position coach (offence) | Lamont Lester | 52 | 11.2 | C+ |  | Steady |
+| Position coach (offence) | Tevita Millwick | 44 | 10.7 | C |  | Diva |
+| Strength and conditioning coach | Terlen Pickwin | 48 | 13.3 | D+ |  | Competitor |
+| Team doctor | Wilbur Southlow | 49 | 12.7 | C- |  | Diva |
+| Head athletic trainer | Marion Tanner | 53 | 9.3 | C |  | Captain |
+| President of business operations | Khalil Blackward | 52 | 10.3 | C- |  | Steady |
+| Marketing and sales director | Alden Radsley | 60 | 14.3 | C- |  | Professional |
+| PR director | Rashad Belton | 41 | 9.0 | C- |  | Free spirit |
+| College scout | Emeka Wilridge | 51 | 9.7 | C+ | DL, FB | Competitor |
+| College scout | Bobby Walker | 65 | 11.1 | C+ | OL, Edge | Diva |
+| College scout | LaJuan Wardford | 59 | 10.3 | B- | CB, FB | Mentor |
+| College scout | Barry Sutmont | 57 | 9.4 | C+ | OL | Professional |
+| Pro scout | Hernan Pemridge | 48 | 11.0 | B- | Edge, FB | Mercenary |
 
 ## Roster (true ratings)
 

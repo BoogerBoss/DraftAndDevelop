@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise_export.h"
 
 #include "footballmgmt/duties.h"
+#include "footballmgmt/ladders.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
 
@@ -337,7 +338,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             sc["team"] = me;
             OJson rows = OJson::array();
             const char* names[3] = {"football", "character", "medical"};
-            for (const Player* p : w.st.draft_class()) {
+            for (const Player* p : current_class(w)) {
                 OJson r = OJson::array({p->id, p->name(), p->group, consensus_rank(w, p->id)});
                 for (int t = 0; t < 3; ++t) {
                     const double pct = known_pct(w, me, *p, t);
@@ -357,7 +358,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson cov = OJson::object();
             for (const auto& t : w.L.teams) {
                 int deep = 0, fund = 0, light = 0, floor = 0, ch50 = 0, md50 = 0;
-                for (const Player* p : w.st.draft_class()) {
+                for (const Player* p : current_class(w)) {
                     const double f = known_pct(w, t.id, *p, TrFootball);
                     (f >= 75 ? deep : f >= 50 ? fund : f >= 25 ? light : floor)++;
                     ch50 += known_pct(w, t.id, *p, TrCharacter) >= 50;
@@ -779,6 +780,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             teams[t.id] = {{"priority", b.priority}, {"levers", {{"ticketPrice", round1(100.0 * b.ticketPrice) / 100.0}, {"seasonPrice", round1(100.0 * b.seasonPrice) / 100.0}, {"concessionPrice", b.concessionPrice}, {"merchPrice", b.merchPrice}, {"suiteShare", b.suiteShare}}},
                            {"totalBudget", round1(b.totalBudgetM)}, {"ownerShare", round1(100.0 * b.ownerShare)}, {"budget", budget}, {"fanBaseK", static_cast<int>(b.fanBaseK)},
                            {"mix", mix}, {"satisfaction", sat}, {"confidence", round1(b.confidence)}, {"atmosphere", round1(b.atmosphere)},
+                           {"fansWord", label_for(w, "attitude", b.confidence)}, {"homeFieldWord", label_for(w, "attitude", b.atmosphere)},
                            {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff}};
         }
         j["teams"] = teams;
@@ -803,6 +805,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson cr = OJson::object(); // the progression soak: each class at its draft (#2 sections 5, 8)
         for (const auto& [y, r] : w.classReports) cr[std::to_string(y)] = OJson::parse(r.dump());
         j["classReports"] = cr;
+        OJson fr = OJson::object(); // FS10 (#25, #36)
+        for (const auto& [y, r] : w.fogReports) fr[std::to_string(y)] = OJson::parse(r.dump());
+        j["fogReports"] = fr;
         files["franchise-soak.json"] = j;
     }
     // ---- franchise-fa.json: free agency day by day (MG21)

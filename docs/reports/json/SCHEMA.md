@@ -99,6 +99,7 @@ Each file starts with a `meta` block:
 | `areaGrades` | `athleticism`, `technical`, `mental` → letter |
 | `overallBand` | `[lo, hi]` or `null` |
 | `potentialBand` | `[lo, hi]`; `[1, 99]` when unscouted (0 %, shown as "?"); never narrower than the #25 floor (6; 4 for own veterans from their 4th league year) |
+| `potentialLetters` | FS9 (#36): for a player not on this team, overall potential as a letter range ("B to A-"; one letter at the floor). Per-rating `letters` (with the scout's confidence) are given to everyone not on this team; own players get number `bands` |
 | `letters` (full, prospects) | rating key → `{grade: F…A+, confidence: 0–1}`; missing key = "?" |
 | `bands` (full, pros) | rating key → `[lo, hi]`; missing key = "???" |
 | `notes[]` (full) | `text`, `source` (`scout` / `medical` / `coach`), `staffId` |
@@ -221,6 +222,8 @@ file names its columns.
 
 ### `franchise-owner.json` (MG31)
 `scaleLabels` (scale → [low label, high label]), `teams{id}`: `scales` (truth, 1–20), `seen` (the GM's fogged read), `seasonsKnown`, `standing` (0–100), `standingLabel`, `trend` (up / down / steady), `goals[]` (`tier` primary / secondary / stretch / condition, `label`, `met` 1 / 0 / -1 open), `vision` (`id` and `kind` from owner.json `visions`, `label`, `mode` any / count / every / average / end, `deadline` season, `met`, `progress` (seasons passed, or counted), `need` (count mode), `since` season), `gmSeasons`, `talksThisSeason`, `log[]` ([date, kind, detail]: reviews, meetings, talks, firings); `firings[]` ([season, date, team, role, reason]).
+
+- FS10 (#25, #36): `franchise-soak.json` gains `fogReports` (season → `draft` (draft day: `classSize`, `teams` → `deep` / `fundamental` / `light` / `floor` / `interviews` / `visits`, `r1` and `day3` mean [football, character, medical] %, `strongNotesFoundPct`, `wrongNotesPct`), `week4` / `week9` / `seasonEnd` (own players with a season+ on the team by accrued seasons 0-3+: `exactPct[]`, `halfWidth[]`; `rookieHalfWidth`), `reopen` (camp opening: `changedBy3`, `meanError`, `narrowestPotential`)); checks in the `fog` group. FS9 (#24): `franchise-business.json` teams gain `fansWord` and `homeFieldWord` (ladder C words for fan confidence and the stadium's atmosphere, shown as "Fans" and "Home-field advantage").
 
 ### `franchise-business.json` (MG32)
 `layer` (off / delegate / full; "light" before Topic 9 7a), `areas` (id → `label`, `min`, `max` in 2027 $M), `capBySeason[]` ([season, $M]), `teams{id}`: `priority`, `levers` (`ticketPrice`: the last regular-season game's price × the market reference, `seasonPrice`: the price set before the season, `concessionPrice`, `merchPrice`, `suiteShare`), `totalBudget`, `ownerShare` (%), `budget` (area → $M), `fanBaseK`, `mix` (fan type → %), `satisfaction` (fan type → 0–100), `confidence`, `atmosphere`, `capacity`, `books` and `history[]` (`season`, `tickets`, `suites`, `concessions`, `merch`, `tv`, `playoffs`, `revenue`, `playerCash`, `operations`, `result`, `fill` %, `confidence`, `atmosphere`), `gates[]` ([date, opponent, playoff, price, attendance, capacity, gate $M, atmosphere]), `curve[]` ([price, fill %, gate $M]), `staff[]` (`role`, `id`, `name`, `fit`, `trait` {`label`, `strength`, `drawback`}).

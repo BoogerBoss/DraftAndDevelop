@@ -13,28 +13,28 @@ _Steel-town trenches; "built, not bought"_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Ramon Granwood | 47 | 11.9 | Good |  | Steady |
-| Offensive coordinator | Terjuan Woodcott | 39 | 12.7 | Average |  | Locker-room cancer |
-| Defensive coordinator | Treonte Hazelell | 43 | 12.2 | Average |  | Steady |
-| Special teams coordinator | Kordell Melmore | 49 | 11.4 | Good |  | Competitor |
-| General manager | Devon Pineward | 50 | 12.1 | Good |  | Captain |
-| Director of player personnel | Alofa Sherson | 41 | 12.3 | Good | CB | Steady |
-| College scout | Kenonte Colelow | 51 | 12.7 | Good | S, TE | Mentor |
-| College scout | Mercer Oakford | 42 | 13.5 | Great | RB | Grinder |
-| Pro scout | Reuben Ashwood | 48 | 14.8 | Great | TE | Professional |
-| Position coach (defence) | Keyshawn Vaughn | 49 | 12.3 | Good |  | Professional |
-| Position coach (offence) | Lee Pickwin | 47 | 11.8 | Good |  | Steady |
-| Strength and conditioning coach | Ricardo Yeager | 40 | 12.3 | Average |  | Captain |
-| Team doctor | Jerrod Highfield | 43 | 12.7 | Poor |  | Professional |
-| Head athletic trainer | Moses Ridgehurst | 43 | 12.3 | Average |  | Competitor |
-| President of business operations | Rudy Carey | 39 | 12.4 | Poor |  | Captain |
-| Marketing and sales director | Alonzo Ellwell | 53 | 14.3 | Average |  | Grinder |
-| PR director | Paxton Ashburn | 55 | 11.0 | Poor |  | Mentor |
-| College scout | Arthur Brookburn | 42 | 12.1 | Good | CB, FB | Captain |
-| College scout | Tyvin Holley | 56 | 9.7 | Good | QB, DL | Steady |
-| College scout | Adonis Foxford | 44 | 10.6 | Good | CB, QB | Steady |
-| College scout | Markell Holburn | 51 | 12.5 | Great | RB | Competitor |
-| Pro scout | Ford Sherford | 51 | 12.8 | Good | RB | Steady |
+| Head coach (defence) | Ramon Granwood | 47 | 11.9 | B- |  | Steady |
+| Offensive coordinator | Terjuan Woodcott | 39 | 12.7 | C+ |  | Locker-room cancer |
+| Defensive coordinator | Treonte Hazelell | 43 | 12.2 | C+ |  | Steady |
+| Special teams coordinator | Kordell Melmore | 49 | 11.4 | B |  | Competitor |
+| General manager | Devon Pineward | 50 | 12.1 | B- |  | Captain |
+| Director of player personnel | Alofa Sherson | 41 | 12.3 | B- | CB | Steady |
+| College scout | Kenonte Colelow | 51 | 12.7 | B- | S, TE | Mentor |
+| College scout | Mercer Oakford | 42 | 13.5 | B+ | RB | Grinder |
+| Pro scout | Reuben Ashwood | 48 | 14.8 | B+ | TE | Professional |
+| Position coach (defence) | Keyshawn Vaughn | 49 | 12.3 | B- |  | Professional |
+| Position coach (offence) | Lee Pickwin | 47 | 11.8 | B- |  | Steady |
+| Strength and conditioning coach | Ricardo Yeager | 40 | 12.3 | C |  | Captain |
+| Team doctor | Jerrod Highfield | 43 | 12.7 | D+ |  | Professional |
+| Head athletic trainer | Moses Ridgehurst | 43 | 12.3 | C+ |  | Competitor |
+| President of business operations | Rudy Carey | 39 | 12.4 | D+ |  | Captain |
+| Marketing and sales director | Alonzo Ellwell | 53 | 14.3 | C |  | Grinder |
+| PR director | Paxton Ashburn | 55 | 11.0 | D- |  | Mentor |
+| College scout | Arthur Brookburn | 42 | 12.1 | B- | CB, FB | Captain |
+| College scout | Tyvin Holley | 56 | 9.7 | B- | QB, DL | Steady |
+| College scout | Adonis Foxford | 44 | 10.6 | B | CB, QB | Steady |
+| College scout | Markell Holburn | 51 | 12.5 | B+ | RB | Competitor |
+| Pro scout | Ford Sherford | 51 | 12.8 | B- | RB | Steady |
 
 ## Roster (true ratings)
 

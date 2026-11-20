@@ -1,6 +1,7 @@
 #include "footballmgmt/world.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/knowledge.h"
 
 #include <algorithm>
 #include <cmath>
@@ -55,6 +56,7 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     r.agePenalty = get_num(v, "agePenalty", p);
     r.ageFrom = get_num(v, "ageFrom", p);
     r.valueNoiseSd = get_num(v, "valueNoiseSd", p);
+    r.uncertaintyPenalty = v.value("uncertaintyPenalty", 0.8);
     const Json afg = v.value("ageFromByGroup", Json::object());
     for (auto it = afg.begin(); it != afg.end(); ++it) r.ageFromByGroup[it.key()] = it.value();
     for (const auto& x : v.value("rookieKeepByRound", Json::array())) r.rookieKeepByRound.push_back(x.get<double>());
@@ -112,6 +114,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     cultureData = d.load("locker/culture.json");
     storyData = d.load("story/story.json");
     ownerData = d.load("owner/owner.json");
+    ladders = d.exists("display/ladders.json") ? d.load("display/ladders.json") : Json::object(); // #24
     businessData = d.load("business/business.json");
     for (const auto& t : L.teams) {
         TeamFile tf;
@@ -207,7 +210,10 @@ double World::value(const Player& p, const std::string& byTeam) const
 {
     const auto af = policy.ageFromByGroup.find(p.group);
     const double ageFrom = af == policy.ageFromByGroup.end() ? policy.ageFrom : af->second;
-    double v = p.overall + policy.headroom * std::max(0, p.potential(pd) - p.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    // FS8 (#25, #36): a team reads its beliefs, never the truth (the league's view, byTeam "", is the truth)
+    const Belief b = believed(*this, byTeam, p);
+    double v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom) -
+               policy.uncertaintyPenalty * b.overallSd; // the winner's curse: a read you're unsure of is worth less
     // scheme fit (Topic 4 #1, MG24): his best grade at a role his team's schemes use
     if (!byTeam.empty() && teams.count(byTeam) && !teams.at(byTeam).roleSnaps.empty())
         v += schemes.fitWeight * (scheme_fit(*this, byTeam, p) - p.overall);
@@ -232,10 +238,7 @@ double World::value(const Player& p, const std::string& byTeam) const
                 v += policy.rookieKeepByRound[static_cast<std::size_t>(f->second.draftRound - 1)];
             else if (f->second.draftRound == 0) v += policy.udfaKeep;
         }
-    if (byTeam.empty()) return v;
-    // each team reads players a little differently (staff noise placeholder until the fog drives it)
-    const double u = static_cast<double>(Rng::hash(byTeam + "/" + p.id + "/" + std::to_string(year.season)) % 10000) / 10000.0;
-    return v + (u - 0.5) * 2.0 * policy.valueNoiseSd;
+    return v; // FS8: teams read players differently through their own knowledge (the old staff-noise placeholder is gone)
 }
 
 Rng World::rng(const std::string& purpose) const

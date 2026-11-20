@@ -1,4 +1,7 @@
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/knowledge.h"
+#include "footballmgmt/draft.h"
+#include "footballmgmt/reports.h"
 #include "footballmgmt/schemes.h"
 
 #include <algorithm>
@@ -56,6 +59,96 @@ void record_retirement(World& w, const Player& p)
     r.group = p.group;
     r.position = p.position;
     w.retirements.push_back(r);
+}
+
+void record_fog_draft(World& w)
+{
+    const int year = w.upcoming_draft_year();
+    std::vector<const Player*> cls;
+    for (const Player* p : current_class(w))
+        if (p->classYear == 0 || p->classYear == year) cls.push_back(p);
+    Json teams = Json::object();
+    double sums[2][3] = {{0, 0, 0}, {0, 0, 0}};
+    int counts[2] = {0, 0};
+    int strongSeen = 0, strongFound = 0, found = 0, wrong = 0;
+    for (const auto& t : w.L.teams) {
+        int deep = 0, fund = 0, light = 0, floor = 0;
+        for (const Player* p : cls) {
+            const double fb = known_pct(w, t.id, *p, TrFootball);
+            (fb >= 75 ? deep : fb >= 50 ? fund : fb >= 25 ? light : floor)++;
+            const int rank = consensus_rank(w, p->id);
+            const int band = rank > 0 && rank <= 32 ? 0 : rank >= 101 && rank <= 260 ? 1 : -1;
+            if (band >= 0) {
+                for (int k = 0; k < 3; ++k) sums[band][k] += known_pct(w, t.id, *p, k);
+                ++counts[band];
+            }
+            const Known* kn = known_of(w, t.id, p->id);
+            for (int i = 0; i < w.fog.note_count(); ++i) {
+                const NoteSpec ns = note_spec(w.fog, w.pd, *p, i);
+                const bool got = kn && (kn->found >> i & 1ULL);
+                if (got) { ++found; wrong += kn->wrong >> i & 1ULL; }
+                if (ns.track == TrFootball && ns.hit && ns.from == w.fog.notesStrongAt && fb >= 75) { ++strongSeen; strongFound += got; }
+            }
+        }
+        const TeamFile& tf = w.teams.at(t.id);
+        teams[t.id] = {{"deep", deep}, {"fundamental", fund}, {"light", light}, {"floor", floor}, {"interviews", tf.interviewsUsed}, {"visits", tf.visitsUsed}};
+    }
+    auto m = [&](int b, int k) { return counts[b] ? r2(sums[b][k] / counts[b]) : 0.0; };
+    Json r;
+    r["classSize"] = static_cast<int>(cls.size());
+    r["teams"] = teams;
+    r["r1"] = {m(0, 0), m(0, 1), m(0, 2)};
+    r["day3"] = {m(1, 0), m(1, 1), m(1, 2)};
+    r["strongNotesFoundPct"] = strongSeen ? r2(100.0 * strongFound / strongSeen) : 0.0;
+    r["wrongNotesPct"] = found ? r2(100.0 * wrong / found) : 0.0;
+    w.fogReports[year]["draft"] = r;
+}
+
+void record_fog_week(World& w, const std::string& when)
+{
+    double exact[4] = {0, 0, 0, 0}, width[4] = {0, 0, 0, 0};
+    int n[4] = {0, 0, 0, 0};
+    for (const auto& p : w.st.players) {
+        // players with a full season on the team (#25's targets; a new arrival opens from your scouts' read + 2)
+        if (!on_team(p, p.teamId) || p.status != Status::Roster || p.group == "ST" || p.yearsWithTeam < 1) continue;
+        const auto f = w.files.find(p.id);
+        const bool read = f != w.files.end() && f->second.bandTeam == p.teamId && f->second.bandWidth >= 0;
+        const double h = read ? f->second.bandWidth : band_open_width(w, p.teamId, p);
+        const std::size_t y = static_cast<std::size_t>(std::clamp(p.yearsPro, 0, 3));
+        exact[y] += read && h <= w.fog.bands.exactAt && f->second.ratingBand.empty();
+        width[y] += h;
+        ++n[y];
+    }
+    Json r;
+    for (std::size_t y = 0; y < 4; ++y) {
+        r["exactPct"].push_back(n[y] ? r2(100.0 * exact[y] / n[y]) : 0.0);
+        r["halfWidth"].push_back(n[y] ? r2(width[y] / n[y]) : 0.0);
+    }
+    double rw = 0;
+    int rn = 0;
+    for (const auto& p : w.st.players) { // rookies: all new to their team
+        if (!on_team(p, p.teamId) || p.status != Status::Roster || p.group == "ST" || p.yearsPro != 0) continue;
+        const auto f = w.files.find(p.id);
+        rw += f != w.files.end() && f->second.bandTeam == p.teamId && f->second.bandWidth >= 0 ? f->second.bandWidth : band_open_width(w, p.teamId, p);
+        ++rn;
+    }
+    r["rookieHalfWidth"] = rn ? r2(rw / rn) : 0.0;
+    w.fogReports[w.year.season][when] = r;
+}
+
+void record_fog_reopen(World& w)
+{
+    double err = 0, minPot = 99;
+    int n = 0;
+    for (const auto& p : w.st.players) {
+        if (!on_team(p, p.teamId) || p.status != Status::Roster) continue;
+        const double pw = potential_width(w.fog, p, std::max(1.0, known_pct(w, p.teamId, p, TrFootball)), true, false);
+        minPot = std::min(minPot, pw);
+        if (p.prevOverall <= 0 || std::abs(p.overall - p.prevOverall) < 3) continue;
+        err += std::abs(believed(w, p.teamId, p).overall - p.overall);
+        ++n;
+    }
+    w.fogReports[w.year.season]["reopen"] = {{"changedBy3", n}, {"meanError", n ? r2(err / n) : 0.0}, {"narrowestPotential", r2(minPot)}};
 }
 
 void record_class_report(World& w, int year)
@@ -763,6 +856,55 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             }
             add("reports", "Practice-report holders chronically overloaded (150 %+)", navg("reports", "overloadedHolders"), 0, 0, -1e18, 3);
             add("reports", "Weekly notes flagged notable (%)", navg("reports", "notablePct"), 10, 50, 2, 80);
+        }
+    }
+    // ---- FS10: the fog (#25, #36 soak checks)
+    {
+        std::vector<const Json*> fr;
+        for (const auto& [y, r] : w.fogReports) fr.push_back(&r);
+        auto favg = [&](const char* part, auto get) {
+            std::vector<double> v;
+            for (const Json* r : fr)
+                if (r->contains(part)) v.push_back(get(r->at(part)));
+            return v.empty() ? -1.0 : mean(v);
+        };
+        auto teamsAvg = [&](const char* k) {
+            return favg("draft", [&](const Json& d) { double s = 0; for (const auto& [t, x] : d.at("teams").items()) s += x.value(k, 0.0); return s / std::max<std::size_t>(1, d.at("teams").size()); });
+        };
+        auto teamsMax = [&](const char* k) {
+            return favg("draft", [&](const Json& d) { double s = 0; for (const auto& [t, x] : d.at("teams").items()) s = std::max(s, x.value(k, 0.0)); return s; });
+        };
+        if (favg("draft", [](const Json&) { return 1.0; }) > 0) {
+            const double scale = 384.0 / std::max(1.0, favg("draft", [](const Json& d) { return d.value("classSize", 384.0); })); // targets are for a ~384 class
+            add("fog", "Coverage by draft day: deep (75 %+), prospects a team (~50 of ~384)", teamsAvg("deep") * scale, 35, 65, 10, 120);
+            add("fog", "Coverage by draft day: fundamental (50-75 %), a team (~120)", teamsAvg("fundamental") * scale, 90, 150, 40, 220);
+            add("fog", "Coverage by draft day: light (25-50 %), a team (~140)", teamsAvg("light") * scale, 105, 175, 40, 260);
+            add("fog", "Coverage by draft day: floor only (under 25 %), a team (~75)", teamsAvg("floor") * scale, 50, 110, 0, 220);
+            for (int k = 0; k < 3; ++k) {
+                const char* tr[3] = {"football", "character", "medical"};
+                const double r1t[3] = {80, 50, 70}, d3t[3] = {40, 15, 50};
+                add("fog", std::string("Round-1 prospects' ") + tr[k] + " % at the draft (about " + std::to_string(static_cast<int>(r1t[k])) + ")",
+                    favg("draft", [&](const Json& d) { return d.at("r1")[static_cast<std::size_t>(k)].get<double>(); }), r1t[k] - 12, r1t[k] + 12);
+                add("fog", std::string("Day-3 prospects' ") + tr[k] + " % at the draft (about " + std::to_string(static_cast<int>(d3t[k])) + ")",
+                    favg("draft", [&](const Json& d) { return d.at("day3")[static_cast<std::size_t>(k)].get<double>(); }), d3t[k] - 10, d3t[k] + 12);
+            }
+            add("fog", "Strong notes found on prospects at 75 %+ (%; about 90 with an average scout)", favg("draft", [](const Json& d) { return d.value("strongNotesFoundPct", 0.0); }), 80, 97);
+            add("fog", "Wrong notes, share of notes found (%; about 3)", favg("draft", [](const Json& d) { return d.value("wrongNotesPct", 0.0); }), 1, 6, -1e18, 15);
+            add("fog", "Interviews used, most by one team (cap 45)", teamsMax("interviews"), 35, 45, -1e18, 45);
+            add("fog", "Visits used, most by one team (cap 30)", teamsMax("visits"), 25, 30, -1e18, 30);
+        }
+        auto wk = [&](const char* when, int i, const char* k) { return favg(when, [&](const Json& x) { return x.at(k)[static_cast<std::size_t>(i)].get<double>(); }); };
+        if (wk("seasonEnd", 3, "exactPct") >= 0) {
+            add("fog", "Own year-4+ players (a season+ with you) exact by week 4 (%; 60-90)", wk("week4", 3, "exactPct"), 60, 90, 20, 100);
+            add("fog", "Own year-4+ players (a season+ with you) exact by season end (%; about 100)", wk("seasonEnd", 3, "exactPct"), 90, 100, 60, 100);
+            add("fog", "Own players in years 2-3 exact at season end (%; never)", (wk("seasonEnd", 1, "exactPct") + wk("seasonEnd", 2, "exactPct")) / 2, 0, 0, -1e18, 0);
+            add("fog", "Rookies' half-width at season end (+/-3-8)", favg("seasonEnd", [](const Json& x) { return x.value("rookieHalfWidth", 0.0); }), 3, 8);
+            add("fog", "Year-2 half-width at season end, a season+ with you (+/-2-3)", wk("seasonEnd", 1, "halfWidth"), 2, 3.2);
+            add("fog", "Year-3 half-width at season end, a season+ with you (+/-1-2)", wk("seasonEnd", 2, "halfWidth"), 1, 2.2);
+        }
+        if (favg("reopen", [](const Json&) { return 1.0; }) > 0) {
+            add("fog", "Belief error at camp opening, own players who changed 3+ since last season (regression hidden: 2+)", favg("reopen", [](const Json& x) { return x.value("meanError", 0.0); }), 2, 6, 1, 1e18);
+            add("fog", "Narrowest own potential band (never exact: 4+)", favg("reopen", [](const Json& x) { return x.value("narrowestPotential", 0.0); }), 4, 30, 4, 1e18);
         }
     }
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);

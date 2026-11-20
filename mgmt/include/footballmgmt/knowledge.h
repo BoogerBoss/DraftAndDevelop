@@ -54,6 +54,7 @@ std::string knowledge_phase(const World& w);
 // An empty team = the league's view (the truth).
 struct Belief {
     double overall = 0, potential = 0;
+    double overallSd = 0; // how unsure the team is of the overall (0 = exact); the AI discounts uncertain reads
 };
 Belief believed(const World& w, const std::string& team, const Player& p);
 

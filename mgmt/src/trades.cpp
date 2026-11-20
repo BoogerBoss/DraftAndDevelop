@@ -2,6 +2,7 @@
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/knowledge.h"
 
 #include <algorithm>
 #include <cmath>
@@ -80,8 +81,9 @@ double trade_role_scale(const World& w, const std::string& team, const Player& p
 double player_trade_value(const World& w, const std::string& team, const Player& p, bool asOwner)
 {
     const Json& pv = T(w).at("playerValue");
-    double eo = p.overall;
-    if (p.age <= pv.at("youngAge").get<int>()) eo += pv.at("headroomShare").get<double>() * std::max(0, p.potential(w.pd) - p.overall);
+    const Belief b = believed(w, team, p); // FS8: the team's read, never the truth
+    double eo = b.overall - w.policy.uncertaintyPenalty * b.overallSd; // a read you're unsure of is worth less (FS8)
+    if (p.age <= pv.at("youngAge").get<int>()) eo += pv.at("headroomShare").get<double>() * std::max(0.0, b.potential - b.overall);
     eo += draft_role(w.pd, p).adj; // MG22B: a slot-only receiver or a nose tackle is worth a little less (the group is in the market share below)
     double v = pv.at("unit").get<double>() * std::pow(pv.at("growth").get<double>(), (eo - pv.at("pivot").get<double>()) / pv.at("step").get<double>());
     // position

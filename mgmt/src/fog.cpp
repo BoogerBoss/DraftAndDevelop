@@ -154,7 +154,6 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     }
     if (f.note_count() > 64) p.add("at most 64 notes (hiddenNotes + traitNotes): the knowledge layer keeps one bit each");
     f.tendencyNoteThreshold = j.value("tendencyNoteThreshold", 20);
-    for (const auto& x : j.at("trend")) f.trend.push_back({x.at("min").get<double>(), x.at("label").get<std::string>(), x.value("youngLabel", ""), x.value("youngAge", 0)});
     p.throw_if_any();
     return f;
 }
@@ -408,6 +407,10 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
             k.potentialBand = {lo, lo + width};
             k.potentialKnown = true;
             k.potentialMeter = meter_potential(fs, width);
+            if (!own) { // #36: a letter range for anyone not on your team, one letter at the floor
+                const std::string a = fs.letter(lo), b = fs.letter(lo + width);
+                k.potentialLetters = a == b ? a : a + " to " + b;
+            }
         }
     }
 
@@ -477,7 +480,8 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
 
     if (!ctx.full) return k;
 
-    // Per-rating letters (prospects) or number bands (pros): own players every rating; others the #36 share by %.
+    // #36 section 1: letters for everyone not on your team (prospects, other teams' players, free agents), the #36
+    // share by %; your own players every rating as a number band (#25).
     const double reveal = own ? 1.0 : fs.letter_share(pct);
     const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct);
     for (std::size_t i = 0; i < d.ratings.size(); ++i) {
@@ -485,7 +489,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         double half = ratingHalf;
         if (own)
             if (auto it = ctx.ownRatingWidth.find(static_cast<int>(i)); it != ctx.ownRatingWidth.end() && it->second > half) half = it->second;
-        if (prospect) {
+        if (!own) {
             LetterGrade lg;
             lg.grade = fs.letter(est[i]);
             lg.confidence = std::round(clampd(fs.confBase + fs.confPerPct * pct / 100.0 + fs.confPerSkill * skill(d.ratings[i].area) / 20.0 +
@@ -526,16 +530,6 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
                 k.notes.push_back({d.tendencies[i].label + ": " + end, "scout", sc.staffId, true});
             }
         }
-
-    // Trend for pros (D1), from the estimated change since last season.
-    if (!prospect && truth.prevOverall >= 0) {
-        const double delta = truth.overall - truth.prevOverall + kn.gauss(base + "trend") * (exact ? 0.0 : 3.0 * (1.0 - pct / 100.0) + 0.5);
-        for (const auto& t : fs.trend)
-            if (delta >= t.min) {
-                k.trend = (!t.youngLabel.empty() && truth.age < t.youngAge) ? t.youngLabel : t.label;
-                break;
-            }
-    }
     return k;
 }
 

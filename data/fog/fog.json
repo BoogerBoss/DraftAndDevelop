@@ -189,7 +189,6 @@
     { "trait": "loyalty", "above": 17, "text": "Fiercely loyal" }
   ],
   "tendencyNoteThreshold": 20,       // tendency within 20 of either end gets a "leans ..." note
-  // Trend words for pros (Topic 2 D1) from the estimated change since last season.
-  "trend": [ { "min": 4, "label": "Rising fast" }, { "min": 1.5, "label": "Rising" }, { "min": -1.5, "label": "Steady" },
-             { "min": -4, "label": "Declining", "youngLabel": "Stalled", "youngAge": 26 }, { "min": -99, "label": "Falling fast" } ]
+  // (02 D1's trend words are gone: progression's development label replaced them; #24 build notes.)
+  "notes": "see hiddenNotes / traitNotes"
 }

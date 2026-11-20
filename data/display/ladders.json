@@ -1,0 +1,38 @@
+{
+  // #24 One wording standard (approved 2026-11-20): every word ladder in one place. `cuts` are the lowest value of each
+  // step on the scale named by the key (a step applies from its cut up to the next); words go lowest step first.
+  // label_for(ladder, value[, scale]) in mgmt (ladders.h) reads this file; the viewer reads the same words from the
+  // export. All cut points are placeholders to tune. The management code stores numbers; the sim never sees words.
+  "ladders": {
+    // A. Quality: letters (Rob 2026-11-20, Q1: letters, not quality words) - one letter scale for every quality reading:
+    // other clubs' staff, scout grades, the summary beside your own staff's numbers. On 1-20 scales (staff ratings,
+    // scout overall). Player ratings and 0-100 grades use fog.json letterScale (the same letters).
+    "quality": { "words": ["F", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"],
+                 "cuts": { "1-20": [0, 4, 5, 6, 7, 8, 9.5, 11, 12.5, 13.5, 15, 16.5, 18] } },
+    // B. Knowledge: scheme proficiency (04 A2)
+    "knowledge": { "words": ["Unfamiliar", "Learning", "Competent", "Proficient", "Expert"], "cuts": { "1-20": [0, 5, 9, 13, 17] } },
+    // C. Attitude: owner standing, the approval groups, Fans, Home-field advantage, agent relationship (always with an arrow)
+    "attitude": { "words": ["Very low", "Low", "Neutral", "High", "Very high"], "cuts": { "0-100": [-1, 20, 40, 60, 80] } },
+    // D. Amount: interest in you, a GM's interest, preference importance, chemistry ("None" = won't consider you)
+    "amount": { "words": ["None", "Low", "Some", "Strong", "Very strong"], "cuts": { "0-100": [-1, 10, 35, 60, 80], "1-20": [0, 3, 8, 13, 17] } },
+    // E. Likelihood: risk of leaving, reaching the market, will he declare, a verbal agreement holding, rumour reliability
+    // (people's choices and fogged events; game-situation odds stay numbers)
+    "likelihood": { "words": ["Very unlikely", "Unlikely", "Possible", "Likely", "Very likely"], "cuts": { "0-1": [-1, 0.15, 0.35, 0.65, 0.85] } },
+    // F. Bipolar: two-ended styles; each scale names its ends (owner.json scaleLabels, preferences.json)
+    "bipolar": { "words": ["Very {a}", "{a}", "Balanced", "{b}", "Very {b}"], "cuts": { "1-20": [0, 5, 9, 13, 17] },
+                 "behaviour": ["Strongly {a}", "Leans {a}", "Balanced", "Leans {b}", "Strongly {b}"] },
+    // G. Risk: injury, re-injury, burnout, decline (Moderate in the middle; flags from High)
+    "risk": { "words": ["Very low", "Low", "Moderate", "High", "Very high"], "cuts": { "0-1": [-1, 0.1, 0.25, 0.45, 0.7] } },
+    // H. States with their own words (thresholds live with each mechanic)
+    "morale": { "words": ["Checked out", "Unhappy", "Unsettled", "Content", "Happy"] },
+    "lockerMood": { "words": ["Toxic", "Tense", "Calm", "Positive", "Electric"] },
+    "coachLoad": { "words": ["Light", "Full", "Stretched", "Overloaded"], "cuts": { "load/capacity": [-1, 0.8, 1.0, 1.5] } },
+    "identity": { "words": ["Emerging", "Established", "Defining"] },
+    "classStrength": { "words": ["Barren", "Weak", "Normal", "Deep", "Elite"] },
+    // I. Verdicts (fog.json roleVerdicts and the draft verdicts)
+    "proVerdict": { "words": ["Camp body", "Backup", "Starter", "Pro Bowl", "All-Pro"] }
+  },
+  // Display renames (#24 Q4, Q3): the stadium's crowd is "Home-field advantage" (the locker room keeps "Atmosphere");
+  // fan confidence and fans approval show as one "Fans" reading on the attitude ladder.
+  "names": { "stadiumAtmosphere": "Home-field advantage", "lockerAtmosphere": "Atmosphere", "fans": "Fans" }
+}
