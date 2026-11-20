@@ -1,6 +1,8 @@
 # #9 AI valuation rules — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation order. Not current until approved._
+_Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation order. Not current until approved.
+Revised 2026-11-20 with Rob's answers (season worth, extra picks, star floor, opening asks, resends, the starting-spot
+guard, the FA budget, the uncertainty quantile); the questions still open are marked at the end._
 
 ## What exists today
 
@@ -127,8 +129,21 @@ For each season *y* in a four-season horizon (Y1 = the rest of this season in se
 | Leans rebuild (5) | 0.20 | 0.30 | 0.28 | 0.22 |
 | Rebuild (1) | 0.10 | 0.30 | 0.32 | 0.28 |
 
-- **Effective lean** = 70 % the GM's win-now scale + 30 % the team's situation (its own projected contention this season:
-  a "win now" GM on a 2–9 team still leans toward selling), ± 2 for the **owner's time horizon** (06 U3). All placeholders.
+- **Effective lean** = the GM's win-now scale, ± 2 for the **owner's time horizon** (06 U3). The lean is his philosophy
+  alone; the team's situation enters through the season's worth below, not the lean (Rob 2026-11-20; this replaced a
+  70 / 30 blend that was too weak: a win-now 18 on a 2–9 team still came out at 13.5 and wouldn't sell).
+- **What this season is worth** (Rob 2026-11-20): Y1's weight × **(games left, including expected playoff games ÷ a
+  full season) × (0.3 + 0.7 × its own playoff odds)**; the weight Y1 loses is shared across Y2–Y4 in their table
+  proportions. Odds are the AI's own projection. The 0.3 keeps games mattering a little when out of it (pride,
+  development, jobs). Placeholders.
+
+  | At the deadline, 8 of 17 games left | Playoff odds | Y1 worth | Result |
+  |---|---|---|---|
+  | 2–9 | 3 % | about 15 % of normal | even a win-now GM sells |
+  | 8–3 | 90 %, expects 2 playoff games | about 55 % of normal | buys |
+
+  In preseason a weak team's lower odds pull it gently toward the future; the effect grows as the season goes on,
+  with no special rule.
 - These weights **replace** today's flat win-now multipliers on players (`winNowPerPoint`) so the lean isn't counted twice.
 
 **Worked example** (illustrative projections at the cautious quantile; v from the curve above):
@@ -169,12 +184,16 @@ Today the values of all assets are added. Replace that for **players** with the 
    only insurance; an 85 replacing a 65 adds a lot.
 2. **Roster slots cost.** Each extra body coming in beyond the bodies going out costs the value of the player the team
    would cut to make room (`cut_candidate`), or a flat slot cost in the offseason (90-man roster, placeholder).
-3. **Picks: diminishing returns per draft.** Picks still add, because future first-rounders really are star currency
-   (trade-patterns.md §2), but each extra pick a team would hold in one draft beyond its normal seven counts × 0.85, ×
-   0.72, … (placeholder): it can't develop or roster them all.
-4. **The star floor.** When the AI gives up a player in the **top ~3 % at his position** (its own view), the package must
-   contain **one asset worth at least 35 % of him** (placeholder; a first-round pick or a good starter qualifies). Else it
-   says "we need a difference-maker back, not volume". This stops ten late picks buying an All-Pro.
+3. **Picks: diminishing returns per draft day** (Rob 2026-11-20). Picks still add, because future first-rounders really
+   are star currency (trade-patterns.md §2). The discount is the view of the team that would **hold** the picks after
+   the trade: it counts its own extras in that draft, **per draft day**, and discounts the **least valuable extras
+   first**: an extra first × 0.95, an extra Day 2 pick × 0.9, extra Day 3 picks × 0.85 and lower each time (all to
+   tune). Its own pick in each round counts in full and **a top-10 pick is never discounted**. Your stock never changes
+   the AI's price; your delegated GM and the trade finder use the same rule for your team.
+4. **The star floor** (Rob 2026-11-20). When the AI gives up a player in the **top ~3 % at his position** (its own
+   view), the package's **two best assets together must be worth at least 50 % of him** (to tune). Else it says "we
+   need a difference-maker back, not volume". Two firsts pass (real hauls such as 2 firsts + 2 seconds + a player go
+   through); ten late picks still fail. A soak check confirms real-style hauls pass.
 
 Your side of the board is valued the same way by the AI: it asks "what does **my** roster lose?", so trading away the
 backup behind a starter costs it little, and trading its only starter at a position costs a lot (and may hit the sanity
@@ -231,7 +250,12 @@ and demand, and make the ask itself move so what you see is what decides.
    several bidders the agent may also reveal a rival figure (existing "Close to deciding", 09 5f).
 5. **Reset every league year:** next year starts again from the cap share; history enters only through the fading veteran
    anchor and performance (03 #27).
-6. **Who reaches the market** matters more than the price (fa-contract-prices.md recommendation 1): AI teams extend and
+6. **The AI's free-agency budget** (Rob 2026-11-20, model to confirm): the **spends ↔ thrifty** scale sets both offer
+   size (existing) and a **yearly FA budget** as a share of cap room: about 20 % at the thrifty end, 50 % in the middle,
+   85 % at the big-spender end, varying a little year to year (placeholders). He spends it by **value per dollar
+   against his needs** (§2 value ÷ cost), so one year it's three value signings and the next one star at the same
+   total. How likely he is to put most of it on one top player comes from the **aggressive** and **win-now** scales.
+7. **Who reaches the market** matters more than the price (fa-contract-prices.md recommendation 1): AI teams extend and
    tag stars at the premium positions before they reach FA, by position (high for QB, WR, CB, Edge, LT; low for RB, LB,
    S, TE). The star-retention and core-extension rules exist (`negotiation.json`); they should value with §2 too.
 
@@ -241,6 +265,22 @@ included ("he'd sign if the signing bonus were about $3M higher", "he wants a fo
 demand is fair value. The Why? factor lines still never show dollars per factor._
 
 Specifies the rules 09 5a agreed, for your talks, your delegated GM's and every AI team's.
+
+**The opening ask** (Rob 2026-11-20; placement in #9 or #42 is question 14). There is no "What does he want?" button:
+the agent opens with his **full, inflated terms** and the offer form is pre-filled with them, so you only ever adjust
+down and never start from zero.
+- **How inflated** (to tune): tough agents +15–25 % over his price, fair +5–10 %, quick closers 0–5 %, plus leverage (a
+  hot market, a contract year, a star). Later it also reads the agent's relationship with your front office and the
+  player's with your team (#42).
+- **How far he comes down** depends on how well your team and terms match his preferences, your negotiation rating
+  and the market. His real floor stays hidden; the gap meter shows your offer against his current ask.
+- **Whether to pay** is yours to judge: your staff's **"Our valuation"** band sits beside his ask, as wide as your
+  scouting.
+- **Meeting his current terms:** your own player (extension, re-signing) **signs**. A free agent treats it as a
+  **serious offer** and chooses at the end of each daily round among all serious offers, by worth to him plus
+  preferences; late in free agency with no other bidder he can sign on the spot.
+- How he values each part of a deal (bonus, guarantees, escalators, years) and contract bets are **#45**; until then
+  he judges total value with today's preference discounts.
 
 **Rounds.** Base by agent style: quick-closer 2 · fair 3 · tough 4. ± 1 from the agent's relationship with your front
 office (High / Low on #24's attitude ladder). Each submitted offer uses rounds by its **gap** to his current ask (placeholders):
@@ -253,6 +293,7 @@ office (High / Low on #24's attitude ladder). Each submitted offer uses rounds b
 | 20–35 % (lowball) | Counter, annoyed | 2 | Ask +2 %; agent relationship −; the existing "hard ball" reputation event |
 | Over 35 % (insult) | "Not a serious offer" | Leaves **1 round** (09 5a) | Ask +4 %; relationship − more |
 | Below your own earlier offer | Treated as a lowball | 2 | As lowball |
+| The same offer sent again | Treated as a lowball | 2 | As lowball (Rob 2026-11-20) |
 
 **Walk-away.** When rounds run out he walks for now and a **cooling-off** starts (placeholders): extension talks 4 weeks
 (or the end of the season, if sooner) · free-agency daily rounds 2 days · opening day 6 hours · the negotiating window
@@ -267,18 +308,19 @@ rounds used, lowball count, your best offer and his ask. So:
 - A rival's offer or a priority shift can still move his ask (09 5a "priority shifts are explained").
 
 **AI and delegation.** AI GMs follow the same rules. A better **negotiation** rating reads the ask more accurately (fewer
-wasted rounds) and keeps the existing price effect (`gmSkill`). Your delegated GM never sends an offer more than 20 %
+wasted rounds) **and** gets a better price, about 3–5 % between the bottom and top of the scale (Rob 2026-11-20; to
+tune; the existing `gmSkill` effect). Your delegated GM never sends an offer more than 20 %
 under his believed ask (delegation never does anything stupid, 09 6g).
 
 ### 9. AI GM personality and skill: what each scale does
 | Scale (03 B9) | In valuation |
 |---|---|
-| Win now ↔ rebuild | Horizon weights (§2) and the pick horizon factor (§5) |
+| Win now ↔ rebuild | Horizon weights (§2; this season's worth scales Y1 on top) and the pick horizon factor (§5); with aggressive, star appetite in FA (§7) |
 | Analytics ↔ old school | **Proposed meaning** (no doc defines it): how far its view moves with **production** (per-play grades and stats) against the **scouts' eye** (measurables, character notes). Analytics GMs also lean on age curves (steeper value fall after the position's peak) and blend up to 30 % of a flatter value chart into pick values (so they like early second-rounders more). Old-school GMs trust scout notes and veterans more and price picks on the market chart alone. Placeholders. |
 | Loyal ↔ ruthless | Existing: re-signing age limits, cost of overpaid players, early extensions. Plus: ruthless GMs apply §4's cut cost without sentiment |
 | Aggressive ↔ cautious | Risk quantile (§3); call frequency (existing) |
 | Draft ↔ trades picks | Existing pick multiplier |
-| Spends ↔ thrifty in FA | Existing offer share; weight in the market pre-pass demand (§7) |
+| Spends ↔ thrifty in FA | Existing offer share; the yearly FA budget (§7.6); weight in the market pre-pass demand (§7) |
 | Positional values | Existing small per-group shift (03 B9) |
 | Draft lean (code only, MG24M) | Trades up vs down on draft weekend. **⚠ Not in 00 §13** (question 1) |
 
@@ -295,11 +337,16 @@ and the team's behaviour changes with the hire. Today's code ties it to the team
 1. Values come from the AI's own view; a player's listed position or headline overall never enters (H8).
 2. Moving a player to another position on your depth chart doesn't change what the AI pays: it values him at the role
    he'd fill **on its team**.
-3. The same proposal sent again within 7 days gets the same answer (placeholder); "What would make this work?" is built
-   from the real valuation, so it can't be probed for a better price by repetition.
-4. **Roster sanity:** an AI never accepts a trade that leaves a starting slot it can't fill at a replacement level from its
-   roster, the free-agent pool or the practice squad, and never keeps fewer healthy players at a position than its
-   base packages need (`depth.json` slots).
+3. The same proposal sent again within 7 days gets the same answer (placeholder); a **third identical offer** annoys
+   the GM (relationship down; he stops taking your calls for a few days) (Rob 2026-11-20). "What would make this
+   work?" is built from the real valuation, so it can't be probed for a better price by repetition.
+4. **Losing a starter is priced, not forbidden** (Rob 2026-11-20; odds, not guardrails). §4's marginal value already
+   charges the drop to his backup. **In season** add a **"no time to replace" cost** (fewer weeks to find and teach a
+   replacement). One hard rule stays: the team never keeps fewer healthy bodies at a position than its packages need,
+   **counting players it can get now** (its practice squad and free agents it can afford and has room for). So a
+   backup QB is worth his **insurance value** (chance the starter misses games × how much worse the next man is) plus
+   the slot cost of signing the replacement: if a free agent or practice-squad QB is nearly as good, a fair offer
+   works and an overpay easily does. Blocked only when nobody is available to sign or call up.
 5. Quantity rule and star floor (§4); conditions priced (§6); picks priced after the trade (§5).
 6. Cap and roster legality after the trade (existing `check_trade`).
 7. Negotiation state persists (§8).
@@ -343,7 +390,12 @@ scouts. AI–AI trades come from the decision loop in #10.
 |---|---|
 | Player trades a year (32 teams) | 40–70, centre 55; by window as trade-patterns.md |
 | Draft-weekend pick-only trades | 25–40 |
-| Trades where a top-3 % player goes for players and picks none worth ≥ 35 % of him | 0 |
+| Trades where a top-3 % player goes for a package whose two best assets are under 50 % of him | 0 |
+| Scripted real-style hauls (2 firsts + 2 seconds + a starter for a star) | accepted by most GMs |
+| Each philosophy scale: top fifth of GMs vs bottom fifth | visibly different behaviour (spenders spend more, trade-up GMs trade up more, ruthless GMs cut sooner …) |
+| Uncertainty quantile (§3): claims, trades, misses by cautious ↔ aggressive fifth | claims ~230, trades ~90; aggressive take more fliers and miss more |
+| Sellers at the deadline: teams under 10 % playoff odds that sell vs buy | most sell, whatever the GM's lean |
+| AI FA spend as a share of cap room by spends ↔ thrifty | ~20 / 50 / 85 %, with star-or-spread variety year to year |
 | Conditional picks: share met vs average P priced at trade time | within ± 10 points over 10 seasons |
 | Picks traded with a star: average projected slot vs actual slot | bias under 3 slots |
 | FA signings at or near the minimum | 25–35 % |
@@ -375,10 +427,10 @@ scouts. AI–AI trades come from the decision loop in #10.
 3. **Analytics scale meaning:** production vs scouts' eye, steeper age curves, a flatter pick chart blend (§9). _Recommend
    yes as written._
 4. **Horizon:** four seasons, weights as the table. _Recommend yes; tune with the soak._
-5. **Risk by quantile** (30th–50th percentile by the cautious ↔ aggressive scale). _Recommend yes._
-6. **Star floor at 35 %** of the star's value for the best incoming asset. _Recommend yes._
+5. ~~**Risk by quantile**~~ **Settled 2026-11-20:** yes, and it is the AI's only uncertainty discount (§3), soak-tested.
+6. ~~**Star floor at 35 %**~~ **Settled 2026-11-20:** the two best assets ≥ 50 % (§4), with the haul soak check.
 7. **Replace the hidden FA bar with a visible falling / rising ask.** _Recommend yes: what you see is what decides._
-8. **Negotiation state lasts the league year** per player–team pair. _Recommend yes._
+8. ~~**Negotiation state lasts the league year**~~ **Settled 2026-11-20:** yes.
 9. **Show conditional-pick odds as words** (#24's likelihood words, Very unlikely → Very likely), not percentages. _Recommend yes, per 09 6g._
 10. **Difficulty shifts AI GM and AI scout ratings only**, never their access to the truth. _Recommend yes._
 11. **Consistency:** the AI **analytics ↔ old school** scale is defined in three places: #9 (production vs scouts'
@@ -392,3 +444,11 @@ scouts. AI–AI trades come from the decision loop in #10.
 13. **Value over replacement (§2, added 2026-11-19):** price players by how much better they are than the cheap
     replacement at their position, so deep positions (RB) are paid less even when they have stars? _Recommend yes;
     it keeps positional value in pay and trades instead of in ratings._
+14. **The opening ask (§8): in #9 now, or wait for #42?** _Recommend #9 now: the offer form, the gap meter and the
+    soak harness all need a starting ask. #42 later adds the relationship hooks on top._
+15. **The AI's FA budget (§7.6):** about 20 / 50 / 85 % of cap room by spends ↔ thrifty, spent by value per dollar
+    against needs, with star appetite from the aggressive and win-now scales. _Recommend yes; tune with the soak._
+
+_Settled 2026-11-20 outside the numbered list: season worth (§2), extra picks per draft day (§4), resends (§8, §10),
+the GM negotiation rating's price effect (§8), the starting-spot guard replaced by priced loss plus the body-count rule
+(§10), no new leans or "Dynasty" label (label review is backlog #44), contract structure and bets to #45._
