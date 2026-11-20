@@ -69,6 +69,35 @@ struct PracticeWeekLog {
     int extraDays = 0, extraStayed = 0;            // block 3: player-days with a focus, and those who stayed
 };
 
+// #28: a weekly practice note (the Friday stop) for a player who practised: what the reader reports.
+struct PracticeNote {
+    int season = 0, week = 0;          // week 0 = camp
+    std::string playerId, readerId;    // the reader (practice-reports duty holder, or the practice runner covering)
+    double shownGrade = -1;            // the grade as the reader sees it (true + reading error)
+    int meter = 0;                     // 1-4 blocks: how sure the read is (#25 section 4)
+    std::string participation;         // Full | Limited | DNP days, e.g. "Full" / "Limited" / "2 Full, 1 Limited"
+    std::string note;                  // one line in football terms
+    std::vector<std::string> news;     // anything new: a rating seen moving, a development note, effort, readiness
+    bool notable = false;              // flagged at the Friday stop
+};
+// #28: a full evaluation (end of camp, the bye, season end, on request): the Profile tab's content.
+struct PracticeEvaluation {
+    int season = 0, day = 0;
+    std::string kind;                  // camp | bye | season_end | request
+    std::string readerId, verdict, roleFit, bestPosition, outlook, comparison;
+    std::map<std::string, std::string> letters; // athleticism | technique | mental | potential -> letter grade
+    std::vector<std::string> strengths, weaknesses;
+};
+// #19: a joint-practice booking (camp only).
+struct JointBooking {
+    std::string partner;
+    bool host = false;                 // this team hosts (each team hosts at most one a camp)
+    std::vector<int> days;             // camp day indexes (0 = camp opening) with a joint session
+    int scuffles = 0, brawls = 0, injuries = 0;
+    int scouted = 0;                   // partner players this team scouted better
+    std::vector<int> brawlDays;        // days a brawl ended the session early
+};
+
 // MG27: one dated mood reason (Topic 5 S3): a true size that fades to nothing over fadeDays.
 struct MoodReason {
     int day = 0, fadeDays = 28;
@@ -181,6 +210,8 @@ struct WeekRecap {
 // MG26: the Wednesday injury report (P3): one line per listed player.
 struct InjuryReportLine {
     std::string playerId, bodyPart;
+    std::string type, tier;           // #33: the injury type and its tier (Minor | Moderate | Serious | Severe | Major)
+    std::string call;                 // #33 7c: play | limited | sit (playing hurt), "" when not eligible
     std::string truth, reported; // Out | Doubtful | Questionable | "" (not listed)
     std::array<std::string, 3> practice{}; // #22: Wed / Thu / Fri participation (Full | Limited | DNP)
 };
@@ -232,7 +263,17 @@ struct PlayerFile {
     std::vector<double> practiceRatingUnits; // #22: this season's training units per rating (development reads them)
     double gradeFactorSum = 0;         // #22 / progression 5d: the season's weekly practice grades (factor sum, count)
     int gradeWeeks = 0;
-    double lastGrade = -1;             // last week's practice grade (-1 = DNP / none)
+    double lastGrade = -1;             // last week's practice grade (-1 = DNP / none): the truth, growth reads it
+    double shownGrade = -1;            // #28: last week's grade as his team's reader reports it (decisions read it)
+    std::vector<double> recentShown;   // #28: the last 4 shown grades (the trend)
+    // #28 own-player band: the half-width the team's reader has narrowed his overall to (-1 = not opened);
+    // opened at the league year (and when he joins), narrowed weekly by the reader (practice + games)
+    double bandWidth = -1, bandOpen = 0;
+    std::string bandTeam;              // the team whose read this is
+    double exposureThisWeek = 0;       // #28: exposure for this week's read (full week 1, practice only 0.6, Limited 0.3)
+    double lastGameShare = 0;          // his snap share in his team's latest game (#28 exposure)
+    int noteOverall = 0;               // #28: his overall at his last weekly note (the reader's "saw it move")
+    std::vector<PracticeEvaluation> evaluations; // #28: this team's full evaluations of him (latest last; this season)
     int partFull = 0, partLimited = 0, partDnp = 0; // practice days this season by participation
     std::array<std::string, 3> lastParticipation{}; // Wed / Thu / Fri of the latest week (Full | Limited | DNP)
     int extraDays = 0, extraStayed = 0; // block 3 extra work this season
@@ -243,8 +284,20 @@ struct PlayerFile {
     std::string trainFocus;            // individual training: a rating group (blocking, coverage, physical, ...) or ""
     std::string retrainRole;           // position retraining toward this role, or ""
     std::string offseasonFocus;        // the offseason programme's focus this year
-    // MG26 health
+    // MG26 health; #33 injury types
     std::string injuryPart;            // current injury's body part ("" = none)
+    std::string injuryType, injuryTier; // #33: the type id and tier (by true games out at the injury)
+    bool injuryRushed = false;          // #33: played through this injury (back before the trainer cleared him)
+    bool hurtLimited = false;           // #33 7c: playing through on limited snaps this week
+    std::string hurtWish;               // #33 7c: wants_to_play | would_rather_sit (this week)
+    std::string reinjuryType;           // #33: the type that recurs in the window (x its reinjury, x rushed)
+    bool reinjuryRushed = false;
+    int cliffForwards = 0;              // #33 7: cliff age brought forward (at most twice a career)
+    int pronenessFromInjuries = 0;      // #33 7b: proneness added by Severe / Major injuries (capped)
+    std::vector<int> concussions;       // #33 5: seasons of each concussion (a rolling 3-season window)
+    std::string collegeInjury;          // #33 9: a prospect's current injury (type), applied when he joins at camp
+    int collegeInjuryGames = 0;
+    bool medicalFlag = false;           // #33 9: an injured prospect or one with a history (lowest certainty)
     int injurySeverity = 0;            // 1-99
     double injuryLo = 0, injuryHi = 0; // the recovery range the team sees (games)
     std::string reinjuryPart;          // re-injury risk window for this body part
@@ -310,6 +363,18 @@ struct TeamFile {
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
     int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
+    // #28 practice reports: duty holders by side (offence | defence; up to 3 coaches each; empty = uncovered,
+    // the practice runner covers at 75 %), this season's weekly notes
+    std::map<std::string, std::vector<std::string>> reportDuty;
+    std::vector<PracticeNote> practiceNotes;
+    // #33 7c playing hurt: the head coach's policy (default | never_moderate | must_win | always_sit) and this
+    // week's calls (player -> play | limited | sit; the user's Friday call, cleared after the game)
+    std::string hurtPolicy = "default";
+    std::map<std::string, std::string> hurtCalls;
+    // #19 joint practices (this camp): booked partners; the booking is delegated to the head coach by default
+    std::vector<JointBooking> joint;
+    bool jointDelegated = true;
+    std::map<std::string, double> jointScouted;  // #19: other teams' players -> % scouted added in joint practices (this camp)
     std::vector<PracticeWeekLog> practiceLog;   // this season's weeks
     // MG26
     std::vector<InjuryReportWeek> injuryReports; // this season's Wednesday reports

@@ -3,7 +3,7 @@
 // Health, seasonal fog bands, coach traits and facilities (Topic 4 C-D, #11, T1, P3, P5, P6; MG26).
 //
 // Injuries remain a placeholder generator (sim-integration-notes 3.4): the sim will supply contact events;
-// inflict_injury() is the hook it calls with a body part and a severity. Everything else here (recovery
+// inflict_injury() is the hook it calls with an injury type (#33: 35 types, tiers by games out). Everything else here (recovery
 // ranges behind the fog, re-injury, treatment, the Wednesday report, playing hurt, wear, rotation, travel
 // fatigue, seasonal bands, coach traits, facilities) is the management layer's own.
 
@@ -15,9 +15,28 @@
 namespace fmgmt {
 
 // --- injuries
-// Hurts a player: body part (weighted when empty), games out from the placeholder distribution scaled by
-// proneness and wear, severity, the team's fogged recovery range; permanent loss for severe injuries.
-void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& bodyPart = "");
+// Hurts a player (#33): an injury type (drawn by share x his position's leaning x re-injury when empty),
+// games out from the type's outcomes (x proneness and wear), its tier, injury rust, the team's fogged
+// recovery range; from Severe the permanent loss (until the progression rebuild), the cliff chance and
+// proneness. 0 games = a knock (logged as "knock", no time lost).
+void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& type = "");
+// #33: the tier for true games out (Minor 0-1, Moderate 2-3, Serious 4-8, Severe 9-16, Major 17+).
+std::string injury_tier(const World& w, int games);
+// #33: how likely he is to be the one hurt: injury_weight x his position's rate / 20 x the re-injury window
+// (+1 while playing hurt).
+double injury_pick_weight(const World& w, const Player& p, const PlayerFile& f);
+// #33 7c: "free" (Minor), "cleared" (Moderate, the doctor clears him) or "" (can't play hurt).
+std::string playing_hurt_eligibility(const World& w, const PlayerFile& f);
+// #33 7c: his willingness to play hurt (1-20: toughness, resilience, competitiveness; mood nudges it).
+double playing_hurt_will(const World& w, const Player& p);
+// #33 7c: lowers a copy's ratings by the playing-hurt dip (his injury type's ratings; toughness softens it).
+void apply_hurt_dip(const World& w, Player& p);
+// #33 7b: proneness and healing by age; the concussion window; last season's injuries clear.
+void health_new_league_year(World& w);
+// #33 9: a new class's injured prospects (current injury, history, concussions); at camp the current ones
+// join their team hurt.
+void roll_prospect_injuries(World& w);
+void college_injuries_at_camp(World& w);
 // Weekly: treatment, ranges narrowing, re-injury windows, playing-hurt decisions, the Wednesday report.
 void health_week(World& w, const std::string& team, int week);
 // After a game: wear from snaps (x his group, rotation, toughness and prevention), aggravation for those who

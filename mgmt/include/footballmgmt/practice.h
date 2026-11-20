@@ -77,4 +77,11 @@ void practice_new_league_year(World& w);    // season counters reset (after deve
 // group, teams stuck tired, extra work by personality, the mean weekly grade (the soak reads it).
 Json practice_season_summary(const World& w);
 
+// --- joint practices in camp (#19)
+// Books a partner (rules: partners, days, host at most one, travel tier; the partner's coach must work with
+// yours; the first camp slot both have free). "" = booked.
+std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host);
+// Camp opening: every team whose booking is delegated to the head coach (AI teams always) books 0-2 partners.
+void joint_practices_book(World& w);
+
 } // namespace fmgmt

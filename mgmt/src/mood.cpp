@@ -187,6 +187,8 @@ void mood_scan_log(World& w)
             add_mood_reason(w, t.playerId, "traded", "traded from " + t.otherTeamId);
             mood_refresh_fit(w, t.playerId);
         } else if (k == "position_change") add_mood_reason(w, t.playerId, "position_change", t.detail);
+        else if (k == "hurt_sat" || k == "hurt_played") add_mood_reason(w, t.playerId, k, t.detail); // #33 7c
+        else if (k == "scuffle" || k == "brawl") add_mood_reason(w, t.playerId, k, t.detail);         // #19
     }
 }
 

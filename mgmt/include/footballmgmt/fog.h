@@ -24,6 +24,7 @@ struct FogSettings {
     std::vector<std::string> dayOfRound;
     std::vector<std::pair<int, std::string>> roleVerdicts; // min, label (descending)
     double potentialBandBase = 60, potentialBandFloor = 4, potentialNoiseBase = 10;
+    double potentialNoiseFloor = 6, potentialBandOffset = 0.333; // #25 3b
     std::vector<std::pair<int, int>> potentialMinWidth;    // up to age, minimum width
     double combinePct = 10, everyoneDirectorPct = 3, perYearPro = 4, proMax = 36;
     double ownVeteranPct = 100, ownNewPct = 70, ownExactAtPct = 95;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -36,6 +38,12 @@ struct ScoutingInputs {
     const std::vector<ScoutAssignment>* assignments = nullptr;
     const std::vector<BoardEntry>* publicBoard = nullptr;
     int extraProsFull = 60; // other teams' starters a full-detail team also has a file on (tape)
+    // #28: own players' reader by team and side (offence | defence | special): the practice-reports duty holder's
+    // effective skills. Absent: the side's coordinator (one reader per side; no head-coach share).
+    const std::map<std::string, std::map<std::string, ScoutSkills>>* ownReaders = nullptr;
+    // #33 9: prospects with an injury or a history get the lowest certainty (% scouted x lowCertaintyMult).
+    const std::set<std::string>* lowCertainty = nullptr;
+    double lowCertaintyMult = 0.7;
 };
 
 TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& teamId, bool full);

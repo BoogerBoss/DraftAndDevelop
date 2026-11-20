@@ -126,13 +126,23 @@ TEST_CASE("development: injuries cost the affected ratings for good, less for go
     good.hidden[static_cast<std::size_t>(f.defs.hidden_index("healing"))] = 95;
     bad.hidden[static_cast<std::size_t>(f.defs.hidden_index("healing"))] = 10;
     const double speed = p.ratings[static_cast<std::size_t>(f.defs.rating("speed"))];
-    const double lossGood = apply_injury(f.defs, f.dev, good, "knee", 70);
-    const double lossBad = apply_injury(f.defs, f.dev, bad, "knee", 70);
+    const std::vector<int> knee{f.defs.rating("speed"), f.defs.rating("acceleration"), f.defs.rating("change_of_direction"), f.defs.rating("agility")};
+    const std::vector<int> knee2{f.defs.rating("balance")};
+    const double lossGood = apply_injury(f.defs, f.dev, good, knee, knee2, 70);
+    const double lossBad = apply_injury(f.defs, f.dev, bad, knee, knee2, 70);
     CHECK(lossBad > lossGood);
     CHECK(bad.ratings[static_cast<std::size_t>(f.defs.rating("speed"))] < speed);
     CHECK(bad.ratings[static_cast<std::size_t>(f.defs.rating("arm_strength"))] == p.ratings[static_cast<std::size_t>(f.defs.rating("arm_strength"))]);
     CHECK(bad.potential(f.defs) < p.potential(f.defs));
-    CHECK_THROWS_AS(apply_injury(f.defs, f.dev, bad, "elbow", 10), DataError);
+    // a secondary rating loses half; a rating his role doesn't use loses 30 %
+    Player q = p;
+    const double bal = q.ratings[static_cast<std::size_t>(f.defs.rating("balance"))];
+    const double spd = q.ratings[static_cast<std::size_t>(f.defs.rating("speed"))];
+    apply_injury(f.defs, f.dev, q, knee, knee2, 70);
+    const double dS = spd - q.ratings[static_cast<std::size_t>(f.defs.rating("speed"))];
+    const double dB = bal - q.ratings[static_cast<std::size_t>(f.defs.rating("balance"))];
+    CHECK(dB <= dS * 0.5 + 0.01);
+    CHECK(apply_injury(f.defs, f.dev, q, {}, {}, 70) == doctest::Approx(0));
 }
 
 TEST_CASE("development: retirement chance rises with age and for unsigned players")

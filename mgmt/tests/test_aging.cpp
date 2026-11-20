@@ -113,15 +113,13 @@ TEST_CASE("aging: K, P and LS take their own ages; everyone gets a cliff in the 
     CHECK(rb < 31.5);
 }
 
-TEST_CASE("aging: a serious injury brings the cliff forward a year")
+TEST_CASE("aging: the rating loss alone never moves the cliff (#33: a Severe / Major chance in health)")
 {
     Player p = make("WR", "", 80, 28, 5);
     const int before = p.cliffAge;
-    apply_injury(fx().defs, fx().dev, p, fx().dev.injuryBodyParts.begin()->first, 9);
-    CHECK(p.cliffAge == std::max(p.age + 1, before - 1));
-    const int after = p.cliffAge;
-    apply_injury(fx().defs, fx().dev, p, fx().dev.injuryBodyParts.begin()->first, 2);
-    CHECK(p.cliffAge == after); // a minor one does not
+    const std::vector<int> speed{fx().defs.rating("speed")};
+    apply_injury(fx().defs, fx().dev, p, speed, {}, 99);
+    CHECK(p.cliffAge == before);
 }
 
 TEST_CASE("aging: rookie TEs start further below their potential than rookie WRs")

@@ -116,7 +116,7 @@
     // Scrimmage (camp): every rating at full value, physical included; joint practice (joint weeks, #19): as a
     // scrimmage against another team, growth and injury x1.1.
     "scrimmage":      { "label": "Scrimmage", "levels": "P", "team": true, "all": true, "rust": -0.6, "wear": 0.008, "injury": 1.2 },
-    "joint":          { "label": "Joint practice", "levels": "P", "team": true, "all": true, "rust": -0.5, "wear": 0.008, "growth": 1.1, "injury": 1.32 },
+    "joint":          { "label": "Joint practice", "levels": "P", "team": true, "all": true, "rust": -0.5, "wear": 0.008, "growth": 1.1, "injury": 1.1, "install": 0.4, "campOnly": true },
     // Non-field levels' focuses.
     "own_film":       { "label": "Own film", "levels": "C", "team": false, "off": ["anticipation", "play_recognition", "scheme_discipline"], "def": ["anticipation", "play_recognition", "scheme_discipline"] },
     "opponent_film":  { "label": "Opponent film", "levels": "C", "team": false, "install": 1.3, "off": ["play_recognition", "pre_snap", "anticipation"], "def": ["play_recognition", "pre_snap", "anticipation"] },
@@ -167,7 +167,7 @@
 
   // Practice injuries: expected injuries per team per session at injury weight 1, normal intensity (x the
   // practice runner: 1.1 - 0.2 x quality); camp sessions x `campMult` (90 players, acclimation).
-  "practiceInjuriesPerSession": 0.12, "campInjuryMult": 0.45,
+  "practiceInjuriesPerSession": 0.195, "campInjuryMult": 0.45,
 
   // Who plans and runs it (#22 section 10): the offensive and defensive coordinators run practice for now
   // (the practice duty holders come with 04 A4): their game preparation is the runner's quality, one third
@@ -267,6 +267,57 @@
   // (adherence x skipFactor). Quality: the S&C coach for strength / speed / bulk, the position coach for
   // technique / film. Effect when phase 3 ends: the focus area's ratings + gainMax x adherence x quality x
   // (1 for age <= youngAge, else olderFactor).
+  // Practice reports (#28): the duty "Practice reports, offence / defence" (dutyLoad 2 each, up to maxHolders
+  // coaches; any of coachRoles, never scouts; default the side's coordinator; uncovered: the coach running that
+  // side's practice at uncoveredShare). A coach's capacity = base + perOrganisation x (Organisation - 10);
+  // effectiveness = capacity / load (at most 1); each holder's Scouting ratings x (0.6 + 0.4 x effectiveness),
+  // averaged across holders. Until the staff loop (04 A4) builds the other duties, `impliedLoad` stands for
+  // them by role (A4's loads for each role's default duties), so a coordinator is stretched and the AI moves
+  // the duty to a QC or position coach of that side with room.
+  // Weekly band narrowing (half-width points) = narrowPerWeek x accuracy (a + b x A / 20) x film (a + b x the
+  // QC coach's Game preparation / 20, until the Cutting game film duty; x the film facility) x evaluator (a
+  // holder with the trait) x exposure. Exposure: practice x min(maxWeeks, practice days / daysForWeek) (Full
+  // day 1, Limited limitedDay, a joint session x joint) + game if he played the last game; out = 0. A = the
+  // reader's mean of athleticism, technique and mental (1-20). Centre error sd 0.5 + 2.5 x (1 - A / 20) while
+  // open; shown grade = true + N(0, 1 + 7 x (1 - A / 20)); gradeMeter = sd cut-offs for 4 / 3 / 2 blocks.
+  // Notes: the shown grade's word, anything new (a rating seen moving, "close to a jump" right with chance
+  // growthRight[0] + [1] x potential A / 20, a wrong one now and then, effort spotted with loafSpot, "ready for
+  // more snaps" for a backup); notable = something new or a grade at notableHigh / notableLow.
+  "reports": {
+    "dutyLoad": 2, "maxHolders": 3, "uncoveredShare": 0.75,
+    "coachRoles": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "Position coach", "Quality control coach"],
+    "capacity": { "base": 10, "perOrganisation": 0.2 },
+    "impliedLoad": { "Head coach": 4, "Offensive coordinator": 10, "Defensive coordinator": 10, "Special teams coordinator": 3,
+                     "Position coach": 5, "Quality control coach": 2 },
+    "narrowPerWeek": 0.3, "accuracy": [0.6, 0.8], "film": [0.9, 0.2], "evaluator": 1.5,
+    "exposure": { "practice": 0.6, "game": 0.4, "limitedDay": 0.5, "daysForWeek": 3, "maxWeeks": 2, "joint": 1.25 },
+    "gradeMeter": [1.5, 3.0, 5.0],
+    "growthRight": [0.5, 0.45], "loafSpot": [0.3, 0.6], "keepWeeks": 6,
+    "notes": { "sharp": 70, "solid": 60, "upDown": 50, "moveMin": 1, "jumpAge": 24, "jumpGap": 8, "jumpGrade": 64, "falseNote": 0.08,
+               "ceilingAge": 27, "ready": 68, "notableHigh": 72, "notableLow": 46 }
+  },
+  // Joint practices (#19, camp only; the limits are rules). A joint day replaces that day's padded block with
+  // "Full pads - Joint practice" (growth x1.1, injury x1.1, install 0.4) for both teams; the visitor travels
+  // (its tier's fatigue load on the first day). Slots: camp day pairs after the acclimation days. Booking at
+  // camp opening: a team wants partners with chance want[0] + want[1] x its head coach's Game preparation / 20
+  // (+ newScheme when a scheme changed), a second one with `second`; candidates are teams within the travel
+  // tier, never its week-1 opponent, with room; they accept with `accept` (+ liked, - rival for a division
+  // rival); a head coach who won't work with the asker always declines. Coach relationships (09 5h) aren't
+  // built: a stable pair draw stands in (liked / neutral / hostile shares). Scuffles per joint day: base +
+  // dirtiness x (both rosters' starters' mean dirtiness on 1-20 - 10.5) / 2 + division, x (influence[0] -
+  // influence[1] x both head coaches' mean Influence / 20); 1 or 2 named players; a minor knock with
+  // `scuffleInjury`; a brawl (brawlShare of scuffles) ends that day's session early and makes the news.
+  // Scouting: the partner's players who practised: +starter / +depth % scouted over the two days, x the
+  // practice-reports reader's judging (0.5 + A / 20).
+  "joint": {
+    "slots": [[14, 15], [21, 22], [28, 29]],
+    "want": [0.1, 0.3], "newScheme": 0.1, "second": 0.3,
+    "accept": 0.6, "liked": 0.15, "rival": 0.25,
+    "relationship": { "liked": 0.2, "hostile": 0.08 },
+    "scuffle": { "base": 0.10, "dirtiness": 0.02, "division": 0.03, "influence": [1.2, 0.4] },
+    "brawlShare": 0.2, "scuffleInjury": 0.15, "scuffleInjuryTypes": ["contusion", "hand_wrist", "neck_strain"],
+    "scouting": { "starter": 4, "depth": 6 }
+  },
   "offseason": {
     "startDays": 35, "phaseWeeks": [2, 3, 4],
     "focuses": { "strength": "physical", "speed": "physical", "technique": "technical", "film": "mental", "rehab": "physical" },

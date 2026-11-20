@@ -37,7 +37,6 @@ struct StaffDefs {
     struct Assignment { int weeks = 30, perMin = 1, perMax = 4; std::string pool; };
     std::map<std::string, Assignment> assignments;
     std::vector<std::string> offenceGroups, defenceGroups, stGroups;
-    double headCoachShare = 0.3;
 
     int rating(const std::string& key) const;
     const StaffRole& role(const std::string& id) const;

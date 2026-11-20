@@ -1,4 +1,5 @@
 #include "footballmgmt/practice.h"
+#include "footballmgmt/reports.h"
 
 #include <algorithm>
 #include <cmath>
@@ -318,7 +319,7 @@ void run_session(World& w, TeamCtx& c, const PracticeSession& s, const std::map<
             const double learning = hidden(w, *p, "learning");
             f.retrainProgress += ind.value("retrainPerWeek", 3.0) / 5.0 * individual_quality(w, c.team, *p) * (0.5 + learning / 100.0) * profMult * pm;
         }
-        if (pt != Part::Dnp && my.value("injury", 0.0) > 0) { pool.push_back(p); wts.push_back(injury_weight(w, f) * pm * fv); }
+        if (pt != Part::Dnp && my.value("injury", 0.0) > 0) { pool.push_back(p); wts.push_back(injury_pick_weight(w, *p, f) * pm * fv); }
     }
     // install toward the next game
     wk.install += lv.value("install", 0.0) * inten * fo.value("install", 1.0) * c.film * (0.9 + 0.2 * c.runnerTeam) * c.installLook;
@@ -406,11 +407,12 @@ void travel(World& w, const TeamCtx& c, const Game& g)
 // One day of three blocks.
 void run_day(World& w, TeamCtx& c, const PracticeDay& d, WeekCtx& wk, Rng& r, const Game* g, std::array<std::string, 7>* partWord, int dayIndex)
 {
-    bool off = true, paddedDay = false, practiceDay = false;
+    bool off = true, paddedDay = false, practiceDay = false, jointDay = false;
     int minutes = 0;
     for (int b = 0; b < 3; ++b) {
         const auto& s = d.blocks[static_cast<std::size_t>(b)];
         if (s.level != "off") off = false;
+        jointDay = jointDay || s.focus == "joint";
         if (P(w).at("levels").contains(s.level)) {
             practiceDay = true;
             paddedDay = paddedDay || P(w).at("levels").at(s.level).value("padded", false);
@@ -429,6 +431,7 @@ void run_day(World& w, TeamCtx& c, const PracticeDay& d, WeekCtx& wk, Rng& r, co
             else if (pt == Part::Limited) { ++wk.limited; ++f.partLimited; }
             else { ++wk.dnp; ++f.partDnp; wk.rested += rested; }
             if (partWord && dayIndex >= 2 && dayIndex <= 4) f.lastParticipation[static_cast<std::size_t>(dayIndex - 2)] = pt == Part::Full ? "Full" : pt == Part::Limited ? "Limited" : "DNP";
+            report_practice_day(w, p->id, pt == Part::Full, pt == Part::Limited, jointDay); // #28 exposure
         }
     bool travelled = false;
     for (int b = 0; b < 3; ++b) {
@@ -570,6 +573,7 @@ std::string check_practice_plan(const World& w, const std::string& team, const P
             for (char ch : F.at(fid).value("levels", std::string()))
                 allowed = allowed || letters.value(std::string(1, ch), std::string()) == s.level;
             if (!allowed) return F.at(fid).value("label", fid) + " can't be run in " + L.at(s.level).value("label", s.level);
+            if (F.at(fid).value("campOnly", false)) return F.at(fid).value("label", fid) + " is for training camp only, with a booked partner";
             if (!P(w).at("intensity").contains(s.intensity)) return "unknown intensity " + s.intensity;
             minutes += L.at(s.level).value("minutes", 0);
             if (L.at(s.level).value("padded", false)) { ++pads; ++padsToday; }
@@ -734,13 +738,243 @@ void practice_week(World& w, const std::string& team, int week)
     PracticeWeekLog log = new_log(w, week, plan);
     close_log(w, team, log, wk);
     tf.practiceLog.push_back(log);
+    reports_week(w, team, week, "week");             // #28: the Friday stop
+    if (bye) evaluations_for_team(w, team, "bye");   // #28: a full evaluation at the bye
 }
+
+// ------------------------------------------------------------------ joint practices (#19)
+
+namespace {
+
+int tier_index(const std::string& id)
+{
+    static const char* order[] = {"local", "regional", "national", "cross_country", "intercontinental"};
+    for (int i = 0; i < 5; ++i)
+        if (id == order[i]) return i;
+    return 4;
+}
+
+std::string pair_tier(const World& w, const std::string& a, const std::string& b)
+{
+    const City& x = w.L.city_of(a);
+    const City& y = w.L.city_of(b);
+    return w.L.tier_for(haversine_km(x.lat, x.lon, y.lat, y.lon)).id;
+}
+
+// Coach relationships (09 5h) aren't built: a stable draw per pair of head coaches stands in.
+std::string coach_relation(const World& w, const std::string& a, const std::string& b)
+{
+    const Staff* ha = staff_of(w, a, "Head coach");
+    const Staff* hb = staff_of(w, b, "Head coach");
+    if (!ha || !hb) return "neutral";
+    const std::string key = ha->id < hb->id ? ha->id + "/" + hb->id : hb->id + "/" + ha->id;
+    Rng r(w.seed ^ Rng::hash("coach-relation/" + key), 47);
+    const double u = r.unit();
+    const Json& R = P(w).at("joint").at("relationship");
+    return u < R.value("hostile", 0.08) ? "hostile" : u < R.value("hostile", 0.08) + R.value("liked", 0.2) ? "liked" : "neutral";
+}
+
+int hosted(const TeamFile& tf)
+{
+    int n = 0;
+    for (const auto& b : tf.joint) n += b.host;
+    return n;
+}
+
+bool slot_free(const TeamFile& tf, const std::vector<int>& days)
+{
+    for (const auto& b : tf.joint)
+        for (int d : b.days)
+            if (std::find(days.begin(), days.end(), d) != days.end()) return false;
+    return true;
+}
+
+JointBooking* booking_on(TeamFile& tf, int day)
+{
+    for (auto& b : tf.joint)
+        if (std::find(b.days.begin(), b.days.end(), day) != b.days.end()) return &b;
+    return nullptr;
+}
+
+double dirt20(const World& w, const Player& p) { return 1.0 + 19.0 * (hidden(w, p, "dirtiness") - 1.0) / 98.0; }
+
+std::vector<Player*> starters_of(World& w, const std::string& team)
+{
+    std::vector<Player*> out;
+    for (Player* p : w.on_team(team, Status::Roster))
+        if (practice_group(w, team, p->id) == 0) out.push_back(p);
+    return out;
+}
+
+// A joint day's scuffle roll, scouting credit and news (once per pair, by the host).
+void joint_day_outcome(World& w, const std::string& host, JointBooking& hb, int day)
+{
+    const Json& J = P(w).at("joint");
+    const std::string guest = hb.partner;
+    Rng r = w.rng("joint/" + host + "/" + guest + "/" + std::to_string(day));
+    // scuffles: dirtiness of both sides' starters, division rivals, both head coaches' Influence
+    double dsum = 0;
+    int dn = 0;
+    for (const std::string* t : {&host, &guest})
+        for (Player* p : starters_of(w, *t)) { dsum += dirt20(w, *p); ++dn; }
+    const Json& S = J.at("scuffle");
+    double chance = S.value("base", 0.1) + S.value("dirtiness", 0.02) * ((dn ? dsum / dn : 10.5) - 10.5) / 2.0 + (w.L.same_division(host, guest) ? S.value("division", 0.03) : 0.0);
+    const double infl = (rating(w, staff_of(w, host, "Head coach"), "influence") + rating(w, staff_of(w, guest, "Head coach"), "influence")) / 2.0;
+    chance *= S.at("influence")[0].get<double>() - S.at("influence")[1].get<double>() * infl / 20.0;
+    JointBooking* gb = nullptr;
+    for (auto& b : w.teams.at(guest).joint)
+        if (b.partner == host) gb = &b;
+    if (r.chance(std::clamp(chance, 0.0, 0.9))) {
+        const bool brawl = r.chance(J.value("brawlShare", 0.2));
+        ++hb.scuffles;
+        if (gb) ++gb->scuffles;
+        if (brawl) { ++hb.brawls; if (gb) ++gb->brawls; hb.brawlDays.push_back(day); if (gb) gb->brawlDays.push_back(day); }
+        // one or two named players, the dirtier more likely
+        const int named = r.chance(0.5) ? 2 : 1;
+        for (int k = 0; k < named; ++k) {
+            const std::string& side = k == 0 ? host : guest;
+            std::vector<Player*> pool = starters_of(w, side);
+            if (pool.empty()) continue;
+            std::vector<double> wts;
+            for (Player* p : pool) wts.push_back(dirt20(w, *p));
+            Player* p = pool[static_cast<std::size_t>(r.weighted(wts))];
+            const std::string other = side == host ? guest : host;
+            w.log_tx(side, brawl ? "brawl" : "scuffle", p->id, std::string(brawl ? "a brawl" : "a scuffle") + " in the joint practice with " + other);
+            if (r.chance(J.value("scuffleInjury", 0.15))) {
+                const auto& types = J.at("scuffleInjuryTypes");
+                inflict_injury(w, side, p->id, "joint_injury", r, types[static_cast<std::size_t>(r.range(0, static_cast<int>(types.size()) - 1))].get<std::string>());
+                ++(side == host ? hb.injuries : (gb ? gb->injuries : hb.injuries));
+            }
+            if (brawl) w.news.push_back({w.today, side, "brawl", p->id, "Brawl at " + w.L.team(host).name + "'s joint practice with " + w.L.team(guest).name});
+        }
+    }
+    // scouting credit both ways: the partner's players who practised, x the reader's judging
+    const Json& SC = J.at("scouting");
+    const double perDay = 1.0 / std::max(1, w.rules.practice.jointDaysPerPartner);
+    for (int k = 0; k < 2; ++k) {
+        const std::string& me = k == 0 ? host : guest;
+        const std::string& them = k == 0 ? guest : host;
+        TeamFile& mine = w.teams.at(me);
+        JointBooking* mb = k == 0 ? &hb : gb;
+        for (Player* p : w.on_team(them, Status::Roster)) {
+            if (w.injured(*p)) continue;
+            const double A = report_reader(w, me, p->group).judging();
+            const double add = (practice_group(w, them, p->id) == 0 ? SC.value("starter", 4.0) : SC.value("depth", 6.0)) * perDay * (0.5 + A / 20.0);
+            double& v = mine.jointScouted[p->id];
+            if (v == 0 && mb) ++mb->scouted;
+            v += add;
+        }
+    }
+}
+
+} // namespace
+
+std::string book_joint_practice(World& w, const std::string& team, const std::string& partner, bool host)
+{
+    const auto& R = w.rules.practice;
+    if (team == partner || !w.teams.count(partner)) return "pick another team";
+    TeamFile& a = w.teams.at(team);
+    TeamFile& b = w.teams.at(partner);
+    if (static_cast<int>(a.joint.size()) >= R.jointPartnersMax) return "your camp already has " + std::to_string(R.jointPartnersMax) + " joint practices";
+    if (static_cast<int>(b.joint.size()) >= R.jointPartnersMax) return w.L.team(partner).name + " already have their joint practices";
+    for (const auto& x : a.joint)
+        if (x.partner == partner) return "already booked with " + w.L.team(partner).name;
+    if (host && hosted(a) >= R.jointHostMax) return "you already host one";
+    if (!host && hosted(b) >= R.jointHostMax) return w.L.team(partner).name + " already host one";
+    if (tier_index(pair_tier(w, team, partner)) > tier_index(R.jointMaxTravelTier)) return w.L.team(partner).name + " is too far (beyond the " + R.jointMaxTravelTier + " travel tier)";
+    if (coach_relation(w, team, partner) == "hostile") return w.L.team(partner).name + "'s head coach won't work with yours";
+    // the first slot both camps have free
+    const int need = R.jointDaysPerPartner;
+    for (const auto& s : P(w).at("joint").at("slots")) {
+        std::vector<int> days;
+        for (const auto& d : s)
+            if (static_cast<int>(days.size()) < need) days.push_back(d.get<int>());
+        if (static_cast<int>(days.size()) < need || days.front() < R.campAcclimationDays) continue;
+        if (!slot_free(a, days) || !slot_free(b, days)) continue;
+        JointBooking x;
+        x.partner = partner;
+        x.host = host;
+        x.days = days;
+        a.joint.push_back(x);
+        x.partner = team;
+        x.host = !host;
+        b.joint.push_back(x);
+        w.log_tx(team, "joint_practice", "", std::string(host ? "hosts " : "visits ") + w.L.team(partner).name + " for " + std::to_string(need) + " days of joint practice (camp days " + std::to_string(days.front() + 1) + "-" + std::to_string(days.back() + 1) + ")");
+        return "";
+    }
+    return "no free dates left in both camps";
+}
+
+void joint_practices_book(World& w)
+{
+    const Json& J = P(w).at("joint");
+    for (auto& [id, tf] : w.teams) { tf.joint.clear(); tf.jointScouted.clear(); }
+    // teams ask in a seeded order; every team (the user's when delegated) books by the head coach's rules
+    std::vector<std::string> order;
+    for (const auto& t : w.L.teams) order.push_back(t.id);
+    Rng ro = w.rng("joint-order");
+    for (std::size_t i = order.size(); i > 1; --i) std::swap(order[i - 1], order[static_cast<std::size_t>(ro.range(0, static_cast<int>(i) - 1))]);
+    for (const auto& team : order) {
+        TeamFile& tf = w.teams.at(team);
+        if (!tf.jointDelegated) continue;
+        Rng r = w.rng("joint-book/" + team);
+        const double gp = rating(w, staff_of(w, team, "Head coach"), "game_preparation");
+        double want = J.at("want")[0].get<double>() + J.at("want")[1].get<double>() * gp / 20.0;
+        int wanted = r.chance(std::clamp(want, 0.0, 1.0)) ? (r.chance(J.value("second", 0.35)) ? 2 : 1) : 0;
+        wanted = std::min(wanted, w.rules.practice.jointPartnersMax);
+        if (static_cast<int>(tf.joint.size()) >= wanted) continue;
+        // candidates: within the tier, not the week-1 opponent, liked coaches and non-rivals first
+        const Game* g1 = game_of(w, team, 1);
+        std::vector<std::pair<double, std::string>> cands;
+        for (const auto& o : w.L.teams) {
+            if (o.id == team || (g1 && (g1->home == o.id || g1->away == o.id))) continue;
+            if (tier_index(pair_tier(w, team, o.id)) > tier_index(w.rules.practice.jointMaxTravelTier)) continue;
+            const std::string rel = coach_relation(w, team, o.id);
+            if (rel == "hostile") continue;
+            double score = r.unit() + (rel == "liked" ? 0.5 : 0.0) - (w.L.same_division(team, o.id) ? 0.3 : 0.0);
+            cands.push_back({-score, o.id});
+        }
+        std::sort(cands.begin(), cands.end());
+        for (const auto& [s, other] : cands) {
+            if (static_cast<int>(tf.joint.size()) >= wanted) break;
+            // they accept: room, the coaches' relationship, rivals less often
+            double acc = J.value("accept", 0.75) + (coach_relation(w, team, other) == "liked" ? J.value("liked", 0.15) : 0.0) - (w.L.same_division(team, other) ? J.value("rival", 0.25) : 0.0);
+            const Game* og1 = game_of(w, other, 1);
+            if (og1 && (og1->home == team || og1->away == team)) continue;
+            if (!r.chance(std::clamp(acc, 0.0, 1.0))) continue;
+            // the asker hosts when it can, else it visits
+            const bool host = hosted(tf) < w.rules.practice.jointHostMax;
+            if (!book_joint_practice(w, team, other, host).empty() && host) book_joint_practice(w, team, other, false);
+        }
+    }
+}
+
+namespace {
+
+// #28: a camp week's practice grades (the truth) and the reader's report on them.
+void camp_week_reports(World& w, const std::string& team)
+{
+    std::vector<Player*> people = w.on_team(team, Status::Roster);
+    for (Player* p : w.on_team(team, Status::PracticeSquad)) people.push_back(p);
+    for (Player* p : people) {
+        PlayerFile& f = w.file(p->id);
+        const double g = f.exposureThisWeek > 0 ? weekly_grade(w, team, *p, f.exposureThisWeek >= 1 ? 1 : 0, f.exposureThisWeek < 1 ? 1 : 0) : -1;
+        f.lastGrade = g < 0 ? -1 : std::round(g * 10) / 10.0;
+    }
+    reports_week(w, team, 0, "camp");
+}
+
+} // namespace
 
 void practice_daily(World& w)
 {
     const int camp = w.year.day_of("camp"), cut = w.year.day_of("cutdown");
     if (w.today < camp || w.today >= cut) return;
     const int d = w.today - camp;
+    // #19: each joint pair's day (scuffles, scouting) is settled once, by the host, before the sessions
+    for (const auto& t : w.L.teams)
+        for (auto& b : w.teams.at(t.id).joint)
+            if (b.host && std::find(b.days.begin(), b.days.end(), d) != b.days.end()) joint_day_outcome(w, t.id, b, d);
     for (const auto& t : w.L.teams) {
         TeamFile& tf = w.teams.at(t.id);
         const Json& C = P(w).at("camp");
@@ -756,6 +990,27 @@ void practice_daily(World& w)
         const int campMax = std::min(w.rules.practice.campPaddedPerDay, w.rules.practice.fullPadsPerDay);
         for (auto& b : day.blocks)
             if (b.level == "full_pads" && ++padded > campMax) b.level = "shells";
+        // #19: a joint day: the padded block becomes the joint session (block 1 when the day had none); a brawl
+        // ends the day there; the visitor travels on the first day
+        if (JointBooking* jb = booking_on(tf, d)) {
+            int at = -1;
+            for (int b = 0; b < 2 && at < 0; ++b)
+                if (day.blocks[static_cast<std::size_t>(b)].level == "full_pads") at = b;
+            if (at < 0) at = 0;
+            day.blocks[static_cast<std::size_t>(at)] = {"full_pads", "joint", "normal"};
+            for (int b = 0; b < 2; ++b)
+                if (b != at && day.blocks[static_cast<std::size_t>(b)].level == "full_pads") day.blocks[static_cast<std::size_t>(b)].level = "shells";
+            if (std::find(jb->brawlDays.begin(), jb->brawlDays.end(), d) != jb->brawlDays.end())
+                for (int b = at + 1; b < 3; ++b) day.blocks[static_cast<std::size_t>(b)] = {"off", "", "normal"};
+            if (!jb->host && d == jb->days.front()) {
+                const Json& T = H(w).at("travel");
+                const double load = T.at("tierLoad").value(pair_tier(w, t.id, jb->partner), 0.0);
+                for (Player* p : w.on_team(t.id, Status::Roster)) {
+                    PlayerFile& f = w.file(p->id);
+                    f.fatigue = std::min(1.0, f.fatigue + load * (1.2 - 0.4 * hidden(w, *p, "adaptability") / 99.0));
+                }
+            }
+        }
         TeamCtx c = team_ctx(w, t.id, plan.repPlan);
         Rng r = w.rng("camp/" + t.id);
         WeekCtx wk;
@@ -781,6 +1036,8 @@ void practice_daily(World& w)
         log.rested += wk.rested;
         log.extraDays += wk.extraDays;
         log.extraStayed += wk.extraStayed;
+        // #28: each camp week's read (grades, notes, bands)
+        if (d % 7 == 6) camp_week_reports(w, t.id);
     }
 }
 
@@ -821,6 +1078,8 @@ void training_camp_end(World& w)
 {
     // camp ran day by day (practice_daily); the summary closes here
     for (const auto& t : w.L.teams) {
+        camp_week_reports(w, t.id);                 // #28: the last camp days
+        evaluations_for_team(w, t.id, "camp");     // #28: the end-of-camp evaluation
         TeamFile& tf = w.teams.at(t.id);
         if (tf.practiceLog.empty() || tf.practiceLog.front().week != 0) continue;
         PracticeWeekLog& log = tf.practiceLog.front();
@@ -847,6 +1106,7 @@ void rust_after_game(World& w, const std::string& team, const std::map<std::stri
         PlayerFile& f = w.file(p->id);
         auto it = snapShares.find(p->id);
         const double share = it == snapShares.end() ? 0.0 : it->second;
+        f.lastGameShare = share; // #28 exposure
         if (share > 0) {
             f.rust = std::max(0.0, f.rust - Ru.value("gameClear", 0.7) * share);
             f.fatigue = std::min(1.0, f.fatigue + FA.value("gameLoad", 0.3) * share * FA.at("groupLoad").value(p->group, 1.0));
@@ -1122,13 +1382,38 @@ Json practice_season_summary(const World& w)
         }
     }
     // injuries since this season's camp: practice and camp vs all
-    int practiceInj = 0, allInj = 0;
+    int practiceInj = 0, allInj = 0, knocks = 0, acl = 0, hamstring = 0, typed = 0, hurtCalls = 0, aggravated = 0;
+    std::map<std::string, int> tiers;
+    std::map<std::string, int> campInj; // team -> camp injuries (with vs without joint practices)
     const int camp = w.year.day_of("camp");
+    const int cut = w.year.day_of("cutdown");
     for (const auto& x : w.log) {
         if (x.day < camp) continue;
-        const bool prac = x.kind == "practice_injury" || x.kind == "camp_injury";
+        const bool prac = x.kind == "practice_injury" || x.kind == "camp_injury" || x.kind == "joint_injury";
         practiceInj += prac;
         allInj += prac || x.kind == "injury";
+        if (prac || x.kind == "injury") {
+            for (const char* t : {"Minor", "Moderate", "Serious", "Severe", "Major"})
+                if (x.detail.find(std::string("(") + t + ")") != std::string::npos) { tiers[t]++; ++typed; }
+            acl += x.detail.rfind("ACL tear", 0) == 0;
+            hamstring += x.detail.rfind("Hamstring strain", 0) == 0;
+            if (x.day < cut && (x.kind == "camp_injury" || x.kind == "joint_injury")) campInj[x.teamId]++;
+        }
+        knocks += x.kind.find("knock") != std::string::npos;
+        hurtCalls += x.kind == "hurt_sat" || x.kind == "hurt_played";
+        aggravated += x.kind == "injury_aggravated";
+    }
+    // joint practices this camp
+    int jointTeams = 0, scuffles = 0, brawls = 0;
+    double injWith = 0, injWithout = 0;
+    int nWith = 0, nWithout = 0;
+    for (const auto& t : w.L.teams) {
+        const TeamFile& tf = w.teams.at(t.id);
+        const int ci = campInj.count(t.id) ? campInj.at(t.id) : 0;
+        if (!tf.joint.empty()) { ++jointTeams; injWith += ci; ++nWith; }
+        else { injWithout += ci; ++nWithout; }
+        for (const auto& b : tf.joint)
+            if (b.host) { scuffles += b.scuffles; brawls += b.brawls; }
     }
     // peak wear of full-time starters (8+ games started) by group; extra work by personality
     std::map<std::string, std::pair<double, int>> wear;
@@ -1161,6 +1446,22 @@ Json practice_season_summary(const World& w)
     s["extraHighPct"] = extra[2] ? std::round(1000.0 * extra[3] / extra[2]) / 10.0 : 0.0;
     s["meanGrade"] = gradeN ? std::round(grade / gradeN * 10) / 10.0 : 0.0;
     s["peakWear"] = pw;
+    // #33: injuries by tier a team (game, practice, camp and joint; knocks cost no game), ACL tears a team,
+    // hamstrings' share, playing-hurt calls against a player's wish, aggravations
+    Json tj = Json::object();
+    for (const auto& [k, n] : tiers) tj[k] = std::round(n / teams * 100) / 100.0;
+    s["injuryTiers"] = tj;
+    s["injuriesPerTeam"] = std::round(allInj / teams * 10) / 10.0;
+    s["knocksPerTeam"] = std::round(knocks / teams * 10) / 10.0;
+    s["aclPerTeam"] = std::round(acl / teams * 100) / 100.0;
+    s["hamstringPct"] = typed ? std::round(1000.0 * hamstring / typed) / 10.0 : 0.0;
+    s["hurtCallsAgainstWish"] = hurtCalls;
+    s["aggravated"] = aggravated;
+    // #19 joint practices
+    s["joint"] = {{"teamsPct", std::round(1000.0 * jointTeams / teams) / 10.0}, {"scuffles", scuffles}, {"brawls", brawls},
+                  {"campInjWith", nWith ? std::round(injWith / nWith * 100) / 100.0 : 0.0}, {"campInjWithout", nWithout ? std::round(injWithout / nWithout * 100) / 100.0 : 0.0}};
+    // #28 practice reports
+    s["reports"] = reports_season_summary(w);
     return s;
 }
 

@@ -860,6 +860,10 @@ Every rule the sim must read (design Topic 1 #20). This league uses **Classic pr
 | practice.fieldMinutesPerDay | 180 | 180 |
 | practice.fullPadsPerDay | 1 | 1 |
 | practice.fullPadsPerWeek | 1 | 1 |
+| practice.jointDaysPerPartner | 2 | 2 |
+| practice.jointHostMax | 1 | 1 |
+| practice.jointMaxTravelTier | "national" | "national" |
+| practice.jointPartnersMax | 2 | 2 |
 | practice.offseasonProgramWeeks | 9 | 9 |
 | practice.seasonFullPads | 14 | 14 |
 | practice.voluntaryContact | false | false |
@@ -942,7 +946,6 @@ Every rule the sim must read (design Topic 1 #20). This league uses **Classic pr
 | scoringDetail.defensiveFoulOnSuccessfulTry | "kickoff" | "kickoff" |
 | scoringDetail.safetyOnTryPoints | 1 | 1 |
 | scoringDetail.skipTryWhenItCannotChangeResult | true | true |
-| sliders.developmentRandomness | 1.0 | 1.0 |
 | sliders.fatigue | true | true |
 | sliders.fatigueRate | 1.0 | 1.0 |
 | sliders.injuries | true | true |

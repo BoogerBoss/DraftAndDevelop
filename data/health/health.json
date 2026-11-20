@@ -2,23 +2,105 @@
   // Health (Topic 4 D, P3, P5; MG26). Injuries stay a placeholder generator until the 11v11 sim supplies
   // contact events (sim-integration-notes 3.4); everything else is the management layer's own.
   //
-  // An injury: a body part (weight), and games out drawn from the roster policy's placeholder distribution,
-  // x (1 + proneness x (injury_proneness - 50) / 50) x (1 + wear x wearFactor). Severity 1-99 grows with the
-  // games out; at `permanentFrom`+ the injury permanently costs that body part's ratings (development
-  // apply_injury). The team sees a recovery RANGE, not the truth: true games +/- width, width = maxWidth x
-  // (1 - the team doctor's diagnosis / 20) + 1, never below 0; it narrows each week (the doctor narrows it
-  // faster). After return the same body part re-injures at x reinjuryMult for reinjuryWeeks weeks.
-  // Treatment: each week the head athletic trainer's treatment and the player's healing can take an extra
-  // game off: chance = treatBase + treatPerPoint x (treatment - 10) + healingPerPoint x (healing - 50).
-  "bodyParts": { "knee": 0.18, "ankle": 0.2, "hamstring": 0.2, "shoulder": 0.15, "back": 0.1, "concussion": 0.17 },
-  "proneness": 0.6, "wearFactor": 0.8, "severityPerGame": 9, "permanentFrom": 60,
+  // An injury (#33): a type drawn by its `share` x his position's leaning (`leanings`) x a re-injury
+  // multiplier (the same type inside its window: the type's `reinjury`, x `reinjury.rushed` if he played
+  // through it; the same body part: `reinjury.samePart`). Which player is hurt: the injury weight (#32) x his
+  // group's `positionRates` (injuries per 100 games, as draw multipliers). Games out: one of the type's
+  // outcomes [games, weight]; non-season-ending outcomes x (1 + proneness x (injury_proneness - 50) / 50) x
+  // (1 + wear x wearFactor); 18 = season-ending (it clears at the new league year). 0 games = a knock: logged,
+  // no time lost. Tiers by true games out: Minor 0-1, Moderate 2-3, Serious 4-8, Severe 9-16, Major 17+.
+  // Severity 1-99 = games x severityPerGame (display). The team sees a recovery RANGE: true games +/- width,
+  // width = maxWidth x (1 - the team doctor's diagnosis / 20) + 1; it narrows each week (faster with a good
+  // doctor). Treatment each week can take a game off: treatBase + treatPerPoint x (treatment - 10) +
+  // healingPerPoint x (healing - 50). Rating loss: until the progression rebuild (owed losses, potential
+  // rolls), today's permanent loss applies from `ratingLossFromTier` on the type's primary ratings (full) and
+  // secondary (half); ratings his role doesn't use x roleUnused. Primary / secondary use rating ids; "potential"
+  // is the potential-loss factor for the rebuild (stored now, unused). Concussions count in a 3-season window.
+  "injuryTypes": {
+    "concussion": {"label": "Concussion", "part": "head", "share": 7, "games": [[0, 0.3], [1, 0.45], [2, 0.15], [3, 0.1]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.5},
+    "neck_strain": {"label": "Neck strain / stinger", "part": "neck", "share": 2, "games": [[0, 0.6], [1, 0.35], [6, 0.05]], "primary": ["strength", "toughness"], "secondary": ["tackling", "hit_power"], "potential": 0.8, "reinjury": 1.2},
+    "herniated_disc": {"label": "Herniated disc", "part": "spine", "share": 0.3, "games": [[2, 0.2], [4, 0.4], [6, 0.25], [18, 0.15]], "primary": ["strength", "balance"], "secondary": ["anchor", "run_block_power", "trucking"], "potential": 1.5, "reinjury": 1.5},
+    "knee_bruise": {"label": "Knee bruise", "part": "knee", "share": 5, "games": [[0, 0.6], [1, 0.3], [2, 0.1]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.0},
+    "mcl_sprain": {"label": "MCL sprain", "part": "knee", "share": 4, "games": [[0, 0.1], [1, 0.35], [3, 0.35], [5, 0.15], [8, 0.05]], "primary": ["agility", "change_of_direction", "balance"], "secondary": ["pass_block_footwork", "run_block_footwork"], "potential": 0.5, "reinjury": 1.3},
+    "acl_tear": {"label": "ACL tear", "part": "knee", "share": 1.8, "games": [[18, 1]], "primary": ["speed", "acceleration", "agility", "change_of_direction", "balance", "jumping_reach"], "secondary": ["short_routes", "medium_routes", "deep_routes", "coverage_footwork", "flip_hips", "pass_block_footwork", "run_block_footwork", "spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go", "get_off"], "potential": 1.5, "reinjury": 1.5},
+    "pcl_lcl_sprain": {"label": "PCL / LCL sprain", "part": "knee", "share": 0.4, "games": [[2, 0.35], [3, 0.35], [4, 0.2], [18, 0.1]], "primary": ["agility", "change_of_direction"], "secondary": ["balance", "pass_block_footwork", "run_block_footwork"], "potential": 0.8, "reinjury": 1.2},
+    "meniscus": {"label": "Meniscus tear", "part": "knee", "share": 1.5, "games": [[2, 0.3], [3, 0.3], [6, 0.25], [18, 0.15]], "primary": ["agility", "change_of_direction"], "secondary": ["acceleration", "jumping_reach"], "potential": 0.8, "reinjury": 1.3},
+    "patellar_tendon": {"label": "Patellar / quad tendon rupture", "part": "knee", "share": 0.2, "games": [[18, 1]], "primary": ["speed", "acceleration", "jumping_reach", "strength"], "secondary": ["trucking", "get_off"], "potential": 2.0, "reinjury": 1.2},
+    "multi_ligament_knee": {"label": "Multi-ligament knee", "part": "knee", "share": 0.1, "games": [[18, 1]], "primary": ["speed", "acceleration", "agility", "change_of_direction", "balance", "jumping_reach", "strength"], "secondary": ["short_routes", "medium_routes", "deep_routes", "coverage_footwork", "flip_hips", "pass_block_footwork", "run_block_footwork", "spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go", "get_off"], "potential": 2.2, "reinjury": 1.2},
+    "low_ankle_sprain": {"label": "Low ankle sprain", "part": "ankle", "share": 8, "games": [[0, 0.55], [1, 0.3], [2, 0.1], [3, 0.05]], "primary": [], "secondary": [], "potential": 0.2, "reinjury": 1.5},
+    "high_ankle_sprain": {"label": "High ankle sprain", "part": "ankle", "share": 5, "games": [[2, 0.25], [3, 0.35], [4, 0.2], [6, 0.2]], "primary": ["acceleration", "agility", "change_of_direction"], "secondary": ["balance", "short_routes", "medium_routes", "deep_routes", "coverage_footwork", "pass_block_footwork", "run_block_footwork"], "potential": 0.6, "reinjury": 1.3},
+    "ankle_fracture": {"label": "Ankle fracture", "part": "ankle", "share": 0.5, "games": [[8, 0.3], [11, 0.4], [14, 0.2], [17, 0.1]], "primary": ["acceleration", "agility", "change_of_direction"], "secondary": ["balance", "jumping_reach"], "potential": 0.8, "reinjury": 1.0},
+    "lisfranc": {"label": "Lisfranc (midfoot)", "part": "foot", "share": 0.3, "games": [[6, 0.3], [8, 0.4], [13, 0.3]], "primary": ["acceleration", "change_of_direction", "balance"], "secondary": ["get_off", "release", "pass_block_footwork", "run_block_footwork"], "potential": 1.0, "reinjury": 1.2},
+    "turf_toe": {"label": "Turf toe", "part": "toe", "share": 0.8, "games": [[0, 0.25], [2, 0.3], [3, 0.2], [6, 0.15], [18, 0.1]], "primary": ["acceleration", "agility"], "secondary": ["change_of_direction", "get_off", "release"], "potential": 1.2, "reinjury": 1.5},
+    "jones_fracture": {"label": "Jones fracture", "part": "foot", "share": 0.2, "games": [[6, 0.3], [8, 0.4], [12, 0.3]], "primary": ["acceleration", "change_of_direction"], "secondary": ["speed", "short_routes", "medium_routes", "deep_routes"], "potential": 0.6, "reinjury": 2.5},
+    "plantar_fascia": {"label": "Plantar fascia", "part": "foot", "share": 0.4, "games": [[0, 0.4], [1, 0.3], [2, 0.15], [4, 0.15]], "primary": ["acceleration", "speed"], "secondary": ["get_off"], "potential": 0.4, "reinjury": 1.5},
+    "achilles_rupture": {"label": "Achilles rupture", "part": "lower leg", "share": 0.6, "games": [[18, 1]], "primary": ["speed", "acceleration", "jumping_reach", "change_of_direction"], "secondary": ["get_off", "short_routes", "medium_routes", "deep_routes", "coverage_footwork"], "potential": 2.0, "reinjury": 1.3},
+    "hamstring_strain": {"label": "Hamstring strain", "part": "thigh", "share": 13, "games": [[0, 0.2], [1, 0.25], [2, 0.25], [3, 0.15], [4, 0.1], [6, 0.05]], "primary": ["speed", "acceleration"], "secondary": ["deep_routes", "kick_power", "get_off"], "potential": 0.3, "reinjury": 3.0},
+    "quad_strain": {"label": "Quad strain", "part": "thigh", "share": 2, "games": [[0, 0.3], [1, 0.35], [2, 0.2], [4, 0.15]], "primary": ["kick_power", "punt_power", "acceleration"], "secondary": ["speed"], "potential": 0.2, "reinjury": 2.0},
+    "groin_strain": {"label": "Groin / adductor strain", "part": "hip", "share": 5.5, "games": [[0, 0.3], [1, 0.35], [2, 0.2], [3, 0.15]], "primary": ["agility", "change_of_direction"], "secondary": ["kick_power", "kick_accuracy"], "potential": 0.2, "reinjury": 2.0},
+    "hip_pointer": {"label": "Hip flexor / hip pointer", "part": "hip", "share": 3, "games": [[0, 0.6], [1, 0.3], [2, 0.1]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.5},
+    "core_muscle": {"label": "Sports hernia / core", "part": "abdomen", "share": 1, "games": [[4, 0.4], [5, 0.35], [6, 0.25]], "primary": ["agility", "change_of_direction", "strength"], "secondary": [], "potential": 0.4, "reinjury": 1.2},
+    "calf_strain": {"label": "Calf strain", "part": "lower leg", "share": 3, "games": [[0, 0.25], [1, 0.3], [2, 0.25], [4, 0.2]], "primary": ["speed", "acceleration"], "secondary": ["jumping_reach"], "potential": 0.2, "reinjury": 2.0},
+    "ac_joint_sprain": {"label": "AC joint sprain", "part": "shoulder", "share": 2.3, "games": [[1, 0.5], [2, 0.25], [3, 0.15], [6, 0.1]], "primary": ["strength", "arm_strength"], "secondary": ["tackling", "pass_block_power", "run_block_power", "hit_power"], "potential": 0.3, "reinjury": 1.3},
+    "shoulder_dislocation": {"label": "Shoulder dislocation / labrum", "part": "shoulder", "share": 2, "games": [[1, 0.35], [2, 0.25], [6, 0.25], [18, 0.15]], "primary": ["strength", "hit_power", "arm_strength"], "secondary": ["tackling", "anchor", "pass_block_power", "run_block_power", "press", "power_rush"], "potential": 1.0, "reinjury": 2.0},
+    "rotator_cuff": {"label": "Rotator cuff tear", "part": "shoulder", "share": 0.2, "games": [[18, 1]], "primary": ["arm_strength", "strength"], "secondary": ["release_speed", "deep_accuracy", "pass_block_power", "run_block_power"], "potential": 1.5, "reinjury": 1.2},
+    "pectoral_tear": {"label": "Pectoral tear", "part": "chest", "share": 0.4, "games": [[2, 0.3], [3, 0.3], [4, 0.1], [18, 0.3]], "primary": ["strength"], "secondary": ["pass_block_power", "run_block_power", "anchor", "power_rush", "hit_power", "press"], "potential": 1.2, "reinjury": 1.2},
+    "biceps_triceps_rupture": {"label": "Biceps / triceps rupture", "part": "arm", "share": 0.2, "games": [[18, 1]], "primary": ["strength"], "secondary": ["pass_block_power", "run_block_power", "anchor", "hit_power", "tackling"], "potential": 1.8, "reinjury": 1.2},
+    "elbow": {"label": "Elbow (UCL, hyperextension)", "part": "elbow", "share": 1, "games": [[1, 0.35], [2, 0.35], [3, 0.15], [4, 0.15]], "primary": ["arm_strength"], "secondary": ["release_speed", "deep_accuracy"], "potential": 0.5, "reinjury": 1.3},
+    "hand_wrist": {"label": "Hand, finger, wrist, thumb", "part": "hand", "share": 4.5, "games": [[0, 0.45], [1, 0.3], [2, 0.15], [3, 0.1]], "primary": ["catching", "ball_security", "hand_fighting"], "secondary": ["press", "pass_block_technique", "run_block_technique", "short_accuracy"], "potential": 0.1, "reinjury": 1.2},
+    "ribs": {"label": "Ribs / rib cartilage", "part": "torso", "share": 1.5, "games": [[0, 0.45], [1, 0.3], [2, 0.15], [4, 0.1]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.2},
+    "back_strain": {"label": "Back strain", "part": "back", "share": 3, "games": [[0, 0.55], [1, 0.3], [2, 0.1], [3, 0.05]], "primary": [], "secondary": ["strength", "balance"], "potential": 0.1, "reinjury": 1.5},
+    "illness": {"label": "Illness", "part": "illness", "share": 3, "games": [[0, 0.75], [1, 0.25]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.0},
+    "contusion": {"label": "Contusion / minor knock", "part": "any", "share": 16, "games": [[0, 0.85], [1, 0.15]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.0}
+  },
+  "positionRates": { "WR": 30, "TE": 27, "CB": 24, "S": 24, "RB": 22, "FB": 22, "LB": 21, "Edge": 18, "DL": 16, "OL": 13, "QB": 12, "ST": 5 },
+  "leanings": {
+    "OL": { "mcl_sprain": 1.8, "patellar_tendon": 1.5, "pectoral_tear": 1.5, "biceps_triceps_rupture": 1.5, "hand_wrist": 1.3 },
+    "DL": { "mcl_sprain": 1.3, "pectoral_tear": 1.5, "biceps_triceps_rupture": 1.5, "hand_wrist": 1.3 },
+    "Edge": { "pectoral_tear": 1.3, "shoulder_dislocation": 1.3, "neck_strain": 1.2 },
+    "LB": { "shoulder_dislocation": 1.3, "neck_strain": 1.3, "concussion": 1.2 },
+    "QB": { "ac_joint_sprain": 2.0, "hand_wrist": 1.8, "rotator_cuff": 2.0, "elbow": 2.0, "high_ankle_sprain": 1.2, "hamstring_strain": 0.6 },
+    "RB": { "high_ankle_sprain": 1.3, "acl_tear": 1.3, "ac_joint_sprain": 1.2 },
+    "FB": { "neck_strain": 1.3, "concussion": 1.2 },
+    "WR": { "hamstring_strain": 1.5, "hand_wrist": 1.2, "acl_tear": 1.2 },
+    "TE": { "hamstring_strain": 1.2, "concussion": 1.2, "high_ankle_sprain": 1.2 },
+    "CB": { "hamstring_strain": 1.5, "groin_strain": 1.3, "acl_tear": 1.2 },
+    "S": { "hamstring_strain": 1.4, "concussion": 1.3 },
+    "ST": { "quad_strain": 3.0, "groin_strain": 2.0, "hamstring_strain": 1.2, "concussion": 0.3, "acl_tear": 0.5 }
+  },
+  "tiers": [ { "tier": "Minor", "upTo": 1 }, { "tier": "Moderate", "upTo": 3 }, { "tier": "Serious", "upTo": 8 },
+             { "tier": "Severe", "upTo": 16 }, { "tier": "Major", "upTo": 999 } ],
+  // Injury rust (#33 section 1): added at the injury, on top of #32's weekly build while out.
+  "injuryRust": { "Moderate": 0.1, "Serious": 0.2, "Severe": 0.3, "Major": 0.3 },
+  "ratingLossFromTier": "Severe", "roleUnused": 0.3,
+  // Cliff age forward a year (#33 section 7): Severe / Major only, a chance x (1.5 - healing / 99), at most
+  // `max` times a career.
+  "cliffForward": { "Severe": 0.2, "Major": 0.4, "max": 2 },
+  // Proneness and healing over a career (#33 7b; 1-99 code scale, 5 = one step on the 1-20 scale): proneness
+  // +perSevere after each Severe or Major injury (at most severeMax from injuries), +ageStep at pronenessFromAge
+  // and every pronenessEvery years after; healing -ageStep every healingEvery years past healingFromAge.
+  "career": { "perSevere": 5, "severeMax": 15, "pronenessFromAge": 28, "pronenessEvery": 3, "healingFromAge": 30, "healingEvery": 3, "ageStep": 5 },
+  // Prospects with injuries (#33 section 9), rolled when a class is generated: a current injury (a Severe or
+  // Major type; he joins with its games out at camp), a history (proneness +historyProneness), concussion
+  // history (one in his window). They get the lowest certainty: % scouted x `certainty`.
+  "prospects": { "current": 0.02, "history": 0.06, "concussion": 0.01, "historyProneness": [5, 15], "certainty": 0.7 },
+  "proneness": 0.6, "wearFactor": 0.8, "severityPerGame": 9,
   "range": { "maxWidth": 4, "narrowPerWeek": 0.5 },
-  "reinjury": { "weeks": 4, "mult": 3.0 },
+  "reinjury": { "weeks": 4, "majorWeeks": 8, "samePart": 1.2, "rushed": 1.5 },
   "treatment": { "treatBase": 0.12, "treatPerPoint": 0.015, "healingPerPoint": 0.003 },
-  // Playing through injury (#19): a starter with gamesOut <= maxGames may play if his willingness
-  // (resilience and competitiveness, 1-20, averaged) >= minWill and the team needs him (a starter); the
-  // medical staff always recommend rest. Each game played hurt aggravates it with `aggravate` chance (+ games).
-  "playingHurt": { "maxGames": 1, "minWill": 12, "aggravate": 0.2, "aggravateGames": [1, 3] },
+  // Playing through an injury (#33 7c): Minor freely; Moderate only once the doctor clears him (games left <=
+  // moderateClearedAt); Serious and worse never. His wish: willingness = (toughness on 1-20 + resilience +
+  // competitiveness) / 3 + mood (score / 30 x moodNudge, capped) >= wantWill. The call is the team's (the
+  // user's Friday call, else the head coach under the policy: "default" plays a willing starter, limited
+  // snaps with a Moderate injury; "never_moderate"; "must_win" only from mustWinWeek with a winning record;
+  // "always_sit"); AI teams use default, and a contender from mustWinWeek lowers the bar by lateBoost. A call
+  // against his wish is a mood reason. The dip while hurt: the type's primary ratings -dip (Minor 4,
+  // Moderate 8), secondary x secondaryShare, x (1.25 - 0.75 x toughness / 99). Limited snaps: limitedShare
+  // of his share. Aggravation per game played hurt: aggravate by tier (x limitedAggravate when limited),
+  // +aggravateGames; it can push the injury up a tier (that tier's rust, and the loss from Severe).
+  "playingHurt": { "moderateClearedAt": 1, "wantWill": 12, "moodNudge": 2, "mustWinWeek": 12, "lateBoost": 2,
+                   "dip": { "Minor": 4, "Moderate": 8 }, "secondaryShare": 0.5, "limitedShare": 0.5,
+                   "aggravate": { "Minor": 0.2, "Moderate": 0.35 }, "limitedAggravate": 0.7, "aggravateGames": [1, 3] },
   // The Wednesday injury report (P3): one a week per team. True outlook: Out (2+ games or not playing
   // through), Doubtful (1 game), Questionable (playing through). AI teams bend it with chance bendBase +
   // bendPerAggressive x (aggressive - 10) (list an Out player as Questionable, or leave a knock off); the
@@ -69,9 +151,10 @@
   "outOfShape": { "base": 0.004, "span": 0.15, "power": 3, "egoAfterContract": 0.02, "bigContract": 10000000, "skippedBelow": 0.5,
                   "nudges": { "skipped": 0.03, "contract": 0.015, "age30": 0.01, "holdout": 0.03 }, "severe": 0.3,
                   "levels": { "little": { "fatigue": 0.25, "wear": 0.15 }, "out": { "fatigue": 0.45, "wear": 0.30 } } },
-  // Seasonal fog bands (#11, P6): what a team sees of its own players' overall. Opening width by years in
-  // the league (rookie / 2-4 / 5+), narrower by `teamYear` per season on the team, shrinking per week watched
-  // (x the staff's evaluating: Evaluator coaches, film facilities); exact at 5+ years once `exactWeeks` have
-  // been watched. Until it narrows, the centre leans toward LAST year's overall, so regression is hidden.
-  "seasonBands": { "open": [10, 6, 4], "teamYear": 0.5, "shrinkPerWeek": 0.07, "exactWeeks": 9, "lastYearLean": 1.0 }
+  // Seasonal fog bands (#11, P6; #28): what a team sees of its own players' overall. Opening half-width by
+  // years in the league (rookie / 2-4 / 5+), narrower by `teamYear` per season on the team, wider by
+  // `newTeam` when he has just joined; narrowed each week by the practice-reports reader (practice.json
+  // reports: one formula); exact at 0. Until it narrows, the centre leans toward LAST year's overall (by the
+  // share still open), so regression is hidden, plus the reader's centre error.
+  "seasonBands": { "open": [10, 6, 4], "teamYear": 0.5, "newTeam": 2, "lastYearLean": 1.0 }
 }

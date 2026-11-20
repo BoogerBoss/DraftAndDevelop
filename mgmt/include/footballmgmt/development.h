@@ -20,13 +20,11 @@ struct DevSettings {
     double softLimit = 3, softRate = 0.35, softCostExponent = 2.0, softFocusWeight = 1.0; // soft ceiling (MG18D)
     std::array<double, 3> cliffExtra{4.5, 2.2, 1.2}; // MG22A
     double cliffGrowth = 0.15;
-    int cliffInjurySeverity = 7;
     double postEndExponent = 1.25, practiceSlowsDecline = 0.35, outOfLeagueMultiplier = 2.5, missedSeasonMultiplier = 2.0;
     double workEthicWeight = 0.45, professionalismWeight = 0.25, coachabilityWeight = 0.5, coachingEffect = 0.35;
     double growthNoise = 0.35, declineNoise = 0.15;
     double proficiencyGainPerSeason = 8, proficiencyUnusedDecay = 2;
     double injuryLossPerSeverity = 1.2, injuryHealingProtection = 140, injuryPotentialShare = 0.5;
-    std::map<std::string, std::vector<int>> injuryBodyParts; // body part -> rating indexes
     std::vector<std::pair<int, double>> retirementByYears;   // years past regression -> chance
     double retireLowOverall = 58, retireLowMult = 2.2, retireHighOverall = 80, retireHighMult = 0.5, retireUnsignedMult = 2.5;
     int retireMaxAge = 44;
@@ -50,7 +48,6 @@ struct DevInputs {
     std::vector<double> practiceEmphasis;
     double physicalGrowth = 1.0;  // #32: season wear's multiplier on physical growth
     bool missedSeason = false;   // lost the season to injury
-    double randomness = 1.0;     // the league's development randomness slider
 };
 
 struct DevYear {
@@ -63,9 +60,11 @@ struct DevYear {
 // One offseason of development (does not change age; the caller ages the player afterwards).
 DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, const DevInputs& in, Rng& rng);
 
-// Injury regression hook (design 2b): permanent loss on the ratings of a body part.
-// severity 1-99. Returns the total rating points lost.
-double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::string& bodyPart, int severity);
+// Injury regression hook (design 2b; #33 until the progression rebuild): permanent loss on an injury type's
+// primary ratings (full) and secondary (half); ratings his role doesn't use x roleUnused; the hidden potential
+// loses potentialShare of the per-rating loss. severity 1-99. Returns the total rating points lost. The cliff
+// rule lives in health (inflict_injury: Severe / Major, a chance).
+double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::vector<int>& primary, const std::vector<int>& secondary, int severity, double roleUnused = 0.3);
 // MG24T: a generated veteran's ratings already reflect his age. Lifts his ratings by the decline the
 // development model gives from `fromAge` to his age, then runs those years, so he keeps about the same
 // overall with an aged shape (physical down, technical / mental held). Returns the overall at fromAge.

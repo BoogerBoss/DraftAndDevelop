@@ -355,6 +355,10 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         pr.byeDaysOff = g.i("byeDaysOff", 0, 7);
         pr.voluntaryContact = g.b("voluntaryContact");
         pr.offseasonProgramWeeks = g.i("offseasonProgramWeeks", 0, 20);
+        pr.jointPartnersMax = g.i("jointPartnersMax", 0, 4);
+        pr.jointDaysPerPartner = g.i("jointDaysPerPartner", 1, 4);
+        pr.jointHostMax = g.i("jointHostMax", 0, 4);
+        pr.jointMaxTravelTier = g.s("jointMaxTravelTier", {"local", "regional", "national", "cross_country", "intercontinental"});
         if (pr.campPaddedPerDay > pr.fullPadsPerDay) p.add("practice.campPaddedPerDay is larger than fullPadsPerDay");
         if (pr.earlyWeeksFullPads > pr.seasonFullPads) p.add("practice.earlyWeeksFullPads is larger than seasonFullPads");
     }
@@ -422,7 +426,6 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         s.rustStrength = g.d("rustStrength", 0, 3);
         s.officialErrorRate = g.d("officialErrorRate", 0, 1); // X2: can only be lowered from realistic
         s.weather = g.b("weather");
-        s.developmentRandomness = g.d("developmentRandomness", 0, 5);
     }
     // groups only the sim reads: checked against the schema
     if (schema.is_object())

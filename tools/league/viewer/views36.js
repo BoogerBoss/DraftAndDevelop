@@ -479,6 +479,38 @@
       { label: "Grade", get: (w) => w.meanGrade, num: true },
       { label: "Fatigue %", get: (w) => Math.round(w.meanFatigue * 100), num: true }, { label: "Wear %", get: (w) => Math.round(w.meanWear * 100), num: true },
       { label: "Rust %", get: (w) => Math.round(w.meanRust * 100), num: true }], weeks)));
+    // #28 practice reports: who reads each side, the Friday notes, the latest full evaluations
+    if (T.reports) {
+      const D = T.reports.duty;
+      const dutyLine = (side) => {
+        const d = D[side];
+        if (!d) return "—";
+        const who = d.holders.length ? d.holders.map((x) => `${x.name} (${x.role}; load ${x.load} of ${x.capacity}, ${x.effectivenessPct} %)`).join(", ") : `uncovered — ${d.reader} covers at 75 %`;
+        return `${who} · reads like ${d.judging}${d.evaluator ? " · Evaluator" : ""}`;
+      };
+      view.append(card("Practice reports (who reads your players)", UI.kv([["Offence", dutyLine("offence")], ["Defence", dutyLine("defence")]])));
+      const notes = T.reports.notes.slice().sort((a, b) => (b.notable - a.notable) || (b.grade - a.grade));
+      const blocks = (n) => "■".repeat(n) + "□".repeat(4 - n);
+      view.append(wide(`Friday stop: ${T.reports.week === 0 ? "camp" : "week " + T.reports.week} notes (${notes.filter((n) => n.notable).length} notable of ${notes.length})`, UI.table([
+        { label: "", get: (n) => (n.notable ? "●" : "") },
+        { label: "Player", get: (n) => h("a", { href: "#player/" + n.player }, person(n.player).name) }, { label: "Pos", get: (n) => person(n.player).position },
+        { label: "Grade (shown)", get: (n) => n.grade, num: true }, { label: "Sure", get: (n) => blocks(n.meter) },
+        { label: "Practised", get: (n) => n.participation }, { label: "Note", get: (n) => n.note }, { label: "New", get: (n) => n.news.join("; ") }], notes)));
+      const ev = Object.entries(T.reports.evaluations);
+      if (ev.length) view.append(wide(`Full evaluations (latest: ${ev[0][1].kind.replace("_", " ")}, ${ev[0][1].date})`, UI.table([
+        { label: "Player", get: (e) => h("a", { href: "#player/" + e[0] }, person(e[0]).name) }, { label: "Pos", get: (e) => person(e[0]).position },
+        { label: "Verdict", get: (e) => e[1].verdict },
+        { label: "Ath / Tech / Mental / Pot", get: (e) => ["athleticism", "technique", "mental", "potential"].map((k) => e[1].letters[k]).join(" / ") },
+        { label: "Strengths", get: (e) => e[1].strengths.join(", ") }, { label: "Weaknesses", get: (e) => e[1].weaknesses.join(", ") },
+        { label: "Fit", get: (e) => e[1].roleFit }, { label: "Outlook", get: (e) => e[1].outlook }, { label: "Room", get: (e) => e[1].comparison }], ev)));
+    }
+    // #19 joint practices in camp
+    if (T.joint) view.append(card(`Joint practices this camp (${T.joint.length} of ${X.jointLimits.partnersMax}; host at most ${X.jointLimits.hostMax}; within the ${label(X.jointLimits.maxTravelTier)} tier)`,
+      T.joint.length ? UI.table([
+        { label: "Partner", get: (b) => teamName(b.partner) }, { label: "", get: (b) => (b.host ? "Host" : "Visit") },
+        { label: "Camp days", get: (b) => b.campDays.join(", ") }, { label: "Scuffles", get: (b) => b.scuffles, num: true }, { label: "Brawls", get: (b) => b.brawls, num: true },
+        { label: "Injuries", get: (b) => b.injuries, num: true }, { label: "Their players scouted better", get: (b) => b.scouted, num: true }], T.joint)
+        : h("div", {}, "None booked: the head coach didn't book a partner.")));
     const trained = T.players.filter((r) => r[ci("trainFocus")] || r[ci("retrainRole")]);
     view.append(card(`Individual training (${trained.length})`, UI.table([
       { label: "Player", get: (r) => h("a", { href: "#player/" + r[0] }, person(r[0]).name) }, { label: "Pos", get: (r) => person(r[0]).position },
@@ -488,7 +520,8 @@
     const rows = T.players.slice().sort((a, b) => (b[ci("grade")] ?? -1) - (a[ci("grade")] ?? -1));
     view.append(wide("Roster: state, practice group, grade and the offseason programme", UI.table([
       { label: "Player", get: (r) => person(r[0]).name }, { label: "Pos", get: (r) => person(r[0]).position },
-      { label: "Group", get: (r) => label(r[ci("group")]) }, { label: "Grade", get: (r) => r[ci("grade")] ?? "—", num: true },
+      { label: "Group", get: (r) => label(r[ci("group")]) }, { label: "Grade (true)", get: (r) => r[ci("grade")] ?? "—", num: true },
+      { label: "Shown", get: (r) => r[ci("shownGrade")] ?? "—", num: true },
       { label: "Fatigue", get: (r) => r[ci("fatigue")] }, { label: "Wear", get: (r) => r[ci("wear")] }, { label: "Rust", get: (r) => r[ci("rust")] },
       { label: "Days Full / Ltd / DNP", get: (r) => `${r[ci("daysFull")]} / ${r[ci("daysLimited")]} / ${r[ci("daysDnp")]}` },
       { label: "Practice quality %", get: (r) => r[ci("practiceQualityPct")], num: true },
@@ -508,7 +541,8 @@
     const r0 = reps[0];
     if (r0) view.append(card(`Latest Wednesday report (week ${r0.week})${r0.bent ? " — bent" : ""}${r0.fined ? ", fined" : ""}`, UI.table([
       { label: "Player", get: (l) => h("a", { href: "#player/" + l[0] }, person(l[0]).name) }, { label: "Pos", get: (l) => person(l[0]).position },
-      { label: "Injury", get: (l) => label(l[1]) }, { label: "Truth", get: (l) => l[2] },
+      { label: "Injury", get: (l) => (l[7] ? label(l[7]) : label(l[1])) }, { label: "Tier", get: (l) => l[8] || "" }, { label: "Truth", get: (l) => l[2] },
+      { label: "Call", get: (l) => (l[9] === "limited" ? "Play, limited snaps" : l[9] ? label(l[9]) : "") },
       { label: "Reported", get: (l) => h("span", { style: l[3] !== l[2] ? "color:var(--warn);font-weight:600" : "" }, l[3] || "(not listed)") },
       { label: "Wed", get: (l) => l[4] || "" }, { label: "Thu", get: (l) => l[5] || "" }, { label: "Fri", get: (l) => l[6] || "" }], r0.lines)));
     view.append(wide("Every report this season", UI.table([
@@ -518,9 +552,11 @@
     const c = X.playerColumns, ci = (k) => c.indexOf(k);
     const hurt = T.players.filter((p) => p[ci("gamesOut")] > 0);
     view.append(card(`Hurt now (${hurt.length}): the truth vs the range the team sees`, UI.table([
-      { label: "Player", get: (p) => person(p[0]).name }, { label: "Injury", get: (p) => label(p[ci("bodyPart")]) },
-      { label: "Severity", get: (p) => p[ci("severity")], num: true }, { label: "True games out", get: (p) => p[ci("gamesOut")], num: true },
-      { label: "Team sees", get: (p) => `${p[ci("rangeLo")]}–${p[ci("rangeHi")]}` }, { label: "Playing through", get: (p) => (p[ci("playingThrough")] ? "yes" : "") }], hurt)));
+      { label: "Player", get: (p) => person(p[0]).name }, { label: "Injury", get: (p) => p[ci("injuryType")] || label(p[ci("bodyPart")]) },
+      { label: "Tier", get: (p) => p[ci("tier")] || "" }, { label: "True games out", get: (p) => p[ci("gamesOut")], num: true },
+      { label: "Team sees", get: (p) => `${p[ci("rangeLo")]}–${p[ci("rangeHi")]}` },
+      { label: "Playing through", get: (p) => (p[ci("playingThrough")] ? (p[ci("hurtLimited")] ? "yes, limited snaps" : "yes") : "") },
+      { label: "His wish", get: (p) => (p[ci("hurtWish")] === "wants_to_play" ? "wants to play" : p[ci("hurtWish")] === "would_rather_sit" ? "would rather sit" : "") }], hurt)));
     const rows = T.players.slice().sort((a, b) => b[ci("bandHalfWidth")] - a[ci("bandHalfWidth")]);
     view.append(wide("Roster: wear and the seasonal band (what the team sees of its own player's overall)", UI.table([
       { label: "Player", get: (p) => person(p[0]).name }, { label: "Pos", get: (p) => person(p[0]).position },

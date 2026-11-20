@@ -116,7 +116,13 @@ Sorted by impact on play and the cost of changing them later. The full log has 1
 - **Cap-dump safety net:** a forced swap (#176) can move a player the partner didn't choose. It only fires
   when nothing else makes a team legal.
 - **Practice and health (#22, #32):** built on today's yearly development through `practice_growth()`;
-  not built yet: the in-game energy model (sim), joint practices, the short week, practice duty holders, the
+  not built yet: the in-game energy model (sim), the short week, the A4 duty holders for running practice, the
   UI levers (rep tags, group moves, saved presets), the offseason programme by phase, career load's effects.
   20 seasons: cap use 81.5 % in the last 5 (a late dip every run shows; watch). A test variant found one team
   $0.9M over the cap for 38 days (April-May 2040): a cap-compliance gap to fix.
+- **Practice reports, joint practices, injury types (#28, #19, #33 build-now parts, #31):** the duty layout
+  uses an implied load for A4's unbuilt duties (so coordinators are stretched and the AI moves reports to a
+  position coach); coach relationships, preseason games and travel cost are stand-ins or missing for joint
+  practices; owed injury losses, the recovery multiplier and potential loss wait for the progression rebuild
+  (today's permanent loss now starts at Severe, 9+ games). 10 seasons: 0 FAIL; mean overall trend -0.22 a
+  season (was -0.17; watch), RB wear 0.64 and WR 0.30 at the edges, revenue spread 1.29 (just under 1.3).

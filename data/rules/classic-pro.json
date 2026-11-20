@@ -364,6 +364,8 @@
   // at most 11 of them in weeks 1-11 (the rest after); one padded practice a week, two in one week once (in
   // weeks 1-11); never two padded practices on one day (season and camp); 3 hours of field time a day plus 30 minutes of extra work; one padded block a day in camp
   // after the acclimation days; no live contact in voluntary workouts; a bye gives 4+ days off in a row.
+  // Joint practices (#19): camp only, up to 2 partners for 2 days each, a team hosts at most one, partners
+  // within the national travel tier.
   "practice": {
     "seasonFullPads": 14,
     "earlyWeeks": 11,
@@ -377,7 +379,11 @@
     "campAcclimationDays": 5,
     "byeDaysOff": 4,
     "voluntaryContact": false,
-    "offseasonProgramWeeks": 9
+    "offseasonProgramWeeks": 9,
+    "jointPartnersMax": 2,
+    "jointDaysPerPartner": 2,
+    "jointHostMax": 1,
+    "jointMaxTravelTier": "national"
   },
 
   "waivers": {
@@ -429,7 +435,6 @@
     "fatigueRate": 1.0,
     "rustStrength": 1.0,
     "officialErrorRate": 1.0,
-    "weather": true,
-    "developmentRandomness": 1.0            // design #10: the development randomness slider
+    "weather": true                         // #31 consistency: no development luck setting (the slider is gone)
   }
 }

@@ -31,7 +31,7 @@
   // The cliff (MG22A, position-aging.md 1b): from a player's cliff age decline steepens by these rating
   // points a year per area (physical hit hardest), growing by `growth` each further year. Targets:
   // about -2 to -3 overall a year between peak end and the cliff, -5 to -7 a year from it.
-  "cliff": { "extra": { "physical": 3.2, "technical": 2.8, "mental": 2.2 }, "growth": 0.15, "injurySeverityForward": 7 },
+  "cliff": { "extra": { "physical": 3.2, "technical": 2.8, "mental": 2.2 }, "growth": 0.15 },
   "practiceSlowsDecline": 0.35,   // share of post-end decline good practice + playing time can hold off
   "outOfLeagueMultiplier": 2.5,   // unsigned all season
   "missedSeasonMultiplier": 2.0,  // a whole season lost to injury
@@ -40,7 +40,7 @@
   "professionalismWeight": 0.25,
   "coachabilityWeight": 0.5,      // how much of the coaching effect sticks
   "coachingEffect": 0.35,         // growth x (1 - e/2 + e x coaching quality)
-  "growthNoise": 0.35,            // growth x (1 + N(0, noise x randomness slider))
+  "growthNoise": 0.35,            // growth x (1 + N(0, noise)); #31: goes with the weekly rewrite (no luck slider)
   "declineNoise": 0.15,
   // Position proficiency (design: practice reps, game snaps and learning raise it; unused roles fall
   // to their floor).
@@ -51,15 +51,7 @@
   "injury": {
     "lossPerSeverity": 1.2,
     "healingProtection": 140,
-    "potentialShare": 0.5,
-    "bodyParts": {
-      "knee":      ["speed", "acceleration", "change_of_direction", "agility"],
-      "ankle":     ["acceleration", "agility", "change_of_direction"],
-      "hamstring": ["speed", "acceleration"],
-      "shoulder":  ["strength", "arm_strength", "tackling"],
-      "back":      ["strength", "balance", "stamina"],
-      "concussion": ["anticipation", "play_recognition"]
-    }
+    "potentialShare": 0.5
   },
   // Retirement (design #13, D5): chance per offseason by age (relative to the group's default
   // regression age), raised for low overalls and for players nobody signed.

@@ -20,17 +20,19 @@ struct Lab {
 
 } // namespace
 
-TEST_CASE("health: an injury has a body part, a severity and a recovery range the team sees")
+TEST_CASE("health: an injury has a type, a tier, a severity and a recovery range the team sees (#33)")
 {
     Lab L;
     Rng r(3);
     int covered = 0, n = 0;
     for (Player* p : L.w.on_team(L.A, Status::Roster)) {
         if (n >= 20) break;
-        inflict_injury(L.w, L.A, p->id, "injury", r);
+        inflict_injury(L.w, L.A, p->id, "injury", r, "high_ankle_sprain"); // 2-6 games
         const PlayerFile& f = L.w.files.at(p->id);
-        CHECK_FALSE(f.injuryPart.empty());
+        CHECK(f.injuryType == "high_ankle_sprain");
+        CHECK(f.injuryPart == "ankle");
         CHECK(f.injuryGames >= 1);
+        CHECK(f.injuryTier == injury_tier(L.w, f.injuryGames));
         CHECK(f.injurySeverity >= 1);
         CHECK(f.injuryLo <= f.injuryHi);
         covered += f.injuryLo <= f.injuryGames && f.injuryGames <= f.injuryHi;
@@ -38,40 +40,187 @@ TEST_CASE("health: an injury has a body part, a severity and a recovery range th
     }
     MESSAGE("true games inside the team's range: " << covered << " of " << n);
     CHECK(covered >= n * 6 / 10);
-    // a severe knee injury costs speed for good
+    // an ACL tear: Major, injury rust, and (until the progression rebuild) a lasting loss on its ratings
     Player* p = L.w.on_team(L.A, Status::Roster).back();
     const double speed = p->ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];
-    L.w.policy.injuryGamesOut = {{12, 1.0}};
-    inflict_injury(L.w, L.A, p->id, "injury", r, "knee");
-    CHECK(L.w.files.at(p->id).injurySeverity >= L.w.healthData.at("permanentFrom").get<int>());
+    const double arm = p->ratings[static_cast<std::size_t>(L.w.pd.rating("arm_strength"))];
+    L.w.file(p->id).rust = 0;
+    inflict_injury(L.w, L.A, p->id, "injury", r, "acl_tear");
+    const PlayerFile& f = L.w.files.at(p->id);
+    CHECK(f.injuryTier == "Major");
+    CHECK(f.rust == doctest::Approx(0.3));
     CHECK(p->ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))] < speed);
+    CHECK(p->ratings[static_cast<std::size_t>(L.w.pd.rating("arm_strength"))] == arm); // not a knee rating
+    // a knock costs no game
+    Player* q = L.w.on_team(L.A, Status::Roster).front();
+    L.w.file(q->id).injuryGames = 0;
+    bool knock = false;
+    for (int k = 0; k < 40 && !knock; ++k) {
+        inflict_injury(L.w, L.A, q->id, "injury", r, "contusion");
+        knock = L.w.log.back().kind == "knock";
+        if (!knock) L.w.file(q->id).injuryGames = 0;
+    }
+    CHECK(knock);
+    CHECK(L.w.files.at(q->id).injuryGames == 0);
 }
 
-TEST_CASE("health: the Wednesday report lists the hurt; a willing starter plays through a knock")
+TEST_CASE("health: tiers by games out; the draw leans by position; ACL rare, hamstrings common (#33 sections 1-2)")
+{
+    Lab L;
+    CHECK(injury_tier(L.w, 0) == "Minor");
+    CHECK(injury_tier(L.w, 1) == "Minor");
+    CHECK(injury_tier(L.w, 2) == "Moderate");
+    CHECK(injury_tier(L.w, 3) == "Moderate");
+    CHECK(injury_tier(L.w, 4) == "Serious");
+    CHECK(injury_tier(L.w, 8) == "Serious");
+    CHECK(injury_tier(L.w, 9) == "Severe");
+    CHECK(injury_tier(L.w, 16) == "Severe");
+    CHECK(injury_tier(L.w, 17) == "Major");
+    CHECK(L.w.healthData.at("injuryTypes").size() == 35);
+    // 2000 draws for a WR and a QB: counts by type from the log's labels
+    auto draws = [&](const std::string& group) {
+        std::map<std::string, int> n;
+        Player* p = nullptr;
+        for (Player* x : L.w.on_team(L.A, Status::Roster))
+            if (x->group == group) { p = x; break; }
+        REQUIRE(p);
+        Rng r(11);
+        for (int k = 0; k < 2000; ++k) {
+            PlayerFile& f = L.w.file(p->id);
+            f.injuryGames = 0;
+            f.reinjuryUntil = -1;
+            const std::size_t before = L.w.log.size();
+            inflict_injury(L.w, L.A, p->id, "injury", r);
+            if (L.w.log.size() > before) {
+                std::string label = L.w.log.back().detail.substr(0, L.w.log.back().detail.find_first_of(",("));
+                while (!label.empty() && label.back() == ' ') label.pop_back();
+                n[label]++;
+            }
+        }
+        return n;
+    };
+    auto wr = draws("WR");
+    auto qb = draws("QB");
+    MESSAGE("WR hamstrings " << wr["Hamstring strain"] << ", AC joints " << wr["AC joint sprain"] << ", ACL " << wr["ACL tear"] << "; QB AC joints " << qb["AC joint sprain"]);
+    CHECK(wr["Hamstring strain"] > wr["High ankle sprain"]);
+    CHECK(qb["AC joint sprain"] > wr["AC joint sprain"]);
+    CHECK(wr["ACL tear"] < 100);
+    CHECK(wr["ACL tear"] > 10);
+    // high-rate positions are picked more often
+    PlayerFile blank;
+    Player wrP, olP;
+    wrP.group = "WR";
+    olP.group = "OL";
+    CHECK(injury_pick_weight(L.w, wrP, blank) > 2 * injury_pick_weight(L.w, olP, blank));
+}
+
+TEST_CASE("health: the cliff moves only on Severe / Major injuries, by chance, at most twice; proneness rises (#33 7, 7b)")
+{
+    Lab L;
+    Rng r(17);
+    int moved = 0, n = 0;
+    for (Player* p : L.w.on_team(L.A, Status::Roster)) {
+        if (p->cliffAge <= 0) continue;
+        PlayerFile& f = L.w.file(p->id);
+        const int before = p->cliffAge;
+        const int prone = p->hidden[static_cast<std::size_t>(L.w.pd.hidden_index("injury_proneness"))];
+        f.injuryGames = 0;
+        inflict_injury(L.w, L.A, p->id, "injury", r, "hamstring_strain"); // never Severe
+        CHECK(p->cliffAge == before);
+        for (int k = 0; k < 5; ++k) { f.injuryGames = 0; inflict_injury(L.w, L.A, p->id, "injury", r, "achilles_rupture"); }
+        CHECK(f.cliffForwards <= 2);
+        CHECK(before - p->cliffAge <= 2);
+        moved += p->cliffAge < before;
+        ++n;
+        const int after = p->hidden[static_cast<std::size_t>(L.w.pd.hidden_index("injury_proneness"))];
+        CHECK(after - prone <= 15);
+        CHECK(after > prone - 1);
+    }
+    MESSAGE("cliff moved for " << moved << " of " << n << " players after five Major injuries");
+    CHECK(moved > n / 4);
+    CHECK(moved < n);
+}
+
+TEST_CASE("health: playing hurt - Minor freely, Moderate once cleared, Serious never; the call and the dip (#33 7c)")
 {
     Lab L;
     build_all_depth_charts(L.w);
-    Rng r(5);
-    L.w.policy.injuryGamesOut = {{1, 1.0}};
-    int listed = 0;
-    for (Player* p : L.w.on_team(L.A, Status::Roster)) {
-        inflict_injury(L.w, L.A, p->id, "injury", r);
-        if (++listed >= 12) break;
-    }
+    std::vector<Player*> starters;
+    for (const auto& [slot, ids] : L.w.teams.at(L.A).depth.chart.at("base_off"))
+        if (!ids.empty()) starters.push_back(L.w.player(ids.front()));
+    REQUIRE(starters.size() >= 4);
+    auto hurt = [&](Player* p, const char* type, const char* tier, int games) {
+        PlayerFile& f = L.w.file(p->id);
+        f.injuryType = type;
+        f.injuryTier = tier;
+        f.injuryPart = L.w.healthData.at("injuryTypes").at(type).at("part").get<std::string>();
+        f.injuryGames = games;
+        f.injuryLo = f.injuryHi = games;
+    };
+    // make them all willing
+    for (Player* p : starters) for (const char* k : {"resilience", "competitiveness"}) p->personality[static_cast<std::size_t>(L.w.pd.trait(k))] = 20;
+    hurt(starters[0], "hamstring_strain", "Minor", 1);
+    hurt(starters[1], "high_ankle_sprain", "Moderate", 3); // not cleared yet
+    hurt(starters[2], "mcl_sprain", "Serious", 5);
+    hurt(starters[3], "high_ankle_sprain", "Moderate", 2);
+    L.w.teams.at(L.A).hurtCalls[starters[3]->id] = "sit"; // the user's Friday call
     health_week(L.w, L.A, 1);
-    REQUIRE_FALSE(L.w.teams.at(L.A).injuryReports.empty());
-    const auto& rep = L.w.teams.at(L.A).injuryReports.back();
-    CHECK(rep.lines.size() >= 10);
-    int through = 0;
-    for (const auto& l : rep.lines) {
-        const PlayerFile& f = L.w.files.at(l.playerId);
-        if (f.playingThrough) {
-            ++through;
-            CHECK(l.truth == "Questionable");
-            CHECK_FALSE(L.w.injured(*L.w.player(l.playerId))); // he's available
+    const PlayerFile& f0 = L.w.files.at(starters[0]->id);
+    CHECK(f0.playingThrough);
+    CHECK_FALSE(f0.hurtLimited);
+    CHECK_FALSE(L.w.injured(*starters[0]));
+    CHECK_FALSE(L.w.files.at(starters[1]->id).playingThrough);
+    CHECK_FALSE(L.w.files.at(starters[2]->id).playingThrough);
+    CHECK(L.w.injured(*starters[2]));
+    CHECK(L.w.teams.at(L.A).hurtCalls.empty()); // the calls are for one week
+    // a cleared Moderate injury: the head coach plays a willing starter on limited snaps
+    hurt(starters[1], "high_ankle_sprain", "Moderate", 1);
+    health_week(L.w, L.A, 2);
+    CHECK(L.w.files.at(starters[1]->id).playingThrough);
+    CHECK(L.w.files.at(starters[1]->id).hurtLimited);
+    // the dip: the injury's ratings, softer for a tough player
+    Player soft = *starters[0], tough = *starters[0];
+    soft.ratings[static_cast<std::size_t>(L.w.pd.rating("toughness"))] = 30;
+    tough.ratings[static_cast<std::size_t>(L.w.pd.rating("toughness"))] = 95;
+    const double sp = starters[0]->ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];
+    apply_hurt_dip(L.w, soft);
+    apply_hurt_dip(L.w, tough);
+    const double ds = sp - soft.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];
+    const double dt = sp - tough.ratings[static_cast<std::size_t>(L.w.pd.rating("speed"))];
+    MESSAGE("hamstring dip on speed: " << ds << " (toughness 30), " << dt << " (95)");
+    CHECK(ds > dt);
+    CHECK(dt > 0);
+    // the policy: always sit
+    L.w.teams.at(L.A).hurtPolicy = "always_sit";
+    hurt(starters[0], "hamstring_strain", "Minor", 1);
+    health_week(L.w, L.A, 3);
+    CHECK_FALSE(L.w.files.at(starters[0]->id).playingThrough);
+}
+
+TEST_CASE("health: injured prospects - a share of each class, joining hurt at camp (#33 section 9)")
+{
+    Lab L;
+    int n = 0, flagged = 0, current = 0;
+    roll_prospect_injuries(L.w);
+    for (const auto& p : L.w.st.players)
+        if (p.status == Status::DraftProspect) {
+            ++n;
+            const PlayerFile& f = L.w.files.at(p.id);
+            flagged += f.medicalFlag;
+            current += !f.collegeInjury.empty();
         }
-    }
-    MESSAGE("playing through: " << through << " of " << rep.lines.size());
+    MESSAGE(flagged << " of " << n << " prospects with a medical flag, " << current << " currently hurt");
+    REQUIRE(n > 100);
+    CHECK(flagged > n * 3 / 100);
+    CHECK(flagged < n * 16 / 100);
+    // a rookie still hurt at camp
+    Player* rookie = L.w.on_team(L.A, Status::Roster).front();
+    PlayerFile& f = L.w.file(rookie->id);
+    f.collegeInjury = "acl_tear";
+    f.collegeInjuryGames = 6;
+    college_injuries_at_camp(L.w);
+    CHECK(L.w.files.at(rookie->id).injuryGames == 6);
+    CHECK(L.w.files.at(rookie->id).collegeInjury.empty());
 }
 
 TEST_CASE("health: travel tiers, east-bound trips and rotation")

@@ -240,7 +240,11 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
             auto s = it->second.find(sl.id);
             if (s == it->second.end() || s->second.empty()) continue;
             const Player* starter = w.player(s->second[0]);
-            const double rot = starter ? std::clamp((w.depthData.rotation.count(starter->group) ? w.depthData.rotation.at(starter->group) : 0.0) + rotation_backup_share(w, team, starter->group), 0.0, 0.6) : 0.0;
+            double rot = starter ? std::clamp((w.depthData.rotation.count(starter->group) ? w.depthData.rotation.at(starter->group) : 0.0) + rotation_backup_share(w, team, starter->group), 0.0, 0.6) : 0.0;
+            // #33 7c: playing hurt on limited snaps: the backup takes the rest
+            if (starter && s->second.size() > 1)
+                if (auto f = w.files.find(starter->id); f != w.files.end() && f->second.playingThrough && f->second.hurtLimited)
+                    rot = 1.0 - (1.0 - rot) * w.healthData.at("playingHurt").value("limitedShare", 0.5);
             out[s->second[0]] += pk.share * (1.0 - rot);
             if (s->second.size() > 1) out[s->second[1]] += pk.share * rot;
         }
@@ -265,7 +269,22 @@ double chart_strength(const World& w, const std::string& team)
                 auto s = it->second.find(sl.id);
                 if (s != it->second.end() && !s->second.empty()) p = w.player(s->second[0]);
             }
-            sum += p ? role_overall(w.pd, *p, sl.role) : 45.0; // nobody: plays like a 45
+            if (!p) { sum += 45.0; continue; } // nobody: plays like a 45
+            auto f = w.files.find(p->id);
+            if (f != w.files.end() && f->second.playingThrough) {
+                // #33 7c: playing hurt: the dip, and on limited snaps the backup plays the rest
+                Player hurt = *p;
+                apply_hurt_dip(w, hurt);
+                double v = role_overall(w.pd, hurt, sl.role);
+                if (f->second.hurtLimited) {
+                    const Player* b = nullptr;
+                    if (it != td.chart.end())
+                        if (auto s = it->second.find(sl.id); s != it->second.end() && s->second.size() > 1) b = w.player(s->second[1]);
+                    const double ls = w.healthData.at("playingHurt").value("limitedShare", 0.5);
+                    v = ls * v + (1.0 - ls) * (b ? role_overall(w.pd, *b, sl.role) : 45.0);
+                }
+                sum += v;
+            } else sum += role_overall(w.pd, *p, sl.role);
         }
         (pk.side == "offence" ? off : def) += pk.share * (n ? sum / n : 45);
     }

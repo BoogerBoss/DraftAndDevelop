@@ -557,6 +557,25 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("wear", "OL peak wear, full-time starters", wavg("OL"), 0.5, 0.75);
             add("wear", "WR peak wear, full-time starters", wavg("WR"), 0.3, 0.5);
             add("wear", "QB peak wear, full-time starters", wavg("QB"), 0.25, 0.45);
+            // #33 injury types and tiers; #19 joint practices; #28 practice reports
+            auto navg = [&](const char* a, const char* b) {
+                std::vector<double> v;
+                for (const Json* p : ps)
+                    if (p->contains(a) && p->at(a).contains(b)) v.push_back(p->at(a).at(b).get<double>());
+                return v.empty() ? 0.0 : mean(v);
+            };
+            add("injuries", "Injuries costing a game, a team a season (game, practice, camp)", pavg("injuriesPerTeam"), 25, 70, 15, 100);
+            add("injuries", "Knocks (no game lost), a team a season", pavg("knocksPerTeam"), 15, 60, 5, 100);
+            add("injuries", "Major injuries (17+ games), a team a season", navg("injuryTiers", "Major"), 0.3, 2.5, 0, 5);
+            add("injuries", "ACL tears, a team a season (research: about 2 or fewer)", pavg("aclPerTeam"), 0.3, 2.0, 0, 3);
+            add("injuries", "Hamstrings, share of game-costing injuries (%; the most common)", pavg("hamstringPct"), 10, 25, 5, 35);
+            add("joint", "Teams holding joint practices (%; real share about 40-60)", navg("joint", "teamsPct"), 40, 60, 10, 90);
+            add("joint", "Joint-practice scuffles a camp, league-wide", navg("joint", "scuffles"), 1, 8, 0, 20);
+            add("joint", "Joint-practice brawls a camp, league-wide", navg("joint", "brawls"), 0, 2, -1e18, 6);
+            add("reports", "Own-player band at season end: weak reader minus strong (points)", navg("reports", "bandWeak") - navg("reports", "bandStrong"), 0.2, 5, -0.5, 8);
+            add("reports", "Shown-grade error: weak reader minus strong", navg("reports", "gradeErrWeak") - navg("reports", "gradeErrStrong"), 0.5, 6, 0, 10);
+            add("reports", "Practice-report holders chronically overloaded (150 %+)", navg("reports", "overloadedHolders"), 0, 0, -1e18, 3);
+            add("reports", "Weekly notes flagged notable (%)", navg("reports", "notablePct"), 10, 50, 2, 80);
         }
     }
     add("health", "Mean overall of rostered players", avg([](const Json& s) { return s.at("meanOverall").get<double>(); }), 60, 72);

@@ -94,7 +94,6 @@ StaffDefs load_staff_defs(const DataDir& dir)
     for (const auto& x : pr.at("offence")) s.offenceGroups.push_back(x.get<std::string>());
     for (const auto& x : pr.at("defence")) s.defenceGroups.push_back(x.get<std::string>());
     for (const auto& x : pr.at("specialTeams")) s.stGroups.push_back(x.get<std::string>());
-    s.headCoachShare = pr.value("headCoachShare", 0.3);
     p.throw_if_any();
     return s;
 }

@@ -44,6 +44,11 @@
   "potentialBandBase": 60,
   "potentialBandFloor": 4,
   "potentialNoiseBase": 10,
+  // #25 3b: the potential estimate's error floor (error = (base x (1 - pct) + floor) x (skillHigh - skill / 20
+  // x skillSpan); was 1) and the band's random offset around the estimate (up to this share of its width), so
+  // the midpoint never gives the truth away. Own players' potential is never exact.
+  "potentialNoiseFloor": 6,
+  "potentialBandOffset": 0.333,
   "potentialMinWidth": [ [23, 24], [25, 14], [99, 6] ],
   // ...and it loosens with accrued seasons in the league (Rob, 2026-11-17: by years of service, not snaps):
   // each accrued season takes this many points off the age minimum, never below the last entry.

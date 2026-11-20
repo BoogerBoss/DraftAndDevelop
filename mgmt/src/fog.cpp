@@ -66,6 +66,8 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     f.potentialBandBase = get_num(j, "potentialBandBase", p);
     f.potentialBandFloor = get_num(j, "potentialBandFloor", p);
     f.potentialNoiseBase = get_num(j, "potentialNoiseBase", p);
+    f.potentialNoiseFloor = j.value("potentialNoiseFloor", 6.0);
+    f.potentialBandOffset = j.value("potentialBandOffset", 0.333);
     for (const auto& x : j.at("potentialMinWidth")) f.potentialMinWidth.push_back({x[0].get<int>(), x[1].get<int>()});
     f.potentialWidthPerAccrued = j.value("potentialMinWidthPerAccruedSeason", 3);
     f.combinePct = j.at("prospectBase").value("combinePct", 10.0);
@@ -166,9 +168,8 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         view.ratings = est;
         return role_overall(d, view, truth.bestRole.empty() ? truth.position : truth.bestRole) + bias;
     };
-    auto pot_est = [&](double atPct) {
-        if (exact) return truePot;
-        return truePot + kn.gauss(base + "pot") * (fs.potentialNoiseBase * (1.0 - atPct / 100.0) + 1.0) * (fs.skillHigh - potSkill / 20.0 * fs.skillSpan);
+    auto pot_est = [&](double atPct) { // #25 3b: never exact, an error floor scouting can't remove
+        return truePot + kn.gauss(base + "pot") * (fs.potentialNoiseBase * (1.0 - atPct / 100.0) + fs.potentialNoiseFloor) * (fs.skillHigh - potSkill / 20.0 * fs.skillSpan);
     };
     auto value_at = [&](double atPct) {
         Player view = truth; // the scout's picture picks the role he values him at
@@ -235,7 +236,8 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         k.overallBand = std::pair<int, int>{clampi(roundi(estO - w), 0, 99), clampi(roundi(estO + w), 0, 99)};
         const int minW = fs.potential_min_width(truth.age, truth.yearsPro); // years in the league stand for accrued seasons
         const int width = std::min(98, std::max(minW, static_cast<int>(std::ceil(fs.potentialBandBase * (1.0 - pct / 100.0) + fs.potentialBandFloor))));
-        const int lo = clampi(roundi(pot_est(pct) - width / 2.0), 1, 99 - width);
+        const double offset = (kn.unit(base + "potoff") * 2.0 - 1.0) * fs.potentialBandOffset * width; // #25 3b
+        const int lo = clampi(roundi(pot_est(pct) - width / 2.0 + offset), 1, 99 - width);
         k.potentialBand = {lo, lo + width};
     }
 

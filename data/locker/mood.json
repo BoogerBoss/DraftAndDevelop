@@ -29,7 +29,11 @@
     "fined":            { "label": "Fined by the team",          "size": -1.5, "fadeWeeks": 4 },
     "suspended":        { "label": "Suspended by the league",    "size": -3.0, "fadeWeeks": 8 },
     "called_out":       { "label": "Called out by the coach",    "size": -1.0, "fadeWeeks": 2 },
-    "exit_interview":   { "label": "Heard in his exit interview", "size": 1.5, "fadeWeeks": 12 }
+    "exit_interview":   { "label": "Heard in his exit interview", "size": 1.5, "fadeWeeks": 12 },
+    "hurt_sat":         { "label": "Sat while he wanted to play hurt", "size": -1.5, "fadeWeeks": 3, "pref": "playing_time" },
+    "hurt_played":      { "label": "Played hurt when he'd rather sit", "size": -1.5, "fadeWeeks": 4 },
+    "scuffle":          { "label": "A scuffle in a joint practice", "size": -0.5, "fadeWeeks": 2 },
+    "brawl":            { "label": "A brawl in a joint practice",   "size": -1.0, "fadeWeeks": 3 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

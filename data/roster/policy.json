@@ -51,5 +51,5 @@
   "inSeasonSignMinimumValue": 52,
 
   // Placeholder injuries until the health model (MG26): per team per game, and how long they last.
-  "placeholderInjuries": { "perTeamPerGame": 1.6, "gamesOut": [[1, 0.42], [2, 0.2], [3, 0.12], [4, 0.08], [6, 0.08], [9, 0.05], [17, 0.05]] }
+  "placeholderInjuries": { "perTeamPerGame": 2.6, "gamesOut": [[1, 0.42], [2, 0.2], [3, 0.12], [4, 0.08], [6, 0.08], [9, 0.05], [17, 0.05]] }
 }

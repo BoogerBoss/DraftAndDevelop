@@ -10,6 +10,7 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
+#include "footballmgmt/reports.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/locker.h"
@@ -398,18 +399,61 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                                                 round1(f.rust * 100), groups[practice_group(w, t.id, p->id)], f.lastGrade < 0 ? OJson() : OJson(f.lastGrade),
                                                 f.partFull, f.partLimited, f.partDnp, f.trainFocus, f.retrainRole, f.extraDays, f.extraStayed,
                                                 round1(extra_work_benefit(w, *p) * 100), f.offseasonFocus, round1(f.offseasonAdherence * 100), round1(f.offseasonGain),
-                                                round1(practice_quality(w, p->id) * 100), round1(individual_quality(w, t.id, *p) * 100), f.outOfShape, round1(f.seasonPeakWear * 100)}));
+                                                round1(practice_quality(w, p->id) * 100), round1(individual_quality(w, t.id, *p) * 100), f.outOfShape, round1(f.seasonPeakWear * 100),
+                                                f.shownGrade < 0 ? OJson() : OJson(f.shownGrade)}));
             };
             for (const Player* p : w.on_team(t.id, Status::Roster)) add(p);
             for (const Player* p : w.on_team(t.id, Status::PracticeSquad)) add(p);
-            teams[t.id] = {{"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsEarly", tf.fullPadsEarly}, {"doubleWeeksUsed", tf.doubleWeeksUsed}, {"campProgramme", tf.campProgramme},
+            // #28 practice reports: the duty holders (or who covers), the latest week's notes, the latest evaluations
+            OJson duty = OJson::object();
+            for (const char* side : {"offence", "defence"}) {
+                const Reader rd = report_reader(w, t.id, side == std::string("offence") ? "QB" : "LB");
+                OJson holders = OJson::array();
+                if (auto it = tf.reportDuty.find(side); it != tf.reportDuty.end())
+                    for (const auto& id : it->second)
+                        for (const auto& s : w.st.staff)
+                            if (s.id == id && s.teamId == t.id)
+                                holders.push_back({{"id", s.id}, {"name", s.name()}, {"role", s.role}, {"load", round1(coach_load(w, s))}, {"capacity", round1(coach_capacity(w, s))},
+                                                   {"effectivenessPct", round1(coach_effectiveness(w, s) * 100)}});
+                std::string coverName;
+                for (const auto& s : w.st.staff)
+                    if (s.id == rd.who) coverName = s.name() + " (" + s.role + ")";
+                duty[side] = {{"holders", holders}, {"covering", rd.covering}, {"reader", coverName}, {"judging", round1(rd.judging())}, {"evaluator", rd.evaluator}};
+            }
+            OJson notes = OJson::array();
+            int lastWeek = -1, lastSeason = 0;
+            for (const auto& n : tf.practiceNotes)
+                if (n.season > lastSeason || (n.season == lastSeason && n.week >= lastWeek)) { lastSeason = n.season; lastWeek = n.week; }
+            for (const auto& n : tf.practiceNotes)
+                if (n.season == lastSeason && n.week == lastWeek)
+                    notes.push_back({{"player", n.playerId}, {"grade", n.shownGrade}, {"meter", n.meter}, {"participation", n.participation}, {"note", n.note},
+                                     {"news", n.news}, {"notable", n.notable}});
+            OJson evals = OJson::object();
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                if (f.evaluations.empty()) continue;
+                const PracticeEvaluation& e = f.evaluations.back();
+                evals[p->id] = {{"kind", e.kind}, {"date", iso_date(e.day)}, {"verdict", e.verdict}, {"letters", e.letters}, {"strengths", e.strengths},
+                                {"weaknesses", e.weaknesses}, {"roleFit", e.roleFit}, {"outlook", e.outlook}, {"comparison", e.comparison}};
+            }
+            // #19 joint practices this camp
+            OJson joint = OJson::array();
+            for (const auto& b : tf.joint) {
+                OJson days = OJson::array();
+                for (int d : b.days) days.push_back(d + 1);
+                joint.push_back({{"partner", b.partner}, {"host", b.host}, {"campDays", days}, {"scuffles", b.scuffles}, {"brawls", b.brawls},
+                                 {"injuries", b.injuries}, {"scouted", b.scouted}});
+            }
+            teams[t.id] = {{"reports", {{"duty", duty}, {"week", lastWeek}, {"notes", notes}, {"evaluations", evals}}}, {"joint", joint},
+                           {"fullPadsUsed", tf.fullPadsUsed}, {"fullPadsEarly", tf.fullPadsEarly}, {"doubleWeeksUsed", tf.doubleWeeksUsed}, {"campProgramme", tf.campProgramme},
                            {"outOfShapeCamp", tf.outOfShapeCamp}, {"limitsLine", practice_limits_line(w, t.id)},
                            {"installEdge", round1(install_edge(w, t.id))}, {"rustPenalty", round1(rust_penalty(w, t.id))}, {"weeks", weeks}, {"players", players}};
         }
         j["teams"] = teams;
         j["playerColumns"] = OJson::array({"id", "fatigue", "fatiguePct", "wear", "wearPct", "rust", "rustPct", "group", "grade", "daysFull", "daysLimited", "daysDnp",
                                            "trainFocus", "retrainRole", "extraDays", "extraStayed", "extraBenefitPct", "offseasonFocus", "adherencePct", "offseasonGain",
-                                           "practiceQualityPct", "trainingQualityPct", "outOfShape", "peakWearPct"});
+                                           "practiceQualityPct", "trainingQualityPct", "outOfShape", "peakWearPct", "shownGrade"});
+        j["jointLimits"] = {{"partnersMax", R.jointPartnersMax}, {"daysPerPartner", R.jointDaysPerPartner}, {"hostMax", R.jointHostMax}, {"maxTravelTier", R.jointMaxTravelTier}};
         files["franchise-practice.json"] = j;
     }
     // ---- franchise-health.json: injuries (truth vs what's reported), wear, seasonal bands, coaches, facilities (MG26)
@@ -428,15 +472,16 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson reps = OJson::array();
             for (const auto& r : tf.injuryReports) {
                 OJson lines = OJson::array();
-                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2]}));
+                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call}));
                 reps.push_back({{"season", r.season}, {"week", r.week}, {"bent", r.bent}, {"fined", r.fined}, {"lines", lines}});
             }
             OJson players = OJson::array();
             for (const Player* p : w.on_team(t.id, Status::Roster)) {
                 const PlayerFile& f = w.files.at(p->id);
                 const auto band = season_band(w, t.id, *p);
+                const std::string typeLabel = f.injuryType.empty() ? "" : w.healthData.at("injuryTypes").at(f.injuryType).value("label", f.injuryType);
                 players.push_back(OJson::array({p->id, f.injuryGames, f.injuryPart, f.injurySeverity, f.injuryLo, f.injuryHi, f.playingThrough, round1(f.wear * 100),
-                                                round1(band.first), round1(band.second), p->overall, p->prevOverall}));
+                                                round1(band.first), round1(band.second), p->overall, p->prevOverall, typeLabel, f.injuryTier, f.hurtLimited, f.hurtWish}));
             }
             OJson coaches = OJson::array();
             for (const auto& s : w.st.staff)
@@ -447,7 +492,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             teams[t.id] = {{"reports", reps}, {"players", players}, {"coaches", coaches}, {"facilities", fac}};
         }
         j["teams"] = teams;
-        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall"});
+        j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish"});
+        j["hurtPolicy"] = OJson::object();
+        for (const auto& t : w.L.teams) j["hurtPolicy"][t.id] = w.teams.at(t.id).hurtPolicy;
         files["franchise-health.json"] = j;
     }
     // ---- franchise-locker.json: mood and morale (MG27; the locker room joins in MG28)

@@ -74,6 +74,5 @@
     "Director of player personnel": { "weeks": 12, "perPlayer": [1, 2], "pool": "prospects" }
   },
   // Practice reports on own players (F12): the side's coordinator, with the head coach's share.
-  "practiceReports": { "offence": ["QB", "RB", "FB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "CB", "S"], "specialTeams": ["ST"],
-                       "headCoachShare": 0.3 }
+  "practiceReports": { "offence": ["QB", "RB", "FB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "CB", "S"], "specialTeams": ["ST"] }
 }

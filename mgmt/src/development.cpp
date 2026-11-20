@@ -33,7 +33,6 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
         const Json& cl = j.at("cliff");
         s.cliffExtra = {cl.at("extra").at("physical").get<double>(), cl.at("extra").at("technical").get<double>(), cl.at("extra").at("mental").get<double>()};
         s.cliffGrowth = cl.at("growth");
-        s.cliffInjurySeverity = cl.at("injurySeverityForward");
     }
     if (j.contains("softCeiling")) {
         const Json& sc = j.at("softCeiling");
@@ -57,12 +56,6 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
     s.injuryLossPerSeverity = inj.value("lossPerSeverity", 1.2);
     s.injuryHealingProtection = inj.value("healingProtection", 140.0);
     s.injuryPotentialShare = inj.value("potentialShare", 0.5);
-    const Json parts = inj.at("bodyParts");
-    for (auto it = parts.begin(); it != parts.end(); ++it)
-        for (const auto& r : it.value()) {
-            try { s.injuryBodyParts[it.key()].push_back(d.rating(r.get<std::string>())); }
-            catch (const DataError& e) { p.add(std::string("injury.bodyParts.") + it.key() + ": " + e.what()); }
-        }
     const Json ret = j.at("retirement");
     for (const auto& x : ret.at("byYearsPastRegression")) s.retirementByYears.push_back({x[0].get<int>(), x[1].get<double>()});
     s.retireLowOverall = ret.value("lowOverall", 58.0);
@@ -136,7 +129,7 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
         double hold = (practice + playing) * pers;
         double extra = hold * headroom;
         const double wearMult = a == static_cast<int>(Area::Physical) ? in.physicalGrowth : 1.0; // #32
-        const double gf = std::max(0.0, 1.0 + rng.gauss(0, s.growthNoise * in.randomness));
+        const double gf = std::max(0.0, 1.0 + rng.gauss(0, s.growthNoise));
         const double growthNat = (nat * envFactor * coachFactor) * pers * gf * wearMult;
         const double growthExtra = extra * gf * wearMult;
         y.natural += roleShare[ai] * nat * envFactor * coachFactor * pers * gf;
@@ -153,7 +146,7 @@ DevYear develop_one_year(const PlayerDefs& d, const DevSettings& s, Player& p, c
         dec += cliffPart; // over the cliff
         if (in.outOfLeague) dec *= s.outOfLeagueMultiplier;
         if (in.missedSeason) dec *= s.missedSeasonMultiplier;
-        dec *= std::max(0.0, 1.0 + rng.gauss(0, s.declineNoise * in.randomness));
+        dec *= std::max(0.0, 1.0 + rng.gauss(0, s.declineNoise));
         // what practice and playing time did not spend on growth holds off decline (never below zero)
         if (p.age > ag.peak) dec = std::max(0.0, dec - (hold - extra) * s.plateauHold);
         {
@@ -232,20 +225,22 @@ int pre_age_veteran(const PlayerDefs& d, const DevSettings& s, Player& p, int fr
     return prime;
 }
 
-double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::string& bodyPart, int severity)
+double apply_injury(const PlayerDefs& d, const DevSettings& s, Player& p, const std::vector<int>& primary, const std::vector<int>& secondary, int severity, double roleUnused)
 {
-    if (severity >= s.cliffInjurySeverity && p.cliffAge > 0) p.cliffAge = std::max(p.age + 1, p.cliffAge - 1); // a serious injury brings the cliff forward
-    auto it = s.injuryBodyParts.find(bodyPart);
-    if (it == s.injuryBodyParts.end()) throw DataError("unknown body part '" + bodyPart + "'");
     const int healing = p.hidden[static_cast<std::size_t>(d.hidden_index("healing"))];
     const double each = severity / 10.0 * s.injuryLossPerSeverity * std::max(0.0, 1.0 - healing / s.injuryHealingProtection);
+    std::vector<bool> used(d.ratings.size(), false);
+    for (const auto& [i, wt] : d.role(p.bestRole.empty() ? p.position : p.bestRole).weights) used[static_cast<std::size_t>(i)] = true;
     double total = 0;
-    for (int i : it->second) {
+    auto hit = [&](int i, double share) {
         double& r = p.ratings[static_cast<std::size_t>(i)];
         const double before = r;
-        r = clampd(r - each, 0, 99);
+        r = clampd(r - each * share * (used[static_cast<std::size_t>(i)] ? 1.0 : roleUnused), 0, 99);
         total += before - r;
-    }
+    };
+    for (int i : primary) hit(i, 1.0);
+    for (int i : secondary) hit(i, 0.5);
+    if (primary.empty() && secondary.empty()) return 0;
     int& pot = p.hidden[static_cast<std::size_t>(d.hidden_index("potential"))];
     pot = clampi(roundi(pot - each * s.injuryPotentialShare), 1, 99);
     refresh(d, p);

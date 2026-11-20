@@ -7,7 +7,9 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/development.h"
+#include "footballmgmt/mood.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/reports.h"
 
 namespace fmgmt {
 
@@ -52,44 +54,248 @@ double games_played(const World& w, const std::string& team)
 
 } // namespace
 
-// ------------------------------------------------------------------ injuries
+// ------------------------------------------------------------------ injuries (#33)
 
-void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& bodyPart)
+namespace {
+
+std::vector<int> rating_ids(const World& w, const Json& list)
+{
+    std::vector<int> out;
+    for (const auto& x : list) out.push_back(w.pd.rating(x.get<std::string>()));
+    return out;
+}
+
+int tier_rank(const std::string& t) { return t == "Minor" ? 0 : t == "Moderate" ? 1 : t == "Serious" ? 2 : t == "Severe" ? 3 : t == "Major" ? 4 : -1; }
+
+double healing99(const World& w, const Player& p) { return p.hidden[static_cast<std::size_t>(w.pd.hidden_index("healing"))]; }
+
+// Today's permanent rating loss (until the progression rebuild) from the configured tier up.
+void rating_loss(World& w, Player& p, const std::string& type, int severity)
+{
+    const Json& T = H(w).at("injuryTypes").at(type);
+    apply_injury(w.pd, w.dev, p, rating_ids(w, T.at("primary")), rating_ids(w, T.at("secondary")), severity, H(w).value("roleUnused", 0.3));
+    refresh(w.pd, p);
+}
+
+// What happens when an injury reaches a tier (at the injury, or when aggravation pushes it up).
+void reach_tier(World& w, Player& p, PlayerFile& f, const std::string& from, const std::string& to, Rng& r)
+{
+    const int a = tier_rank(from), b = tier_rank(to);
+    if (b <= a) return;
+    const Json& IR = H(w).at("injuryRust");
+    f.rust = std::min(1.0, f.rust + std::max(0.0, IR.value(to, 0.0) - (a >= 0 ? IR.value(from, 0.0) : 0.0)));
+    const int lossFrom = tier_rank(H(w).value("ratingLossFromTier", std::string("Severe")));
+    if (b >= lossFrom && a < lossFrom) rating_loss(w, p, f.injuryType, f.injurySeverity);
+    if (b >= 3 && a < 3) { // Severe or Major
+        const Json& C = H(w).at("cliffForward");
+        const double chance = C.value(to, 0.0) * (1.5 - healing99(w, p) / 99.0);
+        if (p.cliffAge > 0 && f.cliffForwards < C.value("max", 2) && r.chance(std::clamp(chance, 0.0, 1.0))) {
+            p.cliffAge = std::max(p.age + 1, p.cliffAge - 1);
+            ++f.cliffForwards;
+        }
+        const Json& K = H(w).at("career");
+        const int add = std::min(K.value("perSevere", 5), K.value("severeMax", 15) - f.pronenessFromInjuries);
+        if (add > 0) {
+            int& prone = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
+            prone = std::min(99, prone + add);
+            f.pronenessFromInjuries += add;
+        }
+    }
+}
+
+} // namespace
+
+std::string injury_tier(const World& w, int games)
+{
+    for (const auto& t : H(w).at("tiers"))
+        if (games <= t.at("upTo").get<int>()) return t.at("tier").get<std::string>();
+    return "Major";
+}
+
+double injury_pick_weight(const World& w, const Player& p, const PlayerFile& f)
+{
+    double x = injury_weight(w, f) * H(w).at("positionRates").value(p.group, 20.0) / 20.0;
+    if (w.today <= f.reinjuryUntil && !f.reinjuryType.empty() && H(w).at("injuryTypes").contains(f.reinjuryType)) {
+        const double m = H(w).at("injuryTypes").at(f.reinjuryType).value("reinjury", 1.0) * (f.reinjuryRushed ? H(w).at("reinjury").value("rushed", 1.5) : 1.0);
+        x *= 1.0 + 0.5 * (m - 1.0); // the window raises his chance; the type draw leans to the same injury
+    }
+    return x + (f.playingThrough ? 1.0 : 0.0);
+}
+
+void inflict_injury(World& w, const std::string& team, const std::string& playerId, const std::string& source, Rng& r, const std::string& typeIn)
 {
     Player* p = w.player(playerId);
     if (!p) return;
     PlayerFile& f = w.file(playerId);
-    std::string part = bodyPart;
-    if (part.empty()) {
-        std::vector<std::string> parts;
+    const Json& TY = H(w).at("injuryTypes");
+    std::string type = typeIn;
+    if (type.empty() || !TY.contains(type)) {
+        const Json& lean = H(w).at("leanings").contains(p->group) ? H(w).at("leanings").at(p->group) : Json::object();
+        const bool window = w.today <= f.reinjuryUntil;
+        std::vector<std::string> ids;
         std::vector<double> wts;
-        for (auto it = H(w).at("bodyParts").begin(); it != H(w).at("bodyParts").end(); ++it) {
-            parts.push_back(it.key());
-            wts.push_back(it.value().get<double>() * (f.reinjuryPart == it.key() && w.today <= f.reinjuryUntil ? H(w).at("reinjury").value("mult", 3.0) : 1.0));
+        for (auto it = TY.begin(); it != TY.end(); ++it) {
+            double x = it.value().value("share", 1.0) * lean.value(it.key(), 1.0);
+            if (window && it.key() == f.reinjuryType) x *= it.value().value("reinjury", 1.0) * (f.reinjuryRushed ? H(w).at("reinjury").value("rushed", 1.5) : 1.0);
+            else if (window && it.value().value("part", std::string()) == f.reinjuryPart) x *= H(w).at("reinjury").value("samePart", 1.2);
+            ids.push_back(it.key());
+            wts.push_back(x);
         }
-        part = parts[static_cast<std::size_t>(r.weighted(wts))];
+        type = ids[static_cast<std::size_t>(r.weighted(wts))];
     }
+    const Json& T = TY.at(type);
     std::vector<double> gw;
-    for (const auto& h : w.policy.injuryGamesOut) gw.push_back(h.second);
-    double games = w.policy.injuryGamesOut[static_cast<std::size_t>(r.weighted(gw))].first;
-    const int prone = p->hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
-    games *= std::max(0.5, 1.0 + H(w).value("proneness", 0.6) * (prone - 50) / 50.0) * (1.0 + f.wear * H(w).value("wearFactor", 0.8));
-    const int g = std::max(1, static_cast<int>(std::lround(games)));
-    const int severity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
-    f.injuryGames = std::max(f.injuryGames, g);
-    f.injuryPart = part;
-    f.injurySeverity = std::max(f.injurySeverity, severity);
+    for (const auto& o : T.at("games")) gw.push_back(o[1].get<double>());
+    const int drawn = T.at("games")[static_cast<std::size_t>(r.weighted(gw))][0].get<int>();
+    const int seasonGames = 18;
+    double games = drawn;
+    if (drawn > 0 && drawn < seasonGames) {
+        const int prone = p->hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
+        games *= std::max(0.5, 1.0 + H(w).value("proneness", 0.6) * (prone - 50) / 50.0) * (1.0 + f.wear * H(w).value("wearFactor", 0.8));
+    }
+    const int g = std::max(0, static_cast<int>(std::lround(games)));
+    const std::string label = T.value("label", type);
+    if (type == "concussion") f.concussions.push_back(w.year.season);
+    if (g == 0) { // a knock: logged, no time lost
+        w.log_tx(team, source == "injury" ? "knock" : source + "_knock", playerId, label + ", no time lost");
+        return;
+    }
+    if (f.injuryGames > 0 && g <= f.injuryGames) { // already hurt worse: the new one adds nothing
+        w.log_tx(team, source, playerId, label + ", " + std::to_string(g) + " game(s) (inside his current injury)");
+        return;
+    }
+    const std::string before = f.injuryGames > 0 ? f.injuryTier : "";
+    const std::string tier = injury_tier(w, g);
+    f.injuryGames = g;
+    f.injuryType = type;
+    f.injuryPart = T.value("part", std::string());
+    f.injuryTier = tier;
+    f.injurySeverity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
+    f.injuryRushed = false;
     f.playingThrough = false;
+    f.hurtLimited = false;
     // the range the team sees (the doctor's diagnosis)
     const double width = std::max(0.0, H(w).at("range").value("maxWidth", 4.0) * (1.0 - srating(w, staff_of(w, team, "Team doctor"), "diagnosis") / 20.0)) + 1.0;
     const double skew = r.gauss(0, width / 3.0);
     f.injuryLo = std::max(0.0, std::round(f.injuryGames + skew - width));
     f.injuryHi = std::round(f.injuryGames + skew + width);
-    if (severity >= H(w).value("permanentFrom", 60)) {
-        apply_injury(w.pd, w.dev, *p, part, severity);
-        refresh(w.pd, *p);
+    reach_tier(w, *p, f, before, tier, r);
+    w.log_tx(team, source, playerId, label + " (" + tier + "), " + std::to_string(g) + " game(s) (team sees " + std::to_string(static_cast<int>(f.injuryLo)) + "-" + std::to_string(static_cast<int>(f.injuryHi)) + ")");
+}
+
+std::string playing_hurt_eligibility(const World& w, const PlayerFile& f)
+{
+    if (f.injuryGames <= 0 || f.injuryTier.empty()) return "";
+    if (f.injuryTier == "Minor") return "free";
+    if (f.injuryTier == "Moderate" && f.injuryGames <= H(w).at("playingHurt").value("moderateClearedAt", 1)) return "cleared";
+    return "";
+}
+
+double playing_hurt_will(const World& w, const Player& p)
+{
+    const Json& PH = H(w).at("playingHurt");
+    const double tough20 = 1.0 + 19.0 * p.ratings[static_cast<std::size_t>(w.pd.rating("toughness"))] / 99.0;
+    const double base = (tough20 + trait_val(p, w, "resilience") + trait_val(p, w, "competitiveness")) / 3.0;
+    const double nudge = PH.value("moodNudge", 2.0);
+    return base + std::clamp(mood_score(w, p.id) / 30.0 * nudge, -nudge, nudge);
+}
+
+void apply_hurt_dip(const World& w, Player& p)
+{
+    const auto it = w.files.find(p.id);
+    if (it == w.files.end() || !it->second.playingThrough || it->second.injuryType.empty()) return;
+    const PlayerFile& f = it->second;
+    const Json& PH = H(w).at("playingHurt");
+    const Json& T = H(w).at("injuryTypes").at(f.injuryType);
+    const double tough = p.ratings[static_cast<std::size_t>(w.pd.rating("toughness"))];
+    const double dip = PH.at("dip").value(f.injuryTier, 0.0) * (1.25 - 0.75 * tough / 99.0);
+    if (dip <= 0) return;
+    for (const auto& x : T.at("primary")) { double& v = p.ratings[static_cast<std::size_t>(w.pd.rating(x.get<std::string>()))]; v = std::max(0.0, v - dip); }
+    for (const auto& x : T.at("secondary")) { double& v = p.ratings[static_cast<std::size_t>(w.pd.rating(x.get<std::string>()))]; v = std::max(0.0, v - dip * PH.value("secondaryShare", 0.5)); }
+    refresh(w.pd, p);
+}
+
+void health_new_league_year(World& w)
+{
+    const Json& K = H(w).at("career");
+    const int step = K.value("ageStep", 5);
+    for (auto& p : w.st.players) {
+        if (p.status == Status::DraftProspect || p.status == Status::Retired) continue;
+        const int pf = K.value("pronenessFromAge", 28), pe = std::max(1, K.value("pronenessEvery", 3));
+        if (p.age >= pf && (p.age - pf) % pe == 0) { int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))]; v = std::min(99, v + step); }
+        const int hf = K.value("healingFromAge", 30), he = std::max(1, K.value("healingEvery", 3));
+        if (p.age > hf && (p.age - hf) % he == 0) { int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("healing"))]; v = std::max(1, v - step); }
+        if (auto it = w.files.find(p.id); it != w.files.end()) {
+            auto& c = it->second.concussions;
+            c.erase(std::remove_if(c.begin(), c.end(), [&](int s) { return s < w.year.season - 2; }), c.end()); // the 3-season window
+            it->second.injuryType.clear();
+            it->second.injuryTier.clear();
+            it->second.injuryPart.clear();
+            it->second.injuryRushed = it->second.playingThrough = it->second.hurtLimited = false;
+        }
     }
-    w.log_tx(team, source, playerId, part + ", " + std::to_string(g) + " game(s) (team sees " + std::to_string(static_cast<int>(f.injuryLo)) + "-" + std::to_string(static_cast<int>(f.injuryHi)) + ")");
+}
+
+void roll_prospect_injuries(World& w)
+{
+    const Json& PR = H(w).at("prospects");
+    const Json& TY = H(w).at("injuryTypes");
+    std::vector<std::string> serious;
+    std::vector<double> sw;
+    for (auto it = TY.begin(); it != TY.end(); ++it) {
+        int maxG = 0;
+        for (const auto& o : it.value().at("games")) maxG = std::max(maxG, o[0].get<int>());
+        if (maxG >= 9) { serious.push_back(it.key()); sw.push_back(it.value().value("share", 1.0)); }
+    }
+    for (auto& p : w.st.players) {
+        if (p.status != Status::DraftProspect) continue;
+        PlayerFile& f = w.file(p.id);
+        if (f.medicalFlag || !f.collegeInjury.empty()) continue;
+        Rng r(w.seed ^ Rng::hash("prospect-medical/" + p.id), 29);
+        const double u = r.unit();
+        if (u < PR.value("current", 0.02) && !serious.empty()) {
+            const std::string type = serious[static_cast<std::size_t>(r.weighted(sw))];
+            int g = 0;
+            for (const auto& o : TY.at(type).at("games")) g = std::max(g, o[0].get<int>());
+            f.collegeInjury = type;
+            f.collegeInjuryGames = std::max(1, g / 2 + r.range(0, std::max(1, g / 2))); // part of it heals before camp
+            f.medicalFlag = true;
+        } else if (u < PR.value("current", 0.02) + PR.value("history", 0.06)) {
+            const auto& hp = PR.at("historyProneness");
+            int& v = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
+            v = std::min(99, v + r.range(hp[0].get<int>(), hp[1].get<int>()));
+            f.medicalFlag = true;
+        } else if (u < PR.value("current", 0.02) + PR.value("history", 0.06) + PR.value("concussion", 0.01)) {
+            f.concussions.push_back(w.year.season);
+            f.medicalFlag = true;
+        }
+    }
+}
+
+void college_injuries_at_camp(World& w)
+{
+    for (auto& p : w.st.players) {
+        if (p.teamId.empty() || p.status == Status::DraftProspect) continue;
+        auto it = w.files.find(p.id);
+        if (it == w.files.end() || it->second.collegeInjury.empty()) continue;
+        PlayerFile& f = it->second;
+        const std::string type = f.collegeInjury;
+        const int g = f.collegeInjuryGames;
+        f.collegeInjury.clear();
+        f.collegeInjuryGames = 0;
+        if (g <= 0 || !H(w).at("injuryTypes").contains(type)) continue;
+        Rng r(w.seed ^ Rng::hash("college-injury/" + p.id), 31);
+        const Json& T = H(w).at("injuryTypes").at(type);
+        f.injuryGames = g;
+        f.injuryType = type;
+        f.injuryPart = T.value("part", std::string());
+        f.injuryTier = injury_tier(w, g);
+        f.injurySeverity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
+        f.injuryLo = std::max(0, g - 2);
+        f.injuryHi = g + 2;
+        reach_tier(w, p, f, "", f.injuryTier, r);
+        w.log_tx(p.teamId, "college_injury", p.id, T.value("label", type) + " from his final college season: " + std::to_string(g) + " game(s)");
+    }
 }
 
 void health_week(World& w, const std::string& team, int week)
@@ -100,19 +306,36 @@ void health_week(World& w, const std::string& team, int week)
     const Staff* trainer = staff_of(w, team, "Head athletic trainer");
     const Staff* doctor = staff_of(w, team, "Team doctor");
     const double medical = facility_effect(w, team, "medical");
+    TeamFile& tf = w.teams.at(team);
     InjuryReportWeek rep;
     rep.season = w.year.season;
     rep.week = week;
-    const double bend = H(w).at("report").value("bendBase", 0.08) + H(w).at("report").value("bendPerAggressive", 0.015) * (w.teams.at(team).philosophy.get("aggressive") - 10);
+    const double bend = H(w).at("report").value("bendBase", 0.08) + H(w).at("report").value("bendPerAggressive", 0.015) * (tf.philosophy.get("aggressive") - 10);
+    // the head coach's policy context: a winning record late in the season
+    int wins = 0, games = 0;
+    for (const auto& g : w.season.results)
+        if (g.home == team || g.away == team) {
+            ++games;
+            wins += (g.home == team ? g.homeScore > g.awayScore : g.awayScore > g.homeScore);
+        }
+    const bool late = week >= PH.value("mustWinWeek", 12);
+    const bool contending = games > 0 && wins * 2 >= games;
     for (Player* p : w.on_team(team, Status::Roster)) {
         PlayerFile& f = w.file(p->id);
         f.playingThrough = false;
+        f.hurtLimited = false;
+        f.hurtWish.clear();
         if (f.injuryGames <= 0) {
-            if (!f.injuryPart.empty()) { // just back: a re-injury window for that body part
+            if (!f.injuryType.empty() || !f.injuryPart.empty()) { // just back: a re-injury window for that type
+                f.reinjuryType = f.injuryType;
                 f.reinjuryPart = f.injuryPart;
-                f.reinjuryUntil = w.today + 7 * H(w).at("reinjury").value("weeks", 4);
+                f.reinjuryRushed = f.injuryRushed;
+                f.reinjuryUntil = w.today + 7 * (f.injuryTier == "Major" ? H(w).at("reinjury").value("majorWeeks", 8) : H(w).at("reinjury").value("weeks", 4));
+                f.injuryType.clear();
+                f.injuryTier.clear();
                 f.injuryPart.clear();
                 f.injurySeverity = 0;
+                f.injuryRushed = false;
             }
             continue;
         }
@@ -123,13 +346,37 @@ void health_week(World& w, const std::string& team, int week)
         const double narrow = H(w).at("range").value("narrowPerWeek", 0.5) * (0.5 + srating(w, doctor, "diagnosis") / 20.0);
         f.injuryLo = std::min(static_cast<double>(f.injuryGames), f.injuryLo + narrow);
         f.injuryHi = std::max(static_cast<double>(f.injuryGames), f.injuryHi - narrow);
-        // playing through a minor injury: the medical staff say rest; a willing starter plays
-        const double will = (trait_val(*p, w, "resilience") + trait_val(*p, w, "competitiveness")) / 2.0;
-        if (f.injuryGames <= PH.value("maxGames", 1) && will >= PH.value("minWill", 12) && starter_of(w, team, p->id)) f.playingThrough = true;
-        // the Wednesday report: the truth, and what the team lists
+        // playing through (#33 7c): eligibility, his wish, the call (the user's, else the head coach's policy)
         InjuryReportLine line;
+        const std::string elig = playing_hurt_eligibility(w, f);
+        if (!elig.empty()) {
+            const double will = playing_hurt_will(w, *p);
+            double bar = PH.value("wantWill", 12.0);
+            if (late && contending) bar -= PH.value("lateBoost", 2.0); // a contender in December leans on its hurt players
+            const bool wants = will >= bar;
+            f.hurtWish = wants ? "wants_to_play" : "would_rather_sit";
+            std::string call;
+            if (auto c = tf.hurtCalls.find(p->id); c != tf.hurtCalls.end()) call = c->second;
+            else {
+                const std::string& pol = tf.hurtPolicy;
+                const bool starter = starter_of(w, team, p->id);
+                if (pol == "always_sit" || (pol == "never_moderate" && f.injuryTier == "Moderate") || (pol == "must_win" && !(late && contending))) call = "sit";
+                else call = starter && wants ? (f.injuryTier == "Moderate" ? "limited" : "play") : "sit";
+            }
+            if (call == "play" || call == "limited") {
+                f.playingThrough = true;
+                f.hurtLimited = call == "limited";
+                f.injuryRushed = true;
+            }
+            line.call = call;
+            if (starter_of(w, team, p->id) && ((call == "sit" && wants) || (call != "sit" && !wants)))
+                w.log_tx(team, call == "sit" ? "hurt_sat" : "hurt_played", p->id, call == "sit" ? "sat while he wanted to play hurt" : "played hurt when he'd rather have sat");
+        }
+        // the Wednesday report: the truth, and what the team lists
         line.playerId = p->id;
         line.bodyPart = f.injuryPart;
+        line.type = f.injuryType;
+        line.tier = f.injuryTier;
         line.truth = f.playingThrough ? "Questionable" : f.injuryGames >= 2 ? "Out" : "Doubtful";
         line.reported = line.truth;
         if (r.chance(std::clamp(bend, 0.0, 0.5))) {
@@ -138,16 +385,17 @@ void health_week(World& w, const std::string& team, int week)
         }
         rep.lines.push_back(line);
     }
+    tf.hurtCalls.clear(); // the user's calls are for this week
     // the league finds a misleading report now and then
     if (rep.bent && r.chance(H(w).at("report").value("catchChance", 0.15))) {
         rep.fined = true;
-        w.teams.at(team).cap.cash[cap_season(w)] -= static_cast<Money>(H(w).at("report").value("fine", 100000.0));
+        tf.cap.cash[cap_season(w)] -= static_cast<Money>(H(w).at("report").value("fine", 100000.0));
         w.log_tx(team, "report_fine", "", "fined for a misleading injury report");
     }
     // player reactions for the mood model (MG27): left off while hurt, or labelled while he expects to play
     for (const auto& l : rep.lines)
         if (l.reported != l.truth) w.log_tx(team, "report_reaction", l.playerId, l.reported.empty() ? "left off the report while hurt" : "listed " + l.reported + " (truth: " + l.truth + ")");
-    w.teams.at(team).injuryReports.push_back(rep);
+    tf.injuryReports.push_back(rep);
 }
 
 void health_after_game(World& w, const std::string& team, const std::map<std::string, double>& snapShares)
@@ -167,12 +415,21 @@ void health_after_game(World& w, const std::string& team, const std::map<std::st
         const double mult = H(w).at("rotation").contains(rot) ? H(w).at("rotation").at(rot).value("wear", 1.0) : 1.0;
         f.wear = std::min(1.0, f.wear + WR.at("game").value(p->group, 0.045) * share * mult * toughness_mult(w, *p) * prevention);
         f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear);
-        if (f.playingThrough && share > 0 && r.chance(PH.value("aggravate", 0.2))) {
-            const int extra = r.range(PH.at("aggravateGames")[0].get<int>(), PH.at("aggravateGames")[1].get<int>());
-            f.injuryGames += extra;
-            f.injuryHi += extra;
-            f.playingThrough = false;
-            w.log_tx(team, "injury_aggravated", p->id, "played hurt: " + std::to_string(extra) + " more game(s)");
+        if (f.playingThrough && share > 0) {
+            const double chance = PH.at("aggravate").value(f.injuryTier, 0.2) * (f.hurtLimited ? PH.value("limitedAggravate", 0.7) : 1.0);
+            if (r.chance(chance)) {
+                const int extra = r.range(PH.at("aggravateGames")[0].get<int>(), PH.at("aggravateGames")[1].get<int>());
+                const std::string before = f.injuryTier;
+                f.injuryGames += extra;
+                f.injuryHi += extra;
+                const int total = f.injurySeverity / std::max(1, H(w).value("severityPerGame", 9)) + extra; // games at the injury + the setback
+                f.injurySeverity = std::clamp(total * H(w).value("severityPerGame", 9), 1, 99);
+                const std::string now = injury_tier(w, total);
+                if (tier_rank(now) > tier_rank(before)) { f.injuryTier = now; reach_tier(w, *p, f, before, now, r); }
+                f.playingThrough = false;
+                f.hurtLimited = false;
+                w.log_tx(team, "injury_aggravated", p->id, "played hurt: " + std::to_string(extra) + " more game(s) (" + f.injuryTier + ")");
+            }
         }
     }
 }
@@ -257,20 +514,20 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
 {
     const Json& B = H(w).at("seasonBands");
     const auto f = w.files.find(p.id);
-    const int years = p.yearsPro;
-    const Json& open = B.at("open");
-    double width = years == 0 ? open[0].get<double>() : years <= 4 ? open[1].get<double>() : open[2].get<double>();
-    width = std::max(1.0, width - B.value("teamYear", 0.5) * std::max(0, p.yearsWithTeam));
-    const double watched = games_played(w, team);
-    const double shrink = B.value("shrinkPerWeek", 0.07) * trait_mult(w, team, "bandShrink") * facility_effect(w, team, "film");
-    const double left = std::max(0.0, 1.0 - shrink * watched);
-    if (years >= 5 && watched >= B.value("exactWeeks", 9)) return {static_cast<double>(p.overall), 0.0};
-    width *= left;
-    // until it narrows, the centre leans toward last year's version (regression stays hidden)
+    double open = band_open_width(w, team, p), width = open;
+    if (f != w.files.end() && f->second.bandTeam == team && f->second.bandWidth >= 0) {
+        width = f->second.bandWidth;
+        open = std::max(f->second.bandOpen, 1e-9);
+    }
+    if (width <= 0) return {static_cast<double>(p.overall), 0.0}; // exact
+    const double left = std::clamp(width / open, 0.0, 1.0);
+    // until it narrows, the centre leans toward last year's version (regression stays hidden), plus the
+    // reader's centre error (#28: sd 0.5 + 2.5 x (1 - A / 20) while open)
     const double last = p.prevOverall > 0 ? p.prevOverall : p.overall;
-    double centre = p.overall + B.value("lastYearLean", 1.0) * left * (last - p.overall);
+    Rng r(w.seed ^ Rng::hash("band-centre/" + team + "/" + p.id + "/" + std::to_string(w.year.season)), 43);
+    const double err = r.gauss(0, 1) * centre_error_sd(report_reader(w, team, p.group).judging());
+    double centre = p.overall + B.value("lastYearLean", 1.0) * left * (last - p.overall) + err;
     centre = std::clamp(centre, p.overall - width, p.overall + width);
-    (void)f;
     return {centre, width};
 }
 

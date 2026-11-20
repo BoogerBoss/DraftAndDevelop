@@ -15,7 +15,8 @@ TEST_CASE("review: potential is a soft ceiling — invested growth goes a little
     DataDir dir;
     const PlayerDefs d = load_player_defs(dir);
     const GeneratorData g = load_generator_data(dir, d);
-    const DevSettings s = load_dev_settings(dir, d);
+    DevSettings s = load_dev_settings(dir, d);
+    s.growthNoise = s.declineNoise = 0; // #31: no luck slider; this check wants the plain curve
     CHECK(s.softLimit == doctest::Approx(3));
     PlayerGenerator gen(d, g);
     Rng rng(77);
@@ -35,7 +36,6 @@ TEST_CASE("review: potential is a soft ceiling — invested growth goes a little
     in.snapShare = 1.0;
     in.coaching = 0.9;
     in.practiceFocus = 1.0;
-    in.randomness = 0;
     int bestYoung = 0;
     for (int y = 0; y < 6; ++y) {
         Rng r(1000 + y);

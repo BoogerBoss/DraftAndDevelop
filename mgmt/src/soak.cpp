@@ -123,7 +123,6 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
     const League& L = st.league;
     const Tiebreakers tb = load_tiebreakers(dir);
     const PlaceholderModel model = load_placeholder_model(dir);
-    const double randomness = L.rules.sliders.developmentRandomness;
     PlayerGenerator pg(d, gen);
     pg.next_id = st.nextPlayerId;
 
@@ -216,7 +215,6 @@ SoakResult run_soak(const DataDir& dir, LeagueState st, const PlayerDefs& d, con
             DevInputs in;
             in.snapShare = share.count(p.id) ? share[p.id] : 0.0;
             in.outOfLeague = p.status == Status::FreeAgent;
-            in.randomness = randomness;
             develop_one_year(d, dev, p, in, yr);
         }
         int retired = 0;

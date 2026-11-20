@@ -10,18 +10,6 @@ namespace {
 
 double coverage(const FogSettings& fs, const ScoutSkills& s) { return fs.weeklyBase + fs.weeklyPerOrganisation * s.organisation; }
 
-ScoutSkills blend(const ScoutSkills& a, const ScoutSkills& b, double shareB)
-{
-    ScoutSkills k = a;
-    auto mix = [&](double x, double y) { return x * (1 - shareB) + y * shareB; };
-    k.athleticism = mix(a.athleticism, b.athleticism);
-    k.technique = mix(a.technique, b.technique);
-    k.mental = mix(a.mental, b.mental);
-    k.potential = mix(a.potential, b.potential);
-    k.character = mix(a.character, b.character);
-    return k;
-}
-
 } // namespace
 
 double prospect_base_pct(const FogSettings& fs, const PlayerDefs& pd, const GeneratorData& gen, const Player& p)
@@ -123,20 +111,29 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
 
     std::vector<const Player*> prospects = st.draft_class();
     for (const Player* p : prospects) {
-        const auto [pct, lead] = scouted(*p, prospect_base_pct(fs, pd, *in.gen, *p));
+        auto [pct, lead] = scouted(*p, prospect_base_pct(fs, pd, *in.gen, *p));
+        if (in.lowCertainty && in.lowCertainty->count(p->id)) pct = clampi(roundi(pct * in.lowCertaintyMult), 0, 100); // #33 9
         AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, full, st.seed, st.season};
         tk.players.push_back(assess(fs, pd, *p, ctx));
     }
-    // own players: practice reports by the side's coordinator, with the head coach's share (F12)
-    auto coordFor = [&](const std::string& group) -> const Staff* {
+    // own players: practice reports by the side's reader (#28: one reader per side, the duty holder; F12)
+    auto sideOf = [&](const std::string& group) -> std::string {
         auto in_ = [&](const std::vector<std::string>& v) { return std::find(v.begin(), v.end(), group) != v.end(); };
-        const char* role = in_(sd.offenceGroups) ? "Offensive coordinator" : in_(sd.defenceGroups) ? "Defensive coordinator" : "Special teams coordinator";
+        return in_(sd.offenceGroups) ? "offence" : in_(sd.defenceGroups) ? "defence" : "special";
+    };
+    auto coordFor = [&](const std::string& side) -> const Staff* {
+        const char* role = side == "offence" ? "Offensive coordinator" : side == "defence" ? "Defensive coordinator" : "Special teams coordinator";
         return byRole.count(role) ? byRole[role] : hc;
     };
     for (const Player* p : st.team_players(teamId, true)) {
-        const Staff* coord = coordFor(p->group);
-        ScoutSkills sk = coord ? skills[coord->id] : none;
-        if (hc && coord) sk = blend(sk, skills[hc->id], sd.headCoachShare);
+        const std::string side = sideOf(p->group);
+        ScoutSkills sk = none;
+        bool given = false;
+        if (in.ownReaders)
+            if (auto t = in.ownReaders->find(teamId); t != in.ownReaders->end())
+                if (auto s = t->second.find(side); s != t->second.end()) { sk = s->second; given = true; }
+        if (!given)
+            if (const Staff* coord = coordFor(side)) sk = skills[coord->id];
         const double pct = p->yearsWithTeam >= 1 ? fs.ownVeteranPct : fs.ownNewPct + std::min(20.0, p->snapsLastSeason / 50.0);
         AssessContext ctx{teamId, &sk, clampi(roundi(pct), 0, 100), true, full, st.seed, st.season};
         tk.players.push_back(assess(fs, pd, *p, ctx));
