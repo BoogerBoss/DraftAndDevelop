@@ -101,7 +101,13 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     // Single-high calls are disguised as two-high about 30% of the time (the earlier report's
     // ~30% gap between the shell shown and the coverage played); the safeties rotate at the snap.
     lean_ = rng01() < Scalar(0.5) ? Scalar(1) : Scalar(-1);
-    disguised_ = rng01() < setup_.disguise;
+    const Scalar disguise_roll = rng01();
+    disguised_ = disguise_roll < setup_.disguise;
+    // A two-high call shown as single-high (Rob 2026-11-20): one safety in the middle, the other
+    // rotated down into the box, both to their halves at the snap - on 0.5 x the disguise rate.
+    const bool two_high = setup_.coverage == Coverage::Cover2 || setup_.coverage == Coverage::Tampa2 || setup_.coverage == Coverage::Cover4 ||
+                          setup_.coverage == Coverage::Palms || setup_.coverage == Coverage::Man2;
+    if (two_high) disguised_ = disguise_roll < Scalar(0.5) * setup_.disguise;
     // A blitzer's lane: through the gap at (0, gap_y) yards, then at the QB. In 7-on-7 there's no
     // line to blitz through: he spies the middle as a robber instead.
     auto blitz = [&](int i, Scalar gap_y, Vec2 spot) {
@@ -299,6 +305,59 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
             roles_[6] = role(Job::BracketIn, bside, 9, start_[std::size_t(bk)].y / kMetresPerYard - bside * 2, -14, 14, 14);
             spots[6] = {8, start_[std::size_t(bk)].y / kMetresPerYard - bside * 2.5};
         }
+    }
+
+    // A two-high call shown as single-high: the safety on the lean side sits in the middle, the
+    // other is down in the box at 8 yd (as Cover 3's rotated safety).
+    if (two_high && disguised_) {
+        spots[5] = {13, lean_ * Scalar(2)};
+        spots[6] = {8, -lean_ * Scalar(4)};
+    }
+    // The mug look (Rob 2026-11-20; R: 13 8.1-8.2): two defenders walked up into the A gaps at 1.5 yd
+    // showing pressure. What comes from it depends on the call - the protection can't tell:
+    //  MugBail (Cover 3 / 3 Match): both bail to their hooks;
+    //  MugFire (the fire zone): the lean-side mug is the blitzing Mike, the other bails to the hook;
+    //  MugZero (Cover 0): the A-gap safety and the Mike (on the back) are the mugs;
+    //  the other zone calls: the Mike alone mugs and bails.
+    // A bailing mug takes a show step at the snap (half a yard forward, 0.2 s), then drops.
+    mug_.fill(false);
+    if (setup_.mug && setup_.full_line && !setup_.creeper) {
+        auto mug_at = [&](int i, Scalar s) {
+            spots[i] = {1.5, s * Scalar(1.0)};
+            mug_[std::size_t(i)] = true;
+        };
+        switch (setup_.coverage) {
+        case Coverage::Cover3:
+        case Coverage::Cover3Match:
+            mug_at(4, lean_);
+            if (roles_[6].job == Job::Hook) mug_at(6, -lean_);
+            break;
+        case Coverage::FireZone:
+            mug_at(4, lean_);
+            mug_at(6, -lean_);
+            break;
+        case Coverage::Cover0:
+            mug_at(5, lean_);
+            mug_at(4, -lean_);
+            break;
+        case Coverage::Cover2:
+        case Coverage::Tampa2:
+        case Coverage::Cover4:
+        case Coverage::Palms:
+            mug_at(4, lean_);
+            break;
+        default: break;
+        }
+        for (bool m : mug_) report_.mugged = report_.mugged || m;
+    }
+    // Press-bail: Cover 3's corners show press on #1 (a yard off, inside shade) and bail to their
+    // thirds at the snap.
+    if (setup_.press_bail && (setup_.coverage == Coverage::Cover3 || setup_.coverage == Coverage::Cover3Match)) {
+        for (int i = 0; i < 2; ++i) {
+            const Vec2 rs = start_[std::size_t(i == 0 ? 0 : 3)] / kMetresPerYard;
+            spots[i] = {rs.x + 1, rs.y - (rs.y >= 0 ? Scalar(0.5) : Scalar(-0.5))};
+        }
+        report_.press_bail = true;
     }
 
     lock_.fill(-1);

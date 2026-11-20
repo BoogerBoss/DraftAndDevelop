@@ -12,6 +12,7 @@
 #include "footballsim/passplay.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cmath>
 #include <string>
 
@@ -439,7 +440,15 @@ void PassPlay::presnap_read()
     }
     read_side_ = choose_side();
     sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * r;
-    man_read_ = shell_read_ == Shell::Zero; // his guess until he sees them move
+    // His guess until he sees them move: man against no safety deep - or (Rob 2026-11-20, the press
+    // alert) against one deep with both #1s pressed (within 2 yd of them at the snap).
+    bool press_look = true;
+    for (int k = 0; k < 2; ++k) {
+        const int cb = cb1_[std::size_t(k)];
+        press_look = press_look && cb >= 0 && length(snap_def_[std::size_t(cb)] - start_[std::size_t(k == 0 ? 0 : 3)]) < yards(2);
+    }
+    man_read_ = shell_read_ == Shell::Zero || (press_look && shell_read_ == Shell::Closed);
+    report_.man_guess = man_read_;
     const PassConcept& c = pass_concept();
     for (int k = 0; k < c.step_count; ++k) {
         if (c.steps[std::size_t(k)].branch & (man_read_ ? 2 : 1)) {

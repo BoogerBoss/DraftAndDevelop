@@ -5,6 +5,7 @@
 #include "footballsim/game.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cmath>
 #include <cstdio>
 
@@ -687,6 +688,18 @@ PassSetup Game::setup_for_next()
         }
     }
     s.disguise = clamp(Scalar(dc.disguise) / 100, 0, 1);
+    // More disguise (Rob 2026-11-20; R: 13 10, T): the mug look on 10% of Cover 0 and fire-zone calls
+    // and 5% of the other zone calls (T: at 15% / 8%, 21.2 points and 2.88 sacks a team a game) (not the robber blitz or 2-Man / Cover 1), press-bail on 10% of
+    // Cover 3 / 3 Match - all x the disguise dial / 30 (its league average). Not inside the 5.
+    {
+        const Scalar dk = clamp(Scalar(dc.disguise) / 30, 0, Scalar(3));
+        const bool pressure = s.coverage == Coverage::Cover0 || s.coverage == Coverage::FireZone;
+        const bool zone = s.coverage == Coverage::Cover2 || s.coverage == Coverage::Tampa2 || s.coverage == Coverage::Cover3 ||
+                          s.coverage == Coverage::Cover3Match || s.coverage == Coverage::Cover4 || s.coverage == Coverage::Palms;
+        const Scalar um = u01(), up = u01();
+        s.mug = (pressure || zone) && state_.yardline < 95 && um < (pressure ? Scalar(0.10) : Scalar(0.05)) * dk;
+        s.press_bail = (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) && up < Scalar(0.10) * dk;
+    }
     // Cover 1 with the robber sent: about 45% of Cover 1 calls at league average, 60% on 3rd and medium.
     s.blitz = s.coverage == Coverage::Cover1 && !two_minute && u01() < Scalar(third_medium ? 0.6 : 0.45) * aggressive;
     // Simulated pressure (13 10): a Mike creeper on Cover 3 / 3 Match calls - 26% sims x 40%

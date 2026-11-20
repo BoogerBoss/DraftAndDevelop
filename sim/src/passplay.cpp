@@ -987,6 +987,14 @@ void PassPlay::step(const Input* human)
         man_technique();
         assign_zone_matches();
         for (int i = 0; i < 7; ++i) frame.push_back({defenders_[std::size_t(i)], defender_ai(i)});
+        // The mug look's bailers (Rob 2026-11-20; R: 13 8.2): a show step - half a yard forward for
+        // 0.2 s - then they drop to their jobs.
+        for (int i = 0; i < 7 && phase_ == PlayPhase::Dropback && w_.time() < Scalar(0.2); ++i) {
+            const std::size_t u = std::size_t(i);
+            if (!mug_[u] || roles_[u].job == Job::Blitz) continue;
+            for (BodyInput& bi : frame)
+                if (bi.id == defenders_[u]) bi.input = Input::from_stick(Vec2{-1, 0} * Scalar(0.6));
+        }
         // Play-action: a defender who bit plays the run - two yards downhill toward the fake -
         // until he sees the pass (pa_bite_).
         const int tk = static_cast<int>(w_.tick());
@@ -3445,6 +3453,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(static_cast<std::uint8_t>(steps_used_));
     h.add_u8(man_read_ ? 1 : 0);
     h.add_u8(fooled_ ? 1 : 0);
+    for (bool m : mug_) h.add_u8(m ? 1 : 0);
     for (int i = 0; i < 5; ++i) {
         h.add_u8(converted_[std::size_t(i)]);
         h.add_u8(static_cast<std::uint8_t>(rcv_mz_[std::size_t(i)] | (rcv_man_[std::size_t(i)] ? 4 : 0)));

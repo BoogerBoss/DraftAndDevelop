@@ -352,6 +352,9 @@ struct PassReport {
     int read_branch = 0;           // read engine: 1 the key's trigger fired, 2 the step's default, 3 single-receiver step
     Shell shell_seen = Shell::Closed; // the shell he read before the snap
     bool disguised = false;        // the defence showed a disguised shell
+    bool mugged = false;           // ... showed A-gap pressure and dropped (mug / bail)
+    bool press_bail = false;       // ... showed press and bailed (Cover 3)
+    bool man_guess = false;        // the QB's pre-snap man / zone guess was man
     bool fooled = false;           // a disguise fooled him before the snap
     Scalar reid_time = -1;         // when he re-identified the played shell (s), -1 never needed / never did
     Protection protection = Protection::Jet; // the protection played
@@ -430,7 +433,13 @@ struct PassSetup {
     // The defence matches personnel: a linebacker replaces the nickel across from a tight end or a
     // fullback (11: nickel, 12 / 21: base). backers[0] is the left one (defender 2), [1] the right (3).
     std::array<SkillRatings, 2> backers{linebacker_ratings(), linebacker_ratings()};
-    Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap
+    Scalar disguise = Scalar(0.3); // chance a single-high call shows two-high before the snap (a two-high call shows single-high: x0.5)
+    // More disguise (Rob 2026-11-20): mug - two defenders walk up into the A gaps showing pressure
+    // (Cover 3: both bail; the fire zone: one comes, one bails; Cover 0: both come; the other zone
+    // calls: the Mike alone, bailing); press_bail - Cover 3's corners show press and bail to their
+    // thirds at the snap.
+    bool mug = false;
+    bool press_bail = false;
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
     Protection protection = Protection::Auto;
@@ -694,6 +703,7 @@ private:
     std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
     Scalar lean_ = 1;                           // cover 3 post safety's 60/40 lean
     bool disguised_ = false;                    // single-high call shown as two-high pre-snap
+    std::array<bool, 7> mug_{};                 // walked up into an A gap showing pressure (the mug look)
     std::array<ManTech, 7> man_tech_{};
     std::array<int, 5> jam_until_{};            // receiver held up at the line until this tick
     std::array<bool, 32> tried_{};              // body already had his chance at this ball

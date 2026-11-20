@@ -109,6 +109,31 @@ the lateral area he owns; "carry" is how deep he runs with a vertical before han
 **Disguise** (R, coverage review): a single-high call (Cover 1, 3, 3 Match, fire zone) shows
 two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30% by default
 (`PassSetup::disguise`, the coordinator's disguise dial). They rotate at the snap.
+- **Two-high shown single-high** (Rob 2026-11-20): Cover 2, Tampa 2, quarters, palms and 2-Man show
+  one safety in the middle (13, 2 x lean) and the other down in the box at (8, -4 x lean), both
+  running to their halves at the snap - on 0.5 x the disguise share (15% at the default). The safety
+  rotating up from 8 yd is late to his half: it costs the defence about 0.2 yards a dropback against
+  Cover 2 / 4 when it doesn't fool the QB. (T: 0.6 x with the other disguises, 2.9 sacks a team a game.)
+- **The mug look** (Rob 2026-11-20; R: 13 8.1-8.2): two defenders walked up into the A gaps at
+  (1.5, ±1.0) showing pressure. What it is depends on the call - the protection's count can't tell:
+  - Cover 3 / 3 Match (*MugBail*): the Mike and the weak hook, both bail to their hooks.
+  - Fire zone (*MugFire*): the Mike (his blitz, the lean-side A gap) and the weak safety, who bails
+    to the middle hook.
+  - Cover 0 (*MugZero*): the A-gap safety (rushing) and the Mike (man on the back - he rushes when the
+    back stays in).
+  - Cover 2, Tampa 2, quarters, palms: the Mike alone, bailing.
+  - A bailer takes a show step at the snap (half a yard forward for 0.2 s), then drops to his job.
+  - Measured (T; 11-on-11 tuner, every eligible call mugged, yards a dropback / sacks): fire zone 8.3 /
+    5.0% (9.8 / 4.0% without), Cover 0 4.3 / 7.1% (5.3 / 11.5%: the A-gap safety is picked up more,
+    but the QB's hot comes sooner), Cover 3 7.3 / 1.9% (7.1 / 2.1%), Cover 2 6.5 (5.8): it pays with
+    pressure behind it and costs a little when everyone bails. The QB's run check reads the mugs as
+    walked-up pressure (section 17) - checking out of runs against a bail is the disguise working.
+- **Press-bail** (Rob 2026-11-20): Cover 3 / 3 Match corners show press on #1 (a yard off, half a yard
+  inside) and bail to their thirds at the snap: no jam, and a deep third played from the line. With
+  one safety deep and both #1s pressed, the QB's pre-snap guess is man (section 14).
+- **Call sheet** (T): the mug on 10% of Cover 0 and fire-zone calls and 5% of the other zone calls,
+  press-bail on 10% of Cover 3 / 3 Match - all x the disguise dial / 30; no mug inside the 5 or with a
+  creeper. (T: mugs at 15% / 8% gave 21.2 points and 2.88 sacks a team a game.)
 
 ### Cover 1 (man free) and Cover 1 robber blitz
 | Defender | Spot | Job |
@@ -795,9 +820,14 @@ are all his **decisions** rating (r below = decisions / 100).
   **zero**; two deep, one 4+ yd left of the middle and one 4+ yd right = **two-high**; otherwise
   **one-high**. Honest looks always read right (Cover 2, Tampa 2, quarters, palms, 2-Man two-high;
   Cover 1, Cover 3, 3 Match, fire zone one-high; Cover 0 zero).
-- **Disguise** (12 2.3): a single-high call shown two-high (section 3, 30% of single-high calls)
-  fools him unless he spots it, chance 0.05 + 0.40 x r (disguise quality fixed at average until the
-  coordinator has a dial): 0.17 at 30, 0.37 at 80, 0.45 at 99.
+- **Disguise** (12 2.3): a single-high call shown two-high (section 3, 30% of single-high calls) -
+  or a two-high call shown single-high (15%) - fools him unless he spots it, chance 0.05 + 0.40 x r
+  (disguise quality fixed at average until the coordinator has a dial): 0.17 at 30, 0.37 at 80, 0.45
+  at 99.
+- **The press alert** (Rob 2026-11-20): his pre-snap man / zone guess (which branch the first read
+  takes) is man against no safety deep, or against one deep with both #1s pressed (a defender within
+  2 yd of each at the snap) - fooled by Cover 3's press-bail. He re-reads man or zone after the snap
+  as before.
 - **The side** (12 2.6): symmetric concepts start on the side that scores higher:
   - -1 per underneath defender (under 10 yd deep) more than 4 yd to that side;
   - one-high: +0.8 if the post safety is shaded 2+ yd the other way; +0.4 if the rotated-down
@@ -1698,7 +1728,10 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     13.2%; target 8-10%). The QB throws his pre-snap hot on about a fifth of the snaps he expected
     it (target 50-70%). Full games: 3.4 sacks per team (NFL 2.2-2.8) - the call sheet blitzes and
     stunts more on 3rd and long than the tuner's mix, and the QB doesn't move in the pocket yet.
-  - Disguise beyond the safety shell.
+  - Disguise (section 3 has the mug look, press-bail and two-high shown single-high; Rob 2026-11-20):
+    a disguise-quality dial (how late the rotation shows), the safety rotation timed to the snap count,
+    the mug's late landmark (2 yd shallower for 1.2 s), RatCreeper / FireEdge / Overload5 / TwoHighFire.
+    800 games after all three: 21.7 points, 2.84 sacks a team (a hair over 2.8), 7.16 yards a pass.
 - **Offense:**
   - More formations and personnel (tight ends, two backs).
   - Motion.
