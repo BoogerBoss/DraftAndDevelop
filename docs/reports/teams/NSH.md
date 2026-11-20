@@ -30,6 +30,11 @@ _Showmen; game day built like a concert_
 | President of business operations | Jaysean Benworth | 55 | 9.9 | Poor |  | Professional |
 | Marketing and sales director | Terence Highwick | 40 | 10.7 | Average |  | Competitor |
 | PR director | Vernon Falden | 58 | 15.0 | Poor |  | Grinder |
+| College scout | Felix Key | 42 | 10.9 | Good | Edge | Competitor |
+| College scout | Sione Wilberg | 44 | 13.7 | Good | Edge, LB | Professional |
+| College scout | Silas Wynward | 54 | 13.8 | Great | FB | Diva |
+| College scout | Trerick Cranward | 53 | 8.1 | Average | WR, CB | Competitor |
+| Pro scout | Bart Holford | 43 | 13.0 | Great | OL | Coaster |
 
 ## Roster (true ratings)
 

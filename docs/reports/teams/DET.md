@@ -30,6 +30,11 @@ _Motor City glamour; auto-boom owners, boom and bust_
 | President of business operations | Dash Hartland | 47 | 11.2 | Poor |  | Steady |
 | Marketing and sales director | Christian Haycombe | 40 | 16.3 | Poor |  | Captain |
 | PR director | Anfernee Bradward | 56 | 14.0 | Poor |  | Competitor |
+| College scout | Kade Sutcott | 56 | 10.8 | Average | Edge | Free spirit |
+| College scout | Gregory Avery | 53 | 10.2 | Great | RB, OL | Captain |
+| College scout | Dwayne Colecombe | 58 | 12.3 | Great | LB | Hothead |
+| College scout | Emilio Norbrook | 38 | 12.7 | Good | QB | Competitor |
+| Pro scout | Marvin Battle | 62 | 12.0 | Good | DL, QB | Steady |
 
 ## Roster (true ratings)
 

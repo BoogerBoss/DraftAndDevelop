@@ -30,6 +30,11 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 | President of business operations | Dash Chesterward | 54 | 10.9 | Average |  | Hothead |
 | Marketing and sales director | Bowen Melhurst | 44 | 12.3 | Poor |  | Coaster |
 | PR director | Duane Crosscombe | 47 | 13.0 | Average |  | Diva |
+| College scout | Marshall Wardcott | 40 | 11.9 | Good | OL, CB | Mentor |
+| College scout | Joey Wardley | 47 | 11.8 | Average | RB | Professional |
+| College scout | Jamond Chukwu | 59 | 11.3 | Good | TE | Competitor |
+| College scout | Emeka Woodhurst | 42 | 11.7 | Good | Edge | Steady |
+| Pro scout | Rob Branham | 55 | 12.8 | Good | FB, DL | Mercenary |
 
 ## Roster (true ratings)
 

@@ -30,6 +30,11 @@ _Proud river town, royal purple tradition_
 | President of business operations | Joseph Garrsley | 37 | 13.0 | Average |  | Captain |
 | Marketing and sales director | Clark Castillo | 35 | 17.0 | Poor |  | Diva |
 | PR director | Kenneth Wynberg | 41 | 16.3 | Poor |  | Grinder |
+| College scout | Treron Granton | 38 | 12.3 | Great | FB | Grinder |
+| College scout | Knox Crawstone | 35 | 13.3 | Great | FB, CB | Grinder |
+| College scout | Desmond Cranham | 64 | 12.2 | Great | DL, FB | Steady |
+| College scout | Kirk Pemmore | 37 | 12.0 | Great | CB, OL | Mentor |
+| Pro scout | Edward Nelson | 42 | 14.1 | Great | S | Steady |
 
 ## Roster (true ratings)
 

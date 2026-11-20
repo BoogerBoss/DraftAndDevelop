@@ -30,6 +30,11 @@ _Pack-hunting, swarming defence; born a rival to Seattle_
 | President of business operations | Alan Onwuka | 46 | 7.0 | Poor |  | Professional |
 | Marketing and sales director | Ashton Benburn | 56 | 12.0 | Poor |  | Grinder |
 | PR director | Deandre Holward | 44 | 8.3 | Poor |  | Competitor |
+| College scout | Fernando Woodbrook | 48 | 10.6 | Average | CB | Mentor |
+| College scout | Jayrell Norson | 38 | 10.3 | Average | TE, LB | Captain |
+| College scout | Fitzgerald Carter | 47 | 11.4 | Good | Edge | Competitor |
+| College scout | LaMond Chesterford | 35 | 9.4 | Average | DL | Mercenary |
+| Pro scout | Jayrell Stanwell | 49 | 12.2 | Good | S | Steady |
 
 ## Roster (true ratings)
 

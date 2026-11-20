@@ -56,13 +56,13 @@ TEST_CASE("staff: 24 shared ratings and the P9b role map load")
                           "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "Position coach", "Quality control coach",
                           "Team doctor", "Head athletic trainer", "Physio", "Strength and conditioning coach", "Director of team operations"})
         CHECK_NOTHROW(f.sd.role(r));
-    CHECK(f.sd.teamStaff.size() == 17); // MG25: + position coaches, S&C, doctor, trainer; MG32: + 3 business staff
+    CHECK(f.sd.teamStaff.size() == 22); // MG25: + position coaches, S&C, doctor, trainer; MG32: + 3 business staff; FS7: + 4 college scouts, + 1 pro scout
 }
 
 TEST_CASE("staff: every team gets its stage 4-5 staff with sane ratings, fits and scout traits")
 {
     const auto& f = fx();
-    CHECK(f.st.staff.size() == 32 * 17);
+    CHECK(f.st.staff.size() == 32 * 22);
     int ownBest = 0;
     for (const auto& s : f.st.staff) {
         CHECK(s.ratings.size() == 24);

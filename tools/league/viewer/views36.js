@@ -354,6 +354,41 @@
     view.append(card("Top 64 of the class by group (with the tried shift)", Charts.bar(counts, { labelW: 60, width: 460, rowH: 16 })));
     bigBoard(view);
   };
+  // ---------------------------------------------------------------- Scouting (#36: jobs, queues, three tracks)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["scouting", "Scouting"]);
+  VIEWS.scouting = (view) => {
+    intro(view, "Scouting", "What each team knows about the coming class and how it found out: three tracks (football, character, medical), the jobs its scouts are on, their queues, this week's results and the searches the staff recommend. Every number here is the team's own knowledge, never the truth.");
+    if (!need(view, "franchise-draft")) return;
+    const S = DATA["franchise-draft"].scouting;
+    if (!S) { view.append(card("Scouting", h("div", {}, "No scouting data in this run."))); return; }
+    const cov = Object.entries(S.coverage).map(([t, c]) => ({ t, ...c }));
+    view.append(wide("Coverage of the coming class (football %: deep 75+, fundamental 50-75, light 25-50, floor under 25; #36 targets by draft day ~50 / 120 / 140 / 75)", UI.table([
+      { label: "Team", get: (r) => teamName(r.t) }, { label: "Deep", get: (r) => r.deep, num: true }, { label: "Fundamental", get: (r) => r.fundamental, num: true },
+      { label: "Light", get: (r) => r.light, num: true }, { label: "Floor", get: (r) => r.floor, num: true },
+      { label: "Character 50+", get: (r) => r.character50, num: true }, { label: "Medical 50+", get: (r) => r.medical50, num: true },
+      { label: "Interviews", get: (r) => r.interviews, num: true }, { label: "Visits", get: (r) => r.visits, num: true }], cov)));
+    view.append(card(`${teamName(S.team)}: scouts (players a week, queue, ETA)`, UI.table([
+      { label: "Scout", get: (s) => s.name }, { label: "Role", get: (s) => s.role }, { label: "A week", get: (s) => s.capacity, num: true },
+      { label: "Gain", get: (s) => s.gain, num: true }, { label: "Queued", get: (s) => s.queued, num: true }, { label: "ETA (weeks)", get: (s) => s.etaWeeks, num: true },
+      { label: "Overloaded", get: (s) => (s.overloadWeeks >= 3 ? `${s.overloadWeeks} weeks` : "") }, { label: "Expertise", get: (s) => (s.expertise || []).join(", ") }], S.scouts)));
+    const open = S.jobs.filter((j) => !j.finished);
+    view.append(wide(`${teamName(S.team)}: jobs (${open.length} open of ${S.jobs.length})`, UI.table([
+      { label: "Job", get: (j) => j.label }, { label: "Type", get: (j) => j.type.replace("_", " ") }, { label: "Focus", get: (j) => j.focus },
+      { label: "Scout", get: (j) => j.scout }, { label: "Progress", get: (j) => `${j.done} of ${j.total}` }, { label: "", get: (j) => (j.finished ? "done" : j.automatic ? "auto" : "") }], S.jobs.slice(-40).reverse())));
+    if (S.recommended.length) view.append(card("The staff recommend", UI.table([{ label: "Search", get: (r) => r.reason }], S.recommended)));
+    view.append(wide(`This week's scouting report (${S.report.length} lines; interviews ${S.interviewsUsed}, visits ${S.visitsUsed}, pro days ${S.proDaysAttended})`, UI.table([
+      { label: "Player", get: (l) => (l.player ? h("a", { href: "#player/" + l.player }, person(l.player).name) : "(team or sweep)") },
+      { label: "Job", get: (l) => l.job }, { label: "Football", get: (l) => l.football, num: true }, { label: "Character", get: (l) => l.character, num: true },
+      { label: "Medical", get: (l) => l.medical, num: true }, { label: "New", get: (l) => l.unlocked.join("; ") }], S.report.slice(0, 60))));
+    const c = S.prospectColumns, ix = (k) => c.indexOf(k);
+    const rows = S.prospects.slice().sort((a, b) => (a[ix("consensusRank")] || 999) - (b[ix("consensusRank")] || 999));
+    view.append(wide(`${teamName(S.team)}: what it knows on the class (Scouted: football · character · medical, and the next unlock on each)`, UI.table([
+      { label: "Rank", get: (r) => r[ix("consensusRank")] || "", num: true }, { label: "Prospect", get: (r) => h("a", { href: "#player/" + r[0] }, r[1]) },
+      { label: "Pos", get: (r) => r[ix("group")] }, { label: "Football %", get: (r) => r[ix("football")], num: true }, { label: "Next", get: (r) => r[ix("footballNext")] },
+      { label: "Character %", get: (r) => r[ix("character")], num: true }, { label: "Next", get: (r) => r[ix("characterNext")] },
+      { label: "Medical %", get: (r) => r[ix("medical")], num: true }, { label: "Next", get: (r) => r[ix("medicalNext")] },
+      { label: "Notes found", get: (r) => r[ix("notes")].join("; ") }], rows.slice(0, 150))));
+  };
   // ---------------------------------------------------------------- Free agency day by day (MG21)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["freeagency", "Free agency"]);
   VIEWS.freeagency = (view, args) => {

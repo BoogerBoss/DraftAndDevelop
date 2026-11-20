@@ -1,6 +1,8 @@
 #include "footballmgmt/franchise_export.h"
 
 #include "footballmgmt/duties.h"
+#include "footballmgmt/knowledge.h"
+#include "footballmgmt/scoutjobs.h"
 
 #include <algorithm>
 #include <set>
@@ -327,6 +329,46 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["classTiersAtDraft"] = hist;
         OJson adj = OJson::parse(w.draftData.classTiers.at("pickValueAdj").dump());
         j["tierModel"] = {{"levels", OJson::parse(w.draftData.classTiers.at("levels").dump())}, {"pickValueAdj", adj}, {"nextYearFactor", w.draftData.classTiers.value("nextYearFactor", 0.5)}};
+        // FS5-FS7 (#36): one team's scouting page (its jobs, scouts, this week's report, the searches its staff
+        // recommend, the three %s on every prospect with the next unlock) and every team's coverage of the class
+        {
+            const std::string me = w.L.teams.front().id;
+            OJson sc = OJson::parse(scouting_json(w, me).dump());
+            sc["team"] = me;
+            OJson rows = OJson::array();
+            const char* names[3] = {"football", "character", "medical"};
+            for (const Player* p : w.st.draft_class()) {
+                OJson r = OJson::array({p->id, p->name(), p->group, consensus_rank(w, p->id)});
+                for (int t = 0; t < 3; ++t) {
+                    const double pct = known_pct(w, me, *p, t);
+                    const auto nu = next_unlock(w, t, pct);
+                    r.push_back(round1(pct));
+                    r.push_back(nu.first < 0 ? OJson(w.fog.tracks.at("complete").value(names[t], "")) : OJson(std::to_string(nu.first) + " %: " + nu.second));
+                }
+                const Known* k = known_of(w, me, p->id);
+                OJson notes = OJson::array();
+                for (int i = 0; k && i < w.fog.note_count(); ++i)
+                    if (k->found >> i & 1ULL) notes.push_back(note_spec(w.fog, w.pd, *p, i).text);
+                r.push_back(notes);
+                rows.push_back(r);
+            }
+            sc["prospects"] = rows;
+            sc["prospectColumns"] = OJson::array({"id", "name", "group", "consensusRank", "football", "footballNext", "character", "characterNext", "medical", "medicalNext", "notes"});
+            OJson cov = OJson::object();
+            for (const auto& t : w.L.teams) {
+                int deep = 0, fund = 0, light = 0, floor = 0, ch50 = 0, md50 = 0;
+                for (const Player* p : w.st.draft_class()) {
+                    const double f = known_pct(w, t.id, *p, TrFootball);
+                    (f >= 75 ? deep : f >= 50 ? fund : f >= 25 ? light : floor)++;
+                    ch50 += known_pct(w, t.id, *p, TrCharacter) >= 50;
+                    md50 += known_pct(w, t.id, *p, TrMedical) >= 50;
+                }
+                cov[t.id] = {{"deep", deep}, {"fundamental", fund}, {"light", light}, {"floor", floor}, {"character50", ch50}, {"medical50", md50},
+                             {"interviews", w.teams.at(t.id).interviewsUsed}, {"visits", w.teams.at(t.id).visitsUsed}};
+            }
+            sc["coverage"] = cov;
+            j["scouting"] = sc;
+        }
         files["franchise-draft.json"] = j;
     }
     // ---- franchise-trades.json: every trade with each side's valuation, and the pro scouts' reports (MG22)

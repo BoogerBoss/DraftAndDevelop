@@ -30,6 +30,11 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 | President of business operations | Fletcher Sharpe | 36 | 8.6 | Poor |  | Mentor |
 | Marketing and sales director | Timothy Hartman | 53 | 10.7 | Poor |  | Professional |
 | PR director | Baker Stoneell | 47 | 9.7 | Poor |  | Professional |
+| College scout | Maronte Belford | 61 | 8.6 | Average | FB, WR | Free spirit |
+| College scout | Tymarcus Medcott | 39 | 13.5 | Good | DL | Steady |
+| College scout | Fernando Dunton | 51 | 10.9 | Good | S, DL | Steady |
+| College scout | Darnell Halcombe | 43 | 13.2 | Great | CB | Mercenary |
+| Pro scout | Quinmond Barkden | 43 | 11.4 | Good | LB, DL | Mercenary |
 
 ## Roster (true ratings)
 

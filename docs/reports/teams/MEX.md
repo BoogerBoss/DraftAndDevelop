@@ -30,6 +30,11 @@ _Huge fan base, altitude; first team outside the US_
 | President of business operations | Kenjuan Garrson | 41 | 13.0 | Poor |  | Competitor |
 | Marketing and sales director | Teronte Warley | 42 | 12.7 | Poor |  | Steady |
 | PR director | Marcel Stockwick | 44 | 13.7 | Poor |  | Steady |
+| College scout | Pace Sumwin | 51 | 12.8 | Good | CB | Professional |
+| College scout | Jaden Penard | 44 | 12.9 | Great | QB, TE | Steady |
+| College scout | Callum Stonewell | 39 | 12.5 | Good | S, Edge | Coaster |
+| College scout | Lamar Harley | 36 | 12.8 | Good | DL | Hothead |
+| Pro scout | Alofa Birchfield | 55 | 10.5 | Good | Edge | Steady |
 
 ## Roster (true ratings)
 

@@ -30,6 +30,11 @@ _Old-school defence, cold-weather fortress in December_
 | President of business operations | Shanmarcus Penard | 41 | 10.0 | Poor |  | Mentor |
 | Marketing and sales director | Richard Brookwell | 43 | 13.0 | Poor |  | Hothead |
 | PR director | Terante Dorhurst | 39 | 12.3 | Poor |  | Mercenary |
+| College scout | Alton Atherburn | 42 | 12.1 | Great | RB, OL | Steady |
+| College scout | Shanandre Wescott | 37 | 12.5 | Great | DL | Steady |
+| College scout | Termarcus Hollberg | 34 | 11.2 | Great | OL, CB | Steady |
+| College scout | DeRius Drumward | 44 | 8.8 | Good | QB, RB | Mercenary |
+| Pro scout | Sebastian Wardsley | 48 | 13.5 | Good | QB | Competitor |
 
 ## Roster (true ratings)
 

@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
@@ -677,6 +678,8 @@ void play_game_day(World& w)
         approval_week(w, team);
         owner_week(w, team); // MG31: standing, the emergency meeting, firing
     }
+    for (const auto& g : w.season.schedule.games)
+        if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
     story_week(w, wk); // MG30: the storyteller, press conferences, the recap
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
@@ -815,6 +818,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ensure_picks(W);
                 generate_classes(W);
                 roll_prospect_injuries(W); // #33 9
+                scouting_new_class(W);     // FS7: a new class: interviews and visits reset
             }
             else if (e->id == "cutdown") { training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); } // MG25: camp first; MG28: the room re-forms
             else if (e->id == "waivers_ps") ai_form_practice_squads(W);
@@ -863,7 +867,15 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
         practice_daily(W);   // #22: camp, day by day
-        if (development_day(W)) { step = "development_week"; development_week(W); knowledge_week(W); } // progression.md section 5; FS3 own reads
+        if (development_day(W)) { step = "development_week"; development_week(W); knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
+        {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft
+            const int combine = W.year.day_of("combine"), draft = W.year.day_of("draft");
+            const Json& D = W.fog.tracks.at("sources").at("dates");
+            if (W.today == combine + D.value("allStarFromCombine", -35)) scouting_all_star(W);
+            if (W.today == combine) { step = "scouting_combine"; scouting_combine(W); }
+            if (W.today == draft + D.value("proDaysFromDraft", -30)) scouting_pro_days(W);
+            if (W.today == draft + D.value("visitsFromDraft", -21)) scouting_visits(W);
+        }
         health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         league_discipline_daily(W); // MG29: rulings

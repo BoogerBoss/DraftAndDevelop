@@ -30,6 +30,11 @@ _Rose from the ashes; loud, proud home crowd_
 | President of business operations | Jeffrey Granden | 59 | 11.8 | Poor |  | Coaster |
 | Marketing and sales director | Archie Wynland | 47 | 13.0 | Poor |  | Steady |
 | PR director | Eddie Crawward | 44 | 12.0 | Poor |  | Captain |
+| College scout | Lewis Washington | 33 | 11.6 | Good | FB | Steady |
+| College scout | Laonte Hatherton | 50 | 9.6 | Good | Edge, DL | Steady |
+| College scout | DaMond Lamworth | 32 | 11.8 | Good | DL, TE | Mercenary |
+| College scout | Eli Morwell | 38 | 9.9 | Good | WR | Professional |
+| Pro scout | Kenvin Westby | 62 | 10.3 | Good | WR | Hothead |
 
 ## Roster (true ratings)
 

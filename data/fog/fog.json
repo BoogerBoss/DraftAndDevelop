@@ -119,8 +119,16 @@
       "allStarBoost": 0.25, "allStarAttendees": 110,
       "gameStarter": [3, 0, 0], "gameBit": [1, 0, 0], "gameStarterShare": 0.3,
       "freeAgentTalks": [0, 10, 0],
-      "jointPractice": 1.0
+      "jointPractice": 1.0,
+      "searchFind": 5, "sweepEach": 3,
+      // when the draft-process sources happen: days from the combine (the all-star game's week) and from the draft
+      "dates": { "allStarFromCombine": -35, "proDaysFromDraft": -30, "visitsFromDraft": -21 }
     },
+    // The AI's college scouting (#36 section 3c, coverage targets by draft day): its board's top `deep` prospects worked
+    // toward deepTo %, the next `fundamental` toward fundamentalTo, the next `light` toward lightTo; each college scout
+    // spends one week in sweepEvery on a sweep (a part of the draft, ranks sweepFrom-sweepTo, or hidden gems).
+    "aiTargets": { "deep": 50, "deepTo": 85, "fundamental": 120, "fundamentalTo": 62, "light": 140, "lightTo": 35,
+                   "sweepEvery": 4, "sweepFrom": 120, "sweepTo": 330 },
     // Your own players (#36 section 3 table): football and character a week in camp and in season (x exposure), the
     // camp-opening meeting and exit interview (character), offseason programme weeks; medical 100 from your physical.
     "own": { "campFootball": 8, "seasonFootball": 3, "campCharacter": 6, "seasonCharacter": 2, "meeting": 10, "offseasonFootball": 1.5 },
@@ -152,10 +160,11 @@
     "complete": { "football": "Complete report", "character": "We know him", "medical": "Full records" }
   },
 
-  // Notes (F6): hidden ratings and tendencies are never numbers. A note appears when the truth is
-  // past the threshold and the scout picks it up (chance = pct/100 x (0.5 + skill/40)); a wrong note
-  // appears falseNoteChance of the time.
-  "falseNoteChance": 0.03,
+  // Notes (F6, #36 section 2): hidden ratings and tendencies are never numbers. A note appears when the truth is
+  // past the threshold and the scout picks it up (chance = pct/100 x (0.5 + skill/40)). A note whose threshold the
+  // truth isn't past is rolled once as a wrong note: falseNoteChance x pct/100 x (skillHigh - skill/20 x skillSpan),
+  // so about 3 % of the notes shown are wrong, more for weak judges (#36 soak checks).
+  "falseNoteChance": 0.004,
   "hiddenNotes": [
     { "hidden": "injury_proneness", "above": 15, "text": "Injury prone", "source": "medical" },
     { "hidden": "injury_severity", "above": 15, "text": "Injuries tend to be serious", "source": "medical" },

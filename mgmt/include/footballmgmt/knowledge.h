@@ -48,6 +48,15 @@ void knowledge_meeting(World& w);
 // Which part of the league year today is: "programme" (offseason programme), "camp", "season" or "" (#36 own gains).
 std::string knowledge_phase(const World& w);
 
+// FS8: what a team believes a player's overall and overall potential are (#25, #36; AI decisions read this, never the
+// truth). Own players: inside his seasonal band; everyone else: the truth plus an error that shrinks with the team's
+// football % and its director's judging (the same error model as the scouting report), fixed for the league year.
+// An empty team = the league's view (the truth).
+struct Belief {
+    double overall = 0, potential = 0;
+};
+Belief believed(const World& w, const std::string& team, const Player& p);
+
 // The consensus board rank of a prospect in the upcoming class (0 = not in it); cached per week.
 int consensus_rank(const World& w, const std::string& playerId);
 

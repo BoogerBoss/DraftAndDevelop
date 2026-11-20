@@ -30,6 +30,11 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 | President of business operations | Rory Lockridge | 36 | 11.9 | Poor |  | Grinder |
 | Marketing and sales director | Louis Halden | 45 | 9.0 | Poor |  | Professional |
 | PR director | Lincoln Belward | 46 | 11.0 | Poor |  | Steady |
+| College scout | Tyrius Emmons | 46 | 12.1 | Good | WR, Edge | Coaster |
+| College scout | Troy Aldford | 53 | 12.3 | Good | DL, TE | Professional |
+| College scout | Edward Lindwin | 51 | 8.8 | Average | FB, QB | Steady |
+| College scout | Nicholas Craig | 42 | 10.7 | Good | LB | Steady |
+| Pro scout | Joel Drumman | 50 | 10.6 | Good | OL | Steady |
 
 ## Roster (true ratings)
 

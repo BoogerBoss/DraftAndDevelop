@@ -19,11 +19,11 @@ Seasons played:
 |---|---|
 | 2027 | Seattle Evergreens |
 | 2028 | Minneapolis Pines |
-| 2029 | Detroit Chrome |
-| 2030 | Kansas City Twisters |
-| 2031 | Miami Sol |
-| 2032 | Munich Monks |
-| 2033 | Nashville Troubadours |
-| 2034 | Minneapolis Pines |
-| 2035 | Cleveland Iron |
-| 2036 | Madrid Imperials |
+| 2029 | Paris Lumière |
+| 2030 | Chicago Blizzard |
+| 2031 | Baltimore Harbormasters |
+| 2032 | Baltimore Harbormasters |
+| 2033 | Vancouver Orcas |
+| 2034 | Detroit Chrome |
+| 2035 | Kansas City Twisters |
+| 2036 | Boston Freedom |

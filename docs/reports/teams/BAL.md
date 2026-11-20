@@ -30,6 +30,11 @@ _Harbour town, blue-collar; masters of their own waters_
 | President of business operations | Doug Aldmore | 40 | 11.2 | Poor |  | Steady |
 | Marketing and sales director | Dearius Deanden | 43 | 9.7 | Poor |  | Hothead |
 | PR director | Vashon Glader | 46 | 14.7 | Poor |  | Steady |
+| College scout | Timothy Harwick | 47 | 11.8 | Good | FB, DL | Grinder |
+| College scout | Boyd Farnward | 55 | 12.2 | Good | TE, Edge | Mercenary |
+| College scout | Trearius Cliffdale | 47 | 13.0 | Great | Edge, OL | Competitor |
+| College scout | Tyjuan Jimenez | 50 | 10.6 | Good | Edge, S | Diva |
+| Pro scout | Tobias Ridley | 54 | 11.1 | Good | OL | Steady |
 
 ## Roster (true ratings)
 

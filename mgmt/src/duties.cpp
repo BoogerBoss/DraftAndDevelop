@@ -33,12 +33,59 @@ const Staff* staff_by_id(const World& w, const std::string& id)
     return it == ix.byId.end() ? nullptr : it->second;
 }
 
+// team -> role -> staff in order, rebuilt when the staff vector moves or changes size (staff never change teams)
 const Staff* first_of(const World& w, const std::string& team, const std::string& role, int index = 0)
 {
-    int k = 0;
-    for (const auto& s : w.st.staff)
-        if (s.teamId == team && s.role == role && k++ == index) return &s;
-    return nullptr;
+    struct Index {
+        std::uint64_t w = 0;
+        const Staff* data = nullptr;
+        std::size_t n = 0;
+        std::map<std::string, std::map<std::string, std::vector<const Staff*>>> byTeam;
+    };
+    static thread_local Index ix;
+    if (ix.w != w.serial || ix.data != w.st.staff.data() || ix.n != w.st.staff.size()) {
+        ix.w = w.serial;
+        ix.data = w.st.staff.data();
+        ix.n = w.st.staff.size();
+        ix.byTeam.clear();
+        for (const auto& s : w.st.staff) ix.byTeam[s.teamId][s.role].push_back(&s);
+    }
+    const auto t = ix.byTeam.find(team);
+    if (t == ix.byTeam.end()) return nullptr;
+    const auto r = t->second.find(role);
+    if (r == t->second.end() || index < 0 || index >= static_cast<int>(r->second.size())) return nullptr;
+    return r->second[static_cast<std::size_t>(index)];
+}
+
+// The holders of every duty and every coach's load for one team, cached until a duty list or the staff changes.
+struct TeamDuties {
+    std::uint64_t key = 0;
+    std::map<std::string, std::vector<const Staff*>> holders;
+    std::map<const Staff*, double> load;
+};
+
+std::vector<const Staff*> holders_uncached(const World& w, const std::string& team, const std::string& duty);
+
+const TeamDuties& team_duties(const World& w, const std::string& team)
+{
+    static thread_local std::map<std::pair<std::uint64_t, std::string>, TeamDuties> cache;
+    std::uint64_t key = reinterpret_cast<std::uintptr_t>(w.st.staff.data()) * 1000003ULL + w.st.staff.size();
+    if (const auto t = w.teams.find(team); t != w.teams.end())
+        for (const auto& [id, v] : t->second.duties) {
+            key = key * 1099511628211ULL + v.size() + 1;
+            for (const auto& s : v) key = key * 31ULL + std::hash<std::string>{}(s);
+        }
+    TeamDuties& c = cache[{w.serial, team}];
+    if (c.key == key && !c.holders.empty()) return c;
+    if (cache.size() > 4096) { cache.clear(); return team_duties(w, team); } // old worlds' entries
+    c = TeamDuties{};
+    c.key = key;
+    for (const auto& d : w.sd.dutyList) {
+        auto h = holders_uncached(w, team, d.id);
+        for (const Staff* s : h) c.load[s] += std::ceil(d.load / static_cast<double>(h.size()));
+        c.holders[d.id] = std::move(h);
+    }
+    return c;
 }
 
 double srating(const World& w, const Staff& s, const std::string& key) { return s.ratings[static_cast<std::size_t>(w.sd.rating(key))]; }
@@ -94,6 +141,15 @@ bool is_coach(const World& w, const Staff& s)
 
 std::vector<const Staff*> duty_holders(const World& w, const std::string& team, const std::string& duty)
 {
+    const TeamDuties& c = team_duties(w, team);
+    const auto it = c.holders.find(duty);
+    return it == c.holders.end() ? std::vector<const Staff*>{} : it->second;
+}
+
+namespace {
+
+std::vector<const Staff*> holders_uncached(const World& w, const std::string& team, const std::string& duty)
+{
     std::vector<const Staff*> out;
     const auto t = w.teams.find(team);
     if (t != w.teams.end())
@@ -106,6 +162,8 @@ std::vector<const Staff*> duty_holders(const World& w, const std::string& team, 
         if (const Staff* s = first_of(w, team, d->defaultRole)) out.push_back(s);
     return out;
 }
+
+} // namespace
 
 std::string set_duty(World& w, const std::string& team, const std::string& duty, const std::vector<std::string>& staffIds)
 {
@@ -147,12 +205,9 @@ double coach_capacity(const World& w, const Staff& s)
 
 double coach_load(const World& w, const Staff& s)
 {
-    double load = 0;
-    for (const auto& d : duty_defs(w)) {
-        const auto h = duty_holders(w, s.teamId, d.id);
-        if (holds(h, s)) load += std::ceil(d.load / static_cast<double>(h.size()));
-    }
-    return load;
+    const TeamDuties& c = team_duties(w, s.teamId);
+    const auto it = c.load.find(&s);
+    return it == c.load.end() ? 0.0 : it->second;
 }
 
 double coach_effectiveness(const World& w, const Staff& s)

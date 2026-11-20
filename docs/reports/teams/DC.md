@@ -30,6 +30,11 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 | President of business operations | Torrance Belcombe | 56 | 11.9 | Poor |  | Steady |
 | Marketing and sales director | Gavin Sutmore | 54 | 8.7 | Poor |  | Diva |
 | PR director | Will Hartwick | 43 | 9.7 | Poor |  | Professional |
+| College scout | Ty Langton | 36 | 11.9 | Good | QB, FB | Locker-room cancer |
+| College scout | Quinion Garcia | 40 | 10.1 | Average | TE, FB | Professional |
+| College scout | Reed Woodcombe | 48 | 13.1 | Good | CB, S | Grinder |
+| College scout | Raekwon Drumridge | 50 | 12.0 | Good | LB, QB | Competitor |
+| Pro scout | Tervin Shelard | 33 | 14.4 | Good | QB, FB | Mentor |
 
 ## Roster (true ratings)
 

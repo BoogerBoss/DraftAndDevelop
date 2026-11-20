@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "footballmgmt/draft.h"
+#include "footballmgmt/rng.h"
 #include "footballmgmt/reports.h"
 
 namespace fmgmt {
@@ -239,6 +240,58 @@ void knowledge_meeting(World& w)
     const double m = TR(w).at("own").value("meeting", 10.0);
     for (const auto& p : w.st.players)
         if (on_team(p, p.teamId)) knowledge_gain(w, p.teamId, p, {0, m, 0});
+}
+
+namespace {
+
+// A team's director's judging (overall: athleticism, technique, mental; Projection for potential), cached per week.
+std::pair<double, double> director_judging(const World& w, const std::string& team)
+{
+    struct Cache {
+        std::uint64_t w = 0;
+        int week = -1;
+        std::map<std::string, std::pair<double, double>> byTeam;
+    };
+    static thread_local Cache c;
+    if (c.w != w.serial || c.week != w.today / 7) {
+        c.w = w.serial;
+        c.week = w.today / 7;
+        c.byTeam.clear();
+        for (const auto& s : w.st.staff)
+            if (s.role == "Director of player personnel" && !c.byTeam.count(s.teamId)) {
+                const ScoutSkills k = scout_skills(w.sd, s);
+                c.byTeam[s.teamId] = {(k.athleticism + k.technique + k.mental) / 3.0, k.potential};
+            }
+    }
+    auto it = c.byTeam.find(team);
+    return it == c.byTeam.end() ? std::pair<double, double>{10.0, 10.0} : it->second;
+}
+
+} // namespace
+
+Belief believed(const World& w, const std::string& team, const Player& p)
+{
+    Belief b{static_cast<double>(p.overall), p.overallPotential};
+    if (team.empty()) return b;
+    const FogSettings& fs = w.fog;
+    const double fb = known_pct(w, team, p, TrFootball) / 100.0;
+    const KeyedNoise kn{w.seed ^ Rng::hash("belief/" + team + "/" + std::to_string(w.year.season))};
+    const auto [judge, projection] = director_judging(w, team);
+    const double zo = kn.gauss(p.id + "/o"), zp = kn.gauss(p.id + "/p");
+    if (on_team(p, team)) {
+        // inside his seasonal band (#25 section 2): a half-width h reads within about h / 2
+        const auto f = w.files.find(p.id);
+        const double h = f != w.files.end() && f->second.bandTeam == team && f->second.bandWidth >= 0 ? f->second.bandWidth : 0.0;
+        b.overall = p.overall + std::clamp(zo * h * 0.5, -h, h);
+    } else {
+        const double sd = (fs.noiseBase * (1.0 - fb) + fs.noiseFloor) * (fs.skillHigh - judge / 20.0 * fs.skillSpan) * 0.5;
+        b.overall = p.overall + zo * sd;
+    }
+    const double psd = (fs.potentialNoiseBase * (1.0 - fb) + fs.potentialNoiseFloor) * (fs.skillHigh - projection / 20.0 * fs.skillSpan);
+    b.potential = p.overallPotential + zp * psd;
+    b.overall = std::clamp(b.overall, 0.0, 99.0);
+    b.potential = std::clamp(std::max(b.potential, b.overall - 3.0), 0.0, 99.0);
+    return b;
 }
 
 void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct)

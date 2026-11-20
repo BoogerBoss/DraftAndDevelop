@@ -30,6 +30,11 @@ _Rich aristocrats who expect to win_
 | President of business operations | Vernon Caldward | 53 | 12.1 | Poor |  | Mercenary |
 | Marketing and sales director | Shanion Harhurst | 39 | 12.7 | Poor |  | Professional |
 | PR director | Kane Clayson | 44 | 10.0 | Poor |  | Competitor |
+| College scout | Jalon Lockcott | 45 | 12.0 | Average | TE | Hothead |
+| College scout | Abel Ashwick | 40 | 12.1 | Good | Edge, CB | Professional |
+| College scout | Montez Saxbrook | 28 | 13.0 | Good | WR, LB | Professional |
+| College scout | Terrius Harlan | 39 | 10.6 | Good | DL, LB | Steady |
+| Pro scout | Stefan Orr | 43 | 12.0 | Good | CB, LB | Steady |
 
 ## Roster (true ratings)
 

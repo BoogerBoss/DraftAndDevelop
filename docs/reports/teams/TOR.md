@@ -30,6 +30,11 @@ _The league comes to Canada; a national team for the whole country_
 | President of business operations | Perry Brammore | 39 | 10.7 | Poor |  | Captain |
 | Marketing and sales director | Terence Halberg | 43 | 11.3 | Poor |  | Steady |
 | PR director | Ryder Ryan | 48 | 10.3 | Poor |  | Steady |
+| College scout | Quinquan Granburn | 43 | 12.0 | Average | FB, TE | Hothead |
+| College scout | Julius Bridgemore | 45 | 9.7 | Good | RB, FB | Mercenary |
+| College scout | Ramarcus Mageo | 36 | 8.9 | Average | RB, DL | Grinder |
+| College scout | Jarvis Bridgeham | 32 | 9.3 | Average | CB | Steady |
+| Pro scout | Quinquan Northland | 43 | 11.1 | Good | S | Professional |
 
 ## Roster (true ratings)
 

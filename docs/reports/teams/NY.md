@@ -30,6 +30,11 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 | President of business operations | Kenmari Ridgebrook | 40 | 12.6 | Poor |  | Mercenary |
 | Marketing and sales director | Bradley Harmore | 58 | 14.3 | Poor |  | Diva |
 | PR director | Marshawn Richardson | 39 | 14.3 | Average |  | Steady |
+| College scout | DaQuan Chestercott | 35 | 13.0 | Great | CB | Competitor |
+| College scout | Earl Chesterard | 32 | 11.8 | Great | FB, RB | Locker-room cancer |
+| College scout | Jeff Hardy | 42 | 12.6 | Great | WR, RB | Mercenary |
+| College scout | Roland Birchlow | 38 | 15.7 | Elite | RB | Grinder |
+| Pro scout | Brandon Drummont | 40 | 15.3 | Great | S | Mercenary |
 
 ## Roster (true ratings)
 

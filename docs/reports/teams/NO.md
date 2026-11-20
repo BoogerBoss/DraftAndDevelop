@@ -30,6 +30,11 @@ _Swampy, physical defence; Mardi Gras in the stands_
 | President of business operations | Richard Hazelson | 53 | 9.7 | Average |  | Diva |
 | Marketing and sales director | Lavonte Wallow | 60 | 12.3 | Average |  | Competitor |
 | PR director | Barry Kincaid | 46 | 10.3 | Poor |  | Hothead |
+| College scout | Shanion Elmell | 42 | 10.8 | Good | Edge, FB | Free spirit |
+| College scout | Ronald Stockby | 34 | 11.0 | Good | RB, OL | Competitor |
+| College scout | Kavon Houston | 43 | 12.0 | Good | FB, LB | Steady |
+| College scout | Rob Farnton | 49 | 10.8 | Average | DL | Competitor |
+| Pro scout | Jayonte Southwell | 56 | 10.9 | Good | OL | Steady |
 
 ## Roster (true ratings)
 

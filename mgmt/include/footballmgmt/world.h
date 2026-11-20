@@ -344,6 +344,30 @@ struct Transaction {
     std::string teamId, kind, playerId, detail, otherTeamId;
 };
 
+// #36 section 3b: a scouting job (scoutjobs.h). Types: players | list | roster | search | region | draft_part | gems.
+struct ScoutJob {
+    int id = 0;
+    std::string type, focus = "full", scoutId, label;
+    std::vector<std::string> players; // players / list, and a search's or sweep's finds
+    std::string team;                 // roster: the team scouted
+    std::string region;               // region: a conference
+    int rankFrom = 0, rankTo = 0;     // draft_part: consensus ranks
+    Json filters;                     // search: group, role, maxAge, minHeight, minWeight, prospects, contractYearsLeft, schoolLevel, team
+    bool prospects = true;            // prospects or pros (never both from one scout)
+    bool automatic = false;           // made by the AI (or the staff's standing orders)
+    int created = 0, done = 0, total = 0;
+    bool finished = false;
+};
+struct ScoutQueueItem {
+    int job = 0;
+    std::string playerId; // "" = a week of the scout's time on the job itself (a roster, search or sweep)
+};
+struct ScoutWeekLine {
+    std::string scoutId, playerId, jobLabel;
+    std::array<double, 3> gain{0, 0, 0};
+    std::vector<std::string> unlocked; // notes found this week
+};
+
 struct TeamFile {
     std::string id;
     int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
@@ -376,6 +400,15 @@ struct TeamFile {
     // Then this season's weekly practice notes (#28).
     std::map<std::string, std::vector<std::string>> duties;
     std::vector<PracticeNote> practiceNotes;
+    // #36 scouting jobs: the jobs, each scout's queue, this week's results, overload, team knowledge, the class's caps
+    std::vector<ScoutJob> scoutJobs;
+    int nextScoutJob = 1;
+    std::map<std::string, std::vector<ScoutQueueItem>> scoutQueue;
+    std::map<std::string, int> scoutOverloadWeeks;
+    std::vector<ScoutWeekLine> scoutReport;
+    int scoutReportDay = -1;
+    std::map<std::string, int> teamIntel;       // team -> the day its roster job finished (scheme, depth chart, needs)
+    int interviewsUsed = 0, visitsUsed = 0, proDaysAttended = 0;
     // #33 7c playing hurt: the head coach's policy (default | never_moderate | must_win | always_sit) and this
     // week's calls (player -> play | limited | sit; the user's Friday call, cleared after the game)
     std::string hurtPolicy = "default";
@@ -514,6 +547,8 @@ public:
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     // FS2 knowledge layer (#25, #36; knowledge.h): team -> player -> what that team knows (three track %s, notes found)
     std::map<std::string, std::map<std::string, Known>> know;
+    std::set<std::string> allStars;   // #36: this class's all-star week attendees (their scout weeks x 1 + allStarBoost)
+    int allStarUntil = -1;
     int boardCacheYear = 0;
     int upcoming_draft_year() const;
     DevSettings dev;

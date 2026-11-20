@@ -512,7 +512,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         const double chance = tp / 100.0 * (0.5 + sk / 40.0);
         const double u = kn.unit(base + "n" + std::to_string(i));
         if (ns.hit && u < chance) k.notes.push_back({ns.text, ns.source, sc.staffId, true});
-        else if (!ns.hit && u > 1.0 - fs.falseNoteChance * tp / 100.0) k.notes.push_back({ns.text, ns.source, sc.staffId, false});
+        else if (!ns.hit && u > 1.0 - fs.falseNoteChance * tp / 100.0 * (fs.skillHigh - sk / 20.0 * fs.skillSpan)) k.notes.push_back({ns.text, ns.source, sc.staffId, false});
     }
     // strong tendencies from football 40 % (#36 section 2)
     if (pct >= fs.tendencyStrongAt)

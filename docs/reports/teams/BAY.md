@@ -30,6 +30,11 @@ _Cerebral innovators; invent schemes the league copies_
 | President of business operations | Jeremiah Hatherby | 52 | 12.0 | Poor |  | Competitor |
 | Marketing and sales director | Clayton Elmham | 54 | 12.3 | Poor |  | Professional |
 | PR director | Dean Phelps | 41 | 8.3 | Average |  | Grinder |
+| College scout | Grayson Hayson | 36 | 11.6 | Great | RB, LB | Professional |
+| College scout | Tymond Sandwell | 56 | 9.9 | Average | CB | Competitor |
+| College scout | Tymari Crawstone | 55 | 10.7 | Good | FB, WR | Competitor |
+| College scout | Shanandre Blackman | 40 | 12.3 | Good | CB, Edge | Mentor |
+| Pro scout | Duncan Hatherton | 45 | 11.8 | Good | CB | Mercenary |
 
 ## Roster (true ratings)
 

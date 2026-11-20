@@ -30,6 +30,11 @@ _Disciplined, efficient, quietly ruthless_
 | President of business operations | Moses Lockings | 40 | 11.6 | Poor |  | Steady |
 | Marketing and sales director | Darmond Midcombe | 57 | 13.3 | Poor |  | Steady |
 | PR director | Willie Stoneridge | 48 | 12.3 | Poor |  | Mentor |
+| College scout | Cyrus Blackford | 45 | 10.7 | Good | DL | Steady |
+| College scout | Freddie Lynch | 41 | 13.4 | Great | Edge, WR | Steady |
+| College scout | Davis Belsley | 49 | 11.0 | Good | OL, FB | Captain |
+| College scout | Tucker Atherworth | 49 | 12.0 | Good | CB, WR | Mercenary |
+| Pro scout | Shanquan Carrcott | 43 | 13.3 | Great | Edge, TE | Diva |
 
 ## Roster (true ratings)
 

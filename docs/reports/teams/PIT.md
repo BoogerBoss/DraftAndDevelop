@@ -30,6 +30,11 @@ _Steel-town trenches; "built, not bought"_
 | President of business operations | Rudy Carey | 39 | 12.4 | Poor |  | Captain |
 | Marketing and sales director | Alonzo Ellwell | 53 | 14.3 | Average |  | Grinder |
 | PR director | Paxton Ashburn | 55 | 11.0 | Poor |  | Mentor |
+| College scout | Arthur Brookburn | 42 | 12.1 | Good | CB, FB | Captain |
+| College scout | Tyvin Holley | 56 | 9.7 | Good | QB, DL | Steady |
+| College scout | Adonis Foxford | 44 | 10.6 | Good | CB, QB | Steady |
+| College scout | Markell Holburn | 51 | 12.5 | Great | RB | Competitor |
+| Pro scout | Ford Sherford | 51 | 12.8 | Good | RB | Steady |
 
 ## Roster (true ratings)
 

@@ -30,6 +30,11 @@ _Original river-city power; precision passing tradition_
 | President of business operations | Tunde Hamilton | 44 | 10.1 | Average |  | Grinder |
 | Marketing and sales director | Kenandre Elmmont | 60 | 9.7 | Poor |  | Mentor |
 | PR director | DaLen Pendale | 47 | 9.3 | Poor |  | Steady |
+| College scout | Marmar Delacroix | 59 | 11.0 | Good | WR, TE | Free spirit |
+| College scout | DaLon Hazelmont | 56 | 9.3 | Good | LB | Competitor |
+| College scout | Dwayne Carter | 40 | 11.1 | Good | CB, DL | Steady |
+| College scout | Terrence Harfield | 48 | 10.7 | Good | WR | Steady |
+| Pro scout | Deonte Pruitt | 63 | 10.0 | Good | S | Steady |
 
 ## Roster (true ratings)
 

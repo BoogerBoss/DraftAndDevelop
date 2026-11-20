@@ -30,6 +30,11 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 | President of business operations | Dashawn Eastford | 46 | 9.9 | Poor |  | Steady |
 | Marketing and sales director | Silas Wadfield | 49 | 10.7 | Poor |  | Steady |
 | PR director | Emmett Drumden | 48 | 10.3 | Poor |  | Competitor |
+| College scout | Myles Carrmore | 57 | 12.4 | Good | WR, RB | Mercenary |
+| College scout | Leandro Saxings | 50 | 10.4 | Good | RB, FB | Grinder |
+| College scout | Jonas Falwell | 48 | 12.0 | Great | FB | Competitor |
+| College scout | Lonnie Harfield | 49 | 10.7 | Good | LB | Steady |
+| Pro scout | Thomas Claydale | 46 | 11.7 | Great | WR, RB | Steady |
 
 ## Roster (true ratings)
 

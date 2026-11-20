@@ -30,6 +30,11 @@ _Big-bet owners; all-in on trades and FA every year_
 | President of business operations | Montez Leawick | 53 | 13.8 | Average |  | Steady |
 | Marketing and sales director | Thaddeus Pickford | 50 | 16.3 | Average |  | Diva |
 | PR director | Cassius Selwell | 42 | 13.3 | Average |  | Steady |
+| College scout | Gerald Marshton | 44 | 10.2 | Good | TE, DL | Steady |
+| College scout | Julian Northward | 38 | 11.6 | Good | CB | Professional |
+| College scout | Gavin Clarke | 61 | 11.4 | Good | DL | Steady |
+| College scout | Reed Halberg | 46 | 13.9 | Great | S, WR | Professional |
+| Pro scout | Jayron Wallace | 62 | 10.0 | Average | TE, QB | Professional |
 
 ## Roster (true ratings)
 

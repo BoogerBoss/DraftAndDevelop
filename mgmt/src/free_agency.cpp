@@ -1,4 +1,5 @@
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/scoutjobs.h"
 
 #include <algorithm>
 #include <array>
@@ -135,7 +136,10 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             if (apy > room - reserve - outstanding(w, team) + (mine ? mine->apy : 0)) continue;
             const ContractTerms t = market_terms(w, *p, apy);
             if (mine) { mine->apy = apy; mine->day = w.today; }
-            else w.faOffers.push_back({team, id, t.years, apy, w.today, false, false});
+            else {
+                w.faOffers.push_back({team, id, t.years, apy, w.today, false, false});
+                scouting_fa_talk(w, team, id); // #36: free-agent talks tell you what matters to him
+            }
             ++made;
         }
     }
@@ -160,6 +164,7 @@ std::string make_fa_offer(World& w, const std::string& team, const std::string& 
     if (apy > cap_room(w, team, cap_season(w)) - outstanding(w, team)) return team + " lacks the cap room for that offer";
     drop_offers(w, id); // (keeps it simple: one live offer per player from this call)
     w.faOffers.push_back({team, id, years, apy, w.today, false, false});
+    scouting_fa_talk(w, team, id); // #36: free-agent talks tell you what matters to him
     return "";
 }
 

@@ -13,10 +13,10 @@ milestone on this branch; nothing is pushed or merged.
 | FS1 | Coaching duties and the per-team coaching record | Done: `duties.h` (every 04 A4 duty, loads, sharing, stretch, AI layout, who calls each side), `coaching_record` in the sim's CoachingContext shape, staff chart on the Practice tab; 10 seasons 0 FAIL, 0 violations |
 | FS2 | Knowledge layer: three track % per team per player; seasonal band data; migration | Done: `knowledge.h` (`World::know`, public floors by player type, gains on top, joins with your physical and the arrival band, league-year falls, `migrate_knowledge`); fog.json `seasonalBands` and `tracks` replace the old % fields; `assess` reads three tracks; potential bands use #25's yearly step and S-curve margin; 10 seasons 0 FAIL, 0 violations |
 | FS3 | Own players' bands (#25) | Done: opening table 10 / 6 / 6 / 4 with floors 3 / 2 / 1 / exact, one step after a season with you, new arrivals from your read + 2, shrink 0.2, offseason programme weeks at 0.5, serious injuries reopen their ratings to ±3, own %s rising through the year, potential never exact (floor 4 for own year-4+); an 8-year veteran with average staff is exact about week 3; 10 seasons 0 FAIL, 0 violations |
-| FS4 | Other teams' players and prospects: scouting margin, public floors, league-year falls | — |
-| FS5 | Three tracks and unlocks (#36 §1–2) | — |
-| FS6 | Sources and gains (#36 §3) | — |
-| FS7 | Scouting jobs (#36 §3b) | — |
+| FS4 | Other teams' players and prospects: scouting margin, public floors, league-year falls | Done (rules built in FS2-FS3; FS4 adds their tests): others never exact (floor ±2, 3 blocks at best), the S-curve margin, public floors, falls, joins from your read |
+| FS5 | Three tracks and unlocks (#36 §1–2) | Done with FS6-FS7 (one commit: the code shares one module): notes on their track from their %, a weekly chance roll, one wrong-note roll each (~3 % of shown notes wrong), 100 % finds everything, medical capped at 90 without your physical |
+| FS6 | Sources and gains (#36 §3) | Done: focus splits, access factors, all-star week, combine medicals and 45 interviews, pro days, 30 visits, games against him, free-agent talks, joint practices, own-player gains |
+| FS7 | Scouting jobs (#36 §3b) | Done: `scoutjobs.h` (players, lists, rosters with team knowledge, filter searches, regions, parts of the draft, hidden gems; scout options and Auto-assign; queues; weekly report; overload; recommended searches); AI college and pro scouting; the Scouting tab in the viewer; 10 seasons 0 FAIL, 0 violations |
 | FS8 | AI teams read their own fogged knowledge | — |
 | FS9 | Wording (#24) | — |
 | FS10 | Soaks and tuning | — |

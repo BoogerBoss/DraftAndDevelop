@@ -30,6 +30,11 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 | President of business operations | Wells Crawsley | 36 | 12.3 | Poor |  | Mercenary |
 | Marketing and sales director | Jaarius Knighthurst | 61 | 10.7 | Poor |  | Mercenary |
 | PR director | Quinmond Darward | 34 | 10.0 | Poor |  | Free spirit |
+| College scout | Ron Huxfield | 40 | 12.3 | Good | LB, TE | Professional |
+| College scout | Forrest Stanberg | 51 | 11.1 | Average | CB | Hothead |
+| College scout | Asher Hartward | 47 | 7.1 | Average | FB, S | Steady |
+| College scout | Axel Crawward | 50 | 10.0 | Average | DL, S | Mercenary |
+| Pro scout | Rashawn Sheler | 45 | 13.9 | Good | S | Mentor |
 
 ## Roster (true ratings)
 

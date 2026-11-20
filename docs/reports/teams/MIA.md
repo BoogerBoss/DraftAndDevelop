@@ -30,6 +30,11 @@ _Flashy and fast; free-agent destination_
 | President of business operations | Isaac Presden | 60 | 14.8 | Average |  | Steady |
 | Marketing and sales director | Ignacio Falcombe | 33 | 12.7 | Poor |  | Hothead |
 | PR director | Hudson Shawwick | 49 | 15.0 | Poor |  | Competitor |
+| College scout | Tylen Solis | 47 | 13.3 | Great | RB, FB | Steady |
+| College scout | Esteban Radmont | 38 | 10.8 | Good | QB | Competitor |
+| College scout | Israel Birchings | 35 | 13.4 | Good | TE, RB | Steady |
+| College scout | Octavio Shawer | 47 | 13.1 | Great | Edge, LB | Diva |
+| Pro scout | Cortez Langland | 46 | 11.4 | Good | S, WR | Professional |
 
 ## Roster (true ratings)
 

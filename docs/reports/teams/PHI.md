@@ -30,6 +30,11 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | President of business operations | Winston Caldard | 51 | 10.4 | Poor |  | Grinder |
 | Marketing and sales director | Shanmari Sutwood | 38 | 11.3 | Poor |  | Competitor |
 | PR director | Carl Ledbetter | 50 | 9.0 | Poor |  | Diva |
+| College scout | Cash Crossfield | 49 | 9.3 | Average | DL, S | Steady |
+| College scout | Nathan Woodmont | 48 | 10.6 | Average | LB, TE | Competitor |
+| College scout | Jamel Camwin | 46 | 9.0 | Average | OL | Hothead |
+| College scout | Jace Northby | 44 | 8.6 | Average | OL, RB | Hothead |
+| Pro scout | Eldridge Ralwick | 56 | 9.7 | Average | OL | Mercenary |
 
 ## Roster (true ratings)
 

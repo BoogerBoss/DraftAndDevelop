@@ -47,11 +47,13 @@
   // Stage 4-5 staff per team (v1 scope): head coach, coordinators, GM, director of player personnel,
   // two college scouts and a pro scout. MG25 / MG26 (Topic 4: training and health): two position coaches
   // (the first coaches the offence, the second the defence), a strength and conditioning coach, a team doctor
-  // and a head athletic trainer (added at the end so the earlier staff are generated as before).
+  // and a head athletic trainer (added at the end so the earlier staff are generated as before). FS7 (#36 section
+  // 3c's budget: about 8 scouts at Organisation 10): four more college scouts and a second pro scout, also at the end.
   "teamStaff": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "General manager",
                 "Director of player personnel", "College scout", "College scout", "Pro scout",
                 "Position coach", "Position coach", "Strength and conditioning coach", "Team doctor", "Head athletic trainer",
-                "President of business operations", "Marketing and sales director", "PR director"],
+                "President of business operations", "Marketing and sales director", "PR director",
+                "College scout", "College scout", "College scout", "College scout", "Pro scout"],
 
   // Generation: rating means for a role's primary / secondary / other ratings, spread, ages.
   "generator": {

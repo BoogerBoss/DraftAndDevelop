@@ -30,6 +30,11 @@ _Elegant, showtime passing_
 | President of business operations | Jaymond Branland | 53 | 10.0 | Average |  | Steady |
 | Marketing and sales director | Jayrius Paige | 57 | 10.7 | Poor |  | Steady |
 | PR director | Ricardo Everlow | 39 | 12.0 | Poor |  | Grinder |
+| College scout | Jaymari Norfield | 31 | 12.1 | Good | WR | Professional |
+| College scout | Bryant Harstone | 41 | 10.9 | Good | DL, OL | Hothead |
+| College scout | Tatum Sanders | 49 | 11.3 | Good | FB, CB | Mentor |
+| College scout | Kareem Ramhurst | 53 | 11.6 | Average | FB | Steady |
+| Pro scout | Jimmy Drumings | 45 | 11.5 | Good | Edge, OL | Grinder |
 
 ## Roster (true ratings)
 

@@ -1,6 +1,7 @@
 #include "footballmgmt/practice.h"
 
 #include "footballmgmt/duties.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/reports.h"
 
 #include <algorithm>
@@ -889,6 +890,7 @@ void joint_day_outcome(World& w, const std::string& host, JointBooking& hb, int 
             double& v = mine.jointScouted[p->id];
             if (v == 0 && mb) ++mb->scouted;
             v += add;
+            knowledge_gain(w, me, *p, {add * P(w).at("joint").value("knowledgeShare", 1.0), 0, 0}); // FS6: joint practice film
         }
     }
 }

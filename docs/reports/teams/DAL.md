@@ -30,6 +30,11 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 | President of business operations | Khalil Blackward | 52 | 10.3 | Poor |  | Steady |
 | Marketing and sales director | Alden Radsley | 60 | 14.3 | Poor |  | Professional |
 | PR director | Rashad Belton | 41 | 9.0 | Poor |  | Free spirit |
+| College scout | Emeka Wilridge | 51 | 9.7 | Average | DL, FB | Competitor |
+| College scout | Bobby Walker | 65 | 11.1 | Average | OL, Edge | Diva |
+| College scout | LaJuan Wardford | 59 | 10.3 | Good | CB, FB | Mentor |
+| College scout | Barry Sutmont | 57 | 9.4 | Average | OL | Professional |
+| Pro scout | Hernan Pemridge | 48 | 11.0 | Good | Edge, FB | Mercenary |
 
 ## Roster (true ratings)
 

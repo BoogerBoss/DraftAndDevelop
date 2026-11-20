@@ -30,6 +30,11 @@ _Rain-soaked durability; loudest outdoor stadium_
 | President of business operations | Braxton Hollson | 42 | 10.8 | Poor |  | Diva |
 | Marketing and sales director | Trejuan Wenson | 42 | 11.3 | Poor |  | Steady |
 | PR director | Clinton Wardden | 52 | 11.3 | Average |  | Coaster |
+| College scout | Matt Midmore | 56 | 12.0 | Good | Edge, LB | Steady |
+| College scout | Hugo Weshurst | 50 | 10.2 | Good | LB | Mercenary |
+| College scout | Nathan Bridgecott | 42 | 11.6 | Good | QB | Locker-room cancer |
+| College scout | Levi Hartson | 39 | 13.3 | Good | WR, TE | Grinder |
+| Pro scout | Buck Barkhurst | 52 | 10.6 | Good | TE | Diva |
 
 ## Roster (true ratings)
 

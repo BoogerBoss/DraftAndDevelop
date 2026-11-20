@@ -30,6 +30,11 @@ _Revolutionary underdog pride; smart, gritty, hates New York money_
 | President of business operations | Raquan Cliffridge | 44 | 15.7 | Poor |  | Steady |
 | Marketing and sales director | Bobby Pensley | 54 | 13.3 | Poor |  | Steady |
 | PR director | Franklin Holer | 33 | 14.3 | Poor |  | Steady |
+| College scout | Tyvon Sumwell | 50 | 14.1 | Great | TE, WR | Grinder |
+| College scout | Saul Sumwin | 56 | 11.3 | Great | WR | Free spirit |
+| College scout | Daante Fleming | 44 | 12.8 | Great | TE | Captain |
+| College scout | Wesley Walsh | 49 | 15.2 | Great | FB | Diva |
+| Pro scout | Joseph Ellings | 35 | 12.4 | Great | WR, OL | Steady |
 
 ## Roster (true ratings)
 

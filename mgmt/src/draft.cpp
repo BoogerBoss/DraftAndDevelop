@@ -367,7 +367,7 @@ void build_boards(World& w)
     w.st.draftClassYear = y;
     const auto pub = consensus_board(w);
     w.boardCache[""] = pub;
-    const auto assign = make_assignments(w.st, w.sd, pub, w.seed ^ Rng::hash("assign/" + std::to_string(y)));
+    const std::vector<ScoutAssignment> assign; // FS7: the scouting jobs have already put the weeks into the stored knowledge
     ScoutingInputs in{&w.st, &w.sd, &w.fog, &w.pd, &w.gen, &assign, &pub, 0};
     std::set<std::string> medical; // #33 9: injured prospects and those with a history
     for (const Player* p : w.st.draft_class())

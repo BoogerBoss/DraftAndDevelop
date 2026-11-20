@@ -30,6 +30,11 @@ _Flagship of European football; traditional, disciplined_
 | President of business operations | Holden Windale | 38 | 9.3 | Poor |  | Steady |
 | Marketing and sales director | Quinshawn Hamard | 41 | 12.0 | Poor |  | Steady |
 | PR director | Chad Hazelson | 64 | 10.0 | Poor |  | Hothead |
+| College scout | Royce Oakden | 42 | 8.9 | Good | WR, CB | Steady |
+| College scout | Josh Stanings | 39 | 10.2 | Good | S, DL | Steady |
+| College scout | Dean Ramberg | 26 | 11.4 | Good | Edge, CB | Steady |
+| College scout | Darrick Belcombe | 65 | 11.7 | Good | RB | Coaster |
+| Pro scout | Roy Dalridge | 48 | 11.9 | Good | FB | Diva |
 
 ## Roster (true ratings)
 

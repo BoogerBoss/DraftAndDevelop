@@ -30,6 +30,11 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 | President of business operations | Jaarius Ruffin | 42 | 11.6 | Poor |  | Professional |
 | Marketing and sales director | Vashon Blackhurst | 55 | 9.7 | Poor |  | Steady |
 | PR director | Zane Selley | 55 | 11.0 | Poor |  | Competitor |
+| College scout | Kaden White | 47 | 11.9 | Great | OL | Steady |
+| College scout | Brandon Hamwin | 45 | 10.2 | Great | CB | Locker-room cancer |
+| College scout | Mason Campbell | 41 | 9.6 | Average | QB, CB | Hothead |
+| College scout | Sebastian Lindward | 45 | 15.1 | Great | CB | Grinder |
+| Pro scout | Cullen Crosston | 39 | 10.8 | Good | FB, TE | Steady |
 
 ## Roster (true ratings)
 

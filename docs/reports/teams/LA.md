@@ -30,6 +30,11 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 | President of business operations | Reece Langford | 53 | 11.3 | Poor |  | Coaster |
 | Marketing and sales director | Jabril Hinton | 51 | 9.3 | Poor |  | Free spirit |
 | PR director | Dylan Mardale | 47 | 12.7 | Poor |  | Steady |
+| College scout | Gregory Williams | 37 | 12.1 | Good | Edge, S | Steady |
+| College scout | Taulia Lacy | 43 | 11.2 | Good | RB | Grinder |
+| College scout | Penei Saxcott | 39 | 10.4 | Good | TE, OL | Competitor |
+| College scout | DaMar Birchhurst | 48 | 10.0 | Average | CB | Hothead |
+| Pro scout | Byron Hollridge | 50 | 10.1 | Average | LB | Competitor |
 
 ## Roster (true ratings)
 
