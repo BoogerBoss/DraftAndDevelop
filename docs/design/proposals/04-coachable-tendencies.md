@@ -1,6 +1,8 @@
 # #4 Tendencies that coaching can shift — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 3 of the implementation order. Not current until approved._
+_Status: **deferred by Rob 2026-11-19.** Tendencies need a full evaluation first: more tendencies for players, and
+tendencies introduced for coaches (#27 one person model). This proposal is the starting point when it returns. Not
+current._
 
 ## What exists today
 - **Player tendencies (02 2a, P2; 00 §3):** 15 playstyle sliders, not quality: ball hawk, aggression, throws deep,

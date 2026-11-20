@@ -591,7 +591,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    rolls, no named types or curves, development dials with outlier tails, measured class strength, scout lines.
 3. ~~**Scheme knowledge for players**~~ — **done:** approved 2026-11-19 (§4; proposals/03-scheme-knowledge.md).
    Q6 (Scheme guru) waits on #35.
-4. **Tendencies that coaching can shift.**
+4. **Tendencies that coaching can shift.** _**Deferred (Rob 2026-11-19):** skipped for now, to return later with a full
+   evaluation of tendencies: more tendencies for players, and tendencies introduced for coaches (one person model,
+   #27). Proposal kept as a starting point: proposals/04-coachable-tendencies.md._
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent

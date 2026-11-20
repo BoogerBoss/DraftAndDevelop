@@ -105,7 +105,8 @@ Formula: rating offset = P − 14 below 14 (at most −12), 0 from 14 to 16, (P 
 - **Order with the other modifiers:** true rating → × position proficiency (#26) → scheme offset → rust (04 T2) →
   morale (05 L2).
 - **Staff on game day:** the play-caller's scheme proficiency scales his **play-calling** and the game-plan holder's
-  **game-plan** rating for that scheme: × (0.7 + 0.3 × min(P, 17) ÷ 17), so Expert 1.0, Proficient 14 0.95, Competent
+  **game-plan** rating for that scheme: × (0.7 + 0.3 × P ÷ 17), **rising all the way to 20** (Rob 2026-11-19): 20 ×1.05, 19 ×1.04, 18 ×1.02, Expert 17 1.0,
+  Proficient 14 0.95, Competent
   10 0.88, Learning 6 0.81. Applied per coach after group slider → stretch (→ mood, #13), then averaged across the game-plan sharers
   (consistency review; was "after 04 A4's order"). Coaches still
   never change a player's ratings on game day (sim-integration-notes §3.7).
