@@ -1,0 +1,215 @@
+#include "footballmgmt/knowledge.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "footballmgmt/draft.h"
+
+namespace fmgmt {
+
+namespace {
+
+const Json& TR(const World& w) { return w.fog.tracks; }
+
+// How far through the regular season we are (0 before week 1, 1 from the last week): the starter floor rises with TV.
+double season_progress(const World& w)
+{
+    const auto& g = w.year.weekGames;
+    if (g.size() < 2) return 0;
+    return std::clamp(static_cast<double>(w.today - g.front()) / static_cast<double>(g.back() - g.front()), 0.0, 1.0);
+}
+
+bool combine_done(const World& w)
+{
+    // the combine of the upcoming class is in the winter before its draft
+    try {
+        const int combine = w.year.day_of("combine");
+        const int draft = w.year.day_of("draft");
+        return w.today >= combine || w.today >= draft;
+    } catch (const DataError&) { return false; }
+}
+
+} // namespace
+
+int consensus_rank(const World& w, const std::string& playerId)
+{
+    struct Cache {
+        const World* w = nullptr;
+        int year = 0, week = -1;
+        std::size_t n = 0;
+        std::map<std::string, int> rank;
+    };
+    static thread_local Cache c;
+    const int year = w.upcoming_draft_year(), week = w.today / 7;
+    if (c.w != &w || c.year != year || c.week != week || c.n != w.st.players.size()) {
+        c.w = &w;
+        c.year = year;
+        c.week = week;
+        c.n = w.st.players.size();
+        c.rank.clear();
+        for (const auto& e : consensus_board(w)) c.rank[e.playerId] = e.rank;
+    }
+    auto it = c.rank.find(playerId);
+    return it == c.rank.end() ? 0 : it->second;
+}
+
+bool on_team(const Player& p, const std::string& team)
+{
+    return !team.empty() && p.teamId == team && (p.status == Status::Roster || p.status == Status::PracticeSquad || p.status == Status::Reserve);
+}
+
+double public_floor(const World& w, const Player& p, int track)
+{
+    const Json& F = TR(w).at("floors");
+    if (p.status == Status::DraftProspect) {
+        const int rank = consensus_rank(w, p.id);
+        if (track == TrFootball) {
+            const Json& f = F.at("football");
+            if (p.international || p.bg.newToGame) return f.value("prospectUnknown", 5.0);
+            if (rank > 0 && rank <= 32) return f.value("prospectR1", 40.0);
+            if (rank > 0 && rank <= 128) return f.value("prospectR2to4", 25.0);
+            return f.value("prospectLate", 10.0);
+        }
+        if (track == TrCharacter) return rank > 0 && rank <= 32 ? F.at("character").value("prospectR1", 10.0) : F.at("character").value("prospect", 5.0);
+        const int invitees = TR(w).at("sources").value("combineInvitees", 300);
+        if (rank > 0 && rank <= invitees && p.classYear == w.upcoming_draft_year() && combine_done(w)) return F.at("medical").value("combineInvitee", 50.0);
+        return F.at("medical").value("prospect", 0.0);
+    }
+    const bool star = p.overall >= 85;
+    if (track == TrFootball) {
+        const Json& f = F.at("football");
+        if (p.yearsPro == 0) { // a rookie: by the round he went in (the draft is on TV)
+            const auto it = w.files.find(p.id);
+            const int round = it == w.files.end() ? 0 : it->second.draftRound;
+            if (round == 1) return f.value("rookieR1", 60.0);
+            if (round >= 2 && round <= 3) return f.value("rookieR2to3", 50.0);
+            if (round >= 4) return f.value("rookieR4to7", 40.0);
+            return f.value("rookieUndrafted", 25.0);
+        }
+        if (star) return f.value("star", 90.0);
+        const bool starter = p.snapsLastSeason >= 500;
+        if (starter && p.yearsPro >= 3) return f.value("established", 80.0);
+        if (starter) {
+            const Json& s = f.at("starter");
+            return s[0].get<double>() + (s[1].get<double>() - s[0].get<double>()) * season_progress(w);
+        }
+        return f.value("backup", 40.0);
+    }
+    if (track == TrCharacter) return star ? F.at("character").value("star", 35.0) : F.at("character").value("pro", 20.0);
+    return F.at("medical").value("pro", 25.0);
+}
+
+const Known* known_of(const World& w, const std::string& team, const std::string& playerId)
+{
+    auto t = w.know.find(team);
+    if (t == w.know.end()) return nullptr;
+    auto it = t->second.find(playerId);
+    return it == t->second.end() ? nullptr : &it->second;
+}
+
+Known& known(World& w, const std::string& team, const std::string& playerId) { return w.know[team][playerId]; }
+
+double known_pct(const World& w, const std::string& team, const Player& p, int track)
+{
+    const Known* k = known_of(w, team, p.id);
+    const double mine = k ? k->pct[static_cast<std::size_t>(track)] : 0.0;
+    double v = on_team(p, team) && k ? mine : std::max(public_floor(w, p, track), mine);
+    if (track == TrMedical && !(k && k->physical)) v = std::min(v, w.fog.medicalCap);
+    return std::clamp(v, 0.0, 100.0);
+}
+
+void knowledge_gain(World& w, const std::string& team, const Player& p, const std::array<double, 3>& gain, const std::string& scoutId)
+{
+    if (team.empty()) return;
+    const bool own = on_team(p, team);
+    Known& k = known(w, team, p.id);
+    for (int t = 0; t < 3; ++t) {
+        const double g = gain[static_cast<std::size_t>(t)];
+        if (g <= 0) continue;
+        const double from = own ? k.pct[static_cast<std::size_t>(t)] : std::max(public_floor(w, p, t), k.pct[static_cast<std::size_t>(t)]);
+        k.pct[static_cast<std::size_t>(t)] = std::min(100.0, from + g);
+    }
+    if (!scoutId.empty()) {
+        k.scout = scoutId;
+        ++k.weeks;
+    }
+}
+
+void knowledge_join(World& w, const std::string& team, const Player& p)
+{
+    // what this team had on him the day before he joined (as another team's player)
+    const Known* before = known_of(w, team, p.id);
+    double fb = public_floor(w, p, TrFootball);
+    if (before) fb = std::max(fb, before->pct[TrFootball]);
+    Known& k = known(w, team, p.id);
+    k.arrivalBand = others_half_width(w.fog, fb);
+    for (int t = 0; t < 3; ++t) k.pct[static_cast<std::size_t>(t)] = std::max(k.pct[static_cast<std::size_t>(t)], public_floor(w, p, t));
+    k.physical = true; // your physical (#36 section 3)
+    k.pct[TrMedical] = 100;
+    w.file(p.id).knownTeam = team;
+}
+
+void knowledge_daily(World& w)
+{
+    for (const auto& p : w.st.players) {
+        if (p.teamId.empty() || p.status == Status::DraftProspect || p.status == Status::Retired) continue;
+        if (!on_team(p, p.teamId)) continue;
+        auto f = w.files.find(p.id);
+        if (f != w.files.end() && f->second.knownTeam == p.teamId) continue;
+        knowledge_join(w, p.teamId, p);
+    }
+}
+
+void knowledge_init(World& w)
+{
+    for (const auto& p : w.st.players) {
+        if (!on_team(p, p.teamId)) continue;
+        knowledge_join(w, p.teamId, p);
+        if (p.yearsWithTeam >= 1) { // a year or more with you: fully known (#25: he reaches 100 after a year)
+            Known& k = known(w, p.teamId, p.id);
+            k.pct = {100, 100, 100};
+        }
+    }
+}
+
+void knowledge_new_league_year(World& w)
+{
+    const Json& F = TR(w).at("fall");
+    const double fall[3] = {F.value("football", 25.0), F.value("character", 10.0), F.value("medical", 25.0)};
+    const double moved = F.value("movedExtra", 10.0);
+    for (auto& [team, players] : w.know) {
+        for (auto it = players.begin(); it != players.end();) {
+            const Player* p = w.player(it->first);
+            if (!p || p->status == Status::Retired) { it = players.erase(it); continue; }
+            Known& k = it->second;
+            if (!on_team(*p, team)) {
+                const auto f = w.files.find(p->id);
+                const bool changed = f != w.files.end() && !f->second.knownTeam.empty() && p->teamId != f->second.knownTeam;
+                for (int t = 0; t < 3; ++t)
+                    k.pct[static_cast<std::size_t>(t)] = std::max(0.0, k.pct[static_cast<std::size_t>(t)] - fall[t] - (changed && t != TrCharacter ? moved : 0.0));
+                k.physical = false; // new injuries possible: your old physical no longer covers him
+            }
+            ++it;
+        }
+    }
+}
+
+void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct)
+{
+    for (const auto& [team, m] : oldPct)
+        for (const auto& [id, pct] : m) {
+            const Player* p = w.player(id);
+            if (!p) continue;
+            Known& k = known(w, team, id);
+            k.pct[TrFootball] = std::clamp(static_cast<double>(pct), 0.0, 100.0);
+            k.pct[TrCharacter] = public_floor(w, *p, TrCharacter);
+            k.pct[TrMedical] = public_floor(w, *p, TrMedical);
+            if (on_team(*p, team)) {
+                k.pct[TrMedical] = 100;
+                k.physical = true;
+                w.file(id).knownTeam = team;
+            }
+        }
+}
+
+} // namespace fmgmt

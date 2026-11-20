@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "footballmgmt/data.h"
 #include "footballmgmt/player.h"
 
 namespace fmgmt {
@@ -18,18 +19,31 @@ namespace fmgmt {
 struct FogSettings {
     std::vector<std::pair<std::string, int>> letterScale; // grade, min (ascending)
     double noiseBase = 13, noiseFloor = 1.5, skillHigh = 1.45, skillSpan = 0.9, expertiseBonus = 3;
-    double bandBase = 11, bandFloor = 1.5, overallBandBase = 9, overallBandFloor = 2, revealPerPct = 1.35;
     double confBase = 0.12, confPerPct = 0.62, confPerSkill = 0.22, confNoise = 0.06;
     std::vector<int> verdictThresholds{25, 50, 75};
     std::vector<double> roundCutoffs;
     std::vector<std::string> dayOfRound;
     std::vector<std::pair<int, std::string>> roleVerdicts; // min, label (descending)
-    double potentialBandBase = 60, potentialBandFloor = 4, potentialNoiseBase = 10;
-    double potentialNoiseFloor = 6, potentialBandOffset = 0.333; // #25 3b
-    std::vector<std::pair<int, int>> potentialMinWidth;    // up to age, minimum width
-    double combinePct = 10, everyoneDirectorPct = 3, perYearPro = 4, proMax = 36;
-    double ownVeteranPct = 100, ownNewPct = 70, ownExactAtPct = 95;
-    double weeklyBase = 4, weeklyPerOrganisation = 0.35;
+    double potentialNoiseBase = 10, potentialNoiseFloor = 6, potentialBandOffset = 0.333; // #25 3b
+    // #25 seasonal bands (fog.json `seasonalBands`)
+    struct Bands {
+        std::array<double, 4> open{10, 6, 6, 4}, floor{3, 2, 1, 0}; // by accrued seasons 0, 1, 2, 3+
+        double exactAt = 0.5, newTeam = 2, seasonWithYou = 1, offseasonExposure = 0.5, injuryReopen = 3;
+        std::vector<std::string> injuryTiers;
+        double othersBase = 11, othersFloor = 2;
+        std::array<double, 2> potStart{18, 30}, potStep{4, 6};
+        double potOlderPerYear = 2, potFloor = 6, potOwnFloor = 4, potMargin = 16, potInjuryWiden = 6;
+        int potOwnYear = 4;
+        std::vector<std::string> potInjuryTiers;
+        std::array<double, 3> meterCurrent{7, 4, 0.5}, meterPotential{25, 15, 7}, meterLetter{0.35, 0.6, 0.85};
+    } bands;
+    // #36 three tracks (fog.json `tracks`; knowledge.h reads the rest)
+    Json tracks;
+    std::vector<std::pair<double, double>> letterShares; // from % -> share of ratings with a letter / band
+    std::vector<int> verdictAt{25, 50, 75};
+    double medicalCap = 90;
+    int archetypeAt = 40, tendencyStrongAt = 40, tendencyMildAt = 75, personalityAt = 50, notesStrongAt = 50, notesSubtleAt = 75;
+    int traitStrongAt = 25, traitMostAt = 75, traitSubtleAt = 90, medicalNotesAt = 50, healingAt = 75;
     double biasMagnitude = 2.0, potentialLean = 3.0; // #2 section 9: a leaning shifts a prospect +/- 2 overall, +/- 3 potential
     std::vector<std::string> biasTypes;
     // #2 section 9: projection difficulty (0 easy .. 1 hardest): potential band width x hardWidth (easy .. hard),
@@ -42,16 +56,40 @@ struct FogSettings {
     struct TraitNote { int trait; double above = -1, below = -1; std::string text; };
     std::vector<HiddenNote> hiddenNotes;
     std::vector<TraitNote> traitNotes;
-    int tendencyNoteThreshold = 20, personalityGuessAtPct = 50;
+    int tendencyNoteThreshold = 20;
     struct TrendWord { double min; std::string label, youngLabel; int youngAge = 0; };
     std::vector<TrendWord> trend;
 
     std::string letter(double value) const;
     int letter_index(const std::string& grade) const; // -1 if unknown
-    int potential_min_width(int age, int accruedSeasons = 0) const;
-    int potentialWidthPerAccrued = 3;
+    double letter_share(double pct) const;            // share of ratings with a letter / band at this football %
+    // The note list in one order (hidden notes, then trait notes): bit i of a team's found / wrong masks.
+    int note_count() const { return static_cast<int>(hiddenNotes.size() + traitNotes.size()); }
 };
 FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& defs);
+
+// #25 bands and the meter (pure).
+enum Track { TrFootball = 0, TrCharacter = 1, TrMedical = 2 };
+double s_curve(double p);                                              // 3p^2 - 2p^3 on 0..1
+double others_half_width(const FogSettings& fs, double footballPct);   // other teams' players: base x (1 - %) + floor
+// His overall potential band's year width (projection difficulty start, the yearly step, the floor; own veterans 4).
+double potential_year_width(const FogSettings& fs, const Player& p, bool own);
+// The full width: year width + margin x (1 - S(%)) (+ injuryWiden while an injury that can cost potential is unhealed).
+// 0 % = 0 (no band, "?").
+double potential_width(const FogSettings& fs, const Player& p, double footballPct, bool own, bool injured);
+int meter_current(const FogSettings& fs, double halfWidth);  // 1-4 (4 = exact)
+int meter_potential(const FogSettings& fs, double width);    // 1-4 (4 = the floor)
+int meter_letter(const FogSettings& fs, double confidence);  // 1-4
+
+// #36 section 2: note i of the list (hidden notes, then trait notes) for this player: its track, the % it can appear
+// from (strong cases before subtle ones; learning and adaptability on character 75; medical notes 50, healing 75),
+// and whether the truth is past its threshold (a hit) or it would be a wrong note.
+struct NoteSpec {
+    int track = 0, from = 0;
+    bool hit = false;
+    std::string text, source;
+};
+NoteSpec note_spec(const FogSettings& fs, const PlayerDefs& d, const Player& truth, int i);
 
 // What a scout (or a coach writing practice reports) is good at judging, 1-20 (design: scouts' own
 // ratings). Filled from a staff member's ratings (staff.h).
@@ -73,10 +111,23 @@ struct ScoutNote {
     bool correct = true; // review only — never exported to a knowledge file
 };
 
+// #36: what one team has on one player, stored (World::know). A track's % is the higher of the public floor and this
+// team's own work (own players: their own work only, from the day they joined).
+struct Known {
+    std::array<double, 3> pct{0, 0, 0};  // football, character, medical: this team's own work
+    bool physical = false;                // your physical or a visit's exam: medical can reach 100
+    std::uint64_t found = 0, wrong = 0;   // notes found (bit i = FogSettings note i) and which of them are wrong
+    std::uint64_t rolledWrong = 0;        // notes whose one wrong-note roll has been made
+    std::string scout;                    // who wrote the latest look
+    int weeks = 0;                        // scout-weeks spent on him
+    double arrivalBand = -1;              // the current-rating half-width your scouts had when he joined you
+};
+
 // One team's view of one player.
 struct PlayerKnowledge {
     std::string playerId;
-    int pctScouted = 0;
+    int pctScouted = 0;                       // the football %
+    int pctCharacter = 0, pctMedical = 0;     // #36: the other two tracks
     std::string source; // scouting | practice
     std::string scoutId;
     std::optional<std::string> verdict;
@@ -85,6 +136,10 @@ struct PlayerKnowledge {
     std::map<std::string, std::string> areaGrades;           // athleticism / technical / mental -> letter
     std::optional<std::pair<int, int>> overallBand;
     std::pair<int, int> potentialBand{1, 99};
+    bool potentialKnown = false;                             // 0 % = "?" (no band)
+    double overallHalfWidth = -1;                            // the current-rating half-width behind the bands
+    int overallMeter = 0, potentialMeter = 0;                // the 4-block meter (0 = "?")
+    bool exact = false;                                      // own player: his current ratings are exact this week
     bool full = false;                                       // per-rating detail below is filled
     std::map<int, LetterGrade> letters;                      // prospects: rating index -> letter ("?" = missing)
     std::map<int, std::pair<int, int>> bands;                // pros: rating index -> band ("???" = missing)
@@ -98,11 +153,15 @@ struct PlayerKnowledge {
 struct AssessContext {
     std::string teamId;
     const ScoutSkills* scout = nullptr; // who wrote the report
-    int pct = 0;                        // % scouted
+    int pct = 0;                        // football % scouted
     bool practice = false;              // own player: practice report (design F12)
     bool full = true;                   // fill per-rating letters / bands and notes
     std::uint64_t seed = 0;             // league seed (keyed noise)
     int season = 2027;
+    int pctCharacter = -1, pctMedical = -1; // #36 tracks (-1 = the football %)
+    double ownHalfWidth = -1;           // own player: his current-rating half-width this week (#25 section 2; -1 = not own)
+    bool potentialInjury = false;       // an injury that can cost potential is unhealed (+6 on the potential band)
+    const Known* known = nullptr;       // the stored notes found (else notes are rolled on the spot from the %s)
 };
 
 // The core of the fog: a team's view of a player at a given % scouted, by a given scout. Pure: the

@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/weekly.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
@@ -338,6 +339,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
+    knowledge_init(W); // FS2: own players a year or more with their team are fully known
 }
 
 static std::vector<std::string> retiring;
@@ -384,6 +386,7 @@ void begin_league_year(World& w, int season)
         w.reindex();
         practice_new_league_year(w); // MG25: practice counters were read by development above
         health_new_league_year(w);   // #33 7b: proneness and healing by age; last season's injuries clear
+        knowledge_new_league_year(w); // FS2 (#36 section 4): others' players fall back toward the public floors
         reports_new_league_year(w);  // #28: own-player bands reopen; notes and evaluations clear
         coach_personality_season(w); // #27: coaches' personality drift
         // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
@@ -855,6 +858,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); } // attendance and focus for the programme's weeks (progression section 8)
             (void)weeks;
         }
+        knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
         practice_daily(W);   // #22: camp, day by day
         if (development_day(W)) { step = "development_week"; development_week(W); } // progression.md section 5: the weekly step

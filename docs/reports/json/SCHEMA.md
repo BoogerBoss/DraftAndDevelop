@@ -98,7 +98,7 @@ Each file starts with a `meta` block:
 | `archetypeGuess`, `personalityGuess` | staff's best guess (absent / `null` when unknown) |
 | `areaGrades` | `athleticism`, `technical`, `mental` → letter |
 | `overallBand` | `[lo, hi]` or `null` |
-| `potentialBand` | `[lo, hi]`; `[1, 99]` when unscouted; never narrower than the age minimum |
+| `potentialBand` | `[lo, hi]`; `[1, 99]` when unscouted (0 %, shown as "?"); never narrower than the #25 floor (6; 4 for own veterans from their 4th league year) |
 | `letters` (full, prospects) | rating key → `{grade: F…A+, confidence: 0–1}`; missing key = "?" |
 | `bands` (full, pros) | rating key → `[lo, hi]`; missing key = "???" |
 | `notes[]` (full) | `text`, `source` (`scout` / `medical` / `coach`), `staffId` |

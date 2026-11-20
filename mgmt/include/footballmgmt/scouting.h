@@ -11,6 +11,8 @@
 
 namespace fmgmt {
 
+class World;
+
 // Scouting for a season (design Topic 2 F1, F11, F12; Topic 3 #8): every scout gets assignments (weeks
 // on players), and each team's knowledge is built from them: draft prospects from scouting,
 // own players from practice reports, other teams' players from pro scouts.
@@ -44,11 +46,14 @@ struct ScoutingInputs {
     // #33 9: prospects with an injury or a history get the lowest certainty (% scouted x lowCertaintyMult).
     const std::set<std::string>* lowCertainty = nullptr;
     double lowCertaintyMult = 0.7;
+    // FS2: a franchise's stored knowledge (three tracks per team per player, own-player seasonal bands). Without it
+    // (the one-season export), every team starts from the public floors and own players are read exactly.
+    const World* world = nullptr;
 };
 
 TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& teamId, bool full);
 
-// The % a team has scouted a prospect before / after its scouts' weeks (exposed for reports and tests).
-double prospect_base_pct(const FogSettings& fs, const PlayerDefs& pd, const GeneratorData& gen, const Player& p);
+// The public football floor of a prospect from his consensus rank, without a franchise (#25 section 4, #36 section 4).
+double prospect_base_pct(const FogSettings& fs, const PlayerDefs& pd, const GeneratorData& gen, const Player& p, int consensusRank = 0);
 
 } // namespace fmgmt

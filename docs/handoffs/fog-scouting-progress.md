@@ -11,7 +11,7 @@ milestone on this branch; nothing is pushed or merged.
 |---|---|---|
 | FS0 | Gap check | Done (below) |
 | FS1 | Coaching duties and the per-team coaching record | Done: `duties.h` (every 04 A4 duty, loads, sharing, stretch, AI layout, who calls each side), `coaching_record` in the sim's CoachingContext shape, staff chart on the Practice tab; 10 seasons 0 FAIL, 0 violations |
-| FS2 | Knowledge layer: three track % per team per player; seasonal band data; migration | — |
+| FS2 | Knowledge layer: three track % per team per player; seasonal band data; migration | Done: `knowledge.h` (`World::know`, public floors by player type, gains on top, joins with your physical and the arrival band, league-year falls, `migrate_knowledge`); fog.json `seasonalBands` and `tracks` replace the old % fields; `assess` reads three tracks; potential bands use #25's yearly step and S-curve margin; 10 seasons 0 FAIL, 0 violations |
 | FS3 | Own players' bands (#25) | — |
 | FS4 | Other teams' players and prospects: scouting margin, public floors, league-year falls | — |
 | FS5 | Three tracks and unlocks (#36 §1–2) | — |

@@ -1,0 +1,46 @@
+#pragma once
+
+// The knowledge layer (#25, #36; FS2-FS8): what each team knows about each player, stored and updated week by week.
+// Three tracks per team per player (football, character, medical: World::know), each the higher of the public floor
+// (what every team gets free from TV, stats, the combine and the media) and that team's own work; own players start at
+// what you had on them when they joined and reach 100 after a year with you. Your own players' current ratings carry a
+// seasonal band (#25 section 2, reports.h / health.h). Nothing here ever changes a true rating; AI decisions read these
+// beliefs, never the truth. Settings: fog.json `tracks` and `seasonalBands`.
+
+#include <array>
+#include <map>
+#include <string>
+
+#include "footballmgmt/world.h"
+
+namespace fmgmt {
+
+// The public floor of a track for this player (#25 section 4, #36 section 4).
+double public_floor(const World& w, const Player& p, int track);
+// Is he on this team (roster, practice squad or a reserve list)?
+bool on_team(const Player& p, const std::string& team);
+// A team's % on a track: own players their own work; everyone else the higher of the floor and the team's work;
+// medical stops at the cap without the team's own physical or a visit's exam.
+double known_pct(const World& w, const std::string& team, const Player& p, int track);
+const Known* known_of(const World& w, const std::string& team, const std::string& playerId);
+Known& known(World& w, const std::string& team, const std::string& playerId);
+// Adds % on each track on top of what the team has (at least the floor); never past 100.
+void knowledge_gain(World& w, const std::string& team, const Player& p, const std::array<double, 3>& gain, const std::string& scoutId = "");
+// He joined a team (signed, drafted, traded, claimed): its % start at the higher of the floor and its own work, the
+// physical gives medical 100, and the band its scouts had on him is kept for his first opening (#25 section 2).
+void knowledge_join(World& w, const std::string& team, const Player& p);
+// Daily: catches every join since yesterday (whatever moved him).
+void knowledge_daily(World& w);
+// The start of a franchise: own players a year or more with their team are fully known (100 / 100 / 100).
+void knowledge_init(World& w);
+// The new league year (#36 section 4): players who aren't yours fall back (football -25, character -10, medical -25;
+// more if he changed teams), never below the floor; retired players' files go.
+void knowledge_new_league_year(World& w);
+// Saves from before the three tracks: the old single % becomes the football %; character and medical start at their
+// floors (own players' medical 100).
+void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct);
+
+// The consensus board rank of a prospect in the upcoming class (0 = not in it); cached per week.
+int consensus_rank(const World& w, const std::string& playerId);
+
+} // namespace fmgmt

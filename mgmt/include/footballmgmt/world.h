@@ -275,6 +275,7 @@ struct PlayerFile {
     // opened at the league year (and when he joins), narrowed weekly by the reader (practice + games)
     double bandWidth = -1, bandOpen = 0;
     std::string bandTeam;              // the team whose read this is
+    std::string knownTeam;             // FS2: the team whose knowledge last recorded him joining (knowledge_daily)
     double exposureThisWeek = 0;       // #28: exposure for this week's read (full week 1, practice only 0.6, Limited 0.3)
     double lastGameShare = 0;          // his snap share in his team's latest game (#28 exposure)
     int noteOverall = 0;               // #28: his overall at his last weekly note (the reader's "saw it move")
@@ -507,6 +508,8 @@ public:
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
+    // FS2 knowledge layer (#25, #36; knowledge.h): team -> player -> what that team knows (three track %s, notes found)
+    std::map<std::string, std::map<std::string, Known>> know;
     int boardCacheYear = 0;
     int upcoming_draft_year() const;
     DevSettings dev;

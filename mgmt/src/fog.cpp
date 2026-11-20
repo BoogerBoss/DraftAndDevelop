@@ -22,13 +22,12 @@ int FogSettings::letter_index(const std::string& grade) const
     return -1;
 }
 
-int FogSettings::potential_min_width(int age, int accrued) const
+double FogSettings::letter_share(double pct) const
 {
-    const int floorW = potentialMinWidth.empty() ? 6 : potentialMinWidth.back().second;
-    int w = floorW;
-    for (const auto& [upTo, mw] : potentialMinWidth)
-        if (age <= upTo) { w = mw; break; }
-    return std::max(floorW, w - potentialWidthPerAccrued * std::max(0, accrued));
+    double share = 0;
+    for (const auto& [from, s] : letterShares)
+        if (pct >= from) share = s;
+    return share;
 }
 
 FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
@@ -47,11 +46,6 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     f.skillHigh = get_num(j, "skillHigh", p);
     f.skillSpan = get_num(j, "skillSpan", p);
     f.expertiseBonus = get_num(j, "expertiseBonus", p);
-    f.bandBase = get_num(j, "bandBase", p);
-    f.bandFloor = get_num(j, "bandFloor", p);
-    f.overallBandBase = get_num(j, "overallBandBase", p);
-    f.overallBandFloor = get_num(j, "overallBandFloor", p);
-    f.revealPerPct = get_num(j, "revealPerPct", p);
     const Json c = j.at("confidence");
     f.confBase = c.value("base", 0.12);
     f.confPerPct = c.value("perPct", 0.62);
@@ -63,22 +57,72 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     for (const auto& x : j.at("dayOfRound")) f.dayOfRound.push_back(x.get<std::string>());
     if (f.roundCutoffs.size() != f.dayOfRound.size()) p.add("roundCutoffs and dayOfRound must have the same length");
     for (const auto& x : j.at("roleVerdicts")) f.roleVerdicts.push_back({x.at("min").get<int>(), x.at("label").get<std::string>()});
-    f.potentialBandBase = get_num(j, "potentialBandBase", p);
-    f.potentialBandFloor = get_num(j, "potentialBandFloor", p);
     f.potentialNoiseBase = get_num(j, "potentialNoiseBase", p);
     f.potentialNoiseFloor = j.value("potentialNoiseFloor", 6.0);
     f.potentialBandOffset = j.value("potentialBandOffset", 0.333);
-    for (const auto& x : j.at("potentialMinWidth")) f.potentialMinWidth.push_back({x[0].get<int>(), x[1].get<int>()});
-    f.potentialWidthPerAccrued = j.value("potentialMinWidthPerAccruedSeason", 3);
-    f.combinePct = j.at("prospectBase").value("combinePct", 10.0);
-    f.everyoneDirectorPct = j.at("prospectBase").value("everyoneDirectorPct", 3.0);
-    f.perYearPro = j.at("proBase").value("perYearPro", 4.0);
-    f.proMax = j.at("proBase").value("max", 36.0);
-    f.ownVeteranPct = j.at("ownPlayers").value("veteranPct", 100.0);
-    f.ownNewPct = j.at("ownPlayers").value("newPct", 70.0);
-    f.ownExactAtPct = j.at("ownPlayers").value("exactAtPct", 95.0);
-    f.weeklyBase = j.at("weeklyCoverage").value("base", 4.0);
-    f.weeklyPerOrganisation = j.at("weeklyCoverage").value("perOrganisation", 0.35);
+    // #25 seasonal bands
+    if (!j.contains("seasonalBands")) p.add("seasonalBands is missing");
+    else {
+        const Json& B = j.at("seasonalBands");
+        auto arr4 = [&](const char* k, std::array<double, 4>& out) {
+            const Json& a = B.at(k);
+            if (a.size() != 4) { p.add(std::string("seasonalBands.") + k + " needs 4 values (rookie, year 2, year 3, year 4+)"); return; }
+            for (std::size_t i = 0; i < 4; ++i) out[i] = a[i].get<double>();
+        };
+        arr4("open", f.bands.open);
+        arr4("floor", f.bands.floor);
+        for (std::size_t i = 0; i < 4; ++i)
+            if (f.bands.floor[i] > f.bands.open[i]) p.add("seasonalBands: a floor wider than its opening width");
+        f.bands.exactAt = B.value("exactAt", 0.5);
+        f.bands.newTeam = B.value("newTeam", 2.0);
+        f.bands.seasonWithYou = B.value("seasonWithYou", 1.0);
+        f.bands.offseasonExposure = B.value("offseasonExposure", 0.5);
+        f.bands.injuryReopen = B.value("injuryReopen", 3.0);
+        for (const auto& x : B.value("injuryTiers", Json::array())) f.bands.injuryTiers.push_back(x.get<std::string>());
+        f.bands.othersBase = B.at("others").value("base", 11.0);
+        f.bands.othersFloor = B.at("others").value("floor", 2.0);
+        const Json& P = B.at("potential");
+        f.bands.potStart = {P.at("start")[0].get<double>(), P.at("start")[1].get<double>()};
+        f.bands.potStep = {P.at("step")[0].get<double>(), P.at("step")[1].get<double>()};
+        f.bands.potOlderPerYear = P.value("olderPerYear", 1.3);
+        f.bands.potFloor = P.value("floor", 6.0);
+        f.bands.potOwnFloor = P.value("ownVeteranFloor", 4.0);
+        f.bands.potOwnYear = P.value("ownVeteranYear", 4);
+        f.bands.potMargin = P.value("margin", 16.0);
+        f.bands.potInjuryWiden = P.value("injuryWiden", 6.0);
+        for (const auto& x : P.value("potentialInjuryTiers", Json::array())) f.bands.potInjuryTiers.push_back(x.get<std::string>());
+        const Json& M = B.at("meter");
+        for (std::size_t i = 0; i < 3; ++i) {
+            f.bands.meterCurrent[i] = M.at("current")[i].get<double>();
+            f.bands.meterPotential[i] = M.at("potential")[i].get<double>();
+            f.bands.meterLetter[i] = M.at("letter")[i].get<double>();
+        }
+    }
+    // #36 tracks
+    if (!j.contains("tracks")) p.add("tracks is missing");
+    else {
+        f.tracks = j.at("tracks");
+        const Json& U = f.tracks.at("unlocks");
+        for (const auto& x : U.at("letters")) f.letterShares.push_back({x[0].get<double>(), x[1].get<double>()});
+        f.verdictAt.clear();
+        for (const auto& x : U.at("verdictAt")) f.verdictAt.push_back(x.get<int>());
+        if (f.verdictAt.size() != f.verdictThresholds.size()) p.add("tracks.unlocks.verdictAt must match verdictThresholds");
+        f.verdictThresholds = f.verdictAt;
+        f.archetypeAt = U.value("archetypeAt", 40);
+        f.tendencyStrongAt = U.value("tendencyStrongAt", 40);
+        f.tendencyMildAt = U.value("tendencyMildAt", 75);
+        f.personalityAt = U.value("personalityAt", 50);
+        f.notesStrongAt = U.value("notesStrongAt", 50);
+        f.notesSubtleAt = U.value("notesSubtleAt", 75);
+        f.traitStrongAt = U.value("traitStrongAt", 25);
+        f.traitMostAt = U.value("traitMostAt", 75);
+        f.traitSubtleAt = U.value("traitSubtleAt", 90);
+        f.medicalNotesAt = U.value("medicalNotesAt", 50);
+        f.healingAt = U.value("healingAt", 75);
+        f.medicalCap = f.tracks.value("medicalCap", 90.0);
+        for (const char* k : {"football", "character", "medical"})
+            if (!f.tracks.at("floors").contains(k)) p.add(std::string("tracks.floors.") + k + " is missing");
+    }
     f.biasMagnitude = get_num(j, "biasMagnitude", p);
     for (const auto& x : j.at("biasTypes")) f.biasTypes.push_back(x.get<std::string>());
     f.potentialLean = j.value("potentialLean", 3.0);
@@ -108,11 +152,109 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
         n.text = x.at("text");
         f.traitNotes.push_back(n);
     }
+    if (f.note_count() > 64) p.add("at most 64 notes (hiddenNotes + traitNotes): the knowledge layer keeps one bit each");
     f.tendencyNoteThreshold = j.value("tendencyNoteThreshold", 20);
-    f.personalityGuessAtPct = j.value("personalityGuessAtPct", 50);
     for (const auto& x : j.at("trend")) f.trend.push_back({x.at("min").get<double>(), x.at("label").get<std::string>(), x.value("youngLabel", ""), x.value("youngAge", 0)});
     p.throw_if_any();
     return f;
+}
+
+// ------------------------------------------------------------------ #25 bands and the meter
+
+double s_curve(double p)
+{
+    p = std::clamp(p, 0.0, 1.0);
+    return 3.0 * p * p - 2.0 * p * p * p;
+}
+
+double others_half_width(const FogSettings& fs, double footballPct)
+{
+    return fs.bands.othersBase * (1.0 - std::clamp(footballPct, 0.0, 100.0) / 100.0) + fs.bands.othersFloor;
+}
+
+double potential_year_width(const FogSettings& fs, const Player& p, bool own)
+{
+    const auto& B = fs.bands;
+    const double hard = std::clamp(p.readability, 0.0, 1.0);
+    const bool prospect = p.status == Status::DraftProspect;
+    const int seasons = prospect ? 0 : std::max(0, p.yearsPro);
+    const double entryAge = prospect ? p.age : p.age - seasons; // the age he entered the league
+    const double start = B.potStart[0] + (B.potStart[1] - B.potStart[0]) * hard - B.potOlderPerYear * std::max(0.0, entryAge - 21.0);
+    const double step = B.potStep[0] + (B.potStep[1] - B.potStep[0]) * hard;
+    const double floor = own && !prospect && seasons + 1 >= B.potOwnYear ? B.potOwnFloor : B.potFloor;
+    return std::max(floor, start - step * seasons);
+}
+
+double potential_width(const FogSettings& fs, const Player& p, double footballPct, bool own, bool injured)
+{
+    if (footballPct <= 0) return 0;
+    double w = potential_year_width(fs, p, own) + fs.bands.potMargin * (1.0 - s_curve(footballPct / 100.0));
+    if (injured) w += fs.bands.potInjuryWiden;
+    return w;
+}
+
+int meter_current(const FogSettings& fs, double halfWidth)
+{
+    const auto& M = fs.bands.meterCurrent;
+    if (halfWidth <= fs.bands.exactAt) return 4;
+    if (halfWidth >= M[0]) return 1;
+    if (halfWidth >= M[1]) return 2;
+    return 3;
+}
+
+int meter_potential(const FogSettings& fs, double width)
+{
+    const auto& M = fs.bands.meterPotential;
+    if (width <= 0) return 0;
+    if (width >= M[0]) return 1;
+    if (width >= M[1]) return 2;
+    if (width >= M[2]) return 3;
+    return 4;
+}
+
+int meter_letter(const FogSettings& fs, double conf)
+{
+    const auto& M = fs.bands.meterLetter;
+    if (conf < M[0]) return 1;
+    if (conf < M[1]) return 2;
+    if (conf < M[2]) return 3;
+    return 4;
+}
+
+// ------------------------------------------------------------------ #36 notes: which track and from what %
+
+NoteSpec note_spec(const FogSettings& fs, const PlayerDefs& d, const Player& truth, int i)
+{
+    NoteSpec n;
+    const int nh = static_cast<int>(fs.hiddenNotes.size());
+    auto strong = [](double v) { return v >= 17 || v <= 4; };
+    if (i < nh) {
+        const auto& r = fs.hiddenNotes[static_cast<std::size_t>(i)];
+        const double v = truth.hidden[static_cast<std::size_t>(r.hidden)];
+        n.hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
+        n.text = r.text;
+        n.source = r.source;
+        const std::string key = d.hidden[static_cast<std::size_t>(r.hidden)].key;
+        if (r.source == "medical") {
+            n.track = TrMedical;
+            n.from = key == "healing" ? fs.healingAt : fs.medicalNotesAt;
+        } else if (key == "learning" || key == "adaptability") {
+            n.track = TrCharacter; // #36 section 2: learning and adaptability at character 75 (Rob 2026-11-20)
+            n.from = fs.traitMostAt;
+        } else {
+            n.track = TrFootball;
+            n.from = !n.hit || strong(v) ? fs.notesStrongAt : fs.notesSubtleAt;
+        }
+    } else {
+        const auto& r = fs.traitNotes[static_cast<std::size_t>(i - nh)];
+        const double v = truth.personality[static_cast<std::size_t>(r.trait)];
+        n.hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
+        n.text = r.text;
+        n.source = "scout";
+        n.track = TrCharacter;
+        n.from = !n.hit || strong(v) ? fs.traitStrongAt : fs.traitMostAt;
+    }
+    return n;
 }
 
 double bias_shift(const FogSettings& fs, const PlayerDefs& d, const Player& t, const ScoutSkills& scout)
@@ -143,12 +285,16 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     PlayerKnowledge k;
     k.playerId = truth.id;
     k.pctScouted = clampi(ctx.pct, 0, 100);
+    k.pctCharacter = clampi(ctx.pctCharacter >= 0 ? ctx.pctCharacter : ctx.pct, 0, 100);
+    k.pctMedical = clampi(ctx.pctMedical >= 0 ? ctx.pctMedical : ctx.pct, 0, 100);
     k.source = ctx.practice ? "practice" : "scouting";
     k.scoutId = sc.staffId;
     k.full = ctx.full;
-    const int pct = k.pctScouted;
+    const int pct = k.pctScouted, pctC = k.pctCharacter, pctM = k.pctMedical;
     const bool prospect = truth.status == Status::DraftProspect;
-    const bool exact = ctx.practice && pct >= fs.ownExactAtPct;
+    const bool own = ctx.ownHalfWidth >= 0; // #25 section 2: an own player's seasonal band
+    const bool exact = own && ctx.ownHalfWidth <= fs.bands.exactAt;
+    k.exact = exact;
     const KeyedNoise kn{ctx.seed ^ Rng::hash("fog/" + ctx.teamId)};
     const std::string base = truth.id + "/";
     const bool expert = std::find(sc.expertise.begin(), sc.expertise.end(), truth.group) != sc.expertise.end();
@@ -158,27 +304,31 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     };
     auto err = [&](double sk, double atPct) {
         if (exact) return 0.0;
-        return (fs.noiseBase * (1.0 - atPct / 100.0) + fs.noiseFloor) * (fs.skillHigh - sk / 20.0 * fs.skillSpan);
+        const double e = (fs.noiseBase * (1.0 - atPct / 100.0) + fs.noiseFloor) * (fs.skillHigh - sk / 20.0 * fs.skillSpan);
+        return own ? std::min(e, ctx.ownHalfWidth * 0.5) : e; // own: the read sits inside his band
     };
     const double bias = bias_shift(fs, d, truth, sc);
     const double truePot = truth.overallPotential;
-    // #2 section 9: projection difficulty (prospects): wider, slower-narrowing potential bands and more misjudged
-    // ratings for a hard read; a scout's leaning moves the potential band too (+/- potentialLean)
+    // #2 section 9: projection difficulty (prospects): slower-narrowing potential estimates and more misjudged ratings
+    // for a hard read; a scout's leaning moves the potential band too (+/- potentialLean)
     const double hard = prospect ? clampd(truth.readability, 0, 1) : 0.0;
     const double potBias = prospect && fs.biasMagnitude > 0 ? clampd(bias / fs.biasMagnitude, -1, 1) * fs.potentialLean : 0.0;
     const double potSkill = clampd(sc.potential + (expert ? fs.expertiseBonus : 0.0), 1, 20);
 
-    // The scout's estimate of every rating at a given % (same noise, smaller as % rises).
+    // The scout's estimate of every rating at a given % (same noise, smaller as % rises; own: inside his band).
     auto estimate = [&](double atPct) {
         std::vector<double> est(d.ratings.size());
-        for (std::size_t i = 0; i < d.ratings.size(); ++i)
-            est[i] = clampd(truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard), 0, 99);
+        for (std::size_t i = 0; i < d.ratings.size(); ++i) {
+            double e = truth.ratings[i] + kn.gauss(base + "r" + std::to_string(i)) * err(skill(d.ratings[i].area), atPct) * (1.0 + fs.hardLineError * hard);
+            if (own) e = clampd(e, truth.ratings[i] - ctx.ownHalfWidth, truth.ratings[i] + ctx.ownHalfWidth);
+            est[i] = clampd(e, 0, 99);
+        }
         return est;
     };
     auto est_overall = [&](const std::vector<double>& est) {
         Player view = truth; // a copy: the scout's picture of the player
         view.ratings = est;
-        return role_overall(d, view, truth.bestRole.empty() ? truth.position : truth.bestRole) + bias;
+        return role_overall(d, view, truth.bestRole.empty() ? truth.position : truth.bestRole) + (own ? 0.0 : bias);
     };
     auto pot_est = [&](double atPct) { // #25 3b: never exact, an error floor scouting can't remove
         const double slow = atPct * (1.0 - fs.hardNarrowing * hard); // a hard read narrows slower
@@ -233,7 +383,7 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         k.draftValue = draft_value(d, view, estO, pot_est(pct));
     }
 
-    // Verdict and how it narrowed (F1): none under the first threshold.
+    // Verdict and how it narrowed (F1, #36 section 2): none under the first threshold.
     for (std::size_t t = 0; t < fs.verdictThresholds.size(); ++t)
         if (pct >= fs.verdictThresholds[t]) k.verdictHistory.push_back({fs.verdictThresholds[t], verdict_at(fs.verdictThresholds[t], static_cast<int>(t))});
     if (!k.verdictHistory.empty()) {
@@ -243,36 +393,43 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
         k.verdict = verdict_at(pct, tier);
     }
 
-    // Bands
-    if (pct > 0) {
-        const double w = exact ? 0.0 : fs.overallBandBase * (1.0 - pct / 100.0) + fs.overallBandFloor;
-        k.overallBand = std::pair<int, int>{clampi(roundi(estO - w), 0, 99), clampi(roundi(estO + w), 0, 99)};
-        const int minW = fs.potential_min_width(truth.age, truth.yearsPro); // years in the league stand for accrued seasons
-        const double widen = prospect ? fs.hardWidth[0] + (fs.hardWidth[1] - fs.hardWidth[0]) * hard : 1.0; // easiest x0.75 .. hardest x1.25
-        const double slowPct = pct * (1.0 - fs.hardNarrowing * hard);
-        const int width = std::min(98, std::max(roundi(minW * widen), static_cast<int>(std::ceil((fs.potentialBandBase * (1.0 - slowPct / 100.0) + fs.potentialBandFloor) * widen))));
-        const double offset = (kn.unit(base + "potoff") * 2.0 - 1.0) * fs.potentialBandOffset * width; // #25 3b
-        const int lo = clampi(roundi(pot_est(pct) - width / 2.0 + offset), 1, 99 - width);
-        k.potentialBand = {lo, lo + width};
+    // Bands (#25): own players their seasonal half-width; others from the football %; potential the year width + margin
+    if (pct > 0 || own) {
+        const double w = own ? ctx.ownHalfWidth : others_half_width(fs, pct);
+        k.overallHalfWidth = exact ? 0.0 : w;
+        k.overallMeter = meter_current(fs, k.overallHalfWidth);
+        const double o = exact ? truth.overall : estO;
+        k.overallBand = std::pair<int, int>{clampi(roundi(o - k.overallHalfWidth), 0, 99), clampi(roundi(o + k.overallHalfWidth), 0, 99)};
+        const double pw = potential_width(fs, truth, own ? std::max(pct, 1) : pct, own, ctx.potentialInjury);
+        if (pw > 0) {
+            const int width = std::min(98, std::max(1, roundi(pw)));
+            const double offset = (kn.unit(base + "potoff") * 2.0 - 1.0) * fs.potentialBandOffset * width; // #25 3b
+            const int lo = clampi(roundi(pot_est(pct) - width / 2.0 + offset), 1, 99 - width);
+            k.potentialBand = {lo, lo + width};
+            k.potentialKnown = true;
+            k.potentialMeter = meter_potential(fs, width);
+        }
     }
 
-    // Area grades, archetype and personality guesses (not under 25 %)
+    // Area grades (25 %), archetype (40 %), personality archetype (character 50 %)
     if (pct >= fs.verdictThresholds.front()) {
         Player view = truth;
         view.ratings = est;
         k.areaGrades["athleticism"] = fs.letter(area_score(d, view, Area::Physical) + bias);
         k.areaGrades["technical"] = fs.letter(area_score(d, view, Area::Technical) + bias);
         k.areaGrades["mental"] = fs.letter(area_score(d, view, Area::Mental) + bias);
+    }
+    if (pct >= fs.archetypeAt) {
         std::vector<int> tend(d.tendencies.size());
         for (std::size_t i = 0; i < tend.size(); ++i)
             tend[i] = clampi(roundi(truth.tendencies[i] + kn.gauss(base + "t" + std::to_string(i)) * err(skill(Area::Mental), pct) * 1.5), 0, 99);
         k.archetypeGuess = derive_archetype_from(d, truth.group, est, tend);
     }
-    if (pct >= fs.personalityGuessAtPct) {
+    if (pctC >= fs.personalityAt) {
         std::vector<int> traits(d.traits.size());
         const double chSkill = clampd(sc.character, 1, 20);
         for (std::size_t i = 0; i < traits.size(); ++i)
-            traits[i] = clampi(roundi(truth.personality[i] + kn.gauss(base + "p" + std::to_string(i)) * err(chSkill, pct) / 4.0), 1, 20);
+            traits[i] = clampi(roundi(truth.personality[i] + kn.gauss(base + "p" + std::to_string(i)) * err(chSkill, pctC) / 4.0), 1, 20);
         k.personalityGuess = derive_personality(d, traits);
     }
 
@@ -320,8 +477,9 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
 
     if (!ctx.full) return k;
 
-    // Per-rating letters (prospects) or number bands (pros); the rest stays "?" / "???".
-    const double reveal = exact ? 1.0 : std::min(1.0, pct / 100.0 * fs.revealPerPct);
+    // Per-rating letters (prospects) or number bands (pros): own players every rating; others the #36 share by %.
+    const double reveal = own ? 1.0 : fs.letter_share(pct);
+    const double ratingHalf = own ? (exact ? 0.0 : ctx.ownHalfWidth) : others_half_width(fs, pct);
     for (std::size_t i = 0; i < d.ratings.size(); ++i) {
         if (kn.unit(base + "v" + std::to_string(i)) >= reveal) continue;
         if (prospect) {
@@ -331,40 +489,40 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
                                                   kn.gauss(base + "c" + std::to_string(i)) * fs.confNoise, 0.05, 1.0) * 100.0) / 100.0;
             k.letters[static_cast<int>(i)] = lg;
         } else {
-            const double w = exact ? 0.0 : fs.bandBase * (1.0 - pct / 100.0) + fs.bandFloor;
-            k.bands[static_cast<int>(i)] = {clampi(roundi(est[i] - w), 0, 99), clampi(roundi(est[i] + w), 0, 99)};
+            const double v = exact ? truth.ratings[i] : est[i];
+            k.bands[static_cast<int>(i)] = {clampi(roundi(v - ratingHalf), 0, 99), clampi(roundi(v + ratingHalf), 0, 99)};
         }
     }
 
-    // Notes (F6): hidden ratings, personality and tendencies, never as numbers; wrong notes possible.
-    int n = 0;
-    for (const auto& r : fs.hiddenNotes) {
-        const double v = truth.hidden[static_cast<std::size_t>(r.hidden)];
-        const bool hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
-        const double sk = r.source == "medical" ? 12.0 : skill(Area::Mental);
-        const double chance = pct / 100.0 * (0.5 + sk / 40.0);
-        const double u = kn.unit(base + "n" + std::to_string(n++));
-        if (hit && u < chance) k.notes.push_back({r.text, r.source, sc.staffId, true});
-        else if (!hit && u > 1.0 - fs.falseNoteChance * pct / 100.0) k.notes.push_back({r.text, r.source, sc.staffId, false});
-    }
-    for (const auto& r : fs.traitNotes) {
-        const double v = truth.personality[static_cast<std::size_t>(r.trait)];
-        const bool hit = (r.above >= 0 && v >= r.above) || (r.below >= 0 && v <= r.below);
-        const double chance = pct / 100.0 * (0.4 + sc.character / 40.0);
-        const double u = kn.unit(base + "n" + std::to_string(n++));
-        if (hit && u < chance) k.notes.push_back({r.text, "scout", sc.staffId, true});
-        else if (!hit && u > 1.0 - fs.falseNoteChance * pct / 100.0) k.notes.push_back({r.text, "scout", sc.staffId, false});
-    }
-    for (std::size_t i = 0; i < d.tendencies.size(); ++i) {
-        const int v = truth.tendencies[i];
-        const bool high = v >= 99 - fs.tendencyNoteThreshold, low = v <= fs.tendencyNoteThreshold;
-        if (!high && !low) continue;
-        if (kn.unit(base + "tn" + std::to_string(i)) < pct / 120.0) {
-            std::string end = high ? d.tendencies[i].high : d.tendencies[i].low;
-            if (!end.empty() && end[0] >= 'A' && end[0] <= 'Z') end[0] = static_cast<char>(end[0] - 'A' + 'a');
-            k.notes.push_back({d.tendencies[i].label + ": " + end, "scout", sc.staffId, true});
+    // Notes (F6, #36 section 2): hidden ratings and personality as words, each on its track from its %; wrong notes
+    // possible. Stored (ctx.known): the notes this team has found, rolled week by week; otherwise rolled here.
+    const int notes = fs.note_count();
+    for (int i = 0; i < notes; ++i) {
+        const NoteSpec ns = note_spec(fs, d, truth, i);
+        if (ctx.known) {
+            if (ctx.known->found >> i & 1ULL) k.notes.push_back({ns.text, ns.source, sc.staffId, !(ctx.known->wrong >> i & 1ULL)});
+            continue;
         }
+        const int tp = ns.track == TrFootball ? pct : ns.track == TrCharacter ? pctC : pctM;
+        if (tp < ns.from) continue;
+        const double sk = ns.track == TrMedical ? 12.0 : ns.track == TrCharacter ? clampd(sc.character, 1, 20) : skill(Area::Mental);
+        const double chance = tp / 100.0 * (0.5 + sk / 40.0);
+        const double u = kn.unit(base + "n" + std::to_string(i));
+        if (ns.hit && u < chance) k.notes.push_back({ns.text, ns.source, sc.staffId, true});
+        else if (!ns.hit && u > 1.0 - fs.falseNoteChance * tp / 100.0) k.notes.push_back({ns.text, ns.source, sc.staffId, false});
     }
+    // strong tendencies from football 40 % (#36 section 2)
+    if (pct >= fs.tendencyStrongAt)
+        for (std::size_t i = 0; i < d.tendencies.size(); ++i) {
+            const int v = truth.tendencies[i];
+            const bool high = v >= 99 - fs.tendencyNoteThreshold, low = v <= fs.tendencyNoteThreshold;
+            if (!high && !low) continue;
+            if (kn.unit(base + "tn" + std::to_string(i)) < pct / 120.0) {
+                std::string end = high ? d.tendencies[i].high : d.tendencies[i].low;
+                if (!end.empty() && end[0] >= 'A' && end[0] <= 'Z') end[0] = static_cast<char>(end[0] - 'A' + 'a');
+                k.notes.push_back({d.tendencies[i].label + ": " + end, "scout", sc.staffId, true});
+            }
+        }
 
     // Trend for pros (D1), from the estimated change since last season.
     if (!prospect && truth.prevOverall >= 0) {

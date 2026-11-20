@@ -373,6 +373,7 @@ void build_boards(World& w)
     for (const Player* p : w.st.draft_class())
         if (auto f = w.files.find(p->id); f != w.files.end() && f->second.medicalFlag) medical.insert(p->id);
     in.lowCertainty = &medical;
+    in.world = &w; // FS2: the stored knowledge
     in.lowCertaintyMult = w.healthData.at("prospects").value("certainty", 0.7);
     for (const auto& t : w.L.teams) w.boardCache[t.id] = build_team_knowledge(in, t.id, false).directorBoard;
 }
