@@ -324,6 +324,23 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         spots[i].x = max(spots[i].x, Scalar(0.5));
         m.cushion0 = yards(spots[i].x - rs.x);
     }
+    // The zone exchange (Rob 2026-11-20; passes): the edge on the call's side - the lean side, or the
+    // odd front's stand-up outside linebacker - drops into the underneath zone of the defender on his
+    // side (slot 2 left, 3 right: a curl-flat, hook-curl or apex), who shows his coverage and blitzes
+    // off the edge (a yard outside where the end lined up). Not with a creeper or in 7-on-7.
+    exchange_dl_ = exchange_def_ = -1;
+    if (setup_.exotic == Exotic::ZoneExchange && setup_.full_line && setup_.run < 0 && !setup_.creeper) {
+        const Scalar side = setup_.front == Front::Odd ? Scalar(1) : lean_;
+        const int j = side > 0 ? 2 : 3;
+        const Job jj = roles_[std::size_t(j)].job;
+        if (jj == Job::CurlFlat || jj == Job::Hook || jj == Job::Apex) {
+            exchange_role_ = roles_[std::size_t(j)];
+            exchange_dl_ = side > 0 ? 0 : 3;
+            exchange_def_ = j;
+            blitz(j, side * Scalar(6), spots[j]);
+            report_.exchange = true;
+        }
+    }
     // A two-high call shown as single-high: the safety on the lean side sits in the middle, the
     // other is down in the box at 8 yd (as Cover 3's rotated safety).
     if (two_high && disguised_) {

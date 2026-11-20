@@ -273,3 +273,48 @@ TEST_CASE("odd fronts and twists show up in games")
     CHECK(odd > 0);
     CHECK(twists > 0);
 }
+
+TEST_CASE("the zone exchange: the edge drops into the slot defender's zone and the slot defender blitzes")
+{
+    int dropped = 0, n = 0;
+    for (std::uint64_t seed = 1; seed <= 30; ++seed) {
+        PassSetup s = base(8800 + seed, Front::Even);
+        s.play = 3; // a dropback concept
+        s.coverage = seed % 2 ? Coverage::Cover3 : Coverage::FireZone;
+        s.exotic = Exotic::ZoneExchange;
+        s.disguise = 0;
+        PassPlay p(s);
+        REQUIRE(p.report().exchange);
+        // The slot defender on one side blitzes; four rush on Cover 3, five on the fire zone.
+        const bool left = p.blitzing(2), right = p.blitzing(3);
+        CHECK(left != right);
+        CHECK(p.report().rushers == (s.coverage == Coverage::Cover3 ? 4 : 5));
+        const int k = left ? 0 : 3; // the edge on that side
+        while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
+        if (p.over()) continue;
+        ++n;
+        const Vec2 e = p.world().body(p.rusher(k)).pos;
+        if (e.x > yards(3) && e.y * (left ? 1 : -1) > yards(4)) ++dropped;
+    }
+    MESSAGE("zone exchange: the edge 3+ yd deep and outside on his side at 1.5 s in " << dropped << "/" << n);
+    CHECK(dropped >= n * 8 / 10);
+}
+
+TEST_CASE("the zone exchange in the odd front drops the stand-up outside linebacker; on a run it's off")
+{
+    for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+        PassSetup s = base(8900 + seed, Front::Odd);
+        s.play = 3;
+        s.coverage = Coverage::Cover3;
+        s.exotic = Exotic::ZoneExchange;
+        s.disguise = 0;
+        PassPlay p(s);
+        REQUIRE(p.report().exchange);
+        CHECK(p.blitzing(2)); // the outside linebacker's side (left)
+        while (p.world().time() < Scalar(1.5) && !p.over()) p.step();
+        if (!p.over()) CHECK(p.world().body(p.rusher(0)).pos.x > yards(3));
+        PassSetup r = s;
+        r.run = 0;
+        CHECK_FALSE(PassPlay(r).report().exchange);
+    }
+}

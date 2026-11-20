@@ -113,7 +113,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
     // front: a yard and a half up at 60% speed, 0.25 - 0.15 x pocket presence s after he sees it.
     bool edge_behind = false, front_clear = true;
     for (int k : {0, 3}) {
-        if (k == drop_de_) continue;
+        if (dropping(k)) continue;
         const Body& b = w_.body(dl_[std::size_t(k)]);
         if (abs(b.pos.y) > Scalar(2.8) && b.pos.x <= q.pos.x + yards(1)) edge_behind = true;
     }

@@ -270,6 +270,11 @@ const char* to_string(StuntKind k);
 enum class EyesStart : std::uint8_t { Auto, Left, Middle, Right };
 // The mug look (Rob 2026-11-20): nobody walked up, one (single mug) or two (double mug) in the A gaps.
 enum class MugLook : std::uint8_t { None, Single, Double };
+// Exotic pressure (Rob 2026-11-20): a rusher takes coverage. ZoneExchange - the edge (in the odd front
+// the stand-up outside linebacker) drops into the underneath zone on his side and the defender who
+// had it blitzes off the edge in his place; the count stays the same, the protection sees the
+// wrong man come.
+enum class Exotic : std::uint8_t { None, ZoneExchange };
 const char* to_string(EyesStart e);
 
 // Pass protection (docs/research/football-philosophy/13 2.1, 4): Jet (five man blocks, the centre
@@ -416,6 +421,7 @@ struct PassReport {
     int slant = 0;                 // the line's slant (+1 left)
     int passoff = 0;               // the line's pass-off of the looper: 0 none, 1 clean, 2 late, 3 free
     bool creeper = false;          // a Mike creeper (an end dropped)
+    bool exchange = false;         // a zone exchange: a rusher dropped, an underneath defender blitzed
     bool tipped = false;           // a dropped lineman tipped the pass
     // The pocket (12 7): he escaped it, slipped a sack, threw it away with nobody near (grounding: logged only).
     bool escaped = false;
@@ -477,6 +483,7 @@ struct PassSetup {
     // (two) walked up into the A gaps showing pressure; who comes depends on the call (coverage.cpp);
     // press_bail - Cover 3's corners show press and bail to their thirds at the snap.
     MugLook mug = MugLook::None;
+    Exotic exotic = Exotic::None;  // a rusher in coverage (passes only: on a run the call is off)
     bool press_bail = false;
     EyesStart eyes = EyesStart::Auto; // the offense's pre-snap choice: where the QB starts his eyes
     bool classic_qb = false;       // the old QB (fixed progression, falling window bar) instead of the read engine
@@ -941,8 +948,13 @@ private:
     bool stunt_looped_ = false, stunt_passed_ = false, stunt_pick_ = false, stunt_turned_ = false;
     int stunt_pick_ticks_ = 0, stunt_swap_tick_ = -1;
     bool looper_free_ = false;
-    int drop_de_ = -1;                   // creeper: the end in coverage
-    Vec2 drop_spot_;
+    // Rushers in coverage (Rob 2026-11-20): the creeper's end, a zone exchange's edge - any of the
+    // four can take an underneath zone (pressure.cpp).
+    std::array<bool, 4> drop_{};
+    std::array<Role, 4> drop_role_{};
+    int exchange_dl_ = -1, exchange_def_ = -1; // the zone exchange: the rusher who drops, the defender who blitzes
+    Role exchange_role_{};
+    bool dropping(int k) const { return k >= 0 && k < 4 && drop_[static_cast<std::size_t>(k)]; }
     int hot_side_ = 0, hot_rcv_ = -1;    // the count's hot side and the hot receiver
     bool qb_knows_hot_ = false;
     int hot_declared_tick_ = -1;         // a hot-side blitzer crossed the line unblocked

@@ -826,7 +826,8 @@ Scalar PassPlay::separation_of(int i) const
     const Vec2 soon = r.pos + r.vel * Scalar(0.3);
     Scalar best = 1e9;
     for (BodyId d : defenders_) best = min(best, length(w_.body(d).pos - soon));
-    if (drop_de_ >= 0) best = min(best, length(w_.body(dl_[std::size_t(drop_de_)]).pos - soon)); // a creeper's dropped end covers too
+    for (int k = 0; k < 4; ++k)
+        if (dropping(k)) best = min(best, length(w_.body(dl_[std::size_t(k)]).pos - soon)); // a rusher in coverage covers too
     return best;
 }
 
@@ -1591,9 +1592,10 @@ void PassPlay::release()
     report_.thrown_away = throw_away;
     // A dropped lineman in the lane (13 8.2): a throw passing within 1 m of him in the first 30% of
     // its flight is tipped with chance 0.25.
-    if (drop_de_ >= 0 && !throw_away) {
+    for (int k = 0; k < 4 && !throw_away && phase_ != PlayPhase::Over; ++k) {
+        if (!dropping(k)) continue;
         const Vec2 a = throw_from_, b{ball_target_.x, ball_target_.y};
-        const Vec2 d = w_.body(dl_[std::size_t(drop_de_)]).pos;
+        const Vec2 d = w_.body(dl_[std::size_t(k)]).pos;
         const Scalar u = clamp(dot(d - a, b - a) / max(length_sq(b - a), Scalar(1e-6)), Scalar(0), Scalar(0.3));
         if (length(a + (b - a) * u - d) < Scalar(1.0) && rng01() < Scalar(0.25)) {
             report_.broken_up = true;
@@ -1830,6 +1832,14 @@ void PassPlay::resolve_ball()
                     closest = dd;
                     closest_k = k;
                 }
+            }
+            for (int k = 0; k < 4; ++k) {
+                if (!dropping(k)) continue;
+                const Body& d = w_.body(dl_[std::size_t(k)]);
+                const Scalar dd = length(d.pos - b.pos);
+                if (d.is_down() || dd >= Scalar(2)) continue;
+                contest += (2 - dd) / 2; // a rusher in coverage (a lineman's hands: no swipe of his own here)
+                best_bs = max(best_bs, Scalar(0.3));
             }
             const bool contested = contest > 0;
             report_.contested = report_.contested || contested;
@@ -3184,7 +3194,7 @@ std::vector<BodyId> PassPlay::rush_bodies() const
     std::vector<BodyId> out;
     if (!setup_.full_line) return out;
     for (int k = 0; k < 4; ++k)
-        if (k != drop_de_) out.push_back(dl_[std::size_t(k)]); // a dropped end isn't rushing
+        if (!dropping(k)) out.push_back(dl_[std::size_t(k)]); // a rusher in coverage isn't rushing
     for (int i = 0; i < 7; ++i) {
         if (roles_[std::size_t(i)].job == Job::Blitz) out.push_back(defenders_[std::size_t(i)]);
     }
@@ -3576,6 +3586,7 @@ std::uint64_t PassPlay::hash() const
     h.add_u8(man_read_ ? 1 : 0);
     h.add_u8(fooled_ ? 1 : 0);
     for (bool m : mug_) h.add_u8(m ? 1 : 0);
+    for (bool m : drop_) h.add_u8(m ? 1 : 0);
     for (int i = 0; i < 5; ++i) {
         h.add_u8(converted_[std::size_t(i)]);
         h.add_u8(static_cast<std::uint8_t>(rcv_mz_[std::size_t(i)] | (rcv_man_[std::size_t(i)] ? 4 : 0)));

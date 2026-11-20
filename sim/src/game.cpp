@@ -1140,6 +1140,19 @@ PassSetup Game::setup_for_next()
         const Scalar slant_k = clamp(Scalar(dc.slant) / 50, 0, 2);
         if (s.front != Front::GoalLine && u01() < (state_.down <= 2 ? Scalar(0.15) : Scalar(0.08)) * slant_k) s.slant = u01() < Scalar(0.5) ? 1 : -1;
     }
+    // Rushers in coverage (Rob 2026-11-20; placeholders until checked against real rates): the zone
+    // exchange on 15% of odd-front snaps (the outside linebacker drops), 10% of fire zones and 3% of
+    // Cover 3 / 3 Match (a sim pressure) - the last two x the aggression dial. Not with a creeper,
+    // not in the two-minute drill; on a run the call is off. (T: at 20% / 6%, 2.96 sacks a team a game.)
+    {
+        const bool c3 = s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match;
+        const bool eligible = c3 || s.coverage == Coverage::FireZone || s.coverage == Coverage::Cover2 || s.coverage == Coverage::Tampa2;
+        Scalar rate = s.front == Front::Odd ? Scalar(0.15) : 0;
+        if (s.coverage == Coverage::FireZone) rate = max(rate, Scalar(0.10) * aggressive);
+        else if (c3) rate = max(rate, Scalar(0.03) * aggressive);
+        const Scalar ux = u01();
+        if (eligible && !s.creeper && !two_minute && ux < rate) s.exotic = Exotic::ZoneExchange;
+    }
     // Bracket the offense's clear best receiver (by speed, routes and hands) in man.
     if ((s.coverage == Coverage::Cover1 && !s.blitz) || s.coverage == Coverage::Man2) {
         int best = -1;

@@ -107,6 +107,7 @@ bool g_twist = false;
 int g_hustle = -1;                        // --hustle N: every defender's hustle (passing and running tuners)
 MugLook g_mug = MugLook::None;            // --mug / --single-mug: every eligible call shows a double / single mug
 bool g_press_bail = false;                // --pressbail: every Cover 3 presses and bails
+bool g_exchange = false;                  // --exchange: every eligible pass call plays the zone exchange (a rusher drops)
 double g_disguise = -1;                   // --disguise X: the disguise rate (default 0.3)        // --twist: the --stunt games are tackle twists
 bool g_no_menu = false; // --no-menu: games call only Jet and the half slide
 bool g_menu = false;    // --protection menu: the offense's AI calls from the whole protection menu
@@ -208,6 +209,7 @@ int run_passing(int reps, bool eleven)
                 if (g_twist && s.stunt) s.stunt_kind = StuntKind::Twist;
                 s.mug = g_mug;
                 s.press_bail = g_press_bail;
+                if (g_exchange) s.exotic = Exotic::ZoneExchange;
                 if (g_disguise >= 0) s.disguise = Scalar(g_disguise);
                 s.seed = 50000ULL + std::uint64_t(c) * 7919ULL + std::uint64_t(cov) * 104729ULL + std::uint64_t(i);
                 const PassReport r = PassPlay(s).run();
@@ -566,6 +568,7 @@ int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool 
     s.full_line = eleven || run;
     s.protection = g_protection; // --protection / --personnel apply to the trace too
     s.personnel = g_personnel;
+    if (g_exchange) s.exotic = Exotic::ZoneExchange;
     if (run) { s.run = play; ai = true; }
     PassPlay p(s);
     std::printf("%s vs %s, seed %llu\n", p.pass_concept().name, to_string(s.coverage), static_cast<unsigned long long>(seed));
@@ -918,6 +921,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--single-mug")) g_mug = MugLook::Single;
         if (!std::strcmp(argv[i], "--hustle") && i + 1 < argc) g_hustle = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--pressbail")) g_press_bail = true;
+        if (!std::strcmp(argv[i], "--exchange")) g_exchange = true;
         if (!std::strcmp(argv[i], "--disguise") && i + 1 < argc) g_disguise = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--front") && i + 1 < argc) {
             const char* v = argv[i + 1];

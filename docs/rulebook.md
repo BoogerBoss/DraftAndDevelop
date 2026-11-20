@@ -548,10 +548,12 @@ middle as a robber instead.
     while he's shallower than 5 yd, with chance 0.5 + 0.45 x anticipation: a quick slant, (2, 0) then
     (5.5, 4 inside), settling there.
   - The reactive hot (below) still covers rushers nobody counted.
-- **A man blocker whose man drops** (R: 13 4.3; a creeper's end): he helps inside (between the QB
-  and the nearest rusher), and after his read lag + 6 ticks picks up any blitzer passing within
-  1.5 yd of him (taking him off whoever was coming for him). More than one lineman can be on a
-  blitzer pickup at once.
+- **A man blocker whose man drops** (R: 13 4.3; any rusher in coverage): he looks for the unblocked
+  man - one coming from outside him first (the zone exchange's blitzer), else the nearest - and sets
+  in his lane, between him and the QB, 1.5-4 yd in front of the QB (Rob 2026-11-20; T: going to meet
+  him where he was, the tackle ran upfield and the blitzer came past him inside); after his read lag
+  + 6 ticks he picks up any blitzer passing within 1.5 yd of him (taking him off whoever was coming
+  for him). More than one lineman can be on a blitzer pickup at once.
 - **Tex stunt** (R: 13 7.1-7.2; the pass-off model T): on one side - away from the back with chance
   1.3 / 2.3.
   - The defensive tackle crashes into the offensive tackle's inside shoulder at the line (steered
@@ -588,14 +590,34 @@ middle as a robber instead.
     centre zones: a half or full slide) - the centre sees it all. (T: at 0.65 / 0.80 twisting every
     four-man rush took sacks from 5.5% to 8.9%, Tex's 6.9%.) Measured (11 personnel, every four-man
     rush twisting): sacks 7.9% (none 5.5%, Tex 6.9%; research +1.5 to +3), clean 79%.
+- **Rushers in coverage** (Rob 2026-11-20: exotic pressure needs rushers who can take coverage;
+  `pressure.cpp`). Any of the four rushers can be given an underneath zone (its landmark, band and
+  carry depth). He sells a rush step (0.2 s to the line; a stand-up outside linebacker opens
+  straight away), then runs to his landmark at 85% speed. There - or from 1 s - he plays the zone at
+  90%: the receiver nearest his landmark inside his band (2 yd either side) and no deeper than his
+  carry + 1 yd, he walls - a yard on the QB's side of him - else he sits on the landmark; never
+  deeper than his carry. He isn't a rusher (no pressure, sacks or rush count); he counts in the QB's
+  windows; a throw passing within 1 m of him in the first 30% of its flight is tipped (incomplete)
+  with chance 0.25; within 2 m of a catch he contests it (a lineman's hands: ball skills 0.3), and
+  the ball passing within reach gives him the usual defender's chance at it. After the throw he runs
+  to the ball like the other rushers. His blocker follows the man rule above. Passes only: on a run
+  the call is off.
 - **Mike creeper** (R: 13 8.1-8.2; Cover 3 / 3 Match only): the Mike rushes the lean-side B gap (2.3
-  yd) from (4.5, 1.5), the weak hook takes the middle, and the lean-side end drops: a sell step
-  (0.2 s to the line), then to the hook / curl window (7 yd deep, 5 out) at 85% speed, where he sits,
-  drifting halfway toward the nearest receiver within 5 yd (1-10 yd out, at most 9 deep). Four
-  rushers. He isn't a rusher (no pressure or sacks), he counts as a defender in the QB's windows,
-  and a throw passing within 1 m of him in the first 30% of its flight is tipped (incomplete) with
-  chance 0.25. Measured against plain Cover 3: pressure lower, sacks about level, the offense
-  better (9.8 vs 8.3 yards per attempt: he covers his window less well than the hook he replaces).
+  yd) from (4.5, 1.5), the weak hook takes the middle, and the lean-side end drops (a rusher in
+  coverage) into the hook / curl window: landmark 7 yd deep and 5 out, band 1-10 yd out, carry 9.
+  Four rushers. Measured against plain Cover 3: pressure lower, sacks about level, the offense better
+  (9.8 vs 8.3 yards per attempt: he covers his window less well than the hook he replaces).
+- **Zone exchange** (Rob 2026-11-20; `Exotic::ZoneExchange`): the edge on the call's side - the lean
+  side, or in the odd front the stand-up outside linebacker (always the left) - drops into the zone of
+  the underneath defender on his side (slot 2 left, 3 right: a curl-flat, hook-curl or apex), who
+  shows his coverage and blitzes off the edge, aiming a yard outside where the end lined up. The rush
+  count stays the same (four on Cover 3 / 2, five on the fire zone); the protection sees the wrong
+  man come. Not with a creeper. Tuner: `--exchange`.
+  - Measured (T; 11-on-11 tuner, every eligible call exchanged; sacks / yards a dropback, plain call
+    in brackets): Cover 3 6.5% / 6.4 (1.7% / 7.8), 3 Match 6.7% / 5.9 (1.7% / 6.1), Cover 2 6.7% / 7.0
+    (8.8% / 5.8), Tampa 2 2.7% / 7.3 (6.5% / 7.3), fire zone 5.0% / 7.6 (4.6% / 9.5). The QB throws
+    sooner (1.73-1.79 s against 2.02-2.32). (T: with the tackle helping inside instead of looking
+    outside, 9-11% sacks.)
 - **Pickups** use the same hand fight as the line (section 16). As a rusher, a blitzer has his
   speed, strength = (hit power + tackling) / 2 - 15, technique 55, power moves = hit power - 10,
   finesse 60. As a blocker, the back has strength = break tackle - 20 and
@@ -1764,12 +1786,16 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     carries 10+: the boom-or-bust run; NFL power about 4.0-4.3). Inside zone is stuffed only 3%
     (NFL about 17%). The end's spill / box choice is a coin flip until
     the coordinator has the dial.
+  - The zone exchange (Rob 2026-11-20; placeholders until checked against real rates): 15% of
+    odd-front snaps (the outside linebacker drops), 10% of fire zones, 3% of Cover 3 / 3 Match - the
+    last two x the aggression dial; not with a creeper or in the two-minute drill. 400 games: 21.7
+    points, 2.83 sacks a team (T: at 20% / 6%, 2.96 sacks and 20.7 points).
   - The call sheet's pressure: a Mike creeper on 10.4% of Cover 3 / 3 Match calls (26% sims x 40%
     creepers; x1.5 on 2nd down and 3rd-and-3-to-7; x the aggression dial), a Tex stunt on 18% of
     four-man rushes (x1.5 on 3rd and 7+, x1.3 in the two-minute drill, x0.5 on 1st and 10), 40% of
-    them E-T (section 10). Twists, the other sims, fire-zone variants, mugs, overloads and the
-    pressure-style dial are next
-    (13 step 5).
+    them E-T (section 10); twists, mugs and the zone exchange are built (sections 3, 10). The other
+    sims (drop eight, both ends dropping, a tackle dropping to the hook), overloads and the
+    pressure-style dial are next (13 step 5).
   - Protections (section 10 has the menu, Rob 2026-11-20): the zone blocker's roll to an edge rusher,
     a full slide's back against a stunt, the TE chip, the pair pool
     (a blocker passing his man off), and the pre-snap hot count with sight routes (13 steps 2-5).
@@ -2186,8 +2212,9 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
 - **The swing lineman** (Rob 2026-11-20): one backup offensive lineman (the default lineman less 7).
   He comes in only for a spent lineman - the tiredest under 50, if he's 10 fresher - who sits until
   he's back to 70; no planned share, so a normal line plays every snap. (T: 6 games with every
-  lineman at stamina 1 and kicking off at 70: the swing man played 167 snaps, and linemen ending a
-  game under 40 went from 33 to 10 - one backup can rest only one at a time.)
+  lineman at stamina 1 and kicking off at 70: the swing man played 167 snaps - one backup can rest
+  only one at a time. 6 games with one left tackle at stamina 1 kicking off at 70: the swing man took
+  40 of his snaps and his lowest energy went from 45 to 52.)
 - **Reported** (`Game::load`): each person's energy, kickoff level, cap, lowest, workload, game load
   (workload / 400), snaps, engagements (hands locked on him or by him) and falls; each unit's snaps.
 - **Measured** (T; 400 games, all stamina 75; share of the unit's snaps / lowest energy / game load):

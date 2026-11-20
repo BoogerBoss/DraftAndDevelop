@@ -58,8 +58,8 @@ passes, judged on the NFL coverage mix), `--running` (designed runs), `--tacklin
 games vs NFL per-team averages; `--log` prints one game's play-by-play), `--calibrate`, and
 `--trace PLAY COV SEED [ai] [eleven] [run]` (positions, jobs and locks every 0.3 s). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
-`--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug`, `--pressbail`,
-`--disguise X`, `--hustle N`;
+`--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,
+`--disguise X`, `--hustle N`, `--exchange` (a rusher drops, the slot defender blitzes); `--trace` takes `--protection`, `--personnel`, `--exchange`;
 games: `--no-menu` (Jet and the half slide only).
 Coverage rules come from `reports/` (NFL coverage research); what's not built yet is in
 `docs/coverage-next.md`. Game rules (clock, downs, kicks) are data in `fsim::Rules` (game.h).

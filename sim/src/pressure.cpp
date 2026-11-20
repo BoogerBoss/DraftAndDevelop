@@ -76,17 +76,34 @@ void PassPlay::setup_pressure()
     }
     // The creeper's dropping end (the Mike's side): no hands with the tackle; he sells a rush step,
     // then drops to the hook / curl window (7 yd deep, 5 yd out).
-    if (setup_.creeper && (setup_.coverage == Coverage::Cover3 || setup_.coverage == Coverage::Cover3Match)) {
-        drop_de_ = lean_ > 0 ? 0 : 3;
-        pairs_[std::size_t(drop_de_)]->set_inactive();
+    auto drop = [&](int k, const Role& r) {
+        drop_[std::size_t(k)] = true;
+        drop_role_[std::size_t(k)] = r;
+        pairs_[std::size_t(k)]->set_inactive();
         // A full slide's back had him: he's free - his check, then his route.
-        if (drop_de_ == back_pair_) {
+        if (k == back_pair_) {
             back_pair_ = -1;
             back_blocking_ = false;
         }
-        drop_spot_ = Vec2{yards(7), lean_ * yards(5)};
+    };
+    if (setup_.creeper && (setup_.coverage == Coverage::Cover3 || setup_.coverage == Coverage::Cover3Match)) {
+        // The hook / curl window: 7 yd deep, 5 out (between 1 and 10 out, carrying to 9).
+        Role r;
+        r.job = Job::Hook;
+        r.side = lean_;
+        r.landmark = Vec2{yards(7), lean_ * yards(5)};
+        r.y_min = min(lean_ * yards(1), lean_ * yards(10));
+        r.y_max = max(lean_ * yards(1), lean_ * yards(10));
+        r.carry = yards(9);
+        drop(lean_ > 0 ? 0 : 3, r);
         report_.creeper = true;
         report_.rushers = 4; // three linemen and the Mike
+    }
+    // The zone exchange (coverage.cpp chose who): the edge takes the blitzer's zone (the blitzer
+    // was counted; the edge isn't rushing).
+    if (exchange_dl_ >= 0) {
+        drop(exchange_dl_, exchange_role_);
+        --report_.rushers;
     }
 }
 
@@ -145,48 +162,73 @@ void PassPlay::pressure_inputs(std::vector<BodyInput>& frame)
             set_input(frame, de, Input::from_stick(steer_to(b.pos, aim, Scalar(0.3)), kButtonSprint));
         }
     }
-    if (drop_de_ >= 0) {
-        // The dropper: a sell step (0.2 s, to the line), then to his window at 85% speed; there he
-        // sits, drifting toward the nearest receiver within 5 yd (staying 1-10 yd out, at most 9 deep).
-        const BodyId id = dl_[std::size_t(drop_de_)];
+    for (int k = 0; k < 4; ++k) {
+        if (!dropping(k)) continue;
+        // A rusher in coverage (Rob 2026-11-20): a sell step (0.2 s, to the line; a stand-up outside
+        // linebacker opens straight away), then to his zone's landmark at 85% speed. There - or from
+        // 1 s - he plays the zone: the receiver nearest his landmark inside his band (2 yd either side)
+        // and short of his carry depth, he walls him - a yard on the QB's side of him - else he sits on
+        // the landmark. He can't carry deeper than his carry (a lineman's drop).
+        const Role& rl = drop_role_[std::size_t(k)];
+        const BodyId id = dl_[std::size_t(k)];
         const Body& b = w_.body(id);
-        Vec2 aim = drop_spot_;
+        const bool standup = abs(dl_start_y_[std::size_t(k)]) >= Scalar(4.6) && setup_.front == Front::Odd;
+        Vec2 aim = rl.landmark;
         Scalar speed = Scalar(0.85);
-        if (t < Scalar(0.2)) {
+        if (t < Scalar(0.2) && !standup) {
             aim = Vec2{Scalar(0.3), b.pos.y};
             speed = 1;
-        } else if (length(b.pos - drop_spot_) < yards(2)) {
-            Scalar best = yards(5);
+        } else if (length(b.pos - rl.landmark) < yards(2.5) || t >= Scalar(1.0)) {
+            Scalar best = yards(7);
+            const Scalar deep = max(rl.carry, rl.landmark.x) + yards(1);
             for (BodyId r : receivers_) {
-                const Scalar d = length(w_.body(r).pos - drop_spot_);
+                const Vec2 rp = w_.body(r).pos;
+                if (rp.y < rl.y_min - yards(2) || rp.y > rl.y_max + yards(2) || rp.x > deep || rp.x < -yards(1)) continue;
+                const Scalar d = length(rp - rl.landmark);
                 if (d < best) {
                     best = d;
-                    aim = drop_spot_ + (w_.body(r).pos - drop_spot_) * Scalar(0.5);
+                    aim = rp + normalized_or(qb - rp, {-1, 0}) * Scalar(1.0);
                 }
             }
-            aim.x = min(aim.x, yards(9));
-            aim.y = lean_ * clamp(aim.y * lean_, yards(1), yards(10));
+            aim.x = min(aim.x, deep);
+            speed = Scalar(0.9);
         }
         set_input(frame, id, Input::from_stick(steer_to(b.pos, aim, Scalar(0.5)) * speed, kButtonSprint));
         // His blocker's man dropped (13 4.3 man rule): he helps inside - between the QB and the
         // nearest rusher to him - unless he's picked up a blitzer (pressure_after_step).
-        const BodyId bl = pairs_[std::size_t(drop_de_)]->blocker();
+        const BodyId bl = pairs_[std::size_t(k)]->blocker();
         bool on_one = false;
         for (const Pickup& pk : pickups_) on_one = on_one || pk.pair->blocker() == bl;
-        if (on_one) return;
+        if (on_one || bl == receivers_[4]) continue;
         const Body& me = w_.body(bl);
+        // His man dropped: he looks for the unblocked man first - outside him if anyone's coming
+        // from there (the exchange's blitzer off the edge), else the nearest; then he helps inside.
+        // (T: helping the nearest rusher - the tackle inside him - the edge blitzer came free.)
         Vec2 threat = qb + Vec2{yards(2), 0};
         Scalar near = 1e9;
+        const Scalar out = me.pos.y >= 0 ? Scalar(1) : Scalar(-1);
         for (BodyId r : rush_bodies()) {
-            const Scalar d = length(w_.body(r).pos - me.pos);
-            if (d < near) {
+            const Body& rb = w_.body(r);
+            if (rb.is_down() || held_by_blocker(r)) continue;
+            const Scalar d = length(rb.pos - me.pos) - (rb.pos.y * out > me.pos.y * out ? yards(4) : 0);
+            if (d < near && rb.pos.x < yards(8)) {
                 near = d;
-                threat = w_.body(r).pos;
+                threat = rb.pos;
             }
         }
+        if (near > 1e8)
+            for (BodyId r : rush_bodies()) {
+                const Scalar d = length(w_.body(r).pos - me.pos);
+                if (d < near) {
+                    near = d;
+                    threat = w_.body(r).pos;
+                }
+            }
         const Vec2 to_t = threat - qb;
-        const Vec2 spot = qb + normalized_or(to_t, {1, 0}) * max(yards(1.5), length(to_t) - Scalar(1.1));
-        set_input(frame, bl, Input::from_stick(steer_to(me.pos, spot, Scalar(0.5))));
+        // In his lane: between the QB and him, 1.5-4 yd in front of the QB (T: going to meet him
+        // where he was, the tackle ran upfield and the exchange blitzer came past him inside).
+        const Vec2 spot = qb + normalized_or(to_t, {1, 0}) * clamp(length(to_t) - Scalar(1.1), yards(1.5), yards(4));
+        set_input(frame, bl, Input::from_stick(steer_to(me.pos, spot, Scalar(0.5)), kButtonSprint));
     }
 }
 
@@ -261,8 +303,9 @@ void PassPlay::pressure_after_step()
     }
     // A man blocker whose man dropped (13 4.3): after his lag + 6 ticks he picks up any unblocked
     // blitzer passing within 1.5 yd of him.
-    if (drop_de_ >= 0 && pairs_[std::size_t(drop_de_)]->blocker() != receivers_[4]) {
-        const BodyId bl = pairs_[std::size_t(drop_de_)]->blocker();
+    for (int kd = 0; kd < 4; ++kd) {
+        if (!dropping(kd) || pairs_[std::size_t(kd)]->blocker() == receivers_[4]) continue;
+        const BodyId bl = pairs_[std::size_t(kd)]->blocker();
         int bi = 0;
         for (int k = 0; k < 5; ++k)
             if (ol_[std::size_t(k)] == bl) bi = k;
