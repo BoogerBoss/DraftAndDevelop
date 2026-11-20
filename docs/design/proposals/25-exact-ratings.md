@@ -1,7 +1,9 @@
 # #25 When a rating becomes exact — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 4 of the implementation order. Not current until approved.
-All numbers are placeholders to tune._
+_Status: **approved by Rob 2026-11-20** (tighter opening bands, a 4-wide potential floor for own veterans, every
+rating at the same rate, potential's yearly step, the S-curve scouting margin, bands for overall and potential on
+screen, public floors; all recommended yeses). Group 4 of the implementation order. Folded into 00. All numbers are
+placeholders to tune._
 
 ## What exists today
 
@@ -34,7 +36,12 @@ All numbers are placeholders to tune._
   league, floor 6. **Added 2026-11-19 (Rob, #2 §11 projection difficulty):** the young floors scale with how hard he
   is to project (≤ 23: about 18 for the easiest to about 30 for the hardest), and the hardest narrow more slowly per
   look; the difference fades as the age floors fall. An "exact" own player's potential estimate is the truth, but the band still has the floor width.
-- **Seasonal bands are not built**: nothing reopens at the league year.
+- **Seasonal bands, partly built (management session, with #28):** at the new league year every own player's band
+  reopens (`reports_new_league_year`) and narrows weekly by the practice-reports reader × film × Evaluator × exposure
+  (`band_narrowing`, 0.3 a week); opening width by years pro (rookie / 1–4 / 5+), narrower by 0.5 per season with the
+  team, +2 when new (`band_open_width`, `seasonBands` in the health data). It is **one band per player on his
+  overall**, with **no per-year floor** (anyone can reach exact), no per-rating widths, no injury reopen and no
+  league-year fall for other teams' players. This proposal's §2–§3 replace those numbers and add the rest.
 
 **Conflicts**
 - **02 F1 vs 04 P6:** 02 F1 makes *own veterans* exact after half a season; 04 P6 requires *5+ years in the league*
@@ -65,9 +72,10 @@ All numbers are placeholders to tune._
 | Current ratings, **prospects** | **No** | Letters and bands only (02 F1) |
 | Overall and role grades | Follows its key ratings | Exact when every key rating for that role is exact |
 | **Rating potentials** | **Never shown** | Hidden numbers stay hidden (progression.md principle 9) |
-| **Overall potential** | **Never** | Always a band; narrowest width 6 (02 F4, fog.json); 4 blocks at that floor |
+| **Overall potential** | **Never** | Always a band. Narrowest width **6**, or **4 for your own veterans in their 4th
+league year or later** (Rob 2026-11-20); 4 blocks at the floor |
 | Hidden ratings, tendencies, personality | Never a number | Notes and words only (02 F6, F8) |
-| Prospect profile and growth curve | Yes, as a category | In hindsight only, after his fourth pro season (#2 proposal §11) |
+| How he developed (his rolls as words: "late bloomer, long prime") | Yes, in hindsight | After his fourth pro season, on the Draft profile tab (#2) |
 | Measurables, stats, contract figures | Always exact | Plain facts, no meter (09 6g) |
 | Staff ratings | Out of scope | See Q8 |
 
@@ -75,32 +83,33 @@ All numbers are placeholders to tune._
 Each league year (when the new league year opens, 00 §2) every player's bands **reopen** at a width set by his
 accrued seasons and time with you, then **narrow every week** he practises or plays for you.
 
-**Opening half-width** (04 P6's widths, made one table):
+**Opening half-width** (tightened by Rob 2026-11-20: years 2 and 3 open ±6, year 4 on ±4):
 
-| Accrued seasons | Opens at | Narrowest he can get this league year (floor) |
-|---|---|---|
-| 0 (rookie) | ±10 | ±3 |
-| 1 | ±8 | ±2 |
-| 2–4 | ±6 | ±1 |
-| **5+** | ±4 | **exact (0)** |
+| Year in the league | Accrued seasons | Opens at | Narrowest he can get this league year (floor) |
+|---|---|---|---|
+| 1 (rookie) | 0 | ±10 | ±3 |
+| 2 | 1 | ±6 | ±2 |
+| 3 | 2 | ±6 | ±1 |
+| **4+** | **3+** | ±4 | **exact (0)** |
 
 - **New to your team** (signed, traded, claimed): opens at the wider of this table and your scouted band when he
-  arrived, +2. **Each full season with you** opens him 1 narrower next year (04 P6: "narrower with time on your
-  team"), never below the floor.
+  arrived, +2. **After a full season with you** he opens 1 narrower (one step, not one per season, or the ±4 veterans
+  would open almost exact), never below the floor.
 - **Weekly narrowing:** half-width falls by `shrink × coaching × exposure` a week, where
-  - `shrink` ≈ 0.3 a week (placeholder);
+  - `shrink` ≈ 0.2 a week (placeholder; 0.3 in today's code, lowered because offseason programme weeks now count);
   - **coaching** = #28's accuracy factor: (0.6 + 0.8 × A ÷ 20) × the film-duty factor × the Evaluator trait, where A
     is the **practice-reports duty holder's** Scouting rating for the area after workload and mood (#28, approved
     2026-11-19: one reader; group sliders no longer narrow bands). _(Consistency review: was "0.7–1.3 … group
     slider and workload included"; #28 owns this factor.)_
   - **exposure** = 1.0 for a full week (practice + game snaps), 0.6 practice only, 0.3 limited, 0 out or away.
     Offseason programme weeks at the facility count 0.5; on his own, 0.
-- **Per rating:** ratings his role uses (progression.md §5c's "ratings his role uses") narrow at the full rate;
-  other ratings at half rate.
-- **Calibrated to 04 #11's example:** a 30-year-old, 8-year veteran on your team opens at ±3 (±4 − 1 for a season
-  with you) and is **exact by about week 4** of the regular season with average coaches (camp and preseason count as
-  full weeks), earlier with good ones, around mid-season with poor ones. A rookie opens ±10 and ends his first
-  season at about **±3–6**, starters narrower (04 #11: "still a wide band at year end").
+- **Per rating:** every rating narrows at the same rate, whether his role uses it or not (Rob 2026-11-20), so a
+  player's ratings lock in together.
+- **Calibrated to 04 #11's example:** a 30-year-old, 8-year veteran on your team opens at ±3 (±4 − 1 for time with
+  you) and is **exact by about week 4** of the regular season with average coaches (offseason programme weeks count
+  0.5, camp and preseason full), by week 1 with great ones, around season end with poor ones. A rookie opens ±10 and
+  ends his first season at about **±3–8**: starters narrower, backups wider (04 #11: "still a wide band at year
+  end"). §4 shows the full set of cases.
 
 **Once exact**, the shown number tracks the true rating every week (weekly growth and decline, progression.md),
 rounded. It stays exact until:
@@ -110,6 +119,9 @@ rounded. It stays exact until:
 
 ### 3b. Potential: an error floor and an offset (Rob 2026-11-19)
 Potential is a judgement about the future, so its midpoint must never give the truth away.
+- **Width comes first from the player:** #2's projection difficulty (his rolls and facts plus the readability
+  roll) sets how wide a young player's band starts (about 18 for the easiest at 21, about 30 for the hardest) and how
+  slowly it narrows; the age and service minimums then shrink it toward the floor (6; 4 for own veterans in year 4+).
 - **Error floor:** a scout's (or reader's) potential estimate keeps an error that scouting can't remove: error =
   (10 × (1 − % scouted) + **6**) × (1.45 − 0.9 × skill ÷ 20) (today's floor term 1 → 6, placeholder). Fully scouted:
   about ±4 for a skill-20 judge, ±5–6 for skill 10, ±7–8 for skill 1.
@@ -136,11 +148,121 @@ The meter maps band half-width to blocks with **one fixed table per kind of valu
 | 1 | ±7 or wider | 25+ wide | confidence < 0.35 |
 | 2 | ±4 to ±6 | 15–24 wide | 0.35–0.6 |
 | 3 | ±1 to ±3 | 7–14 wide | 0.6–0.85 |
-| **4** | **exact** | **6 wide (the floor)** | 0.85+ |
+| **4** | **exact** | **4–6 wide (the floor)** | 0.85+ |
+
+#### What moves the meter (Rob 2026-11-20: the table alone was too simple)
+The cut-offs are fixed; what changes is how wide the band is, and that comes from these factors:
+
+| Factor | Current ratings | Overall potential |
+|---|---|---|
+| Whose player | Own: can reach exact. Others: floor ±2 (3 blocks at best). Prospects: letters only | Own vets in year 4+: floor 4. Everyone else: floor 6 |
+| Year in the league | Opening width and this year's floor (§2 table) | Age and service minimums (−3 a season) |
+| Time with you | New: +2. After a full season with you: −1 | — |
+| Staff reading him | Reader's Scouting rating, film duty, Evaluator: about ×0.6 (poor) to ×2.0 (great with Evaluator) | The judge's skill: error ±4 (best) to ±7–8 (worst), and how often the band misses |
+| How much he plays | Full week 1.0, practice only 0.6, limited 0.3, out 0; offseason programme 0.5 | Snaps and practice reports count as looks |
+| How hard he is to project | — | #2 projection difficulty + readability roll: starts ~18–30 wide at 21, hard ones narrow slower |
+| Events | Serious injury: affected ratings back to ±3. New league year: reopen | An injury that can cost potential widens the band until he's back playing. New league year: own players take their yearly step |
+| Scouting others | % scouted (pro scouts, playing him, passive reads of starters); falls ~25 at the league year | Same |
+
+#### Scenarios: current ratings (calculated with the placeholders: shrink 0.2, offseason programme 8 weeks, camp 3,
+preseason 4, regular season 17)
+Each cell is the band and the blocks it shows.
+
+| Player | League year opens | Camp opens | Week 1 | Week 4 | Week 9 | Season end |
+|---|---|---|---|---|---|---|
+| 8-year vet, 3 seasons with you, average staff | ±3 (3) | ±3 (3) | ±1 (3) | **exact (4)** | exact (4) | exact (4) |
+| Same vet, poor staff | ±3 (3) | ±3 (3) | ±2 (3) | ±2 (3) | ±1 (3) | **exact (4)** |
+| Same vet, great staff with an Evaluator | ±3 (3) | ±2 (3) | **exact (4)** | exact (4) | exact (4) | exact (4) |
+| Same vet, serious injury week 6, back week 10 | ±3 (3) | ±3 (3) | ±1 (3) | exact (4) | ±3 (3) | ±2 (3) |
+| 6-year vet, signed in free agency | ±6 (2) | ±6 (2) | ±4 (2) | ±3 (3) | ±2 (3) | ±1 (3) |
+| 6-year vet, traded in at week 6 (from your scouts' ±4, +2) | — | — | — | — | ±6 (2) | ±4 (2) |
+| Year 3, starter, average staff | ±5 (2) | ±5 (2) | ±3 (3) | ±2 (3) | ±1 (3) | ±1 (3, his floor) |
+| Year 2, backup (practice only), average staff | ±5 (2) | ±5 (2) | ±3 (3) | ±3 (3) | ±2 (3) | ±2 (3, his floor) |
+| Rookie starter, average staff | ±10 (1) | ±10 (1) | ±9 (1) | ±8 (1) | ±7 (1) | ±5 (2) |
+| Rookie starter, great staff with an Evaluator | ±10 (1) | ±9 (1) | ±7 (1) | ±5 (2) | ±3 (3) | ±3 (3, his floor) |
+| Rookie backup, average staff | ±10 (1) | ±10 (1) | ±9 (1) | ±8 (1) | ±8 (1) | ±7 (1) |
+| Rookie backup, poor staff | ±10 (1) | ±10 (1) | ±9 (1) | ±9 (1) | ±9 (1) | ±8 (1) |
+| Rival starter, pro scout on him all year and played twice | ±3 (3) | | | | | ±2 (3, others' floor) |
+| Free agent from another team, barely scouted | ±7 (1) | | | | | |
+| Top prospect, fully scouted | letters, 3–4 blocks on the scout's own confidence | | | | | |
+
+#### Overall potential: how the band narrows over a career
+**Width means how sure; the judge's skill means how right.** The band's width comes from how hard he is to project,
+his years in the league and (for players who aren't yours) how much you've scouted him. The judge's skill doesn't
+change the width; it decides how far off the estimate can be and how often the band misses the truth:
+
+| Judge's skill | Error when fully scouted | Band contains the truth |
+|---|---|---|
+| 20 | about ±4 | about 90 % |
+| 10 | about ±5–6 | about 82 % |
+| 1 | about ±7–8 | about 75 % |
+
+**The yearly step (proposed 2026-11-20, replacing today's age table).** Today the minimum width is 24 up to age 23,
+14 at 24–25 and 6 after, minus 3 a season, so a player can jump from 18 wide to 6 wide on one birthday. Proposed
+instead: he starts at the width #2's projection difficulty gives him (about 18 easiest to 30 hardest at 21; older
+prospects start narrower) and loses a fixed step each league year, bigger for easier players, down to the floor
+(6; 4 for your own players from year 4):
+
+| Projection difficulty | Starts at | Step each year |
+|---|---|---|
+| Easy | ~18 | −4 |
+| Average | ~24 | −5 |
+| Hard | ~30 | −6 |
+
+**Scouting adds a margin on top (Rob 2026-11-20):** width = his year width + **16** × (1 − S(% scouted)), where S is
+an S-curve, S(p) = 3p² − 2p³. The first looks (0–25 %) close only 16 % of the margin (the absolute essentials), the
+fundamental evaluation (25–75 %) closes 68 %, and 75–100 % is fine tuning (16 %). **0 % scouted shows "?"**, no band.
+_The margin 16 and the curve are placeholders to tune._ Own players start at **the % you had on him when he joined**
+(no floor: a player you never scouted arrives at the public floor, #36); your practice reports then raise it every
+week he's with you, fast in camp, and he reaches 100 % after a year with you (Rob 2026-11-20). How much % each kind of scouting gives, the public floors (other teams'
+drafted rookies, starters, veterans) and what each % reveals belong to backlog #36.
+**Public floors (Rob 2026-11-20; placeholders, #36 sets the final numbers):** the % scouted every team gets for free
+from what the whole league sees (TV, stats, the combine, college tape, the draft slot, the media consensus board).
+Every team, AI included, starts there; your scouting adds on top; nothing, including the league-year fall, takes a
+player below it. A player who joins you starts at the higher of the floor and your own %.
+
+| Player | Public floor |
+|---|---|
+| Prospects: projected round 1 / rounds 2–4 / late-round or small school / international or unknown | ~40 / ~25 / ~10 / ~5 % |
+| After the draft: round 1 / rounds 2–3 / rounds 4–7 / undrafted | ~60 / ~50 / ~40 / ~25 % |
+| Pros: backups and depth | ~40 % |
+| Pros: starters | ~50 % at the league year, rising to ~75 % by season end |
+| Established starters (year 4+) / stars | ~80 / ~90 % |
+
+The yearly step follows his years in the league, not your history with him: a 4-year pro you scout for the first
+time reaches the year-4 width once you've fully scouted him (his tape exists whether you watched it or not); until
+then the margin keeps him wider (Rob's question 2026-11-20).
+
+| % scouted (average difficulty) | Rookie | Year 2 | Year 3 | Year 4 | Year 5+ |
+|---|---|---|---|---|---|
+| 0 | ? | ? | ? | ? | ? |
+| 10 | 40 (1) | 35 (1) | 30 (1) | 25 (1) | 22 (2) |
+| 25 | 38 (1) | 33 (1) | 28 (1) | 23 (2) | 20 (2) |
+| 50 | 32 (1) | 27 (1) | 22 (2) | 17 (2) | 14 (3) |
+| 75 | 27 (1) | 22 (2) | 17 (2) | 12 (3) | 9 (3) |
+| 100 | 24 (2) | 19 (2) | 14 (3) | 9 (3) | 6 (4; own 4) |
+
+**Scenarios** (band width and blocks: 1 = 25+, 2 = 15–24, 3 = 7–14, 4 = 4–6):
+
+| Player | Draft day | Year 2 | Year 3 | Year 4 | Year 5 | Year 6 |
+|---|---|---|---|---|---|---|
+| Yours, easy to project | 18 (2) | 14 (3) | 10 (3) | 6 (4) | 4 (4) | 4 (4) |
+| Yours, average | 24 (2) | 19 (2) | 14 (3) | 9 (3) | 4 (4) | 4 (4) |
+| Yours, hard to project | 30 (1) | 24 (2) | 18 (2) | 12 (3) | 6 (4) | 4 (4) |
+| Yours, drafted at 24, easy | 14 (3) | 10 (3) | 6 (4) | 4 (4) | 4 (4) | 4 (4) |
+| Yours, hard, injury that can cost potential in year 3 (+6 until back playing) | 30 (1) | 24 (2) | 24 (2) → 18 (2) | 12 (3) | 6 (4) | 4 (4) |
+| Prospect, average, half scouted | 32 (1) | | | | | |
+| Prospect, average, 80 % scouted | 26 (1) | | | | | |
+| Another team's player, average, fully scouted every year | 24 (2) | 19 (2) | 14 (3) | 9 (3) | 6 (4) | 6 (4) |
+| Same, but you stop scouting after year 4 (% scouted falls 25 a year) | | | | 9 (3) | 9 (3) | 14 (3) |
+| Another team's vet traded to you in year 6 | | | | | | 6 (4) → 4 (4) next year |
+
+Rookies' bands also narrow during the draft process (more looks, combine, interviews) until draft day; after that
+the step comes at each new league year.
 
 - **For current ratings, 4 blocks means exact**, and only your own players can get there.
-- **For potential, 4 blocks means the narrowest band the rules allow** (a veteran's 6-wide floor; 02 F4's age and
-  service minimums decide when that is reachable). It never means exact.
+- **For potential, 4 blocks means the narrowest band the rules allow** (4 wide for your own veterans in year 4+,
+  6 for everyone else; 02 F4's age and service minimums decide when that is reachable). It never means exact.
 - Letter-grade confidence stays **the scout's own** (02 F1): a poor scout can show 4 blocks and be wrong.
 - The Why? confidence part (09 6g) states it plainly: "Exact: 9 weeks of practice reports, 7 seasons in the league"
   or "±3 · exact in about 3 more weeks of full practice". Clicking the meter offers the action ("he needs snaps",
@@ -155,14 +277,18 @@ The meter maps band half-width to blocks with **one fixed table per kind of valu
 - **Tables and the player page:** the plain value and the meter (09 6g). Exact values look the same as others,
   with four full blocks; no separate "exact" badge. _Note: the #24 proposal (24-wording-standard.md) says
   "exactness removes the meter, not the number". The consistency review aligned #24 with four full blocks; see Q9._
+- **Bands on screen (Rob 2026-11-20):** the scouting report and the player page show **overall and overall
+  potential as bands** ("78–84", "72–89") beside the meter. Every other rating shows the number with the meter, too
+  many to show as bands. A **display option** ("Ratings: number and meter / bands") switches every fogged rating to its
+  band, for players who want it everywhere (#24 adopts it).
 - **Why? drawer:** source, weeks watched, the writer of the practice report, "exact until the new league year".
 - **Start of the league year** (new league year): one FYI to-do, rolled up: "Ratings reopened for the new league
   year: your staff will re-read every player in camp." No pop-up per player.
 - **Serious injury:** the reopened ratings show 3 blocks; the Health page explains why.
-- **Hindsight** (Draft profile tab): profile and curve "in hindsight" after year four (#2).
+- **Hindsight** (Draft profile tab): his rolls as words ("late bloomer, long prime") after year four (#2).
 
 ## AI teams
-- AI teams get the same seasonal reopen and the same rules for their own players: their own 5+ year veterans become
+- AI teams get the same seasonal reopen and the same rules for their own players: their own veterans in year 4+ become
   exact to them, your players never do. AI decisions (cuts, extensions, trades) read their beliefs, never the truth
   (#9 builds on this).
 - Delegation never does anything stupid (09 6g): a delegated re-signing uses the staff's believed numbers, and the
@@ -175,15 +301,16 @@ The meter maps band half-width to blocks with **one fixed table per kind of valu
 - **#30 Why? scope:** the confidence part shows range, source and "what would raise it", never formulas.
 - **#33 injuries:** which ratings an injury lowers decides which bands reopen.
 - **#22 / #32 practice participation:** full / limited / none sets exposure.
-- **#2 draft classes:** profiles and curves become known only in hindsight; prospects are never exact.
+- **#2 draft classes:** projection difficulty and the readability roll set potential band widths; how he developed
+  becomes known only in hindsight; prospects are never exact.
 - **#9 AI valuation:** AI values from its own beliefs, wider for younger and new players.
 - **progression.md:** weekly growth makes an exact number move during the season; the reopen hides the offseason.
 
 ## Soak checks
 Into the enhanced soak (#20), per season:
 - Share of own players with all key ratings exact by week 4, week 9 and season end, by accrued seasons (targets:
-  5+ years ~60–90 % by week 4, ~100 % by season end; 2–4 years 0 %; rookies 0 %).
-- Mean half-width at season end by accrued seasons (rookies ±3–6, 1 year ±2–3, 2–4 years ±1–2).
+  year 4+ ~60–90 % by week 4, ~100 % by season end; years 1–3 0 %).
+- Mean half-width at season end by year (rookies ±3–8, year 2 ±2–3, year 3 ±1–2).
 - Mean absolute error of believed overall at the league-year reopen for players who changed by 3+ points in the
   offseason (regression stays hidden: error should be ≥ 2).
 - Exact potentials ever shown: must be 0.
@@ -200,11 +327,17 @@ Into the enhanced soak (#20), per season:
   potential estimate stays a band at the floor even for own players (drop the "exact potential" path).
 
 ## Questions for Rob
-1. **Potentials never exact,** overall potential's narrowest band 6 wide, rating potentials never shown?
-   _Recommend yes._
+**All answered 2026-11-20:** Q2–Q12 and Q15 yes as recommended; Q13, Q14 and Q16 yes; public floors approved.
+**Earlier the same day:** Q1 changed (veterans' potential floor 4); opening widths tightened (years 2–3 ±6, year 4+
+±4); Q4's meter kept with the factor list and scenarios added; all ratings narrow at the same rate; 13 and 14 yes.
+New questions 12, 15 and 16. Scouting margin: S-curve, 16, tune (Rob 2026-11-20); % specifics → backlog #36.
+
+1. **Potentials never exact,** overall potential's narrowest band 6 wide, **4 for veterans (Rob 2026-11-20)**, rating
+   potentials never shown? **Answered.**
 2. **Only your own players can be exact;** other teams' best is ±2? _Recommend yes._
-3. **02 F1 vs 04 P6:** settle on 04 P6 — exact needs 5+ accrued seasons and enough weeks watched (a 30-year-old by
-   about week 4), rather than "own veterans after half a season"? _Recommend yes (and tidy 02 F1)._
+3. **02 F1 vs 04 P6:** exact needs **year 4+ in the league** (Rob's tighter table) and enough weeks watched (a
+   30-year-old by about week 4), rather than "own veterans after half a season"? _Recommend yes (and tidy 02 F1 and
+   04 P6)._
 4. **Meter:** fixed cut-offs, with 4 blocks = exact for current ratings and = the narrowest allowed band for
    potential? _Recommend yes._
 5. **Exact lasts until the next league year opens,** then reopens per the table? _Recommend yes._
@@ -220,3 +353,12 @@ Into the enhanced soak (#20), per season:
    four full blocks. _Recommend: four full blocks._
 11. **Consistency:** #33 now uses §2's injury reopen (±3, normal narrowing from his return) instead of its own +2 /
    two-week rule; §2's coaching factor now reads #28's accuracy factor. _Recommend: yes._
+12. **Floors in years 2 and 3:** year 2 can get to ±2, year 3 to ±1, only year 4+ can be exact? _Recommend yes._
+13. **Time with you:** one step (−1) after a full season with you, rather than −1 per season? **Yes (Rob
+    2026-11-20).**
+14. **The 4-wide potential floor:** only your own veterans in year 4+; other teams' veterans stay at 6? **Yes (Rob
+    2026-11-20).**
+15. **Potential's yearly step** (start from projection difficulty, −4 / −5 / −6 a year to the floor) replaces today's
+    age table, which can jump from 18 wide to 6 on a birthday? _Recommend yes._
+16. **An injury that can cost potential** (#33's tiers) widens the potential band by about 6 until he's back playing?
+    **Yes (Rob 2026-11-20).**

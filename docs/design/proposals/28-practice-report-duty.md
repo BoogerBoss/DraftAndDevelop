@@ -39,7 +39,7 @@ and growth notes; character → personality, mood, loafing (05 L3).
 
 | Output | Formula (placeholders) |
 |---|---|
-| **Weekly band narrowing** (own players' current ratings; #25 §2) | 0.3 × **accuracy** (0.6 + 0.8 × A ÷ 20) × **film** (0.9 + 0.2 × the Cutting game film duty ÷ 20) × **Evaluator trait** ×1.5 × exposure (full week 1 · practice only 0.6 · Limited 0.3 · out 0). Roles' unused ratings at half rate. **One formula for own-player bands, owned here** (#25 uses it) |
+| **Weekly band narrowing** (own players' current ratings; #25 §2) | 0.3 × **accuracy** (0.6 + 0.8 × A ÷ 20) × **film** (0.9 + 0.2 × the Cutting game film duty ÷ 20) × **Evaluator trait** ×1.5 × exposure (full week 1 · practice only 0.6 · Limited 0.3 · out 0). Every rating at the same rate (Rob 2026-11-20, #25). **One formula for own-player bands, owned here** (#25 uses it) |
 | **Centre error** on current ratings while the band is open | sd = 0.5 + 2.5 × (1 − A ÷ 20) |
 | **Weekly practice grade shown** | true grade + N(0, sd), sd = 1 + 7 × (1 − A ÷ 20) (A 20 → 1, A 10 → 4.5, A 4 → 6.6), with the 4-block meter (cut-offs in #25 §4) |
 | **Loafing spotted** | 0.3 + 0.6 × character A ÷ 20 per loafing week |

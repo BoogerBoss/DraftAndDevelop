@@ -297,9 +297,21 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   rounds; pros: Backup / Starter / Pro Bowl), letter grades, then number bands. Potential is always a band (a rookie
   stays wide). Measurables exact but vary by event; stats exact but can mislead. Hidden ratings and tendencies only as
   scout notes, which can be wrong. Personality from scouting and interviews.
-- **Seasonal bands (04 #11, P6):** every player reopens each year with a band (hides regression), narrowing through
-  the season with practice, games and better coaches. Example widths rookies ±10, 2–4 years ±6, 5+ years ±4 (to tune).
-  Exact ratings still exist; when a rating becomes exact is to tune (design backlog #25).
+- **Seasonal bands and exact ratings (#25, approved 2026-11-20; proposals/25-exact-ratings.md):** every own
+  player's ratings reopen each league year (regression stays hidden): year 1 ±10 (floor ±3), year 2 ±6 (±2), year 3
+  ±6 (±1), **year 4+ ±4 and can become exact**; new to you +2, after a full season with you −1. Weekly narrowing 0.2 ×
+  #28's reader × exposure (offseason programme 0.5), every rating at the same rate; an 8-year vet is exact by about
+  week 4 with average staff. A serious injury reopens the affected ratings to ±3. **Only your own players' current
+  ratings can be exact**; others floor ±2; potentials never. **Overall potential** is always a band: starts from #2's
+  projection difficulty (~18 / 24 / 30), narrows −4 / −5 / −6 a league year to a floor of 6 (**4 for your own
+  veterans in year 4+**); an injury that can cost potential widens it ~6 until he's back. For others, **width = year
+  width + 16 × (1 − S(% scouted))**, S an S-curve (0–25 % the essentials, 25–75 % the fundamental evaluation, 75–100 %
+  fine tuning); 0 % shows "?". **Public floors** of % scouted by player type (prospects ~5–40 %, drafted rookies
+  ~25–60 %, backups ~40 %, starters ~50→75 %, established ~80 %, stars ~90 %); other teams' % falls ~25 at the
+  league year but never below the floor. Own players start at the higher of the floor and your %, reaching 100 %
+  after a year with you. **On screen:** overall and overall potential as bands on the scouting report and player
+  page; other ratings number + meter; a display option switches all to bands. Meter cut-offs fixed (current: ±7+ /
+  ±4–6 / ±1–3 / exact; potential width 25+ / 15–24 / 7–14 / 4–6).
 - **Display (09 6g):** the value plain, with a **4-block confidence meter** (? then 1–4); the range and "what would
   raise it" in the Why? panel. Tables show the same plain value and meter (Rob 2026-11-18).
 - **Scouts (02 2a, P6):** five judging ratings; 1–2 small hidden biases each (≤ half a letter or half a round), exposed
@@ -647,7 +659,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     set history) and later expansion / relocation (§1).
 24. **One wording standard across all rating displays** (was C16): own staff numbers, others words, and the same word
     ladders everywhere.
-25. **When a rating becomes exact** (was C21): exact still exists; the timing is open for tuning.
+25. ~~**When a rating becomes exact**~~ — **done:** approved 2026-11-20 (proposals/25-exact-ratings.md); see §8.
 26. ~~**Proficiency per position or per role**~~ — **done:** per position, approved 2026-11-19 (§4; proposals/26-proficiency-position-or-role.md).
 27. ~~**Align personality traits and hidden traits**~~ — **done:** approved 2026-11-19 as the **one person model**
     (header principle; §3; proposals/27-traits-alignment.md). Q6 (which hidden traits change) TBD.
@@ -672,6 +684,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     scouts describe it. Known so far: **a prospect who enters the league at about 13 in his best scheme** (the old
     "System product" idea, now a trait; unnamed for now, #3 §6). Also decides the **Scheme guru** coach trait's
     effect (#3 Q6: scheme learning speed vs position retraining) so player and coach traits follow one model (#27).
+36. **What scouting reveals, and how fast** (Rob 2026-11-20, from #25): align % scouted with everything that can be
+    revealed: **unlock tiers** (at what % a scout becomes aware of traits, personality, hidden ratings, tendencies,
+    injury proneness, verdicts, letters, bands); how **personality** fits the %s (interviews, visits); **how much %
+    each kind of scouting gives** (film, games, the combine, visits, pro scouting, passive reads, practice reports);
+    **public floors** by player type (other teams' drafted rookies, undrafted, starters, veterans); the league-year
+    fall. Starting point: #25's S-curve (0–25 % the absolute essentials, 25–75 % the fundamental evaluation, 75–100 %
+    fine tuning) and #25's public floors (placeholders). 02 F1's letter and verdict tiers are the existing ladder.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
