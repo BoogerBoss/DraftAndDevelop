@@ -1,7 +1,8 @@
 # #34 How much each position matters on the field — proposal
 
-_Status: proposal for Rob's review (2026-11-19). Added after the implementation order (see its note); feeds Group 6
-(#9) and #2's draft shifts. Not current until approved._
+_Status: **approved by Rob 2026-11-20** with every recommendation, after the sim's first run (values from the full
+engine only; the fix pass QB → separation → back → line; management reads the table only once the watch items pass).
+Added after the implementation order (see its note); feeds Group 6 (#9) and #2's draft shifts._
 
 ## What exists today
 - **Overall is quality within a position.** Each role's overall is its own weighted mix of ratings (positions.json
@@ -16,8 +17,9 @@ _Status: proposal for Rob's review (2026-11-19). Added after the implementation 
 - **The sim plays full games.** docs/tuning-game.txt runs 400 games between even teams (every rating 75) and
   checks league averages (points, plays, sacks, conversions, penalties). There is no test of what one position's
   rating does to results.
-- **Fast mode** (HANDOFF decision 25) runs unwatched games with dice-only line play and must match the full engine's
-  stat distributions.
+- **Fast mode** (HANDOFF decision 25; sim 5bb6af3, rulebook §29) is built as a coarse step only (dice-only line play
+  deferred, backlog #46). It matches league averages but may understate a great offensive line, so **position values
+  come from the full engine only** (Rob 2026-11-20).
 - **Real positional value** (research, position-tiers/real-league.md): a grading site's wins above replacement for the
   top 32 at each position (2020) ranks QB far first (53), then CB (27), S (25), WR (21), LB (10), Edge (7.5), OT (6),
   TE (5), G (5), interior DL (4), RB (3), C (2.5). Real pay ranks QB, Edge, WR, DL, CB, OT highest. The two disagree
@@ -89,6 +91,26 @@ sim is changed only if the behaviour is wrong.
 - **AI GM positional values** (03 B9) stay as a small per-GM shift on top, so AI GMs still differ.
 - Re-run whenever the sim changes a position's behaviour (a sim tuning pass ends with this report).
 
+### 6. First run and the fix pass (sim session 2026-11-20; docs/reports/position-impact.md)
+A draft run on the full engine, with the defensive packages in: 26 slots at 60 / 90 / 99, 3,000 paired games a cell,
+237,000 games. Value a rating point (QB = 1): left / right end 1.37 / 1.12 · QB 1.00 · back 0.82 · DTs 0.47–0.48 ·
+right guard 0.44 · nickel 0.37 · WR1 0.35 · Mike 0.26 · tackles 0.24 / 0.28 · centre 0.19 · K / P 0.19 / 0.10 ·
+outside corners 0.08 / 0.17 · TE blocking and FB about 0.05. **The order is wrong:** ends above the QB, the back
+nearly level with him, corners near zero, a 99 tackle barely better than a 75 (though a 60 tackle costs a lot).
+
+**The fix pass (Rob 2026-11-20), in order, rerunning the full-engine grid after each:**
+1. **QB:** accuracy, decision-making and pocket ratings must move completions, interceptions and sacks more.
+2. **Separation:** route running, release, coverage technique and ball skills must move separation and contested
+   catches (receivers and corners).
+3. **The back:** soften the elusiveness curve on broken tackles; give tacklers' ratings more weight.
+4. **The line:** let elite blockers keep winning more at the top (the blocking result saturates), which should also
+   bring the ends down.
+League averages stay in range throughout; the QB and receiver fixes should lift scoring back toward 21–24 (the
+packages left it at 20.8). Each fix changes how the sim uses the position, never an overall.
+
+**Management keeps today's values** (market shares, draft shifts, #9's `pos`) until the watch items in §4 pass; only
+then does it read `data/players/position-values.json`.
+
 ## What you see
 - **Nothing new on screen.** The values work through the AI, the market and the draft. Rob and the sim session see a
   developer report, `docs/reports/position-impact.md`: the slot table (margin at 60 / 90 / 99 with error), the slot
@@ -121,10 +143,11 @@ per position tracks the measured value (the existing 80–100 % watch item, read
   way to set one slot's ratings so its role overall hits a target (role weights from positions.json).
 - **Data:** `data/players/position-values.json` (value per slot, QB = 1, with the run date and sim version).
 - **Mgmt:** #9's `pos`, market.json shares and draft shifts read it; until it exists they keep today's values.
-- Cost: about 30 slots × 3 levels × 2,000 games × 2 (paired) ≈ 360,000 games per full run in fast mode; measure the
-  speed first and cut the grid (headline cells first) if it's too slow.
+- Cost: the first full-engine run took 237,000 games (26 slots × 3 levels × 3,000 paired games); fast mode is not
+  used for values (§6).
 
 ## Questions for Rob
+**All answered 2026-11-20: approved with every recommendation;** Q6 replaced by the fix pass (§6); Q8 added.
 1. **Headline measure:** points per game margin against an even team, with win % and the slot's own stats beside it?
    _Recommend yes; points move smoothly where win % is noisy._
 2. **Levels:** test each slot at 60, 90 and 99 from an even 75? _Recommend yes; 60 shows weak links._
@@ -135,6 +158,8 @@ per position tracks the measured value (the existing 80–100 % watch item, read
 5. **References:** real wins-above-replacement and real pay as two references, neither a target, judged on order
    (QB first, tackles above guards, RB and C low) rather than exact sizes? _Recommend yes._
 6. **When:** run the headline cells now (the sim already plays full even-team games), and the full grid after the
-   line-play and coverage tuning settles? _Recommend yes; early numbers show big problems cheaply._
+   line-play and coverage tuning settles? **Done:** the headline run is complete; next is the fix pass (§6), full engine only.
 7. **Kickers:** include K, P, LS and returner in the grid, measured mostly in close games? _Recommend yes; their pay
    should follow the same table._
+8. **When management reads it:** only once the fix pass gets §4's watch items in order; until then today's values
+   stay. **Yes (Rob 2026-11-20).**

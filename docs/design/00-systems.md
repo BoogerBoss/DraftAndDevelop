@@ -694,7 +694,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 33. ~~**Injury impact on ratings and potential**~~ — **done:** approved 2026-11-19 (§9; proposals/33-injury-impact.md).
 
 **From the position review (Rob, 2026-11-19)**
-34. **How much each position matters on the field:** measure, in the 11v11 sim, what a rating at each position and
+34. ~~**How much each position matters on the field**~~ — **done:** approved 2026-11-20 (proposals/34-position-impact.md;
+    first run docs/reports/position-impact.md; the sim's fix pass QB → separation → back → line is next). Measure, in the 11v11 sim, what a rating at each position and
     role is worth in results (e.g. a 99 tackle vs a 99 guard, a 90 running back vs a 70 one, holding the rest of the
     team equal), and check it against real positional value (research: position-tiers.md, real-league notes). Decide
     whether any position matters too much or too little and how to fix it in the sim (not by changing overall). The
@@ -737,6 +738,49 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     what moves each, how each shows, what each does to you (owner patience, free agents' interest, staff mood, the
     locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
     owner's side.
+
+**Added 2026-11-20 (Rob, during the #9 review)**
+42. **Agents as people:** agent styles, client lists, relationships with your front office, how they shop clients and
+    leak rumours. **The opening ask's inflation** (tough agents ~15–25 % over his price, fair 5–10 %, quick closers
+    0–5 %, plus leverage) **hooks into relationships:** the agent's with your front office and the player's with your
+    team (loyalty, happiness, #5). Today only #9 §8's ±1 round touches the agent relationship.
+43. **Front-office carousel:** AI GMs and directors hired and fired, bringing their philosophies with them (#9 Q2);
+    how much you know of another GM's philosophy (the label public, the scale words learned through dealings with
+    him).
+44. **GM football philosophy:** positional values that move pay and trades, not only the draft board (today a ±2
+    board shift); preferred schemes (coach hires, valuing scheme fit); draft method (best player vs need, traits vs
+    production, age, character tolerance, small schools); roster building (trenches first, speed over size); a
+    **review of the GM labels** (Gambler, Moneyball, Old guard, Patient builder, All in, Cutthroat → Ruthless). Rob
+    2026-11-20: no new win-now lean ("dynasty"); review the labels here instead.
+45. **Contract structure value and contract bets:** how a player values each part of a deal and how AI teams build
+    offers around cap timing. Today a player judges the total plus preference discounts and a length preference;
+    nothing values bonus vs salary, guarantees, incentives or escalators. **Starting point (Rob 2026-11-20):**
+    - **His dollar weights** (placeholders): signing bonus 1.00 · fully guaranteed salary 0.95 · injury-only guarantee
+      ~0.80 · non-guaranteed salary falling each year out by his own read of the chance he's cut first · roster bonus
+      like that year's salary, a little more for being paid early · incentives and escalators 0.3–0.7 by how likely
+      he thinks he is to hit them (confident players value them more) · per-game bonuses by his health · years by his
+      security vs prove-it preference · promises by his preferences.
+    - **He prices his future, not his present.** A 60 with 80–99 potential won't take seven years at a 60's pay: he
+      values each year against what **he believes** he'll be worth then. His self-belief comes from his own (imperfect)
+      read of his potential, his agent's read, and his personality (confidence and ambition push it up, a security
+      need pulls it toward today). He asks for a short "prove it" deal, a higher price that pays for his future, or
+      **escalators** that pay him if he gets there.
+    - **Contract bets:** the team prices the same deal on its own scouting band. When the two beliefs differ, both
+      sides can think they won: escalators, short deals, guarantees and options are how a gap in belief becomes a
+      signed contract. Hindsight makes stories ("bet on himself", "the bargain of the decade", the escalators that
+      never paid out).
+    - AI teams: win-now GMs push money into later years; cap-tight teams use bonuses to lower this year's hit;
+      cautious GMs prefer escalators and short deals, aggressive ones lock in long.
+46. **Fast mode: revisit and retest** (Rob 2026-11-20): fast mode is built as the coarse step only (sim 5bb6af3; it
+    matched the full engine on 4 of 5 samples, passing about 1.5 % hot, and may understate a great offensive line).
+    Dice-only line play (HANDOFF decision 25) is deferred. Revisit after the #34 fix pass and with C9: measure
+    history generation on a typical 8-core PC, rerun the full-vs-fast check, and build dice-only line play only if
+    setup is too slow.
+47. **Situational football and trick plays:** goal-line and short-yardage packages, jet sweeps, reverses and the
+    gadget role, coverage calls that depend on the package, a coordinator's small-ball / big-on-big dial; when
+    coordinators use each (04 game plans). The sim lists them as not built (rulebook §27 and §30).
+48. **Special teams units:** coverage and return units, who plays on them (backups, special-teams aces), how much
+    they matter, and how the depth chart and practice cover them. #34 tests only K, P, LS and the returner.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
