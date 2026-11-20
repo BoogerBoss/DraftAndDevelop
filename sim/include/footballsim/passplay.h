@@ -55,6 +55,7 @@ struct SkillRatings {
     // Tendency (0..100): impulsive - commits early and all-out on his first read <-> patient - waits
     // to confirm. It magnifies a right or wrong read; it isn't better or worse.
     int aggression = 50;
+    int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
 };
 
 // A linebacker's ratings (the base package's Sam and Will; Rob 2026-11-18): heavier and stronger
@@ -80,6 +81,7 @@ struct QbRatings {
     int decisions = 80; // reading the field: on time, and not into coverage
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
+    int stamina = 75;    // in-game energy (energy.h)
     Scalar weight = 102;
 };
 
@@ -311,6 +313,20 @@ const char* to_string(PassOutcome o);
 
 enum class PlayPhase : std::uint8_t { Dropback, BallInAir, AfterCatch, Over };
 
+// What one player did on a play, as the sim measured it (energy.h, Rob 2026-11-20): how far he moved,
+// how far at a sprint (over 6 m/s), how long he was in a block or a grip (s), how many times hands
+// locked on him or by him, how many times he went down.
+struct BodyEffort {
+    Scalar metres = 0;
+    Scalar fast_metres = 0;
+    Scalar engaged = 0;
+    int engagements = 0;
+    int falls = 0;
+};
+// The players in a play's effort: 0 the QB, 1-5 the receivers (4 the back), 6-10 the line, 11-14 the
+// rushers, 15-21 the defenders.
+constexpr int kEffortSlots = 22;
+
 struct PassReport {
     PassOutcome outcome = PassOutcome::InProgress;
     bool touchdown = false;
@@ -388,6 +404,8 @@ struct PassReport {
     ThrowReason throw_reason = ThrowReason::None;
     RunCheck run_check = RunCheck::None; // the QB checked the called run at the line
     PressureSource pressure_source = PressureSource::None;
+    std::array<BodyEffort, kEffortSlots> effort{}; // what each player did (energy)
+    std::array<bool, 7> linebackers{};             // defender slots played by the base linebackers (2 / 3: backers 0 / 1)
 };
 
 struct PassSetup {
@@ -888,6 +906,8 @@ private:
     BodyId slipped_ = kNoBody;
     int slipped_until_ = 0;
     std::array<bool, 32> sack_rolled_{};
+    std::array<bool, kEffortSlots> linked_prev_{}; // energy: in a block or grip last tick
+    void track_effort();
     void setup_pressure();
     void pressure_inputs(std::vector<BodyInput>& frame);
     void pressure_after_step();

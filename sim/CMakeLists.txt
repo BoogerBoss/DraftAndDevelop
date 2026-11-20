@@ -22,6 +22,7 @@ add_library(footballsim
     src/pocket.cpp
     src/tackledrill.cpp
     src/kickplay.cpp
+    src/energy.cpp
     src/physics.cpp
     src/world.cpp
 )
@@ -65,6 +66,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_consistency.cpp
         tests/test_screens.cpp
         tests/test_kicks.cpp
+        tests/test_energy.cpp
         tests/test_fall.cpp
         tests/test_passplay.cpp
         tests/test_coverage.cpp

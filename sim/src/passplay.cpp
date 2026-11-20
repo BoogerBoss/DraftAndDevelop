@@ -498,6 +498,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         lb_[std::size_t(k)] = true;
         setup_.defenders[std::size_t(k)] = setup_.backers[std::size_t(k - 2)];
     }
+    for (int k = 0; k < 7; ++k) report_.linebackers[std::size_t(k)] = lb_[std::size_t(k)];
     auto spot_of = [&](int i) {
         Vec2 p = kReceiverSpots[i];
         if (i == te_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(4.4) : Scalar(-4.4)};
@@ -2772,8 +2773,41 @@ void PassPlay::check_fouls()
     }
 }
 
+// Energy (Rob 2026-11-20): each player's distance, distance at a sprint, time in a block or grip,
+// engagements and falls this tick.
+void PassPlay::track_effort()
+{
+    std::array<bool, 32> linked{};
+    for (const Link& l : w_.links()) {
+        if (l.a < 32) linked[l.a] = true;
+        if (l.b < 32) linked[l.b] = true;
+    }
+    std::array<int, 32> fell{};
+    for (const Event& e : w_.events())
+        if (e.type == EventType::Fell && e.body < 32) ++fell[e.body];
+    auto add = [&](int slot, BodyId id) {
+        BodyEffort& ef = report_.effort[std::size_t(slot)];
+        const Body& b = w_.body(id);
+        const Scalar v = length(b.vel);
+        ef.metres += v * kTickDt;
+        if (v > 6) ef.fast_metres += v * kTickDt;
+        if (linked[id]) ef.engaged += kTickDt;
+        if (linked[id] && !linked_prev_[std::size_t(slot)]) ++ef.engagements;
+        linked_prev_[std::size_t(slot)] = linked[id];
+        ef.falls += fell[id];
+    };
+    add(0, qb_);
+    for (int i = 0; i < 5; ++i) add(1 + i, receivers_[std::size_t(i)]);
+    if (setup_.full_line) {
+        for (int i = 0; i < 5; ++i) add(6 + i, ol_[std::size_t(i)]);
+        for (int i = 0; i < 4; ++i) add(11 + i, dl_[std::size_t(i)]);
+    }
+    for (int i = 0; i < 7; ++i) add(15 + i, defenders_[std::size_t(i)]);
+}
+
 void PassPlay::after_step()
 {
+    track_effort();
     for (const Body& b : w_.bodies()) trail_[b.id][static_cast<std::size_t>(trail_pos_)] = b.pos;
     eye_trail_[static_cast<std::size_t>(trail_pos_)] = eye_spot_;
     trail_pos_ = (trail_pos_ + 1) % 32;

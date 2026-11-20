@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "footballsim/energy.h"
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
 #include "footballsim/rng.h"
@@ -111,6 +112,7 @@ struct Rules {
     // The offense's protection calls (Rob 2026-11-20): the whole menu (slide, BOB, Seven, Max, scan
     // and chip) or only Jet and the half slide.
     bool protection_menu = true;
+    EnergyRules energy;                      // in-game energy and the rotation (energy.h)
 };
 
 // The defensive coordinator's personality (docs/coverage-next.md item 4, option B): it scales the
@@ -157,6 +159,50 @@ inline SkillRatings returner_ratings()
     return r;
 }
 
+// A backup: the starter's ratings less d points (skills, speed, reads).
+inline SkillRatings backup_of(SkillRatings r, int d = 7)
+{
+    for (int* v : {&r.speed, &r.route_running, &r.hands, &r.anticipation, &r.play_recognition, &r.pursuit, &r.elusiveness, &r.break_tackle,
+                   &r.vision, &r.tackling, &r.block_shedding, &r.hit_power, &r.man_coverage, &r.press, &r.release, &r.ball_skills})
+        *v -= d;
+    return r;
+}
+inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
+{
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves}) *v -= d;
+    return r;
+}
+
+// The bench (Rob 2026-11-20; energy): one backup per rotating group - a back, a receiver, an edge
+// rusher, an interior lineman, a defensive back and a linebacker. QBs and linemen don't rotate.
+struct Bench {
+    SkillRatings rb = backup_of(SkillRatings{});
+    SkillRatings wr = backup_of(SkillRatings{});
+    LinemanRatings edge = backup_of(LinemanRatings::edge_rusher(75));
+    LinemanRatings tackle = backup_of(LinemanRatings::overall(75, 135));
+    SkillRatings db = backup_of(SkillRatings{});
+    SkillRatings lb = backup_of(linebacker_ratings());
+};
+
+// The people on a team's game-day roster, for energy and snap counts: the starters by slot, then
+// the bench.
+enum Person : int {
+    kPersonQB = 0,
+    kPersonReceiver = 1,  // 1-5: receivers A, B, X, Y and the back
+    kPersonLine = 6,      // 6-10: LT LG C RG RT
+    kPersonRush = 11,     // 11-14: the four rushers, left to right
+    kPersonDefender = 15, // 15-21: the seven defenders
+    kPersonBacker = 22,   // 22-23: the base linebackers
+    kPersonBenchRB = 24,
+    kPersonBenchWR,
+    kPersonBenchEdge,
+    kPersonBenchDT,
+    kPersonBenchDB,
+    kPersonBenchLB,
+    kPeople
+};
+std::string person_name(int person);
+
 struct Team {
     std::string name = "Team";
     HeadCoach hc;
@@ -180,6 +226,21 @@ struct Team {
                                             st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
     std::array<SkillRatings, 10> st_blockers{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
                                             st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
+    Bench bench;
+    // From management (proposal #32 sections 2-3), by Person, 0..1: fatigue (days) sets his kickoff
+    // energy, wear (a season) caps it.
+    std::array<Scalar, kPeople> fatigue{};
+    std::array<Scalar, kPeople> wear{};
+};
+
+// One player's game, for management (energy, wear, snaps): his energy now, at kickoff and his lowest;
+// his game workload (the sum of what his plays cost) and game load (workload / 400: a full-time
+// starter about 0.3); his snaps and contacts (engagements: hands locked on him or by him; falls).
+struct PlayerLoad {
+    Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
+    int snaps = 0, engagements = 0, falls = 0;
+    bool out = false; // rotated out tired, until he's back to Rules::energy.back_at
+    Scalar game_load() const { return workload / 400; }
 };
 
 struct GameSetup {
@@ -270,6 +331,10 @@ public:
     // Consistency: who has an off day this game, and the game-day ratings (the teams' ratings with
     // the off days taken off).
     const std::vector<OffDay>& off_days() const { return off_days_; }
+    // Energy and snaps (Rob 2026-11-20): each person's game so far (Person index), and how many snaps
+    // each team's offense and defence have played.
+    const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
+    int unit_snaps(int team, bool offense) const { return unit_snaps_[std::size_t(team)][offense ? 0 : 1]; }
     const Team& game_day(int team) const { return day_[static_cast<std::size_t>(team)]; }
     const Rules& rules() const { return setup_.rules; }
 
@@ -322,6 +387,24 @@ private:
     Pcg32 lapse_rng_;                  // lapses and nothing else (its own stream: the calls don't move)
     void roll_form();                  // the off days, once at kickoff
     void snap_conditions(PassSetup& s, int offense); // clutch and lapses for this snap
+    // Energy (energy.h): who plays this snap (the rotation), their ratings at their energy; the
+    // play's cost and everyone's recovery after it; rests (kicks, timeouts, quarters) and halftime.
+    struct Lineup {
+        int qb = kPersonQB;
+        std::array<int, 5> rec{}, line{};
+        std::array<int, 4> rush{};
+        std::array<int, 7> def{};
+        std::array<int, 2> backers{};
+    };
+    void prepare_snap(PassSetup& s, int offense);
+    void energy_play(const PassReport& rep, bool hurry);
+    void energy_rest(Scalar amount);
+    void energy_halftime();
+    int stamina_of(int team, int person) const;
+    std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
+    std::array<std::array<int, 2>, 2> unit_snaps_{}; // [team][0 offense, 1 defence]
+    Lineup off_lineup_, def_lineup_;
+    int lineup_offense_ = 0;
     PassSetup pending_;
     bool pending_valid_ = false;
     int first_half_receiver_ = 0;

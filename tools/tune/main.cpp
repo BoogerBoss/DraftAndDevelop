@@ -708,6 +708,8 @@ int run_games(int games, bool show_log)
     double f_faced = 0, f_go = 0, f1 = 0, f1_go = 0, f1o = 0, f1o_go = 0, two_a = 0, two_m = 0, kr = 0, kr_start = 0, punt_net = 0, onside_a = 0, onside_r = 0;
     double td_bd_a[4] = {}, td_bd_c[4] = {};
     double pen = 0, pen_yds = 0, pen_dec = 0, pen_fd = 0, by_foul[kFoulCount] = {};
+    double e_share[kPeople] = {}, e_low[kPeople] = {}, e_end[kPeople] = {}, e_load[kPeople] = {};
+    int e_n = 0;
     for (int g = 0; g < games; ++g) {
         GameSetup s;
         s.teams[0].name = "Home";
@@ -724,6 +726,18 @@ int run_games(int games, bool show_log)
             std::printf("\nFinal: Home %d, Away %d\n\n", game.state().score[0], game.state().score[1]);
         }
         for (int t = 0; t < 2; ++t) {
+            // Energy and snaps (Rob 2026-11-20): each person's share of his unit's snaps, his lowest
+            // energy, his energy at the end and his game load, summed by person over the games.
+            for (int p = 0; p < kPeople; ++p) {
+                const PlayerLoad& pl = game.load(t, p);
+                const bool offense = p < kPersonRush || p == kPersonBenchRB || p == kPersonBenchWR;
+                const int unit = game.unit_snaps(t, offense);
+                e_share[p] += unit ? double(pl.snaps) / unit : 0;
+                e_low[p] += pl.low;
+                e_end[p] += pl.energy;
+                e_load[p] += pl.game_load();
+            }
+            ++e_n;
             const TeamStats& st = game.stats()[std::size_t(t)];
             pts += game.state().score[std::size_t(t)];
             plays += st.rush_att + st.pass_att + st.sacks; // scrimmage snaps, as the NFL counts them (no punts or kicks)
@@ -817,6 +831,17 @@ int run_games(int games, bool show_log)
     std::printf("kickoffs: returned start %.1f (~29)   punts: net %.1f %s (41-42)   onside: %.0f tries, %.0f%% recovered (5-9)\n",
                 kr ? kr_start / kr : 0, punts ? punt_net / punts : 0, ok(punts ? punt_net / punts : 0, 40, 43), onside_a,
                 onside_a ? 100 * onside_r / onside_a : 0);
+    // Energy and snaps per person (targets: proposal #32 - QB, OL ~100%; CB, S 95+; WR1 85-95; LB 85-100;
+    // edge 75-85; DL 60-75; RB1 55-70; TE1 70-90; a full-time starter's game load about 0.30).
+    std::printf("\nEnergy and snaps (share of his unit's snaps / lowest energy / energy at the end / game load):\n");
+    const int show[] = {kPersonQB, kPersonReceiver, kPersonReceiver + 1, kPersonReceiver + 4, kPersonBenchRB, kPersonBenchWR, kPersonLine + 2,
+                        kPersonRush, kPersonRush + 1, kPersonBenchEdge, kPersonBenchDT, kPersonDefender, kPersonDefender + 2, kPersonDefender + 4,
+                        kPersonDefender + 5, kPersonBacker, kPersonBenchDB, kPersonBenchLB};
+    for (int p : show) {
+        const double en = e_n ? e_n : 1;
+        std::printf("  %-22s %5.1f%%  low %5.1f  end %5.1f  load %.2f\n", person_name(p).c_str(), 100 * e_share[p] / en, e_low[p] / en, e_end[p] / en,
+                    e_load[p] / en);
+    }
     return 0;
 }
 

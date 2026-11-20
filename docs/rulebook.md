@@ -2096,3 +2096,60 @@ block shedding 68, the new **blocking** rating - blocking in space - 70).
 - **Short of the NFL:** punt returns are all-or-nothing - mostly 0-10 yd or a breakaway, few of
   10-20 (about 6% against the NFL's ~20%), and touchdowns run a little high. Not built: kick-return
   schemes, punt-block and punt-safe modes, fakes, penalties on kicks, wind.
+
+## 25. In-game energy and the rotation
+
+Rob 2026-11-20; R: docs/design/proposals/32-rust-fatigue-wear.md section 1 (every number a
+placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare_snap`,
+`Game::energy_play`; `Rules::energy`.
+- **Energy:** 0-100 per player, live in the game. At kickoff min(100 - 30 x fatigue, 100 - 20 x
+  wear) - fatigue and wear (0..1) come from management (`Team::fatigue`, `wear`, by person; 0 until
+  it sends them); the second is his cap all game.
+- **What a play costs** (as the sim measured it: `PassReport::effort`): 0.8 + 0.14 per metre he
+  moved + 0.45 per metre at a sprint (over 6 m/s) past the first 20 + 1.1 per second in a block or a
+  grip, x (1.35 - 0.7 x stamina / 99). At stamina 50: standing 0.8, a lineman's snap about 4, a deep
+  route about 10, a 75-yard run about 31 (the proposal: 1 / 3.5 / 6 / 25-35). (T: at 0.5 / 0.1 / 0.35
+  / 1.2 a receiver's average snap cost 2.1 and nobody's energy went under 86 in a game.) Every cost
+  adds to his game workload.
+- **Recovery** after every play, x (0.6 + 0.8 x stamina / 99) x (1 - 0.4 x workload / capacity, at
+  least 0.6), capacity = 120 + 120 x stamina / 99:
+  - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
+    minutes, not ahead; or the 2nd quarter's last 2);
+  - off the field (every play, the opponent's too): +5; a kick is a play with everyone off (the kick
+    units themselves aren't tracked yet);
+  - a timeout or the two-minute warning +4; the end of the 1st and 3rd quarter (and before overtime) +6;
+  - halftime: 90% of the way back to his kickoff level, and a third of his workload cleared.
+  - Never above his cap.
+- **Effects** below 80, per point under it: physical ratings -0.3 (speed, hit power, trucking,
+  breaking tackles, balance; a lineman's strength, speed, balance, footwork; a QB's arm), technical
+  -0.1 (route running, hands, coverage, press and release, tackling, shedding, elusiveness, ball
+  skills, blocking, ball security; a lineman's technique and moves; a QB's accuracy), mental -0.1
+  (anticipation, play recognition, vision, pursuit; a lineman's reads; a QB's decisions). Applied to
+  the ratings for each snap. Words (for display): fresh 90+, good 80-90, tired 60-80, exhausted.
+- **The bench and the rotation:** one backup per rotating group (`Team::bench`): a back, a receiver,
+  an edge rusher, an interior lineman, a defensive back, a linebacker (each the default starter less 7
+  points). Before each snap each backup takes at most one slot in his group: the tiredest starter
+  below 72 (or already out) if the backup is 10 fresher - that starter stays out until he's back to
+  88 - else the starter furthest over his slot's planned share of the snaps, if the backup is at 85+.
+  Planned shares: back 62%, receivers 90%, ends 80%, tackles 68%, linebackers 93%, defensive backs
+  97%. QBs and linemen never come out (no backups for them; the proposal subs them only below 50).
+- **Reported** (`Game::load`): each person's energy, kickoff level, cap, lowest, workload, game load
+  (workload / 400), snaps, engagements (hands locked on him or by him) and falls; each unit's snaps.
+- **Measured** (T; 400 games, all stamina 75; share of the unit's snaps / lowest energy / game load):
+
+  | | Snaps | Lowest | Load | Proposal |
+  |---|---|---|---|---|
+  | QB | 100% | 97 | 0.14 | 100% |
+  | Centre | 100% | 92 | 0.26 | 100% |
+  | Receiver (A) | 89% | 80 | 0.40 | WR1 85-95% |
+  | Back | 62% | 90 | 0.23 | RB1 55-70% |
+  | End / tackle | 80% / 68% | 87 / 90 | 0.34 / 0.31 | edge 75-85%, DL 60-75% |
+  | Corner / safety | 96% / 97% | 78 / 86 | 0.41 / 0.32 | 95%+ |
+  | Mike | 92% | 87 | 0.29 | LB 85-100% |
+
+  A corner with stamina 30 bottoms out about 58 in a game, with 95 about 84. Games are unchanged: 21.6
+  points, 2.76 sacks, 4.14 yards a carry. Energy matters in long drives, the hurry-up and after long
+  runs; a normal snap costs about what the time between snaps gives back.
+- **Not built:** injuries (the proposal's x (1 + (80 - E) / 40) below 80), the kick units' energy,
+  the rotation dial per group (keep fresh / normal / grind: out at 82 / 72 / 60, back at 92 / 88 /
+  85) and snap limits, backups for QBs and linemen, a second backup per group, heat and altitude.
