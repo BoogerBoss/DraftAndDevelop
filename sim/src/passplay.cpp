@@ -142,6 +142,11 @@ const char* to_string(Route r)
     return names[static_cast<int>(r)];
 }
 
+const char* to_string(Cover1Call c)
+{
+    return c == Cover1Call::Rat ? "rat" : "robber";
+}
+
 const char* to_string(Coverage c)
 {
     switch (c) {

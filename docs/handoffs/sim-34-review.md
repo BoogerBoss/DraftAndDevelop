@@ -276,3 +276,21 @@ until backlog #46, and this wasn't rechecked).
    what a great tackle needs to matter at the top), or judge the order without this item?
 2. **The back's replacement limit:** an average back is 1.33 points a game over the bench back (skills 68, speed 63).
    Is a 1.0 limit right, or is 1.3 "close to replacement"?
+
+### Cover 1 Robber and Rat (Rob, 2026-11-21)
+
+Rob: the safety on a star tight end should be a play call, not a rule - Cover 1 variants with the Mike in the zone and
+the safety in coverage, and the other way round. Built (rulebook 12, inferences R4-11), replacing the rating rule:
+- **Robber:** the box safety robs the middle at 9 yards and a linebacker has the tight end. This is what Cover 1 always
+  was.
+- **Rat:** the linebacker sits in the low middle at 6 yards, and the safety has the tight end in man (with no tight
+  end, the back).
+- **The choice:** the coordinator calls Rat on about 35% of Cover 1 calls, more when the matchup favours the offense
+  and the more so the better his play calling. In 20 games each: 85% against a star tight end, 35% against an average
+  one, 10% against a weak one. The call shows in the play-by-play.
+
+A 99 tight end is now +2.40 a game against the QB's +5.40, still under half. League (400 games): 22.7 points, 2.53
+sacks, 4.14 a carry (just under the 4.2-4.6 target; it was 4.19).
+
+**Reminder (Rob):** every defensive call needs many more variants (Cover 3, 2, 4, the fire zones and the rest), not
+just Cover 1's two. To be planned as a design item.

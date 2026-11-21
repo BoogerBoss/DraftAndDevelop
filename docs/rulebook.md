@@ -726,12 +726,20 @@ zones, Cover 0, and the Cover 1 robber blitz.
 - **Personnel** (section 22): against an in-line tight end (11) two-high shells x0.85 and Cover
   1 / 3 / 3 Match x1.1; against 12 or 21 (base defence) x0.7 and x1.2; against four wide (10) x1.3
   and x0.9.
-- **A safety on the star tight end** (#34 round 4, Rob 2026-11-21; T): in Cover 1 (not the robber
-  blitz), against an in-line tight end whose speed, route running and hands average more than 75 (an
-  average tight end's is 73), with chance 0.8 x min(1, that margin / 15) x (0.5 + play calling / 100),
-  the box safety covers him in man (5 yd off, inside shade) and the linebacker who had him is the
-  robber. Measured: a star tight end (99 routes and hands, speed 90) draws it on 78% of Cover 1 snaps,
-  an average one never.
+- **Cover 1's variants** (#34 round 4, Rob 2026-11-21: play calls, not a rule; T), on every Cover 1
+  call but the robber blitz:
+  - **Robber:** the box safety robs the middle at 9 yd; a linebacker has the tight end (the Mike has
+    the back).
+  - **Rat:** the box safety has the in-line tight end in man (5 yd off, inside shade) - with none, the
+    back, from 8 yd - and the linebacker who had him is the rat, sitting in the low middle at 6 yd (carrying
+    crossers to 8).
+  - **The choice:** Rat on 35% of calls, x(1 + 1.5 x tilt x (0.5 + play calling / 100)), 10-90%. The
+    tilt: who the linebacker would cover (the in-line tight end, else the back: speed, route running and
+    hands averaged) against the linebacker (speed, man coverage, play recognition), compared with the same
+    matchup between two average teams, / 15 (-1..1). The call shows in the play-by-play.
+  - Measured (20 games each): Rat on 85% of Cover 1 calls against a star tight end, 35% against an
+    average one, 10% against a weak one.
+  - More variants for every defensive call are still to come (Rob).
 - **The run threat** (#34 the back, Rob 2026-11-21; T): a strong run game draws a safety into the box.
   Single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k) and two-high (2, Tampa 2, 4, Palms, 2-Man) x(1 - 0.5
   k), each at least x0.2. k = threat x situation x coordinator:
@@ -2800,7 +2808,8 @@ entry in the section it belongs to.
   Strength, the QB, the kickers and the special teamers keep the level (no sourced tiers).
 - **The back's replacement test:** a cell at a real bench back - skills 68 (the sim's backups are 7
   under), speed 63 (the backup tier).
-- **A safety on a star tight end** (section 12) and **the interior grip** (section 16). The back's
+- **Cover 1 Robber and Rat** (section 12; it replaced a first version that sent the safety by a rating
+  rule) and **the interior grip** (section 16). The back's
   pickup uses his blocking (section 13, pickups).
 - **The pressure split, measured** (even teams; NFL from PFF 2017): the ends now make about 34% of the
   sacks, interior linemen about 27%, blitzers 38% (NFL about 58 / 30 / 12). Of all sacks, 28% are a

@@ -193,24 +193,33 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         roles_[6] = role(Job::Robber, 0, 9, 0, -8, 8, 12);
         // Cover 1 robber blitz: five rush, still a free safety over the top.
         if (setup_.blitz) blitz(6, -lean_ * Scalar(2.5), {6, -lean_ * Scalar(3)});
-        // A safety on the star tight end (#34 round 4, Rob 2026-11-21): the box safety takes him in man
-        // (off 5 yards, inside shade) and the man who had him - the linebacker on his side - is the robber.
-        if (!setup_.blitz && setup_.te_safety && te_ >= 0) {
-            for (int i = 2; i < 4; ++i) {
-                if (man_[std::size_t(i)] != te_) continue;
-                man_[std::size_t(6)] = te_;
-                man_[std::size_t(i)] = -1;
+        // Cover 1 Rat (#34 round 4, Rob 2026-11-21): the box safety takes the in-line tight end in man (off 5
+        // yd, inside shade) - with none, the back - and the linebacker who had him is the rat, sitting in the
+        // low middle (6 yd, carrying crossers to 8).
+        if (!setup_.blitz && setup_.cover1 == Cover1Call::Rat) {
+            int lb = -1, man = -1;
+            for (int i = 2; i < 4 && te_ >= 0; ++i)
+                if (man_[std::size_t(i)] == te_) {
+                    lb = i;
+                    man = te_;
+                }
+            if (lb < 0) {
+                lb = 4;
+                man = man_[4];
+            }
+            if (man >= 0) {
+                man_[std::size_t(6)] = man;
+                man_[std::size_t(lb)] = -1;
                 roles_[6] = role(Job::Man, 0, 0, 0, 0, 0);
-                roles_[std::size_t(i)] = role(Job::Robber, 0, 9, 0, -8, 8, 12);
-                const Vec2 rs = start_[std::size_t(te_)] / kMetresPerYard;
+                roles_[std::size_t(lb)] = role(Job::Robber, 0, 6, 0, -6, 6, 8);
+                const Vec2 rs = start_[std::size_t(man)] / kMetresPerYard;
                 const Scalar out = rs.y >= 0 ? Scalar(1) : Scalar(-1);
-                spots[6] = {rs.x + 5, rs.y - out * Scalar(0.7)};
+                spots[6] = man == 4 ? Vec2{8, rs.y} : Vec2{rs.x + 5, rs.y - out * Scalar(0.7)}; // on the back: from the robber's depth
                 ManTech& m = man_tech_[6];
                 m = ManTech{};
                 m.cushion0 = yards(spots[6].x - rs.x);
                 m.phase = ManPhase::Read;
-                report_.te_safety = true;
-                break;
+                report_.cover1 = Cover1Call::Rat;
             }
         }
         break;
