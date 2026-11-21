@@ -22,6 +22,38 @@ Most of the cap model already exists in code (proration, void years, June-1 spli
 cash floor, every tag and tender, offer sheets, comp picks). #40 is mostly **the decisions on top of it** and **the
 screens**.
 
+## Rob's engine review (2026-11-21, in progress)
+Agreed so far; these override the sections below where they differ.
+- **A1, the model:** each team projects 4 seasons of committed cap, dead money, projected cap with rollover, and
+  must-spend (the market cost of #11's holes at the starter bar). Room = projected cap − committed − dead − must-spend;
+  **tightness** = shortfall ÷ cap; **pressure weight** = 1 + 5 × tightness (placeholder). Each candidate move's
+  **price** = #9 value change over the horizon − Σ (cap change × pressure weight × the value of a cap dollar from #9's
+  market). The GM's cap-management rating sets the error in years 2–4 and how many structures he tries.
+  **The cash floor** sits in the same planner: it projects cash spend over the current 4-year block, and money spent
+  up to a projected floor shortfall is nearly free (it would be paid to the players anyway), so front-loading, bonuses
+  and early extensions price better for teams heading under the floor.
+- **A2, three kinds of deal, each with an ⓘ:** **Extension** (the pro word; usually tears up and replaces the remaining
+  years, always shown as "replaces his last 2 years, adds 3; new money $84M"), **Rework** (no new years: a raise, added
+  guarantees or a pay cut), **Restructure** (salary to bonus for cap room; built). Rookie deals can't change until after
+  the third season's last regular-season game (pro rule).
+- **A5, visits:** a player can **decline** an invitation, by his interest in your team (close to a deal elsewhere, a
+  poor fit on what he cares about, a bad relationship; stars decline more). AI invites too.
+- **Expiring contracts (new):** a **hard stop the day before the negotiating window** ("Expiring contracts"): every
+  undecided expiring player gets re-sign, tag, tender or **let walk**; bulk staff recommendation or delegate. Before
+  it, undecided expiring players appear in the to-do **every two weeks** from the trade deadline to the end of the
+  regular season, then **weekly** until the stop; "let walk" ends his reminders. #11 flags them as decision dates.
+- **A8, signing reasons:** **one list for every player** (the 13 built preferences plus team reputation, facilities,
+  identity), with **coaching quality** added (the head coach's and position coach's development record), weighted by
+  type: undrafted players lead with opportunity on the depth chart and development, then money; veterans with money,
+  contention and role. Personality shifts the weights, as built. Check that "playing time / role" reads the real depth
+  chart and #11's projection.
+- **Tags split into two kinds (Rob):** **trade tags** (Untouchable, Not for sale, Listening, For sale) are **messages to
+  other GMs only**: no reputation or credibility cost if you trade him. **Not for sale** asks about 1.25× his value
+  before an offer reaches you, **Untouchable** about 1.6× (placeholders). Everything else on 03 R2's list (Franchise
+  player, Cornerstone, Day 1 starter, Future starter, Developing, Bridge, Veteran leader) becomes a **promise**, with
+  promises' costs and #7's nuance; "role tags" is not a term. Ripples to settle at fold-in: 03 R2, 00 §13, #11's "Make
+  it a tag", #12's start promises.
+
 ## Principles
 1. **One engine for everyone.** AI teams, your delegated GM and your staff's suggestions build deals the same way.
 2. **Never the truth.** Every AI gate reads the team's own fogged view (#9). Today several gates read true overall
@@ -127,7 +159,7 @@ today's turn order by draft order with a fixed bonus.
 ### A11. Labels and names
 - **"Ruthless" replaces "Cutthroat" as the GM label** (#24 Q7; the branch already does it); the team identity stays
   "Cutthroat". The rest of the label review is #44.
-- **One tag name:** "**Not for sale**" (03 R2, 00 §13); 09 5b's "Untouchable" changes to match.
+- **Trade tags:** Untouchable and Not for sale are two different tags (Rob's review above).
 - **No maximum contract length** as a rule (03 B3); 09 5a's ⓘ example becomes "He won't sign for 6 years at his age"
   (his preference, not a rule).
 - **Owner approval and delegated-GM limits** get units (08 I2's "above a set value"): **guaranteed money** over a set
