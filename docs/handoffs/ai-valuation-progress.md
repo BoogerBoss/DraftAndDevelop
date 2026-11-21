@@ -1,0 +1,118 @@
+# #9 AI valuation and #10 league moves and news — progress
+
+Brief: `docs/handoffs/ai-valuation-moves-implementation.md` (design session, 2026-11-20). Branch `mgmt/ai-valuation`
+from main 08029cc, first commit the cap check carried over from `mgmt/fog-scouting` (18536c8 → f5aae83). Sources: #9
+(`09-ai-valuation.md`), #10 (`10-league-moves-news.md`), #11 §1 (the projection engine only), #24 / #25 / #36 as built.
+Choices: `ai-valuation-inferences.md` (V1, V2…). A commit closes each milestone on this branch; nothing is pushed or
+merged.
+
+## Status by milestone
+
+| Milestone | What | Status |
+|---|---|---|
+| AV0 | Gap check | Done (below) |
+| AV1 | Projection engine (#11 §1) | |
+| AV2 | Player value (#9 §1–3) | |
+| AV3 | Trades (#9 §4–6, §10) | |
+| AV4 | Free-agent market (#9 §7), plus F72 (prices follow the money available) | |
+| AV5 | Negotiation (#9 §8) | |
+| AV6 | GMs as people (#9 §9) | |
+| AV7 | Decision loop (#10 §1) | |
+| AV8 | Reasons and news (#10 §2–7) | |
+| AV9 | Soaks | |
+
+## AV0: gap list (code on 08029cc + the cap check, against the sources)
+
+**Projection (#11 §1).** None. Nothing projects a player past today. `risk_read` (knowledge.cpp) gives each team's
+belief of overall and potential now, with spreads, read at its GM's quantile (cautious 10th · balanced 15th ·
+aggressive 22nd, `policy.json` value.riskQuantile). Aging lives in `development.cpp` (peak, cliff, hidden). Contract
+facts for team control exist (`Contract.years`, `kind` rookie, fifth-year option, `rookieExtensionAfterYears`, RFA /
+ERFA by accrued seasons, tags). Depth charts exist for today only (`depth.cpp`). Gap: per player, role and season Y1–Y4,
+a median and a band from the team's own view; growth from the potential band and development label; a decline
+estimate; health; team control per season; a projected depth chart per team; a weekly cache.
+
+**Player value (#9 §1–3).** Two value functions:
+- `World::value` (world.cpp): believed overall at the quantile + headroom × (potential − overall) − age past a group
+  age + scheme fit − cost per base-season $M × tightness + rookie keep. Used by FA, re-signing, waivers, cuts, the
+  practice squad, depth decisions. No horizon, no replacement level, no team control.
+- `player_trade_value` (trades.cpp): the convex curve 10 × 2.2^((eo − 60) ÷ 5) on the belief at the quantile plus 30 %
+  of potential headroom (≤ 25); × position (market top share ÷ 0.09)^0.7; × age decline from 28 (win-now minds it
+  less); × contract surplus ±60 %; × `role_scale` (today's depth, `need_gap`, scheme fit); × deadline seller discount;
+  × (1 + 0.03 × (win_now − 10)) (`winNowPerPoint`); × tag ask.
+Gap: Σ w_y × role_y × pos × (v(r_y) − v(rep)) over 4 seasons; the horizon table by effective lean (win-now ± 2 owner);
+this season's worth (games left × (0.3 + 0.7 × playoff odds)) with the lost weight shared to Y2–Y4; the chance to keep
+him after his deal; remove `winNowPerPoint` and the future-pick `winNowShift`. The quantile is built (fog work).
+Position values stay (market top shares).
+
+**Trades (#9 §4–6, §10).**
+- `evaluate_trade` adds every asset's value and accepts at get ≥ give × (1.05 + caution). Two 70s can buy an 85.
+  Gap: marginal team value (strength after − before, per season, snap shares, depth insurance), roster-slot cost, the
+  Day 3 pick-pile discount, the star floor (two best assets ≥ 50 % of a top-3 % player), losing a starter priced in
+  Y1 with only who it can get now, the body-count rule.
+- `pick_trade_value` / `pick_value`: the market chart at the known slot, else the **middle of the round**; future
+  discount (draft day vs player trades, −0.1 by win-now); its view of the class tier; × win-now; × trades_picks. Gap:
+  the slot spread from the original team's strength after the trade (regressed toward .500), the chart averaged over
+  the spread, the horizon factor replacing both win-now terms.
+- Conditional picks: `set_pick_condition` / `resolve_pick_conditions` (snap_share, games_started, playoffs,
+  re_signed, pro_bowl, a round shift). Valuation ignores conditions. Gap: P × value(met) + (1 − P) × value(not), P from
+  its own view, clamped 5–95 %, fixed steps.
+- Resends: no memory of proposals. Gap: same answer for 7 days; a third identical offer annoys the GM.
+- `deadline_deals` picks sellers by win share ≤ a line (or rebuild GMs under .500); a seller discount for veterans.
+  Gap: sellers and buyers from season worth; the discount only for players whose value is mostly Y1.
+- Volume caps: `maxPerWeek`, `deadlineDayMax`, `depth.maxPerWeek`, `capDump.maxPerWeek`, call chances by aggressive.
+  #10 says no volume cap (AV7).
+
+**Free agency (#9 §7).** `free_agency.cpp`: asks as a cap share by position (never compounded), the fading veteran
+anchor; an offer's pull = offer ÷ ask; he signs when the pull clears a **hidden daily bar** (1.04 → 0.80 over 40 days;
+late-market bars 0.9 / 0.75 / 0.6); AI offers = market × (0.88 + 0.012 × fa_spender) + a room boost, raised 3 % a day
+when contested up to 1.18; targets from `need_gap` and `worst_starter`. No market pre-pass, no budget. Gap: M =
+clamp((demand ÷ supply)^0.25, 0.8, 1.2) per position and tier; the moving ask (−2 % a day with no serious offer, −1 %
+with serious offers below, +3 % a round per extra serious bidder up to 1.25 ×); sign at day end with the best offer
+within ~3 %; late with no other bidder, on the spot; the yearly FA budget (~20 / 50 / 85 % of room by spends ↔
+thrifty), spent by value per dollar against needs; star appetite from aggressive and win-now. Plus F72 (fog work):
+`market_apy` prices against the base cap, so league-wide carryover can only grow (20 seasons drift to 82 %).
+
+**Negotiation (#9 §8).** `negotiation.cpp` `evaluate_offer` is one-shot (accept within his flexibility); `player_ask`
+is his price (preferences, reputation, a GM `gmSkill` term on the negotiation rating); a `hard_ball` reputation event
+below 85 %; cooling-off only after a signing. Gap: the inflated opening ask by agent style plus leverage; "Our
+valuation" band; `TalkState` per player–team per league year (rounds by agent style ± relationship, the gap table,
+resends as lowballs, withdraws, cooling-off lengths, return with base − 1); own players meeting current terms sign; the
+GM rating's price effect (3–5 %); delegated GM never > 20 % under the believed ask. Agents: check what exists (style,
+relationship) in AV5.
+
+**GMs as people (#9 §9).** `Philosophy` (7 scales incl. draft_lean + positional values) lives on `TeamFile`, not the
+GM. The GM staff record has the business ratings (negotiation, cap_management, trades, relationships, organisation)
+and scouting ratings. `analytics` is stored and read nowhere. `trades` rating read nowhere; `negotiation` read by
+`player_ask`'s `gmSkill`. Gap: philosophy on the GM's staff record (migration), the analytics meaning, trades-skill
+noise, difficulty shifting AI GM and scout ratings.
+
+**Decision loop (#10 §1).** `franchise.cpp` `advance_day_checked` runs the cadence already (daily roster, waivers, FA,
+holdouts, cap compliance; trade days; phase events). Needs are three separate counts: `need_gap` (trades.cpp,
+free_agency.cpp: roster shape minus players ≤ 31), `need_bonus` (draft.cpp), `neediest_group` (franchise.cpp). No
+shared needs list, no "filled" memory, so a need can be filled twice. Gap: the weekly roster audit from AV1 (holes
+now / next / later, cap trouble, surplus, dead weight); every open channel valued with #9, best wins; no volume caps;
+deadline buyers and sellers from season worth.
+
+**Reasons and news (#10 §2–7).** `Transaction {day, team, kind, playerId, detail, otherTeamId}`, no reason.
+`story.cpp` `news_scan` filters by **true overall** (`story.json` news.kinds), so a headline leaks hidden ratings;
+the big-trade press conference also reads true overall. Published injury reports exist (`InjuryReportWeek`), no
+bending. No rumours, no power rankings, no tiers or rollups. Export writes transactions and news without reasons.
+Gap: `reason`, `decider`, `lean`, `line` with `data/ai/reasons.json`; news on public profile (public letter,
+contract share, honours, starter status) with headline / feed / log tiers and rollups; injury bending (~1 in 10 one
+step, ~1 in 100 two, never Out listed healthy) and caught events; rumours from real activity with a likelihood word;
+media power rankings; export and save migration.
+
+**Soak.** `franchise_soak.cpp` already checks trades a season (85–110 "all trades"), fog trades, claims, the
+aggressive-fifth misses, deadline volume, FA signings near the minimum, star FA reach, cap use. Gap: every #9 and #10
+check (AV9).
+
+**Out of scope (brief §1):** #11's Plan view, pencil marks and flags; #40's restructure maths, June-1 timing and tag
+engine beyond today's code; #44 labels; #45 contract structure and bets; #53 the relationship cost of being caught.
+
+## Plan
+AV1 adds `projection.h/.cpp` (per team, player, season: median, band, role, control; weekly cache keyed on the
+World serial and the week). AV2 adds `valuation.h/.cpp` (horizon weights, season worth, replacement level, value) and
+routes `player_trade_value` and `World::value` through it. AV3 rewrites `evaluate_trade` and `pick_trade_value`. AV4
+reworks `free_agency.cpp` (pre-pass, moving ask, budget) and prices the market against base cap + mean carryover. AV5
+adds `TalkState`. AV6 moves `Philosophy` onto the GM. AV7 adds `ai_roster_audit` and routes the channels through it.
+AV8 adds the reasons, the news rewrite, injury bending, rumours, power rankings. AV9 soaks and tunes.
