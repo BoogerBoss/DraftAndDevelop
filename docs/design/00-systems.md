@@ -876,6 +876,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Sourced from real measurables (combine, tracking speeds) per position and archetype. Used by player generation
     (#2), progression caps, the editors, and #34's grid, which raises a slot only to its position's elite profile.
     Outliers stay possible as rare odds (a freak athlete), not a hard wall.
+58. **Poaching and roster games** (Rob 2026-11-21, from #12): AI teams signing players off your practice squad (and you
+    off theirs), stashing players through the cut-down (cut, clear waivers, re-sign to the practice squad), and waiver
+    claim strategy (claiming to block a rival, claim order). By #9's values and #10's loop; you and AI teams alike.
+59. **Practice-squad and call-up pay** (Rob 2026-11-21, from #12): practice-squad salaries (restricted vs veteran
+    rates), pay for a call-up week, poaching offers that must pay a 53-man salary, and whether any of it counts against
+    the cap. Decide what is worth modelling.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
