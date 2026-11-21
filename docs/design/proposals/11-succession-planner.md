@@ -149,8 +149,9 @@ The planner finds needs by rules (placeholders), each with a severity by season:
 - **Add to the planner from other screens** (Rob 2026-11-21): any player shown elsewhere (draft board, prospect and
   player pages, free agency, the trade finder, other teams' rosters, search results) can be sent to a spot and season
   in the planner by a right-click or a button. Specifics later (#12 or #40's screens).
-- **Private:** pencil marks are your notes; agents, players and AI teams never see them. **"Make it a tag"** turns a
-  planned starter into a public Future starter tag (03 R2), with its promise and credibility rules.
+- **Private:** pencil marks are your notes; agents, players and AI teams never see them. **"Make it a promise"** (was
+  "Make it a tag"; #40 split tags, 2026-11-21) turns a planned starter into a Future starter promise to the player,
+  internal, with #7's promise rules.
 - **Flags respect the plan:** a hole you have pencilled shows as "Planned: 2028 R1" in a muted style, so the flag stays
   visible but answered.
 - **Cap check:** pencilled re-signings use the staff's estimated ask (fogged) in the cap strip, so you see whether the

@@ -391,8 +391,9 @@ The standard frame, like negotiation.
 - **Context column:** (1) **their GM**: name and philosophy tag, interest meter, response with reasons, **"What would
   make this work?"**, link to your pro scout's report · (2) trades around the league · (3) To-do · Suggestions · Needs ·
   Rumours.
-- **Ways in:** a **trade finder** in v1 (target a player / position → likely partners and packages; shop your player →
-  likely offers), using your staff's valuations (fog); public tags (Untouchable, Listening, For sale); incoming offers
+- **Ways in:** **Make a trade** (#40): from the Trades screen or any player or team page, opens this board with a
+  team you pick (empty, or with that player added); **Offer trade** sends it. A **trade finder** in v1 (target a player / position → likely partners and packages; shop your player →
+  likely offers), using your staff's valuations (fog); public trade tags (Untouchable, Not for sale, Listening, For sale; #40); incoming offers
   as to-do items (Accept / Counter / Decline in place).
 - **Trade block:** a league-wide list of every player with a chosen public tag, filterable by position, age, contract
   and team status (buyer / seller); selecting one opens the trade board with him added. **Rumours** are their own

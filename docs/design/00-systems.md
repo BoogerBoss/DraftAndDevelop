@@ -512,10 +512,30 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   needs deciding). Cut-down screen with position filters and counts against the
   staff's minimums; call-ups at the Saturday day-before stop; waivers daily, stopping when a scout flags a player (skip for X days, forever, or delegate); IR with 8 return designations; waivers to the to-do only when scouts
   flag someone; roster-limit strip; roster page tabs All, Active, Practice squad, Reserve, Waivers.
-- **Tags (03 R2):** one public list: Franchise player · Cornerstone · Day 1 starter · Future starter · Developing ·
-  Bridge · Veteran leader · Not for sale · Listening · For sale. Each sets the player's expectations, guides staff use,
-  and changes AI approaches. **Breaking a tag costs credibility** (trading a "Not for sale" player: most with him and
-  his agent). For a select few players.
+- **Trade tags and promises (03 R2 split by #40, Rob 2026-11-21):** **trade tags** (Untouchable · Not for sale ·
+  Listening · For sale) are **public messages to other GMs only**, with no credibility cost if you trade him: For sale
+  and Listening draw more offers; Not for sale and Untouchable make offers reach about 1.25× and 1.6× his value first
+  (placeholders). The rest of the old list (Franchise player, Cornerstone, Day 1 starter, Future starter, Developing,
+  Bridge, Veteran leader) become **promises**: internal, between you and the player; breaking one costs that
+  relationship and, if he is influential, trust across the room. Promise types are reworked in #7.
+- **Trades, contracts and signings (#40, approved 2026-11-21; proposals/40-trades-contracts-fa.md):** one engine for
+  AI teams, your delegated GM and your staff; every AI gate reads the team's own view. A **4-season cap planner** per
+  team prices every move (extend, tag, trade, restructure, cut, June-1 cut, front-load, do nothing) as #9 value change
+  minus cap cost weighted by future tightness (pressure weight 1 + 5 × shortfall ÷ cap); money up to a projected
+  cash-floor shortfall is nearly free; the GM's cap-management rating blurs years 2–4. **Extension** (replaces and
+  adds years, shown as new money), **Rework** (no new years) and **Restructure**, each with an ⓘ; renegotiation by the
+  real rule (first any time, a later raise 12 months after the last); rookie deals locked until after the 3rd
+  season's last regular-season game. **Expiring-contracts hard stop** the day before the negotiating window (reminders
+  every two weeks from the trade deadline, then weekly). Tags and tenders by price; the 5th-year option by the team's
+  view. Free agency: opening day in hours, verbal agreements that can fall through (rival gap, personality, agent),
+  a fogged "considering" list, visits players can decline. Trades: **Make a trade** from any screen, a finder on your
+  staff's fogged values (8 partners × 3 packages), the trade block, incoming offers as to-do items (2 days; hours on
+  deadline day). Comp-pick projections; undrafted scramble with a bonus budget and players choosing by one list of
+  signing reasons (with coaching quality); holdout fines and forfeiture, rare in-season holdouts; the no-trade clause
+  as a real term; permission to seek a trade. Delegated-GM limits (guarantees over a set amount, trading a 1st) come
+  as approve / decline to-do items you can turn off; the owner's restrictions are #15. Screens: Contracts (All
+  contracts with % of cap and a group summary · Cap table with Scenarios · Expiring and extensions · Tags and tenders ·
+  Options), the player Contract tab, Negotiation, Trades, Free agency, the undrafted scramble, the transaction log.
 - **Draft (03 #19–20, R6, R9, R10, B7):** 7 rounds, live draft room with pick trades; **conditional picks** (any
   condition, checked at season end); **comp picks** from net free-agent losses (rounds 3–7, max 4 a team, tradable);
   staff-hire picks; **supplemental draft** for prospects knocked out of the main draft by story events (about 0–2 a
@@ -646,7 +666,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   can be sent from other screens). In later seasons players out of contract disappear and the backups move up. Flags:
   Hole (below the 10th-percentile starter, tunable), Weak starter (bottom quarter), Contract cliff, Decline, Thin,
   Decision dates; only dated decisions reach the to-do list. Your staff's fogged projections from the shared engine
-  (#9, #10); risk words, never a cliff age; private pencil marks ("Make it a tag" to go public); other teams' rosters
+  (#9, #10); risk words, never a cliff age; private pencil marks ("Make it a promise" to tell the player, #40's tag split); other teams' rosters
   projected, never their plans; AI teams use the same engine as their needs list.
 - **Later:** honours (retired numbers, ring of honour, Hall of Fame vote stories, contract history; 08 8.9), sons of
   former players (02 #28), franchise legacy traits.
@@ -803,7 +823,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     code auto-protects the four most valuable at the cut-down), the cut-down to 53, practice-squad elevations and
     call-ups, IR and return designations, waivers and claims, roster-limit warnings, and how it all shows on the roster
     page (Rob 2026-11-20).
-40. **Trades, contracts, free agency and signings: screens and engine** (merged with #50, Rob 2026-11-20; proposal: proposals/40-trades-contracts-fa.md). The
+40. ~~**Trades, contracts, free agency and signings: screens and engine**~~ **Done: approved 2026-11-21**, summary in
+    §13 (merged with #50, Rob 2026-11-20; proposal: proposals/40-trades-contracts-fa.md). The
     review (Rob 2026-11-20): the trade screen and trade finder,
     extensions, holdouts, tags, rookie deals, the free-agency days, how AI GMs behave and are labelled (the
     "Cutthroat" GM label clashes with the team identity: rename, #24 Q7). #9 (AI valuation) and #10 (league moves)

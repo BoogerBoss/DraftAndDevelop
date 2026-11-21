@@ -1,7 +1,7 @@
 # #40 Trades, contracts, free agency and signings: engine and screens — proposal
 
-_Status: proposal for Rob's review (2026-11-21). Group 6b of the implementation order (first in the group). Not current
-until approved. Facts behind it: `40-what-exists-notes.md`. Every number is a placeholder to tune._
+_Status: **approved 2026-11-21** (engine with Rob's review below; screens yes to all six, plus the All contracts tab and
+Make a trade). Group 6b of the implementation order (first in the group). Facts behind it: `40-what-exists-notes.md`. Every number is a placeholder to tune._
 
 ## What #40 is, and what it is not
 - **#9 (approved)** decides **what anything is worth** to each team: the valuation, trade prices, pick prices, the
@@ -181,6 +181,11 @@ All in 09's frame (sections, sub-row pills, context column, Why?, Delegate). Mgm
 the export must carry for Unreal.
 
 ### B1. Contracts (Transactions → Contracts)
+_Part B fixes what each screen contains; layouts are drawn in the UI pass (Rob 2026-11-21)._
+- **All contracts (first tab, Rob):** every player under contract, one row each: cap hit, **% of cap**, years left,
+  guaranteed money left, dead money if cut (before / after June 1), trade tag; sortable. **Filter by group** (QB, RB,
+  WR, TE, OL, DL, LB, DB, special teams, All). A **group summary table**: each group's cap hit and % of cap beside the
+  league average and your rank of 32. A season selector (this season plus the next three).
 - **Cap table:** 4 seasons (the planner, A1): each contract's cap hit by season, dead money, rollover, room; a
   **Scenarios** toggle (restructure, cut before / after June 1, extend, trade) showing the change before you commit.
 - **Expiring and extensions:** each player with his **risk of leaving** word, the staff's recommended offer, the
@@ -196,7 +201,10 @@ As designed, with #9's lines (opening ask pre-filled, rounds left, gap meter, co
 parts stay as fields; how much the player values each part waits for #45.
 
 ### B3. Trades (09 5b, 5c)
-As designed, plus: **finder results** (partners as rows, packages under each, your staff's value of each side, a fit
+As designed, plus: **Make a trade** (Rob 2026-11-21): a button on the Trades screen (and on any player or team page)
+that opens the trade board with a team you pick, empty or with that player added; you build both sides, **Offer
+trade** sends it, and their GM answers (accept, counter, decline, with reasons and "What would make this work?").
+Also **finder results** (partners as rows, packages under each, your staff's value of each side, a fit
 word for their need); the **trade block** as a table view; **incoming offers** in the context column's To-do. Deadline
 day as designed (5c).
 

@@ -134,6 +134,8 @@ is a placeholder to tune._
   fills the slots. A saved chart can reference a preset you made.
 
 ### 4. Promises and tags
+_#40 (2026-11-21) split tags: start roles (Day 1 starter, Franchise player…) are now internal **promises**; trade tags
+are messages only. The rules below apply to start promises._
 - A pin that **benches a start-promised player** (Day 1 starter, Franchise player…; 03 R2) asks you to confirm and then
   breaks the promise (as today's code does).
 - **Being unavailable is never benching:** covering an injured promised starter costs nothing.
