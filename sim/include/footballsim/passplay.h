@@ -730,6 +730,7 @@ private:
     Scalar separation_seen(int i) const; // separation_of as the QB judges it: without a defender he didn't see
     BodyId unseen_for(int i) const;      // on a blind step, the help defender in receiver i's lane he misses
     Scalar receiver_quality(int i) const; // #34: getting open and winning the ball, 0..1 (qbread.cpp)
+    Scalar edge_need(int k) const;        // #34 step 4: edge rusher k's mismatch over his tackle (protect.cpp)
     Scalar corner_quality(int d) const;   // #34: a cover man's, 0..1
     Scalar window_of(int i) const;
     bool route_ready(int i) const;

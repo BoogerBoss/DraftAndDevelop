@@ -215,17 +215,17 @@ void PassPlay::declare_protection(bool run)
         const bool scan_roll = setup_.protection_menu && unit_roll() < scan_p;
         scan_ = back_free && p != Protection::Jet && (setup_.scan == 1 || (setup_.scan < 0 && scan_roll));
         report_.scan = scan_;
+        // #34 step 4: the chip goes where the help is needed - the edge with the bigger mismatch over
+        // his tackle (edge_need) - with chance 0.04 + 0.5 x min(1, (that need - the other side's) / 24):
+        // a 99 end over a 75 tackle draws it half the time; a 99 tackle sends it to the other side. (It
+        // was the better end, at 0.5 if his rating was 85+ whoever blocked him, else 0.04.)
         int cs = 0;
+        const Scalar need_l = edge_need(0), need_r = edge_need(3);
         if (half_slide()) cs = -slide_;
-        else {
-            const LinemanRatings& l = setup_.rush[0];
-            const LinemanRatings& r = setup_.rush[3];
-            cs = (l.speed + l.finesse_moves + l.power_moves) >= (r.speed + r.finesse_moves + r.power_moves) ? 1 : -1;
-        }
+        else cs = need_l >= need_r ? 1 : -1;
         const int de = cs > 0 ? 0 : 3;
-        const LinemanRatings& er = setup_.rush[std::size_t(de)];
-        const int edge_overall = (er.speed + er.finesse_moves + er.power_moves + er.technique) / 4;
-        const Scalar chip_p = edge_overall >= 85 ? Scalar(0.5) : Scalar(0.04);
+        const Scalar gap = cs > 0 ? need_l - need_r : need_r - need_l;
+        const Scalar chip_p = Scalar(0.04) + Scalar(0.5) * clamp(gap / 24, Scalar(0), Scalar(1));
         const bool chip_roll = setup_.protection_menu && unit_roll() < chip_p;
         if (back_free && !scan_ && pass_concept().drop != Drop::Quick && (setup_.chip == 1 || (setup_.chip < 0 && chip_roll))) {
             chip_side_ = cs;
@@ -312,20 +312,28 @@ bool PassPlay::half_slide() const
 // and personnel - a half slide by default; Seven with a tight end on a deep drop, Max with a second
 // back or tight end too; a full slide toward a side the count shows three or more threats on (or the
 // better edge rusher); BOB against a balanced box. u: one uniform roll.
+// How much help the edge rusher k (0 left, 3 right) needs blocked (#34 step 4): his rush ratings
+// (speed, finesse, power, technique) over the pass-blocking ratings (strength, footwork, technique,
+// anticipation) of the tackle across from him, in rating points.
+Scalar PassPlay::edge_need(int k) const
+{
+    const LinemanRatings& r = setup_.rush[std::size_t(k)];
+    const LinemanRatings& t = setup_.line[std::size_t(k == 0 ? 0 : 4)];
+    return Scalar(r.speed + r.finesse_moves + r.power_moves + r.technique) / 4 - Scalar(t.strength + t.footwork + t.technique + t.anticipation) / 4;
+}
+
 Protection PassPlay::call_protection(int threats, const int per_side[2], int slide, Scalar u)
 {
     const PassConcept& c = pass_concept();
     if (c.drop == Drop::Quick || threats <= 1 || c.fake > 0 || c.routes[4] == Route::Screen) return Protection::Auto;
     const bool deep = c.drop == Drop::Deep;
     const bool overload = per_side[0] >= 3 || per_side[1] >= 3;
-    // The elite edge: a full slide toward him (13 4.5: x1.5).
-    auto edge = [&](int k) {
-        const LinemanRatings& r = setup_.rush[std::size_t(k)];
-        return (r.speed + r.finesse_moves + r.power_moves + r.technique) / 4;
-    };
-    const int el = edge(0), er = edge(3);
-    const bool elite = std::max(el, er) >= 85;
-    const int toward = overload ? (per_side[0] >= 3 ? 1 : -1) : (elite ? (el >= er ? 1 : -1) : slide);
+    // The mismatch (13 4.5: x1.5; #34 step 4): a full slide toward the edge with the bigger mismatch over
+    // his tackle, weight 0.08 + 0.3 x min(1, (that need - the other side's) / 24). (It was toward an end
+    // rated 85+, weight 0.3, whoever blocked him.)
+    const Scalar el = edge_need(0), er = edge_need(3);
+    const Scalar mismatch = clamp(abs(el - er) / 24, Scalar(0), Scalar(1));
+    const int toward = overload ? (per_side[0] >= 3 ? 1 : -1) : (mismatch > Scalar(0.2) ? (el >= er ? 1 : -1) : slide);
     // A zero look (nobody deep): keeping one man in only adds a rusher (his man green-dogs) - Seven
     // x0.2, the half slide and the hot instead. Max is the other answer (Rob 2026-11-20): everyone
     // blocked and the one-on-one thrown up - x2 on a deep drop. (T: before Max's read, 40% sacks
@@ -337,7 +345,7 @@ Protection PassPlay::call_protection(int threats, const int per_side[2], int sli
         Scalar(1.0),                                                                           // half slide
         keep * (te_ >= 0 ? (deep ? Scalar(0.45) : Scalar(0.15)) : Scalar(0)),                           // seven
         (zero ? Scalar(2) : Scalar(1)) * (te_ >= 0 && (fb_ >= 0 || te2_ >= 0) && deep ? Scalar(0.2) : Scalar(0)), // max: shots only
-        overload ? Scalar(0.6) : (elite ? Scalar(0.3) : Scalar(0.08)),                         // full slide
+        overload ? Scalar(0.6) : Scalar(0.08) + Scalar(0.3) * mismatch,                        // full slide
         !overload ? Scalar(0.25) : Scalar(0.05),                                               // BOB
     };
     Scalar total = 0;

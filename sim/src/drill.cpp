@@ -10,6 +10,12 @@ namespace fsim {
 
 namespace {
 
+constexpr Scalar kCounterK = Scalar(0.8);        // #34 step 4: the counter's weight on technique and on the move's skill
+constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
+constexpr Scalar kStrengthSpread = Scalar(300); // #34 step 4: a lineman's drive force per unit of strength (N; was 650)
+constexpr Scalar kLineSpread = Scalar(0.6);     // #34 step 4: line play reads ratings at 75 + this x (rating - 75)
+
+
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
@@ -59,12 +65,28 @@ LinemanRatings LinemanRatings::edge_rusher(int value)
     return r;
 }
 
-BodyParams body_params_from(const LinemanRatings& r)
+// #34 step 4: the line play reads a lineman's ratings pulled toward 75 by kLineSpread - the same at 75,
+// a flatter curve. (A rating tier swung the one-on-one from 25% rusher wins to 70%: with an elite end
+// adding 2.6 sacks a game and a great tackle unable to do better than "almost never beaten", the ends
+// were worth as much as the QB.)
+LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
+    LinemanRatings r = in;
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves})
+        *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
+    return r;
+}
+
+BodyParams body_params_from(const LinemanRatings& in)
+{
+    const LinemanRatings r = line_play_ratings(in);
     BodyParams p;
     p.mass = r.weight;
     p.radius = Scalar(0.4);
-    p.max_drive_force = 650 + 650 * unit(r.strength);
+    // #34 step 4: 1137.5 + kStrengthSpread x (strength - 0.75) N - the same at 75 (it was 650 + 650 x
+    // strength). In a push even a small edge wins nearly every rep, and a blocker only needs to stall: a
+    // 99-strength end was +3.6 points a game and 4.3 sacks against a 75 tackle.
+    p.max_drive_force = Scalar(1137.5) + kStrengthSpread * (unit(r.strength) - Scalar(0.75));
     p.traction = Scalar(0.9) + Scalar(0.4) * unit(r.footwork); // cleats on turf
     p.pad_level = Scalar(0.8) - Scalar(0.6) * unit(r.technique);
     p.base_width = Scalar(0.8) + Scalar(0.5) * unit(r.balance);
@@ -142,7 +164,7 @@ MoveTiming RushPair::timing(RushMove m) const
 // ---------------------------------------------------------------------------------------------
 RushPair::RushPair(World& w, BodyId blocker, BodyId rusher, const LinemanRatings& blocker_ratings,
                    const LinemanRatings& rusher_ratings, RushStyle style, Vec2 outside, bool edge)
-    : w_(w), blocker_(blocker), rusher_(rusher), br_(blocker_ratings), rr_(rusher_ratings), style_(style), outside_(outside),
+    : w_(w), blocker_(blocker), rusher_(rusher), br_(line_play_ratings(blocker_ratings)), rr_(line_play_ratings(rusher_ratings)), style_(style), outside_(outside),
       edge_(edge)
 {
     rusher_trail_.fill(w_.body(rusher_).pos);
@@ -298,7 +320,10 @@ void RushPair::read_move()
     const bool power = move_.move == RushMove::BullRush || move_.move == RushMove::LongArm;
     const Scalar skill = unit(power ? rr_.power_moves : rr_.finesse_moves);
     // A double team (pass_help_): a second pair of hands - +0.25 to the counter.
-    const Scalar p = clamp(Scalar(0.3) + Scalar(0.45) * unit(br_.technique) - Scalar(1.2) * (skill - Scalar(0.5)) + (pass_help_ ? Scalar(0.25) : 0),
+    // #34 step 4: technique and the move's skill weigh the same, kCounterK each around 75 (0.34 at even
+    // ratings, as before). It was 0.3 + 0.45 x technique - 1.2 x (skill - 0.5): a 99 rusher's move was
+    // countered 5% of the time by a 75 blocker (the floor) while a 99 blocker countered a 75 rusher 45%.
+    const Scalar p = clamp(kCounterBase + kCounterK * (unit(br_.technique) - Scalar(0.75)) - kCounterK * (skill - Scalar(0.75)) + (pass_help_ ? Scalar(0.25) : 0),
                            Scalar(0.05), Scalar(0.95));
     if (rng01() >= p) return;
 

@@ -149,8 +149,9 @@ TEST_CASE("energy: fatigue and wear set the kickoff level, workload builds, half
     Scalar low_before_half = 100;
     while (!game.over() && game.state().quarter <= 2) {
         game.play_next();
-        // (Either outside corner: one corner's workload depends on which side the QB reads.)
-        low_before_half = min(low_before_half, min(game.load(1, kPersonDefender).energy, game.load(1, kPersonDefender + 1).energy));
+        // (Any of the defensive backs: one man's workload depends on which side the QB reads and who
+        // the line play leaves free - #34 steps 2b and 4 moved it.)
+        for (int k : {0, 1, 2, 3, 5, 6}) low_before_half = min(low_before_half, game.load(1, kPersonDefender + k).energy);
     }
     REQUIRE(game.state().quarter == 3);
     MESSAGE("away corner: lowest before the half " << low_before_half << ", after it " << game.load(1, kPersonDefender).energy

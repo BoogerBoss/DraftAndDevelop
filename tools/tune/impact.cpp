@@ -25,6 +25,7 @@
 #include <thread>
 #include <vector>
 
+#include "footballsim/drill.h"
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
 #include "footballsim/version.h"
@@ -490,6 +491,13 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast)
     all.push_back({"HBpow", "", "", "", false, [](Team& t, int v) { t.receivers[4].break_tackle = t.receivers[4].trucking = t.receivers[4].balance = v; }});
     all.push_back({"HBvis", "", "", "", false, [](Team& t, int v) { t.receivers[4].vision = v; }});
     all.push_back({"HBrec", "", "", "", false, [](Team& t, int v) { t.receivers[4].hands = t.receivers[4].route_running = t.receivers[4].anticipation = v; }});
+    // The left end, one rating at a time (#34 step 4).
+    all.push_back({"LEspd", "", "", "", false, [](Team& t, int v) { t.rush[0].speed = v; }});
+    all.push_back({"LEfin", "", "", "", false, [](Team& t, int v) { t.rush[0].finesse_moves = v; }});
+    all.push_back({"LEpow", "", "", "", false, [](Team& t, int v) { t.rush[0].power_moves = v; }});
+    all.push_back({"LEtec", "", "", "", false, [](Team& t, int v) { t.rush[0].technique = v; }});
+    all.push_back({"LEstr", "", "", "", false, [](Team& t, int v) { t.rush[0].strength = v; }});
+    all.push_back({"LEfoot", "", "", "", false, [](Team& t, int v) { t.rush[0].footwork = v; }});
     std::vector<int> levels;
     for (const char* p = lvls; *p;) {
         levels.push_back(std::atoi(p));
@@ -692,6 +700,36 @@ int run_targets(int games)
             n += side_n[std::size_t(g)][c];
         }
         if (n > 0) std::printf("               read side left %4.1f%% of %0.f dropbacks\n", 100 * l / n, n);
+    }
+    return 0;
+}
+
+// One-on-one pass rush (#34 step 4): a tackle (the grid's OL setter) at 60 / 75 / 99 against an end
+// (the edge setter) at 60 / 75 / 99, rusher win rate (sack, pressure, blocker down, hold) and sack rate.
+int run_line_drill(int reps)
+{
+    const int lv[3] = {60, 75, 99};
+    std::printf("rusher wins (sacks) - rows: the tackle, columns: the end\n            end 60          end 75          end 99\n");
+    for (int bi = 0; bi < 3; ++bi) {
+        std::printf("tackle %2d ", lv[bi]);
+        for (int ri = 0; ri < 3; ++ri) {
+            LinemanRatings b = LinemanRatings::overall(75, 140), r = LinemanRatings::overall(75, 120);
+            line(b, lv[bi], {&L::strength, &L::footwork, &L::technique, &L::balance, &L::anticipation, &L::speed, &L::power_moves});
+            line(r, lv[ri], {&L::finesse_moves, &L::footwork, &L::technique, &L::speed, &L::power_moves, &L::strength, &L::pursuit});
+            std::atomic<int> wins{0}, sacks{0};
+            par_for(reps, [&](int i) {
+                DrillSetup s;
+                s.blocker = b;
+                s.rusher = r;
+                s.style = RushStyle::Balanced;
+                s.seed = 5000 + std::uint64_t(i) * 31;
+                const DrillReport d = PassRushDrill(s).run();
+                if (rusher_won(d.outcome)) ++wins;
+                if (d.outcome == DrillOutcome::Sack) ++sacks;
+            });
+            std::printf("   %5.1f%% (%4.1f%%)", 100.0 * wins / reps, 100.0 * sacks / reps);
+        }
+        std::printf("\n");
     }
     return 0;
 }

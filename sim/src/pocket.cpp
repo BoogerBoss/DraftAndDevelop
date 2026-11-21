@@ -25,7 +25,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 
 constexpr Scalar kTendScramble = Scalar(0.5); // tendencies at league average until they're ratings
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
-constexpr Scalar kBreakSack = Scalar(0.5);
+constexpr Scalar kBreakSack = Scalar(0.7); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks)
 
 } // namespace
 

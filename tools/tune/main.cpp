@@ -114,6 +114,8 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast); // impac
 int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
+int run_line_drill(int reps); // impact.cpp
+bool g_line_drill = false;
 int g_targets = 0;
 const char* g_probe = nullptr; const char* g_levels = "60,99";
 int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
@@ -994,6 +996,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--headline")) g_headline = true;
         if (!std::strcmp(argv[i], "--probe") && i + 1 < argc) g_probe = argv[i + 1];
         if (!std::strcmp(argv[i], "--diag")) g_diag = true;
+        if (!std::strcmp(argv[i], "--linedrill")) g_line_drill = true;
         if (!std::strcmp(argv[i], "--targets") && i + 1 < argc) g_targets = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
@@ -1030,6 +1033,7 @@ int main(int argc, char** argv)
     }
 
     if (g_targets > 0) return run_targets(g_targets);
+    if (g_line_drill) return run_line_drill(reps);
     if (g_impact > 0 && g_probe && g_diag) return run_diag(g_impact, g_probe, g_levels);
     if (g_impact > 0 && g_probe) return run_probe(g_impact, g_probe, g_levels, g_impact_fast);
     if (g_impact > 0) return run_impact(g_impact, g_headline, g_impact_full, g_impact_fast);

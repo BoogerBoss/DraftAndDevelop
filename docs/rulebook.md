@@ -517,11 +517,17 @@ middle as a robber instead.
   - **The call** (AI, T): the quick game, screens, play-action and a box with at most one off-ball
     threat keep Jet / the half slide. Otherwise weights: half slide 1; Seven 0.45 on a deep drop
     with a tight end (0.15 other drops); Max 0.2 on deep drops with a fullback or second tight end;
-    full slide 0.6 when the count shows three or more threats on a side (toward them), 0.3 toward an
-    elite edge rusher (pass-rush average 85+), 0.08 otherwise; BOB 0.25 (0.05 against an overload).
+    full slide 0.6 when the count shows three or more threats on a side (toward them), else 0.08 +
+    0.3 x the mismatch toward the edge who needs the help (#34 step 4: an edge's need is his rush
+    average - speed, finesse, power, technique - over his tackle's pass-block average - strength,
+    footwork, technique, anticipation; the mismatch is min(1, the gap between the two sides' needs /
+    24), the slide toward the bigger need if it's over 0.2; it was 0.3 toward a rusher rated 85+
+    whoever blocked him); BOB 0.25 (0.05 against an overload).
     Against a zero look (nobody deeper than 10.5 yd) Seven x0.2 and Max x2 (Rob 2026-11-20: Max is
     an answer to all-out pressure now, with its own read; it was x0.2). Scan on 15% of the rest
-    (30% on 3rd and 7+); chip on 4% (50% against an elite edge rusher). The calls roll on the
+    (30% on 3rd and 7+); chip on 0.04 + 0.5 x the mismatch, on the side that needs it (#34 step 4: a
+    99 end over a 75 tackle draws it half the time, and a 99 tackle sends it to the other side; it was
+    50% against a rusher rated 85+, else 4%). The calls roll on the
     protection's own stream.
   - **Double teams** (Rob 2026-11-20; `help_inputs`): a spare blocker - the free guard or centre (a
     full slide's second free man too) with no man of his own, a tight end or fullback kept in with
@@ -1067,7 +1073,7 @@ are all his **decisions** rating (r below = decisions / 100).
     within 10 yd of the spot and he's inside the tackle box: logged as intentional grounding (no
     penalty yet).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
-    chance 0.05 + 0.20 x 0.5 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.15 at 75, 0.29 at 99,
+    chance 0.05 + 0.20 x 0.7 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.19 at 75, 0.33 at 99,
     0.06 at 60; #34 fix pass); he's free of that rusher for 0.5 s and escapes.
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
@@ -1227,6 +1233,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 ## 16. Line play
 
 `RushPair` (drill.cpp). HANDOFF decision 20: physics moves them, ratings rolls decide.
+- **The ratings line play reads** (#34 step 4, section 31): every lineman rating that sets his body and
+  his hand fight - strength, footwork, technique, balance, anticipation, speed, power and finesse moves
+  - is read at 75 + 0.6 x (rating - 75) (`line_play_ratings`; discipline isn't). And strength's drive
+  force is 1137.5 + 300 x (strength - 0.75) N (it was 650 + 650 x strength, 1137.5 at 75). Both leave
+  75 as it was and flatten the curve: one rating tier swung the one-on-one from a quarter of the reps
+  to 70%.
 - **Hands lock** on contact within 1.05 m. On runs the blocker fires off and locks from 2.3 m
   in the first 0.35 s.
 - **Pass rush:**
@@ -1236,7 +1248,10 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     cues (hands out, leaning): a cue adds weight to the move that beats it, and he may jump on
     it early.
   - **Blocker:** kick-slides to stay between the rusher (as he saw him) and the QB, an arm's
-    length off. Reads moves after his anticipation lag and counters them, with success by technique.
+    length off. Reads moves after his anticipation lag and counters them: chance 0.3375 + 0.8 x
+    (technique - 0.75) - 0.8 x (the move's skill - 0.75), +0.25 under a double, between 5% and 95%
+    (#34 step 4; it was 0.3 + 0.45 x technique - 1.2 x (skill - 0.5): a 99 rusher's move was
+    countered 5% of the time - the floor - by a 75 blocker, a 99 blocker countered a 75 rusher 45%).
   - **Punches:** a random punch while nothing is happening, 1.2% per tick.
 - **Holding:** when a rusher tears free, the beaten blocker grabs him with chance
   0.12 x (1 - discipline)^1.3. In a game the officials flag half of these grabs (section 21).
@@ -2637,3 +2652,19 @@ entry in the section it belongs to.
 - **After:** a 99 back +2.2 a game (4.7 a carry), a 60 back -1.5. What's left is mostly his speed
   (+1.35 alone), a physical rating every player shares, which the pass left alone.
 - League (400 games): 22.0 points, 4.07 a carry.
+
+### Step 4: the line
+- **Measured first:** a 99 left end was worth +4.7 (5.4 sacks a game against a 75 tackle; real
+  elite edge rushers add about half a sack a game), a 99 tackle about +1 (a 60 tackle -2.6). The
+  one-on-one drill was a cliff: an average blocker lost 25% of reps to an average rusher and 70% to
+  one a single tier better. Single ratings: a 99-strength end alone was +3.6 and 4.3 sacks - in a
+  push a small force edge wins nearly every rep, and a pass blocker only needs to stall, so the
+  rusher gains far more from it than the blocker.
+- **The changes** (section 16; all the same at 75): the counter weighs technique and the move's
+  skill equally; line play reads its ratings at 75 + 0.6 x (rating - 75); strength's force spread
+  300 N per unit (was 650); the chip and the full slide go to the edge with the bigger mismatch over
+  his tackle (a great tackle sends the help to the other side). One-on-one, a 99 end against a 75
+  tackle now wins 49% of reps (61% before), a 99 tackle against a 75 end loses 10.5%.
+- **Calibration:** the flatter line gave 2.9 sacks a game; the QB's slip chance at arm's reach is
+  0.19 at 75 (the break-sack stand-in 0.5 -> 0.7; section 14). Holding (discipline) isn't flattened.
+- League (400 games): 21.9 points, 2.76 sacks, 4.01 a carry, 7.14 a pass.

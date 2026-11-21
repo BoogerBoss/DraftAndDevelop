@@ -35,6 +35,8 @@ struct LinemanRatings {
 };
 
 BodyParams body_params_from(const LinemanRatings& r);
+// The ratings line play reads (#34 step 4): pulled toward 75, a flatter curve (drill.cpp).
+LinemanRatings line_play_ratings(const LinemanRatings& r);
 
 enum class RushStyle : std::uint8_t { Power, Finesse, Balanced };
 enum class RushMove : std::uint8_t { None, BullRush, Swim, Spin, LongArm };

@@ -58,3 +58,16 @@ docs/handoffs/sim-34-review.md. Rulebook section 31 lists every rule the pass ch
 | R2 | "Soften the elusiveness curve, give tacklers more weight" | Every carrier term in the tackling model (the miss, the wrap, the grip resolving, balance, the spin out, the juke's burst, his strength through contact) x0.4, every tackler term x1.3, both around 75. | Even ratings play the same (the tackling tuner is unchanged at 75); a great back's edge and a poor tackler's weakness shrink, a sure tackler counts more. |
 | R3 | Trucking's push on the pile | Unchanged. | A test checks that trucking alone moves the pile; the brief named broken tackles and elusiveness. |
 | R4 | His speed | Unchanged. | Speed is the one physical rating every player shares; slowing only ball carriers would be a special case. It's now most of a 99 back's value (+1.35 of ~+2.2). Logged for Rob. |
+
+## Step 4: the line
+
+| # | Question | Choice | Why |
+|---|---|---|---|
+| L1 | Where the end's value came from | Single ratings at 99: strength +3.6 (4.3 sacks a game), technique +1.4, footwork +1.1, finesse +0.8, speed +0.6, power +0.4. The one-on-one drill was a cliff (one tier: 25% -> 70% rusher wins). | `--probe LEspd,LEfin,LEpow,LEtec,LEstr,LEfoot`; new `--linedrill`. |
+| L2 | The counter | Technique and the move's skill weigh the same (0.8 each around 75). | It was 0.45 x technique against 1.2 x skill: a 99 rusher hit the 5% floor. Alone it lifted a 99 LT to +2.2 but left the end at +5.7 - the counter wasn't his main edge. |
+| L3 | Flatten the curve | Line play reads ratings at 75 + 0.6 x (rating - 75); strength's force 300 N a unit (was 650). Same at 75. | The brief: elite blockers keep winning more, and it should bring the ends down. In a push even a small force edge wins nearly every rep, and a pass blocker only stalls, so the curve's steepness favoured the rusher. |
+| L4 | Help where it's needed | The chip and the full slide follow the mismatch (each edge's rush average over his tackle's block average), not a rating of 85+. | Real offences help the weak matchup; that's what caps an elite end and makes a great tackle valuable - the help goes elsewhere. |
+| L5 | What the default profiles do | Not changed: tackles are slow (speed 50) and ends strong-ish (strength 70); the flattening pulls those toward 75 too, which shifted sacks at even teams (2.72 -> 2.9). | Ratings and profiles are management's; the sim changes how it reads them. |
+| L6 | Calibrating sacks back | The QB's slip chance at arm's reach 0.15 -> 0.19 (the break-sack stand-in 0.5 -> 0.7). The counter's base (0.3375) was tried at 0.30 and 0.38: sacks didn't move monotonically (2.88 / 3.09; the line's chaos), so it stays. | A league-level knob that doesn't change how any rating spreads. Sacks 2.76. |
+| L7 | Holding | Discipline isn't flattened. | A test caught a 100-discipline blocker holding: holding is about him, not the win curve. |
+| L8 | Fast mode | Not re-checked here: the line calibration it relies on (section 29) was made on the old line. | Rob deferred fast mode's retest to backlog #46; noted for it. |
