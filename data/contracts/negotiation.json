@@ -20,7 +20,7 @@
   // Contract length preference: security (+1) adds a year, "prove it" (-1) asks for 1-2 years.
   "lengthPreferenceYears": 1,
   // The GM's negotiation rating (1-20) moves the price by up to this share either way.
-  "gmSkill": 0.06,
+  "gmSkill": 0.02,
   // How far below his ask a player will still sign (his flexibility): base + loyalty / financial ambition.
   "flexibility": { "base": 0.04, "perLoyalty": 0.003, "perAmbition": -0.003 },
   // Willingness to talk (#29): a player in the last year of his deal who rates money or winning highly
@@ -67,5 +67,29 @@
   "coreExtension": { "fromAccrued": 3, "minOverall": 78, "maxAge": 27, "chance": 0.7, "ruthlessPerPoint": 0.04, "capPlanningPerPoint": 0.02 },
   // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
   // signing one; restructures are allowed.
-  "coolingOff": true
+  "coolingOff": true,
+  // AV5 (#9 section 8, Rob 2026-11-20): talks with memory. Agents: `agents` of them (each player's is fixed by a hash),
+  // styles by styleShare. The opening ask = his ask x (1 + inflation by style (a seeded point in the range) + leverage:
+  // contractYear, star (overall >= starFrom), a hot market (the FA market's M - 1)). Rounds by style, +1 / -1 with a High
+  // / Low agent relationship (#24 attitude), +1 for a GM negotiation rating >= extraRoundFrom. An offer's gap to his
+  // current ask: <= close "Close" (0 rounds the first time, then 1), <= counter (1), <= lowball (2: his ask +
+  // lowballAsk, relationship -1, a hard-ball reputation event), else an insult (leaves 1 round, ask + insultAsk,
+  // relationship -2); the same offer again, or one below your best, counts as a lowball. A counter brings his ask
+  // concede (by style, + concedePerRating per GM negotiation point from 10) of the way to his real price. Meeting
+  // his current terms, or anything at or above his hidden floor (his flexibility under his price), signs. Out of
+  // rounds he walks: cooling-off coolingDays (extension talks, at most to the season's end; free agency's daily
+  // rounds; opening day; the negotiating window = the rest of it); then base - 1 rounds, your best offer as the floor.
+  // AI GMs (and the delegated GM) read his ask within readNoise (none at negotiation 20), open openCut under it
+  // (+ openCutPerRating per point), never more than maxUnder under it, and meet his current terms inside their limit.
+  "talks": {
+    "agents": 40, "styleShare": { "quick": 0.25, "fair": 0.5, "tough": 0.25 },
+    "inflation": { "quick": [0.0, 0.05], "fair": [0.05, 0.10], "tough": [0.15, 0.25] },
+    "leverage": { "contractYear": 0.03, "star": 0.03, "starFrom": 85 },
+    "rounds": { "quick": 2, "fair": 3, "tough": 4 }, "extraRoundFrom": 16,
+    "gaps": { "close": 0.05, "counter": 0.20, "lowball": 0.35 },
+    "effects": { "lowballAsk": 0.02, "insultAsk": 0.04 },
+    "concede": { "quick": 0.5, "fair": 0.35, "tough": 0.2 }, "concedePerRating": 0.01,
+    "coolingDays": { "extension": 28, "freeAgency": 2, "openingDay": 1 },
+    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6 }
+  }
 }

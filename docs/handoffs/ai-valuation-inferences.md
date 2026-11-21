@@ -161,3 +161,41 @@ what it has committed) by the spend scale (1 → 20 %, 10 → 50 %, 20 → 85 %)
 plus open offers stay inside it. Targets rank by value per dollar (#9 player value ÷ market APY in $M) × need (+0.5 a
 player short, +0.5 when he'd start), × (1 + 0.5 × the aggressive / win-now lean) for stars. Offers start from the
 market × M. Data: `budget`.
+
+## AV5
+
+**V31. A minimal agent.** No agents existed in the code. Choice: each player has one of 40 agents (fixed by a hash of
+his id); an agent's style is quick closer 25 % · fair 50 % · tough 25 %; each agent has a relationship with each front
+office from −2 to +2 (#24's attitude ladder: Very low … Very high), neutral to start, −1 for a lowball and −2 for an
+insult. #42 adds the rest of the relationship hooks. Data: `talks.agents`, `styleShare`.
+
+**V32. The opening ask and how far he comes down.** Opening = his ask × (1 + a seeded point in the style's range:
+tough 15–25 %, fair 5–10 %, quick 0–5 %) + leverage (contract year +3 %, a star 85+ +3 %, a hot free-agent market the
+market's M − 1). Each counter brings his current ask a share of the way to his real price: quick 0.5, fair 0.35, tough
+0.2, + 0.01 per GM negotiation point above 10. Meeting his current terms signs, and so does any offer at or above his
+hidden floor (his flexibility under his real price), so a straight fair offer is never beaten by playing games (the
+test harness checks it). Data: `talks.inflation`, `leverage`, `concede`.
+
+**V33. Rounds and cooling-off.** Rounds: quick 2, fair 3, tough 4; ±1 for a High / Low relationship; +1 for a GM
+negotiation rating of 16+ (fewer wasted rounds). A second insult uses the last round. Cooling-off: extension talks 28
+days (or to the season's end), free agency's daily rounds 2 days, opening day 1 day (the code has no hours), the
+negotiating window the rest of it. Data: `talks.rounds`, `coolingDays`.
+
+**V34. The GM negotiation rating's price.** #9 §8: about 3–5 % between the bottom and top of the scale. The old
+`gmSkill` gave ±6 % (12 % across the scale). Choice: ±2 % in his ask plus the AI's opening cut (3 % + 0.2 % a point),
+about 4–6 % in all. The AI reads his ask within ±8 % (none at negotiation 20) and never opens more than 20 % under its
+read (delegation never does anything stupid). Data: `gmSkill` 0.02, `talks.ai`.
+
+**V35. Where the talks are used.** Every AI extension and re-signing (re-signing at the window, core extensions,
+room extensions, holdout settlements) goes through `ai_extend`. Free agents keep AV4's market (their talks are the
+daily offers); `submit_offer` is the user's and delegated GM's path for their own players. The talk state is not
+exported yet (AV8 adds the export fields).
+
+**V36. Two older cap bugs found and fixed.** A minimum-salary veteran-benefit deal (counts only the minimum in its
+first season) kept that flag when he was franchise-tagged, tendered or extended: a $29.97M tag counted as $1.2M, and
+cutting him later charged $30M of dead money at once (a team went $14.8M over the cap in the two-league-year test).
+Tags, tenders and extensions now clear the flag, and front-loading skips benefit deals. Code: `contracts.cpp`,
+`free_agency.cpp`, `ai_contracts.cpp`.
+
+**V37. F72's ceiling raised.** With carryover priced up to +30 %, 20 seasons ran 95 % → 84–86 % (mean 85.5; was 82.3
+before F72). The ceiling bound late, so it is +60 % now (V25). Data: `market.carryMax` 0.6.

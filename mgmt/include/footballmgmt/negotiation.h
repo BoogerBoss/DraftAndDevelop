@@ -67,4 +67,30 @@ void ai_resign(World& w);          // at the negotiating window: expiring player
 void ai_core_extensions(World& w); // at camp: young core players entering their final year
 int ai_room_extensions(World& w);  // at camp: room-rich teams (or behind the cash floor) extend early and front-load
 
+// AV5 (#9 section 8): talks with memory. The agent opens with his inflated terms (tough +15-25 %, fair +5-10 %,
+// quick 0-5 %, plus leverage); rounds by agent style +/- the relationship; each offer uses rounds by its gap to his
+// current ask (close, counter, lowball, insult; a repeat or a step down counts as a lowball); out of rounds he walks
+// and a cooling-off starts; after it he returns with base - 1 rounds. Meeting his current terms signs. The state is
+// the player-team pair's for the league year. Settings: negotiation.json `talks`.
+using TalkState = World::TalkState;
+struct TalkResult {
+    bool accepted = false;
+    std::string kind;    // accept | close | counter | lowball | insult | walk | cooling | unwilling
+    int roundsLeft = 0;
+    Money askNow = 0;    // his current ask (the gap meter reads it)
+    int coolUntil = -1;
+    std::string message; // the agent's line
+};
+struct ValuationBand { Money lo = 0, mid = 0, hi = 0; }; // "Our valuation": your staff's read of his price
+std::string agent_of(const World& w, const std::string& playerId);
+std::string agent_style(const World& w, const std::string& playerId); // quick | fair | tough
+int agent_relationship(const World& w, const std::string& playerId, const std::string& team); // -2 .. +2 (#24 attitude ladder)
+Money opening_ask(const World& w, const std::string& team, const std::string& playerId); // pre-fills the offer form
+ValuationBand our_valuation(const World& w, const std::string& team, const Player& p);
+TalkState& talk_state(World& w, const std::string& team, const std::string& playerId);
+TalkResult submit_offer(World& w, const std::string& team, const std::string& playerId, const Offer& o);
+void withdraw_offer(World& w, const std::string& team, const std::string& playerId);
+// AI GMs and the delegated GM: the same talks, up to `limit` a year; signs the extension when he accepts.
+bool ai_extend(World& w, const std::string& team, const std::string& playerId, int years, Money limit);
+
 } // namespace fmgmt

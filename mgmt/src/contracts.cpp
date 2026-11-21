@@ -631,6 +631,7 @@ std::string extend_contract(World& w, const std::string& team, const std::string
     }
     if (bonus > 0) add_cash(w, team, bonus);
     c.kind = "extension";
+    c.vetBenefit = false; // AV5 fix: an extended deal is no longer a minimum-salary benefit deal (its full base counts)
     c.signedDay = w.today;
     c.signedSeason = s;
     w.log_tx(team, "extension", id, std::to_string(addYears) + " more years at $" + std::to_string(newApy / 100000 / 10.0).substr(0, 4) + "M a year");
@@ -761,6 +762,7 @@ std::string apply_tag(World& w, const std::string& team, const std::string& id, 
     y.guarantee = Guarantee::Full;
     c.years.push_back(y);
     c.kind = tagKind == "transition" ? "transition" : "franchise";
+    c.vetBenefit = false; // AV5 fix: a tagged year counts in full (a minimum-benefit deal kept counting the minimum)
     c.tagCount++;
     if (c.tagCount >= 2) rep_event(w, team, "repeat_tags");
     tc.tagsUsed[s + 1]++;

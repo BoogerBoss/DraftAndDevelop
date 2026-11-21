@@ -354,6 +354,7 @@ void fa_negotiating_window(World& w)
         ContractYear yv;
         yv.base = amt;
         c.kind = kind == "erfa" ? "erfa_tender" : "rfa_tender";
+        c.vetBenefit = false; // AV5 fix: the tender year counts in full
         c.tenderKind = kind;
         w.log_tx(c.teamId, "tender", id, kind + ": $" + std::to_string(yv.base / 1000) + "K");
     }

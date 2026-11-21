@@ -395,7 +395,7 @@ TEST_CASE("AV4 F72: prices follow the cap plus the league's mean carryover")
     // capped at carryMax
     for (auto& [id, tf] : L.w.teams) tf.cap.rollover[s] = league_cap(L.w, s);
     L.w.today += 1;
-    CHECK(market_cap_factor(L.w, s) == doctest::Approx(1.3).epsilon(0.01));
+    CHECK(market_cap_factor(L.w, s) == doctest::Approx(1.6).epsilon(0.01));
 }
 
 TEST_CASE("AV4 market: M per position and tier within 0.8-1.2; budgets by spend scale; a free agent's ask moves with his factor")
@@ -436,4 +436,113 @@ TEST_CASE("AV4 market: M per position and tier within 0.8-1.2; budgets by spend 
     // a rostered player's ask doesn't move with the market
     const Player* own = best_at(L.w, L.A, "QB");
     CHECK(fa_ask_factor(L.w, *own) == doctest::Approx(1.0));
+}
+
+namespace {
+
+// A veteran of `team` who will talk about an extension (for the talks tests).
+const Player* talker(World& w, const std::string& team)
+{
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        auto c = w.contracts.find(p->id);
+        if (c == w.contracts.end() || c->second.kind == "rookie" || c->second.kind == "franchise" || c->second.kind == "transition" || p->overall < 60) continue;
+        c->second.signedDay = w.today - 1000; // past any cooling-off from signing
+        if (player_ask(w, p->id, team).willing) return p;
+    }
+    return nullptr;
+}
+
+} // namespace
+
+TEST_CASE("AV5 talks: the inflated opening ask, the gap table, walking away and coming back with a round less")
+{
+    Lab L;
+    const Player* p = talker(L.w, L.A);
+    REQUIRE(p);
+    const Ask real = player_ask(L.w, p->id, L.A);
+    const Money open = opening_ask(L.w, L.A, p->id);
+    CHECK(open >= real.apy);
+    TalkState& st = talk_state(L.w, L.A, p->id);
+    CHECK(st.askNow == open);
+    const int base = st.base;
+    CHECK(base >= 1);
+    // an insult leaves one round; the next miss walks him
+    TalkResult r = submit_offer(L.w, L.A, p->id, {real.years, open / 2, {}});
+    CHECK(r.kind == "insult");
+    CHECK(r.roundsLeft == 1);
+    r = submit_offer(L.w, L.A, p->id, {real.years, open * 6 / 10, {}});
+    CHECK(r.kind == "walk");
+    CHECK(r.coolUntil > L.w.today);
+    CHECK(submit_offer(L.w, L.A, p->id, {real.years, open, {}}).kind == "cooling");
+    // after the cooling-off he comes back with a round less; meeting his current terms signs
+    L.w.today = r.coolUntil;
+    const TalkResult back = submit_offer(L.w, L.A, p->id, {real.years, talk_state(L.w, L.A, p->id).askNow, {}});
+    CHECK(back.accepted);
+    CHECK(talk_state(L.w, L.A, p->id).base == std::max(1, base - 1));
+    CHECK(agent_relationship(L.w, p->id, L.A) < 0);
+}
+
+TEST_CASE("AV5 talks: resends count as lowballs; the exploit harness never beats a straight fair offer")
+{
+    Lab L;
+    const Player* p = talker(L.w, L.A);
+    REQUIRE(p);
+    const Ask real = player_ask(L.w, p->id, L.A);
+    // a counter, then the same number again: a lowball
+    const Money open = talk_state(L.w, L.A, p->id).askNow;
+    TalkResult r1 = submit_offer(L.w, L.A, p->id, {real.years, open * 85 / 100, {}});
+    if (r1.kind == "counter") {
+        const TalkResult r2 = submit_offer(L.w, L.A, p->id, {real.years, open * 85 / 100, {}});
+        CHECK((r2.kind == "lowball" || r2.kind == "walk"));
+    }
+    // harness: lowball / withdraw loops then creeping up never sign below what a straight offer at his floor pays
+    Lab L2;
+    const Player* q = talker(L2.w, L2.A);
+    REQUIRE(q);
+    const Ask qa = player_ask(L2.w, q->id, L2.A);
+    Money straightPrice = 0;
+    {
+        Lab L3;
+        const Player* q3 = talker(L3.w, L3.A); // the same player, past his cooling-off
+        REQUIRE(q3);
+        REQUIRE(q3->id == q->id);
+        // the cheapest straight offer he takes: step down from his ask until he says no
+        Money o = qa.apy;
+        Money last = 0;
+        for (int k = 0; k < 30; ++k) {
+            L3.w.talks.clear();
+            if (!submit_offer(L3.w, L3.A, q->id, {qa.years, o, {}}).accepted) break;
+            last = o;
+            o = o * 99 / 100;
+        }
+        straightPrice = last;
+    }
+    REQUIRE(straightPrice > 0);
+    Money signedAt = 0;
+    Money offer = qa.apy * 50 / 100;
+    for (int k = 0; k < 20 && signedAt == 0; ++k) {
+        if (k % 3 == 2) withdraw_offer(L2.w, L2.A, q->id);
+        const TalkResult r = submit_offer(L2.w, L2.A, q->id, {qa.years, offer, {}});
+        if (r.accepted) signedAt = offer;
+        else if (r.kind == "walk" || r.kind == "cooling") L2.w.today = std::max(L2.w.today + 1, r.coolUntil);
+        offer = offer * 104 / 100;
+    }
+    if (signedAt > 0) CHECK(signedAt >= straightPrice * 99 / 100);
+}
+
+TEST_CASE("AV5 our valuation band and the AI's talks")
+{
+    Lab L;
+    const Player* p = talker(L.w, L.A);
+    REQUIRE(p);
+    const ValuationBand mine = our_valuation(L.w, L.A, *p);
+    CHECK(mine.lo <= mine.mid);
+    CHECK(mine.mid <= mine.hi);
+    // another team that knows him less sees a band at least as wide
+    const ValuationBand theirs = our_valuation(L.w, L.B, *p);
+    CHECK(theirs.hi - theirs.lo >= mine.hi - mine.lo);
+    // the AI signs inside its limit, never over it
+    const Ask a = player_ask(L.w, p->id, L.A);
+    const bool ok = ai_extend(L.w, L.A, p->id, a.years, a.apy);
+    if (ok) CHECK(L.w.contracts.at(p->id).apy() <= a.apy * 102 / 100);
 }

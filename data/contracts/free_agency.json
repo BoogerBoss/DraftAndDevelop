@@ -45,7 +45,7 @@
   // carryover share), at most carryMax.
   "market": { "starFrom": 80, "starterFrom": 70, "tierPrice": { "star": 0.05, "starter": 0.02, "depth": 0.006 }, "maxPerTeam": 2,
               "starters": { "OT": 2, "IOL": 3 }, "minKeep": 0.5, "minDemand": 0.25, "exponent": 0.25, "min": 0.8, "max": 1.2,
-              "carryPriced": 1.0, "carryMax": 0.3 },
+              "carryPriced": 1.0, "carryMax": 0.6 },
   // The AI's yearly free-agency budget (Rob 2026-11-20): share of its room at the window by the spend scale
   // ([scale, share]), varying +/- yearlyVary year to year; spent by value per dollar against needs (needWeight per player
   // short at the group, starterWeight when he'd start), star appetite x (1 + starAppetite x the mean of aggressive and

@@ -153,6 +153,7 @@ Money front_load_contract(World& w, const std::string& id, Money budget)
     auto cit = w.contracts.find(id);
     if (cit == w.contracts.end() || budget <= 0) return 0;
     Contract& c = cit->second;
+    if (c.vetBenefit) return 0; // AV5 fix: a benefit deal counts only the minimum this season; moving base into it would hide it from the cap
     ContractYear* now = c.year(s);
     if (!now || now->isVoid) return 0;
     Money take = 0;

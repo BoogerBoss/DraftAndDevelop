@@ -515,6 +515,16 @@ public:
     // negotiation (MG20)
     Json negotiationData, reputationData;
     std::vector<Promise> promises;
+    // AV5 (#9 section 8): talks per player-team pair for the league year ("team|player"), and each agent's relationship
+    // with each front office ("agent|team", -2 very low .. +2 very high)
+    struct TalkState {
+        int season = 0, base = 3, roundsUsed = 0, lowballs = 0, coolUntil = -1, returns = 0, interestDrop = 0;
+        Money best = 0, askNow = 0, opening = 0;
+        std::vector<Money> sent;
+        bool walked = false, closeUsed = false;
+    };
+    std::map<std::string, TalkState> talks;
+    std::map<std::string, int> agentRelation;
     // free agency (MG21)
     Json faData;
     std::vector<FaOffer> faOffers;

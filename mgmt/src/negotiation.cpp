@@ -1,4 +1,5 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/free_agency.h"
 
 #include <algorithm>
@@ -374,7 +375,7 @@ void holdouts_at_camp(World& w)
         // the team may simply pay him (AI; a user decides himself)
         if (r.chance(H.at("teamExtendChance").get<double>())) {
             const Ask a = player_ask(w, id, team);
-            if (a.willing && negotiate_extension(w, team, id, {a.years, a.apy, {}}).accepted) { rep_event(w, team, "pays_own"); continue; }
+            if (a.willing && ai_extend(w, team, id, a.years, a.apy)) { rep_event(w, team, "pays_own"); continue; }
         }
         PlayerFile& f = w.file(id);
         f.holdoutUntil = std::min(w.year.day_of("cutdown") - 1, w.today + 7 + r.below(35));
@@ -446,7 +447,7 @@ void ai_resign(World& w)
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
                 continue;
             }
-            if (negotiate_extension(w, t.id, p->id, {a.years, a.apy, {}}).accepted) committed += a.apy;
+            if (ai_extend(w, t.id, p->id, a.years, static_cast<Money>(limit))) committed += a.apy;
         }
     }
 }
@@ -475,7 +476,7 @@ void ai_core_extensions(World& w)
                 if (!r.chance(chance)) continue;
                 const Ask a = player_ask(w, id, t.id);
                 if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
-                if (negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted)
+                if (ai_extend(w, t.id, id, a.years, a.apy))
                     w.log_tx(t.id, "core_extension", id, "extended early (season " + std::to_string(s - w.contracts.at(id).signedSeason + 1) + " of his rookie deal)");
             }
         }
@@ -507,7 +508,7 @@ void ai_core_extensions(World& w)
             if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
             const Money nextNow = cap_hit(w, c, s + 1);
             if (committed - nextNow + a.apy > nextCap * 95 / 100) continue;
-            if (negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted) committed += a.apy - nextNow;
+            if (ai_extend(w, t.id, id, a.years, a.apy)) committed += a.apy - nextNow;
         }
     }
 }
@@ -551,7 +552,7 @@ int ai_room_extensions(World& w)
             if (!a.willing || static_cast<double>(a.apy) > E.value("priceLimit", 1.15) * static_cast<double>(market_apy(w, *p, s + 1))) continue;
             const Money nextNow = cap_hit(w, w.contracts.at(id), s + 1);
             if (static_cast<double>(committed - nextNow + a.apy) > E.value("nextCapShare", 0.95) * static_cast<double>(nextCap)) continue;
-            if (!negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted) continue;
+            if (!ai_extend(w, t.id, id, a.years, a.apy)) continue;
             budget -= front_load_contract(w, id, budget);
             committed += cap_hit(w, w.contracts.at(id), s + 1) - nextNow;
             ++n;
@@ -560,6 +561,222 @@ int ai_room_extensions(World& w)
         }
     }
     return done;
+}
+
+
+// ------------------------------------------------------------------ AV5 talks (#9 section 8)
+namespace {
+
+const Json& TK(const World& w) { return w.negotiationData.at("talks"); }
+
+int gm_rating(const World& w, const std::string& team, const char* key)
+{
+    for (const auto& st : w.st.staff)
+        if (st.teamId == team && st.role == "General manager") return st.ratings[static_cast<std::size_t>(w.sd.rating(key))];
+    return 10;
+}
+
+double unit_hash(const std::string& k) { return static_cast<double>(Rng::hash(k) % 100000) / 100000.0; }
+
+double player_flex(const World& w, const Player& p)
+{
+    const Json& fx = neg(w).at("flexibility");
+    return std::max(0.0, fx.at("base").get<double>() + fx.at("perLoyalty").get<double>() * trait(w, p, "loyalty") + fx.at("perAmbition").get<double>() * trait(w, p, "financial_ambition"));
+}
+
+int cooling_days(const World& w)
+{
+    const Json& C = TK(w).at("coolingDays");
+    if (w.today < w.year.start && w.today >= w.year.start - 2) return std::max(1, w.year.start - w.today); // the negotiating window: the rest of it
+    const int faDay = w.today - w.year.start;
+    if (faDay == 0) return C.value("openingDay", 1);
+    if (faDay > 0 && faDay <= w.faData.value("activeDays", 40)) return C.value("freeAgency", 2);
+    const int season_end = w.year.day_of("season_end");
+    return std::max(1, std::min(C.value("extension", 28), w.today < season_end ? season_end - w.today : C.value("extension", 28)));
+}
+
+} // namespace
+
+std::string agent_of(const World& w, const std::string& playerId)
+{
+    return "agent" + std::to_string(Rng::hash("agent/" + playerId) % static_cast<std::uint64_t>(std::max(1, TK(w).value("agents", 40))));
+}
+
+std::string agent_style(const World& w, const std::string& playerId)
+{
+    const Json& sh = TK(w).at("styleShare");
+    const double u = unit_hash("style/" + agent_of(w, playerId));
+    const double q = sh.value("quick", 0.25), f = sh.value("fair", 0.5);
+    return u < q ? "quick" : u < q + f ? "fair" : "tough";
+}
+
+int agent_relationship(const World& w, const std::string& playerId, const std::string& team)
+{
+    auto it = w.agentRelation.find(agent_of(w, playerId) + "|" + team);
+    return it == w.agentRelation.end() ? 0 : it->second;
+}
+
+Money opening_ask(const World& w, const std::string& team, const std::string& id)
+{
+    const Ask real = player_ask(w, id, team);
+    const Player* p = w.player(id);
+    if (!p || real.apy <= 0) return real.apy;
+    const Json& I = TK(w).at("inflation").at(agent_style(w, id));
+    const double u = unit_hash("open/" + id + "/" + team + "/" + std::to_string(w.year.season));
+    double up = I[0].get<double>() + u * (I[1].get<double>() - I[0].get<double>());
+    // leverage: a contract year, a star, a hot market
+    const Json& L = TK(w).at("leverage");
+    if (auto c = w.contracts.find(id); c != w.contracts.end() && c->second.last_real_season() == cap_season(w)) up += L.value("contractYear", 0.03);
+    if (p->overall >= L.value("starFrom", 85)) up += L.value("star", 0.03);
+    if (p->status == Status::FreeAgent) up += std::max(0.0, fa_market_factor(w, *p) - 1.0);
+    return static_cast<Money>(std::llround(static_cast<double>(real.apy) * (1.0 + up) / 10000.0)) * 10000;
+}
+
+ValuationBand our_valuation(const World& w, const std::string& team, const Player& p)
+{
+    // #9 section 8: your staff's read of his price, as wide as your scouting
+    const Belief b = believed(w, team, p);
+    ValuationBand v;
+    Player x = p;
+    const int s = cap_season(w) + (w.today >= w.year.day_of("season_end") ? 1 : 0);
+    const double sd = std::max(0.5, b.overallSd);
+    x.overall = static_cast<int>(std::lround(b.overall - 0.674 * sd));
+    v.lo = market_apy(w, x, s);
+    x.overall = static_cast<int>(std::lround(b.overall));
+    v.mid = market_apy(w, x, s);
+    x.overall = static_cast<int>(std::lround(b.overall + 0.674 * sd));
+    v.hi = market_apy(w, x, s);
+    return v;
+}
+
+TalkState& talk_state(World& w, const std::string& team, const std::string& id)
+{
+    TalkState& st = w.talks[team + "|" + id];
+    if (st.season != w.year.season) {
+        st = TalkState{};
+        st.season = w.year.season;
+        const Json& R = TK(w).at("rounds");
+        const int rel = agent_relationship(w, id, team);
+        st.base = R.value(agent_style(w, id), 3) + (rel >= 1 ? 1 : rel <= -1 ? -1 : 0) + (gm_rating(w, team, "negotiation") >= TK(w).value("extraRoundFrom", 16) ? 1 : 0);
+        st.base = std::max(1, st.base);
+        st.opening = opening_ask(w, team, id);
+        st.askNow = st.opening;
+    }
+    return st;
+}
+
+TalkResult submit_offer(World& w, const std::string& team, const std::string& id, const Offer& o)
+{
+    TalkResult r;
+    const Player* p = w.player(id);
+    if (!p) { r.kind = "none"; r.message = "unknown player"; return r; }
+    TalkState& st = talk_state(w, team, id);
+    if (w.today < st.coolUntil) {
+        r.kind = "cooling";
+        r.coolUntil = st.coolUntil;
+        r.message = "He won't take your call until " + date_label(st.coolUntil);
+        return r;
+    }
+    if (st.walked) { // back after a cooling-off: base - 1 rounds, your best earlier offer as the floor
+        st.walked = false;
+        st.roundsUsed = 0;
+        st.base = std::max(1, st.base - 1);
+        ++st.returns;
+    }
+    const Ask real = player_ask(w, id, team, o.promises);
+    if (!real.willing) { r.kind = "unwilling"; r.message = real.why; return r; }
+    if (st.askNow < real.apy) st.askNow = real.apy; // a rival offer or a priority shift moved him up
+    const Json& G = TK(w).at("gaps");
+    const bool lengthOk = std::abs(o.years - real.years) <= 1;
+    const double floor = static_cast<double>(real.apy) * (1.0 - player_flex(w, *p));
+    // meeting his current terms signs; so does anything at or above his hidden floor
+    if (lengthOk && (o.apy >= st.askNow || static_cast<double>(o.apy) >= floor)) {
+        r.accepted = true;
+        r.kind = "accept";
+        r.askNow = st.askNow;
+        r.roundsLeft = st.base - st.roundsUsed;
+        st.best = std::max(st.best, o.apy);
+        return r;
+    }
+    const double gap = 1.0 - static_cast<double>(o.apy) / static_cast<double>(std::max<Money>(1, st.askNow));
+    const bool repeat = std::find(st.sent.begin(), st.sent.end(), o.apy) != st.sent.end();
+    const bool below = st.best > 0 && o.apy < st.best;
+    std::string kind;
+    int used = 0;
+    if (!lengthOk && gap <= G.value("close", 0.05)) { kind = "counter"; used = 1; }
+    else if (repeat || below) { kind = "lowball"; used = 2; }
+    else if (gap <= G.value("close", 0.05)) { kind = "close"; used = st.closeUsed ? 1 : 0; st.closeUsed = true; }
+    else if (gap <= G.value("counter", 0.20)) { kind = "counter"; used = 1; }
+    else if (gap <= G.value("lowball", 0.35)) { kind = "lowball"; used = 2; }
+    else kind = "insult";
+    const Json& E = TK(w).at("effects");
+    if (kind == "lowball") {
+        st.askNow = static_cast<Money>(static_cast<double>(st.askNow) * (1.0 + E.value("lowballAsk", 0.02)));
+        ++st.lowballs;
+        w.agentRelation[agent_of(w, id) + "|" + team] = std::max(-2, agent_relationship(w, id, team) - 1);
+        rep_event(w, team, "hard_ball");
+    } else if (kind == "insult") {
+        st.askNow = static_cast<Money>(static_cast<double>(st.askNow) * (1.0 + E.value("insultAsk", 0.04)));
+        st.roundsUsed = std::max(st.roundsUsed + 1, st.base - 1); // leaves one round (a second insult uses it)
+        ++st.lowballs;
+        w.agentRelation[agent_of(w, id) + "|" + team] = std::max(-2, agent_relationship(w, id, team) - 2);
+        rep_event(w, team, "hard_ball");
+    } else {
+        // he comes down toward his real price, faster for a quick closer and against a good negotiator
+        const double concede = TK(w).at("concede").value(agent_style(w, id), 0.35) + TK(w).value("concedePerRating", 0.01) * (gm_rating(w, team, "negotiation") - 10);
+        st.askNow = std::max(real.apy, static_cast<Money>(static_cast<double>(st.askNow) - std::clamp(concede, 0.05, 0.9) * static_cast<double>(st.askNow - real.apy)));
+    }
+    st.roundsUsed += used;
+    st.sent.push_back(o.apy);
+    st.best = std::max(st.best, o.apy);
+    r.kind = kind;
+    r.askNow = st.askNow;
+    r.roundsLeft = std::max(0, st.base - st.roundsUsed);
+    r.message = kind == "close" ? "Close" : kind == "counter" ? (lengthOk ? "He counters" : "He wants about " + std::to_string(real.years) + " years") : kind == "lowball" ? "That's a lowball" : "That's not a serious offer";
+    if (st.roundsUsed >= st.base) { // out of rounds: he walks for now
+        st.walked = true;
+        st.coolUntil = w.today + cooling_days(w);
+        r.kind = "walk";
+        r.coolUntil = st.coolUntil;
+        r.message = "He walks away for now: talks again from " + date_label(st.coolUntil);
+        w.log_tx(team, "talks_walked", id, std::to_string(st.lowballs) + " lowballs");
+    }
+    return r;
+}
+
+void withdraw_offer(World& w, const std::string& team, const std::string& id)
+{
+    TalkState& st = talk_state(w, team, id);
+    ++st.roundsUsed; // a withdrawn offer is a used round, and his interest drops a step
+    ++st.interestDrop;
+    if (st.roundsUsed >= st.base) { st.walked = true; st.coolUntil = w.today + cooling_days(w); }
+}
+
+bool ai_extend(World& w, const std::string& team, const std::string& id, int years, Money limit)
+{
+    // AI GMs and your delegated GM negotiate by the same rules (#9 section 8): open near his ask as the GM reads it
+    // (a better negotiator reads it closer and opens a little lower), meet his current terms when they are inside the
+    // limit; never more than maxUnder under the believed ask.
+    const Player* p = w.player(id);
+    if (!p) return false;
+    const Ask real = player_ask(w, id, team);
+    if (!real.willing) return false;
+    const Json& A = TK(w).at("ai");
+    const int rating = gm_rating(w, team, "negotiation");
+    const double noise = (unit_hash("read/" + team + "/" + id + "/" + std::to_string(w.year.season)) * 2.0 - 1.0) * A.value("readNoise", 0.08) * (20 - rating) / 19.0;
+    const double believedAsk = static_cast<double>(real.apy) * (1.0 + noise);
+    const double cut = A.value("openCut", 0.03) + A.value("openCutPerRating", 0.002) * (rating - 10);
+    Money offer = static_cast<Money>(std::max(believedAsk * (1.0 - std::max(0.0, cut)), believedAsk * (1.0 - A.value("maxUnder", 0.2))));
+    offer = std::min(offer, limit);
+    for (int round = 0; round < A.value("maxRounds", 6); ++round) {
+        const TalkResult r = submit_offer(w, team, id, {years, offer, {}});
+        if (r.accepted) return negotiate_extension(w, team, id, {years, offer, {}}).accepted;
+        if (r.kind == "walk" || r.kind == "cooling" || r.kind == "unwilling" || r.kind == "none") return false;
+        const Money next = r.askNow <= limit ? r.askNow : limit;
+        if (next <= offer) return false; // nothing more to give
+        offer = next;
+    }
+    return false;
 }
 
 } // namespace fmgmt
