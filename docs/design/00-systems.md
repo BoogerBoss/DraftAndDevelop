@@ -974,6 +974,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 65. **Agency business** (Rob 2026-11-21, from #42): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
+66. **Roster control: head coach vs GM** (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
+    it to the head coach), how disagreements play out, what a power coach demands when hired, and how it sits with
+    your own role and delegation.
+67. **Front-office trees** (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
+    trees: who came from whose front office, philosophy passed down, hiring from a tree.
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.
