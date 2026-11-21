@@ -737,7 +737,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 40. **Trades, contracts, free agency and AI GMs: full review** (Rob 2026-11-20): the trade screen and trade finder,
     extensions, holdouts, tags, rookie deals, the free-agency days, how AI GMs behave and are labelled (the
     "Cutthroat" GM label clashes with the team identity: rename, #24 Q7). #9 (AI valuation) and #10 (league moves)
-    are the AI rules inside it.
+    are the AI rules inside it. **Players' side of trades** (Rob 2026-11-20): no-trade clauses (a #45 contract
+    lever), trade requests, and how a traded player, his old locker room and his new one react (#5, #6 hooks).
 41. **Approval groups review** (Rob 2026-11-20): the five groups (owner, staff, players, fans, media; 05 S7, 00 §12):
     what moves each, how each shows, what each does to you (owner patience, free agents' interest, staff mood, the
     locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
@@ -791,6 +792,20 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     facilities), diminishing returns, how revenue and the owner's minimum and maximum per area shape it, how AI teams
     split theirs by owner and GM type, and balance: no area a must-max or a dead spend, rich and poor markets both
     viable. Soak: spend by area and its effect across teams and seasons.
+50. **Player signing and cap planning engine** (Rob 2026-11-20): the backend behind every way a player joins or
+    stays, for AI teams and your delegated GM, in one model with #9's valuation: **multi-year cap planning**
+    (when to extend, restructure, cut or accept dead money, June-1 timing, front-loading, using rollover; the GM's
+    cap-management rating), **free agency** (market pre-pass, budgets, bidding, verbal agreements, quiet weeks),
+    **re-signing and extensions** (core extensions early, the 5th-year option), **tags and RFA tenders** (offer
+    sheets and matching), **waivers and practice-squad poaching**, **UDFA signing day**, **compensatory picks** from
+    free-agent losses, holdouts as a signing outcome, and the **league's minimum spend** (the 90 % cash floor in
+    force, shortfall paid to players). Starting evidence: management's 20-season soak drifts to 78 % cap use as
+    cheap-roster teams pile up rollover (fog-scouting-review.md). Conditional picks stay in #9 §6. Screens are #40's.
+51. **Difficulty, full review** (Rob 2026-11-20): every setting difficulty touches, as presets plus custom sliders:
+    AI GM and AI scout skill distributions (never the truth, #9), on-field opponent AI (never your controls or
+    ratings, 07 V4), owner patience and goals, fog width and scouting speed, injury and development rates if any,
+    trade and negotiation leniency (or none: one AI, 03 #38), the money and cap, what changes mid-save, and what the
+    league records and achievements note about the setting. Soak each preset.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
