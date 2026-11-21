@@ -521,10 +521,25 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   own anytime; a legal pitch window before free agency.
 - **Free agency (03 R5):** runs in days; players review offers daily against their preferences; verbal agreements can
   fall through; fogged "teams he's considering".
+- **AI valuation (#9, approved 2026-11-20; proposals/09-ai-valuation.md):** every AI (and your delegated GM and trade
+  finder) values players from **its own scouted view**, never the truth: contribution over a 4-season horizon weighted
+  by the GM's win-now lean (± 2 owner), with **this season worth** games left × (0.3 + 0.7 × its playoff odds), read at
+  a **risk quantile** by aggressive ↔ cautious (the only uncertainty discount), as value over replacement. Trades use
+  the **roster after the trade** (no buying a star with quantity; star floor: the two best assets ≥ 50 %); only piles
+  of extra Day 3 picks are discounted; picks priced from the original team's strength after the trade; conditional
+  picks at the AI's own chance (shown as likelihood words). Losing a starter is priced, not forbidden (in-season loss
+  × season worth; young stars keep their price); only a body-count rule counting who it can get now. FA: market
+  pre-pass, a **visible ask** that falls each day it isn't met (2 % / 1 % with bids below it) and rises with rival
+  bidders, a yearly FA budget by spends ↔ thrifty (~20 / 50 / 85 % of cap room). Talks: the agent opens with inflated
+  terms pre-filled in the offer; rounds by agent style and gap; resends count as lowballs; cooling-off; state lasts
+  the league year. GM negotiation rating: fewer wasted rounds and ~3–5 % better prices. Philosophy belongs to the GM
+  person; difficulty changes AI GM and scout ratings only.
 - **Trades (03 #35–38):** players and picks (3 drafts out); AI value = talent × need × fit × age / contract × plan, plus
   tags; AI makes offers; "What would make this work?"; live deadline day.
-- **AI GMs (03 #39, B9):** same rules and tools; people with personality on 7 scales (win now ↔ rebuild, analytics ↔ old
-  school, loyal ↔ ruthless, aggressive ↔ cautious, draft ↔ trades picks, spends ↔ thrifty, positional values).
+- **AI GMs (03 #39, B9):** same rules and tools; people with personality on **eight dimensions** (#9, Rob 2026-11-20):
+  seven 1–20 scales (win now ↔ rebuild, analytics ↔ old school, loyal ↔ ruthless, aggressive ↔ cautious, draft ↔
+  trades picks, spends ↔ thrifty, trades down ↔ up on draft weekend) plus positional values (a small per-position
+  shift). Shown as two-ended words plus a label (#24); the philosophy moves with the GM. Fuller design: #44, #52.
 - **Behavioural reputation (03 R4):** tracked patterns (letting stars walk, cutting injured players, honouring
   promises, tampering…) → agents' demands, free-agent interest, AI caution, media; shown as front-office tags.
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
@@ -636,7 +651,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
 
 **Roster and market** (design 9 and 10 together)
-9. **AI valuation rules:** value from the AI's own scouted view, never the displayed overall; no buying a star with
+9. ~~**AI valuation rules:**~~ **Done (approved 2026-11-20; proposals/09-ai-valuation.md).** Value from the AI's own scouted view, never the displayed overall; no buying a star with
    quantity; pick value from the team's strength after the trade; conditional picks priced at their real chance;
    market-clearing free-agent asks; negotiation patience and walk-away.
 10. **League moves and news:** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the

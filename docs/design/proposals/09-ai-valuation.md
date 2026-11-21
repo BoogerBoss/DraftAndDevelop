@@ -1,8 +1,9 @@
 # #9 AI valuation rules — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation order. Not current until approved.
-Revised 2026-11-20 with Rob's answers (season worth, extra picks, star floor, opening asks, resends, the starting-spot
-guard, the FA budget, the uncertainty quantile); the questions still open are marked at the end._
+_Status: **approved by Rob 2026-11-20** with every answer under Questions (season worth; Day 3 pick piles only;
+star floor 50 % for the two best assets; the inflated opening ask; resends; losing a starter priced inside season
+worth, young stars kept; the FA budget; the uncertainty quantile; the moving ask). Group 6 of the implementation
+order. Folded into 00 §13. Every number is a placeholder to tune with the soak._
 
 ## What exists today
 
@@ -260,8 +261,12 @@ and demand, and make the ask itself move so what you see is what decides.
    and who can afford the tier, weighted by fa_spender; **supply** = the free agents in that tier. Market factor **M =
    clamp((demand ÷ supply)^0.25, 0.80, 1.20)**. A deep class in a cap-tight year opens lower; a thin one higher.
 2. **Opening ask** = cap-share market value × M × his preferences, reputation and GM effects (existing `player_ask`).
-3. **Falling ask:** each daily round with **no serious offer** (≥ 90 % of his ask), the ask falls 2 % (placeholder), down to
-   the minimum salary. This replaces today's hidden daily **bar**: one mechanism, and the asking range on the market table
+3. **Falling ask:** each daily round his ask **isn't met** (no offer within his flexibility, about 3 %), it falls:
+   **2 %** with no serious offer (≥ 90 % of his ask), **1 %** with serious offers still below it (placeholders), down
+   to the minimum salary. Your own serious bid slows the fall but never freezes it (Rob 2026-11-20). At the end of
+   each day he signs the best offer within his flexibility (value to him plus preferences decide between several).
+   Example, $10M ask, your $9M the only bid: counters day 1 ($10.0M), "Close" day 6 ($9.5M), signs about day 8
+   ($9.3M); with no bid at all the ask is about $9.2M by day 5. This replaces today's hidden daily **bar**: one mechanism, and the asking range on the market table
    (09 5f) moves with it.
 4. **Rising ask:** each extra serious bidder raises it 3 % a round, up to 1.25 × the opening ask (placeholders). With
    several bidders the agent may also reveal a rival figure (existing "Close to deciding", 09 5f).
@@ -456,7 +461,7 @@ scouts. AI–AI trades come from the decision loop in #10.
 4. **Settled 2026-11-20: yes** (four seasons, the table; tune with the soak).
 5. ~~**Risk by quantile**~~ **Settled 2026-11-20:** yes, and it is the AI's only uncertainty discount (§3), soak-tested.
 6. ~~**Star floor at 35 %**~~ **Settled 2026-11-20:** the two best assets ≥ 50 % (§4), with the haul soak check.
-7. **Replace the hidden FA bar with a visible falling / rising ask.** _Recommend yes: what you see is what decides._
+7. **Settled 2026-11-20: yes**, with the ask falling 1 % a day while serious bids sit below it (§7). ~~Replace the hidden FA bar with a visible falling / rising ask.~~ _Recommend yes: what you see is what decides._
 8. ~~**Negotiation state lasts the league year**~~ **Settled 2026-11-20:** yes.
 9. **Settled 2026-11-20: yes.** ~~Show conditional-pick odds as words~~ (#24's likelihood words, Very unlikely → Very likely), not percentages. _Recommend yes, per 09 6g._
 10. **Settled 2026-11-20: yes**, with a full difficulty review as backlog #51. ~~Difficulty shifts AI GM and AI scout ratings only~~, never their access to the truth. _Recommend yes._
