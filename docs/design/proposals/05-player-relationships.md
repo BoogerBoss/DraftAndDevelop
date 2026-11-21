@@ -233,7 +233,7 @@ sections 1–5.
   the notable ties on your roster (likes and dislikes, by group), with filters "Grudges only" and "Starters only".
 - **Negotiation (09 5a) and free agency (5f):** "what matters to him" gains relationship and memory lines ("Won't
   sign while R. Okafor is here", "Wants to play with his college teammate"). The agent's lines can quote memories.
-- **Practice:** fights appear at the **Friday stop** practice report and as a rolled-up FYI ("2 scuffles at practice
+- **Practice:** fights appear at the **Saturday stop** practice report and as a rolled-up FYI ("2 scuffles at practice
   this week"); escalated ones as a Decision.
 - **News:** leaked fights, public criticism, "faces the team that cut him" lines.
 - **No new weekly clicks.** Nothing here adds a recurring meeting; decisions appear only when a fight escalates.

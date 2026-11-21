@@ -154,7 +154,7 @@ nothing). A terrible environment wastes a little of it (×0.8–1.0, from the pr
   weeks at consistency 20, −3 to −5 · 35 % at 1, −4 to −12), re-centred (≈ +1.1 on the baseline) so the league
   average stays 60. No noise on weekly growth or decline.
 
-Reported at the **Friday stop** (injury report and doctor's recommendations). Feeds practice growth, fog
+Reported at the **Saturday stop** (injury report and doctor's recommendations). Feeds practice growth, fog
 (coaches watching), depth-chart decisions and mood. _Snap share and individual training were in Rob's list
 too; they act as their own growth source (5c) and as a share of practice (5b) so they aren't counted twice._
 
@@ -225,7 +225,7 @@ falls with age only late. Neither is trained by practice type.
 ## 10. What you see
 - **Development label**, general and updated weekly: **Room to grow · Nearing his ceiling · In his prime ·
   Starting to decline · Declining · Recovering from injury** (replaces D1's trend words; settles C29).
-- **Weekly practice grade** at the Friday stop.
+- **Weekly practice grade** at the Saturday stop.
 - **Sources of growth and decline** on the player's **Development** and **Health** pages, not in the rating's
   Why?, shown **by sign only** (+ / ++ / − / −−: "OL coaching (14.1) +", "Snaps ++", "Wear −"; a source with no
   clear effect isn't listed), never as shares of the change (#30, Rob 2026-11-19).

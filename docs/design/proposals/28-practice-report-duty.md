@@ -56,10 +56,10 @@ and growth notes; character → personality, mood, loafing (05 L3).
 ## 3. The practice report (designed 2026-11-19)
 | Kind | When | Contents |
 |---|---|---|
-| **Weekly note** | Every Friday stop, each player who practised | Practice grade with meter · a one-line note in football terms ("sharp in pass protection, hands were loose") · participation (Full / Limited / DNP) · anything new: a rating the coach saw move (+ / −, "footwork looks quicker"), a development note ("close to a jump", "nearing his ceiling"), effort ("coasting this week"), readiness ("ready for more snaps") |
+| **Weekly note** | Every Saturday stop, each player who practised | Practice grade with meter · a one-line note in football terms ("sharp in pass protection, hands were loose") · participation (Full / Limited / DNP) · anything new: a rating the coach saw move (+ / −, "footwork looks quicker"), a development note ("close to a jump", "nearing his ceiling"), effort ("coasting this week"), readiness ("ready for more snaps") |
 | **Full evaluation** | End of camp, the bye week, season end; or on request (a small one-off load) | The Profile tab refreshed (09 6a): staff verdict, letter grades (athleticism, technique, mental, potential), 3 strengths and 3 weaknesses, role fit and best position, development outlook, comparison with his position-room rivals |
 
-- **The Friday stop** shows the weekly notes as a table; only players with something new are flagged ("4 notable
+- **The Saturday stop** shows the weekly notes as a table; only players with something new are flagged ("4 notable
   reports"), so you never read 53 notes a week.
 - **Every line** comes from the duty holder's Scouting ratings: a weak reader writes vaguer and sometimes wrong notes.
 - **Reports tab** (09 6a): the latest full evaluation on top, the weekly notes under it, so you see how the read
@@ -70,7 +70,7 @@ and growth notes; character → personality, mood, loafing (05 L3).
 ## What you see
 - **Staff chart** (09 6b): two duty rows, "Practice reports, offence / defence", effective rating; "covered by the
   practice coach at 75 %" when nobody holds it.
-- **Friday stop / Practice and training:** the practice-grades table (grade, meter, 4-week trend, the note), notable
+- **Saturday stop / Practice and training:** the practice-grades table (grade, meter, 4-week trend, the note), notable
   reports flagged.
 - **Player page → Reports:** full evaluation + weekly notes; the meter's Why? names the reader and his rating ("QC
   coach Reyes, Technique 13.4 (stretched)").

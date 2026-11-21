@@ -179,7 +179,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Practice:** each practice type has a training list; **full pads trains every rating** with extra for contact
   skills. Individual training moves a tunable share (~20 %) to chosen ratings. **Weekly practice grade** (0–100, =
   practice quality: personality, coaching, morale and mood, scheme understanding, fatigue / wear / injury) reported at
-  the Friday stop.
+  the Saturday day-before stop.
 - **Games:** snaps train the ratings his role uses; **grades scale growth, harsher on the bad side** (×1.3 at 85+ …
   ×0.25 at 30 or less).
 - **Cost:** room to the rating's potential and the rating's level (98 → 99 far harder than 50 → 51).
@@ -337,7 +337,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   The consensus is the **public media / league consensus**, shown beside your director's board (Rob 2026-11-18).
   **Practice reports (#28, approved 2026-11-19; proposals/28-practice-report-duty.md):** the **Practice reports,
   offence / defence** duty (load 2, shareable; default the coordinator; uncovered → the coach running that side's
-  practice at 75 %) writes every report on that side from his Scouting ratings. A **weekly note** at the Friday stop
+  practice at 75 %) writes every report on that side from his Scouting ratings. A **weekly note** at the Saturday stop
   (grade with meter, a football note, anything new; only notable ones flagged) and a **full evaluation** at the end of
   camp, the bye and season end. Accuracy sets how fast own-player bands narrow (one formula: 0.3 × (0.6 + 0.8 × A ÷ 20)
   × film × Evaluator × exposure), the shown value's error and the practice grade's error; decisions read the shown
@@ -366,7 +366,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   ranges; **potential loss never as a number, but the doctor's note is a real signal**. **Prospects** can arrive
   injured or with a history: no special penalty, just the lowest certainty (widest bands) and missed camp or rookie
   time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
-  aggravation 20 % / 35 %; **your call at the Friday stop** (Play · limited snaps · Sit); rushing a return raises
+  aggravation 20 % / 35 %; **your call at the Saturday day-before stop** (Play · limited snaps · Sit); rushing a return raises
   re-injury risk only. Soak: physical ratings must not drift down league-wide.
 - **Injury report (04 P3):** published league-wide; caught misleading costs relationships with other GMs and coaches (#10, #5); AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
@@ -510,7 +510,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   points; snap limit tags; "Head coach sets chart". **Practice-squad protections: the pro rule** (up to 4 at a time,
   weekly; each indefinite, for X weeks or this week only; asked with the Wednesday injury report, only when something
   needs deciding). Cut-down screen with position filters and counts against the
-  staff's minimums; call-ups decided at the Friday stop; IR with 8 return designations; waivers to the to-do only when scouts
+  staff's minimums; call-ups at the Saturday day-before stop; waivers daily, stopping when a scout flags a player (skip for X days, forever, or delegate); IR with 8 return designations; waivers to the to-do only when scouts
   flag someone; roster-limit strip; roster page tabs All, Active, Practice squad, Reserve, Waivers.
 - **Tags (03 R2):** one public list: Franchise player · Cornerstone · Day 1 starter · Future starter · Developing ·
   Bridge · Veteran leader · Not for sale · Listening · For sale. Each sets the player's expectations, guides staff use,
@@ -608,7 +608,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   open on click.**
 - **Sim controls (09 Seg 1):** Continue (stops on urgent decisions; setting), next-stop box, sim to a date or
   Fast-forward, Stop. **Hard stops** at the draft, FA opening, trade deadline day, UDFA scramble, cut-down, Black
-  Monday, playoffs. **Default week stops: Monday recap and game day.** These replace 01 B10 / 08 8.11's "sim to next
+  Monday, playoffs. **Default week stops: Monday recap and game day; Wednesday and the Saturday day-before stop (designations, doctor's recommendations, call-ups) only when something needs you; waivers daily, stopping when a scout flags a player (Rob 2026-11-21).** These replace 01 B10 / 08 8.11's "sim to next
   decision, week, phase".
 - **Live events (09 Layout):** Continue moves one step: half a day (FA window) · 1 hour (FA opening day, deadline day) ·
   1 day (daily rounds, carousel, combine) · 1 round (UDFA) · 1 pick (draft).

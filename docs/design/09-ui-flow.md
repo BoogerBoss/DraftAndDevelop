@@ -227,18 +227,29 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 ### The standard week (Sunday game)
 | Day | Slot 1 | Slot 2 | Slot 3 | What happens | Stop |
 |---|---|---|---|---|---|
-| Mon | S&C · weight room (fatigue scales its value) | Classroom · own film | Extra work | **Post-game recap; waiver-claim prompt** | ✅ |
-| Tue | **Day off** (locked) | | | Claims process; free agents / practice squad can be signed | — |
+| Mon | S&C · weight room (fatigue scales its value) | Classroom · own film | Extra work | **Post-game recap** | ✅ |
+| Tue | **Day off** (locked) | | | Free agents / practice squad can be signed | — |
 | Wed | Classroom · install | Full pads · Standard (the week's padded session) | Extra work | **Opponent scouting report, game plan goes in, injury report (set by the user)** | ✅ |
 | Thu | Classroom · opponent film | Shells · Red zone | Extra work | Injury report (delegated) | — |
-| Fri | Walkthrough · Situational | Helmets · Two-minute | Extra work | **Injury report (delegated) + doctor's recommendations + game designations** | ✅ |
-| Sat | **Walkthrough** (locked) | Classroom (home) / **Travel** (away, locked) | Extra work (home) / Travel (away) | Practice-squad call-ups executed (decided Friday) | — |
-| Sun | Walkthrough | **Game** | Post-game | **Game day** (Segment 3) | ✅ |
+| Fri | Walkthrough · Situational | Helmets · Two-minute | Extra work | Injury report (delegated) | — |
+| Sat | **Walkthrough** (locked) | Classroom (home) / **Travel** (away, locked) | Extra work (home) / Travel (away) | **The day-before stop:** doctor's recommendations, **game designations** (published league-wide today), **practice-squad call-ups** | ✅ |
+| Sun | Walkthrough | **Game** | Post-game | **Game day** (Segment 3): inactives, then the game | ✅ |
+| Any day | | | | **Waivers, daily** (below) | when a scout flags a player |
 
-- **Default stops: Monday (recap) and game day** (complaint review, Rob 2026-11-18; was Monday, Wednesday and
-  Friday). **Wednesday and Friday stop only when something needs you** (an injury call, a game-plan decision, a
+- **One day-before stop (Rob 2026-11-21):** everything before the game sits on **Saturday** (the doctor's
+  recommendations, game designations, call-ups), so there is one pre-game decision day and Friday's practice counts.
+  Every team's designations (and #10's bent injury reports) publish Saturday; the real league publishes Friday, a
+  deliberate change. Inactives stay on game day, the first thing before kickoff (Segment 3), delegable. Short weeks
+  move the day-before stop to the day before the game (Thursday game: Wednesday, with Tuesday taking Wednesday's
+  scouting report, game plan and injury report; Monday night: Sunday).
+- **Waivers are daily** (Rob 2026-11-21; the real league's 24-hour claim period, busiest Monday and Tuesday). The wire
+  runs every day. When a scout flags a player worth a claim, **the sim stops** with a to-do item listing the 1–3 players
+  and why. The item offers **Don't stop for waiver players for X days / forever** and **Delegate waiver claims** (staff
+  claim by your rules and the item reports what they did). Days with nothing flagged don't stop.
+- **Default stops: Monday (recap), Saturday when something needs you, and game day** (complaint review, Rob
+  2026-11-18; Saturday replaces Friday 2026-11-21). **Wednesday and Saturday stop only when something needs you** (an injury call, a game-plan decision, a
   designation the staff won't make alone); otherwise staff handle them and they show as summary lines. A setting
-  restores the Monday / Wednesday / Friday stops for hands-on players. Every stop can be delegated, down to game
+  restores the Monday / Wednesday / Saturday stops for hands-on players. Every stop can be delegated, down to game
   day only. The ✅ marks in the table above are the hands-on setting.
 - The game plan lives on the **Game plan screen** with the opponent matchup panel in its context column.
 - **The day before every game is locked** (Rob, 2026-11-17): **home games → walkthrough; away games in North America
@@ -248,7 +259,7 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
   let the user pick the flight day:** early in the week (less travel fatigue and jet lag, limited practice access
   at the away site) or late (most of the week's practice, more fatigue).
 - **Short weeks** get their own presets: Thursday game (Mon recovery / film; Tue scouting report, game plan, injury
-  report; Wed doctor's recommendations, designations, call-ups; Thu game), Monday night (everything one day later),
+  report; Wed the day-before stop: doctor's recommendations, designations, call-ups; Thu game), Monday night (everything one day later),
   late-season Saturdays, international trips, after the bye.
 - Non-practice events land on the calendar on their day: team meetings and player conversations, press
   conferences (big moments), owner check-ins, captain meetings. Weather prep (e.g. outdoor practice before a cold
@@ -275,7 +286,7 @@ game's calendar icon; on a bye week it opens on Scores; fully delegable (then ju
 ### Pre-game (Sunday's stop)
 - **Game** (pill view):
   - **Game-day roster:** from the 53 plus up to 2 practice-squad call-ups, declare the inactives so **48 are active
-    (47 unless 8 are offensive linemen)**, plus the emergency third QB (2026 rules). The doctor's Friday
+    (47 unless 8 are offensive linemen)**, plus the emergency third QB (2026 rules). The doctor's Saturday
     recommendations pre-mark who can't play; staff suggest the inactives; confirm or delegate.
   - Final injury statuses, weather and field.
   - **Game plan summary: minor tweaks only.** Large last-minute changes leave the team **less prepared** (an install

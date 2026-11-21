@@ -242,7 +242,7 @@ focus (strength, speed, technique, film, weight target, rehab) weights what he g
 - **Context column:** team fatigue, wear and rust as words with counts; suggestions ("rest Smith Wednesday", "5 padded
   sessions left for 10 weeks").
 - **Individual training tab:** each player's focus, his coach and the coach's load, "stays after X of Y days".
-- **Friday stop:** injury report with Wed–Fri participation and the weekly practice grades.
+- **Saturday stop:** injury report with Wed–Fri participation and the weekly practice grades.
 - **Handbook:** one card per level and per focus (what it trains, its cost, when allowed).
 
 ## AI teams

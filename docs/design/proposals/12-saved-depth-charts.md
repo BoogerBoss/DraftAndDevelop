@@ -34,14 +34,15 @@ is a placeholder to tune._
   and cap saving of a cut. **Filters by position** and a **table of player count by position against minimums** (the
   league has none on the 53 beyond game-day rules, so these are the staff's recommended counts, e.g. QB 2, OL 8, K 1,
   flagged when under).
-- **Game-day call-ups:** up to 2 practice-squad players a game, 3 a season each, decided at the Friday stop with the
-  game designations and carried out Saturday (09's week); staff
+- **Game-day call-ups:** up to 2 practice-squad players a game, 3 a season each, decided at the Saturday day-before stop with
+  the game designations (09's week); staff
   suggest them from injuries; the count shows on the player.
 - **IR and return designations:** IR for at least 4 games; 8 return designations a season; the camp lists (can't
   practise yet). The doctor suggests IR or keeping him active from his expected weeks out.
-- **Waivers:** claim order by the real rules; staff flag worthwhile claims with #9's values; you place claims and see
-  the result the next day. **To-do only on days the scouts flag someone** (1–3 players and why); otherwise the wire
-  lives on the Waivers tab.
+- **Waivers, daily** (Rob 2026-11-21): claim order by the real rules; the wire runs every day. When a scout flags a
+  player worth a claim, the sim **stops** with a to-do item (1–3 players and why), which offers **Don't stop for
+  waiver players for X days / forever** and **Delegate waiver claims** (staff claim by your rules and report). Unflagged
+  days don't stop; the wire lives on the Waivers tab.
 - **Roster-limit warnings:** a counter strip (Active 53/53 · Practice squad 15/16 · Return designations 5/8 · call-ups
   used); a move is blocked only when it is illegal, with ways to fix it.
 - **The roster page:** tabs **All**, Active, Practice squad, Reserve (IR, camp lists, suspended), Waivers.

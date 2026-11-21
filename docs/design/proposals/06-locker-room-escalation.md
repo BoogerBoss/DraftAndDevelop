@@ -62,7 +62,7 @@ cooldown, but a team gets **at most one every 2 weeks**. All numbers are placeho
 
 | Event | Who | Effect (through existing systems) |
 |---|---|---|
-| **Film-room breakthrough** | Age ≤ 26 | +10 on this week's **practice grade** (progression §5d), so more growth this week through the grade factor (§5f). Reported at the Friday stop |
+| **Film-room breakthrough** | Age ≤ 26 | +10 on this week's **practice grade** (progression §5d), so more growth this week through the grade factor (§5f). Reported at the Saturday stop |
 | **Leader moment** | Team leader or captain | Clears "room unrest" and "troublemaker" reasons in his group; buy-in +2 |
 | **Takes a kid under his wing** | Veteran (5+ years), a young player in his room | A **mentoring suggestion** (#08) for that pair, Accept in place (mentoring only runs when assigned) |
 | **Recruiter** | Has a named friend (#05) in free agency or on the trade block | That player's **interest in you** rises one word step (09 6g) — "X has been calling him" |
@@ -185,7 +185,7 @@ A real practice (fm26-systems-review ranked item 8): you let the player's agent 
 - **Decision cards** add **Promise** (opens #07's builder pre-filled) and, where it applies, **Permission to seek a
   trade**.
 - **News:** speaks out, criticism of a teammate, public statements, trade demands, community favourites.
-- **Friday stop:** film-room breakthroughs and practice sulks in the practice report.
+- **Saturday stop:** film-room breakthroughs and practice sulks in the practice report.
 
 ## AI teams
 - Same events, same tiers and venting, same causes, holdout ladder and permission route.

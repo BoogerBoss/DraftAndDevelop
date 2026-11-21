@@ -210,7 +210,7 @@ chance to add 1–3 games. He plays as if healthy. **Changes:**
   tier (§1), with that tier's losses and potential roll. Higher with heavy snaps and low energy (#32).
 - **Willingness** = toughness, resilience and competitiveness (1–20 traits and the toughness rating scaled), nudged
   by mood (a happy player is more willing, #6).
-- **The call is yours at the Friday stop:** the doctor's recommendation, the player's wish ("wants to play" / "would
+- **The call is yours at the Saturday stop:** the doctor's recommendation, the player's wish ("wants to play" / "would
   rather sit"), and three choices: **Play · Play, limited snaps** (#12's snap-limit tag) · **Sit**. Delegated, the head
   coach decides under your policy (e.g. "only play hurt in must-win games", "never with Moderate injuries"). Sitting a
   player who wants to play, or playing one who wanted to sit, is a mood reason by personality (05).
