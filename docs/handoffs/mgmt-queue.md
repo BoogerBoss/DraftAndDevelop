@@ -11,6 +11,7 @@ here is sent automatically. Each item gets its own brief when it is sent. Order 
 | 4 | **#11 projection engine + #10 decision loop** | The shared projection (per player, role and season, own view), the weekly roster audit and needs list, channels competing on value, the reason / decider / lean / line on every transaction, news judged on public letters, published injuries with bending, rumours from real activity, power rankings, and the #10 soak checks. | 3 (#11 approved 2026-11-21) | Large |
 | 5 | **Topics 7–8 (headless)** | The existing brief `topics-7-8-implementation.md` (to-do list, suggestions and delegation, Why? provenance, difficulty presets, setup), **refreshed** for everything approved since 2026-11-18 (#24 words, #25 / #36 fog, #9, #10). | Can run before or after 3–4; best after 4 so delegation uses the decision loop | Large |
 | 6 | **#34 position values** | Read `data/players/position-values.json` into #9's `pos` and the market weights. | The sim's second #34 round marking the file ready, and Rob's review | Small |
+| 7 | **Practice-squad protections to the pro rule** (#12, Rob 2026-11-21) | `classic-pro.json` `practiceSquadProtectionScope` "season" → "week" (up to 4 at a time, any weeks); each protection gets a length (indefinitely, X weeks, this week only); the user's choice comes with the Wednesday injury report; AI teams re-protect weekly by #9 value and poaching risk. | Merge | Small |
 
 **Not queued (still in design):** #12 roster management (next in Roster and market), groups 6b–11 and the rest of
 the backlog.
