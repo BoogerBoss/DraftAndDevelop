@@ -23,7 +23,7 @@ bool is_starter(int p)
 TEST_CASE("the default special-teams depth chart: ten different men a unit, starters capped, the fastest as gunners")
 {
     Team t;
-    t.st_core[5].speed = 97; // a burner on the core
+    t.st_core[1].speed = 97; // a burner among the aces (the first 5 of the core)
     const SpecialTeamsDepth d = default_st_depth(t, 2);
     CHECK(d.set);
     CHECK(d.kick_returner == kPersonRET);
@@ -39,7 +39,10 @@ TEST_CASE("the default special-teams depth chart: ten different men a unit, star
         }
         CHECK(starters <= 2);
     }
-    CHECK((d.punt[0] == kPersonST0 + 5 || d.punt[1] == kPersonST0 + 5)); // the burner is a gunner
+    CHECK((d.punt[0] == kPersonST0 + 1 || d.punt[1] == kPersonST0 + 1)); // the burner is a gunner
+    // The aces are on every unit.
+    for (const auto* unit : {&d.kickoff, &d.kick_return, &d.punt, &d.punt_return})
+        for (int a = 0; a < t.st_aces; ++a) CHECK(std::find(unit->begin(), unit->end(), kPersonST0 + a) != unit->end());
 }
 
 TEST_CASE("each man on a unit plays with his own ratings: a poor core makes worse coverage")
@@ -58,7 +61,9 @@ TEST_CASE("each man on a unit plays with his own ratings: a poor core makes wors
             Game game(gs);
             game.play_all();
             for (const KickRecord& k : game.kicks()) {
-                if (k.field_goal || k.kicking != 0) continue;
+                // Kickoffs only: a punt's fair catch picks which ones are returned (a strong coverage gets more fair
+                // catches and the returns left are the roomy ones).
+                if (k.field_goal || k.kicking != 0 || k.setup.type != KickType::Kickoff) continue;
                 const KickReport r = KickPlay(k.setup).run();
                 if (r.result == KickResult::Returned || r.result == KickResult::ReturnTD) {
                     yards += r.return_yards;

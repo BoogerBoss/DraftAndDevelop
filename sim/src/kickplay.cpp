@@ -43,11 +43,15 @@ Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit(
 TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle}; }
 
 // Special teams (backlog #48).
-constexpr Scalar kStCoachEdge = Scalar(0.8); // the coordinators' share of a block's edge (T: 0.3 moved kick returns 0.4 yd from a 0 to a 100)
+constexpr Scalar kStCoachEdge = Scalar(0.45); // the coordinators' share of a block's edge (overnight queue Q3: 0.8 made a 98 coordinator +1.6 a game, 0.35 +0.44; T)
 constexpr int kKickoffHold = 70;             // a kickoff return's block holds this many ticks longer (T: returns of 20.6 yd, NFL 25.9)
-constexpr Scalar kSecondLevel = Scalar(12);  // the safeties trail the wave by this many yards
+constexpr Scalar kSecondLevel = Scalar(12);
+constexpr Scalar kCoffinShare = Scalar(0.35);  // pinned punts aimed for the coffin corner (overnight queue Q2; T)
+constexpr Scalar kLetGoInside = Scalar(7);    // the returner lets a punt landing inside his 7 go (backlog #48, T: inside the 10 - 19% of punts were downed, NFL 11.5%)
+constexpr Scalar kFairCatchWithin = Scalar(0.55); // he calls a fair catch with a coverer this close in time (s; backlog #48, T: 0.7 gave 38% fair catches with the placement, NFL 27%)
+constexpr Scalar kSidelineYd = Scalar(26.67); // the sideline from the middle, yards  // the safeties trail the wave by this many yards
 constexpr int kViseBase = 12, kViseRange = 30; // a vise's jam on a gunner: 0.2-0.7 s (#48 tried 0.4-1.0 s: fair catches fell to 19%, NFL 27%)
-constexpr int kPuntBlockBase = 22, kPuntBlockRange = 50; // a punt return's block at the return: 0.37-1.2 s (T: 0.5-1.5 s left 10-19 yd returns at 6%)
+constexpr int kPuntBlockBase = 30, kPuntBlockRange = 60; // a punt return's block at the return: 0.37-1.2 s (T: 0.5-1.5 s left 10-19 yd returns at 6%)
 
 } // namespace
 
@@ -167,6 +171,19 @@ void KickPlay::kick()
         }
         x = los - gross;
         y = (r.next_unit() < Scalar(0.5) ? 1 : -1) * Scalar(8) + gaussian(r) * (4 + 6 * (1 - acc)); // directional
+        // Placement (backlog #48; overnight queue Q2): pinned, he aims for the coffin corner on
+        // kCoffinShare of them - a sideline, 1 yd in (sd 1.5 + 3 x (1 - accuracy)); for distance, away
+        // from a dangerous returner - the sideline 3 yd in (sd 3 + 5 x (1 - accuracy)) with chance
+        // 0.05 + 0.4 x min(1, 4 x (his danger - 0.75)), danger = (speed + elusiveness + vision) / 300.
+        const Scalar side = r.next_unit() < Scalar(0.5) ? Scalar(1) : Scalar(-1);
+        const SkillRatings& rt = setup_.returner;
+        const Scalar danger = Scalar(rt.speed + rt.elusiveness + rt.vision) / 300;
+        if (setup_.pin && r.next_unit() < kCoffinShare) {
+            y = side * (Scalar(kSidelineYd) - 1) + gaussian(r) * (Scalar(1.5) + 3 * (1 - acc));
+        } else if (!setup_.pin && r.next_unit() < Scalar(0.05) + Scalar(0.4) * clamp(4 * (danger - Scalar(0.75)), Scalar(0), Scalar(1))) {
+            y = side * (Scalar(kSidelineYd) - 3) + gaussian(r) * (3 + 5 * (1 - acc));
+            aimed_away_ = true;
+        }
         report_.gross = gross;
     }
     hang = clamp(hang, Scalar(2.8), Scalar(5.2));
@@ -283,10 +300,10 @@ void KickPlay::coverage_ai(std::vector<BodyInput>& frame)
             const Scalar squeeze = !ko && i < 2 ? Scalar(0) : clamp(dist / yards(25), Scalar(0), Scalar(1));
             Vec2 to{aim.x + (fair_catch_ ? yards(4) : 0), aim.y + (lane_[std::size_t(i)] - aim.y) * Scalar(0.5) * squeeze};
             // The second level (backlog #48; research 07 2.2): a punt's personal protector and one wing,
-            // and a kickoff's two widest-inside coverers ([4], [5]) as its safeties, trail the wave by
+            // and a kickoff's coverer [4] as its safety, trail the wave by
             // kSecondLevel yards until the ball's caught. (T: one wave and the kicker - a returner who
             // beat it went the distance: 3.2% of punt returns were touchdowns, 6% went 10-19 yards.)
-            if ((!ko && i >= 8) || (ko && (i == 4 || i == 5))) {
+            if (!ko && i >= 8) {
                 if (ball_.state == BallState::InFlight || !fielded_) to.x = aim.x + yards(kSecondLevel);
             }
             in = Input::from_stick(steer_to(b.pos, to, Scalar(0.5)), kButtonSprint);
@@ -368,7 +385,7 @@ void KickPlay::walls()
         // him again as he closes on the returner (within 12 yd of him, 0.5 s after the jam came off).
         // (T: one block a coverer, the jam used it up - the blockers ran beside the coverage to the
         // catch and never touched it again: 2.6 yd a return.)
-        const bool reblock = setup_.type == KickType::Punt && kicked_ && engaged_[std::size_t(m)] == 1 && hands_[std::size_t(m)] == kNoLink &&
+        const bool reblock = setup_.type == KickType::Punt && m < 8 && kicked_ && engaged_[std::size_t(m)] == 1 && hands_[std::size_t(m)] == kNoLink &&
                              tick > freed_at_[std::size_t(m)] + 30 && length(c.pos - ret) < yards(12);
         if (on && (!rolled_[std::size_t(m)] || reblock)) {
             rolled_[std::size_t(m)] = true;
@@ -475,7 +492,14 @@ void KickPlay::catch_or_land()
             } else {
                 if (x < 0) finish(KickResult::Touchback, setup_.punt_touchback);
                 else if (out) finish(KickResult::OutOfBounds, x);
-                else ball_.vel = {-(setup_.pin ? Scalar(1.5) : Scalar(4.5)), 0, 0}; // it rolls on (a pooch dies quicker)
+                else {
+                    // It bounces on (backlog #48): a distance punt U(2, 10) m/s on, a pinned one U(0.5, 6)
+                    // (backspin), with a bounce to one side up to 30% of it. (It was 4.5 / 1.5 m/s straight:
+                    // 1% touchbacks, no punt ever rolled out of bounds; NFL 7.7% / 10.7%.)
+                    Pcg32& rr = w_.rng();
+                    const Scalar on = setup_.pin ? Scalar(0.5) + Scalar(5.5) * rr.next_unit() : Scalar(2) + Scalar(8) * rr.next_unit();
+                    ball_.vel = {-on, on * Scalar(0.3) * (2 * rr.next_unit() - 1), 0};
+                }
             }
         }
         return;
@@ -502,6 +526,10 @@ void KickPlay::catch_or_land()
         finish(KickResult::Touchback, setup_.punt_touchback);
         return;
     }
+    if (std::abs(ball_.pos.y) > kSideline) { // it rolled out of bounds (backlog #48)
+        finish(KickResult::OutOfBounds, x);
+        return;
+    }
     // A punt left alone: downed where it stops, or where a coverer gets to it.
     Scalar near = 1e9;
     for (BodyId c : cover_) near = min(near, length(w_.body(c).pos - Vec2{ball_.pos.x, ball_.pos.y}));
@@ -516,7 +544,7 @@ void KickPlay::step()
         kick();
         // The returner's decisions as the ball goes up.
         if (setup_.type == KickType::Kickoff) let_go_ = land_.x < 0;
-        else let_go_ = land_.x < yards(10) || std::abs(land_.y) > kSideline;
+        else let_go_ = land_.x < yards(kLetGoInside) || std::abs(land_.y) > kSideline;
     }
     // A punt's fair catch, decided as it comes down (inside a second): the nearest coverer would be
     // on him within 0.7 s of the catch (at 8.5 m/s) - research 07 3.2's "within 5 yards when you look".
@@ -527,7 +555,7 @@ void KickPlay::step()
         if (ball_arrival(ball_, kCatchHeight, at, left) && left < Scalar(1)) {
             Scalar soonest = 1e9;
             for (BodyId c : cover_) soonest = min(soonest, length(w_.body(c).pos - Vec2{at.x, at.y}) / Scalar(8.5));
-            if (soonest - left < Scalar(0.7)) fair_catch_ = true;
+            if (soonest - left < kFairCatchWithin) fair_catch_ = true;
         }
     }
     std::vector<BodyInput> frame;

@@ -126,6 +126,7 @@ private:
     std::unique_ptr<ContactSystem> contact_;
     Vec3 land_;                          // where the kick comes down
     Scalar kick_time_ = 0;               // when the ball is kicked (punt: after the snap and get-off)
+    bool aimed_away_ = false; // a punt aimed at the sideline away from a dangerous returner
     bool kicked_ = false, released_ = false, landed_ = false, fielded_ = false, fair_catch_ = false, let_go_ = false;
     bool over_ = false;
 };

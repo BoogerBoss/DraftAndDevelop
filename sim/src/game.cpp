@@ -684,6 +684,7 @@ SkillRatings team_skill(const Team& tm, int p)
 }
 
 Scalar u(int v) { return clamp(Scalar(v) / 100, Scalar(0), Scalar(1)); }
+constexpr Scalar kAceBonus = Scalar(0.1); // an ace's head start in the default chart (10 rating points)
 Scalar cover_score(const SkillRatings& r) { return Scalar(0.35) * u(r.speed) + Scalar(0.3) * u(r.tackling) + Scalar(0.2) * u(r.pursuit) + Scalar(0.15) * u(r.block_shedding); }
 Scalar gunner_score(const SkillRatings& r) { return Scalar(0.55) * u(r.speed) + Scalar(0.25) * u(r.tackling) + Scalar(0.2) * u(r.block_shedding); }
 Scalar block_score(const SkillRatings& r) { return Scalar(0.6) * u(r.blocking) + Scalar(0.25) * u(r.speed) + Scalar(0.15) * u(r.block_shedding); }
@@ -713,7 +714,9 @@ SpecialTeamsDepth default_st_depth(const Team& t, int max_starters)
                 const int p = pool[k].first;
                 if (std::find(used.begin(), used.end(), p) != used.end()) continue;
                 if (pool[k].second && starters >= max_starters) continue;
-                const Scalar sc = score(team_skill(t, p));
+                // An ace (overnight queue Q4) goes first: + kAceBonus on his score.
+                const bool ace = p >= kPersonST0 && p < kPersonST0 + t.st_aces;
+                const Scalar sc = score(team_skill(t, p)) + (ace ? kAceBonus : Scalar(0));
                 if (sc > bs + Scalar(1e-9)) {
                     bs = sc;
                     best = static_cast<int>(k);
@@ -775,6 +778,31 @@ void Game::st_units(KickSetup& ks, int kicking)
     st_returner_ = punt ? rd.punt_returner : rd.kick_returner;
     st_kicking_ = kicking;
     st_punt_ = punt;
+    // The rotation (overnight queue Q4): a core man who isn't an ace, tired below energy.out_at, gives
+    // his place to the freshest core man not on this unit (and fresher by 5).
+    if (er.on) {
+        auto rotate = [&](std::array<int, 10>& unit, int t) {
+            const Team& tm = day_[std::size_t(t)];
+            for (int& p : unit) {
+                if (p < kPersonST0 + tm.st_aces || p >= kPeople) continue;
+                const Scalar e = load_[std::size_t(t)][std::size_t(p)].energy;
+                if (e >= er.out_at) continue;
+                int best = -1;
+                Scalar be = e + 5;
+                for (int q = kPersonST0 + tm.st_aces; q < kPeople; ++q) {
+                    if (std::find(unit.begin(), unit.end(), q) != unit.end()) continue;
+                    const Scalar eq = load_[std::size_t(t)][std::size_t(q)].energy;
+                    if (eq > be) {
+                        be = eq;
+                        best = q;
+                    }
+                }
+                if (best >= 0) p = best;
+            }
+        };
+        rotate(st_cover_, kicking);
+        rotate(st_block_, receiving);
+    }
     auto rated = [&](int t, int p) {
         SkillRatings s = person_skill(t, p);
         if (er.on) tire(s, load_[std::size_t(t)][std::size_t(p)].energy, er);

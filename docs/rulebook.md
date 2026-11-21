@@ -2207,15 +2207,20 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
   base linebackers, the sixth defensive back, the slot receivers; then starters (the tight end, the
   safeties, the nickel, the corners, the Mike, the outside receivers, the back), at most
   `Rules::st_starters` (2) on a unit. Linemen and the QB aren't on the units.
+  - **Aces and the rotation** (overnight queue): the first `Team::st_aces` (5) of the core are aces -
+    +0.1 on their score in the default chart, so they're on every unit; at each kick a core man who
+    isn't an ace and is below `energy.out_at` gives his place to the freshest core man not on that unit
+    (5 fresher at least).
 - **Snaps and energy:** each kick is a snap for every man on the units, in his role (`SnapRole`:
   kickoff coverage, kick return blocker, gunner, punt coverage, personal protector, vise, punt return
   blocker, kick / punt returner); it costs a coverer a 36 m run (30 at a sprint) and a blocker 22 m and
   a block (`Rules::st_effort_*`). Everyone rests the kick first. `TeamStats::st_snaps` counts kicks.
 - **The special teams coordinator** (`CoachingContext::st_coach`, 0-100, 50 average): every block in
-  space gets + 0.8 x (the return team's coordinator - the kicking team's) / 100 on its edge (a 100
-  against a 0: +0.8, as 80 rating points of blocking); a return team's foul is x(1.5 - its coordinator
+  space gets + 0.45 x (the return team's coordinator - the kicking team's) / 100 on its edge (a 100
+  against a 0: +0.45, as 45 rating points of blocking; overnight queue Q3 - 0.8 made a 98 coordinator
+  +1.6 points a game, now about +0.5); a return team's foul is x(1.5 - its coordinator
   / 100); an onside kick's recovery x(0.7 + 0.6 x the kicking team's / 100); a fake works with x(0.8 +
-  0.4 x / 100). Measured: kick returns 22.2 yd with a 100, 21.0 with a 0 (600 kickoffs).
+  0.4 x / 100).
 - **Return fouls** (holding, a block in the back): on 3% of returns x(1.5 - coordinator / 100), 10
   yards back from where the return ended, at least the 5. (No sourced rate - illegal blocks above the
   waist were 54 in 2024, 1.7 a team-season; T: 0.18 a team-game.)
@@ -2248,22 +2253,32 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
     (T: chasing the ball in the punter's hands, they ran back toward him for 2.5 s; in their wide
     lanes they got there 13 yd short); the rest at the kick, in lanes that squeeze as they close.
   - **The second level** (backlog #48): the personal protector and one wing ([8], [9]) trail the
-    wave by 12 yards until the ball's caught (on a kickoff, coverers [4] and [5] by 12 yards too).
+    wave by 12 yards until the ball's caught, and the return team doesn't block them again at the return
+    (they're too deep to reach). (A kickoff's coverage is frozen until the release, so it has none.)
   - **The return team:** a vise on each gunner (a 0.2-0.7 s jam), the line holding up the man
     across to 0.3 s after the kick; then each rides his man down the field, working between him and
     the returner, and blocks him again once he's within 10 yd of the returner and 0.5 s off the jam -
-    a running block from the side, held 0.37-1.2 s plus 0.7 s per point of edge (backlog #48, T: it was
-    0.5-1.5 s - 3.2% of punt returns went for touchdowns, NFL 1-1.8%; 0.25-1.0 s cut returns to 6.3
-    yd).
+    a running block from the side, held 0.5-1.5 s plus 0.7 s per point of edge (backlog #48, T: with
+    the second level reblocked, 3.2% of punt returns went for touchdowns, NFL ~1.8%; 0.25-1.0 s cut
+    returns to 6.3 yd).
+  - **Placement** (overnight queue Q2; T): pinned (from his own 42 on), he aims for the coffin corner on
+    35% of them - a sideline, 1 yd in (sd 1.5 + 3 x (1 - accuracy)); for distance, away from a
+    dangerous returner - the sideline 3 yd in (sd 3 + 5 x (1 - accuracy)) - with chance 0.05 + 0.4 x
+    min(1, 4 x (danger - 0.75)), danger = (his speed + elusiveness + vision) / 300. A ball landing out
+    of bounds is out there.
+  - **The bounce:** it bounces on toward the goal line at U(2, 10) m/s for distance (U(0.5, 6) pinned),
+    up to 30% of that to one side, slowing 3.5 m/s a second; it can roll out of bounds (out at that
+    spot) or into the end zone (a touchback). (It was 4.5 / 1.5 m/s straight on.)
     (T: a coverer could be blocked only once, so the jam used it up and the blockers ran beside the
     coverage to the catch without touching it - 2.6 yd a return. Peeling back to a wall in front of
     the catch never worked: starting shoulder to shoulder with the coverage, they never got ahead of
     it. The second block from 12-15 yd out came off before the returner got there - 6.7-7.9 yd a
     return; held as long as a kickoff block, 1 punt in 37 went back for a touchdown.)
-  - **The returner:** lets it go if it'll land inside his 10 or out of bounds (it rolls on at 4.5
-    m/s, 1.5 on a pooch, and is downed where it stops or a coverer gets to it; into the end zone - the
-    20); calls a fair catch when the nearest coverer would be on him within 0.7 s of the catch (8.5
-    m/s); otherwise catches it and returns it.
+  - **The returner:** lets it go if it'll land inside his 7 or out of bounds (it bounces on, above,
+    and is downed where it stops or a coverer gets to it; into the end zone - the 20); calls a fair
+    catch when the nearest coverer would be on him within 0.55 s of the catch (8.5 m/s); otherwise
+    catches it and returns it. (Overnight queue, T: inside his 10 and 0.7 s - with the placement, 19%
+    of punts were downed and 38% fair-caught, NFL 11.5% / 27%.)
 - **The return** (both): a muff with chance 0.01 + 0.03 x (1 - hands) (twice that on a bouncing
   ball) - the kicking team's if a coverer is within 3 yd. Then the tackling of section 18. He runs at
   the widest seam among the coverers in the next 15 yd, steering around the free coverers within 6 m in front of him, not the
@@ -2300,21 +2315,23 @@ default - a specialist; person `kPersonRET`), and **the units, each man with his
 
   | | Sim | NFL 2025 |
   |---|---|---|
-  | Kickoffs returned / touchback | 78.1% / 21.0% | 74.5% / 20.7% |
-  | Start after a kickoff | the 30.0 | the 31.0 |
-  | Kick return / 40+ / TDs | 22.3 yd / 4.8% / none | 25.9 yd / 4.2% / 6 a season (0.3% of returns) |
-  | Punts returned / fair caught | 44.8% / 27.8% | 43% / 27% |
-  | Punts downed / out of bounds / touchback | 25.3% / 0% / 1.3% | 11.5% / 10.7% / 7.7% |
-  | Gross / net | 45.4 / 41.6 | 47.4 / 41.4 |
-  | Punt return / 20+ / 40+ / TD | 7.6 yd / 6.0% / 2.8% / 1.8% of returns | 10.2 yd / 9.4% / 3.6% / 15 a season (~1.8%) |
-  | Blocked punts | 0.36% | 0.47% (9 of 1,924) |
-  | Onside recovered | 8% (74 tries in 400 games) | 9.6% (52 tries, 2025) |
+  | Kickoffs returned / touchback | 78.7% / 20.5% | 74.5% / 20.7% |
+  | Start after a kickoff | the 29.8 | the 31.0 |
+  | Kick return / 40+ / TDs | 22.0 yd / 4.3% / none (the longest 59) | 25.9 yd / 4.2% / 6 a season (0.3% of returns) |
+  | Punts returned / fair caught | 50.1% / 28.7% | 43% / 27% |
+  | Punts downed / out of bounds / touchback | 11.1% / 6.3% / 2.9% | 11.5% / 10.7% / 7.7% |
+  | Gross / net | 45.4 / 40.8 | 47.4 / 41.4 |
+  | Punt return / 20+ / 40+ / TD | 7.8 yd / 5.9% / 2.7% / 2.0% of returns | 10.2 yd / 9.4% / 3.6% / 15 a season (~1.8%) |
+  | Blocked punts | 0.33% | 0.47% (9 of 1,924) |
+  | Onside recovered | 3-8% (75 tries a 400-game run) | 9.6% (52 tries, 2025) |
 
 - **Short of the NFL:** punt returns are still short in the middle (0-9 yd 89%, 10-19 5%; the NFL's
-  average of 10.2 needs more 10-19 yd returns - no published breakdown); no punt goes out of bounds
-  and few roll into the end zone (the punter's directional and coffin-corner kicks aren't built, so
-  25% are downed against the NFL's 12%); no kick-return touchdowns. Not built: kick-return schemes,
-  punt-block and punt-safe modes, the fake's own play (a roll), penalties on the kicking team, wind.
+  average of 10.2 needs more 10-19 yd returns - no published breakdown; step 3's softer carrier ratings
+  took most of an elite returner's edge over a coverer); touchbacks 2.9% against 7.7%; no kick-return
+  touchdowns - the pursuit catches every breakaway by about 55 yards (coverers at speed 80 against a
+  returner at 88 over 90 yards). Not built: kick-return schemes, punt-block and punt-safe modes, the
+  fake's own play (a roll), penalties on the kicking team, the field-goal / extra-point unit and a long
+  snapper as a player (the field goal is the kicker's flight), wind.
 
 ## 25. In-game energy and the rotation
 

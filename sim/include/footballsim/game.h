@@ -356,6 +356,9 @@ struct Team {
     // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who
     // play mostly on the units (persons kPersonST0 + k). Each man on a unit plays with his own ratings.
     std::array<SkillRatings, 8> st_core{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
+    // The aces (overnight queue Q4): the first st_aces of the core are on almost every unit (the default
+    // chart picks them first); the rest of the core rotate in when a man on a unit is tired.
+    int st_aces = 5;
     // Who fills each unit (management's special-teams depth chart; unset: default_st_depth fills it).
     SpecialTeamsDepth st_depth;
     Bench bench;

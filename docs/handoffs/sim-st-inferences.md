@@ -20,3 +20,15 @@ docs/rulebook.md section 24; the sourced numbers in docs/research/special-teams-
 | S12 | Punting placement (out of bounds, touchbacks) | Not built: 0% out of bounds and 1.3% touchbacks against 10.7% and 7.7%, so 25% of punts are downed (NFL 11.5%). | The punter's directional and coffin-corner kicks are punting, not the units; listed for Rob. |
 | S13 | The impact grid | Four new slots: GUNNER, STCOV, STBLK (one core special teamer each, set by the slot's ratings; the default chart puts him where he fits) and STC (the coordinator, 50 + 2 x (level - 75)). | The brief: gunner, best coverer, best return blocker, and the coordinator as a staff line. |
 | S14 | League scoring | 20.9 points (21.9 before the units; target 21-24), not retuned. | Punt returns got shorter (better coverage), so offences start a little worse after punts; within about 3 standard errors of 21. Rob: recheck at the end, which is now. |
+
+## Overnight follow-ups (the design session's recommendations, Rob hasn't answered)
+
+| # | Question | Choice | Why |
+|---|---|---|---|
+| O1 | Punter placement | Coffin corner on 35% of pinned punts (a sideline, 1 yd in), directional away from a dangerous returner (0.05 + 0.4 x his danger over 75), a random bounce (U(2, 10) m/s on, U(0.5, 6) pinned, 30% sideways), out of bounds or a touchback from the roll. | The design session: build it. The rates (inside 20, touchbacks, out of bounds, fair catches) are tuned to the sourced 2025 numbers; touchbacks stay low (2.9% vs 7.7%). |
+| O2 | The returner's choices with placement | Lets it go inside his 7 (was 10); fair catch with a coverer 0.55 s away (was 0.7). | With placement, 19% of punts were downed and 38% fair-caught (NFL 11.5% / 27%). |
+| O3 | The coordinator | Block edge 0.45 x the coordinators' difference (was 0.8). | +1.6 points a game at 98 was more than a 99 WR1; the design session asked for +0.5 to +0.8. 0.35 measured +0.44. |
+| O4 | Aces | The first 5 of the core (`Team::st_aces`) get +0.1 in the default chart (on every unit); the other 3 rotate in for a tired non-ace (below energy.out_at, 5 fresher). | Real teams keep 4-5 core special teamers on almost every unit. |
+| O5 | Punt returns | The second level isn't re-blocked at the return; the return blocks are back to 0.5-1.5 s. Returns 7.8 yd, touchdowns 2.0%. | Returns stay short in the middle; logged as not solved (step 3's softer carrier ratings are the likely cause; changing them back would undo the back's fix). |
+| O6 | Kick-return touchdowns | Not built: the longest of 4,400 returns is 59 yards. | Pursuit catches every breakaway; fixing it needs the returner's speed edge or pursuit angles - a separate look. |
+| O7 | FG / XP unit, long snapper | Listed, not built. | The design session: "if it's quick; otherwise list it" - it needs a snap and protection model. |

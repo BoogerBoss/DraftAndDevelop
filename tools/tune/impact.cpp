@@ -752,7 +752,7 @@ int run_line_drill(int reps)
 int run_kicks(int games)
 {
     struct Acc {
-        double ko = 0, ko_ret = 0, ko_tb = 0, ko_start = 0, ko_yds = 0, ko_40 = 0, ko_td = 0, ko_short = 0;
+        double ko = 0, ko_ret = 0, ko_tb = 0, ko_start = 0, ko_yds = 0, ko_40 = 0, ko_td = 0, ko_short = 0, ko_max = 0, ko_60 = 0;
         double pu = 0, pu_ret = 0, pu_fair = 0, pu_down = 0, pu_oob = 0, pu_tb = 0, pu_in20 = 0, pu_yds = 0, pu_0_4 = 0, pu_5_9 = 0, pu_10_19 = 0,
                pu_20 = 0, pu_40 = 0, pu_td = 0, pu_gross = 0, pu_net = 0, pu_blk = 0, pu_muff = 0;
     };
@@ -778,6 +778,8 @@ int run_kicks(int games)
                 if (returned) {
                     a.ko_yds += r.return_yards;
                     a.ko_40 += r.return_yards >= 40;
+                    a.ko_60 += r.return_yards >= 60;
+                    a.ko_max = std::max(a.ko_max, double(r.return_yards));
                     a.ko_td += r.result == KickResult::ReturnTD;
                 }
             } else {
@@ -811,7 +813,10 @@ int run_kicks(int games)
         double* d = &t.ko;
         for (std::size_t k = 0; k < sizeof(Acc) / sizeof(double); ++k) d[k] += s[k];
     }
+    double ko_max = 0;
+    for (const Acc& a : out) ko_max = std::max(ko_max, a.ko_max);
     std::printf("special teams, %d games (%.0f kickoffs, %.0f punts; NFL 2025 in brackets)\n", games, t.ko, t.pu);
+    std::printf("          (kick returns of 60+ %.2f%%, the longest %.0f yd)\n", 100 * t.ko_60 / t.ko_ret, ko_max);
     std::printf("kickoffs: returned %4.1f%% (74.5)  touchback %4.1f%% (20.7)  short / out %4.1f%%  start %4.1f (31.0)\n", 100 * t.ko_ret / t.ko,
                 100 * t.ko_tb / t.ko, 100 * t.ko_short / t.ko, t.ko_start / (t.ko - t.ko_td));
     std::printf("          return %4.1f yd (25.9)  40+ %4.1f%% (4.2)  TD %4.2f%% of returns (0.3), %.2f a team-season\n", t.ko_yds / t.ko_ret, 100 * t.ko_40 / t.ko_ret,

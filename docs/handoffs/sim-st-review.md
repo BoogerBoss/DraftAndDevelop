@@ -88,3 +88,26 @@ between the best and worst units; nobody publishes a figure per coordinator.
 3. **The coordinator at +1.6 points a game at the top:** about right, or should one rating matter less?
 4. **The core of 8:** is that the right size for the sim's game-day roster, given that real teams keep 4-5 core
    special teamers plus backups?
+
+## Overnight follow-ups (2026-11-20, the design session's recommendations for the four questions)
+
+The design session answered the questions above with its recommendations; Rob hasn't answered them yet, so each
+is logged as theirs (sim-st-inferences.md, O1-O7).
+
+- **Q2 punter placement (built):** coffin-corner aims from plus territory, directional punts away from a dangerous
+  returner, a real bounce (it can roll out of bounds or into the end zone). With the returner letting balls go inside
+  his 7 and fair-catching with a coverer 0.55 s away: downed 11.1% (NFL 11.5%), out of bounds 6.3% (10.7%), touchback
+  2.9% (7.7%), fair caught 28.7% (27%), returned 50.1% (43%), net 40.8 (41.4).
+- **Q3 the coordinator (scaled):** +0.44 points a game at 98 with 0.35 on the block edge, now 0.45 - about +0.5-0.6
+  (target +0.5 to +0.8; the next grid gives the exact number).
+- **Q4 the core (aces):** the first 5 of the core are aces, on every unit; the other 3 rotate in for a tired man.
+- **Q1 punt returns (still short):** the second level is no longer re-blocked at the return (it's too deep to reach),
+  the return blocks are back to 0.5-1.5 s. 7.8 yards a return, touchdowns 2.0% of returns (NFL ~1.8%), 40+ 2.7%
+  (3.6%), but still 89% under 10 yards. Likely cause: step 3 softened the carrier's elusiveness, so an elite
+  returner barely beats a coverer's tackle any more. Not solved.
+- **Kick-return touchdowns (not solved):** none in 4,400 returns; the longest is 59 yards. Coverers (speed 80) and a
+  returner (88) are nearly as fast over 90 yards, so pursuit catches every breakaway.
+- **FG / XP unit and long snapper:** not built (the field goal is the kicker's flight; adding a unit means a snap and
+  protection model). Listed.
+
+League (400 games): 21.7 points, 2.83 sacks, 7.22 yards a pass.
