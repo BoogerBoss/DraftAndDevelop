@@ -3,6 +3,12 @@
 _Status: proposal for Rob's review (2026-11-18). Group 9 of the implementation order. Not current until approved.
 Every number is a placeholder to tune._
 
+
+**Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
+how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
+the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
+spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
+
 ## What exists today
 
 ### In the docs

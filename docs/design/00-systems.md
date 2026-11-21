@@ -713,6 +713,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.
 15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
     optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
+    **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
+    how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
+    the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
+    spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
     with them, plus how much you know of another GM's philosophy (#43).

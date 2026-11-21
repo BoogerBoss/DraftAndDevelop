@@ -61,7 +61,7 @@ Agreed so far; these override the sections below where they differ.
 - **Renegotiation:** the real rule replaces the 26-week block: a veteran's first renegotiation any time; after that,
   a raise only 12 months after the last one.
 - **Engine questions:** Q1–Q9 yes (Q4 by the real rule above; Q9 adds incentives and contract options to #45's
-  scope). Q10 waits. Backlog #60 tampering and early contact, #61 multi-team trades added.
+  scope). Q10 yes, with the owner's side moved to #15 and delegation limits kept for your GM. Backlog #60 tampering and early contact, #61 multi-team trades added.
 
 ## Principles
 1. **One engine for everyone.** AI teams, your delegated GM and your staff's suggestions build deals the same way.
@@ -171,8 +171,10 @@ today's turn order by draft order with a fixed bonus.
 - **Trade tags:** Untouchable and Not for sale are two different tags (Rob's review above).
 - **No maximum contract length** as a rule (03 B3); 09 5a's ⓘ example becomes "He won't sign for 6 years at his age"
   (his preference, not a rule).
-- **Owner approval and delegated-GM limits** get units (08 I2's "above a set value"): **guaranteed money** over a set
-  amount, **a first-round pick**, or **a Franchise player / Cornerstone** in a trade. #15 sets the owner's side.
+- **Delegated-GM limits** get units (08 I2's "above a set value"): deals that guarantee more than a set amount or
+  trade away a first-round pick come to you as to-do items (approve / decline); you set the limits or turn them off.
+  **The owner's restrictions** on team building and financing (bonuses and guarantees up front, deals needing his OK)
+  moved to #15 (Rob 2026-11-21).
 
 ## Part B: the screens
 All in 09's frame (sections, sub-row pills, context column, Why?, Delegate). Mgmt stays headless; these are what
