@@ -77,6 +77,9 @@ struct KickReport {
     bool fumble_lost = false; // the returner fumbled after the catch and the kicking team recovered
     int blocks = 0;           // blocks made in space (a coverer walled off)
     int held_ticks = 0;       // coverer-ticks held by a block (tuning)
+    int return_end = 0;       // a return ended: 0 tackled, 1 out of bounds, 2 the clock (tuning)
+    int end_by = -1;          // ... the nearest coverer then (0-9, 10 the kicker)
+    bool end_behind = false;  // ... and he came from behind
     ContactStats tackling;
     Scalar end_time = 0;
 };

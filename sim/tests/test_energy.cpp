@@ -254,3 +254,40 @@ TEST_CASE("snaps per role: each play tags the role every player lined up in")
     CHECK(slot.role_snaps[int(SnapRole::Slot)] > 0);
     CHECK(slot.role_snaps[int(SnapRole::TightEnd)] > 0);
 }
+
+TEST_CASE("#34 the back: a high-stamina bell cow carries more, a pass-down back plays 3rd and long, touches count")
+{
+    // Snap share and carries for home's starting back over 12 games, with his stamina and the
+    // third-down rule set.
+    auto run = [](int stamina, int third, double& share, double& carry_share, int& bench_snaps) {
+        share = carry_share = 0;
+        bench_snaps = 0;
+        int carries = 0, bench_carries = 0;
+        for (int g = 0; g < 12; ++g) {
+            GameSetup gs;
+            gs.seed = 8300 + std::uint64_t(g) * 17;
+            gs.teams[0].receivers[4].stamina = stamina;
+            gs.teams[0].third_down_back = third;
+            Game game(gs);
+            game.play_all();
+            share += game.load(0, kPersonReceiver + 4).snaps / double(game.unit_snaps(0, true)) / 12;
+            carries += game.load(0, kPersonReceiver + 4).carries;
+            bench_carries += game.load(0, kPersonBenchRB).carries;
+            bench_snaps += game.load(0, kPersonBenchRB).snaps;
+        }
+        carry_share = carries / double(std::max(1, carries + bench_carries));
+    };
+    double s99, c99, s60, c60, sx, cx;
+    int b99, b60, bx;
+    run(99, 0, s99, c99, b99);
+    run(60, 0, s60, c60, b60);
+    run(75, 1, sx, cx, bx);
+    MESSAGE("stamina 99: snaps " << s99 << ", carries " << c99 << " | stamina 60: snaps " << s60 << ", carries " << c60
+                                 << " | a bench pass-down back: starter's snaps " << sx);
+    CHECK(s99 > 0.8);
+    CHECK(c99 > 0.8);
+    CHECK(s60 < 0.6);
+    CHECK(s99 > s60 + 0.25);
+    CHECK(sx < s60 + 0.2); // the bench back takes every 3rd and 5+ on top of the rotation
+    CHECK(bx > b99);
+}

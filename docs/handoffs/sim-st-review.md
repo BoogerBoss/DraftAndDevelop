@@ -111,3 +111,21 @@ is logged as theirs (sim-st-inferences.md, O1-O7).
   protection model). Listed.
 
 League (400 games): 21.7 points, 2.83 sacks, 7.22 yards a pass.
+
+## The returns after Rob's rule for the back (2026-11-21)
+
+Rob put returns back on the table with the back (#34): carriers keep their elusiveness, returners keep their edge in
+open space. What happened:
+- **Step 3 wasn't the cause.** With the carrier's ratings back in full, punt returns stayed at 7.5-8.0 yards and kick
+  returns at 22-23, so my earlier guess (O5) was wrong.
+- **Kick-return touchdowns:** still none. Of the kick returns that go 40+ yards, 71% end with a coverer level with or
+  in front of the returner - he's cut off at an angle, not caught from behind. Tried and reverted: a lighter ball for
+  the carrier (2% of his speed instead of 5%) and a faster default returner (94 instead of 88). Both made 40+ returns
+  more common (7.5-9%, NFL 4.2%) and punt-return touchdowns too common (3-3.7%, NFL ~1.8%), with still no kick-return
+  touchdown.
+- **Punt returns:** 8.0 yards (NFL 10.2), still thin at 10-19 yards (6%).
+- **Next:** the coverage's lanes and angles on kicks need their own look - how coverers who were blocked get back in
+  front of a returner who's broken through.
+
+Gang tackling, part of Rob's design, wasn't kept: it cut a top back's value and left a poor one's alone (sim-34-review).
+It would have been spatial (only near other tacklers), so it wouldn't have touched open-field returns either way.

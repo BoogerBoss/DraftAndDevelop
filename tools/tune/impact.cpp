@@ -339,6 +339,7 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
     struct Watch {
         std::string item, result;
         bool pass;
+        bool judged = true; // false: reported, not part of the values' readiness (Rob's call)
     };
     std::vector<Watch> watch;
     {
@@ -356,16 +357,25 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         const double tk = mean2("LT", "RT"), gd = mean2("LG", "RG");
         std::snprintf(buf, sizeof buf, "tackles %+.2f / %+.2f (mean %+.2f), guards %+.2f / %+.2f (mean %+.2f)", m99("LT"), m99("RT"), tk, m99("LG"), m99("RG"), gd);
         watch.push_back({"A 99 tackle above a 99 guard", buf, tk > gd});
-        const double hb = m99("HB"), wr = mean2("WR1", "WR2");
-        std::snprintf(buf, sizeof buf, "back %+.2f, outside receivers %+.2f / %+.2f (mean %+.2f)", hb, m99("WR1"), m99("WR2"), wr);
-        watch.push_back({"RB small but real: a 99 back below a 99 WR, above nothing", buf, hb < wr && hb > 0.6});
+        // The back (Rob 2026-11-21, replacing "a 99 back below a 99 WR"): small in the middle, big at the top -
+        // well below the QB (under half of him), an average back close to replacement (the bench back, 7
+        // under: the 60 cell read at 68 on a straight line, within a point a game), a 99 back clearly more
+        // (over a point, about 3 standard errors). Back against WR: reported, the data decides.
+        const double hb = m99("HB"), wr = mean2("WR1", "WR2"), rep = m60("HB") * 7.0 / 15.0;
+        std::snprintf(buf, sizeof buf, "back %+.2f at 99 (half the QB %+.2f); an average back over a replacement (68) %+.2f; outside receivers' mean %+.2f",
+                      hb, 0.5 * q, -rep, wr);
+        watch.push_back({"RB small in the middle, big at the top: well below the QB, average near replacement, 99 clearly more", buf,
+                         hb < 0.5 * q && -rep < 1.0 && hb > 1.0});
         const double edge = mean2("LE", "RE"), cb = mean2("CB1", "CB2"), idl = mean2("DT", "DT2"), lb = m99("MIKE");
-        std::snprintf(buf, sizeof buf, "ends %+.2f, outside corners %+.2f; defensive tackles %+.2f, Mike %+.2f (means)", edge, cb, idl, lb);
-        watch.push_back({"Edge and CB above interior DL and LB", buf, edge > idl && edge > lb && cb > idl && cb > lb});
+        std::snprintf(buf, sizeof buf, "ends %+.2f; defensive tackles %+.2f, Mike %+.2f (means)", edge, idl, lb);
+        watch.push_back({"Edge above interior DL and LB", buf, edge > idl && edge > lb});
+        // Rob 2026-11-21: the corners against the Mike is accepted as within the noise - reported.
+        std::snprintf(buf, sizeof buf, "outside corners %+.2f; defensive tackles %+.2f, Mike %+.2f (means)", cb, idl, lb);
+        watch.push_back({"CB above interior DL and LB (reported: Rob accepted the miss against the Mike)", buf, cb > idl && cb > lb, false});
         double ol = 1e9;
         for (const char* id : {"LT", "LG", "C", "RG", "RT"}) ol = std::min(ol, m99(id));
         std::snprintf(buf, sizeof buf, "kicker %+.2f, punter %+.2f; the lowest starting lineman %+.2f", m99("K"), m99("P"), ol);
-        watch.push_back({"A 99 kicker below every starting OL slot", buf, m99("K") < ol && m99("P") < ol});
+        watch.push_back({"A 99 kicker below every starting OL slot (reported: Rob, leave it)", buf, m99("K") < ol && m99("P") < ol, false});
         // #34 addendum (Rob 2026-11-20): a 99 tight end clearly beats a 60 one - by more than a point a
         // game (about 2.3 standard errors of the difference).
         std::snprintf(buf, sizeof buf, "tight end %+.2f at 99, %+.2f at 60 (gap %.2f)", m99("TE"), m60("TE"), m99("TE") - m60("TE"));
@@ -375,7 +385,7 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         also = buf;
     }
     bool all_pass = true;
-    for (const Watch& w : watch) all_pass = all_pass && w.pass;
+    for (const Watch& w : watch) all_pass = all_pass && (w.pass || !w.judged);
 
     char date[32];
     const std::time_t now = std::time(nullptr);
@@ -444,7 +454,7 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
     if (FILE* f = std::fopen("docs/reports/position-impact.md", "w")) {
         std::fprintf(f, "# Position impact\n\n");
         std::fprintf(f, "_Generated %s by `tune --impact` (sim %s). Proposal #34, approved 2026-11-20. Management reads the values\n", date, version());
-        std::fprintf(f, "(data/players/position-values.json) only once every watch item below passes (#34 Q8): **%s**._\n\n",
+        std::fprintf(f, "(data/players/position-values.json) only once every judged watch item below passes (#34 Q8; the kicker and the corners are reported only, Rob 2026-11-21): **%s**._\n\n",
                      all_pass ? "they all pass - the values are final" : "not all pass yet - the values are pending");
         std::fprintf(f, "**Watch items** (#34 section 4; the 99 margins, judged on order):\n\n| Item | Result | Passes |\n|---|---|---|\n");
         for (const Watch& w : watch) std::fprintf(f, "| %s | %s | %s |\n", w.item.c_str(), w.result.c_str(), w.pass ? "yes" : "**no**");
@@ -504,6 +514,7 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast)
     all.push_back({"HBpow", "", "", "", false, [](Team& t, int v) { t.receivers[4].break_tackle = t.receivers[4].trucking = t.receivers[4].balance = v; }});
     all.push_back({"HBvis", "", "", "", false, [](Team& t, int v) { t.receivers[4].vision = v; }});
     all.push_back({"HBrec", "", "", "", false, [](Team& t, int v) { t.receivers[4].hands = t.receivers[4].route_running = t.receivers[4].anticipation = v; }});
+    all.push_back({"HBsec", "", "", "", false, [](Team& t, int v) { t.receivers[4].ball_security = v; }});
     // The tight end's two halves (#34 round 3).
     all.push_back({"TErec", "", "", "", false, [](Team& t, int v) { t.tight_end.route_running = t.tight_end.hands = t.tight_end.speed = t.tight_end.release = t.tight_end.ball_skills = t.tight_end.anticipation = v; }});
     all.push_back({"TEblk", "", "", "", false, [](Team& t, int v) { t.te_block.strength = t.te_block.technique = t.te_block.footwork = t.te_block.anticipation = v; }});
@@ -771,6 +782,8 @@ int run_line_drill(int reps)
 int run_kicks(int games)
 {
     struct Acc {
+        double ko_long = 0, ko_long_oob = 0, ko_long_kicker = 0, ko_long_behind = 0;
+        double ko_long_by[10] = {};
         double ko = 0, ko_ret = 0, ko_tb = 0, ko_start = 0, ko_yds = 0, ko_40 = 0, ko_td = 0, ko_short = 0, ko_max = 0, ko_60 = 0;
         double pu = 0, pu_ret = 0, pu_fair = 0, pu_down = 0, pu_oob = 0, pu_tb = 0, pu_in20 = 0, pu_yds = 0, pu_0_4 = 0, pu_5_9 = 0, pu_10_19 = 0,
                pu_20 = 0, pu_40 = 0, pu_td = 0, pu_gross = 0, pu_net = 0, pu_blk = 0, pu_muff = 0;
@@ -797,6 +810,13 @@ int run_kicks(int games)
                 if (returned) {
                     a.ko_yds += r.return_yards;
                     a.ko_40 += r.return_yards >= 40;
+                    if (r.return_yards >= 40 && r.result == KickResult::Returned) {
+                        a.ko_long += 1;
+                        a.ko_long_oob += r.return_end == 1;
+                        a.ko_long_kicker += r.end_by == 10;
+                        a.ko_long_behind += r.end_behind;
+                        if (r.end_by >= 0 && r.end_by < 10) a.ko_long_by[r.end_by] += 1;
+                    }
                     a.ko_60 += r.return_yards >= 60;
                     a.ko_max = std::max(a.ko_max, double(r.return_yards));
                     a.ko_td += r.result == KickResult::ReturnTD;
@@ -828,14 +848,18 @@ int run_kicks(int games)
     });
     Acc t;
     for (const Acc& a : out) {
-        const double* s = &a.ko;
-        double* d = &t.ko;
+        const double* s = &a.ko_long;
+        double* d = &t.ko_long;
         for (std::size_t k = 0; k < sizeof(Acc) / sizeof(double); ++k) d[k] += s[k];
     }
     double ko_max = 0;
     for (const Acc& a : out) ko_max = std::max(ko_max, a.ko_max);
     std::printf("special teams, %d games (%.0f kickoffs, %.0f punts; NFL 2025 in brackets)\n", games, t.ko, t.pu);
-    std::printf("          (kick returns of 60+ %.2f%%, the longest %.0f yd)\n", 100 * t.ko_60 / t.ko_ret, ko_max);
+    std::printf("          (kick returns of 60+ %.2f%%, the longest %.0f yd; of 40+ not scoring %.0f: out of bounds %.0f%%, the kicker nearest %.0f%%)\n",
+                100 * t.ko_60 / t.ko_ret, ko_max, t.ko_long, 100 * t.ko_long_oob / std::max(1.0, t.ko_long), 100 * t.ko_long_kicker / std::max(1.0, t.ko_long));
+    std::printf("          (... from behind %.0f%%; by coverer", 100 * t.ko_long_behind / std::max(1.0, t.ko_long));
+    for (int i = 0; i < 10; ++i) std::printf(" %.0f", t.ko_long_by[i]);
+    std::printf(")\n");
     std::printf("kickoffs: returned %4.1f%% (74.5)  touchback %4.1f%% (20.7)  short / out %4.1f%%  start %4.1f (31.0)\n", 100 * t.ko_ret / t.ko,
                 100 * t.ko_tb / t.ko, 100 * t.ko_short / t.ko, t.ko_start / (t.ko - t.ko_td));
     std::printf("          return %4.1f yd (25.9)  40+ %4.1f%% (4.2)  TD %4.2f%% of returns (0.3), %.2f a team-season\n", t.ko_yds / t.ko_ret, 100 * t.ko_40 / t.ko_ret,

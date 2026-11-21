@@ -574,11 +574,23 @@ void KickPlay::step()
             finish(KickResult::ReturnTD, 100);
             return;
         }
+        auto nearest = [&]() {
+            Scalar best = 1e9;
+            for (int i = 0; i < 10; ++i) {
+                const Scalar dd = length(w_.body(cover_[std::size_t(i)]).pos - c.pos);
+                if (dd < best) { best = dd; report_.end_by = i; }
+            }
+            if (length(w_.body(kicker_).pos - c.pos) < best) report_.end_by = 10;
+            report_.end_behind = w_.body(report_.end_by == 10 ? kicker_ : cover_[std::size_t(report_.end_by)]).pos.x < c.pos.x;
+        };
         if (std::abs(c.pos.y) > kSideline) {
+            report_.return_end = 1;
+            nearest();
             finish(KickResult::Returned, c.pos.x / kMetresPerYard);
             return;
         }
         if (contact_->over()) {
+            nearest();
             const ContactStats& st = contact_->stats();
             if (st.fumbled && st.defense_recovered) {
                 report_.fumble_lost = true;
@@ -589,7 +601,10 @@ void KickPlay::step()
             return;
         }
     }
-    if (w_.time() > 25) finish(KickResult::Returned, w_.body(returner_).pos.x / kMetresPerYard);
+    if (w_.time() > 25) {
+        report_.return_end = 2;
+        finish(KickResult::Returned, w_.body(returner_).pos.x / kMetresPerYard);
+    }
 }
 
 KickReport KickPlay::run()

@@ -10,9 +10,9 @@ namespace fsim {
 namespace {
 
 // #34 fix pass step 3 (Rob 2026-11-20): the carrier's ratings move the contact odds by kCarrierSoft of
-// what they did, the tackler's by kTacklerWeight - the same at even ratings (75), a softer curve for an
-// elusive or powerful back and more for a sure tackler.
-constexpr Scalar kCarrierSoft = Scalar(0.4);
+// what they did, the tackler's by kTacklerWeight - the same at even ratings (75). #34 the back (Rob
+// 2026-11-21): the carrier's share is back to full (0.4 flattened every carrier, returners too).
+constexpr Scalar kCarrierSoft = Scalar(1.0);
 constexpr Scalar kTacklerWeight = Scalar(1.3);
 constexpr Scalar kK(double v) { return static_cast<Scalar>(v); }
 
@@ -173,11 +173,17 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         if (goal_x_ - c.pos.x < Scalar(1.3) && c.vel.x > 1 && nearest_d < 3) {
             start_move(CarrierMove::Dive, away_side);
         } else if (in_front && closing && nearest_d < Scalar(2.8) && rng01() < w_.chance(Scalar(0.08))) {
-            const Scalar e = unit(cr_.elusiveness), s = unit(cr_.break_tackle);
+            // One mix for every carrier (#34 the back, T): juke 0.45, spin 0.1, stiff-arm 0.3, truck 0.15.
+            // Each rating now only helps its own moves. (It was a switch - elusiveness at least break
+            // tackle: juke 0.6, spin 0.15, stiff-arm 0.25; else truck 0.45, stiff-arm 0.4, juke 0.15 - and
+            // at even ratings the power mix ran 0.28 yd a carry better, so a less elusive back ran better.
+            // Juke 0.5 / truck 0.1 made the back's value flat at the top; truck 0.3 / stiff-arm 0.3 ran 11
+            // personnel 0.85 yd a carry over 12 against Cover 3 - the guard is 0.7.)
             const Scalar roll = rng01();
-            CarrierMove m;
-            if (e >= s) m = roll < Scalar(0.6) ? CarrierMove::Juke : (roll < Scalar(0.75) ? CarrierMove::Spin : CarrierMove::StiffArm);
-            else m = roll < Scalar(0.45) ? CarrierMove::Truck : (roll < Scalar(0.85) ? CarrierMove::StiffArm : CarrierMove::Juke);
+            const CarrierMove m = roll < Scalar(0.45) ? CarrierMove::Juke
+                                : roll < Scalar(0.55) ? CarrierMove::Spin
+                                : roll < Scalar(0.85) ? CarrierMove::StiffArm
+                                                      : CarrierMove::Truck;
             start_move(m, away_side);
         }
     }

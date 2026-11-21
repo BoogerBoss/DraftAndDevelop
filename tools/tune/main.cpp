@@ -412,7 +412,7 @@ int run_tackling(int reps)
         CarrierRatings r;
         double weight;
     };
-    const Kind kinds[] = {{"average back", {75, 75, 75}, 95}, {"elusive scatback", {95, 55, 70}, 85}, {"power back", {55, 95, 85}, 108}};
+    const Kind kinds[] = {{"average back", {75, 75, 75}, 95}, {"elusive 99", {99, 75, 75}, 95}, {"elusive scatback", {95, 55, 70}, 85}, {"power back", {55, 95, 85}, 108}};
     for (const Kind& k : kinds) {
         std::printf("  %-18s", k.name);
         for (int tq : {60, 75, 90}) {

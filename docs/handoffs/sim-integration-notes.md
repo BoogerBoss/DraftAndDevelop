@@ -272,3 +272,11 @@ game the user watches or plays runs the full engine (the default).
 - **The special teams coordinator:** `CoachingContext::st_coach` (0-100, 50 average) - fill it from the coaching
   record's special-teams duty when the coaching adapter is built.
 - **New stats:** `TeamStats::fakes`, `fakes_made`, `st_fouls`.
+
+### 3.12 The backs' usage (sim → management; added 2026-11-21, #34 the back, rulebook section 2)
+- **The depth chart:** `Team::rb_share` - the starting back's planned share of the back's snaps in percent; -1 (the
+  default) takes it from his stamina (62% at 75, +1.2 points a stamina point, 35-95%: a high-stamina bell cow takes
+  nearly every carry). `Team::third_down_back` - who plays 3rd and 5+: -1 the better pass-down back (0.4 hands + 0.3
+  route running + 0.3 blocking; the bench back if he's 3+ better), 0 the starter, 1 the bench back.
+- **Touches:** `PlayerLoad::carries` (designed runs he carried) and `catches` per man. Management's wear and injury odds
+  (#32) can weigh a back's touches: more carries, more wear - odds, not a cap.

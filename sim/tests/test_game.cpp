@@ -296,7 +296,7 @@ TEST_CASE("the back's vision matters now that he reads a key")
 {
     auto ypc = [](int vision) {
         double yards = 0;
-        const int n = 600;
+        const int n = 3000;
         for (int i = 0; i < n; ++i) {
             PassSetup s;
             s.run = i % 4; // the zone runs (they have a key)

@@ -359,6 +359,13 @@ struct Team {
     // The aces (overnight queue Q4): the first st_aces of the core are on almost every unit (the default
     // chart picks them first); the rest of the core rotate in when a man on a unit is tired.
     int st_aces = 5;
+    // The backs' usage (#34 the back, Rob 2026-11-21; management's depth chart): the starter's planned
+    // share of the back's snaps in percent (-1: from his stamina - Rules::energy.share_rb at 75, +1.2
+    // points per stamina point, 35-95%: a high-stamina bell cow takes nearly every carry), and who plays
+    // passing downs (3rd and 5+): -1 the better pass-down back (hands, routes, blocking; the bench back
+    // by more than 3), 0 the starter, 1 the bench back.
+    int rb_share = -1;
+    int third_down_back = -1;
     // Who fills each unit (management's special-teams depth chart; unset: default_st_depth fills it).
     SpecialTeamsDepth st_depth;
     Bench bench;
@@ -374,6 +381,7 @@ struct Team {
 struct PlayerLoad {
     Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
     int snaps = 0, engagements = 0, falls = 0;
+    int carries = 0, catches = 0; // touches (#34 the back): designed runs he carried, passes he caught - for wear
     bool out = false; // rotated out tired, until he's back to Rules::energy.back_at
     std::array<int, kSnapRoleCount> role_snaps{}; // his snaps by the role he lined up in (proposal #26)
     Scalar game_load() const { return workload / 400; }

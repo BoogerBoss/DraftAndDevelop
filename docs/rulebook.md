@@ -725,6 +725,16 @@ zones, Cover 0, and the Cover 1 robber blitz.
 - **Personnel** (section 22): against an in-line tight end (11) two-high shells x0.85 and Cover
   1 / 3 / 3 Match x1.1; against 12 or 21 (base defence) x0.7 and x1.2; against four wide (10) x1.3
   and x0.9.
+- **The run threat** (#34 the back, Rob 2026-11-21; T): a strong run game draws a safety into the box.
+  Single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k) and two-high (2, Tampa 2, 4, Palms, 2-Man) x(1 - 0.5
+  k), each at least x0.2. k = threat x situation x coordinator:
+  - threat: 0.6 x (the offense's starting back's speed, elusiveness, break tackle, trucking and vision,
+    averaged, - 75) / 20, plus after 8 carries 0.4 x (this game's yards a carry - 4.3) / 2 (each
+    part -1..1; a weak run game makes it negative: more two-high);
+  - situation: 1 on 1st / 2nd and 10 or less and 3rd and 2 or less, 0.3 on 3rd and 5+, else 0.6;
+  - the coordinator: 0.5 + play calling / 100 (1 at 50).
+  - Measured (30 games a back): single-high on 65% of snaps against a 95 back, 52% against 75, 35%
+    against 55; a 75 back's runs make 4.70 a carry against single-high, 4.92 against two-high.
 - **Front** (Rob 2026-11-19; section 16, *Fronts*; mix T): inside the 3, or 3rd / 4th and 1, the
   goal-line front on 70%; 3rd / 4th and 7+ and the two-minute drill wide 9 30%, even 50%, over and
   under 10% each (T: wide 9 at 45% - 3rd-and-long sacks 11.9% against it, 6.3% against the even
@@ -1659,8 +1669,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed).
 - **Attempt range:** within 0.9 m of touching. Beyond 0.45 m it's a lunge.
 - **The carrier's and the tackler's shares** (#34 step 3, section 31): below, every term in the
-  carrier's ratings is x0.4 of what it was and every term in the tackler's tackling x1.3, both around
-  75, so even ratings play the same. ("c" = 0.4, "k" = 1.3.)
+  tackler's tackling is x1.3, around 75, so even ratings play the same ("k" = 1.3). The carrier's
+  terms ("c") are back to full, c = 1 (#34 the back, Rob 2026-11-21: step 3's 0.4 flattened every
+  carrier, returners too).
 - **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
   2% and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added:
 
@@ -1759,8 +1770,12 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   - Presentation: the tackled carrier's ragdoll starts with a downfield push of 1.5 + 1.5 m/s per
     m of fall.
 - **AI carrier moves:** a tackler closing in front within 2.8 m gives an 8% chance per tick of a
-  move. Elusive backs: juke 60%, spin 15%, stiff-arm 25%. Strong backs: truck 45%, stiff-arm
-  40%, juke 15%. He dives for the goal line when he can get there: within 1.3 m of it (a 0.2 s
+  move: juke 45%, spin 10%, stiff-arm 30%, truck 15%, the same for every carrier, so each rating
+  only helps its own moves (#34 the back, T). (It was a switch - elusiveness at least break tackle:
+  juke 60%, spin 15%, stiff-arm 25%; else truck 45%, stiff-arm 40%, juke 15% - and at even ratings
+  the power mix ran 0.28 yd a carry better: lowering a back's elusiveness by one point gained 0.8
+  points a game. Juke 50% / truck 10% made the back's value flat at the top; truck 30% / stiff-arm
+  30% ran 11 personnel 0.85 yd a carry over 12 against Cover 3.) He dives for the goal line when he can get there: within 1.3 m of it (a 0.2 s
   lunge and the ball ahead of him), going forward faster than 1 m/s, a tackler within 3 m (Rob
   2026-11-19; T: from 2.5 m out, at the 1 he dove behind his own line into the pile - runs from
   the 1 scored 20% and lost yards 30-47%).
@@ -2372,6 +2387,14 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   88 - else the starter furthest over his slot's planned share of the snaps, if the backup is at 85+.
   Planned shares: back 62%, receivers 90%, ends 80%, tackles 68%, linebackers 93%, defensive backs
   97%. QBs never come out.
+- **The backs** (#34 the back, Rob 2026-11-21; T): the starting back's planned share comes from his
+  stamina - 62% + 1.2 points per stamina point over 75, 35-95% (a 99-stamina bell cow took 90% of
+  the snaps and 92% of the carries in 12 games, a 60-stamina back 44%) - or management's
+  `Team::rb_share`. On 3rd and 5+ the pass-down back plays: the bench back if his 0.4 x hands + 0.3
+  x route running + 0.3 x blocking is more than 3 over the starter's (or `Team::third_down_back`
+  says so), if he's above 72 energy. Each man's carries and catches are counted (`PlayerLoad::
+  carries`, `catches`) for management's wear and injury odds (#32): more touches, more wear - odds,
+  not a cap.
 - **The swing lineman** (Rob 2026-11-20): one backup offensive lineman (the default lineman less 7).
   He comes in only for a spent lineman - the tiredest under 50, if he's 10 fresher - who sits until
   he's back to 70; no planned share, so a normal line plays every snap. (T: 6 games with every
@@ -2725,6 +2748,22 @@ entry in the section it belongs to.
 - **After:** a 99 back +2.2 a game (4.7 a carry), a 60 back -1.5. What's left is mostly his speed
   (+1.35 alone), a physical rating every player shares, which the pass left alone.
 - League (400 games): 22.0 points, 4.07 a carry.
+
+### The back, again (Rob 2026-11-21: small in the middle, big at the top)
+- Rob: a top back has a big impact, so elusiveness isn't cut. Step 3's carrier share (0.4) is undone.
+- **Measured first:** a back with 60 elusiveness ran better than a 75 (+0.90 a game), and 99 was only
+  +0.53. The AI's move menu was a switch on elusiveness against break tackle, and at even ratings the
+  power menu was worth 0.28 yd a carry more. Lowering elusiveness by one point gained +0.81.
+- **The change** (section 18): one move mix for every carrier. Every rating now helps only its own
+  moves: elusiveness -0.21 / +0.93 at 60 / 99, power -0.86 / +1.43 (3,000 games, the in-between mix).
+- **Gang tackling** (Rob's item 2): tried - each free tackler within 3 m took 0.06 off the miss and
+  added 0.06 to the wrap. It cut a 99 back (+2.32 -> +1.79) and left a 60 back as he was (-2.45),
+  the opposite of the shape Rob wants, so it isn't in.
+- **Usage** (section 2, the backs) and **the run threat** (section 12).
+- **Not solved:** kick-return touchdowns and the middle of punt returns. Step 3 wasn't their cause
+  (returns didn't move with the carrier share back): 71% of the kick returns that go 40+ yards end with
+  a coverer level or in front, cutting him off at an angle; a faster returner (94) or a lighter ball
+  cost (2%) only made 40+ returns more common (9%; NFL 4.2%), still no touchdowns.
 
 ### Step 4: the line
 - **Measured first:** a 99 left end was worth +4.7 (5.4 sacks a game against a 75 tackle; real

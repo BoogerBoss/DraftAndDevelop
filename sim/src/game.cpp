@@ -327,7 +327,18 @@ void Game::prepare_snap(PassSetup& s, int o)
         auto& lo = load_[std::size_t(o)];
         auto& ld = load_[std::size_t(d)];
         const int os = unit_snaps_[std::size_t(o)][0], ds = unit_snaps_[std::size_t(d)][1];
-        rotate(lo, os, kPersonBenchRB, {&off.rec[4]}, er.share_rb, er.out_at);
+        // The backs (#34 the back): a passing-down back on 3rd and 5+, else the starter's share from his
+        // stamina (or management's), and the usual tired-man swap.
+        const Team& OT = day_[std::size_t(o)];
+        auto pass_down = [](const SkillRatings& r) { return Scalar(0.4) * Scalar(r.hands) + Scalar(0.3) * Scalar(r.route_running) + Scalar(0.3) * Scalar(r.blocking); };
+        const bool passing_down = state_.down >= 3 && state_.distance >= 5;
+        const bool bench_third = OT.third_down_back == 1 || (OT.third_down_back < 0 && pass_down(OT.bench.rb) > pass_down(OT.receivers[4]) + 3);
+        if (passing_down && bench_third && lo[std::size_t(kPersonBenchRB)].energy >= er.out_at) off.rec[4] = kPersonBenchRB;
+        else {
+            const Scalar share_rb = OT.rb_share >= 0 ? clamp(Scalar(OT.rb_share) / 100, Scalar(0), Scalar(1))
+                                                     : clamp(er.share_rb + Scalar(0.012) * Scalar(OT.receivers[4].stamina - 75), Scalar(0.35), Scalar(0.95));
+            rotate(lo, os, kPersonBenchRB, {&off.rec[4]}, share_rb, er.out_at);
+        }
         rotate(lo, os, kPersonBenchWR, {&off.rec[0], &off.rec[1], &off.rec[2], &off.rec[3]}, er.share_wr, er.out_at);
         rotate(lo, os, kPersonBenchOL, {&off.line[0], &off.line[1], &off.line[2], &off.line[3], &off.line[4]}, 1, er.ol_out_at);
         rotate(ld, ds, kPersonBenchEdge, {&def.rush[0], &def.rush[3]}, er.share_edge, er.out_at);
@@ -453,6 +464,10 @@ void Game::count_snaps(const PassReport& rep)
     };
     add(o, off_lineup_.qb, 0);
     for (int i = 0; i < 5; ++i) add(o, off_lineup_.rec[std::size_t(i)], 1 + i);
+    // Touches (#34 the back): the back's designed carries (not the QB's keep), every caught pass.
+    if (rep.run && !rep.scramble && !rep.qb_keep) ++load_[std::size_t(o)][std::size_t(off_lineup_.rec[4])].carries;
+    if (rep.outcome == PassOutcome::Complete && rep.target >= 0 && rep.target < 5)
+        ++load_[std::size_t(o)][std::size_t(off_lineup_.rec[std::size_t(rep.target)])].catches;
     for (int i = 0; i < 5; ++i) add(o, off_lineup_.line[std::size_t(i)], 6 + i);
     for (int k = 0; k < 4; ++k) add(d, def_lineup_.rush[std::size_t(k)], 11 + k);
     for (int k = 0; k < 7; ++k) add(d, def_person(rep, k), 15 + k);
@@ -1426,6 +1441,24 @@ PassSetup Game::setup_for_next()
         scale(c, heavy ? Scalar(0.7) : s.personnel == 11 ? Scalar(0.85) : Scalar(1.3));
     for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match})
         scale(c, heavy ? Scalar(1.2) : s.personnel == 11 ? Scalar(1.1) : Scalar(0.9));
+    // The run threat (#34 the back, Rob 2026-11-21; T): a strong run game draws a safety into the box -
+    // single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k), two-high x(1 - 0.5 k), k = the threat x the
+    // situation x his coordinator. The threat: 0.6 x (the starting back's running ratings - 75) / 20 and,
+    // after 8 carries, 0.4 x (this game's yards a carry - 4.3) / 2 (each -1..1). The situation: 1 on
+    // 1st / 2nd and 10 or less and 3rd and 2 or less, 0.3 on 3rd and 5+, else 0.6. The coordinator: 0.5 +
+    // play calling / 100 (1 at 50). A weak run game lets him play two-high more.
+    {
+        const SkillRatings& rb = off.receivers[4];
+        const Scalar back_q = Scalar(rb.speed + rb.elusiveness + rb.break_tackle + rb.trucking + rb.vision) / 5;
+        Scalar threat = Scalar(0.6) * clamp((back_q - 75) / 20, Scalar(-1), Scalar(1));
+        const TeamStats& ts = stats_[std::size_t(o)];
+        if (ts.rush_att >= 8) threat += Scalar(0.4) * clamp((Scalar(ts.rush_yards) / Scalar(ts.rush_att) - Scalar(4.3)) / 2, Scalar(-1), Scalar(1));
+        const bool run_down = (state_.down <= 2 && dist <= 10) || (state_.down >= 3 && dist <= 2);
+        const Scalar sit = run_down ? Scalar(1) : (state_.down >= 3 && dist >= 5) ? Scalar(0.3) : Scalar(0.6);
+        const Scalar k = threat * sit * (Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1)));
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, max(Scalar(0.2), 1 + Scalar(0.8) * k));
+        for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
+    }
     // Two-minute defense: no blitzing, keep everything in front.
     const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
     // The package (Rob 2026-11-20; section 30): matched to the personnel, the dime on passing downs.

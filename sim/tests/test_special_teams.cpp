@@ -64,10 +64,16 @@ TEST_CASE("each man on a unit plays with his own ratings: a poor core makes wors
                 // Kickoffs only: a punt's fair catch picks which ones are returned (a strong coverage gets more fair
                 // catches and the returns left are the roomy ones).
                 if (k.field_goal || k.kicking != 0 || k.setup.type != KickType::Kickoff) continue;
-                const KickReport r = KickPlay(k.setup).run();
-                if (r.result == KickResult::Returned || r.result == KickResult::ReturnTD) {
-                    yards += r.return_yards;
-                    n += 1;
+                // Each kickoff ten times on other seeds (#34 the back: ~480 returns an arm left the
+                // difference within its noise, about 0.6 yd).
+                for (int rep = 0; rep < 10; ++rep) {
+                    KickSetup ks = k.setup;
+                    ks.seed += std::uint64_t(rep) * 7777ULL;
+                    const KickReport r = KickPlay(ks).run();
+                    if (r.result == KickResult::Returned || r.result == KickResult::ReturnTD) {
+                        yards += r.return_yards;
+                        n += 1;
+                    }
                 }
             }
         }
@@ -107,7 +113,7 @@ TEST_CASE("the special teams coordinator: a strong one's returns go further than
 {
     auto returns = [](int coach) {
         double yards = 0, n = 0;
-        for (int k = 0; k < 600; ++k) {
+        for (int k = 0; k < 3000; ++k) { // (#34 the back: at 600 the difference was within its noise)
             KickSetup s;
             s.type = KickType::Kickoff;
             s.seed = 50000 + std::uint64_t(k);

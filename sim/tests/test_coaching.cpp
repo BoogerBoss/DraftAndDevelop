@@ -202,3 +202,42 @@ TEST_CASE("influence: a strong head coach and position coaches mean fewer penalt
     MESSAGE("penalties a game a team: influence 100 " << double(strong.penalties) / 24 << ", 0 " << double(weak.penalties) / 24);
     CHECK(strong.penalties < weak.penalties);
 }
+
+TEST_CASE("#34 the back: a strong run game draws a safety into the box (more single-high), which stops runs better")
+{
+    auto single_high = [](Coverage c) { return c == Coverage::Cover1 || c == Coverage::Cover3 || c == Coverage::Cover3Match; };
+    double run_yds[2] = {0, 0};
+    int runs[2] = {0, 0};
+    auto share = [&](int back) {
+        int sh = 0, n = 0;
+        for (int g = 0; g < 30; ++g) {
+            GameSetup gs;
+            gs.seed = 9700 + std::uint64_t(g);
+            SkillRatings& rb = gs.teams[0].receivers[4];
+            rb.speed = rb.elusiveness = rb.break_tackle = rb.trucking = rb.vision = back;
+            Game game(gs);
+            for (int guard = 0; guard < 400 && !game.over(); ++guard) {
+                const PassSetup s = game.setup_for_next();
+                if (game.over()) break;
+                if (!game.pending()) continue;
+                const PassReport r = PassPlay(s).run();
+                if (game.state().offense == 0) {
+                    ++n;
+                    sh += single_high(s.coverage);
+                }
+                if (s.run >= 0 && !r.scramble && back == 75) {
+                    run_yds[single_high(s.coverage) ? 1 : 0] += r.yards / kMetresPerYard;
+                    ++runs[single_high(s.coverage) ? 1 : 0];
+                }
+                game.apply(r);
+            }
+        }
+        return double(sh) / n;
+    };
+    const double strong = share(95), avg = share(75), weak = share(55);
+    MESSAGE("single-high share against a 95 / 75 / 55 back: " << strong << " / " << avg << " / " << weak
+                                                             << "; a 75 back's runs: two-high " << run_yds[0] / runs[0] << " yd, single-high " << run_yds[1] / runs[1]);
+    CHECK(strong > avg + 0.04);
+    CHECK(weak < avg - 0.03);
+    CHECK(run_yds[1] / runs[1] < run_yds[0] / runs[0]);
+}

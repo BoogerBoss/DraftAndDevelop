@@ -136,3 +136,77 @@ Likely next steps if you want another round:
 - **CB2 vs CB1:** CB2 is consistently lower, also a left/right asymmetry.
 
 League (400 games): 21.8 points, 2.77 sacks, 7.17 yards a pass.
+
+## Round 3 and the back (Rob, 2026-11-21)
+
+Rob's answers: one short round on the tight end and the right tackle; the corners against the Mike accepted; the kicker
+left. Then his rule for the back: small in the middle, big at the top, elusiveness kept. Choices: sim-34-inferences.md
+(R3-1 to R3-5, B-1 to B-11); rules: rulebook sections 1, 2, 12, 18, 31.
+
+**What changed:**
+- **The tight end:** he gets half the route runner's part of the short-route window. It moved him only about 0.2,
+  because the window isn't where his value comes from. His receiving is worth +3.4 and his blocking 0, and speed alone
+  is +2.4. A normal tight end has speed 70, the same as the linebackers who cover him, and the grid's 99 tight end has
+  speed 99.
+- **The right tackle:** on every pass the back lined up on the QB's right, and a defender in the middle counted as a
+  left-side threat. Now the back stands away from the tight end, and the middle counts for neither side. Left and right
+  are even: the ends' pressure is 2.3% / 2.4% of dropbacks, and a 60 tackle gives up 4.2 sacks a game on either side.
+- **The back:** step 3 is undone. The real problem was the AI's move menu, a switch that made a less elusive back run
+  better (one point less elusiveness gained +0.8 a game). Now every carrier uses one move mix, so each rating only helps
+  its own moves.
+  - **Usage:** the starter's share comes from his stamina (a bell cow is allowed), a pass-down back plays 3rd and 5+, and
+    touches are counted for wear.
+  - **The defence:** it calls more single-high, with a safety in the box, against a strong run game.
+  - **Gang tackling:** tried and left out. It cut a top back and left a poor one alone, the opposite of the shape you
+    want.
+
+**The grid** (3,000 games a cell, the full engine; points a game against an even team):
+
+| Slot | At 99 / at 60 | Round 2 |
+|---|---|---|
+| QB | +5.07 / -6.79 | +5.0 / -6.2 |
+| Tight end | +2.91 / -1.25 | +2.9 |
+| Back | +2.03 / -3.26 (4.51 a carry against about 4.15) | +1.3 |
+| Ends L / R | +1.58 / +1.59 | +2.6 / +1.6 |
+| Mike | +1.50 | +1.5 |
+| WR1 / WR2 | +1.12 / +0.89 | +1.7 / +1.3 |
+| Tackles L / R | +0.39 / +0.39 (60: -2.78 / -2.74) | +1.3 / +0.3 |
+| Guards L / R | +0.42 / +1.05 | +0.8 / +1.0 |
+| Corners | +0.40 / +0.51 | +1.5 / +0.7 |
+| Kicker | +0.46 | +0.5 |
+
+**Watch items:**
+
+| Item | Result |
+|---|---|
+| Edge above DT and LB | passes |
+| A 99 TE clearly beats a 60 TE | passes |
+| QB first, nobody within half | **fails**: the tight end +2.91, half the QB +2.53 |
+| Tackle above guard | **fails**: the tackles are even now but both low (+0.39), the guards' mean +0.74 |
+| The back (your new item) | **fails** on one of three parts: well below the QB (yes, +2.03 against +2.53), a 99 clearly more (yes), but an average back is +1.52 over a replacement (the 60 cell read at 68; the limit is 1.0) |
+| Corners above the Mike | reported only, as you said: +0.45 against +1.50 |
+| Kicker | reported only |
+
+So `position-values.json` stays **pending**.
+
+**Why the three fail:**
+- **The tight end:** the grid gives a 99 tight end 99 speed against linebackers at 70. A real elite tight end isn't the
+  fastest man on the field. Either the grid should raise a tight end's speed less (from his position's 70), or defences
+  should cover a star tight end with a safety. That's a decision for you.
+- **The tackles:** a 99 tackle doesn't cut sacks at all (3.07 a game against 3.00), because the sim's ends make little
+  pressure: each end about 2.5% of dropbacks, against 17% from the two tackles inside. A great tackle has little to
+  stop, so the fix is in line play (who gets pressure), not the tackles.
+- **The back's replacement level:** the 60 back has 60 speed and 60 hands, slower and worse-handed than any real
+  replacement back, so the line from 60 overstates the drop to 68. A cell at 68 (or the bench back's actual ratings)
+  would measure it directly.
+
+League (400 games): 23.1 points, 4.21 yards a carry, 7.33 a pass, 2.90 sacks (target 2.2-2.8; 2.77 before).
+
+**Not solved:** kick-return touchdowns and the middle of punt returns (sim-st-review.md). Step 3 wasn't their cause.
+
+### Questions for you
+1. **The tight end:** should the grid raise a tight end's speed from his position's norm (70) rather than to 99, or
+   should defences put a safety on a star tight end?
+2. **The tackles:** take on line play next, so the ends make more of the pressure (the real split is about 60% from the
+   edge), or accept the tackle item as it stands?
+3. **The back's replacement test:** measure it with a cell at 68 or the real bench back, rather than a line from 60?
