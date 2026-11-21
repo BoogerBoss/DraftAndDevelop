@@ -657,15 +657,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 10. **League moves and news:** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the
     transaction log becomes news with the AI GM's real "why". The storyteller keeps stories and decision cards.
 11. **Succession planner:** a 3-season future depth chart with contract ends, cliff ages and rookie-deal dates.
-12. **Saved depth charts** and a rule that the AI keeps your manual changes.
+12. **Roster management** (merged with #39, Rob 2026-11-20): saved depth charts and a rule that the AI keeps your
+    manual changes (proposal 12), plus #39's scope: practice-squad protections, the cut-down to 53, elevations and
+    call-ups, IR and return designations, waivers and claims, roster-limit warnings, and the roster page.
 
 **Staff and front office**
 13. **Staff loop:** staff mood with visible effects, clinics, raise or resign pressure, how coach salaries are set,
     coach inflow in long saves.
-14. **Analytics department:** analytics staff, in-game advice, win probability, an advanced-stats catalogue.
+14. **Analytics system** (merged with #52, Rob 2026-11-20): analytics staff, in-game advice, win probability, an
+    advanced-stats catalogue (proposal 14), plus #52's scope: one definition of the AI GM's analytics ↔ old school
+    scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.
 15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
     optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
-16. **Your career after a firing:** job offers, interviews, a résumé (02 #25).
+16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
+    interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
+    with them, plus how much you know of another GM's philosophy (#43).
 
 **League over time** (design 17 and 18 together)
 17. **Cap changes:** normal growth that varies (flat / normal / big years, announced a year ahead) plus TV-deal jumps
@@ -745,15 +751,17 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     early in the season** (if its top 50 were the true top 50, you'd know exactly whom to scout) and settle toward the
     draft; draft moves (risers and fallers through the season, all-star games, the combine, pro days); a review of
     your director's board and the draft room (03 R3, 00 §8 and the draft section) after #2 and #36.
-39. **Roster management review:** choosing practice-squad protections (when, how often, a suggested four; today the
+39. ~~**Roster management review**~~ **Merged into #12** (Rob 2026-11-20). Original: choosing practice-squad protections (when, how often, a suggested four; today the
     code auto-protects the four most valuable at the cut-down), the cut-down to 53, practice-squad elevations and
     call-ups, IR and return designations, waivers and claims, roster-limit warnings, and how it all shows on the roster
     page (Rob 2026-11-20).
-40. **Trades, contracts, free agency and AI GMs: full review** (Rob 2026-11-20): the trade screen and trade finder,
+40. **Trades, contracts, free agency and signings: screens and engine** (merged with #50, Rob 2026-11-20). The
+    review (Rob 2026-11-20): the trade screen and trade finder,
     extensions, holdouts, tags, rookie deals, the free-agency days, how AI GMs behave and are labelled (the
     "Cutthroat" GM label clashes with the team identity: rename, #24 Q7). #9 (AI valuation) and #10 (league moves)
     are the AI rules inside it. **Players' side of trades** (Rob 2026-11-20): no-trade clauses (a #45 contract
     lever), trade requests, and how a traded player, his old locker room and his new one react (#5, #6 hooks).
+    **The engine (was #50):** see #50's text below, now part of this item.
 41. **Approval groups review** (Rob 2026-11-20): the five groups (owner, staff, players, fans, media; 05 S7, 00 §12):
     what moves each, how each shows, what each does to you (owner patience, free agents' interest, staff mood, the
     locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
@@ -764,7 +772,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     leak rumours. **The opening ask's inflation** (tough agents ~15–25 % over his price, fair 5–10 %, quick closers
     0–5 %, plus leverage) **hooks into relationships:** the agent's with your front office and the player's with your
     team (loyalty, happiness, #5). Today only #9 §8's ±1 round touches the agent relationship.
-43. **Front-office carousel:** AI GMs and directors hired and fired, bringing their philosophies with them (#9 Q2);
+43. ~~**Front-office carousel**~~ **Merged into #16** (Rob 2026-11-20). Original: AI GMs and directors hired and fired, bringing their philosophies with them (#9 Q2);
     how much you know of another GM's philosophy (the label public, the scale words learned through dealings with
     him).
 44. **GM football philosophy:** positional values that move pay and trades, not only the draft board (today a ±2
@@ -807,7 +815,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     facilities), diminishing returns, how revenue and the owner's minimum and maximum per area shape it, how AI teams
     split theirs by owner and GM type, and balance: no area a must-max or a dead spend, rich and poor markets both
     viable. Soak: spend by area and its effect across teams and seasons.
-50. **Player signing and cap planning engine** (Rob 2026-11-20): the backend behind every way a player joins or
+50. ~~**Player signing and cap planning engine**~~ **Merged into #40** (Rob 2026-11-20); the scope stays here for reference: the backend behind every way a player joins or
     stays, for AI teams and your delegated GM, in one model with #9's valuation: **multi-year cap planning**
     (when to extend, restructure, cut or accept dead money, June-1 timing, front-loading, using rollover; the GM's
     cap-management rating), **free agency** (market pre-pass, budgets, bidding, verbal agreements, quiet weeks),
@@ -821,7 +829,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     ratings, 07 V4), owner patience and goals, fog width and scouting speed, injury and development rates if any,
     trade and negotiation leniency (or none: one AI, 03 #38), the money and cap, what changes mid-save, and what the
     league records and achievements note about the setting. Soak each preset.
-52. **Analytics system, full review** (Rob 2026-11-20): one design for what analytics is in the game: the AI GM's
+52. ~~**Analytics system, full review**~~ **Merged into #14** (Rob 2026-11-20). Original: one design for what analytics is in the game: the AI GM's
     analytics ↔ old school scale (one list of everything it does, today spread across #9 production vs scouts' eye,
     age curves and pick values; #14 department size, game-day lean and model-report weight; #18 rule-change
     reactions), your analytics department and staff (#14), the advanced stats and models it produces, how its advice
