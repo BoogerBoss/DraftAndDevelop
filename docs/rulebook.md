@@ -650,8 +650,9 @@ middle as a robber instead.
     outside, 9-11% sacks.)
 - **Pickups** use the same hand fight as the line (section 16). As a rusher, a blitzer has his
   speed, strength = (hit power + tackling) / 2 - 15, technique 55, power moves = hit power - 10,
-  finesse 60. As a blocker, the back has strength = break tackle - 20 and
-  technique = anticipation - 20, both at least 30.
+  finesse 60. As a blocker, the back has strength = (break tackle + blocking) / 2 + 5 and technique =
+  blocking + 5, both at least 30 (#34 round 4, T: it was break tackle - 20 and anticipation - 20, 55
+  each at 75; his blocking now counts - the third-down back's pass blocking).
 - **Green dog:** a man defender whose man stays in to block joins the rush.
 - **Free rusher:** a blitzer nobody picks up reaches the line unblocked (counted in tuning).
 - **Hot throw:** after 0.45 s, a free blitzer within 5 yd of the QB triggers the hot check.
@@ -725,6 +726,12 @@ zones, Cover 0, and the Cover 1 robber blitz.
 - **Personnel** (section 22): against an in-line tight end (11) two-high shells x0.85 and Cover
   1 / 3 / 3 Match x1.1; against 12 or 21 (base defence) x0.7 and x1.2; against four wide (10) x1.3
   and x0.9.
+- **A safety on the star tight end** (#34 round 4, Rob 2026-11-21; T): in Cover 1 (not the robber
+  blitz), against an in-line tight end whose speed, route running and hands average more than 75 (an
+  average tight end's is 73), with chance 0.8 x min(1, that margin / 15) x (0.5 + play calling / 100),
+  the box safety covers him in man (5 yd off, inside shade) and the linebacker who had him is the
+  robber. Measured: a star tight end (99 routes and hands, speed 90) draws it on 78% of Cover 1 snaps,
+  an average one never.
 - **The run threat** (#34 the back, Rob 2026-11-21; T): a strong run game draws a safety into the box.
   Single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k) and two-high (2, Tampa 2, 4, Palms, 2-Man) x(1 - 0.5
   k), each at least x0.2. k = threat x situation x coordinator:
@@ -1245,6 +1252,11 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 ## 16. Line play
 
 `RushPair` (drill.cpp). HANDOFF decision 20: physics moves them, ratings rolls decide.
+- **The interior grip** (#34 round 4, T; sourced: docs/research/position-profiles-and-pressure.md B):
+  in pass protection an interior pair's hands (not the ends' and tackles', not on runs) are 1.6 times
+  as hard to tear free from - inside, help on both shoulders, no room for a move. Before, on even teams
+  interior rushers beat their block within 2.5 s on 27.6% of rushes and the ends on 29%; ESPN's pass
+  rush win rate is about 10% inside and 16-22% on the edge. Now 9.5% inside, 29% on the edge.
 - **The ratings line play reads** (#34 step 4, section 31): every lineman rating that sets his body and
   his hand fight - strength, footwork, technique, balance, anticipation, speed, power and finesse moves
   - is read at 75 + 0.6 x (rating - 75) **above 75 only** (`line_play_ratings`; discipline isn't; #34
@@ -2764,6 +2776,36 @@ entry in the section it belongs to.
   (returns didn't move with the carrier share back): 71% of the kick returns that go 40+ yards end with
   a coverer level or in front, cutting him off at an angle; a faster returner (94) or a lighter ball
   cost (2%) only made 40+ returns more common (9%; NFL 4.2%), still no touchdowns.
+
+### Round 4 (Rob, 2026-11-21: elite profiles, the pressure split, a real bench back)
+- **The grid's profiles** (tools/tune; backlog #57's first numbers): a slot's skills go to the level,
+  its speed only to its position's sourced profile - the combine 40 tiers in
+  docs/research/position-profiles-and-pressure.md, converted at v x (the 40's gap) / (the average 40 -
+  0.9 s), 0.02 m/s a rating point:
+
+  | Slot | Default | Profile at 99 | Profile at 60 |
+  |---|---|---|---|
+  | Wide receivers | 75 | 92 | 70 |
+  | Tight end | 70 | 82 | 63 |
+  | Back | 75 | 84 | 63 |
+  | Corners, nickel | 75 | 85 | 72 |
+  | Safeties | 75 | 87 | 71 |
+  | Mike | 75 | 92 | 68 |
+  | Sam / Will | 70 | 87 | 63 |
+  | Tackles (linemen's speed scale) | 50 | 64 | 45 |
+  | Guards, centre | 75 | 91 | 73 |
+  | Interior tackles | 75 | 86 | 72 |
+  | Ends | 83 | 97 | 78 |
+
+  Strength, the QB, the kickers and the special teamers keep the level (no sourced tiers).
+- **The back's replacement test:** a cell at a real bench back - skills 68 (the sim's backups are 7
+  under), speed 63 (the backup tier).
+- **A safety on a star tight end** (section 12) and **the interior grip** (section 16). The back's
+  pickup uses his blocking (section 13, pickups).
+- **The pressure split, measured** (even teams; NFL from PFF 2017): the ends now make about 34% of the
+  sacks, interior linemen about 27%, blitzers 38% (NFL about 58 / 30 / 12). Of all sacks, 28% are a
+  blitzer whose assigned pickup never got hands on him. The next step is the pickups' timing and
+  the ends turning their wins (29% of rushes) into pressure. The interior is now right.
 
 ### Step 4: the line
 - **Measured first:** a 99 left end was worth +4.7 (5.4 sacks a game against a 75 tackle; real

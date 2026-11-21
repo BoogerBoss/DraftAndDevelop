@@ -1597,6 +1597,15 @@ PassSetup Game::setup_for_next()
         const Scalar margin = best_r - (sum - best_r) / 3;
         if (best >= 0 && margin >= 4 && u01() < Scalar(0.8) * clamp(Scalar(dc.bracket) / 100, 0, 1)) s.bracket = best;
     }
+    // A safety on the star tight end (#34 round 4, Rob 2026-11-21; T): in Cover 1 (not the robber blitz),
+    // against an in-line tight end whose speed, routes and hands average more than 75 (an average tight
+    // end's is 73), with chance 0.8 x min(1, that margin / 15) x (0.5 + the coordinator's play calling / 100).
+    if (s.coverage == Coverage::Cover1 && !s.blitz && s.personnel >= 11 && !s.te_flex) {
+        const SkillRatings& te = off.tight_end;
+        const Scalar q = Scalar(te.speed + te.route_running + te.hands) / 3 - 75;
+        if (q > 0 && u01() < Scalar(0.8) * min(Scalar(1), q / 15) * (Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1))))
+            s.te_safety = true;
+    }
     // The run check at the line (Rob 2026-11-18; T): on a called run the QB looks for defenders
     // walked up into the box beyond the Mike (passplay.h LineLook) and sees them with chance 0.5 +
     // 0.45 x decisions (0.84 at 75). Against Cover 0 (nobody deep) he bounces it to the outside zone

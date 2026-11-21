@@ -441,6 +441,10 @@ struct PassReport {
     bool motion = false;           // a receiver was in motion at the snap (the QB knew man or zone)
     DefPackage package = DefPackage::Auto; // the defence's package as played (Base / Nickel / Dime / BigNickel)
     bool te_flex = false;          // the tight end was flexed into the slot
+    bool te_safety = false;        // a safety had the tight end in man (Cover 1, #34 round 4)
+    int sacked_by = -1;            // who made the sack: 0-3 a down lineman, 4-10 a defender (4 + slot)
+    int sack_pickup = 0;           // a blitzer's sack: his pickup 1 never got hands on him, 2 he shed it (+2: the back's); 0 none (tuning)
+    std::array<Scalar, 4> shed_at{-1, -1, -1, -1}; // when each down lineman first beat his block (s; -1 never; tuning, run() only)
     int stayed_in = 0;             // tight ends or fullbacks kept in to block at the snap (section 22)
     int screen = 0;                // a screen: 1 the bubble, 2 the back's slip screen
     bool qb_keep = false;          // a zone read: the QB kept it
@@ -483,6 +487,7 @@ struct PassSetup {
     Scalar yards_to_goal = 65;
     // The call's tags (the defensive play caller sets them):
     int bracket = -1;              // receiver to double (Cover 1 / 2-Man), -1 none
+    bool te_safety = false;        // Cover 1: the box safety takes the in-line tight end in man, his linebacker robs (#34 round 4)
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
     RunCheck run_check = RunCheck::None; // the offense's check at the line (logged; run already holds the new call)
     // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a

@@ -104,6 +104,7 @@ constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate
 constexpr Scalar kRouteWindow = Scalar(2.5); // #34 round 2: a short throw's contest, less for a route runner
 constexpr Scalar kStrideCatch = Scalar(2.5); // #34 round 2: the catch's slowdown, less for a route runner
 constexpr Scalar kCoverWindow = Scalar(3.0); // #34 round 2: the contest, more for a good cover man
+constexpr int kBackPickup = 5; // #34 round 4: the back's pickup ratings over his blocking
 constexpr Scalar kTeRouteShare = Scalar(0.5); // #34 round 3: a tight end gets this share of the two above
 
 } // namespace
@@ -875,6 +876,8 @@ BodyId PassPlay::human_body() const { return phase_ == PlayPhase::AfterCatch ? c
 PassReport PassPlay::run()
 {
     while (!over()) step(nullptr);
+    for (std::size_t k = 0; k < 4 && k < pairs_.size(); ++k)
+        if (pairs_[k] && pairs_[k]->rusher() == dl_[k]) report_.shed_at[k] = pairs_[k]->shed_time();
     return report_;
 }
 
@@ -3222,6 +3225,12 @@ void PassPlay::check_rush()
         const bool engaged = held_by_blocker(d);
         if (!engaged && dist < r.params.radius + q.params.radius + Scalar(0.6)) { // arms out: he's got him
             if (slips_sack(d)) continue; // he slips it (12 7.3)
+            for (int k = 0; k < 4; ++k)
+                if (dl_[std::size_t(k)] == d) report_.sacked_by = k;
+            for (int i = 0; i < 7; ++i)
+                if (defenders_[std::size_t(i)] == d) report_.sacked_by = 4 + i;
+            for (const Pickup& pk : pickups_)
+                if (pk.pair->rusher() == d) report_.sack_pickup = (pk.pair->shed_time() >= 0 ? 2 : 1) + (pk.back ? 2 : 0);
             w_.knock_down(qb_);
             end(PassOutcome::Sack);
             return;
@@ -3674,11 +3683,13 @@ void PassPlay::pick_up(BodyId blocker, int defender, bool back, const LinemanRat
     rr.pursuit = dr.pursuit;
     LinemanRatings br = ratings ? *ratings : setup_.line[2];
     if (back) {
-        // The back in pass protection: willing, but no lineman.
+        // The back in pass protection: willing, but no lineman. His blocking sets his hands and his
+        // strength (#34 round 4, T: it was break tackle - 20 and anticipation - 20, 55 each at 75, and
+        // blitzers beating the back or a lineman's pickup made 33% of all sacks; NFL blitzers about 12%).
         const SkillRatings& rb = setup_.receivers[4];
         br = LinemanRatings::overall(55, rb.weight);
-        br.strength = std::max(30, rb.break_tackle - 20);
-        br.technique = std::max(30, rb.anticipation - 20);
+        br.strength = std::max(30, (rb.break_tackle + rb.blocking) / 2 + kBackPickup);
+        br.technique = std::max(30, rb.blocking + kBackPickup);
         br.anticipation = rb.anticipation;
         br.speed = rb.speed;
         back_blocking_ = true;

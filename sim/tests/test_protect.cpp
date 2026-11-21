@@ -320,3 +320,24 @@ TEST_CASE("#34 round 3: the back lines up away from the tight end, and the slide
     CHECK(left > n * 3 / 10);
     CHECK(left < n * 7 / 10);
 }
+
+TEST_CASE("#34 round 4: inside, the hands are harder to tear free from - interior rushers win far less often than edges")
+{
+    // ESPN's pass rush win rate (a win: beating the block within 2.5 s): edges about 16-22%, interior
+    // linemen about 10%. Even ratings, 11-on-11 dropbacks.
+    int edge = 0, inside = 0, n = 0;
+    for (int i = 0; i < 600; ++i) {
+        PassSetup s = eleven(kSmash, i % 2 ? Coverage::Cover3 : Coverage::Cover2, 9100 + std::uint64_t(i));
+        const PassReport r = PassPlay(s).run();
+        if (r.run) continue;
+        for (int k = 0; k < 4; ++k) {
+            const bool won = r.shed_at[std::size_t(k)] >= 0 && r.shed_at[std::size_t(k)] < Scalar(2.5);
+            (k == 0 || k == 3 ? edge : inside) += won;
+        }
+        ++n;
+    }
+    const double e = edge / (2.0 * n), in = inside / (2.0 * n);
+    MESSAGE("won within 2.5 s: edges " << e << ", interior " << in << " (" << n << " dropbacks)");
+    CHECK(in < 0.15);
+    CHECK(e > in * 1.8);
+}

@@ -12,6 +12,7 @@ namespace {
 
 constexpr Scalar kCounterK = Scalar(0.8);        // #34 step 4: the counter's weight on technique and on the move's skill
 constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
+constexpr Scalar kInteriorGrip = Scalar(1.6);
 constexpr Scalar kStrengthSpread = Scalar(300); // #34 step 4: a lineman's drive force per unit of strength (N; was 650)
 constexpr Scalar kLineSpread = Scalar(0.6);     // #34 step 4: line play reads ratings at 75 + this x (rating - 75)
 
@@ -478,6 +479,11 @@ Input RushPair::apply_move(Input in, Vec2 qb)
     }
     w_.set_modifiers(rusher_, r_drive, r_pad, r_base);
     w_.set_modifiers(blocker_, b_drive, b_pad, b_base);
+    // The interior grip (#34 round 4, T): inside, in a phone booth with help on both shoulders, the hands
+    // are harder to tear free from - break force x kInteriorGrip. (Even teams: interior rushers beat their
+    // block within 2.5 s on 27.6% of rushes and the ends on 29%; ESPN's win rate is about 10% for
+    // interior linemen, 16-22% for edges.)
+    if (!edge_ && !run_) hands.break_force *= kInteriorGrip;
     const LinkId l = w_.link_between(blocker_, rusher_);
     if (l != kNoLink) w_.set_link_params(l, hands);
     return in;

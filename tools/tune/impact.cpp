@@ -68,6 +68,59 @@ void line(LinemanRatings& r, int v, std::initializer_list<int LinemanRatings::*>
 using S = SkillRatings;
 using L = LinemanRatings;
 
+// Position profiles (#34 round 4; backlog #57): the physical ratings a slot gets at a level. Each row:
+// the slot, which rating, its value at 60 and at 99 (sourced: docs/research/position-profiles-and-pressure.md);
+// at 75 it keeps the even team's own value, and the other levels sit on straight lines between.
+struct Profile {
+    const char* slot;
+    std::function<int&(Team&)> field;
+    int at60, at99;
+};
+const std::vector<Profile>& position_profiles();
+
+void apply_profile(const std::string& id, Team& t, int lv)
+{
+    static Team base{}; // the defaults (the even team changes only the QB)
+    for (const Profile& p : position_profiles()) {
+        if (id != p.slot) continue;
+        const int b = p.field(base);
+        const double x = lv >= 75 ? b + (lv - 75) / 24.0 * (p.at99 - b) : b - (75 - lv) / 15.0 * (b - p.at60);
+        p.field(t) = int(std::lround(x));
+    }
+}
+
+// The speed profiles (#34 round 4; backlog #57's first numbers). From the combine 40s by tier in
+// docs/research/position-profiles-and-pressure.md A3 (elite ~ the prospect mean less 1 SD, average starter,
+// backup ~ the prospect mean): his sim top speed moves by v x (the 40's gap) / (the average 40 - 0.9 s),
+// at 0.02 m/s a point (skill players 7.8 + 2 x speed, linemen 5.5 + 2 x speed). The 99 level is the elite
+// tier, the 60 level the backup tier; skills still go to the level. Strength, the QB, the kickers and the
+// special teamers keep the level (no sourced tiers).
+const std::vector<Profile>& position_profiles()
+{
+    auto rec = [](int k) { return [k](Team& t) -> int& { return t.receivers[std::size_t(k)].speed; }; };
+    auto def = [](int k) { return [k](Team& t) -> int& { return t.defenders[std::size_t(k)].speed; }; };
+    auto ol = [](int k) { return [k](Team& t) -> int& { return t.line[std::size_t(k)].speed; }; };
+    auto dl = [](int k) { return [k](Team& t) -> int& { return t.rush[std::size_t(k)].speed; }; };
+    static const std::vector<Profile> p = {
+        {"WR1", rec(0), 70, 92},  {"WR2", rec(3), 70, 92},  {"SLOT", rec(1), 70, 92},          // WR 4.35 / 4.48 / 4.52
+        {"TE", [](Team& t) -> int& { return t.tight_end.speed; }, 63, 82},                       // TE 4.60 / 4.70 / 4.76
+        {"HB", rec(4), 63, 84},                                                                  // RB 4.42 / 4.49 / 4.58
+        {"CB1", def(0), 72, 85},  {"CB2", def(1), 72, 85},  {"NICKEL", def(2), 72, 85},        // CB 4.40 / 4.48 / 4.50
+        {"S1", def(5), 71, 87},   {"S2", def(6), 71, 87},                                      // S 4.45 / 4.54 / 4.57
+        {"MIKE", def(4), 68, 92},                                                                // LB 4.56 / 4.70 / 4.76
+        {"SAMWILL", [](Team& t) -> int& { return t.backers[0].speed; }, 63, 87},
+        {"LT", ol(0), 45, 64},    {"RT", ol(4), 45, 64},                                       // OT 5.06 / 5.25 / 5.32
+        {"LG", ol(1), 73, 91},    {"C", ol(2), 73, 91},     {"RG", ol(3), 73, 91},            // OG / C 5.10 / 5.30 / 5.33
+        {"DT", dl(1), 72, 86},    {"DT2", dl(2), 72, 86},                                      // DT 4.93 / 5.06 / 5.10
+        {"LE", dl(0), 78, 97},    {"RE", dl(3), 78, 97},                                       // EDGE 4.60 / 4.75 / 4.80
+    };
+    return p;
+}
+
+// The bench back (#34 round 4, Rob: the back's replacement test against a real bench back): skills at
+// 68 (the sim's backups are 7 under) and the backup tier's speed.
+constexpr int kBenchBackLevel = 68, kBenchBackSpeed = 63;
+
 std::vector<Slot> slots()
 {
     const auto ol = [](int k) {
@@ -93,7 +146,7 @@ std::vector<Slot> slots()
             skill(t.defenders[std::size_t(k)], v, {&S::speed, &S::play_recognition, &S::anticipation, &S::ball_skills, &S::pursuit, &S::tackling, &S::man_coverage});
         };
     };
-    return {
+    std::vector<Slot> v = {
         {"QB", "QB", "QB", "arm, accuracy, decisions, pocket (every QB rating the sim keeps)", true, [](Team& t, int v) { t.qb.arm = t.qb.accuracy = t.qb.decisions = t.qb.pocket = v; }},
         {"LT", "line 0 (left tackle)", "LT", ol_fields, true, ol(0)},
         {"RT", "line 4 (right tackle)", "RT", ol_fields, true, ol(4)},
@@ -156,6 +209,17 @@ std::vector<Slot> slots()
         {"STC", "the special teams coordinator (CoachingContext::st_coach)", "ST coordinator", "st_coach = 50 + 2 x (level - 75)", false,
          [](Team& t, int v) { t.coaching.st_coach = std::clamp(50 + 2 * (v - 75), 0, 100); }},
     };
+    // Position profiles (#34 round 4, Rob 2026-11-21; backlog #57): a slot's skills go to the level, its
+    // physical ratings only to its position's profile - see position_profiles().
+    for (Slot& s : v) {
+        auto inner = s.set;
+        const std::string id = s.id;
+        s.set = [inner, id](Team& t, int lv) {
+            inner(t, lv);
+            apply_profile(id, t, lv);
+        };
+    }
+    return v;
 }
 
 // The even team: the tuner's even team with the QB's three ratings at 75 too (the sim's default QB is 80).
@@ -293,6 +357,20 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         res.push_back(r);
     }
 
+    // The bench back (#34 round 4): one more cell - the back at a real bench back's profile.
+    Cell bench_back;
+    bool have_bench = false;
+    for (const Slot* s : grid) {
+        if (std::string(s->id) != "HB") continue;
+        bench_back = compare(base, run(games, fast, [&](Team& t) {
+            s->set(t, kBenchBackLevel);
+            t.receivers[4].speed = kBenchBackSpeed;
+        }));
+        have_bench = true;
+        std::printf("HB bench back (skills %d, speed %d): %+6.2f (%.2f)\n", kBenchBackLevel, kBenchBackSpeed, bench_back.margin, bench_back.se);
+        std::fflush(stdout);
+    }
+
     // Spot checks in the full engine (proposal: fast mode's values must match within the error).
     struct Spot {
         const char* id;
@@ -358,12 +436,12 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
         std::snprintf(buf, sizeof buf, "tackles %+.2f / %+.2f (mean %+.2f), guards %+.2f / %+.2f (mean %+.2f)", m99("LT"), m99("RT"), tk, m99("LG"), m99("RG"), gd);
         watch.push_back({"A 99 tackle above a 99 guard", buf, tk > gd});
         // The back (Rob 2026-11-21, replacing "a 99 back below a 99 WR"): small in the middle, big at the top -
-        // well below the QB (under half of him), an average back close to replacement (the bench back, 7
-        // under: the 60 cell read at 68 on a straight line, within a point a game), a 99 back clearly more
-        // (over a point, about 3 standard errors). Back against WR: reported, the data decides.
-        const double hb = m99("HB"), wr = mean2("WR1", "WR2"), rep = m60("HB") * 7.0 / 15.0;
-        std::snprintf(buf, sizeof buf, "back %+.2f at 99 (half the QB %+.2f); an average back over a replacement (68) %+.2f; outside receivers' mean %+.2f",
-                      hb, 0.5 * q, -rep, wr);
+        // well below the QB (under half of him), an average back close to replacement (within a point a game
+        // of the bench back's cell, round 4: a real bench back's profile), a 99 back clearly more (over a
+        // point, about 3 standard errors). Back against WR: reported, the data decides.
+        const double hb = m99("HB"), wr = mean2("WR1", "WR2"), rep = have_bench ? bench_back.margin : std::nan("");
+        std::snprintf(buf, sizeof buf, "back %+.2f at 99 (half the QB %+.2f); an average back over the bench back (skills %d, speed %d) %+.2f; outside receivers' mean %+.2f",
+                      hb, 0.5 * q, kBenchBackLevel, kBenchBackSpeed, -rep, wr);
         watch.push_back({"RB small in the middle, big at the top: well below the QB, average near replacement, 99 clearly more", buf,
                          hb < 0.5 * q && -rep < 1.0 && hb > 1.0});
         const double edge = mean2("LE", "RE"), cb = mean2("CB1", "CB2"), idl = mean2("DT", "DT2"), lb = m99("MIKE");
@@ -568,7 +646,7 @@ int run_diag(int games, const char* ids, const char* lvls)
         while (*p && *p != ',') ++p;
         if (*p) ++p;
     }
-    enum { DROP, SACK, ATT, COMP, INT, PYDS, SEP, TIGHT, CONT, PBU, YAC, RUSH, RYDS, AWAY, PRESS, TTT, BLIND, BINT, BPLAY, DLANE, DMIN, FATT, FCOMP, FYDS, FSEP, FCONT, FINT, FPBU, SLL, SLR, HSL, HSR, FSL, FSR, JET, PDL0, PDL3, PDLM, CHIP, N };
+    enum { DROP, SACK, ATT, COMP, INT, PYDS, SEP, TIGHT, CONT, PBU, YAC, RUSH, RYDS, AWAY, PRESS, TTT, BLIND, BINT, BPLAY, DLANE, DMIN, FATT, FCOMP, FYDS, FSEP, FCONT, FINT, FPBU, SLL, SLR, HSL, HSR, FSL, FSR, JET, PDL0, PDL3, PDLM, CHIP, PENG, IN_T, EDGE_T, SKE, SKI, SKO, DBL, WINE, WINI, SKU, SKP, PK1, PK2, PK3, PK4, N };
     const std::string want = std::string(",") + ids + ",";
     for (const Slot& s : all) {
         if (want.find(std::string(",") + s.id + ",") == std::string::npos) continue;
@@ -609,8 +687,13 @@ int run_diag(int games, const char* ids, const char* lvls)
                         x[FSR] += r.protection == Protection::SlideR || r.protection == Protection::SevenR || r.protection == Protection::MaxR;
                         x[JET] += r.protection == Protection::Jet;
                         x[CHIP] += r.chip;
-                        if (r.pressured) { x[PDL0] += r.pressure_by == 0; x[PDL3] += r.pressure_by == 3; x[PDLM] += r.pressure_by == 1 || r.pressure_by == 2; }
-                        if (r.outcome == PassOutcome::Sack) x[SACK] += 1;
+                        if (r.pressured) { x[PDL0] += r.pressure_by == 0; x[PDL3] += r.pressure_by == 3; x[PDLM] += r.pressure_by == 1 || r.pressure_by == 2; x[PENG] += (r.pressure_by == 1 || r.pressure_by == 2) && r.pressure_engaged; x[IN_T] += (r.pressure_by == 1 || r.pressure_by == 2) ? r.pressure_time : 0; x[EDGE_T] += (r.pressure_by == 0 || r.pressure_by == 3) ? r.pressure_time : 0; }
+                        x[DBL] += r.doubles > 0;
+                        for (int k = 0; k < 4; ++k) {
+                            const bool won = r.shed_at[std::size_t(k)] >= 0 && r.shed_at[std::size_t(k)] < 2.5;
+                            (k == 0 || k == 3 ? x[WINE] : x[WINI]) += won;
+                        }
+                        if (r.outcome == PassOutcome::Sack) { x[SACK] += 1; x[SKE] += r.sacked_by == 0 || r.sacked_by == 3; x[SKI] += r.sacked_by == 1 || r.sacked_by == 2; x[SKO] += r.sacked_by >= 4 || r.sacked_by < 0; x[SKU] += r.sacked_by >= 4 && r.pressure_source == PressureSource::UnblockedBlitz; x[SKP] += r.sacked_by >= 4 && r.pressure_source == PressureSource::BlitzBeatPickup; x[PK1] += r.sack_pickup == 1; x[PK2] += r.sack_pickup == 2; x[PK3] += r.sack_pickup == 3; x[PK4] += r.sack_pickup == 4; }
                         else if (r.thrown_away) x[AWAY] += 1;
                         else if (r.target >= 0 && !r.scramble) {
                             x[ATT] += 1;
@@ -656,6 +739,15 @@ int run_diag(int games, const char* ids, const char* lvls)
                 std::printf("%-7s %3d   sides (%s): count slide L %4.1f%% R %4.1f%% | half slide L %4.1f%% R %4.1f%% full L %4.1f%% R %4.1f%% jet %4.1f%% chip %4.1f%% | pressure by DL0 %4.1f%% DL3 %4.1f%% inside %4.1f%% of drops\n", s.id, v,
                             o == 0 ? "home off" : "away off", 100 * x[SLL] / x[DROP], 100 * x[SLR] / x[DROP], 100 * x[HSL] / x[DROP], 100 * x[HSR] / x[DROP],
                             100 * x[FSL] / x[DROP], 100 * x[FSR] / x[DROP], 100 * x[JET] / x[DROP], 100 * x[CHIP] / x[DROP], 100 * x[PDL0] / x[DROP], 100 * x[PDL3] / x[DROP], 100 * x[PDLM] / x[DROP]);
+                std::printf("%-7s %3d   pressure (%s): inside engaged %4.1f%% of inside, at %4.2f s; edges at %4.2f s\n", s.id, v, o == 0 ? "home off" : "away off",
+                            100 * x[PENG] / std::max(1.0, x[PDLM]), x[IN_T] / std::max(1.0, x[PDLM]), x[EDGE_T] / std::max(1.0, x[PDL0] + x[PDL3]));
+                std::printf("%-7s %3d   sacks (%s): edge %4.1f%% inside %4.1f%% other %4.1f%% | pressure: edge %4.1f%% inside %4.1f%% other %4.1f%% of pressures | a double on %4.1f%% of drops | won within 2.5 s: edge %4.1f%% inside %4.1f%% of rushes\n",
+                            s.id, v, o == 0 ? "home off" : "away off", 100 * x[SKE] / std::max(1.0, x[SACK]), 100 * x[SKI] / std::max(1.0, x[SACK]),
+                            100 * x[SKO] / std::max(1.0, x[SACK]), 100 * (x[PDL0] + x[PDL3]) / std::max(1.0, x[PRESS]), 100 * x[PDLM] / std::max(1.0, x[PRESS]),
+                            100 * (x[PRESS] - x[PDL0] - x[PDL3] - x[PDLM]) / std::max(1.0, x[PRESS]), 100 * x[DBL] / x[DROP], 50 * x[WINE] / x[DROP], 50 * x[WINI] / x[DROP]);
+                std::printf("%-7s %3d   blitz sacks (%s): unblocked %4.1f%% beat the pickup %4.1f%% of all sacks (a lineman's: never on him %4.1f%%, shed %4.1f%%; the back's: never %4.1f%%, shed %4.1f%%); sacks %.2f%% of drops\n", s.id, v,
+                            o == 0 ? "home off" : "away off", 100 * x[SKU] / std::max(1.0, x[SACK]), 100 * x[SKP] / std::max(1.0, x[SACK]), 100 * x[PK1] / std::max(1.0, x[SACK]),
+                            100 * x[PK2] / std::max(1.0, x[SACK]), 100 * x[PK3] / std::max(1.0, x[SACK]), 100 * x[PK4] / std::max(1.0, x[SACK]), 100 * x[SACK] / x[DROP]);
             }
             for (int o = 0; o < 2; ++o) {
                 const double* x = t + o * N;

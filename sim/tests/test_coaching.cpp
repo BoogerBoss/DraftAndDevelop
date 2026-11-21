@@ -241,3 +241,48 @@ TEST_CASE("#34 the back: a strong run game draws a safety into the box (more sin
     CHECK(weak < avg - 0.03);
     CHECK(run_yds[1] / runs[1] < run_yds[0] / runs[0]);
 }
+
+TEST_CASE("#34 round 4: a star tight end draws a safety in Cover 1; an average one doesn't")
+{
+    // The coverage itself: the box safety plays man on the in-line tight end, the linebacker robs.
+    {
+        PassSetup s;
+        s.play = 2;
+        s.coverage = Coverage::Cover1;
+        s.full_line = true;
+        s.personnel = 11;
+        s.te_side = 1;
+        s.te_safety = true;
+        s.seed = 77;
+        PassPlay p(s);
+        CHECK(p.report().te_safety);
+        CHECK(p.job(6) == Job::Man);
+        CHECK((p.job(2) == Job::Robber || p.job(3) == Job::Robber));
+    }
+    auto rate = [](int te) {
+        int shaded = 0, cover1 = 0;
+        for (int g = 0; g < 20; ++g) {
+            GameSetup gs;
+            gs.seed = 9900 + std::uint64_t(g);
+            SkillRatings& t = gs.teams[0].tight_end;
+            t.speed = te >= 90 ? 90 : 70;
+            t.route_running = t.hands = te;
+            Game game(gs);
+            for (int guard = 0; guard < 400 && !game.over(); ++guard) {
+                const PassSetup s = game.setup_for_next();
+                if (game.over()) break;
+                if (!game.pending()) continue;
+                if (game.state().offense == 0 && s.coverage == Coverage::Cover1 && !s.blitz && s.personnel >= 11 && !s.te_flex) {
+                    ++cover1;
+                    shaded += s.te_safety;
+                }
+                game.apply(PassPlay(s).run());
+            }
+        }
+        return double(shaded) / std::max(1, cover1);
+    };
+    const double star = rate(99), avg = rate(75);
+    MESSAGE("Cover 1 snaps with a safety on the tight end: a star " << star << ", an average one " << avg);
+    CHECK(star > 0.5);
+    CHECK(avg == doctest::Approx(0.0));
+}

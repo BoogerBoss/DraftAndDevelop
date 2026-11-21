@@ -210,3 +210,69 @@ League (400 games): 23.1 points, 4.21 yards a carry, 7.33 a pass, 2.90 sacks (ta
 2. **The tackles:** take on line play next, so the ends make more of the pressure (the real split is about 60% from the
    edge), or accept the tackle item as it stands?
 3. **The back's replacement test:** measure it with a cell at 68 or the real bench back, rather than a line from 60?
+
+## Round 4 (Rob, 2026-11-21: elite profiles, the pressure split, a real bench back)
+
+Choices: sim-34-inferences.md R4-1 to R4-10. Rules: rulebook sections 12, 13, 16 and 31 (round 4). Sources:
+docs/research/position-profiles-and-pressure.md.
+
+**What changed:**
+- **The grid's profiles:** a slot's skills go to the level, but its speed goes only to its position's sourced elite
+  profile, taken from combine 40 tiers (rulebook 31 has the table; these are backlog #57's first numbers). A 99 tight
+  end now runs at speed 82, not 99.
+- **A safety on a star tight end:** in Cover 1 the box safety takes him in man, a coordinator's call. A star draws it
+  on 78% of Cover 1 snaps, an average tight end never.
+- **The pressure split.** I sourced it (PFF 2017; ESPN's win rate) and measured the sim against it:
+
+  | | Sim before | Sim now | NFL |
+  |---|---|---|---|
+  | Interior linemen beat the block within 2.5 s | 27.6% | 9.5% | about 10% |
+  | Edges beat the block within 2.5 s | 29% | 29% | about 16-22% |
+  | Share of sacks: ends / interior / blitzers | - | 34% / 27% / 38% | about 58% / 30% / 12% |
+
+  - **Fixed:** the interior. Inside, a blocker's hands are now harder to tear free from.
+  - **Still off:** blitzers make three times their real share of sacks. In 28% of all sacks the blitzer's assigned
+    pickup never got hands on him, so the pickups' timing is the next job. After that, the ends turning their wins
+    into pressure.
+- **The back's pickup** now uses his blocking rating.
+- **The bench-back cell:** a real bench back (skills 68, speed 63).
+
+**The grid** (3,000 games a cell; points a game at 99 / at 60):
+
+| Slot | At 99 / at 60 | Round 3 |
+|---|---|---|
+| QB | +5.39 / -6.88 | +5.07 |
+| Ends | +2.26 / +2.38 | +1.58 / +1.59 |
+| Tight end | +2.37 / -0.47 | +2.91 |
+| Back | +2.01 / -2.41; the bench back -1.33 | +2.03 |
+| Nickel | +1.72 | +1.20 |
+| Mike | +1.54 | +1.50 |
+| Interior tackles | +0.98 / +1.10 | +0.77 / +0.59 |
+| WR1 / WR2 | +1.06 / +0.86 | +1.12 / +0.89 |
+| Guards L / R | +0.88 / +0.60 | +0.42 / +1.05 |
+| Tackles L / R | +0.46 / +0.23 (60: -2.26 / -2.24; LT at 90 +0.88) | +0.39 / +0.39 |
+| Corners | +0.40 / +0.60 | +0.40 / +0.51 |
+
+**Watch items:**
+
+| Item | Result |
+|---|---|
+| QB first, nobody within half | **passes** (next: the right end +2.38, the tight end +2.37; half the QB +2.70) |
+| A 99 TE clearly beats a 60 TE | **passes** |
+| Edge above DT and LB | **passes** |
+| Tackle above guard | fails: tackles +0.35, guards +0.74. A bad tackle costs three times a bad guard (-2.25 against -0.70), but a great one adds little, because a 99 tackle still barely lowers sacks |
+| The back | fails on one part: an average back is +1.33 over the bench back (the limit is 1.0). He's well under the QB and a 99 is clearly more |
+| Corners, kicker | reported only |
+
+`position-values.json` stays **pending**.
+
+League (400 games): 22.9 points, 2.56 sacks (in range again), 4.19 yards a carry, 7.36 a pass.
+
+**Not verified:** fast mode against the new line (the interior grip changes line play; you accepted 3 of 5 seed sets
+until backlog #46, and this wasn't rechecked).
+
+### Questions for you
+1. **The tackles:** go on to the pickups' timing and the ends' conversion (the rest of the pressure split, and likely
+   what a great tackle needs to matter at the top), or judge the order without this item?
+2. **The back's replacement limit:** an average back is 1.33 points a game over the bench back (skills 68, speed 63).
+   Is a 1.0 limit right, or is 1.3 "close to replacement"?
