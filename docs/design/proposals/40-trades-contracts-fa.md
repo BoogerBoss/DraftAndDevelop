@@ -229,7 +229,7 @@ hidden FA bar (already replaced on the branch), turn-order undrafted signing and
 | Teams in "cap hell" (room under 2 % of the cap three seasons running) | rare; watch |
 | Restructures per team per season | about the pro rate (research before tuning) |
 | AI June-1 designations a season | a handful league-wide |
-| Top-10 QB / WR / CB reaching FA | 0–5 % (#9) |
+| Top-10 QB / WR / CB / Edge / LT reaching FA (Edge and LT added, Rob 2026-11-21) | 0–5 % (#9) |
 | FA deals that are one year | about 78 % (fa-contract-prices.md) |
 | Player trades a year | 40–70 in three bursts (trade-patterns.md; branch runs 103–112: watch) |
 | Verbal agreements falling through | a few % overall, more with a big rival gap |

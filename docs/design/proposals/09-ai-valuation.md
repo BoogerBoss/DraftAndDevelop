@@ -432,7 +432,7 @@ scouts. AI–AI trades come from the decision loop in #10.
 | Picks traded with a star: average projected slot vs actual slot | bias under 3 slots |
 | FA signings at or near the minimum | 25–35 % |
 | Unsigned veterans' asks after 3 weeks vs opening | down 20–40 % |
-| Top-10 QB / WR / CB reaching FA in a year | 0–5 % |
+| Top-10 QB / WR / CB / Edge / LT reaching FA (Edge and LT added, Rob 2026-11-21) in a year | 0–5 % |
 | Negotiation harness: scripted withdraw-and-re-offer and lowball loops | never beat a straight fair offer |
 | AI value vs truth: rank correlation of AI trade values with true value | below 1 (fog works) and above 0.6 (not random) |
 
