@@ -16,8 +16,8 @@ share data or would contradict each other if designed apart.
 | **4** | **Draft classes, prospects and fog** | #2 draft class and prospect rework · #21 draft soak · #25 when a rating becomes exact | Generates every person from stacked rolls and development dials (#2, approved 2026-11-19); busts come from scouting misses, so fog and exactness belong here; the draft soak proves it. |
 | **5** | **Information display** | #24 one wording standard | Before more screens are specified, settle which scales show numbers or words and the word ladders (several later items show new data). |
 | **6** | **AI judgement and the market** ("Roster and market") | #9 AI valuation rules (**approved 2026-11-20**) · #10 league moves and news · #11 succession planner · #12 roster management (saved depth charts + #39) | AI GMs must value players by the new potentials and curves (#9); their moves then generate news (#10). The planner and depth charts read the same projections. #10 defines when an AI acts; #40 (group 6b) how it signs. |
-| **6b** | **Contracts, signings and the other side of the table** | #40 trades, contracts, FA and signings: screens and engine (+ #50) · #42 agents as people · #44 GM football philosophy · #45 contract structure and contract bets | One area: the screens and the engine (#40) first, then the people across the table (agents, GMs) and how they value a deal's parts. |
-| **7** | **Locker room** | #5 player relationships and memory · #6 locker-room upside and escalation · #7 promises with conditions · #8 mentoring · #41 approval groups review | Share people, events and the storyteller; mentoring is a relationship and feeds progression's mentor multiplier. |
+| **6b** | **Contracts, signings and the other side of the table** | #40 trades, contracts, FA and signings: screens and engine (+ #50) · #42 agents as people · #44 GM football philosophy · #45 contract structure and contract bets · #54 contract and roster scenarios | One area: the screens and the engine (#40) first, then the people across the table (agents, GMs) and how they value a deal's parts. Scenarios (#54) run #40's cap engine on #11's plan. |
+| **7** | **Locker room** | #5 player relationships and memory · #6 locker-room upside and escalation · #7 promises with conditions · #8 mentoring · #41 approval groups review · #55 media as people · #56 player social posts | Share people, events and the storyteller; mentoring is a relationship and feeds progression's mentor multiplier. Reporters (#55) and players' posts (#56) are people and events the locker room and the media group react to. |
 | **8** | **Staff and your career** | #13 staff loop · #14 analytics system (+ #52) · #16 front-office job market (+ #43) | All about people in the building and the job market; analytics adds a staff role. |
 | **9** | **Owner and business** | #15 owner model · #29 sponsors · #49 budget allocation and balance | Sponsors were placed beside the owner model; the owner sets the budget limits and #49 balances the spending. |
 | **10** | **League over time and setup** | #17 cap changes · #18 changes between seasons · #23 league identity (rebrand, create your own team) | The league calendar, committee and setup; long-save variety. |
@@ -37,5 +37,7 @@ share, spread, class share per position), #9 §2 (value over replacement), #20 �
 progression.md open point 6 (TE prime, RB decline timing, OL creep, QB watch). Odds and watch items, never caps.
 
 **Merged 2026-11-20 (Rob):** #52 into #14, #50 into #40, #43 into #16, #39 into #12.
+
+**Added 2026-11-21 (Rob):** #54 to group 6b; #55 and #56 to group 7.
 
 **Parked:** fantasy-draft league start (long-term nice to have); #4 tendencies (deferred).

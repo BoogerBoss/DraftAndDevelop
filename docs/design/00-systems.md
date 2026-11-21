@@ -617,7 +617,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## 16. History, records and news
 - **News (08 8.6; 05 #20–21):** news feed, breaking-news decision cards, weekly recap, weekly awards, power rankings
-  (a view of Standings, 09). Player social posts later.
+  (a view of Standings, 09). Player social posts later (#56).
 - **Records (08 8.7, 8.8; 02 #27):** stats, records, history and a transaction log; the league almanac with everything
   cross-linked; career stats, awards and the Hall of Fame. The set history (§1) seeds all of it.
 - **League moves and news (#10, approved 2026-11-20; proposals/10-league-moves-news.md):** one AI decision loop for
@@ -849,6 +849,18 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     about 1 in 10 listed players by one step (#10 §2); what counts as caught, and the cost: relationships with other
     GMs and with opposing coaches and coordinators drop (a league fine is too small to matter). Applies to you and AI
     teams; how long the memory lasts, and whether players, media or the league office react. Designed with #5.
+54. **Contract and roster scenarios** (Rob 2026-11-21, from #11): try a trade, cut, signing, extension or
+    restructure on the plan and see next seasons' cap, dead money and roster holes change before you commit. Several
+    saved scenarios side by side; built on #11's projection and #40's cap engine; the delegated GM's choices shown
+    the same way.
+55. **Media as people** (Rob 2026-11-21, from #10 and #11): reporters and outlets with their own lean, accuracy and
+    beat (national insider, local beat writer, analytics writer, hot-take host). They break news and rumours with
+    their own track record, make wrong calls, publish their own power rankings and grades, and remember how you treat
+    them (press conferences, leaks, caught injury-report lies, #53). Ties to the media approval group (#41).
+56. **Player social posts and reactions** (Rob 2026-11-21, from #10): players react publicly to trades, signings,
+    benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
+    news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
+    this as "later" without a design.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
