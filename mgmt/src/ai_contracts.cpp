@@ -145,6 +145,33 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
     return cap_room(w, team, s) >= need;
 }
 
+// Moves up to `budget` of a deal's later base salaries into this season (never below a year's minimum or its
+// guarantee; not void or option years). Returns what moved.
+Money front_load_contract(World& w, const std::string& id, Money budget)
+{
+    const int s = cap_season(w);
+    auto cit = w.contracts.find(id);
+    if (cit == w.contracts.end() || budget <= 0) return 0;
+    Contract& c = cit->second;
+    ContractYear* now = c.year(s);
+    if (!now || now->isVoid) return 0;
+    Money take = 0;
+    for (auto it = c.years.rbegin(); it != c.years.rend() && take < budget; ++it) {
+        if (it->season <= s || it->isVoid || it->option) continue;
+        const Money floor = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, it->season), it->guaranteed); // never below the guarantee
+        const Money can = std::max<Money>(0, it->base - floor);
+        const Money mv = std::min<Money>(can, budget - take);
+        it->base -= mv;
+        take += mv;
+    }
+    if (take <= 0) return 0;
+    now->base += take;
+    char buf[96];
+    std::snprintf(buf, sizeof buf, "front-loaded $%.1fM into this season", static_cast<double>(take) / 1e6);
+    w.log_tx(c.teamId, "front_load", id, buf);
+    return take;
+}
+
 // MG24P: a team well under the cap before camp front-loads its multi-year veteran deals.
 int ai_front_load(World& w)
 {
@@ -161,25 +188,10 @@ int ai_front_load(World& w)
         std::sort(deals.rbegin(), deals.rend());
         for (const auto& [apy, id] : deals) {
             if (budget < 100000) break;
-            Contract& c = w.contracts.at(id);
-            ContractYear* now = c.year(s);
-            if (!now || now->isVoid) continue;
-            Money take = 0;
-            for (auto it = c.years.rbegin(); it != c.years.rend() && static_cast<double>(take) < budget; ++it) {
-                if (it->season <= s || it->isVoid || it->option) continue;
-                const Money floor = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, it->season), it->guaranteed); // never below the guarantee
-                const Money can = std::max<Money>(0, it->base - floor);
-                const Money mv = std::min<Money>(can, static_cast<Money>(budget) - take);
-                it->base -= mv;
-                take += mv;
-            }
+            const Money take = front_load_contract(w, id, static_cast<Money>(budget));
             if (take <= 0) continue;
-            now->base += take;
             budget -= static_cast<double>(take);
             ++moved;
-            char buf[96];
-            std::snprintf(buf, sizeof buf, "front-loaded $%.1fM into this season", static_cast<double>(take) / 1e6);
-            w.log_tx(t.id, "front_load", id, buf);
         }
     }
     return moved;
@@ -216,7 +228,7 @@ void ai_resign_standin(World& w)
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
         for (const auto& [id, c] : w.contracts)
             if (c.teamId == t.id) committed += cap_hit(w, c, s + 1);
-        const Money cap = league_cap(w, s + 1);
+        const Money cap = next_cap_budget(w, t.id);
         // who is expiring, best first
         std::vector<Player*> exp;
         for (auto& [id, c] : w.contracts)

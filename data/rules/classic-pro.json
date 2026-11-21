@@ -404,7 +404,8 @@
     "capAmount": 325000000,                 // USD, 2027 (B1 placeholder: 2026 was $301.2M)
     "capGrowthPercent": 6.0,                // until league revenue drives it (Topic 6 U8)
     "capFloorPercent": 90.0,                // cash, per team, over fixed blocks
-    "capFloorBlockYears": [2024, 2027, 2031], // block starts: 2024-26, 2027-30, then 4-year blocks
+    "capFloorBlockYears": [2024, 2027, 2031], // block starts: 2024-26, 2027-30, 2031-34
+    "capFloorBlockLength": 4,               // then blocks of this many years, for ever (2035-38, 2039-42 ...)
     "leagueCashFloorPercent": 95.0,
     "capRollover": true,
     "rookieScale": true,

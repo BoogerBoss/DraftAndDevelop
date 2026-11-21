@@ -823,6 +823,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
                 joint_practices_book(W);   // #19: joint-practice partners for camp
                 ai_core_extensions(W);
+                ai_room_extensions(W);     // cap-use fix: room-rich teams extend early and front-load
             }
             else if (e->id == "league_year") {
                 record_market_outcomes(W); // Answers 5 soak: who reached the market

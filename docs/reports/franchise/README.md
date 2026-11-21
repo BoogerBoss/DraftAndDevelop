@@ -19,11 +19,11 @@ Seasons played:
 |---|---|
 | 2027 | Madrid Imperials |
 | 2028 | Las Vegas Neon |
-| 2029 | Vancouver Orcas |
-| 2030 | Madrid Imperials |
-| 2031 | Cleveland Iron |
-| 2032 | Mexico City Quetzales |
-| 2033 | Philadelphia Founders |
-| 2034 | Baltimore Harbormasters |
-| 2035 | Paris Lumière |
-| 2036 | Carolina Charm |
+| 2029 | Carolina Charm |
+| 2030 | Minneapolis Pines |
+| 2031 | Houston Slicks |
+| 2032 | London Swans |
+| 2033 | New Orleans Bayou |
+| 2034 | Philadelphia Founders |
+| 2035 | Vancouver Orcas |
+| 2036 | Madrid Imperials |

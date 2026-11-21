@@ -43,7 +43,7 @@ double committed_share(const World& w, const std::string& team)
     Money committed = w.teams.at(team).cap.dead_in(s + 1);
     for (const auto& [id, c] : w.contracts)
         if (c.teamId == team) committed += cap_hit(w, c, s + 1);
-    const Money cap = league_cap(w, s + 1);
+    const Money cap = next_cap_budget(w, team); // the AI's re-sign budget: the cap plus the carryover
     return cap > 0 ? static_cast<double>(committed) / static_cast<double>(cap) : 0.0;
 }
 

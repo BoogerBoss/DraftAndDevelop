@@ -5,6 +5,15 @@ main 516d1a5. Sources: #25 exact ratings, #36 scouting reveals, #24 wording stan
 sim-integration-notes §3.7 / rulebook §28. Inferences: `fog-scouting-inferences.md` (F1, F2…). A commit closes each
 milestone on this branch; nothing is pushed or merged.
 
+## Summary (2026-11-20, late: the cap check)
+Rob asked whether rollover really carries forever. It does (CBA Art. 13); the 3-year rule is the cash floor. Built:
+- cash-floor blocks now repeat every 4 years (the code had stopped at 2031), and the 95 % league floor is settled;
+- the AI budgets re-signings and extensions against the cap plus its carryover;
+- room-rich teams extend early and front-load.
+
+Results: 10 seasons 94.3 % cap use (was 90.7), 20 seasons 82.3 % (was 78); 238 of 238 tests pass. The rest of the
+20-season drift needs market prices to follow the money available (F72; with #9's AV4).
+
 ## Summary (2026-11-20, evening: Rob's answers built)
 Rob's five answers (`fog-scouting-answers.md`, main 9d966a5) are built on this branch:
 - scouts funded by the scouting budget (up to 6 + 2 plus the director);

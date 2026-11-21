@@ -165,10 +165,31 @@ Aggressive GMs take about twice the fliers and miss 10 points more often; cautio
   - **Still drifting over 20 seasons: 95 % in year 1, 74 % by year 20 (mean of the last five 78 %; was 66).** A few teams
     (one with $2.5B of rollover) have rosters of cheap rookie deals and no free-agent needs, so they have nothing to
     front-load and nothing to buy.
-  - **Likely next fix:** teams with big room extend their young core earlier and front-load those extensions. Not built tonight.
+  - **Built since (see "The cap check" below):** the floor fixes, budgets against the cap plus carryover, and early
+    extensions. 20 seasons now 82 %; the rest needs market prices to follow the money (F72).
 - **Found on the way (F68):** the cap-room routine could release players below a group's minimum. One test team cut
   three defensive tackles in March and had an empty DT2 at week 1. Releases now respect the minimums, and a daily step
   refills a group below its minimum.
+
+### The cap check (Rob's question: does rollover really carry forever?)
+- **The real rule:** unused room carries over with no limit and no expiry; every team elects it (2020 CBA Art. 13
+  §6(b)(v)). The 3-year rule is the **cash floor**: each team pays its players 90 % of the cap in cash over 2021–23,
+  2024–26 and 2027–30, and the league as a whole 95 % (Art. 12 §9). The sim's rollover was right (F69).
+- **Two floor bugs fixed (F69):** the blocks stopped at 2031 (the data's "then 4-year blocks" was never coded, so a
+  20-season run stopped checking the floor in year 5); and the 95 % league floor was read but never applied. Blocks now
+  repeat every 4 years and the league floor is settled (a shortfall split among the teams that sat under the line).
+- **The AI budgets against the cap plus its carryover (F70):** re-signing and extensions checked next season against the
+  *base* cap, so a team sitting on rollover let good players walk "for cap reasons" and rolled the room over again.
+- **Room-rich teams extend early and front-load (F71):** at camp, a team with 12 %+ of the cap in room extends up to 4
+  young or soon-expiring players (70+, 28 or under) and moves the new money into this season.
+- **Results:** 10 seasons 94.3 % cap use (was 90.7); 20 seasons 82.3 % (was 78; 95 % through year 10, then a drift).
+  Trades over 10 seasons fell to 71 a year (teams keep more of their own players; watch); 88.6 over 20 seasons (ok).
+- **Why 20 seasons still drifts (not built, F72):** market prices are a share of the *base* cap, so a full roster at
+  market prices costs about one base cap. The league as a whole can't spend more than that, so league-wide rollover only
+  grows (every team's shortfall stays in the pool for good), and front-loading only moves money between years. In the real
+  league prices rise with the money teams have to spend, which keeps total carryover small (about $200M across the
+  league). The fix is to let the market price against the money available (base cap plus the league's mean carryover).
+  It moves every salary, so it belongs with #9's free-agent market work (AV4: the moving ask and the AI's FA budget).
 
 ### Still open
 - No franchise player page or contract screen in the viewer: the words live in the export and on the Free agency and
