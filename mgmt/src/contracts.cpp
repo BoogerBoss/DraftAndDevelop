@@ -170,6 +170,42 @@ Money cap_limit(const World& w, const std::string& team, int season)
 
 Money cap_room(const World& w, const std::string& team, int season) { return cap_limit(w, team, season) - team_cap_used(w, team, season); }
 
+std::pair<int, int> cap_floor_block(const World& w, int season)
+{
+    const auto& l = w.rules.leagueAndCap;
+    const auto& b = l.capFloorBlockYears;
+    if (b.empty() || season < b.front()) return {season, season};
+    for (std::size_t i = 0; i + 1 < b.size(); ++i)
+        if (season < b[i + 1]) return {b[i], b[i + 1] - 1};
+    const int len = std::max(1, l.capFloorBlockLength);
+    const int first = b.back() + (season - b.back()) / len * len;
+    return {first, first + len - 1};
+}
+
+Money next_cap_budget(const World& w, const std::string& team)
+{
+    const int s = cap_season(w);
+    Money b = league_cap(w, s + 1);
+    if (w.rules.leagueAndCap.capRollover && full_model(w)) b += std::max<Money>(0, cap_room(w, team, s));
+    return b;
+}
+
+double cash_floor_pace(const World& w, const std::string& team)
+{
+    const int s = cap_season(w);
+    const auto [first, last] = cap_floor_block(w, s);
+    (void)last;
+    const TeamCap& tc = w.teams.at(team).cap;
+    Money cash = 0, caps = 0;
+    for (int y = std::max(first, w.figures.baseSeason); y < s; ++y) {
+        auto it = tc.cash.find(y);
+        cash += it == tc.cash.end() ? 0 : it->second;
+        caps += league_cap(w, y);
+    }
+    if (caps <= 0) return 1.0;
+    return static_cast<double>(cash) / (static_cast<double>(caps) * w.rules.leagueAndCap.capFloorPercent / 100.0);
+}
+
 bool fits_under_cap(const World& w, const std::string& team, const Contract& c)
 {
     if (!w.rules.leagueAndCap.capEnabled) return true;
@@ -930,29 +966,50 @@ void contracts_new_league_year(World& w)
             w.log_tx(c.teamId, "escalator", id, "proven performance escalator level " + std::to_string(lvl) + ": $" + std::to_string(amt / 1000) + "K");
         }
     }
-    // cash floor: settled at the start of a new block for the block that just ended
-    const auto& blocks = w.rules.leagueAndCap.capFloorBlockYears;
-    if (std::find(blocks.begin(), blocks.end(), s) != blocks.end() && s != blocks.front()) {
-        int from = s - 1;
-        for (int b : blocks)
-            if (b < s) from = b;
+    // cash floor: settled at the start of a new block for the block that just ended (per team 90 %, then the
+    // league as a whole 95 %; blocks repeat every capFloorBlockLength years after the last listed start)
+    const auto& lc = w.rules.leagueAndCap;
+    if (!lc.capFloorBlockYears.empty() && s > lc.capFloorBlockYears.front() && cap_floor_block(w, s).first == s) {
+        const int from = cap_floor_block(w, s - 1).first;
         Money leagueCash = 0, leagueCaps = 0;
+        std::map<std::string, Money> teamCash, teamCaps;
         for (auto& [team, t] : w.teams) {
             Money cash = 0, caps = 0;
             for (int y = std::max(from, w.figures.baseSeason); y < s; ++y) {
                 cash += t.cap.cash[y];
                 caps += league_cap(w, y);
             }
-            leagueCash += cash;
-            leagueCaps += caps;
-            const Money floor = static_cast<Money>(static_cast<double>(caps) * w.rules.leagueAndCap.capFloorPercent / 100.0);
+            const Money floor = static_cast<Money>(static_cast<double>(caps) * lc.capFloorPercent / 100.0);
             if (cash < floor && caps > 0) {
                 t.cap.cash[s] += floor - cash;
                 w.log_tx(team, "cash_floor", "", "paid its players the $" + std::to_string((floor - cash) / 1000) + "K shortfall under the cash floor");
+                cash = floor; // the shortfall payment counts toward the league's total
+            }
+            teamCash[team] = cash;
+            teamCaps[team] = caps;
+            leagueCash += cash;
+            leagueCaps += caps;
+        }
+        // the league floor: a league-wide shortfall is paid to the players, split among the teams in proportion to
+        // how far each sat below the league line (inference F69: the CBA leaves the split to the league and the union)
+        const Money leagueFloor = static_cast<Money>(static_cast<double>(leagueCaps) * lc.leagueCashFloorPercent / 100.0);
+        if (leagueCash < leagueFloor && leagueCaps > 0) {
+            const Money short_ = leagueFloor - leagueCash;
+            std::map<std::string, Money> under;
+            Money underSum = 0;
+            for (const auto& [team, caps] : teamCaps) {
+                const Money line = static_cast<Money>(static_cast<double>(caps) * lc.leagueCashFloorPercent / 100.0);
+                under[team] = std::max<Money>(0, line - teamCash[team]);
+                underSum += under[team];
+            }
+            for (auto& [team, t] : w.teams) {
+                const Money pay = underSum > 0 ? static_cast<Money>(static_cast<double>(short_) * static_cast<double>(under[team]) / static_cast<double>(underSum))
+                                               : short_ / static_cast<Money>(w.teams.size());
+                if (pay <= 0) continue;
+                t.cap.cash[s] += pay;
+                w.log_tx(team, "league_cash_floor", "", "paid its share ($" + std::to_string(pay / 1000) + "K) of the league's shortfall under the league cash floor");
             }
         }
-        (void)leagueCash;
-        (void)leagueCaps;
     }
 }
 

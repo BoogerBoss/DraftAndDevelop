@@ -29,6 +29,14 @@ Money cap_hit(const World& w, const Contract& c, int season);
 Money team_cap_used(const World& w, const std::string& team, int season);
 Money cap_limit(const World& w, const std::string& team, int season); // cap + rollover
 Money cap_room(const World& w, const std::string& team, int season);
+// The cash-floor block holding `season`: {first, last} (the listed starts, then capFloorBlockLength-year blocks).
+std::pair<int, int> cap_floor_block(const World& w, int season);
+// What a team can plan to spend next season: next season's cap plus the room it will carry over (this season's
+// room, when rollover is on). AI re-signings and extensions budget against this, not the bare cap: a GM sitting on
+// carryover spends it (cap-use fix, 2026-11-20).
+Money next_cap_budget(const World& w, const std::string& team);
+// A team's players' cash over the finished years of the current block against the floor's pace (1 = on pace).
+double cash_floor_pace(const World& w, const std::string& team);
 bool top51_now(const World& w);
 int cap_season(const World& w); // the league year the cap books are in today
 Money release_saving(const World& w, const std::string& playerId); // cap hit this season less the dead money a release now creates

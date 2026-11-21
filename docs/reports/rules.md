@@ -114,6 +114,7 @@ Every rule the sim must read (design Topic 1 #20). This league uses **Classic pr
 | leagueAndCap.capAmount | 325000000 | 325000000 |
 | leagueAndCap.capComplianceDate | "free_agency" | "free_agency" |
 | leagueAndCap.capEnabled | true | true |
+| leagueAndCap.capFloorBlockLength | 4 | 4 |
 | leagueAndCap.capFloorBlockYears | [2024,2027,2031] | [2024,2027,2031] |
 | leagueAndCap.capFloorPercent | 90.0 | 90.0 |
 | leagueAndCap.capGrowthPercent | 6.0 | 6.0 |

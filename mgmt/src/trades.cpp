@@ -518,7 +518,7 @@ std::vector<ScoutReportLine> pro_scout_report(const World& w, const std::string&
     const int s = cap_season(w);
     for (const auto& t : w.L.teams) {
         if (t.id == team) continue;
-        const Money next = team_cap_used(w, t.id, s + 1), cap = league_cap(w, s + 1);
+        const Money next = team_cap_used(w, t.id, s + 1), cap = next_cap_budget(w, t.id);
         if (static_cast<double>(next) > T(w).at("capTroubleShare").get<double>() * static_cast<double>(cap)) {
             const double over = static_cast<double>(next - cap * 95 / 100) * noise(t.id + "cap") / 1e6;
             char buf[160];

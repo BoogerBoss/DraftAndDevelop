@@ -65,5 +65,6 @@ void holdouts_at_camp(World& w);
 void holdouts_daily(World& w);
 void ai_resign(World& w);          // at the negotiating window: expiring players
 void ai_core_extensions(World& w); // at camp: young core players entering their final year
+int ai_room_extensions(World& w);  // at camp: room-rich teams (or behind the cash floor) extend early and front-load
 
 } // namespace fmgmt

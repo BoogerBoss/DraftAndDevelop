@@ -409,7 +409,7 @@ void ai_resign(World& w)
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
         for (const auto& [id, c] : w.contracts)
             if (c.teamId == t.id) committed += cap_hit(w, c, s + 1);
-        const Money cap = league_cap(w, s + 1);
+        const Money cap = next_cap_budget(w, t.id); // the cap plus the carryover
         std::vector<Player*> exp;
         for (auto& [id, c] : w.contracts)
             if (c.teamId == t.id && c.last_real_season() == s && c.kind != "practice_squad" && c.kind != "franchise" && c.kind != "transition")
@@ -477,7 +477,7 @@ void ai_core_extensions(World& w)
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
         for (const auto& [cid, cc] : w.contracts)
             if (cc.teamId == t.id) committed += cap_hit(w, cc, s + 1);
-        const Money nextCap = league_cap(w, s + 1);
+        const Money nextCap = next_cap_budget(w, t.id); // the cap plus the carryover
         std::vector<std::string> ids;
         for (const auto& [id, c] : w.contracts)
             if (c.teamId == t.id) ids.push_back(id);
@@ -501,6 +501,56 @@ void ai_core_extensions(World& w)
             if (negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted) committed += a.apy - nextNow;
         }
     }
+}
+
+// Cap-use fix (Rob, 2026-11-20): a team with a lot of room, or behind the cash floor's pace, extends its young
+// players and its own expiring-soon contributors early and front-loads the new money into this season (real teams
+// spend big room this way instead of letting it roll over and pile up). Runs at camp after the core extensions.
+int ai_room_extensions(World& w)
+{
+    const Json& E = w.negotiationData.at("roomExtension");
+    const int s = cap_season(w);
+    const Money cap = league_cap(w, s);
+    int done = 0;
+    for (const auto& t : w.L.teams) {
+        const Money nextCap = next_cap_budget(w, t.id);
+        const Money room = cap_room(w, t.id, s);
+        const double share = static_cast<double>(room) / static_cast<double>(std::max<Money>(1, cap));
+        const bool behind = cash_floor_pace(w, t.id) < E.value("behindPace", 0.97);
+        if (share < E.value("roomFrom", 0.12) && !behind) continue;
+        Money budget = room - static_cast<Money>(E.value("keepShare", 0.05) * static_cast<double>(cap));
+        if (budget <= 0) continue;
+        Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
+        for (const auto& [cid, cc] : w.contracts)
+            if (cc.teamId == t.id) committed += cap_hit(w, cc, s + 1);
+        std::vector<std::pair<double, std::string>> cands;
+        for (const auto& [id, c] : w.contracts) {
+            if (c.teamId != t.id || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
+            const Player* p = w.player(id);
+            if (!p || p->status != Status::Roster || p->overall < E.value("minOverall", 70) || p->age > E.value("maxAge", 28)) continue;
+            const bool rookieReady = c.kind == "rookie" && s - c.signedSeason >= w.rules.leagueAndCap.rookieExtensionAfterYears;
+            const bool soon = c.kind != "rookie" && c.last_real_season() <= s + E.value("yearsLeftMax", 2) && c.last_real_season() > s;
+            if (!rookieReady && !soon) continue;
+            cands.push_back({-w.value(*p, t.id), id});
+        }
+        std::sort(cands.begin(), cands.end());
+        int n = 0;
+        for (const auto& [v, id] : cands) {
+            if (n >= E.value("maxPerTeam", 4) || budget < 1000000) break;
+            const Player* p = w.player(id);
+            const Ask a = player_ask(w, id, t.id);
+            if (!a.willing || static_cast<double>(a.apy) > E.value("priceLimit", 1.15) * static_cast<double>(market_apy(w, *p, s + 1))) continue;
+            const Money nextNow = cap_hit(w, w.contracts.at(id), s + 1);
+            if (static_cast<double>(committed - nextNow + a.apy) > E.value("nextCapShare", 0.95) * static_cast<double>(nextCap)) continue;
+            if (!negotiate_extension(w, t.id, id, {a.years, a.apy, {}}).accepted) continue;
+            budget -= front_load_contract(w, id, budget);
+            committed += cap_hit(w, w.contracts.at(id), s + 1) - nextNow;
+            ++n;
+            ++done;
+            w.log_tx(t.id, "room_extension", id, behind ? "extended early: behind the cash floor's pace" : "extended early: room to spend");
+        }
+    }
+    return done;
 }
 
 } // namespace fmgmt
