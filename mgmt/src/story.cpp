@@ -1,4 +1,5 @@
 #include "footballmgmt/story.h"
+#include "footballmgmt/news.h"
 
 #include <algorithm>
 #include <cmath>
@@ -114,8 +115,8 @@ void story_cast_refresh(World& w)
     for (const auto& p : w.st.players) {
         if (p.teamId.empty() || p.status != Status::Roster) continue;
         const auto f = w.files.find(p.id);
-        double score = p.overall + (f != w.files.end() ? 3.0 * f->second.proBowls + 6.0 * f->second.allPros + (f->second.tradeRequested ? 15 : 0) + (f->second.holdoutUntil >= 0 ? 10 : 0) : 0.0);
-        if (p.group == "QB") score += 4;
+        // AV8 (#10 section 4): the core cast on public profile, never true ratings
+        double score = public_profile(w, p) + (f != w.files.end() ? (f->second.tradeRequested ? 15 : 0) + (f->second.holdoutUntil >= 0 ? 10 : 0) : 0.0);
         s.push_back({score, p.id});
     }
     std::sort(s.rbegin(), s.rend());
@@ -244,27 +245,58 @@ void story_playoffs(World& w)
 
 void news_scan(World& w)
 {
-    const Json& K = S(w).at("news").at("kinds");
+    // AV8 (#10 section 4): newsworthiness = public profile x move size (never true ratings); headline / feed / log;
+    // small log-only moves of a day roll up into one feed line
+    const Json& N = S(w).at("news");
+    const Json& K = N.at("kinds");
+    std::map<int, std::map<std::string, int>> rolled; // day -> kind -> count
     for (; w.newsLogCursor < w.log.size(); ++w.newsLogCursor) {
         const Transaction& t = w.log[w.newsLogCursor];
         if (!K.contains(t.kind)) continue;
         const Player* p = t.playerId.empty() ? nullptr : w.player(t.playerId);
-        if (p && p->overall < K.at(t.kind).get<int>()) continue;
+        const double size = K.at(t.kind).get<double>();
+        // size 0 = always in the feed (rulings, identities, requests); below 0 = always a headline (a title)
+        const double score = (p ? public_profile(w, *p) : 0.0) * size;
+        std::string tier = size < 0 ? "headline" : size == 0 ? "feed" : score >= N.value("headlineFrom", 12.0) ? "headline" : score >= N.value("feedFrom", 5.0) ? "feed" : "";
+        if (tier.empty()) {
+            if (N.contains("rollup") && N.at("rollup").contains(t.kind)) rolled[t.day][t.kind]++;
+            continue;
+        }
         std::string h;
         const std::string who = p ? pname(w, t.playerId) : "";
         if (t.kind == "sign") h = who + " signs with " + tname(w, t.teamId) + (t.detail.empty() ? "" : " (" + t.detail + ")");
         else if (t.kind == "trade_acquire") h = tname(w, t.teamId) + " acquire " + who + " from " + tname(w, t.otherTeamId);
-        else if (t.kind == "extension" || t.kind == "core_extension") h = tname(w, t.teamId) + " extend " + who;
-        else if (t.kind == "injury") h = who + " hurt: " + t.detail;
-        else if (t.kind == "release") h = tname(w, t.teamId) + " release " + who;
+        else if (t.kind == "extension" || t.kind == "core_extension" || t.kind == "room_extension") h = tname(w, t.teamId) + " extend " + who;
+        else if (t.kind == "injury") {
+            // as the team published it: the body part, never the true length (#10 section 2)
+            const auto f = w.files.find(t.playerId);
+            h = who + " hurt" + (f != w.files.end() && !f->second.injuryPart.empty() ? " (" + f->second.injuryPart + ")" : "");
+        } else if (t.kind == "release" || t.kind == "waive") h = tname(w, t.teamId) + " release " + who;
         else if (t.kind == "retire") h = who + " retires";
         else if (t.kind == "champion") h = tname(w, t.teamId) + " are champions";
         else if (t.kind == "identity") h = tname(w, t.teamId) + ": " + t.detail;
         else h = (p ? who + ", " : "") + tname(w, t.teamId) + ": " + (t.detail.empty() ? t.kind : t.detail);
-        w.news.push_back({t.day, t.teamId, t.kind, t.playerId, h});
-        if (t.kind == "trade_acquire" && p && p->overall >= S(w).at("press").value("bigSigningOverall", 85)) press_conference(w, t.teamId, "a big trade", t.playerId, t.otherTeamId);
+        NewsItem n{t.day, t.teamId, t.kind, t.playerId, h};
+        n.tier = tier;
+        n.why = t.line;
+        w.news.push_back(n);
+        if (t.kind == "trade_acquire" && p && public_profile(w, *p) >= S(w).at("press").value("bigTradeProfile", 14.0)) press_conference(w, t.teamId, "a big trade", t.playerId, t.otherTeamId);
     }
-    const int maxItems = S(w).at("news").value("maxItems", 400);
+    const std::vector<std::string> days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    for (const auto& [day, kinds] : rolled) {
+        std::string line;
+        int total = 0;
+        for (const auto& [k, c] : kinds) {
+            total += c;
+            const std::string label = N.at("rollup").at(k).get<std::string>();
+            line += (line.empty() ? "" : ", ") + std::to_string(c) + " " + label;
+        }
+        if (total < N.value("rollupMin", 3)) continue;
+        NewsItem n{day, "", "rollup", "", date_label(day) + ": " + line + " around the league"};
+        n.tier = "feed";
+        w.news.push_back(n);
+    }
+    const int maxItems = N.value("maxItems", 400);
     if (static_cast<int>(w.news.size()) > maxItems * 2) w.news.erase(w.news.begin(), w.news.end() - maxItems);
 }
 

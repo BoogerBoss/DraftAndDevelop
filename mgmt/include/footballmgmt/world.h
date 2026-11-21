@@ -196,7 +196,18 @@ struct StoryEvent {
 struct NewsItem {
     int day = 0;
     std::string team, kind, playerId, headline;
+    std::string tier = "feed"; // AV8 (#10 section 4): headline | feed (log-only moves never reach the feed)
+    std::string why;           // the transaction's public line
 };
+// AV8 (#10 section 6): a rumour from real activity, with the likelihood word (#24 ladder E).
+struct Rumour {
+    int day = 0;
+    std::string team, otherTeam, playerId, kind, text, word;
+    double chance = 0;
+};
+// AV8 (#10 section 7): the media's power rankings for one week.
+struct PowerRow { std::string team; int rank = 0, prev = 0; double score = 0; std::string blurb; };
+struct PowerWeek { int season = 0, week = 0; std::vector<PowerRow> rows; };
 struct PressConference {
     int day = 0;
     std::string team, moment, tone, playerId, opponent;
@@ -344,6 +355,9 @@ struct PlayerFile {
 struct Transaction {
     int day = 0;
     std::string teamId, kind, playerId, detail, otherTeamId;
+    // AV8 (#10 section 3): the real reason (data/ai/reasons.json code), who decided (the GM's staff id), the philosophy
+    // lean that tipped it (a #24 label, "" if none) and the public line in words; old entries read "unknown"
+    std::string reason, decider, lean, line;
 };
 
 // #36 section 3b: a scouting job (scoutjobs.h). Types: players | list | roster | search | region | draft_part | gems.
@@ -599,6 +613,10 @@ public:
     std::vector<PressConference> pressers;
     std::vector<WeekRecap> recaps;
     std::vector<std::string> cast;
+    std::vector<Rumour> rumours;         // AV8
+    std::vector<PowerWeek> powerRankings; // AV8
+    Json reasonData;                      // AV8: data/ai/reasons.json
+    std::map<std::string, int> reportCaught; // AV8 (#10 section 2): team -> the day its injury report was last caught bending
     std::map<std::string, int> lastMajorDay;
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood

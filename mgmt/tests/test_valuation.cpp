@@ -15,6 +15,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/audit.h"
+#include "footballmgmt/news.h"
 
 using namespace fmgmt;
 
@@ -637,4 +638,58 @@ TEST_CASE("AV7 the roster audit: holes now and later with reasons; a filled need
     CHECK(top_need(L.w, L.A) != "QB");
     L.w.today += 7;
     CHECK(need_open(L.w, L.A, "QB"));
+}
+
+TEST_CASE("AV8 reasons: every move gets a reason, its decider and a public line; profile never reads ratings")
+{
+    Lab L;
+    Player* p = nullptr;
+    for (Player* q : L.w.on_team(L.A, Status::Roster))
+        if (L.w.contracts.count(q->id)) { p = q; break; }
+    REQUIRE(p);
+    L.w.log_tx(L.A, "release", p->id, "cap room");
+    const Transaction& t = L.w.log.back();
+    CHECK(t.reason == "cap_savings");
+    CHECK(t.decider == gm_of(L.w, L.A));
+    CHECK(t.line.find(p->name()) != std::string::npos);
+    L.w.log_tx(L.A, "some_unlisted_kind", "", "");
+    CHECK(L.w.log.back().reason == "routine");
+    // the public profile: contract, honours, role; changing his true overall changes nothing
+    const double before = public_profile(L.w, *p);
+    p->overall = 99;
+    CHECK(public_profile(L.w, *p) == doctest::Approx(before));
+    L.w.file(p->id).proBowls += 2;
+    CHECK(public_profile(L.w, *p) > before);
+}
+
+TEST_CASE("AV8 rumours carry a likelihood word; power rankings order teams from public facts")
+{
+    Lab L;
+    for (int i = 0; i < 60; ++i) add_rumour(L.w, L.A, "", "holdout", 0.7, "test " + std::to_string(i));
+    REQUIRE_FALSE(L.w.rumours.empty());
+    CHECK(L.w.rumours.size() < 60);
+    CHECK(L.w.rumours.back().word == "Likely");
+    // A wins every game, B loses every game
+    auto& res = L.w.season.results;
+    res.clear();
+    for (int i = 0; i < 6; ++i) {
+        GameResult g;
+        g.week = i + 1;
+        g.home = L.A;
+        g.away = L.B;
+        g.homeScore = 30;
+        g.awayScore = 10;
+        res.push_back(g);
+    }
+    power_rankings_week(L.w, 6);
+    REQUIRE_FALSE(L.w.powerRankings.empty());
+    const PowerWeek& pw = L.w.powerRankings.back();
+    CHECK(pw.rows.size() == L.w.L.teams.size());
+    int ra = 0, rb = 0;
+    for (const auto& r : pw.rows) {
+        if (r.team == L.A) ra = r.rank;
+        if (r.team == L.B) rb = r.rank;
+    }
+    CHECK(ra < rb);
+    CHECK(pw.rows.front().rank == 1);
 }

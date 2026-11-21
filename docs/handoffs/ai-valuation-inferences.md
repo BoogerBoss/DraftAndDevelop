@@ -254,3 +254,45 @@ trades, 2 cap dumps, 4 deadline deals) are set to 999 as a runaway guard only. T
 **V46. #10 decides whether, #40 how.** The restructure maths, cuts for cap, June-1 timing, tags and waiver priority are
 today's code (as the brief says); the audit's cap gap and dead weight are listed for AV8's reasons but don't drive new
 moves yet (cap compliance and the existing cut logic act on them).
+
+## AV8
+
+**V47. Reasons at the moment of logging.** #10 §3: the reason is the decision's top term, recorded when decided. Choice:
+`World::log_tx` fills `reason`, `decider`, `lean` and `line` for every transaction from the catalogue
+(data/ai/reasons.json): the move's kind and the deciding code's own detail ("cap room", "made room", "deadline",
+"cap_dump") pick the code; a signing whose ask fell 15 %+ is a bargain; a signing or claim while the group's starter is
+out is injury cover; the line names the audit's need ("no starter-quality CB this season"). Non-move entries read
+"routine". The lean is the scale at its end that matches the reason (cuts: Ruthless 15+; extensions: Loyal 5 or less;
+trades for a need: Aggressive 15+; signings: Spends in free agency 15+). Old saves would read "unknown" (no save format
+exists in management yet).
+
+**V48. Public profile.** #10 §4: consensus tier, contract, honours, starting role, draft round, never ratings. Choice:
+1 point per % of the cap his hit is, 2.5 a Pro Bowl (up to 6), 4 an All-League (up to 4), 4 if he started 8+ games last
+season, 4 / 2 for a first / second-round rookie, 2 for a QB. The public letter (#24) is a team's own view, not a
+consensus, so it isn't used. The core cast and the big-trade press conference read it too. Data: `publicProfile`.
+
+**V49. Tiers.** News score = public profile × move size (trade 1.3, signing 1.0, extension 0.9–1.0, release 0.8,
+injury 0.8, claim 0.7); headline at 9+, feed at 5+, else the log only; rulings, identities and requests always go to the
+feed, a title always headlines. Small log-only signings, claims and releases roll up into one feed line a day (3+).
+Injury news says the body part the team published, never the true length. Two seasons: headlines 3–8 a week in the
+exported window. Data: story.json `news`.
+
+**V50. Injury-report bending.** The old rule bent 8 % of lines ± by the aggressive scale, sometimes Out → Questionable
+and Questionable → healthy, and fined $100K when caught. #10 §2: about 1 in 10 one step better, 1 in 100 two steps,
+never Out listed healthy, more with stakes and a ruthless GM, less after being caught, and being caught only recorded.
+Choice: 10 % × (1 + 0.03 a ruthless point from 10) × 1.5 in a late playoff race × 1.3 for a starter, a tenth of bends
+two steps, Out never below Questionable, halved for a year after being caught; caught = a `report_caught` log entry, no
+fine. Data: health.json `report`.
+
+**V51. Rumours.** From real activity only: dead AI trade talks, AI free-agent offers, stalled extension talks (a walk),
+holdouts, and weekly the audit's surplus (shopping) and, in the offseason, its dead weight (cut candidates). Each leaks
+with a chance by kind (× 1.3 in the offseason) and carries a likelihood word. How accurate a rumour reaches you (your pro
+scouts, your GM's relationships) and planted rumours wait for a user-team view. Data: reasons.json `rumours`.
+
+**V52. Power rankings.** After each regular-season week: record 0.45, point differential per game (÷ 14) 0.15, schedule
+strength 0.1, the public roster view (top 24 public profiles against the league mean) 0.15, the last three games 0.1,
+last season's win share fading to 0 by week 8 (0.3), a seeded narrative lean (sd 0.02) and ±0.01 for the last result;
+the blurb is the team's top headline of the week, else its record. Data: reasons.json `powerRankings`.
+
+**V53. Export.** Transactions gain reason, decider, lean and line columns; news gains tier and why (`newsColumns`);
+franchise-story.json gains rumours and this season's power rankings. Talk state (AV5) and the audit aren't exported yet.

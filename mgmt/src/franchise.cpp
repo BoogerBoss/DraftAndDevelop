@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/audit.h"
+#include "footballmgmt/news.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
@@ -708,6 +709,9 @@ void play_game_day(World& w)
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
     story_week(w, wk); // MG30: the storyteller, press conferences, the recap
+    news_scan(w);
+    power_rankings_week(w, wk); // AV8 (#10 section 7): the media's power rankings
+    rumour_week(w);             // AV8 (#10 section 6): shopped players leak
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));

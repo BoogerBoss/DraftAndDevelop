@@ -4,6 +4,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/audit.h"
+#include "footballmgmt/news.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 
@@ -786,7 +787,11 @@ void ai_trade_week(World& w)
         t.to = target->teamId;
         t.toPlayers = {target->id};
         add_throw_ins(w, t);
-        if (!counter_offer(w, t)) continue;
+        if (!counter_offer(w, t)) {
+            // AV8 (#10 section 6): dead talks can leak
+            add_rumour(w, team, target->id, "trade_talks", 0.1, w.L.team(team).fullName + " asked " + w.L.team(target->teamId).fullName + " about " + target->position + " " + target->name(), target->teamId);
+            continue;
+        }
         // the proposer must still like it
         if (!evaluate_trade(w, team, t).accept && evaluate_trade(w, team, t).get < evaluate_trade(w, team, t).give * 0.9) continue;
         if (execute_trade(w, t).empty()) ++done;

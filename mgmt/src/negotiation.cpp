@@ -1,6 +1,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/news.h"
 
 #include <algorithm>
 #include <cmath>
@@ -386,6 +387,7 @@ void holdouts_at_camp(World& w)
         } else {
             place_on_reserve(w, team, id, Reserve::DidNotReport);
             w.log_tx(team, "holdout", id, "stays away from camp");
+            add_rumour(w, team, id, "holdout", 0.7, p->name() + " may stay away from " + w.L.team(team).fullName + " until his deal is fixed"); // AV8
         }
     }
 }
@@ -743,6 +745,7 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
         r.coolUntil = st.coolUntil;
         r.message = "He walks away for now: talks again from " + date_label(st.coolUntil);
         w.log_tx(team, "talks_walked", id, std::to_string(st.lowballs) + " lowballs");
+        add_rumour(w, team, id, "extension_stalled", 0.2, p->name() + "'s talks with " + w.L.team(team).fullName + " have stalled"); // AV8
     }
     return r;
 }

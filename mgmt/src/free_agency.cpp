@@ -1,5 +1,6 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/audit.h"
+#include "footballmgmt/news.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -158,6 +159,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             else {
                 w.faOffers.push_back({team, id, t.years, apy, w.today, false, false});
                 scouting_fa_talk(w, team, id); // #36: free-agent talks tell you what matters to him
+                add_rumour(w, team, id, "fa_interest", 0.5, w.L.team(team).fullName + " interested in " + p->position + " " + p->name()); // AV8
             }
             ++made;
         }

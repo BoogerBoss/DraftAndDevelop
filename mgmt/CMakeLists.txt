@@ -61,6 +61,7 @@ add_library(footballmgmt
     src/projection.cpp
     src/valuation.cpp
     src/audit.cpp
+    src/news.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp

@@ -1,0 +1,68 @@
+{
+  // #10 league moves and news (AV8): the reason catalogue. Every transaction gets a reason code when it is logged: the
+  // first `map` row whose kind matches (and whose `detail` text is in the move's detail, when given) decides; else
+  // `default`. Each code has a public line (facts are public; judgements are the deciding GM's own), and may name the
+  // philosophy scale that tipped it (`lean`: scale and the end, with the label #24 uses). {team} {other} {player} {pos}
+  // {record} {need} {detail} are filled in.
+  "default": "routine",
+  "bargainAsk": 0.85,
+  "map": [
+    { "kind": "release", "detail": "cap room", "reason": "cap_savings" },
+    { "kind": "waive", "detail": "cap room", "reason": "cap_savings" },
+    { "kind": "release", "detail": "made room", "reason": "roster_squeeze" },
+    { "kind": "waive", "detail": "made room", "reason": "roster_squeeze" },
+    { "kind": "release", "detail": "cut", "reason": "roster_squeeze" },
+    { "kind": "waive", "detail": "cut", "reason": "roster_squeeze" },
+    { "kind": "release", "reason": "roster_squeeze" },
+    { "kind": "waive", "reason": "roster_squeeze" },
+    { "kind": "trade", "detail": "deadline", "reason": "out_of_contention" },
+    { "kind": "trade", "detail": "cap_dump", "reason": "cap_relief" },
+    { "kind": "trade", "detail": "picks", "reason": "draft_trade" },
+    { "kind": "trade", "reason": "need_at_position" },
+    { "kind": "trade_acquire", "reason": "need_at_position" },
+    { "kind": "sign", "detail": "late market", "reason": "fill_need" },
+    { "kind": "sign", "detail": "verbal", "reason": "fill_need" },
+    { "kind": "sign", "reason": "fill_need" },
+    { "kind": "claim", "reason": "need_at_position" },
+    { "kind": "extension", "reason": "core_player" },
+    { "kind": "core_extension", "reason": "star_kept_early" },
+    { "kind": "room_extension", "reason": "star_kept_early" },
+    { "kind": "tag_franchise", "reason": "keeping_star" },
+    { "kind": "tag_transition", "reason": "keeping_star" },
+    { "kind": "promote", "reason": "fill_need" },
+    { "kind": "talks_walked", "reason": "talks_stalled" }
+  ],
+  "codes": {
+    "routine": {},
+    "cap_savings": { "line": "{team} release {player} ({pos}): cap space", "lean": { "scale": "ruthless", "from": 15, "label": "Ruthless" } },
+    "roster_squeeze": { "line": "{team} release {player} ({pos}) to make room", "lean": { "scale": "ruthless", "from": 15, "label": "Ruthless" } },
+    "out_of_contention": { "line": "{team} ({record}) deal at the deadline: building for later" },
+    "cap_relief": { "line": "{team} move a contract to {other} for cap relief" },
+    "draft_trade": { "line": "{team} and {other} swap picks", "lean": { "scale": "draft_lean", "from": 15, "label": "Trades up" } },
+    "need_at_position": { "line": "{team} add {player} ({pos}): {need}", "noNeed": "depth", "lean": { "scale": "aggressive", "from": 15, "label": "Aggressive" } },
+    "fill_need": { "line": "{player} ({pos}) signs with {team}: {need}", "noNeed": "depth", "lean": { "scale": "fa_spender", "from": 15, "label": "Spends in free agency" } },
+    "bargain": { "line": "{player} ({pos}) signs with {team} after his price fell" },
+    "injury_cover": { "line": "{team} add {player} ({pos}): {need}" },
+    "core_player": { "line": "{team} extend {player} ({pos})", "lean": { "scale": "ruthless", "to": 5, "label": "Loyal" } },
+    "star_kept_early": { "line": "{team} extend {player} ({pos}) early", "lean": { "scale": "ruthless", "to": 5, "label": "Loyal" } },
+    "keeping_star": { "line": "{team} franchise-tag {player} ({pos}) while talks go on" },
+    "talks_stalled": { "line": "{team} and {player}'s agent break off talks for now" }
+  },
+  "leanPhrases": { "Ruthless": "a typical Ruthless move", "Loyal": "the loyal kind", "Aggressive": "an Aggressive GM's move",
+                   "Spends in free agency": "a big spender at work", "Trades up": "a GM who likes to move up" },
+  // Public profile (#10 section 4; never ratings): perCapPercent per % of the cap his hit is, proBowl / allPro per
+  // career honour (capped), starter when he started starterGames+ last season, firstRound / secondRound for a rookie,
+  // qb for quarterbacks.
+  "publicProfile": { "perCapPercent": 1.0, "proBowl": 2.5, "proBowlMax": 6, "allPro": 4.0, "allProMax": 4, "starter": 4.0, "starterGames": 8,
+                     "firstRound": 4.0, "secondRound": 2.0, "qb": 2.0 },
+  // Rumours (#10 section 6): each real activity leaks with leak[kind] (x offseasonBoost out of season); the likelihood word
+  // comes from chance[kind] or the activity's own chance; keep the last `keep`.
+  "rumours": { "leak": { "trade_talks": 0.25, "fa_interest": 0.15, "extension_stalled": 0.5, "holdout": 0.6, "shopping": 0.05, "cut_candidate": 0.04 },
+               "chance": { "shopping": 0.4, "cutCandidate": 0.5 }, "offseasonBoost": 1.3, "keep": 400 },
+  // Power rankings (#10 section 7): the media's weekly order from public facts: record, point differential per game
+  // (/14), schedule strength, the public roster view (top 24 public profiles against the league's mean), the last
+  // three games, the preseason expectation (last season's win share) fading to 0 by expectationWeeks, a seeded
+  // narrative lean (sd) and a little extra for the last result.
+  "powerRankings": { "record": 0.45, "pointDiff": 0.15, "schedule": 0.1, "roster": 0.15, "form": 0.1, "expectation": 0.3, "expectationWeeks": 8,
+                     "narrativeSd": 0.02, "lastGame": 0.01 }
+}

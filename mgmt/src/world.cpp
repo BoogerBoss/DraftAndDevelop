@@ -3,6 +3,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/news.h"
 
 #include <algorithm>
 #include <cmath>
@@ -112,6 +113,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     tradeData = d.load("trades/trades.json");
     positionMoves = d.load("ai/position_moves.json");
     valuationData = d.load("ai/valuation.json");
+    reasonData = d.load("ai/reasons.json");
     practiceData = d.load("practice/practice.json");
     healthData = d.load("health/health.json");
     traitData = d.load("staff/traits.json");
@@ -271,7 +273,8 @@ bool World::offseason_roster() const { return today < year.day_of("cutdown") || 
 
 void World::log_tx(const std::string& team, const std::string& kind, const std::string& playerId, const std::string& detail, const std::string& other)
 {
-    log.push_back({today, team, kind, playerId, detail, other});
+    log.push_back({today, team, kind, playerId, detail, other, "", "", "", ""});
+    describe_transaction(*this, log.back()); // AV8: the reason, the decider, the lean and the public line
     // AV7: a player in at a group fills that group's need for the week
     if (!team.empty() && !playerId.empty() && (kind == "sign" || kind == "claim" || kind == "trade_acquire" || kind == "promote"))
         if (const Player* p = player(playerId)) needFilled[team + "|" + p->group] = today;
