@@ -80,12 +80,12 @@ top-10 reaching FA 11 %, headlines 11.5 a week).
 
 ## Questions for Rob
 
-0. **The 20-season cap.** 87.6 % against about 90 %. Should thrifty GMs spend more of their room (budget 20 % → 35 %), or
+1. **The 20-season cap.** 87.6 % against about 90 %. Should thrifty GMs spend more of their room (budget 20 % → 35 %), or
    should prices lean harder on carryover (`carryPriced` 1.0 → 1.5)?
-1. **Volume.** Trades sit inside the range with no caps (101 a year). Deadline day reaches 10 because sellers now shop
+2. **Volume.** Trades sit inside the range with no caps (101 a year). Deadline day reaches 10 because sellers now shop
    up to 3 players. Is that the feel you want, or should deadline day be quieter?
-2. **Stars reaching free agency.** 12.7 % of the top-10 QBs, WRs and CBs reach the market (target 0–5). Do you want the
+3. **Stars reaching free agency.** 12.7 % of the top-10 QBs, WRs and CBs reach the market (target 0–5). Do you want the
    AI to extend or tag these more aggressively (#9 §7.7), at the cost of more cap tied up early?
-3. **Headlines.** About 11 a week now. Do you want fewer, bigger headlines (raising the bar gives about 6–7)?
-4. **Scripted hauls.** Real-style hauls (two firsts, two seconds and a starter) for a top-3 % star are accepted 47 % of
+4. **Headlines.** About 11 a week now. Do you want fewer, bigger headlines (raising the bar gives about 6–7)?
+5. **Scripted hauls.** Real-style hauls (two firsts, two seconds and a starter) for a top-3 % star are accepted 47 % of
    the time. Should GMs take them more readily (trimming the star's price), or is a coin flip right for stars?
