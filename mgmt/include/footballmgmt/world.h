@@ -556,6 +556,7 @@ public:
     // trades (MG22)
     Json tradeData;
     Json positionMoves; // MG22A: data/ai/position_moves.json
+    Json valuationData; // #9 / #11 section 1 (AV1): data/ai/valuation.json
     Json practiceData;  // MG25: data/practice/practice.json
     Json healthData, traitData, facilityData; // MG26
     Json moodData;                    // MG27

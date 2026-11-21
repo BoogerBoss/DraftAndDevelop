@@ -110,6 +110,7 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     faData = d.load("contracts/free_agency.json");
     tradeData = d.load("trades/trades.json");
     positionMoves = d.load("ai/position_moves.json");
+    valuationData = d.load("ai/valuation.json");
     practiceData = d.load("practice/practice.json");
     healthData = d.load("health/health.json");
     traitData = d.load("staff/traits.json");

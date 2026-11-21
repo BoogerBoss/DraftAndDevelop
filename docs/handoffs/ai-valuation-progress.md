@@ -11,7 +11,7 @@ merged.
 | Milestone | What | Status |
 |---|---|---|
 | AV0 | Gap check | Done (below) |
-| AV1 | Projection engine (#11 §1) | |
+| AV1 | Projection engine (#11 §1) | Done: `projection.h` (each team's own view, Y1–Y4: median and band at the position's public age curve, games expected, team control and the chance to keep him, cap hit), `project_depth` (the projected depth chart by season and group), cached per day; not read by decisions yet (AV2 on) |
 | AV2 | Player value (#9 §1–3) | |
 | AV3 | Trades (#9 §4–6, §10) | |
 | AV4 | Free-agent market (#9 §7), plus F72 (prices follow the money available) | |
