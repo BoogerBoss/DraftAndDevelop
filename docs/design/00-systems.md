@@ -581,6 +581,15 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   seven 1–20 scales (win now ↔ rebuild, analytics ↔ old school, loyal ↔ ruthless, aggressive ↔ cautious, draft ↔
   trades picks, spends ↔ thrifty, trades down ↔ up on draft weekend) plus positional values (a small per-position
   shift). Shown as two-ended words plus a label (#24); the philosophy moves with the GM. Fuller design: #44, #52.
+  **#44 (approved 2026-11-21; proposals/44-gm-philosophy.md):** every scale and positional slider is **seeded from
+  the man** (traits, background #68, mentor) plus noise; the sliders hang together and **move money** (about ±8 % at
+  the ends), with theme words ("Builds in the trenches") read from them. **Draft method runs through #9's value** on
+  the roster after the pick: win now (horizon), analytics (production weight, small-school trust), character tolerance
+  from professionalism and ego (risk quantile), the sliders. **Scheme leans** (a slider per family) feed coach hiring
+  and scheme-fit weight; a new head coach brings his schemes. **One or two labels** from his strongest leanings
+  (Balanced about 20 %; names placeholder until #70). Your GM follows his philosophy inside your policies when you
+  delegate; you see his numbers, can't edit them. **Drift:** at most ±1 a scale a season, by results against
+  expectations, his own bets, the owner, analytics and the head coach, age; scaled by coachability, resisted by ego.
 - **Behavioural reputation (03 R4):** tracked patterns (letting stars walk, cutting injured players, honouring
   promises, tampering…) → agents' demands, free-agent interest, AI caution, media; shown as front-office tags.
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
@@ -855,7 +864,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 43. ~~**Front-office carousel**~~ **Merged into #16** (Rob 2026-11-20). Original: AI GMs and directors hired and fired, bringing their philosophies with them (#9 Q2);
     how much you know of another GM's philosophy (the label public, the scale words learned through dealings with
     him).
-44. **GM football philosophy:** positional values that move pay and trades, not only the draft board (today a ±2
+44. ~~**GM football philosophy:**~~ **Done: approved 2026-11-21** (proposals/44-gm-philosophy.md; summary in §13). positional values that move pay and trades, not only the draft board (today a ±2
     board shift); preferred schemes (coach hires, valuing scheme fit); draft method (best player vs need, traits vs
     production, age, character tolerance, small schools); roster building (trenches first, speed over size); a
     **review of the GM labels** (Gambler, Moneyball, Old guard, Patient builder, All in, Cutthroat → Ruthless). Rob
@@ -999,6 +1008,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     from the numbers, never set; no word clashes; one tone): player personality archetypes (02 P8's list), coach
     personality labels, GM labels and theme words (#44), team identities, agent words (#42), front-office tags, ladders
     from #24. #24 set how things show (numbers, words, letters); this sets the lists themselves. Before #69.
+
+71. **One person page for everyone** (Rob 2026-11-21, from #44): one layout for every human (players, coaches, scouts,
+    medical, executives, GMs, agents, owners, media): the same header (name, role, age, team, personality label,
+    contract line, flags, actions by context) and shared tabs (Profile · Personality and relationships · Career and
+    history · Reports), with job tabs added (players: Development and health, Stats, Contract; coaches: Duties and
+    workload; GMs: Philosophy; agents: Clients and deals; owners and media when designed). Merges 09 6a and 6b; the
+    personality tab moves to the shared set.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

@@ -1,8 +1,7 @@
 # #44 GM football philosophy — proposal
 
-_Status: proposal for Rob's review (2026-11-21); **Q1–7 yes (Rob 2026-11-21)**, Q8 drift explained in A7, Q9 one person
-page below; labels' names go to backlog #70. Group 6b, after #42. Not current until approved. Facts behind it:
-`44-what-exists-notes.md`. Every number is a placeholder to tune._
+_Status: **approved 2026-11-21** (Q1–7 yes; drift as A7; the one person page became backlog #71; label names go to
+#70). Group 6b, after #42. Facts behind it: `44-what-exists-notes.md`. Every number is a placeholder to tune._
 
 ## Where things stand (branch `mgmt/ai-valuation`)
 - **A GM's philosophy** is 7 scales (1–20): Win now ↔ Rebuild, Analytics ↔ Old school, Ruthless ↔ Loyal, Aggressive ↔
@@ -132,7 +131,7 @@ by 0. Each push is a chance, not a rule:
 - **Labels are recalculated**, so a Gambler burned twice can become Cautious over a few seasons; never in one.
 
 ## Part B: the screens
-**One person page for everyone (Rob 2026-11-21).** Today 09 6a (players) and 6b (coaches; scouts, medical and
+**One person page for everyone (Rob 2026-11-21): backlog #71** designs it; #44 only adds the GM's Philosophy tab. Today 09 6a (players) and 6b (coaches; scouts, medical and
 front-office staff use the same page) share a shape, but personality sits in different places and agents, owners and
 media have no page. Proposal: one layout for every person, the same header and shared tabs, with job tabs added:
 - **Header (all):** name, role, age, team, personality label, contract line, flags, actions by context.
