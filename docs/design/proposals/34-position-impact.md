@@ -71,13 +71,21 @@ rushes there).
 |---|---|---|
 | QB has the largest effect | Real WAR and pay | Any other slot within half of the QB's effect |
 | Tackles above guards and centre | Real pay and play | A 99 guard worth more than a 99 tackle |
-| RB small but real | Real WAR (low), our market | A 99 back worth more than a 99 WR, or a 99 back worth nothing |
+| RB: small in the middle, big at the top (Rob 2026-11-21) | Real WAR (low for most backs), elite outliers | A 99 back near or above the QB, an average back far from replacement, or a 99 back worth little. Back versus WR is decided by the data. |
 | Pass rush and coverage matter | Real pay (Edge) and WAR (CB, S) | Edge or CB below interior DL and LB |
 | Kickers and punters | Small per game, real in close games | A 99 kicker worth more than a starting OL slot |
 | Fast mode matches | The full engine | Fast mode's position values differ by more than the error |
 
 All bands are placeholders, and they are **watch items, not guardrails**: a cell outside them is looked at, then the
 sim is changed only if the behaviour is wrong.
+
+**The back (Rob 2026-11-21):** the step-3 fix shrank every carrier's ratings in the tackle model, which also flattened
+returners (punt returns 7.8 yards against 10.2, no kick-return touchdowns). Instead: carriers' elusiveness and power
+are restored in full; gang tackling and pursuit keep an average back's yards close to what the blocking gives him,
+while a 99 back beats both and makes big plays; carries follow the depth chart and stamina (a bell cow is allowed;
+more carries mean more wear and injury risk, #32); defences add a man in the box against a strong run game. Targets:
+an elite back about +0.5 yards a carry over expected (sourced), punt returns about 10 yards, a few kick-return
+touchdowns a season.
 
 ### 5. Turning results into the position values
 - **Value per rating point, per slot:** the margin per game from 75 → 90 and 75 → 99, divided by the points raised

@@ -730,7 +730,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **From the position review (Rob, 2026-11-19)**
 34. ~~**How much each position matters on the field**~~ — **done:** approved 2026-11-20 (proposals/34-position-impact.md;
-    first run docs/reports/position-impact.md; the sim's fix pass QB → separation → back → line is next). Measure, in the 11v11 sim, what a rating at each position and
+    first run docs/reports/position-impact.md; the sim's fix pass QB → separation → back → line is next). **The back (Rob 2026-11-21):** small in the middle, big at the top; carriers keep full elusiveness, and gang tackling, pursuit, usage (bell cows allowed) and box counts hold average backs down; the watch item is now "well below the QB", back versus WR decided by the data. Measure, in the 11v11 sim, what a rating at each position and
     role is worth in results (e.g. a 99 tackle vs a 99 guard, a 90 running back vs a 70 one, holding the rest of the
     team equal), and check it against real positional value (research: position-tiers.md, real-league notes). Decide
     whether any position matters too much or too little and how to fix it in the sim (not by changing overall). The
