@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/av_soak.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
@@ -712,6 +713,7 @@ void play_game_day(World& w)
     news_scan(w);
     power_rankings_week(w, wk); // AV8 (#10 section 7): the media's power rankings
     rumour_week(w);             // AV8 (#10 section 6): shopped players leak
+    av_week(w, wk);             // AV9 soak
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));
@@ -877,6 +879,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
                 W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
+                av_season_end(W); // AV9 soak
                 ai_season_end(W);
             }
         }

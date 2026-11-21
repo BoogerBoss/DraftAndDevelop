@@ -20,7 +20,8 @@
   // is mostly this season are let go x sellerDiscount; contenders who'd start him call. At most maxPerWeek a week.
   // AV3 (#9 section 2, #10 section 1): sellers are teams whose season is worth sellerWorth or less (games left x
   // playoff odds, ai/valuation.json value.outlook), whatever the GM's lean; buyers have playoff odds >= buyerOdds.
-  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerWorth": 0.25, "buyerOdds": 0.5,
+  // AV9: on deadline day each seller shops up to deadlineDayShops players (the busiest day of the window).
+  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerWorth": 0.25, "buyerOdds": 0.5, "deadlineDayShops": 3,
                 "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 999 },
   // Cap dumps (MG24M): on offseason trade days, a team with cap room under `tightShare` of the cap moves its
   // most overpaid player (cut saving beyond a minimum salary >= minExcessM, cap hit above his market value)

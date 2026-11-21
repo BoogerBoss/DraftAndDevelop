@@ -296,3 +296,36 @@ the blurb is the team's top headline of the week, else its record. Data: reasons
 
 **V53. Export.** Transactions gain reason, decider, lean and line columns; news gains tier and why (`newsColumns`);
 franchise-story.json gains rumours and this season's power rankings. Talk state (AV5) and the audit aren't exported yet.
+
+## AV9
+
+**V54. The #9 and #10 soak checks.** Recorded during the run (World::avStats, `av_soak.cpp`) and checked in two new soak
+groups, `ai` and `league`. How each is measured:
+- star floor: an executed trade where either side's own verdict before the move was "star floor" (target 0);
+- scripted hauls: at week 9, up to 8 owners are offered two firsts and two seconds from the next two drafts plus the
+  buyer's best player at the star's group for their best top-3 % player; the share accepted;
+- AI value vs truth: at week 9, one team's trade values of every fifth rostered player elsewhere against the curve at
+  his true overall × position, Spearman rank correlation;
+- deadline sellers: teams under 10 % odds in deadline week, the share flagged selling;
+- young stars sold: players 26 or under in the top 3 % at their group traded away by a team under 10 % odds;
+- top-10 QB / WR / CB reaching free agency: at FA opening, the top 10 by overall at each, the share who are free agents;
+- asks after 3 weeks: free agency day 21, unsigned players 26+, mean fall of the moving ask;
+- signings near the minimum: this league year's signings at ≤ 1.1 × the 4-year minimum;
+- FA spend by spend scale: signed APYs ÷ room at the window, top fifth minus bottom fifth (the 20 / 50 / 85 % shape
+  shows in the fifths table in the JSON);
+- trades by aggressive scale: trades a season, top fifth minus bottom fifth;
+- deadline-day trades; in-season signings and claims per team; moves with a reason (sign, claim, release, waive, trade,
+  extensions, tags); headlines a week in season; headlines naming a player whose public profile is under a starter's;
+  injury-report bends and Out players listed healthy; needs filled twice in a week (a second player in at a group
+  within 7 days, in season, while the group wasn't short).
+Not built as soak checks: conditional picks met vs P (AI teams don't propose conditions, so there are none to measure)
+and picks traded with a star, projected vs actual slot (left for when the trade finder proposes such deals); the
+negotiation exploit harness is a test (AV5), not a soak check.
+
+**V55. Proposers respect their own floor.** The first AV9 run found 4 star-floor breaks: the AI proposer accepted
+packages that its own valuation vetoed (it only looked at give vs get). Deadline, depth and need trades now skip a
+proposal whose own verdict is star floor or body count.
+
+**V56. Tuning in AV9.** Headlines: headline from a news score of 5 (was 9), feed from 4 (three seasons: 2.7 → 5.6 a
+week at 6). Deadline day: each seller shops up to 3 players (2 → 3; deadline-day trades 4–4.7, target 6–10). Data:
+story.json `news`, trades.json `deadline.deadlineDayShops`.

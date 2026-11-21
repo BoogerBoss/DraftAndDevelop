@@ -6,6 +6,15 @@ from main 08029cc, first commit the cap check carried over from `mgmt/fog-scouti
 Choices: `ai-valuation-inferences.md` (V1, V2…). A commit closes each milestone on this branch; nothing is pushed or
 merged.
 
+## Summary (2026-11-21, end of the run)
+AV0–AV9 are built and committed on `mgmt/ai-valuation` (cap check + 10 milestone commits; nothing pushed or merged). One
+projection engine; player value over the GM's horizon at his risk quantile; trades on the roster after the trade with the
+star floor, pick piles, picks priced where they'll land and conditions at the team's own odds; a supply-and-demand
+free-agent market with moving asks and AI budgets, and prices that follow the league's carryover (F72); negotiation
+with memory; GMs as people; one weekly needs list for every channel with no volume caps; a reason, decider, lean and
+line on every move; news on public profile; injury-report bending per #10; rumours; power rankings. Final 10 seasons:
+157 checks, 0 FAIL, 33 watch, 0 violations; 261 tests pass. 20 seasons: 0 FAIL; week-1 cap use 87.6 % (watch; 91–96 % the first ten years, 86–90 % after; 82.3 % before F72, 89.1 % at AV5); trades 106.4 a year; the same AV watch items as 10 seasons. Review: `ai-valuation-review.md`.
+
 ## Status by milestone
 
 | Milestone | What | Status |
@@ -19,7 +28,7 @@ merged.
 | AV6 | GMs as people (#9 §9) | Done: the philosophy on the GM (`gmPhilosophy`, migrated, a new GM brings his own), the analytics scale (production vs scouts' eye, steeper age curves, a flatter pick chart), GM skill (trades noise, negotiation, relationships start agents warmer or cooler), Cutthroat → Ruthless; difficulty has no setting yet (V41). 10 seasons: 0 FAIL, 26 watch, 0 violations; cap use 92.0 %, trades 112 a year (watch) |
 | AV7 | Decision loop (#10 §1) | Done: `audit.h` (the weekly roster audit from the projected chart: holes now / next / later with reasons, short groups, injured starters, surplus, dead weight, the cap gap), every channel reads it (trade targets, FA targets, draft-board need, roster fills, claims), a filled need closes for 7 days, trades give way to a free agent nearly as good, no weekly volume caps (call chances 0.4 / 0.18). 10 seasons: 0 FAIL, 22 watch, 0 violations; player trades 48.4 a year, all trades 87.6, claims 296 (watch), cap use 92.3 % |
 | AV8 | Reasons and news (#10 §2–7) | Done: `Transaction` reason / decider / lean / line from `data/ai/reasons.json` at log time; `news.h` public profile (contract, honours, starting role, draft round; never ratings); news tiers (headline 9+, feed 5+) and daily rollups; injury news as published; injury-report bending per #10 (one step ~10 %, two ~1 %, never Out healthy, stakes, ruthless, less after caught; caught only recorded); rumours from real activity with a likelihood word; weekly media power rankings; export columns. 10 seasons: 0 FAIL, 22 watch, 0 violations; player trades 54 a year, all trades 94.6, cap use 92.7 % |
-| AV9 | Soaks | |
+| AV9 | Soaks | Done: 18 #9 / #10 checks (groups `ai`, `league`; `av_soak.cpp`); proposers respect their own star floor; deadline day busier (sellers shop up to 3); headlines from a news score of 5. 10 seasons: 157 checks, 0 FAIL, 33 watch, 0 violations; 20 seasons: see the summary |
 
 ## AV0: gap list (code on 08029cc + the cap check, against the sources)
 

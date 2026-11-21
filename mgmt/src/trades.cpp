@@ -5,6 +5,7 @@
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/av_soak.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 
@@ -559,6 +560,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
     rec.pickValues = pv;
     w.trades.push_back(rec);
     w.log_tx(t.from, "trade", "", rec.kind + " trade with " + t.to, t.to);
+    av_on_trade(w, t, vf.reason == "star_floor" || vt.reason == "star_floor"); // AV9 soak
     return "";
 }
 
@@ -629,19 +631,23 @@ int deadline_deals(World& w, Rng& r)
     r.shuffle(sellers);
     int done = 0;
     const int s = cap_season(w);
+    const int shops = w.today == w.year.tradeDeadline ? D.value("deadlineDayShops", 2) : 1; // AV9: deadline day is the busiest
     for (const auto& seller : sellers) {
         if (done >= cap) break;
+        std::set<std::string> shopped;
+        for (int k = 0; k < shops; ++k) {
         // his most tradeable veteran or expiring contract
         const Player* best = nullptr;
         double bestV = -1;
         for (const Player* p : w.on_team(seller, Status::Roster)) {
             auto c = w.contracts.find(p->id);
-            if (c == w.contracts.end() || p->overall < D.at("minOverall").get<int>()) continue;
+            if (c == w.contracts.end() || p->overall < D.at("minOverall").get<int>() || shopped.count(p->id)) continue;
             if (p->age < D.at("vetAge").get<int>() && c->second.last_real_season() != s) continue;
             const double v = player_trade_value(w, seller, *p, true);
             if (v > bestV) { bestV = v; best = p; }
         }
-        if (!best) continue;
+        if (!best) break;
+        shopped.insert(best->id);
         // a contender who'd start him calls (the most aggressive first)
         std::vector<std::string> calls = buyers;
         std::stable_sort(calls.begin(), calls.end(), [&](const std::string& a, const std::string& b) {
@@ -657,8 +663,9 @@ int deadline_deals(World& w, Rng& r)
             add_throw_ins(w, t);
             if (!counter_offer(w, t)) continue;
             const TradeValuation mine = evaluate_trade(w, buyer, t);
-            if (mine.get < mine.give * 0.9) continue;
+            if (mine.get < mine.give * 0.9 || mine.reason == "star_floor" || mine.reason == "body_count") continue;
             if (execute_trade(w, t).empty()) { ++done; break; }
+        }
         }
     }
     return done;
@@ -696,7 +703,7 @@ int depth_trades(World& w, Rng& r)
         add_throw_ins(w, t);
         if (!counter_offer(w, t)) continue;
         const TradeValuation mine = evaluate_trade(w, team, t);
-        if (mine.get < mine.give * 0.95) continue;
+        if (mine.get < mine.give * 0.95 || mine.reason == "star_floor" || mine.reason == "body_count") continue;
         if (execute_trade(w, t).empty()) ++done;
     }
     return done;
@@ -793,7 +800,10 @@ void ai_trade_week(World& w)
             continue;
         }
         // the proposer must still like it
-        if (!evaluate_trade(w, team, t).accept && evaluate_trade(w, team, t).get < evaluate_trade(w, team, t).give * 0.9) continue;
+        {
+            const TradeValuation mine = evaluate_trade(w, team, t); // the proposer must still like it, and never breaks its own star floor or body count
+            if ((!mine.accept && mine.get < mine.give * 0.9) || mine.reason == "star_floor" || mine.reason == "body_count") continue;
+        }
         if (execute_trade(w, t).empty()) ++done;
     }
 }

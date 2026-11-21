@@ -616,7 +616,8 @@ public:
     std::vector<Rumour> rumours;         // AV8
     std::vector<PowerWeek> powerRankings; // AV8
     Json reasonData;                      // AV8: data/ai/reasons.json
-    std::map<std::string, int> reportCaught; // AV8 (#10 section 2): team -> the day its injury report was last caught bending
+    std::map<std::string, int> reportCaught;
+    Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h) // AV8 (#10 section 2): team -> the day its injury report was last caught bending
     std::map<std::string, int> lastMajorDay;
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood

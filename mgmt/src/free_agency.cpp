@@ -1,6 +1,7 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/av_soak.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -429,6 +430,7 @@ void fa_daily(World& w)
 {
     const int day = fa_day(w);
     if (day < 0) return;
+    if (day == 0 || day == 21) av_fa_day(w, day); // AV9 soak
     if (day > F(w).at("activeDays").get<int>()) {
         // AV4: unsigned veterans' asks keep falling through the late market
         if (w.today <= w.year.day_of("cutdown") + 7 * F(w).at("late").value("untilWeek", 8)) fa_move_asks(w);

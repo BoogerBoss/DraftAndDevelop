@@ -1,5 +1,6 @@
 #include "footballmgmt/story.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/av_soak.h"
 
 #include <algorithm>
 #include <cmath>
@@ -280,6 +281,7 @@ void news_scan(World& w)
         n.tier = tier;
         n.why = t.line;
         w.news.push_back(n);
+        if (tier == "headline") av_headline(w, p); // AV9 soak
         if (t.kind == "trade_acquire" && p && public_profile(w, *p) >= S(w).at("press").value("bigTradeProfile", 14.0)) press_conference(w, t.teamId, "a big trade", t.playerId, t.otherTeamId);
     }
     const std::vector<std::string> days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
