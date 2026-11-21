@@ -942,6 +942,18 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     league penalties: fines, lost picks, voided deals). Ties to #53's "caught" model.
 61. **Multi-team trades** (Rob 2026-11-21, from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
+62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 / #60 where
+    they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then
+    adding and tuning what's missing. Scope: **team needs** (how #11's holes, depth, age curves and the season's
+    outlook become a needs list, and how hard a team chases each need); buyers and sellers (contender vs rebuild,
+    by record, cap and window); what a team asks for back (picks vs players vs cap relief); salary matching and
+    taking on bad money for a sweetener; pick valuation by year and projected slot; GM philosophy and personality
+    in offers (#44); how trade tags, rumours and the block shape who calls whom; deadline-day and draft-day behaviour;
+    AI-to-AI vs AI-to-you offer rates; trades between rivals and within the division; repeat partners and GM
+    relationships; avoiding exploits (lopsided deals the AI accepts, trading back for the same player, dumping
+    contracts). **Tuning in soak** against sourced numbers: trades a season and their timing (today's branch runs
+    103–112 vs a 40–70 target), the share of player vs pick trades, blockbusters a year, how often stars move.
+    Output: a review doc and a tuning pass for the management session.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
