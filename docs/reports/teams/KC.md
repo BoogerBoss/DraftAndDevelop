@@ -13,23 +13,28 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Tremayne Wesstone | 52 | 14.5 | Average |  | Professional |
-| Offensive coordinator | Lonnie Winwick | 55 | 11.4 | Average |  | Steady |
-| Defensive coordinator | Tyjuan Wardward | 61 | 11.4 | Average |  | Competitor |
-| Special teams coordinator | Ben Ashridge | 52 | 12.4 | Average |  | Professional |
-| General manager | Augustus Redward | 41 | 10.9 | Average |  | Steady |
-| Director of player personnel | Ezekiel Newsley | 45 | 11.7 | Great | DL | Mercenary |
-| College scout | Thaddeus Redding | 40 | 12.2 | Good | TE, RB | Mercenary |
-| College scout | Darius Greyton | 48 | 10.8 | Good | RB, DL | Steady |
-| Pro scout | Royce Darcott | 44 | 13.5 | Great | LB | Mercenary |
-| Position coach (offence) | Lyle Mansberg | 54 | 10.1 | Average |  | Steady |
-| Position coach (defence) | Lucas Birchfield | 43 | 10.3 | Average |  | Steady |
-| Strength and conditioning coach | Davis Hamfield | 52 | 14.3 | Poor |  | Steady |
-| Team doctor | Tyreek Ellcombe | 55 | 11.7 | Poor |  | Hothead |
-| Head athletic trainer | Kendrick Moore | 49 | 11.2 | Poor |  | Free spirit |
-| President of business operations | Jaarius Ruffin | 42 | 11.6 | Poor |  | Professional |
-| Marketing and sales director | Vashon Blackhurst | 55 | 9.7 | Poor |  | Steady |
-| PR director | Zane Selley | 55 | 11.0 | Poor |  | Competitor |
+| Head coach (defence) | Tremayne Wesstone | 52 | 14.5 | C+ |  | Professional |
+| Offensive coordinator | Lonnie Winwick | 55 | 11.4 | C+ |  | Steady |
+| Defensive coordinator | Tyjuan Wardward | 61 | 11.4 | C+ |  | Competitor |
+| Special teams coordinator | Ben Ashridge | 52 | 12.4 | C |  | Professional |
+| General manager | Augustus Redward | 41 | 10.9 | C+ |  | Steady |
+| Director of player personnel | Ezekiel Newsley | 45 | 11.7 | B+ | DL | Mercenary |
+| College scout | Thaddeus Redding | 40 | 12.2 | B | TE, RB | Mercenary |
+| College scout | Darius Greyton | 48 | 10.8 | B- | RB, DL | Steady |
+| Pro scout | Royce Darcott | 44 | 13.5 | B+ | LB | Mercenary |
+| Position coach (offence) | Lyle Mansberg | 54 | 10.1 | C |  | Steady |
+| Position coach (defence) | Lucas Birchfield | 43 | 10.3 | C |  | Steady |
+| Strength and conditioning coach | Davis Hamfield | 52 | 14.3 | D+ |  | Steady |
+| Team doctor | Tyreek Ellcombe | 55 | 11.7 | C- |  | Hothead |
+| Head athletic trainer | Kendrick Moore | 49 | 11.2 | D- |  | Free spirit |
+| President of business operations | Jaarius Ruffin | 42 | 11.6 | C- |  | Professional |
+| Marketing and sales director | Vashon Blackhurst | 55 | 9.7 | D+ |  | Steady |
+| PR director | Zane Selley | 55 | 11.0 | D+ |  | Competitor |
+| College scout | Kaden White | 47 | 11.9 | B+ | OL | Steady |
+| College scout | Brandon Hamwin | 45 | 10.2 | B+ | CB | Locker-room cancer |
+| College scout | Mason Campbell | 41 | 9.6 | C+ | QB, CB | Hothead |
+| College scout | Sebastian Lindward | 45 | 15.1 | B+ | CB | Grinder |
+| Pro scout | Cullen Crosston | 39 | 10.8 | B- | FB, TE | Steady |
 
 ## Roster (true ratings)
 

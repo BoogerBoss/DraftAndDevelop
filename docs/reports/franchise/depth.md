@@ -10,368 +10,359 @@ _Topic 3 #2, #4 / R2 (MG17). Charts by position and formation package, filled by
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| QB | QB | Bradley Rutland (83 / 83) | Demario Nesbitt | Gerald Standen |
-| LT | LT | Gilbert Dupree (72 / 71) | DeVonte Silverman | Marrick Stoneby |
-| RT | RT | DeVonte Silverman (76 / 75) | Moses West | DaJuan Thornberg |
-| C | C | Jorge Saxcott (71 / 71) | Moses West | Melvin Granhurst |
-| LG | LG | Wilder Prescombe (68 / 69) | DaJuan Thornberg | DeVonte Silverman |
-| RG | RG | Moses West (68 / 68) | DaJuan Thornberg | Wilder Prescombe |
-| WR1 | Boundary | Laird Farnburn (67 / 67) | Leo Highdale | Bear McDaniel |
-| WR2 | Boundary | Leo Highdale (67 / 67) | Bear McDaniel | Dale Darard |
-| SLOT | Slot | Tremari Selard (79 / 77) | Lavonte Brookell | Cyrus Selwell |
-| RB | HB | Rafael Garnier (72 / 72) | Creed Midstone | Corey Sherburn |
-| TE | Inline | Alijah Sandard (76 / 76) | Gavin Sandsley | Tevita Dalbrook |
+| QB | QB | Shanarius Preswick (75 / 76) | Demario Nesbitt | Duane Branberg |
+| LT | LT | Ira Crane (82 / 83) | Stuart Cliffden | Darandre Mansmore |
+| RT | RT | Stuart Cliffden (70 / 70) | Ira Crane | Rodrigo Quintanilla |
+| C | C | Jesse Lamwell (66 / 65) | Rodrigo Quintanilla | Kamari Willey |
+| LG | LG | Rodrigo Quintanilla (75 / 74) | Ira Crane | Kamari Willey |
+| RG | RG | Dario Hickman (56 / 57) | Stuart Cliffden | Ira Crane |
+| WR1 | Boundary | Ty Cartwell (85 / 85) | Kerry Garrwell | Adam Blackland |
+| WR2 | Boundary | Kerry Garrwell (84 / 84) | Adam Blackland | Kenmari Whitham |
+| SLOT | Slot | Curt Elmson (78 / 75) | Bakari Atherley | Kerry Garrwell |
+| RB | HB | Bradley Mansburn (67 / 67) | LaVin Fenberg | Ezekiel Logan |
+| TE | Inline | Herman Preswell (67 / 67) | Carson Midwell | Armand Hazelby |
 
 ### 12 personnel (offence, 28 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| QB | QB | Bradley Rutland (83 / 83) | Demario Nesbitt | Gerald Standen |
-| LT | LT | Gilbert Dupree (72 / 71) | DeVonte Silverman | Marrick Stoneby |
-| RT | RT | DeVonte Silverman (76 / 75) | Moses West | DaJuan Thornberg |
-| C | C | Jorge Saxcott (71 / 71) | Moses West | Melvin Granhurst |
-| LG | LG | Wilder Prescombe (68 / 69) | DaJuan Thornberg | DeVonte Silverman |
-| RG | RG | Moses West (68 / 68) | DaJuan Thornberg | Wilder Prescombe |
-| WR1 | Boundary | Laird Farnburn (67 / 67) | Leo Highdale | Bear McDaniel |
-| WR2 | Boundary | Leo Highdale (67 / 67) | Bear McDaniel | Dale Darard |
-| RB | HB | Rafael Garnier (72 / 72) | Creed Midstone | Corey Sherburn |
-| TE | Inline | Alijah Sandard (76 / 76) | Gavin Sandsley | Tevita Dalbrook |
-| TE2 | Flex | Tevita Dalbrook (70 / 71) | Gavin Sandsley | Alijah Sandard |
+| QB | QB | Shanarius Preswick (75 / 76) | Demario Nesbitt | Duane Branberg |
+| LT | LT | Ira Crane (82 / 83) | Stuart Cliffden | Darandre Mansmore |
+| RT | RT | Stuart Cliffden (70 / 70) | Ira Crane | Rodrigo Quintanilla |
+| C | C | Jesse Lamwell (66 / 65) | Rodrigo Quintanilla | Kamari Willey |
+| LG | LG | Rodrigo Quintanilla (75 / 74) | Ira Crane | Kamari Willey |
+| RG | RG | Dario Hickman (56 / 57) | Stuart Cliffden | Ira Crane |
+| WR1 | Boundary | Ty Cartwell (85 / 85) | Kerry Garrwell | Adam Blackland |
+| WR2 | Boundary | Kerry Garrwell (84 / 84) | Adam Blackland | Kenmari Whitham |
+| RB | HB | Bradley Mansburn (67 / 67) | LaVin Fenberg | Ezekiel Logan |
+| TE | Inline | Herman Preswell (67 / 67) | Carson Midwell | Armand Hazelby |
+| TE2 | Flex | Armand Hazelby (74 / 75) | Herman Preswell | Carson Midwell |
 
 ### Third down (offence, 12 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| QB | QB | Bradley Rutland (83 / 83) | Demario Nesbitt | Gerald Standen |
-| LT | LT | Gilbert Dupree (72 / 71) | DeVonte Silverman | Marrick Stoneby |
-| RT | RT | DeVonte Silverman (76 / 75) | Moses West | DaJuan Thornberg |
-| C | C | Jorge Saxcott (71 / 71) | Moses West | Melvin Granhurst |
-| LG | LG | Wilder Prescombe (68 / 69) | DaJuan Thornberg | DeVonte Silverman |
-| RG | RG | Moses West (68 / 68) | DaJuan Thornberg | Wilder Prescombe |
-| WR1 | Boundary | Laird Farnburn (67 / 67) | Leo Highdale | Bear McDaniel |
-| WR2 | Boundary | Leo Highdale (67 / 67) | Bear McDaniel | Dale Darard |
-| SLOT | Slot | Tremari Selard (79 / 77) | Lavonte Brookell | Cyrus Selwell |
-| RB | Third-down back | Corey Sherburn (56 / 56) | Rafael Garnier | Creed Midstone |
-| TE | Flex | Tevita Dalbrook (70 / 71) | Gavin Sandsley | Alijah Sandard |
+| QB | QB | Shanarius Preswick (75 / 76) | Demario Nesbitt | Duane Branberg |
+| LT | LT | Ira Crane (82 / 83) | Stuart Cliffden | Darandre Mansmore |
+| RT | RT | Stuart Cliffden (70 / 70) | Ira Crane | Rodrigo Quintanilla |
+| C | C | Jesse Lamwell (66 / 65) | Rodrigo Quintanilla | Kamari Willey |
+| LG | LG | Rodrigo Quintanilla (75 / 74) | Ira Crane | Kamari Willey |
+| RG | RG | Dario Hickman (56 / 57) | Stuart Cliffden | Ira Crane |
+| WR1 | Boundary | Ty Cartwell (85 / 85) | Kerry Garrwell | Adam Blackland |
+| WR2 | Boundary | Kerry Garrwell (84 / 84) | Adam Blackland | Kenmari Whitham |
+| SLOT | Slot | Curt Elmson (78 / 75) | Bakari Atherley | Kerry Garrwell |
+| RB | Third-down back | Bradley Mansburn (73 / 74) | Ezekiel Logan | LaVin Fenberg |
+| TE | Flex | Armand Hazelby (74 / 75) | Herman Preswell | Carson Midwell |
 
 ### Short yardage (offence, 5 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| QB | QB | Bradley Rutland (83 / 83) | Demario Nesbitt | Gerald Standen |
-| LT | LT | Gilbert Dupree (72 / 71) | DeVonte Silverman | Marrick Stoneby |
-| RT | RT | DeVonte Silverman (76 / 75) | Moses West | DaJuan Thornberg |
-| C | C | Jorge Saxcott (71 / 71) | Moses West | Melvin Granhurst |
-| LG | LG | Wilder Prescombe (68 / 69) | DaJuan Thornberg | DeVonte Silverman |
-| RG | RG | Moses West (68 / 68) | DaJuan Thornberg | Wilder Prescombe |
-| WR1 | Boundary | Laird Farnburn (67 / 67) | Leo Highdale | Bear McDaniel |
-| RB | Goal-line back | Corey Sherburn (69 / 68) | Rafael Garnier | Creed Midstone |
-| FB | Fullback | Matt Belton (61 / 60) | Alijah Sandard | Rafael Garnier |
-| TE | Inline | Alijah Sandard (76 / 76) | Gavin Sandsley | Tevita Dalbrook |
-| TE2 | Inline | Gavin Sandsley (70 / 70) | Tevita Dalbrook | DeVonte Silverman |
+| QB | QB | Shanarius Preswick (75 / 76) | Demario Nesbitt | Duane Branberg |
+| LT | LT | Ira Crane (82 / 83) | Stuart Cliffden | Darandre Mansmore |
+| RT | RT | Stuart Cliffden (70 / 70) | Ira Crane | Rodrigo Quintanilla |
+| C | C | Jesse Lamwell (66 / 65) | Rodrigo Quintanilla | Kamari Willey |
+| LG | LG | Rodrigo Quintanilla (75 / 74) | Ira Crane | Kamari Willey |
+| RG | RG | Dario Hickman (56 / 57) | Stuart Cliffden | Ira Crane |
+| WR1 | Boundary | Ty Cartwell (85 / 85) | Kerry Garrwell | Adam Blackland |
+| RB | Goal-line back | LaVin Fenberg (57 / 57) | Bradley Mansburn | Ezekiel Logan |
+| FB | Fullback | Brian Rader (66 / 68) | Ezekiel Logan | Armand Hazelby |
+| TE | Inline | Herman Preswell (67 / 67) | Carson Midwell | Armand Hazelby |
+| TE2 | Inline | Carson Midwell (61 / 60) | Armand Hazelby | Stuart Cliffden |
 
 ### Goal line (offence, 5 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| QB | QB | Bradley Rutland (83 / 83) | Demario Nesbitt | Gerald Standen |
-| LT | LT | Gilbert Dupree (72 / 71) | DeVonte Silverman | Marrick Stoneby |
-| RT | RT | DeVonte Silverman (76 / 75) | Moses West | DaJuan Thornberg |
-| C | C | Jorge Saxcott (71 / 71) | Moses West | Melvin Granhurst |
-| LG | LG | Wilder Prescombe (68 / 69) | DaJuan Thornberg | DeVonte Silverman |
-| RG | RG | Moses West (68 / 68) | DaJuan Thornberg | Wilder Prescombe |
-| RB | Goal-line back | Corey Sherburn (69 / 68) | Rafael Garnier | Creed Midstone |
-| FB | Fullback | Matt Belton (61 / 60) | Alijah Sandard | Rafael Garnier |
-| TE | Inline | Alijah Sandard (76 / 76) | Gavin Sandsley | Tevita Dalbrook |
-| TE2 | Inline | Gavin Sandsley (70 / 70) | Tevita Dalbrook | DeVonte Silverman |
-| TE3 | Flex | Tevita Dalbrook (70 / 71) | Gavin Sandsley | Alijah Sandard |
+| QB | QB | Shanarius Preswick (75 / 76) | Demario Nesbitt | Duane Branberg |
+| LT | LT | Ira Crane (82 / 83) | Stuart Cliffden | Darandre Mansmore |
+| RT | RT | Stuart Cliffden (70 / 70) | Ira Crane | Rodrigo Quintanilla |
+| C | C | Jesse Lamwell (66 / 65) | Rodrigo Quintanilla | Kamari Willey |
+| LG | LG | Rodrigo Quintanilla (75 / 74) | Ira Crane | Kamari Willey |
+| RG | RG | Dario Hickman (56 / 57) | Stuart Cliffden | Ira Crane |
+| RB | Goal-line back | LaVin Fenberg (57 / 57) | Bradley Mansburn | Ezekiel Logan |
+| FB | Fullback | Brian Rader (66 / 68) | Ezekiel Logan | Armand Hazelby |
+| TE | Inline | Herman Preswell (67 / 67) | Carson Midwell | Armand Hazelby |
+| TE2 | Inline | Carson Midwell (61 / 60) | Armand Hazelby | Stuart Cliffden |
+| TE3 | Flex | Armand Hazelby (74 / 75) | Herman Preswell | Carson Midwell |
 
 ### Base 4-3 (defence, 27 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| DE1 | Edge | Edgar Chestermore (71 / 72) | Daonte Westley | Asher Norris |
-| DE2 | Edge | Daonte Westley (69 / 69) | Asher Norris | Anson Saxard |
-| DT1 | NT | Kerius Greycott (70 / 73) | Quinton Ridgestone | Theo Northell |
-| DT2 | DT | Alofa Norridge (67 / 73) | Quinton Ridgestone | Kerius Greycott |
-| MIKE | MIKE | Alan Lamward (72 / 72) | Sterling Branden | Mark Claywood |
-| WILL | WILL | Sterling Branden (67 / 65) | Alan Lamward | Mark Claywood |
-| SAM | SAM | Mark Claywood (60 / 60) | Marandre Woodby | Alan Lamward |
-| CB1 | Outside | Jovan Hatherdale (82 / 83) | Camden Thacker | Jahmal Holcombe |
-| CB2 | Outside | Camden Thacker (70 / 69) | Jahmal Holcombe | Caleb Bradcott |
-| FS | Single high | Maronte Falcott (74 / 76) | Jemal Saxmore | August Floyd |
-| SS | Box | Damarcus Aldham (70 / 70) | Maronte Falcott | Charlie Ellwell |
+| DE1 | Edge | Amari Barkson (75 / 78) | Gerald Bramland | Tucker Marquez |
+| DE2 | Edge | Gerald Bramland (75 / 74) | Tucker Marquez | Kerell Saxman |
+| DT1 | NT | Sione Norland (73 / 74) | Kerius Greycott | Devonte Shelard |
+| DT2 | DT | Devonte Shelard (84 / 84) | Sione Norland | Kerius Greycott |
+| MIKE | MIKE | Lamarr Fencombe (71 / 73) | Keion Alder | Harris Brookhurst |
+| WILL | WILL | Harris Brookhurst (76 / 78) | Lamarr Fencombe | Steven Midbrook |
+| SAM | SAM | Keion Alder (60 / 61) | Lamarr Fencombe | Steven Midbrook |
+| CB1 | Outside | Tyvon Mansby (87 / 87) | Grant Branstone | Corey Temwick |
+| CB2 | Outside | Grant Branstone (64 / 63) | Corey Temwick | Shanrell Elmcott |
+| FS | Single high | Carl Shawton (72 / 73) | Stephen Clayman | Adrian Jackson |
+| SS | Box | Gerardo Rosales (89 / 89) | Stephen Clayman | Adrian Jackson |
 
 ### Nickel (4-2-5) (defence, 55 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| DE1 | Edge | Edgar Chestermore (71 / 72) | Daonte Westley | Asher Norris |
-| DE2 | Edge | Daonte Westley (69 / 69) | Asher Norris | Anson Saxard |
-| DT1 | DT | Alofa Norridge (67 / 73) | Quinton Ridgestone | Kerius Greycott |
-| DT2 | DT | Quinton Ridgestone (69 / 69) | Kerius Greycott | Theo Northell |
-| MIKE | MIKE | Alan Lamward (72 / 72) | Sterling Branden | Mark Claywood |
-| WILL | WILL | Sterling Branden (67 / 65) | Alan Lamward | Mark Claywood |
-| CB1 | Outside | Jovan Hatherdale (82 / 83) | Camden Thacker | Jahmal Holcombe |
-| CB2 | Outside | Camden Thacker (70 / 69) | Jahmal Holcombe | Caleb Bradcott |
-| NCB | Nickel | Raron Kingsell (76 / 74) | Jovan Hatherdale | Camden Thacker |
-| FS | Single high | Maronte Falcott (74 / 76) | Jemal Saxmore | August Floyd |
-| SS | Two high | Jemal Saxmore (73 / 72) | Maronte Falcott | August Floyd |
+| DE1 | Edge | Amari Barkson (75 / 78) | Gerald Bramland | Tucker Marquez |
+| DE2 | Edge | Gerald Bramland (75 / 74) | Tucker Marquez | Kerell Saxman |
+| DT1 | DT | Devonte Shelard (84 / 84) | Sione Norland | Kerius Greycott |
+| DT2 | DT | Sione Norland (71 / 72) | Kerius Greycott | Fletcher Greyer |
+| MIKE | MIKE | Lamarr Fencombe (71 / 73) | Keion Alder | Harris Brookhurst |
+| WILL | WILL | Harris Brookhurst (76 / 78) | Lamarr Fencombe | Steven Midbrook |
+| CB1 | Outside | Tyvon Mansby (87 / 87) | Grant Branstone | Corey Temwick |
+| CB2 | Outside | Grant Branstone (64 / 63) | Corey Temwick | Shanrell Elmcott |
+| NCB | Nickel | Herman Hartbrook (66 / 67) | Grant Branstone | Tyvon Mansby |
+| FS | Single high | Carl Shawton (72 / 73) | Stephen Clayman | Adrian Jackson |
+| SS | Two high | Gerardo Rosales (79 / 79) | Stephen Clayman | Adrian Jackson |
 
 ### Dime (4-1-6) (defence, 11 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| DE1 | Edge | Edgar Chestermore (71 / 72) | Daonte Westley | Asher Norris |
-| DE2 | Rush specialist | Asher Norris (71 / 69) | Edgar Chestermore | Anson Saxard |
-| DT1 | DT | Alofa Norridge (67 / 73) | Quinton Ridgestone | Kerius Greycott |
-| DT2 | DT | Quinton Ridgestone (69 / 69) | Kerius Greycott | Theo Northell |
-| MIKE | Sub linebacker | Quadree Lockby (61 / 64) | Sterling Branden | Marandre Woodby |
-| CB1 | Outside | Jovan Hatherdale (82 / 83) | Camden Thacker | Jahmal Holcombe |
-| CB2 | Outside | Camden Thacker (70 / 69) | Jahmal Holcombe | Caleb Bradcott |
-| NCB | Nickel | Raron Kingsell (76 / 74) | Jovan Hatherdale | Camden Thacker |
-| DIME | Nickel | Caleb Bradcott (64 / 63) | Jahmal Holcombe | Damarcus Aldham |
-| FS | Single high | Maronte Falcott (74 / 76) | Jemal Saxmore | August Floyd |
-| SS | Two high | Jemal Saxmore (73 / 72) | Maronte Falcott | August Floyd |
+| DE1 | Edge | Amari Barkson (75 / 78) | Gerald Bramland | Tucker Marquez |
+| DE2 | Rush specialist | Gerald Bramland (77 / 74) | Amari Barkson | Shanmar Holfield |
+| DT1 | DT | Devonte Shelard (84 / 84) | Sione Norland | Kerius Greycott |
+| DT2 | DT | Sione Norland (71 / 72) | Kerius Greycott | Fletcher Greyer |
+| MIKE | Sub linebacker | Freddie Sutman (60 / 61) | Chris Valencia | Harris Brookhurst |
+| CB1 | Outside | Tyvon Mansby (87 / 87) | Grant Branstone | Corey Temwick |
+| CB2 | Outside | Grant Branstone (64 / 63) | Corey Temwick | Shanrell Elmcott |
+| NCB | Nickel | Herman Hartbrook (66 / 67) | Grant Branstone | Tyvon Mansby |
+| DIME | Nickel | Shanrell Elmcott (65 / 64) | Danny Okafor | Corey Temwick |
+| FS | Single high | Carl Shawton (72 / 73) | Stephen Clayman | Adrian Jackson |
+| SS | Two high | Gerardo Rosales (79 / 79) | Stephen Clayman | Adrian Jackson |
 
 ### Goal line (defence, 4 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| DE1 | LDE | Quinton Ridgestone (47 / 47) | Theo Northell | Alofa Norridge |
-| DE2 | RDE | Andrew Kirkwin (44 / 45) | Quinton Ridgestone | Kerius Greycott |
-| DT1 | NT | Kerius Greycott (70 / 73) | Quinton Ridgestone | Theo Northell |
-| DT2 | DT | Alofa Norridge (67 / 73) | Quinton Ridgestone | Kerius Greycott |
-| OLB | OLB | Edgar Chestermore (51 / 52) | Asher Norris | Daonte Westley |
-| MIKE | MIKE | Alan Lamward (72 / 72) | Sterling Branden | Mark Claywood |
-| WILL | WILL | Sterling Branden (67 / 65) | Alan Lamward | Mark Claywood |
-| SAM | SAM | Mark Claywood (60 / 60) | Marandre Woodby | Alan Lamward |
-| CB1 | Outside | Jovan Hatherdale (82 / 83) | Camden Thacker | Jahmal Holcombe |
-| CB2 | Outside | Camden Thacker (70 / 69) | Jahmal Holcombe | Caleb Bradcott |
-| SS | Box | Damarcus Aldham (70 / 70) | Maronte Falcott | Charlie Ellwell |
+| DE1 | LDE | Fletcher Greyer (72 / 72) | Darvin Paul | Devonte Shelard |
+| DE2 | RDE | Darvin Paul (55 / 59) | Devonte Shelard | Sione Norland |
+| DT1 | NT | Sione Norland (73 / 74) | Kerius Greycott | Devonte Shelard |
+| DT2 | DT | Devonte Shelard (84 / 84) | Sione Norland | Kerius Greycott |
+| OLB | OLB | DeJuan Ridley (68 / 65) | Gerald Bramland | Shanmar Holfield |
+| MIKE | MIKE | Lamarr Fencombe (71 / 73) | Keion Alder | Harris Brookhurst |
+| WILL | WILL | Harris Brookhurst (76 / 78) | Lamarr Fencombe | Steven Midbrook |
+| SAM | SAM | Keion Alder (60 / 61) | Lamarr Fencombe | Steven Midbrook |
+| CB1 | Outside | Tyvon Mansby (87 / 87) | Grant Branstone | Corey Temwick |
+| CB2 | Outside | Grant Branstone (64 / 63) | Corey Temwick | Shanrell Elmcott |
+| SS | Box | Gerardo Rosales (89 / 89) | Stephen Clayman | Adrian Jackson |
 
 ### Short yardage (defence, 3 % of snaps)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| DE1 | Edge | Edgar Chestermore (71 / 72) | Daonte Westley | Asher Norris |
-| DE2 | Edge | Daonte Westley (69 / 69) | Asher Norris | Anson Saxard |
-| DT1 | NT | Kerius Greycott (70 / 73) | Quinton Ridgestone | Theo Northell |
-| DT2 | DT | Alofa Norridge (67 / 73) | Quinton Ridgestone | Kerius Greycott |
-| MIKE | MIKE | Alan Lamward (72 / 72) | Sterling Branden | Mark Claywood |
-| WILL | WILL | Sterling Branden (67 / 65) | Alan Lamward | Mark Claywood |
-| SAM | SAM | Mark Claywood (60 / 60) | Marandre Woodby | Alan Lamward |
-| CB1 | Outside | Jovan Hatherdale (82 / 83) | Camden Thacker | Jahmal Holcombe |
-| CB2 | Outside | Camden Thacker (70 / 69) | Jahmal Holcombe | Caleb Bradcott |
-| SS | Box | Damarcus Aldham (70 / 70) | Maronte Falcott | Charlie Ellwell |
-| SS2 | Big nickel | Charlie Ellwell (69 / 68) | Gus Stoneton | Jemal Saxmore |
+| DE1 | Edge | Amari Barkson (75 / 78) | Gerald Bramland | Tucker Marquez |
+| DE2 | Edge | Gerald Bramland (75 / 74) | Tucker Marquez | Kerell Saxman |
+| DT1 | NT | Sione Norland (73 / 74) | Kerius Greycott | Devonte Shelard |
+| DT2 | DT | Devonte Shelard (84 / 84) | Sione Norland | Kerius Greycott |
+| MIKE | MIKE | Lamarr Fencombe (71 / 73) | Keion Alder | Harris Brookhurst |
+| WILL | WILL | Harris Brookhurst (76 / 78) | Lamarr Fencombe | Steven Midbrook |
+| SAM | SAM | Keion Alder (60 / 61) | Lamarr Fencombe | Steven Midbrook |
+| CB1 | Outside | Tyvon Mansby (87 / 87) | Grant Branstone | Corey Temwick |
+| CB2 | Outside | Grant Branstone (64 / 63) | Corey Temwick | Shanrell Elmcott |
+| SS | Box | Gerardo Rosales (89 / 89) | Stephen Clayman | Adrian Jackson |
+| SS2 | Big nickel | Adrian Jackson (57 / 60) | Carl Shawton | Stephen Clayman |
 
 ### Special teams (special)
 
 | Slot | Role | Starter (true / staff grade) | 2nd | 3rd |
 |---|---|---|---|---|
-| K | K | Reed Stanworth (60 / 59) | Marvin Anderson | Victor Hoffman |
-| P | P | Victor Hoffman (66 / 66) | Marvin Anderson | Reed Stanworth |
-| LS | LS | Marvin Anderson (39 / 38) | Reed Stanworth | Victor Hoffman |
-| KR | Returner | Damarcus Aldham (68 / 68) | Jovan Hatherdale | Rafael Garnier |
-| PR | Returner | Damarcus Aldham (68 / 68) | Jovan Hatherdale | Rafael Garnier |
-| H | Holder | Victor Hoffman (41 / 41) | Bradley Rutland | Reed Stanworth |
-| G1 | Gunner | Mark Claywood (64 / 65) | Charlie Ellwell | Camden Thacker |
-| G2 | Gunner | Mark Claywood (64 / 65) | Charlie Ellwell | Camden Thacker |
+| K | K | Deonte Holhurst (54 / 54) | Marvin Anderson | Duane Halward |
+| P | P | Wesley Cliffman (83 / 83) | Deonte Holhurst | Marvin Anderson |
+| LS | LS | Duane Halward (59 / 60) | Marvin Anderson | Wesley Cliffman |
+| KR | Returner | Tyvon Mansby (74 / 73) | Curt Elmson | Bakari Atherley |
+| PR | Returner | Tyvon Mansby (74 / 73) | Curt Elmson | Bakari Atherley |
+| H | Holder | Shanarius Preswick (47 / 48) | Deonte Holhurst | Duane Halward |
+| G1 | Gunner | Ty Cartwell (73 / 72) | Tyvon Mansby | Kerry Garrwell |
+| G2 | Gunner | Ty Cartwell (73 / 72) | Tyvon Mansby | Kerry Garrwell |
 
 ## Public tags across the league
 
 | Team | Player | Pos | Age | Ovr | Tag |
 |---|---|---|---|---|---|
-| New York Skyline | Gilbert Dupree | LT | 31 | 72 | For sale |
-| New York Skyline | Gavin Sandsley | Inline | 30 | 70 | For sale |
-| New York Skyline | Marandre Woodby | SAM | 23 | 59 | Developing |
-| New York Skyline | Rafael Garnier | HB | 23 | 72 | Developing |
-| New York Skyline | Felipe Rosales | LT | 23 | 53 | Developing |
-| Boston Freedom | Tevin Pencott | QB | 30 | 71 | For sale |
-| Boston Freedom | Manuel Valdez | Third-down back | 25 | 86 | Franchise player |
-| Boston Freedom | Owen Benwick | Nickel | 23 | 70 | Day 1 starter |
-| Boston Freedom | Abram Holford | Outside | 23 | 71 | Day 1 starter |
-| Boston Freedom | Isaac Kemp | Outside | 23 | 71 | Day 1 starter |
-| Boston Freedom | LaVon Pickmont | Inline | 23 | 64 | Developing |
-| Boston Freedom | Duncan Stocker | Outside | 23 | 65 | Developing |
-| Philadelphia Founders | Alijah Norard | C | 32 | 77 | For sale |
-| Philadelphia Founders | Ezra Barrett | LG | 25 | 89 | Franchise player |
-| Philadelphia Founders | Francis Deancott | Third-down back | 23 | 60 | Day 1 starter |
-| Philadelphia Founders | Jerrod Stoneridge | C | 23 | 56 | Developing |
-| Philadelphia Founders | Marrick Belby | Edge | 22 | 52 | Developing |
-| Toronto Voyageurs | Ezekiel Westham | RDE | 33 | 78 | For sale |
-| Toronto Voyageurs | Clinton Norman | NT | 31 | 80 | Veteran leader (mentor) |
-| Toronto Voyageurs | Raron Saxland | Rush specialist | 29 | 83 | Franchise player |
+| New York Skyline | Ira Crane | LT | 32 | 83 | Veteran leader (mentor) |
+| New York Skyline | Sione Norland | DT | 29 | 73 | For sale |
+| New York Skyline | Gerardo Rosales | Box | 24 | 89 | Franchise player |
+| New York Skyline | Harris Brookhurst | SAM | 23 | 76 | Developing |
+| New York Skyline | Steven Midbrook | MIKE | 22 | 59 | Developing |
+| New York Skyline | Stuart Cliffden | LT | 23 | 70 | Day 1 starter |
+| New York Skyline | Freddie Sutman | Sub linebacker | 23 | 60 | Developing |
+| New York Skyline | Adrian Jackson | Two high | 23 | 67 | Developing |
+| Boston Freedom | Alonzo Summers | Nickel | 29 | 72 | For sale |
+| Boston Freedom | Anthony Everfield | Nickel | 29 | 72 | For sale |
+| Boston Freedom | Kevon Roberts | LT | 27 | 93 | Franchise player |
+| Boston Freedom | Darante Thacksley | Nickel | 22 | 66 | Developing |
+| Boston Freedom | Marlon Marman | Outside | 22 | 70 | Developing |
+| Boston Freedom | Isaac Kemp | Outside | 23 | 72 | Day 1 starter |
+| Philadelphia Founders | DeVaun Cole | Slot | 32 | 81 | Veteran leader (mentor) |
+| Philadelphia Founders | Stephen Cranman | LG | 29 | 79 | For sale |
+| Philadelphia Founders | Bridger Sherburn | RDE | 28 | 90 | Franchise player |
+| Philadelphia Founders | Roy Everley | K | 27 | 64 | For sale |
+| Philadelphia Founders | Javaun Aldell | LT | 24 | 51 | Developing |
+| Philadelphia Founders | Sean Pickward | RT | 22 | 65 | Developing |
+| Philadelphia Founders | Ike Stoneley | DT | 24 | 68 | Day 1 starter |
+| Philadelphia Founders | Javier Dalridge | MIKE | 23 | 61 | Developing |
+| Toronto Voyageurs | DeAndre Morales | QB | 29 | 74 | For sale |
+| Toronto Voyageurs | Jakob Branard | LDE | 29 | 78 | For sale |
 | Toronto Voyageurs | Brody Carrberg | Outside | 23 | 62 | Developing |
-| Toronto Voyageurs | Lewis Highings | Outside | 23 | 64 | Developing |
-| DC Statesmen | Termar Knighter | C | 34 | 91 | Veteran leader (mentor) |
-| DC Statesmen | Byron Woodings | LT | 29 | 72 | For sale |
-| DC Statesmen | Franklin Sullivan | SAM | 31 | 73 | For sale |
-| DC Statesmen | Mauricio Selland | K | 29 | 92 | Franchise player |
-| DC Statesmen | Jayeon Pinemont | LT | 28 | 71 | For sale |
-| DC Statesmen | Abram Willis | LDE | 23 | 59 | Developing |
-| DC Statesmen | Demetrius Greyfield | MIKE | 22 | 57 | Developing |
-| Baltimore Harbormasters | Jalen Benburn | Two high | 32 | 79 | Veteran leader (mentor) |
-| Baltimore Harbormasters | Calvin Clayworth | Edge | 29 | 89 | Franchise player |
-| Baltimore Harbormasters | Denzel Elmwell | Gadget | 29 | 77 | For sale |
-| Baltimore Harbormasters | Neal Pineson | C | 30 | 75 | For sale |
-| Baltimore Harbormasters | Jabril Dale | Nickel | 23 | 63 | Developing |
+| Toronto Voyageurs | Nash Huxberg | QB | 22 | 70 | Day 1 starter |
+| Toronto Voyageurs | Demario Shawburn | C | 22 | 73 | Day 1 starter |
+| DC Statesmen | Leo Presley | P | 37 | 79 | Veteran leader (mentor) |
+| DC Statesmen | Larry Haynes | Slot | 29 | 74 | For sale |
+| DC Statesmen | Aaron Sumwell | LT | 26 | 58 | For sale |
+| DC Statesmen | Xzavier Hernandez | LG | 22 | 60 | Developing |
+| DC Statesmen | Darron Millcombe | Inline | 23 | 58 | Developing |
+| Baltimore Harbormasters | Bradley Penham | K | 36 | 84 | Veteran leader (mentor) |
+| Baltimore Harbormasters | Dominic Brookell | LT | 29 | 75 | For sale |
+| Baltimore Harbormasters | Shanlon Clayborn | Outside | 23 | 63 | Day 1 starter |
+| Baltimore Harbormasters | Francis Northland | LG | 22 | 58 | Developing |
 | Baltimore Harbormasters | Mercer Stonesley | QB | 22 | 75 | Day 1 starter |
-| Baltimore Harbormasters | Daante Everman | Two high | 25 | 72 | Day 1 starter |
-| Baltimore Harbormasters | Samuel Orozco | LG | 23 | 60 | Developing |
 | Pittsburgh Forge | Lawrence Ruthurst | RT | 33 | 86 | Veteran leader (mentor) |
-| Pittsburgh Forge | Darjuan Sandburn | RT | 29 | 81 | For sale |
-| Pittsburgh Forge | Kaden Temcott | Edge | 30 | 75 | For sale |
-| Pittsburgh Forge | Daryl Gibson | Box | 29 | 90 | Franchise player |
-| Pittsburgh Forge | Troy Clifflow | LG | 23 | 77 | Developing |
-| Pittsburgh Forge | Darrius Barkdale | P | 22 | 80 | Day 1 starter |
-| Pittsburgh Forge | Darquan Prescombe | Sub linebacker | 23 | 61 | Developing |
-| Cleveland Iron | Rafe Gladwick | DT | 31 | 90 | Veteran leader (mentor) |
-| Cleveland Iron | Scott Goldmore | Gadget | 29 | 71 | For sale |
-| Cleveland Iron | Cyrus Granard | QB | 31 | 74 | For sale |
-| Cleveland Iron | Rarius Souther | LS | 23 | 65 | Developing |
-| Cleveland Iron | Jaxon Bramhurst | C | 23 | 60 | Developing |
-| Miami Sol | Branson Harham | LG | 33 | 85 | Veteran leader (mentor) |
-| Miami Sol | Shanjuan Knightson | LT | 29 | 77 | For sale |
-| Miami Sol | Ryder Hooper | LT | 30 | 78 | For sale |
-| Miami Sol | Frankie Hamby | RG | 23 | 80 | Developing |
-| Miami Sol | Tyler Drumson | C | 23 | 59 | Developing |
-| Atlanta Firebirds | Shanonte Ellfield | LT | 34 | 79 | For sale |
-| Atlanta Firebirds | DeVaun Cole | Slot | 32 | 80 | Veteran leader (mentor) |
-| Atlanta Firebirds | Ladarius Drumward | QB | 29 | 84 | Franchise player |
-| Atlanta Firebirds | Gregory Edard | Edge | 23 | 79 | Developing |
-| Atlanta Firebirds | Carlton Cranburn | DT | 23 | 69 | Day 1 starter |
-| Atlanta Firebirds | Darlen Bramcombe | Boundary | 22 | 67 | Day 1 starter |
+| Pittsburgh Forge | Dashawn Edcott | LT | 30 | 71 | For sale |
+| Pittsburgh Forge | Darvon Bridgeby | Boundary | 29 | 73 | For sale |
+| Pittsburgh Forge | Darjuan Huxton | DT | 23 | 71 | Developing |
+| Cleveland Iron | DaRon Picklow | Boundary | 30 | 81 | For sale |
+| Cleveland Iron | Gabe Camward | LG | 29 | 77 | For sale |
+| Cleveland Iron | Brayan Deaner | Boundary | 31 | 88 | Veteran leader (mentor) |
+| Cleveland Iron | Kenvin Midland | MIKE | 23 | 74 | Day 1 starter |
+| Cleveland Iron | Rarius Souther | LS | 23 | 64 | Developing |
+| Cleveland Iron | Ryder Highard | HB | 23 | 60 | Developing |
+| Miami Sol | Darmar Camstone | LT | 31 | 85 | Veteran leader (mentor) |
+| Miami Sol | Mauricio Selland | K | 29 | 92 | Franchise player |
+| Miami Sol | Frankie Hamby | RG | 23 | 82 | Developing |
+| Miami Sol | Michael Harrington | RDE | 24 | 67 | Day 1 starter |
+| Miami Sol | Darmarcus Talbrook | RG | 21 | 78 | Day 1 starter |
+| Miami Sol | Adonis Dunwood | C | 21 | 67 | Developing |
+| Atlanta Firebirds | Harrison Falson | LS | 35 | 83 | Veteran leader (mentor) |
+| Atlanta Firebirds | Jordan Gill | Slot | 29 | 79 | For sale |
+| Atlanta Firebirds | Kenvonte Foxcott | LG | 28 | 69 | For sale |
+| Atlanta Firebirds | Daryl Gibson | Box | 29 | 89 | Franchise player |
+| Atlanta Firebirds | Marrick Caldmont | Single high | 23 | 60 | Developing |
+| Atlanta Firebirds | Darrius Barkdale | P | 22 | 81 | Day 1 starter |
 | Atlanta Firebirds | Jauan Birchings | Sub linebacker | 22 | 61 | Developing |
-| Carolina Charm | Finn Lamell | LT | 35 | 78 | For sale |
-| Carolina Charm | Nalu Goldell | Flex | 31 | 86 | Veteran leader (mentor) |
-| Carolina Charm | Callum Ellwin | LT | 32 | 77 | For sale |
-| Carolina Charm | Ricardo Bradham | QB | 23 | 57 | Developing |
-| Carolina Charm | Jim Granward | Slot | 23 | 67 | Developing |
+| Carolina Charm | Jamari Sanddale | Edge | 29 | 72 | For sale |
+| Carolina Charm | Wyatt Northfield | QB | 30 | 89 | Franchise player |
+| Carolina Charm | Gregory Edard | Edge | 23 | 78 | Developing |
 | Carolina Charm | Colton Winfield | Boundary | 23 | 71 | Day 1 starter |
-| Carolina Charm | Shanante Belwick | Boundary | 22 | 60 | Developing |
-| Nashville Troubadours | Corey Dunmont | Boundary | 30 | 69 | For sale |
-| Nashville Troubadours | Felix Lowe | DT | 29 | 71 | For sale |
-| Nashville Troubadours | Bert Thacksley | RDE | 30 | 72 | For sale |
-| Nashville Troubadours | Kenshawn Duke | Boundary | 29 | 86 | Franchise player |
-| Nashville Troubadours | DaQuan Selstone | WILL | 22 | 80 | Developing |
-| Nashville Troubadours | Baron Colewin | Rush specialist | 21 | 67 | Day 1 starter |
-| Nashville Troubadours | Kenvon Burrell | MIKE | 22 | 72 | Day 1 starter |
-| Nashville Troubadours | Deon Everings | LG | 23 | 68 | Developing |
-| London Swans | Ryan Thacksley | QB | 32 | 91 | Veteran leader (mentor) |
+| Carolina Charm | Teronte Wadcombe | LT | 23 | 71 | Developing |
+| Nashville Troubadours | Nalu Goldell | Flex | 31 | 86 | Veteran leader (mentor) |
+| Nashville Troubadours | Pete Kelland | DT | 29 | 70 | For sale |
+| Nashville Troubadours | Kenshawn Duke | Boundary | 29 | 88 | Franchise player |
+| Nashville Troubadours | Finn Drumell | Boundary | 23 | 57 | Developing |
+| London Swans | Montez Harworth | Inline | 31 | 70 | For sale |
 | London Swans | Sebastian Walhurst | RDE | 30 | 91 | Franchise player |
-| London Swans | Jamie Foxland | C | 30 | 73 | For sale |
-| London Swans | Carlos Chesterford | Boundary | 30 | 74 | For sale |
-| London Swans | Hans Wardings | LS | 28 | 73 | For sale |
-| London Swans | Jay Saxland | K | 26 | 75 | For sale |
-| London Swans | Alex Deanford | Boundary | 22 | 60 | Developing |
-| London Swans | Tremar Ellmont | Outside | 23 | 77 | Day 1 starter |
-| London Swans | Nash Huxberg | QB | 22 | 70 | Day 1 starter |
-| London Swans | Asher Wenworth | Single high | 22 | 53 | Developing |
-| Munich Monks | Calvin Locker | QB | 29 | 70 | For sale |
-| Munich Monks | Kevon Roberts | LT | 27 | 93 | Franchise player |
-| Munich Monks | Neal Pendale | Sub linebacker | 22 | 71 | Day 1 starter |
-| Munich Monks | Kesean Brookcombe | Edge | 23 | 70 | Day 1 starter |
-| Paris Lumière | Robert Wynford | RT | 30 | 71 | For sale |
-| Paris Lumière | Otis Marbrook | MIKE | 29 | 70 | For sale |
-| Paris Lumière | Gunner Duke | RDE | 23 | 65 | Developing |
-| Paris Lumière | Dario Hickman | RT | 23 | 64 | Developing |
-| Paris Lumière | DeLon Silverstone | MIKE | 24 | 75 | Day 1 starter |
-| Madrid Imperials | Lincoln Gibbs | Edge | 31 | 81 | Veteran leader (mentor) |
-| Madrid Imperials | Lachlan Greenward | RG | 29 | 78 | For sale |
+| London Swans | Gerardo Branland | Slot | 31 | 85 | Veteran leader (mentor) |
+| London Swans | Jamie Foxland | C | 30 | 75 | For sale |
+| London Swans | Juan Belbrook | DT | 23 | 68 | Developing |
+| London Swans | Everett Sutdale | NT | 22 | 62 | Developing |
+| Munich Monks | Saul Marford | Outside | 29 | 73 | For sale |
+| Munich Monks | Neal Pendale | Sub linebacker | 22 | 72 | Day 1 starter |
+| Paris Lumière | Jayion Sutsley | LT | 34 | 81 | Veteran leader (mentor) |
+| Paris Lumière | Jevon Hayard | LG | 29 | 72 | For sale |
+| Paris Lumière | Ladarius Drumward | QB | 29 | 85 | Franchise player |
+| Paris Lumière | Jay Saxland | K | 26 | 74 | For sale |
+| Paris Lumière | DaQuan Selstone | WILL | 22 | 81 | Developing |
+| Paris Lumière | Gerald Bradmont | WILL | 22 | 55 | Developing |
+| Madrid Imperials | Marlen Goldward | QB | 35 | 73 | For sale |
+| Madrid Imperials | Rafe Gladwick | DT | 31 | 90 | Veteran leader (mentor) |
+| Madrid Imperials | Tremari Stonecott | Slot | 31 | 70 | For sale |
+| Madrid Imperials | Anders Claycott | RT | 31 | 72 | For sale |
+| Madrid Imperials | Shanvaun Colelow | Edge | 29 | 88 | Franchise player |
 | Madrid Imperials | Taylor Greyings | RG | 29 | 73 | For sale |
-| Madrid Imperials | Kerick Arnold | Third-down back | 28 | 91 | Franchise player |
+| Madrid Imperials | Dwayne Easter | Third-down back | 21 | 81 | Day 1 starter |
 | Madrid Imperials | Jaonte Cottrell | RG | 21 | 64 | Developing |
-| Madrid Imperials | Darmarcus Talbrook | RG | 21 | 78 | Day 1 starter |
-| Madrid Imperials | Gerald Bradmont | WILL | 22 | 56 | Developing |
-| Chicago Blizzard | Jayvonte Barkson | Gadget | 30 | 71 | For sale |
-| Chicago Blizzard | Al Kingsman | LT | 30 | 79 | For sale |
-| Chicago Blizzard | Maddox Oakmore | Inline | 31 | 90 | Veteran leader (mentor) |
-| Chicago Blizzard | Darandre Belhurst | C | 30 | 88 | Franchise player |
-| Chicago Blizzard | Raante Drumhurst | Edge | 23 | 55 | Developing |
-| Detroit Chrome | Jaymari Belell | C | 31 | 79 | For sale |
-| Detroit Chrome | Kekoa Sherlow | LT | 32 | 91 | Veteran leader (mentor) |
-| Detroit Chrome | Blake Cranman | QB | 30 | 87 | Franchise player |
-| Detroit Chrome | Rodrigo Quintanilla | LG | 29 | 75 | For sale |
-| Detroit Chrome | Forrest Preswick | P | 23 | 58 | Developing |
-| Minneapolis Pines | Treron Broussard | LT | 33 | 77 | For sale |
-| Minneapolis Pines | Jaquan Talings | LT | 32 | 76 | For sale |
-| Minneapolis Pines | Harris Carrbrook | P | 35 | 86 | For sale |
-| Minneapolis Pines | Dan Walford | DT | 22 | 69 | Developing |
-| Cincinnati Monarchs | Arlen Hatherell | DT | 30 | 87 | Franchise player |
-| Cincinnati Monarchs | Quinmar Neely | LS | 39 | 83 | Veteran leader (mentor) |
-| Cincinnati Monarchs | Walter Redfield | LT | 31 | 73 | For sale |
-| Cincinnati Monarchs | Darrin Marshwin | Slot | 31 | 74 | For sale |
-| Cincinnati Monarchs | Harris Brookhurst | SAM | 23 | 75 | Developing |
-| Cincinnati Monarchs | Lewis Darhurst | LT | 23 | 64 | Developing |
-| Kansas City Twisters | Ira Crane | LT | 32 | 84 | Veteran leader (mentor) |
-| Kansas City Twisters | Wilson Wardmore | LDE | 23 | 67 | Day 1 starter |
-| Kansas City Twisters | Terron Lindings | Inline | 23 | 50 | Developing |
-| Kansas City Twisters | Michael Darcombe | LT | 22 | 50 | Developing |
-| St. Louis Archers | Leo Presley | P | 37 | 79 | Veteran leader (mentor) |
-| St. Louis Archers | Bo Garrwin | Two high | 23 | 65 | Day 1 starter |
-| St. Louis Archers | Jayron Rutland | Goal-line back | 23 | 75 | Day 1 starter |
-| St. Louis Archers | Termari Eastdale | Single high | 22 | 58 | Developing |
-| Denver Prospectors | Asher Carrdale | C | 32 | 78 | Veteran leader (mentor) |
-| Denver Prospectors | Dominic Brookell | LT | 29 | 75 | For sale |
-| Denver Prospectors | Axel Stanwood | SAM | 25 | 65 | For sale |
-| Denver Prospectors | Dwayne Easter | Third-down back | 21 | 81 | Day 1 starter |
-| Denver Prospectors | Moses Ramfield | P | 22 | 64 | Developing |
-| Denver Prospectors | Ryder Highard | HB | 23 | 60 | Developing |
-| Las Vegas Neon | Juan Belbrook | DT | 23 | 68 | Developing |
-| Las Vegas Neon | Darjuan Huxton | DT | 23 | 72 | Developing |
-| Las Vegas Neon | Billy Fenward | LT | 22 | 70 | Day 1 starter |
+| Madrid Imperials | DeLon Silverstone | MIKE | 24 | 75 | Day 1 starter |
+| Madrid Imperials | Coby Crawcott | Outside | 22 | 58 | Developing |
+| Chicago Blizzard | Reece Sutton | LT | 30 | 89 | Franchise player |
+| Chicago Blizzard | Quinmarcus Leadale | RG | 23 | 58 | Developing |
+| Chicago Blizzard | Dane Radhurst | Rush specialist | 23 | 66 | Developing |
+| Detroit Chrome | Davey Knightmont | RT | 31 | 78 | Veteran leader (mentor) |
+| Detroit Chrome | Semisi Melmore | Gadget | 29 | 72 | For sale |
+| Detroit Chrome | Rafael Garnier | HB | 23 | 71 | Developing |
+| Detroit Chrome | Lewis Highings | Outside | 23 | 67 | Developing |
+| Detroit Chrome | Moses Ramfield | P | 22 | 64 | Developing |
+| Detroit Chrome | Billy Fenward | LT | 22 | 71 | Day 1 starter |
+| Minneapolis Pines | Kekoa Sherlow | LT | 32 | 90 | Veteran leader (mentor) |
+| Minneapolis Pines | Al Kingsman | LT | 30 | 81 | For sale |
+| Minneapolis Pines | Jarvis Garrsley | Big nickel | 23 | 73 | Developing |
+| Minneapolis Pines | Esteban Deanfield | Box | 22 | 67 | Developing |
+| Cincinnati Monarchs | Orlando Montoya | Two high | 31 | 78 | For sale |
+| Cincinnati Monarchs | Harris Carrbrook | P | 35 | 86 | Veteran leader (mentor) |
+| Cincinnati Monarchs | Yusuf Stanworth | NT | 30 | 73 | For sale |
+| Cincinnati Monarchs | Byron Woodings | LT | 29 | 76 | For sale |
+| Cincinnati Monarchs | Ryan Ellworth | C | 25 | 93 | Franchise player |
+| Cincinnati Monarchs | Kunle Halmore | MIKE | 22 | 69 | Developing |
+| Cincinnati Monarchs | Abram Willis | LDE | 23 | 58 | Developing |
+| Cincinnati Monarchs | LaVon Pickmont | Inline | 23 | 62 | Developing |
+| Cincinnati Monarchs | Denzel Pugh | QB | 23 | 61 | Developing |
+| Kansas City Twisters | Darsean Warner | LT | 30 | 78 | For sale |
+| Kansas City Twisters | LaLon Kemp | RG | 35 | 78 | Veteran leader (mentor) |
+| Kansas City Twisters | Blake Cranman | QB | 30 | 87 | Franchise player |
+| Kansas City Twisters | Ricardo Bradham | QB | 23 | 57 | Developing |
+| Kansas City Twisters | Shanrick Cartfield | DT | 23 | 63 | Developing |
+| St. Louis Archers | Maddox Oakmore | Inline | 31 | 90 | Veteran leader (mentor) |
+| St. Louis Archers | Jayante Watkins | RT | 29 | 80 | For sale |
+| St. Louis Archers | Diego Meder | LG | 27 | 85 | Franchise player |
+| St. Louis Archers | Pace Cliffward | LG | 23 | 65 | Developing |
+| St. Louis Archers | Bo Garrwin | Two high | 23 | 64 | Day 1 starter |
+| St. Louis Archers | Mosese Garrford | RT | 22 | 56 | Developing |
+| Denver Prospectors | Cody Northwell | RDE | 29 | 85 | Franchise player |
+| Denver Prospectors | Shanlon Shelburn | Boundary | 31 | 77 | For sale |
+| Denver Prospectors | Raheem Culpepper | LT | 29 | 75 | For sale |
+| Denver Prospectors | Tremar Ellmont | Outside | 23 | 77 | Day 1 starter |
+| Denver Prospectors | Rasean Rockbrook | Inline | 22 | 52 | Developing |
+| Las Vegas Neon | Darquan Bencombe | MIKE | 31 | 78 | Veteran leader (mentor) |
+| Las Vegas Neon | Neal Pineson | C | 30 | 75 | For sale |
+| Las Vegas Neon | Ray Garrburn | RDE | 30 | 89 | Franchise player |
+| Las Vegas Neon | Termar Lockman | NT | 23 | 63 | Developing |
+| Dallas Wranglers | Mike Marshwin | C | 31 | 73 | For sale |
 | Dallas Wranglers | Rarius Winward | LT | 32 | 87 | Veteran leader (mentor) |
-| Dallas Wranglers | Abel Lawrence | LT | 32 | 72 | For sale |
-| Dallas Wranglers | Shamar Williamson | Boundary | 30 | 73 | For sale |
-| Dallas Wranglers | Addison Cartley | Rush specialist | 30 | 83 | Franchise player |
-| Dallas Wranglers | Trerell Lindden | LT | 30 | 78 | For sale |
-| Dallas Wranglers | Mosese Garrford | RT | 22 | 56 | Developing |
-| Houston Slicks | Brendan Wiley | Sub linebacker | 31 | 84 | Veteran leader (mentor) |
-| Houston Slicks | Seth Daldale | Slot | 30 | 72 | For sale |
-| Houston Slicks | Bear Lockmont | RG | 29 | 73 | For sale |
-| Houston Slicks | Nick Shaw | Outside | 28 | 85 | Franchise player |
-| Houston Slicks | Shaquille Wessley | Single high | 23 | 49 | Developing |
-| Houston Slicks | Javier Dalridge | MIKE | 23 | 61 | Developing |
-| New Orleans Bayou | Keandre Shermont | C | 31 | 84 | Veteran leader (mentor) |
-| New Orleans Bayou | Dashawn Edcott | LT | 30 | 71 | For sale |
-| New Orleans Bayou | Kenvonte Pauga | Big nickel | 30 | 85 | Franchise player |
-| New Orleans Bayou | Patrick Halwood | C | 30 | 81 | For sale |
-| New Orleans Bayou | Marlon Marman | Outside | 22 | 70 | Developing |
-| New Orleans Bayou | Adrian Jackson | Two high | 23 | 68 | Developing |
-| New Orleans Bayou | Demario Shawburn | C | 22 | 73 | Day 1 starter |
-| Mexico City Quetzales | Glenn Goldson | RDE | 33 | 73 | For sale |
-| Mexico City Quetzales | Quinmond Hayridge | LG | 31 | 77 | For sale |
-| Mexico City Quetzales | Isiah Burings | Slot | 30 | 74 | For sale |
-| Mexico City Quetzales | Reece Bridgestone | RDE | 32 | 90 | Veteran leader (mentor) |
-| Mexico City Quetzales | Bridger Sherburn | RDE | 28 | 90 | Franchise player |
-| Los Angeles Comets | Kenlen Elmmore | Box | 31 | 71 | For sale |
-| Los Angeles Comets | Reece Pineton | Box | 28 | 88 | Franchise player |
-| Los Angeles Comets | Hayden Norings | RG | 29 | 72 | For sale |
-| Los Angeles Comets | Lachlan Ashley | Fullback | 23 | 54 | Developing |
-| Los Angeles Comets | LaJuan Crawsley | LT | 23 | 57 | Developing |
-| Los Angeles Comets | Matt Wencombe | LT | 22 | 48 | Developing |
-| Bay Area Fog | Raekwon Gomez | QB | 28 | 88 | Franchise player |
-| Bay Area Fog | Steve Woodland | C | 30 | 74 | For sale |
-| Bay Area Fog | Raheem Culpepper | LT | 29 | 75 | For sale |
-| Bay Area Fog | Colin Langcott | RT | 24 | 70 | Day 1 starter |
-| Bay Area Fog | Dane Radhurst | Rush specialist | 23 | 67 | Day 1 starter |
-| Bay Area Fog | Teronte Wadcombe | LT | 23 | 68 | Developing |
-| Bay Area Fog | Ethan Richards | Single high | 23 | 57 | Developing |
-| Seattle Evergreens | Kemond Wynberg | RDE | 31 | 86 | Veteran leader (mentor) |
-| Seattle Evergreens | Marshawn Trevino | Gadget | 31 | 72 | Veteran leader (mentor) |
-| Seattle Evergreens | Trerius Garrward | Fullback | 29 | 66 | For sale |
-| Seattle Evergreens | Jide Dillard | OLB | 30 | 71 | For sale |
-| Seattle Evergreens | Wyatt Northfield | QB | 30 | 89 | Franchise player |
-| Seattle Evergreens | Darmari Drumby | LT | 23 | 59 | Developing |
-| Seattle Evergreens | Ari Everell | NT | 23 | 55 | Developing |
-| Vancouver Orcas | Tate Stanstone | RT | 29 | 77 | For sale |
-| Vancouver Orcas | Dean Ashdale | Big nickel | 31 | 71 | For sale |
-| Vancouver Orcas | Ansel Kingsfield | HB | 27 | 87 | Franchise player |
-| Vancouver Orcas | Shanrick Cartfield | DT | 23 | 66 | Developing |
-| Vancouver Orcas | Tavon Falberg | Rush specialist | 24 | 71 | Day 1 starter |
-| Vancouver Orcas | Remy Brookwood | Boundary | 23 | 60 | Developing |
+| Dallas Wranglers | Walter Redfield | LT | 31 | 72 | For sale |
+| Dallas Wranglers | Tavon Falberg | Rush specialist | 24 | 71 | Day 1 starter |
+| Dallas Wranglers | Daquan Gladmore | Boundary | 22 | 51 | Developing |
+| Houston Slicks | Kyle Morley | DT | 32 | 85 | Veteran leader (mentor) |
+| Houston Slicks | LaMari Morson | QB | 35 | 73 | For sale |
+| Houston Slicks | Montez Westward | RT | 32 | 79 | For sale |
+| Houston Slicks | Xzavier Powers | RT | 29 | 87 | Franchise player |
+| Houston Slicks | Owen Benwick | Nickel | 23 | 70 | Day 1 starter |
+| New Orleans Bayou | Ron Wynridge | RG | 30 | 75 | For sale |
+| New Orleans Bayou | Davey Lindham | RDE | 23 | 70 | Developing |
+| New Orleans Bayou | Shannon Sutstone | LT | 23 | 57 | Developing |
+| Mexico City Quetzales | Oliver Burbrook | Gadget | 30 | 78 | For sale |
+| Mexico City Quetzales | Baron Colewin | Rush specialist | 21 | 68 | Day 1 starter |
+| Mexico City Quetzales | Deon Everings | LG | 23 | 69 | Day 1 starter |
+| Mexico City Quetzales | Darmari Drumby | LT | 23 | 59 | Developing |
+| Mexico City Quetzales | Turner Woodstone | NT | 23 | 58 | Developing |
+| Los Angeles Comets | Joshua Cartward | SAM | 31 | 72 | For sale |
+| Los Angeles Comets | Vance Sumberg | WILL | 31 | 83 | Veteran leader (mentor) |
+| Los Angeles Comets | Jauan Midson | Slot | 28 | 71 | For sale |
+| Los Angeles Comets | Tyonte Linder | Single high | 26 | 66 | For sale |
+| Los Angeles Comets | Forrest Preswick | P | 23 | 58 | Developing |
+| Los Angeles Comets | Gunner Duke | RDE | 23 | 64 | Developing |
+| Los Angeles Comets | Samuel Orozco | LG | 23 | 61 | Developing |
+| Los Angeles Comets | Lewis Darhurst | LT | 23 | 63 | Developing |
+| Bay Area Fog | Tymari Tanner | Boundary | 32 | 83 | Veteran leader (mentor) |
+| Bay Area Fog | Ezekiel Westham | RDE | 33 | 77 | For sale |
+| Bay Area Fog | Asher Carrdale | C | 32 | 78 | For sale |
+| Bay Area Fog | Ramari Shawby | Boundary | 28 | 85 | Franchise player |
+| Bay Area Fog | Atticus Langberg | RDE | 31 | 72 | For sale |
+| Bay Area Fog | Jabril Dale | Nickel | 23 | 63 | Developing |
+| Bay Area Fog | Viliami McKenzie | NT | 23 | 66 | Developing |
+| Bay Area Fog | Duncan Stocker | Outside | 23 | 65 | Developing |
+| Seattle Evergreens | Ryan Thacksley | QB | 32 | 92 | Veteran leader (mentor) |
+| Seattle Evergreens | Doug Langson | NT | 30 | 86 | Franchise player |
+| Seattle Evergreens | Scott Goldmore | Gadget | 29 | 71 | For sale |
+| Seattle Evergreens | Nicholas Silverdale | Flex | 24 | 67 | Day 1 starter |
+| Seattle Evergreens | Turner Melley | LT | 23 | 61 | Developing |
+| Seattle Evergreens | Raante Drumhurst | Edge | 23 | 56 | Developing |
+| Vancouver Orcas | Dashawn Bridgeard | LS | 38 | 82 | Veteran leader (mentor) |
+| Vancouver Orcas | Derwin Barkward | DT | 27 | 86 | Franchise player |
+| Vancouver Orcas | Troy Clifflow | LG | 23 | 76 | Developing |
+| Vancouver Orcas | Marandre Woodby | SAM | 23 | 60 | Developing |
+| Vancouver Orcas | Thomas Livingston | NT | 24 | 62 | Day 1 starter |
 
 ## How other teams react to a tag
 

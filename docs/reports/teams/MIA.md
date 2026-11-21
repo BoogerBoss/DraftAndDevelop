@@ -13,23 +13,28 @@ _Flashy and fast; free-agent destination_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Addison Camward | 41 | 13.6 | Good |  | Mentor |
-| Offensive coordinator | Kameron Belsley | 43 | 12.5 | Good |  | Professional |
-| Defensive coordinator | Scott Wynford | 42 | 10.5 | Good |  | Professional |
-| Special teams coordinator | Marco Pittman | 47 | 12.1 | Average |  | Locker-room cancer |
-| General manager | Tymarcus Thornstone | 51 | 12.5 | Good |  | Steady |
-| Director of player personnel | Bailey Benjamin | 47 | 11.7 | Good | S | Mentor |
-| College scout | Raekwon Caldwell | 41 | 13.8 | Great | Edge | Captain |
-| College scout | Zaire Birchburn | 49 | 11.6 | Good | OL | Steady |
-| Pro scout | Felipe Crossland | 54 | 11.9 | Average | FB, TE | Professional |
-| Position coach (offence) | Troy Huxhurst | 59 | 12.6 | Good |  | Steady |
-| Position coach (offence) | Marlen Everer | 53 | 15.3 | Average |  | Mentor |
-| Strength and conditioning coach | Ty Gladberg | 45 | 13.7 | Average |  | Steady |
-| Team doctor | Mike Sumworth | 53 | 10.3 | Poor |  | Grinder |
-| Head athletic trainer | Truman Radard | 42 | 14.3 | Poor |  | Steady |
-| President of business operations | Isaac Presden | 60 | 14.8 | Average |  | Steady |
-| Marketing and sales director | Ignacio Falcombe | 33 | 12.7 | Poor |  | Hothead |
-| PR director | Hudson Shawwick | 49 | 15.0 | Poor |  | Competitor |
+| Head coach (offence) | Addison Camward | 41 | 13.6 | B- |  | Mentor |
+| Offensive coordinator | Kameron Belsley | 43 | 12.5 | B- |  | Professional |
+| Defensive coordinator | Scott Wynford | 42 | 10.5 | B- |  | Professional |
+| Special teams coordinator | Marco Pittman | 47 | 12.1 | C+ |  | Locker-room cancer |
+| General manager | Tymarcus Thornstone | 51 | 12.5 | B- |  | Steady |
+| Director of player personnel | Bailey Benjamin | 47 | 11.7 | B- | S | Mentor |
+| College scout | Raekwon Caldwell | 41 | 13.8 | B+ | Edge | Captain |
+| College scout | Zaire Birchburn | 49 | 11.6 | B | OL | Steady |
+| Pro scout | Felipe Crossland | 54 | 11.9 | C+ | FB, TE | Professional |
+| Position coach (offence) | Troy Huxhurst | 59 | 12.6 | B- |  | Steady |
+| Position coach (offence) | Marlen Everer | 53 | 15.3 | C+ |  | Mentor |
+| Strength and conditioning coach | Ty Gladberg | 45 | 13.7 | C+ |  | Steady |
+| Team doctor | Mike Sumworth | 53 | 10.3 | D |  | Grinder |
+| Head athletic trainer | Truman Radard | 42 | 14.3 | D+ |  | Steady |
+| President of business operations | Isaac Presden | 60 | 14.8 | C |  | Steady |
+| Marketing and sales director | Ignacio Falcombe | 33 | 12.7 | D |  | Hothead |
+| PR director | Hudson Shawwick | 49 | 15.0 | C- |  | Competitor |
+| College scout | Tylen Solis | 47 | 13.3 | B+ | RB, FB | Steady |
+| College scout | Esteban Radmont | 38 | 10.8 | B- | QB | Competitor |
+| College scout | Israel Birchings | 35 | 13.4 | B | TE, RB | Steady |
+| College scout | Octavio Shawer | 47 | 13.1 | B+ | Edge, LB | Diva |
+| Pro scout | Cortez Langland | 46 | 11.4 | B | S, WR | Professional |
 
 ## Roster (true ratings)
 

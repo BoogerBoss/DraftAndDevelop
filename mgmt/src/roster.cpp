@@ -2,6 +2,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/negotiation.h"
 
 #include <algorithm>
@@ -194,6 +195,7 @@ std::string claim_player(World& w, const std::string& team, const std::string& i
         probe.playerId = id;
         if (!fits_under_cap(w, team, probe)) return team + " has no cap room to claim " + p->name();
     }
+    record_acquisition(w, team, *p, "claim");
     p->teamId = team;
     p->status = Status::Roster;
     p->yearsWithTeam = 0;

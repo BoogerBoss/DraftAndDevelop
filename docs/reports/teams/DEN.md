@@ -13,23 +13,28 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Kenrick Lozano | 61 | 12.4 | Average |  | Free spirit |
-| Offensive coordinator | Tyshawn Fairard | 60 | 12.3 | Good |  | Hothead |
-| Defensive coordinator | Bruce Midmont | 58 | 10.1 | Average |  | Professional |
-| Special teams coordinator | Elvis Leabrook | 60 | 9.7 | Average |  | Mentor |
-| General manager | Marquez Brookbrook | 50 | 11.2 | Average |  | Captain |
-| Director of player personnel | Jayvin Hartburn | 49 | 11.4 | Good | S | Steady |
-| College scout | Tavon Ridgeton | 35 | 10.8 | Good | OL | Hothead |
-| College scout | Xavier Wadmore | 41 | 13.0 | Good | OL | Steady |
-| Pro scout | Mack Goldsley | 46 | 11.9 | Good | WR | Coaster |
-| Position coach (defence) | DeRell Holdale | 47 | 10.0 | Average |  | Mercenary |
-| Position coach (offence) | Kemar Redberg | 46 | 11.6 | Average |  | Hothead |
-| Strength and conditioning coach | Wesley Mansward | 56 | 10.0 | Poor |  | Diva |
-| Team doctor | Doug Carrwick | 49 | 12.0 | Poor |  | Competitor |
-| Head athletic trainer | Roland Deanley | 45 | 11.2 | Poor |  | Competitor |
-| President of business operations | Rory Lockridge | 36 | 11.9 | Poor |  | Grinder |
-| Marketing and sales director | Louis Halden | 45 | 9.0 | Poor |  | Professional |
-| PR director | Lincoln Belward | 46 | 11.0 | Poor |  | Steady |
+| Head coach (offence) | Kenrick Lozano | 61 | 12.4 | C+ |  | Free spirit |
+| Offensive coordinator | Tyshawn Fairard | 60 | 12.3 | B- |  | Hothead |
+| Defensive coordinator | Bruce Midmont | 58 | 10.1 | C+ |  | Professional |
+| Special teams coordinator | Elvis Leabrook | 60 | 9.7 | C |  | Mentor |
+| General manager | Marquez Brookbrook | 50 | 11.2 | C |  | Captain |
+| Director of player personnel | Jayvin Hartburn | 49 | 11.4 | B | S | Steady |
+| College scout | Tavon Ridgeton | 35 | 10.8 | B | OL | Hothead |
+| College scout | Xavier Wadmore | 41 | 13.0 | B- | OL | Steady |
+| Pro scout | Mack Goldsley | 46 | 11.9 | B- | WR | Coaster |
+| Position coach (defence) | DeRell Holdale | 47 | 10.0 | C+ |  | Mercenary |
+| Position coach (offence) | Kemar Redberg | 46 | 11.6 | C+ |  | Hothead |
+| Strength and conditioning coach | Wesley Mansward | 56 | 10.0 | D+ |  | Diva |
+| Team doctor | Doug Carrwick | 49 | 12.0 | C- |  | Competitor |
+| Head athletic trainer | Roland Deanley | 45 | 11.2 | D+ |  | Competitor |
+| President of business operations | Rory Lockridge | 36 | 11.9 | C- |  | Grinder |
+| Marketing and sales director | Louis Halden | 45 | 9.0 | D+ |  | Professional |
+| PR director | Lincoln Belward | 46 | 11.0 | D- |  | Steady |
+| College scout | Tyrius Emmons | 46 | 12.1 | B- | WR, Edge | Coaster |
+| College scout | Troy Aldford | 53 | 12.3 | B- | DL, TE | Professional |
+| College scout | Edward Lindwin | 51 | 8.8 | C+ | FB, QB | Steady |
+| College scout | Nicholas Craig | 42 | 10.7 | B- | LB | Steady |
+| Pro scout | Joel Drumman | 50 | 10.6 | B- | OL | Steady |
 
 ## Roster (true ratings)
 

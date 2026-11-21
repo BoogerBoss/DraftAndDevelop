@@ -138,10 +138,4 @@ TEST_CASE("aging: the dials have outlier tails; long and short primes both happe
     CHECK(extreme < n / 20);
 }
 
-TEST_CASE("aging: the scouting trend words end in \"Falling fast\" for a steep drop")
-{
-    const FogSettings fs = load_fog_settings(DataDir(), fx().defs);
-    REQUIRE(fs.trend.size() >= 5);
-    CHECK(fs.trend.back().label == "Falling fast");
-    CHECK(fs.trend[fs.trend.size() - 2].label == "Declining");
-}
+

@@ -13,23 +13,28 @@ _Rose from the ashes; loud, proud home crowd_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Saul Waters | 58 | 11.4 | Good |  | Mentor |
-| Offensive coordinator | Javon Whitmore | 41 | 10.6 | Good |  | Steady |
-| Defensive coordinator | Malcom Caldburn | 38 | 10.4 | Average |  | Steady |
-| Special teams coordinator | Joel Shawings | 59 | 12.6 | Average |  | Mercenary |
-| General manager | Raul Edwick | 45 | 11.2 | Good |  | Steady |
-| Director of player personnel | Juan Sumwood | 45 | 11.4 | Average | QB, LB | Grinder |
-| College scout | Shanante Cliffworth | 27 | 12.1 | Great | CB, WR | Steady |
-| College scout | Ari Wilmont | 32 | 10.2 | Good | TE | Diva |
-| Pro scout | Keon Benden | 46 | 10.0 | Average | FB | Steady |
-| Position coach (offence) | Abe Ridgesley | 47 | 12.1 | Good |  | Steady |
-| Position coach (defence) | Forrest Pembrook | 43 | 10.7 | Good |  | Steady |
-| Strength and conditioning coach | Brad Halwick | 44 | 11.0 | Poor |  | Steady |
-| Team doctor | Jeff Warberg | 50 | 9.7 | Poor |  | Steady |
-| Head athletic trainer | Laarius Iverson | 58 | 11.2 | Poor |  | Competitor |
-| President of business operations | Jeffrey Granden | 59 | 11.8 | Poor |  | Coaster |
-| Marketing and sales director | Archie Wynland | 47 | 13.0 | Poor |  | Steady |
-| PR director | Eddie Crawward | 44 | 12.0 | Poor |  | Captain |
+| Head coach (offence) | Saul Waters | 58 | 11.4 | B- |  | Mentor |
+| Offensive coordinator | Javon Whitmore | 41 | 10.6 | B- |  | Steady |
+| Defensive coordinator | Malcom Caldburn | 38 | 10.4 | C+ |  | Steady |
+| Special teams coordinator | Joel Shawings | 59 | 12.6 | C+ |  | Mercenary |
+| General manager | Raul Edwick | 45 | 11.2 | B- |  | Steady |
+| Director of player personnel | Juan Sumwood | 45 | 11.4 | C+ | QB, LB | Grinder |
+| College scout | Shanante Cliffworth | 27 | 12.1 | B+ | CB, WR | Steady |
+| College scout | Ari Wilmont | 32 | 10.2 | B | TE | Diva |
+| Pro scout | Keon Benden | 46 | 10.0 | C+ | FB | Steady |
+| Position coach (offence) | Abe Ridgesley | 47 | 12.1 | B- |  | Steady |
+| Position coach (defence) | Forrest Pembrook | 43 | 10.7 | B- |  | Steady |
+| Strength and conditioning coach | Brad Halwick | 44 | 11.0 | C- |  | Steady |
+| Team doctor | Jeff Warberg | 50 | 9.7 | D |  | Steady |
+| Head athletic trainer | Laarius Iverson | 58 | 11.2 | C- |  | Competitor |
+| President of business operations | Jeffrey Granden | 59 | 11.8 | D |  | Coaster |
+| Marketing and sales director | Archie Wynland | 47 | 13.0 | C- |  | Steady |
+| PR director | Eddie Crawward | 44 | 12.0 | C- |  | Captain |
+| College scout | Lewis Washington | 33 | 11.6 | B | FB | Steady |
+| College scout | Laonte Hatherton | 50 | 9.6 | B- | Edge, DL | Steady |
+| College scout | DaMond Lamworth | 32 | 11.8 | B- | DL, TE | Mercenary |
+| College scout | Eli Morwell | 38 | 9.9 | B- | WR | Professional |
+| Pro scout | Kenvin Westby | 62 | 10.3 | B- | WR | Hothead |
 
 ## Roster (true ratings)
 

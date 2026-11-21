@@ -13,23 +13,28 @@ _Old-school defence, cold-weather fortress in December_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Shanonte McNeil | 60 | 10.9 | Average |  | Grinder |
-| Offensive coordinator | Toby Thomas | 44 | 11.8 | Average |  | Steady |
-| Defensive coordinator | Torrance Cliffridge | 52 | 11.6 | Good |  | Competitor |
-| Special teams coordinator | Jaymari Cartfield | 62 | 10.3 | Average |  | Steady |
-| General manager | Terrance Sherhurst | 43 | 11.4 | Good |  | Steady |
-| Director of player personnel | Nash Bransley | 42 | 9.1 | Average | TE, LB | Steady |
-| College scout | Kensean Langell | 32 | 10.9 | Good | WR, Edge | Professional |
-| College scout | Dennis Bradmont | 58 | 9.9 | Good | S | Competitor |
-| Pro scout | Antoine Pickings | 35 | 13.2 | Great | WR | Steady |
-| Position coach (offence) | Jerome Southworth | 52 | 10.8 | Average |  | Professional |
-| Position coach (defence) | Cash Caldman | 38 | 10.6 | Average |  | Professional |
-| Strength and conditioning coach | Melvin Dalford | 37 | 10.3 | Average |  | Steady |
-| Team doctor | Torrance Drumberg | 62 | 11.0 | Average |  | Diva |
-| Head athletic trainer | Adrian Redell | 62 | 11.5 | Average |  | Competitor |
-| President of business operations | Shanmarcus Penard | 41 | 10.0 | Poor |  | Mentor |
-| Marketing and sales director | Richard Brookwell | 43 | 13.0 | Poor |  | Hothead |
-| PR director | Terante Dorhurst | 39 | 12.3 | Poor |  | Mercenary |
+| Head coach (offence) | Shanonte McNeil | 60 | 10.9 | C+ |  | Grinder |
+| Offensive coordinator | Toby Thomas | 44 | 11.8 | C+ |  | Steady |
+| Defensive coordinator | Torrance Cliffridge | 52 | 11.6 | B- |  | Competitor |
+| Special teams coordinator | Jaymari Cartfield | 62 | 10.3 | C+ |  | Steady |
+| General manager | Terrance Sherhurst | 43 | 11.4 | B- |  | Steady |
+| Director of player personnel | Nash Bransley | 42 | 9.1 | C+ | TE, LB | Steady |
+| College scout | Kensean Langell | 32 | 10.9 | B- | WR, Edge | Professional |
+| College scout | Dennis Bradmont | 58 | 9.9 | B- | S | Competitor |
+| Pro scout | Antoine Pickings | 35 | 13.2 | B+ | WR | Steady |
+| Position coach (offence) | Jerome Southworth | 52 | 10.8 | C+ |  | Professional |
+| Position coach (defence) | Cash Caldman | 38 | 10.6 | C+ |  | Professional |
+| Strength and conditioning coach | Melvin Dalford | 37 | 10.3 | C |  | Steady |
+| Team doctor | Torrance Drumberg | 62 | 11.0 | C |  | Diva |
+| Head athletic trainer | Adrian Redell | 62 | 11.5 | C |  | Competitor |
+| President of business operations | Shanmarcus Penard | 41 | 10.0 | D+ |  | Mentor |
+| Marketing and sales director | Richard Brookwell | 43 | 13.0 | D+ |  | Hothead |
+| PR director | Terante Dorhurst | 39 | 12.3 | C- |  | Mercenary |
+| College scout | Alton Atherburn | 42 | 12.1 | B+ | RB, OL | Steady |
+| College scout | Shanandre Wescott | 37 | 12.5 | A- | DL | Steady |
+| College scout | Termarcus Hollberg | 34 | 11.2 | B+ | OL, CB | Steady |
+| College scout | DeRius Drumward | 44 | 8.8 | B- | QB, RB | Mercenary |
+| Pro scout | Sebastian Wardsley | 48 | 13.5 | B | QB | Competitor |
 
 ## Roster (true ratings)
 

@@ -3,14 +3,17 @@
   // The rules (sizes, limits, waiver order) live in data/rules; this file is AI behaviour only.
 
   // Roster value used for keep / cut / claim decisions: overall + headroom x (potential - overall)
-  // - agePenalty x years past ageFrom. Staff judge through their own knowledge later (fog); until then
-  // the value is read from the truth with a little noise per team (valueNoiseSd).
+  // - agePenalty x years past ageFrom, from the team's own beliefs (FS8: knowledge.h `believed`, never the
+  // truth); valueNoiseSd, the old per-team noise that stood in for the fog, is no longer read.
   // MG23 (soak tuning, the league ran old): more weight on headroom, a steeper age penalty from 27
   // (QBs from 31, specialists from 34), and a keep bonus for a team's own new draft picks by round
   // (first season only; `udfaKeep` for its undrafted signings). Was headroom 0.5, agePenalty 1.1 from 28.
   // Progression rebuild (2026-11-19): real decline and per-rating room make the MG23 weights double count (the league
   // ran young): headroom 1.0 -> 0.6, agePenalty 2.2 -> 1.5 from 28.
+  // Answers (#9 section 3, Rob 2026-11-20): a team reads other teams' players at a quantile of its band, set by its GM's
+  // aggressive scale (cautious 1 / balanced 10 / aggressive 20; straight lines between). Its own players are exact reads.
   "value": { "headroom": 0.6, "agePenalty": 1.5, "ageFrom": 28, "valueNoiseSd": 1.5,
+             "riskQuantile": { "cautious": 0.10, "balanced": 0.15, "aggressive": 0.22 },
              "ageFromByGroup": { "QB": 31, "ST": 34 },
              "rookieKeepByRound": [14, 11, 9, 7, 6, 5, 4], "udfaKeep": 3,
              // MG24T (Rob's mg23-tuning note): value for money. Keeping a player costs what cutting him would

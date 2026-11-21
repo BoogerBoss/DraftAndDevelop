@@ -270,15 +270,12 @@
   // (adherence x skipFactor). Quality: the S&C coach for strength / speed / bulk, the position coach for
   // technique / film. Effect when phase 3 ends: the focus area's ratings + gainMax x adherence x quality x
   // (1 for age <= youngAge, else olderFactor).
-  // Practice reports (#28): the duty "Practice reports, offence / defence" (dutyLoad 2 each, up to maxHolders
-  // coaches; any of coachRoles, never scouts; default the side's coordinator; uncovered: the coach running that
-  // side's practice at uncoveredShare). A coach's capacity = base + perOrganisation x (Organisation - 10);
-  // effectiveness = capacity / load (at most 1); each holder's Scouting ratings x (0.6 + 0.4 x effectiveness),
-  // averaged across holders. Until the staff loop (04 A4) builds the other duties, `impliedLoad` stands for
-  // them by role (A4's loads for each role's default duties), so a coordinator is stretched and the AI moves
-  // the duty to a QC or position coach of that side with room.
+  // Practice reports (#28): the duties reports_offence / reports_defence in staff.json `duties` (load 2 each, up to
+  // 3 coaches, coaches only, default the side's coordinator; uncovered: the coach running that side's practice at
+  // uncoveredShare). Each holder's Scouting ratings x (0.6 + 0.4 x effectiveness), averaged across holders; capacity
+  // and load come from every duty a coach holds (04 A4).
   // Weekly band narrowing (half-width points) = narrowPerWeek x accuracy (a + b x A / 20) x film (a + b x the
-  // QC coach's Game preparation / 20, until the Cutting game film duty; x the film facility) x evaluator (a
+  // Cutting game film duty's Game preparation / 20, 0 when nobody holds it; x the film facility) x evaluator (a
   // holder with the trait) x exposure. Exposure: practice x min(maxWeeks, practice days / daysForWeek) (Full
   // day 1, Limited limitedDay, a joint session x joint) + game if he played the last game; out = 0. A = the
   // reader's mean of athleticism, technique and mental (1-20). Centre error sd 0.5 + 2.5 x (1 - A / 20) while
@@ -287,12 +284,8 @@
   // growthRight[0] + [1] x potential A / 20, a wrong one now and then, effort spotted with loafSpot, "ready for
   // more snaps" for a backup); notable = something new or a grade at notableHigh / notableLow.
   "reports": {
-    "dutyLoad": 2, "maxHolders": 3, "uncoveredShare": 0.75,
-    "coachRoles": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "Position coach", "Quality control coach"],
-    "capacity": { "base": 10, "perOrganisation": 0.2 },
-    "impliedLoad": { "Head coach": 4, "Offensive coordinator": 10, "Defensive coordinator": 10, "Special teams coordinator": 3,
-                     "Position coach": 5, "Quality control coach": 2 },
-    "narrowPerWeek": 0.3, "accuracy": [0.6, 0.8], "film": [0.9, 0.2], "evaluator": 1.5,
+    "uncoveredShare": 0.75,
+    "narrowPerWeek": 0.17, "accuracy": [0.6, 0.8], "film": [0.9, 0.2], "evaluator": 1.5,
     "exposure": { "practice": 0.6, "game": 0.4, "limitedDay": 0.5, "daysForWeek": 3, "maxWeeks": 2, "joint": 1.25 },
     "gradeMeter": [1.5, 3.0, 5.0],
     "growthRight": [0.5, 0.45], "loafSpot": [0.3, 0.6], "keepWeeks": 6,

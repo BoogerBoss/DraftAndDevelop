@@ -23,6 +23,8 @@ DevSettings load_dev_settings(const DataDir& dir, const PlayerDefs& d)
     s.retireLowMult = ret.value("lowOverallMultiplier", 2.2);
     s.retireHighOverall = ret.value("highOverall", 80.0);
     s.retireHighMult = ret.value("highOverallMultiplier", 0.5);
+    s.retireYoungHighAge = ret.value("youngHighAge", 27.0);
+    s.retireYoungHighMult = ret.value("youngHighMultiplier", 1.0);
     s.retireUnsignedMult = ret.value("unsignedMultiplier", 2.5);
     s.retireMaxAge = ret.value("maxAge", 44);
     s.retireOutOfLeague = ret.value("outOfLeagueSeason", 0.0);
@@ -84,6 +86,7 @@ double retirement_chance(const PlayerDefs& d, const DevSettings& s, const Player
         if (past >= y) c = chance;
     if (p.overall < s.retireLowOverall) c *= s.retireLowMult;
     if (p.overall > s.retireHighOverall) c *= s.retireHighMult;
+    if (p.overall > s.retireHighOverall && p.age <= s.retireYoungHighAge) c *= s.retireYoungHighMult; // young starters keep playing
     if (unsigned_) c *= s.retireUnsignedMult;
     return clampd(c, 0, 1);
 }

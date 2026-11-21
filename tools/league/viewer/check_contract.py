@@ -162,9 +162,9 @@ def run_checks(folder):
 
     # knowledge (fog)
     by_id = {p["id"]: p for p in players["players"]}
-    # by age, loosened 3 points per accrued season (years in the league), never below 6 (MG18D); an easy-to-read
-    # prospect's band may be x0.75 of it (#2 section 9)
-    min_width = lambda age, yrs=0: max(6, (24 if age <= 23 else 14 if age <= 25 else 6) - 3 * yrs) * 0.75
+    # #25: an overall potential band is never narrower than its floor: 6, or 4 for a team's own veterans from their
+    # 4th league year (the yearly step and the scouting margin only widen it)
+    min_width = lambda age, yrs=0: 4 if yrs >= 3 else 6
     for name, k in knowledge.items():
         c.check(k["teamId"] in team_ids, f"{name}: unknown team")
         c.check(k["detail"] in ("full", "summary"), f"{name}: detail must be full or summary")
@@ -184,7 +184,7 @@ def run_checks(folder):
             if e.get("scoutId") is not None:
                 c.check(e["scoutId"] in staff_ids, f"{name}: unknown scout {e['scoutId']}")
         c.check(leaks == 0, f"{name}: {leaks} entries contain truth fields ({sorted(TRUTH_KEYS)})")
-        c.check(narrow == 0, f"{name}: {narrow} potential bands narrower than the age minimum")
+        c.check(narrow == 0, f"{name}: {narrow} potential bands narrower than the floor")
 
     # boards
     draft_ids = {p["id"] for p in players["players"] if p["status"] == "draft_prospect"}

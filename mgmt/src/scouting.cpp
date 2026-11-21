@@ -4,27 +4,41 @@
 #include <map>
 #include <set>
 
+#include "footballmgmt/health.h"
+#include "footballmgmt/knowledge.h"
+
 namespace fmgmt {
 
 namespace {
 
-double coverage(const FogSettings& fs, const ScoutSkills& s) { return fs.weeklyBase + fs.weeklyPerOrganisation * s.organisation; }
+// A scout-week's football gain on one player (#36 section 3: gain x the Full workup football share).
+double coverage(const FogSettings& fs, const ScoutSkills& s)
+{
+    const Json& W = fs.tracks.at("scoutWeek");
+    const double split = fs.tracks.at("focus").at("full").at("split")[0].get<double>();
+    return (W.value("gainBase", 4.0) + W.value("gainPerOrganisation", 0.35) * s.organisation) * split;
+}
+
+// Other teams' players without a franchise: the public football floor by role (#25 section 4).
+double pro_floor_static(const FogSettings& fs, const Player& p)
+{
+    const Json& f = fs.tracks.at("floors").at("football");
+    if (p.overall >= 85) return f.value("star", 90.0);
+    if (p.snapsLastSeason >= 500) return p.yearsPro >= 3 ? f.value("established", 80.0) : f.at("starter")[0].get<double>();
+    return f.value("backup", 40.0);
+}
 
 } // namespace
 
-double prospect_base_pct(const FogSettings& fs, const PlayerDefs& pd, const GeneratorData& gen, const Player& p)
+double prospect_base_pct(const FogSettings& fs, const PlayerDefs& pd, const GeneratorData& gen, const Player& p, int rank)
 {
-    double pct = fs.combinePct + fs.everyoneDirectorPct;
-    if (p.college != gen.internationalPathway) {
-        for (const auto& [prestige, list] : gen.colleges)
-            for (const auto& c : list)
-                if (c.name == p.college) { pct += gen.prestigeStartPct.count(prestige) ? gen.prestigeStartPct.at(prestige) : 0; goto found; }
-    found:;
-    }
     (void)pd;
-    if (p.international) pct -= 10; // #2 section 6: born abroad, harder to know (fog start -10)
-    if (p.bg.newToGame) pct -= 5;
-    return clampd(pct, 0, 100);
+    (void)gen;
+    const Json& f = fs.tracks.at("floors").at("football");
+    if (p.international || p.bg.newToGame) return f.value("prospectUnknown", 5.0);
+    if (rank > 0 && rank <= 32) return f.value("prospectR1", 40.0);
+    if (rank > 0 && rank <= 128) return f.value("prospectR2to4", 25.0);
+    return f.value("prospectLate", 10.0);
 }
 
 std::vector<ScoutAssignment> make_assignments(const LeagueState& st, const StaffDefs& sd, const std::vector<BoardEntry>& publicBoard, std::uint64_t seed)
@@ -111,11 +125,22 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
         return std::pair<int, std::string>{clampi(roundi(pct), 0, 100), lead};
     };
 
+    std::map<std::string, int> pubRank;
+    for (const auto& e : *in.publicBoard) pubRank[e.playerId] = e.rank;
+    const World* W = in.world;
+    auto tracks = [&](const Player& p, AssessContext& ctx) {
+        if (!W) return;
+        ctx.pctCharacter = clampi(roundi(known_pct(*W, teamId, p, TrCharacter)), 0, 100);
+        ctx.pctMedical = clampi(roundi(known_pct(*W, teamId, p, TrMedical)), 0, 100);
+        ctx.known = known_of(*W, teamId, p.id);
+    };
     std::vector<const Player*> prospects = st.draft_class();
     for (const Player* p : prospects) {
-        auto [pct, lead] = scouted(*p, prospect_base_pct(fs, pd, *in.gen, *p));
-        if (in.lowCertainty && in.lowCertainty->count(p->id)) pct = clampi(roundi(pct * in.lowCertaintyMult), 0, 100); // #33 9
+        const double base = W ? known_pct(*W, teamId, *p, TrFootball) : prospect_base_pct(fs, pd, *in.gen, *p, pubRank.count(p->id) ? pubRank[p->id] : 0);
+        auto [pct, lead] = scouted(*p, base);
+        if (in.lowCertainty && in.lowCertainty->count(p->id)) pct = clampi(roundi(base + (pct - base) * in.lowCertaintyMult), 0, 100); // #33 9: slower film
         AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, full, st.seed, st.season};
+        tracks(*p, ctx);
         tk.players.push_back(assess(fs, pd, *p, ctx));
     }
     // own players: practice reports by the side's reader (#28: one reader per side, the duty holder; F12)
@@ -136,8 +161,17 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
                 if (auto s = t->second.find(side); s != t->second.end()) { sk = s->second; given = true; }
         if (!given)
             if (const Staff* coord = coordFor(side)) sk = skills[coord->id];
-        const double pct = p->yearsWithTeam >= 1 ? fs.ownVeteranPct : fs.ownNewPct + std::min(20.0, p->snapsLastSeason / 50.0);
+        // #25: own players read through their seasonal band (practice reports); without a franchise, exactly
+        const double pct = W ? known_pct(*W, teamId, *p, TrFootball) : 100.0;
         AssessContext ctx{teamId, &sk, clampi(roundi(pct), 0, 100), true, full, st.seed, st.season};
+        ctx.ownHalfWidth = W ? season_band(*W, teamId, *p).second : 0.0;
+        if (W)
+            if (auto f = W->files.find(p->id); f != W->files.end() && f->second.bandTeam == teamId) {
+                ctx.ownRatingWidth = f->second.ratingBand;
+                const auto& tiers = fs.bands.potInjuryTiers;
+                ctx.potentialInjury = W->injured(*p) && std::find(tiers.begin(), tiers.end(), f->second.injuryTier) != tiers.end();
+            }
+        tracks(*p, ctx);
         tk.players.push_back(assess(fs, pd, *p, ctx));
     }
     // other teams' players: those the pro scouts watched, plus (full detail) some starters on tape
@@ -153,8 +187,9 @@ TeamKnowledge build_team_knowledge(const ScoutingInputs& in, const std::string& 
         for (const auto& id : picked) {
             const Player* p = st.player(id);
             if (!p || p->status == Status::DraftProspect || p->teamId == teamId) continue;
-            const auto [pct, lead] = scouted(*p, std::min(fs.proMax, p->yearsPro * fs.perYearPro));
+            const auto [pct, lead] = scouted(*p, W ? known_pct(*W, teamId, *p, TrFootball) : pro_floor_static(fs, *p));
             AssessContext ctx{teamId, lead.empty() ? &dppSkills : &skills[lead], pct, false, true, st.seed, st.season};
+            tracks(*p, ctx);
             tk.players.push_back(assess(fs, pd, *p, ctx));
         }
     }

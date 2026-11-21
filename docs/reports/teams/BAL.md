@@ -13,23 +13,28 @@ _Harbour town, blue-collar; masters of their own waters_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Quinvonte Falwick | 46 | 10.6 | Average |  | Steady |
-| Offensive coordinator | Kerell Barkland | 43 | 11.4 | Average |  | Captain |
-| Defensive coordinator | Demetrius Ellwin | 60 | 11.0 | Good |  | Mentor |
-| Special teams coordinator | Kirk Pemman | 60 | 11.2 | Average |  | Steady |
-| General manager | Taylor Kelberg | 45 | 12.5 | Great |  | Mercenary |
-| Director of player personnel | Mark Selmont | 48 | 10.7 | Good | RB | Competitor |
-| College scout | Marquis Cranham | 39 | 12.7 | Good | S | Mentor |
-| College scout | Marrick Northmont | 37 | 12.4 | Great | OL, FB | Steady |
-| Pro scout | Cletus Norstone | 41 | 11.4 | Good | S, FB | Steady |
-| Position coach (defence) | Darren Wenman | 38 | 12.6 | Good |  | Mercenary |
-| Position coach (defence) | Ali Highworth | 39 | 11.8 | Good |  | Diva |
-| Strength and conditioning coach | Carter Saxridge | 39 | 12.7 | Poor |  | Steady |
-| Team doctor | Laandre Hollbrook | 43 | 11.7 | Poor |  | Competitor |
-| Head athletic trainer | Sean Hahn | 41 | 12.3 | Average |  | Professional |
-| President of business operations | Doug Aldmore | 40 | 11.2 | Poor |  | Steady |
-| Marketing and sales director | Dearius Deanden | 43 | 9.7 | Poor |  | Hothead |
-| PR director | Vashon Glader | 46 | 14.7 | Poor |  | Steady |
+| Head coach (offence) | Quinvonte Falwick | 46 | 10.6 | C+ |  | Steady |
+| Offensive coordinator | Kerell Barkland | 43 | 11.4 | C |  | Captain |
+| Defensive coordinator | Demetrius Ellwin | 60 | 11.0 | B- |  | Mentor |
+| Special teams coordinator | Kirk Pemman | 60 | 11.2 | C |  | Steady |
+| General manager | Taylor Kelberg | 45 | 12.5 | B+ |  | Mercenary |
+| Director of player personnel | Mark Selmont | 48 | 10.7 | B | RB | Competitor |
+| College scout | Marquis Cranham | 39 | 12.7 | B | S | Mentor |
+| College scout | Marrick Northmont | 37 | 12.4 | A- | OL, FB | Steady |
+| Pro scout | Cletus Norstone | 41 | 11.4 | B- | S, FB | Steady |
+| Position coach (defence) | Darren Wenman | 38 | 12.6 | B- |  | Mercenary |
+| Position coach (defence) | Ali Highworth | 39 | 11.8 | B- |  | Diva |
+| Strength and conditioning coach | Carter Saxridge | 39 | 12.7 | C- |  | Steady |
+| Team doctor | Laandre Hollbrook | 43 | 11.7 | C- |  | Competitor |
+| Head athletic trainer | Sean Hahn | 41 | 12.3 | C |  | Professional |
+| President of business operations | Doug Aldmore | 40 | 11.2 | D- |  | Steady |
+| Marketing and sales director | Dearius Deanden | 43 | 9.7 | D |  | Hothead |
+| PR director | Vashon Glader | 46 | 14.7 | F |  | Steady |
+| College scout | Timothy Harwick | 47 | 11.8 | B- | FB, DL | Grinder |
+| College scout | Boyd Farnward | 55 | 12.2 | B- | TE, Edge | Mercenary |
+| College scout | Trearius Cliffdale | 47 | 13.0 | B+ | Edge, OL | Competitor |
+| College scout | Tyjuan Jimenez | 50 | 10.6 | B | Edge, S | Diva |
+| Pro scout | Tobias Ridley | 54 | 11.1 | B- | OL | Steady |
 
 ## Roster (true ratings)
 

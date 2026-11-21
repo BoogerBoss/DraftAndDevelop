@@ -1,4 +1,5 @@
 #include "footballmgmt/culture.h"
+#include "footballmgmt/ladders.h"
 #include "footballmgmt/business.h"
 
 #include <algorithm>
@@ -195,12 +196,7 @@ void exit_interviews(World& w)
 
 // ------------------------------------------------------------------ approval
 
-std::string approval_label(const World& w, double v)
-{
-    for (const auto& l : C(w).at("approval").at("labels"))
-        if (v >= l.at("min").get<double>()) return l.at("label").get<std::string>();
-    return "Very low";
-}
+std::string approval_label(const World& w, double v) { return label_for(w, "attitude", v, "0-100"); } // #24 ladder C
 
 std::string approval_trend(const World& w, const std::string& team, const std::string& group)
 {

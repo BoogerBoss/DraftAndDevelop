@@ -13,23 +13,28 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Vance Knightby | 60 | 9.5 | Good |  | Hothead |
-| Offensive coordinator | Yusuf Darcott | 44 | 10.9 | Average |  | Grinder |
-| Defensive coordinator | Alonzo Newwood | 40 | 10.9 | Good |  | Grinder |
-| Special teams coordinator | Dion Elmstone | 36 | 9.1 | Average |  | Steady |
-| General manager | Shanrick Raler | 50 | 11.9 | Good |  | Coaster |
-| Director of player personnel | Fredrick Everstone | 51 | 12.5 | Great | WR, RB | Grinder |
-| College scout | Rod Perry | 40 | 11.4 | Average | S | Grinder |
-| College scout | Keenan Pinewood | 65 | 13.2 | Great | S, DL | Mentor |
-| Pro scout | Damarcus Southby | 29 | 11.3 | Good | CB | Steady |
-| Position coach (defence) | Cesar Wesley | 44 | 13.6 | Good |  | Competitor |
-| Position coach (offence) | Brad Radard | 54 | 10.6 | Average |  | Locker-room cancer |
-| Strength and conditioning coach | Quentin Lindwell | 47 | 9.7 | Average |  | Free spirit |
-| Team doctor | Stanley Bridgeard | 46 | 13.7 | Poor |  | Steady |
-| Head athletic trainer | Conner Dunwell | 46 | 9.8 | Poor |  | Mercenary |
-| President of business operations | Fletcher Sharpe | 36 | 8.6 | Poor |  | Mentor |
-| Marketing and sales director | Timothy Hartman | 53 | 10.7 | Poor |  | Professional |
-| PR director | Baker Stoneell | 47 | 9.7 | Poor |  | Professional |
+| Head coach (defence) | Vance Knightby | 60 | 9.5 | B- |  | Hothead |
+| Offensive coordinator | Yusuf Darcott | 44 | 10.9 | C+ |  | Grinder |
+| Defensive coordinator | Alonzo Newwood | 40 | 10.9 | B- |  | Grinder |
+| Special teams coordinator | Dion Elmstone | 36 | 9.1 | C+ |  | Steady |
+| General manager | Shanrick Raler | 50 | 11.9 | B- |  | Coaster |
+| Director of player personnel | Fredrick Everstone | 51 | 12.5 | B+ | WR, RB | Grinder |
+| College scout | Rod Perry | 40 | 11.4 | C+ | S | Grinder |
+| College scout | Keenan Pinewood | 65 | 13.2 | B+ | S, DL | Mentor |
+| Pro scout | Damarcus Southby | 29 | 11.3 | B- | CB | Steady |
+| Position coach (defence) | Cesar Wesley | 44 | 13.6 | B- |  | Competitor |
+| Position coach (offence) | Brad Radard | 54 | 10.6 | C |  | Locker-room cancer |
+| Strength and conditioning coach | Quentin Lindwell | 47 | 9.7 | C |  | Free spirit |
+| Team doctor | Stanley Bridgeard | 46 | 13.7 | D |  | Steady |
+| Head athletic trainer | Conner Dunwell | 46 | 9.8 | D+ |  | Mercenary |
+| President of business operations | Fletcher Sharpe | 36 | 8.6 | D- |  | Mentor |
+| Marketing and sales director | Timothy Hartman | 53 | 10.7 | D+ |  | Professional |
+| PR director | Baker Stoneell | 47 | 9.7 | D+ |  | Professional |
+| College scout | Maronte Belford | 61 | 8.6 | C+ | FB, WR | Free spirit |
+| College scout | Tymarcus Medcott | 39 | 13.5 | B- | DL | Steady |
+| College scout | Fernando Dunton | 51 | 10.9 | B- | S, DL | Steady |
+| College scout | Darnell Halcombe | 43 | 13.2 | B+ | CB | Mercenary |
+| Pro scout | Quinmond Barkden | 43 | 11.4 | B | LB, DL | Mercenary |
 
 ## Roster (true ratings)
 

@@ -13,23 +13,28 @@ _Proud river town, royal purple tradition_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Ross French | 55 | 12.3 | Good |  | Hothead |
-| Offensive coordinator | Shawn Gladsley | 48 | 13.8 | Great |  | Grinder |
-| Defensive coordinator | Jayjuan Carrward | 44 | 13.4 | Great |  | Mercenary |
-| Special teams coordinator | Lamont Washington | 52 | 14.3 | Good |  | Steady |
-| General manager | Jaylon Birchwell | 46 | 13.8 | Good |  | Coaster |
-| Director of player personnel | Alfonso Cranstone | 45 | 13.9 | Elite | WR, OL | Steady |
-| College scout | Tylen Bircher | 62 | 15.0 | Great | WR | Captain |
-| College scout | Brayan Kingscombe | 32 | 11.2 | Great | LB | Professional |
-| Pro scout | Javaun Highdale | 57 | 15.2 | Great | LB | Steady |
-| Position coach (defence) | Dequan Garrlow | 40 | 12.5 | Good |  | Competitor |
-| Position coach (offence) | Tama Hatherden | 51 | 14.8 | Good |  | Hothead |
-| Strength and conditioning coach | Jack Wilby | 47 | 14.0 | Average |  | Steady |
-| Team doctor | Jamar Stockburn | 45 | 14.3 | Poor |  | Steady |
-| Head athletic trainer | Rasean Selell | 47 | 13.8 | Average |  | Professional |
-| President of business operations | Joseph Garrsley | 37 | 13.0 | Average |  | Captain |
-| Marketing and sales director | Clark Castillo | 35 | 17.0 | Poor |  | Diva |
-| PR director | Kenneth Wynberg | 41 | 16.3 | Poor |  | Grinder |
+| Head coach (defence) | Ross French | 55 | 12.3 | B |  | Hothead |
+| Offensive coordinator | Shawn Gladsley | 48 | 13.8 | B+ |  | Grinder |
+| Defensive coordinator | Jayjuan Carrward | 44 | 13.4 | B+ |  | Mercenary |
+| Special teams coordinator | Lamont Washington | 52 | 14.3 | B- |  | Steady |
+| General manager | Jaylon Birchwell | 46 | 13.8 | B |  | Coaster |
+| Director of player personnel | Alfonso Cranstone | 45 | 13.9 | A | WR, OL | Steady |
+| College scout | Tylen Bircher | 62 | 15.0 | B+ | WR | Captain |
+| College scout | Brayan Kingscombe | 32 | 11.2 | B+ | LB | Professional |
+| Pro scout | Javaun Highdale | 57 | 15.2 | A- | LB | Steady |
+| Position coach (defence) | Dequan Garrlow | 40 | 12.5 | B- |  | Competitor |
+| Position coach (offence) | Tama Hatherden | 51 | 14.8 | B- |  | Hothead |
+| Strength and conditioning coach | Jack Wilby | 47 | 14.0 | C |  | Steady |
+| Team doctor | Jamar Stockburn | 45 | 14.3 | C- |  | Steady |
+| Head athletic trainer | Rasean Selell | 47 | 13.8 | C |  | Professional |
+| President of business operations | Joseph Garrsley | 37 | 13.0 | C |  | Captain |
+| Marketing and sales director | Clark Castillo | 35 | 17.0 | D+ |  | Diva |
+| PR director | Kenneth Wynberg | 41 | 16.3 | C- |  | Grinder |
+| College scout | Treron Granton | 38 | 12.3 | A- | FB | Grinder |
+| College scout | Knox Crawstone | 35 | 13.3 | A- | FB, CB | Grinder |
+| College scout | Desmond Cranham | 64 | 12.2 | B+ | DL, FB | Steady |
+| College scout | Kirk Pemmore | 37 | 12.0 | B+ | CB, OL | Mentor |
+| Pro scout | Edward Nelson | 42 | 14.1 | B+ | S | Steady |
 
 ## Roster (true ratings)
 

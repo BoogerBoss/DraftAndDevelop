@@ -1,5 +1,6 @@
 #include "footballmgmt/data.h"
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -17,6 +18,18 @@ void Problems::throw_if_any() const
 
 std::string DataDir::default_root()
 {
+    // FMGMT_DATA_OVERRIDE: run against another copy of the data (a frozen snapshot while the data is being edited)
+#ifdef _MSC_VER
+    char* env = nullptr;
+    std::size_t len = 0;
+    if (_dupenv_s(&env, &len, "FMGMT_DATA_OVERRIDE") == 0 && env) {
+        std::string s(env);
+        std::free(env);
+        if (!s.empty()) return s;
+    }
+#else
+    if (const char* env = std::getenv("FMGMT_DATA_OVERRIDE"); env && *env) return env;
+#endif
 #ifdef FMGMT_DATA_DIR
     return FMGMT_DATA_DIR;
 #else

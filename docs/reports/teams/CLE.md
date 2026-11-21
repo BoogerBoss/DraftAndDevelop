@@ -13,23 +13,28 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Rarell Sumford | 48 | 9.5 | Poor |  | Grinder |
-| Offensive coordinator | Fredrick Lott | 61 | 8.9 | Good |  | Steady |
-| Defensive coordinator | Harold Brammont | 44 | 9.0 | Average |  | Competitor |
-| Special teams coordinator | Arlen Kingswell | 39 | 11.3 | Average |  | Diva |
-| General manager | Branson Radwick | 48 | 11.3 | Good |  | Mercenary |
-| Director of player personnel | Quinquan Haywood | 47 | 7.5 | Average | CB | Professional |
-| College scout | Xzavier Midfield | 50 | 9.3 | Average | LB | Steady |
-| College scout | Russell Chesterberg | 47 | 10.2 | Average | CB | Professional |
-| Pro scout | Cesar Hatherbrook | 43 | 12.5 | Good | WR, S | Diva |
-| Position coach (defence) | Alec Wencombe | 47 | 11.8 | Average |  | Captain |
-| Position coach (defence) | Andre Highson | 43 | 9.2 | Average |  | Captain |
-| Strength and conditioning coach | Jamel Rockton | 48 | 7.3 | Poor |  | Steady |
-| Team doctor | Jamie Wadton | 60 | 9.7 | Poor |  | Competitor |
-| Head athletic trainer | Trevaun Colewell | 42 | 10.5 | Poor |  | Captain |
-| President of business operations | Wells Crawsley | 36 | 12.3 | Poor |  | Mercenary |
-| Marketing and sales director | Jaarius Knighthurst | 61 | 10.7 | Poor |  | Mercenary |
-| PR director | Quinmond Darward | 34 | 10.0 | Poor |  | Free spirit |
+| Head coach (offence) | Rarell Sumford | 48 | 9.5 | D+ |  | Grinder |
+| Offensive coordinator | Fredrick Lott | 61 | 8.9 | B- |  | Steady |
+| Defensive coordinator | Harold Brammont | 44 | 9.0 | C+ |  | Competitor |
+| Special teams coordinator | Arlen Kingswell | 39 | 11.3 | C |  | Diva |
+| General manager | Branson Radwick | 48 | 11.3 | B- |  | Mercenary |
+| Director of player personnel | Quinquan Haywood | 47 | 7.5 | C | CB | Professional |
+| College scout | Xzavier Midfield | 50 | 9.3 | C | LB | Steady |
+| College scout | Russell Chesterberg | 47 | 10.2 | C+ | CB | Professional |
+| Pro scout | Cesar Hatherbrook | 43 | 12.5 | B- | WR, S | Diva |
+| Position coach (defence) | Alec Wencombe | 47 | 11.8 | C |  | Captain |
+| Position coach (defence) | Andre Highson | 43 | 9.2 | C+ |  | Captain |
+| Strength and conditioning coach | Jamel Rockton | 48 | 7.3 | C- |  | Steady |
+| Team doctor | Jamie Wadton | 60 | 9.7 | D+ |  | Competitor |
+| Head athletic trainer | Trevaun Colewell | 42 | 10.5 | D+ |  | Captain |
+| President of business operations | Wells Crawsley | 36 | 12.3 | D+ |  | Mercenary |
+| Marketing and sales director | Jaarius Knighthurst | 61 | 10.7 | D |  | Mercenary |
+| PR director | Quinmond Darward | 34 | 10.0 | D+ |  | Free spirit |
+| College scout | Ron Huxfield | 40 | 12.3 | B- | LB, TE | Professional |
+| College scout | Forrest Stanberg | 51 | 11.1 | C+ | CB | Hothead |
+| College scout | Asher Hartward | 47 | 7.1 | C | FB, S | Steady |
+| College scout | Axel Crawward | 50 | 10.0 | C+ | DL, S | Mercenary |
+| Pro scout | Rashawn Sheler | 45 | 13.9 | B | S | Mentor |
 
 ## Roster (true ratings)
 

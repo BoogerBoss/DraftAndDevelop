@@ -7,30 +7,25 @@
 // practice grade carries the reader's error (growth uses the true grade); the Friday stop gets a weekly note
 // per player who practised, and full evaluations come at the end of camp, the bye and season end.
 //
-// The staff loop (04 A4) isn't built yet: the other duties' loads are an implied load by role (staff.json
-// `impliedLoad`) so stretch and the AI's layout already work; staff mood (#13) isn't built (no mood step).
+// Every coaching duty's load counts (duties.h, 04 A4); staff mood (#13) isn't built (no mood step).
 
 #include <array>
 #include <string>
 #include <vector>
 
+#include "footballmgmt/duties.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/world.h"
 
 namespace fmgmt {
 
 // --- the duty
-// The coaches who can hold it on a team (coach roles, not scouts).
+// The duty is reports_offence / reports_defence in the coaching duty table (duties.h: capacity, load, stretch).
+// The coaches who can hold it (coach roles, not scouts).
 bool can_hold_report_duty(const World& w, const Staff& s);
-// A coach's capacity (about 10, +/-2 from Organisation) and load (implied by role + the report duties he holds:
-// a duty's load / its holders, rounded up). Effectiveness = min(1, capacity / load).
-double coach_capacity(const World& w, const Staff& s);
-double coach_load(const World& w, const Staff& s);
-double coach_effectiveness(const World& w, const Staff& s);
 // Sets a side's holders ("offence" | "defence"; up to 3 coaches of that team; empty = uncovered). "" = done.
 std::string set_report_duty(World& w, const std::string& team, const std::string& side, const std::vector<std::string>& staffIds);
-// Default holders (the coordinators) where a team has none set yet; the AI's layout moves a side off a
-// stretched coordinator to a QC or position coach of that side with room.
+// The whole duty layout (duties_init + duties_ai_layout).
 void reports_init_duties(World& w);
 void reports_ai_layout(World& w, const std::string& team);
 
@@ -46,8 +41,17 @@ struct Reader {
 Reader report_reader(const World& w, const std::string& team, const std::string& group);
 
 // --- bands (#28 section 2: one own-player band formula, owned here; #25 uses it)
-// Opening half-width (rookie / 2-4 years / 5+, narrower per season with the team, wider on a new team).
+// #25 section 2: opening half-width by accrued seasons (rookie 10, year 2 6, year 3 6, year 4+ 4); new to the team:
+// the wider of that and the band your scouts had on him, + 2; after a full season with you, 1 narrower (once).
 double band_open_width(const World& w, const std::string& team, const Player& p);
+// The narrowest his band can get this league year (rookie 3, year 2 2, year 3 1, year 4+ exact).
+double band_floor(const World& w, const Player& p);
+// A rating's half-width as his team reads it (the overall band, or wider where a serious injury reopened it).
+double rating_half_width(const World& w, const std::string& team, const Player& p, int rating);
+// One week's narrowing of his band (and any injury-reopened ratings, from his return), never under the floor.
+void band_narrow(World& w, const std::string& team, Player& p, double exposure);
+// #25 section 2: a serious injury reopens the ratings it can lower to injuryReopen (fog.json seasonalBands).
+void band_injury_reopen(World& w, const std::string& team, const Player& p, const std::vector<int>& ratings);
 // This week's narrowing for him: base x accuracy (0.6 + 0.8 x A / 20) x film (0.9 + 0.2 x film / 20, x the
 // film facility) x Evaluator x exposure.
 double band_narrowing(const World& w, const std::string& team, const Player& p, double exposure);

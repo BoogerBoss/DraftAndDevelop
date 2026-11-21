@@ -13,23 +13,28 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Tervonte Goldberg | 55 | 11.3 | Good |  | Grinder |
-| Offensive coordinator | Kerick Head | 53 | 13.0 | Good |  | Diva |
-| Defensive coordinator | Shanandre Hartham | 46 | 9.7 | Average |  | Mercenary |
-| Special teams coordinator | Gabriel Harwick | 58 | 11.0 | Average |  | Hothead |
-| General manager | Herman Gladard | 47 | 11.8 | Good |  | Steady |
-| Director of player personnel | Matt Hazelings | 63 | 11.1 | Average | QB | Diva |
-| College scout | Grady Stonewell | 47 | 13.1 | Good | RB, S | Professional |
-| College scout | Jaylen Belcott | 52 | 11.5 | Good | WR, QB | Steady |
-| Pro scout | Jayvin Aldsley | 43 | 11.4 | Good | RB | Professional |
-| Position coach (defence) | Tatum Leaworth | 48 | 10.2 | Good |  | Competitor |
-| Position coach (offence) | Simon Talden | 39 | 9.8 | Average |  | Free spirit |
-| Strength and conditioning coach | Sebastian Walley | 57 | 10.0 | Average |  | Steady |
-| Team doctor | Quadree Leaward | 44 | 12.7 | Poor |  | Steady |
-| Head athletic trainer | Steve Granford | 44 | 9.8 | Average |  | Diva |
-| President of business operations | Torrance Belcombe | 56 | 11.9 | Poor |  | Steady |
-| Marketing and sales director | Gavin Sutmore | 54 | 8.7 | Poor |  | Diva |
-| PR director | Will Hartwick | 43 | 9.7 | Poor |  | Professional |
+| Head coach (defence) | Tervonte Goldberg | 55 | 11.3 | B |  | Grinder |
+| Offensive coordinator | Kerick Head | 53 | 13.0 | B- |  | Diva |
+| Defensive coordinator | Shanandre Hartham | 46 | 9.7 | C+ |  | Mercenary |
+| Special teams coordinator | Gabriel Harwick | 58 | 11.0 | C |  | Hothead |
+| General manager | Herman Gladard | 47 | 11.8 | B |  | Steady |
+| Director of player personnel | Matt Hazelings | 63 | 11.1 | C+ | QB | Diva |
+| College scout | Grady Stonewell | 47 | 13.1 | B- | RB, S | Professional |
+| College scout | Jaylen Belcott | 52 | 11.5 | B- | WR, QB | Steady |
+| Pro scout | Jayvin Aldsley | 43 | 11.4 | B- | RB | Professional |
+| Position coach (defence) | Tatum Leaworth | 48 | 10.2 | B- |  | Competitor |
+| Position coach (offence) | Simon Talden | 39 | 9.8 | C+ |  | Free spirit |
+| Strength and conditioning coach | Sebastian Walley | 57 | 10.0 | C |  | Steady |
+| Team doctor | Quadree Leaward | 44 | 12.7 | D+ |  | Steady |
+| Head athletic trainer | Steve Granford | 44 | 9.8 | C |  | Diva |
+| President of business operations | Torrance Belcombe | 56 | 11.9 | C- |  | Steady |
+| Marketing and sales director | Gavin Sutmore | 54 | 8.7 | D+ |  | Diva |
+| PR director | Will Hartwick | 43 | 9.7 | D |  | Professional |
+| College scout | Ty Langton | 36 | 11.9 | B- | QB, FB | Locker-room cancer |
+| College scout | Quinion Garcia | 40 | 10.1 | C+ | TE, FB | Professional |
+| College scout | Reed Woodcombe | 48 | 13.1 | B | CB, S | Grinder |
+| College scout | Raekwon Drumridge | 50 | 12.0 | B- | LB, QB | Competitor |
+| Pro scout | Tervin Shelard | 33 | 14.4 | B | QB, FB | Mentor |
 
 ## Roster (true ratings)
 

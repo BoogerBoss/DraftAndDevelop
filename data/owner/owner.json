@@ -28,7 +28,7 @@
   // atmosphere, revenue_vs_league (x the league mean), young_core (25 or under, 75+), stars (90+),
   // international_players, drafted_starters (own picks in years 1-3 starting 8+ games), facilities (mean
   // level), players_approval, media_approval, fans_approval, identity (1 emerging, 2 established, 3 defining).
-  // Labels: {n} years left, {seasons}, {target}, {need}. A vision that needs the business layer has
+  // Labels: {n} years left, {seasons}, {target}, {targetWord} (#24: an attitude target in words), {need}. A vision that needs the business layer has
   // `needsBusiness`; `below` = the metric must stay at or under the target (dead money, ranks, incidents).
   // More filters: `drought` (seasons since the last playoff trip), `hasRival` (the club's rival is in the league).
   // More kinds (#180): conf_final, host_playoff, bye, rival_wins, home_division_unbeaten, top_pick_starter (own
@@ -78,15 +78,15 @@
       "when": { "motive": [12, 20], "market": [4, 5] } },
     { "id": "sell_out", "label": "Fill the stadium: {target}% or better every season for {n} {seasons}", "kind": "fill", "mode": "every", "target": 95, "years": 3, "weight": 1.0, "needsBusiness": true,
       "when": { "motive": [11, 20] } },
-    { "id": "win_city_back", "label": "Win the city back: fan confidence {target}+ within {n} {seasons}", "kind": "fan_confidence", "mode": "any", "target": 62, "years": 3, "weight": 1.5, "needsBusiness": true,
+    { "id": "win_city_back", "label": "Win the city back: Fans {targetWord} or better within {n} {seasons}", "kind": "fan_confidence", "mode": "any", "target": 62, "years": 3, "weight": 1.5, "needsBusiness": true,
       "when": { "lastShare": [0.0, 0.45] } },
     { "id": "grow_fans", "label": "Grow the fan base by {target}% within {n} {seasons}", "kind": "fan_growth", "mode": "any", "target": 2, "years": 3, "weight": 1.0, "needsBusiness": true,
       "when": { "motive": [10, 20] } },
     { "id": "international", "label": "Build an international roster: {target}+ international players within {n} {seasons}", "kind": "international_players", "mode": "any", "target": 3, "years": 3, "weight": 2.0,
       "when": { "abroad": true } },
-    { "id": "loudest", "label": "Make ours the loudest stadium in the league (atmosphere {target}+) within {n} {seasons}", "kind": "atmosphere", "mode": "any", "target": 80, "years": 3, "weight": 1.0, "needsBusiness": true,
+    { "id": "loudest", "label": "Make ours the loudest stadium in the league (Home-field advantage {targetWord} or better) within {n} {seasons}", "kind": "atmosphere", "mode": "any", "target": 80, "years": 3, "weight": 1.0, "needsBusiness": true,
       "when": { "motive": [1, 10] } },
-    { "id": "culture", "label": "Build a winning culture: player approval {target}+ within {n} {seasons}", "kind": "players_approval", "mode": "any", "target": 58, "years": 3, "weight": 1.0,
+    { "id": "culture", "label": "Build a winning culture: player approval {targetWord} or better within {n} {seasons}", "kind": "players_approval", "mode": "any", "target": 58, "years": 3, "weight": 1.0,
       "when": { "patience": [10, 20] } },
     { "id": "identity", "label": "Give the club an identity (established or better) within {n} {seasons}", "kind": "identity", "mode": "any", "target": 2, "years": 3, "weight": 1.0,
       "when": { "horizon": [10, 20] } },
@@ -94,7 +94,7 @@
       "when": { "spending": [12, 20] } },
     { "id": "keep_fans", "label": "Keep the fans with us: fan approval Neutral or better every season for {n} {seasons}", "kind": "fans_approval", "mode": "every", "target": 40, "years": 3, "weight": 1.0,
       "when": { "patience": [12, 20] } },
-    { "id": "media_darling", "label": "Win the media over: media approval {target}+ within {n} {seasons}", "kind": "media_approval", "mode": "any", "target": 50, "years": 3, "weight": 0.7,
+    { "id": "media_darling", "label": "Win the media over: media approval {targetWord} or better within {n} {seasons}", "kind": "media_approval", "mode": "any", "target": 50, "years": 3, "weight": 0.7,
       "when": { "involvement": [13, 20] } },
 
     // ---- Winning, more (#180)
@@ -170,7 +170,7 @@
       "when": { "abroad": true } },
 
     // ---- Owner-specific (personality)
-    { "id": "city_proud", "label": "Make this city proud: a winning season with fan confidence {target}+ within {n} {seasons}", "kind": "proud", "mode": "any", "target": 65, "years": 3, "weight": 1.5, "needsBusiness": true,
+    { "id": "city_proud", "label": "Make this city proud: a winning season with Fans {targetWord} or better within {n} {seasons}", "kind": "proud", "mode": "any", "target": 65, "years": 3, "weight": 1.5, "needsBusiness": true,
       "when": { "motive": [1, 7] } },
     { "id": "play_my_guy", "label": "Play my guy: the owner's favourite starts every game (waits for owner meddling)", "kind": "parked", "mode": "every", "years": 2, "weight": 0,
       "when": { "involvement": [15, 20] } },
@@ -188,7 +188,7 @@
   // `meetingGames`); missing it costs `meetingMiss`. Fired after `firedWeeks` game weeks at Very low (+1 per 5
   // patience points), or at the review when standing is Very low and the primary goal was missed.
   "standing": { "start": 55, "pace": 0.12, "market": 0.08,
-                "labels": [ { "min": 80, "label": "Very high" }, { "min": 60, "label": "High" }, { "min": 40, "label": "Neutral" }, { "min": 20, "label": "Low" }, { "min": -1, "label": "Very low" } ],
+                // the words: display/ladders.json "attitude" (#24 ladder C)
                 "meetingGames": 4, "meetingWins": 2, "meetingMiss": -8, "firedWeeks": 6, "fanWeight": 0.25 },
   // The end-of-season review (O1): a report card, the owner's verdict, next year's goals, and one pitch for
   // extra money in an area (the AI pitches for its weakest facility): accepted with chance spending / 25 +

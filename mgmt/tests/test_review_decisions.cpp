@@ -38,12 +38,30 @@ TEST_CASE("review: potential is a soft ceiling for technical and mental ratings 
     for (std::size_t i = 0; i < d.ratings.size(); ++i)
         if (hard_column(d.ratings[i].column)) CHECK(young.ratings[i] <= young.pot[i] + 1e-6); // hard potentials stop
 }
-TEST_CASE("review: the potential band's minimum width loosens with accrued seasons")
+TEST_CASE("review: #25's yearly step - the potential band's year width over a career (own and others)")
 {
-    const FogSettings f = load_fog_settings(DataDir(), load_player_defs(DataDir()));
-    CHECK(f.potential_min_width(22, 0) == 24);
-    CHECK(f.potential_min_width(22, 2) == 18);
-    CHECK(f.potential_min_width(24, 5) == f.potential_min_width(30, 0)); // never below the floor
+    const PlayerDefs d = load_player_defs(DataDir());
+    const FogSettings f = load_fog_settings(DataDir(), d);
+    Player p;
+    p.status = Status::Roster;
+    auto row = [&](double hard, int entryAge, bool own) {
+        std::vector<int> out;
+        p.readability = hard;
+        for (int y = 0; y < 6; ++y) {
+            p.yearsPro = y;
+            p.age = entryAge + y;
+            out.push_back(roundi(potential_year_width(f, p, own)));
+        }
+        return out;
+    };
+    // #25 section 4's scenarios: yours easy 18 14 10 6 4 4; average 24 19 14 9 4 4; hard 30 24 18 12 6 4
+    CHECK(row(0.0, 21, true) == std::vector<int>{18, 14, 10, 6, 4, 4});
+    CHECK(row(0.5, 21, true) == std::vector<int>{24, 19, 14, 9, 4, 4});
+    CHECK(row(1.0, 21, true) == std::vector<int>{30, 24, 18, 12, 6, 4});
+    // drafted at 24, easy: 14 10 6 4 4
+    CHECK(row(0.0, 24, true) == std::vector<int>{14, 10, 6, 4, 4, 4});
+    // another team's player, average: never under 6
+    CHECK(row(0.5, 21, false) == std::vector<int>{24, 19, 14, 9, 6, 6});
 }
 
 TEST_CASE("review: name lists near the design target; renamed colleges are gone")

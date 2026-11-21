@@ -1,4 +1,5 @@
 #include "footballmgmt/owner.h"
+#include "footballmgmt/ladders.h"
 
 #include <algorithm>
 #include <cmath>
@@ -415,13 +416,14 @@ std::string fmt_target(double v)
     return buf;
 }
 
-std::string fill_label(std::string s, const OwnerGoal& v, int yearsLeft)
+std::string fill_label(const World& w, std::string s, const OwnerGoal& v, int yearsLeft)
 {
     auto sub = [&](const std::string& key, const std::string& val) {
         for (std::size_t at; (at = s.find(key)) != std::string::npos;) s.replace(at, key.size(), val);
     };
     sub("{n}", std::to_string(yearsLeft));
     sub("{seasons}", yearsLeft == 1 ? "season" : "seasons");
+    sub("{targetWord}", label_for(w, "attitude", v.threshold)); // #24: attitudes in words, never a number (owner goals)
     sub("{target}", fmt_target(v.kind == "win_share" || v.kind == "improve" ? v.threshold * 100.0 : v.threshold));
     sub("{need}", std::to_string(v.need));
     return s;
@@ -492,7 +494,7 @@ void choose_vision(World& w, const std::string& team, bool first)
     if (g.kind == "ops_share_drop") g.base = books_ratio(w, team, "ops_share", true);
     if (g.kind == "core_gain") g.base = bs.mix.count("core") ? bs.mix.at("core") : 0.0;
     if (g.kind == "intl_fans_gain") g.base = bs.mix.count("international") ? bs.mix.at("international") : 0.0;
-    g.label = fill_label(v.at("label").get<std::string>(), g, left);
+    g.label = fill_label(w, v.at("label").get<std::string>(), g, left);
     g.met = -1;
     o.vision = g;
     o.visionDeadline = w.year.season + left - 1;
@@ -531,12 +533,7 @@ int score_vision(World& w, const std::string& team)
 
 } // namespace
 
-std::string standing_label(const World& w, double s)
-{
-    for (const auto& l : O(w).at("standing").at("labels"))
-        if (s >= l.at("min").get<double>()) return l.at("label").get<std::string>();
-    return "Very low";
-}
+std::string standing_label(const World& w, double s) { return label_for(w, "attitude", s, "0-100"); } // #24 ladder C
 
 std::string standing_trend(const World& w, const std::string& team)
 {

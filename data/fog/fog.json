@@ -18,14 +18,6 @@
   "skillHigh": 1.45,
   "skillSpan": 0.9,
   "expertiseBonus": 3,
-  // How sure the scout says he is: band half-width = bandBase x (1 - pct/100) + bandFloor. It depends
-  // on % scouted only, so a poor scout can be confidently wrong (design F1).
-  "bandBase": 11,
-  "bandFloor": 1.5,
-  "overallBandBase": 9,
-  "overallBandFloor": 2,
-  // Share of ratings with a letter / band at a given %: reveal = pct/100 x revealPerPct (capped at 1).
-  "revealPerPct": 1.35,
   // Confidence 0-1 on each letter: base + perPct x pct/100 + perSkill x skill/20 (+ small noise).
   "confidence": { "base": 0.12, "perPct": 0.62, "perSkill": 0.22, "noise": 0.06 },
 
@@ -39,26 +31,12 @@
   "roleVerdicts": [ { "min": 88, "label": "All-Pro" }, { "min": 82, "label": "Pro Bowl" }, { "min": 73, "label": "Starter" },
                     { "min": 65, "label": "Backup" }, { "min": 0, "label": "Camp body" } ],
 
-  // Potential bands (F4): unscouted = 1-99; scouting narrows them, but never below the minimum width
-  // for the player's age ("a first-round rookie scouted 50 times may still be 75-99").
-  "potentialBandBase": 60,
-  "potentialBandFloor": 4,
+  // #25 3b: the potential estimate's error, which scouting can't remove: error = (potentialNoiseBase x (1 - %) +
+  // potentialNoiseFloor) x (skillHigh - Projection / 20 x skillSpan); the band sits around the estimate with a random
+  // offset of up to potentialBandOffset of its width, so the midpoint never gives the truth away.
   "potentialNoiseBase": 10,
-  // #25 3b: the potential estimate's error floor (error = (base x (1 - pct) + floor) x (skillHigh - skill / 20
-  // x skillSpan); was 1) and the band's random offset around the estimate (up to this share of its width), so
-  // the midpoint never gives the truth away. Own players' potential is never exact.
   "potentialNoiseFloor": 6,
   "potentialBandOffset": 0.333,
-  "potentialMinWidth": [ [23, 24], [25, 14], [99, 6] ],
-  // ...and it loosens with accrued seasons in the league (Rob, 2026-11-17: by years of service, not snaps):
-  // each accrued season takes this many points off the age minimum, never below the last entry.
-  "potentialMinWidthPerAccruedSeason": 3,
-
-  // Starting knowledge (% scouted) before any assignment.
-  "prospectBase": { "combinePct": 10, "everyoneDirectorPct": 3 },  // + college prestige + prospect-type exposure
-  "proBase": { "perYearPro": 4, "max": 36 },                        // tape on other teams' veterans
-  "ownPlayers": { "veteranPct": 100, "newPct": 70, "exactAtPct": 95 },  // practice reports; own veterans exact
-  "weeklyCoverage": { "base": 4, "perOrganisation": 0.35 },         // % per week a scout spends on a player
 
   // Scout leanings (P6, #2 section 9): 0-2 per scout, small: overall grades and a prospect's potential band.
   // magnitude = rating points at full strength (~half a letter).
@@ -71,10 +49,133 @@
   // Public consensus board: true draft value + noise (no prospect types since #2).
   "publicBoardNoise": 4.5,
 
-  // Notes (F6): hidden ratings and tendencies are never numbers. A note appears when the truth is
-  // past the threshold and the scout picks it up (chance = pct/100 x (0.5 + skill/40)); a wrong note
-  // appears falseNoteChance of the time.
-  "falseNoteChance": 0.03,
+  // #25 seasonal bands (approved 2026-11-20). Own players' current ratings: every league year each rating's half-width
+  // opens by accrued seasons (open[0..3] = rookie, year 2, year 3, year 4+) and can narrow this league year down to
+  // floor[...] (0 = exact; exact when the half-width is at most `exactAt`). New to the team: the wider of the table and
+  // the band your scouts had on him, + newTeam. After a full season with you: seasonWithYou narrower, once. Weekly
+  // narrowing is #28's formula (practice.json reports: narrowPerWeek x accuracy x film x Evaluator x exposure);
+  // offseason programme weeks at the facility count offseasonExposure. A serious injury (#33 tiers in injuryTiers)
+  // reopens the ratings it can lower to injuryReopen, narrowing again from his return to practice.
+  // Others' current ratings (other teams' players, free agents): half-width = others.base x (1 - football %) +
+  // others.floor (never exact).
+  // Overall potential (#25 3b, section 4): width = his year width + margin x (1 - S(football %)), S(p) = 3p^2 - 2p^3;
+  // 0 % = "?" (no band). Year width = start (start[0] easiest .. start[1] hardest by projection difficulty, less
+  // olderPerYear for each year he entered the league past 21) less step (step[0] .. step[1]) per season in the league,
+  // never under floor (ownVeteranFloor for your own players from their ownVeteranYear-th league year). An injury that
+  // can cost potential (#33 tiers in potentialInjuryTiers) adds injuryWiden until he's back playing.
+  // The 4-block meter (#25 section 4; fixed cut-offs): current half-width at or above meter.current[0] = 1 block,
+  // [1] = 2, above [2] = 3, exact = 4; potential width at or above [0] = 1, [1] = 2, [2] = 3, below = 4 (the floor);
+  // letter confidence below letter[0] = 1, [1] = 2, [2] = 3, else 4.
+  "seasonalBands": {
+    "open": [10, 6, 6, 4], "floor": [3, 2, 1, 0], "exactAt": 0.5,
+    "newTeam": 2, "seasonWithYou": 1,
+    "offseasonExposure": 0.5,
+    "injuryReopen": 3, "injuryTiers": ["Serious", "Severe", "Major"],
+    "others": { "base": 11, "floor": 2 },
+    "potential": { "start": [18, 30], "step": [4, 6], "olderPerYear": 1.3, "floor": 6, "ownVeteranFloor": 4, "ownVeteranYear": 4,
+                   "margin": 16, "injuryWiden": 6, "potentialInjuryTiers": ["Serious", "Severe", "Major"] },
+    "meter": { "current": [7, 4, 0.5], "potential": [25, 15, 7], "letter": [0.35, 0.6, 0.85] }
+  },
+
+  // #36 three tracks (approved 2026-11-20): football (how he plays), character (who he is), medical (his body).
+  // A team's % per track = the higher of the public floor and its own work (own players: no floor once he's yours).
+  // Speed is the scout's Organisation on every track; accuracy is the matching judging skill (football: athleticism /
+  // technique / mental by rating area, Projection for potential; character: Character; medical records are facts).
+  "tracks": {
+    // Public floors (#25 section 4, #36 section 4): what every team gets free. Prospects by the consensus board
+    // (round 1 = top 32, rounds 2-4 = top 128, international or new to the game = unknown); after the draft by the round
+    // he went in; pros by role (starter = 500+ snaps last season; established = a starter in his 4th league year or
+    // later; star = overall 85+). A starter's football floor rises from starter[0] at the league year to starter[1] by
+    // the last regular-season week (TV).
+    "floors": {
+      "football": { "prospectR1": 40, "prospectR2to4": 25, "prospectLate": 10, "prospectUnknown": 5,
+                    "rookieR1": 60, "rookieR2to3": 50, "rookieR4to7": 40, "rookieUndrafted": 25,
+                    "backup": 40, "starter": [50, 75], "established": 80, "star": 90 },
+      "character": { "prospect": 5, "prospectR1": 10, "pro": 20, "star": 35 },
+      "medical": { "prospect": 0, "combineInvitee": 50, "pro": 25 }
+    },
+    // League-year falls for players who aren't yours (never below the floor); movedExtra more for a player who
+    // changed teams (football and medical).
+    "fall": { "football": 25, "character": 10, "medical": 25, "movedExtra": 10 },
+    // Medical stops at medicalCap without your own physical (or a visit's exam by your doctors).
+    "medicalCap": 90,
+    // A scout's week: he covers playersBase + playersPerOrganisation x Organisation players; each gains gainBase +
+    // gainPerOrganisation x Organisation % in all, split by the job's focus (#36 section 3).
+    "scoutWeek": { "playersBase": 2, "playersPerOrganisation": 0.25, "gainBase": 5, "gainPerOrganisation": 0.35 },
+    "focus": {
+      "full":       { "label": "Full workup", "split": [0.6, 0.25, 0.15] },
+      "tape":       { "label": "Tape",        "split": [1, 0, 0] },
+      "background": { "label": "Background",  "split": [0, 1, 0] },
+      "records":    { "label": "Records",     "split": [0, 0, 1] }
+    },
+    // Access multiplies scout weeks only (tape, background, records); factors stack, never under `floor`.
+    "access": { "smallSchool": 0.75, "international": 0.5, "shortCareer": 0.8, "injured": 0.7, "floor": 0.4 },
+    // Lumps by source: [football, character, medical]. Interviews and visits are per team per class (caps).
+    "sources": {
+      "interview": [3, 25, 0], "interviewsPerTeam": 45,
+      "visit": [15, 30, 30], "visitsPerTeam": 30,
+      "proDay": [5, 0, 0], "proDaysTop": 100,
+      "combineMedical": 50, "combineInvitees": 300,
+      "allStarBoost": 0.25, "allStarAttendees": 110,
+      "gameStarter": [3, 0, 0], "gameBit": [1, 0, 0], "gameStarterShare": 0.3,
+      "freeAgentTalks": [0, 10, 0],
+      "jointPractice": 1.0,
+      "searchFind": 5, "sweepEach": 4,
+      // when the draft-process sources happen: days from the combine (the all-star game's week) and from the draft
+      "dates": { "allStarFromCombine": -35, "proDaysFromDraft": -30, "visitsFromDraft": -21 }
+    },
+    // College scouting (#36 section 3c, coverage targets by draft day): the plan's tiers run down the team's board, each
+    // worked toward its `to` % with its focus; each scout's weekly slots mix the tiers (`mix`); each college scout
+    // spends one week in sweepEvery on a sweep (a part of the draft, ranks sweepFrom-sweepTo, or hidden gems).
+    // Answers 3 (Rob 2026-11-20): this is the director's default standing plan, for AI teams and yours (editable;
+    // scoutjobs.h set_scout_plan). Jobs you make yourself go ahead of it in a scout's queue.
+    "plan": { "tiers": [ { "name": "Deep",        "size": 50,  "to": 78, "focus": "full", "mix": 2 },
+                         { "name": "Fundamental", "size": 120, "to": 55, "focus": "tape", "mix": 2 },
+                         { "name": "Light",       "size": 140, "to": 30, "focus": "tape", "mix": 1 } ],
+              "sweepEvery": 3, "sweepFrom": 60, "sweepTo": 384, "sweepFocus": "tape" },
+    // Answers 1 (Rob 2026-11-20): the scouts a team carries are set by its scouting budget against the league's mean:
+    // at fullAt x the mean or more, collegeMax college and proMax pro scouts; at minAt x or less, the minimums;
+    // straight between (rounded down). The director always scouts. Unfunded posts do no scouting.
+    "scoutBudget": { "collegeMax": 6, "collegeMin": 3, "proMax": 2, "proMin": 1, "fullAt": 0.9, "minAt": 0.7 },
+    // Your own players (#36 section 3 table): football and character a week in camp and in season (x exposure), the
+    // camp-opening meeting and exit interview (character), offseason programme weeks; medical 100 from your physical.
+    "own": { "campFootball": 8, "seasonFootball": 3, "campCharacter": 6, "seasonCharacter": 2, "meeting": 10, "offseasonFootball": 1.5 },
+    // What each % unlocks (#36 section 2). Notes: a weekly chance roll (% x (0.5 + skill / 40)) once past their `from`;
+    // a wrong note now and then (falseNoteChance x %). Strong = the strong thresholds (>= 17 or <= 4), subtle 15-16 / 5-6.
+    // `letters`: [from %, share of ratings with a letter or band].
+    "unlocks": {
+      "football": [ [0, "Public facts: position, school, background, measurables, stats, draft slot"],
+                    [10, "Letters on his 2-3 most obvious ratings; body notes"],
+                    [25, "Verdict; area letters; potential letter range; first scout lines; projection difficulty reason; a third of the ratings"],
+                    [40, "Play-style archetype and best role; strong tendencies; scheme knowledge"],
+                    [50, "Letters on all key ratings; verdict to a round range; strong hidden notes; proficiency at his main position"],
+                    [75, "Letters on every rating; verdict to Early / Late; subtle hidden notes; milder tendencies; proficiency elsewhere"],
+                    [90, "Peak and decline hints for pros; the tightest range his year allows"] ],
+      "character": [ [0, "Legacy flag, public incidents"], [10, "Red flags if there are any"],
+                     [25, "Strongest personality traits; current happiness"],
+                     [50, "Personality archetype; leadership and coachability; top preference; likelihoods"],
+                     [75, "Most traits; learning and adaptability; all preferences; ties; locker-room fit"],
+                     [90, "Subtle traits; preference directions"] ],
+      "medical": [ [0, "Public injury history and status"], [25, "Full history with diagnoses; current injuries; season wear"],
+                   [50, "Injury prone, injuries tend to be serious, red flags"], [75, "Healing speed; recurrence risk"],
+                   [90, "Everything in the records"] ],
+      "letters": [ [10, 0.08], [25, 0.33], [50, 0.6], [75, 1.0] ],
+      "verdictAt": [25, 50, 75], "archetypeAt": 40, "tendencyStrongAt": 40, "tendencyMildAt": 75,
+      "personalityAt": 50, "notesStrongAt": 50, "notesSubtleAt": 75,
+      "traitStrongAt": 25, "traitMostAt": 75, "traitSubtleAt": 90, "medicalNotesAt": 50, "healingAt": 75,
+      // the weekly chance is % x (0.5 + skill / 40) x noteChanceScale, rolled at every look (strong notes found about 90 %
+      // of the time by 75 % with an average scout)
+      "noteChanceScale": 0.4
+    },
+    // The 100 % payoffs, per track (the "Fully scouted" marks)
+    "complete": { "football": "Complete report", "character": "We know him", "medical": "Full records" }
+  },
+
+  // Notes (F6, #36 section 2): hidden ratings and tendencies are never numbers. A note appears when the truth is
+  // past the threshold and the scout picks it up (chance = pct/100 x (0.5 + skill/40)). A note whose threshold the
+  // truth isn't past is rolled once as a wrong note: falseNoteChance x pct/100 x (skillHigh - skill/20 x skillSpan),
+  // so about 3 % of the notes shown are wrong, more for weak judges (#36 soak checks).
+  "falseNoteChance": 0.004,
   "hiddenNotes": [
     { "hidden": "injury_proneness", "above": 15, "text": "Injury prone", "source": "medical" },
     { "hidden": "injury_severity", "above": 15, "text": "Injuries tend to be serious", "source": "medical" },
@@ -99,8 +200,6 @@
     { "trait": "loyalty", "above": 17, "text": "Fiercely loyal" }
   ],
   "tendencyNoteThreshold": 20,       // tendency within 20 of either end gets a "leans ..." note
-  "personalityGuessAtPct": 50,       // personality archetype guess from this % (interviews come later)
-  // Trend words for pros (Topic 2 D1) from the estimated change since last season.
-  "trend": [ { "min": 4, "label": "Rising fast" }, { "min": 1.5, "label": "Rising" }, { "min": -1.5, "label": "Steady" },
-             { "min": -4, "label": "Declining", "youngLabel": "Stalled", "youngAge": 26 }, { "min": -99, "label": "Falling fast" } ]
+  // (02 D1's trend words are gone: progression's development label replaced them; #24 build notes.)
+  "notes": "see hiddenNotes / traitNotes"
 }

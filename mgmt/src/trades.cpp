@@ -2,6 +2,7 @@
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/knowledge.h"
 
 #include <algorithm>
 #include <cmath>
@@ -80,8 +81,9 @@ double trade_role_scale(const World& w, const std::string& team, const Player& p
 double player_trade_value(const World& w, const std::string& team, const Player& p, bool asOwner)
 {
     const Json& pv = T(w).at("playerValue");
-    double eo = p.overall;
-    if (p.age <= pv.at("youngAge").get<int>()) eo += pv.at("headroomShare").get<double>() * std::max(0, p.potential(w.pd) - p.overall);
+    const Belief b = risk_read(w, team, p); // the team's read at its GM's quantile, never the truth (FS8; #9 section 3)
+    double eo = b.overall;
+    if (p.age <= pv.at("youngAge").get<int>()) eo += pv.at("headroomShare").get<double>() * std::max(0.0, b.potential - b.overall);
     eo += draft_role(w.pd, p).adj; // MG22B: a slot-only receiver or a nose tackle is worth a little less (the group is in the market share below)
     double v = pv.at("unit").get<double>() * std::pow(pv.at("growth").get<double>(), (eo - pv.at("pivot").get<double>()) / pv.at("step").get<double>());
     // position
@@ -220,6 +222,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
                     rep_event(w, from, "breaks_promises");
                 }
             if (p->age >= 30) rep_event(w, from, "trades_veterans");
+            record_acquisition(w, to, *p, "trade");
             move_contract_in_trade(w, from, to, id);
             PlayerFile& f = w.file(id);
             f.tag.clear();

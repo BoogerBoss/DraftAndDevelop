@@ -18,6 +18,7 @@ struct DevSettings {
     double profGamePerWeek = 1.0, profPracticePerWeek = 0.3, profPracticeCap = 90, profSlowAbove = 90, profSlowFactor = 0.5, profUnusedPerSeason = 2.0;
     std::vector<std::pair<int, double>> retirementByYears;   // years past regression -> chance
     double retireLowOverall = 58, retireLowMult = 2.2, retireHighOverall = 80, retireHighMult = 0.5, retireUnsignedMult = 2.5;
+    double retireYoungHighAge = 27, retireYoungHighMult = 1.0; // a healthy young starter rarely walks away (early-cliff watch item)
     int retireMaxAge = 44;
     double retireOutOfLeague = 0; // MG24T: a player who has played but sat unsigned all season leaves the league
     std::string guardrailRating = "acceleration";

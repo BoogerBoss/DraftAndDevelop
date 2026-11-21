@@ -354,6 +354,60 @@
     view.append(card("Top 64 of the class by group (with the tried shift)", Charts.bar(counts, { labelW: 60, width: 460, rowH: 16 })));
     bigBoard(view);
   };
+  // ---------------------------------------------------------------- Scouting (#36: jobs, queues, three tracks)
+  TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["scouting", "Scouting"]);
+  VIEWS.scouting = (view) => {
+    intro(view, "Scouting", "What each team knows about the coming class and how it found out: three tracks (football, character, medical), the jobs its scouts are on, their queues, this week's results and the searches the staff recommend. Every number here is the team's own knowledge, never the truth.");
+    if (!need(view, "franchise-draft")) return;
+    const S = DATA["franchise-draft"].scouting;
+    if (!S) { view.append(card("Scouting", h("div", {}, "No scouting data in this run."))); return; }
+    const cov = Object.entries(S.coverage).map(([t, c]) => ({ t, ...c }));
+    view.append(wide("Coverage of the coming class (football %: deep 75+, fundamental 50-75, light 25-50, floor under 25; #36 targets by draft day ~50 / 120 / 140 / 75)", UI.table([
+      { label: "Team", get: (r) => teamName(r.t) }, { label: "Deep", get: (r) => r.deep, num: true }, { label: "Fundamental", get: (r) => r.fundamental, num: true },
+      { label: "Light", get: (r) => r.light, num: true }, { label: "Floor", get: (r) => r.floor, num: true },
+      { label: "Character 50+", get: (r) => r.character50, num: true }, { label: "Medical 50+", get: (r) => r.medical50, num: true },
+      { label: "Interviews", get: (r) => r.interviews, num: true }, { label: "Visits", get: (r) => r.visits, num: true }], cov)));
+    // Answers 3: the director's standing plan (jobs you make go ahead of it); Answers 1: the scouts the budget funds
+    if (S.plan) {
+      const P = S.plan;
+      view.append(card(`${teamName(S.team)}: the director's standing plan${P.edited ? " (edited)" : ""}${P.on ? "" : " (off)"}`, h("div", {},
+        UI.table([{ label: "Tier", get: (t) => t.name }, { label: "Board places", get: (t) => `${t.from}-${t.to}` }, { label: "Aim (football %)", get: (t) => t.aimPct, num: true },
+          { label: "Focus", get: (t) => t.focus }, { label: "Slots in the mix", get: (t) => t.mix, num: true }], P.tiers),
+        h("p", { class: "note" }, `A sweep one week in ${P.sweepEvery || "never"} (board ${P.sweepRanks[0]}-${P.sweepRanks[1]}, ${P.sweepFocus}). The budget funds ${P.fundedCollege} college scouts and ${P.fundedPro} pro scouts. Jobs you make yourself go ahead of the plan in a scout's queue.`))));
+    }
+    view.append(card(`${teamName(S.team)}: scouts (players a week, queue, ETA)`, UI.table([
+      { label: "Scout", get: (s) => s.name }, { label: "Role", get: (s) => s.role }, { label: "A week", get: (s) => s.capacity, num: true },
+      { label: "Gain", get: (s) => s.gain, num: true }, { label: "Queued", get: (s) => s.queued, num: true }, { label: "ETA (weeks)", get: (s) => s.etaWeeks, num: true },
+      { label: "Overloaded", get: (s) => (s.overloadWeeks >= 3 ? `${s.overloadWeeks} weeks` : "") }, { label: "Expertise", get: (s) => (s.expertise || []).join(", ") }], S.scouts)));
+    const open = S.jobs.filter((j) => !j.finished);
+    view.append(wide(`${teamName(S.team)}: jobs (${open.length} open of ${S.jobs.length})`, UI.table([
+      { label: "Job", get: (j) => j.label }, { label: "Type", get: (j) => j.type.replace("_", " ") }, { label: "Focus", get: (j) => j.focus },
+      { label: "Scout", get: (j) => j.scout }, { label: "Progress", get: (j) => `${j.done} of ${j.total}` }, { label: "", get: (j) => (j.finished ? "done" : j.automatic ? "auto" : "") }], S.jobs.slice(-40).reverse())));
+    if (S.recommended.length) view.append(card("The staff recommend", UI.table([{ label: "Search", get: (r) => r.reason }], S.recommended)));
+    view.append(wide(`This week's scouting report (${S.report.length} lines; interviews ${S.interviewsUsed}, visits ${S.visitsUsed}, pro days ${S.proDaysAttended})`, UI.table([
+      { label: "Player", get: (l) => (l.player ? h("a", { href: "#player/" + l.player }, person(l.player).name) : "(team or sweep)") },
+      { label: "Job", get: (l) => l.job }, { label: "Football", get: (l) => l.football, num: true }, { label: "Character", get: (l) => l.character, num: true },
+      { label: "Medical", get: (l) => l.medical, num: true }, { label: "New", get: (l) => l.unlocked.join("; ") }], S.report.slice(0, 60))));
+    const c = S.prospectColumns, ix = (k) => c.indexOf(k);
+    const rows = S.prospects.slice().sort((a, b) => (a[ix("consensusRank")] || 999) - (b[ix("consensusRank")] || 999));
+    view.append(wide(`${teamName(S.team)}: what it knows on the class (Scouted: football · character · medical, and the next unlock on each)`, UI.table([
+      { label: "Rank", get: (r) => r[ix("consensusRank")] || "", num: true }, { label: "Prospect", get: (r) => h("a", { href: "#player/" + r[0] }, r[1]) },
+      { label: "Pos", get: (r) => r[ix("group")] }, { label: "Football %", get: (r) => r[ix("football")], num: true }, { label: "Next", get: (r) => r[ix("footballNext")] },
+      { label: "Character %", get: (r) => r[ix("character")], num: true }, { label: "Next", get: (r) => r[ix("characterNext")] },
+      { label: "Medical %", get: (r) => r[ix("medical")], num: true }, { label: "Next", get: (r) => r[ix("medicalNext")] },
+      { label: "Notes found", get: (r) => r[ix("notes")].join("; ") }], rows.slice(0, 150))));
+    // Answers 5: the draft board's "will he declare" (underclassmen, before the declare date)
+    const LK = S.likelihood;
+    if (LK) view.append(card(`Underclassmen: will he declare? (${teamName(LK.team)}'s read)`, LK.declare.length ? UI.table([
+      { label: "Public rank", get: (r) => r.publicRank, num: true }, { label: "Prospect", get: (r) => r.name }, { label: "Pos", get: (r) => r.pos },
+      { label: "Will he declare", get: (r) => r.declare.word }, { label: "Meter", get: (r) => meterBlocks(r.declare.meter) }, { label: "Why", get: (r) => r.declare.why }], LK.declare)
+      : h("p", { class: "note" }, "None now: the declare date has passed (the words return with the next class's underclassmen).")));
+  };
+  function meterBlocks(n) { return n > 0 ? "■".repeat(n) + "□".repeat(4 - n) : "?"; }
+  function offerCols(own) {
+    const first = own.find((r) => r.offers.length);
+    return (first ? first.offers : []).map((o, i) => ({ label: `Offer at ${o.offerPctOfAsk} % of ask`, get: (r) => (r.offers[i] ? r.offers[i].word : "—") }));
+  }
   // ---------------------------------------------------------------- Free agency day by day (MG21)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["freeagency", "Free agency"]);
   VIEWS.freeagency = (view, args) => {
@@ -382,6 +436,19 @@
       { label: "To", get: (s) => teamName(s[ix("team")]) }, { label: "Day", get: (s) => dayOf(s[0]), num: true },
       { label: "APY", get: (s) => "$" + (s[ix("apy")] / 1e6).toFixed(2) + "M", sort: (s) => s[ix("apy")], num: true }, { label: "Years", get: (s) => s[ix("years")], num: true },
       { label: "How", get: (s) => s[ix("how")] }, { label: "Also in the running", get: (s) => s[ix("considering")].join(", ") || "—" }], shown.slice(0, 300))));
+    // Answers 5: likelihood words (the player page and the contract screen read the same values)
+    const LK = DATA["franchise-draft"] && DATA["franchise-draft"].scouting && DATA["franchise-draft"].scouting.likelihood;
+    if (LK) {
+      view.append(wide(`${teamName(LK.team)}: your players whose deals end within a year — risk of leaving (contract screen: by the offer, as a share of his ask)`, UI.table([
+        { label: "Player", get: (r) => r.name }, { label: "Pos", get: (r) => r.pos }, { label: "Age", get: (r) => r.age, num: true }, { label: "Years left", get: (r) => r.yearsLeft, num: true },
+        { label: "Risk of leaving", get: (r) => r.leave.word }, { label: "Meter", get: (r) => meterBlocks(r.leave.meter) }, { label: "Why", get: (r) => r.leave.why },
+        { label: "Ask", get: (r) => (r.ask == null ? "won't talk" : "$" + (r.ask / 1e6).toFixed(2) + "M"), sort: (r) => r.ask || 0, num: true },
+        ...offerCols(LK.own)], LK.own)));
+      view.append(wide(`Around the league: chance of reaching the market (players in the last year of their deals, ${teamName(LK.team)}'s read)`, UI.table([
+        { label: "Player", get: (r) => r.name }, { label: "Team", get: (r) => teamName(r.team) }, { label: "Pos", get: (r) => r.pos }, { label: "Age", get: (r) => r.age, num: true },
+        { label: "Ovr (read)", get: (r) => r.overallRead, num: true }, { label: "Reaches the market", get: (r) => r.market.word }, { label: "Meter", get: (r) => meterBlocks(r.market.meter) },
+        { label: "Why", get: (r) => r.market.why }], LK.market)));
+    }
     view.append(card("Offer sheets", UI.table([
       { label: "Date", get: (s) => s.date }, { label: "Player", get: (s) => person(s.playerId).name }, { label: "Old", get: (s) => s.oldTeam },
       { label: "New", get: (s) => s.newTeam }, { label: "APY", get: (s) => "$" + (s.apy / 1e6).toFixed(2) + "M", num: true }, { label: "Tender", get: (s) => s.tender },
@@ -496,6 +563,27 @@
       { label: "Grade", get: (w) => w.meanGrade, num: true },
       { label: "Fatigue %", get: (w) => Math.round(w.meanFatigue * 100), num: true }, { label: "Wear %", get: (w) => Math.round(w.meanWear * 100), num: true },
       { label: "Rust %", get: (w) => Math.round(w.meanRust * 100), num: true }], weeks)));
+    // 04 A4 coaching duties: the staff chart (who holds each duty, load per coach) and the game-day coaching record
+    if (T.staffChart) {
+      const SC = T.staffChart;
+      view.append(card("Staff chart: coaches' load (capacity about 10)", UI.table([
+        { label: "Coach", get: (c) => c.name }, { label: "Role", get: (c) => c.role },
+        { label: "Load", get: (c) => `${c.load} of ${c.capacity}`, num: true }, { label: "", get: (c) => c.loadWord },
+        { label: "Working at", get: (c) => `${c.effectivenessPct} %`, num: true },
+        { label: "Duties", get: (c) => c.duties.map((id) => (SC.duties.find((d) => d.id === id) || {}).label || id).join(", ") }], SC.coaches)));
+      view.append(wide("Duties (effective rating 1-20 after the stretch; shared duties average their coaches)", UI.table([
+        { label: "Duty", get: (d) => d.label }, { label: "Load", get: (d) => d.load, num: true },
+        { label: "Held by", get: (d) => (d.holders.length ? d.holders.map((x) => x.name).join(", ") : d.coveredBy ? "nobody — covered at 75 %" : "nobody") },
+        { label: "Rating", get: (d) => (d.rating < 0 ? "—" : d.rating), num: true }], SC.duties)));
+      const C = SC.coaching;
+      view.append(card("Game day: what the staff hands the sim", UI.kv([
+        ["Offence called by", C.hcCallsOffence ? "the head coach" : "the offensive coordinator"], ["Defence called by", C.hcCallsDefence ? "the head coach" : "the defensive coordinator"],
+        ["Play-calling (off / def)", `${C.offCaller.playCalling} / ${C.defCaller.playCalling}`], ["Callers' scheme knowledge", `${C.schemeOff} / ${C.schemeDef}`],
+        ["Game plan (off / def)", `${C.planOff} / ${C.planDef}`],
+        ["Situational plan (off / def)", `${C.situationalOff < 0 ? "nobody (plan holder at 75 %)" : C.situationalOff} / ${C.situationalDef < 0 ? "nobody (plan holder at 75 %)" : C.situationalDef}`],
+        ["Head coach: game management", C.hcGameManagement], ["Influence (HC / off / def)", `${C.influenceHc} / ${C.influenceOff} / ${C.influenceDef}`],
+        ["Working at (HC / OC / DC)", `${Math.round(C.effectHc * 100)} / ${Math.round(C.effectOc * 100)} / ${Math.round(C.effectDc * 100)} %`]])));
+    }
     // #28 practice reports: who reads each side, the Friday notes, the latest full evaluations
     if (T.reports) {
       const D = T.reports.duty;
@@ -915,11 +1003,11 @@
     view.append(wide(`League: last closed season (business layer: ${X.layer})`, UI.table([
       { label: "Team", get: (r) => teamName(r.id) }, { label: "Revenue $M", get: (r) => r.last.revenue, num: true }, { label: "Tickets", get: (r) => r.last.tickets, num: true },
       { label: "Merch", get: (r) => r.last.merch, num: true }, { label: "Player cash", get: (r) => r.last.playerCash, num: true }, { label: "Result $M", get: (r) => r.last.result, num: true },
-      { label: "Fill %", get: (r) => r.last.fill, num: true }, { label: "Fan confidence", get: (r) => r.last.confidence, num: true }, { label: "Atmosphere", get: (r) => r.last.atmosphere, num: true }], rows)));
+      { label: "Fill %", get: (r) => r.last.fill, num: true }, { label: "Fans (dev value)", get: (r) => r.last.confidence, num: true }, { label: "Home-field advantage (dev value)", get: (r) => r.last.atmosphere, num: true }], rows)));
     view.append(card(`${teamName(team)} — budget $${T.totalBudget}M (owner keeps ${T.ownerShare}%; priority: ${label(T.priority)})`, UI.table([
       { label: "Area", get: (e) => X.areas[e[0]].label }, { label: "$M", get: (e) => e[1], num: true },
       { label: "Min (2027 $)", get: (e) => X.areas[e[0]].min, num: true }, { label: "Max (2027 $)", get: (e) => X.areas[e[0]].max, num: true }], Object.entries(T.budget))));
-    view.append(card(`Fans: ${T.fanBaseK}K — confidence ${T.confidence}, atmosphere ${T.atmosphere}`, UI.table([
+    view.append(card(`Fan base ${T.fanBaseK}K — Fans: ${T.fansWord || T.confidence} · Home-field advantage: ${T.homeFieldWord || T.atmosphere} (#24 words; dev values ${T.confidence} / ${T.atmosphere})`, UI.table([
       { label: "Type", get: (e) => label(e[0]) }, { label: "Share %", get: (e) => e[1], num: true }, { label: "Satisfaction", get: (e) => T.satisfaction[e[0]], num: true }], Object.entries(T.mix))));
     view.append(card("Ticket demand curve (price vs the market reference)", UI.table([
       { label: "Price ×", get: (c) => c[0].toFixed(1) }, { label: "Fill %", get: (c) => c[1], num: true }, { label: "Gate $M", get: (c) => c[2], num: true }], T.curve)));

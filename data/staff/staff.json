@@ -47,11 +47,13 @@
   // Stage 4-5 staff per team (v1 scope): head coach, coordinators, GM, director of player personnel,
   // two college scouts and a pro scout. MG25 / MG26 (Topic 4: training and health): two position coaches
   // (the first coaches the offence, the second the defence), a strength and conditioning coach, a team doctor
-  // and a head athletic trainer (added at the end so the earlier staff are generated as before).
+  // and a head athletic trainer (added at the end so the earlier staff are generated as before). FS7 (#36 section
+  // 3c's budget: about 8 scouts at Organisation 10): four more college scouts and a second pro scout, also at the end.
   "teamStaff": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "General manager",
                 "Director of player personnel", "College scout", "College scout", "Pro scout",
                 "Position coach", "Position coach", "Strength and conditioning coach", "Team doctor", "Head athletic trainer",
-                "President of business operations", "Marketing and sales director", "PR director"],
+                "President of business operations", "Marketing and sales director", "PR director",
+                "College scout", "College scout", "College scout", "College scout", "Pro scout"],
 
   // Generation: rating means for a role's primary / secondary / other ratings, spread, ages.
   "generator": {
@@ -64,14 +66,67 @@
     "expertise": [1, 2],                  // scouts: 1-2 position groups
     "biases": [1, 2]                      // scouts and the director: 1-2 hidden biases
   },
-  "scoutGrades": [ { "min": 0, "label": "Poor" }, { "min": 8, "label": "Average" }, { "min": 11, "label": "Good" },
-                   { "min": 13.5, "label": "Great" }, { "min": 16, "label": "Elite" } ],
+  // A scout's overall grade (#24 Q1: letters, not quality words; the cuts are display/ladders.json "quality" on 1-20)
+  "scoutGrades": [ { "min": 0, "label": "F" }, { "min": 4, "label": "D-" }, { "min": 5, "label": "D" }, { "min": 6, "label": "D+" },
+                   { "min": 7, "label": "C-" }, { "min": 8, "label": "C" }, { "min": 9.5, "label": "C+" }, { "min": 11, "label": "B-" },
+                   { "min": 12.5, "label": "B" }, { "min": 13.5, "label": "B+" }, { "min": 15, "label": "A-" }, { "min": 16.5, "label": "A" },
+                   { "min": 18, "label": "A+" } ],
 
   // Scouting assignments (one season): weeks each scout spends, and how long on one player.
   "assignments": {
     "College scout": { "weeks": 32, "perPlayer": [1, 4], "pool": "prospects" },
     "Pro scout": { "weeks": 26, "perPlayer": [1, 3], "pool": "pros" },
     "Director of player personnel": { "weeks": 12, "perPlayer": [1, 2], "pool": "prospects" }
+  },
+  // Coaching duties (04 A4, 00 section 7; #28 practice reports; sim-integration-notes 3.7). Every coach has a capacity
+  // (base + perOrganisation x (Organisation - 10)); each duty he holds adds its load / holders, rounded up.
+  // Effectiveness = min(1, capacity / load); a duty's effective rating = rating x (stretch[0] + stretch[1] x
+  // effectiveness), averaged across up to maxHolders sharers (calling plays and the head coach base: one holder).
+  // `ratings`: the ratings it uses (averaged; "offence|defence" = the duty's side). `default`: the role that holds it
+  // when nobody is set (required duties); optional ones go to the side's coach with the most room (AI layout).
+  // `uncovered`: who covers an empty duty and at what share (situational: the game-plan holder at 75 %; practice
+  // reports: the practice runner at 75 %); anything else uncovered isn't done.
+  // Load words (#24 H): Light under 80 % of capacity, Full to 100 %, Stretched to 150 %, Overloaded above.
+  "duties": {
+    "coachRoles": ["Head coach", "Offensive coordinator", "Defensive coordinator", "Special teams coordinator", "Position coach",
+                   "Quality control coach", "Strength and conditioning coach"],
+    "capacity": { "base": 10, "perOrganisation": 0.2 },
+    "stretch": [0.6, 0.4], "maxHolders": 3,
+    "loadWords": [ [0.8, "Light"], [1.0, "Full"], [1.5, "Stretched"], [99, "Overloaded"] ],
+    // Calling plays (Answers 4, Rob 2026-11-20): one duty per side, any coach on staff; you pick for your team. An AI
+    // staff gives each side to its best caller (Play-calling, less offSidePenalty for a coach not of that side); the
+    // head coach takes a side himself only when his Play-calling beats that caller's by hcCallsMargin (one side at most).
+    "hcCallsMargin": 3, "offSidePenalty": 2,
+    "list": [
+      { "id": "hc_base",             "label": "Head coach base (staff, culture, game management)", "load": 4, "share": false, "ratings": ["game_management", "influence"], "default": "Head coach", "only": "Head coach" },
+      { "id": "calls_offence",       "label": "Calling plays, offence",       "side": "offence", "load": 3, "share": false, "ratings": ["play_calling"], "default": "Offensive coordinator" },
+      { "id": "calls_defence",       "label": "Calling plays, defence",       "side": "defence", "load": 3, "share": false, "ratings": ["play_calling"], "default": "Defensive coordinator" },
+      { "id": "plan_offence",        "label": "Game plan, offence",           "side": "offence", "load": 3, "ratings": ["offence|defence", "game_preparation"], "default": "Offensive coordinator" },
+      { "id": "plan_defence",        "label": "Game plan, defence",           "side": "defence", "load": 3, "ratings": ["offence|defence", "game_preparation"], "default": "Defensive coordinator" },
+      { "id": "situational_offence", "label": "Situational offence",          "side": "offence", "load": 2, "ratings": ["offence|defence"], "uncovered": ["plan_offence", 0.75] },
+      { "id": "situational_defence", "label": "Situational defence",          "side": "defence", "load": 2, "ratings": ["offence|defence"], "uncovered": ["plan_defence", 0.75] },
+      { "id": "practice_offence",    "label": "Running offence practice",     "side": "offence", "load": 2, "ratings": ["game_preparation"], "default": "Offensive coordinator" },
+      { "id": "practice_defence",    "label": "Running defence practice",     "side": "defence", "load": 2, "ratings": ["game_preparation"], "default": "Defensive coordinator" },
+      { "id": "reports_offence",     "label": "Practice reports, offence",    "side": "offence", "load": 2, "ratings": ["sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"], "default": "Offensive coordinator", "uncovered": ["practice_offence", 0.75] },
+      { "id": "reports_defence",     "label": "Practice reports, defence",    "side": "defence", "load": 2, "ratings": ["sc_athleticism", "sc_technique", "sc_mental", "sc_potential", "sc_character"], "default": "Defensive coordinator", "uncovered": ["practice_defence", 0.75] },
+      { "id": "special_teams",       "label": "Special teams",                "side": "special", "load": 3, "ratings": ["special_teams"], "default": "Special teams coordinator" },
+      { "id": "film",                "label": "Cutting game film",            "load": 2, "ratings": ["game_preparation"] },
+      { "id": "scout_team",          "label": "Scout team and youth development", "load": 2, "ratings": ["game_preparation", "co_technical", "co_mental", "co_physical"] },
+      { "id": "group_QB",   "label": "QB coaching",   "side": "offence", "group": "QB",   "load": 2, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_RB",   "label": "RB coaching",   "side": "offence", "group": "RB",   "load": 2, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_WR",   "label": "WR coaching",   "side": "offence", "group": "WR",   "load": 2, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_TE",   "label": "TE coaching",   "side": "offence", "group": "TE",   "load": 2, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_OL",   "label": "OL coaching",   "side": "offence", "group": "OL",   "load": 3, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_DL",   "label": "DL coaching",   "side": "defence", "group": "DL",   "load": 3, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_Edge", "label": "Edge coaching", "side": "defence", "group": "Edge", "load": 2, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_LB",   "label": "LB coaching",   "side": "defence", "group": "LB",   "load": 2, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "group_DB",   "label": "DB coaching",   "side": "defence", "group": "DB",   "load": 3, "ratings": ["co_technical", "co_mental", "co_physical"] },
+      { "id": "strength",   "label": "Strength and conditioning", "load": 3, "ratings": ["co_physical", "conditioning"], "default": "Strength and conditioning coach" }
+    ],
+    // the AI layout fills optional duties in this order, each to the eligible coach with the most room who stays
+    // within his capacity (position and QC coaches first, then the side's coordinator, then the head coach of that side)
+    "aiOrder": ["group_OL", "group_DL", "group_DB", "group_QB", "group_WR", "group_LB", "group_Edge", "group_RB", "group_TE",
+                "film", "situational_offence", "situational_defence", "scout_team"]
   },
   // Practice reports on own players (F12): the side's coordinator, with the head coach's share.
   "practiceReports": { "offence": ["QB", "RB", "FB", "WR", "TE", "OL"], "defence": ["DL", "Edge", "LB", "CB", "S"], "specialTeams": ["ST"] },

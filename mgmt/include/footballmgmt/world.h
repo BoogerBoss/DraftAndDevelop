@@ -233,6 +233,8 @@ struct Facility {
 struct RetirementRecord {
     int season = 0, age = 0, careerSeasons = 0, peakAge = 0, peakOverall = 0, overall = 0;
     std::string playerId, group, position;
+    std::string status;     // his status as he retired (Free agent = out of the league)
+    int injuryGames = 0;    // games he was due to miss
 };
 
 struct PlayerFile {
@@ -274,7 +276,9 @@ struct PlayerFile {
     // #28 own-player band: the half-width the team's reader has narrowed his overall to (-1 = not opened);
     // opened at the league year (and when he joins), narrowed weekly by the reader (practice + games)
     double bandWidth = -1, bandOpen = 0;
+    std::map<int, double> ratingBand;  // #25 section 2: ratings a serious injury reopened (rating -> half-width, wider than bandWidth)
     std::string bandTeam;              // the team whose read this is
+    std::string knownTeam;             // FS2: the team whose knowledge last recorded him joining (knowledge_daily)
     double exposureThisWeek = 0;       // #28: exposure for this week's read (full week 1, practice only 0.6, Limited 0.3)
     double lastGameShare = 0;          // his snap share in his team's latest game (#28 exposure)
     int noteOverall = 0;               // #28: his overall at his last weekly note (the reader's "saw it move")
@@ -342,6 +346,48 @@ struct Transaction {
     std::string teamId, kind, playerId, detail, otherTeamId;
 };
 
+// #36 section 3b: a scouting job (scoutjobs.h). Types: players | list | roster | search | region | draft_part | gems.
+struct ScoutJob {
+    int id = 0;
+    std::string type, focus = "full", scoutId, label;
+    std::vector<std::string> players; // players / list, and a search's or sweep's finds
+    std::string team;                 // roster: the team scouted
+    std::string region;               // region: a conference
+    int rankFrom = 0, rankTo = 0;     // draft_part: consensus ranks
+    Json filters;                     // search: group, role, maxAge, minHeight, minWeight, prospects, contractYearsLeft, schoolLevel, team
+    bool prospects = true;            // prospects or pros (never both from one scout)
+    bool automatic = false;           // made by the AI (or the staff's standing orders)
+    int created = 0, done = 0, total = 0;
+    bool finished = false;
+};
+// Answers 3 (Rob 2026-11-20): the director's standing scouting plan. Tiers down the team's board, each to a football %
+// with a focus; each scout's weekly slots mix the tiers (`mix`, default 2 : 2 : 1); a sweep one week in `sweepEvery`.
+// AI teams run the default; a user can edit the tiers and the plan, and Auto-assign fills the scouts' queues from it
+// after the jobs you make yourself (those always go first).
+struct ScoutPlanTier {
+    std::string name;
+    int size = 0;        // board places in the tier
+    double to = 0;       // the football % it aims for
+    std::string focus = "tape";
+    int mix = 1;         // slots a week in each round of the mix
+};
+struct ScoutPlan {
+    bool on = true;      // Auto-assign fills the queues from the plan
+    bool edited = false; // changed from the director's default
+    std::vector<ScoutPlanTier> tiers;
+    int sweepEvery = 3, sweepFrom = 60, sweepTo = 384; // 0 = no sweeps
+    std::string sweepFocus = "tape";
+};
+struct ScoutQueueItem {
+    int job = 0;
+    std::string playerId; // "" = a week of the scout's time on the job itself (a roster, search or sweep)
+};
+struct ScoutWeekLine {
+    std::string scoutId, playerId, jobLabel;
+    std::array<double, 3> gain{0, 0, 0};
+    std::vector<std::string> unlocked; // notes found this week
+};
+
 struct TeamFile {
     std::string id;
     int irReturnsUsed = 0, irPlayoffReturnsUsed = 0;
@@ -369,10 +415,22 @@ struct TeamFile {
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
     int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
-    // #28 practice reports: duty holders by side (offence | defence; up to 3 coaches each; empty = uncovered,
-    // the practice runner covers at 75 %), this season's weekly notes
-    std::map<std::string, std::vector<std::string>> reportDuty;
+    // 04 A4 coaching duties (duties.h): duty id -> holders (up to 3 where shareable; empty = uncovered; a missing
+    // duty = not set yet, its default role holds it). #28's practice reports are reports_offence / reports_defence.
+    // Then this season's weekly practice notes (#28).
+    std::map<std::string, std::vector<std::string>> duties;
     std::vector<PracticeNote> practiceNotes;
+    // #36 scouting jobs: the jobs, each scout's queue, this week's results, overload, team knowledge, the class's caps
+    std::vector<ScoutJob> scoutJobs;
+    int nextScoutJob = 1;
+    ScoutPlan scoutPlan;                        // Answers 3: empty tiers = the director's default (fog.json tracks.plan)
+    std::set<std::string> userDuties;           // Answers 4: duties you set yourself (the AI layout leaves them)
+    std::map<std::string, std::vector<ScoutQueueItem>> scoutQueue;
+    std::map<std::string, int> scoutOverloadWeeks;
+    std::vector<ScoutWeekLine> scoutReport;
+    int scoutReportDay = -1;
+    std::map<std::string, int> teamIntel;       // team -> the day its roster job finished (scheme, depth chart, needs)
+    int interviewsUsed = 0, visitsUsed = 0, proDaysAttended = 0;
     // #33 7c playing hurt: the head coach's policy (default | never_moderate | must_win | always_sit) and this
     // week's calls (player -> play | limited | sit; the user's Friday call, cleared after the game)
     std::string hurtPolicy = "default";
@@ -397,6 +455,8 @@ struct TeamFile {
 
 struct RosterPolicy {
     double headroom = 0.5, agePenalty = 1.1, ageFrom = 28, valueNoiseSd = 1.5;
+    // Answers (#9 section 3): the band quantile a team reads players at, by its GM's aggressive scale (1 / 10 / 20)
+    double riskCautious = 0.25, riskBalanced = 0.32, riskAggressive = 0.40;
     std::map<std::string, double> ageFromByGroup;  // MG23: QBs and specialists age later
     std::vector<double> rookieKeepByRound;          // MG23: a team keeps its new draft picks (by round, first season)
     double udfaKeep = 0;
@@ -418,6 +478,9 @@ RosterPolicy load_roster_policy(const DataDir& dir);
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
+    // A number unique to this World in the process: caches key on it, never on the address (a new World can take a
+    // destroyed one's address).
+    std::uint64_t serial = 0;
 
     // --- data and state
     const DataDir& dir;
@@ -476,6 +539,16 @@ public:
     // (natural, invested, soft-ceiling, decline, cliff) and the rosters at the last snapshot (id -> overall)
     std::map<std::string, std::array<double, 5>> devParts;
     std::map<std::string, int> lastSnapRoster;
+    // Answers (Rob's soak check): every waiver claim and every player traded for: the acquiring team's read (at its
+    // quantile) and the truth that day, by the GM's aggressive scale
+    struct Acquisition {
+        int season = 0;
+        std::string team, playerId, kind; // kind: claim | trade
+        int aggressive = 10;
+        double read = 0, centre = 0, truth = 0;
+    };
+    std::vector<Acquisition> acquisitions;
+    std::map<int, Json> fogReports;                         // FS10 (#25, #36): draft-day coverage, bands at weeks 4 / 9 / season end, the reopen
     std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft
     std::map<std::string, std::set<std::string>> outliers;  // progression soak (#2 section 5): kind -> players seen
     std::map<std::string, std::string> windowTeam; // pending free agent -> his team during the negotiating window
@@ -492,6 +565,7 @@ public:
     std::size_t rivalryLogCursor = 0;
     // MG31
     Json ownerData;
+    Json ladders;      // #24 the word ladders (data/display/ladders.json; ladders.h)
     Json businessData; // MG32
     std::vector<FiringRecord> firings;
     // MG30 storyteller and news
@@ -506,6 +580,10 @@ public:
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
+    // FS2 knowledge layer (#25, #36; knowledge.h): team -> player -> what that team knows (three track %s, notes found)
+    std::map<std::string, std::map<std::string, Known>> know;
+    std::set<std::string> allStars;   // #36: this class's all-star week attendees (their scout weeks x 1 + allStarBoost)
+    int allStarUntil = -1;
     int boardCacheYear = 0;
     int upcoming_draft_year() const;
     DevSettings dev;

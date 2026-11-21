@@ -128,49 +128,73 @@ TEST_CASE("fog: poor scouts are confidently wrong — same band width, more miss
     for (const auto& p : f.pros) {
         const auto a = assess(f.fog, f.defs, p, {"BOS", &poor, 70, false, true, 1, 2027});
         const auto b = assess(f.fog, f.defs, p, {"BOS", &elite, 70, false, true, 1, 2027});
-        for (const auto& [i, band] : a.bands) {
-            wPoor += band.second - band.first;
-            missPoor += p.ratings[static_cast<std::size_t>(i)] < band.first - 0.5 || p.ratings[static_cast<std::size_t>(i)] > band.second + 0.5;
-            ++n;
-        }
-        for (const auto& [i, band] : b.bands) {
-            wElite += band.second - band.first;
-            missElite += p.ratings[static_cast<std::size_t>(i)] < band.first - 0.5 || p.ratings[static_cast<std::size_t>(i)] > band.second + 0.5;
-        }
+        // another team's player shows letters (#36); the overall band behind them is the same width for any scout
+        REQUIRE(a.overallBand);
+        REQUIRE(b.overallBand);
+        const double o = p.overall;
+        wPoor += a.overallBand->second - a.overallBand->first;
+        missPoor += o < a.overallBand->first - 0.5 || o > a.overallBand->second + 0.5;
+        wElite += b.overallBand->second - b.overallBand->first;
+        missElite += o < b.overallBand->first - 0.5 || o > b.overallBand->second + 0.5;
+        ++n;
     }
     CHECK(std::abs(wPoor - wElite) / wElite < 0.05);
     CHECK(missPoor > missElite * 1.5);
 }
 
-TEST_CASE("fog: potential bands never narrower than the age minimum x the easiest read (F4, #2 section 9)")
+TEST_CASE("fog: potential bands - the year width by projection difficulty, the S-curve margin, never under the floor (#25)")
 {
     const auto& f = fx();
     const ScoutSkills sc = scout(20);
     for (const auto& p : f.cls) {
         const auto k = assess(f.fog, f.defs, p, {"NY", &sc, 100, false, true, 1, 2027});
-        // #2: the easiest read is about 18 wide at 21 (x0.75 of the age minimum), the hardest about 30 (x1.25)
-        CHECK(k.potentialBand.second - k.potentialBand.first >= std::floor(f.fog.potential_min_width(p.age) * f.fog.hardWidth[0]));
+        // fully scouted: exactly his year width (about 18 for the easiest at 21, about 30 for the hardest)
+        CHECK(k.potentialBand.second - k.potentialBand.first == std::min(98, std::max(1, roundi(potential_year_width(f.fog, p, false)))));
+        CHECK(k.potentialBand.second - k.potentialBand.first >= f.fog.bands.potFloor);
         CHECK(k.potentialBand.first >= 1);
         CHECK(k.potentialBand.second <= 99);
+        // 0 % shows "?" (no band)
+        CHECK_FALSE(assess(f.fog, f.defs, p, {"NY", &sc, 0, false, true, 1, 2027}).potentialKnown);
     }
-    CHECK(f.fog.potential_min_width(22) == 24);
-    CHECK(f.fog.potential_min_width(25) == 14);
-    CHECK(f.fog.potential_min_width(30) == 6);
+    // #25 section 4's table (average difficulty): rookie 100 % 24, 50 % 32, 10 % about 40
+    Player avg = f.cls.front();
+    avg.readability = 0.5;
+    avg.age = 21;
+    CHECK(potential_year_width(f.fog, avg, false) == doctest::Approx(24));
+    CHECK(potential_width(f.fog, avg, 50, false, false) == doctest::Approx(32));
+    CHECK(potential_width(f.fog, avg, 10, false, false) == doctest::Approx(40).epsilon(0.02));
+    CHECK(potential_width(f.fog, avg, 100, false, true) == doctest::Approx(30)); // an injury that can cost potential: +6
 }
 
-TEST_CASE("fog: own veterans are known exactly through practice reports (F1, F12)")
+TEST_CASE("fog: own players read through their seasonal band; exact only when it has closed (#25 section 2)")
 {
     const auto& f = fx();
     const ScoutSkills coach = scout(11, "S9");
     for (const auto& p : f.pros) {
-        const auto k = assess(f.fog, f.defs, p, {"NY", &coach, 100, true, true, 1, 2027});
+        AssessContext ctx{"NY", &coach, 100, true, true, 1, 2027};
+        ctx.ownHalfWidth = 0;
+        const auto k = assess(f.fog, f.defs, p, ctx);
         CHECK(k.source == "practice");
+        CHECK(k.exact);
+        CHECK(k.overallMeter == 4);
         CHECK(k.bands.size() == f.defs.ratings.size());
         for (const auto& [i, b] : k.bands) CHECK(b.first == b.second);
+        for (const auto& [i, b] : k.bands) CHECK(b.first == roundi(p.ratings[static_cast<std::size_t>(i)]));
+        ctx.ownHalfWidth = 3; // still open: every rating a band 6 wide holding the truth
+        const auto open = assess(f.fog, f.defs, p, ctx);
+        CHECK_FALSE(open.exact);
+        CHECK(open.overallMeter == 3);
+        for (const auto& [i, b] : open.bands) {
+            CHECK(b.second - b.first <= 6);
+            CHECK(b.first <= p.ratings[static_cast<std::size_t>(i)] + 0.5);
+            CHECK(b.second >= p.ratings[static_cast<std::size_t>(i)] - 0.5);
+        }
+        CHECK(open.potentialKnown); // potential is never exact: always a band
+        CHECK(open.potentialBand.second - open.potentialBand.first >= f.fog.bands.potOwnFloor);
     }
 }
 
-TEST_CASE("fog: deterministic, letters only for prospects, bands only for pros")
+TEST_CASE("fog: deterministic; letters for everyone not on your team, number bands for your own (#36 section 1)")
 {
     const auto& f = fx();
     const ScoutSkills sc = scout(12);
@@ -181,8 +205,15 @@ TEST_CASE("fog: deterministic, letters only for prospects, bands only for pros")
     CHECK(a.letters.size() == b.letters.size());
     CHECK(a.bands.empty());
     const auto c = assess(f.fog, f.defs, f.pros[3], {"BOS", &sc, 55, false, true, 9, 2027});
-    CHECK(c.letters.empty());
-    CHECK_FALSE(c.bands.empty());
+    CHECK(c.bands.empty()); // another team's pro: letters, and potential as a letter range
+    CHECK_FALSE(c.letters.empty());
+    CHECK_FALSE(c.potentialLetters.empty());
+    AssessContext own{"BOS", &sc, 55, true, true, 9, 2027};
+    own.ownHalfWidth = 4;
+    const auto o = assess(f.fog, f.defs, f.pros[3], own);
+    CHECK(o.letters.empty());
+    CHECK_FALSE(o.bands.empty());
+    CHECK(o.potentialLetters.empty());
     // another team sees the same player differently
     const auto d = assess(f.fog, f.defs, f.cls[3], {"BOS", &sc, 55, false, true, 9, 2027});
     CHECK((d.overallBand != a.overallBand || d.letters.size() != a.letters.size() || d.potentialBand != a.potentialBand));

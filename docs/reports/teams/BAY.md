@@ -13,23 +13,28 @@ _Cerebral innovators; invent schemes the league copies_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Julio Garrhurst | 57 | 11.7 | Average |  | Mentor |
-| Offensive coordinator | Torrance Lindmore | 42 | 10.9 | Good |  | Hothead |
-| Defensive coordinator | Chidi Warell | 53 | 10.0 | Average |  | Mercenary |
-| Special teams coordinator | Quinvin Sumworth | 62 | 12.3 | Good |  | Professional |
-| General manager | Marjuan Becker | 59 | 11.6 | Good |  | Mentor |
-| Director of player personnel | Ryan Huxham | 49 | 13.5 | Great | OL | Diva |
-| College scout | Matthew Parrish | 42 | 12.3 | Good | TE, S | Steady |
-| College scout | Bubba Dunfield | 42 | 13.1 | Good | RB, LB | Coaster |
-| Pro scout | Cedric Hill | 52 | 9.4 | Good | S, TE | Professional |
-| Position coach (offence) | Marion Bridgeham | 49 | 14.0 | Good |  | Grinder |
-| Position coach (defence) | Kunle Goldberg | 55 | 12.8 | Average |  | Steady |
-| Strength and conditioning coach | Camron Falberg | 50 | 10.0 | Poor |  | Steady |
-| Team doctor | Abel Ellworth | 43 | 10.0 | Average |  | Locker-room cancer |
-| Head athletic trainer | Brad Granwin | 49 | 14.7 | Average |  | Professional |
-| President of business operations | Jeremiah Hatherby | 52 | 12.0 | Poor |  | Competitor |
-| Marketing and sales director | Clayton Elmham | 54 | 12.3 | Poor |  | Professional |
-| PR director | Dean Phelps | 41 | 8.3 | Average |  | Grinder |
+| Head coach (defence) | Julio Garrhurst | 57 | 11.7 | C+ |  | Mentor |
+| Offensive coordinator | Torrance Lindmore | 42 | 10.9 | B- |  | Hothead |
+| Defensive coordinator | Chidi Warell | 53 | 10.0 | C+ |  | Mercenary |
+| Special teams coordinator | Quinvin Sumworth | 62 | 12.3 | B- |  | Professional |
+| General manager | Marjuan Becker | 59 | 11.6 | B- |  | Mentor |
+| Director of player personnel | Ryan Huxham | 49 | 13.5 | B+ | OL | Diva |
+| College scout | Matthew Parrish | 42 | 12.3 | B- | TE, S | Steady |
+| College scout | Bubba Dunfield | 42 | 13.1 | B | RB, LB | Coaster |
+| Pro scout | Cedric Hill | 52 | 9.4 | B- | S, TE | Professional |
+| Position coach (offence) | Marion Bridgeham | 49 | 14.0 | B |  | Grinder |
+| Position coach (defence) | Kunle Goldberg | 55 | 12.8 | C+ |  | Steady |
+| Strength and conditioning coach | Camron Falberg | 50 | 10.0 | C- |  | Steady |
+| Team doctor | Abel Ellworth | 43 | 10.0 | C |  | Locker-room cancer |
+| Head athletic trainer | Brad Granwin | 49 | 14.7 | C |  | Professional |
+| President of business operations | Jeremiah Hatherby | 52 | 12.0 | D+ |  | Competitor |
+| Marketing and sales director | Clayton Elmham | 54 | 12.3 | D+ |  | Professional |
+| PR director | Dean Phelps | 41 | 8.3 | C |  | Grinder |
+| College scout | Grayson Hayson | 36 | 11.6 | B+ | RB, LB | Professional |
+| College scout | Tymond Sandwell | 56 | 9.9 | C+ | CB | Competitor |
+| College scout | Tymari Crawstone | 55 | 10.7 | B- | FB, WR | Competitor |
+| College scout | Shanandre Blackman | 40 | 12.3 | B | CB, Edge | Mentor |
+| Pro scout | Duncan Hatherton | 45 | 11.8 | B | CB | Mercenary |
 
 ## Roster (true ratings)
 

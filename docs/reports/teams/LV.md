@@ -13,23 +13,28 @@ _Big-bet owners; all-in on trades and FA every year_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Keandre Sweeney | 56 | 11.7 | Average |  | Competitor |
-| Offensive coordinator | Kellen Sandby | 43 | 13.3 | Average |  | Steady |
-| Defensive coordinator | Yusuf Ochoa | 57 | 13.2 | Average |  | Steady |
-| Special teams coordinator | Dareon Millard | 56 | 9.5 | Average |  | Steady |
-| General manager | Shanmari Chesterell | 53 | 12.2 | Good |  | Locker-room cancer |
-| Director of player personnel | Henry Wyndale | 63 | 10.1 | Good | Edge | Competitor |
-| College scout | Willis Mageo | 57 | 14.0 | Good | WR | Mercenary |
-| College scout | LaRon Hartman | 57 | 11.7 | Good | TE | Free spirit |
-| Pro scout | Jamar Mansell | 52 | 11.6 | Average | TE | Steady |
-| Position coach (offence) | Kenvon Birchwood | 40 | 13.9 | Great |  | Mentor |
-| Position coach (offence) | Martin Edworth | 41 | 11.1 | Good |  | Professional |
-| Strength and conditioning coach | Trelen Greer | 56 | 13.0 | Poor |  | Mercenary |
-| Team doctor | Elijah Harvey | 41 | 11.3 | Poor |  | Steady |
-| Head athletic trainer | Craig Gregory | 54 | 14.5 | Poor |  | Mercenary |
-| President of business operations | Montez Leawick | 53 | 13.8 | Average |  | Steady |
-| Marketing and sales director | Thaddeus Pickford | 50 | 16.3 | Average |  | Diva |
-| PR director | Cassius Selwell | 42 | 13.3 | Average |  | Steady |
+| Head coach (offence) | Keandre Sweeney | 56 | 11.7 | C+ |  | Competitor |
+| Offensive coordinator | Kellen Sandby | 43 | 13.3 | C |  | Steady |
+| Defensive coordinator | Yusuf Ochoa | 57 | 13.2 | C |  | Steady |
+| Special teams coordinator | Dareon Millard | 56 | 9.5 | C |  | Steady |
+| General manager | Shanmari Chesterell | 53 | 12.2 | B |  | Locker-room cancer |
+| Director of player personnel | Henry Wyndale | 63 | 10.1 | B- | Edge | Competitor |
+| College scout | Willis Mageo | 57 | 14.0 | B | WR | Mercenary |
+| College scout | LaRon Hartman | 57 | 11.7 | B | TE | Free spirit |
+| Pro scout | Jamar Mansell | 52 | 11.6 | C+ | TE | Steady |
+| Position coach (offence) | Kenvon Birchwood | 40 | 13.9 | B+ |  | Mentor |
+| Position coach (offence) | Martin Edworth | 41 | 11.1 | B- |  | Professional |
+| Strength and conditioning coach | Trelen Greer | 56 | 13.0 | D |  | Mercenary |
+| Team doctor | Elijah Harvey | 41 | 11.3 | D+ |  | Steady |
+| Head athletic trainer | Craig Gregory | 54 | 14.5 | C- |  | Mercenary |
+| President of business operations | Montez Leawick | 53 | 13.8 | C |  | Steady |
+| Marketing and sales director | Thaddeus Pickford | 50 | 16.3 | C |  | Diva |
+| PR director | Cassius Selwell | 42 | 13.3 | C |  | Steady |
+| College scout | Gerald Marshton | 44 | 10.2 | B- | TE, DL | Steady |
+| College scout | Julian Northward | 38 | 11.6 | B | CB | Professional |
+| College scout | Gavin Clarke | 61 | 11.4 | B- | DL | Steady |
+| College scout | Reed Halberg | 46 | 13.9 | B+ | S, WR | Professional |
+| Pro scout | Jayron Wallace | 62 | 10.0 | C+ | TE, QB | Professional |
 
 ## Roster (true ratings)
 

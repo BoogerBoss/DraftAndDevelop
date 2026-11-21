@@ -15,6 +15,10 @@
     "byYearsPastRegression": [[-99, 0.02], [-4, 0.05], [-2, 0.1], [0, 0.22], [2, 0.42], [4, 0.65], [6, 0.85]],
     "lowOverall": 58, "lowOverallMultiplier": 2.2,
     "highOverall": 80, "highOverallMultiplier": 0.5,
+    // Answers (early-cliff watch item, 2026-11-20): an 80+ player aged youngHighAge or under retires this much less
+    // again. Healthy starters walking away by 27 are rare (target 3-5 per 10 seasons; it was 11-19, every one a
+    // healthy starter at his peak).
+    "youngHighAge": 27, "youngHighMultiplier": 0.15,
     "unsignedMultiplier": 2.5,
     // MG24T: a player who has played in the league but sat unsigned a whole season leaves it at least
     // this often (real careers end when nobody calls, mostly at 26-29).

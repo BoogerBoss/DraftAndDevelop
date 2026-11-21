@@ -13,23 +13,28 @@ _Pack-hunting, swarming defence; born a rival to Seattle_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (offence) | Billy Highcott | 56 | 11.8 | Average |  | Professional |
-| Offensive coordinator | Peyton Deanwell | 56 | 12.0 | Average |  | Hothead |
-| Defensive coordinator | Weston Lozano | 40 | 10.0 | Poor |  | Mercenary |
-| Special teams coordinator | Jayjuan Kelell | 39 | 9.7 | Average |  | Steady |
-| General manager | Cesar Westard | 54 | 11.1 | Average |  | Diva |
-| Director of player personnel | DaRick Huxberg | 55 | 11.5 | Good | TE | Steady |
-| College scout | Tomas Goodman | 38 | 11.3 | Good | TE | Steady |
-| College scout | DaLen Wilkins | 39 | 8.9 | Average | OL | Locker-room cancer |
-| Pro scout | Brendan Brancott | 56 | 10.0 | Average | RB, DL | Captain |
-| Position coach (offence) | Charles Calder | 57 | 10.5 | Average |  | Steady |
-| Position coach (offence) | Grady Bencott | 51 | 10.7 | Average |  | Mercenary |
-| Strength and conditioning coach | Abe Sumwell | 63 | 9.7 | Average |  | Mercenary |
-| Team doctor | Keon Deanward | 39 | 10.3 | Average |  | Locker-room cancer |
-| Head athletic trainer | Gabe Cranwell | 47 | 11.5 | Poor |  | Competitor |
-| President of business operations | Alan Onwuka | 46 | 7.0 | Poor |  | Professional |
-| Marketing and sales director | Ashton Benburn | 56 | 12.0 | Poor |  | Grinder |
-| PR director | Deandre Holward | 44 | 8.3 | Poor |  | Competitor |
+| Head coach (offence) | Billy Highcott | 56 | 11.8 | C |  | Professional |
+| Offensive coordinator | Peyton Deanwell | 56 | 12.0 | C+ |  | Hothead |
+| Defensive coordinator | Weston Lozano | 40 | 10.0 | C- |  | Mercenary |
+| Special teams coordinator | Jayjuan Kelell | 39 | 9.7 | C+ |  | Steady |
+| General manager | Cesar Westard | 54 | 11.1 | C+ |  | Diva |
+| Director of player personnel | DaRick Huxberg | 55 | 11.5 | B- | TE | Steady |
+| College scout | Tomas Goodman | 38 | 11.3 | B- | TE | Steady |
+| College scout | DaLen Wilkins | 39 | 8.9 | C | OL | Locker-room cancer |
+| Pro scout | Brendan Brancott | 56 | 10.0 | C+ | RB, DL | Captain |
+| Position coach (offence) | Charles Calder | 57 | 10.5 | C |  | Steady |
+| Position coach (offence) | Grady Bencott | 51 | 10.7 | C+ |  | Mercenary |
+| Strength and conditioning coach | Abe Sumwell | 63 | 9.7 | C |  | Mercenary |
+| Team doctor | Keon Deanward | 39 | 10.3 | C |  | Locker-room cancer |
+| Head athletic trainer | Gabe Cranwell | 47 | 11.5 | D |  | Competitor |
+| President of business operations | Alan Onwuka | 46 | 7.0 | C- |  | Professional |
+| Marketing and sales director | Ashton Benburn | 56 | 12.0 | D+ |  | Grinder |
+| PR director | Deandre Holward | 44 | 8.3 | C- |  | Competitor |
+| College scout | Fernando Woodbrook | 48 | 10.6 | C+ | CB | Mentor |
+| College scout | Jayrell Norson | 38 | 10.3 | C | TE, LB | Captain |
+| College scout | Fitzgerald Carter | 47 | 11.4 | B- | Edge | Competitor |
+| College scout | LaMond Chesterford | 35 | 9.4 | C+ | DL | Mercenary |
+| Pro scout | Jayrell Stanwell | 49 | 12.2 | B- | S | Steady |
 
 ## Roster (true ratings)
 

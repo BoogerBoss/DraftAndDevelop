@@ -1,6 +1,9 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/weekly.h"
+#include "footballmgmt/knowledge.h"
+#include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/likelihood.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/reports.h"
@@ -299,6 +302,26 @@ Player* cut_candidate(World& w, const std::string& team, const std::string& grou
     return worst;
 }
 
+// A group below its policy minimum on the 53 (a roster with two defensive linemen and nine edge rushers): promote
+// the best practice-squad player there, else sign the best free agent there, releasing the weakest player of a group
+// above its own minimum when the roster is full. Game-day elevations cover injuries; this covers the roster itself.
+static void fill_group_minimums(World& w, const std::string& team)
+{
+    for (const auto& [g, n] : w.policy.minimumByGroup)
+        for (int guard = 0; guard < n && group_count(w, team, g, false) < n; ++guard) {
+            Player* ps = nullptr;
+            for (Player* p : w.on_team(team, Status::PracticeSquad))
+                if (p->group == g && !w.injured(*p) && (!ps || w.value(*p, team) > w.value(*ps, team))) ps = p;
+            Player* fa = ps ? nullptr : best_free_agent(w, team, g, -1e9);
+            if (!ps && !fa) break;
+            if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
+                Player* c = cut_candidate(w, team, ""); // never from a group at its minimum
+                if (!c || c->group == g || !release_player(w, team, c->id, "made room: " + g + " below its minimum").empty()) break;
+            }
+            if (!(ps ? promote_from_practice_squad(w, team, ps->id) : sign_player(w, team, fa->id, Status::Roster)).empty()) break; // no room: stay short (elevations cover game day)
+        }
+}
+
 // ------------------------------------------------------------------ Franchise
 Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd(load_player_defs(d)), gen(load_generator_data(d, pd))
 {
@@ -338,6 +361,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
+    knowledge_init(W); // FS2: own players a year or more with their team are fully known
 }
 
 static std::vector<std::string> retiring;
@@ -384,6 +408,7 @@ void begin_league_year(World& w, int season)
         w.reindex();
         practice_new_league_year(w); // MG25: practice counters were read by development above
         health_new_league_year(w);   // #33 7b: proneness and healing by age; last season's injuries clear
+        knowledge_new_league_year(w); // FS2 (#36 section 4): others' players fall back toward the public floors
         reports_new_league_year(w);  // #28: own-player bands reopen; notes and evaluations clear
         coach_personality_season(w); // #27: coaches' personality drift
         // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
@@ -674,6 +699,8 @@ void play_game_day(World& w)
         approval_week(w, team);
         owner_week(w, team); // MG31: standing, the emergency meeting, firing
     }
+    for (const auto& g : w.season.schedule.games)
+        if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
     story_week(w, wk); // MG30: the storyteller, press conferences, the recap
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
@@ -733,6 +760,7 @@ void ai_roster_daily(World& w)
             activate_from_reserve(w, team, p->id);
         }
         fill_active_roster(w, team);
+        fill_group_minimums(w, team);
         // weekly: try to poach a practice-squad player (Tuesday after the game)
         if (wk > 0 && w.today == w.year.weekGames[static_cast<std::size_t>(std::max(0, wk - 2))] + 2 && r.chance(w.policy.poachChancePerWeek)) {
             const std::string g = neediest_group(w, team);
@@ -774,17 +802,19 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         for (const YearEvent* e : W.year.on(W.today)) {
             step = e->id;
             W.log_tx("", "event", "", e->name);
-            if (e->id == "draft") run_draft_rounds(W, 1, 1);
+            if (e->id == "draft") { record_fog_draft(W); run_draft_rounds(W, 1, 1); } // FS10: the class's coverage on draft day
             else if (e->id == "draft_day2") run_draft_rounds(W, 2, 3);
             else if (e->id == "draft_day3") {
                 run_draft_rounds(W, 4, W.draftData.rounds);
                 record_class_report(W, W.year.season); // the progression soak: this class at its draft
                 W.boardCache.clear();
             }
-            else if (e->id == "declare_deadline") junior_declarations(W);
+            else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
             else if (e->id == "camp") {
                 ai_individual_training(W); // MG25
                 camp_opening_meetings(W);  // MG29
+                knowledge_meeting(W);      // FS3 (#36): the camp-opening meeting reads character
+                record_fog_reopen(W);      // FS10 (#25): is the offseason's change still hidden at camp?
                 ai_front_load(W);          // MG24P
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
@@ -795,6 +825,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_core_extensions(W);
             }
             else if (e->id == "league_year") {
+                record_market_outcomes(W); // Answers 5 soak: who reached the market
                 award_comp_picks(W);
                 fa_open(W);
                 ai_cap_compliance(W);
@@ -811,8 +842,12 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ensure_picks(W);
                 generate_classes(W);
                 roll_prospect_injuries(W); // #33 9
+                scouting_new_class(W);     // FS7: a new class: interviews and visits reset
             }
-            else if (e->id == "cutdown") { training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); } // MG25: camp first; MG28: the room re-forms
+            else if (e->id == "cutdown") {
+                training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); // MG25: camp first; MG28: the room re-forms
+                ai_front_load(W); // Answers (cap use): the cut-down frees room; a team well under spends it forward too, so it doesn't roll over and pile up
+            }
             else if (e->id == "waivers_ps") ai_form_practice_squads(W);
             else if (e->id == "season_end") {
                 resolve_pick_conditions(W);
@@ -823,10 +858,12 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                         if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
                 update_reputation_tags(W);
                 exit_interviews(W);      // MG29
+                knowledge_meeting(W);    // FS3 (#36): the exit interview
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
+                record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
                 W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
                 ai_season_end(W);
@@ -855,9 +892,18 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); } // attendance and focus for the programme's weeks (progression section 8)
             (void)weeks;
         }
+        knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
         facilities_daily(W); // MG26
         practice_daily(W);   // #22: camp, day by day
-        if (development_day(W)) { step = "development_week"; development_week(W); } // progression.md section 5: the weekly step
+        if (development_day(W)) { step = "development_week"; development_week(W); knowledge_week(W); step = "scouting_week"; scouting_week(W); } // progression.md 5; FS3 own reads; FS7 scouting jobs
+        {   // FS6 (#36 section 3): the draft-process sources, dated from the combine and the draft
+            const int combine = W.year.day_of("combine"), draft = W.year.day_of("draft");
+            const Json& D = W.fog.tracks.at("sources").at("dates");
+            if (W.today == combine + D.value("allStarFromCombine", -35)) scouting_all_star(W);
+            if (W.today == combine) { step = "scouting_combine"; scouting_combine(W); }
+            if (W.today == draft + D.value("proDaysFromDraft", -30)) scouting_pro_days(W);
+            if (W.today == draft + D.value("visitsFromDraft", -21)) scouting_visits(W);
+        }
         health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         league_discipline_daily(W); // MG29: rulings
@@ -886,6 +932,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         }
         for (int gd : W.year.weekGames)
             if (W.today == gd + 1) revert_elevations(W);
+        if (W.year.weekGames.size() >= 9 && (W.today == W.year.weekGames[3] || W.today == W.year.weekGames[8])) {
+            record_fog_week(W, W.today == W.year.weekGames[3] ? "week4" : "week9"); // FS10 (#25)
+            if (W.today == W.year.weekGames[8]) record_likelihood_predictions(W);   // Answers 5 soak (week 9)
+        }
         if (!W.year.weekGames.empty() && W.today == W.year.weekGames.front() && W.lastSnapshotDay != W.today) {
             step = "season_snapshot";
             take_season_snapshot(W);

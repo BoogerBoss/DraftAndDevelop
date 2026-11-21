@@ -175,6 +175,26 @@ The sim should take one small `CoachingContext` per team at kickoff (filled outs
 
 Development effects (position-group sliders, growth, scheme learning) are off-field and stay in management.
 
+**Management side built (FS1, 2026-11-20; `mgmt/include/footballmgmt/duties.h`).** Every 04 A4 duty has holders
+(`TeamFile::duties`), loads, sharing and the stretch; `fmgmt::coaching_record(w, team)` fills one record per team in
+the shape of the sim's `CoachingContext` (game.h), on management's 1–20 scale, so the adapter multiplies by 5:
+- `hcCallsOffence` / `hcCallsDefence`: calling plays is one duty per side, held by **any coach on staff** (Rob
+  2026-11-20): the user picks; an AI staff gives each side to its best caller (Play-calling, less 2 for a coach not of
+  that side) and the head coach takes a side only when 3+ better than that caller (one side at most).
+- `effectHc` / `effectOc` / `effectDc`: capacity ÷ load, at most 1 (the sim stretches play calling and game
+  management with them). `effectOc` / `effectDc` are the side's **caller's** when another coach (not the head coach)
+  calls it, else the coordinator's.
+- `schemeOff` / `schemeDef`: the actual callers' scheme knowledge in the team's schemes.
+- `planOff` / `planDef`: the game-plan duty's effective rating ((Offence | Defence + Game preparation) ÷ 2,
+  stretched, averaged across sharers). `situationalOff` / `situationalDef`: the situational duty's effective Offence /
+  Defence, or −1 when nobody holds it (the sim's own 75 % cover applies).
+- `influenceHc`, `influenceOff`, `influenceDef`: effective Influence of the head coach and of each side's position-group
+  coaches (the side's coordinator when it has none).
+- `offCaller`, `defCaller`, `headCoach`: play-calling and the mind traits (consistency, concentration, clutch) unstretched;
+  **resilience** is the coach's personality trait of that name (staff carry the players' nine traits).
+- Not built on the sim side yet: nothing reads `TeamFile::duties` outside management; the adapter that copies this
+  record into `CoachingContext` is the sim session's.
+
 ### 3.8 Fast mode for league games (sim → management; added 2026-11-20, rulebook section 29)
 Games nobody watches (other teams' games each week, preseason, generated history) should run in **fast mode**; any
 game the user watches or plays runs the full engine (the default).

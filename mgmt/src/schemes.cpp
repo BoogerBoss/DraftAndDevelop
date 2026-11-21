@@ -1,4 +1,6 @@
 #include "footballmgmt/schemes.h"
+
+#include "footballmgmt/duties.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/health.h"
 
@@ -507,7 +509,8 @@ double team_scheme_proficiency(const World& w, const std::string& team, bool off
 
 double caller_factor(const World& w, const std::string& team, bool offence)
 {
-    const Staff* caller = staff_on(w, team, offence ? "Offensive coordinator" : "Defensive coordinator");
+    const auto callers = duty_holders(w, team, offence ? "calls_offence" : "calls_defence"); // whoever calls that side (04 A4)
+    const Staff* caller = callers.empty() ? staff_on(w, team, offence ? "Offensive coordinator" : "Defensive coordinator") : callers.front();
     if (!caller) caller = staff_on(w, team, "Head coach");
     if (!caller) return 1.0;
     const double P = effective_scheme(w, caller->schemes, team_scheme(w, team, offence));

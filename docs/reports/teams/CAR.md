@@ -13,23 +13,28 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Wells Stoneard | 58 | 11.0 | Average |  | Steady |
-| Offensive coordinator | Davey Mansham | 49 | 11.0 | Poor |  | Professional |
-| Defensive coordinator | Dashawn Elmstone | 45 | 11.7 | Average |  | Professional |
-| Special teams coordinator | Landon Fairland | 45 | 7.5 | Good |  | Locker-room cancer |
-| General manager | Darquan Norman | 47 | 10.6 | Good |  | Professional |
-| Director of player personnel | Raandre Rockcott | 52 | 12.5 | Good | FB | Steady |
-| College scout | Brett Drumworth | 31 | 9.6 | Good | WR | Steady |
-| College scout | Ashton Melland | 42 | 15.7 | Great | DL | Steady |
-| Pro scout | Shamar Radstone | 56 | 13.1 | Good | WR, FB | Mercenary |
-| Position coach (offence) | Jovan Joiner | 40 | 12.5 | Average |  | Professional |
-| Position coach (offence) | Demario Deanstone | 43 | 13.4 | Good |  | Steady |
-| Strength and conditioning coach | Benny Young | 58 | 12.7 | Average |  | Competitor |
-| Team doctor | Iosefa Rockcombe | 46 | 10.7 | Poor |  | Steady |
-| Head athletic trainer | Derwin Garrson | 43 | 9.5 | Average |  | Steady |
-| President of business operations | Dashawn Eastford | 46 | 9.9 | Poor |  | Steady |
-| Marketing and sales director | Silas Wadfield | 49 | 10.7 | Poor |  | Steady |
-| PR director | Emmett Drumden | 48 | 10.3 | Poor |  | Competitor |
+| Head coach (defence) | Wells Stoneard | 58 | 11.0 | C |  | Steady |
+| Offensive coordinator | Davey Mansham | 49 | 11.0 | D |  | Professional |
+| Defensive coordinator | Dashawn Elmstone | 45 | 11.7 | C+ |  | Professional |
+| Special teams coordinator | Landon Fairland | 45 | 7.5 | B |  | Locker-room cancer |
+| General manager | Darquan Norman | 47 | 10.6 | B- |  | Professional |
+| Director of player personnel | Raandre Rockcott | 52 | 12.5 | B | FB | Steady |
+| College scout | Brett Drumworth | 31 | 9.6 | B- | WR | Steady |
+| College scout | Ashton Melland | 42 | 15.7 | A- | DL | Steady |
+| Pro scout | Shamar Radstone | 56 | 13.1 | B | WR, FB | Mercenary |
+| Position coach (offence) | Jovan Joiner | 40 | 12.5 | C+ |  | Professional |
+| Position coach (offence) | Demario Deanstone | 43 | 13.4 | B- |  | Steady |
+| Strength and conditioning coach | Benny Young | 58 | 12.7 | C |  | Competitor |
+| Team doctor | Iosefa Rockcombe | 46 | 10.7 | D |  | Steady |
+| Head athletic trainer | Derwin Garrson | 43 | 9.5 | C |  | Steady |
+| President of business operations | Dashawn Eastford | 46 | 9.9 | D+ |  | Steady |
+| Marketing and sales director | Silas Wadfield | 49 | 10.7 | C- |  | Steady |
+| PR director | Emmett Drumden | 48 | 10.3 | D+ |  | Competitor |
+| College scout | Myles Carrmore | 57 | 12.4 | B | WR, RB | Mercenary |
+| College scout | Leandro Saxings | 50 | 10.4 | B- | RB, FB | Grinder |
+| College scout | Jonas Falwell | 48 | 12.0 | B+ | FB | Competitor |
+| College scout | Lonnie Harfield | 49 | 10.7 | B- | LB | Steady |
+| Pro scout | Thomas Claydale | 46 | 11.7 | B+ | WR, RB | Steady |
 
 ## Roster (true ratings)
 

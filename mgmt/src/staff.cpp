@@ -91,6 +91,22 @@ StaffDefs load_staff_defs(const DataDir& dir)
         s.assignments[it.key()] = a;
     }
     s.personalityDrift = j.value("personalityDrift", Json::object());
+    s.duties = j.value("duties", Json::object());
+    if (s.duties.contains("list"))
+        for (const auto& x : s.duties.at("list")) {
+            DutyDef d;
+            d.id = x.at("id").get<std::string>();
+            d.label = x.value("label", d.id);
+            d.side = x.value("side", "");
+            d.group = x.value("group", "");
+            d.only = x.value("only", "");
+            d.defaultRole = x.value("default", "");
+            d.load = x.value("load", 2.0);
+            d.shareable = x.value("share", true);
+            for (const auto& r : x.value("ratings", Json::array())) d.ratings.push_back(r.get<std::string>());
+            if (x.contains("uncovered")) { d.coverDuty = x.at("uncovered")[0].get<std::string>(); d.coverShare = x.at("uncovered")[1].get<double>(); }
+            s.dutyList.push_back(d);
+        }
     const Json pr = j.at("practiceReports");
     for (const auto& x : pr.at("offence")) s.offenceGroups.push_back(x.get<std::string>());
     for (const auto& x : pr.at("defence")) s.defenceGroups.push_back(x.get<std::string>());

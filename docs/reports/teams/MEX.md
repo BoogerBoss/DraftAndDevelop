@@ -13,23 +13,28 @@ _Huge fan base, altitude; first team outside the US_
 
 | Role | Name | Age | Fit for role (1–20) | Scout grade | Expertise | Personality |
 |---|---|---|---|---|---|---|
-| Head coach (defence) | Mosese Forbes | 55 | 13.7 | Average |  | Steady |
-| Offensive coordinator | Tyson Lang | 53 | 11.7 | Average |  | Grinder |
-| Defensive coordinator | Lewis Dalhurst | 55 | 10.8 | Average |  | Mentor |
-| Special teams coordinator | Axel Bannister | 60 | 13.7 | Good |  | Steady |
-| General manager | Ronald Sherridge | 46 | 13.4 | Good |  | Locker-room cancer |
-| Director of player personnel | Brett Hilliard | 61 | 12.0 | Good | RB, WR | Steady |
-| College scout | Nico Falson | 45 | 13.0 | Good | LB, OL | Professional |
-| College scout | Mack Warby | 48 | 12.5 | Good | Edge, LB | Coaster |
-| Pro scout | Sione Rockings | 46 | 11.6 | Good | CB | Steady |
-| Position coach (offence) | Kenrick Crossworth | 55 | 12.0 | Average |  | Competitor |
-| Position coach (defence) | Charlie Southings | 43 | 11.4 | Good |  | Steady |
-| Strength and conditioning coach | Lance Sherlow | 52 | 14.7 | Poor |  | Coaster |
-| Team doctor | Kendrick Salave | 39 | 13.3 | Average |  | Grinder |
-| Head athletic trainer | Craig Bradby | 51 | 14.5 | Average |  | Steady |
-| President of business operations | Kenjuan Garrson | 41 | 13.0 | Poor |  | Competitor |
-| Marketing and sales director | Teronte Warley | 42 | 12.7 | Poor |  | Steady |
-| PR director | Marcel Stockwick | 44 | 13.7 | Poor |  | Steady |
+| Head coach (defence) | Mosese Forbes | 55 | 13.7 | C |  | Steady |
+| Offensive coordinator | Tyson Lang | 53 | 11.7 | C+ |  | Grinder |
+| Defensive coordinator | Lewis Dalhurst | 55 | 10.8 | C |  | Mentor |
+| Special teams coordinator | Axel Bannister | 60 | 13.7 | B |  | Steady |
+| General manager | Ronald Sherridge | 46 | 13.4 | B |  | Locker-room cancer |
+| Director of player personnel | Brett Hilliard | 61 | 12.0 | B | RB, WR | Steady |
+| College scout | Nico Falson | 45 | 13.0 | B | LB, OL | Professional |
+| College scout | Mack Warby | 48 | 12.5 | B | Edge, LB | Coaster |
+| Pro scout | Sione Rockings | 46 | 11.6 | B | CB | Steady |
+| Position coach (offence) | Kenrick Crossworth | 55 | 12.0 | C |  | Competitor |
+| Position coach (defence) | Charlie Southings | 43 | 11.4 | B- |  | Steady |
+| Strength and conditioning coach | Lance Sherlow | 52 | 14.7 | C- |  | Coaster |
+| Team doctor | Kendrick Salave | 39 | 13.3 | C+ |  | Grinder |
+| Head athletic trainer | Craig Bradby | 51 | 14.5 | C |  | Steady |
+| President of business operations | Kenjuan Garrson | 41 | 13.0 | D |  | Competitor |
+| Marketing and sales director | Teronte Warley | 42 | 12.7 | C- |  | Steady |
+| PR director | Marcel Stockwick | 44 | 13.7 | C- |  | Steady |
+| College scout | Pace Sumwin | 51 | 12.8 | B | CB | Professional |
+| College scout | Jaden Penard | 44 | 12.9 | B+ | QB, TE | Steady |
+| College scout | Callum Stonewell | 39 | 12.5 | B | S, Edge | Coaster |
+| College scout | Lamar Harley | 36 | 12.8 | B- | DL | Hothead |
+| Pro scout | Alofa Birchfield | 55 | 10.5 | B- | Edge | Steady |
 
 ## Roster (true ratings)
 

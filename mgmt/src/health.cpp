@@ -101,6 +101,12 @@ void rating_loss(World& w, Player& p, PlayerFile& f, const std::string& team, co
     };
     for (int i : rating_ids(w, T.at("primary"))) owe(i, 1.0);
     for (int i : rating_ids(w, T.at("secondary"))) owe(i, 0.5);
+    // #25 section 2: a serious injury reopens the ratings it can lower, so the loss isn't shown exactly the day it happens
+    if (std::find(w.fog.bands.injuryTiers.begin(), w.fog.bands.injuryTiers.end(), tier) != w.fog.bands.injuryTiers.end()) {
+        std::vector<int> ids = rating_ids(w, T.at("primary"));
+        for (int i : rating_ids(w, T.at("secondary"))) ids.push_back(i);
+        band_injury_reopen(w, team, p, ids);
+    }
     // the potential roll: tier base x the type x healing x a repeat on the same part x physios, capped
     const Json& PL = RL.at("potential");
     double chance = PL.at("chance").value(tier, 0.0) * T.value("potential", 1.0) * (1.5 - heal / 20.0) * physio;
@@ -592,7 +598,7 @@ std::pair<double, double> season_band(const World& w, const std::string& team, c
         width = f->second.bandWidth;
         open = std::max(f->second.bandOpen, 1e-9);
     }
-    if (width <= 0) return {static_cast<double>(p.overall), 0.0}; // exact
+    if (width <= w.fog.bands.exactAt) return {static_cast<double>(p.overall), 0.0}; // exact
     const double left = std::clamp(width / open, 0.0, 1.0);
     // until it narrows, the centre leans toward last year's version (regression stays hidden), plus the
     // reader's centre error (#28: sd 0.5 + 2.5 x (1 - A / 20) while open)
