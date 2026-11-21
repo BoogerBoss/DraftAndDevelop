@@ -1,6 +1,10 @@
 # #10 League moves and news — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation order. Not current until approved._
+_Status: **approved by Rob 2026-11-20** with every question yes and these changes: channels compete on value (§1); no
+weekly volume cap (§1); deadline buyers and sellers from #9's season worth; #10 decides whether, when and why, #40 how
+(§1); injury-report bending odds and a relationship cost when caught (§2); rumours from any real activity (§6);
+power rankings blend results, public roster view, form and expectation (§7); words per #24 (§3, §4, §6). Group 6.
+Folded into 00 §16. Every number is a placeholder to tune._
 
 ## What exists today
 
@@ -75,7 +79,11 @@ reason ("starting LT out 6 weeks", "no starter-quality CB after this season", "o
 list **surplus** (a fourth starter-quality guard) and **dead weight** (overpaid low performers, genre-systems-review.md
 13.9).
 
-**Step 2 — Pick a channel per need**, cheapest sensible first, weighted by philosophy (03 B9):
+**Step 2 — Pick a channel per need.** Every channel open at that moment is a candidate, valued with #9: how much
+better the team gets, minus what it costs (money, picks, a roster spot, its waiver priority). **The best value wins**
+(Rob 2026-11-20): a waiver claim much better than the backup beats the depth chart; a slightly better one doesn't. The
+order below only breaks near-ties and sets which channels are searched first; philosophy (03 B9) shifts how much cost
+a GM accepts for an upgrade:
 
 | Need | Channels in order (default) | Philosophy shifts |
 |---|---|---|
@@ -89,6 +97,17 @@ list **surplus** (a fourth starter-quality guard) and **dead weight** (overpaid 
 **Step 3 — Act through the normal tools** (sign, trade, claim, cut, extend, tag), valued by #9, inside the cap and
 roster rules. A need, once filled, leaves the list (13.9: no double-filling).
 
+**#10 and #40 (Rob 2026-11-20):** #10 decides **whether, when and why** (the audit, the needs list, valuing each open
+channel, the recorded reason); **#40's engine** does **how** (building and raising a free-agent bid, structuring an
+extension or restructure, June-1 timing, tag or let walk, waiver priority). #40 prices the options #10 compares:
+- *"Starting LT leaves after this season":* #10 lists the need; #40 prices extend now, next year's market and the
+  draft; #10 picks "extend now: cheaper than the market" and records it; #40 builds the offer and runs the talks.
+- *"Over the cap by $4M next March":* #10 spots it; #40's cap planner prices restructure X, cut Y (with dead money)
+  and trade Z; #10 picks the best and records "cut for cap space".
+
+**Deadline buyers and sellers** come from #9's **season worth** (games left × playoff odds), not a separate seller
+rule; young stars keep their price (#9 §10).
+
 **Cadence** (existing timing kept; placeholders):
 
 | When | What runs |
@@ -101,8 +120,9 @@ roster rules. A need, once filled, leaves the list (13.9: no double-filling).
 | Deadline week and day | Buyers and sellers (existing deadline sellers) |
 | Black Monday | Staff firings and the carousel (09 5h) |
 
-**Volume per team** is capped per week (placeholder: 2 trades, 3 signings outside FA) and tuned to trade-patterns.md's
-league targets (40–70 player trades a year, in three bursts: pre-draft, cut-down, deadline).
+**Volume is never capped** (Rob 2026-11-20: odds, not guardrails). It comes from needs, #9's prices and the season
+worth, and the soak checks it against trade-patterns.md's league targets (40–70 player trades a year, in three bursts:
+pre-draft, cut-down, deadline; about 90 trades a season counting pick-only deals, management's tuned figure).
 
 ### 2. League-wide injuries
 - **Where they come from:** games (the sim's contact model for every game, played or simmed, 00 §9; today's Poisson
@@ -111,10 +131,20 @@ league targets (40–70 player trades a year, in three bursts: pre-draft, cut-do
 - **How the league learns:** through each team's **published injury report** (04 P3), and through IR moves in the
   transaction log. AI teams bend their reports, so news says "Questionable (ankle)" even when the truth is worse; the
   truth shows when he misses games or goes on IR.
+- **How often they bend** (Rob 2026-11-20: rarely; placeholders): about **1 in 10** listed players is shown one step
+  better than the truth; two steps about 1 in 100; an Out player is never listed healthy. The chance rises with the
+  stakes (a playoff race, a star, a division rival) and a ruthless GM or coach, and falls after being caught. Research
+  real "Questionable" play rates before tuning.
+- **The cost of being caught** is relationships, not money (a league fine is too small to matter): a caught bend
+  lowers the team's relationship with other GMs and with opposing coaches and coordinators. Scoped in detail in
+  backlog #5 (relationships). Applies to you too.
 - **Recap and news:** notable injuries are ranked by public profile, **upcoming opponents first** (09 Seg 2), then your
   division, then the rest.
 
 ### 3. The "why": reasons recorded at decision time
+**Where the why shows:** the Transaction log's Why column, every headline and feed item, live-event tickers, the
+trade card, the team page's recent moves and the player page's transactions.
+
 Every transaction gains four fields: **reason** (a code from a data catalogue), **decider** (the GM, or you, or a staff
 member you delegated to), **lean** (the philosophy scale that tipped it, if any) and **public line** (the words). The
 reason is the decision's real top term from #9 or the audit, never a number.
@@ -147,7 +177,8 @@ media draft grades · the coaching carousel · league rulings (05 S5) · prospec
 **Newsworthiness** (placeholders): score = **public profile** × **move size** + **relevance to you**.
 - Public profile: the consensus tier of the player (the public / media view, 00 §8 "consensus"), honours, contract size,
   starting role, draft round for rookies, membership of the core cast (05 #16, which should also be picked on public
-  profile). **Never true ratings.**
+  profile). **Never true ratings.** The player's tier is his **public letter** (#24's letters for players not on your
+  team): e.g. B or above can headline, C+ goes to the feed (placeholder cut-offs).
 - Move size: trade > signing (by contract share of the cap) > extension > cut > claim; injury by weeks out.
 - Relevance: your team, your division, your next two opponents, players on your shortlists or alerts, your former
   players and staff.
@@ -178,18 +209,21 @@ R. Ellery from Denver** for a 2028 3rd: Denver (2–7) are building for 2029." T
 - **Team page (6c):** recent moves with their whys. **Player page (6a):** his transactions with whys.
 - **To-do:** never for league news; only your **player alerts** (6d) and shortlist rules, rolled up as FYI.
 
-### 6. Rumours from real talks
-Real AI–AI talks that fail (a call that got no deal) and players the AI shops (For sale, or surplus in its audit) can leak
-as **rumours** (09 5b): the chance rises with the deadline and the offseason, and the **accuracy** of what reaches you
+### 6. Rumours from real activity
+Any real activity, ongoing or failed, can leak as a **rumour** (09 5b; Rob 2026-11-20): trade talks open or dead,
+players shopped (For sale, or surplus in the audit), free-agent interest and visits, extension talks stalling,
+holdouts, coach and GM interviews, cut candidates. Each carries a **likelihood word** and the meter (#24 ladder E:
+"Columbus shopping CB Ellery: Likely"). the chance rises with the deadline and the offseason, and the **accuracy** of what reaches you
 depends on your pro scouts and your GM's relationships rating (09 5b). Some rumours are stale or planted (02 E4, poisoning
 the water, nice to have). A rumour that comes true becomes news.
 
 ### 7. Weekly recap and power rankings
 - **Recap:** as agreed in 09 Seg 2 (Our game, Scores, Standings, Around the league). The code's `WeekRecap` lines become
   the Scores view's data; Around the league uses §4.
-- **Power rankings** (a view of Standings, 09 Seg 1): the **media's** weekly ranking from public facts only (placeholder
-  weights): point differential and record this season 70 %, the preseason media expectation 30 % fading to 0 by week 8,
-  ± recent form. Each row: rank, movement arrow, record and a one-line blurb from that team's top headline of the week.
+- **Power rankings** (a view of Standings, 09 Seg 1): the **media's** weekly ranking from public facts only, like real
+  writers' lists (Rob 2026-11-20; placeholder weights): **results** (record, point differential, strength of
+  schedule), the **public view of the roster** (star power, the QB, key injuries), **recent form**, and the preseason
+  expectation fading to 0 by week 8, plus a small seeded **narrative lean** (a hot team jumps a little too far). Each row: rank, movement arrow, record and a one-line blurb from that team's top headline of the week.
   It's opinion, not your staff's view, so it carries no confidence meter.
 
 ### 8. The storyteller's boundary
@@ -233,6 +267,8 @@ policy). Every AI move goes through the same tools and rules as yours (03 #39).
 | Transactions with a reason code | 100 % |
 | Headlines a week in season | 6–10 (≤ 15 deadline day) |
 | Headlines naming a player whose public tier is below "starter" without a relevance reason | 0 |
+| Trade and signing volume by team and window (no cap; emerges from needs and prices) | in the targets above |
+| Injury-report bends: share of listed players, share caught | ~10 %, tune to research |
 | Needs filled twice in one week by the same team | 0 |
 | Sim time per season with the audit on | within the 08 X7 budget |
 
@@ -249,6 +285,8 @@ policy). Every AI move goes through the same tools and rules as yours (03 #39).
   and news; add power rankings. Saves migrate forward (old entries get reason "unknown").
 
 ## Questions for Rob
+_All eight settled yes on 2026-11-20._
+
 1. **One decision loop with a shared weekly needs list** for every AI team and your delegated GM. _Recommend yes._
 2. **News judged on public profile, never true ratings** (fixes today's leak). _Recommend yes._
 3. **AI moves show their real reason in words**, with the philosophy label when it decided the move. _Recommend yes._

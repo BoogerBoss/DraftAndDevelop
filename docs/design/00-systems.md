@@ -368,7 +368,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
   aggravation 20 % / 35 %; **your call at the Friday stop** (Play · limited snaps · Sit); rushing a return raises
   re-injury risk only. Soak: physical ratings must not drift down league-wide.
-- **Injury report (04 P3):** published league-wide; fines if caught misleading; AI teams bend theirs; players react by
+- **Injury report (04 P3):** published league-wide; caught misleading costs relationships with other GMs and coaches (#10, #5); AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
   **In-game energy** (0–100): each play costs what he did (uninvolved 0.5 · light 1 · normal 3.5 · hard 6 · a long run
@@ -620,6 +620,15 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   (a view of Standings, 09). Player social posts later.
 - **Records (08 8.7, 8.8; 02 #27):** stats, records, history and a transaction log; the league almanac with everything
   cross-linked; career stats, awards and the Hall of Fame. The set history (§1) seeds all of it.
+- **League moves and news (#10, approved 2026-11-20; proposals/10-league-moves-news.md):** one AI decision loop for
+  every AI team and your delegated GM: a weekly roster audit builds one needs list (its own view); every open channel
+  competes on #9 value minus cost; no volume cap; #10 decides whether, when and why, #40's engine how. Every move
+  records its real reason, decider and philosophy lean as a public line (Transaction log Why column, headlines,
+  tickers, trade card, team and player pages). News is a view of what happened, judged on public profile (public
+  letters) and relevance to you, never true ratings: headlines 6–10 a week, a feed, the log, small moves rolled up.
+  Injuries as each team published them (about 1 in 10 bent one step; caught bends cost relationships, #5). Rumours
+  from any real activity, with a likelihood word. Media power rankings from results, the public roster view, form and
+  a fading preseason expectation.
 - **Later:** honours (retired numbers, ring of honour, Hall of Fame vote stories, contract history; 08 8.9), sons of
   former players (02 #28), franchise legacy traits.
 - v1: stages 4–6; honours stage 7.
@@ -643,7 +652,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
-   memories brought up later, practice fights. (Keep "events change mood, never personality".)
+   memories brought up later, practice fights. (Keep "events change mood, never personality".) **Also scope
+   (Rob 2026-11-20, from #10):** a caught lie on the injury report lowers the team's relationships with other GMs and
+   with opposing coaches and coordinators (the real cost; a league fine is too small to matter); applies to you and AI
+   teams.
 6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
    uniting behind a demand, holdout → public trade demand, letting an agent seek a trade.
 7. **Promises with conditions:** measurable targets with tracked progress (e.g. "start if your grade is 70+ over 4
@@ -654,7 +666,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 9. ~~**AI valuation rules:**~~ **Done (approved 2026-11-20; proposals/09-ai-valuation.md).** Value from the AI's own scouted view, never the displayed overall; no buying a star with
    quantity; pick value from the team's strength after the trade; conditional picks priced at their real chance;
    market-clearing free-agent asks; negotiation patience and walk-away.
-10. **League moves and news:** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the
+10. ~~**League moves and news:**~~ **Done (approved 2026-11-20; proposals/10-league-moves-news.md).** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the
     transaction log becomes news with the AI GM's real "why". The storyteller keeps stories and decision cards.
 11. **Succession planner:** a 3-season future depth chart with contract ends, cliff ages and rookie-deal dates.
 12. **Roster management** (merged with #39, Rob 2026-11-20): saved depth charts and a rule that the AI keeps your
