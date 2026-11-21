@@ -652,10 +652,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
-   memories brought up later, practice fights. (Keep "events change mood, never personality".) **Also scope
-   (Rob 2026-11-20, from #10):** a caught lie on the injury report lowers the team's relationships with other GMs and
-   with opposing coaches and coordinators (the real cost; a league fine is too small to matter); applies to you and AI
-   teams.
+   memories brought up later, practice fights. (Keep "events change mood, never personality".) Designed with #53
+   (injury-report lies cost relationships with other GMs and coaches).
 6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
    uniting behind a demand, holdout → public trade demand, letting an agent seek a trade.
 7. **Promises with conditions:** measurable targets with tracked progress (e.g. "start if your grade is 70+ over 4
@@ -847,6 +845,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     reactions), your analytics department and staff (#14), the advanced stats and models it produces, how its advice
     and reports are presented (win probability, 4th-down advice, draft models), and how much the AI's view trusts the
     numbers (#9 and #14's weight built as one mechanism).
+53. **Injury-report integrity** (Rob 2026-11-20, from #10; listed on its own so it isn't missed): AI teams bend
+    about 1 in 10 listed players by one step (#10 §2); what counts as caught, and the cost: relationships with other
+    GMs and with opposing coaches and coordinators drop (a league fine is too small to matter). Applies to you and AI
+    teams; how long the memory lasts, and whether players, media or the league office react. Designed with #5.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
