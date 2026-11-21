@@ -38,3 +38,47 @@ or gets hurt. Code: `projection.cpp`.
 
 **V7. The role overall.** #9 §1: valued at the role he'd fill on this team. Choice: the team's belief of his overall
 plus his scheme fit there (the same fit World::value uses). Role overalls per slot come with #12's packages later.
+
+## AV2
+
+**V8. One valuation for roster decisions too.** #9 principle 8: one valuation for everyone. `World::value` (cuts, FA
+fills, claims, the practice squad, depth) now reads the player over the GM's horizon from the team's own projection at
+its risk quantile; a season the team doesn't expect to have him counts at the position's replacement level, and a free
+agent is read as a one-year signing he may re-sign after (Y2 0.45, then × 0.7). Without the replacement fill, a
+veteran on a one-year deal escaped his decline entirely (claims went 185 → 444 in two seasons). Code: `valuation.cpp`
+`horizon_overall`, `world.cpp`.
+
+**V9. A narrower future band, even growth to the peak, decline from the body's peak.** With #11's ±2 a season read
+at the fog work's 15th percentile, a young player's Y4 lost ~6 points and veterans were kept (players 30+ went 17.6 →
+23 %). Choices: the band widens 1.0 a season (not 2); a young player closes the gap to his believed potential evenly
+by the peak's start; decline starts at the areas' peak ends weighted physical 0.8 · technical 0.2. Data:
+`projection.bandPerYear`, `growthShare`, `endWeights`.
+
+**V10. A share of the old age charge stays in the roster value.** Even so, the horizon read kept too many veterans
+in two-season runs (30+ 22.7 % against 14–19; with the whole old charge 13.5 %), and half of it ran young over ten
+seasons (11.0 %). Choice: World::value keeps 0.3 of policy.json's agePenalty (1.5 a year past the group's age) on top
+of the projection: the staff's caution about age the projection doesn't see yet. Ten seasons: 30+ 13.1 % (AV1 13.2).
+Retune or drop when the projection reads development labels. Data: `value.worldAgePenalty`.
+
+**V11. Claim margin 2 → 3.** Claims were 282–339 a season in two-season runs with the new read; 3 brought them to
+~247 over two seasons, but ten seasons still run 315 (watch). Left for AV7's needs list and AV9. Data: `policy.json`
+claimMargin.
+
+**V12. Replacement level.** #9 §2: the best of its own backups, the free-agent pool and a late-round rookie. Choice:
+one league level per group, the overall of the league's rostered player at rank 1.5 × starters × teams (a cheap
+starter-to-backup level; deep groups such as RB sit higher), cached per day. Per-team replacement (its own backups)
+is what AV3's marginal team value adds. Data: `value.replacementRank`.
+
+**V13. Season worth as written.** Y1 × (games left + expected playoff games) ÷ a full season × (0.3 + 0.7 × odds).
+In preseason an average team's Y1 is worth about 0.68 of the table, a strong one about 0.9, a weak one about 0.45:
+every GM leans a little toward the future in the offseason. Odds are the team's own: its record plus the games left at
+a logistic of its strength (its own read of its starters) against the league's, against a playoff line of 56 % of a
+full season's wins. Data: `value.outlook`.
+
+**V14. Win-now multipliers removed in AV2.** `winNowPerPoint` (players and picks) and draft.json's future-pick
+`winNowShift` are gone; AV3's pick horizon factor prices the lean on picks once. Between the two commits picks carry
+no lean.
+
+**V15. Role per season from the projected depth chart only.** The old starter-at-a-need tiers (1.25, 1.35 from
+`need_gap`) are dropped from player value: need belongs to AV3's marginal team value and AV7's needs list. Data:
+trades.json `roleScale` starter / firstBackup / backup.

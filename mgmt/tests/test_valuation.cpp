@@ -111,3 +111,96 @@ TEST_CASE("AV1 projected depth: best projected first per group and season; playe
     for (const auto& [g, v] : d.seasons[3]) y4 += v.size();
     CHECK(y4 < y1);
 }
+
+TEST_CASE("AV2 horizon: weights by lean sum to one; win-now GMs weight this season more; a lost season moves weight on")
+{
+    Lab L;
+    auto& ph = L.w.teams.at(L.A).philosophy.scale;
+    ph["win_now"] = 20;
+    const auto now = horizon_weights(L.w, L.A);
+    ph["win_now"] = 1;
+    const auto later = horizon_weights(L.w, L.A);
+    CHECK(now[0] + now[1] + now[2] + now[3] == doctest::Approx(1.0));
+    CHECK(later[0] + later[1] + later[2] + later[3] == doctest::Approx(1.0));
+    CHECK(now[0] > later[0] + 0.2);
+    CHECK(later[3] > now[3]);
+    // the owner's horizon moves the lean up to 2 points
+    ph["win_now"] = 10;
+    L.w.teams.at(L.A).owner.scales["horizon"] = 1;
+    const double eager = effective_lean(L.w, L.A);
+    L.w.teams.at(L.A).owner.scales["horizon"] = 20;
+    const double patient = effective_lean(L.w, L.A);
+    CHECK(eager == doctest::Approx(12.0));
+    CHECK(patient == doctest::Approx(8.0));
+}
+
+TEST_CASE("AV2 season worth: (games left + playoff games) / season x (0.3 + 0.7 x odds); 2-9 sells, 8-3 buys")
+{
+    Lab L;
+    const SeasonOutlook pre = season_outlook(L.w, L.A);
+    CHECK(pre.gamesLeft == doctest::Approx(pre.fullSeason));
+    CHECK(pre.worth > 0.3);
+    CHECK(pre.worth <= 1.2);
+    // fake a 2-9 start for A and an 8-3 start for B
+    auto& res = L.w.season.results;
+    res.clear();
+    for (int i = 0; i < 11; ++i) {
+        GameResult a;
+        a.week = i + 1;
+        a.home = L.A;
+        a.away = "ZZZ";
+        a.homeScore = i < 2 ? 21 : 10;
+        a.awayScore = 14;
+        res.push_back(a);
+        GameResult b = a;
+        b.home = L.B;
+        b.homeScore = i < 8 ? 21 : 10;
+        res.push_back(b);
+    }
+    L.w.season.season = horizon_first_season(L.w);
+    L.w.season.complete = false;
+    const SeasonOutlook bad = season_outlook(L.w, L.A), good = season_outlook(L.w, L.B);
+    CHECK(bad.odds < 0.15);
+    CHECK(good.odds > 0.6);
+    CHECK(bad.worth < 0.25);
+    CHECK(good.worth > 0.25);
+    CHECK(good.worth > 2 * bad.worth);
+}
+
+TEST_CASE("AV2 player value: over replacement, from the team's own view; young growth vs a declining veteran by lean")
+{
+    Lab L;
+    // replacement levels: every group has one, below its best players
+    for (const char* g : {"QB", "RB", "WR", "OL", "DL", "LB", "CB", "S"}) {
+        const double rep = replacement_level(L.w, g);
+        CHECK(rep > 40);
+        CHECK(rep < 80);
+    }
+    CHECK(value_curve(L.w, 85) > 4 * value_curve(L.w, 70));
+    // a good young player and a declining veteran on A: the rebuild GM likes the young one more than the win-now GM
+    const Player *young = nullptr, *vet = nullptr;
+    for (const Player* p : roster(L.w, L.A)) {
+        const Belief b = believed(L.w, L.A, *p);
+        if (p->age <= 24 && b.potential > b.overall + 5 && b.overall >= 65 && (!young || b.overall > believed(L.w, L.A, *young).overall)) young = p;
+        if (p->age >= 31 && b.overall >= 70 && p->group != "ST" && p->group != "QB" && (!vet || b.overall > believed(L.w, L.A, *vet).overall)) vet = p;
+    }
+    REQUIRE(young);
+    REQUIRE(vet);
+    auto& ph = L.w.teams.at(L.A).philosophy.scale;
+    ph["win_now"] = 1;
+    const double yR = player_value(L.w, L.A, *young).value, vR = player_value(L.w, L.A, *vet).value;
+    ph["win_now"] = 20;
+    const double yW = player_value(L.w, L.A, *young).value, vW = player_value(L.w, L.A, *vet).value;
+    CHECK(yR / std::max(1e-9, vR) > yW / std::max(1e-9, vW));
+    CHECK(vW > vR);
+    // a cautious GM reads an unknown player lower than an aggressive one (the quantile)
+    const Player* other = nullptr;
+    for (const Player* p : roster(L.w, L.B))
+        if (known_pct(L.w, L.A, *p, TrFootball) < 50 && believed(L.w, L.A, *p).overall >= 72) { other = p; break; }
+    REQUIRE(other);
+    ph["aggressive"] = 1;
+    const double cautious = player_value(L.w, L.A, *other).value;
+    ph["aggressive"] = 20;
+    const double bold = player_value(L.w, L.A, *other).value;
+    CHECK(bold > cautious);
+}

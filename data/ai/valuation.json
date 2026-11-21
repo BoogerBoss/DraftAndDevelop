@@ -9,15 +9,17 @@
   "projection": {
     "seasons": 4,
     "areaWeights": [0.5, 0.3, 0.2],
-    // Growth: each season before the peak starts he closes growthShare of the gap to his believed potential, during
-    // the peak peakGrowthShare; never past the potential.
-    "growthShare": 0.35, "peakGrowthShare": 0.12,
+    // When decline starts: the areas' peak ends weighted by endWeights (the body goes first; V9).
+    "endWeights": [0.8, 0.2, 0.0],
+    // Growth: before the peak starts he closes the gap to his believed potential evenly by the peak's start (at
+    // least growthShare of what is left a season), during the peak peakGrowthShare; never past the potential.
+    "growthShare": 0.25, "peakGrowthShare": 0.15,
     // Decline: after the peak ends, declinePerYear x the position's declineMultiplier a season; from the cliff,
     // cliffPerYear more (02 cliff-age row: about -2 to -3 a year, after the cliff -5 to -7).
     "declinePerYear": 2.5, "cliffPerYear": 4.0,
     // The band (one sd, overall points): this season's belief sd, plus bandPerYear a season ahead (added in
-    // quadrature), plus potentialShare of the potential band's sd for each season he is still growing.
-    "bandPerYear": 2.0, "potentialShare": 0.5,
+    // quadrature; #11 says about 2, read at the risk quantile that discounts young players' futures twice, V9), plus potentialShare of the potential band's sd for each season he is still growing.
+    "bandPerYear": 1.0, "potentialShare": 0.5,
     // Health: a player out now misses the middle of his seen recovery range (games) of this season; a share of
     // reinjuryWiden points of band per season while a re-injury window is open.
     "reinjuryWiden": 1.5,
@@ -53,6 +55,7 @@
     "depthMinKeep": 0.5,
     // A deadline seller discounts (trades.json deadline.sellerDiscount) only players whose value is at least this
     // share in Y1 (#9 section 10: veterans and expiring deals; young stars keep their price).
-    "sellerY1Share": 0.5
+    "sellerY1Share": 0.5,
+    "worldAgePenalty": 0.3
   }
 }

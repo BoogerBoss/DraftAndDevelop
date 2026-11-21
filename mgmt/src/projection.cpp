@@ -22,15 +22,18 @@ Curve curve_of(const World& w, const Player& p)
     Curve c;
     const GroupDef& g = w.pd.group(p.group);
     const Json& aw = P(w).at("areaWeights");
-    double ws = 0, s0 = 0, s1 = 0;
+    const Json& ew = P(w).contains("endWeights") ? P(w).at("endWeights") : aw;
+    double ws = 0, we = 0, s0 = 0, s1 = 0;
     for (std::size_t a = 0; a < 3; ++a) {
-        const double k = a < aw.size() ? aw[a].get<double>() : 0.0;
         if (g.areaAges[a][1] <= 0) continue;
+        const double k = a < aw.size() ? aw[a].get<double>() : 0.0, ke = a < ew.size() ? ew[a].get<double>() : 0.0;
         ws += k;
+        we += ke;
         s0 += k * g.areaAges[a][0];
-        s1 += k * g.areaAges[a][1];
+        s1 += ke * g.areaAges[a][1];
     }
-    if (ws > 0) { c.peakStart = s0 / ws; c.peakEnd = s1 / ws; }
+    if (ws > 0) c.peakStart = s0 / ws;
+    if (we > 0) c.peakEnd = s1 / we;
     std::array<int, 2> cl = g.cliff;
     if (auto it = g.roleAges.find(p.position); it != g.roleAges.end()) cl = it->second.cliff;
     c.cliff = (cl[0] + cl[1]) / 2.0;
@@ -43,6 +46,7 @@ struct Entry {
     int day = -1;
     std::string teamId, contractId;
     int injuryGames = 0;
+    int overall = -1, age = -1; // a changed player (development, a test's copy) refreshes it
     Projection proj;
 };
 
@@ -69,6 +73,9 @@ Projection build(const World& w, const std::string& team, const Player& p)
     const int n = J.value("seasons", 4);
     const auto c = w.contracts.find(p.id);
     const Contract* con = c == w.contracts.end() || p.teamId.empty() ? nullptr : &c->second;
+    // on waivers his contract waits in waivedContracts (a claim takes it on)
+    if (!con && p.status == Status::Waivers)
+        if (auto wc = w.waivedContracts.find(p.id); wc != w.waivedContracts.end()) con = &wc->second;
     const int lastReal = con ? con->last_real_season() : first - 1;
     const auto f = w.files.find(p.id);
     const int accrued = f == w.files.end() ? 0 : f->second.accrued;
@@ -84,7 +91,8 @@ Projection build(const World& w, const std::string& team, const Player& p)
             const double a = sp.age;
             const double gap = std::max(0.0, pot - r);
             double step = 0;
-            if (a < cv.peakStart) step = gap * J.at("growthShare").get<double>();
+            // before the peak he closes the gap evenly by the peak's start (at least growthShare of it a season)
+            if (a < cv.peakStart) step = gap * std::max(J.at("growthShare").get<double>(), 1.0 / std::max(1.0, cv.peakStart - (a - 1)));
             else if (a <= cv.peakEnd) step = gap * J.at("peakGrowthShare").get<double>();
             if (a > cv.peakEnd) step -= J.at("declinePerYear").get<double>() * cv.decline;
             if (a >= cv.cliff) step -= J.at("cliffPerYear").get<double>();
@@ -151,12 +159,14 @@ const Projection& project(const World& w, const std::string& team, const Player&
     const std::string cid = c == w.contracts.end() ? "" : c->second.id;
     const auto f = w.files.find(p.id);
     const int inj = f == w.files.end() ? 0 : f->second.injuryGames;
-    if (e.day != w.today || e.teamId != p.teamId || e.contractId != cid || e.injuryGames != inj) {
+    if (e.day != w.today || e.teamId != p.teamId || e.contractId != cid || e.injuryGames != inj || e.overall != p.overall || e.age != p.age) {
         e.proj = build(w, team, p);
         e.day = w.today;
         e.teamId = p.teamId;
         e.contractId = cid;
         e.injuryGames = inj;
+        e.overall = p.overall;
+        e.age = p.age;
     }
     return e.proj;
 }

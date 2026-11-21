@@ -31,7 +31,7 @@
 
   // Waiver claims: a team claims a waived player when his value beats the worst player it would cut
   // for him by at least `claimMargin`.
-  "claimMargin": 2.0,
+  "claimMargin": 3.0,
   // Practice squad: the AI keeps young players with the most growth; veterans only when they beat the
   // youngest by `veteranMargin`.
   "practiceSquadVeteranMargin": 3.0,

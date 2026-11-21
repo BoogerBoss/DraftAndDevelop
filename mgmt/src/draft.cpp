@@ -192,7 +192,7 @@ double future_pick_factor(const World& w, int yearsOut, bool draftDay, const std
     if (F.is_null() || F.empty()) return std::pow(w.draftData.futureDiscount, yearsOut);
     const Json& arr = F.at(draftDay ? "draftDay" : "playerTrades");
     double f = arr[static_cast<std::size_t>(std::min<int>(yearsOut, static_cast<int>(arr.size())) - 1)].get<double>();
-    if (!team.empty() && w.teams.count(team)) f -= F.value("winNowShift", 0.1) * (w.teams.at(team).philosophy.get("win_now") - 10) / 10.0;
+    (void)team; // AV2 (#9 section 5): the GM's lean no longer shifts future picks; AV3's horizon factor prices it once
     return std::clamp(f, 0.2, 1.0);
 }
 

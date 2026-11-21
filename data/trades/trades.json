@@ -31,9 +31,9 @@
   // smallest first. At most maxPerWeek a week.
   "depth": { "chance": 0.22, "minOverall": 60, "maxPerWeek": 4 },
   "capDump": { "tightShare": 0.02, "minExcessM": 4, "takerRoomShare": 0.06, "sweetenerFromRound": 5, "maxPerWeek": 2 },
-  // Philosophy (B9): win-now GMs value players more and picks less (per point from 10); GMs who trade
-  // picks away value picks less.
-  "winNowPerPoint": 0.03, "tradesPicksPerPoint": 0.025,
+  // Philosophy (B9): GMs who trade picks away value picks less (per point from 10). The win-now lean is priced by
+  // the horizon weights (ai/valuation.json value.horizon; #9 section 2), not a flat multiplier.
+  "tradesPicksPerPoint": 0.025,
   // A deal is accepted when what comes in is worth at least (1 + margin) x what goes out; the margin
   // grows with the other team's trade-caution reputation and the tags on the players going out.
   "acceptMargin": 0.05,

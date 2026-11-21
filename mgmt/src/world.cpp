@@ -2,6 +2,7 @@
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/valuation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -218,11 +219,15 @@ double World::value(const Player& p, const std::string& byTeam) const
     const double ageFrom = af == policy.ageFromByGroup.end() ? policy.ageFrom : af->second;
     // FS8 (#25, #36): a team reads its beliefs, never the truth (the league's view, byTeam "", is the truth)
     // Answers (#9 section 3): read at the GM's quantile of the band, so a player a team barely knows is read lower
-    const Belief b = risk_read(*this, byTeam, p);
-    double v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
-    // scheme fit (Topic 4 #1, MG24): his best grade at a role his team's schemes use
-    if (!byTeam.empty() && teams.count(byTeam) && !teams.at(byTeam).roleSnaps.empty())
-        v += schemes.fitWeight * (scheme_fit(*this, byTeam, p) - p.overall);
+    double v;
+    if (byTeam.empty() || !teams.count(byTeam)) {
+        const Belief b = risk_read(*this, byTeam, p);
+        v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    } else
+        // AV2 (#9 sections 1-3, one valuation for everyone): a team reads the player over its GM's horizon from its own
+        // projection at its risk quantile (growth, decline and scheme fit inside), counted by the chance to keep him
+        v = horizon_overall(*this, byTeam, p) - valuationData.at("value").value("worldAgePenalty", 0.0) * policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    // scheme fit (Topic 4 #1, MG24) is inside the projection for a team (projection.cpp, x schemes.fitWeight)
     // value for money (MG24T): what cutting him would save beyond a minimum-salary replacement
     if (policy.costPerMillion > 0 && !byTeam.empty() && p.teamId == byTeam)
         if (auto c = contracts.find(p.id); c != contracts.end() && c->second.teamId == byTeam) {

@@ -3,6 +3,7 @@
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/valuation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -80,46 +81,16 @@ double trade_role_scale(const World& w, const std::string& team, const Player& p
 
 double player_trade_value(const World& w, const std::string& team, const Player& p, bool asOwner)
 {
-    const Json& pv = T(w).at("playerValue");
-    const Belief b = risk_read(w, team, p); // the team's read at its GM's quantile, never the truth (FS8; #9 section 3)
-    double eo = b.overall;
-    if (p.age <= pv.at("youngAge").get<int>()) eo += pv.at("headroomShare").get<double>() * std::max(0.0, b.potential - b.overall);
-    eo += draft_role(w.pd, p).adj; // MG22B: a slot-only receiver or a nose tackle is worth a little less (the group is in the market share below)
-    double v = pv.at("unit").get<double>() * std::pow(pv.at("growth").get<double>(), (eo - pv.at("pivot").get<double>()) / pv.at("step").get<double>());
-    // position
-    auto ts = w.market.topShare.find(pos_key(p));
-    v *= std::pow((ts == w.market.topShare.end() ? 0.05 : ts->second) / T(w).at("position").at("reference").get<double>(), T(w).at("position").at("exponent").get<double>());
-    // age (win-now GMs mind it less)
-    const Philosophy& ph = w.teams.at(team).philosophy;
-    const Json& ag = T(w).at("age");
-    const double perYear = ag.at("perYear").get<double>() * (1.0 - (ph.get("win_now") - 10) * 0.04);
-    v *= std::max(ag.at("floor").get<double>(), 1.0 - perYear * std::max(0, p.age - ag.at("from").get<int>()));
-    // contract surplus
-    if (auto c = w.contracts.find(p.id); c != w.contracts.end()) {
-        const int s = cap_season(w);
-        const Money market = market_apy(w, p, s);
-        double surplus = 0;
-        int years = 0;
-        for (const auto& y : c->second.years)
-            if (y.season >= s && !y.isVoid && !y.option) { surplus += static_cast<double>(market - cap_hit(w, c->second, y.season)); ++years; }
-        const double mx = T(w).at("contract").at("max");
-        if (market > 0) v *= 1.0 + std::clamp(surplus / (3.0 * static_cast<double>(market)), -mx, mx);
-    }
-    // the role he'd have there, need and scheme fit (MG24M; the owner reads his own roster the same way)
-    v *= role_scale(w, team, p);
-    // a deadline seller lets veterans and expiring deals go cheaper
-    if (asOwner && w.teams.at(team).selling && p.age >= T(w).at("deadline").at("vetAge").get<int>()) v *= T(w).at("deadline").at("sellerDiscount").get<double>();
-    v *= 1.0 + (ph.get("win_now") - 10) * T(w).at("winNowPerPoint").get<double>();
-    // the owner's asking price follows the public tag (Franchise player = a king's ransom, For sale = cheaper)
-    if (asOwner) v *= tag_reaction(w, p.id).ask;
-    return v;
+    // AV2 (#9 sections 1-3): contribution over the GM's horizon from the team's own projection, at its risk quantile,
+    // over the position's replacement level, x the contract, counted by the chance to keep him. The old age, role,
+    // win-now and headroom terms live inside the projection and the horizon weights now.
+    return player_value(w, team, p, asOwner).value;
 }
 
 double pick_trade_value(const World& w, const std::string& team, const DraftPick& pk)
 {
     const Philosophy& ph = w.teams.at(team).philosophy;
     double v = pick_value(w, pk, false, team) * (1.0 + pick_class_adj(w, team, pk)); // MG24M: its own view of the class tier and of future picks
-    v *= 1.0 - (ph.get("win_now") - 10) * T(w).at("winNowPerPoint").get<double>();
     v *= 1.0 - (ph.get("trades_picks") - 10) * T(w).at("tradesPicksPerPoint").get<double>();
     return std::max(0.0, v);
 }

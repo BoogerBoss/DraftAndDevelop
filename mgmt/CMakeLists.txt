@@ -59,6 +59,7 @@ add_library(footballmgmt
     src/ladders.cpp
     src/likelihood.cpp
     src/projection.cpp
+    src/valuation.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp

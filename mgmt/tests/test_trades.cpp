@@ -8,6 +8,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/valuation.h"
 
 using namespace fmgmt;
 
@@ -37,26 +38,34 @@ Player* by(World& w, const std::string& team, const std::string& group, bool bes
 
 } // namespace
 
-TEST_CASE("trades: valuation — position, age, contract and public tags matter")
+TEST_CASE("trades: valuation - position, decline, contract and public tags matter (AV2: the horizon value)")
 {
     Lab L;
+    // position: the market's top share (QBs over running backs)
     Player* qb = by(L.w, L.A, "QB");
     Player* rb = by(L.w, L.A, "RB");
-    Player q = *qb, r = *rb;
-    q.overall = r.overall = 85;
-    q.age = r.age = 26;
-    q.id = qb->id;
-    r.id = rb->id;
-    CHECK(player_trade_value(L.w, L.B, q, false) > player_trade_value(L.w, L.B, r, false));
-    Player old = q;
-    old.age = 33;
-    CHECK(player_trade_value(L.w, L.B, q, false) > player_trade_value(L.w, L.B, old, false));
-    const double plain = player_trade_value(L.w, L.A, *qb, true);
+    CHECK(player_value(L.w, L.B, *qb).positionFactor > player_value(L.w, L.B, *rb).positionFactor);
+    // the team's most valuable player: tags move the owner's asking price
+    Player* best = nullptr;
+    double bestV = 0;
+    for (Player* p : L.w.on_team(L.A, Status::Roster)) {
+        const double v = player_trade_value(L.w, L.A, *p, false);
+        if (v > bestV) { bestV = v; best = p; }
+    }
+    REQUIRE(best);
     for (Player* p : L.w.on_team(L.A, Status::Roster)) set_tag(L.w, L.A, p->id, "");
-    REQUIRE(set_tag(L.w, L.A, qb->id, "franchise_player").empty());
-    CHECK(player_trade_value(L.w, L.A, *qb, true) > 1.5 * plain); // a king's ransom
-    set_tag(L.w, L.A, qb->id, "for_sale");
-    CHECK(player_trade_value(L.w, L.A, *qb, true) < plain);
+    const double plain = player_trade_value(L.w, L.A, *best, true);
+    CHECK(plain > 0);
+    REQUIRE(set_tag(L.w, L.A, best->id, "franchise_player").empty());
+    CHECK(player_trade_value(L.w, L.A, *best, true) > 1.5 * plain); // a king's ransom
+    set_tag(L.w, L.A, best->id, "for_sale");
+    CHECK(player_trade_value(L.w, L.A, *best, true) < plain);
+    // contract: the same player is worth less to his team when he is paid more
+    Contract& c = L.w.contracts.at(best->id);
+    const double before = player_trade_value(L.w, L.A, *best, false);
+    for (auto& y : c.years) y.base *= 4;
+    L.w.contracts.at(best->id).id += "x"; // a new contract refreshes the projection
+    CHECK(player_trade_value(L.w, L.A, *best, false) < before);
 }
 
 TEST_CASE("trades: legality — window, ownership, rosters and the cap")
