@@ -788,7 +788,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     code auto-protects the four most valuable at the cut-down), the cut-down to 53, practice-squad elevations and
     call-ups, IR and return designations, waivers and claims, roster-limit warnings, and how it all shows on the roster
     page (Rob 2026-11-20).
-40. **Trades, contracts, free agency and signings: screens and engine** (merged with #50, Rob 2026-11-20). The
+40. **Trades, contracts, free agency and signings: screens and engine** (merged with #50, Rob 2026-11-20; proposal: proposals/40-trades-contracts-fa.md). The
     review (Rob 2026-11-20): the trade screen and trade finder,
     extensions, holdouts, tags, rookie deals, the free-agency days, how AI GMs behave and are labelled (the
     "Cutthroat" GM label clashes with the team identity: rename, #24 Q7). #9 (AI valuation) and #10 (league moves)
