@@ -4,6 +4,7 @@
 #include "footballmgmt/ladders.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
+#include "footballmgmt/likelihood.h"
 
 #include <algorithm>
 #include <set>
@@ -354,6 +355,8 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 rows.push_back(r);
             }
             sc["prospects"] = rows;
+            // Answers 5: the draft board's "will he declare" for underclassmen before the declare date
+            sc["likelihood"] = OJson::parse(likelihood_json(w, me).dump());
             sc["prospectColumns"] = OJson::array({"id", "name", "group", "consensusRank", "football", "footballNext", "character", "characterNext", "medical", "medicalNext", "notes"});
             OJson cov = OJson::object();
             for (const auto& t : w.L.teams) {

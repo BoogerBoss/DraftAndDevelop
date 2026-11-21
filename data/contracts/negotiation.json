@@ -43,6 +43,19 @@
   // MG24P: teams keep their stars (real top free agents are rarely stars): in a star's final year (overall >=
   // minOverall, age <= maxAge) the AI extends him at camp; in the negotiating window it pays up to
   // limitMultiplier x his market value to re-sign one (loyal GMs a little more, as before).
+  // Likelihood words (Answers 5, Rob 2026-11-20; likelihood.h): ladder E word + meter, first on the player page, the
+  // contract screen and the draft board. Each is a logistic sum of what the team can see.
+  //   leave (your player): won't talk -> `unwilling`; else atAsk + perShort x (1 - offer / ask) (+ perYearOff a year
+  //     off his ask's length); without an offer, at his market value and x fadePerYearLeft a year left on his deal.
+  //   market (another team's player): base, + notContributor (under 30 % of snaps and not a young riser), + old (past
+  //     his GM's keep age), + star (85+, 31 or under), + tight (next year's books over tightAt of the cap), +
+  //     restricted (RFA / ERFA), x fadePerYearLeft a year left. Tuned so the words come true in the soak.
+  //   export: own players within ownYearsLeft, the offer curve at offerPcts of his ask, marketTop others, declareTop.
+  "likelihood": {
+    "leave": { "unwilling": 0.9, "atAsk": -2.0, "perShort": 13, "perYearOff": 0.3, "fadePerYearLeft": 0.5 },
+    "market": { "base": -0.4, "notContributor": 1.6, "old": 1.6, "star": -1.5, "tight": 0.6, "tightAt": 0.92, "restricted": -2.0, "fadePerYearLeft": 0.35 },
+    "export": { "ownYearsLeft": 1, "offerPcts": [80, 90, 100, 110], "marketTop": 60, "declareTop": 200 }
+  },
   "starRetention": { "minOverall": 85, "maxAge": 31, "limitMultiplier": 1.25, "yearsEarly": 1 },
   "coreExtension": { "fromAccrued": 3, "minOverall": 78, "maxAge": 27, "chance": 0.7, "ruthlessPerPoint": 0.04, "capPlanningPerPoint": 0.02 },
   // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of

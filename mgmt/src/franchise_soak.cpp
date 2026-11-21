@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/likelihood.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/schemes.h"
@@ -58,6 +59,8 @@ void record_retirement(World& w, const Player& p)
     r.playerId = p.id;
     r.group = p.group;
     r.position = p.position;
+    r.status = to_string(p.status);
+    r.injuryGames = w.file(p.id).injuryGames;
     w.retirements.push_back(r);
 }
 
@@ -133,6 +136,11 @@ void record_fog_week(World& w, const std::string& when)
         ++rn;
     }
     r["rookieHalfWidth"] = rn ? r2(rw / rn) : 0.0;
+    if (when == "seasonEnd") { // the GMs' aggressive scale this season (the acquisitions split, Answers)
+        Json gm = Json::object();
+        for (const auto& t : w.L.teams) gm[t.id] = w.teams.at(t.id).philosophy.get("aggressive");
+        r["gmAggressive"] = gm;
+    }
     w.fogReports[w.year.season][when] = r;
 }
 
@@ -149,6 +157,60 @@ void record_fog_reopen(World& w)
         ++n;
     }
     w.fogReports[w.year.season]["reopen"] = {{"changedBy3", n}, {"meanError", n ? r2(err / n) : 0.0}, {"narrowestPotential", r2(minPot)}};
+}
+
+Json acquisition_report(const World& w)
+{
+    // team-seasons with a recorded GM scale (season end), and the fifths of that scale
+    std::vector<int> scale;
+    std::set<int> seasons;
+    for (const auto& [y, r] : w.fogReports)
+        if (r.contains("seasonEnd") && r.at("seasonEnd").contains("gmAggressive")) {
+            seasons.insert(y);
+            for (const auto& [t, a] : r.at("seasonEnd").at("gmAggressive").items()) scale.push_back(a.get<int>());
+        }
+    Json out;
+    out["seasons"] = static_cast<int>(seasons.size());
+    if (seasons.empty() || scale.empty()) return out;
+    std::sort(scale.begin(), scale.end());
+    auto pct = [&](double q) { return scale[std::min(scale.size() - 1, static_cast<std::size_t>(q * static_cast<double>(scale.size())))]; };
+    const int p20 = pct(0.2), p40 = pct(0.4), p60 = pct(0.6), p80 = pct(0.8);
+    // group of a GM scale value: 0 bottom fifth (cautious), 1 middle fifth, 2 top fifth (aggressive), -1 none
+    auto group = [&](int a) { return a <= p20 ? 0 : a >= p80 ? 2 : a >= p40 && a <= p60 ? 1 : -1; };
+    int teamSeasons[3] = {0, 0, 0};
+    for (int a : scale)
+        if (group(a) >= 0) ++teamSeasons[group(a)];
+    struct G { int claims = 0, trades = 0, worse = 0, n = 0; double over = 0; } g[4]; // [3] = everyone
+    for (const auto& a : w.acquisitions) {
+        if (!seasons.count(a.season)) continue;
+        const int k = group(a.aggressive);
+        for (int i : {3, k}) {
+            if (i < 0) continue;
+            (a.kind == "claim" ? g[i].claims : g[i].trades)++;
+            ++g[i].n;
+            g[i].worse += a.truth < a.read;
+            g[i].over += a.read - a.truth;
+        }
+    }
+    int trades = 0; // every trade (player, deadline, cap dumps, picks), as the league's own "All trades a year" counts them
+    auto in_seasons = [&](int day) { const CivilDate c = civil(day); return seasons.count(c.month < 3 || (c.month == 3 && c.day < 11) ? c.year - 1 : c.year) > 0; };
+    for (const auto& t : w.trades) trades += in_seasons(t.day);
+    for (const auto& t : w.pickTrades) trades += in_seasons(t.day);
+    const double S = static_cast<double>(seasons.size());
+    out["claimsPerSeason"] = r2(g[3].claims / S);
+    out["tradesPerSeason"] = r2(trades / S);
+    out["playersTradedForPerSeason"] = r2(g[3].trades / S);
+    out["worsePct"] = g[3].n ? r2(100.0 * g[3].worse / g[3].n) : 0.0;
+    out["meanOverRead"] = g[3].n ? r2(g[3].over / g[3].n) : 0.0;
+    out["fifths"] = {{"bottomTo", p20}, {"middle", {p40, p60}}, {"topFrom", p80}};
+    const char* names[3] = {"cautious", "middle", "aggressive"};
+    for (int i = 0; i < 3; ++i) {
+        const double ts = std::max(1, teamSeasons[i]);
+        out["byGm"][names[i]] = {{"teamSeasons", teamSeasons[i]}, {"claimsPerTeamSeason", r2(g[i].claims / ts)}, {"tradedForPerTeamSeason", r2(g[i].trades / ts)},
+                                 {"acquisitions", g[i].n}, {"worsePct", g[i].n ? r2(100.0 * g[i].worse / g[i].n) : 0.0},
+                                 {"meanOverRead", g[i].n ? r2(g[i].over / g[i].n) : 0.0}};
+    }
+    return out;
 }
 
 void record_class_report(World& w, int year)
@@ -329,6 +391,22 @@ Json progression_snapshot(World& w)
     Json out = Json::object();
     for (const auto& [k, ids] : w.outliers) out[k] = static_cast<int>(ids.size());
     s["outliersSoFar"] = out;
+    // the early cliffs so far, case by case (the watch item): retired by 27, or 12+ under his peak by 27
+    if (w.outliers.count("earlyCliff")) {
+        Json cases = Json::array();
+        for (const auto& id : w.outliers.at("earlyCliff")) {
+            Json c = {{"id", id}};
+            const auto rr = std::find_if(w.retirements.begin(), w.retirements.end(), [&](const RetirementRecord& r) { return r.playerId == id; });
+            if (rr != w.retirements.end())
+                c.update({{"path", "retired"}, {"age", rr->age}, {"peak", rr->peakOverall}, {"overall", rr->overall}, {"status", rr->status},
+                          {"injuryGames", rr->injuryGames}, {"season", rr->season}, {"group", rr->group}});
+            else if (const Player* p = w.player(id))
+                c.update({{"path", "dropped"}, {"age", p->age}, {"peak", w.files.at(id).peakOverall}, {"overall", p->overall}, {"status", to_string(p->status)},
+                          {"group", p->group}, {"room", p->room}});
+            cases.push_back(c);
+        }
+        s["earlyCliffCases"] = cases;
+    }
     return s;
 }
 
@@ -907,6 +985,40 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("fog", "Rookies' half-width at season end (+/-3-8)", favg("seasonEnd", [](const Json& x) { return x.value("rookieHalfWidth", 0.0); }), 3, 8);
             add("fog", "Year-2 half-width at season end, a season+ with you (+/-2-3)", wk("seasonEnd", 1, "halfWidth"), 2, 3.2);
             add("fog", "Year-3 half-width at season end, a season+ with you (+/-1-2)", wk("seasonEnd", 2, "halfWidth"), 1, 2.2);
+        }
+        // Answers (#9 section 3; Rob's soak check): the AI reads players at its GM's quantile of the band
+        if (const Json A = acquisition_report(w); A.value("seasons", 0) > 0) {
+            add("fog", "Waiver claims a season (about 230)", A.at("claimsPerSeason").get<double>(), 180, 280, 60, 600);
+            add("fog", "Trades a season (about 90)", A.at("tradesPerSeason").get<double>(), 75, 110, 30, 200);
+            add("fog", "Claimed or traded-for players worse than the acquiring team's read (%)", A.at("worsePct").get<double>(), 30, 60, 5, 85);
+            const Json& ag = A.at("byGm").at("aggressive");
+            const Json& ca = A.at("byGm").at("cautious");
+            add("fog", "Claims + players traded for, a team-season: aggressive fifth minus cautious fifth (more fliers)",
+                ag.at("claimsPerTeamSeason").get<double>() + ag.at("tradedForPerTeamSeason").get<double>() - ca.at("claimsPerTeamSeason").get<double>() -
+                    ca.at("tradedForPerTeamSeason").get<double>(), 0.5, 1e18, -1e18, 1e18);
+            add("fog", "Worse than the read (%): aggressive fifth minus cautious fifth (more misses)", ag.at("worsePct").get<double>() - ca.at("worsePct").get<double>(), 5, 1e18, -1e18, 1e18);
+        }
+        // Answers 5: do the likelihood words come true? (week-9 predictions against what happened)
+        for (const char* kind : {"market", "declare"}) {
+            const std::string key = std::string(kind) + "Outcome";
+            double pred = 0, hit = 0, hiN = 0, hiHit = 0, loN = 0, loHit = 0;
+            int n = 0;
+            for (const Json* r : fr)
+                if (r->contains(key))
+                    for (const auto& x : r->at(key)) {
+                        const double c = x[0].get<double>();
+                        const int o = x[1].get<int>();
+                        pred += c;
+                        hit += o;
+                        ++n;
+                        if (c >= 0.65) { ++hiN; hiHit += o; }
+                        if (c < 0.35) { ++loN; loHit += o; }
+                    }
+            if (n < 20) continue;
+            const std::string what = std::string(kind) == "market" ? "Reaching the market" : "Declaring";
+            add("fog", what + ": mean chance shown minus the share that happened (points)", 100.0 * (pred - hit) / n, -8, 8, -25, 25);
+            if (hiN >= 5 && loN >= 5)
+                add("fog", what + ": Likely-or-more come true minus Unlikely-or-less (points)", 100.0 * (hiHit / hiN - loHit / loN), 40, 100, 10, 100);
         }
         if (favg("reopen", [](const Json&) { return 1.0; }) > 0) {
             add("fog", "Belief error at camp opening, own players who changed 3+ since last season (regression hidden: 2+)", favg("reopen", [](const Json& x) { return x.value("meanError", 0.0); }), 2, 6, 1, 1e18);

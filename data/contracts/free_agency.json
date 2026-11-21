@@ -40,7 +40,8 @@
   // AI bidding: how many new offers a team makes a day, how much of the market it offers (by its GM's
   // FA-spender scale, 1-20), how far it raises a contested bid each day, and its ceiling.
   "offersPerTeamPerDay": 2,
-  "offerShare": { "base": 0.88, "perSpenderPoint": 0.012 },
+  // Answers (cap use, 2026-11-20): a team with room above roomFrom of the cap bids up to roomBoost more, in full at roomTo.
+  "offerShare": { "base": 0.88, "perSpenderPoint": 0.012, "roomBoost": 0.12, "roomFrom": 0.10, "roomTo": 0.30 },
   "raisePerDay": 0.03,
   "ceiling": 1.18,
   // Teams keep some cap room back for rookies and in-season moves (share of the cap).

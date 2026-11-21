@@ -5,6 +5,26 @@ main 516d1a5. Sources: #25 exact ratings, #36 scouting reveals, #24 wording stan
 sim-integration-notes §3.7 / rulebook §28. Inferences: `fog-scouting-inferences.md` (F1, F2…). A commit closes each
 milestone on this branch; nothing is pushed or merged.
 
+## Summary (2026-11-20, evening: Rob's answers built)
+Rob's five answers (`fog-scouting-answers.md`, main 9d966a5) are built on this branch:
+- scouts funded by the scouting budget (up to 6 + 2 plus the director);
+- the AI's read at its GM's risk quantile (cautious 10th · balanced 15th · aggressive 22nd), replacing the flat discount;
+- the director's editable standing scouting plan, with your own jobs first;
+- calling plays as one duty per side for any coach, with your pick kept;
+- likelihood words (risk of leaving, reaching the market, will he declare) in the export, the Free agency tab and the Scouting tab.
+
+The watch items:
+- early cliffs fixed: 5 per 10 seasons (was 19), by young starters retiring less;
+- week-1 cap use fixed for 10 seasons: 90.7 % (was 84), by front-loading after the cut-down too and room-driven FA bids;
+- a roster bug fixed: cap-room releases now respect group minimums.
+
+Results:
+- 10 seasons: 0 FAIL, 21 watch.
+- 20 seasons: 0 FAIL, 22 watch (cap use still drifts to 78 %).
+- 236 of 236 tests pass.
+
+Details: the "Answers built" section of `fog-scouting-review.md`; choices F58–F68.
+
 ## Summary (2026-11-20, end of the overnight run)
 FS0–FS10 are built and committed on `mgmt/fog-scouting` (8 commits; nothing pushed or merged). Coaching duties fill a per-team
 record in the sim's CoachingContext shape; every team stores three %s per player; own players carry #25's seasonal bands;

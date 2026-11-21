@@ -383,6 +383,22 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
            << ch.at("holdout").get<int>() + ch.at("hold_in").get<int>() << " | " << r.at("n").get<int>() << " (" << r.at("medianAge").get<double>() << ", "
            << r.at("medianCareer").get<double>() << ") |\n";
     }
+    // Answers (#9 section 3; Rob's soak check): acquisitions by the GM's aggressive <-> cautious scale
+    if (const Json A = acquisition_report(w); A.value("seasons", 0) > 0) {
+        md << "\n## Claims and trades by GM type (the AI's risk read)\n\nEach AI team reads other teams' players at a quantile of its band, "
+              "set by its GM's aggressive scale (policy.json value.riskQuantile). \"Worse\" = his true overall that day is below the "
+              "acquiring team's read of him (at its quantile). Fifths of the team-seasons' aggressive scale: cautious <= "
+           << A.at("fifths").at("bottomTo").get<int>() << ", middle " << A.at("fifths").at("middle")[0].get<int>() << "-" << A.at("fifths").at("middle")[1].get<int>()
+           << ", aggressive >= " << A.at("fifths").at("topFrom").get<int>() << ". Over " << A.at("seasons").get<int>() << " seasons: "
+           << A.at("claimsPerSeason").get<double>() << " claims and " << A.at("tradesPerSeason").get<double>() << " trades a season; "
+           << A.at("worsePct").get<double>() << " % of acquisitions worse than the read (mean read minus truth " << A.at("meanOverRead").get<double>() << ").\n\n"
+           << "| GM fifth | Team-seasons | Claims a team-season | Players traded for a team-season | Acquisitions | Worse than the read % | Mean read minus truth |\n|---|---|---|---|---|---|---|\n";
+        for (const char* k : {"cautious", "middle", "aggressive"}) {
+            const Json& g = A.at("byGm").at(k);
+            md << "| " << k << " | " << g.at("teamSeasons").get<int>() << " | " << g.at("claimsPerTeamSeason").get<double>() << " | " << g.at("tradedForPerTeamSeason").get<double>()
+               << " | " << g.at("acquisitions").get<int>() << " | " << g.at("worsePct").get<double>() << " | " << g.at("meanOverRead").get<double>() << " |\n";
+        }
+    }
     // MG24M: trades by kind, free-agent prices, stars and veterans
     md << "\n## Trades by kind and holdouts (MG24M)\n\n| Season | Player trades | Deadline deals | Cap dumps | Pick trades | Holdouts | Hold-ins | Early core extensions |\n|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : w.seasonSnapshots) {

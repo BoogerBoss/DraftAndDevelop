@@ -189,6 +189,15 @@ std::string set_duty(World& w, const std::string& team, const std::string& duty,
     return "";
 }
 
+std::string user_set_duty(World& w, const std::string& team, const std::string& duty, const std::vector<std::string>& staffIds)
+{
+    const std::string e = set_duty(w, team, duty, staffIds);
+    if (e.empty()) w.teams.at(team).userDuties.insert(duty);
+    return e;
+}
+
+void clear_user_duty(World& w, const std::string& team, const std::string& duty) { w.teams.at(team).userDuties.erase(duty); }
+
 std::vector<std::string> duties_of(const World& w, const Staff& s)
 {
     std::vector<std::string> out;
@@ -276,35 +285,62 @@ void duties_ai_layout(World& w, const std::string& team)
     };
     // required duties: their default role (a holder who left is replaced)
     for (const auto& d : duty_defs(w)) {
-        if (d.defaultRole.empty()) continue;
+        if (d.defaultRole.empty() || tf.userDuties.count(d.id)) continue;
         if (!duty_holders(w, team, d.id).empty()) continue;
         if (const Staff* s = first_of(w, team, d.defaultRole)) set_ids(d.id, {s});
     }
-    // play calling: the head coach takes a side when he out-calls its coordinator clearly (the better margin wins)
+    // play calling (Answers 4, Rob 2026-11-20): one duty per side, any coach on staff. Each side goes to the best caller
+    // among the other coaches (Play-calling, less offSidePenalty for a coach from the other side or neither; two
+    // different coaches); the head coach takes a side himself only when he is at least hcCallsMargin better than the
+    // coach who'd call it (the bigger edge, one side at most). A side the user picked is left alone.
     const Staff* hc = first_of(w, team, "Head coach");
     {
-        const double margin = D(w).value("hcCallsMargin", 3.0);
-        std::string take;
-        double best = margin - 1e-9;
-        for (const char* side : {"offence", "defence"}) {
-            const Staff* co = first_of(w, team, std::string(side) == "offence" ? "Offensive coordinator" : "Defensive coordinator");
-            if (!hc || !co) continue;
-            const double edge = srating(w, *hc, "play_calling") - srating(w, *co, "play_calling");
-            if (edge > best) { best = edge; take = side; }
+        const double margin = D(w).value("hcCallsMargin", 3.0), offPen = D(w).value("offSidePenalty", 2.0);
+        const char* sides[2] = {"offence", "defence"};
+        bool userSide[2];
+        for (int i = 0; i < 2; ++i) userSide[i] = tf.userDuties.count(std::string("calls_") + sides[i]) > 0;
+        auto score = [&](const Staff* s, int i) { return srating(w, *s, "play_calling") - (coach_side(w, *s) == sides[i] ? 0.0 : offPen); };
+        std::vector<const Staff*> pool;
+        for (const Staff* s : coaches)
+            if (s != hc) pool.push_back(s);
+        // a user-picked side keeps its caller, who isn't offered to the other side
+        const Staff* pick[2] = {nullptr, nullptr};
+        for (int i = 0; i < 2; ++i)
+            if (userSide[i]) {
+                const auto h = duty_holders(w, team, std::string("calls_") + sides[i]);
+                pick[i] = h.empty() ? nullptr : h.front();
+            }
+        double best = -1e18;
+        const Staff* bo = nullptr;
+        const Staff* bd = nullptr;
+        for (const Staff* o : userSide[0] ? std::vector<const Staff*>{pick[0]} : pool)
+            for (const Staff* d : userSide[1] ? std::vector<const Staff*>{pick[1]} : pool) {
+                if (o && d && o == d) continue;
+                const double v = (o && !userSide[0] ? score(o, 0) : 0) + (d && !userSide[1] ? score(d, 1) : 0);
+                if (v > best) { best = v; bo = o; bd = d; }
+            }
+        const Staff* caller[2] = {bo, bd};
+        if (hc) {
+            int take = -1;
+            double edge = margin - 1e-9;
+            for (int i = 0; i < 2; ++i) {
+                if (userSide[i] || (userSide[1 - i] && pick[1 - i] == hc)) continue;
+                const double e = caller[i] ? srating(w, *hc, "play_calling") - srating(w, *caller[i], "play_calling") : 1e9;
+                if (e > edge) { edge = e; take = i; }
+            }
+            if (take >= 0) caller[take] = hc;
         }
-        for (const char* side : {"offence", "defence"}) {
-            const Staff* co = first_of(w, team, std::string(side) == "offence" ? "Offensive coordinator" : "Defensive coordinator");
-            const Staff* caller = take == side ? hc : (co ? co : hc);
-            if (caller) set_ids(std::string("calls_") + side, {caller});
-        }
+        for (int i = 0; i < 2; ++i)
+            if (!userSide[i] && caller[i]) set_ids(std::string("calls_") + sides[i], {caller[i]});
     }
     // optional duties from scratch, in order, each to the eligible coach with the most room who stays within capacity
     std::set<std::string> optional;
     for (const auto& x : D(w).at("aiOrder")) optional.insert(x.get<std::string>());
-    for (const auto& id : optional) tf.duties[id] = {};
+    for (const auto& id : optional)
+        if (!tf.userDuties.count(id)) tf.duties[id] = {};
     for (const auto& x : D(w).at("aiOrder")) {
         const DutyDef* d = duty_def(w, x.get<std::string>());
-        if (!d) continue;
+        if (!d || tf.userDuties.count(d->id)) continue;
         // preference tiers: position / QC coaches (of the duty's side), the side's coordinator, the head coach of that side
         std::vector<std::vector<const Staff*>> tiers(3);
         for (const Staff* s : coaches) {
@@ -375,6 +411,8 @@ CoachingRecord coaching_record(const World& w, const std::string& team)
         const Staff* caller = h.empty() ? (off ? oc : dc) : h.front();
         if (!caller) caller = hc;
         (off ? r.offCaller : r.defCaller) = caller_of(caller);
+        // Answers 4: any coach may call a side; the side's stretch is its caller's (the head coach's stays effectHc)
+        if (caller && caller != hc) (off ? r.effectOc : r.effectDc) = coach_effectiveness(w, *caller);
         (off ? r.hcCallsOffence : r.hcCallsDefence) = caller && caller == hc;
         if (caller) (off ? r.schemeOff : r.schemeDef) = effective_scheme(w, caller->schemes, team_scheme(w, team, off));
         const double plan = duty_rating(w, team, off ? "plan_offence" : "plan_defence");

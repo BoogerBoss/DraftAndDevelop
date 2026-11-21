@@ -10,8 +10,10 @@
   // (first season only; `udfaKeep` for its undrafted signings). Was headroom 0.5, agePenalty 1.1 from 28.
   // Progression rebuild (2026-11-19): real decline and per-rating room make the MG23 weights double count (the league
   // ran young): headroom 1.0 -> 0.6, agePenalty 2.2 -> 1.5 from 28.
-  // FS8: uncertaintyPenalty x the belief's sd comes off a player's value (the more a team has seen him, the less).
-  "value": { "headroom": 0.6, "agePenalty": 1.5, "ageFrom": 28, "valueNoiseSd": 1.5, "uncertaintyPenalty": 0.8,
+  // Answers (#9 section 3, Rob 2026-11-20): a team reads other teams' players at a quantile of its band, set by its GM's
+  // aggressive scale (cautious 1 / balanced 10 / aggressive 20; straight lines between). Its own players are exact reads.
+  "value": { "headroom": 0.6, "agePenalty": 1.5, "ageFrom": 28, "valueNoiseSd": 1.5,
+             "riskQuantile": { "cautious": 0.10, "balanced": 0.15, "aggressive": 0.22 },
              "ageFromByGroup": { "QB": 31, "ST": 34 },
              "rookieKeepByRound": [14, 11, 9, 7, 6, 5, 4], "udfaKeep": 3,
              // MG24T (Rob's mg23-tuning note): value for money. Keeping a player costs what cutting him would

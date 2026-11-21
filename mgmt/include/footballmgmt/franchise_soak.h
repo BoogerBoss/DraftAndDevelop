@@ -22,6 +22,9 @@ void record_class_report(World& w, int year);
 void record_fog_draft(World& w);
 void record_fog_week(World& w, const std::string& when);
 void record_fog_reopen(World& w);
+// Answers (Rob's soak check, #9 section 3): claims and trades a season and how often the player claimed or traded for
+// is worse than the acquiring team's read, overall and by the bottom, middle and top fifth of the GMs' aggressive scale.
+Json acquisition_report(const World& w);
 // Called as a player retires (before he is removed).
 void record_retirement(World& w, const Player& p);
 

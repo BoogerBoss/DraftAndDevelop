@@ -54,9 +54,21 @@ std::string knowledge_phase(const World& w);
 // An empty team = the league's view (the truth).
 struct Belief {
     double overall = 0, potential = 0;
-    double overallSd = 0; // how unsure the team is of the overall (0 = exact); the AI discounts uncertain reads
+    double overallSd = 0, potentialSd = 0; // how unsure the team is (0 = exact; its own players are read undiscounted)
 };
 Belief believed(const World& w, const std::string& team, const Player& p);
+
+// Answers (#9 section 3, Rob 2026-11-20): the quantile of its band a team reads a player at, set by its GM's
+// aggressive <-> cautious scale (policy.json value.riskQuantile; cautious 1 .. balanced 10 .. aggressive 20). This is
+// the AI's only discount for not knowing a player: a wide band is read lower; an exact read (own players) loses nothing.
+double risk_quantile(const World& w, const std::string& team);
+// The standard normal's inverse at q (0 < q < 1).
+double normal_quantile(double q);
+// The belief read at the team's quantile (overall and potential each at the quantile of its own spread).
+Belief risk_read(const World& w, const std::string& team, const Player& p);
+
+// Logs a waiver claim or a player traded for (before he moves): the team's read and the truth (Answers soak check).
+void record_acquisition(World& w, const std::string& team, const Player& p, const std::string& kind);
 
 // The consensus board rank of a prospect in the upcoming class (0 = not in it); cached per week.
 int consensus_rank(const World& w, const std::string& playerId);

@@ -8,6 +8,7 @@
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/likelihood.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/scouting.h"
@@ -332,14 +333,8 @@ void junior_declarations(World& w)
         Player* p = w.player(b.playerId);
         PlayerFile& f = w.file(b.playerId);
         if (!f.junior) continue;
-        const double t = std::clamp(static_cast<double>(b.rank - d.declareTopRank) / std::max(1, d.declareBottomRank - d.declareTopRank), 0.0, 1.0);
-        double chance = d.declareTop + t * (d.declareBottom - d.declareTop);
-        // #2 section 6: personality moves it (financial ambition up; loyalty and lots of mental room down), up to +/-0.15
-        {
-            const auto tr = [&](const char* k) { return (p->personality[static_cast<std::size_t>(w.pd.trait(k))] - 10.5) / 9.5; };
-            const double mentalRoom = std::clamp((p->room * w.gen.prog.columnRoom[ColMental] - 12.0) / 12.0, 0.0, 1.0);
-            chance = std::clamp(chance + std::clamp(0.1 * tr("financial_ambition") - 0.075 * tr("loyalty") - 0.05 * mentalRoom, -0.15, 0.15), 0.0, 1.0);
-        }
+        // by his public rank; #2 section 6: personality moves it (likelihood.h; the same sum the draft board's word reads)
+        const double chance = declare_chance(w, *p, b.rank, 1.0);
         f.junior = false;
         if (r.chance(chance)) continue;
         p->classYear = y + 1; // back to school for another year

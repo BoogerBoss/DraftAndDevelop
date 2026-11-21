@@ -97,7 +97,13 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
     const Money reserve = static_cast<Money>(F(w).at("reserveShare").get<double>() * static_cast<double>(league_cap(w, s)));
     for (const auto& team : teams) {
         const Philosophy& ph = w.teams.at(team).philosophy;
-        const double share = F(w).at("offerShare").at("base").get<double>() + F(w).at("offerShare").at("perSpenderPoint").get<double>() * ph.get("fa_spender");
+        const Json& OS = F(w).at("offerShare");
+        double share = OS.at("base").get<double>() + OS.at("perSpenderPoint").get<double>() * ph.get("fa_spender");
+        // a team sitting on a lot of room (rollover) bids up to roomBoost more (the real market heats up the same way)
+        if (const double cap = static_cast<double>(league_cap(w, s)); cap > 0 && !window) {
+            const double rs = static_cast<double>(cap_room(w, team, s)) / cap;
+            share += OS.value("roomBoost", 0.0) * std::clamp((rs - OS.value("roomFrom", 0.1)) / std::max(1e-6, OS.value("roomTo", 0.3) - OS.value("roomFrom", 0.1)), 0.0, 1.0);
+        }
         // the players worth chasing: starters / top backups at its thin positions, best value first
         std::vector<std::pair<double, std::string>> targets;
         for (const auto& id : pool) {

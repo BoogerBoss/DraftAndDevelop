@@ -127,9 +127,13 @@ bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowR
         // 2) release the player whose value is lowest for the money he saves
         Player* worst = nullptr;
         double worstScore = 1e18;
+        std::map<std::string, int> inGroup;
+        for (const Player* p : w.on_team(team, Status::Roster)) inGroup[p->group]++;
         for (Player* p : w.on_team(team, Status::Roster)) {
             const Money save = release_saving(w, p->id);
             if (save <= 0 || w.files.at(p->id).poachedLockUntil > w.today) continue;
+            // never below a group's minimum (a team that cut three defensive tackles in March for room never got them back)
+            if (const auto mn = w.policy.minimumByGroup.find(p->group); mn != w.policy.minimumByGroup.end() && inGroup[p->group] <= mn->second) continue;
             const double score = w.value(*p, team) - static_cast<double>(save) / 1.5e6 * base_dollars(w);
             if (score < worstScore) { worstScore = score; worst = p; }
         }

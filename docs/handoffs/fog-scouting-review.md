@@ -110,3 +110,68 @@ cliffs 15 per 10 seasons (11), bloomers from nowhere 17.5 (14).
   (`sim-integration-notes.md` §3.7, "Management side built").
 - **The full Scouting UI** (filters, reordering queues): the data and logic are built and the viewer shows them
   read-only.
+
+## Answers built (2026-11-20, evening)
+Rob answered the five questions (`fog-scouting-answers.md` on main, 9d966a5); every answer is built on this branch. The
+choices behind each are F58–F68 in `fog-scouting-inferences.md`.
+
+**Checks, 10 seasons (`docs/reports`):** 0 FAIL, 21 watch items out of 139 checks, no roster or cap violation on 3,653
+days. 236 of 236 management tests pass; the contract check passes 44,822 checks and the viewer check passes all 86.
+**20 seasons** (`soak-20-seasons.md`): 0 FAIL, 22 watch, no violation; every fog and answers check holds.
+
+### What was built
+| Answer | What you can see |
+|---|---|
+| 1 Scouts by budget | A team carries up to 6 college + 2 pro scouts plus the director. Its scouting budget against the league's mean sets how many are funded: all of them at 90 % of the mean or more, 3 + 1 at 70 % or less. Unfunded posts do no scouting. The Scouting tab says how many are funded. #36's coverage targets are kept and still hit |
+| 2 Risk quantile | The flat discount is gone. Each AI team reads another team's player at a quantile of its band, set by its GM's aggressive ↔ cautious scale; its own players are read exactly. New soak check: claims, trades and misses by GM type (below) |
+| 3 Standing plan | The director runs a standing scouting plan: tiers down the board with an aim %, a focus and their slots in the 2 : 2 : 1 mix, plus sweeps. AI teams run the default. You can edit the tiers and the plan (`set_scout_plan`) or switch it off. Auto-assign fills the queues from it, and jobs you make go ahead of it. The plan shows on the Scouting tab |
+| 4 Calling plays | One duty per side, any coach on staff. Your pick sticks (`user_set_duty`; the AI layout leaves it). An AI staff gives each side to its best caller, less 2 for a coach not of that side. The head coach takes a side only when 3+ better than that caller. The game-day record stretches the actual caller |
+| 5 Likelihood words | Risk of leaving (your players), chance of reaching the market (other teams' players) and will he declare (underclassmen before the declare date). Each is a ladder E word plus the meter, in the export. The viewer has no franchise player page or contract screen yet, so the **Free agency tab** shows your expiring players' risk of leaving, with the word at 80 / 90 / 100 / 110 % of his ask (the contract screen's word), and the league's expiring players' chance of reaching the market. The **Scouting tab's** class list adds will-he-declare |
+
+### The uncertainty split by GM type (Rob's soak check, 10 seasons)
+Quantiles tuned to **cautious 10th · balanced 15th · aggressive 22nd** percentile. The start guess (25 / 32 / 40) gave 609
+claims a season; 15 / 21 / 28 gave 354.
+
+| | Result | Target |
+|---|---|---|
+| Waiver claims a season | 244 (20 seasons: 273) | ~230 |
+| Trades a season (every kind, picks too) | 91 (20 seasons: 88) | ~90 |
+| Claimed or traded-for players worse than the acquiring team's read | 50 % | — |
+
+| GM fifth (team-seasons) | Claims a team-season | Players traded for a team-season | Worse than the read | Read minus truth |
+|---|---|---|---|---|
+| Cautious (68) | 4.6 | 1.8 | 43 % | −0.9 |
+| Middle (92) | 8.2 | 2.9 | 48 % | −0.1 |
+| Aggressive (64) | 9.2 | 4.0 | 53 % | +0.5 |
+
+Aggressive GMs take about twice the fliers and miss 10 points more often; cautious GMs' acquisitions turn out a little
+*better* than they read them. 20 seasons: the same order (claims 5.5 · 8.4 · 10.8; worse 49 · 50 · 56 %).
+
+### Do the likelihood words come true? (week-9 predictions against what happened, 10 seasons)
+| | Chance shown minus what happened | "Likely" or more come true, minus "Unlikely" or less |
+|---|---|---|
+| Reaching the market | −2.6 points | 80 points |
+| Declaring | +2.1 points | 51 points |
+
+### The watch items
+- **Early cliffs: 5 per 10 seasons (target 3–5; was 19). Fixed.** Every case was a healthy starter (80+, no injury,
+  no decline) retiring at his peak at 24–27: the retirement table let young stars walk away 1–5 % a year. An 80+ player
+  aged 27 or under now retires ×0.15 as often (F66). 20 seasons: 4.5.
+- **Cap use at week 1: 90.7 % (target 88–99; was 84). Fixed for 10 seasons.** Teams spend about 96 % of the *base*
+  cap. The shortfall was rollover: unspent room carries over every year and compounds, and the check measures against
+  base + rollover. The real league sits around 93–97 % of the adjusted cap, so 84 % wasn't realistic (F67). Front-loading
+  now runs again after the cut-down and spends all the excess above a 5 % cushion, and teams with lots of room bid up to
+  12 % more in free agency.
+  - **Still drifting over 20 seasons: 95 % in year 1, 74 % by year 20 (mean of the last five 78 %; was 66).** A few teams
+    (one with $2.5B of rollover) have rosters of cheap rookie deals and no free-agent needs, so they have nothing to
+    front-load and nothing to buy.
+  - **Likely next fix:** teams with big room extend their young core earlier and front-load those extensions. Not built tonight.
+- **Found on the way (F68):** the cap-room routine could release players below a group's minimum. One test team cut
+  three defensive tackles in March and had an empty DT2 at week 1. Releases now respect the minimums, and a daily step
+  refills a group below its minimum.
+
+### Still open
+- No franchise player page or contract screen in the viewer: the words live in the export and on the Free agency and
+  Scouting tabs until those screens exist.
+- The verbal-agreement word and rumour reliability come later with their screens (as the answers say).
+- Scouts: an unfunded post stays on the staff list. Hiring and letting scouts go is #13's.

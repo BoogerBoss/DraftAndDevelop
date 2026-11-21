@@ -93,8 +93,10 @@
     "capacity": { "base": 10, "perOrganisation": 0.2 },
     "stretch": [0.6, 0.4], "maxHolders": 3,
     "loadWords": [ [0.8, "Light"], [1.0, "Full"], [1.5, "Stretched"], [99, "Overloaded"] ],
-    // the head coach takes a side's play calling when his play-calling beats the coordinator's by this much (AI)
-    "hcCallsMargin": 3,
+    // Calling plays (Answers 4, Rob 2026-11-20): one duty per side, any coach on staff; you pick for your team. An AI
+    // staff gives each side to its best caller (Play-calling, less offSidePenalty for a coach not of that side); the
+    // head coach takes a side himself only when his Play-calling beats that caller's by hcCallsMargin (one side at most).
+    "hcCallsMargin": 3, "offSidePenalty": 2,
     "list": [
       { "id": "hc_base",             "label": "Head coach base (staff, culture, game management)", "load": 4, "share": false, "ratings": ["game_management", "influence"], "default": "Head coach", "only": "Head coach" },
       { "id": "calls_offence",       "label": "Calling plays, offence",       "side": "offence", "load": 3, "share": false, "ratings": ["play_calling"], "default": "Offensive coordinator" },

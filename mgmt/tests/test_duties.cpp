@@ -126,6 +126,8 @@ TEST_CASE("duties: the head coach calls a side's plays when he out-calls its coo
     REQUIRE(hc);
     REQUIRE(oc);
     REQUIRE(dc);
+    for (auto& s : L.w.st.staff) // the other coaches can call too (Answers 4): keep them out of it here
+        if (s.teamId == L.A) set_rating(L.w, s, "play_calling", 5);
     set_rating(L.w, *hc, "play_calling", 10);
     set_rating(L.w, *oc, "play_calling", 12);
     set_rating(L.w, *dc, "play_calling", 12);

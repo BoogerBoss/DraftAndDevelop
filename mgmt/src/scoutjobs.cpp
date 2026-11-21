@@ -202,12 +202,98 @@ void sweep(World& w, const std::string& team, const Staff& s, ScoutJob& job)
 
 // ------------------------------------------------------------------ scouts
 
+int scouts_funded(const World& w, const std::string& team, bool college)
+{
+    const Json B = TR(w).value("scoutBudget", Json::object());
+    const int mx = B.value(college ? "collegeMax" : "proMax", college ? 6 : 2), mn = B.value(college ? "collegeMin" : "proMin", college ? 3 : 1);
+    const auto it = w.teams.find(team);
+    if (it == w.teams.end()) return mx;
+    const auto b = it->second.business.budget.find("scouting");
+    if (b == it->second.business.budget.end()) return mx; // no budget set (the business layer off): fully staffed
+    double sum = 0;
+    int n = 0;
+    for (const auto& [id, tf] : w.teams)
+        if (auto x = tf.business.budget.find("scouting"); x != tf.business.budget.end()) { sum += x->second; ++n; }
+    if (n == 0 || sum <= 0) return mx;
+    const double rel = b->second / (sum / n);
+    const double lo = B.value("minAt", 0.7), hi = B.value("fullAt", 0.9);
+    const double t = std::clamp((rel - lo) / std::max(1e-6, hi - lo), 0.0, 1.0);
+    return std::clamp(static_cast<int>(std::floor(mn + (mx - mn) * t + 1e-9)), mn, mx);
+}
+
 std::vector<const Staff*> team_scouts(const World& w, const std::string& team, bool prospects)
 {
     std::vector<const Staff*> out;
+    const int funded = scouts_funded(w, team, prospects);
+    int n = 0;
     for (const auto& s : w.st.staff)
-        if (s.teamId == team && (prospects ? is_prospect_scout(s) : s.role == "Pro scout")) out.push_back(&s);
+        if (s.teamId == team && (prospects ? is_prospect_scout(s) : s.role == "Pro scout")) {
+            if (s.role != "Director of player personnel" && n++ >= funded) continue; // a post the budget doesn't fund
+            out.push_back(&s);
+        }
     return out;
+}
+
+bool scout_funded(const World& w, const Staff& s)
+{
+    if (!(is_prospect_scout(s) || s.role == "Pro scout")) return false;
+    for (const Staff* x : team_scouts(w, s.teamId, s.role != "Pro scout"))
+        if (x == &s) return true;
+    return false;
+}
+
+ScoutPlan scout_plan_default(const World& w)
+{
+    const Json& P = TR(w).at("plan");
+    ScoutPlan p;
+    for (const auto& t : P.at("tiers")) {
+        ScoutPlanTier x;
+        x.name = t.value("name", std::string());
+        x.size = t.value("size", 0);
+        x.to = t.value("to", 0.0);
+        x.focus = t.value("focus", std::string("tape"));
+        x.mix = t.value("mix", 1);
+        p.tiers.push_back(x);
+    }
+    p.sweepEvery = P.value("sweepEvery", 3);
+    p.sweepFrom = P.value("sweepFrom", 60);
+    p.sweepTo = P.value("sweepTo", 384);
+    p.sweepFocus = P.value("sweepFocus", std::string("tape"));
+    return p;
+}
+
+const ScoutPlan& scout_plan(World& w, const std::string& team)
+{
+    ScoutPlan& p = w.teams.at(team).scoutPlan;
+    if (p.tiers.empty()) {
+        const bool on = p.on;
+        p = scout_plan_default(w);
+        p.on = on;
+    }
+    return p;
+}
+
+std::string set_scout_plan(World& w, const std::string& team, const ScoutPlan& plan)
+{
+    if (!w.teams.count(team)) return "no team " + team;
+    if (plan.tiers.empty() || plan.tiers.size() > 5) return "a plan has 1 to 5 tiers";
+    int mixSum = 0;
+    for (const auto& t : plan.tiers) {
+        if (t.size < 1 || t.size > 600) return "a tier covers 1 to 600 board places";
+        if (t.to <= 0 || t.to > 100) return "a tier aims for 1 to 100 %";
+        if (!TR(w).at("focus").contains(t.focus)) return "unknown focus " + t.focus;
+        if (t.mix < 0 || t.mix > 6) return "a tier takes 0 to 6 slots in the mix";
+        mixSum += t.mix;
+    }
+    if (mixSum == 0) return "at least one tier needs slots in the mix";
+    if (plan.sweepEvery != 0 && plan.sweepEvery < 2) return "a sweep at most one week in two (or none)";
+    if (plan.sweepEvery != 0 && (plan.sweepFrom < 1 || plan.sweepTo < plan.sweepFrom)) return "a sweep needs a rank range";
+    if (!TR(w).at("focus").contains(plan.sweepFocus)) return "unknown focus " + plan.sweepFocus;
+    ScoutPlan& p = w.teams.at(team).scoutPlan;
+    p = plan;
+    p.edited = true;
+    w.log_tx(team, "scout_plan", "", "the scouting plan changed");
+    return "";
 }
 
 int scout_capacity(const World& w, const Staff& s)
@@ -301,7 +387,7 @@ int create_scout_job(World& w, const std::string& team, ScoutJob job, std::strin
     const Staff* s = nullptr;
     if (!job.scoutId.empty()) {
         s = staff_by(w, job.scoutId);
-        if (!s || s->teamId != team) return fail(job.scoutId + " is not one of your scouts");
+        if (!s || s->teamId != team || !scout_funded(w, *s)) return fail(job.scoutId + " is not one of your scouts");
         if (job.prospects ? !is_prospect_scout(*s) : s->role != "Pro scout") return fail(s->name() + " scouts " + (job.prospects ? "pros" : "prospects") + ", not " + (job.prospects ? "prospects" : "pros"));
     } else {
         const auto opts = scout_options(w, team, job);
@@ -320,13 +406,19 @@ int create_scout_job(World& w, const std::string& team, ScoutJob job, std::strin
         else job.label = job.type == "gems" ? "hidden gems" : "search";
     }
     auto& q = tf.scoutQueue[s->id];
+    // Answers 3: the jobs you make yourself go ahead of the standing plan's
+    auto at = q.end();
+    if (!job.automatic)
+        at = std::find_if(q.begin(), q.end(), [&](const ScoutQueueItem& it) { const ScoutJob* o = job_of(tf, it.job); return o && o->automatic; });
+    std::vector<ScoutQueueItem> items;
     if (job.type == "players" || job.type == "list") {
-        for (const auto& id : job.players) q.push_back({job.id, id});
+        for (const auto& id : job.players) items.push_back({job.id, id});
         job.total = static_cast<int>(job.players.size());
     } else {
         job.total = job.type == "roster" ? (org(w, *s) >= 12 ? 1 : 2) : std::max(1, job.total);
-        for (int k = 0; k < job.total; ++k) q.push_back({job.id, ""});
+        for (int k = 0; k < job.total; ++k) items.push_back({job.id, ""});
     }
+    q.insert(at, items.begin(), items.end());
     tf.scoutJobs.push_back(job);
     return job.id;
 }
@@ -383,11 +475,15 @@ void ai_scouting(World& w, const std::string& team)
     TeamFile& tf = w.teams.at(team);
     const int week = w.today / 7;
     // college scouts and the director: deep on the targets, fundamental and light further down, a sweep now and then
-    if (prospect_season(w)) {
+    const ScoutPlan& plan = scout_plan(w, team);
+    if (prospect_season(w) && plan.on) {
         const auto board = team_board_order(w, team);
-        const Json& T = TR(w).at("aiTargets");
-        const int deepN = T.value("deep", 50), fundN = T.value("fundamental", 120), lightN = T.value("light", 140);
-        const double deepTo = T.value("deepTo", 85.0), fundTo = T.value("fundamentalTo", 62.0), lightTo = T.value("lightTo", 35.0);
+        const std::size_t nt = plan.tiers.size();
+        auto tier_of = [&](int r) { // the plan tier of board place r (nt = past the plan)
+            int end = 0;
+            for (std::size_t i = 0; i < nt; ++i) { end += plan.tiers[i].size; if (r < end) return i; }
+            return nt;
+        };
         std::set<std::string> queued;
         for (const auto& [sid, q] : tf.scoutQueue)
             for (const auto& it : q) queued.insert(it.playerId);
@@ -398,16 +494,16 @@ void ai_scouting(World& w, const std::string& team)
             auto& q = tf.scoutQueue[s->id];
             if (static_cast<int>(q.size()) >= cap) continue;
             const bool dpp = s->role == "Director of player personnel";
-            if (!dpp && (week + idx) % T.value("sweepEvery", 4) == 0) { // a week on a sweep: a part of the draft or hidden gems
+            if (!dpp && plan.sweepEvery > 0 && (week + idx) % plan.sweepEvery == 0) { // a week on a sweep: a part of the draft or hidden gems
                 ScoutJob j;
                 j.automatic = true;
                 j.scoutId = s->id;
-                j.focus = T.value("sweepFocus", std::string("tape")); // a sweep is film work
+                j.focus = plan.sweepFocus; // a sweep is film work
                 if ((week / 4 + idx) % 3 == 0) j.type = "gems";
                 else {
                     j.type = "draft_part";
-                    j.rankFrom = T.value("sweepFrom", 120);
-                    j.rankTo = T.value("sweepTo", 330);
+                    j.rankFrom = plan.sweepFrom;
+                    j.rankTo = plan.sweepTo;
                 }
                 create_scout_job(w, team, j);
                 continue;
@@ -417,42 +513,42 @@ void ai_scouting(World& w, const std::string& team)
             for (int r = 0; r < static_cast<int>(board.size()); ++r) {
                 const Player* p = board[static_cast<std::size_t>(r)];
                 if (queued.count(p->id)) continue;
-                const double to = r < deepN ? deepTo : r < deepN + fundN ? fundTo : r < deepN + fundN + lightN ? lightTo : 0.0;
-                if (dpp && r >= deepN) break;
+                const std::size_t tier = tier_of(r);
+                if (tier >= nt || (dpp && tier > 0)) break; // the director works the top tier himself
                 const double have = known_pct(w, team, *p, TrFootball);
-                if (have >= to) continue;
-                const double tier = r < deepN ? 0 : r < deepN + fundN ? 1 : 2;
+                if (have >= plan.tiers[tier].to) continue;
                 const bool expert = std::find(k.expertise.begin(), k.expertise.end(), p->group) != k.expertise.end();
-                want.push_back({tier * 1000 + r - (expert ? 25 : 0), p->id});
+                want.push_back({static_cast<double>(tier) * 1000 + r - (expert ? 25 : 0), p->id});
             }
             std::sort(want.begin(), want.end());
-            // the deep targets on a Full workup; further down the board, Tape (character and medical come later, if ever)
-            ScoutJob deepJob, tapeJob;
-            deepJob.type = tapeJob.type = "list";
-            deepJob.automatic = tapeJob.automatic = true;
-            deepJob.scoutId = tapeJob.scoutId = s->id;
-            tapeJob.focus = T.value("belowDeepFocus", std::string("tape"));
-            // the week's slots interleave the tiers (aiTargets.mix, e.g. 2 deep : 2 fundamental : 1 light), so the
+            // one job per tier, each with the tier's focus (the default: Full workup on the deep targets, Tape below);
+            // the week's slots interleave the tiers by the plan's mix (2 deep : 2 fundamental : 1 light), so the
             // fundamental evaluation keeps moving while the targets go deep
-            std::array<std::vector<std::string>, 3> byTier;
-            for (const auto& [pr, id] : want) byTier[static_cast<std::size_t>(std::clamp(static_cast<int>(pr + 100) / 1000, 0, 2))].push_back(id);
-            const Json mix = T.value("mix", Json::array({2, 2, 1}));
-            std::array<std::size_t, 3> at{0, 0, 0};
+            std::vector<ScoutJob> jobs(nt);
+            std::vector<std::vector<std::string>> byTier(nt);
+            for (std::size_t i = 0; i < nt; ++i) {
+                jobs[i].type = "list";
+                jobs[i].automatic = true;
+                jobs[i].scoutId = s->id;
+                jobs[i].focus = plan.tiers[i].focus;
+            }
+            for (const auto& [pr, id] : want) byTier[std::min(nt - 1, static_cast<std::size_t>(std::max(0, static_cast<int>(pr + 100) / 1000)))].push_back(id);
+            std::vector<std::size_t> at(nt, 0);
             int room = cap - static_cast<int>(q.size());
             while (room > 0) {
                 bool any = false;
-                for (std::size_t tr = 0; tr < 3 && room > 0; ++tr)
-                    for (int k2 = 0; k2 < mix[tr].get<int>() && room > 0 && at[tr] < byTier[tr].size(); ++k2) {
+                for (std::size_t tr = 0; tr < nt && room > 0; ++tr)
+                    for (int k2 = 0; k2 < plan.tiers[tr].mix && room > 0 && at[tr] < byTier[tr].size(); ++k2) {
                         const std::string& id = byTier[tr][at[tr]++];
-                        (tr == 0 ? deepJob : tapeJob).players.push_back(id);
+                        jobs[tr].players.push_back(id);
                         queued.insert(id);
                         --room;
                         any = true;
                     }
                 if (!any) break;
             }
-            if (!deepJob.players.empty()) create_scout_job(w, team, deepJob);
-            if (!tapeJob.players.empty()) create_scout_job(w, team, tapeJob);
+            for (auto& j : jobs)
+                if (!j.players.empty()) create_scout_job(w, team, j);
         }
     }
     // pro scouts: in season the next opponents' rosters (team knowledge) and players at the team's thin groups
@@ -519,7 +615,7 @@ void scouting_week(World& w)
         ai_scouting(w, team);
         TeamFile& tf = w.teams.at(team);
         for (const auto& s : w.st.staff) {
-            if (s.teamId != team || !(is_prospect_scout(s) || s.role == "Pro scout")) continue;
+            if (s.teamId != team || !scout_funded(w, s)) continue; // a post the budget doesn't fund does no scouting
             auto& q = tf.scoutQueue[s.id];
             const int cap = scout_capacity(w, s);
             int used = 0;
@@ -752,7 +848,19 @@ Json scouting_json(const World& w, const std::string& team)
     for (const auto& s : recommended_searches(w, team)) rec.push_back({{"reason", s.reason}, {"filters", s.filters}});
     Json intel = Json::object();
     for (const auto& [t, d] : tf.teamIntel) intel[t] = d;
-    return Json{{"jobs", jobs}, {"scouts", scouts}, {"report", rep}, {"reportDay", tf.scoutReportDay}, {"recommended", rec}, {"teamIntel", intel},
+    Json plan;
+    {
+        const ScoutPlan& P = tf.scoutPlan.tiers.empty() ? scout_plan_default(w) : tf.scoutPlan;
+        Json tiers = Json::array();
+        int from = 1;
+        for (const auto& t : P.tiers) {
+            tiers.push_back({{"name", t.name}, {"from", from}, {"to", from + t.size - 1}, {"aimPct", t.to}, {"focus", focus_label(w, t.focus)}, {"mix", t.mix}});
+            from += t.size;
+        }
+        plan = {{"on", tf.scoutPlan.on}, {"edited", tf.scoutPlan.edited}, {"tiers", tiers}, {"sweepEvery", P.sweepEvery}, {"sweepRanks", {P.sweepFrom, P.sweepTo}},
+                {"sweepFocus", focus_label(w, P.sweepFocus)}, {"fundedCollege", scouts_funded(w, team, true)}, {"fundedPro", scouts_funded(w, team, false)}};
+    }
+    return Json{{"plan", plan}, {"jobs", jobs}, {"scouts", scouts}, {"report", rep}, {"reportDay", tf.scoutReportDay}, {"recommended", rec}, {"teamIntel", intel},
                 {"interviewsUsed", tf.interviewsUsed}, {"visitsUsed", tf.visitsUsed}, {"proDaysAttended", tf.proDaysAttended}};
 }
 

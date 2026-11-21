@@ -293,10 +293,64 @@ Belief believed(const World& w, const std::string& team, const Player& p)
     // by the judge's Projection: tight on an established veteran, loose on an unknown youngster
     const bool own = on_team(p, team);
     const double pw = potential_width(fs, p, std::max(1.0, fb * 100.0), own, false);
-    b.potential = p.overallPotential + zp * pw / 4.0 * (fs.skillHigh - projection / 20.0 * fs.skillSpan);
+    const double psd = pw / 4.0 * (fs.skillHigh - projection / 20.0 * fs.skillSpan);
+    b.potential = p.overallPotential + zp * psd;
+    b.potentialSd = own ? 0.0 : psd;
     b.overall = std::clamp(b.overall, 0.0, 99.0);
     b.potential = std::clamp(std::max(b.potential, b.overall - 3.0), 0.0, 99.0);
     return b;
+}
+
+double normal_quantile(double q)
+{
+    // Acklam's rational approximation (relative error under 1.2e-9); deterministic, no library maths beyond log/sqrt
+    q = std::clamp(q, 1e-9, 1.0 - 1e-9);
+    static const double a[6] = {-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00};
+    static const double b[5] = {-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01};
+    static const double c[6] = {-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549671010422225e+00, 4.374664141464968e+00, 2.938163982698783e+00};
+    static const double d[4] = {7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00};
+    const double lo = 0.02425;
+    if (q < lo) {
+        const double r = std::sqrt(-2 * std::log(q));
+        return (((((c[0] * r + c[1]) * r + c[2]) * r + c[3]) * r + c[4]) * r + c[5]) / ((((d[0] * r + d[1]) * r + d[2]) * r + d[3]) * r + 1);
+    }
+    if (q > 1 - lo) return -normal_quantile(1 - q);
+    const double s = q - 0.5, r = s * s;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * s / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+double risk_quantile(const World& w, const std::string& team)
+{
+    const RosterPolicy& P = w.policy;
+    const auto it = w.teams.find(team);
+    const double a = std::clamp(static_cast<double>(it == w.teams.end() ? 10 : it->second.philosophy.get("aggressive")), 1.0, 20.0);
+    return a <= 10 ? P.riskCautious + (P.riskBalanced - P.riskCautious) * (a - 1) / 9.0 : P.riskBalanced + (P.riskAggressive - P.riskBalanced) * (a - 10) / 10.0;
+}
+
+Belief risk_read(const World& w, const std::string& team, const Player& p)
+{
+    Belief b = believed(w, team, p);
+    if (team.empty() || (b.overallSd <= 0 && b.potentialSd <= 0)) return b;
+    const double z = normal_quantile(risk_quantile(w, team));
+    b.overall = std::clamp(b.overall + z * b.overallSd, 0.0, 99.0);
+    b.potential = std::clamp(std::max(b.potential + z * b.potentialSd, b.overall - 3.0), 0.0, 99.0);
+    return b;
+}
+
+void record_acquisition(World& w, const std::string& team, const Player& p, const std::string& kind)
+{
+    const auto it = w.teams.find(team);
+    if (it == w.teams.end()) return;
+    World::Acquisition a;
+    a.season = w.year.season;
+    a.team = team;
+    a.playerId = p.id;
+    a.kind = kind;
+    a.aggressive = it->second.philosophy.get("aggressive");
+    a.read = risk_read(w, team, p).overall;
+    a.centre = believed(w, team, p).overall;
+    a.truth = p.overall;
+    w.acquisitions.push_back(a);
 }
 
 void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct)

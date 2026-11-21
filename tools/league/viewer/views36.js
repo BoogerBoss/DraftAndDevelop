@@ -367,6 +367,14 @@
       { label: "Light", get: (r) => r.light, num: true }, { label: "Floor", get: (r) => r.floor, num: true },
       { label: "Character 50+", get: (r) => r.character50, num: true }, { label: "Medical 50+", get: (r) => r.medical50, num: true },
       { label: "Interviews", get: (r) => r.interviews, num: true }, { label: "Visits", get: (r) => r.visits, num: true }], cov)));
+    // Answers 3: the director's standing plan (jobs you make go ahead of it); Answers 1: the scouts the budget funds
+    if (S.plan) {
+      const P = S.plan;
+      view.append(card(`${teamName(S.team)}: the director's standing plan${P.edited ? " (edited)" : ""}${P.on ? "" : " (off)"}`, h("div", {},
+        UI.table([{ label: "Tier", get: (t) => t.name }, { label: "Board places", get: (t) => `${t.from}-${t.to}` }, { label: "Aim (football %)", get: (t) => t.aimPct, num: true },
+          { label: "Focus", get: (t) => t.focus }, { label: "Slots in the mix", get: (t) => t.mix, num: true }], P.tiers),
+        h("p", { class: "note" }, `A sweep one week in ${P.sweepEvery || "never"} (board ${P.sweepRanks[0]}-${P.sweepRanks[1]}, ${P.sweepFocus}). The budget funds ${P.fundedCollege} college scouts and ${P.fundedPro} pro scouts. Jobs you make yourself go ahead of the plan in a scout's queue.`))));
+    }
     view.append(card(`${teamName(S.team)}: scouts (players a week, queue, ETA)`, UI.table([
       { label: "Scout", get: (s) => s.name }, { label: "Role", get: (s) => s.role }, { label: "A week", get: (s) => s.capacity, num: true },
       { label: "Gain", get: (s) => s.gain, num: true }, { label: "Queued", get: (s) => s.queued, num: true }, { label: "ETA (weeks)", get: (s) => s.etaWeeks, num: true },
@@ -388,7 +396,18 @@
       { label: "Character %", get: (r) => r[ix("character")], num: true }, { label: "Next", get: (r) => r[ix("characterNext")] },
       { label: "Medical %", get: (r) => r[ix("medical")], num: true }, { label: "Next", get: (r) => r[ix("medicalNext")] },
       { label: "Notes found", get: (r) => r[ix("notes")].join("; ") }], rows.slice(0, 150))));
+    // Answers 5: the draft board's "will he declare" (underclassmen, before the declare date)
+    const LK = S.likelihood;
+    if (LK) view.append(card(`Underclassmen: will he declare? (${teamName(LK.team)}'s read)`, LK.declare.length ? UI.table([
+      { label: "Public rank", get: (r) => r.publicRank, num: true }, { label: "Prospect", get: (r) => r.name }, { label: "Pos", get: (r) => r.pos },
+      { label: "Will he declare", get: (r) => r.declare.word }, { label: "Meter", get: (r) => meterBlocks(r.declare.meter) }, { label: "Why", get: (r) => r.declare.why }], LK.declare)
+      : h("p", { class: "note" }, "None now: the declare date has passed (the words return with the next class's underclassmen).")));
   };
+  function meterBlocks(n) { return n > 0 ? "■".repeat(n) + "□".repeat(4 - n) : "?"; }
+  function offerCols(own) {
+    const first = own.find((r) => r.offers.length);
+    return (first ? first.offers : []).map((o, i) => ({ label: `Offer at ${o.offerPctOfAsk} % of ask`, get: (r) => (r.offers[i] ? r.offers[i].word : "—") }));
+  }
   // ---------------------------------------------------------------- Free agency day by day (MG21)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["freeagency", "Free agency"]);
   VIEWS.freeagency = (view, args) => {
@@ -417,6 +436,19 @@
       { label: "To", get: (s) => teamName(s[ix("team")]) }, { label: "Day", get: (s) => dayOf(s[0]), num: true },
       { label: "APY", get: (s) => "$" + (s[ix("apy")] / 1e6).toFixed(2) + "M", sort: (s) => s[ix("apy")], num: true }, { label: "Years", get: (s) => s[ix("years")], num: true },
       { label: "How", get: (s) => s[ix("how")] }, { label: "Also in the running", get: (s) => s[ix("considering")].join(", ") || "—" }], shown.slice(0, 300))));
+    // Answers 5: likelihood words (the player page and the contract screen read the same values)
+    const LK = DATA["franchise-draft"] && DATA["franchise-draft"].scouting && DATA["franchise-draft"].scouting.likelihood;
+    if (LK) {
+      view.append(wide(`${teamName(LK.team)}: your players whose deals end within a year — risk of leaving (contract screen: by the offer, as a share of his ask)`, UI.table([
+        { label: "Player", get: (r) => r.name }, { label: "Pos", get: (r) => r.pos }, { label: "Age", get: (r) => r.age, num: true }, { label: "Years left", get: (r) => r.yearsLeft, num: true },
+        { label: "Risk of leaving", get: (r) => r.leave.word }, { label: "Meter", get: (r) => meterBlocks(r.leave.meter) }, { label: "Why", get: (r) => r.leave.why },
+        { label: "Ask", get: (r) => (r.ask == null ? "won't talk" : "$" + (r.ask / 1e6).toFixed(2) + "M"), sort: (r) => r.ask || 0, num: true },
+        ...offerCols(LK.own)], LK.own)));
+      view.append(wide(`Around the league: chance of reaching the market (players in the last year of their deals, ${teamName(LK.team)}'s read)`, UI.table([
+        { label: "Player", get: (r) => r.name }, { label: "Team", get: (r) => teamName(r.team) }, { label: "Pos", get: (r) => r.pos }, { label: "Age", get: (r) => r.age, num: true },
+        { label: "Ovr (read)", get: (r) => r.overallRead, num: true }, { label: "Reaches the market", get: (r) => r.market.word }, { label: "Meter", get: (r) => meterBlocks(r.market.meter) },
+        { label: "Why", get: (r) => r.market.why }], LK.market)));
+    }
     view.append(card("Offer sheets", UI.table([
       { label: "Date", get: (s) => s.date }, { label: "Player", get: (s) => person(s.playerId).name }, { label: "Old", get: (s) => s.oldTeam },
       { label: "New", get: (s) => s.newTeam }, { label: "APY", get: (s) => "$" + (s.apy / 1e6).toFixed(2) + "M", num: true }, { label: "Tender", get: (s) => s.tender },

@@ -233,6 +233,8 @@ struct Facility {
 struct RetirementRecord {
     int season = 0, age = 0, careerSeasons = 0, peakAge = 0, peakOverall = 0, overall = 0;
     std::string playerId, group, position;
+    std::string status;     // his status as he retired (Free agent = out of the league)
+    int injuryGames = 0;    // games he was due to miss
 };
 
 struct PlayerFile {
@@ -358,6 +360,24 @@ struct ScoutJob {
     int created = 0, done = 0, total = 0;
     bool finished = false;
 };
+// Answers 3 (Rob 2026-11-20): the director's standing scouting plan. Tiers down the team's board, each to a football %
+// with a focus; each scout's weekly slots mix the tiers (`mix`, default 2 : 2 : 1); a sweep one week in `sweepEvery`.
+// AI teams run the default; a user can edit the tiers and the plan, and Auto-assign fills the scouts' queues from it
+// after the jobs you make yourself (those always go first).
+struct ScoutPlanTier {
+    std::string name;
+    int size = 0;        // board places in the tier
+    double to = 0;       // the football % it aims for
+    std::string focus = "tape";
+    int mix = 1;         // slots a week in each round of the mix
+};
+struct ScoutPlan {
+    bool on = true;      // Auto-assign fills the queues from the plan
+    bool edited = false; // changed from the director's default
+    std::vector<ScoutPlanTier> tiers;
+    int sweepEvery = 3, sweepFrom = 60, sweepTo = 384; // 0 = no sweeps
+    std::string sweepFocus = "tape";
+};
 struct ScoutQueueItem {
     int job = 0;
     std::string playerId; // "" = a week of the scout's time on the job itself (a roster, search or sweep)
@@ -403,6 +423,8 @@ struct TeamFile {
     // #36 scouting jobs: the jobs, each scout's queue, this week's results, overload, team knowledge, the class's caps
     std::vector<ScoutJob> scoutJobs;
     int nextScoutJob = 1;
+    ScoutPlan scoutPlan;                        // Answers 3: empty tiers = the director's default (fog.json tracks.plan)
+    std::set<std::string> userDuties;           // Answers 4: duties you set yourself (the AI layout leaves them)
     std::map<std::string, std::vector<ScoutQueueItem>> scoutQueue;
     std::map<std::string, int> scoutOverloadWeeks;
     std::vector<ScoutWeekLine> scoutReport;
@@ -433,7 +455,8 @@ struct TeamFile {
 
 struct RosterPolicy {
     double headroom = 0.5, agePenalty = 1.1, ageFrom = 28, valueNoiseSd = 1.5;
-    double uncertaintyPenalty = 0.8; // FS8: value less this x the belief's sd (a team discounts what it hasn't seen)
+    // Answers (#9 section 3): the band quantile a team reads players at, by its GM's aggressive scale (1 / 10 / 20)
+    double riskCautious = 0.25, riskBalanced = 0.32, riskAggressive = 0.40;
     std::map<std::string, double> ageFromByGroup;  // MG23: QBs and specialists age later
     std::vector<double> rookieKeepByRound;          // MG23: a team keeps its new draft picks (by round, first season)
     double udfaKeep = 0;
@@ -516,6 +539,15 @@ public:
     // (natural, invested, soft-ceiling, decline, cliff) and the rosters at the last snapshot (id -> overall)
     std::map<std::string, std::array<double, 5>> devParts;
     std::map<std::string, int> lastSnapRoster;
+    // Answers (Rob's soak check): every waiver claim and every player traded for: the acquiring team's read (at its
+    // quantile) and the truth that day, by the GM's aggressive scale
+    struct Acquisition {
+        int season = 0;
+        std::string team, playerId, kind; // kind: claim | trade
+        int aggressive = 10;
+        double read = 0, centre = 0, truth = 0;
+    };
+    std::vector<Acquisition> acquisitions;
     std::map<int, Json> fogReports;                         // FS10 (#25, #36): draft-day coverage, bands at weeks 4 / 9 / season end, the reopen
     std::map<int, Json> classReports;                       // progression soak (#2 section 8): each class at its draft
     std::map<std::string, std::set<std::string>> outliers;  // progression soak (#2 section 5): kind -> players seen

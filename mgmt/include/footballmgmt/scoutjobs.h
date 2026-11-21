@@ -16,8 +16,17 @@
 
 namespace fmgmt {
 
-// The staff who scout (college scouts and the director for prospects, pro scouts for pros).
+// The staff who scout (college scouts and the director for prospects, pro scouts for pros): only the scouts the
+// team's scouting budget funds (Answers 1: up to 6 college + 2 pro, fewer for a cheap owner; fog.json tracks.scoutBudget).
 std::vector<const Staff*> team_scouts(const World& w, const std::string& team, bool prospects);
+// How many college scouts (or pro scouts) the team's scouting budget funds, against the league's mean budget.
+int scouts_funded(const World& w, const std::string& team, bool college);
+bool scout_funded(const World& w, const Staff& s);
+
+// Answers 3: the director's standing plan (the team's own, or the default), and editing it (returns "" or why not).
+ScoutPlan scout_plan_default(const World& w);
+const ScoutPlan& scout_plan(World& w, const std::string& team);
+std::string set_scout_plan(World& w, const std::string& team, const ScoutPlan& plan);
 int scout_capacity(const World& w, const Staff& s);   // players a week: playersBase + perOrganisation x Organisation
 double scout_gain(const World& w, const Staff& s);    // % a covered player gains in a week (before focus and access)
 double access_factor(const World& w, const Player& p); // #36 section 3: scout weeks only, never under the floor
@@ -40,7 +49,7 @@ std::string reassign_player(World& w, const std::string& team, int jobId, const 
 // One week of scouting for every team (the development day): queues worked, gains, unlock rolls, the weekly report,
 // overload; AI teams keep their scouts busy first.
 void scouting_week(World& w);
-// The AI's jobs for one team this week (also the user's Auto-assign standing orders, if delegated).
+// The director's standing plan for one team this week: the AI's jobs, and a user's Auto-assign standing orders.
 void ai_scouting(World& w, const std::string& team);
 // Rolls the notes a team can now find on a player (#36 section 2): a weekly chance per note past its %, one wrong-note
 // roll per note, everything findable found at 100 %.

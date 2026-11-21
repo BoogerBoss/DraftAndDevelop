@@ -124,11 +124,19 @@
       // when the draft-process sources happen: days from the combine (the all-star game's week) and from the draft
       "dates": { "allStarFromCombine": -35, "proDaysFromDraft": -30, "visitsFromDraft": -21 }
     },
-    // The AI's college scouting (#36 section 3c, coverage targets by draft day): its board's top `deep` prospects worked
-    // toward deepTo %, the next `fundamental` toward fundamentalTo, the next `light` toward lightTo; each college scout
+    // College scouting (#36 section 3c, coverage targets by draft day): the plan's tiers run down the team's board, each
+    // worked toward its `to` % with its focus; each scout's weekly slots mix the tiers (`mix`); each college scout
     // spends one week in sweepEvery on a sweep (a part of the draft, ranks sweepFrom-sweepTo, or hidden gems).
-    "aiTargets": { "deep": 50, "deepTo": 78, "fundamental": 120, "fundamentalTo": 55, "light": 140, "lightTo": 30,
-                   "sweepEvery": 3, "sweepFrom": 60, "sweepTo": 384, "sweepFocus": "tape", "belowDeepFocus": "tape", "mix": [2, 2, 1] },
+    // Answers 3 (Rob 2026-11-20): this is the director's default standing plan, for AI teams and yours (editable;
+    // scoutjobs.h set_scout_plan). Jobs you make yourself go ahead of it in a scout's queue.
+    "plan": { "tiers": [ { "name": "Deep",        "size": 50,  "to": 78, "focus": "full", "mix": 2 },
+                         { "name": "Fundamental", "size": 120, "to": 55, "focus": "tape", "mix": 2 },
+                         { "name": "Light",       "size": 140, "to": 30, "focus": "tape", "mix": 1 } ],
+              "sweepEvery": 3, "sweepFrom": 60, "sweepTo": 384, "sweepFocus": "tape" },
+    // Answers 1 (Rob 2026-11-20): the scouts a team carries are set by its scouting budget against the league's mean:
+    // at fullAt x the mean or more, collegeMax college and proMax pro scouts; at minAt x or less, the minimums;
+    // straight between (rounded down). The director always scouts. Unfunded posts do no scouting.
+    "scoutBudget": { "collegeMax": 6, "collegeMin": 3, "proMax": 2, "proMin": 1, "fullAt": 0.9, "minAt": 0.7 },
     // Your own players (#36 section 3 table): football and character a week in camp and in season (x exposure), the
     // camp-opening meeting and exit interview (character), offseason programme weeks; medical 100 from your physical.
     "own": { "campFootball": 8, "seasonFootball": 3, "campCharacter": 6, "seasonCharacter": 2, "meeting": 10, "offseasonFootball": 1.5 },

@@ -24,7 +24,9 @@
   // MG24P: a team well under the cap before camp (room above `roomShare` of the cap) front-loads its
   // multi-year deals: moves up to `useShare` of the excess room from later years' base salaries into this
   // year's (never below the minimum), banking the space for later years (and rollover).
-  "frontLoad": { "roomShare": 0.06, "useShare": 0.8 },
+  // Answers (cap use, 2026-11-20): it runs again after the cut-down (releases free room), and spends all of the excess
+  // above a 5 % cushion; otherwise unspent room rolls over every year and piles up (week-1 use fell 93 -> 64 % in 20 seasons).
+  "frontLoad": { "roomShare": 0.05, "useShare": 1.0 },
   "bonusShare": { "star": 0.42, "starter": 0.30, "depth": 0.08, "starOverall": 85, "starterOverall": 74 },
   "fullyGuaranteedYears": { "star": 2, "starter": 1, "depth": 0 },
   "injuryGuaranteedYears": { "star": 1, "starter": 1, "depth": 0 },

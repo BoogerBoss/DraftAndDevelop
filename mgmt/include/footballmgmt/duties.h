@@ -24,6 +24,10 @@ bool is_coach(const World& w, const Staff& s);
 std::vector<const Staff*> duty_holders(const World& w, const std::string& team, const std::string& duty);
 // Sets a duty's holders (validated: coaches of this team, one for unshareable duties, up to maxHolders). "" = done.
 std::string set_duty(World& w, const std::string& team, const std::string& duty, const std::vector<std::string>& staffIds);
+// The user's own pick (Answers 4: e.g. who calls the plays on each side, any coach on staff): set_duty, and the AI
+// layout leaves that duty alone from then on. clear_user_duty hands it back to the staff's layout.
+std::string user_set_duty(World& w, const std::string& team, const std::string& duty, const std::vector<std::string>& staffIds);
+void clear_user_duty(World& w, const std::string& team, const std::string& duty);
 // The duties a coach holds.
 std::vector<std::string> duties_of(const World& w, const Staff& s);
 

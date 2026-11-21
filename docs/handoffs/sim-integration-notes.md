@@ -177,10 +177,12 @@ Development effects (position-group sliders, growth, scheme learning) are off-fi
 **Management side built (FS1, 2026-11-20; `mgmt/include/footballmgmt/duties.h`).** Every 04 A4 duty has holders
 (`TeamFile::duties`), loads, sharing and the stretch; `fmgmt::coaching_record(w, team)` fills one record per team in
 the shape of the sim's `CoachingContext` (game.h), on management's 1–20 scale, so the adapter multiplies by 5:
-- `hcCallsOffence` / `hcCallsDefence`: the AI gives the head coach a side's play calling when his Play-calling beats
-  that coordinator's by 3+ (one side at most).
+- `hcCallsOffence` / `hcCallsDefence`: calling plays is one duty per side, held by **any coach on staff** (Rob
+  2026-11-20): the user picks; an AI staff gives each side to its best caller (Play-calling, less 2 for a coach not of
+  that side) and the head coach takes a side only when 3+ better than that caller (one side at most).
 - `effectHc` / `effectOc` / `effectDc`: capacity ÷ load, at most 1 (the sim stretches play calling and game
-  management with them).
+  management with them). `effectOc` / `effectDc` are the side's **caller's** when another coach (not the head coach)
+  calls it, else the coordinator's.
 - `schemeOff` / `schemeDef`: the actual callers' scheme knowledge in the team's schemes.
 - `planOff` / `planDef`: the game-plan duty's effective rating ((Offence | Defence + Game preparation) ÷ 2,
   stretched, averaged across sharers). `situationalOff` / `situationalDef`: the situational duty's effective Offence /

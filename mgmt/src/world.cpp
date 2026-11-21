@@ -56,7 +56,12 @@ RosterPolicy load_roster_policy(const DataDir& dir)
     r.agePenalty = get_num(v, "agePenalty", p);
     r.ageFrom = get_num(v, "ageFrom", p);
     r.valueNoiseSd = get_num(v, "valueNoiseSd", p);
-    r.uncertaintyPenalty = v.value("uncertaintyPenalty", 0.8);
+    if (v.contains("riskQuantile")) {
+        const Json& q = v.at("riskQuantile");
+        r.riskCautious = q.value("cautious", 0.25);
+        r.riskBalanced = q.value("balanced", 0.32);
+        r.riskAggressive = q.value("aggressive", 0.40);
+    }
     const Json afg = v.value("ageFromByGroup", Json::object());
     for (auto it = afg.begin(); it != afg.end(); ++it) r.ageFromByGroup[it.key()] = it.value();
     for (const auto& x : v.value("rookieKeepByRound", Json::array())) r.rookieKeepByRound.push_back(x.get<double>());
@@ -211,9 +216,9 @@ double World::value(const Player& p, const std::string& byTeam) const
     const auto af = policy.ageFromByGroup.find(p.group);
     const double ageFrom = af == policy.ageFromByGroup.end() ? policy.ageFrom : af->second;
     // FS8 (#25, #36): a team reads its beliefs, never the truth (the league's view, byTeam "", is the truth)
-    const Belief b = believed(*this, byTeam, p);
-    double v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom) -
-               policy.uncertaintyPenalty * b.overallSd; // the winner's curse: a read you're unsure of is worth less
+    // Answers (#9 section 3): read at the GM's quantile of the band, so a player a team barely knows is read lower
+    const Belief b = risk_read(*this, byTeam, p);
+    double v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
     // scheme fit (Topic 4 #1, MG24): his best grade at a role his team's schemes use
     if (!byTeam.empty() && teams.count(byTeam) && !teams.at(byTeam).roleSnaps.empty())
         v += schemes.fitWeight * (scheme_fit(*this, byTeam, p) - p.overall);
