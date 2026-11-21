@@ -536,6 +536,17 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   as approve / decline to-do items you can turn off; the owner's restrictions are #15. Screens: Contracts (All
   contracts with % of cap and a group summary · Cap table with Scenarios · Expiring and extensions · Tags and tenders ·
   Options), the player Contract tab, Negotiation, Trades, Free agency, the undrafted scramble, the transaction log.
+- **Agents (#42, approved 2026-11-21; proposals/42-agents-as-people.md):** about 120 agents as full people (5 big
+  agencies hold most stars), with #27's job ratings **Negotiation** (incl. how accurately he prices his client) and
+  **Relationships**; his **shared traits drive his behaviour** (financial ambition → opening ask and tough style;
+  resilience → patience and grudges; ego; competitiveness → bidding wars; professionalism → honesty; media → leaks
+  and public demands; loyalty → favours and steering; work ethic; coachability → flexible structures; consistency,
+  clutch, learning). Hardliner = a trait combination. Relationships are per person (your GM, you), words Hostile to
+  Close, up and down with reasons, fading, his clients' view counted. The opening ask adds the relationship
+  (Close −4 %, Hostile +6 %) and the player's feeling for your team (hometown discount or premium). Agents shop
+  clients to teams with needs, tell honest or inflated "considering" lists, steer a little, leak offers as rumours,
+  raise holdout and trade-request odds. **Shopping** to-do: players offered to you, a quiet daily list highlighted
+  when scouts like one. Agent page and Agents list.
 - **Draft (03 #19–20, R6, R9, R10, B7):** 7 rounds, live draft room with pick trades; **conditional picks** (any
   condition, checked at season end); **comp picks** from net free-agent losses (rounds 3–7, max 4 a team, tradable);
   staff-hire picks; **supplemental draft** for prospects knocked out of the main draft by story events (about 0–2 a
@@ -837,7 +848,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     owner's side.
 
 **Added 2026-11-20 (Rob, during the #9 review)**
-42. **Agents as people:** agent styles, client lists, relationships with your front office, how they shop clients and
+42. ~~**Agents as people:**~~ **Done: approved 2026-11-21** (proposals/42-agents-as-people.md; summary in §13). agent styles, client lists, relationships with your front office, how they shop clients and
     leak rumours. **The opening ask's inflation** (tough agents ~15–25 % over his price, fair 5–10 %, quick closers
     0–5 %, plus leverage) **hooks into relationships:** the agent's with your front office and the player's with your
     team (loyalty, happiness, #5). Today only #9 §8's ±1 round touches the agent relationship.
@@ -954,6 +965,14 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     contracts). **Tuning in soak** against sourced numbers: trades a season and their timing (today's branch runs
     103–112 vs a 40–70 target), the share of player vs pick trades, blockbusters a year, how often stars move.
     Output: a review doc and a tuning pass for the management session.
+
+63. **Rumours as one system** (Rob 2026-11-21, from #42): every source (pro scouts, GM relationships, agents, media,
+    leaks, planted rumours), accuracy by source, how rumours spread and fade, how you test them, who can plant them.
+    Today split across #9 §9, #10, #55, 02 E4 and #42's agent leaks.
+64. **Take-home pay** (Rob 2026-11-21, from #42): taxes are already a player preference (§6); add state tax rates and
+    cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
+65. **Agency business** (Rob 2026-11-21, from #42): agents recruiting draft prospects and poaching each other's
+    clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

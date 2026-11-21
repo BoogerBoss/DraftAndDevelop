@@ -235,6 +235,7 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
 | Sat | **Walkthrough** (locked) | Classroom (home) / **Travel** (away, locked) | Extra work (home) / Travel (away) | **The day-before stop:** doctor's recommendations, **game designations** (published league-wide today), **practice-squad call-ups** | ✅ |
 | Sun | Walkthrough | **Game** | Post-game | **Game day** (Segment 3): inactives, then the game | ✅ |
 | Any day | | | | **Waivers, daily** (below) | when a scout flags a player |
+| Any day | | | | **Shopping, daily** (below) | never (highlighted when scouts like a player) |
 
 - **One day-before stop (Rob 2026-11-21):** everything before the game sits on **Saturday** (the doctor's
   recommendations, game designations, call-ups), so there is one pre-game decision day and Friday's practice counts.
@@ -246,6 +247,9 @@ most)** · labelled shortcuts / bookmarks (the 9-panel overlay above) · preset 
   runs every day. When a scout flags a player worth a claim, **the sim stops** with a to-do item listing the 1–3 players
   and why. The item offers **Don't stop for waiver players for X days / forever** and **Delegate waiver claims** (staff
   claim by your rules and the item reports what they did). Days with nothing flagged don't stop.
+- **Shopping is daily too** (Rob 2026-11-21, #42): players offered to you by agents and AI teams collect in a
+  **Shopping** to-do category you can brush past. When your scouts like one, the item is **highlighted** with the
+  scout's one-line reason. It never stops the sim; mute or delegate it like waivers.
 - **Default stops: Monday (recap), Saturday when something needs you, and game day** (complaint review, Rob
   2026-11-18; Saturday replaces Friday 2026-11-21). **Wednesday and Saturday stop only when something needs you** (an injury call, a game-plan decision, a
   designation the staff won't make alone); otherwise staff handle them and they show as summary lines. A setting
