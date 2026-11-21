@@ -184,36 +184,29 @@ Today the values of all assets are added. Replace that for **players** with the 
    only insurance; an 85 replacing a 65 adds a lot.
 2. **Roster slots cost.** Each extra body coming in beyond the bodies going out costs the value of the player the team
    would cut to make room (`cut_candidate`), or a flat slot cost in the offseason (90-man roster, placeholder).
-3. **Picks: diminishing returns per draft day** (Rob 2026-11-20). Picks still add, because future first-rounders really
-   are star currency (trade-patterns.md §2). The discount is the view of the team that would **hold** the picks after
-   the trade: it counts its own extras in that draft, **per draft day**, and discounts the **least valuable extras
-   first**: an extra first × 0.95, an extra Day 2 pick × 0.9, extra Day 3 picks × 0.85 and lower each time (all to
-   tune). Its own pick in each round counts in full and **a top-10 pick is never discounted**. Your stock never changes
-   the AI's price; your delegated GM and the trade finder use the same rule for your team.
-   - **Why the discount exists:** a team can't roster and develop every rookie. So it scales with **rookie room**: the
-     spots on its projected depth chart (§2, #11) where a rookie from that day would start, rotate or be the
-     developing backup, against how many picks it holds there. A rebuilding team with a thin roster has room for many
-     rookies and barely discounts; a contender with a full roster discounts more. Room is counted per draft day (a
-     roster full of veterans has little room for Day 3 projects but may still want a first).
-   - **Picks are also currency:** extras can be packaged to trade up or into next year, so no extra pick ever falls
-     below **× 0.7** of its chart value (placeholder).
-   - **Philosophy:** the **draft ↔ trades picks** scale shifts the discount (a builds-through-the-draft GM discounts
-     less).
-   - **Each draft is counted separately**, so holding extra picks next year never discounts this year's.
+3. **Picks: a mild discount on piles of late picks** (Rob 2026-11-20). Picks add, because future first-rounders really
+   are star currency (trade-patterns.md §2), and roster room is never the limit (7 rookies a year onto a 53-man
+   roster). The only reason to discount is the quantity exploit (H6): a pile of late picks buying a good starter.
+   - **Firsts and Day 2 picks: full value, always**, however many the team holds.
+   - **Extra Day 3 picks** (beyond the team's own one per round) in the same draft: × 0.9, × 0.8, then × 0.7 for each
+     after that (placeholders), least valuable first. Late picks are close to interchangeable with undrafted free
+     agents, which is why real teams trade them away freely.
+   - The view is the team that would **hold** the picks after the trade; your stock never changes the AI's price; the
+     **draft ↔ trades picks** scale softens or sharpens it a little; each year's draft is counted separately.
+   - Bigger quantity cases are §4's job (marginal team value for players, the star floor).
 
    **Pressure test** (placeholders; all become soak checks):
 
    | Case | Result |
    |---|---|
-   | Rebuilding team, thin roster, already +2 Day 3 picks, offered a 2nd | No Day 2 extra yet → full value. Trades for it. |
-   | Same team offered a 3rd first in one draft | × 0.95 at most, less with its rookie room → still keen, as real rebuilders are |
-   | Contender, full roster, +3 Day 3 picks, offered a 4th Day 3 pick | Little room → toward × 0.7; prefers a player or packaging up |
-   | Any team receiving a projected top-10 pick | Full value always |
-   | A GM who loves picks, +4 extras across two drafts | Each draft separate; his scale softens the discount |
+   | Rebuilding team already +2 Day 3 picks, offered a 2nd | Full value. Trades for it. |
+   | Any team offered a 3rd first in one draft | Full value: real rebuilders collect firsts |
+   | Any team receiving a projected top-10 pick | Full value |
+   | Team already +3 Day 3 picks, offered a 4th | × 0.7: it would rather have a player or package up |
+   | Five 6th- and 7th-rounders offered for a good starter | Discounted pile, and the starter's marginal value (§4) outweighs it: rejected |
 
    Soak: rebuilding teams end drafts holding more picks than contenders; picks held by any team in one draft stay in
-   real ranges (about 4–13); no team turns down a fair pick trade only because of picks it holds unless its roster
-   has no room.
+   real ranges (about 4–13); no team turns down a fair Day 1–2 pick trade because of picks it holds.
 4. **The star floor** (Rob 2026-11-20). When the AI gives up a player in the **top ~3 % at his position** (its own
    view), the package's **two best assets together must be worth at least 50 % of him** (to tune). Else it says "we
    need a difference-maker back, not volume". Two firsts pass (real hauls such as 2 firsts + 2 seconds + a player go
@@ -369,7 +362,14 @@ and the team's behaviour changes with the hire. Today's code ties it to the team
    a separate rule: for the rest of this season (Y1) the replacement is only who the team can get **now** (its backups,
    practice squad and the free agents left), not the draft or the next market, and that Y1 loss is weighted by **this
    season's worth** (§2) like every other Y1 term. So it is big for a contender and small for an 0–10 team, whose
-   season is worth about a tenth of normal: that team still sells its starters. One hard rule stays: the team never keeps fewer healthy bodies at a position than its packages need,
+   season is worth about a tenth of normal: that team still sells its veterans.
+   **Young stars aren't dumped:** the season's worth only shrinks Y1. A 24-year-old star's value sits mostly in
+   Y2–Y4, which a losing team (now leaning to the future) weights **more**, so its price for him goes up, not down.
+   It sells him only for more future value (picks and young players worth more over Y2–Y4), as real rebuilders do.
+   The **deadline seller discount** in today's code applies only to players whose value is mostly Y1 (expiring
+   deals, veterans past their peak). Soak: young stars (26 or under, top 10 % at the position) traded by teams
+   under 10 % playoff odds stay rare (about 0–2 a season), and always for a package the soak scores as fair or
+   better. One hard rule stays: the team never keeps fewer healthy bodies at a position than its packages need,
    **counting players it can get now** (its practice squad and free agents it can afford and has room for). So a
    backup QB is worth his **insurance value** (chance the starter misses games × how much worse the next man is) plus
    the slot cost of signing the replacement: if a free agent or practice-squad QB is nearly as good, a fair offer
@@ -447,11 +447,11 @@ scouts. AI–AI trades come from the decision loop in #10.
 - Saves: new state is versioned and migrates forward (09 7c).
 
 ## Questions for Rob
-1. **Seven scales:** the code added "draft lean" and keeps positional values as a separate shift. Update 00 §13 to list
+1. **Settled 2026-11-20: yes.** ~~Seven scales:~~ the code added "draft lean" and keeps positional values as a separate shift. Update 00 §13 to list
    eight dimensions (7 scales + positional values)? _Recommend yes; draft lean is how real GMs differ on draft weekend._
 2. **Settled 2026-11-20: yes.** ~~Philosophy on the person:~~ should a GM's philosophy move with him when he changes teams? _Recommend yes; it makes
    AI GMs people (00 §13) and gives front-office hires a visible effect._
-3. **Analytics scale meaning:** production vs scouts' eye, steeper age curves, a flatter pick chart blend (§9). _Recommend
+3. **Settled 2026-11-20: yes.** ~~Analytics scale meaning:~~ production vs scouts' eye, steeper age curves, a flatter pick chart blend (§9). _Recommend
    yes as written._
 4. **Settled 2026-11-20: yes** (four seasons, the table; tune with the soak).
 5. ~~**Risk by quantile**~~ **Settled 2026-11-20:** yes, and it is the AI's only uncertainty discount (§3), soak-tested.
@@ -460,7 +460,7 @@ scouts. AI–AI trades come from the decision loop in #10.
 8. ~~**Negotiation state lasts the league year**~~ **Settled 2026-11-20:** yes.
 9. **Settled 2026-11-20: yes.** ~~Show conditional-pick odds as words~~ (#24's likelihood words, Very unlikely → Very likely), not percentages. _Recommend yes, per 09 6g._
 10. **Settled 2026-11-20: yes**, with a full difficulty review as backlog #51. ~~Difficulty shifts AI GM and AI scout ratings only~~, never their access to the truth. _Recommend yes._
-11. **Consistency:** the AI **analytics ↔ old school** scale is defined in three places: #9 (production vs scouts'
+11. **Settled 2026-11-20: goes to backlog #52 (analytics system, full review)**, which clarifies the analytics role and presentation across #9, #14 and #18. ~~Consistency:~~ the AI **analytics ↔ old school** scale is defined in three places: #9 (production vs scouts'
    eye, steeper age curves, flatter pick chart), #14 (department size, game-day lean, model-report weight on boards,
    coach-hiring openness) and #18 (rule-change value nudges at the announcement vs after a season). _Recommend: one
    list holding all of them, with #9's "production vs scouts' eye" and #14's "model-report weight" built as one

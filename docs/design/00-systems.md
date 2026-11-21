@@ -806,6 +806,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     ratings, 07 V4), owner patience and goals, fog width and scouting speed, injury and development rates if any,
     trade and negotiation leniency (or none: one AI, 03 #38), the money and cap, what changes mid-save, and what the
     league records and achievements note about the setting. Soak each preset.
+52. **Analytics system, full review** (Rob 2026-11-20): one design for what analytics is in the game: the AI GM's
+    analytics ↔ old school scale (one list of everything it does, today spread across #9 production vs scouts' eye,
+    age curves and pick values; #14 department size, game-day lean and model-report weight; #18 rule-change
+    reactions), your analytics department and staff (#14), the advanced stats and models it produces, how its advice
+    and reports are presented (win probability, 4th-down advice, draft models), and how much the AI's view trusts the
+    numbers (#9 and #14's weight built as one mechanism).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
