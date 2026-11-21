@@ -21,7 +21,7 @@ share data or would contradict each other if designed apart.
 | **8** | **Staff and your career** | #13 staff loop · #14 analytics system (+ #52) · #16 front-office job market (+ #43) | All about people in the building and the job market; analytics adds a staff role. |
 | **9** | **Owner and business** | #15 owner model · #29 sponsors · #49 budget allocation and balance | Sponsors were placed beside the owner model; the owner sets the budget limits and #49 balances the spending. |
 | **10** | **League over time and setup** | #17 cap changes · #18 changes between seasons · #23 league identity (rebrand, create your own team) | The league calendar, committee and setup; long-save variety. |
-| **10b** | **Players' identity and the draft** | #35 player and prospect traits · #37 confirm archetypes · #38 draft board and draft day | Traits (what he is) and archetypes (how he plays) in one model; the draft board shows both. |
+| **10b** | **Players' identity and the draft** | #35 player and prospect traits · #37 confirm archetypes · #38 draft board and draft day · #57 rating ranges by position | Traits (what he is) and archetypes (how he plays) in one model; the draft board shows both. |
 | **10c** | **On-field gaps** | #47 situational football and trick plays · #48 special teams units · #46 fast mode revisit | Packages and units the sim lacks, with management's depth chart and practice side; fast mode is retested after them. The sim is building #48's game side now. |
 | **10d** | **Difficulty** | #51 difficulty, full review | Touches every system, so after them. |
 | **11** | **Long-run testing** | #20 enhanced soak test | Adds checks for the systems above; the management session builds it alongside each group as they land. |
@@ -38,6 +38,6 @@ progression.md open point 6 (TE prime, RB decline timing, OL creep, QB watch). O
 
 **Merged 2026-11-20 (Rob):** #52 into #14, #50 into #40, #43 into #16, #39 into #12.
 
-**Added 2026-11-21 (Rob):** #54 to group 6b; #55 and #56 to group 7.
+**Added 2026-11-21 (Rob):** #54 to group 6b; #55 and #56 to group 7; #57 to group 10b (with archetypes; #34's grid uses it sooner).
 
 **Parked:** fantasy-draft league start (long-term nice to have); #4 tendencies (deferred).

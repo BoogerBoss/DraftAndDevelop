@@ -870,6 +870,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
+57. **Rating ranges by position** (Rob 2026-11-21, from #34 round 3): a realistic maximum (and typical range) for the key
+    physical and skill ratings at each position, so a 99 at one position never carries another position's
+    physicals (the grid's 99 tight end ran at speed 99, faster than any real tight end, which inflated his value).
+    Sourced from real measurables (combine, tracking speeds) per position and archetype. Used by player generation
+    (#2), progression caps, the editors, and #34's grid, which raises a slot only to its position's elite profile.
+    Outliers stay possible as rare odds (a freak athlete), not a hard wall.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
