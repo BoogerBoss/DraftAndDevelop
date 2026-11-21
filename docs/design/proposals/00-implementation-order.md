@@ -25,7 +25,7 @@ share data or would contradict each other if designed apart.
 | **10c** | **On-field gaps** | #47 situational football and trick plays · #48 special teams units · #46 fast mode revisit | Packages and units the sim lacks, with management's depth chart and practice side; fast mode is retested after them. The sim is building #48's game side now. |
 | **10d** | **Difficulty** | #51 difficulty, full review | Touches every system, so after them. |
 | **11** | **Long-run testing** | #20 enhanced soak test | Adds checks for the systems above; the management session builds it alongside each group as they land. |
-| **12** | **Player valuation review** | #69 player valuation, draft and pro: full review | Last (Rob 2026-11-21): checks every way players are valued once everything feeding it is built. |
+| **12** | **Labels, then player valuation review** | #70 labels and names: full review · #69 player valuation, draft and pro: full review | Last (Rob 2026-11-21): checks every way players are valued once everything feeding it is built. |
 
 **Added after the order (Rob, 2026-11-19):** #34 how much each position matters on the field. It needs the 11v11
 sim, so it runs on the sim's timeline rather than at a fixed place: headline cells now (the sim already plays full

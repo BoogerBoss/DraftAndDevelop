@@ -995,6 +995,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     #62's trade pass). Check they agree with each other (a prospect and a pro of the same projected value price alike),
     with the market, and with sourced real-league patterns; tune in soak.
 
+70. **Labels and names: full review** (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
+    from the numbers, never set; no word clashes; one tone): player personality archetypes (02 P8's list), coach
+    personality labels, GM labels and theme words (#44), team identities, agent words (#42), front-office tags, ladders
+    from #24. #24 set how things show (numbers, words, letters); this sets the lists themselves. Before #69.
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.
