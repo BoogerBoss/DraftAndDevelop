@@ -195,6 +195,16 @@ the shape of the sim's `CoachingContext` (game.h), on management's 1–20 scale,
 - Not built on the sim side yet: nothing reads `TeamFile::duties` outside management; the adapter that copies this
   record into `CoachingContext` is the sim session's.
 
+**The adapter (built 2026-11-20, sim session; `mgmt/include/footballmgmt/sim_coaching.h`).**
+`fmgmt::apply_coaching(coaching_record(w, team), simTeam)` fills `fsim::Team::coaching`, `hc`, `oc` and `dc` from the
+record: duty ratings x5 onto 0-100 (plan, situational - -1 stays -1 - influence), scheme knowledge kept on 1-20, the
+effects as they are, the head coach's game management and play calling x5, each side's caller's play calling x5 into
+`oc` / `dc` with the mind traits (1-20). Not in the record, left as set on the team: the head coach's aggression, the
+defensive coordinator's call dials, and `st_coach` (no special-teams duty in management yet - 50). Header-only and
+on the management side, so the sim stays free of management code; call it where league games are set up (nothing
+sets up sim games from management yet). Test: `mgmt/tests/test_sim_coaching.cpp` (built when the sim is in the
+build).
+
 ### 3.8 Fast mode for league games (sim → management; added 2026-11-20, rulebook section 29)
 Games nobody watches (other teams' games each week, preseason, generated history) should run in **fast mode**; any
 game the user watches or plays runs the full engine (the default).

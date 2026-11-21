@@ -133,6 +133,11 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_trades.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
+    # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
+    if(TARGET footballsim)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp)
+        target_link_libraries(footballmgmt_tests PRIVATE footballsim)
+    endif()
     if(MSVC)
         target_compile_options(footballmgmt_tests PRIVATE /W4 /permissive- /utf-8 /bigobj)
     endif()
