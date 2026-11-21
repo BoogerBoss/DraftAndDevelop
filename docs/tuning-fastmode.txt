@@ -1,275 +1,275 @@
 Fast mode validation (rulebook section 29). tools/tune --fastcheck 400 --reps 20 --seeds N
-Settings: FastMode defaults (step 2 ticks, 1 physics pass, engage_arm 0.09 m, read_ahead 0.65, hold_scale 1.8).
-Rule: every game metric |z| <= 3, at most 2 past 2, KS at 0.1%; per-call rows |z| <= 3.5 (ALL rows 3); the named three seed sets must all pass.
-Generated 2026-11-20.
+Settings: FastMode defaults (step 2 ticks, 1 physics pass, engage_arm 0.055 m, read_ahead 0.65, hold_scale 1.4).
+Rule: every game metric |z| <= 3, at most 2 past 2, KS at 0.1%; per-call rows |z| <= 3.5 (ALL rows 3); the named three seed sets (0, 5000000, 9000000) must all pass.
+Generated 2026-11-20 (retest after the #34 fix pass, round 2 and the special-teams units: engage_arm 0.09 -> 0.055, hold_scale 1.8 -> 1.4).
 
 ================================================================ seeds 0
 Fast mode check: a step of 2 ticks, physics in 1 pass (full: 1 tick, 1 pass)
 
 1. Games: 400 a mode, paired seeds (team-games: 800 full, 800 fast)
-   speed (32 threads, wall clock): full 110.3 games/s, fast 193.3 games/s (x1.75)
+   speed (32 threads, wall clock): full 119.3 games/s, fast 209.7 games/s (x1.76)
 
                          full     fast      z   KS D  crit   full p10/25/50/75/90       fast p10/25/50/75/90      
-   points              22.006   22.262  +0.58  0.025 0.097   10/16/23/28/33             10/16/23/28/34             
-   plays               70.609   70.528  -0.20  0.019 0.097   60/65/71/76/81             60/65/71/76/80             
-   yards a play         5.369    5.505  +2.80  0.061 0.097   4.11/4.72/5.37/6.02/6.63   4.31/4.85/5.42/6.16/6.83   (2+)
-   sacks                2.493    2.470  -0.28  0.016 0.097   1/1/2/3/5                  1/1/2/3/4                  
-   pressure rate        0.226    0.222  -1.18  0.057 0.097   0.143/0.182/0.222/0.271/0.313 0.136/0.176/0.219/0.267/0.314 
-   completion %         0.667    0.670  +0.74  0.035 0.097   0.559/0.611/0.667/0.718/0.771 0.565/0.618/0.667/0.724/0.774 
-   yards an attempt     7.181    7.346  +2.15  0.071 0.097   5.33/6.11/7.1/8.17/9.24    5.46/6.35/7.26/8.25/9.36   (2+)
-   yards a carry        4.105    4.185  +1.35  0.048 0.097   2.67/3.35/4.05/4.78/5.55   2.76/3.4/4.1/4.81/5.71     
-   explosive plays      5.731    5.723  -0.08  0.023 0.097   3/4/6/7/9                  3/4/6/7/9                  
-   turnovers            1.202    1.176  -0.47  0.011 0.097   0/0/1/2/3                  0/0/1/2/3                  
-   penalties            3.881    3.861  -0.20  0.019 0.097   1/2/4/5/6                  1/2/4/5/7                  
-   3rd-down %           0.382    0.387  +0.75  0.035 0.097   0.214/0.286/0.385/0.467/0.556 0.2/0.286/0.385/0.5/0.571  
-   red-zone TD %        0.643    0.642  -0.12  0.019 0.098   0.333/0.5/0.667/1/1        0.333/0.5/0.667/1/1        
-   game metrics past |z| 2: 2 (allowed 2)
-   (read only) a completion: air 5.46 / 5.58 yd, after the catch 5.22 / 5.31; screens 3.64 / 4.86 yd (1455 / 1473); play-action 6.54 / 6.63 yd (7064 / 7140)
+   points              21.774   21.140  -1.42  0.060 0.097   10/16/22/28/34             10/14/20/27/33             
+   plays               69.927   69.551  -0.88  0.034 0.097   59/65/70/75/81             59/64/70/75/80             
+   yards a play         5.323    5.216  -2.26  0.064 0.097   4.16/4.71/5.31/5.97/6.49   3.94/4.56/5.24/5.8/6.44    (2+)
+   sacks                2.774    2.776  +0.03  0.017 0.097   1/2/3/4/5                  1/2/3/4/5                  
+   pressure rate        0.268    0.263  -1.38  0.059 0.097   0.175/0.222/0.268/0.317/0.357 0.172/0.216/0.26/0.31/0.357 
+   completion %         0.677    0.678  +0.39  0.030 0.097   0.574/0.625/0.676/0.731/0.78 0.576/0.629/0.677/0.731/0.783 
+   yards an attempt     7.254    7.078  -2.31  0.059 0.097   5.41/6.26/7.14/8.1/9.11    5.3/6.05/6.97/7.95/9.12    (2+)
+   yards a carry        4.042    3.998  -0.76  0.036 0.097   2.58/3.2/3.96/4.73/5.54    2.58/3.18/3.89/4.75/5.5    
+   explosive plays      5.525    5.147  -3.33  0.095 0.097   3/4/5/7/9                  2/4/5/6/8                  FAIL
+   turnovers            1.145    1.140  -0.09  0.008 0.097   0/0/1/2/3                  0/0/1/2/3                  
+   penalties            3.814    3.830  +0.16  0.011 0.097   1/2/4/5/7                  1/2/4/5/7                  
+   3rd-down %           0.393    0.401  +1.13  0.049 0.097   0.2/0.286/0.4/0.5/0.583    0.222/0.3/0.4/0.5/0.583    
+   red-zone TD %        0.623    0.635  +0.73  0.029 0.099   0.167/0.5/0.667/1/1        0.25/0.5/0.667/1/1         
+   game metrics past |z| 2: 3 (allowed 2)
+   (read only) a completion: air 5.61 / 5.51 yd, after the catch 5.01 / 4.86; screens 4.03 / 5.15 yd (905 / 898); play-action 6.42 / 6.47 yd (5259 / 5140)
 
 2. Pass plays (11-on-11, every concept x coverage x 20 reps a protection; the tables: straight dropbacks): full / fast, z
                                         pressure                      sacks             yards a dropback
-   jet                  26.6% /  26.4%  -0.1        6.9% /   7.0%  +0.1       6.53 /  6.35  -0.5      
-                      double teams 1.18 / 1.18 s a dropback, time to throw 2.18 / 2.23 s
-                      full pressures: engaged 64%, by ends 13% tackles 74% blitzers 13%, at 2.64 s
-                      fast pressures: engaged 63%, by ends 10% tackles 74% blitzers 16%, at 2.65 s
-   half slide left      21.9% /  20.8%  -0.8        5.1% /   5.5%  +0.6       6.16 /  6.36  +0.5      
-                      double teams 0.99 / 1.06 s a dropback, time to throw 2.17 / 2.20 s
-                      full pressures: engaged 63%, by ends 17% tackles 71% blitzers 13%, at 2.61 s
-                      fast pressures: engaged 62%, by ends 13% tackles 71% blitzers 16%, at 2.64 s
-   slide left           20.6% /  21.9%  +0.9        5.4% /   5.3%  -0.1       6.25 /  6.16  -0.2      
-                      double teams 1.01 / 1.07 s a dropback, time to throw 2.20 / 2.23 s
-                      full pressures: engaged 58%, by ends 14% tackles 70% blitzers 17%, at 2.57 s
-                      fast pressures: engaged 64%, by ends 9% tackles 73% blitzers 18%, at 2.63 s
-   BOB                  19.0% /  20.6%  +1.2        4.9% /   4.0%  -1.3       6.27 /  6.68  +1.0      
-                      double teams 1.13 / 1.09 s a dropback, time to throw 2.14 / 2.18 s
-                      full pressures: engaged 64%, by ends 13% tackles 77% blitzers 10%, at 2.69 s
-                      fast pressures: engaged 65%, by ends 10% tackles 78% blitzers 12%, at 2.71 s
-   seven left           19.9% /  20.0%  +0.0        6.0% /   5.1%  -1.2       5.82 /  6.13  +0.8      
-                      double teams 1.02 / 1.09 s a dropback, time to throw 2.23 / 2.27 s
-                      full pressures: engaged 57%, by ends 13% tackles 66% blitzers 21%, at 2.51 s
-                      fast pressures: engaged 58%, by ends 8% tackles 68% blitzers 23%, at 2.54 s
-   max left              7.2% /   7.7%  +0.6        3.3% /   3.5%  +0.4       5.76 /  5.85  +0.2      
-                      double teams 0.76 / 0.82 s a dropback, time to throw 1.91 / 1.94 s
-                      full pressures: engaged 19%, by ends 25% tackles 24% blitzers 51%, at 2.01 s
-                      fast pressures: engaged 22%, by ends 10% tackles 24% blitzers 65%, at 2.06 s
+   jet                  35.1% /  34.8%  -0.2        8.9% /   8.3%  -0.7       5.88 /  6.29  +1.2      
+                      double teams 1.24 / 1.23 s a dropback, time to throw 2.25 / 2.25 s
+                      full pressures: engaged 64%, by ends 16% tackles 73% blitzers 12%, at 2.64 s
+                      fast pressures: engaged 63%, by ends 15% tackles 71% blitzers 14%, at 2.63 s
+   half slide left      31.1% /  30.3%  -0.5        6.6% /   6.8%  +0.3       6.83 /  5.86  -2.6 (2+) 
+                      double teams 1.04 / 1.10 s a dropback, time to throw 2.24 / 2.24 s
+                      full pressures: engaged 66%, by ends 14% tackles 75% blitzers 12%, at 2.60 s
+                      fast pressures: engaged 62%, by ends 20% tackles 68% blitzers 12%, at 2.61 s
+   slide left           33.0% /  34.1%  +0.7        7.5% /   7.6%  +0.1       6.32 /  6.11  -0.6      
+                      double teams 1.09 / 1.11 s a dropback, time to throw 2.26 / 2.27 s
+                      full pressures: engaged 63%, by ends 15% tackles 71% blitzers 13%, at 2.58 s
+                      fast pressures: engaged 65%, by ends 16% tackles 71% blitzers 13%, at 2.62 s
+   BOB                  28.8% /  29.4%  +0.4        4.8% /   5.1%  +0.4       6.63 /  6.81  +0.5      
+                      double teams 1.22 / 1.20 s a dropback, time to throw 2.23 / 2.23 s
+                      full pressures: engaged 71%, by ends 13% tackles 80% blitzers 7%, at 2.66 s
+                      fast pressures: engaged 71%, by ends 16% tackles 77% blitzers 7%, at 2.73 s
+   seven left           28.8% /  29.8%  +0.7        7.1% /   7.4%  +0.4       6.32 /  6.08  -0.7      
+                      double teams 1.07 / 1.12 s a dropback, time to throw 2.31 / 2.32 s
+                      full pressures: engaged 61%, by ends 12% tackles 71% blitzers 18%, at 2.51 s
+                      fast pressures: engaged 62%, by ends 14% tackles 69% blitzers 18%, at 2.56 s
+   max left              8.4% /   8.4%  -0.1        3.4% /   3.8%  +0.7       5.66 /  5.97  +0.9      
+                      double teams 0.79 / 0.81 s a dropback, time to throw 1.92 / 1.93 s
+                      full pressures: engaged 25%, by ends 20% tackles 28% blitzers 51%, at 2.05 s
+                      fast pressures: engaged 22%, by ends 20% tackles 26% blitzers 54%, at 2.10 s
 
-   cover 1 (man)        12.7% /  14.2%  +1.0        2.3% /   2.3%  +0.0       5.56 /  5.26  -0.7      
-   cover 2 (zone)       23.5% /  23.6%  +0.1        4.4% /   4.7%  +0.3       5.91 /  6.69  +1.4      
-   cover 3 (zone)       10.6% /  10.5%  -0.1        1.3% /   0.7%  -1.3       6.46 /  6.94  +1.0      
-   cover 3 match        14.4% /  12.0%  -1.5        1.4% /   1.5%  +0.2       6.12 /  5.94  -0.4      
-   tampa 2              17.3% /  17.8%  +0.2        4.7% /   4.2%  -0.5       8.26 /  8.30  +0.1      
-   cover 4 (quarters)   19.3% /  19.9%  +0.3        3.8% /   2.9%  -1.1       5.30 /  5.38  +0.3      
-   palms (2-read)       27.6% /  26.6%  -0.5        6.2% /   6.3%  +0.1       5.23 /  5.09  -0.4      
-   2-man                17.0% /  17.6%  +0.3        6.2% /   4.8%  -1.4       6.25 /  6.12  -0.2      
-   cover 0 (blitz)      25.6% /  29.4%  +1.9       15.1% /  16.8%  +1.0       4.23 /  4.41  +0.3      
-   fire zone            21.7% /  21.7%  +0.0        6.7% /   6.0%  -0.6       7.93 /  8.31  +0.7      
-   ALL                  19.0% /  19.3%  +0.6        5.2% /   5.0%  -0.6       6.12 /  6.25  +0.8      
+   cover 1 (man)        30.5% /  32.2%  +0.8        4.2% /   5.5%  +1.5       5.42 /  5.10  -0.8      
+   cover 2 (zone)       29.4% /  30.6%  +0.7        5.2% /   4.5%  -0.7       5.84 /  6.60  +1.5      
+   cover 3 (zone)       17.3% /  17.2%  -0.1        3.1% /   2.5%  -0.9       7.29 /  7.15  -0.3      
+   cover 3 match        17.8% /  20.0%  +1.3        2.2% /   1.6%  -0.9       6.85 /  6.93  +0.2      
+   tampa 2              22.8% /  22.6%  -0.1        4.2% /   4.4%  +0.2       8.06 /  7.68  -0.6      
+   cover 4 (quarters)   33.6% /  31.5%  -1.0        3.6% /   5.3%  +1.9       4.91 /  5.02  +0.4      
+   palms (2-read)       38.7% /  37.3%  -0.7        7.6% /   6.3%  -1.3       3.85 /  4.52  +2.2 (2+) 
+   2-man                29.7% /  28.1%  -0.8        8.3% /   7.3%  -0.9       6.87 /  5.98  -1.8      
+   cover 0 (blitz)      28.4% /  33.1%  +2.4 (2+)  17.9% /  20.5%  +1.5       4.61 /  3.72  -1.6      
+   fire zone            23.7% /  22.0%  -1.0        7.0% /   6.8%  -0.2       8.92 /  9.10  +0.3      
+   ALL                  27.2% /  27.5%  +0.4        6.3% /   6.5%  +0.4       6.26 /  6.18  -0.5      
 
-   play-action, boot    10.0% /  12.2%  +2.4 (2+)   2.8% /   3.9%  +2.1 (2+)  8.42 /  8.75  +1.1      
-   screens               2.0% /   1.9%  -0.4        1.3% /   1.0%  -0.9       3.99 /  4.13  +0.6      
+   play-action, boot    10.7% /  13.2%  +2.7 (2+)   2.9% /   4.2%  +2.5 (2+)  8.54 /  8.54  -0.0      
+   screens               2.0% /   1.8%  -0.5        1.0% /   1.0%  -0.3       4.09 /  4.08  -0.1      
 
-   Sacks by protection x coverage, full / fast (read only: ~160 snaps a cell):
+   Sacks by protection x coverage, full / fast (read only: ~180 snaps a cell):
                 cover 1 (ma cover 2 (zo cover 3 (zo cover 3 mat     tampa 2 cover 4 (qu palms (2-re       2-man cover 0 (bl   fire zone
-   jet              2 /   3     9 /   8     2 /   1     1 /   2    11 /  11     3 /   4     8 /   6     8 /   5    20 /  24     5 /   7
-   half slide l     1 /   2     6 /   6     2 /   1     2 /   1     2 /   4     6 /   6    12 /  10     0 /   2    12 /  15     7 /   7
-   slide left       3 /   1     4 /   4     1 /   1     2 /   2     5 /   2     7 /   3     6 /  11     2 /   1    16 /  18     8 /   9
-   BOB              1 /   2     6 /   6     1 /   1     1 /   2     5 /   5     4 /   4    10 /   6     1 /   1     9 /  11    11 /   3
-   seven left       4 /   1     2 /   6     1 /   1     2 /   1     5 /   3     3 /   1     2 /   6     6 /   2    26 /  24     9 /   7
-   max left         3 /   4     0 /   0     1 /   0     0 /   0     0 /   0     0 /   0     0 /   1    19 /  16     8 /  11     2 /   4
+   jet              3 /   6    11 /   7     4 /   3     2 /   3     8 /   9     7 /   8     8 /   2    13 /  12    29 /  27     3 /   6
+   half slide l     3 /   2     8 /   6     4 /   3     3 /   2     5 /   5     4 /   6    10 /  11     3 /   4    13 /  18    12 /  12
+   slide left       5 /   8     5 /   6     4 /   2     4 /   2     4 /   6     4 /   7    12 /  11     4 /   3    22 /  26     9 /   7
+   BOB              2 /   5     5 /   6     2 /   2     2 /   1     6 /   4     3 /   6    11 /   6     1 /   3     8 /  13     8 /   5
+   seven left       8 /   7     2 /   3     4 /   4     2 /   1     3 /   2     3 /   6     6 /   7     8 /   6    28 /  28     8 /   9
+   max left         4 /   6     0 /   0     0 /   0     0 /   0     0 /   0     0 /   0     0 /   1    20 /  15     8 /  12     3 /   2
 
 3. Designed runs (every run x coverage x 40 reps): full / fast, z
                                    yards a carry                    stuffed                        10+
-   cover 1 (man)       3.95 /  3.90  -0.2       12.7% /  12.5%  -0.1        9.1% /   9.8%  +0.3      
-   cover 2 (zone)      4.61 /  4.23  -1.3       15.5% /  11.1%  -1.9        6.6% /   4.8%  -1.2      
-   cover 3 (zone)      5.09 /  4.86  -0.7       13.2% /  10.9%  -1.0       13.6% /  13.0%  -0.3      
-   cover 3 match       4.74 /  4.41  -1.0       16.1% /  15.9%  -0.1       14.3% /  10.5%  -1.7      
-   tampa 2             4.64 /  4.41  -0.8       13.4% /  12.0%  -0.6        7.3% /   6.1%  -0.7      
-   cover 4 (quarters)  3.92 /  4.28  +1.1       15.7% /  13.9%  -0.8        8.9% /   9.5%  +0.3      
-   palms (2-read)      5.72 /  5.56  -0.2       14.1% /  12.5%  -0.7       10.0% /   9.3%  -0.3      
-   2-man               5.27 /  5.89  +1.4       19.5% /  23.6%  +1.5       23.6% /  26.8%  +1.1      
-   cover 0 (blitz)     2.72 /  3.14  +0.8       33.2% /  33.9%  +0.2        6.6% /   7.5%  +0.5      
-   fire zone           4.19 /  4.41  +0.5       25.5% /  23.2%  -0.8       17.5% /  18.4%  +0.4      
-   ALL                 4.48 /  4.51  +0.2       17.9% /  17.0%  -1.2       11.8% /  11.6%  -0.3      
+   cover 1 (man)       3.90 /  4.20  +1.0       13.0% /  11.6%  -0.6        7.7% /  10.0%  +1.2      
+   cover 2 (zone)      4.43 /  4.57  +0.5       15.7% /  10.7%  -2.2 (2+)   5.5% /   5.9%  +0.3      
+   cover 3 (zone)      5.01 /  4.98  -0.1       13.4% /  11.6%  -0.8       14.5% /  14.1%  -0.2      
+   cover 3 match       4.65 /  4.49  -0.5       16.6% /  15.7%  -0.4       14.1% /  10.7%  -1.5      
+   tampa 2             4.39 /  4.89  +1.6       13.4% /  11.6%  -0.8        5.2% /   6.4%  +0.7      
+   cover 4 (quarters)  3.82 /  4.11  +1.0       16.1% /  13.6%  -1.0        7.3% /   9.1%  +1.0      
+   palms (2-read)      5.11 /  5.98  +1.4       12.7% /  11.8%  -0.4        7.5% /   9.8%  +1.2      
+   2-man               5.19 /  5.86  +1.6       20.7% /  23.9%  +1.1       23.2% /  26.4%  +1.1      
+   cover 0 (blitz)     2.54 /  3.05  +1.0       33.0% /  33.6%  +0.2        5.2% /   7.0%  +1.1      
+   fire zone           3.87 /  4.35  +1.2       25.9% /  23.4%  -0.9       15.7% /  16.4%  +0.3      
+   ALL                 4.29 /  4.65  +2.8 (2+)  18.0% /  16.8%  -1.6       10.6% /  11.6%  +1.5      
 
-RESULT: MATCHES (0 checks failed)
+RESULT: DOES NOT MATCH (2 checks failed)
 
 ================================================================ seeds 5000000
 Fast mode check: a step of 2 ticks, physics in 1 pass (full: 1 tick, 1 pass)
 
 1. Games: 400 a mode, paired seeds (team-games: 800 full, 800 fast)
-   speed (32 threads, wall clock): full 111.0 games/s, fast 190.5 games/s (x1.72)
+   speed (32 threads, wall clock): full 119.4 games/s, fast 205.6 games/s (x1.72)
 
                          full     fast      z   KS D  crit   full p10/25/50/75/90       fast p10/25/50/75/90      
-   points              21.786   22.503  +1.61  0.068 0.097   10/16/22/27/33             10/16/23/28/34             
-   plays               70.615   70.236  -0.92  0.059 0.097   59/65/71/76/81             61/65/70/76/81             
-   yards a play         5.355    5.490  +2.88  0.080 0.097   4.17/4.73/5.36/5.99/6.58   4.32/4.88/5.51/6.09/6.67   (2+)
-   sacks                2.449    2.382  -0.83  0.017 0.097   1/1/2/3/5                  1/1/2/3/4                  
-   pressure rate        0.222    0.220  -0.65  0.044 0.097   0.132/0.176/0.222/0.265/0.306 0.135/0.176/0.216/0.267/0.306 
-   completion %         0.664    0.669  +1.39  0.045 0.097   0.565/0.611/0.667/0.714/0.762 0.568/0.614/0.667/0.723/0.78 
-   yards an attempt     7.115    7.318  +2.67  0.070 0.097   5.31/6.05/6.97/8.06/9.16   5.39/6.23/7.26/8.22/9.3    (2+)
-   yards a carry        4.130    4.140  +0.18  0.046 0.097   2.72/3.41/4.05/4.71/5.64   2.75/3.42/4.09/4.79/5.58   
-   explosive plays      5.656    5.771  +1.00  0.025 0.097   3/4/6/7/9                  3/4/6/7/9                  
-   turnovers            1.176    1.188  +0.20  0.011 0.097   0/0/1/2/3                  0/0/1/2/3                  
-   penalties            3.764    3.864  +0.98  0.024 0.097   1/2/4/5/6                  1/2/4/5/7                  
-   3rd-down %           0.386    0.402  +2.25  0.073 0.097   0.2/0.3/0.4/0.467/0.556    0.2/0.3/0.4/0.5/0.588      (2+)
-   red-zone TD %        0.628    0.664  +2.46  0.056 0.098   0.2/0.5/0.667/1/1          0.333/0.5/0.667/1/1        (2+)
-   game metrics past |z| 2: 4 (allowed 2)
-   (read only) a completion: air 5.44 / 5.56 yd, after the catch 5.20 / 5.30; screens 3.70 / 4.84 yd (1435 / 1379); play-action 6.53 / 6.76 yd (6925 / 7019)
+   points              21.454   21.714  +0.59  0.059 0.097   10/15/21/27/33             10/16/22/27/33             
+   plays               69.566   69.931  +0.89  0.026 0.097   59/64/69/75/80             60/64/70/75/80             
+   yards a play         5.303    5.268  -0.71  0.030 0.097   4.12/4.65/5.27/5.94/6.58   4.05/4.62/5.23/5.9/6.48    
+   sacks                2.783    2.874  +1.09  0.052 0.097   1/1/3/4/5                  1/2/3/4/5                  
+   pressure rate        0.272    0.270  -0.77  0.047 0.097   0.18/0.222/0.273/0.321/0.364 0.18/0.222/0.265/0.317/0.362 
+   completion %         0.681    0.677  -0.96  0.055 0.097   0.581/0.625/0.686/0.735/0.78 0.565/0.625/0.676/0.732/0.786 
+   yards an attempt     7.243    7.139  -1.36  0.059 0.097   5.41/6.19/7.16/8.21/9.24   5.29/5.98/7/8.07/9.2       
+   yards a carry        3.981    4.091  +1.89  0.066 0.097   2.63/3.2/3.91/4.65/5.47    2.65/3.32/4.03/4.81/5.59   
+   explosive plays      5.340    5.309  -0.28  0.021 0.097   3/4/5/7/8                  2/4/5/7/8                  
+   turnovers            1.157    1.189  +0.55  0.015 0.097   0/0/1/2/3                  0/0/1/2/3                  
+   penalties            3.632    3.870  +2.42  0.061 0.097   1/2/3/5/6                  1/2/4/5/7                  (2+)
+   3rd-down %           0.390    0.402  +1.75  0.054 0.097   0.2/0.3/0.385/0.471/0.571  0.222/0.3/0.4/0.5/0.6      
+   red-zone TD %        0.629    0.641  +0.83  0.023 0.098   0.25/0.5/0.667/1/1         0.25/0.5/0.667/1/1         
+   game metrics past |z| 2: 1 (allowed 2)
+   (read only) a completion: air 5.47 / 5.52 yd, after the catch 5.10 / 4.94; screens 3.98 / 5.05 yd (913 / 920); play-action 6.44 / 6.50 yd (5147 / 5226)
 
 2. Pass plays (11-on-11, every concept x coverage x 20 reps a protection; the tables: straight dropbacks): full / fast, z
                                         pressure                      sacks             yards a dropback
-   jet                  24.0% /  25.6%  +1.0        5.9% /   6.6%  +0.8       6.22 /  6.31  +0.2      
-                      double teams 1.19 / 1.16 s a dropback, time to throw 2.17 / 2.20 s
-                      full pressures: engaged 61%, by ends 12% tackles 73% blitzers 14%, at 2.66 s
-                      fast pressures: engaged 63%, by ends 11% tackles 73% blitzers 16%, at 2.67 s
-   half slide left      20.7% /  19.8%  -0.7        5.2% /   5.0%  -0.3       5.89 /  6.15  +0.7      
-                      double teams 1.01 / 1.05 s a dropback, time to throw 2.18 / 2.21 s
-                      full pressures: engaged 63%, by ends 14% tackles 73% blitzers 13%, at 2.61 s
-                      fast pressures: engaged 66%, by ends 13% tackles 73% blitzers 14%, at 2.66 s
-   slide left           21.8% /  22.2%  +0.3        5.9% /   6.1%  +0.2       5.97 /  5.81  -0.4      
-                      double teams 1.02 / 1.07 s a dropback, time to throw 2.20 / 2.22 s
-                      full pressures: engaged 62%, by ends 13% tackles 69% blitzers 18%, at 2.57 s
-                      fast pressures: engaged 59%, by ends 12% tackles 68% blitzers 19%, at 2.62 s
-   BOB                  19.5% /  18.6%  -0.7        5.3% /   3.8%  -2.0 (2+)  6.23 /  6.48  +0.7      
-                      double teams 1.16 / 1.10 s a dropback, time to throw 2.14 / 2.17 s
-                      full pressures: engaged 65%, by ends 14% tackles 75% blitzers 11%, at 2.65 s
-                      fast pressures: engaged 64%, by ends 12% tackles 75% blitzers 12%, at 2.73 s
-   seven left           21.9% /  21.1%  -0.5        7.7% /   6.5%  -1.3       5.93 /  5.72  -0.5      
-                      double teams 1.02 / 1.10 s a dropback, time to throw 2.23 / 2.28 s
-                      full pressures: engaged 53%, by ends 12% tackles 66% blitzers 22%, at 2.51 s
-                      fast pressures: engaged 61%, by ends 8% tackles 74% blitzers 18%, at 2.59 s
-   max left              7.5% /   6.6%  -1.1        4.1% /   3.0%  -1.8       5.44 /  6.44  +2.6 (2+) 
-                      double teams 0.76 / 0.83 s a dropback, time to throw 1.91 / 1.96 s
-                      full pressures: engaged 19%, by ends 25% tackles 24% blitzers 50%, at 2.06 s
-                      fast pressures: engaged 26%, by ends 13% tackles 29% blitzers 58%, at 2.11 s
+   jet                  34.8% /  34.3%  -0.4        8.2% /   8.7%  +0.6       6.59 /  6.93  +0.9      
+                      double teams 1.24 / 1.22 s a dropback, time to throw 2.24 / 2.24 s
+                      full pressures: engaged 66%, by ends 14% tackles 73% blitzers 13%, at 2.61 s
+                      fast pressures: engaged 64%, by ends 18% tackles 67% blitzers 15%, at 2.63 s
+   half slide left      34.4% /  32.3%  -1.3        6.8% /   6.4%  -0.4       6.28 /  6.12  -0.5      
+                      double teams 1.06 / 1.11 s a dropback, time to throw 2.26 / 2.25 s
+                      full pressures: engaged 66%, by ends 16% tackles 75% blitzers 9%, at 2.62 s
+                      fast pressures: engaged 68%, by ends 20% tackles 70% blitzers 10%, at 2.66 s
+   slide left           32.6% /  34.2%  +1.0        7.2% /   7.7%  +0.6       6.42 /  6.64  +0.6      
+                      double teams 1.07 / 1.12 s a dropback, time to throw 2.26 / 2.26 s
+                      full pressures: engaged 63%, by ends 15% tackles 72% blitzers 13%, at 2.57 s
+                      fast pressures: engaged 65%, by ends 20% tackles 67% blitzers 12%, at 2.63 s
+   BOB                  30.0% /  29.4%  -0.4        4.5% /   5.6%  +1.5       6.58 /  6.35  -0.6      
+                      double teams 1.21 / 1.18 s a dropback, time to throw 2.21 / 2.21 s
+                      full pressures: engaged 73%, by ends 12% tackles 82% blitzers 6%, at 2.67 s
+                      fast pressures: engaged 67%, by ends 14% tackles 78% blitzers 8%, at 2.68 s
+   seven left           29.2% /  30.6%  +0.9        7.0% /   7.9%  +1.0       6.18 /  6.23  +0.1      
+                      double teams 1.06 / 1.11 s a dropback, time to throw 2.31 / 2.32 s
+                      full pressures: engaged 61%, by ends 10% tackles 72% blitzers 17%, at 2.53 s
+                      fast pressures: engaged 59%, by ends 11% tackles 73% blitzers 16%, at 2.53 s
+   max left              8.3% /   9.3%  +1.1        3.1% /   4.0%  +1.5       5.55 /  5.53  -0.0      
+                      double teams 0.78 / 0.82 s a dropback, time to throw 1.93 / 1.96 s
+                      full pressures: engaged 26%, by ends 23% tackles 34% blitzers 43%, at 2.09 s
+                      fast pressures: engaged 27%, by ends 25% tackles 37% blitzers 38%, at 2.12 s
 
-   cover 1 (man)        12.6% /  13.9%  +0.9        2.4% /   1.4%  -1.6       5.98 /  5.50  -1.1      
-   cover 2 (zone)       21.7% /  23.0%  +0.7        4.4% /   5.6%  +1.2       6.52 /  7.10  +1.0      
-   cover 3 (zone)        9.8% /   9.0%  -0.6        1.4% /   1.0%  -0.8       6.58 /  6.95  +0.8      
-   cover 3 match        12.7% /  12.6%  -0.1        1.8% /   1.7%  -0.2       5.69 /  5.57  -0.3      
-   tampa 2              18.0% /  19.1%  +0.6        2.6% /   4.2%  +2.0 (2+)  7.91 /  7.93  +0.0      
-   cover 4 (quarters)   20.8% /  19.5%  -0.7        3.8% /   2.9%  -1.1       4.86 /  5.44  +1.9      
-   palms (2-read)       29.8% /  25.5%  -2.1 (2+)   7.6% /   5.1%  -2.2 (2+)  4.64 /  4.68  +0.1      
-   2-man                15.1% /  17.0%  +1.2        6.7% /   5.0%  -1.6       6.50 /  6.10  -0.8      
-   cover 0 (blitz)      24.7% /  28.8%  +2.0 (2+)  17.0% /  18.2%  +0.7       3.96 /  4.40  +0.8      
-   fire zone            24.7% /  18.8%  -3.2 (2+)   8.8% /   6.0%  -2.3 (2+)  6.73 /  7.88  +2.2 (2+) 
-   ALL                  19.0% /  18.7%  -0.5        5.7% /   5.1%  -1.7       5.94 /  6.16  +1.4      
+   cover 1 (man)        30.7% /  31.5%  +0.4        5.7% /   4.9%  -0.9       5.78 /  4.80  -2.3 (2+) 
+   cover 2 (zone)       29.7% /  30.5%  +0.4        3.9% /   5.5%  +1.7       6.39 /  7.36  +1.8      
+   cover 3 (zone)       18.7% /  18.4%  -0.2        2.0% /   2.5%  +0.9       7.69 /  7.76  +0.1      
+   cover 3 match        19.5% /  20.5%  +0.6        3.2% /   3.0%  -0.2       6.79 /  6.58  -0.5      
+   tampa 2              25.9% /  26.5%  +0.3        3.6% /   5.2%  +1.8       7.42 /  8.08  +1.1      
+   cover 4 (quarters)   32.4% /  32.7%  +0.2        4.5% /   4.3%  -0.2       4.95 /  5.09  +0.5      
+   palms (2-read)       39.6% /  37.5%  -1.0        6.8% /   6.3%  -0.5       4.39 /  4.58  +0.6      
+   2-man                30.4% /  28.6%  -0.9        8.0% /   8.6%  +0.5       6.56 /  5.60  -1.9      
+   cover 0 (blitz)      29.0% /  31.8%  +1.4       17.3% /  20.7%  +2.1 (2+)  3.65 /  3.89  +0.5      
+   fire zone            22.6% /  21.9%  -0.4        5.6% /   5.7%  +0.1       8.91 /  9.12  +0.4      
+   ALL                  27.9% /  28.0%  +0.2        6.1% /   6.7%  +1.9       6.25 /  6.29  +0.2      
 
-   play-action, boot    10.5% /  11.8%  +1.3        3.0% /   4.5%  +2.7 (2+)  8.63 /  8.58  -0.2      
-   screens               1.6% /   1.6%  -0.1        1.1% /   0.9%  -0.8       4.05 /  4.14  +0.4      
+   play-action, boot    10.5% /  13.5%  +3.2 (2+)   3.2% /   4.2%  +2.0       8.40 /  8.35  -0.2      
+   screens               1.4% /   1.9%  +1.4        0.5% /   1.0%  +1.6       3.73 /  4.38  +3.0 (2+) 
 
-   Sacks by protection x coverage, full / fast (read only: ~160 snaps a cell):
+   Sacks by protection x coverage, full / fast (read only: ~180 snaps a cell):
                 cover 1 (ma cover 2 (zo cover 3 (zo cover 3 mat     tampa 2 cover 4 (qu palms (2-re       2-man cover 0 (bl   fire zone
-   jet              1 /   2     4 /   8     1 /   2     1 /   1     6 /   9     4 /   4     9 /   4     9 /   8    21 /  23     4 /   3
-   half slide l     1 /   0     6 /  10     2 /   1     1 /   1     3 /   5     6 /   4     9 /   8     3 /   1    12 /  14     8 /   6
-   slide left       1 /   1     4 /   6     1 /   1     3 /   3     3 /   8     2 /   2    11 /   7     1 /   1    21 /  24    10 /   9
-   BOB              2 /   1     6 /   6     1 /   2     4 /   3     3 /   1     5 /   4     9 /   7     0 /   1    10 /   8    13 /   6
-   seven left       4 /   1     6 /   6     3 /   1     2 /   2     1 /   3     4 /   4     7 /   5    10 /   5    28 /  29    12 /   9
-   max left         6 /   3     0 /   0     0 /   0     0 /   0     0 /   0     2 /   0     1 /   0    16 /  13    11 /  12     6 /   3
+   jet              6 /   4     7 /  14     2 /   2     3 /   3     8 /   9     3 /   4     7 /   6    11 /  12    29 /  30     6 /   3
+   half slide l     7 /   6     6 /   7     3 /   3     3 /   4     6 /   6     9 /   4    12 /   8     3 /   3    12 /  16     7 /   7
+   slide left       7 /   4     4 /   5     4 /   5     4 /   4     3 /   8     6 /   8     9 /   9     3 /   2    23 /  26     7 /   5
+   BOB              7 /   7     3 /   3     1 /   2     3 /   5     4 /   5     3 /   3     8 /   8     2 /   3     7 /  12     8 /   8
+   seven left       4 /   4     3 /   2     1 /   3     4 /   2     1 /   3     6 /   7     6 /   7    12 /  12    29 /  30     4 /   8
+   max left         4 /   5     0 /   1     0 /   0     2 /   0     0 /   0     0 /   0     0 /   0    16 /  18     6 /  12     2 /   3
 
 3. Designed runs (every run x coverage x 40 reps): full / fast, z
                                    yards a carry                    stuffed                        10+
-   cover 1 (man)       3.92 /  4.19  +0.9       14.5% /   9.5%  -2.3 (2+)   8.4% /   7.7%  -0.4      
-   cover 2 (zone)      4.51 /  4.27  -0.9       13.2% /  14.1%  +0.4        5.7% /   5.5%  -0.1      
-   cover 3 (zone)      4.89 /  4.79  -0.3       14.3% /  13.4%  -0.4       15.7% /  13.6%  -0.9      
-   cover 3 match       4.84 /  4.69  -0.4       13.2% /  12.7%  -0.2       12.3% /  13.0%  +0.3      
-   tampa 2             4.63 /  4.51  -0.4       13.6% /  11.8%  -0.8        6.4% /   6.8%  +0.3      
-   cover 4 (quarters)  3.88 /  3.90  +0.1       15.9% /  16.1%  +0.1        5.5% /   4.8%  -0.5      
-   palms (2-read)      4.93 /  4.36  -1.2       17.0% /  17.0%  +0.0        8.9% /   9.3%  +0.2      
-   2-man               5.04 /  5.01  -0.1       23.9% /  24.5%  +0.2       21.8% /  23.2%  +0.5      
-   cover 0 (blitz)     2.83 /  2.64  -0.4       34.8% /  30.9%  -1.2        4.5% /   5.0%  +0.3      
-   fire zone           3.81 /  3.94  +0.3       25.7% /  26.1%  +0.2       15.5% /  15.5%  +0.0      
-   ALL                 4.33 /  4.23  -0.8       18.6% /  17.6%  -1.2       10.5% /  10.4%  -0.0      
+   cover 1 (man)       3.85 /  4.19  +1.3       13.9% /   9.1%  -2.2 (2+)   8.0% /   8.4%  +0.2      
+   cover 2 (zone)      4.38 /  4.57  +0.7       14.3% /  14.1%  -0.1        4.3% /   6.6%  +1.5      
+   cover 3 (zone)      4.90 /  4.80  -0.3       15.2% /  13.4%  -0.8       15.7% /  14.3%  -0.6      
+   cover 3 match       4.71 /  4.98  +0.8       12.7% /  12.0%  -0.3       12.7% /  15.5%  +1.2      
+   tampa 2             4.38 /  4.84  +1.6       13.4% /  11.4%  -0.9        5.7% /   7.5%  +1.1      
+   cover 4 (quarters)  4.17 /  3.94  -0.8       14.3% /  16.4%  +0.8        7.0% /   5.5%  -1.0      
+   palms (2-read)      4.77 /  4.99  +0.4       16.6% /  16.4%  -0.1        7.3% /   9.1%  +1.0      
+   2-man               4.92 /  5.01  +0.2       24.5% /  23.2%  -0.5       20.7% /  22.3%  +0.6      
+   cover 0 (blitz)     2.94 /  2.53  -0.9       32.0% /  31.4%  -0.2        5.9% /   4.5%  -0.9      
+   fire zone           4.10 /  4.08  -0.1       26.4% /  25.7%  -0.2       16.8% /  16.1%  -0.3      
+   ALL                 4.31 /  4.39  +0.7       18.3% /  17.3%  -1.3       10.4% /  11.0%  +0.9      
 
-RESULT: DOES NOT MATCH (1 check failed)
+RESULT: MATCHES (0 checks failed)
 
 ================================================================ seeds 9000000
 Fast mode check: a step of 2 ticks, physics in 1 pass (full: 1 tick, 1 pass)
 
 1. Games: 400 a mode, paired seeds (team-games: 800 full, 800 fast)
-   speed (32 threads, wall clock): full 111.6 games/s, fast 192.9 games/s (x1.73)
+   speed (32 threads, wall clock): full 118.9 games/s, fast 208.2 games/s (x1.75)
 
                          full     fast      z   KS D  crit   full p10/25/50/75/90       fast p10/25/50/75/90      
-   points              21.736   22.104  +0.80  0.034 0.097   10/16/21/28/33             10/16/22/28/34             
-   plays               70.724   70.576  -0.35  0.024 0.097   60/65/71/76/81             59/65/71/76/81             
-   yards a play         5.396    5.422  +0.53  0.034 0.097   4.28/4.76/5.37/6.01/6.59   4.2/4.74/5.34/6.08/6.69    
-   sacks                2.454    2.476  +0.29  0.017 0.097   1/1/2/3/5                  1/1/2/3/5                  
-   pressure rate        0.222    0.221  -0.31  0.034 0.097   0.14/0.171/0.22/0.267/0.308 0.139/0.179/0.222/0.263/0.3 
-   completion %         0.668    0.667  -0.45  0.028 0.097   0.561/0.615/0.667/0.724/0.778 0.565/0.61/0.667/0.725/0.771 
-   yards an attempt     7.177    7.232  +0.73  0.033 0.097   5.29/6.19/7.06/8.09/9.11   5.44/6.19/7.15/8.16/9.2    
-   yards a carry        4.102    4.116  +0.24  0.046 0.097   2.67/3.33/4.04/4.75/5.64   2.79/3.35/4.03/4.83/5.52   
-   explosive plays      5.681    5.678  -0.03  0.029 0.097   3/4/5/7/9                  3/4/5/7/9                  
-   turnovers            1.191    1.268  +1.34  0.021 0.097   0/0/1/2/3                  0/0/1/2/3                  
-   penalties            3.789    3.888  +0.99  0.018 0.097   1/2/4/5/6                  1/3/4/5/7                  
-   3rd-down %           0.386    0.390  +0.53  0.024 0.097   0.2/0.286/0.385/0.5/0.571  0.2/0.286/0.389/0.5/0.583  
-   red-zone TD %        0.637    0.627  -0.68  0.039 0.098   0.25/0.5/0.667/1/1         0.25/0.5/0.667/0.833/1     
+   points              21.971   21.441  -1.20  0.055 0.097   10/16/22/28/34             10/15/21/27/33             
+   plays               69.774   69.907  +0.32  0.031 0.097   59/64/70/75/80             60/65/70/75/80             
+   yards a play         5.325    5.271  -1.12  0.037 0.097   4.17/4.69/5.34/5.92/6.5    4.09/4.65/5.27/5.86/6.45   
+   sacks                2.744    2.835  +1.07  0.022 0.097   1/2/3/4/5                  1/2/3/4/5                  
+   pressure rate        0.273    0.267  -1.83  0.069 0.097   0.189/0.227/0.271/0.316/0.365 0.182/0.214/0.267/0.311/0.356 
+   completion %         0.680    0.678  -0.59  0.031 0.097   0.574/0.629/0.68/0.735/0.783 0.581/0.628/0.677/0.733/0.778 
+   yards an attempt     7.210    7.148  -0.81  0.024 0.097   5.34/6.15/7.11/8.06/9.16   5.23/6.13/7.08/8.13/9.11   
+   yards a carry        4.062    4.061  -0.02  0.034 0.097   2.64/3.25/3.97/4.78/5.67   2.62/3.25/4/4.8/5.52       
+   explosive plays      5.425    5.412  -0.11  0.025 0.097   3/4/5/7/8                  2/4/5/7/8                  
+   turnovers            1.131    1.156  +0.47  0.025 0.097   0/0/1/2/3                  0/0/1/2/3                  
+   penalties            3.891    3.756  -1.38  0.025 0.097   2/2/4/5/7                  1/2/4/5/6                  
+   3rd-down %           0.404    0.395  -1.18  0.037 0.097   0.222/0.308/0.4/0.5/0.583  0.2/0.3/0.4/0.5/0.583      
+   red-zone TD %        0.642    0.642  -0.03  0.020 0.098   0.25/0.5/0.667/1/1         0.25/0.5/0.667/1/1         
    game metrics past |z| 2: 0 (allowed 2)
-   (read only) a completion: air 5.52 / 5.46 yd, after the catch 5.16 / 5.30; screens 3.49 / 5.14 yd (1425 / 1408); play-action 6.58 / 6.55 yd (7050 / 7158)
+   (read only) a completion: air 5.51 / 5.57 yd, after the catch 5.03 / 4.93; screens 4.11 / 4.91 yd (882 / 921); play-action 6.35 / 6.32 yd (5122 / 5098)
 
 2. Pass plays (11-on-11, every concept x coverage x 20 reps a protection; the tables: straight dropbacks): full / fast, z
                                         pressure                      sacks             yards a dropback
-   jet                  25.8% /  26.9%  +0.7        7.1% /   7.1%  +0.1       5.93 /  6.07  +0.4      
-                      double teams 1.14 / 1.17 s a dropback, time to throw 2.18 / 2.20 s
-                      full pressures: engaged 63%, by ends 11% tackles 74% blitzers 15%, at 2.63 s
-                      fast pressures: engaged 63%, by ends 12% tackles 73% blitzers 15%, at 2.65 s
-   half slide left      21.2% /  21.2%  +0.0        5.6% /   4.9%  -1.0       6.33 /  6.41  +0.2      
-                      double teams 1.01 / 1.06 s a dropback, time to throw 2.18 / 2.20 s
-                      full pressures: engaged 62%, by ends 17% tackles 70% blitzers 13%, at 2.61 s
-                      fast pressures: engaged 65%, by ends 15% tackles 70% blitzers 15%, at 2.64 s
-   slide left           21.0% /  22.1%  +0.7        5.8% /   5.1%  -0.8       5.93 /  6.01  +0.2      
-                      double teams 1.01 / 1.07 s a dropback, time to throw 2.21 / 2.24 s
-                      full pressures: engaged 59%, by ends 16% tackles 69% blitzers 14%, at 2.60 s
-                      fast pressures: engaged 62%, by ends 13% tackles 69% blitzers 18%, at 2.64 s
-   BOB                  20.0% /  18.2%  -1.3        3.4% /   3.1%  -0.6       6.45 /  6.35  -0.3      
-                      double teams 1.15 / 1.10 s a dropback, time to throw 2.15 / 2.18 s
-                      full pressures: engaged 71%, by ends 13% tackles 78% blitzers 9%, at 2.70 s
-                      fast pressures: engaged 65%, by ends 12% tackles 75% blitzers 12%, at 2.72 s
-   seven left           19.0% /  21.0%  +1.4        5.4% /   5.7%  +0.4       6.45 /  6.63  +0.4      
-                      double teams 1.04 / 1.09 s a dropback, time to throw 2.23 / 2.27 s
-                      full pressures: engaged 63%, by ends 9% tackles 70% blitzers 21%, at 2.56 s
-                      fast pressures: engaged 57%, by ends 11% tackles 70% blitzers 19%, at 2.58 s
-   max left              6.8% /   7.7%  +1.1        2.8% /   3.3%  +0.8       5.91 /  6.12  +0.5      
-                      double teams 0.77 / 0.83 s a dropback, time to throw 1.93 / 1.95 s
-                      full pressures: engaged 25%, by ends 17% tackles 28% blitzers 55%, at 2.13 s
-                      fast pressures: engaged 28%, by ends 11% tackles 32% blitzers 57%, at 2.14 s
+   jet                  35.4% /  33.8%  -1.0        8.9% /   8.9%  +0.0       6.17 /  6.30  +0.4      
+                      double teams 1.23 / 1.22 s a dropback, time to throw 2.23 / 2.23 s
+                      full pressures: engaged 62%, by ends 14% tackles 73% blitzers 13%, at 2.60 s
+                      fast pressures: engaged 60%, by ends 16% tackles 68% blitzers 15%, at 2.60 s
+   half slide left      32.7% /  31.4%  -0.9        6.4% /   7.3%  +1.1       6.71 /  6.66  -0.1      
+                      double teams 1.09 / 1.07 s a dropback, time to throw 2.24 / 2.23 s
+                      full pressures: engaged 64%, by ends 15% tackles 74% blitzers 11%, at 2.60 s
+                      fast pressures: engaged 65%, by ends 16% tackles 73% blitzers 11%, at 2.62 s
+   slide left           32.0% /  32.1%  +0.0        8.1% /   7.4%  -0.7       6.24 /  5.96  -0.8      
+                      double teams 1.07 / 1.10 s a dropback, time to throw 2.26 / 2.28 s
+                      full pressures: engaged 61%, by ends 16% tackles 71% blitzers 13%, at 2.59 s
+                      fast pressures: engaged 64%, by ends 15% tackles 70% blitzers 15%, at 2.61 s
+   BOB                  30.6% /  29.3%  -0.8        4.7% /   5.4%  +1.0       6.57 /  6.17  -1.1      
+                      double teams 1.20 / 1.19 s a dropback, time to throw 2.23 / 2.22 s
+                      full pressures: engaged 70%, by ends 12% tackles 80% blitzers 7%, at 2.68 s
+                      fast pressures: engaged 70%, by ends 18% tackles 76% blitzers 6%, at 2.70 s
+   seven left           28.7% /  30.3%  +1.0        6.4% /   8.2%  +2.1 (2+)  6.56 /  6.53  -0.1      
+                      double teams 1.07 / 1.12 s a dropback, time to throw 2.29 / 2.29 s
+                      full pressures: engaged 62%, by ends 10% tackles 74% blitzers 16%, at 2.55 s
+                      fast pressures: engaged 62%, by ends 12% tackles 71% blitzers 17%, at 2.53 s
+   max left              6.6% /   8.0%  +1.6        2.1% /   3.1%  +2.1 (2+)  5.39 /  6.27  +2.6 (2+) 
+                      double teams 0.79 / 0.84 s a dropback, time to throw 1.93 / 1.93 s
+                      full pressures: engaged 32%, by ends 17% tackles 30% blitzers 53%, at 2.12 s
+                      fast pressures: engaged 28%, by ends 16% tackles 34% blitzers 50%, at 2.14 s
 
-   cover 1 (man)        14.2% /  13.4%  -0.5        2.8% /   1.7%  -1.5       5.08 /  5.42  +0.9      
-   cover 2 (zone)       23.3% /  23.7%  +0.2        5.3% /   4.4%  -0.9       6.07 /  7.73  +2.7 (2+) 
-   cover 3 (zone)       10.7% /  11.3%  +0.4        0.5% /   1.4%  +2.1 (2+)  6.72 /  6.49  -0.5      
-   cover 3 match        14.0% /  12.0%  -1.3        1.0% /   1.8%  +1.5       6.40 /  6.01  -0.8      
-   tampa 2              17.8% /  18.2%  +0.2        4.1% /   3.7%  -0.5       8.11 /  8.41  +0.5      
-   cover 4 (quarters)   18.6% /  21.0%  +1.4        2.0% /   2.4%  +0.6       5.36 /  5.31  -0.2      
-   palms (2-read)       28.7% /  26.1%  -1.3        5.6% /   4.4%  -1.2       5.10 /  5.10  +0.0      
-   2-man                14.6% /  17.6%  +1.8        6.1% /   4.6%  -1.5       6.12 /  6.09  -0.0      
-   cover 0 (blitz)      22.7% /  27.8%  +2.6 (2+)  15.4% /  16.9%  +0.9       4.51 /  3.61  -1.6      
-   fire zone            22.8% /  21.8%  -0.5        6.8% /   6.8%  +0.0       8.15 /  8.46  +0.6      
-   ALL                  18.7% /  19.3%  +1.0        5.0% /   4.8%  -0.5       6.16 /  6.26  +0.6      
+   cover 1 (man)        31.0% /  28.5%  -1.3        3.7% /   3.5%  -0.2       5.41 /  5.49  +0.2      
+   cover 2 (zone)       29.7% /  28.5%  -0.7        5.0% /   6.3%  +1.3       6.41 /  6.40  -0.0      
+   cover 3 (zone)       16.7% /  17.5%  +0.5        3.0% /   2.5%  -0.8       7.79 /  7.35  -1.0      
+   cover 3 match        20.5% /  19.5%  -0.5        2.4% /   2.8%  +0.7       7.09 /  7.18  +0.2      
+   tampa 2              23.3% /  23.2%  -0.1        4.0% /   4.5%  +0.6       7.41 /  8.19  +1.3      
+   cover 4 (quarters)   32.5% /  32.2%  -0.2        4.1% /   5.2%  +1.2       4.92 /  5.00  +0.3      
+   palms (2-read)       38.3% /  38.8%  +0.3        7.5% /   8.0%  +0.5       4.25 /  4.30  +0.1      
+   2-man                27.5% /  27.9%  +0.2        5.8% /   7.5%  +1.6       6.83 /  6.48  -0.7      
+   cover 0 (blitz)      29.1% /  32.6%  +1.8       17.6% /  19.8%  +1.3       3.83 /  4.01  +0.3      
+   fire zone            24.3% /  22.3%  -1.1        7.1% /   6.5%  -0.6       8.63 /  8.76  +0.3      
+   ALL                  27.3% /  27.1%  -0.3        6.0% /   6.7%  +2.0       6.26 /  6.32  +0.4      
 
-   play-action, boot    12.1% /  12.3%  +0.2        3.3% /   4.5%  +2.1 (2+)  8.57 /  8.95  +1.3      
-   screens               2.2% /   2.2%  +0.1        1.3% /   1.0%  -0.7       3.92 /  4.10  +0.8      
+   play-action, boot    11.0% /  13.6%  +2.8 (2+)   3.2% /   5.1%  +3.3 (2+)  8.38 /  8.64  +0.9      
+   screens               2.2% /   1.6%  -1.4        1.3% /   0.7%  -1.9       3.84 /  4.25  +1.8      
 
-   Sacks by protection x coverage, full / fast (read only: ~160 snaps a cell):
+   Sacks by protection x coverage, full / fast (read only: ~180 snaps a cell):
                 cover 1 (ma cover 2 (zo cover 3 (zo cover 3 mat     tampa 2 cover 4 (qu palms (2-re       2-man cover 0 (bl   fire zone
-   jet              2 /   2     9 /   9     2 /   2     0 /   1     7 /   7     3 /   3     6 /   4    11 /   9    24 /  25     6 /   8
-   half slide l     2 /   1     6 /   6     1 /   1     2 /   4     8 /   2     3 /   2     9 /   8     2 /   1    14 /  16     9 /   8
-   slide left       2 /   1     5 /   5     1 /   1     1 /   3     2 /   5     1 /   4    13 /   8     1 /   1    21 /  17    10 /   6
-   BOB              1 /   1     8 /   2     0 /   1     1 /   1     4 /   4     2 /   3     2 /   2     1 /   0     7 /   8     9 /   7
-   seven left       3 /   2     4 /   4     0 /   2     1 /   2     5 /   4     2 /   2     4 /   5     7 /   3    22 /  24     6 /   9
-   max left         6 /   3     0 /   0     0 /   0     0 /   0     0 /   1     1 /   0     0 /   1    14 /  12     6 /  12     2 /   4
+   jet              4 /   4     9 /   8     4 /   4     2 /   4    10 /   8     4 /   5     7 /   8    12 /   9    29 /  35     7 /   4
+   half slide l     4 /   6     8 /   6     6 /   1     3 /   6     3 /   6     4 /   9    11 /  12     2 /   5    17 /  16     7 /   8
+   slide left       4 /   2     6 /   9     2 /   4     6 /   2     4 /   4     8 /   7    13 /  10     3 /   5    21 /  24    13 /   6
+   BOB              2 /   4     4 /   6     5 /   2     1 /   3     3 /   5     3 /   5     8 /  11     3 /   3    10 /   9     7 /   6
+   seven left       6 /   3     3 /   8     2 /   3     2 /   3     4 /   5     6 /   6     6 /   8     7 /   7    23 /  27     7 /  12
+   max left         3 /   2     0 /   1     0 /   0     0 /   0     0 /   0     0 /   0     0 /   1     8 /  14     6 /   9     2 /   4
 
 3. Designed runs (every run x coverage x 40 reps): full / fast, z
                                    yards a carry                    stuffed                        10+
-   cover 1 (man)       4.28 /  3.64  -2.2 (2+)  12.3% /  14.5%  +1.0       10.5% /   7.7%  -1.4      
-   cover 2 (zone)      4.76 /  4.40  -1.4        9.1% /  11.8%  +1.3        6.8% /   7.0%  +0.1      
-   cover 3 (zone)      5.28 /  4.69  -1.7       14.3% /  13.0%  -0.6       17.0% /  12.5%  -1.9      
-   cover 3 match       5.48 /  4.56  -2.6 (2+)  12.5% /  12.0%  -0.2       17.5% /  10.9%  -2.8 (2+) 
-   tampa 2             4.32 /  4.56  +0.8       14.5% /  13.2%  -0.6        3.9% /   6.6%  +1.8      
-   cover 4 (quarters)  4.35 /  4.22  -0.4       14.8% /  11.4%  -1.5        5.7% /   5.7%  +0.0      
-   palms (2-read)      4.66 /  4.31  -0.7       13.9% /  13.2%  -0.3        7.5% /   6.4%  -0.7      
-   2-man               5.88 /  5.63  -0.5       22.5% /  24.1%  +0.6       29.3% /  28.0%  -0.4      
-   cover 0 (blitz)     3.00 /  2.79  -0.5       30.2% /  29.3%  -0.3        4.8% /   5.9%  +0.7      
-   fire zone           3.80 /  4.12  +0.8       30.5% /  22.7%  -2.6 (2+)  16.6% /  15.7%  -0.4      
-   ALL                 4.58 /  4.29  -2.4 (2+)  17.5% /  16.5%  -1.2       12.0% /  10.6%  -2.0      
+   cover 1 (man)       4.33 /  3.66  -2.1 (2+)  14.1% /  14.5%  +0.2        9.3% /   5.9%  -1.9      
+   cover 2 (zone)      4.88 /  4.69  -0.6        9.8% /  10.7%  +0.4        7.0% /   7.3%  +0.1      
+   cover 3 (zone)      5.18 /  4.84  -1.0       14.3% /  12.3%  -0.9       16.4% /  13.0%  -1.4      
+   cover 3 match       5.12 /  4.83  -0.9       12.0% /  10.9%  -0.5       15.0% /  13.2%  -0.8      
+   tampa 2             4.62 /  4.58  -0.1       14.3% /  11.6%  -1.2        6.4% /   7.3%  +0.5      
+   cover 4 (quarters)  4.39 /  4.10  -0.8       14.5% /  13.4%  -0.5        5.9% /   5.5%  -0.3      
+   palms (2-read)      4.71 /  4.47  -0.5       14.1% /  13.6%  -0.2        8.0% /   6.8%  -0.6      
+   2-man               5.71 /  5.57  -0.3       24.5% /  23.6%  -0.3       26.8% /  28.0%  +0.4      
+   cover 0 (blitz)     2.86 /  3.06  +0.4       29.8% /  27.5%  -0.7        4.5% /   6.1%  +1.1      
+   fire zone           3.69 /  3.93  +0.6       30.7% /  23.0%  -2.6 (2+)  15.7% /  14.8%  -0.4      
+   ALL                 4.55 /  4.37  -1.4       17.8% /  16.1%  -2.1 (2+)  11.5% /  10.8%  -1.1      
 
 RESULT: MATCHES (0 checks failed)
 
@@ -277,179 +277,186 @@ RESULT: MATCHES (0 checks failed)
 Fast mode check: a step of 2 ticks, physics in 1 pass (full: 1 tick, 1 pass)
 
 1. Games: 400 a mode, paired seeds (team-games: 800 full, 800 fast)
-   speed (32 threads, wall clock): full 110.6 games/s, fast 191.4 games/s (x1.73)
+   speed (32 threads, wall clock): full 119.5 games/s, fast 207.8 games/s (x1.74)
 
                          full     fast      z   KS D  crit   full p10/25/50/75/90       fast p10/25/50/75/90      
-   points              22.253   21.867  -0.84  0.039 0.097   10/16/22/28/34             10/15/21/28/34             
-   plays               70.543   70.203  -0.79  0.029 0.097   60/65/71/76/81             59/65/70/76/81             
-   yards a play         5.424    5.499  +1.55  0.055 0.097   4.14/4.81/5.4/6.1/6.68     4.29/4.85/5.49/6.11/6.69   
-   sacks                2.465    2.430  -0.44  0.021 0.097   1/1/2/3/5                  1/1/2/3/4                  
-   pressure rate        0.223    0.217  -1.89  0.061 0.097   0.136/0.175/0.217/0.27/0.317 0.132/0.175/0.216/0.256/0.3 
-   completion %         0.668    0.669  +0.11  0.033 0.097   0.575/0.619/0.667/0.719/0.767 0.568/0.614/0.667/0.722/0.765 
-   yards an attempt     7.221    7.332  +1.49  0.054 0.097   5.38/6.15/7.17/8.23/9.15   5.48/6.29/7.22/8.19/9.25   
-   yards a carry        4.109    4.155  +0.75  0.065 0.097   2.64/3.27/3.93/4.81/5.64   2.87/3.35/4.07/4.79/5.64   
-   explosive plays      5.735    5.758  +0.19  0.025 0.097   3/4/6/7/9                  3/4/6/7/9                  
-   turnovers            1.198    1.154  -0.81  0.028 0.097   0/0/1/2/3                  0/0/1/2/3                  
-   penalties            3.901    3.824  -0.78  0.021 0.097   1/2/4/5/7                  1/2/4/5/6                  
-   3rd-down %           0.387    0.392  +0.65  0.033 0.097   0.2/0.286/0.385/0.5/0.562  0.2/0.3/0.4/0.5/0.583      
-   red-zone TD %        0.653    0.638  -1.02  0.049 0.098   0.25/0.5/0.667/1/1         0.25/0.5/0.667/1/1         
+   points              21.718   21.545  -0.40  0.033 0.097   10/16/21/27/33             10/15/21/27/33             
+   plays               69.642   69.894  +0.58  0.045 0.097   59/64/70/75/80             58/64/70/76/81             
+   yards a play         5.334    5.281  -1.08  0.040 0.097   4.16/4.68/5.26/5.96/6.5    4.09/4.62/5.24/5.97/6.53   
+   sacks                2.834    2.835  +0.01  0.015 0.097   1/2/3/4/5                  1/2/3/4/5                  
+   pressure rate        0.268    0.265  -0.68  0.030 0.097   0.176/0.22/0.265/0.312/0.357 0.175/0.216/0.267/0.312/0.355 
+   completion %         0.681    0.677  -1.03  0.035 0.097   0.576/0.625/0.677/0.735/0.789 0.567/0.627/0.677/0.73/0.778 
+   yards an attempt     7.269    7.141  -1.66  0.043 0.097   5.52/6.27/7.13/8.19/9.21   5.3/6.09/7.02/8.15/9.1     
+   yards a carry        4.080    4.116  +0.58  0.041 0.097   2.62/3.22/3.96/4.75/5.63   2.69/3.31/4/4.86/5.65      
+   explosive plays      5.401    5.360  -0.36  0.016 0.097   3/4/5/7/8                  3/4/5/7/8                  
+   turnovers            1.174    1.146  -0.52  0.033 0.097   0/0/1/2/3                  0/0/1/2/3                  
+   penalties            3.845    3.910  +0.66  0.026 0.097   1/2/4/5/7                  2/3/4/5/7                  
+   3rd-down %           0.392    0.394  +0.32  0.020 0.097   0.2/0.3/0.385/0.5/0.583    0.2/0.3/0.4/0.5/0.583      
+   red-zone TD %        0.633    0.639  +0.44  0.032 0.098   0.25/0.5/0.667/1/1         0.25/0.5/0.667/1/1         
    game metrics past |z| 2: 0 (allowed 2)
-   (read only) a completion: air 5.53 / 5.53 yd, after the catch 5.22 / 5.37; screens 3.45 / 4.93 yd (1448 / 1348); play-action 6.90 / 6.96 yd (7057 / 7082)
+   (read only) a completion: air 5.46 / 5.54 yd, after the catch 5.12 / 4.95; screens 3.98 / 5.54 yd (947 / 882); play-action 6.50 / 6.58 yd (5110 / 5194)
 
 2. Pass plays (11-on-11, every concept x coverage x 20 reps a protection; the tables: straight dropbacks): full / fast, z
                                         pressure                      sacks             yards a dropback
-   jet                  25.5% /  24.8%  -0.5        5.9% /   7.1%  +1.4       6.52 /  6.42  -0.2      
-                      double teams 1.19 / 1.16 s a dropback, time to throw 2.18 / 2.21 s
-                      full pressures: engaged 66%, by ends 11% tackles 76% blitzers 13%, at 2.64 s
-                      fast pressures: engaged 60%, by ends 14% tackles 72% blitzers 14%, at 2.69 s
-   half slide left      21.2% /  21.4%  +0.1        5.1% /   4.8%  -0.3       5.85 /  6.00  +0.4      
-                      double teams 1.01 / 1.06 s a dropback, time to throw 2.19 / 2.21 s
-                      full pressures: engaged 59%, by ends 13% tackles 74% blitzers 13%, at 2.64 s
-                      fast pressures: engaged 66%, by ends 15% tackles 71% blitzers 14%, at 2.65 s
-   slide left           21.8% /  23.0%  +0.8        4.8% /   5.4%  +0.8       6.49 /  6.13  -0.9      
-                      double teams 1.01 / 1.06 s a dropback, time to throw 2.20 / 2.23 s
-                      full pressures: engaged 61%, by ends 14% tackles 70% blitzers 16%, at 2.60 s
-                      fast pressures: engaged 62%, by ends 15% tackles 66% blitzers 19%, at 2.62 s
-   BOB                  21.0% /  18.7%  -1.6        4.6% /   3.9%  -0.9       5.82 /  6.35  +1.4      
-                      double teams 1.13 / 1.11 s a dropback, time to throw 2.14 / 2.18 s
-                      full pressures: engaged 66%, by ends 15% tackles 77% blitzers 8%, at 2.68 s
-                      fast pressures: engaged 61%, by ends 11% tackles 77% blitzers 12%, at 2.71 s
-   seven left           21.7% /  20.8%  -0.6        5.9% /   6.0%  +0.1       6.29 /  6.71  +1.0      
-                      double teams 1.02 / 1.09 s a dropback, time to throw 2.25 / 2.27 s
-                      full pressures: engaged 57%, by ends 10% tackles 69% blitzers 21%, at 2.52 s
-                      fast pressures: engaged 54%, by ends 8% tackles 69% blitzers 23%, at 2.59 s
-   max left              7.1% /   7.7%  +0.7        3.4% /   3.2%  -0.4       5.96 /  6.11  +0.4      
-                      double teams 0.76 / 0.84 s a dropback, time to throw 1.91 / 1.96 s
-                      full pressures: engaged 19%, by ends 22% tackles 27% blitzers 51%, at 1.99 s
-                      fast pressures: engaged 30%, by ends 14% tackles 31% blitzers 55%, at 2.10 s
+   jet                  36.1% /  34.9%  -0.8        8.3% /   9.1%  +0.8       6.08 /  5.97  -0.3      
+                      double teams 1.28 / 1.25 s a dropback, time to throw 2.24 / 2.25 s
+                      full pressures: engaged 66%, by ends 14% tackles 74% blitzers 11%, at 2.63 s
+                      fast pressures: engaged 66%, by ends 17% tackles 70% blitzers 13%, at 2.64 s
+   half slide left      32.5% /  32.8%  +0.2        5.7% /   7.3%  +1.9       6.31 /  5.86  -1.3      
+                      double teams 1.08 / 1.11 s a dropback, time to throw 2.27 / 2.24 s
+                      full pressures: engaged 67%, by ends 17% tackles 73% blitzers 10%, at 2.61 s
+                      fast pressures: engaged 67%, by ends 19% tackles 70% blitzers 11%, at 2.62 s
+   slide left           32.4% /  34.1%  +1.1        6.6% /   8.2%  +1.8       6.45 /  5.98  -1.2      
+                      double teams 1.08 / 1.11 s a dropback, time to throw 2.28 / 2.27 s
+                      full pressures: engaged 62%, by ends 17% tackles 70% blitzers 13%, at 2.59 s
+                      fast pressures: engaged 64%, by ends 17% tackles 70% blitzers 14%, at 2.62 s
+   BOB                  29.6% /  29.3%  -0.2        5.1% /   5.5%  +0.6       6.54 /  6.31  -0.6      
+                      double teams 1.21 / 1.20 s a dropback, time to throw 2.21 / 2.21 s
+                      full pressures: engaged 68%, by ends 13% tackles 79% blitzers 8%, at 2.66 s
+                      fast pressures: engaged 70%, by ends 16% tackles 76% blitzers 8%, at 2.70 s
+   seven left           28.7% /  29.9%  +0.8        6.6% /   6.8%  +0.3       6.64 /  6.56  -0.2      
+                      double teams 1.07 / 1.12 s a dropback, time to throw 2.30 / 2.32 s
+                      full pressures: engaged 61%, by ends 11% tackles 72% blitzers 17%, at 2.52 s
+                      fast pressures: engaged 63%, by ends 12% tackles 71% blitzers 17%, at 2.57 s
+   max left              8.3% /   8.7%  +0.4        3.0% /   3.8%  +1.3       5.66 /  5.88  +0.6      
+                      double teams 0.78 / 0.83 s a dropback, time to throw 1.93 / 1.94 s
+                      full pressures: engaged 30%, by ends 28% tackles 30% blitzers 43%, at 2.13 s
+                      fast pressures: engaged 27%, by ends 24% tackles 31% blitzers 45%, at 2.16 s
 
-   cover 1 (man)        14.4% /  13.9%  -0.3        3.2% /   1.1%  -3.1 (2+)  5.09 /  4.99  -0.2      
-   cover 2 (zone)       23.5% /  22.9%  -0.3        3.6% /   4.7%  +1.2       6.66 /  7.41  +1.2      
-   cover 3 (zone)       10.8% /   9.4%  -1.0        1.2% /   0.9%  -0.7       6.36 /  6.72  +0.8      
-   cover 3 match        14.9% /  14.0%  -0.6        1.4% /   1.6%  +0.4       6.02 /  5.85  -0.4      
-   tampa 2              18.3% /  18.4%  +0.1        3.9% /   5.3%  +1.5       8.08 /  8.17  +0.1      
-   cover 4 (quarters)   19.9% /  21.0%  +0.6        3.2% /   3.3%  +0.1       5.36 /  5.34  -0.1      
-   palms (2-read)       29.8% /  27.1%  -1.3        6.1% /   5.7%  -0.4       5.21 /  4.95  -0.8      
-   2-man                15.7% /  15.1%  -0.4        6.1% /   4.5%  -1.6       6.59 /  6.56  -0.1      
-   cover 0 (blitz)      23.0% /  27.6%  +2.3 (2+)  14.0% /  16.0%  +1.3       4.41 /  4.44  +0.1      
-   fire zone            24.4% /  22.0%  -1.2        6.4% /   7.2%  +0.7       7.74 /  8.40  +1.2      
-   ALL                  19.5% /  19.1%  -0.6        4.9% /   5.0%  +0.4       6.15 /  6.28  +0.8      
+   cover 1 (man)        31.6% /  31.8%  +0.1        4.5% /   4.9%  +0.4       5.51 /  4.70  -2.0      
+   cover 2 (zone)       29.1% /  28.3%  -0.4        4.2% /   5.2%  +1.1       5.56 /  7.34  +3.5 FAIL FAIL
+   cover 3 (zone)       17.8% /  17.5%  -0.2        2.2% /   1.6%  -0.9       7.46 /  7.55  +0.2      
+   cover 3 match        20.2% /  20.7%  +0.3        2.0% /   3.3%  +1.9       6.75 /  6.71  -0.1      
+   tampa 2              24.4% /  25.5%  +0.6        3.9% /   5.5%  +1.7       7.76 /  7.73  -0.1      
+   cover 4 (quarters)   31.3% /  33.3%  +1.0        4.6% /   4.3%  -0.4       4.68 /  4.81  +0.5      
+   palms (2-read)       39.7% /  39.4%  -0.2        6.3% /   8.7%  +2.2 (2+)  4.14 /  4.08  -0.2      
+   2-man                27.4% /  30.2%  +1.5        8.2% /   7.5%  -0.6       6.90 /  5.52  -2.8 (2+) 
+   cover 0 (blitz)      27.7% /  30.9%  +1.6       16.2% /  20.0%  +2.3 (2+)  4.61 /  3.45  -2.2 (2+) 
+   fire zone            26.5% /  21.8%  -2.6 (2+)   6.2% /   6.2%  +0.0       9.31 /  9.02  -0.6      
+   ALL                  27.6% /  27.9%  +0.6        5.8% /   6.7%  +2.7 (2+)  6.27 /  6.09  -1.2      
 
-   play-action, boot    11.4% /  12.6%  +1.3        2.9% /   4.2%  +2.5 (2+)  8.89 /  8.83  -0.2      
-   screens               2.2% /   1.7%  -1.2        1.3% /   1.1%  -0.7       3.87 /  4.09  +1.0      
+   play-action, boot    10.9% /  13.3%  +2.6 (2+)   2.8% /   4.0%  +2.3 (2+)  8.88 /  9.06  +0.6      
+   screens               1.9% /   1.6%  -0.6        1.0% /   1.1%  +0.4       3.76 /  4.15  +1.8      
 
-   Sacks by protection x coverage, full / fast (read only: ~160 snaps a cell):
+   Sacks by protection x coverage, full / fast (read only: ~180 snaps a cell):
                 cover 1 (ma cover 2 (zo cover 3 (zo cover 3 mat     tampa 2 cover 4 (qu palms (2-re       2-man cover 0 (bl   fire zone
-   jet              2 /   1     5 /   9     1 /   0     1 /   3     8 /  12     3 /   6     7 /   6    10 /   8    18 /  19     4 /   6
-   half slide l     4 /   2     5 /   6     1 /   1     2 /   1     5 /   6     4 /   2     9 /   8     0 /   0    14 /  12     7 /  10
-   slide left       2 /   1     5 /   4     2 /   2     2 /   2     4 /   6     4 /   4     9 /   9     0 /   1    14 /  18     6 /   8
-   BOB              2 /   0     5 /   4     2 /   1     2 /   1     4 /   3     6 /   6     8 /   6     2 /   1     7 /  10     7 /   8
-   seven left       2 /   2     2 /   5     1 /   1     1 /   3     3 /   5     2 /   1     4 /   6     4 /   3    25 /  25    12 /   9
-   max left         6 /   1     0 /   0     0 /   0     0 /   0     0 /   0     0 /   0     1 /   1    18 /  14     7 /  12     2 /   4
+   jet              8 /   5     8 /   7     3 /   2     5 /   6     7 /  11     7 /   5     7 /   8    11 /   8    22 /  33     6 /   7
+   half slide l     3 /   6     4 /   8     2 /   2     3 /   4     5 /   6     3 /   5     6 /  15     5 /   3    17 /  16     8 /   7
+   slide left       3 /   7     6 /   7     4 /   3     2 /   3     4 /   6     6 /   6     8 /  12     4 /   6    21 /  26     8 /   7
+   BOB              2 /   3     5 /   3     2 /   3     2 /   5     3 /   7     8 /   4     7 /  12     4 /   2    11 /  11     7 /   6
+   seven left       6 /   5     3 /   6     3 /   1     1 /   2     4 /   4     4 /   6     9 /   4     6 /   7    22 /  28     8 /   6
+   max left         5 /   4     0 /   0     0 /   0     0 /   0     0 /   0     0 /   0     1 /   2    17 /  18     6 /   8     1 /   4
 
 3. Designed runs (every run x coverage x 40 reps): full / fast, z
                                    yards a carry                    stuffed                        10+
-   cover 1 (man)       3.86 /  3.87  +0.0       13.4% /  13.9%  +0.2        6.8% /   7.7%  +0.5      
-   cover 2 (zone)      4.44 /  4.32  -0.4       13.4% /  11.8%  -0.7        6.4% /   5.2%  -0.7      
-   cover 3 (zone)      5.18 /  4.69  -1.2       13.4% /  11.8%  -0.7       13.6% /  12.3%  -0.6      
-   cover 3 match       5.39 /  5.16  -0.5       14.5% /  11.1%  -1.5       15.5% /  14.1%  -0.6      
-   tampa 2             4.27 /  4.41  +0.5       14.5% /  11.4%  -1.4        5.0% /   5.5%  +0.3      
-   cover 4 (quarters)  4.27 /  4.32  +0.2       15.5% /  13.6%  -0.8        8.6% /   8.6%  +0.0      
-   palms (2-read)      5.21 /  4.70  -0.9       17.5% /  15.2%  -0.9        9.3% /   8.4%  -0.5      
-   2-man               5.70 /  5.70  -0.0       24.5% /  22.0%  -0.9       28.0% /  26.6%  -0.5      
-   cover 0 (blitz)     2.55 /  2.50  -0.1       34.5% /  33.6%  -0.3        6.6% /   5.7%  -0.6      
-   fire zone           3.95 /  3.95  -0.0       25.2% /  23.6%  -0.5       15.9% /  16.4%  +0.2      
-   ALL                 4.48 /  4.36  -1.0       18.7% /  16.8%  -2.3 (2+)  11.6% /  11.0%  -0.8      
+   cover 1 (man)       3.91 /  4.08  +0.5       12.0% /  13.2%  +0.5        6.1% /   9.3%  +1.8      
+   cover 2 (zone)      4.41 /  4.60  +0.7       13.4% /  11.1%  -1.0        6.1% /   5.7%  -0.3      
+   cover 3 (zone)      5.08 /  4.98  -0.3       13.4% /  11.8%  -0.7       13.6% /  14.1%  +0.2      
+   cover 3 match       5.08 /  5.23  +0.4       13.0% /  10.9%  -0.9       14.5% /  13.9%  -0.3      
+   tampa 2             4.40 /  4.82  +1.3       14.5% /  11.1%  -1.5        5.5% /   6.1%  +0.4      
+   cover 4 (quarters)  4.23 /  4.27  +0.1       16.1% /  14.1%  -0.8        9.1% /   8.4%  -0.4      
+   palms (2-read)      4.88 /  4.88  +0.0       17.0% /  16.1%  -0.4       10.2% /   8.4%  -0.9      
+   2-man               5.43 /  5.66  +0.5       25.5% /  22.5%  -1.0       25.9% /  27.5%  +0.5      
+   cover 0 (blitz)     2.72 /  2.43  -0.7       34.3% /  33.9%  -0.1        6.6% /   5.9%  -0.4      
+   fire zone           4.09 /  3.88  -0.5       23.9% /  23.2%  -0.2       16.8% /  15.0%  -0.7      
+   ALL                 4.42 /  4.48  +0.5       18.3% /  16.8%  -1.9       11.5% /  11.4%  -0.0      
 
-RESULT: MATCHES (0 checks failed)
+RESULT: DOES NOT MATCH (1 check failed)
 
 ================================================================ seeds 17000000
 Fast mode check: a step of 2 ticks, physics in 1 pass (full: 1 tick, 1 pass)
 
 1. Games: 400 a mode, paired seeds (team-games: 800 full, 800 fast)
-   speed (32 threads, wall clock): full 112.0 games/s, fast 194.4 games/s (x1.74)
+   speed (32 threads, wall clock): full 118.9 games/s, fast 206.2 games/s (x1.73)
 
                          full     fast      z   KS D  crit   full p10/25/50/75/90       fast p10/25/50/75/90      
-   points              21.750   22.296  +1.25  0.035 0.097   10/16/22/27/34             11/17/22/28/33             
-   plays               70.289   70.270  -0.05  0.025 0.097   60/65/70/76/80             61/65/70/75/80             
-   yards a play         5.377    5.413  +0.74  0.046 0.097   4.15/4.71/5.34/6.01/6.65   4.22/4.81/5.43/6.01/6.55   
-   sacks                2.451    2.388  -0.82  0.025 0.097   1/1/2/3/5                  1/1/2/3/4                  
-   pressure rate        0.223    0.219  -1.12  0.046 0.097   0.139/0.175/0.22/0.27/0.311 0.136/0.172/0.217/0.262/0.303 
-   completion %         0.665    0.668  +0.55  0.039 0.097   0.559/0.607/0.667/0.722/0.771 0.562/0.617/0.667/0.719/0.767 
-   yards an attempt     7.178    7.252  +0.97  0.055 0.097   5.27/6.18/7.08/8.12/9.21   5.4/6.27/7.15/8.19/9.23    
-   yards a carry        4.124    4.064  -1.02  0.030 0.097   2.73/3.31/4.04/4.8/5.62    2.7/3.28/3.96/4.78/5.5     
-   explosive plays      5.678    5.560  -0.99  0.033 0.097   3/4/6/7/9                  3/4/5/7/9                  
-   turnovers            1.225    1.204  -0.39  0.025 0.097   0/0/1/2/3                  0/0/1/2/3                  
-   penalties            3.763    3.914  +1.59  0.054 0.097   2/2/4/5/6                  2/3/4/5/7                  
-   3rd-down %           0.379    0.398  +2.65  0.066 0.097   0.2/0.273/0.375/0.5/0.562  0.2/0.3/0.4/0.5/0.583      (2+)
-   red-zone TD %        0.631    0.645  +0.90  0.041 0.098   0.25/0.5/0.667/1/1         0.333/0.5/0.667/1/1        
+   points              21.799   22.194  +0.91  0.039 0.097   10/16/21/28/34             10/17/22/28/33             
+   plays               69.882   69.800  -0.20  0.010 0.097   60/65/70/75/80             59/65/70/75/80             
+   yards a play         5.321    5.298  -0.46  0.036 0.097   4.11/4.66/5.28/5.95/6.64   4.18/4.62/5.22/5.91/6.54   
+   sacks                2.874    2.815  -0.71  0.029 0.097   1/2/3/4/5                  1/2/3/4/5                  
+   pressure rate        0.274    0.267  -1.79  0.057 0.097   0.184/0.225/0.27/0.324/0.368 0.178/0.214/0.267/0.314/0.364 
+   completion %         0.678    0.679  +0.06  0.030 0.097   0.571/0.625/0.683/0.733/0.773 0.575/0.625/0.677/0.737/0.778 
+   yards an attempt     7.215    7.240  +0.32  0.036 0.097   5.29/6.2/7.13/8.18/9.19    5.45/6.2/7.05/8.14/9.32    
+   yards a carry        4.123    4.004  -1.96  0.062 0.097   2.62/3.32/4/4.85/5.82      2.65/3.29/3.85/4.64/5.43   
+   explosive plays      5.489    5.258  -2.07  0.046 0.097   3/4/5/7/8                  3/4/5/7/8                  (2+)
+   turnovers            1.090    1.059  -0.60  0.029 0.097   0/0/1/2/2                  0/0/1/2/2                  
+   penalties            3.839    3.770  -0.68  0.020 0.097   1/2/4/5/7                  1/2/4/5/6                  
+   3rd-down %           0.392    0.399  +0.92  0.038 0.097   0.2/0.286/0.4/0.5/0.583    0.214/0.3/0.4/0.5/0.583    
+   red-zone TD %        0.638    0.657  +1.28  0.054 0.098   0.25/0.5/0.667/1/1         0.25/0.5/0.667/1/1         
    game metrics past |z| 2: 1 (allowed 2)
-   (read only) a completion: air 5.50 / 5.55 yd, after the catch 5.23 / 5.21; screens 3.58 / 4.52 yd (1356 / 1440); play-action 6.62 / 6.48 yd (6986 / 7011)
+   (read only) a completion: air 5.55 / 5.65 yd, after the catch 5.02 / 4.92; screens 3.92 / 5.27 yd (818 / 917); play-action 6.38 / 6.55 yd (5252 / 5237)
 
 2. Pass plays (11-on-11, every concept x coverage x 20 reps a protection; the tables: straight dropbacks): full / fast, z
                                         pressure                      sacks             yards a dropback
-   jet                  25.2% /  25.4%  +0.2        5.5% /   6.1%  +0.7       6.40 /  5.99  -1.2      
-                      double teams 1.18 / 1.17 s a dropback, time to throw 2.18 / 2.22 s
-                      full pressures: engaged 61%, by ends 14% tackles 72% blitzers 14%, at 2.63 s
-                      fast pressures: engaged 63%, by ends 14% tackles 71% blitzers 15%, at 2.68 s
-   half slide left      21.1% /  20.9%  -0.1        4.9% /   5.1%  +0.2       5.70 /  6.30  +1.5      
-                      double teams 1.00 / 1.05 s a dropback, time to throw 2.17 / 2.22 s
-                      full pressures: engaged 65%, by ends 14% tackles 73% blitzers 13%, at 2.61 s
-                      fast pressures: engaged 64%, by ends 17% tackles 69% blitzers 14%, at 2.64 s
-   slide left           21.9% /  23.1%  +0.8        4.4% /   5.7%  +1.6       6.12 /  6.02  -0.3      
-                      double teams 1.02 / 1.09 s a dropback, time to throw 2.21 / 2.23 s
-                      full pressures: engaged 66%, by ends 15% tackles 72% blitzers 13%, at 2.66 s
-                      fast pressures: engaged 61%, by ends 14% tackles 70% blitzers 16%, at 2.65 s
-   BOB                  19.8% /  19.2%  -0.4        3.9% /   3.9%  +0.0       6.80 /  6.79  -0.0      
-                      double teams 1.14 / 1.12 s a dropback, time to throw 2.16 / 2.17 s
-                      full pressures: engaged 70%, by ends 11% tackles 78% blitzers 11%, at 2.66 s
-                      fast pressures: engaged 68%, by ends 13% tackles 77% blitzers 10%, at 2.73 s
-   seven left           19.9% /  19.4%  -0.3        5.1% /   5.1%  -0.1       6.53 /  6.74  +0.5      
-                      double teams 1.01 / 1.11 s a dropback, time to throw 2.23 / 2.27 s
-                      full pressures: engaged 60%, by ends 9% tackles 74% blitzers 17%, at 2.56 s
-                      fast pressures: engaged 61%, by ends 8% tackles 74% blitzers 19%, at 2.59 s
-   max left              7.2% /   7.2%  +0.0        3.6% /   3.4%  -0.4       5.78 /  6.26  +1.2      
-                      double teams 0.78 / 0.85 s a dropback, time to throw 1.91 / 1.96 s
-                      full pressures: engaged 22%, by ends 22% tackles 27% blitzers 52%, at 2.06 s
-                      fast pressures: engaged 32%, by ends 18% tackles 33% blitzers 48%, at 2.14 s
+   jet                  34.9% /  32.2%  -1.8        7.9% /   7.8%  -0.1       6.39 /  6.57  +0.5      
+                      double teams 1.24 / 1.23 s a dropback, time to throw 2.23 / 2.25 s
+                      full pressures: engaged 62%, by ends 13% tackles 73% blitzers 14%, at 2.63 s
+                      fast pressures: engaged 62%, by ends 19% tackles 67% blitzers 15%, at 2.63 s
+   half slide left      31.0% /  30.3%  -0.4        6.4% /   6.3%  -0.1       6.49 /  6.28  -0.6      
+                      double teams 1.05 / 1.08 s a dropback, time to throw 2.25 / 2.24 s
+                      full pressures: engaged 65%, by ends 17% tackles 71% blitzers 13%, at 2.60 s
+                      fast pressures: engaged 66%, by ends 18% tackles 72% blitzers 10%, at 2.63 s
+   slide left           32.2% /  30.3%  -1.2        7.6% /   7.9%  +0.4       6.75 /  6.27  -1.2      
+                      double teams 1.06 / 1.09 s a dropback, time to throw 2.26 / 2.26 s
+                      full pressures: engaged 63%, by ends 16% tackles 73% blitzers 11%, at 2.60 s
+                      fast pressures: engaged 66%, by ends 21% tackles 67% blitzers 13%, at 2.61 s
+   BOB                  30.9% /  29.6%  -0.9        4.6% /   5.6%  +1.3       6.65 /  6.35  -0.8      
+                      double teams 1.22 / 1.19 s a dropback, time to throw 2.24 / 2.22 s
+                      full pressures: engaged 68%, by ends 13% tackles 80% blitzers 6%, at 2.66 s
+                      fast pressures: engaged 68%, by ends 17% tackles 76% blitzers 6%, at 2.69 s
+   seven left           28.1% /  30.2%  +1.4        6.8% /   6.9%  +0.1       6.74 /  6.17  -1.5      
+                      double teams 1.07 / 1.10 s a dropback, time to throw 2.30 / 2.32 s
+                      full pressures: engaged 60%, by ends 11% tackles 72% blitzers 17%, at 2.55 s
+                      fast pressures: engaged 58%, by ends 14% tackles 67% blitzers 19%, at 2.56 s
+   max left              8.4% /   8.8%  +0.5        3.8% /   3.9%  +0.1       5.44 /  6.22  +2.2 (2+) 
+                      double teams 0.78 / 0.82 s a dropback, time to throw 1.92 / 1.94 s
+                      full pressures: engaged 27%, by ends 25% tackles 30% blitzers 45%, at 2.12 s
+                      fast pressures: engaged 25%, by ends 17% tackles 33% blitzers 50%, at 2.08 s
 
-   cover 1 (man)        14.8% /  14.8%  +0.0        2.0% /   1.9%  -0.2       5.15 /  5.24  +0.2      
-   cover 2 (zone)       22.9% /  24.6%  +0.9        3.9% /   5.7%  +1.9       6.02 /  7.40  +2.3 (2+) 
-   cover 3 (zone)       10.9% /  11.1%  +0.1        1.1% /   0.6%  -1.2       6.51 /  6.62  +0.2      
-   cover 3 match        14.3% /  13.7%  -0.4        1.6% /   1.9%  +0.5       6.10 /  5.99  -0.3      
-   tampa 2              18.2% /  19.7%  +0.9        3.4% /   3.7%  +0.4       8.33 /  8.66  +0.5      
-   cover 4 (quarters)   19.7% /  17.3%  -1.3        3.3% /   2.4%  -1.1       5.18 /  5.63  +1.4      
-   palms (2-read)       27.7% /  26.4%  -0.6        5.7% /   6.1%  +0.4       5.08 /  4.75  -1.0      
-   2-man                16.0% /  14.2%  -1.1        5.8% /   4.7%  -1.1       7.05 /  6.51  -1.0      
-   cover 0 (blitz)      22.3% /  25.2%  +1.5       13.3% /  15.3%  +1.3       4.44 /  4.25  -0.3      
-   fire zone            22.8% /  22.9%  +0.1        5.5% /   5.8%  +0.3       8.29 /  8.43  +0.3      
-   ALL                  18.9% /  19.0%  +0.1        4.6% /   4.8%  +0.9       6.21 /  6.35  +0.8      
+   cover 1 (man)        31.4% /  28.5%  -1.4        4.9% /   4.1%  -0.9       5.91 /  5.47  -1.0      
+   cover 2 (zone)       29.4% /  28.8%  -0.3        4.9% /   4.9%  +0.0       5.53 /  7.12  +3.2 (2+) 
+   cover 3 (zone)       18.3% /  17.8%  -0.3        2.7% /   2.1%  -1.0       7.23 /  7.27  +0.1      
+   cover 3 match        18.5% /  18.7%  +0.2        2.5% /   2.7%  +0.4       7.55 /  6.71  -1.9      
+   tampa 2              22.5% /  21.8%  -0.4        3.7% /   4.3%  +0.7       8.01 /  8.69  +1.1      
+   cover 4 (quarters)   32.5% /  32.2%  -0.1        4.2% /   4.6%  +0.5       4.90 /  4.94  +0.2      
+   palms (2-read)       39.4% /  37.0%  -1.1        7.3% /   8.0%  +0.6       4.40 /  4.35  -0.1      
+   2-man                29.0% /  28.9%  -0.0        7.1% /   6.5%  -0.5       6.85 /  5.84  -2.0      
+   cover 0 (blitz)      28.1% /  30.5%  +1.3       17.3% /  18.9%  +1.0       4.83 /  3.69  -2.1 (2+) 
+   fire zone            23.6% /  21.3%  -1.3        6.8% /   7.2%  +0.3       8.71 /  9.02  +0.6      
+   ALL                  27.2% /  26.6%  -1.1        6.1% /   6.3%  +0.6       6.39 /  6.31  -0.5      
 
-   play-action, boot    11.7% /  12.4%  +0.8        3.8% /   5.2%  +2.4 (2+)  8.39 /  8.97  +1.9      
-   screens               1.9% /   1.8%  -0.2        1.0% /   1.2%  +0.4       3.77 /  4.13  +1.7      
+   play-action, boot    12.1% /  13.2%  +1.2        3.2% /   3.8%  +1.0       8.64 /  8.71  +0.2      
+   screens               1.8% /   1.8%  +0.1        0.8% /   1.1%  +1.1       3.79 /  4.22  +2.0 (2+) 
 
-   Sacks by protection x coverage, full / fast (read only: ~160 snaps a cell):
+   Sacks by protection x coverage, full / fast (read only: ~180 snaps a cell):
                 cover 1 (ma cover 2 (zo cover 3 (zo cover 3 mat     tampa 2 cover 4 (qu palms (2-re       2-man cover 0 (bl   fire zone
-   jet              1 /   3     6 /   8     2 /   1     1 /   1     7 /   8     4 /   2     4 /   5     6 /   7    19 /  21     4 /   6
-   half slide l     0 /   1     4 /   8     1 /   1     2 /   2     3 /   2     2 /   2     9 /   8     4 /   2    17 /  15     7 /   8
-   slide left       0 /   1     6 /   7     1 /   1     1 /   2     5 /   7     3 /   3    12 /  10     0 /   1    12 /  16     4 /   8
-   BOB              1 /   1     4 /   7     1 /   0     2 /   2     4 /   3     4 /   4     6 /  10     1 /   0     8 /   7     8 /   4
-   seven left       5 /   3     2 /   5     1 /   1     3 /   2     2 /   2     6 /   2     4 /   4     3 /   4    16 /  20     8 /   5
-   max left         5 /   2     0 /   0     0 /   0     1 /   1     0 /   0     0 /   1     0 /   1    19 /  12     8 /  13     3 /   4
+   jet              4 /   4    11 /   6     4 /   3     4 /   2     7 /   6     3 /   7     7 /   8     8 /   8    26 /  28     6 /   6
+   half slide l     6 /   3     7 /   3     3 /   2     3 /   4     3 /   6     6 /   5    10 /  12     1 /   2    19 /  18     8 /   7
+   slide left       3 /   5     4 /   6     2 /   4     3 /   5     8 /   6     7 /   7    14 /  13     4 /   2    18 /  22    11 /   9
+   BOB              3 /   4     4 /   7     3 /   3     2 /   3     2 /   5     5 /   4     8 /   6     2 /   4     9 /   9     8 /   9
+   seven left       6 /   3     4 /   6     4 /   1     3 /   2     3 /   3     4 /   4     5 /   9     8 /   7    26 /  24     4 /   9
+   max left         6 /   4     0 /   1     1 /   0     0 /   0     0 /   0     1 /   1     0 /   1    19 /  16     6 /  12     4 /   3
 
 3. Designed runs (every run x coverage x 40 reps): full / fast, z
                                    yards a carry                    stuffed                        10+
-   cover 1 (man)       4.19 /  4.04  -0.5       13.4% /  10.2%  -1.5        9.1% /   8.0%  -0.6      
-   cover 2 (zone)      4.51 /  4.23  -1.0       17.0% /  13.9%  -1.3        6.6% /   6.6%  +0.0      
-   cover 3 (zone)      5.64 /  4.69  -2.6 (2+)  12.3% /  12.5%  +0.1       17.5% /  12.0%  -2.3 (2+) 
-   cover 3 match       4.61 /  4.55  -0.2       14.8% /  12.5%  -1.0       12.0% /  11.8%  -0.1      
-   tampa 2             4.43 /  4.61  +0.6       12.3% /  10.7%  -0.7        5.0% /   5.5%  +0.3      
-   cover 4 (quarters)  4.02 /  4.04  +0.1       14.1% /  14.5%  +0.2        6.4% /   5.9%  -0.3      
-   palms (2-read)      5.54 /  4.47  -1.9       15.5% /  12.0%  -1.5       10.5% /   7.0%  -1.8      
-   2-man               5.34 /  5.49  +0.3       23.4% /  22.3%  -0.4       23.0% /  24.1%  +0.4      
-   cover 0 (blitz)     2.42 /  2.76  +0.8       30.0% /  31.6%  +0.5        3.6% /   5.9%  +1.6      
-   fire zone           4.33 /  4.45  +0.3       25.2% /  22.0%  -1.1       15.9% /  18.4%  +1.0      
-   ALL                 4.50 /  4.33  -1.4       17.8% /  16.2%  -2.0       11.0% /  10.5%  -0.7      
+   cover 1 (man)       3.79 /  4.29  +1.9       13.4% /  10.2%  -1.5        7.7% /  10.0%  +1.2      
+   cover 2 (zone)      4.39 /  4.70  +1.1       17.7% /  13.0%  -2.0        6.6% /   8.9%  +1.3      
+   cover 3 (zone)      5.89 /  5.01  -2.1 (2+)  12.7% /  13.4%  +0.3       17.5% /  14.3%  -1.3      
+   cover 3 match       4.68 /  4.90  +0.6       15.2% /  12.5%  -1.2       13.2% /  13.9%  +0.3      
+   tampa 2             4.66 /  4.27  -1.3       12.3% /  10.2%  -1.0        5.2% /   4.3%  -0.6      
+   cover 4 (quarters)  4.07 /  3.88  -0.7       14.1% /  15.5%  +0.6        8.6% /   5.9%  -1.6      
+   palms (2-read)      5.80 /  4.43  -2.4 (2+)  13.9% /  14.1%  +0.1        9.3% /   7.0%  -1.2      
+   2-man               5.29 /  5.42  +0.3       23.2% /  21.1%  -0.7       23.2% /  23.0%  -0.1      
+   cover 0 (blitz)     2.62 /  2.64  +0.1       28.9% /  31.4%  +0.8        4.8% /   5.2%  +0.3      
+   fire zone           4.14 /  4.35  +0.5       25.5% /  22.3%  -1.1       15.2% /  17.5%  +0.9      
+   ALL                 4.53 /  4.39  -1.1       17.7% /  16.4%  -1.6       11.1% /  11.0%  -0.2      
 
 RESULT: MATCHES (0 checks failed)
 
+================================================================ summary (2026-11-21)
+After today's changes (the #34 fix pass and round 2, the tight end as a player, the special-teams units) the old
+settings (engage_arm 0.09, hold_scale 1.8) no longer matched: fast mode gave up 2 points less pressure on every seed
+set (z -3 to -6), and drew 10% more penalties on one. Tuned: engage_arm 0.055 (0.04 matched pressure but scored 1.5
+points less; 0.05-0.065 tried), hold_scale 1.4. Result: matches on 3 of 5 seed sets (5000000, 9000000, 17000000);
+of the named three, 0 misses on explosive plays (-3.3: fast mode's passing now runs about 2% cold, the old lean
+reversed) and 13000000 on one per-call row (cover 2 straight dropbacks, yards). Before today: 4 of 5. Speed x1.75.

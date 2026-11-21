@@ -398,9 +398,9 @@ struct FastMode {
     //   sharp - Cover 1 -1.3 yards a dropback; 0.65 passed 4 of 5 seed sets, 0.5 3 of 5).
     // - hold_scale: with longer arms the hand fight tears free less often, so a grab at a tear-free
     //   is this much likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1).
-    Scalar engage_arm = Scalar(0.09);
+    Scalar engage_arm = Scalar(0.055);
     Scalar read_ahead = Scalar(0.65);
-    Scalar hold_scale = Scalar(1.8);
+    Scalar hold_scale = Scalar(1.4);
 };
 
 struct GameSetup {

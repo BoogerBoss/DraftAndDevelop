@@ -2532,9 +2532,9 @@ default; anything watched or played runs the full engine.
   - The ball and the kicked ball still move a tick at a time (a catch window isn't stepped over).
   - Exact-tick events take the step that covers them (the spin's hand drop).
 - **Calibration** (each a `FastMode` setting, measured with `tune --fastcheck`):
-  - *The engagement replay and arm* (`engage_arm` 0.09 m): a block is checked once a step, so the step
+  - *The engagement replay and arm* (`engage_arm` 0.055 m): a block is checked once a step, so the step
     is replayed a tick at a time (both players in a straight line) and the hands go on at the tick
-    they'd have met, at that tick's distance - and a pass block's arm is 0.09 m longer. (T: checking
+    they'd have met, at that tick's distance - and a pass block's arm is 0.055 m longer (retest 2026-11-20, after the #34 fix pass: 0.09 left fast mode 2 points short of the full engine's pressure; 0.04 matched pressure but scored 1.5 points less). (T: checking
     only where the step ended, fast mode gave up 5 points more pressure; the replay alone, 3.5 - the
     coarser hand fight lets an engaged rusher sink into the pocket. An arm scaled by the closing speed
     fixed dropbacks but not play-action, where the rushers play the fake and close slowly.)
@@ -2542,7 +2542,7 @@ default; anything watched or played runs the full engine.
     average, so everyone reads the field 0.65 of a tick nearer now (between two trail entries). (T: 0
     left the defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
     sharp - Cover 1 -1.3 yards a dropback.)
-  - *Holding* (`hold_scale` 1.8): with the longer arm the hand fight tears free less often, so the grab
+  - *Holding* (`hold_scale` 1.4; 1.8 before the 2026-11-20 retest, when it drew 10% more penalties than the full engine): with the longer arm the hand fight tears free less often, so the grab
     at a tear-free is 1.8 times likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1, 3.0%
     at 1.8).
   - *Braking ahead*: a receiver settling at the end of his route and a tackler breaking down brake for
