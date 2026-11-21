@@ -629,6 +629,15 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Injuries as each team published them (about 1 in 10 bent one step; caught bends cost relationships, #5). Rumours
   from any real activity, with a likelihood word. Media power rankings from results, the public roster view, form and
   a fading preseason expectation.
+- **Succession planner (#11, approved 2026-11-21; proposals/11-succession-planner.md):** a Plan view on the Depth
+  chart screen. The field in your scheme's shape (Offence / Defence / Special teams toggle; package spots used about a
+  third of snaps or more), a season selector for this season and the next three, five lines under every spot (auto-filled
+  with your players under control, any line can hold a pick, prospect, trade target, free agent or re-sign; players
+  can be sent from other screens). In later seasons players out of contract disappear and the backups move up. Flags:
+  Hole (below the 10th-percentile starter, tunable), Weak starter (bottom quarter), Contract cliff, Decline, Thin,
+  Decision dates; only dated decisions reach the to-do list. Your staff's fogged projections from the shared engine
+  (#9, #10); risk words, never a cliff age; private pencil marks ("Make it a tag" to go public); other teams' rosters
+  projected, never their plans; AI teams use the same engine as their needs list.
 - **Later:** honours (retired numbers, ring of honour, Hall of Fame vote stories, contract history; 08 8.9), sons of
   former players (02 #28), franchise legacy traits.
 - v1: stages 4–6; honours stage 7.
@@ -666,7 +675,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    market-clearing free-agent asks; negotiation patience and walk-away.
 10. ~~**League moves and news:**~~ **Done (approved 2026-11-20; proposals/10-league-moves-news.md).** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the
     transaction log becomes news with the AI GM's real "why". The storyteller keeps stories and decision cards.
-11. **Succession planner:** a 3-season future depth chart with contract ends, cliff ages and rookie-deal dates.
+11. ~~**Succession planner:**~~ **Done (approved 2026-11-21; proposals/11-succession-planner.md).** a 3-season future depth chart with contract ends, cliff ages and rookie-deal dates.
 12. **Roster management** (merged with #39, Rob 2026-11-20): saved depth charts and a rule that the AI keeps your
     manual changes (proposal 12), plus #39's scope: practice-squad protections, the cut-down to 53, elevations and
     call-ups, IR and return designations, waivers and claims, roster-limit warnings, and the roster page.

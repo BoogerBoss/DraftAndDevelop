@@ -1,7 +1,10 @@
 # #11 Succession planner — proposal
 
-_Status: proposal for Rob's review (2026-11-18; visual rewritten 2026-11-21 with Rob: the scheme-shaped field, five
-lines per spot, players out of contract disappear). Group 6. Not current until approved._
+_Status: **approved by Rob 2026-11-21** with questions 1–4 and 6–7 yes and these changes: four seasons; the visual
+rewritten with Rob (the scheme-shaped field with an Offence / Defence / Special teams toggle, package spots, five lines
+per spot, players out of contract disappear, §2); add players to the planner from other screens (§4); the Hole bar at
+the 10th-percentile starter, separate from Weak starter (§3, Q5). Group 6. Folded into 00 §16. Every number is a
+placeholder to tune._
 
 ## What exists today
 
@@ -121,14 +124,15 @@ The planner finds needs by rules (placeholders), each with a severity by season:
 
 | Flag | Rule | Example |
 |---|---|---|
-| **Hole** | No projected starter at or above the league's **starter bar** at that slot that season | "Need a LT by 2028" |
-| **Weak starter** | Projected starter in the bottom quarter of starters league-wide | "CB2 weak in 2027" |
+| **Hole** | Nobody projected, or the best projected player is below the league's **starter bar** at that slot that season (he'd be a backup on most teams) | "Need a LT by 2028" |
+| **Weak starter** | A real starter (above the bar) but in the bottom quarter of starters league-wide | "CB2 weak in 2027" |
 | **Contract cliff** | The starter's control ends and his risk of leaving is Possible or higher | "LT: Okafor's deal ends after 2028 (risk of leaving: Possible)" |
 | **Decline** | Decline risk High within the window | "RB: Mason (30) likely declining by 2028" |
 | **Thin** | No backup within 8 points of the starter (placeholder) at a slot | "No cover at C" |
 | **Decision date** | 5th-year option deadline, rookie extension eligibility, tag window, RFA tender | "Option decision for Kade due May 2028" |
 
-- The **starter bar** is league-relative: the 25th-percentile starter at that position by your staff's view (placeholder).
+- The **starter bar** is league-relative: the **10th-percentile starter** at that position by your staff's view (Rob
+  2026-11-21: tunable, and it needs tuning in the soak). Hole is a must-fix; Weak starter is an upgrade target.
 - **Words for states, numbers for quality** (09 6g): severities are words (Now / Next season / 2029); projected overalls
   are numbers.
 - **Where flags go:** the planner's context column (**Needs** tab, 09 Layout) lists them; the team page's needs (6c), the
@@ -142,6 +146,9 @@ The planner finds needs by rules (placeholders), each with a severity by season:
   pick** ("2028 R1"), a **prospect**, a **trade target** or a **free agent**; or mark a planned **re-sign**,
   **extension**, **let walk** or **cut**. Placed entries show in a pencilled style, with no projection beyond what you
   know of the player.
+- **Add to the planner from other screens** (Rob 2026-11-21): any player shown elsewhere (draft board, prospect and
+  player pages, free agency, the trade finder, other teams' rosters, search results) can be sent to a spot and season
+  in the planner by a right-click or a button. Specifics later (#12 or #40's screens).
 - **Private:** pencil marks are your notes; agents, players and AI teams never see them. **"Make it a tag"** turns a
   planned starter into a public Future starter tag (03 R2), with its promise and credibility rules.
 - **Flags respect the plan:** a hole you have pencilled shows as "Planned: 2028 R1" in a muted style, so the flag stays
@@ -187,6 +194,7 @@ teams do not pencil; they act.
 | Calibration by staff quality | narrower ranges for better staff, same hit rate |
 | AI teams with a starting-slot hole on opening day | ≤ 1 slot a team on average |
 | Flags per team per screen | ≤ 8 at once on average (no flood) |
+| Hole and Weak starter rates per team, by the starter bar | tune the 10th-percentile bar and the bottom-quarter line |
 
 ## Build notes
 - One `projection` module (shared with #9 and #10): per player, role and season, median and range, plus team-control
@@ -203,6 +211,7 @@ teams do not pencil; they act.
 2. **A Plan pill on the Depth chart screen** rather than a new screen. _Recommend yes (no new screen, one click)._
 3. **Private pencil marks, with "Make it a tag" to go public.** _Recommend yes._
 4. **Show other teams' rosters projected (fogged, read-only), never their plans.** _Recommend yes; it powers trade-partner hints._
-5. **Starter bar = the 25th-percentile starter league-wide** by your staff's view. _Recommend yes; tune later._
+5. **Starter bar = the 10th-percentile starter league-wide** by your staff's view (Rob 2026-11-21; was 25th, which
+   made Hole and Weak starter the same test). Tunable; needs tuning.
 6. **Flags reach the to-do list only for dated decisions.** _Recommend yes (09 6g)._
 7. **Decline shown only as risk words**, never as a projected cliff age. _Recommend yes: the cliff age stays hidden._
