@@ -59,6 +59,9 @@ struct KickSetup {
     std::array<SkillRatings, 10> coverage{};  // kickoff: the 10 on the line; punt: gunners [0], [1], then the rest
     std::array<SkillRatings, 10> blockers{};  // the return team's blockers (punt: vises [0], [1], then the rest)
     SkillRatings returner;
+    // The special teams coordinators (backlog #48), 0..1, 0.5 = league average: the kicking team's
+    // (its coverage) and the return team's (its blocks).
+    Scalar cover_coach = Scalar(0.5), return_coach = Scalar(0.5);
     // The rules (game.h Rules).
     Scalar kickoff_touchback = 35, kickoff_short_spot = 40, punt_touchback = 20;
     Scalar punt_block_rate = Scalar(0.004);

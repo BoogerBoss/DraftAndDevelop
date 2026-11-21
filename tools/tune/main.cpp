@@ -115,6 +115,8 @@ int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
 int run_line_drill(int reps); // impact.cpp
+int run_kicks(int games); // impact.cpp
+int g_kicks = 0;
 bool g_line_drill = false;
 int g_targets = 0;
 const char* g_probe = nullptr; const char* g_levels = "60,99";
@@ -746,7 +748,7 @@ int run_games(int games, bool show_log)
 {
     double pts = 0, plays = 0, rush = 0, rush_yds = 0, att = 0, comp = 0, pass_yds = 0, sacks = 0, ints = 0, fum = 0, fd = 0,
            third_a = 0, third_c = 0, punts = 0, fga = 0, fgm = 0, td = 0, top = 0, drives = 0, ot = 0, ties = 0, total_plays = 0;
-    double f_faced = 0, f_go = 0, f1 = 0, f1_go = 0, f1o = 0, f1o_go = 0, two_a = 0, two_m = 0, kr = 0, kr_start = 0, punt_net = 0, onside_a = 0, onside_r = 0;
+    double f_faced = 0, f_go = 0, f1 = 0, f1_go = 0, f1o = 0, f1o_go = 0, two_a = 0, two_m = 0, kr = 0, kr_start = 0, punt_net = 0, onside_a = 0, onside_r = 0, st_fakes = 0, st_fakes_made = 0, st_fouls = 0, st_kicks = 0;
     double td_bd_a[4] = {}, td_bd_c[4] = {};
     double pen = 0, pen_yds = 0, pen_dec = 0, pen_fd = 0, by_foul[kFoulCount] = {};
     double e_share[kPeople] = {}, e_low[kPeople] = {}, e_end[kPeople] = {}, e_load[kPeople] = {};
@@ -845,6 +847,10 @@ int run_games(int games, bool show_log)
             punt_net += st.punt_net_sum;
             onside_a += st.onside_att;
             onside_r += st.onside_rec;
+            st_fakes += st.fakes;
+            st_fakes_made += st.fakes_made;
+            st_fouls += st.st_fouls;
+            st_kicks += st.st_snaps;
             pen += st.penalties;
             pen_yds += st.penalty_yards;
             pen_dec += st.declined;
@@ -904,6 +910,8 @@ int run_games(int games, bool show_log)
     std::printf("kickoffs: returned start %.1f (~29)   punts: net %.1f %s (41-42)   onside: %.0f tries, %.0f%% recovered (5-9)\n",
                 kr ? kr_start / kr : 0, punts ? punt_net / punts : 0, ok(punts ? punt_net / punts : 0, 40, 43), onside_a,
                 onside_a ? 100 * onside_r / onside_a : 0);
+    std::printf("special teams (backlog #48): %.1f kicks with the units a team-game; fakes %.2f a team-season (%.0f%% made); return fouls %.2f a team-game\n",
+                st_kicks / (2.0 * games), st_fakes / (2.0 * games) * 17, st_fakes ? 100 * st_fakes_made / st_fakes : 0, st_fouls / (2.0 * games));
     // Energy and snaps per person (targets: proposal #32 - QB, OL ~100%; CB, S 95+; WR1 85-95; LB 85-100;
     // edge 75-85; DL 60-75; RB1 55-70; TE1 70-90; a full-time starter's game load about 0.30).
     std::printf("\nResilience: %.2f player dips a team a game, %.2f play-caller dips, %.2f situation-blind calls\n", m_dips / std::max(1, e_n),
@@ -997,6 +1005,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--probe") && i + 1 < argc) g_probe = argv[i + 1];
         if (!std::strcmp(argv[i], "--diag")) g_diag = true;
         if (!std::strcmp(argv[i], "--linedrill")) g_line_drill = true;
+        if (!std::strcmp(argv[i], "--kicks") && i + 1 < argc) g_kicks = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--targets") && i + 1 < argc) g_targets = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
@@ -1034,6 +1043,7 @@ int main(int argc, char** argv)
 
     if (g_targets > 0) return run_targets(g_targets);
     if (g_line_drill) return run_line_drill(reps);
+    if (g_kicks > 0) return run_kicks(g_kicks);
     if (g_impact > 0 && g_probe && g_diag) return run_diag(g_impact, g_probe, g_levels);
     if (g_impact > 0 && g_probe) return run_probe(g_impact, g_probe, g_levels, g_impact_fast);
     if (g_impact > 0) return run_impact(g_impact, g_headline, g_impact_full, g_impact_fast);

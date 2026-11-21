@@ -42,6 +42,13 @@ Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit(
 
 TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle}; }
 
+// Special teams (backlog #48).
+constexpr Scalar kStCoachEdge = Scalar(0.8); // the coordinators' share of a block's edge (T: 0.3 moved kick returns 0.4 yd from a 0 to a 100)
+constexpr int kKickoffHold = 70;             // a kickoff return's block holds this many ticks longer (T: returns of 20.6 yd, NFL 25.9)
+constexpr Scalar kSecondLevel = Scalar(12);  // the safeties trail the wave by this many yards
+constexpr int kViseBase = 12, kViseRange = 30; // a vise's jam on a gunner: 0.2-0.7 s (#48 tried 0.4-1.0 s: fair catches fell to 19%, NFL 27%)
+constexpr int kPuntBlockBase = 22, kPuntBlockRange = 50; // a punt return's block at the return: 0.37-1.2 s (T: 0.5-1.5 s left 10-19 yd returns at 6%)
+
 } // namespace
 
 const char* to_string(KickResult r)
@@ -275,6 +282,13 @@ void KickPlay::coverage_ai(std::vector<BodyInput>& frame)
             // short and nobody fair-caught.)
             const Scalar squeeze = !ko && i < 2 ? Scalar(0) : clamp(dist / yards(25), Scalar(0), Scalar(1));
             Vec2 to{aim.x + (fair_catch_ ? yards(4) : 0), aim.y + (lane_[std::size_t(i)] - aim.y) * Scalar(0.5) * squeeze};
+            // The second level (backlog #48; research 07 2.2): a punt's personal protector and one wing,
+            // and a kickoff's two widest-inside coverers ([4], [5]) as its safeties, trail the wave by
+            // kSecondLevel yards until the ball's caught. (T: one wave and the kicker - a returner who
+            // beat it went the distance: 3.2% of punt returns were touchdowns, 6% went 10-19 yards.)
+            if ((!ko && i >= 8) || (ko && (i == 4 || i == 5))) {
+                if (ball_.state == BallState::InFlight || !fielded_) to.x = aim.x + yards(kSecondLevel);
+            }
             in = Input::from_stick(steer_to(b.pos, to, Scalar(0.5)), kButtonSprint);
         }
         frame.push_back({id, in});
@@ -360,19 +374,23 @@ void KickPlay::walls()
             rolled_[std::size_t(m)] = true;
             ++engaged_[std::size_t(m)];
             ++report_.blocks;
-            const Scalar edge = unit(setup_.blockers[std::size_t(i)].blocking) - unit(setup_.coverage[std::size_t(m)].block_shedding);
+            // The coordinators (backlog #48): the return scheme against the coverage's - kStCoachEdge x
+            // (return coach - cover coach), 0..1 each (a 100 against a 0: +0.3, as 30 rating points).
+            const Scalar edge = unit(setup_.blockers[std::size_t(i)].blocking) - unit(setup_.coverage[std::size_t(m)].block_shedding)
+                + kStCoachEdge * (setup_.return_coach - setup_.cover_coach);
             held_until_[std::size_t(m)] = rng01() < Scalar(0.06) + Scalar(0.1) * edge
                                                ? tick + 900
-                                               : tick + std::max(10, 60 + static_cast<int>(std::lround(rng01() * 90 + edge * 42)));
+                                               : tick + std::max(10, 60 + (setup_.type == KickType::Kickoff ? kKickoffHold : 0) +
+                                                                                static_cast<int>(std::lround(rng01() * 90 + edge * 42)));
             // A punt's jams: the hold-up at the line lasts to the kick and 0.3 s more, a vise's on a
             // gunner 0.2-0.7 s (research 07 3.1; T: held as long as a return block, or 0.5-1.5 s, the coverage got to
             // the catch 13 yd short - no fair catches).
             // The block at the return is a running one, from the side: 0.5-1.5 s (T: held as long as a
             // kickoff's, 1 punt in 37 went back for a touchdown).
             if (setup_.type == KickType::Punt && engaged_[std::size_t(m)] == 2)
-                held_until_[std::size_t(m)] = tick + std::max(10, 30 + static_cast<int>(std::lround(rng01() * 60 + edge * 42)));
+                held_until_[std::size_t(m)] = tick + std::max(8, kPuntBlockBase + static_cast<int>(std::lround(rng01() * kPuntBlockRange + edge * 42)));
             if (setup_.type == KickType::Punt && engaged_[std::size_t(m)] == 1) {
-                const int jam = i < 2 ? tick + 12 + static_cast<int>(std::lround(rng01() * 30 + edge * 30))
+                const int jam = i < 2 ? tick + kViseBase + static_cast<int>(std::lround(rng01() * kViseRange + edge * 30))
                                       : static_cast<int>(std::lround((kick_time_ + Scalar(0.3)) * kTicksPerSecond));
                 held_until_[std::size_t(m)] = std::min(held_until_[std::size_t(m)], jam);
             }

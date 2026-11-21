@@ -2973,7 +2973,10 @@ const char* to_string(SnapRole r)
     static const char* const names[kSnapRoleCount] = {"QB", "HB", "third-down back", "goal-line back", "fullback", "boundary WR", "slot WR",
                                                       "tight end", "LT", "LG", "C", "RG", "RT", "nose", "tackle", "left end", "right end",
                                                       "edge", "stand-up OLB", "Mike", "Sam", "Will", "outside corner", "nickel",
-                                                      "single-high safety", "two-high safety", "box safety", "dime", "big nickel", "flex TE"};
+                                                      "single-high safety", "two-high safety", "box safety", "dime", "big nickel", "flex TE",
+                                                      "kickoff coverage", "kick return blocker", "gunner", "punt coverage",
+                                                      "personal protector", "vise", "punt return blocker", "kick returner",
+                                                      "punt returner"};
     const int i = static_cast<int>(r);
     return i >= 0 && i < kSnapRoleCount ? names[i] : "?";
 }

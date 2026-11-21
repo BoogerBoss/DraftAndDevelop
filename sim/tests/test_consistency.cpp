@@ -20,6 +20,9 @@ void every_player(Team& t, F f)
     for (auto& r : t.defenders) f(r);
     for (auto& r : t.backers) f(r);
     for (auto& r : t.rush) f(r);
+    f(t.tight_end);                  // (#34 step 2b)
+    f(t.returner);                   // (backlog #48: the returner and the special-teams core roll too)
+    for (auto& r : t.st_core) f(r);
 }
 
 GameSetup with_traits(std::uint64_t seed, int consistency, int concentration)
@@ -46,7 +49,7 @@ TEST_CASE("off days follow consistency, and only ever take away")
         double off = 0, players = 0, drop = 0;
         for (int g = 0; g < 200; ++g) {
             Game game(with_traits(9000 + std::uint64_t(g), b.c, 10));
-            players += 50;
+            players += 72; // 36 rolled a team: 26 starters and blockers, the tight end, the returner, 8 special teamers
             for (const OffDay& o : game.off_days()) {
                 off += 1;
                 drop += o.drop;

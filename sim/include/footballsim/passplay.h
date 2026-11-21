@@ -359,8 +359,10 @@ enum class SnapRole : std::uint8_t {
     LT, LG, C, RG, RT, Nose, Tackle, LeftEnd, RightEnd, Edge, StandUpOLB,
     Mike, Sam, Will, Outside, Nickel, SingleHigh, TwoHigh, Box,
     Dime, BigNickel, FlexTE, // (Rob 2026-11-20; rulebook section 30)
+    // Special teams (backlog #48; rulebook section 24): the units' roles, a snap each kick.
+    KickCover, KickReturnBlock, Gunner, PuntCover, PersonalProtector, Vise, PuntReturnBlock, KickReturner, PuntReturner,
 };
-constexpr int kSnapRoleCount = 30;
+constexpr int kSnapRoleCount = 39;
 
 // The defence's personnel package (Rob 2026-11-20; rulebook section 30). Defender slots 2 and 3:
 //  Base       linebackers in both (Team::backers: Sam and Will by the tight end's side)

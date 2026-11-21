@@ -68,7 +68,7 @@ TEST_CASE("in games the QB checks runs only against walked-up pressure, and it p
 {
     int checks = 0, quiet_checks = 0, runs = 0, pass_checks = 0, short_pass_checks = 0;
     double checked_yards = 0, pass_yards = 0, toward_yards = 0, toward = 0;
-    for (int g = 0; g < 90; ++g) {
+    for (int g = 0; g < 300; ++g) { // (300 games: 90 left ~50 unchecked runs into the pressure, a coin flip on the margin)
         GameSetup gs;
         gs.seed = 4400 + std::uint64_t(g) * 31;
         Game game(gs);

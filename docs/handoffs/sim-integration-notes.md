@@ -221,3 +221,24 @@ game the user watches or plays runs the full engine (the default).
   form and resilience dips count on `kPersonTE`; there's no bench tight end yet (he doesn't rotate).
 - **Ratings that matter for him:** route running, release, speed, hands, ball skills, ball tracking, anticipation,
   the carrying ratings, and `te_block` for blocking. `tight_end_ratings()` is the default (speed 70, 114 kg).
+
+### 3.11 Special-teams units (sim → management; added 2026-11-20, backlog #48, rulebook section 24)
+- **Removed:** `Team::st_coverage` and `Team::st_blockers` (the generic unit ratings). Every man on a unit now plays with
+  his own ratings.
+- **New players:** `Team::st_core` (8 `SkillRatings`, persons `kPersonST0` + k: the special-teams core - backup
+  linebackers, safeties, receivers who play mostly on the units) and the returner as a person, `kPersonRET`
+  (`Team::returner`). `kPeople` grows by 9; the older person numbers don't move. Fill the core from the roster's
+  backups; fatigue / wear arrays are indexed by the new persons too.
+- **The depth chart:** `Team::st_depth` (`SpecialTeamsDepth`): `kickoff`, `kick_return`, `punt`, `punt_return` - ten
+  Person numbers each (punt: [0], [1] the gunners, [9] the personal protector; punt return: [0], [1] the vises) - and
+  `kick_returner`, `punt_returner`. Any skill player may be listed (receivers, the tight end, defenders, backers, the
+  bench, the core, the returner); not linemen or the QB. `set = false` and the sim fills it (`default_st_depth`,
+  rulebook 24: by each slot's needs, at most `Rules::st_starters` = 2 starters a unit) - management can call
+  `default_st_depth` and edit it.
+- **Snaps:** each kick is a snap for every man on the units in his role - nine new `SnapRole`s (kickoff coverage, kick
+  return blocker, gunner, punt coverage, personal protector, vise, punt return blocker, kick returner, punt returner;
+  `kSnapRoleCount` is now 39) in `PlayerLoad::role_snaps`; kicks cost energy (`Rules::st_effort_cover`,
+  `st_effort_block`); `TeamStats::st_snaps` counts kicks.
+- **The special teams coordinator:** `CoachingContext::st_coach` (0-100, 50 average) - fill it from the coaching
+  record's special-teams duty when the coaching adapter is built.
+- **New stats:** `TeamStats::fakes`, `fakes_made`, `st_fouls`.

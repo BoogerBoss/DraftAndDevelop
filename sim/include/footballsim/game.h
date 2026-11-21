@@ -62,6 +62,21 @@ struct Rules {
     Scalar punt_return_spread = 6;
     Scalar punt_return_td = Scalar(0.005);
     Scalar punt_blocked = Scalar(0.004);
+    // Special teams (backlog #48): at most this many starters on a unit in the default depth chart;
+    // what a kick costs the men on the units (a coverer's sprint downfield, a blocker's run and block).
+    int st_starters = 2;
+    // Fakes (backlog #48; rulebook section 24): a called fake on this share of punts and short field
+    // goals (4th and 5 or less, own 30 to the opponent's 35 for a punt, inside 40 yd for a field goal;
+    // not leading late), x the head coach's aggression odds; it works with st_fake_success x (0.8 + 0.4 x
+    // the coordinator / 100). (Research: about 0.8% of punt plays are fakes - 177 in ~22,000; no league
+    // success rate found - Detroit made 9 of 11, 2021-24; T.)
+    Scalar st_fake_punt = Scalar(0.025), st_fake_fg = Scalar(0.012), st_fake_success = Scalar(0.55);
+    // A return team's foul (holding, a block in the back) on this share of returns, x (1.5 - its
+    // coordinator / 100): 10 yards back from where the return ended, at least the 5. (No sourced
+    // rate - illegal blocks above the waist were 54 in 2024, 1.7 a team-season; T, an estimate.)
+    Scalar st_return_foul = Scalar(0.03);
+    BodyEffort st_effort_cover{36, 30, Scalar(0.4), 1, 0};
+    BodyEffort st_effort_block{22, 12, Scalar(1.0), 1, 0};
     // Time between snaps while the clock runs (s): normal pace, hurry-up, and burning clock.
     Scalar huddle_runoff = 38;
     Scalar hurry_runoff = 14;
@@ -205,6 +220,9 @@ struct CoachingContext {
     int situational_off = 50, situational_def = 50;
     // Influence (discipline): the head coach, the offensive and defensive position coaches.
     int influence_hc = 50, influence_off = 50, influence_def = 50;
+    // The special teams coordinator (backlog #48), 0-100, 50 = league average: his units' discipline
+    // (penalties on returns), the return scheme (how well the blocks hold) and the coverage's lanes.
+    int st_coach = 50;
 };
 
 // The head coach's two dials (docs/research/football-philosophy/08-calling-situations.md 12.6):
@@ -230,6 +248,17 @@ inline SkillRatings st_ratings()
     r.weight = 100;
     return r;
 }
+// The special-teams depth chart (backlog #48; docs/rulebook.md section 24): who is on each unit, by
+// slot, as Person numbers (any skill player: receivers, the tight end, the back, defenders, backers,
+// the bench, the core, the returner). Kickoff and punt coverage: [0], [1] the gunners on a punt, [9]
+// the punt's personal protector. Returns: [0], [1] the punt's vises (on the gunners), the rest the
+// front line and wall. set = false: the game fills it (default_st_depth).
+struct SpecialTeamsDepth {
+    bool set = false;
+    std::array<int, 10> kickoff{}, kick_return{}, punt{}, punt_return{};
+    int kick_returner = -1, punt_returner = -1;
+};
+
 // A returner's: fast, elusive, sure-handed.
 inline SkillRatings returner_ratings()
 {
@@ -286,9 +315,18 @@ enum Person : int {
     kPersonBenchLB,
     kPersonBenchOL, // the swing lineman
     kPersonTE,      // the tight end (#34 step 2b): in the tight end's slot (receiver 1 or 2) whenever one is on the field
-    kPeople
+    kPersonRET,     // the returner (special teams, backlog #48)
+    kPersonST0,     // ... the special-teams core: 8 backups who play mostly on the units (Team::st_core)
+    kPeople = kPersonST0 + 8
 };
 std::string person_name(int person);
+
+struct Team;
+// The default special-teams depth chart (backlog #48; rulebook section 24): each slot's best man by
+// its needs - coverage (speed, tackling, pursuit, shedding), gunner (speed first), return blocker
+// (blocking in space, speed), vise (blocking, speed, press) - from the core, the bench, the backers,
+// the sixth defensive back and the slot receivers first; at most Rules::st_starters starters a unit.
+SpecialTeamsDepth default_st_depth(const Team& t, int max_starters = 2);
 
 struct Team {
     std::string name = "Team";
@@ -315,10 +353,11 @@ struct Team {
     KickerRatings kicker;
     KickerRatings punter;
     SkillRatings returner = returner_ratings();
-    std::array<SkillRatings, 10> st_coverage{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
-                                            st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
-    std::array<SkillRatings, 10> st_blockers{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(),
-                                            st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
+    // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who
+    // play mostly on the units (persons kPersonST0 + k). Each man on a unit plays with his own ratings.
+    std::array<SkillRatings, 8> st_core{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
+    // Who fills each unit (management's special-teams depth chart; unset: default_st_depth fills it).
+    SpecialTeamsDepth st_depth;
     Bench bench;
     // From management (proposal #32 sections 2-3), by Person, 0..1: fatigue (days) sets his kickoff
     // energy, wear (a season) caps it.
@@ -387,6 +426,8 @@ struct TeamStats {
     int fourth_faced = 0, fourth_go = 0, fourth1_faced = 0, fourth1_go = 0, fourth1_opp_faced = 0, fourth1_opp_go = 0;
     int two_pt_att = 0, two_pt_made = 0, onside_att = 0, onside_rec = 0;
     int kick_returns = 0, kick_return_start_sum = 0, punt_net_sum = 0;
+    int fakes = 0, fakes_made = 0, st_fouls = 0; // called fakes and the ones that got the first down; return-team fouls (backlog #48)
+    int st_snaps = 0; // kicks with the units on the field (kickoffs and punts, either side; backlog #48)
     std::array<int, 4> third_by_dist_att{}, third_by_dist_conv{};
     // Penalties against this team (accepted), by type (Foul), their yards, and first downs the
     // offense got from the other side's penalties (they count in first_downs too).
@@ -515,6 +556,14 @@ private:
     std::vector<PlayLog> log_;
     std::vector<KickRecord> kicks_;
     void record_kick(const KickSetup& ks, int kicking);
+    // Special teams (backlog #48): the units from the depth charts into a kick, then their snaps and energy.
+    SkillRatings person_skill(int team, int person) const;
+    void st_units(KickSetup& ks, int kicking);
+    void st_after_kick();
+    int st_return_foul(int receiving, int start);
+    std::array<int, 10> st_cover_{}, st_block_{};
+    int st_kicking_ = 0, st_returner_ = -1;
+    bool st_punt_ = false;
     void record_field_goal(const FieldGoalResult& fg, Scalar distance, Scalar hash, bool extra_point);
     Pcg32 rng_;
     std::array<Team, 2> day_;          // game-day ratings: the teams with the off days applied

@@ -27,6 +27,7 @@
 
 #include "footballsim/drill.h"
 #include "footballsim/game.h"
+#include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
 #include "footballsim/version.h"
 
@@ -142,6 +143,18 @@ std::vector<Slot> slots()
         {"P", "the punter", "P", "power, accuracy, hang", true, [](Team& t, int v) { t.punter.power = t.punter.accuracy = t.punter.hang = v; }},
         {"RET", "the returner", "Returner", "speed, elusiveness, vision, ball_security", false,
          [](Team& t, int v) { skill(t.returner, v, {&S::speed, &S::elusiveness, &S::vision, &S::ball_security}); }},
+        // Special-teams units (backlog #48): one core special teamer each; the default depth chart puts
+        // him where his ratings fit (a 99 gunner covers kickoffs too; at 60 he may drop off a unit).
+        {"GUNNER", "special teams 0 (a gunner's ratings)", "Gunner", "speed, tackling, block_shedding, pursuit", false,
+         [](Team& t, int v) { skill(t.st_core[0], v, {&S::speed, &S::tackling, &S::block_shedding, &S::pursuit}); }},
+        {"STCOV", "special teams 1 (a coverer's ratings)", "Coverage", "tackling, pursuit, block_shedding, speed", false,
+         [](Team& t, int v) { skill(t.st_core[1], v, {&S::tackling, &S::pursuit, &S::block_shedding, &S::speed}); }},
+        {"STBLK", "special teams 2 (a return blocker's ratings)", "Return blocker", "blocking, speed, block_shedding", false,
+         [](Team& t, int v) { skill(t.st_core[2], v, {&S::blocking, &S::speed, &S::block_shedding}); }},
+        // The special teams coordinator (a staff line, 0-100 with 50 average): level v -> 50 + 2 x (v - 75)
+        // (60 -> 20, 90 -> 80, 99 -> 98).
+        {"STC", "the special teams coordinator (CoachingContext::st_coach)", "ST coordinator", "st_coach = 50 + 2 x (level - 75)", false,
+         [](Team& t, int v) { t.coaching.st_coach = std::clamp(50 + 2 * (v - 75), 0, 100); }},
     };
 }
 
@@ -731,5 +744,84 @@ int run_line_drill(int reps)
         }
         std::printf("\n");
     }
+    return 0;
+}
+
+// Special teams in games (backlog #48): every live kick of N even-team games, replayed from its record
+// (deterministic), against the NFL (docs/research/special-teams-numbers.md; 2025 rules).
+int run_kicks(int games)
+{
+    struct Acc {
+        double ko = 0, ko_ret = 0, ko_tb = 0, ko_start = 0, ko_yds = 0, ko_40 = 0, ko_td = 0, ko_short = 0;
+        double pu = 0, pu_ret = 0, pu_fair = 0, pu_down = 0, pu_oob = 0, pu_tb = 0, pu_in20 = 0, pu_yds = 0, pu_0_4 = 0, pu_5_9 = 0, pu_10_19 = 0,
+               pu_20 = 0, pu_40 = 0, pu_td = 0, pu_gross = 0, pu_net = 0, pu_blk = 0, pu_muff = 0;
+    };
+    std::vector<Acc> out(static_cast<std::size_t>(games));
+    par_for(games, [&](int g) {
+        GameSetup gs;
+        gs.teams[0] = even_team("Home");
+        gs.teams[1] = even_team("Away");
+        gs.seed = 41000ULL + std::uint64_t(g) * 7919ULL;
+        Game game(gs);
+        game.play_all();
+        Acc& a = out[std::size_t(g)];
+        for (const KickRecord& k : game.kicks()) {
+            if (k.field_goal) continue;
+            const KickReport r = KickPlay(k.setup).run();
+            const bool returned = r.result == KickResult::Returned || r.result == KickResult::ReturnTD;
+            if (k.setup.type == KickType::Kickoff) {
+                a.ko += 1;
+                a.ko_ret += returned;
+                a.ko_tb += r.result == KickResult::Touchback;
+                a.ko_short += r.result == KickResult::Short || r.result == KickResult::OutOfBounds;
+                a.ko_start += r.result == KickResult::ReturnTD ? 0 : r.spot;
+                if (returned) {
+                    a.ko_yds += r.return_yards;
+                    a.ko_40 += r.return_yards >= 40;
+                    a.ko_td += r.result == KickResult::ReturnTD;
+                }
+            } else {
+                a.pu += 1;
+                a.pu_ret += returned;
+                a.pu_fair += r.result == KickResult::FairCatch;
+                a.pu_down += r.result == KickResult::Downed;
+                a.pu_oob += r.result == KickResult::OutOfBounds;
+                a.pu_tb += r.result == KickResult::Touchback;
+                a.pu_blk += r.result == KickResult::Blocked;
+                a.pu_muff += r.result == KickResult::MuffLost;
+                a.pu_in20 += r.result != KickResult::ReturnTD && r.result != KickResult::Blocked && r.spot <= 20;
+                a.pu_gross += r.gross;
+                a.pu_net += k.setup.spot - (r.result == KickResult::ReturnTD ? 100 : r.spot) - 0; // yards from the LOS to the receivers' start
+                if (returned) {
+                    const double y = r.return_yards;
+                    a.pu_yds += y;
+                    a.pu_0_4 += y < 5;
+                    a.pu_5_9 += y >= 5 && y < 10;
+                    a.pu_10_19 += y >= 10 && y < 20;
+                    a.pu_20 += y >= 20;
+                    a.pu_40 += y >= 40;
+                    a.pu_td += r.result == KickResult::ReturnTD;
+                }
+            }
+        }
+    });
+    Acc t;
+    for (const Acc& a : out) {
+        const double* s = &a.ko;
+        double* d = &t.ko;
+        for (std::size_t k = 0; k < sizeof(Acc) / sizeof(double); ++k) d[k] += s[k];
+    }
+    std::printf("special teams, %d games (%.0f kickoffs, %.0f punts; NFL 2025 in brackets)\n", games, t.ko, t.pu);
+    std::printf("kickoffs: returned %4.1f%% (74.5)  touchback %4.1f%% (20.7)  short / out %4.1f%%  start %4.1f (31.0)\n", 100 * t.ko_ret / t.ko,
+                100 * t.ko_tb / t.ko, 100 * t.ko_short / t.ko, t.ko_start / (t.ko - t.ko_td));
+    std::printf("          return %4.1f yd (25.9)  40+ %4.1f%% (4.2)  TD %4.2f%% of returns (0.3), %.2f a team-season\n", t.ko_yds / t.ko_ret, 100 * t.ko_40 / t.ko_ret,
+                100 * t.ko_td / t.ko_ret, t.ko_td / (2.0 * games) * 17);
+    std::printf("punts: returned %4.1f%% (43)  fair %4.1f%% (27)  downed %4.1f%% (12)  out %4.1f%% (10)  touchback %4.1f%% (7.6)  blocked %4.2f%% (0.5)  muffed %4.2f%%\n",
+                100 * t.pu_ret / t.pu, 100 * t.pu_fair / t.pu, 100 * t.pu_down / t.pu, 100 * t.pu_oob / t.pu, 100 * t.pu_tb / t.pu, 100 * t.pu_blk / t.pu,
+                100 * t.pu_muff / t.pu);
+    std::printf("       inside the 20 %4.1f%% (40)  gross %4.1f (47.4)  net %4.1f (41.4)\n", 100 * t.pu_in20 / t.pu, t.pu_gross / t.pu, t.pu_net / t.pu);
+    std::printf("       return %4.1f yd (10.2)  0-4 %4.1f%%  5-9 %4.1f%%  10-19 %4.1f%%  20+ %4.1f%% (9)  40+ %4.1f%% (2-3.6)  TD %4.2f%% of returns (1-1.8)\n",
+                t.pu_yds / t.pu_ret, 100 * t.pu_0_4 / t.pu_ret, 100 * t.pu_5_9 / t.pu_ret, 100 * t.pu_10_19 / t.pu_ret, 100 * t.pu_20 / t.pu_ret,
+                100 * t.pu_40 / t.pu_ret, 100 * t.pu_td / t.pu_ret);
     return 0;
 }

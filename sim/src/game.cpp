@@ -98,7 +98,8 @@ std::string person_name(int p)
     case kPersonBenchLB: return "bench linebacker";
     case kPersonBenchOL: return "bench lineman";
     case kPersonTE: return "tight end";
-    default: return "?";
+    case kPersonRET: return "returner";
+    default: return p >= kPersonST0 && p < kPeople ? "special teams " + std::to_string(p - kPersonST0) : "?";
     }
 }
 
@@ -180,6 +181,13 @@ void Game::roll_form()
         Team& tm = day_[std::size_t(t)];
         if (const int d = roll(t, "tight end", tm.tight_end.consistency)) take(tm.tight_end, d);
     }
+    // The returner and the special-teams core (backlog #48; rolled last for the same reason).
+    for (int t = 0; t < 2; ++t) {
+        Team& tm = day_[std::size_t(t)];
+        if (const int d = roll(t, "returner", tm.returner.consistency)) take(tm.returner, d);
+        for (int k = 0; k < 8; ++k)
+            if (const int d = roll(t, "special teams " + std::to_string(k), tm.st_core[std::size_t(k)].consistency)) take(tm.st_core[std::size_t(k)], d);
+    }
 }
 
 // This snap (rulebook section 23). Clutch in a big moment - the 4th quarter's last 5 minutes within
@@ -259,7 +267,8 @@ int Game::stamina_of(int t, int p) const
     case kPersonBenchDB: return tm.bench.db.stamina;
     case kPersonBenchOL: return tm.bench.ol.stamina;
     case kPersonTE: return tm.tight_end.stamina;
-    default: return tm.bench.lb.stamina;
+    case kPersonRET: return tm.returner.stamina;
+    default: return p >= kPersonST0 && p < kPeople ? tm.st_core[std::size_t(p - kPersonST0)].stamina : tm.bench.lb.stamina;
     }
 }
 
@@ -487,6 +496,8 @@ int Game::resilience_of(int t, int p) const
     if (p == kPersonBenchRB) return tm.bench.rb.resilience;
     if (p == kPersonBenchWR) return tm.bench.wr.resilience;
     if (p == kPersonTE) return tm.tight_end.resilience;
+    if (p == kPersonRET) return tm.returner.resilience;
+    if (p >= kPersonST0 && p < kPeople) return tm.st_core[std::size_t(p - kPersonST0)].resilience;
     return 10;
 }
 
@@ -648,6 +659,179 @@ void Game::record_kick(const KickSetup& ks, int kicking)
     kicks_.push_back(k);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Special teams (backlog #48; docs/rulebook.md section 24).
+
+namespace {
+
+// A skill player's ratings by Person (the receivers, the tight end, defenders, backers, the bench, the
+// returner, the core). Linemen and the QB aren't on the units.
+SkillRatings team_skill(const Team& tm, int p)
+{
+    if (p >= kPersonReceiver && p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)];
+    if (p >= kPersonDefender && p < kPersonBacker) return tm.defenders[std::size_t(p - kPersonDefender)];
+    if (p >= kPersonBacker && p < kPersonBenchRB) return tm.backers[std::size_t(p - kPersonBacker)];
+    if (p >= kPersonST0 && p < kPeople) return tm.st_core[std::size_t(p - kPersonST0)];
+    switch (p) {
+    case kPersonBenchRB: return tm.bench.rb;
+    case kPersonBenchWR: return tm.bench.wr;
+    case kPersonBenchDB: return tm.bench.db;
+    case kPersonBenchLB: return tm.bench.lb;
+    case kPersonTE: return tm.tight_end;
+    case kPersonRET: return tm.returner;
+    default: return st_ratings();
+    }
+}
+
+Scalar u(int v) { return clamp(Scalar(v) / 100, Scalar(0), Scalar(1)); }
+Scalar cover_score(const SkillRatings& r) { return Scalar(0.35) * u(r.speed) + Scalar(0.3) * u(r.tackling) + Scalar(0.2) * u(r.pursuit) + Scalar(0.15) * u(r.block_shedding); }
+Scalar gunner_score(const SkillRatings& r) { return Scalar(0.55) * u(r.speed) + Scalar(0.25) * u(r.tackling) + Scalar(0.2) * u(r.block_shedding); }
+Scalar block_score(const SkillRatings& r) { return Scalar(0.6) * u(r.blocking) + Scalar(0.25) * u(r.speed) + Scalar(0.15) * u(r.block_shedding); }
+Scalar vise_score(const SkillRatings& r) { return Scalar(0.4) * u(r.blocking) + Scalar(0.4) * u(r.speed) + Scalar(0.2) * u(r.press); }
+
+} // namespace
+
+SpecialTeamsDepth default_st_depth(const Team& t, int max_starters)
+{
+    // The pool, backups first: the core, the bench, the base linebackers, the sixth defensive back,
+    // the slot receivers; then the starters who play special teams too (the tight end, the safeties,
+    // the nickel, the corners, the Mike, the outside receivers, the back).
+    std::vector<std::pair<int, bool>> pool; // person, starter
+    for (int k = 0; k < 8; ++k) pool.push_back({kPersonST0 + k, false});
+    for (int p : {int(kPersonBenchDB), int(kPersonBenchLB), int(kPersonBenchWR), int(kPersonBenchRB), int(kPersonBacker), kPersonBacker + 1,
+                  int(kPersonDefender) + 3, kPersonReceiver + 1, kPersonReceiver + 2})
+        pool.push_back({p, false});
+    for (int p : {int(kPersonTE), int(kPersonDefender) + 5, kPersonDefender + 6, kPersonDefender + 2, kPersonDefender + 0, kPersonDefender + 1,
+                  kPersonDefender + 4, kPersonReceiver + 0, kPersonReceiver + 3, kPersonReceiver + 4})
+        pool.push_back({p, true});
+    // Fill slots [from, to) with the best by score among those not on this unit, starters capped.
+    auto fill = [&](std::array<int, 10>& unit, int from, int to, Scalar (*score)(const SkillRatings&), std::vector<int>& used, int& starters) {
+        for (int s = from; s < to; ++s) {
+            int best = -1;
+            Scalar bs = -1;
+            for (std::size_t k = 0; k < pool.size(); ++k) {
+                const int p = pool[k].first;
+                if (std::find(used.begin(), used.end(), p) != used.end()) continue;
+                if (pool[k].second && starters >= max_starters) continue;
+                const Scalar sc = score(team_skill(t, p));
+                if (sc > bs + Scalar(1e-9)) {
+                    bs = sc;
+                    best = static_cast<int>(k);
+                }
+            }
+            if (best < 0) break;
+            unit[std::size_t(s)] = pool[std::size_t(best)].first;
+            used.push_back(pool[std::size_t(best)].first);
+            starters += pool[std::size_t(best)].second ? 1 : 0;
+        }
+    };
+    SpecialTeamsDepth d;
+    {
+        std::vector<int> used;
+        int st = 0;
+        fill(d.kickoff, 0, 10, cover_score, used, st);
+    }
+    {
+        std::vector<int> used;
+        int st = 0;
+        fill(d.kick_return, 0, 10, block_score, used, st);
+    }
+    {
+        std::vector<int> used;
+        int st = 0;
+        fill(d.punt, 0, 2, gunner_score, used, st);
+        fill(d.punt, 2, 9, cover_score, used, st);
+        fill(d.punt, 9, 10, block_score, used, st); // the personal protector
+    }
+    {
+        std::vector<int> used;
+        int st = 0;
+        fill(d.punt_return, 0, 2, vise_score, used, st);
+        fill(d.punt_return, 2, 10, block_score, used, st);
+    }
+    d.kick_returner = d.punt_returner = kPersonRET;
+    d.set = true;
+    return d;
+}
+
+SkillRatings Game::person_skill(int team, int person) const
+{
+    return team_skill(day_[std::size_t(team)], person);
+}
+
+// The units into a kick: the kicking team's coverage (kickoff or punt list), the return team's blockers
+// and returner, each at his energy; the coordinators. Remembered for st_after_kick.
+void Game::st_units(KickSetup& ks, int kicking)
+{
+    const int receiving = 1 - kicking;
+    const EnergyRules& er = setup_.rules.energy;
+    const bool punt = ks.type == KickType::Punt;
+    const Team& kt = day_[std::size_t(kicking)];
+    const Team& rt = day_[std::size_t(receiving)];
+    const SpecialTeamsDepth kd = kt.st_depth.set ? kt.st_depth : default_st_depth(kt, setup_.rules.st_starters);
+    const SpecialTeamsDepth rd = rt.st_depth.set ? rt.st_depth : default_st_depth(rt, setup_.rules.st_starters);
+    st_cover_ = punt ? kd.punt : kd.kickoff;
+    st_block_ = punt ? rd.punt_return : rd.kick_return;
+    st_returner_ = punt ? rd.punt_returner : rd.kick_returner;
+    st_kicking_ = kicking;
+    st_punt_ = punt;
+    auto rated = [&](int t, int p) {
+        SkillRatings s = person_skill(t, p);
+        if (er.on) tire(s, load_[std::size_t(t)][std::size_t(p)].energy, er);
+        return s;
+    };
+    for (int i = 0; i < 10; ++i) {
+        ks.coverage[std::size_t(i)] = rated(kicking, st_cover_[std::size_t(i)]);
+        ks.blockers[std::size_t(i)] = rated(receiving, st_block_[std::size_t(i)]);
+    }
+    ks.returner = rated(receiving, st_returner_);
+    ks.cover_coach = clamp(Scalar(kt.coaching.st_coach) / 100, Scalar(0), Scalar(1));
+    ks.return_coach = clamp(Scalar(rt.coaching.st_coach) / 100, Scalar(0), Scalar(1));
+}
+
+// A return team's foul (backlog #48): holding or a block in the back, with chance Rules::st_return_foul x
+// (1.5 - its coordinator / 100); 10 yards back from where the return ended, at least the 5.
+int Game::st_return_foul(int receiving, int start)
+{
+    const Rules& r = setup_.rules;
+    const Scalar p = r.st_return_foul * (Scalar(1.5) - Scalar(setup_.teams[std::size_t(receiving)].coaching.st_coach) / 100);
+    if (u01() >= p) return start;
+    ++stats_[std::size_t(receiving)].st_fouls;
+    note(setup_.teams[std::size_t(receiving)].name + " penalty on the return: holding, 10 yards");
+    return std::max(5, start - 10);
+}
+
+// After the kick (backlog #48): a snap for each man on the units, in his unit role, and what it cost
+// him (Rules::st_effort_cover / st_effort_block: a coverer's 40-yard sprint, a blocker's shorter run
+// and a block). Everyone else rested in record_kick.
+void Game::st_after_kick()
+{
+    const EnergyRules& er = setup_.rules.energy;
+    const Rules& r = setup_.rules;
+    const int k = st_kicking_, rcv = 1 - k;
+    auto play = [&](int t, int p, SnapRole role, const BodyEffort& e) {
+        if (p < 0 || p >= kPeople) return;
+        PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
+        ++pl.snaps;
+        ++pl.role_snaps[std::size_t(role)];
+        if (!er.on) return;
+        const Scalar c = play_cost(e, stamina_of(t, p), er);
+        pl.energy = max(Scalar(0), pl.energy - c);
+        pl.workload += c;
+        pl.low = min(pl.low, pl.energy);
+        pl.engagements += e.engagements;
+    };
+    for (int i = 0; i < 10; ++i) {
+        const SnapRole cr = !st_punt_ ? SnapRole::KickCover : i < 2 ? SnapRole::Gunner : i == 9 ? SnapRole::PersonalProtector : SnapRole::PuntCover;
+        const SnapRole br = !st_punt_ ? SnapRole::KickReturnBlock : i < 2 ? SnapRole::Vise : SnapRole::PuntReturnBlock;
+        play(k, st_cover_[std::size_t(i)], cr, r.st_effort_cover);
+        play(rcv, st_block_[std::size_t(i)], br, r.st_effort_block);
+    }
+    play(rcv, st_returner_, st_punt_ ? SnapRole::PuntReturner : SnapRole::KickReturner, r.st_effort_cover);
+    ++stats_[std::size_t(k)].st_snaps;
+    ++stats_[std::size_t(rcv)].st_snaps;
+}
+
 void Game::record_field_goal(const FieldGoalResult& fg, Scalar distance, Scalar hash, bool extra_point)
 {
     energy_rest(setup_.rules.energy.bench_recovery);
@@ -676,7 +860,8 @@ void Game::kickoff(int receiving)
     const int down_by = state_.score[std::size_t(receiving)] - state_.score[std::size_t(kicking)];
     if (state_.quarter == 4 && state_.clock < 180 && down_by >= 1 && down_by <= 16) {
         ++stats_[std::size_t(kicking)].onside_att;
-        if (u01() < r.onside_recovery) {
+        // (Backlog #48: x (0.7 + 0.6 x the kicking team's special teams coordinator / 100) - x1 at 50.)
+        if (u01() < r.onside_recovery * (Scalar(0.7) + Scalar(0.6) * Scalar(setup_.teams[std::size_t(kicking)].coaching.st_coach) / 100)) {
             ++stats_[std::size_t(kicking)].onside_rec;
             turnover(kicking, 55);
             note(kick + " onside kick RECOVERED at the opponent 45");
@@ -688,7 +873,6 @@ void Game::kickoff(int receiving)
     }
     // The kickoff, played live (Rob 2026-11-19; kickplay.h).
     const Team& kt = setup_.teams[std::size_t(kicking)];
-    const Team& rt = setup_.teams[std::size_t(receiving)];
     KickSetup ks;
     fast_step(ks);
     ks.type = KickType::Kickoff;
@@ -696,16 +880,16 @@ void Game::kickoff(int receiving)
     ks.spot = 65;
     ks.deep = u01() < r.kickoff_deep_rate;
     ks.kicker = kt.kicker;
-    ks.coverage = kt.st_coverage;
-    ks.blockers = rt.st_blockers;
-    ks.returner = rt.returner;
+    st_units(ks, kicking); // the units from the depth charts (backlog #48)
     ks.kickoff_touchback = static_cast<Scalar>(r.kickoff_touchback);
     ks.kickoff_short_spot = static_cast<Scalar>(r.kickoff_short_start);
     record_kick(ks, kicking);
     const KickReport kr = KickPlay(ks).run();
+    st_after_kick();
     kicks_.back().result = kr.result;
     kicks_.back().spot = kr.spot;
-    const int start = std::clamp(to_int(kr.spot), 1, 99);
+    int start = std::clamp(to_int(kr.spot), 1, 99);
+    if (kr.result == KickResult::Returned) start = st_return_foul(receiving, start);
     switch (kr.result) {
     case KickResult::ReturnTD:
         ++stats_[std::size_t(receiving)].kick_returns;
@@ -893,6 +1077,38 @@ bool Game::fourth_down_kick()
         return false;
     }
 
+    // A called fake (backlog #48): a rare play by situation - short yardage, not leading late; the
+    // head coach's aggression scales the odds, the coordinator the success. Resolved as a roll (the
+    // fake's own play isn't built): made - the first down and a few yards; not - the ball at the spot.
+    {
+        const bool fg_try = fg_dist <= 57;
+        const bool spot_ok = fg_try ? fg_dist <= 40 : (yl >= 30 && yl <= 65);
+        const Scalar base = fg_try ? r.st_fake_fg : r.st_fake_punt;
+        if (togo <= 5 && spot_ok && !(late && lead > 0)) {
+            const Scalar odds = base / (1 - base) * odds_mult;
+            if (u01() < odds / (1 + odds)) {
+                const Team& tm = setup_.teams[std::size_t(o)];
+                ++st.fakes;
+                ++st.plays;
+                const bool made = u01() < r.st_fake_success * (Scalar(0.8) + Scalar(0.4) * Scalar(tm.coaching.st_coach) / 100);
+                const int gain = made ? togo + static_cast<int>(rng_.next_below(8)) : static_cast<int>(rng_.next_below(3));
+                note(tm.name + (fg_try ? " FAKE field goal" : " FAKE punt") + (made ? " - first down, " : " - stopped, ") + std::to_string(gain) + " yards");
+                if (made) {
+                    ++st.fakes_made;
+                    ++st.first_downs;
+                    state_.yardline = std::min(99, state_.yardline + gain);
+                    state_.down = 1;
+                    state_.distance = std::min(10, 100 - state_.yardline);
+                    end_play(6, false);
+                } else {
+                    const int at = std::min(99, state_.yardline + gain);
+                    end_play(6, true);
+                    if (!state_.over) turnover(d, 100 - at);
+                }
+                return true;
+            }
+        }
+    }
     if (fg_dist <= 57) {
         // Make rate from the table.
         Scalar p = r.fg_make.back();
@@ -944,7 +1160,6 @@ void Game::punt()
     // The punt, played live (Rob 2026-11-19; kickplay.h).
     {
         const Team& kt = setup_.teams[std::size_t(o)];
-        const Team& rt = setup_.teams[std::size_t(d)];
         KickSetup ks;
     fast_step(ks);
         ks.type = KickType::Punt;
@@ -952,16 +1167,16 @@ void Game::punt()
         ks.spot = static_cast<Scalar>(100 - los);
         ks.pin = los >= r.punt_pin_from;
         ks.kicker = kt.punter;
-        ks.coverage = kt.st_coverage;
-        ks.blockers = rt.st_blockers;
-        ks.returner = rt.returner;
+        st_units(ks, o); // the units from the depth charts (backlog #48)
         ks.punt_touchback = static_cast<Scalar>(r.punt_touchback);
         ks.punt_block_rate = r.punt_blocked;
         record_kick(ks, o);
         const KickReport kr = KickPlay(ks).run();
+        st_after_kick();
         kicks_.back().result = kr.result;
         kicks_.back().spot = kr.spot;
-        const int spot = std::clamp(to_int(kr.spot), 1, 99);
+        int spot = std::clamp(to_int(kr.spot), 1, 99);
+        if (kr.result == KickResult::Returned) spot = st_return_foul(d, spot);
         if (kr.result == KickResult::ReturnTD) {
             note(kick + " punt, " + recv + " return it for a TOUCHDOWN");
             stats_[std::size_t(o)].punt_net_sum += los - 100;
