@@ -128,3 +128,36 @@ offers come from the loop), so they call `evaluate_trade` directly. The relation
 **V24. Deadline sellers and buyers.** Sellers: season worth ≤ 0.25, whatever the GM's lean (a 2–9 team is ~0.15);
 buyers: playoff odds ≥ 0.5. The weekly caps (`maxPerWeek`, deadline-day max) stay until AV7 replaces them with the
 loop. Data: trades.json `deadline.sellerWorth`, `buyerOdds`.
+
+## AV4
+
+**V25. F72: prices follow the money available.** Market values (`market_apy`) price against the cap × (1 + the league's
+mean carryover as a share of the cap), at most + 30 %, from the latest season whose carryover is set. With prices tied
+to the base cap alone, league-wide carryover could only grow (20 seasons drifted to 82 %). The factor is self-limiting:
+more carryover raises prices, which spends it down. Data: `free_agency.json market.carryPriced` 1.0, `carryMax` 0.3.
+
+**V26. The market's tiers.** #9 §7.1: per position and tier (star / starter / depth). Choice: tiers by overall (star
+80+, starter 70+, depth below), the same market fact the cap-share prices already read; OL split into OT and IOL as the
+market table does. The public letter (#24) could replace overall here later. Data: `market.starFrom`, `starterFrom`.
+
+**V27. Demand in the pre-pass.** A team counts toward a position and tier when its projected chart for the coming
+season (AV1, players it expects to hold) has fewer than the position's starters at that tier (twice that for depth),
+it can afford the tier (room ≥ 5 % / 2 % / 0.6 % of the cap), up to 2 a team, weighted by its spend scale ÷ 10. M =
+clamp((demand ÷ supply)^0.25, 0.8, 1.2); a tier with free agents but no demand opens at the bottom. Data: `market`.
+
+**V28. How an ask moves.** Against his reference ask (market × M × his factor, before any one team's pull), an offer
+is serious at ≥ 90 %. Each day: no serious offer −2 %, one −1 % (your own serious bid slows the fall), more than one
++3 % per extra bidder up to 1.25 × the opening. Asks keep falling through the late market (to week 8); the minimum
+salary is the floor. Data: `ask`.
+
+**V29. When he signs.** At the end of each day the best offer whose pull (offer ÷ his ask to that team, with the
+team's reputation and preferences) is within 3 % of 1 signs: the same rule in the late market, replacing the bar
+table, the late bars (0.9 / 0.75 / 0.6) and the veterans' hold-out bar. #9's "late with no other bidder he can sign on
+the spot" is how the late market's one-team offers already work. The negotiating window's verbal bar (1.02) stays.
+Data: `ask.acceptWithin`.
+
+**V30. The AI's free-agency budget.** Set at the window: a share of next season's room (the cap plus carryover less
+what it has committed) by the spend scale (1 → 20 %, 10 → 50 %, 20 → 85 %), ± 15 % by year (seeded); signed APYs
+plus open offers stay inside it. Targets rank by value per dollar (#9 player value ÷ market APY in $M) × need (+0.5 a
+player short, +0.5 when he'd start), × (1 + 0.5 × the aggressive / win-now lean) for stars. Offers start from the
+market × M. Data: `budget`.

@@ -1,4 +1,5 @@
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/free_agency.h"
 
 #include <algorithm>
 #include <cmath>
@@ -163,6 +164,14 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
     if (const Money anchor = veteran_anchor(w, *p); anchor > 0) {
         a.apy += anchor;
         a.reasons.push_back({"anchor", static_cast<double>(anchor) / std::max(1.0, static_cast<double>(market))});
+    }
+    // AV4 (#9 section 7): a free agent's ask follows his market (the pre-pass's M) and moves day by day
+    if (p->status == Status::FreeAgent) {
+        const double f = fa_ask_factor(w, *p);
+        if (std::abs(f - 1.0) > 1e-9) {
+            a.reasons.push_back({"market", f - 1.0});
+            a.apy = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s), static_cast<Money>(std::llround(static_cast<double>(a.apy) * f / 10000.0)) * 10000);
+        }
     }
     // length: security wants a year more, "prove it" a short deal
     ContractTerms t = market_terms(w, *p, a.apy);

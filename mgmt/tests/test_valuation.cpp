@@ -11,6 +11,8 @@
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/free_agency.h"
+#include "footballmgmt/negotiation.h"
 
 using namespace fmgmt;
 
@@ -373,4 +375,65 @@ TEST_CASE("AV3 the body count: a team won't trade away the bodies it needs when 
     const TradeValuation v = evaluate_trade(L.w, L.B, t);
     CHECK_FALSE(v.accept);
     CHECK(v.reason == "body_count");
+}
+
+TEST_CASE("AV4 F72: prices follow the cap plus the league's mean carryover")
+{
+    Lab L;
+    const int s = cap_season(L.w);
+    const Player* p = best_at(L.w, L.A, "WR");
+    REQUIRE(p);
+    for (auto& [id, tf] : L.w.teams) tf.cap.rollover.erase(s);
+    for (auto& [id, tf] : L.w.teams) tf.cap.rollover.erase(s - 1);
+    L.w.today += 1; // a new day drops the cached factor
+    const Money plain = market_apy(L.w, *p, s);
+    CHECK(market_cap_factor(L.w, s) == doctest::Approx(1.0));
+    for (auto& [id, tf] : L.w.teams) tf.cap.rollover[s] = league_cap(L.w, s) / 10;
+    L.w.today += 1;
+    CHECK(market_cap_factor(L.w, s) == doctest::Approx(1.1).epsilon(0.01));
+    CHECK(market_apy(L.w, *p, s) > plain);
+    // capped at carryMax
+    for (auto& [id, tf] : L.w.teams) tf.cap.rollover[s] = league_cap(L.w, s);
+    L.w.today += 1;
+    CHECK(market_cap_factor(L.w, s) == doctest::Approx(1.3).epsilon(0.01));
+}
+
+TEST_CASE("AV4 market: M per position and tier within 0.8-1.2; budgets by spend scale; a free agent's ask moves with his factor")
+{
+    Lab L;
+    L.w.teams.at(L.A).philosophy.scale["fa_spender"] = 20;
+    L.w.teams.at(L.B).philosophy.scale["fa_spender"] = 1;
+    fa_market_prepass(L.w);
+    REQUIRE_FALSE(L.w.faMarket.empty());
+    for (const auto& [k, m] : L.w.faMarket) {
+        CHECK(m >= 0.8 - 1e-9);
+        CHECK(m <= 1.2 + 1e-9);
+    }
+    auto share = [&](const std::string& t) {
+        const Money room = next_cap_budget(L.w, t) - team_cap_used(L.w, t, cap_season(L.w) + 1);
+        return room > 0 ? static_cast<double>(L.w.faBudget.at(t)) / static_cast<double>(room) : -1.0;
+    };
+    if (share(L.A) > 0 && share(L.B) > 0) {
+        CHECK(share(L.A) > 0.65);
+        CHECK(share(L.B) < 0.3);
+    }
+    // a free agent's ask follows his moving factor
+    // make one: a B receiver whose contract is gone
+    Player* fa = nullptr;
+    for (Player* p : L.w.on_team(L.B, Status::Roster))
+        if (p->group == "WR" && p->overall >= 60) { fa = p; break; }
+    REQUIRE(fa);
+    L.w.contracts.erase(fa->id);
+    fa->status = Status::FreeAgent;
+    fa->teamId.clear();
+    L.w.reindex();
+    L.w.faAsk[fa->id] = 1.0;
+    const Money full = player_ask(L.w, fa->id, L.A).apy;
+    L.w.faAsk[fa->id] = 0.7;
+    const Money fallen = player_ask(L.w, fa->id, L.A).apy;
+    CHECK(fallen < full);
+    CHECK(fallen >= minimum_salary(L.w, L.w.files.count(fa->id) ? L.w.files.at(fa->id).credited : 0, cap_season(L.w)));
+    // a rostered player's ask doesn't move with the market
+    const Player* own = best_at(L.w, L.A, "QB");
+    CHECK(fa_ask_factor(L.w, *own) == doctest::Approx(1.0));
 }

@@ -1,4 +1,6 @@
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/projection.h"
+#include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
 
 #include <algorithm>
@@ -63,6 +65,9 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
     for (const auto& x : w.faOffers)
         if (x.playerId == o.playerId && x.team != o.team) considering.push_back(x.team);
     w.faLog.push_back({w.today, o.playerId, o.team, o.apy, o.years, how, considering, p->overall, p->age, p->group == "ST" ? p->position : p->group});
+    if (w.faMarketSeason == cap_season(w)) w.faSpent[o.team] += o.apy; // AV4: the team's free-agency spend this league year
+    w.faAsk.erase(o.playerId);
+    w.faAskTrend.erase(o.playerId);
     drop_offers(w, o.playerId);
     return "";
 }
@@ -104,7 +109,10 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             const double rs = static_cast<double>(cap_room(w, team, s)) / cap;
             share += OS.value("roomBoost", 0.0) * std::clamp((rs - OS.value("roomFrom", 0.1)) / std::max(1e-6, OS.value("roomTo", 0.3) - OS.value("roomFrom", 0.1)), 0.0, 1.0);
         }
-        // the players worth chasing: starters / top backups at its thin positions, best value first
+        // the players worth chasing: starters / top backups at its thin positions, by value per dollar against its
+        // needs (AV4, #9 section 7.6); star appetite from the aggressive and win-now scales
+        const Json& B = F(w).at("budget");
+        const double appetite = B.value("starAppetite", 0.5) * ((ph.get("aggressive") + ph.get("win_now")) / 2.0 - 10.0) / 10.0;
         std::vector<std::pair<double, std::string>> targets;
         for (const auto& id : pool) {
             const Player* p = w.player(id);
@@ -113,7 +121,10 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             const double gain = v - worst_starter(w, team, p->group);
             if (gain <= 0 && need_gap(w, team, p->group) <= 0) continue;
             if (p->age >= F(w).at("late").value("starterOnlyAge", 31) && gain < F(w).at("late").value("starterGain", 0.0)) continue; // a depth veteran waits for the late market (#184)
-            targets.push_back({gain + 2.0 * std::max(0, need_gap(w, team, p->group)), id});
+            const double perM = player_value(w, team, *p).value / std::max(0.5, static_cast<double>(market_apy(w, *p, s)) / 1e6);
+            const double need = 1.0 + B.value("needWeight", 0.5) * std::max(0, need_gap(w, team, p->group)) + (gain > 0 ? B.value("starterWeight", 0.5) : 0.0);
+            const double star = fa_tier(w, *p) == "star" ? 1.0 + appetite : 1.0;
+            targets.push_back({perM * need * star, id});
         }
         std::sort(targets.rbegin(), targets.rend());
         if (static_cast<int>(targets.size()) > F(w).at("targetsPerTeam").get<int>()) targets.resize(static_cast<std::size_t>(F(w).at("targetsPerTeam").get<int>()));
@@ -122,7 +133,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             if (made >= F(w).at("offersPerTeamPerDay").get<int>()) break;
             const Player* p = w.player(id);
             if (window && p->teamId == team) continue;
-            const Money market = market_apy(w, *p, s);
+            const Money market = static_cast<Money>(static_cast<double>(market_apy(w, *p, s)) * fa_market_factor(w, *p));
             // already offering? raise when another team is bidding too
             FaOffer* mine = nullptr;
             int rivals = 0;
@@ -140,6 +151,9 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             }
             const Money room = window ? league_cap(w, s) - team_cap_used(w, team, s) : cap_room(w, team, s);
             if (apy > room - reserve - outstanding(w, team) + (mine ? mine->apy : 0)) continue;
+            // the yearly budget (AV4): what it has signed plus what it has offered stays inside it
+            if (auto b = w.faBudget.find(team); b != w.faBudget.end() && w.faMarketSeason == s)
+                if (w.faSpent[team] + outstanding(w, team) - (mine ? mine->apy : 0) + apy > b->second) continue;
             const ContractTerms t = market_terms(w, *p, apy);
             if (mine) { mine->apy = apy; mine->day = w.today; }
             else {
@@ -153,7 +167,136 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
 
 } // namespace
 
-double fa_bar(const World& w, int day) { return interp(F(w).at("bar"), day); }
+namespace {
+
+std::string market_key(const Player& p)
+{
+    if (p.group == "ST") return p.position;
+    if (p.group == "OL") return p.position == "LT" || p.position == "RT" ? "OT" : "IOL";
+    return p.group;
+}
+
+int starters_at(const World& w, const std::string& key)
+{
+    const Json& M = F(w).at("market");
+    if (M.contains("starters") && M.at("starters").contains(key)) return M.at("starters").at(key).get<int>();
+    auto it = w.gen.starters.find(key);
+    return it == w.gen.starters.end() ? 1 : it->second;
+}
+
+double interp_spender(const Json& pts, double x)
+{
+    // pts: [[scale, share], ...]
+    std::vector<std::pair<double, double>> v;
+    for (const auto& r : pts) v.push_back({r[0].get<double>(), r[1].get<double>()});
+    std::sort(v.begin(), v.end());
+    if (x <= v.front().first) return v.front().second;
+    for (std::size_t i = 1; i < v.size(); ++i)
+        if (x <= v[i].first) return v[i - 1].second + (x - v[i - 1].first) / (v[i].first - v[i - 1].first) * (v[i].second - v[i - 1].second);
+    return v.back().second;
+}
+
+// The day's end: every unsigned free agent's ask moves (falls with no serious offer, more slowly with serious offers
+// below it; rises with each extra serious bidder, up to maxRise x his opening ask).
+void fa_move_asks(World& w)
+{
+    const Json& A = F(w).at("ask");
+    const int s = cap_season(w);
+    std::map<std::string, std::vector<const FaOffer*>> by;
+    for (const auto& o : w.faOffers) by[o.playerId].push_back(&o);
+    for (const auto& p : w.st.players) {
+        if (p.status != Status::FreeAgent || !w.files.count(p.id) || w.files.at(p.id).seasons.empty()) continue;
+        const double ref = static_cast<double>(market_apy(w, p, s)) * fa_ask_factor(w, p);
+        int serious = 0;
+        if (auto it = by.find(p.id); it != by.end())
+            for (const FaOffer* o : it->second) serious += static_cast<double>(o->apy) >= A.value("seriousShare", 0.9) * ref;
+        double& f = w.faAsk.try_emplace(p.id, 1.0).first->second;
+        if (serious == 0) { f *= 1.0 - A.value("fallNoOffer", 0.02); w.faAskTrend[p.id] = -1; }
+        else if (serious == 1) { f *= 1.0 - A.value("fallBelow", 0.01); w.faAskTrend[p.id] = 0; }
+        else { f = std::min(A.value("maxRise", 1.25), f * (1.0 + A.value("risePerBidder", 0.03) * (serious - 1))); w.faAskTrend[p.id] = 1; }
+        f = std::max(f, A.value("floor", 0.05));
+    }
+}
+
+} // namespace
+
+std::string fa_tier(const World& w, const Player& p)
+{
+    const Json& M = F(w).at("market");
+    return p.overall >= M.value("starFrom", 80) ? "star" : p.overall >= M.value("starterFrom", 70) ? "starter" : "depth";
+}
+
+double fa_market_factor(const World& w, const Player& p)
+{
+    if (w.faMarket.empty()) return 1.0;
+    auto it = w.faMarket.find(market_key(p) + "|" + fa_tier(w, p));
+    return it == w.faMarket.end() ? 1.0 : it->second;
+}
+
+double fa_ask_factor(const World& w, const Player& p)
+{
+    if (p.status != Status::FreeAgent) return 1.0;
+    auto it = w.faAsk.find(p.id);
+    return fa_market_factor(w, p) * (it == w.faAsk.end() ? 1.0 : it->second);
+}
+
+void fa_market_prepass(World& w)
+{
+    const Json& M = F(w).at("market");
+    const int s = cap_season(w) + 1; // the league year the market is for
+    w.faMarket.clear();
+    w.faAsk.clear();
+    w.faAskTrend.clear();
+    w.faBudget.clear();
+    w.faSpent.clear();
+    w.faMarketSeason = s;
+    const Money cap = league_cap(w, s);
+    // supply: free agents and pending unrestricted free agents, by position and tier
+    std::map<std::string, double> supply, demand;
+    for (const auto& p : w.st.players) {
+        bool on = p.status == Status::FreeAgent && w.files.count(p.id) && !w.files.at(p.id).seasons.empty();
+        if (!on)
+            if (auto c = w.contracts.find(p.id); c != w.contracts.end() && c->second.last_real_season() == s - 1 && c->second.kind != "practice_squad" && c->second.kind != "franchise" && c->second.kind != "transition" && free_agent_class(w, p.id) == "ufa")
+                on = true;
+        if (on) supply[market_key(p) + "|" + fa_tier(w, p)] += 1.0;
+    }
+    // demand: teams whose projected chart next season has a hole at the tier there and that can afford it
+    const Json& price = M.at("tierPrice");
+    for (const auto& t : w.L.teams) {
+        const Philosophy& ph = w.teams.at(t.id).philosophy;
+        const double weight = ph.get("fa_spender") / 10.0;
+        const Money room = next_cap_budget(w, t.id) - team_cap_used(w, t.id, s);
+        const ProjectedDepth d = project_depth(w, t.id, M.value("minKeep", 0.5));
+        const std::size_t k = std::min<std::size_t>(d.seasons.size() - 1, static_cast<std::size_t>(std::max(0, s - horizon_first_season(w))));
+        std::map<std::string, std::vector<double>> held; // market key -> projected overalls
+        for (const auto& [g, slots] : d.seasons[k])
+            for (const auto& sl : slots)
+                if (const Player* p = w.player(sl.playerId)) held[market_key(*p)].push_back(sl.overall);
+        for (const char* tier : {"star", "starter", "depth"}) {
+            const double floor = std::string(tier) == "star" ? M.value("starFrom", 80) : std::string(tier) == "starter" ? M.value("starterFrom", 70) : 0.0;
+            if (static_cast<double>(room) < price.value(tier, 0.01) * static_cast<double>(cap)) continue;
+            for (const auto& [key, n] : supply) {
+                if (key.substr(key.find('|') + 1) != tier) continue;
+                const std::string pos = key.substr(0, key.find('|'));
+                int have = 0;
+                for (double o : held[pos]) have += o >= floor;
+                const int need = std::string(tier) == "depth" ? starters_at(w, pos) * 2 : starters_at(w, pos);
+                if (have < need) demand[key] += weight * std::min(need - have, M.value("maxPerTeam", 2));
+            }
+        }
+        // the yearly budget: a share of its room by the spend scale (thrifty ~20 %, middle ~50 %, big spender ~85 %),
+        // varying a little year to year
+        const Json& B = F(w).at("budget");
+        const double u = static_cast<double>(Rng::hash("fa-budget/" + t.id + "/" + std::to_string(s)) % 10000) / 10000.0 - 0.5;
+        const double share = std::clamp(interp_spender(B.at("share"), ph.get("fa_spender")) * (1.0 + 2.0 * u * B.value("yearlyVary", 0.15)), 0.05, 1.0);
+        w.faBudget[t.id] = std::max<Money>(0, static_cast<Money>(share * static_cast<double>(std::max<Money>(0, room))));
+    }
+    for (const auto& [key, n] : supply) {
+        const double dem = demand.count(key) ? demand.at(key) : 0.0;
+        w.faMarket[key] = std::clamp(std::pow(std::max(dem, M.value("minDemand", 0.25)) / std::max(n, 0.5), M.value("exponent", 0.25)), M.value("min", 0.8), M.value("max", 1.2));
+    }
+}
+
 
 double offer_pull(const World& w, const FaOffer& o)
 {
@@ -177,6 +320,7 @@ std::string make_fa_offer(World& w, const std::string& team, const std::string& 
 void fa_negotiating_window(World& w)
 {
     const int s = cap_season(w);
+    fa_market_prepass(w); // AV4: the market's M by position and tier, and each AI team's budget, for the new league year
     // RFA / ERFA tenders before anyone else may talk to them
     for (auto& [id, c] : w.contracts) {
         if (c.last_real_season() != s || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
@@ -282,13 +426,19 @@ void fa_open(World& w)
 void fa_daily(World& w)
 {
     const int day = fa_day(w);
-    if (day < 0 || day > F(w).at("activeDays").get<int>()) return;
+    if (day < 0) return;
+    if (day > F(w).at("activeDays").get<int>()) {
+        // AV4: unsigned veterans' asks keep falling through the late market
+        if (w.today <= w.year.day_of("cutdown") + 7 * F(w).at("late").value("untilWeek", 8)) fa_move_asks(w);
+        return;
+    }
     std::vector<std::string> pool;
     for (const auto& p : w.st.players)
         if (p.status == Status::FreeAgent && p.age <= 34) pool.push_back(p.id);
     ai_offers(w, pool, false);
-    // players decide, best offers first
-    const double bar = fa_bar(w, day);
+    // players decide at the end of the day (AV4, #9 section 7): the best offer within his flexibility of his ask signs;
+    // then every unsigned free agent's ask moves
+    const double within = F(w).at("ask").value("acceptWithin", 0.03);
     std::set<std::string> withOffers;
     for (const auto& o : w.faOffers) withOffers.insert(o.playerId);
     for (const auto& id : withOffers) {
@@ -299,13 +449,12 @@ void fa_daily(World& w)
                 const double pl = offer_pull(w, o);
                 if (pl > bestPull) { bestPull = pl; best = &o; }
             }
-        const Player* who = w.player(id);
-        const double hold = who && who->age >= F(w).at("late").value("holdAge", 30) ? F(w).at("late").value("holdBar", 0.0) : 0.0; // veterans hold out for more (#184)
-        if (!best || bestPull < bar + hold) continue;
+        if (!best || bestPull < 1.0 - within) continue;
         const FaOffer chosen = *best;
         if (!sign_offer(w, chosen, "free agency").empty())
             w.faOffers.erase(std::remove_if(w.faOffers.begin(), w.faOffers.end(), [&](const FaOffer& o) { return o.playerId == id && o.team == chosen.team; }), w.faOffers.end());
     }
+    fa_move_asks(w);
     // offer sheets for tendered RFAs, until the deadline
     if (w.today <= w.year.day_of("rfa_offer_deadline")) {
         Rng r = w.rng("offer-sheets");
@@ -439,8 +588,8 @@ void fa_late(World& w)
         }
         if (!best) continue;
         const FaOffer o{team, best->id, 1, bestApy, w.today, false, false};
-        const double lateBar = w.today < camp ? L.value("barBeforeCamp", 0.9) : w.today < cut ? L.value("barCamp", 0.75) : L.value("barAfterCut", 0.6);
-        if (offer_pull(w, o) < lateBar) continue; // he holds out for more early on; his price falls as the season nears
+        // AV4: one mechanism: his ask (fallen while unsigned) within his flexibility
+        if (offer_pull(w, o) < 1.0 - F(w).at("ask").value("acceptWithin", 0.03)) continue;
         if (roster_count(w, team) + 1 > roster_limit(w)) {      // a full roster: cut the weakest at his position if he's better
             if (!w.makeRoom || !w.makeRoom(w, team, *best)) continue;
         }

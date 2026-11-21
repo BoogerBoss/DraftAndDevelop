@@ -520,6 +520,13 @@ public:
     std::vector<FaOffer> faOffers;
     std::vector<OfferSheet> offerSheets;
     std::vector<FaSigning> faLog;
+    // AV4 (#9 section 7): this league year's market factors (position|tier -> M from the pre-pass), each free agent's
+    // moving ask (x his opening ask), each AI team's free-agency budget and spend (cap dollars), for the season set
+    int faMarketSeason = 0;
+    std::map<std::string, double> faMarket;
+    std::map<std::string, double> faAsk;
+    std::map<std::string, Money> faBudget, faSpent;
+    std::map<std::string, int> faAskTrend; // -1 falling (no serious offer), 0 holding, +1 rising (several teams)
     // MG24M: veterans 30+ in free agency at its opening (anchor as a share of market value) and the stars who
     // reached it (season -> reached / tagged / extended, overall 85+)
     struct VetFa { int season = 0; std::string playerId; int age = 0; double anchorShare = 0; };
