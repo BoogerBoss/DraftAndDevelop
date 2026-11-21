@@ -3,6 +3,7 @@
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/audit.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 
@@ -29,13 +30,19 @@ std::string pos_key(const Player& p)
     return p.group;
 }
 
+// AV7 (#10 section 1): how short the team is at a group, from its weekly audit (its projected chart), not a head count
 int need_gap(const World& w, const std::string& team, const std::string& group)
 {
-    auto it = w.gen.rosterShape.find(group);
-    if (it == w.gen.rosterShape.end()) return 0;
-    int have = 0;
-    for (const Player* p : w.on_team(team, Status::Roster)) have += p->group == group && p->age <= 31;
-    return it->second - have;
+    return static_cast<int>(std::ceil(need_level(w, team, group) - 1e-9));
+}
+
+// AV7: the free-agent channel: the best free agent at the group as the team reads him (0 if none)
+double best_free_agent_value(const World& w, const std::string& team, const std::string& group)
+{
+    double best = 0;
+    for (const auto& p : w.st.players)
+        if (p.status == Status::FreeAgent && p.group == group && w.files.count(p.id) && !w.files.at(p.id).seasons.empty()) best = std::max(best, w.value(p, team));
+    return best;
 }
 
 // Where he'd play on `team` (MG24M): x backup .. starter at a big need, x scheme fit.
@@ -667,10 +674,7 @@ int depth_trades(World& w, Rng& r)
     for (const auto& team : teams) {
         if (done >= D.at("maxPerWeek").get<int>()) break;
         if (!r.chance(D.at("chance").get<double>() * w.teams.at(team).philosophy.get("aggressive") / 10.0)) continue;
-        std::string need;
-        int gap = 0;
-        for (const auto& [g, n] : w.gen.rosterShape)
-            if (need_gap(w, team, g) > gap) { gap = need_gap(w, team, g); need = g; }
+        const std::string need = top_need(w, team); // AV7: the audit's most urgent open need
         if (need.empty()) continue;
         const Player* target = nullptr;
         double best = -1;
@@ -682,6 +686,8 @@ int depth_trades(World& w, Rng& r)
             if (v > best) { best = v; target = &p; }
         }
         if (!target) continue;
+        // AV7: every open channel competes; a free agent nearly as good costs only money
+        if (best_free_agent_value(w, team, need) >= w.value(*target, team) - T(w).value("faChannelMargin", 2.0)) continue;
         TradeProposal t;
         t.from = team;
         t.to = target->teamId;
@@ -762,11 +768,8 @@ void ai_trade_week(World& w)
         if (done >= T(w).at("maxPerWeek").get<int>()) break;
         const Philosophy& ph = w.teams.at(team).philosophy;
         if (!r.chance(T(w).at("callChance").get<double>() * ph.get("aggressive") / 10.0)) continue;
-        // the neediest position, and the best player another team would listen on there
-        std::string need;
-        int gap = 0;
-        for (const auto& [g, n] : w.gen.rosterShape)
-            if (need_gap(w, team, g) > gap) { gap = need_gap(w, team, g); need = g; }
+        // the most urgent open need from the weekly audit (AV7), and the best player another team would listen on there
+        const std::string need = top_need(w, team);
         if (need.empty()) continue;
         const Player* target = nullptr;
         double best = -1;
@@ -777,6 +780,7 @@ void ai_trade_week(World& w)
             if (score > best) { best = score; target = &p; }
         }
         if (!target) continue;
+        if (best_free_agent_value(w, team, need) >= w.value(*target, team) - T(w).value("faChannelMargin", 2.0)) continue; // AV7: the cheaper channel
         TradeProposal t;
         t.from = team;
         t.to = target->teamId;

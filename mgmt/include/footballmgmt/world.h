@@ -518,6 +518,9 @@ public:
     // AV6 (#9 section 9): each GM's philosophy, on the person (staff id -> philosophy); a team's `philosophy` is a copy of
     // its current GM's, so a new GM brings his own and one who changes teams takes his with him
     std::map<std::string, Philosophy> gmPhilosophy;
+    // AV7 (#10 section 1): a need filled this week ("team|group" -> the day it signed, claimed, traded for or promoted a
+    // player there); channels leave a filled need alone (no double-filling)
+    std::map<std::string, int> needFilled;
     // AV5 (#9 section 8): talks per player-team pair for the league year ("team|player"), and each agent's relationship
     // with each front office ("agent|team", -2 very low .. +2 very high)
     struct TalkState {

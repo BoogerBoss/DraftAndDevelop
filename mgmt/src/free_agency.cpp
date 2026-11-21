@@ -1,4 +1,5 @@
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/audit.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -72,13 +73,11 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
     return "";
 }
 
+// AV7 (#10 section 1): the team's need at a group from its weekly audit; a need filled this week is closed
 int need_gap(const World& w, const std::string& team, const std::string& group)
 {
-    auto it = w.gen.rosterShape.find(group);
-    if (it == w.gen.rosterShape.end()) return 0;
-    int have = 0;
-    for (const Player* p : w.on_team(team, Status::Roster)) have += p->group == group && p->age <= 31;
-    return it->second - have;
+    if (!need_open(w, team, group)) return 0;
+    return static_cast<int>(std::ceil(need_level(w, team, group) - 1e-9));
 }
 
 double worst_starter(const World& w, const std::string& team, const std::string& group)

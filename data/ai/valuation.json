@@ -102,5 +102,15 @@
     "conditions": { "kinds": ["snap_share", "games_started", "playoffs", "re_signed", "pro_bowl"],
                     "minChance": 0.05, "maxChance": 0.95, "starterShare": 0.85, "backupShare": 0.3, "shareScale": 0.12, "startsScale": 3.0,
                     "playoffLine": 0.56, "playoffScale": 0.06, "proBowlTop": 0.5, "proBowlGood": 0.2 }
-  }
+  },
+
+  // AV7 the roster audit (#10 section 1, step 1): from the team's projected chart (players it expects to hold,
+  // keep >= minKeep), a group needs a starter when fewer than its starters project at or above the replacement level +
+  // starterMargin (this season counting only those available at least availableFrom of the games); urgency = missing x
+  // seasonWeight (this season, next, later); a group under its roster minimum adds shortWeight a body; a starter out
+  // injuryGames+ adds injuryWeight. Surplus = starter-quality players beyond starters + surplusExtra; dead weight = a cap
+  // hit over deadWeightOver x his market while projected below a starter. A need filled (signed, claimed, traded for,
+  // promoted at the group) is closed for filledDays; a claim at a filled group needs filledClaimFactor x the margin.
+  "audit": { "minKeep": 0.5, "seasonWeight": [1.0, 0.6, 0.3], "starterMargin": 2.0, "availableFrom": 0.5, "shortWeight": 1.5,
+             "injuryGames": 3, "injuryWeight": 0.8, "surplusExtra": 2, "deadWeightOver": 1.5, "filledDays": 7, "filledClaimFactor": 2.0 }
 }

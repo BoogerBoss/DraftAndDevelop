@@ -272,6 +272,9 @@ bool World::offseason_roster() const { return today < year.day_of("cutdown") || 
 void World::log_tx(const std::string& team, const std::string& kind, const std::string& playerId, const std::string& detail, const std::string& other)
 {
     log.push_back({today, team, kind, playerId, detail, other});
+    // AV7: a player in at a group fills that group's need for the week
+    if (!team.empty() && !playerId.empty() && (kind == "sign" || kind == "claim" || kind == "trade_acquire" || kind == "promote"))
+        if (const Player* p = player(playerId)) needFilled[team + "|" + p->group] = today;
 }
 
 } // namespace fmgmt

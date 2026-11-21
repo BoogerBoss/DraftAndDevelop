@@ -21,7 +21,7 @@
   // AV3 (#9 section 2, #10 section 1): sellers are teams whose season is worth sellerWorth or less (games left x
   // playoff odds, ai/valuation.json value.outlook), whatever the GM's lean; buyers have playoff odds >= buyerOdds.
   "deadline": { "weeksBefore": 3, "minGames": 5, "sellerWorth": 0.25, "buyerOdds": 0.5,
-                "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 4 },
+                "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 999 },
   // Cap dumps (MG24M): on offseason trade days, a team with cap room under `tightShare` of the cap moves its
   // most overpaid player (cut saving beyond a minimum salary >= minExcessM, cap hit above his market value)
   // to a team with room >= his hit + takerRoomShare of the cap that would at least back up with him; it
@@ -30,8 +30,12 @@
   // (chance x its aggressive scale / 10) calls about a player who is a backup on his own team (role scale <=
   // firstBackup there) but would start or rotate for it (>= starter), overall >= minOverall; picks paid
   // smallest first. At most maxPerWeek a week.
-  "depth": { "chance": 0.22, "minOverall": 60, "maxPerWeek": 4 },
-  "capDump": { "tightShare": 0.02, "minExcessM": 4, "takerRoomShare": 0.06, "sweetenerFromRound": 5, "maxPerWeek": 2 },
+  // AV7 (#10 section 1, Rob 2026-11-20: odds, not guardrails): no weekly volume caps; volume comes from needs, prices
+  // and season worth (maxPerWeek left at 999 as a runaway guard only). A trade for a need gives way to a free agent
+  // within faChannelMargin of the target (the cheaper channel).
+  "depth": { "chance": 0.18, "minOverall": 60, "maxPerWeek": 999 },
+  "capDump": { "tightShare": 0.02, "minExcessM": 4, "takerRoomShare": 0.06, "sweetenerFromRound": 5, "maxPerWeek": 999 },
+  "faChannelMargin": 2.0,
   // Philosophy (B9): GMs who trade picks away value picks less (per point from 10). The win-now lean is priced by
   // the horizon weights (ai/valuation.json value.horizon; #9 section 2), not a flat multiplier.
   "tradesPicksPerPoint": 0.025,
@@ -42,7 +46,7 @@
   // its aggressive scale and the target's tag call rate; at most `maxPerWeek` league-wide.
   // MG24M timing (trade-patterns.md): offseason weeks after the league year, the weeks around the cut-down
   // (`cutdownWeeks` before it, and its day), Tuesdays in season, and deadline day (up to deadlineDayMax deals).
-  "callChance": 0.5, "maxPerWeek": 7, "offseasonWeeks": [0, 8], "cutdownWeeks": 3, "deadlineDayMax": 10,
+  "callChance": 0.4, "maxPerWeek": 999, "offseasonWeeks": [0, 8], "cutdownWeeks": 3, "deadlineDayMax": 999,
   // Packages: up to this many assets a side.
   "maxAssets": 4,
   // Head pro scout report: cap trouble when next season's committed money is above this share of the cap.

@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/audit.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
@@ -186,7 +187,9 @@ void register_waiver_interest(World& w)
             auto ks = keepers(w, t.id, p.group);
             const int minN = w.policy.minimumByGroup.count(p.group) ? w.policy.minimumByGroup.at(p.group) : 1;
             const double worst = ks.size() > static_cast<std::size_t>(std::max(0, minN - 1)) && !ks.empty() ? w.value(*ks.back(), t.id) : 0;
-            if (w.value(p, t.id) > worst + w.policy.claimMargin) w.waiverInterest[p.id].insert(t.id);
+            // AV7: a need filled this week takes a clearly better player only
+            const double margin = w.policy.claimMargin * (need_open(w, t.id, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
+            if (w.value(p, t.id) > worst + margin) w.waiverInterest[p.id].insert(t.id);
         }
     }
 }
@@ -239,12 +242,15 @@ void unsigned_veterans_retire(World& w)
 
 std::string neediest_group(World& w, const std::string& team)
 {
+    // a group below its legal minimum first; then the audit's most urgent open need (AV7); then the thinnest group
     std::string need;
     double gap = -1e9;
     for (const auto& [g, n] : w.policy.minimumByGroup) {
         const double d = n - group_count(w, team, g, true);
         if (d > gap) { gap = d; need = g; }
     }
+    if (gap > 0) return need;
+    if (const std::string t = top_need(w, team); !t.empty()) return t;
     return need;
 }
 

@@ -198,7 +198,8 @@ Tags, tenders and extensions now clear the flag, and front-loading skips benefit
 `free_agency.cpp`, `ai_contracts.cpp`.
 
 **V37. F72's ceiling raised.** With carryover priced up to +30 %, 20 seasons ran 95 % → 84–86 % (mean 85.5; was 82.3
-before F72). The ceiling bound late, so it is +60 % now (V25). Data: `market.carryMax` 0.6.
+before F72). The ceiling bound late, so it is +60 % now (V25). 20 seasons at +60 % (AV5 build): mean 89.1 % (ok), 89–95 %
+most years with a dip to 85–87 % in 2039–41, 0 FAIL. Data: `market.carryMax` 0.6.
 
 ## AV6
 
@@ -227,3 +228,29 @@ reads.
 **V42. The label.** "Cutthroat" becomes "Ruthless" (#24 Q7, #10 §3). The team identity "Cutthroat" (culture.json) is a
 different thing and stays. 00 §13's list of eight dimensions (Q1) is the design session's to edit; philosophies.json now
 says eight.
+
+## AV7
+
+**V43. The audit.** #10 §1 step 1. Choice: from the team's projected chart (players it expects to hold), a group needs a
+starter when fewer than its starters project at the replacement level + 2 or better; urgency = missing × 1.0 this
+season (only players available half the games or more), 0.6 next, 0.3 later; a group under its roster minimum adds 1.5
+a body; a starter out 3+ games adds 0.8. Reasons in words ("no starter-quality CB after this season", "starting LT out 6
+weeks", "short at S"). Surplus (starter-quality beyond starters + 2), dead weight (cap hit over 1.5 × his market while
+projected below a starter) and next season's cap gap are listed. Cached per day (the brief says weekly; the daily cache
+stays deterministic across a reload, V6). Data: `audit`.
+
+**V44. Channels compete.** #10 §1 step 2: every open channel valued, the best wins. Choice (the order breaks ties):
+the trade channel steps aside when a free agent at the group is within 2 points of the trade target as the team reads
+them (the free agent costs only money); FA targets, waiver claims and roster fills read the audit; a need filled this
+week (signed, claimed, traded for or promoted at the group) is closed for 7 days, and a claim at a closed group needs
+twice the claim margin. A full per-need comparison of every channel's value (waiver priority, a pick's cost) is the
+natural next step; AV9's soak checks double-filling. Data: `audit.filledDays`, `filledClaimFactor`,
+trades.json `faChannelMargin`.
+
+**V45. No volume caps.** #10 §1 (Rob: odds, not guardrails). The weekly trade caps (7 a week, 10 on deadline day, 4 depth
+trades, 2 cap dumps, 4 deadline deals) are set to 999 as a runaway guard only. Two seasons ran 113.5 trades a year
+(player trades 74), so the call chances drop: 0.5 → 0.4, depth trades 0.22 → 0.18. Data: trades.json.
+
+**V46. #10 decides whether, #40 how.** The restructure maths, cuts for cap, June-1 timing, tags and waiver priority are
+today's code (as the brief says); the audit's cap gap and dead weight are listed for AV8's reasons but don't drive new
+moves yet (cap compliance and the existing cut logic act on them).

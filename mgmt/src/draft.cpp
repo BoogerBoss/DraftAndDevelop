@@ -1,4 +1,5 @@
 #include "footballmgmt/draft.h"
+#include "footballmgmt/audit.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/class_tiers.h"
 
@@ -104,9 +105,8 @@ int healthy_at(const World& w, const std::string& team, const std::string& g)
 
 double need_bonus(const World& w, const std::string& team, const Player& p)
 {
-    auto it = w.draftData.depthGoal.find(p.group);
-    if (it == w.draftData.depthGoal.end()) return 0;
-    const int missing = std::max(0, it->second - healthy_at(w, team, p.group));
+    // AV7 (#10 section 1): the audit's need at his group (this season, next and later at their weights)
+    const double missing = need_level(w, team, p.group);
     const double winNow = w.teams.at(team).philosophy.get("win_now") / 10.0; // win-now GMs draft for need
     return missing * w.draftData.needPerStarter * winNow;
 }

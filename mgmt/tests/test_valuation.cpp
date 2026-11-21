@@ -14,6 +14,7 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/audit.h"
 
 using namespace fmgmt;
 
@@ -606,4 +607,34 @@ TEST_CASE("AV6 the analytics scale: production moves the view; steeper age curve
     const double plain = ratio();
     ph["analytics"] = 20;
     CHECK(ratio() > plain);
+}
+
+TEST_CASE("AV7 the roster audit: holes now and later with reasons; a filled need closes for the week")
+{
+    Lab L;
+    const RosterAudit& a = roster_audit(L.w, L.A);
+    for (std::size_t i = 1; i < a.needs.size(); ++i) CHECK(a.needs[i - 1].urgency >= a.needs[i].urgency);
+    for (const auto& n : a.needs) CHECK_FALSE(n.reason.empty());
+    // take away A's quarterbacks: a QB need now, with its reason, at the top
+    for (Player* p : L.w.on_team(L.A, Status::Roster))
+        if (p->group == "QB") { p->teamId = "ZZZ"; }
+    L.w.reindex();
+    L.w.today += 1;
+    const RosterAudit& b = roster_audit(L.w, L.A);
+    bool qb = false;
+    for (const auto& n : b.needs) qb = qb || (n.group == "QB" && n.when == 0);
+    CHECK(qb);
+    CHECK(need_level(L.w, L.A, "QB") >= 1.0);
+    CHECK(top_need(L.w, L.A) == "QB");
+    CHECK(need_open(L.w, L.A, "QB"));
+    // a signing at QB closes the need for the week
+    const Player* fa = nullptr;
+    for (const auto& p : L.w.st.players)
+        if (p.group == "QB" && p.teamId == "ZZZ") { fa = &p; break; }
+    REQUIRE(fa);
+    L.w.needFilled[L.A + "|QB"] = L.w.today;
+    CHECK_FALSE(need_open(L.w, L.A, "QB"));
+    CHECK(top_need(L.w, L.A) != "QB");
+    L.w.today += 7;
+    CHECK(need_open(L.w, L.A, "QB"));
 }
