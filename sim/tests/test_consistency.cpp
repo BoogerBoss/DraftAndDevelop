@@ -144,7 +144,7 @@ TEST_CASE("aggression: the impulsive get to the run first and bite longer on the
 {
     auto box_run_yards = [](int ag, bool pa) {
         double y = 0, n = 0;
-        for (int k = 0; k < 40; ++k)
+        for (int k = 0; k < 160; ++k) // (40 until the Cover 3 variants: the PA check sat inside the noise)
             for (int cv : {2, 3, 5}) {
                 PassSetup s;
                 s.full_line = true;
@@ -152,6 +152,11 @@ TEST_CASE("aggression: the impulsive get to the run first and bite longer on the
                 s.personnel = 11;
                 s.te_side = (k & 1) ? 1 : -1;
                 s.coverage = Coverage(cv);
+                // Cover 3 as it's called on early downs (docs/defensive-variants.md 4.3): Buzz half, Sky
+                // three eighths, Cloud an eighth; a quarter rotated weak.
+                const int m = (k / 2) % 8;
+                s.cover3 = m <= 2 || m == 6 ? Cover3Call::Buzz : m <= 5 ? Cover3Call::Sky : Cover3Call::Cloud;
+                s.side = m == 5 || m == 6 ? CallSide::Weak : CallSide::Strong;
                 for (auto& d : s.defenders) d.aggression = ag;
                 if (pa) s.play = 8; // PA cross
                 else s.run = k % int(run_book().size());

@@ -102,6 +102,17 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     // Single-high calls are disguised as two-high about 30% of the time (the earlier report's
     // ~30% gap between the shell shown and the coverage played); the safeties rotate at the snap.
     lean_ = rng01() < Scalar(0.5) ? Scalar(1) : Scalar(-1);
+    // The formation's strength (docs/defensive-variants.md 2): the tight end's side (in-line, flexed or
+    // wing: te_side); with none, the side whose two receivers are clearly better (a tie: the lean).
+    // The call's side: the strength, or the other way on a weak call.
+    if (setup_.personnel >= 11 && setup_.full_line) {
+        strong_ = setup_.te_side > 0 ? Scalar(1) : Scalar(-1);
+    } else {
+        const Scalar l = receiver_quality(0) + receiver_quality(1), r = receiver_quality(2) + receiver_quality(3);
+        strong_ = l > r + Scalar(0.02) ? Scalar(1) : r > l + Scalar(0.02) ? Scalar(-1) : lean_;
+    }
+    rot_ = setup_.side == CallSide::Weak ? -strong_ : strong_;
+    report_.strong = int(strong_);
     const Scalar disguise_roll = rng01();
     disguised_ = disguise_roll < setup_.disguise;
     // A two-high call shown as single-high (Rob 2026-11-20): one safety in the middle, the other
@@ -119,24 +130,72 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
 
     switch (setup_.coverage) {
     case Coverage::Cover0: {
-        // Everyone on a man, no help: corners press or sit 6 off with inside leverage (no help
-        // means take away the inside, never trail), both safeties come - one through the A gap,
-        // one off the edge.
-        man_ = {0, 3, 1, 2, 4, -1, -1};
-        for (int i = 0; i < 5; ++i) {
-            roles_[std::size_t(i)] = role(Job::Man, 0, 0, 0, 0, 0);
+        // Everyone on a man, no help (docs/defensive-variants.md 4.1): the corners on the #1s, press or 6
+        // off with inside leverage (no help means take away the inside, never trail); the call says who
+        // else comes besides the four down linemen, and whoever is left mans up the slots and the back.
+        //  Safeties: both safeties - one through the A gap, one off the edge.
+        //  DoubleA: the Mike and a second linebacker (the one over the tight end, else the other; with
+        //   none, the left safety) through both A gaps; the safeties cover.
+        //  NickelEdge: a nickel off the edge on the call's side (a defensive back if one's there) and the
+        //   Mike through the A gap on that side - an overload; the safeties cover.
+        // Whoever has the back rushes once the back stays in to block (protection(): the hug / green dog).
+        const Cover0Call v = setup_.cover0;
+        report_.cover0 = v;
+        int r0 = 5, r1 = 6;
+        Scalar g0 = lean_ * Scalar(1), g1 = -lean_ * Scalar(5.5);
+        Vec2 a0{4.5, lean_ * Scalar(2)}, a1{5, -lean_ * Scalar(6)};
+        if (v == Cover0Call::DoubleA) {
+            int second = -1;
+            if (lb_[2] && lb_[3]) second = te_ >= 0 && setup_.te_side < 0 ? 3 : 2;
+            else if (lb_[2]) second = 2;
+            else if (lb_[3]) second = 3;
+            else second = 5;
+            r0 = 4;
+            r1 = second;
+            const Scalar s1 = second == 3 ? Scalar(-1) : second == 2 ? Scalar(1) : -lean_;
+            g0 = -s1 * Scalar(0.9);
+            g1 = s1 * Scalar(0.9);
+            a0 = {4.5, -s1 * Scalar(1.5)};
+            a1 = {4.5, s1 * Scalar(1.5)};
+        } else if (v == Cover0Call::NickelEdge) {
+            const Scalar s = rot_;
+            int n = s > 0 ? 2 : 3;
+            if (lb_[std::size_t(n)] && !lb_[std::size_t(5 - n)]) n = 5 - n; // the defensive back, if he's on the other side
+            const Scalar ns = n == 2 ? Scalar(1) : Scalar(-1);
+            r0 = 4;
+            r1 = n;
+            g0 = ns * Scalar(1);
+            g1 = ns * Scalar(5.5);
+            a0 = {4.5, ns * Scalar(1.5)};
+            a1 = {4.5, ns * Scalar(7)};
+            report_.rotate = int(ns);
+        }
+        // Who covers whom: the corners on the #1s, then the slots and the back from whoever is left,
+        // each by a preference order (the man on his side first).
+        man_ = {0, 3, -1, -1, -1, -1, -1};
+        const int pref[3][5] = {{2, 5, 4, 6, 3}, {3, 6, 4, 5, 2}, {4, 6, 5, 2, 3}};
+        const int recv[3] = {1, 2, 4};
+        for (int q = 0; q < 3; ++q)
+            for (int i : pref[q]) {
+                if (i == r0 || i == r1 || man_[std::size_t(i)] >= 0) continue;
+                man_[std::size_t(i)] = recv[q];
+                break;
+            }
+        for (int i = 0; i < 7; ++i) {
             const int k = man_[std::size_t(i)];
+            if (k < 0) continue;
+            roles_[std::size_t(i)] = role(Job::Man, 0, 0, 0, 0, 0);
             const Vec2 rs = start_[std::size_t(k)] / kMetresPerYard;
             const Scalar out = rs.y >= 0 ? Scalar(1) : Scalar(-1);
             ManTech& m = man_tech_[std::size_t(i)];
-            m.press = i < 4 ? rng01() < Scalar(0.5) : false;
+            m.press = i < 4 && k != 4 ? rng01() < Scalar(0.5) : false;
             const Scalar depth = m.press ? Scalar(1) : (i < 2 ? Scalar(6) : Scalar(5));
-            spots[i] = i == 4 ? Vec2{5, 0} : Vec2{rs.x + depth, rs.y - out * Scalar(0.7)};
+            spots[i] = k == 4 ? Vec2{5, 0} : Vec2{rs.x + depth, rs.y - out * Scalar(0.7)};
             m.cushion0 = yards(spots[i].x - rs.x);
             m.phase = m.press ? ManPhase::Run : ManPhase::Read;
         }
-        blitz(5, lean_ * Scalar(1), {4.5, lean_ * Scalar(2)});
-        blitz(6, -lean_ * Scalar(5.5), {5, -lean_ * Scalar(6)});
+        blitz(r0, g0, a0);
+        blitz(r1, g1, a1);
         break;
     }
     case Coverage::FireZone: {
@@ -226,25 +285,55 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     }
     case Coverage::Cover3:
     case Coverage::Cover3Match: {
+        // Three deep, four under, the box safety rotated down on the call's side s (docs/defensive-
+        // variants.md 4.3; the strength by default). The variant says who has what on that side:
+        //  Buzz: the box safety drops to the hook on side s, the slot defenders have the curl-flats;
+        //  Sky: the box safety has the curl-flat on side s (and the run force), that side's slot
+        //   defender drops to the hook;
+        //  Cloud: side s's corner squats in the flat (the force), the box safety takes his deep third
+        //   (the alley, late) and the slot defender there plays the hook-curl from the box.
+        // The Mike has the hook away from s; the other safety is the post safety.
         const Scalar carry = setup_.coverage == Coverage::Cover3Match ? 15 : 11;
+        const Scalar s = rot_;
+        const Cover3Call v = setup_.cover3;
+        report_.cover3 = v;
+        report_.rotate = int(s);
+        const int ns = s > 0 ? 2 : 3; // the slot defender on the rotation side
+        const int cs = s > 0 ? 0 : 1; // the corner on the rotation side
+        auto hook = [&](Scalar h) { return role(Job::Hook, h, 10, h * 4, h > 0 ? -1 : -10, h > 0 ? 10 : 1, 12); };
         spots[0] = {7.5, 19};
         spots[1] = {7.5, -19};
         spots[2] = {5, 10};
         spots[3] = {5, -10};
-        spots[5] = disguised_ ? Vec2{13, 9} : Vec2{13, 2};
-        spots[6] = disguised_ ? Vec2{13, -9} : Vec2{8, -4}; // rotated down into the box (11 4.2)
+        spots[5] = disguised_ ? Vec2{13, -s * 9} : Vec2{13, -s * 2};
         roles_[0] = role(Job::DeepThird, 1, 15, 16.2, 6, 26);
         roles_[1] = role(Job::DeepThird, -1, 15, -16.2, -26, -6);
         roles_[2] = role(Job::CurlFlat, 1, 12, 16, 8, 27, carry);
         roles_[3] = role(Job::CurlFlat, -1, 12, -16, -27, -8, carry);
-        roles_[4] = role(Job::Hook, 1, 10, 4, -1, 10, 12);
-        roles_[6] = role(Job::Hook, -1, 10, -4, -10, 1, 12);
+        roles_[4] = hook(-s);
         roles_[5] = role(Job::PostSafety, 0, 19, 0, -12, 12);
+        int hooker = 6; // the hook player on side s (the creeper's middle hook)
+        if (v == Cover3Call::Sky) {
+            roles_[6] = role(Job::CurlFlat, s, 12, s * 16, s > 0 ? 8 : -27, s > 0 ? 27 : -8, carry);
+            roles_[std::size_t(ns)] = hook(s);
+            spots[6] = disguised_ ? Vec2{13, s * 9} : Vec2{8, s * 8};
+            hooker = ns;
+        } else if (v == Cover3Call::Cloud) {
+            roles_[std::size_t(cs)] = role(Job::HardFlat, s, 6, s * 18, s > 0 ? 10 : -27, s > 0 ? 27 : -10, 10);
+            spots[cs] = {4, s * Scalar(19.7)};
+            roles_[6] = role(Job::DeepThird, s, 15, s * 16.2, s > 0 ? 6 : -26, s > 0 ? 26 : -6);
+            roles_[std::size_t(ns)] = role(Job::Hook, s, 10, s * 5, s > 0 ? 0 : -15, s > 0 ? 15 : 0, 11); // hook-curl, from the box
+            spots[6] = disguised_ ? Vec2{13, s * 9} : Vec2{10, s * 9};
+            hooker = ns;
+        } else {
+            roles_[6] = hook(s);
+            spots[6] = disguised_ ? Vec2{13, s * 9} : Vec2{8, s * 4}; // rotated down into the box (11 4.2)
+        }
         if (setup_.creeper && setup_.full_line) {
-            // Mike creeper (13 8.1): the Mike rushes through the lean-side B gap, the weak hook takes
-            // the middle; the lean-side end drops into the hook / curl window (pressure.cpp).
+            // Mike creeper (13 8.1): the Mike rushes through the lean-side B gap, side s's hook player
+            // takes the middle; the lean-side end drops into the hook / curl window (pressure.cpp).
             blitz(4, lean_ * Scalar(2.3), {4.5, lean_ * Scalar(1.5)});
-            roles_[6] = role(Job::Hook, 0, 10, 0, -10, 10, 12);
+            roles_[std::size_t(hooker)] = role(Job::Hook, 0, 10, 0, -10, 10, 12);
         }
         break;
     }
@@ -396,16 +485,36 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         case Coverage::Cover3:
         case Coverage::Cover3Match:
             mug_at(4, two ? lean_ : Scalar(0));
-            if (two && roles_[6].job == Job::Hook) mug_at(6, -lean_);
+            if (two)
+                for (int i : {6, 2, 3}) // the hook player on the rotation side (Buzz: the box safety; Sky / Cloud: the slot defender)
+                    if (roles_[std::size_t(i)].job == Job::Hook) {
+                        mug_at(i, -lean_);
+                        break;
+                    }
             break;
         case Coverage::FireZone:
             mug_at(4, lean_);
             if (two) mug_at(6, -lean_);
             break;
-        case Coverage::Cover0:
-            mug_at(5, lean_);
-            if (two) mug_at(4, -lean_);
+        case Coverage::Cover0: {
+            // Single: an A-gap blitzer; double: the other A-gap blitzer, else the man on the back.
+            int first = -1, second = -1;
+            for (int i : {5, 4, 6, 2, 3})
+                if (roles_[std::size_t(i)].job == Job::Blitz && abs(roles_[std::size_t(i)].landmark.y) < yards(2)) {
+                    if (first < 0) first = i;
+                    else if (second < 0) second = i;
+                }
+            for (int i = 0; i < 7; ++i)
+                if (second < 0 && i != first && man_[std::size_t(i)] == 4) second = i;
+            auto gap_side = [&](int i) {
+                const Scalar y = roles_[std::size_t(i)].landmark.y;
+                return y > 0 ? Scalar(1) : y < 0 ? Scalar(-1) : lean_;
+            };
+            const Scalar fs = first >= 0 ? gap_side(first) : lean_;
+            if (first >= 0) mug_at(first, fs);
+            if (two && second >= 0) mug_at(second, roles_[std::size_t(second)].job == Job::Blitz ? gap_side(second) : -fs);
             break;
+        }
         case Coverage::Cover2:
         case Coverage::Tampa2:
         case Coverage::Cover4:

@@ -131,6 +131,25 @@ const char* to_string(Coverage c);
 // the linebacker sits in the low middle at 6 yd, the box safety has the man.
 enum class Cover1Call : std::uint8_t { Robber, Rat };
 const char* to_string(Cover1Call c);
+// Cover 3's variants (docs/defensive-variants.md 4.3, Rob 2026-11-21): who plays the curl-flat on the
+// rotation side. Buzz: the box safety drops to the hook there, the slot defender has the curl-flat. Sky:
+// the box safety has the curl-flat (and the run force), the slot defender drops to the hook. Cloud: that
+// side's corner squats in the flat (the force), the box safety takes his deep third.
+enum class Cover3Call : std::uint8_t { Buzz, Sky, Cloud };
+const char* to_string(Cover3Call c);
+// Cover 0's variants (docs/defensive-variants.md 4.1): who rushes besides the four down linemen.
+// Safeties: both safeties (A gap and edge). DoubleA: the Mike and a second linebacker in the A gaps (with
+// no second linebacker, a safety), the safeties cover. NickelEdge: a nickel off the edge plus the Mike in
+// the A gap on his side. (In every one the man on the back rushes the moment the back stays in to block
+// and covers him if he releases - the hug, as the green dog: so Safeties already sends seven against a
+// back who blocks, and there's no separate all-out call.)
+enum class Cover0Call : std::uint8_t { Safeties, DoubleA, NickelEdge };
+const char* to_string(Cover0Call c);
+// The side a lopsided call leans to (docs/defensive-variants.md 2): Strong - the tight end's side (with
+// none, the better pair of receivers); Weak - the other side. (Field and boundary need a hash spot; the
+// sim snaps from the middle of the field.)
+enum class CallSide : std::uint8_t { Strong, Weak };
+const char* to_string(CallSide s);
 
 // One defender's job in the call.
 enum class Job : std::uint8_t {
@@ -447,6 +466,10 @@ struct PassReport {
     DefPackage package = DefPackage::Auto; // the defence's package as played (Base / Nickel / Dime / BigNickel)
     bool te_flex = false;          // the tight end was flexed into the slot
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant played (#34 round 4)
+    Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant played
+    Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant played
+    int strong = 0;                // the formation's strength as the defence read it (+1 left, -1 right)
+    int rotate = 0;                // the side the call leaned to (+1 left, -1 right; 0 none)
     int sacked_by = -1;            // who made the sack: 0-3 a down lineman, 4-10 a defender (4 + slot)
     int sack_pickup = 0;           // a blitzer's sack: his pickup 1 never got hands on him, 2 he shed it (+2: the back's); 0 none (tuning)
     std::array<Scalar, 4> shed_at{-1, -1, -1, -1}; // when each down lineman first beat his block (s; -1 never; tuning, run() only)
@@ -493,6 +516,9 @@ struct PassSetup {
     // The call's tags (the defensive play caller sets them):
     int bracket = -1;              // receiver to double (Cover 1 / 2-Man), -1 none
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant (#34 round 4)
+    Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant (docs/defensive-variants.md)
+    Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant
+    CallSide side = CallSide::Strong;       // the side the call leans to (Cover 3's rotation, Cover 0's nickel edge)
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
     RunCheck run_check = RunCheck::None; // the offense's check at the line (logged; run already holds the new call)
     // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a
@@ -607,6 +633,7 @@ public:
     // Receiver the defender is on right now (a man or match lock, else his zone match), -1 none.
     int zone_match(int defender) const;
     Job job(int defender) const { return roles_[static_cast<std::size_t>(defender)].job; }
+    int man_of(int defender) const { return man_[static_cast<std::size_t>(defender)]; } // his man in a man call, -1 none
     // Where a defender is heading before the throw (debug views).
     Vec2 coverage_target(int defender) const;
     // Nearest defender to where receiver i is heading (m): how open he is.
@@ -808,6 +835,8 @@ private:
     std::array<Vec2, 7> target_vel_{};          // and how fast that spot is moving (smoothed)
     std::array<Vec2, 5> start_{};               // receivers' pre-snap spots (m)
     Scalar lean_ = 1;                           // cover 3 post safety's 60/40 lean
+    Scalar strong_ = 1;                         // the formation's strength (+1 left), as the defence reads it
+    Scalar rot_ = -1;                           // the side the call leans to (+1 left)
     bool disguised_ = false;                    // single-high call shown as two-high pre-snap
     std::array<bool, 7> mug_{};                 // walked up into an A gap showing pressure (the mug look)
     std::array<ManTech, 7> man_tech_{};

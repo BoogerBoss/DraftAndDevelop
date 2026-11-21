@@ -1447,6 +1447,7 @@ PassSetup Game::setup_for_next()
     // after 8 carries, 0.4 x (this game's yards a carry - 4.3) / 2 (each -1..1). The situation: 1 on
     // 1st / 2nd and 10 or less and 3rd and 2 or less, 0.3 on 3rd and 5+, else 0.6. The coordinator: 0.5 +
     // play calling / 100 (1 at 50). A weak run game lets him play two-high more.
+    Scalar run_k = 0; // the run threat as the coordinator weighs it (below; Cover 3's variant reads it too)
     {
         const SkillRatings& rb = off.receivers[4];
         const Scalar back_q = Scalar(rb.speed + rb.elusiveness + rb.break_tackle + rb.trucking + rb.vision) / 5;
@@ -1456,6 +1457,7 @@ PassSetup Game::setup_for_next()
         const bool run_down = (state_.down <= 2 && dist <= 10) || (state_.down >= 3 && dist <= 2);
         const Scalar sit = run_down ? Scalar(1) : (state_.down >= 3 && dist >= 5) ? Scalar(0.3) : Scalar(0.6);
         const Scalar k = threat * sit * (Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1)));
+        run_k = k;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, max(Scalar(0.2), 1 + Scalar(0.8) * k));
         for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
     }
@@ -1618,6 +1620,62 @@ PassSetup Game::setup_for_next()
                                    Scalar(0.1), Scalar(0.9));
         s.cover1 = u01() < p_rat ? Cover1Call::Rat : Cover1Call::Robber;
     }
+    // Cover 3's variant and side (docs/defensive-variants.md 4.3, Rob 2026-11-21; T): Buzz 40%, Sky 35%,
+    // Cloud 25% of Cover 3 / 3 Match calls, rotated to the strength on 75% of Buzz and Sky calls and away on
+    // 25%. Cloud keeps the box safety high (a seven-man box: T, inside runs at its side made 9 yards a
+    // carry against Buzz's 4.2), so it's a passing-down call: x0.5 on run downs (1st and 2nd and 10 or
+    // less, 3rd and 2 or less). A run threat (run_k above, 0 when it's weak) brings the box safety down
+    // to the strength: Sky x(1 + 0.6 k), Cloud x(1 - 0.5 k), weak calls x(1 - 0.5 k). A star outside receiver (4+ better than
+    // the other three, as the bracket reads him) draws Cloud to his side - the corner jams him, a safety
+    // is over the top - x(1 + 0.5 x (0.5 + play calling / 100)). Strength: the tight end's side; with
+    // none, the better pair of receivers (as the play reads it).
+    const Scalar pc = Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1));
+    auto recv_q = [&](int k) {
+        const SkillRatings& rr = off.receivers[std::size_t(k)];
+        return Scalar(rr.speed + rr.route_running + rr.hands) / 3;
+    };
+    if (s.coverage == Coverage::Cover3 || s.coverage == Coverage::Cover3Match) {
+        const Scalar kr = max(run_k, Scalar(0));
+        const bool run_down3 = (state_.down <= 2 && dist <= 10) || (state_.down >= 3 && dist <= 2);
+        int strong = s.personnel >= 11 ? (s.te_side > 0 ? 1 : -1) : (recv_q(0) + recv_q(1) >= recv_q(2) + recv_q(3) ? 1 : -1);
+        int star = 0;
+        {
+            const Scalar a = recv_q(0), y = recv_q(3);
+            const Scalar best = max(a, y);
+            Scalar others = 0;
+            for (int k = 0; k < 4; ++k) others += recv_q(k);
+            others = (others - best) / 3;
+            if (best - others >= 4) star = a >= y ? 1 : -1;
+        }
+        const Scalar w_buzz = Scalar(0.40), w_sky = Scalar(0.35) * (1 + Scalar(0.6) * kr),
+                     w_cloud = Scalar(0.25) * max(Scalar(0.1), 1 - Scalar(0.5) * kr) * (star != 0 ? 1 + Scalar(0.5) * pc : Scalar(1)) *
+                               (run_down3 ? Scalar(0.5) : Scalar(1));
+        const Scalar u = u01() * (w_buzz + w_sky + w_cloud);
+        s.cover3 = u < w_buzz ? Cover3Call::Buzz : u < w_buzz + w_sky ? Cover3Call::Sky : Cover3Call::Cloud;
+        const Scalar uw = u01();
+        if (s.cover3 == Cover3Call::Cloud && star != 0) s.side = star == strong ? CallSide::Strong : CallSide::Weak;
+        else s.side = uw < Scalar(0.25) * max(Scalar(0.1), 1 - Scalar(0.5) * kr) ? CallSide::Weak : CallSide::Strong;
+    }
+    // Cover 0's variant (docs/defensive-variants.md 4.1; T): safeties 50%, double A 25%, nickel edge 25%.
+    // A weak centre draws the double A: x(1 + tilt x (0.5 + play calling / 100)), tilt = (an
+    // average centre - his) / 15, -1..1 (pass blocking: strength, technique, anticipation, footwork). A
+    // weak tackle the nickel edge the same way, from his side.
+    if (s.coverage == Coverage::Cover0) {
+        static const Team avg{};
+        auto block_q = [](const LinemanRatings& l) { return Scalar(l.strength + l.technique + l.anticipation + l.footwork) / 4; };
+        const Scalar tc = clamp((block_q(avg.line[2]) - block_q(off.line[2])) / 15, Scalar(-1), Scalar(1));
+        const Scalar ql = block_q(off.line[0]), qr = block_q(off.line[4]);
+        const Scalar tt = clamp((block_q(avg.line[0]) - min(ql, qr)) / 15, Scalar(-1), Scalar(1));
+        const Scalar w_saf = Scalar(0.50), w_a = Scalar(0.25) * max(Scalar(0.1), 1 + tc * pc), w_edge = Scalar(0.25) * max(Scalar(0.1), 1 + tt * pc);
+        const Scalar u = u01() * (w_saf + w_a + w_edge);
+        s.cover0 = u < w_saf ? Cover0Call::Safeties : u < w_saf + w_a ? Cover0Call::DoubleA : Cover0Call::NickelEdge;
+        if (s.cover0 == Cover0Call::NickelEdge) {
+            // At the weaker tackle when there's a gap of 3+; otherwise from the weak side (the nickel's).
+            const int strong = s.personnel >= 11 ? (s.te_side > 0 ? 1 : -1) : (recv_q(0) + recv_q(1) >= recv_q(2) + recv_q(3) ? 1 : -1);
+            const int at = abs(ql - qr) >= 3 ? (ql < qr ? 1 : -1) : -strong;
+            s.side = at == strong ? CallSide::Strong : CallSide::Weak;
+        }
+    }
     // The run check at the line (Rob 2026-11-18; T): on a called run the QB looks for defenders
     // walked up into the box beyond the Mike (passplay.h LineLook) and sees them with chance 0.5 +
     // 0.45 x decisions (0.84 at 75). Against Cover 0 (nobody deep) he bounces it to the outside zone
@@ -1751,6 +1809,12 @@ void Game::apply(const PassReport& rep)
     std::string call = std::string(buf) + " [" + to_string(pending_.coverage);
     if (pending_.blitz) call += ", robber blitz";
     else if (pending_.coverage == Coverage::Cover1) call += std::string(", ") + to_string(pending_.cover1);
+    else if (pending_.coverage == Coverage::Cover3 || pending_.coverage == Coverage::Cover3Match)
+        call += std::string(", ") + to_string(pending_.cover3) + ", " + to_string(pending_.side);
+    else if (pending_.coverage == Coverage::Cover0) {
+        call += std::string(", ") + to_string(pending_.cover0);
+        if (pending_.cover0 == Cover0Call::NickelEdge) call += std::string(", ") + to_string(pending_.side);
+    }
     if (pending_.bracket >= 0) call += std::string(", bracket ") + kRouteName[pending_.bracket];
     note(call + "]");
 

@@ -147,6 +147,26 @@ const char* to_string(Cover1Call c)
     return c == Cover1Call::Rat ? "rat" : "robber";
 }
 
+const char* to_string(Cover3Call c)
+{
+    return c == Cover3Call::Sky ? "sky" : c == Cover3Call::Cloud ? "cloud" : "buzz";
+}
+
+const char* to_string(Cover0Call c)
+{
+    switch (c) {
+    case Cover0Call::Safeties: return "safeties";
+    case Cover0Call::DoubleA: return "double A";
+    case Cover0Call::NickelEdge: return "nickel edge";
+    }
+    return "?";
+}
+
+const char* to_string(CallSide s)
+{
+    return s == CallSide::Weak ? "weak" : "strong";
+}
+
 const char* to_string(Coverage c)
 {
     switch (c) {
@@ -2410,7 +2430,23 @@ void PassPlay::assign_run_fits()
     };
     switch (setup_.coverage) {
     case Coverage::Cover3:
-    case Coverage::Cover3Match:
+    case Coverage::Cover3Match: {
+        // By the variant (docs/defensive-variants.md 4.3): Buzz - the slot defenders force; Sky - the
+        // rotated safety forces on his side; Cloud - the squat corner forces, the rotated safety (his deep
+        // third) is the alley, late; the slot defender inside him fits the box.
+        const Scalar s = rot_;
+        const int ns = s > 0 ? 2 : 3, no = 5 - ns, cs = s > 0 ? 0 : 1;
+        if (setup_.cover3 == Cover3Call::Sky) {
+            give(6, RunFit::Force, s);
+        } else if (setup_.cover3 == Cover3Call::Cloud) {
+            give(cs, RunFit::Force, s);
+            give(6, RunFit::Alley, s);
+        } else {
+            give(ns, RunFit::Force, s);
+        }
+        give(no, RunFit::Force, -s);
+        break;
+    }
     case Coverage::FireZone:
         give(2, RunFit::Force, 1);
         give(3, RunFit::Force, -1);

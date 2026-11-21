@@ -134,12 +134,12 @@ two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30%
   showing pressure - a **single mug** (one, the Mike, head up on the centre or in the lean-side A
   gap) or a **double mug** (two, at ±1.0). What it is depends on the call - the protection's count
   can't tell:
-  - Cover 3 / 3 Match: single - the Mike, who bails; double - the Mike and the weak hook, both bail
-    to their hooks.
+  - Cover 3 / 3 Match: single - the Mike, who bails; double - the Mike and the hook player on the
+    rotation side (Buzz: the box safety; Sky, Cloud: the slot defender there), both bail to their hooks.
   - Fire zone: single - the Mike, who blitzes the lean-side A gap; double - plus the weak safety, who
     bails to the middle hook.
-  - Cover 0: single - the A-gap safety, rushing; double - plus the Mike (man on the back - he rushes
-    when the back stays in).
+  - Cover 0: single - an A-gap blitzer, rushing; double - plus the other A-gap blitzer (double A), else
+    the man on the back (he rushes when the back stays in).
   - Cover 2, Tampa 2, quarters, palms: single only - the Mike, bailing.
   - A bailer takes a show step at the snap (half a yard forward for 0.2 s), then drops to his job.
   - Measured (T; 11-on-11 tuner, every eligible call mugged, yards a dropback / sacks): fire zone 8.3 /
@@ -176,10 +176,24 @@ two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30%
 - D5 / D6 align at (13, ±9) and play deep halves: landmark (17, ±10.5), band -1..26 / -26..1.
 
 ### Cover 0 (all-out pressure)
-- Same man pairs; no deep help. Corners and nickels press 50%, else 6 off (corners) or 5 off
-  (nickels), shaded **0.7 inside**, because with no help you take away the inside (R, man technique).
-- D5 blitzes the A gap from (4.5, 2 on the lean side); D6 comes off the edge (y = 5.5) on the
-  other side. Six rush; seven if the back stays in to block (green dog, section 10).
+No deep help (docs/defensive-variants.md 4.1, Rob 2026-11-21: Cover 0 means nobody deep, not who
+rushes). The corners man the #1s; the call says who rushes besides the four down linemen; whoever is
+left mans up the slots and the back, by preference (the left slot: D2, D5, D4, D6, D3; the right: D3,
+D6, D4, D5, D2; the back: D4, D6, D5, D2, D3). Corners and nickels press 50%, else 6 off (corners) or 5
+off (everyone else), shaded **0.7 inside**, because with no help you take away the inside (R, man
+technique). The man on the back sits at (5, 0).
+
+| Variant | Who rushes | From |
+|---|---|---|
+| **Safeties** | D5 through the A gap, D6 off the edge (y = 5.5) on the other side | (4.5, 2 on the lean side), (5, 6) |
+| **Double A** | The Mike and a second linebacker through both A gaps (y = ±0.9); the second is the linebacker over the tight end, else the other one; with no linebacker in the slots (dime), D5 | (4.5, ±1.5) |
+| **Nickel edge** | A slot defender off the edge (y = 5.5) on the call's side - a defensive back if one's there - and the Mike through the A gap on that side: an overload | (4.5, 7), (4.5, 1.5) |
+
+- Six rush; seven if the back stays in to block: whoever has the back rushes the moment the back sets
+  (green dog, section 10) and covers him if he releases - the "hug" the research describes, so the
+  research's all-out (seven) call is every Cover 0 against a back who blocks. (T: a separate all-out
+  call with the Mike walked up to the line got home on 5.5% of snaps against 35% - the count saw him
+  and the QB threw hot - so it isn't a call.)
 - **Man alignment on a back or a lineman** (Cover 0, Cover 1, 2-Man; Rob 2026-11-20): nobody lines
   up on the offence's side of the ball. The man on a fullback (or anyone 1.5+ yd off the line) isn't
   pressed - he sits at linebacker depth, 4 yd off the ball at least - and nobody is closer than half a
@@ -187,13 +201,27 @@ two-high, with both safeties at (13, ±9), on a share of snaps. The share is 30%
   and came free on every snap.)
 
 ### Cover 3 and Cover 3 Match
-| Defender | Spot | Job | Landmark | Band | Carry |
-|---|---|---|---|---|---|
-| D0 / D1 | (7.5, ±19) | deep third | (15, ±16.2) | 6..26 | - |
-| D2 / D3 | (5, ±10) | curl-flat | (12, ±16) | 8..27 | 11 (Match 15) |
-| D4 | (5, 0) | hook, left | (10, 4) | -1..10 | 12 |
-| D6 | (9, -6) | hook, right (rotated down) | (10, -4) | -10..1 | 12 |
-| D5 | (13, 2) | post safety | (19, 0) | ±12 | - |
+Three deep, four under, the box safety (D6) rotated toward side **s** (+1 left), the side the call
+names (docs/defensive-variants.md 4.3, Rob 2026-11-21). Until then he always came down on the right.
+- **The side:** *strong* - the tight end's side (in-line, flexed or wing); with no tight end, the side
+  whose two receivers are clearly better (receiver quality, by more than 0.02; a tie goes by the play's
+  lean). *Weak* - the other way. (Field and boundary need a hash spot: the sim snaps from the middle.)
+- **Everyone but the variant's three:** the corners deep thirds (spot (7.5, ±19), landmark (15, ±16.2),
+  band 6..26), the slot defenders curl-flat (spot (5, ±10), landmark (12, ±16), band 8..27, carry 11, Match
+  15), the Mike the hook away from s (landmark (10, -4s), band to 1 yd past the middle, carry 12), D5 the
+  post safety (spot (13, -2s), landmark (19, 0), band ±12).
+
+| Variant | Box safety D6 | The slot defender on side s | The corner on side s | Run force on side s |
+|---|---|---|---|---|
+| **Buzz** | (8, 4s): hook on side s, landmark (10, 4s) | curl-flat | deep third | the slot defender |
+| **Sky** | (8, 8s): curl-flat on side s, landmark (12, 16s) | hook on side s, landmark (10, 4s) | deep third | the safety |
+| **Cloud** | (10, 9s): deep third on side s, landmark (15, 16.2s) | hook-curl from the box, landmark (10, 5s), carry 11 | squats in the flat: (4, 19.7s), hard flat, landmark (6, 18s), carry 10 | the corner; the safety is the alley, late |
+
+- Disguised (section 3), both safeties show (13, ±9), D6 on side s. On the weak side the run force is
+  the slot defender there in every variant.
+- The Mike creeper (below) makes side s's hook player (Buzz: D6; Sky, Cloud: the slot defender) the
+  middle hook.
+- Measured (T, 11 personnel, outside zone toward a strong Sky rotation): see section 12.
 
 ### Fire zone (five rush, three under, three deep)
 - Cover 3 behind it: corners in deep thirds, D5 the post safety.
@@ -739,7 +767,32 @@ zones, Cover 0, and the Cover 1 robber blitz.
     matchup between two average teams, / 15 (-1..1). The call shows in the play-by-play.
   - Measured (20 games each): Rat on 85% of Cover 1 calls against a star tight end, 35% against an
     average one, 10% against a weak one.
-  - More variants for every defensive call are still to come (Rob).
+  - More variants for every defensive call are still to come (Rob; docs/defensive-variants.md).
+- **Cover 3's variants and side** (docs/defensive-variants.md 4.3, Rob 2026-11-21; T), on every Cover 3 /
+  3 Match call: Buzz 40%, Sky 35%, Cloud 25%, then:
+  - Cloud keeps the box safety high (a seven-man box): x0.5 on run downs (1st and 2nd and 10 or less,
+    3rd and 2 or less);
+  - the run threat k (below; 0 when the run game is weak): Sky x(1 + 0.6 k), Cloud x(1 - 0.5 k);
+  - a star outside receiver (4+ better than the other three, as the bracket reads him): Cloud x(1 + 0.5
+    x (0.5 + play calling / 100)), rotated to his side;
+  - the side: strong, weak on 25% x(1 - 0.5 k) of Buzz and Sky calls (and of Cloud calls with no star).
+  - The play-by-play names it: `[cover 3 (zone), sky, strong]`.
+  - Measured (30 games): Buzz 46%, Sky 37%, Cloud 17%, weak 25% of Cover 3 calls. Outside zone (11
+    personnel, 400 runs each) at a strong Sky rotation 3.4 a carry, away from it 5.4, at the strength
+    when the rotation went weak 6.0. Against 11 personnel on the run-down mix, Cover 3 gives up 5.5 a
+    carry (5.25 when the safety always came down on the right): rotating to the tight end leaves the
+    weak side to the nickel. Cloud keeps the box safety high: 6.8 a carry from 11 when it rotates strong.
+- **Cover 0's variants** (docs/defensive-variants.md 4.1; T): safeties 50%, double A 25%, nickel edge
+  25%, each x(1 + tilt x (0.5 + play calling / 100)) for its matchup (at least x0.1): double A against
+  the offense's centre, nickel edge against its weaker tackle, tilt = (an average lineman - him) / 15
+  (pass blocking: strength, technique, anticipation, footwork; -1..1). The nickel edge comes at the
+  weaker tackle when the tackles differ by 3 or more, else from the weak side. Play-by-play: `[cover 0
+  (blitz), double A]`, `[cover 0 (blitz), nickel edge, weak]`.
+  - Measured (11-on-11, 200 reps of smash each): sacks safeties 35%, double A 25%, nickel edge 33%
+    (Cover 1 1%); rushers 7, 7, 6.3 (the nickel edge's safety on the back covers him when he releases). In
+    30 games: safeties 45%, double A 28%, nickel edge 27% of Cover 0 calls.
+  - League (400 games, even teams, after both): 22.7 points, 4.18 yards a carry (4.14 before), 2.65 sacks
+    (2.53), 7.18 yards a pass attempt.
 - **The run threat** (#34 the back, Rob 2026-11-21; T): a strong run game draws a safety into the box.
   Single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k) and two-high (2, Tampa 2, 4, Palms, 2-Man) x(1 - 0.5
   k), each at least x0.2. k = threat x situation x coordinator:
