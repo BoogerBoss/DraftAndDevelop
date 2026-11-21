@@ -672,9 +672,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
    memories brought up later, practice fights. (Keep "events change mood, never personality".) Designed with #53
-   (injury-report lies cost relationships with other GMs and coaches).
+   (injury-report lies cost relationships with other GMs and coaches). **Also (Rob 2026-11-21, from #40):** a broken
+   promise (#7) ruins that player's relationship with you, and a role offered in his contract (#45) that isn't kept
+   aggravates him; both are remembered, and if he is influential his trust issues spread to teammates.
 6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
-   uniting behind a demand, holdout → public trade demand, letting an agent seek a trade.
+   uniting behind a demand, holdout → public trade demand, letting an agent seek a trade. **Also (Rob 2026-11-21, from
+   #40):** how a broken promise (#7) or a role not kept (#45) escalates: the player's reaction by personality, and
+   the spread through the room when he is influential (leaders and his friends first), down to team-wide trust issues.
 7. **Promises with conditions:** measurable targets with tracked progress (e.g. "start if your grade is 70+ over 4
    games"). **Resting a promised starter (Rob 2026-11-21, from #12):** a start promise needs nuance, so resting him for a game
    near the season's end doesn't make him angry. To design here: promises judged over a window (starts or snap share
