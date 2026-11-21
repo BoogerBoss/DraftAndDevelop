@@ -500,16 +500,17 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## 13. Building the roster
 - **Roster (03 #1–3, R1):** 53, game day 48 (47 unless 8 OL) + emergency third QB. Practice squad 16 (10 restricted ≤ 2
-  accrued seasons + 6 unrestricted), **4 protected a season** from poaching (#12), 3 call-ups per player a season, +1 international
+  accrued seasons + 6 unrestricted), **4 protected at a time** from poaching (#12: the pro weekly rule; each protection indefinite, X weeks or one week; asked with the Wednesday injury report), 3 call-ups per player a season, +1 international
   slot. Depth chart with sub packages, auto-filled. IR, cuts, waivers (pro rules).
 - **Roster management (#12, approved 2026-11-21; proposals/12-saved-depth-charts.md):** every depth chart entry is
   Auto (staff), **Set** (yours; delegated staff may overwrite) or **Locked** (yours; never changed). An unavailable
   player stays in his spot greyed with an icon and the numbers below move up; he slots back when available; only a
   player leaving or an extreme case forces a review. Saved charts with scopes and triggers (incl. up 21+ in the 4th
   quarter); a trigger that would bench a promised starter waits for you; Auto starters change only when beaten by 2+
-  points; snap limit tags; "Head coach sets chart". **Practice-squad protections: 4 a season** (Rob's rule; assigned
-  any time, never moved, spent if he leaves the squad). Cut-down screen with position filters and counts against the
-  staff's minimums; call-ups at the Saturday stop; IR with 8 return designations; waivers to the to-do only when scouts
+  points; snap limit tags; "Head coach sets chart". **Practice-squad protections: the pro rule** (up to 4 at a time,
+  weekly; each indefinite, for X weeks or this week only; asked with the Wednesday injury report, only when something
+  needs deciding). Cut-down screen with position filters and counts against the
+  staff's minimums; call-ups decided at the Friday stop; IR with 8 return designations; waivers to the to-do only when scouts
   flag someone; roster-limit strip; roster page tabs All, Active, Practice squad, Reserve, Waivers.
 - **Tags (03 R2):** one public list: Franchise player · Cornerstone · Day 1 starter · Future starter · Developing ·
   Bridge · Veteran leader · Not for sale · Listening · For sale. Each sets the player's expectations, guides staff use,

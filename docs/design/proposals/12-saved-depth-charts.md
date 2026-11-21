@@ -22,16 +22,20 @@ is a placeholder to tune._
   rest game near the season's end must not anger him): designed in #7 (promises with conditions).
 
 ## Part B: the roster (#39, approved 2026-11-21)
-- **Practice-squad protections (Rob's rule, a deliberate change from the real league's weekly four):** **4 a season**,
-  assigned at any time (start with 2, add 2 later). Once assigned a protection can't move to another player; if a
-  protected player is signed to the 53, cut or leaves, the slot is spent until next season. A protected player can't be
-  signed away by another team. Staff suggest who.
+- **Practice-squad protections (the pro rule, Rob 2026-11-21):** up to **4 at a time, each week**, any practice-squad
+  player, no limit on how many weeks one player is protected. An unprotected player can be signed only onto another
+  team's 53 (kept or paid at least 3 weeks), never onto its practice squad. **Each protection has a length:**
+  **Indefinitely** (re-protected every week automatically) · **For X weeks** · **This week only**. **When you're
+  asked:** with the **Wednesday** injury report (no Tuesday stop is added), for the following week's poaching window;
+  only when a protection is ending or a slot is free and the staff suggest someone, otherwise nothing comes up. Staff
+  suggest who (the most valuable and most at risk).
 - **Cut-down day** (a hard stop): every player with the staff's keep ranking and a suggested cut list; bubble players
   marked; per player, practice-squad eligibility, the chance he's claimed on waivers (likelihood word) and the dead money
   and cap saving of a cut. **Filters by position** and a **table of player count by position against minimums** (the
   league has none on the 53 beyond game-day rules, so these are the staff's recommended counts, e.g. QB 2, OL 8, K 1,
   flagged when under).
-- **Game-day call-ups:** up to 2 practice-squad players a game, 3 a season each, made at the Saturday stop; staff
+- **Game-day call-ups:** up to 2 practice-squad players a game, 3 a season each, decided at the Friday stop with the
+  game designations and carried out Saturday (09's week); staff
   suggest them from injuries; the count shows on the player.
 - **IR and return designations:** IR for at least 4 games; 8 return designations a season; the camp lists (can't
   practise yet). The doctor suggests IR or keeping him active from his expected weeks out.
