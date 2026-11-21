@@ -980,6 +980,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 67. **Front-office trees** (Rob 2026-11-21, from #44): GMs' and executives' mentors and protégés, like coaching
     trees: who came from whose front office, philosophy passed down, hiring from a tree.
 
+68. **Career backgrounds for everyone** (Rob 2026-11-21, from #44): every person gets a background that seeds traits,
+    ratings and leanings at creation, on #27's person layer. Players: their playing career (position, schemes, college,
+    draft), carried into coaching, scouting, agencies or media when they retire. Coaches: side of the ball, positions
+    coached, coordinator path (seeds ratings, schemes, group sliders). Scouts: ex-player, area scout, analytics hire
+    (seeds judging areas and leanings). GMs and executives: scouting, coaching, cap or analytics (seeds #44's
+    philosophy). Agents: ex-player, lawyer, agency-trained (seeds style, #42). Media and owners (self-made or inherited,
+    #15). You: #16's setup background. Generated for people who exist at league start; afterwards it is simply what
+    they did. The list of backgrounds and what each seeds.
+69. **Player valuation, draft and pro: full review** (Rob 2026-11-21; last in the backlog): one end-to-end review of
+    how players are valued everywhere, after everything that feeds it is built: prospects on draft boards (scouts'
+    bands, combine and pro days, #44's draft method, #57's rating ranges, #35 traits) and pros in trades, free agency,
+    contracts and re-signing (#9's value, #11's projection, #34's position values, #44's sliders, #45's contract parts,
+    #62's trade pass). Check they agree with each other (a prospect and a pro of the same projected value price alike),
+    with the market, and with sourced real-league patterns; tune in soak.
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.
