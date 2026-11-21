@@ -9,6 +9,14 @@ namespace fsim {
 
 namespace {
 
+// #34 fix pass step 3 (Rob 2026-11-20): the carrier's ratings move the contact odds by kCarrierSoft of
+// what they did, the tackler's by kTacklerWeight - the same at even ratings (75), a softer curve for an
+// elusive or powerful back and more for a sure tackler.
+constexpr Scalar kCarrierSoft = Scalar(0.4);
+constexpr Scalar kTacklerWeight = Scalar(1.3);
+constexpr Scalar kK(double v) { return static_cast<Scalar>(v); }
+
+
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
 
 // How hard a head-on tackler drives into the pile (falling forward): 0.6 + 0.4 x hit power + 0.4
@@ -183,8 +191,9 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         case CarrierMove::Juke:
             if (active) {
                 stick = normalized_or(perp(fwd) * static_cast<Scalar>(move_side_) + fwd * Scalar(0.35), fwd);
-                drive = Scalar(1.6) + unit(cr_.elusiveness);
-                traction = Scalar(1.3) + Scalar(0.5) * unit(cr_.elusiveness);
+                // (#34 step 3: x kCarrierSoft around 75 - was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness.)
+                drive = Scalar(2.35) + kCarrierSoft * (unit(cr_.elusiveness) - Scalar(0.75));
+                traction = Scalar(1.675) + kCarrierSoft * Scalar(0.5) * (unit(cr_.elusiveness) - Scalar(0.75));
             }
             break;
         case CarrierMove::Spin:
@@ -221,9 +230,11 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     }
     // A strong runner keeps his feet and his legs churning through contact (yards after contact);
     // each tackler wrapped around his legs makes him easier to put down.
-    const Scalar bt = unit(cr_.break_tackle);
-    base *= Scalar(0.95) + Scalar(0.25) * bt;
-    drive *= Scalar(0.95) + Scalar(0.2) * bt;
+    // #34 step 3: x(1.1375 + 0.12 x (break tackle - 0.75)) and x(1.1 + 0.1 x ...) - the same at 75, half
+    // the spread (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle).
+    const Scalar bt = unit(cr_.break_tackle) - Scalar(0.75);
+    base *= kK(1.1375) + kCarrierSoft * Scalar(0.25) * bt;
+    drive *= kK(1.1) + kCarrierSoft * Scalar(0.2) * bt;
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
     w_.set_modifiers(carrier_, drive, pad, base, traction);
     // A human carrier jogs unless he holds sprint (RT); the AI always runs flat out.
@@ -332,7 +343,9 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
 
     // Calibrated so evenly rated players miss or break about 15% of attempts (NFL 10-20%).
-    Scalar p_miss = Scalar(-0.14) + Scalar(0.35) * E - Scalar(0.35) * T + (controlled ? Scalar(0) : Scalar(0.08))
+    // #34 step 3: the carrier's share x kCarrierSoft, the tackler's x kTacklerWeight (the same at even
+    // ratings; it was 0.35 x E - 0.35 x T).
+    Scalar p_miss = Scalar(-0.14) + kCarrierSoft * Scalar(0.35) * (E - Scalar(0.75)) - kTacklerWeight * Scalar(0.35) * (T - Scalar(0.75)) + (controlled ? Scalar(0) : Scalar(0.08))
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
@@ -350,7 +363,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
         return;
     }
 
-    Scalar p_wrap = Scalar(0.5) + Scalar(0.5) * T - Scalar(0.3) * S + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
+    Scalar p_wrap = Scalar(0.65) + kTacklerWeight * Scalar(0.5) * (T - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (S - Scalar(0.75)) + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
         - (front < Scalar(-0.3) ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25);
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
@@ -504,8 +517,8 @@ void ContactSystem::after_step()
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
         // Balance (Rob 2026-11-18): -0.35 x (balance - 0.75) - he keeps his feet and keeps driving.
-        const Scalar p_down = clamp(Scalar(0.75) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.15) : Scalar(0))
-                                        - Scalar(0.35) * (unit(cr_.balance) - Scalar(0.75)),
+        const Scalar p_down = clamp(Scalar(0.75) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.break_tackle) - Scalar(0.75))
+                                        + (others > 0 ? Scalar(0.15) : Scalar(0)) - kCarrierSoft * Scalar(0.35) * (unit(cr_.balance) - Scalar(0.75)),
                                     Scalar(0.3), Scalar(0.97));
         if (rng01() < p_down) w_.knock_down(carrier_);
     }
@@ -518,8 +531,8 @@ void ContactSystem::after_step()
         t.arm_ticks = 0;
         int others = 0;
         for (const Tackler& o : tacklers_) others += &o != &t && o.link != kNoLink;
-        const Scalar p_down = clamp(Scalar(0.72) + Scalar(0.3) * (unit(t.r.tackling) - unit(cr_.break_tackle)) + (others > 0 ? Scalar(0.2) : Scalar(0))
-                                        - Scalar(0.3) * (unit(cr_.balance) - Scalar(0.75)),
+        const Scalar p_down = clamp(Scalar(0.72) + kTacklerWeight * Scalar(0.3) * (unit(t.r.tackling) - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.break_tackle) - Scalar(0.75))
+                                        + (others > 0 ? Scalar(0.2) : Scalar(0)) - kCarrierSoft * Scalar(0.3) * (unit(cr_.balance) - Scalar(0.75)),
                                     Scalar(0.15), Scalar(0.9));
         if (rng01() < p_down) {
             w_.knock_down(carrier_);
@@ -536,7 +549,8 @@ void ContactSystem::after_step()
         for (Tackler& t : tacklers_) {
             if (t.link == kNoLink || !t.arm || t.spin_checked) continue;
             t.spin_checked = true;
-            const Scalar p_free = clamp(Scalar(0.3) + Scalar(0.5) * (unit(cr_.elusiveness) - unit(t.r.tackling)), Scalar(0.05), Scalar(0.8));
+            const Scalar p_free = clamp(Scalar(0.3) + kCarrierSoft * Scalar(0.5) * (unit(cr_.elusiveness) - Scalar(0.75)) - kTacklerWeight * Scalar(0.5) * (unit(t.r.tackling) - Scalar(0.75)),
+                                        Scalar(0.05), Scalar(0.8));
             if (rng01() < p_free) {
                 w_.remove_link(t.link);
                 t.link = kNoLink;

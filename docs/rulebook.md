@@ -1640,8 +1640,11 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 - **Breaking down:** decided once per play, chance 0.35 + 0.65 x tackling. A tackler who breaks
   down chops his feet from 3.5 m out when the carrier is heading at him (60-100% speed).
 - **Attempt range:** within 0.9 m of touching. Beyond 0.45 m it's a lunge.
-- **Miss chance:** -0.14 + 0.35 x elusiveness - 0.35 x tackling, between 2% and 92%, with these
-  added:
+- **The carrier's and the tackler's shares** (#34 step 3, section 31): below, every term in the
+  carrier's ratings is x0.4 of what it was and every term in the tackler's tackling x1.3, both around
+  75, so even ratings play the same. ("c" = 0.4, "k" = 1.3.)
+- **Miss chance:** -0.14 + c x 0.35 x (elusiveness - 0.75) - k x 0.35 x (tackling - 0.75), between
+  2% and 92% (it was -0.14 + 0.35 x elusiveness - 0.35 x tackling), with these added:
 
   | Situation | Added to the miss chance |
   |---|---|
@@ -1655,8 +1658,8 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   | From a block | +0.15 |
 
   A miss leaves him 36 ticks to recover.
-- **Wrap or arm tackle:** wrap chance 0.5 + 0.5 x tackling - 0.3 x break tackle, between 5%
-  and 95%, adjusted:
+- **Wrap or arm tackle:** wrap chance 0.65 + k x 0.5 x (tackling - 0.75) - c x 0.3 x (break tackle -
+  0.75), between 5% and 95% (it was 0.5 + 0.5 x tackling - 0.3 x break tackle), adjusted:
 
   | Situation | Wrap chance |
   |---|---|
@@ -1674,22 +1677,27 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   (0.003 + 0.02 x (1 - ball security)) x closing speed / 6 x (0.6 + 0.8 x hit power). The
   nearest player recovers.
 - **Carrier:**
-  - **Strength:** base x (0.95 + 0.25 x break tackle) and drive x (0.95 + 0.2 x break tackle).
+  - **Strength:** base x (1.1375 + c x 0.25 x (break tackle - 0.75)) and drive x (1.1 + c x 0.2 x
+    (break tackle - 0.75)) (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle).
+  - **Juke:** drive 2.35 + c x (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness -
+    0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness).
     Each tackler wrapped on him cuts his base to 72%.
-  - **Spin out of an arm tackle:** chance 0.3 + 0.5 x (elusiveness - tackling), between 5% and
-    80%.
+  - **Spin out of an arm tackle:** chance 0.3 + c x 0.5 x (elusiveness - 0.75) - k x 0.5 x (tackling -
+    0.75), between 5% and 80%.
   - **Stiff-arm:** shoves tacklers in front within 1.6 m.
 - **Down:** knocked down by physics (balance), or forward progress: wrapped and under 1 m/s for
   0.75 s.
 - **Grips resolve** (Rob 2026-11-18; T): a tackle doesn't drag on.
-  - **Arm tackle:** 0.5 s after the grip he's pulled down with chance 0.72 + 0.3 x (tackling -
-    break tackle), +0.2 with another tackler on him; otherwise he tears free (the tackler 0.5 s
+  - **Arm tackle:** 0.5 s after the grip he's pulled down with chance 0.72 + k x 0.3 x (tackling -
+    0.75) - c x 0.3 x (break tackle - 0.75), +0.2 with another tackler on him; otherwise he tears free (the tackler 0.5 s
     to recover). (T: held until physics or a pile settled it, a receiver caught deep dragged an
     arm tackle from behind 10-15 yards; at 0.55 he tore free 45% of the time.)
-  - **Wrap:** 0.6 s on, down with chance 0.75 + 0.3 x (tackling - break tackle), +0.15 with
+  - **Wrap:** 0.6 s on, down with chance 0.75 + k x 0.3 x (tackling - 0.75) - c x 0.3 x (break
+    tackle - 0.75), +0.15 with
     another tackler on him; else rolled again every 0.4 s.
-  - **Balance** (Rob 2026-11-18): the wrap's chance - 0.35 x (balance - 0.75), the arm tackle's
-    - 0.3 x (balance - 0.75): he keeps his feet and keeps driving.
+  - **Balance** (Rob 2026-11-18): the wrap's chance - c x 0.35 x (balance - 0.75), the arm
+    tackle's - c x 0.3 x (balance - 0.75): he keeps his feet and keeps driving. (Trucking's push on
+    the pile, below, is unchanged by step 3.)
   - Measured: yards after the first tackle attempt - deep catches (20+) 8.9 -> 6.8-8.2, short
     catches 2.6 -> 2.3, designed runs 2.47 -> 2.43. The open-field tackling tuner is unchanged
     within noise.
@@ -2616,3 +2624,16 @@ entry in the section it belongs to.
   slower on the ball (it opened the seams, not the outside; sacks 2.0).
 - League (400 games, default teams): 21.1 points, 66.9% complete, 7.07 yards an attempt, 2.69 sacks,
   0.82 interceptions a team.
+
+### Step 3: the back
+- **Measured first** (2,000 paired games, 99 against 75): his whole rating set +4.0 a game; the
+  power ratings (break tackle, trucking, balance) +2.0, speed +1.3, elusiveness +0.5, vision and his
+  receiving about 0. A 99 back made 5.0 yards a carry against 4.0 (real elite backs gain about half a
+  yard a carry over expected).
+- **The change** (section 18): in the tackling model every carrier term is x0.4 of what it was and
+  every tackler term x1.3, around 75 (even ratings play the same; the open-field tackling tuner is
+  unchanged at 75). Trucking's push on the pile stays as it was (a test checks that trucking alone
+  moves it; the brief named the broken tackles and elusiveness).
+- **After:** a 99 back +2.2 a game (4.7 a carry), a 60 back -1.5. What's left is mostly his speed
+  (+1.35 alone), a physical rating every player shares, which the pass left alone.
+- League (400 games): 22.0 points, 4.07 a carry.

@@ -49,3 +49,12 @@ docs/handoffs/sim-34-review.md. Rulebook section 31 lists every rule the pass ch
 | B7 | A 99 tight end vs a 60 one (addendum point 2) | The tight end became a player (`Team::tight_end`, `kPersonTE`): he plays the tight end's slot in every personnel with one. The grid's TE cell sets his receiving ratings and his blocking (`te_block`). Watch item: a 99 TE beats a 60 one by more than a point a game. | Before, whichever of receivers 1 / 2 stood at tight end was "the tight end", so no tight end could be rated: the TE cell only moved the shared blocking ratings. Management needs a TE1 slot (integration notes 3.10). |
 | B8 | Out route depth | 7 yards (was 10; nothing ran it before outs). | At 10 yards the outs' windows rarely passed and the back took 36% of the concept's throws. |
 | B9 | Ball tracking | x2.2 on the deep penalties (was x1.6). | A seed-sensitive test showed it at its edge after the concept change; receivers' ratings should matter more anyway (step 2's aim). |
+
+## Step 3: the back
+
+| # | Question | Choice | Why |
+|---|---|---|---|
+| R1 | Where a 99 back's +4.0 came from | Probed by group: power (break tackle, trucking, balance) +2.0, speed +1.3, elusiveness +0.5, vision and receiving ~0. | `--probe HBspd,HBelu,HBpow,HBvis,HBrec`. |
+| R2 | "Soften the elusiveness curve, give tacklers more weight" | Every carrier term in the tackling model (the miss, the wrap, the grip resolving, balance, the spin out, the juke's burst, his strength through contact) x0.4, every tackler term x1.3, both around 75. | Even ratings play the same (the tackling tuner is unchanged at 75); a great back's edge and a poor tackler's weakness shrink, a sure tackler counts more. |
+| R3 | Trucking's push on the pile | Unchanged. | A test checks that trucking alone moves the pile; the brief named broken tackles and elusiveness. |
+| R4 | His speed | Unchanged. | Speed is the one physical rating every player shares; slowing only ball carriers would be a special case. It's now most of a 99 back's value (+1.35 of ~+2.2). Logged for Rob. |
