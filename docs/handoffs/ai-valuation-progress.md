@@ -13,7 +13,7 @@ merged.
 | AV0 | Gap check | Done (below) |
 | AV1 | Projection engine (#11 §1) | Done: `projection.h` (each team's own view, Y1–Y4: median and band at the position's public age curve, games expected, team control and the chance to keep him, cap hit), `project_depth` (the projected depth chart by season and group), cached per day; not read by decisions yet (AV2 on) |
 | AV2 | Player value (#9 §1–3) | Done: `valuation.h` (horizon weights by effective lean, this season's worth, value over replacement, the contract per season, the chance to keep him, the risk quantile kept at 10th / 15th / 22nd); `player_trade_value` and `World::value` read it; `winNowPerPoint` and the future-pick win-now shift removed. 10 seasons: 0 FAIL, 24 watch, 0 violations; trades 86.8 a year (was 71.4), claims 315 (watch), cap use 92.6 %, 30+ 13.1 % |
-| AV3 | Trades (#9 §4–6, §10) | |
+| AV3 | Trades (#9 §4–6, §10) | Done: `evaluate_trade` values the roster after the trade against before (marginal team value over the horizon, starters / insurance / depth), roster-slot cost, the Day 3 pile discount, the star floor (two best assets ≥ 50 % of a top-3 % player), the body count; picks land where the original team projects after the trade (a bell of slots, regressed by seasons ahead) × the horizon factor; conditions at the team's own chance (5–95 %, listed kinds in steps); `answer_trade` for resends; deadline sellers by season worth. 10 seasons: 0 FAIL, 22 watch, 0 violations; trades 106.8 a year, claims 322 (watch), cap use 92.3 % |
 | AV4 | Free-agent market (#9 §7), plus F72 (prices follow the money available) | |
 | AV5 | Negotiation (#9 §8) | |
 | AV6 | GMs as people (#9 §9) | |

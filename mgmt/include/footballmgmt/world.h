@@ -580,6 +580,11 @@ public:
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
+    // AV3 (#9 section 10.3): proposals already answered (key -> first day, times sent, the answer) and calls a GM
+    // won't take ("team|caller" -> until day)
+    struct TradeMemory { int day = 0, count = 0; bool accept = false; double give = 0, get = 0; std::string why, reason; };
+    std::map<std::string, TradeMemory> tradeMemory;
+    std::map<std::string, int> callsBlockedUntil;
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     // FS2 knowledge layer (#25, #36; knowledge.h): team -> player -> what that team knows (three track %s, notes found)
     std::map<std::string, std::map<std::string, Known>> know;

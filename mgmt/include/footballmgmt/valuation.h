@@ -43,4 +43,23 @@ PlayerValue player_value(const World& w, const std::string& team, const Player& 
 // (1 - keep_y) x the position's replacement level).
 double horizon_overall(const World& w, const std::string& team, const Player& p);
 
+// AV3 (#9 section 4): the team's value over the horizon for a set of players (its own view): per season and group the
+// players sorted by contribution (keep x games x (v(r) - v(rep)) x pos x the contract's factor); starters count in
+// full, the first backups as insurance (the chance the starter misses time), the rest a little. In season, a starting
+// slot nobody can fill this season costs (only who the team can get now plays).
+double roster_value(const World& w, const std::string& team, const std::vector<const Player*>& players);
+// The team's players for roster_value (roster and reserve lists).
+std::vector<const Player*> roster_of(const World& w, const std::string& team);
+// A team's strength as `viewer` sees it for this roster (mean projected Y1 overall of the best starters per group).
+double strength_seen(const World& w, const std::string& viewer, const std::vector<const Player*>& players);
+// The league's mean and spread of strength (each team's own read of itself; cached per day).
+std::pair<double, double> league_strength_mean_sd(const World& w);
+// The expected chance of winning a game for a team with this strength (the logistic in value.outlook).
+double win_share_from_strength(const World& w, double strength);
+// The horizon factor for a pick (#9 section 5): the share of this GM's horizon weight in the seasons a player drafted
+// in `draftYear` plays, against a balanced GM's (clamped; ai/valuation.json picks).
+double pick_horizon_factor(const World& w, const std::string& team, int draftYear);
+// Is he in the top `share` at his group in `team`'s view (its believed overall of every rostered player there)?
+bool top_at_position(const World& w, const std::string& team, const Player& p, double share);
+
 } // namespace fmgmt

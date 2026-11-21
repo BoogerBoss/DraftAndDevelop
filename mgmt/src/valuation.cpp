@@ -30,13 +30,12 @@ double interp_rows(const Json& rows, double lean, std::size_t col)
     return pts.back().second;
 }
 
-// A team's strength as `viewer` sees it: the mean projected Y1 overall of the best `starters` at each group.
-double strength_seen(const World& w, const std::string& viewer, const std::string& team)
+double strength_of(const World& w, const std::string& viewer, const std::vector<const Player*>& players)
 {
     double sum = 0;
     int n = 0;
     std::map<std::string, std::vector<double>> by;
-    for (const Player* p : w.on_team(team, Status::Roster)) {
+    for (const Player* p : players) {
         const SeasonProjection& sp = project(w, viewer, *p).seasons.front();
         by[p->group].push_back(sp.median * sp.games + (1.0 - sp.games) * 50.0);
     }
@@ -47,6 +46,11 @@ double strength_seen(const World& w, const std::string& viewer, const std::strin
         for (int i = 0; i < st; ++i) { sum += i < static_cast<int>(v.size()) ? v[static_cast<std::size_t>(i)] : 45.0; ++n; }
     }
     return n ? sum / n : 60.0;
+}
+
+double strength_seen_team(const World& w, const std::string& viewer, const std::string& team)
+{
+    return strength_of(w, viewer, w.on_team(team, Status::Roster));
 }
 
 struct LeagueStrength { int day = -1; std::uint64_t serial = 0; double mean = 70, sd = 2; std::map<std::string, double> own; };
@@ -60,7 +64,7 @@ const LeagueStrength& league_strength(const World& w)
     c.serial = w.serial;
     double s = 0, s2 = 0;
     for (const auto& t : w.L.teams) {
-        const double v = strength_seen(w, t.id, t.id);
+        const double v = strength_seen_team(w, t.id, t.id);
         c.own[t.id] = v;
         s += v;
         s2 += v * v;
@@ -74,6 +78,20 @@ const LeagueStrength& league_strength(const World& w)
 double norm_cdf(double z) { return 0.5 * std::erfc(-z / std::sqrt(2.0)); }
 
 } // namespace
+
+double strength_seen(const World& w, const std::string& viewer, const std::vector<const Player*>& players) { return strength_of(w, viewer, players); }
+
+std::pair<double, double> league_strength_mean_sd(const World& w)
+{
+    const LeagueStrength& ls = league_strength(w);
+    return {ls.mean, ls.sd};
+}
+
+double win_share_from_strength(const World& w, double strength)
+{
+    const auto [mean, sd] = league_strength_mean_sd(w);
+    return std::clamp(1.0 / (1.0 + std::exp(-V(w).at("outlook").value("perSd", 0.45) * (strength - mean) / sd)), 0.1, 0.9);
+}
 
 double effective_lean(const World& w, const std::string& team)
 {
@@ -116,8 +134,7 @@ SeasonOutlook season_outlook(const World& w, const std::string& team)
     o.gamesLeft = left;
     // the chance of winning a game from the strength it sees in its own roster
     const LeagueStrength& ls = league_strength(w);
-    const double z = (ls.own.count(team) ? ls.own.at(team) - ls.mean : 0.0) / ls.sd;
-    const double pGame = std::clamp(1.0 / (1.0 + std::exp(-O.value("perSd", 0.45) * z)), 0.1, 0.9);
+    const double pGame = win_share_from_strength(w, ls.own.count(team) ? ls.own.at(team) : ls.mean);
     const double expWins = won + left * pGame;
     const double line = O.value("playoffLine", 0.56) * full;
     const double spread = std::sqrt(std::max(0.25, left * pGame * (1.0 - pGame))) + O.value("extraSpread", 1.0);
@@ -250,6 +267,102 @@ double horizon_overall(const World& w, const std::string& team, const Player& p)
         k += wt[y];
     }
     return k > 0 ? s / k : pr.seasons.front().at(q);
+}
+
+std::vector<const Player*> roster_of(const World& w, const std::string& team)
+{
+    std::vector<const Player*> v = w.on_team(team, Status::Roster);
+    for (const Player* p : w.on_team(team, Status::Reserve)) v.push_back(p);
+    return v;
+}
+
+double roster_value(const World& w, const std::string& team, const std::vector<const Player*>& players)
+{
+    const Json& J = V(w);
+    const Json& RV = J.at("roster");
+    const double q = risk_quantile(w, team);
+    const std::array<double, 4> wt = horizon_weights(w, team);
+    const bool inSeason = w.today >= w.year.day_of("cutdown") && w.today < w.year.day_of("season_end");
+    // contributions per season and group
+    std::array<std::map<std::string, std::vector<double>>, 4> by;
+    for (const Player* p : players) {
+        const Projection& pr = project(w, team, *p);
+        const double rep = value_curve(w, replacement_level(w, p->group));
+        auto ts = w.market.topShare.find(p->group == "OL" ? (p->position == "LT" || p->position == "RT" ? "OT" : "IOL") : p->group == "ST" ? p->position : p->group);
+        double pos = std::pow((ts == w.market.topShare.end() ? 0.05 : ts->second) / w.tradeData.at("position").at("reference").get<double>(), w.tradeData.at("position").at("exponent").get<double>());
+        if (w.teams.count(team)) pos *= std::max(0.5, 1.0 + J.value("positionalPerPoint", 0.03) * w.teams.at(team).philosophy.pos(p->group));
+        const Money mkt = market_apy(w, *p, cap_season(w));
+        for (std::size_t y = 0; y < 4 && y < pr.seasons.size(); ++y) {
+            const SeasonProjection& sp = pr.seasons[y];
+            const double keep = sp.control == "none" ? (y == 0 ? 1.0 : 0.0) : sp.keep;
+            double money = 1.0;
+            if (sp.capHit > 0 && mkt > 0) money = 1.0 + std::clamp(J.value("contractPerYear", 0.5) * static_cast<double>(mkt - sp.capHit) / static_cast<double>(mkt), -J.value("contractMax", 0.6), J.value("contractMax", 0.6));
+            const double c = (value_curve(w, sp.at(q)) - rep) * keep * pos * money;
+            by[y][p->group].push_back(c * (c > 0 ? sp.games : 1.0));
+        }
+    }
+    double total = 0;
+    for (std::size_t y = 0; y < 4; ++y) {
+        double season = 0;
+        for (const auto& [g, n] : w.gen.starters) {
+            auto it = by[y].find(g);
+            std::vector<double> v = it == by[y].end() ? std::vector<double>{} : it->second;
+            std::sort(v.rbegin(), v.rend());
+            for (int i = 0; i < static_cast<int>(v.size()); ++i) {
+                const double x = v[static_cast<std::size_t>(i)];
+                const double weight = i < n ? 1.0 : i < 2 * n ? RV.value("insurance", 0.15) : RV.value("depth", 0.02);
+                season += weight * (i < n ? x : std::max(0.0, x)); // a weak starter counts below replacement; a weak backup costs nothing
+            }
+            // an empty starting slot: in season only who the team can get now plays (below replacement); later seasons fill it
+            const int missing = n - static_cast<int>(v.size());
+            if (missing > 0 && y == 0 && inSeason) {
+                const double rep = replacement_level(w, g);
+                season += missing * (value_curve(w, rep - RV.value("nowGap", 5.0)) - value_curve(w, rep));
+            }
+        }
+        total += wt[y] * season;
+    }
+    return total;
+}
+
+double pick_horizon_factor(const World& w, const std::string& team, int draftYear)
+{
+    const Json& H = V(w).at("picks");
+    const int k = std::max(0, draftYear - horizon_first_season(w));
+    const std::array<double, 4> mine = horizon_weights(w, team);
+    // a balanced GM in the same season
+    const Json& rows = V(w).at("horizon");
+    std::array<double, 4> bal{};
+    double sum = 0;
+    for (std::size_t y = 0; y < 4; ++y) { bal[y] = interp_rows(rows, 10.0, y + 1); sum += bal[y]; }
+    const double worth = season_outlook(w, team).worth;
+    for (auto& x : bal) x /= sum;
+    const double lost = bal[0] * (1.0 - worth), rest = bal[1] + bal[2] + bal[3];
+    bal[0] *= worth;
+    for (std::size_t y = 1; y < 4; ++y) bal[y] += lost * bal[y] / rest;
+    double a = 0, b = 0;
+    for (std::size_t y = static_cast<std::size_t>(std::min(k, 3)); y < 4; ++y) { a += mine[y]; b += bal[y]; }
+    const double f = b > 0 ? a / b : 1.0;
+    return std::clamp(f, H.value("horizonMin", 0.75), H.value("horizonMax", 1.2));
+}
+
+bool top_at_position(const World& w, const std::string& team, const Player& p, double share)
+{
+    static struct { int day = -1; std::uint64_t serial = 0; std::map<std::string, std::vector<double>> by; } c;
+    if (c.day != w.today || c.serial != w.serial) { c.day = w.today; c.serial = w.serial; c.by.clear(); }
+    const std::string key = team + "|" + p.group;
+    auto it = c.by.find(key);
+    if (it == c.by.end()) {
+        std::vector<double> v;
+        for (const auto& q : w.st.players)
+            if (!q.teamId.empty() && q.status == Status::Roster && q.group == p.group) v.push_back(believed(w, team, q).overall);
+        std::sort(v.rbegin(), v.rend());
+        it = c.by.emplace(key, std::move(v)).first;
+    }
+    const auto& v = it->second;
+    if (v.empty()) return false;
+    const std::size_t k = std::min(v.size() - 1, static_cast<std::size_t>(std::max(0.0, std::ceil(share * static_cast<double>(v.size())) - 1)));
+    return believed(w, team, p).overall >= v[k];
 }
 
 } // namespace fmgmt

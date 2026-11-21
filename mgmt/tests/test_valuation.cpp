@@ -9,6 +9,8 @@
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/draft.h"
+#include "footballmgmt/trades.h"
 
 using namespace fmgmt;
 
@@ -203,4 +205,172 @@ TEST_CASE("AV2 player value: over replacement, from the team's own view; young g
     ph["aggressive"] = 20;
     const double bold = player_value(L.w, L.A, *other).value;
     CHECK(bold > cautious);
+}
+
+namespace {
+
+const Player* best_at(const World& w, const std::string& team, const std::string& group)
+{
+    const Player* out = nullptr;
+    for (const Player* p : w.on_team(team, Status::Roster))
+        if (p->group == group && w.contracts.count(p->id) && (!out || believed(w, team, *p).overall > believed(w, team, *out).overall)) out = p;
+    return out;
+}
+
+std::vector<std::string> picks_in_round(const World& w, const std::string& team, int round, int year)
+{
+    std::vector<std::string> v;
+    for (const auto& pk : w.picks)
+        if (pk.owner == team && pk.round == round && pk.year == year && pk.usedOn.empty()) v.push_back(pk.id);
+    return v;
+}
+
+} // namespace
+
+TEST_CASE("AV3 marginal value: a player who wouldn't start adds only insurance; one who would adds a lot")
+{
+    Lab L;
+    const auto mine = roster_of(L.w, L.A);
+    const double base = roster_value(L.w, L.A, mine);
+    // the best and the worst rostered player at WR on B, added to A
+    const Player *star = nullptr, *scrub = nullptr;
+    for (const Player* p : L.w.on_team(L.B, Status::Roster))
+        if (p->group == "WR") {
+            if (!star || p->overall > star->overall) star = p;
+            if (!scrub || p->overall < scrub->overall) scrub = p;
+        }
+    REQUIRE(star);
+    REQUIRE(scrub);
+    auto plus = [&](const Player* p) { auto v = mine; v.push_back(p); return roster_value(L.w, L.A, v) - base; };
+    CHECK(plus(scrub) >= 0);
+    CHECK(plus(star) > 4 * std::max(1e-6, plus(scrub)));
+    // two of B's backups at a position A is set at add less than their two values added up
+    std::vector<const Player*> backups;
+    for (const Player* p : L.w.on_team(L.B, Status::Roster))
+        if (p->group == "LB" && backups.size() < 2 && p != best_at(L.w, L.B, "LB")) backups.push_back(p);
+    REQUIRE(backups.size() == 2);
+    auto v2 = mine;
+    v2.insert(v2.end(), backups.begin(), backups.end());
+    const double both = roster_value(L.w, L.A, v2) - base;
+    CHECK(both <= plus(backups[0]) + plus(backups[1]) + 1e-6);
+}
+
+TEST_CASE("AV3 picks: Day 3 piles are discounted, firsts never; an unset pick lands later once its team gets better")
+{
+    Lab L;
+    const int year = L.w.upcoming_draft_year() + 1;
+    // A's 6th and 7th for nothing: each extra Day 3 pick B takes counts a little less
+    std::vector<std::string> late;
+    for (int r = 4; r <= 7; ++r)
+        for (const auto& id : picks_in_round(L.w, L.A, r, year)) late.push_back(id);
+    REQUIRE(late.size() >= 4);
+    TradeProposal one{L.A, L.B, {}, {}, {late[3]}, {}, {}};
+    double single = 0;
+    for (const auto& pk : L.w.picks)
+        if (pk.id == late[3]) single = pick_trade_value_in(L.w, L.B, pk, &one);
+    TradeProposal pile{L.A, L.B, {}, {}, late, {}, {}};
+    double sum = 0;
+    for (const auto& id : late)
+        for (const auto& pk : L.w.picks)
+            if (pk.id == id) sum += pick_trade_value_in(L.w, L.B, pk, &pile);
+    CHECK(evaluate_trade(L.w, L.B, pile).get < sum - 1e-9);
+    CHECK(single > 0);
+    // a first is never discounted however many B holds
+    const auto firsts = picks_in_round(L.w, L.A, 1, year);
+    REQUIRE(!firsts.empty());
+    TradeProposal f{L.A, L.B, {}, {}, {firsts[0]}, {}, {}};
+    double fv = 0;
+    for (const auto& pk : L.w.picks)
+        if (pk.id == firsts[0]) fv = pick_trade_value_in(L.w, L.B, pk, &f);
+    CHECK(evaluate_trade(L.w, L.B, f).get == doctest::Approx(fv));
+    // A's first, as B sees it, is worth less when A takes B's best players in the same trade
+    std::vector<std::string> stars;
+    for (const char* g : {"QB", "WR", "CB", "Edge"})
+        if (const Player* p = best_at(L.w, L.B, g)) stars.push_back(p->id);
+    TradeProposal boost{L.A, L.B, {}, stars, {firsts[0]}, {}, {}};
+    double boosted = 0;
+    for (const auto& pk : L.w.picks)
+        if (pk.id == firsts[0]) boosted = pick_trade_value_in(L.w, L.B, pk, &boost);
+    CHECK(boosted < fv);
+}
+
+TEST_CASE("AV3 the star floor: a top player doesn't go for a pile of late picks")
+{
+    Lab L;
+    const Player* star = nullptr;
+    for (const Player* p : L.w.on_team(L.B, Status::Roster))
+        if (L.w.contracts.count(p->id) && top_at_position(L.w, L.B, *p, 0.03) && (!star || player_value(L.w, L.B, *p).value > player_value(L.w, L.B, *star).value)) star = p;
+    REQUIRE(star);
+    std::vector<std::string> late;
+    for (int yr = L.w.upcoming_draft_year(); yr < L.w.upcoming_draft_year() + 2; ++yr)
+        for (int r = 5; r <= 7; ++r)
+            for (const auto& id : picks_in_round(L.w, L.A, r, yr)) late.push_back(id);
+    TradeProposal t{L.A, L.B, {}, {star->id}, late, {}, {}};
+    const TradeValuation v = evaluate_trade(L.w, L.B, t);
+    CHECK_FALSE(v.accept);
+    CHECK(v.reason == "star_floor");
+}
+
+TEST_CASE("AV3 conditions: only listed kinds in steps; priced between met and not met; resends get the same answer")
+{
+    Lab L;
+    PickCondition c;
+    c.kind = "snap_share";
+    c.threshold = 0.55;
+    c.roundShift = -1;
+    CHECK_FALSE(check_condition(L.w, c).empty());
+    c.threshold = 0.5;
+    CHECK(check_condition(L.w, c).empty());
+    c.kind = "made_up";
+    CHECK_FALSE(check_condition(L.w, c).empty());
+    // a conditional 3rd that becomes a 2nd if a B player starts for A
+    const int year = L.w.upcoming_draft_year() + 1;
+    const auto thirds = picks_in_round(L.w, L.B, 3, year);
+    REQUIRE(!thirds.empty());
+    const Player* wr = best_at(L.w, L.A, "WR");
+    REQUIRE(wr);
+    PickCondition cond;
+    cond.kind = "snap_share";
+    cond.playerId = wr->id;
+    cond.threshold = 0.5;
+    cond.roundShift = -1;
+    cond.season = horizon_first_season(L.w);
+    TradeProposal plain{L.B, L.A, {}, {wr->id}, {thirds[0]}, {}, {}};
+    TradeProposal withCond = plain;
+    withCond.conditions.push_back({thirds[0], cond});
+    double base = 0, priced = 0;
+    for (const auto& pk : L.w.picks)
+        if (pk.id == thirds[0]) {
+            base = pick_trade_value_in(L.w, L.A, pk, &plain);
+            priced = pick_trade_value_in(L.w, L.A, pk, &withCond);
+        }
+    CHECK(priced > base);
+    DraftPick second;
+    for (const auto& pk : L.w.picks)
+        if (pk.id == thirds[0]) second = pk;
+    second.round = 2;
+    CHECK(priced < pick_trade_value_in(L.w, L.A, second, &plain));
+    // resends: the same answer; the third annoys the GM and he stops taking calls
+    const TradeValuation a1 = answer_trade(L.w, L.A, plain);
+    const TradeValuation a2 = answer_trade(L.w, L.A, plain);
+    CHECK(a1.accept == a2.accept);
+    answer_trade(L.w, L.A, plain);
+    CHECK(L.w.callsBlockedUntil.count(L.A + "|" + L.B));
+    TradeProposal other{L.B, L.A, {}, {}, {thirds[0]}, {}, {}};
+    CHECK(answer_trade(L.w, L.A, other).reason == "not_taking_calls");
+}
+
+TEST_CASE("AV3 the body count: a team won't trade away the bodies it needs when nobody is left to sign")
+{
+    Lab L;
+    for (auto& p : L.w.st.players)
+        if (p.status == Status::FreeAgent && p.group == "QB") p.status = Status::Retired;
+    std::vector<std::string> qbs;
+    for (const Player* p : L.w.on_team(L.B, Status::Roster))
+        if (p->group == "QB" && L.w.contracts.count(p->id)) qbs.push_back(p->id);
+    REQUIRE(qbs.size() >= 2);
+    TradeProposal t{L.A, L.B, {}, qbs, {}, {}, {}};
+    const TradeValuation v = evaluate_trade(L.w, L.B, t);
+    CHECK_FALSE(v.accept);
+    CHECK(v.reason == "body_count");
 }

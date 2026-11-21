@@ -15,11 +15,12 @@
   // another): backup .. first backup .. starter .. starter at a need .. starter at a big need (2+ short),
   // x (1 + fitPerPoint x (scheme fit - overall)).
   "roleScale": { "backup": 0.8, "firstBackup": 0.92, "starter": 1.1, "starterNeed": 1.25, "starterBigNeed": 1.35, "fitPerPoint": 0.02 },
-  // Deadline sellers (MG24M): in the last `weeksBefore` weeks before the deadline, teams out of the race
-  // (at least `minGames` played, win share <= sellerMaxWinPct, or a rebuild GM below .500) shop veterans
-  // aged vetAge+ and expiring contracts (overall >= minOverall) for picks, valuing them x sellerDiscount;
-  // contenders (win share >= buyerMinWinPct) who'd start him call. At most maxPerWeek a week.
-  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerMaxWinPct": 0.4, "rebuildMaxWinNow": 7, "buyerMinWinPct": 0.55,
+  // Deadline sellers (MG24M): in the last `weeksBefore` weeks before the deadline, sellers (at least `minGames`
+  // played) shop veterans aged vetAge+ and expiring contracts (overall >= minOverall) for picks; players whose value
+  // is mostly this season are let go x sellerDiscount; contenders who'd start him call. At most maxPerWeek a week.
+  // AV3 (#9 section 2, #10 section 1): sellers are teams whose season is worth sellerWorth or less (games left x
+  // playoff odds, ai/valuation.json value.outlook), whatever the GM's lean; buyers have playoff odds >= buyerOdds.
+  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerWorth": 0.25, "buyerOdds": 0.5,
                 "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 4 },
   // Cap dumps (MG24M): on offseason trade days, a team with cap room under `tightShare` of the cap moves its
   // most overpaid player (cut saving beyond a minimum salary >= minExcessM, cap hit above his market value)

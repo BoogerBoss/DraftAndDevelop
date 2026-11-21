@@ -56,6 +56,43 @@
     // A deadline seller discounts (trades.json deadline.sellerDiscount) only players whose value is at least this
     // share in Y1 (#9 section 10: veterans and expiring deals; young stars keep their price).
     "sellerY1Share": 0.5,
-    "worldAgePenalty": 0.3
+    "worldAgePenalty": 0.3,
+    // AV3 roster value: starters 1, first backups insurance, the rest depth; an empty starting slot in season plays
+    // someone nowGap under replacement.
+    "roster": { "insurance": 0.15, "depth": 0.02, "nowGap": 5 },
+    // AV3 the pick horizon factor (#9 section 5): this GM's horizon weight in the seasons a drafted player plays
+    // against a balanced GM's, clamped horizonMin-horizonMax.
+    "picks": { "horizonMin": 0.75, "horizonMax": 1.2 }
+  },
+
+  // AV3 trades (#9 sections 4-6, 10).
+  "trades": {
+    // Roster value (valuation.h roster_value): starters in full, the first backups x insurance (the chance the
+    // starter misses time), the rest x depth; in season an empty starting slot plays someone nowGap under
+    // replacement.
+    // Roster slots: each extra body coming in costs the marginal value of the weakest player it would cut (in
+    // season) or slotCostOffseason (the 90-man offseason).
+    "slotCostOffseason": 0.5,
+    // The Day 3 pile (Rob 2026-11-20): extra picks from day3FromRound on (beyond the team's own one per round) in one
+    // draft count x pileDiscount in turn (the least valuable take the steepest), softened for GMs who trade picks
+    // away (pileTradesPicksPerPoint per point from 10). Firsts and Day 2 picks are always full value.
+    "day3FromRound": 4, "pileDiscount": [0.9, 0.8, 0.7], "pileTradesPicksPerPoint": 0.03,
+    // The star floor: when a player in the top starTopShare at his position (the team's view) goes, the package's two
+    // best assets must be worth starFloor of him.
+    "starTopShare": 0.03, "starFloor": 0.5,
+    // The body count: free agents within bodyGap of the replacement level count as bodies it can get now.
+    "bodyGap": 8,
+    // Resends: the same proposal within resendDays gets the same answer; a third annoys the GM for annoyedDays.
+    "resendDays": 7, "annoyedDays": 3,
+    // Where an unset pick lands: the original team's win share from the team's read of its roster after the trade,
+    // regressed toward .500 by seasons ahead (projection weight 0.6 next season, 0.3 two out, 0.15 later); the chart
+    // averaged over a bell of slots around it, +/- spread = two sd (spreadThisSeason x the share of this season left +
+    // spreadFloor while it plays).
+    "pickSlots": { "regress": [0.6, 0.3, 0.15], "spread": [6, 8, 8], "spreadThisSeason": 6, "spreadFloor": 1 },
+    // Conditions (#9 section 6): only these kinds, snap share in steps of 10 %, games started in steps of 2, one
+    // round; the chance from the team's own projection, clamped minChance-maxChance.
+    "conditions": { "kinds": ["snap_share", "games_started", "playoffs", "re_signed", "pro_bowl"],
+                    "minChance": 0.05, "maxChance": 0.95, "starterShare": 0.85, "backupShare": 0.3, "shareScale": 0.12, "startsScale": 3.0,
+                    "playoffLine": 0.56, "playoffScale": 0.06, "proBowlTop": 0.5, "proBowlGood": 0.2 }
   }
 }

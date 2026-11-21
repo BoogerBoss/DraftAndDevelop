@@ -82,3 +82,49 @@ no lean.
 **V15. Role per season from the projected depth chart only.** The old starter-at-a-need tiers (1.25, 1.35 from
 `need_gap`) are dropped from player value: need belongs to AV3's marginal team value and AV7's needs list. Data:
 trades.json `roleScale` starter / firstBackup / backup.
+
+## AV3
+
+**V16. The roster value behind marginal trade value.** #9 §4: team strength from each starting slot's v(r) × its
+snap share, plus depth insurance for the first backup. Choice: per season and group, the players sorted by
+contribution (keep × games × (v(r) − v(rep)) × position × the contract's factor); the best `starters` count in full,
+the next `starters` × 0.15 (insurance), the rest × 0.02; a starter below replacement counts negative, a weak backup
+costs nothing. Groups, not package slots: #12's per-slot snap shares can replace the group order later. Data:
+`value.roster`.
+
+**V17. Losing a starter in season.** #9 §10.4: for Y1 the replacement is only who the team can get now. Choice: Y1's
+roster value counts only the players it holds; a starting slot with nobody left plays someone 5 points under the
+replacement level (`nowGap`), and the body-count rule (V20) counts the practice squad and free agents. Later seasons
+fill an empty slot at replacement (value 0).
+
+**V18. Roster slots.** Each extra body in beyond the bodies out costs, in season, the marginal value of the weakest
+player (by World::value) it would cut; in the 90-man offseason a flat 0.5. Data: `trades.slotCostOffseason`.
+
+**V19. The Day 3 pile order.** #9 §4.3 lists × 0.9, × 0.8, then × 0.7 "least valuable first". Choice: the extras are
+ranked by value and the least valuable take the steepest cut (the best extra pick × 0.9). A pick-trading GM's
+discount is softened 3 % a point above 10 (sharpened below). Data: `trades.pileDiscount`, `pileTradesPicksPerPoint`.
+
+**V20. The star floor and the body count.** Star = top 3 % of rostered players at his group in the team's own
+belief; his value is the owner's asking value (tags included); the package's two best assets are the incoming picks
+and each incoming player's marginal value to the roster without the star. Body count: healthy rostered players at the
+group plus the practice squad, plus free agents within 8 of the replacement level, must reach policy.json's
+`minimumByGroup`. Data: `trades.starTopShare`, `starFloor`, `bodyGap`.
+
+**V21. Where an unset pick lands.** The original team's chance of winning a game from the team's read of that roster
+after the trade (the same logistic as season worth); this season's pick uses the record so far plus the games left;
+later seasons regress toward .500 (0.6 / 0.3 / 0.15 by seasons ahead). The chart is averaged over a bell of slots
+(± spread = two sd; ±6 next season, ±8 later; this season ±6 × the share left + 1). A bell rather than a flat window
+because with few teams a flat window covers the whole round and stops responding. Data: `trades.pickSlots`.
+
+**V22. Condition chances.** Snap share and games started: whether he projects to start for the team that will hold
+him (0.85 × games available) or back up (0.3), against the threshold on a logistic; playoffs: that team's odds; re-signed:
+the projection's keep chance; Pro Bowl: top 3 % at his group 0.5, top 8 % 0.2, else 0.03. All clamped 5–95 %. A
+condition is one round in either direction; snap share in 10 % steps; games started in 2s. Data: `trades.conditions`.
+
+**V23. Resends apply to your proposals.** `answer_trade` keeps the answer for 7 days; the third identical proposal
+records a hard-ball reputation event and the GM takes no calls from that team for 3 days. AI GMs never resend (their
+offers come from the loop), so they call `evaluate_trade` directly. The relationship hit itself is #42 / #5.
+
+**V24. Deadline sellers and buyers.** Sellers: season worth ≤ 0.25, whatever the GM's lean (a 2–9 team is ~0.15);
+buyers: playoff odds ≥ 0.5. The weekly caps (`maxPerWeek`, deadline-day max) stay until AV7 replaces them with the
+loop. Data: trades.json `deadline.sellerWorth`, `buyerOdds`.
