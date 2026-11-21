@@ -681,6 +681,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    across the season), not game by game; excused absences that never count as benching (injury, rest after a clinch,
    a snap limit after injury, the 4th quarter of a blowout); telling him first (a short talk, his personality and mood
    deciding how he takes it); and players with a big ego or a contract year who may still grumble.
+   **Full rework of promise types (Rob 2026-11-21, from #40):** promises are **internal only**, between you and the
+   player ("you'll start if your grade is 70+", "you'll start next year", "you'll start when X retires"). Breaking one
+   ruins that relationship and, if he is influential, spreads trust issues across the team (#5, #6). Settle the list of
+   promise types and their conditions. The old public tags split (#40): **trade tags** (Untouchable, Not for sale,
+   Listening, For sale) are messages to other GMs only; everything else on 03 R2's list (Franchise player,
+   Cornerstone, Day 1 starter, Future starter, Developing, Bridge, Veteran leader) is reviewed here as a promise or
+   dropped. **Roles offered in contract talks** are #45's lever, not a promise.
 8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
 
 **Roster and market** (design 9 and 10 together)
@@ -814,7 +821,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **review of the GM labels** (Gambler, Moneyball, Old guard, Patient builder, All in, Cutthroat → Ruthless). Rob
     2026-11-20: no new win-now lean ("dynasty"); review the labels here instead.
 45. **Contract structure value and contract bets:** how a player values each part of a deal and how AI teams build
-    offers around cap timing. Today a player judges the total plus preference discounts and a length preference;
+    offers around cap timing. **Also scope (Rob 2026-11-21, from #40):** the **types of incentives** (likely and
+    not-likely-to-be-earned, playing time, statistical, honours, per-game roster bonuses, escalators) and **contract
+    options** (team and player options, option bonuses, void years, no-trade clauses) to offer; and **roles as a
+    lever in talks**: offer starter, backup, star or a named role to move the needle or meet a good player's
+    expectations. A role offered is written into the deal's terms; not sticking to it aggravates him and, if he is
+    influential, spreads to others (#5, #6). Today a player judges the total plus preference discounts and a length preference;
     nothing values bonus vs salary, guarantees, incentives or escalators. **Starting point (Rob 2026-11-20):**
     - **His dollar weights** (placeholders): signing bonus 1.00 · fully guaranteed salary 0.95 · injury-only guarantee
       ~0.80 · non-guaranteed salary falling each year out by his own read of the chance he's cut first · roster bonus
@@ -896,6 +908,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 59. **Practice-squad and call-up pay** (Rob 2026-11-21, from #12): practice-squad salaries (restricted vs veteran
     rates), pay for a call-up week, poaching offers that must pay a 53-man salary, and whether any of it counts against
     the cap. Decide what is worth modelling.
+60. **Tampering and early contact** (Rob 2026-11-21, from #40): talking to other teams' players, coaches or staff
+    before the rules allow (AI teams and you), the chance of being caught, and the cost (relationships first, then
+    league penalties: fines, lost picks, voided deals). Ties to #53's "caught" model.
+61. **Multi-team trades** (Rob 2026-11-21, from #40): three-team deals in the trade screen and the AI, for the rare
+    cases they make sense (a third team taking salary or a pick).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

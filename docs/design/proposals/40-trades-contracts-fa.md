@@ -54,6 +54,15 @@ Agreed so far; these override the sections below where they differ.
   promises' costs and #7's nuance; "role tags" is not a term. Ripples to settle at fold-in: 03 R2, 00 §13, #11's "Make
   it a tag", #12's start promises.
 
+- **Trade tags' purpose (Rob):** they tell other GMs your price. For sale and Listening draw **more** offers; Not for
+  sale and Untouchable make them offer **more** (≈1.25× and ≈1.6×, set for testing and tuning). No other effect.
+- **Promises are internal only** (between you and the player); their types are reworked in #7. **Roles as a
+  negotiation lever** (offer starter, backup, star) are #45, which also scopes incentive types and contract options.
+- **Renegotiation:** the real rule replaces the 26-week block: a veteran's first renegotiation any time; after that,
+  a raise only 12 months after the last one.
+- **Engine questions:** Q1–Q9 yes (Q4 by the real rule above; Q9 adds incentives and contract options to #45's
+  scope). Q10 waits. Backlog #60 tampering and early contact, #61 multi-team trades added.
+
 ## Principles
 1. **One engine for everyone.** AI teams, your delegated GM and your staff's suggestions build deals the same way.
 2. **Never the truth.** Every AI gate reads the team's own fogged view (#9). Today several gates read true overall
