@@ -90,6 +90,8 @@
     "effects": { "lowballAsk": 0.02, "insultAsk": 0.04 },
     "concede": { "quick": 0.5, "fair": 0.35, "tough": 0.2 }, "concedePerRating": 0.01,
     "coolingDays": { "extension": 28, "freeAgency": 2, "openingDay": 1 },
-    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6 }
+    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6 },
+    // AV6: agents start a step warmer with a GM whose relationships rating is warmFrom+, a step cooler at coolTo or below.
+    "warmFrom": 16, "coolTo": 4
   }
 }

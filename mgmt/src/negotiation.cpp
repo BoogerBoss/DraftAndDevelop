@@ -613,7 +613,10 @@ std::string agent_style(const World& w, const std::string& playerId)
 int agent_relationship(const World& w, const std::string& playerId, const std::string& team)
 {
     auto it = w.agentRelation.find(agent_of(w, playerId) + "|" + team);
-    return it == w.agentRelation.end() ? 0 : it->second;
+    if (it != w.agentRelation.end()) return it->second;
+    // AV6 (#9 section 9): the GM's relationships rating sets where agents start with his front office
+    const int rel = gm_rating(w, team, "relationships");
+    return rel >= TK(w).value("warmFrom", 16) ? 1 : rel <= TK(w).value("coolTo", 4) ? -1 : 0;
 }
 
 Money opening_ask(const World& w, const std::string& team, const std::string& id)

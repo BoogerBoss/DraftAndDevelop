@@ -690,11 +690,12 @@ void fire_gm(World& w, const std::string& team, const std::string& reason)
         for (auto& s : w.st.staff)
             if (s.teamId == team && s.role == role) s.teamId.clear(); // out of a job
         Staff fresh = generate_staff(w.sd, w.pd, w.gen, w.fog, role, r.gauss(0, 1.0), team, w.st.nextStaffId, r);
+        if (std::string(role) == "General manager") w.gmPhilosophy[fresh.id] = roll_philosophy(w, r); // AV6: he brings his own
         w.st.staff.push_back(fresh);
         w.firings.push_back({w.year.season, w.today, team, role, reason});
         w.log_tx(team, std::string(role) == "General manager" ? "gm_fired" : "hc_fired", "", reason);
     }
-    w.teams.at(team).philosophy = roll_philosophy(w, r); // the new GM's philosophy
+    sync_team_philosophy(w, team); // AV6: the new GM's philosophy (on him; #9 section 9)
     assign_coach_traits(w);                              // a new head coach brings his traits
     OwnerState& o = w.teams.at(team).owner;
     o.standing = o.standingWeekAgo = O(w).at("standing").value("start", 55.0);

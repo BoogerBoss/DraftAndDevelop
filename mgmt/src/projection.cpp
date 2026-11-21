@@ -68,6 +68,16 @@ Projection build(const World& w, const std::string& team, const Player& p)
     double fit = 0;
     if (!team.empty() && w.teams.count(team) && !w.teams.at(team).roleSnaps.empty()) fit = w.schemes.fitWeight * (scheme_fit(w, team, p) - p.overall);
     double r = b.overall + fit;
+    // AV6 (#9 section 9) the analytics scale: how far the view moves with production (last season's per-snap output
+    // against what his rating predicts) rather than the scouts' eye; analytics GMs also read steeper age curves
+    const Json& A = w.valuationData.at("value").at("analytics");
+    const double an = w.teams.count(team) ? (w.teams.at(team).philosophy.get("analytics") - 10) / 10.0 : 0.0;
+    if (const auto fl = w.files.find(p.id); fl != w.files.end())
+        if (const SeasonLine* l = fl->second.line_of(w.year.season - 1); l && l->gamesActive >= A.value("minGames", 4) && l->snaps > 1) {
+            const double signal = std::clamp(l->production / l->snaps - (p.overall - 50) / 25.0, -1.0, 1.0);
+            r += std::clamp(A.value("productionBase", 0.5) + A.value("productionPerScale", 0.5) * an, 0.0, 1.0) * A.value("productionPoints", 3.0) * signal;
+        }
+    const double steeper = 1.0 + A.value("agePerScale", 0.3) * an;
     const double pot = std::max(b.potential + fit, r);
     const int first = horizon_first_season(w);
     const int n = J.value("seasons", 4);
@@ -94,8 +104,8 @@ Projection build(const World& w, const std::string& team, const Player& p)
             // before the peak he closes the gap evenly by the peak's start (at least growthShare of it a season)
             if (a < cv.peakStart) step = gap * std::max(J.at("growthShare").get<double>(), 1.0 / std::max(1.0, cv.peakStart - (a - 1)));
             else if (a <= cv.peakEnd) step = gap * J.at("peakGrowthShare").get<double>();
-            if (a > cv.peakEnd) step -= J.at("declinePerYear").get<double>() * cv.decline;
-            if (a >= cv.cliff) step -= J.at("cliffPerYear").get<double>();
+            if (a > cv.peakEnd) step -= J.at("declinePerYear").get<double>() * cv.decline * steeper;
+            if (a >= cv.cliff) step -= J.at("cliffPerYear").get<double>() * steeper;
             r += step;
             if (step > 0) grown += step;
         }

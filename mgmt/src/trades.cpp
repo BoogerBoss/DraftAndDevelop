@@ -205,6 +205,13 @@ double pick_trade_value_in(const World& w, const std::string& team, const DraftP
 {
     const Philosophy& ph = w.teams.at(team).philosophy;
     double v = pick_base_value(w, team, pk, t) * (1.0 + pick_class_adj(w, team, pk)); // MG24M: its own view of the class tier
+    // AV6 (#9 section 9): analytics GMs blend up to flatShare of a flatter chart (early seconds look better)
+    {
+        const Json& A = w.valuationData.at("value").at("analytics");
+        const double b = A.value("flatShare", 0.3) * std::max(0.0, (ph.get("analytics") - 10) / 10.0);
+        const double top = pick_value(w, 1);
+        if (b > 0 && top > 0 && v > 0) v = (1.0 - b) * v + b * top * std::pow(v / top, A.value("flatPower", 0.6));
+    }
     v *= pick_horizon_factor(w, team, pk.year); // #9 section 5: replaces the win-now multipliers on picks
     v *= 1.0 - (ph.get("trades_picks") - 10) * T(w).at("tradesPicksPerPoint").get<double>();
     // a conditional pick (#9 section 6): P x value if met + (1 - P) x value if not, P from its own view
@@ -381,6 +388,19 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
     }
     v.give = givePlayers + givePicks;
     v.get = getPlayers + getPicks - slotCost;
+    // AV6 (#9 section 9): the GM's trades rating: his judgement noise on what comes in (+/- up to noiseAtOne at
+    // trades 1, none at 20), fixed for this proposal on this day
+    {
+        int trades = 10;
+        const std::string gm = gm_of(w, team);
+        for (const auto& st : w.st.staff)
+            if (st.id == gm) trades = st.ratings[static_cast<std::size_t>(w.sd.rating("trades"))];
+        std::string key = team + "/" + std::to_string(w.today);
+        for (const auto* ids : {&t.fromPlayers, &t.toPlayers, &t.fromPicks, &t.toPicks})
+            for (const auto& id : *ids) key += "/" + id;
+        const double u = static_cast<double>(Rng::hash("judge/" + key) % 10000) / 10000.0 * 2.0 - 1.0;
+        v.get *= 1.0 + u * E.value("noiseAtOne", 0.08) * (20 - trades) / 19.0;
+    }
 
     const std::string other = answering ? t.from : t.to;
     const double margin = T(w).at("acceptMargin").get<double>() + rep_effect(w, other, "tradeCaution");

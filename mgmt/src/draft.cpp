@@ -738,6 +738,30 @@ void generate_philosophies(World& w)
         }
         t.philosophy = ph;
     }
+    migrate_gm_philosophies(w); // AV6: on the GM
+}
+
+std::string gm_of(const World& w, const std::string& team)
+{
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == "General manager") return s.id;
+    return "";
+}
+
+void migrate_gm_philosophies(World& w)
+{
+    for (auto& [id, t] : w.teams) {
+        const std::string gm = gm_of(w, id);
+        if (gm.empty()) continue;
+        if (!w.gmPhilosophy.count(gm)) w.gmPhilosophy[gm] = t.philosophy;
+        t.philosophy = w.gmPhilosophy.at(gm);
+    }
+}
+
+void sync_team_philosophy(World& w, const std::string& team)
+{
+    const std::string gm = gm_of(w, team);
+    if (!gm.empty() && w.gmPhilosophy.count(gm)) w.teams.at(team).philosophy = w.gmPhilosophy.at(gm);
 }
 
 std::string philosophy_summary(const Philosophy& p)

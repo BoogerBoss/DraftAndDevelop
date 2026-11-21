@@ -397,7 +397,7 @@ struct TeamFile {
     double valueNoise = 0; // the team's read of value (staff noise placeholder)
     TeamDepth depth;
     TeamCap cap;
-    Philosophy philosophy; // the GM's (B9)
+    Philosophy philosophy; // the GM's (B9): AV6 keeps it on the GM (World::gmPhilosophy) and mirrors it here
     Reputation reputation; // behavioural reputation and credibility (R4, #26)
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
     // schemes and game plans (Topic 4 A, MG24)
@@ -515,6 +515,9 @@ public:
     // negotiation (MG20)
     Json negotiationData, reputationData;
     std::vector<Promise> promises;
+    // AV6 (#9 section 9): each GM's philosophy, on the person (staff id -> philosophy); a team's `philosophy` is a copy of
+    // its current GM's, so a new GM brings his own and one who changes teams takes his with him
+    std::map<std::string, Philosophy> gmPhilosophy;
     // AV5 (#9 section 8): talks per player-team pair for the league year ("team|player"), and each agent's relationship
     // with each front office ("agent|team", -2 very low .. +2 very high)
     struct TalkState {

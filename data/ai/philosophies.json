@@ -1,7 +1,8 @@
 {
-  // AI GM philosophies (Topic 3 B9): seven sliding scales, 1-20 (10 = middle). The GM of every team gets
-  // one profile; labels emerge from the strongest leanings. Drafting (MG19), free agency (MG21) and
-  // trades (MG22) read them. Topic 2 personality and staff ratings sit on top.
+  // AI GM philosophies (Topic 3 B9; #9 section 9): eight dimensions, seven sliding scales 1-20 (10 = middle) plus
+  // positional values. Each GM has his own (AV6: on the person; a new GM brings his, a team's follows its GM); labels
+  // emerge from the strongest leanings. The analytics scale means production vs the scouts' eye, steeper age curves
+  // and a flatter pick chart (ai/valuation.json value.analytics).
   "scales": [
     { "key": "win_now",        "low": "Rebuild",            "high": "Win now" },
     { "key": "analytics",      "low": "Old school",         "high": "Analytics" },
@@ -25,6 +26,6 @@
     { "label": "Old guard",       "when": { "-analytics": 6, "-ruthless": 7 } },
     { "label": "Patient builder", "when": { "-win_now": 7, "-trades_picks": 7 } },
     { "label": "All in",          "when": { "win_now": 15, "fa_spender": 13 } },
-    { "label": "Cutthroat",       "when": { "ruthless": 15 } }
+    { "label": "Ruthless",        "when": { "ruthless": 15 } }
   ]
 }

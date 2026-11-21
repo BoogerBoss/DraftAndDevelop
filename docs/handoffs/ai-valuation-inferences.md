@@ -199,3 +199,31 @@ Tags, tenders and extensions now clear the flag, and front-loading skips benefit
 
 **V37. F72's ceiling raised.** With carryover priced up to +30 %, 20 seasons ran 95 % → 84–86 % (mean 85.5; was 82.3
 before F72). The ceiling bound late, so it is +60 % now (V25). Data: `market.carryMax` 0.6.
+
+## AV6
+
+**V38. The philosophy on the GM.** #9 §9 (Rob: yes, it moves with him). Choice: `World::gmPhilosophy` holds each GM's
+philosophy by staff id; a team's `philosophy` stays as a copy of its current GM's so every reader is unchanged. The
+migration copies each team's philosophy to its GM (GMs who have one keep it); a fired GM keeps his, out of a job, and
+the new GM brings a freshly rolled one. GMs don't move between teams yet (the carousel hires new people), so "takes it
+with him" is ready but unused. Code: `draft.cpp` (`gm_of`, `migrate_gm_philosophies`, `sync_team_philosophy`),
+`owner.cpp`.
+
+**V39. What the analytics scale does.** #9 §9 (Rob: yes as written): (1) production vs the scouts' eye: the
+projection's starting read moves by (0.5 + 0.5 × (analytics − 10) ÷ 10) × 3 points × last season's per-snap output
+against what his rating predicts (−1..1, at least 4 games) — 0 for the oldest school, 3 points at 20; (2) decline
+× (1 + 0.3 × the same lean); (3) picks blend up to 30 % of a flatter chart (top × (v ÷ top)^0.6) above 10. Backlog #52
+reviews the analytics system as a whole. Data: `value.analytics`.
+
+**V40. GM skill.** Trades: ± up to 8 % judgement noise on what comes in at trades 1, none at 20, fixed per proposal and
+day. Negotiation: AV5 (V34). Cap management: the existing core-extension chance (unchanged). Relationships: agents start
+a step warmer with a GM rated 16+, a step cooler at 4 or below; rumour accuracy comes with AV8. Data:
+`trades.noiseAtOne`, negotiation.json `talks.warmFrom`, `coolTo`.
+
+**V41. Difficulty.** #9 §9: management difficulty shifts AI GM and AI scout ratings only. No difficulty setting exists in
+the code yet (backlog #51 reviews difficulty); nothing built. The hook is the GM and scout ratings every rule above
+reads.
+
+**V42. The label.** "Cutthroat" becomes "Ruthless" (#24 Q7, #10 §3). The team identity "Cutthroat" (culture.json) is a
+different thing and stays. 00 §13's list of eight dimensions (Q1) is the design session's to edit; philosophies.json now
+says eight.

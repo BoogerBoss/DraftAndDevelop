@@ -62,7 +62,13 @@
     "roster": { "insurance": 0.15, "depth": 0.02, "nowGap": 5 },
     // AV3 the pick horizon factor (#9 section 5): this GM's horizon weight in the seasons a drafted player plays
     // against a balanced GM's, clamped horizonMin-horizonMax.
-    "picks": { "horizonMin": 0.75, "horizonMax": 1.2 }
+    "picks": { "horizonMin": 0.75, "horizonMax": 1.2 },
+    // AV6 the analytics scale (#9 section 9; Rob 2026-11-20): the view moves with production by productionBase +
+    // productionPerScale x (analytics - 10) / 10 (0 for the oldest school, 1 at 20) x productionPoints x last season's
+    // per-snap output against his rating (-1..1, at least minGames); decline x (1 + agePerScale x the same); picks blend
+    // flatShare x (analytics - 10) / 10 of a flatter chart (top x (v / top)^flatPower).
+    "analytics": { "productionBase": 0.5, "productionPerScale": 0.5, "productionPoints": 3.0, "minGames": 4, "agePerScale": 0.3,
+                   "flatShare": 0.3, "flatPower": 0.6 }
   },
 
   // AV3 trades (#9 sections 4-6, 10).
@@ -84,6 +90,8 @@
     "bodyGap": 8,
     // Resends: the same proposal within resendDays gets the same answer; a third annoys the GM for annoyedDays.
     "resendDays": 7, "annoyedDays": 3,
+    // AV6 the GM's trades rating: +/- noiseAtOne judgement noise on what comes in at trades 1, none at 20.
+    "noiseAtOne": 0.08,
     // Where an unset pick lands: the original team's win share from the team's read of its roster after the trade,
     // regressed toward .500 by seasons ahead (projection weight 0.6 next season, 0.3 two out, 0.15 later); the chart
     // averaged over a bell of slots around it, +/- spread = two sd (spreadThisSeason x the share of this season left +

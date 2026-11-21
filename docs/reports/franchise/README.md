@@ -18,12 +18,12 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Seattle Evergreens |
-| 2028 | Madrid Imperials |
-| 2029 | DC Statesmen |
-| 2030 | Philadelphia Founders |
-| 2031 | Nashville Troubadours |
-| 2032 | DC Statesmen |
-| 2033 | Boston Freedom |
-| 2034 | Denver Prospectors |
-| 2035 | Atlanta Firebirds |
-| 2036 | Vancouver Orcas |
+| 2028 | Minneapolis Pines |
+| 2029 | Carolina Charm |
+| 2030 | Baltimore Harbormasters |
+| 2031 | Vancouver Orcas |
+| 2032 | Baltimore Harbormasters |
+| 2033 | London Swans |
+| 2034 | Mexico City Quetzales |
+| 2035 | New York Skyline |
+| 2036 | Nashville Troubadours |

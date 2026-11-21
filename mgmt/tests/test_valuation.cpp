@@ -13,6 +13,7 @@
 #include "footballmgmt/trades.h"
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/owner.h"
 
 using namespace fmgmt;
 
@@ -284,7 +285,7 @@ TEST_CASE("AV3 picks: Day 3 piles are discounted, firsts never; an unset pick la
     double fv = 0;
     for (const auto& pk : L.w.picks)
         if (pk.id == firsts[0]) fv = pick_trade_value_in(L.w, L.B, pk, &f);
-    CHECK(evaluate_trade(L.w, L.B, f).get == doctest::Approx(fv));
+    CHECK(evaluate_trade(L.w, L.B, f).get == doctest::Approx(fv).epsilon(0.09)); // AV6: within the GM's judgement noise
     // A's first, as B sees it, is worth less when A takes B's best players in the same trade
     std::vector<std::string> stars;
     for (const char* g : {"QB", "WR", "CB", "Edge"})
@@ -545,4 +546,64 @@ TEST_CASE("AV5 our valuation band and the AI's talks")
     const Ask a = player_ask(L.w, p->id, L.A);
     const bool ok = ai_extend(L.w, L.A, p->id, a.years, a.apy);
     if (ok) CHECK(L.w.contracts.at(p->id).apy() <= a.apy * 102 / 100);
+}
+
+TEST_CASE("AV6 GMs as people: the philosophy is the GM's; a new GM brings his own; Ruthless is the label")
+{
+    Lab L;
+    const std::string gm = gm_of(L.w, L.A);
+    REQUIRE_FALSE(gm.empty());
+    REQUIRE(L.w.gmPhilosophy.count(gm));
+    CHECK(L.w.gmPhilosophy.at(gm).scale == L.w.teams.at(L.A).philosophy.scale);
+    fire_gm(L.w, L.A, "test");
+    const std::string fresh = gm_of(L.w, L.A);
+    CHECK(fresh != gm);
+    REQUIRE(L.w.gmPhilosophy.count(fresh));
+    CHECK(L.w.gmPhilosophy.at(fresh).scale == L.w.teams.at(L.A).philosophy.scale);
+    CHECK(L.w.gmPhilosophy.count(gm)); // the old GM keeps his, out of a job
+    // the label list says Ruthless, not Cutthroat
+    bool ruthless = false;
+    for (const auto& l : L.w.draftData.philosophy.at("labels")) ruthless = ruthless || l.at("label").get<std::string>() == "Ruthless";
+    CHECK(ruthless);
+}
+
+TEST_CASE("AV6 the analytics scale: production moves the view; steeper age curves; a flatter pick chart")
+{
+    Lab L;
+    auto& ph = L.w.teams.at(L.A).philosophy.scale;
+    // a veteran with a big production season last year
+    Player* p = nullptr;
+    for (Player* q : L.w.on_team(L.A, Status::Roster))
+        if (q->age >= 31 && q->group != "ST") { p = q; break; }
+    REQUIRE(p);
+    SeasonLine& line = L.w.file(p->id).line(L.w.year.season - 1, L.A);
+    line.gamesActive = 16;
+    line.snaps = 16;
+    line.production = 16 * ((p->overall - 50) / 25.0 + 1.0); // a full point a snap above what his rating predicts
+    ph["analytics"] = 1;
+    L.w.today += 1;
+    const Projection old = project(L.w, L.A, *p);
+    ph["analytics"] = 20;
+    L.w.today += 1;
+    const Projection fresh = project(L.w, L.A, *p);
+    CHECK(fresh.seasons[0].median > old.seasons[0].median + 1.0);
+    // steeper decline for the analytics GM (from his Y1 read)
+    CHECK(fresh.seasons[0].median - fresh.seasons[3].median > old.seasons[0].median - old.seasons[3].median);
+    // a flatter chart: a second-rounder against a first
+    const int year = L.w.upcoming_draft_year() + 1;
+    const auto r1 = picks_in_round(L.w, L.A, 1, year), r2 = picks_in_round(L.w, L.A, 2, year);
+    REQUIRE(!r1.empty());
+    REQUIRE(!r2.empty());
+    auto ratio = [&]() {
+        double a = 0, b = 0;
+        for (const auto& pk : L.w.picks) {
+            if (pk.id == r1[0]) a = pick_trade_value(L.w, L.A, pk);
+            if (pk.id == r2[0]) b = pick_trade_value(L.w, L.A, pk);
+        }
+        return b / a;
+    };
+    ph["analytics"] = 10;
+    const double plain = ratio();
+    ph["analytics"] = 20;
+    CHECK(ratio() > plain);
 }
