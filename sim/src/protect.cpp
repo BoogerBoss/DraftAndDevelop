@@ -79,7 +79,7 @@ void PassPlay::declare_protection(bool run)
         const bool walked_up = p.x <= 2 && abs(p.y) > 6;
         if (!box && !walked_up) continue;
         off.push_back({i, p});
-        ++side_count[p.y >= 0 ? 0 : 1];
+        if (abs(p.y) > Scalar(0.5)) ++side_count[p.y > 0 ? 0 : 1]; // #34 round 3: dead centre counts for neither
     }
     // The line owns 5 - 4 down = one off-ball defender: the Mike, the lowest |y| + 0.3 x depth,
     // a yard better on the side with more threats.
@@ -89,8 +89,10 @@ void PassPlay::declare_protection(bool run)
     int mike = off.empty() ? -1 : off[0].d;
     const int next_mike = off.size() > 1 ? off[1].d : -1;
     const Scalar mike_y = off.empty() ? Scalar(0) : off[0].p.y;
-    // Slide toward the side with more threats; a tie goes to the Mike's side.
-    int slide = side_count[0] > side_count[1] ? 1 : side_count[1] > side_count[0] ? -1 : (mike_y >= 0 ? 1 : -1);
+    // Slide toward the side with more threats; a tie goes to the Mike's side, and a Mike in the middle
+    // sends it away from the back (he has the man side; #34 round 3 - ties went left, 57% of slides).
+    const int back_away = w_.body(receivers_[4]).pos.y > 0 ? -1 : 1;
+    int slide = side_count[0] > side_count[1] ? 1 : side_count[1] > side_count[0] ? -1 : (abs(mike_y) > Scalar(0.5) ? (mike_y > 0 ? 1 : -1) : back_away);
 
     // Declaration error (13 4.2 step 7): 0.30 x (1 - the centre's pre-snap read) x the look's
     // difficulty - 0.5 against four down and one off-ball linebacker, 1.5 against a mug, three

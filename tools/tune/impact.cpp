@@ -504,6 +504,10 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast)
     all.push_back({"HBpow", "", "", "", false, [](Team& t, int v) { t.receivers[4].break_tackle = t.receivers[4].trucking = t.receivers[4].balance = v; }});
     all.push_back({"HBvis", "", "", "", false, [](Team& t, int v) { t.receivers[4].vision = v; }});
     all.push_back({"HBrec", "", "", "", false, [](Team& t, int v) { t.receivers[4].hands = t.receivers[4].route_running = t.receivers[4].anticipation = v; }});
+    // The tight end's two halves (#34 round 3).
+    all.push_back({"TErec", "", "", "", false, [](Team& t, int v) { t.tight_end.route_running = t.tight_end.hands = t.tight_end.speed = t.tight_end.release = t.tight_end.ball_skills = t.tight_end.anticipation = v; }});
+    all.push_back({"TEblk", "", "", "", false, [](Team& t, int v) { t.te_block.strength = t.te_block.technique = t.te_block.footwork = t.te_block.anticipation = v; }});
+    all.push_back({"TEspd", "", "", "", false, [](Team& t, int v) { t.tight_end.speed = v; }});
     // The left end, one rating at a time (#34 step 4).
     all.push_back({"LEspd", "", "", "", false, [](Team& t, int v) { t.rush[0].speed = v; }});
     all.push_back({"LEfin", "", "", "", false, [](Team& t, int v) { t.rush[0].finesse_moves = v; }});
@@ -553,7 +557,7 @@ int run_diag(int games, const char* ids, const char* lvls)
         while (*p && *p != ',') ++p;
         if (*p) ++p;
     }
-    enum { DROP, SACK, ATT, COMP, INT, PYDS, SEP, TIGHT, CONT, PBU, YAC, RUSH, RYDS, AWAY, PRESS, TTT, BLIND, BINT, BPLAY, DLANE, DMIN, FATT, FCOMP, FYDS, FSEP, FCONT, FINT, FPBU, N };
+    enum { DROP, SACK, ATT, COMP, INT, PYDS, SEP, TIGHT, CONT, PBU, YAC, RUSH, RYDS, AWAY, PRESS, TTT, BLIND, BINT, BPLAY, DLANE, DMIN, FATT, FCOMP, FYDS, FSEP, FCONT, FINT, FPBU, SLL, SLR, HSL, HSR, FSL, FSR, JET, PDL0, PDL3, PDLM, CHIP, N };
     const std::string want = std::string(",") + ids + ",";
     for (const Slot& s : all) {
         if (want.find(std::string(",") + s.id + ",") == std::string::npos) continue;
@@ -586,6 +590,15 @@ int run_diag(int games, const char* ids, const char* lvls)
                     } else {
                         x[DROP] += 1;
                         x[PRESS] += r.pressured;
+                        x[SLL] += r.slide > 0;
+                        x[SLR] += r.slide < 0;
+                        x[HSL] += r.protection == Protection::HalfSlideL;
+                        x[HSR] += r.protection == Protection::HalfSlideR;
+                        x[FSL] += r.protection == Protection::SlideL || r.protection == Protection::SevenL || r.protection == Protection::MaxL;
+                        x[FSR] += r.protection == Protection::SlideR || r.protection == Protection::SevenR || r.protection == Protection::MaxR;
+                        x[JET] += r.protection == Protection::Jet;
+                        x[CHIP] += r.chip;
+                        if (r.pressured) { x[PDL0] += r.pressure_by == 0; x[PDL3] += r.pressure_by == 3; x[PDLM] += r.pressure_by == 1 || r.pressure_by == 2; }
                         if (r.outcome == PassOutcome::Sack) x[SACK] += 1;
                         else if (r.thrown_away) x[AWAY] += 1;
                         else if (r.target >= 0 && !r.scramble) {
@@ -626,6 +639,12 @@ int run_diag(int games, const char* ids, const char* lvls)
                             s.id, v, o == 0 ? "home off" : "away off", 100 * x[SACK] / x[DROP], 100 * x[PRESS] / x[DROP], 100 * x[AWAY] / x[DROP],
                             100 * x[COMP] / x[ATT], 100 * x[INT] / x[ATT], x[PYDS] / x[ATT], x[TTT] / x[ATT], x[SEP] / x[ATT], 100 * x[TIGHT] / x[ATT],
                             100 * x[CONT] / x[ATT], 100 * x[PBU] / x[ATT], x[YAC] / max(1.0, x[COMP]), x[RYDS] / max(1.0, x[RUSH]), 100 * x[BLIND] / x[ATT], 100 * x[BINT] / max(1.0, x[BLIND]), 100 * x[BPLAY] / max(1.0, x[BLIND]), x[DLANE] / max(1.0, x[BLIND]), 100 * x[DMIN] / max(1.0, x[BLIND]));
+            }
+            for (int o = 0; o < 2; ++o) {
+                const double* x = t + o * N;
+                std::printf("%-7s %3d   sides (%s): count slide L %4.1f%% R %4.1f%% | half slide L %4.1f%% R %4.1f%% full L %4.1f%% R %4.1f%% jet %4.1f%% chip %4.1f%% | pressure by DL0 %4.1f%% DL3 %4.1f%% inside %4.1f%% of drops\n", s.id, v,
+                            o == 0 ? "home off" : "away off", 100 * x[SLL] / x[DROP], 100 * x[SLR] / x[DROP], 100 * x[HSL] / x[DROP], 100 * x[HSR] / x[DROP],
+                            100 * x[FSL] / x[DROP], 100 * x[FSR] / x[DROP], 100 * x[JET] / x[DROP], 100 * x[CHIP] / x[DROP], 100 * x[PDL0] / x[DROP], 100 * x[PDL3] / x[DROP], 100 * x[PDLM] / x[DROP]);
             }
             for (int o = 0; o < 2; ++o) {
                 const double* x = t + o * N;

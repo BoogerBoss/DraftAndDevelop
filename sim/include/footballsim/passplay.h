@@ -873,6 +873,7 @@ private:
     int cutoff_ol_ = -1;                 // the backside tackle cutting off
     int te_ = -1;                        // the tight end's receiver index (11 personnel), -1 none
     int te2_ = -1;                       // 12 personnel: the second tight end
+    Scalar back_side_ = -1;              // the back's side on a pass (+1 left; #34 round 3)
     int fb_ = -1;                        // 21 / 22 personnel: the fullback
     int wing_ = -1;                      // 13 / 22 personnel: the wing tight end (in the #1's place on his side)
     int flex_ = -1;                      // 11 personnel, flexed: the tight end in the slot (not in-line: te_ is -1)

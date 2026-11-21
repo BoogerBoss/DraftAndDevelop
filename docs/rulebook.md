@@ -38,7 +38,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 | | B: left #2 (slot) | (-1, 9) |
 | | X: right #2 (slot) | (-1, -9) |
 | | Y: right #1 | (-0.5, -19) |
-| | RB | (-5, -1.5) |
+| | RB | (-5, -1.5); 11-on-11 passes: (-5, ±1.5), away from the tight end (none: by the seed; #34 round 3) |
 | | Line LT LG C RG RT (11-on-11) | x -0.7, y 3.1 / 1.5 / 0 / -1.5 / -3.1 |
 | Defense | D0 left corner, D1 right corner | set by the call |
 | | D2 left nickel, D3 right nickel | |
@@ -416,7 +416,9 @@ middle as a robber instead.
   - **The Mike:** five linemen own the four down and one more - the off-ball threat with the lowest
     |y| + 0.3 x depth, a yard better on the side with more threats. (Cover 2, 3, 4: the middle
     linebacker.)
-  - **The slide:** toward the side with more threats; a tie goes to the Mike's side.
+  - **The slide:** toward the side with more threats (a threat within half a yard of the middle counts
+    for neither side); a tie goes to the Mike's side, and a Mike in the middle sends it away from the
+    back, who has the man side (#34 round 3, T: the middle counted as left, so 57% of slides went left).
   - **Wrong calls:** chance 0.30 x (1 - the centre's anticipation) x the look (0.5 against four down
     and one off-ball linebacker, 1.5 against a mug, three off-ball threats on one side or a
     disguised shell, 1.0 otherwise). A QB with better decisions re-rolls with his own; his call
@@ -2752,3 +2754,15 @@ entry in the section it belongs to.
   left, dagger's deep dig always went to receiver A: a 99 WR2 was worth a third of a 99 WR1.)
 - The back's speed is left alone (Rob: breakaway runs are real); the gap to the receivers closes from
   their side. League (400 games): 21.8 points, 2.77 sacks, 7.17 a pass.
+
+### Round 3 (Rob, 2026-11-21: the tight end and the right tackle)
+- **The tight end's window** (section 15): a tight end (in-line, flexed or a wing) gets 0.5 of the
+  route runner's part of the catch window and of the in-stride catch; wide receivers and the back keep
+  all of it. (Round 2 made a 99 tight end +2.9 a game, over half the QB.)
+- **The right tackle** (section 1, the count): on a pass the back always stood on the QB's right, so
+  the right side had a pickup and a chip next to it. The left end drew 25% more pressure than the
+  right on even teams, a 60 left tackle gave up 4.4 sacks a game against a 60 right tackle's 4.0, and
+  a 99 right tackle was worth a quarter of a 99 left tackle. Now the back lines up away from the tight
+  end (10 personnel: by the seed), and a defender in the middle no longer counts as the left side's
+  threat. Even teams: pressure from each end 2.3% / 2.4% of dropbacks; a 60 left / right tackle 4.16 /
+  4.18 sacks a game.

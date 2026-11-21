@@ -293,3 +293,30 @@ TEST_CASE("the protection menu calls every protection over a run of looks, and i
         CHECK(a.hash() == b.hash());
     }
 }
+
+TEST_CASE("#34 round 3: the back lines up away from the tight end, and the slide isn't tilted to one side")
+{
+    // On a pass the back stood on the right every snap (the right side always had its pickup and chip),
+    // and a defender in the middle counted as the left's threat (57% of slides went left).
+    for (int te : {1, -1}) {
+        PassSetup s = eleven(kSmash, Coverage::Cover3, 7);
+        s.personnel = 11;
+        s.te_side = te;
+        PassPlay p(s);
+        const Scalar y = p.world().body(p.receiver(4)).pos.y;
+        MESSAGE("tight end " << std::string(te > 0 ? "left" : "right") << ": the back at y " << y << ", slide " << p.slide_side());
+        CHECK(y * Scalar(te) < 0);
+    }
+    int left = 0, n = 0;
+    for (int i = 0; i < 400; ++i) {
+        PassSetup s = eleven(kSmash, i % 2 ? Coverage::Cover3 : Coverage::Cover1, 500 + std::uint64_t(i));
+        s.personnel = 11;
+        s.te_side = (i / 2) % 2 ? 1 : -1;
+        PassPlay p(s);
+        left += p.slide_side() > 0;
+        ++n;
+    }
+    MESSAGE("slides left " << left << " / " << n);
+    CHECK(left > n * 3 / 10);
+    CHECK(left < n * 7 / 10);
+}

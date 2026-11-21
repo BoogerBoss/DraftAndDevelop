@@ -81,3 +81,13 @@ docs/handoffs/sim-34-review.md. Rulebook section 31 lists every rule the pass ch
 | R2-3 | Short routes using the receiver's ratings | On a short throw (under 15 m) the contest shrinks with the receiver's route running (x(1 - 2.5 x (route - 0.75))); he catches it in stride (the catch's speed cost x(1 - 2.5 x (route - 0.75))). | Rob: yards after the catch and the catch window should use his ratings. |
 | R2-4 | The cover man's side of the window | Symmetric: the closest defender's man coverage grows the contest (x(1 + 3.0 x (man coverage - 0.75))), on any throw. | Otherwise the receivers' gain was the corners' loss; real elite corners close windows. CB1 rose to +1.5-1.6. |
 | R2-5 | The line | Ratings above 75 read at 75 + 0.6 x (r - 75), below 75 at full spread. | Rob: elite linemen stop pulling away, a poor one stays costly (a 60 LT -2.6 again). |
+
+## Round 3 (Rob, 2026-11-21: the tight end and the right tackle)
+
+| # | Question | Choice | Why |
+|---|---|---|---|
+| R3-1 | How much of the short-route window a tight end gets | 0.5 of the route runner's part of the window and of the in-stride catch, for an in-line, flexed or wing tight end. | Rob: fully for wide receivers, less for the tight end. It moved a 99 tight end only about 0.2 (+3.46 -> +3.25, 3,000 games). |
+| R3-2 | Where the tight end's value really comes from | Probed: receiving +3.37, blocking +0.04, speed alone +2.38. | A 75 tight end has speed 70, as do the linebackers who cover him; the grid's 99 tight end has speed 99. Reported to Rob, not changed (the grid's method sets every rating in the slot). |
+| R3-3 | Why the right tackle mattered less | On a pass the back always lined up on the QB's right, so the right side had a pickup and a chip next to it; and a defender in the middle counted as a left-side threat, tipping the slide left (57%). The left end drew 25% more pressure than the right on even teams. | Measured with `--diag` (new: slide, protection and pressure by side). |
+| R3-4 | The fix | The back lines up away from the tight end (10 personnel: by the seed); a threat within half a yard of the middle counts for neither side; a tie with the Mike in the middle slides away from the back (he has the man side). | Even teams after: pressure from each end 2.3% / 2.4% of dropbacks, a 60 LT / RT 4.16 / 4.18 sacks a game, a 99 LT / RT +0.71 / +0.46 (gap within the noise). |
+| R3-5 | Tackles still under the guards | Not changed: a 99 tackle doesn't lower sacks (3.07 against 3.00). Each end makes only about 2.5% of dropbacks' pressure against 17% from the two tackles inside, so a great tackle has little to stop. | That's line play beyond this round; reported. |

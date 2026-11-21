@@ -104,6 +104,7 @@ constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate
 constexpr Scalar kRouteWindow = Scalar(2.5); // #34 round 2: a short throw's contest, less for a route runner
 constexpr Scalar kStrideCatch = Scalar(2.5); // #34 round 2: the catch's slowdown, less for a route runner
 constexpr Scalar kCoverWindow = Scalar(3.0); // #34 round 2: the contest, more for a good cover man
+constexpr Scalar kTeRouteShare = Scalar(0.5); // #34 round 3: a tight end gets this share of the two above
 
 } // namespace
 
@@ -528,6 +529,10 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         te_ = -1;
         report_.te_flex = true;
     }
+    // The back's side on a pass (#34 round 3, T): away from the tight end; with none, by the seed.
+    // (He always stood on the right: the right side had a pickup and a chip next to it, the left end
+    // got 25% more pressure, and a 99 right tackle was worth a quarter of a 99 left tackle.)
+    if (setup.full_line) back_side_ = setup.personnel >= 11 ? -Scalar(setup.te_side > 0 ? 1 : -1) : (((setup.seed >> 13) & 1) != 0 ? Scalar(1) : Scalar(-1));
     // The defence's package (Rob 2026-11-18; T): against 12 and 21 the base defence - linebackers
     // in place of both nickels (defender 2 faces receiver 1, defender 3 receiver 2). Against 11 a
     // big nickel stays over the tight end. (T: a linebacker there too - the nickel package - took
@@ -576,6 +581,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         if (i == te2_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(-4.4) : Scalar(4.4)};
         if (i == fb_) p = {Scalar(-2.5), setup.te_side > 0 ? Scalar(-2.0) : Scalar(2.0)}; // offset behind the guard
         if (i == wing_) p = {Scalar(-1.0), setup.te_side > 0 ? Scalar(5.8) : Scalar(-5.8)}; // a yard off, outside the tight end
+        if (i == 4 && setup.run < 0) p.y = Scalar(1.5) * back_side_;
         if (i == 4 && setup.run >= 0) {
             // The back lines up away from the hole (he takes it across the QB's face) - except on
             // counter, where he's on the play side and his counter step is the fake.
@@ -2041,9 +2047,12 @@ void PassPlay::resolve_ball()
             // route runner's break leaves the defenders less of the ball, and on any throw a good cover
             // man is right on it - the contest x max(0.3, 1 - 2.5 x (his route running - 0.75) [short
             // throws only] + 3.0 x (the closest defender's man coverage - 0.75)).
+            // A tight end (in-line, flexed or a wing) gets kTeRouteShare of the route runner's part (#34
+            // round 3, Rob: the window is a wide receiver's skill, less a tight end's).
+            const Scalar route_share = inline_te(int(ri)) || int(ri) == flex_ || int(ri) == wing_ ? kTeRouteShare : Scalar(1);
             {
                 Scalar f = 1;
-                if (length(b.pos - throw_from_) < 15) f -= kRouteWindow * (unit(setup_.receivers[ri].route_running) - Scalar(0.75));
+                if (length(b.pos - throw_from_) < 15) f -= route_share * kRouteWindow * (unit(setup_.receivers[ri].route_running) - Scalar(0.75));
                 if (closest_k < 7) f += kCoverWindow * (unit(setup_.defenders[closest_k].man_coverage) - Scalar(0.75));
                 contest *= max(Scalar(0.3), f);
             }
@@ -2117,7 +2126,7 @@ void PassPlay::resolve_ball()
                                               Scalar(0), Scalar(1));
                     // In stride (#34 round 2): a route runner catches it on the move - the difficulty x max(0,
                     // 1 - 2.5 x (route running - 0.75)), so he keeps more of his speed into the run after it.
-                    const Scalar stride = clamp(1 - kStrideCatch * (unit(setup_.receivers[ri].route_running) - Scalar(0.75)), Scalar(0), Scalar(1.5));
+                    const Scalar stride = clamp(1 - route_share * kStrideCatch * (unit(setup_.receivers[ri].route_running) - Scalar(0.75)), Scalar(0), Scalar(1.5));
                     const Scalar diff_r = clamp(diff * stride, Scalar(0), Scalar(1));
                     report_.catch_difficulty = diff_r;
                     w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff_r) * b.params.mass), false);
