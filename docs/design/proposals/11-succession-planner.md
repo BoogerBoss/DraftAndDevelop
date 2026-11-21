@@ -1,6 +1,7 @@
 # #11 Succession planner — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation order. Not current until approved._
+_Status: proposal for Rob's review (2026-11-18; visual rewritten 2026-11-21 with Rob: the scheme-shaped field, five
+lines per spot, players out of contract disappear). Group 6. Not current until approved._
 
 ## What exists today
 
@@ -59,26 +60,61 @@ For each player, role and future season (placeholders throughout):
   (tender), **tag possible**, or **free agent**, from the contract and accrued seasons (03 B2–B6).
 
 ### 2. The future depth chart
-**Where:** a **Plan** view (a pill in the sub-row) on **Team → Depth chart and packages** (09 Seg 1 sections), so it
-sits beside the live chart. **Columns:** this season and the next two (**3 seasons**, labelled by year: 2027 · 2028 ·
-2029). **Rows:** the starting slots of your base packages (offence, defence, special teams; the packages from #12 and 04
-A3), grouped by position.
+**Where:** a **Plan** view (a pill in the sub-row) on **Team → Depth chart and packages** (09 Seg 1 sections; #12), so it
+sits beside the live chart.
 
-Each cell shows:
+**The field (Rob 2026-11-21).** A toggle at the top: **Offence / Defence / Special teams**. The side is drawn in the
+**shape of your scheme**: each spot is a position name with its players under it, laid out where they line up. A 3-4
+defence:
+
+```
+                 S                    S
+   CB              Mike        LB              CB
+          OLB    DE     NT     DE    OLB
+```
+
+A 4-3 shows four down linemen and three linebackers; the offence shows its base personnel (e.g. 11: the line, the tight
+end, the receivers split out, the QB and the back). **Package spots:** the base shape plus every extra spot your scheme
+uses for about a third of snaps or more (placeholder), marked with the package: "Nickel CB", "Dime", "12 personnel TE".
+A 3-4 team that lives in nickel sees eleven base spots and a twelfth, the nickel corner. Package spots get the same
+flags as base spots. **Special teams** shows the specialists (K, P, LS, returners) and the special-teams core.
+
+**Seasons:** a **season selector** above the field: this season and the next three (**4 seasons**, Rob 2026-11-20;
+labelled by year: 2027 · 2028 · 2029 · 2030). Picking a season redraws the same field with that season's projection.
+
+**Five lines under every spot, always** (Rob 2026-11-21):
+- **Auto-filled** with your own players for that season, best projected first. Only players under contract or team
+  control count.
+- **Anyone can go on any line:** a draft pick ("2028 R1"), a prospect from your board, a trade target, a free agent, or
+  one of your own players moved up or down. A placed entry stays on the line you put it on; the auto-fill fills the
+  lines around it.
+- **Placed entries are marked** with what they are: Pick, Prospect, Trade target, FA, Planned re-sign.
+- **Fewer than five players:** the leftover lines show "Open".
+- Names are short (initial and surname) so every stack fits on the field.
+
+**Looking ahead: players out of contract disappear** (Rob 2026-11-21). In a later season, anyone whose contract has
+ended and who would be an unrestricted free agent is **not shown**, so you see plainly that he is gone. The auto-filled
+players move up and the best remaining one becomes the starter. If he is below the starter bar, the spot gets a
+**Hole** flag and a marker naming who left: "Starter gone: J. Smith (UFA 2028)". If you have placed someone on line 1
+for that season, the flag shows as planned ("Planned: 2028 R1"). Players under **team control** stay with a chip
+(Option, RFA, ERFA, Tag?), and so do players you have marked to re-sign or extend.
+
+**At each spot, under each name** (kept short so the shape stays readable):
 | Item | Example | Rule |
 |---|---|---|
-| Projected starter | **Okafor**, 29 | The best projected player under team control that season (or pencilled, §4) |
 | Projected overall | 78 ▮▮▯▯ | Plain value + meter (09 6g); range in Why? |
-| Contract chip | "UFA after 2028" · "Rookie deal ends 2028" · "Option year" · "RFA" · "Tag?" | From the contract; facts, no meter |
+| Markers | contract chip "UFA after 2028" · a flag icon | From the contract; flags from §3 |
+
+**On click or hover**, the rest:
+| Item | Example | Rule |
+|---|---|---|
+| Contract | "Rookie deal ends 2028" · "Option year" · "RFA" · "Tag?" | Facts, no meter |
 | Development word | Room to grow / In his prime / Starting to decline | progression.md §10, projected |
 | Risk words | Decline risk: High · Injury risk: Moderate · Risk of leaving: Possible | Staff estimates (03 #28), fogged; risks on #24's ladder G, risk of leaving on its likelihood ladder E |
-| Next man up | "Next: Ruiz 71 ▮▯▯▯" | One line, the projected backup |
+| Your marks | Planned re-sign · Let walk · Placed as Trade target | §4 |
 
-A season where the projected starter is a free agent shows him **greyed** with his risk of leaving and the next
-player under control below him; the flag (§3) says what to decide.
-
-Under the grid, a **cap strip** per season: committed cap, dead money, the projected cap (03 B1; announced a year ahead
-once #17 lands) and room, from the existing cap table.
+Under the field, a **cap strip** for the selected season: committed cap, dead money, the projected cap (03 B1;
+announced a year ahead once #17 lands) and room, from the existing cap table.
 
 ### 3. Flags
 The planner finds needs by rules (placeholders), each with a severity by season:
@@ -102,10 +138,10 @@ The planner finds needs by rules (placeholders), each with a severity by season:
   other flags never become to-do items (09 6g, no flood).
 
 ### 4. Your plan (pencil marks)
-- **Drag to plan:** move a player into a future cell ("Jones to RG in 2028"), or mark a planned **re-sign**,
-  **extension**, **let walk** or **cut**.
-- **Placeholders:** pencil a **draft pick** ("2028 R1"), a **shortlist player** (a trade target or upcoming free agent), or
-  "**free agent**" into a cell. They show in a pencilled style, with no projection beyond what you know of the player.
+- **Place anyone on any line** of any spot and season (§2): one of your players ("Jones to RG in 2028"), a **draft
+  pick** ("2028 R1"), a **prospect**, a **trade target** or a **free agent**; or mark a planned **re-sign**,
+  **extension**, **let walk** or **cut**. Placed entries show in a pencilled style, with no projection beyond what you
+  know of the player.
 - **Private:** pencil marks are your notes; agents, players and AI teams never see them. **"Make it a tag"** turns a
   planned starter into a public Future starter tag (03 R2), with its promise and credibility rules.
 - **Flags respect the plan:** a hole you have pencilled shows as "Planned: 2028 R1" in a muted style, so the flag stays
@@ -114,12 +150,13 @@ The planner finds needs by rules (placeholders), each with a severity by season:
   plan fits.
 
 ### 5. Other teams
-On a **team page** (6c, Roster and depth chart tab) the same Plan view, **read-only and fogged** by your scouts, with
-public contract facts. It shows what they will need ("they need a LT by 2028"), which feeds the trade finder's likely
+On a **team page** (6c, Roster and depth chart tab) the same Plan field, **read-only and fogged** by your scouts, with
+public contract facts and auto-filled lines only. It shows what they will need ("they need a LT by 2028"), which feeds the trade finder's likely
 partners (09 5b) and the pro report (00 §8). Their plans (pencil marks, tags in mind) are never visible.
 
 ## What you see
-- **Plan pill** on Team → Depth chart and packages: the 3-season grid, cap strip, flags in the context column's Needs tab,
+- **Plan pill** on Team → Depth chart and packages: the scheme-shaped field with the Offence / Defence / Special teams
+  toggle and the season selector, cap strip, flags in the context column's Needs tab,
   Suggestions beneath.
 - **Why? on a projected overall** (09 6e): "Projected 78 in 2028 (range 73–83): now 74 (±3, OL coach practice report),
   room to grow, two seasons of growth expected, age 25 then; what would raise it: another season of reports." Contributions
@@ -136,7 +173,7 @@ teams do not pencil; they act.
 ## Interactions
 - **#9 AI valuation:** uses r_y and the projected role per season from this engine.
 - **#10 league moves:** the AI needs list is this planner.
-- **#12 depth charts:** the current column is the live chart (with your pins); planner pencil marks never change the live
+- **#12 depth charts:** this season's field is the live chart (with your pins); planner pencil marks never change the live
   chart.
 - **progression.md / #2 / #25:** the projection's inputs (profiles, curves, bands, exactness).
 - **#24 / #30 (Groups 5 and 1):** the risk words and how much Why? shows.
@@ -154,18 +191,18 @@ teams do not pencil; they act.
 ## Build notes
 - One `projection` module (shared with #9 and #10): per player, role and season, median and range, plus team-control
   status; per team's view (fog).
-- The Plan view's data: rows from the team's base packages; cells computed on open and cached weekly.
-- Pencil marks stored per team (user only): cell overrides and placeholders; never read by AI.
-- Flags as data rules (`data/roster/planner.json`: starter-bar percentile, thin margin, which risk words fire).
+- The Plan view's data: spots from the scheme's base formation plus package spots over the snap-share threshold
+  (`planner.json`); five lines per spot, computed on open and cached weekly.
+- Pencil marks stored per team (user only): placed entries per spot, line and season; never read by AI.
+- Flags as data rules (`data/roster/planner.json`: starter-bar percentile, thin margin, package-spot snap share, which risk words fire).
 - Replace `need_gap` / `need_bonus` / `neediest_group` with the needs list (via #10).
-- Export the planner grid for Unreal; saves migrate forward.
+- Export the planner field (spots, lines, flags) for Unreal; saves migrate forward.
 
 ## Questions for Rob
-1. **Three seasons** (this season + two). Or this + three, to cover a whole rookie deal? _Recommend three, as the backlog
-   says; a fourth column can come later._
+1. **Four seasons** (this season + three), covering a whole rookie deal and matching #9. _Recommend yes._
 2. **A Plan pill on the Depth chart screen** rather than a new screen. _Recommend yes (no new screen, one click)._
 3. **Private pencil marks, with "Make it a tag" to go public.** _Recommend yes._
-4. **Show other teams' Plan view (fogged, read-only).** _Recommend yes; it powers trade-partner hints._
+4. **Show other teams' rosters projected (fogged, read-only), never their plans.** _Recommend yes; it powers trade-partner hints._
 5. **Starter bar = the 25th-percentile starter league-wide** by your staff's view. _Recommend yes; tune later._
 6. **Flags reach the to-do list only for dated decisions.** _Recommend yes (09 6g)._
 7. **Decline shown only as risk words**, never as a projected cliff age. _Recommend yes: the cliff age stays hidden._
