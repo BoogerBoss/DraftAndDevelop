@@ -2,6 +2,13 @@
 
 _Status: proposal for Rob's review (2026-11-18). Group 7 of the implementation order. Not current until approved._
 
+
+**Resting a promised starter (Rob 2026-11-21, from #12):** a start promise needs nuance, so resting him for a game
+near the season's end doesn't make him angry. To design here: promises judged over a window (starts or snap share
+across the season), not game by game; excused absences that never count as benching (injury, rest after a clinch,
+a snap limit after injury, the 4th quarter of a blowout); telling him first (a short talk, his personality and mood
+deciding how he takes it); and players with a big ego or a contract year who may still grumble.
+
 ## What exists today
 
 **Docs**

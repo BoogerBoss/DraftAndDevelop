@@ -1,6 +1,47 @@
-# #12 Saved depth charts and keeping your changes — proposal
+# #12 Roster management: depth charts, keeping your changes and the roster — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 6 of the implementation order. Not current until approved._
+_Status: **approved by Rob 2026-11-21** with every question yes and the changes in "Rob's changes" below, which
+override the sections they name. #39's roster scope is merged in as Part B. Group 6. Folded into 00 §13. Every number
+is a placeholder to tune._
+
+## Rob's changes (2026-11-21)
+- **Names:** "pin" is retired. A placement you make is **Locked** (staff never change it, in any mode) or **Set** (a
+  soft move: delegated staff may overwrite it). You choose when you move a player; Set is the default. Read "pin" in the
+  sections below as Locked or Set. (Q1)
+- **Injuries on the chart (replaces §2's covering):** the chart stays in your order. An unavailable player stays in his
+  spot, greyed with an injury (or suspension) icon, and loses his number; everyone below moves up a number (the old #2
+  shows 1, and so on). When he is available again he takes his number back. The chart needs no touching for injuries;
+  it forces a review only when a player leaves the team (traded, cut, retired) or an extreme case (a position change,
+  a package the scheme dropped).
+- **"Head coach sets chart" button:** a full refresh to the head coach's chart (taking over a team, or a clean slate);
+  the camp-opening suggestion (§6) is the same action offered once a year.
+- **Pin lengths and triggers** are agreed in principle and need fleshing out (Q3, Q4). Add a preset trigger **"Up by
+  21+ in the 4th quarter"**: an in-game switch, so the sim must accept a second chart and its condition from management
+  (integration notes).
+- **A trigger that would bench a promised starter waits for you** (Q5, yes). Resting a promised starter needs nuance (a
+  rest game near the season's end must not anger him): designed in #7 (promises with conditions).
+
+## Part B: the roster (#39, approved 2026-11-21)
+- **Practice-squad protections (Rob's rule, a deliberate change from the real league's weekly four):** **4 a season**,
+  assigned at any time (start with 2, add 2 later). Once assigned a protection can't move to another player; if a
+  protected player is signed to the 53, cut or leaves, the slot is spent until next season. A protected player can't be
+  signed away by another team. Staff suggest who.
+- **Cut-down day** (a hard stop): every player with the staff's keep ranking and a suggested cut list; bubble players
+  marked; per player, practice-squad eligibility, the chance he's claimed on waivers (likelihood word) and the dead money
+  and cap saving of a cut. **Filters by position** and a **table of player count by position against minimums** (the
+  league has none on the 53 beyond game-day rules, so these are the staff's recommended counts, e.g. QB 2, OL 8, K 1,
+  flagged when under).
+- **Game-day call-ups:** up to 2 practice-squad players a game, 3 a season each, made at the Saturday stop; staff
+  suggest them from injuries; the count shows on the player.
+- **IR and return designations:** IR for at least 4 games; 8 return designations a season; the camp lists (can't
+  practise yet). The doctor suggests IR or keeping him active from his expected weeks out.
+- **Waivers:** claim order by the real rules; staff flag worthwhile claims with #9's values; you place claims and see
+  the result the next day. **To-do only on days the scouts flag someone** (1–3 players and why); otherwise the wire
+  lives on the Waivers tab.
+- **Roster-limit warnings:** a counter strip (Active 53/53 · Practice squad 15/16 · Return designations 5/8 · call-ups
+  used); a move is blocked only when it is illegal, with ways to fix it.
+- **The roster page:** tabs **All**, Active, Practice squad, Reserve (IR, camp lists, suspended), Waivers.
+- Backlog: #58 poaching and roster games, #59 practice-squad and call-up pay.
 
 ## What exists today
 

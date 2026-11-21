@@ -500,8 +500,17 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## 13. Building the roster
 - **Roster (03 #1–3, R1):** 53, game day 48 (47 unless 8 OL) + emergency third QB. Practice squad 16 (10 restricted ≤ 2
-  accrued seasons + 6 unrestricted), **4 protected** from poaching, 3 call-ups per player a season, +1 international
+  accrued seasons + 6 unrestricted), **4 protected a season** from poaching (#12), 3 call-ups per player a season, +1 international
   slot. Depth chart with sub packages, auto-filled. IR, cuts, waivers (pro rules).
+- **Roster management (#12, approved 2026-11-21; proposals/12-saved-depth-charts.md):** every depth chart entry is
+  Auto (staff), **Set** (yours; delegated staff may overwrite) or **Locked** (yours; never changed). An unavailable
+  player stays in his spot greyed with an icon and the numbers below move up; he slots back when available; only a
+  player leaving or an extreme case forces a review. Saved charts with scopes and triggers (incl. up 21+ in the 4th
+  quarter); a trigger that would bench a promised starter waits for you; Auto starters change only when beaten by 2+
+  points; snap limit tags; "Head coach sets chart". **Practice-squad protections: 4 a season** (Rob's rule; assigned
+  any time, never moved, spent if he leaves the squad). Cut-down screen with position filters and counts against the
+  staff's minimums; call-ups at the Saturday stop; IR with 8 return designations; waivers to the to-do only when scouts
+  flag someone; roster-limit strip; roster page tabs All, Active, Practice squad, Reserve, Waivers.
 - **Tags (03 R2):** one public list: Franchise player · Cornerstone · Day 1 starter · Future starter · Developing ·
   Bridge · Veteran leader · Not for sale · Listening · For sale. Each sets the player's expectations, guides staff use,
   and changes AI approaches. **Breaking a tag costs credibility** (trading a "Not for sale" player: most with him and
@@ -666,7 +675,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
    uniting behind a demand, holdout → public trade demand, letting an agent seek a trade.
 7. **Promises with conditions:** measurable targets with tracked progress (e.g. "start if your grade is 70+ over 4
-   games").
+   games"). **Resting a promised starter (Rob 2026-11-21, from #12):** a start promise needs nuance, so resting him for a game
+   near the season's end doesn't make him angry. To design here: promises judged over a window (starts or snap share
+   across the season), not game by game; excused absences that never count as benching (injury, rest after a clinch,
+   a snap limit after injury, the 4th quarter of a blowout); telling him first (a short talk, his personality and mood
+   deciding how he takes it); and players with a big ego or a contract year who may still grumble.
 8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
 
 **Roster and market** (design 9 and 10 together)
@@ -676,7 +689,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 10. ~~**League moves and news:**~~ **Done (approved 2026-11-20; proposals/10-league-moves-news.md).** what generates AI–AI trades, signings, cuts and league-wide injuries, and how the
     transaction log becomes news with the AI GM's real "why". The storyteller keeps stories and decision cards.
 11. ~~**Succession planner:**~~ **Done (approved 2026-11-21; proposals/11-succession-planner.md).** a 3-season future depth chart with contract ends, cliff ages and rookie-deal dates.
-12. **Roster management** (merged with #39, Rob 2026-11-20): saved depth charts and a rule that the AI keeps your
+12. ~~**Roster management**~~ **Done (approved 2026-11-21; proposals/12-saved-depth-charts.md).** (merged with #39, Rob 2026-11-20): saved depth charts and a rule that the AI keeps your
     manual changes (proposal 12), plus #39's scope: practice-squad protections, the cut-down to 53, elevations and
     call-ups, IR and return designations, waivers and claims, roster-limit warnings, and the roster page.
 
