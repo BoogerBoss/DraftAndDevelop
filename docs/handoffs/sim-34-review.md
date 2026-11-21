@@ -93,3 +93,46 @@ before.
 
 - **The coaching adapter:** `mgmt/fog-scouting` isn't merged into main, so per the brief it wasn't built.
 - The special-teams units (addendum part 5) are next; they get their own review (sim-st-review.md).
+
+## Round 2 (Rob's answers, 2026-11-20)
+
+What changed (rulebook section 31, round 2; choices R2-1 to R2-5):
+- **The line** is flattened only above 75, so a bad lineman stays costly.
+- **Short routes:** on a short throw the contest shrinks with the receiver's route running, and he catches it in
+  stride.
+- **Cover men:** the closest cover man's man coverage grows the contest.
+- **Designed-side concepts** (dagger, mesh) are mirrored toward the better outside receiver.
+
+The grid (3,000 games a cell, the full engine, special-teams slots included):
+
+| Slot | At 99 / at 60 | Step 4 | Note |
+|---|---|---|---|
+| QB | **+5.0** / -6.2 | +5.2 / -7.2 | |
+| Tight end | +2.9 / -0.8 | +1.4 | now over half the QB |
+| Left / right end | +2.6 / +1.6 | +1.7 / +0.6 | |
+| WR1 / WR2 | +1.7 / +1.3 | +1.0 / -0.4 | WR2 fixed by the mirror |
+| Back | +1.3 / -1.8 | +2.4 | below the receivers now |
+| CB1 / CB2 | +1.5 / +0.7 | +0.7 / +0.2 | |
+| Mike | +1.5 | +1.2 | |
+| Sam / Will | +1.6 | +0.4 | covers the tight end in the nickel now |
+| Tackles L / R | +1.3 / +0.3 (60: -2.4 / -1.7) | +1.0 / +0.4 | the right tackle stays low |
+| Guards | +0.8 / +1.0 | +0.6 / +0.5 | |
+| Special teams coordinator | +1.0 / -0.4 | - | scaled down overnight |
+| Kicker / punter | +0.5 / +0.2 | +0.1 / 0.0 | |
+
+**Watch items: two pass (the back below the receivers; a 99 TE beats a 60 TE), four don't.**
+- **QB lead:** the tight end (+2.9) is just over half the QB (+2.5).
+- **Tackle over guard:** the right tackle is low in every grid today (+0.3 to +0.9), so the tackles' mean (+0.8)
+  is under the guards' (+0.9).
+- **Corners over the Mike:** their mean (+1.1) is under the Mike (+1.5).
+- **Kicker:** he sits above the right tackle (you said leave it).
+
+`position-values.json` stays **pending**.
+
+Likely next steps if you want another round:
+- **The right tackle:** why the right side matters less. Probably the protections: the half slide's default side
+  and where help goes.
+- **The tight end:** the short-route window could apply only to wide receivers, or less to the tight end.
+- **CB2 vs CB1:** CB2 is consistently lower, also a left/right asymmetry.
+
+League (400 games): 21.8 points, 2.77 sacks, 7.17 yards a pass.

@@ -96,11 +96,14 @@ constexpr Scalar kDefPbuBs = Scalar(0.18);
 // flat 0.4 left 5.5 yards after the catch, NFL ~5.1; a flat 0.55 gave 5.3).
 constexpr Scalar kCatchSlowEasy = Scalar(0.35);
 constexpr Scalar kCatchSlowHard = Scalar(0.95);
-constexpr Scalar kTipInt = Scalar(0.045); // #34 fix pass: was 0.06 (x0.75 with the other picks)
+constexpr Scalar kTipInt = Scalar(0.045); // a contested ball off the receiver's hands, picked by the nearest defender (#34: was 0.06, x0.75 with the other picks)
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
-constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate QB leads it away from the nearest defender (m) // a contested ball off the receiver's hands, picked by the nearest defender
+constexpr Scalar kPlaceAway = Scalar(0.6); // #34 fix pass: the most an accurate QB leads it away from the nearest defender (m)
+constexpr Scalar kRouteWindow = Scalar(2.5); // #34 round 2: a short throw's contest, less for a route runner
+constexpr Scalar kStrideCatch = Scalar(2.5); // #34 round 2: the catch's slowdown, less for a route runner
+constexpr Scalar kCoverWindow = Scalar(3.0); // #34 round 2: the contest, more for a good cover man
 
 } // namespace
 
@@ -556,6 +559,17 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         report_.nickel_lb_left = lb_left;
     }
     for (int k = 0; k < 7; ++k) report_.linebackers[std::size_t(k)] = lb_[std::size_t(k)];
+    // A concept designed to one side is run to the star (#34 round 2): if the other side's #1 is clearly
+    // the better receiver (quality by more than 0.05), the routes and the read are mirrored - A's route
+    // to Y, B's to X - and the read starts on his side. (T: designed left, dagger's deep dig and its first
+    // read always went to receiver A: a 99 on the right gained a third of what a 99 on the left did.)
+    {
+        const PassConcept& c = pass_concept();
+        if (c.side != 0 && !c.te_concept && setup.run < 0) {
+            const int mine = c.side > 0 ? 0 : 3, other = c.side > 0 ? 3 : 0;
+            mirror_ = receiver_quality(other) > receiver_quality(mine) + Scalar(0.05);
+        }
+    }
     auto spot_of = [&](int i) {
         Vec2 p = kReceiverSpots[i];
         if (i == te_) p = {Scalar(-0.5), setup.te_side > 0 ? Scalar(4.4) : Scalar(-4.4)};
@@ -2023,6 +2037,16 @@ void PassPlay::resolve_ball()
                 contest += (2 - dd) / 2; // a rusher in coverage (a lineman's hands: no swipe of his own here)
                 best_bs = max(best_bs, Scalar(0.3));
             }
+            // The catch window (#34 round 2, Rob 2026-11-20): on a short throw (under 15 m of air) a
+            // route runner's break leaves the defenders less of the ball, and on any throw a good cover
+            // man is right on it - the contest x max(0.3, 1 - 2.5 x (his route running - 0.75) [short
+            // throws only] + 3.0 x (the closest defender's man coverage - 0.75)).
+            {
+                Scalar f = 1;
+                if (length(b.pos - throw_from_) < 15) f -= kRouteWindow * (unit(setup_.receivers[ri].route_running) - Scalar(0.75));
+                if (closest_k < 7) f += kCoverWindow * (unit(setup_.defenders[closest_k].man_coverage) - Scalar(0.75));
+                contest *= max(Scalar(0.3), f);
+            }
             const bool contested = contest > 0;
             report_.contested = report_.contested || contested;
             // Pass interference (rulebook 21): a defender within 1 m of the target as the ball gets
@@ -2091,8 +2115,12 @@ void PassPlay::resolve_ball()
                     const Scalar diff = clamp(Scalar(0.45) * (1 - placed) + Scalar(0.25) * off_t + (behind ? Scalar(0.3) : Scalar(0)) +
                                                   Scalar(0.35) * min(Scalar(1), contest),
                                               Scalar(0), Scalar(1));
-                    report_.catch_difficulty = diff;
-                    w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff) * b.params.mass), false);
+                    // In stride (#34 round 2): a route runner catches it on the move - the difficulty x max(0,
+                    // 1 - 2.5 x (route running - 0.75)), so he keeps more of his speed into the run after it.
+                    const Scalar stride = clamp(1 - kStrideCatch * (unit(setup_.receivers[ri].route_running) - Scalar(0.75)), Scalar(0), Scalar(1.5));
+                    const Scalar diff_r = clamp(diff * stride, Scalar(0), Scalar(1));
+                    report_.catch_difficulty = diff_r;
+                    w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff_r) * b.params.mass), false);
                 }
                 start_carry(ch.id, setup_.receivers[ri]);
                 return;
@@ -2427,7 +2455,7 @@ Route PassPlay::route_of(int i) const
         return c.routes[static_cast<std::size_t>(left || i == 4 ? i : 3 - i)];
     }
     if (i == fb_) return Route::Flat; // the fullback leaks to the flat on his side
-    return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(i)];
+    return i == te_ && c.te_route >= 0 ? static_cast<Route>(c.te_route) : c.routes[static_cast<std::size_t>(mirror_ && i < 4 ? 3 - i : i)];
 }
 
 const LinemanRatings& PassPlay::pair_blocker(std::size_t k) const

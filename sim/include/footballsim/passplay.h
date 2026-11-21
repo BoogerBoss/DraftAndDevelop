@@ -834,6 +834,7 @@ private:
     int steps_used_ = 0;
     Scalar step_start_ = 0;      // the step starts (after the switch)
     Scalar step_noise_ = 0;      // his misjudgement of windows on this step (m)
+    bool mirror_ = false;        // a designed-side concept run to the other side's star (#34 round 2)
     int nickel_slot_ = 2;        // the nickel package's defensive back: slot 2 or 3 (#34 step 2b)
     bool blind_ = false;         // this step he misses the help in a receiver's throwing lane (#34 fix pass: decisions)
     BodyId jumper_ = kNoBody;    // ... and he was still unseen when the ball went: he jumps the throw

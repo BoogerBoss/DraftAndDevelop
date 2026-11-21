@@ -71,3 +71,13 @@ docs/handoffs/sim-34-review.md. Rulebook section 31 lists every rule the pass ch
 | L6 | Calibrating sacks back | The QB's slip chance at arm's reach 0.15 -> 0.19 (the break-sack stand-in 0.5 -> 0.7). The counter's base (0.3375) was tried at 0.30 and 0.38: sacks didn't move monotonically (2.88 / 3.09; the line's chaos), so it stays. | A league-level knob that doesn't change how any rating spreads. Sacks 2.76. |
 | L7 | Holding | Discipline isn't flattened. | A test caught a 100-discipline blocker holding: holding is about him, not the win curve. |
 | L8 | Fast mode | Not re-checked here: the line calibration it relies on (section 29) was made on the old line. | Rob deferred fast mode's retest to backlog #46; noted for it. |
+
+## Round 2 (Rob's answers, 2026-11-20)
+
+| # | Question | Choice | Why |
+|---|---|---|---|
+| R2-1 | The back's speed | Left alone. | Rob: breakaway runs are real; close the gap from the receivers' side. |
+| R2-2 | Why WR2 (the right #1) gained so little | The designed-side concepts (dagger left, mesh right) always gave the left #1 the deep dig and first read. Now a designed concept is mirrored - routes and read - to the other side's #1 when he's the better receiver by more than 0.05 of quality. | A 99 WR2 went from +0.4 to +1.3-1.4. Real coordinators flip a concept to feature their star. |
+| R2-3 | Short routes using the receiver's ratings | On a short throw (under 15 m) the contest shrinks with the receiver's route running (x(1 - 2.5 x (route - 0.75))); he catches it in stride (the catch's speed cost x(1 - 2.5 x (route - 0.75))). | Rob: yards after the catch and the catch window should use his ratings. |
+| R2-4 | The cover man's side of the window | Symmetric: the closest defender's man coverage grows the contest (x(1 + 3.0 x (man coverage - 0.75))), on any throw. | Otherwise the receivers' gain was the corners' loss; real elite corners close windows. CB1 rose to +1.5-1.6. |
+| R2-5 | The line | Ratings above 75 read at 75 + 0.6 x (r - 75), below 75 at full spread. | Rob: elite linemen stop pulling away, a poor one stays costly (a 60 LT -2.6 again). |

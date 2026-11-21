@@ -72,8 +72,9 @@ LinemanRatings LinemanRatings::edge_rusher(int value)
 LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
+    // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves})
-        *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
+        if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
 

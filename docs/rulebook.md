@@ -1169,7 +1169,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   0.35 x a placement near 0. By where the ball comes down instead, interceptions fell to 1.4%; by
   the flight with the old rates they rose to 5.5%, passes defensed 23%.)
 - **Receiver at the ball:**
-  - **Contest:** every defender within 2 m contests it. The closest gets a swipe first:
+  - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man). The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x ball skills) x (1 - 1.2 x (the receiver's ball skills - 0.75))
     (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass);
     interception 0.053 x weight x ball skills if within 1 m. weight = (2 - his distance) / 2.
@@ -1235,7 +1235,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 `RushPair` (drill.cpp). HANDOFF decision 20: physics moves them, ratings rolls decide.
 - **The ratings line play reads** (#34 step 4, section 31): every lineman rating that sets his body and
   his hand fight - strength, footwork, technique, balance, anticipation, speed, power and finesse moves
-  - is read at 75 + 0.6 x (rating - 75) (`line_play_ratings`; discipline isn't). And strength's drive
+  - is read at 75 + 0.6 x (rating - 75) **above 75 only** (`line_play_ratings`; discipline isn't; #34
+  round 2, Rob: a poor lineman keeps his full cost). And strength's drive
   force is 1137.5 + 300 x (strength - 0.75) N (it was 650 + 650 x strength, 1137.5 at 75). Both leave
   75 as it was and flatten the curve: one rating tier swung the one-on-one from a quarter of the reps
   to 70%.
@@ -2738,3 +2739,16 @@ entry in the section it belongs to.
 - **Calibration:** the flatter line gave 2.9 sacks a game; the QB's slip chance at arm's reach is
   0.19 at 75 (the break-sack stand-in 0.5 -> 0.7; section 14). Holding (discipline) isn't flattened.
 - League (400 games): 21.9 points, 2.76 sacks, 4.01 a carry, 7.14 a pass.
+
+### Round 2 (Rob's answers, 2026-11-20)
+- **The line flattened only at the top** (section 16): ratings above 75 read at 75 + 0.6 x (rating -
+  75), below 75 at full spread. A 60 left tackle costs 2.6 points a game again (1.9 after step 4).
+- **Short routes** (section 15): on a throw under 15 m of air the contest is x max(0.3, 1 - 2.5 x (the
+  receiver's route running - 0.75) + 3.0 x (the closest defender's man coverage - 0.75)) - on deeper
+  throws the defender's term only; and a route runner catches it in stride - the catch's difficulty
+  (which sets the speed it costs him) x (1 - 2.5 x (route running - 0.75)).
+- **The star's side** (section 14): a concept designed to one side (dagger, mesh) is mirrored - routes
+  and read - when the other side's #1 is the better receiver by more than 0.05 of quality. (Designed
+  left, dagger's deep dig always went to receiver A: a 99 WR2 was worth a third of a 99 WR1.)
+- The back's speed is left alone (Rob: breakaway runs are real); the gap to the receivers closes from
+  their side. League (400 games): 21.8 points, 2.77 sacks, 7.17 a pass.

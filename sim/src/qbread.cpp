@@ -378,7 +378,7 @@ void PassPlay::start_step(Scalar at)
 int PassPlay::choose_side()
 {
     const PassConcept& c = pass_concept();
-    if (c.side != 0) return c.side;
+    if (c.side != 0) return mirror_ ? -c.side : c.side; // (mirrored to the star, #34 round 2)
     if (c.te_concept) return te_ < 0 || setup_.te_side > 0 ? 1 : -1; // his side (10 personnel: the left slot is the Y)
     const Scalar r = unit(setup_.qb.decisions);
     // The deep players and the down safety, as they stand.
