@@ -869,19 +869,25 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     draft's position shifts. Runs in the 11v11 sim (proposal: proposals/34-position-impact.md).
 
 **Added 2026-11-19 (Rob, during the #3 review)**
-35. **Player and prospect traits:** design a list of traits for players and prospects (things a player *is* that
-    the rolls alone don't express), how they are rolled (#2's generator, odds not types), what each one does and how
-    scouts describe it. Known so far: **a prospect who enters the league at about 13 in his best scheme** (the old
-    "System product" idea, now a trait; unnamed for now, #3 §6). Also decides the **Scheme guru** coach trait's
-    effect (#3 Q6: scheme learning speed vs position retraining) so player and coach traits follow one model (#27).
-36. ~~**What scouting reveals, and how fast**~~ — **done:** approved 2026-11-20 (proposals/36-scouting-reveals.md);
-    see §8. Original note (Rob 2026-11-20, from #25): align % scouted with everything that can be
-    revealed: **unlock tiers** (at what % a scout becomes aware of traits, personality, hidden ratings, tendencies,
-    injury proneness, verdicts, letters, bands); how **personality** fits the %s (interviews, visits); **how much %
-    each kind of scouting gives** (film, games, the combine, visits, pro scouting, passive reads, practice reports);
-    **public floors** by player type (other teams' drafted rookies, undrafted, starters, veterans); the league-year
-    fall. Starting point: #25's S-curve (0–25 % the absolute essentials, 25–75 % the fundamental evaluation, 75–100 %
-    fine tuning) and #25's public floors (placeholders). 02 F1's letter and verdict tiers are the existing ladder.
+35. **Traits: full review, every person** (Rob 2026-11-22; expanded from "player and prospect traits"). One pass over
+    traits for **everyone in the one person model** (#27): players and prospects, coaches and coordinators, GMs and
+    executives, scouts, medical and S&C staff, agents, owners and media. A trait is something a person **is** that his
+    ratings, personality and tendencies don't already express. Scope:
+    - **The list per kind of person**, shared where the same idea fits more than one (a "film junkie" player and coach;
+      a "networker" scout, agent and GM), with no trait duplicating a rating, a personality trait (#27) or a tendency
+      (#74).
+    - **How they're rolled:** odds from the generator (#2 for players; staff, agents and owners at creation and as
+      careers grow, #68 backgrounds), never set types; how many a person has; whether they can be gained or lost
+      (a coach earning "Quarterback whisperer" from results).
+    - **What each does** in numbers, small and specific; positive and negative traits, and mixed ones.
+    - **How you learn them:** scouting and tape for players (#36's tracks), reputation and track record for staff and
+      executives, scout notes and media for others; fogged like hidden ratings.
+    - **Display:** words on the one person page (#71), with #70's naming rules.
+    - **Known so far:** the prospect who enters at about 13 in his best scheme (old "System product"; unnamed, #3
+      §6); the coaches' **Scheme guru** (#3 Q6: scheme learning speed vs position retraining); 02's tape traits
+      (scouting observations, to reconcile with this list).
+    - **Soak:** how common each trait is, and that no trait dominates value (#69).
+    Group 10b (with archetypes and the draft board).
 
 **Added 2026-11-20 (Rob, during the #36 review)**
 37. **Confirm archetypes:** the play-style archetypes per group (positions.json; three names used by two groups:
@@ -1100,16 +1106,32 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
 
-78. **Facilities: types and tiers, full pass** (Rob 2026-11-22). Today (§14, 06 U5) five types at levels 1–5
+78. **Facilities: full scoping** (Rob 2026-11-22; expanded the same day). Today (§14, 06 U5) five types at levels 1–5
     (training, medical centre, film and analytics, weight room, stadium amenities), bought at steep cost, about a
-    season to build, declining without reinvestment; nothing says what each level does. Scope: the **full list of
-    types** (others to consider: nutrition and recovery, practice fields and indoor facility, rehab and sports science,
-    player lounge and family areas, academy or youth programme, team HQ and offices, stadium itself); **what each tier
-    does** in numbers (development speed, injury recovery and prevention, fog and game prep, wear, revenue, and free
-    agents' and coaches' interest as a "facilities" preference); costs, build times, upkeep and decline; **diminishing
-    returns** so no type is a must-max; how the owner (#15) and budget (#49) fund them; how AI teams invest; a new or
-    relocated stadium (§1); how players and coaches see them (a facilities preference, the visit in #40's free
-    agency); the screen. Soak: spread of tiers across the league over 20 seasons, rich and poor markets both viable.
+    season to build, declining without reinvestment; nothing says what each level does. Scope, in full:
+    - **More facilities** (Rob): the full list, each with one clear job and no overlap. To consider: practice fields
+      and an indoor facility (practice quality, weather), weight room, nutrition and recovery (fatigue, wear), medical
+      centre and rehab (injury recovery, prevention), sports science (load management, the medical staff's reads),
+      film and analytics (game prep, fog, #14), meeting rooms and install space (scheme learning, #3), a player
+      lounge and family areas (mood, free agents' interest), a youth or academy programme (local prospects, fans),
+      team HQ and offices (business staff, staff interest), scouting offices or regional hubs (scouting reach), the
+      stadium itself (capacity, atmosphere, revenue) and stadium amenities (suites, concessions), a training-camp site
+      (camp quality, fans).
+    - **Words, not levels 1–5** (Rob): each facility shows a quality word on a ladder (placeholder: Outdated · Basic ·
+      Good · Excellent · State of the art; final words with #70), with an arrow while it ages or is being built. The
+      numbers stay under the hood (#24: labels describe, numbers act).
+    - **What each quality does** in numbers, small and stacking with staff and budget; **diminishing returns** so no
+      facility is a must-max and none is a dead spend.
+    - **Cost, build and upkeep:** build or upgrade cost and time, upkeep, aging and decline, partial upgrades vs a
+      full rebuild, building disruption (a season of construction).
+    - **Who pays and decides:** the owner (#15: spending, vision, one-off facility talks), the budget (#49), revenue
+      payback for stadium work, public money and city politics for a new stadium (§1 relocation).
+    - **Who notices:** a facilities preference for players and coaches (free-agent visits in #40, coach hiring #13),
+      media and fans, the league's facilities ranking.
+    - **AI teams:** how they invest by owner and GM type.
+    - **The screen:** a Facilities page (each facility, its word, what it does, upkeep, projects), and its place in
+      the owner's review.
+    - **Soak:** the spread of quality across the league over 20 seasons; rich and poor markets both viable.
     With #49 (budget), group 9.
 
 **Long-term nice to have:** fantasy-draft league start.
