@@ -620,6 +620,19 @@ std::vector<Slot> probe_slots()
     all.push_back({"QBdeep", "", "", "", false, [](Team& t, int v) { t.qb.throws_deep = tendency_100(v); }});
     all.push_back({"QBscr", "", "", "", false, [](Team& t, int v) { t.qb.scramble = tendency_100(v); }});
     all.push_back({"QBaway", "", "", "", false, [](Team& t, int v) { t.qb.throw_away = tendency_100(v); }});
+    // The defence's tendencies (#74, tendencies step 3), the whole unit at once, on 1..20. In --qbstats a
+    // DEF / DL slot counts the away offence (playing against the set defence).
+    all.push_back({"DEFhawk", "", "", "", false, [](Team& t, int v) {
+                       for (SkillRatings& r : t.defenders) r.ball_hawk = tendency_100(v);
+                       for (SkillRatings& r : t.backers) r.ball_hawk = tendency_100(v);
+                   }});
+    all.push_back({"DEFhit", "", "", "", false, [](Team& t, int v) {
+                       for (SkillRatings& r : t.defenders) r.hit_or_wrap = tendency_100(v);
+                       for (SkillRatings& r : t.backers) r.hit_or_wrap = tendency_100(v);
+                   }});
+    all.push_back({"DLsack", "", "", "", false, [](Team& t, int v) {
+                       for (LinemanRatings& r : t.rush) r.goes_for_sack = tendency_100(v);
+                   }});
     return all;
 }
 
@@ -875,6 +888,7 @@ int run_qbstats(int games, int te_level, const char* id)
     std::function<void(Team&, int)> te_set;
     for (const Slot& s : probe_slots())
         if (std::string(s.id) == id) te_set = s.set;
+    const bool def_slot = std::string(id).rfind("DEF", 0) == 0 || std::string(id).rfind("DL", 0) == 0; // the set side is the defence: count the away offence
     if (!te_set) {
         std::printf("no slot %s\n", id);
         return 1;
@@ -891,7 +905,7 @@ int run_qbstats(int games, int te_level, const char* id)
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
         double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
-        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0; // passing (attempts incl. throwaways), 20+ yd completions
+        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
     par_for(games, [&](int g) {
@@ -912,9 +926,16 @@ int run_qbstats(int games, int te_level, const char* id)
             PassPlay pp(ps);
             const PassReport r = pp.run();
             game.apply(r);
-            if (te_level > 0 && off != 0) continue;
+            if (te_level > 0 && off != (def_slot ? 1 : 0)) continue;
+            // The defence's side of every play (runs and passes): tackles tried and missed, forced
+            // fumbles, passes broken up.
+            a.tk_att += r.tackling.attempts;
+            a.tk_miss += r.tackling.misses;
+            a.ff += r.fumbled;
+            a.plays += 1;
             if (ps.run >= 0 || ps.play < 0 || std::size_t(ps.play) >= nc) continue;
             a.drop += 1;
+            a.pbu += r.broken_up;
             if (std::size_t(ps.play) < 32) { auto& c = a.cs[ps.play]; c[r.under_center ? 2 : 0] += 1; c[r.under_center ? 3 : 1] += r.outcome == PassOutcome::Sack; }
             if (std::size_t(ps.play) < 32) { auto& y = a.cy[ps.play]; const double yd = double(r.yards) / kMetresPerYard; y[0] += 1; y[1] += yd; y[2] += r.mirrored; y[3] += r.mirrored ? yd : 0.0; }
             a.uc += r.under_center;
@@ -973,6 +994,7 @@ int run_qbstats(int games, int te_level, const char* id)
         for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
         t.air += a.air; t.air_n += a.air_n;
         t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds; t.scr_sack += a.scr_sack; t.slid += a.slid;
+        t.tk_att += a.tk_att; t.tk_miss += a.tk_miss; t.ff += a.ff; t.plays += a.plays; t.pbu += a.pbu;
     }
     std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, one slot set to the level" : "both offenses, even teams");
     if (te_level > 0) std::printf("%s set to %d\n", id, te_level);
@@ -980,6 +1002,7 @@ int run_qbstats(int games, int te_level, const char* id)
                 100 * t.comp / t.att, t.pyds / t.att, 100 * t.ints / t.att, 100 * t.big / t.att, t.scr_yds / std::max(1.0, t.scr));
     std::printf("scrambles: %.1f%% of them slid or gave himself up; scrambles brought down behind the line (counted as sacks) %.1f%% of dropbacks\n",
                 100 * t.slid / std::max(1.0, t.scr), 100 * t.scr_sack / t.drop);
+    std::printf("defence's side: tackles missed %.1f%% of attempts, forced fumbles %.2f a game, passes broken up %.1f%% of attempts, interceptions %.1f%%, 20+ yd completions %.1f%% of attempts\n", 100 * t.tk_miss / std::max(1.0, t.tk_att), t.ff / games, 100 * t.pbu / std::max(1.0, t.att), 100 * t.ints / std::max(1.0, t.att), 100 * t.big / std::max(1.0, t.att));
     std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,
                 100 * t.scr / t.drop, 100 * t.away / t.drop, 100 * (t.sack + t.scr + t.away) / t.drop);
     auto row = [&](const char* name, const Acc& x) {

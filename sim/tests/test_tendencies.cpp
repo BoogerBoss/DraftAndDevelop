@@ -81,3 +81,65 @@ TEST_CASE("tendencies: the QB's choices follow them")
     CHECK(away_hi.aways > 2 * away_lo.aways);
     CHECK(away_hi.sacks <= away_lo.sacks);
 }
+
+// Step 3: the defence's tendencies.
+namespace {
+
+struct DefTally {
+    double att = 0, ints = 0, pbu = 0, tk_att = 0, tk_miss = 0, big_hits = 0, ff = 0, drops = 0, sacks = 0, scrambles = 0;
+};
+
+DefTally def_reps(void (*set)(PassSetup&, int), int t20)
+{
+    DefTally d;
+    for (int play = 0; play < 13; ++play)
+        for (int i = 0; i < 60; ++i) {
+            PassSetup s;
+            s.play = play;
+            s.coverage = static_cast<Coverage>(i % 6);
+            s.full_line = true;
+            s.personnel = 11;
+            s.te_side = 1;
+            s.seed = 98000 + std::uint64_t(i) * 23 + std::uint64_t(play);
+            set(s, tendency_100(t20));
+            const PassReport r = PassPlay(s).run();
+            d.drops += 1;
+            d.sacks += r.outcome == PassOutcome::Sack;
+            d.scrambles += r.scramble;
+            d.tk_att += r.tackling.attempts;
+            d.tk_miss += r.tackling.misses;
+            d.big_hits += r.tackling.big_hits;
+            d.ff += r.fumbled;
+            if (r.outcome == PassOutcome::Complete || r.outcome == PassOutcome::Incomplete || r.outcome == PassOutcome::Interception) {
+                d.att += 1;
+                d.ints += r.outcome == PassOutcome::Interception;
+                d.pbu += r.broken_up;
+            }
+        }
+    return d;
+}
+
+} // namespace
+
+TEST_CASE("tendencies: the defence's choices follow them")
+{
+    const DefTally hawk_lo = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.ball_hawk = v; }, 1);
+    const DefTally hawk_hi = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.ball_hawk = v; }, 20);
+    MESSAGE("ball hawk 1 / 20: interceptions " << hawk_lo.ints << " / " << hawk_hi.ints << ", broken up " << hawk_lo.pbu << " / " << hawk_hi.pbu << " of "
+                                               << hawk_lo.att << " / " << hawk_hi.att);
+    CHECK(hawk_hi.ints > 1.3 * hawk_lo.ints);
+    CHECK(hawk_hi.pbu < hawk_lo.pbu);
+
+    const DefTally hit_lo = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.hit_or_wrap = v; }, 1);
+    const DefTally hit_hi = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.hit_or_wrap = v; }, 20);
+    MESSAGE("hit or wrap 1 / 20: missed " << hit_lo.tk_miss / hit_lo.tk_att << " / " << hit_hi.tk_miss / hit_hi.tk_att << " of tackles, fumbles " << hit_lo.ff
+                                          << " / " << hit_hi.ff);
+    CHECK(hit_hi.tk_miss / hit_hi.tk_att > hit_lo.tk_miss / hit_lo.tk_att + 0.015);
+    CHECK(hit_hi.ff >= hit_lo.ff);
+
+    const DefTally sack_lo = def_reps([](PassSetup& s, int v) { for (LinemanRatings& r : s.rush) r.goes_for_sack = v; }, 1);
+    const DefTally sack_hi = def_reps([](PassSetup& s, int v) { for (LinemanRatings& r : s.rush) r.goes_for_sack = v; }, 20);
+    MESSAGE("goes for sack 1 / 20: sacks " << sack_lo.sacks / sack_lo.drops << " / " << sack_hi.sacks / sack_hi.drops << ", scrambles "
+                                           << sack_lo.scrambles / sack_lo.drops << " / " << sack_hi.scrambles / sack_hi.drops);
+    CHECK(sack_hi.sacks > sack_lo.sacks);
+}

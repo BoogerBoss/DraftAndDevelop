@@ -56,6 +56,9 @@ struct SkillRatings {
     // Tendency (0..100): impulsive - commits early and all-out on his first read <-> patient - waits
     // to confirm. It magnifies a right or wrong read; it isn't better or worse.
     int aggression = 50;
+    // #74 tendencies (0..100, 50 = neither end; tendency_100() converts 1..20). What he chooses, never how well.
+    int ball_hawk = 50;   // defenders: goes for the pick or the strip <-> the safe swat, staying on top
+    int hit_or_wrap = 50; // tacklers: the big hit (forced fumbles, more misses) <-> the secure wrap-up
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
     int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
 };
@@ -86,17 +89,7 @@ inline SkillRatings tight_end_ratings()
     return r;
 }
 
-// Tendencies come in on 1..20 like the rest of the person model (#74 A1; 10 = neither end) and the
-// sim reads them on 0..100 (50 = neither): 1 -> 0, 10 -> 50, 20 -> 100, straight lines between.
-// Every tendency field below is on 0..100; whoever fills it from a 1..20 number converts here.
-constexpr int tendency_100(int t20)
-{
-    const int t = t20 < 1 ? 1 : (t20 > 20 ? 20 : t20);
-    return t <= 10 ? (t - 1) * 50 / 9 : 50 + (t - 10) * 5;
-}
-
-// A tendency's lean as a multiplier on how often he makes the choice: x0.2 at 0, x1 at 50, x1.8 at 100.
-inline Scalar tendency_lean(int t100) { return Scalar(0.2) + Scalar(1.6) * Scalar(t100) / 100; }
+// Tendencies: tendency_100() and tendency_lean() are in footballsim/tendency.h (via drill.h).
 
 struct QbRatings {
     int arm = 80;       // throw speed

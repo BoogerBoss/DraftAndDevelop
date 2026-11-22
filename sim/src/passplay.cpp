@@ -28,6 +28,7 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+constexpr Scalar kHunterLate = Scalar(0.8); // s at 100: how long a sack hunter rushes upfield on a run before he plays it (#74)
 constexpr Scalar kSlideNear = Scalar(3); // yd: an AI QB on a scramble gives himself up with a defender this close (Rob 2026-11-22)
 // The slip screen: the linemen on the back's side let their men go this long after the snap (s; T).
 constexpr Scalar kScreenRelease = Scalar(0.9);
@@ -98,6 +99,9 @@ constexpr Scalar kDefPbuBs = Scalar(0.18);
 constexpr Scalar kCatchSlowEasy = Scalar(0.35);
 constexpr Scalar kCatchSlowHard = Scalar(0.95);
 constexpr Scalar kTipInt = Scalar(0.045); // a contested ball off the receiver's hands, picked by the nearest defender (#34: was 0.06, x0.75 with the other picks)
+// Ball hawk (#74): his choice on a ball he can play - the pick (x this) or the swat (x(2 - this)); half the
+// common lean, 0.6 at 0 to 1.4 at 100. His ball skills decide whether it works.
+inline Scalar hawk(int t100) { return Scalar(0.6) + Scalar(0.8) * Scalar(t100) / 100; }
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -2033,8 +2037,10 @@ void PassPlay::resolve_ball()
             const Scalar off_path = abs(rel.x * bdir.y - rel.y * bdir.x);
             const Scalar placed = 1 - clamp(off_path / kReach, Scalar(0), Scalar(1));
             // The help defender the QB didn't see (#34 fix pass) was reading his eyes: x kBlindInt.
-            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed * (ch.id == jumper_ ? kBlindInt : Scalar(1));
-            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bs) * placed * placed;
+            // Ball hawk (#74): x the hawk on the pick, x(2 - the hawk) on the swat (0.6 / 1.4 at 0, 1.4 / 0.6 at 100).
+            const Scalar hk = di < 7 ? hawk(setup_.defenders[di].ball_hawk) : Scalar(1);
+            const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed * (ch.id == jumper_ ? kBlindInt : Scalar(1)) * hk;
+            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bs) * placed * placed * (2 - hk);
             const Scalar roll = rng01();
             if (roll < p_int) {
                 report_.ball_play = 1;
@@ -2107,9 +2113,10 @@ void PassPlay::resolve_ball()
             if (closest_k < 7) {
                 const Scalar weight = (2 - closest) / 2;
                 const Scalar bs = unit(setup_.defenders[closest_k].ball_skills);
-                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bs * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) : Scalar(0);
+                const Scalar hk = hawk(setup_.defenders[closest_k].ball_hawk); // ball hawk (#74), as above
+                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bs * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) * hk : Scalar(0);
                 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
-                const Scalar p_pbu = weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
+                const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
                 if (roll < p_int) {
                     report_.ball_play = 2;
@@ -2208,7 +2215,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
@@ -3404,6 +3411,16 @@ void PassPlay::line_inputs(std::vector<BodyInput>& frame)
                 const RunConcept& rc2 = run_book()[static_cast<std::size_t>(setup_.run) % run_book().size()];
                 const Body& rbb = w_.body(receivers_[4]);
                 aim_at = rbb.pos + rbb.vel * max(Scalar(0), rc2.mesh_time - w_.time());
+                // Goes for sack (#74): the sack hunter's first steps are a pass rush - upfield at the
+                // QB's launch spot on his side - for kHunterLate x (tendency - 0.5) x 2 s, before he
+                // plays the run (his gap opens behind him). The disciplined one plays it at once.
+                if (k < 4) {
+                    const Scalar gs = unit(setup_.rush[k].goes_for_sack) - Scalar(0.5);
+                    if (gs > 0 && w_.time() < kHunterLate * 2 * gs) {
+                        const Body& de = w_.body(p->rusher());
+                        aim_at = {-yards(7), de.pos.y};
+                    }
+                }
             }
             if (p->engaged() || !contact_) frame.push_back({p->rusher(), p->rusher_input(nullptr, aim_at)});
         }

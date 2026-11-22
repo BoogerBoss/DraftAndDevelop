@@ -3031,3 +3031,38 @@ entry in the section it belongs to.
   end (10 personnel: by the seed), and a defender in the middle no longer counts as the left side's
   threat. Even teams: pressure from each end 2.3% / 2.4% of dropbacks; a 60 left / right tackle 4.16 /
   4.18 sacks a game.
+
+## 32. Tendencies (#74)
+
+Approved by Rob 2026-11-22; R: docs/design/proposals/74-qb-styles.md (A2's table). **Ratings are how well;
+tendencies are what he chooses.** A tendency never adds quality: it changes his choices and the spread of
+outcomes, and his ratings decide whether the choice works. Tendencies come in on 1-20 (10 = neither end) and the
+sim reads them on 0-100 (`tendency.h`: `tendency_100` maps 1 -> 0, 10 -> 50, 20 -> 100; the common **lean** is
+x(0.2 + 1.6 t/100), x0.2 at 1, x1 at 10, x1.8 at 20). At 10 every rule below plays as before (400-game league:
+identical). The QB's four are in section 14 ("The QB's tendencies"); aggression, shoots gaps, willingness, reach
+for it and patience were read before #74 (sections 17, 18, 23).
+
+**The defence** (tendencies step 3, 2026-11-22). Measured with `tune --qbstats 400 --probe ID --te T`: the whole
+home defence (or its four rushers) at 1 / 20, the rest 10, counting the away offence against it; the value is
+the grid probe (2,000 fast-mode games, points a game for the side that has it, give or take 0.2-0.4):
+
+- **Ball hawk** (`SkillRatings::ball_hawk`; defenders): on a ball he can play - undercutting it in the air or at
+  the catch - the pick chance x the hawk and the swat chance x(2 - the hawk); the hawk is half the common lean,
+  0.6 at 1 to 1.4 at 20 (`hawk()`). His ball skills set both chances.
+- **Hit or wrap** (`hit_or_wrap`; tacklers): with h = t/100 - 0.5, his miss chance +0.10 h (+5% at 20, -5% at 1),
+  his wrap chance -0.20 h (the hitter arrives to hit, so more arm tackles), and a big hit's fumble chance
+  x(1 + 1.6 h) (x1.8 at 20, x0.2 at 1). His tackling and hit power still set the base chances.
+- **Goes for sack** (`LinemanRatings::goes_for_sack`; rushers): an edge rusher's arc is 1.3 m outside his man
+  x(1 + 0.2 h) (the hunter's wide speed rush), and a hunter bends up to 2 m x 2h deeper than the QB (he can run
+  past him); his moves go inside 20% x the lean of the time (4% at 1, 36% at 20); and on a designed run a hunter
+  rushes upfield, at the QB's launch spot on his side, for 0.8 s x 2h before he plays the run. A disciplined
+  rusher (below 10) keeps a tighter lane and plays the run at once.
+
+| Whole unit at 1 / 20 | What moves | Value |
+|---|---|---|
+| Ball hawk | interceptions 2.2 / 3.0% of attempts; broken up 19.5 / 16.8%; completions 61.9 / 63.7%; 20+ yd completions 8.9 / 9.2% | -0.25 / -0.01 |
+| Hit or wrap | tackles missed 3.4 / 6.2% of attempts; forced fumbles 0.17 / 0.55 a game; 20+ yd completions 8.6 / 10.2% | -0.25 / -0.81 |
+| Goes for sack | sacks 6.6 / 9.3% of dropbacks (2.81 / 3.39 a game); scrambles 5.2 / 4.3%; yards a carry against 4.30 / 4.37 | -0.32 / -0.22 |
+
+(T: a tighter arc for the hunter took sacks *down* - the wide arc is the speed rush that beats the tackle - so the
+hunter got the wide one; a 0.3 arc lean put sacks at 12% of dropbacks, too wide a spread.)

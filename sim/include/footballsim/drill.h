@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "footballsim/hash.h"
+#include "footballsim/tendency.h"
 #include "footballsim/world.h"
 
 namespace fsim {
@@ -22,6 +23,7 @@ struct LinemanRatings {
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
     int discipline = 70;    // blocker: resists holding when beaten
+    int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
     int stamina = 75;       // in-game energy (energy.h)
     Scalar weight = 140;    // kg

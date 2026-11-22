@@ -25,6 +25,7 @@ struct TacklerRatings {
     int hit_power = 75; // how hard he arrives (big hits, fumbles; stopping the carrier's momentum)
     int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
     int hustle = 75;      // effort (Rob 2026-11-20): how long he keeps sprinting after a carrier running away from him
+    int hit_or_wrap = 50; // tendency (#74): the big hit <-> the wrap-up (0..100)
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
