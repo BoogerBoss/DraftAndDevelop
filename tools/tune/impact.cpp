@@ -646,6 +646,11 @@ std::vector<Slot> probe_slots()
                    }});
     all.push_back({"QBseek", "", "", "", false, [](Team& t, int v) { t.qb.seeks_contact = tendency_100(v); }});
     all.push_back({"KRfair", "", "", "", false, [](Team& t, int v) { t.returner.fair_catch = tendency_100(v); }});
+    // The game plan's dials (#74 A5, tendencies step 5): the level is 10 + the dial (7 = -3, 13 = +3).
+    all.push_back({"PLANqb", "", "", "", false, [](Team& t, int v) { t.plan.qb = v - 10; }});
+    all.push_back({"DEFplan", "", "", "", false, [](Team& t, int v) { t.plan.defence = v - 10; }});
+    all.push_back({"PLANcar", "", "", "", false, [](Team& t, int v) { t.plan.carriers = v - 10; }});
+    all.push_back({"PLANret", "", "", "", false, [](Team& t, int v) { t.plan.returners = v - 10; }});
     return all;
 }
 

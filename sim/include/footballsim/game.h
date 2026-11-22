@@ -334,6 +334,16 @@ struct Team;
 // the sixth defensive back and the slot receivers first; at most Rules::st_starters starters a unit.
 SpecialTeamsDepth default_st_depth(const Team& t, int max_starters = 2);
 
+// The game plan's dials (#74 A5; tendencies step 5): each unit's tendencies moved this many points on
+// 1..20 for the game, -3..+3 (0 = as they are). Management will send each player's effective lean (his
+// coachability, the game-plan coach's preparation); until then the dial applies straight to every player.
+struct GamePlanDials {
+    int qb = 0;        // Play it safe (-) <-> Take shots (+): throws deep, aggression, scramble up; throw away down
+    int defence = 0;   // Disciplined (-) <-> Gamble (+): aggression, ball hawk, shoots gaps, goes for sack
+    int carriers = 0;  // Protect the ball (-) <-> Fight for yards (+): reach for it, seeks contact
+    int returners = 0; // Safe (-) <-> Take chances (+): fair catch down
+};
+
 struct Team {
     std::string name = "Team";
     HeadCoach hc;
@@ -359,6 +369,7 @@ struct Team {
     KickerRatings kicker;
     KickerRatings punter;
     SkillRatings returner = returner_ratings();
+    GamePlanDials plan; // the game plan's dials (above)
     // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who
     // play mostly on the units (persons kPersonST0 + k). Each man on a unit plays with his own ratings.
     std::array<SkillRatings, 8> st_core{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};

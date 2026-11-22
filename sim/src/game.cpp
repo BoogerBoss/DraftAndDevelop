@@ -71,6 +71,37 @@ void lapse(QbRatings& r, int d, int)
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
 }
+// The game plan's dials (#74 A5; tendencies step 5): each unit's tendencies moved dial points on 1..20.
+void apply_plan(Team& t)
+{
+    const GamePlanDials& p = t.plan;
+    auto clampd = [](int d) { return d < -3 ? -3 : (d > 3 ? 3 : d); };
+    const int q = clampd(p.qb), d = clampd(p.defence), c = clampd(p.carriers), r = clampd(p.returners);
+    // QB: Take shots - throws deep, aggression, scramble up; throw away down.
+    t.qb.throws_deep = tendency_shift(t.qb.throws_deep, q);
+    t.qb.aggression = tendency_shift(t.qb.aggression, q);
+    t.qb.scramble = tendency_shift(t.qb.scramble, q);
+    t.qb.throw_away = tendency_shift(t.qb.throw_away, -q);
+    // Defence: Gamble - aggression, ball hawk, shoots gaps, goes for sack.
+    auto gamble = [&](SkillRatings& s) {
+        s.aggression = tendency_shift(s.aggression, d);
+        s.ball_hawk = tendency_shift(s.ball_hawk, d);
+        s.shoots_gaps = tendency_shift(s.shoots_gaps, d);
+    };
+    for (SkillRatings& s : t.defenders) gamble(s);
+    for (SkillRatings& s : t.backers) gamble(s);
+    for (LinemanRatings& l : t.rush) l.goes_for_sack = tendency_shift(l.goes_for_sack, d);
+    // Carriers: Fight for yards - reach for it, seeks contact (the QB's own carries too).
+    auto fight = [&](SkillRatings& s) {
+        s.reach_for_it = tendency_shift(s.reach_for_it, c);
+        s.seeks_contact = tendency_shift(s.seeks_contact, c);
+    };
+    for (SkillRatings& s : t.receivers) fight(s);
+    fight(t.tight_end);
+    t.qb.seeks_contact = tendency_shift(t.qb.seeks_contact, c);
+    // Returners: Take chances - fewer fair catches.
+    t.returner.fair_catch = tendency_shift(t.returner.fair_catch, -r);
+}
 } // namespace
 
 namespace {
@@ -108,6 +139,7 @@ Game::Game(const GameSetup& setup)
       lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL)
 {
     roll_form();
+    for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
     // Energy at kickoff (proposal #32 section 1): min(100 - 30 x fatigue, 100 - 20 x wear), the second
     // his cap all game.
     {

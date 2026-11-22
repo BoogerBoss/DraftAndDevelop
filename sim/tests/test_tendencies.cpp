@@ -190,3 +190,54 @@ TEST_CASE("tendencies: carriers, receivers and returners choose by them")
     MESSAGE("punts: fair catches " << fc[0] / n << " / " << fc[1] / n);
     CHECK(fc[1] > fc[0] + 0.1);
 }
+
+// Step 5: the game plan's dials.
+TEST_CASE("tendencies: the game plan's dials lean a unit, and 0 leaves it alone")
+{
+    for (int t = 1; t <= 20; ++t) CHECK(tendency_20(tendency_100(t)) == t);
+    CHECK(tendency_shift(37, 0) == 37);
+    CHECK(tendency_shift(50, 3) == tendency_100(13));
+    CHECK(tendency_shift(50, -3) == tendency_100(7));
+    CHECK(tendency_shift(tendency_100(19), 3) == 100); // kept to 1..20
+    CHECK(tendency_shift(tendency_100(2), -3) == 0);
+
+    // A dial of 0 is the same game; Take shots (+3) throws deeper and longer than Play it safe (-3).
+    auto depth = [](int dial, bool check_same) {
+        double air = 0, n = 0;
+        std::uint64_t h0 = 0, h1 = 0;
+        for (int g = 0; g < 12; ++g) {
+            GameSetup gs;
+            gs.seed = 99500 + std::uint64_t(g);
+            gs.teams[0].plan.qb = dial;
+            Game game(gs);
+            for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+                const PassSetup s = game.setup_for_next();
+                if (game.over()) break;
+                if (!game.pending()) continue;
+                const int off = game.state().offense;
+                const PassReport r = PassPlay(s).run();
+                game.apply(r);
+                if (off == 0 && s.run < 0 && r.throw_depth != 0 && !r.thrown_away && r.time_to_throw > 0) {
+                    air += r.throw_depth;
+                    n += 1;
+                }
+            }
+            if (check_same) {
+                GameSetup plain;
+                plain.seed = gs.seed;
+                Game a(plain);
+                a.play_all();
+                Game b(gs);
+                b.play_all();
+                h0 += a.state().score[0] * 1000 + a.state().score[1];
+                h1 += b.state().score[0] * 1000 + b.state().score[1];
+            }
+        }
+        if (check_same) CHECK(h0 == h1);
+        return air / n;
+    };
+    const double safe = depth(-3, false), shots = depth(3, false);
+    depth(0, true);
+    MESSAGE("depth of target: Play it safe (-3) " << safe << ", Take shots (+3) " << shots);
+    CHECK(shots > safe + 0.5);
+}

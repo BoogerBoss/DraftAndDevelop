@@ -177,6 +177,26 @@ Built (rulebook section 32). At 10 nothing moves (the league is identical):
 - **Patience** is listed as "read" in the design, but the back's lane read still uses a fixed 0.5 for it (the code
   says "until it's a rating"). There's no `patience` field yet; I left it alone. (Question 2.)
 
+## Step 5: the game plan's dials
+
+Built (rulebook section 32, "The game plan's dials"): `Team::plan` holds four dials, -3..+3. At kickoff each moves
+its unit's tendencies that many points on 1..20, for the game. Management will compute each player's own lean
+(coachability, the game-plan coach); until then the dial applies straight to everyone in the unit. A dial of 0
+changes nothing (the league is identical).
+
+| Dial at -3 / +3 | What moves | Value |
+|---|---|---|
+| QB: Play it safe / Take shots | depth of target 7.4 / 8.4 yd; scrambles 3.3 / 6.3%; throwaways 5.5 / 4.3%; sacks 6.6 / 8.2% | -0.22 / -0.48 |
+| Defence: Disciplined / Gamble | forced fumbles 0.36 / 0.48 a game; interceptions 2.3 / 2.5%; yards a carry allowed 4.76 / 4.42 | -1.07 / -0.31 |
+| Carriers: Protect / Fight | stepped out 1.7 / 0 a game; forced fumbles 0.39 / 0.52 a game | -0.69 / -0.19 |
+| Returners: Safe / Take chances | fair catches 37 / 22% of punts | -0.26 / -0.16 |
+
+**Choices to check:**
+- **"Disciplined" costs the run defence** (4.76 yards a carry against it at -3): turning shoots gaps down keeps
+  the front home and reading, and in the sim the read is slower than the gap shot. That's the biggest dial effect
+  (-1.07). If "disciplined" should mean sound against the run, shoots gaps could leave this dial.
+- The tuner sets a dial as level 10 + dial (`--probe PLANqb --te 13` is +3), to fit its 1..20 levels.
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.
 2. Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it

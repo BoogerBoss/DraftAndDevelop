@@ -3092,3 +3092,27 @@ where a "half lean" is named:
 | Receivers over the middle | completions 62.5 / 64.3%; yards a pass attempt 7.27 / 7.59; broken up 18.1 / 16.7% | -0.20 / +0.33 |
 | The back bounces | runs taken outside the hole 23 / 39%; yards a carry 4.40 / 4.74; yards before contact 2.55 / 2.87 | -0.74 / +0.07 |
 | The returner fair-catches | fair catches 12 / 58% of punts; taking over at the 24.9 / 23.3 | -0.62 / -0.30 |
+
+**The game plan's dials** (#74 A5; tendencies step 5, 2026-11-22; `Team::plan`, `GamePlanDials`). Each unit's
+tendencies are moved by its dial, -3..+3 points on 1..20 (`tendency_shift`: back to 1..20, moved, kept to 1..20,
+and back; a dial of 0 leaves a tendency exactly as it was), once at kickoff on the game-day ratings. Management
+will send each player's own effective lean (his coachability, the game-plan coach's game preparation, the odd
+freelancer); until then a dial applies straight to every player in the unit.
+- **QB - Play it safe (-) <-> Take shots (+):** throws deep, aggression and scramble +dial; throw away -dial.
+- **Defence - Disciplined (-) <-> Gamble (+):** every defender's and base linebacker's aggression, ball hawk and
+  shoots gaps, and the four rushers' goes for sack, +dial.
+- **Carriers - Protect the ball (-) <-> Fight for yards (+):** every receiver's, the tight end's and the back's
+  reach for it and seeks contact, and the QB's seeks contact, +dial.
+- **Returners - Safe (-) <-> Take chances (+):** the returner's fair catch -dial.
+
+Measured (one team's dial at -3 / +3, the other 0; 400 games; the value is the grid probe, 2,000 fast-mode games):
+
+| Dial at -3 / +3 | What moves | Value |
+|---|---|---|
+| QB | depth of target 7.4 / 8.4 yd; scrambles 3.3 / 6.3%; throwaways 5.5 / 4.3%; sacks 6.6 / 8.2% of dropbacks | -0.22 / -0.48 |
+| Defence (against it) | forced fumbles 0.36 / 0.48 a game; interceptions 2.3 / 2.5%; broken up 18.9 / 17.6%; yards a carry 4.76 / 4.42 | -1.07 / -0.31 |
+| Carriers | stepped out 1.7 / 0 a game; forced fumbles against them 0.39 / 0.52 a game; scramble yards 6.8 / 8.3 | -0.69 / -0.19 |
+| Returners | fair catches 37 / 22% of punts | -0.26 / -0.16 |
+
+Situation defaults (protect a lead, the two-minute drill) and the coordinators setting the dials from the opponent
+report are management's (#74 A5); the sim takes the dial values it's given for the whole game.
