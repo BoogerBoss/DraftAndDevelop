@@ -1,6 +1,6 @@
 # #58 Poaching and roster games — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #54. Not current until approved. Every number
+_Status: **approved by Rob 2026-11-22** (all six; both backlog items as #81 and #82). Every number
 is a placeholder to tune; real-league counts still to source._
 
 ## Where things stand (built on main)

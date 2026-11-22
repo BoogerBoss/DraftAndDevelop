@@ -597,6 +597,16 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   a lowball. Ego and ambition set how hard he pushes; the team prices from the same table with its own read of his
   rank; peers' signings move the anchors (leapfrogging, waiting for the market setter); the cap planner stops a
   runaway. Guaranteed share varies by position value (QB most). The comparables drawer shows his agent's deals.
+- **Poaching and roster games (#58, approved 2026-11-22; proposals/58-poaching-roster-games.md):** teams poach a
+  practice-squad player for a need and a value gap over their weakest player at his position (odds by #44's
+  philosophy), replacing the flat weekly chance; the offer is a real 53-man contract (#45). The original team has until
+  the next day to **promote him** (usually keeps him) or **raise his pay** (sometimes); **the player chooses** by
+  value, opportunity and loyalty. You get a to-do (promote / raise / let go, staff's pick and costs) or delegate, and
+  can poach from any practice squad. **Stashing** through the cut-down risks a waiver claim and, if he clears, another
+  team's practice-squad offer; the cut-down screen shows both chances and who might take him. **Waiver claims** by
+  value over the weakest at the position after the contract's cost and need; teams that know him better (#36) claim
+  better; **blocking claims** against a rival are rare (cheap player, competitive GM). Your staff estimate others'
+  interest; you never see it directly.
 - **Plan mode (#54, approved 2026-11-22; proposals/54-scenarios.md):** a switch in the top bar on every screen; while
   on, every move (cut, sign, trade, claim, draft, extend, rework, restructure, tag, let walk) is **pencilled** through
   its normal screen, not made, and the roster, depth chart, Plan view and cap screen show the planned world (pencilled
@@ -1023,7 +1033,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Sourced from real measurables (combine, tracking speeds) per position and archetype. Used by player generation
     (#2), progression caps, the editors, and #34's grid, which raises a slot only to its position's elite profile.
     Outliers stay possible as rare odds (a freak athlete), not a hard wall.
-58. **Poaching and roster games** (Rob 2026-11-21, from #12): AI teams signing players off your practice squad (and you
+58. ~~**Poaching and roster games**~~ **Done: approved 2026-11-22** (§13; proposals/58-poaching-roster-games.md).
+    (Rob 2026-11-21, from #12): AI teams signing players off your practice squad (and you
     off theirs), stashing players through the cut-down (cut, clear waivers, re-sign to the practice squad), and waiver
     claim strategy (claiming to block a rival, claim order). By #9's values and #10's loop; you and AI teams alike.
 59. ~~**Practice-squad and call-up pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #12): practice-squad salaries (restricted vs veteran
@@ -1153,6 +1164,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     contend) that your staff, delegated GM (#44), the media and the owner's goals (#15) all read; how it's set, how
     long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
     theirs. With #62 trade logic (group 6b) or #15 (group 9).
+
+81. **In-season free agents and tryouts** (Rob 2026-11-22, from #58): the pool of street free agents through the
+    season, weekly tryouts and workouts (teams bring players in to look at them; what scouts learn), emergency
+    signings after injuries, and how AI teams use them. Group 6b, with #58.
+
+82. **Injured-list gamesmanship** (Rob 2026-11-22, from #58): the timing of return designations, keeping a player on IR
+    to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
