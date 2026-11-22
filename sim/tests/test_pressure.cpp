@@ -88,7 +88,7 @@ TEST_CASE("7-on-7 has no line to blitz through: blitzers spy instead")
 
 TEST_CASE("mesh gets man defenders picked; verticals don't")
 {
-    const Totals mesh = run_many(5, Coverage::Cover1, 120, 33000);
+    const Totals mesh = run_many(5, Coverage::Cover1, 500, 33000); // (120 until step 5's side roll moved the sample: 0.15-0.2 there)
     const Totals verts = run_many(0, Coverage::Cover1, 120, 33000);
     const Totals zone = run_many(5, Coverage::Cover3, 120, 33000);
     MESSAGE("picks per play: mesh vs man " << double(mesh.picks) / mesh.plays << ", verticals vs man " << double(verts.picks) / verts.plays);

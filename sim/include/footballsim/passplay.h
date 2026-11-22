@@ -470,6 +470,7 @@ struct PassReport {
     bool nickel_lb_left = false;   // nickel / big nickel: the linebacker in slot 2 (left), the defensive back in 3
     bool run = false;              // a designed run or a QB scramble (outcome Run)
     bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
+    bool mirrored = false;         // a designed-side concept (Dagger, Mesh) run to the other side (step 5: by the look at the snap)
     bool slid = false;             // a scrambling QB gave himself up (slid or stepped out) before the hit
     bool scramble_sacked = false;  // he took off to scramble but was brought down behind the line (a sack)
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
@@ -702,6 +703,7 @@ public:
     bool linebacker(int d) const { return d >= 0 && d < 7 && lb_[std::size_t(d)]; } // a base-package linebacker in a nickel's place
     // The route receiver i runs (the concept's, or the tight end's substitute).
     Route route_of(int i) const;
+    void build_path(int i, Vec2 spot);
     BodyId rusher(int i) const { return dl_[static_cast<std::size_t>(i)]; }
     // The body a human drives right now: the QB, then the ball carrier.
     BodyId human_body() const;
@@ -930,6 +932,7 @@ private:
     Scalar step_start_ = 0;      // the step starts (after the switch)
     Scalar step_noise_ = 0;      // his misjudgement of windows on this step (m)
     bool mirror_ = false;        // a designed-side concept run to the other side's star (#34 round 2)
+    bool star_side_ = false;     // one #1 is clearly the better receiver: the designed-side concept goes to him whatever the look
     int nickel_slot_ = 2;        // the nickel package's defensive back: slot 2 or 3 (#34 step 2b)
     bool blind_ = false;         // this step he misses the help in a receiver's throwing lane (#34 fix pass: decisions)
     BodyId jumper_ = kNoBody;    // ... and he was still unseen when the ball went: he jumps the throw

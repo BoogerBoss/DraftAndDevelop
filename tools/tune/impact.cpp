@@ -890,6 +890,7 @@ int run_qbstats(int games, int te_level, const char* id)
         double air = 0, air_n = 0;
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
+        double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
         double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
@@ -915,6 +916,7 @@ int run_qbstats(int games, int te_level, const char* id)
             if (ps.run >= 0 || ps.play < 0 || std::size_t(ps.play) >= nc) continue;
             a.drop += 1;
             if (std::size_t(ps.play) < 32) { auto& c = a.cs[ps.play]; c[r.under_center ? 2 : 0] += 1; c[r.under_center ? 3 : 1] += r.outcome == PassOutcome::Sack; }
+            if (std::size_t(ps.play) < 32) { auto& y = a.cy[ps.play]; const double yd = double(r.yards) / kMetresPerYard; y[0] += 1; y[1] += yd; y[2] += r.mirrored; y[3] += r.mirrored ? yd : 0.0; }
             a.uc += r.under_center;
             a.uc_sack += r.under_center && r.outcome == PassOutcome::Sack;
             a.pa_sack += book[std::size_t(ps.play)].fake > 0 && r.outcome == PassOutcome::Sack;
@@ -963,7 +965,7 @@ int run_qbstats(int games, int te_level, const char* id)
     t.ttt.assign(rows, Acc{});
     for (const G& a : out) {
         for (std::size_t k = 0; k < rows; ++k) { t.ttt[k].n += a.ttt[k].n; t.ttt[k].t += a.ttt[k].t; }
-        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) t.cs[c][k] += a.cs[c][k];
+        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) { t.cs[c][k] += a.cs[c][k]; t.cy[c][k] += a.cy[c][k]; }
         t.uc_sack += a.uc_sack; t.pa_sack += a.pa_sack;
         t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
         t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.thrown += a.thrown;
@@ -1002,6 +1004,9 @@ int run_qbstats(int games, int te_level, const char* id)
         row(book[c].name, t.ttt[c]);
         const auto& x = t.cs[std::min<std::size_t>(c, 31)];
         if (x[2] > 0) std::printf("      sacks: gun %.1f%% of %.0f, under centre %.1f%% of %.0f\n", 100 * x[1] / std::max(1.0, x[0]), x[0], 100 * x[3] / x[2], x[2]);
+        const auto& y = t.cy[std::min<std::size_t>(c, 31)];
+        if (y[0] > 0) std::printf("      %.2f yards a dropback (%.0f)%s", y[1] / y[0], y[0], y[2] > 0 ? "" : "\n");
+        if (y[2] > 0) std::printf("; flipped on %.0f%%: %.2f yards, as drawn %.2f\n", 100 * y[2] / y[0], y[3] / y[2], (y[1] - y[3]) / std::max(1.0, y[0] - y[2]));
     }
     std::printf("target shares (thrown at a receiver): outside WR %.1f%%, slot WR %.1f%%, tight end %.1f%%, 2nd TE / FB %.1f%%, back %.1f%%\n",
                 100 * t.tgt[0] / t.tgt[5], 100 * t.tgt[1] / t.tgt[5], 100 * t.tgt[2] / t.tgt[5], 100 * t.tgt[3] / t.tgt[5], 100 * t.tgt[4] / t.tgt[5]);

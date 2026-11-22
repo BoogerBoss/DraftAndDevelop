@@ -3006,6 +3006,17 @@ entry in the section it belongs to.
 - **The star's side** (section 14): a concept designed to one side (dagger, mesh) is mirrored - routes
   and read - when the other side's #1 is the better receiver by more than 0.05 of quality. (Designed
   left, dagger's deep dig always went to receiver A: a 99 WR2 was worth a third of a 99 WR1.)
+  **QB realism step 5 (2026-11-22): both sides by the look.** When neither #1 is clearly better, Dagger
+  and Mesh are read like the symmetric concepts (section 14's side score: underneath defenders, the
+  post shaded away, the down safety, his better receiver, the noise), plus a lean of 1.0 to the side
+  they're drawn for; if the score picks the other side he flips them at the line - routes and read,
+  A's route to Y and B's to X - before anyone moves (and the 3rd-down sticks adjustment is redone). Not
+  in 7-on-7 or for the classic QB. (T: with no lean, by the look alone, flips cost Dagger and Mesh
+  0.4-0.5 yards a dropback and the league 0.8 points a game; with a lean of 0.5 a flipped Dagger made a
+  yard less than a drawn one. The drawn side has the formation's strength - the tight end's side - on
+  its side, which a flip doesn't move.) Measured (400 games): flipped on about a fifth of their calls;
+  Dagger 5.30 yards a dropback (5.50 before), Mesh 6.03 (6.02); a 99 #1 on the other side gets it 40
+  times in 40; league 22.0 points, 2.70 sacks.
 - The back's speed is left alone (Rob: breakaway runs are real); the gap to the receivers closes from
   their side. League (400 games): 21.8 points, 2.77 sacks, 7.17 a pass.
 

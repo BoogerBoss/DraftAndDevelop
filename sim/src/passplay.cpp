@@ -605,6 +605,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         if (c.side != 0 && !c.te_concept && setup.run < 0) {
             const int mine = c.side > 0 ? 0 : 3, other = c.side > 0 ? 3 : 0;
             mirror_ = receiver_quality(other) > receiver_quality(mine) + Scalar(0.05);
+            star_side_ = abs(receiver_quality(other) - receiver_quality(mine)) > Scalar(0.05); // a clear star: his side, not the look (step 5)
         }
     }
     auto spot_of = [&](int i) {
@@ -629,23 +630,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         if (inline_te(i) || i == wing_ || i == flex_) sr.weight = setup.te_block.weight; // a tight end's frame
         if (i == fb_) sr.weight = setup.fb_block.weight;
         receivers_[std::size_t(i)] = w_.add_body(Side::Offense, skill_params(sr), spot, {1, 0});
-        // Route waypoints in field metres.
-        const Scalar outward = spot.y >= 0 ? 1 : -1;
-        auto& path = paths_[std::size_t(i)];
-        // Route depths count from the line: a back's flat or drag gets past the line of scrimmage
-        // after its first step instead of running out its whole shape in the backfield.
-        bool first = true;
-        const Route rt = route_of(i);
-        for (Vec2 p : route_shape(rt)) {
-            Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
-            if (!first && spot.x < -yards(2) && rt != Route::Screen) at.x = max(at.x, yards(p.x - 1)); // (a screen stays behind the line)
-            path.push_back(at);
-            first = false;
-        }
-        for (Vec2& p : path) {
-            p.y = clamp(p.y, -kSideline + 3, kSideline - 3); // stay in bounds
-            p.x = min(p.x, yards(setup.yards_to_goal + 9));  // and short of the end line
-        }
+        build_path(i, spot);
     }
 
     // Defence: two corners, two nickels, a linebacker, two safeties. Spots and jobs by coverage.
@@ -2527,6 +2512,29 @@ void PassPlay::assign_run_fits()
 // 2 m/s) - and stays on him. Nobody knows who's blitzing: a blitzer is picked up because he came
 // through a free blocker's gaps; one who comes where there's no free blocker (power's backside, the
 // pulled guard's gap) or a wrong Mike call leaves free, is free.
+// A receiver's route waypoints in field metres, from his spot (the constructor; again when the QB
+// flips a designed-side concept at the snap).
+void PassPlay::build_path(int i, Vec2 spot)
+{
+    const Scalar outward = spot.y >= 0 ? 1 : -1;
+    auto& path = paths_[std::size_t(i)];
+    path.clear();
+    // Route depths count from the line: a back's flat or drag gets past the line of scrimmage
+    // after its first step instead of running out its whole shape in the backfield.
+    bool first = true;
+    const Route rt = route_of(i);
+    for (Vec2 p : route_shape(rt)) {
+        Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
+        if (!first && spot.x < -yards(2) && rt != Route::Screen) at.x = max(at.x, yards(p.x - 1)); // (a screen stays behind the line)
+        path.push_back(at);
+        first = false;
+    }
+    for (Vec2& p : path) {
+        p.y = clamp(p.y, -kSideline + 3, kSideline - 3);  // stay in bounds
+        p.x = min(p.x, yards(setup_.yards_to_goal + 9)); // and short of the end line
+    }
+}
+
 Route PassPlay::route_of(int i) const
 {
     const PassConcept& c = pass_concept();

@@ -190,6 +190,27 @@ weaker cover man, the first-read plays) each stay as they are.
   the first read, a star outside receiver doesn't get the ball much more. This is the same root as step 3's
   finding (question 2), not the tight end's doing. (Question 3.)
 
+## Step 5: Dagger and Mesh to both sides
+
+Built (rulebook section 31, "The star's side"): when one outside receiver is clearly better, these two plays go
+to him as before (that rule is what makes a star WR2 worth as much as a star WR1). Otherwise the QB picks the
+side the way he does for the symmetric plays, from the defence's look, with a lean to the side each play is
+drawn for. If he picks the other side, he flips the play at the line (routes and reads) before the snap.
+
+**Measured** (400 full games): each is flipped on about a fifth of its calls. Yards a dropback: Dagger 5.30
+(5.50 before, within noise), Mesh 6.03 (6.02). League 22.0 points, 2.70 sacks a game, unchanged.
+
+**Choices to check:**
+- **The lean.** By the look alone (no lean), the flips cost both plays 0.4-0.5 yards a dropback and the league
+  0.8 points a game. Even with a half lean, a flipped Dagger made a yard less than one run to its drawn side. The
+  drawn side has the formation's strength (the tight end's side), and the flip moves the routes, not the
+  formation. So the lean keeps flips for when the look clearly favours the other side. A real fix would flip the
+  whole formation (the tight end too) when the play is called; that's a play-calling change, left for later.
+- Flips are only in 11-on-11 games, not in 7-on-7 or for the classic QB.
+- Tests: the old test pinned Dagger left and Mesh right; it now checks the lean with even receivers and that a 99
+  #1 on the other side always gets the play. The Mesh rub test now uses 500 plays instead of 120: the side
+  choice's extra roll moved its small sample to 15-17.5% picks, against a floor of 20%. Over 500 plays it's 22%.
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from

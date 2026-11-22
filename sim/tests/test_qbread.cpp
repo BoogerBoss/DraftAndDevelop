@@ -70,16 +70,36 @@ TEST_CASE("every pass play has a designated first read; runs and the classic QB 
     const int dagger = concept_index("Dagger"), smash = concept_index("Smash"), mesh = concept_index("Mesh");
     REQUIRE(dagger >= 0);
     REQUIRE(smash >= 0);
+    int dagger_side[2] = {0, 0}, mesh_side[2] = {0, 0};
     for (int i = 0; i < 40; ++i) {
         PassPlay d(eleven(dagger, Coverage::Cover3, 200 + std::uint64_t(i)));
-        CHECK(d.first_read() == 1);          // the seam: Dagger is designed to the left
-        CHECK(d.read_side() == 1);
+        // The seam on the side he picked (QB realism step 5: Dagger runs to either side).
+        CHECK(d.first_read() == (d.read_side() > 0 ? 1 : 2));
+        CHECK(d.report().mirrored == (d.read_side() < 0)); // designed left: flipped when read right
+        ++dagger_side[d.read_side() > 0 ? 0 : 1];
         CHECK_FALSE(d.read_plan().empty());
         PassPlay sm(eleven(smash, Coverage::Cover2, 200 + std::uint64_t(i)));
         CHECK((sm.first_read() == 1 || sm.first_read() == 2)); // a corner route, on the side he picked
         PassPlay m(eleven(mesh, Coverage::Cover1, 200 + std::uint64_t(i)));
-        CHECK(m.read_side() == -1);           // Mesh: designed to the corner side
+        CHECK(m.report().mirrored == (m.read_side() > 0)); // designed right (the corner side)
+        ++mesh_side[m.read_side() > 0 ? 0 : 1];
     }
+    MESSAGE("even receivers: Dagger left / right " << dagger_side[0] << " / " << dagger_side[1] << "; Mesh " << mesh_side[0] << " / " << mesh_side[1]);
+    CHECK(dagger_side[0] > dagger_side[1]); // they lean to the side they're drawn for
+    CHECK(mesh_side[1] > mesh_side[0]);
+    // A star on the other side: he flips them to him (the matchup outweighs the lean).
+    int dflip = 0, mflip = 0;
+    for (int i = 0; i < 40; ++i) {
+        PassSetup ds = eleven(dagger, Coverage::Cover3, 300 + std::uint64_t(i));
+        ds.receivers[3].route_running = ds.receivers[3].release = ds.receivers[3].speed = ds.receivers[3].hands = ds.receivers[3].ball_skills = 99;
+        dflip += PassPlay(ds).report().mirrored;
+        PassSetup ms = eleven(mesh, Coverage::Cover1, 300 + std::uint64_t(i));
+        ms.receivers[0].route_running = ms.receivers[0].release = ms.receivers[0].speed = ms.receivers[0].hands = ms.receivers[0].ball_skills = 99;
+        mflip += PassPlay(ms).report().mirrored;
+    }
+    MESSAGE("a 99 on the other side: Dagger flipped " << dflip << "/40, Mesh " << mflip << "/40");
+    CHECK(dflip > 30);
+    CHECK(mflip > 30);
     PassSetup run = eleven(0, Coverage::Cover3, 5);
     run.run = 0;
     CHECK(PassPlay(run).first_read() == -1);
