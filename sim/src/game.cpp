@@ -71,6 +71,11 @@ void lapse(QbRatings& r, int d, int)
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
 }
+// Screens behind the line (QB realism follow-up, Rob 2026-11-22: toward the NFL's share of throws behind
+// the line): the bubble on this share of early-down calls from 3+ to go, the back's slip screen on 1st or
+// 2nd and 7+ (was 0.5 and 0.5, the slip screen 2nd down only).
+constexpr Scalar kBubbleCall = Scalar(0.8);
+constexpr Scalar kSlipCall = Scalar(0.8);
 // The game plan's dials (#74 A5; tendencies step 5): each unit's tendencies moved dial points on 1..20.
 void apply_plan(Team& t)
 {
@@ -1439,8 +1444,8 @@ PassSetup Game::setup_for_next()
         // calls from three or more to go, the back's slip screen on half the 2nd-and-longs (T: in
         // every eligible pool, and on 3rd and long too, they cost 1.9 points a game and 3rd-and-7-10
         // fell to 30.5%).
-        if (state_.down <= 2 && dist >= 3 && u01() < Scalar(0.5)) pool.push_back(10);
-        if (state_.down == 2 && dist >= 7 && u01() < Scalar(0.5)) pool.push_back(11);
+        if (state_.down <= 2 && dist >= 3 && u01() < kBubbleCall) pool.push_back(10);
+        if (state_.down <= 2 && dist >= 7 && u01() < kSlipCall) pool.push_back(11);
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         if (heavy_personnel(s.personnel)) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat

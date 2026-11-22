@@ -1011,9 +1011,12 @@ Rob 2026-11-19 (`Route::Bubble`, `Stalk`, `Screen`; `PassPlay::setup_screen`, `s
   Palms to about 0 against Cover 2, Tampa 2 and the fire zone (the squat corner and the flat
   defender sit on it). The RB screen 3.3-3.9 a play, 82-85% complete, thrown at 1.4 s, sacks about
   1%. (NFL screens about 5 a play: these are low-risk, low-yield.)
-- **In games:** the bubble joins half the early-down pass menus at 3 or more to go, the RB screen half
-  the 2nd-and-7+ menus (T: in every eligible menu and on 3rd and long too they cost 1.9 points a game
-  and 3rd-and-7-10 fell to 30.5%).
+- **In games:** the bubble joins 80% of the early-down pass menus at 3 or more to go, the RB screen 80% of
+  the 1st- and 2nd-and-7+ menus (QB realism follow-up, Rob 2026-11-22: more throws behind the line; was half,
+  and the RB screen on 2nd down only. T: in every eligible menu they cost 1.3 points a game for 0.8 more points
+  of share; at 80%, throws behind the line are 7.1% of attempts, caught 75% (NFL ~78.5%), and the league scores
+  21.8 points, 7.06 yards a pass attempt. Reaching the NFL's share (est. ~15-20%) needs swing routes for the
+  back, not built).
 
 ## 14. Offense: the quarterback (AI)
 
