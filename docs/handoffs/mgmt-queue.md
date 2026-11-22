@@ -17,6 +17,7 @@ here is sent automatically. Each item gets its own brief when it is sent. Order 
 | 10 | **#44 GM philosophy** (approved 2026-11-21) | Philosophy seeded from the person (stand-in background until #68), sliders that move money, draft through #9's value, scheme leans, labels, drift. | 9 (reads the planner) | Medium |
 | 11 | **#42 agents as people** (approved 2026-11-21) | Agents as people with Negotiation and Relationships, traits driving behaviour, per-person relationships, the ask hooks, FA shopping and leaks, the Shopping to-do. | 9 | Medium |
 | 12 | **#12 roster management** (approved 2026-11-21) | Locked / Set entries, unavailable players greyed with numbering moving up, saved charts and triggers, "Head coach sets chart", cut-down table, daily waivers stop, roster tabs (headless + export). | Merge; with or after 7 | Medium |
+| 13 | **#74 tendencies, management side** (approved 2026-11-22) | Tendencies on 1–20 in the person model; seeding as odds (personality, measurables, background, never ratings; ~1 in 4 against type); off-season drift with its six pushes; game-plan dials stored per unit with each player's effective tendency (coachability × the game-plan coach's game preparation) handed to the sim; style label read from tendencies; scout notes on style; scheme fit by style in #9's value. | 9–10 (the sim's tendency work can go first on today's placeholders) | Medium |
 
 **Not queued (still in design):** #12 roster management (next in Roster and market), groups 6b–11 and the rest of
 the backlog.

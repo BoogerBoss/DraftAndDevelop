@@ -128,11 +128,28 @@ last section.**_
   the staff above them by **coachability** (learning sets how fast the skill part sinks in).
 - **Tendencies (02 2a, P2):** playstyle sliders, not quality (ball hawk, aggression, throws deep, scramble, throw away,
   willingness, hit or wrap, seeks contact, reach for it, fair catch, shoots gaps, goes over the middle, patience,
-  bounce, goes for sack). Read by on-field AI; revealed by tape.
+  bounce, goes for sack). Read by on-field AI; revealed by tape. **#74 (approved 2026-11-22, with #75;
+  proposals/74-qb-styles.md):**
+  - **Ratings are how well; tendencies are what he chooses.** A tendency never adds quality; it changes his choices and
+    the spread of outcomes (74 A2 lists each tendency's choice and the ratings that decide whether it works).
+  - **1–20** like the rest of the person model (10 = neither end); the sim converts at its boundary.
+  - **Seeded as odds:** 10 + a lean from personality (competitiveness and ego bold; professionalism and resilience
+    disciplined), body measurables (speed, height, weight) and background (#68: college scheme), capped ±5, + his own
+    bell-curve roll (two in three within ±3). **Never from his ratings or best role.** About 1 in 4 players ends up
+    clearly against type somewhere, by chance.
+  - **Drift** each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
+    and bounce down; weight → contact), coaching (his coachability × the coach's influence), habit from the season's
+    game-plan dials, a small pull toward his current personality's lean (about 10 % of the gap), injuries (one step,
+    by odds). Results never move him directly.
+  - **Game-plan dials by unit** (QB Play it safe ↔ Take shots; defence Disciplined ↔ Gamble; carriers Protect the
+    ball ↔ Fight for yards; returners Safe ↔ Take chances), up to about ±3, scaled by his **coachability** and the
+    game-plan coach's **game preparation**; low coachability with high ego sometimes freelances.
+  - **Value only through scheme fit and production.** Style stats on the player page.
 
 ## 4. Players: positions, roles, proficiency
 - **Groups, roles, archetypes (02 2a):** players listed by group; each role has its own overall (role grade). Archetype
-  = a two-word, derived "how he plays" label, display only, fogged.
+  = a two-word, derived "how he plays" label, display only, fogged. **The on-field style label is read from tendencies
+  only, shown as just the name** (#74, 2026-11-22; fuller name lists in #70).
 - **Proficiency (02 2a; #26, approved 2026-11-19; proposals/26-proficiency-position-or-role.md):** 1–100 **per
   position** (25 positions; roles nest inside with their own grades and weights; MIKE, WILL, SAM and sub are one
   position, off-ball LB; returner, gunner, holder have none). Proficiency = knows the spot; role weights = suits the
@@ -462,7 +479,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Consistency (#31, approved 2026-11-19; proposals/31-consistency.md):** **no luck setting**, on the field or in
   development. Outcomes come from ratings plus seeded draws (same save + same decisions = same result). **A player's
   ratings are his ceiling; inconsistency only takes away:** each game a roll from **consistency** decides whether he
-  has an **off day** (5 % of games at 20 → 35 % at 1; −1 to −6 on technical and mental ratings); lapses from
+  has an **off day** (5 % of games at 20, 30 % at 10, 50 % at 1, Rob 2026-11-22; −1 to −6 on technical and mental ratings); lapses from
   concentration; **clutch** (renamed from composure) **two-sided in big moments**, about −5 to +5 on technical and
   mental ratings, the one exception to the ceiling rule; per-rep noise is the same for everyone. Aggression is the timing of
   commitment (02 P2), not consistency. The weekly practice grade has one-sided **off weeks** the same way, re-centred so
@@ -725,7 +742,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    Q6 (Scheme guru) waits on #35.
 4. **Tendencies that coaching can shift.** _**Deferred (Rob 2026-11-19):** skipped for now, to return later with a full
    evaluation of tendencies: more tendencies for players, and tendencies introduced for coaches (one person model,
-   #27). Proposal kept as a starting point: proposals/04-coachable-tendencies.md._
+   #27). Proposal kept as a starting point: proposals/04-coachable-tendencies.md._ **Players' side done by #74
+   (2026-11-22); coaches' tendencies still open.**
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
@@ -1027,7 +1045,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 70. **Labels and names: full review** (Rob 2026-11-21, from #44): every emergent label in one pass, one rule (read
     from the numbers, never set; no word clashes; one tone): player personality archetypes (02 P8's list), coach
     personality labels, GM labels and theme words (#44), team identities, agent words (#42), front-office tags, ladders
-    from #24. #24 set how things show (numbers, words, letters); this sets the lists themselves. Before #69.
+    from #24, and **style labels for every position** (#74: read from tendencies only; Rob 2026-11-22 wants more
+    names, so every position gets a fuller list covering its tendency mixes, including against-type ones). #24 set how things show (numbers, words, letters); this sets the lists themselves. Before #69.
 
 71. **One person page for everyone** (Rob 2026-11-21, from #44): one layout for every human (players, coaches, scouts,
     medical, executives, GMs, agents, owners, media): the same header (name, role, age, team, personality label,
@@ -1041,7 +1060,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
     (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
 
-74. **Tendencies and styles, every position** (Rob 2026-11-21; **next proposal in line**; #75 merged in: every
+74. ~~**Tendencies and styles, every position**~~ **Done: approved 2026-11-22** (§3; sim brief
+    docs/handoffs/sim-tendencies.md). (Rob 2026-11-21; #75 merged in: every
     position's tendencies on one model, built in tandem; proposals/74-qb-styles.md). Originally QB: the QB's four tendencies (aggression,
     throws deep, scramble, throw away) and how they split the work with the split QB ratings, so two QBs with the same
     overall play differently; where tendencies come from (personality such as ego and competitiveness, coaching, or

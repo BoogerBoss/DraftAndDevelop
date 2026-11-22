@@ -1,6 +1,7 @@
 # #74 Tendencies and styles, every position (with #75) — proposal
 
-_Status: proposal for Rob's review (2026-11-21). Next in line. **#75 (tendencies for every position) merged in** so
+_Status: **approved by Rob 2026-11-22**, all nine, A4 with all six pushes. Q3's fuller list of style names goes to #70.
+Proposal written 2026-11-21. **#75 (tendencies for every position) merged in** so
 every position's tendencies follow one model (Rob 2026-11-21). Not current until approved. Every number is a
 placeholder to tune. The sim's QB realism brief waits on this for tendencies._
 
@@ -57,29 +58,65 @@ Seeded at creation from his **archetype nudge** (prospect type, 02 P8), **person
 - **Personality:** competitiveness and ego push the bold end (aggression, ball hawk, throws deep, goes for sack, seeks
   contact, shoots gaps); professionalism and resilience push the disciplined end (throw away, stays in his lane,
   waits to confirm, wrap-up).
-- **Body:** speed pushes scramble and bounce; size and strength push seeks contact and willingness; a big arm pushes
-  throws deep.
+- **Body (measurables only, not skill ratings):** speed pushes scramble and bounce; height and weight push seeks
+  contact and willingness.
 - **Background:** his college scheme (an air-raid QB throws deep, a gap-scheme back is downhill).
+- **Never from his ratings or his best role** (Rob 2026-11-22). Speed and size are his body, not his ratings, so a fast
+  QB leans toward scrambling but his skill at it plays no part. A deep-ball receiver can still be the one who shies
+  from the middle; a strong-armed QB can still be a checkdown man.
+- **The leans are odds, not rules.** Personality, body and background together move a tendency only part of the way
+  (placeholder: about half its spread); the rest is his own. So **about 1 in 4 players has at least one tendency
+  clearly against type** (placeholder; a soak check): the hothead who wraps up, the burner who never bounces it outside.
+  Scouts find these the hard way, and they make the best scout notes.
+- **By chance, not by rule:** nobody is picked to be against type. Each tendency = 10 + his lean (capped ±5) + his own
+  roll, kept to 1–20. The roll is a bell curve, not a flat ±3: about two in three land within ±3, about one in twenty
+  beyond ±6, so a big roll can beat the lean and the ends (1 and 20) are reachable but rare. With about six tendencies a player, roughly one
+  player in four ends up with one landing well away from his lean. The soak check only confirms the odds give that.
 
-### A4. Drift
-- **Slow, per season, capped** (placeholder ±1 a season on 1–20).
-- **Age and experience:** veterans drift toward the disciplined end; speed-based tendencies (scramble, bounce) fall as
-  speed declines.
-- **Coaching:** toward his position coach's and coordinator's preferred style, scaled by his **coachability** (02's
-  drift toward staff personality, same rule).
-- **Results never flip him:** a bad game changes mood and confidence for a game or two, never the tendency.
+### A3b. Seeding examples (all numbers placeholders)
+| Player | What pushes | Lean + roll → tendency | Label | How it plays out |
+|---|---|---|---|---|
+| **QB, air-raid college, competitive 17, ego 15, professionalism 8, slow (4.95)** | bold personality, air raid, no speed | Throws deep +5, roll +1 → **16** · Aggression +3, roll −4 → **9** · Scramble −2, roll 0 → **8** · Throw away −1, roll −3 → **6** | **Gunslinger** | He looks deep and holds the ball to find it, but waits for windows to open. Decisions 15: average throw ~9 yd, interceptions ~2.5 %, plenty of big plays. Same tendencies with decisions 7: more sacks from holding it, interceptions ~3.5 %. |
+| **Safety, competitive 18, ego 16 (against type)** | bold personality pushes ball hawk | Ball hawk +4, roll **−8** → **6** · Aggression +3, roll −1 → **12** | **Centre fielder** | Everyone expects a gambler; he stays on top. Few interceptions (1–2 a season), very few big plays allowed. Scouts' first note "jumps routes" turns out wrong once the tape comes in. |
+| **RB, 5'9" 195, fast (4.38), gap-scheme college, professionalism 15** | speed pushes bounce; gap scheme pushes downhill | Bounce +2, roll +6 → **18** · Patience −2, roll −1 → **7** · Seeks contact −2, roll +1 → **9** · Reach for it −1, roll 0 → **9** | **Home-run hitter** | He bounces outside a lot. Vision 16: ~4.8 yards a carry with many long runs. Vision 8: lots of runs for a loss, ~3.9 a carry, the odd 60-yarder. |
+| **WR, 6'4" 225, competitiveness 7 (against type)** | size pushes the middle, low competitiveness pulls away | Goes over the middle 0, roll **−6** → **4** | **Perimeter receiver** | Built to win 50-50s and has good hands in traffic, but avoids the middle and contested balls. Few catches there; fits a vertical outside-route scheme, poor fit for a slot-heavy West Coast offence. |
 
+The ratings never set the tendency; they only decide how well the choice works out.
+
+### A4. Drift (open: Rob's review 2026-11-22)
+Every off-season, each tendency moves by the sum of the pushes below, **capped at ±1 a season** (placeholder), with
+a small roll so two similar players don't move in step. Over a ten-year career that's a few points, not a new player.
+
+| Push | Direction | Why | Size (placeholder) |
+|---|---|---|---|
+| **Experience** | toward the disciplined end: aggression down (waits to confirm), throw away up, shoots gaps and goes for sack down, hit or wrap toward wrap, reach for it toward covering up, fair catch up | film, coaching and mistakes teach him; mental ratings grow alongside | about −0.3 a season through his mid-20s, little after 30 |
+| **Body** | speed falling → scramble and bounce down; weight up → seeks contact and willingness up | he can't get outside any more, so he stops trying | follows his measurables' change |
+| **Coaching** | toward his position coach's and coordinator's style | daily teaching; scaled by **his coachability** and **the coach's influence** (02's "how strongly players drift toward the staff") | up to about ±0.5 |
+| **Habit from the game plan** | toward where the unit's dial sat most of the season | a season of "Take shots" makes him a bit more of a shot-taker | up to about ±0.3 |
+| **His personality** | toward the lean his current personality gives | if his ego grows or his competitiveness fades (personality drifts, 02 #19), his choices follow | a small pull, about 10 % of the gap a season, so against-type players mostly stay against type |
+| **Injuries** | a major leg injury → scramble and bounce down; repeated head or rib injuries → seeks contact and goes over the middle down | real players change after getting hurt | one step, on the injury, by odds |
+
+**Results never flip him.** A bad game changes mood and confidence for a game or two, never the tendency; a season of
+interceptions moves him only through his coaches (they coach it out of him, by coachability).
 ### A5. The game plan's lean
 - **Game plan dials by unit** (placeholders): QB **Play it safe ↔ Take shots**; defence **Disciplined ↔ Gamble**
   (aggression, ball hawk, shoots gaps, goes for sack); ball carriers **Protect the ball ↔ Fight for yards** (reach for
   it, seeks contact); returners **Safe ↔ Take chances** (fair catch). Situation defaults (protect a lead, two-minute).
-- **His effective tendency** = his own, moved toward the plan by up to about ±3 (placeholder), scaled by
-  **coachability**; high ego with low coachability sometimes freelances back (odds, logged as a coach's note).
+- **His effective tendency** = his own, moved toward the plan by up to about ±3 (placeholder), scaled by two things
+  (Rob 2026-11-22):
+  - **His coachability:** how far he's willing to follow.
+  - **The game-plan coach's game preparation** (the coach holding that side's "Game plan" duty, §7 workload applied):
+    how well the plan is taught and installed that week. A great preparer gets the full ±3 from a coachable player; a
+    poor one gets maybe half.
+  - Placeholder: reach = 3 × (coachability share) × (game-preparation share), each share running about 0.4 at 1 to
+    1.0 at 20.
+  - High ego with low coachability sometimes freelances back (odds, logged as a coach's note).
 - Delegated: the coordinators set the dials from the opponent report and the score.
 
 ### A6. Styles shown
-- **Archetypes are the style labels** (02's lists; names for #70), derived from ratings plus tendencies, recalculated
-  as they move.
+- **The style label is read from tendencies only**, shown as just the name (Rob 2026-11-22: changes 02's "ratings
+  plus tendencies" for the on-field archetype; no grade beside it). 02's archetype lists give the names (#70 renames).
+  His ratings show elsewhere on the page; scouts can note a mismatch ("throws like he has a bigger arm than he does").
 - **Your own players:** tendencies as words on the two-ended scales. **Others and prospects:** scout notes, fogged,
   possibly wrong ("leans gunslinger", "jumps routes").
 - **Style stats** beside the label on the player page, so you can check the scouts (QB: average throw depth,
@@ -112,16 +149,20 @@ Seeded at creation from his **archetype nudge** (prospect type, 02 P8), **person
 | Defenders: ball hawks | more interceptions and more big plays allowed |
 | Tacklers: hitters vs wrappers | more forced fumbles and more missed tackles |
 | Same ratings, different tendencies | different stat lines, similar points a game |
+| Against type | about 1 in 4 players has at least one tendency clearly against his personality, body or background |
 | Plan followed | most of the time; low-coachability, high-ego players freelance a little |
 
 ## Questions for Rob
 1. **One model for all 15 tendencies**: ratings are how well, tendencies what he chooses, with the A2 table?
    _Recommend yes._
 2. **1–20 scale** for tendencies, like the rest of the person model? _Recommend yes._
-3. **Archetypes are the style labels** (derived, recalculated)? _Recommend yes._
-4. **Seeded from personality, body, archetype and background** (A3)? _Recommend yes._
-5. **Slow drift** with age, experience and coaching, never from single results? _Recommend yes._
-6. **Game-plan dials by unit** moving players up to about ±3, scaled by coachability, with occasional freelancing?
+3. **Style label from tendencies only**, just the name? _Recommend yes._
+4. **Seeded from personality, body, prospect type and background as odds**, never from his ratings or best role,
+   with about 1 in 4 players against type somewhere (A3)? _Recommend yes._
+5. **Drift (A4):** which pushes to keep? Experience, body, coaching, habit from the game plan, his personality,
+   injuries. _Recommend all six; results never move him directly._
+6. **Game-plan dials by unit** moving players up to about ±3, scaled by his coachability **and** the game-plan
+   coach's game preparation, with occasional freelancing?
    _Recommend yes._
 7. **Value only through scheme fit and production**? _Recommend yes._
 8. **Style stats on the player page**? _Recommend yes._

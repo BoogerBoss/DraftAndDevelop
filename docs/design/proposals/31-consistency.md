@@ -47,9 +47,10 @@ mental ratings for that game (ratings only, 04 T2):
 | Consistency (1–20) | Off-day chance | Off-day drop | Average cost a game |
 |---|---|---|---|
 | 20 | 5 % | −1 to −2 | ≈ −0.1 |
-| 10 | 20 % | −1 to −4 | ≈ −0.5 |
-| 1 | 35 % | −2 to −6 | ≈ −1.4 |
-Interpolated between. Its place in the game-day order: true rating → proficiency → scheme → rust → morale → **game form**
+| 10 | 30 % | −1 to −4 | ≈ −0.75 |
+| 1 | 50 % | −2 to −6 | ≈ −2.0 |
+Interpolated between. _Rob 2026-11-22: 10 raised from 20 % and 1 from 35 % ("a little less forgiving"); the sim
+re-checks the league numbers with it on._ Its place in the game-day order: true rating → proficiency → scheme → rust → morale → **game form**
 → energy (agreed). The sim tunes league stats **with off days on**, so an average-consistency team still produces normal
 football.
 
