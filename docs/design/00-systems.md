@@ -384,7 +384,14 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   injured or with a history: no special penalty, just the lowest certainty (widest bands) and missed camp or rookie
   time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
   aggravation 20 % / 35 %; **your call at the Saturday day-before stop** (Play · limited snaps · Sit); rushing a return raises
-  re-injury risk only. Soak: physical ratings must not drift down league-wide.
+  re-injury risk only. Soak: physical ratings must not drift down league-wide. **Nagging injuries (Rob 2026-11-22):** some Minor and Moderate injuries of the lingering kinds (low and high ankle
+  sprain, turf toe, plantar fascia, hamstring, quad, groin and calf strains, hip pointer, core muscle, AC joint, back
+  strain, ribs, knee bruise, MCL sprain, hand and wrist) **are rolled as nagging when they happen**: a chance
+  (placeholder 30 %) raised by his injury proneness and lowered by his healing. **Each game he plays on a nagging
+  injury: a 50 % chance (placeholder) of adding one week** to his recovery; no cap. This is **separate from
+  aggravation**: aggravation is a setback into a re-injury or a new, bigger injury; nagging only makes it linger.
+  **Shown:** a "Nagging" tag on the injury (Day to day tab, player page, doctor's report); **no odds shown**; after the
+  second extension the doctor notes "may keep nagging until you rest him". AI teams decide on the same information.
 - **Injured-list choices and the Injuries and medical screen (#82, approved 2026-11-22; proposals/82-injured-list.md):**
   **no IR stashing**: only an injured player can go on IR (expected time out reaches the minimum, by your doctor's
   read); no phantom injuries, no league checks. The legal choices get support: IR or keep active (cost line: "uses a
