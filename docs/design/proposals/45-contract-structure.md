@@ -1,9 +1,8 @@
 # #45 Contract structure, contract bets, take-home pay and practice-squad pay — proposal
 
-_Status: proposal for Rob's review (2026-11-21); **Rob's answers 2026-11-21:** Q1–4, 7, 9, 10 yes; A8 simplified;
-fit marks, waiver claims and proration display added (see "Rob's review"). Group 6b, after #44. Merges #59 (practice-squad and call-up pay) and
-#64 (take-home pay). Not current until approved. Facts behind it: `45-what-exists-notes.md`. Every number is a
-placeholder to tune; "to source" means research before tuning._
+_Status: **approved 2026-11-21** (all eleven yes, with Rob's changes in "Rob's review": five tax levels, five fit
+levels, Rob's role list, void years in the quick offer). Group 6b, after #44. Merges #59 and #64. Facts behind it:
+`45-what-exists-notes.md`. Every number is a placeholder to tune._
 
 ## Where things stand
 - **The contract can hold structure** (base by year, prorated bonus, full and injury guarantees with vesting,
@@ -70,8 +69,12 @@ placeholder to tune; "to source" means research before tuning._
 ### A1. Offers carry structure
 An offer is the whole contract: base salary by year, signing bonus, guarantees by year (full or injury), roster and
 workout bonuses, per-game roster bonuses, incentives, escalators, options, void years, a no-trade clause (#40), and a
-role term (A6). **Quick offer:** your staff fill the structure from a shape you pick (**Cap-friendly now** · **Even** ·
-**Team-friendly later** · **Max guarantees**), priced by #40's planner. **Advanced** (09 5a) edits any part.
+role term (A6). **Quick offer:** your staff fill the structure from a shape you pick (**Cap-friendly now**: back-loaded, bonus
+spread, low hit now · **Even** · **Team-friendly later**: front-loaded cash, cheap later years · **Max guarantees**:
+more guaranteed, lower total), priced by #40's planner, plus **void years (0–4)** and length. Cash timing and cap
+timing are separate: a front-loaded deal paid mostly as a signing bonus, with 2 void years added, pays him early
+and spreads the cap hit over more seasons (Rob 2026-11-21). **Advanced** (09 5a) edits any part **year by year**:
+base, bonuses, guarantees, incentives, escalators, options and void years.
 
 ### A2. How a player values a deal
 - **His value of an offer** = the sum of each part × his weight for it, over the years, discounted by when it's paid
@@ -121,17 +124,17 @@ role term (A6). **Quick offer:** your staff fill the structure from a shape you 
 - The player values options by his belief (a team option is a cost to him if he thinks he'll outplay it).
 
 ### A6. Roles as a lever
-- **His expected role** comes from his self-belief (A3) and his current standing: a superstar expects Featured or
-  Starter, a fringe veteran Backup or Rotation.
+- **His expected role** comes from his self-belief (A3) and his current standing: a superstar expects Star or
+  Starter, a fringe veteran Backup or Bottom of roster.
 - **No hard limits, steep odds (Rob's rule):** meeting his expectation costs nothing extra; one step above gives a
   small discount (placeholder about −5 %); **each step below** raises his ask steeply (placeholder +15 % one step,
   +50 % two). **Dealbreakers come from personality, not a rule:** a player with a strong playing-time / role
   preference plus ego treats two steps below as a dealbreaker (no money moves him); a money-first player (high
   financial ambition, low role preference) can be bought into a lesser role, like the veteran who takes a backup
-  job for a big cheque. So a superstar offered Starter pays normally; offered Rotation, most refuse at any price, a
+  job for a big cheque. So a superstar offered Starter pays about normally; offered Rotation, most refuse at any price, a
   few take the money.
-- **Role terms** you can offer: **Starter** · **Rotation** · **Backup** · **Named role** (slot WR, third-down back,
-  nickel CB…) · **Featured** (the star: the offence or defence built around him). Written into the deal's terms.
+- **Role terms** you can offer (Rob 2026-11-21): **Star** · **Starter** · **Rotation** · **Backup** · **Bottom of
+  roster**. Written into the deal's terms. Names placeholder until #70.
 - He values a role by his playing-time / role preference; a role meeting his expectation can close a gap, one below
   it widens it.
 - **Kept or broken:** tracked by starts and snap share across the season, with #7's nuance (rest, injury and
@@ -204,7 +207,7 @@ role term (A6). **Quick offer:** your staff fill the structure from a shape you 
    _Recommend yes._
 4. **Incentive and escalator types** as listed, valued by each side's odds (contract bets)? _Recommend yes._
 5. **Options:** team and player options, option bonuses, void years, no-trade, offsets? _Recommend yes._
-6. **Role terms** (Starter, Rotation, Backup, Named role, Featured) written into deals, tracked with #7's nuance?
+6. **Role terms** (Star, Starter, Rotation, Backup, Bottom of roster) written into deals, tracked with #7's nuance?
    _Recommend yes._
 7. **AI structure** from the planner, GM philosophy, negotiation rating and agent? _Recommend yes._
 8. **Taxes:** five levels per city, a consideration for the player only (Rob's change)? _Recommend yes._

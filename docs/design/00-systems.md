@@ -556,6 +556,23 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   offseason rule. Minimum salaries by credited seasons; signing bonus prorated over max 5 years; rookie deals slotted
   (4 years, 5th-year option for first-rounders); franchise and transition tags; RFA tenders; incentives (LTBE / NLTBE);
   holdouts or hold-ins by personality. Full figures in 03 B1–B8.
+- **Contract structure (#45, approved 2026-11-21; proposals/45-contract-structure.md; with #59 and #64):** offers carry
+  the whole contract; the quick offer builds it from a shape (Cap-friendly now, Even, Team-friendly later, Max
+  guarantees) plus void years and length; Advanced edits every part year by year. **A player values each part**
+  (bonus 1.00, full guarantee 0.95, injury guarantee ~0.80, non-guaranteed salary 1 − his own cut-risk estimate,
+  incentives and escalators by his own odds) with weights from his traits, and accepts and chooses by value, not APY.
+  **He prices his future** by his self-belief (his fogged read of his potential, his agent's, ego and ambition up,
+  security need down): prove-it deals, higher prices or escalators. **Contract bets:** each side prices on its own
+  belief; incentive odds = the chance each side's projection clears the threshold. Incentive types and negotiated
+  escalators; team and player options, option bonuses, void years, no-trade, rookie offsets. **Role terms** (Star,
+  Starter, Rotation, Backup, Bottom of roster): below his expected role his ask rises steeply, a dealbreaker for
+  role-and-ego personalities, buyable for money-first ones; tracked with #7's nuance; void on a trade or claim. AI
+  structure from #40's planner, #44's philosophy, the GM's negotiation rating and the agent (#42). **Taxes:** five
+  levels per city (None to Very high), a consideration for the player by his taxes preference. **Fit marks**
+  (green ++ / + , grey ·, red − / −−) beside each preference that matters, in negotiation, free agency and the
+  Contract tab. **Practice squad:** pay as a cap share with raises allowed, call-ups paid the 53-man weekly rate,
+  poaching offers as real contracts; mid-season contracts count only the weeks left and show "this season: $X of $Y
+  (N weeks left)". Minimums grow with the cap.
 - **Negotiation (03 #24–29; 02 E1–E5):** transparent; offer value dominates; agents and mood adjust; your business
   staff's ratings matter; tracked promises and credibility; anchoring; performance drives asks; a fogged "risk of leaving" estimate
   (03 #28). Early talks with your
@@ -869,7 +886,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     production, age, character tolerance, small schools); roster building (trenches first, speed over size); a
     **review of the GM labels** (Gambler, Moneyball, Old guard, Patient builder, All in, Cutthroat → Ruthless). Rob
     2026-11-20: no new win-now lean ("dynasty"); review the labels here instead.
-45. **Contract structure value and contract bets** (+ #59 practice-squad pay, + #64 take-home pay; merged Rob
+45. ~~**Contract structure value and contract bets**~~ **Done: approved 2026-11-21** (proposals/45-contract-structure.md;
+    summary in §13) (+ #59 practice-squad pay, + #64 take-home pay; merged Rob
     2026-11-21): how a player values each part of a deal and how AI teams build
     offers around cap timing. **Also scope (Rob 2026-11-21, from #40):** the **types of incentives** (likely and
     not-likely-to-be-earned, playing time, statistical, honours, per-game roster bonuses, escalators) and **contract
