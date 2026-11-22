@@ -51,9 +51,10 @@ placeholder to tune; "to source" means research before tuning._
 - **Proration shown:** wherever a mid-season contract appears (signing, offer, Contract tab, cap table), it shows
   "this season: $X of $Y (N weeks left)".
 - **Fit marks (Rob):** today the negotiation header shows what matters to him (words with a confidence meter) but
-  not how your team fits it. Added: beside each preference that matters, a **fit mark** for your team (**✓ good
-  fit**, **– neutral**, **✗ poor fit**, e.g. "Winning: matters a lot ✓ we're contenders"; "Taxes: matters some ✗
-  Very high"), fogged by the same confidence, plus an overall fit word. The same marks show on the free-agency board
+  not how your team fits it. Added: beside each preference that matters, a **fit mark** for your team on five
+  levels (Rob): **green ++** (great fit) · **green +** (good fit) · **grey ·** (neutral) · **red −** (poor fit) ·
+  **red −−** (bad fit), with the word on hover (e.g. "Winning: matters a lot ++ we're contenders"; "Taxes: matters
+  some − High"), fogged by the same confidence, plus an overall fit word. The same marks show on the free-agency board
   and the player page's Contract tab.
 
 ## Principles
@@ -105,6 +106,10 @@ role term (A6). **Quick offer:** your staff fill the structure from a shape you 
   yards, sacks, interceptions…) · honours (all-league teams, awards) · team (playoffs, wins) · per-game roster
   bonuses · **escalators** (next year's salary rises if a threshold is hit; the rookie one stays as built).
 - **Cap rules as built:** likely / not-likely by last season (pro rule), true-up the next year.
+- **Escalator specifics (placeholders, tune in soak):** a trigger (playing time %, a stat threshold, an honour, a team
+  result) in a season raises a later year's base by a set amount or to a set figure; one or more steps; counts on the
+  cap when earned (as the rookie escalator); valued by each side's odds as incentives are. Position-appropriate
+  stat triggers come from one data list.
 - **Contract bets:** the player values an incentive by his own odds of hitting it, the team by its scouts' odds.
   When the player believes more, both think they won. **Hindsight** feeds the news ("bet on himself", "the escalators
   that never paid out").
@@ -116,6 +121,15 @@ role term (A6). **Quick offer:** your staff fill the structure from a shape you 
 - The player values options by his belief (a team option is a cost to him if he thinks he'll outplay it).
 
 ### A6. Roles as a lever
+- **His expected role** comes from his self-belief (A3) and his current standing: a superstar expects Featured or
+  Starter, a fringe veteran Backup or Rotation.
+- **No hard limits, steep odds (Rob's rule):** meeting his expectation costs nothing extra; one step above gives a
+  small discount (placeholder about −5 %); **each step below** raises his ask steeply (placeholder +15 % one step,
+  +50 % two). **Dealbreakers come from personality, not a rule:** a player with a strong playing-time / role
+  preference plus ego treats two steps below as a dealbreaker (no money moves him); a money-first player (high
+  financial ambition, low role preference) can be bought into a lesser role, like the veteran who takes a backup
+  job for a big cheque. So a superstar offered Starter pays normally; offered Rotation, most refuse at any price, a
+  few take the money.
 - **Role terms** you can offer: **Starter** · **Rotation** · **Backup** · **Named role** (slot WR, third-down back,
   nickel CB…) · **Featured** (the star: the offence or defence built around him). Written into the deal's terms.
 - He values a role by his playing-time / role preference; a role meeting his expectation can close a gap, one below
