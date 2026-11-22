@@ -73,6 +73,7 @@ if(FOOTBALLSIM_BUILD_TESTS)
         tests/test_packages.cpp
         tests/test_variants.cpp
         tests/test_qb_realism.cpp
+        tests/test_tendencies.cpp
     tests/test_special_teams.cpp
         tests/test_fall.cpp
         tests/test_passplay.cpp

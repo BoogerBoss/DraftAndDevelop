@@ -576,9 +576,8 @@ int run_impact(int games, bool headline_only, int full_check_games, bool fast)
     return 0;
 }
 
-// A quick probe for the fix pass: the named slots (comma-separated ids, plus the single-rating
-// probes below) at the given levels, printing the margin and the test team's stats. Writes nothing.
-int run_probe(int games, const char* ids, const char* lvls, bool fast)
+// The grid's slots plus the single-rating probes (not in the grid), for --probe and --qbstats.
+std::vector<Slot> probe_slots()
 {
     std::vector<Slot> all = slots();
     // Single-rating probes (not in the grid): one QB rating at a time.
@@ -616,6 +615,19 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast)
     all.push_back({"LEtec", "", "", "", false, [](Team& t, int v) { t.rush[0].technique = v; }});
     all.push_back({"LEstr", "", "", "", false, [](Team& t, int v) { t.rush[0].strength = v; }});
     all.push_back({"LEfoot", "", "", "", false, [](Team& t, int v) { t.rush[0].footwork = v; }});
+    // The QB's tendencies (#74), set on 1..20 and converted (tendency_100).
+    all.push_back({"QBagg", "", "", "", false, [](Team& t, int v) { t.qb.aggression = tendency_100(v); }});
+    all.push_back({"QBdeep", "", "", "", false, [](Team& t, int v) { t.qb.throws_deep = tendency_100(v); }});
+    all.push_back({"QBscr", "", "", "", false, [](Team& t, int v) { t.qb.scramble = tendency_100(v); }});
+    all.push_back({"QBaway", "", "", "", false, [](Team& t, int v) { t.qb.throw_away = tendency_100(v); }});
+    return all;
+}
+
+// A quick probe for the fix pass: the named slots (comma-separated ids, plus the single-rating
+// probes in probe_slots) at the given levels, printing the margin and the test team's stats. Writes nothing.
+int run_probe(int games, const char* ids, const char* lvls, bool fast)
+{
+    const std::vector<Slot> all = probe_slots();
     std::vector<int> levels;
     for (const char* p = lvls; *p;) {
         levels.push_back(std::atoi(p));
@@ -855,13 +867,17 @@ int run_targets(int games)
 // how dropbacks end (sacks, scrambles, throwaways); target shares by position (the tight end on his
 // own). te_level > 0 sets the home tight end to that level (the #34 grid's setter) and counts only
 // the home offense; otherwise both teams, even.
-int run_qbstats(int games, int te_level)
+int run_qbstats(int games, int te_level, const char* id)
 {
     const auto& book = playbook();
     const std::size_t nc = book.size();
     std::function<void(Team&, int)> te_set;
-    for (const Slot& s : slots())
-        if (std::string(s.id) == "TE") te_set = s.set;
+    for (const Slot& s : probe_slots())
+        if (std::string(s.id) == id) te_set = s.set;
+    if (!te_set) {
+        std::printf("no slot %s\n", id);
+        return 1;
+    }
     // Per game: [0..nc) concepts, then drops (3), then kinds: hot, step 0..3+, checkdown-ish (back), pressured, clean.
     enum { kDrops = 3, kKinds = 10 };
     const std::size_t rows = nc + kDrops + kKinds;
@@ -873,6 +889,7 @@ int run_qbstats(int games, int te_level)
         double air = 0, air_n = 0;
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
+        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
     par_for(games, [&](int g) {
@@ -903,6 +920,15 @@ int run_qbstats(int games, int te_level)
             a.sack += r.outcome == PassOutcome::Sack;
             a.scr += r.scramble;
             a.away += r.thrown_away;
+            if (r.scramble) a.scr_yds += double(r.yards) / kMetresPerYard;
+            if (r.outcome == PassOutcome::Complete || r.outcome == PassOutcome::Incomplete || r.outcome == PassOutcome::Interception) {
+                a.att += 1;
+                a.comp += r.outcome == PassOutcome::Complete;
+                a.ints += r.outcome == PassOutcome::Interception;
+                const double y = r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
+                a.pyds += y;
+                a.big += y >= 20;
+            }
             if (r.outcome == PassOutcome::Sack || r.scramble || r.time_to_throw < 0) continue;
             a.thrown += 1;
             const double t = r.time_to_throw;
@@ -940,9 +966,12 @@ int run_qbstats(int games, int te_level)
         for (int k = 0; k < 6; ++k) t.tgt[k] += a.tgt[k];
         for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
         t.air += a.air; t.air_n += a.air_n;
+        t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds;
     }
-    std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, tight end set to the level" : "both offenses, even teams");
-    if (te_level > 0) std::printf("tight end level %d\n", te_level);
+    std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, one slot set to the level" : "both offenses, even teams");
+    if (te_level > 0) std::printf("%s set to %d\n", id, te_level);
+    std::printf("passing: %.1f%% complete, %.2f yards an attempt, interceptions %.1f%% of attempts, 20+ yd completions %.1f%% of attempts; scramble %.1f yards each\n",
+                100 * t.comp / t.att, t.pyds / t.att, 100 * t.ints / t.att, 100 * t.big / t.att, t.scr_yds / std::max(1.0, t.scr));
     std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,
                 100 * t.scr / t.drop, 100 * t.away / t.drop, 100 * (t.sack + t.scr + t.away) / t.drop);
     auto row = [&](const char* name, const Acc& x) {

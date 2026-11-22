@@ -57,7 +57,8 @@ passes, judged on the NFL coverage mix), `--running` (designed runs), `--tacklin
 `--separation` (how open each route gets per coverage), `--game N [--log]` (N full AI-vs-AI
 games vs NFL per-team averages; `--log` prints one game's play-by-play), `--calibrate`, and
 `--trace PLAY COV SEED [ai] [eleven] [run]` (positions, jobs and locks every 0.3 s; `--uc` before it: from
-under centre), `--qbstats N [--te L]` (time to throw, how dropbacks end, target shares by position; `--te -1`
+under centre), `--qbstats N [--te L] [--probe ID]` (time to throw, how dropbacks end, target shares by position, the
+home slot ID (default TE; any `--probe` id, e.g. QBdeep / QBscr / QBaway / QBagg on 1-20) set to L; `--te -1`
 splits a 99 tight end's value into catching and blocking). Passing
 options: `--protection jet|left|right|slide|bob|seven|max|menu`, `--personnel N`, `--scan`, `--chip`,
 `--front even|over|under|wide|goal|odd` (also `--running`), `--stunt [--twist]`, `--mug` (double) / `--single-mug`, `--pressbail`,

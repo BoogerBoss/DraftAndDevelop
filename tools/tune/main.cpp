@@ -114,7 +114,7 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast); // impac
 int run_diag(int games, const char* ids, const char* lvls); // impact.cpp
 bool g_diag = false;
 int run_targets(int games); // impact.cpp
-int run_qbstats(int games, int te_level); // impact.cpp
+int run_qbstats(int games, int te_level, const char* id); // impact.cpp
 int run_te_split(int games); // impact.cpp
 int run_line_drill(int reps); // impact.cpp
 int run_kicks(int games); // impact.cpp
@@ -1051,7 +1051,7 @@ int main(int argc, char** argv)
 
     if (g_targets > 0) return run_targets(g_targets);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
-    if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level);
+    if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);
     if (g_kicks > 0) return run_kicks(g_kicks);
     if (g_impact > 0 && g_probe && g_diag) return run_diag(g_impact, g_probe, g_levels);

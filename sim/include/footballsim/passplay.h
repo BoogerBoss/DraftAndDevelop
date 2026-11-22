@@ -86,6 +86,18 @@ inline SkillRatings tight_end_ratings()
     return r;
 }
 
+// Tendencies come in on 1..20 like the rest of the person model (#74 A1; 10 = neither end) and the
+// sim reads them on 0..100 (50 = neither): 1 -> 0, 10 -> 50, 20 -> 100, straight lines between.
+// Every tendency field below is on 0..100; whoever fills it from a 1..20 number converts here.
+constexpr int tendency_100(int t20)
+{
+    const int t = t20 < 1 ? 1 : (t20 > 20 ? 20 : t20);
+    return t <= 10 ? (t - 1) * 50 / 9 : 50 + (t - 10) * 5;
+}
+
+// A tendency's lean as a multiplier on how often he makes the choice: x0.2 at 0, x1 at 50, x1.8 at 100.
+inline Scalar tendency_lean(int t100) { return Scalar(0.2) + Scalar(1.6) * Scalar(t100) / 100; }
+
 struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
@@ -111,6 +123,11 @@ struct QbRatings {
     template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
+    // The QB's other tendencies (#74; 0..100 here, 50 = neither end; tendency_100() converts 1..20).
+    // What he chooses, never how well: his ratings decide whether it works.
+    int throws_deep = 50; // looks deep longer before the checkdown <-> checks it down early
+    int scramble = 50;    // takes off when the lane opens <-> stays in the pocket
+    int throw_away = 50;  // throws it away <-> holds it for a play (and takes the sack)
     int stamina = 75;    // in-game energy (energy.h)
     int resilience = 10; // personality, 1..20 (#27)
     Scalar weight = 102;

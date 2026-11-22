@@ -1585,7 +1585,8 @@ Input PassPlay::qb_ai()
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions)) > rng01()) throw_to(pass_concept().progression[0], ThrowType::Bullet, true);
+        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * tendency_lean(setup_.qb.throw_away)) > rng01())
+            throw_to(pass_concept().progression[0], ThrowType::Bullet, true); // throw it away (the lean: #74)
         return move;
     }
 

@@ -1042,6 +1042,33 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     800 games). Each does change plays (20 against 99: 30-262 plays in 520 come out differently), but
     with half the throws going to the first read at about 2 s, reading faster or further barely pays
     yet. The whole QB: -6.63 / +5.24.
+- **The QB's tendencies** (#74, approved 2026-11-22; tendencies step 2). What he chooses, never how well.
+  They come in on 1-20 (10 = neither end) and the sim reads them on 0-100: `tendency_100` maps 1 -> 0,
+  10 -> 50, 20 -> 100, straight lines between. At 10 everything plays as before (400 games: identical).
+  The **lean** of a tendency t (0-100) is x(0.2 + 1.6 t/100): x0.2 at 1, x1 at 10, x1.8 at 20.
+  - **Aggression** (as before, section 23): the window he'll throw into, 0.2 m tighter at 20, 0.2 m wider
+    at 1.
+  - **Throws deep:** the checkdown waits 1.5 + 0.8 x (t/100 - 0.5) s after the set (1.1 s at 1, 1.9 at
+    20), and the deep (20+ yd) window bar is 1.6 - 0.6 x (t/100 - 0.5) m (1.9 at 1, 1.3 at 20). His deep
+    accuracy and arm decide whether it works.
+  - **Scramble:** the per-check chance (every 0.1 s with an open lane) is 0.25 x the lean x (0.5 +
+    speed). Above 10 he also looks to run once his first read is gone, not only when his reads are done,
+    with that chance x 2 x (t/100 - 0.5). Speed (a QB speed rating isn't built: 70 for all) and pocket
+    presence decide whether it works.
+  - **Throw away:** the throwaway chance (past his reads, 2 s after the set) is (0.06 + 0.15 x decisions)
+    x the lean, every 0.1 s; with a rusher on him and nobody open, 0.5 x decisions x the lean.
+  - Measured (`tune --qbstats 400 --probe ID --te T`, the home QB's tendency at 1 / 20, the rest 10;
+    the value is the grid probe, 2,000 fast-mode games, points a game):
+
+    | Tendency at 1 / 20 | What moves | Value |
+    |---|---|---|
+    | Throws deep | depth of target 7.2 / 9.1 yd; 66.2 / 63.8% complete; interceptions 2.3 / 2.8% of attempts; 7.42 / 7.90 yards an attempt; sacks 6.5 / 7.4% of dropbacks | -0.34 / +0.66 |
+    | Scramble | scrambles 0.4 / 3.7% of dropbacks; throwaways 2.2 / 1.1% | -0.24 / +0.48 |
+    | Throw away | throwaways 0.5 / 2.0%; sacks 7.2 / 6.8% | +0.38 / -0.10 |
+    | Aggression | depth 7.8 / 8.4 yd; interceptions 2.4 / 2.7%; sacks 7.5 / 6.4% | -0.25 / +0.17 |
+
+    A scramble gains 13 yards on average (NFL about 7-8): the lane check only lets him go into open grass.
+    At 10, scrambles stay 1.2% of dropbacks and throwaways 1.6% (NFL 4.5-6% and 3-5%), as before.
 
 - **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic

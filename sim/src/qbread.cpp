@@ -65,7 +65,9 @@ constexpr Scalar kBlindRate = Scalar(2.0);
 constexpr Scalar kMatchup = Scalar(4.0); // the read side: x (his better receiver's quality - 0.75)
 constexpr Scalar kTrust = Scalar(1.6);   // the window bar: - x (receiver quality - 0.75) m
 constexpr Scalar kCheckdownWait = Scalar(1.5); // #34 step 2b: the checkdown waits this long after the set (s; was 1.1)
+constexpr Scalar kDeepLook = Scalar(0.8);      // #74: throws deep moves that wait by up to 0.4 s either way (research 0.4 x r; est. wider)
 constexpr Scalar kDeepBar = Scalar(1.6); // the window bar for 20+ air yards (#34 step 2b tried 1.2: sacks fell to 1.9 a game)
+constexpr Scalar kDeepTakes = Scalar(0.6); // #74: throws deep takes a deep window up to 0.3 m tighter (at 100) or waits 0.3 m wider (at 0)
 
 // How good a receiver is at getting open and winning the ball, as his QB knows him (#34 fix pass):
 // the mean of route running, release, speed, hands and ball skills, 0..1.
@@ -329,7 +331,7 @@ bool PassPlay::read_veto(int i, Scalar extra)
 {
     if (i < 0 || blocking(i)) return false;
     const Scalar air = throw_distance(i) / kMetresPerYard;
-    Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : kDeepBar;
+    Scalar bar = air < 10 ? Scalar(1.2) : air < 20 ? Scalar(1.4) : kDeepBar - kDeepTakes * (unit(setup_.qb.throws_deep) - Scalar(0.5)); // (#74: throws deep)
     if (setup_.full_line && nearest_free_rusher() < yards(2)) bar -= Scalar(0.3);
     // Aggression (Rob 2026-11-19; rulebook section 23): the impulsive QB takes a window 0.2 m tighter
     // at 100, the patient one waits for it 0.2 m wider at 0 - more big throws and more contested
@@ -777,9 +779,10 @@ Input PassPlay::read_qb_ai()
         }
     }
 
-    // The checkdown (12 5.10): not before 0.9 + 0.4 x (throws deep 0.5) s after the set, or once
+    // The checkdown (12 5.10): not before kCheckdownWait + kDeepLook x (throws deep - 0.5) s after the
+    // set (1.1 s at 0, 1.5 at 50, 1.9 at 100; #74), or once
     // his steps are done.
-    if (c.checkdown[0] >= 0 && (steps_done || t >= max(c.checkdown_from, set + kCheckdownWait))) {
+    if (c.checkdown[0] >= 0 && (steps_done || t >= max(c.checkdown_from, set + kCheckdownWait + kDeepLook * (unit(setup_.qb.throws_deep) - Scalar(0.5))))) {
         int best = -1;
         for (int k = 0; k < 2; ++k) {
             const int i = read_receiver(c.checkdown[std::size_t(k)]);

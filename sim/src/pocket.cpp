@@ -2,7 +2,8 @@
 // escape, scramble, throw it away, slip a sack. Read engine only (the classic QB keeps his slide).
 //
 // Ratings: pocket presence is its own rating (QbRatings::pocket, #34 fix pass); throw on the run,
-// break sack and the tendencies (scramble, throw away) use decisions or league-average 0.5 as noted.
+// break sack use decisions or league-average 0.5 as noted; the tendencies (scramble, throw away) are
+// QbRatings::scramble / throw_away (#74).
 
 #include "footballsim/passplay.h"
 
@@ -23,7 +24,6 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
     return d / dist * min(Scalar(1), dist / slow_radius);
 }
 
-constexpr Scalar kTendScramble = Scalar(0.5); // tendencies at league average until they're ratings
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
 constexpr Scalar kBreakSack = Scalar(0.7); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks)
 
@@ -75,7 +75,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
     // first step, or it's man with nobody underneath within 7 yd of the middle) - if the point 5 yd
     // ahead along his lane has nobody within 3 yd (T: the research's 5 almost never opened), he
     // goes with chance
-    // (0.10 + 0.30 x scramble tendency) x (0.5 + speed).
+    // 0.25 x the scramble lean (tendency_lean: x0.2 at 0, x1 at 50, x1.8 at 100; #74) x (0.5 + speed).
     if (!scramble_ && tick % 6 == 0 && t > set) {
         bool man_bonus = false;
         if (man_read_) {
@@ -85,13 +85,18 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
                 if (p.x > yards(1) && p.x < yards(10) && abs(p.y) < yards(7)) man_bonus = false;
             }
         }
-        if (steps_done || escape_ || man_bonus) { // T: the research waits for his first step to pass after an escape
+        // A scrambler (tendency above 50, #74) also looks to run once his first read is gone, with
+        // the chance scaled by how far above 50 he is (none at 50, full at 100).
+        const Scalar ts = unit(setup_.qb.scramble);
+        const bool usual = steps_done || escape_ || man_bonus;
+        const bool early = !usual && ts > Scalar(0.5) && steps_used_ >= 1;
+        if (usual || early) { // T: the research waits for his first step to pass after an escape
             const Vec2 dir = escape_ ? normalized_or(escape_dir_ + Vec2{1, 0}, {1, 0}) : Vec2{1, 0};
             const Vec2 spot = q.pos + dir * yards(5);
             bool open = true;
             for (const Body& b : w_.bodies())
                 if (b.side == Side::Defense && !b.is_down() && length(b.pos - spot) < yards(3)) open = false; // T: research 5 yd
-            if (open && rng01() < (Scalar(0.10) + Scalar(0.30) * kTendScramble) * (Scalar(0.5) + kSpeedFactor)) {
+            if (open && rng01() < Scalar(0.25) * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? 2 * (ts - Scalar(0.5)) : Scalar(1))) {
                 scramble_ = true;
                 scramble_dir_ = dir;
             }
@@ -133,7 +138,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
     return move;
 }
 
-// Throw it away (12 7.3): every 0.1 s with chance 0.06 + 0.3 x throw-away tendency x decisions, to the
+// Throw it away (12 7.3): every 0.1 s with chance (0.06 + 0.15 x decisions) x the throw-away lean (#74), to the
 // sideline past the receiver nearest it. Logged as intentional grounding when nobody is within 10
 // yd of the spot and he's inside the tackle box (no penalty yet).
 bool PassPlay::maybe_throw_away()
@@ -141,7 +146,7 @@ bool PassPlay::maybe_throw_away()
     const Scalar r = unit(setup_.qb.decisions);
     // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
     // few hundredths and sacks fell to 4.5%.)
-    if (w_.tick() % 6 != 0 || rng01() >= Scalar(0.06) + Scalar(0.3) * Scalar(0.5) * r) return false;
+    if (w_.tick() % 6 != 0 || rng01() >= (Scalar(0.06) + Scalar(0.15) * r) * tendency_lean(setup_.qb.throw_away)) return false;
     int wide = 0;
     for (int i = 0; i < 5; ++i)
         if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;
