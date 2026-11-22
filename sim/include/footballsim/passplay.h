@@ -59,6 +59,10 @@ struct SkillRatings {
     // #74 tendencies (0..100, 50 = neither end; tendency_100() converts 1..20). What he chooses, never how well.
     int ball_hawk = 50;   // defenders: goes for the pick or the strip <-> the safe swat, staying on top
     int hit_or_wrap = 50; // tacklers: the big hit (forced fumbles, more misses) <-> the secure wrap-up
+    int seeks_contact = 50; // carriers: lowers the shoulder and fights for yards <-> avoids the hit, steps out
+    int over_middle = 50;   // receivers: goes up for the ball in traffic over the middle <-> shies from the contact
+    int bounce = 50;        // runners: bounces it outside <-> takes what's there inside
+    int fair_catch = 50;    // returners: fair-catches it <-> returns everything
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
     int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
 };
@@ -121,6 +125,7 @@ struct QbRatings {
     int throws_deep = 50; // looks deep longer before the checkdown <-> checks it down early
     int scramble = 50;    // takes off when the lane opens <-> stays in the pocket
     int throw_away = 50;  // throws it away <-> holds it for a play (and takes the sack)
+    int seeks_contact = 50; // on a scramble: takes the hit for the extra yards <-> slides early
     int stamina = 75;    // in-game energy (energy.h)
     int resilience = 10; // personality, 1..20 (#27)
     Scalar weight = 102;
@@ -464,6 +469,8 @@ struct PassReport {
     bool run = false;              // a designed run or a QB scramble (outcome Run)
     bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
     bool mirrored = false;         // a designed-side concept (Dagger, Mesh) run to the other side (step 5: by the look at the snap)
+    bool bounced = false;          // a designed run taken outside its hole (the lane he committed to; #74 style stat)
+    bool stepped_out = false;      // the carrier stepped out of bounds rather than take the hit (#74 seeks contact)
     bool slid = false;             // a scrambling QB gave himself up (slid or stepped out) before the hit
     bool scramble_sacked = false;  // he took off to scramble but was brought down behind the line (a sack)
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
@@ -1117,6 +1124,7 @@ private:
     ThrowType pending_type_ = ThrowType::Bullet;
     bool pending_away_ = false;
     std::uint16_t prev_buttons_ = 0;
+    int carrier_seek_ = 50;      // the carrier's seeks-contact tendency (#74)
     bool human_now_ = false;     // a human is driving this tick (the AI QB's slide doesn't apply)
     bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
     std::unique_ptr<ContactSystem> contact_; // after the catch

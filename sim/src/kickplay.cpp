@@ -464,7 +464,7 @@ void KickPlay::catch_or_land()
             return;
         }
         SkillRatings& rr = setup_.returner;
-        const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it};
+        const CarrierRatings cr{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact};
         std::vector<std::pair<BodyId, TacklerRatings>> t;
         for (int i = 0; i < 10; ++i) t.emplace_back(cover_[std::size_t(i)], tackler_of(setup_.coverage[std::size_t(i)]));
         t.emplace_back(kicker_, TacklerRatings{45, 50, 40, 40});
@@ -555,7 +555,9 @@ void KickPlay::step()
         if (ball_arrival(ball_, kCatchHeight, at, left) && left < Scalar(1)) {
             Scalar soonest = 1e9;
             for (BodyId c : cover_) soonest = min(soonest, length(w_.body(c).pos - Vec2{at.x, at.y}) / Scalar(8.5));
-            if (soonest - left < kFairCatchWithin) fair_catch_ = true;
+            // Fair catch (#74): the returner's tendency moves how close a coverer may be - x the lean (0.11 s
+            // at 1, 0.99 s at 20); his vision and ball security show in what he does with the ones he returns.
+            if (soonest - left < kFairCatchWithin * tendency_lean(setup_.returner.fair_catch)) fair_catch_ = true;
         }
     }
     std::vector<BodyInput> frame;

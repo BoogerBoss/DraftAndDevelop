@@ -143,5 +143,41 @@ and miss more tackles. Each end stays within about 0.8 points a game.
   as his price. Scrambles allowed still fall a little (the pressure gets home first); the price shows up on runs.
 - Defensive linemen as tacklers keep hit or wrap at 10 (they have no field for it yet).
 
+## Step 4: carriers, receivers and returners
+
+Built (rulebook section 32). At 10 nothing moves (the league is identical):
+- **Seeks contact:** the carrier's moves lean to the truck and stiff-arm, or to the juke. The one who fights
+  fumbles a bit more on big hits; the one who avoids contact steps out of bounds near the sideline. The QB's slide
+  on a scramble comes later or sooner.
+- **Goes over the middle:** in traffic over the middle the receiver goes up for the ball, or shies from the hit.
+- **Bounce:** the back weighs the outside lanes more, or less.
+- **Fair catch:** the punt returner calls it with the coverage further away, or closer.
+
+**Measured** (one player or group at 1 / 20, the rest 10; 400 games; value from the grid probe, points a game):
+
+| | What moves | Value |
+|---|---|---|
+| Back seeks contact | yards a carry 4.43 / 4.58; steps out 0.7 / 0 a game; turnovers 1.09 / 1.22 a game | -0.39 / -0.21 |
+| Receivers seek contact | step out 2.7 / 0 a game; yards a pass attempt 7.15 / 7.40 | -0.79 / -0.05 |
+| QB seeks contact | yards per scramble 5.4 / 11.7 | -0.65 / +0.40 |
+| Over the middle | completions 62.5 / 64.3%; yards a pass attempt 7.27 / 7.59 | -0.20 / +0.33 |
+| Back bounces | runs taken outside 23 / 39%; yards a carry 4.40 / 4.74 | -0.74 / +0.07 |
+| Returner fair-catches | fair catches 12 / 58% of punts | -0.62 / -0.30 |
+
+**Choices to check:**
+- **The low ends cost more than the high ends gain**, by up to about a point a game: a back who never bounces, a
+  receiver or QB who avoids every hit. With no injuries in the sim yet, avoiding contact has no payoff except
+  fewer fumbles. When injuries come in (#33), contact should cost there.
+- **Bounce is just better at even ratings** (+0.07 against -0.74). Its risk is a bad read, and an average back
+  (vision 75) reads well enough. A poor-vision back should pay for it; that's for the soak check with mixed
+  ratings (step 7).
+- **Stepping out is only below 10.** At 10 and above he fights for the yards, as before, so the league didn't move.
+- **Over the middle only changes contested catches between the numbers.** Route choice ("shies from middle
+  routes") isn't modelled; the QB still throws him the same routes.
+- **Patience** is listed as "read" in the design, but the back's lane read still uses a fixed 0.5 for it (the code
+  says "until it's a rating"). There's no `patience` field yet; I left it alone. (Question 2.)
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.
+2. Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it
+   become a tendency field now, like bounce?
