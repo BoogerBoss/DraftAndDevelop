@@ -116,12 +116,13 @@ bool g_diag = false;
 int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
 int run_te_split(int games); // impact.cpp
+int run_qbrealism(int games); // impact.cpp
 int run_line_drill(int reps); // impact.cpp
 int run_kicks(int games); // impact.cpp
 int g_kicks = 0;
 bool g_line_drill = false;
 int g_targets = 0;
-int g_qbstats = 0, g_te_level = 0;
+int g_qbstats = 0, g_te_level = 0, g_qbrealism = 0;
 bool g_uc = false; // --uc: the trace's pass from under centre
 const char* g_probe = nullptr; const char* g_levels = "60,99";
 int g_impact = -1, g_impact_full = 0; bool g_headline = false, g_impact_fast = true; // --impact N [--headline] [--fullcheck M] [--engine full] (proposal #34, draft)
@@ -1015,6 +1016,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--uc")) g_uc = true;
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
         if (!std::strcmp(argv[i], "--fullcheck") && i + 1 < argc) g_impact_full = std::atoi(argv[i + 1]);
@@ -1050,6 +1052,7 @@ int main(int argc, char** argv)
     }
 
     if (g_targets > 0) return run_targets(g_targets);
+    if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);

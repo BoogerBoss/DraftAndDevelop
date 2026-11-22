@@ -1168,3 +1168,164 @@ int run_kicks(int games)
                 100 * t.pu_40 / t.pu_ret, 100 * t.pu_td / t.pu_ret);
     return 0;
 }
+
+// QB realism step 6: a QB's stat line against real distributions, for an average QB and a few
+// profiles (the home QB set, everything else even; N full games each; only the home offense
+// counted). Writes docs/tuning-qbrealism.txt. Real figures: deep (20+ air yards) 39.6% complete
+// (PFF, 2025), behind the line ~78.5% (Football Perspective, 2012); the rest est.
+namespace qbreal {
+struct Line {
+    double drop = 0, sack = 0, scr = 0, away = 0, att = 0, comp = 0, ints = 0, yds = 0, air = 0, air_n = 0, ttt = 0, ttt_n = 0;
+    double b_att[4] = {0, 0, 0, 0}, b_comp[4] = {0, 0, 0, 0}, b_yds[4] = {0, 0, 0, 0}; // behind the line, 0-9, 10-19, 20+
+};
+
+Line play(int games, const std::function<void(QbRatings&)>& set)
+{
+    std::vector<Line> out(static_cast<std::size_t>(games));
+    par_for(games, [&](int g) {
+        GameSetup gs;
+        gs.teams[0] = even_team("Home");
+        gs.teams[1] = even_team("Away");
+        if (set) set(gs.teams[0].qb);
+        gs.seed = 61000ULL + std::uint64_t(g) * 7919ULL;
+        Game game(gs);
+        Line& a = out[std::size_t(g)];
+        for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+            const PassSetup ps = game.setup_for_next();
+            if (game.over()) break;
+            if (!game.pending()) continue;
+            const int off = game.state().offense;
+            const PassReport r = PassPlay(ps).run();
+            game.apply(r);
+            if (off != 0 || ps.run >= 0 || ps.play < 0) continue;
+            a.drop += 1;
+            a.sack += r.outcome == PassOutcome::Sack;
+            a.scr += r.scramble;
+            a.away += r.thrown_away;
+            if (r.time_to_throw > 0 && !r.scramble && r.outcome != PassOutcome::Sack) {
+                a.ttt += r.time_to_throw;
+                a.ttt_n += 1;
+            }
+            if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+            const bool caught = r.outcome == PassOutcome::Complete;
+            const double y = caught ? double(r.yards) / kMetresPerYard : 0.0;
+            a.att += 1;
+            a.comp += caught;
+            a.ints += r.outcome == PassOutcome::Interception;
+            a.yds += y;
+            if (r.thrown_away) continue;
+            a.air += r.throw_depth;
+            a.air_n += 1;
+            const int b = r.throw_depth < 0 ? 0 : r.throw_depth < 10 ? 1 : r.throw_depth < 20 ? 2 : 3;
+            a.b_att[b] += 1;
+            a.b_comp[b] += caught;
+            a.b_yds[b] += y;
+        }
+    });
+    Line t;
+    for (const Line& a : out) {
+        t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.yds += a.yds;
+        t.air += a.air; t.air_n += a.air_n; t.ttt += a.ttt; t.ttt_n += a.ttt_n;
+        for (int k = 0; k < 4; ++k) { t.b_att[k] += a.b_att[k]; t.b_comp[k] += a.b_comp[k]; t.b_yds[k] += a.b_yds[k]; }
+    }
+    return t;
+}
+} // namespace qbreal
+
+int run_qbrealism(int games)
+{
+    using qbreal::Line;
+    struct Profile {
+        const char* name;
+        std::function<void(QbRatings&)> set;
+    };
+    const auto all = [](QbRatings& q, int v) { q.arm = q.accuracy = q.decisions = q.pocket = v; };
+    const Profile profiles[] = {
+        {"average (75, tendencies 10)", [&](QbRatings& q) { all(q, 75); }},
+        {"elite (90)", [&](QbRatings& q) { all(q, 90); }},
+        {"poor (60)", [&](QbRatings& q) { all(q, 60); }},
+        {"gunslinger (75; throws deep 18, aggression 16)", [&](QbRatings& q) { all(q, 75); q.throws_deep = tendency_100(18); q.aggression = tendency_100(16); }},
+        {"game manager (75; throws deep 4, aggression 5, throw away 15)",
+         [&](QbRatings& q) { all(q, 75); q.throws_deep = tendency_100(4); q.aggression = tendency_100(5); q.throw_away = tendency_100(15); }},
+        {"scrambler (75; scramble 18)", [&](QbRatings& q) { all(q, 75); q.scramble = tendency_100(18); }},
+    };
+    struct Target {
+        const char* name;
+        double lo, hi;
+        const char* src;
+    };
+    // The real ranges for an average starter; the average profile is judged on these.
+    const Target tg[] = {
+        {"completion %", 62, 68, "NFL 2023-25 ~64-66%"},
+        {"yards an attempt", 6.5, 7.5, "NFL ~6.9-7.1"},
+        {"interceptions % of attempts", 1.8, 2.8, "NFL ~2.2-2.5%"},
+        {"sacks % of dropbacks", 6.0, 8.0, "NFL ~6.5-7%"},
+        {"scrambles % of dropbacks", 4.0, 6.5, "NFL ~4.5-6% (research 12 7.2)"},
+        {"throwaways % of dropbacks", 3.0, 5.0, "NFL ~3-5% (research 12 7.3)"},
+        {"depth of target (yd)", 6.5, 9.5, "NFL starters ~6.5-9.5"},
+        {"time to throw (s)", 2.6, 3.1, "NFL ~2.8 s (PFF, Next Gen)"},
+        {"complete, behind the line %", 72, 85, "~78.5% (Football Perspective)"},
+        {"complete, 0-9 yd %", 68, 78, "est. ~70-75%"},
+        {"complete, 10-19 yd %", 50, 62, "est. ~55-60%"},
+        {"complete, 20+ yd %", 33, 46, "39.6% (PFF, 2025)"},
+    };
+    constexpr int kRows = 12;
+    const auto vals = [](const Line& t, double v[kRows]) {
+        v[0] = 100 * t.comp / t.att;
+        v[1] = t.yds / t.att;
+        v[2] = 100 * t.ints / t.att;
+        v[3] = 100 * t.sack / t.drop;
+        v[4] = 100 * t.scr / t.drop;
+        v[5] = 100 * t.away / t.drop;
+        v[6] = t.air / t.air_n;
+        v[7] = t.ttt / t.ttt_n;
+        for (int k = 0; k < 4; ++k) v[8 + k] = 100 * t.b_comp[k] / std::max(1.0, t.b_att[k]);
+    };
+    std::string out;
+    char buf[512];
+    std::snprintf(buf, sizeof buf, "QB realism (QB realism step 6): %d full games a profile, the home QB set, everything else even; his own dropbacks only.\n\n", games);
+    out += buf;
+    std::vector<std::array<double, kRows>> rows;
+    std::vector<Line> lines;
+    for (const Profile& p : profiles) {
+        lines.push_back(qbreal::play(games, p.set));
+        std::array<double, kRows> v{};
+        vals(lines.back(), v.data());
+        rows.push_back(v);
+    }
+    std::snprintf(buf, sizeof buf, "%-30s %9s %9s %9s %9s %9s %9s   %-6s %s\n", "", "average", "elite", "poor", "gunsling", "game mgr", "scramblr", "judged", "real");
+    out += buf;
+    int off = 0;
+    for (int k = 0; k < kRows; ++k) {
+        const bool ok = rows[0][std::size_t(k)] >= tg[k].lo && rows[0][std::size_t(k)] <= tg[k].hi;
+        off += ok ? 0 : 1;
+        std::snprintf(buf, sizeof buf, "%-30s %9.2f %9.2f %9.2f %9.2f %9.2f %9.2f   %-6s %s (%.4g-%.4g)\n", tg[k].name, rows[0][std::size_t(k)], rows[1][std::size_t(k)],
+                      rows[2][std::size_t(k)], rows[3][std::size_t(k)], rows[4][std::size_t(k)], rows[5][std::size_t(k)], ok ? "OK" : "OFF", tg[k].src, tg[k].lo, tg[k].hi);
+        out += buf;
+    }
+    out += "\nYards an attempt by depth (incompletions as 0), and that depth's share of attempts:\n";
+    const char* bn[4] = {"behind the line", "0-9 yd", "10-19 yd", "20+ yd"};
+    for (int b = 0; b < 4; ++b) {
+        std::snprintf(buf, sizeof buf, "  %-16s", bn[b]);
+        out += buf;
+        for (const Line& t : lines) {
+            std::snprintf(buf, sizeof buf, " %6.2f (%4.1f%%)", t.b_yds[b] / std::max(1.0, t.b_att[b]), 100 * t.b_att[b] / std::max(1.0, t.att));
+            out += buf;
+        }
+        out += "\n";
+    }
+    out += "\nProfiles:";
+    for (const Profile& p : profiles) {
+        out += " ";
+        out += p.name;
+        out += ";";
+    }
+    std::snprintf(buf, sizeof buf, "\nAverage QB: %d of %d lines outside the real range.\n", off, kRows);
+    out += buf;
+    std::fputs(out.c_str(), stdout);
+    if (FILE* f = std::fopen("docs/tuning-qbrealism.txt", "w")) {
+        std::fputs(out.c_str(), f);
+        std::fclose(f);
+    }
+    return 0;
+}
