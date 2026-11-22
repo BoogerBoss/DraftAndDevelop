@@ -602,6 +602,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   negotiating window, each player heading for free agency shows an interest word for your team (#24 ladder, e.g.
   "Open to you" → "Unlikely"), from your staff and agents (#42; clearer when you're Close with his agent). No action,
   no risk. Permission to interview other teams' staff stays (#16).
+- **Multi-team trades (#61, approved 2026-11-22; proposals/61-multi-team-trades.md):** up to **three teams**, each
+  sending and receiving at least one asset; the AI looks for a third team **only when a two-team deal is close but
+  blocked** (salary the buyer can't fit, or the seller wants an asset the buyer lacks), checking a few teams with room
+  and need; all three must come out ahead in their own view. "Add a third team" (a third column in Make a trade, a
+  verdict per team) and "Find a third team" on a blocked offer (up to 3 suggestions); AI three-team offers arrive as
+  one to-do item; the delegated GM may make them within limits. Rare: 0–3 a season league-wide.
 - **Poaching and roster games (#58, approved 2026-11-22; proposals/58-poaching-roster-games.md):** teams poach a
   practice-squad player for a need and a value gap over their weakest player at his position (odds by #44's
   philosophy), replacing the flat weekly chance; the offer is a real 53-man contract (#45). The original team has until
@@ -1052,7 +1058,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     from #40): talking to other teams' players, coaches or staff
     before the rules allow (AI teams and you), the chance of being caught, and the cost (relationships first, then
     league penalties: fines, lost picks, voided deals). Ties to #53's "caught" model.
-61. **Multi-team trades** (Rob 2026-11-21, from #40): three-team deals in the trade screen and the AI, for the rare
+61. ~~**Multi-team trades**~~ **Done: approved 2026-11-22** (§13; proposals/61-multi-team-trades.md). (Rob 2026-11-21,
+    from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
 62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 where
     they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then

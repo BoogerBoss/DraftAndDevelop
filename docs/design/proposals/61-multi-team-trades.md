@@ -1,6 +1,6 @@
 # #61 Multi-team trades — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #60 (dropped). Not current until approved.
+_Status: **approved by Rob 2026-11-22** (all four).
 Every number is a placeholder to tune._
 
 ## Where things stand
