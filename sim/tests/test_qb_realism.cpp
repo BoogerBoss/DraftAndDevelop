@@ -190,3 +190,96 @@ TEST_CASE("split QB ratings: each mental one reaches the play")
         CHECK(differ > 0);
     }
 }
+
+// Step 6: the QB realism test (the full report is tools/tune --qbrealism N, docs/tuning-qbrealism.txt).
+namespace {
+
+struct QbLine {
+    double drop = 0, sack = 0, scr = 0, away = 0, att = 0, comp = 0, ints = 0, yds = 0, air = 0, air_n = 0;
+};
+
+QbLine qb_games(int games, void (*set)(QbRatings&))
+{
+    QbLine a;
+    for (int g = 0; g < games; ++g) {
+        GameSetup gs;
+        gs.seed = 61000 + std::uint64_t(g) * 7919;
+        set(gs.teams[0].qb);
+        Game game(gs);
+        for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+            const PassSetup s = game.setup_for_next();
+            if (game.over()) break;
+            if (!game.pending()) continue;
+            const int off = game.state().offense;
+            const PassReport r = PassPlay(s).run();
+            game.apply(r);
+            if (off != 0 || s.run >= 0 || s.play < 0) continue;
+            a.drop += 1;
+            a.sack += r.outcome == PassOutcome::Sack;
+            a.scr += r.scramble;
+            a.away += r.thrown_away;
+            if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+            a.att += 1;
+            a.comp += r.outcome == PassOutcome::Complete;
+            a.ints += r.outcome == PassOutcome::Interception;
+            a.yds += r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
+            if (!r.thrown_away) {
+                a.air += r.throw_depth;
+                a.air_n += 1;
+            }
+        }
+    }
+    return a;
+}
+
+void qb_all(QbRatings& q, int v) { q.arm = q.accuracy = q.decisions = q.pocket = v; }
+
+} // namespace
+
+TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profiles order as they should")
+{
+    const QbLine avg = qb_games(40, [](QbRatings& q) { qb_all(q, 75); });
+    const QbLine elite = qb_games(40, [](QbRatings& q) { qb_all(q, 90); });
+    const QbLine poor = qb_games(40, [](QbRatings& q) { qb_all(q, 60); });
+    const QbLine gun = qb_games(40, [](QbRatings& q) {
+        qb_all(q, 75);
+        q.throws_deep = tendency_100(18);
+        q.aggression = tendency_100(16);
+    });
+    const QbLine mgr = qb_games(40, [](QbRatings& q) {
+        qb_all(q, 75);
+        q.throws_deep = tendency_100(4);
+        q.aggression = tendency_100(5);
+        q.throw_away = tendency_100(15);
+    });
+    const auto comp = [](const QbLine& l) { return l.comp / l.att; };
+    const auto ypa = [](const QbLine& l) { return l.yds / l.att; };
+    const auto ints = [](const QbLine& l) { return l.ints / l.att; };
+    const auto adot = [](const QbLine& l) { return l.air / l.air_n; };
+    MESSAGE("average: " << comp(avg) << " complete, " << ypa(avg) << " a pass, ints " << ints(avg) << ", sacks " << avg.sack / avg.drop << ", scrambles "
+                        << avg.scr / avg.drop << ", throwaways " << avg.away / avg.drop << ", depth " << adot(avg));
+    MESSAGE("elite / poor: " << comp(elite) << " / " << comp(poor) << " complete, " << ypa(elite) << " / " << ypa(poor) << " a pass; gunslinger / game manager depth "
+                             << adot(gun) << " / " << adot(mgr) << ", ints " << ints(gun) << " / " << ints(mgr));
+    // The real ranges (an average starter), a little wider for 40 games.
+    CHECK(comp(avg) > 0.60);
+    CHECK(comp(avg) < 0.70);
+    CHECK(ypa(avg) > 6.3);
+    CHECK(ypa(avg) < 7.8);
+    CHECK(ints(avg) > 0.012);
+    CHECK(ints(avg) < 0.035);
+    CHECK(avg.sack / avg.drop > 0.05);
+    CHECK(avg.sack / avg.drop < 0.09);
+    CHECK(avg.scr / avg.drop > 0.03);
+    CHECK(avg.scr / avg.drop < 0.075);
+    CHECK(avg.away / avg.drop > 0.025);
+    CHECK(avg.away / avg.drop < 0.065);
+    CHECK(adot(avg) > 6.5);
+    CHECK(adot(avg) < 9.5);
+    // Ratings are how well: the elite QB completes more and gains more, and is picked less.
+    CHECK(comp(elite) > comp(poor) + 0.05);
+    CHECK(ypa(elite) > ypa(poor) + 1.0);
+    CHECK(ints(elite) < ints(poor));
+    // Tendencies are what he chooses: the gunslinger throws deeper and is picked more than the game manager.
+    CHECK(adot(gun) > adot(mgr) + 1.0);
+    CHECK(ints(gun) > ints(mgr));
+}

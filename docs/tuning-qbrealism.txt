@@ -1,0 +1,24 @@
+QB realism (QB realism step 6): 400 full games a profile, the home QB set, everything else even; his own dropbacks only.
+
+                                 average     elite      poor  gunsling  game mgr  scramblr   judged real
+completion %                       63.45     65.53     55.67     62.08     62.44     62.92   OK     NFL 2023-25 ~64-66% (62-68)
+yards an attempt                    7.37      8.14      6.08      7.50      6.95      7.24   OK     NFL ~6.9-7.1 (6.5-7.5)
+interceptions % of attempts         2.45      1.66      3.69      2.66      2.19      2.62   OK     NFL ~2.2-2.5% (1.8-2.8)
+sacks % of dropbacks                7.48      6.22      8.84      7.47      7.35      8.17   OK     NFL ~6.5-7% (6-8)
+scrambles % of dropbacks            4.81      4.54      4.92      4.50      4.66      6.88   OK     NFL ~4.5-6% (research 12 7.2) (4-6.5)
+throwaways % of dropbacks           4.93      5.09      4.55      4.54      5.63      4.71   OK     NFL ~3-5% (research 12 7.3) (3-5)
+depth of target (yd)                7.93      7.88      8.00      8.83      7.10      7.91   OK     NFL starters ~6.5-9.5 (6.5-9.5)
+time to throw (s)                   2.23      2.19      2.25      2.20      2.24      2.21   OFF    NFL ~2.8 s (PFF, Next Gen) (2.6-3.1)
+complete, behind the line %        71.38     70.81     67.06     68.63     65.71     65.40   OFF    ~78.5% (Football Perspective) (72-85)
+complete, 0-9 yd %                 72.61     72.89     65.63     72.24     71.38     72.29   OK     est. ~70-75% (68-78)
+complete, 10-19 yd %               61.93     63.01     49.82     58.95     61.97     60.19   OK     est. ~55-60% (50-62)
+complete, 20+ yd %                 29.00     51.49     10.46     29.21     28.56     29.90   OFF    39.6% (PFF, 2025) (33-46)
+
+Yards an attempt by depth (incompletions as 0), and that depth's share of attempts:
+  behind the line    3.20 ( 4.6%)   2.99 ( 4.9%)   3.49 ( 4.1%)   3.13 ( 3.4%)   3.05 ( 6.3%)   2.95 ( 4.4%)
+  0-9 yd             7.21 (67.4%)   7.37 (67.3%)   6.49 (69.2%)   7.20 (65.7%)   6.96 (69.0%)   7.10 (67.9%)
+  10-19 yd          10.31 (14.4%)  10.31 (14.1%)   8.55 (13.3%)   9.61 (16.1%)  10.63 (11.4%)  10.01 (14.3%)
+  20+ yd            10.99 ( 8.0%)  19.74 ( 8.0%)   3.81 ( 8.1%)  11.55 ( 9.7%)  10.79 ( 6.9%)  10.95 ( 7.8%)
+
+Profiles: average (75, tendencies 10); elite (90); poor (60); gunslinger (75; throws deep 18, aggression 16); game manager (75; throws deep 4, aggression 5, throw away 15); scrambler (75; scramble 18);
+Average QB: 3 of 12 lines outside the real range.

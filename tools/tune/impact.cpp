@@ -620,6 +620,19 @@ std::vector<Slot> probe_slots()
     all.push_back({"QBdeep", "", "", "", false, [](Team& t, int v) { t.qb.throws_deep = tendency_100(v); }});
     all.push_back({"QBscr", "", "", "", false, [](Team& t, int v) { t.qb.scramble = tendency_100(v); }});
     all.push_back({"QBaway", "", "", "", false, [](Team& t, int v) { t.qb.throw_away = tendency_100(v); }});
+    // The defence's tendencies (#74, tendencies step 3), the whole unit at once, on 1..20. In --qbstats a
+    // DEF / DL slot counts the away offence (playing against the set defence).
+    all.push_back({"DEFhawk", "", "", "", false, [](Team& t, int v) {
+                       for (SkillRatings& r : t.defenders) r.ball_hawk = tendency_100(v);
+                       for (SkillRatings& r : t.backers) r.ball_hawk = tendency_100(v);
+                   }});
+    all.push_back({"DEFhit", "", "", "", false, [](Team& t, int v) {
+                       for (SkillRatings& r : t.defenders) r.hit_or_wrap = tendency_100(v);
+                       for (SkillRatings& r : t.backers) r.hit_or_wrap = tendency_100(v);
+                   }});
+    all.push_back({"DLsack", "", "", "", false, [](Team& t, int v) {
+                       for (LinemanRatings& r : t.rush) r.goes_for_sack = tendency_100(v);
+                   }});
     return all;
 }
 
@@ -875,6 +888,7 @@ int run_qbstats(int games, int te_level, const char* id)
     std::function<void(Team&, int)> te_set;
     for (const Slot& s : probe_slots())
         if (std::string(s.id) == id) te_set = s.set;
+    const bool def_slot = std::string(id).rfind("DEF", 0) == 0 || std::string(id).rfind("DL", 0) == 0; // the set side is the defence: count the away offence
     if (!te_set) {
         std::printf("no slot %s\n", id);
         return 1;
@@ -890,7 +904,8 @@ int run_qbstats(int games, int te_level, const char* id)
         double air = 0, air_n = 0;
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
-        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0; // passing (attempts incl. throwaways), 20+ yd completions
+        double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
+        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
     par_for(games, [&](int g) {
@@ -911,10 +926,18 @@ int run_qbstats(int games, int te_level, const char* id)
             PassPlay pp(ps);
             const PassReport r = pp.run();
             game.apply(r);
-            if (te_level > 0 && off != 0) continue;
+            if (te_level > 0 && off != (def_slot ? 1 : 0)) continue;
+            // The defence's side of every play (runs and passes): tackles tried and missed, forced
+            // fumbles, passes broken up.
+            a.tk_att += r.tackling.attempts;
+            a.tk_miss += r.tackling.misses;
+            a.ff += r.fumbled;
+            a.plays += 1;
             if (ps.run >= 0 || ps.play < 0 || std::size_t(ps.play) >= nc) continue;
             a.drop += 1;
+            a.pbu += r.broken_up;
             if (std::size_t(ps.play) < 32) { auto& c = a.cs[ps.play]; c[r.under_center ? 2 : 0] += 1; c[r.under_center ? 3 : 1] += r.outcome == PassOutcome::Sack; }
+            if (std::size_t(ps.play) < 32) { auto& y = a.cy[ps.play]; const double yd = double(r.yards) / kMetresPerYard; y[0] += 1; y[1] += yd; y[2] += r.mirrored; y[3] += r.mirrored ? yd : 0.0; }
             a.uc += r.under_center;
             a.uc_sack += r.under_center && r.outcome == PassOutcome::Sack;
             a.pa_sack += book[std::size_t(ps.play)].fake > 0 && r.outcome == PassOutcome::Sack;
@@ -963,7 +986,7 @@ int run_qbstats(int games, int te_level, const char* id)
     t.ttt.assign(rows, Acc{});
     for (const G& a : out) {
         for (std::size_t k = 0; k < rows; ++k) { t.ttt[k].n += a.ttt[k].n; t.ttt[k].t += a.ttt[k].t; }
-        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) t.cs[c][k] += a.cs[c][k];
+        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) { t.cs[c][k] += a.cs[c][k]; t.cy[c][k] += a.cy[c][k]; }
         t.uc_sack += a.uc_sack; t.pa_sack += a.pa_sack;
         t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
         t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.thrown += a.thrown;
@@ -971,6 +994,7 @@ int run_qbstats(int games, int te_level, const char* id)
         for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
         t.air += a.air; t.air_n += a.air_n;
         t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds; t.scr_sack += a.scr_sack; t.slid += a.slid;
+        t.tk_att += a.tk_att; t.tk_miss += a.tk_miss; t.ff += a.ff; t.plays += a.plays; t.pbu += a.pbu;
     }
     std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, one slot set to the level" : "both offenses, even teams");
     if (te_level > 0) std::printf("%s set to %d\n", id, te_level);
@@ -978,6 +1002,7 @@ int run_qbstats(int games, int te_level, const char* id)
                 100 * t.comp / t.att, t.pyds / t.att, 100 * t.ints / t.att, 100 * t.big / t.att, t.scr_yds / std::max(1.0, t.scr));
     std::printf("scrambles: %.1f%% of them slid or gave himself up; scrambles brought down behind the line (counted as sacks) %.1f%% of dropbacks\n",
                 100 * t.slid / std::max(1.0, t.scr), 100 * t.scr_sack / t.drop);
+    std::printf("defence's side: tackles missed %.1f%% of attempts, forced fumbles %.2f a game, passes broken up %.1f%% of attempts, interceptions %.1f%%, 20+ yd completions %.1f%% of attempts\n", 100 * t.tk_miss / std::max(1.0, t.tk_att), t.ff / games, 100 * t.pbu / std::max(1.0, t.att), 100 * t.ints / std::max(1.0, t.att), 100 * t.big / std::max(1.0, t.att));
     std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,
                 100 * t.scr / t.drop, 100 * t.away / t.drop, 100 * (t.sack + t.scr + t.away) / t.drop);
     auto row = [&](const char* name, const Acc& x) {
@@ -1002,6 +1027,9 @@ int run_qbstats(int games, int te_level, const char* id)
         row(book[c].name, t.ttt[c]);
         const auto& x = t.cs[std::min<std::size_t>(c, 31)];
         if (x[2] > 0) std::printf("      sacks: gun %.1f%% of %.0f, under centre %.1f%% of %.0f\n", 100 * x[1] / std::max(1.0, x[0]), x[0], 100 * x[3] / x[2], x[2]);
+        const auto& y = t.cy[std::min<std::size_t>(c, 31)];
+        if (y[0] > 0) std::printf("      %.2f yards a dropback (%.0f)%s", y[1] / y[0], y[0], y[2] > 0 ? "" : "\n");
+        if (y[2] > 0) std::printf("; flipped on %.0f%%: %.2f yards, as drawn %.2f\n", 100 * y[2] / y[0], y[3] / y[2], (y[1] - y[3]) / std::max(1.0, y[0] - y[2]));
     }
     std::printf("target shares (thrown at a receiver): outside WR %.1f%%, slot WR %.1f%%, tight end %.1f%%, 2nd TE / FB %.1f%%, back %.1f%%\n",
                 100 * t.tgt[0] / t.tgt[5], 100 * t.tgt[1] / t.tgt[5], 100 * t.tgt[2] / t.tgt[5], 100 * t.tgt[3] / t.tgt[5], 100 * t.tgt[4] / t.tgt[5]);
@@ -1161,5 +1189,166 @@ int run_kicks(int games)
     std::printf("       return %4.1f yd (10.2)  0-4 %4.1f%%  5-9 %4.1f%%  10-19 %4.1f%%  20+ %4.1f%% (9)  40+ %4.1f%% (2-3.6)  TD %4.2f%% of returns (1-1.8)\n",
                 t.pu_yds / t.pu_ret, 100 * t.pu_0_4 / t.pu_ret, 100 * t.pu_5_9 / t.pu_ret, 100 * t.pu_10_19 / t.pu_ret, 100 * t.pu_20 / t.pu_ret,
                 100 * t.pu_40 / t.pu_ret, 100 * t.pu_td / t.pu_ret);
+    return 0;
+}
+
+// QB realism step 6: a QB's stat line against real distributions, for an average QB and a few
+// profiles (the home QB set, everything else even; N full games each; only the home offense
+// counted). Writes docs/tuning-qbrealism.txt. Real figures: deep (20+ air yards) 39.6% complete
+// (PFF, 2025), behind the line ~78.5% (Football Perspective, 2012); the rest est.
+namespace qbreal {
+struct Line {
+    double drop = 0, sack = 0, scr = 0, away = 0, att = 0, comp = 0, ints = 0, yds = 0, air = 0, air_n = 0, ttt = 0, ttt_n = 0;
+    double b_att[4] = {0, 0, 0, 0}, b_comp[4] = {0, 0, 0, 0}, b_yds[4] = {0, 0, 0, 0}; // behind the line, 0-9, 10-19, 20+
+};
+
+Line play(int games, const std::function<void(QbRatings&)>& set)
+{
+    std::vector<Line> out(static_cast<std::size_t>(games));
+    par_for(games, [&](int g) {
+        GameSetup gs;
+        gs.teams[0] = even_team("Home");
+        gs.teams[1] = even_team("Away");
+        if (set) set(gs.teams[0].qb);
+        gs.seed = 61000ULL + std::uint64_t(g) * 7919ULL;
+        Game game(gs);
+        Line& a = out[std::size_t(g)];
+        for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+            const PassSetup ps = game.setup_for_next();
+            if (game.over()) break;
+            if (!game.pending()) continue;
+            const int off = game.state().offense;
+            const PassReport r = PassPlay(ps).run();
+            game.apply(r);
+            if (off != 0 || ps.run >= 0 || ps.play < 0) continue;
+            a.drop += 1;
+            a.sack += r.outcome == PassOutcome::Sack;
+            a.scr += r.scramble;
+            a.away += r.thrown_away;
+            if (r.time_to_throw > 0 && !r.scramble && r.outcome != PassOutcome::Sack) {
+                a.ttt += r.time_to_throw;
+                a.ttt_n += 1;
+            }
+            if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+            const bool caught = r.outcome == PassOutcome::Complete;
+            const double y = caught ? double(r.yards) / kMetresPerYard : 0.0;
+            a.att += 1;
+            a.comp += caught;
+            a.ints += r.outcome == PassOutcome::Interception;
+            a.yds += y;
+            if (r.thrown_away) continue;
+            a.air += r.throw_depth;
+            a.air_n += 1;
+            const int b = r.throw_depth < 0 ? 0 : r.throw_depth < 10 ? 1 : r.throw_depth < 20 ? 2 : 3;
+            a.b_att[b] += 1;
+            a.b_comp[b] += caught;
+            a.b_yds[b] += y;
+        }
+    });
+    Line t;
+    for (const Line& a : out) {
+        t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.yds += a.yds;
+        t.air += a.air; t.air_n += a.air_n; t.ttt += a.ttt; t.ttt_n += a.ttt_n;
+        for (int k = 0; k < 4; ++k) { t.b_att[k] += a.b_att[k]; t.b_comp[k] += a.b_comp[k]; t.b_yds[k] += a.b_yds[k]; }
+    }
+    return t;
+}
+} // namespace qbreal
+
+int run_qbrealism(int games)
+{
+    using qbreal::Line;
+    struct Profile {
+        const char* name;
+        std::function<void(QbRatings&)> set;
+    };
+    const auto all = [](QbRatings& q, int v) { q.arm = q.accuracy = q.decisions = q.pocket = v; };
+    const Profile profiles[] = {
+        {"average (75, tendencies 10)", [&](QbRatings& q) { all(q, 75); }},
+        {"elite (90)", [&](QbRatings& q) { all(q, 90); }},
+        {"poor (60)", [&](QbRatings& q) { all(q, 60); }},
+        {"gunslinger (75; throws deep 18, aggression 16)", [&](QbRatings& q) { all(q, 75); q.throws_deep = tendency_100(18); q.aggression = tendency_100(16); }},
+        {"game manager (75; throws deep 4, aggression 5, throw away 15)",
+         [&](QbRatings& q) { all(q, 75); q.throws_deep = tendency_100(4); q.aggression = tendency_100(5); q.throw_away = tendency_100(15); }},
+        {"scrambler (75; scramble 18)", [&](QbRatings& q) { all(q, 75); q.scramble = tendency_100(18); }},
+    };
+    struct Target {
+        const char* name;
+        double lo, hi;
+        const char* src;
+    };
+    // The real ranges for an average starter; the average profile is judged on these.
+    const Target tg[] = {
+        {"completion %", 62, 68, "NFL 2023-25 ~64-66%"},
+        {"yards an attempt", 6.5, 7.5, "NFL ~6.9-7.1"},
+        {"interceptions % of attempts", 1.8, 2.8, "NFL ~2.2-2.5%"},
+        {"sacks % of dropbacks", 6.0, 8.0, "NFL ~6.5-7%"},
+        {"scrambles % of dropbacks", 4.0, 6.5, "NFL ~4.5-6% (research 12 7.2)"},
+        {"throwaways % of dropbacks", 3.0, 5.0, "NFL ~3-5% (research 12 7.3)"},
+        {"depth of target (yd)", 6.5, 9.5, "NFL starters ~6.5-9.5"},
+        {"time to throw (s)", 2.6, 3.1, "NFL ~2.8 s (PFF, Next Gen)"},
+        {"complete, behind the line %", 72, 85, "~78.5% (Football Perspective)"},
+        {"complete, 0-9 yd %", 68, 78, "est. ~70-75%"},
+        {"complete, 10-19 yd %", 50, 62, "est. ~55-60%"},
+        {"complete, 20+ yd %", 33, 46, "39.6% (PFF, 2025)"},
+    };
+    constexpr int kRows = 12;
+    const auto vals = [](const Line& t, double v[kRows]) {
+        v[0] = 100 * t.comp / t.att;
+        v[1] = t.yds / t.att;
+        v[2] = 100 * t.ints / t.att;
+        v[3] = 100 * t.sack / t.drop;
+        v[4] = 100 * t.scr / t.drop;
+        v[5] = 100 * t.away / t.drop;
+        v[6] = t.air / t.air_n;
+        v[7] = t.ttt / t.ttt_n;
+        for (int k = 0; k < 4; ++k) v[8 + k] = 100 * t.b_comp[k] / std::max(1.0, t.b_att[k]);
+    };
+    std::string out;
+    char buf[512];
+    std::snprintf(buf, sizeof buf, "QB realism (QB realism step 6): %d full games a profile, the home QB set, everything else even; his own dropbacks only.\n\n", games);
+    out += buf;
+    std::vector<std::array<double, kRows>> rows;
+    std::vector<Line> lines;
+    for (const Profile& p : profiles) {
+        lines.push_back(qbreal::play(games, p.set));
+        std::array<double, kRows> v{};
+        vals(lines.back(), v.data());
+        rows.push_back(v);
+    }
+    std::snprintf(buf, sizeof buf, "%-30s %9s %9s %9s %9s %9s %9s   %-6s %s\n", "", "average", "elite", "poor", "gunsling", "game mgr", "scramblr", "judged", "real");
+    out += buf;
+    int off = 0;
+    for (int k = 0; k < kRows; ++k) {
+        const bool ok = rows[0][std::size_t(k)] >= tg[k].lo && rows[0][std::size_t(k)] <= tg[k].hi;
+        off += ok ? 0 : 1;
+        std::snprintf(buf, sizeof buf, "%-30s %9.2f %9.2f %9.2f %9.2f %9.2f %9.2f   %-6s %s (%.4g-%.4g)\n", tg[k].name, rows[0][std::size_t(k)], rows[1][std::size_t(k)],
+                      rows[2][std::size_t(k)], rows[3][std::size_t(k)], rows[4][std::size_t(k)], rows[5][std::size_t(k)], ok ? "OK" : "OFF", tg[k].src, tg[k].lo, tg[k].hi);
+        out += buf;
+    }
+    out += "\nYards an attempt by depth (incompletions as 0), and that depth's share of attempts:\n";
+    const char* bn[4] = {"behind the line", "0-9 yd", "10-19 yd", "20+ yd"};
+    for (int b = 0; b < 4; ++b) {
+        std::snprintf(buf, sizeof buf, "  %-16s", bn[b]);
+        out += buf;
+        for (const Line& t : lines) {
+            std::snprintf(buf, sizeof buf, " %6.2f (%4.1f%%)", t.b_yds[b] / std::max(1.0, t.b_att[b]), 100 * t.b_att[b] / std::max(1.0, t.att));
+            out += buf;
+        }
+        out += "\n";
+    }
+    out += "\nProfiles:";
+    for (const Profile& p : profiles) {
+        out += " ";
+        out += p.name;
+        out += ";";
+    }
+    std::snprintf(buf, sizeof buf, "\nAverage QB: %d of %d lines outside the real range.\n", off, kRows);
+    out += buf;
+    std::fputs(out.c_str(), stdout);
+    if (FILE* f = std::fopen("docs/tuning-qbrealism.txt", "w")) {
+        std::fputs(out.c_str(), f);
+        std::fclose(f);
+    }
     return 0;
 }

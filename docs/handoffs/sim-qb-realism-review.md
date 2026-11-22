@@ -190,6 +190,84 @@ weaker cover man, the first-read plays) each stay as they are.
   the first read, a star outside receiver doesn't get the ball much more. This is the same root as step 3's
   finding (question 2), not the tight end's doing. (Question 3.)
 
+## Step 5: Dagger and Mesh to both sides
+
+Built (rulebook section 31, "The star's side"): when one outside receiver is clearly better, these two plays go
+to him as before (that rule is what makes a star WR2 worth as much as a star WR1). Otherwise the QB picks the
+side the way he does for the symmetric plays, from the defence's look, with a lean to the side each play is
+drawn for. If he picks the other side, he flips the play at the line (routes and reads) before the snap.
+
+**Measured** (400 full games): each is flipped on about a fifth of its calls. Yards a dropback: Dagger 5.30
+(5.50 before, within noise), Mesh 6.03 (6.02). League 22.0 points, 2.70 sacks a game, unchanged.
+
+**Choices to check:**
+- **The lean.** By the look alone (no lean), the flips cost both plays 0.4-0.5 yards a dropback and the league
+  0.8 points a game. Even with a half lean, a flipped Dagger made a yard less than one run to its drawn side. The
+  drawn side has the formation's strength (the tight end's side), and the flip moves the routes, not the
+  formation. So the lean keeps flips for when the look clearly favours the other side. A real fix would flip the
+  whole formation (the tight end too) when the play is called; that's a play-calling change, left for later.
+- Flips are only in 11-on-11 games, not in 7-on-7 or for the classic QB.
+- Tests: the old test pinned Dagger left and Mesh right; it now checks the lean with even receivers and that a 99
+  #1 on the other side always gets the play. The Mesh rub test now uses 500 plays instead of 120: the side
+  choice's extra roll moved its small sample to 15-17.5% picks, against a floor of 20%. Over 500 plays it's 22%.
+
+## Step 6: the QB realism test
+
+Built: `tune --qbrealism N` plays N full games for each of six home QBs (everything else even) and lays his line
+beside the real ranges; it writes `docs/tuning-qbrealism.txt`. The average QB is judged. The test suite has a
+40-game version (test_qb_realism.cpp): the average QB inside the real ranges, plus the profiles in the right
+order. It runs in about half a minute.
+
+**The average QB** (400 games; real ranges for an average starter):
+
+| | Sim | Real | |
+|---|---|---|---|
+| Completion % | 63.5 | ~64-66 | OK |
+| Yards an attempt | 7.37 | ~6.9-7.1 | OK |
+| Interceptions (share of attempts) | 2.45% | ~2.2-2.5% | OK |
+| Sacks (share of dropbacks) | 7.5% | ~6.5-7% | OK, a bit high |
+| Scrambles | 4.8% | ~4.5-6% | OK |
+| Throwaways | 4.9% | ~3-5% | OK |
+| Depth of target | 7.9 yd | ~7.5-8 | OK |
+| Time to throw | 2.23 s | ~2.8 s | **off** |
+| Complete, behind the line | 71% | ~78.5% (Football Perspective) | **off** |
+| Complete, 0-9 yd | 73% | ~70-75% (estimate) | OK |
+| Complete, 10-19 yd | 62% | ~55-60% (estimate) | OK, top of range |
+| Complete, 20+ yd | 29% | 39.6% (PFF, 2025) | **off** |
+
+**The profiles:**
+- **Elite (90) against poor (60):** 65.5% against 55.7% complete, 8.14 against 6.08 yards an attempt, interceptions
+  1.7% against 3.7%.
+- **Gunslinger against game manager:** depth of target 8.8 against 7.1 yards, interceptions 2.7% against 2.2%.
+- **Scrambler (scramble 18):** scrambles on 6.9% of dropbacks.
+
+**What's off, and why:**
+- **Time to throw (2.2 s against 2.8):** more than half the throws go to the first read at about 2 s (step 1). This
+  is also why the mental ratings are worth little (question 2) and the outside receivers too (question 3).
+- **Deep balls are caught 29% of the time, not ~40%,** and the spread is wide: 51% for an elite QB, 10% for a
+  poor one (real deep passers run from about 25-30% to about 47-49%, FanDuel 2024). Deep accuracy falls off too
+  steeply at the low end. Yards an attempt are already in range, so fixing it means re-centring.
+- **Throws behind the line are caught 71%, not ~78.5%,** and they're only 5% of attempts (NFL closer to 15-20%,
+  estimate: screens, swings and flats aimed behind the line). The sim's short throws mostly count as 0-9 yards.
+- **Mobile QBs:** the scrambler reaches 6.9%. Real mobile QBs scramble on 10-15%. QBs have no speed rating yet
+  (all run as a 70), and that's where the rest should come from. Reported, not tuned around.
+
+## Finish: what this brief did (plain words)
+
+- **Step 1:** measured how long the QB holds the ball, how dropbacks end and who gets targeted.
+- **Step 2:** passes can come from under centre (about 1 in 6), more from heavy sets and on play-action.
+- **Step 3:** the QB's thinking and accuracy are split into separate ratings: pre-snap, recognition, progressions,
+  anticipation, judgement, and short, medium and deep accuracy. At their defaults nothing changed.
+- **Side work:** scrambles and throwaways at the NFL average (Rob's answer, tendencies review step 2b). Off days are
+  less forgiving (design session, at Rob's request).
+- **Step 4:** the tight end needed no softening. His shares look real, and the QB is now more than twice anyone
+  else's value.
+- **Step 5:** Dagger and Mesh run to both sides.
+- **Step 6:** the realism report and test. 9 of 12 lines are in range for an average QB. The misses are time to
+  throw, deep completions and throws behind the line.
+
+Nothing here has been played with a controller.
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -214,3 +292,6 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 3. A 99 outside receiver is worth +0.7 points a game, a 99 slot about 0, against the tight end's +1.7 and
    the back's +1.6. Should the read order give a star outside receiver more of the ball (e.g. the QB starts on
    his side more often, or more concepts read him first)? It ties in with question 2.
+4. Deep balls are caught 29% of the time (NFL ~40%), with poor QBs at 10% (real ~25-30%). Should deep accuracy be
+   made less steep at the low end, and the league re-centred? And should more short throws be aimed behind the line
+   (screens, swings), which the NFL completes at ~78%?

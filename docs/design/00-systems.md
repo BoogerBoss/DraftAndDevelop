@@ -384,7 +384,24 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   injured or with a history: no special penalty, just the lowest certainty (widest bands) and missed camp or rookie
   time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
   aggravation 20 % / 35 %; **your call at the Saturday day-before stop** (Play · limited snaps · Sit); rushing a return raises
-  re-injury risk only. Soak: physical ratings must not drift down league-wide.
+  re-injury risk only. Soak: physical ratings must not drift down league-wide. **Nagging injuries (Rob 2026-11-22):** some Minor and Moderate injuries of the lingering kinds (low and high ankle
+  sprain, turf toe, plantar fascia, hamstring, quad, groin and calf strains, hip pointer, core muscle, AC joint, back
+  strain, ribs, knee bruise, MCL sprain, hand and wrist) **are rolled as nagging when they happen**: a chance
+  (placeholder 30 %) raised by his injury proneness and lowered by his healing. **Each game he plays on a nagging
+  injury: a 50 % chance (placeholder) of adding one week** to his recovery; no cap. This is **separate from
+  aggravation**: aggravation is a setback into a re-injury or a new, bigger injury; nagging only makes it linger.
+  **Shown:** a "Nagging" tag on the injury (Day to day tab, player page, doctor's report); **no odds shown**; after the
+  first extension the doctor notes "may keep nagging until you rest him". AI teams decide on the same information. **Soak:** aggravation and nagging together never trap a player in an
+  endless loop of extensions and setbacks.
+- **Injured-list choices and the Injuries and medical screen (#82, approved 2026-11-22; proposals/82-injured-list.md):**
+  **no IR stashing**: only an injured player can go on IR (expected time out reaches the minimum, by your doctor's
+  read); no phantom injuries, no league checks. The legal choices get support: IR or keep active (cost line: "uses a
+  return designation; 6 of 8 left"), when to designate to return (the doctor's odds he's ready inside the practice
+  window; staff warn when designations go fast), PUP and NFI at camp; AI teams the same. **Screen, four tabs:** **Day to
+  day** (hurt players on the active roster; an "Include reserve lists" check box makes it one injury view), **Reserve
+  lists** (IR, PUP, NFI, suspended only; counters; sorted by earliest return; designation window, readiness odds,
+  rehab progress; highlighted when available next week; the same view as the Roster page's Reserve tab), **At risk**
+  (wear, fatigue, proneness), **League** (opponents first).
 - **Injury report (04 P3):** published league-wide; caught misleading costs relationships with other GMs and coaches (#10, #5); AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
@@ -597,6 +614,37 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   a lowball. Ego and ambition set how hard he pushes; the team prices from the same table with its own read of his
   rank; peers' signings move the anchors (leapfrogging, waiting for the market setter); the cap planner stops a
   runaway. Guaranteed share varies by position value (QB most). The comparables drawer shows his agent's deals.
+- **No tampering (Rob 2026-11-22, #60 dropped):** nobody talks to another team's players before the rules allow;
+  02 E3's feelers and 03 #32's in-season sounding out are out. **Pre-window interest word:** in the weeks before the
+  negotiating window, each player heading for free agency shows an interest word for your team (#24 ladder, e.g.
+  "Open to you" → "Unlikely"), from your staff and agents (#42; clearer when you're Close with his agent). No action,
+  no risk. Permission to interview other teams' staff stays (#16).
+- **In-season free agents and tryouts (#81, approved 2026-11-22; proposals/81-in-season-free-agents.md):** the pool
+  changes weekly (rust builds, the ask falls toward the minimum, older veterans may retire); mid-season, playing time
+  now weighs most in his choice. **Tryouts:** up to 4 free agents a week, **no cost**, picked at the **Monday recap**
+  (staff pick from the emergency list unless you do); a tryout sets him to **50 % scouted** (to tune) and tryouts can
+  never take him above it (scouting or signing go further); shape and measurables exact on the day; AI teams by need,
+  shown in the news. **Emergency list = a third default shortlist** (about 2 free agents per position group), shown
+  with "sign now" in the injury report beside call-ups; AI teams use the same idea instead of a perfectly known pick.
+  **Every shortlist has a "Managed by" toggle, Me or Staff:** Staff lists are kept by your staff (pin a player to keep
+  him); taking one over = flipping it to Me (contents kept); emergency starts on Staff, everything else on Me.
+  **Futures deals** at season's end by value and need (one to-do, or delegate), replacing the fixed count.
+- **Multi-team trades (#61, approved 2026-11-22; proposals/61-multi-team-trades.md):** up to **three teams**, each
+  sending and receiving at least one asset; the AI looks for a third team **only when a two-team deal is close but
+  blocked** (salary the buyer can't fit, or the seller wants an asset the buyer lacks), checking a few teams with room
+  and need; all three must come out ahead in their own view. "Add a third team" (a third column in Make a trade, a
+  verdict per team) and "Find a third team" on a blocked offer (up to 3 suggestions); AI three-team offers arrive as
+  one to-do item; the delegated GM may make them within limits. Rare: 0–3 a season league-wide.
+- **Poaching and roster games (#58, approved 2026-11-22; proposals/58-poaching-roster-games.md):** teams poach a
+  practice-squad player for a need and a value gap over their weakest player at his position (odds by #44's
+  philosophy), replacing the flat weekly chance; the offer is a real 53-man contract (#45). The original team has until
+  the next day to **promote him** (usually keeps him) or **raise his pay** (sometimes); **the player chooses** by
+  value, opportunity and loyalty. You get a to-do (promote / raise / let go, staff's pick and costs) or delegate, and
+  can poach from any practice squad. **Stashing** through the cut-down risks a waiver claim and, if he clears, another
+  team's practice-squad offer; the cut-down screen shows both chances and who might take him. **Waiver claims** by
+  value over the weakest at the position after the contract's cost and need; teams that know him better (#36) claim
+  better; **blocking claims** against a rival are rare (cheap player, competitive GM). Your staff estimate others'
+  interest; you never see it directly.
 - **Plan mode (#54, approved 2026-11-22; proposals/54-scenarios.md):** a switch in the top bar on every screen; while
   on, every move (cut, sign, trade, claim, draft, extend, rework, restructure, tag, let walk) is **pencilled** through
   its normal screen, not made, and the roster, depth chart, Plan view and cap screen show the planned world (pencilled
@@ -652,7 +700,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   delegate; you see his numbers, can't edit them. **Drift:** at most ±1 a scale a season, by results against
   expectations, his own bets, the owner, analytics and the head coach, age; scaled by coachability, resisted by ego.
 - **Behavioural reputation (03 R4):** tracked patterns (letting stars walk, cutting injured players, honouring
-  promises, tampering…) → agents' demands, free-agent interest, AI caution, media; shown as front-office tags.
+  promises…; tampering is out of the game, #60) → agents' demands, free-agent interest, AI caution, media; shown as front-office tags.
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
 
 ## 14. Owner, money and fans
@@ -1023,18 +1071,24 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Sourced from real measurables (combine, tracking speeds) per position and archetype. Used by player generation
     (#2), progression caps, the editors, and #34's grid, which raises a slot only to its position's elite profile.
     Outliers stay possible as rare odds (a freak athlete), not a hard wall.
-58. **Poaching and roster games** (Rob 2026-11-21, from #12): AI teams signing players off your practice squad (and you
+58. ~~**Poaching and roster games**~~ **Done: approved 2026-11-22** (§13; proposals/58-poaching-roster-games.md).
+    (Rob 2026-11-21, from #12): AI teams signing players off your practice squad (and you
     off theirs), stashing players through the cut-down (cut, clear waivers, re-sign to the practice squad), and waiver
     claim strategy (claiming to block a rival, claim order). By #9's values and #10's loop; you and AI teams alike.
 59. ~~**Practice-squad and call-up pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #12): practice-squad salaries (restricted vs veteran
     rates), pay for a call-up week, poaching offers that must pay a 53-man salary, and whether any of it counts against
     the cap. Decide what is worth modelling.
-60. **Tampering and early contact** (Rob 2026-11-21, from #40): talking to other teams' players, coaches or staff
+60. ~~**Tampering and early contact**~~ **Dropped: tampering is out of the game** (Rob 2026-11-22;
+    proposals/60-tampering.md kept for the record). Instead, before the negotiating window, players heading for free
+    agency show a fogged **interest word for your team** from your staff and agents you get on with (§13, #40). No
+    early talks, no direct contact, no penalties; staff interviews by permission stay (#16). Original (Rob 2026-11-21,
+    from #40): talking to other teams' players, coaches or staff
     before the rules allow (AI teams and you), the chance of being caught, and the cost (relationships first, then
     league penalties: fines, lost picks, voided deals). Ties to #53's "caught" model.
-61. **Multi-team trades** (Rob 2026-11-21, from #40): three-team deals in the trade screen and the AI, for the rare
+61. ~~**Multi-team trades**~~ **Done: approved 2026-11-22** (§13; proposals/61-multi-team-trades.md). (Rob 2026-11-21,
+    from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
-62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 / #60 where
+62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 where
     they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then
     adding and tuning what's missing. Scope: **team needs** (how #11's holes, depth, age curves and the season's
     outlook become a needs list, and how hard a team chases each need); buyers and sellers (contender vs rebuild,
@@ -1153,6 +1207,24 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     contend) that your staff, delegated GM (#44), the media and the owner's goals (#15) all read; how it's set, how
     long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
     theirs. With #62 trade logic (group 6b) or #15 (group 9).
+
+81. ~~**In-season free agents and tryouts**~~ **Done: approved 2026-11-22** (§13; proposals/81-in-season-free-agents.md).
+    (Rob 2026-11-22, from #58): the pool of street free agents through the
+    season, weekly tryouts and workouts (teams bring players in to look at them; what scouts learn), emergency
+    signings after injuries, and how AI teams use them. Group 6b, with #58.
+
+82. ~~**Injured-list gamesmanship**~~ **Done: approved 2026-11-22 as "Injured-list choices" plus the Injuries and
+    medical screen; no IR stashing** (§9; proposals/82-injured-list.md). (Rob 2026-11-22, from #58): the timing of return designations, keeping a player on IR
+    to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
+
+83. **The league office** (Rob 2026-11-22, from #60): a commissioner and league staff as people who investigate
+    (injury-report integrity #53), rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
+    and propose rule changes between seasons (#18), with their own consistency and leanings. No tampering (dropped
+    with #60). Group 10.
+
+84. **Other leagues** (Rob 2026-11-22, from #81): a spring league and leagues abroad (fictional names) where unsigned
+    players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
+    10 (league over time).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

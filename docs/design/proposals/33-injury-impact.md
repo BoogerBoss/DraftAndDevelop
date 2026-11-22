@@ -328,3 +328,19 @@ Q7 a chance, not certain · Q8 yes · potential-loss chances 5 / 25 / 50 % · in
 **Open:** Q1 tier lines and Q2 the injury list (§2, rebuilt from the research) for Rob's look.
 14. **Playing through injuries (§7c, Rob 2026-11-19):** Minor freely, Moderate when cleared; a temporary dip softened by
     toughness; higher aggravation for Moderate; your call on Friday (Play / limited snaps / Sit). _Approved in chat._
+
+## Addition: nagging injuries (Rob 2026-11-22, approved)
+some Minor and Moderate injuries of the lingering kinds (low and high ankle
+sprain, turf toe, plantar fascia, hamstring, quad, groin and calf strains, hip pointer, core muscle, AC joint, back
+strain, ribs, knee bruise, MCL sprain, hand and wrist) **are rolled as nagging when they happen**: a chance
+(placeholder 30 %) raised by his injury proneness and lowered by his healing. **Each game he plays on a nagging
+injury: a 50 % chance (placeholder) of adding one week** to his recovery; no cap. This is **separate from
+aggravation**: aggravation is a setback into a re-injury or a new, bigger injury; nagging only makes it linger.
+**Shown:** a "Nagging" tag on the injury (Day to day tab, player page, doctor's report); **no odds shown**; after the
+first extension the doctor notes "may keep nagging until you rest him". AI teams decide on the same information.
+
+Soak checks (placeholders): nagging injuries are a minority of Minor and Moderate injuries; players played through a
+nagging injury miss more total time than those rested at once, on average.
+**No endless loops (Rob 2026-11-22):** soak aggravation and nagging together: no player stuck injured indefinitely by
+repeated extensions and setbacks while played through (check the longest Minor / Moderate spells and how often a
+nagging injury turns into an aggravation); if loops appear, tune the chances, not a hard cap.

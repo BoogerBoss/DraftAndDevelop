@@ -112,5 +112,36 @@ take about 0.3):
 - 94% of scrambles end in a slide; real QBs also step out or take the hit. The "seeks contact" tendency (step 4)
   will spread that.
 
+## Step 3: the defence (ball hawk, hit or wrap, goes for sack)
+
+Built (rulebook section 32). Each one changes a choice the sim already made, and at 10 nothing moves (a 400-game
+league run is identical):
+- **Ball hawk:** on a ball he can play, he goes for the pick more and the safe swat less (or the other way).
+- **Hit or wrap:** the hitter misses a bit more, wraps less, and forces more fumbles on big hits.
+- **Goes for sack:** the hunter takes the wide speed-rush arc, can run past the QB, goes inside more, and on a run
+  rushes upfield first, leaving his gap. The disciplined rusher stays in his lane.
+
+**Measured** (the whole home defence at 1 / 20, the rest 10; 400 games; value from the grid probe, points a game):
+
+| | What moves | Value |
+|---|---|---|
+| Ball hawk | interceptions 2.2 / 3.0% of attempts; broken up 19.5 / 16.8%; completions allowed 61.9 / 63.7% | -0.25 / -0.01 |
+| Hit or wrap | tackles missed 3.4 / 6.2%; forced fumbles 0.17 / 0.55 a game; 20+ yd completions allowed 8.6 / 10.2% | -0.25 / -0.81 |
+| Goes for sack | sacks 6.6 / 9.3% of dropbacks; scrambles allowed 5.2 / 4.3%; yards a carry allowed 4.30 / 4.37 | -0.32 / -0.22 |
+
+The soak-check shapes hold: ball hawks get more picks and allow more completions, and hitters force more fumbles
+and miss more tackles. Each end stays within about 0.8 points a game.
+
+**Choices to check:**
+- **Ball hawks allow only a few more big plays** (20+ yd completions 8.9 / 9.2%). Their cost is completions on
+  balls they'd have knocked away, not deep shots over the top. The "stays on top" side of the tendency is carried
+  by aggression (how early a defender jumps his read), which was built before.
+- **Hitters are a little worse overall** (-0.81 at 20): the extra misses cost more than the fumbles gain at these
+  numbers. It's within the design's "similar value", but it's the widest gap; the miss penalty could come down.
+- **Goes for sack went the other way first.** A tight arc for the hunter took sacks down: in the sim the wide
+  arc is the speed rush that beats the tackle. So the hunter got the wide arc, with the run cost and the overrun
+  as his price. Scrambles allowed still fall a little (the pressure gets home first); the price shows up on runs.
+- Defensive linemen as tacklers keep hit or wrap at 10 (they have no field for it yet).
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.

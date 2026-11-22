@@ -221,6 +221,9 @@ Input RushPair::rusher_input(const Input* human, Vec2 qb)
     }
     return out;
 }
+constexpr Scalar kArcLean = Scalar(0.1); // #74 goes for sack: the edge arc 1.69 m outside at 100, 0.91 m at 0 (1.3 at 50)
+constexpr Scalar kOverrun = Scalar(2.0); // ... and the hunter (above 50) bends up to this much deeper than the QB at 100
+
 
 // ---------------------------------------------------------------------------------------------
 // AI rusher: an edge rusher arcs around the edge until the hands lock; an interior rusher goes
@@ -236,9 +239,14 @@ Input RushPair::ai_rusher_input(Vec2 qb)
         stick = normalized_or(qb - r.pos, {-1, 0}); // qb = the ball carrier on a run
     } else if (!engaged() && edge_) {
         const bool level_with_blocker = r.pos.x < b.pos.x - Scalar(0.2);
-        Vec2 target = level_with_blocker ? qb : b.pos + outside_ * Scalar(1.3) - Vec2{Scalar(0.8), 0};
+        // Goes for sack (#74): the sack hunter takes the wide, fast arc (the speed rush) and may run past the
+        // QB (the lane behind him opens); the disciplined one keeps his lane tight - 1.3 m outside his man
+        // x(1 + kArcLean x (tendency - 0.5) x 2), and the hunter bends up to kOverrun m deeper than the QB.
+        const Scalar gs = unit(rr_.goes_for_sack) - Scalar(0.5);
+        const Scalar arc = Scalar(1.3) * (1 + kArcLean * 2 * gs);
+        Vec2 target = level_with_blocker ? qb : b.pos + outside_ * arc - Vec2{Scalar(0.8), 0};
         // Bend to the QB: never arc deeper than him.
-        target.x = max(target.x, qb.x + Scalar(0.3));
+        target.x = max(target.x, qb.x + Scalar(0.3) - kOverrun * 2 * max(Scalar(0), gs));
         stick = normalized_or(target - r.pos, {-1, 0});
     } else {
         stick = normalized_or(qb - r.pos, {-1, 0});
@@ -265,7 +273,9 @@ Input RushPair::ai_rusher_input(Vec2 qb)
         else if ((pick -= ws) < 0) m = RushMove::Swim;
         else if ((pick -= wsp) < 0) m = RushMove::Spin;
         else m = RushMove::LongArm;
-        start_move(m, rng01() < Scalar(0.8) ? 1 : -1);
+        // Goes for sack (#74): the outside move keeps his rush lane (contain); the inside move is the
+        // short way to the QB and opens the edge behind him - 20% inside x the lean (4% at 0, 36% at 100).
+        start_move(m, rng01() < Scalar(1) - Scalar(0.2) * tendency_lean(rr_.goes_for_sack) ? 1 : -1);
     }
     return Input::from_stick(stick, kButtonSprint);
 }

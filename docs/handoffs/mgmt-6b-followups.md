@@ -20,6 +20,9 @@ review" section, where there is one, overrides the sections below it._
    and fading, the opening ask's hooks (Close −4 %, Hostile +6 %, hometown discount), shopping, honest or inflated
    "considering" lists, steering, leaks, holdout and trade-request odds, the Shopping to-do, Agent page and list
    exports. (#65 agency business is parked; clients don't switch agents.)
+   **Also (Rob 2026-11-22, #60 dropped):** no tampering anywhere; in the weeks before the negotiating window each
+   player heading for free agency exports an interest word for your team from your staff and agents (clearer with a
+   Close agent; 00 §13).
 4. **#12 roster management** (`proposals/12-saved-depth-charts.md`, queue 12): Locked / Set entries, unavailable
    players greyed with numbering moving up, saved charts and triggers, "Head coach sets chart", the cut-down table,
    daily waivers that stop when a scout flags a player, roster tabs (headless + export).

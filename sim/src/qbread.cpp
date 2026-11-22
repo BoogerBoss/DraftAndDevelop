@@ -62,6 +62,7 @@ const char* to_string(Shell s)
 // #34 fix pass: the chance a step's help defender goes unseen, x (1 - decisions)^2 (12.5% of steps at 75).
 constexpr Scalar kBlindRate = Scalar(2.0);
 // #34 fix pass, step 2: the QB plays to his receivers' quality.
+constexpr Scalar kDesignSide = Scalar(1.0); // step 5: Dagger and Mesh lean this much to their drawn side
 constexpr Scalar kMatchup = Scalar(4.0); // the read side: x (his better receiver's quality - 0.75)
 constexpr Scalar kTrust = Scalar(1.6);   // the window bar: - x (receiver quality - 0.75) m
 constexpr Scalar kCheckdownWait = Scalar(1.5); // #34 step 2b: the checkdown waits this long after the set (s; was 1.1)
@@ -383,7 +384,10 @@ void PassPlay::start_step(Scalar at)
 int PassPlay::choose_side()
 {
     const PassConcept& c = pass_concept();
-    if (c.side != 0) return mirror_ ? -c.side : c.side; // (mirrored to the star, #34 round 2)
+    // A designed-side concept (Dagger, Mesh) is read like the symmetric ones (QB realism step 5): the
+    // side scored below is the side it's run to (presnap_read flips the routes). Not in 7-on-7 or for
+    // the classic QB.
+    if (c.side != 0 && (!setup_.full_line || setup_.classic_qb || star_side_)) return mirror_ ? -c.side : c.side;
     if (c.te_concept) return te_ < 0 || setup_.te_side > 0 ? 1 : -1; // his side (10 personnel: the left slot is the Y)
     const Scalar r = unit(setup_.qb.presnap_r());
     // The deep players and the down safety, as they stand.
@@ -431,6 +435,9 @@ int PassPlay::choose_side()
         case SidePref::None: break;
         }
         sc += Scalar(0.6) * pref;
+        // A designed-side concept leans to the side it was drawn for (step 5; T: with no lean, flipping by
+        // the look alone cost Dagger and Mesh 0.4-0.5 yards a dropback and the league 0.8 points a game).
+        if (c.side != 0 && Scalar(c.side) == S) sc += kDesignSide;
         // The matchup (#34 fix pass): his better receiver on this side (A or B left, X or Y right) -
         // kMatchup x (that receiver's quality - 0.75). (Not the corner's: reading away from a good
         // corner pre-snap cost nothing with even receivers and left him worth nothing; the window
@@ -491,6 +498,20 @@ void PassPlay::presnap_read()
         }
     }
     read_side_ = choose_side();
+    // QB realism step 5: Dagger and Mesh go to the side he picked - if that's not the side the routes
+    // were drawn for, he flips them at the line (A's route to Y, B's to X) before anyone moves.
+    {
+        const PassConcept& pc = pass_concept();
+        if (pc.side != 0 && !pc.te_concept && setup_.full_line && !setup_.classic_qb) {
+            const bool flip = read_side_ != pc.side;
+            if (flip != mirror_) {
+                mirror_ = flip;
+                for (int i = 0; i < 4; ++i) build_path(i, start_[std::size_t(i)]);
+                routes_to_sticks();
+            }
+            report_.mirrored = mirror_;
+        }
+    }
     sticks_defer_ = setup_.down >= 3 && setup_.to_go >= 3 && rng01() < Scalar(0.35) + Scalar(0.45) * r;
     // His guess until he sees them move: man against no safety deep - or (Rob 2026-11-20, the press
     // alert) sometimes against one deep with both #1s pressed (within 2 yd of them at the snap): on

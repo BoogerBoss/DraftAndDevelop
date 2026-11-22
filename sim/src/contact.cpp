@@ -21,6 +21,10 @@ Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1);
 
 // How hard a head-on tackler drives into the pile (falling forward): 0.6 + 0.4 x hit power + 0.4
 // x (willingness - 0.5).
+// Hit or wrap (#74), at the ends (0 or 100): misses +-this, wraps -+this, forced fumbles x(1 +- this).
+constexpr Scalar kHitMiss = Scalar(0.05);
+constexpr Scalar kHitWrap = Scalar(0.10);
+constexpr Scalar kHitFumble = Scalar(0.8);
 Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * unit(r.hit_power) + Scalar(0.4) * (unit(r.willingness) - Scalar(0.5)); }
 
 // Falling forward: m of fall per m/s of the pile's speed, and what a gang tackle leaves of it.
@@ -361,6 +365,10 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
     if (reach_used > 0) p_miss += Scalar(0.22) * reach_used;
     if (from_block) p_miss += Scalar(0.15); // one arm free, body turned the wrong way
+    // Hit or wrap (#74): the hitter (100) goes for the big hit and misses more, the wrap-up man (0)
+    // less - +-kHitMiss at the ends; his tackling decides how much it costs him.
+    const Scalar hw = unit(t.r.hit_or_wrap) - Scalar(0.5);
+    p_miss += 2 * kHitMiss * hw;
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
@@ -371,6 +379,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
 
     Scalar p_wrap = Scalar(0.65) + kTacklerWeight * Scalar(0.5) * (T - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (S - Scalar(0.75)) + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
         - (front < Scalar(-0.3) ? Scalar(0.05) : Scalar(0));
+    p_wrap -= 2 * kHitWrap * hw; // the hitter arrives to hit, not to wrap
     if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25);
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
     if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.trucking));
@@ -431,7 +440,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (wrap && closing > Scalar(4)) {
         ++stats_.big_hits;
         const Scalar p_fumble = (Scalar(0.003) + Scalar(0.02) * (1 - unit(cr_.ball_security)))
-            * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power));
+            * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power)) * (1 + 2 * kHitFumble * hw); // the hitter goes for the ball (#74)
         if (rng01() < p_fumble) {
             stats_.fumbled = true;
             // Whoever's closest scoops it up.
