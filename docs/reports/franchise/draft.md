@@ -33,7 +33,7 @@ _· = normal. Pundits read the public board, so they can be wrong; the truth sho
 | 5 | NY | Gerardo Branland | Slot | Sonoran State | 3 | 1 | 3 |  |
 | 6 | ATL | P02521 |  |  | 11 | 4 | 4 | via HOU |
 | 7 | PHI | DaRon Picklow | Boundary | Deadwood Gulch Mining College | 9 | 2 | 6 |  |
-| 8 | LON | Quinn Drumstone | DT | Great Plains A&M | 8 | 6 | 14 |  |
+| 8 | LON | P02215 |  |  | 8 | 6 | 14 |  |
 | 9 | PHI | DaMari Camton | QB | Coquina Coast Tech | 16 | 3 | 13 | via CIN |
 | 10 | SEA | Trelon Preser | QB | Crescent Bay University | 20 | 2 | 12 | via LA |
 | 11 | DC | Bradley Rutland | QB | Gasconade State | 4 | 1 | 5 | via MUN |
@@ -43,12 +43,12 @@ _· = normal. Pundits read the public board, so they can be wrong; the truth sho
 | 15 | MEX | Randall Elmwick | NT | Brazos Valley University | 10 | 6 | 21 | via MIN |
 | 16 | ATL | P02466 |  |  | 18 | 11 | 19 | via STL |
 | 17 | CHI | Darmar Greenburn | QB | Pacific Crest University | 126 | 8 | 54 |  |
-| 18 | NSH | P02392 |  |  | 134 | 28 | 78 | via DEN |
+| 18 | NSH | Shanvon Rutmont | C | Hudson Valley State | 134 | 28 | 78 | via DEN |
 | 19 | KC | Maurice Bradburn | Edge | Iron Range Tech | 135 | 8 | 47 |  |
 | 20 | NO | Elliott Corley | QB | Pacific Crest University | 24 | 5 | 25 |  |
 | 21 | DAL | P02588 |  |  | 114 | 15 | 52 | via DC |
 | 22 | BAY | Braxton Craig | Box | Great Plains A&M | 12 | 9 | 10 | via NSH |
-| 23 | DEN | P02366 |  |  | 50 | 3 | 26 | via PAR |
+| 23 | DEN | Quentin Wenwell | Slot | Sawgrass University | 50 | 3 | 26 | via PAR |
 | 24 | TOR | P02544 |  |  | 144 | 19 | 101 | via SEA |
 | 25 | CIN | Mararius Newstone | NT | Texhoma State | 110 | 25 | 84 | via VAN |
 | 26 | DC | P02349 |  |  | 5 | 5 | 9 | via MIA |
@@ -59,358 +59,358 @@ _· = normal. Pundits read the public board, so they can be wrong; the truth sho
 | 31 | ATL | Alonzo Summers | Nickel | Narragansett State | 38 | 13 | 64 |  |
 | 32 | ATL | Alfonso Woodburn | QB | Kittatinny University | 99 | 14 | 91 | via LV |
 
-Biggest steals (picked much later than their true value): P02277 #256 (true 39); P02558 #229 (true 25); P02355 #224 (true 34); Tremarcus Walfield #255 (true 66); P02469 #218 (true 37)
+Biggest steals (picked much later than their true value): P02277 #256 (true 39); P02558 #229 (true 25); P02355 #224 (true 34); P02371 #255 (true 66); Darmarcus Highstone #218 (true 37)
 
 ## 2028 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | CAR | Brayan Deaner | Boundary | Staked Plains University | 1 | 1 | 1 |  |
-| 2 | STL | P02922 |  |  | 33 | 2 | 2 | via MUN |
-| 3 | NSH | Manuel Hatherwick | Outside | Wildrose College | 22 | 14 | 7 | via CHI |
-| 4 | NY | P02597 |  |  | 244 | 192 | 226 |  |
-| 5 | SEA | P02882 |  |  | 3 | 5 | 5 | via STL |
-| 6 | ATL | Augustus Lockcombe | RT | Tallgrass State University | 65 | 3 | 27 | via HOU |
-| 7 | LON | P02854 |  |  | 168 | 10 | 91 |  |
-| 8 | CLE | Addison Cartley | Rush specialist | Pacific Crest University | 18 | 3 | 4 | via BOS |
-| 9 | ATL | Calvin Clayworth | Edge | Laurel Highlands University | 2 | 2 | 3 | via KC |
-| 10 | BOS | Nick Gladmore | HB | Harrowgate University | 13 | 15 | 17 | via MEX |
-| 11 | LA | P02972 |  |  | 49 | 14 | 24 | via DEN |
-| 12 | ATL | P02710 |  |  | 39 | 6 | 30 | via DC |
-| 13 | MIA | Jamar Wilder | Edge | Northfield Plains College | 6 | 3 | 15 | via TOR |
-| 14 | VAN | Tremarcus Evans | Outside | Great Plains A&M | 10 | 7 | 25 |  |
-| 15 | PAR | Lincoln Gibbs | Edge | Brazos Valley University | 5 | 2 | 10 |  |
-| 16 | BOS | P02750 |  |  | 9 | 5 | 13 | via MIA |
-| 17 | BAY | Reece Sutton | LT | Sonoran State | 12 | 6 | 9 |  |
-| 18 | DAL | Trelen Kelton | QB | Klamath Basin State | 8 | 5 | 11 | via BAL |
-| 19 | DEN | Bastian Shawwood | MIKE | Laurel Highlands University | 47 | 9 | 31 | via DAL |
-| 20 | ATL | Chuck Holham | LT | Loess Hills Tech | 7 | 10 | 6 | via LA |
-| 21 | VAN | Jaymari Summers | Edge | Texhoma State | 20 | 3 | 8 | via NSH |
-| 22 | MUN | Vance Sumberg | WILL | Harrowgate University | 90 | 4 | 85 | via PIT |
-| 23 | BOS | P02883 |  |  | 45 | 11 | 18 | via LV |
-| 24 | CIN | Jaandre Hazellow | Edge | Blue Ridge University | 14 | 8 | 14 |  |
-| 25 | MIN | Shanshawn Fairmore | RT | Golden Strait University | 180 | 1 | 123 | via PHI |
-| 26 | DC | P02635 |  |  | 51 | 4 | 19 | via ATL |
-| 27 | NY | P02904 |  |  | 323 | 279 | 326 | via NO |
-| 28 | BAL | P02626 |  |  | 15 | 11 | 55 | via MIN |
-| 29 | NO | P02603 |  |  | 73 | 7 | 99 | via CLE |
-| 30 | MUN | Kenvaun Manston | QB | Brazos Valley University | 100 | 27 | 68 | via DET |
-| 31 | CLE | Dax Benhurst | K | Palmetto A&M | 312 | 246 | 314 | via MAD |
-| 32 | TOR | Doug Langson | NT | Harrowgate University | 38 | 7 | 26 | via SEA |
+| 1 | CAR | P02859 |  |  | 1 | 1 | 1 |  |
+| 2 | BOS | Hunter Everford | Edge | Pacific Crest University | 33 | 2 | 2 | via CHI |
+| 3 | ATL | Calvin Clayworth | Edge | Laurel Highlands University | 2 | 2 | 3 | via MUN |
+| 4 | NY | Nico Sherridge | P | Cimarron Tech | 244 | 192 | 226 |  |
+| 5 | MIA | P02680 |  |  | 22 | 8 | 7 | via STL |
+| 6 | PAR | Lincoln Gibbs | Edge | Brazos Valley University | 5 | 2 | 10 | via HOU |
+| 7 | LV | Addison Cartley | Rush specialist | Pacific Crest University | 18 | 2 | 4 | via MEX |
+| 8 | ATL | Augustus Lockcombe | RT | Tallgrass State University | 65 | 3 | 27 | via KC |
+| 9 | BOS | Tane Faleolo | Rush specialist | Gasconade State | 39 | 3 | 30 | via PHI |
+| 10 | SEA | Wyatt Northfield | QB | Cimarron Tech | 3 | 5 | 5 | via DC |
+| 11 | MIN | P02875 |  |  | 141 | 11 | 43 | via TOR |
+| 12 | PHI | Trelen Kelton | QB | Klamath Basin State | 8 | 6 | 11 | via VAN |
+| 13 | MUN | P02750 |  |  | 9 | 2 | 13 | via LON |
+| 14 | ATL | P02944 |  |  | 10 | 7 | 25 | via PAR |
+| 15 | NSH | P02661 |  |  | 31 | 3 | 23 | via MIA |
+| 16 | STL | Pace Wenmont | Big nickel | Sierra Vista State | 238 | 100 | 127 | via BAY |
+| 17 | NY | P02904 |  |  | 323 | 279 | 326 | via BAL |
+| 18 | STL | P02797 |  |  | 7 | 4 | 6 | via DAL |
+| 19 | DEN | P02613 |  |  | 14 | 4 | 14 |  |
+| 20 | VAN | Jamar Wilder | Edge | Northfield Plains College | 6 | 2 | 15 | via SEA |
+| 21 | BAL | Reece Sutton | LT | Sonoran State | 12 | 3 | 9 | via BOS |
+| 22 | PHI | Al Oakcott | Fullback | Great Plains A&M | 150 | 8 | 44 | via PIT |
+| 23 | VAN | Jaymari Summers | Edge | Texhoma State | 20 | 3 | 8 | via MIN |
+| 24 | CIN | Trent Stockstone | Rush specialist | Golden Strait University | 51 | 10 | 19 |  |
+| 25 | CLE | Amari Barkson | Edge | Golden Strait University | 23 | 7 | 12 |  |
+| 26 | DC | Doug Langson | NT | Harrowgate University | 38 | 3 | 26 | via NO |
+| 27 | VAN | P02895 |  |  | 13 | 11 | 17 | via NSH |
+| 28 | STL | Jayvonte Barkson | Gadget | Sandhill State | 158 | 5 | 66 | via LA |
+| 29 | DAL | Al Kingsman | LT | Red Rock University | 28 | 13 | 33 | via ATL |
+| 30 | CHI | Derwin Thackmont | QB | Embarras Valley University | 69 | 3 | 89 | via LV |
+| 31 | HOU | P02892 |  |  | 86 | 14 | 35 | via MAD |
+| 32 | STL | P02739 |  |  | 107 | 42 | 64 | via DET |
 
-Biggest steals (picked much later than their true value): P02598 #211 (true 26); P02660 #205 (true 25); P02857 #247 (true 69); P02717 #214 (true 39); Marandre Carrell #206 (true 33)
+Biggest steals (picked much later than their true value): P02953 #241 (true 39); Mark Stockman #212 (true 25); P02857 #247 (true 70); P02674 #243 (true 67); P02717 #214 (true 42)
 
 ## 2029 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | LV | Xzavier Powers | RT | Kankakee University | 4 | 3 | 6 | via MEX |
-| 2 | PHI | Blake Cranman | QB | Gasconade State | 1 | 1 | 1 | via CIN |
-| 3 | CAR | Raekwon Gomez | QB | Great Lakes University | 8 | 2 | 5 |  |
-| 4 | BOS | Maddox Millward | Slot | Blue Ridge University | 5 | 3 | 4 | via KC |
-| 5 | LV | P03486 |  |  | 23 | 2 | 7 | via TOR |
-| 6 | MIA | Barry Blackworth | Slot | Sonoran State | 10 | 17 | 10 | via PIT |
-| 7 | DC | Daonte Stockburn | Edge | Boundary Waters University | 13 | 3 | 8 | via VAN |
-| 8 | MEX | Ricardo Pitts | Outside | Laurel Highlands University | 2 | 2 | 12 | via BAY |
-| 9 | STL | Nick Shaw | Outside | Tionesta A&M | 12 | 2 | 3 |  |
-| 10 | CIN | Joaquin Granford | P | Highland Mesa College | 222 | 99 | 188 | via MIA |
-| 11 | CHI | Shanvaun Colelow | Edge | Golden Strait University | 3 | 3 | 2 |  |
-| 12 | PIT | Marquise Sumland | NT | Kankakee University | 22 | 32 | 30 | via BAL |
-| 13 | LV | Jaandre Penley | QB | Pacific Crest University | 117 | 5 | 78 | via DEN |
-| 14 | HOU | Lane Todd | Inline | Juniper Ridge College | 17 | 5 | 9 | via SEA |
-| 15 | NY | P03223 |  |  | 70 | 12 | 21 | via DAL |
-| 16 | ATL | Eric Crawhurst | Rush specialist | Cacapon Tech | 68 | 1 | 55 | via PAR |
-| 17 | NO | P03502 |  |  | 6 | 7 | 13 | via DC |
-| 18 | SEA | Maddox Oakmore | Inline | Riverbend College | 19 | 6 | 11 | via MUN |
-| 19 | NY | Gideon Falford | Goal-line back | Ironbelt University | 54 | 18 | 16 |  |
-| 20 | MUN | Jimmy Parks | K | Iron Range Tech | 218 | 121 | 282 | via MAD |
-| 21 | MAD | Ian McLeod | Goal-line back | International pathway | 25 | 26 | 95 | via DET |
-| 22 | KC | Otis Marbrook | MIKE | Ironbelt University | 15 | 10 | 33 | via HOU |
-| 23 | STL | Kaden Temcott | Edge | Coquina Coast Tech | 33 | 6 | 48 | via CLE |
-| 24 | STL | P03373 |  |  | 93 | 14 | 83 | via ATL |
-| 25 | BAL | Odell Dorridge | Two high | Giant Forest University | 67 | 6 | 23 | via BOS |
-| 26 | PHI | Ronnie Brader | QB | High Plains State | 27 | 3 | 15 |  |
-| 27 | BOS | P03334 |  |  | 125 | 14 | 138 | via LA |
-| 28 | LV | Femi Hollcott | C | Crescent Bay University | 126 | 28 | 46 | via NO |
-| 29 | STL | Kwame Silverwick | RG | Chattahoochee State | 48 | 19 | 17 | via LON |
-| 30 | DAL | Ruben Radberg | P | Palmetto A&M | 290 | 201 | 344 | via MIN |
-| 31 | PAR | P03487 |  |  | 43 | 6 | 19 | via NSH |
-| 32 | DEN | P03291 |  |  | 11 | 21 | 105 | via LV |
+| 1 | MAD | Blake Cranman | QB | Gasconade State | 1 | 1 | 1 | via NSH |
+| 2 | NY | Shanvaun Colelow | Edge | Golden Strait University | 3 | 1 | 2 |  |
+| 3 | BAY | Xzavier Powers | RT | Kankakee University | 4 | 2 | 6 |  |
+| 4 | MEX | Maddox Millward | Slot | Blue Ridge University | 5 | 3 | 4 | via CLE |
+| 5 | MAD | P03280 |  |  | 17 | 8 | 9 |  |
+| 6 | DET | Xzavier Underwood | Edge | Northfield Plains College | 43 | 5 | 19 | via NO |
+| 7 | ATL | P03224 |  |  | 68 | 1 | 55 | via LV |
+| 8 | HOU | Ezekiel Crossard | Two high | Crescent Bay University | 64 | 13 | 20 | via MIN |
+| 9 | STL | Nick Shaw | Outside | Tionesta A&M | 12 | 2 | 3 | via LON |
+| 10 | CIN | Joaquin Granford | P | Highland Mesa College | 222 | 99 | 188 | via ATL |
+| 11 | MAD | Raekwon Gomez | QB | Great Lakes University | 8 | 3 | 5 | via CIN |
+| 12 | LV | Cason Riley | Outside | Gasconade State | 23 | 2 | 7 | via DEN |
+| 13 | CAR | Ricardo Pitts | Outside | Laurel Highlands University | 2 | 3 | 12 |  |
+| 14 | DC | Cody Northwell | RDE | Kankakee University | 47 | 19 | 14 | via PIT |
+| 15 | PAR | P03223 |  |  | 70 | 8 | 21 |  |
+| 16 | PHI | Ronnie Brader | QB | High Plains State | 27 | 3 | 15 | via BOS |
+| 17 | KC | Ian McLeod | Goal-line back | International pathway | 25 | 9 | 95 |  |
+| 18 | LV | Jaandre Penley | QB | Pacific Crest University | 117 | 5 | 78 | via HOU |
+| 19 | CHI | Tevita Fairson | QB | Cacapon Tech | 18 | 15 | 43 |  |
+| 20 | PHI | Daonte Stockburn | Edge | Boundary Waters University | 13 | 4 | 8 | via DAL |
+| 21 | BOS | Chidi Harwood | LT | Celilo Falls University | 114 | 19 | 63 | via LA |
+| 22 | BOS | Barry Blackworth | Slot | Sonoran State | 10 | 9 | 10 | via SEA |
+| 23 | PHI | P03376 |  |  | 67 | 9 | 23 | via TOR |
+| 24 | NSH | Maddox Oakmore | Inline | Riverbend College | 19 | 12 | 11 | via BAL |
+| 25 | MIN | Femi Hollcott | C | Crescent Bay University | 126 | 5 | 46 | via STL |
+| 26 | MEX | Kwame Silverwick | RG | Chattahoochee State | 48 | 9 | 17 |  |
+| 27 | CLE | Jimmy Parks | K | Iron Range Tech | 218 | 147 | 282 | via PHI |
+| 28 | NO | P03502 |  |  | 6 | 7 | 13 | via MUN |
+| 29 | MEX | Ravaun Baxter | LT | Sonoran State | 50 | 15 | 66 | via VAN |
+| 30 | NY | Armand Hazelby | Flex | Sierra Vista State | 191 | 16 | 69 | via DC |
+| 31 | MIA | P03185 |  |  | 54 | 28 | 16 |  |
+| 32 | BAL | Maximilian Schreiber | Inline | Tionesta A&M | 92 | 7 | 36 | via DET |
 
-Biggest steals (picked much later than their true value): P03243 #255 (true 45); P02728 #245 (true 41); Kerick Dalburn #252 (true 50); P03343 #240 (true 44); P02696 #256 (true 71)
+Biggest steals (picked much later than their true value): P03339 #223 (true 22); Darrin Marshwin #227 (true 27); Jayvon Thackbrook #238 (true 49); Archer Deanham #256 (true 73); Lincoln Greenberg #195 (true 13)
 
 ## 2030 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | LV | Ray Garrburn | RDE | Tallgrass State University | 4 | 1 | 4 |  |
-| 2 | KC | Mauricio Selland | K | Great Lakes University | 37 | 4 | 10 | via DEN |
-| 3 | KC | Leroy Morwick | RT | Delmarva A&M | 20 | 3 | 3 | via NSH |
-| 4 | PIT | Quinvaun Brambrook | QB | Bearcreek College | 43 | 13 | 29 | via PHI |
-| 5 | DC | Ansel Kingsfield | HB | Brazos Valley University | 7 | 7 | 1 | via LA |
-| 6 | MAD | Jaxon Crawstone | RDE | Prairie Rose College | 6 | 3 | 7 | via CHI |
-| 7 | PAR | Kenshawn Duke | Boundary | Tallgrass State University | 14 | 1 | 2 |  |
-| 8 | BAY | Kemond Lanier | RT | Brazos Valley University | 5 | 1 | 5 | via MEX |
-| 9 | ATL | Torrance Branhurst | P | Long Shore University | 354 | 29 | 313 | via HOU |
-| 10 | NY | Nate Halward | Goal-line back | Canadian Breaks University | 27 | 5 | 12 | via PIT |
-| 11 | MIA | P04120 |  |  | 65 | 8 | 41 | via STL |
-| 12 | KC | Toby Granings | Boundary | Sandhill State | 1 | 5 | 8 | via BAL |
-| 13 | MEX | Daryl Gibson | Box | Redwood Coast University | 2 | 4 | 6 | via VAN |
-| 14 | MUN | Ramari Shawby | Boundary | Delmarva A&M | 19 | 2 | 16 | via BOS |
-| 15 | KC | Darjuan Sandburn | RT | Gulfstream University | 12 | 6 | 20 | via BAY |
-| 16 | LV | DaRell Norcott | Edge | Great Plains A&M | 49 | 10 | 46 | via DC |
-| 17 | LV | Kaden Wadhurst | Slot | Gasconade State | 33 | 7 | 21 | via MUN |
-| 18 | CHI | LaVin Dillard | Boundary | Saltmarsh College | 8 | 3 | 9 | via ATL |
-| 19 | BOS | Jensen Everton | Box | Sleeping Bear State | 188 | 6 | 93 | via MIN |
-| 20 | PHI | Alfred Redbrook | RT | Lone Pine State | 149 | 10 | 31 | via NY |
-| 21 | PHI | Shanvaun Garrcott | Boundary | Harbor Point College | 35 | 7 | 72 | via NO |
-| 22 | MAD | Jalin Kimble | NT | Chattahoochee State | 11 | 9 | 15 | via KC |
-| 23 | NO | Reece Pineton | Box | Staked Plains University | 38 | 5 | 13 | via LON |
-| 24 | MIA | Javaun Ramwell | Nickel | Saltmarsh College | 165 | 9 | 59 |  |
-| 25 | BAL | Otis Elmmont | Slot | Brazos Valley University | 3 | 2 | 19 | via CIN |
-| 26 | PHI | Darandre Belhurst | C | Gulfstream University | 48 | 12 | 24 | via DET |
-| 27 | NY | Malakai Stonestone | Outside | International pathway | 42 | 8 | 101 | via TOR |
-| 28 | CAR | Walsh Penings | Boundary | Chattahoochee State | 50 | 8 | 42 |  |
-| 29 | LV | Dion Eastman | Boundary | Canadian Breaks University | 10 | 11 | 11 | via MAD |
-| 30 | LON | Terandre Penhurst | Single high | Long Shore University | 28 | 4 | 23 | via SEA |
-| 31 | HOU | P03931 |  |  | 226 | 189 | 315 | via CLE |
-| 32 | DEN | P04058 |  |  | 115 | 8 | 95 | via DAL |
+| 1 | LV | P04126 |  |  | 4 | 1 | 4 | via MEX |
+| 2 | PAR | Ansel Kingsfield | HB | Brazos Valley University | 7 | 2 | 1 |  |
+| 3 | MEX | Mauricio Selland | K | Great Lakes University | 37 | 16 | 10 | via SEA |
+| 4 | KC | Nate Halward | Goal-line back | Canadian Breaks University | 27 | 7 | 12 |  |
+| 5 | DC | Leroy Morwick | RT | Delmarva A&M | 20 | 1 | 3 | via PHI |
+| 6 | ATL | Kemond Lanier | RT | Brazos Valley University | 5 | 1 | 5 |  |
+| 7 | LV | Kenshawn Duke | Boundary | Tallgrass State University | 14 | 3 | 2 | via MUN |
+| 8 | BOS | Daryl Gibson | Box | Redwood Coast University | 2 | 1 | 6 | via VAN |
+| 9 | CHI | LaVin Dillard | Boundary | Saltmarsh College | 8 | 3 | 9 | via LV |
+| 10 | PAR | Toby Granings | Boundary | Sandhill State | 1 | 8 | 8 | via DC |
+| 11 | DEN | Jaxon Crawstone | RDE | Prairie Rose College | 6 | 1 | 7 | via CLE |
+| 12 | STL | P03919 |  |  | 244 | 1 | 175 | via CAR |
+| 13 | MIA | Grayson Elmburn | Nickel | Bluegrass State University | 65 | 8 | 41 | via HOU |
+| 14 | NSH | P03895 |  |  | 36 | 10 | 36 | via LA |
+| 15 | NY | Alden Ramton | P | Chattahoochee State | 341 | 127 | 360 | via DEN |
+| 16 | HOU | Torrance Branhurst | P | Long Shore University | 354 | 96 | 313 | via TOR |
+| 17 | BOS | Jensen Everton | Box | Sleeping Bear State | 188 | 6 | 93 | via NSH |
+| 18 | MEX | Reece Pineton | Box | Staked Plains University | 38 | 17 | 13 | via CHI |
+| 19 | CIN | Darjuan Sandburn | RT | Gulfstream University | 12 | 8 | 20 | via BOS |
+| 20 | PAR | P04049 |  |  | 129 | 12 | 26 | via NO |
+| 21 | KC | Fred Olaniyan | HB | Tidewater State | 18 | 33 | 38 | via BAY |
+| 22 | MEX | P03779 |  |  | 13 | 5 | 17 | via NY |
+| 23 | BOS | P03988 |  |  | 22 | 4 | 37 | via MAD |
+| 24 | BOS | Conrad Brooklow | Slot | Great Lakes University | 26 | 7 | 14 | via STL |
+| 25 | NO | Darandre Belhurst | C | Gulfstream University | 48 | 7 | 24 | via DET |
+| 26 | ATL | Walsh Penings | Boundary | Chattahoochee State | 50 | 5 | 42 | via BAL |
+| 27 | BAY | Ramari Shawby | Boundary | Delmarva A&M | 19 | 5 | 16 | via MIA |
+| 28 | CAR | Ravin Bridgeer | P | Staked Plains University | 268 | 135 | 300 | via MIN |
+| 29 | HOU | Terandre Penhurst | Outside | Long Shore University | 28 | 12 | 23 | via CIN |
+| 30 | NO | Oliver Burbrook | Gadget | Canadian Breaks University | 124 | 8 | 28 | via LON |
+| 31 | MIA | Javaun Ramwell | Nickel | Saltmarsh College | 165 | 9 | 59 | via PIT |
+| 32 | MIA | Otis Elmmont | Slot | Brazos Valley University | 3 | 16 | 19 | via DAL |
 
-Biggest steals (picked much later than their true value): P04043 #246 (true 40); Bert Thacksley #211 (true 14); P04037 #221 (true 30); P04034 #245 (true 55); Cyrus Selwell #234 (true 44)
+Biggest steals (picked much later than their true value): P04037 #247 (true 33); Ramond Langman #236 (true 34); Jahmal Holcombe #252 (true 53); Jaarius Wenmore #211 (true 13); P03964 #243 (true 51)
 
 ## 2031 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | CAR | Antonio Stockburn | P | Blue Ridge University | 151 | 70 | 206 |  |
-| 2 | VAN | Kerick Arnold | Third-down back | Blue Ridge University | 2 | 1 | 1 | via DAL |
-| 3 | NY | Max Redworth | Big nickel | Ironbelt University | 3 | 2 | 3 |  |
-| 4 | PIT | P04340 |  |  | 1 | 2 | 2 | via PAR |
-| 5 | DC | Kent Foxer | Slot | Uwharrie University | 46 | 3 | 14 | via STL |
-| 6 | NO | Thatcher Granley | Goal-line back | Yazoo Delta A&M | 5 | 2 | 4 |  |
-| 7 | CHI | P04574 |  |  | 374 | 266 | 369 |  |
-| 8 | BAL | P04579 |  |  | 8 | 3 | 5 | via SEA |
-| 9 | ATL | Emilio Pierce | Slot | Bluegrass State University | 16 | 3 | 6 | via PIT |
-| 10 | MAD | Bridger Sherburn | RDE | Cornbelt A&M | 6 | 10 | 12 | via CLE |
-| 11 | KC | P04526 |  |  | 52 | 2 | 46 | via MIN |
-| 12 | CIN | Dexter Shawmore | Edge | Sandhill State | 44 | 6 | 9 | via MIA |
-| 13 | CAR | DeRius Holler | P | Delmarva A&M | 317 | 289 | 289 | via BAL |
-| 14 | DEN | Kent Chukwu | MIKE | Maumee Tech | 51 | 7 | 29 |  |
-| 15 | DC | Mack Eastburn | Slot | Redwood Coast University | 15 | 11 | 11 | via MAD |
-| 16 | NY | Tevin Granard | Box | Heartwood University | 70 | 18 | 53 | via DET |
-| 17 | CHI | Thomas Deanfield | LS | Golden Strait University | 351 | 287 | 372 | via NSH |
-| 18 | VAN | Byron Dalwood | QB | Erie Shore University | 4 | 5 | 10 | via LV |
-| 19 | DC | P04678 |  |  | 29 | 4 | 49 | via PHI |
-| 20 | BOS | Marron Marstone | Goal-line back | Deadwood Gulch Mining College | 69 | 6 | 15 | via HOU |
-| 21 | DAL | Daarius Presmore | QB | Dauphin Island University | 53 | 22 | 28 | via ATL |
-| 22 | LV | P04363 |  |  | 9 | 9 | 21 | via MEX |
-| 23 | VAN | Marquan Pemworth | Single high | Laurel Highlands University | 75 | 8 | 32 | via BAY |
-| 24 | STL | Ira Marcott | HB | Erie Shore University | 7 | 6 | 8 | via BOS |
-| 25 | KC | Derwin Barkward | DT | Pacific Crest University | 39 | 23 | 33 |  |
-| 26 | BOS | Jesse Singleton | Outside | Gila Valley University | 28 | 5 | 7 | via TOR |
-| 27 | MEX | Keneon Zimmerman | RT | Boundary Waters University | 14 | 9 | 20 | via MUN |
-| 28 | DAL | Lamarr Midbrook | QB | High Plains State | 12 | 23 | 30 | via CIN |
-| 29 | MIA | Emeka Nwosu | RT | International pathway | 50 | 8 | 23 | via LA |
-| 30 | PAR | Derwin Bradwell | Outside | Red Rock University | 35 | 3 | 17 | via DC |
-| 31 | BOS | P04668 |  |  | 38 | 17 | 13 | via VAN |
-| 32 | MUN | Dararius Belworth | Boundary | Sawgrass University | 43 | 13 | 145 | via LON |
+| 1 | ATL | Kerick Arnold | Third-down back | Blue Ridge University | 2 | 1 | 1 | via LA |
+| 2 | KC | P04526 |  |  | 52 | 2 | 46 | via DC |
+| 3 | NO | P04488 |  |  | 5 | 2 | 4 |  |
+| 4 | CAR | Max Redworth | Big nickel | Ironbelt University | 3 | 1 | 3 |  |
+| 5 | TOR | Ladarius Drumward | QB | Canadian Breaks University | 1 | 3 | 2 | via DET |
+| 6 | CLE | DeRius Holler | P | Delmarva A&M | 317 | 90 | 289 | via BOS |
+| 7 | CHI | Antonio Stockburn | P | Blue Ridge University | 151 | 85 | 206 |  |
+| 8 | MEX | Kent Foxer | Slot | Uwharrie University | 46 | 7 | 14 | via DAL |
+| 9 | LV | Duke Cransley | Outside | Great Lakes University | 8 | 4 | 5 | via LON |
+| 10 | CIN | Dexter Shawmore | Edge | Sandhill State | 44 | 6 | 9 | via STL |
+| 11 | NSH | P04349 |  |  | 159 | 5 | 22 | via ATL |
+| 12 | BOS | Marron Marstone | Goal-line back | Deadwood Gulch Mining College | 69 | 6 | 15 | via PHI |
+| 13 | VAN | Byron Dalwood | QB | Erie Shore University | 4 | 5 | 10 | via LV |
+| 14 | DAL | Darandre Radsley | K | Tidewater State | 341 | 328 | 354 | via MIA |
+| 15 | NY | Emilio Pierce | Slot | Bluegrass State University | 16 | 9 | 6 | via CIN |
+| 16 | MEX | Bridger Sherburn | RDE | Cornbelt A&M | 6 | 12 | 12 | via SEA |
+| 17 | KC | P04442 |  |  | 89 | 14 | 42 | via TOR |
+| 18 | DAL | P04486 |  |  | 351 | 336 | 372 | via KC |
+| 19 | STL | Ira Marcott | HB | Erie Shore University | 7 | 5 | 8 | via PIT |
+| 20 | DC | Terante Huxlow | Third-down back | Mojave University | 29 | 4 | 49 | via PAR |
+| 21 | MIA | Emeka Nwosu | RT | International pathway | 50 | 8 | 23 | via NSH |
+| 22 | PIT | Jesse Singleton | Outside | Gila Valley University | 28 | 7 | 7 | via MAD |
+| 23 | NO | Mack Eastburn | Slot | Redwood Coast University | 15 | 11 | 11 | via DEN |
+| 24 | PHI | Derwin Barkward | DT | Pacific Crest University | 39 | 8 | 33 | via MEX |
+| 25 | CAR | P04661 |  |  | 128 | 18 | 214 | via VAN |
+| 26 | DAL | Zion Halwood | OLB | Golden Strait University | 33 | 30 | 27 | via CLE |
+| 27 | MAD | P04363 |  |  | 9 | 27 | 21 | via HOU |
+| 28 | CLE | P04479 |  |  | 138 | 56 | 223 | via MUN |
+| 29 | LON | Lamarr Midbrook | QB | High Plains State | 12 | 30 | 30 | via NY |
+| 30 | CAR | P04493 |  |  | 14 | 11 | 20 | via MIN |
+| 31 | ATL | P04392 |  |  | 82 | 6 | 77 | via BAY |
+| 32 | LV | Saul Marford | Outside | Gulf Shores University | 25 | 21 | 16 | via BAL |
 
-Biggest steals (picked much later than their true value): P04673 #242 (true 46); P04566 #219 (true 40); Andre Medstone #230 (true 58); Vernon Clayhurst #208 (true 38); DeJuan Pike #234 (true 66)
+Biggest steals (picked much later than their true value): Malik Mansley #211 (true 15); Demarcus Presman #239 (true 44); Jamal Wilwin #199 (true 11); P04384 #208 (true 26); Andre Medstone #233 (true 53)
 
 ## 2032 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | PHI | Kevon Roberts | LT | Great Plains A&M | 1 | 1 | 1 |  |
-| 2 | LV | Ezra Barrett | LG | Panhandle Gulf State | 2 | 2 | 7 | via TOR |
-| 3 | DEN | Marvin Carrward | Flex | Harbor Point College | 16 | 1 | 4 | via CAR |
-| 4 | NY | DaVon Newer | LG | Stonewater Falls College | 13 | 4 | 2 | via MAD |
-| 5 | DC | P04327 |  |  | 136 | 5 | 72 | via LA |
-| 6 | VAN | Keandre Jefferson | Outside | Texhoma State | 10 | 6 | 8 | via DEN |
-| 7 | NO | DeVin Thornstone | Outside | Canadian Breaks University | 25 | 2 | 3 | via CHI |
-| 8 | BOS | Jayrell Benwell | SAM | Great Lakes University | 4 | 2 | 5 | via LON |
-| 9 | CHI | Shanarius Caldberg | Nickel | Yazoo Delta A&M | 7 | 7 | 6 | via BAL |
-| 10 | DAL | Jajuan Yarborough | LDE | Dauphin Island University | 33 | 9 | 10 | via ATL |
-| 11 | KC | Antwan Temmont | OLB | Tallgrass State University | 119 | 5 | 66 |  |
-| 12 | TOR | Chance Millstone | Inline | Sleeping Bear State | 165 | 7 | 81 | via DAL |
-| 13 | CIN | Gabriel Pelletier | Outside | International pathway | 14 | 7 | 11 | via SEA |
-| 14 | ATL | Gerald Love | Third-down back | Embarras Valley University | 319 | 5 | 255 | via CIN |
-| 15 | NSH | Hans Wardings | LS | Prairie Wind University | 269 | 54 | 286 | via LV |
-| 16 | CHI | Khalil Scales | Nickel | Fox River State | 80 | 8 | 39 | via MUN |
-| 17 | KC | Andy Davidson | QB | Cimarron Tech | 6 | 17 | 14 | via MEX |
-| 18 | STL | Terion Yarborough | K | Great Lakes University | 170 | 66 | 226 | via MIA |
-| 19 | PHI | P04899 |  |  | 18 | 28 | 116 | via DC |
-| 20 | NSH | Jay Saxland | K | Cimarron Tech | 324 | 154 | 355 | via HOU |
-| 21 | VAN | Riley Lockland | Slot | Pinebarren State | 230 | 2 | 93 | via BAY |
-| 22 | MEX | Devaughn Lamcott | MIKE | Canadian Breaks University | 11 | 7 | 9 | via BOS |
-| 23 | VAN | Mosese Whitwin | Nickel | Great Lakes University | 44 | 10 | 17 | via NO |
-| 24 | BAY | Trelon Oaker | RG | Gila Valley University | 24 | 7 | 13 | via PIT |
-| 25 | MIA | DeMari Woodridge | HB | Blue Ridge University | 20 | 21 | 26 | via NSH |
-| 26 | MIA | P04914 |  |  | 63 | 26 | 32 | via MIN |
-| 27 | PIT | Dean Hartstone | Outside | Blue Ridge University | 34 | 10 | 15 | via STL |
-| 28 | CIN | Max Coleton | Slot | Westmarch College | 87 | 20 | 23 | via CLE |
-| 29 | KC | Grayson Neely | Edge | Tidewater State | 5 | 14 | 50 | via PAR |
-| 30 | LV | Javion Cambrook | LG | Bayou Teche University | 85 | 4 | 87 | via DET |
-| 31 | CIN | Darquan Lealey | Outside | Great Lakes University | 3 | 14 | 12 | via NY |
-| 32 | MAD | P05024 |  |  | 50 | 9 | 20 | via VAN |
+| 1 | MIN | Kevon Roberts | LT | Great Plains A&M | 1 | 1 | 1 | via DEN |
+| 2 | LV | Ezra Barrett | LG | Panhandle Gulf State | 2 | 2 | 7 |  |
+| 3 | BOS | Jayrell Benwell | SAM | Great Lakes University | 4 | 2 | 5 | via DC |
+| 4 | VAN | Riley Lockland | Slot | Pinebarren State | 230 | 2 | 93 | via MEX |
+| 5 | TOR | DeMond Cliffton | Single high | Bramblewood University | 146 | 63 | 95 | via PAR |
+| 6 | NSH | Marvin Carrward | Flex | Harbor Point College | 16 | 6 | 4 | via CAR |
+| 7 | MIA | DaVon Newer | LG | Stonewater Falls College | 13 | 2 | 2 | via LON |
+| 8 | ATL | Jayrius Gladden | Inline | Great Lakes University | 69 | 2 | 91 | via TOR |
+| 9 | STL | Terion Yarborough | K | Great Lakes University | 170 | 68 | 226 | via LA |
+| 10 | PIT | DeVin Thornstone | Outside | Canadian Breaks University | 25 | 3 | 3 | via BOS |
+| 11 | CLE | P04961 |  |  | 371 | 148 | 375 | via ATL |
+| 12 | LA | Andy Davidson | QB | Cimarron Tech | 6 | 2 | 14 | via HOU |
+| 13 | VAN | Keandre Jefferson | Outside | Texhoma State | 10 | 6 | 8 |  |
+| 14 | BOS | DaMond Jacobs | NT | Yucca Flats A&M | 15 | 8 | 25 | via SEA |
+| 15 | NY | Uchenna Northbrook | K | Tionesta A&M | 288 | 285 | 318 | via MIN |
+| 16 | NO | Max Coleton | Slot | Westmarch College | 87 | 8 | 23 |  |
+| 17 | MAD | Devaughn Lamcott | MIKE | Canadian Breaks University | 11 | 6 | 9 | via PIT |
+| 18 | CAR | Kenquan McIntyre | QB | Chihuahuan State | 8 | 2 | 21 | via STL |
+| 19 | MAD | P05024 |  |  | 50 | 9 | 20 | via MIA |
+| 20 | CIN | Tobias Halvorsen | Boundary | International pathway | 81 | 27 | 43 | via NY |
+| 21 | PAR | Darquan Lealey | Outside | Great Lakes University | 3 | 4 | 12 | via DET |
+| 22 | ATL | Anders Bridgehurst | LT | Harrowgate University | 237 | 4 | 57 | via NSH |
+| 23 | VAN | P05045 |  |  | 33 | 11 | 10 | via CIN |
+| 24 | VAN | Shanjuan Chesterridge | RT | Blue Ridge University | 31 | 7 | 16 | via MAD |
+| 25 | PHI | Lawrence Southton | RG | Suwannee State | 79 | 4 | 31 | via MUN |
+| 26 | LA | Shanarius Caldberg | Nickel | Yazoo Delta A&M | 7 | 5 | 6 | via DAL |
+| 27 | MEX | Devaughn Woodmont | Inline | Mesquite State | 58 | 48 | 62 | via BAY |
+| 28 | VAN | P04917 |  |  | 41 | 10 | 75 | via PHI |
+| 29 | HOU | Jalen Temman | RG | Two Rivers College | 37 | 9 | 18 | via KC |
+| 30 | LV | Javion Cambrook | LG | Bayou Teche University | 85 | 4 | 87 | via CLE |
+| 31 | VAN | Solomon Mansford | Fullback | Crescent Bay University | 358 | 16 | 232 | via CHI |
+| 32 | SEA | Alijah Sandard | Inline | Klamath Basin State | 29 | 8 | 58 | via BAL |
 
-Biggest steals (picked much later than their true value): Trearius Birchby #255 (true 23); P05132 #244 (true 22); P05230 #249 (true 63); Lucas Hobbs #206 (true 26); P05074 #228 (true 49)
+Biggest steals (picked much later than their true value): Trearius Birchby #236 (true 22); Blake Belcombe #226 (true 19); Quinlen Belson #235 (true 29); P05266 #254 (true 66); P05095 #214 (true 33)
 
 ## 2033 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | TOR | Jose Stonehurst | LS | Sawgrass University | 260 | 166 | 292 | via LA |
-| 2 | MAD | Shanshawn Saxwood | OLB | Calder College | 8 | 4 | 5 | via ATL |
-| 3 | PHI | Ryan Ellworth | C | Bayou Teche University | 1 | 1 | 1 | via MEX |
-| 4 | CLE | Keonte Holt | K | Klamath Basin State | 189 | 41 | 241 | via TOR |
-| 5 | MAD | Jeremiah Belton | Flex | Tallgrass State University | 21 | 11 | 16 | via NY |
-| 6 | NO | Kelon Barkcombe | Box | Sawgrass University | 4 | 2 | 8 | via MIA |
-| 7 | CIN | Daonte Pencombe | QB | Great Plains A&M | 2 | 2 | 2 |  |
-| 8 | VAN | Ian McLeod | P | International pathway | 274 | 18 | 219 | via CLE |
-| 9 | PHI | Deonte Marshbrook | QB | Sandhill State | 64 | 2 | 21 | via DAL |
-| 10 | BOS | Denzel Leamont | Outside | Redwood Coast University | 27 | 8 | 9 | via MUN |
-| 11 | MIN | Mark Martin | LT | Hudson Valley State | 69 | 3 | 48 | via DC |
-| 12 | NO | Shanron Brookworth | Big nickel | Tallgrass State University | 188 | 22 | 126 | via PHI |
-| 13 | VAN | Arthur Shields | RDE | Golden Strait University | 9 | 11 | 15 |  |
-| 14 | DC | Ted Talard | QB | Klamath Basin State | 3 | 1 | 3 | via PIT |
-| 15 | PAR | Rudy Tembrook | RG | Clearwater State | 65 | 6 | 57 | via MAD |
-| 16 | STL | Clark Keane | QB | Heartwood University | 12 | 2 | 11 | via LV |
-| 17 | CHI | Alonzo Holland | Sub linebacker | Gulfstream University | 36 | 1 | 17 | via NO |
-| 18 | BAL | Jon McClure | MIKE | Redwood Coast University | 11 | 1 | 10 | via MIN |
-| 19 | MEX | P05160 |  |  | 30 | 6 | 31 | via DET |
-| 20 | DEN | Giovanni Medmont | Slot | Calder College | 52 | 4 | 26 |  |
-| 21 | DAL | Shanshawn Whitings | Edge | Pinebarren State | 5 | 4 | 19 | via NSH |
-| 22 | ATL | Edwin Scales | Inline | Maumee Tech | 132 | 10 | 61 | via LON |
-| 23 | MAD | Devonte Camer | LG | Sawgrass University | 10 | 3 | 7 | via KC |
-| 24 | LA | P05585 |  |  | 121 | 10 | 136 | via SEA |
-| 25 | PIT | Angelo McBride | RG | Golden Strait University | 104 | 6 | 30 | via CAR |
-| 26 | STL | Steve Lindfield | Big nickel | Cacapon Tech | 19 | 7 | 14 |  |
-| 27 | STL | Damarion Presell | QB | Choptank University | 6 | 12 | 6 | via PAR |
-| 28 | MIA | P05597 |  |  | 167 | 26 | 92 | via BAY |
-| 29 | TOR | Khalil Hollman | K | Lone Pine State | 330 | 167 | 268 | via BOS |
-| 30 | CIN | Rashawn Stockridge | Slot | Iron Range Tech | 84 | 7 | 45 | via CHI |
-| 31 | CIN | Jeffrey Kelmore | LT | Heartwood University | 16 | 8 | 18 | via HOU |
-| 32 | BAL | P05476 |  |  | 48 | 3 | 4 |  |
+| 1 | NY | Kelon Barkcombe | Box | Sawgrass University | 4 | 4 | 8 | via DET |
+| 2 | NY | Steve Lindfield | Big nickel | Cacapon Tech | 19 | 12 | 14 | via TOR |
+| 3 | KC | Shanshawn Saxwood | OLB | Calder College | 8 | 1 | 5 | via LON |
+| 4 | MIN | Ryan Ellworth | C | Bayou Teche University | 1 | 1 | 1 | via DC |
+| 5 | HOU | Quadree Dorland | K | Flint Hills State | 181 | 57 | 267 | via NSH |
+| 6 | DEN | Daonte Pencombe | QB | Great Plains A&M | 2 | 1 | 2 | via CLE |
+| 7 | MEX | Arthur Shields | RDE | Golden Strait University | 9 | 11 | 15 | via DAL |
+| 8 | NY | Quincy Serrano | Single high | Great Lakes University | 68 | 20 | 27 | via CIN |
+| 9 | LV | Damarion Presell | QB | Choptank University | 6 | 7 | 6 | via HOU |
+| 10 | NSH | Jeremiah Belton | Flex | Tallgrass State University | 21 | 3 | 16 | via STL |
+| 11 | NSH | Grayson Temard | QB | Klamath Basin State | 48 | 2 | 4 | via MAD |
+| 12 | NSH | Giovanni Medmont | Slot | Calder College | 52 | 5 | 26 | via MEX |
+| 13 | ATL | Edwin Scales | Inline | Maumee Tech | 132 | 10 | 61 | via DEN |
+| 14 | VAN | Ian McLeod | P | International pathway | 274 | 17 | 219 |  |
+| 15 | MAD | Devonte Camer | LG | Sawgrass University | 10 | 3 | 7 | via CAR |
+| 16 | BOS | Ted Talard | QB | Klamath Basin State | 3 | 3 | 3 | via ATL |
+| 17 | VAN | Jayquan Leaton | Rush specialist | Calder College | 37 | 7 | 12 | via BAY |
+| 18 | STL | Denzel Leamont | Outside | Redwood Coast University | 27 | 9 | 9 | via LA |
+| 19 | NO | Jose Stonehurst | LS | Sawgrass University | 260 | 59 | 292 | via PHI |
+| 20 | VAN | Alonzo Holland | Sub linebacker | Gulfstream University | 36 | 4 | 17 | via MUN |
+| 21 | ATL | Jon McClure | MIKE | Redwood Coast University | 11 | 5 | 10 | via LV |
+| 22 | PAR | Kerry Garrwell | Boundary | Brazos Valley University | 23 | 7 | 13 |  |
+| 23 | STL | Liam Lapointe | NT | International pathway | 150 | 15 | 81 | via MIN |
+| 24 | CHI | Tymarcus Falcombe | K | Kittatinny University | 304 | 50 | 148 | via PIT |
+| 25 | CIN | Roy Everley | K | Pinebarren State | 332 | 206 | 348 | via BOS |
+| 26 | PHI | Jeffrey Kelmore | LT | Heartwood University | 16 | 23 | 18 | via NO |
+| 27 | LA | Fabian Birchley | Slot | Harrowgate University | 121 | 10 | 136 | via MIA |
+| 28 | SEA | Angelo McBride | RG | Golden Strait University | 104 | 7 | 30 | via KC |
+| 29 | PHI | Mark Martin | LT | Hudson Valley State | 69 | 37 | 48 | via CHI |
+| 30 | MUN | Keonte Holt | K | Klamath Basin State | 189 | 123 | 241 | via NY |
+| 31 | ATL | Malakai Greenridge | LT | International pathway | 13 | 3 | 70 | via BAL |
+| 32 | ATL | Clark Keane | QB | Heartwood University | 12 | 6 | 11 | via SEA |
 
-Biggest steals (picked much later than their true value): Jalen Elmberg #256 (true 50); Parker Harmore #230 (true 44); Jeff Linder #222 (true 38); DaMar Leota #220 (true 37); Jahmal Caldridge #241 (true 62)
+Biggest steals (picked much later than their true value): Brayan Deanhurst #213 (true 7); DaMar Leota #241 (true 40); Darmarcus Baker #254 (true 57); Benjamin Hayford #236 (true 46); Daarius Bradard #210 (true 24)
 
 ## 2034 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | KC | Manuel Valdez | Third-down back | Ironbelt University | 10 | 4 | 4 | via DAL |
-| 2 | NO | Terry Marwell | Box | Pecos A&M | 40 | 3 | 34 | via NY |
-| 3 | CHI | Gabe Belley | QB | Flint Hills State | 84 | 29 | 48 | via LA |
-| 4 | NSH | Delvin Pinemore | Boundary | Magnolia Tech | 1 | 3 | 1 | via MUN |
-| 5 | TOR | Aidan Medley | RT | Okefenokee A&M | 18 | 2 | 61 | via STL |
-| 6 | BOS | Levi Woodburn | RDE | Saltmarsh College | 36 | 16 | 24 |  |
-| 7 | DAL | Marvon Fenmont | Nickel | Cimarron Tech | 4 | 1 | 3 | via LON |
-| 8 | CAR | Javion Holham | Third-down back | Cornbelt A&M | 88 | 12 | 19 |  |
-| 9 | MIA | Tyvon Mansby | Outside | Laurel Highlands University | 14 | 2 | 5 | via VAN |
-| 10 | STL | Fredrick Ridgehurst | Two high | Blue Ridge University | 7 | 2 | 6 | via DC |
-| 11 | VAN | Ty Cartwell | Boundary | Canadian Breaks University | 9 | 2 | 2 | via DET |
-| 12 | MEX | Tyshawn Thackmont | RDE | Crescent Bay University | 20 | 5 | 40 | via CIN |
-| 13 | MAD | Royce Sutward | Boundary | Cornbelt A&M | 60 | 6 | 13 | via NO |
-| 14 | BAL | P06332 |  |  | 95 | 2 | 17 | via KC |
-| 15 | DAL | Alan Logan | LG | Juniper Ridge College | 90 | 21 | 9 | via SEA |
-| 16 | VAN | Jerry Elmsley | Slot | Kittatinny University | 42 | 5 | 51 | via MIA |
-| 17 | DET | Raandre Hamard | P | Whispering Oaks College | 327 | 109 | 323 | via HOU |
-| 18 | MAD | Ravonte Barrow | Boundary | Choptank University | 3 | 7 | 7 | via NSH |
-| 19 | CHI | Kaden Benwick | QB | Coquina Coast Tech | 35 | 37 | 43 | via BAL |
-| 20 | PAR | Blake Cartdale | Inline | Harrowgate University | 304 | 37 | 206 | via PIT |
-| 21 | BOS | Ali Wynward | Box | Palmetto A&M | 39 | 5 | 29 | via DEN |
-| 22 | STL | Lucas Benden | Inline | Fox River State | 48 | 18 | 63 | via MAD |
-| 23 | MAD | Leon Birchbrook | LT | Crescent Bay University | 13 | 14 | 11 | via MIN |
-| 24 | PHI | Brady Walell | MIKE | Laurel Highlands University | 66 | 12 | 69 |  |
-| 25 | VAN | Trevin Elmstone | Nickel | Pine Hollow State | 57 | 7 | 104 | via MEX |
-| 26 | CIN | Donovan Deanhurst | Two high | Sawgrass University | 17 | 9 | 15 | via ATL |
-| 27 | PHI | Kwame Adeyemi | Box | Chihuahuan State | 72 | 9 | 62 | via TOR |
-| 28 | DC | Jamari Langman | OLB | Canadian Breaks University | 193 | 1 | 147 | via CHI |
-| 29 | NSH | Curt Elmson | Slot | Magnolia Tech | 2 | 7 | 25 | via LV |
-| 30 | CLE | Daronte Stoneridge | Edge | Cimarron Tech | 37 | 1 | 36 |  |
-| 31 | LV | Bubba Jimenez | RDE | Blue Ridge University | 6 | 30 | 18 | via PAR |
-| 32 | DAL | Josiah Dunn | Boundary | Tidewater State | 28 | 5 | 8 | via BAY |
+| 1 | DC | Ty Cartwell | Boundary | Canadian Breaks University | 9 | 3 | 2 | via KC |
+| 2 | PHI | Manuel Valdez | Third-down back | Ironbelt University | 10 | 1 | 4 | via TOR |
+| 3 | ATL | Alan Logan | LG | Juniper Ridge College | 90 | 1 | 9 | via DAL |
+| 4 | PAR | Marvon Fenmont | Nickel | Cimarron Tech | 4 | 1 | 3 |  |
+| 5 | MEX | Delvin Pinemore | Boundary | Magnolia Tech | 1 | 1 | 1 | via CIN |
+| 6 | BOS | Javion Holham | Third-down back | Cornbelt A&M | 88 | 10 | 19 | via BAY |
+| 7 | MIN | Fredrick Ridgehurst | Two high | Blue Ridge University | 7 | 2 | 6 | via DEN |
+| 8 | CHI | P06334 |  |  | 30 | 8 | 55 | via DC |
+| 9 | KC | Leon Birchbrook | LT | Crescent Bay University | 13 | 2 | 11 | via STL |
+| 10 | NY | Tyrius Johnston | P | Gasconade State | 364 | 262 | 353 | via MUN |
+| 11 | MIA | Frankie Hamby | RG | Sandhill State | 21 | 5 | 33 | via SEA |
+| 12 | STL | Pace Halhurst | Two high | Chattahoochee State | 24 | 11 | 16 | via VAN |
+| 13 | MUN | Tremaine Sutworth | Slot | Sleeping Bear State | 92 | 7 | 103 | via CAR |
+| 14 | BAL | P06332 |  |  | 95 | 2 | 17 | via NSH |
+| 15 | BAY | Ali Wynward | Box | Palmetto A&M | 39 | 10 | 29 | via CLE |
+| 16 | NSH | Tyvon Mansby | Outside | Laurel Highlands University | 14 | 2 | 5 | via HOU |
+| 17 | NY | P06391 |  |  | 34 | 31 | 81 | via PIT |
+| 18 | DC | Ravonte Barrow | Boundary | Choptank University | 3 | 13 | 7 | via MIN |
+| 19 | CIN | Bubba Jimenez | RDE | Blue Ridge University | 6 | 6 | 18 | via NY |
+| 20 | VAN | Kaden Benwick | QB | Coquina Coast Tech | 35 | 12 | 43 | via LON |
+| 21 | VAN | Jerry Elmsley | Slot | Kittatinny University | 42 | 5 | 51 | via NO |
+| 22 | CIN | Gabe Belley | QB | Flint Hills State | 84 | 12 | 48 | via MIA |
+| 23 | CHI | Jayvon Knightstone | Rush specialist | Adirondack University | 71 | 11 | 45 |  |
+| 24 | VAN | Jorge Marshcombe | LDE | Boundary Waters University | 124 | 22 | 30 | via PHI |
+| 25 | LON | Norman Blackard | Outside | Iron Mountain College | 137 | 4 | 53 | via MEX |
+| 26 | BAY | Donovan Deanhurst | Two high | Sawgrass University | 17 | 12 | 15 | via BAL |
+| 27 | CIN | Levi Woodburn | RDE | Saltmarsh College | 36 | 26 | 24 | via BOS |
+| 28 | HOU | Daronte Stoneridge | Edge | Cimarron Tech | 37 | 10 | 36 | via LA |
+| 29 | MUN | Matthew Redford | Boundary | Palmetto A&M | 5 | 9 | 14 | via DET |
+| 30 | PHI | Kelon Stockberg | Gadget | Great Lakes University | 50 | 6 | 20 | via MAD |
+| 31 | VAN | Trevin Elmstone | Nickel | Pine Hollow State | 57 | 7 | 104 | via ATL |
+| 32 | CIN | Jashawn Doyle | WILL | Great Plains A&M | 80 | 37 | 71 | via LV |
 
-Biggest steals (picked much later than their true value): P06335 #247 (true 35); Kelon Gladley #223 (true 21); Warren Kelly #211 (true 11); Kavon Hensley #252 (true 52); Tyler Shawwell #246 (true 46)
+Biggest steals (picked much later than their true value): Thomas Fairdale #255 (true 52); P06255 #217 (true 31); Jaden Tubbs #228 (true 43); Bubba Kirkby #187 (true 3); Trevonte Sutman #185 (true 2)
 
 ## 2035 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | MIN | Brennan Langmore | RG | Sonoran State | 9 | 2 | 3 | via LA |
-| 2 | STL | Gerardo Rosales | Box | Lolo Pass State | 1 | 1 | 1 | via CLE |
-| 3 | NY | Reid Greenson | WILL | Canadian Breaks University | 11 | 4 | 2 | via TOR |
-| 4 | NO | DaQuan Selstone | WILL | Driftless A&M | 17 | 4 | 4 |  |
-| 5 | BOS | Kai Yates | P | Great Plains A&M | 99 | 25 | 41 |  |
-| 6 | MAD | Pace Bridgecott | K | Great Lakes University | 79 | 28 | 26 | via BAL |
-| 7 | LV | Cristian Medina | Rush specialist | Yazoo Delta A&M | 16 | 2 | 5 |  |
-| 8 | MEX | Austin Halwood | NT | Gulf Shores University | 94 | 3 | 44 | via MUN |
-| 9 | KC | Torrance Pennington | Goal-line back | Gasconade State | 5 | 2 | 8 | via PIT |
-| 10 | DEN | DeRick Winworth | HB | Great Plains A&M | 4 | 1 | 15 |  |
-| 11 | NY | Cal Westworth | QB | Ozark Highlands University | 18 | 7 | 6 | via STL |
-| 12 | PHI | Darmond Winland | Outside | Sonoran State | 115 | 3 | 38 | via MIN |
-| 13 | ATL | P06691 |  |  | 55 | 9 | 61 | via CIN |
-| 14 | MIN | Troy Clifflow | LG | Celilo Falls University | 29 | 8 | 17 | via LON |
-| 15 | ATL | Jerry Lambert | Outside | Iron Mountain College | 10 | 6 | 9 | via NY |
-| 16 | CHI | Darvaun Oakridge | RT | Yucca Flats A&M | 38 | 2 | 14 | via CAR |
-| 17 | DAL | Marandre Woodby | SAM | Bayou Teche University | 194 | 1 | 242 | via HOU |
-| 18 | VAN | Graham Silverford | QB | Kittatinny University | 12 | 3 | 7 | via NSH |
-| 19 | KC | Wilder Claycombe | Third-down back | Ironbelt University | 7 | 26 | 25 | via MEX |
-| 20 | SEA | Ian Lapointe | RT | International pathway | 15 | 3 | 22 |  |
-| 21 | CHI | Tymond Belbrook | Rush specialist | Cimarron Tech | 31 | 6 | 11 | via DC |
-| 22 | TOR | Valentin Crosston | Nickel | Pacific Crest University | 54 | 8 | 35 | via DAL |
-| 23 | CIN | Marvonte Carter | Single high | Mesquite State | 14 | 6 | 10 | via MIA |
-| 24 | LV | Samuel Saxell | RDE | Kittatinny University | 8 | 7 | 43 | via BAY |
-| 25 | NY | Gregory Edard | Edge | Atlantic Reach University | 2 | 9 | 12 | via ATL |
-| 26 | BAL | Quinandre Eastley | DT | Saltmarsh College | 36 | 1 | 34 | via CHI |
-| 27 | NY | Damarcus Aldham | Big nickel | Great Lakes University | 57 | 15 | 16 | via PAR |
-| 28 | BOS | Tanner Ridgeridge | P | Pacific Crest University | 41 | 67 | 137 | via KC |
-| 29 | MAD | Brice Branward | Flex | Blue Ridge University | 6 | 13 | 23 |  |
-| 30 | DC | Jerome Hamton | QB | Pecos A&M | 39 | 2 | 40 | via DET |
-| 31 | MEX | Terrance Mitchum | Gadget | Klamath Basin State | 3 | 14 | 21 | via PHI |
-| 32 | NO | Jaden Caldcott | DT | Chattahoochee State | 13 | 19 | 18 | via VAN |
+| 1 | PAR | Pace Bridgecott | K | Great Lakes University | 79 | 29 | 26 | via LON |
+| 2 | LON | Torrance Pennington | Goal-line back | Gasconade State | 5 | 4 | 8 | via DET |
+| 3 | MEX | Kai Yates | P | Great Plains A&M | 99 | 23 | 41 | via HOU |
+| 4 | KC | Gerardo Rosales | Box | Lolo Pass State | 1 | 1 | 1 | via PIT |
+| 5 | ATL | Brennan Langmore | RG | Sonoran State | 9 | 2 | 3 | via MIA |
+| 6 | STL | Cristian Medina | Rush specialist | Yazoo Delta A&M | 16 | 2 | 5 |  |
+| 7 | PIT | Reid Greenson | WILL | Canadian Breaks University | 11 | 2 | 2 | via MAD |
+| 8 | LA | DaQuan Selstone | WILL | Driftless A&M | 17 | 1 | 4 | via CHI |
+| 9 | NSH | Graham Silverford | QB | Kittatinny University | 12 | 3 | 7 | via BAY |
+| 10 | BOS | DeRick Winworth | HB | Great Plains A&M | 4 | 9 | 15 | via PHI |
+| 11 | STL | Gregory Edard | Edge | Atlantic Reach University | 2 | 5 | 12 | via TOR |
+| 12 | MIN | Troy Clifflow | LG | Celilo Falls University | 29 | 8 | 17 | via NSH |
+| 13 | CLE | Obi Lindfield | Outside | Saguaro State | 21 | 6 | 13 | via DC |
+| 14 | LA | Tymond Belbrook | Rush specialist | Cimarron Tech | 31 | 3 | 11 | via CAR |
+| 15 | BAY | Darvaun Oakridge | RT | Yucca Flats A&M | 38 | 3 | 14 | via SEA |
+| 16 | NY | Terrance Mitchum | Gadget | Klamath Basin State | 3 | 22 | 21 | via BOS |
+| 17 | BOS | Wilder Claycombe | Third-down back | Ironbelt University | 7 | 24 | 25 | via DEN |
+| 18 | BAY | Griffin Ramer | Slot | Embarras Valley University | 33 | 25 | 33 | via LA |
+| 19 | MUN | Damarcus Aldham | Big nickel | Great Lakes University | 57 | 1 | 16 | via DAL |
+| 20 | NO | Cal Westworth | QB | Ozark Highlands University | 18 | 2 | 6 |  |
+| 21 | MAD | Marvonte Carter | Single high | Mesquite State | 14 | 6 | 10 | via NY |
+| 22 | CIN | Jerry Lambert | Outside | Iron Mountain College | 10 | 3 | 9 | via CLE |
+| 23 | CHI | Dakota Bridgeridge | Boundary | Celilo Falls University | 63 | 19 | 62 | via MEX |
+| 24 | PAR | Gerardo Pineden | MIKE | Bayou Teche University | 43 | 7 | 19 | via LV |
+| 25 | MAD | Jaden Caldcott | DT | Chattahoochee State | 13 | 21 | 18 | via BAL |
+| 26 | ATL | Ravonte Warard | Edge | Fox River State | 88 | 11 | 36 | via CIN |
+| 27 | NO | Toby Gladberg | Outside | Giant Forest University | 44 | 5 | 32 | via MIN |
+| 28 | BAY | Alofa Aldwell | Gadget | Okefenokee A&M | 108 | 43 | 115 | via ATL |
+| 29 | PAR | Gerald Bramland | Edge | High Plains State | 27 | 13 | 20 |  |
+| 30 | SEA | Ian Lapointe | RT | International pathway | 15 | 3 | 22 | via KC |
+| 31 | NO | Kunle Woodings | Nickel | Bayou Teche University | 23 | 9 | 24 | via VAN |
+| 32 | MEX | Austin Halwood | NT | Gulf Shores University | 94 | 3 | 44 | via MUN |
 
-Biggest steals (picked much later than their true value): Turner Selwick #227 (true 20); Wayne Haybrook #248 (true 53); Augustus Saxton #221 (true 29); Damari Drumbrook #238 (true 49); Dequan Hamworth #242 (true 61)
+Biggest steals (picked much later than their true value): Turner Selwick #252 (true 16); Jace Ridgeell #243 (true 46); Jaquan Ralcott #199 (true 13); Baron Becker #240 (true 54); Tyion Wardridge #248 (true 64)
 
 ## 2036 draft — round 1
 
 | Pick | Team | Player | Pos | College | Consensus | Team board | True | Note |
 |---|---|---|---|---|---|---|---|---|
-| 1 | MUN | Darmarcus Talbrook | RG | Yazoo Delta A&M | 1 | 1 | 2 | via CHI |
-| 2 | VAN | Dwayne Easter | Third-down back | Canadian Breaks University | 4 | 1 | 3 | via MEX |
-| 3 | ATL | Mercer Stonesley | QB | International pathway | 2 | 1 | 1 | via TOR |
-| 4 | NO | Demario Shawburn | C | Red Rock University | 12 | 3 | 12 |  |
-| 5 | CHI | Todd Pickcott | Third-down back | Chihuahuan State | 57 | 17 | 28 | via NSH |
-| 6 | NY | DeLon Silverstone | MIKE | Blue Ridge University | 31 | 6 | 6 | via LON |
-| 7 | MUN | Neal Pendale | Sub linebacker | Westmarch College | 20 | 3 | 17 | via VAN |
-| 8 | CIN | Nicholas Silverdale | Flex | Adirondack University | 5 | 6 | 8 |  |
-| 9 | ATL | Billy Fenward | LT | Cimarron Tech | 90 | 3 | 5 | via STL |
-| 10 | CIN | Tremar Ellmont | Outside | Great Lakes University | 3 | 3 | 4 | via PHI |
-| 11 | DAL | Darrius Barkdale | P | Heartwood University | 45 | 53 | 34 | via SEA |
-| 12 | CAR | Baron Colewin | Rush specialist | Elm Ridge College | 37 | 11 | 33 | via HOU |
-| 13 | CAR | Tavon Falberg | Rush specialist | Sonoran State | 61 | 15 | 24 | via PAR |
-| 14 | MAD | Owen Benwick | Nickel | Sierra Vista State | 30 | 8 | 32 | via PIT |
-| 15 | DAL | Kearius Foxby | Fullback | Erie Shore University | 134 | 31 | 115 | via MIN |
-| 16 | PHI | Sean Pickward | RT | Sonoran State | 32 | 5 | 30 | via LA |
-| 17 | LV | Nash Huxberg | QB | Bayou Teche University | 11 | 8 | 7 | via MUN |
-| 18 | MEX | Judd Harlow | NT | Canadian Breaks University | 15 | 3 | 23 | via CAR |
-| 19 | STL | Jayron Rutland | Goal-line back | Pacific Crest University | 41 | 5 | 19 | via ATL |
-| 20 | MEX | Deon Everings | LG | Panhandle Gulf State | 9 | 2 | 13 | via DC |
-| 21 | CHI | Bo Garrwin | Two high | Narragansett State | 7 | 15 | 16 | via LV |
-| 22 | MUN | Boyd Wadlow | LG | Ironbelt University | 66 | 5 | 50 | via MAD |
-| 23 | CHI | Daante Everman | Two high | Cimarron Tech | 101 | 21 | 22 | via DEN |
-| 24 | BAL | Darlen Bramcombe | Boundary | Saltmarsh College | 17 | 5 | 48 | via CLE |
-| 25 | BOS | Colton Winfield | Boundary | Palmetto A&M | 35 | 22 | 18 | via BAL |
-| 26 | VAN | Thomas Livingston | NT | Bayou Teche University | 207 | 6 | 167 | via BOS |
-| 27 | NO | Davey Lindham | RDE | Hawthorn Ridge College | 98 | 7 | 82 | via KC |
-| 28 | MIA | Moses Ramfield | P | Staked Plains University | 217 | 116 | 233 | via DET |
-| 29 | PIT | Ike Stoneley | DT | Uwharrie University | 266 | 11 | 72 | via BAY |
-| 30 | TOR | Alex Deanford | Boundary | Coquina Coast Tech | 157 | 21 | 94 | via NY |
-| 31 | MEX | Dan Walford | DT | Magnolia Tech | 22 | 11 | 9 | via MIA |
-| 32 | LV | Isaac Kemp | Outside | Harrowgate University | 40 | 10 | 14 | via DAL |
+| 1 | KC | Dwayne Easter | Third-down back | Canadian Breaks University | 4 | 1 | 3 | via BAL |
+| 2 | CHI | Darrius Barkdale | P | Heartwood University | 45 | 59 | 34 |  |
+| 3 | CHI | Mercer Stonesley | QB | International pathway | 2 | 4 | 1 | via NO |
+| 4 | LON | Tremar Ellmont | Outside | Great Lakes University | 3 | 1 | 4 | via BOS |
+| 5 | MUN | Darante Thacksley | Nickel | Yazoo Delta A&M | 160 | 18 | 49 | via LON |
+| 6 | NY | Darmarcus Talbrook | RG | Yazoo Delta A&M | 1 | 3 | 2 | via STL |
+| 7 | LON | Kunle Iverson | Single high | Cimarron Tech | 93 | 9 | 204 | via MIA |
+| 8 | ATL | Nicholas Silverdale | Flex | Adirondack University | 5 | 4 | 8 |  |
+| 9 | ATL | Billy Fenward | LT | Cimarron Tech | 90 | 3 | 5 | via MUN |
+| 10 | DEN | Moses Ramfield | P | Staked Plains University | 217 | 62 | 233 | via VAN |
+| 11 | NO | Demario Shawburn | C | Red Rock University | 12 | 3 | 12 | via PAR |
+| 12 | CIN | Dan Walford | DT | Magnolia Tech | 22 | 7 | 9 | via DEN |
+| 13 | VAN | Thomas Livingston | NT | Bayou Teche University | 207 | 6 | 167 | via DAL |
+| 14 | NO | Sean Pickward | RT | Sonoran State | 32 | 15 | 30 | via LV |
+| 15 | BAY | Neal Pendale | Sub linebacker | Westmarch College | 20 | 1 | 17 | via NSH |
+| 16 | LV | DeLon Silverstone | MIKE | Blue Ridge University | 31 | 9 | 6 | via DET |
+| 17 | DET | Todd Pickcott | Third-down back | Chihuahuan State | 57 | 10 | 28 | via DC |
+| 18 | NSH | Nash Huxberg | QB | Bayou Teche University | 11 | 5 | 7 | via NY |
+| 19 | PHI | Ike Stoneley | DT | Uwharrie University | 266 | 6 | 72 | via SEA |
+| 20 | SEA | Baron Colewin | Rush specialist | Elm Ridge College | 37 | 19 | 33 | via BAY |
+| 21 | CAR | Colton Winfield | Boundary | Palmetto A&M | 35 | 6 | 18 |  |
+| 22 | LA | Kesean Brookcombe | Edge | Driftless A&M | 51 | 9 | 39 |  |
+| 23 | LA | Quinvonte Newer | Single high | Yazoo Delta A&M | 113 | 7 | 118 | via CIN |
+| 24 | LA | Shanlon Clayborn | Outside | Bayou Teche University | 139 | 8 | 135 | via PHI |
+| 25 | PAR | Dane Radhurst | Rush specialist | Chattahoochee State | 10 | 9 | 27 | via MIN |
+| 26 | NY | Stuart Cliffden | LT | Ironbelt University | 6 | 7 | 10 | via TOR |
+| 27 | PAR | Tavon Falberg | Rush specialist | Sonoran State | 61 | 10 | 24 | via HOU |
+| 28 | BOS | Isaac Kemp | Outside | Harrowgate University | 40 | 4 | 14 | via PIT |
+| 29 | ATL | Bo Garrwin | Two high | Narragansett State | 7 | 6 | 16 | via MEX |
+| 30 | BAL | Darlen Bramcombe | Boundary | Saltmarsh College | 17 | 6 | 48 | via MAD |
+| 31 | LA | Kearius Foxby | Fullback | Erie Shore University | 134 | 45 | 115 | via KC |
+| 32 | PIT | Eduardo Conway | Slot | Atchafalaya State | 75 | 84 | 59 | via CLE |
 
-Biggest steals (picked much later than their true value): Keyshawn Branstone #255 (true 44); Boyd Drumden #245 (true 50); Nick Presmore #224 (true 35); Wayne Chesterby #247 (true 63); Viliami Highley #230 (true 46)
+Biggest steals (picked much later than their true value): Quadree Caldton #218 (true 22); Boyd Wadlow #192 (true 5); Santiago Knightard #223 (true 41); Myles Hollridge #226 (true 53); Keyshawn Branstone #217 (true 47)
 
 ## Draft-day trades
 
@@ -452,364 +452,364 @@ Biggest steals (picked much later than their true value): Keyshawn Branstone #25
 | Apr 24 2027 | CHI | PIT | 2027-R2-NO, 2027-R3-CAR (210) | 2027-R2-PIT (149) |
 | Apr 24 2027 | PIT | CHI | 2027-R2-NO, 2027-R3-CAR (210) | 2027-R2-PIT (149) |
 | Apr 24 2027 | NY | CLE | 2027-R2-BOS, 2027-R3-NY (174) | 2027-R2-CLE (146) |
-| Apr 23 2028 | STL | ATL | 2028-R1-STL, 2028-R1-MIN, 2028-R2-STL (965) | 2028-R1-MUN (866) |
-| Apr 23 2028 | NSH | BOS | 2028-R1-MEX, 2028-R1-MIA, 2028-R2-NSH (887) | 2028-R1-CHI (752) |
-| Apr 23 2028 | SEA | ATL | 2028-R1-BAL, 2028-R1-SEA, 2028-R2-SEA (596) | 2028-R1-STL (566) |
-| Apr 23 2028 | CLE | BOS | 2028-R1-TOR, 2028-R1-CLE, 2028-R2-HOU (768) | 2028-R1-BOS (482) |
-| Apr 23 2028 | ATL | KC | 2028-R1-BAL, 2028-R1-ATL (545) | 2028-R1-KC (456) |
-| Apr 23 2028 | ATL | VAN | 2028-R1-MIN, 2028-R1-MAD, 2028-R1-SEA (621) | 2028-R1-DC (396) |
-| Apr 23 2028 | MIA | BOS | 2028-R1-LV, 2028-R2-MIA, 2028-R3-MIA (458) | 2028-R1-TOR (379) |
-| Apr 23 2028 | DAL | KC | 2028-R2-CHI, 2028-R2-DAL, 2028-R3-DAL (368) | 2028-R1-BAL (309) |
-| Apr 23 2028 | DEN | BAL | 2028-R2-DEN, 2028-R2-LV, 2028-R3-DEN (338) | 2028-R1-DAL (299) |
-| Apr 23 2028 | ATL | PHI | 2028-R2-STL, 2028-R2-ATL, 2028-R2-SEA (373) | 2028-R1-LA (288) |
-| Apr 23 2028 | DC | KC | 2028-R2-DC, 2028-R3-MUN, 2028-R3-DC (303) | 2028-R1-ATL (235) |
-| Apr 23 2028 | NY | NO | 2028-R2-NY, 2028-R2-PHI (290) | 2028-R1-NO (228) |
-| Apr 23 2028 | BAL | VAN | 2028-R2-DEN, 2028-R2-BAL (288) | 2028-R1-MIN (221) |
-| Apr 23 2028 | NO | BOS | 2028-R2-NY, 2028-R2-PHI (290) | 2028-R1-CLE (215) |
-| Apr 23 2028 | MUN | DET | 2028-R2-MUN, 2028-R4-MUN, 2028-R5-MUN (240) | 2028-R1-DET (209) |
-| Apr 23 2028 | CLE | VAN | 2028-R2-CIN, 2028-R2-CLE, 2028-R3-CLE (252) | 2028-R1-MAD (202) |
-| Apr 23 2028 | TOR | VAN | 2028-R2-TOR, 2028-R3-TOR, 2028-R4-TOR (239) | 2028-R1-SEA (197) |
-| Apr 24 2028 | PAR | CAR | 2028-R2-PAR, 2028-R3-PAR, 2028-R4-PAR (228) | 2028-R2-CAR (192) |
-| Apr 24 2028 | BAL | DET | 2028-R2-LV, 2028-R2-DET, 2028-R3-DEN (278) | 2028-R2-MUN (188) |
-| Apr 24 2028 | MAD | KC | 2028-R2-PIT, 2028-R2-MAD (211) | 2028-R2-CHI (184) |
-| Apr 24 2028 | MEX | BOS | 2028-R2-MEX, 2028-R2-MIN (259) | 2028-R2-HOU (173) |
-| Apr 24 2028 | BAY | LON | 2028-R2-BAY, 2028-R3-BAY, 2028-R4-BAY (217) | 2028-R2-LON (169) |
-| Apr 24 2028 | PHI | BOS | 2028-R2-ATL, 2028-R2-SEA, 2028-R3-PHI (243) | 2028-R2-BOS (166) |
-| Apr 24 2028 | CHI | KC | 2028-R3-CHI, 2028-R3-DET, 2028-R4-CHI (159) | 2028-R2-DC (152) |
-| Apr 24 2028 | DET | VAN | 2028-R2-LV, 2028-R2-DET (210) | 2028-R2-BAL (132) |
-| Apr 24 2028 | NO | BOS | 2028-R2-NO, 2028-R3-NO, 2028-R5-NO (157) | 2028-R2-LA (125) |
-| Apr 24 2028 | CAR | BOS | 2028-R3-CAR, 2028-R3-PAR, 2028-R4-CAR (186) | 2028-R2-NSH (121) |
-| Apr 24 2028 | LON | KC | 2028-R3-LON, 2028-R3-BAY, 2028-R4-BAY (156) | 2028-R2-PIT (118) |
-| Apr 24 2028 | HOU | VAN | 2028-R3-HOU, 2028-R4-HOU, 2028-R5-HOU (123) | 2028-R2-LV (115) |
-| Apr 24 2028 | STL | VAN | 2028-R3-STL, 2028-R4-STL, 2028-R5-STL (126) | 2028-R2-CIN (112) |
-| Apr 24 2028 | MEX | BOS | 2028-R3-MEX, 2028-R4-MEX, 2028-R5-MEX (111) | 2028-R2-SEA (90) |
-| Apr 24 2028 | SEA | NY | 2028-R3-SEA, 2028-R4-LON, 2028-R4-SEA (85) | 2028-R3-NY (81) |
-| Apr 24 2028 | NSH | VAN | 2028-R3-NSH, 2028-R4-MIA, 2028-R4-NSH (97) | 2028-R3-HOU (76) |
-| Apr 24 2028 | BAL | KC | 2028-R3-BAL, 2028-R4-BAL, 2028-R5-BAL (90) | 2028-R3-LON (74) |
-| Apr 24 2028 | CIN | BOS | 2028-R3-CIN, 2028-R4-CIN, 2028-R5-CIN (77) | 2028-R3-BOS (73) |
-| Apr 24 2028 | LV | KC | 2028-R3-LV, 2028-R4-LV, 2028-R5-LV (79) | 2028-R3-KC (71) |
-| Apr 23 2029 | BOS | KC | 2029-R1-HOU, 2029-R1-BOS, 2029-R2-CHI (667) | 2029-R1-KC (653) |
-| Apr 23 2029 | MIA | PIT | 2029-R1-MIA, 2029-R1-NSH (635) | 2029-R1-PIT (537) |
-| Apr 23 2029 | DC | LV | 2029-R1-LON, 2029-R2-MIA, 2029-R2-DC (510) | 2029-R1-VAN (509) |
-| Apr 23 2029 | CIN | PIT | 2029-R2-CIN, 2029-R2-PIT, 2029-R3-CIN (447) | 2029-R1-MIA (432) |
-| Apr 23 2029 | PIT | DAL | 2029-R1-NSH, 2029-R2-CIN, 2029-R2-PIT (565) | 2029-R1-BAL (396) |
-| Apr 23 2029 | LV | STL | 2029-R1-LON, 2029-R1-LV, 2029-R2-MIA (571) | 2029-R1-DEN (379) |
-| Apr 23 2029 | ATL | BAY | 2029-R1-ATL, 2029-R2-ATL, 2029-R2-MIN (457) | 2029-R1-PAR (333) |
-| Apr 23 2029 | NO | SEA | 2029-R1-NO, 2029-R2-NO, 2029-R3-NO (365) | 2029-R1-DC (321) |
-| Apr 23 2029 | SEA | MUN | 2029-R1-NO, 2029-R2-SEA (368) | 2029-R1-MUN (309) |
-| Apr 23 2029 | DAL | DET | 2029-R1-NSH, 2029-R2-CIN (391) | 2029-R1-MAD (288) |
-| Apr 23 2029 | MUN | DAL | 2029-R1-NO, 2029-R2-SEA (368) | 2029-R1-MAD (288) |
-| Apr 23 2029 | DAL | STL | 2029-R1-NO, 2029-R2-PIT (395) | 2029-R1-DET (278) |
-| Apr 23 2029 | MAD | DAL | 2029-R2-TOR, 2029-R2-MAD, 2029-R5-MAD (309) | 2029-R1-DET (278) |
-| Apr 23 2029 | STL | CLE | 2029-R1-NO, 2029-R1-LON (437) | 2029-R1-CLE (259) |
-| Apr 23 2029 | STL | BAY | 2029-R1-LV, 2029-R2-PIT (370) | 2029-R1-ATL (249) |
-| Apr 23 2029 | BAL | KC | 2029-R2-BAL, 2029-R3-BAL, 2029-R3-BAL-comp1 (256) | 2029-R1-BOS (242) |
-| Apr 23 2029 | BOS | VAN | 2029-R2-BOS, 2029-R2-LV, 2029-R3-BOS (246) | 2029-R1-LA (228) |
-| Apr 23 2029 | LV | CLE | 2029-R2-DC, 2029-R3-NY, 2029-R3-LV (229) | 2029-R1-NO (221) |
-| Apr 23 2029 | STL | CLE | 2029-R2-STL, 2029-R2-MIA (321) | 2029-R1-LON (215) |
-| Apr 23 2029 | DAL | CHI | 2029-R2-TOR, 2029-R2-SEA (323) | 2029-R1-MIN (209) |
-| Apr 23 2029 | PAR | DET | 2029-R2-PAR, 2029-R3-PAR, 2029-R3-PAR-comp12 (226) | 2029-R1-NSH (202) |
-| Apr 23 2029 | DEN | BAY | 2029-R2-DEN, 2029-R3-DEN, 2029-R4-DEN (227) | 2029-R1-LV (197) |
-| Apr 24 2029 | SEA | VAN | 2029-R2-NO, 2029-R3-SEA, 2029-R3-NO (206) | 2029-R2-MEX (192) |
-| Apr 24 2029 | BAY | DET | 2029-R2-PIT, 2029-R2-DEN (322) | 2029-R2-CIN (188) |
-| Apr 24 2029 | MEX | KC | 2029-R2-LA, 2029-R3-MEX, 2029-R3-CLE (240) | 2029-R2-KC (180) |
-| Apr 24 2029 | BAY | CHI | 2029-R2-ATL, 2029-R2-MIN (207) | 2029-R2-TOR (177) |
-| Apr 24 2029 | PIT | DET | 2029-R3-CIN, 2029-R3-PIT, 2029-R3-PIT-comp15 (187) | 2029-R2-PIT (173) |
-| Apr 24 2029 | NSH | VAN | 2029-R2-NSH, 2029-R3-MAD, 2029-R3-NSH (185) | 2029-R2-VAN (169) |
-| Apr 24 2029 | CHI | CLE | 2029-R2-SEA, 2029-R2-ATL (258) | 2029-R2-STL (162) |
-| Apr 24 2029 | DET | CLE | 2029-R2-DEN, 2029-R2-PAR (289) | 2029-R2-MIA (159) |
-| Apr 24 2029 | MUN | KC | 2029-R2-MUN, 2029-R3-MUN (188) | 2029-R2-CHI (155) |
-| Apr 24 2029 | LON | KC | 2029-R2-LON, 2029-R3-LON, 2029-R3-LON-comp7 (171) | 2029-R2-BAL (152) |
-| Apr 24 2029 | PHI | LON | 2029-R2-PHI, 2029-R3-DAL, 2029-R3-PHI (212) | 2029-R2-BAL (152) |
-| Apr 24 2029 | BAY | CLE | 2029-R3-BAY, 2029-R3-DEN, 2029-R3-HOU (187) | 2029-R2-DEN (149) |
-| Apr 24 2029 | DAL | CLE | 2029-R2-MAD, 2029-R4-SEA, 2029-R4-HOU (151) | 2029-R2-PAR (139) |
-| Apr 24 2029 | STL | KC | 2029-R3-STL, 2029-R3-DET, 2029-R4-STL (138) | 2029-R2-MUN (132) |
-| Apr 23 2030 | PIT | PHI | 2030-R1-MEX, 2030-R2-LA, 2030-R3-PIT (728) | 2030-R1-PHI (653) |
-| Apr 23 2030 | DC | BOS | 2030-R1-DC, 2030-R1-NO, 2030-R1-LON (870) | 2030-R1-LA (566) |
-| Apr 23 2030 | BAY | PHI | 2030-R1-NY, 2030-R2-HOU, 2030-R2-BOS (597) | 2030-R1-MEX (482) |
-| Apr 23 2030 | ATL | BOS | 2030-R1-ATL, 2030-R2-ATL, 2030-R2-SEA (537) | 2030-R1-HOU (456) |
-| Apr 23 2030 | NY | DEN | 2030-R1-DAL, 2030-R2-NSH, 2030-R2-PIT (540) | 2030-R1-PIT (432) |
-| Apr 23 2030 | MEX | LV | 2030-R1-MIN, 2030-R2-PAR (468) | 2030-R1-VAN (379) |
-| Apr 23 2030 | MUN | BOS | 2030-R1-MUN, 2030-R3-MUN, 2030-R3-SEA (420) | 2030-R1-BOS (363) |
-| Apr 23 2030 | KC | LV | 2030-R1-KC, 2030-R2-STL (424) | 2030-R1-BAY (347) |
-| Apr 23 2030 | LV | BOS | 2030-R1-MIN, 2030-R1-KC (567) | 2030-R1-DC (333) |
-| Apr 23 2030 | LV | BOS | 2030-R1-CLE, 2030-R2-PAR (372) | 2030-R1-MUN (321) |
-| Apr 23 2030 | CHI | BOS | 2030-R1-CIN, 2030-R2-MAD, 2030-R3-CHI (417) | 2030-R1-ATL (309) |
-| Apr 23 2030 | PHI | BOS | 2030-R2-PHI, 2030-R2-LA (357) | 2030-R1-NO (278) |
-| Apr 23 2030 | MAD | BOS | 2030-R1-DET, 2030-R3-MAD, 2030-R4-DC (292) | 2030-R1-KC (268) |
-| Apr 23 2030 | NO | BOS | 2030-R2-NO, 2030-R2-TOR, 2030-R3-NO (277) | 2030-R1-LON (259) |
-| Apr 23 2030 | BAL | BOS | 2030-R2-BAL, 2030-R2-MIN, 2030-R3-BAL (347) | 2030-R1-CIN (242) |
-| Apr 23 2030 | PHI | BOS | 2030-R2-HOU, 2030-R2-BOS (308) | 2030-R1-DET (235) |
-| Apr 23 2030 | NY | DEN | 2030-R2-NY, 2030-R2-CLE, 2030-R3-NY (271) | 2030-R1-TOR (228) |
-| Apr 23 2030 | LV | HOU | 2030-R2-STL, 2030-R3-LV, 2030-R4-LV (266) | 2030-R1-MAD (215) |
-| Apr 23 2030 | LON | NSH | 2030-R2-MUN, 2030-R2-LON (251) | 2030-R1-SEA (209) |
-| Apr 23 2030 | HOU | BOS | 2030-R2-STL, 2030-R3-LV (243) | 2030-R1-CLE (202) |
-| Apr 24 2030 | CIN | PAR | 2030-R2-CHI, 2030-R3-CIN, 2030-R3-CIN-comp8 (250) | 2030-R2-LV (192) |
-| Apr 24 2030 | PAR | CIN | 2030-R2-CHI, 2030-R3-CIN (220) | 2030-R2-LV (192) |
-| Apr 24 2030 | MEX | TOR | 2030-R2-MEX, 2030-R3-LA (245) | 2030-R2-DEN (188) |
-| Apr 24 2030 | DC | DEN | 2030-R2-DC, 2030-R3-DC, 2030-R5-DC (207) | 2030-R2-NSH (184) |
-| Apr 24 2030 | TOR | DC | 2030-R2-MEX, 2030-R3-LA (245) | 2030-R2-NSH (184) |
-| Apr 24 2030 | NSH | BOS | 2030-R2-MUN, 2030-R2-LON (251) | 2030-R2-PHI (180) |
-| Apr 24 2030 | CAR | BOS | 2030-R2-DET, 2030-R2-CAR (206) | 2030-R2-LA (177) |
-| Apr 24 2030 | MIA | CIN | 2030-R2-MIA, 2030-R3-MIA, 2030-R3-MIA-comp9 (190) | 2030-R2-CHI (173) |
-| Apr 24 2030 | CIN | MIA | 2030-R2-MIA, 2030-R3-MIA, 2030-R3-CIN (207) | 2030-R2-CHI (173) |
-| Apr 24 2030 | VAN | BOS | 2030-R2-VAN, 2030-R2-BAY (292) | 2030-R2-PAR (169) |
-| Apr 24 2030 | MIA | BOS | 2030-R2-MIA, 2030-R3-MIA, 2030-R3-CIN (207) | 2030-R2-HOU (162) |
-| Apr 24 2030 | MIN | BOS | 2030-R2-DAL, 2030-R3-MIN, 2030-R4-PHI (166) | 2030-R2-VAN (149) |
-| Apr 24 2030 | PHI | BOS | 2030-R3-PHI, 2030-R3-PIT, 2030-R5-PHI (160) | 2030-R2-ATL (132) |
-| Apr 24 2030 | ATL | BOS | 2030-R3-PAR, 2030-R3-ATL, 2030-R4-ATL (145) | 2030-R2-MIN (128) |
-| Apr 24 2030 | MEX | KC | 2030-R3-MEX, 2030-R3-KC, 2030-R4-MEX (142) | 2030-R2-KC (118) |
-| Apr 24 2030 | NSH | BOS | 2030-R3-NSH, 2030-R4-NSH, 2030-R5-NSH (115) | 2030-R2-MIA (112) |
-| Apr 23 2031 | PIT | DC | 2031-R1-PIT, 2031-R1-MEX, 2031-R3-PIT (796) | 2031-R1-PAR (653) |
-| Apr 23 2031 | DC | BAL | 2031-R1-PIT, 2031-R1-MIA (853) | 2031-R1-STL (566) |
-| Apr 23 2031 | ATL | BAL | 2031-R1-ATL, 2031-R2-MIN, 2031-R2-ATL (556) | 2031-R1-PIT (456) |
-| Apr 23 2031 | MAD | DAL | 2031-R1-MUN, 2031-R2-SEA, 2031-R3-MAD (455) | 2031-R1-CLE (432) |
-| Apr 23 2031 | CIN | BAL | 2031-R1-MAD, 2031-R3-LA, 2031-R3-LON (429) | 2031-R1-MIA (396) |
-| Apr 23 2031 | DC | BAL | 2031-R1-MEX, 2031-R1-DC (477) | 2031-R1-MAD (347) |
-| Apr 23 2031 | NY | BAY | 2031-R2-DAL, 2031-R2-NY (373) | 2031-R1-DET (333) |
-| Apr 23 2031 | VAN | BOS | 2031-R1-LA, 2031-R1-VAN (418) | 2031-R1-LV (309) |
-| Apr 23 2031 | DC | PHI | 2031-R1-LON, 2031-R3-PIT, 2031-R3-DC (309) | 2031-R1-PHI (299) |
-| Apr 23 2031 | BOS | PHI | 2031-R1-BAY, 2031-R1-BOS (509) | 2031-R1-HOU (288) |
-| Apr 23 2031 | DAL | BAL | 2031-R1-MUN, 2031-R2-SEA (394) | 2031-R1-ATL (278) |
-| Apr 23 2031 | LV | BAL | 2031-R2-MAD, 2031-R2-LV, 2031-R3-LV (331) | 2031-R1-MEX (268) |
-| Apr 23 2031 | VAN | PHI | 2031-R2-NO, 2031-R2-PIT (335) | 2031-R1-BAY (259) |
-| Apr 23 2031 | STL | PHI | 2031-R2-STL, 2031-R3-STL, 2031-R4-STL (278) | 2031-R1-BOS (249) |
-| Apr 23 2031 | PAR | KC | 2031-R2-PAR, 2031-R3-PAR, 2031-R4-PAR (284) | 2031-R1-KC (242) |
-| Apr 23 2031 | KC | PAR | 2031-R2-PAR, 2031-R2-KC (290) | 2031-R1-KC (242) |
-| Apr 23 2031 | CHI | BAL | 2031-R2-CHI, 2031-R2-CLE (328) | 2031-R1-MUN (228) |
-| Apr 23 2031 | MEX | CHI | 2031-R2-DET, 2031-R2-MEX, 2031-R3-HOU (311) | 2031-R1-MUN (228) |
-| Apr 23 2031 | DAL | CAR | 2031-R2-BOS, 2031-R3-MIA, 2031-R3-MAD (238) | 2031-R1-CIN (221) |
-| Apr 23 2031 | MIA | BOS | 2031-R2-MIA, 2031-R2-DC (247) | 2031-R1-LA (215) |
-| Apr 23 2031 | PAR | BAL | 2031-R2-PAR, 2031-R2-KC (290) | 2031-R1-DC (209) |
-| Apr 23 2031 | MUN | PHI | 2031-R2-LON, 2031-R3-SEA, 2031-R3-MUN (207) | 2031-R1-LON (197) |
-| Apr 24 2031 | CHI | BAY | 2031-R2-DET, 2031-R2-MEX (258) | 2031-R2-DAL (188) |
-| Apr 24 2031 | VAN | BAY | 2031-R2-LA, 2031-R2-VAN, 2031-R3-VAN (230) | 2031-R2-NY (184) |
-| Apr 24 2031 | DEN | PHI | 2031-R2-DEN, 2031-R3-DEN (208) | 2031-R2-STL (177) |
-| Apr 24 2031 | CHI | PHI | 2031-R2-TOR, 2031-R3-HOU, 2031-R4-CHI (180) | 2031-R2-NO (173) |
-| Apr 24 2031 | BAY | CHI | 2031-R2-DET, 2031-R2-MEX (258) | 2031-R2-NO (173) |
-| Apr 24 2031 | CHI | PHI | 2031-R2-DET, 2031-R2-MEX (258) | 2031-R2-PIT (162) |
-| Apr 24 2031 | PHI | CHI | 2031-R2-DEN, 2031-R2-DET (286) | 2031-R2-PIT (162) |
-| Apr 24 2031 | CHI | BAL | 2031-R2-DEN, 2031-R2-DET (286) | 2031-R2-CLE (159) |
-| Apr 24 2031 | BAY | CHI | 2031-R2-BAY, 2031-R2-LA (213) | 2031-R2-CLE (159) |
-| Apr 24 2031 | CHI | BAL | 2031-R2-BAY, 2031-R2-LA (213) | 2031-R2-DEN (146) |
-| Apr 24 2031 | HOU | CHI | 2031-R2-MUN, 2031-R3-HOU-comp6, 2031-R4-HOU (150) | 2031-R2-DEN (146) |
-| Apr 24 2031 | CHI | BAL | 2031-R2-MUN, 2031-R3-HOU-comp6, 2031-R4-HOU (150) | 2031-R2-MAD (143) |
-| Apr 24 2031 | BAY | BAL | 2031-R2-VAN, 2031-R3-VAN, 2031-R4-BAY (146) | 2031-R2-DET (139) |
-| Apr 24 2031 | MIN | BAY | 2031-R3-CLE, 2031-R3-MIN, 2031-R5-MIN (145) | 2031-R2-DET (139) |
-| Apr 23 2032 | LV | PIT | 2032-R1-DAL, 2032-R1-LV, 2032-R1-DET (953) | 2032-R1-TOR (866) |
-| Apr 23 2032 | DEN | CAR | 2032-R1-DEN, 2032-R2-DEN, 2032-R2-HOU (835) | 2032-R1-CAR (752) |
-| Apr 23 2032 | PIT | VAN | 2032-R1-DAL, 2032-R1-LV (744) | 2032-R1-MAD (653) |
-| Apr 23 2032 | NY | PIT | 2032-R1-DC, 2032-R1-NY, 2032-R2-LA (679) | 2032-R1-MAD (653) |
-| Apr 23 2032 | DC | NO | 2032-R1-MIA, 2032-R2-BAL, 2032-R2-DC (601) | 2032-R1-LA (566) |
-| Apr 23 2032 | CIN | CAR | 2032-R1-CIN, 2032-R1-NO, 2032-R2-CIN (768) | 2032-R1-DEN (537) |
-| Apr 23 2032 | VAN | CIN | 2032-R1-ATL, 2032-R1-DAL (829) | 2032-R1-DEN (537) |
-| Apr 23 2032 | NO | CHI | 2032-R1-MIA, 2032-R2-BAL, 2032-R2-DC (601) | 2032-R1-CHI (509) |
-| Apr 23 2032 | BOS | MEX | 2032-R1-BOS, 2032-R2-TOR, 2032-R2-BOS (575) | 2032-R1-LON (482) |
-| Apr 23 2032 | VAN | PAR | 2032-R1-LV, 2032-R1-VAN (544) | 2032-R1-BAL (456) |
-| Apr 23 2032 | CHI | VAN | 2032-R1-MIA, 2032-R1-BAY (588) | 2032-R1-BAL (456) |
-| Apr 23 2032 | PIT | CIN | 2032-R1-DC, 2032-R1-PIT (549) | 2032-R1-ATL (432) |
-| Apr 23 2032 | DAL | PIT | 2032-R1-MUN, 2032-R2-DAL (485) | 2032-R1-ATL (432) |
-| Apr 23 2032 | TOR | CIN | 2032-R1-HOU, 2032-R3-TOR, 2032-R4-TOR (401) | 2032-R1-DAL (396) |
-| Apr 23 2032 | CIN | NSH | 2032-R1-DC, 2032-R1-HOU (587) | 2032-R1-SEA (379) |
-| Apr 23 2032 | ATL | CAR | 2032-R2-ATL, 2032-R2-SEA, 2032-R3-ATL (377) | 2032-R1-CIN (363) |
-| Apr 23 2032 | NSH | PAR | 2032-R1-DC, 2032-R1-HOU (587) | 2032-R1-LV (347) |
-| Apr 23 2032 | BAY | PIT | 2032-R1-STL, 2032-R2-BAY, 2032-R3-BAY (402) | 2032-R1-MUN (333) |
-| Apr 23 2032 | CHI | BAY | 2032-R2-CHI, 2032-R2-BAL, 2032-R2-DC (461) | 2032-R1-MUN (333) |
-| Apr 23 2032 | KC | MIA | 2032-R1-NSH, 2032-R2-LON (408) | 2032-R1-MEX (321) |
-| Apr 23 2032 | STL | VAN | 2032-R1-CLE, 2032-R2-DET, 2032-R4-STL (330) | 2032-R1-MIA (309) |
-| Apr 23 2032 | PHI | PAR | 2032-R2-PHI, 2032-R2-MIA (325) | 2032-R1-DC (299) |
-| Apr 23 2032 | NSH | PAR | 2032-R2-NO, 2032-R2-NSH, 2032-R3-SEA (288) | 2032-R1-HOU (288) |
-| Apr 23 2032 | BAY | CAR | 2032-R2-CHI, 2032-R2-BAL (332) | 2032-R1-NO (259) |
-| Apr 23 2032 | VAN | BAY | 2032-R1-CLE, 2032-R2-DET (317) | 2032-R1-NO (259) |
-| Apr 23 2032 | BAY | CIN | 2032-R1-CLE, 2032-R2-DC (350) | 2032-R1-PIT (249) |
-| Apr 23 2032 | MIA | PAR | 2032-R2-LON, 2032-R3-MIA, 2032-R4-MIA (239) | 2032-R1-MIN (235) |
-| Apr 23 2032 | LV | CIN | 2032-R2-LV, 2032-R3-LV, 2032-R4-LV (222) | 2032-R1-CLE (221) |
-| Apr 23 2032 | CIN | LV | 2032-R2-LV, 2032-R2-DC (271) | 2032-R1-CLE (221) |
-| Apr 23 2032 | KC | PAR | 2032-R2-KC, 2032-R3-KC, 2032-R5-KC (232) | 2032-R1-PAR (215) |
-| Apr 23 2032 | LV | PIT | 2032-R2-LV, 2032-R2-DC (271) | 2032-R1-DET (209) |
-| Apr 23 2032 | CIN | PIT | 2032-R3-TOR, 2032-R3-CIN, 2032-R3-LV (208) | 2032-R1-NY (202) |
-| Apr 23 2032 | MAD | PAR | 2032-R2-MAD, 2032-R4-MAD, 2032-R4-KC (227) | 2032-R1-VAN (197) |
-| Apr 24 2032 | MIN | CAR | 2032-R2-MIN, 2032-R3-MIN, 2032-R3-MIN-comp10 (180) | 2032-R2-DEN (173) |
-| Apr 24 2032 | MEX | CAR | 2032-R2-MEX, 2032-R2-BOS (254) | 2032-R2-BAL (162) |
-| Apr 24 2032 | MEX | PAR | 2032-R2-STL, 2032-R2-CLE (203) | 2032-R2-KC (155) |
-| Apr 23 2033 | MAD | NY | 2033-R1-PIT, 2033-R1-MAD (711) | 2033-R1-NY (566) |
-| Apr 23 2033 | PHI | NY | 2033-R1-PHI, 2033-R3-PHI, 2033-R3-PHI-comp9 (492) | 2033-R1-DAL (456) |
-| Apr 23 2033 | BOS | MIN | 2033-R1-DET, 2033-R1-BOS (514) | 2033-R1-MUN (432) |
-| Apr 23 2033 | MIN | CIN | 2033-R1-DET, 2033-R1-BOS (514) | 2033-R1-DC (414) |
-| Apr 23 2033 | NO | NY | 2033-R1-NSH, 2033-R2-NO, 2033-R4-NO (429) | 2033-R1-PHI (396) |
-| Apr 23 2033 | DC | NY | 2033-R2-MIA, 2033-R2-DC, 2033-R2-LON (447) | 2033-R1-PIT (363) |
-| Apr 23 2033 | PAR | NY | 2033-R1-PAR, 2033-R2-PHI, 2033-R3-PAR (425) | 2033-R1-MAD (347) |
-| Apr 23 2033 | CHI | MAD | 2033-R1-CHI, 2033-R2-CHI, 2033-R3-CHI (345) | 2033-R1-NO (321) |
-| Apr 23 2033 | MEX | CIN | 2033-R1-KC, 2033-R2-CIN (428) | 2033-R1-DET (299) |
-| Apr 23 2033 | DAL | NY | 2033-R2-DAL, 2033-R2-MUN, 2033-R2-STL (427) | 2033-R1-NSH (278) |
-| Apr 23 2033 | ATL | STL | 2033-R2-ATL, 2033-R3-ATL, 2033-R3-HOU (314) | 2033-R1-LON (268) |
-| Apr 23 2033 | MAD | CIN | 2033-R1-CHI, 2033-R2-LA (401) | 2033-R1-KC (259) |
-| Apr 23 2033 | PIT | CAR | 2033-R2-PIT, 2033-R3-PIT, 2033-R3-SEA (256) | 2033-R1-CAR (242) |
-| Apr 23 2033 | STL | NY | 2033-R2-ATL, 2033-R3-ATL (274) | 2033-R1-PAR (228) |
-| Apr 23 2033 | MIA | CIN | 2033-R1-HOU, 2033-R3-MIA (279) | 2033-R1-BAY (221) |
-| Apr 23 2033 | TOR | CIN | 2033-R2-MEX, 2033-R2-HOU (277) | 2033-R1-BOS (215) |
-| Apr 23 2033 | BAL | VAN | 2033-R2-MIN, 2033-R3-BAL, 2033-R3-BAL-comp1 (209) | 2033-R1-BAL (197) |
-| Apr 24 2033 | NSH | CIN | 2033-R2-NSH, 2033-R3-NSH, 2033-R3-NSH-comp8 (204) | 2033-R2-LA (192) |
-| Apr 24 2033 | DEN | NY | 2033-R2-DEN, 2033-R2-SEA (237) | 2033-R2-ATL (188) |
-| Apr 24 2033 | CAR | CIN | 2033-R2-PIT, 2033-R2-CAR (255) | 2033-R2-MEX (184) |
-| Apr 24 2033 | MAD | BOS | 2033-R2-MAD, 2033-R2-CHI (238) | 2033-R2-TOR (180) |
-| Apr 24 2033 | BOS | NY | 2033-R2-MAD, 2033-R2-BOS (240) | 2033-R2-NY (177) |
-| Apr 24 2033 | BOS | CIN | 2033-R2-CHI, 2033-R3-TOR, 2033-R3-NO (233) | 2033-R2-CIN (169) |
-| Apr 24 2033 | VAN | NY | 2033-R2-VAN, 2033-R2-MIN (281) | 2033-R2-DAL (162) |
-| Apr 24 2033 | KC | VAN | 2033-R2-KC, 2033-R3-CLE (188) | 2033-R2-DAL (162) |
-| Apr 24 2033 | VAN | NY | 2033-R2-KC, 2033-R3-CLE (188) | 2033-R2-DC (155) |
-| Apr 24 2033 | CAR | NY | 2033-R3-PIT, 2033-R3-SEA, 2033-R3-CAR (157) | 2033-R2-VAN (149) |
-| Apr 24 2033 | BAY | NY | 2033-R2-BAY, 2033-R3-BAY, 2033-R4-BAY (156) | 2033-R2-MAD (143) |
-| Apr 24 2033 | VAN | CIN | 2033-R3-VAN, 2033-R3-BAL, 2033-R3-BAL-comp1 (140) | 2033-R2-NSH (121) |
-| Apr 24 2033 | MIN | NY | 2033-R3-MIN, 2033-R3-MIN-comp6, 2033-R3-MIN-comp7 (120) | 2033-R2-KC (115) |
-| Apr 24 2033 | MAD | NY | 2033-R3-MAD, 2033-R3-CHI, 2033-R4-MAD (117) | 2033-R2-BAY (100) |
-| Apr 24 2033 | STL | CIN | 2033-R3-STL, 2033-R3-HOU, 2033-R4-STL (98) | 2033-R2-CHI (95) |
-| Apr 24 2033 | DAL | STL | 2033-R3-DAL, 2033-R4-DAL, 2033-R5-DAL (98) | 2033-R2-CHI (95) |
-| Apr 24 2033 | STL | CIN | 2033-R3-DAL, 2033-R4-DAL, 2033-R5-DAL (98) | 2033-R2-HOU (92) |
-| Apr 24 2033 | MUN | LA | 2033-R3-MUN, 2033-R4-MUN, 2033-R5-MUN-comp27 (93) | 2033-R3-LA (87) |
-| Apr 24 2033 | LV | CIN | 2033-R3-LV, 2033-R4-LV, 2033-R4-LV-comp26 (84) | 2033-R3-TOR (81) |
-| Apr 23 2034 | NO | MAD | 2034-R1-NO, 2034-R1-SEA, 2034-R1-MIN (986) | 2034-R1-NY (866) |
-| Apr 23 2034 | NSH | VAN | 2034-R1-DET, 2034-R1-PIT, 2034-R1-MAD (971) | 2034-R1-MUN (653) |
-| Apr 23 2034 | TOR | STL | 2034-R1-DC, 2034-R1-MEX (675) | 2034-R1-STL (566) |
-| Apr 23 2034 | DAL | MIA | 2034-R1-MIA, 2034-R2-STL, 2034-R2-LON (679) | 2034-R1-LON (509) |
-| Apr 23 2034 | MIA | VAN | 2034-R1-MIA, 2034-R2-STL, 2034-R2-LON (679) | 2034-R1-VAN (456) |
-| Apr 23 2034 | BAL | STL | 2034-R1-BAL, 2034-R3-BAL, 2034-R3-BAL-comp1 (391) | 2034-R1-KC (363) |
-| Apr 23 2034 | DAL | MAD | 2034-R2-MIA, 2034-R2-HOU, 2034-R2-CHI (376) | 2034-R1-SEA (347) |
-| Apr 23 2034 | CHI | STL | 2034-R1-CHI, 2034-R2-MAD, 2034-R3-CHI (383) | 2034-R1-BAL (299) |
-| Apr 23 2034 | PAR | VAN | 2034-R1-TOR, 2034-R1-PAR (431) | 2034-R1-PIT (288) |
-| Apr 23 2034 | BOS | DEN | 2034-R2-BOS, 2034-R3-BOS, 2034-R3-LON (325) | 2034-R1-DEN (278) |
-| Apr 23 2034 | STL | VAN | 2034-R1-MEX, 2034-R1-CHI (464) | 2034-R1-MAD (268) |
-| Apr 23 2034 | CIN | PHI | 2034-R2-DET, 2034-R2-CIN (308) | 2034-R1-ATL (235) |
-| Apr 23 2034 | PHI | VAN | 2034-R2-DET, 2034-R2-CIN (308) | 2034-R1-TOR (228) |
-| Apr 23 2034 | DC | VAN | 2034-R2-DC, 2034-R3-DC, 2034-R4-DC (245) | 2034-R1-CHI (221) |
-| Apr 23 2034 | NSH | LV | 2034-R2-NSH, 2034-R3-MIA, 2034-R3-NSH (247) | 2034-R1-LV (215) |
-| Apr 23 2034 | CLE | STL | 2034-R2-MUN, 2034-R3-CLE-comp3, 2034-R4-CLE (228) | 2034-R1-CLE (209) |
-| Apr 23 2034 | LV | VAN | 2034-R2-NSH, 2034-R3-MIA, 2034-R3-NSH (247) | 2034-R1-PAR (202) |
-| Apr 23 2034 | DAL | KC | 2034-R2-LV, 2034-R3-DAL, 2034-R3-PAR (225) | 2034-R1-BAY (197) |
-| Apr 24 2034 | NO | NY | 2034-R2-ATL, 2034-R3-NO, 2034-R3-NO-comp13 (196) | 2034-R2-NY (188) |
-| Apr 24 2034 | PIT | LA | 2034-R2-PIT, 2034-R3-PIT, 2034-R4-PIT (192) | 2034-R2-LA (184) |
-| Apr 24 2034 | MAD | STL | 2034-R2-NO, 2034-R2-SEA (292) | 2034-R2-MUN (180) |
-| Apr 24 2034 | STL | VAN | 2034-R2-NO, 2034-R2-SEA (292) | 2034-R2-STL (177) |
-| Apr 24 2034 | MEX | DEN | 2034-R2-MEX, 2034-R3-MIN, 2034-R3-MEX (205) | 2034-R2-BOS (173) |
-| Apr 24 2034 | STL | VAN | 2034-R2-MAD, 2034-R3-STL (197) | 2034-R2-LON (169) |
-| Apr 24 2034 | NY | VAN | 2034-R2-ATL, 2034-R3-NO (170) | 2034-R2-DC (159) |
-| Apr 24 2034 | ATL | VAN | 2034-R2-CLE, 2034-R3-ATL, 2034-R4-ATL (153) | 2034-R2-NO (149) |
-| Apr 24 2034 | PHI | VAN | 2034-R2-PHI, 2034-R3-PHI, 2034-R3-PHI-comp9 (190) | 2034-R2-SEA (143) |
-| Apr 24 2034 | PAR | MAD | 2034-R2-PAR, 2034-R3-PAR-comp8, 2034-R3-PAR-comp14 (148) | 2034-R2-MIA (139) |
-| Apr 24 2034 | STL | VAN | 2034-R3-BAL, 2034-R3-CHI, 2034-R3-BAL-comp1 (135) | 2034-R2-BAL (128) |
-| Apr 24 2034 | MIN | LA | 2034-R2-MIN, 2034-R4-MIN, 2034-R5-MIN (135) | 2034-R2-PIT (125) |
-| Apr 24 2034 | BAY | DEN | 2034-R2-BAY, 2034-R3-BAY-comp2, 2034-R3-BAY-comp16 (150) | 2034-R2-DEN (121) |
-| Apr 24 2034 | KC | VAN | 2034-R2-LV, 2034-R3-DAL (185) | 2034-R2-MAD (118) |
-| Apr 24 2034 | HOU | LA | 2034-R3-HOU, 2034-R3-CLE, 2034-R3-HOU-comp17 (122) | 2034-R2-MIN (115) |
-| Apr 24 2034 | LV | TOR | 2034-R3-LV, 2034-R3-LV-comp6, 2034-R3-LV-comp7 (106) | 2034-R2-TOR (103) |
-| Apr 24 2034 | SEA | LV | 2034-R3-SEA, 2034-R3-BAY, 2034-R4-SEA (114) | 2034-R2-TOR (103) |
-| Apr 24 2034 | CAR | MAD | 2034-R3-CAR, 2034-R4-CAR, 2034-R4-CIN (106) | 2034-R2-CHI (100) |
-| Apr 23 2035 | PHI | MEX | 2035-R1-NSH, 2035-R1-PHI (512) | 2035-R1-MIN (396) |
-| Apr 23 2035 | ATL | NO | 2035-R1-SEA, 2035-R1-MIA (547) | 2035-R1-CIN (379) |
-| Apr 23 2035 | MIN | CIN | 2035-R1-VAN, 2035-R2-DC, 2035-R3-MIN (384) | 2035-R1-LON (363) |
-| Apr 23 2035 | ATL | NY | 2035-R1-ATL, 2035-R2-MIA, 2035-R2-ATL (467) | 2035-R1-NY (347) |
-| Apr 23 2035 | DAL | LON | 2035-R1-DAL, 2035-R2-DAL, 2035-R3-DAL (437) | 2035-R1-HOU (321) |
-| Apr 23 2035 | VAN | MEX | 2035-R2-MUN, 2035-R2-PAR, 2035-R2-VAN (359) | 2035-R1-NSH (309) |
-| Apr 23 2035 | KC | MEX | 2035-R1-KC, 2035-R2-SEA (347) | 2035-R1-MEX (299) |
-| Apr 23 2035 | SEA | NO | 2035-R1-PAR, 2035-R3-CIN, 2035-R5-SEA (300) | 2035-R1-SEA (288) |
-| Apr 23 2035 | TOR | LON | 2035-R2-TOR, 2035-R3-TOR, 2035-R3-TOR-comp14 (293) | 2035-R1-DAL (268) |
-| Apr 23 2035 | CIN | NO | 2035-R1-VAN, 2035-R2-MIN (349) | 2035-R1-MIA (259) |
-| Apr 23 2035 | LV | PAR | 2035-R2-LV, 2035-R3-LV, 2035-R4-LV (265) | 2035-R1-BAY (249) |
-| Apr 23 2035 | BAL | CHI | 2035-R2-BAL, 2035-R3-BAL, 2035-R4-BAL (271) | 2035-R1-CHI (235) |
-| Apr 23 2035 | NY | NO | 2035-R2-MIA, 2035-R2-ATL, 2035-R3-MUN (297) | 2035-R1-PAR (228) |
-| Apr 23 2035 | BOS | MEX | 2035-R2-BOS, 2035-R3-BOS, 2035-R4-BOS (278) | 2035-R1-KC (221) |
-| Apr 23 2035 | DC | MEX | 2035-R2-CLE, 2035-R3-DC, 2035-R3-BAY (288) | 2035-R1-DET (209) |
-| Apr 24 2035 | CIN | LA | 2035-R2-CIN, 2035-R2-DC (271) | 2035-R2-LA (192) |
-| Apr 24 2035 | PIT | MEX | 2035-R2-PIT, 2035-R3-PIT (233) | 2035-R2-CLE (188) |
-| Apr 24 2035 | CAR | LON | 2035-R2-CAR, 2035-R2-MEX (268) | 2035-R2-TOR (184) |
-| Apr 24 2035 | NSH | NO | 2035-R2-NSH, 2035-R3-NSH, 2035-R5-NSH-comp27 (194) | 2035-R2-NO (180) |
-| Apr 24 2035 | CLE | MEX | 2035-R2-HOU, 2035-R3-CLE-comp4, 2035-R3-CLE-comp13 (197) | 2035-R2-BOS (177) |
-| Apr 24 2035 | LON | CHI | 2035-R2-CAR, 2035-R2-MEX (268) | 2035-R2-BAL (173) |
-| Apr 24 2035 | DEN | PAR | 2035-R2-DEN, 2035-R3-DEN (228) | 2035-R2-LV (169) |
-| Apr 24 2035 | MAD | MEX | 2035-R2-MAD, 2035-R3-MAD, 2035-R3-MAD-comp7 (171) | 2035-R2-MUN (166) |
-| Apr 24 2035 | LON | MEX | 2035-R2-DAL, 2035-R3-TOR (201) | 2035-R2-PIT (162) |
-| Apr 24 2035 | CIN | LON | 2035-R2-CHI, 2035-R3-MIN, 2035-R3-DET (213) | 2035-R2-PIT (162) |
-| Apr 24 2035 | LON | STL | 2035-R2-CHI, 2035-R3-MIN (171) | 2035-R2-STL (155) |
-| Apr 24 2035 | LON | LA | 2035-R3-LON, 2035-R3-DAL, 2035-R3-DET (154) | 2035-R2-CIN (149) |
-| Apr 24 2035 | PAR | CHI | 2035-R3-LV, 2035-R3-DEN, 2035-R3-PAR (188) | 2035-R2-CAR (139) |
-| Apr 24 2035 | STL | PAR | 2035-R2-CHI, 2035-R3-STL (173) | 2035-R2-CAR (139) |
-| Apr 24 2035 | PHI | MEX | 2035-R2-PHI, 2035-R3-PHI, 2035-R4-PHI (144) | 2035-R2-HOU (136) |
-| Apr 24 2035 | KC | NO | 2035-R2-KC, 2035-R2-DET (195) | 2035-R2-NSH (132) |
-| Apr 24 2035 | CHI | MEX | 2035-R3-BAL, 2035-R3-LV (151) | 2035-R2-DAL (118) |
-| Apr 24 2035 | MEX | NO | 2035-R2-PAR, 2035-R2-MAD (201) | 2035-R2-MIA (115) |
-| Apr 24 2035 | CHI | LA | 2035-R3-DEN, 2035-R3-CHI, 2035-R3-PAR (159) | 2035-R2-BAY (112) |
-| Apr 24 2035 | HOU | PAR | 2035-R3-HOU, 2035-R3-HOU-comp12, 2035-R4-CLE (109) | 2035-R2-CHI (106) |
-| Apr 24 2035 | NY | NO | 2035-R3-NY, 2035-R3-MIA, 2035-R4-NY (126) | 2035-R2-PAR (103) |
-| Apr 23 2036 | VAN | MEX | 2036-R1-VAN, 2036-R1-PAR, 2036-R2-VAN (1058) | 2036-R1-MEX (866) |
-| Apr 23 2036 | LV | TOR | 2036-R1-LV, 2036-R2-CHI, 2036-R2-LV (593) | 2036-R1-NSH (566) |
-| Apr 23 2036 | CHI | LV | 2036-R1-SEA, 2036-R1-PIT (777) | 2036-R1-NSH (566) |
-| Apr 23 2036 | NY | MUN | 2036-R1-BAY, 2036-R1-NY, 2036-R2-LA (564) | 2036-R1-LON (537) |
-| Apr 23 2036 | CIN | MEX | 2036-R1-DC, 2036-R1-MAD (557) | 2036-R1-VAN (509) |
-| Apr 23 2036 | MUN | CIN | 2036-R1-MUN, 2036-R1-BAY, 2036-R1-NY (745) | 2036-R1-VAN (509) |
-| Apr 23 2036 | CIN | DAL | 2036-R1-MUN, 2036-R1-BAY (536) | 2036-R1-CIN (482) |
-| Apr 23 2036 | TOR | MEX | 2036-R1-LV, 2036-R2-CHI, 2036-R2-LV (593) | 2036-R1-STL (456) |
-| Apr 23 2036 | ATL | TOR | 2036-R1-ATL, 2036-R2-ATL, 2036-R3-ATL (482) | 2036-R1-STL (456) |
-| Apr 23 2036 | MAD | PHI | 2036-R1-BAL, 2036-R2-MAD, 2036-R2-BAL (470) | 2036-R1-PHI (432) |
-| Apr 23 2036 | CIN | MAD | 2036-R1-NY, 2036-R2-CIN, 2036-R2-MIA (467) | 2036-R1-PHI (432) |
-| Apr 23 2036 | DAL | LV | 2036-R1-MUN, 2036-R1-BOS (556) | 2036-R1-SEA (414) |
-| Apr 23 2036 | CAR | MEX | 2036-R1-CAR, 2036-R2-CAR (442) | 2036-R1-PAR (379) |
-| Apr 23 2036 | MAD | LV | 2036-R1-NY, 2036-R2-CIN, 2036-R2-MIA (467) | 2036-R1-PIT (363) |
-| Apr 23 2036 | DAL | CHI | 2036-R1-BAY, 2036-R1-DAL (412) | 2036-R1-MIN (347) |
-| Apr 23 2036 | STL | TOR | 2036-R2-STL, 2036-R2-MIN, 2036-R2-DC (430) | 2036-R1-ATL (299) |
-| Apr 23 2036 | MIA | MEX | 2036-R1-CLE, 2036-R3-MIA-comp8, 2036-R3-MIA-comp9 (310) | 2036-R1-LV (278) |
-| Apr 23 2036 | CHI | MIA | 2036-R1-DET, 2036-R1-BAY (437) | 2036-R1-LV (278) |
-| Apr 23 2036 | MUN | MEX | 2036-R2-LA, 2036-R2-MUN, 2036-R4-MUN (290) | 2036-R1-MAD (268) |
-| Apr 23 2036 | CHI | MEX | 2036-R1-DAL, 2036-R3-CHI, 2036-R4-CHI (308) | 2036-R1-DEN (259) |
-| Apr 23 2036 | BAL | MEX | 2036-R1-MIA, 2036-R3-BAL, 2036-R3-BAL-comp1 (287) | 2036-R1-CLE (249) |
-| Apr 23 2036 | TOR | PHI | 2036-R2-STL, 2036-R2-MIN (305) | 2036-R1-BAL (242) |
-| Apr 23 2036 | BOS | TOR | 2036-R2-SEA, 2036-R2-BOS (261) | 2036-R1-BAL (242) |
-| Apr 23 2036 | VAN | LV | 2036-R2-DET, 2036-R3-VAN, 2036-R3-SEA (242) | 2036-R1-BOS (235) |
-| Apr 23 2036 | NO | KC | 2036-R2-NO, 2036-R3-NO (261) | 2036-R1-KC (228) |
-| Apr 23 2036 | PIT | MIA | 2036-R2-PIT, 2036-R3-PIT, 2036-R4-PIT (224) | 2036-R1-BAY (215) |
-| Apr 23 2036 | TOR | LV | 2036-R2-SEA, 2036-R2-ATL (284) | 2036-R1-NY (209) |
-| Apr 23 2036 | MIA | MEX | 2036-R2-PIT, 2036-R3-PIT, 2036-R3-MIA-comp10 (237) | 2036-R1-DAL (197) |
-| Apr 23 2036 | LV | MIA | 2036-R2-CIN, 2036-R2-SEA (321) | 2036-R1-DAL (197) |
-| Apr 24 2036 | MIA | MEX | 2036-R2-CIN, 2036-R2-SEA (321) | 2036-R2-CHI (192) |
-| Apr 24 2036 | SEA | MIA | 2036-R2-LON, 2036-R4-SEA, 2036-R5-SEA (199) | 2036-R2-CHI (192) |
-| Apr 24 2036 | DC | MEX | 2036-R3-LON, 2036-R3-HOU, 2036-R3-DC (196) | 2036-R2-MEX (188) |
-| Apr 24 2036 | MIA | MEX | 2036-R2-LON, 2036-R3-MIA-comp12, 2036-R4-SEA (217) | 2036-R2-TOR (184) |
-| Apr 24 2036 | LV | MIA | 2036-R2-ATL, 2036-R2-DET (229) | 2036-R2-TOR (184) |
-| Apr 24 2036 | MIA | KC | 2036-R2-ATL, 2036-R2-DET (229) | 2036-R2-NO (180) |
-| Apr 24 2036 | LV | MIA | 2036-R2-MIA, 2036-R3-VAN, 2036-R3-SEA (234) | 2036-R2-NO (180) |
+| Apr 23 2028 | MIA | STL | 2028-R1-TOR, 2028-R2-MIA, 2028-R2-DEN (686) | 2028-R1-STL (566) |
+| Apr 23 2028 | PAR | ATL | 2028-R1-PAR, 2028-R2-PAR, 2028-R3-PAR (571) | 2028-R1-HOU (537) |
+| Apr 23 2028 | LV | MIN | 2028-R1-MIN, 2028-R1-LA, 2028-R2-LV (576) | 2028-R1-MEX (509) |
+| Apr 23 2028 | ATL | KC | 2028-R1-PAR, 2028-R1-ATL (578) | 2028-R1-KC (482) |
+| Apr 23 2028 | BOS | PHI | 2028-R1-BAY, 2028-R2-BOS, 2028-R2-LA (555) | 2028-R1-PHI (456) |
+| Apr 23 2028 | SEA | VAN | 2028-R1-BAL, 2028-R1-SEA (609) | 2028-R1-DC (432) |
+| Apr 23 2028 | MIN | STL | 2028-R1-MIN, 2028-R1-LA (481) | 2028-R1-TOR (414) |
+| Apr 23 2028 | PHI | VAN | 2028-R1-BAY, 2028-R2-PHI (495) | 2028-R1-VAN (396) |
+| Apr 23 2028 | MUN | DET | 2028-R1-PIT, 2028-R2-MUN, 2028-R4-MUN (489) | 2028-R1-LON (379) |
+| Apr 23 2028 | ATL | KC | 2028-R1-MAD, 2028-R2-PAR, 2028-R2-ATL (446) | 2028-R1-PAR (363) |
+| Apr 23 2028 | STL | VAN | 2028-R1-MIN, 2028-R1-LA (481) | 2028-R1-BAY (333) |
+| Apr 23 2028 | NY | VAN | 2028-R2-NY, 2028-R2-CIN, 2028-R3-NY (374) | 2028-R1-BAL (321) |
+| Apr 23 2028 | STL | NSH | 2028-R1-DET, 2028-R2-STL (374) | 2028-R1-DAL (309) |
+| Apr 23 2028 | PHI | DET | 2028-R2-BOS, 2028-R2-LA, 2028-R3-PHI (293) | 2028-R1-PIT (268) |
+| Apr 23 2028 | DC | NO | 2028-R2-DC, 2028-R3-MUN, 2028-R4-DC (271) | 2028-R1-NO (235) |
+| Apr 23 2028 | STL | VAN | 2028-R2-MIA, 2028-R2-DAL (275) | 2028-R1-LA (221) |
+| Apr 23 2028 | DAL | KC | 2028-R2-CHI, 2028-R3-DAL (244) | 2028-R1-ATL (215) |
+| Apr 23 2028 | HOU | KC | 2028-R2-HOU, 2028-R3-HOU (250) | 2028-R1-MAD (202) |
+| Apr 23 2028 | STL | NSH | 2028-R2-DEN, 2028-R3-STL, 2028-R4-STL (241) | 2028-R1-DET (197) |
+| Apr 24 2028 | LON | CAR | 2028-R2-LON, 2028-R3-LON (213) | 2028-R2-CAR (192) |
+| Apr 24 2028 | CHI | DET | 2028-R3-CHI, 2028-R3-DC, 2028-R4-CHI (191) | 2028-R2-MUN (184) |
+| Apr 24 2028 | SEA | VAN | 2028-R2-SEA, 2028-R3-SEA, 2028-R4-LON (205) | 2028-R2-NY (180) |
+| Apr 24 2028 | PIT | NSH | 2028-R2-PIT, 2028-R3-PIT, 2028-R4-PIT (189) | 2028-R2-STL (177) |
+| Apr 24 2028 | NSH | KC | 2028-R2-BAL, 2028-R2-DEN (265) | 2028-R2-KC (166) |
+| Apr 24 2028 | NSH | NO | 2028-R2-PIT, 2028-R2-NSH (221) | 2028-R2-DC (159) |
+| Apr 24 2028 | MEX | CAR | 2028-R3-MEX, 2028-R3-BAL, 2028-R4-MEX (164) | 2028-R2-LON (149) |
+| Apr 24 2028 | NSH | KC | 2028-R2-DET, 2028-R3-STL (168) | 2028-R2-PAR (146) |
+| Apr 24 2028 | MIN | VAN | 2028-R2-MIN, 2028-R2-LV (210) | 2028-R2-MIA (143) |
+| Apr 24 2028 | DET | KC | 2028-R2-BOS, 2028-R2-LA (222) | 2028-R2-BAL (136) |
+| Apr 24 2028 | CLE | VAN | 2028-R2-CLE, 2028-R3-CLE (156) | 2028-R2-DAL (132) |
+| Apr 24 2028 | MAD | KC | 2028-R2-MAD, 2028-R3-MAD, 2028-R4-MAD (148) | 2028-R2-DEN (128) |
+| Apr 24 2028 | TOR | VAN | 2028-R3-TOR, 2028-R3-DET, 2028-R4-TOR (134) | 2028-R2-SEA (125) |
+| Apr 24 2028 | KC | NO | 2028-R2-LA, 2028-R2-ATL (198) | 2028-R2-PIT (118) |
+| Apr 24 2028 | NSH | VAN | 2028-R3-PIT, 2028-R3-NSH, 2028-R4-STL (128) | 2028-R2-MIN (115) |
+| Apr 24 2028 | ATL | VAN | 2028-R3-PAR, 2028-R3-ATL, 2028-R4-ATL (121) | 2028-R2-CIN (112) |
+| Apr 24 2028 | DEN | NO | 2028-R3-DEN, 2028-R4-DEN, 2028-R5-DEN (87) | 2028-R3-MUN (83) |
+| Apr 23 2029 | DET | NO | 2029-R1-MUN, 2029-R1-DET, 2029-R2-LON (581) | 2029-R1-NO (537) |
+| Apr 23 2029 | ATL | LV | 2029-R1-ATL, 2029-R2-ATL, 2029-R3-MIN (665) | 2029-R1-LV (509) |
+| Apr 23 2029 | HOU | BOS | 2029-R1-HOU, 2029-R2-BAY, 2029-R3-HOU (550) | 2029-R1-MIN (482) |
+| Apr 23 2029 | STL | MAD | 2029-R1-PIT, 2029-R1-BOS (696) | 2029-R1-LON (456) |
+| Apr 23 2029 | CIN | LV | 2029-R2-NY, 2029-R2-CIN, 2029-R2-MIA (437) | 2029-R1-ATL (432) |
+| Apr 23 2029 | MAD | PHI | 2029-R1-PIT, 2029-R1-BOS (696) | 2029-R1-CIN (414) |
+| Apr 23 2029 | LV | MIA | 2029-R1-SEA, 2029-R2-NY, 2029-R2-ATL (616) | 2029-R1-DEN (396) |
+| Apr 23 2029 | DC | PHI | 2029-R1-DC, 2029-R2-STL, 2029-R2-DC (413) | 2029-R1-PIT (363) |
+| Apr 23 2029 | LV | BOS | 2029-R2-CIN, 2029-R2-MIA, 2029-R3-LV (323) | 2029-R1-HOU (309) |
+| Apr 23 2029 | PHI | NY | 2029-R1-PHI, 2029-R1-DC (437) | 2029-R1-DAL (288) |
+| Apr 23 2029 | BOS | MIA | 2029-R2-BAY, 2029-R2-LV (354) | 2029-R1-LA (278) |
+| Apr 23 2029 | BOS | MIA | 2029-R2-CIN, 2029-R2-BOS, 2029-R2-CHI (424) | 2029-R1-SEA (268) |
+| Apr 23 2029 | PHI | MIA | 2029-R2-STL, 2029-R2-PHI, 2029-R2-DC (307) | 2029-R1-TOR (259) |
+| Apr 23 2029 | NSH | MEX | 2029-R2-NSH, 2029-R2-NO (366) | 2029-R1-BAL (249) |
+| Apr 23 2029 | MIN | MIA | 2029-R2-PIT, 2029-R2-MEX, 2029-R4-MIN (267) | 2029-R1-STL (242) |
+| Apr 23 2029 | CLE | NY | 2029-R2-CLE, 2029-R3-CLE-comp3, 2029-R3-CLE-comp15 (241) | 2029-R1-PHI (228) |
+| Apr 23 2029 | BAL | NO | 2029-R2-BAL, 2029-R3-BAL, 2029-R3-BAL-comp2 (197) | 2029-R1-DET (197) |
+| Apr 24 2029 | KC | MEX | 2029-R2-MAD, 2029-R2-KC (313) | 2029-R2-NSH (192) |
+| Apr 24 2029 | DEN | MIA | 2029-R2-DEN, 2029-R3-DEN-comp20, 2029-R3-DEN-comp22 (194) | 2029-R2-BAY (184) |
+| Apr 24 2029 | SEA | DEN | 2029-R2-SEA, 2029-R3-PIT, 2029-R3-SEA (231) | 2029-R2-BAY (184) |
+| Apr 24 2029 | DEN | NY | 2029-R2-SEA, 2029-R3-PIT, 2029-R3-SEA (231) | 2029-R2-CLE (180) |
+| Apr 24 2029 | BOS | MEX | 2029-R2-MIA, 2029-R3-LV, 2029-R3-BOS (226) | 2029-R2-MAD (177) |
+| Apr 24 2029 | PAR | MEX | 2029-R2-PAR, 2029-R3-PAR (203) | 2029-R2-NO (173) |
+| Apr 24 2029 | MEX | MIA | 2029-R2-PAR, 2029-R2-KC (279) | 2029-R2-LV (169) |
+| Apr 24 2029 | NSH | VAN | 2029-R2-DAL, 2029-R2-LA (247) | 2029-R2-MIN (166) |
+| Apr 24 2029 | NY | MIA | 2029-R2-SEA, 2029-R3-NY (204) | 2029-R2-ATL (159) |
+| Apr 24 2029 | NSH | MIA | 2029-R3-NSH, 2029-R3-MAD, 2029-R4-NSH (185) | 2029-R2-CIN (155) |
+| Apr 24 2029 | MAD | MIA | 2029-R2-TOR, 2029-R3-DAL, 2029-R5-MAD (177) | 2029-R2-DEN (152) |
+| Apr 24 2029 | NO | MIA | 2029-R2-BAL, 2029-R2-DET (202) | 2029-R2-PIT (146) |
+| Apr 24 2029 | ATL | MIA | 2029-R3-ATL, 2029-R3-PHI, 2029-R3-ATL-comp1 (151) | 2029-R2-PAR (143) |
+| Apr 24 2029 | NY | MIA | 2029-R3-PIT, 2029-R3-SEA, 2029-R3-CLE-comp3 (148) | 2029-R2-BOS (139) |
+| Apr 24 2029 | MUN | MIA | 2029-R2-MUN, 2029-R3-MUN, 2029-R4-MUN (154) | 2029-R2-KC (136) |
+| Apr 24 2029 | LON | VAN | 2029-R3-LON, 2029-R3-LON-comp7, 2029-R3-LON-comp17 (126) | 2029-R2-LA (121) |
+| Apr 24 2029 | TOR | LON | 2029-R3-DEN, 2029-R3-TOR, 2029-R4-TOR (127) | 2029-R2-LA (121) |
+| Apr 24 2029 | MEX | MIA | 2029-R2-MIA, 2029-R3-CLE (173) | 2029-R2-SEA (118) |
+| Apr 24 2029 | BOS | MIA | 2029-R3-HOU, 2029-R3-LA, 2029-R4-BOS (121) | 2029-R2-BAL (112) |
+| Apr 23 2030 | LV | MEX | 2030-R1-MUN, 2030-R1-VAN, 2030-R1-LV (1448) | 2030-R1-MEX (1000) |
+| Apr 23 2030 | MEX | BOS | 2030-R1-MUN, 2030-R1-VAN (991) | 2030-R1-SEA (752) |
+| Apr 23 2030 | DC | MIA | 2030-R1-DC, 2030-R2-DC, 2030-R3-DC (661) | 2030-R1-PHI (566) |
+| Apr 23 2030 | LV | BOS | 2030-R1-MAD, 2030-R1-MIA, 2030-R2-LV (650) | 2030-R1-MUN (509) |
+| Apr 23 2030 | CHI | MEX | 2030-R1-CHI, 2030-R2-CHI, 2030-R3-CHI (498) | 2030-R1-LV (456) |
+| Apr 23 2030 | PAR | MIA | 2030-R1-LON, 2030-R1-PIT, 2030-R2-PAR (600) | 2030-R1-DC (432) |
+| Apr 23 2030 | DEN | MIA | 2030-R1-DET, 2030-R2-DEN, 2030-R3-CLE (453) | 2030-R1-CLE (414) |
+| Apr 23 2030 | STL | CAR | 2030-R1-MIN, 2030-R2-VAN, 2030-R3-STL (436) | 2030-R1-CAR (396) |
+| Apr 23 2030 | MIA | BOS | 2030-R1-DET, 2030-R1-LON, 2030-R1-PIT (654) | 2030-R1-HOU (379) |
+| Apr 23 2030 | NSH | BOS | 2030-R1-NSH, 2030-R3-NSH, 2030-R4-NSH (392) | 2030-R1-LA (363) |
+| Apr 23 2030 | NY | KC | 2030-R1-DAL, 2030-R2-NSH, 2030-R2-NY (451) | 2030-R1-DEN (347) |
+| Apr 23 2030 | CIN | BOS | 2030-R1-CIN, 2030-R2-CIN, 2030-R3-CIN-comp1 (351) | 2030-R1-BOS (299) |
+| Apr 23 2030 | PAR | NO | 2030-R2-SEA, 2030-R2-STL, 2030-R3-PAR (382) | 2030-R1-NO (288) |
+| Apr 23 2030 | KC | BAY | 2030-R1-BAL, 2030-R1-DAL (432) | 2030-R1-BAY (278) |
+| Apr 23 2030 | NO | BOS | 2030-R2-SEA, 2030-R2-TOR (324) | 2030-R1-DET (242) |
+| Apr 23 2030 | ATL | BAY | 2030-R2-ATL, 2030-R3-ATL, 2030-R3-CIN (292) | 2030-R1-BAL (235) |
+| Apr 23 2030 | BAY | BOS | 2030-R1-DAL, 2030-R2-ATL (370) | 2030-R1-MIA (228) |
+| Apr 23 2030 | HOU | BOS | 2030-R2-HOU, 2030-R3-TOR, 2030-R3-HOU-comp4 (243) | 2030-R1-CIN (215) |
+| Apr 23 2030 | NO | BOS | 2030-R2-NO, 2030-R2-STL (237) | 2030-R1-LON (209) |
+| Apr 23 2030 | MIA | BOS | 2030-R2-PAR, 2030-R2-DC (347) | 2030-R1-PIT (202) |
+| Apr 23 2030 | MIA | BOS | 2030-R2-DEN, 2030-R2-MIA (246) | 2030-R1-DAL (197) |
+| Apr 24 2030 | LV | BOS | 2030-R2-LA, 2030-R3-LV (217) | 2030-R2-SEA (184) |
+| Apr 24 2030 | MIN | LV | 2030-R2-MIN, 2030-R2-DAL, 2030-R4-MIN (201) | 2030-R2-SEA (184) |
+| Apr 24 2030 | LV | KC | 2030-R2-MIN, 2030-R2-DAL (190) | 2030-R2-KC (180) |
+| Apr 24 2030 | MEX | BOS | 2030-R2-CHI, 2030-R3-MEX (220) | 2030-R2-ATL (173) |
+| Apr 24 2030 | MEX | BAY | 2030-R3-KC, 2030-R3-CHI, 2030-R3-MIN (180) | 2030-R2-MUN (169) |
+| Apr 24 2030 | BAY | BOS | 2030-R3-KC, 2030-R3-ATL, 2030-R3-CHI (214) | 2030-R2-LV (162) |
+| Apr 24 2030 | MIA | BAY | 2030-R3-DC, 2030-R3-CLE, 2030-R3-MIA (181) | 2030-R2-LV (162) |
+| Apr 24 2030 | NO | BOS | 2030-R3-PAR, 2030-R3-NO, 2030-R3-NO-comp9 (168) | 2030-R2-HOU (149) |
+| Apr 24 2030 | CAR | BOS | 2030-R2-DET, 2030-R2-LON (204) | 2030-R2-LA (146) |
+| Apr 24 2030 | NY | KC | 2030-R2-PIT, 2030-R3-NY, 2030-R5-NY (150) | 2030-R2-NSH (136) |
+| Apr 24 2030 | VAN | BOS | 2030-R3-VAN, 2030-R3-MAD, 2030-R4-VAN (138) | 2030-R2-CHI (132) |
+| Apr 24 2030 | PHI | VAN | 2030-R2-MAD, 2030-R4-PHI, 2030-R5-PHI (142) | 2030-R2-CHI (132) |
+| Apr 24 2030 | DAL | BOS | 2030-R3-PHI, 2030-R3-DAL-comp2, 2030-R3-DAL-comp15 (140) | 2030-R2-STL (112) |
+| Apr 24 2030 | PAR | DET | 2030-R3-SEA, 2030-R3-PIT (123) | 2030-R2-BAL (106) |
+| Apr 24 2030 | DET | KC | 2030-R3-SEA, 2030-R3-MUN (158) | 2030-R2-MIN (100) |
+| Apr 23 2031 | KC | MEX | 2031-R1-DET, 2031-R1-KC, 2031-R1-MIN (1086) | 2031-R1-DC (866) |
+| Apr 23 2031 | TOR | MEX | 2031-R1-MIA, 2031-R1-VAN, 2031-R3-TOR (663) | 2031-R1-DET (566) |
+| Apr 23 2031 | CLE | BOS | 2031-R1-STL, 2031-R1-CLE (668) | 2031-R1-BOS (537) |
+| Apr 23 2031 | MEX | DAL | 2031-R1-MIA, 2031-R1-KC (673) | 2031-R1-DAL (482) |
+| Apr 23 2031 | PAR | BOS | 2031-R1-HOU, 2031-R2-STL, 2031-R2-TOR (523) | 2031-R1-STL (432) |
+| Apr 23 2031 | CIN | PAR | 2031-R1-CIN, 2031-R2-CIN, 2031-R2-MUN (591) | 2031-R1-STL (432) |
+| Apr 23 2031 | NSH | CAR | 2031-R1-NSH, 2031-R2-NSH, 2031-R3-NSH (452) | 2031-R1-ATL (414) |
+| Apr 23 2031 | BOS | LV | 2031-R1-DEN, 2031-R1-CLE (494) | 2031-R1-PHI (396) |
+| Apr 23 2031 | VAN | LV | 2031-R1-MEX, 2031-R1-BAL (446) | 2031-R1-LV (379) |
+| Apr 23 2031 | NY | PAR | 2031-R1-NY, 2031-R2-NY, 2031-R3-NY (355) | 2031-R1-CIN (347) |
+| Apr 23 2031 | HOU | LV | 2031-R1-PAR, 2031-R3-HOU, 2031-R3-HOU-comp7 (364) | 2031-R1-SEA (333) |
+| Apr 23 2031 | MEX | HOU | 2031-R1-VAN, 2031-R1-MIN (451) | 2031-R1-SEA (333) |
+| Apr 23 2031 | KC | LV | 2031-R2-CHI, 2031-R2-KC, 2031-R3-KC (358) | 2031-R1-TOR (321) |
+| Apr 23 2031 | HOU | LV | 2031-R1-VAN, 2031-R1-MIN (451) | 2031-R1-PAR (288) |
+| Apr 23 2031 | DC | HOU | 2031-R2-DC, 2031-R3-DC, 2031-R3-MIN (315) | 2031-R1-PAR (288) |
+| Apr 23 2031 | HOU | CAR | 2031-R2-DC, 2031-R3-DC, 2031-R3-MIN (315) | 2031-R1-NSH (278) |
+| Apr 23 2031 | MIA | HOU | 2031-R2-MIA, 2031-R2-MEX, 2031-R3-MIA (320) | 2031-R1-NSH (278) |
+| Apr 23 2031 | NO | LV | 2031-R2-NO, 2031-R3-NO, 2031-R3-PIT (322) | 2031-R1-DEN (259) |
+| Apr 23 2031 | PHI | LV | 2031-R2-PHI, 2031-R2-BAY, 2031-R3-PHI (310) | 2031-R1-MEX (249) |
+| Apr 23 2031 | CAR | LV | 2031-R2-DC, 2031-R2-CAR (369) | 2031-R1-VAN (242) |
+| Apr 23 2031 | HOU | LV | 2031-R2-MIA, 2031-R2-MEX, 2031-R3-MIA (320) | 2031-R1-CLE (235) |
+| Apr 23 2031 | DAL | HOU | 2031-R1-BAY, 2031-R3-DAL-comp4, 2031-R3-DAL-comp19 (259) | 2031-R1-CLE (235) |
+| Apr 23 2031 | HOU | BOS | 2031-R1-BAY, 2031-R3-DAL-comp4, 2031-R3-HOU-comp8 (268) | 2031-R1-HOU (228) |
+| Apr 23 2031 | MAD | HOU | 2031-R2-LA, 2031-R2-DAL (358) | 2031-R1-HOU (228) |
+| Apr 23 2031 | LON | PAR | 2031-R2-LON, 2031-R3-LON (233) | 2031-R1-NY (215) |
+| Apr 23 2031 | CAR | LV | 2031-R2-NSH, 2031-R2-CLE, 2031-R3-DC (313) | 2031-R1-MIN (209) |
+| Apr 23 2031 | ATL | BOS | 2031-R2-ATL, 2031-R3-ATL, 2031-R3-MUN (266) | 2031-R1-BAY (202) |
+| Apr 24 2031 | BOS | HOU | 2031-R2-BOS, 2031-R2-STL (332) | 2031-R2-LA (192) |
+| Apr 24 2031 | BOS | LV | 2031-R2-ATL, 2031-R2-SEA (295) | 2031-R2-DC (188) |
+| Apr 24 2031 | BOS | LV | 2031-R2-TOR, 2031-R2-DEN (251) | 2031-R2-NO (184) |
+| Apr 24 2031 | BOS | BAL | 2031-R3-DET, 2031-R3-BOS, 2031-R3-ATL (223) | 2031-R2-DET (177) |
+| Apr 24 2031 | BAL | LV | 2031-R3-DET, 2031-R3-BOS, 2031-R3-ATL (223) | 2031-R2-CHI (169) |
+| Apr 24 2031 | CAR | HOU | 2031-R3-CAR, 2031-R3-NSH, 2031-R3-MIN (174) | 2031-R2-DAL (166) |
+| Apr 24 2031 | LV | CAR | 2031-R2-ATL, 2031-R2-PHI (308) | 2031-R2-DAL (166) |
+| Apr 24 2031 | VAN | PAR | 2031-R2-VAN, 2031-R3-VAN, 2031-R4-VAN (167) | 2031-R2-LON (162) |
+| Apr 24 2031 | DET | HOU | 2031-R2-MAD, 2031-R3-DET-comp6, 2031-R3-DET-comp21 (172) | 2031-R2-STL (159) |
+| Apr 23 2032 | BOS | LV | 2032-R1-TOR, 2032-R1-BOS (915) | 2032-R1-DC (752) |
+| Apr 23 2032 | TOR | PAR | 2032-R1-DET, 2032-R2-TOR, 2032-R2-NY (569) | 2032-R1-PAR (566) |
+| Apr 23 2032 | NSH | CAR | 2032-R1-NSH, 2032-R2-ATL, 2032-R2-NSH (542) | 2032-R1-CAR (537) |
+| Apr 23 2032 | MIA | PAR | 2032-R1-MUN, 2032-R1-PHI, 2032-R2-KC (562) | 2032-R1-LON (509) |
+| Apr 23 2032 | ATL | LV | 2032-R1-ATL, 2032-R2-DC (599) | 2032-R1-TOR (482) |
+| Apr 23 2032 | PIT | LV | 2032-R1-MIA, 2032-R1-DAL (534) | 2032-R1-BOS (432) |
+| Apr 23 2032 | CLE | LV | 2032-R1-STL, 2032-R2-MEX (490) | 2032-R1-ATL (414) |
+| Apr 23 2032 | BOS | MAD | 2032-R2-BOS, 2032-R2-PIT, 2032-R3-BOS (364) | 2032-R1-SEA (363) |
+| Apr 23 2032 | CIN | VAN | 2032-R1-CIN, 2032-R2-CIN, 2032-R3-CIN (423) | 2032-R1-MIN (347) |
+| Apr 23 2032 | NY | CIN | 2032-R1-NY, 2032-R3-NY, 2032-R4-NY (357) | 2032-R1-MIN (347) |
+| Apr 23 2032 | NO | MAD | 2032-R1-CHI, 2032-R2-NO, 2032-R3-NO (402) | 2032-R1-NO (333) |
+| Apr 23 2032 | MAD | VAN | 2032-R1-MAD, 2032-R1-CHI (452) | 2032-R1-PIT (321) |
+| Apr 23 2032 | CAR | LV | 2032-R1-NSH, 2032-R2-CAR (441) | 2032-R1-STL (309) |
+| Apr 23 2032 | KC | LV | 2032-R1-KC, 2032-R1-CLE (424) | 2032-R1-MIA (299) |
+| Apr 23 2032 | MAD | KC | 2032-R2-BOS, 2032-R2-NO, 2032-R2-PIT (435) | 2032-R1-MIA (299) |
+| Apr 23 2032 | CAR | LV | 2032-R2-ATL, 2032-R2-NSH, 2032-R3-CAR (351) | 2032-R1-NSH (268) |
+| Apr 23 2032 | ATL | CAR | 2032-R2-STL, 2032-R2-DAL, 2032-R3-ATL (306) | 2032-R1-NSH (268) |
+| Apr 23 2032 | CAR | VAN | 2032-R2-STL, 2032-R2-DAL, 2032-R3-ATL (306) | 2032-R1-MAD (249) |
+| Apr 23 2032 | VAN | CAR | 2032-R1-CHI, 2032-R2-LON (372) | 2032-R1-MAD (249) |
+| Apr 23 2032 | PHI | PAR | 2032-R2-BAY, 2032-R2-PHI, 2032-R3-PHI (247) | 2032-R1-MUN (242) |
+| Apr 23 2032 | VAN | LV | 2032-R2-VAN, 2032-R2-STL (281) | 2032-R1-DAL (235) |
+| Apr 23 2032 | LA | VAN | 2032-R2-LA, 2032-R3-LA, 2032-R5-LA (242) | 2032-R1-DAL (235) |
+| Apr 23 2032 | HOU | MEX | 2032-R2-HOU, 2032-R3-HOU, 2032-R4-HOU-comp16 (229) | 2032-R1-BAY (228) |
+| Apr 23 2032 | MEX | HOU | 2032-R2-HOU, 2032-R3-HOU, 2032-R4-MEX (243) | 2032-R1-BAY (228) |
+| Apr 23 2032 | HOU | PAR | 2032-R2-HOU, 2032-R3-HOU, 2032-R4-MEX (243) | 2032-R1-PHI (221) |
+| Apr 23 2032 | VAN | HOU | 2032-R2-LA, 2032-R2-MIA (291) | 2032-R1-PHI (221) |
+| Apr 23 2032 | HOU | LV | 2032-R2-LA, 2032-R2-MIA (291) | 2032-R1-KC (215) |
+| Apr 23 2032 | VAN | CAR | 2032-R2-CIN, 2032-R2-DAL, 2032-R2-CHI (314) | 2032-R1-CHI (202) |
+| Apr 23 2032 | VAN | PAR | 2032-R3-DC, 2032-R3-LA, 2032-R3-ATL (221) | 2032-R1-BAL (197) |
+| Apr 23 2032 | SEA | VAN | 2032-R2-SEA, 2032-R3-SEA, 2032-R4-SEA (227) | 2032-R1-BAL (197) |
+| Apr 24 2032 | MIN | PAR | 2032-R2-MIN, 2032-R3-MIN, 2032-R4-MIN (221) | 2032-R2-DEN (192) |
+| Apr 24 2032 | PIT | MIN | 2032-R2-MAD, 2032-R3-PIT, 2032-R3-PIT-comp6 (202) | 2032-R2-DEN (192) |
+| Apr 24 2032 | MIN | LV | 2032-R2-MAD, 2032-R3-PIT, 2032-R3-PIT-comp6 (202) | 2032-R2-LV (188) |
+| Apr 24 2032 | MAD | MIN | 2032-R2-BAL, 2032-R3-BOS, 2032-R3-NO (218) | 2032-R2-LV (188) |
+| Apr 24 2032 | CAR | LV | 2032-R2-LON, 2032-R2-CIN (285) | 2032-R2-DC (184) |
+| Apr 24 2032 | MIN | LV | 2032-R2-BAL, 2032-R3-BOS, 2032-R3-NO (218) | 2032-R2-MEX (180) |
+| Apr 23 2033 | MIN | ATL | 2033-R1-DEN, 2033-R1-MIN, 2033-R2-MIN (754) | 2033-R1-DC (653) |
+| Apr 23 2033 | HOU | NSH | 2033-R1-CIN, 2033-R2-HOU, 2033-R3-HOU (716) | 2033-R1-NSH (566) |
+| Apr 23 2033 | DEN | ATL | 2033-R1-CAR, 2033-R2-DEN, 2033-R3-DEN (561) | 2033-R1-CLE (537) |
+| Apr 23 2033 | MEX | STL | 2033-R1-BAY, 2033-R2-MEX, 2033-R3-MEX (539) | 2033-R1-DAL (509) |
+| Apr 23 2033 | NY | NSH | 2033-R1-NY, 2033-R1-BAL, 2033-R2-TOR (600) | 2033-R1-CIN (482) |
+| Apr 23 2033 | LV | ATL | 2033-R1-LV, 2033-R2-CIN, 2033-R2-LV (566) | 2033-R1-HOU (456) |
+| Apr 23 2033 | NSH | MAD | 2033-R1-NY, 2033-R1-BAL, 2033-R2-TOR (600) | 2033-R1-MAD (414) |
+| Apr 23 2033 | NSH | VAN | 2033-R2-DC, 2033-R2-NSH, 2033-R2-HOU (520) | 2033-R1-MEX (396) |
+| Apr 23 2033 | MAD | ATL | 2033-R1-NY, 2033-R1-BAL (412) | 2033-R1-CAR (347) |
+| Apr 23 2033 | BOS | PHI | 2033-R1-BOS, 2033-R2-PAR, 2033-R2-BOS (470) | 2033-R1-ATL (333) |
+| Apr 23 2033 | VAN | STL | 2033-R1-MIA, 2033-R2-DC (409) | 2033-R1-BAY (321) |
+| Apr 23 2033 | STL | LA | 2033-R1-MIA, 2033-R2-DC (409) | 2033-R1-LA (309) |
+| Apr 23 2033 | NO | PHI | 2033-R1-NO, 2033-R2-STL, 2033-R2-NO (500) | 2033-R1-PHI (299) |
+| Apr 23 2033 | VAN | MUN | 2033-R2-NSH, 2033-R2-HOU (339) | 2033-R1-MUN (288) |
+| Apr 23 2033 | STL | ATL | 2033-R2-MEX, 2033-R3-STL, 2033-R3-MEX (287) | 2033-R1-MIN (259) |
+| Apr 23 2033 | CIN | PHI | 2033-R1-CHI, 2033-R3-CIN, 2033-R4-MIA (300) | 2033-R1-BOS (242) |
+| Apr 23 2033 | SEA | KC | 2033-R2-CLE, 2033-R3-SEA, 2033-R3-SEA-comp6 (244) | 2033-R1-KC (221) |
+| Apr 23 2033 | MUN | ATL | 2033-R2-NSH, 2033-R2-HOU (339) | 2033-R1-NY (209) |
+| Apr 24 2033 | PHI | DET | 2033-R2-STL, 2033-R2-ATL (299) | 2033-R2-DET (192) |
+| Apr 24 2033 | NY | MAD | 2033-R2-NY, 2033-R2-BAL, 2033-R2-SEA (277) | 2033-R2-TOR (188) |
+| Apr 24 2033 | VAN | LON | 2033-R2-VAN, 2033-R3-VAN, 2033-R4-VAN (223) | 2033-R2-LON (184) |
+| Apr 24 2033 | CAR | VAN | 2033-R2-CAR, 2033-R3-CAR, 2033-R3-CAR-comp9 (233) | 2033-R2-LON (184) |
+| Apr 24 2033 | VAN | LA | 2033-R2-CAR, 2033-R3-CAR, 2033-R3-CAR-comp9 (233) | 2033-R2-DC (180) |
+| Apr 24 2033 | LA | VAN | 2033-R2-CAR, 2033-R2-LA (275) | 2033-R2-DC (180) |
+| Apr 24 2033 | MIA | ATL | 2033-R2-MIA, 2033-R3-MIA, 2033-R3-MIA-comp3 (183) | 2033-R2-NSH (177) |
+| Apr 24 2033 | LV | MIA | 2033-R3-NSH, 2033-R3-CLE, 2033-R3-LV (207) | 2033-R2-NSH (177) |
+| Apr 24 2033 | PIT | KC | 2033-R2-PIT, 2033-R3-PIT, 2033-R3-PIT-comp10 (189) | 2033-R2-CLE (173) |
+| Apr 24 2033 | MIA | PIT | 2033-R3-NSH, 2033-R3-CLE, 2033-R3-LV (207) | 2033-R2-CLE (173) |
+| Apr 24 2033 | PIT | DAL | 2033-R3-NSH, 2033-R3-CLE, 2033-R3-LV (207) | 2033-R2-DAL (169) |
+| Apr 24 2033 | DAL | PIT | 2033-R3-NSH, 2033-R3-CLE, 2033-R3-DAL (230) | 2033-R2-DAL (169) |
+| Apr 24 2033 | PIT | ATL | 2033-R3-NSH, 2033-R3-CLE, 2033-R3-DAL (230) | 2033-R2-CIN (166) |
+| Apr 24 2033 | VAN | ATL | 2033-R2-CAR, 2033-R2-LA (275) | 2033-R2-HOU (162) |
+| Apr 24 2033 | KC | MAD | 2033-R2-PIT, 2033-R2-KC (212) | 2033-R2-MAD (155) |
+| Apr 24 2033 | CHI | ATL | 2033-R2-CHI, 2033-R3-CHI, 2033-R3-CHI-comp16 (164) | 2033-R2-MEX (152) |
+| Apr 24 2033 | DET | CHI | 2033-R2-ATL, 2033-R3-DET (227) | 2033-R2-MEX (152) |
+| Apr 24 2033 | MAD | LON | 2033-R2-BAY, 2033-R2-MUN (261) | 2033-R2-VAN (146) |
+| Apr 23 2034 | ATL | MEX | 2034-R1-DC, 2034-R1-ATL, 2034-R2-SEA (841) | 2034-R1-DAL (752) |
+| Apr 23 2034 | MEX | CIN | 2034-R1-DC, 2034-R1-ATL, 2034-R2-SEA (841) | 2034-R1-CIN (566) |
+| Apr 23 2034 | BOS | BAY | 2034-R1-CLE, 2034-R1-BOS, 2034-R2-BOS (679) | 2034-R1-BAY (537) |
+| Apr 23 2034 | MIN | DC | 2034-R1-MIN, 2034-R1-LA, 2034-R2-MIN (664) | 2034-R1-DEN (509) |
+| Apr 23 2034 | CHI | CIN | 2034-R1-HOU, 2034-R1-PIT (654) | 2034-R1-DC (482) |
+| Apr 23 2034 | KC | NY | 2034-R2-KC, 2034-R2-TOR, 2034-R3-KC (469) | 2034-R1-STL (456) |
+| Apr 23 2034 | NY | MUN | 2034-R1-MIA, 2034-R2-KC, 2034-R2-TOR (650) | 2034-R1-MUN (432) |
+| Apr 23 2034 | MIA | STL | 2034-R2-DEN, 2034-R2-MUN, 2034-R2-MIA (447) | 2034-R1-SEA (414) |
+| Apr 23 2034 | STL | VAN | 2034-R1-MEX, 2034-R2-DEN, 2034-R2-MUN (571) | 2034-R1-VAN (396) |
+| Apr 23 2034 | MUN | PAR | 2034-R1-MIA, 2034-R2-KC (461) | 2034-R1-CAR (379) |
+| Apr 23 2034 | NSH | CIN | 2034-R2-DC, 2034-R2-NSH, 2034-R3-NSH (374) | 2034-R1-HOU (333) |
+| Apr 23 2034 | NY | CIN | 2034-R2-STL, 2034-R2-NY, 2034-R2-BAL (397) | 2034-R1-PIT (321) |
+| Apr 23 2034 | CIN | VAN | 2034-R1-ATL, 2034-R2-CIN (380) | 2034-R1-NY (299) |
+| Apr 23 2034 | VAN | LON | 2034-R1-MEX, 2034-R1-MAD (451) | 2034-R1-LON (288) |
+| Apr 23 2034 | VAN | NO | 2034-R1-ATL, 2034-R2-CIN (380) | 2034-R1-NO (278) |
+| Apr 23 2034 | CIN | PAR | 2034-R2-DC, 2034-R2-STL (328) | 2034-R1-MIA (268) |
+| Apr 23 2034 | VAN | PHI | 2034-R2-DEN, 2034-R2-MUN (328) | 2034-R1-PHI (249) |
+| Apr 23 2034 | CIN | BAY | 2034-R2-SEA, 2034-R2-NSH (301) | 2034-R1-BOS (228) |
+| Apr 23 2034 | HOU | DC | 2034-R2-HOU, 2034-R3-HOU, 2034-R3-HOU-comp11 (227) | 2034-R1-LA (221) |
+| Apr 23 2034 | MUN | CLE | 2034-R2-TOR, 2034-R3-MUN (258) | 2034-R1-DET (215) |
+| Apr 23 2034 | PHI | LON | 2034-R2-DEN, 2034-R2-MUN (328) | 2034-R1-MAD (209) |
+| Apr 23 2034 | VAN | NO | 2034-R2-VAN, 2034-R3-VAN, 2034-R3-LON (271) | 2034-R1-ATL (202) |
+| Apr 23 2034 | CIN | LV | 2034-R2-NY, 2034-R2-BAL, 2034-R3-CIN (314) | 2034-R1-LV (197) |
+| Apr 24 2034 | DC | PAR | 2034-R2-HOU, 2034-R2-MIN (272) | 2034-R2-KC (192) |
+| Apr 24 2034 | NY | PAR | 2034-R3-KC, 2034-R3-DEN, 2034-R3-SEA (230) | 2034-R2-DAL (184) |
+| Apr 24 2034 | LV | NO | 2034-R2-PIT, 2034-R2-NY (265) | 2034-R2-CIN (177) |
+| Apr 24 2034 | ATL | LON | 2034-R2-ATL, 2034-R3-BAL, 2034-R3-ATL (178) | 2034-R2-DEN (169) |
+| Apr 24 2034 | CLE | PAR | 2034-R3-STL, 2034-R3-MUN, 2034-R3-CLE-comp2 (177) | 2034-R2-STL (162) |
+| Apr 24 2034 | NO | BAY | 2034-R2-PIT, 2034-R2-NY (265) | 2034-R2-NSH (146) |
+| Apr 24 2034 | DAL | LON | 2034-R3-DAL, 2034-R3-MEX, 2034-R4-DAL (152) | 2034-R2-CLE (143) |
+| Apr 24 2034 | LON | PAR | 2034-R2-LON, 2034-R2-CHI (240) | 2034-R2-HOU (139) |
+| Apr 24 2034 | LON | BAY | 2034-R2-ATL, 2034-R3-DAL (175) | 2034-R2-PIT (136) |
+| Apr 24 2034 | MEX | PAR | 2034-R2-MEX, 2034-R3-MEX-comp16, 2034-R4-MEX (146) | 2034-R2-MIN (132) |
+| Apr 24 2034 | NY | BAY | 2034-R3-NY, 2034-R3-MIA, 2034-R3-LA (148) | 2034-R2-NY (128) |
+| Apr 24 2034 | MAD | NO | 2034-R2-MAD, 2034-R3-MAD (136) | 2034-R2-NO (121) |
+| Apr 24 2034 | DEN | STL | 2034-R2-DET, 2034-R4-DEN, 2034-R5-DEN (126) | 2034-R2-MIA (118) |
+| Apr 23 2035 | ATL | LON | 2035-R1-BAL, 2035-R1-ATL, 2035-R2-PIT (645) | 2035-R1-MIA (566) |
+| Apr 23 2035 | LA | CHI | 2035-R1-LA, 2035-R1-MEX (569) | 2035-R1-CHI (482) |
+| Apr 23 2035 | NSH | BAY | 2035-R1-MUN, 2035-R2-STL, 2035-R2-NSH (522) | 2035-R1-BAY (456) |
+| Apr 23 2035 | BOS | MAD | 2035-R1-BOS, 2035-R1-DEN (654) | 2035-R1-PHI (432) |
+| Apr 23 2035 | STL | MIN | 2035-R1-LV, 2035-R2-NY, 2035-R3-STL (448) | 2035-R1-TOR (414) |
+| Apr 23 2035 | MIN | CLE | 2035-R1-LV, 2035-R2-NY, 2035-R2-MIN (475) | 2035-R1-NSH (396) |
+| Apr 23 2035 | CLE | PAR | 2035-R1-LV, 2035-R2-SEA, 2035-R2-NY (514) | 2035-R1-DC (379) |
+| Apr 23 2035 | LA | CHI | 2035-R2-MIA, 2035-R2-LA, 2035-R3-LA (365) | 2035-R1-CAR (363) |
+| Apr 23 2035 | NY | MAD | 2035-R1-NY, 2035-R3-TOR, 2035-R3-NY (397) | 2035-R1-BOS (333) |
+| Apr 23 2035 | BOS | MAD | 2035-R2-DET, 2035-R2-DC, 2035-R2-BOS (478) | 2035-R1-DEN (321) |
+| Apr 23 2035 | BAY | CHI | 2035-R1-MUN, 2035-R2-STL (370) | 2035-R1-LA (309) |
+| Apr 23 2035 | CIN | LON | 2035-R1-CIN, 2035-R2-CLE (354) | 2035-R1-CLE (268) |
+| Apr 23 2035 | MAD | LON | 2035-R2-DET, 2035-R2-MAD (358) | 2035-R1-BAL (242) |
+| Apr 23 2035 | ATL | LON | 2035-R2-BAL, 2035-R2-ATL, 2035-R3-BAL (256) | 2035-R1-CIN (235) |
+| Apr 23 2035 | BAY | LON | 2035-R2-BAY, 2035-R2-NSH (315) | 2035-R1-ATL (221) |
+| Apr 23 2035 | MEX | CHI | 2035-R2-MEX, 2035-R3-MEX, 2035-R3-MEX-comp4 (199) | 2035-R1-MUN (197) |
+| Apr 24 2035 | MIN | LON | 2035-R3-DET, 2035-R3-STL, 2035-R3-MIN (206) | 2035-R2-HOU (184) |
+| Apr 24 2035 | DEN | MIN | 2035-R2-DEN, 2035-R3-DEN, 2035-R4-DEN (208) | 2035-R2-HOU (184) |
+| Apr 24 2035 | KC | LON | 2035-R2-TOR, 2035-R3-KC, 2035-R4-KC (209) | 2035-R2-PIT (180) |
+| Apr 24 2035 | MIN | CHI | 2035-R2-DEN, 2035-R3-DEN, 2035-R3-MIN-comp6 (226) | 2035-R2-MIA (177) |
+| Apr 24 2035 | NO | CHI | 2035-R2-NO, 2035-R2-VAN, 2035-R3-NO (271) | 2035-R2-STL (173) |
+| Apr 24 2035 | MAD | NO | 2035-R2-DC, 2035-R2-BOS (289) | 2035-R2-STL (173) |
+| Apr 24 2035 | MAD | LON | 2035-R3-MAD, 2035-R3-TOR, 2035-R3-NY (194) | 2035-R2-MAD (169) |
+| Apr 24 2035 | NO | CHI | 2035-R2-DC, 2035-R2-BOS (289) | 2035-R2-CHI (166) |
+| Apr 24 2035 | NSH | LON | 2035-R2-PAR, 2035-R3-NSH, 2035-R4-NSH (180) | 2035-R2-BAY (162) |
+| Apr 24 2035 | CLE | NSH | 2035-R2-MIN, 2035-R3-DC, 2035-R4-CLE (181) | 2035-R2-BAY (162) |
+| Apr 24 2035 | NSH | LON | 2035-R2-MIN, 2035-R3-DC, 2035-R4-CLE (181) | 2035-R2-NSH (152) |
+| Apr 24 2035 | MUN | NSH | 2035-R2-MUN, 2035-R3-MUN, 2035-R3-MUN-comp9 (158) | 2035-R2-NSH (152) |
+| Apr 24 2035 | NSH | CHI | 2035-R2-MUN, 2035-R3-MUN, 2035-R3-MUN-comp9 (158) | 2035-R2-DC (149) |
+| Apr 24 2035 | PHI | PAR | 2035-R3-PIT, 2035-R3-PHI, 2035-R4-PHI (168) | 2035-R2-SEA (143) |
+| Apr 24 2035 | LV | PHI | 2035-R2-LV, 2035-R3-LV (160) | 2035-R2-SEA (143) |
+| Apr 24 2035 | PHI | CHI | 2035-R2-LV, 2035-R3-LV, 2035-R5-PHI (168) | 2035-R2-BOS (139) |
+| Apr 24 2035 | HOU | CHI | 2035-R3-HOU, 2035-R3-HOU-comp2, 2035-R4-HOU (142) | 2035-R2-LA (132) |
+| Apr 24 2035 | MIA | HOU | 2035-R3-MIA, 2035-R3-MIA-comp5, 2035-R3-MIA-comp10 (141) | 2035-R2-LA (132) |
+| Apr 24 2035 | HOU | DAL | 2035-R3-MIA, 2035-R3-MIA-comp5, 2035-R3-MIA-comp10 (141) | 2035-R2-DAL (128) |
+| Apr 24 2035 | DAL | HOU | 2035-R3-MIA, 2035-R3-MIA-comp5, 2035-R3-MIA-comp10 (141) | 2035-R2-DAL (128) |
+| Apr 23 2036 | KC | LV | 2036-R1-STL, 2036-R1-DAL, 2036-R1-NSH (1264) | 2036-R1-BAL (1000) |
+| Apr 23 2036 | CAR | NO | 2036-R1-MUN, 2036-R1-DC, 2036-R3-MIA (853) | 2036-R1-NO (752) |
+| Apr 23 2036 | CHI | CAR | 2036-R1-LV, 2036-R1-MAD, 2036-R2-CHI (761) | 2036-R1-NO (752) |
+| Apr 23 2036 | NO | LON | 2036-R1-MUN, 2036-R1-DC (778) | 2036-R1-LON (566) |
+| Apr 23 2036 | MUN | NO | 2036-R1-VAN, 2036-R3-MUN, 2036-R3-VAN (573) | 2036-R1-LON (566) |
+| Apr 23 2036 | NY | LV | 2036-R1-NY, 2036-R2-DET, 2036-R2-NY (582) | 2036-R1-STL (537) |
+| Apr 23 2036 | LV | LON | 2036-R1-DAL, 2036-R1-NSH (727) | 2036-R1-MUN (456) |
+| Apr 23 2036 | ATL | LV | 2036-R1-DEN, 2036-R1-MIN (639) | 2036-R1-MUN (456) |
+| Apr 23 2036 | DEN | NO | 2036-R2-DEN, 2036-R2-DAL, 2036-R2-DC (437) | 2036-R1-VAN (432) |
+| Apr 23 2036 | CAR | PAR | 2036-R1-LV, 2036-R1-MAD (572) | 2036-R1-PAR (414) |
+| Apr 23 2036 | NO | CAR | 2036-R1-PHI, 2036-R2-NO, 2036-R2-DEN (587) | 2036-R1-PAR (414) |
+| Apr 23 2036 | CIN | LV | 2036-R1-CIN, 2036-R2-STL, 2036-R2-CIN (547) | 2036-R1-DEN (396) |
+| Apr 23 2036 | VAN | LON | 2036-R2-BAL, 2036-R2-VAN, 2036-R2-MAD (447) | 2036-R1-DAL (379) |
+| Apr 23 2036 | CAR | PAR | 2036-R1-PHI, 2036-R2-CHI (438) | 2036-R1-LV (363) |
+| Apr 23 2036 | NO | CAR | 2036-R2-DAL, 2036-R2-DC, 2036-R3-NO (368) | 2036-R1-LV (363) |
+| Apr 23 2036 | LV | LON | 2036-R1-NY, 2036-R1-CIN (569) | 2036-R1-NSH (347) |
+| Apr 23 2036 | BAY | LV | 2036-R1-BAY, 2036-R2-BAY (413) | 2036-R1-NSH (347) |
+| Apr 23 2036 | LV | PAR | 2036-R1-BAY, 2036-R1-MIN (531) | 2036-R1-DET (333) |
+| Apr 23 2036 | CAR | LON | 2036-R2-NO, 2036-R2-DEN, 2036-R2-DAL (486) | 2036-R1-DC (321) |
+| Apr 23 2036 | DET | CAR | 2036-R1-TOR, 2036-R3-DET, 2036-R3-DET-comp12 (322) | 2036-R1-DC (321) |
+| Apr 23 2036 | CAR | LON | 2036-R1-TOR, 2036-R2-DC (371) | 2036-R1-NY (309) |
+| Apr 23 2036 | NSH | CAR | 2036-R2-MIA, 2036-R2-NSH, 2036-R3-DEN (378) | 2036-R1-NY (309) |
+| Apr 23 2036 | LV | PAR | 2036-R2-STL, 2036-R2-DET, 2036-R2-NY (445) | 2036-R1-BAY (288) |
+| Apr 23 2036 | SEA | LV | 2036-R1-MEX, 2036-R3-SEA, 2036-R3-SEA-comp13 (296) | 2036-R1-BAY (288) |
+| Apr 23 2036 | PHI | LA | 2036-R1-HOU, 2036-R2-PHI (340) | 2036-R1-CAR (278) |
+| Apr 23 2036 | CAR | PHI | 2036-R2-MIA, 2036-R2-NSH (312) | 2036-R1-CAR (278) |
+| Apr 23 2036 | BOS | LON | 2036-R2-BOS, 2036-R2-CAR (302) | 2036-R1-CIN (259) |
+| Apr 23 2036 | LA | BOS | 2036-R1-HOU, 2036-R1-PIT (450) | 2036-R1-CIN (259) |
+| Apr 23 2036 | LA | PAR | 2036-R1-CLE, 2036-R2-LA (315) | 2036-R1-PHI (249) |
+| Apr 23 2036 | NY | LON | 2036-R2-SEA, 2036-R2-TOR, 2036-R3-NY (291) | 2036-R1-TOR (235) |
+| Apr 23 2036 | PAR | BOS | 2036-R1-MAD, 2036-R1-CLE (406) | 2036-R1-HOU (228) |
+| Apr 23 2036 | ATL | LV | 2036-R2-ATL, 2036-R3-ATL, 2036-R4-ATL (258) | 2036-R1-MEX (215) |
+| Apr 23 2036 | BAL | BOS | 2036-R2-HOU, 2036-R3-BAL, 2036-R4-BAL (215) | 2036-R1-MAD (209) |
+| Apr 23 2036 | CAR | LON | 2036-R3-NO, 2036-R3-DEN, 2036-R3-DET (208) | 2036-R1-KC (202) |
+| Apr 23 2036 | LA | CAR | 2036-R2-PHI, 2036-R3-LV, 2036-R3-LA (225) | 2036-R1-KC (202) |
+| Apr 23 2036 | PIT | BOS | 2036-R2-LV, 2036-R3-MAD, 2036-R4-PIT (199) | 2036-R1-CLE (197) |
 
 ## GM philosophies (B9)
 
 | Team | Win now | Analytics | Ruthless | Aggressive | Trades picks | FA spender | Labels |
 |---|---|---|---|---|---|---|---|
-| New York Skyline | 6 | 11 | 7 | 12 | 12 | 6 | Balanced |
-| Boston Freedom | 8 | 12 | 7 | 6 | 2 | 17 | Balanced |
-| Philadelphia Founders | 6 | 10 | 15 | 7 | 8 | 10 | Ruthless |
-| Toronto Voyageurs | 13 | 15 | 7 | 7 | 14 | 5 | Moneyball |
-| DC Statesmen | 13 | 13 | 7 | 18 | 6 | 12 | Balanced |
-| Baltimore Harbormasters | 4 | 12 | 9 | 4 | 17 | 13 | Balanced |
-| Pittsburgh Forge | 11 | 5 | 1 | 15 | 13 | 4 | Gambler, Old guard |
-| Cleveland Iron | 11 | 8 | 8 | 8 | 8 | 15 | Balanced |
-| Miami Sol | 16 | 4 | 9 | 14 | 3 | 1 | Balanced |
-| Atlanta Firebirds | 6 | 14 | 8 | 9 | 5 | 5 | Moneyball, Patient builder |
-| Carolina Charm | 12 | 10 | 14 | 3 | 9 | 3 | Balanced |
-| Nashville Troubadours | 15 | 9 | 6 | 20 | 8 | 14 | All in |
-| London Swans | 14 | 11 | 18 | 14 | 10 | 13 | Ruthless |
-| Munich Monks | 10 | 9 | 12 | 11 | 20 | 12 | Balanced |
-| Paris Lumière | 13 | 10 | 16 | 10 | 11 | 17 | Ruthless |
-| Madrid Imperials | 11 | 10 | 11 | 3 | 11 | 19 | Balanced |
-| Chicago Blizzard | 20 | 20 | 12 | 4 | 8 | 19 | All in |
-| Detroit Chrome | 15 | 9 | 20 | 13 | 12 | 9 | Ruthless |
-| Minneapolis Pines | 9 | 7 | 14 | 18 | 2 | 7 | Balanced |
-| Cincinnati Monarchs | 9 | 11 | 15 | 15 | 8 | 12 | Ruthless |
-| Kansas City Twisters | 10 | 13 | 9 | 5 | 9 | 15 | Balanced |
-| St. Louis Archers | 12 | 9 | 2 | 8 | 5 | 10 | Balanced |
-| Denver Prospectors | 5 | 13 | 3 | 12 | 19 | 8 | Balanced |
-| Las Vegas Neon | 5 | 10 | 9 | 18 | 10 | 6 | Balanced |
-| Dallas Wranglers | 13 | 7 | 16 | 9 | 9 | 15 | Ruthless |
+| New York Skyline | 20 | 15 | 8 | 8 | 4 | 9 | Balanced |
+| Boston Freedom | 14 | 14 | 14 | 8 | 6 | 13 | Balanced |
+| Philadelphia Founders | 11 | 6 | 17 | 9 | 8 | 14 | Ruthless |
+| Toronto Voyageurs | 16 | 15 | 9 | 11 | 18 | 7 | Moneyball |
+| DC Statesmen | 16 | 5 | 1 | 12 | 9 | 12 | Old guard |
+| Baltimore Harbormasters | 10 | 12 | 20 | 4 | 11 | 13 | Ruthless |
+| Pittsburgh Forge | 13 | 8 | 13 | 8 | 17 | 10 | Balanced |
+| Cleveland Iron | 12 | 7 | 12 | 17 | 10 | 10 | Balanced |
+| Miami Sol | 20 | 8 | 8 | 6 | 16 | 12 | Balanced |
+| Atlanta Firebirds | 6 | 14 | 2 | 2 | 8 | 10 | Balanced |
+| Carolina Charm | 7 | 13 | 16 | 17 | 11 | 6 | Ruthless |
+| Nashville Troubadours | 2 | 9 | 11 | 10 | 17 | 16 | Balanced |
+| London Swans | 11 | 9 | 7 | 3 | 7 | 3 | Balanced |
+| Munich Monks | 16 | 10 | 19 | 11 | 13 | 5 | Ruthless |
+| Paris Lumière | 5 | 7 | 5 | 3 | 10 | 6 | Balanced |
+| Madrid Imperials | 9 | 10 | 19 | 7 | 11 | 9 | Ruthless |
+| Chicago Blizzard | 16 | 9 | 11 | 8 | 4 | 17 | All in |
+| Detroit Chrome | 14 | 6 | 3 | 10 | 10 | 1 | Old guard |
+| Minneapolis Pines | 10 | 11 | 17 | 13 | 4 | 12 | Ruthless |
+| Cincinnati Monarchs | 3 | 8 | 11 | 9 | 13 | 17 | Balanced |
+| Kansas City Twisters | 12 | 13 | 6 | 8 | 15 | 10 | Balanced |
+| St. Louis Archers | 16 | 17 | 8 | 15 | 4 | 16 | All in |
+| Denver Prospectors | 15 | 13 | 3 | 14 | 6 | 13 | All in |
+| Las Vegas Neon | 14 | 7 | 12 | 11 | 4 | 3 | Balanced |
+| Dallas Wranglers | 17 | 13 | 9 | 12 | 15 | 12 | Balanced |
 | Houston Slicks | 12 | 8 | 4 | 20 | 8 | 8 | Balanced |
-| New Orleans Bayou | 8 | 12 | 12 | 4 | 6 | 11 | Balanced |
-| Mexico City Quetzales | 9 | 16 | 6 | 2 | 5 | 15 | Balanced |
-| Los Angeles Comets | 15 | 8 | 12 | 8 | 17 | 7 | Balanced |
-| Bay Area Fog | 12 | 5 | 17 | 17 | 10 | 16 | Ruthless |
-| Seattle Evergreens | 14 | 11 | 10 | 9 | 15 | 15 | Balanced |
-| Vancouver Orcas | 4 | 5 | 17 | 5 | 10 | 17 | Ruthless |
+| New Orleans Bayou | 15 | 11 | 14 | 17 | 8 | 11 | Balanced |
+| Mexico City Quetzales | 10 | 6 | 16 | 16 | 15 | 12 | Gambler, Ruthless |
+| Los Angeles Comets | 12 | 14 | 6 | 8 | 12 | 13 | Balanced |
+| Bay Area Fog | 16 | 6 | 14 | 6 | 8 | 13 | All in |
+| Seattle Evergreens | 11 | 19 | 6 | 14 | 6 | 11 | Balanced |
+| Vancouver Orcas | 4 | 14 | 3 | 10 | 19 | 20 | Balanced |

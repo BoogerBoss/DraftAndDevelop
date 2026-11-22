@@ -218,3 +218,51 @@ TEST_CASE("roster: same seed, same year (determinism)")
     CHECK(same);
     CHECK(season_hash(a.w().history[0]) == season_hash(b.w().history[0]));
 }
+
+TEST_CASE("roster: practice-squad protections follow the pro weekly rule (queue 7): up to 4, each with a length")
+{
+    Franchise f(DataDir(), {"stage4-8", 2027});
+    World& w = f.w();
+    REQUIRE(w.rules.roster.practiceSquadProtectionScope == "week");
+    f.run_until(w.year.weekGames[1] + 1); // just after week 2's game day
+    const int wk = w.current_week();
+    // AI teams protected this week only, never more than the limit, and only players another team would poach
+    int protectedNow = 0;
+    for (const auto& t : w.L.teams) {
+        int n = 0;
+        for (const Player* p : w.on_team(t.id, Status::PracticeSquad))
+            if (w.files.at(p->id).psProtected) {
+                ++n;
+                CHECK(w.files.at(p->id).psProtectThroughWeek >= wk - 1); // set on week 2's game day; the week has turned
+            }
+        CHECK(n <= w.rules.roster.practiceSquadProtected);
+        protectedNow += n;
+    }
+    CHECK(protectedNow > 0);
+    // the user's lengths: this week only, three weeks, indefinitely
+    const std::string team = w.L.teams[0].id;
+    auto ps = w.on_team(team, Status::PracticeSquad);
+    REQUIRE(ps.size() >= 3);
+    for (Player* p : ps) unprotect_player(w, team, p->id);
+    CHECK(protect_player(w, team, ps[0]->id, 1).empty());
+    CHECK(protect_player(w, team, ps[1]->id, 3).empty());
+    CHECK(protect_player(w, team, ps[2]->id, 0).empty());
+    CHECK(w.files.at(ps[0]->id).psProtectThroughWeek == wk);
+    CHECK(w.files.at(ps[1]->id).psProtectThroughWeek == wk + 2);
+    CHECK(w.files.at(ps[2]->id).psProtectThroughWeek == kProtectIndefinitely);
+    // a fifth is over the limit
+    for (std::size_t i = 3; i < ps.size(); ++i) protect_player(w, team, ps[i]->id, 1);
+    int n = 0;
+    for (Player* p : ps) n += w.files.at(p->id).psProtected;
+    CHECK(n <= w.rules.roster.practiceSquadProtected);
+    // two weeks on: "this week" has ended, three weeks and indefinitely still hold
+    expire_protections(w, wk + 2);
+    CHECK_FALSE(w.files.at(ps[0]->id).psProtected);
+    CHECK(w.files.at(ps[1]->id).psProtected);
+    CHECK(w.files.at(ps[2]->id).psProtected);
+    expire_protections(w, wk + 3);
+    CHECK_FALSE(w.files.at(ps[1]->id).psProtected);
+    CHECK(w.files.at(ps[2]->id).psProtected);
+    // only practice-squad players can be protected
+    CHECK_FALSE(protect_player(w, team, w.on_team(team, Status::Roster).front()->id, 1).empty());
+}

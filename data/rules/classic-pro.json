@@ -334,7 +334,7 @@
     "practiceSquadMaxAccruedSeasons": 2,
     "practiceSquadInternationalSlot": 1,    // outside the 16
     "practiceSquadProtected": 4,
-    "practiceSquadProtectionScope": "season", // season (Rob's choice, A2) | week (pro rule)
+    "practiceSquadProtectionScope": "week",   // week (the pro rule, Rob 2026-11-21, #12) | season (the old A2 choice)
     "elevationsPerGame": 2,
     "elevationsPerPlayerPerSeason": 3,
     "poachedPlayerActiveWeeks": 3,          // a poached PS player must be kept / paid on the active roster this long

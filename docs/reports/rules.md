@@ -922,7 +922,7 @@ Every rule the sim must read (design Topic 1 #20). This league uses **Classic pr
 | roster.practiceSquadInternationalSlot | 1 | 1 |
 | roster.practiceSquadMaxAccruedSeasons | 2 | 2 |
 | roster.practiceSquadProtected | 4 | 4 |
-| roster.practiceSquadProtectionScope | "season" | "season" |
+| roster.practiceSquadProtectionScope | "week" | "week" |
 | roster.practiceSquadSize | 16 | 16 |
 | roster.practiceSquadVeterans | 6 | 6 |
 | roster.pupMinGames | 4 | 4 |

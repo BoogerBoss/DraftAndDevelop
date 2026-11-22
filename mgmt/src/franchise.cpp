@@ -662,6 +662,51 @@ void ai_season_end(World& w)
     for (auto& [id, f] : w.files) f.elevated = false;
 }
 
+// Queue 7 (#12, Rob 2026-11-21): the pro weekly rule. On game day (with the Wednesday injury report) protections that
+// ran out end, then each team fills its free slots for this week only, best first by its own #9 value times the
+// poaching risk: the share of other teams whose poach bar at his group he clears (their second keeper + poachMargin).
+// Longer protections a team chose (indefinitely or X weeks) stay. Poaching runs the Tuesday after the game.
+void weekly_protections(World& w, int wk)
+{
+    expire_protections(w, wk);
+    std::map<std::pair<std::string, std::string>, double> bars;
+    auto bar = [&](const std::string& team, const std::string& g) {
+        const auto key = std::make_pair(team, g);
+        auto it = bars.find(key);
+        if (it != bars.end()) return it->second;
+        auto ks = keepers(w, team, g);
+        const double b = (ks.size() >= 2 ? w.value(*ks[1], team) : 0) + w.policy.poachMargin;
+        bars.emplace(key, b);
+        return b;
+    };
+    const double others = static_cast<double>(std::max<std::size_t>(1, w.L.teams.size() - 1));
+    for (const auto& t : w.L.teams) {
+        const std::string& team = t.id;
+        auto ps = w.on_team(team, Status::PracticeSquad);
+        int free = w.rules.roster.practiceSquadProtected;
+        for (const Player* p : ps) free -= w.files.at(p->id).psProtected;
+        if (free <= 0) continue;
+        std::vector<std::pair<double, Player*>> scored;
+        for (Player* p : ps) {
+            if (w.files.at(p->id).psProtected) continue;
+            int risk = 0;
+            for (const auto& u : w.L.teams)
+                if (u.id != team && w.value(*p, u.id) > bar(u.id, p->group)) ++risk;
+            if (risk > 0) scored.push_back({w.value(*p, team) * (risk / others), p});
+        }
+        std::stable_sort(scored.begin(), scored.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        int n = 0;
+        for (const auto& [s, p] : scored) {
+            if (n >= free) break;
+            PlayerFile& f = w.file(p->id);
+            f.psProtected = true;
+            f.psProtectThroughWeek = wk;
+            ++n;
+        }
+        if (n > 0) w.log_tx(team, "protect", "", std::to_string(n) + " practice-squad players protected this week");
+    }
+}
+
 void play_game_day(World& w)
 {
     int wk = 0;
@@ -681,6 +726,7 @@ void play_game_day(World& w)
                     if (p->group == g && !w.injured(*p) && elevate_player(w, team, p->id).empty()) ++have;
                 }
             }
+    if (w.rules.roster.practiceSquadProtectionScope == "week") weekly_protections(w, wk); // queue 7
     for (const auto& team : playing) {
         health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt, the Wednesday report
         practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
@@ -808,14 +854,6 @@ void ai_roster_daily(World& w)
                 const std::string from = target->teamId;
                 if (poach_player(w, team, target->id).empty()) fill_active_roster(w, from);
             }
-        }
-        // weekly protections when the rule is per week
-        if (w.rules.roster.practiceSquadProtectionScope == "week" && wk > 0 && w.today == w.year.weekGames[static_cast<std::size_t>(std::max(0, wk - 2))] + 2) {
-            auto ps = w.on_team(team, Status::PracticeSquad);
-            std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
-            std::vector<std::string> prot;
-            for (std::size_t i = 0; i < ps.size() && static_cast<int>(prot.size()) < w.rules.roster.practiceSquadProtected; ++i) prot.push_back(ps[i]->id);
-            set_protected(w, team, prot);
         }
     }
 }

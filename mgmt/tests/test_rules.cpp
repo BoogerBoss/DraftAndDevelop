@@ -55,7 +55,7 @@ TEST_CASE("rules: catch-up items from the pro rules review are in the data with 
     CHECK(c.roster.practiceSquadVeterans == 6);
     CHECK(c.roster.practiceSquadInternationalSlot == 1);
     CHECK(c.roster.practiceSquadProtected == 4);
-    CHECK(c.roster.practiceSquadProtectionScope == "season"); // A2: Rob's choice
+    CHECK(c.roster.practiceSquadProtectionScope == "week"); // #12 (Rob 2026-11-21): the pro weekly rule
     CHECK(c.roster.elevationsPerGame == 2);
     CHECK(c.roster.injuredReserveMinGames == 4);
     CHECK(c.roster.injuredReserveReturns == 8);
