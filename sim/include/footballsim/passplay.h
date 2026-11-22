@@ -202,11 +202,17 @@ struct ReadStep {
 // classic QB keeps the concept's read_at and a 7-yard drop.
 enum class Drop : std::uint8_t { Quick, Rhythm, Deep };
 const char* to_string(Drop d);
-Scalar drop_set_time(Drop d);  // s
+Scalar drop_set_time(Drop d);  // s, from the gun
+// Under centre (QB realism step 2, research 12 4.1): the same drops as 3-, 5- and 7-step drops from the
+// centre's hands, set later - quick 0.85 s, rhythm 1.30, deep 1.70; with a play fake the drop after it
+// is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.15 = 1.70).
+Scalar drop_set_time_uc(Drop d);  // s
 Scalar drop_depth(Drop d);     // yards behind the line
 // The shotgun snap reaches the QB this long after the snap (s; T, est.): with the read engine he
 // can't drop or throw before he has it.
 inline constexpr Scalar kGunSnapTime = Scalar(0.30);
+// Under centre the exchange is hand to hand: he has it this long after the snap (s; T, est.).
+inline constexpr Scalar kUcSnapTime = Scalar(0.10);
 // How the side's chosen before the snap (12 2.6): the concept's own preference by shell.
 enum class SidePref : std::uint8_t { None, Smash, CurlFlat, Verticals };
 
@@ -419,6 +425,7 @@ struct PassReport {
     Scalar separation = -1;        // m: target's nearest defender at the throw
     int covered_by = -1;           // ... who that was (defender slot 0-6; -1 a dropped lineman or nobody)
     Scalar air_yards = 0;          // where it was caught, past the line
+    Scalar throw_depth = 0;        // where the throw was aimed (yards past the line; throwaways included)
     Scalar yards = 0;              // net gain on the play
     Scalar end_time = 0;
     bool fumbled = false;
@@ -467,6 +474,7 @@ struct PassReport {
     bool motion = false;           // a receiver was in motion at the snap (the QB knew man or zone)
     DefPackage package = DefPackage::Auto; // the defence's package as played (Base / Nickel / Dime / BigNickel)
     bool te_flex = false;          // the tight end was flexed into the slot
+    bool under_center = false;     // the pass was from under centre (QB realism step 2)
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant played (#34 round 4)
     Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant played
     Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant played
@@ -535,6 +543,10 @@ struct PassSetup {
     // 11 personnel: the tight end flexed out into the slot (a detached Y, rulebook section 30) instead
     // of in-line.
     bool te_flex = false;
+    // Under centre (QB realism step 2; passes only): the QB takes the snap from the centre 1.4 yd deep
+    // and drops (3 / 5 / 7 steps) instead of catching the shotgun snap 5 yd deep. Designed runs and
+    // concepts with their own set time (the bubble, the RB screen) stay in the gun.
+    bool under_center = false;
     // Pre-snap motion (Rob 2026-11-19; 10 and 11 personnel, passes): the slot away from the tight
     // end (the right slot in 10) is in motion at the snap.
     bool motion = false;
@@ -736,6 +748,10 @@ private:
     bool read_veto(int i, Scalar extra);
     void reidentify(Scalar t, Scalar set);
     void start_step(Scalar at);
+    bool uc_ = false;                  // under centre this play (a pass with no set time of its own)
+    Scalar snap_time() const { return uc_ ? kUcSnapTime : kGunSnapTime; }
+    Vec2 launch_point() const; // where the rush and the line play to (his set spot on an under-centre drop)
+    Scalar set_time(const PassConcept& c) const; // when the drop ends and he reads, the fake included
     // Route conversions (routes.cpp, 12 3.2-3.4).
     void convert_routes();
     void routes_to_sticks();

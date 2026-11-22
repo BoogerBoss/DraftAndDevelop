@@ -839,6 +839,157 @@ int run_targets(int games)
     return 0;
 }
 
+// QB realism, step 1 (docs/handoffs/sim-qb-realism.md): time to throw by concept, drop and read step;
+// how dropbacks end (sacks, scrambles, throwaways); target shares by position (the tight end on his
+// own). te_level > 0 sets the home tight end to that level (the #34 grid's setter) and counts only
+// the home offense; otherwise both teams, even.
+int run_qbstats(int games, int te_level)
+{
+    const auto& book = playbook();
+    const std::size_t nc = book.size();
+    std::function<void(Team&, int)> te_set;
+    for (const Slot& s : slots())
+        if (std::string(s.id) == "TE") te_set = s.set;
+    // Per game: [0..nc) concepts, then drops (3), then kinds: hot, step 0..3+, checkdown-ish (back), pressured, clean.
+    enum { kDrops = 3, kKinds = 10 };
+    const std::size_t rows = nc + kDrops + kKinds;
+    struct Acc { double n = 0, t = 0; };
+    struct G {
+        std::vector<Acc> ttt;
+        double drop = 0, sack = 0, scr = 0, away = 0, thrown = 0, uc = 0, pa = 0, uc_pa = 0, uc_sack = 0, pa_sack = 0;
+        double tgt[6] = {0, 0, 0, 0, 0, 0}; // outside WR, slot WR, TE, 2nd TE / FB, RB, (total)
+        double air = 0, air_n = 0;
+        double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
+        double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
+    };
+    std::vector<G> out(static_cast<std::size_t>(games));
+    par_for(games, [&](int g) {
+        GameSetup gs;
+        gs.teams[0] = even_team("Home");
+        gs.teams[1] = even_team("Away");
+        if (te_level > 0 && te_set) te_set(gs.teams[0], te_level);
+        gs.seed = 41000ULL + std::uint64_t(g) * 7919ULL;
+        Game game(gs);
+        G& a = out[std::size_t(g)];
+        a.ttt.assign(rows, Acc{});
+        for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+            const PassSetup ps = game.setup_for_next();
+            if (game.over()) break;
+            if (!game.pending()) continue;
+            const int off = game.state().offense;
+            PassPlay pp(ps);
+            const PassReport r = pp.run();
+            game.apply(r);
+            if (te_level > 0 && off != 0) continue;
+            if (ps.run >= 0 || ps.play < 0 || std::size_t(ps.play) >= nc) continue;
+            a.drop += 1;
+            if (std::size_t(ps.play) < 32) { auto& c = a.cs[ps.play]; c[r.under_center ? 2 : 0] += 1; c[r.under_center ? 3 : 1] += r.outcome == PassOutcome::Sack; }
+            a.uc += r.under_center;
+            a.uc_sack += r.under_center && r.outcome == PassOutcome::Sack;
+            a.pa_sack += book[std::size_t(ps.play)].fake > 0 && r.outcome == PassOutcome::Sack;
+            a.pa += book[std::size_t(ps.play)].fake > 0;
+            a.sack += r.outcome == PassOutcome::Sack;
+            a.scr += r.scramble;
+            a.away += r.thrown_away;
+            if (r.outcome == PassOutcome::Sack || r.scramble || r.time_to_throw < 0) continue;
+            a.thrown += 1;
+            const double t = r.time_to_throw;
+            auto add = [&](std::size_t k) { a.ttt[k].n += 1; a.ttt[k].t += t; };
+            add(std::size_t(ps.play));
+            add(nc + std::size_t(book[std::size_t(ps.play)].drop));
+            const std::size_t kb = nc + kDrops;
+            if (r.hot_thrown) add(kb + 0);
+            else if (r.read_step >= 0) add(kb + 1 + std::size_t(std::min(r.read_step, 3)));
+            if (r.target == 4) add(kb + 5);
+            add(kb + (r.pressured ? 6 : 7));
+            add(kb + (r.under_center ? 9 : 8));
+            a.uc_pa += r.under_center && book[std::size_t(ps.play)].fake > 0;
+            if (r.thrown_away || r.target < 0) continue;
+            const int te = r.te_flex ? (ps.te_side > 0 ? 1 : 2) : pp.tight_end();
+            const int t2 = pp.second_tight_end() >= 0 ? pp.second_tight_end() : pp.fullback();
+            const int k = r.target;
+            const int pos = k == te ? 2 : k == t2 ? 3 : k == 4 ? 4 : (k == 0 || k == 3) ? 0 : 1;
+            a.tgt[pos] += 1;
+            a.tgt[5] += 1;
+            a.cmp[pos] += r.outcome == PassOutcome::Complete;
+            a.yds[pos] += r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
+            a.air += r.throw_depth;
+            a.air_n += 1;
+        }
+    });
+    G t;
+    t.ttt.assign(rows, Acc{});
+    for (const G& a : out) {
+        for (std::size_t k = 0; k < rows; ++k) { t.ttt[k].n += a.ttt[k].n; t.ttt[k].t += a.ttt[k].t; }
+        for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) t.cs[c][k] += a.cs[c][k];
+        t.uc_sack += a.uc_sack; t.pa_sack += a.pa_sack;
+        t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
+        t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.thrown += a.thrown;
+        for (int k = 0; k < 6; ++k) t.tgt[k] += a.tgt[k];
+        for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
+        t.air += a.air; t.air_n += a.air_n;
+    }
+    std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, tight end set to the level" : "both offenses, even teams");
+    if (te_level > 0) std::printf("tight end level %d\n", te_level);
+    std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,
+                100 * t.scr / t.drop, 100 * t.away / t.drop, 100 * (t.sack + t.scr + t.away) / t.drop);
+    auto row = [&](const char* name, const Acc& x) {
+        if (x.n < 1) return;
+        std::printf("  %-22s %6.0f throws, %4.1f%% of them, average time to throw %.2f s\n", name, x.n, 100 * x.n / t.thrown, x.t / x.n);
+    };
+    Acc all;
+    for (std::size_t c = 0; c < nc; ++c) { all.n += t.ttt[c].n; all.t += t.ttt[c].t; }
+    std::printf("time to throw (snap to release), all throws incl. throwaways: %.2f s (NFL ~2.8 s)\n", all.t / all.n);
+    std::printf("under centre %.1f%% of dropbacks (NFL ~20%%); play-action %.1f%% of dropbacks, under centre on %.1f%% of the thrown ones\n", 100 * t.uc / t.drop,
+                100 * t.pa / t.drop, 100 * t.uc_pa / std::max(1.0, t.pa));
+    std::printf("sack rate: from the gun %.1f%%, from under centre %.1f%%; on play-action %.1f%%\n", 100 * (t.sack - t.uc_sack) / std::max(1.0, t.drop - t.uc),
+                100 * t.uc_sack / std::max(1.0, t.uc), 100 * t.pa_sack / std::max(1.0, t.pa));
+    std::printf("by drop:\n");
+    const char* dn[3] = {"quick (1-step)", "rhythm (3-step)", "deep (5-step)"};
+    for (int d = 0; d < 3; ++d) row(dn[d], t.ttt[nc + std::size_t(d)]);
+    std::printf("by read step:\n");
+    const char* kn[kKinds] = {"pre-snap hot", "first read", "second read", "third read", "fourth+ read", "to the back", "pressured", "clean pocket", "from the gun", "from under centre"};
+    for (int k = 0; k < kKinds; ++k) row(kn[k], t.ttt[nc + kDrops + std::size_t(k)]);
+    std::printf("by concept:\n");
+    for (std::size_t c = 0; c < nc; ++c) {
+        row(book[c].name, t.ttt[c]);
+        const auto& x = t.cs[std::min<std::size_t>(c, 31)];
+        if (x[2] > 0) std::printf("      sacks: gun %.1f%% of %.0f, under centre %.1f%% of %.0f\n", 100 * x[1] / std::max(1.0, x[0]), x[0], 100 * x[3] / x[2], x[2]);
+    }
+    std::printf("target shares (thrown at a receiver): outside WR %.1f%%, slot WR %.1f%%, tight end %.1f%%, 2nd TE / FB %.1f%%, back %.1f%%\n",
+                100 * t.tgt[0] / t.tgt[5], 100 * t.tgt[1] / t.tgt[5], 100 * t.tgt[2] / t.tgt[5], 100 * t.tgt[3] / t.tgt[5], 100 * t.tgt[4] / t.tgt[5]);
+    {
+        const char* pn[5] = {"outside WR", "slot WR", "tight end", "2nd TE / FB", "back"};
+        for (int k = 0; k < 5; ++k)
+            if (t.tgt[k] > 0) std::printf("  %-12s caught %4.1f%% of targets, %4.1f yards per target\n", pn[k], 100 * t.cmp[k] / t.tgt[k], t.yds[k] / t.tgt[k]);
+    }
+    std::printf("average depth of target %.1f yards past the line (NFL ~7.5-8)\n", t.air / t.air_n);
+    return 0;
+}
+
+// QB realism step 1: the tight end's grid value split into catching and blocking (99 each, paired seeds).
+int run_te_split(int games)
+{
+    const auto base = run(games, false, nullptr);
+    struct P { const char* name; std::function<void(Team&)> mod; };
+    const P parts[3] = {
+        {"receiving only (route_running, hands, speed, release, ball_skills, anticipation)", [](Team& t) {
+             skill(t.tight_end, 99, {&S::route_running, &S::hands, &S::speed, &S::release, &S::ball_skills, &S::anticipation});
+             apply_profile("TE", t, 99);
+         }},
+        {"blocking only (te_block)", [](Team& t) { line(t.te_block, 99, {&L::strength, &L::technique, &L::footwork, &L::anticipation}); }},
+        {"both (the grid's setter)", [](Team& t) {
+             for (const Slot& s : slots())
+                 if (std::string(s.id) == "TE") s.set(t, 99);
+         }},
+    };
+    for (const P& p : parts) {
+        const Cell c = compare(base, run(games, false, p.mod));
+        std::printf("TE 99 %-80s %+.2f points a game (se %.2f), pass yards an attempt %.2f, a carry %.2f\n", p.name, c.margin, c.se, c.avg.ypa, c.avg.ypc);
+    }
+    return 0;
+}
+
 // One-on-one pass rush (#34 step 4): a tackle (the grid's OL setter) at 60 / 75 / 99 against an end
 // (the edge setter) at 60 / 75 / 99, rusher win rate (sack, pressure, blocker down, hold) and sack rate.
 int run_line_drill(int reps)

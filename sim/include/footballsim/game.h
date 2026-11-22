@@ -128,10 +128,16 @@ struct Rules {
     // this share of snaps - early downs, and 3rd and 4th and 4+ (a passing down). Draft estimates.
     Scalar te_flex_rate = Scalar(0.15);
     Scalar te_flex_rate_passing = Scalar(0.40);
+    // Under centre (QB realism step 2; rulebook section 12): the share of passes taken from under centre,
+    // by personnel (10, 11, 12, 21, 13, 22), then scaled: play-action x3 (capped at 0.85), 3rd / 4th
+    // and 4+ to go x0.25, 2 or fewer to go x1.5, the two-minute drill x0.15. Est. from the NFL's ~20% of
+    // dropbacks from under centre, most of them play-action, mostly from heavy sets.
+    std::array<Scalar, 6> under_center_rate{Scalar(0.02), Scalar(0.12), Scalar(0.40), Scalar(0.50), Scalar(0.55), Scalar(0.65)};
     // Consistency (Rob 2026-11-19; proposal #31; docs/rulebook.md section 23). Every number a
     // placeholder to tune. Off days: one roll per player per game from consistency (1, 10, 20 -
     // interpolated between), a drop in rating points to his technical and mental ratings for the game.
-    std::array<Scalar, 3> off_day_chance{Scalar(0.35), Scalar(0.20), Scalar(0.05)};
+    // Chance 50% / 30% / 5% (Rob 2026-11-22: less forgiving; was 35% / 20% / 5%).
+    std::array<Scalar, 3> off_day_chance{Scalar(0.50), Scalar(0.30), Scalar(0.05)};
     std::array<int, 3> off_day_min{2, 1, 1};
     std::array<int, 3> off_day_max{6, 4, 2};
     // Lapses: per player per snap from concentration (1, 10, 20); a lapse is a late reaction on that

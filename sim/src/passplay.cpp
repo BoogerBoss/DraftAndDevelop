@@ -257,6 +257,7 @@ const char* to_string(Drop d)
 }
 
 Scalar drop_set_time(Drop d) { return d == Drop::Quick ? Scalar(0.65) : d == Drop::Rhythm ? Scalar(0.95) : Scalar(1.35); }
+Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? Scalar(0.85) : d == Drop::Rhythm ? Scalar(1.30) : Scalar(1.70); }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
 const char* to_string(ThrowReason r)
@@ -538,7 +539,10 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
     report_.slant = setup.slant;
     // Shotgun; a sneak is from under center (1.4 yd deep: the centre's body is in front of him).
     const bool sneak = setup.sneak && setup.run >= 0 && setup.full_line;
-    qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(sneak ? 1.4 : 5), 0}, {1, 0});
+    uc_ = setup.under_center && setup.run < 0 && setup.full_line && !setup.classic_qb && setup.play >= 0 &&
+          playbook()[static_cast<std::size_t>(setup.play)].set_time <= 0;
+    report_.under_center = uc_;
+    qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(sneak || uc_ ? 1.4 : 5), 0}, {1, 0});
     report_.sneak = sneak;
     // On a designed run the back lines up on the side away from the hole and takes the handoff
     // running across the QB's face (the usual shotgun zone mesh).
@@ -1012,7 +1016,7 @@ void PassPlay::step(const Input* human)
         // Set and throwing: no new decisions until the ball is out.
     } else if (phase_ == PlayPhase::Dropback && is_run()) {
         qb_in = run_qb_ai();
-    } else if (phase_ == PlayPhase::Dropback && !setup_.classic_qb && w_.time() < kGunSnapTime) {
+    } else if (phase_ == PlayPhase::Dropback && !setup_.classic_qb && w_.time() < snap_time()) {
         // The snap is on its way back to him: nothing to do yet (a button held now is the hike).
         if (human) {
             prev_buttons_ = human->buttons;
@@ -1785,6 +1789,7 @@ void PassPlay::release()
         if (td <= tb + Scalar(0.15)) jump_ticks_ = std::max(1, static_cast<int>(std::lround(tb * kTicksPerSecond)));
     }
     report_.time_to_throw = w_.time();
+    report_.throw_depth = ball_target_.x / kMetresPerYard; // where it was aimed, past the line
     report_.separation = separation_of(target);
     {
         const Body& tr = w_.body(receivers_[std::size_t(target)]);
@@ -3172,8 +3177,8 @@ void PassPlay::after_step()
     if (phase_ == PlayPhase::Dropback) {
         ball_.pos = {w_.body(qb_).pos, Scalar(1.2)};
         // The gun snap in flight: from the centre's hands to the QB's.
-        if (!is_run() && !setup_.classic_qb && w_.time() < kGunSnapTime) {
-            const Scalar f = w_.time() / kGunSnapTime;
+        if (!is_run() && !setup_.classic_qb && w_.time() < snap_time()) {
+            const Scalar f = w_.time() / snap_time();
             const Vec2 c{Scalar(-0.4), 0};
             ball_.pos = {c + (w_.body(qb_).pos - c) * f, Scalar(0.4) + Scalar(0.8) * f};
         }
@@ -3293,12 +3298,23 @@ void PassPlay::check_rush()
 
 // The line: four blocker/rusher pairs, the center helping inside; at the throw everyone lets go
 // and the rushers chase the ball.
+// Under centre (QB realism step 2): the rushers and the line play to the launch point - his set spot -
+// while he's still dropping to it, not to where he is (T: aimed at him 1-5 yd deep, the ends turned
+// inside at once and 22-31% of the non-play-action drops were sacks, 7% from the gun).
+Vec2 PassPlay::launch_point() const
+{
+    const Vec2 q = w_.body(qb_).pos;
+    if (!uc_ || phase_ != PlayPhase::Dropback || boot_y_ != 0) return q;
+    const Scalar set = -yards(drop_depth(pass_concept().drop));
+    return q.x > set ? Vec2{set, q.y} : q;
+}
+
 void PassPlay::line_inputs(std::vector<BodyInput>& frame)
 {
     // On a run the line blocks for the back the whole play: each blocker stays between his man
     // and the ball, and a defender who's still engaged fights the block (his pursuit input from
     // the contact system is overridden while hands are on).
-    const Vec2 qb = is_run() ? w_.body(receivers_[4]).pos : w_.body(qb_).pos;
+    const Vec2 qb = is_run() ? w_.body(receivers_[4]).pos : launch_point();
     if (is_run()) {
         // Zone blocking: until the back is through the line, each blocker works to the side of his
         // man that faces the hole (playside), not wherever the back happens to be.

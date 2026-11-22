@@ -45,7 +45,7 @@ TEST_CASE("off days follow consistency, and only ever take away")
         int c;
         double lo, hi; // off-day share of players
     };
-    for (const Band& b : {Band{20, 0.03, 0.07}, Band{10, 0.17, 0.23}, Band{1, 0.31, 0.39}}) {
+    for (const Band& b : {Band{20, 0.03, 0.07}, Band{10, 0.27, 0.33}, Band{1, 0.46, 0.54}}) {
         double off = 0, players = 0, drop = 0;
         for (int g = 0; g < 200; ++g) {
             Game game(with_traits(9000 + std::uint64_t(g), b.c, 10));

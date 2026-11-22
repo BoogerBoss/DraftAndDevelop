@@ -1,0 +1,139 @@
+# QB realism: review (sim session)
+
+Brief: `docs/handoffs/sim-qb-realism.md`. Each step below: what was measured or built, the numbers, and the
+choices Rob should check. Nothing here has been played with a controller.
+
+How to read the numbers: **time to throw** is the average, in seconds, from the snap to the ball leaving his
+hand. **Shares** are percentages of passes thrown at a receiver. **Yards per target** are the average yards
+gained per pass thrown at that receiver, including incompletions. "Dropback" means every designed pass
+play: sacks, scrambles and throwaways included.
+
+## Step 1: measure first (before any change)
+
+Tool: `tune --qbstats N [--te L]`: N full AI-vs-AI games on even teams (every rating 75). With `--te L`, the
+home tight end is set to L the way the #34 grid sets him, and only the home offense is counted. `--qbstats N
+--te -1` splits a 99 tight end's grid value into catching and blocking. The play report now carries
+`throw_depth`, where the throw was aimed, so depth of target could be measured.
+
+**How dropbacks end** (400 games, 32,417 dropbacks):
+
+| | Sim | NFL |
+|---|---|---|
+| Sacks | 7.2% | ~6.5-7% |
+| Scrambles | 1.1% | 4.5-6% |
+| Throwaways | 1.6% | 3-5% |
+| Together | 9.8% | ~16% |
+
+The brief quoted 8% together; the sim measures 9.8%. Sacks are at the NFL level already. The whole gap is
+scrambles and throwaways, which are the QB *tendencies* (scramble, throw away). The brief leaves those for
+proposal #74, so the 16% can't be reached in this brief without them. (Question 1.)
+
+**Time to throw** (all throws, throwaways included): **2.26 s** against the NFL's ~2.8 s.
+
+| By drop | Share of throws | Time to throw |
+|---|---|---|
+| Quick (1-step from the gun) | 9.6% | 1.27 s |
+| Rhythm (3-step) | 66.8% | 2.29 s |
+| Deep (5-step) | 23.6% | 2.56 s |
+
+| By read step | Share of throws | Time to throw |
+|---|---|---|
+| Pre-snap hot | 3.0% | 1.70 s |
+| First read | 53.0% | 1.98 s |
+| Second read | 21.5% | 2.80 s |
+| Third read | 8.4% | 2.87 s |
+| Fourth or later | 0.1% | 3.80 s |
+| To the back (any step) | 22.2% | 2.72 s |
+| Under pressure | 22.4% | 2.87 s |
+| Clean pocket | 77.6% | 2.08 s |
+
+By concept, from quickest to slowest: Bubble 0.71 s, Slant-flat 1.45, RB screen 1.41, Smash 2.00, Curl-flat
+2.21, Boot 2.21, Mesh 2.28, Y-option 2.34, Outs 2.34, Four verticals 2.40, Dagger 2.75, PA cross 2.78,
+Stick-nod 2.79.
+
+The short average comes from the **first read**: more than half the throws go there at about 2.0 s. The
+drops themselves are not the cause. Average depth of target is 7.9 yards past the line (NFL ~7.5-8), so the
+quick throws are not too short, just too early and too often to the first read.
+
+**Target shares by position** (passes thrown at a receiver):
+
+| | Average tight end (75) | 99 tight end | NFL |
+|---|---|---|---|
+| Outside receivers | 35.4% | 35.0% | |
+| Slot receivers | 17.7% | 15.4% | |
+| **The tight end** | **18.7%** | **24.2%** | TEs ~20-21% (23.8% in 2025); a top TE ~25-28% (to source in step 4) |
+| Second TE / fullback | 6.4% | 5.3% | |
+| The back | 21.9% | 20.1% | RBs ~18-20% |
+
+| Per target | Caught | Yards per target |
+|---|---|---|
+| Outside receivers | 71.5% | 9.1 |
+| Slot receivers | 64.4% | 6.7 |
+| Tight end (75) | 60.9% | 9.1 |
+| Tight end (99) | 62.3% | 9.6 |
+| The back | 63.6% | 5.5 |
+
+**What step 1 says about the tight end:**
+- His share is already about right: 18.7% for an average tight end, 24.2% for a 99.
+- His grid value is almost all from catching. Over 3,000 paired games, a 99 tight end is worth +2.42 points a
+  game for his receiving ratings alone, +0.04 for his blocking alone, and +2.81 for both (the grid's setter).
+- His own yards per target rise only 0.5 with a 99. So most of the +2.42 doesn't come through his own
+  targets. It comes through the rest of the offense: the team's yards an attempt go from 7.18 to 7.46. Step 4
+  looks there first.
+- The catch rates are inverted against the NFL, where backs and tight ends catch the most (~75-80% and
+  ~70%) and outside receivers the least (~60%). The sim's back catches 64% and the outside receivers 72%.
+  This is noted for step 4 and the realism test.
+
+## Step 2: under-centre drops
+
+Built (rulebook section 14, "Under centre"):
+- A pass can be taken from under centre. He lines up 1.4 yd deep, has the ball at 0.10 s and drops to the
+  same depths as from the gun.
+- The drops set later: 3-step 0.85 s, 5-step 1.30 s, 7-step 1.70 s (research 12 section 4.1).
+- Play-action from under centre: the drop after the fake is 0.15 s shorter, so it sets at 1.70 s against
+  1.50 s from the gun.
+- The play caller picks it by personnel: 2% of passes from 10 personnel, 12% from 11, 40% from 12, 50% from
+  21, 55% from 13 and 65% from 22.
+  - Play-action triples that, up to 85%.
+  - Short yardage adds half again; long 3rd and 4th downs cut it to a quarter; the last two minutes of a half
+    cut it to 15%.
+  - Never with a flexed tight end. Never for the bubble, the RB screen or designed runs.
+
+The fix it needed: the rushers and the line aimed at where the QB was. Under centre he's 1-5 yd deep for
+the first second, so the ends turned inside at once. 22-31% of the non-play-action drops were sacks, against
+7% from the gun. Now, on an under-centre drop, they play to his **launch point** (his set spot) until he gets
+there, as real rushers do. Under-centre sacks dropped to 6.4%, against the gun's 7.0%.
+
+**Measured** (400 games):
+- Under centre on 17.5% of dropbacks (NFL ~20%), and on 48% of play-action.
+- Time to throw: 2.40 s from under centre, 2.23 s from the gun, 2.26 s overall (was 2.26). The league
+  average hardly moves, because under centre is less than a fifth of dropbacks and the first read still
+  comes at about 2 s.
+- League (400 games, even teams): 23.3 points a team a game, 7.45 yards a pass attempt, 4.12 yards a carry,
+  2.51 sacks a team a game, 67.2% completions. All as before; yards a carry was just under its range before
+  too.
+
+**Choices to check:**
+- The share by personnel and the situation factors are estimates. The NFL total (~20% of dropbacks, mostly
+  play-action, mostly from heavy sets) is matched; the per-personnel split is not sourced.
+- The back lines up where he does in the gun, beside the QB. Under centre he'd usually be behind at ~7 yd.
+  Moving him changes the protection and his routes, so it's left for later.
+- Designed runs stay in the gun. The defence doesn't read the formation, so it can't yet "tip" a run.
+
+## Side change: off days less forgiving (design session, 2026-11-22)
+
+Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
+consistency is now 5% at 20 (unchanged), 30% at 10 (was 20%) and 50% at 1 (was 35%). The drops are
+unchanged. Coaches' off games use the same table (rulebook 23 and 26). At the default that's about 15
+off days a game, up from 10.
+
+What moved (400 full games, same seeds, against the old table): points a team a game 23.3 -> 23.1, yards
+a carry 4.12 -> 4.21, yards a pass attempt 7.45 -> 7.36, sacks a team a game 2.51 -> 2.62, 3rd-down
+conversions 41.5% -> 41.3%. All within the noise, because both teams lose about the same, so there was no
+re-centring. One test was loosened: the big nickel test wanted the sixth DB on more than 100 snaps in one
+game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
+
+## Questions for Rob
+1. Scrambles and throwaways are the QB's tendencies. Should they wait for #74 (so dropbacks end in a sack,
+   scramble or throwaway on ~10% of plays, not ~16%)? Or should the default QB scramble and throw away more
+   now, before #74?

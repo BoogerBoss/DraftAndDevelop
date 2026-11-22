@@ -131,6 +131,6 @@ TEST_CASE("the big nickel's snaps are the sixth defensive back's")
         nickel += game.load(t, kPersonDefender + 2).role_snaps[std::size_t(SnapRole::BigNickel)];
     }
     MESSAGE("big nickel snaps: the sixth DB " << big << ", the nickel corner " << nickel);
-    CHECK(big > 100);
+    CHECK(big > 80); // one game's defensive snaps, less his rest (93 with the 2026-11-22 off-day table)
     CHECK(nickel == 0);
 }

@@ -1399,6 +1399,16 @@ PassSetup Game::setup_for_next()
     }
     // The flexed tight end (section 30): from 11 personnel, more on passing downs.
     if (s.personnel == 11) s.te_flex = u01() < (state_.down >= 3 && dist >= 4 ? r.te_flex_rate_passing : r.te_flex_rate);
+    // Under centre (QB realism step 2): passes only, never with a flexed tight end or a concept with its
+    // own set time (the bubble, the RB screen); heavier sets, play-action and short yardage more.
+    if (s.run < 0 && s.play >= 0 && !s.te_flex && playbook()[std::size_t(s.play)].set_time <= 0) {
+        Scalar p = r.under_center_rate[std::size_t(personnel_slot(s.personnel))];
+        if (playbook()[std::size_t(s.play)].fake > 0) p = min(Scalar(0.85), p * 3);
+        if (state_.down >= 3 && dist >= 4) p *= Scalar(0.25);
+        else if (dist <= 2) p *= Scalar(1.5);
+        if ((state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120) p *= Scalar(0.15);
+        s.under_center = u01() < p;
+    }
 
     // The defensive call sheet (docs/coverage-next.md item 4): the NFL mix, shifted by situation
     // (more man on 3rd and short and in the red zone, more two-high and fire zones on 3rd and long,

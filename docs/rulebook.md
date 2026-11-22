@@ -1032,6 +1032,23 @@ are all his **decisions** rating (r below = decisions / 100).
   at 0.9 s. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
   a line he slides away from rushers within 4 m (after 0.6 s), up to 1.5 m, staying within 3 m of
   the middle and 4-9 yd deep. The classic QB keeps a 7-yd drop and the concept's "reads from".
+- **Under centre** (QB realism step 2, 2026-11-21; R: 12 4.1, times est.): a pass can be taken
+  from the centre's hands instead of the gun. He lines up 1.4 yd deep, has the ball 0.10 s after
+  the snap and drops to the same depths as from the gun, set later: the quick drop is a 3-step
+  (0.85 s), rhythm a 5-step (1.30 s), deep a 7-step (1.70 s). With a play fake the drop after the
+  fake is 0.15 s shorter (he turns his back to the line for the fake): PA from under centre sets
+  at 0.55 + 1.15 = 1.70 s (gun 1.50). The back lines up where he does in the gun (not behind him at
+  7 yd yet). The bubble and the RB screen (their own set times) and designed runs stay in the gun.
+  - **The launch point:** on an under-centre drop the rushers and the line play to his set spot
+    (straight back at the drop's depth) until he gets there, not to where he is (T: aimed at him
+    while he was 1-5 yd deep, the ends turned inside at once and 22-31% of the non-play-action
+    drops were sacks, against 7% from the gun; with the launch point 6.4% against 7.0%).
+  - **The call** (game.cpp; `Rules::under_center_rate`): share of passes by personnel 10 / 11 / 12 /
+    21 / 13 / 22: 2 / 12 / 40 / 50 / 55 / 65%; play-action x3 (at most 85%); 3rd or 4th and 4+
+    x0.25; 2 or fewer to go x1.5; the last two minutes of a half x0.15. Never with a flexed tight
+    end. Est. from the NFL's ~20% of dropbacks from under centre, most of them play-action.
+  - Measured (T; `tune --qbstats 400`): under centre on 17.5% of dropbacks, on 48% of play-action;
+    time to throw 2.40 s from under centre, 2.23 s from the gun; sacks 6.4% / 7.0% of dropbacks.
 - **Anticipation** (R: 12 4.3): he can throw a receiver who'll be out of his break within
   0.30 x decisions s, judging the window at the break point: defenders carried along their run
   (at most 0.4 s), minus 1.8 m per second until the ball gets there.
@@ -2271,17 +2288,21 @@ Every number is a placeholder to tune.
   | Consistency | Off-day chance | Drop (rating points) |
   |---|---|---|
   | 20 | 5% | 1-2 |
-  | 10 | 20% | 1-4 |
-  | 1 | 35% | 2-6 |
+  | 10 | 30% | 1-4 |
+  | 1 | 50% | 2-6 |
 
   Straight lines between. The drop applies for the whole game to his technical and mental
   ratings (receivers and backs: route running, hands, the reads, ball skills and tracking, the
   carrier's moves, vision, ball security; defenders: tackling, block shedding, hit power,
   pursuit, coverage, press; linemen: footwork, technique, anticipation, pursuit, the rush moves;
   the QB: accuracy and decisions). Speed, strength, balance, size, tendencies and the hidden
-  ratings don't move. The tight end's and fullback's blocking sets roll their own. Measured (200
-  games per band): consistency 20 5.7% of players a game (mean drop 1.5), 10 20.4% (2.4), 1 36.3%
-  (4.0). At the default (all 10) a game has about 10 off days among its 50 players.
+  ratings don't move. The tight end's and fullback's blocking sets roll their own. Chances raised 2026-11-22
+  (Rob: less forgiving; were 35% at 1 and 20% at 10, drops unchanged). Measured (200
+  games per band): consistency 20 5.3% of players a game (mean drop 1.5), 10 29.9% (2.5), 1 49.5%
+  (4.0). At the default (all 10) a game has about 15 off days among its 50 players (was 10).
+  League numbers against the old table (400 games, same seeds): points 23.3 -> 23.1, yards a
+  carry 4.12 -> 4.21, yards a pass attempt 7.45 -> 7.36, sacks 2.51 -> 2.62, 3rd downs 41.5% ->
+  41.3%: within the noise, so no re-centring.
 - **Lapses:** each snap, each player lapses with chance by concentration - 1.2% at 1, 0.4% at 10,
   0.1% at 20 (straight lines between), on their own stream (the play calls don't move). A lapse is a
   late reaction on that snap: his anticipation and play recognition (a QB's decisions) down 40
@@ -2554,8 +2575,8 @@ concentration, clutch for players and coaches). Every number a placeholder.
 - **The coaches' minds on game day** (Rob 2026-11-20; #27: the players' hidden traits, shared by the
   head coach and the offensive and defensive coordinators, 1..20; the play-caller's own for his calls -
   section 28 says who calls):
-  - **Consistency - an off game:** rolled at kickoff on the players' off-day table (section 23: 20% at
-    10, 35% at 1, 5% at 20; 1-6 points), x2 on his play-calling and (the head coach) game management
+  - **Consistency - an off game:** rolled at kickoff on the players' off-day table (section 23: 30% at
+    10, 50% at 1, 5% at 20; 1-6 points), x2 on his play-calling and (the head coach) game management
     for the game. One-sided.
   - **Clutch - big moments** (the players' test: a playoff game, overtime, the 4th quarter's last 5
     minutes within 8): both move by (clutch - 10.5) / 9.5 x 5 x 2 points - up to 10 either way. Like
