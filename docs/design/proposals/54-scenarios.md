@@ -1,105 +1,93 @@
 # #54 Contract and roster scenarios — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b (#65 parked, #73 merged into #45). Not current
-until approved. Every number is a placeholder to tune._
+_Status: **revised 2026-11-22 to Rob's simpler shape** (a table of players with a move per line, a two-part summary,
+queue or delegate). For Rob's review. Group 6b (#65 parked, #73 merged into #45). Not current until approved. Every
+number is a placeholder to tune._
 
 ## Where things stand
-- **#11 succession planner (approved):** a Plan view on the Depth chart screen, this season and the next three, five
-  lines under every spot, flags (Hole, Weak starter, Contract cliff, Decline, Thin, Decision dates), your staff's
-  fogged projections, private pencil marks.
-- **#40 cap planner (approved):** four seasons per team, every move priced (extend, tag, trade, restructure, cut, June-1
-  cut, front-load, do nothing) as value change minus cap cost weighted by future tightness. AI teams, your delegated
-  GM and your staff all use it.
-- **#72 contract grades (approved):** your staff grade an offer before you send it.
-- **Missing:** a way to **try moves without making them**: see next seasons' cap, dead money and holes change, keep
-  several plans, compare them, then act on one.
+- **#11 succession planner** (approved): the Plan view, this season and the next three, flags on every spot.
+- **#40 cap planner** (approved): four seasons per team, every move priced; the same engine for AI teams, your
+  delegated GM and your staff. Delegation limits already exist.
+- **#72** (approved): your staff grade an offer before you send it.
+- **Missing:** trying moves without making them, and then acting on them in one go.
 
 ## Principles
-1. **A sandbox on the screens you already use.** Scenarios live in the Plan view and the cap screen, not a new tool.
-2. **The same engine as real moves:** the numbers in a scenario are exactly what would happen (in your staff's fogged
-   view), so there's no surprise when you act.
-3. **Nothing happens until you say so,** and other teams and players still have their say then.
-4. **Few and clear:** a handful of saved plans, compared side by side by what matters.
+1. **Simple:** one table of players, one move per line, a two-part summary on top.
+2. **The same engine as real moves,** so the numbers are what would happen (in your staff's view).
+3. **Nothing happens until you act,** and other teams and players still have their say.
+4. **You choose who does the work:** you, your GM, or a mix.
 
-## Part A: the engine
+## Part A: how it works
 
-### A1. A scenario
-- **A named copy of your plan** (#11's lines plus #40's four-season cap) with moves applied on top. You start one from
-  the Plan view, the cap screen or any player ("Try in a scenario").
-- **Moves you can add:** trade (built in Make a trade, kept as a scenario move instead of sent), cut or June-1 cut,
-  sign a free agent (an offer with its #45 structure), extension, rework, restructure, tag or tender, let a player
-  walk, a draft pick at a projected slot, a retirement you expect, moving a player to another spot.
-- **Order matters:** moves apply in date order (a restructure before free agency frees room for a signing).
+### A1. Add to scenario
+- **"Add to scenario"** wherever a player appears: your roster, other teams' rosters, free agents, waivers, the draft
+  board, trade screens. It adds him as a line in the scenario you pick (or a new one).
+- Your own players and other teams' players go in the same table.
 
-### A2. What it shows
-For each of the four seasons, against the current plan:
-- **Cap:** room, dead money, top-51 or full roster as the season requires, the cash floor (#40), carry-over.
-- **Roster:** #11's flags on every spot (holes filled or created, cliffs, thin spots).
-- **Strength:** your staff's projected team strength by unit and overall (#9 / #11's shared projection, fogged), as
-  words with an arrow (#24).
-- **Picks:** comp picks gained or lost (#40's projection), picks traded.
-- **Grades:** your staff's grade of each move (#72) and of the plan as a whole.
-- **Odds** for moves that need someone else: "trade likely to be accepted", "he'd probably sign" (#24 likelihood
-  words, from your staff's read; never certain).
+### A2. The scenario table
+One row per player added:
 
-### A3. Comparing and keeping
-- **Up to 5 saved scenarios** (placeholder) plus the current plan; **compare any 3 side by side** with the differences
-  highlighted (cap room by season, dead money, holes, strength, grades).
-- **Stale moves are flagged:** if the world changes (a free agent signs elsewhere, an injury, a trade partner's cap
-  changes), the move shows as no longer possible or its numbers update, with the reason.
-- Scenarios last until you delete them or the moves are all past their dates; a quiet note after the season rolls
-  over asks whether to keep them.
+| Column | What it shows |
+|---|---|
+| Player | name, position, age, team, overall as you see it |
+| Contract | his current deal (years left, cap hit) or "Free agent" / "Prospect" |
+| **Move** (toggle) | your players: **Keep · Extend · Restructure · Cut · June-1 cut · Trade away · Let walk**; others: **Sign · Trade for · Claim · Draft** |
+| Terms | filled in from your staff's estimate (the likely contract, the likely trade price), editable |
+| Cap effect | this season and next season, before → after |
+| Odds | whether the other side would agree, as a word (#24 likelihood ladder), for moves that need them |
 
-### A4. Making it real
-- **"Make it real"** on a scenario (or on one move in it) turns its moves into real actions in date order: offers sent
-  (trades, signings, extensions), cuts and restructures done after one confirmation listing everything.
-- Moves that depend on another side can fail; the scenario shows what happened and recalculates the rest.
-- Moves dated later (a June-1 cut, a tag next spring) become **reminders** on the to-do list at their date, not
-  automatic actions.
+Change a toggle and the summary updates at once.
 
-### A5. Your staff and the delegated GM
-- **Staff suggestions:** your GM or cap staff can build a suggested scenario on request ("clear room for next year",
-  "win now", "get younger"), using #44's philosophy and the cap planner. Shown with their reasons; you can keep,
-  edit or ignore it.
-- **The delegated GM's plan** shows as a scenario ("GM's plan") with each move's reason, so you see what he intends
-  before he does it; your delegation limits (#40) still apply.
-- **AI teams** use the same engine internally (they already price moves through the cap planner); you never see
-  their scenarios, only #11's projections of their rosters.
+### A3. The summary (top of the page)
+Only two things:
+- **Cap by season** (this season and the next three): cap room and dead money, now → with the scenario.
+- **Players by position:** how many at each position, now → with the scenario, with the starter's word (#24) where it
+  changes and a flag where a position drops below what the depth chart needs.
+
+### A4. Several scenarios
+- Each scenario is a tab with its own name; duplicate one to try a variation. Up to 5 (placeholder).
+- A line that's no longer possible (he signed elsewhere, he got hurt) is flagged with the reason.
+
+### A5. Make it real: queue or delegate
+- **"Make it real"** turns each line into a **queued deal on your to-do list** (in date order: restructures and cuts
+  before signings), each opening the right screen with the terms filled in (negotiation, Make a trade, the cut
+  confirmation, the draft board).
+- **Delegate per line or all:** each line has **Me / Delegate**, plus **Delegate all**. Delegated lines go to your GM,
+  who works them within your delegation limits (#40) and reports back (done, failed and why, terms changed).
+- Lines dated later (a June-1 cut, next spring's tag) wait on the to-do list until their date.
 
 ### A6. Fog
-- Every number is your staff's view: their projections, their read of other players' and teams' willingness. A
-  scenario can be confidently wrong if your staff are.
+Every number is your staff's view, so a scenario can be confidently wrong if your staff are.
 
 ## Part B: screens
-- **Plan view (#11):** a scenario picker at the top (Current plan, saved scenarios); moves listed in a side panel;
-  flags and lines update live.
-- **Cap screen (#40):** the same picker; four-season cap table with the scenario's differences shaded.
-- **Compare:** up to three scenarios side by side by season.
-- **"Try in a scenario"** on player pages, Make a trade, the free-agency board and negotiation.
+- **Scenarios page** (from Roster and from the cap screen): tabs, the summary, the table, Make it real.
+- **"Add to scenario"** on player rows and pages everywhere.
+- **To-do list:** queued deals from a scenario, grouped under its name.
 
 ## Soak checks
 | Check | Target |
 |---|---|
-| Scenario numbers match the real outcome | a scenario made real gives the same cap and dead money as its projection (exact for your own contracts) |
-| Staff suggestions | sensible by philosophy: "clear room" plans actually free room; "win now" plans raise projected strength |
-| Delegated GM's plan | the moves he makes match the plan he showed, unless the world changed |
+| Scenario vs reality | a line made real gives the same cap effect as shown (exact for your own contracts) |
+| Delegated lines | the GM's results are within your limits and reported with reasons |
 
 ## Build notes
-- A scenario = a list of dated moves over a copy of the team's plan state; recompute with #40's cap planner and #11's
-  projection on change. No side effects until "Make it real".
-- Export: scenarios, their four-season tables and flags, the comparison. Headless first.
+- A scenario = a list of player lines with a move and terms over a copy of the team's plan; recompute with #40's cap
+  planner and #11's depth counts on each change. No side effects until Make it real.
+- Export: scenarios, lines, summary. Headless first.
 
 ## Questions for Rob
-1. **Scenarios on the Plan view and cap screen**, started from anywhere with "Try in a scenario"? _Recommend yes._
-2. **The move list** in A1 (trades, cuts, signings with structure, extensions, reworks, restructures, tags, letting
-   walk, draft picks, expected retirements, position moves)? _Recommend yes._
-3. **What it shows** (cap, roster flags, strength, picks, grades, odds) for four seasons? _Recommend yes._
-4. **Up to 5 saved, compare 3** side by side? _Recommend yes._
-5. **"Make it real"** sends the moves in order, later-dated moves become reminders? _Recommend yes._
-6. **Staff can suggest a scenario** on request, and the delegated GM's plan shows as one? _Recommend yes._
+1. **"Add to scenario"** on any player, yours or others'? _Recommend yes._
+2. **The table with a move toggle per line** (A2's moves)? _Recommend yes._
+3. **The summary shows only cap by season and players by position**? _Recommend yes._
+4. **Make it real queues each deal for you, or delegate per line or all**? _Recommend yes._
+5. **Up to 5 scenarios as tabs**? _Recommend yes._
+
+**Dropped from the first draft (simpler, Rob 2026-11-22):** strength projections, picks and grades in the summary,
+the three-way comparison, staff-suggested scenarios and the GM's plan as a scenario. Your staff's grade still shows
+when a queued deal opens its screen (#72).
 
 ## Suggested backlog items
 - **Pitching a plan to the owner:** take a scenario to the owner's review or a one-off talk (#15) to argue for budget
-  or patience ("rebuild for two years, then contend").
-- **Multi-year team plans:** a named direction for the next seasons (rebuild, retool, contend) that your staff,
-  delegated GM and the media read, tying #44's philosophy, #11's planner and #15's owner goals together.
+  or patience.
+- **Multi-year team direction:** rebuild, retool or contend, read by your staff, delegated GM, the media and the
+  owner's goals.
