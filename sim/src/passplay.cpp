@@ -82,7 +82,9 @@ const Vec2 kReceiverSpots[5] = {{-0.5, 19}, {-1, 9}, {-1, -9}, {-0.5, -19}, {-5,
 // it once it's there. Placement error beyond 20 m grows with the square (weight); the catch loses
 // only a little per metre of air beyond 15 m (open, on target: held about 90% deep, 94% short);
 // adjusting to a deep ball and catching it contested cost more than on a short one.
-constexpr Scalar kDeepPlace = Scalar(12);
+constexpr Scalar kDeepPlace = Scalar(6);     // (QB realism Q4: 12 -> 6, deep completions toward the NFL's ~40%)
+constexpr Scalar kDeepLow = Scalar(1.0);      // QB realism Q4: the deep error's accuracy curve below 75 ...
+constexpr Scalar kDeepHigh = Scalar(3.0);     // ... and above it (the short and medium error keep 4.5)
 constexpr Scalar kDeepDrop = Scalar(0.001);
 constexpr Scalar kDeepDropMax = Scalar(0.03);
 constexpr Scalar kDeepAdjust = Scalar(1.6);     // a deep ball he has to adjust to: x this on the adjustment penalty
@@ -1740,7 +1742,12 @@ void PassPlay::release()
         // 99, 0.73 at 60 (was 0.12 + (1 - accuracy): 0.13 to 0.52).
         const Scalar dist = length(aim - q.pos);
         const Scalar deep = max(Scalar(0), dist - 20) / 30; // deep balls are harder to place: beyond 20 m the error grows with the square
-        const Scalar sigma = Scalar(0.37) * std::exp(Scalar(-4.5) * (accuracy - Scalar(0.75))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
+        // QB realism follow-up (Rob 2026-11-22, Q4): the deep part of the error has its own accuracy curve,
+        // gentler (e^(-k x (accuracy - 0.75)), k = kDeepLow below 75, kDeepHigh above), so a poor QB's deep balls are hard but not
+        // hopeless and an elite one's aren't automatic.
+        const Scalar e_acc = std::exp(Scalar(-4.5) * (accuracy - Scalar(0.75)));
+        const Scalar e_deep = std::exp(-(accuracy >= Scalar(0.75) ? kDeepHigh : kDeepLow) * (accuracy - Scalar(0.75)));
+        const Scalar sigma = Scalar(0.37) * (e_acc * (Scalar(0.4) + dist / 30) + e_deep * kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
             // Throwing with a man in his face: x 1.6, less for a calm pocket QB (#34 fix pass: 1.6 - 1.2 x
             // (pocket - 0.75) - 1.31 at 99, 1.78 at 60).

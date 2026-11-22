@@ -1292,10 +1292,13 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   nearest defender at the catch (that man's spot halfway through the flight, if within 2.5 m), by up
   to 0.6 x 2 x (accuracy - 0.5) m (0.3 m at 75, 0.6 at 99), less the farther the man is.
 - **Placement error:** the aim is off by a random amount with spread
-  sigma = 0.37 x e^(-4.5 x (accuracy - 0.75)) x (0.4 + distance / 30 + 12 x ((distance - 20) / 30)^2) m -
+  sigma = 0.37 x [e^(-4.5 x (accuracy - 0.75)) x (0.4 + distance / 30) + e^(-k x (accuracy - 0.75)) x 6 x
+  ((distance - 20) / 30)^2] m, k = 1.0 below 75 and 3.0 above (QB realism Q4, Rob 2026-11-22: the deep term had
+  the same steep curve and weight 12; a poor QB's deep balls were caught 10%, the league's 29%) -
   the last term only beyond 20 m (Rob 2026-11-18; T): deep balls are hard to place. Accuracy's share
   is 0.37 at 75 as before, 0.12 at 99, 0.73 at 60 (#34 fix pass; it was 0.12 + (1 - accuracy): 0.13
-  to 0.52). About 14% of throws of 20+ air yards land within a metre of where he aimed.
+  to 0.52). Deep balls (20+ yd past the line, `tune --qbrealism 300`): caught 39.7% for an average QB (NFL 39.6%,
+  PFF 2025), 26% for a poor one (60; real ~25-30%), 54% for an elite one (90; the best real deep passers ~47-49%).
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
   - **Pressure:** x(1.6 - 1.2 x (pocket presence - 0.75)) with a rusher within 2.5 m (1.6 at 75,
     1.31 at 99, 1.78 at 60).
