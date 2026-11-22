@@ -42,7 +42,7 @@ TEST_CASE("the coaching adapter: 1-20 staff ratings x 5 into the sim's coaching,
     CHECK(t.coaching.situational_def == 70);
     CHECK(t.coaching.influence_hc == 100);
     CHECK(t.coaching.influence_def == 15);
-    CHECK(t.coaching.st_coach == 50); // no special-teams duty in the record yet
+    CHECK(t.coaching.st_coach == 50); // the record's default special-teams rating (10) x 5
     CHECK(t.hc.game_management == 85);
     CHECK(t.hc.play_calling == 65);
     CHECK(t.hc.consistency == 16);
