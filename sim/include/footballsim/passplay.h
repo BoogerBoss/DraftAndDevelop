@@ -470,6 +470,8 @@ struct PassReport {
     bool nickel_lb_left = false;   // nickel / big nickel: the linebacker in slot 2 (left), the defensive back in 3
     bool run = false;              // a designed run or a QB scramble (outcome Run)
     bool scramble = false;         // the QB ran past the line of scrimmage instead of throwing
+    bool slid = false;             // a scrambling QB gave himself up (slid or stepped out) before the hit
+    bool scramble_sacked = false;  // he took off to scramble but was brought down behind the line (a sack)
     bool out_of_bounds = false;    // the carrier went out (stops the game clock)
     Scalar contact_yards = -1;     // runs: yards gained before first contact
     Scalar pressure_time = -1;
@@ -861,6 +863,7 @@ private:
     void scramble();
     void check_rush();
     Scalar nearest_free_rusher() const;
+    Scalar nearest_rusher() const;      // any rusher on his feet, blocked or not (the pocket closing; Rob 2026-11-22)
     Vec2 predict_route(int i, Scalar t) const;
     Vec2 seen(BodyId id, int lag) const;
     int defender_lag(int i) const;
@@ -1118,6 +1121,7 @@ private:
     ThrowType pending_type_ = ThrowType::Bullet;
     bool pending_away_ = false;
     std::uint16_t prev_buttons_ = 0;
+    bool human_now_ = false;     // a human is driving this tick (the AI QB's slide doesn't apply)
     bool human_seen_ = false;    // a button already held on the human's first tick (the snap) isn't a press
     std::unique_ptr<ContactSystem> contact_; // after the catch
     // Blitz pickups: the center or the back on a blitzing defender.

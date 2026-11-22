@@ -1044,31 +1044,28 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     yet. The whole QB: -6.63 / +5.24.
 - **The QB's tendencies** (#74, approved 2026-11-22; tendencies step 2). What he chooses, never how well.
   They come in on 1-20 (10 = neither end) and the sim reads them on 0-100: `tendency_100` maps 1 -> 0,
-  10 -> 50, 20 -> 100, straight lines between. At 10 everything plays as before (400 games: identical).
+  10 -> 50, 20 -> 100, straight lines between. At 10 the throws-deep and aggression rules play as before; scramble and throw away were raised to the NFL average at 10 (below).
   The **lean** of a tendency t (0-100) is x(0.2 + 1.6 t/100): x0.2 at 1, x1 at 10, x1.8 at 20.
   - **Aggression** (as before, section 23): the window he'll throw into, 0.2 m tighter at 20, 0.2 m wider
     at 1.
   - **Throws deep:** the checkdown waits 1.5 + 0.8 x (t/100 - 0.5) s after the set (1.1 s at 1, 1.9 at
     20), and the deep (20+ yd) window bar is 1.6 - 0.6 x (t/100 - 0.5) m (1.9 at 1, 1.3 at 20). His deep
     accuracy and arm decide whether it works.
-  - **Scramble:** the per-check chance (every 0.1 s with an open lane) is 0.25 x the lean x (0.5 +
-    speed). Above 10 he also looks to run once his first read is gone, not only when his reads are done,
-    with that chance x 2 x (t/100 - 0.5). Speed (a QB speed rating isn't built: 70 for all) and pocket
-    presence decide whether it works.
-  - **Throw away:** the throwaway chance (past his reads, 2 s after the set) is (0.06 + 0.15 x decisions)
-    x the lean, every 0.1 s; with a rusher on him and nobody open, 0.5 x decisions x the lean.
+  - **Scramble:** the scramble lean scales the per-check chance; above and below 10 the early look (once his
+    first read is gone) scales again with the tendency, x(t/100). The full rule is under "The pocket" below.
+    Speed (a QB speed rating isn't built: 70 for all) and pocket presence decide whether it works.
+  - **Throw away:** the lean scales every throwaway chance (under "The pocket" below).
+  - **At 10 (Rob 2026-11-22):** a tendency-10 QB scrambles and throws it away at about the NFL average:
+    scrambles 4.5% of dropbacks (NFL 4.5-6), throwaways 4.6% (NFL 3-5); see "The pocket" below.
   - Measured (`tune --qbstats 400 --probe ID --te T`, the home QB's tendency at 1 / 20, the rest 10;
-    the value is the grid probe, 2,000 fast-mode games, points a game):
+    the value is the grid probe, 2,000 fast-mode games, points a game, give or take about 0.3):
 
     | Tendency at 1 / 20 | What moves | Value |
     |---|---|---|
-    | Throws deep | depth of target 7.2 / 9.1 yd; 66.2 / 63.8% complete; interceptions 2.3 / 2.8% of attempts; 7.42 / 7.90 yards an attempt; sacks 6.5 / 7.4% of dropbacks | -0.34 / +0.66 |
-    | Scramble | scrambles 0.4 / 3.7% of dropbacks; throwaways 2.2 / 1.1% | -0.24 / +0.48 |
-    | Throw away | throwaways 0.5 / 2.0%; sacks 7.2 / 6.8% | +0.38 / -0.10 |
-    | Aggression | depth 7.8 / 8.4 yd; interceptions 2.4 / 2.7%; sacks 7.5 / 6.4% | -0.25 / +0.17 |
-
-    A scramble gains 13 yards on average (NFL about 7-8): the lane check only lets him go into open grass.
-    At 10, scrambles stay 1.2% of dropbacks and throwaways 1.6% (NFL 4.5-6% and 3-5%), as before.
+    | Throws deep | depth of target 7.1 / 9.0 yd; 63.7 / 61.8% complete; interceptions 2.0 / 2.5% of attempts; 7.10 / 7.45 yards an attempt | -0.68 / -0.04 |
+    | Scramble | scrambles 0.3 / 7.2% of dropbacks; sacks 6.2 / 8.1% (more scrambles run down behind the line) | +0.13 / -0.32 |
+    | Throw away | throwaways 1.7 / 6.4%; sacks 8.2 / 7.4%; 65.2 / 61.8% complete | +0.64 / -0.33 |
+    | Aggression | depth 7.7 / 8.2 yd; throwaways 5.5 / 4.1%; interceptions 2.3 / 2.6% | -0.57 / +0.10 |
 
 - **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
@@ -1240,31 +1237,42 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     lateral away from him, then 45 degrees forward-away, forward, forward-toward, lateral toward - with
     no rusher within 3 yd in a 60-degree sector: he sprints out that way (staying 1.5 yd behind the
     line, inside 18 yd), still reading; his placement error is x(1.3 - 0.3 x accuracy).
-  - **Scramble:** checked every 0.1 s after the set once his reads are done, or he's escaped, or it's
-    man with nobody underneath (1-10 yd deep) within 7 yd of the middle: if nobody is within 3 yd of
-    the point 5 yd ahead along his lane (T: the research's 5 almost never opened; and it waits for an
-    escaped QB's first step to pass), he goes with chance (0.10 + 0.30 x 0.5) x (0.5 + 0.25) per check,
-    downhill - half a yard past the line he's a ball carrier.
-  - **Throwaway:** with a rusher within 1.6 m and nobody past the pressure bar, or his reads done and
-    2 s since the set: every 0.1 s (T: the research's per-tick roll threw away nearly every long hold
-    within a few hundredths) with chance 0.06 + 0.3 x 0.5 x decisions, to the sideline past the
-    receiver nearest it, out of bounds and over everyone's head (1 m above the highest catch). Nobody
-    within 10 yd of the spot and he's inside the tackle box: logged as intentional grounding (no
-    penalty yet).
+  - **Scramble** (Rob 2026-11-22: at tendency 10 he scrambles at the NFL average): checked every 0.1 s
+    after the set. **When:** his reads are done, he's escaped, or it's man with nobody underneath (1-10
+    yd deep) within 7 yd of the middle - or, the "early look", from 0.6 s after the set (about when his
+    first read is gone; by the clock, not his read steps, so fast mode plays it the same; from the set
+    if he reads man). **The lane:** nobody within 2.5 yd of the point 5 yd ahead along his lane and
+    nobody within 2 yd of the point 2.5 yd ahead (T: with only the far point, 2% of dropbacks were
+    scrambles run down behind the line), and no rusher, blocked or not, within 3 yd of him. **The chance** per
+    check: 0.6 x the scramble lean (section 14, "The QB's tendencies") x (0.5 + 0.25 speed), x the
+    tendency (0-1, 0.5 at 10) on the early look, x1.6 against man (the backs are turned). Downhill - half a yard
+    past the line he's a ball carrier.
+  - **The slide:** an AI QB on a scramble, a yard past the line, gives himself up (down where he is, no
+    hit) when a defender closes within 3 yd (T: without it a scramble made 13 yards, NFL 7-8). A human
+    QB isn't made to slide. The "seeks contact" tendency will move this (tendencies step 4).
+  - **Throwaway:** every 0.1 s (T: the research's per-tick roll threw away nearly every long hold within
+    a few hundredths) with chance 1.3 x (0.06 + 0.15 x decisions) x the throw-away lean, when: a rusher
+    is within 1.6 m and nobody is past the pressure bar; or his reads are done and it's 2 s since the
+    set; or (Rob 2026-11-22) it's 1.2 s since the set and a free rusher is within 3.5 yd - the pocket
+    closing with nothing there. To the sideline past the receiver nearest it, out of bounds and over
+    everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot and he's inside the
+    tackle box: logged as intentional grounding (no penalty yet).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
-    chance 0.05 + 0.20 x 0.7 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.19 at 75, 0.33 at 99,
-    0.06 at 60; #34 fix pass); he's free of that rusher for 0.5 s and escapes.
+    chance 0.05 + 0.20 x 1.3 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.31 at 75, 0.45 at 99,
+    0.22 at 60; #34 fix pass; 1.3 was 0.7 before the league-average scrambles, re-centring sacks to
+    2.69 a game); he's free of that rusher for 0.5 s and escapes.
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
   downfield), with chance 0.15 + 0.25 x r per tick.
 - **Clock:** 0.35 s before the pass clock ends he throws to the best separation over 1 m, or
   throws it away. The pass clock is 4 s in 7-on-7 and 8 s behind a line.
 
-- **How the pocket plays** (11-on-11 tuner; docs/tuning-eleven.txt): pressure 30%, sacks 4.9% (16% of
-  pressures; NFL 19-21%), scrambles 1.9% of dropbacks (NFL 4.5-6), throwaways 1.2% (3-5), escapes 5.8%.
-  Full games: 2.5 sacks per team (NFL 2.2-2.8; was 3.4). The QB still gets the ball out at 2.0 s (NFL
-  2.8), so he's rarely holding it long enough to scramble, throw it away or be sacked: sack +
-  scramble + throwaway end 8% of dropbacks against about 16% in the NFL.
+- **How the pocket plays** (full games, `tune --qbstats 400`, 2026-11-22): of all dropbacks, sacks 7.7%
+  (2.1% of them scrambles run down behind the line; NFL ~6.5-7), scrambles 4.5% (NFL 4.5-6) at 7.3
+  yards each (NFL 7-8; 94% end in a slide), throwaways 4.6% (NFL 3-5): 16.9% together (NFL ~16%).
+  League (400 games): 21.8 points (23.1 before), 2.69 sacks a team, 4.22 yards a carry (scrambles count
+  as carries, as in the NFL), 7.13 yards a pass attempt, 65.2% completions. Time to throw is still 2.2 s
+  (NFL 2.8).
 
 ### Throwing (both QBs)
 

@@ -25,7 +25,15 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 }
 
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
-constexpr Scalar kBreakSack = Scalar(0.7); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks)
+constexpr Scalar kBreakSack = Scalar(1.3); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31)
+constexpr Scalar kScrambleChance = Scalar(0.6); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average)
+constexpr Scalar kScrambleLane = Scalar(2.5);   // yd: nobody this close to the spot 5 yd ahead
+constexpr Scalar kScrambleMid = Scalar(2.0);   // yd: ...and nobody this close to the spot halfway there
+constexpr Scalar kScrambleMan = Scalar(1.6);   // against man (he reads it): the backs are turned, the lanes stay open longer
+constexpr Scalar kScrambleChase = Scalar(3.0); // yd: he doesn't take off with a free rusher this close (he'd be run down behind the line)
+constexpr Scalar kScrambleAfter = Scalar(0.6); // s after the set: the early look (about when his first read is gone; by the clock, so fast mode plays it the same)
+constexpr Scalar kScrambleEarly = Scalar(1);   // once his first read is gone: x this x tendency (0..1)
+constexpr Scalar kThrowAway = Scalar(1.3);       // the throwaway chance at tendency 10 (Rob 2026-11-22: league average)
 
 } // namespace
 
@@ -73,9 +81,10 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
 
     // Scramble (12 7.2): checked every 0.1 s once his reads are done (or he's escaped past his
     // first step, or it's man with nobody underneath within 7 yd of the middle) - if the point 5 yd
-    // ahead along his lane has nobody within 3 yd (T: the research's 5 almost never opened), he
-    // goes with chance
-    // 0.25 x the scramble lean (tendency_lean: x0.2 at 0, x1 at 50, x1.8 at 100; #74) x (0.5 + speed).
+    // ahead along his lane has nobody within kScrambleLane, halfway there nobody within kScrambleMid,
+    // and no rusher within kScrambleChase of him, he goes with chance kScrambleChance x the scramble
+    // lean (tendency_lean: x0.2 at 0, x1 at 50, x1.8 at 100; #74) x (0.5 + speed), x kScrambleMan
+    // against man (rulebook section 14, "The pocket").
     if (!scramble_ && tick % 6 == 0 && t > set) {
         bool man_bonus = false;
         if (man_read_) {
@@ -85,18 +94,18 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
                 if (p.x > yards(1) && p.x < yards(10) && abs(p.y) < yards(7)) man_bonus = false;
             }
         }
-        // A scrambler (tendency above 50, #74) also looks to run once his first read is gone, with
-        // the chance scaled by how far above 50 he is (none at 50, full at 100).
+        // The early look (#74; Rob 2026-11-22): from kScrambleAfter s after the set (at once if he reads
+        // man) he also looks to run before his reads are done, the chance x the tendency (0..1).
         const Scalar ts = unit(setup_.qb.scramble);
         const bool usual = steps_done || escape_ || man_bonus;
-        const bool early = !usual && ts > Scalar(0.5) && steps_used_ >= 1;
+        const bool early = !usual && t >= set + (man_read_ ? Scalar(0) : kScrambleAfter);
         if (usual || early) { // T: the research waits for his first step to pass after an escape
             const Vec2 dir = escape_ ? normalized_or(escape_dir_ + Vec2{1, 0}, {1, 0}) : Vec2{1, 0};
-            const Vec2 spot = q.pos + dir * yards(5);
+            const Vec2 spot = q.pos + dir * yards(5), mid = q.pos + dir * yards(2.5);
             bool open = true;
             for (const Body& b : w_.bodies())
-                if (b.side == Side::Defense && !b.is_down() && length(b.pos - spot) < yards(3)) open = false; // T: research 5 yd
-            if (open && rng01() < Scalar(0.25) * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? 2 * (ts - Scalar(0.5)) : Scalar(1))) {
+                if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) || length(b.pos - mid) < yards(kScrambleMid))) open = false; // T: research 5 yd; the midpoint too (Rob 2026-11-22: he was run down on the way)
+            if (open && (!setup_.full_line || nearest_rusher() > yards(kScrambleChase)) && rng01() < kScrambleChance * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? kScrambleEarly * ts : Scalar(1)) * (man_read_ ? kScrambleMan : Scalar(1))) {
                 scramble_ = true;
                 scramble_dir_ = dir;
             }
@@ -146,7 +155,7 @@ bool PassPlay::maybe_throw_away()
     const Scalar r = unit(setup_.qb.decisions);
     // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
     // few hundredths and sacks fell to 4.5%.)
-    if (w_.tick() % 6 != 0 || rng01() >= (Scalar(0.06) + Scalar(0.15) * r) * tendency_lean(setup_.qb.throw_away)) return false;
+    if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * tendency_lean(setup_.qb.throw_away)) return false;
     int wide = 0;
     for (int i = 0; i < 5; ++i)
         if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;

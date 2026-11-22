@@ -175,8 +175,7 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 ## Questions for Rob
 1. Scrambles and throwaways are the QB's tendencies. Should they wait for #74 (so dropbacks end in a sack,
    scramble or throwaway on ~10% of plays, not ~16%)? Or should the default QB scramble and throw away more
-   now, before #74? *Answered by events: #74 is approved, and its QB tendencies come right after this
-   step, before the realism test.*
+   now, before #74? *Answered: #74 is approved, and Rob (2026-11-22) set scramble and throw away at 10 to the league average (tendencies review, step 2b): sack + scramble + throwaway now end 16.9% of dropbacks.*
 2. Pre-snap, recognition, progressions and anticipation are worth about 0 points a game today, because the
    QB mostly throws to his first read. Should they be made to matter, e.g. a first read that's covered more
    often, or more value in getting to the second and third reads? Or is it fine for judgement and accuracy to

@@ -867,6 +867,7 @@ int run_targets(int games)
 // how dropbacks end (sacks, scrambles, throwaways); target shares by position (the tight end on his
 // own). te_level > 0 sets the home tight end to that level (the #34 grid's setter) and counts only
 // the home offense; otherwise both teams, even.
+extern int g_fast; // main.cpp: --fast N (qbstats plays the game's default fast mode)
 int run_qbstats(int games, int te_level, const char* id)
 {
     const auto& book = playbook();
@@ -889,7 +890,7 @@ int run_qbstats(int games, int te_level, const char* id)
         double air = 0, air_n = 0;
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
-        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0; // passing (attempts incl. throwaways), 20+ yd completions
+        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
     par_for(games, [&](int g) {
@@ -897,6 +898,7 @@ int run_qbstats(int games, int te_level, const char* id)
         gs.teams[0] = even_team("Home");
         gs.teams[1] = even_team("Away");
         if (te_level > 0 && te_set) te_set(gs.teams[0], te_level);
+        gs.fast.on = g_fast > 0;
         gs.seed = 41000ULL + std::uint64_t(g) * 7919ULL;
         Game game(gs);
         G& a = out[std::size_t(g)];
@@ -919,6 +921,8 @@ int run_qbstats(int games, int te_level, const char* id)
             a.pa += book[std::size_t(ps.play)].fake > 0;
             a.sack += r.outcome == PassOutcome::Sack;
             a.scr += r.scramble;
+            a.scr_sack += r.scramble_sacked;
+            a.slid += r.slid;
             a.away += r.thrown_away;
             if (r.scramble) a.scr_yds += double(r.yards) / kMetresPerYard;
             if (r.outcome == PassOutcome::Complete || r.outcome == PassOutcome::Incomplete || r.outcome == PassOutcome::Interception) {
@@ -966,12 +970,14 @@ int run_qbstats(int games, int te_level, const char* id)
         for (int k = 0; k < 6; ++k) t.tgt[k] += a.tgt[k];
         for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
         t.air += a.air; t.air_n += a.air_n;
-        t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds;
+        t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds; t.scr_sack += a.scr_sack; t.slid += a.slid;
     }
     std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, one slot set to the level" : "both offenses, even teams");
     if (te_level > 0) std::printf("%s set to %d\n", id, te_level);
     std::printf("passing: %.1f%% complete, %.2f yards an attempt, interceptions %.1f%% of attempts, 20+ yd completions %.1f%% of attempts; scramble %.1f yards each\n",
                 100 * t.comp / t.att, t.pyds / t.att, 100 * t.ints / t.att, 100 * t.big / t.att, t.scr_yds / std::max(1.0, t.scr));
+    std::printf("scrambles: %.1f%% of them slid or gave himself up; scrambles brought down behind the line (counted as sacks) %.1f%% of dropbacks\n",
+                100 * t.slid / std::max(1.0, t.scr), 100 * t.scr_sack / t.drop);
     std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,
                 100 * t.scr / t.drop, 100 * t.away / t.drop, 100 * (t.sack + t.scr + t.away) / t.drop);
     auto row = [&](const char* name, const Acc& x) {

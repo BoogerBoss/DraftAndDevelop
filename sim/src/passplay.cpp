@@ -28,6 +28,7 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+constexpr Scalar kSlideNear = Scalar(3); // yd: an AI QB on a scramble gives himself up with a defender this close (Rob 2026-11-22)
 // The slip screen: the linemen on the back's side let their men go this long after the snap (s; T).
 constexpr Scalar kScreenRelease = Scalar(0.9);
 
@@ -1007,6 +1008,7 @@ Vec2 PassPlay::predict_route(int i, Scalar t) const
 void PassPlay::step(const Input* human)
 {
     if (over()) return;
+    human_now_ = human != nullptr;
     std::vector<BodyInput> frame;
 
     // Quarterback (finishing a throwing motion first).
@@ -3219,6 +3221,18 @@ void PassPlay::after_step()
         end(PassOutcome::Complete);
         return;
     }
+    // The slide (Rob 2026-11-22: scrambles at the league average): an AI QB on a scramble, a yard past
+    // the line, gives himself up when a defender closes within kSlideNear - down where he is, no hit.
+    if (report_.scramble && carrier_ == qb_ && !human_now_ && c.pos.x > yards(1)) {
+        for (BodyId d : defenders_) {
+            const Body& b = w_.body(d);
+            if (!b.is_down() && length(b.pos - c.pos) < yards(kSlideNear)) {
+                report_.slid = true;
+                end(PassOutcome::Complete);
+                return;
+            }
+        }
+    }
     if (report_.run && report_.contact_yards < 0 && contact_ && contact_->stats().attempts > 0)
         report_.contact_yards = c.pos.x / kMetresPerYard;
     if (contact_ && contact_->over()) {
@@ -3244,6 +3258,7 @@ void PassPlay::end(PassOutcome o)
     if (contact_) report_.tackling = contact_->stats();
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
+    report_.scramble_sacked = o == PassOutcome::Sack && scramble_;
     if (o != PassOutcome::Complete && o != PassOutcome::Run) ball_.state = BallState::Dead;
     if (setup_.full_line && !is_run()) {
         // Who blocked (13 4.5: the five-man share): the line, the back if he blocked, anyone kept
@@ -3256,6 +3271,17 @@ void PassPlay::end(PassOutcome o)
 }
 
 // Distance from the QB to the closest rusher who isn't locked up with a blocker.
+Scalar PassPlay::nearest_rusher() const
+{
+    Scalar best = 1e9;
+    if (!setup_.full_line) return best;
+    for (BodyId id : rush_bodies()) {
+        const Body& r = w_.body(id);
+        if (!r.is_down()) best = min(best, length(r.pos - w_.body(qb_).pos));
+    }
+    return best;
+}
+
 Scalar PassPlay::nearest_free_rusher() const
 {
     Scalar best = 1e9;
