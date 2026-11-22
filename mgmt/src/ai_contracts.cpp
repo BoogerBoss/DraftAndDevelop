@@ -6,6 +6,7 @@
 #include <cstdio>
 
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/trades.h"
@@ -207,17 +208,24 @@ void ai_tags(World& w)
 {
     const int s = cap_season(w);
     for (const auto& t : w.L.teams) {
+        // tuning (Rob, 2026-11-21): a premium star first (his tag may run to premium.tagMultiplier x his market
+        // value), then the best other young star (fair value only)
+        const Json& P = w.negotiationData.at("starRetention").at("premium");
         Player* best = nullptr;
+        bool bestPremium = false;
         for (const auto& [id, c] : w.contracts) {
             if (c.teamId != t.id || c.last_real_season() != s || c.kind == "practice_squad") continue;
             Player* p = w.player(id);
-            if (!p || p->overall < 82 || p->age > 30) continue;
-            if (!best || p->overall > best->overall) best = p;
+            if (!p) continue;
+            const bool prem = premium_star(w, t.id, *p);
+            if (!prem && (p->overall < 82 || p->age > 30)) continue;
+            if (!best || (prem && !bestPremium) || (prem == bestPremium && p->overall > best->overall)) { best = p; bestPremium = prem; }
         }
         if (!best) continue;
         // tag him when the tag is fair value for him (the AI would rather extend him later)
         const Money tag = tag_amount_for(w, best->id, "franchise");
-        if (static_cast<double>(tag) <= 1.25 * static_cast<double>(market_apy(w, *best, s + 1))) apply_tag(w, t.id, best->id, "franchise");
+        if (static_cast<double>(tag) > (bestPremium ? P.value("tagMultiplier", 1.6) : 1.25) * static_cast<double>(market_apy(w, *best, s + 1))) continue;
+        apply_tag(w, t.id, best->id, "franchise");
     }
 }
 

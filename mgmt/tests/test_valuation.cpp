@@ -693,3 +693,34 @@ TEST_CASE("AV8 rumours carry a likelihood word; power rankings order teams from 
     CHECK(ra < rb);
     CHECK(pw.rows.front().rank == 1);
 }
+
+TEST_CASE("Tuning: premium stars (top QB / WR / CB / Edge / LT) are kept; a tagged star is extended in his tag year")
+{
+    Lab L;
+    // the league's best QB is a premium star from his own team's view; a running back never is
+    const Player* qb = nullptr;
+    const Player* rb = nullptr;
+    for (const auto& p : L.w.st.players) {
+        if (p.teamId.empty() || p.status != Status::Roster) continue;
+        if (p.group == "QB" && p.age <= 30 && (!qb || p.overall > qb->overall)) qb = &p;
+        if (p.group == "RB" && (!rb || p.overall > rb->overall)) rb = &p;
+    }
+    REQUIRE(qb);
+    REQUIRE(rb);
+    CHECK(premium_star(L.w, qb->teamId, *qb));
+    CHECK_FALSE(premium_star(L.w, rb->teamId, *rb));
+    // make him a tagged player in his tag year: on the July deadline the tag turns into a long deal; after it, no talks
+    const std::string team = qb->teamId, id = qb->id;
+    Contract& c = L.w.contracts.at(id);
+    const int s = cap_season(L.w);
+    c.years.erase(std::remove_if(c.years.begin(), c.years.end(), [s](const ContractYear& y) { return y.season > s; }), c.years.end());
+    REQUIRE(c.last_real_season() == s);
+    c.kind = "franchise";
+    c.signedDay = L.w.today - 1000;
+    L.w.today = L.w.year.day_of("tag_deadline") + 1;
+    CHECK_FALSE(player_ask(L.w, id, team).willing);
+    L.w.today = L.w.year.day_of("tag_deadline");
+    ai_tag_extensions(L.w);
+    CHECK(L.w.contracts.at(id).last_real_season() > s);
+}
+

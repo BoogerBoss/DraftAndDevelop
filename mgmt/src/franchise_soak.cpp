@@ -990,11 +990,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         // AV9 (#9, #10 soak checks)
         if (const Json V = av_report(w); V.value("seasons", 0.0) > 0) {
             add("ai", "Top-3 % players traded for a package whose two best assets are under half of him", V.at("starFloorBroken").get<double>(), 0, 0, -1e18, 3);
-            if (V.at("haulAccepted").get<double>() >= 0) add("ai", "Scripted hauls (2 firsts + 2 seconds + a starter for a star) accepted (share)", V.at("haulAccepted").get<double>(), 0.5, 1.0, 0.1, 1.0);
+            if (V.at("haulAccepted").get<double>() >= 0) add("ai", "Scripted hauls (2 firsts + 2 seconds + a starter for a star) accepted (share; near half, Rob 2026-11-21)", V.at("haulAccepted").get<double>(), 0.35, 0.65, 0.1, 0.95);
+            if (V.contains("haulByLean") && V.contains("haulByPicks")) {
+                const Json& L = V.at("haulByLean");
+                const Json& P = V.at("haulByPicks");
+                const double gap = std::max(std::abs(L[1].get<double>() - L[0].get<double>()), std::abs(P[1].get<double>() - P[0].get<double>()));
+                add("ai", "Scripted hauls by GM: the wider acceptance gap between halves (win-now lean, picks lean; points)", gap, 10, 70, 0, 100);
+            }
             if (V.at("valueTruthRank").get<double>() > -1) add("ai", "AI trade values vs truth, rank correlation (fog works, not random)", V.at("valueTruthRank").get<double>(), 0.6, 0.98, 0.3, 1.0);
             if (V.at("lowOddsSellingPct").get<double>() >= 0) add("ai", "Teams under 10 % playoff odds at the deadline that sell (%)", V.at("lowOddsSellingPct").get<double>(), 50, 100, 10, 100);
             add("ai", "Young stars (26 or under, top 3 %) traded by teams under 10 % odds, a season", V.at("youngStarsSoldByLosers").get<double>(), 0, 2, -1e18, 6);
-            if (V.at("top10ReachedPct").get<double>() >= 0) add("ai", "Top-10 QB / WR / CB reaching free agency (%)", V.at("top10ReachedPct").get<double>(), 0, 5, -1e18, 20);
+            if (V.at("top10ReachedPct").get<double>() >= 0) add("ai", "Top-10 QB / WR / CB / Edge / LT reaching free agency (%)", V.at("top10ReachedPct").get<double>(), 0, 5, -1e18, 20);
+            for (const char* g : {"QB", "WR", "CB", "Edge", "LT"})
+                if (V.at("top10ReachedPctBy").contains(g))
+                    add("ai", std::string("Top-10 ") + g + " reaching free agency (%)", V.at("top10ReachedPctBy").at(g).get<double>(), 0, 5, -1e18, 30);
             if (V.at("askDropAt3Weeks").get<double>() >= 0) add("ai", "Unsigned veterans' asks after 3 weeks: down from the opening (%)", V.at("askDropAt3Weeks").get<double>(), 20, 40, 5, 70);
             if (V.at("nearMinimumPct").get<double>() >= 0) add("ai", "FA signings at or near the minimum (%)", V.at("nearMinimumPct").get<double>(), 25, 35, 5, 70);
             if (V.at("faSpendPctByFifth").size() == 5)

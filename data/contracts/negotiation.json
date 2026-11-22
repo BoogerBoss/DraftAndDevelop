@@ -56,7 +56,14 @@
     "market": { "base": -0.4, "notContributor": 1.6, "old": 1.6, "star": -1.5, "tight": 0.6, "tightAt": 0.92, "restricted": -2.0, "fadePerYearLeft": 0.35 },
     "export": { "ownYearsLeft": 1, "offerPcts": [80, 90, 100, 110], "marketTop": 60, "declareTop": 200 }
   },
-  "starRetention": { "minOverall": 85, "maxAge": 31, "limitMultiplier": 1.25, "yearsEarly": 1 },
+  // premium (tuning, Rob 2026-11-21: top-10 QB / WR / CB / Edge / LT should reach FA 0-5 %): a top-`topN` player at a
+  // premium position, under its age limit, counts as a star in every AI path, may be re-signed at limitMultiplier x
+  // his market value (up to the cap's edge, not 97 %) and is tagged when the tag is at most tagMultiplier x that value.
+  // On the July tag deadline each tagged player gets a long-deal try at tagDealChance (inside the same limit).
+  "starRetention": { "minOverall": 85, "maxAge": 31, "limitMultiplier": 1.25, "yearsEarly": 1,
+                     "premium": { "positions": ["QB", "WR", "CB", "Edge", "LT"], "topN": 12,
+                                  "maxAge": { "QB": 37, "LT": 34, "other": 32 }, "limitMultiplier": 1.4, "tagMultiplier": 1.6,
+                                  "tagDealChance": 0.8 } },
   // Cap-use fix (Rob, 2026-11-20): at camp, a team whose room is at least roomFrom of the cap (or whose players'
   // cash this cash-floor block is below behindPace of the floor's pace) extends up to maxPerTeam players early:
   // rookie deals once the rules allow, others with at most yearsLeftMax years left; overall >= minOverall,

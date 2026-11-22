@@ -329,3 +329,47 @@ proposal whose own verdict is star floor or body count.
 **V56. Tuning in AV9.** Headlines: headline from a news score of 5 (was 9), feed from 4 (three seasons: 2.7 → 5.6 a
 week at 6). Deadline day: each seller shops up to 3 players (2 → 3; deadline-day trades 4–4.7, target 6–10). Data:
 story.json `news`, trades.json `deadline.deadlineDayShops`.
+
+## Tuning pass (Rob's answers to the review, 2026-11-21)
+
+Rob's answers, relayed by the design session: cap use left for now (#40's cash-floor pricing should close it);
+deadline day kept at about 10; stars kept more readily, with Edge and LT tracked too; headlines about 8 a week; hauls
+near half and varying by GM. Plus two watch items that needed no decision: waiver claims and needs filled twice.
+
+**V57. Why stars reached free agency.** A diagnostic run printed each top-10 player at a premium position who reached
+the market, with his last year of moves. Two causes covered almost all of them: (1) a franchise-tagged player was
+never turned into a long deal (every extension path skipped tagged contracts, and the July deadline rule blocks
+talks after it), so a tag only ever delayed his free agency by a year; (2) the re-sign age limit (31–33 by
+loyalty) dropped top QBs and LTs who were still top-10 at 33–37. Baseline: QB 31 %, WR 5, CB 3, Edge 11, LT 12
+(all five 12.4 %).
+
+**V58. Premium stars.** A top-12 player (his team's own read, league-wide) at QB, WR, CB, Edge or LT, under the
+position's age limit (QB 37, LT 34, others 32), is a premium star. AI teams: re-sign him regardless of the snap-share
+test and the loyalty age limit, at up to 1.4 × his market value (plus the loyal-GM bump), and to the cap's edge
+rather than 97 %; count him as a star for the camp extensions a year early; tag him first, when the tag is at most
+1.6 × his market value (other stars stay at 1.25 ×). Top-12 rather than top-10 because the team reads through its fog.
+Data: negotiation.json `starRetention.premium`.
+
+**V59. Tags into long deals.** On the July tag deadline (the last day the rules allow it) each tagged player gets
+one AI try at a long deal (80 %: some tags play out, as in the real league), inside the same limit and next season's
+cap. Logged as `tag_extension` (reason "star kept early") after the extension itself. Tagged players also join the
+negotiating-window re-sign list once their tag year ends.
+
+**V60. Haul acceptance by GM.** Rob wants acceptance near half, so the check's target moves from 0.5–1 to
+0.35–0.65. The soak now asks every team once a season (the next team in the list buys; was up to 8 asks, about 40 in
+10 seasons, too few to split by GM), records each answer with the owner's win-now lean and picks lean, and checks the
+wider acceptance gap between the halves (target 10–70 points: it varies by GM, but no half always or never accepts).
+
+**V61. Needs filled twice.** Most double fills were two signings at one group within a week. Two fixes: (1) the
+roster filler's fallbacks (the thinnest group by the legal minimum, then the best free agent anywhere) ignored the
+filled-need rule; both now prefer groups whose need is still open. (2) The check counted injured players as bodies,
+so replacing two players hurt in one week looked like a double fill; it now counts healthy players only.
+
+**V62. Waiver claims.** `claimMargin` 3 → 4 (claims 286–293 a season against about 230).
+
+**V63. Headlines.** `headlineFrom` 5 → 5.5 (11.1 a week → about 8.9).
+
+**V64. The FA spend check measures totals.** "FA spend, share of room: spends fifth minus thrifty fifth" averaged each
+team's spend over its room at the window. Once stars were kept to the cap's edge, a few spenders began free agency
+with almost no room and their shares blew the mean up (+30 → +194 points). Each fifth now reads its total spend over
+its total room.

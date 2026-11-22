@@ -26,6 +26,7 @@
     { "kind": "claim", "reason": "need_at_position" },
     { "kind": "extension", "reason": "core_player" },
     { "kind": "core_extension", "reason": "star_kept_early" },
+    { "kind": "tag_extension", "reason": "star_kept_early" },
     { "kind": "room_extension", "reason": "star_kept_early" },
     { "kind": "tag_franchise", "reason": "keeping_star" },
     { "kind": "tag_transition", "reason": "keeping_star" },

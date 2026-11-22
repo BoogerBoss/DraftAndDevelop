@@ -7,9 +7,13 @@ Progress log: `ai-valuation-progress.md`.
 ## Where it stands
 
 AV0–AV9 are built, one commit each, after the cap check carried over from the fog branch. Every milestone ended with
-all tests passing (261 at the end), a 10-season run with 0 FAIL and no rule violations, and the reports and viewer
-regenerated. The final 10-season run has 157 checks: 0 FAIL, 33 watch (24 before this run's 18 new checks; the older
-watch items are mostly the long-standing ages, stars and development ones).
+all tests passing, a 10-season run with 0 FAIL and no rule violations, and the reports and viewer regenerated.
+
+**Tuning pass after your answers (2026-11-21).** All five answers are in (see "Your answers and what changed" below).
+After the pass, the 10-season run has 163 checks: 0 FAIL, 24 watch (was 33), no rule violations, 262 tests passing.
+Every #9 / #10 check is inside its target except FA signings near the minimum (24.9 %, target 25–35). The only new
+watch item is cap dumps (6.2 a year, target 2–6), the cost you accepted for keeping stars. Over 20 seasons cap use
+rose to 89.5 % (was 87.6 %) with no cap setting changed, and cap dumps settle at 2.4 a year.
 
 ## What was built, milestone by milestone
 
@@ -26,36 +30,58 @@ watch items are mostly the long-standing ages, stars and development ones).
 | AV8 | Every move has a reason, the GM who decided it, the philosophy lean that tipped it and a public line ("Denver add …: no starter-quality CB this season: an Aggressive GM's move"). News is judged on public profile, never ratings (fixes the leak), in headline / feed / log tiers with daily rollups; injury reports bend per #10; rumours leak from real activity with a likelihood word; the media's weekly power rankings. All exported |
 | AV9 | 18 new soak checks for #9 and #10, and tuning |
 
-## Soak results against the targets (final runs)
+## Your answers and what changed
+
+| # | Your answer | What I did | Result (10 seasons) |
+|---|---|---|---|
+| 1 | Cap use: leave for now (#40's cash-floor pricing should close it) | Nothing | Week-1 cap use 93.3 % over 10 seasons; 20 seasons below |
+| 2 | Deadline day: keep about 10 | Nothing | 8.7 deadline-day trades (target 6–10) |
+| 3 | Stars: extend or tag more readily, and track Edge and LT too | Found two causes and fixed both (V57–V59): a tag was never turned into a long deal, and top QBs and LTs over 31–33 were let go by the re-sign age limit. Top-12 players at the five premium positions now count as stars everywhere: re-signed at up to 1.4 × market to the cap's edge, extended a year early, tagged first; on the July tag deadline a tagged player gets a long-deal try (80 %) | All five 12.4 % → **2.2 %**: QB 31 → **5**, WR 5 → **2**, CB 3 → **1**, Edge 11 → **2**, LT 12 → **1** |
+| 4 | Headlines: about 8 a week | The bar from 5 to 5.5 | 11.1 → **9.2** a week (target 6–10); no low-profile headlines |
+| 5 | Hauls: near half, and check that it varies by GM | The target is now 35–65 %; the check asks every team once a season (was up to 8 asks); a new check on the gap between GM halves (V60) | **51 %** accepted. Rebuilding GMs (lower half of the win-now lean) accept 63 %, win-now GMs 39 %: a 25-point gap (target 10–70). Pick-minded and player-minded GMs split about evenly |
+| – | Waiver claims (no decision needed) | `claimMargin` 3 → 4 (V62) | 293 → **235** a season (about 230) |
+| – | Needs filled twice in a week (no decision needed) | The roster filler's two fallbacks now prefer groups whose need is still open; the check counts healthy players only (V61) | 14 → **4.9** a season (target 0–10) |
+
+A cost to know about: cap dumps rose from 4.0 to 6.2 a year (target 2–6). Stars are now re-signed up to the cap's edge,
+so a few more teams trade away a contract to get compliant. Dead money is 13.1 % of the cap (12.9 % before; the old
+watch item).
+
+## Soak results against the targets (final runs, after the tuning pass)
 
 10 seasons (docs/reports):
 
 | Check | Result | Target |
 |---|---|---|
-| Week-1 cap use | 92.2 % | 88–99 |
-| All trades a year / player trades | 101 / 61 | 85–110 / 40–70 |
-| Deadline-day trades | 10.0 | 6–10 |
-| AI trade values vs truth (rank correlation) | 0.68 | 0.6–0.98 |
+| Week-1 cap use | 93.3 % | 88–99 |
+| All trades a year / player trades | 93.8 / 51.6 | 85–110 / 40–70 |
+| Deadline-day trades | 8.7 | 6–10 |
+| AI trade values vs truth (rank correlation) | 0.64 | 0.6–0.98 |
 | Teams under 10 % odds at the deadline that sell | 100 % | most |
-| Young stars sold by losing teams, a season | 0.1 | 0–2 |
+| Young stars sold by losing teams, a season | 0.2 | 0–2 |
 | Unsigned veterans' asks after 3 weeks | down 34 % | 20–40 |
-| FA spend share: spenders minus thrifty | +30 points | visibly more |
-| Trades a season: aggressive minus cautious | +1.2 | more |
-| AI in-season signings and claims per team | 13.7 | 8–20 |
+| FA spend share of room: spenders minus thrifty | +65 points (now totals by fifth, V64) | visibly more |
+| Trades a season: aggressive minus cautious | +0.5 | more |
+| AI in-season signings and claims per team | 12.5 | 8–20 |
 | Moves with a reason | 100 % | 100 |
-| Injury-report bends / Out listed healthy | 9.8 % / 0 | ~10 / 0 |
-| Star-floor breaks (10 seasons) | 1 | 0 (watch) |
-| Scripted hauls accepted | 47 % | most (watch) |
-| Top-10 QB / WR / CB reaching FA | 12.7 % | 0–5 (watch) |
-| FA signings near the minimum | 21 % | 25–35 (watch) |
-| Headlines a week in season | 11.1 | 6–10 (watch) |
-| Low-profile headlines (10 seasons) | 1 | 0 (watch) |
-| Needs filled twice in a week, a season | 14 | 0 (watch) |
-| Waiver claims a season | 293 | ~230 (watch) |
+| Injury-report bends / Out listed healthy | 10.6 % / 0 | ~10 / 0 |
+| Star-floor breaks (10 seasons) | 0 | 0 |
+| Scripted hauls accepted / gap between GM halves | 51 % / 25 points | 35–65 / 10–70 |
+| Top-10 QB / WR / CB / Edge / LT reaching FA | 2.2 % (5 / 2 / 1 / 2 / 1) | 0–5 each |
+| FA signings near the minimum | 24.9 % | 25–35 (watch) |
+| Headlines a week in season | 9.2 | 6–10 |
+| Low-profile headlines (10 seasons) | 0 | 0 |
+| Needs filled twice in a week, a season | 4.9 | 0–10 |
+| Waiver claims a season | 235 | ~230 |
+| Cap dumps a year | 6.2 | 2–6 (watch; new) |
 
-20 seasons (docs/reports/franchise/soak-20-seasons.md): 0 FAIL; week-1 cap use **87.6 %** (watch: 91–96 % for the first
-ten seasons, 86–90 % after), trades 106.4 a year; the AV checks match the 10-season run (star-floor breaks 2, hauls 45 %,
-top-10 reaching FA 11 %, headlines 11.5 a week).
+20 seasons (docs/reports/franchise/soak-20-seasons.md): 0 FAIL, 24 watch, no rule violations. Week-1 cap use **89.5 %**
+(ok; 87.6 % before this pass, with no cap setting changed: keeping stars spends the room); trades 105.8 a year, 9.95 on
+deadline day; top-10 premium players reaching FA 2.0 % (QB 4.5, WR 1, CB 1, Edge 2, LT 1.5); hauls 57 % with a 15-point
+gap between GM halves; headlines 9.6 a week; double fills 4.8; claims 264; FA signings near the minimum 26 %; cap dumps
+2.4 and dead money 12.0 % (both ok over 20 seasons). One #9 watch item: one star-floor break in 20 seasons.
+
+Before the tuning pass, 20 seasons gave 0 FAIL, week-1 cap use 87.6 %, trades 106.4 a year, star-floor breaks 2, hauls
+45 %, top-10 QB / WR / CB reaching FA 11 %, headlines 11.5 a week.
 
 ## Inferences to look at first
 
@@ -74,11 +100,17 @@ top-10 reaching FA 11 %, headlines 11.5 a week).
    Backlog #42 adds the rest.
 7. **Public profile (V48).** Contract share, honours, starting role and draft round. #24's public letter is a team's
    own view, so it isn't used.
-8. **Not built:** difficulty (no setting exists; backlog #51), conditional-pick and pick-slot soak checks (the AI
+8. **Premium stars (V58, V59).** A top-12 player at QB, WR, CB, Edge or LT, by his own team's read, under the
+   position's age limit (QB 37, LT 34, others 32). Top-12 rather than top-10 because each team reads through its fog.
+   Data: `data/contracts/negotiation.json` `starRetention.premium`.
+9. **Not built:** difficulty (no setting exists; backlog #51), conditional-pick and pick-slot soak checks (the AI
    doesn't propose such deals), the talk state and audit in the export, and the #40 "how" engine (today's code stands
    in).
 
 ## Questions for Rob
+
+All five are answered (see "Your answers and what changed"). Nothing is waiting on you except the merge, which the
+management session does on your word. The original questions, for the record:
 
 1. **The 20-season cap.** 87.6 % against about 90 %. Should thrifty GMs spend more of their room (budget 20 % → 35 %), or
    should prices lean harder on carryover (`carryPriced` 1.0 → 1.5)?

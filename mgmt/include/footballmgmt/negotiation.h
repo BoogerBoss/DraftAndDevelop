@@ -63,8 +63,13 @@ void resolve_promises(World& w); // season end
 // --- holdouts (R13) and AI re-signing through negotiation
 void holdouts_at_camp(World& w);
 void holdouts_daily(World& w);
+// Tuning (Rob, 2026-11-21: stars reach FA too often): a premium star is a top-N player (the team's view) at a
+// premium position (#9: QB, WR, CB, Edge, LT) inside that position's age limit (negotiation.json starRetention.premium).
+// AI teams re-sign, extend and tag these more readily.
+bool premium_star(const World& w, const std::string& team, const Player& p);
 void ai_resign(World& w);          // at the negotiating window: expiring players
 void ai_core_extensions(World& w); // at camp: young core players entering their final year
+void ai_tag_extensions(World& w);  // on the July tag deadline: tagged stars into long deals (tuning, 2026-11-21)
 int ai_room_extensions(World& w);  // at camp: room-rich teams (or behind the cash floor) extend early and front-load
 
 // AV5 (#9 section 8): talks with memory. The agent opens with his inflated terms (tough +15-25 %, fair +5-10 %,

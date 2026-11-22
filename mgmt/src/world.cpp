@@ -279,10 +279,11 @@ void World::log_tx(const std::string& team, const std::string& kind, const std::
     // AV7: a player in at a group fills that group's need for the week
     if (!team.empty() && !playerId.empty() && (kind == "sign" || kind == "claim" || kind == "trade_acquire" || kind == "promote"))
         if (const Player* p = player(playerId)) {
-            // AV9 soak: a second player in at a group within the week, in season, while the group wasn't short
+            // AV9 soak: a second player in at a group within the week, in season, while the group wasn't short of
+            // healthy players (replacing two who got hurt is not a double fill)
             if (auto it = needFilled.find(team + "|" + p->group); it != needFilled.end() && today - it->second < 7 && regular_or_playoffs() && kind != "promote") {
                 int have = 0;
-                for (const Player* q : on_team(team, Status::Roster)) have += q->group == p->group && q->id != p->id;
+                for (const Player* q : on_team(team, Status::Roster)) have += q->group == p->group && q->id != p->id && !injured(*q);
                 const auto mn = policy.minimumByGroup.find(p->group);
                 if (mn == policy.minimumByGroup.end() || have >= mn->second) av_double_fill(*this);
             }

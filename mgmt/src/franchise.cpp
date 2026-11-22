@@ -253,7 +253,14 @@ std::string neediest_group(World& w, const std::string& team)
     }
     if (gap > 0) return need;
     if (const std::string t = top_need(w, team); !t.empty()) return t;
-    return need;
+    // tuning (2026-11-21): the thinnest group not already filled this week (a filled need stays closed for 7 days)
+    std::string open;
+    double openGap = -1e9;
+    for (const auto& [g, n] : w.policy.minimumByGroup) {
+        const double d = n - group_count(w, team, g, true);
+        if (d > openGap && need_open(w, team, g)) { openGap = d; open = g; }
+    }
+    return open.empty() ? need : open;
 }
 
 void fill_active_roster(World& w, const std::string& team)
@@ -266,6 +273,16 @@ void fill_active_roster(World& w, const std::string& team)
             if (p->group == g && !w.injured(*p) && (!best || w.value(*p, team) > w.value(*best, team))) best = p;
         if (best && promote_from_practice_squad(w, team, best->id).empty()) continue;
         Player* fa = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue);
+        // tuning (2026-11-21): else the best free agent at a group whose need is still open; only then anyone
+        if (!fa) {
+            Player* open = nullptr;
+            for (const auto& [og, n] : w.policy.minimumByGroup) {
+                if (!need_open(w, team, og)) continue;
+                Player* c = best_free_agent(w, team, og, w.policy.inSeasonSignMinimumValue);
+                if (c && (!open || w.value(*c, team) > w.value(*open, team))) open = c;
+            }
+            fa = open;
+        }
         if (!fa) fa = best_free_agent(w, team, "", w.policy.inSeasonSignMinimumValue);
         if (!fa) break;
         if (!sign_player(w, team, fa->id, Status::Roster).empty()) {
@@ -849,6 +866,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 fa_negotiating_window(W);
             }
             else if (e->id == "june1") fa_june1(W);
+            else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
             else if (e->id == "awards") award_honours(W);
             else if (e->id == "udfa") {
                 ai_offseason_fill(W);

@@ -414,6 +414,33 @@ void holdouts_daily(World& w)
 }
 
 // ------------------------------------------------------------------ AI re-signing
+bool premium_star(const World& w, const std::string& team, const Player& p)
+{
+    const Json& P = w.negotiationData.at("starRetention").at("premium");
+    const std::string key = p.group == "OL" ? p.position : p.group;
+    bool premium = false;
+    for (const auto& g : P.at("positions")) premium = premium || g.get<std::string>() == key;
+    if (!premium) return false;
+    const Json& ages = P.at("maxAge");
+    if (p.age > (ages.contains(key) ? ages.at(key).get<int>() : ages.at("other").get<int>())) return false;
+    // his rank at the position, league-wide, by the team's own read (cached per day)
+    static struct { int day = -1; std::uint64_t serial = 0; std::map<std::string, std::vector<double>> by; } c;
+    if (c.day != w.today || c.serial != w.serial) { c.day = w.today; c.serial = w.serial; c.by.clear(); }
+    auto it = c.by.find(team + "|" + key);
+    if (it == c.by.end()) {
+        std::vector<double> v;
+        for (const auto& q : w.st.players)
+            if (!q.teamId.empty() && (q.status == Status::Roster || q.status == Status::Reserve) && (q.group == "OL" ? q.position : q.group) == key)
+                v.push_back(believed(w, team, q).overall);
+        std::sort(v.rbegin(), v.rend());
+        it = c.by.emplace(team + "|" + key, std::move(v)).first;
+    }
+    const auto& v = it->second;
+    const std::size_t n = static_cast<std::size_t>(P.value("topN", 12));
+    if (v.empty()) return false;
+    return believed(w, team, p).overall >= v[std::min(v.size(), n) - 1];
+}
+
 void ai_resign(World& w)
 {
     const int s = cap_season(w);
@@ -424,15 +451,16 @@ void ai_resign(World& w)
         const Money cap = next_cap_budget(w, t.id); // the cap plus the carryover
         std::vector<Player*> exp;
         for (auto& [id, c] : w.contracts)
-            if (c.teamId == t.id && c.last_real_season() == s && c.kind != "practice_squad" && c.kind != "franchise" && c.kind != "transition")
+            if (c.teamId == t.id && c.last_real_season() == s && c.kind != "practice_squad") // tagged players too (their tag year ends)
                 if (Player* p = w.player(id)) exp.push_back(p);
         std::stable_sort(exp.begin(), exp.end(), [&](const Player* a, const Player* b) { return w.value(*a, t.id) > w.value(*b, t.id); });
         const auto shares = snap_shares(w, t.id);
         const Philosophy& ph = w.teams.at(t.id).philosophy;
         for (Player* p : exp) {
-            const bool contributor = (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && p->potential(w.pd) - p->overall >= 8);
+            const bool premium = premium_star(w, t.id, *p);
+            const bool contributor = premium || (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && p->potential(w.pd) - p->overall >= 8);
             const int ageLimit = 31 + (10 - ph.get("ruthless")) / 4; // loyal GMs keep veterans longer
-            if (!contributor || p->age > ageLimit) {
+            if (!contributor || (!premium && p->age > ageLimit)) {
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
                 continue;
             }
@@ -444,8 +472,11 @@ void ai_resign(World& w)
             // the GM's limit: market value, a little more for loyal GMs
             const Json& SR = w.negotiationData.at("starRetention");
             const bool star = p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P: keep the stars
-            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * ((star ? SR.value("limitMultiplier", 1.25) : 1.05) + (10 - ph.get("ruthless")) * 0.01);
-            if (static_cast<double>(a.apy) > limit || committed + a.apy > cap * 97 / 100) {
+            const double mult = premium ? SR.at("premium").value("limitMultiplier", 1.4) : star ? SR.value("limitMultiplier", 1.25) : 1.05;
+            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (mult + (10 - ph.get("ruthless")) * 0.01);
+            // a premium star may take the team to the cap's edge (the league-year cap check clears room after)
+            const Money edge = premium ? cap : cap * 97 / 100;
+            if (static_cast<double>(a.apy) > limit || committed + a.apy > edge) {
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
                 continue;
             }
@@ -501,7 +532,8 @@ void ai_core_extensions(World& w)
             Player* p = w.player(id);
             if (!p) continue;
             const Json& SR = w.negotiationData.at("starRetention");
-            const bool star = p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P
+            // MG24P; tuning (Rob, 2026-11-21): premium stars count as stars
+            const bool star = (p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31)) || premium_star(w, t.id, *p);
             // stars a year early (two seasons left: before the final-year market test), others in their final year
             if (!(c.last_real_season() == s || (star && c.last_real_season() == s + SR.value("yearsEarly", 1)))) continue;
             if (!star && (p->age > 27 || p->overall < 78)) continue;
@@ -511,6 +543,36 @@ void ai_core_extensions(World& w)
             const Money nextNow = cap_hit(w, c, s + 1);
             if (committed - nextNow + a.apy > nextCap * 95 / 100) continue;
             if (ai_extend(w, t.id, id, a.years, a.apy)) committed += a.apy - nextNow;
+        }
+    }
+}
+
+// Tuning (Rob, 2026-11-21): on the July tag deadline, AI teams try to turn their tagged stars into long deals (the
+// real league does for most tags); a tag not turned into a deal plays out its year and may be tagged again.
+void ai_tag_extensions(World& w)
+{
+    const int s = cap_season(w);
+    const Json& P = w.negotiationData.at("starRetention").at("premium");
+    Rng r = w.rng("tag-extensions");
+    for (const auto& t : w.L.teams) {
+        Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
+        for (const auto& [cid, cc] : w.contracts)
+            if (cc.teamId == t.id) committed += cap_hit(w, cc, s + 1);
+        const Money nextCap = next_cap_budget(w, t.id);
+        std::vector<std::string> ids;
+        for (const auto& [id, c] : w.contracts)
+            if (c.teamId == t.id && (c.kind == "franchise" || c.kind == "transition") && c.last_real_season() == s) ids.push_back(id);
+        for (const auto& id : ids) {
+            const Player* p = w.player(id);
+            if (!p || !r.chance(P.value("tagDealChance", 0.8))) continue;
+            const Ask a = player_ask(w, id, t.id);
+            if (!a.willing || committed + a.apy > nextCap) continue;
+            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (premium_star(w, t.id, *p) ? P.value("limitMultiplier", 1.4) : 1.25);
+            if (static_cast<double>(a.apy) > limit) continue;
+            if (ai_extend(w, t.id, id, a.years, static_cast<Money>(limit))) {
+                committed += a.apy;
+                w.log_tx(t.id, "tag_extension", id, "the tag turned into a long deal before the July deadline");
+            }
         }
     }
 }

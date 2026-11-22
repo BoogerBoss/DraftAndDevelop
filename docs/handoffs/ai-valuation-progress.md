@@ -15,6 +15,9 @@ with memory; GMs as people; one weekly needs list for every channel with no volu
 line on every move; news on public profile; injury-report bending per #10; rumours; power rankings. Final 10 seasons:
 157 checks, 0 FAIL, 33 watch, 0 violations; 261 tests pass. 20 seasons: 0 FAIL; week-1 cap use 87.6 % (watch; 91–96 % the first ten years, 86–90 % after; 82.3 % before F72, 89.1 % at AV5); trades 106.4 a year; the same AV watch items as 10 seasons. Review: `ai-valuation-review.md`.
 
+**Tuning pass (2026-11-21, after Rob's answers):** see the Tuning row below and V57–V64. 10 seasons: 163 checks, 0 FAIL,
+24 watch; 20 seasons: 0 FAIL, 24 watch, week-1 cap use 89.5 %.
+
 ## Status by milestone
 
 | Milestone | What | Status |
@@ -29,6 +32,7 @@ line on every move; news on public profile; injury-report bending per #10; rumou
 | AV7 | Decision loop (#10 §1) | Done: `audit.h` (the weekly roster audit from the projected chart: holes now / next / later with reasons, short groups, injured starters, surplus, dead weight, the cap gap), every channel reads it (trade targets, FA targets, draft-board need, roster fills, claims), a filled need closes for 7 days, trades give way to a free agent nearly as good, no weekly volume caps (call chances 0.4 / 0.18). 10 seasons: 0 FAIL, 22 watch, 0 violations; player trades 48.4 a year, all trades 87.6, claims 296 (watch), cap use 92.3 % |
 | AV8 | Reasons and news (#10 §2–7) | Done: `Transaction` reason / decider / lean / line from `data/ai/reasons.json` at log time; `news.h` public profile (contract, honours, starting role, draft round; never ratings); news tiers (headline 9+, feed 5+) and daily rollups; injury news as published; injury-report bending per #10 (one step ~10 %, two ~1 %, never Out healthy, stakes, ruthless, less after caught; caught only recorded); rumours from real activity with a likelihood word; weekly media power rankings; export columns. 10 seasons: 0 FAIL, 22 watch, 0 violations; player trades 54 a year, all trades 94.6, cap use 92.7 % |
 | AV9 | Soaks | Done: 18 #9 / #10 checks (groups `ai`, `league`; `av_soak.cpp`); proposers respect their own star floor; deadline day busier (sellers shop up to 3); headlines from a news score of 5. 10 seasons: 157 checks, 0 FAIL, 33 watch, 0 violations; 20 seasons: see the summary |
+| Tuning | Rob's answers to the review (2026-11-21) | Done (V57–V64): premium stars (top-12 QB / WR / CB / Edge / LT) re-signed, extended and tagged more readily; tags turned into long deals on the July deadline; Edge and LT tracked with a check per position; headlines from 5.5; hauls near half with a by-GM gap check; claimMargin 4; the roster filler respects filled needs; the double-fill and FA-spend checks fixed. 10 seasons: 163 checks, 0 FAIL, 24 watch, 0 violations; stars reaching FA 2.2 %, hauls 51 %, headlines 9.2, claims 235, double fills 4.9; 262 tests. 20 seasons: 0 FAIL, 24 watch, cap use 89.5 % |
 
 ## AV0: gap list (code on 08029cc + the cap check, against the sources)
 

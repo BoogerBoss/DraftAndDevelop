@@ -1,7 +1,8 @@
 #pragma once
 
 // AV9: the soak's records for #9 AI valuation and #10 league moves and news (World::avStats, per season) and the
-// report the soak checks read (franchise_soak.cpp, groups "ai" and "league").
+// report the soak checks read (franchise_soak.cpp, groups "ai" and "league"). Set FMGMT_AVDIAG=1 to print each top-10
+// premium player who reaches free agency (with his last year of moves) and the scripted hauls by GM to stderr.
 
 #include "footballmgmt/trades.h"
 #include "footballmgmt/world.h"
