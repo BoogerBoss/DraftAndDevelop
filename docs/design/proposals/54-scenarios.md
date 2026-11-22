@@ -39,10 +39,13 @@ One row per player added:
 Change a toggle and the summary updates at once.
 
 ### A3. The summary (top of the page)
-Only two things:
+Three things:
 - **Cap by season** (this season and the next three): cap room and dead money, now → with the scenario.
 - **Players by position:** how many at each position, now → with the scenario, with the starter's word (#24) where it
   changes and a flag where a position drops below what the depth chart needs.
+- **Comp-pick forecast** (Rob 2026-11-22): next year's projected compensatory picks from #40's comp-pick projection,
+  now → with the scenario, each with the player it's for and a likelihood word ("likely 4th for Jackson"); a line
+  shows when a signing cancels one ("signing Reyes cancels the 4th for Jackson").
 
 ### A4. Several scenarios
 - Each scenario is a tab with its own name; duplicate one to try a variation. Up to 5 (placeholder).
