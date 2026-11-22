@@ -1019,8 +1019,29 @@ Rob 2026-11-19 (`Route::Bubble`, `Stalk`, `Screen`; `PassPlay::setup_screen`, `s
 
 R: docs/research/football-philosophy/12-deep-qb-reads.md (sections 2, 5, 6, 7.4, 8); numbers est.
 there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai` (passplay.cpp).
-Until the QB's mental ratings are split (12 9), pre-snap, recognition, progressions and decisions
-are all his **decisions** rating (r below = decisions / 100).
+- **The split ratings** (QB realism step 3, 2026-11-22; R: 12 9; names as `docs/design/02-people.md`).
+  Each one, until management supplies it, is his **decisions** (the mental ones) or his **accuracy**
+  (the three accuracies), so at 75 everything plays as before (400 games: identical). Below, "r" is
+  the rating named / 100.
+
+  | Rating | What it drives here |
+  |---|---|
+  | **Pre-snap** | spotting a disguise (0.05 + 0.40 r ...), the side his read starts on, guessing press, the hot and Mike calls with the line (protection), checking a run away from an overload |
+  | **Play recognition** | seeing the rotation after the snap (0.15 + 0.35 (1 - r) s; never, 0.10 (1 - r)), the switch to the new read, man or zone (decided at 0.5 + 0.3 (1 - r) s, wrong 0.20 - 0.15 r) |
+  | **Progressions** | how late he sees the field (2 + 8 (1 - r) ticks), time per read (0.55 - 0.25 r s), the switch to the next read (0.30 - 0.15 r s), how many reads he gets to (2 + 2 r, rounded) |
+  | **Anticipation** | throwing before the break: up to 0.30 r s early |
+  | **Decisions** (the judgement) | misjudging a window, missing the help, 3rd-down sticks, the pressure throw and throwaway bars, the early open throw, the mesh read, looking off the safety |
+  | **Short / medium / deep accuracy** | placement error and placing it away from the defender, by where the throw is aimed: short under 9 m (10 yd) past the line, medium 9-18 m, deep from 18 m (20 yd), blended over 2 m either side of each boundary (from 7 to 11 m and from 16 to 20 m) |
+
+  Part 2 (release speed, throw under pressure, throw on the run, break sack, play fake) comes later
+  the same way; until then pocket presence and accuracy stand in as before.
+  - Measured (the #34 grid's probe, one rating at 60 / 99, the rest 75, 2,000 fast-mode games a cell,
+    points a game against even teams; standard error about 0.3): judgement -2.49 / +2.18, short
+    accuracy -1.58 / +0.24, medium -0.28 / +0.34, deep -1.50 / +1.53; pre-snap, recognition,
+    progressions and anticipation all within the noise of 0 (also in the full engine at 40 / 99,
+    800 games). Each does change plays (20 against 99: 30-262 plays in 520 come out differently), but
+    with half the throws going to the first read at about 2 s, reading faster or further barely pays
+    yet. The whole QB: -6.63 / +5.24.
 
 - **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic

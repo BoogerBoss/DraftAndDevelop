@@ -59,8 +59,9 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
 void tire(QbRatings& s, Scalar energy, const EnergyRules& r)
 {
     s.arm = lower(s.arm, points(energy, r.physical, r));
-    s.accuracy = lower(s.accuracy, points(energy, r.technical, r));
-    s.decisions = lower(s.decisions, points(energy, r.mental, r));
+    const int tp = points(energy, r.technical, r), mp = points(energy, r.mental, r);
+    s.each_accuracy([&](int& v) { v = lower(v, tp); });
+    s.each_mental([&](int& v) { v = lower(v, mp); });
     s.pocket = lower(s.pocket, points(energy, r.mental, r));
 }
 

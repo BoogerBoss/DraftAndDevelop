@@ -340,13 +340,13 @@ bool PassPlay::read_veto(int i, Scalar extra)
     bar -= kTrust * (receiver_quality(i) - Scalar(0.75));
     if (!route_ready(i)) {
         // Anticipation (12 4.3): he can throw a receiver who'll be out of his break within
-        // lead = 0.30 x anticipation s (decisions stands in), judging the window where the break
+        // lead = 0.30 x anticipation s (QbRatings::anticipation_r), judging the window where the break
         // takes him: defenders carried along their run until then, minus 1.8 m per second until
         // the ball arrives.
-        const Scalar lead = Scalar(0.30) * unit(setup_.qb.decisions);
+        const Scalar lead = Scalar(0.30) * unit(setup_.qb.anticipation_r());
         const Scalar ttb = time_to_break(i);
         if (ttb < 0 || ttb > lead) return false;
-        const int lag = 2 + static_cast<int>(std::lround(8 * (1 - unit(setup_.qb.decisions))));
+        const int lag = 2 + static_cast<int>(std::lround(8 * (1 - unit(setup_.qb.progressions_r()))));
         const Vec2 brk = paths_[std::size_t(i)][0];
         Scalar sep = 1e9;
         for (BodyId d : defenders_)
@@ -381,7 +381,7 @@ int PassPlay::choose_side()
     const PassConcept& c = pass_concept();
     if (c.side != 0) return mirror_ ? -c.side : c.side; // (mirrored to the star, #34 round 2)
     if (c.te_concept) return te_ < 0 || setup_.te_side > 0 ? 1 : -1; // his side (10 personnel: the left slot is the Y)
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.presnap_r());
     // The deep players and the down safety, as they stand.
     int post = -1, down = -1, half[2] = {-1, -1};
     for (int i = 0; i < 7; ++i) {
@@ -446,7 +446,7 @@ int PassPlay::choose_side()
 // At the snap: the shell from the safeties' spots, the disguise check, the side, the first read.
 void PassPlay::presnap_read()
 {
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.decisions), pre = unit(setup_.qb.presnap_r()), rec = unit(setup_.qb.recognition_r());
     int deep = 0, left = 0, right = 0;
     for (int i = 0; i < 7; ++i) {
         const Vec2 p = w_.body(defenders_[std::size_t(i)]).pos;
@@ -464,13 +464,13 @@ void PassPlay::presnap_read()
         // 12 2.3: p = 0.05 + 0.40 x pre-snap x (1.3 - 0.6 x disguise quality) - the quality from the
         // defence's game plan, plus the offence's plan edge (section 28).
         const Scalar dq = clamp(setup_.disguise_quality, 0, 1);
-        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * r * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.02), Scalar(0.6));
+        const Scalar p_detect = clamp(Scalar(0.05) + Scalar(0.40) * pre * (Scalar(1.3) - Scalar(0.6) * dq) + setup_.plan_presnap, Scalar(0.02), Scalar(0.6));
         if (rng01() < p_detect) {
             shell_read_ = shell_played_;
         } else {
             fooled_ = true;
             report_.fooled = true;
-            never_reid_ = rng01() < Scalar(0.10) * (1 - r);
+            never_reid_ = rng01() < Scalar(0.10) * (1 - rec);
         }
     }
     report_.shell_seen = shell_read_;
@@ -496,7 +496,7 @@ void PassPlay::presnap_read()
         const int cb = cb1_[std::size_t(k)];
         press_look = press_look && cb >= 0 && length(snap_def_[std::size_t(cb)] - start_[std::size_t(k == 0 ? 0 : 3)]) < yards(2);
     }
-    const bool press_guess = press_look && shell_read_ == Shell::Closed && rng01() < Scalar(0.35) + Scalar(0.45) * r;
+    const bool press_guess = press_look && shell_read_ == Shell::Closed && rng01() < Scalar(0.35) + Scalar(0.45) * pre;
     man_read_ = shell_read_ == Shell::Zero || press_guess;
     report_.man_guess = man_read_;
     const PassConcept& c = pass_concept();
@@ -514,7 +514,7 @@ void PassPlay::presnap_read()
 void PassPlay::reidentify(Scalar t, Scalar set)
 {
     if (!fooled_ || never_reid_) return;
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.recognition_r());
     if (move_time_ < 0) {
         for (int i = 0; i < 7; ++i) {
             const Vec2 s = snap_def_[std::size_t(i)];
@@ -556,7 +556,7 @@ Input PassPlay::read_qb_ai()
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
     Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
     const Scalar t = w_.time();
-    const Scalar r = unit(setup_.qb.decisions);
+    const Scalar r = unit(setup_.qb.decisions), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r());
     const Scalar set = set_time(c) + set_delay_;
     // Play-action: he rides the fake with the back (meets him at the mesh, eyes on him) before he
     // drops.
@@ -566,21 +566,21 @@ Input PassPlay::read_qb_ai()
         set_eyes(rb.pos);
         return Input::from_stick(steer_to(q.pos, rb.pos + rb.vel * Scalar(0.15), Scalar(0.6)));
     }
-    const int lag = 2 + static_cast<int>(std::lround(8 * (1 - r))); // 12 5.1: he sees them a moment late
+    const int lag = 2 + static_cast<int>(std::lround(8 * (1 - pr))); // 12 5.1: he sees them a moment late
     const Scalar pk = unit(setup_.qb.pocket) - Scalar(0.75); // pocket presence (#34 fix pass)
     const bool pressure = setup_.full_line && nearest_free_rusher() < yards(2);
 
     reidentify(t, set);
     // Man or zone (12 3.2): decided at 0.5 + 0.3 x (1 - r) s, wrong with chance 0.20 - 0.15 r.
-    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.3) * (1 - r)) {
+    if (!mz_done_ && t >= Scalar(0.5) + Scalar(0.3) * (1 - rec)) {
         mz_done_ = true;
         man_read_ = man_call(setup_.coverage);
-        if (rng01() < Scalar(0.20) - Scalar(0.15) * r) man_read_ = !man_read_;
+        if (rng01() < Scalar(0.20) - Scalar(0.15) * rec) man_read_ = !man_read_;
     }
     // A step that's only a blocker's (a tight end or fullback staying in, section 22) is skipped.
     auto blocker_step = [&](const ReadStep& s) { return blocking(read_receiver(s.a)) && (s.b < 0 || blocking(read_receiver(s.b))); };
     while (step_ < c.step_count && (!(c.steps[std::size_t(step_)].branch & (man_read_ ? 2 : 1)) || blocker_step(c.steps[std::size_t(step_)]))) ++step_;
-    const int max_steps = 2 + static_cast<int>(std::lround(2 * r)); // a poor reader never gets to his third read
+    const int max_steps = 2 + static_cast<int>(std::lround(2 * pr)); // a poor reader never gets to his third read
     const bool steps_done = step_ >= c.step_count || steps_used_ >= max_steps;
     const ReadStep* cur = steps_done ? nullptr : &c.steps[std::size_t(step_)];
     move = pocket_ai(move, set, steps_done); // step up, escape, scramble (12 7.1-7.2)
@@ -766,14 +766,14 @@ Input PassPlay::read_qb_ai()
                 return move;
             }
         }
-        const Scalar step_len = Scalar(0.55) - Scalar(0.25) * r;
+        const Scalar step_len = Scalar(0.55) - Scalar(0.25) * pr;
         // Nothing there by the commit and no default: he's off it now (12 5.9).
         const bool nothing = ch < 0 && cur->default_to < 0 && t >= cur->commit;
         const Scalar close = cur->close + max(te_late(read_receiver(cur->a)), te_late(read_receiver(cur->b)));
         if (nothing || t >= max(close, step_start_ + step_len)) {
             ++step_;
             ++steps_used_;
-            start_step(t + Scalar(0.30) - Scalar(0.15) * r); // the switch to the next read
+            start_step(t + Scalar(0.30) - Scalar(0.15) * pr); // the switch to the next read
         }
     }
 

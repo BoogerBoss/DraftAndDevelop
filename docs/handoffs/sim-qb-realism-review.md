@@ -120,6 +120,45 @@ there, as real rushers do. Under-centre sacks dropped to 6.4%, against the gun's
   Moving him changes the protection and his routes, so it's left for later.
 - Designed runs stay in the gun. The defence doesn't read the formation, so it can't yet "tip" a run.
 
+## Step 3: the split QB ratings (part 1)
+
+Built (rulebook section 14, "The split ratings"): pre-snap, play recognition, progressions, anticipation and
+decisions (now his judgement alone), and short, medium and deep accuracy. Until management sends them, each
+plays as today's decisions or accuracy. A 400-game league run came out identical to the one before, line for
+line. Each rating drives the parts of the read listed in the rulebook table. Accuracy is chosen by where the
+throw is aimed: short under 10 yd past the line, medium 10-19, deep 20+, blended near each boundary.
+
+**What each is worth** (the #34 grid's probe: one rating set to 60 or 99, everything else 75, 2,000 games a
+cell in fast mode; points a game against an even team, give or take about 0.3):
+
+| Rating | At 60 | At 99 |
+|---|---|---|
+| The whole QB (every rating) | -6.63 | +5.24 |
+| Accuracy (all three) | -3.89 | +3.09 |
+| Decisions (every mental rating, as before) | -2.42 | +1.86 |
+| Judgement (decisions alone) | -2.49 | +2.18 |
+| Short accuracy | -1.58 | +0.24 |
+| Medium accuracy | -0.28 | +0.34 |
+| Deep accuracy | -1.50 | +1.53 |
+| Pre-snap | +0.08 | +0.05 |
+| Play recognition | +0.41 | +0.03 |
+| Progressions | -0.01 | -0.01 |
+| Anticipation | +0.06 | +0.05 |
+
+**The finding to check:** pre-snap, recognition, progressions and anticipation are worth about nothing today.
+The full engine agrees (800 games at 40 and 99, all within noise). They do reach the play: set at 20 or 99,
+between 30 and 262 of 520 plays come out differently. A slow processor reaches his third read on 2% of
+throws, against 7% for a fast one. But it doesn't pay: more than half the throws go to the first read at
+about 2 s, and those first reads are usually good enough. So the QB's mental value all sits in judgement, as
+it did before the split. These ratings start to matter once the first read is covered more often, which
+connects to step 4 (the tight end's first-read plays) and the realism test (step 6). I haven't tuned them up
+here; the brief asked for the split and the measurement. (Question 2.)
+
+Short accuracy matters more when it's low than when it's high: a short throw from a 75 is already mostly on
+target. Deep accuracy cuts both ways about equally. In a test on even teams (11-on-11 reps), deep balls (22+
+yd past the line) were caught 5% of the time from deep accuracy 40 and 49% from 99. Short throws were
+unchanged (83%).
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -136,4 +175,9 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 ## Questions for Rob
 1. Scrambles and throwaways are the QB's tendencies. Should they wait for #74 (so dropbacks end in a sack,
    scramble or throwaway on ~10% of plays, not ~16%)? Or should the default QB scramble and throw away more
-   now, before #74?
+   now, before #74? *Answered by events: #74 is approved, and its QB tendencies come right after this
+   step, before the realism test.*
+2. Pre-snap, recognition, progressions and anticipation are worth about 0 points a game today, because the
+   QB mostly throws to his first read. Should they be made to matter, e.g. a first read that's covered more
+   often, or more value in getting to the second and third reads? Or is it fine for judgement and accuracy to
+   carry a QB's value?

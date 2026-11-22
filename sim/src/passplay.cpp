@@ -1707,12 +1707,21 @@ void PassPlay::release()
             sol = solve_throw(from, {aim, kCatchHeight}, arm, type);
             t = sol.time;
         }
+        // His accuracy for this throw (QB realism step 3; 12 section 9): short under 9 m (10 yd) past the
+        // line, medium 9-18 m, deep from 18 m (20 yd), blended over 2 m either side of each boundary.
+        const Scalar accuracy = [&] {
+            const QbRatings& q = setup_.qb;
+            const Scalar x = aim.x;
+            const auto blend = [](Scalar a, Scalar b, Scalar u) { return a + (b - a) * clamp(u, 0, 1); };
+            const Scalar s = unit(q.acc_short_r()), m = unit(q.acc_medium_r()), d = unit(q.acc_deep_r());
+            return x < Scalar(13.5) ? blend(s, m, (x - 7) / 4) : blend(m, d, (x - 16) / 4);
+        }();
         // Ball placement (#34 fix pass): he puts it on the receiver's far side from the nearest
         // defender at the catch (where that man will be halfway through the flight), by up to
         // kPlaceAway x 2 x (accuracy - 0.5) m - 0.3 m at 75, 0.6 at 99 - less the farther the man
         // is (nothing past 2.5 m).
         {
-            const Scalar acc = unit(setup_.qb.accuracy);
+            const Scalar acc = accuracy;
             BodyId near = kNoBody;
             Scalar nd = Scalar(2.5);
             for (BodyId d : defenders_) {
@@ -1736,12 +1745,12 @@ void PassPlay::release()
         // 99, 0.73 at 60 (was 0.12 + (1 - accuracy): 0.13 to 0.52).
         const Scalar dist = length(aim - q.pos);
         const Scalar deep = max(Scalar(0), dist - 20) / 30; // deep balls are harder to place: beyond 20 m the error grows with the square
-        const Scalar sigma = Scalar(0.37) * std::exp(Scalar(-4.5) * (unit(setup_.qb.accuracy) - Scalar(0.75))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
+        const Scalar sigma = Scalar(0.37) * std::exp(Scalar(-4.5) * (accuracy - Scalar(0.75))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
             // Throwing with a man in his face: x 1.6, less for a calm pocket QB (#34 fix pass: 1.6 - 1.2 x
             // (pocket - 0.75) - 1.31 at 99, 1.78 at 60).
             * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.pocket) - Scalar(0.75)) : Scalar(1))
-            * (escape_ ? Scalar(1.3) - Scalar(0.3) * unit(setup_.qb.accuracy) : Scalar(1)); // on the run (12 7.1)
+            * (escape_ ? Scalar(1.3) - Scalar(0.3) * accuracy : Scalar(1)); // on the run (12 7.1)
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
         aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));

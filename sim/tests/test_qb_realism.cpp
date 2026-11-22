@@ -1,5 +1,8 @@
-// QB realism (docs/handoffs/sim-qb-realism.md): under-centre drops (step 2).
+// QB realism (docs/handoffs/sim-qb-realism.md): under-centre drops (step 2), the split QB ratings (step 3).
 #include <doctest/doctest.h>
+
+#include <cmath>
+#include <string>
 
 #include "footballsim/game.h"
 #include "footballsim/passplay.h"
@@ -87,4 +90,103 @@ TEST_CASE("the play caller goes under centre on about a fifth of passes, more fr
     CHECK(share > 0.12);
     CHECK(share < 0.28);
     CHECK(double(heavy_uc) / std::max(1, heavy) > double(light_uc) / std::max(1, light));
+}
+
+// Step 3: the split QB ratings (research 12 section 9).
+TEST_CASE("split QB ratings: unsupplied ones play as decisions and accuracy, and 75s play as today")
+{
+    QbRatings q;
+    q.decisions = 63;
+    q.accuracy = 88;
+    CHECK(q.presnap_r() == 63);
+    CHECK(q.recognition_r() == 63);
+    CHECK(q.progressions_r() == 63);
+    CHECK(q.anticipation_r() == 63);
+    CHECK(q.acc_short_r() == 88);
+    CHECK(q.acc_medium_r() == 88);
+    CHECK(q.acc_deep_r() == 88);
+    // Supplied at the same values, every play comes out the same.
+    for (int play : {0, 2, 3, 5, 7, 12}) {
+        for (int i = 0; i < 20; ++i) {
+            PassSetup a = uc_setup(play, false, 94000 + std::uint64_t(i) * 11 + std::uint64_t(play));
+            a.qb.decisions = a.qb.accuracy = 75;
+            PassSetup b = a;
+            b.qb.presnap = b.qb.recognition = b.qb.progressions = b.qb.anticipation = 75;
+            b.qb.acc_short = b.qb.acc_medium = b.qb.acc_deep = 75;
+            const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+            CHECK(ra.outcome == rb.outcome);
+            CHECK(ra.yards == rb.yards);
+            CHECK(ra.time_to_throw == rb.time_to_throw);
+        }
+    }
+}
+
+TEST_CASE("split QB ratings: deep accuracy shows on deep throws, not short ones")
+{
+    // [0] deep accuracy 40, [1] deep accuracy 99; everything else 75.
+    double deep_n[2] = {0, 0}, deep_c[2] = {0, 0}, short_n[2] = {0, 0}, short_c[2] = {0, 0};
+    for (int k = 0; k < 2; ++k)
+        for (int play = 0; play < 13; ++play)
+            for (int i = 0; i < 60; ++i) {
+                PassSetup s = uc_setup(play, false, 95000 + std::uint64_t(i) * 13 + std::uint64_t(play));
+                s.qb.decisions = s.qb.accuracy = 75;
+                s.qb.acc_deep = k == 0 ? 40 : 99;
+                const PassReport r = PassPlay(s).run();
+                if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                const bool caught = r.outcome == PassOutcome::Complete;
+                if (r.throw_depth >= 22) {
+                    deep_n[k] += 1;
+                    deep_c[k] += caught;
+                } else if (r.throw_depth < 8) {
+                    short_n[k] += 1;
+                    short_c[k] += caught;
+                }
+            }
+    REQUIRE(deep_n[0] > 20);
+    const double d0 = deep_c[0] / deep_n[0], d1 = deep_c[1] / deep_n[1], s0 = short_c[0] / short_n[0], s1 = short_c[1] / short_n[1];
+    MESSAGE("deep (22+ yd) caught: accuracy 40 " << d0 << " of " << deep_n[0] << ", 99 " << d1 << " of " << deep_n[1] << "; short (under 8): " << s0 << ", " << s1);
+    CHECK(d1 > d0 + 0.08);
+    CHECK(std::abs(s1 - s0) < 0.03);
+}
+
+TEST_CASE("split QB ratings: each mental one reaches the play")
+{
+    // [0] the rating at 20, [1] at 99; the rest 75. Measures what each one drives.
+    struct Probe {
+        const char* name;
+        void (*set)(QbRatings&, int);
+    };
+    const Probe probes[] = {
+        {"progressions", [](QbRatings& q, int v) { q.progressions = v; }},
+        {"recognition", [](QbRatings& q, int v) { q.recognition = v; }},
+        {"presnap", [](QbRatings& q, int v) { q.presnap = v; }},
+        {"anticipation", [](QbRatings& q, int v) { q.anticipation = v; }},
+    };
+    for (const Probe& p : probes) {
+        double ttt[2] = {0, 0}, n[2] = {0, 0}, later[2] = {0, 0}, yds[2] = {0, 0}, plays[2] = {0, 0};
+        int differ = 0;
+        for (int play = 0; play < 13; ++play)
+            for (int i = 0; i < 40; ++i) {
+                PassReport r[2];
+                for (int k = 0; k < 2; ++k) {
+                    PassSetup s = uc_setup(play, false, 96000 + std::uint64_t(i) * 17 + std::uint64_t(play));
+                    s.coverage = static_cast<Coverage>(i % 6);
+                    s.qb.decisions = s.qb.accuracy = 75;
+                    p.set(s.qb, k == 0 ? 20 : 99);
+                    r[k] = PassPlay(s).run();
+                    plays[k] += 1;
+                    yds[k] += r[k].yards;
+                    if (r[k].time_to_throw > 0) {
+                        ttt[k] += r[k].time_to_throw;
+                        n[k] += 1;
+                        later[k] += r[k].read_step >= 2;
+                    }
+                }
+                differ += r[0].outcome != r[1].outcome || r[0].time_to_throw != r[1].time_to_throw;
+            }
+        MESSAGE(std::string(p.name) << " 20 / 99: time to throw " << ttt[0] / n[0] << " / " << ttt[1] / n[1] << " s, third read or later " << later[0] / n[0]
+                       << " / " << later[1] / n[1] << ", yards a play " << yds[0] / plays[0] << " / " << yds[1] / plays[1] << "; plays that differ "
+                       << differ << " of " << plays[0]);
+        CHECK(differ > 0);
+    }
 }

@@ -109,7 +109,7 @@ void PassPlay::declare_protection(bool run)
     if (mugs > 0 || per_side[0] >= 3 || per_side[1] >= 3 || disguised_) look = Scalar(1.5);
     Pcg32 decl(setup_.seed * 0x9E3779B97F4A7C15ULL + 0x5bd1e995ULL, 0x2545F4914F6CDD1DULL);
     auto unit_roll = [&]() { return static_cast<Scalar>(decl.next_u32()) / Scalar(4294967296.0); };
-    const Scalar c = unit(setup_.line[2].anticipation), q = unit(setup_.qb.decisions);
+    const Scalar c = unit(setup_.line[2].anticipation), q = unit(setup_.qb.presnap_r());
     bool err = unit_roll() < Scalar(0.30) * (1 - c) * look;
     if (err && q > c) err = unit_roll() < Scalar(0.30) * (1 - q) * look;
     if (err) {

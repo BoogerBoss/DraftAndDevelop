@@ -54,8 +54,8 @@ void take(LinemanRatings& r, int d)
 }
 void take(QbRatings& r, int d)
 {
-    r.accuracy = lower(r.accuracy, d);
-    r.decisions = lower(r.decisions, d);
+    r.each_accuracy([&](int& v) { v = lower(v, d); });
+    r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
 }
 // A lapse on this snap: a late reaction - his reads down (a receiver's hands too).
@@ -68,7 +68,7 @@ void lapse(SkillRatings& r, int d, int hands)
 void lapse(LinemanRatings& r, int d, int) { r.anticipation = lower(r.anticipation, d); }
 void lapse(QbRatings& r, int d, int)
 {
-    r.decisions = lower(r.decisions, d);
+    r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
 }
 } // namespace
@@ -1720,7 +1720,7 @@ PassSetup Game::setup_for_next()
     // game makes 1-5 yards a pass attempt against these blitzes.
     if (s.run >= 0) {
         const LineLook look = PassPlay(s).line_look();
-        if (look.extra > 0 && look.side != 0 && u01() < Scalar(0.5) + Scalar(0.45) * clamp(Scalar(s.qb.decisions) / 100, 0, 1)) {
+        if (look.extra > 0 && look.side != 0 && u01() < Scalar(0.5) + Scalar(0.45) * clamp(Scalar(s.qb.presnap_r()) / 100, 0, 1)) {
             const bool toward = run_book()[std::size_t(s.run)].hole_y * Scalar(look.side) > 0;
             // Check to a pass (Rob 2026-11-19; T): from 3 or more to go, outside the 3, and not
             // when he's protecting a lead in the 4th, he checks to four verticals - the go routes

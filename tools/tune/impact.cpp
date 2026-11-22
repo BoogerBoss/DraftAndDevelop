@@ -586,6 +586,18 @@ int run_probe(int games, const char* ids, const char* lvls, bool fast)
     all.push_back({"QBdec", "QB decisions", "QB", "decisions", false, [](Team& t, int v) { t.qb.decisions = v; }});
     all.push_back({"QBarm", "QB arm", "QB", "arm", false, [](Team& t, int v) { t.qb.arm = v; }});
     all.push_back({"QBpkt", "QB pocket presence", "QB", "pocket", false, [](Team& t, int v) { t.qb.pocket = v; }});
+    // The split QB ratings (QB realism step 3), one at a time; the others stay 75. QBdec above moves
+    // every mental rating (the splits follow decisions until supplied); QBjud is decisions alone.
+    const auto mental75 = [](Team& t) { t.qb.presnap = t.qb.recognition = t.qb.progressions = t.qb.anticipation = 75; };
+    const auto acc75 = [](Team& t) { t.qb.acc_short = t.qb.acc_medium = t.qb.acc_deep = 75; };
+    all.push_back({"QBjud", "", "", "", false, [=](Team& t, int v) { mental75(t); t.qb.decisions = v; }});
+    all.push_back({"QBpre", "", "", "", false, [](Team& t, int v) { t.qb.presnap = v; }});
+    all.push_back({"QBrec", "", "", "", false, [](Team& t, int v) { t.qb.recognition = v; }});
+    all.push_back({"QBprog", "", "", "", false, [](Team& t, int v) { t.qb.progressions = v; }});
+    all.push_back({"QBant", "", "", "", false, [](Team& t, int v) { t.qb.anticipation = v; }});
+    all.push_back({"QBaccS", "", "", "", false, [=](Team& t, int v) { acc75(t); t.qb.acc_short = v; }});
+    all.push_back({"QBaccM", "", "", "", false, [=](Team& t, int v) { acc75(t); t.qb.acc_medium = v; }});
+    all.push_back({"QBaccD", "", "", "", false, [=](Team& t, int v) { acc75(t); t.qb.acc_deep = v; }});
     // The back, one group at a time (#34 step 3).
     all.push_back({"HBspd", "", "", "", false, [](Team& t, int v) { t.receivers[4].speed = v; }});
     all.push_back({"HBelu", "", "", "", false, [](Team& t, int v) { t.receivers[4].elusiveness = v; }});
