@@ -1100,6 +1100,18 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
 
+78. **Facilities: types and tiers, full pass** (Rob 2026-11-22). Today (§14, 06 U5) five types at levels 1–5
+    (training, medical centre, film and analytics, weight room, stadium amenities), bought at steep cost, about a
+    season to build, declining without reinvestment; nothing says what each level does. Scope: the **full list of
+    types** (others to consider: nutrition and recovery, practice fields and indoor facility, rehab and sports science,
+    player lounge and family areas, academy or youth programme, team HQ and offices, stadium itself); **what each tier
+    does** in numbers (development speed, injury recovery and prevention, fog and game prep, wear, revenue, and free
+    agents' and coaches' interest as a "facilities" preference); costs, build times, upkeep and decline; **diminishing
+    returns** so no type is a must-max; how the owner (#15) and budget (#49) fund them; how AI teams invest; a new or
+    relocated stadium (§1); how players and coaches see them (a facilities preference, the visit in #40's free
+    agency); the screen. Soak: spread of tiers across the league over 20 seasons, rich and poor markets both viable.
+    With #49 (budget), group 9.
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.
