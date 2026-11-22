@@ -67,6 +67,9 @@ void holdouts_daily(World& w);
 // premium position (#9: QB, WR, CB, Edge, LT) inside that position's age limit (negotiation.json starRetention.premium).
 // AI teams re-sign, extend and tag these more readily.
 bool premium_star(const World& w, const std::string& team, const Player& p);
+// #40 principle 2: the team's own read of a player's overall and upside (potential - overall), for the AI's gates.
+double seen_overall(const World& w, const std::string& team, const Player& p);
+double seen_upside(const World& w, const std::string& team, const Player& p);
 void ai_resign(World& w);          // at the negotiating window: expiring players
 void ai_core_extensions(World& w); // at camp: young core players entering their final year
 void ai_tag_extensions(World& w);  // on the July tag deadline: tagged stars into long deals (tuning, 2026-11-21)

@@ -476,8 +476,9 @@ void take_season_snapshot(World& w)
     s["n90"] = n90;
 
     // rosters and cap
-    int shortTeams = 0, overCap = 0;
+    int shortTeams = 0, overCap = 0, june1 = 0;
     std::vector<double> capUse, deadShare;
+    Json tight = Json::array(); // #40 soak: teams with room under 2 % of the cap (cap hell when three seasons running)
     double dead = 0;
     const int cs = cap_season(w);
     for (const auto& t : w.L.teams) {
@@ -486,6 +487,8 @@ void take_season_snapshot(World& w)
         const Money used = team_cap_used(w, t.id, cs);
         const Money d = w.teams.at(t.id).cap.dead_in(cs);
         overCap += used > lim;
+        if (auto j1 = w.teams.at(t.id).cap.june1Used.find(cs); j1 != w.teams.at(t.id).cap.june1Used.end()) june1 += j1->second;
+        if (lim > 0 && static_cast<double>(lim - used) < 0.02 * static_cast<double>(league_cap(w, cs))) tight.push_back(t.id);
         if (lim > 0) {
             capUse.push_back(static_cast<double>(used) / static_cast<double>(lim) * 100.0);
             deadShare.push_back(static_cast<double>(d) / static_cast<double>(lim) * 100.0);
@@ -497,6 +500,8 @@ void take_season_snapshot(World& w)
     cap["usePctMin"] = capUse.empty() ? 0.0 : r2(*std::min_element(capUse.begin(), capUse.end()));
     cap["usePctMax"] = capUse.empty() ? 0.0 : r2(*std::max_element(capUse.begin(), capUse.end()));
     cap["overCap"] = overCap;
+    cap["june1"] = june1;
+    cap["tight"] = tight;
     cap["deadPctMean"] = r2(mean(deadShare));
     cap["deadPctMax"] = deadShare.empty() ? 0.0 : r2(*std::max_element(deadShare.begin(), deadShare.end()));
     cap["deadTotalM"] = r2(dead / 1e6);
@@ -859,6 +864,24 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("rosters", "Teams short of 53 at week 1", avg([](const Json& s) { return s.at("shortTeams").get<double>(); }), 0, 1, -1e18, 4);
     add("cap", "Teams over the cap at week 1", avg([](const Json& s) { return s.at("cap").at("overCap").get<double>(); }), 0, 0, -1e18, 0.5);
     add("cap", "Mean cap use at week 1 (%)", avg([](const Json& s) { return s.at("cap").at("usePctMean").get<double>(); }), 88, 99);
+    // #40 A1 (the cap planner): restructures, AI June-1 designations, and cap hell (room under 2 % three seasons running)
+    {
+        const double teams = static_cast<double>(std::max<std::size_t>(1, w.L.teams.size()));
+        add("cap", "Restructures per team a season", avg([&](const Json& s) { return s.at("churn").value("restructure", 0) / teams; }), 0.3, 3.0);
+        add("cap", "AI June-1 designations a season", avg([](const Json& s) { return s.at("cap").value("june1", 0.0); }), 1, 15);
+        std::map<std::string, int> run;
+        int hell = 0;
+        for (const Json* s : snaps) {
+            std::set<std::string> now;
+            if (s->at("cap").contains("tight"))
+                for (const auto& id : s->at("cap").at("tight")) now.insert(id.get<std::string>());
+            for (const auto& t : w.L.teams) {
+                run[t.id] = now.count(t.id) ? run[t.id] + 1 : 0;
+                hell += run[t.id] == 3;
+            }
+        }
+        add("cap", "Teams in cap hell (room under 2 % three seasons running)", hell, 0, 2, -1e18, 6);
+    }
     // MG24P: the top contract in force at each position within about 20 % of its target share
     {
         int within = 0, n = 0;

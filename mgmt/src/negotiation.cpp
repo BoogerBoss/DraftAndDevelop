@@ -362,7 +362,7 @@ void holdouts_at_camp(World& w)
     for (auto& [id, c] : w.contracts) {
         Player* p = w.player(id);
         if (!p || p->status != Status::Roster || p->teamId != c.teamId || c.kind == "practice_squad") continue;
-        if (p->overall < H.at("minOverall").get<int>()) continue;
+        if (seen_overall(w, c.teamId, *p) < H.at("minOverall").get<int>()) continue; // #40: the team's read of its own player
         int left = 0;
         for (const auto& y : c.years) left += y.season >= s && !y.isVoid && !y.option;
         if (left > H.at("maxYearsLeft").get<int>()) continue;
@@ -414,6 +414,14 @@ void holdouts_daily(World& w)
 }
 
 // ------------------------------------------------------------------ AI re-signing
+// #40 principle 2 (never the truth): the AI's contract gates read the team's own view of a player.
+double seen_overall(const World& w, const std::string& team, const Player& p) { return believed(w, team, p).overall; }
+double seen_upside(const World& w, const std::string& team, const Player& p)
+{
+    const Belief b = believed(w, team, p);
+    return b.potential - b.overall;
+}
+
 bool premium_star(const World& w, const std::string& team, const Player& p)
 {
     const Json& P = w.negotiationData.at("starRetention").at("premium");
@@ -458,7 +466,7 @@ void ai_resign(World& w)
         const Philosophy& ph = w.teams.at(t.id).philosophy;
         for (Player* p : exp) {
             const bool premium = premium_star(w, t.id, *p);
-            const bool contributor = premium || (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && p->potential(w.pd) - p->overall >= 8);
+            const bool contributor = premium || (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && seen_upside(w, t.id, *p) >= 8);
             const int ageLimit = 31 + (10 - ph.get("ruthless")) / 4; // loyal GMs keep veterans longer
             if (!contributor || (!premium && p->age > ageLimit)) {
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
@@ -471,7 +479,7 @@ void ai_resign(World& w)
             }
             // the GM's limit: market value, a little more for loyal GMs
             const Json& SR = w.negotiationData.at("starRetention");
-            const bool star = p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P: keep the stars
+            const bool star = seen_overall(w, t.id, *p) >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P: keep the stars (its view, #40)
             const double mult = premium ? SR.at("premium").value("limitMultiplier", 1.4) : star ? SR.value("limitMultiplier", 1.25) : 1.05;
             const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (mult + (10 - ph.get("ruthless")) * 0.01);
             // a premium star may take the team to the cap's edge (the league-year cap check clears room after)
@@ -505,7 +513,7 @@ void ai_core_extensions(World& w)
                 Player* p = w.player(id);
                 if (!p || p->teamId != t.id || p->status != Status::Roster) continue;
                 // the end of his third season on the rookie deal (the rules' first chance)
-                if (s - w.contracts.at(id).signedSeason < E.value("fromAccrued", 3) || p->overall < E.value("minOverall", 78) || p->age > E.value("maxAge", 27)) continue;
+                if (s - w.contracts.at(id).signedSeason < E.value("fromAccrued", 3) || seen_overall(w, t.id, *p) < E.value("minOverall", 78) || p->age > E.value("maxAge", 27)) continue;
                 if (!r.chance(chance)) continue;
                 const Ask a = player_ask(w, id, t.id);
                 if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
@@ -533,10 +541,10 @@ void ai_core_extensions(World& w)
             if (!p) continue;
             const Json& SR = w.negotiationData.at("starRetention");
             // MG24P; tuning (Rob, 2026-11-21): premium stars count as stars
-            const bool star = (p->overall >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31)) || premium_star(w, t.id, *p);
+            const bool star = (seen_overall(w, t.id, *p) >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31)) || premium_star(w, t.id, *p);
             // stars a year early (two seasons left: before the final-year market test), others in their final year
             if (!(c.last_real_season() == s || (star && c.last_real_season() == s + SR.value("yearsEarly", 1)))) continue;
-            if (!star && (p->age > 27 || p->overall < 78)) continue;
+            if (!star && (p->age > 27 || seen_overall(w, t.id, *p) < 78)) continue;
             if (!star && ph.get("ruthless") > 15) continue; // ruthless GMs let the market set the price
             const Ask a = player_ask(w, id, t.id);
             if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
@@ -601,7 +609,7 @@ int ai_room_extensions(World& w)
         for (const auto& [id, c] : w.contracts) {
             if (c.teamId != t.id || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
             const Player* p = w.player(id);
-            if (!p || p->status != Status::Roster || p->overall < E.value("minOverall", 70) || p->age > E.value("maxAge", 28)) continue;
+            if (!p || p->status != Status::Roster || seen_overall(w, t.id, *p) < E.value("minOverall", 70) || p->age > E.value("maxAge", 28)) continue;
             const bool rookieReady = c.kind == "rookie" && s - c.signedSeason >= w.rules.leagueAndCap.rookieExtensionAfterYears;
             const bool soon = c.kind != "rookie" && c.last_real_season() <= s + E.value("yearsLeftMax", 2) && c.last_real_season() > s;
             if (!rookieReady && !soon) continue;

@@ -112,5 +112,23 @@
   // hit over deadWeightOver x his market while projected below a starter. A need filled (signed, claimed, traded for,
   // promoted at the group) is closed for filledDays; a claim at a filled group needs filledClaimFactor x the margin.
   "audit": { "minKeep": 0.5, "seasonWeight": [1.0, 0.6, 0.3], "starterMargin": 2.0, "availableFrom": 0.5, "shortWeight": 1.5,
-             "injuryGames": 3, "injuryWeight": 0.8, "surplusExtra": 2, "deadWeightOver": 1.5, "filledDays": 7, "filledClaimFactor": 2.0 }
+             "injuryGames": 3, "injuryWeight": 0.8, "surplusExtra": 2, "deadWeightOver": 1.5, "filledDays": 7, "filledClaimFactor": 2.0 },
+
+  // #40 A1 the cap planner (cap_planner.h): four seasons of cap, committed, dead, rollover (rolloverCarry of a season's
+  // unspent room carried into the next), must-spend (empty starting slots at the market's starter price) and room.
+  // Tightness = shortfall / cap; pressure = 1 + pressurePerTight x tightness, at least pressureFloor. A cap $1M this
+  // season is worth pointsPerMillion value points (base-season dollars). The GM's cap-management rating: weak GMs misread
+  // years 2-4 by up to blurSd of the cap, blurOptimism too rosy on average; he looks at structuresMin +
+  // structuresPerPoint x rating restructure candidates. Restructures add void years only to deals with fewer than
+  // voidOnlyUnderYears real years left, at most maxVoidYears on a deal. A cap trade keeps tradeKeepShare of his value
+  // over replacement and costs a sweetener; cash still owed to reach the floor costs floorDiscount of a normal dollar.
+  // A front-load spends this season's spare room, which rollover would carry anyway: it costs frontLoadNowShare of a
+  // dollar (in full without rollover).
+  // AI June-1 designations when the split prices best (2 a season, the rule). Cap compliance takes the best-priced
+  // move, then the next, until the team fits (a restructure converts only what is still needed). At the new league year
+  // an AI team releases its audit's dead weight when the release prices at deadWeightMinPrice or better.
+  "capPlanner": { "pressurePerTight": 5.0, "pressureFloor": 0.2, "pointsPerMillion": 0.67, "rolloverCarry": 0.5,
+                  "depthMinKeep": 0.5, "blurSd": 0.04, "blurOptimism": 0.02, "structuresMin": 2, "structuresPerPoint": 0.25,
+                  "maxVoidYears": 4, "voidOnlyUnderYears": 3, "tradeKeepShare": 0.5, "sweetener": 3.0, "floorDiscount": 0.1,
+                  "frontLoadMinPrice": 0.0, "frontLoadNowShare": 0.1, "deadWeightMinPrice": 0.0 }
 }

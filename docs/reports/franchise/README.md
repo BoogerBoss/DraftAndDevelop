@@ -17,13 +17,13 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Detroit Chrome |
-| 2028 | Detroit Chrome |
-| 2029 | Dallas Wranglers |
-| 2030 | Baltimore Harbormasters |
-| 2031 | Baltimore Harbormasters |
-| 2032 | Seattle Evergreens |
-| 2033 | Las Vegas Neon |
-| 2034 | Munich Monks |
-| 2035 | Cleveland Iron |
-| 2036 | Pittsburgh Forge |
+| 2027 | Seattle Evergreens |
+| 2028 | Los Angeles Comets |
+| 2029 | London Swans |
+| 2030 | New York Skyline |
+| 2031 | New Orleans Bayou |
+| 2032 | Denver Prospectors |
+| 2033 | Seattle Evergreens |
+| 2034 | Philadelphia Founders |
+| 2035 | Carolina Charm |
+| 2036 | Carolina Charm |

@@ -5,6 +5,10 @@
 #include <cmath>
 #include <cstdio>
 
+#include <set>
+
+#include "footballmgmt/audit.h"
+#include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/depth.h"
@@ -45,13 +49,13 @@ Money trade_saving(const World& w, const Contract& c, int s)
 // Last resort when releases free nothing: send one contract to the team with the most room. A partner that
 // values the player takes him for nothing; failing that the team with the most room takes him with the
 // dumping team's latest pick attached.
-bool dump_for_cap(World& w, const std::string& team)
+bool dump_for_cap(World& w, const std::string& team, const std::string& only = "")
 {
     const int s = cap_season(w);
     std::vector<std::pair<double, std::string>> cands, bySave;
     for (const Player* p : w.on_team(team, Status::Roster)) {
         auto c = w.contracts.find(p->id);
-        if (c == w.contracts.end() || w.files.at(p->id).poachedLockUntil > w.today) continue;
+        if (c == w.contracts.end() || w.files.at(p->id).poachedLockUntil > w.today || (!only.empty() && p->id != only)) continue;
         const Money save = trade_saving(w, c->second, s);
         if (save <= 3 * minimum_salary(w, 0, s)) continue; // big enough to sit in the top 51 and outweigh a player coming back
         cands.push_back({w.value(*p, team) - static_cast<double>(save) / 1.5e6 * base_dollars(w), p->id});
@@ -104,44 +108,44 @@ bool dump_for_cap(World& w, const std::string& team)
 
 bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowRelease)
 {
+    // #40 A1: no fixed restructure -> cut -> trade order. The cap planner prices every move that frees room this season
+    // over four seasons (a restructure's later cost weighed by how tight those seasons already are); the best price per
+    // dollar freed goes first, then the next, until the team fits. A restructure converts only what is still needed.
     const int s = cap_season(w);
+    std::set<std::string> failed;
     for (int guard = 0; guard < 60 && cap_room(w, team, s) < need; ++guard) {
-        // 1) restructure the biggest base salary (full model): turn base above the minimum into a bonus
+        const Money shortBy = need - cap_room(w, team, s);
+        std::vector<CapMove> moves = price_cap_moves(w, team);
+        auto perDollar = [](const CapMove& m) { return m.price / std::max(0.05, -static_cast<double>(m.capChange[0]) / 1e6); };
+        std::stable_sort(moves.begin(), moves.end(), [&](const CapMove& a, const CapMove& b) { return perDollar(a) > perDollar(b); });
         bool done = false;
-        if (w.rules.leagueAndCap.capModel == CapModel::Full) {
-            std::string best;
-            Money bestBase = 0;
-            for (const auto& [id, c] : w.contracts) {
-                if (c.teamId != team || c.kind == "practice_squad" || c.kind == "rookie") continue;
-                const ContractYear* y = c.year(s);
-                int realLeft = 0;
-                for (const auto& yy : c.years) realLeft += yy.season >= s && !yy.isVoid;
-                if (y && realLeft >= 2 && y->base > bestBase && y->base > 3 * minimum_salary(w, 4, s)) { bestBase = y->base; best = id; }
+        for (const CapMove& m : moves) {
+            const std::string key = m.kind + "|" + m.playerId + "|" + std::to_string(m.voidYears);
+            if (m.capChange[0] >= 0 || failed.count(key)) continue;
+            if (m.kind != "restructure" && !allowRelease) continue;
+            std::string err;
+            if (m.kind == "restructure") {
+                // only what's still needed: amount x (1 - 1/spread) frees shortBy this season (at least $0.5M)
+                const Money n = std::max(2, m.spread);
+                const Money want = std::max<Money>(500000, (shortBy * n + n - 2) / (n - 1));
+                const Money amt = std::min(m.amount, (want + 9999) / 10000 * 10000);
+                err = restructure(w, team, m.playerId, amt, m.voidYears);
+            } else if (m.kind == "release") {
+                err = release_player(w, team, m.playerId, "cap room");
+            } else if (m.kind == "release_june1") {
+                err = designate_post_june1(w, team, m.playerId);
+                if (err.empty()) err = release_player(w, team, m.playerId, "cap room (June 1 designation)");
+            } else if (m.kind == "trade") {
+                err = dump_for_cap(w, team, m.playerId) ? "" : "no taker";
             }
-            if (!best.empty()) {
-                const Money amt = bestBase - minimum_salary(w, w.files.at(best).credited, s);
-                done = restructure(w, team, best, amt, w.contracts.at(best).years.size() < 3 ? 1 : 0).empty();
+            if (err.empty()) {
+                done = true;
+                break;
             }
+            failed.insert(key);
         }
-        if (done) continue;
-        if (!allowRelease) return false;
-        // 2) release the player whose value is lowest for the money he saves
-        Player* worst = nullptr;
-        double worstScore = 1e18;
-        std::map<std::string, int> inGroup;
-        for (const Player* p : w.on_team(team, Status::Roster)) inGroup[p->group]++;
-        for (Player* p : w.on_team(team, Status::Roster)) {
-            const Money save = release_saving(w, p->id);
-            if (save <= 0 || w.files.at(p->id).poachedLockUntil > w.today) continue;
-            // never below a group's minimum (a team that cut three defensive tackles in March for room never got them back)
-            if (const auto mn = w.policy.minimumByGroup.find(p->group); mn != w.policy.minimumByGroup.end() && inGroup[p->group] <= mn->second) continue;
-            const double score = w.value(*p, team) - static_cast<double>(save) / 1.5e6 * base_dollars(w);
-            if (score < worstScore) { worstScore = score; worst = p; }
-        }
-        if (worst && release_player(w, team, worst->id, "cap room").empty()) continue;
-        // 3) nothing left that a release frees (a roster of guaranteed rookie deals): trade away the contract
-        //    that frees the most cap for the least value, to a team with room (MG31 fix; inference #166)
-        if (!dump_for_cap(w, team)) return false;
+        // nothing priced worked (a roster of guaranteed rookie deals): trade away whichever contract a partner takes
+        if (!done && !(allowRelease && dump_for_cap(w, team))) return false;
     }
     return cap_room(w, team, s) >= need;
 }
@@ -174,11 +178,14 @@ Money front_load_contract(World& w, const std::string& id, Money budget)
     return take;
 }
 
-// MG24P: a team well under the cap before camp front-loads its multi-year veteran deals.
+// MG24P: a team well under the cap before camp front-loads its multi-year veteran deals; #40 A1: only when the cap
+// planner prices it well (this season's spare room is cheap, later seasons' room dearer; cash still owed to reach the
+// floor is nearly free).
 int ai_front_load(World& w)
 {
     const int s = cap_season(w);
     const Money cap = league_cap(w, s);
+    const double minPrice = w.valuationData.at("capPlanner").value("frontLoadMinPrice", 0.0);
     int moved = 0;
     for (const auto& t : w.L.teams) {
         const Money room = cap_room(w, t.id, s);
@@ -190,13 +197,39 @@ int ai_front_load(World& w)
         std::sort(deals.rbegin(), deals.rend());
         for (const auto& [apy, id] : deals) {
             if (budget < 100000) break;
-            const Money take = front_load_contract(w, id, static_cast<Money>(budget));
+            const CapMove m = price_front_load(w, t.id, id, static_cast<Money>(budget));
+            if (m.amount <= 0 || m.price < minPrice) continue;
+            const Money take = front_load_contract(w, id, m.amount);
             if (take <= 0) continue;
             budget -= static_cast<double>(take);
             ++moved;
         }
     }
     return moved;
+}
+
+// #10's dead-weight channel, built by #40 A1: at the new league year an AI team releases players its audit marks as
+// dead weight (paid well over their market, projected below a starter) when the cap planner prices the release above
+// deadWeightMinPrice; a June-1 designation when splitting the dead money prices better (2 a season, the rule).
+int ai_dead_weight_cuts(World& w)
+{
+    const double minPrice = w.valuationData.at("capPlanner").value("deadWeightMinPrice", 0.0);
+    int cuts = 0;
+    for (const auto& t : w.L.teams) {
+        const std::vector<std::string> dead = roster_audit(w, t.id).deadWeight;
+        for (const auto& id : dead) {
+            const CapMove* best = nullptr;
+            const std::vector<CapMove> moves = price_cap_moves(w, t.id);
+            for (const auto& m : moves)
+                if (m.playerId == id && (m.kind == "release" || m.kind == "release_june1") && (!best || m.price > best->price)) best = &m;
+            if (!best || best->price < minPrice) continue;
+            std::string err;
+            if (best->kind == "release_june1") err = designate_post_june1(w, t.id, id);
+            if (err.empty()) err = release_player(w, t.id, id, best->kind == "release_june1" ? "dead weight (June 1 designation)" : "dead weight");
+            cuts += err.empty();
+        }
+    }
+    return cuts;
 }
 
 void ai_cap_compliance(World& w)
@@ -218,42 +251,15 @@ void ai_tags(World& w)
             Player* p = w.player(id);
             if (!p) continue;
             const bool prem = premium_star(w, t.id, *p);
-            if (!prem && (p->overall < 82 || p->age > 30)) continue;
-            if (!best || (prem && !bestPremium) || (prem == bestPremium && p->overall > best->overall)) { best = p; bestPremium = prem; }
+            const double seen = seen_overall(w, t.id, *p); // #40: the team's view, never the truth
+            if (!prem && (seen < 82 || p->age > 30)) continue;
+            if (!best || (prem && !bestPremium) || (prem == bestPremium && seen > seen_overall(w, t.id, *best))) { best = p; bestPremium = prem; }
         }
         if (!best) continue;
         // tag him when the tag is fair value for him (the AI would rather extend him later)
         const Money tag = tag_amount_for(w, best->id, "franchise");
         if (static_cast<double>(tag) > (bestPremium ? P.value("tagMultiplier", 1.6) : 1.25) * static_cast<double>(market_apy(w, *best, s + 1))) continue;
         apply_tag(w, t.id, best->id, "franchise");
-    }
-}
-
-void ai_resign_standin(World& w)
-{
-    const int s = cap_season(w);
-    for (const auto& t : w.L.teams) {
-        // next season's committed cap
-        Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
-        for (const auto& [id, c] : w.contracts)
-            if (c.teamId == t.id) committed += cap_hit(w, c, s + 1);
-        const Money cap = next_cap_budget(w, t.id);
-        // who is expiring, best first
-        std::vector<Player*> exp;
-        for (auto& [id, c] : w.contracts)
-            if (c.teamId == t.id && c.last_real_season() == s && c.kind != "practice_squad" && c.kind != "franchise" && c.kind != "transition")
-                if (Player* p = w.player(id)) exp.push_back(p);
-        std::stable_sort(exp.begin(), exp.end(), [&](const Player* a, const Player* b) { return w.value(*a, t.id) > w.value(*b, t.id); });
-        const auto shares = snap_shares(w, t.id);
-        for (Player* p : exp) {
-            const bool contributor = (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && p->potential(w.pd) - p->overall >= 8);
-            if (!contributor || p->age > 32) continue;
-            const Money apy = market_apy(w, *p, s + 1);
-            if (committed + apy > cap * 97 / 100) continue;
-            const ContractTerms terms = market_terms(w, *p, apy);
-            const Money bonus = static_cast<Money>(static_cast<double>(apy * terms.years) * terms.bonusShare);
-            if (extend_contract(w, t.id, p->id, terms.years, apy, bonus).empty()) committed += apy;
-        }
     }
 }
 
@@ -265,41 +271,9 @@ void ai_fifth_year_options(World& w)
         const Player* p = w.player(id);
         if (!p) continue;
         const Money amt = fifth_year_option_amount(w, id);
-        const bool yes = p->overall >= 70 && static_cast<double>(amt) <= 1.2 * static_cast<double>(market_apy(w, *p, s + 1));
+        const bool yes = seen_overall(w, c.teamId, *p) >= 70 && static_cast<double>(amt) <= 1.2 * static_cast<double>(market_apy(w, *p, s + 1)); // #40: its view
         exercise_fifth_year_option(w, c.teamId, id, yes);
     }
-}
-
-void standin_free_agency(World& w)
-{
-    const int s = cap_season(w);
-    const auto order = w.lastDraftOrder;
-    for (int round = 0; round < 10; ++round)
-        for (const auto& team : order) {
-            if (w.count(team, Status::Roster) >= 80) continue;
-            // need: the position group furthest below the 53-man shape
-            std::string need;
-            double gap = -1e9;
-            for (const auto& [g, n] : w.gen.rosterShape) {
-                int have = 0;
-                for (const Player* p : w.on_team(team, Status::Roster)) have += p->group == g;
-                const double d = n - have;
-                if (d > gap) { gap = d; need = g; }
-            }
-            Player* best = nullptr;
-            for (auto& p : w.st.players)
-                if (p.status == Status::FreeAgent && p.group == need && p.age <= 34 && (!best || w.value(p, team) > w.value(*best, team))) best = &p;
-            if (!best) continue;
-            const Money apy = market_apy(w, *best, s);
-            ContractTerms terms = market_terms(w, *best, apy);
-            Contract c = build_contract(w, *best, team, "veteran", s, terms);
-            if (!fits_under_cap(w, team, c)) {
-                c = minimum_contract(w, *best, team, s);
-                if (!fits_under_cap(w, team, c)) continue;
-            }
-            w.pendingContract = c;
-            sign_player(w, team, best->id, Status::Roster, "sign");
-        }
 }
 
 void award_honours(World& w)

@@ -895,6 +895,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "league_year") {
                 record_market_outcomes(W); // Answers 5 soak: who reached the market
                 award_comp_picks(W);
+                ai_dead_weight_cuts(W); // #40 A1 / #10: before free agency opens
                 fa_open(W);
                 ai_cap_compliance(W);
             }

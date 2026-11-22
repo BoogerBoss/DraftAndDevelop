@@ -23,6 +23,7 @@ add_library(footballmgmt
     src/schedule.cpp
     src/standings.cpp
     src/calendar.cpp
+    src/cap_planner.cpp
     src/season.cpp
     src/player.cpp
     src/generator.cpp
@@ -118,6 +119,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_ladders.cpp
         tests/test_answers.cpp
         tests/test_valuation.cpp
+        tests/test_cap_planner.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp
