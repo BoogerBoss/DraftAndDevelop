@@ -2,11 +2,10 @@
   // Free agency in days (Topic 3 E, R5, B6; MG21).
   // Each day every free agent reviews his offers. An offer's pull = its APY / what he asks THIS team for
   // (his preferences, the team's reputation: negotiation.h), x (1 + the team's FA-interest reputation).
-  // He takes the best offer once its pull reaches the day's bar; the bar falls as the market cools.
+  // At the end of each day he takes the best offer within his flexibility of his moving ask (`ask` below; AV4).
   "activeDays": 40,
   // The late market (#184, Rob's Market review): during the main period veterans aged `starterOnlyAge`+ only
-  // get offers from teams where they'd beat the worst starter by `starterGain`, and veterans aged `holdAge`+
-  // hold out for `holdBar` more than the day's bar; the post-draft fill to 90 takes free agents aged `fillMaxAge`
+  // get offers from teams where they'd beat the worst starter by `starterGain`; the post-draft fill to 90 takes free agents aged `fillMaxAge`
   // or under, plus up to `fillVeterans` older ones a team (the rest wait); afterwards, every `everyDays` days until week `untilWeek`, each
   // team (with chance `teamChance`) looks for its best unsigned veteran (age <= maxAge) - one who would start,
   // or + `holeBonus` at a group with an injured starter or below its minimum - and offers one year at market x
@@ -15,10 +14,10 @@
   // roster spot, `backupMarginCut` when someone must be cut; scored x `backupWeight`). In season a veteran must also
   // beat the team's best practice-squad player at the position by `overPracticeSquad` once system knowledge (0-1 x
   // `weight` points: own players `ownYear` / `ownNew`, outsiders `sameScheme` / `otherScheme` by their last team's
-  // scheme) and money (`costPerMillion` points per base-season $M above the minimum) are counted. He signs when the offer's pull
-  // reaches `barBeforeCamp` / `barCamp` / `barAfterCut` (veterans hold out early, settle late) (his anchored ask fades through this period); a full roster cuts its weakest at the position.
-  "late": { "fillMaxAge": 28, "fillVeterans": 2, "starterOnlyAge": 29, "starterGain": 0, "holdAge": 30, "holdBar": 0.04, "everyDays": 7, "untilWeek": 8, "teamChance": 1.0, "maxAge": 36, "holeBonus": 6, "backupMarginOpen": 0, "backupMarginCut": 2, "backupWeight": 0.3,
-            "shareBeforeCamp": 0.85, "shareCamp": 0.75, "shareAfterCut": 0.7, "barBeforeCamp": 0.9, "barCamp": 0.75, "barAfterCut": 0.6, "reserveShare": 0.01,
+  // scheme) and money (`costPerMillion` points per base-season $M above the minimum) are counted. He signs by the same rule as
+  // the main period (his ask, falling while he sits unsigned, and the fading anchor; AV4); a full roster cuts its weakest at the position.
+  "late": { "fillMaxAge": 28, "fillVeterans": 2, "starterOnlyAge": 29, "starterGain": 0, "everyDays": 7, "untilWeek": 8, "teamChance": 1.0, "maxAge": 36, "holeBonus": 6, "backupMarginOpen": 0, "backupMarginCut": 2, "backupWeight": 0.3,
+            "shareBeforeCamp": 0.85, "shareCamp": 0.75, "shareAfterCut": 0.7, "reserveShare": 0.01,
             "knowledge": { "ownYear": 1.0, "ownNew": 0.8, "sameScheme": 0.9, "otherScheme": 0.3, "noSide": 1.0,
                            "weight": 6, "costPerMillion": 0.5, "overPracticeSquad": 1 } },
   // Veteran ask anchoring (MG24M, Rob, mg23-market-changes.md section 4). A free agent paid more on his
@@ -32,7 +31,26 @@
   "veteranAnchor": { "maxShare": 0.2, "base": 0.5, "ambition": 0.04, "ego": 0.03, "coachability": -0.03, "loyalty": -0.03, "professionalism": -0.03,
                      "perProBowl": 0.04, "perAllPro": 0.08, "honoursMax": 0.3, "halfLifeWeeks": 8.5, "zeroAfterWeek": 4,
                      "retireMinAge": 30, "weeklyBase": 0.06, "perYearOver": 0.01, "competitivenessPull": 0.3 },
-  "bar": [[0, 1.04], [2, 1.0], [5, 0.96], [10, 0.92], [20, 0.86], [40, 0.8]],
+  // AV4 (#9 section 7; Rob 2026-11-20): the hidden daily bar is gone. A free agent's ask = his price x the market's M
+  // x his moving factor. At the end of each day he signs the best offer within acceptWithin of his ask (to him:
+  // preferences and the team's pull included); then each unsigned free agent's ask moves: fallNoOffer with no serious
+  // offer (>= seriousShare of his ask), fallBelow with serious offers still below it, up risePerBidder per extra serious
+  // bidder (to maxRise x his opening ask); never under the minimum salary. The late market uses the same rule.
+  "ask": { "acceptWithin": 0.03, "seriousShare": 0.9, "fallNoOffer": 0.02, "fallBelow": 0.01, "risePerBidder": 0.03, "maxRise": 1.25, "floor": 0.05 },
+  // The market pre-pass (once, at the negotiating window): per position and tier (star from starFrom, starter from
+  // starterFrom, else depth), demand = teams whose projected chart next season has fewer than the position's starters
+  // (twice that for depth) at the tier, that can afford it (room >= tierPrice x the cap), weighted by spend scale / 10,
+  // at most maxPerTeam each; supply = the free agents and pending UFAs in the tier. M = clamp((demand / supply)^exponent,
+  // min, max). F72: prices follow the money teams have: market values use the cap x (1 + carryPriced x the league's mean
+  // carryover share), at most carryMax.
+  "market": { "starFrom": 80, "starterFrom": 70, "tierPrice": { "star": 0.05, "starter": 0.02, "depth": 0.006 }, "maxPerTeam": 2,
+              "starters": { "OT": 2, "IOL": 3 }, "minKeep": 0.5, "minDemand": 0.25, "exponent": 0.25, "min": 0.8, "max": 1.2,
+              "carryPriced": 1.0, "carryMax": 0.6 },
+  // The AI's yearly free-agency budget (Rob 2026-11-20): share of its room at the window by the spend scale
+  // ([scale, share]), varying +/- yearlyVary year to year; spent by value per dollar against needs (needWeight per player
+  // short at the group, starterWeight when he'd start), star appetite x (1 + starAppetite x the mean of aggressive and
+  // win-now from 10, per 10).
+  "budget": { "share": [[1, 0.2], [10, 0.5], [20, 0.85]], "yearlyVary": 0.15, "needWeight": 0.5, "starterWeight": 0.5, "starAppetite": 0.5 },
   // In the negotiating window (2 days before the league year) teams may agree terms with pending
   // unrestricted free agents; nothing is signed until free agency opens, and a verbal deal can fall through.
   "verbalBar": 1.02,

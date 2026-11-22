@@ -17,13 +17,13 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Madrid Imperials |
+| 2027 | Seattle Evergreens |
 | 2028 | Las Vegas Neon |
-| 2029 | Vancouver Orcas |
-| 2030 | Madrid Imperials |
-| 2031 | Cleveland Iron |
-| 2032 | Mexico City Quetzales |
-| 2033 | Philadelphia Founders |
-| 2034 | Baltimore Harbormasters |
-| 2035 | Paris Lumière |
-| 2036 | Carolina Charm |
+| 2029 | Dallas Wranglers |
+| 2030 | London Swans |
+| 2031 | Vancouver Orcas |
+| 2032 | Baltimore Harbormasters |
+| 2033 | Bay Area Fog |
+| 2034 | Vancouver Orcas |
+| 2035 | Dallas Wranglers |
+| 2036 | Seattle Evergreens |

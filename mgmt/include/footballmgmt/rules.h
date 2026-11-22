@@ -166,6 +166,7 @@ struct LeagueAndCapRules {
     double capGrowthPercent = 6.0;
     double capFloorPercent = 90.0;
     std::vector<int> capFloorBlockYears;
+    int capFloorBlockLength = 4; // blocks after the last listed start (the comment in classic-pro said so; the code stopped)
     double leagueCashFloorPercent = 95.0;
     bool capRollover = true;
     bool rookieScale = true;

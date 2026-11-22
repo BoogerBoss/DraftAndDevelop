@@ -142,9 +142,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         }
         j["teams"] = teams;
         OJson tx = OJson::array();
-        for (const auto& t : w.log) tx.push_back(OJson::array({iso_date(t.day), t.teamId, t.kind, t.playerId, t.detail, t.otherTeamId}));
+        for (const auto& t : w.log) tx.push_back(OJson::array({iso_date(t.day), t.teamId, t.kind, t.playerId, t.detail, t.otherTeamId, t.reason.empty() ? "unknown" : t.reason, t.decider, t.lean, t.line}));
         j["transactions"] = tx;
-        j["transactionColumns"] = OJson::array({"date", "teamId", "kind", "playerId", "detail", "otherTeamId"});
+        j["transactionColumns"] = OJson::array({"date", "teamId", "kind", "playerId", "detail", "otherTeamId", "reason", "decider", "lean", "line"});
         OJson seasons = OJson::array();
         for (const auto& s : w.history) {
             OJson st = OJson::array();
@@ -695,8 +695,27 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["pressConferences"] = pc;
         OJson news = OJson::array();
         const std::size_t from = w.news.size() > 400 ? w.news.size() - 400 : 0;
-        for (std::size_t i = from; i < w.news.size(); ++i) news.push_back(OJson::array({iso_date(w.news[i].day), w.news[i].team, w.news[i].kind, w.news[i].playerId, w.news[i].headline}));
+        for (std::size_t i = from; i < w.news.size(); ++i) news.push_back(OJson::array({iso_date(w.news[i].day), w.news[i].team, w.news[i].kind, w.news[i].playerId, w.news[i].headline, w.news[i].tier, w.news[i].why}));
         j["news"] = news;
+        j["newsColumns"] = OJson::array({"date", "team", "kind", "playerId", "headline", "tier", "why"});
+        // AV8 (#10 sections 6-7): rumours (last 200) and this season's power rankings
+        OJson rum = OJson::array();
+        const std::size_t rf = w.rumours.size() > 200 ? w.rumours.size() - 200 : 0;
+        for (std::size_t i = rf; i < w.rumours.size(); ++i) {
+            const Rumour& r = w.rumours[i];
+            rum.push_back(OJson::array({iso_date(r.day), r.team, r.otherTeam, r.playerId, r.kind, r.word, r.text}));
+        }
+        j["rumours"] = rum;
+        j["rumourColumns"] = OJson::array({"date", "team", "otherTeam", "playerId", "kind", "word", "text"});
+        OJson pr = OJson::array();
+        for (const auto& wk : w.powerRankings) {
+            if (wk.season != w.year.season) continue;
+            OJson rows = OJson::array();
+            for (const auto& r : wk.rows) rows.push_back(OJson::array({r.rank, r.prev, r.team, r.blurb}));
+            pr.push_back({{"season", wk.season}, {"week", wk.week}, {"rows", rows}});
+        }
+        j["powerRankings"] = pr;
+        j["powerRankingColumns"] = OJson::array({"rank", "previous", "team", "blurb"});
         OJson rec = OJson::array();
         for (const auto& r : w.recaps)
             if (r.season == w.year.season || r.season == w.year.season - 1) rec.push_back({{"season", r.season}, {"week", r.week}, {"lines", r.lines}});

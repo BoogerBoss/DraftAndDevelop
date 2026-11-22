@@ -1,4 +1,5 @@
 #include "footballmgmt/draft.h"
+#include "footballmgmt/audit.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/class_tiers.h"
 
@@ -104,9 +105,8 @@ int healthy_at(const World& w, const std::string& team, const std::string& g)
 
 double need_bonus(const World& w, const std::string& team, const Player& p)
 {
-    auto it = w.draftData.depthGoal.find(p.group);
-    if (it == w.draftData.depthGoal.end()) return 0;
-    const int missing = std::max(0, it->second - healthy_at(w, team, p.group));
+    // AV7 (#10 section 1): the audit's need at his group (this season, next and later at their weights)
+    const double missing = need_level(w, team, p.group);
     const double winNow = w.teams.at(team).philosophy.get("win_now") / 10.0; // win-now GMs draft for need
     return missing * w.draftData.needPerStarter * winNow;
 }
@@ -192,7 +192,7 @@ double future_pick_factor(const World& w, int yearsOut, bool draftDay, const std
     if (F.is_null() || F.empty()) return std::pow(w.draftData.futureDiscount, yearsOut);
     const Json& arr = F.at(draftDay ? "draftDay" : "playerTrades");
     double f = arr[static_cast<std::size_t>(std::min<int>(yearsOut, static_cast<int>(arr.size())) - 1)].get<double>();
-    if (!team.empty() && w.teams.count(team)) f -= F.value("winNowShift", 0.1) * (w.teams.at(team).philosophy.get("win_now") - 10) / 10.0;
+    (void)team; // AV2 (#9 section 5): the GM's lean no longer shifts future picks; AV3's horizon factor prices it once
     return std::clamp(f, 0.2, 1.0);
 }
 
@@ -738,6 +738,30 @@ void generate_philosophies(World& w)
         }
         t.philosophy = ph;
     }
+    migrate_gm_philosophies(w); // AV6: on the GM
+}
+
+std::string gm_of(const World& w, const std::string& team)
+{
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == "General manager") return s.id;
+    return "";
+}
+
+void migrate_gm_philosophies(World& w)
+{
+    for (auto& [id, t] : w.teams) {
+        const std::string gm = gm_of(w, id);
+        if (gm.empty()) continue;
+        if (!w.gmPhilosophy.count(gm)) w.gmPhilosophy[gm] = t.philosophy;
+        t.philosophy = w.gmPhilosophy.at(gm);
+    }
+}
+
+void sync_team_philosophy(World& w, const std::string& team)
+{
+    const std::string gm = gm_of(w, team);
+    if (!gm.empty() && w.gmPhilosophy.count(gm)) w.teams.at(team).philosophy = w.gmPhilosophy.at(gm);
 }
 
 std::string philosophy_summary(const Philosophy& p)

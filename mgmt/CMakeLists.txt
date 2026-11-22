@@ -58,6 +58,11 @@ add_library(footballmgmt
     src/scoutjobs.cpp
     src/ladders.cpp
     src/likelihood.cpp
+    src/projection.cpp
+    src/valuation.cpp
+    src/audit.cpp
+    src/news.cpp
+    src/av_soak.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp
@@ -112,6 +117,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_scoutjobs.cpp
         tests/test_ladders.cpp
         tests/test_answers.cpp
+        tests/test_valuation.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp

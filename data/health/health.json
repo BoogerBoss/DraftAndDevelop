@@ -117,7 +117,11 @@
   // bendPerAggressive x (aggressive - 10) (list an Out player as Questionable, or leave a knock off); the
   // league fines a misleading report found out (catchChance, fine $). Player reactions are recorded for the
   // mood model (MG27): resentment when left off while hurt or labelled when he expects to play.
-  "report": { "bendBase": 0.08, "bendPerAggressive": 0.015, "catchChance": 0.15, "fine": 100000 },
+  // AV8 (#10 section 2, Rob: rarely): each listed player is shown one step better (healthy < Questionable < Doubtful <
+  // Out) with chance bendBase x (1 + bendPerRuthless per ruthless point from 10) x (1 + stakesRace in a late playoff race)
+  // x (1 + stakesStarter for a starter), x caughtFactor for caughtDays after being caught; twoStepShare of bends go two
+  // steps; an Out player is never listed healthy. A bent report is caught with catchChance: recorded only.
+  "report": { "bendBase": 0.1, "bendPerRuthless": 0.03, "stakesRace": 0.5, "stakesStarter": 0.3, "twoStepShare": 0.1, "caughtFactor": 0.5, "caughtDays": 365, "catchChance": 0.15 },
   // Fatigue (#32 section 2): F 0-1 per player, day by day. Gains: each practice session (its level's fatigue x
   // intensity x the coaches' style x participation x his fatigue value), each game (gameLoad x snap share x his
   // group's `groupLoad`; until the sim reports game load), travel. Recovery each night: F x (1 - n), n =

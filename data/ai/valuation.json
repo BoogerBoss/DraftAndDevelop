@@ -1,0 +1,116 @@
+{
+  // #9 AI valuation and #11 section 1 (the projection engine). Every number is a placeholder to tune with the soak
+  // (docs/handoffs/ai-valuation-progress.md; choices in ai-valuation-inferences.md).
+
+  // AV1 the projection (#11 section 1): each team projects each player's role overall for four seasons from ITS OWN
+  // view (knowledge.h beliefs, never the truth). Ages come from the position's public base ages (positions.json
+  // areaAges, cliff), never the player's hidden dials: the projected peak start and end are the areas' starts and
+  // ends weighted by areaWeights; the cliff is the middle of the position's cliff range.
+  "projection": {
+    "seasons": 4,
+    "areaWeights": [0.5, 0.3, 0.2],
+    // When decline starts: the areas' peak ends weighted by endWeights (the body goes first; V9).
+    "endWeights": [0.8, 0.2, 0.0],
+    // Growth: before the peak starts he closes the gap to his believed potential evenly by the peak's start (at
+    // least growthShare of what is left a season), during the peak peakGrowthShare; never past the potential.
+    "growthShare": 0.25, "peakGrowthShare": 0.15,
+    // Decline: after the peak ends, declinePerYear x the position's declineMultiplier a season; from the cliff,
+    // cliffPerYear more (02 cliff-age row: about -2 to -3 a year, after the cliff -5 to -7).
+    "declinePerYear": 2.5, "cliffPerYear": 4.0,
+    // The band (one sd, overall points): this season's belief sd, plus bandPerYear a season ahead (added in
+    // quadrature; #11 says about 2, read at the risk quantile that discounts young players' futures twice, V9), plus potentialShare of the potential band's sd for each season he is still growing.
+    "bandPerYear": 1.0, "potentialShare": 0.5,
+    // Health: a player out now misses the middle of his seen recovery range (games) of this season; a share of
+    // reinjuryWiden points of band per season while a re-injury window is open.
+    "reinjuryWiden": 1.5,
+    // Team control after the deal ends: the chance he is still the team's (03 B2-B6). A UFA's chance is the team's
+    // own risk-of-leaving read for its own players (likelihood.h); for another team's player it is ufaBase, each
+    // later season x ufaDecay.
+    "keep": { "option": 0.9, "erfa": 0.97, "rfa": 0.85, "ufaBase": 0.45, "ufaDecay": 0.7 },
+    "regularWeeks": 18
+  },
+
+  // AV2 player value (#9 sections 1-3): V = Sum_y w_y x keep_y x games_y x role_y x pos x (v(r_y) - v(rep)) x the
+  // contract's surplus factor, r_y read at the GM's risk quantile (policy.json value.riskQuantile; the fog work's
+  // 10th / 15th / 22nd), v = trades.json playerValue (the convex curve), pos = the market top share (#34 not ready) x
+  // the GM's positional shift (positionalPerPoint per board point), role = trades.json roleScale by how many players
+  // the team expects to hold project better that season.
+  "value": {
+    // Horizon weights by effective lean (#9 section 2): [lean, Y1, Y2, Y3, Y4]. Effective lean = the GM's win-now
+    // scale +/- ownerShift for the owner's time horizon (1 win now .. 20 long term).
+    "horizon": [[20, 0.60, 0.25, 0.10, 0.05], [15, 0.45, 0.30, 0.15, 0.10], [10, 0.35, 0.30, 0.20, 0.15],
+                [5, 0.20, 0.30, 0.28, 0.22], [1, 0.10, 0.30, 0.32, 0.28]],
+    "ownerShift": 2.0,
+    // This season's worth (Rob 2026-11-20): Y1 x (games left + expected playoff games) / a full season x (base +
+    // (1 - base) x playoff odds); the weight Y1 loses goes to Y2-Y4 in their table proportions. The odds are the
+    // team's own: its record so far plus the games left at the chance it sees from its roster's strength against the
+    // league's (a logistic, perSd per sd of strength), against the playoff line (share of a full season's wins).
+    "outlook": { "base": 0.3, "playoffLine": 0.56, "perSd": 0.45, "extraSpread": 1.0, "playoffGames": 1.5, "fullSeason": 17, "maxWorth": 1.2 },
+    // Replacement level (#9 section 2, value over replacement): the overall of the league's rostered player at the
+    // group's rank replacementRank x starters x teams (a deep group, such as RB, sits higher).
+    "replacementRank": 1.5,
+    // The contract: each season under contract x (1 + contractPerYear x (market - cap hit) / market), +/- contractMax.
+    "contractPerYear": 0.5, "contractMax": 0.6,
+    "positionalPerPoint": 0.03,
+    "depthMinKeep": 0.5,
+    // A deadline seller discounts (trades.json deadline.sellerDiscount) only players whose value is at least this
+    // share in Y1 (#9 section 10: veterans and expiring deals; young stars keep their price).
+    "sellerY1Share": 0.5,
+    "worldAgePenalty": 0.3,
+    // AV3 roster value: starters 1, first backups insurance, the rest depth; an empty starting slot in season plays
+    // someone nowGap under replacement.
+    "roster": { "insurance": 0.15, "depth": 0.02, "nowGap": 5 },
+    // AV3 the pick horizon factor (#9 section 5): this GM's horizon weight in the seasons a drafted player plays
+    // against a balanced GM's, clamped horizonMin-horizonMax.
+    "picks": { "horizonMin": 0.75, "horizonMax": 1.2 },
+    // AV6 the analytics scale (#9 section 9; Rob 2026-11-20): the view moves with production by productionBase +
+    // productionPerScale x (analytics - 10) / 10 (0 for the oldest school, 1 at 20) x productionPoints x last season's
+    // per-snap output against his rating (-1..1, at least minGames); decline x (1 + agePerScale x the same); picks blend
+    // flatShare x (analytics - 10) / 10 of a flatter chart (top x (v / top)^flatPower).
+    "analytics": { "productionBase": 0.5, "productionPerScale": 0.5, "productionPoints": 3.0, "minGames": 4, "agePerScale": 0.3,
+                   "flatShare": 0.3, "flatPower": 0.6 }
+  },
+
+  // AV3 trades (#9 sections 4-6, 10).
+  "trades": {
+    // Roster value (valuation.h roster_value): starters in full, the first backups x insurance (the chance the
+    // starter misses time), the rest x depth; in season an empty starting slot plays someone nowGap under
+    // replacement.
+    // Roster slots: each extra body coming in costs the marginal value of the weakest player it would cut (in
+    // season) or slotCostOffseason (the 90-man offseason).
+    "slotCostOffseason": 0.5,
+    // The Day 3 pile (Rob 2026-11-20): extra picks from day3FromRound on (beyond the team's own one per round) in one
+    // draft count x pileDiscount in turn (the least valuable take the steepest), softened for GMs who trade picks
+    // away (pileTradesPicksPerPoint per point from 10). Firsts and Day 2 picks are always full value.
+    "day3FromRound": 4, "pileDiscount": [0.9, 0.8, 0.7], "pileTradesPicksPerPoint": 0.03,
+    // The star floor: when a player in the top starTopShare at his position (the team's view) goes, the package's two
+    // best assets must be worth starFloor of him.
+    "starTopShare": 0.03, "starFloor": 0.5,
+    // The body count: free agents within bodyGap of the replacement level count as bodies it can get now.
+    "bodyGap": 8,
+    // Resends: the same proposal within resendDays gets the same answer; a third annoys the GM for annoyedDays.
+    "resendDays": 7, "annoyedDays": 3,
+    // AV6 the GM's trades rating: +/- noiseAtOne judgement noise on what comes in at trades 1, none at 20.
+    "noiseAtOne": 0.08,
+    // Where an unset pick lands: the original team's win share from the team's read of its roster after the trade,
+    // regressed toward .500 by seasons ahead (projection weight 0.6 next season, 0.3 two out, 0.15 later); the chart
+    // averaged over a bell of slots around it, +/- spread = two sd (spreadThisSeason x the share of this season left +
+    // spreadFloor while it plays).
+    "pickSlots": { "regress": [0.6, 0.3, 0.15], "spread": [6, 8, 8], "spreadThisSeason": 6, "spreadFloor": 1 },
+    // Conditions (#9 section 6): only these kinds, snap share in steps of 10 %, games started in steps of 2, one
+    // round; the chance from the team's own projection, clamped minChance-maxChance.
+    "conditions": { "kinds": ["snap_share", "games_started", "playoffs", "re_signed", "pro_bowl"],
+                    "minChance": 0.05, "maxChance": 0.95, "starterShare": 0.85, "backupShare": 0.3, "shareScale": 0.12, "startsScale": 3.0,
+                    "playoffLine": 0.56, "playoffScale": 0.06, "proBowlTop": 0.5, "proBowlGood": 0.2 }
+  },
+
+  // AV7 the roster audit (#10 section 1, step 1): from the team's projected chart (players it expects to hold,
+  // keep >= minKeep), a group needs a starter when fewer than its starters project at or above the replacement level +
+  // starterMargin (this season counting only those available at least availableFrom of the games); urgency = missing x
+  // seasonWeight (this season, next, later); a group under its roster minimum adds shortWeight a body; a starter out
+  // injuryGames+ adds injuryWeight. Surplus = starter-quality players beyond starters + surplusExtra; dead weight = a cap
+  // hit over deadWeightOver x his market while projected below a starter. A need filled (signed, claimed, traded for,
+  // promoted at the group) is closed for filledDays; a claim at a filled group needs filledClaimFactor x the margin.
+  "audit": { "minKeep": 0.5, "seasonWeight": [1.0, 0.6, 0.3], "starterMargin": 2.0, "availableFrom": 0.5, "shortWeight": 1.5,
+             "injuryGames": 3, "injuryWeight": 0.8, "surplusExtra": 2, "deadWeightOver": 1.5, "filledDays": 7, "filledClaimFactor": 2.0 }
+}

@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/draft.h"
@@ -507,7 +508,7 @@ void take_season_snapshot(World& w)
     for (const auto& t : w.log)
         if (t.day > from) kinds[t.kind]++;
     Json churn;
-    for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "restructure", "holdout", "hold_in", "injury", "position_change",
+    for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "room_extension", "cash_floor", "league_cash_floor", "restructure", "holdout", "hold_in", "injury", "position_change",
                           "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine"})
         churn[k] = kinds[k];
     int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
@@ -985,6 +986,38 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("fog", "Rookies' half-width at season end (+/-3-8)", favg("seasonEnd", [](const Json& x) { return x.value("rookieHalfWidth", 0.0); }), 3, 8);
             add("fog", "Year-2 half-width at season end, a season+ with you (+/-2-3)", wk("seasonEnd", 1, "halfWidth"), 2, 3.2);
             add("fog", "Year-3 half-width at season end, a season+ with you (+/-1-2)", wk("seasonEnd", 2, "halfWidth"), 1, 2.2);
+        }
+        // AV9 (#9, #10 soak checks)
+        if (const Json V = av_report(w); V.value("seasons", 0.0) > 0) {
+            add("ai", "Top-3 % players traded for a package whose two best assets are under half of him", V.at("starFloorBroken").get<double>(), 0, 0, -1e18, 3);
+            if (V.at("haulAccepted").get<double>() >= 0) add("ai", "Scripted hauls (2 firsts + 2 seconds + a starter for a star) accepted (share; near half, Rob 2026-11-21)", V.at("haulAccepted").get<double>(), 0.35, 0.65, 0.1, 0.95);
+            if (V.contains("haulByLean") && V.contains("haulByPicks")) {
+                const Json& L = V.at("haulByLean");
+                const Json& P = V.at("haulByPicks");
+                const double gap = std::max(std::abs(L[1].get<double>() - L[0].get<double>()), std::abs(P[1].get<double>() - P[0].get<double>()));
+                add("ai", "Scripted hauls by GM: the wider acceptance gap between halves (win-now lean, picks lean; points)", gap, 10, 70, 0, 100);
+            }
+            if (V.at("valueTruthRank").get<double>() > -1) add("ai", "AI trade values vs truth, rank correlation (fog works, not random)", V.at("valueTruthRank").get<double>(), 0.6, 0.98, 0.3, 1.0);
+            if (V.at("lowOddsSellingPct").get<double>() >= 0) add("ai", "Teams under 10 % playoff odds at the deadline that sell (%)", V.at("lowOddsSellingPct").get<double>(), 50, 100, 10, 100);
+            add("ai", "Young stars (26 or under, top 3 %) traded by teams under 10 % odds, a season", V.at("youngStarsSoldByLosers").get<double>(), 0, 2, -1e18, 6);
+            if (V.at("top10ReachedPct").get<double>() >= 0) add("ai", "Top-10 QB / WR / CB / Edge / LT reaching free agency (%)", V.at("top10ReachedPct").get<double>(), 0, 5, -1e18, 20);
+            for (const char* g : {"QB", "WR", "CB", "Edge", "LT"})
+                if (V.at("top10ReachedPctBy").contains(g))
+                    add("ai", std::string("Top-10 ") + g + " reaching free agency (%)", V.at("top10ReachedPctBy").at(g).get<double>(), 0, 5, -1e18, 30);
+            if (V.at("askDropAt3Weeks").get<double>() >= 0) add("ai", "Unsigned veterans' asks after 3 weeks: down from the opening (%)", V.at("askDropAt3Weeks").get<double>(), 20, 40, 5, 70);
+            if (V.at("nearMinimumPct").get<double>() >= 0) add("ai", "FA signings at or near the minimum (%)", V.at("nearMinimumPct").get<double>(), 25, 35, 5, 70);
+            if (V.at("faSpendPctByFifth").size() == 5)
+                add("ai", "FA spend, share of room: spends fifth minus thrifty fifth (points)", V.at("faSpendPctByFifth")[4].get<double>() - V.at("faSpendPctByFifth")[0].get<double>(), 15, 1e18, -1e18, 1e18);
+            if (V.at("tradesByAggressiveFifth").size() == 5)
+                add("ai", "Trades a season: aggressive fifth minus cautious fifth", V.at("tradesByAggressiveFifth")[4].get<double>() - V.at("tradesByAggressiveFifth")[0].get<double>(), 0.3, 1e18, -1e18, 1e18);
+            add("league", "Deadline-day trades", V.at("deadlineDayTrades").get<double>(), 6, 10, 0, 30);
+            add("league", "AI in-season signings and claims per team a season", V.at("inSeasonAddsPerTeam").get<double>(), 8, 20, 2, 40);
+            add("league", "Moves with a reason code (%)", V.at("movesWithReasonPct").get<double>(), 99.9, 100, 90, 100);
+            if (V.at("headlinesPerWeek").get<double>() >= 0) add("league", "Headlines a week in season", V.at("headlinesPerWeek").get<double>(), 6, 10, 1, 25);
+            add("league", "Headlines naming a low-profile player (public profile under a starter's)", V.at("lowProfileHeadlines").get<double>(), 0, 0, -1e18, 50);
+            if (V.at("reportBentPct").get<double>() >= 0) add("league", "Injury-report bends, share of listed players (%; about 10)", V.at("reportBentPct").get<double>(), 6, 15, 1, 30);
+            add("league", "Out players listed healthy (never)", V.at("reportOutHealthy").get<double>(), 0, 0, -1e18, 0);
+            add("league", "Needs filled twice in one week, in season (a season)", V.at("doubleFillsPerSeason").get<double>(), 0, 10, -1e18, 200);
         }
         // Answers (#9 section 3; Rob's soak check): the AI reads players at its GM's quantile of the band
         if (const Json A = acquisition_report(w); A.value("seasons", 0) > 0) {

@@ -1,4 +1,7 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/audit.h"
+#include "footballmgmt/news.h"
+#include "footballmgmt/av_soak.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
@@ -186,7 +189,9 @@ void register_waiver_interest(World& w)
             auto ks = keepers(w, t.id, p.group);
             const int minN = w.policy.minimumByGroup.count(p.group) ? w.policy.minimumByGroup.at(p.group) : 1;
             const double worst = ks.size() > static_cast<std::size_t>(std::max(0, minN - 1)) && !ks.empty() ? w.value(*ks.back(), t.id) : 0;
-            if (w.value(p, t.id) > worst + w.policy.claimMargin) w.waiverInterest[p.id].insert(t.id);
+            // AV7: a need filled this week takes a clearly better player only
+            const double margin = w.policy.claimMargin * (need_open(w, t.id, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
+            if (w.value(p, t.id) > worst + margin) w.waiverInterest[p.id].insert(t.id);
         }
     }
 }
@@ -239,13 +244,23 @@ void unsigned_veterans_retire(World& w)
 
 std::string neediest_group(World& w, const std::string& team)
 {
+    // a group below its legal minimum first; then the audit's most urgent open need (AV7); then the thinnest group
     std::string need;
     double gap = -1e9;
     for (const auto& [g, n] : w.policy.minimumByGroup) {
         const double d = n - group_count(w, team, g, true);
         if (d > gap) { gap = d; need = g; }
     }
-    return need;
+    if (gap > 0) return need;
+    if (const std::string t = top_need(w, team); !t.empty()) return t;
+    // tuning (2026-11-21): the thinnest group not already filled this week (a filled need stays closed for 7 days)
+    std::string open;
+    double openGap = -1e9;
+    for (const auto& [g, n] : w.policy.minimumByGroup) {
+        const double d = n - group_count(w, team, g, true);
+        if (d > openGap && need_open(w, team, g)) { openGap = d; open = g; }
+    }
+    return open.empty() ? need : open;
 }
 
 void fill_active_roster(World& w, const std::string& team)
@@ -258,6 +273,16 @@ void fill_active_roster(World& w, const std::string& team)
             if (p->group == g && !w.injured(*p) && (!best || w.value(*p, team) > w.value(*best, team))) best = p;
         if (best && promote_from_practice_squad(w, team, best->id).empty()) continue;
         Player* fa = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue);
+        // tuning (2026-11-21): else the best free agent at a group whose need is still open; only then anyone
+        if (!fa) {
+            Player* open = nullptr;
+            for (const auto& [og, n] : w.policy.minimumByGroup) {
+                if (!need_open(w, team, og)) continue;
+                Player* c = best_free_agent(w, team, og, w.policy.inSeasonSignMinimumValue);
+                if (c && (!open || w.value(*c, team) > w.value(*open, team))) open = c;
+            }
+            fa = open;
+        }
         if (!fa) fa = best_free_agent(w, team, "", w.policy.inSeasonSignMinimumValue);
         if (!fa) break;
         if (!sign_player(w, team, fa->id, Status::Roster).empty()) {
@@ -702,6 +727,10 @@ void play_game_day(World& w)
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
     story_week(w, wk); // MG30: the storyteller, press conferences, the recap
+    news_scan(w);
+    power_rankings_week(w, wk); // AV8 (#10 section 7): the media's power rankings
+    rumour_week(w);             // AV8 (#10 section 6): shopped players leak
+    av_week(w, wk);             // AV9 soak
     pay_game_week(w);
     if (wk == static_cast<int>(w.year.weekGames.size()))
         w.season.standings = compute_standings(w.L, w.season.results, w.tiebreakers, w.seed ^ Rng::hash("coin/" + std::to_string(w.year.season)));
@@ -823,6 +852,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
                 joint_practices_book(W);   // #19: joint-practice partners for camp
                 ai_core_extensions(W);
+                ai_room_extensions(W);     // cap-use fix: room-rich teams extend early and front-load
             }
             else if (e->id == "league_year") {
                 record_market_outcomes(W); // Answers 5 soak: who reached the market
@@ -836,6 +866,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 fa_negotiating_window(W);
             }
             else if (e->id == "june1") fa_june1(W);
+            else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
             else if (e->id == "awards") award_honours(W);
             else if (e->id == "udfa") {
                 ai_offseason_fill(W);
@@ -866,6 +897,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
                 W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
+                av_season_end(W); // AV9 soak
                 ai_season_end(W);
             }
         }

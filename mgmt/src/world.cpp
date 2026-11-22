@@ -2,6 +2,9 @@
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/valuation.h"
+#include "footballmgmt/news.h"
+#include "footballmgmt/av_soak.h"
 
 #include <algorithm>
 #include <cmath>
@@ -110,6 +113,8 @@ World::World(const DataDir& d, LeagueState state, const PlayerDefs& defs, const 
     faData = d.load("contracts/free_agency.json");
     tradeData = d.load("trades/trades.json");
     positionMoves = d.load("ai/position_moves.json");
+    valuationData = d.load("ai/valuation.json");
+    reasonData = d.load("ai/reasons.json");
     practiceData = d.load("practice/practice.json");
     healthData = d.load("health/health.json");
     traitData = d.load("staff/traits.json");
@@ -217,11 +222,15 @@ double World::value(const Player& p, const std::string& byTeam) const
     const double ageFrom = af == policy.ageFromByGroup.end() ? policy.ageFrom : af->second;
     // FS8 (#25, #36): a team reads its beliefs, never the truth (the league's view, byTeam "", is the truth)
     // Answers (#9 section 3): read at the GM's quantile of the band, so a player a team barely knows is read lower
-    const Belief b = risk_read(*this, byTeam, p);
-    double v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
-    // scheme fit (Topic 4 #1, MG24): his best grade at a role his team's schemes use
-    if (!byTeam.empty() && teams.count(byTeam) && !teams.at(byTeam).roleSnaps.empty())
-        v += schemes.fitWeight * (scheme_fit(*this, byTeam, p) - p.overall);
+    double v;
+    if (byTeam.empty() || !teams.count(byTeam)) {
+        const Belief b = risk_read(*this, byTeam, p);
+        v = b.overall + policy.headroom * std::max(0.0, b.potential - b.overall) - policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    } else
+        // AV2 (#9 sections 1-3, one valuation for everyone): a team reads the player over its GM's horizon from its own
+        // projection at its risk quantile (growth, decline and scheme fit inside), counted by the chance to keep him
+        v = horizon_overall(*this, byTeam, p) - valuationData.at("value").value("worldAgePenalty", 0.0) * policy.agePenalty * std::max(0.0, p.age - ageFrom);
+    // scheme fit (Topic 4 #1, MG24) is inside the projection for a team (projection.cpp, x schemes.fitWeight)
     // value for money (MG24T): what cutting him would save beyond a minimum-salary replacement
     if (policy.costPerMillion > 0 && !byTeam.empty() && p.teamId == byTeam)
         if (auto c = contracts.find(p.id); c != contracts.end() && c->second.teamId == byTeam) {
@@ -265,7 +274,21 @@ bool World::offseason_roster() const { return today < year.day_of("cutdown") || 
 
 void World::log_tx(const std::string& team, const std::string& kind, const std::string& playerId, const std::string& detail, const std::string& other)
 {
-    log.push_back({today, team, kind, playerId, detail, other});
+    log.push_back({today, team, kind, playerId, detail, other, "", "", "", ""});
+    describe_transaction(*this, log.back()); // AV8: the reason, the decider, the lean and the public line
+    // AV7: a player in at a group fills that group's need for the week
+    if (!team.empty() && !playerId.empty() && (kind == "sign" || kind == "claim" || kind == "trade_acquire" || kind == "promote"))
+        if (const Player* p = player(playerId)) {
+            // AV9 soak: a second player in at a group within the week, in season, while the group wasn't short of
+            // healthy players (replacing two who got hurt is not a double fill)
+            if (auto it = needFilled.find(team + "|" + p->group); it != needFilled.end() && today - it->second < 7 && regular_or_playoffs() && kind != "promote") {
+                int have = 0;
+                for (const Player* q : on_team(team, Status::Roster)) have += q->group == p->group && q->id != p->id && !injured(*q);
+                const auto mn = policy.minimumByGroup.find(p->group);
+                if (mn == policy.minimumByGroup.end() || have >= mn->second) av_double_fill(*this);
+            }
+            needFilled[team + "|" + p->group] = today;
+        }
 }
 
 } // namespace fmgmt

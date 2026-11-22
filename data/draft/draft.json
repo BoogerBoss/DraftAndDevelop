@@ -16,9 +16,9 @@
   // (scaled to #1 = 1000): steep through round 1, late rounds worth little.
   "pickValue": [[1, 1000], [2, 867], [5, 567], [10, 433], [16, 333], [24, 250], [32, 197], [48, 140], [64, 90], [96, 39], [128, 15], [160, 9], [192, 5.7], [224, 2.7], [260, 1.2]],
   "futureDiscount": 0.85,
-  // Future picks: x1 / x2 years out, in draft-day pick trades and in player trades; a win-now GM discounts
-  // them more, a rebuilding one less (up to winNowShift at the ends of the scale).
-  "futurePicks": { "draftDay": [0.6, 0.55], "playerTrades": [0.85, 0.8], "winNowShift": 0.1 },
+  // Future picks: x1 / x2 years out, in draft-day pick trades and in player trades. The GM's lean is priced once,
+  // by the horizon factor (ai/valuation.json; #9 section 5), not here.
+  "futurePicks": { "draftDay": [0.6, 0.55], "playerTrades": [0.85, 0.8] },
   // Draft-day trades: a team trades up when its top target is clearly better (board value) than what it
   // expects at its own pick and the price is fair on the chart. The owner of the pick accepts at
   // `ownerMinGain` over his pick's value. At most `maxTradesPerDraft` across the league.

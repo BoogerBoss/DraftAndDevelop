@@ -394,6 +394,7 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
                     l.capFloorBlockYears.push_back(y.get<int>());
                 }
         }
+        l.capFloorBlockLength = g.i("capFloorBlockLength", 1, 10);
         l.leagueCashFloorPercent = g.d("leagueCashFloorPercent", 0, 100);
         l.capRollover = g.b("capRollover");
         l.rookieScale = g.b("rookieScale");

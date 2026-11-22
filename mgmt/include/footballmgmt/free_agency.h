@@ -7,15 +7,26 @@
 
 namespace fmgmt {
 
+// AV4 (#9 section 7): the market. The pre-pass (once, at the negotiating window) sets M per position and tier from
+// demand (teams with a projected hole there that can afford the tier, by their spend scale) over supply (the free
+// agents in the tier); a free agent's ask = his price x M x his moving factor, which falls each day his ask isn't met
+// (faster with no serious offer) and rises with each extra serious bidder; he signs at the end of a day with the best
+// offer within his flexibility. AI teams spend a yearly budget (a share of cap room by their spend scale) by value
+// per dollar. Settings: free_agency.json `market`, `ask`, `budget`.
+std::string fa_tier(const World& w, const Player& p);
+void fa_market_prepass(World& w);
+double fa_market_factor(const World& w, const Player& p);
+double fa_ask_factor(const World& w, const Player& p); // M x his moving factor (1 when not a free agent)
+
 // Free agency in days (Topic 3 E, R5, B6; MG21): the negotiating window with verbal agreements, daily
 // AI bidding, player decisions weighting money and preferences, RFA / ERFA tenders with offer sheets
 // and a match window, and the unsigned-UFA June 1 tender.
 
 // Offers a team makes (AI or user). Returns "" or why not (cap, roster, not a free agent, ...).
 std::string make_fa_offer(World& w, const std::string& team, const std::string& playerId, int years, Money apy);
-// How strongly an offer pulls him (offer APY / his ask from that team x reputation): >= the day's bar wins.
+// How strongly an offer pulls him (offer APY / his ask from that team x reputation): the best pull within his
+// flexibility of 1 (ask.acceptWithin) signs at the end of the day (AV4).
 double offer_pull(const World& w, const FaOffer& o);
-double fa_bar(const World& w, int dayOfFa);
 
 // The phases, called by the franchise loop on their dates.
 void fa_negotiating_window(World& w); // pending UFAs: offers and verbal agreements; RFA / ERFA tenders

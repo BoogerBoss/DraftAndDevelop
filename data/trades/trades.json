@@ -15,12 +15,14 @@
   // another): backup .. first backup .. starter .. starter at a need .. starter at a big need (2+ short),
   // x (1 + fitPerPoint x (scheme fit - overall)).
   "roleScale": { "backup": 0.8, "firstBackup": 0.92, "starter": 1.1, "starterNeed": 1.25, "starterBigNeed": 1.35, "fitPerPoint": 0.02 },
-  // Deadline sellers (MG24M): in the last `weeksBefore` weeks before the deadline, teams out of the race
-  // (at least `minGames` played, win share <= sellerMaxWinPct, or a rebuild GM below .500) shop veterans
-  // aged vetAge+ and expiring contracts (overall >= minOverall) for picks, valuing them x sellerDiscount;
-  // contenders (win share >= buyerMinWinPct) who'd start him call. At most maxPerWeek a week.
-  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerMaxWinPct": 0.4, "rebuildMaxWinNow": 7, "buyerMinWinPct": 0.55,
-                "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 4 },
+  // Deadline sellers (MG24M): in the last `weeksBefore` weeks before the deadline, sellers (at least `minGames`
+  // played) shop veterans aged vetAge+ and expiring contracts (overall >= minOverall) for picks; players whose value
+  // is mostly this season are let go x sellerDiscount; contenders who'd start him call. At most maxPerWeek a week.
+  // AV3 (#9 section 2, #10 section 1): sellers are teams whose season is worth sellerWorth or less (games left x
+  // playoff odds, ai/valuation.json value.outlook), whatever the GM's lean; buyers have playoff odds >= buyerOdds.
+  // AV9: on deadline day each seller shops up to deadlineDayShops players (the busiest day of the window).
+  "deadline": { "weeksBefore": 3, "minGames": 5, "sellerWorth": 0.25, "buyerOdds": 0.5, "deadlineDayShops": 3,
+                "vetAge": 28, "minOverall": 70, "sellerDiscount": 0.8, "maxPerWeek": 999 },
   // Cap dumps (MG24M): on offseason trade days, a team with cap room under `tightShare` of the cap moves its
   // most overpaid player (cut saving beyond a minimum salary >= minExcessM, cap hit above his market value)
   // to a team with room >= his hit + takerRoomShare of the cap that would at least back up with him; it
@@ -29,11 +31,15 @@
   // (chance x its aggressive scale / 10) calls about a player who is a backup on his own team (role scale <=
   // firstBackup there) but would start or rotate for it (>= starter), overall >= minOverall; picks paid
   // smallest first. At most maxPerWeek a week.
-  "depth": { "chance": 0.22, "minOverall": 60, "maxPerWeek": 4 },
-  "capDump": { "tightShare": 0.02, "minExcessM": 4, "takerRoomShare": 0.06, "sweetenerFromRound": 5, "maxPerWeek": 2 },
-  // Philosophy (B9): win-now GMs value players more and picks less (per point from 10); GMs who trade
-  // picks away value picks less.
-  "winNowPerPoint": 0.03, "tradesPicksPerPoint": 0.025,
+  // AV7 (#10 section 1, Rob 2026-11-20: odds, not guardrails): no weekly volume caps; volume comes from needs, prices
+  // and season worth (maxPerWeek left at 999 as a runaway guard only). A trade for a need gives way to a free agent
+  // within faChannelMargin of the target (the cheaper channel).
+  "depth": { "chance": 0.18, "minOverall": 60, "maxPerWeek": 999 },
+  "capDump": { "tightShare": 0.02, "minExcessM": 4, "takerRoomShare": 0.06, "sweetenerFromRound": 5, "maxPerWeek": 999 },
+  "faChannelMargin": 2.0,
+  // Philosophy (B9): GMs who trade picks away value picks less (per point from 10). The win-now lean is priced by
+  // the horizon weights (ai/valuation.json value.horizon; #9 section 2), not a flat multiplier.
+  "tradesPicksPerPoint": 0.025,
   // A deal is accepted when what comes in is worth at least (1 + margin) x what goes out; the margin
   // grows with the other team's trade-caution reputation and the tags on the players going out.
   "acceptMargin": 0.05,
@@ -41,7 +47,7 @@
   // its aggressive scale and the target's tag call rate; at most `maxPerWeek` league-wide.
   // MG24M timing (trade-patterns.md): offseason weeks after the league year, the weeks around the cut-down
   // (`cutdownWeeks` before it, and its day), Tuesdays in season, and deadline day (up to deadlineDayMax deals).
-  "callChance": 0.5, "maxPerWeek": 7, "offseasonWeeks": [0, 8], "cutdownWeeks": 3, "deadlineDayMax": 10,
+  "callChance": 0.4, "maxPerWeek": 999, "offseasonWeeks": [0, 8], "cutdownWeeks": 3, "deadlineDayMax": 999,
   // Packages: up to this many assets a side.
   "maxAssets": 4,
   // Head pro scout report: cap trouble when next season's committed money is above this share of the cap.

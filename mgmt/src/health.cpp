@@ -389,7 +389,9 @@ void health_week(World& w, const std::string& team, int week)
     InjuryReportWeek rep;
     rep.season = w.year.season;
     rep.week = week;
-    const double bend = H(w).at("report").value("bendBase", 0.08) + H(w).at("report").value("bendPerAggressive", 0.015) * (tf.philosophy.get("aggressive") - 10);
+    const Json& RP = H(w).at("report");
+    double bend = RP.value("bendBase", 0.1) * (1.0 + RP.value("bendPerRuthless", 0.03) * (tf.philosophy.get("ruthless") - 10));
+    if (auto c = w.reportCaught.find(team); c != w.reportCaught.end() && w.today - c->second < RP.value("caughtDays", 365)) bend *= RP.value("caughtFactor", 0.5);
     // the head coach's policy context: a winning record late in the season
     int wins = 0, games = 0;
     for (const auto& g : w.season.results)
@@ -458,18 +460,31 @@ void health_week(World& w, const std::string& team, int week)
         line.tier = f.injuryTier;
         line.truth = f.playingThrough ? "Questionable" : f.injuryGames >= 2 ? "Out" : "Doubtful";
         line.reported = line.truth;
-        if (r.chance(std::clamp(bend, 0.0, 0.5))) {
-            line.reported = line.truth == "Out" ? "Questionable" : line.truth == "Questionable" ? "" : "Questionable";
-            rep.bent = true;
+        {
+            // stakes: a playoff race late in the season, a starter (#10 section 2)
+            double b = bend;
+            if (late && contending) b *= 1.0 + RP.value("stakesRace", 0.5);
+            if (starter_of(w, team, p->id)) b *= 1.0 + RP.value("stakesStarter", 0.3);
+            const std::vector<std::string> ladder = {"", "Questionable", "Doubtful", "Out"};
+            const int at = static_cast<int>(std::find(ladder.begin(), ladder.end(), line.truth) - ladder.begin());
+            int steps = 0;
+            if (r.chance(std::clamp(b, 0.0, 0.5))) steps = r.chance(RP.value("twoStepShare", 0.1)) ? 2 : 1;
+            int to = std::max(0, at - steps);
+            if (line.truth == "Out") to = std::max(to, 1); // an Out player is never listed healthy
+            if (to != at && at < static_cast<int>(ladder.size())) {
+                line.reported = ladder[static_cast<std::size_t>(to)];
+                rep.bent = true;
+            }
         }
         rep.lines.push_back(line);
     }
     tf.hurtCalls.clear(); // the user's calls are for this week
     // the league finds a misleading report now and then
-    if (rep.bent && r.chance(H(w).at("report").value("catchChance", 0.15))) {
+    // AV8 (#10 section 2): being caught is only recorded (its relationship cost is backlog #53; no money)
+    if (rep.bent && r.chance(RP.value("catchChance", 0.15))) {
         rep.fined = true;
-        tf.cap.cash[cap_season(w)] -= static_cast<Money>(H(w).at("report").value("fine", 100000.0));
-        w.log_tx(team, "report_fine", "", "fined for a misleading injury report");
+        w.reportCaught[team] = w.today;
+        w.log_tx(team, "report_caught", "", "caught bending its injury report");
     }
     // player reactions for the mood model (MG27): left off while hurt, or labelled while he expects to play
     for (const auto& l : rep.lines)

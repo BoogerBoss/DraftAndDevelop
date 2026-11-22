@@ -196,7 +196,18 @@ struct StoryEvent {
 struct NewsItem {
     int day = 0;
     std::string team, kind, playerId, headline;
+    std::string tier = "feed"; // AV8 (#10 section 4): headline | feed (log-only moves never reach the feed)
+    std::string why;           // the transaction's public line
 };
+// AV8 (#10 section 6): a rumour from real activity, with the likelihood word (#24 ladder E).
+struct Rumour {
+    int day = 0;
+    std::string team, otherTeam, playerId, kind, text, word;
+    double chance = 0;
+};
+// AV8 (#10 section 7): the media's power rankings for one week.
+struct PowerRow { std::string team; int rank = 0, prev = 0; double score = 0; std::string blurb; };
+struct PowerWeek { int season = 0, week = 0; std::vector<PowerRow> rows; };
 struct PressConference {
     int day = 0;
     std::string team, moment, tone, playerId, opponent;
@@ -344,6 +355,9 @@ struct PlayerFile {
 struct Transaction {
     int day = 0;
     std::string teamId, kind, playerId, detail, otherTeamId;
+    // AV8 (#10 section 3): the real reason (data/ai/reasons.json code), who decided (the GM's staff id), the philosophy
+    // lean that tipped it (a #24 label, "" if none) and the public line in words; old entries read "unknown"
+    std::string reason, decider, lean, line;
 };
 
 // #36 section 3b: a scouting job (scoutjobs.h). Types: players | list | roster | search | region | draft_part | gems.
@@ -397,7 +411,7 @@ struct TeamFile {
     double valueNoise = 0; // the team's read of value (staff noise placeholder)
     TeamDepth depth;
     TeamCap cap;
-    Philosophy philosophy; // the GM's (B9)
+    Philosophy philosophy; // the GM's (B9): AV6 keeps it on the GM (World::gmPhilosophy) and mirrors it here
     Reputation reputation; // behavioural reputation and credibility (R4, #26)
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
     // schemes and game plans (Topic 4 A, MG24)
@@ -515,11 +529,41 @@ public:
     // negotiation (MG20)
     Json negotiationData, reputationData;
     std::vector<Promise> promises;
+    // AV6 (#9 section 9): each GM's philosophy, on the person (staff id -> philosophy); a team's `philosophy` is a copy of
+    // its current GM's, so a new GM brings his own and one who changes teams takes his with him
+    std::map<std::string, Philosophy> gmPhilosophy;
+    // AV7 (#10 section 1): a need filled this week ("team|group" -> the day it signed, claimed, traded for or promoted a
+    // player there); channels leave a filled need alone (no double-filling)
+    std::map<std::string, int> needFilled;
+    // AV5 (#9 section 8): talks per player-team pair for the league year ("team|player"), and each agent's relationship
+    // with each front office ("agent|team", -2 very low .. +2 very high)
+    struct TalkState {
+        int season = 0, base = 3, roundsUsed = 0, lowballs = 0, coolUntil = -1, returns = 0, interestDrop = 0;
+        // #42 fixes (Rob 2026-11-21): the cooling-off end in hours (day x 24 + hour; opening day is 6 hours) and the
+        // extra rounds a close offer earned (rounds left = base + bonus - used)
+        int coolUntilHour = -1, bonus = 0;
+        Money best = 0, askNow = 0, opening = 0;
+        std::vector<Money> sent;
+        bool walked = false, closeUsed = false;
+    };
+    std::map<std::string, TalkState> talks;
+    // #42 fix (Rob 2026-11-21): the hour of the day, for live events that step by the hour (free agency's opening day,
+    // 09 5f). The day loop leaves it at 0 (the start of the day) until a live event steps it; talks measure cooling-off
+    // from day x 24 + hour.
+    int hour = 0;
+    std::map<std::string, int> agentRelation;
     // free agency (MG21)
     Json faData;
     std::vector<FaOffer> faOffers;
     std::vector<OfferSheet> offerSheets;
     std::vector<FaSigning> faLog;
+    // AV4 (#9 section 7): this league year's market factors (position|tier -> M from the pre-pass), each free agent's
+    // moving ask (x his opening ask), each AI team's free-agency budget and spend (cap dollars), for the season set
+    int faMarketSeason = 0;
+    std::map<std::string, double> faMarket;
+    std::map<std::string, double> faAsk;
+    std::map<std::string, Money> faBudget, faSpent;
+    std::map<std::string, int> faAskTrend; // -1 falling (no serious offer), 0 holding, +1 rising (several teams)
     // MG24M: veterans 30+ in free agency at its opening (anchor as a share of market value) and the stars who
     // reached it (season -> reached / tagged / extended, overall 85+)
     struct VetFa { int season = 0; std::string playerId; int age = 0; double anchorShare = 0; };
@@ -556,6 +600,7 @@ public:
     // trades (MG22)
     Json tradeData;
     Json positionMoves; // MG22A: data/ai/position_moves.json
+    Json valuationData; // #9 / #11 section 1 (AV1): data/ai/valuation.json
     Json practiceData;  // MG25: data/practice/practice.json
     Json healthData, traitData, facilityData; // MG26
     Json moodData;                    // MG27
@@ -575,10 +620,20 @@ public:
     std::vector<PressConference> pressers;
     std::vector<WeekRecap> recaps;
     std::vector<std::string> cast;
+    std::vector<Rumour> rumours;         // AV8
+    std::vector<PowerWeek> powerRankings; // AV8
+    Json reasonData;                      // AV8: data/ai/reasons.json
+    std::map<std::string, int> reportCaught;
+    Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h) // AV8 (#10 section 2): team -> the day its injury report was last caught bending
     std::map<std::string, int> lastMajorDay;
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood
     std::vector<TradeRecord> trades; // draft year -> what media / scouts said before the draft
+    // AV3 (#9 section 10.3): proposals already answered (key -> first day, times sent, the answer) and calls a GM
+    // won't take ("team|caller" -> until day)
+    struct TradeMemory { int day = 0, count = 0; bool accept = false; double give = 0, get = 0; std::string why, reason; };
+    std::map<std::string, TradeMemory> tradeMemory;
+    std::map<std::string, int> callsBlockedUntil;
     std::map<std::string, std::vector<BoardEntry>> boardCache; // team ("" = consensus) -> board, for boardCacheYear
     // FS2 knowledge layer (#25, #36; knowledge.h): team -> player -> what that team knows (three track %s, notes found)
     std::map<std::string, std::map<std::string, Known>> know;

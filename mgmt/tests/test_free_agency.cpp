@@ -77,12 +77,10 @@ TEST_CASE("free agency: the market runs in days — verbal deals, signings, tend
     }
 }
 
-TEST_CASE("free agency: the bar falls as the market cools; preferences can beat a bigger offer")
+TEST_CASE("free agency: preferences can beat a bigger offer")
 {
     Franchise f(DataDir(), {"stage4-8", 31});
     World& w = f.w();
-    CHECK(fa_bar(w, 0) > fa_bar(w, 10));
-    CHECK(fa_bar(w, 10) > fa_bar(w, 40));
     Player* p = w.on_team(w.L.teams[0].id, Status::Roster).front();
     for (auto& pr : p->preferences) { pr.importance = 1; pr.raw = 1; }
     const std::string A = w.L.teams[1].id, B = w.L.teams[2].id;

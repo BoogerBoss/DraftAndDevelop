@@ -26,12 +26,24 @@ struct TradeValuation {
     double give = 0, get = 0; // as `team` sees it
     bool accept = false;
     std::string why;
+    std::string reason; // AV3: fair | giving_more | not_enough | star_floor | body_count | not_taking_calls
 };
 
 // Value of a player / pick to `team` (chart points). Owners' asking prices add the tag reaction.
 double player_trade_value(const World& w, const std::string& team, const Player& p, bool asOwner);
 double pick_trade_value(const World& w, const std::string& team, const DraftPick& pk);
+// AV3 (#9 sections 5-6): a pick's value inside a proposal: an unset pick lands where `team` projects the original team
+// after this trade; a condition is priced at `team`'s own chance it is met.
+double pick_trade_value_in(const World& w, const std::string& team, const DraftPick& pk, const TradeProposal* t);
+// "" or why a pick condition isn't allowed (only the listed kinds, in fixed steps; #9 section 6).
+std::string check_condition(const World& w, const PickCondition& c);
+// AV3 (#9 sections 4-6, 10): the roster after the trade against before (marginal team value over the horizon), roster
+// slots, the Day 3 pick-pile discount, picks priced from where they'll land, conditions at the team's own chance, the
+// star floor and the body count.
 TradeValuation evaluate_trade(const World& w, const std::string& team, const TradeProposal& t); // `team` = to (the one answering)
+// Your proposals (#9 section 10.3): the same proposal within resendDays gets the same answer; a third identical one
+// annoys the GM (he stops taking your calls for annoyedDays).
+TradeValuation answer_trade(World& w, const std::string& team, const TradeProposal& t);
 std::string check_trade(const World& w, const TradeProposal& t);   // "" or why it isn't allowed
 std::string execute_trade(World& w, const TradeProposal& t);       // checks, then moves players, contracts and picks
 // "What would make this work?": adds the proposer's assets until the other side accepts (or gives up).
