@@ -1,6 +1,6 @@
 # #65 Agency business — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #74. Builds on #42 (agents as people). Not
+_Status: **parked as a nice to have, end of the line (Rob 2026-11-22)**; questions still open. Written 2026-11-22. Builds on #42 (agents as people). Not
 current until approved. Every number is a placeholder to tune; real-league figures still to source._
 
 ## Where things stand

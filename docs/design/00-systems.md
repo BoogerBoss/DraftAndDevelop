@@ -1018,7 +1018,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     Today split across #9 §9, #10, #55, 02 E4 and #42's agent leaks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
-65. **Agency business** (Rob 2026-11-21, from #42): agents recruiting draft prospects and poaching each other's
+65. **Agency business** (Rob 2026-11-21, from #42; **nice to have, end of the line**, Rob 2026-11-22; proposal
+    written, questions open: proposals/65-agency-business.md): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
 66. **Roster control: head coach vs GM** (Rob 2026-11-21, from #44): who has the final say on the 53 (some clubs give
