@@ -1,7 +1,8 @@
 # #73 Player finances — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #72. Not current until approved. Every number
-is a placeholder to tune._
+_Status: **dropped and merged into #45 (Rob 2026-11-22): "way too elaborate".** The real gap was how a player's ask,
+and especially his guarantee ask, rises with his standing; that is now #45 A11 (asks anchored on comparables). Kept
+for the record only; nothing here is current._
 
 ## Where things stand
 - **Players want security or a chance to prove themselves** (#45): years and guarantees weigh by his "security vs

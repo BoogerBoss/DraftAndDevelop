@@ -589,7 +589,14 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   (green ++ / + , grey ·, red − / −−) beside each preference that matters, in negotiation, free agency and the
   Contract tab. **Practice squad:** pay as a cap share with raises allowed, call-ups paid the 53-man weekly rate,
   poaching offers as real contracts; mid-season contracts count only the weeks left and show "this season: $X of $Y
-  (N weeks left)". Minimums grow with the cap.
+  (N weeks left)". Minimums grow with the cap. **Asks anchored on comparables (#45 A11, Rob 2026-11-22, from
+  #73):** each position's contracts ranked by money a year and guarantees (older deals by cap share); his standing is
+  where he believes he ranks; the best (top ~3) reset the market (+2–8 % on the biggest deal), the top 5–10 want
+  slightly more than the other top 5–10 (+0–3 % on their average), top 25 more than similarly ranked peers; depth
+  players no anchor and little guarantee demand. Guarantees rise with standing; well below his standing's guarantee is
+  a lowball. Ego and ambition set how hard he pushes; the team prices from the same table with its own read of his
+  rank; peers' signings move the anchors (leapfrogging, waiting for the market setter); the cap planner stops a
+  runaway. Guaranteed share varies by position value (QB most). The comparables drawer shows his agent's deals.
 - **Contract grades and hindsight (#72, approved 2026-11-22; proposals/72-contract-grades.md):** every contract and
   trade is graded at signing, A+ to F with a one-line reason, by **your staff** (their fogged view; a proud GM grades
   his own up), **the media** (public value; big names, recency) and **fans** (by type), each as his value against the
@@ -1069,7 +1076,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 72. ~~**Contract grades and hindsight**~~ **Done: approved 2026-11-22** (§13; proposals/72-contract-grades.md).
     (Rob 2026-11-21, from #45): your staff, the media (#55) and fans grade deals at
     signing and again later; "best and worst contracts" lists; feeds GM reputation (#16) and the news.
-73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
+73. ~~**Player finances**~~ **Dropped; merged into #45 as A11, asks anchored on comparables** (Rob 2026-11-22: "way
+    too elaborate"; the real gap was guarantee asks rising with standing). Original (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
     (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
 
 74. ~~**Tendencies and styles, every position**~~ **Done: approved 2026-11-22** (§3; sim brief

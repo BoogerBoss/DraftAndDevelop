@@ -21,7 +21,10 @@ a review for Rob at the end._
    its reminders, tags and tenders by price, offer sheets, the 5th-year option by the team's view.
 4. **#45 A1–A3:** offers carry the whole structure (quick-offer shapes, void years, length; Advanced year by year);
    players value each part with trait-based weights (non-guaranteed salary at 1 − his own cut-risk estimate); accept
-   and FA choice by value; he prices his future by his self-belief.
+   and FA choice by value; he prices his future by his self-belief; **A11 asks anchored on comparables** (added
+   2026-11-22: each position's market table by money a year and guarantees at cap share, the ask anchored by his
+   believed standing, guarantees rising with standing, a short guarantee as a lowball, leapfrogging, the market seeded
+   by position value).
 5. **#45 A4–A7:** incentive types and negotiated escalators with each side's odds (contract bets); team and player
    options, option bonuses, offsets; role terms (Star, Starter, Rotation, Backup, Bottom of roster) with expectations
    and personality dealbreakers, voiding on a trade or claim; AI structure from the planner, GM scales, negotiation
@@ -34,6 +37,6 @@ a review for Rob at the end._
 8. **#45 A8–A10:** five tax levels per city; fit marks per preference (++ / + / · / − / −−) exported; practice-squad
    pay as a cap share with raises, call-up weekly pay, real poaching contracts, mid-season proration (and its
    "this season: $X of $Y (N weeks left)" export); minimums growing with the cap.
-9. **Soak checks and tuning** (both proposals' tables), export for the screens (headless), the review for Rob.
+9. **Soak checks and tuning** (including #45's guaranteed share by position value and market resets) (both proposals' tables), export for the screens (headless), the review for Rob.
 
 Split or merge milestones as the code suggests; log why.

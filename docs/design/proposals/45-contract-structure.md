@@ -1,7 +1,7 @@
 # #45 Contract structure, contract bets, take-home pay and practice-squad pay — proposal
 
 _Status: **approved 2026-11-21** (all eleven yes, with Rob's changes in "Rob's review": five tax levels, five fit
-levels, Rob's role list, void years in the quick offer). Group 6b, after #44. Merges #59 and #64. Facts behind it:
+levels, Rob's role list, void years in the quick offer). Group 6b, after #44. Merges #59 and #64. **A11 (asks anchored on comparables) added 2026-11-22 from #73, which merged in.** Facts behind it:
 `45-what-exists-notes.md`. Every number is a placeholder to tune._
 
 ## Where things stand
@@ -168,6 +168,39 @@ base, bonuses, guarantees, incentives, escalators, options and void years.
   match.
 - **Practice-squad protection scope** to the weekly rule is already queued (mgmt queue item 7).
 
+### A11. Asks anchored on comparables (Rob 2026-11-22; replaces #73 player finances)
+Real stars want to be paid like, or a bit more than, the players they compare themselves with, and guaranteed money is
+the measure of respect. So for better players **the ask starts from other contracts**, not only from #9's value.
+- **The market table:** each position keeps its current contracts ranked by **money a year** and by **guaranteed
+  money**. Older deals count by their **share of the cap** when signed, so a $40M deal from three years ago is worth
+  about $46M today.
+- **His standing** = where he believes he ranks at his position (his fogged read of his value, with his agent's).
+- **His anchor by standing** (placeholders), applied to money a year and guarantees separately:
+
+  | Standing (his belief) | Anchor |
+  |---|---|
+  | Best at his position (top ~3) | **Reset the market:** the biggest current contract +2–8 % |
+  | Top 5–10 | **Slightly above the other top 5–10 players:** the average of their contracts +0–3 % |
+  | Top 25 / solid starter | **Better than similarly ranked peers:** the average of contracts ranked about 3 either side, +0–3 % |
+  | Depth and late-career veterans | No anchor: #9's value and the market as before; little guarantee demand (no leverage) |
+
+- **Guarantees rise with standing:** the guaranteed ask follows the same anchor, so stars ask for the most guaranteed
+  money and depth players ask for little. **An offer well below his standing's guarantee counts as a lowball** (the
+  existing rule: mood and the agent relationship), even if the total is right.
+- **Personality sets how hard he pushes:** ego and financial ambition (and an ego-driven agent, #42) set his point in
+  each band and whether he insists on the record; some stars want the biggest guarantee even without the biggest
+  money a year.
+- **The gap is the negotiation:** the team prices from the same table but with **its own read of his rank**. If you
+  rank him 12th and he thinks he's 6th, that's the argument; #45's structure tools (incentives, escalators) or a
+  holdout settle it.
+- **The market moves:** when a peer signs, everyone's anchor at that position moves (leapfrogging); players near the
+  top sometimes wait for the market setter to sign first (odds). Teams resist through #40's cap planner: if nobody can
+  fit a record, his ask comes down or he sits, so the market can't run away.
+- **Seeding the first market:** league setup generates each position's contracts by position value (#34), so the
+  table starts realistic.
+- **On screen:** the comparable contracts drawer (09) lists the exact deals his agent points to ("He wants more than
+  the $52M Jackson got"); Why? already names comparables as a factor.
+
 ## Part B: the screens
 - **Contract helper (Rob 2026-11-21):** a Handbook section (09 6f) explaining common contract methods and cap moves
   with worked examples; every builder part, quick-offer shape and Contract-tab action has an ⓘ linking to its entry.
@@ -183,7 +216,9 @@ base, bonuses, guarantees, incentives, escalators, options and void years.
 ## Soak checks
 | Check | Target (placeholder) |
 |---|---|
-| Top free-agent deals: guaranteed at signing | 55–70 % (repo research) |
+| Top deals: guaranteed at signing, **by position value** (A11) | placeholders to source: QB about 75–85 %; premium positions (edge, LT, WR, CB, DL) about 60–70 %; others (guard, centre, RB, LB, S, TE) about 45–55 % |
+| Market resets | a handful a season league-wide; the top deal at each position grows a bit faster than the cap but holds a realistic cap share by position |
+| Asks by standing | top-5–10 asks sit slightly above their top-5–10 peers; top-25 above similarly ranked peers |
 | Free-agent deals that are one year | about 78 % (repo research) |
 | Deals at the minimum | about 29 % (repo research) |
 | Deals with incentives | to source |
