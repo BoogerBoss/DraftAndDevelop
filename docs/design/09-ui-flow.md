@@ -142,7 +142,7 @@ own views in a **sub-row** beneath it (see **The layout**).
 | Section | Screens |
 |---|---|
 | **Home** | Calendar, to-do, cards |
-| **Team** | Roster · Depth chart and packages · Game plan and playbook (**scheme proficiency** as a tab) · Practice and training · Injuries and medical · Locker room and morale |
+| **Team** | Roster · Depth chart and packages · Game plan and playbook (**scheme proficiency** as a tab) · Practice and training · Injuries and medical (tabs: Day to day with an "Include reserve lists" check box · Reserve lists, the same view as Roster's Reserve tab · At risk · League; #82) · Locker room and morale |
 | **Staff** | **Staff chart** (opens here) · Who handles what · People · Hiring (live carousel view during the carousel; the Black Monday firings list opens here) |
 | **Scouting** | College · Pro · Shortlists (with the alerts list) · the draft room and combine week as events |
 | **Transactions** | **Contracts** (tabs: Cap table · Expiring and extensions · Tags and tenders) · Free agency · Trades · Waivers and practice squad · Transaction log |

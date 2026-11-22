@@ -1,6 +1,6 @@
 # #82 Injured-list choices (was "injured-list gamesmanship") — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #81. Not current until approved. Every number
+_Status: **approved by Rob 2026-11-22** (all three; widened with the Injuries and medical screen, Part B). Next in group 6b after #81. Not current until approved. Every number
 is a placeholder to tune._
 
 ## Where things stand
@@ -40,6 +40,20 @@ What's left are real, legal decisions worth a little support:
 
 ### A4. AI teams
 - The same choices by the same doctor's read, valuing roster spots by need (#10).
+
+## Part B: the Injuries and medical screen (Rob 2026-11-22)
+Team → Injuries and medical had no design. Four tabs:
+
+| Tab | Who's on it | What it shows |
+|---|---|---|
+| **Day to day** (default) | hurt players still on the active roster; a **"Include reserve lists" check box** adds IR, PUP, NFI and suspended players so it can be one single injury view | injury and body part, this week's status (questionable, doubtful, out), expected return (fogged range), practice participation, the doctor's suggestion with its buttons (including "consider IR") |
+| **Reserve lists** | only IR, PUP, NFI and suspended players | counters on top (return designations left, players per list); one row per player sorted by **earliest return**: list, since, first eligible week, designation status ("practice window: day 9 of 21"), the doctor's readiness odds, rehab progress and setbacks, who's treating him, the action buttons; **highlighted when available next week** |
+| **At risk** | healthy players | wear, fatigue and proneness flags (#32), the doctor's suggestions (a rest day, a lighter load) |
+| **League** | other teams | their injuries, upcoming opponents first, from the published (sometimes bent) reports |
+
+- **One Reserve view, two doors:** the Roster page's Reserve tab (#12) and this Reserve lists tab are the same view.
+- Injury history stays on the player page's Development and health tab; medical staff ratings on the staff pages.
+- Decisions still come to you at the Saturday day-before stop; this screen is for the whole picture.
 
 ## Questions for Rob
 1. **Leave out IR stashing** (only an injured player can go on IR; no phantom injuries, no league checks), like

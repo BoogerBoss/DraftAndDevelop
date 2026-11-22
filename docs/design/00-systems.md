@@ -385,6 +385,15 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   time. **Playing hurt:** Minor freely, Moderate when cleared, never Serious+; a temporary dip softened by toughness;
   aggravation 20 % / 35 %; **your call at the Saturday day-before stop** (Play · limited snaps · Sit); rushing a return raises
   re-injury risk only. Soak: physical ratings must not drift down league-wide.
+- **Injured-list choices and the Injuries and medical screen (#82, approved 2026-11-22; proposals/82-injured-list.md):**
+  **no IR stashing**: only an injured player can go on IR (expected time out reaches the minimum, by your doctor's
+  read); no phantom injuries, no league checks. The legal choices get support: IR or keep active (cost line: "uses a
+  return designation; 6 of 8 left"), when to designate to return (the doctor's odds he's ready inside the practice
+  window; staff warn when designations go fast), PUP and NFI at camp; AI teams the same. **Screen, four tabs:** **Day to
+  day** (hurt players on the active roster; an "Include reserve lists" check box makes it one injury view), **Reserve
+  lists** (IR, PUP, NFI, suspended only; counters; sorted by earliest return; designation window, readiness odds,
+  rehab progress; highlighted when available next week; the same view as the Roster page's Reserve tab), **At risk**
+  (wear, fatigue, proneness), **League** (opponents first).
 - **Injury report (04 P3):** published league-wide; caught misleading costs relationships with other GMs and coaches (#10, #5); AI teams bend theirs; players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
@@ -1196,7 +1205,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     season, weekly tryouts and workouts (teams bring players in to look at them; what scouts learn), emergency
     signings after injuries, and how AI teams use them. Group 6b, with #58.
 
-82. **Injured-list gamesmanship** (Rob 2026-11-22, from #58): the timing of return designations, keeping a player on IR
+82. ~~**Injured-list gamesmanship**~~ **Done: approved 2026-11-22 as "Injured-list choices" plus the Injuries and
+    medical screen; no IR stashing** (§9; proposals/82-injured-list.md). (Rob 2026-11-22, from #58): the timing of return designations, keeping a player on IR
     to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
 
 83. **The league office** (Rob 2026-11-22, from #60): a commissioner and league staff as people who investigate
