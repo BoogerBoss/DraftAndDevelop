@@ -7,91 +7,91 @@ _Generated 2026-11-21 by `tune --impact` (sim 0.1.0). Proposal #34, approved 202
 
 | Item | Result | Passes |
 |---|---|---|
-| QB has the largest effect, no other slot within half of him | QB +5.39; the next, RE, +2.38 (half the QB: +2.70) | yes |
-| A 99 tackle above a 99 guard | tackles +0.46 / +0.23 (mean +0.35), guards +0.88 / +0.60 (mean +0.74) | **no** |
-| RB small in the middle, big at the top: well below the QB, average near replacement, 99 clearly more | back +2.01 at 99 (half the QB +2.70); an average back over the bench back (skills 68, speed 63) +1.33; outside receivers' mean +0.96 | **no** |
-| Edge above interior DL and LB | ends +2.32; defensive tackles +1.04, Mike +1.54 (means) | yes |
-| CB above interior DL and LB (reported: Rob accepted the miss against the Mike) | outside corners +0.50; defensive tackles +1.04, Mike +1.54 (means) | **no** |
-| A 99 kicker below every starting OL slot (reported: Rob, leave it) | kicker +0.41, punter +0.40; the lowest starting lineman +0.23 | **no** |
-| A 99 TE clearly beats a 60 TE | tight end +2.37 at 99, -0.47 at 60 (gap 2.84) | yes |
+| QB has the largest effect, no other slot within half of him | QB +5.48; the next, TE, +2.81 (half the QB: +2.74) | **no** |
+| A 99 tackle above a 99 guard | tackles +0.70 / +0.18 (mean +0.44), guards +0.55 / +0.96 (mean +0.76) | **no** |
+| RB small in the middle, big at the top: well below the QB, average near replacement, 99 clearly more | back +2.37 at 99 (half the QB +2.74); an average back over the bench back (skills 68, speed 63) +1.37; outside receivers' mean +1.22 | **no** |
+| Edge above interior DL and LB | ends +2.50; defensive tackles +1.41, Mike +1.21 (means) | yes |
+| CB above interior DL and LB (reported: Rob accepted the miss against the Mike) | outside corners +0.78; defensive tackles +1.41, Mike +1.21 (means) | **no** |
+| A 99 kicker below every starting OL slot (reported: Rob, leave it) | kicker +0.43, punter +0.55; the lowest starting lineman +0.18 | **no** |
+| A 99 TE clearly beats a 60 TE | tight end +2.81 at 99, -0.62 at 60 (gap 3.43) | yes |
 
-Also reported (not judged): Sam / Will (base package) +1.17 at 99, -0.08 at 60; fullback +0.01 at 99, -0.02 at 60.
+Also reported (not judged): Sam / Will (base package) +1.38 at 99, -0.02 at 60; fullback +0.14 at 99, +0.13 at 60.
 
 **Method.** Two even teams (every role 75; the sim's default QB of 80 set to 75 for this). One slot of the test team is set to
 60, 90 or 99 and the same 3000 seeds are played with and without it, in the full engine (not fast mode: section 29's line calibration blunts the line's ratings), the test team home in
 half and away in half. **Margin** = the test team's points margin with the change minus without it, per game, with its
 standard error. **Value a point** = the mean of the 90 and 99 margins per rating point raised; the table below is sorted by it
-and normalised so QB = 1. Run time 2407 s on 32 threads.
+and normalised so QB = 1. Run time 2432 s on 32 threads.
 
 | Slot | Sim slot | Value a point (QB = 1) | 60 | 90 | 99 | Win % at 99 |
 |---|---|---|---|---|---|---|
-| QB | QB | 1.00 | -6.88 (0.32) | +3.59 (0.31) | +5.39 (0.32) | 66.3 |
-| TE | the tight end (Team::tight_end, and te_block for his blocking) | 0.47 | -0.47 (0.32) | +1.81 (0.32) | +2.37 (0.32) | 58.4 |
-| LE | rush 0 (left end) | 0.43 | -0.56 (0.32) | +1.56 (0.32) | +2.26 (0.32) | 57.4 |
-| RE | rush 3 (right end) | 0.42 | -0.73 (0.32) | +1.41 (0.33) | +2.38 (0.32) | 57.5 |
-| NICKEL | defender 2 (nickel) | 0.32 | -1.50 (0.31) | +1.16 (0.32) | +1.72 (0.31) | 54.6 |
-| HB | receiver 4 (the back) | 0.32 | -2.41 (0.32) | +0.95 (0.32) | +2.01 (0.32) | 56.6 |
-| MIKE | defender 4 (Mike) | 0.23 | -0.64 (0.32) | +0.62 (0.32) | +1.54 (0.32) | 54.6 |
-| DT2 | rush 2 (tackle / nose) | 0.22 | -0.88 (0.32) | +0.81 (0.32) | +1.10 (0.31) | 53.1 |
-| SAMWILL | backer 0 (Sam / Will, base package only) | 0.21 | -0.08 (0.27) | +0.74 (0.32) | +1.17 (0.31) | 54.2 |
-| CB1 | defender 0 (outside corner) | 0.18 | -0.32 (0.29) | +1.01 (0.31) | +0.40 (0.31) | 51.5 |
-| LT | line 0 (left tackle) | 0.17 | -2.26 (0.31) | +0.88 (0.32) | +0.46 (0.32) | 51.9 |
-| DT | rush 1 (tackle / nose) | 0.17 | -0.89 (0.32) | +0.54 (0.32) | +0.98 (0.31) | 52.4 |
-| WR1 | receiver 0 (outside, boundary) | 0.16 | -0.47 (0.31) | +0.48 (0.32) | +1.06 (0.32) | 53.7 |
-| S2 | defender 6 (safety, mostly box) | 0.16 | -0.94 (0.31) | +0.81 (0.32) | +0.53 (0.32) | 51.1 |
-| S1 | defender 5 (safety, mostly single-high) | 0.15 | -0.70 (0.29) | +0.68 (0.31) | +0.53 (0.31) | 51.6 |
-| LG | line 1 (left guard) | 0.14 | -0.86 (0.32) | +0.45 (0.32) | +0.88 (0.32) | 52.6 |
-| WR2 | receiver 3 (outside, boundary) | 0.14 | -0.31 (0.31) | +0.45 (0.33) | +0.86 (0.33) | 52.3 |
-| STBLK | special teams 2 (a return blocker's ratings) | 0.14 | -0.24 (0.23) | +0.46 (0.23) | +0.83 (0.25) | 52.5 |
-| C | line 2 (centre) | 0.14 | -0.88 (0.32) | +0.52 (0.32) | +0.71 (0.32) | 52.3 |
-| CB2 | defender 1 (outside corner) | 0.11 | -0.41 (0.29) | +0.38 (0.31) | +0.60 (0.31) | 51.8 |
-| SLOT | receiver 1 (the left slot receiver; the tight end takes his spot when he lines up left) | 0.11 | -0.28 (0.31) | +0.38 (0.32) | +0.60 (0.32) | 52.5 |
-| STC | the special teams coordinator (CoachingContext::st_coach) | 0.10 | -0.19 (0.27) | +0.28 (0.26) | +0.70 (0.28) | 52.5 |
-| RG | line 3 (right guard) | 0.10 | -0.54 (0.32) | +0.34 (0.32) | +0.60 (0.33) | 51.9 |
-| STCOV | special teams 1 (a coverer's ratings) | 0.10 | +0.18 (0.25) | +0.35 (0.22) | +0.53 (0.24) | 51.2 |
-| RET | the returner | 0.08 | -0.84 (0.26) | +0.31 (0.22) | +0.43 (0.26) | 50.6 |
-| P | the punter | 0.08 | -0.21 (0.22) | +0.33 (0.21) | +0.40 (0.23) | 50.9 |
-| GUNNER | special teams 0 (a gunner's ratings) | 0.08 | +0.08 (0.25) | +0.24 (0.23) | +0.47 (0.25) | 50.9 |
-| RT | line 4 (right tackle) | 0.05 | -2.24 (0.32) | +0.20 (0.32) | +0.23 (0.32) | 52.3 |
-| K | the kicker | 0.04 | -0.27 (0.23) | +0.01 (0.23) | +0.41 (0.25) | 51.4 |
-| FB | the fullback's blocking (fb_block; 21 personnel only) | 0.02 | -0.02 (0.12) | +0.10 (0.12) | +0.01 (0.13) | 49.3 |
+| QB | QB | 1.00 | -6.89 (0.32) | +3.74 (0.31) | +5.48 (0.31) | 66.7 |
+| TE | the tight end (Team::tight_end, and te_block for his blocking) | 0.47 | -0.62 (0.31) | +1.59 (0.31) | +2.81 (0.32) | 59.2 |
+| RE | rush 3 (right end) | 0.44 | -0.50 (0.32) | +1.63 (0.32) | +2.45 (0.32) | 56.0 |
+| LE | rush 0 (left end) | 0.44 | -0.80 (0.32) | +1.54 (0.31) | +2.55 (0.32) | 58.0 |
+| HB | receiver 4 (the back) | 0.36 | -1.59 (0.32) | +1.08 (0.32) | +2.37 (0.32) | 56.4 |
+| NICKEL | defender 2 (nickel) | 0.35 | -1.00 (0.32) | +1.29 (0.31) | +1.93 (0.31) | 55.0 |
+| MIKE | defender 4 (Mike) | 0.30 | -0.88 (0.31) | +1.40 (0.31) | +1.21 (0.31) | 53.6 |
+| CB2 | defender 1 (outside corner) | 0.26 | +0.11 (0.29) | +1.33 (0.31) | +0.82 (0.31) | 52.4 |
+| STC | the special teams coordinator (CoachingContext::st_coach) | 0.25 | -0.13 (0.27) | +0.88 (0.26) | +1.46 (0.28) | 54.2 |
+| SAMWILL | backer 0 (Sam / Will, base package only) | 0.25 | -0.02 (0.28) | +0.93 (0.32) | +1.38 (0.31) | 53.6 |
+| STBLK | special teams 2 (a return blocker's ratings) | 0.22 | +0.39 (0.23) | +0.70 (0.23) | +1.45 (0.25) | 54.6 |
+| S2 | defender 6 (safety, mostly box) | 0.22 | -0.47 (0.30) | +0.90 (0.32) | +1.12 (0.32) | 54.1 |
+| DT | rush 1 (tackle / nose) | 0.22 | -0.85 (0.32) | +0.53 (0.32) | +1.72 (0.31) | 55.4 |
+| DT2 | rush 2 (tackle / nose) | 0.22 | -0.51 (0.32) | +0.86 (0.31) | +1.11 (0.31) | 53.0 |
+| WR1 | receiver 0 (outside, boundary) | 0.22 | -0.19 (0.31) | +0.68 (0.32) | +1.39 (0.32) | 53.9 |
+| WR2 | receiver 3 (outside, boundary) | 0.21 | +0.25 (0.31) | +0.83 (0.32) | +1.05 (0.32) | 52.4 |
+| S1 | defender 5 (safety, mostly single-high) | 0.20 | -0.31 (0.30) | +0.74 (0.31) | +1.16 (0.30) | 52.7 |
+| GUNNER | special teams 0 (a gunner's ratings) | 0.19 | -0.14 (0.25) | +0.68 (0.22) | +1.13 (0.24) | 54.0 |
+| SLOT | receiver 1 (the left slot receiver; the tight end takes his spot when he lines up left) | 0.18 | -0.13 (0.31) | +0.68 (0.32) | +0.98 (0.31) | 52.2 |
+| LT | line 0 (left tackle) | 0.18 | -2.00 (0.32) | +0.85 (0.32) | +0.70 (0.32) | 52.1 |
+| STCOV | special teams 1 (a coverer's ratings) | 0.18 | -0.13 (0.25) | +0.51 (0.22) | +1.19 (0.24) | 54.5 |
+| CB1 | defender 0 (outside corner) | 0.16 | -0.46 (0.29) | +0.68 (0.31) | +0.74 (0.31) | 51.9 |
+| C | line 2 (centre) | 0.15 | -0.44 (0.31) | +0.59 (0.31) | +0.79 (0.32) | 51.8 |
+| RG | line 3 (right guard) | 0.14 | -0.38 (0.32) | +0.40 (0.32) | +0.96 (0.32) | 52.5 |
+| LG | line 1 (left guard) | 0.12 | -0.86 (0.31) | +0.53 (0.32) | +0.55 (0.33) | 51.2 |
+| P | the punter | 0.11 | +0.23 (0.21) | +0.42 (0.22) | +0.55 (0.23) | 51.0 |
+| K | the kicker | 0.09 | -0.14 (0.23) | +0.39 (0.22) | +0.43 (0.24) | 50.3 |
+| RT | line 4 (right tackle) | 0.09 | -2.03 (0.32) | +0.51 (0.32) | +0.18 (0.32) | 50.0 |
+| RET | the returner | 0.05 | -1.03 (0.26) | -0.07 (0.23) | +0.72 (0.25) | 51.8 |
+| FB | the fullback's blocking (fb_block; 21 personnel only) | 0.04 | +0.13 (0.12) | +0.17 (0.12) | +0.14 (0.13) | 49.8 |
 
-**The slot's own effect at 99** (the test team's per-game averages; baseline: 22.20 points for, 22.24 against, 2.78 sacks allowed,
-2.72 sacks made, 7.19 yards an attempt, 4.21 a carry, completion 67.2%, opponents 7.21 an attempt and 4.15 a carry, 1.23 turnovers, 1.25
+**The slot's own effect at 99** (the test team's per-game averages; baseline: 22.04 points for, 22.23 against, 2.78 sacks allowed,
+2.77 sacks made, 7.16 yards an attempt, 4.08 a carry, completion 66.7%, opponents 7.16 an attempt and 4.09 a carry, 1.24 turnovers, 1.26
 takeaways):
 
 | Slot | Points for | Points against | Sacks allowed | Sacks made | Yd/att | Yd/carry | Comp % | Opp yd/att | Opp yd/carry | Turnovers | Takeaways |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| QB | 26.86 | 21.51 | 1.92 | 2.77 | 8.16 | 4.10 | 71.5 | 7.20 | 4.17 | 0.91 | 1.25 |
-| TE | 23.90 | 21.57 | 2.56 | 2.77 | 7.55 | 4.18 | 68.4 | 7.19 | 4.13 | 1.22 | 1.24 |
-| LE | 22.42 | 20.20 | 2.72 | 3.78 | 7.15 | 4.15 | 67.1 | 7.28 | 3.88 | 1.24 | 1.24 |
-| RE | 22.97 | 20.62 | 2.72 | 3.79 | 7.19 | 4.14 | 67.4 | 7.29 | 3.89 | 1.19 | 1.20 |
-| NICKEL | 22.75 | 21.08 | 2.65 | 2.96 | 7.23 | 4.14 | 67.4 | 6.99 | 4.15 | 1.23 | 1.29 |
-| HB | 23.91 | 21.94 | 2.66 | 2.81 | 7.40 | 4.36 | 68.5 | 7.17 | 4.17 | 1.15 | 1.26 |
-| MIKE | 22.26 | 20.76 | 2.72 | 2.83 | 7.20 | 4.15 | 67.4 | 7.05 | 3.99 | 1.21 | 1.26 |
-| DT2 | 22.22 | 21.15 | 2.74 | 2.86 | 7.20 | 4.12 | 67.2 | 7.15 | 3.91 | 1.22 | 1.21 |
-| SAMWILL | 22.51 | 21.37 | 2.68 | 2.82 | 7.20 | 4.16 | 67.2 | 7.13 | 4.15 | 1.23 | 1.25 |
-| CB1 | 22.03 | 21.67 | 2.75 | 2.75 | 7.17 | 4.15 | 67.2 | 7.10 | 4.18 | 1.26 | 1.28 |
-| LT | 22.60 | 22.18 | 2.80 | 2.77 | 7.24 | 4.35 | 67.4 | 7.18 | 4.18 | 1.20 | 1.22 |
-| DT | 22.21 | 21.26 | 2.73 | 2.85 | 7.17 | 4.17 | 67.2 | 7.18 | 3.89 | 1.21 | 1.25 |
-| WR1 | 22.77 | 21.75 | 2.67 | 2.80 | 7.34 | 4.22 | 67.5 | 7.21 | 4.12 | 1.28 | 1.26 |
-| S2 | 21.78 | 21.29 | 2.68 | 2.77 | 7.15 | 4.15 | 67.2 | 7.10 | 4.07 | 1.23 | 1.26 |
-| S1 | 22.09 | 21.60 | 2.72 | 2.76 | 7.20 | 4.17 | 67.2 | 7.13 | 4.10 | 1.23 | 1.24 |
-| LG | 22.87 | 22.03 | 2.63 | 2.76 | 7.18 | 4.36 | 67.5 | 7.14 | 4.18 | 1.24 | 1.25 |
-| WR2 | 22.83 | 22.00 | 2.70 | 2.73 | 7.26 | 4.22 | 67.6 | 7.20 | 4.14 | 1.24 | 1.26 |
-| STBLK | 22.61 | 21.82 | 2.76 | 2.76 | 7.23 | 4.15 | 67.4 | 7.21 | 4.17 | 1.21 | 1.26 |
-| C | 22.61 | 21.93 | 2.61 | 2.76 | 7.21 | 4.27 | 67.7 | 7.20 | 4.18 | 1.22 | 1.24 |
-| CB2 | 22.46 | 21.89 | 2.72 | 2.76 | 7.19 | 4.13 | 67.2 | 7.11 | 4.17 | 1.22 | 1.27 |
-| SLOT | 22.74 | 22.18 | 2.60 | 2.74 | 7.30 | 4.11 | 67.0 | 7.23 | 4.15 | 1.22 | 1.26 |
-| STC | 22.63 | 21.97 | 2.77 | 2.78 | 7.17 | 4.14 | 67.3 | 7.23 | 4.18 | 1.19 | 1.25 |
-| RG | 22.69 | 22.12 | 2.73 | 2.71 | 7.17 | 4.36 | 67.2 | 7.20 | 4.15 | 1.23 | 1.21 |
-| STCOV | 22.16 | 21.67 | 2.78 | 2.76 | 7.20 | 4.14 | 67.2 | 7.25 | 4.14 | 1.19 | 1.26 |
-| RET | 22.55 | 22.15 | 2.74 | 2.73 | 7.17 | 4.19 | 67.1 | 7.18 | 4.16 | 1.23 | 1.22 |
-| P | 22.30 | 21.94 | 2.72 | 2.72 | 7.18 | 4.18 | 67.2 | 7.23 | 4.16 | 1.22 | 1.25 |
-| GUNNER | 22.16 | 21.73 | 2.78 | 2.75 | 7.20 | 4.14 | 67.2 | 7.25 | 4.15 | 1.19 | 1.25 |
-| RT | 22.52 | 22.32 | 2.84 | 2.72 | 7.28 | 4.35 | 67.3 | 7.18 | 4.13 | 1.24 | 1.23 |
-| K | 22.50 | 22.12 | 2.72 | 2.72 | 7.16 | 4.16 | 67.1 | 7.18 | 4.14 | 1.25 | 1.23 |
-| FB | 22.08 | 22.10 | 2.75 | 2.70 | 7.19 | 4.21 | 67.2 | 7.21 | 4.16 | 1.24 | 1.26 |
+| QB | 26.75 | 21.46 | 2.00 | 2.83 | 8.20 | 4.01 | 70.8 | 7.19 | 4.18 | 0.90 | 1.24 |
+| TE | 23.71 | 21.09 | 2.56 | 2.88 | 7.51 | 4.14 | 67.8 | 7.13 | 4.10 | 1.20 | 1.27 |
+| RE | 22.44 | 20.18 | 2.84 | 3.83 | 7.20 | 4.13 | 67.1 | 7.26 | 3.84 | 1.26 | 1.21 |
+| LE | 22.43 | 20.07 | 2.77 | 3.75 | 7.17 | 4.12 | 67.0 | 7.20 | 3.83 | 1.26 | 1.21 |
+| HB | 23.82 | 21.64 | 2.73 | 2.81 | 7.35 | 4.33 | 68.2 | 7.11 | 4.11 | 1.16 | 1.26 |
+| NICKEL | 22.38 | 20.64 | 2.76 | 3.00 | 7.17 | 4.13 | 66.8 | 6.92 | 4.13 | 1.25 | 1.30 |
+| MIKE | 21.89 | 20.87 | 2.77 | 2.81 | 7.15 | 4.12 | 66.8 | 7.02 | 3.94 | 1.24 | 1.26 |
+| CB2 | 22.11 | 21.48 | 2.78 | 2.81 | 7.21 | 4.05 | 67.0 | 7.11 | 4.15 | 1.26 | 1.27 |
+| STC | 22.73 | 21.47 | 2.73 | 2.79 | 7.17 | 4.12 | 66.8 | 7.12 | 4.11 | 1.21 | 1.28 |
+| SAMWILL | 22.09 | 20.90 | 2.75 | 2.84 | 7.12 | 4.07 | 66.8 | 7.13 | 4.07 | 1.24 | 1.26 |
+| STBLK | 22.42 | 21.16 | 2.77 | 2.86 | 7.21 | 4.12 | 66.9 | 7.15 | 4.13 | 1.21 | 1.29 |
+| S2 | 22.12 | 21.20 | 2.77 | 2.83 | 7.20 | 4.07 | 66.7 | 7.10 | 4.03 | 1.24 | 1.26 |
+| DT | 22.17 | 20.65 | 2.81 | 2.94 | 7.16 | 4.14 | 66.9 | 7.16 | 3.81 | 1.24 | 1.28 |
+| DT2 | 22.05 | 21.13 | 2.77 | 2.95 | 7.18 | 4.09 | 66.8 | 7.18 | 3.86 | 1.24 | 1.24 |
+| WR1 | 22.96 | 21.76 | 2.71 | 2.81 | 7.31 | 4.20 | 67.1 | 7.15 | 4.10 | 1.25 | 1.27 |
+| WR2 | 22.97 | 22.11 | 2.77 | 2.81 | 7.31 | 4.16 | 67.2 | 7.16 | 4.09 | 1.23 | 1.26 |
+| S1 | 22.19 | 21.23 | 2.73 | 2.76 | 7.22 | 4.11 | 67.1 | 7.09 | 4.02 | 1.20 | 1.27 |
+| GUNNER | 22.24 | 21.30 | 2.77 | 2.79 | 7.21 | 4.09 | 67.0 | 7.17 | 4.13 | 1.22 | 1.28 |
+| SLOT | 22.82 | 22.03 | 2.63 | 2.82 | 7.29 | 4.07 | 66.4 | 7.14 | 4.13 | 1.27 | 1.31 |
+| LT | 22.79 | 22.28 | 2.84 | 2.77 | 7.27 | 4.33 | 66.9 | 7.19 | 4.17 | 1.27 | 1.26 |
+| STCOV | 22.29 | 21.29 | 2.78 | 2.80 | 7.21 | 4.10 | 67.0 | 7.16 | 4.13 | 1.22 | 1.28 |
+| CB1 | 22.21 | 21.66 | 2.77 | 2.77 | 7.17 | 4.11 | 66.9 | 7.06 | 4.17 | 1.26 | 1.24 |
+| C | 22.73 | 22.13 | 2.71 | 2.76 | 7.17 | 4.23 | 67.1 | 7.18 | 4.12 | 1.23 | 1.26 |
+| RG | 22.67 | 21.90 | 2.73 | 2.79 | 7.19 | 4.30 | 66.7 | 7.15 | 4.13 | 1.25 | 1.26 |
+| LG | 22.28 | 21.91 | 2.76 | 2.83 | 7.17 | 4.32 | 66.6 | 7.17 | 4.10 | 1.25 | 1.23 |
+| P | 22.18 | 21.82 | 2.83 | 2.77 | 7.20 | 4.10 | 67.1 | 7.19 | 4.11 | 1.22 | 1.26 |
+| K | 22.39 | 22.14 | 2.84 | 2.77 | 7.22 | 4.08 | 66.9 | 7.19 | 4.10 | 1.23 | 1.26 |
+| RT | 22.48 | 22.49 | 2.90 | 2.79 | 7.25 | 4.28 | 66.8 | 7.20 | 4.15 | 1.29 | 1.22 |
+| RET | 22.43 | 21.90 | 2.77 | 2.79 | 7.18 | 4.10 | 66.9 | 7.15 | 4.11 | 1.23 | 1.26 |
+| FB | 22.06 | 22.11 | 2.77 | 2.79 | 7.16 | 4.10 | 66.8 | 7.14 | 4.08 | 1.26 | 1.26 |
 
 **The slot-setter** (role weights from positions.json, mapped onto the sim's ratings by docs/handoffs/sim-integration-notes.md
 section 2; every rating listed is set to the target, the rest stay 75):

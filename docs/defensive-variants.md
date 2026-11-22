@@ -1,6 +1,6 @@
 # Defensive call variants: design (draft for Rob)
 
-_Sim session, 2026-11-21. Status: **phase 1 built** (the side, Cover 3 Buzz / Sky / Cloud, Cover 0 safeties /
+_Sim session, 2026-11-21. Status: **phases 1 and 2 built** (Cover 6 / 8; the side, Cover 3 Buzz / Sky / Cloud, Cover 0 safeties /
 double A / nickel edge: rulebook sections 3 and 12); the rest is a proposal. It answers Rob's reminder (every defensive call needs
 many more variants, not just Cover 1's two) and his three push-backs. The research behind it is
 `reports/NFL defensive coverage review.md` (cited as "the research"); confidence marks follow it: **A** hard data,
@@ -230,7 +230,7 @@ something a real coordinator knows before the snap (the hidden-adjustment rule, 
 | Phase | What | Why first |
 |---|---|---|
 | 1 (**built**) | The side setting; Cover 3 Sky, Buzz, Cloud; Cover 0 rush variants | Most-used call; fixes the always-right safety and the always-safety Cover 0 you flagged |
-| 2 | Split field: Cover 6 and Cover 8 | ~8% of NFL dropbacks and we have none |
+| 2 (**built**) | Split field: Cover 6 and Cover 8 | ~8% of NFL dropbacks and we had none |
 | 3 | Quarters MEG, Clamp, Switch; 3x1 checks | Quarters is ~15% and rising |
 | 4 | Cover 1 Hole, Lurk, Cross, Double Robber, Spy, Bandit; 2-Man Spy and Lock | Builds on Robber / Rat |
 | 5 | Pressure packages and creepers as a separate layer; run blitzes | Needs phase 1's side setting |

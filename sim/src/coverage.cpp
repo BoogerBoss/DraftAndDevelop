@@ -118,7 +118,7 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
     // A two-high call shown as single-high (Rob 2026-11-20): one safety in the middle, the other
     // rotated down into the box, both to their halves at the snap - on 0.5 x the disguise rate.
     const bool two_high = setup_.coverage == Coverage::Cover2 || setup_.coverage == Coverage::Tampa2 || setup_.coverage == Coverage::Cover4 ||
-                          setup_.coverage == Coverage::Palms || setup_.coverage == Coverage::Man2;
+                          setup_.coverage == Coverage::Palms || setup_.coverage == Coverage::Man2 || setup_.coverage == Coverage::Cover6;
     if (two_high) disguised_ = disguise_roll < Scalar(0.5) * setup_.disguise;
     // A blitzer's lane: through the gap at (0, gap_y) yards, then at the QB. In 7-on-7 there's no
     // line to blitz through: he spies the middle as a robber instead.
@@ -355,6 +355,33 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         roles_[6] = role(Job::DeepHalf, -1, 18, tampa ? -15 : -10.5, -26, tampa ? -3 : 1);
         break;
     }
+    case Coverage::Cover6: {
+        // Split field (docs/defensive-variants.md 4.6): quarters on side q, Cover 2 on the other. q is
+        // the call's side - strong: Cover 6 (quarter-quarter-half), weak: Cover 8 (half-quarter-quarter).
+        //  Quarters side: the corner reads #1 (MOD), the slot defender is the apex, the safety reads #2.
+        //  Half side: the corner squats in the flat, the slot defender plays the hook-curl, the safety a
+        //  deep half. The Mike has the middle hook. Both safeties show the same two-high shell.
+        const Scalar q = rot_, h = -q;
+        report_.rotate = int(q);
+        const int cq = q > 0 ? 0 : 1, ch = 1 - cq;
+        const int nq = q > 0 ? 2 : 3, nh = 5 - nq;
+        const int sq = q > 0 ? 5 : 6, sh = 11 - sq;
+        spots[cq] = {8, q * Scalar(19.5)};
+        spots[ch] = {4, h * Scalar(19.7)};
+        spots[nq] = {5, q * Scalar(9.5)};
+        spots[nh] = {5, h * Scalar(8.5)};
+        spots[4] = {5, 0};
+        spots[sq] = {Scalar(12.5), q * 9}; // the same shell both sides: the safeties don't tip the split
+        spots[sh] = {Scalar(12.5), h * 9};
+        roles_[std::size_t(cq)] = role(Job::QuarterCorner, q, 14, q * 16, q > 0 ? 8 : -26, q > 0 ? 26 : -8);
+        roles_[std::size_t(nq)] = role(Job::Apex, q, 8, q * 13, q > 0 ? 6 : -26, q > 0 ? 26 : -6, 8);
+        roles_[std::size_t(sq)] = role(Job::QuarterSafety, q, 13, q * 7, q > 0 ? -2 : -20, q > 0 ? 20 : 2);
+        roles_[std::size_t(ch)] = role(Job::HardFlat, h, 6, h * 18, h > 0 ? 10 : -27, h > 0 ? 27 : -10, 10);
+        roles_[std::size_t(nh)] = role(Job::Hook, h, 11, h * Scalar(10.5), h > 0 ? 2 : -17, h > 0 ? 17 : -2, 11); // hook-curl
+        roles_[std::size_t(sh)] = role(Job::DeepHalf, h, 18, h * Scalar(10.5), h > 0 ? -1 : -26, h > 0 ? 26 : 1);
+        roles_[4] = role(Job::Hook, 0, 9, 0, -9, 9, 12);
+        break;
+    }
     case Coverage::Cover4:
     case Coverage::Palms: {
         const bool palms = setup_.coverage == Coverage::Palms;
@@ -519,6 +546,7 @@ void PassPlay::setup_coverage(Vec2 (&spots)[7])
         case Coverage::Tampa2:
         case Coverage::Cover4:
         case Coverage::Palms:
+        case Coverage::Cover6:
             mug_at(4, Scalar(0));
             break;
         default: break;
@@ -706,7 +734,7 @@ void PassPlay::read_coverage()
                 const Release rel = stem(k, lag);
                 const bool kept = had(i, k, {Leverage::UnderInside});
                 const bool match = setup_.coverage == Coverage::Cover3Match || setup_.coverage == Coverage::Cover4 ||
-                                   setup_.coverage == Coverage::Palms;
+                                   setup_.coverage == Coverage::Palms || setup_.coverage == Coverage::Cover6;
                 if (rel != Release::Unknown && p.x < r.carry &&
                     (kept || rel == Release::Vertical || rel == Release::Under || (match && rel == Release::Out)))
                     lock(i, k, Leverage::UnderInside);

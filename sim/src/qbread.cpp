@@ -38,6 +38,7 @@ Shell played_shell(Coverage c)
     case Coverage::Tampa2:
     case Coverage::Cover4:
     case Coverage::Palms:
+    case Coverage::Cover6:
     case Coverage::Man2: return Shell::Open;
     case Coverage::Cover0: return Shell::Zero;
     default: return Shell::Closed;

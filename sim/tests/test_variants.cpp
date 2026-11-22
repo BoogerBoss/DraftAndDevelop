@@ -157,7 +157,7 @@ TEST_CASE("Sky puts the force on the rotation side: outside runs at it gain less
 
 TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in about the planned shares")
 {
-    int c3 = 0, buzz = 0, sky = 0, cloud = 0, weak = 0, c0 = 0;
+    int c3 = 0, buzz = 0, sky = 0, cloud = 0, weak = 0, c0 = 0, c6 = 0, c8 = 0, calls = 0;
     int c0v[3] = {0, 0, 0};
     for (int g = 0; g < 30; ++g) {
         GameSetup gs;
@@ -173,6 +173,11 @@ TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in
                 sky += s.cover3 == Cover3Call::Sky;
                 cloud += s.cover3 == Cover3Call::Cloud;
                 weak += s.side == CallSide::Weak;
+            }
+            if (s.run < 0) ++calls;
+            if (s.coverage == Coverage::Cover6 && s.run < 0) {
+                ++c6;
+                c8 += s.side == CallSide::Weak;
             }
             if (s.coverage == Coverage::Cover0) {
                 ++c0;
@@ -194,6 +199,57 @@ TEST_CASE("the coordinator calls Cover 3's variants and sides, and Cover 0's, in
     CHECK(w > 0.15);
     CHECK(w < 0.35);
     for (int k = 0; k < 3; ++k) CHECK(c0v[k] > 0);
+    const double six = double(c6) / calls, eight = double(c8) / std::max(1, c6);
+    MESSAGE("Cover 6 / 8 on " << six << " of passing snaps, Cover 8 " << eight << " of those");
+    CHECK(six > 0.04);
+    CHECK(six < 0.11);
+    CHECK(eight > 0.2);
+    CHECK(eight < 0.5);
 }
 
 
+
+TEST_CASE("Cover 6 / 8: quarters on the call's side, Cover 2 on the other")
+{
+    for (int te : {1, -1})
+        for (CallSide side : {CallSide::Strong, CallSide::Weak}) {
+            PassSetup s = base_setup(Coverage::Cover6, 4400);
+            s.personnel = 11;
+            s.te_side = te;
+            s.side = side;
+            PassPlay p(s);
+            const int q = side == CallSide::Strong ? te : -te;
+            CHECK(p.report().rotate == q);
+            const int cq = q > 0 ? 0 : 1, nq = q > 0 ? 2 : 3, sq = q > 0 ? 5 : 6;
+            CHECK(p.job(cq) == Job::QuarterCorner);
+            CHECK(p.job(nq) == Job::Apex);
+            CHECK(p.job(sq) == Job::QuarterSafety);
+            CHECK(p.job(1 - cq) == Job::HardFlat);
+            CHECK(p.job(5 - nq) == Job::Hook);
+            CHECK(p.job(11 - sq) == Job::DeepHalf);
+            CHECK(p.job(4) == Job::Hook);
+            // Two-high before the snap, whichever side is which.
+            const Vec2 a = p.world().body(p.defender(5)).pos, b = p.world().body(p.defender(6)).pos;
+            CHECK(a.x > yards(10.5));
+            CHECK(b.x > yards(10.5));
+        }
+}
+
+TEST_CASE("Cover 6: the half side gives up the honey hole, the quarters side takes the seam")
+{
+    // Smash (hitch and corner both sides): yards per pass to the receivers on each side.
+    double yd[2] = {0, 0}, n[2] = {0, 0};
+    for (int i = 0; i < 600; ++i) {
+        PassSetup s = base_setup(Coverage::Cover6, 81000 + std::uint64_t(i));
+        s.play = 2;
+        s.personnel = 10;
+        const PassReport r = PassPlay(s).run();
+        if (r.target < 0 || r.target > 3 || r.outcome == PassOutcome::Sack) continue;
+        const int left = r.target <= 1 ? 1 : -1;
+        const int quarters = left == r.rotate ? 0 : 1;
+        yd[quarters] += r.yards;
+        n[quarters] += 1;
+    }
+    MESSAGE("smash vs Cover 6: to the quarters side " << yd[0] / n[0] << " a pass (" << n[0] << "), to the half side " << yd[1] / n[1] << " (" << n[1] << ")");
+    CHECK(yd[1] / n[1] > yd[0] / n[0]);
+}

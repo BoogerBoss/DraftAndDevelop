@@ -1407,8 +1407,10 @@ PassSetup Game::setup_for_next()
     const Coordinator& dc = def.dc;
     // Base mix: about a quarter of snaps bring five or more (NFL ~26%): fire zones, Cover 0 and
     // the Cover 1 robber blitz.
+    // Cover 6 / 8 (docs/defensive-variants.md 4.6; NFL ~8% of dropbacks) took 0.07 from quarters and palms
+    // (the quarters family was 0.23 against the NFL's 14-16%).
     std::array<Scalar, kCoverageCount> w{Scalar(0.21), Scalar(0.08), Scalar(0.18), Scalar(0.08), Scalar(0.04),
-                                         Scalar(0.15), Scalar(0.08), Scalar(0.03), Scalar(0.04), Scalar(0.11)};
+                                         Scalar(0.11), Scalar(0.05), Scalar(0.03), Scalar(0.04), Scalar(0.11), Scalar(0.07)};
     auto scale = [&](Coverage c, Scalar f) { w[static_cast<std::size_t>(c)] *= f; };
     // 3rd and medium: the pressure down.
     const bool third_medium = state_.down >= 3 && dist >= 3 && dist <= 10;
@@ -1426,7 +1428,7 @@ PassSetup Game::setup_for_next()
         scale(Coverage::Cover1, Scalar(0.8));
         scale(Coverage::Cover0, Scalar(0.5));
         scale(Coverage::FireZone, Scalar(1.5));
-        for (Coverage c : {Coverage::Cover2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Tampa2}) scale(c, Scalar(1.5));
+        for (Coverage c : {Coverage::Cover2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Tampa2, Coverage::Cover6}) scale(c, Scalar(1.5));
     }
     if (state_.yardline >= 80) {
         scale(Coverage::Cover1, Scalar(1.6));
@@ -1437,7 +1439,7 @@ PassSetup Game::setup_for_next()
     // wide spreads the defence into two-high shells.
     // Two tight ends or a fullback (12, 21) more so: base defence, a safety down.
     const bool heavy = heavy_personnel(s.personnel);
-    for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2})
+    for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Cover6})
         scale(c, heavy ? Scalar(0.7) : s.personnel == 11 ? Scalar(0.85) : Scalar(1.3));
     for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match})
         scale(c, heavy ? Scalar(1.2) : s.personnel == 11 ? Scalar(1.1) : Scalar(0.9));
@@ -1459,7 +1461,7 @@ PassSetup Game::setup_for_next()
         const Scalar k = threat * sit * (Scalar(0.5) + clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1)));
         run_k = k;
         for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover3Match}) scale(c, max(Scalar(0.2), 1 + Scalar(0.8) * k));
-        for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
+        for (Coverage c : {Coverage::Cover2, Coverage::Tampa2, Coverage::Cover4, Coverage::Palms, Coverage::Man2, Coverage::Cover6}) scale(c, max(Scalar(0.2), 1 - Scalar(0.5) * k));
     }
     // Two-minute defense: no blitzing, keep everything in front.
     const bool two_minute = (state_.quarter == 2 || state_.quarter >= 4) && state_.clock < 120 && lead < 0;
@@ -1487,7 +1489,7 @@ PassSetup Game::setup_for_next()
     if (two_minute) {
         scale(Coverage::Cover0, Scalar(0.2));
         scale(Coverage::FireZone, Scalar(0.5));
-        for (Coverage c : {Coverage::Cover2, Coverage::Cover4, Coverage::Tampa2}) scale(c, Scalar(1.6));
+        for (Coverage c : {Coverage::Cover2, Coverage::Cover4, Coverage::Tampa2, Coverage::Cover6}) scale(c, Scalar(1.6));
     }
     const Scalar aggressive = Scalar(0.3) + Scalar(1.4) * clamp(Scalar(dc.aggression) / 100, 0, 1); // 1.0 at 50
     const Scalar man = Scalar(0.5) + clamp(Scalar(dc.man_lean) / 100, 0, 1);                          // 1.0 at 50
@@ -1496,7 +1498,7 @@ PassSetup Game::setup_for_next()
     // A poor call (section 26): the league's base mix, whatever the situation. A good call (section
     // 28): the situation's favourites more so - every weight to the power 1.5.
     if (poor_call(d, false))
-        w = {Scalar(0.21), Scalar(0.08), Scalar(0.18), Scalar(0.08), Scalar(0.04), Scalar(0.15), Scalar(0.08), Scalar(0.03), Scalar(0.04), Scalar(0.11)};
+        w = {Scalar(0.21), Scalar(0.08), Scalar(0.18), Scalar(0.08), Scalar(0.04), Scalar(0.11), Scalar(0.05), Scalar(0.03), Scalar(0.04), Scalar(0.11), Scalar(0.07)};
     else if (good_call(d, false))
         for (Scalar& v : w) v = std::pow(v, Scalar(1.5));
     Scalar total = 0;
@@ -1517,7 +1519,8 @@ PassSetup Game::setup_for_next()
         const Scalar dk = clamp(Scalar(dc.disguise) / 30, 0, Scalar(3));
         const bool pressure = s.coverage == Coverage::Cover0 || s.coverage == Coverage::FireZone;
         const bool zone = s.coverage == Coverage::Cover2 || s.coverage == Coverage::Tampa2 || s.coverage == Coverage::Cover3 ||
-                          s.coverage == Coverage::Cover3Match || s.coverage == Coverage::Cover4 || s.coverage == Coverage::Palms;
+                          s.coverage == Coverage::Cover3Match || s.coverage == Coverage::Cover4 || s.coverage == Coverage::Palms ||
+                          s.coverage == Coverage::Cover6;
         const Scalar um = u01(), up = u01();
         const Scalar mug_rate = (pressure ? Scalar(0.10) : Scalar(0.05)) * dk;
         // Double or single (Rob 2026-11-20): the double mug on 70% of the pressure looks and half the
@@ -1655,6 +1658,28 @@ PassSetup Game::setup_for_next()
         const Scalar uw = u01();
         if (s.cover3 == Cover3Call::Cloud && star != 0) s.side = star == strong ? CallSide::Strong : CallSide::Weak;
         else s.side = uw < Scalar(0.25) * max(Scalar(0.1), 1 - Scalar(0.5) * kr) ? CallSide::Weak : CallSide::Strong;
+    }
+    // Cover 6 or 8 (docs/defensive-variants.md 4.6; T): quarters to the strength (Cover 6) on 65%, away
+    // (Cover 8) on 35% x(1 - 0.5 k) - a run threat keeps the run-first quarters safety on the tight end's
+    // side. A star outside receiver gets the quarters side (the corner and safety both on him) with
+    // chance 0.2 + 0.6 x play calling / 100 (0.5 at an average caller).
+    if (s.coverage == Coverage::Cover6) {
+        const Scalar kr = max(run_k, Scalar(0));
+        const int strong = s.personnel >= 11 ? (s.te_side > 0 ? 1 : -1) : (recv_q(0) + recv_q(1) >= recv_q(2) + recv_q(3) ? 1 : -1);
+        int star = 0;
+        {
+            const Scalar a = recv_q(0), y = recv_q(3);
+            const Scalar best = max(a, y);
+            Scalar others = 0;
+            for (int k = 0; k < 4; ++k) others += recv_q(k);
+            others = (others - best) / 3;
+            if (best - others >= 4) star = a >= y ? 1 : -1;
+        }
+        const Scalar u = u01();
+        if (star != 0 && u01() < clamp(Scalar(0.2) + Scalar(0.6) * clamp(Scalar(dc.play_calling) / 100, Scalar(0), Scalar(1)), Scalar(0.2), Scalar(0.8)))
+            s.side = star == strong ? CallSide::Strong : CallSide::Weak;
+        else
+            s.side = u < Scalar(0.35) * max(Scalar(0.1), 1 - Scalar(0.5) * kr) ? CallSide::Weak : CallSide::Strong;
     }
     // Cover 0's variant (docs/defensive-variants.md 4.1; T): safeties 50%, double A 25%, nickel edge 25%.
     // A weak centre draws the double A: x(1 + tilt x (0.5 + play calling / 100)), tilt = (an
@@ -1806,7 +1831,9 @@ void Game::apply(const PassReport& rep)
         break;
     }
     // The defense's call, as the broadcast would show it.
-    std::string call = std::string(buf) + " [" + to_string(pending_.coverage);
+    std::string call = std::string(buf) + " [" +
+                       (pending_.coverage == Coverage::Cover6 ? (pending_.side == CallSide::Weak ? "cover 8 (half-quarter-quarter)" : "cover 6 (quarter-quarter-half)")
+                                                              : to_string(pending_.coverage));
     if (pending_.blitz) call += ", robber blitz";
     else if (pending_.coverage == Coverage::Cover1) call += std::string(", ") + to_string(pending_.cover1);
     else if (pending_.coverage == Coverage::Cover3 || pending_.coverage == Coverage::Cover3Match)

@@ -88,7 +88,7 @@ void PassPlay::convert_routes()
             return false;
         };
         const Coverage cov = setup_.coverage;
-        const bool match_call = cov == Coverage::Cover3Match || cov == Coverage::Cover4 || cov == Coverage::Palms;
+        const bool match_call = cov == Coverage::Cover3Match || cov == Coverage::Cover4 || cov == Coverage::Palms || cov == Coverage::Cover6;
         if (!rcv_mz_[u] && (t >= Scalar(0.7) || r.pos.x - start_[u].x >= yards(5))) {
             rcv_mz_[u] = 1;
             rcv_man_[u] = man_on_him();

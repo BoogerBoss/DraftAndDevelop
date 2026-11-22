@@ -119,7 +119,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 
 ## 3. Coverage calls
 
-Ten calls. Pre-snap spots are (x, y) in yards; "landmark" is where a zone drop goes; "band" is
+Eleven calls (Cover 6 / 8 since 2026-11-21). Pre-snap spots are (x, y) in yards; "landmark" is where a zone drop goes; "band" is
 the lateral area he owns; "carry" is how deep he runs with a vertical before handing it on.
 
 **Disguise** (R, coverage review): a single-high call (Cover 1, 3, 3 Match, fire zone) shows
@@ -248,6 +248,29 @@ because the Mike takes the deep middle (R, zone defender rules).
 | D2 / D3 | (5, ±9.5) | apex | (8, ±13) | 6..26 | 8 |
 | D4 | (5, 0) | hook | (9, 0) | ±9 | 12 |
 | D5 / D6 | (11, ±7) | quarters safety / palms safety | (13, ±7) | -2..20 | - |
+
+### Cover 6 and Cover 8 (split field)
+Quarters on side q, Cover 2 on the other (docs/defensive-variants.md 4.6, Rob 2026-11-21). q is the call's side
+(section 12): strong - **Cover 6** (quarter-quarter-half); weak - **Cover 8** (half-quarter-quarter). Shown as a
+two-high shell, both safeties at (12.5, ±9) - the shell doesn't tip which side is which.
+
+| Side | Defender | Spot | Job | Landmark | Band | Carry |
+|---|---|---|---|---|---|---|
+| quarters | corner | (8, 19.5q) | quarters corner (MOD on #1) | (14, 16q) | 8..26 | - |
+| quarters | slot defender | (5, 9.5q) | apex | (8, 13q) | 6..26 | 8 |
+| quarters | safety | (12.5, 9q) | quarters safety (reads #2) | (13, 7q) | -2..20 | - |
+| - | D4 | (5, 0) | hook | (9, 0) | ±9 | 12 |
+| half | corner | (4, 19.7) | hard flat (squats) | (6, 18) | 10..27 | 10 |
+| half | slot defender | (5, 8.5) | hook-curl | (11, 10.5) | 2..17 | 11 |
+| half | safety | (12.5, 9) | deep half | (18, 10.5) | -1..26 | - |
+
+- Run fits: the apex forces and the quarters safety is the alley on the quarters side; on the half side the
+  squat corner forces and the hook-curl player is the alley.
+- Match reads as quarters (the hook carries the back through to the flat; receivers read a lock as man).
+- Measured (smash, 10 personnel, 600 reps): to the half side 11.3 yards a pass (the honey hole between the
+  squat corner and the half safety), to the quarters side 3.1. The QB read the quarters side two times in
+  three: the squat corner keeps him off the half side. (T: with the quarters safety lined up tighter he read
+  it 19 times in 20 - the shell gave the call away.)
 
 ## 4. Zone rules (underneath players)
 
@@ -720,9 +743,12 @@ R (zone defender rules: eye rules), numbers T.
 
 `Game::setup_for_next` (game.cpp). Base mix (R, coverage review, mapped onto our calls):
 
-| C1 | C2 | C3 | C3 Match | Tampa 2 | C4 | Palms | 2-Man | C0 | Fire zone |
-|---|---|---|---|---|---|---|---|---|---|
-| .21 | .08 | .18 | .08 | .04 | .15 | .08 | .03 | .04 | .11 |
+| C1 | C2 | C3 | C3 Match | Tampa 2 | C4 | Palms | 2-Man | C0 | Fire zone | C6 / C8 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| .21 | .08 | .18 | .08 | .04 | .11 | .05 | .03 | .04 | .11 | .07 |
+
+(Cover 6 / 8 came in on 2026-11-21 at .07, taken from quarters (.15) and palms (.08): the quarters family was .23
+against the NFL's 14-16%.)
 
 About a quarter of snaps bring five or more rushers at league-average dials (NFL ~26%): fire
 zones, Cover 0, and the Cover 1 robber blitz.
@@ -733,9 +759,9 @@ zones, Cover 0, and the Cover 1 robber blitz.
   |---|---|
   | 3rd/4th and 3-10 (the pressure down) | Cover 0 x1.5, fire zone x1.5, Cover 1 x1.2 |
   | 3rd/4th and 3 or less | Cover 1 x1.8, 2-Man x1.5, Cover 0 x2 |
-  | 3rd/4th and 7 or more | Cover 1 x0.8, Cover 0 x0.5, fire zone x1.5; Cover 2, Quarters, Palms, 2-Man, Tampa 2 x1.5 |
+  | 3rd/4th and 7 or more | Cover 1 x0.8, Cover 0 x0.5, fire zone x1.5; Cover 2, Quarters, Palms, 2-Man, Tampa 2, Cover 6 x1.5 |
   | Red zone (inside the 20) | Cover 1 x1.6, 2-Man x1.4, Cover 0 x1.5 (x2.5 inside the 5) |
-  | Two-minute defense (end of a half, offense behind) | Cover 0 x0.2, fire zone x0.5; Cover 2, Quarters, Tampa 2 x1.6 |
+  | Two-minute defense (end of a half, offense behind) | Cover 0 x0.2, fire zone x0.5; Cover 2, Quarters, Tampa 2, Cover 6 x1.6 |
 - **Coordinator dials** (`Team::dc`, 0-100, 50 = league average):
 
   | Dial | Effect |
@@ -782,6 +808,14 @@ zones, Cover 0, and the Cover 1 robber blitz.
     when the rotation went weak 6.0. Against 11 personnel on the run-down mix, Cover 3 gives up 5.5 a
     carry (5.25 when the safety always came down on the right): rotating to the tight end leaves the
     weak side to the nickel. Cloud keeps the box safety high: 6.8 a carry from 11 when it rotates strong.
+- **Cover 6 or 8** (docs/defensive-variants.md 4.6; T): quarters to the strength (Cover 6) on 65%, away (Cover 8)
+  on 35% x(1 - 0.5 k) (a run threat keeps the run-first quarters safety on the tight end's side). Against a
+  star outside receiver (as the bracket reads him) the quarters side goes to him - corner and safety both
+  on him - with chance 0.2 + 0.6 x play calling / 100. Play-by-play: `[cover 6 (quarter-quarter-half)]`,
+  `[cover 8 (half-quarter-quarter)]`. Measured (30 games): 5.7% of passing snaps (NFL ~8%; the situation
+  and personnel scales move it), Cover 8 on 38% of them. League (400 games, even teams): 23.6 points (22.7
+  before Cover 6), 7.42 yards a pass attempt (7.18), 4.16 yards a carry, 2.55 sacks. The position grid after it:
+  a 99 safety +1.1 points a game (+0.5 before the variants), a 99 nickel +1.9 (+1.7).
 - **Cover 0's variants** (docs/defensive-variants.md 4.1; T): safeties 50%, double A 25%, nickel edge
   25%, each x(1 + tilt x (0.5 + play calling / 100)) for its matchup (at least x0.1): double A against
   the offense's centre, nickel edge against its weaker tackle, tilt = (an average lineman - him) / 15
@@ -794,7 +828,7 @@ zones, Cover 0, and the Cover 1 robber blitz.
   - League (400 games, even teams, after both): 22.7 points, 4.18 yards a carry (4.14 before), 2.65 sacks
     (2.53), 7.18 yards a pass attempt.
 - **The run threat** (#34 the back, Rob 2026-11-21; T): a strong run game draws a safety into the box.
-  Single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k) and two-high (2, Tampa 2, 4, Palms, 2-Man) x(1 - 0.5
+  Single-high (Cover 1, 3, 3 Match) x(1 + 0.8 k) and two-high (2, Tampa 2, 4, Palms, 2-Man, 6) x(1 - 0.5
   k), each at least x0.2. k = threat x situation x coordinator:
   - threat: 0.6 x (the offense's starting back's speed, elusiveness, break tackle, trucking and vision,
     averaged, - 75) / 20, plus after 8 carries 0.4 x (this game's yards a carry - 4.3) / 2 (each

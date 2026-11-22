@@ -180,6 +180,7 @@ const char* to_string(Coverage c)
     case Coverage::Man2: return "2-man";
     case Coverage::Cover0: return "cover 0 (blitz)";
     case Coverage::FireZone: return "fire zone";
+    case Coverage::Cover6: return "cover 6 (split)";
     }
     return "?";
 }
@@ -2469,6 +2470,17 @@ void PassPlay::assign_run_fits()
         give(5, RunFit::Alley, 1);
         give(6, RunFit::Alley, -1);
         break;
+    case Coverage::Cover6: {
+        // Quarters side: the apex forces, the quarters safety is the alley; half side as Cover 2 - the
+        // squat corner forces, the hook-curl player is the alley.
+        const Scalar q = rot_;
+        const int nq = q > 0 ? 2 : 3, cq = q > 0 ? 0 : 1, sq = q > 0 ? 5 : 6;
+        give(nq, RunFit::Force, q);
+        give(sq, RunFit::Alley, q);
+        give(1 - cq, RunFit::Force, -q);
+        give(5 - nq, RunFit::Alley, -q);
+        break;
+    }
     default: break; // Cover 1 / Cover 0: the ends contain, the man defenders come when their man blocks
     }
     // 5. Bubbles to the alley player on that side (he fills them late). In 2-Man the half safeties

@@ -50,7 +50,7 @@ TEST_CASE("each man on a unit plays with his own ratings: a poor core makes wors
     // The same kicks, a strong and a weak core on the kicking team: the weak one gives up more.
     auto kick_returns = [](int core) {
         double yards = 0, n = 0;
-        for (int g = 0; g < 150; ++g) {
+        for (int g = 0; g < 300; ++g) { // (150 until Cover 6 moved the games' kicks: the gap sat at the bar)
             GameSetup gs;
             gs.seed = 70000 + std::uint64_t(g);
             // The kicking team's units fixed to its default chart (the core on them), then the core's

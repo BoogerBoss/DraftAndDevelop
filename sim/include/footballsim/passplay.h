@@ -123,8 +123,10 @@ const char* to_string(Route r);
 // Man technique (press, pedal, hip turn, break reaction, trail) follows
 // reports/NFL man coverage technique.md. Pressure packages, brackets, rubs and the QB's eyes follow
 // docs/coverage-next.md.
-enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms, Man2, Cover0, FireZone };
-inline constexpr int kCoverageCount = 10;
+// Cover6 (docs/defensive-variants.md 4.6): split field - quarters on the call's side, Cover 2 on the
+// other (strong: Cover 6; weak: Cover 8).
+enum class Coverage : std::uint8_t { Cover1, Cover2, Cover3, Cover3Match, Tampa2, Cover4, Palms, Man2, Cover0, FireZone, Cover6 };
+inline constexpr int kCoverageCount = 11;
 const char* to_string(Coverage c);
 // Cover 1's variants (#34 round 4, Rob 2026-11-21): who plays the middle and who has the tight end (or,
 // with none, the back). Robber: the box safety robs the middle at 9 yd, a linebacker has the man. Rat:
@@ -518,7 +520,7 @@ struct PassSetup {
     Cover1Call cover1 = Cover1Call::Robber; // Cover 1's variant (#34 round 4)
     Cover3Call cover3 = Cover3Call::Buzz;   // Cover 3 / 3 Match's variant (docs/defensive-variants.md)
     Cover0Call cover0 = Cover0Call::Safeties; // Cover 0's variant
-    CallSide side = CallSide::Strong;       // the side the call leans to (Cover 3's rotation, Cover 0's nickel edge)
+    CallSide side = CallSide::Strong;       // the side the call leans to (Cover 3's rotation, Cover 0's nickel edge, Cover 6's quarters side)
     bool blitz = false;            // Cover 1: the robber blitzes (five rush)
     RunCheck run_check = RunCheck::None; // the offense's check at the line (logged; run already holds the new call)
     // Offensive personnel (Rob 2026-11-18): 10 = four receivers and a back (2x2 spread); 11 = a
