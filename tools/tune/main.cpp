@@ -117,6 +117,8 @@ int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
+int run_soak(int qbs, int games_each); // impact.cpp
+int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
 int run_kicks(int games); // impact.cpp
 int g_kicks = 0;
@@ -805,10 +807,10 @@ int run_games(int games, bool show_log)
                 std::printf("  back: %d carries, %.1f yd before contact, %d outside\n", rb.carries, rb.carries ? double(rb.before_contact) / rb.carries : 0.0,
                             rb.outside_runs);
                 for (int p = 0; p < kPeople; ++p) {
-                    const StyleLine& s = game.style(t, p);
-                    if (s.missed_tackles + s.forced_fumbles + s.interceptions + s.big_plays_allowed + s.targets_allowed == 0) continue;
-                    std::printf("  %-22s targeted %d, 20+ allowed %d, INT %d, missed tackles %d, forced fumbles %d\n", person_name(p).c_str(), s.targets_allowed,
-                                s.big_plays_allowed, s.interceptions, s.missed_tackles, s.forced_fumbles);
+                    const StyleLine& sl = game.style(t, p);
+                    if (sl.missed_tackles + sl.forced_fumbles + sl.interceptions + sl.big_plays_allowed + sl.targets_allowed == 0) continue;
+                    std::printf("  %-22s targeted %d, 20+ allowed %d, INT %d, missed tackles %d, forced fumbles %d\n", person_name(p).c_str(), sl.targets_allowed,
+                                sl.big_plays_allowed, sl.interceptions, sl.missed_tackles, sl.forced_fumbles);
                 }
                 const StyleLine& r = game.style(t, kPersonRET);
                 std::printf("  returner: %d punts fielded, %d fair catches\n\n", r.punts_fielded, r.fair_catches);
@@ -1035,6 +1037,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
         if (!std::strcmp(argv[i], "--fullcheck") && i + 1 < argc) g_impact_full = std::atoi(argv[i + 1]);
@@ -1071,6 +1075,7 @@ int main(int argc, char** argv)
 
     if (g_targets > 0) return run_targets(g_targets);
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
+    if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);

@@ -1,0 +1,17 @@
+Tendency soak (tendencies step 7): 320 home teams with random tendencies (10 + a bell-curve roll, sd ~3) for every player, 10 games each against a random-tendency opponent; ratings all 75.
+
+QB depth of target across 320 QBs: lowest 6.1, 10th 7.2, median 7.9, 90th 8.7, highest 9.6 yd (real starters ~6.5-9.5)
+
+By quartile of the tendency (lowest quarter of teams first; the tendency's average on 0-100 in brackets):
+  scrambles by QB scramble: 2.67% (tendency 29) | 4.37% (tendency 44) | 5.41% (tendency 57) | 5.89% (tendency 71)
+  interceptions by QB throws deep + aggression: 2.33% (tendency 70) | 2.29% (tendency 90) | 2.54% (tendency 105) | 2.51% (tendency 124)
+  depth of target by QB throws deep: 7.52 yd (tendency 28) | 7.77 yd (tendency 43) | 8.01 yd (tendency 54) | 8.41 yd (tendency 68)
+  throwaways by QB throw away: 3.50% (tendency 28) | 4.37% (tendency 43) | 5.19% (tendency 54) | 5.49% (tendency 68)
+  defence's interceptions by ball hawk: 2.50% (tendency 41) | 2.69% (tendency 47) | 2.65% (tendency 51) | 2.70% (tendency 57)
+  20+ yd completions allowed by ball hawk: 8.18% (tendency 41) | 8.04% (tendency 47) | 8.08% (tendency 51) | 8.24% (tendency 57)
+  forced fumbles a game by hit or wrap: 0.38 (tendency 41) | 0.38 (tendency 47) | 0.42 (tendency 51) | 0.41 (tendency 56)
+  missed tackles by hit or wrap: 4.25% (tendency 41) | 4.51% (tendency 47) | 4.45% (tendency 51) | 4.63% (tendency 56)
+  points margin a game by QB throws deep: -0.18 (tendency 28) | 0.69 (tendency 43) | 0.73 (tendency 54) | 0.63 (tendency 68)
+  points margin a game by ball hawk: 1.06 (tendency 41) | 0.39 (tendency 47) | 0.19 (tendency 51) | 0.23 (tendency 57)
+
+League with random tendencies: 20.9 points a team a game; the home QBs' dropbacks: sacks 7.4%, scrambles 4.6%, throwaways 4.6%; interceptions 2.4% of attempts.

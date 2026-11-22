@@ -3128,3 +3128,12 @@ them; `tune --game 1 --log` prints them after the final score.
 - **The back:** designed carries, yards before contact, carries taken outside the hole (`bounced`: more than a
   yard outside the designed hole, toward the sideline he ran to).
 - **The returner:** punts fielded or fair-caught (not those let go), fair catches.
+
+**The soak** (tendencies step 7, 2026-11-22; `tune --soak N [--soak-games G]`, docs/tuning-tendencies.txt): every
+player on both teams gets random tendencies (10 + a bell-curve roll, sd about 3, kept to 1..20), ratings all 75;
+N home teams play G games each. 320 x 10: QBs' depth of target 6.1-9.6 yd (10th-90th 7.2-8.7; real starters
+~6.5-9.5); by quartile of the tendency, scrambles 2.7 -> 5.9% of dropbacks, throwaways 3.5 -> 5.5%, depth of
+target 7.5 -> 8.4 yd, interceptions 2.3 -> 2.5% (throws deep + aggression), the defence's interceptions 2.50 ->
+2.70% (ball hawk), missed tackles 4.25 -> 4.63% and forced fumbles 0.38 -> 0.41 a game (hit or wrap); the points
+margin moves less than a point a game with any of them. With random tendencies the league scores 20.9 points a
+team (22.0 with every tendency at 10): the low ends of several tendencies cost more than the high ends gain.

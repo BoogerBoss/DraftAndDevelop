@@ -219,7 +219,48 @@ management session the data is there.
   for "his man" in zone.
 - Missed tackles count every whiff. Arm tackles that the carrier tears out of ("broken") aren't counted as misses.
 
+## Step 7: the soak checks
+
+Built: `tune --soak N [--soak-games G]` (docs/tuning-tendencies.txt). Every player on both teams gets random
+tendencies around 10 (most within 3 either way, the ends rare); ratings all 75. 320 home teams, 10 games each:
+
+| #74's check | Result | |
+|---|---|---|
+| QB depth of target among starters in the real range (~6.5-9.5) | 6.1-9.6 yd; 10th-90th percentile 7.2-8.7 | passes |
+| Interceptions by QB style | 2.3% (most careful quarter of QBs) to 2.5% (boldest); at the ends 2.0 / 2.5% (throws deep) and 2.2 / 2.7% (gunslinger vs game manager, QB realism step 6) | passes, gently |
+| Scramblers several times pocket passers | 2.7% to 5.9% by quarter; 0.3% / 7.2% at the ends | passes |
+| Ball hawks: more picks, more big plays allowed | picks 2.50 -> 2.70% by quarter (whole units at the ends 2.2 / 3.0%); big plays flat by quarter, 8.9 / 9.2% at the ends | picks pass; big plays barely move |
+| Hitters: more forced fumbles, more missed tackles | 0.38 -> 0.41 a game, 4.25 -> 4.63% by quarter; 0.17 / 0.55 and 3.4 / 6.2% at the ends | passes |
+| Same ratings, different tendencies: different lines, similar points | every tendency's ends within about a point a game; by quarter, points margin within a point | passes |
+| League unchanged with every tendency at 10 | identical, apart from Rob's league-average scrambles and throwaways (step 2b), re-centred | passes |
+| About 1 in 4 against type; the plan followed | management's (seeding, coachability) | not mine |
+
+**The finding:** with random tendencies the league scores **20.9 points a team a game**, against 22.0 with every
+tendency at 10. Several low ends (a back who never bounces, a receiver or QB who avoids every hit, a disciplined
+defence) cost more than the high ends gain. When management seeds real tendencies, scoring will drop by about a
+point unless those ends are evened out or the league is re-centred. (Question 3.)
+
+## Finish: what this brief did (plain words)
+
+Players now have their own styles, on a 1-20 scale where 10 plays exactly like before. Built and committed one
+step at a time, every test, replay and Unreal build green at each:
+- **The QB:** throws deep, scramble and throw away (plus aggression, already there). At 10 he scrambles and
+  throws it away at NFL rates (your answer).
+- **The defence:** ball hawk (picks or swats), hit or wrap (forced fumbles or sure tackles), goes for sack
+  (the speed rush or rush discipline, which costs against the run).
+- **Carriers, receivers and returners:** seeks contact (trucks or jukes, fights for yards or steps out, the QB's
+  slide), over the middle (goes up for it in traffic or shies away), bounce, fair catch.
+- **The game plan's four dials** move a unit up to 3 points for a game.
+- **Style stats** per player per game, for management's box score and export.
+- **The checks:** each tendency changes its stat line, and no tendency is worth more than about a point a game
+  either way.
+
+Nothing here has been played with a controller.
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.
 2. Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it
    become a tendency field now, like bounce?
+3. With random tendencies the league scores about a point a team less (20.9 against 22.0), because some low
+   ends cost more than the high ends gain. Even those ends out now, or re-centre once management seeds real
+   tendencies?
