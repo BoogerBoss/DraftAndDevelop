@@ -159,6 +159,37 @@ target. Deep accuracy cuts both ways about equally. In a test on even teams (11-
 yd past the line) were caught 5% of the time from deep accuracy 40 and 49% from 99. Short throws were
 unchanged (83%).
 
+## Step 4: the tight end (decided: no change)
+
+Measured after steps 1-3 and the league-average scrambles (tendencies review, step 2b), before touching anything:
+
+**Target shares** (400 full games, `tune --qbstats 400 [--te 99]`):
+
+| | Sim | Real |
+|---|---|---|
+| Average tight end (75) | 19.7% | TEs ~20-21% of targets |
+| 99 tight end (the grid's setter: catching and blocking 99) | 24.6% | top TEs ~24-28%: Brock Bowers 23.6% (2024, Sumer Sports), Trey McBride 28.2% at Week 13 of 2024 (PlayerProfiler) |
+| 99 for catching only | 27.5% | |
+
+**The watch item** "QB first, nobody within half" (the grid's method: full engine, 3,000 paired games, 99):
+QB +5.21, tight end +1.67, back +1.59, WR1 +0.72, WR2 +0.24, slot +0.04 (each give or take 0.3). Half the QB is
++2.61, so it **passes**, with room. The +2.81 in the #34 report was before steps 2-3: the QB's split ratings,
+under centre and the league-average scrambles changed the mix. The full grid should be rerun before its values
+are published.
+
+So I softened nothing. Both targets hold, and the three things the brief named (the "trusts his star" rule, his
+weaker cover man, the first-read plays) each stay as they are.
+
+**Things to check:**
+- **A great blocker is worth less as a receiver.** A tight end at 99 for catching alone is worth +2.99, but at 99
+  for both catching and blocking only +1.67, and his share drops from 27.5% to 24.6%. The protection keeps a good
+  blocker in more often (a spare blocker in the half slide and max protection), so he runs fewer routes. Real teams
+  do that too, but the size of the drop (1.3 points) is worth a look.
+- **The outside receivers are worth little:** a 99 WR1 +0.72, a 99 slot +0.04. The #34 report had WR1 at +1.4.
+  The QB's first read is often the tight end or the back on the short plays, and with half his throws going to
+  the first read, a star outside receiver doesn't get the ball much more. This is the same root as step 3's
+  finding (question 2), not the tight end's doing. (Question 3.)
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -180,3 +211,6 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
    QB mostly throws to his first read. Should they be made to matter, e.g. a first read that's covered more
    often, or more value in getting to the second and third reads? Or is it fine for judgement and accuracy to
    carry a QB's value?
+3. A 99 outside receiver is worth +0.7 points a game, a 99 slot about 0, against the tight end's +1.7 and
+   the back's +1.6. Should the read order give a star outside receiver more of the ball (e.g. the QB starts on
+   his side more often, or more concepts read him first)? It ties in with question 2.

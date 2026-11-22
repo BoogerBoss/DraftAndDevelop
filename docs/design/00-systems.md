@@ -589,7 +589,24 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   (green ++ / + , grey ·, red − / −−) beside each preference that matters, in negotiation, free agency and the
   Contract tab. **Practice squad:** pay as a cap share with raises allowed, call-ups paid the 53-man weekly rate,
   poaching offers as real contracts; mid-season contracts count only the weeks left and show "this season: $X of $Y
-  (N weeks left)". Minimums grow with the cap.
+  (N weeks left)". Minimums grow with the cap. **Asks anchored on comparables (#45 A11, Rob 2026-11-22, from
+  #73):** each position's contracts ranked by money a year and guarantees (older deals by cap share); his standing is
+  where he believes he ranks; the best (top ~3) reset the market (+2–8 % on the biggest deal), the top 5–10 want
+  slightly more than the other top 5–10 (+0–3 % on their average), top 25 more than similarly ranked peers; depth
+  players no anchor and little guarantee demand. Guarantees rise with standing; well below his standing's guarantee is
+  a lowball. Ego and ambition set how hard he pushes; the team prices from the same table with its own read of his
+  rank; peers' signings move the anchors (leapfrogging, waiting for the market setter); the cap planner stops a
+  runaway. Guaranteed share varies by position value (QB most). The comparables drawer shows his agent's deals.
+- **Plan mode (#54, approved 2026-11-22; proposals/54-scenarios.md):** a switch in the top bar on every screen; while
+  on, every move (cut, sign, trade, claim, draft, extend, rework, restructure, tag, let walk) is **pencilled** through
+  its normal screen, not made, and the roster, depth chart, Plan view and cap screen show the planned world (pencilled
+  players faded or struck through; a "nothing here is real" banner). A **strip** shows now → planned: cap room this
+  season and next and dead money, the roster count with positions below the depth chart's need, and the **comp-pick
+  forecast** (picks with the player each is for; signings that cancel one); selecting a target previews the strip.
+  The **Plan list** (side panel) has one line per player: move toggle, terms (staff estimate, editable), cap effect,
+  odds word, **Me / Delegate**, remove; impossible lines flagged. **Make it real** queues Me lines as to-do deals with
+  terms filled in and hands Delegate lines to your GM within your limits (Delegate all); later-dated moves wait for
+  their date. One plan, plus up to 2 saved alternatives.
 - **Contract grades and hindsight (#72, approved 2026-11-22; proposals/72-contract-grades.md):** every contract and
   trade is graded at signing, A+ to F with a one-line reason, by **your staff** (their fogged view; a proud GM grades
   his own up), **the media** (public value; big names, recency) and **fans** (by type), each as his value against the
@@ -862,19 +879,25 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     draft's position shifts. Runs in the 11v11 sim (proposal: proposals/34-position-impact.md).
 
 **Added 2026-11-19 (Rob, during the #3 review)**
-35. **Player and prospect traits:** design a list of traits for players and prospects (things a player *is* that
-    the rolls alone don't express), how they are rolled (#2's generator, odds not types), what each one does and how
-    scouts describe it. Known so far: **a prospect who enters the league at about 13 in his best scheme** (the old
-    "System product" idea, now a trait; unnamed for now, #3 §6). Also decides the **Scheme guru** coach trait's
-    effect (#3 Q6: scheme learning speed vs position retraining) so player and coach traits follow one model (#27).
-36. ~~**What scouting reveals, and how fast**~~ — **done:** approved 2026-11-20 (proposals/36-scouting-reveals.md);
-    see §8. Original note (Rob 2026-11-20, from #25): align % scouted with everything that can be
-    revealed: **unlock tiers** (at what % a scout becomes aware of traits, personality, hidden ratings, tendencies,
-    injury proneness, verdicts, letters, bands); how **personality** fits the %s (interviews, visits); **how much %
-    each kind of scouting gives** (film, games, the combine, visits, pro scouting, passive reads, practice reports);
-    **public floors** by player type (other teams' drafted rookies, undrafted, starters, veterans); the league-year
-    fall. Starting point: #25's S-curve (0–25 % the absolute essentials, 25–75 % the fundamental evaluation, 75–100 %
-    fine tuning) and #25's public floors (placeholders). 02 F1's letter and verdict tiers are the existing ladder.
+35. **Traits: full review, every person** (Rob 2026-11-22; expanded from "player and prospect traits"). One pass over
+    traits for **everyone in the one person model** (#27): players and prospects, coaches and coordinators, GMs and
+    executives, scouts, medical and S&C staff, agents, owners and media. A trait is something a person **is** that his
+    ratings, personality and tendencies don't already express. Scope:
+    - **The list per kind of person**, shared where the same idea fits more than one (a "film junkie" player and coach;
+      a "networker" scout, agent and GM), with no trait duplicating a rating, a personality trait (#27) or a tendency
+      (#74).
+    - **How they're rolled:** odds from the generator (#2 for players; staff, agents and owners at creation and as
+      careers grow, #68 backgrounds), never set types; how many a person has; whether they can be gained or lost
+      (a coach earning "Quarterback whisperer" from results).
+    - **What each does** in numbers, small and specific; positive and negative traits, and mixed ones.
+    - **How you learn them:** scouting and tape for players (#36's tracks), reputation and track record for staff and
+      executives, scout notes and media for others; fogged like hidden ratings.
+    - **Display:** words on the one person page (#71), with #70's naming rules.
+    - **Known so far:** the prospect who enters at about 13 in his best scheme (old "System product"; unnamed, #3
+      §6); the coaches' **Scheme guru** (#3 Q6: scheme learning speed vs position retraining); 02's tape traits
+      (scouting observations, to reconcile with this list).
+    - **Soak:** how common each trait is, and that no trait dominates value (#69).
+    Group 10b (with archetypes and the draft board).
 
 **Added 2026-11-20 (Rob, during the #36 review)**
 37. **Confirm archetypes:** the play-style archetypes per group (positions.json; three names used by two groups:
@@ -981,7 +1004,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     about 1 in 10 listed players by one step (#10 §2); what counts as caught, and the cost: relationships with other
     GMs and with opposing coaches and coordinators drop (a league fine is too small to matter). Applies to you and AI
     teams; how long the memory lasts, and whether players, media or the league office react. Designed with #5.
-54. **Contract and roster scenarios** (Rob 2026-11-21, from #11): try a trade, cut, signing, extension or
+54. ~~**Contract and roster scenarios**~~ **Done: approved 2026-11-22 as Plan mode** (§13; proposals/54-scenarios.md).
+    (Rob 2026-11-21, from #11): try a trade, cut, signing, extension or
     restructure on the plan and see next seasons' cap, dead money and roster holes change before you commit. Several
     saved scenarios side by side; built on #11's projection and #40's cap engine; the delegated GM's choices shown
     the same way.
@@ -1069,7 +1093,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 72. ~~**Contract grades and hindsight**~~ **Done: approved 2026-11-22** (§13; proposals/72-contract-grades.md).
     (Rob 2026-11-21, from #45): your staff, the media (#55) and fans grade deals at
     signing and again later; "best and worst contracts" lists; feeds GM reputation (#16) and the news.
-73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
+73. ~~**Player finances**~~ **Dropped; merged into #45 as A11, asks anchored on comparables** (Rob 2026-11-22: "way
+    too elaborate"; the real gap was guarantee asks rising with standing). Original (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
     (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
 
 74. ~~**Tendencies and styles, every position**~~ **Done: approved 2026-11-22** (§3; sim brief
@@ -1091,6 +1116,43 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
     from records and #72's grades; feeds reputation and the job market (#16).
+
+78. **Facilities: full scoping** (Rob 2026-11-22; expanded the same day). Today (§14, 06 U5) five types at levels 1–5
+    (training, medical centre, film and analytics, weight room, stadium amenities), bought at steep cost, about a
+    season to build, declining without reinvestment; nothing says what each level does. Scope, in full:
+    - **More facilities** (Rob): the full list, each with one clear job and no overlap. To consider: practice fields
+      and an indoor facility (practice quality, weather), weight room, nutrition and recovery (fatigue, wear), medical
+      centre and rehab (injury recovery, prevention), sports science (load management, the medical staff's reads),
+      film and analytics (game prep, fog, #14), meeting rooms and install space (scheme learning, #3), a player
+      lounge and family areas (mood, free agents' interest), a youth or academy programme (local prospects, fans),
+      team HQ and offices (business staff, staff interest), scouting offices or regional hubs (scouting reach), the
+      stadium itself (capacity, atmosphere, revenue) and stadium amenities (suites, concessions), a training-camp site
+      (camp quality, fans).
+    - **Words, not levels 1–5** (Rob): each facility shows a quality word on a ladder (placeholder: Outdated · Basic ·
+      Good · Excellent · State of the art; final words with #70), with an arrow while it ages or is being built. The
+      numbers stay under the hood (#24: labels describe, numbers act).
+    - **What each quality does** in numbers, small and stacking with staff and budget; **diminishing returns** so no
+      facility is a must-max and none is a dead spend.
+    - **Cost, build and upkeep:** build or upgrade cost and time, upkeep, aging and decline, partial upgrades vs a
+      full rebuild, building disruption (a season of construction).
+    - **Who pays and decides:** the owner (#15: spending, vision, one-off facility talks), the budget (#49), revenue
+      payback for stadium work, public money and city politics for a new stadium (§1 relocation).
+    - **Who notices:** a facilities preference for players and coaches (free-agent visits in #40, coach hiring #13),
+      media and fans, the league's facilities ranking.
+    - **AI teams:** how they invest by owner and GM type.
+    - **The screen:** a Facilities page (each facility, its word, what it does, upkeep, projects), and its place in
+      the owner's review.
+    - **Soak:** the spread of quality across the league over 20 seasons; rich and poor markets both viable.
+    With #49 (budget), group 9.
+
+79. **Pitching a plan to the owner** (Rob 2026-11-22, from #54): take a saved plan to the owner's review or a one-off
+    talk (#15) to argue for budget or patience ("rebuild for two years, then contend"); the owner judges it by his
+    personality (patience, time horizon) and your track record (#72). Group 9.
+
+80. **Multi-year team direction** (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
+    contend) that your staff, delegated GM (#44), the media and the owner's goals (#15) all read; how it's set, how
+    long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
+    theirs. With #62 trade logic (group 6b) or #15 (group 9).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
