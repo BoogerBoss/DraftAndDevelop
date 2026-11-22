@@ -597,6 +597,16 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   a lowball. Ego and ambition set how hard he pushes; the team prices from the same table with its own read of his
   rank; peers' signings move the anchors (leapfrogging, waiting for the market setter); the cap planner stops a
   runaway. Guaranteed share varies by position value (QB most). The comparables drawer shows his agent's deals.
+- **Plan mode (#54, approved 2026-11-22; proposals/54-scenarios.md):** a switch in the top bar on every screen; while
+  on, every move (cut, sign, trade, claim, draft, extend, rework, restructure, tag, let walk) is **pencilled** through
+  its normal screen, not made, and the roster, depth chart, Plan view and cap screen show the planned world (pencilled
+  players faded or struck through; a "nothing here is real" banner). A **strip** shows now → planned: cap room this
+  season and next and dead money, the roster count with positions below the depth chart's need, and the **comp-pick
+  forecast** (picks with the player each is for; signings that cancel one); selecting a target previews the strip.
+  The **Plan list** (side panel) has one line per player: move toggle, terms (staff estimate, editable), cap effect,
+  odds word, **Me / Delegate**, remove; impossible lines flagged. **Make it real** queues Me lines as to-do deals with
+  terms filled in and hands Delegate lines to your GM within your limits (Delegate all); later-dated moves wait for
+  their date. One plan, plus up to 2 saved alternatives.
 - **Contract grades and hindsight (#72, approved 2026-11-22; proposals/72-contract-grades.md):** every contract and
   trade is graded at signing, A+ to F with a one-line reason, by **your staff** (their fogged view; a proud GM grades
   his own up), **the media** (public value; big names, recency) and **fans** (by type), each as his value against the
@@ -994,7 +1004,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     about 1 in 10 listed players by one step (#10 §2); what counts as caught, and the cost: relationships with other
     GMs and with opposing coaches and coordinators drop (a league fine is too small to matter). Applies to you and AI
     teams; how long the memory lasts, and whether players, media or the league office react. Designed with #5.
-54. **Contract and roster scenarios** (Rob 2026-11-21, from #11): try a trade, cut, signing, extension or
+54. ~~**Contract and roster scenarios**~~ **Done: approved 2026-11-22 as Plan mode** (§13; proposals/54-scenarios.md).
+    (Rob 2026-11-21, from #11): try a trade, cut, signing, extension or
     restructure on the plan and see next seasons' cap, dead money and roster holes change before you commit. Several
     saved scenarios side by side; built on #11's projection and #40's cap engine; the delegated GM's choices shown
     the same way.
@@ -1133,6 +1144,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
       the owner's review.
     - **Soak:** the spread of quality across the league over 20 seasons; rich and poor markets both viable.
     With #49 (budget), group 9.
+
+79. **Pitching a plan to the owner** (Rob 2026-11-22, from #54): take a saved plan to the owner's review or a one-off
+    talk (#15) to argue for budget or patience ("rebuild for two years, then contend"); the owner judges it by his
+    personality (patience, time horizon) and your track record (#72). Group 9.
+
+80. **Multi-year team direction** (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
+    contend) that your staff, delegated GM (#44), the media and the owner's goals (#15) all read; how it's set, how
+    long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
+    theirs. With #62 trade logic (group 6b) or #15 (group 9).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

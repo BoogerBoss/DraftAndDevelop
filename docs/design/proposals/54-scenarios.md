@@ -1,6 +1,6 @@
 # #54 Plan mode (contract and roster scenarios) — proposal
 
-_Status: **rewritten 2026-11-22 as Plan mode** (Rob asked for the design session's ground-up version after his table
+_Status: **approved by Rob 2026-11-22** (all five, both backlog items as #79 and #80). Rewritten the same day as Plan mode (Rob asked for the design session's ground-up version after his table
 shape; his table survives as the Plan list, his queue-or-delegate as Make it real). For Rob's review. Group 6b (#65
 parked, #73 merged into #45). Not current until approved. Every number is a placeholder to tune._
 
