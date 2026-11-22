@@ -391,7 +391,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   injury: a 50 % chance (placeholder) of adding one week** to his recovery; no cap. This is **separate from
   aggravation**: aggravation is a setback into a re-injury or a new, bigger injury; nagging only makes it linger.
   **Shown:** a "Nagging" tag on the injury (Day to day tab, player page, doctor's report); **no odds shown**; after the
-  second extension the doctor notes "may keep nagging until you rest him". AI teams decide on the same information.
+  first extension the doctor notes "may keep nagging until you rest him". AI teams decide on the same information. **Soak:** aggravation and nagging together never trap a player in an
+  endless loop of extensions and setbacks.
 - **Injured-list choices and the Injuries and medical screen (#82, approved 2026-11-22; proposals/82-injured-list.md):**
   **no IR stashing**: only an injured player can go on IR (expected time out reaches the minimum, by your doctor's
   read); no phantom injuries, no league checks. The legal choices get support: IR or keep active (cost line: "uses a
