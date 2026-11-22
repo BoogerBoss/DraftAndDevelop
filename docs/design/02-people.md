@@ -459,7 +459,7 @@ Locker-room cancer.
 |---|---|---|
 | E1 | Your own players and staff | Talk to them anytime — **within pro-style restrictions to confirm in pass 3** (e.g. rookie contracts can't be renegotiated early; rules as data, Topic 1 #20), and players can refuse ("I just signed, I'm not renegotiating") |
 | E2 | Other teams' coaches | Promotions always allowed. **Rob 2026-11-18:** other teams' coaches under contract can't be approached until the regular season ends, then talks need permission; trades for coaches under contract happen outside the season only; out-of-contract coaches can be approached any time; your own staff can be promoted any time into an open role (or one whose holder you fire). |
-| E3 | Other teams' players before FA | Legal pitch window before free agency. Before it, **back-channel feelers through agents carry no risk; actual negotiation does** — you choose how far to go and so how much tampering risk to take (fine / lost pick / voided deal if caught) |
+| E3 | Other teams' players before FA | _**Superseded 2026-11-22 (Rob, #60 dropped): no tampering; a pre-window interest word instead (00 §13).**_ Legal pitch window before free agency. Before it, **back-channel feelers through agents carry no risk; actual negotiation does** — you choose how far to go and so how much tampering risk to take (fine / lost pick / voided deal if caught) |
 | E4 | Poisoning the water | **Nice to have** (leaking interest, planting rumours, whispering about a rival's cap) |
 | E5 | AI does it too | Rival front offices act the same way, scaled by their personality / ethics |
 

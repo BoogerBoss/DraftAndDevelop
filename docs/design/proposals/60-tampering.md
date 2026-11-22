@@ -1,6 +1,8 @@
 # #60 Tampering and early contact — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #58. Not current until approved. Every number
+_Status: **dropped by Rob 2026-11-22: tampering is out of the game.** Kept for the record only. What survives: a
+pre-window interest word for your team (00 §13), permission to interview staff (#16), and the league office as
+backlog #83 without tampering. Every number
 is a placeholder to tune._
 
 ## Where things stand

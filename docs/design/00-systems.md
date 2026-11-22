@@ -597,6 +597,11 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   a lowball. Ego and ambition set how hard he pushes; the team prices from the same table with its own read of his
   rank; peers' signings move the anchors (leapfrogging, waiting for the market setter); the cap planner stops a
   runaway. Guaranteed share varies by position value (QB most). The comparables drawer shows his agent's deals.
+- **No tampering (Rob 2026-11-22, #60 dropped):** nobody talks to another team's players before the rules allow;
+  02 E3's feelers and 03 #32's in-season sounding out are out. **Pre-window interest word:** in the weeks before the
+  negotiating window, each player heading for free agency shows an interest word for your team (#24 ladder, e.g.
+  "Open to you" → "Unlikely"), from your staff and agents (#42; clearer when you're Close with his agent). No action,
+  no risk. Permission to interview other teams' staff stays (#16).
 - **Poaching and roster games (#58, approved 2026-11-22; proposals/58-poaching-roster-games.md):** teams poach a
   practice-squad player for a need and a value gap over their weakest player at his position (odds by #44's
   philosophy), replacing the flat weekly chance; the offer is a real 53-man contract (#45). The original team has until
@@ -662,7 +667,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   delegate; you see his numbers, can't edit them. **Drift:** at most ±1 a scale a season, by results against
   expectations, his own bets, the owner, analytics and the head coach, age; scaled by coachability, resisted by ego.
 - **Behavioural reputation (03 R4):** tracked patterns (letting stars walk, cutting injured players, honouring
-  promises, tampering…) → agents' demands, free-agent interest, AI caution, media; shown as front-office tags.
+  promises…; tampering is out of the game, #60) → agents' demands, free-agent interest, AI caution, media; shown as front-office tags.
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
 
 ## 14. Owner, money and fans
@@ -1040,12 +1045,16 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 59. ~~**Practice-squad and call-up pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #12): practice-squad salaries (restricted vs veteran
     rates), pay for a call-up week, poaching offers that must pay a 53-man salary, and whether any of it counts against
     the cap. Decide what is worth modelling.
-60. **Tampering and early contact** (Rob 2026-11-21, from #40): talking to other teams' players, coaches or staff
+60. ~~**Tampering and early contact**~~ **Dropped: tampering is out of the game** (Rob 2026-11-22;
+    proposals/60-tampering.md kept for the record). Instead, before the negotiating window, players heading for free
+    agency show a fogged **interest word for your team** from your staff and agents you get on with (§13, #40). No
+    early talks, no direct contact, no penalties; staff interviews by permission stay (#16). Original (Rob 2026-11-21,
+    from #40): talking to other teams' players, coaches or staff
     before the rules allow (AI teams and you), the chance of being caught, and the cost (relationships first, then
     league penalties: fines, lost picks, voided deals). Ties to #53's "caught" model.
 61. **Multi-team trades** (Rob 2026-11-21, from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
-62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 / #60 where
+62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 where
     they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then
     adding and tuning what's missing. Scope: **team needs** (how #11's holes, depth, age curves and the season's
     outlook become a needs list, and how hard a team chases each need); buyers and sellers (contender vs rebuild,
@@ -1171,6 +1180,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 82. **Injured-list gamesmanship** (Rob 2026-11-22, from #58): the timing of return designations, keeping a player on IR
     to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
+
+83. **The league office** (Rob 2026-11-22, from #60): a commissioner and league staff as people who investigate
+    (injury-report integrity #53), rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
+    and propose rule changes between seasons (#18), with their own consistency and leanings. No tampering (dropped
+    with #60). Group 10.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
