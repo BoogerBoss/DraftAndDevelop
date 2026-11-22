@@ -869,7 +869,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     production, age, character tolerance, small schools); roster building (trenches first, speed over size); a
     **review of the GM labels** (Gambler, Moneyball, Old guard, Patient builder, All in, Cutthroat → Ruthless). Rob
     2026-11-20: no new win-now lean ("dynasty"); review the labels here instead.
-45. **Contract structure value and contract bets:** how a player values each part of a deal and how AI teams build
+45. **Contract structure value and contract bets** (+ #59 practice-squad pay, + #64 take-home pay; merged Rob
+    2026-11-21): how a player values each part of a deal and how AI teams build
     offers around cap timing. **Also scope (Rob 2026-11-21, from #40):** the **types of incentives** (likely and
     not-likely-to-be-earned, playing time, statistical, honours, per-game roster bonuses, escalators) and **contract
     options** (team and player options, option bonuses, void years, no-trade clauses) to offer; and **roles as a
@@ -954,7 +955,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 58. **Poaching and roster games** (Rob 2026-11-21, from #12): AI teams signing players off your practice squad (and you
     off theirs), stashing players through the cut-down (cut, clear waivers, re-sign to the practice squad), and waiver
     claim strategy (claiming to block a rival, claim order). By #9's values and #10's loop; you and AI teams alike.
-59. **Practice-squad and call-up pay** (Rob 2026-11-21, from #12): practice-squad salaries (restricted vs veteran
+59. ~~**Practice-squad and call-up pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #12): practice-squad salaries (restricted vs veteran
     rates), pay for a call-up week, poaching offers that must pay a 53-man salary, and whether any of it counts against
     the cap. Decide what is worth modelling.
 60. **Tampering and early contact** (Rob 2026-11-21, from #40): talking to other teams' players, coaches or staff
@@ -978,7 +979,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 63. **Rumours as one system** (Rob 2026-11-21, from #42): every source (pro scouts, GM relationships, agents, media,
     leaks, planted rumours), accuracy by source, how rumours spread and fade, how you test them, who can plant them.
     Today split across #9 §9, #10, #55, 02 E4 and #42's agent leaks.
-64. **Take-home pay** (Rob 2026-11-21, from #42): taxes are already a player preference (§6); add state tax rates and
+64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
 65. **Agency business** (Rob 2026-11-21, from #42): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
@@ -1015,6 +1016,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     history · Reports), with job tabs added (players: Development and health, Stats, Contract; coaches: Duties and
     workload; GMs: Philosophy; agents: Clients and deals; owners and media when designed). Merges 09 6a and 6b; the
     personality tab moves to the shared set.
+
+72. **Contract grades and hindsight** (Rob 2026-11-21, from #45): your staff, the media (#55) and fans grade deals at
+    signing and again later; "best and worst contracts" lists; feeds GM reputation (#16) and the news.
+73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
+    (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
