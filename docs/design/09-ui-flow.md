@@ -646,7 +646,8 @@ loyal to the coach react (morale).
 
 ### Shortlists (Rob 2026-11-17, applies everywhere)
 - **Unlimited shortlists of your own creation** (e.g. "trade targets", "2028 QBs"), each rankable and tierable.
-- **Two defaults:** a **free-agent shortlist** and a **prospect shortlist** (the draft "My board").
+- **Three defaults:** a **free-agent shortlist**, a **prospect shortlist** (the draft "My board") and the **Emergency list** (#81).
+- **"Managed by" toggle on every shortlist: Me or Staff** (#81, Rob 2026-11-22). Staff lists are kept by your staff (pin a player to keep him); flip to Me to take one over (contents kept). The emergency list starts on Staff, every other list on Me.
 - Any player can be added to any list from his card or any table (one press).
 - **A shortlist selector toggles through all your lists** in the Draft room, Free agency and Scouting (and the trade
   finder). Full design of the shared component in Segment 6.

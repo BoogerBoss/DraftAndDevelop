@@ -602,6 +602,16 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   negotiating window, each player heading for free agency shows an interest word for your team (#24 ladder, e.g.
   "Open to you" → "Unlikely"), from your staff and agents (#42; clearer when you're Close with his agent). No action,
   no risk. Permission to interview other teams' staff stays (#16).
+- **In-season free agents and tryouts (#81, approved 2026-11-22; proposals/81-in-season-free-agents.md):** the pool
+  changes weekly (rust builds, the ask falls toward the minimum, older veterans may retire); mid-season, playing time
+  now weighs most in his choice. **Tryouts:** up to 4 free agents a week, **no cost**, picked at the **Monday recap**
+  (staff pick from the emergency list unless you do); a tryout sets him to **50 % scouted** (to tune) and tryouts can
+  never take him above it (scouting or signing go further); shape and measurables exact on the day; AI teams by need,
+  shown in the news. **Emergency list = a third default shortlist** (about 2 free agents per position group), shown
+  with "sign now" in the injury report beside call-ups; AI teams use the same idea instead of a perfectly known pick.
+  **Every shortlist has a "Managed by" toggle, Me or Staff:** Staff lists are kept by your staff (pin a player to keep
+  him); taking one over = flipping it to Me (contents kept); emergency starts on Staff, everything else on Me.
+  **Futures deals** at season's end by value and need (one to-do, or delegate), replacing the fixed count.
 - **Multi-team trades (#61, approved 2026-11-22; proposals/61-multi-team-trades.md):** up to **three teams**, each
   sending and receiving at least one asset; the AI looks for a third team **only when a two-team deal is close but
   blocked** (salary the buyer can't fit, or the seller wants an asset the buyer lacks), checking a few teams with room
@@ -1181,7 +1191,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
     theirs. With #62 trade logic (group 6b) or #15 (group 9).
 
-81. **In-season free agents and tryouts** (Rob 2026-11-22, from #58): the pool of street free agents through the
+81. ~~**In-season free agents and tryouts**~~ **Done: approved 2026-11-22** (§13; proposals/81-in-season-free-agents.md).
+    (Rob 2026-11-22, from #58): the pool of street free agents through the
     season, weekly tryouts and workouts (teams bring players in to look at them; what scouts learn), emergency
     signings after injuries, and how AI teams use them. Group 6b, with #58.
 
@@ -1192,6 +1203,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     (injury-report integrity #53), rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
     and propose rule changes between seasons (#18), with their own consistency and leanings. No tampering (dropped
     with #60). Group 10.
+
+84. **Other leagues** (Rob 2026-11-22, from #81): a spring league and leagues abroad (fictional names) where unsigned
+    players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
+    10 (league over time).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

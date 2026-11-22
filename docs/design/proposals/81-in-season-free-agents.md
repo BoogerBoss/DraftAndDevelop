@@ -1,6 +1,7 @@
 # #81 In-season free agents and tryouts — proposal
 
-_Status: proposal for Rob's review (2026-11-22), **revised with Rob's answers the same day** (no cost, Monday recap,
+_Status: **approved by Rob 2026-11-22** (all four; the toggle named "Managed by: Me / Staff"; backlog #84 other
+leagues). Revised with Rob's answers the same day (no cost, Monday recap,
 tryouts set 50 % scouted, the emergency list as a default shortlist, Me / Staff on every shortlist). Next in group 6b
 after #61. Not current until approved. Every number
 is a placeholder to tune._
@@ -48,7 +49,7 @@ is a placeholder to tune._
 ### A3. The emergency list: a default shortlist
 - **A third default shortlist, "Emergency list"** (beside the free-agent and prospect defaults, 09 Shortlists): ready-
   to-sign free agents, about 2 per position group (placeholder), ranked by your staff's fogged value.
-- **Every shortlist gets a Me / Staff toggle** (Rob 2026-11-22; a change to 09's shortlists):
+- **Every shortlist gets a "Managed by" toggle: Me or Staff** (Rob 2026-11-22; a change to 09's shortlists):
   - **Staff:** your staff keep the list up to date (add, remove, rank by your needs); you can look and pin a player
     so they keep him.
   - **Me:** only you change it. **Taking over a Staff list** is flipping it to Me: it keeps everything on it and the
@@ -69,7 +70,7 @@ is a placeholder to tune._
 - **Free agents tab:** the pool with weeks unsigned, rust word, ask trend, and "tried out by" (teams that worked him
   out, public).
 - **Emergency list:** a default shortlist (Scouting → Shortlists), also on the depth chart's side panel and in the
-  injury report; the Me / Staff toggle on every shortlist's header.
+  injury report; the **Managed by** toggle (Me / Staff) on every shortlist's header.
 - **Tryouts:** chosen at the Monday recap (staff's picks shown, change any), and "Bring in for a tryout" on any free
   agent.
 
