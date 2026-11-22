@@ -1,6 +1,7 @@
 # #72 Contract grades and hindsight — proposal
 
-_Status: **approved by Rob 2026-11-22 except Q4 (how hindsight shows by year), still open.** Trades graded here
+_Status: **approved by Rob 2026-11-22**, all eight (Q4: a grade each season plus a whole-deal grade that locks at
+the end). Trades graded here
 (Q1). GM page gets a Deals tab (Rob). Written 2026-11-22. Every number is a placeholder to tune._
 
 ## Where things stand

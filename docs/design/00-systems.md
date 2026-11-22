@@ -590,6 +590,16 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Contract tab. **Practice squad:** pay as a cap share with raises allowed, call-ups paid the 53-man weekly rate,
   poaching offers as real contracts; mid-season contracts count only the weeks left and show "this season: $X of $Y
   (N weeks left)". Minimums grow with the cap.
+- **Contract grades and hindsight (#72, approved 2026-11-22; proposals/72-contract-grades.md):** every contract and
+  trade is graded at signing, A+ to F with a one-line reason, by **your staff** (their fogged view; a proud GM grades
+  his own up), **the media** (public value; big names, recency) and **fans** (by type), each as his value against the
+  cost and similar recent deals, context counting a little. **Hindsight is measured:** each season's production at
+  that year's market price minus its cap cost gives a **season grade**; a **whole-deal grade** updates each season and
+  locks as the final grade when the deal ends (dead money included); injuries count with a note. Signing grades never
+  change. Your staff grade your offer before you send it. Best and worst lists, contract records, and a **Deals tab**
+  on the GM page (every deal, three signing grades, season grades, whole-deal grade, summary). Grades feed GM
+  reputation and the job market (#16), GM drift (#44), news, fan confidence and an underpaid player's mood, each
+  through its own rules.
 - **Negotiation (03 #24–29; 02 E1–E5):** transparent; offer value dominates; agents and mood adjust; your business
   staff's ratings matter; tracked promises and credibility; anchoring; performance drives asks; a fogged "risk of leaving" estimate
   (03 #28). Early talks with your
@@ -1056,8 +1066,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     workload; GMs: Philosophy, Deals (#72); agents: Clients and deals; owners and media when designed). Merges 09 6a and 6b; the
     personality tab moves to the shared set.
 
-72. **Contract grades and hindsight** (Rob 2026-11-21, from #45; **approved 2026-11-22 except Q4, hindsight by
-    year**; proposals/72-contract-grades.md; trades graded too; GM page Deals tab): your staff, the media (#55) and fans grade deals at
+72. ~~**Contract grades and hindsight**~~ **Done: approved 2026-11-22** (§13; proposals/72-contract-grades.md).
+    (Rob 2026-11-21, from #45): your staff, the media (#55) and fans grade deals at
     signing and again later; "best and worst contracts" lists; feeds GM reputation (#16) and the news.
 73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
     (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
