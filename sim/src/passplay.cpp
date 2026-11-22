@@ -1993,6 +1993,7 @@ void PassPlay::resolve_ball()
         const Scalar roll = rng01();
         if (roll < kJumpInt * (Scalar(0.5) + bs)) {
             report_.ball_play = 5;
+            report_.intercepted_by = k < 7 ? int(k) : -1;
             end(PassOutcome::Interception);
             return;
         }
@@ -2047,6 +2048,11 @@ void PassPlay::resolve_ball()
             const Scalar roll = rng01();
             if (roll < p_int) {
                 report_.ball_play = 1;
+                if (di < 7) report_.intercepted_by = int(di);
+                else {
+                    const auto li = std::find(dl_.begin(), dl_.end(), ch.id) - dl_.begin();
+                    report_.intercepted_by = li < 4 ? 7 + int(li) : -1; // a dropped lineman: 7-10
+                }
                 end(PassOutcome::Interception);
                 return;
             }
@@ -2123,6 +2129,7 @@ void PassPlay::resolve_ball()
                 const Scalar roll = rng01();
                 if (roll < p_int) {
                     report_.ball_play = 2;
+                    report_.intercepted_by = int(closest_k);
                     end(PassOutcome::Interception);
                     return;
                 }
@@ -2192,6 +2199,7 @@ void PassPlay::resolve_ball()
                     const Scalar w = (2 - closest) / 2;
                     if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm) {
                         report_.ball_play = 4;
+                        report_.intercepted_by = int(closest_k);
                         report_.tipped = true;
                         end(PassOutcome::Interception);
                         return;
@@ -3307,7 +3315,16 @@ void PassPlay::end(PassOutcome o)
     report_.end_time = w_.time();
     if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
     if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).pos.x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
-    if (contact_) report_.tackling = contact_->stats();
+    if (contact_) {
+        report_.tackling = contact_->stats();
+        // Who missed, who forced it (#74 style stats): body ids to defender slots.
+        auto slot_of = [&](BodyId id) { const auto it = std::find(defenders_.begin(), defenders_.end(), id); return it == defenders_.end() ? -1 : int(it - defenders_.begin()); };
+        for (int m = 0; m < std::min(8, report_.tackling.misses); ++m) {
+            const int k = slot_of(report_.tackling.missed_by[std::size_t(m)]);
+            if (k >= 0 && k < 7) ++report_.def_missed[std::size_t(k)];
+        }
+        if (report_.tackling.fumble_by != kNoBody) report_.ff_by = slot_of(report_.tackling.fumble_by);
+    }
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
     report_.scramble_sacked = o == PassOutcome::Sack && scramble_;

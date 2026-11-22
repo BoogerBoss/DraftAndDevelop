@@ -395,6 +395,23 @@ struct Team {
 // One player's game, for management (energy, wear, snaps): his energy now, at kickoff and his lowest;
 // his game workload (the sum of what his plays cost) and game load (workload / 400: a full-time
 // starter about 0.3); his snaps and contacts (engagements: hands locked on him or by him; falls).
+// Style stats (#74 A6; tendencies step 6): what his tendencies show on the field, per player per game,
+// for the box score and the season export (management's). Indexed like PlayerLoad (Person).
+struct StyleLine {
+    // The QB: his dropbacks, throws (not throwaways), their total depth (yd past the line) and time to
+    // throw (s), scrambles and throwaways.
+    int dropbacks = 0, throws = 0, scrambles = 0, throwaways = 0;
+    Scalar throw_depth = 0, time_to_throw = 0;
+    // Defenders: missed tackles, forced fumbles, interceptions, completions of 20+ yd with him the nearest
+    // defender to the target at the throw, and throws at his man (the same "nearest").
+    int missed_tackles = 0, forced_fumbles = 0, interceptions = 0, big_plays_allowed = 0, targets_allowed = 0;
+    // Runners: designed carries, their yards before contact, and the ones he took outside the hole.
+    int carries = 0, outside_runs = 0;
+    Scalar before_contact = 0;
+    // Returners: punts he fielded or fair-caught (not the ones let go), and the fair catches.
+    int punts_fielded = 0, fair_catches = 0;
+};
+
 struct PlayerLoad {
     Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
     int snaps = 0, engagements = 0, falls = 0;
@@ -531,6 +548,7 @@ public:
     // Energy and snaps (Rob 2026-11-20): each person's game so far (Person index), and how many snaps
     // each team's offense and defence have played.
     const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
+    const StyleLine& style(int team, int person) const { return style_[std::size_t(team)][std::size_t(person)]; } // #74 style stats
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
     int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
     // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
@@ -616,6 +634,8 @@ private:
     void energy_halftime();
     int stamina_of(int team, int person) const;
     std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
+    std::array<std::array<StyleLine, kPeople>, 2> style_{};
+    void style_play(const PassReport& rep); // the style stats for this play (#74)
     // Resilience (section 26): each person's dip - snaps left and points - and each play-caller's
     // ([team][0 the head coach on offence, 1 the coordinator on defence]: calls left and points).
     std::array<std::array<int, kPeople>, 2> dip_snaps_{}, dip_pts_{};

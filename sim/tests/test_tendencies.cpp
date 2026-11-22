@@ -241,3 +241,35 @@ TEST_CASE("tendencies: the game plan's dials lean a unit, and 0 leaves it alone"
     MESSAGE("depth of target: Play it safe (-3) " << safe << ", Take shots (+3) " << shots);
     CHECK(shots > safe + 0.5);
 }
+
+// Step 6: style stats, per player per game.
+TEST_CASE("style stats: each man's line adds up to the team's")
+{
+    for (int g = 0; g < 6; ++g) {
+        GameSetup gs;
+        gs.seed = 99700 + std::uint64_t(g);
+        Game game(gs);
+        game.play_all();
+        for (int t = 0; t < 2; ++t) {
+            int ints = 0, ff = 0, fielded = 0, fair = 0;
+            for (int p = 0; p < kPeople; ++p) {
+                const StyleLine& s = game.style(t, p);
+                ints += s.interceptions;
+                ff += s.forced_fumbles;
+                fielded += s.punts_fielded;
+                fair += s.fair_catches;
+                CHECK(s.big_plays_allowed <= s.targets_allowed);
+            }
+            // Every interception is credited to the man who made it (the other team threw it).
+            CHECK(ints == game.stats()[std::size_t(1 - t)].interceptions);
+            CHECK(fair <= fielded);
+            const StyleLine& q = game.style(t, kPersonQB);
+            CHECK(q.dropbacks > 10);
+            CHECK(q.throws > 5);
+            CHECK(q.throw_depth / q.throws > 3);
+            CHECK(q.time_to_throw / q.throws > 1.2);
+            CHECK(game.style(t, kPersonReceiver + 4).carries > 3);
+            CHECK(ff <= game.stats()[std::size_t(1 - t)].fumbles_lost + 6); // forced fumbles include ones the offence kept
+        }
+    }
+}

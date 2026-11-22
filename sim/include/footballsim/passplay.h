@@ -457,6 +457,9 @@ struct PassReport {
     Scalar time_to_throw = -1;     // s
     Scalar separation = -1;        // m: target's nearest defender at the throw
     int covered_by = -1;           // ... who that was (defender slot 0-6; -1 a dropped lineman or nobody)
+    int intercepted_by = -1;       // who picked it off: defender slot 0-6, or 7-10 a rusher (#74 style stats)
+    std::array<std::uint8_t, 7> def_missed{}; // missed tackles by defender slot (#74 style stats)
+    int ff_by = -1;                // the defender slot whose hit forced a fumble, -1 none or a lineman
     Scalar air_yards = 0;          // where it was caught, past the line
     Scalar throw_depth = 0;        // where the throw was aimed (yards past the line; throwaways included)
     Scalar yards = 0;              // net gain on the play

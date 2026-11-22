@@ -3116,3 +3116,15 @@ Measured (one team's dial at -3 / +3, the other 0; 400 games; the value is the g
 
 Situation defaults (protect a lead, the two-minute drill) and the coordinators setting the dials from the opponent
 report are management's (#74 A5); the sim takes the dial values it's given for the whole game.
+
+**Style stats** (#74 A6; tendencies step 6, 2026-11-22; `Game::style(team, person)`, `StyleLine`): per player per
+game, counted from the plays (they change nothing on the field). Management's box score and season export read
+them; `tune --game 1 --log` prints them after the final score.
+- **The QB:** dropbacks; throws (not throwaways or scrambles), their total depth of target and time to throw (for
+  the averages); scrambles; throwaways.
+- **Defenders:** targets with him the nearest defender to the target at the throw (`covered_by`), 20+ yd
+  completions among them (big plays allowed), interceptions (a dropped lineman's too), missed tackles (every
+  whiff, credited to the man who whiffed), forced fumbles (the tackler whose hit knocked it out).
+- **The back:** designed carries, yards before contact, carries taken outside the hole (`bounced`: more than a
+  yard outside the designed hole, toward the sideline he ran to).
+- **The returner:** punts fielded or fair-caught (not those let go), fair catches.

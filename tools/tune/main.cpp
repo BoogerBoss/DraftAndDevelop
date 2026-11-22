@@ -795,6 +795,24 @@ int run_games(int games, bool show_log)
                 std::printf("Q%d %2d:%02d  %d&%-2d at %-3d  %s\n", l.quarter, m, sec, l.down, l.distance, l.yardline, l.text.c_str());
             }
             std::printf("\nFinal: Home %d, Away %d\n\n", game.state().score[0], game.state().score[1]);
+            // Style stats (#74 A6): what each man's tendencies showed, for the box score.
+            for (int t = 0; t < 2; ++t) {
+                std::printf("Style, %s:\n", t == 0 ? "Home" : "Away");
+                const StyleLine& q = game.style(t, kPersonQB);
+                std::printf("  QB: %d dropbacks, depth of target %.1f yd, time to throw %.2f s, %d scrambles, %d throwaways\n", q.dropbacks,
+                            q.throws ? double(q.throw_depth) / q.throws : 0.0, q.throws ? double(q.time_to_throw) / q.throws : 0.0, q.scrambles, q.throwaways);
+                const StyleLine& rb = game.style(t, kPersonReceiver + 4);
+                std::printf("  back: %d carries, %.1f yd before contact, %d outside\n", rb.carries, rb.carries ? double(rb.before_contact) / rb.carries : 0.0,
+                            rb.outside_runs);
+                for (int p = 0; p < kPeople; ++p) {
+                    const StyleLine& s = game.style(t, p);
+                    if (s.missed_tackles + s.forced_fumbles + s.interceptions + s.big_plays_allowed + s.targets_allowed == 0) continue;
+                    std::printf("  %-22s targeted %d, 20+ allowed %d, INT %d, missed tackles %d, forced fumbles %d\n", person_name(p).c_str(), s.targets_allowed,
+                                s.big_plays_allowed, s.interceptions, s.missed_tackles, s.forced_fumbles);
+                }
+                const StyleLine& r = game.style(t, kPersonRET);
+                std::printf("  returner: %d punts fielded, %d fair catches\n\n", r.punts_fielded, r.fair_catches);
+            }
         }
         for (int t = 0; t < 2; ++t) {
             // Energy and snaps (Rob 2026-11-20): each person's share of his unit's snaps, his lowest

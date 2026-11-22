@@ -486,6 +486,39 @@ int Game::def_person(const PassReport& rep, int k) const
 
 // Snaps (Rob 2026-11-20; proposal #26): each man on the field a snap, and a snap in the role he lined
 // up in; each unit a snap.
+// Style stats (#74 A6): what each man's choices showed on this play.
+void Game::style_play(const PassReport& rep)
+{
+    const int o = lineup_offense_, d = 1 - o;
+    auto& off = style_[std::size_t(o)];
+    auto& def = style_[std::size_t(d)];
+    if (!rep.run || rep.scramble) {
+        StyleLine& q = off[std::size_t(off_lineup_.qb)];
+        ++q.dropbacks;
+        q.scrambles += rep.scramble;
+        q.throwaways += rep.thrown_away;
+        if (!rep.thrown_away && !rep.scramble && rep.target >= 0 && rep.time_to_throw > 0) {
+            ++q.throws;
+            q.throw_depth += rep.throw_depth;
+            q.time_to_throw += rep.time_to_throw;
+        }
+        if (rep.target >= 0 && !rep.thrown_away && rep.covered_by >= 0 && rep.covered_by < 7) {
+            StyleLine& c = def[std::size_t(def_person(rep, rep.covered_by))];
+            ++c.targets_allowed;
+            c.big_plays_allowed += rep.outcome == PassOutcome::Complete && rep.yards >= 20;
+        }
+    } else if (!rep.qb_keep) {
+        StyleLine& b = off[std::size_t(off_lineup_.rec[4])];
+        ++b.carries;
+        b.outside_runs += rep.bounced;
+        if (rep.contact_yards > -1e-9) b.before_contact += rep.contact_yards;
+    }
+    if (rep.outcome == PassOutcome::Interception && rep.intercepted_by >= 0)
+        ++def[std::size_t(rep.intercepted_by < 7 ? def_person(rep, rep.intercepted_by) : def_lineup_.rush[std::size_t(rep.intercepted_by - 7)])].interceptions;
+    for (int k = 0; k < 7; ++k) def[std::size_t(def_person(rep, k))].missed_tackles += rep.def_missed[std::size_t(k)];
+    if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
+}
+
 void Game::count_snaps(const PassReport& rep)
 {
     const int o = lineup_offense_, d = 1 - o;
@@ -1078,6 +1111,7 @@ void Game::try_after_touchdown()
     snap_conditions(s, o);
     const PassReport rep = PassPlay(s).run();
     count_snaps(rep);
+    style_play(rep);
     energy_play(rep, false);
     resilience_after(rep);
     const bool good = rep.touchdown;
@@ -1250,6 +1284,12 @@ void Game::punt()
         st_after_kick();
         kicks_.back().result = kr.result;
         kicks_.back().spot = kr.spot;
+        // Style stats (#74): a punt the returner fielded or fair-caught.
+        if (kr.result == KickResult::FairCatch || kr.result == KickResult::Returned || kr.result == KickResult::ReturnTD || kr.result == KickResult::MuffLost) {
+            StyleLine& rs = style_[std::size_t(d)][std::size_t(st_returner_ >= 0 ? st_returner_ : int(kPersonRET))];
+            ++rs.punts_fielded;
+            rs.fair_catches += kr.result == KickResult::FairCatch;
+        }
         int spot = std::clamp(to_int(kr.spot), 1, 99);
         if (kr.result == KickResult::Returned) spot = st_return_foul(d, spot);
         if (kr.result == KickResult::ReturnTD) {
@@ -1818,6 +1858,7 @@ void Game::apply(const PassReport& rep)
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
         const bool hurry = (state_.quarter >= 4 && state_.clock < 300 && lead0 <= 0) || (state_.quarter == 2 && state_.clock < 120);
         count_snaps(rep);
+        style_play(rep);
         energy_play(rep, hurry);
         resilience_after(rep);
     }

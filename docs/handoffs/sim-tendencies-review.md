@@ -197,6 +197,28 @@ changes nothing (the league is identical).
   (-1.07). If "disciplined" should mean sound against the run, shoots gaps could leave this dial.
 - The tuner sets a dial as level 10 + dial (`--probe PLANqb --te 13` is +3), to fit its 1..20 levels.
 
+## Step 6: style stats
+
+Built (rulebook section 32, "Style stats"): the game keeps a style line for each player (`Game::style(team,
+person)`):
+- the QB's depth of target, time to throw, scrambles and throwaways;
+- each defender's targets, 20+ yard completions allowed, interceptions, missed tackles and forced fumbles;
+- the back's yards before contact and runs taken outside;
+- the returner's fair catches.
+
+The play report now says who intercepted, who missed each tackle and who forced a fumble. `tune --game 1 --log`
+prints the lines after the final score. A test checks they add up: every interception is credited to someone, a
+lineman's included, and big plays allowed never exceed targets. They change nothing on the field (the league is
+identical).
+
+**Not mine:** the season export and the player page are management's (`mgmt/src/export.cpp`). I've told the
+management session the data is there.
+
+**Choices to check:**
+- "Big plays allowed" is credited to the defender nearest the target when the ball is thrown, which is a stand-in
+  for "his man" in zone.
+- Missed tackles count every whiff. Arm tackles that the carrier tears out of ("broken") aren't counted as misses.
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.
 2. Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it

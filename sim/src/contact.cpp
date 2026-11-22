@@ -386,6 +386,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
+        if (stats_.misses < 8) stats_.missed_by[std::size_t(stats_.misses)] = t.id;
         ++stats_.misses;
         t.cooldown = 36; // overran it, gathering himself
         return;
@@ -458,6 +459,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
             * (1 + 2 * kSeekFumble * (unit(cr_.seeks_contact) - Scalar(0.5))); // the carrier who fights for yards exposes it (#74)
         if (rng01() < p_fumble) {
             stats_.fumbled = true;
+            stats_.fumble_by = t.id;
             // Whoever's closest scoops it up.
             Scalar best = 1e9;
             for (const Body& b : w_.bodies()) {
