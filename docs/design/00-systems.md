@@ -1053,10 +1053,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     medical, executives, GMs, agents, owners, media): the same header (name, role, age, team, personality label,
     contract line, flags, actions by context) and shared tabs (Profile · Personality and relationships · Career and
     history · Reports), with job tabs added (players: Development and health, Stats, Contract; coaches: Duties and
-    workload; GMs: Philosophy; agents: Clients and deals; owners and media when designed). Merges 09 6a and 6b; the
+    workload; GMs: Philosophy, Deals (#72); agents: Clients and deals; owners and media when designed). Merges 09 6a and 6b; the
     personality tab moves to the shared set.
 
-72. **Contract grades and hindsight** (Rob 2026-11-21, from #45): your staff, the media (#55) and fans grade deals at
+72. **Contract grades and hindsight** (Rob 2026-11-21, from #45; **approved 2026-11-22 except Q4, hindsight by
+    year**; proposals/72-contract-grades.md; trades graded too; GM page Deals tab): your staff, the media (#55) and fans grade deals at
     signing and again later; "best and worst contracts" lists; feeds GM reputation (#16) and the news.
 73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
     (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
@@ -1073,6 +1074,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 75. ~~**Tendencies for every position in the sim**~~ **Merged into #74** (Rob 2026-11-21): one model for all 15
     tendencies, so positions don't build in different directions.
+
+76. **Draft grades and hindsight** (Rob 2026-11-22, from #72): media, fans and your staff grade each team's draft on
+    draft night; each pick re-graded after three seasons by what he became against his slot (#72's measured value);
+    feeds GM deal records (#72's Deals tab), the job market (#16) and #69's valuation review.
+
+77. **Front-office awards** (Rob 2026-11-22, from #72): executive of the year and similar, voted by the media (#55)
+    from records and #72's grades; feeds reputation and the job market (#16).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

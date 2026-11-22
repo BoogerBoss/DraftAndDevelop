@@ -1,7 +1,7 @@
 # #72 Contract grades and hindsight — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Next in group 6b after #74 (#65 parked as a nice to have). Not
-current until approved. Every number is a placeholder to tune._
+_Status: **approved by Rob 2026-11-22 except Q4 (how hindsight shows by year), still open.** Trades graded here
+(Q1). GM page gets a Deals tab (Rob). Written 2026-11-22. Every number is a placeholder to tune._
 
 ## Where things stand
 - **Deals are priced, never judged.** #9 values players in each team's own view, #40 prices moves on the 4-season
@@ -50,7 +50,16 @@ the letter.
 ### A4. Hindsight
 - **Each season's actual value:** what his season would have cost on that year's open market (#9's market price for
   his actual production and availability: games, snaps, role, grade), minus what he cost on the cap.
-- **Running grade** after each season; **final grade** when the deal ends (dead money included).
+- **Shown by year (open, Q4):** every season of the deal gets its own **season grade** (that season's value against
+  that season's cap cost), plus a **whole-deal grade** that updates after each season and **locks as the final grade**
+  when the deal ends (dead money included). A 5-year deal shows five season grades and one whole-deal grade:
+
+  | | Year 1 | Year 2 | Year 3 | Year 4 | Year 5 | Whole deal |
+  |---|---|---|---|---|---|---|
+  | After year 3 | B+ | A | C− | — | — | B (running) |
+  | At the end (cut after year 4, dead money in year 5) | B+ | A | C− | F | F (dead money) | C− (final) |
+
+  The signing grades (staff, media, fans) never change; they stay beside the hindsight so you can see who was right.
 - Re-graded by measured value only, the same for every grader, so hindsight settles arguments: the media's take at
   signing can turn out wrong, and the track record shows it.
 - **Injuries count** (a deal ruined by injury grades badly), but the note says why, so it reads as bad luck, not a
@@ -60,7 +69,10 @@ the letter.
 - **Best and worst contracts:** league-wide, by position and your own; this season's value and the whole deal's.
 - **Contract records:** biggest surplus, worst dead money, best extension of an undrafted player, and so on, in the
   league's records (Presentation).
-- **A GM's deal record:** every GM's deals with their final grades, on his person page (#71), yours included.
+- **A GM's deal record: a Deals tab on the GM person page** (Rob 2026-11-22; #71's GM job tabs become Philosophy ·
+  Deals), yours included: every deal he made (contracts and trades), with the three signing grades (staff, media,
+  fans), the season grades and the whole-deal grade, sortable and filterable (by season, position, type, best and
+  worst), and a summary line (his average final grade, his hit rate on big deals).
 
 ### A6. What grades feed
 - **GM reputation and the job market (#16):** a GM's final grades are part of his track record; owners hiring look
@@ -84,7 +96,7 @@ the letter.
   lists as filters.
 - **Player page, contract tab:** the deal's grades (staff, media, fans at signing; running hindsight).
 - **News:** media grades on signings and trades; "deal turned" stories.
-- **GM person page (#71):** deal record with final grades.
+- **GM person page (#71), Deals tab:** every deal with its three signing grades, season grades and whole-deal grade.
 - **Season review:** your best and worst deals of the season.
 
 ## Soak checks
@@ -112,7 +124,7 @@ the letter.
 7. **Your staff grade your offer before you send it**? _Recommend yes._
 8. **Best and worst lists, contract records and a GM deal record**? _Recommend yes._
 
-## Suggested backlog items
+## Suggested backlog items (added 2026-11-22 as #76 and #77)
 - **Draft grades and hindsight:** the same idea for draft picks (media grades on draft night, re-graded after three
   seasons), feeding GM records and #69's valuation review.
 - **Awards for front offices:** an executive of the year and similar, voted from records and grades (#55 media,
