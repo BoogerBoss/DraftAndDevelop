@@ -1041,13 +1041,17 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 73. **Player finances** (Rob 2026-11-21, from #45): players' spending and savings shaping how much security they want
     (the broke veteran takes any guarantee, the set-for-life star takes a prove-it deal), and post-career stories.
 
-74. **QB styles and tendencies** (Rob 2026-11-21; **next proposal in line**): the QB's four tendencies (aggression,
+74. **Tendencies and styles, every position** (Rob 2026-11-21; **next proposal in line**; #75 merged in: every
+    position's tendencies on one model, built in tandem; proposals/74-qb-styles.md). Originally QB: the QB's four tendencies (aggression,
     throws deep, scramble, throw away) and how they split the work with the split QB ratings, so two QBs with the same
     overall play differently; where tendencies come from (personality such as ego and competitiveness, coaching, or
     both) and whether they drift with age and experience; whether the game plan can tell him to play safer or take
     shots and how far he listens (coachability); style labels read from the numbers (Gunslinger, Game manager,
     Scrambler, Pocket passer; names for #70); how teams value styles (scheme fit, #44's sliders) and how scouts read
     a prospect's style. Sim side waits on it (docs/handoffs/sim-qb-realism.md).
+
+75. ~~**Tendencies for every position in the sim**~~ **Merged into #74** (Rob 2026-11-21): one model for all 15
+    tendencies, so positions don't build in different directions.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
