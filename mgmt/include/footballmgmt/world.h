@@ -539,11 +539,18 @@ public:
     // with each front office ("agent|team", -2 very low .. +2 very high)
     struct TalkState {
         int season = 0, base = 3, roundsUsed = 0, lowballs = 0, coolUntil = -1, returns = 0, interestDrop = 0;
+        // #42 fixes (Rob 2026-11-21): the cooling-off end in hours (day x 24 + hour; opening day is 6 hours) and the
+        // extra rounds a close offer earned (rounds left = base + bonus - used)
+        int coolUntilHour = -1, bonus = 0;
         Money best = 0, askNow = 0, opening = 0;
         std::vector<Money> sent;
         bool walked = false, closeUsed = false;
     };
     std::map<std::string, TalkState> talks;
+    // #42 fix (Rob 2026-11-21): the hour of the day, for live events that step by the hour (free agency's opening day,
+    // 09 5f). The day loop leaves it at 0 (the start of the day) until a live event steps it; talks measure cooling-off
+    // from day x 24 + hour.
+    int hour = 0;
     std::map<std::string, int> agentRelation;
     // free agency (MG21)
     Json faData;

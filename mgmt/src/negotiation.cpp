@@ -648,15 +648,31 @@ double player_flex(const World& w, const Player& p)
     return std::max(0.0, fx.at("base").get<double>() + fx.at("perLoyalty").get<double>() * trait(w, p, "loyalty") + fx.at("perAmbition").get<double>() * trait(w, p, "financial_ambition"));
 }
 
-int cooling_days(const World& w)
+int now_hours(const World& w) { return w.today * 24 + w.hour; }
+
+// When a walk-away's cooling-off ends, in hours (#9 section 8): opening day 6 hours (#42 fix, Rob 2026-11-21: was a
+// day); the others in whole days, from the start of that day (the negotiating window: the rest of it; free-agency
+// daily rounds 2 days; extension talks 4 weeks or the season's end)
+int cooling_end_hours(const World& w)
 {
     const Json& C = TK(w).at("coolingDays");
-    if (w.today < w.year.start && w.today >= w.year.start - 2) return std::max(1, w.year.start - w.today); // the negotiating window: the rest of it
     const int faDay = w.today - w.year.start;
-    if (faDay == 0) return C.value("openingDay", 1);
-    if (faDay > 0 && faDay <= w.faData.value("activeDays", 40)) return C.value("freeAgency", 2);
-    const int season_end = w.year.day_of("season_end");
-    return std::max(1, std::min(C.value("extension", 28), w.today < season_end ? season_end - w.today : C.value("extension", 28)));
+    if (faDay == 0) return now_hours(w) + TK(w).value("openingDayHours", 6);
+    int days = 0;
+    if (w.today < w.year.start && w.today >= w.year.start - 2) days = std::max(1, w.year.start - w.today);
+    else if (faDay > 0 && faDay <= w.faData.value("activeDays", 40)) days = C.value("freeAgency", 2);
+    else {
+        const int season_end = w.year.day_of("season_end");
+        days = std::max(1, std::min(C.value("extension", 28), w.today < season_end ? season_end - w.today : C.value("extension", 28)));
+    }
+    return (w.today + days) * 24;
+}
+
+void start_cooling(const World& w, TalkState& st)
+{
+    st.walked = true;
+    st.coolUntilHour = cooling_end_hours(w);
+    st.coolUntil = st.coolUntilHour / 24;
 }
 
 } // namespace
@@ -738,15 +754,18 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
     const Player* p = w.player(id);
     if (!p) { r.kind = "none"; r.message = "unknown player"; return r; }
     TalkState& st = talk_state(w, team, id);
-    if (w.today < st.coolUntil) {
+    if (now_hours(w) < st.coolUntilHour) {
         r.kind = "cooling";
         r.coolUntil = st.coolUntil;
-        r.message = "He won't take your call until " + date_label(st.coolUntil);
+        r.coolUntilHour = st.coolUntilHour;
+        r.message = st.coolUntil == w.today ? "He won't take your call until " + std::to_string(st.coolUntilHour % 24) + ":00"
+                                            : "He won't take your call until " + date_label(st.coolUntil);
         return r;
     }
     if (st.walked) { // back after a cooling-off: base - 1 rounds, your best earlier offer as the floor
         st.walked = false;
         st.roundsUsed = 0;
+        st.bonus = 0;
         st.base = std::max(1, st.base - 1);
         ++st.returns;
     }
@@ -761,7 +780,7 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
         r.accepted = true;
         r.kind = "accept";
         r.askNow = st.askNow;
-        r.roundsLeft = st.base - st.roundsUsed;
+        r.roundsLeft = st.base + st.bonus - st.roundsUsed;
         st.best = std::max(st.best, o.apy);
         return r;
     }
@@ -772,7 +791,13 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
     int used = 0;
     if (!lengthOk && gap <= G.value("close", 0.05)) { kind = "counter"; used = 1; }
     else if (repeat || below) { kind = "lowball"; used = 2; }
-    else if (gap <= G.value("close", 0.05)) { kind = "close"; used = st.closeUsed ? 1 : 0; st.closeUsed = true; }
+    else if (gap <= G.value("close", 0.05)) {
+        // #42 fix (09 5a, Rob 2026-11-21): a close offer earns an extra round (once per talk), later ones use one
+        kind = "close";
+        if (st.closeUsed) used = 1;
+        else st.bonus += TK(w).value("closeExtraRounds", 1);
+        st.closeUsed = true;
+    }
     else if (gap <= G.value("counter", 0.20)) { kind = "counter"; used = 1; }
     else if (gap <= G.value("lowball", 0.35)) { kind = "lowball"; used = 2; }
     else kind = "insult";
@@ -784,7 +809,7 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
         rep_event(w, team, "hard_ball");
     } else if (kind == "insult") {
         st.askNow = static_cast<Money>(static_cast<double>(st.askNow) * (1.0 + E.value("insultAsk", 0.04)));
-        st.roundsUsed = std::max(st.roundsUsed + 1, st.base - 1); // leaves one round (a second insult uses it)
+        st.roundsUsed = std::max(st.roundsUsed + 1, st.base + st.bonus - 1); // leaves one round (a second insult uses it)
         ++st.lowballs;
         w.agentRelation[agent_of(w, id) + "|" + team] = std::max(-2, agent_relationship(w, id, team) - 2);
         rep_event(w, team, "hard_ball");
@@ -798,14 +823,15 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
     st.best = std::max(st.best, o.apy);
     r.kind = kind;
     r.askNow = st.askNow;
-    r.roundsLeft = std::max(0, st.base - st.roundsUsed);
+    r.roundsLeft = std::max(0, st.base + st.bonus - st.roundsUsed);
     r.message = kind == "close" ? "Close" : kind == "counter" ? (lengthOk ? "He counters" : "He wants about " + std::to_string(real.years) + " years") : kind == "lowball" ? "That's a lowball" : "That's not a serious offer";
-    if (st.roundsUsed >= st.base) { // out of rounds: he walks for now
-        st.walked = true;
-        st.coolUntil = w.today + cooling_days(w);
+    if (st.roundsUsed >= st.base + st.bonus) { // out of rounds: he walks for now
+        start_cooling(w, st);
         r.kind = "walk";
         r.coolUntil = st.coolUntil;
-        r.message = "He walks away for now: talks again from " + date_label(st.coolUntil);
+        r.coolUntilHour = st.coolUntilHour;
+        r.message = st.coolUntil == w.today ? "He walks away for now: talks again from " + std::to_string(st.coolUntilHour % 24) + ":00"
+                                            : "He walks away for now: talks again from " + date_label(st.coolUntil);
         w.log_tx(team, "talks_walked", id, std::to_string(st.lowballs) + " lowballs");
         add_rumour(w, team, id, "extension_stalled", 0.2, p->name() + "'s talks with " + w.L.team(team).fullName + " have stalled"); // AV8
     }
@@ -817,7 +843,7 @@ void withdraw_offer(World& w, const std::string& team, const std::string& id)
     TalkState& st = talk_state(w, team, id);
     ++st.roundsUsed; // a withdrawn offer is a used round, and his interest drops a step
     ++st.interestDrop;
-    if (st.roundsUsed >= st.base) { st.walked = true; st.coolUntil = w.today + cooling_days(w); }
+    if (st.roundsUsed >= st.base + st.bonus) start_cooling(w, st);
 }
 
 bool ai_extend(World& w, const std::string& team, const std::string& id, int years, Money limit)

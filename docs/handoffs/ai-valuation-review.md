@@ -46,6 +46,19 @@ A cost to know about: cap dumps rose from 4.0 to 6.2 a year (target 2–6). Star
 so a few more teams trade away a contract to get compliant. Dead money is 13.1 % of the cap (12.9 % before; the old
 watch item).
 
+## #42 talks fixes (your "fix these", 2026-11-21)
+
+Two places where the talks code differed from the design now match it (V65, V66), with tests:
+1. **Opening day's cooling-off is 6 hours** (was a day). The world now has an hour of the day; when an agent walks
+   away on opening day he takes calls again 6 hours later ("He won't take your call until 15:00"). Every other
+   cooling-off is unchanged.
+2. **A close offer earns an extra round** (was: the first close offer was free). The first close offer in a talk adds a
+   round to what's left; later ones use a round, as before.
+
+These change your own negotiations, not the AI league: AI GMs open within a few % of the ask and almost never walk an
+agent away, so the 10-season run is identical to the tuning pass. Until a live screen steps opening day by the hour,
+everything in the sim happens at hour 0 of a day.
+
 ## Soak results against the targets (final runs, after the tuning pass)
 
 10 seasons (docs/reports):

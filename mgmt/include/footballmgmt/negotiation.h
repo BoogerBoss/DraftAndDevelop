@@ -83,7 +83,8 @@ struct TalkResult {
     std::string kind;    // accept | close | counter | lowball | insult | walk | cooling | unwilling
     int roundsLeft = 0;
     Money askNow = 0;    // his current ask (the gap meter reads it)
-    int coolUntil = -1;
+    int coolUntil = -1;     // the day he takes calls again
+    int coolUntilHour = -1; // the same, in hours (day x 24 + hour; opening day's cooling-off is 6 hours)
     std::string message; // the agent's line
 };
 struct ValuationBand { Money lo = 0, mid = 0, hi = 0; }; // "Our valuation": your staff's read of his price

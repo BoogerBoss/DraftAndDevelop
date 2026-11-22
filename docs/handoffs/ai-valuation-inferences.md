@@ -373,3 +373,23 @@ so replacing two players hurt in one week looked like a double fill; it now coun
 team's spend over its room at the window. Once stars were kept to the cap's edge, a few spenders began free agency
 with almost no room and their shares blew the mean up (+30 → +194 points). Each fifth now reads its total spend over
 its total room.
+
+## #42 talks fixes (Rob 2026-11-21, mgmt-queue item 8)
+
+Rob approved #42 and asked for two places where the talks code differed from the design to be fixed now; the rest of
+#42 gets its own brief.
+
+**V65. Opening day's cooling-off is 6 hours.** The sim counts whole days, and only the design's live screen steps
+opening day by the hour (09 5f). The world now carries an hour of the day (`World::hour`, 0 unless a live event steps
+it), and a walk-away's cooling-off ends at a time in hours (day × 24 + hour). On opening day it ends 6 hours later; every
+other cooling-off still ends at the start of a day, exactly as before (negotiating window: the rest of it; daily rounds
+2 days; extension talks 4 weeks or the season's end). Until something steps the hour, the AI's opening-day talks all
+happen at hour 0, so a walk-away there now ends at 6:00 the same day; the AI doesn't call back within a day, so the
+league plays almost as before. The message reads "until 15:00" when he's back the same day. Data: negotiation.json
+`talks.openingDayHours` (the old `coolingDays.openingDay` is gone).
+
+**V66. A close offer earns an extra round.** Was: the first close offer used no round. Now (09 5a, #9's table "a close
+offer earns a round"): the first close offer in a talk adds one round to what's left; later close offers use one, as
+before. Rounds left = base + earned − used; a return after a cooling-off starts again from base − 1 with nothing
+earned. Once per talk so a ladder of close offers can't buy endless rounds (the exploit test still holds). Data:
+`talks.closeExtraRounds` (1).

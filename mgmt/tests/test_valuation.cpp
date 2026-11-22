@@ -475,10 +475,11 @@ TEST_CASE("AV5 talks: the inflated opening ask, the gap table, walking away and 
     CHECK(r.roundsLeft == 1);
     r = submit_offer(L.w, L.A, p->id, {real.years, open * 6 / 10, {}});
     CHECK(r.kind == "walk");
-    CHECK(r.coolUntil > L.w.today);
+    CHECK(r.coolUntilHour > L.w.today * 24 + L.w.hour);
     CHECK(submit_offer(L.w, L.A, p->id, {real.years, open, {}}).kind == "cooling");
     // after the cooling-off he comes back with a round less; meeting his current terms signs
-    L.w.today = r.coolUntil;
+    L.w.today = r.coolUntilHour / 24;
+    L.w.hour = r.coolUntilHour % 24;
     const TalkResult back = submit_offer(L.w, L.A, p->id, {real.years, talk_state(L.w, L.A, p->id).askNow, {}});
     CHECK(back.accepted);
     CHECK(talk_state(L.w, L.A, p->id).base == std::max(1, base - 1));
@@ -724,3 +725,60 @@ TEST_CASE("Tuning: premium stars (top QB / WR / CB / Edge / LT) are kept; a tagg
     CHECK(L.w.contracts.at(id).last_real_season() > s);
 }
 
+TEST_CASE("#42 fixes: a close offer earns an extra round; opening day's cooling-off is 6 hours")
+{
+    // a close offer: rounds left go up by one (the first time); a second close offer uses a round
+    {
+        // a player whose flexibility is tight enough that 96 % of his ask is a close offer, not a signing
+        Lab L;
+        int closes = 0;
+        for (const Player* p : L.w.on_team(L.A, Status::Roster)) {
+            auto c = L.w.contracts.find(p->id);
+            if (c == L.w.contracts.end() || c->second.kind == "rookie" || c->second.kind == "franchise" || c->second.kind == "transition") continue;
+            c->second.signedDay = L.w.today - 1000;
+            const Ask real = player_ask(L.w, p->id, L.A);
+            if (!real.willing) continue;
+            TalkState& st = talk_state(L.w, L.A, p->id);
+            st.askNow = real.apy;
+            const int before = st.base - st.roundsUsed;
+            const Money close = real.apy * 96 / 100;
+            const TalkResult r1 = submit_offer(L.w, L.A, p->id, {real.years, close, {}});
+            if (r1.kind != "close") continue;
+            CHECK(r1.roundsLeft == before + 1); // the first close offer earns a round
+            const TalkResult r2 = submit_offer(L.w, L.A, p->id, {real.years, close + 10000, {}});
+            if (r2.kind == "close") CHECK(r2.roundsLeft == r1.roundsLeft - 1); // later ones use a round
+            ++closes;
+            break;
+        }
+        CHECK(closes == 1);
+    }
+    // opening day: a walk-away cools for 6 hours, the same day; a daily round's for 2 days
+    {
+        Lab L;
+        const Player* p = talker(L.w, L.A);
+        REQUIRE(p);
+        L.w.today = L.w.year.start; // free agency's opening day
+        L.w.hour = 9;
+        const int years = player_ask(L.w, p->id, L.A).years;
+        TalkResult r;
+        for (int i = 0; i < 8 && r.kind != "walk"; ++i) r = submit_offer(L.w, L.A, p->id, {years, talk_state(L.w, L.A, p->id).askNow / 2, {}});
+        REQUIRE(r.kind == "walk");
+        CHECK(r.coolUntilHour == L.w.today * 24 + 15);
+        CHECK(r.coolUntil == L.w.today);
+        L.w.hour = 14;
+        CHECK(submit_offer(L.w, L.A, p->id, {years, talk_state(L.w, L.A, p->id).askNow, {}}).kind == "cooling");
+        L.w.hour = 15;
+        CHECK(submit_offer(L.w, L.A, p->id, {years, talk_state(L.w, L.A, p->id).askNow, {}}).kind != "cooling");
+    }
+    {
+        Lab L;
+        const Player* p = talker(L.w, L.A);
+        REQUIRE(p);
+        L.w.today = L.w.year.start + 3; // a daily round
+        const int years = player_ask(L.w, p->id, L.A).years;
+        TalkResult r;
+        for (int i = 0; i < 8 && r.kind != "walk"; ++i) r = submit_offer(L.w, L.A, p->id, {years, talk_state(L.w, L.A, p->id).askNow / 2, {}});
+        REQUIRE(r.kind == "walk");
+        CHECK(r.coolUntil == L.w.today + 2);
+    }
+}
