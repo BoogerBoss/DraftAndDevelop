@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include "footballsim/game.h"
+#include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
 
 using namespace fsim;
@@ -142,4 +144,49 @@ TEST_CASE("tendencies: the defence's choices follow them")
     MESSAGE("goes for sack 1 / 20: sacks " << sack_lo.sacks / sack_lo.drops << " / " << sack_hi.sacks / sack_hi.drops << ", scrambles "
                                            << sack_lo.scrambles / sack_lo.drops << " / " << sack_hi.scrambles / sack_hi.drops);
     CHECK(sack_hi.sacks > sack_lo.sacks);
+}
+
+// Step 4: carriers, receivers and returners.
+TEST_CASE("tendencies: carriers, receivers and returners choose by them")
+{
+    // Bounce: designed runs bounced outside their hole, 1 against 20 (every run in the book, 40 reps each).
+    double bnc[2] = {0, 0}, runs[2] = {0, 0}, out[2] = {0, 0};
+    for (int k = 0; k < 2; ++k)
+        for (int run = 0; run < static_cast<int>(run_book().size()); ++run)
+            for (int i = 0; i < 40; ++i) {
+                PassSetup s;
+                s.run = run;
+                s.coverage = static_cast<Coverage>(i % 6);
+                s.full_line = true;
+                s.seed = 99000 + std::uint64_t(i) * 29 + std::uint64_t(run);
+                s.receivers[4].bounce = tendency_100(k == 0 ? 1 : 20);
+                s.receivers[4].seeks_contact = tendency_100(k == 0 ? 1 : 20);
+                const PassReport r = PassPlay(s).run();
+                runs[k] += 1;
+                bnc[k] += r.bounced;
+                out[k] += r.stepped_out;
+            }
+    MESSAGE("runs: bounced outside " << bnc[0] / runs[0] << " / " << bnc[1] / runs[1] << "; stepped out " << out[0] << " / " << out[1]);
+    CHECK(bnc[1] > bnc[0] * 1.3);
+    CHECK(out[1] == 0); // from 10 up he fights for the yards
+    CHECK(out[0] > out[1]);
+
+    // Fair catch: the same punts, a returner at 1 against 20.
+    double fc[2] = {0, 0}, n = 0;
+    for (int i = 0; i < 200; ++i) {
+        for (int k = 0; k < 2; ++k) {
+            KickSetup s;
+            s.type = KickType::Punt;
+            s.seed = 4200000 + std::uint64_t(i);
+            s.spot = 70;
+            s.returner = returner_ratings();
+            s.returner.fair_catch = tendency_100(k == 0 ? 1 : 20);
+            for (auto& b : s.coverage) b = st_ratings();
+            for (auto& b : s.blockers) b = st_ratings();
+            fc[k] += KickPlay(s).run().result == KickResult::FairCatch;
+        }
+        n += 1;
+    }
+    MESSAGE("punts: fair catches " << fc[0] / n << " / " << fc[1] / n);
+    CHECK(fc[1] > fc[0] + 0.1);
 }

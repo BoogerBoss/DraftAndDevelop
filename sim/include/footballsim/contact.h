@@ -17,6 +17,7 @@ struct CarrierRatings {
     int trucking = 75;      // wins the collision: the truck move, and driving the pile forward
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
+    int seeks_contact = 50; // tendency (#74): lowers the shoulder, fights for yards <-> avoids the hit (jukes, steps out)
 };
 
 struct TacklerRatings {

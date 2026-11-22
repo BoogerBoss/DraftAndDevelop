@@ -25,6 +25,7 @@ Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1);
 constexpr Scalar kHitMiss = Scalar(0.05);
 constexpr Scalar kHitWrap = Scalar(0.10);
 constexpr Scalar kHitFumble = Scalar(0.8);
+constexpr Scalar kSeekFumble = Scalar(0.6); // seeks contact (#74): a big hit's fumble chance x(1 +- this) at 100 / 0
 Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * unit(r.hit_power) + Scalar(0.4) * (unit(r.willingness) - Scalar(0.5)); }
 
 // Falling forward: m of fall per m/s of the pile's speed, and what a gang tackle leaves of it.
@@ -183,7 +184,20 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
             // at even ratings the power mix ran 0.28 yd a carry better, so a less elusive back ran better.
             // Juke 0.5 / truck 0.1 made the back's value flat at the top; truck 0.3 / stiff-arm 0.3 ran 11
             // personnel 0.85 yd a carry over 12 against Cover 3 - the guard is 0.7.)
-            const Scalar roll = rng01();
+            // Seeks contact (#74): the juke's share x(2 - L) and the truck's and stiff-arm's x L, L = 0.6 at 0
+            // to 1.4 at 100 (the mix rescaled to 1); at 50 the mix above.
+            Scalar roll = rng01();
+            if (cr_.seeks_contact != 50) {
+                const Scalar L = Scalar(0.6) + Scalar(0.8) * unit(cr_.seeks_contact);
+                const Scalar wj = Scalar(0.45) * (2 - L), ws = Scalar(0.10), wa = Scalar(0.30) * L, wt = Scalar(0.15) * L;
+                const Scalar tot = wj + ws + wa + wt;
+                // Map onto the fixed thresholds below: juke / spin / stiff-arm / truck.
+                roll = roll * tot;
+                roll = roll < wj ? roll / wj * Scalar(0.45)
+                     : roll < wj + ws ? Scalar(0.45) + (roll - wj) / ws * Scalar(0.10)
+                     : roll < wj + ws + wa ? Scalar(0.55) + (roll - wj - ws) / wa * Scalar(0.30)
+                                           : Scalar(0.85) + (roll - wj - ws - wa) / wt * Scalar(0.15);
+            }
             const CarrierMove m = roll < Scalar(0.45) ? CarrierMove::Juke
                                 : roll < Scalar(0.55) ? CarrierMove::Spin
                                 : roll < Scalar(0.85) ? CarrierMove::StiffArm
@@ -440,7 +454,8 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     if (wrap && closing > Scalar(4)) {
         ++stats_.big_hits;
         const Scalar p_fumble = (Scalar(0.003) + Scalar(0.02) * (1 - unit(cr_.ball_security)))
-            * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power)) * (1 + 2 * kHitFumble * hw); // the hitter goes for the ball (#74)
+            * (closing / 6) * (Scalar(0.6) + Scalar(0.8) * unit(t.r.hit_power)) * (1 + 2 * kHitFumble * hw) // the hitter goes for the ball (#74)
+            * (1 + 2 * kSeekFumble * (unit(cr_.seeks_contact) - Scalar(0.5))); // the carrier who fights for yards exposes it (#74)
         if (rng01() < p_fumble) {
             stats_.fumbled = true;
             // Whoever's closest scoops it up.

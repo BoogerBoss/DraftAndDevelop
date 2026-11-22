@@ -3066,3 +3066,29 @@ the grid probe (2,000 fast-mode games, points a game for the side that has it, g
 
 (T: a tighter arc for the hunter took sacks *down* - the wide arc is the speed rush that beats the tackle - so the
 hunter got the wide one; a 0.3 arc lean put sacks at 12% of dropbacks, too wide a spread.)
+
+**Carriers, receivers and returners** (tendencies step 4, 2026-11-22). L = 0.6 + 0.8 t/100 (0.6 at 1, 1.4 at 20)
+where a "half lean" is named:
+- **Seeks contact** (`seeks_contact`; every carrier, the QB on his own carries): the AI carrier's move mix -
+  juke 0.45 x(2 - L), spin 0.10, stiff-arm 0.30 x L, truck 0.15 x L, rescaled to 1; a big hit's fumble chance
+  x(1 + 1.2 (t/100 - 0.5)) (x1.6 at 20, x0.4 at 1: he fights for yards and exposes the ball); below 10, an AI
+  carrier within 2 yd of the sideline with a defender within 2.5 yd steps out of bounds - every 0.1 s with
+  chance 0.6 x (0.5 - t/100) (0.3 at 1); and the AI QB's slide on a scramble comes with a defender 3 yd x(1 -
+  1.32 (t/100 - 0.5)) away (5 yd at 1, 1 yd at 20). His break tackle, trucking and ball security decide how it goes.
+- **Goes over the middle** (`over_middle`; receivers): a contested catch within 10 yd of the middle pays the
+  contest's cost x(2 - L) - he goes up for it, or shies from the hit - and a tip off his hands there is x L as
+  likely. His hands and ball skills set the base.
+- **Bounce** (`bounce`; the back): in his lane read, a lane outside the hole (toward the sideline he's running
+  to) is worth 1.0 m x (the lean - 1) more (+0.8 m at 20, -0.8 at 1). His vision (the misread) and speed decide
+  whether it's there.
+- **Fair catch** (`fair_catch`; punt returners): he calls it with the nearest coverer 0.55 s x the lean from the
+  catch (0.11 s at 1, 0.99 at 20).
+
+| At 1 / 20 (the rest 10) | What moves | Value |
+|---|---|---|
+| The back seeks contact | yards a carry 4.43 / 4.58; steps out 0.71 / 0 a game; turnovers 1.09 / 1.22 a game | -0.39 / -0.21 |
+| The receivers (and TE) seek contact | step out 2.7 / 0 a game; yards a pass attempt 7.15 / 7.40 | -0.79 / -0.05 |
+| The QB seeks contact | yards per scramble 5.4 / 11.7 | -0.65 / +0.40 |
+| Receivers over the middle | completions 62.5 / 64.3%; yards a pass attempt 7.27 / 7.59; broken up 18.1 / 16.7% | -0.20 / +0.33 |
+| The back bounces | runs taken outside the hole 23 / 39%; yards a carry 4.40 / 4.74; yards before contact 2.55 / 2.87 | -0.74 / +0.07 |
+| The returner fair-catches | fair catches 12 / 58% of punts; taking over at the 24.9 / 23.3 | -0.62 / -0.30 |

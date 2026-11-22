@@ -28,6 +28,7 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+constexpr Scalar kBounce = Scalar(1.0);     // m of lane room per unit of the bounce lean (#74)
 constexpr Scalar kHunterLate = Scalar(0.8); // s at 100: how long a sack hunter rushes upfield on a run before he plays it (#74)
 constexpr Scalar kSlideNear = Scalar(3); // yd: an AI QB on a scramble gives himself up with a defender this close (Rob 2026-11-22)
 // The slip screen: the linemen on the back's side let their men go this long after the snap (s; T).
@@ -1200,6 +1201,7 @@ void PassPlay::step(const Input* human)
         report_.time_to_throw = w_.time();
         SkillRatings q;
         q.weight = setup_.qb.weight;
+        q.seeks_contact = setup_.qb.seeks_contact; // (#74: the QB's own, on his carries)
         q.elusiveness = 40;
         q.break_tackle = 55;
         q.ball_security = 75;
@@ -1469,6 +1471,7 @@ bool PassPlay::option_mesh()
             report_.time_to_throw = w_.time();
             SkillRatings q;
             q.weight = setup_.qb.weight;
+            q.seeks_contact = setup_.qb.seeks_contact; // (#74: the QB's own, on his carries)
             q.elusiveness = 60;
             q.break_tackle = 50;
             q.ball_security = 65;
@@ -2142,8 +2145,14 @@ void PassPlay::resolve_ball()
             // always the edge of it - so nearly every catch paid the whole awkward-ball penalty:
             // a routine uncontested catch was held 88% of the time.)
             const Scalar placed = 1 - clamp(length(Vec2{ball_target_.x, ball_target_.y} - b.pos) / kReach, Scalar(0), Scalar(1));
+            // Goes over the middle (#74): in traffic between the numbers (within 10 yd of the middle) he goes up
+            // for it - the contest's cost x(2 - L) - or shies from it, L = 0.6 at 0 to 1.4 at 100; off his hands
+            // there a tip is x L more likely (he got his hands to it). His hands and ball skills set the base.
+            const bool middle = abs(ball_target_.y) < yards(10);
+            const Scalar Lm = middle ? Scalar(0.6) + Scalar(0.8) * unit(setup_.receivers[ri].over_middle) : Scalar(1);
+            const Scalar mid_brave = 2 - Lm;
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
+                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
                 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
                 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
@@ -2181,7 +2190,7 @@ void PassPlay::resolve_ball()
                 // a sixth of interceptions come off tipped balls).
                 if (closest_k < 7) {
                     const Scalar w = (2 - closest) / 2;
-                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w) {
+                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm) {
                         report_.ball_play = 4;
                         report_.tipped = true;
                         end(PassOutcome::Interception);
@@ -2205,6 +2214,7 @@ void PassPlay::resolve_ball()
 void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
 {
     carrier_ = carrier;
+    carrier_seek_ = rr.seeks_contact; // (#74: steps out near the sideline when he avoids contact)
     ball_.state = BallState::Held;
     ball_.holder = carrier;
     phase_ = PlayPhase::AfterCatch;
@@ -2224,7 +2234,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
         }
     }
     contact_ = std::make_unique<ContactSystem>(w_, carrier_,
-                                               CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it},
+                                               CarrierRatings{rr.elusiveness, rr.break_tackle, rr.ball_security, rr.trucking, rr.balance, rr.reach_for_it, rr.seeks_contact},
                                                tacklers, yards(setup_.yards_to_goal), is_run() ? 0 : kTicksPerSecond * 3 / 10);
     if (setup_.to_go > 0) contact_->set_line_to_gain(yards(Scalar(setup_.to_go)));
 }
@@ -2877,6 +2887,7 @@ void PassPlay::scramble()
     }
     SkillRatings q;
     q.weight = setup_.qb.weight;
+    q.seeks_contact = setup_.qb.seeks_contact; // (#74: the QB's own, on his carries)
     q.elusiveness = 60;
     q.break_tackle = 50;
     q.ball_security = 65;
@@ -2996,6 +3007,12 @@ Vec2 PassPlay::run_direction()
             Scalar truth = room;
             if (lane == key_lane) score += Scalar(1.5); // what his key told him
             if (dy != 0) score -= Scalar(1.0);
+            // Bounce (#74): a lane outside the hole (toward the sideline he's running to) is worth kBounce
+            // x (the lean - 1) m more to him - +0.8 m at 20, -0.8 at 1; his vision and speed decide if it works.
+            {
+                const Scalar side = gap_scheme_ ? gps : (rcn.hole_y >= 0 ? Scalar(1) : Scalar(-1));
+                if (dy * side > 0) score += kBounce * (tendency_lean(setup_.receivers[4].bounce) - 1);
+            }
             if (abs(dy) > 3 && !wide && !gap_scheme_) score -= Scalar(3) * (1 - vis); // the inside cutback: seen by backs with vision
             if (!first_read && abs(y - current) < Scalar(0.1)) score += Scalar(0.8);
             score -= Scalar(0.15) * abs(y - c.pos.y);
@@ -3008,6 +3025,10 @@ Vec2 PassPlay::run_direction()
             best_truth = max(best_truth, truth);
         }
         misread_ = chosen_truth < best_truth - Scalar(0.3); // his vision put him in a worse lane than the roomiest
+        {
+            const Scalar side = gap_scheme_ ? gps : (rcn.hole_y >= 0 ? Scalar(1) : Scalar(-1));
+            report_.bounced = (hole_y_ - yards(rcn.hole_y)) * side > yards(1); // outside the designed hole (#74 style stat)
+        }
     }
     Vec2 dir;
     Scalar throttle = 1;
@@ -3238,14 +3259,30 @@ void PassPlay::after_step()
     }
     // The slide (Rob 2026-11-22: scrambles at the league average): an AI QB on a scramble, a yard past
     // the line, gives himself up when a defender closes within kSlideNear - down where he is, no hit.
+    // Seeks contact (#74): he slides with the defender kSlideNear x (1 - 0.66 x 2 (t - 0.5)) away - 5 yd
+    // for the QB who avoids every hit, 1 yd for the one who takes them.
     if (report_.scramble && carrier_ == qb_ && !human_now_ && c.pos.x > yards(1)) {
+        const Scalar slide_near = kSlideNear * (1 - Scalar(0.66) * 2 * (unit(setup_.qb.seeks_contact) - Scalar(0.5)));
         for (BodyId d : defenders_) {
             const Body& b = w_.body(d);
-            if (!b.is_down() && length(b.pos - c.pos) < yards(kSlideNear)) {
+            if (!b.is_down() && length(b.pos - c.pos) < yards(slide_near)) {
                 report_.slid = true;
                 end(PassOutcome::Complete);
                 return;
             }
+        }
+    }
+    // Stepping out (#74 seeks contact, below 10): an AI carrier within 2 yd of the sideline with a defender
+    // closing within 2.5 yd goes out of bounds rather than take the hit - every 0.1 s, chance 0.6 x (0.5 -
+    // t) (0.3 at 0). From 10 up he fights for the yards, as before.
+    if (carrier_seek_ < 50 && !human_now_ && abs(c.pos.y) > kSideline - yards(2) && !c.is_down() && w_.tick() % 6 == 0) {
+        bool near = false;
+        for (BodyId d : defenders_) near = near || (!w_.body(d).is_down() && length(w_.body(d).pos - c.pos) < yards(2.5));
+        if (near && rng01() < Scalar(0.6) * (Scalar(0.5) - unit(carrier_seek_))) {
+            report_.out_of_bounds = true;
+            report_.stepped_out = true;
+            end(PassOutcome::Complete);
+            return;
         }
     }
     if (report_.run && report_.contact_yards < 0 && contact_ && contact_->stats().attempts > 0)
