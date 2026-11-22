@@ -676,8 +676,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Commissioner save with a permanent badge, no different from starting in Commissioner mode (Rob 2026-11-18). **No rewind, no ironman; autosave after every major event**; one save per franchise;
   versioned saves that never break. Presets Hands-on / Balanced / President for delegation.
 - **Speed (08 X7; 09):** a league season in about a minute; ~5 minutes of management a week when simming.
-- **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings and
-  systems explained (factors and direction, not formulas). The player page also shows a peak-and-decline projection
+- **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings, a
+  **Contract helper** (common contract methods and cap moves with worked examples, linked by ⓘ from every contract
+  part; #45, Rob 2026-11-21) and systems explained (factors and direction, not formulas). The player page also shows a peak-and-decline projection
   (09 6a).
 - **Layout:** see 09 "The layout".
 - v1: stages 4–6; editors, Commissioner, import/export stage 7; scenario mode later.

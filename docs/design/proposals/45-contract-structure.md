@@ -169,6 +169,8 @@ base, bonuses, guarantees, incentives, escalators, options and void years.
 - **Practice-squad protection scope** to the weekly rule is already queued (mgmt queue item 7).
 
 ## Part B: the screens
+- **Contract helper (Rob 2026-11-21):** a Handbook section (09 6f) explaining common contract methods and cap moves
+  with worked examples; every builder part, quick-offer shape and Contract-tab action has an ⓘ linking to its entry.
 - **Negotiation (09 5a):** the quick offer's shape picker; **fit marks** beside what matters to him; the Advanced
   builder's parts show **his value** of each part beside **your cost**; a role-term picker; incentives with **his odds** and
   **your staff's odds** side by side (the bet made visible).
