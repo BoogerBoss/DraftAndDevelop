@@ -513,7 +513,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   you've treated him, location), shaped by personality and preferences; each reason fades (benching ~4 weeks, a broken
   promise a season). Reasons show as **+ or −, never a number** (05; Rob 2026-11-18).
 - **Morale levels, on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
-  ~−5, occasional loafing · Checked out −10 or worse, loafing, freelancing, ignoring calls. Professionalism limits it.
+  ~−5, occasional loafing · Checked out −10, loafing (freelancing moved to buy-in, #87). Professionalism limits it.
   Film and practice reports spot loafing (clears morale fog).
 - **Teammates (05 L4, Rob 2026-11-18):** morale spreads on the field **only within a social group or from a player high
   in the hierarchy**; small, both ways; shown in Why?.
