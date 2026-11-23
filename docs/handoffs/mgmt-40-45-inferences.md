@@ -227,3 +227,38 @@ placeholders to tune; each line names where it lives._
 - **C49. The pre-window interest word** (`interest_word`, from 00 §13): his pull toward you at his ask (no money
   edge), fogged by up to 8 % (less with agents you get on with): Open to you / Interested / Unsure / Unlikely.
 - **C50. Soak checks** (`fa`): verbal agreements that fell through (1–10 %), visits declined (10–50 %).
+
+## Milestone 7: trades and the rest (#40 A6–A10, A11's delegation limits)
+- **C51. The trade finder** (`trade_tools.h`) prices everything with your staff's values (`player_trade_value` from
+  your team's view, the owner's tag ask included), never the other GM's thinking: target a player (his team's likely
+  packages), a position (up to 8 partners, the best player there on each), or shop your own (partners by their need).
+  Packages: the smallest single asset that covers his price (+5 %), the best two-asset pair, and a picks-only one;
+  every package passes the trade rules. You don't pay with the position you're trying to fill.
+- **C52. The trade block** = players whose team put Listening or For sale on them (public). **Trade tags** are
+  messages only (Rob): Untouchable (new, ~1.6× the ask, rare calls) and Not for sale (~1.25×) cost nothing to trade
+  now; the promise tags (Franchise player, Cornerstone) keep their break cost until #7 reworks promises.
+- **C53. Incoming offers:** headless management has no "your team" yet, so `World::userTeam` names it ("" in every
+  soak: all 32 teams are AI). An AI offer to that team becomes a to-do item (2 days; on deadline day, that day) instead
+  of executing; `respond_to_offer` accepts or declines; expired offers are dropped daily. Stopping the sim on deadline
+  and draft day is the to-do list's job (queue 5). "Counter" is the existing "What would make this work?".
+- **C54. The undrafted scramble** (`udfa_scramble`, `draft/udfa.json`): 12 rounds; each team's budget 0.088 % of the cap;
+  a team bids on its top 2 unsigned prospects on its own board each round (30 % of what's left, then 15 %; at least
+  $5K); a prospect takes the best of bonus, opportunity and coaching (signing reasons), and reputation. Teams then fill
+  the rest of the 90 as before (young free agents, a few veterans). Guaranteed base in undrafted deals isn't offered
+  yet. The old fixed bonus by true overall stays only as the fallback deal outside the scramble.
+- **C55. Holdouts' money side:** players set to hold out skip mandatory minicamp and pay the figures' minicamp fines
+  (the team keeps them); each day away forfeits 0.25 % of this season's prorated bonus (credited to the team's cap next
+  season); 4 % of holdouts last past the cut-down, 1–6 weeks into the season; a player holding out is worth 90 % of his
+  value in a trade. The ladder and mood stay #6's.
+- **C56. The no-trade clause** (`Contract::noTrade`) blocks a trade unless he waives it for that destination (50 %
+  base, ±25 % by their playoff odds, ±15 % a starting role there or not, ±15 % by how the place fits what matters to
+  him, +30 % if he's unhappy; fixed per player, destination and week). AI teams grant one to a top-3 player at his
+  position who has a tough agent or loyalty 15+. #45's valuation of the clause in his ask isn't in (log: the clause
+  is granted to the players who ask, not traded for money yet).
+- **C57. Permission to seek a trade** puts him For sale (his agent shops him; AI callers come more often by the tag)
+  and pleases him (a new mood reason, "Allowed to find a new team"). AI teams don't grant it on their own (trade
+  requests already put unhappy players For sale).
+- **C58. Delegated-GM limits** (`World::delegationLimits`): a guarantee over a set amount or trading away a first-round
+  pick needs your approval; the check is in place for the to-do list (queue 5) to use.
+- **C59. Soak checks:** undrafted budgets used (0.6–1.0 of budget), holdouts lasting into the season (0–2, fail above
+  6), no-trade clauses in force (1–40).

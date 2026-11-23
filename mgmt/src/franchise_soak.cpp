@@ -540,6 +540,20 @@ void take_season_snapshot(World& w)
             roles += !c.role.empty();
         }
         cap["betPct"] = deals ? r2(100.0 * bets / deals) : 0.0;
+        // #40 A8 / A9 / A10: undrafted budgets used, holdouts that ran into the season, no-trade clauses in force
+        {
+            double used = 0;
+            int n = 0;
+            if (auto u = w.udfaBudgetUsed.find(cs); u != w.udfaBudgetUsed.end())
+                for (const auto& [t, sh] : u->second) { used += sh; ++n; }
+            cap["udfaBudgetUsed"] = n ? r2(used / n) : -1.0;
+            int into = 0, clauses = 0;
+            const int cut = w.year.day_of("cutdown");
+            for (const auto& [pid, f] : w.files) into += f.holdoutUntil > cut;
+            for (const auto& [cid, c] : w.contracts) clauses += c.noTrade;
+            cap["holdoutsIntoSeason"] = into;
+            cap["noTradeClauses"] = clauses;
+        }
         cap["rolePct"] = deals ? r2(100.0 * roles / deals) : 0.0;
     }
     cap["deadPctMean"] = r2(mean(deadShare));
@@ -946,6 +960,9 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             for (const auto& s : w.faLog) verbals += s.how == "verbal agreement";
             add("fa", "Verbal agreements that fell through (%)", fell + verbals ? 100.0 * fell / (fell + verbals) : 0.0, 1, 10);
         }
+        add("fa", "Undrafted bonus budgets used (share, mean)", avg([](const Json& s) { const double v = s.at("cap").value("udfaBudgetUsed", -1.0); return v < 0 ? 0.0 : v; }), 0.6, 1.0);
+        add("churn", "Holdouts lasting into the season", avg([](const Json& s) { return s.at("cap").value("holdoutsIntoSeason", 0.0); }), 0, 2, -1e18, 6);
+        add("contracts", "No-trade clauses in force", avg([](const Json& s) { return s.at("cap").value("noTradeClauses", 0.0); }), 1, 40);
         add("fa", "Visits declined (%)", avg([](const Json& s) {
                 const double v = s.at("churn").value("visit", 0.0), d = s.at("churn").value("visit_declined", 0.0);
                 return v + d > 0 ? 100.0 * d / (v + d) : 0.0;

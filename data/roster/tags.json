@@ -14,7 +14,10 @@
     { "id": "developing",       "label": "Developing",       "promise": "develop", "ai": { "ask": 1.05, "offerRate": 0.8 },  "mood": 0,  "breakCost": 1, "maxPerTeam": 6 },
     { "id": "bridge",           "label": "Bridge",           "promise": "start",   "ai": { "ask": 0.95, "offerRate": 1.0 },  "mood": 0,  "breakCost": 2, "maxPerTeam": 2 },
     { "id": "veteran_leader",   "label": "Veteran leader (mentor)", "promise": "mentor", "ai": { "ask": 1.1, "offerRate": 0.6 }, "mood": 2, "breakCost": 2, "maxPerTeam": 3 },
-    { "id": "not_for_sale",     "label": "Not for sale",     "promise": "keep",    "ai": { "ask": 1.5,  "offerRate": 0.1 },  "mood": 1,  "breakCost": 5, "maxPerTeam": 5 },
+    // #40 (Rob 2026-11-21): the four trade tags are messages to other GMs only (no cost to trade him): Untouchable asks
+    // ~1.6x before an offer reaches you, Not for sale ~1.25x; Listening and For sale draw more calls.
+    { "id": "untouchable",      "label": "Untouchable",      "promise": "none",    "ai": { "ask": 1.6,  "offerRate": 0.05 }, "mood": 1,  "breakCost": 0, "maxPerTeam": 3 },
+    { "id": "not_for_sale",     "label": "Not for sale",     "promise": "none",    "ai": { "ask": 1.25, "offerRate": 0.2 },  "mood": 1,  "breakCost": 0, "maxPerTeam": 5 },
     { "id": "listening",        "label": "Listening",        "promise": "none",    "ai": { "ask": 1.0,  "offerRate": 1.8 },  "mood": -1, "breakCost": 0, "maxPerTeam": 6 },
     { "id": "for_sale",         "label": "For sale",         "promise": "none",    "ai": { "ask": 0.8,  "offerRate": 3.0 },  "mood": -3, "breakCost": 0, "maxPerTeam": 8 }
   ],

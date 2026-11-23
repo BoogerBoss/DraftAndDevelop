@@ -46,7 +46,11 @@ void ai_season_end(World& w);                 // futures deals; practice squads 
 bool ai_make_cap_room(World& w, const std::string& team, Money need, bool allowRelease = true);
 void ai_cap_compliance(World& w);
 int ai_dead_weight_cuts(World& w); // #40 A1 / #10: dead weight released at the new league year when the planner prices it
-int ai_front_load(World& w); // MG24P: well under the cap before camp -> front-load multi-year deals
+int ai_front_load(World& w);
+// #40 A8: the undrafted scramble (signs up to `target` a team); returns how many signed
+int udfa_scramble(World& w, int target);
+// a team's practice-squad / roster-fill value of a player (young players with room to grow)
+double ps_value(const World& w, const Player& p, const std::string& team); // MG24P: well under the cap before camp -> front-load multi-year deals
 Money front_load_contract(World& w, const std::string& id, Money budget); // later base salaries into this season; returns what moved
 void ai_tags(World& w);
 void ai_fifth_year_options(World& w);

@@ -36,7 +36,11 @@
   // seasons; under the daily-fine rules most report and refuse to practise (hold in): only ambition >=
   // `holdOutAmbition` with professionalism <= `holdOutMaxProfessionalism` stays away.
   "holdout": { "marketRatio": 2.0, "minOverall": 82, "maxYearsLeft": 2, "ambitionMin": 14, "teamExtendChance": 0.85,
-               "minAccrued": 3, "holdOutAmbition": 17, "holdOutMaxProfessionalism": 8 },
+               "minAccrued": 3, "holdOutAmbition": 17, "holdOutMaxProfessionalism": 8,
+               "inSeasonChance": 0.04, "inSeasonMaxWeeks": 6, "forfeitPerDay": 0.0025 },
+  // #40 A9: a holdout rarely (inSeasonChance) lasts past the cut-down, 1..inSeasonMaxWeeks weeks; each day away forfeits
+  // forfeitPerDay of this season's prorated bonus (credited to the team's cap next season); players set to hold out
+  // skip the mandatory minicamp and are fined figures.json fineMinicamp (the team keeps it).
   // MG24M: AI teams extend young core starters early, from the end of a player's third season (the rules'
   // first chance), before camp: overall >= minOverall, age <= maxAge, on his rookie deal. Chance per camp
   // = chance x (1 - ruthlessPerPoint x (ruthless - 10)) x (1 + capPlanningPerPoint x (GM cap_management - 10)).

@@ -387,6 +387,20 @@ Contract rookie_contract(const World& w, const Player& p, const std::string& tea
     return c;
 }
 
+Contract udfa_contract(const World& w, const Player& p, const std::string& team, int season, Money bonus)
+{
+    Contract c = udfa_contract(w, p, team, season);
+    if (!full_model(w)) return c;
+    c.bonuses.clear();
+    for (auto& y : c.years) y.proration = 0;
+    if (bonus > 0) {
+        const int years = static_cast<int>(c.years.size());
+        c.bonuses.push_back({"signing", bonus, season, years});
+        prorate(c, bonus, season, years);
+    }
+    return c;
+}
+
 Contract udfa_contract(const World& w, const Player& p, const std::string& team, int season)
 {
     Contract c;

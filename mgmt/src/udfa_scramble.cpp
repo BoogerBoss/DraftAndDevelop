@@ -1,0 +1,72 @@
+// #40 A8 the undrafted scramble (09 5d): after the last pick, in rounds. Each team has a signing-bonus budget (a share
+// of the cap) shared across its undrafted signings; it bids on the best prospects on its own board; each prospect
+// chooses by money, opportunity on the depth chart (#11's projection: his projected role there), coaching and the
+// team's reputation. Replaces the turn order by draft order with a fixed bonus. Settings: draft/udfa.json.
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+#include "footballmgmt/contracts.h"
+#include "footballmgmt/fa_engine.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/negotiation.h"
+#include "footballmgmt/roster.h"
+
+namespace fmgmt {
+
+int udfa_scramble(World& w, int target)
+{
+    const Json& U = w.dir.load("draft/udfa.json");
+    const int s = cap_season(w);
+    const Money budget = static_cast<Money>(U.value("budgetShare", 0.00088) * static_cast<double>(league_cap(w, s)));
+    std::map<std::string, Money> left;
+    for (const auto& t : w.L.teams) left[t.id] = budget;
+    int signed_ = 0;
+    const int rounds = U.value("rounds", 12), bidsPerRound = U.value("bidsPerRound", 2);
+    for (int round = 0; round < rounds; ++round) {
+        // each team bids on the best unsigned prospects on its own board (its own read)
+        struct Bid { std::string team; Money bonus = 0; };
+        std::map<std::string, std::vector<Bid>> bids;
+        for (const auto& t : w.L.teams) {
+            if (w.count(t.id, Status::Roster) >= target) continue;
+            std::vector<std::pair<double, std::string>> board;
+            for (const auto& p : w.st.players)
+                if (p.status == Status::DraftProspect && p.classYear <= w.year.season) board.push_back({ps_value(w, p, t.id), p.id});
+            std::stable_sort(board.begin(), board.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            for (int k = 0; k < bidsPerRound && k < static_cast<int>(board.size()); ++k) {
+                // the bonus: a share of what's left, more for the first target; at least the minimum bid if there's budget
+                const double share = k == 0 ? U.value("firstShare", 0.3) : U.value("nextShare", 0.15);
+                Money bonus = static_cast<Money>(static_cast<double>(left[t.id]) * share) / 1000 * 1000;
+                if (bonus < U.value("minBid", 0)) bonus = std::min<Money>(left[t.id], U.value("minBid", 0));
+                bids[board[static_cast<std::size_t>(k)].second].push_back({t.id, bonus});
+            }
+        }
+        if (bids.empty()) break;
+        bool any = false;
+        for (const auto& [id, list] : bids) {
+            Player* p = w.player(id);
+            if (!p || p->status != Status::DraftProspect) continue;
+            // he chooses: money, then opportunity and coaching (signing reasons), then the team's reputation
+            const Bid* best = nullptr;
+            double bestScore = -1e18;
+            for (const auto& b : list) {
+                if (w.count(b.team, Status::Roster) >= target) continue;
+                const double score = static_cast<double>(b.bonus) / U.value("moneyPer", 10000.0) + U.value("opportunityWeight", 100.0) * (signing_reasons_factor(w, b.team, *p) - 1.0) +
+                                     U.value("reputationWeight", 50.0) * rep_effect(w, b.team, "faInterest");
+                if (score > bestScore || (score == bestScore && best && b.team < best->team)) { bestScore = score; best = &b; }
+            }
+            if (!best) continue;
+            w.pendingContract = udfa_contract(w, *p, best->team, s, best->bonus);
+            if (sign_player(w, best->team, id, Status::Roster, "udfa").empty()) {
+                left[best->team] -= best->bonus;
+                ++signed_;
+                any = true;
+            }
+        }
+        if (!any) break;
+    }
+    for (const auto& [team, l] : left) w.udfaBudgetUsed[s][team] = static_cast<double>(budget - l) / static_cast<double>(std::max<Money>(1, budget));
+    return signed_;
+}
+
+} // namespace fmgmt

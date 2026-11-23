@@ -58,6 +58,7 @@ struct ContractTerms {
 Contract build_contract(const World& w, const Player& p, const std::string& team, const std::string& kind, int firstSeason, const ContractTerms& t);
 Contract rookie_contract(const World& w, const Player& p, const std::string& team, int round, int overallPick, int season);
 Contract udfa_contract(const World& w, const Player& p, const std::string& team, int season);
+Contract udfa_contract(const World& w, const Player& p, const std::string& team, int season, Money bonus); // #40 A8: the scramble's bid
 Contract minimum_contract(const World& w, const Player& p, const std::string& team, int season, int years = 1, const std::string& kind = "minimum");
 Contract practice_squad_contract(const World& w, const Player& p, const std::string& team, int season);
 // The terms an AI GM offers a veteran at market value (MG20 negotiation moves them).

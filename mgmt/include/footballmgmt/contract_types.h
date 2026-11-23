@@ -73,6 +73,7 @@ struct Contract {
     Money optionBonus = 0;
     bool offsets = false;
     std::string role;
+    bool noTrade = false; // #40 A10: a no-trade clause (blocks a trade unless he waives it)
 
     ContractYear* year(int season);
     const ContractYear* year(int season) const;

@@ -76,6 +76,7 @@ void resolve_promises(World& w); // season end
 // --- holdouts (R13) and AI re-signing through negotiation
 void holdouts_at_camp(World& w);
 void holdouts_daily(World& w);
+void holdouts_minicamp(World& w); // #40 A9
 // Tuning (Rob, 2026-11-21: stars reach FA too often): a premium star is a top-N player (the team's view) at a
 // premium position (#9: QB, WR, CB, Edge, LT) inside that position's age limit (negotiation.json starRetention.premium).
 // AI teams re-sign, extend and tag these more readily.

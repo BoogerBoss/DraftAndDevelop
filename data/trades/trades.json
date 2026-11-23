@@ -1,4 +1,13 @@
 {
+  // #40 A6-A10 (trade_tools.h): the finder shows up to finder.partners partners, 3 packages each, priced by your staff's
+  // values (a margin over their read of his price); incoming offers to you last offers.deadlineDays (deadline day: that
+  // day); the no-trade clause is waived with chance base + contender x (their playoff odds - 0.5) x 2 +- role (a
+  // starter's job or not) + location x his fit where it matters to him + unhappy (if he is), 2-98 %; a player holding
+  // out is worth holdout.tradeDiscount of his value in a trade.
+  "finder": { "partners": 8, "margin": 0.05 },
+  "offers": { "deadlineDays": 2 },
+  "noTrade": { "loyaltyFrom": 15, "base": 0.5, "contender": 0.25, "role": 0.15, "location": 0.15, "unhappy": 0.3 },
+  "holdout": { "tradeDiscount": 0.9 },
   // Trades and AI GMs (Topic 3 F, R7, B9; MG22). One trade AI for everyone (#38); values are in draft
   // pick-chart points (data/draft/draft.json) so players and picks share one currency.
   // A player's base value: unit x growth^((effective overall - pivot) / step). Effective overall adds a share

@@ -6,6 +6,7 @@
 #include "footballmgmt/contract_value.h"
 #include "footballmgmt/contract_bets.h"
 #include "footballmgmt/fa_engine.h"
+#include "footballmgmt/trade_tools.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -65,6 +66,7 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
     const ContractTerms t = shape_terms(w, *p, o.apy, o.years, o.shape, o.voidYears); // #45 A1: the offer's shape
     Contract c = build_contract(w, *p, o.team, "veteran", cap_season(w), t);
     add_terms(w, *p, c, o.escalator, o.role); // #45 A4 / A6
+    c.noTrade = wants_no_trade(w, *p);       // #40 A10
     w.pendingContract = c;
     const std::string err = sign_player(w, o.team, o.playerId, Status::Roster, "sign");
     if (!err.empty()) return err;

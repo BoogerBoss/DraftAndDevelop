@@ -27,6 +27,8 @@ add_library(footballmgmt
     src/contract_value.cpp
     src/contract_bets.cpp
     src/fa_engine.cpp
+    src/trade_tools.cpp
+    src/udfa_scramble.cpp
     src/expiring.cpp
     src/season.cpp
     src/player.cpp
@@ -128,6 +130,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_contract_value.cpp
         tests/test_contract_bets.cpp
         tests/test_fa_engine.cpp
+        tests/test_trade_tools.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp

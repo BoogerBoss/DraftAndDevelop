@@ -5,6 +5,7 @@
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_value.h"
 #include "footballmgmt/contract_bets.h"
+#include "footballmgmt/trade_tools.h"
 
 #include <algorithm>
 #include <cmath>
@@ -350,6 +351,7 @@ NegotiationResult negotiate_extension(World& w, const std::string& team, const s
         return r;
     }
     if (escalator > 0 || !roleTerm.empty()) add_terms(w, *p, w.contracts.at(id), escalator, roleTerm); // #45 A4 / A6
+    if (wants_no_trade(w, *p)) w.contracts.at(id).noTrade = true; // #40 A10: a star who asks gets a no-trade clause
     if (early) rep_event(w, team, "pays_own");
     for (const auto& pr : o.promises) make_promise(w, team, id, pr, cap_season(w) + 1);
     return r;
@@ -470,6 +472,9 @@ void holdouts_at_camp(World& w)
         }
         PlayerFile& f = w.file(id);
         f.holdoutUntil = std::min(w.year.day_of("cutdown") - 1, w.today + 7 + r.below(35));
+        // #40 A9: rarely a holdout lasts past the cut-down into the season (a few weeks)
+        if (r.chance(H.value("inSeasonChance", 0.04)))
+            f.holdoutUntil = w.year.day_of("cutdown") + 7 * r.range(1, H.value("inSeasonMaxWeeks", 6));
         const bool stayAway = trait(w, *p, "financial_ambition") >= H.value("holdOutAmbition", 17) && trait(w, *p, "professionalism") <= H.value("holdOutMaxProfessionalism", 8);
         if (!stayAway) {
             f.holdIn = true;
@@ -479,6 +484,28 @@ void holdouts_at_camp(World& w)
             w.log_tx(team, "holdout", id, "stays away from camp");
             add_rumour(w, team, id, "holdout", 0.7, p->name() + " may stay away from " + w.L.team(team).fullName + " until his deal is fixed"); // AV8
         }
+    }
+}
+
+// #40 A9: the mandatory minicamp: players set to hold out skip it and are fined per day (the team keeps it).
+void holdouts_minicamp(World& w)
+{
+    const Json& H = w.negotiationData.at("holdout");
+    const int s = cap_season(w);
+    for (auto& [id, c] : w.contracts) {
+        Player* p = w.player(id);
+        if (!p || p->status != Status::Roster || p->teamId != c.teamId || c.kind == "practice_squad" || c.kind == "rookie") continue;
+        if (seen_overall(w, c.teamId, *p) < H.at("minOverall").get<int>()) continue;
+        int left = 0;
+        for (const auto& y : c.years) left += y.season >= s && !y.isVoid && !y.option;
+        if (left > H.at("maxYearsLeft").get<int>()) continue;
+        if (static_cast<double>(market_apy(w, *p, s)) / static_cast<double>(std::max<Money>(1, cap_hit(w, c, s))) < H.at("marketRatio").get<double>()) continue;
+        if (trait(w, *p, "financial_ambition") < H.value("holdOutAmbition", 17) || trait(w, *p, "professionalism") > H.value("holdOutMaxProfessionalism", 8)) continue;
+        Money fine = 0;
+        for (Money m : w.figures.fineMinicamp) fine += m;
+        if (fine <= 0) continue;
+        w.teams[c.teamId].cap.cash[s] -= fine;
+        w.log_tx(c.teamId, "minicamp_absence", id, "skipped mandatory minicamp: fined $" + std::to_string(fine / 1000) + "K");
     }
 }
 
@@ -492,6 +519,15 @@ void holdouts_daily(World& w)
             // daily camp fine (the team keeps it)
             const bool rookie = w.contracts.count(id) && w.contracts.at(id).kind == "rookie";
             w.teams[p->teamId].cap.cash[cap_season(w)] -= rookie ? w.figures.fineCampRookie : w.figures.fineCampVet;
+            // #40 A9: he forfeits a share of this season's prorated bonus for each day away (credited to the team's cap
+            // next season, the pro rule)
+            if (auto c = w.contracts.find(id); c != w.contracts.end())
+                if (const ContractYear* y = c->second.year(cap_season(w)); y && y->proration > 0) {
+                    const Json& H = w.negotiationData.at("holdout");
+                    const Money part = static_cast<Money>(static_cast<double>(y->proration) * H.value("forfeitPerDay", 0.0025));
+                    w.teams[p->teamId].cap.adjustments[cap_season(w) + 1] -= part;
+                    f.forfeited += part;
+                }
         }
         if (w.today >= f.holdoutUntil) {
             if (f.reserve == Reserve::DidNotReport) activate_from_reserve(w, p->teamId, id);

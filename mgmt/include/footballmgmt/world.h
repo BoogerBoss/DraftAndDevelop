@@ -342,6 +342,8 @@ struct PlayerFile {
     int tagDay = -1;
     bool june1Designated = false;      // released with a post-June-1 designation (contracts.h)
     std::string offsetTeam;            // #45 A5: released from a deal with offsets: his old team (cleared when he signs)
+    bool tradePermission = false;      // #40 A10: allowed to seek a trade (his agent shops him)
+    Money forfeited = 0;               // #40 A9: bonus forfeited holding out (career)
     std::string franchiseTag;          // franchise | exclusive | transition, the season it applies to
     int franchiseTagSeason = 0;
     int proBowls = 0, allPros = 0;     // career honours (original ballot)
@@ -559,6 +561,26 @@ public:
     int hour = 0;
     // #40 A5: free-agent visits (player -> teams he visited) and each team's visits today (day, count)
     std::map<std::string, std::set<std::string>> faVisits;
+    // #40 A6 incoming AI trade offers to the user's team (to-do items with a deadline); the user's team ("" none: every
+    // team is AI, as in the soaks)
+    struct IncomingOffer {
+        int id = 0;
+        std::string from, to, kind;
+        std::vector<std::string> fromPlayers, toPlayers, fromPicks, toPicks;
+        int day = 0, deadline = 0;
+    };
+    std::vector<IncomingOffer> incomingOffers;
+    int nextOfferId = 0;
+    std::string userTeam;
+    // #40 A11 the delegated GM's limits per team (deals beyond come to you)
+    struct DelegationLimits {
+        bool on = true;
+        Money maxGuarantee = 0;      // a deal guaranteeing more needs your approval (0 = no limit)
+        bool firstRoundPicks = true; // trading away a first-round pick needs your approval
+    };
+    std::map<std::string, DelegationLimits> delegationLimits;
+    // #40 A8 the share of each team's undrafted bonus budget used, by season
+    std::map<int, std::map<std::string, double>> udfaBudgetUsed;
     std::map<std::string, std::pair<int, int>> faVisitCount;
     std::map<std::string, int> agentRelation;
     // free agency (MG21)

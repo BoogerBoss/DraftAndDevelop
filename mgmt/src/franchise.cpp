@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_bets.h"
+#include "footballmgmt/trade_tools.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
@@ -98,7 +99,7 @@ std::vector<std::string> draft_order_after(const World& w, const SeasonResult& s
     return order;
 }
 
-double ps_value(const World& w, const Player& p, const std::string& team)
+double ps_value_impl(const World& w, const Player& p, const std::string& team)
 {
     // practice squads favour young players with room to grow
     return w.value(p, team) + 0.4 * std::max(0, p.potential(w.pd) - p.overall) - 0.8 * std::max(0, p.age - 24);
@@ -303,6 +304,8 @@ void fill_active_roster(World& w, const std::string& team)
 }
 
 } // namespace
+
+double ps_value(const World& w, const Player& p, const std::string& team) { return ps_value_impl(w, p, team); }
 
 std::vector<Player*> keepers(World& w, const std::string& team, const std::string& group)
 {
@@ -564,7 +567,8 @@ void ai_offseason_fill(World& w)
         w.st.nextPlayerId = pg.next_id;
         w.reindex();
     }
-    // undrafted free agents: teams take turns in draft order
+    // #40 A8: the undrafted scramble (budgets, bids, players choose), then the old fill for the rest
+    udfa_scramble(w, target);
     std::map<std::string, int> vetsFilled; // #184: a few veterans per team now, the rest wait for the late market
     for (int round = 0; round < 40; ++round) {
         bool any = false;
@@ -572,7 +576,7 @@ void ai_offseason_fill(World& w)
             if (w.count(team, Status::Roster) >= target) continue;
             Player* best = nullptr;
             for (auto& p : w.st.players)
-                if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value(w, p, team) > ps_value(w, *best, team))) best = &p;
+                if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value_impl(w, p, team) > ps_value_impl(w, *best, team))) best = &p;
             if (!best) { // past the undrafted pool: young free agents, plus up to `fillVeterans` veterans a team (#184)
                 const Json& L = w.faData.at("late");
                 const int maxAge = vetsFilled[team] < L.value("fillVeterans", 99) ? 99 : L.value("fillMaxAge", 99);
@@ -626,7 +630,7 @@ void ai_form_practice_squads(World& w)
             double bestV = -1e9;
             for (Player* p : pool) {
                 if (p->status != Status::FreeAgent) continue;
-                double v = ps_value(w, *p, team);
+                double v = ps_value_impl(w, *p, team);
                 if (auto fi = w.files.find(p->id); fi != w.files.end() && fi->second.lastTeam == team) v += 2.0; // teams keep their own
                 if (practice_squad_veteran(w, p->id)) v -= w.policy.psVeteranMargin;
                 if (v > bestV) {
@@ -655,7 +659,7 @@ void ai_season_end(World& w)
 {
     for (const auto& t : w.L.teams) {
         auto ps = w.on_team(t.id, Status::PracticeSquad);
-        std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return ps_value(w, *a, t.id) > ps_value(w, *b, t.id); });
+        std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return ps_value_impl(w, *a, t.id) > ps_value_impl(w, *b, t.id); });
         for (std::size_t i = 0; i < ps.size(); ++i) {
             if (static_cast<int>(i) < w.policy.futuresPerTeam) sign_futures(w, t.id, ps[i]->id);
             else release_player(w, t.id, ps[i]->id, "season over");
@@ -910,6 +914,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 fa_negotiating_window(W);
             }
             else if (e->id == "june1") fa_june1(W);
+            else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
             else if (e->id == "awards") award_honours(W);
             else if (e->id == "udfa") {
@@ -993,6 +998,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         step = "contracts_daily";
         contracts_daily(W);
         expiring_reminders(W); // #40 A2
+        expire_offers(W);      // #40 A6
         step = "holdouts_daily";
         holdouts_daily(W);
         step = "unsigned_veterans_retire";
