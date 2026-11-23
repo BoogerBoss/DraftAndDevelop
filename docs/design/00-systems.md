@@ -221,7 +221,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **How it changes (02 #19, 2b):** slowly, within a per-season cap: drift toward staff personality (head coach first,
   then coordinators, then position coaches) if he takes coaching (coachability, staff Influence); team culture and
   composition; age (young change fast). **Events change mood and behaviour, never personality.** **Limits (Rob
-  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.35 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no career limit. Mentors, the position room and the team
+  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no career limit. Mentors, the position room and the team
   pull (#8).
 - **Preferences (05 L1, S1, S2):** every player has the full list, importance 1–20 (some with a direction): winning,
   playing time / role, money, contract length, hometown, loyalty, climate, market, scheme fit, home country, taxes,

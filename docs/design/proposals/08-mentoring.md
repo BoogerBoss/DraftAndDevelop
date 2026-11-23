@@ -57,10 +57,12 @@ mentored backup steps in better gelled with that group.
   (new: every player in the young player's position room with more seasons than him pulls toward the room's
   voice-weighted average of their traits, at about **40 % of a mentor's strength**, assigned or not; voice weights
   **Team leaders 4× · Locker room voices 2× · Core players 1× · Low sway 0**; a practice-squad veteran counts half);
-  the **team** (weakest: Team leaders and culture, 02's "team composition"). A toxic veteran who is a voice drags the
-  young players in his room even when a good mentor is assigned; staff flag it ("watch: X's habits are rubbing off on
+  the **team** (weakest: Team leaders and culture, 02's "team composition"). A bad-habits veteran **slows** a young player's gains
+  on the traits where he's bad, by how much his voice outweighs the room's good influences; he **reverses** them only
+  when he dominates the room's voice and there's no strong mentor (the assigned mentor's pull is about 2.5× the
+  room's). The drift-limits section is **approved** (Rob 2026-11-23); staff flag it ("watch: X's habits are rubbing off on
   the young receivers"), fogged through the Character read. Same for AI teams.
-- **Drift limits, all sources together:** **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.35 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23). **No career limit**; the fall-off keeps a whole career
+- **Drift limits, all sources together:** **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23). **No career limit**; the fall-off keeps a whole career
   to about ±6 at most for a player who enters at 21 (a 10 can become about a 16, never a 19).
 - **Questions settled:** groups with dilution (1) yes; both-ways drift (2) yes; the limits (3) as above; mentees'
   leadership growth inside the ×1.1 (4) yes; cross-room for personality only (5) yes; the double practice tick (6)
