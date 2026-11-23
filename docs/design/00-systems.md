@@ -635,6 +635,19 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   and need; all three must come out ahead in their own view. "Add a third team" (a third column in Make a trade, a
   verdict per team) and "Find a third team" on a blocked offer (up to 3 suggestions); AI three-team offers arrive as
   one to-do item; the delegated GM may make them within limits. Rare: 0–3 a season league-wide.
+- **Team direction (#80, approved 2026-11-22; proposals/80-team-direction.md):** five directions, each a horizon
+  weight (this season / next / 2 out / 3 out, placeholders) plus one rule: **Win now** 60/25/10/5, trades future
+  firsts and young players, takes on future cap; **Contending** 45/30/15/10, buys but keeps its first and young core;
+  **Retool** 25/30/30/25, younger where it's even; **Rebuild** 15/25/30/30, sells veterans and extras, protects its
+  young core; **Blow it up** 5/15/35/45, sells anyone past its window (prime starters too), takes bad contracts for
+  picks. The weights replace the GM's win-now lean in #9's value and #40's cap planner and move trades (buyers and
+  sellers), free agency, the draft and depth-chart starts (Rebuild and Blow it up start a young player within 2).
+  **You set yours any time** (staff suggest one with a reason; flipping back and forth more than once a season is
+  noticed as "no plan"); the delegated GM follows it. Reactions: veterans' mood (worst on Blow it up), owner and fan
+  patience for a declared rebuild (Rebuild 2 seasons, Blow it up 3; Blow it up costs the most fan confidence at
+  first), Win now judged hardest for missing the playoffs. **AI teams** pick theirs at the season review and the
+  deadline, shown as the media's read (fogged); **0–3 a season on each extreme**. Public on team pages, power
+  rankings and the trade finder.
 - **Poaching and roster games (#58, approved 2026-11-22; proposals/58-poaching-roster-games.md):** teams poach a
   practice-squad player for a need and a value gap over their weakest player at his position (odds by #44's
   philosophy), replacing the flat weekly chance; the offer is a real 53-man contract (#45). The original team has until
@@ -1203,7 +1216,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     talk (#15) to argue for budget or patience ("rebuild for two years, then contend"); the owner judges it by his
     personality (patience, time horizon) and your track record (#72). Group 9.
 
-80. **Multi-year team direction** (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
+80. ~~**Multi-year team direction**~~ **Done: approved 2026-11-22** (§13; proposals/80-team-direction.md).
+    (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
     contend) that your staff, delegated GM (#44), the media and the owner's goals (#15) all read; how it's set, how
     long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
     theirs. With #62 trade logic (group 6b) or #15 (group 9).
