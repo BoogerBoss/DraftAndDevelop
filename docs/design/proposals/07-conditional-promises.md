@@ -1,8 +1,8 @@
 # #07 Promises with conditions — proposal
 
-_Status: proposal for Rob's review (2026-11-18), **refreshed 2026-11-23**: the "Refresh" section below fits it to
+_Status: **approved by Rob 2026-11-23** (all questions, as refreshed). Proposal 2026-11-18, **refreshed 2026-11-23**: the "Refresh" section below fits it to
 what's been approved since (#40's internal-only promises, #45's contract roles, #5 relationships, #87 room measures,
-#88 talks) and **overrides the older sections where they differ**. Group 7. Not current until approved._
+#88 talks) and **overrides the older sections where they differ**. Group 7._
 
 ## Refresh (2026-11-23)
 **R1. Internal only (Rob 2026-11-21, #40).** A promise is between you and the player, never public (his agent may
@@ -256,30 +256,28 @@ depth chart wouldn't play if he met the target.
 - **Export:** open promises with progress, for the Promises view and the to-do.
 
 ## Questions for Rob
-1. **Missing his own target costs you no credibility?** Recommend **yes**: he didn't earn it.
+1. **Missing his own target costs you no credibility?** **Approved (yes).**
 2. **Breaking a promise after he met the condition costs 1.5× a normal break and writes a Defining memory?**
-   Recommend **yes**: it's the most visible betrayal in the game.
+   **Approved (yes).**
 3. **Conditions only on visible measures (grades, stats, weight, conduct), never ratings or overall?** Recommend
    **yes**: no hidden numbers leak, and the player can see his own progress.
-4. **Ask before a manual depth change breaks a promise (today it breaks silently)?** Recommend **yes**.
+4. **Ask before a manual depth change breaks a promise (today it breaks silently)?** **Approved (yes).**
 5. ~~Limits of 2 open per player and 12 per team?~~ **Replaced by R6:** no caps; belief falls as you promise more.
-   _Recommend yes._
+   **Approved.**
 11. **R2 the old tags:** Day 1 starter → Start; Future starter → Start next season or Start when X leaves; Franchise
     player and Cornerstone → No trade and/or Extension talks; Developing, Bridge and Veteran leader dropped?
-    _Recommend yes._
+    **Approved.**
 12. **R4 start promises over a window** (about 85 % of available games), with excused absences and "tell him first"?
-    _Recommend yes._
+    **Approved.**
 13. **R5 costs as reasons** on his tie with you, morale and credibility (broken after met −40 over 6 years)?
-    _Recommend yes._
-6. **Targets with no promise attached (FM's "set a target" with only praise)?** Recommend **not in v1**: promises
+    **Approved.**
+6. **Targets with no promise attached (FM's "set a target" with only praise)?** **Approved (not in v1).**
    already carry the drama; targets alone would add chores.
-7. **Should coach promises (09 5h) move to this model with #13?** Recommend **yes**.
+7. **Should coach promises (09 5h) move to this model with #13?** **Approved (yes).**
 8. **Consistency:** which practice grade counts for a promise condition (#7) and for the depth chart: the true grade
-   (#31) or the grade your staff report (#28, with reading error)? _Recommend: the shown grade: it is what he and you
-   both see, and #28 already says the shown grade drives decisions._
+   (#31) or the grade your staff report (#28, with reading error)? **Approved.**
 9. **Consistency:** progress words for tracked conditions differ: #7 promises (On track · Behind · Met · Missed …),
    #15 goals (On track · At risk · Off track · Met · Missed), #17 cap floor (On track · Behind · Short), and #15 says
-   owner conditions reuse #7's component. _Recommend: one set, **On track · Behind · Met · Missed** (Short = Missed),
-   with Kept / Broken / Void kept for promises only._
+   owner conditions reuse #7's component. **Approved.**
 10. **Consistency:** his belief now uses #24's likelihood words (Very unlikely → Very likely) in place of Doubtful /
-   Hopeful / Confident. _Recommend: yes._
+   Hopeful / Confident. **Approved.**

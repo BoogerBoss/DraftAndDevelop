@@ -880,6 +880,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    Listening, For sale) are messages to other GMs only; everything else on 03 R2's list (Franchise player,
    Cornerstone, Day 1 starter, Future starter, Developing, Bridge, Veteran leader) is reviewed here as a promise or
    dropped. **Roles offered in contract talks** are #45's lever, not a promise.
+   **Approved 2026-11-23 (proposals/07-conditional-promises.md, refreshed):** internal-only promises (Start, Role,
+   Snap share, Start next season, Start when X leaves, Extension talks, Extension, No trade, Keep a teammate) with
+   optional conditions on visible measures; start promises judged over a window (about 85 % of available games,
+   excused absences, tell him first); close-enough tolerance (base about 5 %, moved by morale, personality and
+   situation; a slope to a full break at about 25 % short); costs as reasons (broken −25 → 0 over 4 years, broken after
+   he met it −40 → 0 over 6, kept +20 over 4); no caps, belief falls as you promise more; the old tags mapped to
+   promises or dropped; made in talks, one-on-ones (#88) and #6's cards.
 8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
 
 **Roster and market** (design 9 and 10 together)
