@@ -83,7 +83,7 @@ deciding how he takes it); and players with a big ego or a contract year who may
 - **Buy-in** is built partly from **promises kept** (05 F1).
 - **Tags carry promises** (03 R2): Franchise player, Cornerstone, Day 1 starter promise a start; Not for sale
   promises a stay; **breaking a tag costs credibility**.
-- **Exit interviews:** a player may ask for a new role next year (05 L6).
+- **End-of-season interviews:** a player may ask for a new role next year (05 L6).
 - **Coach promises** (09 5h) are "tracked like player promises" (out of scope here, but they should reuse this).
 - **Per-play grades** (07 G2, G2b, V3; 00 §11): every action −2…+2, game grade 0–100, season grade snap-weighted;
   **you always see your own team's grades**. **Weekly practice grade** 0–100 on the same scale (progression §5d).
@@ -160,7 +160,7 @@ game**; Extension talks → **21 days** (or before the league year ends); Tag �
 | **Kept** | Delivered, or an unconditional promise held to its end | Credibility **+4** (today's keptGain); mood "A promise kept" (+5, 52 weeks, exists); "Promise kept" memory (#05, Major good); `keeps_word` pattern |
 | **Broken (no condition)** | As today | Credibility **−12**; mood −8; `breaks_promises`; memory Major bad |
 | **Broken after he met it** | He did his part, you didn't deliver | Credibility **−18** (× 1.5); mood **−10**; **Defining** bad memory (#05) with his agent and close friends; buy-in −2 |
-| **Missed** | He didn't meet the condition in the window | **No credibility change.** Mood: nothing, or "Fell short" (−1, 4 weeks) for ego ≥ 14. He may ask again at the exit interview |
+| **Missed** | He didn't meet the condition in the window | **No credibility change.** Mood: nothing, or "Fell short" (−1, 4 weeks) for ego ≥ 14. He may ask again at the end-of-season interview |
 | **Void** | Season-ending injury, he left the team (released, retired), or the league blocked it | Nothing |
 
 **Early delivery:** met with games to spare? Deliver now and it's **Kept** at once (FM24). A "rest of the season"
@@ -193,7 +193,7 @@ Today: ask × (1 − value × credibility ÷ 100). Conditional promises are wort
 | Place | Who can promise |
 |---|---|
 | **Negotiation** (09 5a) and the **pitch window** (03 #32, binding) | You; the GM if delegated, within a policy ("may offer conditional starts") |
-| **Exit interviews** (05 L6) | You; the head coach if delegated |
+| **End-of-season interviews** (05 L6) | You; the head coach if delegated |
 | **Decision cards** (#06: breaks, ultimatums, holdouts, trade requests) | You; the owner of that card if delegated |
 | **Player page** (Personality and morale), **only when he has an open grievance** (a break, a request) | You |
 
@@ -220,7 +220,7 @@ depth chart wouldn't play if he met the target.
   FYI one week before a deadline you're on course to miss; outcomes as rolled-up FYI.
 - **Monday recap → Our game:** a small line under top performers when a promise moved ("Hill 74.1 — 3 of 4 games
   done").
-- **The promise builder** (in 5a, cards and exit interviews): pick a commitment, add a condition, set the window; it
+- **The promise builder** (in 5a, cards and end-of-season interviews): pick a commitment, add a condition, set the window; it
   shows **his belief** as a likelihood word (#24 ladder E: Very unlikely → Very likely) and the **credibility at stake** if broken after he
   meets it. Greyed options carry an ⓘ (09 5a).
 

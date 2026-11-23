@@ -1,14 +1,14 @@
 # #88 Talking to players and team meetings — proposal
 
-_Status: proposal for Rob's review (2026-11-23). Group 7, after #5 and #7, before #6. Every number is a placeholder
+_Status: **questions 1 and 3–6 approved by Rob 2026-11-23; question 2 (how approaches are shown) open.** "Exit interview" is renamed **End-of-season interview** (Rob 2026-11-23; the data label in `mood.json` and `culture.json` renames when next touched). Group 7, after #5 and #7, before #6. Every number is a placeholder
 to tune. Built on #87 (morale, buy-in, voices, the Room), #5 (relationships), #7 (promises)._
 
 ## Where things stand
 - **Built (`culture.json` meetings, `mood.json`):** the camp-opening tone (Championship or bust · Development year ·
   Earn your spot, scaling how wins and losses land); an automatic post-game meeting (praise after a win, call out
-  effort after a loss); exit interviews with captains and unhappy players; the morale reasons "A team meeting",
-  "Called out by the coach", "Told he's a cornerstone", "Heard in his exit interview"; credibility from promises.
-- **Designed:** meetings appear only when something changed, except camp opening and exit interviews (00 §12);
+  effort after a loss); end-of-season interviews with captains and unhappy players; the morale reasons "A team meeting",
+  "Called out by the coach", "Told he's a cornerstone", "Heard in his end-of-season interview"; credibility from promises.
+- **Designed:** meetings appear only when something changed, except camp opening and end-of-season interviews (00 §12);
   press conferences at big moments (05 S6); #7's promises made in talks; #87's "Talk to him" idea.
 - **Missing:** talking to one player when it matters, choosing what to say, meetings you call, talking to the leaders
   first, words wearing thin.
@@ -28,7 +28,7 @@ to tune. Built on #87 (morale, buy-in, voices, the Room), #5 (relationships), #7
 ### A1. When it's offered
 A player becomes Unhappy or Checked out · asks for a trade or holds out · a promise is met, at risk or due (#7) · a
 role change (benched, demoted, moved position) · the start of his contract year · something hit him (a close friend
-cut or traded, a cut while hurt near him) · a new arrival (an optional welcome) · the exit interview (yearly, built).
+cut or traded, a cut while hurt near him) · a new arrival (an optional welcome) · the end-of-season interview (yearly, built).
 Shown as a to-do item with the staff's recommendation; delegable to the head coach.
 
 ### A2. What you can say
@@ -54,7 +54,7 @@ Shown as a to-do item with the staff's recommendation; delegable to the head coa
 
 ## Part B: team meetings
 ### B1. Built, kept
-Camp opening (every year), exit interviews (every year). **The post-game meeting** becomes a stop only when it
+Camp opening (every year), end-of-season interviews (every year). **The post-game meeting** becomes a stop only when it
 matters (a streak, a big win or loss, a Tense room); otherwise the head coach runs it as today.
 
 ### B2. Meetings you call
@@ -103,14 +103,14 @@ The same rules, run by each team's head coach (and GM for promises): good commun
 
 ## Questions for Rob
 1. **One-on-ones only when something changed** (the A1 list), never weekly, delegable to the head coach?
-   _Recommend yes._
+   **Approved.**
 2. **Six approaches** (Reassure, Explain, Praise, Challenge, Promise, Ask what he wants) with a likelihood word shown
-   first? _Recommend yes._
-3. **Words wear thin** (about half each repeat without action) through credibility, no caps? _Recommend yes._
-4. **Team meetings you call** when something changed, five tones, able to backfire? _Recommend yes._
+   first? **Approved.**
+3. **Words wear thin** (about half each repeat without action) through credibility, no caps? **Approved.**
+4. **Team meetings you call** when something changed, five tones, able to backfire? **Approved.**
 5. **Leaders first:** talking to the Team leaders and voices before a decision softens or hardens how it lands?
    _Recommend yes._
-6. **Public words count** as talking to players (with #55)? _Recommend yes._
+6. **Public words count** as talking to players (with #55)? **Approved.**
 
 ## Suggested backlog items
 - **Agent conversations** (talking to a player's agent about his mood or a trade request, #42) reuse this screen;

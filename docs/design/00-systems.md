@@ -532,8 +532,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   team-bonding event. **Pairings** (05 #6): QB–WR duos and O-line continuity give small boosts. **Buy-in** = how much the players back you (leaders weigh most). Captains.
 - **Coach influence (05 L5):** one rating: enforces conduct, cuts loafing and penalties, softens bad news, scales
   reactions; head coach counts most.
-- **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, exit interviews; appear only when something
-  changed, except **camp opening and exit interviews, which happen every year** (Rob 2026-11-18).
+- **Talks and meetings (#88, 2026-11-23; proposals/88-talks-and-meetings.md):** one-on-ones only when something
+  changed (delegable), words wear thin through credibility, team meetings you call (Rally · Demand more · Calm things
+  down · Explain a decision · Praise; can backfire), leaders first, public words count. "Exit interview" is now the
+  **End-of-season interview**. How approaches are shown is open.
+- **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, end-of-season interviews; appear only when something
+  changed, except **camp opening and end-of-season interviews, which happen every year** (Rob 2026-11-18).
 - **Storyteller / Events (05 L7–L7c; 09 7a):** builds events from real state (players near their **boiling point**,
   contract years, poachable coordinators, rivals); 8–12 marquee people; pacing 1–5 (default 3); categories contracts,
   locker room, media, on-field (v1), staff, off-field, league (later). Supplemental draft entrants come from story
@@ -1300,7 +1304,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     hits a decision point (a promise coming due, a role change, a contract year), never a weekly chore; reassure,
     promise (#7), set expectations, challenge him; the outcome is odds from his personality, his relationship with you
     and whoever delivers it (you or the head coach, delegable). **Team meetings:** the built camp-opening tone,
-    post-game talking points and exit interviews, plus meetings you can call when something changed (a losing
+    post-game talking points and end-of-season interviews, plus meetings you can call when something changed (a losing
     streak, a trade of a leader, a Tense room); how they land depends on the Room, buy-in and the speaker's Influence.
     **Leaders' meetings:** talk to the Team leaders first so they carry the message (voices, #87). Also: what you say
     publicly (press, #55) counting as talking to players; repeated reassurance with nothing behind it wearing thin.
