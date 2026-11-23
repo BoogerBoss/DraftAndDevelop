@@ -28,7 +28,7 @@ levels) are one thing: **morale**, made of **morale reasons**, adding up to a **
 | | **Preferences** | what he wants: winning, playing time, money, friends, location… (2–4 matter a lot) | slowly with age |
 | **How he feels** | **Morale** | **reasons** (playing time, promises, contract, winning, friends, how you've treated him), each fading in weeks to a season, adding up to a **level**: Happy · Content · Unsettled · Unhappy · Checked out | every week |
 | **What he thinks of people** | **Relationships** (#5) | one opinion each way between any two people, Hostile · Wary · Neutral · Good · Close, with dated reasons; a few never fade | over seasons |
-| **How the room is shaped** | **Hierarchy** | each player's **standing** (overall, tenure, experience, starter, leadership, professionalism) → tiers: Team leaders (1–3) · Highly influential · Influential · Others; captains from the top | each week, mostly stable |
+| **How the room is shaped** | **Voices** (#87) | each player's **standing** (earned: talent and role, tenure, achievements; × leadership) → tiers: **Team leaders · Locker room voices · Core players · Low sway**; captains from the top | each week, mostly stable |
 | | **Social groups** | 3–5 cliques by side, age, college, tenure, personality, country (and, with #5, friendships) | at camp, then slowly |
 | **What the room adds up to** | **Chemistry** (#87) | how well the players play together: pairs' time together → groups → sides → a team word | over seasons |
 | | **Buy-in** (#87) | do they believe in the coach and you: their relationships with both, weighted by voice | weeks to months |
