@@ -1101,7 +1101,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 61. ~~**Multi-team trades**~~ **Done: approved 2026-11-22** (§13; proposals/61-multi-team-trades.md). (Rob 2026-11-21,
     from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
-62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 where
+62. **Trade logic: full pass** (Rob 2026-11-21). **Review plan approved 2026-11-22** (proposals/62-trade-logic.md:
+    the end-to-end trace, checklist, exploit probes kept as permanent tests, weakness tests, soak targets; offers to
+    you come from each AI team's odds, the rate is a soak target). Runs once the trade code is merged. **After #9, #10, #40, #44 and #61 are built** (and #58 where
     they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then
     adding and tuning what's missing. Scope: **team needs** (how #11's holes, depth, age curves and the season's
     outlook become a needs list, and how hard a team chases each need); buyers and sellers (contender vs rebuild,

@@ -1,6 +1,7 @@
 # #62 Trade logic: full pass — review plan
 
-_Status: **review plan** for Rob (2026-11-22), the last item in group 6b. #62 isn't a new design: it's an end-to-end
+_Status: **review plan, approved by Rob 2026-11-22** (all three; offers to you come from odds, the rate is a soak
+target). The last item in group 6b. #62 isn't a new design: it's an end-to-end
 check of the trade code once #9, #10, #40, #44, #58, #61 and #80 are built and merged, then a tuning pass. This plan
 says what to check, how, and against what, so it can run as soon as the code lands. Every number is a placeholder
 to tune or to re-source when the pass runs._
@@ -65,7 +66,9 @@ From #62's scope (00-systems backlog), one line each: what to check.
 - **Information:** trade tags, rumours (#63) and the block shape who calls whom; fog means AI teams sometimes
   overpay or underpay (by GM scouting).
 - **Deadline day and draft day:** offers expire in hours; more deals; sellers' asks drop as the deadline nears.
-- **Offers:** AI-to-AI and AI-to-you rates (Part D); AI offers to you are real offers in the AI's own view, not
+- **Offers:** each AI team's weekly odds of calling anyone come from its needs, direction (#80), GM aggressiveness
+  (#44) and the calendar (deadline, draft); who it calls depends on who has what it wants. No cap or quota: the
+  AI-to-AI and AI-to-you rates (Part D) are soak targets for tuning those odds; AI offers to you are real offers in the AI's own view, not
   bait.
 - **Rivals and division:** trades within the division rarer; repeat partners and GM relationships (#42) make deals
   easier.
@@ -145,15 +148,16 @@ Sourced from recent real seasons where marked; the rest are placeholders. **Re-s
 | Three-team deals | 0–3 a season (#61) |
 | Directions | 0–3 Win now, 0–3 Blow it up a season (#80) |
 | Deadline flow | mostly from Rebuild and Blow it up teams to Win now and Contending teams (#80) |
-| AI offers to you | about 1–2 a week in season, more at the deadline and the draft (feel; tune) |
+| AI offers to you (an outcome of each AI team's odds of calling, not a rule) | about 1–2 a week in season, more at the deadline and the draft; more for a team with what others need |
 | Lopsided trades (one side's true value gain far above the other's) | rare, and explained by fog |
 
 ## Questions for Rob
 1. **Run #62 as this review plan** once the trade code is merged, with the management session doing the work and me
-   reviewing? _Recommend yes._
-2. **AI offers to you:** about 1–2 a week in season, more around the deadline and the draft? _Recommend yes, to tune
-   by feel._
-3. **Exploit probes as permanent tests**, so a later change can't reopen them? _Recommend yes._
+   reviewing? **Approved.**
+2. **AI offers to you:** from each AI team's own odds of calling (need, direction, GM, calendar), with about 1–2 a
+   week in season, more around the deadline and the draft, as the soak target to tune against (Rob: odds, not a
+   rule)? **Approved.**
+3. **Exploit probes as permanent tests**, so a later change can't reopen them? **Approved.**
 4. ~~Weakness tests?~~ **Added (Rob 2026-11-22):** Part C2. Other pressure points beyond trades are backlog #85.
 
 ## Suggested backlog items
