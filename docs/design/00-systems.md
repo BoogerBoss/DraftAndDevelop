@@ -1255,6 +1255,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **promises and mood** (promising playing time to everyone, then breaking it). Each finding becomes a fix and a
     permanent test. Group 12, with #69's valuation review, once everything it checks is built.
 
+86. **Trade history between teams** (Rob 2026-11-22, from #62): a view on each team page of every trade between your
+    team and that team, with #72's grades (staff, media, fans; season and whole-deal), so you can see which GMs have
+    fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.

@@ -161,5 +161,5 @@ Sourced from recent real seasons where marked; the rest are placeholders. **Re-s
 4. ~~Weakness tests?~~ **Added (Rob 2026-11-22):** Part C2. Other pressure points beyond trades are backlog #85.
 
 ## Suggested backlog items
-- **Trade history between teams:** a team page view of every trade between your team and another, with #72's
+- **Trade history between teams** (**added as backlog #86**, Rob 2026-11-22)**:** a team page view of every trade between your team and another, with #72's
   grades, so you can see which GMs have fleeced you (feeds #42's relationships). Small; group 13 or with #72.

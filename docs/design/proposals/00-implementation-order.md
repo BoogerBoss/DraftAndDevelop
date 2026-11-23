@@ -26,7 +26,7 @@ share data or would contradict each other if designed apart.
 | **10d** | **Difficulty** | #51 difficulty, full review | Touches every system, so after them. |
 | **11** | **Long-run testing** | #20 enhanced soak test | Adds checks for the systems above; the management session builds it alongside each group as they land. |
 | **12** | **Labels, then player valuation review** | #70 labels and names: full review · #69 player valuation, draft and pro: full review · #85 exploit and weakness pass (Rob 2026-11-22, from #62) | Last (Rob 2026-11-21): checks every way players are valued once everything feeding it is built. |
-| **13** | **Nice to have** | #65 agency business (proposal written 2026-11-22, questions open) | Rob 2026-11-22: a nice to have, end of the line. |
+| **13** | **Nice to have** | #65 agency business (proposal written 2026-11-22, questions open) · #86 trade history between teams (small; can ride with #72's build) | Rob 2026-11-22: a nice to have, end of the line. |
 
 **Added after the order (Rob, 2026-11-19):** #34 how much each position matters on the field. It needs the 11v11
 sim, so it runs on the sim's timeline rather than at a fixed place: headline cells now (the sim already plays full
