@@ -1,6 +1,6 @@
 # The locker room: the whole picture (group 7 overview)
 
-_Status: overview for Rob's review (2026-11-22), written before group 7's items so each one is designed toward the
+_Status: overview for Rob's review (2026-11-22); **#87 (2026-11-23) settles chemistry, buy-in, voices and the Room** and overrides this overview where they differ, written before group 7's items so each one is designed toward the
 same end goal (Rob: "we are building this one part without a high level understanding of the end goal"). It doesn't
 replace the items (#5, #6, #7, #8, #41, #63, #55, #56); it says what each is for and how they fit. Every number is a
 placeholder to tune._
@@ -30,8 +30,9 @@ levels) are one thing: **morale**, made of **morale reasons**, adding up to a **
 | **What he thinks of people** | **Relationships** (#5) | one opinion each way between any two people, Hostile · Wary · Neutral · Good · Close, with dated reasons; a few never fade | over seasons |
 | **How the room is shaped** | **Hierarchy** | each player's **standing** (overall, tenure, experience, starter, leadership, professionalism) → tiers: Team leaders (1–3) · Highly influential · Influential · Others; captains from the top | each week, mostly stable |
 | | **Social groups** | 3–5 cliques by side, age, college, tenure, personality, country (and, with #5, friendships) | at camp, then slowly |
-| **What the room adds up to** | **Chemistry** | how well the players play together: time together, turnover, pairings (QB–WR, the line) | over a season |
-| | **Buy-in** | how much the players back you and the staff (leaders weigh most) | weekly |
+| **What the room adds up to** | **Chemistry** (#87) | how well the players play together: pairs' time together → groups → sides → a team word | over seasons |
+| | **Buy-in** (#87) | do they believe in the coach and you: their relationships with both, weighted by voice | weeks to months |
+| | **The Room** (#87) | one word, Electric · Positive · Calm · Tense · Toxic; extremes only from sustained build-up | weekly |
 | **What happens** | **Events** | practice fights (#5), promises (#7), mentoring (#8), upside and escalation (#6): good events for happy players, breaks, demands, holdouts | when the state calls for them |
 | **What the world sees** | **Outward** | approval groups (#41), rumours (#63), reporters (#55), players' posts (#56) | as events leak |
 
@@ -55,7 +56,7 @@ reason that fades over a season, and a lasting reason on his relationship with y
 6. **It feeds back:** a room in trouble makes trouble more likely (fight odds, escalation odds), and a good room
    makes good events more likely.
 
-## 4. The hierarchy, end to end
+## 4. Voices (the Team leaders ladder), end to end
 What being high in the hierarchy **does**, across all the items (nothing a tie or event does raises a player's
 standing; it comes only from the formula above):
 - **Pulls his group's morale** toward his (built).

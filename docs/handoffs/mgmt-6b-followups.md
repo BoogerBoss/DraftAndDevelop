@@ -44,8 +44,9 @@ review" section, where there is one, overrides the sections below it._
      depth and time-to-throw sums, scrambles, throwaways; defenders' targets and big plays allowed, interceptions,
      missed tackles, forced fumbles; backs' carries, outside runs, yards before contact; returners' punts fielded and
      fair catches) for the box score and the export.
-   - **Expect about a point a team a game less scoring** once real tendencies are seeded (the sim's soak: 20.9 with
-     random tendencies against 22.0 at 10); report the league's scoring after seeding.
+   - **Expect a little less scoring** once real tendencies are seeded (the sim's soak after evening the ends: 21.3
+     points a team with random tendencies against 22.1 at 10); report the league's scoring after seeding so the sim
+     can re-centre.
 6. **#72 contract grades and hindsight** (`proposals/72-contract-grades.md`, queue 14): grades at signing for every
    contract and trade by staff, media and fans (A+ to F, each grader's view and lean), season grades and a
    whole-deal grade that locks at the end, your staff's grade of an offer before sending, best and worst lists,

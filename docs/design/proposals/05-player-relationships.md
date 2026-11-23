@@ -12,7 +12,7 @@ and #08 (mentoring) build on it. Not current until approved. Every number is a p
   season. Not built yet.
 - **Coaches** have likes and won't-work-withs (09 5h) shown on the coach page.
 - **Players have groups, not pairs:** hierarchy tiers, 3–5 social groups, chemistry, QB–WR duos and line continuity
-  (built, `locker.cpp`). Morale spreads on the field only within a social group or from a player high in the hierarchy.
+  (built, `locker.cpp`; tiers renamed Team leaders · Locker room voices · Core players · Low sway by #87). Morale spreads on the field only within a social group or from a player high in the hierarchy.
 - **Morale** is dated reasons that fade (built, `mood.cpp`); events change morale, **never personality**.
 - **"Playing with friends"** is a preference with no data behind it (`negotiation.cpp` returns 0, "not modelled
   yet").

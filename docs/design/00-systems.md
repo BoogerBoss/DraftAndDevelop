@@ -514,6 +514,16 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Film and practice reports spot loafing (clears morale fog).
 - **Teammates (05 L4, Rob 2026-11-18):** morale spreads on the field **only within a social group or from a player high
   in the hierarchy**; small, both ways; shown in Why?.
+- **The room's measures (#87, approved 2026-11-23; proposals/87-room-measures.md; supersedes the hierarchy,
+  chemistry and buy-in lines below where they differ):** three measures, each moving its own ratings: **morale**
+  (key technical ratings + loafing), **chemistry** from **pairs** of players' time together (70 / 85 / 95 / 100 % after
+  1–4 seasons, whole roster weighted by playing time, groups → sides → a team word; anticipation, play recognition,
+  pre-snap + group teamwork ratings; coaches' **Influence** speeds it; a new scheme hits proficiency, not chemistry),
+  **buy-in** from players' #5 relationships with the head coach and you, weighted by voice (scheme discipline, hustle,
+  toughness + freelancing). **Voices:** Team leaders · Locker room voices · Core players · Low sway, from earned
+  standing (stars far above starters, tenure, achievements) × leadership. **The Room** (Electric … Toxic): extremes
+  only from sustained build-up, never one event. Equal points budgets per measure, tested in the sim; a voices ladder
+  test.
 - **Hierarchy and groups (05 S4, S4b, F1–F4):** tiers Team leaders (1–3) · Highly influential · Influential · Others;
   3–5 social groups (position, age, college, tenure, personality); a leader's morale pulls his group. **Chemistry**
   grows with time together, drops with heavy turnover; same-group players get a small boost; optional camp
@@ -1261,6 +1271,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 86. **Trade history between teams** (Rob 2026-11-22, from #62): a view on each team page of every trade between your
     team and that team, with #72's grades (staff, media, fans; season and whole-deal), so you can see which GMs have
     fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
+
+87. **The room's measures: chemistry, buy-in and voices** (Rob 2026-11-23, group 7): **approved**, see
+    proposals/87-room-measures.md and §12. Open: the Room's build-up rule, tiers by thresholds, reunions at half, and
+    morale's own pass.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
