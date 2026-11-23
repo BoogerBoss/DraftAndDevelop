@@ -81,7 +81,6 @@ permanent** (Rob 2026-11-23): the heaviest reasons follow a year-by-year schedul
 | A promise broken after he met its condition (#07) | −40 | −40 → −30 → −20 → −15 → −10 → −5 → 0 (gone after 6 years) (Rob 2026-11-23) |
 | Any other promise broken (#07) | −25 | −25 → −12 → −6 → −2 → 0 (gone after 4) (Rob) |
 | A role offered in his contract not kept (#45) | −15 | over a few seasons |
-| Traded while tagged Not for sale or Untouchable | −15 | over a few seasons |
 | Tagged a second or third time | −8 | over 3 seasons |
 | An extreme lowball that ended talks | −8 | over 3 seasons |
 | Fined or called out publicly | −8 | over 3 seasons |

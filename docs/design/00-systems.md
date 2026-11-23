@@ -871,6 +871,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    if you move teams; practice fights by odds with a cool-off; the four voice links (leaders take sides, "on the wrong
    side of X", leaders keep the peace, broken promises spread down the tiers); stays clear of the Nemesis patent.
 6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
+   **Approved 2026-11-23 (proposals/06-locker-room-escalation.md, refreshed):** happy players' one-off good events and
+   goodwill while Happy; Minor / Major / Extreme breaks with venting and a cool-off in odds; causes and ultimatums
+   (need a Team leader or two voices; skip voluntary work or a public statement, never a strike) — **more causes to
+   scope**; the holdout ladder (public trade demand as stage 2; into the season as rare odds, #40); trade tags carry
+   no cost (#40); events-off stops only optional events.
    uniting behind a demand, holdout → public trade demand, letting an agent seek a trade. **Also (Rob 2026-11-21, from
    #40):** how a broken promise (#7) or a role not kept (#45) escalates: the player's reaction by personality, and
    the spread through the room when he is influential (leaders and his friends first), down to team-wide trust issues.

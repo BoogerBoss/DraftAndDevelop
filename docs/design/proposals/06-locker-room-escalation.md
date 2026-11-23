@@ -1,6 +1,7 @@
 # #06 Locker-room upside and escalation — proposal
 
-_Status: proposal for Rob's review (2026-11-18), **refreshed 2026-11-23**: the Refresh section fits it to #5, #7,
+_Status: **approved by Rob 2026-11-23** (as refreshed; **the causes list in section 3 needs more scoping**: more
+kinds of cause to design). Proposal 2026-11-18, **refreshed 2026-11-23**: the Refresh section fits it to #5, #7,
 #8, #40, #87 and #88 and **overrides the older sections where they differ**. Group 7._
 
 ## Refresh (2026-11-23)
@@ -29,9 +30,8 @@ through #88 (with its sentences, approaches and fogged likelihood). Every card's
 ("Takes a kid under his wing" suggests a mentorship).
 
 **E5. Tags.** The public tags are gone (#7 R2); only **trade tags** remain (Untouchable, Not for sale, Listening, For
-sale), messages to other GMs. Old question 5 becomes: **if he publicly demanded the trade, trading him while tagged
-Not for sale or Untouchable, or granting permission, costs nothing on his tie with you** (#5's −15 doesn't apply; he
-asked). Other GMs and agents still note it. Old question 9 is void (#16's regime rule is its own item).
+sale), **messages to other GMs only, with no cost on anyone's tie or your credibility if you trade him** (#40, Rob
+2026-11-21). So old question 5 is void: there's no tag penalty to waive. Old question 9 is void too.
 
 **E6. Holdouts and permission follow #40 (approved).** #40 A9 owns the money and rules (fines, bonus forfeiture, a
 holdout **can last into the season as rare odds**); this item owns the ladder and mood. So stage 3 is **odds, not a
