@@ -933,6 +933,8 @@ int run_qbstats(int games, int te_level, const char* id)
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
         double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
+        double tb[5] = {0, 0, 0, 0, 0}; // throws released <2.0, 2.0-2.5, 2.5-3.0, 3.0-4.0, 4.0+ s
+        double sep = 0, sep_n = 0, sep_tight = 0, sep_open = 0, sack_t = 0, sack_early = 0, press = 0, press_t = 0, press_early = 0, unbl = 0, blitz = 0, rd[3] = {0, 0, 0}, long_drop = 0;
         double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
@@ -978,6 +980,11 @@ int run_qbstats(int games, int te_level, const char* id)
             a.pa_sack += book[std::size_t(ps.play)].fake > 0 && r.outcome == PassOutcome::Sack;
             a.pa += book[std::size_t(ps.play)].fake > 0;
             a.sack += r.outcome == PassOutcome::Sack;
+            if (r.outcome == PassOutcome::Sack) { a.sack_t += r.end_time; a.sack_early += r.end_time < 2.5; }
+            a.blitz += r.rushers >= 5;
+            if (r.pressured && r.pressure_time >= 0) { a.press += 1; a.press_t += r.pressure_time; a.press_early += r.pressure_time < 2.5; a.unbl += r.unblocked; }
+            // Dropbacks that last 4 s or more (NFL ~13%): released at 4+, or a sack / scramble that late.
+            a.long_drop += (r.time_to_throw >= 4.0) || (r.time_to_throw < 0 && r.end_time >= 4.0);
             a.scr += r.scramble;
             a.scr_sack += r.scramble_sacked;
             a.esc += r.escaped;
@@ -1005,6 +1012,7 @@ int run_qbstats(int games, int te_level, const char* id)
             if (r.target == 4) add(kb + 5);
             add(kb + (r.pressured ? 6 : 7));
             add(kb + (r.under_center ? 9 : 8));
+            a.tb[t < 2.0 ? 0 : t < 2.5 ? 1 : t < 3.0 ? 2 : t < 4.0 ? 3 : 4] += 1;
             a.uc_pa += r.under_center && book[std::size_t(ps.play)].fake > 0;
             if (r.thrown_away || r.target < 0) continue;
             const int te = r.te_flex ? (ps.te_side > 0 ? 1 : 2) : pp.tight_end();
@@ -1012,6 +1020,11 @@ int run_qbstats(int games, int te_level, const char* id)
             const int k = r.target;
             const int pos = k == te ? 2 : k == t2 ? 3 : k == 4 ? 4 : (k == 0 || k == 3) ? 0 : 1;
             a.tgt[pos] += 1;
+            if (r.separation >= 0) {
+                const double sy = double(r.separation) / kMetresPerYard;
+                a.sep += sy; a.sep_n += 1; a.sep_tight += sy < 1.0; a.sep_open += sy >= 3.0;
+            }
+            a.rd[k == 4 ? 2 : (r.hot_thrown || r.read_step <= 0) ? 0 : 1] += 1;
             a.by_rcv[std::size_t(k)] += 1;
             a.tgt[5] += 1;
             a.cmp[pos] += r.outcome == PassOutcome::Complete;
@@ -1033,6 +1046,10 @@ int run_qbstats(int games, int te_level, const char* id)
         for (std::size_t k = 0; k < rows; ++k) { t.ttt[k].n += a.ttt[k].n; t.ttt[k].t += a.ttt[k].t; }
         for (int c = 0; c < 32; ++c) for (int k = 0; k < 4; ++k) { t.cs[c][k] += a.cs[c][k]; t.cy[c][k] += a.cy[c][k]; }
         t.uc_sack += a.uc_sack; t.pa_sack += a.pa_sack;
+        for (int k = 0; k < 5; ++k) t.tb[k] += a.tb[k];
+        for (int k = 0; k < 3; ++k) t.rd[k] += a.rd[k];
+        t.sep += a.sep; t.sep_n += a.sep_n; t.sep_tight += a.sep_tight; t.sep_open += a.sep_open; t.sack_t += a.sack_t; t.sack_early += a.sack_early;
+        t.press += a.press; t.press_t += a.press_t; t.press_early += a.press_early; t.unbl += a.unbl; t.blitz += a.blitz; t.long_drop += a.long_drop;
         t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
         t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.thrown += a.thrown;
         for (int k = 0; k < 6; ++k) t.tgt[k] += a.tgt[k];
@@ -1062,6 +1079,24 @@ int run_qbstats(int games, int te_level, const char* id)
     Acc all;
     for (std::size_t c = 0; c < nc; ++c) { all.n += t.ttt[c].n; all.t += t.ttt[c].t; }
     std::printf("time to throw (snap to release), all throws incl. throwaways: %.2f s (NFL ~2.8 s)\n", all.t / all.n);
+    {
+        // Pass timing (reports/NFL pass play timing.md, 2026-11-23).
+        double tn = 0;
+        for (double x : t.tb) tn += x;
+        tn = std::max(1.0, tn);
+        std::printf("timing: released <2.0 s %.0f%%, 2.0-2.5 %.0f%%, 2.5-3.0 %.0f%%, 3.0-4.0 %.0f%%, 4.0+ %.0f%%; out by 2.5 s %.0f%% (NFL ~52%%), by 3.0 s %.0f%% (~70%%)\n",
+                    100 * t.tb[0] / tn, 100 * t.tb[1] / tn, 100 * t.tb[2] / tn, 100 * t.tb[3] / tn, 100 * t.tb[4] / tn, 100 * (t.tb[0] + t.tb[1]) / tn,
+                    100 * (t.tb[0] + t.tb[1] + t.tb[2]) / tn);
+        std::printf("  dropbacks lasting 4 s+ %.1f%% (NFL ~13%%); sacks at %.2f s on average, %.0f%% of them inside 2.5 s (NFL ~5%%)\n", 100 * t.long_drop / t.drop,
+                    t.sack_t / std::max(1.0, t.sack), 100 * t.sack_early / std::max(1.0, t.sack));
+        std::printf("  pressure %.1f%% of dropbacks (NFL 31-34%%), at %.2f s on average (NFL ~2.9), %.0f%% of it inside 2.5 s (NFL ~40-45%%), unblocked %.1f%% of pressures (~5-8%%); blitz (5+) %.1f%% of dropbacks (NFL 27-32%%)\n",
+                    100 * t.press / t.drop, t.press_t / std::max(1.0, t.press), 100 * t.press_early / std::max(1.0, t.press), 100 * t.unbl / std::max(1.0, t.press),
+                    100 * t.blitz / t.drop);
+        const double rn = std::max(1.0, t.rd[0] + t.rd[1] + t.rd[2]);
+        std::printf("  throws at a receiver: first read (or hot) %.0f%%, a later read %.0f%%, the back %.0f%% (NFL 76 / 11 / 13)\n", 100 * t.rd[0] / rn, 100 * t.rd[1] / rn, 100 * t.rd[2] / rn);
+        std::printf("  target's nearest defender at the throw %.2f yd (NFL ~3.4, not firm); under 1 yd %.1f%% (tight window, NFL ~15%%), 3+ yd %.0f%%\n",
+                    t.sep / std::max(1.0, t.sep_n), 100 * t.sep_tight / std::max(1.0, t.sep_n), 100 * t.sep_open / std::max(1.0, t.sep_n));
+    }
     std::printf("under centre %.1f%% of dropbacks (NFL ~20%%); play-action %.1f%% of dropbacks, under centre on %.1f%% of the thrown ones\n", 100 * t.uc / t.drop,
                 100 * t.pa / t.drop, 100 * t.uc_pa / std::max(1.0, t.pa));
     std::printf("sack rate: from the gun %.1f%%, from under centre %.1f%%; on play-action %.1f%%\n", 100 * (t.sack - t.uc_sack) / std::max(1.0, t.drop - t.uc),
