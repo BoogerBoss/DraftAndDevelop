@@ -53,6 +53,8 @@ constexpr Scalar kSideline = Scalar(24.38);   // half of 53 1/3 yards
 constexpr Scalar kHash = yards(Scalar(3.08));   // NFL hashes: 70'9" in from each sideline
 constexpr Scalar kNumbers = yards(Scalar(17.67)); // top of the numbers: 9 yards in from the sideline
 constexpr int kClassifyTicks = 40;              // about 4 steps
+constexpr Scalar kThirdCushion = Scalar(7);     // the deep-third corner's cushion over #1 at the snap (yd)
+constexpr Scalar kThirdDrive = Scalar(12);      // ... he drives on #1's short break at this depth or less (yd)
 
 bool deep_job(Job j)
 {
@@ -1103,9 +1105,37 @@ Vec2 PassPlay::deep_target(int i, int lag) const
         // funnel inside breaks to the post safety (his lane stops at the seam).
         // Depth comes from every vertical in or near his third (a #2 stem that may break out to
         // the corner included); width favours #1, since the post safety owns the seam.
+        // Pass timing (2026-11-23; reports/NFL zone defender rules.md, the Cover 3 corner): he keeps a
+        // cushion over #1 - kThirdCushion at the snap, closing to 2 yd as #1 runs at him - instead of
+        // bailing straight to 12 yd; and he drives on #1's short break (an out, hitch or curl at
+        // kThirdDrive yd or less) when no other vertical threatens the outside of his third.
+        const int k1 = number(s, 1, lag);
+        if (k1 >= 0 && w_.time() > Scalar(0.4)) {
+            const Vec2 p = seen(receivers_[std::size_t(k1)], lag);
+            const Vec2 v = seen_vel(receivers_[std::size_t(k1)], lag);
+            const Scalar sp = length(v);
+            const bool short_break = s * p.y >= yards(7) && p.x >= yards(3) && p.x <= yards(kThirdDrive) &&
+                                     (sp < Scalar(1.5) || v.x < -Scalar(0.5) || (v.x < Scalar(0.6) * abs(v.y) && v.y * s > -Scalar(0.5)));
+            bool other = false;
+            for (int k = 0; k < 5; ++k) {
+                if (k == k1) continue;
+                const Vec2 q = seen(receivers_[std::size_t(k)], lag);
+                other = other || (s * q.y >= yards(12) && (q.x >= yards(9) || going_deep(k, lag, yards(5))));
+            }
+            if (short_break && !other) return p + v * Scalar(0.35) + Vec2{yards(1), 0};
+        }
         const auto th = s > 0 ? threats(yards(7), kSideline, yards(9), yards(5), false)
                               : threats(-kSideline, -yards(7), yards(9), yards(5), false);
-        if (th.empty()) return r.landmark;
+        if (th.empty()) {
+            // Nobody deep yet: keep the cushion over #1 (he is the vertical threat until he isn't).
+            if (k1 < 0) return r.landmark;
+            const Vec2 p = seen(receivers_[std::size_t(k1)], lag);
+            const Scalar run = max(Scalar(0), p.x - start_[std::size_t(k1)].x);
+            const Scalar cushion = clamp(yards(kThirdCushion) - Scalar(0.6) * run, yards(2), yards(kThirdCushion));
+            const Scalar vx = max(seen_vel(receivers_[std::size_t(k1)], lag).x, Scalar(0));
+            const Scalar depth = min(max(p.x + vx * Scalar(0.6) + cushion, yards(7)), r.landmark.x);
+            return {depth, r.landmark.y + (p.y - r.landmark.y) * Scalar(0.5)};
+        }
         Vec2 tgt{max(th[0].lead + yards(2), yards(12)), th[0].p.y};
         if (th.size() >= 2) {
             const Vec2 outer = abs(th[0].p.y) > abs(th[1].p.y) ? th[0].p : th[1].p;

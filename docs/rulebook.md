@@ -355,6 +355,24 @@ deeper than the deepest threat in their area.
   - **Depth:** at least 2 yd beyond the leading threat, never shallower than 12.
   - **Two threats:** he splits them 75/25 toward the outside one, staying between 6 yd from the
     middle and the sideline. The post safety owns the seam.
+  - **Before anyone threatens deep (pass timing 2026-11-23):** he keeps a cushion over #1 instead
+    of bailing straight to 12. The cushion is 7 yd at the snap and shrinks by 0.6 yd for every yard
+    #1 runs, down to 2 yd. His depth is #1's depth, plus 0.6 s of #1's speed downfield, plus the
+    cushion. It is never less than 7 yd and never deeper than his landmark. Across the field, he sits
+    halfway between his landmark and #1.
+  - **Driving on a short break (same pass):** from 0.4 s, if #1 has broken short he drives on him,
+    aiming 1 yd over the spot where #1 will be in 0.35 s. A short break means #1 is:
+    - at least 7 yd from the middle, and 3 to 12 yd deep;
+    - and either stopped (slower than 1.5 m/s), coming back (an out, hitch or curl), or moving
+      more across than downfield without cutting inside.
+
+    He doesn't drive if another receiver threatens the outside of his third: someone at least
+    12 yd from the middle who is past 9 yd deep or going deep. Smash's corner route is one, so he
+    leaves the hitch for it. A seam inside him isn't one, because the post safety and the curl-flat
+    player own it.
+  - **Why:** receivers were 5.6 yd from the nearest defender when the ball arrived against Cover 3
+    (Next Gen Stats measures about 3 yd league-wide). The out route was 8.5 yd. With this rule
+    the out is 4.7, Cover 3 is 4.5, and Outs fell from 8.65 to 6.38 yards a dropback.
 - **Post safety:** threats are receivers within 13 yd of the middle, past 12 or going deep
   past 9.
   - **Depth:** at least 18, and 3 beyond the leading threat.

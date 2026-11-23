@@ -458,7 +458,9 @@ struct PassReport {
     bool thrown_away = false;
     int target = -1;               // receiver index 0..4
     Scalar time_to_throw = -1;     // s
-    Scalar separation = -1;        // m: target's nearest defender at the throw
+    Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
+    Scalar separation_now = -1;    // m: ... the plain distance at the throw
+    Scalar separation_catch = -1;  // m: ... when the ball reaches him (or lands): NFL Next Gen Stats' separation
     int covered_by = -1;           // ... who that was (defender slot 0-6; -1 a dropped lineman or nobody)
     int intercepted_by = -1;       // who picked it off: defender slot 0-6, or 7-10 a rusher (#74 style stats)
     std::array<std::uint8_t, 7> def_missed{}; // missed tackles by defender slot (#74 style stats)

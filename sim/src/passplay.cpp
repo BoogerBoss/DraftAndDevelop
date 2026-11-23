@@ -1815,6 +1815,12 @@ void PassPlay::release()
                 report_.covered_by = k;
             }
         }
+        // The plain distance now, as NFL tracking measures it (pass timing 2026-11-23).
+        Scalar now = 1e9;
+        for (BodyId d : defenders_) now = min(now, length(w_.body(d).pos - tr.pos));
+        for (int k = 0; k < 4; ++k)
+            if (dropping(k)) now = min(now, length(w_.body(dl_[std::size_t(k)]).pos - tr.pos));
+        report_.separation_now = now;
     }
     report_.thrown_away = throw_away;
     // A dropped lineman in the lane (13 8.2): a throw passing within 1 m of him in the first 30% of
@@ -2012,6 +2018,18 @@ void PassPlay::resolve_ball()
             report_.broken_up = true;
             end(PassOutcome::Incomplete);
             return;
+        }
+    }
+    // Separation at the catch point (pass timing 2026-11-23; NFL Next Gen Stats measure it here): the
+    // target's nearest defender when the ball first comes within his reach, or lands.
+    if (report_.separation_catch < 0 && report_.target >= 0 && !report_.thrown_away) {
+        const Body& tr = w_.body(receivers_[std::size_t(report_.target)]);
+        if (ball_.pos.z <= 0 || length(Vec2{ball_.pos.x, ball_.pos.y} - tr.pos) < kReach) {
+            Scalar now = 1e9;
+            for (BodyId d : defenders_) now = min(now, length(w_.body(d).pos - tr.pos));
+            for (int k = 0; k < 4; ++k)
+                if (dropping(k)) now = min(now, length(w_.body(dl_[std::size_t(k)]).pos - tr.pos));
+            report_.separation_catch = now;
         }
     }
     if (ball_.pos.z <= 0) {

@@ -381,7 +381,7 @@ TEST_CASE("a hard catch costs the receiver more speed than an easy one")
         }
     }
     MESSAGE("yards after the catch: easy catches " << easy_yac / easy << " (" << easy << "), hard " << hard_yac / hard << " (" << hard << ")");
-    CHECK(easy_yac / easy > hard_yac / hard + 1);
+    CHECK(easy_yac / easy > hard_yac / hard + Scalar(0.7)); // 1 m before the deep-third corner drove on short breaks (pass timing 2026-11-23: easy catches 5.3 m vs hard 4.3)
 }
 
 // Heavy personnel (Rob 2026-11-18; rulebook section 22): 12 = two tight ends, 21 = a tight end and a
