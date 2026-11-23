@@ -1240,6 +1240,19 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
     10 (league over time).
 
+85. **Exploit and weakness pass** (Rob 2026-11-22, from #62): #62's weakness tests (a neutral referee splitting fog,
+    opinion and logic; a clean-room league; acceptance curves by group; buy-and-sell round trips; an exploit bot;
+    flag any group whose logic part averages beyond ±5 %) run on every other place a player can find a consistent
+    edge: **information leaks** (counter-offers, likelihood words, Plan mode previews and incoming offers probed
+    repeatedly to recover true ratings better than your scouts can); **draft pick values vs what picks actually
+    produce** over 20 seasons (trading down always winning); **contract structures** players reliably overvalue
+    (incentives, options, back-loading, void years) and restructures pushed forward forever; **free-agency timing**
+    (is waiting for asks to fall always better?); **comp picks** (letting players walk on purpose); **tanking** (does
+    Blow it up pay off too reliably?); **delegation** (AI teams shouldn't exploit your delegated GM, and staff
+    shouldn't beat a careful player); **waivers and stashing** (cut-and-re-sign loops, stashes that always clear);
+    **promises and mood** (promising playing time to everyone, then breaking it). Each finding becomes a fix and a
+    permanent test. Group 12, with #69's valuation review, once everything it checks is built.
+
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
 sale tag cover it); CBA and lockouts.
