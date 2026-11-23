@@ -630,6 +630,14 @@ std::vector<Slot> probe_slots()
                        for (SkillRatings& r : t.defenders) r.hit_or_wrap = tendency_100(v);
                        for (SkillRatings& r : t.backers) r.hit_or_wrap = tendency_100(v);
                    }});
+    all.push_back({"DEFgap", "", "", "", false, [](Team& t, int v) {
+                       for (SkillRatings& r : t.defenders) r.shoots_gaps = tendency_100(v);
+                       for (SkillRatings& r : t.backers) r.shoots_gaps = tendency_100(v);
+                   }});
+    all.push_back({"DEFagg", "", "", "", false, [](Team& t, int v) {
+                       for (SkillRatings& r : t.defenders) r.aggression = tendency_100(v);
+                       for (SkillRatings& r : t.backers) r.aggression = tendency_100(v);
+                   }});
     all.push_back({"DLsack", "", "", "", false, [](Team& t, int v) {
                        for (LinemanRatings& r : t.rush) r.goes_for_sack = tendency_100(v);
                    }});

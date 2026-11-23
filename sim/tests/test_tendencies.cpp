@@ -81,7 +81,7 @@ TEST_CASE("tendencies: the QB's choices follow them")
     const Line away_hi = reps([](QbRatings& q, int v) { q.throw_away = v; }, 20);
     MESSAGE("throw away 1 / 20: throwaways " << away_lo.aways / away_lo.drops << " / " << away_hi.aways / away_hi.drops << ", sacks "
                                              << away_lo.sacks / away_lo.drops << " / " << away_hi.sacks / away_hi.drops);
-    CHECK(away_hi.aways > 2 * away_lo.aways);
+    CHECK(away_hi.aways > 1.5 * away_lo.aways); // (2x until evening the ends halved the lean)
     CHECK(away_hi.sacks <= away_lo.sacks);
 }
 

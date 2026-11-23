@@ -28,6 +28,7 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+constexpr Scalar kSackFumble = Scalar(0.08);   // strip-sacks: about 8% of sacks fumble (more after a long hold)
 constexpr Scalar kBehindContest = Scalar(0.5);  // QB realism Q6: a catch behind the line: the contest x this
 constexpr Scalar kBounce = Scalar(1.0);     // m of lane room per unit of the bounce lean (#74)
 constexpr Scalar kHunterLate = Scalar(0.8); // s at 100: how long a sack hunter rushes upfield on a run before he plays it (#74)
@@ -1583,7 +1584,7 @@ Input PassPlay::qb_ai()
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * tendency_lean(setup_.qb.throw_away)) > rng01())
+        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
             throw_to(pass_concept().progression[0], ThrowType::Bullet, true); // throw it away (the lean: #74)
         return move;
     }
@@ -2169,7 +2170,7 @@ void PassPlay::resolve_ball()
             // for it - the contest's cost x(2 - L) - or shies from it, L = 0.6 at 0 to 1.4 at 100; off his hands
             // there a tip is x L more likely (he got his hands to it). His hands and ball skills set the base.
             const bool middle = abs(ball_target_.y) < yards(10);
-            const Scalar Lm = middle ? Scalar(0.6) + Scalar(0.8) * unit(setup_.receivers[ri].over_middle) : Scalar(1);
+            const Scalar Lm = middle ? Scalar(0.8) + Scalar(0.4) * unit(setup_.receivers[ri].over_middle) /* 0.8-1.2 (0.6-1.4 until evening the ends) */ : Scalar(1);
             const Scalar mid_brave = 2 - Lm;
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
                 - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
@@ -2210,7 +2211,7 @@ void PassPlay::resolve_ball()
                 // a sixth of interceptions come off tipped balls).
                 if (closest_k < 7) {
                     const Scalar w = (2 - closest) / 2;
-                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm) {
+                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm * Lm) { // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
                         report_.ball_play = 4;
                         report_.intercepted_by = int(closest_k);
                         report_.tipped = true;
@@ -2246,7 +2247,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap, dr.aggression});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
@@ -3283,7 +3284,7 @@ void PassPlay::after_step()
     // Seeks contact (#74): he slides with the defender kSlideNear x (1 - 0.66 x 2 (t - 0.5)) away - 5 yd
     // for the QB who avoids every hit, 1 yd for the one who takes them.
     if (report_.scramble && carrier_ == qb_ && !human_now_ && c.pos.x > yards(1)) {
-        const Scalar slide_near = kSlideNear * (1 - Scalar(0.66) * 2 * (unit(setup_.qb.seeks_contact) - Scalar(0.5)));
+        const Scalar slide_near = kSlideNear * (1 - Scalar(0.33) * 2 * (unit(setup_.qb.seeks_contact) - Scalar(0.5))); // (0.66 until evening the ends: 5 / 1 yd made the ends 1 point apart)
         for (BodyId d : defenders_) {
             const Body& b = w_.body(d);
             if (!b.is_down() && length(b.pos - c.pos) < yards(slide_near)) {
@@ -3408,6 +3409,16 @@ void PassPlay::check_rush()
             for (const Pickup& pk : pickups_)
                 if (pk.pair->rusher() == d) report_.sack_pickup = (pk.pair->shed_time() >= 0 ? 2 : 1) + (pk.back ? 2 : 0);
             w_.knock_down(qb_);
+            // The strip-sack (Rob 2026-11-22, evening the ends): kSackFumble x (0.6 + 0.8 x how long he held it,
+            // 2 s to 4 s after the snap) - the QB who holds it pays; half the loose balls go to the defence.
+            {
+                const Scalar held = clamp((w_.time() - 2) / 2, Scalar(0), Scalar(1));
+                if (rng01() < kSackFumble * (Scalar(0.6) + Scalar(0.8) * held)) {
+                    report_.fumbled = true;
+                    report_.defense_recovered = rng01() < Scalar(0.5);
+                    if (report_.sacked_by >= 4) report_.ff_by = report_.sacked_by - 4;
+                }
+            }
             end(PassOutcome::Sack);
             return;
         }

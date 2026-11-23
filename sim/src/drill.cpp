@@ -221,7 +221,7 @@ Input RushPair::rusher_input(const Input* human, Vec2 qb)
     }
     return out;
 }
-constexpr Scalar kArcLean = Scalar(0.1); // #74 goes for sack: the edge arc 1.69 m outside at 100, 0.91 m at 0 (1.3 at 50)
+constexpr Scalar kArcLean = Scalar(0.05); // #74 goes for sack: the edge arc 1.43 m outside at 100, 1.17 m at 0 (1.3 at 50; 0.1 until evening the ends)
 constexpr Scalar kOverrun = Scalar(2.0); // ... and the hunter (above 50) bends up to this much deeper than the QB at 100
 
 

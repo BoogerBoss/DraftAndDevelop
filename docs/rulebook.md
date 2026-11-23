@@ -1291,6 +1291,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     0.26 at 60; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
     later reads, re-centring sacks to
     2.63 a game); he's free of that rusher for 0.5 s and escapes.
+  - **The strip-sack** (Rob 2026-11-22, evening the ends): a sack knocks the ball loose with chance 0.08 x (0.6 +
+    0.8 x how long he held it, 2 s to 4 s after the snap: 4.8% on a quick sack, 11.2% after 4 s); the defence
+    recovers half (forced by the sacker if he's a defender). League: lost fumbles 0.31 -> 0.40 a team a game,
+    turnovers 1.12 (NFL 1.0-1.5).
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
   downfield), with chance 0.15 + 0.25 x r per tick.
@@ -3186,3 +3190,22 @@ the carriers' dial (that dial is "fight for yards", reach for it and seeks conta
 Measured (the back at 1 / 20, 400 games): yards a carry 4.62 / 4.34, yards before contact 2.70 / 2.63; value
 +0.17 / -0.11 points a game (grid probe, 2,000 games; give or take 0.35). In the sim the downhill back gains more:
 the read rarely finds more than the track already had.
+
+**Evening the ends** (Rob 2026-11-22, tendencies review question 3: each tendency's two ends of similar value;
+give the weak end its real payoff where there is one). Each tendency at 1 / 20, the rest 10 (grid probe, fast
+mode, 2,000 games; points a game, about +-0.35 each), before -> after:
+
+| | Change | Before | After |
+|---|---|---|---|
+| QB throws deep | the help defender he doesn't see: x(0.5 + throws deep) - a checkdown QB misses it half as often, a gunslinger half again as often | -1.30 / +0.89 | -0.80 / +0.05 |
+| Defenders' aggression | a tackle's miss chance +-0.04 at 100 / 0 - the patient one arrives under control | -1.07 / +0.43 | -0.73 / -0.17 |
+| QB throw away | the strip-sack (pocket, above) is the holder's cost; the lean halved (x0.6 to x1.4); and a QB above 10 won't force a pressured throw (the bar +1.2 m x (throw away - 0.5)) | +0.93 / -0.30 | +0.35 / -0.20 |
+| Over the middle | the contested catch x0.8 to x1.2 (was 0.6 to 1.4); a tip in traffic x L twice | -0.44 / +0.79 | -0.22 / +0.37 |
+| QB seeks contact | the slide 4 yd at 1, 2 yd at 20 (was 5 / 1) | -0.42 / +0.59 | -0.26 / +0.29 |
+| Goes for sack | the edge arc x(1 +- 0.05) (was 0.1) | -0.93 / -0.28 | -0.78 / -0.18 |
+| Dials: QB / defence / carriers | (from the above) | -0.34 / +0.53; -0.97 / +0.31; -0.72 / +0.31 | -0.20 / +0.17; -0.56 / +0.46; -0.49 / +0.36 |
+
+The back's bounce (+0.06 / +0.08) and receivers seeking contact (-0.48 / -0.31) were already even after the
+swings and screens. Several tendencies now cost a little at *both* ends (aggression, goes for sack, receivers
+seeking contact): the sim is tuned around 10. With random tendencies for everyone (`tune --soak 320`) the league
+scores 21.3 points a team against 22.1 at 10 - re-centre once management seeds real tendencies (Rob's plan).

@@ -155,7 +155,7 @@ bool PassPlay::maybe_throw_away()
     const Scalar r = unit(setup_.qb.decisions);
     // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
     // few hundredths and sacks fell to 4.5%.)
-    if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * tendency_lean(setup_.qb.throw_away)) return false;
+    if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away)) /* half the lean: evening the ends */) return false;
     int wide = 0;
     for (int i = 0; i < 5; ++i)
         if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;

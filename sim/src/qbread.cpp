@@ -379,7 +379,9 @@ void PassPlay::start_step(Scalar at)
     // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - decisions)^2 this step
     // is blind - for each receiver he judges, he misses the help defender in that throwing lane
     // (unseen_for) and judges the window as if that man weren't there.
-    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r);
+    // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
+    // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
+    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -699,7 +701,9 @@ Input PassPlay::read_qb_ai()
                 best = i;
             }
         }
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r) {
+        // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
+        // (throw away - 0.5) x 2; below 50 he forces it as before.)
+        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
         } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {

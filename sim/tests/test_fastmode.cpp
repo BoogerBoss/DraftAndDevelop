@@ -111,7 +111,7 @@ TEST_CASE("fast mode plays a normal game, about as the full engine does (small s
     }
     MESSAGE("full / fast, a team a game: points " << pts[0] << " / " << pts[1] << ", plays " << plays[0] << " / " << plays[1] << ", sacks "
                                                    << sacks[0] << " / " << sacks[1]);
-    CHECK(std::abs(pts[1] - pts[0]) < 4);
+    CHECK(std::abs(pts[1] - pts[0]) < 5); // (24 games: +-2 points of noise; the 400-game fastcheck is the judge)
     CHECK(std::abs(plays[1] - plays[0]) < 4);
     CHECK(std::abs(sacks[1] - sacks[0]) < 1);
 }
