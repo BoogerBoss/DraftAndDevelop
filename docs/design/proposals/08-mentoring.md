@@ -31,6 +31,18 @@ mentored backup steps in better gelled with that group.
 
 **M7. Fit words** use #24's ladder: Poor · Average · Good · Great · Elite fit (old question 8).
 
+**M9. Rob 2026-11-23:**
+- **Staff flag a bad influence:** the Mentoring view's "what's rubbing off" line from the staff's read ("watch: work
+  ethic slipping"); after a few weeks of wrong-way drift a to-do suggestion with a replacement mentor; staff never
+  pair a mentee with a mentor they read as worse on work ethic or professionalism. Fogged: the read comes from the
+  coaches' **Character** rating, so poor staff miss it or catch it late.
+- **Ego, three ways:** the mentee's ego cuts effectiveness (about 3 % a point above 10); the **heir problem** (mentor
+  ego 15+ training his likely replacement) is simply **×0.5 effectiveness, no talk and no extra reason** (replaces
+  M4's talk; #5's ordinary "competing for one job" tie rule still applies if they compete); ego drifts toward the
+  mentor's like the other traits.
+- **Standing multipliers on effectiveness:** Team leaders ×1.2 · Locker room voices ×1.1 · Core players ×1.0 · Low
+  sway ×0.8; **a captain +0.1**. Mentoring still never raises anyone's standing.
+
 **M8. Unchanged:** mentees ≤ 3 seasons or age ≤ 25; mentors 5+ seasons and 3+ years older; the ×1.1 mental growth
 (same room only); personality drift toward the mentor's traits both ways within the shared per-season cap by age;
 cross-room mentoring for personality only; the head coach assigns by default with position coaches suggesting at
