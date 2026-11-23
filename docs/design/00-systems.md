@@ -1275,8 +1275,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
 
 87. **The room's measures: chemistry, buy-in and voices** (Rob 2026-11-23, group 7): **approved**, see
-    proposals/87-room-measures.md and §12. Open: the Room's build-up rule, tiers by thresholds, reunions at half, and
-    morale's own pass. **Morale pass approved 2026-11-23** (#87 Part F: reason families, key technical ratings +
+    proposals/87-room-measures.md and §12. **All points settled 2026-11-23** (the Room's build-up rule, tiers by
+    thresholds, reunions at half). **Morale pass approved 2026-11-23** (#87 Part F: reason families, key technical ratings +
     loafing, spread by voice kept apart from trust, level-share targets; all sizes to test and tune).
 
 88. **Talking to players and team meetings** (Rob 2026-11-23, group 7, from #87's morale pass): one system for every

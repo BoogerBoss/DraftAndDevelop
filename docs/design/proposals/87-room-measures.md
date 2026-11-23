@@ -1,6 +1,6 @@
 # #87 The room's measures: chemistry, buy-in and voices (group 7)
 
-_Status: **approved in discussion with Rob 2026-11-22/23**, with the open points marked in "Still open". Read with the
+_Status: **approved by Rob 2026-11-22/23, all points settled.** Read with the
 group 7 overview (`group7-locker-room-overview.md`). Designed from scratch at Rob's request ("easy to understand
 but has some depth"). It replaces the built team chemistry number, the QB–WR and O-line bonuses, today's buy-in
 formula and the hierarchy formula and counts. **Morale itself is kept as built for now and still needs its own pass
@@ -39,7 +39,7 @@ trust count most.
 | Backups who only practise together | about 15 % a season (about 40 % after three) |
 
 - **No fade** while both stay on the team. Pairs are kept when players move; **former teammates who reunite keep
-  half** (recommended, see Still open). Pairs drop when either player retires.
+  half** (approved 2026-11-23). Pairs drop when either player retires.
 - **Camp counts more per week** than the season (team periods).
 
 ### A2. Weighting: the whole roster, starters heaviest
@@ -142,7 +142,7 @@ highest), plus small parts for professionalism (respect), ego (a loud voice) and
   season; a rookie QB who starts can reach Locker room voice in year one.
 
 ### C2. Tiers
-- **By thresholds, not fixed counts** (recommended, see Still open): Team leaders above a high bar, **at most 3**; a
+- **By thresholds, not fixed counts** (approved 2026-11-23): Team leaders above a high bar, **at most 3**; a
   young or rebuilt team can have one or none, and a **leaderless room** swings more (morale and buy-in move faster
   both ways). Locker room voices typically 4–8, Core players 10–18, Low sway the rest.
 - **Loud isn't good:** standing says how loud he is; whether he pulls the room up or down comes from his own morale,
@@ -152,8 +152,8 @@ highest), plus small parts for professionalism (respect), ego (a loud voice) and
 ## Part D: the Room (the team's one word)
 - **Electric · Positive · Calm · Tense · Toxic** (built labels), read from morale and buy-in. Normal seasons move
   between the middle three (about +1 to −3 points a game from the three measures).
-- **No single event sparks an extreme** (Rob 2026-11-22): it takes sustained build-up. Proposed: **both morale and
-  buy-in past their extreme lines for about 6 weeks** (Still open); **sticky** once there (out only past a line
+- **No single event sparks an extreme** (Rob 2026-11-22): it takes sustained build-up. Approved 2026-11-23: **both morale
+  and buy-in past their extreme lines (about 20 / 80) for about 6 weeks**; **sticky** once there (out only past a line
   further in, held a few weeks); inside Toxic bad reasons count double and spread to every tier, inside Electric
   setbacks count half.
 - **Size at the extremes** (placeholder): Toxic about −6 to −8 points a game (everyone a morale level lower, quitting
@@ -196,11 +196,9 @@ The sim stays free of management: it receives adjusted ratings and freelancing o
   stickiness.
 - Exports: the chemistry ladder with reasons, buy-in with its two lines, the voices ladder, the Room with its trend.
 
-## Still open
-1. **The Room's extremes:** both morale and buy-in past their lines for about 6 weeks, sticky once there? _Recommend
-   yes._
-2. **Tiers by thresholds,** so a team can have one Team leader or none? _Recommend yes._
-3. **Reunited teammates keep half** their old chemistry? _Recommend yes._
+## Settled 2026-11-23
+The Room's build-up rule (both measures, about 6 weeks, sticky; out past about 35 / 65), tiers by thresholds
+(one or no Team leaders possible; a leaderless room swings more), reunited teammates keep half: all approved.
 
 ## Part F: morale (approved 2026-11-23)
 "Are they happy?" Each player, week to week; moves his key technical ratings and loafing; budget about −3 / +1 a
