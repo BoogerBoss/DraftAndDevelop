@@ -1,6 +1,7 @@
 # #05 Relationships and memory — proposal (refreshed)
 
-_Status: proposal for Rob's review. Written 2026-11-18, **refreshed 2026-11-22** to fit what's been approved since
+_Status: proposal for Rob's review. Read with the group 7 overview
+(`group7-locker-room-overview.md`); "morale" replaces "mood" (Rob 2026-11-22). Written 2026-11-18, **refreshed 2026-11-22** to fit what's been approved since
 (#42's per-person relationships and word scale, #40's and #45's broken promises and roles, #82 and #60's "no
 cheating mechanics", odds instead of hard blocks). Group 7, first item; #06 (upside and escalation), #07 (promises)
 and #08 (mentoring) build on it. Not current until approved. Every number is a placeholder to tune._
@@ -11,15 +12,15 @@ and #08 (mentoring) build on it. Not current until approved. Every number is a p
   season. Not built yet.
 - **Coaches** have likes and won't-work-withs (09 5h) shown on the coach page.
 - **Players have groups, not pairs:** hierarchy tiers, 3–5 social groups, chemistry, QB–WR duos and line continuity
-  (built, `locker.cpp`). Mood spreads on the field only within a social group or from a player high in the hierarchy.
-- **Mood** is dated reasons that fade (built, `mood.cpp`); events change mood, **never personality**.
+  (built, `locker.cpp`). Morale spreads on the field only within a social group or from a player high in the hierarchy.
+- **Morale** is dated reasons that fade (built, `mood.cpp`); events change morale, **never personality**.
 - **"Playing with friends"** is a preference with no data behind it (`negotiation.cpp` returns 0, "not modelled
   yet").
 - **Behavioural reputation** counts league-wide patterns (cuts the injured, breaks promises) into public tags; nobody
   remembers *who* or *when*.
 - **Rob 2026-11-21:** a broken promise (#7) ruins that player's relationship with you, and a role offered in his
   contract (#45) that isn't kept aggravates him; both are remembered; if he's influential, trust issues spread (#6).
-- **Missing:** named ties between players, between a player and you, any record that outlives a mood reason,
+- **Missing:** named ties between players, between a player and you, any record that outlives a morale reason,
   practice fights.
 
 ## Principles
@@ -30,7 +31,7 @@ and #08 (mentoring) build on it. Not current until approved. Every number is a p
 3. **States, not personality.** Ties change how two people feel about each other; personality only sets how strongly
    someone reacts.
 4. **Odds and prices, not walls.** A grudge lowers interest and raises a price; it never forbids a signing.
-5. **No new on-field effects.** Ties act through mood, social groups, chemistry, negotiation and free agency.
+5. **No new on-field effects.** Ties act through morale, social groups, chemistry, negotiation and free agency.
 6. **Same rules for AI teams.**
 
 ## Part A: the engine
@@ -111,7 +112,7 @@ never fades holds the tie at ±40 at least.
 ### A6. What ties change (placeholders)
 | System | Effect |
 |---|---|
-| **Mood** | "Friends on the team" (+1 per Good or Close friend, up to +3, × his friends preference); "Shares a room with X" (−2 for a Hostile tie in his room or group, −1 elsewhere); "Lost a friend" (−2, 8 weeks) when a close friend is cut or traded; "Remembers when…" (a fresh reason when he rejoins a team, or sees it do to someone else what it did to him) |
+| **Morale** | "Friends on the team" (+1 per Good or Close friend, up to +3, × his friends preference); "Shares a room with X" (−2 for a Hostile tie in his room or group, −1 elsewhere); "Lost a friend" (−2, 8 weeks) when a close friend is cut or traded; "Remembers when…" (a fresh reason when he rejoins a team, or sees it do to someone else what it did to him) |
 | **The friends preference** | finally has data: friends on the roster |
 | **Social groups** | friends lean together, Hostile pairs apart, so the existing spread rule needs no change |
 | **Chemistry** | a Hostile pair starting on the same side of the ball slows chemistry growth |
@@ -119,7 +120,7 @@ never fades holds the tie at ±40 at least.
 | **Trades** | no veto (only a no-trade clause blocks a trade); arriving where a Hostile teammate plays adds the "Shares a room" reason |
 
 ### A7. What you know (fog)
-- **Your players' ties with each other:** your staff's read, as accurate as their mood estimates; fights, criticism
+- **Your players' ties with each other:** your staff's read, as accurate as their morale estimates; fights, criticism
   and leaks reveal a tie at once.
 - **Their ties with you and the team:** you always see the reasons (you were there); the size never as a number.
 - **Other teams' players:** only what's public (leaked fights, public criticism, college and country) and what your
@@ -157,7 +158,7 @@ you; **the same rules for every team**. A legal check before build is still reco
 ## Build notes
 - Extend #42's relationship store to every person pair (player, coach, GM, agent, you, team), with dated reasons,
   a fade per reason, and "never fades" reasons; data lists for sources and reasons.
-- Ties into `locker.cpp`'s group similarity, `negotiation.cpp`'s friends fit and interest, mood reasons, the
+- Ties into `locker.cpp`'s group similarity, `negotiation.cpp`'s friends fit and interest, morale reasons, the
   practice day for fights; reasons from the transaction log (cuts, trades, tags, promises, titles).
 - Exports for the player page, locker room and negotiation lines. Headless first; needs #42's store.
 

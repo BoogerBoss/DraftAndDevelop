@@ -503,16 +503,19 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
 
 ## 12. Locker room and story
-- **Mood (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
+- **One word: Morale (Rob 2026-11-22).** "Mood" and "morale" are one thing: **morale reasons** add up to a
+  **morale level**. Older text saying "mood" means morale; code names (`mood.cpp`) stay until next touched. The whole
+  locker room's end goal, layers and flow: proposals/group7-locker-room-overview.md.
+- **Morale reasons (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
   you've treated him, location), shaped by personality and preferences; each reason fades (benching ~4 weeks, a broken
   promise a season). Reasons show as **+ or −, never a number** (05; Rob 2026-11-18).
-- **Morale on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
+- **Morale levels, on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
   ~−5, occasional loafing · Checked out −10 or worse, loafing, freelancing, ignoring calls. Professionalism limits it.
-  Film and practice reports spot loafing (clears mood fog).
-- **Teammates (05 L4, Rob 2026-11-18):** moods spread on the field **only within a social group or from a player high
+  Film and practice reports spot loafing (clears morale fog).
+- **Teammates (05 L4, Rob 2026-11-18):** morale spreads on the field **only within a social group or from a player high
   in the hierarchy**; small, both ways; shown in Why?.
 - **Hierarchy and groups (05 S4, S4b, F1–F4):** tiers Team leaders (1–3) · Highly influential · Influential · Others;
-  3–5 social groups (position, age, college, tenure, personality); a leader's mood pulls his group. **Chemistry**
+  3–5 social groups (position, age, college, tenure, personality); a leader's morale pulls his group. **Chemistry**
   grows with time together, drops with heavy turnover; same-group players get a small boost; optional camp
   team-bonding event. **Pairings** (05 #6): QB–WR duos and O-line continuity give small boosts. **Buy-in** = how much the players back you (leaders weigh most). Captains.
 - **Coach influence (05 L5):** one rating: enforces conduct, cuts loafing and penalties, softens bad news, scales
