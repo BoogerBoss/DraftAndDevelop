@@ -1,6 +1,55 @@
 # #07 Promises with conditions — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 7 of the implementation order. Not current until approved._
+_Status: proposal for Rob's review (2026-11-18), **refreshed 2026-11-23**: the "Refresh" section below fits it to
+what's been approved since (#40's internal-only promises, #45's contract roles, #5 relationships, #87 room measures,
+#88 talks) and **overrides the older sections where they differ**. Group 7. Not current until approved._
+
+## Refresh (2026-11-23)
+**R1. Internal only (Rob 2026-11-21, #40).** A promise is between you and the player, never public (his agent may
+still leak it, #42). **Trade tags** (Untouchable, Not for sale, Listening, For sale) are messages to other GMs only.
+**Roles offered in contract talks are #45's lever** (a role in the contract, −15 on his tie with you if not kept), not
+a promise; promises cover everything outside the contract.
+
+**R2. The old tags (03 R2), reviewed:**
+| Old tag | Becomes |
+|---|---|
+| Day 1 starter | a **Start** promise |
+| Future starter | **Start next season**, or **Start when X leaves** (a succession promise, shown on #11's future chart) |
+| Franchise player, Cornerstone | dropped as tags; a **No trade** promise and/or **Extension talks**; telling him he's valued stays a talk (#88, the built "Told he's a cornerstone" morale reason) |
+| Developing, Bridge | dropped (descriptions, not commitments) |
+| Veteran leader | dropped (voices come from standing, #87) |
+
+**R3. Commitments (revised list):** Start · Role (a position or job outside the contract, e.g. move to LT) · Snap
+share · Start next season · Start when X leaves · Extension talks · Extension · No trade · Keep a teammate (#5 friend).
+
+**R4. Start promises judged over a window, not game by game (Rob 2026-11-21, #12):** kept when he starts about **85 %**
+(placeholder) of the games he's **available** for across the window. **Excused, never counted as benching:** injury,
+a snap limit after injury, a suspension, rest after the team clinches, the 4th quarter of a blowout. **Telling him
+first** (a one-on-one, #88) makes a rest land as nothing; not telling him costs a small grumble for big egos and
+players in a contract year (a morale reason, never a break).
+
+**R5. What keeping and breaking cost: reasons, not a separate system (#5, #87):**
+| Outcome | His tie with you (#5) | Morale | Credibility | Spreads |
+|---|---|---|---|---|
+| Kept | +20 (to half, then holds) | +5 (a season) | +4 | his friends a little |
+| Broken | −25 (to half, then holds) | −8 (a season) | −12 | down the tiers if he's a Team leader or Locker room voice; his agent's clients at a quarter (#42) |
+| Broken after he met it | **−40, never fades** | −10 | −18 | as above, larger |
+| Missed (he fell short) | nothing | "Fell short" −1 for big egos | nothing | — |
+Buy-in moves through his tie with you (#87), so a broken promise to a leader costs buy-in without a separate rule.
+
+**R6. No fixed caps (replaces section 3's 2-per-player and 12-per-team limits):** promises are worth **belief**, and
+belief falls as you promise more: each open promise to the same slot or job lowers every holder's belief in his, and
+a team with many open promises (and a low credibility) sees every new promise valued less in talks. Promising
+everything is allowed; it just stops working. Two unconditional Start promises for one slot are allowed with a warning
+("you'll have to break one").
+
+**R7. Where promises are made:** contract talks (#42, #45, beside the contract's role), **one-on-ones and exit
+interviews (#88)**, and the decision cards of #6 (breaks, ultimatums, holdouts, trade requests). Delegated staff follow
+section 5's limits.
+
+**R8. Unchanged from below:** commitment + condition + window + deadline; conditions only on visible measures
+(grades, stats, weight, conduct); keeping it early pays at once; injuries never decide a promise; staff honour met
+promises; a manual depth change that would break one asks first; AI teams under the same rules; the soak checks.
 
 
 **Resting a promised starter (Rob 2026-11-21, from #12):** a start promise needs nuance, so resting him for a game
@@ -199,7 +248,15 @@ depth chart wouldn't play if he met the target.
 3. **Conditions only on visible measures (grades, stats, weight, conduct), never ratings or overall?** Recommend
    **yes**: no hidden numbers leak, and the player can see his own progress.
 4. **Ask before a manual depth change breaks a promise (today it breaks silently)?** Recommend **yes**.
-5. **Limits of 2 open per player and 12 per team?** Recommend **yes** as placeholders.
+5. ~~Limits of 2 open per player and 12 per team?~~ **Replaced by R6:** no caps; belief falls as you promise more.
+   _Recommend yes._
+11. **R2 the old tags:** Day 1 starter → Start; Future starter → Start next season or Start when X leaves; Franchise
+    player and Cornerstone → No trade and/or Extension talks; Developing, Bridge and Veteran leader dropped?
+    _Recommend yes._
+12. **R4 start promises over a window** (about 85 % of available games), with excused absences and "tell him first"?
+    _Recommend yes._
+13. **R5 costs as reasons** on his tie with you, morale and credibility (broken after met −40, never fades)?
+    _Recommend yes._
 6. **Targets with no promise attached (FM's "set a target" with only praise)?** Recommend **not in v1**: promises
    already carry the drama; targets alone would add chores.
 7. **Should coach promises (09 5h) move to this model with #13?** Recommend **yes**.
