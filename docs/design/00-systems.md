@@ -518,9 +518,11 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   chemistry and buy-in lines below where they differ):** three measures, each moving its own ratings: **morale**
   (key technical ratings + loafing), **chemistry** from **pairs** of players' time together (70 / 85 / 95 / 100 % after
   1–4 seasons, whole roster weighted by playing time, groups → sides → a team word; anticipation, play recognition,
-  pre-snap + group teamwork ratings; coaches' **Influence** speeds it; a new scheme hits proficiency, not chemistry),
-  **buy-in** from players' #5 relationships with the head coach and you, weighted by voice (scheme discipline, hustle,
-  toughness + freelancing). **Voices:** Team leaders · Locker room voices · Core players · Low sway, from earned
+  pre-snap + group teamwork ratings; coaches' **Relationships** speeds it (a new secondary rating for position coaches
+  and coordinators); a new scheme hits proficiency, not chemistry), **buy-in** from players' #5 relationships with the
+  head coach and you, weighted by voice, moved by the raw record and results against expectations, coach fit (style
+  from the Taskmaster / Player's coach traits) and the head coach's **Influence** (the room's culture) (scheme
+  discipline, hustle, toughness + freelancing). **Voices:** Team leaders · Locker room voices · Core players · Low sway, from earned
   standing (stars far above starters, tenure, achievements) × leadership. **The Room** (Electric … Toxic): extremes
   only from sustained build-up, never one event. Equal points budgets per measure, tested in the sim; a voices ladder
   test.

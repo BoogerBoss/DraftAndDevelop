@@ -73,9 +73,11 @@ trust count most.
   (audibles, disguise, motion) parked until the sim models pre-snap checks.
 
 ### A5. Coaching
-- **Influence** drives it (Rob 2026-11-23): the **position coach** speeds or slows his group's pairs (about ±25 %),
-  the **coordinator** the whole side (about ±15 %), the **head coach** sets how much a Tense room slows growth. The
-  Motivator and Player's coach traits may add a little.
+- **Relationships** drives it (Rob 2026-11-23, replacing Influence so each rating has one identity: Influence = the
+  room's culture, Relationships = connection): the **position coach** speeds or slows his group's pairs (about
+  ±25 %), the **coordinator** the whole side (about ±15 %). The head coach's **Influence** still sets how much a Tense
+  room slows growth. **Relationships becomes a secondary rating for position coaches and coordinators** (today only
+  the head coach and business staff use it), so hiring values it.
 - **A new scheme doesn't touch chemistry** (Rob): it drops each player's **scheme proficiency** (#3), which already
   hurts through its mental effects. Players who know each other still gel in a new system.
 - **Practice slider** (head coach or you): more team periods build chemistry faster, more individual work develops
@@ -88,10 +90,20 @@ trust count most.
 - **Built from #5's relationships, no new number:** the room's average of each player's relationship with the **head
   coach** and with **you**, weighted by voice (Part C). One word with two lines, "with the coach" and "with you",
   with reasons. It no longer counts morale directly.
-- **What moves it** (reasons on those relationships): results against expectations; how you treat people (promises,
-  cut while hurt, trading a popular leader, a leader's contract); fairness (benching a leader, playing a favourite);
-  the coach's Influence, Relationships and whether his plans work; a **new coach** starts from his reputation with a
-  short honeymoon.
+- **What moves it** (reasons on those relationships):
+  - **Results, both ways** (Rob 2026-11-23): about half the **raw record** (losing wears belief down whatever the
+    forecast; a 6–11 team never has great buy-in) and half **against expectations** (is the plan working). Morale
+    keeps its own raw win and loss reasons; the overlap is deliberate and lands on different ratings.
+  - **How you treat people** (promises, cut while hurt, trading a popular leader, a leader's contract): each event has
+    a short **morale** part (the sting, fades in weeks) and a lasting **relationship** part (feeds buy-in), sized
+    together so neither carries the full weight.
+  - **Fairness:** benching a leader, playing a favourite.
+  - **Coach fit:** the player's coaching-style preference against the head coach's style, read from his traits
+    (**Taskmaster** = disciplinarian, **Player's coach**, neither = balanced; a 1–20 style slider left to #35).
+  - **The head coach's Influence** (the room's culture) sets how fast buy-in moves and how much bad news it absorbs;
+    whether his plans work; a **new coach** starts from his reputation with a short honeymoon.
+- **Boundary:** a coach's **Relationships** rating acts on player-to-player connection (chemistry) and his read of
+  morale, **not** on players' ties with the coach, so it never leaks into buy-in.
 - **What it does:**
   - **On the field:** its players' **scheme discipline, hustle and toughness** (placeholder −4 to +2) and team-wide
     **freelancing** odds. Toughness only counts once the sim has injuries; until then freelancing does most of the work.
