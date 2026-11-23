@@ -1119,19 +1119,24 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 - **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
   QB don't wait yet.)
-- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.65 s
-  (T: the research's 0.45 left him 0.15 s after the snap reached him to catch it and set his feet);
-  **rhythm** (smash, curl-flat, mesh) to 7 yd, 0.95 s; **deep** (four verticals, Dagger) to 8.5 yd,
-  1.35 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
-  at 0.9 s. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
+- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.8 s;
+  **rhythm** (smash, curl-flat, mesh) to 7 yd, 1.2 s; **deep** (four verticals, Dagger) to 8.5 yd,
+  1.6 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
+  at 0.9 s. (Pass timing step 4, 2026-11-23: the sets moved toward the coaching timings - release
+  1.2-1.6 / 1.8-2.5 / 2.6-3.0 s, `reports/NFL pass play timing.md`; they were 0.65 / 0.95 / 1.35. T: deep
+  sets of 1.9 s (2.25 under centre) took the average throw to 9.6 yd past the line, NFL 7.5-8.)
+  - **The hitch** (pass timing step 4): on a rhythm or deep drop behind a line his first read
+    starts 0.25 s after the set (`kHitch`): the ball comes out off the hitch, not as the back foot
+    lands. The set itself (and what counts from it: checkdown, throwaway) is unchanged. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
   a line he slides away from rushers within 4 m (after 0.6 s), up to 1.5 m, staying within 3 m of
   the middle and 4-9 yd deep. The classic QB keeps a 7-yd drop and the concept's "reads from".
 - **Under centre** (QB realism step 2, 2026-11-21; R: 12 4.1, times est.): a pass can be taken
   from the centre's hands instead of the gun. He lines up 1.4 yd deep, has the ball 0.10 s after
   the snap and drops to the same depths as from the gun, set later: the quick drop is a 3-step
-  (0.85 s), rhythm a 5-step (1.30 s), deep a 7-step (1.70 s). With a play fake the drop after the
+  (1.0 s), rhythm a 5-step (1.5 s), deep a 7-step (1.95 s; were 0.85 / 1.30 / 1.70 until pass timing
+  step 4). With a play fake the drop after the
   fake is 0.15 s shorter (he turns his back to the line for the fake): PA from under centre sets
-  at 0.55 + 1.15 = 1.70 s (gun 1.50). The back lines up where he does in the gun (not behind him at
+  at 0.55 + 1.35 = 1.90 s (gun 1.75; 1.70 / 1.50 before pass timing step 4). The back lines up where he does in the gun (not behind him at
   7 yd yet). The bubble and the RB screen (their own set times) and designed runs stay in the gun.
   - **The launch point:** on an under-centre drop the rushers and the line play to his set spot
     (straight back at the drop's depth) until he gets there, not to where he is (T: aimed at him
@@ -1321,8 +1326,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     recovers half (forced by the sacker if he's a defender). League: lost fumbles 0.31 -> 0.40 a team a game,
     turnovers 1.12 (NFL 1.0-1.5).
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
-  1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
-  downfield), with chance 0.15 + 0.25 x r per tick.
+  1.2 - 0.5 x r among the current step's receivers, his checkdowns and the count's hot receiver
+  (out of the break or 2 yd downfield), with chance 0.15 + 0.25 x r per tick. (Pass timing step 4,
+  2026-11-23: + the hot receiver, and 2 yd, not 3. With the longer drops blitzers made a third of all
+  sacks at 1.9 s; against Cover 0 a blitzer's sack ended 19.7% of dropbacks, now 10.4%.)
 - **Clock:** 0.35 s before the pass clock ends he throws to the best separation over 1 m, or
   throws it away. The pass clock is 4 s in 7-on-7 and 8 s behind a line.
 

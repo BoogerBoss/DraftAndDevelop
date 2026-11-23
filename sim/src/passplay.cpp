@@ -267,8 +267,12 @@ const char* to_string(Drop d)
     return "?";
 }
 
-Scalar drop_set_time(Drop d) { return d == Drop::Quick ? Scalar(0.65) : d == Drop::Rhythm ? Scalar(0.95) : Scalar(1.35); }
-Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? Scalar(0.85) : d == Drop::Rhythm ? Scalar(1.30) : Scalar(1.70); }
+// Pass timing step 4 (2026-11-23; reports/NFL pass play timing.md): the sets moved toward the coaching timings
+// (release 1.2-1.5 / 1.8-2.4 / 2.6-3.0 s with the hitch, kHitch); were 0.65 / 0.95 / 1.35 and 0.85 / 1.30 / 1.70.
+constexpr Scalar kSetGun[3] = {0.8, 1.2, 1.6}; // quick / rhythm / deep sets from the gun (s)
+constexpr Scalar kSetUc[3] = {1.0, 1.5, 1.95};  // ... from under centre
+Scalar drop_set_time(Drop d) { return d == Drop::Quick ? kSetGun[0] : d == Drop::Rhythm ? kSetGun[1] : kSetGun[2]; }
+Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? kSetUc[0] : d == Drop::Rhythm ? kSetUc[1] : kSetUc[2]; }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
 const char* to_string(ThrowReason r)
