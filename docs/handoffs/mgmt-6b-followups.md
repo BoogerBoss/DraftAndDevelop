@@ -35,7 +35,7 @@ review" section, where there is one, overrides the sections below it._
    3101815, 9afe61e, dc44268, e0693ba; review `docs/handoffs/sim-tendencies-review.md`). Match its input names:
    - **Scale:** the sim keeps tendencies on 0..100; convert from 1..20 with `fsim::tendency_100`
      (`footballsim/tendency.h`); `tendency_shift` applies a dial.
-   - **Fields:** `SkillRatings` ball_hawk, hit_or_wrap, seeks_contact, over_middle, bounce, fair_catch (plus
+   - **Fields:** `SkillRatings` ball_hawk, hit_or_wrap, seeks_contact, over_middle, bounce, patience, fair_catch (plus
      aggression, shoots_gaps, reach_for_it, willingness); `QbRatings` throws_deep, scramble, throw_away,
      seeks_contact, aggression; `LinemanRatings` goes_for_sack.
    - **Dials:** `Team::plan` (`GamePlanDials` qb / defence / carriers / returners, −3..+3) applies straight to the
