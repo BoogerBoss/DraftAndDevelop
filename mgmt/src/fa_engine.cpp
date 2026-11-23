@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "footballmgmt/audit.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/duties.h"
 #include "footballmgmt/free_agency.h"
@@ -48,6 +49,7 @@ double verbal_fall_through_chance(const World& w, const FaOffer& v)
     c -= E.value("perLoyalty", 0.004) * (trait_of(w, *p, "loyalty") - 10) + E.value("perProfessionalism", 0.004) * (trait_of(w, *p, "professionalism") - 10);
     const std::string style = agent_style(w, p->id);
     c += style == "tough" ? E.value("toughAgent", 0.03) : style == "quick" ? -E.value("quickAgent", 0.01) : 0.0;
+    c -= E.value("perHonesty", 0.04) * (agent_honesty(w, p->id) - 0.5); // #42 A4: an honest agent honours a verbal
     return std::clamp(c, 0.0, E.value("max", 0.6));
 }
 
@@ -61,8 +63,7 @@ std::string break_verbal(World& w, const std::string& team, const std::string& i
         }
     if (!found) return "no verbal agreement with him";
     rep_event(w, team, "breaks_verbals");
-    const std::string key = agent_of(w, id) + "|" + team;
-    w.agentRelation[key] = std::max(-2, agent_relationship(w, id, team) - 1);
+    agent_event(w, id, team, "verbal_broken"); // #42 A2
     w.log_tx(team, "verbal_broken", id, "broke a verbal agreement");
     return "";
 }
@@ -78,6 +79,9 @@ std::vector<Considering> teams_considering(const World& w, const std::string& vi
     // how many you see: his agent's openness (style and your relationship) and your scouts' knowledge of him
     const std::string style = agent_style(w, id);
     int shown = EN(w).at("considering").value("base", 1) + agent_relationship(w, id, viewer) + (style == "quick" ? 1 : style == "tough" ? -1 : 0);
+    // #42 A4: what the agent chooses to tell: an honest agent tells more; a loose one talks up interest that isn't there
+    const double honesty = agent_honesty(w, id);
+    if (honesty >= 0.7) ++shown;
     if (w.teams.count(viewer))
         if (const Player* p = w.player(id); p && believed(w, viewer, *p).overallSd < EN(w).at("considering").value("knownSd", 3.0)) ++shown;
     const double top = offers.front().first;
@@ -87,6 +91,12 @@ std::vector<Considering> teams_considering(const World& w, const std::string& vi
         const double rel = top > 0 ? offers[i].first / top : 0;
         out.push_back({offers[i].second, i == 0 ? "leading" : rel >= EN(w).at("considering").value("mixFrom", 0.95) ? "in the mix" : "outside chance"});
     }
+    if (honesty <= 0.35 && w.teams.count(viewer)) // an inflated list: a team with a need that hasn't bid, "in the mix"
+        if (const Player* p = w.player(id))
+            for (const auto& t : w.L.teams) {
+                if (t.id == viewer || std::any_of(out.begin(), out.end(), [&](const Considering& c) { return c.team == t.id; })) continue;
+                if (need_level(w, t.id, p->group) > 0) { out.push_back({t.id, "in the mix"}); break; }
+            }
     return out;
 }
 

@@ -1,4 +1,5 @@
 #include "footballmgmt/owner.h"
+#include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/ladders.h"
 
 #include <algorithm>
@@ -690,12 +691,21 @@ void fire_gm(World& w, const std::string& team, const std::string& reason)
         for (auto& s : w.st.staff)
             if (s.teamId == team && s.role == role) s.teamId.clear(); // out of a job
         Staff fresh = generate_staff(w.sd, w.pd, w.gen, w.fog, role, r.gauss(0, 1.0), team, w.st.nextStaffId, r);
-        if (std::string(role) == "General manager") w.gmPhilosophy[fresh.id] = roll_philosophy(w, r); // AV6: he brings his own
+        if (std::string(role) == "General manager") w.gmPhilosophy[fresh.id] = roll_philosophy(w, fresh, team, r); // AV6 / #44: he brings his own, seeded from who he is
         w.st.staff.push_back(fresh);
         w.firings.push_back({w.year.season, w.today, team, role, reason});
         w.log_tx(team, std::string(role) == "General manager" ? "gm_fired" : "hc_fired", "", reason);
     }
     sync_team_philosophy(w, team); // AV6: the new GM's philosophy (on him; #9 section 9)
+    if (coach) { // #44 A4: a new head coach brings schemes, picked toward the GM's leans
+        pick_schemes_for_head_coach(w, team);
+        const Philosophy& ph = w.teams.at(team).philosophy;
+        const std::string po = scheme_preference(w, ph, "offence"), pd = scheme_preference(w, ph, "defence");
+        if (!po.empty() || !pd.empty()) {
+            ++w.hcSchemeHires[w.year.season];
+            if ((!po.empty() && po == w.teams.at(team).offScheme) || (!pd.empty() && pd == w.teams.at(team).defFamily)) ++w.hcSchemeMatches[w.year.season];
+        }
+    }
     assign_coach_traits(w);                              // a new head coach brings his traits
     OwnerState& o = w.teams.at(team).owner;
     o.standing = o.standingWeekAgo = O(w).at("standing").value("start", 55.0);

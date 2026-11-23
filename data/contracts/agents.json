@@ -1,0 +1,78 @@
+{
+  // #42 agents as people (proposals/42-agents-as-people.md). Every number is a placeholder to tune; real-league
+  // counts are "to source".
+  "count": 120,
+  // the big agencies: 6-10 agents each; the rest are independents
+  "agencies": [
+    { "name": "Summit Sports Group", "agents": 9 },
+    { "name": "Northstar Athletes", "agents": 8 },
+    { "name": "Crown Representation", "agents": 8 },
+    { "name": "Iron Gate Management", "agents": 7 },
+    { "name": "Meridian Partners", "agents": 6 }
+  ],
+  // big-agency agents are better at the job on average (ratings mean / sd); independents a little below
+  "ratings": { "bigMean": 13.0, "otherMean": 10.0, "sd": 3.0 },
+  "age": { "mean": 47, "sd": 9, "min": 28, "max": 72 },
+  // clients: the chance a player's agent is at a big agency, by his standing (stars by overall rank in the league)
+  "bigAgencyChance": { "star": 0.8, "starter": 0.5, "other": 0.3 },
+  "starFrom": 82, "starterFrom": 70,
+  // independents take 3-25 clients: a player picking an independent weights them by (cap - clients)
+  "independentCap": 25,
+
+  // A1 style from personality: score = sum of weight x (trait - 10.5) / 4.5; the bottom quick share is quick, the top
+  // tough share is tough (by the normal's quantiles), his point inside the band its position there
+  "style": { "weights": { "financial_ambition": 0.6, "ego": 0.3, "resilience": 0.3 }, "sd": 0.75, "quick": 0.25, "tough": 0.25,
+             // hardliner: all three at or above
+             "hardliner": { "financial_ambition": 14, "competitiveness": 14, "media": 13 } },
+
+  // A1 Negotiation as pricing accuracy: his read of his client's price is off by up to readNoise x (20 - rating) / 19
+  // (either way, fixed per client and season); consistency adds a big misread (bigMisread) with chance
+  // (20 - consistency) x bigPer
+  "price": { "readNoise": 0.12, "bigMisread": 0.12, "bigPer": 0.006 },
+
+  // A2 relationships: -100..+100. Start = (GM relationships - 10) x gmPer + (agent relationships - 10) x agentPer.
+  // Events move it (their size x (1 + (agent ego - 10) / 20) when negative: a proud agent takes a slight harder);
+  // goodwill builds faster with a high Relationships agent (x (1 + (rating - 10) / 20)). Fades by fade a season.
+  // His clients on the team count clientWeight x (their mood score - 50) on top.
+  "relationship": {
+    "gmPer": 3.0, "agentPer": 2.0, "fade": 0.33, "clientWeight": 0.15,
+    "words": [ { "to": -60, "word": "Hostile" }, { "to": -20, "word": "Wary" }, { "to": 20, "word": "Neutral" }, { "to": 60, "word": "Good" }, { "to": 101, "word": "Close" } ],
+    "events": { "fair_offer": 3, "deal_done": 6, "lowball": -8, "insult": -18, "promise_kept": 8, "promise_broken": -20,
+                "verbal_honoured": 4, "verbal_broken": -25, "role_given": 5, "role_broken": -12, "trade_granted": 8,
+                "cut_before_guarantee": -15, "traded_after_signing": -10, "paid_well": 4 }
+  },
+
+  // A3 the opening ask by relationship word (Close -4 %, Hostile +6 %), and the player's feeling for his own team:
+  // (mood score - 50) / 50 x feeling (a happy player discounts, an unhappy one adds), x (loyalty / 10)
+  "opening": { "Hostile": 0.06, "Wary": 0.03, "Neutral": 0.0, "Good": -0.02, "Close": -0.04, "feeling": 0.03 },
+  // A3 patience: rounds + 1 when resilience >= patientFrom, - 1 when <= impatientTo
+  "patience": { "patientFrom": 15, "impatientTo": 5 },
+
+  // A4 free agency
+  "shopping": { "baseTeams": 2, "perWorkEthic": 0.25, "bigAgencyTeams": 2, "targetBoost": 1.15, "maxRows": 12 },
+  "considering": { "honestFrom": 14, "inflateTo": 7 },
+  "steer": { "perStep": 0.02, "loyaltyFrom": 12 },
+  // leaks: a free-agent client with offers leaks with chance media x leakPer a day; accurate with honesty's chance,
+  // else inflated (the figure up by inflate)
+  "leaks": { "leakPer": 0.004, "inflate": 0.2 },
+
+  // A5 holdouts and trade requests: a tough or hardline agent lowers the financial-ambition bar for a holdout by
+  // these points (the player's own personality still decides); a hardliner's client asks for a trade 2 trait points
+  // sooner; going public: base + perMedia x (media - 10) (+ hardliner)
+  "holdout": { "tough": 1, "hardliner": 2 },
+  "goPublic": { "base": 0.1, "perMedia": 0.03, "hardliner": 0.3 },
+
+  // A6 rookies: a tough agent with a top pick (overall pick <= topPick) holds out with chance delayChance, for
+  // delayDays
+  "rookies": { "topPick": 10, "delayChance": 0.15, "delayDays": [3, 21] },
+  // the undrafted scramble: points per relationship step (Hostile -2 .. Close +2) on a team's bid score
+  "udfaSteer": 8.0,
+
+  // A7 fog: a team knows his style, hardline reputation and honesty after knownDeals dealings, or at once when its
+  // GM's relationships rating is knownRating or more
+  "knownDeals": 3, "knownRating": 15,
+
+  // careers: each season agents over retireFrom retire with retireChance (and anyone with baseRetire); new agents
+  // replace them (formerPlayerShare of them former players)
+  "careers": { "retireFrom": 66, "retireChance": 0.3, "baseRetire": 0.02, "formerPlayerShare": 0.15 }
+}

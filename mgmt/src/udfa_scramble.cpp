@@ -52,7 +52,8 @@ int udfa_scramble(World& w, int target)
             for (const auto& b : list) {
                 if (w.count(b.team, Status::Roster) >= target) continue;
                 const double score = static_cast<double>(b.bonus) / U.value("moneyPer", 10000.0) + U.value("opportunityWeight", 100.0) * (signing_reasons_factor(w, b.team, *p) - 1.0) +
-                                     U.value("reputationWeight", 50.0) * rep_effect(w, b.team, "faInterest");
+                                     U.value("reputationWeight", 50.0) * rep_effect(w, b.team, "faInterest") +
+                                     w.dir.cached("contracts/agents.json").value("udfaSteer", 8.0) * agent_relationship(w, id, b.team); // #42 A6: his agent steers him
                 if (score > bestScore || (score == bestScore && best && b.team < best->team)) { bestScore = score; best = &b; }
             }
             if (!best) continue;

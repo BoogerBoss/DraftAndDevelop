@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/contract_grades.h"
 #include "footballmgmt/trade_tools.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/schemes.h"
@@ -531,6 +532,9 @@ std::string execute_trade(World& w, const TradeProposal& t)
                     rep_event(w, from, "breaks_promises");
                 }
             if (p->age >= 30) rep_event(w, from, "trades_veterans");
+            // #42 A2: his agent remembers a trade right after he signed, and a granted request
+            if (auto c = w.contracts.find(id); c != w.contracts.end() && c->second.signedDay > 0 && w.today - c->second.signedDay < 180) agent_event(w, id, from, "traded_after_signing");
+            if (w.file(id).tradeRequested) agent_event(w, id, from, "trade_granted");
             record_acquisition(w, to, *p, "trade");
             move_contract_in_trade(w, from, to, id);
             PlayerFile& f = w.file(id);
@@ -548,6 +552,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
                 if (pk.id == id) pv.emplace_back(id, pick_trade_value_in(w, t.from, pk, &t), pick_trade_value_in(w, t.to, pk, &t));
     move(t.from, t.to, t.fromPlayers);
     move(t.to, t.from, t.toPlayers);
+    record_trade_grades(w, t.from, t.to, t.fromPlayers, t.toPlayers, vf.get, vf.give); // #72: graded for both sides
     if (!t.fromPicks.empty()) trade_picks(w, t.from, t.to, t.fromPicks);
     if (!t.toPicks.empty()) trade_picks(w, t.to, t.from, t.toPicks);
     for (const auto& [id, c] : t.conditions) set_pick_condition(w, id, c);

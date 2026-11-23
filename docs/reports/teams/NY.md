@@ -49,7 +49,7 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 | FB | Fullback | Drake Lindmont | 29 | 69 | 70 | Lead blocker | 6'2" / 232 | Captain | a steady career curve | Hollow Creek University |
 | WR | Boundary | Shaneon Gladings | 36 | 76 | 76 | Possession receiver | 6'1" / 184 | Steady | early peak, a big ceiling | Texhoma State |
 | WR | Boundary | Amir Kelwood | 25 | 75 | 77 | Deep threat | 5'9" / 167 | Steady | long prime, aged slowly | Pacific Crest University |
-| WR | Slot | Brice Halcombe | 33 | 72 | 73 | Possession receiver | 6'1" / 205 | Steady | arrived ready, what you saw was what you got | Great Lakes University |
+| WR | Slot | Brice Halcombe | 33 | 72 | 73 | Route runner | 6'1" / 205 | Steady | arrived ready, what you saw was what you got | Great Lakes University |
 | WR | Boundary | Quinrius Wadman | 24 | 68 | 76 | Deep threat | 6'0" / 208 | Professional | a steady career curve | Cimarron Tech |
 | WR | Gadget | DeLen Stoneings | 25 | 68 | 72 | YAC threat | 6'1" / 206 | Professional | a steady career curve | Ironbelt University |
 | WR | Slot | Camden Belham | 24 | 64 | 72 | Big body | 6'3" / 226 | Steady | long prime | Boundary Waters University |
@@ -67,7 +67,7 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 | OL | LG | Ravon Marshburn | 25 | 62 | 68 | Pass protector | 6'3" / 299 | Grinder | a steady career curve | Bluegrass State University |
 | DL | RDE | Terandre Holby | 29 | 81 | 81 | Power rusher | 6'4" / 288 | Steady | arrived ready | Boundary Waters University |
 | DL | LDE | Eric Darcombe | 31 | 79 | 79 | Power rusher | 6'1" / 301 | Steady | early peak | Ironbelt University |
-| DL | RDE | Kenquan Melard | 25 | 70 | 74 | Penetrator | 6'6" / 320 | Free spirit | a steady career curve | Coral Coast University |
+| DL | RDE | Kenquan Melard | 25 | 70 | 74 | Power rusher | 6'6" / 320 | Free spirit | a steady career curve | Coral Coast University |
 | DL | NT | Tremaine Crawford | 26 | 68 | 69 | Run stuffer | 6'5" / 297 | Mercenary | early peak, what you saw was what you got | Celilo Falls University |
 | DL | DT | Kordell Collins | 28 | 67 | 68 | Power rusher | 6'3" / 292 | Grinder | a steady career curve | Cornbelt A&M |
 | DL | NT | Max Warstone | 28 | 62 | 65 | Power rusher | 6'6" / 342 | Steady | aged slowly, a big ceiling | Delmarva A&M |
@@ -98,7 +98,7 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RB | HB | Ellery Pemridge | 23 | 55 | 62 | Speed back | 5'11" / 194 | Steady | a steady career curve | Pinebarren State |
+| RB | HB | Ellery Pemridge | 23 | 55 | 62 | Workhorse back | 5'11" / 194 | Steady | a steady career curve | Pinebarren State |
 | RB | HB | Marvon Cranley | 22 | 48 | 57 | Speed back | 5'10" / 206 | Professional | arrived ready | Kankakee University |
 | WR | Boundary | Shanron Westcott | 24 | 58 | 70 | YAC threat | 6'0" / 200 | Mercenary | late bloomer, late peak, faded fast | Pecos A&M |
 | TE | Inline | DaLon Kingswood | 24 | 61 | 72 | Traditional TE | 6'4" / 257 | Captain | a steady career curve | Deadwood Gulch Mining College |

@@ -1,4 +1,5 @@
 #include "footballmgmt/fog.h"
+#include "footballmgmt/tendencies.h"
 
 #include <algorithm>
 #include <cmath>
@@ -35,6 +36,7 @@ FogSettings load_fog_settings(const DataDir& dir, const PlayerDefs& d)
     const Json j = dir.load("fog/fog.json");
     Problems p("fog/fog.json");
     FogSettings f;
+    f.tendencyData = dir.load("players/tendencies.json"); // #74
     int last = -1;
     for (const auto& x : j.at("letterScale")) {
         f.letterScale.push_back({x.at("grade").get<std::string>(), x.at("min").get<int>()});
@@ -425,8 +427,13 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     if (pct >= fs.archetypeAt) {
         std::vector<int> tend(d.tendencies.size());
         for (std::size_t i = 0; i < tend.size(); ++i)
-            tend[i] = clampi(roundi(truth.tendencies[i] + kn.gauss(base + "t" + std::to_string(i)) * err(skill(Area::Mental), pct) * 1.5), 0, 99);
+            tend[i] = clampi(roundi(truth.tendencies[i] + kn.gauss(base + "t" + std::to_string(i)) * err(skill(Area::Mental), pct) * 0.3), 1, 20); // #74: 1-20
         k.archetypeGuess = derive_archetype_from(d, truth.group, est, tend);
+        // #74 A6: the style the scouts read from tape (the fogged tendencies; possibly wrong)
+        if (!fs.tendencyData.is_null() && pct >= fs.tendencyMildAt) {
+            k.styleGuess = style_label(d, fs.tendencyData, truth.group, tend);
+            if (!k.styleGuess.empty()) k.notes.push_back({"Style: leans " + k.styleGuess, "scout", sc.staffId, k.styleGuess == style_label(d, fs.tendencyData, truth.group, truth.tendencies)});
+        }
     }
     if (pctC >= fs.personalityAt) {
         std::vector<int> traits(d.traits.size());
@@ -522,7 +529,9 @@ PlayerKnowledge assess(const FogSettings& fs, const PlayerDefs& d, const Player&
     if (pct >= fs.tendencyStrongAt)
         for (std::size_t i = 0; i < d.tendencies.size(); ++i) {
             const int v = truth.tendencies[i];
-            const bool high = v >= 99 - fs.tendencyNoteThreshold, low = v <= fs.tendencyNoteThreshold;
+            // #74: tendencies are 1-20; the threshold (0-99 points in the data) at the same share of the scale
+            const int t20 = std::max(1, (fs.tendencyNoteThreshold + 2) / 5);
+            const bool high = v >= 20 - t20, low = v <= 1 + t20;
             if (!high && !low) continue;
             if (kn.unit(base + "tn" + std::to_string(i)) < pct / 120.0) {
                 std::string end = high ? d.tendencies[i].high : d.tendencies[i].low;

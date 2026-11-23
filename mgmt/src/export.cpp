@@ -89,7 +89,7 @@ OJson player_json(const LeagueReport& r, const Player& p)
     j["hidden"] = hidden;
     OJson tend = OJson::object();
     for (std::size_t i = 0; i < d.tendencies.size(); ++i) tend[d.tendencies[i].key] = p.tendencies[i];
-    j["tendencies"] = tend;
+    j["tendencies"] = tend; // #74: 1-20
     OJson prof = OJson::object();
     for (const auto& role : d.graded_roles(p.group)) prof[role] = p.proficiency.count(role) ? p.proficiency.at(role) : d.floor(p.position, role);
     j["proficiency"] = prof;

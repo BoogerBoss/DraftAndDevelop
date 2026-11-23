@@ -40,7 +40,7 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Bridger Radmore | 32 | 69 | 69 | Field general | 6'5" / 231 | Steady | a steady career curve | Magnolia Tech |
+| QB | QB | Bridger Radmore | 32 | 69 | 69 | Pocket passer | 6'5" / 231 | Steady | a steady career curve | Magnolia Tech |
 | QB | QB | Shane Jarvis | 27 | 65 | 70 | Pocket passer | 6'4" / 231 | Mercenary | a steady career curve | Gulf Shores University |
 | QB | QB | Bodie Warward | 26 | 60 | 63 | Pocket passer | 6'2" / 210 | Locker-room cancer | late peak | Monongahela State |
 | RB | HB | Fabian Ralwick | 29 | 75 | 76 | Workhorse back | 5'8" / 200 | Locker-room cancer | arrived ready, faded fast | Blue Ridge University |
@@ -78,7 +78,7 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 | LB | SAM | August Deanley | 27 | 82 | 85 | Sideline chaser | 6'4" / 251 | Coaster | late peak | Loess Hills Tech |
 | LB | WILL | Darnell Edburn | 25 | 77 | 82 | Sideline chaser | 5'11" / 219 | Captain | a steady career curve | Maple Grove State |
 | LB | Sub linebacker | Benicio Talmore | 22 | 69 | 81 | Sideline chaser | 6'2" / 231 | Grinder | arrived ready, aged slowly | Fox River State |
-| LB | MIKE | Kenquan Oakstone | 31 | 68 | 68 | Run stopper | 6'2" / 236 | Grinder | what you saw was what you got | Brazos Valley University |
+| LB | MIKE | Kenquan Oakstone | 31 | 68 | 68 | Field general | 6'2" / 236 | Grinder | what you saw was what you got | Brazos Valley University |
 | LB | MIKE | Kordell Garrdale | 25 | 65 | 68 | Sideline chaser | 6'1" / 224 | Steady | a steady career curve | Kittatinny University |
 | CB | Outside | Anders Temwell | 25 | 77 | 81 | Speed corner | 5'11" / 183 | Grinder | a steady career curve | Golden Strait University |
 | CB | Outside | Roman Wynley | 27 | 72 | 75 | Speed corner | 5'11" / 187 | Steady | long prime | Great Lakes University |
@@ -100,7 +100,7 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Dario Burton | 25 | 61 | 69 | Pocket passer | 6'4" / 220 | Competitor | early peak | Sonoran State |
 | QB | QB | Kenrick Ralell | 22 | 54 | 64 | Pocket passer | 6'7" / 245 | Mentor | a steady career curve | Ironbelt University |
-| QB | QB | Willis Burmore | 23 | 51 | 57 | Scrambler | 6'2" / 230 | Steady | a steady career curve | Staked Plains University |
+| QB | QB | Willis Burmore | 23 | 51 | 57 | Pocket passer | 6'2" / 230 | Steady | a steady career curve | Staked Plains University |
 | TE | Inline | DaSean Presdale | 23 | 55 | 62 | Move TE | 6'6" / 254 | Hothead | faded fast | Two Rivers College |
 | OL | LT | DaVonte Murphy | 23 | 57 | 68 | Road grader | 6'7" / 327 | Steady | a steady career curve | Red Rock University |
 | OL | LT | Kevonte Silverworth | 22 | 53 | 58 | Road grader | 6'6" / 314 | Steady | a steady career curve | Gasconade State |

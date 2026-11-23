@@ -1,4 +1,5 @@
 #include "footballmgmt/generator.h"
+#include "footballmgmt/tendencies.h"
 
 #include <algorithm>
 #include <cmath>
@@ -44,6 +45,7 @@ GeneratorData load_generator_data(const DataDir& dir, const PlayerDefs& d)
 {
     GeneratorData g;
     Problems p("player generator data");
+    g.tendencySeed = dir.load("players/tendencies.json"); // #74
     {
         const Json j = dir.load("players/names/names.json");
         g.first = strings(j.at("first"));
@@ -315,14 +317,10 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
     }
     for (const auto& r : gd.extraRoles) p.proficiency[r] = clampi(30 + roundi(rng.unit() * 55), 1, 100);
 
-    // tendencies
-    p.tendencies.assign(D_.tendencies.size(), 50);
-    for (std::size_t i = 0; i < D_.tendencies.size(); ++i) {
-        double mean = 50;
-        for (const auto& l : G_.tendencyLinks)
-            if (l.tendency == static_cast<int>(i) && l.groups.count(p.group)) mean += (p.ratings[static_cast<std::size_t>(l.rating)] - l.pivot) * l.factor;
-        p.tendencies[i] = clampi(roundi(rng.gauss(mean, G_.tendencySd)), 0, 99);
-    }
+    // tendencies: #74 seeds them after his personality (below); the old rolls are drawn and dropped so every later
+    // roll of the generator stays where it was
+    p.tendencies.assign(D_.tendencies.size(), 10);
+    for (std::size_t i = 0; i < D_.tendencies.size(); ++i) (void)rng.gauss(50.0, G_.tendencySd);
 
     // personality: archetype recipe first, then traits around it (P8); no link to talent (#2 section 7)
     {
@@ -349,6 +347,8 @@ Player PlayerGenerator::make(const PlayerSpec& spec, Rng& rng)
                 p.preferences[i].raw = clampd(rng.gauss(D_.prefGen.bigMean - 3, D_.prefGen.bigSd + 1), 4, 20);
                 p.preferences[i].importance = clampi(roundi(p.preferences[i].raw), 1, 20);
             }
+    // #74 A3: tendencies as odds from his personality, body and college scheme (never his ratings)
+    if (!G_.tendencySeed.is_null()) seed_tendencies(D_, G_.tendencySeed, p);
     // leadership and hustle start from their section-9 targets
     leadership_hustle_week(D_, S, p, false, 0.0, 52.0);
     refresh(D_, p);

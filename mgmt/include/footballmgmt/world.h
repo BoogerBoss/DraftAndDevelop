@@ -204,6 +204,57 @@ struct Rumour {
     int day = 0;
     std::string team, otherTeam, playerId, kind, text, word;
     double chance = 0;
+    std::string source;   // #42: "agent" for an agent's leak ("" = from the activity itself)
+    bool accurate = true; // #42: an agent's leak may be inflated
+};
+// #72 one grader's grade of a deal at signing (staff | media | fans).
+struct DealGrade {
+    std::string grader, letter, reason;
+    double score = 0;   // log value-to-cost ratio
+    Money surplus = 0;  // staff: the surplus a season, in dollars
+};
+// #72 a deal and its grades: at signing (three graders), each season, and the whole deal (running, then final).
+struct DealRecord {
+    int id = 0, day = 0, season = 0;
+    std::string team, gm, kind, playerId, contractId, otherTeam; // kind: the contract's or "trade"
+    std::vector<std::string> playersIn, playersOut;              // trades
+    int firstSeason = 0, lastSeason = 0;
+    Money apy = 0;
+    int apyRank = 0;                 // his deal's rank at his position when signed
+    std::vector<DealGrade> atSigning;
+    std::map<int, std::pair<std::string, double>> seasons; // season -> letter, log ratio
+    double valueSum = 0, costSum = 0;
+    std::string running, final_, note;
+    bool locked = false, turned = false;
+};
+
+// #42 an agent: a person (the shared traits and mind traits, two job ratings), at an agency or independent.
+struct Agent {
+    std::string id, first, last, agency; // agency "" = independent
+    int age = 45, career = 10;           // career: seasons as an agent
+    std::vector<int> personality;        // the 9 player traits, 1-20
+    std::map<std::string, int> mind;     // consistency, clutch, learning (1-20)
+    int negotiation = 10, relationships = 10;
+    std::string style;                   // quick | fair | tough (from personality)
+    double bandPoint = 0.5;              // his own point inside the style's band
+    bool hardliner = false, retired = false, formerPlayer = false;
+    int trait(const PlayerDefs& d, const char* k) const { const int i = d.trait(k); return i >= 0 && static_cast<std::size_t>(i) < personality.size() ? personality[static_cast<std::size_t>(i)] : 10; }
+    int mind_of(const char* k) const { auto it = mind.find(k); return it == mind.end() ? 10 : it->second; }
+    std::string name() const { return first + " " + last; }
+};
+// #42 one relationship (agent <-> a person on a front office), with its reasons.
+struct AgentRelation {
+    double score = 0;
+    bool seeded = false;
+    std::vector<std::pair<int, std::string>> reasons; // day, "lowball (-8)"
+};
+// #42 the Shopping to-do: a player offered to a team (an agent shopping a free agent or a client with permission to
+// seek a trade, or a team shopping a player on its block); flagged when the team's scouts like him.
+struct ShoppingRow {
+    int day = 0;
+    std::string team, playerId, from, kind; // from: an agent id or a team id; kind: free_agent | permission | block
+    bool flagged = false;
+    std::string scoutLine;
 };
 // AV8 (#10 section 7): the media's power rankings for one week.
 struct PowerRow { std::string team; int rank = 0, prev = 0; double score = 0; std::string blurb; };
@@ -248,8 +299,21 @@ struct RetirementRecord {
     int injuryGames = 0;    // games he was due to miss
 };
 
+// #74 style stats from games the sim played (sums for a season; StyleLine's fields).
+struct StyleStats {
+    int games = 0, dropbacks = 0, throws = 0, scrambles = 0, throwaways = 0;
+    double throwDepth = 0, timeToThrow = 0;
+    int missedTackles = 0, forcedFumbles = 0, interceptions = 0, bigPlaysAllowed = 0, targetsAllowed = 0;
+    int carries = 0, outsideRuns = 0;
+    double beforeContact = 0;
+    int puntsFielded = 0, fairCatches = 0;
+};
+
 struct PlayerFile {
     std::string id;
+    std::map<int, StyleStats> style;   // #74: season -> style stats (games played through the sim)
+    double speedAtSeasonStart = -1;    // #74 A4: his speed rating a year ago (the body push)
+    std::vector<std::pair<std::string, int>> seasonInjuries; // #74 A4: "part/type" and games out, this season
     Reserve reserve = Reserve::None;
     int accrued = 0, credited = 0;     // career seasons (accrued: 6 games on pay; credited: 3)
     int elevations = 0;                // game-day elevations this season
@@ -421,6 +485,10 @@ struct TeamFile {
     TeamDepth depth;
     TeamCap cap;
     Philosophy philosophy; // the GM's (B9): AV6 keeps it on the GM (World::gmPhilosophy) and mirrors it here
+    // #74 A5: the game plan's unit dials (-3..+3) for the next game, and the season's sums (the drift's habit push)
+    struct PlanDials { int qb = 0, defence = 0, carriers = 0, returners = 0; } planDials;
+    std::map<std::string, double> dialSum;
+    int dialGames = 0;
     Reputation reputation; // behavioural reputation and credibility (R4, #26)
     int brokenPromises = 0; // credibility cost of broken tag promises (reputation, MG20)
     // schemes and game plans (Topic 4 A, MG24)
@@ -541,6 +609,10 @@ public:
     // AV6 (#9 section 9): each GM's philosophy, on the person (staff id -> philosophy); a team's `philosophy` is a copy of
     // its current GM's, so a new GM brings his own and one who changes teams takes his with him
     std::map<std::string, Philosophy> gmPhilosophy;
+    std::map<std::string, double> gmBets;     // #44 A7 / #72: a GM's bets push (his deals' hindsight vs his view), -1..+1
+    std::map<int, int> gmLabelChanges;        // #44 soak: GMs whose labels changed at a season's drift
+    std::map<int, int> hcSchemeHires;         // #44 soak: head coaches hired a season / of them matching a strong GM preference
+    std::map<int, int> hcSchemeMatches;
     // AV7 (#10 section 1): a need filled this week ("team|group" -> the day it signed, claimed, traded for or promoted a
     // player there); channels leave a filled need alone (no double-filling)
     std::map<std::string, int> needFilled;
@@ -583,7 +655,26 @@ public:
     // #40 A8 the share of each team's undrafted bonus budget used, by season
     std::map<int, std::map<std::string, double>> udfaBudgetUsed;
     std::map<std::string, std::pair<int, int>> faVisitCount;
-    std::map<std::string, int> agentRelation;
+    std::map<std::string, int> agentRelation;   // pre-#42 (agent|team -2..+2); read only to migrate
+    // #42 agents as people
+    std::vector<Agent> agents;
+    std::map<std::string, std::string> agentOf;            // player id -> agent id
+    std::map<std::string, AgentRelation> agentRelations;   // "agent|person" (person: a GM's staff id)
+    std::map<std::string, int> agentDealings;              // "agent|team" -> talks and deals done (A7 fog)
+    std::vector<ShoppingRow> shopping;                     // the Shopping to-do rows (kept 30 days)
+    std::vector<DealRecord> deals;                         // #72 every graded deal
+    int nextDealId = 1;
+    // #12 roster management
+    struct DepthTodo { int day = 0; std::string team, chart, text; };
+    std::vector<DepthTodo> depthTodos;                     // a trigger waiting for you (it would bench a promised starter)
+    std::map<int, std::map<std::string, int>> depthAutoChanges; // season -> team -> Auto starter changes with the incumbent available
+    std::set<std::string> clinched;                        // teams whose seed can't change (the clinched trigger)
+    struct WaiverFlag { int day = 0; std::string team, playerId, why; };
+    std::vector<WaiverFlag> waiverFlags;                   // #12 daily waivers: scout flags (a stop for the user's team)
+    std::map<std::string, int> waiverMuteUntil;            // team -> don't stop for waiver players until this day
+    std::map<std::string, std::vector<double>> agentInflation; // soak: opening inflation by style
+    int agentLeaks = 0, agentLeaksAccurate = 0, agentLeaksHonest = 0, agentLeaksHonestAccurate = 0; // soak
+    int nextAgentId = 1;
     // free agency (MG21)
     Json faData;
     std::vector<FaOffer> faOffers;

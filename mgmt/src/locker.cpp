@@ -7,6 +7,7 @@
 #include "footballmgmt/depth.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/news.h"
 
 namespace fmgmt {
 
@@ -194,9 +195,13 @@ void locker_week(World& w, const std::string& team)
         f.unhappyWeeks = down ? f.unhappyWeeks + 1 : 0;
         if (f.tradeRequested && !down) { f.tradeRequested = false; w.log_tx(team, "trade_request_withdrawn", p->id); }
         if (!f.tradeRequested && f.unhappyWeeks >= TR.value("weeks", 3) &&
-            std::max(trait_of(w, *p, "ego"), trait_of(w, *p, "financial_ambition")) >= TR.value("minTrait", 12)) {
+            std::max(trait_of(w, *p, "ego"), trait_of(w, *p, "financial_ambition")) >= TR.value("minTrait", 12) - (agent_hardliner(w, p->id) ? 2 : 0)) { // #42 A5
             f.tradeRequested = true;
             w.log_tx(team, "trade_request", p->id, "asks to be traded");
+            if (agent_goes_public(w, p->id, std::to_string(w.today))) { // #42 A5: his agent makes it public
+                w.log_tx(team, "trade_request_public", p->id, "his agent made the request public");
+                add_rumour(w, team, p->id, "agent_leak", 0.9, p->name() + "'s agent says he wants out of " + w.L.team(team).fullName);
+            }
             set_tag(w, team, p->id, "for_sale"); // the AI shops him
             // the leaders' side decides how the room hears it
             double backs = 0, against = 0;

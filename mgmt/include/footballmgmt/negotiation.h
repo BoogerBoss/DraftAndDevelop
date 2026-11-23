@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "footballmgmt/world.h"
+#include "footballmgmt/agents.h"
 
 namespace fmgmt {
 

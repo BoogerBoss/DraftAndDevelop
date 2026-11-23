@@ -42,10 +42,10 @@ _Elegant, showtime passing_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Oscar Barkworth | 29 | 77 | 80 | Pocket passer | 6'2" / 210 | Competitor | a steady career curve | Yazoo Delta A&M |
 | QB | QB | Daandre Hazelham | 31 | 67 | 70 | Pocket passer | 6'1" / 221 | Mercenary | a big ceiling | Clearwater State |
-| QB | QB | Houston Woodland | 27 | 60 | 68 | Dual threat | 6'3" / 227 | Steady | arrived ready | Boundary Waters University |
+| QB | QB | Houston Woodland | 27 | 60 | 68 | Pocket passer | 6'3" / 227 | Steady | arrived ready | Boundary Waters University |
 | RB | HB | Kade Melburn | 33 | 75 | 75 | Receiving back | 5'9" / 213 | Diva | faded fast | Cimarron Tech |
 | RB | Goal-line back | Javion Pemridge | 21 | 68 | 92 | Speed back | 5'9" / 209 | Mentor | a big ceiling | Hollow Creek University |
-| RB | Third-down back | Marion Ashward | 28 | 66 | 67 | Speed back | 5'11" / 202 | Steady | a steady career curve | Canadian Breaks University |
+| RB | Third-down back | Marion Ashward | 28 | 66 | 67 | Elusive back | 5'11" / 202 | Steady | a steady career curve | Canadian Breaks University |
 | FB | Fullback | LaMari Ramridge | 34 | 72 | 73 | Lead blocker | 6'1" / 242 | Free spirit | a steady career curve | Iron Range Tech |
 | WR | Boundary | Zach Teague | 23 | 82 | 90 | Deep threat | 6'2" / 169 | Coaster | arrived ready, short prime, aged slowly | Rolling Hills College |
 | WR | Slot | Tresean Stoneburn | 25 | 81 | 88 | Deep threat | 6'1" / 187 | Mercenary | late bloomer, a big ceiling | Yucca Flats A&M |
@@ -68,7 +68,7 @@ _Elegant, showtime passing_
 | DL | NT | Terquan Falland | 35 | 77 | 77 | Run stuffer | 6'4" / 331 | Steady | a steady career curve | Ironbelt University |
 | DL | LDE | Dorian Wynell | 35 | 76 | 76 | Run stuffer | 6'6" / 308 | Steady | late peak, faded fast | Kittatinny University |
 | DL | DT | Joseph Love | 26 | 72 | 73 | Power rusher | 6'3" / 295 | Competitor | arrived ready, what you saw was what you got | Sawgrass University |
-| DL | RDE | Emilio Nolan | 37 | 70 | 70 | Penetrator | 6'4" / 276 | Competitor | a steady career curve | Wasatch Tech |
+| DL | RDE | Emilio Nolan | 37 | 70 | 70 | Power rusher | 6'4" / 276 | Competitor | a steady career curve | Wasatch Tech |
 | DL | DT | Keoni Eastdale | 24 | 67 | 83 | Power rusher | 6'4" / 286 | Steady | a big ceiling | Riverbend College |
 | DL | RDE | Mark Claymont | 23 | 67 | 72 | Power rusher | 6'6" / 319 | Professional | a steady career curve | Westmarch College |
 | Edge | Edge | Nathan Coleard | 27 | 82 | 85 | Speed rusher | 6'1" / 242 | Steady | a steady career curve | Heartwood University |
@@ -100,14 +100,14 @@ _Elegant, showtime passing_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Demetrius Stocksley | 23 | 58 | 75 | Pocket passer | 6'5" / 217 | Steady | a big ceiling | Prairie Wind University |
 | RB | HB | Edwin Clemons | 22 | 59 | 65 | Speed back | 5'9" / 204 | Mercenary | short prime | Cedar Bluff University |
-| RB | HB | Tristan Kingsworth | 22 | 56 | 66 | Speed back | 5'10" / 219 | Steady | a steady career curve | Great Plains A&M |
+| RB | HB | Tristan Kingsworth | 22 | 56 | 66 | Workhorse back | 5'10" / 219 | Steady | a steady career curve | Great Plains A&M |
 | RB | HB | Ray Lane | 24 | 53 | 61 | Workhorse back | 5'11" / 224 | Competitor | late bloomer, faded fast, a big ceiling | Harrowgate University |
 | WR | Boundary | Kenarius Camford | 22 | 58 | 74 | YAC threat | 5'10" / 187 | Captain | late bloomer | Clearwater State |
 | WR | Boundary | Maddox Greyell | 25 | 58 | 60 | Route runner | 6'0" / 202 | Free spirit | a steady career curve | Bayou Teche University |
 | WR | Boundary | Shanlon Garrsley | 24 | 52 | 53 | YAC threat | 5'10" / 185 | Professional | faded fast, what you saw was what you got | Cedar Bluff University |
 | WR | Boundary | Xzavier Belman | 25 | 52 | 62 | YAC threat | 5'9" / 200 | Grinder | a big ceiling | Maple Grove State |
 | OL | LT | Iosefa Woodland | 24 | 54 | 69 | Zone mover | 6'5" / 296 | Steady | a big ceiling | Staked Plains University |
-| DL | NT | DeRick Highell | 24 | 63 | 65 | Penetrator | 6'4" / 268 | Diva | a steady career curve | Yazoo Delta A&M |
+| DL | NT | DeRick Highell | 24 | 63 | 65 | Power rusher | 6'4" / 268 | Diva | a steady career curve | Yazoo Delta A&M |
 | DL | NT | Abdul Kelson | 22 | 62 | 76 | Power rusher | 6'3" / 277 | Diva | a steady career curve | Kettle Falls State |
 | Edge | Edge | Nathanael Rosales | 25 | 54 | 61 | Speed rusher | 6'5" / 255 | Steady | late bloomer, a big ceiling | Crescent Bay University |
 | Edge | Edge | DeSean Greyridge | 23 | 54 | 60 | Power rusher | 6'4" / 259 | Grinder | arrived ready, faded fast | Hawthorn Ridge College |

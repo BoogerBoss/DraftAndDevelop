@@ -41,16 +41,16 @@ _Rich aristocrats who expect to win_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Babatunde Pemwell | 33 | 76 | 77 | Pocket passer | 6'2" / 211 | Grinder | a steady career curve | Brazos Valley University |
-| QB | QB | Hugo Greyell | 30 | 67 | 68 | Field general | 6'3" / 216 | Steady | arrived ready | Golden Strait University |
+| QB | QB | Hugo Greyell | 30 | 67 | 68 | Pocket passer | 6'3" / 216 | Steady | arrived ready | Golden Strait University |
 | QB | QB | Asher Wenard | 32 | 52 | 53 | Pocket passer | 6'3" / 223 | Competitor | late bloomer, long prime | Tionesta A&M |
 | RB | HB | Cecil Wenhurst | 29 | 68 | 70 | Workhorse back | 5'11" / 202 | Steady | late peak | Harrowgate University |
 | RB | Third-down back | Zeke Stonedale | 32 | 66 | 67 | Workhorse back | 5'10" / 197 | Competitor | long prime | Iron Mountain College |
-| RB | Goal-line back | Julio Sumstone | 21 | 56 | 74 | Speed back | 6'0" / 223 | Competitor | late bloomer, faded fast, a big ceiling | Atchafalaya State |
+| RB | Goal-line back | Julio Sumstone | 21 | 56 | 74 | Workhorse back | 6'0" / 223 | Competitor | late bloomer, faded fast, a big ceiling | Atchafalaya State |
 | FB | Fullback | Darian Shelden | 25 | 76 | 80 | Lead blocker | 5'11" / 229 | Professional | a steady career curve | Boundary Waters University |
 | WR | Boundary | Mike Shelell | 31 | 82 | 83 | Deep threat | 6'7" / 235 | Professional | early peak | Chattahoochee State |
-| WR | Slot | Marrius Oaker | 29 | 82 | 83 | Possession receiver | 5'11" / 184 | Steady | a steady career curve | Palmetto A&M |
+| WR | Slot | Marrius Oaker | 29 | 82 | 83 | YAC threat | 5'11" / 184 | Steady | a steady career curve | Palmetto A&M |
 | WR | Boundary | Branson Gladson | 29 | 74 | 76 | Route runner | 6'3" / 226 | Steady | late bloomer, a big ceiling | Sawgrass University |
-| WR | Slot | Adam Caldbrook | 30 | 73 | 74 | Possession receiver | 6'7" / 226 | Steady | short prime | Ironbelt University |
+| WR | Slot | Adam Caldbrook | 30 | 73 | 74 | YAC threat | 6'7" / 226 | Steady | short prime | Ironbelt University |
 | WR | Boundary | Jonathan Talby | 24 | 72 | 82 | Deep threat | 6'2" / 208 | Steady | a steady career curve | Blue Ridge University |
 | WR | Gadget | Terrick Reid | 26 | 71 | 75 | Deep threat | 6'1" / 202 | Competitor | aged slowly | Ironbelt University |
 | TE | Inline | Mosese Wong | 26 | 86 | 86 | Traditional TE | 6'5" / 264 | Steady | faded fast, what you saw was what you got | Pacific Crest University |
@@ -67,7 +67,7 @@ _Rich aristocrats who expect to win_
 | OL | C | Rarick Everwood | 24 | 63 | 72 | Road grader | 6'6" / 322 | Professional | aged slowly | Mill Creek College |
 | DL | NT | Wilson Ware | 27 | 84 | 84 | Power rusher | 6'3" / 272 | Mercenary | what you saw was what you got | Sawgrass University |
 | DL | DT | Kelen Crawcott | 28 | 80 | 82 | Power rusher | 6'2" / 300 | Professional | faded fast, a big ceiling | Prairie Wind University |
-| DL | RDE | Jamaal Mansings | 30 | 77 | 78 | Penetrator | 6'5" / 321 | Professional | a steady career curve | Great Plains A&M |
+| DL | RDE | Jamaal Mansings | 30 | 77 | 78 | Power rusher | 6'5" / 321 | Professional | a steady career curve | Great Plains A&M |
 | DL | DT | LaSean Arellano | 31 | 73 | 74 | Power rusher | 6'2" / 283 | Free spirit | faded fast | Canadian Breaks University |
 | DL | RDE | Mitchell Barrow | 34 | 69 | 69 | Power rusher | 6'1" / 270 | Grinder | a steady career curve | Great Plains A&M |
 | DL | LDE | Shanvaun Witt | 30 | 65 | 65 | Run stuffer | 6'5" / 293 | Steady | arrived ready | Tallgrass State University |
@@ -86,7 +86,7 @@ _Rich aristocrats who expect to win_
 | CB | Nickel | Joseph Dunsley | 30 | 68 | 69 | Zone corner | 5'8" / 173 | Competitor | faded fast | Tionesta A&M |
 | CB | Nickel | Emmanuel Huxhurst | 24 | 67 | 74 | Speed corner | 6'1" / 210 | Professional | long prime | Blue Ridge University |
 | CB | Outside | Keoni Woodmore | 30 | 62 | 63 | Speed corner | 6'0" / 207 | Professional | a steady career curve | Blue Ridge University |
-| S | Box | Jayandre Oakwin | 31 | 83 | 84 | Box safety | 6'1" / 207 | Diva | a steady career curve | Pacific Crest University |
+| S | Box | Jayandre Oakwin | 31 | 83 | 84 | Centre fielder | 6'1" / 207 | Diva | a steady career curve | Pacific Crest University |
 | S | Single high | Brice Thackford | 33 | 77 | 77 | Centre fielder | 6'2" / 219 | Grinder | late peak | Heartwood University |
 | S | Two high | Brayan Belfield | 24 | 67 | 72 | Big nickel | 6'1" / 225 | Steady | a steady career curve | Pontchartrain Tech |
 | S | Big nickel | Cade Fairby | 28 | 66 | 68 | Big nickel | 6'1" / 205 | Mentor | aged slowly | Cimarron Tech |
@@ -99,8 +99,8 @@ _Rich aristocrats who expect to win_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Amos Brookwood | 22 | 56 | 65 | Pocket passer | 6'4" / 212 | Diva | faded fast | Halcyon Bay College |
-| QB | QB | Ade Medina | 25 | 48 | 55 | Scrambler | 6'7" / 252 | Steady | aged slowly | Bramblewood University |
-| RB | HB | Shanron Edlow | 24 | 55 | 57 | Speed back | 6'0" / 211 | Competitor | a steady career curve | Sabine River State |
+| QB | QB | Ade Medina | 25 | 48 | 55 | Field general | 6'7" / 252 | Steady | aged slowly | Bramblewood University |
+| RB | HB | Shanron Edlow | 24 | 55 | 57 | Elusive back | 6'0" / 211 | Competitor | a steady career curve | Sabine River State |
 | WR | Boundary | Shanmar Ramfield | 23 | 59 | 70 | Deep threat | 6'2" / 214 | Steady | a steady career curve | Long Shore University |
 | WR | Boundary | DeVonte Stanfield | 24 | 56 | 66 | Deep threat | 6'0" / 178 | Steady | aged slowly | Ozark Highlands University |
 | WR | Boundary | Chauncey Foxson | 23 | 54 | 62 | YAC threat | 6'1" / 180 | Competitor | a steady career curve | Highland Mesa College |

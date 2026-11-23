@@ -44,13 +44,13 @@ _Huge fan base, altitude; first team outside the US_
 | QB | QB | Reid Bramell | 27 | 67 | 67 | Pocket passer | 6'5" / 243 | Steady | faded fast, what you saw was what you got | Pacific Crest University |
 | QB | QB | DeSean Midberg | 27 | 56 | 64 | Pocket passer | 6'1" / 218 | Professional | a big ceiling | Platte River University |
 | RB | HB | Obi Wenland | 30 | 80 | 81 | Workhorse back | 6'2" / 236 | Steady | arrived ready | Heartwood University |
-| RB | Third-down back | Eldridge Cranby | 28 | 72 | 74 | Speed back | 6'0" / 209 | Mercenary | a steady career curve | Coquina Coast Tech |
+| RB | Third-down back | Eldridge Cranby | 28 | 72 | 74 | Workhorse back | 6'0" / 209 | Mercenary | a steady career curve | Coquina Coast Tech |
 | RB | Goal-line back | Tervon Henry | 23 | 63 | 65 | Workhorse back | 5'10" / 207 | Mercenary | a steady career curve | Bayou Teche University |
 | FB | Fullback | Sean Everridge | 34 | 73 | 73 | Lead blocker | 6'3" / 256 | Steady | a steady career curve | Great Plains A&M |
 | WR | Boundary | Wayne Benby | 29 | 75 | 79 | Deep threat | 6'4" / 202 | Steady | late bloomer, a big ceiling | Golden Strait University |
 | WR | Gadget | Elijah Walman | 26 | 74 | 74 | YAC threat | 6'6" / 235 | Steady | a steady career curve | Iron Range Tech |
 | WR | Boundary | Collin Strong | 30 | 73 | 74 | Deep threat | 6'2" / 165 | Professional | early peak | Raritan State |
-| WR | Slot | Baron Cartcott | 29 | 70 | 72 | Possession receiver | 5'11" / 191 | Steady | arrived ready, a big ceiling | Golden Strait University |
+| WR | Slot | Baron Cartcott | 29 | 70 | 72 | Big body | 5'11" / 191 | Steady | arrived ready, a big ceiling | Golden Strait University |
 | WR | Slot | Quinmarcus Hamard | 26 | 66 | 67 | Big body | 6'4" / 193 | Competitor | a steady career curve | Wasatch Tech |
 | WR | Boundary | DaJuan Winwood | 27 | 64 | 68 | YAC threat | 6'4" / 214 | Grinder | late bloomer, a big ceiling | Pacific Crest University |
 | TE | Inline | Elliott Barkham | 34 | 82 | 83 | Traditional TE | 6'6" / 274 | Mercenary | a steady career curve | Golden Strait University |
@@ -87,9 +87,9 @@ _Huge fan base, altitude; first team outside the US_
 | CB | Outside | August Elmridge | 26 | 71 | 72 | Speed corner | 5'8" / 179 | Professional | short prime | Sonoran State |
 | CB | Outside | Will Love | 26 | 68 | 70 | Speed corner | 5'11" / 184 | Mercenary | a steady career curve | Tallgrass State University |
 | S | Single high | Kenny Melburn | 28 | 88 | 92 | Split safety | 6'1" / 215 | Steady | arrived ready, faded fast, a big ceiling | Canadian Breaks University |
-| S | Box | Riley Hamstone | 28 | 88 | 90 | Box safety | 6'1" / 215 | Mercenary | a steady career curve | Quabbin Tech |
+| S | Box | Riley Hamstone | 28 | 88 | 90 | Big nickel | 6'1" / 215 | Mercenary | a steady career curve | Quabbin Tech |
 | S | Big nickel | Gage Wesward | 26 | 69 | 73 | Big nickel | 6'2" / 215 | Steady | a steady career curve | Pacific Crest University |
-| S | Two high | Wells Daniel | 24 | 57 | 60 | Robber | 5'11" / 207 | Hothead | a steady career curve | Riverbend College |
+| S | Two high | Wells Daniel | 24 | 57 | 60 | Centre fielder | 5'11" / 207 | Hothead | a steady career curve | Riverbend College |
 | ST | P | Ty Gladings | 29 | 82 | 83 | Accurate | 5'9" / 170 | Grinder | a steady career curve | Tallgrass State University |
 | ST | K | Najee Brookwell | 33 | 78 | 81 | Long snapper | 6'2" / 197 | Steady | a big ceiling | Brazos Valley University |
 | ST | LS | Clay Leaham | 30 | 73 | 74 | Long snapper | 6'4" / 230 | Grinder | late bloomer | Pinebarren State |
@@ -99,7 +99,7 @@ _Huge fan base, altitude; first team outside the US_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Tavon Walsley | 25 | 62 | 76 | Pocket passer | 6'1" / 225 | Mentor | aged slowly | Cimarron Tech |
-| QB | QB | Nathaniel Benmont | 25 | 56 | 59 | Scrambler | 6'5" / 225 | Free spirit | aged slowly | Driftless A&M |
+| QB | QB | Nathaniel Benmont | 25 | 56 | 59 | Field general | 6'5" / 225 | Free spirit | aged slowly | Driftless A&M |
 | RB | HB | Gage Warhurst | 25 | 57 | 60 | Workhorse back | 5'11" / 208 | Professional | a steady career curve | Great Plains A&M |
 | TE | Inline | Wilbur Foxhurst | 22 | 59 | 70 | Traditional TE | 6'4" / 250 | Grinder | early peak | Flint Hills State |
 | OL | LT | Abel Lawrence | 23 | 64 | 72 | Road grader | 6'8" / 337 | Steady | a steady career curve | Juniper Ridge College |

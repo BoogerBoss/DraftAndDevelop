@@ -1,4 +1,5 @@
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
@@ -131,7 +132,11 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             const double perM = player_value(w, team, *p).value / std::max(0.5, static_cast<double>(market_apy(w, *p, s)) / 1e6);
             const double need = 1.0 + B.value("needWeight", 0.5) * std::max(0, need_gap(w, team, p->group)) + (gain > 0 ? B.value("starterWeight", 0.5) : 0.0);
             const double star = fa_tier(w, *p) == "star" ? 1.0 + appetite : 1.0;
-            targets.push_back({perM * need * star, id});
+            // #42 A4: a player his agent shopped to this team in the last week gets a look
+            bool shopped = false;
+            for (auto sit = w.shopping.rbegin(); sit != w.shopping.rend() && sit->day >= w.today - 7; ++sit)
+                if (sit->team == team && sit->playerId == id) { shopped = true; break; }
+            targets.push_back({perM * need * star * (shopped ? w.dir.cached("contracts/agents.json").at("shopping").value("targetBoost", 1.15) : 1.0), id});
         }
         std::sort(targets.rbegin(), targets.rend());
         if (static_cast<int>(targets.size()) > F(w).at("targetsPerTeam").get<int>()) targets.resize(static_cast<std::size_t>(F(w).at("targetsPerTeam").get<int>()));
@@ -149,7 +154,7 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
                     if (o.team == team) mine = &o;
                     else ++rivals;
                 }
-            Money apy = static_cast<Money>(static_cast<double>(market) * share);
+            Money apy = static_cast<Money>(static_cast<double>(market) * share * gm_price_factor(w, team, p->group)); // #44 A2
             if (mine) {
                 if (rivals == 0) continue;
                 apy = std::min(static_cast<Money>(static_cast<double>(market) * F(w).at("ceiling").get<double>()),
@@ -254,7 +259,8 @@ double fa_ask_factor(const World& w, const Player& p)
 {
     if (p.status != Status::FreeAgent) return 1.0;
     auto it = w.faAsk.find(p.id);
-    return fa_market_factor(w, p) * (it == w.faAsk.end() ? 1.0 : it->second);
+    // #42 A1: his agent's read of his price (a weak negotiator over- or under-asks)
+    return fa_market_factor(w, p) * (it == w.faAsk.end() ? 1.0 : it->second) * agent_price_read(w, p.id);
 }
 
 void fa_market_prepass(World& w)
@@ -324,7 +330,7 @@ double offer_pull(const World& w, const FaOffer& o)
     const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears, o.escalator, o.role}) : 1.0;
     // #40 A8: coaching quality and the depth chart's opportunity by the type of player; a visit's boost
     const double reasons = pl ? signing_reasons_factor(w, o.team, *pl) : 1.0;
-    return static_cast<double>(o.apy) * factor * reasons / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
+    return static_cast<double>(o.apy) * factor * reasons / static_cast<double>(a.apy) * (1.0 + agent_steer(w, o.playerId, o.team) + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
 }
 
 std::string make_fa_offer(World& w, const std::string& team, const std::string& id, int years, Money apy)
@@ -630,7 +636,7 @@ void fa_late(World& w)
         const Money room = cap_room(w, team, s) - reserve;
         for (const Player* p : pool) {
             if (p->status != Status::FreeAgent) continue;
-            const Money apy = std::max(minimum_salary(w, w.file(p->id).credited, s), static_cast<Money>(static_cast<double>(market_apy(w, *p, s)) * share));
+            const Money apy = std::max(minimum_salary(w, w.file(p->id).credited, s), static_cast<Money>(static_cast<double>(market_apy(w, *p, s)) * share * gm_price_factor(w, team, p->group)));
             if (apy > room) continue; // only the veterans it can afford
             const double v = w.value(*p, team);
             const double gain = v - worst_starter(w, team, p->group);

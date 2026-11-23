@@ -1,4 +1,5 @@
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/gm_philosophy.h"
 
 #include "footballmgmt/duties.h"
 #include "footballmgmt/depth.h"
@@ -201,10 +202,13 @@ void assign_schemes(World& w)
         const Staff* dc = staff_in(w, t.id, "Defensive coordinator");
         Rng ro(w.seed ^ Rng::hash("scheme/off/" + t.id + "/" + (oc ? oc->id : "")), 7);
         Rng rd(w.seed ^ Rng::hash("scheme/def/" + t.id + "/" + (dc ? dc->id : "")), 11);
-        const Scheme* o = pick(w.schemes.offence, ro);
+        // #44 A4: the staff the GM hired lean his way (weight x exp(lean))
+        std::vector<double> ow;
+        for (const auto& s : w.schemes.offence) ow.push_back(scheme_pick_weight(w, t.id, s.id, s.weight));
+        const Scheme* o = w.schemes.offence.empty() ? nullptr : &w.schemes.offence[static_cast<std::size_t>(ro.weighted(ow))];
         if (!w.schemes.families.empty()) { // #3: the defensive coordinator brings a family (front base + coverage base)
             std::vector<double> fw;
-            for (const auto& f : w.schemes.families) fw.push_back(f.weight);
+            for (const auto& f : w.schemes.families) fw.push_back(scheme_pick_weight(w, t.id, f.id, f.weight));
             const DefFamily& f = w.schemes.families[static_cast<std::size_t>(rd.weighted(fw))];
             w.teams.at(t.id).defFamily = f.id;
             set_team_schemes(w, t.id, o ? o->id : "", f.front, f.coverage);

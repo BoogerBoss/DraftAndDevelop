@@ -1,0 +1,38 @@
+{
+  // #72 contract grades and hindsight (proposals/72-contract-grades.md). Every number is a placeholder to tune.
+  // A grade is value against cost: value = what his play is worth on the market each season of the deal (the
+  // grader's read of him at signing, projected by age; his actual season in hindsight), cost = the deal's cap hits
+  // (dead money when cut). The ratio's log sets the letter.
+  "letters": [
+    { "letter": "A+", "from": 0.30 }, { "letter": "A", "from": 0.18 }, { "letter": "A-", "from": 0.10 },
+    { "letter": "B+", "from": 0.04 }, { "letter": "B", "from": -0.04 }, { "letter": "B-", "from": -0.10 },
+    { "letter": "C+", "from": -0.17 }, { "letter": "C", "from": -0.25 }, { "letter": "C-", "from": -0.34 },
+    { "letter": "D", "from": -0.50 }, { "letter": "F", "from": -99 }
+  ],
+  // projected change of his overall a season by age (to price the later years at signing)
+  "ageCurve": [ { "to": 24, "per": 1.5 }, { "to": 27, "per": 0.5 }, { "to": 29, "per": -0.5 }, { "to": 31, "per": -1.5 }, { "to": 99, "per": -3.0 } ],
+  // context: a contender (last season's win share at contenderFrom+) paying for a hole, or a team with room
+  // (roomFrom of the cap) front-loading, grades this much better (in log-ratio points, about a step)
+  "context": { "contenderFrom": 0.6, "roomFrom": 0.15, "bonus": 0.06 },
+  // graders
+  // staff: their own fogged read; their GM grades his own deals up by ego (perEgo x (ego - 10)) - a proud GM
+  // media: public value (overall blurred toward his position's average by publicBlur; big names (85+) bigName more;
+  //        the hot take swings: x hotTake)
+  // fans: star power (85+: starBonus) and win now (a contender's deal winNow more)
+  "staff": { "perEgo": 0.008 },
+  "media": { "publicBlur": 0.3, "bigName": 0.06, "hotTake": 1.3 },
+  "fans": { "starBonus": 0.12, "winNow": 0.04 },
+  // hindsight: the season's actual value = market price at his overall x availability (games active share) x role
+  // (snaps a game; a starter at fullRoleFrom+ counts in full); an injury note when he missed injuryShare of the season
+  "hindsight": { "fullRoleFrom": 0.6, "injuryShare": 0.33 },
+  // trades: graded by each side's value in against value out (cap included), the same letters on
+  // (in - out) / max(in, out) x tradeScale
+  "tradeScale": 0.6,
+  // what grades feed: a GM's bets push (#44 drift) from his final grades against his staff's signing grades over the
+  // last betsSeasons; a deal "turns" (a news story) when its running grade moves turnSteps letters from its staff
+  // signing grade; a big signing (top bigTop at his position) gets a media grade in the news and moves its fans'
+  // confidence fanNudge; a player whose season value beat his cost by underpaid x feels underpaid
+  "betsSeasons": 3, "turnSteps": 4, "bigTop": 5, "fanNudge": 1.0, "underpaid": 1.6,
+  // lists
+  "listSize": 10
+}

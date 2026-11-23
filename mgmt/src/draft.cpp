@@ -1,4 +1,5 @@
 #include "footballmgmt/draft.h"
+#include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/class_tiers.h"
@@ -105,10 +106,8 @@ int healthy_at(const World& w, const std::string& team, const std::string& g)
 
 double need_bonus(const World& w, const std::string& team, const Player& p)
 {
-    // AV7 (#10 section 1): the audit's need at his group (this season, next and later at their weights)
-    const double missing = need_level(w, team, p.group);
-    const double winNow = w.teams.at(team).philosophy.get("win_now") / 10.0; // win-now GMs draft for need
-    return missing * w.draftData.needPerStarter * winNow;
+    // #44 A3: the audit's need at his group (AV7) at the GM's horizon (replaces need x win-now)
+    return draft_need_bonus(w, team, p);
 }
 
 // Scarcity (class-strength swings): how many prospects at a position the team's board rates in the
@@ -133,7 +132,9 @@ double ai_score(const World& w, const std::string& team, const BoardEntry& b)
     const Player* p = w.player(b.playerId);
     if (!p) return -1e9;
     const Philosophy& ph = w.teams.at(team).philosophy;
-    return b.value + ph.pos(p->group) + need_bonus(w, team, *p) + scarcity_bonus(w, team, *p);
+    // #44 A3: the GM's method acts through value: his sliders, his horizon's need, his tolerance for character risk and
+    // his trust in small-school reads
+    return b.value + ph.pos(p->group) + need_bonus(w, team, *p) + scarcity_bonus(w, team, *p) - draft_character_cost(w, team, *p) - draft_small_school_cost(w, team, *p);
 }
 
 std::set<std::string> drafted_ids(const World& w, int year)
@@ -423,6 +424,11 @@ void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const st
         ai_make_cap_room(w, pk.owner, total / 4 + bonus);
         sign_player(w, pk.owner, playerId, Status::Roster, "draft");
     }
+    // #42 A6: a tough agent sometimes holds a top pick out of camp over his deal's terms
+    if (const int delay = rookie_signing_delay(w, playerId, pk.number); delay > 0) {
+        f.holdoutUntil = std::max(f.holdoutUntil, w.today + delay);
+        w.log_tx(pk.owner, "rookie_holdout", playerId, "his agent holds out for better terms (" + std::to_string(delay) + " days)");
+    }
     pk.usedOn = playerId;
     f.draftedBy = pk.owner;
     f.draftYear = pk.year;
@@ -699,44 +705,27 @@ std::string award_staff_hire_picks(World& w, const std::string& team, const std:
 }
 
 // ------------------------------------------------------------------ philosophies
-Philosophy roll_philosophy(const World& w, Rng& r)
-{
-    const Json& j = w.draftData.philosophy;
-    const double sd = j.at("sd"), psd = j.at("positionalValueSd"), pmax = j.value("positionalValueMax", 2.0);
-    Philosophy ph;
-    for (const auto& s : j.at("scales")) ph.scale[s.at("key").get<std::string>()] = std::clamp(static_cast<int>(std::lround(r.gauss(10.5, sd))), 1, 20);
-    for (const auto& g : w.pd.groupOrder) ph.positionalValue[g] = std::round(std::clamp(r.gauss(0.0, psd), -pmax, pmax) * 10.0) / 10.0;
-    for (const auto& l : j.at("labels")) {
-        bool ok = true;
-        for (auto it = l.at("when").begin(); it != l.at("when").end(); ++it) {
-            const std::string k = it.key();
-            const int v = it.value();
-            ok = ok && (k[0] == '-' ? ph.get(k.substr(1)) <= v : ph.get(k) >= v);
-        }
-        if (ok) ph.labels.push_back(l.at("label"));
-    }
-    return ph;
-}
-
 void generate_philosophies(World& w)
 {
-    const Json& j = w.draftData.philosophy;
-    const double sd = j.at("sd"), psd = j.at("positionalValueSd"), pmax = j.value("positionalValueMax", 2.0);
-    for (auto& [id, t] : w.teams) {
-        Rng r(w.seed ^ Rng::hash("philosophy/" + id));
+    // #44 A1: each GM's philosophy from who he is; GMs seeded earlier in league order can be mentors
+    const Json& S = w.draftData.philosophy.at("seed");
+    std::vector<std::string> seeded;
+    for (const auto& t : w.L.teams) {
+        Rng r(w.seed ^ Rng::hash("philosophy/" + t.id));
+        const std::string gmId = gm_of(w, t.id);
+        const Staff* gm = nullptr;
+        for (const auto& s : w.st.staff)
+            if (s.id == gmId) gm = &s;
+        Staff stand;
+        if (!gm) { stand.age = 50; stand.personality.assign(w.pd.traits.size(), 10); gm = &stand; }
         Philosophy ph;
-        for (const auto& s : j.at("scales")) ph.scale[s.at("key").get<std::string>()] = std::clamp(static_cast<int>(std::lround(r.gauss(10.5, sd))), 1, 20);
-        for (const auto& g : w.pd.groupOrder) ph.positionalValue[g] = std::round(std::clamp(r.gauss(0.0, psd), -pmax, pmax) * 10.0) / 10.0;
-        for (const auto& l : j.at("labels")) {
-            bool ok = true;
-            for (auto it = l.at("when").begin(); it != l.at("when").end(); ++it) {
-                const std::string k = it.key();
-                const int v = it.value();
-                ok = ok && (k[0] == '-' ? ph.get(k.substr(1)) <= v : ph.get(k) >= v);
-            }
-            if (ok) ph.labels.push_back(l.at("label"));
+        if (!seeded.empty() && r.chance(S.value("mentorShare", 0.4))) {
+            const std::string m = seeded[static_cast<std::size_t>(r.below(static_cast<int>(seeded.size())))];
+            ph = seed_philosophy(w, *gm, t.id, &w.gmPhilosophy.at(m), m, r);
         }
-        t.philosophy = ph;
+        else ph = seed_philosophy(w, *gm, t.id, nullptr, "", r);
+        w.teams.at(t.id).philosophy = ph;
+        if (!gmId.empty()) { w.gmPhilosophy[gmId] = ph; seeded.push_back(gmId); }
     }
     migrate_gm_philosophies(w); // AV6: on the GM
 }

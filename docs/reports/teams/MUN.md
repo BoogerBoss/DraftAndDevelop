@@ -42,14 +42,14 @@ _Disciplined, efficient, quietly ruthless_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | LaMari Morson | 26 | 74 | 76 | Pocket passer | 6'5" / 227 | Competitor | a steady career curve | Great Lakes University |
 | QB | QB | Quinron Leawell | 29 | 73 | 73 | Pocket passer | 6'5" / 246 | Steady | late peak | Golden Strait University |
-| QB | QB | Kearius Medward | 25 | 65 | 70 | Dual threat | 6'4" / 218 | Mercenary | a steady career curve | Harrowgate University |
-| RB | HB | Percy Manscott | 28 | 80 | 81 | Speed back | 5'8" / 184 | Grinder | arrived ready, late peak, what you saw was what you got | Sawgrass University |
-| RB | Third-down back | Shanron Whitland | 24 | 65 | 71 | Speed back | 5'9" / 205 | Diva | a steady career curve | Ironbelt University |
+| QB | QB | Kearius Medward | 25 | 65 | 70 | Pocket passer | 6'4" / 218 | Mercenary | a steady career curve | Harrowgate University |
+| RB | HB | Percy Manscott | 28 | 80 | 81 | Workhorse back | 5'8" / 184 | Grinder | arrived ready, late peak, what you saw was what you got | Sawgrass University |
+| RB | Third-down back | Shanron Whitland | 24 | 65 | 71 | Workhorse back | 5'9" / 205 | Diva | a steady career curve | Ironbelt University |
 | RB | Goal-line back | Marvon Gladwell | 31 | 59 | 60 | Workhorse back | 6'0" / 222 | Steady | long prime, what you saw was what you got | Space Coast University |
 | FB | Fullback | Kekoa Highland | 25 | 67 | 67 | Lead blocker | 6'0" / 223 | Steady | what you saw was what you got | Wasatch Tech |
 | WR | Boundary | Jarod Childress | 26 | 87 | 91 | Deep threat | 6'1" / 191 | Steady | late peak, aged slowly | Tallgrass State University |
 | WR | Slot | Deacon Calddale | 26 | 76 | 77 | YAC threat | 6'3" / 220 | Professional | faded fast | Magnolia Tech |
-| WR | Boundary | Brock Millell | 32 | 68 | 70 | Possession receiver | 6'0" / 210 | Grinder | late bloomer, a big ceiling | Crescent Bay University |
+| WR | Boundary | Brock Millell | 32 | 68 | 70 | YAC threat | 6'0" / 210 | Grinder | late bloomer, a big ceiling | Crescent Bay University |
 | WR | Boundary | Raandre Moran | 29 | 65 | 66 | Big body | 6'1" / 211 | Grinder | late bloomer | Pontchartrain Tech |
 | WR | Gadget | Kenrick Guerrero | 23 | 65 | 67 | Deep threat | 5'11" / 179 | Steady | arrived ready, long prime, what you saw was what you got | Canadian Breaks University |
 | WR | Slot | Bernard Ward | 26 | 57 | 59 | Big body | 6'0" / 200 | Grinder | arrived ready | Maple Grove State |

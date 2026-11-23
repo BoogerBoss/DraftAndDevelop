@@ -41,15 +41,15 @@ _Harbour town, blue-collar; masters of their own waters_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Dustin Chesterman | 24 | 71 | 73 | Pocket passer | 6'2" / 207 | Steady | a steady career curve | Laurel Highlands University |
-| QB | QB | Kenrell Stockhurst | 28 | 68 | 68 | Dual threat | 6'7" / 252 | Grinder | a steady career curve | Granite Peaks University |
-| QB | QB | Abe Athersley | 21 | 66 | 73 | Gunslinger | 6'4" / 215 | Captain | a steady career curve | Narragansett State |
-| RB | Third-down back | Kenneth Dalell | 27 | 74 | 77 | Speed back | 5'10" / 215 | Coaster | arrived ready | Texhoma State |
+| QB | QB | Kenrell Stockhurst | 28 | 68 | 68 | Pocket passer | 6'7" / 252 | Grinder | a steady career curve | Granite Peaks University |
+| QB | QB | Abe Athersley | 21 | 66 | 73 | Dual threat | 6'4" / 215 | Captain | a steady career curve | Narragansett State |
+| RB | Third-down back | Kenneth Dalell | 27 | 74 | 77 | Workhorse back | 5'10" / 215 | Coaster | arrived ready | Texhoma State |
 | RB | HB | Mercer Harstone | 27 | 71 | 74 | Workhorse back | 5'11" / 215 | Coaster | early peak | Texhoma State |
 | RB | Goal-line back | Judd Caldby | 24 | 58 | 60 | Speed back | 6'0" / 228 | Diva | a steady career curve | Adirondack University |
 | FB | Fullback | DeLen Norbrook | 30 | 79 | 81 | Lead blocker | 6'1" / 246 | Steady | a steady career curve | Magnolia Tech |
 | WR | Boundary | Dane Falley | 31 | 89 | 89 | Deep threat | 6'2" / 212 | Professional | a steady career curve | Sawgrass University |
 | WR | Boundary | Roman Drumden | 28 | 88 | 90 | Deep threat | 5'10" / 191 | Hothead | aged slowly | Platte River University |
-| WR | Slot | Marshall Warell | 26 | 79 | 82 | Possession receiver | 5'11" / 183 | Professional | a steady career curve | Space Coast University |
+| WR | Slot | Marshall Warell | 26 | 79 | 82 | Route runner | 5'11" / 183 | Professional | a steady career curve | Space Coast University |
 | WR | Slot | Bennett Wardson | 32 | 78 | 79 | YAC threat | 6'0" / 175 | Professional | a steady career curve | Cimarron Tech |
 | WR | Boundary | Tymari Tanner | 23 | 74 | 88 | Deep threat | 6'2" / 189 | Steady | arrived ready | Pacific Crest University |
 | WR | Gadget | Frankie Robinson | 32 | 69 | 71 | YAC threat | 5'10" / 165 | Mercenary | aged slowly | Coquina Coast Tech |
@@ -76,7 +76,7 @@ _Harbour town, blue-collar; masters of their own waters_
 | Edge | Rush specialist | Quinrell Kingslow | 32 | 69 | 70 | Power rusher | 6'5" / 254 | Grinder | a steady career curve | Magnolia Tech |
 | Edge | OLB | Marmarcus Everson | 26 | 65 | 67 | Speed rusher | 6'3" / 258 | Free spirit | a steady career curve | Boundary Waters University |
 | LB | WILL | Kenante Pickell | 30 | 90 | 91 | Sideline chaser | 6'2" / 240 | Mercenary | a steady career curve | Tidewater State |
-| LB | SAM | Taylor Johnston | 31 | 83 | 85 | Run stopper | 6'3" / 230 | Steady | aged slowly, a big ceiling | Laurel Highlands University |
+| LB | SAM | Taylor Johnston | 31 | 83 | 85 | Sideline chaser | 6'3" / 230 | Steady | aged slowly, a big ceiling | Laurel Highlands University |
 | LB | MIKE | Quinlon Pike | 40 | 82 | 82 | Field general | 6'5" / 258 | Competitor | a steady career curve | Atlantic Reach University |
 | LB | Sub linebacker | Danny Temell | 28 | 69 | 71 | Coverage backer | 6'3" / 236 | Grinder | a steady career curve | Panhandle Gulf State |
 | LB | MIKE | Trerius Whitlow | 27 | 66 | 70 | Sideline chaser | 6'1" / 231 | Competitor | a big ceiling | Great Lakes University |
@@ -98,7 +98,7 @@ _Harbour town, blue-collar; masters of their own waters_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Antoine Edstone | 24 | 56 | 59 | Scrambler | 6'5" / 236 | Steady | late peak, aged slowly | Pecos A&M |
+| QB | QB | Antoine Edstone | 24 | 56 | 59 | Pocket passer | 6'5" / 236 | Steady | late peak, aged slowly | Pecos A&M |
 | RB | HB | Knox Trevino | 23 | 58 | 64 | Speed back | 5'8" / 211 | Coaster | a steady career curve | Harrowgate University |
 | FB | Fullback | Theo Whitmore | 25 | 60 | 68 | Receiving fullback | 5'11" / 247 | Coaster | a steady career curve | Pinebarren State |
 | WR | Boundary | Huck Fenworth | 23 | 52 | 55 | YAC threat | 6'1" / 194 | Steady | arrived ready | Bluegrass State University |

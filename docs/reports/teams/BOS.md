@@ -49,7 +49,7 @@ _Revolutionary underdog pride; smart, gritty, hates New York money_
 | FB | Fullback | Carlton Farmer | 29 | 81 | 82 | Lead blocker | 6'1" / 236 | Steady | a steady career curve | Bayou Teche University |
 | WR | Boundary | Reuben Bridgeham | 30 | 86 | 88 | Route runner | 5'11" / 188 | Grinder | a big ceiling | Cimarron Tech |
 | WR | Boundary | Quinarius Dalard | 32 | 80 | 81 | Deep threat | 6'5" / 209 | Mercenary | a steady career curve | Sonoran State |
-| WR | Boundary | Quinlon Highmont | 27 | 78 | 79 | Possession receiver | 6'6" / 213 | Steady | aged slowly | Tionesta A&M |
+| WR | Boundary | Quinlon Highmont | 27 | 78 | 79 | Deep threat | 6'6" / 213 | Steady | aged slowly | Tionesta A&M |
 | WR | Slot | DeJuan Morridge | 40 | 75 | 75 | Route runner | 6'3" / 217 | Grinder | arrived ready | Ironbelt University |
 | WR | Slot | Buck Goldham | 24 | 69 | 73 | YAC threat | 6'2" / 208 | Professional | faded fast | Gulfstream University |
 | WR | Gadget | Abram Wexley | 29 | 66 | 69 | Route runner | 6'5" / 207 | Mercenary | a steady career curve | Staked Plains University |
@@ -98,7 +98,7 @@ _Revolutionary underdog pride; smart, gritty, hates New York money_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Tervonte Everden | 23 | 57 | 63 | Scrambler | 6'3" / 211 | Mercenary | a steady career curve | Lolo Pass State |
+| QB | QB | Tervonte Everden | 23 | 57 | 63 | Pocket passer | 6'3" / 211 | Mercenary | a steady career curve | Lolo Pass State |
 | RB | HB | Kenron Hutchins | 25 | 61 | 70 | Workhorse back | 5'11" / 221 | Hothead | a steady career curve | Sleeping Bear State |
 | FB | Fullback | Raandre Duncott | 24 | 57 | 59 | Lead blocker | 5'11" / 247 | Grinder | arrived ready | Erie Shore University |
 | WR | Boundary | Benicio Carroll | 25 | 61 | 68 | YAC threat | 6'6" / 235 | Grinder | a steady career curve | Tionesta A&M |

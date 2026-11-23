@@ -70,19 +70,19 @@ _Swampy, physical defence; Mardi Gras in the stands_
 | DL | DT | Ellis Gladton | 35 | 77 | 77 | Power rusher | 6'5" / 314 | Steady | arrived ready | Ironbelt University |
 | DL | RDE | Glenn Goldson | 24 | 74 | 86 | Power rusher | 6'3" / 288 | Captain | a big ceiling | Canadian Breaks University |
 | DL | DT | Arlen Hatherell | 21 | 71 | 88 | Power rusher | 6'3" / 278 | Professional | long prime | Granite Peaks University |
-| DL | RDE | Kelechi Caldwell | 36 | 68 | 68 | Penetrator | 6'5" / 305 | Free spirit | a steady career curve | Boundary Waters University |
+| DL | RDE | Kelechi Caldwell | 36 | 68 | 68 | Power rusher | 6'5" / 305 | Free spirit | a steady career curve | Boundary Waters University |
 | Edge | Edge | Tyreek Gladberg | 26 | 84 | 87 | Speed rusher | 6'6" / 266 | Competitor | short prime | Great Lakes University |
 | Edge | Edge | Marmond McLean | 25 | 74 | 81 | Speed rusher | 6'6" / 281 | Professional | a steady career curve | Ironbelt University |
 | Edge | OLB | Jayvon Dunwick | 30 | 66 | 66 | Speed rusher | 6'5" / 276 | Hothead | what you saw was what you got | Canadian Breaks University |
 | Edge | Rush specialist | DeJuan Goldwell | 28 | 65 | 66 | Speed rusher | 6'6" / 263 | Coaster | faded fast | Mojave University |
 | LB | WILL | Jameson Wilard | 28 | 83 | 85 | Sideline chaser | 6'4" / 237 | Mercenary | a steady career curve | Bayou Teche University |
-| LB | SAM | Earl Foxman | 38 | 81 | 81 | Run stopper | 6'3" / 247 | Locker-room cancer | a steady career curve | Sandhill State |
+| LB | SAM | Earl Foxman | 38 | 81 | 81 | Field general | 6'3" / 247 | Locker-room cancer | a steady career curve | Sandhill State |
 | LB | MIKE | Jamar Mayer | 29 | 74 | 75 | Sideline chaser | 6'3" / 233 | Grinder | arrived ready, early peak | Sleeping Bear State |
 | LB | Sub linebacker | Jayvin Ledbetter | 28 | 71 | 73 | Coverage backer | 6'3" / 258 | Diva | late bloomer | Cimarron Tech |
-| LB | MIKE | Tyreek Womack | 27 | 65 | 68 | Run stopper | 6'3" / 244 | Steady | late bloomer | Sawgrass University |
+| LB | MIKE | Tyreek Womack | 27 | 65 | 68 | Coverage backer | 6'3" / 244 | Steady | late bloomer | Sawgrass University |
 | CB | Outside | Easton Selworth | 29 | 77 | 77 | Speed corner | 6'0" / 197 | Competitor | a steady career curve | Prairie Rose College |
 | CB | Nickel | Marcos Womack | 31 | 73 | 74 | Speed corner | 5'9" / 181 | Competitor | arrived ready, long prime | Canadian Breaks University |
-| CB | Outside | Elias Lindmore | 28 | 67 | 67 | Playmaker | 6'0" / 202 | Steady | faded fast | Bayou Teche University |
+| CB | Outside | Elias Lindmore | 28 | 67 | 67 | Speed corner | 6'0" / 202 | Steady | faded fast | Bayou Teche University |
 | CB | Outside | Kelen Bradson | 26 | 67 | 68 | Speed corner | 5'10" / 180 | Competitor | a steady career curve | Bayou Teche University |
 | CB | Outside | Rod Hollsley | 24 | 64 | 72 | Speed corner | 5'8" / 174 | Steady | a steady career curve | Saltmarsh College |
 | CB | Nickel | Cedric Thorne | 25 | 59 | 66 | Speed corner | 6'1" / 192 | Mercenary | a big ceiling | International pathway |

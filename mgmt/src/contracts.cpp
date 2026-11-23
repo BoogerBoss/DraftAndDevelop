@@ -1,4 +1,5 @@
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/contract_grades.h"
 
 #include <algorithm>
 #include <cmath>
@@ -505,6 +506,7 @@ std::string attach_contract(World& w, Contract c)
     const std::string pid = c.playerId, tid = c.teamId;
     w.contracts[c.playerId] = std::move(c);
     apply_offset(w, pid, tid); // #45 A5
+    record_deal(w, tid, pid, ""); // #72: graded at signing
     return "";
 }
 
@@ -622,6 +624,7 @@ std::string restructure(World& w, const std::string& team, const std::string& id
     c.bonuses.push_back({"restructure", amount, s, n});
     prorate(c, amount, s, n);
     w.log_tx(team, "restructure", id, "converted $" + std::to_string(amount / 1000) + "K into a bonus over " + std::to_string(n) + " years");
+    record_deal(w, team, id, "restructure"); // #72
     return "";
 }
 
@@ -729,6 +732,7 @@ std::string extend_contract(World& w, const std::string& team, const std::string
     c.signedDay = w.today;
     c.signedSeason = s;
     w.log_tx(team, "extension", id, "Extension: " + line + " (" + money_m(newApy) + " a year)");
+    record_deal(w, team, id, "extension"); // #72
     return "";
 }
 
@@ -772,6 +776,7 @@ std::string rework_contract(World& w, const std::string& team, const std::string
     std::string line;
     for (const auto& x : parts) line += (line.empty() ? "" : ", ") + x;
     w.log_tx(team, "rework", id, "Rework (no new years): " + line);
+    record_deal(w, team, id, "rework"); // #72
     return "";
 }
 
@@ -942,6 +947,7 @@ std::string apply_tag(World& w, const std::string& team, const std::string& id, 
     f.franchiseTag = tagKind;
     f.franchiseTagSeason = s + 1;
     w.log_tx(team, "tag_" + tagKind, id, "$" + std::to_string(amt / 100000 / 10.0).substr(0, 4) + "M for " + std::to_string(s + 1));
+    record_deal(w, team, id, "tag_" + tagKind); // #72
     return "";
 }
 

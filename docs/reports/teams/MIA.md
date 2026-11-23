@@ -42,13 +42,13 @@ _Flashy and fast; free-agent destination_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Israel Lockton | 30 | 86 | 89 | Pocket passer | 6'4" / 252 | Mercenary | a big ceiling | Gulfstream University |
 | QB | QB | Ryan Thacksley | 23 | 77 | 92 | Pocket passer | 6'3" / 214 | Mercenary | a big ceiling | Magnolia Tech |
-| QB | QB | Daandre Carrton | 24 | 65 | 72 | Dual threat | 6'4" / 216 | Steady | a steady career curve | Tidewater State |
+| QB | QB | Daandre Carrton | 24 | 65 | 72 | Pocket passer | 6'4" / 216 | Steady | a steady career curve | Tidewater State |
 | RB | HB | Brayan Silverard | 28 | 72 | 75 | Workhorse back | 5'10" / 227 | Grinder | a big ceiling | Suwannee State |
 | RB | Third-down back | Raron Crawwin | 25 | 67 | 70 | Workhorse back | 5'10" / 220 | Mentor | faded fast | Sonoran State |
-| RB | Goal-line back | Trejuan Howell | 23 | 59 | 65 | Speed back | 5'8" / 205 | Professional | aged slowly | Gulfstream University |
+| RB | Goal-line back | Trejuan Howell | 23 | 59 | 65 | Elusive back | 5'8" / 205 | Professional | aged slowly | Gulfstream University |
 | FB | Fullback | Henry Rocksley | 29 | 72 | 74 | Lead blocker | 6'0" / 247 | Mentor | a steady career curve | Canadian Breaks University |
-| WR | Boundary | Marvon Carrdale | 35 | 82 | 83 | Possession receiver | 6'2" / 204 | Steady | late peak | Tallgrass State University |
-| WR | Boundary | Jalon Malone | 35 | 81 | 82 | Possession receiver | 6'0" / 204 | Coaster | short prime | Canadian Breaks University |
+| WR | Boundary | Marvon Carrdale | 35 | 82 | 83 | Route runner | 6'2" / 204 | Steady | late peak | Tallgrass State University |
+| WR | Boundary | Jalon Malone | 35 | 81 | 82 | Route runner | 6'0" / 204 | Coaster | short prime | Canadian Breaks University |
 | WR | Slot | Dion Garrwood | 33 | 77 | 78 | Possession receiver | 6'2" / 212 | Competitor | faded fast | Bearcreek College |
 | WR | Gadget | Noah Winton | 27 | 76 | 81 | YAC threat | 6'3" / 219 | Coaster | a big ceiling | Ironbelt University |
 | WR | Slot | Shanrius Talcott | 29 | 70 | 71 | YAC threat | 6'2" / 200 | Coaster | arrived ready | Sawgrass University |
@@ -86,7 +86,7 @@ _Flashy and fast; free-agent destination_
 | CB | Outside | Conrad Hinton | 27 | 73 | 74 | Speed corner | 6'0" / 195 | Professional | arrived ready, what you saw was what you got | Magnolia Tech |
 | CB | Nickel | Ramond Sloan | 24 | 68 | 71 | Speed corner | 5'10" / 177 | Competitor | a steady career curve | Sonoran State |
 | CB | Outside | Dexter Deanland | 23 | 60 | 63 | Speed corner | 5'10" / 180 | Steady | a steady career curve | Atlantic Reach University |
-| S | Box | Scott Branson | 30 | 84 | 86 | Box safety | 6'2" / 212 | Grinder | a steady career curve | Sweetwater State |
+| S | Box | Scott Branson | 30 | 84 | 86 | Centre fielder | 6'2" / 212 | Grinder | a steady career curve | Sweetwater State |
 | S | Single high | Coby McCall | 29 | 82 | 85 | Split safety | 6'1" / 194 | Competitor | a big ceiling | Choptank University |
 | S | Big nickel | Tyvaun Ellmont | 22 | 67 | 74 | Big nickel | 6'1" / 204 | Steady | a steady career curve | Bayou Teche University |
 | S | Two high | Tony Walters | 29 | 63 | 64 | Split safety | 6'1" / 209 | Steady | a steady career curve | Heartwood University |

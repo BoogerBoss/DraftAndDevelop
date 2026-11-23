@@ -70,7 +70,8 @@ struct GeneratorData {
     std::map<std::string, double> groupAgeShift;
     double agingStarter = 0.85, agingBackup = 0.35, agingDepth = 0.1;
     double tendencySd = 17;
-    std::vector<TendencyLink> tendencyLinks;
+    std::vector<TendencyLink> tendencyLinks; // pre-#74 (ratings -> tendencies); no longer read
+    Json tendencySeed;                       // #74: players/tendencies.json
     double baseInternationalChance = 0.016;
     std::map<std::string, double> classGroupShares;   // progression.json classes.groupShares
     double intlShareMin = 0.02, intlShareMax = 0.07;

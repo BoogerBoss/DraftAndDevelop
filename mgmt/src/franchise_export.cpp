@@ -1,4 +1,9 @@
 #include "footballmgmt/franchise_export.h"
+#include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/agents.h"
+#include "footballmgmt/roster_view.h"
+#include "footballmgmt/contract_grades.h"
+#include "footballmgmt/draft.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contract_bets.h"
@@ -288,11 +293,20 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             strength[std::to_string(y)] = {{"class", cs.classLevel}, {"truth", truth}, {"pundits", pundit}, {"drafted", w.classPundits.count(y) > 0}};
         }
         j["classStrength"] = strength;
+        // #44: the Philosophy tab (labels public; scale words for others, numbers for your own GM; sliders, theme,
+        // scheme leans and preference, background, mentor, drift history)
         OJson phil = OJson::object();
         for (const auto& [id, t] : w.teams) {
-            OJson sc = OJson::object();
-            for (const auto& [k, v] : t.philosophy.scale) sc[k] = v;
-            phil[id] = {{"scales", sc}, {"labels", t.philosophy.labels}};
+            const Philosophy& ph = t.philosophy;
+            OJson sc = OJson::object(), words = OJson::object(), sl = OJson::object(), leans = OJson::object();
+            for (const auto& [k, v] : ph.scale) { sc[k] = v; words[k] = scale_word(w, k, v); }
+            for (const auto& [g, v] : ph.positionalValue) sl[g] = v;
+            for (const auto& [f, v] : ph.schemeLean) leans[f] = v;
+            const std::string gmId = gm_of(w, id);
+            phil[id] = {{"gm", gmId}, {"scales", sc}, {"scaleWords", words}, {"labels", ph.labels}, {"summary", philosophy_summary(ph)}, {"theme", ph.theme},
+                        {"sliders", sl}, {"schemeLeans", leans}, {"preferOffence", scheme_preference(w, ph, "offence")}, {"preferDefence", scheme_preference(w, ph, "defence")},
+                        {"background", ph.background}, {"coachingSide", ph.coachingSide}, {"mentor", ph.mentor}, {"drift", ph.driftLog},
+                        {"priceFactors", [&] { OJson o = OJson::object(); for (const auto& [g, v] : ph.positionalValue) o[g] = std::round(gm_price_factor(w, id, g) * 1000) / 1000; return o; }()}};
         }
         j["philosophies"] = phil;
         // classes on the board now (for the big board on the Draft value tab)
@@ -967,6 +981,199 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                               {"toPicks", o.toPicks}, {"date", iso_date(o.day)}, {"deadline", iso_date(o.deadline)}});
         j["incomingOffers"] = offers;
         files["franchise-contracts.json"] = j;
+    }
+    // ---- franchise-agents.json: #42 the Agents list and each Agent page, as the sample team sees them (public facts
+    // always; style, hardline and honesty words once known; the relationship with its GM, with reasons), plus the
+    // sample team's Shopping to-do rows
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-agents", "Agents (#42): every agent with his agency, clients and notable deals; style, hardline reputation and honesty once the sample team knows him; its relationship with each, with the reasons; the Shopping to-do.");
+        const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+        const std::string gm = gm_of(w, me);
+        j["sampleTeam"] = me;
+        std::map<std::string, std::vector<const Player*>> clients;
+        for (const auto& [pid, aid] : w.agentOf)
+            if (const Player* p = w.player(pid); p && p->status != Status::Retired) clients[aid].push_back(p);
+        OJson list = OJson::array();
+        for (const auto& a : w.agents) {
+            if (a.retired) continue;
+            auto& cl = clients[a.id];
+            std::stable_sort(cl.begin(), cl.end(), [](const Player* x, const Player* y) { return x->overall > y->overall; });
+            OJson ids = OJson::array(), ours = OJson::array(), notable = OJson::array();
+            for (const Player* p : cl) {
+                ids.push_back(p->id);
+                if (p->teamId == me) ours.push_back(p->id);
+            }
+            std::vector<std::pair<Money, std::string>> deals;
+            for (const Player* p : cl)
+                if (auto c = w.contracts.find(p->id); c != w.contracts.end()) deals.push_back({c->second.apy(), p->id});
+            std::stable_sort(deals.begin(), deals.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+            for (std::size_t i = 0; i < deals.size() && i < 3; ++i) notable.push_back(OJson::array({deals[i].second, deals[i].first}));
+            const bool known = agent_known(w, a.id, me);
+            OJson rel = OJson::object();
+            if (!gm.empty()) {
+                const double sc = agent_relation_score(w, a.id, gm);
+                OJson why = OJson::array();
+                if (auto it = w.agentRelations.find(a.id + "|" + gm); it != w.agentRelations.end())
+                    for (const auto& [day, r] : it->second.reasons) why.push_back(OJson::array({iso_date(day), r}));
+                rel = {{"score", std::round(sc)}, {"word", relation_word(w, sc)}, {"reasons", why}};
+            }
+            const int dealings = w.agentDealings.count(a.id + "|" + me) ? w.agentDealings.at(a.id + "|" + me) : 0;
+            list.push_back({{"id", a.id}, {"name", a.name()}, {"agency", a.agency.empty() ? "Independent" : a.agency}, {"age", a.age}, {"career", a.career},
+                            {"formerPlayer", a.formerPlayer}, {"clients", ids.size()}, {"clientIds", ids}, {"ourClients", ours}, {"notableDeals", notable},
+                            {"style", known ? a.style : "?"}, {"hardliner", known ? OJson(a.hardliner) : OJson("?")},
+                            {"honesty", known ? (a.trait(w.pd, "professionalism") >= 14 ? "Straight" : a.trait(w.pd, "professionalism") <= 7 ? "Loose with the truth" : "Ordinary") : "?"},
+                            {"relationship", rel}, {"dealingsWithUs", dealings}});
+        }
+        j["agents"] = list;
+        OJson shop = OJson::array();
+        for (const auto& s : w.shopping)
+            if (s.team == me) shop.push_back({{"date", iso_date(s.day)}, {"playerId", s.playerId}, {"from", s.from}, {"kind", s.kind}, {"flagged", s.flagged}, {"scoutLine", s.scoutLine}});
+        j["shopping"] = shop;
+        OJson leaks = OJson::array();
+        for (const auto& r : w.rumours)
+            if (r.source == "agent") leaks.push_back({{"date", iso_date(r.day)}, {"team", r.team}, {"playerId", r.playerId}, {"text", r.text}});
+        j["agentLeaks"] = leaks;
+        files["franchise-agents.json"] = j;
+    }
+    // ---- franchise-roster.json: #12 the roster tabs for the sample team: All / Active / Practice squad / Reserve /
+    // Waivers, the counter strip, the depth chart with pins (Locked / Set, waiting pins greyed in their spot), saved
+    // charts and triggers, snap limits, FYI notes and to-do items, the cut-down table with counts against the staff's
+    // minimums, and the waiver flags
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-roster", "Roster management (#12): the roster tabs and counter strip, the depth chart with pins and waiting pins, saved charts, snap limits, the cut-down table and the waiver flags, for the sample team.");
+        const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+        j["sampleTeam"] = me;
+        if (!me.empty()) {
+            OJson tabs = OJson::object();
+            auto ids = [&](Status st) { OJson a = OJson::array(); for (const Player* p : w.on_team(me, st)) a.push_back(p->id); return a; };
+            tabs["Active"] = ids(Status::Roster);
+            tabs["Practice squad"] = ids(Status::PracticeSquad);
+            tabs["Reserve"] = ids(Status::Reserve);
+            OJson wv = OJson::array();
+            for (const auto& p : w.st.players) if (p.status == Status::Waivers) wv.push_back(p.id);
+            tabs["Waivers"] = wv;
+            OJson all = OJson::array();
+            for (const char* k : {"Active", "Practice squad", "Reserve"}) for (const auto& x : tabs[k]) all.push_back(x);
+            tabs["All"] = all;
+            j["tabs"] = tabs;
+            const CounterStrip cs = counter_strip(w, me);
+            j["counters"] = {{"active", cs.active}, {"activeMax", cs.activeMax}, {"practiceSquad", cs.ps}, {"practiceSquadMax", cs.psMax},
+                             {"returnsUsed", cs.returnsUsed}, {"returnsMax", cs.returnsMax}, {"callUpsUsed", cs.callUpsUsed}};
+            // the chart as shown: each entry in your order, a waiting pin greyed in its spot (no number), numbers moving up
+            const TeamDepth& td = w.teams.at(me).depth;
+            OJson chart = OJson::object();
+            for (const auto& [pk, slots] : td.chart) {
+                OJson ps = OJson::object();
+                for (const auto& [sl, list] : slots) {
+                    OJson rows = OJson::array();
+                    int number = 1;
+                    std::vector<std::pair<int, const DepthPin*>> waiting;
+                    for (const auto& pin : td.pins)
+                        if (pin.package == pk && pin.slot == sl && std::find(list.begin(), list.end(), pin.player) == list.end()) waiting.push_back({pin.rank, &pin});
+                    std::size_t li = 0;
+                    for (int rank = 0; li < list.size() || !waiting.empty(); ++rank) {
+                        auto wt = std::find_if(waiting.begin(), waiting.end(), [&](const auto& x) { return x.first == rank; });
+                        if (wt != waiting.end()) {
+                            rows.push_back({{"player", wt->second->player}, {"number", nullptr}, {"waiting", true}, {"pin", wt->second->locked ? "Locked" : "Set"}});
+                            waiting.erase(wt);
+                            continue;
+                        }
+                        if (li >= list.size()) { if (!waiting.empty()) { const auto* x = waiting.front().second; rows.push_back({{"player", x->player}, {"number", nullptr}, {"waiting", true}, {"pin", x->locked ? "Locked" : "Set"}}); waiting.erase(waiting.begin()); } continue; }
+                        const std::string& pid = list[li++];
+                        std::string pin = "Auto";
+                        for (const auto& x : td.pins) if (x.package == pk && x.slot == sl && x.player == pid) pin = x.locked ? "Locked" : "Set";
+                        rows.push_back({{"player", pid}, {"number", number++}, {"waiting", false}, {"pin", pin}});
+                    }
+                    ps[sl] = rows;
+                }
+                chart[pk] = ps;
+            }
+            j["chart"] = chart;
+            OJson pins = OJson::array();
+            for (const auto& x : td.pins)
+                pins.push_back({{"package", x.package}, {"slot", x.slot}, {"rank", x.rank}, {"player", x.player}, {"kind", x.locked ? "Locked" : "Set"}, {"length", x.length},
+                                {"untilDay", x.untilDay >= 0 ? iso_date(x.untilDay) : std::string()}, {"untilPlayer", x.untilPlayer}, {"across", x.across}});
+            j["pins"] = pins;
+            OJson saved = OJson::array();
+            for (const auto& c : td.saved) saved.push_back({{"name", c.name}, {"scope", c.scope}, {"pins", c.pins.size()}, {"trigger", c.trigger}, {"triggerPlayer", c.triggerPlayer}, {"triggerGameType", c.triggerGameType}});
+            j["savedCharts"] = saved;
+            j["activeChart"] = td.activeChart;
+            OJson limits = OJson::object();
+            for (const auto& [pid, tag] : td.snapLimits) limits[pid] = tag;
+            j["snapLimits"] = limits;
+            j["notes"] = td.notes;
+            OJson todos = OJson::array();
+            for (const auto& t : w.depthTodos) if (t.team == me) todos.push_back({{"date", iso_date(t.day)}, {"chart", t.chart}, {"text", t.text}});
+            j["todos"] = todos;
+            OJson cut = OJson::array();
+            for (const auto& r : cutdown_table(w, me))
+                cut.push_back(OJson::array({r.playerId, r.position, r.keepRank, r.suggestedCut, r.bubble, r.psEligible, r.claimWord, r.deadMoney, r.saving}));
+            j["cutdown"] = cut;
+            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving"});
+            OJson counts = OJson::array();
+            for (const auto& c : position_counts(w, me)) counts.push_back({{"group", c.group}, {"have", c.have}, {"minimum", c.minimum}, {"under", c.under}});
+            j["positionCounts"] = counts;
+            OJson flags = OJson::array();
+            for (const auto& fl : w.waiverFlags) if (fl.team == me && fl.day >= w.today - 30) flags.push_back({{"date", iso_date(fl.day)}, {"playerId", fl.playerId}, {"why", fl.why}});
+            j["waiverFlags"] = flags;
+        }
+        files["franchise-roster.json"] = j;
+    }
+    // ---- franchise-grades.json: #72 every deal's grades (staff, media and fans at signing; each season; the whole deal,
+    // running then final), the best and worst lists, contract records, each GM's Deals tab, and the sample team's
+    // staff grade of an offer before sending
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-grades", "Contract grades (#72): grades at signing by staff, media and fans, season and whole-deal hindsight, best and worst lists, records and each GM's deal record.");
+        auto deal = [&](const DealRecord& d) {
+            OJson at = OJson::array();
+            for (const auto& g : d.atSigning) at.push_back({{"grader", g.grader}, {"letter", g.letter}, {"reason", g.reason}, {"surplus", g.surplus}});
+            OJson seasons = OJson::object();
+            for (const auto& [s, g] : d.seasons) seasons[std::to_string(s)] = g.first;
+            return OJson{{"id", d.id}, {"date", iso_date(d.day)}, {"team", d.team}, {"gm", d.gm}, {"kind", d.kind}, {"playerId", d.playerId}, {"otherTeam", d.otherTeam},
+                         {"playersIn", d.playersIn}, {"playersOut", d.playersOut}, {"apy", d.apy}, {"apyRank", d.apyRank}, {"atSigning", at}, {"seasons", seasons},
+                         {"wholeDeal", d.locked ? d.final_ : d.running}, {"final", d.locked}, {"note", d.note}};
+        };
+        const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+        j["sampleTeam"] = me;
+        OJson all = OJson::array();
+        for (const auto& d : w.deals)
+            if (d.team == me || d.apyRank <= 3 || d.kind == "trade") all.push_back(deal(d));
+        j["deals"] = all;
+        auto list = [&](const std::string& team, bool worst, bool season) { OJson a = OJson::array(); for (const DealRecord* d : best_deals(w, team, worst, season, 10)) a.push_back(d->id); return a; };
+        j["lists"] = {{"leagueBestWhole", list("", false, false)}, {"leagueWorstWhole", list("", true, false)}, {"leagueBestSeason", list("", false, true)}, {"leagueWorstSeason", list("", true, true)},
+                      {"oursBestWhole", list(me, false, false)}, {"oursWorstWhole", list(me, true, false)}};
+        // records: the biggest surplus, the worst dead money, the best deal for an undrafted player
+        const DealRecord* surplus = nullptr;
+        const DealRecord* deadest = nullptr;
+        const DealRecord* udfa = nullptr;
+        for (const auto& d : w.deals) {
+            if (d.kind == "trade") continue;
+            if (!surplus || d.valueSum - d.costSum > surplus->valueSum - surplus->costSum) surplus = &d;
+            if (d.valueSum == 0 && d.costSum > 0 && (!deadest || d.costSum > deadest->costSum)) deadest = &d;
+            if (const auto f = w.files.find(d.playerId); f != w.files.end() && f->second.draftRound == 0 && (!udfa || d.valueSum - d.costSum > udfa->valueSum - udfa->costSum)) udfa = &d;
+        }
+        j["records"] = {{"biggestSurplus", surplus ? surplus->id : 0}, {"worstDeadMoney", deadest ? deadest->id : 0}, {"bestUndrafted", udfa ? udfa->id : 0}};
+        OJson gms = OJson::array();
+        for (const auto& t : w.L.teams) {
+            const GmRecord r = gm_record(w, gm_of(w, t.id));
+            gms.push_back({{"team", t.id}, {"gm", r.gm}, {"deals", r.deals}, {"finals", r.finals}, {"meanFinalStep", std::round(r.meanFinal * 100) / 100}, {"bigHitRate", std::round(r.bigHitRate * 100) / 100}});
+        }
+        j["gmRecords"] = gms;
+        // the staff's grade of a market offer to the first free agents (A2 / Part B)
+        OJson offers = OJson::array();
+        int n = 0;
+        for (const auto& p : w.st.players) {
+            if (p.status != Status::FreeAgent || n >= 20 || me.empty()) continue;
+            ++n;
+            const Money apy = market_apy(w, p, cap_season(w));
+            const DealGrade g = grade_offer(w, me, p.id, 2, apy);
+            offers.push_back({{"playerId", p.id}, {"apy", apy}, {"letter", g.letter}, {"reason", g.reason}, {"surplus", g.surplus}});
+        }
+        j["offerGrades"] = offers;
+        files["franchise-grades.json"] = j;
     }
     return files;
 }

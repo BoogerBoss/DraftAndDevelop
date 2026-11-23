@@ -40,11 +40,11 @@ _Cerebral innovators; invent schemes the league copies_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Mason Lockridge | 31 | 70 | 70 | Gunslinger | 6'2" / 215 | Steady | a steady career curve | Granite Peaks University |
+| QB | QB | Mason Lockridge | 31 | 70 | 70 | Pocket passer | 6'2" / 215 | Steady | a steady career curve | Granite Peaks University |
 | QB | QB | Quinjuan Marshmore | 28 | 69 | 75 | Pocket passer | 6'3" / 216 | Grinder | a big ceiling | Elm Ridge College |
 | QB | QB | Jamari Saxland | 29 | 56 | 63 | Pocket passer | 6'4" / 240 | Coaster | a big ceiling | Harrowgate University |
 | RB | Goal-line back | Dario Edmore | 25 | 71 | 74 | Workhorse back | 5'8" / 207 | Steady | a steady career curve | Blue Ridge University |
-| RB | Third-down back | Pablo Radham | 23 | 68 | 75 | Speed back | 5'11" / 213 | Competitor | a steady career curve | Erie Shore University |
+| RB | Third-down back | Pablo Radham | 23 | 68 | 75 | Workhorse back | 5'11" / 213 | Competitor | a steady career curve | Erie Shore University |
 | RB | HB | Mario Fulton | 29 | 50 | 53 | Workhorse back | 5'11" / 226 | Free spirit | late bloomer, a big ceiling | Laurel Highlands University |
 | FB | Fullback | Edwin Reese | 26 | 71 | 74 | Lead blocker | 6'0" / 244 | Professional | a steady career curve | Bayou Teche University |
 | WR | Boundary | Manuel Fendale | 32 | 75 | 76 | Deep threat | 6'1" / 198 | Professional | arrived ready, short prime, aged slowly | Harrowgate University |
@@ -76,7 +76,7 @@ _Cerebral innovators; invent schemes the league copies_
 | Edge | Rush specialist | Cason Hamwick | 23 | 68 | 73 | Speed rusher | 6'3" / 243 | Grinder | a steady career curve | Cornbelt A&M |
 | Edge | OLB | Kenandre Kirkwick | 22 | 67 | 88 | Speed rusher | 6'5" / 256 | Mentor | early peak, aged slowly, a big ceiling | Texhoma State |
 | LB | WILL | Owen Crawland | 30 | 77 | 77 | Sideline chaser | 6'0" / 231 | Grinder | a steady career curve | Narragansett State |
-| LB | SAM | Brayan Shelwick | 39 | 67 | 67 | Run stopper | 6'2" / 233 | Diva | long prime | Delmarva A&M |
+| LB | SAM | Brayan Shelwick | 39 | 67 | 67 | Field general | 6'2" / 233 | Diva | long prime | Delmarva A&M |
 | LB | MIKE | Jayeon Harland | 27 | 60 | 61 | Sideline chaser | 6'1" / 238 | Grinder | late peak | Sonoran State |
 | LB | MIKE | Terry Bradwick | 35 | 59 | 59 | Field general | 6'3" / 243 | Steady | a steady career curve | Hawthorn Ridge College |
 | LB | Sub linebacker | Javonte Wardman | 28 | 52 | 57 | Sideline chaser | 6'2" / 246 | Steady | faded fast | Suwannee State |

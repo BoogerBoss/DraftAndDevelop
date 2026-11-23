@@ -41,18 +41,18 @@ _Showmen; game day built like a concert_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Thatcher Holer | 31 | 77 | 77 | Pocket passer | 6'2" / 208 | Steady | aged slowly | Chihuahuan State |
-| QB | QB | Danny Norstone | 24 | 67 | 73 | Dual threat | 6'4" / 234 | Steady | a steady career curve | Sandhill State |
+| QB | QB | Danny Norstone | 24 | 67 | 73 | Pocket passer | 6'4" / 234 | Steady | a steady career curve | Sandhill State |
 | QB | QB | Tereon Brookham | 26 | 54 | 65 | Pocket passer | 6'1" / 203 | Grinder | a big ceiling | Iron Range Tech |
-| RB | Third-down back | Ari Kelcott | 27 | 69 | 71 | Speed back | 5'11" / 223 | Steady | short prime | Ironbelt University |
-| RB | HB | Todd Sherby | 26 | 66 | 67 | Speed back | 5'10" / 215 | Professional | faded fast, what you saw was what you got | Ridgeback State |
+| RB | Third-down back | Ari Kelcott | 27 | 69 | 71 | Workhorse back | 5'11" / 223 | Steady | short prime | Ironbelt University |
+| RB | HB | Todd Sherby | 26 | 66 | 67 | Workhorse back | 5'10" / 215 | Professional | faded fast, what you saw was what you got | Ridgeback State |
 | RB | HB | Winston Nelson | 22 | 52 | 58 | Speed back | 5'9" / 198 | Diva | a steady career curve | Yucca Flats A&M |
 | FB | Fullback | Shanvin Duncan | 29 | 72 | 73 | Lead blocker | 6'0" / 241 | Free spirit | late peak | Sonoran State |
 | WR | Boundary | Kenny Birchwin | 27 | 89 | 91 | Route runner | 5'9" / 198 | Professional | late bloomer | Brazos Valley University |
 | WR | Boundary | Quadree Benland | 29 | 86 | 88 | Route runner | 6'0" / 204 | Grinder | a steady career curve | Golden Strait University |
-| WR | Slot | Emmanuel Bendale | 32 | 81 | 83 | Possession receiver | 5'11" / 184 | Mercenary | faded fast | Ironbelt University |
+| WR | Slot | Emmanuel Bendale | 32 | 81 | 83 | Route runner | 5'11" / 184 | Mercenary | faded fast | Ironbelt University |
 | WR | Gadget | Gil Branwick | 24 | 69 | 74 | YAC threat | 6'2" / 203 | Professional | a steady career curve | Blue Ridge University |
 | WR | Boundary | Pierce Stoneham | 27 | 62 | 63 | Deep threat | 6'1" / 187 | Steady | a steady career curve | Dauphin Island University |
-| WR | Slot | Edgar Carrwood | 31 | 59 | 59 | Possession receiver | 5'10" / 177 | Professional | a steady career curve | Painted Canyon Tech |
+| WR | Slot | Edgar Carrwood | 31 | 59 | 59 | Route runner | 5'10" / 177 | Professional | a steady career curve | Painted Canyon Tech |
 | TE | Flex | Rory Pineman | 27 | 73 | 77 | Pass catcher | 6'4" / 272 | Steady | arrived ready, late peak | Flint Hills State |
 | TE | Inline | DeMar Collins | 40 | 70 | 70 | Traditional TE | 6'6" / 254 | Professional | late bloomer, short prime, a big ceiling | Atchafalaya State |
 | TE | Inline | Tyrone Newer | 30 | 63 | 63 | Move TE | 6'4" / 239 | Competitor | a steady career curve | Granite Falls College |
@@ -98,8 +98,8 @@ _Showmen; game day built like a concert_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Curt Farnland | 23 | 58 | 61 | Dual threat | 6'3" / 218 | Mercenary | a steady career curve | Canadian Breaks University |
-| QB | QB | Tyler Presberg | 22 | 50 | 88 | Dual threat | 6'4" / 224 | Steady | late bloomer, a big ceiling | Tidewater State |
+| QB | QB | Curt Farnland | 23 | 58 | 61 | Field general | 6'3" / 218 | Mercenary | a steady career curve | Canadian Breaks University |
+| QB | QB | Tyler Presberg | 22 | 50 | 88 | Pocket passer | 6'4" / 224 | Steady | late bloomer, a big ceiling | Tidewater State |
 | RB | HB | LaRon Brock | 25 | 51 | 67 | Workhorse back | 5'11" / 216 | Steady | late bloomer, a big ceiling | Kankakee University |
 | FB | Fullback | Ted Hamman | 24 | 58 | 62 | Lead blocker | 6'1" / 244 | Coaster | late bloomer | Tallgrass State University |
 | WR | Boundary | Eli Kingscott | 23 | 57 | 73 | Deep threat | 6'2" / 206 | Steady | a big ceiling | Coral Coast University |

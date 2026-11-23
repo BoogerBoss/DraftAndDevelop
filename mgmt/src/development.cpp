@@ -109,7 +109,7 @@ std::vector<double> guardrail_curve(const PlayerDefs& d, const DevSettings& s, c
     const int acc = d.rating(s.guardrailRating);
     p.ratings[static_cast<std::size_t>(acc)] = s.guardrailStart;
     p.hidden.assign(d.hidden.size(), 10);
-    p.tendencies.assign(d.tendencies.size(), 50);
+    p.tendencies.assign(d.tendencies.size(), 10); // #74: 1-20, neither end
     p.personality.assign(d.traits.size(), 11);
     for (const auto& r : d.graded_roles(p.group)) p.proficiency[r] = r == p.position ? 100 : d.floor(p.position, r);
     p.room = 15;

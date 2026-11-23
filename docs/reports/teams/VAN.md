@@ -43,7 +43,7 @@ _Pack-hunting, swarming defence; born a rival to Seattle_
 | QB | QB | Jaymar Wynlow | 32 | 85 | 85 | Pocket passer | 6'2" / 224 | Hothead | faded fast | Kankakee University |
 | QB | QB | Frankie Bautista | 28 | 59 | 59 | Pocket passer | 6'1" / 215 | Diva | arrived ready | Cimarron Tech |
 | QB | QB | Dustin Jolly | 25 | 59 | 79 | Pocket passer | 6'0" / 207 | Steady | a big ceiling | Palmetto A&M |
-| RB | HB | Bobby Camlow | 37 | 84 | 84 | Power back | 5'9" / 194 | Steady | a steady career curve | Sonoran State |
+| RB | HB | Bobby Camlow | 37 | 84 | 84 | Elusive back | 5'9" / 194 | Steady | a steady career curve | Sonoran State |
 | RB | Third-down back | Gabriel Kirkfield | 29 | 68 | 71 | Workhorse back | 5'11" / 206 | Hothead | a big ceiling | Atlantic Reach University |
 | RB | Goal-line back | DeVaun Ridgeland | 29 | 61 | 63 | Elusive back | 6'1" / 230 | Competitor | a steady career curve | Tallgrass State University |
 | FB | Fullback | Parker Branings | 28 | 79 | 81 | Lead blocker | 6'0" / 247 | Steady | aged slowly | Heartwood University |

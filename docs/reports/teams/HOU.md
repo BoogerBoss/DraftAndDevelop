@@ -43,9 +43,9 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 | QB | QB | Hector Redley | 28 | 87 | 92 | Pocket passer | 6'2" / 229 | Mercenary | late bloomer, a big ceiling | Mojave University |
 | QB | QB | Rodney Weswell | 27 | 65 | 65 | Pocket passer | 6'3" / 233 | Locker-room cancer | arrived ready, long prime, what you saw was what you got | Sleeping Bear State |
 | QB | QB | Raphael Southdale | 29 | 61 | 62 | Dual threat | 6'3" / 212 | Steady | long prime, what you saw was what you got | Ironbelt University |
-| RB | HB | Beau Greenell | 23 | 78 | 82 | Speed back | 5'11" / 220 | Captain | a steady career curve | Choptank University |
-| RB | Third-down back | Jarod Peck | 24 | 66 | 69 | Speed back | 5'9" / 210 | Professional | a steady career curve | Laurel Highlands University |
-| RB | Goal-line back | Steve Pineer | 25 | 66 | 69 | Speed back | 5'10" / 194 | Professional | a steady career curve | Granite Peaks University |
+| RB | HB | Beau Greenell | 23 | 78 | 82 | Workhorse back | 5'11" / 220 | Captain | a steady career curve | Choptank University |
+| RB | Third-down back | Jarod Peck | 24 | 66 | 69 | Workhorse back | 5'9" / 210 | Professional | a steady career curve | Laurel Highlands University |
+| RB | Goal-line back | Steve Pineer | 25 | 66 | 69 | Workhorse back | 5'10" / 194 | Professional | a steady career curve | Granite Peaks University |
 | FB | Fullback | Joseph Belford | 28 | 80 | 80 | Lead blocker | 6'0" / 245 | Coaster | what you saw was what you got | Tallgrass State University |
 | WR | Slot | Alfred Cartby | 28 | 82 | 83 | YAC threat | 6'0" / 218 | Steady | arrived ready | Tidewater State |
 | WR | Boundary | Cash Battle | 28 | 80 | 84 | Route runner | 5'11" / 200 | Steady | short prime, faded fast, a big ceiling | Kankakee University |
@@ -86,7 +86,7 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 | CB | Nickel | Melvin Manscombe | 27 | 71 | 72 | Speed corner | 6'1" / 199 | Competitor | late peak | Golden Strait University |
 | CB | Outside | Quinrick Hayburn | 27 | 63 | 64 | Speed corner | 6'0" / 199 | Steady | aged slowly | Adirondack University |
 | CB | Nickel | Adam Pemcott | 25 | 62 | 64 | Speed corner | 5'10" / 201 | Professional | a steady career curve | Staked Plains University |
-| S | Box | Treante Oakfield | 34 | 77 | 77 | Box safety | 6'0" / 205 | Coaster | a steady career curve | Atchafalaya State |
+| S | Box | Treante Oakfield | 34 | 77 | 77 | Split safety | 6'0" / 205 | Coaster | a steady career curve | Atchafalaya State |
 | S | Single high | Kemarcus Humphrey | 27 | 74 | 75 | Centre fielder | 6'1" / 202 | Professional | late bloomer | Golden Strait University |
 | S | Two high | Bailey Branell | 30 | 69 | 71 | Split safety | 6'1" / 219 | Steady | a steady career curve | Laurel Highlands University |
 | S | Big nickel | DeVonte Marstone | 28 | 65 | 70 | Split safety | 6'1" / 210 | Professional | long prime, aged slowly, a big ceiling | Blue Ridge University |
@@ -99,7 +99,7 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | LaMond Alcott | 25 | 59 | 67 | Pocket passer | 6'5" / 228 | Professional | a steady career curve | Cimarron Tech |
-| RB | HB | Kenlon Goldwick | 24 | 56 | 60 | Speed back | 5'10" / 211 | Steady | a steady career curve | Tionesta A&M |
+| RB | HB | Kenlon Goldwick | 24 | 56 | 60 | Workhorse back | 5'10" / 211 | Steady | a steady career curve | Tionesta A&M |
 | FB | Fullback | Quinvonte Elmland | 23 | 58 | 80 | Lead blocker | 6'3" / 254 | Professional | faded fast, a big ceiling | Sleeping Bear State |
 | WR | Boundary | Treonte Farnland | 23 | 56 | 88 | YAC threat | 6'0" / 181 | Mentor | late bloomer, early peak, a big ceiling | Ridgeback State |
 | WR | Boundary | Kendrick Davenport | 23 | 55 | 67 | Deep threat | 6'4" / 207 | Steady | a big ceiling | Chattahoochee State |

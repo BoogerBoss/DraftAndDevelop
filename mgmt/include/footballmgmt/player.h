@@ -167,6 +167,7 @@ struct Dials {
 struct Background {
     int draftAge = 0;            // age at his draft (0 = not generated as a prospect)
     std::string school;          // Powerhouse | Solid | Mid | Small | International
+    std::string collegeScheme;   // #74 stand-in (#68): pro | air_raid | spread | gap | zone
     bool convert = false, twoSport = false, newToGame = false, junior = false, collegeInjury = false;
     std::string convertFrom;     // a possible convert: the group his body was rolled for
 };

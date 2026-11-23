@@ -20,6 +20,27 @@ void build_all_depth_charts(World& w);
 std::string set_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot, const std::string& playerId);
 std::string clear_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot);
 
+// #12 roster management (proposals/12-saved-depth-charts.md; data roster/charts.json).
+// A pin at any rank (Locked or Set, with a length; "across" for the role in every package). Staff keep pins; an
+// unavailable pinned player waits in his spot (the chart the sim reads skips him and everyone below moves up) and takes
+// his number back when available; a pin ends when he leaves the team, can't play the role, the package is dropped or
+// its length runs out (an FYI note and a log line).
+std::string set_depth_pin(World& w, const std::string& team, const DepthPin& pin);
+std::string clear_depth_pin(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank = -1); // -1: every rank
+void migrate_depth_overrides(TeamDepth& td);
+void prune_pins(World& w, const std::string& team);
+void delegated_overwrite(World& w, const std::string& team); // delegated staff drop Set pins (Locked stay)
+// Saved charts (up to 12; scopes team / offence / defence / special) and their triggers, checked before each game.
+std::string save_depth_chart(World& w, const std::string& team, const SavedChart& chart);
+std::string apply_depth_chart(World& w, const std::string& team, const std::string& name, bool byTrigger = false);
+std::string delete_depth_chart(World& w, const std::string& team, const std::string& name);
+void head_coach_sets_chart(World& w, const std::string& team); // "Head coach sets chart": a clean slate
+// 5b snap limit tags: full | 75 | half | situational ("" clears); the share of his snaps he may play.
+std::string set_snap_limit(World& w, const std::string& team, const std::string& playerId, const std::string& tag);
+double snap_limit_share(const World& w, const std::string& team, const std::string& playerId);
+// Before each game: saved-chart triggers (a promised starter's benching waits as a to-do), AI snap limits.
+void depth_game_day(World& w, const std::string& gameType);
+
 // Expected share of offensive / defensive snaps per player (0-1) from the chart (packages x rotation);
 // special-teams roles count separately.
 // #26 section 5: snaps per role, estimated from the depth chart (each package slot names a role) x package share.

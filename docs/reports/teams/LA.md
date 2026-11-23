@@ -42,10 +42,10 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Ade Greyfield | 31 | 79 | 79 | Pocket passer | 6'4" / 228 | Competitor | arrived ready | Atchafalaya State |
 | QB | QB | Shanmarcus Clayford | 30 | 60 | 60 | Pocket passer | 6'3" / 226 | Steady | arrived ready, faded fast | Willow Bend University |
-| QB | QB | Gary Lindwin | 23 | 60 | 62 | Dual threat | 6'3" / 217 | Steady | faded fast, what you saw was what you got | Staked Plains University |
+| QB | QB | Gary Lindwin | 23 | 60 | 62 | Pocket passer | 6'3" / 217 | Steady | faded fast, what you saw was what you got | Staked Plains University |
 | RB | HB | Quentin Holell | 31 | 78 | 79 | Workhorse back | 5'9" / 202 | Competitor | faded fast | Elm Ridge College |
-| RB | Goal-line back | Benicio Dalcombe | 22 | 62 | 71 | Speed back | 5'11" / 209 | Steady | a steady career curve | Gasconade State |
-| RB | Third-down back | Camron Chesterwell | 27 | 55 | 63 | Speed back | 5'10" / 212 | Steady | early peak | Quabbin Tech |
+| RB | Goal-line back | Benicio Dalcombe | 22 | 62 | 71 | Elusive back | 5'11" / 209 | Steady | a steady career curve | Gasconade State |
+| RB | Third-down back | Camron Chesterwell | 27 | 55 | 63 | Workhorse back | 5'10" / 212 | Steady | early peak | Quabbin Tech |
 | FB | Fullback | Tyvonte Knightlow | 29 | 87 | 89 | Lead blocker | 6'0" / 251 | Mercenary | a steady career curve | Great Plains A&M |
 | WR | Boundary | Eldridge Morris | 29 | 83 | 86 | Deep threat | 6'2" / 206 | Professional | faded fast | Sonoran State |
 | WR | Slot | Tremaine Vaifanua | 30 | 81 | 82 | Route runner | 5'10" / 165 | Locker-room cancer | arrived ready, what you saw was what you got | Red Rock University |
@@ -86,7 +86,7 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 | CB | Outside | Reid Evermont | 26 | 70 | 78 | Speed corner | 6'0" / 191 | Competitor | a big ceiling | Wasatch Tech |
 | CB | Nickel | Raandre Ware | 25 | 67 | 69 | Speed corner | 5'10" / 180 | Mercenary | late peak, long prime | Quabbin Tech |
 | CB | Outside | Harrison Wynby | 24 | 65 | 77 | Speed corner | 6'0" / 186 | Grinder | a big ceiling | Whispering Oaks College |
-| S | Box | Kevaun Barkworth | 35 | 74 | 74 | Box safety | 5'11" / 186 | Steady | late peak, faded fast, what you saw was what you got | Canadian Breaks University |
+| S | Box | Kevaun Barkworth | 35 | 74 | 74 | Split safety | 5'11" / 186 | Steady | late peak, faded fast, what you saw was what you got | Canadian Breaks University |
 | S | Single high | Brent Whitby | 31 | 73 | 74 | Centre fielder | 6'3" / 213 | Steady | a steady career curve | Pacific Crest University |
 | S | Big nickel | Keenan Kirk | 31 | 62 | 62 | Big nickel | 6'1" / 222 | Mentor | short prime, faded fast | Choptank University |
 | S | Two high | Javin Glass | 27 | 59 | 59 | Centre fielder | 5'10" / 190 | Mercenary | long prime, faded fast | Cimarron Tech |

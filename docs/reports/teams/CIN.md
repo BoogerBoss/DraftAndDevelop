@@ -42,9 +42,9 @@ _Proud river town, royal purple tradition_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | August Rockbrook | 29 | 78 | 78 | Pocket passer | 6'0" / 192 | Professional | a steady career curve | Atlantic Reach University |
 | QB | QB | Jace Knightwick | 29 | 64 | 66 | Pocket passer | 6'4" / 222 | Grinder | arrived ready, faded fast | Lone Pine State |
-| QB | QB | Shane Winland | 24 | 59 | 70 | Dual threat | 6'5" / 236 | Mercenary | arrived ready, short prime, faded fast | Raritan State |
-| RB | HB | Jonathan Manning | 23 | 77 | 80 | Speed back | 6'1" / 219 | Steady | late bloomer, early peak, aged slowly | Canadian Breaks University |
-| RB | Goal-line back | DaSean Spears | 27 | 63 | 65 | Speed back | 5'11" / 233 | Hothead | a steady career curve | Atlantic Reach University |
+| QB | QB | Shane Winland | 24 | 59 | 70 | Pocket passer | 6'5" / 236 | Mercenary | arrived ready, short prime, faded fast | Raritan State |
+| RB | HB | Jonathan Manning | 23 | 77 | 80 | Workhorse back | 6'1" / 219 | Steady | late bloomer, early peak, aged slowly | Canadian Breaks University |
+| RB | Goal-line back | DaSean Spears | 27 | 63 | 65 | Elusive back | 5'11" / 233 | Hothead | a steady career curve | Atlantic Reach University |
 | RB | Third-down back | Gerald Goldman | 25 | 60 | 61 | Speed back | 5'10" / 192 | Steady | a steady career curve | Tionesta A&M |
 | FB | Fullback | Travis Lucas | 25 | 72 | 76 | Lead blocker | 6'0" / 231 | Competitor | faded fast | Heartwood University |
 | WR | Slot | Callum Foxman | 27 | 88 | 89 | Route runner | 5'9" / 165 | Coaster | a steady career curve | Giant Forest University |
@@ -86,7 +86,7 @@ _Proud river town, royal purple tradition_
 | CB | Outside | Jaxon Cartell | 34 | 68 | 69 | Press man | 6'0" / 190 | Grinder | long prime | Sawgrass University |
 | CB | Nickel | Raphael Burell | 30 | 66 | 67 | Speed corner | 6'2" / 209 | Steady | a steady career curve | Coldspring College |
 | CB | Nickel | Boyd Hamings | 23 | 66 | 72 | Speed corner | 6'1" / 195 | Professional | a steady career curve | Flint Hills State |
-| S | Box | Tobias Holden | 31 | 79 | 81 | Box safety | 6'2" / 203 | Coaster | a steady career curve | Klamath Basin State |
+| S | Box | Tobias Holden | 31 | 79 | 81 | Split safety | 6'2" / 203 | Coaster | a steady career curve | Klamath Basin State |
 | S | Single high | Zavier Sandward | 29 | 74 | 75 | Centre fielder | 6'2" / 217 | Professional | a steady career curve | Golden Strait University |
 | S | Two high | Vincent Kingsberg | 21 | 72 | 87 | Centre fielder | 6'1" / 214 | Steady | a steady career curve | Flint Hills State |
 | S | Big nickel | Trearius Benman | 26 | 59 | 61 | Big nickel | 6'0" / 205 | Diva | late bloomer, faded fast | Sleeping Bear State |
@@ -98,7 +98,7 @@ _Proud river town, royal purple tradition_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RB | HB | Trevin Sutworth | 25 | 53 | 58 | Speed back | 5'10" / 200 | Grinder | a big ceiling | Dusty Creek State |
+| RB | HB | Trevin Sutworth | 25 | 53 | 58 | Elusive back | 5'10" / 200 | Grinder | a big ceiling | Dusty Creek State |
 | WR | Boundary | Kenmar Sumsley | 25 | 66 | 83 | YAC threat | 6'0" / 198 | Steady | a big ceiling | Erie Shore University |
 | WR | Boundary | Rajuan Maddox | 26 | 58 | 61 | Route runner | 6'6" / 234 | Mercenary | a big ceiling | Ironbelt University |
 | WR | Boundary | Keyshawn Carrell | 24 | 56 | 68 | Deep threat | 6'0" / 190 | Grinder | a steady career curve | Sawgrass University |

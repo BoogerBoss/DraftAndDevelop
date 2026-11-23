@@ -14,3 +14,4 @@ add_subdirectory(tools/tune)
 # Management (Topics 1-2): headless library + report tool. See docs/handoffs/topics-1-2-progress.md.
 add_subdirectory(mgmt)
 add_subdirectory(tools/league)
+add_subdirectory(tools/leaguesim) # #74: league games through the sim (scoring and style stats)

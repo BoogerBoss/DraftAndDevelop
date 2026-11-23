@@ -320,10 +320,9 @@ void resolve_roles(World& w)
     const int s = w.year.season;
     for (auto& [id, c] : w.contracts) {
         if (c.role.empty() || c.signedSeason > s) continue;
-        if (role_kept(w, id, c.role, s)) continue;
+        if (role_kept(w, id, c.role, s)) { agent_event(w, id, c.teamId, "role_given"); continue; } // #42 A2
         add_mood_reason(w, id, "role_broken", c.teamId);
-        const std::string key = agent_of(w, id) + "|" + c.teamId;
-        w.agentRelation[key] = std::max(-2, agent_relationship(w, id, c.teamId) - 1);
+        agent_event(w, id, c.teamId, "role_broken"); // #42 A2
         w.log_tx(c.teamId, "role_broken", id, "his " + c.role + " role (written into his deal) wasn't kept");
     }
 }

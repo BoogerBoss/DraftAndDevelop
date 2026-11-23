@@ -43,13 +43,13 @@ _Flagship of European football; traditional, disciplined_
 | QB | QB | Fernando McDowell | 32 | 78 | 81 | Pocket passer | 6'3" / 217 | Mercenary | a big ceiling | Giant Forest University |
 | QB | QB | Marquan Colewick | 27 | 68 | 69 | Pocket passer | 6'3" / 235 | Mentor | a steady career curve | Red Rock University |
 | QB | QB | Treandre Williamson | 29 | 66 | 71 | Pocket passer | 6'1" / 196 | Grinder | early peak, a big ceiling | Boundary Waters University |
-| RB | HB | Tyquan Falwin | 27 | 80 | 82 | Speed back | 5'9" / 216 | Competitor | a steady career curve | Great Lakes University |
-| RB | Third-down back | Vashon Pemley | 22 | 73 | 86 | Speed back | 5'10" / 216 | Free spirit | a steady career curve | Ironbelt University |
+| RB | HB | Tyquan Falwin | 27 | 80 | 82 | Elusive back | 5'9" / 216 | Competitor | a steady career curve | Great Lakes University |
+| RB | Third-down back | Vashon Pemley | 22 | 73 | 86 | Workhorse back | 5'10" / 216 | Free spirit | a steady career curve | Ironbelt University |
 | RB | Goal-line back | Kunle Woodard | 28 | 64 | 64 | Workhorse back | 5'10" / 211 | Captain | early peak, short prime, aged slowly | Willow Bend University |
 | FB | Fullback | LaRick Pratt | 28 | 75 | 75 | Lead blocker | 5'11" / 248 | Free spirit | a steady career curve | Texhoma State |
-| WR | Boundary | Bubba Lamwick | 28 | 82 | 86 | Possession receiver | 5'10" / 180 | Mercenary | a big ceiling | Coquina Coast Tech |
+| WR | Boundary | Bubba Lamwick | 28 | 82 | 86 | Deep threat | 5'10" / 180 | Mercenary | a big ceiling | Coquina Coast Tech |
 | WR | Boundary | Samuel Campbell | 29 | 71 | 71 | Route runner | 6'1" / 206 | Mercenary | arrived ready | Harrowgate University |
-| WR | Slot | Terquan Edlow | 32 | 70 | 71 | Possession receiver | 6'4" / 195 | Competitor | late bloomer | Tionesta A&M |
+| WR | Slot | Terquan Edlow | 32 | 70 | 71 | YAC threat | 6'4" / 195 | Competitor | late bloomer | Tionesta A&M |
 | WR | Boundary | Terquan Ashridge | 25 | 67 | 67 | Deep threat | 6'2" / 197 | Steady | what you saw was what you got | Embarras Valley University |
 | WR | Gadget | Jeffrey Haydale | 34 | 65 | 65 | YAC threat | 5'9" / 165 | Diva | a steady career curve | Mojave University |
 | WR | Slot | Cash Rocha | 25 | 64 | 66 | YAC threat | 6'0" / 207 | Diva | long prime | Two Rivers College |
@@ -66,7 +66,7 @@ _Flagship of European football; traditional, disciplined_
 | OL | RT | DeVaun Lamworth | 33 | 62 | 63 | Road grader | 6'6" / 312 | Captain | a steady career curve | Painted Canyon Tech |
 | OL | LT | Marrick Aldworth | 26 | 59 | 61 | Pass protector | 6'4" / 310 | Steady | a steady career curve | Driftwood College |
 | DL | LDE | Keion Harham | 27 | 76 | 77 | Power rusher | 6'4" / 290 | Steady | aged slowly | Great Lakes University |
-| DL | RDE | Sebastian Walhurst | 21 | 73 | 92 | Penetrator | 6'5" / 294 | Professional | a big ceiling | Heartwood University |
+| DL | RDE | Sebastian Walhurst | 21 | 73 | 92 | Power rusher | 6'5" / 294 | Professional | a big ceiling | Heartwood University |
 | DL | NT | Norman Rockhurst | 34 | 71 | 72 | Power rusher | 6'6" / 320 | Diva | what you saw was what you got | Atlantic Reach University |
 | DL | DT | Alex Grayson | 31 | 67 | 68 | Power rusher | 6'3" / 298 | Coaster | aged slowly | Tallgrass State University |
 | DL | RDE | Keshawn Gladson | 32 | 67 | 68 | Power rusher | 6'4" / 296 | Grinder | short prime, a big ceiling | Pine Hollow State |
@@ -98,7 +98,7 @@ _Flagship of European football; traditional, disciplined_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Rasheed Penby | 24 | 53 | 58 | Field general | 6'2" / 205 | Steady | faded fast | Bearcreek College |
+| QB | QB | Rasheed Penby | 24 | 53 | 58 | Pocket passer | 6'2" / 205 | Steady | faded fast | Bearcreek College |
 | WR | Boundary | Najee Birchbrook | 24 | 69 | 71 | Deep threat | 6'1" / 176 | Steady | a steady career curve | Pacific Crest University |
 | WR | Boundary | Francis Pierce | 24 | 56 | 66 | Deep threat | 6'0" / 186 | Steady | a big ceiling | High Plains State |
 | WR | Boundary | Gerardo Benlow | 24 | 52 | 67 | Deep threat | 6'1" / 235 | Grinder | a big ceiling | Northfield Plains College |
@@ -107,9 +107,9 @@ _Flagship of European football; traditional, disciplined_
 | TE | Inline | Lawrence Woodby | 23 | 58 | 63 | Traditional TE | 6'7" / 275 | Hothead | a steady career curve | Magnolia Tech |
 | OL | LT | Roger Elmden | 23 | 59 | 63 | Road grader | 6'7" / 334 | Grinder | long prime | Bearcreek College |
 | OL | LT | Lefiti Walcott | 25 | 49 | 53 | Road grader | 6'3" / 296 | Steady | short prime | Maple Grove State |
-| DL | NT | Kenjuan Salazar | 22 | 53 | 56 | Penetrator | 6'2" / 316 | Steady | late peak | Narragansett State |
+| DL | NT | Kenjuan Salazar | 22 | 53 | 56 | Run stuffer | 6'2" / 316 | Steady | late peak | Narragansett State |
 | DL | NT | Tyandre Saxson | 23 | 48 | 51 | Power rusher | 6'3" / 297 | Diva | early peak, what you saw was what you got | Choptank University |
-| DL | NT | Terrell Birchbrook | 22 | 48 | 56 | Penetrator | 6'7" / 311 | Locker-room cancer | late bloomer, long prime | Granite Falls College |
+| DL | NT | Terrell Birchbrook | 22 | 48 | 56 | Power rusher | 6'7" / 311 | Locker-room cancer | late bloomer, long prime | Granite Falls College |
 | Edge | Edge | Nash Atherham | 22 | 55 | 58 | Speed rusher | 6'6" / 265 | Mentor | a steady career curve | Halcyon Bay College |
 | CB | Nickel | Ernie Oakmore | 23 | 54 | 60 | Speed corner | 5'11" / 183 | Competitor | a steady career curve | Sandhill State |
 | CB | Outside | Jayvonte Wadden | 23 | 51 | 81 | Speed corner | 5'9" / 185 | Grinder | late bloomer, a big ceiling | Atchafalaya State |

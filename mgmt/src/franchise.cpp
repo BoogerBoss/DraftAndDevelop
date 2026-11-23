@@ -1,4 +1,10 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/agents.h"
+#include "footballmgmt/roster_view.h"
+#include "footballmgmt/tendencies.h"
+#include "footballmgmt/contract_grades.h"
+#include "footballmgmt/depth.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_bets.h"
 #include "footballmgmt/trade_tools.h"
@@ -381,15 +387,18 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     rivalry_init(W);        // MG29
     story_cast_refresh(W);  // MG30
     init_facilities(W);     // MG26
+    generate_philosophies(W); // #44: before the schemes (the GM's leans pick them)
+    generate_agents(W);       // #42: the agents and every player's agent
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
     begin_league_year(W, season);
     generate_initial_contracts(W);
-    generate_philosophies(W);
     ensure_picks(W);
     generate_classes(W);
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
+    for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
+        if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
     knowledge_init(W); // FS2: own players a year or more with their team are fully known
 }
@@ -739,8 +748,15 @@ void play_game_day(World& w)
     }
     for (const auto& t : w.L.teams)
         if (!playing.count(t.id)) practice_week(w, t.id, wk); // #22: the bye week
+    depth_game_day(w, "regular"); // #12: saved-chart triggers, AI snap limits
     const auto strength = healthy_strength(w);
     make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
+    for (const auto& g : w.season.schedule.games) // #74 A5: the coordinators set the unit dials from the matchup
+        if (g.week == wk) {
+            const double gh = strength.count(g.home) ? strength.at(g.home) : 0.0, ga = strength.count(g.away) ? strength.at(g.away) : 0.0;
+            ai_game_plan_dials(w, g.home, g.away, ga - gh);
+            ai_game_plan_dials(w, g.away, g.home, gh - ga);
+        }
     for (const auto& g : w.season.schedule.games) {
         if (g.week != wk) continue;
         Rng r(w.seed ^ Rng::hash("game/" + std::to_string(w.year.season) + "/" + g.id), Rng::hash(g.id) | 1u);
@@ -791,6 +807,7 @@ void play_game_day(World& w)
 void play_playoffs_if_due(World& w)
 {
     if (w.year.playoffRounds.empty() || w.today != w.year.playoffRounds.front() || w.season.complete) return;
+    depth_game_day(w, "playoffs"); // #12
     const auto strength = healthy_strength(w);
     const int season = w.year.season;
     w.season.bracket = run_playoffs(w.L, w.season.standings, season, [&](const std::string& h, const std::string& a, bool neutral) {
@@ -814,6 +831,7 @@ void play_playoffs_if_due(World& w)
 void ai_roster_daily(World& w)
 {
     register_waiver_interest(w);
+    waiver_flags_daily(w); // #12: scouts flag waiver players worth a claim (a stop for the user's team)
     const bool inSeason = !w.offseason_roster() && w.today > w.year.day_of("waivers_ps");
     if (!inSeason) return;
     const int wk = w.current_week();
@@ -943,6 +961,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
+                grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
+                gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
+                agents_season_end(W);        // #42: relationships fade; agents' careers move
+                tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
                 record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
@@ -991,6 +1013,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
         news_scan(W);               // MG30: the news feed
+        step = "agents_daily";
+        agents_daily(W); // #42 A4: agents shop clients and leak (before the day's free-agent offers)
         step = "fa_daily";
         fa_daily(W);
         fa_late(W); // MG24R (#184): the late market
