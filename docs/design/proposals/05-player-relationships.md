@@ -1,7 +1,7 @@
 # #05 Relationships and memory — proposal (refreshed)
 
 _Status: proposal for Rob's review. Read with the group 7 overview
-(`group7-locker-room-overview.md`); "morale" replaces "mood" (Rob 2026-11-22). Written 2026-11-18, **refreshed 2026-11-22** to fit what's been approved since
+(`group7-locker-room-overview.md`); "morale" replaces "mood" (Rob 2026-11-22). Written 2026-11-18, **refreshed 2026-11-22, aligned with #87 on 2026-11-23** to fit what's been approved since
 (#42's per-person relationships and word scale, #40's and #45's broken promises and roles, #82 and #60's "no
 cheating mechanics", odds instead of hard blocks). Group 7, first item; #06 (upside and escalation), #07 (promises)
 and #08 (mentoring) build on it. Not current until approved. Every number is a placeholder to tune._
@@ -41,8 +41,10 @@ and #08 (mentoring) build on it. Not current until approved. Every number is a p
 - **Player ↔ you** and **player ↔ the team** (new): you as the decision-maker, the team as the franchise. A player's
   view of the team is what #42 calls "the player's feeling for your team".
 - **Agent ↔ you, agent ↔ GM** (#42), **coach ↔ coach** (09 5h, moved into the same model).
-- **Player ↔ coach:** the model holds it; its sources (played for him, benched by him) come with #13's staff loop.
-  (Question 3.)
+- **Player ↔ coach:** the model holds it. **Coach fit** (#87) is a source now: his coaching-style preference against
+  the head coach's style (Taskmaster, Player's coach, or neither). Other sources (played for him, benched by him) come
+  with #13's staff loop. A coach's **Relationships rating does not act on these ties** (it builds chemistry between
+  players, #87), so it never leaks into buy-in. (Question 3.)
 
 ### A2. The scale
 - **−100..+100 each way, not mutual** (a player can resent a teammate who doesn't care), shown only as #42's words:
@@ -93,8 +95,11 @@ never fades holds the tie at ±40 at least.
   at half weight; the team's tie stays with the team. AI GMs work the same way.
 - **His agent** counts his clients' ties with you at a quarter weight (#42's "clients' view counted"), so a cut-while-
   hurt costs you with every client of that agent.
-- **Spreading (Rob, #7):** when an influential player's tie with you drops, his friends and the players below him in
-  the hierarchy take a smaller hit; how far it spreads is #06's design.
+- **One event, two parts (#87):** each thing you do to a player has a short **morale** part (the sting, fades in weeks)
+  and a lasting **relationship** part (this table), sized together so neither carries the full weight.
+- **Spreading (Rob, #7):** when a Team leader's or Locker room voice's tie with you drops, his friends and the players
+  in the tiers below take a smaller hit (**trust spreads trust**, kept apart from morale spreading morale, #87 F4);
+  how far it spreads is #06's design.
 
 ### A5. Practice fights
 - **On contact days only** (shells and full pads), in camp and in season.
@@ -115,9 +120,21 @@ never fades holds the tie at ±40 at least.
 | **Morale** | "Friends on the team" (+1 per Good or Close friend, up to +3, × his friends preference); "Shares a room with X" (−2 for a Hostile tie in his room or group, −1 elsewhere); "Lost a friend" (−2, 8 weeks) when a close friend is cut or traded; "Remembers when…" (a fresh reason when he rejoins a team, or sees it do to someone else what it did to him) |
 | **The friends preference** | finally has data: friends on the roster |
 | **Social groups** | friends lean together, Hostile pairs apart, so the existing spread rule needs no change |
-| **Chemistry** | a Hostile pair starting on the same side of the ball slows chemistry growth |
+| **Chemistry** (#87) | a Hostile tie between two players **stalls that pair's** chemistry growth |
+| **Buy-in** (#87) | buy-in **is** the room's voice-weighted average of players' ties with the head coach and with you |
 | **Free agency and re-signing** | his tie with the team and with you moves his interest and his ask (#42's hook: Close −4 %, Hostile +6 %, plus about ±5 % for strong reasons); friends on a team raise interest; a Hostile teammate there lowers it **sharply (odds, not a wall)**; "wants X back": letting a Close friend go raises his ask a little |
 | **Trades** | no veto (only a no-trade clause blocks a trade); arriving where a Hostile teammate plays adds the "Shares a room" reason |
+
+### A6b. Voices and ties (the four links, from the group 7 overview)
+Standing never comes from a tie (#87's formula only); ties change what a high-standing player's feelings **do**:
+1. **Leaders take sides:** a Team leader who is Hostile with a teammate cools his social group toward that teammate
+   (a small negative reason on their ties, weighted by the leader's voice).
+2. **"On the wrong side of X":** a Core player or Low sway player with a Hostile tie to a Team leader gets a morale
+   reason and drifts out of the leader's group (toward a loner).
+3. **Leaders keep the peace:** a Team leader in the same room as a feuding pair lowers their fight odds and raises
+   "clears the air" (A5), by his professionalism.
+4. **Broken promises spread down the tiers:** a broken promise to a Team leader or Locker room voice spreads a smaller
+   lasting reason to the tiers below him and to his friends (the spreading line in A4).
 
 ### A7. What you know (fog)
 - **Your players' ties with each other:** your staff's read, as accurate as their morale estimates; fights, criticism
