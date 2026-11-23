@@ -1,7 +1,40 @@
 # #08 Mentoring, full review — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 7 of the implementation order. Not current until approved.
-Replaces the "Mentors later, stage 6+" notes (02 v1 scope; 00 §6) if approved._
+_Status: proposal for Rob's review (2026-11-18), **refreshed 2026-11-23**: the Refresh section fits it to #5, #7, #87
+and #88 and **overrides the older sections where they differ**. Group 7. Replaces the "Mentors later, stage 6+"
+notes (02 v1 scope; 00 §6) if approved._
+
+## Refresh (2026-11-23)
+**M1. Words and ties (#5).** "Dislike or Grudge" means a **Wary or Hostile** tie: a Hostile pair can't be assigned;
+a Wary pair can, at lower effectiveness. "Friends ×1.1, Close friends ×1.2" reads Good ×1.1, Close ×1.2. The bond:
++4 a season on their tie; a mentorship that ends at Good or better adds **"Mentored by him" +10, on the ordinary fade**.
+
+**M2. Voices, not the old hierarchy (#87).** The mentor's effectiveness reads his **standing** (voice tier and
+captaincy) where section 3 says hierarchy tier. Mentoring never raises anyone's standing (#87's formula only).
+
+**M3. No caps on group size; dilution does the work.** Instead of one mentor per room (two in big rooms) and 1–3
+mentees: any number of mentors per room, and a mentor can take any number of mentees, each extra one diluting the
+effect (×1.0, ×0.9, ×0.8, ×0.7 …). Staff suggest sensible groups; a mentor with six mentees just helps each one
+little.
+
+**M4. The Veteran leader tag is gone (#7 R2)**, so its "mentor" promise goes too (old question 5 is void). Asking a
+veteran to mentor is a **one-on-one** (#88): his reaction depends on his personality, and **the heir problem** (an
+ego 15+ veteran asked to train his likely replacement) is a talk you can soften (Explain) or a "Asked to train his
+replacement" morale reason if you don't.
+
+**M5. Leadership grows a little faster for mentees of a high-leadership mentor** (from #87's backlog: leaderless
+rooms and leadership development). Inside the same ×1.1 mental multiplier (leadership is a mental rating), not a
+second bonus; the mentor's own leadership still grows only as progression §9 says.
+
+**M6. Chemistry (#87).** A mentor and mentee in the same group get a **double practice tick** on their pair, so a
+mentored backup steps in better gelled with that group.
+
+**M7. Fit words** use #24's ladder: Poor · Average · Good · Great · Elite fit (old question 8).
+
+**M8. Unchanged:** mentees ≤ 3 seasons or age ≤ 25; mentors 5+ seasons and 3+ years older; the ×1.1 mental growth
+(same room only); personality drift toward the mentor's traits both ways within the shared per-season cap by age;
+cross-room mentoring for personality only; the head coach assigns by default with position coaches suggesting at
+the cut-down and when something changes; AI teams the same.
 
 ## What exists today
 
