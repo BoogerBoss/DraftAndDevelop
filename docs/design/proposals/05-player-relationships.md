@@ -1,6 +1,6 @@
 # #05 Relationships and memory — proposal (refreshed)
 
-_Status: proposal for Rob's review. Read with the group 7 overview
+_Status: **approved by Rob 2026-11-23** (all seven questions; question 6 changed to full weight). Read with the group 7 overview
 (`group7-locker-room-overview.md`); "morale" replaces "mood" (Rob 2026-11-22). Written 2026-11-18, **refreshed 2026-11-22, aligned with #87 on 2026-11-23** to fit what's been approved since
 (#42's per-person relationships and word scale, #40's and #45's broken promises and roles, #82 and #60's "no
 cheating mechanics", odds instead of hard blocks). Group 7, first item; #06 (upside and escalation), #07 (promises)
@@ -92,7 +92,7 @@ never fades holds the tie at ±40 at least.
 - **Personality shapes the size:** bad reasons hit harder with low resilience; good ones count more with high
   loyalty.
 - **You and the team:** each reason goes on both ties. If you're fired and hired elsewhere, players remember **you**
-  at half weight; the team's tie stays with the team. AI GMs work the same way.
+  at **full weight** (Rob 2026-11-23: the decisions were yours); the team's tie stays with the team too. AI GMs work the same way.
 - **His agent** counts his clients' ties with you at a quarter weight (#42's "clients' view counted"), so a cut-while-
   hurt costs you with every client of that agent.
 - **One event, two parts (#87):** each thing you do to a player has a short **morale** part (the sting, fades in weeks)
@@ -181,15 +181,15 @@ you; **the same rules for every team**. A legal check before build is still reco
 
 ## Questions for Rob
 1. **One relationship model for everyone** (#42's, same five words), with memories as lasting reasons on it rather
-   than a separate store? _Recommend yes._
-2. **Ties not mutual** (he can resent a teammate who doesn't care)? _Recommend yes._
-3. **Player ↔ coach ties:** the model holds them now, their sources come with #13's staff loop? _Recommend yes._
+   than a separate store? **Approved.**
+2. **Ties not mutual** (he can resent a teammate who doesn't care)? **Approved.**
+3. **Player ↔ coach ties:** the model holds them now, their sources come with #13's staff loop? **Approved.**
 4. **A Hostile teammate lowers a free agent's interest sharply but never blocks the signing** (was a hard "won't sign
-   while X is here")? _Recommend yes._
+   while X is here")? **Approved.**
 5. **Three reasons never fade:** cut while hurt, a promise broken after he met its condition, a title together?
-   _Recommend yes._
-6. **Players remember you at half weight** if you move to another team? _Recommend yes._
-7. **Practice fights** in camp and in season, with a cool-off after a fight instead of fixed caps? _Recommend yes._
+   **Approved.**
+6. ~~Half weight~~ **Players remember you at full weight** if you move to another team (Rob 2026-11-23).
+7. **Practice fights** in camp and in season, with a cool-off after a fight instead of fixed caps? **Approved.**
 
 ## Suggested backlog items
 None new: player-vs-player rivalries across teams stay parked; #53 (injury-report integrity) and #13 (staff loop)
