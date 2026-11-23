@@ -52,7 +52,7 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
     const int p = points(energy, r.physical, r), t = points(energy, r.technical, r), m = points(energy, r.mental, r);
     if (p == 0 && t == 0 && m == 0) return;
     for (int* v : {&s.strength, &s.speed, &s.balance, &s.footwork}) *v = lower(*v, p);
-    for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves}) *v = lower(*v, t);
+    for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves, &s.anchor}) *v = lower(*v, t);
     for (int* v : {&s.anticipation, &s.pursuit, &s.hustle}) *v = lower(*v, m);
 }
 

@@ -1520,6 +1520,14 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     equal pushes and no anchor, a pair kept sliding at the speed the first hit gave it.)
     `tune --pocketlab N` plays the head-up guard against a tackle in a 2i: the guard's depth at 2.5 s
     is 2.2 yd at 75 vs 75 (was 4.4), 3.1 for a 60 guard against a 90 tackle, 1.6 for 90 against 60.
+  - **His anchor rating** (2026-11-23; from the cards' *pass block power* - the cards' *Anchor* is a
+    run-defence rating, and linemen aren't rated on it): the bonus is 0.5 + (anchor - 75)/100, so
+    x1.25 at 50, x1.5 at 75, x1.64 at 99 (line play pulls a 99 to 89). Above 75 it also lifts his
+    traction cap by the same amount (x1.14 at 99): at 75 the x1.5 already meets his grip on the turf,
+    so without it a great anchor gained nothing. Not below 75 (T: a cap there too took a 60 guard 4.1
+    yd deep against a 90 tackle, the old walk-back). Guard against a power rusher, everything else
+    75, depth at 2.5 s: anchor 50 2.45 yd, 75 1.97, 99 1.79 (test_drill). Tired or a backup, it drops
+    like his technique.
   - Reads moves after his anticipation lag and counters them: chance 0.3375 + 0.8 x
     (technique - 0.75) - 0.8 x (the move's skill - 0.75), +0.25 under a double, between 5% and 95%
     (#34 step 4; it was 0.3 + 0.45 x technique - 1.2 x (skill - 0.5): a 99 rusher's move was
@@ -1531,8 +1539,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Run blocking (zone):**
   - **Fit:** until the back is through the line, each blocker works to the side of his man that
     faces the hole (playside); after that, the side the ball is on. He drives through his man.
-  - **Win roll:** one roll when hands lock, edge = half technique difference + half strength
-    difference (defender minus blocker):
+  - **Win roll:** one roll when hands lock, edge = half technique difference + half the hold
+    difference (defender minus blocker). His **hold** is half his strength and half his **anchor**
+    rating (the cards' *Anchor*; 2026-11-23); the blocker's is his strength. With anchor equal to
+    strength it's the old strength difference. The same hold replaces his strength in the double's
+    e2 and in the roll after a double releases. (Two defensive tackles at anchor 40 / 75 / 99, the
+    rest 75: 4.99 / 4.69 / 4.55 yards a carry on the run book, test_personnel.)
 
     | Outcome | Chance | When he's free |
     |---|---|---|
@@ -1556,7 +1568,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     the play-side guard and the centre **double** the play-side defensive tackle, the backside guard
     zones the other defensive tackle, the backside tackle **cuts off**, the backside end is
     **unblocked by design**. The dive and outside zone keep the four man blocks (the centre climbs).
-    - **Double:** e2 = his strength - the pair's mean + half (his technique - theirs) - 0.15. He
+    - **Double:** e2 = his hold - the pair's mean strength + half (his technique - theirs) - 0.15. He
       splits it (penetration) with chance 0.04 + 0.25 x e2; otherwise held.
     - **The climb:** the centre leaves when the Mike gets within 2 yd of the combo or declares
       (moves half a yard), never before 0.30 s, at 0.60 s at the latest; or by mistake at 0.15-0.25

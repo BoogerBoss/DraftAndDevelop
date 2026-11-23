@@ -29,7 +29,7 @@ struct LabAcc {
 LinemanRatings at_level(int v)
 {
     LinemanRatings r;
-    r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.speed = r.power_moves = r.finesse_moves = v;
+    r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.speed = r.power_moves = r.finesse_moves = r.anchor = v;
     r.discipline = 75;
     return r;
 }

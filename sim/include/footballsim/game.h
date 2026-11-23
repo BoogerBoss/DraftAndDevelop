@@ -287,7 +287,7 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
 {
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves}) *v -= d;
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
     return r;
 }
 

@@ -62,10 +62,11 @@ void World::set_speed_scale(BodyId id, Scalar s)
     if (id < bodies_.size()) bodies_[id].speed_scale = s;
 }
 
-void World::set_anchor(BodyId id, Scalar a, Vec2 dir)
+void World::set_anchor(BodyId id, Scalar a, Vec2 dir, Scalar grip)
 {
     if (id >= bodies_.size()) return;
     bodies_[id].anchor = a;
+    bodies_[id].anchor_grip = grip;
     bodies_[id].anchor_dir = normalized_or(dir, Vec2{-1, 0});
 }
 
@@ -238,7 +239,7 @@ void World::drive_and_move()
             // beats a planted blocker as he should.
             const Scalar losing = dot(ext, b.anchor_dir) > 0 ? dot(b.vel, b.anchor_dir) : Scalar(0);
             // (Still no more than his cleats can hold: traction caps it as it caps the push.)
-            if (losing > 0) most = min(most * (1 + b.anchor * min(Scalar(1), losing / kAnchorSpeed)), max_ground_force(b.params) * b.traction_scale);
+            if (losing > 0) most = min(most * (1 + b.anchor * min(Scalar(1), losing / kAnchorSpeed)), max_ground_force(b.params) * b.traction_scale * b.anchor_grip);
         }
         b.drive_force = clamp_length(wanted, most);
         b.vel += (b.drive_force + ext) * (phys_dt_ / b.params.mass);
@@ -381,6 +382,7 @@ std::uint64_t World::state_hash() const
         h.add(b.traction_scale);
         h.add(b.speed_scale);
         h.add(b.anchor);
+        h.add(b.anchor_grip);
         h.add(b.anchor_dir);
         h.add_u8(static_cast<std::uint8_t>(b.posture));
         h.add(b.stability);

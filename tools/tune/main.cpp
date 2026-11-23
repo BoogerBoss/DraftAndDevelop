@@ -1104,7 +1104,7 @@ int main(int argc, char** argv)
                               {"technique", &LinemanRatings::technique}, {"balance", &LinemanRatings::balance},
                               {"anticipation", &LinemanRatings::anticipation}, {"speed", &LinemanRatings::speed},
                               {"power moves", &LinemanRatings::power_moves},
-                              {"finesse moves", &LinemanRatings::finesse_moves}};
+                              {"finesse moves", &LinemanRatings::finesse_moves}, {"anchor", &LinemanRatings::anchor}};
         auto rate = [&](LinemanRatings b, LinemanRatings r) {
             int wins = 0;
             for (int i = 0; i < reps; ++i) {

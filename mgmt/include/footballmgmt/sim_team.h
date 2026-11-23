@@ -123,7 +123,8 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.pursuit = x.r("pursuit");
     l.hustle = x.r("hustle");
     l.speed = x.r("speed");
-    l.power_moves = clamp100(x.avg({"pass_block_power", "run_block_power", "anchor"}));
+    l.power_moves = clamp100(x.avg({"pass_block_power", "run_block_power"}));
+    l.anchor = x.r("pass_block_power"); // sitting down on a bull rush (the cards' Anchor is a run-defence rating)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
     l.discipline = x.discipline();
     l.consistency = x.hidden("consistency");
@@ -148,6 +149,7 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.hustle = x.r("hustle");
     l.speed = clamp100(x.avg({"speed", "acceleration"}));
     l.power_moves = x.r("power_rush");
+    l.anchor = x.r("anchor");
     l.finesse_moves = clamp100(x.avg({"speed_rush", "technique_rush"}));
     l.discipline = x.discipline();
     l.consistency = x.hidden("consistency");

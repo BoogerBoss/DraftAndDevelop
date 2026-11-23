@@ -52,7 +52,9 @@ struct Body {
     // Eccentric strength (pass timing rework, 2026-11-23): legs braking resist harder than they push. While the
     // hands on him drive him back along anchor_dir (the way to the QB) the most his legs can push is x (1 + anchor
     // x the speed he is giving ground at that way / kAnchorSpeed, up to 1). 0 = none (set each tick by a pass block).
+    // Capped by his grip on the turf x anchor_grip (a better anchor sits lower and wider: 1 at anchor rating 75).
     Scalar anchor = 0;
+    Scalar anchor_grip = 1;
     Vec2 anchor_dir{-1, 0};
 
     Posture posture = Posture::Upright;

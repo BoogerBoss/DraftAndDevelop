@@ -124,15 +124,15 @@ constexpr int kBenchBackLevel = 68, kBenchBackSpeed = 63;
 std::vector<Slot> slots()
 {
     const auto ol = [](int k) {
-        return [k](Team& t, int v) { line(t.line[std::size_t(k)], v, {&L::strength, &L::footwork, &L::technique, &L::balance, &L::anticipation, &L::speed, &L::power_moves}); };
+        return [k](Team& t, int v) { line(t.line[std::size_t(k)], v, {&L::strength, &L::footwork, &L::technique, &L::balance, &L::anticipation, &L::speed, &L::power_moves, &L::anchor}); };
     };
-    const char* ol_fields = "strength, footwork, technique, balance, anticipation, speed, power_moves (pass_block_power)";
+    const char* ol_fields = "strength, footwork, technique, balance, anticipation, speed, power_moves, anchor (pass_block_power)";
     const auto end = [](int k) {
         return [k](Team& t, int v) { line(t.rush[std::size_t(k)], v, {&L::finesse_moves, &L::footwork, &L::technique, &L::speed, &L::power_moves, &L::strength, &L::pursuit}); };
     };
     const auto dt = [](int k) {
         return [k](Team& t, int v) {
-            line(t.rush[std::size_t(k)], v, {&L::power_moves, &L::strength, &L::footwork, &L::technique, &L::finesse_moves, &L::speed, &L::anticipation, &L::pursuit});
+            line(t.rush[std::size_t(k)], v, {&L::power_moves, &L::strength, &L::footwork, &L::technique, &L::finesse_moves, &L::speed, &L::anticipation, &L::pursuit, &L::anchor});
         };
     };
     const auto wr = [](int k) {
@@ -175,8 +175,8 @@ std::vector<Slot> slots()
          [](Team& t, int v) { line(t.fb_block, v, {&L::strength, &L::technique, &L::footwork, &L::anticipation}); }},
         {"LE", "rush 0 (left end)", "Edge", "finesse_moves, footwork (get_off), technique, speed, power_moves, strength, pursuit", true, end(0)},
         {"RE", "rush 3 (right end)", "Edge", "finesse_moves, footwork (get_off), technique, speed, power_moves, strength, pursuit", true, end(3)},
-        {"DT", "rush 1 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit", true, dt(1)},
-        {"DT2", "rush 2 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit", false, dt(2)},
+        {"DT", "rush 1 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit, anchor", true, dt(1)},
+        {"DT2", "rush 2 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit, anchor", false, dt(2)},
         {"MIKE", "defender 4 (Mike)", "MIKE", "tackling, play_recognition, block_shedding, pursuit, speed, anticipation, hit_power", true,
          [](Team& t, int v) {
              skill(t.defenders[4], v, {&S::tackling, &S::play_recognition, &S::block_shedding, &S::pursuit, &S::speed, &S::anticipation, &S::hit_power});

@@ -162,17 +162,18 @@ TEST_CASE("anchoring: braking against a shove, the legs hold more than they push
 TEST_CASE("the interior pass block holds at even ratings and gives ground to a stronger rusher")
 {
     // tune --pocketlab: a guard sets a yard off the ball against a tackle in a 2i, the QB at 7 yd.
-    auto depth_at_25 = [](int guard, int tackle) {
+    auto depth_at_25 = [](int guard, int tackle, int anchor = -1, RushStyle style = RushStyle::Balanced) {
         Scalar sum = 0;
         const int reps = 60;
         for (int i = 0; i < reps; ++i) {
             LinemanRatings g = LinemanRatings::overall(guard, 140), t = LinemanRatings::overall(tackle, 140);
             g.discipline = t.discipline = 75;
+            if (anchor >= 0) g.anchor = anchor;
             World w(7000 + std::uint64_t(i) * 131);
             const Vec2 qb{-yards(7), 0};
             const BodyId b = w.add_body(Side::Offense, body_params_from(g), {-yards(1), 0}, {1, 0});
             const BodyId r = w.add_body(Side::Defense, body_params_from(t), {yards(0.6), yards(0.3)}, {-1, 0});
-            RushPair pair(w, b, r, g, t, RushStyle::Balanced, Vec2{0, 1}, false);
+            RushPair pair(w, b, r, g, t, style, Vec2{0, 1}, false);
             while (w.time() < Scalar(2.5)) {
                 const Input ri = pair.rusher_input(nullptr, qb);
                 const Input bi = pair.blocker_input(qb);
@@ -189,4 +190,12 @@ TEST_CASE("the interior pass block holds at even ratings and gives ground to a s
     CHECK(even < Scalar(2.7)); // the line walked back 4.4 yd before the anchor
     CHECK(beaten > even + Scalar(0.4));
     CHECK(strong < even - Scalar(0.3));
+
+    // His anchor rating (the cards' pass block power): everything else 75 against a power rusher, a poor anchor
+    // is walked back further and a great one holds.
+    const Scalar a75 = depth_at_25(75, 75, 75, RushStyle::Power), a50 = depth_at_25(75, 75, 50, RushStyle::Power),
+                 a99 = depth_at_25(75, 75, 99, RushStyle::Power);
+    MESSAGE("against a power rusher, by the guard's anchor: 50 " << a50 << " yd, 75 " << a75 << ", 99 " << a99);
+    CHECK(a50 > a75 + Scalar(0.2));
+    CHECK(a99 < a75 - Scalar(0.1));
 }
