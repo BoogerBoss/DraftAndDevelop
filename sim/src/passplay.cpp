@@ -2941,8 +2941,8 @@ Vec2 PassPlay::run_direction()
     const Body& c = w_.body(carrier_);
     const int tick = static_cast<int>(w_.tick());
     // Press point (11 7.2): he runs his track until x = -(1.0 + 0.8 x patience) yards, then commits
-    // to one lane. Patience is 0.5 for everyone until it's a rating.
-    const Scalar patience = Scalar(0.5);
+    // to one lane. Patience is his tendency (#74; Rob 2026-11-22: 0.5 for everyone until then; 10 plays as before).
+    const Scalar patience = unit(setup_.receivers[4].patience);
     const Scalar press_x = gap_scheme_ ? -yards(0.5) : -yards(1 + Scalar(0.8) * patience); // gap runs: he follows the puller to the line
     if (c.pos.x >= press_x) committed_ = true;
     if (!hole_read_ || (!committed_ && tick >= hole_tick_)) {

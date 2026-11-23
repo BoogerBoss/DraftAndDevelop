@@ -62,6 +62,7 @@ struct SkillRatings {
     int seeks_contact = 50; // carriers: lowers the shoulder and fights for yards <-> avoids the hit, steps out
     int over_middle = 50;   // receivers: goes up for the ball in traffic over the middle <-> shies from the contact
     int bounce = 50;        // runners: bounces it outside <-> takes what's there inside
+    int patience = 50;      // runners: waits for the hole, reading his track <-> hits it downhill now
     int fair_catch = 50;    // returners: fair-catches it <-> returns everything
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
     int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps

@@ -274,3 +274,29 @@ TEST_CASE("style stats: each man's line adds up to the team's")
         }
     }
 }
+
+// Patience (Rob 2026-11-22): the back's press - a patient back runs his track slower and reads longer.
+TEST_CASE("tendencies: patience moves the back's press, and 10 is the old fixed 0.5")
+{
+    CHECK(tendency_100(10) == 50); // 0.5: the value every back had before
+    int differ = 0, n = 0;
+    double yds[2] = {0, 0};
+    for (int run = 0; run < static_cast<int>(run_book().size()); ++run)
+        for (int i = 0; i < 30; ++i) {
+            PassReport r[2];
+            for (int k = 0; k < 2; ++k) {
+                PassSetup s;
+                s.run = run;
+                s.coverage = static_cast<Coverage>(i % 6);
+                s.full_line = true;
+                s.seed = 99800 + std::uint64_t(i) * 31 + std::uint64_t(run);
+                s.receivers[4].patience = tendency_100(k == 0 ? 1 : 20);
+                r[k] = PassPlay(s).run();
+                yds[k] += r[k].yards;
+            }
+            ++n;
+            differ += r[0].yards != r[1].yards;
+        }
+    MESSAGE("patience 1 / 20: yards a carry " << yds[0] / n << " / " << yds[1] / n << "; runs that came out differently " << differ << " of " << n);
+    CHECK(differ > n / 3);
+}

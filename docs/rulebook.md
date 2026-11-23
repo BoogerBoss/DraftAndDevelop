@@ -1793,8 +1793,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 - **The mesh:** the QB steps to meet the back on his path. The handoff happens once the back is
   within 1.6 m of the QB after the handoff time, or 0.4 s later regardless.
 - **Press and patience** (R: 11 7.2): he runs his track at (0.70 + 0.30 x (1 - patience)) of full
-  speed until his press point, x = -(1.0 + 0.8 x patience) yd, then sprints. Patience is 0.5 for
-  everyone until it's a rating (85% speed, press at -1.4 yd). Gap runs press at -0.5 yd (he follows
+  speed until his press point, x = -(1.0 + 0.8 x patience) yd, then sprints. Patience is his tendency
+  (`SkillRatings::patience`, section 32; 0.5 at 10: 85% speed, press at -1.4 yd; 1: 100%, -1.0 yd; 20:
+  70%, -1.8 yd - slower, so he commits later and reads longer). Gap runs press at -0.5 yd (he follows
   the puller to the line), and until his lead puller has met his man (kick, trap) or turned up
   (wrap) he stays a yard and a half behind him: 50% speed behind a kicker, 75% behind a wrap (T).
 - **Reading the hole:** from the handoff until his press point (re-read every 0.1 s; then he's
@@ -2150,7 +2151,7 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)
     should end shorter; that's the tackling model's job next.
-  - AI backs throttle only before their press point; patience is a fixed 0.5 until it's a rating.
+  - AI backs throttle only before their press point (patience: section 32).
 - **Controls:**
   - Strafing (Rob, 2026-11-17): a hold button to move while keeping the body facing one way
     (shuffle, slide, backpedal) instead of turning to run where the stick points. For a ball
@@ -3163,3 +3164,12 @@ target 7.5 -> 8.4 yd, interceptions 2.3 -> 2.5% (throws deep + aggression), the 
 2.70% (ball hawk), missed tackles 4.25 -> 4.63% and forced fumbles 0.38 -> 0.41 a game (hit or wrap); the points
 margin moves less than a point a game with any of them. With random tendencies the league scores 20.9 points a
 team (22.0 with every tendency at 10): the low ends of several tendencies cost more than the high ends gain.
+
+**Patience** (Rob 2026-11-22; `SkillRatings::patience`; the back): it was a fixed 0.5 in his press (section 17,
+"Press and patience"); now it's his tendency, 10 playing as before (the league identical). Patient (20): he runs
+his track at 70% speed and commits 1.8 yd behind the line, later in time, so he reads longer; downhill (1): full
+speed, committing 1.0 yd behind it. His vision decides how good the longer read is (the misread spread). Not on
+the carriers' dial (that dial is "fight for yards", reach for it and seeks contact; patience is how he reads).
+Measured (the back at 1 / 20, 400 games): yards a carry 4.62 / 4.34, yards before contact 2.70 / 2.63; value
++0.17 / -0.11 points a game (grid probe, 2,000 games; give or take 0.35). In the sim the downhill back gains more:
+the read rarely finds more than the track already had.

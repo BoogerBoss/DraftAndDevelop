@@ -636,6 +636,7 @@ std::vector<Slot> probe_slots()
     // Carriers, receivers and returners (#74, tendencies step 4), on 1..20.
     all.push_back({"RBseek", "", "", "", false, [](Team& t, int v) { t.receivers[4].seeks_contact = tendency_100(v); }});
     all.push_back({"RBbounce", "", "", "", false, [](Team& t, int v) { t.receivers[4].bounce = tendency_100(v); }});
+    all.push_back({"RBpat", "", "", "", false, [](Team& t, int v) { t.receivers[4].patience = tendency_100(v); }});
     all.push_back({"WRseek", "", "", "", false, [](Team& t, int v) {
                        for (int i = 0; i < 4; ++i) t.receivers[std::size_t(i)].seeks_contact = tendency_100(v);
                        t.tight_end.seeks_contact = tendency_100(v);
@@ -1414,7 +1415,7 @@ int roll20(Pcg32& r)
 void randomise(Team& t, Pcg32& r)
 {
     auto skill = [&](SkillRatings& s) {
-        for (int* v : {&s.aggression, &s.ball_hawk, &s.hit_or_wrap, &s.seeks_contact, &s.over_middle, &s.bounce, &s.fair_catch, &s.shoots_gaps,
+        for (int* v : {&s.aggression, &s.ball_hawk, &s.hit_or_wrap, &s.seeks_contact, &s.over_middle, &s.bounce, &s.patience, &s.fair_catch, &s.shoots_gaps,
                        &s.reach_for_it, &s.willingness})
             *v = tendency_100(roll20(r));
     };

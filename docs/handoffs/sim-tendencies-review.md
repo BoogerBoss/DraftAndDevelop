@@ -257,9 +257,31 @@ step at a time, every test, replay and Unreal build green at each:
 
 Nothing here has been played with a controller.
 
+## Patience (Rob's answer to question 2, 2026-11-22)
+
+Built (rulebook section 32, "Patience"; section 17, "Press and patience"): the back's patience was a fixed 0.5 in
+his press. Now it's a tendency, `SkillRatings::patience`, and 10 plays exactly as before (the league is
+identical).
+- **Patient (20):** he runs his track at 70% speed and commits 1.8 yd behind the line, later in time, so he reads
+  the hole longer.
+- **Downhill (1):** full speed, committing 1.0 yd behind the line.
+
+The formula is research 11's, unchanged.
+
+| The back at 1 / 20 | What moves | Value |
+|---|---|---|
+| Patience | yards a carry 4.62 / 4.34; yards before contact 2.70 / 2.63 | +0.17 / -0.11 |
+
+**Choices to check:**
+- **Not on the carriers' dial.** That dial is "Protect the ball / Fight for yards" (reach for it, seeks contact),
+  and patience is how he reads, not how hard he runs. It could join "Fight for yards" as downhill if you want.
+- **Downhill gains a little more in the sim** (0.3 yards a carry). The longer read rarely finds more room than
+  the track already had, even at vision 90. A patient back should pay off when the blocking develops late, and
+  the sim's blocks mostly settle early. The value gap is small (0.3 points).
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.
-2. Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it
+2. ~~Patience as a tendency?~~ Answered 2026-11-22: yes; built (section "Patience"). Was: Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it
    become a tendency field now, like bounce?
 3. With random tendencies the league scores about a point a team less (20.9 against 22.0), because some low
    ends cost more than the high ends gain. Even those ends out now, or re-centre once management seeds real
