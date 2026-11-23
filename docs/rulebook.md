@@ -1015,8 +1015,17 @@ Rob 2026-11-19 (`Route::Bubble`, `Stalk`, `Screen`; `PassPlay::setup_screen`, `s
   the 1st- and 2nd-and-7+ menus (QB realism follow-up, Rob 2026-11-22: more throws behind the line; was half,
   and the RB screen on 2nd down only. T: in every eligible menu they cost 1.3 points a game for 0.8 more points
   of share; at 80%, throws behind the line are 7.1% of attempts, caught 75% (NFL ~78.5%), and the league scores
-  21.8 points, 7.06 yards a pass attempt. Reaching the NFL's share (est. ~15-20%) needs swing routes for the
-  back, not built).
+  21.8 points, 7.06 yards a pass attempt. With the back's swing (below) the share is 13.9%.
+- **The back's swing** (QB realism Q6, Rob 2026-11-22; `Route::Swing`): in four verticals, Smash, Dagger, Mesh,
+  Y-option and stick-nod the back runs a swing instead of a flat - out and around from beside the QB to 2 yd
+  behind the line, 12 yd wide, and settles there; it's his concept's checkdown as the flat was. A catch behind the
+  line (a swing or a screen) pays the catch contest x0.5: the defence comes up from in front, so he catches it
+  and is tackled (T: with the downfield contest, swings were broken up 40% of the time with the back 5 m clear;
+  drifting the swing on to the sideline made the throw longer and no better; a swing open from 0.6 s after the
+  set took throws behind the line to 29% of attempts and yards an attempt to 6.4). Measured (`tune --qbrealism
+  300`, average QB): throws behind the line 13.9% of attempts (was 7.1%; NFL est. 15-20%), caught 83% (NFL
+  ~78.5%); league (400 games) 22.2 points, 7.19 yards a pass attempt, 68.1% completions (just over the 62-68
+  range: more short throws).
 
 ## 14. Offense: the quarterback (AI)
 

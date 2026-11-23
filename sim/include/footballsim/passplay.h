@@ -139,7 +139,9 @@ BodyParams qb_params(const QbRatings& r);
 // StickNod: the stick's stem and a nod outside at 5-6 yards, then up the seam.
 // Screens (Rob 2026-11-19): Bubble - the slot drifts back and out for a throw behind the line;
 // Stalk - no route, he blocks the man over him; Screen - the back's slip screen behind the line.
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen };
+// Swing (QB realism Q6, Rob 2026-11-22): the back arcs out from beside the QB to the flat and stays behind the line
+// (caught 1-3 yd behind it), then turns upfield.
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.

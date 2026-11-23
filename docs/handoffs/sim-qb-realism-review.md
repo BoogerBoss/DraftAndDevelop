@@ -326,6 +326,30 @@ Fast mode's match check passes again on all three named seed sets (`docs/tuning-
 The full engine is untouched (a 400-game league run is identical). A longer block arm (0.065-0.075) fixed
 dropbacks but over-pressured play-action, as the rulebook's earlier note warned, so the arm stays 0.055.
 
+## Question 6: swing routes for the back (Rob 2026-11-22)
+
+Built (rulebook section 13, "The back's swing"): in six plays (four verticals, Smash, Dagger, Mesh, Y-option,
+stick-nod) the back runs a swing instead of a flat. He goes out and around from beside the QB and settles 2 yd
+behind the line, 12 yd wide. It's his play's checkdown, as the flat was. A catch behind the line (a swing or a
+screen) now pays half the catch contest, because the defence is coming up from in front: he catches it and is
+tackled.
+
+| | Before | Now | Real |
+|---|---|---|---|
+| Throws behind the line (share of attempts) | 7.1% | 13.9% | est. 15-20% |
+| Caught | 75% | 83% | ~78.5% |
+| League completions | 66% | 68.1% | 62-68% |
+
+League (400 games): 22.2 points, 7.19 yards a pass attempt.
+
+**Choices to check:**
+- Completions sit just over the range (68.1%), because there are more short throws.
+- What didn't work:
+  - Without the softer contest, the back was 5 m clear at the throw and 40% of swings were still broken up.
+  - Drifting the swing on to the sideline only made the throw longer.
+  - Making the swing an early outlet (from 0.6 s after the set) overshot to 29% of attempts and 6.4 yards an
+    attempt.
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -355,6 +379,6 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
    (screens, swings), which the NFL completes at ~78%?
 5. ~~Recalibrate fast mode?~~ Answered 2026-11-22: yes; done (section "Question 5"). Was: Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
    Recalibrate fast mode (rulebook section 29) as its own job?
-6. More throws behind the line need swing routes for the back. Build them?
+6. ~~Swing routes?~~ Answered 2026-11-22: yes; built (section "Question 6"). Was: More throws behind the line need swing routes for the back. Build them?
 7. Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
    and protection that holds longer. Take that on as a coverage and line pass?

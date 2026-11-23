@@ -28,6 +28,7 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+constexpr Scalar kBehindContest = Scalar(0.5);  // QB realism Q6: a catch behind the line: the contest x this
 constexpr Scalar kBounce = Scalar(1.0);     // m of lane room per unit of the bounce lean (#74)
 constexpr Scalar kHunterLate = Scalar(0.8); // s at 100: how long a sack hunter rushes upfield on a run before he plays it (#74)
 constexpr Scalar kSlideNear = Scalar(3); // yd: an AI QB on a scramble gives himself up with a defender this close (Rob 2026-11-22)
@@ -72,6 +73,7 @@ std::vector<Vec2> route_shape(Route r)
     case Route::Bubble: return {{-0.7, 2}, {0, 5}, {3, 12}, {6, 25}};    // a step back and out behind the line, then upfield
     case Route::Stalk: return {{1, 0}};                               // he blocks (receiver_ai)
     case Route::Screen: return {{1.5, 3}, {3, 4.5}, {3, 5.5}};        // the slip from 5 yd deep: to 2 yd behind the line outside his tackle, and settle
+    case Route::Swing: return {{0.5, 3}, {1.5, 7}, {2.5, 10}, {3, 12}}; // from beside the QB (5 yd deep): out and around to 2 yd behind the line, 12 yd wide, and settle (a short throw)
     }
     return {{10, 0}};
 }
@@ -146,7 +148,7 @@ BodyParams qb_params(const QbRatings& r)
 const char* to_string(Route r)
 {
     static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig",
-                                  "option", "stick-nod", "bubble", "stalk", "screen"};
+                                  "option", "stick-nod", "bubble", "stalk", "screen", "swing"};
     return names[static_cast<int>(r)];
 }
 
@@ -334,15 +336,15 @@ const std::vector<PassConcept>& playbook()
     };
     static const std::vector<PassConcept> book = [&] {
         std::vector<PassConcept> b = {
-            {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Flat}, {1, 2, 0, 3, 4}, 1.5},
+            {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Swing}, {1, 2, 0, 3, 4}, 1.5}, // (the back: a swing, QB realism Q6)
             {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
-            {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Flat}, {1, 2, 0, 3, 4}, 1.3},
-            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}, 1.6},
+            {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Swing}, {1, 2, 0, 3, 4}, 1.3},
+            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Swing}, {0, 1, 3, 2, 4}, 1.6},
             {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
-            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}, 1.2},
+            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Swing}, {1, 2, 3, 0, 4}, 1.2},
             // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
-            {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Flat}, {1, 3, 0, 2, 4}, 1.3},
-            {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Flat}, {1, 3, 0, 4, 2}, 1.6},
+            {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Swing}, {1, 3, 0, 2, 4}, 1.3},
+            {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Swing}, {1, 3, 0, 4, 2}, 1.6},
             {"PA cross", {R::Post, R::Dig, R::Drag, R::Go, R::Flat}, {1, 0, 4, 2, 3}, 2.0},
             {"Boot", {R::DeepDig, R::Drag, R::Flat, R::Go, R::Flat}, {0, 2, 1, 4, 3}, 2.0},
             {"Bubble", {R::Stalk, R::Bubble, R::Bubble, R::Stalk, R::Stalk}, {1, 2, 4, 0, 3}, 0.4}, // the back blocks (T: in the flat he ran under the throw and caught it 4 yd deep)
@@ -2109,6 +2111,10 @@ void PassPlay::resolve_ball()
                 if (closest_k < 7) f += kCoverWindow * (unit(setup_.defenders[closest_k].man_coverage) - Scalar(0.75));
                 contest *= max(Scalar(0.3), f);
             }
+            // Behind the line (QB realism Q6, Rob 2026-11-22): a screen or swing is caught with the defence
+            // coming up from in front - he catches it and is tackled - so the contest x kBehindContest. (T:
+            // with the downfield contest, swings were broken up 40% of the time with the back 5 m clear.)
+            if (ball_target_.x < 0) contest *= kBehindContest;
             const bool contested = contest > 0;
             report_.contested = report_.contested || contested;
             // Pass interference (rulebook 21): a defender within 1 m of the target as the ball gets
@@ -2557,7 +2563,7 @@ void PassPlay::build_path(int i, Vec2 spot)
     const Route rt = route_of(i);
     for (Vec2 p : route_shape(rt)) {
         Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
-        if (!first && spot.x < -yards(2) && rt != Route::Screen) at.x = max(at.x, yards(p.x - 1)); // (a screen stays behind the line)
+        if (!first && spot.x < -yards(2) && rt != Route::Screen && rt != Route::Swing) at.x = max(at.x, yards(p.x - 1)); // (a screen and a swing stay behind the line)
         path.push_back(at);
         first = false;
     }

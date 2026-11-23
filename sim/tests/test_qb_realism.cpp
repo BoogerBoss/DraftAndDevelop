@@ -283,3 +283,25 @@ TEST_CASE("QB realism: an average QB's line is in the real ranges, and the profi
     CHECK(adot(gun) > adot(mgr) + 0.6); // (1.0 until QB realism Q2; the tuner's 300 games: 8.6 / 6.8 yd)
     CHECK(ints(gun) > ints(mgr) - 0.005); // (40 games: +-0.4 points; the tuner's 300 say 2.67 / 2.38%)
 }
+
+// Q6 (Rob 2026-11-22): the back's swing - out and around, caught behind the line.
+TEST_CASE("the back's swing is caught behind the line")
+{
+    int to_back = 0, behind = 0, caught = 0;
+    for (int play : {0, 2, 3, 5})
+        for (int i = 0; i < 150; ++i) {
+            PassSetup s = uc_setup(play, false, 99900 + std::uint64_t(i) * 37 + std::uint64_t(play));
+            s.coverage = static_cast<Coverage>(i % 6);
+            PassPlay p(s);
+            CHECK(p.route_of(4) == Route::Swing);
+            const PassReport r = p.run();
+            if (r.target != 4 || r.thrown_away) continue;
+            ++to_back;
+            behind += r.throw_depth < 0;
+            caught += r.outcome == PassOutcome::Complete;
+        }
+    MESSAGE("throws to the back on a swing: " << to_back << ", aimed behind the line " << behind << ", caught " << caught);
+    REQUIRE(to_back > 20);
+    CHECK(behind > to_back / 2);
+    CHECK(caught > to_back * 6 / 10);
+}
