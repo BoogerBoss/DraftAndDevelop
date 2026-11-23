@@ -220,7 +220,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Professional, Mercenary, Diva, Coaster…) plus scout notes.
 - **How it changes (02 #19, 2b):** slowly, within a per-season cap: drift toward staff personality (head coach first,
   then coordinators, then position coaches) if he takes coaching (coachability, staff Influence); team culture and
-  composition; age (young change fast). **Events change mood and behaviour, never personality.** Mentors later.
+  composition; age (young change fast). **Events change mood and behaviour, never personality.** **Limits (Rob
+  2026-11-23, #8):** all drift sources together, **21 and under ±1.0 · 22–23 ±0.75 · 24–25 ±0.35 · 26–27 ±0.2 · 28–30 ±0.1 · 31+ ±0.03** a trait a season; no career limit. Mentors, the position room and the team
+  pull (#8).
 - **Preferences (05 L1, S1, S2):** every player has the full list, importance 1–20 (some with a direction): winning,
   playing time / role, money, contract length, hometown, loyalty, climate, market, scheme fit, home country, taxes,
   coaching style, playing with friends. Most low, **2–4 that matter a lot**; shift slowly with age; fogged.
@@ -893,6 +895,13 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    he met it −40 → 0 over 6, kept +20 over 4); no caps, belief falls as you promise more; the old tags mapped to
    promises or dropped; made in talks, one-on-ones (#88) and #6's cards.
 8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
+   **Approved 2026-11-23 (proposals/08-mentoring.md, refreshed):** position-room groups with dilution, no caps; mental
+   growth up to ×1.1 led by the mentor's overall against the mentee's (0.3 when the mentee rates at or above him) and
+   including leadership; personality drift both ways (half for a mentee rated above his mentor) plus **room drift** by
+   voice (Team leaders 4×, voices 2×, Core 1×, Low sway 0, about 40 % of a mentor); effectiveness from leadership,
+   professionalism, standing (×1.2 / 1.1 / 1.0 / 0.8, captain +0.1), years, career success; ego cuts it, the heir
+   problem ×0.5; a double practice tick for the pair's chemistry; staff flag bad influences through the Character
+   read; never raises standing; no scheme-learning boost.
 
 **Roster and market** (design 9 and 10 together)
 9. ~~**AI valuation rules:**~~ **Done (approved 2026-11-20; proposals/09-ai-valuation.md).** Value from the AI's own scouted view, never the displayed overall; no buying a star with
