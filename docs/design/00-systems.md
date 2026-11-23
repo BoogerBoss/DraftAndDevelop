@@ -1331,8 +1331,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     it** (one owner per effect: morale, chemistry, buy-in, proficiency, fatigue and wear), and the gaps (rated but read
     nowhere, read but never moved, two ratings doing one job; cut or merge). Output: a review doc plus **one brief to
     the 3d session** with a wiring plan for Rob to approve; it replaces #87's piecemeal sim request. Already decided
-    to carry in: hustle is moved by buy-in only (not mood); the goes-for-sack tendency's high end reads **"Hunts the
-    sack"** ("freelancing" is buy-in's); morale's level effects (+1 … −10 key technical); chemistry's teamwork
+    to carry in: hustle is moved by buy-in only (not mood); the goes-for-sack tendency's high end reads **"Hunts sacks"** ("freelancing" is buy-in's); morale's level effects (+1 … −10 key technical); chemistry's teamwork
     ratings. Tendencies stay separate (#74) but the review notes which ratings decide whether each tendency works.
 
 **Long-term nice to have:** fantasy-draft league start.
