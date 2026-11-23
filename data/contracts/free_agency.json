@@ -54,7 +54,31 @@
   // In the negotiating window (2 days before the league year) teams may agree terms with pending
   // unrestricted free agents; nothing is signed until free agency opens, and a verbal deal can fall through.
   "verbalBar": 1.02,
-  "verbalFallThrough": 0.05,
+  "verbalFallThrough": 0.05, // replaced by engine.verbal (#40 A5); kept for old reports
+  // #40 A5 the free-agency engine (fa_engine.h). Opening day runs in hours: offers and decisions at each of
+  // openingHours, then the day's last round. A verbal agreement falls through at the opening with chance base + perGap
+  // x (the best rival's pull / his verbal team's - 1) - perLoyalty / perProfessionalism x (trait - 10), + toughAgent or
+  // - quickAgent, at most max. "Teams he's considering": you see base + your relationship with his agent (+1 a quick
+  // agent, -1 a tough one, +1 when your scouts know him to an sd under knownSd); a team within mixFrom of the leader is
+  // "in the mix". Visits: perDay a team; he declines with base, + closeAdd when an offer elsewhere pulls closeElsewhere+,
+  // + perPoorFit x how far his interest in you is under fitFrom, - perRelationship x your agent relationship, + starAdd
+  // for a starFrom+ player; an accepted visit adds boost to his pull toward you and tells you what matters to him; AI
+  // teams invite their targets in the first aiDays. Signing reasons beyond money: opportunity (his projected role on
+  // the chart) and coaching (his position coaches' teaching), weighted by the type of player (young: yearsPro <=
+  // youngYearsPro or age <= youngAge; veteran: veteranAge+). Comp picks' worth by round (3rd..7th) in value points.
+  // The pre-window interest word: your staff's read of his pull toward you, fogged by fog (less with agents you get on
+  // with): Open to you / Interested / Unsure / Unlikely at open / interested / unsure.
+  "engine": {
+    "openingHours": [9, 12, 15, 18, 21],
+    "verbal": { "base": 0.02, "perGap": 0.6, "perLoyalty": 0.004, "perProfessionalism": 0.004, "toughAgent": 0.03, "quickAgent": 0.01, "max": 0.6 },
+    "considering": { "base": 1, "knownSd": 3.0, "mixFrom": 0.95 },
+    "visits": { "perDay": 3, "base": 0.1, "closeElsewhere": 0.97, "closeAdd": 0.4, "fitFrom": 1.0, "perPoorFit": 1.5, "perRelationship": 0.1,
+                "starFrom": 85, "starAdd": 0.2, "boost": 0.03, "aiDays": 3 },
+    "reasons": { "youngYearsPro": 1, "youngAge": 23, "veteranAge": 29, "youngOpportunity": 0.12, "midOpportunity": 0.08, "vetRole": 0.06,
+                 "youngDevelopment": 0.08, "midDevelopment": 0.04, "vetDevelopment": 0.01 },
+    "compPickPoints": [6, 4, 3, 2, 1],
+    "interest": { "fog": 0.08, "open": 1.04, "interested": 0.98, "unsure": 0.92 }
+  },
   // AI bidding: how many new offers a team makes a day, how much of the market it offers (by its GM's
   // FA-spender scale, 1-20), how far it raises a contested bid each day, and its ceiling.
   "offersPerTeamPerDay": 2,

@@ -6,6 +6,7 @@
 
 #include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/fa_engine.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/valuation.h"
 
@@ -85,7 +86,9 @@ std::vector<ExpiringChoice> expiring_contracts(const World& w, const std::string
         else e.priceTender = -1e9;
         // the staff's pick: the best-priced way to keep him, else let him walk; a premium star is always kept if he'll talk
         const bool premium = premium_star(w, team, *p);
-        double best = -walkMargin;
+        // #40 A7: letting a free agent walk can bring a comp pick (his likely new deal at about his ask)
+        const double comp = e.freeAgentClass == "ufa" ? comp_pick_points(w, comp_round_for(w, id, a.apy, s)) : 0.0;
+        double best = -walkMargin + comp;
         e.choice = "let walk";
         e.why = "worth less to us than his price over the next four seasons";
         if (e.priceTender > best) { best = e.priceTender; e.choice = "tender"; e.why = "a one-year tender keeps his rights cheaply"; }

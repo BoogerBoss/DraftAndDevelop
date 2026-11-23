@@ -199,3 +199,31 @@ placeholders to tune; each line names where it lives._
   bet gap 0.04, the market's guarantee factor at non-premium positions 0.45.
 - **C42. Soak checks** (`contracts`): deals with an incentive or escalator (3–30 %, to source), escalators earned a
   season (1–60), role terms broken a season (1–10, "a handful").
+
+## Milestone 6: the free-agency days (#40 A5, A7's comp picks, the pre-window interest word)
+- **C43. Opening day in hours:** offers and decisions at 9:00, 12:00, 15:00, 18:00 and 21:00 (`free_agency.json
+  engine.openingHours`; `World::hour` steps, the talks' 6-hour cooling-off counts it), then the day's last round; the
+  other days stay daily. The day's decisions are one function (`fa_decide`) the hours share.
+- **C44. Verbal fall-through:** 2 % + 0.6 × the rival gap (the best rival's pull over his verbal team's − 1), less for a
+  loyal or professional player (0.4 points a trait point), +3 % with a tough agent, −1 % with a quick one, at most
+  60 %. `break_verbal`: your reputation (`breaks_verbals`) and his agent's relationship −1.
+- **C45. "Teams he's considering"** (`teams_considering`): the teams with offers in, best pull first; you see 1 + your
+  agent relationship (±1 by agent style, +1 when your scouts know him well), your own always; words: leading / in the
+  mix (within 5 % of the leader) / outside chance.
+- **C46. Visits:** 3 a day per team; he declines with a base 10 %, +40 % when an offer elsewhere is close to a deal,
+  more the poorer his interest in you, less with agents you get on with, +20 % for a star; an accepted visit adds 3 %
+  to his pull toward you and tells you what matters to him (#36). AI teams invite their targets in the first 3 days of
+  free agency.
+- **C47. Signing reasons** (`signing_reasons_factor`, in every free agent's pull): opportunity (his projected role on
+  that team's chart: starter, first backup, else) and coaching (his position coaches' teaching ratings, else the head
+  coach's), weighted by type — young (first-year or 23 and under): opportunity 12 %, development 8 %; veterans (29+):
+  role 6 %, development 1 %; the rest between. The 13 preferences, reputation, facilities and identity stay as built;
+  "playing time" already reads the real depth chart through `would_start`. The development *record* (who improved
+  under him) isn't tracked yet: coaching ratings stand in.
+- **C48. Comp picks:** the projection runs the built formula on this league year's departures and signings so far
+  (cancellation, 4 a team); `comp_pick_cost` says which projected pick a signing would cancel. AI teams skip signing a
+  compensatory free agent whose gain over their worst starter is worth less than the pick (rounds 3–7 worth 6/4/3/2/1
+  points); the expiring stop adds his projected comp pick's worth to "let walk".
+- **C49. The pre-window interest word** (`interest_word`, from 00 §13): his pull toward you at his ask (no money
+  edge), fogged by up to 8 % (less with agents you get on with): Open to you / Interested / Unsure / Unlikely.
+- **C50. Soak checks** (`fa`): verbal agreements that fell through (1–10 %), visits declined (10–50 %).

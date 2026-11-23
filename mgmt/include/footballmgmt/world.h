@@ -557,6 +557,9 @@ public:
     // 09 5f). The day loop leaves it at 0 (the start of the day) until a live event steps it; talks measure cooling-off
     // from day x 24 + hour.
     int hour = 0;
+    // #40 A5: free-agent visits (player -> teams he visited) and each team's visits today (day, count)
+    std::map<std::string, std::set<std::string>> faVisits;
+    std::map<std::string, std::pair<int, int>> faVisitCount;
     std::map<std::string, int> agentRelation;
     // free agency (MG21)
     Json faData;

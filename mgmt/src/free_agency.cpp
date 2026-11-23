@@ -5,6 +5,7 @@
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_value.h"
 #include "footballmgmt/contract_bets.h"
+#include "footballmgmt/fa_engine.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -159,8 +160,13 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             if (auto b = w.faBudget.find(team); b != w.faBudget.end() && w.faMarketSeason == s)
                 if (w.faSpent[team] + outstanding(w, team) - (mine ? mine->apy : 0) + apy > b->second) continue;
             const ContractTerms t = market_terms(w, *p, apy);
+            // #40 A7: signing a compensatory free agent cancels a projected comp pick; worth it only if he's worth more
+            if (!mine)
+                if (const int lost = comp_pick_cost(w, team, id, apy); lost > 0 && w.value(*p, team) - worst_starter(w, team, p->group) < comp_pick_points(w, lost)) continue;
             if (mine) { mine->apy = apy; mine->day = w.today; }
             else {
+                // #40 A5: an AI team invites its targets for a visit in the first days (they may decline)
+                if (fa_day(w) >= 0 && fa_day(w) <= w.faData.at("engine").at("visits").value("aiDays", 3) && !visited(w, team, id)) invite_visit(w, team, id);
                 // #45 A7: the AI's structure (shape, void years, length, a bet, a role term for a playing-time player)
                 const AiStructure ai = ai_structure(w, team, *p, apy, t.years);
                 int ptDir = 1;
@@ -314,7 +320,9 @@ double offer_pull(const World& w, const FaOffer& o)
     // #45 A2: he ranks offers by his value of each (the money at his value of its structure), then his preferences
     const Player* pl = w.player(o.playerId);
     const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears, o.escalator, o.role}) : 1.0;
-    return static_cast<double>(o.apy) * factor / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
+    // #40 A8: coaching quality and the depth chart's opportunity by the type of player; a visit's boost
+    const double reasons = pl ? signing_reasons_factor(w, o.team, *pl) : 1.0;
+    return static_cast<double>(o.apy) * factor * reasons / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
 }
 
 std::string make_fa_offer(World& w, const std::string& team, const std::string& id, int years, Money apy)
@@ -438,7 +446,7 @@ void fa_open(World& w)
     for (const auto& o : w.faOffers)
         if (o.verbal) verbals.push_back(o);
     for (const auto& o : verbals) {
-        if (r.chance(F(w).at("verbalFallThrough").get<double>())) {
+        if (r.chance(verbal_fall_through_chance(w, o))) { // #40 A5: the rival gap, his personality, his agent
             w.log_tx(o.team, "verbal_fell_through", o.playerId);
             for (auto& x : w.faOffers)
                 if (x.playerId == o.playerId && x.team == o.team) x.verbal = false;
@@ -452,22 +460,9 @@ void fa_open(World& w)
     w.windowTeam.clear();
 }
 
-void fa_daily(World& w)
+// The players with offers decide (the best offer within his flexibility of his ask signs).
+void fa_decide(World& w)
 {
-    const int day = fa_day(w);
-    if (day < 0) return;
-    if (day == 0 || day == 21) av_fa_day(w, day); // AV9 soak
-    if (day > F(w).at("activeDays").get<int>()) {
-        // AV4: unsigned veterans' asks keep falling through the late market
-        if (w.today <= w.year.day_of("cutdown") + 7 * F(w).at("late").value("untilWeek", 8)) fa_move_asks(w);
-        return;
-    }
-    std::vector<std::string> pool;
-    for (const auto& p : w.st.players)
-        if (p.status == Status::FreeAgent && p.age <= 34) pool.push_back(p.id);
-    ai_offers(w, pool, false);
-    // players decide at the end of the day (AV4, #9 section 7): the best offer within his flexibility of his ask signs;
-    // then every unsigned free agent's ask moves
     const double within = F(w).at("ask").value("acceptWithin", 0.03);
     std::set<std::string> withOffers;
     for (const auto& o : w.faOffers) withOffers.insert(o.playerId);
@@ -484,6 +479,36 @@ void fa_daily(World& w)
         if (!sign_offer(w, chosen, "free agency").empty())
             w.faOffers.erase(std::remove_if(w.faOffers.begin(), w.faOffers.end(), [&](const FaOffer& o) { return o.playerId == id && o.team == chosen.team; }), w.faOffers.end());
     }
+}
+
+void fa_daily(World& w)
+{
+    const int day = fa_day(w);
+    if (day < 0) return;
+    if (day == 0 || day == 21) av_fa_day(w, day); // AV9 soak
+    if (day > F(w).at("activeDays").get<int>()) {
+        // AV4: unsigned veterans' asks keep falling through the late market
+        if (w.today <= w.year.day_of("cutdown") + 7 * F(w).at("late").value("untilWeek", 8)) fa_move_asks(w);
+        return;
+    }
+    std::vector<std::string> pool;
+    for (const auto& p : w.st.players)
+        if (p.status == Status::FreeAgent && p.age <= 34) pool.push_back(p.id);
+    // #40 A5: opening day runs in hours (Continue = 1 hour): offers and decisions each hour, then the day's last round
+    if (day == 0) {
+        const Json& H = F(w).at("engine").at("openingHours");
+        for (const auto& h : H) {
+            w.hour = h.get<int>();
+            ai_offers(w, pool, false);
+            fa_decide(w);
+            pool.erase(std::remove_if(pool.begin(), pool.end(), [&](const std::string& id) { const Player* p = w.player(id); return !p || p->status != Status::FreeAgent; }), pool.end());
+        }
+        w.hour = 0;
+    }
+    ai_offers(w, pool, false);
+    // players decide at the end of the day (AV4, #9 section 7): the best offer within his flexibility of his ask signs;
+    // then every unsigned free agent's ask moves
+    fa_decide(w);
     fa_move_asks(w);
     // offer sheets for tendered RFAs, until the deadline
     if (w.today <= w.year.day_of("rfa_offer_deadline")) {

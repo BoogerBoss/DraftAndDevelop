@@ -555,7 +555,7 @@ void take_season_snapshot(World& w)
     Json churn;
     for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "room_extension", "cash_floor", "league_cash_floor", "restructure", "holdout", "hold_in", "injury", "position_change",
                           "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine",
-                          "role_broken", "escalator_earned", "incentive_earned", "player_option", "team_option"})
+                          "role_broken", "escalator_earned", "incentive_earned", "player_option", "team_option", "verbal_fell_through", "visit", "visit_declined"})
         churn[k] = kinds[k];
     int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
     for (const auto& t : w.trades) {
@@ -939,6 +939,17 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         add("contracts", "Deals with an incentive or escalator (%)", avg([](const Json& s) { return s.at("cap").value("betPct", 0.0); }), 3, 30);
         add("contracts", "Escalators earned a season", avg([](const Json& s) { return s.at("churn").value("escalator_earned", 0.0); }), 1, 60);
         add("contracts", "Role terms broken a season", avg([](const Json& s) { return s.at("churn").value("role_broken", 0.0); }), 1, 10);
+        // #40 A5: verbal agreements that fell through (of all verbals), visits declined (of all invitations)
+        {
+            int fell = 0, verbals = 0;
+            for (const auto& t : w.log) fell += t.kind == "verbal_fell_through";
+            for (const auto& s : w.faLog) verbals += s.how == "verbal agreement";
+            add("fa", "Verbal agreements that fell through (%)", fell + verbals ? 100.0 * fell / (fell + verbals) : 0.0, 1, 10);
+        }
+        add("fa", "Visits declined (%)", avg([](const Json& s) {
+                const double v = s.at("churn").value("visit", 0.0), d = s.at("churn").value("visit_declined", 0.0);
+                return v + d > 0 ? 100.0 * d / (v + d) : 0.0;
+            }), 10, 50);
     }
     // MG24P: the top contract in force at each position within about 20 % of its target share
     {

@@ -26,6 +26,7 @@ add_library(footballmgmt
     src/cap_planner.cpp
     src/contract_value.cpp
     src/contract_bets.cpp
+    src/fa_engine.cpp
     src/expiring.cpp
     src/season.cpp
     src/player.cpp
@@ -126,6 +127,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_expiring.cpp
         tests/test_contract_value.cpp
         tests/test_contract_bets.cpp
+        tests/test_fa_engine.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp
