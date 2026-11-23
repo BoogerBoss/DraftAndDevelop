@@ -78,18 +78,19 @@ bool dump_for_cap(World& w, const std::string& team, const std::string& only = "
     // passes: no pick, a late pick, the best pick (each needing the partner's yes); last, any team with room takes
     // the cheapest player with the best pick (the league requires compliance: inference #166)
     // #40 A1: a trade the cap planner chose (one named contract) needs the partner's yes; only the any-contract last resort is forced
-    for (int pass = 0; pass < (only.empty() ? 4 : 3); ++pass)
+    // pass 4 (last resort of last resort): the forced dump without the star floor, so a team always gets compliant
+    for (int pass = 0; pass < (only.empty() ? 5 : 3); ++pass)
         for (std::size_t i = 0; i < cands.size() && i < 5; ++i)
             for (const auto& [room, o] : partners) {
                 TradeProposal tp;
                 tp.from = team;
                 tp.to = o;
-                tp.fromPlayers = {(pass == 3 ? bySave : cands)[i].second};
+                tp.fromPlayers = {(pass >= 3 ? bySave : cands)[i].second};
                 tp.kind = "cap_dump";
                 const DraftPick* pk = pass == 1 ? late : pass >= 2 ? early : nullptr;
-                if (pass > 0 && !pk) continue;
+                if (pass > 0 && pass < 4 && !pk) continue; // the very last pass goes without a sweetener if the team has none
                 if (pk) tp.fromPicks = {pk->id};
-                if (pass == 3) {
+                if (pass >= 3) {
                     // a full roster (just after the draft): the partner sends back its cheapest, least valuable player
                     const Player* back = nullptr;
                     for (const Player* p : w.on_team(o, Status::Roster)) {
@@ -102,7 +103,7 @@ bool dump_for_cap(World& w, const std::string& team, const std::string& only = "
                 if (!check_trade(w, tp).empty()) continue;
                 if (pass < 3 && !evaluate_trade(w, o, tp).accept) continue;
                 // #40 (#9 star floor): no compliance dump, forced or agreed, sends a star away for a package under half of him
-                if (evaluate_trade(w, team, tp).reason == "star_floor" || (pass == 3 && evaluate_trade(w, o, tp).reason == "star_floor")) continue;
+                if (pass < 4 && (evaluate_trade(w, team, tp).reason == "star_floor" || (pass == 3 && evaluate_trade(w, o, tp).reason == "star_floor"))) continue;
                 return execute_trade(w, tp).empty();
             }
     return false;

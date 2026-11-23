@@ -109,7 +109,9 @@ placeholders to tune; each line names where it lives._
   less than half of them 4–5 times in 10 seasons (#9's star-floor check FAILs above 3). It now skips a dump the giving
   team's own valuation flags as breaking the star floor, like every other AI trade path; the compliance dump of last
   resort does the same on every pass (its agreed passes only asked the partner, so a star still went out with a pick
-  attached 6 times in 20 seasons in milestone 4's first soak).
+  attached 6 times in 20 seasons in milestone 4's first soak). **Compliance wins in the end:** when every forced option
+  would break the star floor, one more forced pass ignores it (milestone 9's first 20-season soak left one team $94M
+  over the cap for a year when every contract it could move was a star's).
 
 ## Milestone 4: offers carry structure, players value the parts, price their future, anchor on comparables (#45 A1–A3, A11)
 - **C28. One settings file**, `data/contracts/structure.json` (shapes, part weights, belief, anchors).
@@ -289,3 +291,23 @@ placeholders to tune; each line names where it lives._
   design-doc line for the design session to update.
 - **C66. Soak checks:** a very-high-tax team's cost for the same free agents against a no-tax team (1.00–1.06), practice-
   squad players poached a season (1–40, to source).
+
+## Milestone 9: tuning, export, review
+- **C67. The last tuning pass** (from milestone 8's 20-season watch list): role terms only for a playing-time
+  preference of 18+ (broken roles 16.8 a season); a premium star is tagged when a year at the tag prices above −25
+  (was −15: top-10 QBs, edges and left tackles reached free agency 7–9 %); belief pricing only from 3× the minimum
+  (minimum deals 20 % against 25–35 %); verbal fall-through base 3 % (0.8 % against 1–10 %). AI June-1 designations stay
+  rare (0–0.4 a season): teams almost never need this season's room at the new league year, so splitting the dead money
+  rarely prices better; the check stays a watch.
+- **C68. The export** (`franchise-contracts.json`, headless, for the screens): each team's four-season plan (cap,
+  committed, dead, rollover, must-spend, room, tightness, pressure), the cash-floor shortfall, structures tried, the
+  expiring list with the staff's call and why, projected comp picks; contract parts for every contract that has any
+  (incentives with the team's and the player's odds, role and whether it's kept so far, no-trade, options, offsets,
+  renegotiations, the proration line); for the sample team (the first) every contract's three deal kinds with their ⓘ,
+  his standing and comparables and expected role, up to 60 free agents' fit marks, overall fit, considering list,
+  interest word, visit and comp-pick cost, the trade finder for its top need; the market tables (top 10 a position);
+  the trade block; incoming offers. Practice-squad rows gain the protection's last week (1000 = indefinitely).
+  Unreal's screens read these; Rob's review is in `mgmt-40-45-review.md`.
+- **C69. Two fixes from the final runs:** (1) the forced compliance dump gets one more pass that ignores the star floor
+  and needs no sweetener pick, so a team always gets under the cap (see C27); (2) the undrafted scramble pays each
+  signing from what is actually left of the team's budget (two of its bids could land in the same round and overspend).

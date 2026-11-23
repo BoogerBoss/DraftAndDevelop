@@ -1,4 +1,11 @@
 #include "footballmgmt/franchise_export.h"
+#include "footballmgmt/audit.h"
+#include "footballmgmt/cap_planner.h"
+#include "footballmgmt/contract_bets.h"
+#include "footballmgmt/contract_value.h"
+#include "footballmgmt/expiring.h"
+#include "footballmgmt/fa_engine.h"
+#include "footballmgmt/trade_tools.h"
 
 #include "footballmgmt/duties.h"
 #include "footballmgmt/ladders.h"
@@ -106,7 +113,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         for (const auto& t : w.L.teams) {
             OJson active = OJson::array(), ps = OJson::array(), reserve = OJson::array();
             for (const Player* p : w.on_team(t.id, Status::Roster)) active.push_back(p->id);
-            for (const Player* p : w.on_team(t.id, Status::PracticeSquad)) ps.push_back(OJson::array({p->id, w.files.at(p->id).psProtected, w.files.at(p->id).ipp}));
+            for (const Player* p : w.on_team(t.id, Status::PracticeSquad)) ps.push_back(OJson::array({p->id, w.files.at(p->id).psProtected, w.files.at(p->id).ipp, w.files.at(p->id).psProtectThroughWeek})); // queue 7: the last week he is protected (1000 = indefinitely)
             for (const Player* p : w.on_team(t.id, Status::Reserve)) {
                 const auto& f = w.files.at(p->id);
                 reserve.push_back(OJson::array({p->id, to_string(f.reserve), f.irDesignatedForReturn}));
@@ -851,6 +858,115 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         for (const auto& s : w.history) league.push_back({{"season", s.season}, {"start", iso_date(day_number(s.season, w.yearData.startMonth, w.yearData.startDay))}});
         j["leagueYears"] = league;
         files["franchise-fa.json"] = j;
+    }
+    // ---- franchise-contracts.json: #40 + #45 for the screens (headless): the cap planner, expiring contracts, the deal
+    // kinds, contract parts and bets, role terms, the comparables, free agency's considering list / fit marks / interest
+    // words, comp-pick projections, the trade block and finder, incoming offers
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-contracts", "Contracts and deals (#40 + #45): each team's four-season cap plan, expiring contracts with the staff's call, contract parts (incentives with each side's odds, options, role terms, no-trade), the market tables, and for the sample team the finder, fit marks, considering lists and interest words.");
+        const int s = cap_season(w);
+        const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id; // the sample "your team" for team-view rows
+        j["sampleTeam"] = me;
+        OJson teams = OJson::array();
+        for (const auto& t : w.L.teams) {
+            const CapPlan& plan = cap_plan(w, t.id);
+            OJson seasons = OJson::array();
+            for (const auto& c : plan.seasons)
+                seasons.push_back(OJson::array({c.season, c.cap, c.committed, c.dead, c.rollover, c.mustSpend, c.room, std::round(c.tightness * 1000) / 1000, std::round(c.pressure * 100) / 100}));
+            OJson exp = OJson::array();
+            for (const auto& x : expiring_contracts(w, t.id))
+                exp.push_back(OJson::array({x.playerId, x.freeAgentClass, x.choice, x.decided, x.why, x.askApy, x.askYears}));
+            OJson comp = OJson::array();
+            for (const auto& c : projected_comp_picks(w, t.id)) comp.push_back(OJson::array({c.playerId, c.round, c.cancelled}));
+            teams.push_back({{"id", t.id}, {"planSeasons", seasons}, {"floorShortfall", plan.floorShortfall}, {"structuresTried", plan.structuresTried},
+                             {"expiring", exp}, {"compPicks", comp}});
+        }
+        j["teams"] = teams;
+        j["planColumns"] = OJson::array({"season", "cap", "committed", "dead", "rollover", "mustSpend", "room", "tightness", "pressure"});
+        j["expiringColumns"] = OJson::array({"playerId", "class", "staffCall", "decided", "why", "askApy", "askYears"});
+        j["compPickColumns"] = OJson::array({"playerId", "round", "cancelled"});
+        // contract parts
+        OJson parts = OJson::object();
+        for (const auto& [id, c] : w.contracts) {
+            if (c.kind == "practice_squad") continue;
+            const bool extra = !c.incentives.empty() || !c.role.empty() || c.noTrade || c.teamOptionSeason || c.playerOptionSeason || c.offsets || c.renegotiations > 0;
+            const std::string pl = proration_line(w, id);
+            if (!extra && pl.empty() && c.teamId != me) continue;
+            const Player* p = w.player(id);
+            OJson inc = OJson::array();
+            for (const auto& i : c.incentives)
+                inc.push_back(OJson::array({i.type, i.threshold, i.amount, i.season, i.escalator, i.likely, i.settled, i.earned,
+                                            p ? std::round(incentive_odds(w, *p, i, c.teamId) * 100) / 100 : 0.0, p ? std::round(incentive_odds(w, *p, i, "") * 100) / 100 : 0.0}));
+            OJson o = {{"incentives", inc}, {"role", c.role}, {"noTrade", c.noTrade}, {"teamOptionSeason", c.teamOptionSeason},
+                       {"playerOptionSeason", c.playerOptionSeason}, {"optionBonus", c.optionBonus}, {"offsets", c.offsets},
+                       {"renegotiations", c.renegotiations}, {"lastRaise", c.lastRaiseDay >= 0 ? iso_date(c.lastRaiseDay) : std::string()}, {"proration", pl}};
+            if (!c.role.empty()) o["roleKeptSoFar"] = role_kept(w, id, c.role, s);
+            if (c.teamId == me) {
+                OJson kinds = OJson::array();
+                for (const auto& k : deal_kinds(w, me, id)) kinds.push_back(OJson::array({k.kind, k.allowed, k.why}));
+                o["dealKinds"] = kinds;
+                if (p) {
+                    const Standing st = standing(w, *p, s);
+                    o["standing"] = {{"rank", st.rank}, {"band", st.band}, {"anchorApy", st.anchorApy}, {"anchorGuarantee", st.anchorGuar}, {"comparables", st.comparables}};
+                    o["expectedRole"] = expected_role(w, *p, me);
+                }
+            }
+            parts[id] = o;
+        }
+        j["contractParts"] = parts;
+        j["incentiveColumns"] = OJson::array({"type", "threshold", "amount", "season", "escalator", "likely", "settled", "earned", "teamOdds", "playerOdds"});
+        // the market tables: the top 10 deals at each position (money a year and guarantees as cap shares when signed)
+        OJson market = OJson::object();
+        std::set<std::string> keys;
+        for (const auto& p : w.st.players) if (!p.teamId.empty()) keys.insert(position_key(p));
+        for (const auto& k : keys) {
+            OJson rows = OJson::array();
+            const auto& tbl = market_table(w, k);
+            for (std::size_t i = 0; i < tbl.size() && i < 10; ++i)
+                rows.push_back(OJson::array({tbl[i].playerId, tbl[i].teamId, std::round(tbl[i].apyShare * 10000) / 10000, std::round(tbl[i].guarShare * 10000) / 10000}));
+            market[k] = rows;
+        }
+        j["marketTables"] = market;
+        j["marketColumns"] = OJson::array({"playerId", "teamId", "apyShare", "guaranteedShare"});
+        // free agents as the sample team sees them: fit marks, overall fit, the considering list, the interest word
+        OJson fas = OJson::array();
+        int n = 0;
+        for (const auto& p : w.st.players) {
+            if (p.status != Status::FreeAgent || n >= 60) continue;
+            ++n;
+            OJson marks = OJson::array();
+            for (const auto& m : fit_marks(w, me, p.id)) marks.push_back(OJson::array({m.key, m.mark, m.word, m.importance}));
+            OJson cons = OJson::array();
+            for (const auto& c : teams_considering(w, me, p.id)) cons.push_back(OJson::array({c.team, c.word}));
+            fas.push_back({{"playerId", p.id}, {"fitMarks", marks}, {"overallFit", overall_fit(w, me, p.id)}, {"considering", cons},
+                           {"interest", interest_word(w, me, p.id)}, {"visited", visited(w, me, p.id)}, {"compPickCost", comp_pick_cost(w, me, p.id, market_apy(w, p, s))}});
+        }
+        j["freeAgents"] = fas;
+        // the trade block and the finder (the sample team's top need)
+        OJson block = OJson::array();
+        for (const auto& b : trade_block(w)) block.push_back(OJson::array({b.playerId, b.teamId, b.tag}));
+        j["tradeBlock"] = block;
+        OJson finder = OJson::array();
+        if (!me.empty()) {
+            const std::string need = top_need(w, me);
+            for (const auto& idea : find_trades_for_position(w, me, need.empty() ? "WR" : need)) {
+                OJson pk = OJson::array();
+                for (std::size_t i = 0; i < idea.packages.size(); ++i) {
+                    const auto& t = idea.packages[i];
+                    pk.push_back({{"give", t.fromPlayers}, {"givePicks", t.fromPicks}, {"get", t.toPlayers}, {"ourGive", std::round(idea.give[i] * 10) / 10}, {"ourGet", std::round(idea.get[i] * 10) / 10}});
+                }
+                finder.push_back({{"team", idea.team}, {"fit", idea.fitWord}, {"packages", pk}});
+            }
+            j["finderGroup"] = need.empty() ? "WR" : need;
+        }
+        j["finder"] = finder;
+        OJson offers = OJson::array();
+        for (const auto& o : w.incomingOffers)
+            offers.push_back({{"id", o.id}, {"from", o.from}, {"to", o.to}, {"fromPlayers", o.fromPlayers}, {"toPlayers", o.toPlayers}, {"fromPicks", o.fromPicks},
+                              {"toPicks", o.toPicks}, {"date", iso_date(o.day)}, {"deadline", iso_date(o.deadline)}});
+        j["incomingOffers"] = offers;
+        files["franchise-contracts.json"] = j;
     }
     return files;
 }

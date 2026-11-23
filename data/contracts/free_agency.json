@@ -70,7 +70,7 @@
   // with): Open to you / Interested / Unsure / Unlikely at open / interested / unsure.
   "engine": {
     "openingHours": [9, 12, 15, 18, 21],
-    "verbal": { "base": 0.02, "perGap": 0.6, "perLoyalty": 0.004, "perProfessionalism": 0.004, "toughAgent": 0.03, "quickAgent": 0.01, "max": 0.6 },
+    "verbal": { "base": 0.03, "perGap": 0.6, "perLoyalty": 0.004, "perProfessionalism": 0.004, "toughAgent": 0.03, "quickAgent": 0.01, "max": 0.6 },
     "considering": { "base": 1, "knownSd": 3.0, "mixFrom": 0.95 },
     "visits": { "perDay": 3, "base": 0.1, "closeElsewhere": 0.97, "closeAdd": 0.4, "fitFrom": 1.0, "perPoorFit": 1.5, "perRelationship": 0.1,
                 "starFrom": 85, "starAdd": 0.2, "boost": 0.03, "aiDays": 3 },

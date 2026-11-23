@@ -4,6 +4,7 @@
 #include "footballmgmt/cap_planner.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/franchise_export.h"
 
 using namespace fmgmt;
 
@@ -129,4 +130,20 @@ TEST_CASE("Cap planner: a front-load prices well only when later seasons are dea
     Money later = 0;
     for (int y = 1; y < 4; ++y) later += m.capChange[static_cast<std::size_t>(y)];
     CHECK(later <= 0);
+}
+
+TEST_CASE("#40 + #45 export: franchise-contracts.json carries the plan, expiring calls, contract parts, market tables, free agents")
+{
+    Franchise f{DataDir(), {"stage4-8", 2027}};
+    f.run_until(f.w().year.start + 3);
+    const auto files = export_franchise(f.w(), {"stage4-8", 2027, 1});
+    REQUIRE(files.count("franchise-contracts.json"));
+    const OJson& j = files.at("franchise-contracts.json");
+    CHECK(j.at("teams").size() == f.w().L.teams.size());
+    CHECK(j.at("teams")[0].at("planSeasons").size() == 4);
+    CHECK(j.contains("contractParts"));
+    CHECK(j.at("marketTables").contains("QB"));
+    CHECK(j.contains("freeAgents"));
+    CHECK(j.contains("tradeBlock"));
+    CHECK(j.contains("finder"));
 }

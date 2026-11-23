@@ -33,7 +33,7 @@
   // (proveItYears) when his ego leads, else a higher price.
   "belief": { "noiseAt21": 8.0, "noisePerYear": 0.6, "noiseMin": 1.5, "egoPush": 0.3, "ambitionPush": 0.2, "securityPull": 3.0,
               "todayShare": 0.2, "growsUntil": 27, "yearsToPotential": 3.0, "futureWeight": 0.5, "youngUntil": 26, "gapFrom": 4.0,
-              "proveItYears": 2, "minMarketShare": 2.0 },
+              "proveItYears": 2, "minMarketShare": 3.0 },
   // (belief prices only players with leverage: a market of at least minMarketShare x the minimum; depth players sign
   // near the minimum whatever they believe)
 

@@ -141,6 +141,6 @@
   // most protective level priced above -tenderMargin. The 5th-year option: exercised above -optionMargin. Offer sheets:
   // sent when the deal prices above the pick it costs, matched when keeping him prices above minus that pick
   // (tenderPickPoints by round: 1st, 2nd, ... 7th, value points).
-  "expiring": { "letWalkMargin": 5.0, "reminderEveryDays": 14, "reminderWeeklyDays": 7, "tagMargin": 3.0, "premiumTagMargin": 15.0,
+  "expiring": { "letWalkMargin": 5.0, "reminderEveryDays": 14, "reminderWeeklyDays": 7, "tagMargin": 3.0, "premiumTagMargin": 25.0,
                 "exclusiveFrom": 85, "tenderMargin": 2.0, "optionMargin": 3.0, "tenderPickPoints": [12, 7, 5, 4, 3, 2, 1] }
 }

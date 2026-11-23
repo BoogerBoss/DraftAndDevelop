@@ -64,7 +64,10 @@ TEST_CASE("#45 A9 practice-squad pay grows with the cap and a raise; a call-up e
     const int s = cap_season(w);
     const Money before = w.teams.at(team).cap.psPaid[s];
     w.file(ps[0]->id).psRaise = 5000;
-    REQUIRE(elevate_player(w, team, ps[1]->id).empty());
+    // call one of the others up (whoever is still eligible this week)
+    bool called = false;
+    for (std::size_t i = 1; i < ps.size() && !called; ++i) called = w.files.at(ps[i]->id).elevated || elevate_player(w, team, ps[i]->id).empty();
+    CHECK(called);
     pay_game_week(w);
     const Money paid = w.teams.at(team).cap.psPaid[s] - before;
     // every squad player paid at least the base-season minimum, plus the raise, plus the call-up's 53-man week

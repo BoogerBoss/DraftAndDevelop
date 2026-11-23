@@ -56,9 +56,11 @@ int udfa_scramble(World& w, int target)
                 if (score > bestScore || (score == bestScore && best && b.team < best->team)) { bestScore = score; best = &b; }
             }
             if (!best) continue;
-            w.pendingContract = udfa_contract(w, *p, best->team, s, best->bonus);
+            // two of a team's bids can land in the same round: pay from what is actually left of its budget
+            const Money pay = std::max<Money>(0, std::min(best->bonus, left[best->team]));
+            w.pendingContract = udfa_contract(w, *p, best->team, s, pay);
             if (sign_player(w, best->team, id, Status::Roster, "udfa").empty()) {
-                left[best->team] -= best->bonus;
+                left[best->team] -= pay;
                 ++signed_;
                 any = true;
             }

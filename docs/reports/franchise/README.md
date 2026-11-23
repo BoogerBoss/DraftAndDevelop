@@ -18,12 +18,12 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Seattle Evergreens |
-| 2028 | New Orleans Bayou |
-| 2029 | Denver Prospectors |
-| 2030 | Los Angeles Comets |
-| 2031 | Nashville Troubadours |
-| 2032 | Houston Slicks |
-| 2033 | New Orleans Bayou |
-| 2034 | Minneapolis Pines |
-| 2035 | Carolina Charm |
-| 2036 | St. Louis Archers |
+| 2028 | Seattle Evergreens |
+| 2029 | Nashville Troubadours |
+| 2030 | Houston Slicks |
+| 2031 | Vancouver Orcas |
+| 2032 | Nashville Troubadours |
+| 2033 | Seattle Evergreens |
+| 2034 | Madrid Imperials |
+| 2035 | Atlanta Firebirds |
+| 2036 | Madrid Imperials |
