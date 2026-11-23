@@ -3,6 +3,7 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/contract_value.h"
 
 #include <algorithm>
 #include <cmath>
@@ -122,7 +123,22 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
     const Player* p = w.player(id);
     if (!p) { a.willing = false; a.why = "unknown player"; return a; }
     const int s = cap_season(w);
-    const Money market = market_apy(w, *p, s + (w.today >= w.year.day_of("season_end") ? 1 : 0));
+    const int askSeason = s + (w.today >= w.year.day_of("season_end") ? 1 : 0);
+    Money market = market_apy(w, *p, askSeason);
+    // #45 A3: he prices the seasons he asks for at what he believes he'll be then (futureWeight of it; the rest today)
+    {
+        const Json& B = w.structureData.at("belief");
+        const int yrs = std::max(1, market_terms(w, *p, market).years);
+        double future = 0;
+        for (int y = 0; y < yrs; ++y) future += static_cast<double>(market_apy_at(w, *p, askSeason + y, self_belief(w, *p, y + 1)));
+        future /= yrs;
+        const bool leverage = static_cast<double>(market) >= B.value("minMarketShare", 2.0) * static_cast<double>(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, askSeason));
+        if (leverage && future > static_cast<double>(market)) {
+            const Money was = market;
+            market = static_cast<Money>(static_cast<double>(market) + B.value("futureWeight", 0.5) * (future - static_cast<double>(market)));
+            a.reasons.push_back({"belief", static_cast<double>(market - was) / std::max(1.0, static_cast<double>(was))});
+        }
+    }
     double mult = 1.0;
     const Json& eff = neg(w).at("preferenceEffects");
     for (auto it = eff.begin(); it != eff.end(); ++it) {
@@ -153,6 +169,20 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
             mult += v;
         }
     a.apy = std::max(minimum_salary(w, w.files.count(id) ? w.files.at(id).credited : 0, s), static_cast<Money>(std::llround(static_cast<double>(market) * std::max(0.6, mult) / 10000.0)) * 10000);
+    // #45 A11: a better player's ask starts from the contracts of the players he compares himself with
+    {
+        const Standing st = standing(w, *p, askSeason);
+        if (st.anchorApy > 0) {
+            a.band = st.band;
+            a.guaranteed = st.anchorGuar;
+            a.comparables = st.comparables;
+            const Money anchor = static_cast<Money>(static_cast<double>(st.anchorApy) * w.structureData.at("anchor").value("anchorWeight", 1.0));
+            if (anchor > a.apy) {
+                a.reasons.push_back({"comparables", static_cast<double>(anchor - a.apy) / std::max(1.0, static_cast<double>(a.apy))});
+                a.apy = anchor / 10000 * 10000;
+            }
+        }
+    }
     // his mood with his own team (MG27): unhappy players ask more; a checked-out one won't extend
     if (p->teamId == team && !team.empty()) {
         const std::string lvl = morale_level(w, id).at("id").get<std::string>();
@@ -182,6 +212,24 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
     const int lenImp = pref_importance(*p, "contract_length", &dir);
     a.years = t.years;
     if (lenImp >= 12) a.years = dir > 0 ? t.years + neg(w).at("lengthPreferenceYears").get<int>() : std::min(2, t.years);
+    // #45 A3: a young player who believes he's much better than today: ego asks for a short "prove it" deal (the higher
+    // price is already in his ask)
+    {
+        const Json& B = w.structureData.at("belief");
+        if (p->age <= B.value("youngUntil", 26) && self_belief(w, *p, 3) - p->overall >= B.value("gapFrom", 4.0) && trait(w, *p, "ego") >= 13 && a.years > B.value("proveItYears", 2)) {
+            a.years = B.value("proveItYears", 2);
+            a.reasons.push_back({"prove_it", 0.0});
+        }
+    }
+    // #45 A11: his guarantee ask, bounded by the share of the deal his position's value supports
+    if (a.guaranteed > 0) {
+        const Json& G = w.structureData.at("guaranteeAskShare");
+        const std::string k = position_key(*p);
+        bool premium = false;
+        for (const auto& x : w.structureData.at("guaranteeByValue").at("premiumKeys")) premium = premium || x.get<std::string>() == k;
+        const double share = k == "QB" ? G.value("QB", 0.85) : premium ? G.value("premium", 0.7) : G.value("other", 0.55);
+        a.guaranteed = std::min(a.guaranteed, static_cast<Money>(share * static_cast<double>(a.apy) * a.years));
+    }
     // will he talk at all?
     auto c = w.contracts.find(id);
     if (c != w.contracts.end() && c->second.teamId == team) {
@@ -235,6 +283,23 @@ std::map<std::string, int> believed_preferences(const World& w, const std::strin
     return out;
 }
 
+double offer_value_factor(const World& w, const std::string& team, const Player& p, const Offer& o)
+{
+    if ((o.shape.empty() || o.shape == "even") && o.voidYears == 0) return 1.0;
+    const int first = cap_season(w) + (w.today >= w.year.day_of("season_end") ? 1 : 0);
+    const double even = value_to_player(w, p, team, shape_terms(w, p, o.apy, o.years, "even", 0), first);
+    const double mine = value_to_player(w, p, team, shape_terms(w, p, o.apy, o.years, o.shape, o.voidYears), first);
+    return even > 0 ? mine / even : 1.0;
+}
+
+bool guarantee_lowball(const World& w, const std::string& team, const Player& p, const Offer& o, const Ask& a)
+{
+    if (a.guaranteed <= 0) return false;
+    const int first = cap_season(w) + (w.today >= w.year.day_of("season_end") ? 1 : 0);
+    const Contract c = build_contract(w, p, team, "veteran", first, shape_terms(w, p, o.apy, o.years, o.shape, o.voidYears));
+    return static_cast<double>(guaranteed_at_signing(c)) < w.structureData.at("anchor").value("lowballGuarantee", 0.7) * static_cast<double>(a.guaranteed);
+}
+
 NegotiationResult evaluate_offer(const World& w, const std::string& team, const std::string& id, const Offer& o)
 {
     NegotiationResult r;
@@ -245,8 +310,11 @@ NegotiationResult evaluate_offer(const World& w, const std::string& team, const 
     const double flex = fx.at("base").get<double>() + fx.at("perLoyalty").get<double>() * trait(w, *p, "loyalty") +
                         fx.at("perAmbition").get<double>() * trait(w, *p, "financial_ambition");
     const bool lengthOk = std::abs(o.years - r.ask.years) <= 1;
-    r.accepted = lengthOk && static_cast<double>(o.apy) >= static_cast<double>(r.ask.apy) * (1.0 - std::max(0.0, flex));
-    r.message = r.accepted ? "accepted" : (!lengthOk ? "wants about " + std::to_string(r.ask.years) + " years" : "asks $" + std::to_string(r.ask.apy / 10000 / 100.0).substr(0, 5) + "M a year");
+    // #45 A2: judged by his value of the structure (apy x the structure's worth to him against the market's shape)
+    const double eff = static_cast<double>(o.apy) * offer_value_factor(w, team, *p, o);
+    const bool lowGuar = guarantee_lowball(w, team, *p, o, r.ask);
+    r.accepted = lengthOk && !lowGuar && eff >= static_cast<double>(r.ask.apy) * (1.0 - std::max(0.0, flex));
+    r.message = r.accepted ? "accepted" : (!lengthOk ? "wants about " + std::to_string(r.ask.years) + " years" : lowGuar ? "wants more guaranteed (about $" + std::to_string(r.ask.guaranteed / 100000 / 10.0).substr(0, 5) + "M)" : "asks $" + std::to_string(r.ask.apy / 10000 / 100.0).substr(0, 5) + "M a year");
     return r;
 }
 
@@ -259,7 +327,7 @@ NegotiationResult negotiate_extension(World& w, const std::string& team, const s
         w.log_tx(team, "negotiation", id, "no deal: " + r.message);
         return r;
     }
-    const ContractTerms t = market_terms(w, *p, o.apy);
+    const ContractTerms t = shape_terms(w, *p, o.apy, o.years, o.shape, o.voidYears); // #45 A1: the offer's shape
     const Money bonus = static_cast<Money>(static_cast<double>(o.apy * o.years) * t.bonusShare);
     auto c = w.contracts.find(id);
     const bool early = c != w.contracts.end() && c->second.last_real_season() > cap_season(w);
@@ -492,7 +560,9 @@ void ai_resign(World& w)
             const Json& SR = w.negotiationData.at("starRetention");
             const bool star = seen_overall(w, t.id, *p) >= SR.value("minOverall", 85) && p->age <= SR.value("maxAge", 31); // MG24P: keep the stars (its view, #40)
             const double mult = premium ? SR.at("premium").value("limitMultiplier", 1.4) : star ? SR.value("limitMultiplier", 1.25) : 1.05;
-            const double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (mult + (10 - ph.get("ruthless")) * 0.01);
+            double limit = static_cast<double>(market_apy(w, *p, s + 1)) * (mult + (10 - ph.get("ruthless")) * 0.01);
+            // #45 A11: the team prices a star from the same comparables table, with its own read of his rank
+            if (premium || star) limit = std::max(limit, static_cast<double>(standing(w, *p, s + 1, seen_overall(w, t.id, *p)).anchorApy));
             // a premium star may take the team to the cap's edge (the league-year cap check clears room after)
             const Money edge = premium ? cap : cap * 97 / 100;
             if (static_cast<double>(a.apy) > limit || committed + a.apy > edge) {
@@ -794,8 +864,11 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
     const Json& G = TK(w).at("gaps");
     const bool lengthOk = std::abs(o.years - real.years) <= 1;
     const double floor = static_cast<double>(real.apy) * (1.0 - player_flex(w, *p));
+    // #45 A2: the offer counts at his value of its structure; A11: well under his standing's guarantee is a lowball
+    const Money effApy = static_cast<Money>(static_cast<double>(o.apy) * offer_value_factor(w, team, *p, o));
+    const bool lowGuar = guarantee_lowball(w, team, *p, o, real);
     // meeting his current terms signs; so does anything at or above his hidden floor
-    if (lengthOk && (o.apy >= st.askNow || static_cast<double>(o.apy) >= floor)) {
+    if (lengthOk && !lowGuar && (effApy >= st.askNow || static_cast<double>(effApy) >= floor)) {
         r.accepted = true;
         r.kind = "accept";
         r.askNow = st.askNow;
@@ -803,13 +876,13 @@ TalkResult submit_offer(World& w, const std::string& team, const std::string& id
         st.best = std::max(st.best, o.apy);
         return r;
     }
-    const double gap = 1.0 - static_cast<double>(o.apy) / static_cast<double>(std::max<Money>(1, st.askNow));
+    const double gap = 1.0 - static_cast<double>(effApy) / static_cast<double>(std::max<Money>(1, st.askNow));
     const bool repeat = std::find(st.sent.begin(), st.sent.end(), o.apy) != st.sent.end();
     const bool below = st.best > 0 && o.apy < st.best;
     std::string kind;
     int used = 0;
     if (!lengthOk && gap <= G.value("close", 0.05)) { kind = "counter"; used = 1; }
-    else if (repeat || below) { kind = "lowball"; used = 2; }
+    else if (repeat || below || (lowGuar && gap <= G.value("counter", 0.20))) { kind = "lowball"; used = 2; } // #45 A11: right money, too little guaranteed
     else if (gap <= G.value("close", 0.05)) {
         // #42 fix (09 5a, Rob 2026-11-21): a close offer earns an extra round (once per talk), later ones use one
         kind = "close";
@@ -881,9 +954,12 @@ bool ai_extend(World& w, const std::string& team, const std::string& id, int yea
     const double cut = A.value("openCut", 0.03) + A.value("openCutPerRating", 0.002) * (rating - 10);
     Money offer = static_cast<Money>(std::max(believedAsk * (1.0 - std::max(0.0, cut)), believedAsk * (1.0 - A.value("maxUnder", 0.2))));
     offer = std::min(offer, limit);
+    // #45 A11: a star's agent wants guarantees by his standing; the GM offers the max-guarantee shape when the market's
+    // own shape would fall short of it
+    const std::string shape = guarantee_lowball(w, team, *p, Offer{years, offer, {}, "even", 0}, real) ? "max_guarantees" : "even";
     for (int round = 0; round < A.value("maxRounds", 6); ++round) {
-        const TalkResult r = submit_offer(w, team, id, {years, offer, {}});
-        if (r.accepted) return negotiate_extension(w, team, id, {years, offer, {}}).accepted;
+        const TalkResult r = submit_offer(w, team, id, {years, offer, {}, shape, 0});
+        if (r.accepted) return negotiate_extension(w, team, id, {years, offer, {}, shape, 0}).accepted;
         if (r.kind == "walk" || r.kind == "cooling" || r.kind == "unwilling" || r.kind == "none") return false;
         const Money next = r.askNow <= limit ? r.askNow : limit;
         if (next <= offer) return false; // nothing more to give

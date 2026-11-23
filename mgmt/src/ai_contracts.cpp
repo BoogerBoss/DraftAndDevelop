@@ -101,8 +101,8 @@ bool dump_for_cap(World& w, const std::string& team, const std::string& only = "
                 }
                 if (!check_trade(w, tp).empty()) continue;
                 if (pass < 3 && !evaluate_trade(w, o, tp).accept) continue;
-                // #40 (#9 star floor): even a forced compliance dump never sends a star away for a package under half of him
-                if (pass == 3 && (evaluate_trade(w, team, tp).reason == "star_floor" || evaluate_trade(w, o, tp).reason == "star_floor")) continue;
+                // #40 (#9 star floor): no compliance dump, forced or agreed, sends a star away for a package under half of him
+                if (evaluate_trade(w, team, tp).reason == "star_floor" || (pass == 3 && evaluate_trade(w, o, tp).reason == "star_floor")) continue;
                 return execute_trade(w, tp).empty();
             }
     return false;
@@ -272,7 +272,8 @@ void ai_tags(World& w)
         else if (price("franchise") >= -margin) kind = "franchise";
         else if (price("transition") >= -margin) kind = "transition";
         if (kind.empty()) continue;
-        if (apply_tag(w, t.id, best->id, kind).empty()) decide_expiring(w, t.id, best->id, "tag");
+        // the decision is recorded first: the tag replaces the expiring contract
+        if (decide_expiring(w, t.id, best->id, "tag").empty() && !apply_tag(w, t.id, best->id, kind).empty()) w.teams.at(t.id).expiringDecisions.erase(best->id);
     }
 }
 

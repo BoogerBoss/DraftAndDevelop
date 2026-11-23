@@ -3,6 +3,7 @@
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/contract_value.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -59,8 +60,7 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
 {
     Player* p = w.player(o.playerId);
     if (!p || p->status != Status::FreeAgent) return "not a free agent";
-    ContractTerms t = market_terms(w, *p, o.apy);
-    t.years = o.years;
+    const ContractTerms t = shape_terms(w, *p, o.apy, o.years, o.shape, o.voidYears); // #45 A1: the offer's shape
     Contract c = build_contract(w, *p, o.team, "veteran", cap_season(w), t);
     w.pendingContract = c;
     const std::string err = sign_player(w, o.team, o.playerId, Status::Roster, "sign");
@@ -305,7 +305,10 @@ double offer_pull(const World& w, const FaOffer& o)
 {
     const Ask a = player_ask(w, o.playerId, o.team);
     if (a.apy <= 0) return 0;
-    return static_cast<double>(o.apy) / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
+    // #45 A2: he ranks offers by his value of each (the money at his value of its structure), then his preferences
+    const Player* pl = w.player(o.playerId);
+    const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears}) : 1.0;
+    return static_cast<double>(o.apy) * factor / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
 }
 
 std::string make_fa_offer(World& w, const std::string& team, const std::string& id, int years, Money apy)

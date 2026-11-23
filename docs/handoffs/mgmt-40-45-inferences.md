@@ -107,5 +107,50 @@ placeholders to tune; each line names where it lives._
 - **C27. Cap dumps respect the star floor.** With tags priced (milestone 3) a newly tagged star's tag often sits over
   his market, and the weekly cap-dump channel (the most overpaid contract to a team with room) traded such stars for
   less than half of them 4–5 times in 10 seasons (#9's star-floor check FAILs above 3). It now skips a dump the giving
-  team's own valuation flags as breaking the star floor, like every other AI trade path; the forced compliance dump of
-  last resort does the same.
+  team's own valuation flags as breaking the star floor, like every other AI trade path; the compliance dump of last
+  resort does the same on every pass (its agreed passes only asked the partner, so a star still went out with a pick
+  attached 6 times in 20 seasons in milestone 4's first soak).
+
+## Milestone 4: offers carry structure, players value the parts, price their future, anchor on comparables (#45 A1–A3, A11)
+- **C28. One settings file**, `data/contracts/structure.json` (shapes, part weights, belief, anchors).
+- **C29. Shapes are changes to the market's own terms** (market.json tiers) at the same money a year: cap-friendly
+  (bonus ×1.4, base rising 15 % a year), even (the market's shape, as before), team-friendly (bonus ×0.5, base
+  falling 8 % a year), max guarantees (one more fully and one more injury-guaranteed year). Void years 0–4 on top.
+  "Max guarantees: lower total" is what follows when the player values it more and accepts less money, not a
+  built-in cut. A minimum-type deal has no shape. **Advanced** (year by year) is editing a built `Contract`; the
+  talks take shapes for now (the screens bring the year-by-year builder).
+- **C30. Judging an offer by value.** The talks, the one-shot evaluation and free agency compare the offer's money ×
+  his value of its structure against the market's shape at the same money (`offer_value_factor`, 1 for the even
+  shape) with his ask, so an "even" offer is judged exactly as before; other shapes move it by what they're worth to
+  him. Years still have to be within one of his ask (his security / prove-it preference sets the ask's years).
+- **C31. His cut-risk read** is from how good he believes he is (5 % at a believed 85, +1.2 points a point below,
+  −4 % for a confident player, 2–45 %), compounding by year: a star's year one about 0.95, a depth player's about
+  0.6–0.7. Money a year away is worth 4 % less (3 % for the most financially ambitious).
+- **C32. Self-belief** is fixed per player (a hash, not dice each day): true potential plus noise (sd 8 at 21 → 1.5),
+  pushed up by ego and ambition, pulled down by a security need; up to 27 he expects to reach it in 3 seasons, older
+  players believe in today. His ask prices half the gap between today's market and the market at his believed
+  overall for the seasons he asks for. A young player (≤ 26) believing in 4+ more points with ego 13+ asks for a
+  2-year "prove it" deal. **Escalators** as the third answer come with milestone 5.
+- **C33. Comparables.** The table holds veteran deals, extensions and tags (not rookie deals, minimums or tenders),
+  money a year and guarantees at signing as shares of the cap when signed. His rank is how many rostered players at
+  his position are better (by their real overall) than he believes he is. Anchors as the design's table; the ask
+  becomes the larger of his own price and the anchor. The guarantee he asks for is the same band's guarantee; an
+  offer under 70 % of it is a lowball when the money is close (within the counter band), so an insulting offer stays
+  an insult. **AI GMs** offer the max-guarantee shape when the market's shape would be a guarantee lowball (the rest
+  of AI structure is milestone 5). Players "waiting for the market setter" isn't built (log only); the market
+  table is live, so leapfrogging follows by itself.
+- **C34. Seeding by position value** is the existing market seed (each position's top share, #34's stand-in) — no
+  change. **Soak checks added** (`contracts` group): top deals' guaranteed share at signing by QB / premium (Edge, OT,
+  WR, CB, DL) / other (75–85, 60–70, 45–55 %, placeholders), market resets a season (2–8).
+- **C35. Tuning after the first 10-season run** (guaranteed shares 74 % at premium and other positions, top-10 QBs
+  reaching FA 8 %, minimum deals 18.6 %):
+  - the market's own shape now guarantees by position value (bonus share and guaranteed years × 1.0 QB, 0.8 Edge /
+    OT / WR / CB / DL, 0.55 the rest; `structure.json guaranteeByValue`);
+  - his guarantee ask is at most 85 / 70 / 55 % of the deal by the same split, so guarantee anchors can't ratchet up
+    deal after deal;
+  - the AI's re-signing limit for a star or premium star is at least the comparables anchor at the team's own read of
+    his rank (the team prices from the same table, #45 A11);
+  - belief pricing only for players with leverage (a market of 2× the minimum or more): depth players sign near the
+    minimum whatever they believe;
+  - a guaranteed dollar is never worth less to him than the same dollar unguaranteed (a confident star's own keep
+    chance can top the 0.95 weight).

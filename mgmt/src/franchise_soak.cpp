@@ -11,6 +11,8 @@
 #include <map>
 #include <set>
 
+#include "footballmgmt/contract_value.h"
+
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/calendar.h"
@@ -502,6 +504,34 @@ void take_season_snapshot(World& w)
     cap["overCap"] = overCap;
     cap["june1"] = june1;
     cap["tight"] = tight;
+    // #45 soak: top deals signed since the last snapshot (top 5 money a year at the position), their guaranteed share at
+    // signing by position value; market resets (a position whose biggest deal was signed since)
+    {
+        std::map<std::string, std::vector<double>> guar;
+        int resets = 0;
+        std::set<std::string> keys;
+        for (const auto& [id, c] : w.contracts)
+            if (const Player* p = w.player(id)) keys.insert(position_key(*p));
+        for (const auto& k : keys) {
+            const auto& rows = market_table(w, k);
+            for (std::size_t i = 0; i < rows.size() && i < 5; ++i) {
+                const Contract& c = w.contracts.at(rows[i].playerId);
+                if (c.signedDay <= from) continue;
+                if (i == 0) ++resets;
+                Money total = 0;
+                for (const auto& y : c.years)
+                    if (!y.isVoid && !y.option) total += y.base + y.rosterBonus + y.workoutBonus;
+                for (const auto& b : c.bonuses) total += b.amount;
+                if (total <= 0) continue;
+                const std::string tier = k == "QB" ? "qb" : (k == "Edge" || k == "OT" || k == "WR" || k == "CB" || k == "DL") ? "premium" : "other";
+                guar[tier].push_back(static_cast<double>(guaranteed_at_signing(c)) / static_cast<double>(total) * 100.0);
+            }
+        }
+        Json gs;
+        for (const char* t : {"qb", "premium", "other"}) gs[t] = guar[t].empty() ? -1.0 : r2(mean(guar[t]));
+        cap["topGuarPct"] = gs;
+        cap["resets"] = resets;
+    }
     cap["deadPctMean"] = r2(mean(deadShare));
     cap["deadPctMax"] = deadShare.empty() ? 0.0 : r2(*std::max_element(deadShare.begin(), deadShare.end()));
     cap["deadTotalM"] = r2(dead / 1e6);
@@ -881,6 +911,19 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             }
         }
         add("cap", "Teams in cap hell (room under 2 % three seasons running)", hell, 0, 2, -1e18, 6);
+    }
+    // #45 (A11 soak): top deals' guaranteed share at signing by position value (placeholders to source), market resets
+    {
+        auto tierAvg = [&](const char* t) {
+            std::vector<double> v;
+            for (const Json* s : snaps)
+                if (s->at("cap").contains("topGuarPct") && s->at("cap").at("topGuarPct").at(t).get<double>() >= 0) v.push_back(s->at("cap").at("topGuarPct").at(t).get<double>());
+            return v.empty() ? 0.0 : mean(v);
+        };
+        add("contracts", "Top deals' guaranteed share at signing, QB (%)", tierAvg("qb"), 75, 85);
+        add("contracts", "Top deals' guaranteed share at signing, premium positions (%)", tierAvg("premium"), 60, 70);
+        add("contracts", "Top deals' guaranteed share at signing, other positions (%)", tierAvg("other"), 45, 55);
+        add("contracts", "Market resets a season (a position's biggest deal new)", avg([](const Json& s) { return s.at("cap").value("resets", 0.0); }), 2, 8);
     }
     // MG24P: the top contract in force at each position within about 20 % of its target share
     {

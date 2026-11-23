@@ -10,212 +10,216 @@ Daily legality: 3653 days checked, 0 with a roster or cap violation.
 
 | Area | Check | Value | Target | Verdict |
 |---|---|---|---|---|
-| ages | League mean age | 26.48 | 26.2-26.9 | ok |
-| ages | Starters' mean age | 27.13 | 26.8-27.6 | ok |
-| ages | Share aged 30+ (%) | 12.93 | 14-19 | **watch** |
-| ages | Share aged 33+ (%) | 2.27 | 3-6 | **watch** |
-| ages | Share aged 35+ (%) | 0.71 | 1-2.5 | **watch** |
-| ages | Oldest active | 36.60 | 40-43 | **watch** |
+| ages | League mean age | 26.31 | 26.2-26.9 | ok |
+| ages | Starters' mean age | 26.97 | 26.8-27.6 | ok |
+| ages | Share aged 30+ (%) | 11.14 | 14-19 | **watch** |
+| ages | Share aged 33+ (%) | 2.44 | 3-6 | **watch** |
+| ages | Share aged 35+ (%) | 1.12 | 1-2.5 | ok |
+| ages | Oldest active | 38.20 | 40-43 | **watch** |
 | ages | Players aged 40+ | 0.00 | 1-4 | **watch** |
-| ages | RB mean age | 25.49 | 25-25.8 | ok |
-| ages | LS mean age | 28.14 | 30-31.5 | **watch** |
-| ages | Rookies and first-year players per team | 9.16 | 7-11 | ok |
+| ages | RB mean age | 25.59 | 25-25.8 | ok |
+| ages | LS mean age | 29.08 | 30-31.5 | **watch** |
+| ages | Rookies and first-year players per team | 9.84 | 7-11 | ok |
 | careers | Median retirement age | 28.00 | 27-29 | ok |
 | careers | Median career (seasons) | 4.00 | 3-5 | ok |
-| careers | Mean career (seasons) | 4.96 | 4.5-6 | ok |
-| peaks | CB median overall peak age, careers of 4+ seasons (n=85) | 26.00 | 26-27 | ok |
-| peaks | DL median overall peak age, careers of 4+ seasons (n=58) | 28.00 | 27-29 | ok |
-| peaks | Edge median overall peak age, careers of 4+ seasons (n=46) | 26.00 | 26-28 | ok |
-| peaks | LB median overall peak age, careers of 4+ seasons (n=61) | 27.00 | 25-27 | ok |
-| peaks | OL median overall peak age, careers of 4+ seasons (n=86) | 28.00 | 27-29 | ok |
-| peaks | QB median overall peak age, careers of 4+ seasons (n=32) | 30.00 | 30-32 | ok |
-| peaks | RB median overall peak age, careers of 4+ seasons (n=80) | 26.00 | 25-26 | ok |
-| peaks | S median overall peak age, careers of 4+ seasons (n=57) | 27.00 | 27-28 | ok |
-| peaks | TE median overall peak age, careers of 4+ seasons (n=57) | 28.00 | 27-29 | ok |
-| peaks | WR median overall peak age, careers of 4+ seasons (n=74) | 27.00 | 26-27 | ok |
+| careers | Mean career (seasons) | 4.89 | 4.5-6 | ok |
+| peaks | CB median overall peak age, careers of 4+ seasons (n=93) | 26.00 | 26-27 | ok |
+| peaks | DL median overall peak age, careers of 4+ seasons (n=69) | 27.00 | 27-29 | ok |
+| peaks | Edge median overall peak age, careers of 4+ seasons (n=45) | 27.00 | 26-28 | ok |
+| peaks | LB median overall peak age, careers of 4+ seasons (n=61) | 26.00 | 25-27 | ok |
+| peaks | OL median overall peak age, careers of 4+ seasons (n=84) | 27.00 | 27-29 | ok |
+| peaks | QB median overall peak age, careers of 4+ seasons (n=32) | 29.00 | 30-32 | **watch** |
+| peaks | RB median overall peak age, careers of 4+ seasons (n=82) | 26.00 | 25-26 | ok |
+| peaks | S median overall peak age, careers of 4+ seasons (n=63) | 27.00 | 27-28 | ok |
+| peaks | TE median overall peak age, careers of 4+ seasons (n=51) | 27.00 | 27-29 | ok |
+| peaks | WR median overall peak age, careers of 4+ seasons (n=79) | 27.00 | 26-27 | ok |
 | rosters | Teams short of 53 at week 1 | 0.00 | 0-1 | ok |
 | cap | Teams over the cap at week 1 | 0.00 | 0-0 | ok |
-| cap | Mean cap use at week 1 (%) | 94.98 | 88-99 | ok |
-| cap | Restructures per team a season | 0.33 | 0.3-3 | ok |
-| cap | AI June-1 designations a season | 0.40 | 1-15 | **watch** |
-| cap | Teams in cap hell (room under 2 % three seasons running) | 1.00 | 0-2 | ok |
-| cap | Positions whose top contract is within 20 % of its share (last season) | 33.33 | 80-100 | **watch** |
-| cap | Mean dead money (% of cap) | 11.35 | 3-12 | ok |
-| churn | Player trades a year (incl. deadline deals) | 52.40 | 40-70 | ok |
+| cap | Mean cap use at week 1 (%) | 91.65 | 88-99 | ok |
+| cap | Restructures per team a season | 0.47 | 0.3-3 | ok |
+| cap | AI June-1 designations a season | 0.00 | 1-15 | **watch** |
+| cap | Teams in cap hell (room under 2 % three seasons running) | 0.00 | 0-2 | ok |
+| contracts | Top deals' guaranteed share at signing, QB (%) | 75.15 | 75-85 | ok |
+| contracts | Top deals' guaranteed share at signing, premium positions (%) | 68.44 | 60-70 | ok |
+| contracts | Top deals' guaranteed share at signing, other positions (%) | 56.87 | 45-55 | **watch** |
+| contracts | Market resets a season (a position's biggest deal new) | 6.80 | 2-8 | ok |
+| cap | Positions whose top contract is within 20 % of its share (last season) | 53.33 | 80-100 | **watch** |
+| cap | Mean dead money (% of cap) | 12.93 | 3-12 | **watch** |
+| churn | Player trades a year (incl. deadline deals) | 61.00 | 40-70 | ok |
 | churn | Pick trades a year (draft weekend and pick-only) | 36.00 | 25-40 | ok |
-| churn | Cap dumps a year | 6.80 | 2-6 | **watch** |
-| churn | All trades a year | 95.20 | 85-110 | ok |
-| churn | Free-agent signings a year | 972.80 | 300-1200 | ok |
-| churn | Holdouts and hold-ins a year | 3.00 | 2-6 | ok |
-| owner | GMs fired a year | 4.60 | 2-7 | ok |
+| churn | Cap dumps a year | 6.60 | 2-6 | **watch** |
+| churn | All trades a year | 103.60 | 85-110 | ok |
+| churn | Free-agent signings a year | 1007.60 | 300-1200 | ok |
+| churn | Holdouts and hold-ins a year | 4.40 | 2-6 | ok |
+| owner | GMs fired a year | 4.20 | 2-7 | ok |
 | business | Revenue spread, best / worst team | 1.26 | 1.3-2.6 | **watch** |
-| business | Mean home attendance (% of capacity) | 93.80 | 88-100 | ok |
+| business | Mean home attendance (% of capacity) | 93.72 | 88-100 | ok |
 | practice | Padded practices a team a season (AI 12-14) | 13.99 | 12-14 | ok |
 | practice | Practice limits broken a season | 0.00 | 0-0 | ok |
-| practice | Practice and camp injuries, share of all injuries (%) | 12.44 | 10-40 | ok |
-| practice | Out of shape at camp, a team | 2.87 | 1-3 | ok |
+| practice | Practice and camp injuries, share of all injuries (%) | 12.88 | 10-40 | ok |
+| practice | Out of shape at camp, a team | 2.70 | 1-3 | ok |
 | practice | Team-weeks stuck Tired 3+ weeks in a row | 0.00 | 0-0 | ok |
-| practice | Extra work stays, poorest personalities (%) | 36.72 | 15-45 | ok |
-| practice | Extra work stays, best personalities (%) | 78.78 | 75-96 | ok |
-| practice | Mean weekly practice grade | 58.60 | 55-66 | ok |
-| wear | RB peak wear, full-time starters | 0.64 | 0.65-0.95 | **watch** |
+| practice | Extra work stays, poorest personalities (%) | 36.48 | 15-45 | ok |
+| practice | Extra work stays, best personalities (%) | 78.62 | 75-96 | ok |
+| practice | Mean weekly practice grade | 58.52 | 55-66 | ok |
+| wear | RB peak wear, full-time starters | 0.61 | 0.65-0.95 | **watch** |
 | wear | OL peak wear, full-time starters | 0.59 | 0.5-0.75 | ok |
-| wear | WR peak wear, full-time starters | 0.30 | 0.3-0.5 | **watch** |
-| wear | QB peak wear, full-time starters | 0.38 | 0.25-0.45 | ok |
-| injuries | Injuries costing a game, a team a season (game, practice, camp) | 28.36 | 25-70 | ok |
-| injuries | Knocks (no game lost), a team a season | 17.84 | 15-60 | ok |
-| injuries | Major injuries (17+ games), a team a season | 1.84 | 0.3-2.5 | ok |
-| injuries | ACL tears, a team a season (research: about 2 or fewer) | 0.85 | 0.3-2 | ok |
-| injuries | Hamstrings, share of game-costing injuries (%; the most common) | 19.94 | 10-25 | ok |
-| joint | Teams holding joint practices (%; real share about 40-60) | 43.12 | 40-60 | ok |
+| wear | WR peak wear, full-time starters | 0.29 | 0.3-0.5 | **watch** |
+| wear | QB peak wear, full-time starters | 0.39 | 0.25-0.45 | ok |
+| injuries | Injuries costing a game, a team a season (game, practice, camp) | 28.54 | 25-70 | ok |
+| injuries | Knocks (no game lost), a team a season | 17.60 | 15-60 | ok |
+| injuries | Major injuries (17+ games), a team a season | 1.75 | 0.3-2.5 | ok |
+| injuries | ACL tears, a team a season (research: about 2 or fewer) | 0.74 | 0.3-2 | ok |
+| injuries | Hamstrings, share of game-costing injuries (%; the most common) | 19.86 | 10-25 | ok |
+| joint | Teams holding joint practices (%; real share about 40-60) | 40.00 | 40-60 | **watch** |
 | joint | Joint-practice scuffles a camp, league-wide | 0.80 | 1-8 | **watch** |
-| joint | Joint-practice brawls a camp, league-wide | 0.00 | 0-2 | ok |
-| reports | Own-player band at season end: weak reader minus strong (points) | 0.53 | 0.2-5 | ok |
-| reports | Shown-grade error: weak reader minus strong | 1.71 | 0.5-6 | ok |
+| joint | Joint-practice brawls a camp, league-wide | 0.20 | 0-2 | ok |
+| reports | Own-player band at season end: weak reader minus strong (points) | 0.88 | 0.2-5 | ok |
+| reports | Shown-grade error: weak reader minus strong | 1.82 | 0.5-6 | ok |
 | reports | Practice-report holders chronically overloaded (150 %+) | 0.00 | 0-0 | ok |
-| reports | Weekly notes flagged notable (%) | 23.08 | 10-50 | ok |
-| fog | Coverage by draft day: deep (75 %+), prospects a team (~50 of ~384) | 46.90 | 35-65 | ok |
-| fog | Coverage by draft day: fundamental (50-75 %), a team (~120) | 92.11 | 90-150 | ok |
-| fog | Coverage by draft day: light (25-50 %), a team (~140) | 152.47 | 105-175 | ok |
-| fog | Coverage by draft day: floor only (under 25 %), a team (~75) | 92.51 | 50-110 | ok |
-| fog | Round-1 prospects' football % at the draft (about 80) | 83.72 | 68-92 | ok |
-| fog | Day-3 prospects' football % at the draft (about 40) | 34.91 | 30-52 | ok |
-| fog | Round-1 prospects' character % at the draft (about 50) | 54.62 | 38-62 | ok |
+| reports | Weekly notes flagged notable (%) | 22.74 | 10-50 | ok |
+| fog | Coverage by draft day: deep (75 %+), prospects a team (~50 of ~384) | 47.17 | 35-65 | ok |
+| fog | Coverage by draft day: fundamental (50-75 %), a team (~120) | 92.78 | 90-150 | ok |
+| fog | Coverage by draft day: light (25-50 %), a team (~140) | 152.40 | 105-175 | ok |
+| fog | Coverage by draft day: floor only (under 25 %), a team (~75) | 91.66 | 50-110 | ok |
+| fog | Round-1 prospects' football % at the draft (about 80) | 83.81 | 68-92 | ok |
+| fog | Day-3 prospects' football % at the draft (about 40) | 35.04 | 30-52 | ok |
+| fog | Round-1 prospects' character % at the draft (about 50) | 54.67 | 38-62 | ok |
 | fog | Day-3 prospects' character % at the draft (about 15) | 7.27 | 5-27 | ok |
-| fog | Round-1 prospects' medical % at the draft (about 70) | 70.73 | 58-82 | ok |
+| fog | Round-1 prospects' medical % at the draft (about 70) | 70.79 | 58-82 | ok |
 | fog | Day-3 prospects' medical % at the draft (about 50) | 50.53 | 40-62 | ok |
-| fog | Strong notes found on prospects at 75 %+ (%; about 90 with an average scout) | 88.88 | 80-97 | ok |
-| fog | Wrong notes, share of notes found (%; about 3) | 3.51 | 1-6 | ok |
+| fog | Strong notes found on prospects at 75 %+ (%; about 90 with an average scout) | 88.86 | 80-97 | ok |
+| fog | Wrong notes, share of notes found (%; about 3) | 3.47 | 1-6 | ok |
 | fog | Interviews used, most by one team (cap 45) | 45.00 | 35-45 | ok |
 | fog | Visits used, most by one team (cap 30) | 30.00 | 25-30 | ok |
-| fog | Own year-4+ players (a season+ with you) exact by week 4 (%; 60-90) | 87.42 | 60-90 | ok |
-| fog | Own year-4+ players (a season+ with you) exact by season end (%; about 100) | 92.13 | 90-100 | ok |
+| fog | Own year-4+ players (a season+ with you) exact by week 4 (%; 60-90) | 86.84 | 60-90 | ok |
+| fog | Own year-4+ players (a season+ with you) exact by season end (%; about 100) | 91.96 | 90-100 | ok |
 | fog | Own players in years 2-3 exact at season end (%; never) | 0.00 | 0-0 | ok |
-| fog | Rookies' half-width at season end (+/-3-8) | 4.75 | 3-8 | ok |
+| fog | Rookies' half-width at season end (+/-3-8) | 4.72 | 3-8 | ok |
 | fog | Year-2 half-width at season end, a season+ with you (+/-2-3) | 2.00 | 2-3.2 | ok |
-| fog | Year-3 half-width at season end, a season+ with you (+/-1-2) | 1.02 | 1-2.2 | ok |
-| ai | Top-3 % players traded for a package whose two best assets are under half of him | 2.00 | 0-0 | **watch** |
-| ai | Scripted hauls (2 firsts + 2 seconds + a starter for a star) accepted (share; near half, Rob 2026-11-21) | 0.48 | 0.35-0.65 | ok |
-| ai | Scripted hauls by GM: the wider acceptance gap between halves (win-now lean, picks lean; points) | 21.92 | 10-70 | ok |
-| ai | AI trade values vs truth, rank correlation (fog works, not random) | 0.66 | 0.6-0.98 | ok |
-| ai | Teams under 10 % playoff odds at the deadline that sell (%) | 95.00 | 50-100 | ok |
-| ai | Young stars (26 or under, top 3 %) traded by teams under 10 % odds, a season | 0.10 | 0-2 | ok |
-| ai | Top-10 QB / WR / CB / Edge / LT reaching free agency (%) | 1.40 | 0-5 | ok |
-| ai | Top-10 QB reaching free agency (%) | 3.00 | 0-5 | ok |
-| ai | Top-10 WR reaching free agency (%) | 1.00 | 0-5 | ok |
-| ai | Top-10 CB reaching free agency (%) | 1.00 | 0-5 | ok |
+| fog | Year-3 half-width at season end, a season+ with you (+/-1-2) | 1.01 | 1-2.2 | ok |
+| ai | Top-3 % players traded for a package whose two best assets are under half of him | 0.00 | 0-0 | ok |
+| ai | Scripted hauls (2 firsts + 2 seconds + a starter for a star) accepted (share; near half, Rob 2026-11-21) | 0.43 | 0.35-0.65 | ok |
+| ai | Scripted hauls by GM: the wider acceptance gap between halves (win-now lean, picks lean; points) | 10.11 | 10-70 | ok |
+| ai | AI trade values vs truth, rank correlation (fog works, not random) | 0.65 | 0.6-0.98 | ok |
+| ai | Teams under 10 % playoff odds at the deadline that sell (%) | 100.00 | 50-100 | ok |
+| ai | Young stars (26 or under, top 3 %) traded by teams under 10 % odds, a season | 0.00 | 0-2 | ok |
+| ai | Top-10 QB / WR / CB / Edge / LT reaching free agency (%) | 3.80 | 0-5 | ok |
+| ai | Top-10 QB reaching free agency (%) | 6.00 | 0-5 | **watch** |
+| ai | Top-10 WR reaching free agency (%) | 6.00 | 0-5 | **watch** |
+| ai | Top-10 CB reaching free agency (%) | 5.00 | 0-5 | ok |
 | ai | Top-10 Edge reaching free agency (%) | 1.00 | 0-5 | ok |
 | ai | Top-10 LT reaching free agency (%) | 1.00 | 0-5 | ok |
-| ai | Unsigned veterans' asks after 3 weeks: down from the opening (%) | 34.06 | 20-40 | ok |
-| ai | FA signings at or near the minimum (%) | 22.48 | 25-35 | **watch** |
-| ai | FA spend, share of room: spends fifth minus thrifty fifth (points) | 59.20 | 15-1e+18 | ok |
-| ai | Trades a season: aggressive fifth minus cautious fifth | 1.48 | 0.3-1e+18 | ok |
-| league | Deadline-day trades | 7.00 | 6-10 | ok |
-| league | AI in-season signings and claims per team a season | 11.74 | 8-20 | ok |
+| ai | Unsigned veterans' asks after 3 weeks: down from the opening (%) | 33.19 | 20-40 | ok |
+| ai | FA signings at or near the minimum (%) | 20.75 | 25-35 | **watch** |
+| ai | FA spend, share of room: spends fifth minus thrifty fifth (points) | 30.52 | 15-1e+18 | ok |
+| ai | Trades a season: aggressive fifth minus cautious fifth | 1.18 | 0.3-1e+18 | ok |
+| league | Deadline-day trades | 10.70 | 6-10 | **watch** |
+| league | AI in-season signings and claims per team a season | 14.04 | 8-20 | ok |
 | league | Moves with a reason code (%) | 100.00 | 99.9-100 | ok |
-| league | Headlines a week in season | 9.42 | 6-10 | ok |
+| league | Headlines a week in season | 8.57 | 6-10 | ok |
 | league | Headlines naming a low-profile player (public profile under a starter's) | 0.00 | 0-0 | ok |
-| league | Injury-report bends, share of listed players (%; about 10) | 9.81 | 6-15 | ok |
+| league | Injury-report bends, share of listed players (%; about 10) | 9.93 | 6-15 | ok |
 | league | Out players listed healthy (never) | 0.00 | 0-0 | ok |
-| league | Needs filled twice in one week, in season (a season) | 4.40 | 0-10 | ok |
-| fog | Waiver claims a season (about 230) | 230.70 | 180-280 | ok |
-| fog | Trades a season (about 90) | 96.90 | 75-110 | ok |
-| fog | Claimed or traded-for players worse than the acquiring team's read (%) | 52.06 | 30-60 | ok |
-| fog | Claims + players traded for, a team-season: aggressive fifth minus cautious fifth (more fliers) | 4.89 | 0.5-1e+18 | ok |
-| fog | Worse than the read (%): aggressive fifth minus cautious fifth (more misses) | 18.15 | 5-1e+18 | ok |
-| fog | Reaching the market: mean chance shown minus the share that happened (points) | -13.04 | -8-8 | **watch** |
-| fog | Reaching the market: Likely-or-more come true minus Unlikely-or-less (points) | 58.34 | 40-100 | ok |
+| league | Needs filled twice in one week, in season (a season) | 4.60 | 0-10 | ok |
+| fog | Waiver claims a season (about 230) | 275.40 | 180-280 | ok |
+| fog | Trades a season (about 90) | 106.90 | 75-110 | ok |
+| fog | Claimed or traded-for players worse than the acquiring team's read (%) | 49.35 | 30-60 | ok |
+| fog | Claims + players traded for, a team-season: aggressive fifth minus cautious fifth (more fliers) | 3.75 | 0.5-1e+18 | ok |
+| fog | Worse than the read (%): aggressive fifth minus cautious fifth (more misses) | 17.48 | 5-1e+18 | ok |
+| fog | Reaching the market: mean chance shown minus the share that happened (points) | -17.79 | -8-8 | **watch** |
+| fog | Reaching the market: Likely-or-more come true minus Unlikely-or-less (points) | 57.16 | 40-100 | ok |
 | fog | Declaring: mean chance shown minus the share that happened (points) | 2.06 | -8-8 | ok |
 | fog | Declaring: Likely-or-more come true minus Unlikely-or-less (points) | 51.21 | 40-100 | ok |
-| fog | Belief error at camp opening, own players who changed 3+ since last season (regression hidden: 2+) | 3.22 | 2-6 | ok |
+| fog | Belief error at camp opening, own players who changed 3+ since last season (regression hidden: 2+) | 3.14 | 2-6 | ok |
 | fog | Narrowest own potential band (never exact: 4+) | 4.00 | 4-30 | ok |
-| health | Mean overall of rostered players | 69.61 | 60-72 | ok |
-| health | Rostered players rated 90+ | 9.80 | 20-80 | **watch** |
-| draft | Rookie overall, round 1 (median; #2 about 69, arrivals 60-79) | 68.45 | 66-72 | ok |
-| draft | Rookie overall potential, round 1 (median; about 84) | 82.40 | 81-87 | ok |
-| draft | Rookie overall, rounds 2-3 (median; about 62) | 62.40 | 59-65 | ok |
-| draft | Rookie overall, rounds 4-7 (median; about 56) | 57.00 | 53-59 | ok |
-| draft | Undrafted overall (median; about 50) | 48.90 | 47-53 | ok |
+| health | Mean overall of rostered players | 69.12 | 60-72 | ok |
+| health | Rostered players rated 90+ | 10.60 | 20-80 | **watch** |
+| draft | Rookie overall, round 1 (median; #2 about 69, arrivals 60-79) | 67.95 | 66-72 | ok |
+| draft | Rookie overall potential, round 1 (median; about 84) | 82.00 | 81-87 | ok |
+| draft | Rookie overall, rounds 2-3 (median; about 62) | 62.25 | 59-65 | ok |
+| draft | Rookie overall, rounds 4-7 (median; about 56) | 57.20 | 53-59 | ok |
+| draft | Undrafted overall (median; about 50) | 48.80 | 47-53 | ok |
 | development | Arrives within 6 of potential, % of a class (about 20) | 26.47 | 15-25 | **watch** |
 | development | Room 15+, % of a class (about 25) | 28.56 | 20-30 | ok |
 | development | Room 3 or less, % of a class (about 5) | 2.40 | 2-8 | ok |
 | development | Most growth after year 3 (back-loaded timing), % (about 10) | 10.75 | 6-14 | ok |
 | development | Peak ends 2+ years before his position's base, % (about 10) | 11.19 | 6-14 | ok |
 | development | Peak ends 2+ years after his position's base, % (about 10) | 11.00 | 6-14 | ok |
-| development | Peak ends 2+ years early, r1 minus the class (points) | 0.68 | -8-8 | ok |
-| development | Peak ends 2+ years late, r1 minus the class (points) | -0.37 | -8-8 | ok |
-| development | Peak ends 2+ years early, r4-7 minus the class (points) | 0.90 | -8-8 | ok |
-| development | Peak ends 2+ years late, r4-7 minus the class (points) | -1.17 | -8-8 | ok |
+| development | Peak ends 2+ years early, r1 minus the class (points) | -1.19 | -8-8 | ok |
+| development | Peak ends 2+ years late, r1 minus the class (points) | 2.44 | -8-8 | ok |
+| development | Peak ends 2+ years early, r4-7 minus the class (points) | 0.11 | -8-8 | ok |
+| development | Peak ends 2+ years late, r4-7 minus the class (points) | -1.14 | -8-8 | ok |
 | development | A 95+ rating on a sub-75 overall, a class (about 1-2) | 20.90 | 0.5-4 | **watch** |
 | draft | Bodies outside their position's limits, a class | 0.00 | 0-0 | ok |
 | draft | International share of a class (%; 3.5 in 2027, +0.5 a decade) | 4.23 | 2-7 | ok |
 | draft | Juniors, % of a class (28) | 26.53 | 24-32 | ok |
 | draft | Group talent spread within a class over the class-to-class spread (groups swing more) | 2.85 | 1.5-10 | ok |
-| stars | Rostered players 85+ | 67.80 | 50-200 | ok |
+| stars | Rostered players 85+ | 65.40 | 50-200 | ok |
 | stars | Rostered players above potential + 3 (never) | 0.00 | 0-0 | ok |
-| stars | Rostered 27+ within 2 of their potential (%) | 72.13 | 40-85 | ok |
-| stars | CB share of 85+ players / roster share (position-tiers.md) | 0.82 | 0.8-1.2 | ok |
-| stars | Edge share of 85+ players / roster share (position-tiers.md) | 1.46 | 0.8-1.2 | **watch** |
-| stars | LB share of 85+ players / roster share (position-tiers.md) | 0.92 | 0.5-0.9 | **watch** |
-| stars | OL share of 85+ players / roster share (position-tiers.md) | 0.98 | 0.8-1.2 | ok |
-| stars | QB share of 85+ players / roster share (position-tiers.md) | 0.96 | 1.2-1.5 | **watch** |
-| stars | RB share of 85+ players / roster share (position-tiers.md) | 0.62 | 1.2-1.5 | **watch** |
-| stars | S share of 85+ players / roster share (position-tiers.md) | 0.66 | 0.65-1.05 | ok |
-| stars | TE share of 85+ players / roster share (position-tiers.md) | 0.99 | 0.5-0.9 | **watch** |
-| stars | WR share of 85+ players / roster share (position-tiers.md) | 1.00 | 1.1-1.4 | **watch** |
-| injuries | Players still owed injury points at week 1 | 296.40 | 20-400 | ok |
-| injuries | Lasting potential damage a season, league-wide | 52.00 | 5-120 | ok |
-| schemes | Team scheme knowledge, offence (mean, 1-20) | 12.78 | 9-16 | ok |
-| schemes | Team scheme knowledge, defence (mean, 1-20) | 12.03 | 9-16 | ok |
-| schemes | Expert players in their team's scheme (%; rare outside long-tenured staffs) | 3.14 | 1-20 | ok |
-| outliers | Elite (88+) into his mid-30s at a non-QB position, per 10 seasons (2-4) | 1.00 | 2-4 | **watch** |
-| outliers | Elite (85+) by 22, per 10 seasons (3-5) | 3.00 | 3-5 | ok |
-| outliers | Bloomer from nowhere (undrafted / round 5+ to top 10 at his group), per 10 seasons (3-6) | 9.00 | 3-6 | **watch** |
-| outliers | Early cliff (an 80+ player finished by 27), per 10 seasons (3-5) | 5.00 | 3-5 | ok |
-| trend | Mean age change a season | 0.04 | -0.1-0.1 | ok |
-| trend | Share 33+ change a season (points) | -0.45 | -0.4-0.4 | **watch** |
-| trend | Mean overall change a season | -0.13 | -0.1-0.1 | **watch** |
+| stars | Rostered 27+ within 2 of their potential (%) | 70.49 | 40-85 | ok |
+| stars | CB share of 85+ players / roster share (position-tiers.md) | 0.85 | 0.8-1.2 | ok |
+| stars | Edge share of 85+ players / roster share (position-tiers.md) | 1.38 | 0.8-1.2 | **watch** |
+| stars | LB share of 85+ players / roster share (position-tiers.md) | 0.79 | 0.5-0.9 | ok |
+| stars | OL share of 85+ players / roster share (position-tiers.md) | 1.08 | 0.8-1.2 | ok |
+| stars | QB share of 85+ players / roster share (position-tiers.md) | 1.07 | 1.2-1.5 | **watch** |
+| stars | RB share of 85+ players / roster share (position-tiers.md) | 0.78 | 1.2-1.5 | **watch** |
+| stars | S share of 85+ players / roster share (position-tiers.md) | 0.73 | 0.65-1.05 | ok |
+| stars | TE share of 85+ players / roster share (position-tiers.md) | 1.11 | 0.5-0.9 | **watch** |
+| stars | WR share of 85+ players / roster share (position-tiers.md) | 0.77 | 1.1-1.4 | **watch** |
+| injuries | Players still owed injury points at week 1 | 295.00 | 20-400 | ok |
+| injuries | Lasting potential damage a season, league-wide | 48.60 | 5-120 | ok |
+| schemes | Team scheme knowledge, offence (mean, 1-20) | 12.57 | 9-16 | ok |
+| schemes | Team scheme knowledge, defence (mean, 1-20) | 11.94 | 9-16 | ok |
+| schemes | Expert players in their team's scheme (%; rare outside long-tenured staffs) | 2.89 | 1-20 | ok |
+| outliers | Elite (88+) into his mid-30s at a non-QB position, per 10 seasons (2-4) | 0.00 | 2-4 | **watch** |
+| outliers | Elite (85+) by 22, per 10 seasons (3-5) | 4.00 | 3-5 | ok |
+| outliers | Bloomer from nowhere (undrafted / round 5+ to top 10 at his group), per 10 seasons (3-6) | 8.00 | 3-6 | **watch** |
+| outliers | Early cliff (an 80+ player finished by 27), per 10 seasons (3-5) | 7.00 | 3-5 | **watch** |
+| trend | Mean age change a season | 0.01 | -0.1-0.1 | ok |
+| trend | Share 33+ change a season (points) | -0.38 | -0.4-0.4 | ok |
+| trend | Mean overall change a season | -0.17 | -0.1-0.1 | **watch** |
 | invariants | Days checked with a roster or cap violation | 0.00 | 0-0 | ok |
 
 ## Season by season
 
 | Season | Mean age | Starters | 30+ % | 33+ % | 40+ | Oldest | Rookies / team | Mean ovr | 90+ | Short teams | Cap use % | Dead % | Over cap | Signings | Trades | Holdouts | Retired (median age, career) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2027 | 26.45 | 27.6 | 23 | 6.78 | 1 | 40 | 12.91 | 69.42 | 13 | 0 | 95.48 | 8.95 | 0 | 18 | 47 | 0 | 0 (0, 0) |
-| 2028 | 26.03 | 26.91 | 17.75 | 4.36 | 0 | 37 | 8.75 | 69.58 | 18 | 0 | 95.61 | 11.88 | 0 | 801 | 93 | 3 | 386 (32, 10) |
-| 2029 | 25.92 | 26.71 | 14.74 | 3.48 | 0 | 38 | 9.81 | 69.48 | 17 | 0 | 95.71 | 10.73 | 0 | 961 | 59 | 1 | 246 (29, 7) |
-| 2030 | 25.96 | 26.7 | 13.44 | 2.95 | 0 | 36 | 9.38 | 69.5 | 16 | 0 | 93.81 | 9.88 | 0 | 829 | 38 | 1 | 243 (27, 4) |
-| 2031 | 26.1 | 26.86 | 12.56 | 3.07 | 0 | 39 | 9.25 | 69.64 | 13 | 0 | 94.69 | 12.2 | 0 | 934 | 47 | 5 | 296 (26, 3) |
-| 2032 | 26.33 | 27.03 | 11.67 | 3.24 | 0 | 36 | 8.31 | 69.84 | 11 | 0 | 95.88 | 12.79 | 0 | 900 | 63 | 0 | 299 (27, 3) |
-| 2033 | 26.49 | 27.11 | 11.26 | 2.59 | 0 | 37 | 8.69 | 69.7 | 10 | 0 | 94.95 | 10.02 | 0 | 1025 | 57 | 3 | 342 (27, 3) |
-| 2034 | 26.54 | 27.11 | 11.91 | 2.48 | 0 | 38 | 9.75 | 69.67 | 9 | 0 | 95.01 | 10.84 | 0 | 990 | 55 | 7 | 298 (28, 3) |
-| 2035 | 26.47 | 27.14 | 13.03 | 1.53 | 0 | 36 | 9.66 | 69.63 | 11 | 0 | 94.64 | 10.04 | 0 | 929 | 60 | 3 | 358 (28, 3) |
-| 2036 | 26.55 | 27.26 | 16.8 | 1.53 | 0 | 36 | 9.38 | 69.21 | 8 | 0 | 94.42 | 13.07 | 0 | 1020 | 61 | 2 | 335 (28, 3) |
+| 2027 | 26.37 | 27.48 | 22.05 | 6.43 | 1 | 40 | 12.72 | 69.31 | 15 | 0 | 94.95 | 9.44 | 0 | 15 | 51 | 0 | 0 (0, 0) |
+| 2028 | 26 | 26.82 | 17.87 | 4.48 | 0 | 37 | 9.13 | 69.38 | 18 | 0 | 95.15 | 10.67 | 0 | 822 | 76 | 4 | 391 (32, 10) |
+| 2029 | 25.84 | 26.66 | 14.03 | 3.36 | 0 | 38 | 9.47 | 69.29 | 17 | 0 | 94.66 | 9.11 | 0 | 1013 | 62 | 1 | 232 (28, 6) |
+| 2030 | 25.88 | 26.61 | 12.44 | 3.01 | 0 | 38 | 9.41 | 69.43 | 15 | 0 | 91.45 | 10.23 | 0 | 892 | 61 | 2 | 278 (27, 5) |
+| 2031 | 26.05 | 26.74 | 11.79 | 3.07 | 0 | 38 | 9.19 | 69.39 | 13 | 0 | 93.98 | 11.31 | 0 | 938 | 80 | 6 | 305 (27, 3) |
+| 2032 | 26.27 | 26.86 | 10.61 | 3.24 | 0 | 38 | 8.31 | 69.51 | 10 | 0 | 92.64 | 11.91 | 0 | 1096 | 71 | 7 | 307 (27, 3) |
+| 2033 | 26.34 | 26.97 | 9.79 | 2.89 | 0 | 39 | 9.53 | 69.31 | 10 | 0 | 90.9 | 12.52 | 0 | 964 | 61 | 5 | 307 (27, 3) |
+| 2034 | 26.35 | 26.95 | 10.2 | 2.24 | 0 | 39 | 10.75 | 69.06 | 11 | 0 | 91.46 | 13.34 | 0 | 951 | 71 | 2 | 345 (27, 3) |
+| 2035 | 26.19 | 26.93 | 10.67 | 2.12 | 0 | 38 | 11.47 | 68.83 | 12 | 0 | 92.75 | 13.66 | 0 | 975 | 82 | 5 | 335 (28, 3) |
+| 2036 | 26.4 | 27.12 | 14.45 | 1.71 | 0 | 37 | 9.16 | 68.9 | 10 | 0 | 90.49 | 13.23 | 0 | 1052 | 53 | 3 | 389 (28, 3) |
 
 ## Claims and trades by GM type (the AI's risk read)
 
-Each AI team reads other teams' players at a quantile of its band, set by its GM's aggressive scale (policy.json value.riskQuantile). "Worse" = his true overall that day is below the acquiring team's read of him (at its quantile). Fifths of the team-seasons' aggressive scale: cautious <= 8, middle 11-13, aggressive >= 17. Over 10 seasons: 230.7 claims and 96.9 trades a season; 52.06 % of acquisitions worse than the read (mean read minus truth 0.24).
+Each AI team reads other teams' players at a quantile of its band, set by its GM's aggressive scale (policy.json value.riskQuantile). "Worse" = his true overall that day is below the acquiring team's read of him (at its quantile). Fifths of the team-seasons' aggressive scale: cautious <= 8, middle 11-13, aggressive >= 16. Over 10 seasons: 275.4 claims and 106.9 trades a season; 49.35 % of acquisitions worse than the read (mean read minus truth -0.1).
 
 | GM fifth | Team-seasons | Claims a team-season | Players traded for a team-season | Acquisitions | Worse than the read % | Mean read minus truth |
 |---|---|---|---|---|---|---|
-| cautious | 84 | 5.13 | 2.48 | 639 | 43.97 | -0.78 |
-| middle | 82 | 7.66 | 2.8 | 858 | 48.48 | -0.07 |
-| aggressive | 68 | 8.6 | 3.9 | 850 | 62.12 | 1.42 |
+| cautious | 96 | 7.48 | 2.72 | 979 | 37.59 | -1.19 |
+| middle | 90 | 9.43 | 3.77 | 1188 | 51.85 | 0.05 |
+| aggressive | 75 | 9.43 | 4.52 | 1046 | 55.07 | 0.46 |
 
 ## Trades by kind and holdouts (MG24M)
 
 | Season | Player trades | Deadline deals | Cap dumps | Pick trades | Holdouts | Hold-ins | Early core extensions | Room extensions | Cash-floor payments (team, league share) |
 |---|---|---|---|---|---|---|---|---|---|
-| 2027 | 46 | 0 | 1 | 36 | 0 | 0 | 5 | 0 | 0, 0 |
-| 2028 | 85 | 9 | 8 | 36 | 0 | 3 | 6 | 0 | 0, 0 |
-| 2029 | 56 | 9 | 3 | 36 | 0 | 1 | 4 | 0 | 0, 0 |
-| 2030 | 35 | 2 | 3 | 36 | 0 | 1 | 20 | 0 | 0, 0 |
-| 2031 | 43 | 5 | 4 | 36 | 0 | 5 | 14 | 0 | 0, 0 |
-| 2032 | 53 | 6 | 10 | 36 | 0 | 0 | 5 | 0 | 0, 0 |
-| 2033 | 54 | 13 | 3 | 36 | 0 | 3 | 8 | 0 | 0, 0 |
-| 2034 | 51 | 11 | 4 | 36 | 0 | 7 | 5 | 3 | 0, 0 |
-| 2035 | 54 | 12 | 6 | 36 | 0 | 3 | 4 | 0 | 0, 0 |
-| 2036 | 50 | 8 | 11 | 36 | 0 | 2 | 9 | 0 | 0, 0 |
+| 2027 | 50 | 0 | 1 | 36 | 0 | 0 | 3 | 0 | 0, 0 |
+| 2028 | 74 | 9 | 2 | 36 | 0 | 4 | 7 | 0 | 0, 0 |
+| 2029 | 59 | 9 | 3 | 36 | 0 | 1 | 3 | 4 | 0, 0 |
+| 2030 | 60 | 7 | 1 | 36 | 0 | 2 | 17 | 7 | 0, 0 |
+| 2031 | 74 | 15 | 6 | 36 | 1 | 5 | 16 | 3 | 2, 0 |
+| 2032 | 64 | 10 | 7 | 36 | 0 | 7 | 6 | 8 | 0, 0 |
+| 2033 | 50 | 6 | 11 | 36 | 2 | 3 | 11 | 11 | 0, 0 |
+| 2034 | 65 | 10 | 6 | 36 | 0 | 2 | 7 | 5 | 0, 0 |
+| 2035 | 75 | 19 | 7 | 36 | 0 | 5 | 5 | 3 | 2, 0 |
+| 2036 | 51 | 9 | 2 | 36 | 0 | 3 | 7 | 10 | 0, 0 |
 
 ## Free-agent prices by position (MG24M, report only), seasons 2032-2036
 
@@ -223,49 +227,49 @@ APY as % of the cap. Model = market.json's value for a player of the top five's 
 
 | Position | Signings | Top 5 | Top 10 | Median | 90th pct | Model | Top-5 overall / age |
 |---|---|---|---|---|---|---|---|
-| CB | 155 | 4.7 | 4.15 | 1.12 | 2.61 | 4.76 | 78.8 / 26.6 |
-| DL | 274 | 7.15 | 6.62 | 1.18 | 3.35 | 6.24 | 81 / 29.2 |
-| Edge | 113 | 7.31 | 5.89 | 1.7 | 3.62 | 6.33 | 77.8 / 29.4 |
-| FB | 43 | 0.71 | 0.68 | 0.48 | 0.67 | 0.53 | 73.8 / 28.2 |
-| K | 60 | 1.58 | 1.44 | 0.54 | 1.37 | 1.42 | 83 / 32.8 |
-| LB | 145 | 3.1 | 2.79 | 0.56 | 2.05 | 2.87 | 78 / 29.6 |
-| LS | 54 | 0.58 | 0.56 | 0.38 | 0.54 | 0.36 | 73.4 / 30.8 |
-| OL | 282 | 6.9 | 6.49 | 1.16 | 2.8 | 6.12 | 83.6 / 28.8 |
-| P | 86 | 1.1 | 0.99 | 0.57 | 0.79 | 1.01 | 84.8 / 33.8 |
-| QB | 72 | 5.97 | 5.24 | 1.85 | 4.16 | 7.58 | 76.6 / 30.6 |
-| RB | 79 | 3.73 | 3 | 0.44 | 1.94 | 3.81 | 80.8 / 26 |
-| S | 160 | 5.18 | 3.99 | 0.92 | 2.13 | 4.85 | 82.8 / 29.6 |
-| TE | 121 | 3.03 | 2.34 | 0.63 | 1.33 | 3.01 | 80.2 / 31.4 |
-| WR | 172 | 7.8 | 6.27 | 1.3 | 2.92 | 7.99 | 82.6 / 30.4 |
+| CB | 58 | 7.16 | 5.68 | 1.49 | 4.99 | 5.24 | 80.4 / 27.8 |
+| DL | 177 | 7.49 | 6.7 | 1.93 | 4.64 | 7.3 | 82.8 / 28.6 |
+| Edge | 36 | 8.5 | 6.15 | 2.3 | 4.38 | 7.54 | 80 / 27.6 |
+| FB | 27 | 0.75 | 0.69 | 0.49 | 0.7 | 0.59 | 76.4 / 29.2 |
+| K | 19 | 1.38 | 1.21 | 0.9 | 1.35 | 1.15 | 79 / 31.2 |
+| LB | 97 | 3.04 | 2.69 | 0.81 | 2.04 | 2.71 | 77 / 28.6 |
+| LS | 43 | 0.64 | 0.59 | 0.39 | 0.57 | 0.39 | 76.4 / 31.4 |
+| OL | 222 | 7.97 | 6.92 | 1.43 | 3.33 | 7.47 | 86.6 / 31.4 |
+| P | 42 | 1.11 | 1.01 | 0.71 | 0.97 | 0.94 | 83 / 35 |
+| QB | 53 | 6.31 | 5.32 | 2.41 | 4.45 | 7.74 | 76.8 / 28.8 |
+| RB | 18 | 1.52 | 1.07 | 0.53 | 1.52 | 2.23 | 74 / 28.6 |
+| S | 63 | 5.82 | 4.73 | 1.08 | 3.32 | 4.64 | 81.8 / 28.8 |
+| TE | 58 | 4.7 | 3.82 | 0.99 | 3.21 | 4.23 | 84.6 / 30 |
+| WR | 85 | 11.06 | 9.42 | 1.62 | 5.75 | 8.16 | 82.8 / 27.8 |
 
 ### Stars (85+) at free agency
 
 | Season | Reached FA | Tagged | Extended in the 12 months before |
 |---|---|---|---|
 | 2027 | 0 | 0 | 0 |
-| 2028 | 11 | 13 | 20 |
-| 2029 | 8 | 8 | 24 |
-| 2030 | 8 | 9 | 12 |
-| 2031 | 12 | 13 | 27 |
-| 2032 | 8 | 8 | 15 |
-| 2033 | 5 | 11 | 12 |
-| 2034 | 4 | 13 | 21 |
-| 2035 | 5 | 12 | 14 |
-| 2036 | 4 | 11 | 18 |
+| 2028 | 10 | 10 | 17 |
+| 2029 | 7 | 10 | 24 |
+| 2030 | 6 | 7 | 14 |
+| 2031 | 9 | 14 | 23 |
+| 2032 | 7 | 12 | 25 |
+| 2033 | 8 | 16 | 23 |
+| 2034 | 5 | 14 | 19 |
+| 2035 | 6 | 11 | 24 |
+| 2036 | 5 | 10 | 12 |
 
 ### Veterans 30+ on the market: when they signed
 
 | Season | Veterans | Anchor % of market (anchored only) | FA week 1 | Rest of FA | Camp | Cut-down | Weeks 1-4 | Later | Never |
 |---|---|---|---|---|---|---|---|---|---|
-| 2028 | 219 | 9.91 | 49 | 161 | 0 | 0 | 4 | 1 | 4 |
-| 2029 | 189 | 0.56 | 31 | 126 | 2 | 0 | 0 | 1 | 29 |
-| 2030 | 159 | 6.17 | 39 | 109 | 1 | 0 | 1 | 0 | 9 |
-| 2031 | 139 | 1.5 | 26 | 100 | 1 | 2 | 2 | 1 | 7 |
-| 2032 | 145 | 32.26 | 25 | 102 | 3 | 2 | 2 | 1 | 10 |
-| 2033 | 146 | 10.26 | 18 | 108 | 1 | 0 | 2 | 1 | 16 |
-| 2034 | 143 | 5.41 | 23 | 108 | 0 | 4 | 0 | 1 | 7 |
-| 2035 | 163 | 9.46 | 30 | 108 | 4 | 0 | 0 | 6 | 15 |
-| 2036 | 176 | 5.71 | 29 | 137 | 0 | 0 | 0 | 3 | 7 |
+| 2028 | 212 | 7.92 | 38 | 158 | 1 | 2 | 2 | 1 | 10 |
+| 2029 | 213 | 8.44 | 19 | 112 | 7 | 0 | 3 | 2 | 70 |
+| 2030 | 155 | 9.99 | 14 | 84 | 0 | 9 | 5 | 6 | 37 |
+| 2031 | 139 | 1.5 | 14 | 67 | 0 | 17 | 4 | 7 | 30 |
+| 2032 | 129 | 6.93 | 10 | 94 | 2 | 10 | 0 | 0 | 13 |
+| 2033 | 151 | 4.12 | 4 | 66 | 1 | 20 | 2 | 1 | 57 |
+| 2034 | 120 | 9.81 | 8 | 46 | 4 | 15 | 6 | 7 | 34 |
+| 2035 | 178 | 9.79 | 11 | 74 | 6 | 10 | 2 | 8 | 67 |
+| 2036 | 146 | 3.88 | 18 | 114 | 2 | 0 | 0 | 2 | 10 |
 
 ## Talent flow (MG24T)
 
@@ -273,51 +277,51 @@ Change in mean rostered overall since the previous snapshot, per rostered player
 
 | Season | Change | Natural | Invested | Soft ceiling | Decline | Cliff | Stayers other | Rookies in | Others in | Retired out | Others out | Size | Above potential |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2028 | 0.16 | 0.42 | 0.73 | 0 | -0.31 | -0.06 | 0.28 | 10.24 | 5.73 | -5.35 | -11.52 | 0 | 0 (0) |
-| 2029 | -0.1 | 0.46 | 0.8 | 0 | -0.24 | -0.03 | -0.02 | 11.26 | 4.3 | -3.37 | -13.26 | 0 | 0 (0) |
-| 2030 | 0.02 | 0.48 | 0.82 | 0 | -0.23 | -0.03 | -0.06 | 10.88 | 5.22 | -3.42 | -13.65 | 0 | 0 (0) |
-| 2031 | 0.14 | 0.46 | 0.83 | 0 | -0.22 | -0.02 | 0.05 | 10.63 | 5.69 | -3.9 | -13.37 | 0 | 0 (0) |
-| 2032 | 0.2 | 0.47 | 0.8 | 0 | -0.24 | -0.03 | 0.02 | 9.53 | 5.08 | -2.8 | -12.63 | 0 | 0 (0) |
-| 2033 | -0.14 | 0.42 | 0.75 | 0 | -0.28 | -0.05 | -0.04 | 10.03 | 6.01 | -3.5 | -13.47 | 0 | 0 (0) |
-| 2034 | -0.04 | 0.4 | 0.73 | 0 | -0.27 | -0.04 | -0.04 | 11.35 | 6.5 | -3 | -15.65 | 0 | 0 (0) |
-| 2035 | -0.03 | 0.41 | 0.75 | 0 | -0.27 | -0.03 | -0.01 | 11.24 | 6 | -3.88 | -14.24 | 0 | 0 (0) |
-| 2036 | -0.42 | 0.42 | 0.78 | 0 | -0.28 | -0.04 | 0 | 10.68 | 5.42 | -3.53 | -13.87 | 0 | 0 (0) |
+| 2028 | 0.07 | 0.41 | 0.72 | 0 | -0.28 | -0.05 | 0.3 | 10.6 | 5.7 | -4.97 | -12.37 | 0 | 0 (0) |
+| 2029 | -0.09 | 0.46 | 0.81 | 0 | -0.23 | -0.03 | -0.04 | 10.88 | 5 | -3.53 | -13.42 | 0 | 0 (0) |
+| 2030 | 0.14 | 0.49 | 0.83 | 0 | -0.23 | -0.02 | -0.05 | 10.96 | 5.16 | -3.14 | -13.86 | 0 | 0 (0) |
+| 2031 | -0.04 | 0.45 | 0.83 | 0 | -0.23 | -0.02 | 0.02 | 10.53 | 5.24 | -3.22 | -13.65 | 0 | 0 (0) |
+| 2032 | 0.12 | 0.47 | 0.8 | 0 | -0.22 | -0.03 | 0.03 | 9.51 | 6.61 | -3.33 | -13.71 | 0 | 0 (0) |
+| 2033 | -0.2 | 0.42 | 0.76 | 0 | -0.24 | -0.04 | -0.02 | 10.91 | 5.59 | -2.49 | -15.08 | 0 | 0 (0) |
+| 2034 | -0.25 | 0.4 | 0.74 | 0 | -0.24 | -0.03 | -0.03 | 12.4 | 5.7 | -3.68 | -15.5 | 0 | 0 (0) |
+| 2035 | -0.24 | 0.43 | 0.77 | 0 | -0.23 | -0.02 | 0.02 | 13.19 | 5.87 | -3.91 | -16.35 | 0 | 0 (0) |
+| 2036 | 0.07 | 0.44 | 0.84 | 0 | -0.24 | -0.03 | 0.02 | 10.44 | 6.32 | -3.58 | -14.13 | 0 | 0 (0) |
 
 ## Mean age by group (last snapshot)
 
 | Group | Mean age |
 |---|---|
-| CB | 25.65 |
-| DL | 26.63 |
-| Edge | 26.15 |
-| FB | 25.27 |
-| K | 26.91 |
-| LB | 25.46 |
-| LS | 27.13 |
-| OL | 26.9 |
-| P | 27.23 |
-| QB | 28.6 |
-| RB | 25.25 |
-| S | 26.48 |
-| ST | 27.09 |
-| TE | 27.67 |
-| WR | 26.84 |
+| CB | 25.58 |
+| DL | 26.25 |
+| Edge | 26.21 |
+| FB | 25.18 |
+| K | 26.34 |
+| LB | 25.38 |
+| LS | 26.5 |
+| OL | 26.86 |
+| P | 26.38 |
+| QB | 28.74 |
+| RB | 25.49 |
+| S | 26.34 |
+| ST | 26.39 |
+| TE | 27.42 |
+| WR | 26.45 |
 
 ## Free-agent prices by position (last snapshot's year; APY as % of the cap)
 
 | Position | Signings | Top-5 mean % | Median % |
 |---|---|---|---|
-| CB | 44 | 3.64 | 0.97 |
-| DL | 53 | 5.63 | 1.16 |
-| Edge | 31 | 6.26 | 1.67 |
-| FB | 9 | 0.65 | 0.59 |
-| K | 15 | 1.23 | 0.49 |
-| LB | 29 | 2.46 | 0.44 |
-| LS | 6 | 0.56 | 0.54 |
-| OL | 56 | 6.26 | 1.43 |
-| P | 11 | 0.67 | 0.55 |
-| QB | 13 | 4.35 | 2.08 |
-| RB | 40 | 2.09 | 0.46 |
-| S | 37 | 2.98 | 0.92 |
-| TE | 38 | 1.93 | 0.68 |
-| WR | 51 | 3.31 | 1.31 |
+| CB | 21 | 3.36 | 1.46 |
+| DL | 48 | 5.86 | 2.59 |
+| Edge | 13 | 3.74 | 2.22 |
+| FB | 8 | 0.55 | 0.49 |
+| K | 7 | 1.21 | 0.9 |
+| LB | 27 | 2.3 | 0.99 |
+| LS | 11 | 0.59 | 0.47 |
+| OL | 52 | 4.61 | 1.54 |
+| P | 9 | 0.92 | 0.75 |
+| QB | 16 | 3.95 | 1.79 |
+| RB | 15 | 1.15 | 0.51 |
+| S | 28 | 4.48 | 1.06 |
+| TE | 28 | 3.2 | 0.86 |
+| WR | 36 | 7.6 | 1.62 |

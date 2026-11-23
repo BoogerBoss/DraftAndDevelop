@@ -264,6 +264,17 @@ ContractTerms market_terms(const World& w, const Player& p, Money apy)
     t.fullGuaranteedYears = star ? m.fullGuarStar : starter ? m.fullGuarStarter : m.fullGuarDepth;
     t.injuryGuaranteedYears = star ? m.injGuarStar : starter ? m.injGuarStarter : m.injGuarDepth;
     t.raisePerYear = m.raisePerYear;
+    // #45 A11 (soak: guaranteed share by position value): the market guarantees less at lower-value positions
+    if (w.structureData.contains("guaranteeByValue")) {
+        const Json& G = w.structureData.at("guaranteeByValue");
+        const std::string k = pos_key(p);
+        bool premium = false;
+        for (const auto& x : G.at("premiumKeys")) premium = premium || x.get<std::string>() == k;
+        const double f = k == "QB" ? G.value("QB", 1.0) : premium ? G.value("premium", 0.8) : G.value("other", 0.55);
+        t.bonusShare *= f;
+        t.fullGuaranteedYears = static_cast<int>(std::lround(t.fullGuaranteedYears * f));
+        t.injuryGuaranteedYears = static_cast<int>(std::floor(t.injuryGuaranteedYears * f));
+    }
     if (apy <= minimum_salary(w, credited_of(w, p.id), cap_season(w)) * 11 / 10) { // a minimum-type deal
         t.years = std::min(t.years, 2);
         t.bonusShare = 0;

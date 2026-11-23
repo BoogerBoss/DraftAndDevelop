@@ -17,13 +17,13 @@ Seasons played:
 
 | Season | Champion |
 |---|---|
-| 2027 | Cleveland Iron |
-| 2028 | New York Skyline |
-| 2029 | Philadelphia Founders |
-| 2030 | Minneapolis Pines |
-| 2031 | Miami Sol |
-| 2032 | Vancouver Orcas |
-| 2033 | Cleveland Iron |
-| 2034 | Paris Lumière |
-| 2035 | Vancouver Orcas |
-| 2036 | Carolina Charm |
+| 2027 | Seattle Evergreens |
+| 2028 | Chicago Blizzard |
+| 2029 | Kansas City Twisters |
+| 2030 | Seattle Evergreens |
+| 2031 | New Orleans Bayou |
+| 2032 | New York Skyline |
+| 2033 | Kansas City Twisters |
+| 2034 | Atlanta Firebirds |
+| 2035 | St. Louis Archers |
+| 2036 | Cleveland Iron |

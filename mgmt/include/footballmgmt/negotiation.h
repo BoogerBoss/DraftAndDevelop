@@ -22,12 +22,23 @@ struct Ask {
     bool willing = true;   // false: won't talk (tests the market, tagged after the deadline, cooling-off, ...)
     std::string why;
     std::vector<AskReason> reasons;
+    // #45 A11: the guaranteed money his standing asks for (0 = no anchor), his band and the deals his agent points to
+    Money guaranteed = 0;
+    std::string band;
+    std::vector<std::string> comparables;
 };
 struct Offer {
     int years = 1;
     Money apy = 0;
     std::vector<std::string> promises; // start | no_trade | extension
+    std::string shape = "even";        // #45 A1: cap_friendly | even | team_friendly | max_guarantees
+    int voidYears = 0;                 // #45 A1: 0-4 void years on top
 };
+// #45 A2: what this offer's structure is worth to him against the market's own shape at the same money and length
+// (1 = the same; above 1 = he values it more). Offers are judged at apy x this factor.
+double offer_value_factor(const World& w, const std::string& team, const Player& p, const Offer& o);
+// #45 A11: the offer's guaranteed money is well under what his standing asks for (a lowball, whatever the total).
+bool guarantee_lowball(const World& w, const std::string& team, const Player& p, const Offer& o, const Ask& a);
 struct NegotiationResult {
     bool accepted = false;
     Ask ask;

@@ -64,6 +64,8 @@ struct FaOffer {
     long long apy = 0;
     int day = 0;
     bool verbal = false, sheet = false;
+    std::string shape = "even"; // #45 A1
+    int voidYears = 0;
 };
 struct OfferSheet {
     std::string playerId, newTeam, oldTeam;
