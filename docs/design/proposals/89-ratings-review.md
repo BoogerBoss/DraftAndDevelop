@@ -5,7 +5,7 @@ placeholder. When approved, Part E becomes one brief to the 3d session (docs/han
 replaces #87's piecemeal ask._
 
 ## How the ratings reach the field today
-- **76 visible ratings** (02, `ratings.json`) plus 3 derived for display (juke, pass block, run block).
+- **79 visible ratings** (02, `ratings.json`) plus 3 derived for display (juke, pass block, run block).
 - Management hands the sim a **smaller set of sim fields** (`mgmt/include/footballmgmt/sim_team.h`): some ratings go
   straight across, some are **averaged together** into one field, and **22 never reach the sim at all**.
 - The hidden traits **consistency, concentration, clutch** and **penalty proneness** (as discipline) are read.
@@ -116,3 +116,78 @@ position, tier 3 is specialist.
   moves, how often), alongside #27.
 - **Overall formula review:** once every rating is read, re-weight each position's overall from the rating-effect
   test, so overall tracks what wins on the field.
+
+## Appendix: every rating (Rob 2026-11-23)
+"Now" = what reads it today (sim field via `sim_team.h`, or management). "Meant" = 02's definition. "Do" = recommendation.
+
+| # | Rating | Now | Meant | Do |
+|---|---|---|---|---|
+| 1 | Speed | top speed, everyone | top speed | keep |
+| 2 | Acceleration | rushers only (averaged with speed) | burst to top speed | read for everyone, alone |
+| 3 | Agility | nothing | short-area quickness | cuts in the hole, route breaks, man mirroring |
+| 4 | Change of direction | nothing | speed kept through a cut | speed lost on hard cuts, everyone |
+| 5 | Balance | staying up in contact, linemen's balance | staying up | keep |
+| 6 | Strength | line play, blocking, contact | strength | keep |
+| 7 | Jumping reach | nothing | high-pointing | contested and high balls, breakups, batted balls, kick blocks |
+| 8 | Stamina | in-game energy | in-game energy | keep |
+| 9 | Toughness | management: injuries | plays through pain, wear (#32) | keep in management; buy-in moves it; field use with #32 |
+| 10 | Recovery | management: weekly fatigue | mid-week fatigue | keep in management |
+| 11 | Anticipation | reactions; averaged with play recognition, finding space or pre-snap by position; QB alone | reacting before it develops | read alone; chemistry moves it |
+| 12 | Play recognition | run/pass keys, DL reads, QB's rotation read | diagnosing the play | read alone; add play-action and screen keys |
+| 13 | Scheme discipline | nothing | follows the play design | run fits, contain, staying home, route depth, assignment busts; buy-in moves it |
+| 14 | Pre-snap | QB's pre-snap read; the centre's call (averaged into linemen's anticipation) | QB reads, C calls, MLB and S calls | read alone; add MLB and S calls (alignment errors) |
+| 15 | Leadership | management: voices | leadership | keep in management |
+| 16 | Hustle | effort chasing a play going away | effort, motor | add finishing blocks and backside effort; buy-in moves it |
+| 17 | Arm strength | throw speed | arm | keep |
+| 18 | Short accuracy | QB split, under 10 yd | placement | keep |
+| 19 | Medium accuracy | QB split, 10–19 yd | placement | keep |
+| 20 | Deep accuracy | QB split, 20+ yd | placement | keep |
+| 21 | Throw on the run | nothing | accuracy moving | bootlegs, rollouts, scramble throws |
+| 22 | Throw under pressure | nothing | accuracy pressured | accuracy with a rusher on him or hit as he throws |
+| 23 | Play fake | nothing | selling the fake | how long play action holds key-readers |
+| 24 | Break sack | nothing | escaping a grab | shaking a rusher with a hand on him |
+| 25 | Release speed | nothing | the motion | time from decision to ball out |
+| 26 | Pocket presence | feels the rush, steps up | pocket feel | keep |
+| 27 | Progressions | processing speed, reads per play | processing | keep |
+| 28 | Ball security | fumbles | ball security | keep |
+| 29 | Vision | reading holes (returners: averaged with returns) | vision | keep |
+| 30 | Break tackle | shrugging arm tackles (stiff arm folded in) | break tackle | keep; stiff arm out |
+| 31 | Trucking | winning the collision, driving the pile | "Leg drive" in 02 | keep; rename Leg drive |
+| 32 | Stiff arm | nothing | the move | its own move in space |
+| 33–37 | Spin, dead leg, jump cut, hurdle, stop and go | averaged into one elusiveness | each its own move | keep the average now; each by situation later (tier 3) |
+| 38 | Catching | hands | catching | keep |
+| 39 | Catch in traffic | nothing | catching with a hit coming | contested over the middle |
+| 40 | Spectacular catch | receivers' contested catches | acrobatic catches | narrow to off-target and acrobatic once 39 is in |
+| 41 | Ball tracking | adjusting to the deep ball | tracking | keep |
+| 42–44 | Short, medium, deep routes | averaged into one route running | by depth | read by the route's depth |
+| 45 | Release | beating the press jam | release | keep |
+| 46 | Hand fighting | nothing | beats downfield contact | against route squeeze |
+| 47 | Finding space | averaged into receivers' anticipation | beats zone | read alone against zone |
+| 48–50 | Pass block power, technique, footwork | averaged with run blocking; power is also the blockers' anchor | pass protection | pass plays read the pass set |
+| 51–53 | Run block power, technique, footwork | averaged with pass blocking | run blocking | runs read the run set |
+| 54 | Lead block | nothing | fullback and TE leading | the lead blocker through the hole |
+| 55 | Blocking in space | kick returns, stalk blocks | blocking in space | add screens and receivers' blocks on runs |
+| 56 | Speed rush | averaged with technique rush (finesse) | speed and bend | read alone for speed moves |
+| 57 | Power rush | power moves | power | keep |
+| 58 | Technique rush | technique, finesse | hands and moves | keep |
+| 59 | Get-off | the rusher's first step | get-off | keep; also the stunt's looper (speed stands in today) |
+| 60 | Double teams | nothing | against two blockers | splitting or holding up a double (the sim already doubles) |
+| 61 | Block shedding | getting off blocks | shedding | keep |
+| 62 | Tackling | tackles | tackling | keep |
+| 63 | Hit power | big hits, forced fumbles | hit power | keep |
+| 64 | Pursuit | angles to the carrier | pursuit | keep |
+| 65 | Anchor | DL holding the point | anchor | keep |
+| 66 | Man coverage | man | man | keep |
+| 67 | Zone coverage | nothing | zone | zone landmarks, handing off routes, breaking on throws in his zone |
+| 68 | Press | the jam | press | keep |
+| 69 | Coverage footwork | nothing | backpedal, quick breaks (slot) | off coverage and breaking on short routes |
+| 70 | Flip hips | nothing | turning to run (outside) | verticals and double moves |
+| 71 | Pass breakups | averaged into defenders' ball skills | breakups | read alone: the breakup chance |
+| 72 | Interceptions | averaged into defenders' ball skills | picks | read alone: the pick chance |
+| 73 | Route squeeze | nothing | contact downfield, speed cap | pinning to the sideline, 02's speed cap |
+| 74 | Kick power | distance | power | keep |
+| 75 | Kick accuracy | accuracy | accuracy | keep |
+| 76 | Punt power | distance | power | keep |
+| 77 | Punt accuracy | placement | placement | keep |
+| 78 | Long snap | nothing | the snap on kicks | snap quality: operation time, the odd bad snap |
+| 79 | Returns | returners: averaged into vision and elusiveness | fielding cleanly, fair-catch judgement | muffs and fair-catch decisions |
