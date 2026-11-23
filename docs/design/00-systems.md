@@ -535,7 +535,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Talks and meetings (#88, 2026-11-23; proposals/88-talks-and-meetings.md):** one-on-ones only when something
   changed (delegable), words wear thin through credibility, team meetings you call (Rally · Demand more · Calm things
   down · Explain a decision · Praise; can backfire), leaders first, public words count. "Exit interview" is now the
-  **End-of-season interview**. How approaches are shown is open.
+  **End-of-season interview**. Approaches shown as **sentences** written for the situation, tagged with the
+  approach and its likelihood word; replies as lines. **Approved 2026-11-23.**
 - **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, end-of-season interviews; appear only when something
   changed, except **camp opening and end-of-season interviews, which happen every year** (Rob 2026-11-18).
 - **Storyteller / Events (05 L7–L7c; 09 7a):** builds events from real state (players near their **boiling point**,
