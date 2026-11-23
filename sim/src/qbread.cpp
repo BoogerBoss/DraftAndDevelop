@@ -64,6 +64,10 @@ constexpr Scalar kBlindRate = Scalar(2.0);
 // #34 fix pass, step 2: the QB plays to his receivers' quality.
 constexpr Scalar kDesignSide = Scalar(1.0); // step 5: Dagger and Mesh lean this much to their drawn side
 constexpr Scalar kMatchup = Scalar(4.0); // the read side: x (his better receiver's quality - 0.75)
+constexpr Scalar kFirstBar = Scalar(0.6);      // QB realism Q2: the first read's extra window bar (m)
+constexpr Scalar kCoveredWindow = Scalar(0.8); // QB realism Q2: a window this tight is "covered" (m)
+constexpr Scalar kSeeCovered = Scalar(0.8);    // QB realism Q2: s x (1 - progressions) to see a read is covered and move on (+0.1)
+constexpr Scalar kStarGap = Scalar(0.10);      // QB realism Q3: how much better (quality) a receiver must be to be his star
 constexpr Scalar kTrust = Scalar(1.6);   // the window bar: - x (receiver quality - 0.75) m
 constexpr Scalar kCheckdownWait = Scalar(1.5); // #34 step 2b: the checkdown waits this long after the set (s; was 1.1)
 constexpr Scalar kDeepLook = Scalar(0.8);      // #74: throws deep moves that wait by up to 0.4 s either way (research 0.4 x r; est. wider)
@@ -365,6 +369,7 @@ bool PassPlay::read_veto(int i, Scalar extra)
 void PassPlay::start_step(Scalar at)
 {
     step_start_ = at;
+    covered_seen_ = -1; // (QB realism Q2: a new read, not yet seen covered)
     const Scalar r = unit(setup_.qb.decisions);
     // His judging error for this step (12 7.4): N(-0.5 s, s). #34 fix pass: s = 0.7 + 1.6 x (0.75 -
     // decisions), at least 0.25 - 0.32 m at 99, 0.7 at 75 (as before), 0.94 at 60 (was 0.5 + 0.8 x
@@ -374,7 +379,9 @@ void PassPlay::start_step(Scalar at)
     // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - decisions)^2 this step
     // is blind - for each receiver he judges, he misses the help defender in that throwing lane
     // (unseen_for) and judges the window as if that man weren't there.
-    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r);
+    // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
+    // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
+    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -531,6 +538,18 @@ void PassPlay::presnap_read()
             break;
         }
     }
+    // His star (QB realism Q3): an outside receiver (A or Y) better than every other receiver on a route by
+    // kStarGap of quality. Not in 7-on-7 or for the classic QB.
+    star_ = -1;
+    if (setup_.full_line && !setup_.classic_qb) {
+        for (int s : {0, 3}) {
+            if (blocking(s)) continue;
+            bool clear = true;
+            for (int i = 0; i < 5; ++i)
+                if (i != s && !blocking(i) && receiver_quality(i) > receiver_quality(s) - kStarGap) clear = false;
+            if (clear) star_ = s;
+        }
+    }
     start_step(set_time(c));
 }
 
@@ -682,7 +701,9 @@ Input PassPlay::read_qb_ai()
                 best = i;
             }
         }
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r) {
+        // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
+        // (throw away - 0.5) x 2; below 50 he forces it as before.)
+        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
         } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {
@@ -753,6 +774,16 @@ Input PassPlay::read_qb_ai()
             }
         }
     }
+    // His star (QB realism Q3, Rob 2026-11-22): a receiver clearly better than the rest (quality at least
+    // kStarGap over every other non-blocker) gets a look on the first read wherever the concept starts -
+    // if his window passes (without the first-read bar), the ball goes to him.
+    if (star_ >= 0 && steps_used_ == 0 && t >= set + Scalar(0.2) && route_ready(star_) && read_veto(star_, 0)) {
+        set_eyes(pos(star_));
+        report_.throw_reason = ThrowReason::Read;
+        report_.read_step = 0;
+        throw_to(star_, ThrowType::Bullet);
+        return move;
+    }
     // The step: the key picks the receiver, the window says whether now.
     if (cur && t >= step_start_) {
         bool trig = false;
@@ -783,19 +814,31 @@ Input PassPlay::read_qb_ai()
                 throw_to(pick, ThrowType::Bullet);
                 return move;
             }
-            if (t >= open && read_veto(ch, extra)) {
+            // The primary is taken away (QB realism Q2, Rob 2026-11-22): on his first read, a timing read (a
+            // straight progression or a one-on-one, not a key read) and not his star, he needs the man clearly
+            // open - kFirstBar m more - as the
+            // defence disguises who takes the primary; otherwise his progressions carry him on. A key read
+            // throws off the defender's movement, before the window shows (T: the bar killed Smash's corner).
+            const bool timing_read = cur->type == ReadType::Progression || cur->type == ReadType::Iso || !trig; // (a key that didn't fire: he's on the clock)
+            const Scalar first_bar = steps_used_ == 0 && timing_read && ch != star_ ? kFirstBar : Scalar(0);
+            if (t >= open && read_veto(ch, extra + first_bar)) {
                 report_.throw_reason = ThrowReason::Read;
                 report_.read_step = steps_used_;
                 report_.read_branch = (cur->type == ReadType::Progression || cur->type == ReadType::Iso) ? 3 : trig ? 1 : 2;
                 throw_to(ch, ThrowType::Bullet);
                 return move;
             }
+            // Covered (QB realism Q2; timing reads only, as above): the read's time has come and his man is on him (window under
+            // kCoveredWindow m) - he sees it
+            // and moves on after kSeeCovered x (1 - progressions) + 0.1 s, not waiting for the route to close.
+            if (timing_read && t >= open && covered_seen_ < 0 && window_of(ch) < kCoveredWindow) covered_seen_ = t;
         }
         const Scalar step_len = Scalar(0.55) - Scalar(0.25) * pr;
         // Nothing there by the commit and no default: he's off it now (12 5.9).
         const bool nothing = ch < 0 && cur->default_to < 0 && t >= cur->commit;
         const Scalar close = cur->close + max(te_late(read_receiver(cur->a)), te_late(read_receiver(cur->b)));
-        if (nothing || t >= max(close, step_start_ + step_len)) {
+        const bool seen_covered = covered_seen_ >= 0 && t >= covered_seen_ + Scalar(0.1) + kSeeCovered * (1 - pr);
+        if (nothing || seen_covered || t >= max(close, step_start_ + step_len)) {
             ++step_;
             ++steps_used_;
             start_step(t + Scalar(0.30) - Scalar(0.15) * pr); // the switch to the next read

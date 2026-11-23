@@ -117,6 +117,8 @@ int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
+int run_soak(int qbs, int games_each); // impact.cpp
+int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
 int run_kicks(int games); // impact.cpp
 int g_kicks = 0;
@@ -130,6 +132,7 @@ int g_fastcheck = -1;                      // --fastcheck N: N games a mode, ful
 double g_fast_arm = FastMode{}.engage_arm; // --arm X: fast mode's engagement arm (m)
 double g_fast_ahead = FastMode{}.read_ahead; // --ahead X: fast mode's read-ahead
 double g_fast_hold = FastMode{}.hold_scale;  // --hold X: fast mode's hold scale
+double g_fast_scr = FastMode{}.scramble_scale; // --scr X: fast mode's scramble scale
 int g_fast = 0, g_fast_sub = 1;            // --fast N [--substeps S]: fast mode, a step of N ticks (section 29)
 int g_staff = -1;                         // --staff N: the home team's whole staff rated N (0..100), the away team's average (section 28)
 bool g_exchange = false;                  // --exchange: every eligible pass call plays the zone exchange (a rusher drops)
@@ -214,7 +217,7 @@ int run_passing(int reps, bool eleven)
         for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
-                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
                 s.play = c;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = eleven;
@@ -467,7 +470,7 @@ int run_calibrate(int plays, const char* out_path)
         Pcg32 script(4242 + std::uint64_t(mode));
         for (int k = 0; k < plays; ++k) {
             PassSetup s;
-            if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+            if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
             s.play = k % int(playbook().size());
             s.coverage = static_cast<Coverage>((k / 6) % kCoverageCount);
             s.full_line = mode == 1;
@@ -565,7 +568,7 @@ int run_separation(int reps)
             double early[5] = {}, late[5] = {};
             for (int k = 0; k < reps; ++k) {
                 PassSetup s;
-                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
                 s.play = play;
                 s.coverage = static_cast<Coverage>(cov);
                 s.seed = 9100ULL + std::uint64_t(k) * 17ULL;
@@ -590,7 +593,7 @@ int run_separation(int reps)
 int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool run)
 {
     PassSetup s;
-    if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+    if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
     s.play = play;
     s.coverage = static_cast<Coverage>(cov);
     s.seed = seed;
@@ -693,7 +696,7 @@ int run_running(int reps)
         for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
-                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
                 s.run = k;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = true;
@@ -795,6 +798,24 @@ int run_games(int games, bool show_log)
                 std::printf("Q%d %2d:%02d  %d&%-2d at %-3d  %s\n", l.quarter, m, sec, l.down, l.distance, l.yardline, l.text.c_str());
             }
             std::printf("\nFinal: Home %d, Away %d\n\n", game.state().score[0], game.state().score[1]);
+            // Style stats (#74 A6): what each man's tendencies showed, for the box score.
+            for (int t = 0; t < 2; ++t) {
+                std::printf("Style, %s:\n", t == 0 ? "Home" : "Away");
+                const StyleLine& q = game.style(t, kPersonQB);
+                std::printf("  QB: %d dropbacks, depth of target %.1f yd, time to throw %.2f s, %d scrambles, %d throwaways\n", q.dropbacks,
+                            q.throws ? double(q.throw_depth) / q.throws : 0.0, q.throws ? double(q.time_to_throw) / q.throws : 0.0, q.scrambles, q.throwaways);
+                const StyleLine& rb = game.style(t, kPersonReceiver + 4);
+                std::printf("  back: %d carries, %.1f yd before contact, %d outside\n", rb.carries, rb.carries ? double(rb.before_contact) / rb.carries : 0.0,
+                            rb.outside_runs);
+                for (int p = 0; p < kPeople; ++p) {
+                    const StyleLine& sl = game.style(t, p);
+                    if (sl.missed_tackles + sl.forced_fumbles + sl.interceptions + sl.big_plays_allowed + sl.targets_allowed == 0) continue;
+                    std::printf("  %-22s targeted %d, 20+ allowed %d, INT %d, missed tackles %d, forced fumbles %d\n", person_name(p).c_str(), sl.targets_allowed,
+                                sl.big_plays_allowed, sl.interceptions, sl.missed_tackles, sl.forced_fumbles);
+                }
+                const StyleLine& r = game.style(t, kPersonRET);
+                std::printf("  returner: %d punts fielded, %d fair catches\n\n", r.punts_fielded, r.fair_catches);
+            }
         }
         for (int t = 0; t < 2; ++t) {
             // Energy and snaps (Rob 2026-11-20): each person's share of his unit's snaps, his lowest
@@ -1017,6 +1038,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
         if (!std::strcmp(argv[i], "--engine") && i + 1 < argc) g_impact_fast = std::strcmp(argv[i + 1], "full") != 0;
         if (!std::strcmp(argv[i], "--fullcheck") && i + 1 < argc) g_impact_full = std::atoi(argv[i + 1]);
@@ -1024,6 +1047,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--arm") && i + 1 < argc) g_fast_arm = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ahead") && i + 1 < argc) g_fast_ahead = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--hold") && i + 1 < argc) g_fast_hold = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--scr") && i + 1 < argc) g_fast_scr = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--seeds") && i + 1 < argc) g_seed_base = std::strtoull(argv[i + 1], nullptr, 10);
         if (!std::strcmp(argv[i], "--disguise") && i + 1 < argc) g_disguise = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--front") && i + 1 < argc) {
@@ -1053,6 +1077,7 @@ int main(int argc, char** argv)
 
     if (g_targets > 0) return run_targets(g_targets);
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
+    if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");
     if (g_line_drill) return run_line_drill(reps);

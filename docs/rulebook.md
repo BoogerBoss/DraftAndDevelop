@@ -1011,9 +1011,21 @@ Rob 2026-11-19 (`Route::Bubble`, `Stalk`, `Screen`; `PassPlay::setup_screen`, `s
   Palms to about 0 against Cover 2, Tampa 2 and the fire zone (the squat corner and the flat
   defender sit on it). The RB screen 3.3-3.9 a play, 82-85% complete, thrown at 1.4 s, sacks about
   1%. (NFL screens about 5 a play: these are low-risk, low-yield.)
-- **In games:** the bubble joins half the early-down pass menus at 3 or more to go, the RB screen half
-  the 2nd-and-7+ menus (T: in every eligible menu and on 3rd and long too they cost 1.9 points a game
-  and 3rd-and-7-10 fell to 30.5%).
+- **In games:** the bubble joins 80% of the early-down pass menus at 3 or more to go, the RB screen 80% of
+  the 1st- and 2nd-and-7+ menus (QB realism follow-up, Rob 2026-11-22: more throws behind the line; was half,
+  and the RB screen on 2nd down only. T: in every eligible menu they cost 1.3 points a game for 0.8 more points
+  of share; at 80%, throws behind the line are 7.1% of attempts, caught 75% (NFL ~78.5%), and the league scores
+  21.8 points, 7.06 yards a pass attempt. With the back's swing (below) the share is 13.9%.
+- **The back's swing** (QB realism Q6, Rob 2026-11-22; `Route::Swing`): in four verticals, Smash, Dagger, Mesh,
+  Y-option and stick-nod the back runs a swing instead of a flat - out and around from beside the QB to 2 yd
+  behind the line, 12 yd wide, and settles there; it's his concept's checkdown as the flat was. A catch behind the
+  line (a swing or a screen) pays the catch contest x0.5: the defence comes up from in front, so he catches it
+  and is tackled (T: with the downfield contest, swings were broken up 40% of the time with the back 5 m clear;
+  drifting the swing on to the sideline made the throw longer and no better; a swing open from 0.6 s after the
+  set took throws behind the line to 29% of attempts and yards an attempt to 6.4). Measured (`tune --qbrealism
+  300`, average QB): throws behind the line 13.9% of attempts (was 7.1%; NFL est. 15-20%), caught 83% (NFL
+  ~78.5%); league (400 games) 22.2 points, 7.19 yards a pass attempt, 68.1% completions (just over the 62-68
+  range: more short throws).
 
 ## 14. Offense: the quarterback (AI)
 
@@ -1042,6 +1054,23 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     800 games). Each does change plays (20 against 99: 30-262 plays in 520 come out differently), but
     with half the throws going to the first read at about 2 s, reading faster or further barely pays
     yet. The whole QB: -6.63 / +5.24.
+- **The first read, covered reads and his star** (QB realism follow-up, Rob 2026-11-22, Q2-Q3; `qbread.cpp`):
+  - **The primary taken away:** on his first read, when it's a timing read (a straight progression, a
+    one-on-one, or a key read whose key didn't fire, so he's on the clock), he needs the man 0.6 m more open,
+    as the defence disguises who takes the primary away. A key that fired is thrown as before (T: the bar
+    on key reads killed Smash's corner against Cover 2).
+  - **Seeing it covered:** on a timing read, once its time has come and his man is within 0.8 m, he moves on
+    after 0.1 + 0.8 x (1 - progressions) s instead of waiting for the route to close.
+  - **His star:** an outside receiver (A or Y) better than every other receiver on a route by 0.10 of quality
+    gets a look on the first read wherever the concept starts: if his window passes (without the first-read
+    bar), the ball goes to him.
+  - Measured (`tune --qbstats 300`): first-read throws 54 -> 49%, second 17 -> 19%, third 7 -> 9%; time to throw
+    2.2 s (unchanged: the pocket collapses before a later read pays - a 1.2 m bar gave 2.31 s with sacks at 8.6%
+    and throwaways 6.6%). A 99 WR1 draws 29% of targets (was 20%; real WR1s 23-30%); the grid at 99 (full engine,
+    3,000 games): QB +4.04, WR1 +1.49, WR2 +1.82, TE +1.31, back +1.38. Progressions are still worth about 0
+    (40 / 99: within the noise). Applying the two rules to fired key reads too made a slow processor cost a
+    point a game, but it broke the key reads; making the defence really take the primary away is coverage
+    work (a faster read by the defender nearest the primary did nothing: T, 3-5 ticks).
 - **The QB's tendencies** (#74, approved 2026-11-22; tendencies step 2). What he chooses, never how well.
   They come in on 1-20 (10 = neither end) and the sim reads them on 0-100: `tendency_100` maps 1 -> 0,
   10 -> 50, 20 -> 100, straight lines between. At 10 the throws-deep and aggression rules play as before; scramble and throw away were raised to the NFL average at 10 (below).
@@ -1258,9 +1287,14 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot and he's inside the
     tackle box: logged as intentional grounding (no penalty yet).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
-    chance 0.05 + 0.20 x 1.3 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.31 at 75, 0.45 at 99,
-    0.22 at 60; #34 fix pass; 1.3 was 0.7 before the league-average scrambles, re-centring sacks to
-    2.69 a game); he's free of that rusher for 0.5 s and escapes.
+    chance 0.05 + 0.20 x 1.5 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.35 at 75, 0.49 at 99,
+    0.26 at 60; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
+    later reads, re-centring sacks to
+    2.63 a game); he's free of that rusher for 0.5 s and escapes.
+  - **The strip-sack** (Rob 2026-11-22, evening the ends): a sack knocks the ball loose with chance 0.08 x (0.6 +
+    0.8 x how long he held it, 2 s to 4 s after the snap: 4.8% on a quick sack, 11.2% after 4 s); the defence
+    recovers half (forced by the sacker if he's a defender). League: lost fumbles 0.31 -> 0.40 a team a game,
+    turnovers 1.12 (NFL 1.0-1.5).
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
   downfield), with chance 0.15 + 0.25 x r per tick.
@@ -1292,10 +1326,15 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   nearest defender at the catch (that man's spot halfway through the flight, if within 2.5 m), by up
   to 0.6 x 2 x (accuracy - 0.5) m (0.3 m at 75, 0.6 at 99), less the farther the man is.
 - **Placement error:** the aim is off by a random amount with spread
-  sigma = 0.37 x e^(-4.5 x (accuracy - 0.75)) x (0.4 + distance / 30 + 12 x ((distance - 20) / 30)^2) m -
+  sigma = 0.37 x [e^(-4.5 x (accuracy - 0.75)) x (0.4 + distance / 30) + e^(-k x (accuracy - 0.75)) x 6 x
+  ((distance - 20) / 30)^2] m, k = 0.4 below 75 and 3.0 above (QB realism Q4, Rob 2026-11-22: the deep term had
+  the same steep curve and weight 12; a poor QB's deep balls were caught 10%, the league's 29%) -
   the last term only beyond 20 m (Rob 2026-11-18; T): deep balls are hard to place. Accuracy's share
   is 0.37 at 75 as before, 0.12 at 99, 0.73 at 60 (#34 fix pass; it was 0.12 + (1 - accuracy): 0.13
-  to 0.52). About 14% of throws of 20+ air yards land within a metre of where he aimed.
+  to 0.52). Deep balls (20+ yd past the line, `tune --qbrealism 300`, after the read changes below): caught 37%
+  for an average QB (NFL 39.6%,
+  PFF 2025), 23% for a poor one (60 in everything; real ~25-30% - even a flat curve below 75 gives 23%: his reads
+  and pocket cost the rest), 50% for an elite one (90; the best real deep passers ~47-49%).
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
   - **Pressure:** x(1.6 - 1.2 x (pocket presence - 0.75)) with a rusher within 2.5 m (1.6 at 75,
     1.31 at 99, 1.78 at 60).
@@ -1767,8 +1806,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 - **The mesh:** the QB steps to meet the back on his path. The handoff happens once the back is
   within 1.6 m of the QB after the handoff time, or 0.4 s later regardless.
 - **Press and patience** (R: 11 7.2): he runs his track at (0.70 + 0.30 x (1 - patience)) of full
-  speed until his press point, x = -(1.0 + 0.8 x patience) yd, then sprints. Patience is 0.5 for
-  everyone until it's a rating (85% speed, press at -1.4 yd). Gap runs press at -0.5 yd (he follows
+  speed until his press point, x = -(1.0 + 0.8 x patience) yd, then sprints. Patience is his tendency
+  (`SkillRatings::patience`, section 32; 0.5 at 10: 85% speed, press at -1.4 yd; 1: 100%, -1.0 yd; 20:
+  70%, -1.8 yd - slower, so he commits later and reads longer). Gap runs press at -0.5 yd (he follows
   the puller to the line), and until his lead puller has met his man (kick, trap) or turned up
   (wrap) he stays a yard and a half behind him: 50% speed behind a kicker, 75% behind a wrap (T).
 - **Reading the hole:** from the handoff until his press point (re-read every 0.1 s; then he's
@@ -2124,7 +2164,7 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
     after contact are about the same whatever the hit, so a back met a yard behind the line still
     falls forward for a gain. Hits in the backfield (from the side or behind, by a penetrator)
     should end shorter; that's the tackling model's job next.
-  - AI backs throttle only before their press point; patience is a fixed 0.5 until it's a rating.
+  - AI backs throttle only before their press point (patience: section 32).
 - **Controls:**
   - Strafing (Rob, 2026-11-17): a hold button to move while keeping the body facing one way
     (shuffle, slide, backpedal) instead of turning to run where the stick points. For a ball
@@ -2747,13 +2787,17 @@ default; anything watched or played runs the full engine.
     only where the step ended, fast mode gave up 5 points more pressure; the replay alone, 3.5 - the
     coarser hand fight lets an engaged rusher sink into the pocket. An arm scaled by the closing speed
     fixed dropbacks but not play-action, where the rushers play the fake and close slowly.)
-  - *Read-ahead* (`read_ahead` 0.65): a decision held for a step reaches the field half a step late on
-    average, so everyone reads the field 0.65 of a tick nearer now (between two trail entries). (T: 0
+  - *Read-ahead* (`read_ahead` 0.9; 0.65 until 2026-11-22, then 0.85, then 0.9 after the back's swing): a decision held for a step reaches the field half a step late on
+    average, so everyone reads the field 0.9 of a tick nearer now (between two trail entries). (T: 0
     left the defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
     sharp - Cover 1 -1.3 yards a dropback.)
   - *Holding* (`hold_scale` 1.4; 1.8 before the 2026-11-20 retest, when it drew 10% more penalties than the full engine): with the longer arm the hand fight tears free less often, so the grab
     at a tear-free is 1.8 times likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1, 3.0%
     at 1.8).
+  - *Scrambles* (`scramble_scale` 0.65, 2026-11-22): the QB's scramble chance x0.65 in fast mode. His early look
+    (from 0.6 s after the set) found an open lane 30% more often on the coarser step (full 4.6% of dropbacks, fast
+    6.0%; with the early look off they matched); with it, and read-ahead 0.85 (0.65 left fast mode +0.5 yards a
+    dropback after the easier deep balls), the three named seed sets match again.
   - *Braking ahead*: a receiver settling at the end of his route and a tackler breaking down brake for
     where they'll be after the step's extra tick (T: without it the curl's catches came 1.3 yards
     deeper).
@@ -3092,3 +3136,76 @@ where a "half lean" is named:
 | Receivers over the middle | completions 62.5 / 64.3%; yards a pass attempt 7.27 / 7.59; broken up 18.1 / 16.7% | -0.20 / +0.33 |
 | The back bounces | runs taken outside the hole 23 / 39%; yards a carry 4.40 / 4.74; yards before contact 2.55 / 2.87 | -0.74 / +0.07 |
 | The returner fair-catches | fair catches 12 / 58% of punts; taking over at the 24.9 / 23.3 | -0.62 / -0.30 |
+
+**The game plan's dials** (#74 A5; tendencies step 5, 2026-11-22; `Team::plan`, `GamePlanDials`). Each unit's
+tendencies are moved by its dial, -3..+3 points on 1..20 (`tendency_shift`: back to 1..20, moved, kept to 1..20,
+and back; a dial of 0 leaves a tendency exactly as it was), once at kickoff on the game-day ratings. Management
+will send each player's own effective lean (his coachability, the game-plan coach's game preparation, the odd
+freelancer); until then a dial applies straight to every player in the unit.
+- **QB - Play it safe (-) <-> Take shots (+):** throws deep, aggression and scramble +dial; throw away -dial.
+- **Defence - Disciplined (-) <-> Gamble (+):** every defender's and base linebacker's aggression, ball hawk and
+  shoots gaps, and the four rushers' goes for sack, +dial.
+- **Carriers - Protect the ball (-) <-> Fight for yards (+):** every receiver's, the tight end's and the back's
+  reach for it and seeks contact, and the QB's seeks contact, +dial.
+- **Returners - Safe (-) <-> Take chances (+):** the returner's fair catch -dial.
+
+Measured (one team's dial at -3 / +3, the other 0; 400 games; the value is the grid probe, 2,000 fast-mode games):
+
+| Dial at -3 / +3 | What moves | Value |
+|---|---|---|
+| QB | depth of target 7.4 / 8.4 yd; scrambles 3.3 / 6.3%; throwaways 5.5 / 4.3%; sacks 6.6 / 8.2% of dropbacks | -0.22 / -0.48 |
+| Defence (against it) | forced fumbles 0.36 / 0.48 a game; interceptions 2.3 / 2.5%; broken up 18.9 / 17.6%; yards a carry 4.76 / 4.42 | -1.07 / -0.31 |
+| Carriers | stepped out 1.7 / 0 a game; forced fumbles against them 0.39 / 0.52 a game; scramble yards 6.8 / 8.3 | -0.69 / -0.19 |
+| Returners | fair catches 37 / 22% of punts | -0.26 / -0.16 |
+
+Situation defaults (protect a lead, the two-minute drill) and the coordinators setting the dials from the opponent
+report are management's (#74 A5); the sim takes the dial values it's given for the whole game.
+
+**Style stats** (#74 A6; tendencies step 6, 2026-11-22; `Game::style(team, person)`, `StyleLine`): per player per
+game, counted from the plays (they change nothing on the field). Management's box score and season export read
+them; `tune --game 1 --log` prints them after the final score.
+- **The QB:** dropbacks; throws (not throwaways or scrambles), their total depth of target and time to throw (for
+  the averages); scrambles; throwaways.
+- **Defenders:** targets with him the nearest defender to the target at the throw (`covered_by`), 20+ yd
+  completions among them (big plays allowed), interceptions (a dropped lineman's too), missed tackles (every
+  whiff, credited to the man who whiffed), forced fumbles (the tackler whose hit knocked it out).
+- **The back:** designed carries, yards before contact, carries taken outside the hole (`bounced`: more than a
+  yard outside the designed hole, toward the sideline he ran to).
+- **The returner:** punts fielded or fair-caught (not those let go), fair catches.
+
+**The soak** (tendencies step 7, 2026-11-22; `tune --soak N [--soak-games G]`, docs/tuning-tendencies.txt): every
+player on both teams gets random tendencies (10 + a bell-curve roll, sd about 3, kept to 1..20), ratings all 75;
+N home teams play G games each. 320 x 10: QBs' depth of target 6.1-9.6 yd (10th-90th 7.2-8.7; real starters
+~6.5-9.5); by quartile of the tendency, scrambles 2.7 -> 5.9% of dropbacks, throwaways 3.5 -> 5.5%, depth of
+target 7.5 -> 8.4 yd, interceptions 2.3 -> 2.5% (throws deep + aggression), the defence's interceptions 2.50 ->
+2.70% (ball hawk), missed tackles 4.25 -> 4.63% and forced fumbles 0.38 -> 0.41 a game (hit or wrap); the points
+margin moves less than a point a game with any of them. With random tendencies the league scores 20.9 points a
+team (22.0 with every tendency at 10): the low ends of several tendencies cost more than the high ends gain.
+
+**Patience** (Rob 2026-11-22; `SkillRatings::patience`; the back): it was a fixed 0.5 in his press (section 17,
+"Press and patience"); now it's his tendency, 10 playing as before (the league identical). Patient (20): he runs
+his track at 70% speed and commits 1.8 yd behind the line, later in time, so he reads longer; downhill (1): full
+speed, committing 1.0 yd behind it. His vision decides how good the longer read is (the misread spread). Not on
+the carriers' dial (that dial is "fight for yards", reach for it and seeks contact; patience is how he reads).
+Measured (the back at 1 / 20, 400 games): yards a carry 4.62 / 4.34, yards before contact 2.70 / 2.63; value
++0.17 / -0.11 points a game (grid probe, 2,000 games; give or take 0.35). In the sim the downhill back gains more:
+the read rarely finds more than the track already had.
+
+**Evening the ends** (Rob 2026-11-22, tendencies review question 3: each tendency's two ends of similar value;
+give the weak end its real payoff where there is one). Each tendency at 1 / 20, the rest 10 (grid probe, fast
+mode, 2,000 games; points a game, about +-0.35 each), before -> after:
+
+| | Change | Before | After |
+|---|---|---|---|
+| QB throws deep | the help defender he doesn't see: x(0.5 + throws deep) - a checkdown QB misses it half as often, a gunslinger half again as often | -1.30 / +0.89 | -0.80 / +0.05 |
+| Defenders' aggression | a tackle's miss chance +-0.04 at 100 / 0 - the patient one arrives under control | -1.07 / +0.43 | -0.73 / -0.17 |
+| QB throw away | the strip-sack (pocket, above) is the holder's cost; the lean halved (x0.6 to x1.4); and a QB above 10 won't force a pressured throw (the bar +1.2 m x (throw away - 0.5)) | +0.93 / -0.30 | +0.35 / -0.20 |
+| Over the middle | the contested catch x0.8 to x1.2 (was 0.6 to 1.4); a tip in traffic x L twice | -0.44 / +0.79 | -0.22 / +0.37 |
+| QB seeks contact | the slide 4 yd at 1, 2 yd at 20 (was 5 / 1) | -0.42 / +0.59 | -0.26 / +0.29 |
+| Goes for sack | the edge arc x(1 +- 0.05) (was 0.1) | -0.93 / -0.28 | -0.78 / -0.18 |
+| Dials: QB / defence / carriers | (from the above) | -0.34 / +0.53; -0.97 / +0.31; -0.72 / +0.31 | -0.20 / +0.17; -0.56 / +0.46; -0.49 / +0.36 |
+
+The back's bounce (+0.06 / +0.08) and receivers seeking contact (-0.48 / -0.31) were already even after the
+swings and screens. Several tendencies now cost a little at *both* ends (aggression, goes for sack, receivers
+seeking contact): the sim is tuned around 10. With random tendencies for everyone (`tune --soak 320`) the league
+scores 21.3 points a team against 22.1 at 10 - re-centre once management seeds real tendencies (Rob's plan).

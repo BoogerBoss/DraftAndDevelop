@@ -62,6 +62,7 @@ struct SkillRatings {
     int seeks_contact = 50; // carriers: lowers the shoulder and fights for yards <-> avoids the hit, steps out
     int over_middle = 50;   // receivers: goes up for the ball in traffic over the middle <-> shies from the contact
     int bounce = 50;        // runners: bounces it outside <-> takes what's there inside
+    int patience = 50;      // runners: waits for the hole, reading his track <-> hits it downhill now
     int fair_catch = 50;    // returners: fair-catches it <-> returns everything
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
     int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
@@ -138,7 +139,9 @@ BodyParams qb_params(const QbRatings& r);
 // StickNod: the stick's stem and a nod outside at 5-6 yards, then up the seam.
 // Screens (Rob 2026-11-19): Bubble - the slot drifts back and out for a throw behind the line;
 // Stalk - no route, he blocks the man over him; Screen - the back's slip screen behind the line.
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen };
+// Swing (QB realism Q6, Rob 2026-11-22): the back arcs out from beside the QB to the flat and stays behind the line
+// (caught 1-3 yd behind it), then turns upfield.
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
@@ -457,6 +460,9 @@ struct PassReport {
     Scalar time_to_throw = -1;     // s
     Scalar separation = -1;        // m: target's nearest defender at the throw
     int covered_by = -1;           // ... who that was (defender slot 0-6; -1 a dropped lineman or nobody)
+    int intercepted_by = -1;       // who picked it off: defender slot 0-6, or 7-10 a rusher (#74 style stats)
+    std::array<std::uint8_t, 7> def_missed{}; // missed tackles by defender slot (#74 style stats)
+    int ff_by = -1;                // the defender slot whose hit forced a fumble, -1 none or a lineman
     Scalar air_yards = 0;          // where it was caught, past the line
     Scalar throw_depth = 0;        // where the throw was aimed (yards past the line; throwaways included)
     Scalar yards = 0;              // net gain on the play
@@ -552,6 +558,7 @@ struct PassSetup {
     Scalar engage_arm = 0;            // ... and its engagement arm (m; FastMode::engage_arm)
     Scalar read_ahead = 0;            // ... and its read-ahead (FastMode::read_ahead)
     Scalar hold_scale = 1;            // ... and its hold scale (FastMode::hold_scale)
+    Scalar scramble_scale = 1;        // ... and its scramble scale (FastMode::scramble_scale)
     int play = 0;                  // index into playbook()
     int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;
@@ -922,6 +929,8 @@ private:
     Shell shell_shown_ = Shell::Closed, shell_played_ = Shell::Closed, shell_read_ = Shell::Closed;
     int read_side_ = 1;          // +1: the read starts on the left (A/B) side
     int first_read_ = -1;
+    int star_ = -1;              // his star receiver this play (QB realism Q3), -1 none
+    Scalar covered_seen_ = -1;   // when he first saw this read open-time pass with no window (QB realism Q2)
     bool fooled_ = false;        // reading the shown shell of a disguise
     bool never_reid_ = false;    // ... and won't see the rotation
     Scalar move_time_ = -1;      // when a pre-snap deep defender had moved 3 yd (the rotation)

@@ -28,6 +28,8 @@ constexpr Scalar kEvenY[4] = {3.9, 0.8, -0.8, -3.9};
 constexpr Scalar kStayRelease = Scalar(1.0);
 // The ball is carried this far ahead of a running carrier's hips (m; as the fall's 0.3, contact.cpp).
 constexpr Scalar kBallAhead = Scalar(0.3);
+constexpr Scalar kSackFumble = Scalar(0.08);   // strip-sacks: about 8% of sacks fumble (more after a long hold)
+constexpr Scalar kBehindContest = Scalar(0.5);  // QB realism Q6: a catch behind the line: the contest x this
 constexpr Scalar kBounce = Scalar(1.0);     // m of lane room per unit of the bounce lean (#74)
 constexpr Scalar kHunterLate = Scalar(0.8); // s at 100: how long a sack hunter rushes upfield on a run before he plays it (#74)
 constexpr Scalar kSlideNear = Scalar(3); // yd: an AI QB on a scramble gives himself up with a defender this close (Rob 2026-11-22)
@@ -72,6 +74,7 @@ std::vector<Vec2> route_shape(Route r)
     case Route::Bubble: return {{-0.7, 2}, {0, 5}, {3, 12}, {6, 25}};    // a step back and out behind the line, then upfield
     case Route::Stalk: return {{1, 0}};                               // he blocks (receiver_ai)
     case Route::Screen: return {{1.5, 3}, {3, 4.5}, {3, 5.5}};        // the slip from 5 yd deep: to 2 yd behind the line outside his tackle, and settle
+    case Route::Swing: return {{0.5, 3}, {1.5, 7}, {2.5, 10}, {3, 12}}; // from beside the QB (5 yd deep): out and around to 2 yd behind the line, 12 yd wide, and settle (a short throw)
     }
     return {{10, 0}};
 }
@@ -82,7 +85,9 @@ const Vec2 kReceiverSpots[5] = {{-0.5, 19}, {-1, 9}, {-1, -9}, {-0.5, -19}, {-5,
 // it once it's there. Placement error beyond 20 m grows with the square (weight); the catch loses
 // only a little per metre of air beyond 15 m (open, on target: held about 90% deep, 94% short);
 // adjusting to a deep ball and catching it contested cost more than on a short one.
-constexpr Scalar kDeepPlace = Scalar(12);
+constexpr Scalar kDeepPlace = Scalar(6);     // (QB realism Q4: 12 -> 6, deep completions toward the NFL's ~40%)
+constexpr Scalar kDeepLow = Scalar(0.4);      // QB realism Q4: the deep error's accuracy curve below 75 ...
+constexpr Scalar kDeepHigh = Scalar(3.0);     // ... and above it (the short and medium error keep 4.5)
 constexpr Scalar kDeepDrop = Scalar(0.001);
 constexpr Scalar kDeepDropMax = Scalar(0.03);
 constexpr Scalar kDeepAdjust = Scalar(1.6);     // a deep ball he has to adjust to: x this on the adjustment penalty
@@ -144,7 +149,7 @@ BodyParams qb_params(const QbRatings& r)
 const char* to_string(Route r)
 {
     static const char* names[] = {"go", "slant", "out", "dig", "post", "corner", "curl", "hitch", "flat", "seam", "drag", "shallow", "deep dig",
-                                  "option", "stick-nod", "bubble", "stalk", "screen"};
+                                  "option", "stick-nod", "bubble", "stalk", "screen", "swing"};
     return names[static_cast<int>(r)];
 }
 
@@ -332,15 +337,15 @@ const std::vector<PassConcept>& playbook()
     };
     static const std::vector<PassConcept> book = [&] {
         std::vector<PassConcept> b = {
-            {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Flat}, {1, 2, 0, 3, 4}, 1.5},
+            {"Four verticals", {R::Go, R::Seam, R::Seam, R::Go, R::Swing}, {1, 2, 0, 3, 4}, 1.5}, // (the back: a swing, QB realism Q6)
             {"Slant-flat", {R::Slant, R::Flat, R::Flat, R::Slant, R::Hitch}, {0, 3, 1, 2, 4}, 0.9},
-            {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Flat}, {1, 2, 0, 3, 4}, 1.3},
-            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Flat}, {0, 1, 3, 2, 4}, 1.6},
+            {"Smash", {R::Hitch, R::Corner, R::Corner, R::Hitch, R::Swing}, {1, 2, 0, 3, 4}, 1.3},
+            {"Dagger", {R::DeepDig, R::Seam, R::Drag, R::Curl, R::Swing}, {0, 1, 3, 2, 4}, 1.6},
             {"Curl-flat", {R::Curl, R::Flat, R::Flat, R::Curl, R::Drag}, {0, 3, 1, 2, 4}, 1.2},
-            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Flat}, {1, 2, 3, 0, 4}, 1.2},
+            {"Mesh", {R::Post, R::Drag, R::Shallow, R::Corner, R::Swing}, {1, 2, 3, 0, 4}, 1.2},
             // Tight-end concepts (routes by his side: #1 there, the Y, #2 away, #1 away, the back).
-            {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Flat}, {1, 3, 0, 2, 4}, 1.3},
-            {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Flat}, {1, 3, 0, 4, 2}, 1.6},
+            {"Y-option", {R::Go, R::Option, R::Drag, R::Dig, R::Swing}, {1, 3, 0, 2, 4}, 1.3},
+            {"Stick-nod", {R::Hitch, R::StickNod, R::Seam, R::Post, R::Swing}, {1, 3, 0, 4, 2}, 1.6},
             {"PA cross", {R::Post, R::Dig, R::Drag, R::Go, R::Flat}, {1, 0, 4, 2, 3}, 2.0},
             {"Boot", {R::DeepDig, R::Drag, R::Flat, R::Go, R::Flat}, {0, 2, 1, 4, 3}, 2.0},
             {"Bubble", {R::Stalk, R::Bubble, R::Bubble, R::Stalk, R::Stalk}, {1, 2, 4, 0, 3}, 0.4}, // the back blocks (T: in the flat he ran under the throw and caught it 4 yd deep)
@@ -1579,7 +1584,7 @@ Input PassPlay::qb_ai()
         if (best >= 0 && best_sep > needed) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
-        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * tendency_lean(setup_.qb.throw_away)) > rng01())
+        } else if (nearest_free_rusher() < Scalar(1.6) && w_.chance(Scalar(0.5) * unit(setup_.qb.decisions) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away))) > rng01())
             throw_to(pass_concept().progression[0], ThrowType::Bullet, true); // throw it away (the lean: #74)
         return move;
     }
@@ -1740,7 +1745,12 @@ void PassPlay::release()
         // 99, 0.73 at 60 (was 0.12 + (1 - accuracy): 0.13 to 0.52).
         const Scalar dist = length(aim - q.pos);
         const Scalar deep = max(Scalar(0), dist - 20) / 30; // deep balls are harder to place: beyond 20 m the error grows with the square
-        const Scalar sigma = Scalar(0.37) * std::exp(Scalar(-4.5) * (accuracy - Scalar(0.75))) * (Scalar(0.4) + dist / 30 + kDeepPlace * deep * deep)
+        // QB realism follow-up (Rob 2026-11-22, Q4): the deep part of the error has its own accuracy curve,
+        // gentler (e^(-k x (accuracy - 0.75)), k = kDeepLow below 75, kDeepHigh above), so a poor QB's deep balls are hard but not
+        // hopeless and an elite one's aren't automatic.
+        const Scalar e_acc = std::exp(Scalar(-4.5) * (accuracy - Scalar(0.75)));
+        const Scalar e_deep = std::exp(-(accuracy >= Scalar(0.75) ? kDeepHigh : kDeepLow) * (accuracy - Scalar(0.75)));
+        const Scalar sigma = Scalar(0.37) * (e_acc * (Scalar(0.4) + dist / 30) + e_deep * kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
             // Throwing with a man in his face: x 1.6, less for a calm pocket QB (#34 fix pass: 1.6 - 1.2 x
             // (pocket - 0.75) - 1.31 at 99, 1.78 at 60).
@@ -1993,6 +2003,7 @@ void PassPlay::resolve_ball()
         const Scalar roll = rng01();
         if (roll < kJumpInt * (Scalar(0.5) + bs)) {
             report_.ball_play = 5;
+            report_.intercepted_by = k < 7 ? int(k) : -1;
             end(PassOutcome::Interception);
             return;
         }
@@ -2047,6 +2058,11 @@ void PassPlay::resolve_ball()
             const Scalar roll = rng01();
             if (roll < p_int) {
                 report_.ball_play = 1;
+                if (di < 7) report_.intercepted_by = int(di);
+                else {
+                    const auto li = std::find(dl_.begin(), dl_.end(), ch.id) - dl_.begin();
+                    report_.intercepted_by = li < 4 ? 7 + int(li) : -1; // a dropped lineman: 7-10
+                }
                 end(PassOutcome::Interception);
                 return;
             }
@@ -2096,6 +2112,10 @@ void PassPlay::resolve_ball()
                 if (closest_k < 7) f += kCoverWindow * (unit(setup_.defenders[closest_k].man_coverage) - Scalar(0.75));
                 contest *= max(Scalar(0.3), f);
             }
+            // Behind the line (QB realism Q6, Rob 2026-11-22): a screen or swing is caught with the defence
+            // coming up from in front - he catches it and is tackled - so the contest x kBehindContest. (T:
+            // with the downfield contest, swings were broken up 40% of the time with the back 5 m clear.)
+            if (ball_target_.x < 0) contest *= kBehindContest;
             const bool contested = contest > 0;
             report_.contested = report_.contested || contested;
             // Pass interference (rulebook 21): a defender within 1 m of the target as the ball gets
@@ -2123,6 +2143,7 @@ void PassPlay::resolve_ball()
                 const Scalar roll = rng01();
                 if (roll < p_int) {
                     report_.ball_play = 2;
+                    report_.intercepted_by = int(closest_k);
                     end(PassOutcome::Interception);
                     return;
                 }
@@ -2149,7 +2170,7 @@ void PassPlay::resolve_ball()
             // for it - the contest's cost x(2 - L) - or shies from it, L = 0.6 at 0 to 1.4 at 100; off his hands
             // there a tip is x L more likely (he got his hands to it). His hands and ball skills set the base.
             const bool middle = abs(ball_target_.y) < yards(10);
-            const Scalar Lm = middle ? Scalar(0.6) + Scalar(0.8) * unit(setup_.receivers[ri].over_middle) : Scalar(1);
+            const Scalar Lm = middle ? Scalar(0.8) + Scalar(0.4) * unit(setup_.receivers[ri].over_middle) /* 0.8-1.2 (0.6-1.4 until evening the ends) */ : Scalar(1);
             const Scalar mid_brave = 2 - Lm;
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
                 - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
@@ -2190,8 +2211,9 @@ void PassPlay::resolve_ball()
                 // a sixth of interceptions come off tipped balls).
                 if (closest_k < 7) {
                     const Scalar w = (2 - closest) / 2;
-                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm) {
+                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm * Lm) { // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
                         report_.ball_play = 4;
+                        report_.intercepted_by = int(closest_k);
                         report_.tipped = true;
                         end(PassOutcome::Interception);
                         return;
@@ -2225,7 +2247,7 @@ void PassPlay::start_carry(BodyId carrier, const SkillRatings& rr)
     std::vector<std::pair<BodyId, TacklerRatings>> tacklers;
     for (std::size_t k = 0; k < 7; ++k) {
         const SkillRatings& dr = setup_.defenders[k];
-        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap});
+        tacklers.emplace_back(defenders_[k], TacklerRatings{dr.tackling, dr.pursuit, dr.hit_power, dr.willingness, dr.hustle, dr.hit_or_wrap, dr.aggression});
     }
     if (setup_.full_line) {
         for (std::size_t k = 0; k < 4; ++k) {
@@ -2542,7 +2564,7 @@ void PassPlay::build_path(int i, Vec2 spot)
     const Route rt = route_of(i);
     for (Vec2 p : route_shape(rt)) {
         Vec2 at = spot + Vec2{p.x, p.y * outward} * kMetresPerYard;
-        if (!first && spot.x < -yards(2) && rt != Route::Screen) at.x = max(at.x, yards(p.x - 1)); // (a screen stays behind the line)
+        if (!first && spot.x < -yards(2) && rt != Route::Screen && rt != Route::Swing) at.x = max(at.x, yards(p.x - 1)); // (a screen and a swing stay behind the line)
         path.push_back(at);
         first = false;
     }
@@ -2926,8 +2948,8 @@ Vec2 PassPlay::run_direction()
     const Body& c = w_.body(carrier_);
     const int tick = static_cast<int>(w_.tick());
     // Press point (11 7.2): he runs his track until x = -(1.0 + 0.8 x patience) yards, then commits
-    // to one lane. Patience is 0.5 for everyone until it's a rating.
-    const Scalar patience = Scalar(0.5);
+    // to one lane. Patience is his tendency (#74; Rob 2026-11-22: 0.5 for everyone until then; 10 plays as before).
+    const Scalar patience = unit(setup_.receivers[4].patience);
     const Scalar press_x = gap_scheme_ ? -yards(0.5) : -yards(1 + Scalar(0.8) * patience); // gap runs: he follows the puller to the line
     if (c.pos.x >= press_x) committed_ = true;
     if (!hole_read_ || (!committed_ && tick >= hole_tick_)) {
@@ -3262,7 +3284,7 @@ void PassPlay::after_step()
     // Seeks contact (#74): he slides with the defender kSlideNear x (1 - 0.66 x 2 (t - 0.5)) away - 5 yd
     // for the QB who avoids every hit, 1 yd for the one who takes them.
     if (report_.scramble && carrier_ == qb_ && !human_now_ && c.pos.x > yards(1)) {
-        const Scalar slide_near = kSlideNear * (1 - Scalar(0.66) * 2 * (unit(setup_.qb.seeks_contact) - Scalar(0.5)));
+        const Scalar slide_near = kSlideNear * (1 - Scalar(0.33) * 2 * (unit(setup_.qb.seeks_contact) - Scalar(0.5))); // (0.66 until evening the ends: 5 / 1 yd made the ends 1 point apart)
         for (BodyId d : defenders_) {
             const Body& b = w_.body(d);
             if (!b.is_down() && length(b.pos - c.pos) < yards(slide_near)) {
@@ -3307,7 +3329,16 @@ void PassPlay::end(PassOutcome o)
     report_.end_time = w_.time();
     if (o == PassOutcome::Run && report_.contact_yards < 0) report_.contact_yards = min(w_.body(carrier_).pos.x / kMetresPerYard, setup_.yards_to_goal);
     if (o == PassOutcome::Complete || o == PassOutcome::Run) report_.yards = min((w_.body(carrier_).pos.x + fall_x_) / kMetresPerYard, setup_.yards_to_goal);
-    if (contact_) report_.tackling = contact_->stats();
+    if (contact_) {
+        report_.tackling = contact_->stats();
+        // Who missed, who forced it (#74 style stats): body ids to defender slots.
+        auto slot_of = [&](BodyId id) { const auto it = std::find(defenders_.begin(), defenders_.end(), id); return it == defenders_.end() ? -1 : int(it - defenders_.begin()); };
+        for (int m = 0; m < std::min(8, report_.tackling.misses); ++m) {
+            const int k = slot_of(report_.tackling.missed_by[std::size_t(m)]);
+            if (k >= 0 && k < 7) ++report_.def_missed[std::size_t(k)];
+        }
+        if (report_.tackling.fumble_by != kNoBody) report_.ff_by = slot_of(report_.tackling.fumble_by);
+    }
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;
     report_.scramble_sacked = o == PassOutcome::Sack && scramble_;
@@ -3378,6 +3409,16 @@ void PassPlay::check_rush()
             for (const Pickup& pk : pickups_)
                 if (pk.pair->rusher() == d) report_.sack_pickup = (pk.pair->shed_time() >= 0 ? 2 : 1) + (pk.back ? 2 : 0);
             w_.knock_down(qb_);
+            // The strip-sack (Rob 2026-11-22, evening the ends): kSackFumble x (0.6 + 0.8 x how long he held it,
+            // 2 s to 4 s after the snap) - the QB who holds it pays; half the loose balls go to the defence.
+            {
+                const Scalar held = clamp((w_.time() - 2) / 2, Scalar(0), Scalar(1));
+                if (rng01() < kSackFumble * (Scalar(0.6) + Scalar(0.8) * held)) {
+                    report_.fumbled = true;
+                    report_.defense_recovered = rng01() < Scalar(0.5);
+                    if (report_.sacked_by >= 4) report_.ff_by = report_.sacked_by - 4;
+                }
+            }
             end(PassOutcome::Sack);
             return;
         }

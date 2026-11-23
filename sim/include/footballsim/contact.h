@@ -27,6 +27,7 @@ struct TacklerRatings {
     int willingness = 50; // tendency: takes him on head-on and square <-> tackles at the ankles
     int hustle = 75;      // effort (Rob 2026-11-20): how long he keeps sprinting after a carrier running away from him
     int hit_or_wrap = 50; // tendency (#74): the big hit <-> the wrap-up (0..100)
+    int aggression = 50;  // tendency: commits all-out <-> arrives under control (evening the ends: misses)
 };
 
 // Ball-carrier moves: short committed windows (HANDOFF 4.2). The sim owns the outcome.
@@ -46,6 +47,8 @@ struct ContactStats {
     int from_block = 0;   // attempts made reaching out of a block
     int moves = 0;
     bool fumbled = false;
+    std::array<BodyId, 8> missed_by{}; // the first eight misses: who whiffed (#74 style stats)
+    BodyId fumble_by = kNoBody;        // the tackler whose hit forced the fumble (none on a reach)
     bool defense_recovered = false;
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
     Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt

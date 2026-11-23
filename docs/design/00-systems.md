@@ -503,16 +503,29 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
 
 ## 12. Locker room and story
-- **Mood (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
+- **One word: Morale (Rob 2026-11-22).** "Mood" and "morale" are one thing: **morale reasons** add up to a
+  **morale level**. Older text saying "mood" means morale; code names (`mood.cpp`) stay until next touched. The whole
+  locker room's end goal, layers and flow: proposals/group7-locker-room-overview.md.
+- **Morale reasons (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
   you've treated him, location), shaped by personality and preferences; each reason fades (benching ~4 weeks, a broken
   promise a season). Reasons show as **+ or −, never a number** (05; Rob 2026-11-18).
-- **Morale on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
+- **Morale levels, on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
   ~−5, occasional loafing · Checked out −10 or worse, loafing, freelancing, ignoring calls. Professionalism limits it.
-  Film and practice reports spot loafing (clears mood fog).
-- **Teammates (05 L4, Rob 2026-11-18):** moods spread on the field **only within a social group or from a player high
+  Film and practice reports spot loafing (clears morale fog).
+- **Teammates (05 L4, Rob 2026-11-18):** morale spreads on the field **only within a social group or from a player high
   in the hierarchy**; small, both ways; shown in Why?.
+- **The room's measures (#87, approved 2026-11-23; proposals/87-room-measures.md; supersedes the hierarchy,
+  chemistry and buy-in lines below where they differ):** three measures, each moving its own ratings: **morale**
+  (key technical ratings + loafing), **chemistry** from **pairs** of players' time together (70 / 85 / 95 / 100 % after
+  1–4 seasons, whole roster weighted by playing time, groups → sides → a team word; anticipation, play recognition,
+  pre-snap + group teamwork ratings; coaches' **Influence** speeds it; a new scheme hits proficiency, not chemistry),
+  **buy-in** from players' #5 relationships with the head coach and you, weighted by voice (scheme discipline, hustle,
+  toughness + freelancing). **Voices:** Team leaders · Locker room voices · Core players · Low sway, from earned
+  standing (stars far above starters, tenure, achievements) × leadership. **The Room** (Electric … Toxic): extremes
+  only from sustained build-up, never one event. Equal points budgets per measure, tested in the sim; a voices ladder
+  test.
 - **Hierarchy and groups (05 S4, S4b, F1–F4):** tiers Team leaders (1–3) · Highly influential · Influential · Others;
-  3–5 social groups (position, age, college, tenure, personality); a leader's mood pulls his group. **Chemistry**
+  3–5 social groups (position, age, college, tenure, personality); a leader's morale pulls his group. **Chemistry**
   grows with time together, drops with heavy turnover; same-group players get a small boost; optional camp
   team-bonding event. **Pairings** (05 #6): QB–WR duos and O-line continuity give small boosts. **Buy-in** = how much the players back you (leaders weigh most). Captains.
 - **Coach influence (05 L5):** one rating: enforces conduct, cuts loafing and penalties, softens bad news, scales
@@ -635,6 +648,19 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   and need; all three must come out ahead in their own view. "Add a third team" (a third column in Make a trade, a
   verdict per team) and "Find a third team" on a blocked offer (up to 3 suggestions); AI three-team offers arrive as
   one to-do item; the delegated GM may make them within limits. Rare: 0–3 a season league-wide.
+- **Team direction (#80, approved 2026-11-22; proposals/80-team-direction.md):** five directions, each only a
+  horizon weight (this season / next / 2 out / 3 out, placeholders): **Win now** 60/25/10/5, **Contending**
+  45/30/15/10, **Retool** 25/30/30/25, **Rebuild** 15/25/30/30, **Blow it up** 5/15/35/45. **No extra rules:** the
+  behaviour falls out of #9's value under the weights (Rebuild keeps young players who'll be good later; Win now
+  trades picks and young players cheaply; Blow it up sells prime starters and takes bad contracts for picks), checked
+  by soak. The weights replace the GM's win-now lean in #9's value and #40's cap planner and move trades (buyers and
+  sellers), free agency, the draft and depth-chart starts (Rebuild and Blow it up start a young player within 2).
+  **You set yours any time** (staff suggest one with a reason; flipping back and forth more than once a season is
+  noticed as "no plan"); the delegated GM follows it. Reactions: veterans' mood (worst on Blow it up), owner and fan
+  patience for a declared rebuild (Rebuild 2 seasons, Blow it up 3; Blow it up costs the most fan confidence at
+  first), Win now judged hardest for missing the playoffs. **AI teams** pick theirs at the season review and the
+  deadline, shown as the media's read (fogged); **0–3 a season on each extreme**. Public on team pages, power
+  rankings and the trade finder.
 - **Poaching and roster games (#58, approved 2026-11-22; proposals/58-poaching-roster-games.md):** teams poach a
   practice-squad player for a need and a value gap over their weakest player at his position (odds by #44's
   philosophy), replacing the flat weekly chance; the offer is a real 53-man contract (#45). The original team has until
@@ -1088,7 +1114,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 61. ~~**Multi-team trades**~~ **Done: approved 2026-11-22** (§13; proposals/61-multi-team-trades.md). (Rob 2026-11-21,
     from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
-62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 where
+62. **Trade logic: full pass** (Rob 2026-11-21). **Review plan approved 2026-11-22** (proposals/62-trade-logic.md:
+    the end-to-end trace, checklist, exploit probes kept as permanent tests, weakness tests, soak targets; offers to
+    you come from each AI team's odds, the rate is a soak target). Runs once the trade code is merged. **After #9, #10, #40, #44 and #61 are built** (and #58 where
     they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then
     adding and tuning what's missing. Scope: **team needs** (how #11's holes, depth, age curves and the season's
     outlook become a needs list, and how hard a team chases each need); buyers and sellers (contender vs rebuild,
@@ -1203,7 +1231,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     talk (#15) to argue for budget or patience ("rebuild for two years, then contend"); the owner judges it by his
     personality (patience, time horizon) and your track record (#72). Group 9.
 
-80. **Multi-year team direction** (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
+80. ~~**Multi-year team direction**~~ **Done: approved 2026-11-22** (§13; proposals/80-team-direction.md).
+    (Rob 2026-11-22, from #54): a named direction for the next seasons (rebuild, retool,
     contend) that your staff, delegated GM (#44), the media and the owner's goals (#15) all read; how it's set, how
     long it lasts, what it changes (trade stance, cap planner weights, development minutes), and how AI teams pick
     theirs. With #62 trade logic (group 6b) or #15 (group 9).
@@ -1225,6 +1254,27 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 84. **Other leagues** (Rob 2026-11-22, from #81): a spring league and leagues abroad (fictional names) where unsigned
     players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
     10 (league over time).
+
+85. **Exploit and weakness pass** (Rob 2026-11-22, from #62): #62's weakness tests (a neutral referee splitting fog,
+    opinion and logic; a clean-room league; acceptance curves by group; buy-and-sell round trips; an exploit bot;
+    flag any group whose logic part averages beyond ±5 %) run on every other place a player can find a consistent
+    edge: **information leaks** (counter-offers, likelihood words, Plan mode previews and incoming offers probed
+    repeatedly to recover true ratings better than your scouts can); **draft pick values vs what picks actually
+    produce** over 20 seasons (trading down always winning); **contract structures** players reliably overvalue
+    (incentives, options, back-loading, void years) and restructures pushed forward forever; **free-agency timing**
+    (is waiting for asks to fall always better?); **comp picks** (letting players walk on purpose); **tanking** (does
+    Blow it up pay off too reliably?); **delegation** (AI teams shouldn't exploit your delegated GM, and staff
+    shouldn't beat a careful player); **waivers and stashing** (cut-and-re-sign loops, stashes that always clear);
+    **promises and mood** (promising playing time to everyone, then breaking it). Each finding becomes a fix and a
+    permanent test. Group 12, with #69's valuation review, once everything it checks is built.
+
+86. **Trade history between teams** (Rob 2026-11-22, from #62): a view on each team page of every trade between your
+    team and that team, with #72's grades (staff, media, fans; season and whole-deal), so you can see which GMs have
+    fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
+
+87. **The room's measures: chemistry, buy-in and voices** (Rob 2026-11-23, group 7): **approved**, see
+    proposals/87-room-measures.md and §12. Open: the Room's build-up rule, tiers by thresholds, reunions at half, and
+    morale's own pass.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

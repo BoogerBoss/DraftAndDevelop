@@ -145,6 +145,7 @@ const char* flag(double z) { return std::abs(z) > 3.5 ? "FAIL" : std::abs(z) > 2
 
 } // namespace
 
+extern double g_fast_scr; // main.cpp: --scr X, fast mode's scramble scale
 int run_fastcheck(int games, int reps, int step_ticks, int substeps, double arm, double ahead, double hold, bool menu, std::uint64_t seed_base)
 {
     using clock = std::chrono::steady_clock;
@@ -179,6 +180,7 @@ int run_fastcheck(int games, int reps, int step_ticks, int substeps, double arm,
             gs.fast.engage_arm = arm;
             gs.fast.read_ahead = ahead;
             gs.fast.hold_scale = hold;
+            gs.fast.scramble_scale = g_fast_scr;
             Game game(gs);
             GameOut& go = out[std::size_t(g)];
             // Per team: snaps, yards, dropbacks and pressures, explosive plays, red-zone drives and TDs.
@@ -322,6 +324,7 @@ int run_fastcheck(int games, int reps, int step_ticks, int substeps, double arm,
                 s.engage_arm = arm;
                 s.read_ahead = ahead;
                 s.hold_scale = hold;
+                s.scramble_scale = g_fast_scr;
             }
             s.play = c;
             s.coverage = static_cast<Coverage>(cov);
@@ -434,6 +437,7 @@ int run_fastcheck(int games, int reps, int step_ticks, int substeps, double arm,
                 s.engage_arm = arm;
                 s.read_ahead = ahead;
                 s.hold_scale = hold;
+                s.scramble_scale = g_fast_scr;
             }
             s.run = k;
             s.coverage = static_cast<Coverage>(cov);

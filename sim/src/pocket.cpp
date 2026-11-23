@@ -25,7 +25,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 }
 
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
-constexpr Scalar kBreakSack = Scalar(1.3); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31)
+constexpr Scalar kBreakSack = Scalar(1.5); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31; QB realism Q2 later reads: 1.5, 0.35)
 constexpr Scalar kScrambleChance = Scalar(0.6); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average)
 constexpr Scalar kScrambleLane = Scalar(2.5);   // yd: nobody this close to the spot 5 yd ahead
 constexpr Scalar kScrambleMid = Scalar(2.0);   // yd: ...and nobody this close to the spot halfway there
@@ -105,7 +105,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
             bool open = true;
             for (const Body& b : w_.bodies())
                 if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) || length(b.pos - mid) < yards(kScrambleMid))) open = false; // T: research 5 yd; the midpoint too (Rob 2026-11-22: he was run down on the way)
-            if (open && (!setup_.full_line || nearest_rusher() > yards(kScrambleChase)) && rng01() < kScrambleChance * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? kScrambleEarly * ts : Scalar(1)) * (man_read_ ? kScrambleMan : Scalar(1))) {
+            if (open && (!setup_.full_line || nearest_rusher() > yards(kScrambleChase)) && rng01() < kScrambleChance * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? kScrambleEarly * ts : Scalar(1)) * (man_read_ ? kScrambleMan : Scalar(1)) * setup_.scramble_scale) {
                 scramble_ = true;
                 scramble_dir_ = dir;
             }
@@ -155,7 +155,7 @@ bool PassPlay::maybe_throw_away()
     const Scalar r = unit(setup_.qb.decisions);
     // (T: rolled every 0.1 s, not every tick - per tick, a QB past his reads threw it away within a
     // few hundredths and sacks fell to 4.5%.)
-    if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * tendency_lean(setup_.qb.throw_away)) return false;
+    if (w_.tick() % 6 != 0 || rng01() >= kThrowAway * (Scalar(0.06) + Scalar(0.15) * r) * (Scalar(0.6) + Scalar(0.8) * unit(setup_.qb.throw_away)) /* half the lean: evening the ends */) return false;
     int wide = 0;
     for (int i = 0; i < 5; ++i)
         if (abs(w_.body(receivers_[std::size_t(i)]).pos.y) > abs(w_.body(receivers_[std::size_t(wide)]).pos.y)) wide = i;

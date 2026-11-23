@@ -334,6 +334,16 @@ struct Team;
 // the sixth defensive back and the slot receivers first; at most Rules::st_starters starters a unit.
 SpecialTeamsDepth default_st_depth(const Team& t, int max_starters = 2);
 
+// The game plan's dials (#74 A5; tendencies step 5): each unit's tendencies moved this many points on
+// 1..20 for the game, -3..+3 (0 = as they are). Management will send each player's effective lean (his
+// coachability, the game-plan coach's preparation); until then the dial applies straight to every player.
+struct GamePlanDials {
+    int qb = 0;        // Play it safe (-) <-> Take shots (+): throws deep, aggression, scramble up; throw away down
+    int defence = 0;   // Disciplined (-) <-> Gamble (+): aggression, ball hawk, shoots gaps, goes for sack
+    int carriers = 0;  // Protect the ball (-) <-> Fight for yards (+): reach for it, seeks contact
+    int returners = 0; // Safe (-) <-> Take chances (+): fair catch down
+};
+
 struct Team {
     std::string name = "Team";
     HeadCoach hc;
@@ -359,6 +369,7 @@ struct Team {
     KickerRatings kicker;
     KickerRatings punter;
     SkillRatings returner = returner_ratings();
+    GamePlanDials plan; // the game plan's dials (above)
     // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who
     // play mostly on the units (persons kPersonST0 + k). Each man on a unit plays with his own ratings.
     std::array<SkillRatings, 8> st_core{st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings(), st_ratings()};
@@ -384,6 +395,23 @@ struct Team {
 // One player's game, for management (energy, wear, snaps): his energy now, at kickoff and his lowest;
 // his game workload (the sum of what his plays cost) and game load (workload / 400: a full-time
 // starter about 0.3); his snaps and contacts (engagements: hands locked on him or by him; falls).
+// Style stats (#74 A6; tendencies step 6): what his tendencies show on the field, per player per game,
+// for the box score and the season export (management's). Indexed like PlayerLoad (Person).
+struct StyleLine {
+    // The QB: his dropbacks, throws (not throwaways), their total depth (yd past the line) and time to
+    // throw (s), scrambles and throwaways.
+    int dropbacks = 0, throws = 0, scrambles = 0, throwaways = 0;
+    Scalar throw_depth = 0, time_to_throw = 0;
+    // Defenders: missed tackles, forced fumbles, interceptions, completions of 20+ yd with him the nearest
+    // defender to the target at the throw, and throws at his man (the same "nearest").
+    int missed_tackles = 0, forced_fumbles = 0, interceptions = 0, big_plays_allowed = 0, targets_allowed = 0;
+    // Runners: designed carries, their yards before contact, and the ones he took outside the hole.
+    int carries = 0, outside_runs = 0;
+    Scalar before_contact = 0;
+    // Returners: punts he fielded or fair-caught (not the ones let go), and the fair catches.
+    int punts_fielded = 0, fair_catches = 0;
+};
+
 struct PlayerLoad {
     Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
     int snaps = 0, engagements = 0, falls = 0;
@@ -409,12 +437,18 @@ struct FastMode {
     // - read_ahead: a decision held for a step reaches the field half a step late on average, so
     //   every player reads the field this many of the step's extra ticks nearer now (T: 0 left the
     //   defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
-    //   sharp - Cover 1 -1.3 yards a dropback; 0.65 passed 4 of 5 seed sets, 0.5 3 of 5).
+    //   sharp - Cover 1 -1.3 yards a dropback; 0.65 passed 4 of 5 seed sets, 0.5 3 of 5; 2026-11-22: 0.85,
+    //   with scramble_scale 0.65, passes the three named sets - 0.65 left fast mode +0.5 yards a dropback
+    //   after the deep-ball change).
     // - hold_scale: with longer arms the hand fight tears free less often, so a grab at a tear-free
     //   is this much likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1).
     Scalar engage_arm = Scalar(0.055);
-    Scalar read_ahead = Scalar(0.65);
+    Scalar read_ahead = Scalar(0.9); // (0.65 until 2026-11-22: the easier deep balls left fast mode +0.5 yards a dropback; 0.85, then 0.9 after the swings)
     Scalar hold_scale = Scalar(1.4);
+    // - scramble_scale (2026-11-22): the QB's scramble chance x this - his early look (from 0.6 s after the set)
+    //   finds an open lane 30% more often on the coarser step (T: full 4.6%, fast 6.0% of dropbacks; the early
+    //   look off, they matched; 0.75 left it 0.6 points high, 0.65 matches).
+    Scalar scramble_scale = Scalar(0.65);
 };
 
 struct GameSetup {
@@ -520,6 +554,7 @@ public:
     // Energy and snaps (Rob 2026-11-20): each person's game so far (Person index), and how many snaps
     // each team's offense and defence have played.
     const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
+    const StyleLine& style(int team, int person) const { return style_[std::size_t(team)][std::size_t(person)]; } // #74 style stats
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
     int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
     // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
@@ -605,6 +640,8 @@ private:
     void energy_halftime();
     int stamina_of(int team, int person) const;
     std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
+    std::array<std::array<StyleLine, kPeople>, 2> style_{};
+    void style_play(const PassReport& rep); // the style stats for this play (#74)
     // Resilience (section 26): each person's dip - snaps left and points - and each play-caller's
     // ([team][0 the head coach on offence, 1 the coordinator on defence]: calls left and points).
     std::array<std::array<int, kPeople>, 2> dip_snaps_{}, dip_pts_{};
@@ -622,6 +659,7 @@ private:
         s.engage_arm = setup_.fast.engage_arm;
         s.read_ahead = setup_.fast.read_ahead;
         s.hold_scale = setup_.fast.hold_scale;
+        if constexpr (requires { s.scramble_scale; }) s.scramble_scale = setup_.fast.scramble_scale; // (passes only)
     }
     // The coaches' minds (section 26): the off games (points, [team][seat: 0 head coach, 1 offensive
     // coordinator, 2 defensive coordinator]), a big moment for this team, his effective rating today

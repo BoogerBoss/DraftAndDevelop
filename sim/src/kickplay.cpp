@@ -40,7 +40,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 // Roughly normal, mean 0, sd 1 (four uniforms).
 Scalar gaussian(Pcg32& r) { return (r.next_unit() + r.next_unit() + r.next_unit() + r.next_unit() - 2) * Scalar(1.7320508); }
 
-TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap}; }
+TacklerRatings tackler_of(const SkillRatings& s) { return TacklerRatings{s.tackling, s.pursuit, s.hit_power, s.willingness, s.hustle, s.hit_or_wrap, s.aggression}; }
 
 // Special teams (backlog #48).
 constexpr Scalar kStCoachEdge = Scalar(0.45); // the coordinators' share of a block's edge (overnight queue Q3: 0.8 made a 98 coordinator +1.6 a game, 0.35 +0.44; T)

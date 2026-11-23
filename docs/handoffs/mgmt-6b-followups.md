@@ -31,8 +31,22 @@ review" section, where there is one, overrides the sections below it._
    against type somewhere); off-season drift with all six pushes, capped ±1; the unit game-plan dials and each
    player's effective tendency (his coachability × the game-plan coach's game preparation, with freelancing odds)
    handed to the sim; the style label read from tendencies only, just the name; scout notes on style; scheme fit by
-   style in #9's value; style stats from the sim's export. The sim already reads the 1–20 scale and the QB's four
-   (commit 62ca530 on main); match its input names.
+   style in #9's value; style stats from the sim's export. The sim's side is built on main (62ca530, bd32bd1,
+   3101815, 9afe61e, dc44268, e0693ba; review `docs/handoffs/sim-tendencies-review.md`). Match its input names:
+   - **Scale:** the sim keeps tendencies on 0..100; convert from 1..20 with `fsim::tendency_100`
+     (`footballsim/tendency.h`); `tendency_shift` applies a dial.
+   - **Fields:** `SkillRatings` ball_hawk, hit_or_wrap, seeks_contact, over_middle, bounce, patience, fair_catch (plus
+     aggression, shoots_gaps, reach_for_it, willingness); `QbRatings` throws_deep, scramble, throw_away,
+     seeks_contact, aggression; `LinemanRatings` goes_for_sack.
+   - **Dials:** `Team::plan` (`GamePlanDials` qb / defence / carriers / returners, −3..+3) applies straight to the
+     whole unit. Compute each player's effective lean (coachability × the game-plan coach) and pass that in instead.
+   - **Style stats:** `Game::style(team, person)` returns a `StyleLine` per player per game (QB dropbacks, throws,
+     depth and time-to-throw sums, scrambles, throwaways; defenders' targets and big plays allowed, interceptions,
+     missed tackles, forced fumbles; backs' carries, outside runs, yards before contact; returners' punts fielded and
+     fair catches) for the box score and the export.
+   - **Expect a little less scoring** once real tendencies are seeded (the sim's soak after evening the ends: 21.3
+     points a team with random tendencies against 22.1 at 10); report the league's scoring after seeding so the sim
+     can re-centre.
 6. **#72 contract grades and hindsight** (`proposals/72-contract-grades.md`, queue 14): grades at signing for every
    contract and trade by staff, media and fans (A+ to F, each grader's view and lean), season grades and a
    whole-deal grade that locks at the end, your staff's grade of an offer before sending, best and worst lists,

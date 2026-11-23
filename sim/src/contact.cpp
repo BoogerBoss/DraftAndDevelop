@@ -26,6 +26,7 @@ constexpr Scalar kHitMiss = Scalar(0.05);
 constexpr Scalar kHitWrap = Scalar(0.10);
 constexpr Scalar kHitFumble = Scalar(0.8);
 constexpr Scalar kSeekFumble = Scalar(0.6); // seeks contact (#74): a big hit's fumble chance x(1 +- this) at 100 / 0
+constexpr Scalar kAggMiss = Scalar(0.04);    // aggression: misses +-this at 100 / 0 (evening the ends)
 Scalar drive_of(const TacklerRatings& r) { return Scalar(0.6) + Scalar(0.4) * unit(r.hit_power) + Scalar(0.4) * (unit(r.willingness) - Scalar(0.5)); }
 
 // Falling forward: m of fall per m/s of the pile's speed, and what a gang tackle leaves of it.
@@ -383,9 +384,13 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     // less - +-kHitMiss at the ends; his tackling decides how much it costs him.
     const Scalar hw = unit(t.r.hit_or_wrap) - Scalar(0.5);
     p_miss += 2 * kHitMiss * hw;
+    // Evening the ends (Rob 2026-11-22, tendencies Q3): the patient defender (aggression 0) arrives under control
+    // and misses kAggMiss less, the all-out one (100) overruns it and misses kAggMiss more.
+    p_miss += 2 * kAggMiss * (unit(t.r.aggression) - Scalar(0.5));
     p_miss = clamp(p_miss, Scalar(0.02), Scalar(0.92));
 
     if (rng01() < p_miss) {
+        if (stats_.misses < 8) stats_.missed_by[std::size_t(stats_.misses)] = t.id;
         ++stats_.misses;
         t.cooldown = 36; // overran it, gathering himself
         return;
@@ -458,6 +463,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
             * (1 + 2 * kSeekFumble * (unit(cr_.seeks_contact) - Scalar(0.5))); // the carrier who fights for yards exposes it (#74)
         if (rng01() < p_fumble) {
             stats_.fumbled = true;
+            stats_.fumble_by = t.id;
             // Whoever's closest scoops it up.
             Scalar best = 1e9;
             for (const Body& b : w_.bodies()) {

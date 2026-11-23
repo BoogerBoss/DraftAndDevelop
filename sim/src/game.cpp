@@ -71,6 +71,42 @@ void lapse(QbRatings& r, int d, int)
     r.each_mental([&](int& v) { v = lower(v, d); });
     r.pocket = lower(r.pocket, d);
 }
+// Screens behind the line (QB realism follow-up, Rob 2026-11-22: toward the NFL's share of throws behind
+// the line): the bubble on this share of early-down calls from 3+ to go, the back's slip screen on 1st or
+// 2nd and 7+ (was 0.5 and 0.5, the slip screen 2nd down only).
+constexpr Scalar kBubbleCall = Scalar(0.8);
+constexpr Scalar kSlipCall = Scalar(0.8);
+// The game plan's dials (#74 A5; tendencies step 5): each unit's tendencies moved dial points on 1..20.
+void apply_plan(Team& t)
+{
+    const GamePlanDials& p = t.plan;
+    auto clampd = [](int d) { return d < -3 ? -3 : (d > 3 ? 3 : d); };
+    const int q = clampd(p.qb), d = clampd(p.defence), c = clampd(p.carriers), r = clampd(p.returners);
+    // QB: Take shots - throws deep, aggression, scramble up; throw away down.
+    t.qb.throws_deep = tendency_shift(t.qb.throws_deep, q);
+    t.qb.aggression = tendency_shift(t.qb.aggression, q);
+    t.qb.scramble = tendency_shift(t.qb.scramble, q);
+    t.qb.throw_away = tendency_shift(t.qb.throw_away, -q);
+    // Defence: Gamble - aggression, ball hawk, shoots gaps, goes for sack.
+    auto gamble = [&](SkillRatings& s) {
+        s.aggression = tendency_shift(s.aggression, d);
+        s.ball_hawk = tendency_shift(s.ball_hawk, d);
+        s.shoots_gaps = tendency_shift(s.shoots_gaps, d);
+    };
+    for (SkillRatings& s : t.defenders) gamble(s);
+    for (SkillRatings& s : t.backers) gamble(s);
+    for (LinemanRatings& l : t.rush) l.goes_for_sack = tendency_shift(l.goes_for_sack, d);
+    // Carriers: Fight for yards - reach for it, seeks contact (the QB's own carries too).
+    auto fight = [&](SkillRatings& s) {
+        s.reach_for_it = tendency_shift(s.reach_for_it, c);
+        s.seeks_contact = tendency_shift(s.seeks_contact, c);
+    };
+    for (SkillRatings& s : t.receivers) fight(s);
+    fight(t.tight_end);
+    t.qb.seeks_contact = tendency_shift(t.qb.seeks_contact, c);
+    // Returners: Take chances - fewer fair catches.
+    t.returner.fair_catch = tendency_shift(t.returner.fair_catch, -r);
+}
 } // namespace
 
 namespace {
@@ -108,6 +144,7 @@ Game::Game(const GameSetup& setup)
       lapse_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0x1a95e5ULL), coach_rng_(setup.seed * 0x9E3779B97F4A7C15ULL + 77, 0xc0ac4ULL)
 {
     roll_form();
+    for (Team& t : day_) apply_plan(t); // the game plan's dials (#74)
     // Energy at kickoff (proposal #32 section 1): min(100 - 30 x fatigue, 100 - 20 x wear), the second
     // his cap all game.
     {
@@ -454,6 +491,39 @@ int Game::def_person(const PassReport& rep, int k) const
 
 // Snaps (Rob 2026-11-20; proposal #26): each man on the field a snap, and a snap in the role he lined
 // up in; each unit a snap.
+// Style stats (#74 A6): what each man's choices showed on this play.
+void Game::style_play(const PassReport& rep)
+{
+    const int o = lineup_offense_, d = 1 - o;
+    auto& off = style_[std::size_t(o)];
+    auto& def = style_[std::size_t(d)];
+    if (!rep.run || rep.scramble) {
+        StyleLine& q = off[std::size_t(off_lineup_.qb)];
+        ++q.dropbacks;
+        q.scrambles += rep.scramble;
+        q.throwaways += rep.thrown_away;
+        if (!rep.thrown_away && !rep.scramble && rep.target >= 0 && rep.time_to_throw > 0) {
+            ++q.throws;
+            q.throw_depth += rep.throw_depth;
+            q.time_to_throw += rep.time_to_throw;
+        }
+        if (rep.target >= 0 && !rep.thrown_away && rep.covered_by >= 0 && rep.covered_by < 7) {
+            StyleLine& c = def[std::size_t(def_person(rep, rep.covered_by))];
+            ++c.targets_allowed;
+            c.big_plays_allowed += rep.outcome == PassOutcome::Complete && rep.yards >= 20;
+        }
+    } else if (!rep.qb_keep) {
+        StyleLine& b = off[std::size_t(off_lineup_.rec[4])];
+        ++b.carries;
+        b.outside_runs += rep.bounced;
+        if (rep.contact_yards > -1e-9) b.before_contact += rep.contact_yards;
+    }
+    if (rep.outcome == PassOutcome::Interception && rep.intercepted_by >= 0)
+        ++def[std::size_t(rep.intercepted_by < 7 ? def_person(rep, rep.intercepted_by) : def_lineup_.rush[std::size_t(rep.intercepted_by - 7)])].interceptions;
+    for (int k = 0; k < 7; ++k) def[std::size_t(def_person(rep, k))].missed_tackles += rep.def_missed[std::size_t(k)];
+    if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
+}
+
 void Game::count_snaps(const PassReport& rep)
 {
     const int o = lineup_offense_, d = 1 - o;
@@ -1046,6 +1116,7 @@ void Game::try_after_touchdown()
     snap_conditions(s, o);
     const PassReport rep = PassPlay(s).run();
     count_snaps(rep);
+    style_play(rep);
     energy_play(rep, false);
     resilience_after(rep);
     const bool good = rep.touchdown;
@@ -1218,6 +1289,12 @@ void Game::punt()
         st_after_kick();
         kicks_.back().result = kr.result;
         kicks_.back().spot = kr.spot;
+        // Style stats (#74): a punt the returner fielded or fair-caught.
+        if (kr.result == KickResult::FairCatch || kr.result == KickResult::Returned || kr.result == KickResult::ReturnTD || kr.result == KickResult::MuffLost) {
+            StyleLine& rs = style_[std::size_t(d)][std::size_t(st_returner_ >= 0 ? st_returner_ : int(kPersonRET))];
+            ++rs.punts_fielded;
+            rs.fair_catches += kr.result == KickResult::FairCatch;
+        }
         int spot = std::clamp(to_int(kr.spot), 1, 99);
         if (kr.result == KickResult::Returned) spot = st_return_foul(d, spot);
         if (kr.result == KickResult::ReturnTD) {
@@ -1367,8 +1444,8 @@ PassSetup Game::setup_for_next()
         // calls from three or more to go, the back's slip screen on half the 2nd-and-longs (T: in
         // every eligible pool, and on 3rd and long too, they cost 1.9 points a game and 3rd-and-7-10
         // fell to 30.5%).
-        if (state_.down <= 2 && dist >= 3 && u01() < Scalar(0.5)) pool.push_back(10);
-        if (state_.down == 2 && dist >= 7 && u01() < Scalar(0.5)) pool.push_back(11);
+        if (state_.down <= 2 && dist >= 3 && u01() < kBubbleCall) pool.push_back(10);
+        if (state_.down <= 2 && dist >= 7 && u01() < kSlipCall) pool.push_back(11);
         if (te && dist >= 4 && u01() < Scalar(0.3)) pool.push_back(7); // a shot: now and then (T: every time it was eligible, 7.8 yards a pass attempt)
         if (heavy_personnel(s.personnel)) {
             // Heavy sets (Rob 2026-11-18; T): no concepts built on a slot receiver - smash, curl-flat
@@ -1786,6 +1863,7 @@ void Game::apply(const PassReport& rep)
         const int lead0 = state_.score[std::size_t(o)] - state_.score[std::size_t(d)];
         const bool hurry = (state_.quarter >= 4 && state_.clock < 300 && lead0 <= 0) || (state_.quarter == 2 && state_.clock < 120);
         count_snaps(rep);
+        style_play(rep);
         energy_play(rep, hurry);
         resilience_after(rep);
     }

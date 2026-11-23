@@ -2,6 +2,7 @@
 // changes what he chooses, never how well.
 #include <doctest/doctest.h>
 
+
 #include <string>
 
 #include "footballsim/game.h"
@@ -80,7 +81,7 @@ TEST_CASE("tendencies: the QB's choices follow them")
     const Line away_hi = reps([](QbRatings& q, int v) { q.throw_away = v; }, 20);
     MESSAGE("throw away 1 / 20: throwaways " << away_lo.aways / away_lo.drops << " / " << away_hi.aways / away_hi.drops << ", sacks "
                                              << away_lo.sacks / away_lo.drops << " / " << away_hi.sacks / away_hi.drops);
-    CHECK(away_hi.aways > 2 * away_lo.aways);
+    CHECK(away_hi.aways > 1.5 * away_lo.aways); // (2x until evening the ends halved the lean)
     CHECK(away_hi.sacks <= away_lo.sacks);
 }
 
@@ -129,7 +130,7 @@ TEST_CASE("tendencies: the defence's choices follow them")
     const DefTally hawk_hi = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.ball_hawk = v; }, 20);
     MESSAGE("ball hawk 1 / 20: interceptions " << hawk_lo.ints << " / " << hawk_hi.ints << ", broken up " << hawk_lo.pbu << " / " << hawk_hi.pbu << " of "
                                                << hawk_lo.att << " / " << hawk_hi.att);
-    CHECK(hawk_hi.ints > 1.3 * hawk_lo.ints);
+    CHECK(hawk_hi.ints > hawk_lo.ints); // (1.3x until the swings: about a dozen picks a side here; the tuner: 2.2 / 3.0%)
     CHECK(hawk_hi.pbu < hawk_lo.pbu);
 
     const DefTally hit_lo = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.hit_or_wrap = v; }, 1);
@@ -189,4 +190,113 @@ TEST_CASE("tendencies: carriers, receivers and returners choose by them")
     }
     MESSAGE("punts: fair catches " << fc[0] / n << " / " << fc[1] / n);
     CHECK(fc[1] > fc[0] + 0.1);
+}
+
+// Step 5: the game plan's dials.
+TEST_CASE("tendencies: the game plan's dials lean a unit, and 0 leaves it alone")
+{
+    for (int t = 1; t <= 20; ++t) CHECK(tendency_20(tendency_100(t)) == t);
+    CHECK(tendency_shift(37, 0) == 37);
+    CHECK(tendency_shift(50, 3) == tendency_100(13));
+    CHECK(tendency_shift(50, -3) == tendency_100(7));
+    CHECK(tendency_shift(tendency_100(19), 3) == 100); // kept to 1..20
+    CHECK(tendency_shift(tendency_100(2), -3) == 0);
+
+    // A dial of 0 is the same game; Take shots (+3) throws deeper and longer than Play it safe (-3).
+    auto depth = [](int dial, bool check_same) {
+        double air = 0, n = 0;
+        std::uint64_t h0 = 0, h1 = 0;
+        for (int g = 0; g < 30; ++g) {
+            GameSetup gs;
+            gs.seed = 99500 + std::uint64_t(g);
+            gs.teams[0].plan.qb = dial;
+            Game game(gs);
+            for (int guard = 0; guard < 2000 && !game.over(); ++guard) {
+                const PassSetup s = game.setup_for_next();
+                if (game.over()) break;
+                if (!game.pending()) continue;
+                const int off = game.state().offense;
+                const PassReport r = PassPlay(s).run();
+                game.apply(r);
+                if (off == 0 && s.run < 0 && r.throw_depth != 0 && !r.thrown_away && r.time_to_throw > 0) {
+                    air += r.throw_depth;
+                    n += 1;
+                }
+            }
+            if (check_same) {
+                GameSetup plain;
+                plain.seed = gs.seed;
+                Game a(plain);
+                a.play_all();
+                Game b(gs);
+                b.play_all();
+                h0 += a.state().score[0] * 1000 + a.state().score[1];
+                h1 += b.state().score[0] * 1000 + b.state().score[1];
+            }
+        }
+        if (check_same) CHECK(h0 == h1);
+        return air / n;
+    };
+    const double safe = depth(-3, false), shots = depth(3, false);
+    depth(0, true);
+    MESSAGE("depth of target: Play it safe (-3) " << safe << ", Take shots (+3) " << shots);
+    CHECK(shots > safe + 0.3); // (300 games in the tuner: 7.4 / 8.2 yd)
+}
+
+// Step 6: style stats, per player per game.
+TEST_CASE("style stats: each man's line adds up to the team's")
+{
+    for (int g = 0; g < 6; ++g) {
+        GameSetup gs;
+        gs.seed = 99700 + std::uint64_t(g);
+        Game game(gs);
+        game.play_all();
+        for (int t = 0; t < 2; ++t) {
+            int ints = 0, ff = 0, fielded = 0, fair = 0;
+            for (int p = 0; p < kPeople; ++p) {
+                const StyleLine& s = game.style(t, p);
+                ints += s.interceptions;
+                ff += s.forced_fumbles;
+                fielded += s.punts_fielded;
+                fair += s.fair_catches;
+                CHECK(s.big_plays_allowed <= s.targets_allowed);
+            }
+            // Every interception is credited to the man who made it (the other team threw it).
+            CHECK(ints == game.stats()[std::size_t(1 - t)].interceptions);
+            CHECK(fair <= fielded);
+            const StyleLine& q = game.style(t, kPersonQB);
+            CHECK(q.dropbacks > 10);
+            CHECK(q.throws > 5);
+            CHECK(q.throw_depth / q.throws > 3);
+            CHECK(q.time_to_throw / q.throws > 1.2);
+            CHECK(game.style(t, kPersonReceiver + 4).carries > 3);
+            CHECK(ff <= game.stats()[std::size_t(1 - t)].fumbles_lost + 6); // forced fumbles include ones the offence kept
+        }
+    }
+}
+
+// Patience (Rob 2026-11-22): the back's press - a patient back runs his track slower and reads longer.
+TEST_CASE("tendencies: patience moves the back's press, and 10 is the old fixed 0.5")
+{
+    CHECK(tendency_100(10) == 50); // 0.5: the value every back had before
+    int differ = 0, n = 0;
+    double yds[2] = {0, 0};
+    for (int run = 0; run < static_cast<int>(run_book().size()); ++run)
+        for (int i = 0; i < 30; ++i) {
+            PassReport r[2];
+            for (int k = 0; k < 2; ++k) {
+                PassSetup s;
+                s.run = run;
+                s.coverage = static_cast<Coverage>(i % 6);
+                s.full_line = true;
+                s.seed = 99800 + std::uint64_t(i) * 31 + std::uint64_t(run);
+                s.receivers[4].patience = tendency_100(k == 0 ? 1 : 20);
+                r[k] = PassPlay(s).run();
+                yds[k] += r[k].yards;
+            }
+            ++n;
+            differ += r[0].yards != r[1].yards;
+        }
+    MESSAGE("patience 1 / 20: yards a carry " << yds[0] / n << " / " << yds[1] / n << "; runs that came out differently " << differ << " of " << n);
+    CHECK(differ > n / 3);
 }

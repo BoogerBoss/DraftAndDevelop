@@ -177,7 +177,142 @@ Built (rulebook section 32). At 10 nothing moves (the league is identical):
 - **Patience** is listed as "read" in the design, but the back's lane read still uses a fixed 0.5 for it (the code
   says "until it's a rating"). There's no `patience` field yet; I left it alone. (Question 2.)
 
+## Step 5: the game plan's dials
+
+Built (rulebook section 32, "The game plan's dials"): `Team::plan` holds four dials, -3..+3. At kickoff each moves
+its unit's tendencies that many points on 1..20, for the game. Management will compute each player's own lean
+(coachability, the game-plan coach); until then the dial applies straight to everyone in the unit. A dial of 0
+changes nothing (the league is identical).
+
+| Dial at -3 / +3 | What moves | Value |
+|---|---|---|
+| QB: Play it safe / Take shots | depth of target 7.4 / 8.4 yd; scrambles 3.3 / 6.3%; throwaways 5.5 / 4.3%; sacks 6.6 / 8.2% | -0.22 / -0.48 |
+| Defence: Disciplined / Gamble | forced fumbles 0.36 / 0.48 a game; interceptions 2.3 / 2.5%; yards a carry allowed 4.76 / 4.42 | -1.07 / -0.31 |
+| Carriers: Protect / Fight | stepped out 1.7 / 0 a game; forced fumbles 0.39 / 0.52 a game | -0.69 / -0.19 |
+| Returners: Safe / Take chances | fair catches 37 / 22% of punts | -0.26 / -0.16 |
+
+**Choices to check:**
+- **"Disciplined" costs the run defence** (4.76 yards a carry against it at -3): turning shoots gaps down keeps
+  the front home and reading, and in the sim the read is slower than the gap shot. That's the biggest dial effect
+  (-1.07). If "disciplined" should mean sound against the run, shoots gaps could leave this dial.
+- The tuner sets a dial as level 10 + dial (`--probe PLANqb --te 13` is +3), to fit its 1..20 levels.
+
+## Step 6: style stats
+
+Built (rulebook section 32, "Style stats"): the game keeps a style line for each player (`Game::style(team,
+person)`):
+- the QB's depth of target, time to throw, scrambles and throwaways;
+- each defender's targets, 20+ yard completions allowed, interceptions, missed tackles and forced fumbles;
+- the back's yards before contact and runs taken outside;
+- the returner's fair catches.
+
+The play report now says who intercepted, who missed each tackle and who forced a fumble. `tune --game 1 --log`
+prints the lines after the final score. A test checks they add up: every interception is credited to someone, a
+lineman's included, and big plays allowed never exceed targets. They change nothing on the field (the league is
+identical).
+
+**Not mine:** the season export and the player page are management's (`mgmt/src/export.cpp`). I've told the
+management session the data is there.
+
+**Choices to check:**
+- "Big plays allowed" is credited to the defender nearest the target when the ball is thrown, which is a stand-in
+  for "his man" in zone.
+- Missed tackles count every whiff. Arm tackles that the carrier tears out of ("broken") aren't counted as misses.
+
+## Step 7: the soak checks
+
+Built: `tune --soak N [--soak-games G]` (docs/tuning-tendencies.txt). Every player on both teams gets random
+tendencies around 10 (most within 3 either way, the ends rare); ratings all 75. 320 home teams, 10 games each:
+
+| #74's check | Result | |
+|---|---|---|
+| QB depth of target among starters in the real range (~6.5-9.5) | 6.1-9.6 yd; 10th-90th percentile 7.2-8.7 | passes |
+| Interceptions by QB style | 2.3% (most careful quarter of QBs) to 2.5% (boldest); at the ends 2.0 / 2.5% (throws deep) and 2.2 / 2.7% (gunslinger vs game manager, QB realism step 6) | passes, gently |
+| Scramblers several times pocket passers | 2.7% to 5.9% by quarter; 0.3% / 7.2% at the ends | passes |
+| Ball hawks: more picks, more big plays allowed | picks 2.50 -> 2.70% by quarter (whole units at the ends 2.2 / 3.0%); big plays flat by quarter, 8.9 / 9.2% at the ends | picks pass; big plays barely move |
+| Hitters: more forced fumbles, more missed tackles | 0.38 -> 0.41 a game, 4.25 -> 4.63% by quarter; 0.17 / 0.55 and 3.4 / 6.2% at the ends | passes |
+| Same ratings, different tendencies: different lines, similar points | every tendency's ends within about a point a game; by quarter, points margin within a point | passes |
+| League unchanged with every tendency at 10 | identical, apart from Rob's league-average scrambles and throwaways (step 2b), re-centred | passes |
+| About 1 in 4 against type; the plan followed | management's (seeding, coachability) | not mine |
+
+**The finding:** with random tendencies the league scores **20.9 points a team a game**, against 22.0 with every
+tendency at 10. Several low ends (a back who never bounces, a receiver or QB who avoids every hit, a disciplined
+defence) cost more than the high ends gain. When management seeds real tendencies, scoring will drop by about a
+point unless those ends are evened out or the league is re-centred. (Question 3.)
+
+## Finish: what this brief did (plain words)
+
+Players now have their own styles, on a 1-20 scale where 10 plays exactly like before. Built and committed one
+step at a time, every test, replay and Unreal build green at each:
+- **The QB:** throws deep, scramble and throw away (plus aggression, already there). At 10 he scrambles and
+  throws it away at NFL rates (your answer).
+- **The defence:** ball hawk (picks or swats), hit or wrap (forced fumbles or sure tackles), goes for sack
+  (the speed rush or rush discipline, which costs against the run).
+- **Carriers, receivers and returners:** seeks contact (trucks or jukes, fights for yards or steps out, the QB's
+  slide), over the middle (goes up for it in traffic or shies away), bounce, fair catch.
+- **The game plan's four dials** move a unit up to 3 points for a game.
+- **Style stats** per player per game, for management's box score and export.
+- **The checks:** each tendency changes its stat line, and no tendency is worth more than about a point a game
+  either way.
+
+Nothing here has been played with a controller.
+
+## Patience (Rob's answer to question 2, 2026-11-22)
+
+Built (rulebook section 32, "Patience"; section 17, "Press and patience"): the back's patience was a fixed 0.5 in
+his press. Now it's a tendency, `SkillRatings::patience`, and 10 plays exactly as before (the league is
+identical).
+- **Patient (20):** he runs his track at 70% speed and commits 1.8 yd behind the line, later in time, so he reads
+  the hole longer.
+- **Downhill (1):** full speed, committing 1.0 yd behind the line.
+
+The formula is research 11's, unchanged.
+
+| The back at 1 / 20 | What moves | Value |
+|---|---|---|
+| Patience | yards a carry 4.62 / 4.34; yards before contact 2.70 / 2.63 | +0.17 / -0.11 |
+
+**Choices to check:**
+- **Not on the carriers' dial.** That dial is "Protect the ball / Fight for yards" (reach for it, seeks contact),
+  and patience is how he reads, not how hard he runs. It could join "Fight for yards" as downhill if you want.
+- **Downhill gains a little more in the sim** (0.3 yards a carry). The longer read rarely finds more room than
+  the track already had, even at vision 90. A patient back should pay off when the blocking develops late, and
+  the sim's blocks mostly settle early. The value gap is small (0.3 points).
+
+## Evening the ends (Rob's answer to question 3, 2026-11-22)
+
+Built (rulebook section 32, "Evening the ends"). Each tendency's two ends are now within about 0.6 points a game
+of each other (before, up to 2.2). Where there's a real payoff, the weak end got it:
+- **A checkdown QB:** misses the unseen help defender half as often (fewer picks). A gunslinger misses it more.
+- **A patient defender:** arrives under control and misses fewer tackles.
+- **A QB who holds the ball:** now pays with strip-sacks, a new rule. About 8% of sacks fumble, more after a long
+  hold. Lost fumbles go from 0.31 to 0.40 a game, turnovers to 1.12.
+- **A QB who throws it away readily:** doesn't force pressured throws.
+
+Where the payoff would be health (injuries aren't in the sim yet), the spread is narrowed instead:
+- throw away, over the middle, the QB's slide, the sack hunter's arc.
+
+| At 1 / 20 | Before | After |
+|---|---|---|
+| QB throws deep | -1.30 / +0.89 | -0.80 / +0.05 |
+| Defenders' aggression | -1.07 / +0.43 | -0.73 / -0.17 |
+| QB throw away | +0.93 / -0.30 | +0.35 / -0.20 |
+| Over the middle | -0.44 / +0.79 | -0.22 / +0.37 |
+| QB seeks contact | -0.42 / +0.59 | -0.26 / +0.29 |
+| Goes for sack | -0.93 / -0.28 | -0.78 / -0.18 |
+| Defence dial (-3 / +3) | -0.97 / +0.31 | -0.56 / +0.46 |
+| Carriers dial | -0.72 / +0.31 | -0.49 / +0.36 |
+
+The back's bounce and receivers seeking contact were already even (other changes moved them).
+
+**Scoring with random tendencies:** 21.3 points a team, against 22.1 at 10. The ends are even now, but
+several tendencies cost a little at both ends (aggression, goes for sack, receivers seeking contact) because the
+sim is tuned around 10. As Rob decided, re-centre the league once management seeds real tendencies.
+
 ## Questions for Rob
 1. ~~Should the league average move toward the NFL's?~~ Answered 2026-11-22: yes; done in step 2b.
-2. Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it
+2. ~~Patience as a tendency?~~ Answered 2026-11-22: yes; built (section "Patience"). Was: Patience (runners) is in the design's "already read" list, but the sim uses a fixed 0.5 for it. Should it
    become a tendency field now, like bounce?
+3. ~~Even out the low ends?~~ Answered 2026-11-22: yes, now; re-centre after seeding (section "Evening the ends"). Was: With random tendencies the league scores about a point a team less (20.9 against 22.0), because some low
+   ends cost more than the high ends gain. Even those ends out now, or re-centre once management seeds real
+   tendencies?

@@ -1,7 +1,7 @@
 # #80 Team direction — proposal
 
-_Status: proposal for Rob's review (2026-11-22). Group 6b, before #62. Not current until approved. Every number is a
-placeholder to tune._
+_Status: **approved by Rob 2026-11-22** (all five; widened to five directions with Win now and Blow it up, Retool's
+weights from Rob, the extremes rare for AI teams, weights only with no extra rules). Group 6b, before #62. Every number is a placeholder to tune._
 
 ## Where things stand
 - **#9 (approved):** every team values a player over a 4-season horizon weighted by **its GM's win-now lean** (#44's
@@ -20,12 +20,21 @@ placeholder to tune._
 
 ## Part A: the engine
 
-### A1. The three directions
-| Direction | Means | Horizon weight (placeholder, this season → 4 seasons out) |
+### A1. The five directions (Rob 2026-11-22)
+| Direction | Means | Horizon weight (placeholder: this season / next / 2 out / 3 out) |
 |---|---|---|
-| **Contend** | win now | heavy on this season and next |
-| **Retool** | stay competitive while getting younger | even |
-| **Rebuild** | build for later | heavy on seasons 2–4 |
+| **Win now** | moves assets to greatly improve the team this year | 60 / 25 / 10 / 5 |
+| **Contending** | moves to get better this year without mortgaging the future | 45 / 30 / 15 / 10 |
+| **Retool** | an OK roster getting younger, staying competitive, smart mid- and long-term moves to get into contention; not championship material this year, so one eye on the future | 25 / 30 / 30 / 25 |
+| **Rebuild** | sells veterans and extras, but builds around (or keeps) a young core to grow with | 15 / 25 / 30 / 30 |
+| **Blow it up** | sells veterans, extras and a good share of its current talent; can't compete for a few years, so keeps cost down and collects future assets | 5 / 15 / 35 / 45 |
+
+- **Only the weights, no extra rules** (Rob 2026-11-22): each direction's behaviour falls out of #9's value under its
+  weights. A Rebuild team values a young player who'll be good in three years among its best, so it keeps its young
+  core without a rule or an age cut-off; Win now counts later seasons so little that future picks and young players
+  are cheap to it; Blow it up sees little value in a prime starter whose best years come before its window, and in
+  this season's cap room, so it sells starters and takes bad contracts for picks. The soak checks confirm it; a rule
+  comes back only for a direction that doesn't separate from its neighbour on weights alone.
 
 ### A2. Who sets it, and when
 - **You set your team's**, any time; the natural moments are the season review and the trade deadline. Your staff
@@ -34,22 +43,28 @@ placeholder to tune._
   once a season) is noticed by the media, owner and players ("no plan").
 - **Delegated GM:** follows your direction; with no direction set, he picks one by his philosophy (#44).
 - **AI teams:** each picks its direction at the season review and at the deadline from its projections, its GM's
-  philosophy and its owner (#15), so a fading contender can become a seller mid-season.
+  philosophy and its owner (#15), so a fading contender can become a seller mid-season. **The extremes are rare**
+  (Rob): 0–3 AI teams a season on Win now, and 0–3 on Blow it up.
 
 ### A3. What it changes (numbers act)
 - **Value and the cap planner (#9, #40):** the horizon weights in A1 replace the GM's win-now lean for that team (his
   lean still nudges inside the band, ±).
-- **Trades (#62):** Contend teams buy (picks out, veterans in), Rebuild teams sell veterans for picks and young
-  players; the finder's suggestions and AI partners match buyers with sellers.
-- **Free agency:** Contend favours ready veterans on short deals; Rebuild favours younger players and longer deals.
-- **Draft (#44's method):** Rebuild leans to ceiling and best available; Contend to ready players and needs.
-- **Depth chart (#12, staff's Auto choices):** Rebuild gives young players the start when close (placeholder: within
-  2 points instead of being beaten by 2); Contend plays the best now.
-- **Players (#5 / #6 when designed):** veterans who prize winning lose mood on a rebuilding team and ask for trades
-  more (odds); young players who prize playing time gain mood.
-- **Owner, fans, media:** a declared rebuild buys patience for losing (placeholder: 2 seasons of smaller owner-standing
-  and fan-confidence hits), by the owner's patience and time horizon; a Contend team that misses the playoffs is judged
-  harder.
+- **Trades (#62):** Win now and Contending teams buy (picks out, veterans in); Rebuild and Blow it up teams sell
+  veterans for picks and young players, by their weights (A1); the finder's suggestions and AI
+  partners match buyers with sellers.
+- **Free agency:** Win now and Contending favour ready veterans on short deals (Win now pays most); Rebuild favours
+  younger players and longer deals; Blow it up signs cheap, short deals and spends little.
+- **Draft (#44's method):** Rebuild and Blow it up lean to ceiling and best available; Win now and Contending to
+  ready players and needs (Win now trades up or trades picks away most).
+- **Depth chart (#12, staff's Auto choices):** Rebuild and Blow it up give young players the start when close
+  (placeholder: within 2 points instead of being beaten by 2); Win now and Contending play the best now; Retool in
+  between.
+- **Players (#5 / #6 when designed):** veterans who prize winning lose mood on a Rebuild team, more on a Blow it up
+  team, and ask for trades more (odds); young players who prize playing time gain mood.
+- **Owner, fans, media:** a declared rebuild buys patience for losing (placeholder: Rebuild 2 seasons, Blow it up 3
+  seasons of smaller owner-standing and fan-confidence hits), by the owner's patience and time horizon; Blow it up
+  costs the most fan confidence when declared. Contending teams that miss the playoffs are judged harder, Win now
+  teams hardest.
 
 ### A4. What others see
 - **Your direction is public** (news when you set or change it; on the team page).
@@ -64,17 +79,20 @@ placeholder to tune._
 ## Soak checks
 | Check | Target (placeholder) |
 |---|---|
-| Directions across the league | a mix every season: several Contend, several Rebuild, the rest Retool |
-| Deadline trades | mostly from Rebuild to Contend teams |
+| Directions across the league | a mix every season: 0–3 Win now, 0–3 Blow it up, the rest spread over Contending, Retool and Rebuild |
+| Deadline trades | mostly from Rebuild and Blow it up teams to Win now and Contending teams |
+| Young cores (from the weights alone) | Rebuild teams rarely trade their good young players; Blow it up teams sell some prime starters and take bad contracts for picks |
+| Win now | trades away more future firsts than any other direction |
 | Rebuilds | rebuilding teams' young players get more snaps; most rebuilds improve within 3–4 seasons |
 | Flip-flopping | AI teams rarely change more than once a season |
 
 ## Questions for Rob
-1. **Three directions:** Contend, Retool, Rebuild? _Recommend yes._
-2. **You set yours any time,** staff suggest one, and flip-flopping is noticed? _Recommend yes._
+1. **Directions:** ~~Contend, Retool, Rebuild~~ **five: Win now, Contending, Retool, Rebuild, Blow it up** (Rob
+   2026-11-22; Retool 25 / 30 / 30 / 25). _Approved._
+2. **You set yours any time,** staff suggest one, and flip-flopping is noticed? _Approved._
 3. **It moves weights** (value horizon, trades, free agency, draft, depth-chart starts), never forbids anything?
-   _Recommend yes._
-4. **Players, owner, fans and media react** (veterans' mood, patience for a declared rebuild)? _Recommend yes._
-5. **AI teams pick theirs** at the season review and the deadline, shown as the media's read? _Recommend yes._
+   _Approved._
+4. **Players, owner, fans and media react** (veterans' mood, patience for a declared rebuild)? _Approved._
+5. **AI teams pick theirs** at the season review and the deadline, shown as the media's read? _Approved._
 
 No backlog suggestions (#79 pitching a plan to the owner already covers taking a direction to the owner).
