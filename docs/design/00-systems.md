@@ -635,12 +635,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   and need; all three must come out ahead in their own view. "Add a third team" (a third column in Make a trade, a
   verdict per team) and "Find a third team" on a blocked offer (up to 3 suggestions); AI three-team offers arrive as
   one to-do item; the delegated GM may make them within limits. Rare: 0–3 a season league-wide.
-- **Team direction (#80, approved 2026-11-22; proposals/80-team-direction.md):** five directions, each a horizon
-  weight (this season / next / 2 out / 3 out, placeholders) plus one rule: **Win now** 60/25/10/5, trades future
-  firsts and young players, takes on future cap; **Contending** 45/30/15/10, buys but keeps its first and young core;
-  **Retool** 25/30/30/25, younger where it's even; **Rebuild** 15/25/30/30, sells veterans and extras, protects its
-  young core; **Blow it up** 5/15/35/45, sells anyone past its window (prime starters too), takes bad contracts for
-  picks. The weights replace the GM's win-now lean in #9's value and #40's cap planner and move trades (buyers and
+- **Team direction (#80, approved 2026-11-22; proposals/80-team-direction.md):** five directions, each only a
+  horizon weight (this season / next / 2 out / 3 out, placeholders): **Win now** 60/25/10/5, **Contending**
+  45/30/15/10, **Retool** 25/30/30/25, **Rebuild** 15/25/30/30, **Blow it up** 5/15/35/45. **No extra rules:** the
+  behaviour falls out of #9's value under the weights (Rebuild keeps young players who'll be good later; Win now
+  trades picks and young players cheaply; Blow it up sells prime starters and takes bad contracts for picks), checked
+  by soak. The weights replace the GM's win-now lean in #9's value and #40's cap planner and move trades (buyers and
   sellers), free agency, the draft and depth-chart starts (Rebuild and Blow it up start a young player within 2).
   **You set yours any time** (staff suggest one with a reason; flipping back and forth more than once a season is
   noticed as "no plan"); the delegated GM follows it. Reactions: veterans' mood (worst on Blow it up), owner and fan

@@ -1,7 +1,7 @@
 # #80 Team direction — proposal
 
 _Status: **approved by Rob 2026-11-22** (all five; widened to five directions with Win now and Blow it up, Retool's
-weights from Rob, the extremes rare for AI teams). Group 6b, before #62. Every number is a placeholder to tune._
+weights from Rob, the extremes rare for AI teams, weights only with no extra rules). Group 6b, before #62. Every number is a placeholder to tune._
 
 ## Where things stand
 - **#9 (approved):** every team values a player over a 4-season horizon weighted by **its GM's win-now lean** (#44's
@@ -21,19 +21,20 @@ weights from Rob, the extremes rare for AI teams). Group 6b, before #62. Every n
 ## Part A: the engine
 
 ### A1. The five directions (Rob 2026-11-22)
-| Direction | Means | Horizon weight (placeholder: this season / next / 2 out / 3 out) | Extra rule (numbers act) |
-|---|---|---|---|
-| **Win now** | moves assets to greatly improve the team this year | 60 / 25 / 10 / 5 | will trade future first-round picks and young players, and take on future cap and dead money |
-| **Contending** | moves to get better this year without mortgaging the future | 45 / 30 / 15 / 10 | buys, but keeps its first-round pick and its young core |
-| **Retool** | an OK roster getting younger, staying competitive, smart mid- and long-term moves to get into contention; not championship material this year, so one eye on the future | 25 / 30 / 30 / 25 | younger where it's even |
-| **Rebuild** | sells veterans and extras, but builds around (or keeps) a young core to grow with | 15 / 25 / 30 / 30 | protects its young core (won't sell them) |
-| **Blow it up** | sells veterans, extras and a good share of its current talent; can't compete for a few years, so keeps cost down and collects future assets | 5 / 15 / 35 / 45 | sells anyone whose best years come before its window, including good players in their prime; takes on bad contracts for picks to clear future cap |
+| Direction | Means | Horizon weight (placeholder: this season / next / 2 out / 3 out) |
+|---|---|---|
+| **Win now** | moves assets to greatly improve the team this year | 60 / 25 / 10 / 5 |
+| **Contending** | moves to get better this year without mortgaging the future | 45 / 30 / 15 / 10 |
+| **Retool** | an OK roster getting younger, staying competitive, smart mid- and long-term moves to get into contention; not championship material this year, so one eye on the future | 25 / 30 / 30 / 25 |
+| **Rebuild** | sells veterans and extras, but builds around (or keeps) a young core to grow with | 15 / 25 / 30 / 30 |
+| **Blow it up** | sells veterans, extras and a good share of its current talent; can't compete for a few years, so keeps cost down and collects future assets | 5 / 15 / 35 / 45 |
 
-- **One weight scale plus a yes/no rule each,** not five separate systems. The neighbours differ in kind at the ends:
-  Win now spends the future to buy, Contending buys without spending it; Rebuild keeps its young core, Blow it up
-  sells almost anyone.
-- **Young core** (placeholder): his team's players aged about 25 or under that its staff value as starters within
-  two seasons.
+- **Only the weights, no extra rules** (Rob 2026-11-22): each direction's behaviour falls out of #9's value under its
+  weights. A Rebuild team values a young player who'll be good in three years among its best, so it keeps its young
+  core without a rule or an age cut-off; Win now counts later seasons so little that future picks and young players
+  are cheap to it; Blow it up sees little value in a prime starter whose best years come before its window, and in
+  this season's cap room, so it sells starters and takes bad contracts for picks. The soak checks confirm it; a rule
+  comes back only for a direction that doesn't separate from its neighbour on weights alone.
 
 ### A2. Who sets it, and when
 - **You set your team's**, any time; the natural moments are the season review and the trade deadline. Your staff
@@ -49,7 +50,7 @@ weights from Rob, the extremes rare for AI teams). Group 6b, before #62. Every n
 - **Value and the cap planner (#9, #40):** the horizon weights in A1 replace the GM's win-now lean for that team (his
   lean still nudges inside the band, ±).
 - **Trades (#62):** Win now and Contending teams buy (picks out, veterans in); Rebuild and Blow it up teams sell
-  veterans for picks and young players, with each direction's extra rule (A1); the finder's suggestions and AI
+  veterans for picks and young players, by their weights (A1); the finder's suggestions and AI
   partners match buyers with sellers.
 - **Free agency:** Win now and Contending favour ready veterans on short deals (Win now pays most); Rebuild favours
   younger players and longer deals; Blow it up signs cheap, short deals and spends little.
@@ -80,7 +81,7 @@ weights from Rob, the extremes rare for AI teams). Group 6b, before #62. Every n
 |---|---|
 | Directions across the league | a mix every season: 0–3 Win now, 0–3 Blow it up, the rest spread over Contending, Retool and Rebuild |
 | Deadline trades | mostly from Rebuild and Blow it up teams to Win now and Contending teams |
-| Young cores | Rebuild teams rarely trade a young-core player; Blow it up teams sell some prime starters |
+| Young cores (from the weights alone) | Rebuild teams rarely trade their good young players; Blow it up teams sell some prime starters and take bad contracts for picks |
 | Win now | trades away more future firsts than any other direction |
 | Rebuilds | rebuilding teams' young players get more snaps; most rebuilds improve within 3–4 seasons |
 | Flip-flopping | AI teams rarely change more than once a season |
