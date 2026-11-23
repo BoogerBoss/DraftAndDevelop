@@ -154,3 +154,48 @@ placeholders to tune; each line names where it lives._
     minimum whatever they believe;
   - a guaranteed dollar is never worth less to him than the same dollar unguaranteed (a confident star's own keep
     chance can top the 0.95 weight).
+
+## Milestone 5: contract bets, options, roles, AI structure (#45 A4–A7)
+- **C36. Incentives live on the contract** (`Contract::incentives`: type, threshold, amount, season, escalator, likely,
+  settled, earned), apart from the old single playing-time incentive in `ContractYear` (kept as it was). Types: snaps
+  (share), starts, production (the placeholder performance stat until the 11v11 sim's stats feed management),
+  Pro Bowl, all-league, playoffs, team wins. Thresholds from `structure.json bets.thresholds` (production: his last
+  season +10 %). Per-game roster bonuses, weight and workout clauses aren't separate types yet.
+- **C37. Odds, each side on its own read.** The team from its scouts' view (`seen_overall`), the player from his
+  self-belief: snaps from his projected place on the chart (starter 0.85, first backup 0.35, the rest 0.1, × 0.9
+  availability, sd 0.15); production from last season scaled by the read; honours by his league rank (a table);
+  playoffs and wins from the team's outlook (a competitive player a little more hopeful). The full #11 projection
+  isn't used per stat yet (it projects overall, not stats).
+- **C38. The cap:** likely (earned last season, the pro rule) incentives count now (`cap_hit` adds them); the next
+  league year trues up (unearned likely credited, earned unlikely charged); an earned escalator raises the next
+  season's base (counts when earned, as the rookie escalator). He values each at his own odds (`value_to_player`).
+- **C39. Options.** A team option year is `ContractYear.option` (as the 5th-year option) with `Contract::teamOptionSeason`
+  and `optionBonus`; teams decide at the negotiating window by the planner (exercised above −3), the bonus prorating
+  from that season. A player option (`playerOptionSeason`): he voids it at the negotiating window when his market at
+  his belief beats its pay by 10 % (the year voids at the league year, its bonus accelerates). **Offsets**
+  (`Contract::offsets`): a release records his old team; when he signs elsewhere that season, the old team's
+  guaranteed dead money that season is cut by his new base. Nothing offers options or offsets automatically yet (the
+  Advanced builder and #42's agents will); the engine and its rules are in.
+- **C40. Roles.** Expected role from his self-belief: the best 10 at his position expect Star; on his team's chart by
+  his belief: inside the starters Starter, then Rotation, Backup, Bottom of roster. Ask: meeting it ×1, one above
+  ×0.95, one below ×1.15, each further step +0.5 (money-first players half); two below is a dealbreaker for a
+  playing-time 14+ / ego 12+ player who isn't money-first. Kept when his snap share per game he was available reaches
+  the role's line (0.85 / 0.6 / 0.3 / 0.1 / 0); under 4 games active, nothing to break. A broken role: a mood reason
+  (`role_broken`, new in mood.json), his agent's relationship −1, logged. A trade or a claim voids the term. AI GMs
+  write in the role a playing-time-14+ player expects (it costs nothing; talks data `ai.roleTermFrom`).
+- **C41. AI structure** (`ai_structure`, used by AI extensions and AI free-agent offers): its GM finds a better shape
+  than the market's with odds by his negotiation rating; cap-friendly (a void year when very tight on a short deal)
+  when this season is tighter than the next three or the GM is win-now; team-friendly when the later seasons are the
+  tighter ones; a tough agent takes max guarantees for a player with a standing; aggressive GMs add a year for young
+  players, cautious ones take one off; a contract bet (an escalator of 10 % of the money a year) for a young player who
+  believes 15+ points more likely than the team that he'll beat his production, from a GM who isn't very aggressive.
+  #44's philosophy sliders will replace the scale reads.
+- **C41a. Tuning after the first 10-season run** (role terms broken 23.8 a season, deals with a bet 0.2 %, guaranteed
+  shares up again): an AI GM writes in the role a player expects only when its own read of him meets it
+  (`team_role_term`; his self-belief alone overstated it); the bet's belief gap from 0.15 to 0.08; a tough agent takes
+  max guarantees only for a top-10 player at his position. Second pass (roles broken 20 a season, mostly Star and
+  Starter; bets 1.8 %; other positions' guarantees 62 %): role lines per game available 0.7 / 0.5 / 0.25 / 0.05 / 0
+  (rotating positions — backs, linemen — rarely reach 85 %), role terms only for a playing-time preference of 16+, the
+  bet gap 0.04, the market's guarantee factor at non-premium positions 0.45.
+- **C42. Soak checks** (`contracts`): deals with an incentive or escalator (3–30 %, to source), escalators earned a
+  season (1–60), role terms broken a season (1–10, "a handful").

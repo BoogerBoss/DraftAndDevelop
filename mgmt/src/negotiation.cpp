@@ -4,6 +4,7 @@
 #include "footballmgmt/news.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_value.h"
+#include "footballmgmt/contract_bets.h"
 
 #include <algorithm>
 #include <cmath>
@@ -285,11 +286,16 @@ std::map<std::string, int> believed_preferences(const World& w, const std::strin
 
 double offer_value_factor(const World& w, const std::string& team, const Player& p, const Offer& o)
 {
-    if ((o.shape.empty() || o.shape == "even") && o.voidYears == 0) return 1.0;
+    const bool plainRole = o.role.empty();
+    double roleFactor = 1.0;
+    if (!plainRole) roleFactor = 1.0 / role_ask_factor(w, p, team, o.role, nullptr); // #45 A6: a role below his expectation costs
+    if ((o.shape.empty() || o.shape == "even") && o.voidYears == 0 && o.escalator <= 0) return roleFactor;
     const int first = cap_season(w) + (w.today >= w.year.day_of("season_end") ? 1 : 0);
     const double even = value_to_player(w, p, team, shape_terms(w, p, o.apy, o.years, "even", 0), first);
-    const double mine = value_to_player(w, p, team, shape_terms(w, p, o.apy, o.years, o.shape, o.voidYears), first);
-    return even > 0 ? mine / even : 1.0;
+    Contract mine = build_contract(w, p, team, "veteran", first, shape_terms(w, p, o.apy, o.years, o.shape, o.voidYears));
+    add_terms(w, p, mine, o.escalator, "");
+    const double v = value_to_player(w, p, mine, part_weights(w, p, team, o.years));
+    return even > 0 ? v / even * roleFactor : roleFactor;
 }
 
 bool guarantee_lowball(const World& w, const std::string& team, const Player& p, const Offer& o, const Ask& a)
@@ -310,6 +316,10 @@ NegotiationResult evaluate_offer(const World& w, const std::string& team, const 
     const double flex = fx.at("base").get<double>() + fx.at("perLoyalty").get<double>() * trait(w, *p, "loyalty") +
                         fx.at("perAmbition").get<double>() * trait(w, *p, "financial_ambition");
     const bool lengthOk = std::abs(o.years - r.ask.years) <= 1;
+    // #45 A6: a role far below what he expects can be a dealbreaker (personality, not a rule)
+    bool dealbreaker = false;
+    if (!o.role.empty()) role_ask_factor(w, *p, team, o.role, &dealbreaker);
+    if (dealbreaker) { r.message = "won't sign for a " + o.role + " role"; return r; }
     // #45 A2: judged by his value of the structure (apy x the structure's worth to him against the market's shape)
     const double eff = static_cast<double>(o.apy) * offer_value_factor(w, team, *p, o);
     const bool lowGuar = guarantee_lowball(w, team, *p, o, r.ask);
@@ -329,6 +339,8 @@ NegotiationResult negotiate_extension(World& w, const std::string& team, const s
     }
     const ContractTerms t = shape_terms(w, *p, o.apy, o.years, o.shape, o.voidYears); // #45 A1: the offer's shape
     const Money bonus = static_cast<Money>(static_cast<double>(o.apy * o.years) * t.bonusShare);
+    const Money escalator = o.escalator;
+    const std::string roleTerm = o.role;
     auto c = w.contracts.find(id);
     const bool early = c != w.contracts.end() && c->second.last_real_season() > cap_season(w);
     const std::string err = extend_contract(w, team, id, o.years, o.apy, bonus);
@@ -337,6 +349,7 @@ NegotiationResult negotiate_extension(World& w, const std::string& team, const s
         r.message = err;
         return r;
     }
+    if (escalator > 0 || !roleTerm.empty()) add_terms(w, *p, w.contracts.at(id), escalator, roleTerm); // #45 A4 / A6
     if (early) rep_event(w, team, "pays_own");
     for (const auto& pr : o.promises) make_promise(w, team, id, pr, cap_season(w) + 1);
     return r;
@@ -956,10 +969,18 @@ bool ai_extend(World& w, const std::string& team, const std::string& id, int yea
     offer = std::min(offer, limit);
     // #45 A11: a star's agent wants guarantees by his standing; the GM offers the max-guarantee shape when the market's
     // own shape would fall short of it
-    const std::string shape = guarantee_lowball(w, team, *p, Offer{years, offer, {}, "even", 0}, real) ? "max_guarantees" : "even";
+    // #45 A7: the AI's structure (the planner, its GM's scales and negotiation, the agent); a star's guarantees by his
+    // standing (A11) take the max-guarantee shape when the market's own would fall short
+    const AiStructure ai = ai_structure(w, team, *p, offer, years);
+    std::string shape = ai.shape;
+    if (guarantee_lowball(w, team, *p, Offer{years, offer, {}, shape, ai.voidYears}, real)) shape = "max_guarantees";
+    // a role term for a player who cares about playing time: the role he expects (it costs nothing extra)
+    int ptDir = 1;
+    const std::string role = preference_importance(*p, "playing_time", &ptDir) >= TK(w).at("ai").value("roleTermFrom", 14) ? team_role_term(w, *p, team) : "";
     for (int round = 0; round < A.value("maxRounds", 6); ++round) {
-        const TalkResult r = submit_offer(w, team, id, {years, offer, {}, shape, 0});
-        if (r.accepted) return negotiate_extension(w, team, id, {years, offer, {}, shape, 0}).accepted;
+        const Offer o{years, offer, {}, shape, ai.voidYears, ai.escalator, role};
+        const TalkResult r = submit_offer(w, team, id, o);
+        if (r.accepted) return negotiate_extension(w, team, id, o).accepted;
         if (r.kind == "walk" || r.kind == "cooling" || r.kind == "unwilling" || r.kind == "none") return false;
         const Money next = r.askNow <= limit ? r.askNow : limit;
         if (next <= offer) return false; // nothing more to give

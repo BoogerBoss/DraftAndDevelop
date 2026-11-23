@@ -14,6 +14,7 @@
     "underpaid":        { "label": "Underpaid",                  "size": -3.0, "fadeWeeks": 10, "pref": "money", "standing": true },
     "promise_kept":     { "label": "A promise kept",             "size": 5.0,  "fadeWeeks": 52 },
     "promise_broken":   { "label": "A promise broken",           "size": -8.0, "fadeWeeks": 52 },
+    "role_broken":      { "label": "The role in his deal not kept", "size": -6.0, "fadeWeeks": 40 },
     "shopped":          { "label": "Being shopped",              "size": -4.0, "fadeWeeks": 52, "standing": true },
     "valued":           { "label": "Told he's a cornerstone",    "size": 3.0,  "fadeWeeks": 26, "standing": true },
     "report_left_off":  { "label": "Left off the injury report", "size": -2.0, "fadeWeeks": 3 },

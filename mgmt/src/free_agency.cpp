@@ -4,6 +4,7 @@
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_value.h"
+#include "footballmgmt/contract_bets.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -62,6 +63,7 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
     if (!p || p->status != Status::FreeAgent) return "not a free agent";
     const ContractTerms t = shape_terms(w, *p, o.apy, o.years, o.shape, o.voidYears); // #45 A1: the offer's shape
     Contract c = build_contract(w, *p, o.team, "veteran", cap_season(w), t);
+    add_terms(w, *p, c, o.escalator, o.role); // #45 A4 / A6
     w.pendingContract = c;
     const std::string err = sign_player(w, o.team, o.playerId, Status::Roster, "sign");
     if (!err.empty()) return err;
@@ -159,7 +161,11 @@ void ai_offers(World& w, const std::vector<std::string>& pool, bool window)
             const ContractTerms t = market_terms(w, *p, apy);
             if (mine) { mine->apy = apy; mine->day = w.today; }
             else {
-                w.faOffers.push_back({team, id, t.years, apy, w.today, false, false});
+                // #45 A7: the AI's structure (shape, void years, length, a bet, a role term for a playing-time player)
+                const AiStructure ai = ai_structure(w, team, *p, apy, t.years);
+                int ptDir = 1;
+                const std::string role = preference_importance(*p, "playing_time", &ptDir) >= w.negotiationData.at("talks").at("ai").value("roleTermFrom", 14) ? team_role_term(w, *p, team) : "";
+                w.faOffers.push_back({team, id, ai.years, apy, w.today, false, false, ai.shape, ai.voidYears, ai.escalator, role});
                 scouting_fa_talk(w, team, id); // #36: free-agent talks tell you what matters to him
                 add_rumour(w, team, id, "fa_interest", 0.5, w.L.team(team).fullName + " interested in " + p->position + " " + p->name()); // AV8
             }
@@ -307,7 +313,7 @@ double offer_pull(const World& w, const FaOffer& o)
     if (a.apy <= 0) return 0;
     // #45 A2: he ranks offers by his value of each (the money at his value of its structure), then his preferences
     const Player* pl = w.player(o.playerId);
-    const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears}) : 1.0;
+    const double factor = pl ? offer_value_factor(w, o.team, *pl, Offer{o.years, o.apy, {}, o.shape, o.voidYears, o.escalator, o.role}) : 1.0;
     return static_cast<double>(o.apy) * factor / static_cast<double>(a.apy) * (1.0 + rep_effect(w, o.team, "faInterest") + trait_add(w, o.team, "faPull") + facility_effect(w, o.team, "amenities") + (w.player(o.playerId) ? identity_fa_pull(w, o.team, *w.player(o.playerId)) : 0.0));
 }
 

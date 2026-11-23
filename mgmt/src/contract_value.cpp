@@ -5,6 +5,7 @@
 #include <cmath>
 #include <map>
 
+#include "footballmgmt/contract_bets.h"
 #include "footballmgmt/negotiation.h"
 
 namespace fmgmt {
@@ -79,8 +80,6 @@ PartWeights part_weights(const World& w, const Player& p, const std::string& tea
 
 double value_to_player(const World& w, const Player& p, const Contract& c, const PartWeights& pw)
 {
-    (void)w;
-    (void)p;
     const int first = c.first_season();
     double v = 0;
     for (const auto& b : c.bonuses)
@@ -97,6 +96,13 @@ double value_to_player(const World& w, const Player& p, const Contract& c, const
         // guaranteed base at its guarantee's weight, the rest at his read of the chance he's still paid that year
         v += disc * (g * gw + (static_cast<double>(y.base) - g) * keep + static_cast<double>(y.rosterBonus + y.workoutBonus) * keep * pw.early +
                      static_cast<double>(y.ltbe + y.nltbe) * pw.incentive);
+    }
+    // #45 A4 contract bets: incentives and escalators at his own odds of hitting them
+    for (const auto& inc : c.incentives) {
+        if (inc.settled) continue;
+        const int t = std::max(0, inc.season - first + (inc.escalator ? 1 : 0));
+        const double keep = pw.keepChance.empty() ? 1.0 : pw.keepChance[std::min(static_cast<std::size_t>(t), pw.keepChance.size() - 1)];
+        v += std::pow(1.0 - pw.discount, t) * static_cast<double>(inc.amount) * incentive_odds(w, p, inc, "") * (inc.escalator ? keep : 1.0);
     }
     return v;
 }

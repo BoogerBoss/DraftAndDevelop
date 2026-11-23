@@ -101,7 +101,7 @@
     // #42 fixes (Rob 2026-11-21, 09 5a): opening day's cooling-off is openingDayHours (6; was a day); a close offer earns
     // closeExtraRounds (once per talk; later close offers use a round)
     "coolingDays": { "extension": 28, "freeAgency": 2 }, "openingDayHours": 6, "closeExtraRounds": 1,
-    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6 },
+    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6, "roleTermFrom": 16 }, // roleTermFrom (#45 A6): AI GMs write in a role term for players whose playing-time preference is this or more
     // AV6: agents start a step warmer with a GM whose relationships rating is warmFrom+, a step cooler at coolTo or below.
     "warmFrom": 16, "coolTo": 4
   }

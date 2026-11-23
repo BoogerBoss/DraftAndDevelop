@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/contract_bets.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
@@ -903,6 +904,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "tag_window_close") ai_tags(W);
             else if (e->id == "expiring_contracts") expiring_stop(W); // #40 A2: the hard stop before the negotiating window
             else if (e->id == "negotiating_window") {
+                player_options(W); // #45 A5: players void their option years before the market opens
+                team_options(W);   // #45 A5: teams decide their veteran options
                 ai_resign(W);
                 fa_negotiating_window(W);
             }
@@ -924,6 +927,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "season_end") {
                 resolve_pick_conditions(W);
                 resolve_promises(W);
+                resolve_roles(W); // #45 A6: role terms kept or broken
                 // reputation: rookies who played
                 for (const auto& p : W.st.players)
                     if (!p.teamId.empty() && p.yearsPro == 0)

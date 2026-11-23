@@ -341,6 +341,7 @@ struct PlayerFile {
     std::string tag;                   // public tag (depth.h), "" = none
     int tagDay = -1;
     bool june1Designated = false;      // released with a post-June-1 designation (contracts.h)
+    std::string offsetTeam;            // #45 A5: released from a deal with offsets: his old team (cleared when he signs)
     std::string franchiseTag;          // franchise | exclusive | transition, the season it applies to
     int franchiseTagSeason = 0;
     int proBowls = 0, allPros = 0;     // career honours (original ballot)

@@ -33,6 +33,8 @@ struct Offer {
     std::vector<std::string> promises; // start | no_trade | extension
     std::string shape = "even";        // #45 A1: cap_friendly | even | team_friendly | max_guarantees
     int voidYears = 0;                 // #45 A1: 0-4 void years on top
+    Money escalator = 0;               // #45 A4: a negotiated escalator a year (0 none)
+    std::string role;                  // #45 A6: a role term (star | starter | rotation | backup | bottom; "" none)
 };
 // #45 A2: what this offer's structure is worth to him against the market's own shape at the same money and length
 // (1 = the same; above 1 = he values it more). Offers are judged at apy x this factor.

@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <set>
 
+#include "footballmgmt/contract_bets.h"
 #include "footballmgmt/negotiation.h"
 
 namespace fmgmt {
@@ -157,7 +158,7 @@ Money cap_hit(const World& w, const Contract& c, int season)
     if (!y || y->isVoid || y->option) return 0;
     if (c.vetBenefit && season == c.first_season())
         return minimum_salary(w, w.figures.vetBenefitCountsAs, season) + y->proration + y->rosterBonus + y->workoutBonus;
-    return y->base + y->rosterBonus + y->workoutBonus + y->proration + y->ltbe;
+    return y->base + y->rosterBonus + y->workoutBonus + y->proration + y->ltbe + likely_incentives(c, season); // #45 A4
 }
 
 bool top51_now(const World& w)
@@ -478,7 +479,9 @@ std::string attach_contract(World& w, Contract c)
     Money cashNow = 0;
     for (const auto& b : c.bonuses) cashNow += b.amount;
     if (cashNow > 0) add_cash(w, c.teamId, cashNow);
+    const std::string pid = c.playerId, tid = c.teamId;
     w.contracts[c.playerId] = std::move(c);
+    apply_offset(w, pid, tid); // #45 A5
     return "";
 }
 
@@ -490,6 +493,7 @@ void on_release(World& w, const std::string& team, const std::string& id, bool w
     Contract c = it->second;
     w.contracts.erase(it);
     if (c.kind == "practice_squad") return;
+    if (c.offsets) w.file(id).offsetTeam = team; // #45 A5: his next team's pay offsets the guarantee
     PlayerFile& f = w.file(id);
     f.lastApy = c.apy();
     const int s = cap_season(w);
@@ -534,6 +538,7 @@ void on_claim(World& w, const std::string& newTeam, const std::string& id)
     if (it != w.waivedContracts.end()) {
         Contract old = it->second;
         w.waivedContracts.erase(it);
+        old.role.clear(); // #45 A6: the new team never agreed to his role term
         // the old team no longer owes the guarantees the new team takes on
         auto& dead = w.teams[old.teamId].cap.dead;
         dead.erase(std::remove_if(dead.begin(), dead.end(), [&](const DeadMoney& d) { return d.playerId == id && d.reason == "guaranteed salary" && d.day >= w.file(id).waiverDay; }), dead.end());
@@ -784,6 +789,10 @@ std::string move_contract_in_trade(World& w, const std::string& from, const std:
     if (it == w.contracts.end() || it->second.teamId != from) return id + " has no contract with " + from;
     Contract& c = it->second;
     const int s = cap_season(w);
+    if (!c.role.empty()) { // #45 A6: a role term voids on a trade (the new team never agreed to it)
+        c.role.clear();
+        w.log_tx(to, "role_voided", id, "his role term voided by the trade");
+    }
     if (full_model(w)) {
         const bool afterJune1 = w.today >= june1_day(s) && w.today < w.year.nextStart;
         Money cur = 0, fut = 0;
@@ -1060,6 +1069,7 @@ void contracts_new_league_year(World& w)
             tc.rollover[s] = std::max<Money>(0, lim - used);
         }
     }
+    settle_incentives(w, prev); // #45 A4: incentives and escalators in Contract::incentives
     // incentive settlement: unearned likely incentives are credited, earned unlikely ones charged
     for (const auto& [id, c] : w.contracts) {
         const ContractYear* y = c.year(prev);

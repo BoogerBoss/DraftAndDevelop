@@ -531,6 +531,16 @@ void take_season_snapshot(World& w)
         for (const char* t : {"qb", "premium", "other"}) gs[t] = guar[t].empty() ? -1.0 : r2(mean(guar[t]));
         cap["topGuarPct"] = gs;
         cap["resets"] = resets;
+        // #45 A4 / A6: deals signed since the last snapshot with a bet (incentive or escalator) or a role term
+        int deals = 0, bets = 0, roles = 0;
+        for (const auto& [id, c] : w.contracts) {
+            if (c.signedDay <= from || (c.kind != "veteran" && c.kind != "extension")) continue;
+            ++deals;
+            bets += !c.incentives.empty();
+            roles += !c.role.empty();
+        }
+        cap["betPct"] = deals ? r2(100.0 * bets / deals) : 0.0;
+        cap["rolePct"] = deals ? r2(100.0 * roles / deals) : 0.0;
     }
     cap["deadPctMean"] = r2(mean(deadShare));
     cap["deadPctMax"] = deadShare.empty() ? 0.0 : r2(*std::max_element(deadShare.begin(), deadShare.end()));
@@ -544,7 +554,8 @@ void take_season_snapshot(World& w)
         if (t.day > from) kinds[t.kind]++;
     Json churn;
     for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "room_extension", "cash_floor", "league_cash_floor", "restructure", "holdout", "hold_in", "injury", "position_change",
-                          "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine"})
+                          "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine",
+                          "role_broken", "escalator_earned", "incentive_earned", "player_option", "team_option"})
         churn[k] = kinds[k];
     int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
     for (const auto& t : w.trades) {
@@ -924,6 +935,10 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         add("contracts", "Top deals' guaranteed share at signing, premium positions (%)", tierAvg("premium"), 60, 70);
         add("contracts", "Top deals' guaranteed share at signing, other positions (%)", tierAvg("other"), 45, 55);
         add("contracts", "Market resets a season (a position's biggest deal new)", avg([](const Json& s) { return s.at("cap").value("resets", 0.0); }), 2, 8);
+        // #45 A4 / A6 (targets to source; placeholders)
+        add("contracts", "Deals with an incentive or escalator (%)", avg([](const Json& s) { return s.at("cap").value("betPct", 0.0); }), 3, 30);
+        add("contracts", "Escalators earned a season", avg([](const Json& s) { return s.at("churn").value("escalator_earned", 0.0); }), 1, 60);
+        add("contracts", "Role terms broken a season", avg([](const Json& s) { return s.at("churn").value("role_broken", 0.0); }), 1, 10);
     }
     // MG24P: the top contract in force at each position within about 20 % of its target share
     {
