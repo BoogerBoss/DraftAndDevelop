@@ -38,6 +38,7 @@ docs/              HANDOFF.md, design notes, tuning reports
 sim/               pure C++20 sim (CMake): include/, src/, tests/ (doctest)
 tools/debugview/   2D debug viewer (raylib) — M3
 tools/tune/        headless tuning runner — M4
+tools/proto/       UI prototype: Dear ImGui window over the game session (mgmt/…/game_session.h)
 unreal/Football/   Football.uproject, Source/ (game module + sim sources), Content/, Scripts/
 football-helmet/   helmet source art (Fab), prep script, ue_ready FBX
 ```
@@ -51,6 +52,8 @@ cmake --build build/all --config Release
 build/all/sim/Release/footballsim_tests.exe
 build/all/tools/debugview/Release/debugview.exe        # H in-app for controls
 build/all/tools/tune/Release/tune.exe --reps 400 [--sweep] [--csv docs/tuning-passrush.csv]
+build/all/tools/proto/Release/proto.exe              # the UI prototype (docs/handoffs/ui-prototype-review.md)
+build/all/tools/proto/Release/proto_cli.exe --soak 20 # 20 seasons, the sim playing every game; --walk 1: a season through Continue
 ```
 Tuner modes (results saved to `docs/tuning-*.txt`): `--passing` (7-on-7), `--eleven` (11-on-11
 passes, judged on the NFL coverage mix), `--running` (designed runs), `--tackling`,

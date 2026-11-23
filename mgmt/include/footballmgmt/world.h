@@ -489,6 +489,8 @@ struct RosterPolicy {
 };
 RosterPolicy load_roster_policy(const DataDir& dir);
 
+struct TradeProposal; // trades.h
+
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
@@ -660,6 +662,11 @@ public:
     // Called when a team is awarded a claim (or must make room) at the roster limit: frees one spot for
     // `incoming` and returns true, or false to pass. Set by the roster AI.
     std::function<bool(World&, const std::string& team, const Player& incoming)> makeRoom;
+    // ui-prototype hooks (empty = the plain AI league): an outside engine plays the league's games instead of the
+    // placeholder results (the sim bridge, sim_bridge.h), and a gate sees every trade before it executes (a game
+    // session holds offers to the user's team for him; false = not executed).
+    std::function<std::vector<ScoreLine>(World&, const std::vector<GameRequest>&)> gameEngine;
+    std::function<bool(World&, const TradeProposal&)> tradeGate;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

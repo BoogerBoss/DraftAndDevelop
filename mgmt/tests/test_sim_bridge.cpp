@@ -1,0 +1,116 @@
+// The sim bridge (ui-prototype milestone 2): management's games played by the sim.
+#include <doctest/doctest.h>
+
+#include <set>
+
+#include "footballmgmt/depth.h"
+#include "footballmgmt/franchise.h"
+#include "footballmgmt/roster.h"
+#include "footballmgmt/sim_bridge.h"
+
+using namespace fmgmt;
+
+namespace {
+
+struct Lab {
+    Franchise f{DataDir(), {"stage4-8", 7101}};
+    World& w = f.w();
+    Lab() { build_all_depth_charts(w); }
+};
+
+GameRequest req(const World& w, const std::string& home, const std::string& away, std::uint64_t seed, bool playoff = false)
+{
+    return {"T-" + home + "-" + away, w.year.season, playoff ? 0 : 1, home, away, false, playoff, !playoff, seed};
+}
+
+} // namespace
+
+TEST_CASE("sim bridge: the depth chart's starters fill the sim's slots, each once")
+{
+    Lab L;
+    const std::string team = L.w.L.teams[0].id;
+    SimLineup lineup;
+    const fsim::Team t = build_sim_team(L.w, team, lineup);
+    const auto& chart = L.w.teams.at(team).depth.chart;
+    std::set<std::string> active;
+    for (const auto& id : game_day_actives(L.w, team).actives) active.insert(id);
+    auto first = [&](const char* pkg, const char* slot) {
+        for (const auto& id : chart.at(pkg).at(slot))
+            if (active.count(id)) return id;
+        return std::string();
+    };
+    CHECK(lineup[fsim::kPersonQB] == first("base_off", "QB"));
+    CHECK(lineup[fsim::kPersonLine + 0] == first("base_off", "LT"));
+    CHECK(!lineup[fsim::kPersonDefender + 0].empty());
+    // nobody in two starting slots (the returner may also start elsewhere)
+    std::set<std::string> seen;
+    for (int p = 0; p < fsim::kPeople; ++p) {
+        const std::string& id = lineup[static_cast<std::size_t>(p)];
+        if (id.empty() || p == fsim::kPersonRET) continue;
+        CHECK_MESSAGE(seen.insert(id).second, "twice: " << id << " at " << fsim::person_name(p));
+        CHECK(L.w.player(id)->teamId == team);
+    }
+    // ratings came across: the QB's arm is his arm strength (through rust and morale, so within a few points)
+    const Player* qb = L.w.player(lineup[fsim::kPersonQB]);
+    CHECK(std::abs(t.qb.arm - qb->rating_i(L.w.pd.rating("arm_strength"))) <= 12);
+    CHECK(t.qb.weight == doctest::Approx(qb->body.weightLb * 0.4536).epsilon(0.01));
+}
+
+TEST_CASE("sim bridge: a game is deterministic from its seed, fast and full differ")
+{
+    Lab L;
+    const std::string a = L.w.L.teams[0].id, b = L.w.L.teams[1].id;
+    const SimBoxScore g1 = play_sim_game(L.w, req(L.w, a, b, 42), true);
+    const SimBoxScore g2 = play_sim_game(L.w, req(L.w, a, b, 42), true);
+    CHECK(g1.hash == g2.hash);
+    CHECK(g1.score == g2.score);
+    const SimBoxScore full = play_sim_game(L.w, req(L.w, a, b, 42), false);
+    CHECK(full.fast == false);
+    // the box score adds up: quarters to the final, the QB carries the team's passing
+    for (std::size_t s = 0; s < 2; ++s) {
+        int sum = 0;
+        for (int q : g1.quarters[s]) sum += q;
+        CHECK(sum == g1.score[s]);
+        bool qb = false;
+        for (const auto& pl : g1.players[s])
+            if (pl.slot == fsim::person_name(fsim::kPersonQB)) { qb = true; CHECK(pl.passAtt == g1.stats[s].pass_att); CHECK(pl.snaps > 30); }
+        CHECK(qb);
+    }
+}
+
+TEST_CASE("sim bridge: a playoff game never ends tied")
+{
+    Lab L;
+    const std::string a = L.w.L.teams[2].id, b = L.w.L.teams[3].id;
+    for (std::uint64_t seed = 1; seed <= 12; ++seed) {
+        const SimBoxScore g = play_sim_game(L.w, req(L.w, a, b, seed, true), true);
+        CHECK(g.score[0] != g.score[1]);
+    }
+}
+
+TEST_CASE("sim bridge: the engine plays a whole regular season and keeps every box score")
+{
+    Lab L;
+    SimEngine e;
+    e.install(L.w);
+    L.f.run_until(L.w.year.weekGames.back() + 1);
+    const auto& res = L.w.season.results;
+    REQUIRE(!res.empty());
+    CHECK(e.gamesPlayed == static_cast<int>(res.size()));
+    long points = 0;
+    for (const auto& r : res) {
+        const SimBoxScore* b = e.box(r.gameId);
+        REQUIRE(b);
+        CHECK(b->score[0] == r.homeScore);
+        CHECK(b->score[1] == r.awayScore);
+        CHECK(r.homeTd == b->stats[0].touchdowns);
+        points += r.homeScore + r.awayScore;
+    }
+    const double perTeam = static_cast<double>(points) / (2.0 * static_cast<double>(res.size()));
+    CHECK(perTeam > 12);
+    CHECK(perTeam < 35);
+    // player stats were gathered
+    CHECK(!e.seasonStats.empty());
+    SimEngine::uninstall(L.w);
+    CHECK(!L.w.gameEngine);
+}

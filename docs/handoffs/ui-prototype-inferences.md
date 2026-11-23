@@ -1,0 +1,154 @@
+# UI prototype — inferences and choices
+
+_Branch `proto/ui` (cut from `main` at ca27f5f). Choices made without stopping for questions, as the brief asks
+(`docs/handoffs/ui-prototype.md`). Each says what was decided and why; anything Rob disagrees with is a small change._
+
+## Milestone 1: gap check
+
+**What management already exposes**
+- `Franchise::advance_day()` runs one day: that day's league events (league year, draft, camp, cut-down, …), trade
+  calls, the daily systems, `play_game_day` / `play_playoffs_if_due`, waivers and the AI's roster work. Every team is
+  AI: there is **no "user team"** anywhere in management.
+- Games: `play_game_day` builds each team's strength and calls `placeholder_score`; `play_playoffs_if_due` plays the
+  whole bracket on the first playoff day through `run_playoffs` with a callback. Results go into
+  `World::season.results` (`GameResult`: score, touchdowns). Standings are computed only at the end of the regular
+  season.
+- Commands that already exist: `sign_player`, `release_player`, `set_depth_override` / `clear_depth_override`,
+  `answer_trade` / `evaluate_trade` / `execute_trade`, `make_fa_offer`, `place_on_reserve` and more (roster.h,
+  free_agency.h, trades.h, depth.h).
+- Reads for screens: rosters (`on_team`), depth charts (`TeamFile::depth`), contracts (`World::contracts`), injuries
+  (`PlayerFile`), news (`World::news`), the transaction log (`World::log`), the draft (`World::draftHistory`), staff
+  and duties.
+- **No save / load** in management (only progression's hand-built players). The prototype has none either.
+
+**What the sim needs per game** (`fsim::GameSetup`): two `fsim::Team`s (QB, 5 receivers incl. the back, the tight end
+and his blocking, the fullback's blocking, 5 linemen, 4 rushers, 7 defenders, 2 base linebackers, kicker, punter,
+returner, the one-deep bench, 8 special-teams core players, coaching, the plan's dials, fatigue and wear per person),
+a seed, the playoff flag and fast mode.
+
+**What was missing, and what the prototype added**
+| Gap | Added |
+|---|---|
+| A way for anything but the placeholder to play management's games | `World::gameEngine` hook (world.h) + `GameRequest` (season.h); `play_game_day` hands a week's games over in one batch, the playoffs one game at a time. Empty hook = the placeholder, unchanged |
+| A team for the user | `GameSession` (new, `mgmt/…/game_session.h`): one team is yours, all others AI |
+| Holding AI trade offers for the user | `World::tradeGate` hook, called at the top of `execute_trade` (trades.cpp, one line) |
+| Ratings → sim structs | `build_sim_team` (new, `sim_bridge.h`) |
+| Standings during the season | `GameSession::standings_now()` (computes them from the results so far) |
+| Stops, the next-stop line, to-dos | `GameSession` |
+| Box scores, player game lines | `SimEngine` keeps them per game (management keeps only the score) |
+
+Management files touched (hooks only): `world.h` (+2 members, 1 forward declaration), `season.h` (+`GameRequest`),
+`franchise.cpp` (the engine call in `play_game_day` and `play_playoffs_if_due`), `trades.cpp` (the gate), and
+`mgmt/CMakeLists.txt` (the new library and tests). Everything else is new files.
+
+## Milestone 2: the sim plays management's games
+
+1. **Its own library.** `footballmgmt_play` (sim_bridge.cpp, game_session.cpp) links management and the sim; the
+   management library itself still doesn't link the sim (it only sees the hook's `std::function`). Built only when the
+   sim is in the build, like the coaching adapter's test.
+2. **Who plays where.** The depth chart's starters, game-day actives only, nobody in two starting slots (the returner
+   may also start elsewhere). Sim slots follow the position-impact map (`tools/tune/impact.cpp`): receivers 0 = WR1,
+   3 = WR2, 1 = SLOT, 2 = the next receiver on the chart (third-down slot), 4 = the back; defenders 0/1 = CB1/CB2,
+   2 = nickel (NCB), 3 = dime (DIME), 4 = MIKE, 5 = FS, 6 = SS; backers 0 = SAM, 1 = the nickel's WILL; rushers 0/3 =
+   DE1/DE2, 1/2 = DT1/DT2. A 3-4 team keeps the 4-3 slot ids with its own roles, so the same map works. If a slot's
+   list has nobody active, the best active player of the fitting groups plays.
+3. **The bench** (the sim's one backup per group) is the best active player left in each group; the 8 special-teams
+   core players are the fastest, best-tackling backups left (speed + tackling + ½ pursuit). The sim's own default
+   special-teams depth chart (`st_depth.set = false`) places them.
+4. **Ratings.** The sim reads the truth through **rust then morale** (`rusted_rating` + `morale_rating_delta`, the
+   order sim-integration-notes 2a gives), applied to every mapped rating (the notes say "key ratings"; nothing in
+   management says which, so all). The map follows sim-integration-notes section 2; where it leaves a choice:
+   - speed = 0.7 speed + 0.3 acceleration; route running = mean of short / medium / deep routes; man coverage = mean of
+     man coverage, coverage footwork, flip hips; break tackle = mean of break tackle and stiff arm; elusiveness =
+     0.6 juke (the five moves) + 0.2 agility + 0.2 change of direction.
+   - ball skills: defenders mean of interceptions and pass breakups; others catch in traffic and spectacular catch.
+   - QB: accuracy = mean of the three, decisions = mean of progressions and anticipation, and every split field the
+     sim reads (pre-snap, recognition, progressions, anticipation, the three accuracies) supplied directly.
+   - blockers: strength = mean(strength, anchor), footwork / technique = mean of pass and run, anticipation =
+     mean(anticipation, pre-snap), power = mean of pass and run block power. Rushers: strength = mean(strength,
+     power rush), footwork = get-off, technique = technique rush, anticipation = play recognition, finesse = mean(speed
+     rush, technique rush).
+   - discipline (the sim's 0-100, 75 average) = 75 + 3 × (10 − penalty proneness).
+   - kicker: power, accuracy; punter: punt power, punt accuracy, hang = their mean (management has no hang rating).
+   - the returner's elusiveness and vision are averaged with his **returns** rating.
+   - hidden traits 1-20 as they are; tendencies 0-99 straight onto the sim's 0-100; resilience is the personality trait.
+5. **Coaching**: `apply_coaching(coaching_record(...))` (the adapter the sim session built). **Game plan**: the week's
+   blitz rate and man rate scale the defensive coordinator's aggression and man lean around their defaults (0.25 →
+   50, 0.30 → 50). The plan's pass rate and featured players have no sim field yet (left for the sim session).
+6. **Fatigue and wear** per person from `PlayerFile.fatigue` / `wear` (0-1, the sim's units).
+7. **Fast mode** for every game (nobody watches a game in the prototype). Seeds: `seed ^ hash("simgame/<season>/<id>")`,
+   picked when the game is scheduled and never replayed in the other mode (sim-integration-notes 3.8).
+8. **Parallel**: setups are built one after another (they read the World, which has caches); the games run on every
+   core (each `Game` is self-contained); results are applied in schedule order, so a season is deterministic whatever
+   the thread count.
+9. **Ties**: regular-season ties stand (the league's rule). A game that can't end tied (the playoffs) and that the sim
+   ends tied after its one overtime period is **settled by the bridge**: a seeded coin gives one side 3 points, shown
+   on the box score. For the sim session: playoff games need overtime periods until someone wins.
+10. **What comes back**: the score and touchdowns into management (`GameResult`); the box score (quarters, both
+    teams' `TeamStats`, key plays, each player's snaps, carries, catches and style line, the QB's passing) and season
+    totals per player stay in the engine. **Not** fed back yet: the sim's snaps into `SeasonLine.snaps`, development
+    and rust (management still uses its own snap shares there: changing `record_game` is a management-session change),
+    and injuries (management's rolls, as the brief says).
+11. **Quarter scores** come from watching the score between snaps (`play_next`, the same calls as `play_all`), so the
+    game is the same game.
+12. The placeholder stays: `SessionOptions::simGames = false` (and `proto_cli --placeholder`) leave the hook empty.
+
+## Milestone 3: stops and commands
+
+13. **When a stop happens.** A stop is a day you see *before* it is played: game day stops on the morning of your
+    game; Continue plays it and goes on to Monday. Default stops: **game day** (your games), the **Monday recap** (the
+    day after every game week, bye weeks too: then it opens on Scores), **Saturday** before your game only when a
+    decision is open. Hard stops: **free agency opening** (the league year's first day), **the draft** (its first day),
+    **the cut-down**, **the trade deadline**, **the playoffs** (management plays the whole bracket on the first
+    playoff day), and a soft **season review** the day after. Continue always stops at a hard stop; `fast_forward` is
+    the only way past.
+14. **The new league year begins at its stop.** The day loop begins a league year as its first day starts; the session
+    begins it as soon as that day is today, so the free-agency stop shows the new year's dates and schedule (and the
+    next-stop box can look past it).
+15. **The next-stop box** looks ahead day by day to the next league year's first day; a Saturday counts only if a
+    decision is open now (it can't know tomorrow's).
+16. **To-dos.** Decision items: **trade offers** to your team. FYI items: **injuries** on your roster (with the fogged
+    range); FYIs close themselves after a week. Accept = the staff's recommendation; Delegate = this item and every
+    later one of its kind go to the staff. An offer you don't answer in 2 days (`offerDays`) is decided by the staff.
+17. **Trades are yours.** AI offers to your team are held by the gate as to-dos with the staff's view
+    (`evaluate_trade` for your team). Trades the AI would make *for* your team are not made; the staff log them as
+    ideas. A delegated offer is answered at the end of the day, never inside another team's trade call.
+    When the staff decide (delegated, unanswered for 2 days, or fast-forward) they **re-value the offer that day**
+    and accept only if your side still likes it and theirs isn't breaking its star floor or body count (the first
+    20-season soak tripped management's star-floor sanity check on stale offers).
+18. **Everything else stays with your staff**: management's AI runs your team as any other (practice, injuries, IR,
+    waivers, re-signing, tags, extensions, free agency bids, the draft, the cut-down, depth charts — your depth
+    choices are overrides the staff keep while legal). The **staff log** lists their decisions for your team (roster,
+    contract and depth moves; not what happened to players).
+19. **Commands**: depth chart (make a backup the starter = management's per-slot override; only the starter can be set
+    because that's what management keeps), sign a free agent (`sign_player`: the contract the market sets, no
+    negotiation), release (`release_player`), accept / reject an offer, propose a two-team trade (the other GM answers
+    with `answer_trade`, then it executes), act on a to-do. **Stop** works from any thread and returns at the end of
+    the current day.
+
+## Milestones 4-5: the window
+
+20. **Dear ImGui v1.92.7 on raylib 5.5 through rlImGui** (tag `Raylib_5_5`; it needs ImGui 1.92's texture API), both
+    as release archives through CMake like raylib and doctest. No manual steps. Windows-only is fine for a throwaway.
+21. **The frame** as 09: top bar (date · phase · your team and record; the next-stop box, click for the detail;
+    Continue in the corner, Stop while simming), command sidebar (To-do with a count and the six sections — **Business
+    hidden**; collapsible), main area with the screen row, context column (status · ticker of the staff's moves · the
+    area's to-dos · on Home, your division). Continue ignores clicks for half a second after a stop.
+22. **The sim runs on a worker thread**; while it runs the window shows only a progress line (it never reads the World
+    mid-day), so it never freezes.
+23. **Screens**: Home (Calendar with games, results, league dates and stops; To-do; Recap with Our game · Scores ·
+    Standings · Around the league), Team (Roster with release; Depth chart; Injuries with the reserve-list check box),
+    Staff (chart and duties; staff log), Scouting (Draft results — the draft room isn't built), Transactions (Free
+    agency with sign; Trades: offers and a two-team proposal; Transaction log), League (Standings with the bracket;
+    Schedule and results with box scores; News). The player page (Ratings · Contract · Stats · Injuries) opens from any
+    name; a box score from any played game.
+24. **Each stop opens a screen**: game day → Depth chart, Monday → Recap, Saturday → To-do, free agency → Free agency,
+    cut-down → Roster, deadline → Trades, the draft → Draft results, playoffs / season review → Standings.
+25. **Ratings shown are the truth** (the fogged view is the real game's; the prototype tests the flow, not scouting).
+26. **Plain tables, default font scaled 1.25.** It's for the flow, not the look.
+
+## Milestone 6: the offseason
+
+27. The offseason stops (free agency, the draft, the cut-down) are built as **staff-handled summaries**: the stop's
+    banner says what happens, the staff log lists what they did, Draft results shows the class (your picks and round
+    one), Free agency lets you sign anyone. Re-signing, tags, the draft room and UDFA aren't separate screens yet (next).

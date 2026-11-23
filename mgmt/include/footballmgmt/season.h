@@ -37,6 +37,16 @@ struct ScoreLine {
 ScoreLine placeholder_score(const League& L, const PlaceholderModel& m, const std::map<std::string, double>& strength,
                                       const std::string& home, const std::string& away, bool neutral, bool allowTie, Rng& rng);
 
+// A league game handed to an outside game engine (World::gameEngine; the sim bridge, ui-prototype
+// milestone 2). The engine returns one ScoreLine per request, in order.
+struct GameRequest {
+    std::string id;
+    int season = 0, week = 0; // week 0 = a playoff game
+    std::string home, away;
+    bool neutral = false, playoff = false, allowTie = false;
+    std::uint64_t seed = 0;
+};
+
 // Seeded strengths for when no rosters exist (mean 0).
 std::map<std::string, double> placeholder_strengths(const League& L, const PlaceholderModel& m, Rng& rng);
 

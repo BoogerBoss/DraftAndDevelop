@@ -505,6 +505,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
 {
     const std::string bad = check_trade(w, t);
     if (!bad.empty()) return bad;
+    if (w.tradeGate && !w.tradeGate(w, t)) return "held for the user"; // ui-prototype: a game session's gate
     const TradeValuation vf = evaluate_trade(w, t.from, t), vt = evaluate_trade(w, t.to, t);
     auto move = [&](const std::string& from, const std::string& to, const std::vector<std::string>& ids) {
         for (const auto& id : ids) {
