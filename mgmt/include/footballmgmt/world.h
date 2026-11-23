@@ -409,6 +409,10 @@ struct TeamFile {
     int cutdownDesignationsUsed = 0;
     int elevatedThisGame = 0;
     int lastPoachDay = -100;
+    // #40 A2 the expiring-contracts stop: the team's decision for each expiring player this league year
+    // (player -> re-sign | tag | tender | let walk), cleared at the new league year
+    std::map<std::string, std::string> expiringDecisions;
+    int expiringSeason = 0;
     double valueNoise = 0; // the team's read of value (staff noise placeholder)
     TeamDepth depth;
     TeamCap cap;

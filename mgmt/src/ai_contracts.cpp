@@ -9,6 +9,7 @@
 
 #include "footballmgmt/audit.h"
 #include "footballmgmt/cap_planner.h"
+#include "footballmgmt/expiring.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/depth.h"
@@ -76,7 +77,8 @@ bool dump_for_cap(World& w, const std::string& team, const std::string& only = "
         }
     // passes: no pick, a late pick, the best pick (each needing the partner's yes); last, any team with room takes
     // the cheapest player with the best pick (the league requires compliance: inference #166)
-    for (int pass = 0; pass < 4; ++pass)
+    // #40 A1: a trade the cap planner chose (one named contract) needs the partner's yes; only the any-contract last resort is forced
+    for (int pass = 0; pass < (only.empty() ? 4 : 3); ++pass)
         for (std::size_t i = 0; i < cands.size() && i < 5; ++i)
             for (const auto& [room, o] : partners) {
                 TradeProposal tp;
@@ -99,6 +101,8 @@ bool dump_for_cap(World& w, const std::string& team, const std::string& only = "
                 }
                 if (!check_trade(w, tp).empty()) continue;
                 if (pass < 3 && !evaluate_trade(w, o, tp).accept) continue;
+                // #40 (#9 star floor): even a forced compliance dump never sends a star away for a package under half of him
+                if (pass == 3 && (evaluate_trade(w, team, tp).reason == "star_floor" || evaluate_trade(w, o, tp).reason == "star_floor")) continue;
                 return execute_trade(w, tp).empty();
             }
     return false;
@@ -256,10 +260,19 @@ void ai_tags(World& w)
             if (!best || (prem && !bestPremium) || (prem == bestPremium && seen > seen_overall(w, t.id, *best))) { best = p; bestPremium = prem; }
         }
         if (!best) continue;
-        // tag him when the tag is fair value for him (the AI would rather extend him later)
-        const Money tag = tag_amount_for(w, best->id, "franchise");
-        if (static_cast<double>(tag) > (bestPremium ? P.value("tagMultiplier", 1.6) : 1.25) * static_cast<double>(market_apy(w, *best, s + 1))) continue;
-        apply_tag(w, t.id, best->id, "franchise");
+        (void)P;
+        // #40 A3: tags by price. A year at the tag amount priced by the cap planner; a premium star may cost more
+        // (premiumTagMargin). Exclusive for a quarterback it can't risk losing; transition when the franchise tag prices
+        // badly but matching rights are enough.
+        const Json& X = w.valuationData.at("expiring");
+        const double margin = bestPremium ? X.value("premiumTagMargin", 15.0) : X.value("tagMargin", 3.0);
+        auto price = [&](const char* kind) { return price_deal(w, t.id, *best, tag_amount_for(w, best->id, kind), 1, s + 1); };
+        std::string kind;
+        if (best->group == "QB" && seen_overall(w, t.id, *best) >= X.value("exclusiveFrom", 85) && price("exclusive") >= -margin) kind = "exclusive";
+        else if (price("franchise") >= -margin) kind = "franchise";
+        else if (price("transition") >= -margin) kind = "transition";
+        if (kind.empty()) continue;
+        if (apply_tag(w, t.id, best->id, kind).empty()) decide_expiring(w, t.id, best->id, "tag");
     }
 }
 
@@ -271,7 +284,8 @@ void ai_fifth_year_options(World& w)
         const Player* p = w.player(id);
         if (!p) continue;
         const Money amt = fifth_year_option_amount(w, id);
-        const bool yes = seen_overall(w, c.teamId, *p) >= 70 && static_cast<double>(amt) <= 1.2 * static_cast<double>(market_apy(w, *p, s + 1)); // #40: its view
+        // #40 A4: the option by the team's view and the planner: a year at the option amount in the option season
+        const bool yes = price_deal(w, c.teamId, *p, amt, 1, c.last_real_season() + 1) >= -w.valuationData.at("expiring").value("optionMargin", 3.0);
         exercise_fifth_year_option(w, c.teamId, id, yes);
     }
 }

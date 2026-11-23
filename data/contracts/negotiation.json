@@ -72,9 +72,11 @@
   "roomExtension": { "roomFrom": 0.12, "keepShare": 0.05, "behindPace": 0.97, "minOverall": 70, "maxAge": 28, "yearsLeftMax": 2,
                      "maxPerTeam": 4, "priceLimit": 1.15, "nextCapShare": 0.95 },
   "coreExtension": { "fromAccrued": 3, "minOverall": 78, "maxAge": 27, "chance": 0.7, "ruthlessPerPoint": 0.04, "capPlanningPerPoint": 0.02 },
-  // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
-  // signing one; restructures are allowed.
+  // "I just signed" (#40 A2, was our own cooling-off rule P10): within rules.contractCooldownWeeks of signing, a player
+  // refuses new talks unless his financial ambition is justSigned.ambitionFrom or more (his choice, not a rule);
+  // restructures are allowed. The league rule on top (contracts.h raise_lock): a raise only 12 months after the last.
   "coolingOff": true,
+  "justSigned": { "ambitionFrom": 15 },
   // AV5 (#9 section 8, Rob 2026-11-20): talks with memory. Agents: `agents` of them (each player's is fixed by a hash),
   // styles by styleShare. The opening ask = his ask x (1 + inflation by style (a seeded point in the range) + leverage:
   // contractYear, star (overall >= starFrom), a hot market (the FA market's M - 1)). Rounds by style, +1 / -1 with a High

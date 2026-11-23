@@ -753,6 +753,9 @@ int cap_dumps(World& w)
                 tp.fromPicks = {sweet->id};
             }
             if (!check_trade(w, tp).empty() || !evaluate_trade(w, o.id, tp).accept) continue;
+            // #40 (#9 star floor): like every other AI trade, never dump a star the team itself rates top at his position
+            // (a newly tagged star's tag can sit over his market)
+            if (evaluate_trade(w, t.id, tp).reason == "star_floor") break;
             if (execute_trade(w, tp).empty()) { ++done; break; }
         }
     }

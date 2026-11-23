@@ -29,6 +29,7 @@ std::string make_fa_offer(World& w, const std::string& team, const std::string& 
 double offer_pull(const World& w, const FaOffer& o);
 
 // The phases, called by the franchise loop on their dates.
+double tender_pick_points(const World& w, const std::string& tenderKind, int draftRound); // #40 A3: the pick's worth in value points
 void fa_negotiating_window(World& w); // pending UFAs: offers and verbal agreements; RFA / ERFA tenders
 void fa_open(World& w);               // league year day 0: verbal deals are signed (or fall through)
 void fa_daily(World& w);              // every day of the active period: AI offers, players decide, offer sheets

@@ -2,6 +2,7 @@
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
+#include "footballmgmt/expiring.h"
 #include "footballmgmt/projection.h"
 #include "footballmgmt/valuation.h"
 #include "footballmgmt/scoutjobs.h"
@@ -319,6 +320,16 @@ std::string make_fa_offer(World& w, const std::string& team, const std::string& 
     return "";
 }
 
+// #40 A3: the value (points) of the draft pick a tender brings back when he leaves on an offer sheet.
+double tender_pick_points(const World& w, const std::string& tenderKind, int draftRound)
+{
+    const Json& J = w.valuationData.at("expiring").at("tenderPickPoints");
+    if (tenderKind == "first_round") return J.at(0).get<double>();
+    if (tenderKind == "second_round") return J.at(1).get<double>();
+    if (tenderKind == "original_round" && draftRound >= 1 && draftRound <= static_cast<int>(J.size())) return J.at(static_cast<std::size_t>(draftRound - 1)).get<double>();
+    return 0.0;
+}
+
 void fa_negotiating_window(World& w)
 {
     const int s = cap_season(w);
@@ -330,16 +341,22 @@ void fa_negotiating_window(World& w)
         if (!p) continue;
         const std::string cls = free_agent_class(w, id);
         if (cls == "ufa") continue;
-        const Money value = market_apy(w, *p, s + 1);
+        // #40 A3: tenders by price (the cap planner's price of a year at the tender amount), the most protective level
+        // that still prices within tenderMargin; the expiring-contracts decision rules ("let walk": none; "tender": at
+        // least the cheapest)
+        const std::string decided = expiring_decision(w, c.teamId, id);
+        if (decided == "let walk" || decided == "re-sign") continue;
+        const double margin = w.valuationData.at("expiring").value("tenderMargin", 2.0);
         std::string kind;
         if (cls == "erfa") {
-            if (w.value(*p, c.teamId) >= w.policy.inSeasonSignMinimumValue + 6) kind = "erfa";
+            if (decided == "tender" || price_deal(w, c.teamId, *p, tender_amount(w, id, "erfa"), 1, s + 1) >= -margin) kind = "erfa";
         } else {
             const int round = w.file(id).draftRound;
-            const double lv = F(w).at("rfaLevelValue");
-            for (const char* k : {"first_round", "second_round", "original_round"})
-                if (static_cast<double>(tender_amount(w, id, k)) <= lv * static_cast<double>(value) && (std::string(k) != "original_round" || round > 0)) { kind = k; break; }
-            if (kind.empty() && round == 0 && static_cast<double>(tender_amount(w, id, "right_of_first_refusal")) <= lv * static_cast<double>(value)) kind = "right_of_first_refusal";
+            for (const char* k : {"first_round", "second_round", "original_round", "right_of_first_refusal"}) {
+                if ((std::string(k) == "original_round" && round == 0) || (std::string(k) == "right_of_first_refusal" && round > 0)) continue;
+                if (price_deal(w, c.teamId, *p, tender_amount(w, id, k), 1, s + 1) >= -margin) { kind = k; break; }
+            }
+            if (kind.empty() && decided == "tender") kind = round > 0 ? "original_round" : "right_of_first_refusal";
         }
         if (kind.empty()) continue;
         const Money amt = tender_amount(w, id, kind);
@@ -470,6 +487,8 @@ void fa_daily(World& w)
                 if (t.id == c.teamId) continue;
                 if (w.value(*p, t.id) < worst_starter(w, t.id, p->group) + F(w).at("sheetMargin").get<double>()) continue;
                 const Money apy = static_cast<Money>(static_cast<double>(market_apy(w, *p, cap_season(w))) * 1.05);
+                // #40 A3: worth more to this team than the sheet plus the pick it would send
+                if (price_deal(w, t.id, *p, apy, 4, cap_season(w)) < tender_pick_points(w, c.tenderKind, w.files.count(id) ? w.files.at(id).draftRound : 0)) continue;
                 if (offer_sheet(w, t.id, id, 4, apy).empty()) break;
             }
         }
@@ -480,7 +499,8 @@ void fa_daily(World& w)
         if (!sh.decided && w.today - sh.day >= w.figures.offerSheetMatchDays) due.push_back(sh);
     for (const auto& sh : due) {
         const Player* p = w.player(sh.playerId);
-        bool match = p && static_cast<double>(market_apy(w, *p, cap_season(w))) * 1.1 >= static_cast<double>(sh.apy);
+        // #40 A3: match when keeping him at the sheet's price is worth more than the pick the sheet would bring back
+        bool match = p && price_deal(w, sh.oldTeam, *p, sh.apy, sh.years, cap_season(w)) >= -tender_pick_points(w, sh.tenderKind, w.files.count(sh.playerId) ? w.files.at(sh.playerId).draftRound : 0);
         if (match) {
             const Money cost = offer_sheet_match_cost(w, sh);
             if (cap_room(w, sh.oldTeam, cap_season(w)) < cost) ai_make_cap_room(w, sh.oldTeam, cost, false); // restructures only: not worth cutting players for

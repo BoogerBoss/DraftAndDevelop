@@ -48,6 +48,9 @@ struct Contract {
     std::string tenderKind; // for tenders: first_round, second_round, original_round, right_of_first_refusal, erfa
     int tagCount = 0;       // how many times this player has been tagged by this team (for repeat tags)
     Money accelerated = 0;  // bonus money already charged (past seasons, trades, void years): bonuses = proration left + this
+    // #40 A2 the real renegotiation rule: a veteran's first renegotiation any time; after that a raise only 12 months
+    // after the last one (the day of the last raise, -1 none; how many times this deal was renegotiated)
+    int lastRaiseDay = -1, renegotiations = 0;
 
     ContractYear* year(int season);
     const ContractYear* year(int season) const;

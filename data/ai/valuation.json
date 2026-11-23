@@ -130,5 +130,17 @@
   "capPlanner": { "pressurePerTight": 5.0, "pressureFloor": 0.2, "pointsPerMillion": 0.67, "rolloverCarry": 0.5,
                   "depthMinKeep": 0.5, "blurSd": 0.04, "blurOptimism": 0.02, "structuresMin": 2, "structuresPerPoint": 0.25,
                   "maxVoidYears": 4, "voidOnlyUnderYears": 3, "tradeKeepShare": 0.5, "sweetener": 3.0, "floorDiscount": 0.1,
-                  "frontLoadMinPrice": 0.0, "frontLoadNowShare": 0.1, "deadWeightMinPrice": 0.0 }
+                  "frontLoadMinPrice": 0.0, "frontLoadNowShare": 0.1, "deadWeightMinPrice": 0.0, "dealSeasonValue": 1.0 },
+
+  // #40 A2-A4 (expiring.h): a deal's price = his value over replacement for each season it covers (horizon weighted, x
+  // capPlanner.dealSeasonValue) less its cap cost over the planner's seasons (a replacement costs about the minimum). The
+  // staff recommend letting a player walk when every way to keep him prices below -letWalkMargin (a premium star who
+  // will talk is always re-signed). Reminders every reminderEveryDays from the trade deadline to the last regular-season
+  // game, then every reminderWeeklyDays to the stop. Tags: tagged when a year at the tag prices above -tagMargin
+  // (-premiumTagMargin for a premium star); exclusive for a quarterback the team reads at exclusiveFrom+. Tenders: the
+  // most protective level priced above -tenderMargin. The 5th-year option: exercised above -optionMargin. Offer sheets:
+  // sent when the deal prices above the pick it costs, matched when keeping him prices above minus that pick
+  // (tenderPickPoints by round: 1st, 2nd, ... 7th, value points).
+  "expiring": { "letWalkMargin": 5.0, "reminderEveryDays": 14, "reminderWeeklyDays": 7, "tagMargin": 3.0, "premiumTagMargin": 15.0,
+                "exclusiveFrom": 85, "tenderMargin": 2.0, "optionMargin": 3.0, "tenderPickPoints": [12, 7, 5, 4, 3, 2, 1] }
 }

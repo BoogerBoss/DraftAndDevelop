@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/expiring.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
@@ -900,6 +901,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_cap_compliance(W);
             }
             else if (e->id == "tag_window_close") ai_tags(W);
+            else if (e->id == "expiring_contracts") expiring_stop(W); // #40 A2: the hard stop before the negotiating window
             else if (e->id == "negotiating_window") {
                 ai_resign(W);
                 fa_negotiating_window(W);
@@ -986,6 +988,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
         step = "contracts_daily";
         contracts_daily(W);
+        expiring_reminders(W); // #40 A2
         step = "holdouts_daily";
         holdouts_daily(W);
         step = "unsigned_veterans_retire";

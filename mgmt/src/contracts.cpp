@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <set>
 
 #include "footballmgmt/negotiation.h"
@@ -585,39 +586,91 @@ std::string restructure(World& w, const std::string& team, const std::string& id
     return "";
 }
 
-std::string extend_contract(World& w, const std::string& team, const std::string& id, int addYears, Money newApy, Money bonus)
+namespace {
+// The first season an Extension's new money covers: always next season (this season's pay stands; a Rework changes it).
+int new_money_start(const World& w) { return cap_season(w) + 1; }
+std::string money_m(Money m)
+{
+    char b[32];
+    std::snprintf(b, sizeof b, "$%.1fM", static_cast<double>(m) / 1e6);
+    return b;
+}
+} // namespace
+
+std::string rookie_deal_lock(const World& w, const Contract& c)
+{
+    if (c.kind != "rookie") return "";
+    const int n = w.rules.leagueAndCap.rookieExtensionAfterYears;
+    const int s = cap_season(w);
+    const int played = s - c.signedSeason + 1; // his seasons on the deal including this one
+    if (played > n) return "";
+    if (played == n && w.year.season == s && !w.year.weekGames.empty() && w.today > w.year.weekGames.back()) return "";
+    return "rookie deals can't change until after his " + std::to_string(n) + (n == 3 ? "rd" : "th") + " season's last regular-season game";
+}
+
+std::string raise_lock(const World& w, const Contract& c)
+{
+    if (c.renegotiations == 0 || c.lastRaiseDay < 0) return "";
+    if (w.today - c.lastRaiseDay >= 365) return "";
+    return "a raise only 12 months after the last one (" + date_label(c.lastRaiseDay + 365) + ")";
+}
+
+std::string extension_line(const World& w, const std::string& id, int years, Money newApy, Money bonus)
+{
+    auto it = w.contracts.find(id);
+    if (it == w.contracts.end()) return "";
+    const int start = new_money_start(w);
+    int replaced = 0;
+    Money old = 0;
+    for (const auto& y : it->second.years)
+        if (y.season >= start && !y.isVoid && !y.option) {
+            ++replaced;
+            old += y.base + y.rosterBonus + y.workoutBonus;
+        }
+    years = std::max(years, replaced + 1);
+    const Money newMoney = newApy * years - old;
+    std::string line = replaced > 0 ? "replaces his last " + std::to_string(replaced) + (replaced == 1 ? " year" : " years") + ", adds " + std::to_string(years - replaced)
+                                    : "adds " + std::to_string(years) + (years == 1 ? " year" : " years");
+    line += "; new money " + money_m(newMoney);
+    if (bonus > 0) line += " (" + money_m(bonus) + " signing bonus)";
+    return line;
+}
+
+std::string extend_contract(World& w, const std::string& team, const std::string& id, int years, Money newApy, Money bonus)
 {
     auto it = w.contracts.find(id);
     if (it == w.contracts.end() || it->second.teamId != team) return id + " has no contract with " + team;
     Contract& c = it->second;
     const int s = cap_season(w);
-    if (c.kind == "rookie" && s - c.signedSeason < w.rules.leagueAndCap.rookieExtensionAfterYears) // MG24M: signed season (past years roll off the contract)
-        return "rookie deals can't be extended until after his " + std::to_string(w.rules.leagueAndCap.rookieExtensionAfterYears) + "rd season";
+    if (const std::string lock = rookie_deal_lock(w, c); !lock.empty()) return lock;
     if (!full_model(w)) bonus = 0;
     const Player* p = w.player(id);
     const Contract before = c;
+    const std::string line = extension_line(w, id, years, newApy, bonus);
     // a deal done after the season ends (negotiating window) starts its bonus in the next league year
     const int bonusFrom = w.today >= w.year.day_of("season_end") ? s + 1 : s;
-    // drop void years and an undecided option; then add the new years
-    c.years.erase(std::remove_if(c.years.begin(), c.years.end(), [](const ContractYear& y) { return y.isVoid || y.option; }), c.years.end());
-    Money voided = 0;
-    for (const auto& y : c.years) voided += 0 * y.base;
-    (void)voided;
-    const int last = c.years.empty() ? s : c.years.back().season;
+    const int start = new_money_start(w);
+    // tear up: void years, an undecided option and every real year from next season go; the new deal replaces them
+    int replaced = 0;
+    for (const auto& y : c.years) replaced += y.season >= start && !y.isVoid && !y.option;
+    years = std::max(years, replaced + 1);
+    c.years.erase(std::remove_if(c.years.begin(), c.years.end(), [&](const ContractYear& y) { return y.isVoid || y.option || y.season >= start; }), c.years.end());
     const int cred = credited_of(w, id);
-    const Money baseEach = std::max<Money>(0, (newApy * addYears - bonus) / std::max(1, addYears));
-    for (int i = 1; i <= addYears; ++i) {
+    const Money baseEach = std::max<Money>(0, (newApy * years - bonus) / std::max(1, years));
+    for (int i = 0; i < years; ++i) {
         ContractYear y;
-        y.season = last + i;
+        y.season = start + i;
         y.base = std::max(minimum_salary(w, cred + (y.season - s), y.season), round_to(static_cast<double>(baseEach), 1000));
-        if (i == 1 && p && p->overall >= w.market.starterOverall) { y.guaranteed = y.base; y.guarantee = Guarantee::Full; }
+        if (i == 0 && p && p->overall >= w.market.starterOverall) { y.guaranteed = y.base; y.guarantee = Guarantee::Full; }
         c.years.push_back(y);
     }
-    // any proration that sat on removed void years moves back onto the real years
-    Money pro = 0;
-    for (const auto& y : c.years) pro += y.proration;
-    const Money missing = c.bonus_total() - c.accelerated - pro;
-    if (missing > 0) prorate(c, missing, s, std::min(static_cast<int>(c.years.size()), w.figures.maxProration));
+    // the old bonus still to be charged moves onto the years that remain (part of it sat on the torn-up years)
+    {
+        Money pro = 0;
+        for (const auto& y : c.years) pro += y.proration;
+        const Money missing = c.bonus_total() - c.accelerated - pro;
+        if (missing > 0) prorate(c, missing, s, std::min(static_cast<int>(c.years.size()), w.figures.maxProration));
+    }
     if (bonus > 0) {
         int n = 0;
         for (const auto& y : c.years) n += y.season >= bonusFrom;
@@ -630,12 +683,88 @@ std::string extend_contract(World& w, const std::string& team, const std::string
         return team + " has no cap room for that extension this season";
     }
     if (bonus > 0) add_cash(w, team, bonus);
+    ++c.renegotiations;
+    c.lastRaiseDay = w.today;
     c.kind = "extension";
     c.vetBenefit = false; // AV5 fix: an extended deal is no longer a minimum-salary benefit deal (its full base counts)
     c.signedDay = w.today;
     c.signedSeason = s;
-    w.log_tx(team, "extension", id, std::to_string(addYears) + " more years at $" + std::to_string(newApy / 100000 / 10.0).substr(0, 4) + "M a year");
+    w.log_tx(team, "extension", id, "Extension: " + line + " (" + money_m(newApy) + " a year)");
     return "";
+}
+
+std::string rework_contract(World& w, const std::string& team, const std::string& id, const Rework& r)
+{
+    auto it = w.contracts.find(id);
+    if (it == w.contracts.end() || it->second.teamId != team) return id + " has no contract with " + team;
+    Contract& c = it->second;
+    const int s = cap_season(w);
+    if (const std::string lock = rookie_deal_lock(w, c); !lock.empty()) return lock;
+    if (r.raise > 0)
+        if (const std::string lock = raise_lock(w, c); !lock.empty()) return lock;
+    if (w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek) return "too late in the season to change a deal";
+    const Contract before = c;
+    const int cred = credited_of(w, id);
+    Money guarLeft = r.addGuarantee;
+    std::vector<std::string> parts;
+    for (auto& y : c.years) {
+        if (y.season < s || y.isVoid || y.option) continue;
+        y.base += r.raise;
+        if (r.payCut > 0) y.base = std::max({y.base - r.payCut, minimum_salary(w, cred + (y.season - s), y.season), y.guaranteed});
+        if (guarLeft > 0) {
+            const Money add = std::min(guarLeft, y.base - y.guaranteed);
+            if (add > 0) {
+                y.guaranteed += add;
+                y.guarantee = Guarantee::Full;
+                guarLeft -= add;
+            }
+        }
+    }
+    if (team_cap_used(w, team, s) > cap_limit(w, team, s)) {
+        c = before;
+        return team + " has no cap room for that this season";
+    }
+    if (r.raise > 0) parts.push_back("a raise of " + money_m(r.raise) + " a year");
+    if (r.addGuarantee > 0) parts.push_back(money_m(r.addGuarantee - guarLeft) + " more guaranteed");
+    if (r.payCut > 0) parts.push_back("a pay cut of up to " + money_m(r.payCut) + " a year");
+    if (parts.empty()) return "nothing to change";
+    if (r.raise > 0) c.lastRaiseDay = w.today;
+    ++c.renegotiations;
+    std::string line;
+    for (const auto& x : parts) line += (line.empty() ? "" : ", ") + x;
+    w.log_tx(team, "rework", id, "Rework (no new years): " + line);
+    return "";
+}
+
+std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const std::string& id)
+{
+    std::vector<DealKind> out;
+    auto it = w.contracts.find(id);
+    if (it == w.contracts.end() || it->second.teamId != team) {
+        for (const char* k : {"extension", "rework", "restructure"}) out.push_back({k, false, "not under contract with this team"});
+        return out;
+    }
+    const Contract& c = it->second;
+    const std::string rookie = rookie_deal_lock(w, c), raise = raise_lock(w, c);
+    const bool tagged = c.kind == "franchise" || c.kind == "transition";
+    const bool late = w.part() == "regular" && w.current_week() > w.figures.inSeasonChangeDeadlineWeek;
+    DealKind e{"extension", true, "new money from next season: tears up and replaces the years he has left"};
+    if (!rookie.empty()) e = {"extension", false, rookie};
+    else if (!raise.empty()) e = {"extension", false, raise};
+    else if (tagged && w.today > w.year.day_of("tag_deadline") && w.today < w.year.day_of("season_end")) e = {"extension", false, "tagged players can't sign long-term after the July deadline until the season ends"};
+    out.push_back(e);
+    DealKind rw{"rework", true, "no new years: a raise, more guarantees or a pay cut"};
+    if (!rookie.empty()) rw = {"rework", false, rookie};
+    else if (late) rw = {"rework", false, "too late in the season to change a deal"};
+    out.push_back(rw);
+    DealKind rs{"restructure", true, "base salary into a signing bonus for cap room now (spread over the years left, up to 5)"};
+    const ContractYear* y = c.year(cap_season(w));
+    if (!full_model(w)) rs = {"restructure", false, "restructures need the full cap model"};
+    else if (!y || y->isVoid) rs = {"restructure", false, "no salary this season"};
+    else if (late) rs = {"restructure", false, "too late in the season to restructure"};
+    else if (y->base <= minimum_salary(w, credited_of(w, id), cap_season(w))) rs = {"restructure", false, "his base is already the minimum"};
+    out.push_back(rs);
+    return out;
 }
 
 std::string move_contract_in_trade(World& w, const std::string& from, const std::string& to, const std::string& id)

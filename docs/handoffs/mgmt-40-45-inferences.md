@@ -58,3 +58,54 @@ placeholders to tune; each line names where it lives._
   front-load prices this season's dollars at `frontLoadNowShare` 0.1 (in full when rollover is off). Pricing them in
   full stopped most front-loads and the 20-season soak's cap use fell from 91.6 % to 87.0 % (the drift queue item 2
   fixed).
+
+## Milestone 3: Extension / Rework / Restructure, the rules, expiring contracts, tags, tenders, sheets, the option (#40 A2–A4)
+- **C16. Extension = tear-up from next season.** The new money always starts next season (this season's pay stands;
+  changing it is a Rework). Every real year from next season, plus void years and an undecided option, is replaced;
+  the new deal runs `years` seasons from next season, at least one more than he had left. The bonus still owed on the
+  torn-up years moves onto the years that remain; the new signing bonus prorates from the signing season over the new
+  length (up to 5). The line: "Extension: replaces his last 2 years, adds 3; new money $84M ($6.0M signing bonus)",
+  in the transaction log and from `extension_line` before signing. Early AI extensions are now shorter in total than
+  before (they used to add the years on top of the ones left).
+- **C17. Rework** (`rework_contract`): a raise on every real year from this season, added full guarantees from this
+  season on, or a pay cut (never below the minimum or a guarantee). The player's agreement goes through the talks
+  when the screens come; the engine piece is the mechanics and its checks. Same in-season deadline as restructures.
+- **C18. The renegotiation rule.** Each contract records its renegotiations and the day of its last raise (an
+  Extension or a Rework raise). The first renegotiation any time; after that a raise only 365 days after the last.
+  The old 26-week block is now the player's choice: "I just signed" unless his financial ambition is 15+
+  (`negotiation.json justSigned`). No save format exists yet, so nothing to migrate.
+- **C19. The rookie lock** opens the day after the last regular-season game of his 3rd season on the deal
+  (`rookieExtensionAfterYears`), not at the next league year.
+- **C20. The expiring stop** is a calendar event (`expiring_contracts`, the day before the negotiating window). Each
+  team's staff recommend re-sign / tag / tender / let walk from the deal price (`price_deal`: his value over
+  replacement each covered season, horizon weighted, less the cap cost at the planner's pressures, a replacement
+  costing about the minimum); let walk when every way to keep him prices below −5. A premium star who will talk is
+  always re-signed. At the stop every undecided player takes the recommendation (AI teams; your delegated staff later).
+  The tag window closes 5 days before the stop (calendar), so at the stop "tag" falls back to re-sign or tender. The
+  existing re-signing talks at the negotiating window then skip anyone decided let walk / tag / tender.
+- **C21. Reminders** are logged as `expiring_reminder` transactions per team with undecided players (the to-do list is
+  queue item 5): every 14 days from the trade deadline to the last regular-season game, then every 7 to the stop.
+- **C22. Tags by price** at the tag window's close: the team's best expiring candidate as before (premium first, then
+  82+ in its view); tagged when a year at the tag prices above −3 (−15 for a premium star). Exclusive for a
+  quarterback the team reads at 85+; transition when the franchise tag prices badly but transition doesn't. **Tag
+  position** stays the player's position group: players in this sim play their group, so "where he played most" is
+  the same thing. Tag-and-trade was already allowed by the trade checks.
+- **C23. Tenders by price:** the most protective level whose one-year price is above −2; the expiring decision rules
+  (let walk: none; tender: at least the cheapest). **Offer sheets** are sent (still on the daily chance) only when the
+  deal prices above the pick the sheet costs (`tenderPickPoints` by round, value points: 12, 7, 5, 4, 3, 2, 1); the old
+  team **matches** when keeping him at the sheet's terms prices above minus that pick.
+- **C24. The 5th-year option** is exercised when a year at the option amount, in the option season, prices above −3
+  in the team's view.
+- **C25. A cap trade the planner picks needs a partner's yes.** The old dump helper's last pass forces a trade on the
+  team with the most room; when the planner named a contract to trade, that forced pass broke #9's star floor 5 times
+  in 10 seasons once tags were priced (milestone 3). Now only the any-contract last resort (nothing priced worked) is
+  forced.
+- **C26. The draft test's consensus gap** (one seed, first two rounds) moved from about 45 to 53.6 with milestone 3:
+  offer sheets and matching by price and the Extension tear-up change year-one rosters a little, so needs and boards
+  differ. The bound went from 50 to 60. **For Rob's review:** this number has drifted up with every AI change (25 →
+  30 → 40 → 45 → 54); worth a look when the draft is next tuned.
+- **C27. Cap dumps respect the star floor.** With tags priced (milestone 3) a newly tagged star's tag often sits over
+  his market, and the weekly cap-dump channel (the most overpaid contract to a team with room) traded such stars for
+  less than half of them 4–5 times in 10 seasons (#9's star-floor check FAILs above 3). It now skips a dump the giving
+  team's own valuation flags as breaking the star floor, like every other AI trade path; the forced compliance dump of
+  last resort does the same.

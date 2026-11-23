@@ -2,6 +2,7 @@
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/news.h"
+#include "footballmgmt/expiring.h"
 
 #include <algorithm>
 #include <cmath>
@@ -185,18 +186,26 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
     auto c = w.contracts.find(id);
     if (c != w.contracts.end() && c->second.teamId == team) {
         const Contract& k = c->second;
+        // #40 A2: "I just signed" is the player's choice, not a rule: most refuse within contractCooldownWeeks of signing,
+        // a money-driven player (financial ambition from justSigned.ambitionFrom) is happy to talk
         if (neg(w).value("coolingOff", true) && k.kind != "franchise" && k.kind != "transition" && k.kind != "rookie" &&
-            w.today - k.signedDay < 7 * w.rules.leagueAndCap.contractCooldownWeeks) {
+            w.today - k.signedDay < 7 * w.rules.leagueAndCap.contractCooldownWeeks &&
+            trait(w, *p, "financial_ambition") < neg(w).at("justSigned").value("ambitionFrom", 15)) {
             a.willing = false;
-            a.why = "cooling-off: signed on " + date_label(k.signedDay);
+            a.why = "I just signed (on " + date_label(k.signedDay) + ")";
+        }
+        // #40 A2 the real renegotiation rule: a raise only 12 months after the last one (a deal's first renegotiation any time)
+        if (const std::string lock = raise_lock(w, k); !lock.empty()) {
+            a.willing = false;
+            a.why = lock;
         }
         if ((k.kind == "franchise" || k.kind == "transition") && w.today > w.year.day_of("tag_deadline") && w.part() != "postseason" && w.today < w.year.day_of("season_end")) {
             a.willing = false;
             a.why = "tagged players can't sign long-term after the July deadline until the season ends";
         }
-        if (k.kind == "rookie" && s - k.signedSeason < w.rules.leagueAndCap.rookieExtensionAfterYears) {
+        if (const std::string lock = rookie_deal_lock(w, k); !lock.empty()) { // #40 A2: after his 3rd season's last regular-season game
             a.willing = false;
-            a.why = "rookie deals can't be extended yet";
+            a.why = lock;
         }
         // tests the market: big money / winning priorities and a final year, seeded per player and season
         const Json& tm = neg(w).at("testsMarket");
@@ -465,6 +474,8 @@ void ai_resign(World& w)
         const auto shares = snap_shares(w, t.id);
         const Philosophy& ph = w.teams.at(t.id).philosophy;
         for (Player* p : exp) {
+            // #40 A2: the expiring-contracts stop decided him first (let walk, a tender or the tag end it here)
+            if (const std::string d = expiring_decision(w, t.id, p->id); !d.empty() && d != "re-sign") continue;
             const bool premium = premium_star(w, t.id, *p);
             const bool contributor = premium || (shares.count(p->id) && shares.at(p->id) >= 0.3) || (p->age <= 25 && seen_upside(w, t.id, *p) >= 8);
             const int ageLimit = 31 + (10 - ph.get("ruthless")) / 4; // loyal GMs keep veterans longer
@@ -513,7 +524,7 @@ void ai_core_extensions(World& w)
                 Player* p = w.player(id);
                 if (!p || p->teamId != t.id || p->status != Status::Roster) continue;
                 // the end of his third season on the rookie deal (the rules' first chance)
-                if (s - w.contracts.at(id).signedSeason < E.value("fromAccrued", 3) || seen_overall(w, t.id, *p) < E.value("minOverall", 78) || p->age > E.value("maxAge", 27)) continue;
+                if (!rookie_deal_lock(w, w.contracts.at(id)).empty() || seen_overall(w, t.id, *p) < E.value("minOverall", 78) || p->age > E.value("maxAge", 27)) continue;
                 if (!r.chance(chance)) continue;
                 const Ask a = player_ask(w, id, t.id);
                 if (!a.willing || cap_room(w, t.id, s) < a.apy / 3) continue;
@@ -610,7 +621,7 @@ int ai_room_extensions(World& w)
             if (c.teamId != t.id || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
             const Player* p = w.player(id);
             if (!p || p->status != Status::Roster || seen_overall(w, t.id, *p) < E.value("minOverall", 70) || p->age > E.value("maxAge", 28)) continue;
-            const bool rookieReady = c.kind == "rookie" && s - c.signedSeason >= w.rules.leagueAndCap.rookieExtensionAfterYears;
+            const bool rookieReady = c.kind == "rookie" && rookie_deal_lock(w, c).empty(); // #40 A2
             const bool soon = c.kind != "rookie" && c.last_real_season() <= s + E.value("yearsLeftMax", 2) && c.last_real_season() > s;
             if (!rookieReady && !soon) continue;
             cands.push_back({-w.value(*p, t.id), id});
