@@ -105,7 +105,7 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
             bool open = true;
             for (const Body& b : w_.bodies())
                 if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) || length(b.pos - mid) < yards(kScrambleMid))) open = false; // T: research 5 yd; the midpoint too (Rob 2026-11-22: he was run down on the way)
-            if (open && (!setup_.full_line || nearest_rusher() > yards(kScrambleChase)) && rng01() < kScrambleChance * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? kScrambleEarly * ts : Scalar(1)) * (man_read_ ? kScrambleMan : Scalar(1))) {
+            if (open && (!setup_.full_line || nearest_rusher() > yards(kScrambleChase)) && rng01() < kScrambleChance * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? kScrambleEarly * ts : Scalar(1)) * (man_read_ ? kScrambleMan : Scalar(1)) * setup_.scramble_scale) {
                 scramble_ = true;
                 scramble_dir_ = dir;
             }

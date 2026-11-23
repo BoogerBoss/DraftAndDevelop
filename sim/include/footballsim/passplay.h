@@ -556,6 +556,7 @@ struct PassSetup {
     Scalar engage_arm = 0;            // ... and its engagement arm (m; FastMode::engage_arm)
     Scalar read_ahead = 0;            // ... and its read-ahead (FastMode::read_ahead)
     Scalar hold_scale = 1;            // ... and its hold scale (FastMode::hold_scale)
+    Scalar scramble_scale = 1;        // ... and its scramble scale (FastMode::scramble_scale)
     int play = 0;                  // index into playbook()
     int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;

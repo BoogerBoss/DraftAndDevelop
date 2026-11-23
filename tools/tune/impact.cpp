@@ -925,7 +925,7 @@ int run_qbstats(int games, int te_level, const char* id)
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
         double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
-        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
+        double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
     par_for(games, [&](int g) {
@@ -972,6 +972,8 @@ int run_qbstats(int games, int te_level, const char* id)
             a.sack += r.outcome == PassOutcome::Sack;
             a.scr += r.scramble;
             a.scr_sack += r.scramble_sacked;
+            a.esc += r.escaped;
+            a.scr_early += r.scramble && !r.escaped;
             a.slid += r.slid;
             a.away += r.thrown_away;
             if (r.scramble) a.scr_yds += double(r.yards) / kMetresPerYard;
@@ -1031,6 +1033,7 @@ int run_qbstats(int games, int te_level, const char* id)
         t.air += a.air; t.air_n += a.air_n;
         t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds; t.scr_sack += a.scr_sack; t.slid += a.slid;
         t.tk_att += a.tk_att; t.tk_miss += a.tk_miss; t.ff += a.ff; t.plays += a.plays; t.pbu += a.pbu;
+        t.esc += a.esc; t.scr_early += a.scr_early;
         t.car += a.car; t.car_yds += a.car_yds; t.bnc += a.bnc; t.stepped += a.stepped; t.before += a.before; t.before_n += a.before_n; t.punts += a.punts; t.fcs += a.fcs; t.punt_spot += a.punt_spot;
     }
     std::printf("QB stats: %d games, %s\n", games, te_level > 0 ? "home offense only, one slot set to the level" : "both offenses, even teams");
@@ -1039,6 +1042,7 @@ int run_qbstats(int games, int te_level, const char* id)
                 100 * t.comp / t.att, t.pyds / t.att, 100 * t.ints / t.att, 100 * t.big / t.att, t.scr_yds / std::max(1.0, t.scr));
     std::printf("scrambles: %.1f%% of them slid or gave himself up; scrambles brought down behind the line (counted as sacks) %.1f%% of dropbacks\n",
                 100 * t.slid / std::max(1.0, t.scr), 100 * t.scr_sack / t.drop);
+    std::printf("pocket: escapes %.1f%% of dropbacks; scrambles without an escape %.1f%%\n", 100 * t.esc / t.drop, 100 * t.scr_early / t.drop);
     std::printf("defence's side: tackles missed %.1f%% of attempts, forced fumbles %.2f a game, passes broken up %.1f%% of attempts, interceptions %.1f%%, 20+ yd completions %.1f%% of attempts\n", 100 * t.tk_miss / std::max(1.0, t.tk_att), t.ff / games, 100 * t.pbu / std::max(1.0, t.att), 100 * t.ints / std::max(1.0, t.att), 100 * t.big / std::max(1.0, t.att));
     std::printf("carriers: designed runs %.2f yards a carry, bounced outside %.1f%%, yards before contact %.2f; stepped out %.2f a game; punts returned: fair catches %.1f%% of %.0f, taken over at the %.1f\n", t.car_yds / std::max(1.0, t.car), 100 * t.bnc / std::max(1.0, t.car), t.before / std::max(1.0, t.before_n), t.stepped / games, 100 * t.fcs / std::max(1.0, t.punts), t.punts, t.punt_spot / std::max(1.0, t.punts));
     std::printf("dropbacks %.0f: sacks %.1f%%, scrambles %.1f%%, throwaways %.1f%% -> together %.1f%% (NFL ~16%%)\n", t.drop, 100 * t.sack / t.drop,

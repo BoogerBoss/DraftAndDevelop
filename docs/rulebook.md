@@ -2774,13 +2774,17 @@ default; anything watched or played runs the full engine.
     only where the step ended, fast mode gave up 5 points more pressure; the replay alone, 3.5 - the
     coarser hand fight lets an engaged rusher sink into the pocket. An arm scaled by the closing speed
     fixed dropbacks but not play-action, where the rushers play the fake and close slowly.)
-  - *Read-ahead* (`read_ahead` 0.65): a decision held for a step reaches the field half a step late on
-    average, so everyone reads the field 0.65 of a tick nearer now (between two trail entries). (T: 0
+  - *Read-ahead* (`read_ahead` 0.85; 0.65 until 2026-11-22): a decision held for a step reaches the field half a step late on
+    average, so everyone reads the field 0.85 of a tick nearer now (between two trail entries). (T: 0
     left the defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
     sharp - Cover 1 -1.3 yards a dropback.)
   - *Holding* (`hold_scale` 1.4; 1.8 before the 2026-11-20 retest, when it drew 10% more penalties than the full engine): with the longer arm the hand fight tears free less often, so the grab
     at a tear-free is 1.8 times likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1, 3.0%
     at 1.8).
+  - *Scrambles* (`scramble_scale` 0.65, 2026-11-22): the QB's scramble chance x0.65 in fast mode. His early look
+    (from 0.6 s after the set) found an open lane 30% more often on the coarser step (full 4.6% of dropbacks, fast
+    6.0%; with the early look off they matched); with it, and read-ahead 0.85 (0.65 left fast mode +0.5 yards a
+    dropback after the easier deep balls), the three named seed sets match again.
   - *Braking ahead*: a receiver settling at the end of his route and a tackler breaking down brake for
     where they'll be after the step's extra tick (T: without it the curl's catches came 1.3 yards
     deeper).

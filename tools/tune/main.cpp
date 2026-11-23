@@ -132,6 +132,7 @@ int g_fastcheck = -1;                      // --fastcheck N: N games a mode, ful
 double g_fast_arm = FastMode{}.engage_arm; // --arm X: fast mode's engagement arm (m)
 double g_fast_ahead = FastMode{}.read_ahead; // --ahead X: fast mode's read-ahead
 double g_fast_hold = FastMode{}.hold_scale;  // --hold X: fast mode's hold scale
+double g_fast_scr = FastMode{}.scramble_scale; // --scr X: fast mode's scramble scale
 int g_fast = 0, g_fast_sub = 1;            // --fast N [--substeps S]: fast mode, a step of N ticks (section 29)
 int g_staff = -1;                         // --staff N: the home team's whole staff rated N (0..100), the away team's average (section 28)
 bool g_exchange = false;                  // --exchange: every eligible pass call plays the zone exchange (a rusher drops)
@@ -216,7 +217,7 @@ int run_passing(int reps, bool eleven)
         for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
-                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
                 s.play = c;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = eleven;
@@ -469,7 +470,7 @@ int run_calibrate(int plays, const char* out_path)
         Pcg32 script(4242 + std::uint64_t(mode));
         for (int k = 0; k < plays; ++k) {
             PassSetup s;
-            if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+            if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
             s.play = k % int(playbook().size());
             s.coverage = static_cast<Coverage>((k / 6) % kCoverageCount);
             s.full_line = mode == 1;
@@ -567,7 +568,7 @@ int run_separation(int reps)
             double early[5] = {}, late[5] = {};
             for (int k = 0; k < reps; ++k) {
                 PassSetup s;
-                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
                 s.play = play;
                 s.coverage = static_cast<Coverage>(cov);
                 s.seed = 9100ULL + std::uint64_t(k) * 17ULL;
@@ -592,7 +593,7 @@ int run_separation(int reps)
 int run_trace(int play, int cov, std::uint64_t seed, bool ai, bool eleven, bool run)
 {
     PassSetup s;
-    if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+    if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
     s.play = play;
     s.coverage = static_cast<Coverage>(cov);
     s.seed = seed;
@@ -695,7 +696,7 @@ int run_running(int reps)
         for (int cov = 0; cov < kCoverageCount; ++cov) {
             for (int i = 0; i < reps; ++i) {
                 PassSetup s;
-                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; }
+                if (g_fast > 0) { s.step_ticks = g_fast; s.substeps = g_fast_sub; s.engage_arm = g_fast_arm; s.read_ahead = g_fast_ahead; s.hold_scale = g_fast_hold; s.scramble_scale = g_fast_scr; }
                 s.run = k;
                 s.coverage = static_cast<Coverage>(cov);
                 s.full_line = true;
@@ -1046,6 +1047,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--arm") && i + 1 < argc) g_fast_arm = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--ahead") && i + 1 < argc) g_fast_ahead = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--hold") && i + 1 < argc) g_fast_hold = std::atof(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--scr") && i + 1 < argc) g_fast_scr = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--seeds") && i + 1 < argc) g_seed_base = std::strtoull(argv[i + 1], nullptr, 10);
         if (!std::strcmp(argv[i], "--disguise") && i + 1 < argc) g_disguise = std::atof(argv[i + 1]);
         if (!std::strcmp(argv[i], "--front") && i + 1 < argc) {

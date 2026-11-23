@@ -437,12 +437,18 @@ struct FastMode {
     // - read_ahead: a decision held for a step reaches the field half a step late on average, so
     //   every player reads the field this many of the step's extra ticks nearer now (T: 0 left the
     //   defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
-    //   sharp - Cover 1 -1.3 yards a dropback; 0.65 passed 4 of 5 seed sets, 0.5 3 of 5).
+    //   sharp - Cover 1 -1.3 yards a dropback; 0.65 passed 4 of 5 seed sets, 0.5 3 of 5; 2026-11-22: 0.85,
+    //   with scramble_scale 0.65, passes the three named sets - 0.65 left fast mode +0.5 yards a dropback
+    //   after the deep-ball change).
     // - hold_scale: with longer arms the hand fight tears free less often, so a grab at a tear-free
     //   is this much likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1).
     Scalar engage_arm = Scalar(0.055);
-    Scalar read_ahead = Scalar(0.65);
+    Scalar read_ahead = Scalar(0.85); // (0.65 until 2026-11-22: the easier deep balls left fast mode +0.5 yards a dropback)
     Scalar hold_scale = Scalar(1.4);
+    // - scramble_scale (2026-11-22): the QB's scramble chance x this - his early look (from 0.6 s after the set)
+    //   finds an open lane 30% more often on the coarser step (T: full 4.6%, fast 6.0% of dropbacks; the early
+    //   look off, they matched; 0.75 left it 0.6 points high, 0.65 matches).
+    Scalar scramble_scale = Scalar(0.65);
 };
 
 struct GameSetup {
@@ -653,6 +659,7 @@ private:
         s.engage_arm = setup_.fast.engage_arm;
         s.read_ahead = setup_.fast.read_ahead;
         s.hold_scale = setup_.fast.hold_scale;
+        if constexpr (requires { s.scramble_scale; }) s.scramble_scale = setup_.fast.scramble_scale; // (passes only)
     }
     // The coaches' minds (section 26): the off games (points, [team][seat: 0 head coach, 1 offensive
     // coordinator, 2 defensive coordinator]), a big moment for this team, his effective rating today

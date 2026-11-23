@@ -314,6 +314,18 @@ real WR1s 23-30%). The grid at 99 (full engine, 3,000 games): QB +4.04, WR1 +1.4
 s) and throwaways (5.25%, just over 5). League (400 games): 22.3 points, 7.16 yards a pass attempt, 2.63 sacks.
 Soak (random tendencies): 21.8 points, against 22.3 at 10, so the gap from tendency step 7 narrowed from 1.1 to 0.5.
 
+## Question 5: fast mode recalibrated (Rob 2026-11-22)
+
+Fast mode's match check passes again on all three named seed sets (`docs/tuning-fastmode.txt`). Two settings:
+- **Read-ahead 0.65 -> 0.85.** After the easier deep balls, the defence reacted slightly late on the coarser
+  step: fast mode gained 0.5 yards a dropback more than the full engine.
+- **A new scramble scale of 0.65.** The QB's early look for a scramble found an open lane 30% more often in fast
+  mode (6.0% of dropbacks against 4.6%; with the early look off, the modes matched). Scrambles count as carries,
+  so this also lifted fast mode's yards a carry and sacks.
+
+The full engine is untouched (a 400-game league run is identical). A longer block arm (0.065-0.075) fixed
+dropbacks but over-pressured play-action, as the rulebook's earlier note warned, so the arm stays 0.055.
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -341,7 +353,7 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 4. Deep balls are caught 29% of the time (NFL ~40%), with poor QBs at 10% (real ~25-30%). Should deep accuracy be
    made less steep at the low end, and the league re-centred? And should more short throws be aimed behind the line
    (screens, swings), which the NFL completes at ~78%?
-5. Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
+5. ~~Recalibrate fast mode?~~ Answered 2026-11-22: yes; done (section "Question 5"). Was: Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
    Recalibrate fast mode (rulebook section 29) as its own job?
 6. More throws behind the line need swing routes for the back. Build them?
 7. Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
