@@ -61,6 +61,11 @@ Shown as a to-do item with the staff's recommendation; delegable to the head coa
   repeat; empty reassurance also costs a little credibility.
 - **Shown first:** each approach carries a likelihood word ("Likely to land" … "Likely to backfire") from your
   staff's read.
+- **The likelihood is fogged (Rob 2026-11-23):** it comes from your staff's read of his personality and morale
+  (accuracy from his position coach's Influence and the head coach's Relationships; guarded players hide small
+  grievances). Good staff are at most **one step** off on the ladder, poor staff at most **two**, and it **never
+  flips** (a line read as likely to land is never really likely to backfire). It clears with your history with him
+  (the talk log), "Ask what he wants", captains and time with the team.
 
 ## Part B: team meetings
 ### B1. Built, kept
