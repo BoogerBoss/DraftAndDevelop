@@ -193,7 +193,7 @@ fogged and revealed by tape like personality. Agreed 2026-11-16:
 | **Goes over the middle** | Goes up for 50-50 balls, works over the middle ↔ shies from contact |
 | Patience | Waits for the hole to open ↔ hits it downhill right away (runners) |
 | Bounce | Bounces runs outside ↔ stays inside (runners) |
-| Goes for sack | Freelances for the sack ↔ stays in his rush lane |
+| Goes for sack | Hunts the sack ↔ stays in his rush lane |
 
 Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → seeks contact; jump routes → ball hawk.
 

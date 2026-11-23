@@ -1325,6 +1325,15 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **Leaders' meetings:** talk to the Team leaders first so they carry the message (voices, #87). Also: what you say
     publicly (press, #55) counting as talking to players; repeated reassurance with nothing behind it wearing thin.
     Design after #7 (promises), before #6 (escalation).
+89. **Ratings review: what every rating does** (Rob 2026-11-23, from #87's sim needs): one full pass over every
+    player rating (02 table, `ratings.json`): what it means, **where the sim reads it** (which plays, moments and
+    positions), what management reads it for (development, scouting, proficiency, #87's measures), **which systems move
+    it** (one owner per effect: morale, chemistry, buy-in, proficiency, fatigue and wear), and the gaps (rated but read
+    nowhere, read but never moved, two ratings doing one job; cut or merge). Output: a review doc plus **one brief to
+    the 3d session** with a wiring plan for Rob to approve; it replaces #87's piecemeal sim request. Already decided
+    to carry in: hustle is moved by buy-in only (not mood); the goes-for-sack tendency's high end reads **"Hunts the
+    sack"** ("freelancing" is buy-in's); morale's level effects (+1 … −10 key technical); chemistry's teamwork
+    ratings. Tendencies stay separate (#74) but the review notes which ratings decide whether each tendency works.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

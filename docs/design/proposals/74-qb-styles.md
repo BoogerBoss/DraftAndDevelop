@@ -45,7 +45,7 @@ placeholder to tune. The sim's QB realism brief waits on this for tendencies._
 | **Patience** (waits for the hole ↔ hits it downhill) | runners | pressing the run track vs going now | vision | yes |
 | **Bounce** (bounces outside ↔ stays inside) | runners | cutting outside vs taking what's there | vision, speed | partly |
 | **Shoots gaps** (plays in the backfield ↔ stays home) | defensive linemen, LBs | gambling on the gap vs reading | play recognition, block shedding | yes |
-| **Goes for sack** (freelances ↔ stays in his rush lane) | pass rushers | the sack vs rush discipline (lanes, contain) | pass-rush moves, speed | no |
+| **Goes for sack** (hunts the sack ↔ stays in his rush lane) | pass rushers | the sack vs rush discipline (lanes, contain) | pass-rush moves, speed | no |
 | **Fair catch** (fair-catches ↔ returns everything) | returners | the safe catch vs the return | vision, ball security | partly |
 
 So a Gunslinger with poor decisions throws picks, with great decisions makes big plays; a ball-hawk safety with poor
