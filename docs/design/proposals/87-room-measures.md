@@ -181,8 +181,9 @@ highest), plus small parts for professionalism (respect), ego (a loud voice) and
   pays about a win a side a season.
 
 ## Sim needs (for the 3d session)
-1. Confirm which plays read **anticipation, play recognition, pre-snap, scheme discipline and hustle**, and add them
-   where missing (pre-snap for blitz pickup and play recognition for coverage fit belong with QB realism question 8).
+1. **Sent 2026-11-23 (Rob: present the ratings, ask where they belong):** the 3d session proposes where
+   **anticipation, play recognition, pre-snap, scheme discipline, hustle, toughness**, the teamwork ratings and the
+   freelancing and loafing odds belong in the sim, with a wiring plan for Rob (pre-snap for blitz pickup and play recognition for coverage fit belong with QB realism question 8).
 2. **Later:** mental-error odds per group; play complexity per side; toughness once the sim has injuries.
 The sim stays free of management: it receives adjusted ratings and freelancing odds only.
 
