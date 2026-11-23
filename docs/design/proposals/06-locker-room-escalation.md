@@ -1,7 +1,49 @@
 # #06 Locker-room upside and escalation — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 7 of the implementation order. Not current until approved.
-Designed together with #05 (relationships and memory): it uses #05's ties and memories, and writes new ones._
+_Status: proposal for Rob's review (2026-11-18), **refreshed 2026-11-23**: the Refresh section fits it to #5, #7,
+#8, #40, #87 and #88 and **overrides the older sections where they differ**. Group 7._
+
+## Refresh (2026-11-23)
+**E1. Words.** "Team leader or highly influential" means **Team leaders or Locker room voices** (#87). Clout uses #87's
+voice weights (4 · 2 · 1.5 · 1). "Dislike" means a **Wary or Hostile** tie and "memory" means a **reason on a
+relationship** with its fade or year-by-year schedule (#5): "criticises a teammate" is #5's −25 for the target;
+"Treat us right" starts from a heavy reason on players' ties with you (a cut while seriously hurt, a promise broken
+after he met it). Buy-in moves through players' ties with the coach and you (#87), so "buy-in +2 / −" in this doc
+means a reason on those ties.
+
+**E2. Morale's upside.** Happy is +1 on key technical ratings (#87 F3, to tune); the rest of the upside is front-office
+goodwill and good events, as section 1 says.
+
+**E3. No caps, odds instead (Rob's rule).**
+- **Good events:** no "one every 2 weeks" team cap; each player's weekly odds, lower for a team that just had one
+  (the odds recover over about 2 weeks).
+- **Breaks:** **venting stays** (aired grievances don't refire); the fixed **minimum gap becomes a cool-off in odds**
+  (his break odds drop sharply after a break and recover over about 3 / 6 / 10 weeks by tier), as #5 does for fights.
+- **Causes:** the ultimatum's 15 % / 35 % lines become **weekly odds that rise with clout**; a cause still **needs a
+  Team leader or two Locker room voices behind it** to reach an ultimatum (the overview's "leaders lead demands").
+- The storyteller's pacing setting (05 L7c, approved) stays the one team-level control.
+
+**E4. Talks and promises (#88, #7).** "Asks for a meeting" and the cards' "Meet" become a **one-on-one** offered
+through #88 (with its sentences, approaches and fogged likelihood). Every card's answers are **Talk** (#88) ·
+**Promise** (#7) · the card's own options (fine, refuse, trade, permission). The heir and mentoring links are #8's
+("Takes a kid under his wing" suggests a mentorship).
+
+**E5. Tags.** The public tags are gone (#7 R2); only **trade tags** remain (Untouchable, Not for sale, Listening, For
+sale), messages to other GMs. Old question 5 becomes: **if he publicly demanded the trade, trading him while tagged
+Not for sale or Untouchable, or granting permission, costs nothing on his tie with you** (#5's −15 doesn't apply; he
+asked). Other GMs and agents still note it. Old question 9 is void (#16's regime rule is its own item).
+
+**E6. Holdouts and permission follow #40 (approved).** #40 A9 owns the money and rules (fines, bonus forfeiture, a
+holdout **can last into the season as rare odds**); this item owns the ladder and mood. So stage 3 is **odds, not a
+setting** (old question 6 void). **Permission to seek a trade** is #40 A10's (built on main); section 5 here adds only
+its mood and the "he asked" case.
+
+**E7. Breaks don't move the Room by themselves** (#87: no single event sparks an extreme); they add reasons that
+build up like any others.
+
+**E8. Unchanged:** happy players' good events and goodwill (section 1); three break tiers with a personal threshold
+shifted by ego, venting, private or public forms by personality (section 2); causes and their answers (section 3);
+the holdout ladder's stage 2 public trade demand (section 4); events settings; AI teams under the same rules.
 
 ## What exists today
 
