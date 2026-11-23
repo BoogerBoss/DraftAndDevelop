@@ -138,12 +138,13 @@ last section.**_
     bell-curve roll (two in three within ±3). **Never from his ratings or best role.** About 1 in 4 players ends up
     clearly against type somewhere, by chance.
   - **Drift** each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
-    and bounce down; weight → contact), coaching (his coachability × the coach's influence), habit from the season's
+    and bounce down; weight → contact), coaching toward his schemes' styles (his coachability × his buy-in × the staff's **Influence**, blended head coach 40 % ·
+    coordinator 40 % · position coach 20 %; Rob 2026-11-23: buying in to playing the way the coaches want), habit from the season's
     game-plan dials, a small pull toward his current personality's lean (about 10 % of the gap), injuries (one step,
     by odds). Results never move him directly.
   - **Game-plan dials by unit** (QB Play it safe ↔ Take shots; defence Disciplined ↔ Gamble; carriers Protect the
     ball ↔ Fight for yards; returners Safe ↔ Take chances), up to about ±3, scaled by his **coachability** and the
-    game-plan coach's **game preparation**; low coachability with high ego sometimes freelances.
+    game-plan coach's **game preparation**; low coachability with high ego sometimes **ignores the game plan** ("freelancing" is #87's buy-in effect).
   - **Value only through scheme fit and production.** Style stats on the player page.
 
 ## 4. Players: positions, roles, proficiency
