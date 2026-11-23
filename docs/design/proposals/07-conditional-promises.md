@@ -31,9 +31,9 @@ players in a contract year (a morale reason, never a break).
 **R5. What keeping and breaking cost: reasons, not a separate system (#5, #87):**
 | Outcome | His tie with you (#5) | Morale | Credibility | Spreads |
 |---|---|---|---|---|
-| Kept | +20 (half-life 3 seasons) | +5 (a season) | +4 | his friends a little |
-| Broken | −25 (**half-life 3 seasons**: −12 after 3, −6 after 6) | −8 (a season) | −12 | down the tiers if he's a Team leader or Locker room voice; his agent's clients at a quarter (#42) |
-| Broken after he met it | **−40, half-life 5 seasons** (−20 after 5, −10 after 10; Rob 2026-11-23) | −10 | −18 | as above, larger |
+| Kept | +20 → +10 → +5 → +2 → 0 (4 years) | +5 (a season) | +4 | his friends a little |
+| Broken | **−25 → −12 → −6 → −2 → 0** (gone after 4 years; Rob 2026-11-23) | −8 (a season) | −12 | down the tiers if he's a Team leader or Locker room voice; his agent's clients at a quarter (#42) |
+| Broken after he met it | **−40 → −30 → −20 → −15 → −10 → −5 → 0** (gone after 6 years; Rob 2026-11-23) | −10 | −18 | as above, larger |
 | Missed (he fell short) | nothing | "Fell short" −1 for big egos | nothing | — |
 Buy-in moves through his tie with you (#87), so a broken promise to a leader costs buy-in without a separate rule.
 
@@ -269,7 +269,7 @@ depth chart wouldn't play if he met the target.
     _Recommend yes._
 12. **R4 start promises over a window** (about 85 % of available games), with excused absences and "tell him first"?
     _Recommend yes._
-13. **R5 costs as reasons** on his tie with you, morale and credibility (broken after met −40, half-life 5 seasons)?
+13. **R5 costs as reasons** on his tie with you, morale and credibility (broken after met −40 over 6 years)?
     _Recommend yes._
 6. **Targets with no promise attached (FM's "set a target" with only praise)?** Recommend **not in v1**: promises
    already carry the drama; targets alone would add chores.

@@ -27,7 +27,7 @@ and #08 (mentoring) build on it. Not current until approved. Every number is a p
 1. **One relationship model for every person.** Players, coaches, GMs, agents and you all use #42's model: one
    opinion each way, the same five words, the same reasons and fade. No second system.
 2. **A memory is just a reason that lasts.** Every relationship change carries a dated reason ("cut the day after
-   his knee surgery, 2029"); most fade, a few never do. No separate memory store.
+   his knee surgery, 2029"); most fade within a few seasons; the heaviest last about 6 years. Nothing is permanent. No separate memory store.
 3. **States, not personality.** Ties change how two people feel about each other; personality only sets how strongly
    someone reacts.
 4. **Odds and prices, not walls.** A grudge lowers interest and raises a price; it never forbids a signing.
@@ -60,24 +60,26 @@ and #08 (mentoring) build on it. Not current until approved. Every number is a p
 | A season in the same social group | +6 |
 | A season as a QB–WR duo or on a line that stayed together | +8 |
 | Mentor and mentee (#08) | +4 a season, +10 if it ends well |
-| A title together | +20, a reason that never fades |
+| A title together | +20 → +15 → +10 → +5 → 0 (gone after 4 years) |
 | A practice fight (A5) | +20 (clears the air) or −20 (deepens) |
 | Competing for one starting job | −3 a month for the one losing out, more with ego |
 | Personality clash in the same room or group (work ethic or professionalism far apart) | −2 a month |
 | Publicly criticised by him (#06) | −25 for the target |
 
-**Fade:** apart (not teammates), good ties fade about 5 a season and bad ones about 3, toward Neutral. A reason that
-never fades holds the tie at ±40 at least.
+**Fade:** apart (not teammates), good ties fade about 5 a season and bad ones about 3, toward Neutral. **Nothing is
+permanent** (Rob 2026-11-23): the heaviest reasons follow a year-by-year schedule (A4) and clear in about 6 years.
 
 ### A4. What you do to players (ties with you and the team)
 **Data list** (reasons on the player ↔ you and player ↔ team ties; weights placeholders):
 
 | Reason | Change | Fades |
 |---|---|---|
-| Cut while **seriously** hurt: expected out **6+ weeks** at the cut (the doctor's shown estimate), on IR, season-ending, or within 4 weeks of surgery | −40 | **never** |
-| Cut while **moderately** hurt: expected out 2–5 weeks | −15 | over a few seasons |
-| A promise broken after he met its condition (#07) | −40 | **half-life 5 seasons** (Rob 2026-11-23) |
-| Any other promise broken (#07) | −25 | **half-life 3 seasons** |
+| Cut while **seriously** hurt: expected out **6+ weeks** at the cut (the doctor's shown estimate), on IR, season-ending, or within 4 weeks of surgery | −40 | −40 → −30 → −20 → −15 → −10 → −5 → 0 (gone after 6 years) |
+| ... with an injury settlement | −20 | −20 → −12 → −6 → −2 → 0 (4 years) |
+| Cut while **moderately** hurt: expected out 2–5 weeks | −15 | −15 → −8 → −3 → 0 (3 years) |
+| ... with an injury settlement | −8 | −8 → −3 → 0 (2 years) |
+| A promise broken after he met its condition (#07) | −40 | −40 → −30 → −20 → −15 → −10 → −5 → 0 (gone after 6 years) (Rob 2026-11-23) |
+| Any other promise broken (#07) | −25 | −25 → −12 → −6 → −2 → 0 (gone after 4) (Rob) |
 | A role offered in his contract not kept (#45) | −15 | over a few seasons |
 | Traded while tagged Not for sale or Untouchable | −15 | over a few seasons |
 | Tagged a second or third time | −8 | over 3 seasons |
@@ -85,19 +87,19 @@ never fades holds the tie at ±40 at least.
 | Fined or called out publicly | −8 | over 3 seasons |
 | His close friend cut while seriously hurt or traded against a promise | −8 | over 3 seasons |
 | Drafted him, gave him his first start | +8 | over 3 seasons |
-| Promise kept (#07) | +20 | half-life 3 seasons |
-| Extended early, or stood by him through a major injury | +20 | to half, then holds |
+| Promise kept (#07) | +20 | +20 → +10 → +5 → +2 → 0 (4 years) |
+| Extended early, or stood by him through a major injury | +20 | +20 → +10 → +5 → +2 → 0 (4 years) |
 | Traded him on request, or let his agent seek a trade (#06) | +8 | over 3 seasons |
-| A title together | +30 | **never** |
+| A title together | +30 | +30 → +25 → +20 → +15 → +10 → +5 → 0 (6 years) |
 
 - **Cut while hurt, by severity (Rob 2026-11-23):** a minor injury (out under 2 weeks: a rolled ankle, day to day)
-  is an ordinary cut, no hurt reason. Only a serious one never fades. Thresholds approved (Rob 2026-11-23), numbers
+  is an ordinary cut, no hurt reason. A serious one lasts about 6 years (the schedule above). Thresholds approved (Rob 2026-11-23), numbers
   placeholders.
 - **Injury settlement (Rob 2026-11-23):** the cut screen offers **"Cut with an injury settlement"** for a moderate or
   serious injury. The offer is his weekly pay × the doctor's shown weeks out (you may offer more weeks); his agent
   accepts by odds (your weeks against his own view, his and his agent's ties with you, financial ambition); if he
   refuses you offer more, cut without it, or keep him on IR. The money is dead cap this season on top of the cut's
-  normal dead money; he becomes a free agent. **Effect:** a serious cut becomes **−20 fading over a few seasons**
+  normal dead money; he becomes a free agent. **Effect:** a serious cut becomes **−20 on a 4-year schedule**
   (instead of −40 forever), a moderate one −8 fading; his close friends don't react; his agent's tie with you gets a
   small plus (#42). **You can't re-sign him** until the settlement weeks plus 6 have passed (no cut-settle-re-sign
   cheap; a probe for #85). AI teams settle by GM personality (#44). The cut dialog shows dead money, the settlement's
@@ -187,7 +189,7 @@ you; **the same rules for every team**. A legal check before build is still reco
 
 ## Build notes
 - Extend #42's relationship store to every person pair (player, coach, GM, agent, you, team), with dated reasons,
-  a fade per reason, and "never fades" reasons; data lists for sources and reasons.
+  a fade per reason (ordinary fades and year-by-year schedules for the heaviest); data lists for sources and reasons.
 - Ties into `locker.cpp`'s group similarity, `negotiation.cpp`'s friends fit and interest, morale reasons, the
   practice day for fights; reasons from the transaction log (cuts, trades, tags, promises, titles).
 - Exports for the player page, locker room and negotiation lines. Headless first; needs #42's store.
@@ -199,7 +201,7 @@ you; **the same rules for every team**. A legal check before build is still reco
 3. **Player ↔ coach ties:** the model holds them now, their sources come with #13's staff loop? **Approved.**
 4. **A Hostile teammate lowers a free agent's interest sharply but never blocks the signing** (was a hard "won't sign
    while X is here")? **Approved.**
-5. **Three reasons never fade:** cut while seriously hurt (6+ weeks out; Rob 2026-11-23), a promise broken after he met its condition (**now a 5-season half-life**, Rob 2026-11-23), a title together?
+5. ~~Three reasons never fade~~ **Nothing is permanent (Rob 2026-11-23):** cut while seriously hurt, a promise broken after he met its condition and a title together last about 6 years on year-by-year schedules (A4)?
    **Approved.**
 6. ~~Half weight~~ **Players remember you at full weight** if you move to another team (Rob 2026-11-23).
 7. **Practice fights** in camp and in season, with a cool-off after a fight instead of fixed caps? **Approved.**

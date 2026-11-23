@@ -856,9 +856,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    aggravates him; both are remembered, and if he is influential his trust issues spread to teammates.
    **Approved 2026-11-23 (proposals/05-player-relationships.md, aligned with #87):** one relationship model for every
    person (#42's −100..+100, Hostile · Wary · Neutral · Good · Close), memories as lasting reasons on it; ties not
-   mutual; three reasons never fade (cut while **seriously** hurt: 6+ weeks out, IR, season-ending or recent surgery; 2–5 weeks
+   mutual; **nothing is permanent**: the heaviest reasons clear on year-by-year schedules, about 6 years (cut while **seriously** hurt: 6+ weeks out, IR, season-ending or recent surgery; 2–5 weeks
    is −15 and fades; under 2 weeks is an ordinary cut; an **injury settlement** (his pay × the weeks out, agent accepts by
-   odds, dead cap, no re-signing for the weeks + 6) turns a serious cut into −20 that fades; a promise broken after he met its condition, a title together);
+   odds, dead cap, no re-signing for the weeks + 6) turns a serious cut into −20 over 4 years; a promise broken after he met its condition, a title together; an ordinary
+   broken promise −25 → −12 → −6 → −2 → 0);
    a Hostile teammate lowers a free agent's interest (odds, never a block); players remember **you at full weight**
    if you move teams; practice fights by odds with a cool-off; the four voice links (leaders take sides, "on the wrong
    side of X", leaders keep the peace, broken promises spread down the tiers); stays clear of the Nemesis patent.
