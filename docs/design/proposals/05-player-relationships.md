@@ -74,7 +74,8 @@ never fades holds the tie at ±40 at least.
 
 | Reason | Change | Fades |
 |---|---|---|
-| Cut while hurt (on IR or within 4 weeks of a serious injury) | −40 | **never** |
+| Cut while **seriously** hurt: expected out **6+ weeks** at the cut (the doctor's shown estimate), on IR, season-ending, or within 4 weeks of surgery | −40 | **never** |
+| Cut while **moderately** hurt: expected out 2–5 weeks | −15 | over a few seasons |
 | A promise broken after he met its condition (#07) | −40 | **never** |
 | Any other promise broken (#07) | −25 | to half, then holds |
 | A role offered in his contract not kept (#45) | −15 | over a few seasons |
@@ -82,13 +83,16 @@ never fades holds the tie at ±40 at least.
 | Tagged a second or third time | −8 | over 3 seasons |
 | An extreme lowball that ended talks | −8 | over 3 seasons |
 | Fined or called out publicly | −8 | over 3 seasons |
-| His close friend cut while hurt or traded against a promise | −8 | over 3 seasons |
+| His close friend cut while seriously hurt or traded against a promise | −8 | over 3 seasons |
 | Drafted him, gave him his first start | +8 | over 3 seasons |
 | Promise kept (#07) | +20 | to half, then holds |
 | Extended early, or stood by him through a major injury | +20 | to half, then holds |
 | Traded him on request, or let his agent seek a trade (#06) | +8 | over 3 seasons |
 | A title together | +30 | **never** |
 
+- **Cut while hurt, by severity (Rob 2026-11-23):** a minor injury (out under 2 weeks: a rolled ankle, day to day)
+  is an ordinary cut, no hurt reason. Only a serious one never fades. **An injury settlement** (paying him for the weeks
+  he'd miss when you cut him) halves either reason. Thresholds are placeholders.
 - **Personality shapes the size:** bad reasons hit harder with low resilience; good ones count more with high
   loyalty.
 - **You and the team:** each reason goes on both ties. If you're fired and hired elsewhere, players remember **you**
@@ -186,7 +190,7 @@ you; **the same rules for every team**. A legal check before build is still reco
 3. **Player ↔ coach ties:** the model holds them now, their sources come with #13's staff loop? **Approved.**
 4. **A Hostile teammate lowers a free agent's interest sharply but never blocks the signing** (was a hard "won't sign
    while X is here")? **Approved.**
-5. **Three reasons never fade:** cut while hurt, a promise broken after he met its condition, a title together?
+5. **Three reasons never fade:** cut while seriously hurt (6+ weeks out; Rob 2026-11-23), a promise broken after he met its condition, a title together?
    **Approved.**
 6. ~~Half weight~~ **Players remember you at full weight** if you move to another team (Rob 2026-11-23).
 7. **Practice fights** in camp and in season, with a cool-off after a fight instead of fixed caps? **Approved.**
