@@ -91,8 +91,17 @@ never fades holds the tie at ±40 at least.
 | A title together | +30 | **never** |
 
 - **Cut while hurt, by severity (Rob 2026-11-23):** a minor injury (out under 2 weeks: a rolled ankle, day to day)
-  is an ordinary cut, no hurt reason. Only a serious one never fades. **An injury settlement** (paying him for the weeks
-  he'd miss when you cut him) halves either reason. Thresholds are placeholders.
+  is an ordinary cut, no hurt reason. Only a serious one never fades. Thresholds approved (Rob 2026-11-23), numbers
+  placeholders.
+- **Injury settlement (Rob 2026-11-23):** the cut screen offers **"Cut with an injury settlement"** for a moderate or
+  serious injury. The offer is his weekly pay × the doctor's shown weeks out (you may offer more weeks); his agent
+  accepts by odds (your weeks against his own view, his and his agent's ties with you, financial ambition); if he
+  refuses you offer more, cut without it, or keep him on IR. The money is dead cap this season on top of the cut's
+  normal dead money; he becomes a free agent. **Effect:** a serious cut becomes **−20 fading over a few seasons**
+  (instead of −40 forever), a moderate one −8 fading; his close friends don't react; his agent's tie with you gets a
+  small plus (#42). **You can't re-sign him** until the settlement weeks plus 6 have passed (no cut-settle-re-sign
+  cheap; a probe for #85). AI teams settle by GM personality (#44). The cut dialog shows dead money, the settlement's
+  cost and the effect on his tie and the room as words.
 - **Personality shapes the size:** bad reasons hit harder with low resilience; good ones count more with high
   loyalty.
 - **You and the team:** each reason goes on both ties. If you're fired and hired elsewhere, players remember **you**
