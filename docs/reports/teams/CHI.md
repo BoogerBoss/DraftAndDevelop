@@ -6,7 +6,7 @@ _Old-school defence, cold-weather fortress in December_
 
 - **Division:** West North · founded 1946 · rival: Detroit Chrome
 - **Stadium:** The Icehouse (local name) · open · grass · 61500 seats
-- **City:** Chicago, USA · UTC-6 · 181 m · humid continental · market L · tax medium
+- **City:** Chicago, USA · UTC-6 · 181 m · humid continental · market L · tax low
 - **2027:** 5-11 (298–381) · roster strength 1.7
 
 ## Staff

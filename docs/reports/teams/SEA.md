@@ -6,7 +6,7 @@ _Rain-soaked durability; loudest outdoor stadium_
 
 - **Division:** West Pacific · founded 1976 · rival: Vancouver Orcas
 - **Stadium:** Cascade Field (local name) · open · turf · 68000 seats
-- **City:** Seattle, USA · UTC-8 · 53 m · oceanic · market M · tax low
+- **City:** Seattle, USA · UTC-8 · 53 m · oceanic · market M · tax none
 - **2027:** 10-6 (361–294), playoff seed 2 · roster strength 2.8
 
 ## Staff

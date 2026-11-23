@@ -146,7 +146,7 @@ League load_league_config(const DataDir& dir, const Json& cfg)
         if (x.lat < -90 || x.lat > 90 || x.lon < -180 || x.lon > 180) cp.add("lat / lon out of range");
         if (x.market != "L" && x.market != "M" && x.market != "S") cp.add("market must be L, M or S");
         if (x.marketIndex < 1 || x.marketIndex > 5) cp.add("marketIndex must be 1–5");
-        if (x.tax != "low" && x.tax != "medium" && x.tax != "high") cp.add("tax must be low, medium or high");
+        if (x.tax != "none" && x.tax != "low" && x.tax != "medium" && x.tax != "high" && x.tax != "very_high") cp.add("tax must be none, low, medium, high or very_high"); // #45 A8
         if (x.utcOffset < -12 || x.utcOffset > 14) cp.add("utcOffset out of range");
         for (const auto& m : cp.list()) p.add("city " + x.id + ": " + m);
         if (allCities.count(x.id)) p.add("city " + x.id + " defined twice");

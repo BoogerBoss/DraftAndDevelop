@@ -6,7 +6,7 @@ _Oil-boom risk-takers; slippery, explosive playmakers_
 
 - **Division:** West Gulf · founded 1962 · rival: Dallas Wranglers
 - **Stadium:** The Refinery (local name) · retractable · turf · 72000 seats
-- **City:** Houston, USA · UTC-6 · 15 m · humid subtropical · market L · tax low
+- **City:** Houston, USA · UTC-6 · 15 m · humid subtropical · market L · tax none
 - **2027:** 6-10 (272–364) · roster strength 0.6
 
 ## Staff

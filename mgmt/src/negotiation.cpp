@@ -66,7 +66,8 @@ double fit(const World& w, const std::string& team, const Player& p, const std::
     if (key == "home_country") return p.international ? (p.country == c.country ? 1.0 : (c.region == "europe" && p.country != "USA" && p.country != "Canada" && p.country != "Mexico" ? 0.4 : -0.5)) : 0.0;
     if (key == "climate") return dir * std::clamp((c.decemberHighC - 10) / 8.0, -1.0, 1.0);
     if (key == "market") return dir * std::clamp((c.marketIndex - 3) / 2.0, -1.0, 1.0);
-    if (key == "taxes") return c.tax == "low" ? 1.0 : c.tax == "high" ? -1.0 : 0.0;
+    // #45 A8: five levels (none +1, low +0.5, medium 0, high -0.5, very high -1)
+    if (key == "taxes") return c.tax == "none" ? 1.0 : c.tax == "low" ? 0.5 : c.tax == "high" ? -0.5 : c.tax == "very_high" ? -1.0 : 0.0;
     if (key == "scheme_fit") return std::clamp((scheme_fit(w, team, p) - p.overall) / 4.0, -1.0, 1.0); // MG27: MG24 schemes
     if (key == "coaching_style") { // MG27: MG26 coach traits (1 = player's coach, -1 = disciplinarian)
         const double soft = trait_add(w, team, "morale") > 0 ? 1.0 : 0.0, hard = trait_add(w, team, "discipline") > 0 ? 1.0 : 0.0;

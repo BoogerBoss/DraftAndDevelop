@@ -6,7 +6,7 @@ _Wrote the first rulebook, never relocated; a civic institution_
 
 - **Division:** East Atlantic · founded 1946 · rival: DC Statesmen
 - **Stadium:** Independence Field (local name) · open · grass · 69000 seats
-- **City:** Philadelphia, USA · UTC-5 · 12 m · humid subtropical · market L · tax medium
+- **City:** Philadelphia, USA · UTC-5 · 12 m · humid subtropical · market L · tax low
 - **2027:** 9-7 (341–296), playoff seed 3 · roster strength 3.5
 
 ## Staff

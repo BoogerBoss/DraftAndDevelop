@@ -6,7 +6,7 @@ _Swampy, physical defence; Mardi Gras in the stands_
 
 - **Division:** West Gulf · founded 1968 · rival: Houston Slicks
 - **Stadium:** Crescent Dome (local name) · dome · turf · 73000 seats
-- **City:** New Orleans, USA · UTC-6 · 1 m · humid subtropical · market S · tax medium
+- **City:** New Orleans, USA · UTC-6 · 1 m · humid subtropical · market S · tax low
 - **2027:** 8-8 (296–270) · roster strength 1.0
 
 ## Staff

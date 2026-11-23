@@ -51,6 +51,13 @@ int comp_pick_cost(const World& w, const std::string& team, const std::string& p
 // The value (points) of a comp pick by round, for the AI's prices.
 double comp_pick_points(const World& w, int round);
 
+// --- #45 A8 fit marks: beside each preference that matters to him, how your team fits it on five levels
+// (++ great, + good, · neutral, - poor, -- bad), fogged by how well your staff know what matters to him, plus an
+// overall fit word (Great fit / Good fit / Neutral / Poor fit / Bad fit).
+struct FitMark { std::string key, mark, word; int importance = 0; };
+std::vector<FitMark> fit_marks(const World& w, const std::string& team, const std::string& playerId);
+std::string overall_fit(const World& w, const std::string& team, const std::string& playerId);
+
 // --- the pre-window interest word (#60's replacement)
 // Before the negotiating window: how interested a player heading for free agency is in `team`, from your staff and
 // agents you get on with (fogged), as a word: "Open to you" | "Interested" | "Unsure" | "Unlikely".

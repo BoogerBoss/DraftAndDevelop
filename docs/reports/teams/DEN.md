@@ -6,7 +6,7 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 
 - **Division:** West Frontier · founded 1965 · rival: Las Vegas Neon
 - **Stadium:** The Motherlode (local name) · open · grass · 76000 seats
-- **City:** Denver, USA · UTC-7 · 1609 m · semi-arid · market M · tax medium
+- **City:** Denver, USA · UTC-7 · 1609 m · semi-arid · market M · tax low
 - **2027:** 8-8 (358–330) · roster strength -0.0
 
 ## Staff

@@ -158,7 +158,9 @@ Money cap_hit(const World& w, const Contract& c, int season)
     if (!y || y->isVoid || y->option) return 0;
     if (c.vetBenefit && season == c.first_season())
         return minimum_salary(w, w.figures.vetBenefitCountsAs, season) + y->proration + y->rosterBonus + y->workoutBonus;
-    return y->base + y->rosterBonus + y->workoutBonus + y->proration + y->ltbe + likely_incentives(c, season); // #45 A4
+    // #45 A9: a mid-season signing's base counts only for the weeks left (payShare); bonuses and incentives in full
+    const Money base = y->payShare < 1.0 ? static_cast<Money>(static_cast<double>(y->base) * y->payShare) : y->base;
+    return base + y->rosterBonus + y->workoutBonus + y->proration + y->ltbe + likely_incentives(c, season); // #45 A4
 }
 
 bool top51_now(const World& w)
@@ -489,6 +491,13 @@ std::string attach_contract(World& w, Contract c)
     if (!fits_under_cap(w, c.teamId, c)) return c.teamId + " is over the cap with this contract";
     c.id = "C" + std::to_string(w.nextContractId++);
     if (c.signedDay == 0) c.signedDay = w.today;
+    // #45 A9: signed in season, the first year's base counts (and is paid) only for the weeks left
+    if (w.part() == "regular" && !w.year.weekGames.empty() && c.kind != "practice_squad")
+        if (ContractYear* y = c.year(cap_season(w)); y && !y->isVoid) {
+            int left = 0;
+            for (int d : w.year.weekGames) left += d >= w.today;
+            y->payShare = static_cast<double>(left) / static_cast<double>(w.year.weekGames.size());
+        }
     // signing / restructure bonuses are cash now
     Money cashNow = 0;
     for (const auto& b : c.bonuses) cashNow += b.amount;
@@ -1031,20 +1040,28 @@ void pay_game_week(World& w)
         const Player* p = w.player(id);
         if (!p || p->teamId != c.teamId) continue;
         if (c.kind == "practice_squad") {
-            const Money pay = practice_squad_veteran_pay(w, id);
+            Money pay = practice_squad_veteran_pay(w, id);
+            // #45 A9: a call-up (elevated for the game) earns the 53-man weekly rate that week
+            if (auto f = w.files.find(id); f != w.files.end() && f->second.elevated)
+                pay = std::max(pay, minimum_salary(w, f->second.credited, s) / weeks);
             w.teams[c.teamId].cap.psPaid[s] += pay;
             add_cash(w, c.teamId, pay);
             continue;
         }
-        if (const ContractYear* y = c.year(s); y && !y->isVoid && !y->option) add_cash(w, c.teamId, y->base / weeks);
+        if (const ContractYear* y = c.year(s); y && !y->isVoid && !y->option) add_cash(w, c.teamId, y->base / weeks); // per game: a mid-season signing is paid for the weeks he's there
     }
 }
 
 static Money practice_squad_veteran_pay(const World& w, const std::string& id)
 {
+    // #45 A9: the weekly minimum by tier grows with the cap (the figures are base-season dollars), plus any raise his team
+    // gave him to keep him
     auto it = w.files.find(id);
     const bool vet = it != w.files.end() && it->second.accrued > w.rules.roster.practiceSquadMaxAccruedSeasons;
-    return vet ? w.figures.psWeeklyVeteran : w.figures.psWeeklyRestricted;
+    const int s = cap_season(w);
+    const double grow = static_cast<double>(league_cap(w, s)) / static_cast<double>(std::max<Money>(1, league_cap(w, w.figures.baseSeason)));
+    const Money base = static_cast<Money>(static_cast<double>(vet ? w.figures.psWeeklyVeteran : w.figures.psWeeklyRestricted) * grow) / 100 * 100;
+    return base + (it != w.files.end() ? it->second.psRaise : 0);
 }
 
 void contracts_daily(World& w)
@@ -1320,6 +1337,18 @@ void generate_initial_contracts(World& w)
 // MG24T (public): what releasing `id` today would save this season (the cap hit that stops counting minus
 // the dead money it creates now). MG24M: under the offseason top-51 rule only a top-51 hit counts, and
 // releasing one lets the 52nd count instead; a player outside the 51 saves nothing.
+std::string proration_line(const World& w, const std::string& id)
+{
+    auto it = w.contracts.find(id);
+    if (it == w.contracts.end()) return "";
+    const ContractYear* y = it->second.year(cap_season(w));
+    if (!y || y->payShare >= 1.0) return "";
+    const int weeks = static_cast<int>(std::lround(y->payShare * static_cast<double>(w.year.weekGames.size())));
+    char b[120];
+    std::snprintf(b, sizeof b, "this season: $%.2fM of $%.2fM (%d weeks left)", static_cast<double>(y->base) * y->payShare / 1e6, static_cast<double>(y->base) / 1e6, weeks);
+    return b;
+}
+
 Money release_saving(const World& w, const std::string& id)
 {
     auto it = w.contracts.find(id);

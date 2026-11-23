@@ -267,7 +267,32 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
                     return "can't sign a player off this week's opponent's practice squad";
     }
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    // #45 A9: his team may answer by promoting him to its 53 (the 53-man pay) when it values him over its worst player
+    // there and has room; then he stays
+    {
+        const std::string from = p->teamId;
+        const Json& Q = w.structureData.at("poaching");
+        double worst = 1e9;
+        for (const Player* q : w.on_team(from, Status::Roster)) worst = std::min(worst, w.value(*q, from));
+        if (w.value(*p, from) > worst + Q.value("keepMargin", 2.0) && limit_count(w, from) + 1 <= roster_limit(w)) {
+            Contract keep = minimum_contract(w, *p, from, cap_season(w));
+            if (fits_under_cap(w, from, keep)) {
+                w.contracts.erase(id);
+                p->status = Status::Roster;
+                f.elevated = false;
+                attach_contract(w, keep);
+                w.log_tx(from, "ps_promoted", id, "promoted to the 53 to keep him from " + w.L.team(team).fullName);
+                return p->name() + " was promoted to his team's 53";
+            }
+        }
+    }
+    // #45 A9: a real 53-man contract: at least the minimum, more years and money for a player the team values
     Contract c = contract_for(w, team, *p, "poach");
+    if (!w.pendingContract) {
+        const Json& Q = w.structureData.at("poaching");
+        if (p->age <= Q.value("twoYearsUntil", 24) && w.value(*p, team) >= Q.value("twoYearsFrom", 60.0))
+            c = minimum_contract(w, *p, team, cap_season(w), 2);
+    }
     if (!fits_under_cap(w, team, c)) return team + " has no cap room to sign " + p->name();
     const std::string from = p->teamId;
     w.contracts.erase(id);

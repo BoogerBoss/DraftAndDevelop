@@ -28,6 +28,7 @@ struct ContractYear {
     int vestDay = -1;        // injury guarantee becomes full on this day
     bool isVoid = false;     // dummy year: voids at its league-year start, its proration accelerates
     bool option = false;     // team option year not (yet) exercised
+    double payShare = 1.0;   // #45 A9: the share of the base he's paid this year (a mid-season signing: the weeks left)
 };
 
 // #45 A4 an incentive or a negotiated escalator: earned in `season` when the player's season clears `threshold` on

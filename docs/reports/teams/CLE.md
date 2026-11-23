@@ -6,7 +6,7 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 
 - **Division:** East Capital · founded 1946 · rival: Pittsburgh Forge
 - **Stadium:** Cuyahoga Steel Field (sponsor name) · open · grass · 67500 seats
-- **City:** Cleveland, USA · UTC-5 · 199 m · humid continental · market M · tax medium
+- **City:** Cleveland, USA · UTC-5 · 199 m · humid continental · market M · tax low
 - **2027:** 9-7 (326–307), playoff seed 5 · roster strength -0.1
 
 ## Staff

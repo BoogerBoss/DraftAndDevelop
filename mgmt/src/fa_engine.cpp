@@ -234,6 +234,40 @@ double comp_pick_points(const World& w, int round)
     return P.at(static_cast<std::size_t>(i)).get<double>();
 }
 
+std::vector<FitMark> fit_marks(const World& w, const std::string& team, const std::string& id)
+{
+    std::vector<FitMark> out;
+    const Player* p = w.player(id);
+    if (!p || !w.teams.count(team)) return out;
+    const Json& M = w.structureData.at("fitMarks");
+    const auto believed = believed_preferences(w, team, id); // your staff's read of what matters to him
+    for (const auto& pr : p->preferences) {
+        auto b = believed.find(pr.key);
+        const int imp = b == believed.end() ? pr.importance : b->second;
+        if (imp < M.value("mattersFrom", 12)) continue;
+        const double fit = preference_fit(w, team, *p, pr.key, pr.direction);
+        const char* mark = fit >= M.value("great", 0.6) ? "++" : fit >= M.value("good", 0.2) ? "+" : fit > -M.value("good", 0.2) ? "·" : fit > -M.value("great", 0.6) ? "-" : "--";
+        const char* word = std::string(mark) == "++" ? "great fit" : std::string(mark) == "+" ? "good fit" : std::string(mark) == "·" ? "neutral" : std::string(mark) == "-" ? "poor fit" : "bad fit";
+        out.push_back({pr.key, mark, word, imp});
+    }
+    std::stable_sort(out.begin(), out.end(), [](const FitMark& a, const FitMark& b) { return a.importance > b.importance; });
+    return out;
+}
+
+std::string overall_fit(const World& w, const std::string& team, const std::string& id)
+{
+    const auto marks = fit_marks(w, team, id);
+    if (marks.empty()) return "Neutral";
+    double sum = 0, wsum = 0;
+    for (const auto& m : marks) {
+        const double v = m.mark == "++" ? 2 : m.mark == "+" ? 1 : m.mark == "·" ? 0 : m.mark == "-" ? -1 : -2;
+        sum += v * m.importance;
+        wsum += m.importance;
+    }
+    const double x = sum / wsum;
+    return x >= 1.2 ? "Great fit" : x >= 0.4 ? "Good fit" : x > -0.4 ? "Neutral" : x > -1.2 ? "Poor fit" : "Bad fit";
+}
+
 std::string interest_word(const World& w, const std::string& team, const std::string& id)
 {
     const Player* p = w.player(id);

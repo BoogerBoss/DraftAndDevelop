@@ -6,7 +6,7 @@ _Big-bet owners; all-in on trades and FA every year_
 
 - **Division:** West Frontier · founded 2002 · rival: Denver Prospectors
 - **Stadium:** Aurelian Casino Dome (sponsor name) · dome · grass · 65000 seats
-- **City:** Las Vegas, USA · UTC-8 · 610 m · hot desert · market M · tax low
+- **City:** Las Vegas, USA · UTC-8 · 610 m · hot desert · market M · tax none
 - **2027:** 10-6 (446–412), playoff seed 3 · roster strength 4.6
 
 ## Staff

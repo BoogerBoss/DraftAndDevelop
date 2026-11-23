@@ -6,7 +6,7 @@ _Glamour flagship; biggest market and payroll, endless media pressure_
 
 - **Division:** East Atlantic · founded 1946 · rival: Boston Freedom
 - **Stadium:** Five Boroughs Stadium (local name) · open · turf · 82500 seats
-- **City:** New York, USA · UTC-5 · 10 m · humid continental · market L · tax high
+- **City:** New York, USA · UTC-5 · 10 m · humid continental · market L · tax very_high
 - **2027:** 6-10 (313–402) · roster strength -0.5
 
 ## Staff

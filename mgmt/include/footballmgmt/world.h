@@ -344,6 +344,7 @@ struct PlayerFile {
     std::string offsetTeam;            // #45 A5: released from a deal with offsets: his old team (cleared when he signs)
     bool tradePermission = false;      // #40 A10: allowed to seek a trade (his agent shops him)
     Money forfeited = 0;               // #40 A9: bonus forfeited holding out (career)
+    Money psRaise = 0;                 // #45 A9: a practice-squad raise over the weekly minimum (to keep him)
     std::string franchiseTag;          // franchise | exclusive | transition, the season it applies to
     int franchiseTagSeason = 0;
     int proBowls = 0, allPros = 0;     // career honours (original ballot)

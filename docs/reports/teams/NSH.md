@@ -6,7 +6,7 @@ _Showmen; game day built like a concert_
 
 - **Division:** East South · founded 1999 · rival: Carolina Charm
 - **Stadium:** Music Row Stadium (local name) · open · hybrid · 69000 seats
-- **City:** Nashville, USA · UTC-6 · 169 m · humid subtropical · market M · tax low
+- **City:** Nashville, USA · UTC-6 · 169 m · humid subtropical · market M · tax none
 - **2027:** 9-7 (320–289), playoff seed 6 · roster strength 2.5
 
 ## Staff

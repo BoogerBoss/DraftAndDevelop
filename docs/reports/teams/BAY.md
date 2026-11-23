@@ -6,7 +6,7 @@ _Cerebral innovators; invent schemes the league copies_
 
 - **Division:** West Pacific · founded 1957 · rival: Los Angeles Comets
 - **Stadium:** Quantix Field (sponsor name) · open · grass · 68500 seats
-- **City:** Bay Area, USA · UTC-8 · 16 m · mediterranean · market L · tax high
+- **City:** Bay Area, USA · UTC-8 · 16 m · mediterranean · market L · tax very_high
 - **2027:** 9-7 (346–323) · roster strength -4.6
 
 ## Staff

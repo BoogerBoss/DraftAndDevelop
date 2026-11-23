@@ -6,7 +6,7 @@ _Flagship of European football; traditional, disciplined_
 
 - **Division:** East Europe · founded 2020 · rival: Paris Lumière
 - **Stadium:** Thameside Stadium (local name) · open · hybrid · 62000 seats
-- **City:** London, UK · UTC+0 · 11 m · oceanic · market L · tax high
+- **City:** London, UK · UTC+0 · 11 m · oceanic · market L · tax very_high
 - **2027:** 7-9 (363–407) · roster strength -0.1
 
 ## Staff

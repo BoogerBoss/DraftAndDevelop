@@ -11,7 +11,7 @@
     "loyalty":         { "effect": 0.08, "note": "his original team gets a discount" },
     "climate":         { "effect": 0.04 },
     "market":          { "effect": 0.04 },
-    "taxes":           { "effect": 0.05, "note": "high-tax cities pay more" },
+    "taxes":           { "effect": 0.06, "note": "high-tax cities pay more (#45 A8: up to about 6 % for a player who cares most)" },
     "coaching_style":  { "effect": 0.03 },
     "scheme_fit":      { "effect": 0.03 },
     "home_country":    { "effect": 0.06 },

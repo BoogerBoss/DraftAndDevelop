@@ -6,7 +6,7 @@ _Proud river town, royal purple tradition_
 
 - **Division:** West North · founded 1970 · rival: Cleveland Iron
 - **Stadium:** The Crown (local name) · open · turf · 65500 seats
-- **City:** Cincinnati, USA · UTC-5 · 147 m · humid subtropical · market M · tax medium
+- **City:** Cincinnati, USA · UTC-5 · 147 m · humid subtropical · market M · tax low
 - **2027:** 11-5 (424–287), playoff seed 5 · roster strength 0.2
 
 ## Staff

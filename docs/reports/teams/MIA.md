@@ -6,7 +6,7 @@ _Flashy and fast; free-agent destination_
 
 - **Division:** East South · founded 1967 · rival: Atlanta Firebirds
 - **Stadium:** Tidewell Insurance Stadium (sponsor name) · canopy · grass · 65000 seats
-- **City:** Miami, USA · UTC-5 · 2 m · tropical monsoon · market L · tax low
+- **City:** Miami, USA · UTC-5 · 2 m · tropical monsoon · market L · tax none
 - **2027:** 7-9 (339–347) · roster strength 2.8
 
 ## Staff

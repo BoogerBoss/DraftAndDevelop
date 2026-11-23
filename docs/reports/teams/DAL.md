@@ -6,7 +6,7 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 
 - **Division:** West Gulf · founded 1961 · rival: Houston Slicks
 - **Stadium:** Brazos Petroleum Stadium (sponsor name) · retractable · turf · 80000 seats
-- **City:** Dallas, USA · UTC-6 · 131 m · humid subtropical · market L · tax low
+- **City:** Dallas, USA · UTC-6 · 131 m · humid subtropical · market L · tax none
 - **2027:** 8-8 (423–405) · roster strength 3.3
 
 ## Staff

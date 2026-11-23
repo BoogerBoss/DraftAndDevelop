@@ -24,7 +24,7 @@ struct City {
     int decemberHighC = 10;
     std::string market;  // L | M | S (design)
     int marketIndex = 3; // 1 small - 5 huge
-    std::string tax;     // low | medium | high
+    std::string tax;     // none | low | medium | high | very_high (#45 A8)
 };
 
 struct Stadium {

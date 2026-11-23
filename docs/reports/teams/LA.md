@@ -6,7 +6,7 @@ _First West Coast team; Hollywood owners, highlight-reel offence_
 
 - **Division:** West Pacific · founded 1955 · rival: Bay Area Fog
 - **Stadium:** Starfall Pictures Stadium (sponsor name) · canopy · turf · 70000 seats
-- **City:** Los Angeles, USA · UTC-8 · 89 m · mediterranean · market L · tax high
+- **City:** Los Angeles, USA · UTC-8 · 89 m · mediterranean · market L · tax very_high
 - **2027:** 9-7 (411–357) · roster strength 2.9
 
 ## Staff

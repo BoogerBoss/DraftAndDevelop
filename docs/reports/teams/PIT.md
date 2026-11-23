@@ -6,7 +6,7 @@ _Steel-town trenches; "built, not bought"_
 
 - **Division:** East Capital · founded 1946 · rival: Cleveland Iron
 - **Stadium:** Allegheny Works (local name) · open · grass · 68000 seats
-- **City:** Pittsburgh, USA · UTC-5 · 230 m · humid continental · market M · tax medium
+- **City:** Pittsburgh, USA · UTC-5 · 230 m · humid continental · market M · tax low
 - **2027:** 9-7 (358–343), playoff seed 4 · roster strength 3.0
 
 ## Staff

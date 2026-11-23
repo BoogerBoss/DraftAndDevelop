@@ -6,7 +6,7 @@ _Southern charm, ruthless front office; "the lucky franchise"_
 
 - **Division:** East South · founded 1993 · rival: Nashville Troubadours
 - **Stadium:** Clover Field (local name) · open · grass · 74000 seats
-- **City:** Charlotte, USA · UTC-5 · 229 m · humid subtropical · market M · tax medium
+- **City:** Charlotte, USA · UTC-5 · 229 m · humid subtropical · market M · tax low
 - **2027:** 3-13 (294–437) · roster strength -2.3
 
 ## Staff

@@ -114,8 +114,12 @@ TEST_CASE("#45 A11 asks anchored on comparables: the best resets the market, gua
     CHECK(static_cast<double>(st.anchorApy) <= top * 1.08 * static_cast<double>(league_cap(L.w, s)) + 1.0);
     CHECK(st.anchorGuar > 0);
     CHECK_FALSE(st.comparables.empty());
-    // a depth player has no anchor
-    if (depth) CHECK(standing(L.w, *depth, s).band == "none");
+    // a depth player at a deep position (beyond the top 25) has no anchor (an 8-team league has only ~24 QBs)
+    const auto [bestWr, depthWr] = L.best_and_depth("WR");
+    REQUIRE(depthWr);
+    if (standing(L.w, *depthWr, s).rank > 25) CHECK(standing(L.w, *depthWr, s).band == "none");
+    (void)bestWr;
+    (void)depth;
     // his ask carries the anchor and the guarantee; an offer far under that guarantee is a lowball even at his money
     const Ask a = player_ask(L.w, star->id, star->teamId);
     if (a.willing) {

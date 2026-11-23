@@ -12,6 +12,7 @@
 #include <set>
 
 #include "footballmgmt/contract_value.h"
+#include "footballmgmt/negotiation.h"
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
@@ -554,6 +555,24 @@ void take_season_snapshot(World& w)
             cap["holdoutsIntoSeason"] = into;
             cap["noTradeClauses"] = clauses;
         }
+        // #45 A8: what the same free agents ask a very-high-tax team over a no-tax one (mean ratio, those who care count most)
+        {
+            std::string none, very;
+            for (const auto& t : w.L.teams) {
+                const std::string& tax = w.L.city_of(t.id).tax;
+                if (tax == "none" && none.empty()) none = t.id;
+                if (tax == "very_high" && very.empty()) very = t.id;
+            }
+            double sum = 0;
+            int n = 0;
+            if (!none.empty() && !very.empty())
+                for (const auto& p : w.st.players) {
+                    if (p.status != Status::FreeAgent || n >= 60) continue;
+                    const Ask a = player_ask(w, p.id, none), b = player_ask(w, p.id, very);
+                    if (a.apy > 0) { sum += static_cast<double>(b.apy) / static_cast<double>(a.apy); ++n; }
+                }
+            cap["taxCostRatio"] = n ? r2(sum / n) : 1.0;
+        }
         cap["rolePct"] = deals ? r2(100.0 * roles / deals) : 0.0;
     }
     cap["deadPctMean"] = r2(mean(deadShare));
@@ -569,7 +588,7 @@ void take_season_snapshot(World& w)
     Json churn;
     for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "room_extension", "cash_floor", "league_cash_floor", "restructure", "holdout", "hold_in", "injury", "position_change",
                           "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine",
-                          "role_broken", "escalator_earned", "incentive_earned", "player_option", "team_option", "verbal_fell_through", "visit", "visit_declined"})
+                          "role_broken", "escalator_earned", "incentive_earned", "player_option", "team_option", "verbal_fell_through", "visit", "visit_declined", "poach", "ps_promoted"})
         churn[k] = kinds[k];
     int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
     for (const auto& t : w.trades) {
@@ -962,6 +981,8 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
         }
         add("fa", "Undrafted bonus budgets used (share, mean)", avg([](const Json& s) { const double v = s.at("cap").value("udfaBudgetUsed", -1.0); return v < 0 ? 0.0 : v; }), 0.6, 1.0);
         add("churn", "Holdouts lasting into the season", avg([](const Json& s) { return s.at("cap").value("holdoutsIntoSeason", 0.0); }), 0, 2, -1e18, 6);
+        add("contracts", "A very-high-tax team's cost for the same free agent (ratio to a no-tax team)", avg([](const Json& s) { return s.at("cap").value("taxCostRatio", 1.0); }), 1.0, 1.06);
+        add("churn", "Practice-squad players poached a season", avg([](const Json& s) { return s.at("churn").value("poach", 0.0); }), 1, 40);
         add("contracts", "No-trade clauses in force", avg([](const Json& s) { return s.at("cap").value("noTradeClauses", 0.0); }), 1, 40);
         add("fa", "Visits declined (%)", avg([](const Json& s) {
                 const double v = s.at("churn").value("visit", 0.0), d = s.at("churn").value("visit_declined", 0.0);

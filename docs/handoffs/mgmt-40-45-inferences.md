@@ -262,3 +262,30 @@ placeholders to tune; each line names where it lives._
   pick needs your approval; the check is in place for the to-do list (queue 5) to use.
 - **C59. Soak checks:** undrafted budgets used (0.6–1.0 of budget), holdouts lasting into the season (0–2, fail above
   6), no-trade clauses in force (1–40).
+
+## Milestone 8: taxes, fit marks, practice-squad pay, poaching, proration (#45 A8–A10)
+- **C60. Five tax levels per city** (cities.json; placeholders from each state's or country's top income tax): none
+  (Florida, Tennessee, Nevada, Texas, Washington: Miami, Nashville, Las Vegas, Dallas, Houston, Seattle), low (the
+  flat-tax states: Philadelphia, Pittsburgh, Cleveland, Cincinnati, Chicago, Charlotte, Denver, New Orleans), medium
+  (Atlanta, Detroit, Kansas City, St. Louis, Baltimore, Mexico City), high (Boston, Washington, Minneapolis, Toronto,
+  Vancouver, Madrid, Munich), very high (New York, Los Angeles, Bay Area, London, Paris). The taxes preference fits
+  +1 / +0.5 / 0 / −0.5 / −1 and is worth up to 6 % on the ask (was 5 %). No rates, no take-home, no cost of living
+  (Rob's simplification).
+- **C61. Fit marks** (`fit_marks`, `overall_fit`): for each preference your staff believe matters (importance 12+),
+  the team's fit on five marks (++ at 0.6+, + at 0.2+, ·, −, −−) with words, most important first, and an overall word.
+  Exported with milestone 9.
+- **C62. Practice-squad pay** grows with the cap (the figures' weekly minimums are base-season dollars) plus a raise a
+  team can give (`PlayerFile::psRaise`, e.g. to keep him); a call-up (elevated) earns the 53-man weekly rate that week.
+  Restricted / veteran tiers stay by accrued seasons.
+- **C63. Poaching.** His team answers a poaching attempt by promoting him to its 53 when it values him 2+ points over
+  its worst player there and has room and cap (he stays; "promoted to the 53 to keep him"). Otherwise the poaching
+  contract is a real 53-man deal: the minimum, two years for a player 24 or under the team values 60+; the 3-week lock
+  stays. He doesn't weigh the offer against staying (the pro rule makes him a free agent to sign; his choice is the
+  promotion above).
+- **C64. Mid-season proration:** a contract signed in the regular season counts (and is paid) only the weeks left of its
+  first year's base (`ContractYear::payShare`); bonuses and likely incentives count in full. `proration_line` gives
+  "this season: $X of $Y (N weeks left)".
+- **C65. Minimums growing with the cap** were already on (`minimumGrowsWithCap`, MG24P); 03 B2's "+$45K a year" is a
+  design-doc line for the design session to update.
+- **C66. Soak checks:** a very-high-tax team's cost for the same free agents against a no-tax team (1.00–1.06), practice-
+  squad players poached a season (1–40, to source).

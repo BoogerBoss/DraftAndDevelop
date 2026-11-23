@@ -6,7 +6,7 @@ _Elegant, showtime passing_
 
 - **Division:** East Europe · founded 2020 · rival: London Swans
 - **Stadium:** Stade de la Lumière (local name) · retractable · hybrid · 64000 seats
-- **City:** Paris, France · UTC+1 · 35 m · oceanic · market L · tax high
+- **City:** Paris, France · UTC+1 · 35 m · oceanic · market L · tax very_high
 - **2027:** 8-8 (312–342) · roster strength 1.3
 
 ## Staff

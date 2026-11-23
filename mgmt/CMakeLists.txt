@@ -131,6 +131,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_contract_bets.cpp
         tests/test_fa_engine.cpp
         tests/test_trade_tools.cpp
+        tests/test_ps_pay.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp
