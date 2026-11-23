@@ -201,13 +201,55 @@ The sim stays free of management: it receives adjusted ratings and freelancing o
    yes._
 2. **Tiers by thresholds,** so a team can have one Team leader or none? _Recommend yes._
 3. **Reunited teammates keep half** their old chemistry? _Recommend yes._
-4. **Morale's own pass** (below).
 
-## Morale: what's scoped and what isn't
-Built (`mood.cpp`, `mood.json`) and designed in 05 (L2–L7): dated reasons with sizes and fades, five levels, the
-rating effect, loafing, professionalism softening it, spread within groups and from leaders. **Not yet re-scoped in
-this frame:** the reasons list and sizes against the new budget, the key technical ratings it now moves, how voices
-weight its spread, how personality and preferences size reactions, and the boiling point (#6). Next in group 7.
+## Part F: morale (approved 2026-11-23)
+"Are they happy?" Each player, week to week; moves his key technical ratings and loafing; budget about −3 / +1 a
+game for a whole team (Part E).
+
+### F1. Stays as built (`mood.cpp`, `mood.json`, 05 L1–L5)
+Dated reasons with sizes that fade, adding up to **Happy · Content · Unsettled · Unhappy · Checked out**; reasons
+shown as + or − in words, the staff's read of the size can be wrong, guarded players hide small grievances;
+personality sizes reactions (ego harder, resilience and professionalism softer); a preference's importance scales its
+reasons; the head coach's **Influence** softens bad news; off the field, unhappy players ask more, Checked out
+players won't extend, unhappiness feeds holdouts and trade requests, and morale feeds development's environment.
+
+### F2. Reasons, by family (matching preferences; new ones marked)
+- **Role:** starting, benched, a contract role kept or broken (#45), position change.
+- **Winning:** raw results; **(new) direction mismatch** (a veteran who wants to win on a Blow it up team, #80).
+- **Money:** underpaid against peers, a new contract, **(new) his contract year**.
+- **How you treat him:** promises, shopped, fines, called out, injury handling. **Each such event has a short morale
+  part and a lasting relationship part (#5, feeds buy-in), sized together** so neither carries the full weight.
+- **People:** friends on the team, a Hostile teammate, his group's leader, a troublemaker. (**Coach fit is not a
+  morale reason**: it goes on his relationship with the head coach, Part B.)
+- **Where he lives:** the standing fit (climate, market, hometown; built).
+- **(new) His own form:** a career year lifts him, a slump weighs on him. **Small and capped** so a hot streak can't
+  feed itself (form → morale → ratings → form).
+- **(new) Recognition:** an award, an all-league pick, or a snub when he had the numbers.
+
+### F3. On the field
+- His **key technical ratings**, minus chemistry's teamwork ratings; **loafing** (blocked at professionalism 14+).
+  Freelancing has moved to buy-in.
+- Level effects (placeholders): Happy +1 · Content 0 · Unsettled −2 · Unhappy −5 · **Checked out −10**. **All need
+  testing and tuning** against the budget test (Rob 2026-11-23); professionalism limits the dip.
+
+### F4. Spread: two channels, kept apart
+- **Morale spreads morale** through his group, weighted by voice (4× · 2× · 1.5× · 1×); Team leaders also nudge the
+  whole team a little; Low sway barely spreads; troublemakers sour their group; in a Toxic room spread doubles and
+  reaches every tier.
+- **Trust spreads trust** through #5's relationships (a leader's tie with you dropping hits those below him).
+- The screen says which: "pulling the room's mood down" vs "turning the room against the coach".
+- **Team morale** (for the Room) = the voice-weighted average of players' morale.
+
+### F5. Soak targets (placeholders)
+- League-wide level shares at any time: about **25 % Happy · 45 % Content · 18 % Unsettled · 9 % Unhappy · 3 %
+  Checked out** (Rob 2026-11-23).
+- No single reason drives most of the league's unhappiness.
+- Every level drop explained by visible reasons.
+- The team budget test (Part E).
+
+### F6. Left to other items
+Talking to players and team meetings (**backlog #88**), the boiling point and escalation (#6), promise types (#7),
+lasting memories (#5).
 
 ## Suggested backlog items
 - **Practice slider: team periods vs individual work** (from A5): lives in #10's practice design; small.

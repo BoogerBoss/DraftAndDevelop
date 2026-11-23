@@ -1276,7 +1276,19 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 87. **The room's measures: chemistry, buy-in and voices** (Rob 2026-11-23, group 7): **approved**, see
     proposals/87-room-measures.md and §12. Open: the Room's build-up rule, tiers by thresholds, reunions at half, and
-    morale's own pass.
+    morale's own pass. **Morale pass approved 2026-11-23** (#87 Part F: reason families, key technical ratings +
+    loafing, spread by voice kept apart from trust, level-share targets; all sizes to test and tune).
+
+88. **Talking to players and team meetings** (Rob 2026-11-23, group 7, from #87's morale pass): one system for every
+    conversation with players. **One-on-ones** ("Talk to him"): offered when a player is Unhappy, asks for a trade, or
+    hits a decision point (a promise coming due, a role change, a contract year), never a weekly chore; reassure,
+    promise (#7), set expectations, challenge him; the outcome is odds from his personality, his relationship with you
+    and whoever delivers it (you or the head coach, delegable). **Team meetings:** the built camp-opening tone,
+    post-game talking points and exit interviews, plus meetings you can call when something changed (a losing
+    streak, a trade of a leader, a Tense room); how they land depends on the Room, buy-in and the speaker's Influence.
+    **Leaders' meetings:** talk to the Team leaders first so they carry the message (voices, #87). Also: what you say
+    publicly (press, #55) counting as talking to players; repeated reassurance with nothing behind it wearing thin.
+    Design after #7 (promises), before #6 (escalation).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
