@@ -2783,8 +2783,8 @@ default; anything watched or played runs the full engine.
     only where the step ended, fast mode gave up 5 points more pressure; the replay alone, 3.5 - the
     coarser hand fight lets an engaged rusher sink into the pocket. An arm scaled by the closing speed
     fixed dropbacks but not play-action, where the rushers play the fake and close slowly.)
-  - *Read-ahead* (`read_ahead` 0.85; 0.65 until 2026-11-22): a decision held for a step reaches the field half a step late on
-    average, so everyone reads the field 0.85 of a tick nearer now (between two trail entries). (T: 0
+  - *Read-ahead* (`read_ahead` 0.9; 0.65 until 2026-11-22, then 0.85, then 0.9 after the back's swing): a decision held for a step reaches the field half a step late on
+    average, so everyone reads the field 0.9 of a tick nearer now (between two trail entries). (T: 0
     left the defence reacting late - play-action +0.7 yards a play; a whole tick made man coverage too
     sharp - Cover 1 -1.3 yards a dropback.)
   - *Holding* (`hold_scale` 1.4; 1.8 before the 2026-11-20 retest, when it drew 10% more penalties than the full engine): with the longer arm the hand fight tears free less often, so the grab

@@ -350,6 +350,31 @@ League (400 games): 22.2 points, 7.19 yards a pass attempt.
   - Making the swing an early outlet (from 0.6 s after the set) overshot to 29% of attempts and 6.4 yards an
     attempt.
 
+## Question 7: the coverage and protection pass - stopped, needs a plan (2026-11-22)
+
+What I tried this time, each measured and then taken out, because none moved anything:
+- **Pre-snap leverage:** the defender nearest the first read's catch spot lined up a step and a half toward
+  it. First-read throws stayed at 50% and time to throw at 2.2 s.
+- **The earlier tries (Q2):** a faster read by that defender, a bigger first-read bar, and "covered, move on".
+
+**Why it doesn't move:** each play's read steps open and close at fixed times from the research (often from
+about 1.4 s), and the routes are open by then. So the QB throws his first read about 0.9 s after his set
+whatever the coverage does before the snap. Getting to 2.7-2.8 s needs three things changed together, each
+with research behind it:
+1. **The play timings:** when each read opens and closes, set against real routes' break times and real
+   drops. Today's are early.
+2. **Coverage after the snap:** defenders playing the primary with leverage through the break (man and zone),
+   not just lining up nearer it.
+3. **Pass protection:** the line's win rates, so the pocket holds for second and third reads. Today pressure
+   arrives at about 2.6 s and a bigger first-read bar mostly adds sacks.
+
+I'd suggest a research pass on 1 and 3 first (break times and pressure timing by protection), then the coverage
+change, then retuning with the realism report. It's a multi-step job. (Question 8.)
+
+**Fast mode** (Rob's re-check, done now since step 7 is on hold): after the swing, seed set 5000000 had three
+game numbers just past z 2 (allowed 2). Read-ahead 0.85 -> 0.9 and all three named sets match
+(`docs/tuning-fastmode.txt`).
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -380,5 +405,7 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 5. ~~Recalibrate fast mode?~~ Answered 2026-11-22: yes; done (section "Question 5"). Was: Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
    Recalibrate fast mode (rulebook section 29) as its own job?
 6. ~~Swing routes?~~ Answered 2026-11-22: yes; built (section "Question 6"). Was: More throws behind the line need swing routes for the back. Build them?
-7. Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
+7. ~~The coverage and protection pass?~~ Answered yes; stopped, see "Question 7" (it needs a plan). Was: Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
    and protection that holds longer. Take that on as a coverage and line pass?
+8. The coverage and protection pass needs read timings, coverage after the snap and pass-protection win rates
+   reworked together. Start with a research pass on read timings and pressure timing, then the coverage change?
