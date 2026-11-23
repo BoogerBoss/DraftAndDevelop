@@ -76,8 +76,8 @@ never fades holds the tie at ±40 at least.
 |---|---|---|
 | Cut while **seriously** hurt: expected out **6+ weeks** at the cut (the doctor's shown estimate), on IR, season-ending, or within 4 weeks of surgery | −40 | **never** |
 | Cut while **moderately** hurt: expected out 2–5 weeks | −15 | over a few seasons |
-| A promise broken after he met its condition (#07) | −40 | **never** |
-| Any other promise broken (#07) | −25 | to half, then holds |
+| A promise broken after he met its condition (#07) | −40 | **half-life 5 seasons** (Rob 2026-11-23) |
+| Any other promise broken (#07) | −25 | **half-life 3 seasons** |
 | A role offered in his contract not kept (#45) | −15 | over a few seasons |
 | Traded while tagged Not for sale or Untouchable | −15 | over a few seasons |
 | Tagged a second or third time | −8 | over 3 seasons |
@@ -85,7 +85,7 @@ never fades holds the tie at ±40 at least.
 | Fined or called out publicly | −8 | over 3 seasons |
 | His close friend cut while seriously hurt or traded against a promise | −8 | over 3 seasons |
 | Drafted him, gave him his first start | +8 | over 3 seasons |
-| Promise kept (#07) | +20 | to half, then holds |
+| Promise kept (#07) | +20 | half-life 3 seasons |
 | Extended early, or stood by him through a major injury | +20 | to half, then holds |
 | Traded him on request, or let his agent seek a trade (#06) | +8 | over 3 seasons |
 | A title together | +30 | **never** |
@@ -199,7 +199,7 @@ you; **the same rules for every team**. A legal check before build is still reco
 3. **Player ↔ coach ties:** the model holds them now, their sources come with #13's staff loop? **Approved.**
 4. **A Hostile teammate lowers a free agent's interest sharply but never blocks the signing** (was a hard "won't sign
    while X is here")? **Approved.**
-5. **Three reasons never fade:** cut while seriously hurt (6+ weeks out; Rob 2026-11-23), a promise broken after he met its condition, a title together?
+5. **Three reasons never fade:** cut while seriously hurt (6+ weeks out; Rob 2026-11-23), a promise broken after he met its condition (**now a 5-season half-life**, Rob 2026-11-23), a title together?
    **Approved.**
 6. ~~Half weight~~ **Players remember you at full weight** if you move to another team (Rob 2026-11-23).
 7. **Practice fights** in camp and in season, with a cool-off after a fight instead of fixed caps? **Approved.**

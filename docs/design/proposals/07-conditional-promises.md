@@ -31,9 +31,9 @@ players in a contract year (a morale reason, never a break).
 **R5. What keeping and breaking cost: reasons, not a separate system (#5, #87):**
 | Outcome | His tie with you (#5) | Morale | Credibility | Spreads |
 |---|---|---|---|---|
-| Kept | +20 (to half, then holds) | +5 (a season) | +4 | his friends a little |
-| Broken | −25 (to half, then holds) | −8 (a season) | −12 | down the tiers if he's a Team leader or Locker room voice; his agent's clients at a quarter (#42) |
-| Broken after he met it | **−40, never fades** | −10 | −18 | as above, larger |
+| Kept | +20 (half-life 3 seasons) | +5 (a season) | +4 | his friends a little |
+| Broken | −25 (**half-life 3 seasons**: −12 after 3, −6 after 6) | −8 (a season) | −12 | down the tiers if he's a Team leader or Locker room voice; his agent's clients at a quarter (#42) |
+| Broken after he met it | **−40, half-life 5 seasons** (−20 after 5, −10 after 10; Rob 2026-11-23) | −10 | −18 | as above, larger |
 | Missed (he fell short) | nothing | "Fell short" −1 for big egos | nothing | — |
 Buy-in moves through his tie with you (#87), so a broken promise to a leader costs buy-in without a separate rule.
 
@@ -47,7 +47,21 @@ everything is allowed; it just stops working. Two unconditional Start promises f
 interviews (#88)**, and the decision cards of #6 (breaks, ultimatums, holdouts, trade requests). Delegated staff follow
 section 5's limits.
 
-**R8. Unchanged from below:** commitment + condition + window + deadline; conditions only on visible measures
+**R8. Unchanged from below:**
+_(see R9 for close-enough delivery)_
+
+**R9. Close enough: tolerance and a slope (Rob 2026-11-23).** For promises that can be measured (snap share, start
+rate, Role, the extension offer against his ask band; No trade and Extension are yes or no):
+- **Shortfall** = how far you came in under what was promised, as a share (63 % of snaps against 65 % = 3 % short).
+- **His tolerance** (placeholders): base about **5 %**; morale Happy +5 · Content +2 · Unsettled 0 · Unhappy −3 ·
+  Checked out −5; professionalism and loyalty raise it, ego lowers it; raised when the team is winning (and he values
+  winning), when you told him first, when he played poorly; lowered in his contract year and when he met a condition.
+- **Outcome:** inside his tolerance → **Kept**, full credit; past it → a **partial break**, its cost growing with the
+  gap and reaching the full break at about **25 % short**; far short → the full break.
+- It spirals both ways: happy rooms forgive small misses, unhappy players hold you to the letter.
+- **Shown:** progress plus a tolerance word from your staff's read ("He'll accept a little less" / "He's counting every
+  snap"); near the deadline "Behind, but he's fine with it" or "Behind, and he'll take it badly". AI teams the same.
+ commitment + condition + window + deadline; conditions only on visible measures
 (grades, stats, weight, conduct); keeping it early pays at once; injuries never decide a promise; staff honour met
 promises; a manual depth change that would break one asks first; AI teams under the same rules; the soak checks.
 
@@ -255,7 +269,7 @@ depth chart wouldn't play if he met the target.
     _Recommend yes._
 12. **R4 start promises over a window** (about 85 % of available games), with excused absences and "tell him first"?
     _Recommend yes._
-13. **R5 costs as reasons** on his tie with you, morale and credibility (broken after met −40, never fades)?
+13. **R5 costs as reasons** on his tie with you, morale and credibility (broken after met −40, half-life 5 seasons)?
     _Recommend yes._
 6. **Targets with no promise attached (FM's "set a target" with only praise)?** Recommend **not in v1**: promises
    already carry the drama; targets alone would add chores.
