@@ -43,6 +43,15 @@ mentored backup steps in better gelled with that group.
 - **Standing multipliers on effectiveness:** Team leaders ×1.2 · Locker room voices ×1.1 · Core players ×1.0 · Low
   sway ×0.8; **a captain +0.1**. Mentoring still never raises anyone's standing.
 
+**M10. Overall (Rob 2026-11-23).**
+- **Growth leans on what the mentor knows:** the ×1.1 mental growth is multiplied by a **growth factor** from the
+  mentor's overall at the mentee's position against the mentee's: **1.0** when the mentor rates 10+ above him, sliding
+  to **0.3** when the mentor rates at or below him (placeholders). Personality drift doesn't read overall.
+- **A mentee rated above his mentor gets half the personality drift** (×0.5), on top of the growth factor's 0.3.
+  Example: a 78 rookie under a 72 veteran gets about a third of the mental growth and half the drift; under an 88
+  veteran he gets the full growth and full drift.
+- Overall's old low-weight line in effectiveness (section 3) is replaced by these two.
+
 **M8. Unchanged:** mentees ≤ 3 seasons or age ≤ 25; mentors 5+ seasons and 3+ years older; the ×1.1 mental growth
 (same room only); personality drift toward the mentor's traits both ways within the shared per-season cap by age;
 cross-room mentoring for personality only; the head coach assigns by default with position coaches suggesting at
