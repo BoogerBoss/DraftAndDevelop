@@ -13,6 +13,7 @@ namespace {
 constexpr Scalar kCounterK = Scalar(0.8);        // #34 step 4: the counter's weight on technique and on the move's skill
 constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
 constexpr Scalar kInteriorGrip = Scalar(1.6);
+constexpr Scalar kAnchor = Scalar(0.5);     // a pass blocker's braking strength over his push inside (Body::anchor)
 constexpr Scalar kStrengthSpread = Scalar(300); // #34 step 4: a lineman's drive force per unit of strength (N; was 650)
 constexpr Scalar kLineSpread = Scalar(0.6);     // #34 step 4: line play reads ratings at 75 + this x (rating - 75)
 
@@ -290,7 +291,12 @@ Input RushPair::blocker_input(Vec2 qb) const
     const Vec2 seen = w_.read_trail(rusher_trail_, trail_pos_, lag);
     const Vec2 to_r = seen - qb;
     const Scalar d = length(to_r);
-    Vec2 spot = qb + normalized_or(to_r, {1, 0}) * max(yards(1.5), d - Scalar(0.95));
+    // Hold the ground he has (pass timing rework): an arm's length (0.95 m) is how close he comes to meet
+    // the rusher, never a gap he backs off to keep - he steers no further from his man than he already
+    // is, so he gives ground only when he's pushed (the anchor decides how much). Backing off to 0.95 m
+    // while the hands held 0.9 and a spin put the bodies 0.8 apart walked the line back at 1.9 yd/s.
+    const Scalar gap = min(Scalar(0.95), length(w_.body(rusher_).pos - b.pos)); // (felt, not seen: no lag)
+    Vec2 spot = qb + normalized_or(to_r, {1, 0}) * max(yards(1.5), d - gap);
     spot += outside_ * Scalar(0.2);
     const bool hurry = length(spot - b.pos) > Scalar(0.8) || active_counter() == Counter::Mirror;
     return Input::from_stick(steer_to(b.pos, spot, Scalar(0.4)), hurry ? kButtonSprint : kButtonNone);
@@ -489,6 +495,12 @@ Input RushPair::apply_move(Input in, Vec2 qb)
     }
     w_.set_modifiers(rusher_, r_drive, r_pad, r_base);
     w_.set_modifiers(blocker_, b_drive, b_pad, b_base);
+    // Pass-block anchoring (pass timing rework): a set blocker driven back sits down on it - braking, his legs
+    // hold kAnchor more than they push (World::drive_and_move). Without it equal pushes kept a pair sliding
+    // toward the QB at the speed the first hit gave it (even ratings: the guard gave 1.9 yd/s). Inside only: on the
+    // edge, on an island in his kick-slide, it took the end's wins (drill, even ratings: 30% -> 8%) and left the tackles
+    // 59% of the pressure.
+    w_.set_anchor(blocker_, run_ || edge_ ? 0 : kAnchor, qb - b.pos);
     // The interior grip (#34 round 4, T): inside, in a phone booth with help on both shoulders, the hands
     // are harder to tear free from - break force x kInteriorGrip. (Even teams: interior rushers beat their
     // block within 2.5 s on 27.6% of rushes and the ends on 29%; ESPN's win rate is about 10% for

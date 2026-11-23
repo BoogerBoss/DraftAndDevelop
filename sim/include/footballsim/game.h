@@ -442,7 +442,7 @@ struct FastMode {
     //   after the deep-ball change).
     // - hold_scale: with longer arms the hand fight tears free less often, so a grab at a tear-free
     //   is this much likelier (T: pass holding 3.3% of dropbacks full, 1.8% fast at 1).
-    Scalar engage_arm = Scalar(0.055);
+    Scalar engage_arm = Scalar(0.065); // (0.055 until the pass-block anchor, 2026-11-23: fast mode then got 1.6 points more pressure on reps)
     Scalar read_ahead = Scalar(0.9); // (0.65 until 2026-11-22: the easier deep balls left fast mode +0.5 yards a dropback; 0.85, then 0.9 after the swings)
     Scalar hold_scale = Scalar(1.4);
     // - scramble_scale (2026-11-22): the QB's scramble chance x this - his early look (from 0.6 s after the set)

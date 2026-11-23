@@ -120,6 +120,7 @@ int run_qbrealism(int games); // impact.cpp
 int run_soak(int qbs, int games_each); // impact.cpp
 int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
+int run_pocketlab(int reps); // pocketlab.cpp
 int run_kicks(int games); // impact.cpp
 int g_kicks = 0;
 bool g_line_drill = false;
@@ -1032,6 +1033,7 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--probe") && i + 1 < argc) g_probe = argv[i + 1];
         if (!std::strcmp(argv[i], "--diag")) g_diag = true;
         if (!std::strcmp(argv[i], "--linedrill")) g_line_drill = true;
+        if (!std::strcmp(argv[i], "--pocketlab") && i + 1 < argc) return run_pocketlab(std::atoi(argv[i + 1]));
         if (!std::strcmp(argv[i], "--kicks") && i + 1 < argc) g_kicks = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--targets") && i + 1 < argc) g_targets = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--uc")) g_uc = true;

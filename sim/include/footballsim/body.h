@@ -49,6 +49,11 @@ struct Body {
     Scalar base_scale = 1;  // x base_width
     Scalar traction_scale = 1; // x traction (a juke plants harder)
     Scalar speed_scale = 1;    // x top speed (carrying the ball costs a step)
+    // Eccentric strength (pass timing rework, 2026-11-23): legs braking resist harder than they push. While the
+    // hands on him drive him back along anchor_dir (the way to the QB) the most his legs can push is x (1 + anchor
+    // x the speed he is giving ground at that way / kAnchorSpeed, up to 1). 0 = none (set each tick by a pass block).
+    Scalar anchor = 0;
+    Vec2 anchor_dir{-1, 0};
 
     Posture posture = Posture::Upright;
     Scalar stability = 1;            // balance reserve, 0..1

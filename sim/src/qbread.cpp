@@ -598,7 +598,7 @@ Input PassPlay::read_qb_ai()
     // The drop (12 4.1-4.2): his set depth, and a hitch (a yard up) each time he moves to the next
     // read on a rhythm or deep drop.
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
-    Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
+    Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) - hitch));
     const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r());
     const Scalar set = set_time(c) + set_delay_;

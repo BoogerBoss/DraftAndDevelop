@@ -160,7 +160,10 @@ TEST_CASE("the E-T stunt: the end crashes inside, the tackle loops outside")
     }
     MESSAGE("E-T: the end crashed inside on " << crashed << " of " << n << "; the looper went free on " << failed << ", the tackle looped round on "
                                              << looped);
-    CHECK(crashed > n / 2); // the hand fight decides it: the tackle walls him off some of the time
+    // The hand fight decides it: the tackle walls him off some of the time. (Pass timing rework: was > n / 2;
+    // the anchored guard now holds near the line instead of drifting back out of the crash's way - 12-14 of 40
+    // get 0.8 yd inside. The stunt still pays: 11-on-11 E-T pressure 19.7% -> 22.1%, sacks 4.1% -> 6.3%.)
+    CHECK(crashed > n / 5);
     REQUIRE(failed > 0);
     CHECK(looped > failed / 2);
 }
