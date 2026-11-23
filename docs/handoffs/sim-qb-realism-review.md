@@ -268,6 +268,52 @@ order. It runs in about half a minute.
 
 Nothing here has been played with a controller.
 
+## Follow-up: Rob's answers to questions 2-4 (2026-11-22)
+
+Rob said yes to all three. Built, one commit each (46fc741 deep accuracy, 5ef9f06 screens, and the read
+changes), all tests, replays and Unreal builds green. Fast mode's match check now misses by a hair (z about
+3.0-3.1 on one line per seed set) since the deep change; recalibrating it is its own job. (Question 5.)
+
+**Q4, deep balls** (rulebook section 15): the deep part of the placement error has its own, gentler accuracy curve.
+
+| Deep balls (20+ yd) caught | Before | Now | Real |
+|---|---|---|---|
+| Average QB | 29% | 37% | 39.6% (PFF 2025) |
+| Poor QB (60 in everything) | 10% | 24% | ~25-30% |
+| Elite QB (90) | 51% | 50% | best ~47-49% |
+
+The poor QB stops at about 24%: even with deep accuracy flat below 75 he's at 23%. His reads, pocket and arm cost
+the rest.
+
+**Q4, throws behind the line:** the bubble and the back's slip screen are called on 80% of their eligible downs
+(was half). Throws behind the line went from 5% to 7% of attempts, caught 75% (NFL ~78.5%). Calling them every
+time only reached 7.9% and cost 1.3 points a game. The NFL's share (an estimated 15-20%) needs swing routes for the
+back, which aren't built. (Question 6.)
+
+**Q3, the star WR1** (rulebook section 14): an outside receiver clearly better than the rest gets a look on the
+first read whatever the concept, and skips the first-read bar. **A 99 WR1 now draws 29% of targets** (was 20%;
+real WR1s 23-30%). The grid at 99 (full engine, 3,000 games): QB +4.04, WR1 +1.49, WR2 +1.82, TE +1.31, back
++1.38. The outside receivers now sit above the tight end and the back, and nobody is within half of the QB.
+
+**Q2, the mental ratings: only partly done.**
+- Built: on a timing read (no key that fired) the first read needs the man 0.6 m more open, and a covered timing
+  read is left after 0.1 + 0.8 x (1 - progressions) s instead of waiting for the route to close.
+- Moved: first-read throws 54% -> 49%, second 17 -> 19%, third 7 -> 9%.
+- Didn't move: time to throw stays 2.2 s, and progressions are still worth about 0.
+- What I tried:
+  - A bigger bar (1.2 m) only reached 2.31 s, because the pocket collapses first: sacks went to 8.6% and
+    throwaways to 6.6%.
+  - Applying the rules to key reads that had fired too made a slow processor cost a point a game, but it
+    broke the key reads themselves (Smash's corner against Cover 2 went from 56% to 0).
+  - A defence that "studies" the primary (its nearest defender reading him 3-5 ticks sooner) changed
+    nothing.
+- The real fix is in coverage: defenders taking the primary away with their leverage, plus a pocket that holds
+  long enough to reach 2.8 s. (Question 7.)
+
+**The realism test now** (`tune --qbrealism 400`, average QB): 10 of 12 lines in range. Off: time to throw (2.21
+s) and throwaways (5.25%, just over 5). League (400 games): 22.3 points, 7.16 yards a pass attempt, 2.63 sacks.
+Soak (random tendencies): 21.8 points, against 22.3 at 10, so the gap from tendency step 7 narrowed from 1.1 to 0.5.
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -295,3 +341,8 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 4. Deep balls are caught 29% of the time (NFL ~40%), with poor QBs at 10% (real ~25-30%). Should deep accuracy be
    made less steep at the low end, and the league re-centred? And should more short throws be aimed behind the line
    (screens, swings), which the NFL completes at ~78%?
+5. Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
+   Recalibrate fast mode (rulebook section 29) as its own job?
+6. More throws behind the line need swing routes for the back. Build them?
+7. Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
+   and protection that holds longer. Take that on as a coverage and line pass?

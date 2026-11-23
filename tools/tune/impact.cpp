@@ -919,6 +919,7 @@ int run_qbstats(int games, int te_level, const char* id)
         std::vector<Acc> ttt;
         double drop = 0, sack = 0, scr = 0, away = 0, thrown = 0, uc = 0, pa = 0, uc_pa = 0, uc_sack = 0, pa_sack = 0;
         double tgt[6] = {0, 0, 0, 0, 0, 0}; // outside WR, slot WR, TE, 2nd TE / FB, RB, (total)
+        std::array<double, 5> by_rcv{}; // targets by receiver index (A B X Y RB)
         double air = 0, air_n = 0;
         double yds[5] = {0, 0, 0, 0, 0}, cmp[5] = {0, 0, 0, 0, 0};
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
@@ -1000,6 +1001,7 @@ int run_qbstats(int games, int te_level, const char* id)
             const int k = r.target;
             const int pos = k == te ? 2 : k == t2 ? 3 : k == 4 ? 4 : (k == 0 || k == 3) ? 0 : 1;
             a.tgt[pos] += 1;
+            a.by_rcv[std::size_t(k)] += 1;
             a.tgt[5] += 1;
             a.cmp[pos] += r.outcome == PassOutcome::Complete;
             a.yds[pos] += r.outcome == PassOutcome::Complete ? double(r.yards) / kMetresPerYard : 0.0;
@@ -1023,6 +1025,7 @@ int run_qbstats(int games, int te_level, const char* id)
         t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
         t.drop += a.drop; t.sack += a.sack; t.scr += a.scr; t.away += a.away; t.thrown += a.thrown;
         for (int k = 0; k < 6; ++k) t.tgt[k] += a.tgt[k];
+        for (int k = 0; k < 5; ++k) t.by_rcv[std::size_t(k)] += a.by_rcv[std::size_t(k)];
         for (int k = 0; k < 5; ++k) { t.yds[k] += a.yds[k]; t.cmp[k] += a.cmp[k]; }
         t.air += a.air; t.air_n += a.air_n;
         t.att += a.att; t.comp += a.comp; t.ints += a.ints; t.pyds += a.pyds; t.big += a.big; t.scr_yds += a.scr_yds; t.scr_sack += a.scr_sack; t.slid += a.slid;
@@ -1065,6 +1068,7 @@ int run_qbstats(int games, int te_level, const char* id)
         if (y[0] > 0) std::printf("      %.2f yards a dropback (%.0f)%s", y[1] / y[0], y[0], y[2] > 0 ? "" : "\n");
         if (y[2] > 0) std::printf("; flipped on %.0f%%: %.2f yards, as drawn %.2f\n", 100 * y[2] / y[0], y[3] / y[2], (y[1] - y[3]) / std::max(1.0, y[0] - y[2]));
     }
+    std::printf("targets by receiver: A (WR1) %.1f%%, B %.1f%%, X %.1f%%, Y (WR2) %.1f%%, the back %.1f%%\n", 100 * t.by_rcv[0] / t.tgt[5], 100 * t.by_rcv[1] / t.tgt[5], 100 * t.by_rcv[2] / t.tgt[5], 100 * t.by_rcv[3] / t.tgt[5], 100 * t.by_rcv[4] / t.tgt[5]);
     std::printf("target shares (thrown at a receiver): outside WR %.1f%%, slot WR %.1f%%, tight end %.1f%%, 2nd TE / FB %.1f%%, back %.1f%%\n",
                 100 * t.tgt[0] / t.tgt[5], 100 * t.tgt[1] / t.tgt[5], 100 * t.tgt[2] / t.tgt[5], 100 * t.tgt[3] / t.tgt[5], 100 * t.tgt[4] / t.tgt[5]);
     {

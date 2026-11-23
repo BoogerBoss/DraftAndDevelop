@@ -25,7 +25,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 }
 
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
-constexpr Scalar kBreakSack = Scalar(1.3); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31)
+constexpr Scalar kBreakSack = Scalar(1.5); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31; QB realism Q2 later reads: 1.5, 0.35)
 constexpr Scalar kScrambleChance = Scalar(0.6); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average)
 constexpr Scalar kScrambleLane = Scalar(2.5);   // yd: nobody this close to the spot 5 yd ahead
 constexpr Scalar kScrambleMid = Scalar(2.0);   // yd: ...and nobody this close to the spot halfway there

@@ -925,6 +925,8 @@ private:
     Shell shell_shown_ = Shell::Closed, shell_played_ = Shell::Closed, shell_read_ = Shell::Closed;
     int read_side_ = 1;          // +1: the read starts on the left (A/B) side
     int first_read_ = -1;
+    int star_ = -1;              // his star receiver this play (QB realism Q3), -1 none
+    Scalar covered_seen_ = -1;   // when he first saw this read open-time pass with no window (QB realism Q2)
     bool fooled_ = false;        // reading the shown shell of a disguise
     bool never_reid_ = false;    // ... and won't see the rotation
     Scalar move_time_ = -1;      // when a pre-snap deep defender had moved 3 yd (the rotation)

@@ -1045,6 +1045,23 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     800 games). Each does change plays (20 against 99: 30-262 plays in 520 come out differently), but
     with half the throws going to the first read at about 2 s, reading faster or further barely pays
     yet. The whole QB: -6.63 / +5.24.
+- **The first read, covered reads and his star** (QB realism follow-up, Rob 2026-11-22, Q2-Q3; `qbread.cpp`):
+  - **The primary taken away:** on his first read, when it's a timing read (a straight progression, a
+    one-on-one, or a key read whose key didn't fire, so he's on the clock), he needs the man 0.6 m more open,
+    as the defence disguises who takes the primary away. A key that fired is thrown as before (T: the bar
+    on key reads killed Smash's corner against Cover 2).
+  - **Seeing it covered:** on a timing read, once its time has come and his man is within 0.8 m, he moves on
+    after 0.1 + 0.8 x (1 - progressions) s instead of waiting for the route to close.
+  - **His star:** an outside receiver (A or Y) better than every other receiver on a route by 0.10 of quality
+    gets a look on the first read wherever the concept starts: if his window passes (without the first-read
+    bar), the ball goes to him.
+  - Measured (`tune --qbstats 300`): first-read throws 54 -> 49%, second 17 -> 19%, third 7 -> 9%; time to throw
+    2.2 s (unchanged: the pocket collapses before a later read pays - a 1.2 m bar gave 2.31 s with sacks at 8.6%
+    and throwaways 6.6%). A 99 WR1 draws 29% of targets (was 20%; real WR1s 23-30%); the grid at 99 (full engine,
+    3,000 games): QB +4.04, WR1 +1.49, WR2 +1.82, TE +1.31, back +1.38. Progressions are still worth about 0
+    (40 / 99: within the noise). Applying the two rules to fired key reads too made a slow processor cost a
+    point a game, but it broke the key reads; making the defence really take the primary away is coverage
+    work (a faster read by the defender nearest the primary did nothing: T, 3-5 ticks).
 - **The QB's tendencies** (#74, approved 2026-11-22; tendencies step 2). What he chooses, never how well.
   They come in on 1-20 (10 = neither end) and the sim reads them on 0-100: `tendency_100` maps 1 -> 0,
   10 -> 50, 20 -> 100, straight lines between. At 10 the throws-deep and aggression rules play as before; scramble and throw away were raised to the NFL average at 10 (below).
@@ -1261,9 +1278,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot and he's inside the
     tackle box: logged as intentional grounding (no penalty yet).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
-    chance 0.05 + 0.20 x 1.3 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.31 at 75, 0.45 at 99,
-    0.22 at 60; #34 fix pass; 1.3 was 0.7 before the league-average scrambles, re-centring sacks to
-    2.69 a game); he's free of that rusher for 0.5 s and escapes.
+    chance 0.05 + 0.20 x 1.5 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.35 at 75, 0.49 at 99,
+    0.26 at 60; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
+    later reads, re-centring sacks to
+    2.63 a game); he's free of that rusher for 0.5 s and escapes.
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
   1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
   downfield), with chance 0.15 + 0.25 x r per tick.
@@ -1296,12 +1314,14 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   to 0.6 x 2 x (accuracy - 0.5) m (0.3 m at 75, 0.6 at 99), less the farther the man is.
 - **Placement error:** the aim is off by a random amount with spread
   sigma = 0.37 x [e^(-4.5 x (accuracy - 0.75)) x (0.4 + distance / 30) + e^(-k x (accuracy - 0.75)) x 6 x
-  ((distance - 20) / 30)^2] m, k = 1.0 below 75 and 3.0 above (QB realism Q4, Rob 2026-11-22: the deep term had
+  ((distance - 20) / 30)^2] m, k = 0.4 below 75 and 3.0 above (QB realism Q4, Rob 2026-11-22: the deep term had
   the same steep curve and weight 12; a poor QB's deep balls were caught 10%, the league's 29%) -
   the last term only beyond 20 m (Rob 2026-11-18; T): deep balls are hard to place. Accuracy's share
   is 0.37 at 75 as before, 0.12 at 99, 0.73 at 60 (#34 fix pass; it was 0.12 + (1 - accuracy): 0.13
-  to 0.52). Deep balls (20+ yd past the line, `tune --qbrealism 300`): caught 39.7% for an average QB (NFL 39.6%,
-  PFF 2025), 26% for a poor one (60; real ~25-30%), 54% for an elite one (90; the best real deep passers ~47-49%).
+  to 0.52). Deep balls (20+ yd past the line, `tune --qbrealism 300`, after the read changes below): caught 37%
+  for an average QB (NFL 39.6%,
+  PFF 2025), 23% for a poor one (60 in everything; real ~25-30% - even a flat curve below 75 gives 23%: his reads
+  and pocket cost the rest), 50% for an elite one (90; the best real deep passers ~47-49%).
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
   - **Pressure:** x(1.6 - 1.2 x (pocket presence - 0.75)) with a rusher within 2.5 m (1.6 at 75,
     1.31 at 99, 1.78 at 60).

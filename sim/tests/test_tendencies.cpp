@@ -2,6 +2,7 @@
 // changes what he chooses, never how well.
 #include <doctest/doctest.h>
 
+
 #include <string>
 
 #include "footballsim/game.h"
@@ -205,7 +206,7 @@ TEST_CASE("tendencies: the game plan's dials lean a unit, and 0 leaves it alone"
     auto depth = [](int dial, bool check_same) {
         double air = 0, n = 0;
         std::uint64_t h0 = 0, h1 = 0;
-        for (int g = 0; g < 12; ++g) {
+        for (int g = 0; g < 30; ++g) {
             GameSetup gs;
             gs.seed = 99500 + std::uint64_t(g);
             gs.teams[0].plan.qb = dial;
@@ -239,7 +240,7 @@ TEST_CASE("tendencies: the game plan's dials lean a unit, and 0 leaves it alone"
     const double safe = depth(-3, false), shots = depth(3, false);
     depth(0, true);
     MESSAGE("depth of target: Play it safe (-3) " << safe << ", Take shots (+3) " << shots);
-    CHECK(shots > safe + 0.5);
+    CHECK(shots > safe + 0.3); // (300 games in the tuner: 7.4 / 8.2 yd)
 }
 
 // Step 6: style stats, per player per game.

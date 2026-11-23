@@ -83,7 +83,7 @@ const Vec2 kReceiverSpots[5] = {{-0.5, 19}, {-1, 9}, {-1, -9}, {-0.5, -19}, {-5,
 // only a little per metre of air beyond 15 m (open, on target: held about 90% deep, 94% short);
 // adjusting to a deep ball and catching it contested cost more than on a short one.
 constexpr Scalar kDeepPlace = Scalar(6);     // (QB realism Q4: 12 -> 6, deep completions toward the NFL's ~40%)
-constexpr Scalar kDeepLow = Scalar(1.0);      // QB realism Q4: the deep error's accuracy curve below 75 ...
+constexpr Scalar kDeepLow = Scalar(0.4);      // QB realism Q4: the deep error's accuracy curve below 75 ...
 constexpr Scalar kDeepHigh = Scalar(3.0);     // ... and above it (the short and medium error keep 4.5)
 constexpr Scalar kDeepDrop = Scalar(0.001);
 constexpr Scalar kDeepDropMax = Scalar(0.03);
