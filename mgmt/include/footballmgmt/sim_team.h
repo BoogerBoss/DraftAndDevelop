@@ -364,7 +364,18 @@ inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Te
         for (const auto& id : out.person)
             if (!id.empty()) starters.insert(id);
         Picker ret{w, team, starters};
-        if (const Player* p = put(fsim::kPersonRET, ret.chart("special", "KR"))) {
+        const Player* p = ret.chart("special", "KR");
+        // every man on the KR chart is already a starter (the chart keeps three names): the best healthy non-starter
+        // WR, CB or RB by his return rating (ties: the lower id), so the sim never plays without a returner
+        if (!p) {
+            double bestV = -1e9;
+            for (const Player* c : w.on_team(team, Status::Roster)) {
+                if (!ret.ok(c) || !(c->group == "WR" || c->group == "CB" || c->group == "RB")) continue;
+                const double v = Reader{w, *c}.r("returns");
+                if (v > bestV || (v == bestV && p && c->id < p->id)) { bestV = v; p = c; }
+            }
+        }
+        if (put(fsim::kPersonRET, p)) {
             t.returner = returner(w, *p);
             pick.used.insert(p->id);
         }

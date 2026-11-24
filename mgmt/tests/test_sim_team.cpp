@@ -155,6 +155,32 @@ TEST_CASE("Sim hookups: an injured starter sits, the special-teams chart and the
     CHECK(t.coaching.st_coach == sim_coaching_detail::x5(st < 0 ? 10.0 : st));
 }
 
+TEST_CASE("Sim hookups: a KR chart of starters only still sends a returner, the best non-starter WR, CB or RB by returns")
+{
+    SimLab L;
+    fsim::Team t0;
+    const SimRoster r0 = fill_sim_team(L.w, L.A, t0);
+    // the KR chart: three starters (the QB, the centre, the first corner)
+    L.w.teams.at(L.A).depth.chart["special"]["KR"] = {r0.person[fsim::kPersonQB], r0.person[fsim::kPersonLine + 2], r0.person[fsim::kPersonDefender]};
+    fsim::Team t;
+    const SimRoster r = fill_sim_team(L.w, L.A, t);
+    REQUIRE(!r.person[fsim::kPersonRET].empty());
+    const Player* ret = L.w.player(r.person[fsim::kPersonRET]);
+    REQUIRE(ret);
+    CHECK((ret->group == "WR" || ret->group == "CB" || ret->group == "RB"));
+    std::set<std::string> starters;
+    for (int i = 0; i <= fsim::kPersonBacker + 1; ++i) starters.insert(r.person[static_cast<std::size_t>(i)]);
+    CHECK(!starters.count(ret->id));
+    // no healthy non-starter WR, CB or RB returns better
+    for (const Player* p : L.w.on_team(L.A, Status::Roster)) {
+        if (starters.count(p->id) || L.w.injured(*p) || !(p->group == "WR" || p->group == "CB" || p->group == "RB")) continue;
+        CHECK(rating(L.w, *p, "returns") <= rating(L.w, *ret, "returns"));
+    }
+    std::set<std::string> seen;
+    for (const auto& id : r.person)
+        if (!id.empty()) CHECK(seen.insert(id).second);
+}
+
 TEST_CASE("Sim hookups: a league game nobody watches runs in fast mode, the same game every time; a watched one in full")
 {
     SimLab L;
