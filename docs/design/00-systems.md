@@ -1173,6 +1173,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 63. **Rumours as one system** (Rob 2026-11-21, from #42): every source (pro scouts, GM relationships, agents, media,
     leaks, planted rumours), accuracy by source, how rumours spread and fade, how you test them, who can plant them.
     Today split across #9 §9, #10, #55, 02 E4 and #42's agent leaks.
+    **Approved 2026-11-24** (proposals/63-rumours.md): rumours only from real leaks (True, Stale, Inflated; no planting
+    by anyone, 02 E4 dropped); accuracy by source with a track record, GM tips read through your tie with him; private
+    tips (scouts, GMs, agents) and public headlines; no testing, just headlines; fade in about 2–4 weeks; public ones
+    move morale, fans, AI calls and free agents' asks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
 65. **Agency business** (Rob 2026-11-21, from #42; **nice to have, end of the line**, Rob 2026-11-22; proposal

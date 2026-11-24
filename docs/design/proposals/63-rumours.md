@@ -1,6 +1,6 @@
 # #63 Rumours as one system — proposal
 
-_Status: **Rob's answers 2026-11-24: Q1, Q2, Q6 yes; Q4 no (no testing: rumours are headlines you read); Q5 no (no planting by anyone: only real leaks); Q3 open.** See "Rob's answers" at the end; they override Parts E and F. Group 7, the outward layer: #63 first, then #55 reporters and
+_Status: **Rob's answers 2026-11-24: Q1, Q2, Q6 yes; Q4 no (no testing: rumours are headlines you read); Q5 no (no planting by anyone: only real leaks); Q3 yes (keep both). Approved.** See "Rob's answers" at the end; they override Parts E and F. Group 7, the outward layer: #63 first, then #55 reporters and
 #56 players' posts, which plug into it as sources. Every number is a placeholder to tune. Built on #10 §6 (rumours from
 real activity), #42 (agent leaks), #5 (ties), #41 (media approval), #24 (likelihood words), 09 5b (the trade block's
 Rumours filter), 02 E4 (poisoning the water)._
@@ -148,7 +148,8 @@ fog, test them by calling, and plant by their Media trait.
 ## Rob's answers (2026-11-24)
 1. **Yes:** rumours come only from real activity.
 2. **Yes:** accuracy by source with a track record; GM tips read through your tie with that GM.
-3. **Open:** Rob asked for private vs public to be explained.
+3. **Yes, keep both:** private tips reach only you (your scouts' report, GMs you're close to, agents) until they leak;
+   public headlines reach everyone and are the only ones that move morale and fans. AI GMs get their own tips the same way.
 4. **No testing.** Part E is cut: rumours are **headlines** you read, with their source and word. Ordinary trade calls
    and talks with agents still happen as they do now; they're not a rumour tool.
 5. **No planting by anyone** (you, AI GMs). Part F is cut, and with it the **False** truth. Rumours are **real leaks
