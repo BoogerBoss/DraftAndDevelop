@@ -3,8 +3,10 @@
 #include <doctest/doctest.h>
 
 #include <cstdio>
+#include <utility>
 
 #include "footballsim/passplay.h"
+#include "footballsim/game.h"
 
 using namespace fsim;
 
@@ -224,4 +226,148 @@ TEST_CASE("#89 B: pocket presence: a poor one bails into the rush, a good one fe
                 }
     MESSAGE("sacks a dropback: pocket presence 30 " << sacks[0] / drops[0] << ", 99 " << sacks[1] / drops[1]);
     CHECK(sacks[0] / drops[0] > sacks[1] / drops[1] + 0.015);
+}
+
+TEST_CASE("#89 C: unsupplied, routes by depth, breakups, picks, recovery and the line's pre-snap play as before; supplied so, nothing changes")
+{
+    SkillRatings r;
+    r.route_running = 68;
+    r.ball_skills = 81;
+    r.stamina = 59;
+    CHECK(r.routes_r(0) == 68);
+    CHECK(r.routes_r(2) == 68);
+    CHECK(r.pbu_r() == 81);
+    CHECK(r.int_r() == 81);
+    CHECK(r.recovery_r() == 59);
+    LinemanRatings l;
+    l.anticipation = 64;
+    CHECK(l.presnap_r() == 64);
+    CHECK(route_depth(Route::Slant) == 0);
+    CHECK(route_depth(Route::Dig) == 1);
+    CHECK(route_depth(Route::Go) == 2);
+    auto same = [](auto& s) {
+        for (SkillRatings& k : s.receivers) k.short_routes = k.medium_routes = k.deep_routes = k.route_running;
+        for (SkillRatings& d : s.defenders) d.pass_breakups = d.interceptions = d.ball_skills;
+    };
+    for (Coverage c : {Coverage::Cover0, Coverage::Cover2, Coverage::Cover3})
+        for (int play : {0, 2, 3, 5, 7, 12})
+            for (int i = 0; i < 6; ++i) {
+                PassSetup a = setup(play, c, 96700 + std::uint64_t(i) * 11 + std::uint64_t(play));
+                PassSetup b = a;
+                same(b);
+                for (LinemanRatings& k : b.line) k.presnap = k.anticipation;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+                CHECK(ra.declare_error == rb.declare_error);
+            }
+    // A whole game, recovery and the splits supplied at their old values: the same game.
+    for (int g = 0; g < 2; ++g) {
+        GameSetup a;
+        a.seed = 96800 + std::uint64_t(g);
+        GameSetup b = a;
+        for (Team& t : b.teams) {
+            same(t);
+            for (LinemanRatings& k : t.line) {
+                k.presnap = k.anticipation;
+                k.recovery = k.stamina;
+            }
+            for (SkillRatings& k : t.receivers) k.recovery = k.stamina;
+            for (SkillRatings& k : t.defenders) k.recovery = k.stamina;
+            t.qb.recovery = t.qb.stamina;
+        }
+        Game ga(a), gb(b);
+        ga.play_all();
+        gb.play_all();
+        CHECK(ga.hash() == gb.hash());
+    }
+}
+
+TEST_CASE("#89 C: routes by depth, against man: deep routes stretch the field, short routes keep the chains")
+{
+    // Against man (route running barely moves zone, section 13). Deep routes on four verticals (play 0), short
+    // routes over every play.
+    auto deep = [](int d) {
+        return play_passes(0, {Coverage::Cover1, Coverage::Man2}, 600, 98000, [=](PassSetup& p) {
+            for (SkillRatings& k : p.receivers) k.deep_routes = d;
+        });
+    };
+    auto shorts = [](int v) {
+        return passes({Coverage::Cover1, Coverage::Cover0}, 40, 97700, [=](PassSetup& p) {
+            for (SkillRatings& k : p.receivers) k.short_routes = v;
+        });
+    };
+    const Tally deep_lo = deep(40), deep_hi = deep(99), short_lo = shorts(40), short_hi = shorts(99);
+    MESSAGE("four verticals, deep routes 40 / 99: " << deep_lo.ypa() << " / " << deep_hi.ypa() << " yd an attempt; every play, short routes 40 / 99: completion "
+                                                   << short_lo.rate() << " / " << short_hi.rate());
+    CHECK(deep_hi.ypa() > deep_lo.ypa() + 0.4);
+    CHECK(short_hi.rate() > short_lo.rate() + 0.02);
+}
+
+TEST_CASE("#89 C: breakups and interceptions apart: picks read interceptions, knockdowns read breakups")
+{
+    auto at = [](int pbu, int ints) {
+        double att = 0, inc = 0, in = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 98700 + std::uint64_t(i) * 23 + std::uint64_t(play) * 7 + std::uint64_t(c) * 307);
+                    for (SkillRatings& d : s.defenders) {
+                        d.pass_breakups = pbu;
+                        d.interceptions = ints;
+                    }
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    att += 1;
+                    inc += r.outcome == PassOutcome::Incomplete;
+                    in += r.outcome == PassOutcome::Interception;
+                }
+        return std::pair<double, double>{inc / att, in / att};
+    };
+    const auto base = at(75, 75), picks = at(75, 99), swats = at(99, 75);
+    MESSAGE("incomplete / intercepted: base " << base.first << " / " << base.second << "; interceptions 99 " << picks.first << " / " << picks.second
+                                              << "; breakups 99 " << swats.first << " / " << swats.second);
+    CHECK(picks.second > base.second * 1.15);
+    CHECK(swats.first > base.first + 0.01);
+    CHECK(swats.second < base.second * 1.15); // breakups don't make picks
+}
+
+TEST_CASE("#89 C: recovery: energy comes back faster between plays")
+{
+    auto low = [](int rec) {
+        double sum = 0, n = 0;
+        for (int g = 0; g < 4; ++g) {
+            GameSetup gs;
+            gs.seed = 99100 + std::uint64_t(g);
+            for (LinemanRatings& k : gs.teams[0].line) k.recovery = rec;
+            Game game(gs);
+            game.play_all();
+            for (int i = 0; i < 5; ++i) {
+                sum += double(game.load(0, kPersonLine + i).low);
+                n += 1;
+            }
+        }
+        return sum / n;
+    };
+    const double poor = low(40), good = low(99);
+    MESSAGE("the home line's lowest energy in a game: recovery 40 " << poor << ", 99 " << good);
+    CHECK(good > poor + 2);
+}
+
+TEST_CASE("#89 C: the centre's pre-snap sets the protection call (anticipation no longer does)")
+{
+    auto errors = [](int presnap, int anticipation) {
+        int n = 0;
+        for (int i = 0; i < 400; ++i) {
+            PassSetup s = setup(0, Coverage::Cover0, 99300 + std::uint64_t(i));
+            s.line[2].presnap = presnap;
+            s.line[2].anticipation = anticipation;
+            s.qb.presnap = 0;
+            if (PassPlay(s).report().declare_error) ++n;
+        }
+        return n;
+    };
+    const int poor = errors(20, 99), sharp = errors(99, 20);
+    MESSAGE("call errors /400: centre pre-snap 20 " << poor << ", 99 " << sharp);
+    CHECK(poor > sharp + 20);
 }

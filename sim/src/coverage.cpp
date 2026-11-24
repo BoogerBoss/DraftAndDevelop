@@ -856,7 +856,7 @@ void PassPlay::man_technique()
         const Body& r = w_.body(rid);
         const SkillRatings& dr = setup_.defenders[std::size_t(i)];
         const SkillRatings& rr = setup_.receivers[std::size_t(k)];
-        const Scalar aw = unit(dr.anticipation), route = unit(rr.route_running);
+        const Scalar aw = unit(dr.anticipation), route = unit(rr.routes_r(route_depth(route_of(k)))); // #89 C: his route's depth
         const Scalar fw = unit(dr.footwork_r()), flip = unit(dr.flip_r()); // #89 A: split from man coverage
         const Scalar rel = unit(rr.release);
         const int lag = defender_lag(i);

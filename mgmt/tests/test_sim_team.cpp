@@ -99,6 +99,22 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     const Player* x = L.w.player(r.person[fsim::kPersonReceiver + 2]);
     CHECK(t.receivers[2].coverage_recognition == [&] { try { return rating(L.w, *x, "coverage_recognition"); } catch (const DataError&) { return rating(L.w, *x, "finding_space"); } }());
     CHECK(t.receivers[2].anticipation == rating(L.w, *x, "anticipation"));
+    // #89 C: routes by depth, breakups and picks apart, recovery, anticipation alone, the line's pre-snap
+    CHECK(t.receivers[2].short_routes == rating(L.w, *x, "short_routes"));
+    CHECK(t.receivers[2].deep_routes == rating(L.w, *x, "deep_routes"));
+    CHECK(t.receivers[2].recovery == rating(L.w, *x, "recovery"));
+    CHECK(t.defenders[0].pass_breakups == rating(L.w, *cb, "pass_breakups"));
+    CHECK(t.defenders[0].interceptions == rating(L.w, *cb, "interceptions"));
+    CHECK(t.defenders[0].anticipation == rating(L.w, *cb, "anticipation"));
+    CHECK(t.receivers[2].pass_breakups == -1);
+    // the cards' defensive backs are "CB" and "S": the bench has one (the old "DB" check found nobody)
+    REQUIRE(!r.person[fsim::kPersonBenchDB].empty());
+    const std::string& bench_db = L.w.player(r.person[fsim::kPersonBenchDB])->group;
+    CHECK((bench_db == "CB" || bench_db == "S"));
+    const Player* c = L.w.player(r.person[fsim::kPersonLine + 2]);
+    CHECK(t.line[2].presnap == rating(L.w, *c, "pre_snap"));
+    CHECK(t.line[2].anticipation == rating(L.w, *c, "anticipation"));
+    CHECK(t.line[2].recovery == rating(L.w, *c, "recovery"));
     // a league's worth of cards: not everyone at the midpoint any more
     int off_mid = 0;
     for (const auto& d : t.defenders) off_mid += d.ball_hawk != 50;

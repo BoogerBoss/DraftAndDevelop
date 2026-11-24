@@ -55,8 +55,26 @@ struct SkillRatings {
     int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
     int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
     int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
+    // #89 step C: routes by depth (short under 10 yd, medium 10-19, deep), the defender's breakups and picks apart,
+    // and in-game recovery (energy back between plays). -1 = not supplied: route running, ball skills, stamina.
+    int short_routes = -1, medium_routes = -1, deep_routes = -1;
+    int pass_breakups = -1, interceptions = -1;
+    int recovery = -1;
+    int routes_r(int depth) const // 0 short, 1 medium, 2 deep
+    {
+        const int v = depth == 0 ? short_routes : depth == 1 ? medium_routes : deep_routes;
+        return v < 0 ? route_running : v;
+    }
+    int routes_avg_r() const { return (routes_r(0) + routes_r(1) + routes_r(2)) / 3; }
+    int pbu_r() const { return pass_breakups < 0 ? ball_skills : pass_breakups; }
+    int int_r() const { return interceptions < 0 ? ball_skills : interceptions; }
+    int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // The supplied splits (technical / mental), for tiring, off days and backups.
-    template <class F> void each_technical_split(F f) { for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips}) if (*v >= 0) f(*v); }
+    template <class F> void each_technical_split(F f)
+    {
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions})
+            if (*v >= 0) f(*v);
+    }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
     int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
@@ -146,6 +164,8 @@ struct QbRatings {
     int throw_away = 50;  // throws it away <-> holds it for a play (and takes the sack)
     int seeks_contact = 50; // on a scramble: takes the hit for the extra yards <-> slides early
     int stamina = 75;    // in-game energy (energy.h)
+    int recovery = -1;   // #89 C: energy back between plays (-1: stamina)
+    int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     int resilience = 10; // personality, 1..20 (#27)
     Scalar weight = 102;
 };
@@ -161,6 +181,22 @@ BodyParams qb_params(const QbRatings& r);
 // (caught 1-3 yd behind it), then turns upfield.
 enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
+// A route's depth for the receiver's route ratings (#89 C): 0 short (under 10 yd), 1 medium (10-19), 2 deep.
+inline int route_depth(Route r)
+{
+    switch (r) {
+    case Route::Out:
+    case Route::Dig:
+    case Route::Curl: return 1;
+    case Route::Go:
+    case Route::Post:
+    case Route::Corner:
+    case Route::Seam:
+    case Route::DeepDig:
+    case Route::StickNod: return 2;
+    default: return 0;
+    }
+}
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
 //  Cover1      man under a free safety, with a robber

@@ -1779,6 +1779,19 @@ std::vector<Row> rows()
     // The X receiver (unit: every receiver and the tight end).
     add("speed", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::speed));
     add("short + medium + deep routes", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::route_running));
+    // #89 C: one depth at a time (unsent, they play as route running: start from it).
+    add("short routes", "X receiver", "completion", &G::comp, 1, [](Team& t, bool u) {
+        auto up = [](SkillRatings& r) { r.short_routes = r.routes_r(0) + 20; };
+        if (!u) { up(t.receivers[2]); return; }
+        for (int i = 0; i < 4; ++i) up(t.receivers[std::size_t(i)]);
+        up(t.tight_end);
+    });
+    add("deep routes", "X receiver", "yards an attempt", &G::ypa, 1, [](Team& t, bool u) {
+        auto up = [](SkillRatings& r) { r.deep_routes = r.routes_r(2) + 20; };
+        if (!u) { up(t.receivers[2]); return; }
+        for (int i = 0; i < 4; ++i) up(t.receivers[std::size_t(i)]);
+        up(t.tight_end);
+    });
     add("catching", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::hands));
     add("spectacular catch", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::ball_skills));
     add("ball tracking", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::ball_tracking));
@@ -1800,6 +1813,7 @@ std::vector<Row> rows()
     add("vision", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::vision));
     add("ball security", "back", "turnovers", &G::to, -1, back(&SkillRatings::ball_security));
     add("stamina", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::stamina));
+    add("recovery", "back", "yards a carry", &G::ypc, 1, [](Team& t, bool) { t.receivers[4].recovery = t.receivers[4].recovery_r() + 20; });
     // The left guard (unit: the five linemen).
     add("strength", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::strength));
     add("pass + run block footwork", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::footwork));
@@ -1807,7 +1821,8 @@ std::vector<Row> rows()
     add("pass + run block power", "left guard", "yards a carry", &G::ypc, 1, guard(&LinemanRatings::power_moves));
     add("pass block power (as anchor)", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anchor));
     add("pass block technique + footwork", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::finesse_moves));
-    add("anticipation + pre-snap", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anticipation));
+    add("anticipation", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anticipation));
+    add("pre-snap (#89 C)", "centre", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.line[2].presnap = t.line[2].presnap_r() + 20; });
     add("balance", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::balance));
     // A defensive tackle (unit: the four rushers) and the left end (unit: both ends).
     add("strength", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::strength));
@@ -1823,8 +1838,13 @@ std::vector<Row> rows()
     add("man coverage", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::man_coverage));
     add("press", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::press));
     add("speed", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::speed));
-    add("anticipation + play recognition", "corner", "opponent completion", &G::opp_comp, -1, corner(&SkillRatings::anticipation));
-    add("interceptions + pass breakups", "corner", "takeaways", &G::opp_to, 1, corner(&SkillRatings::ball_skills));
+    add("anticipation", "corner", "opponent completion", &G::opp_comp, -1, corner(&SkillRatings::anticipation));
+    add("interceptions (#89 C)", "corner", "takeaways", &G::opp_to, 1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].interceptions = t.defenders[std::size_t(i)].int_r() + 20;
+    });
+    add("pass breakups (#89 C)", "corner", "opponent completion", &G::opp_comp, -1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].pass_breakups = t.defenders[std::size_t(i)].pbu_r() + 20;
+    });
     // #89 A: the split coverage ratings (unsent, they play as the old rating: start from it).
     add("coverage footwork", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
         for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].coverage_footwork = t.defenders[std::size_t(i)].footwork_r() + 20;

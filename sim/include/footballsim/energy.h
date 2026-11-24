@@ -73,7 +73,7 @@ struct EnergyRules {
 // A play's cost for a player with this stamina (0..100).
 Scalar play_cost(const BodyEffort& e, int stamina, const EnergyRules& r);
 // How much of a recovery amount he gets back: stamina and the game's workload so far.
-Scalar recovery_scale(int stamina, Scalar workload, const EnergyRules& r);
+Scalar recovery_scale(int stamina, int recovery, Scalar workload, const EnergyRules& r); // #89 C: recovery sets the rate, stamina the capacity
 Scalar workload_capacity(int stamina, const EnergyRules& r);
 // His ratings for this snap at this energy (nothing changes at effect_from or above).
 void tire(SkillRatings& s, Scalar energy, const EnergyRules& r);

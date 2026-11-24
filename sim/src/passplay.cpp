@@ -130,7 +130,7 @@ BodyParams skill_params(const SkillRatings& r)
     p.max_speed = p.sprint_speed - Scalar(1.5);
     p.max_drive_force = r.weight * (Scalar(6.5) + 3 * unit(r.speed));
     p.traction = Scalar(1.1);
-    p.turn_rate = 10 + 6 * unit(r.route_running);
+    p.turn_rate = 10 + 6 * unit(r.routes_avg_r()); // (#89 C: the three route depths' mean)
     return p;
 }
 
@@ -1879,7 +1879,7 @@ Input PassPlay::receiver_ai(int i)
     }
     const auto& path = paths_[std::size_t(i)];
     int& wp = waypoint_[std::size_t(i)];
-    const Scalar rr = unit(setup_.receivers[std::size_t(i)].route_running);
+    const Scalar rr = unit(setup_.receivers[std::size_t(i)].routes_r(route_depth(route_of(i))));
 
     // Ball in the air near him: go get it (after a short read).
     if (phase_ == PlayPhase::BallInAir) {
@@ -2012,7 +2012,8 @@ void PassPlay::resolve_ball()
     // chance kJumpInt x (0.5 + ball skills), knocked down with kJumpPbu x (0.5 + ball skills).
     if (jump_ticks_ > 0 && --jump_ticks_ == 0 && !w_.body(jumper_).is_down()) {
         const auto k = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), jumper_) - defenders_.begin());
-        const Scalar bs = k < 7 ? unit(setup_.defenders[k].ball_skills) : Scalar(0.3);
+        const Scalar bs = k < 7 ? unit(setup_.defenders[k].int_r()) : Scalar(0.3); // #89 C: interceptions
+        const Scalar bp = k < 7 ? unit(setup_.defenders[k].pbu_r()) : Scalar(0.3); // ... and breakups
         const Scalar roll = rng01();
         if (roll < kJumpInt * (Scalar(0.5) + bs)) {
             report_.ball_play = 5;
@@ -2020,7 +2021,7 @@ void PassPlay::resolve_ball()
             end(PassOutcome::Interception);
             return;
         }
-        if (roll < (kJumpInt + kJumpPbu) * (Scalar(0.5) + bs)) {
+        if (roll < kJumpInt * (Scalar(0.5) + bs) + kJumpPbu * (Scalar(0.5) + bp)) {
             report_.ball_play = 5;
             report_.broken_up = true;
             end(PassOutcome::Incomplete);
@@ -2066,7 +2067,8 @@ void PassPlay::resolve_ball()
         const Body& b = w_.body(ch.id);
         if (b.side == Side::Defense) {
             const auto di = static_cast<std::size_t>(std::find(defenders_.begin(), defenders_.end(), ch.id) - defenders_.begin());
-            const Scalar bs = di < 7 ? unit(setup_.defenders[di].ball_skills) : Scalar(0.3); // a rusher getting a hand on it
+            const Scalar bs = di < 7 ? unit(setup_.defenders[di].int_r()) : Scalar(0.3); // a rusher getting a hand on it (#89 C: picks...
+            const Scalar bp = di < 7 ? unit(setup_.defenders[di].pbu_r()) : Scalar(0.3); // ... and breakups apart)
             // How well he's placed: how close the ball's flight passes him - he may meet it on its
             // way, undercutting the route, not where it comes down (Rob 2026-11-18). It was his
             // distance on the first tick it came within reach (always near the edge of it). T: by the
@@ -2079,7 +2081,7 @@ void PassPlay::resolve_ball()
             // Ball hawk (#74): x the hawk on the pick, x(2 - the hawk) on the swat (0.6 / 1.4 at 0, 1.4 / 0.6 at 100).
             const Scalar hk = di < 7 ? hawk(setup_.defenders[di].ball_hawk) : Scalar(1);
             const Scalar p_int = (kDefIntBase + kDefIntBs * bs) * placed * placed * (ch.id == jumper_ ? kBlindInt : Scalar(1)) * hk;
-            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bs) * placed * placed * (2 - hk);
+            const Scalar p_pbu = (kDefPbuBase + kDefPbuBs * bp) * placed * placed * (2 - hk);
             const Scalar roll = rng01();
             if (roll < p_int) {
                 report_.ball_play = 1;
@@ -2108,7 +2110,7 @@ void PassPlay::resolve_ball()
                 if (d.is_down()) continue;
                 const Scalar dd = length(d.pos - b.pos);
                 if (dd >= Scalar(2)) continue;
-                const Scalar bs = unit(setup_.defenders[k].ball_skills);
+                const Scalar bs = unit(setup_.defenders[k].pbu_r()); // #89 C: contesting the catch is a breakup skill
                 contest += (2 - dd) / 2;
                 best_bs = max(best_bs, bs);
                 if (dd < closest) {
@@ -2133,7 +2135,7 @@ void PassPlay::resolve_ball()
             const Scalar route_share = inline_te(int(ri)) || int(ri) == flex_ || int(ri) == wing_ ? kTeRouteShare : Scalar(1);
             {
                 Scalar f = 1;
-                if (length(b.pos - throw_from_) < 15) f -= route_share * kRouteWindow * (unit(setup_.receivers[ri].route_running) - Scalar(0.75));
+                if (length(b.pos - throw_from_) < 15) f -= route_share * kRouteWindow * (unit(setup_.receivers[ri].routes_r(route_depth(route_of(int(ri))))) - Scalar(0.75));
                 if (closest_k < 7) f += kCoverWindow * (unit(setup_.defenders[closest_k].man_coverage) - Scalar(0.75));
                 contest *= max(Scalar(0.3), f);
             }
@@ -2160,9 +2162,10 @@ void PassPlay::resolve_ball()
             };
             if (closest_k < 7) {
                 const Scalar weight = (2 - closest) / 2;
-                const Scalar bs = unit(setup_.defenders[closest_k].ball_skills);
+                const Scalar bs = unit(setup_.defenders[closest_k].pbu_r()); // #89 C: the swat reads breakups...
+                const Scalar bi = unit(setup_.defenders[closest_k].int_r()); // ... the pick, interceptions
                 const Scalar hk = hawk(setup_.defenders[closest_k].ball_hawk); // ball hawk (#74), as above
-                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bs * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) * hk : Scalar(0);
+                const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bi * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) * hk : Scalar(0);
                 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
                 const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
@@ -2219,7 +2222,7 @@ void PassPlay::resolve_ball()
                                               Scalar(0), Scalar(1));
                     // In stride (#34 round 2): a route runner catches it on the move - the difficulty x max(0,
                     // 1 - 2.5 x (route running - 0.75)), so he keeps more of his speed into the run after it.
-                    const Scalar stride = clamp(1 - route_share * kStrideCatch * (unit(setup_.receivers[ri].route_running) - Scalar(0.75)), Scalar(0), Scalar(1.5));
+                    const Scalar stride = clamp(1 - route_share * kStrideCatch * (unit(setup_.receivers[ri].routes_r(route_depth(route_of(int(ri))))) - Scalar(0.75)), Scalar(0), Scalar(1.5));
                     const Scalar diff_r = clamp(diff * stride, Scalar(0), Scalar(1));
                     report_.catch_difficulty = diff_r;
                     w_.apply_impulse(ch.id, -b.vel * ((kCatchSlowEasy + (kCatchSlowHard - kCatchSlowEasy) * diff_r) * b.params.mass), false);
@@ -2236,7 +2239,7 @@ void PassPlay::resolve_ball()
                 // a sixth of interceptions come off tipped balls).
                 if (closest_k < 7) {
                     const Scalar w = (2 - closest) / 2;
-                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].ball_skills)) * w * Lm * Lm) { // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
+                    if (rng01() < kTipInt * (Scalar(0.5) + unit(setup_.defenders[closest_k].int_r())) * w * Lm * Lm) { // (#89 C: interceptions) // (x L twice: evening the ends, Rob 2026-11-22 - going up in traffic gets picked)
                         report_.ball_play = 4;
                         report_.intercepted_by = int(closest_k);
                         report_.tipped = true;

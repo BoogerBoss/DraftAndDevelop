@@ -290,6 +290,7 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
 {
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
+    r.each_mental_split([&](int& v) { v -= d; });
     return r;
 }
 
@@ -641,6 +642,7 @@ private:
     void energy_rest(Scalar amount);
     void energy_halftime();
     int stamina_of(int team, int person) const;
+    int recovery_of(int team, int person) const; // #89 C: energy back between plays (stamina until supplied)
     std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
     std::array<std::array<StyleLine, kPeople>, 2> style_{};
     void style_play(const PassReport& rep); // the style stats for this play (#74)

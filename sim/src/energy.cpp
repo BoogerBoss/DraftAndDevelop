@@ -28,10 +28,10 @@ Scalar play_cost(const BodyEffort& e, int stamina, const EnergyRules& r)
 
 Scalar workload_capacity(int stamina, const EnergyRules& r) { return r.capacity_base + r.capacity_stamina * st(stamina); }
 
-Scalar recovery_scale(int stamina, Scalar workload, const EnergyRules& r)
+Scalar recovery_scale(int stamina, int recovery, Scalar workload, const EnergyRules& r)
 {
     const Scalar load = max(r.workload_floor, 1 - r.workload_slow * workload / workload_capacity(stamina, r));
-    return (Scalar(0.6) + Scalar(0.8) * st(stamina)) * load;
+    return (Scalar(0.6) + Scalar(0.8) * st(recovery)) * load; // (#89 C: recovery, was stamina - which it plays as until sent)
 }
 
 // Physical: speed, strength, balance and the power behind his hits; technical: his skills; mental:
@@ -56,6 +56,7 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
     for (int* v : {&s.strength, &s.speed, &s.balance, &s.footwork}) *v = lower(*v, p);
     for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves, &s.anchor}) *v = lower(*v, t);
     for (int* v : {&s.anticipation, &s.pursuit, &s.hustle}) *v = lower(*v, m);
+    s.each_mental_split([&](int& v) { v = lower(v, m); });
 }
 
 void tire(QbRatings& s, Scalar energy, const EnergyRules& r)

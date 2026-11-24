@@ -53,6 +53,7 @@ void take(SkillRatings& r, int d)
 void take(LinemanRatings& r, int d)
 {
     for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
+    r.each_mental_split([&](int& v) { v = lower(v, d); });
 }
 void take(QbRatings& r, int d)
 {
@@ -67,7 +68,11 @@ void lapse(SkillRatings& r, int d, int hands)
     r.play_recognition = lower(r.play_recognition, d);
     r.hands = lower(r.hands, hands);
 }
-void lapse(LinemanRatings& r, int d, int) { r.anticipation = lower(r.anticipation, d); }
+void lapse(LinemanRatings& r, int d, int)
+{
+    r.anticipation = lower(r.anticipation, d);
+    r.each_mental_split([&](int& v) { v = lower(v, d); });
+}
 void lapse(QbRatings& r, int d, int)
 {
     r.each_mental([&](int& v) { v = lower(v, d); });
@@ -311,6 +316,29 @@ int Game::stamina_of(int t, int p) const
     }
 }
 
+// #89 C: energy back between plays reads recovery (stamina until supplied).
+int Game::recovery_of(int t, int p) const
+{
+    const Team& tm = day_[std::size_t(t)];
+    if (p == kPersonQB) return tm.qb.recovery_r();
+    if (p < kPersonLine) return tm.receivers[std::size_t(p - kPersonReceiver)].recovery_r();
+    if (p < kPersonRush) return tm.line[std::size_t(p - kPersonLine)].recovery_r();
+    if (p < kPersonDefender) return tm.rush[std::size_t(p - kPersonRush)].recovery_r();
+    if (p < kPersonBacker) return tm.defenders[std::size_t(p - kPersonDefender)].recovery_r();
+    if (p < kPersonBenchRB) return tm.backers[std::size_t(p - kPersonBacker)].recovery_r();
+    switch (p) {
+    case kPersonBenchRB: return tm.bench.rb.recovery_r();
+    case kPersonBenchWR: return tm.bench.wr.recovery_r();
+    case kPersonBenchEdge: return tm.bench.edge.recovery_r();
+    case kPersonBenchDT: return tm.bench.tackle.recovery_r();
+    case kPersonBenchDB: return tm.bench.db.recovery_r();
+    case kPersonBenchOL: return tm.bench.ol.recovery_r();
+    case kPersonTE: return tm.tight_end.recovery_r();
+    case kPersonRET: return tm.returner.recovery_r();
+    default: return p >= kPersonST0 && p < kPeople ? tm.st_core[std::size_t(p - kPersonST0)].recovery_r() : tm.bench.lb.recovery_r();
+    }
+}
+
 // Who plays this snap, and their ratings at their energy. Each backup takes at most one slot: the
 // tiredest starter in his group who's below Rules::energy.out_at (or already out) if the backup is
 // 10 fresher - the starter then stays out until he's back to back_at - else the starter furthest over
@@ -471,7 +499,7 @@ void Game::energy_play(const PassReport& rep, bool hurry)
         for (int p = 0; p < kPeople; ++p) {
             PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
             const Scalar amount = on[std::size_t(t)][std::size_t(p)] ? (hurry ? er.hurry_recovery : er.field_recovery) : er.bench_recovery;
-            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), pl.workload, er));
+            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), recovery_of(t, p), pl.workload, er));
         }
 }
 
@@ -556,7 +584,7 @@ void Game::energy_rest(Scalar amount)
     for (int t = 0; t < 2; ++t)
         for (int p = 0; p < kPeople; ++p) {
             PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
-            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), pl.workload, er));
+            pl.energy = min(pl.cap, pl.energy + amount * recovery_scale(stamina_of(t, p), recovery_of(t, p), pl.workload, er));
         }
 }
 

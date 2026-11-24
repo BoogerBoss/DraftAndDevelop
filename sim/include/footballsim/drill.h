@@ -28,6 +28,13 @@ struct LinemanRatings {
     int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (passplay.h SkillRatings)
     int stamina = 75;       // in-game energy (energy.h)
+    // #89 step C. -1 = not supplied: pre-snap plays as anticipation, recovery as stamina.
+    int presnap = -1;       // the line's calls before the snap (the centre's protection call)
+    int recovery = -1;      // energy back between plays
+    int presnap_r() const { return presnap < 0 ? anticipation : presnap; }
+    int recovery_r() const { return recovery < 0 ? stamina : recovery; }
+    // The supplied splits, tired, off-dayed and backed up like the rest (#89).
+    template <class F> void each_mental_split(F f) { if (presnap >= 0) f(presnap); }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.

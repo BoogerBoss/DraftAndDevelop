@@ -430,7 +430,8 @@ R (man coverage technique), parameters T against measured separation.
 - **Breaks:** when his man's direction swings more than 30 degrees (at over 2.5 m/s), he keeps
   running the old line for his reaction time before he plants:
   - **Reaction time:** 5.5 - 24 x (anticipation - 0.75) + 16 x (route running - 0.75) ticks (#34 fix
-    pass; it was 16 - 14 x anticipation + 6 x (route running - 0.75)).
+    pass; it was 16 - 14 x anticipation + 6 x (route running - 0.75)). Route running here is the
+    receiver's rating for the depth of the route he's running (#89 C; see section 13).
   - **Wasted bucket step:** an extra 7 ticks, at chance 0.2 - 1.0 x (coverage footwork - 0.75) + 0.6 x
     (route running - 0.75), between 3% and 50% (#34 fix pass; it was 0.2 - 0.6 x (man coverage -
     0.75), between 3% and 45%; #89 A: coverage footwork, was man coverage).
@@ -495,7 +496,8 @@ middle as a robber instead.
   - **The slide:** toward the side with more threats (a threat within half a yard of the middle counts
     for neither side); a tie goes to the Mike's side, and a Mike in the middle sends it away from the
     back, who has the man side (#34 round 3, T: the middle counted as left, so 57% of slides went left).
-  - **Wrong calls:** chance 0.30 x (1 - the centre's anticipation) x the look (0.5 against four down
+  - **Wrong calls:** chance 0.30 x (1 - the centre's pre-snap) x the look (#89 C: pre-snap, was
+    anticipation - which it plays as until sent) (0.5 against four down
     and one off-ball linebacker, 1.5 against a mug, three off-ball threats on one side or a
     disguised shell, 1.0 otherwise). A QB with better decisions re-rolls with his own; his call
     stands if it's clean. A wrong call names the next Mike or flips the slide (even chance). The
@@ -982,6 +984,14 @@ The read engine's steps per concept are in section 14.
 - **Route running:** the speed a receiver carries into a break depends on how sharp the turn is
   and his route running: 0.25 + 0.75 x cos(turn) + 0.25 x route, times his top speed. He brakes
   at 0.8 x his drive. Near a break (within 2 m) he cuts harder: drive x (1 + 0.6 x route).
+- **Routes by depth** (#89 C): a receiver has short, medium and deep route ratings. Each route reads
+  its depth: **medium** = out, dig, curl; **deep** = go, post, corner, seam, deep dig, stick-nod;
+  **short** = the rest (slant, flat, hitch, stick, whip, drag, swing, screen...). The depth's rating is
+  read in the cut above, the cover man's reaction at the break (section 7), the window the throw
+  needs and how hard the catch is (section 15). His turn rate and the QB's judgement of him (section
+  14, *Playing to his receivers*) read the three's mean. Until sent, each plays as route running.
+  Measured against man (route running barely moves zone): short routes 40 / 99, completion 61% / 65%
+  over every play; deep routes 40 / 99 on four verticals, 14.7 / 15.5 yd an attempt.
 - **Avoiding bodies:** receivers curve around anyone standing within 2.2 m ahead and 1.1 m
   either side.
 - **Offensive call sheet** (R: docs/research/football-philosophy/08-calling-situations.md 12.1-12.2):
@@ -1275,8 +1285,8 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   without that man and no air is put under the throw for him. Thrown that way, the man was reading
   his eyes: he breaks on the ball as it leaves the hand and runs at the lane. If he can reach the
   ball's lane (its last 80%, at 0.85 of his top speed, from 0.6 m away, with 0.15 s to spare) by the
-  time it passes there, he gets a play on it there: intercepted with chance 0.2 x (0.5 + ball
-  skills), knocked down 0.2 x (0.5 + ball skills) (a quarter each at 75); otherwise his chances at the
+  time it passes there, he gets a play on it there: intercepted with chance 0.2 x (0.5 +
+  interceptions), knocked down 0.2 x (0.5 + pass breakups) (a quarter each at 75; #89 C); otherwise his chances at the
   ball and at the catch point are interceptions x4. In games about 5% of a 75 QB's throws are blind
   ones and 18% of those are picked.
 - **The checkdown** (12 5.10) isn't eligible until 1.5 s after the set (#34 step 2b; it was 1.1, and the
@@ -1444,24 +1454,29 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Who gets a chance:** everyone within reach (1.15 m) of the ball, between 0.2 and 2.6 m
   high, nearest first, once each. Only the five eligible receivers can catch for the offense. On a
   throwaway nobody does (it's thrown high and out of bounds).
-- **Defender at the ball first** (Rob 2026-11-18; T): interception (0.011 + 0.06 x ball skills) x
-  placed^2; breakup (0.08 + 0.18 x ball skills) x placed^2, where placed = 1 - how far the ball's
+- **Breakups and interceptions apart** (#89 C): a defender's ball skills below are two ratings -
+  every pick chance reads **interceptions**, every knockdown and the contest at the catch point read
+  **pass breakups**. Until sent, both play as ball skills. Measured (every play, Cover 1 / 2 / 3 / 4):
+  interceptions 99 for every defender: picks 1.6% -> 1.9% of attempts; breakups 99: incompletions
+  31.2% -> 32.7%, picks unchanged.
+- **Defender at the ball first** (Rob 2026-11-18; T): interception (0.011 + 0.06 x interceptions) x
+  placed^2; breakup (0.08 + 0.18 x pass breakups) x placed^2, where placed = 1 - how far the ball's
   flight passes from him / reach - he can meet it on its way, undercutting the route. (It was 1 -
   his distance on the first tick it came within reach, always near the edge: 0.03 + 0.25 / 0.15 +
   0.35 x a placement near 0. By where the ball comes down instead, interceptions fell to 1.4%; by
   the flight with the old rates they rose to 5.5%, passes defensed 23%.)
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man). The closest gets a swipe first:
-    breakup weight x (0.08 + 0.3 x ball skills) x (1 - 1.2 x (the receiver's ball skills - 0.75))
+    breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's ball skills - 0.75))
     (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass);
-    interception 0.053 x weight x ball skills if within 1 m. weight = (2 - his distance) / 2.
+    interception 0.053 x weight x interceptions if within 1 m. weight = (2 - his distance) / 2.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
-    defender: interception with chance 0.045 x (0.5 + ball skills) x weight.
+    defender: interception with chance 0.045 x (0.5 + interceptions) x weight.
   - (#34 fix pass: these three interception chances are x0.75 of what they were - 0.015 + 0.08,
     0.07, 0.06 - since the QB's blind throws (section 14) now make a share of the picks; the league
     rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
-    - Contest: contest x (0.18 + 0.3 x the best contester's ball skills - 0.35 x (his own ball
+    - Contest: contest x (0.18 + 0.3 x the best contester's pass breakups - 0.35 x (his own ball
       skills - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
       sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
       to 0.7. (T: 0.15 + 0.25, up to 0.45: 67.1% complete and 7.59 yards an attempt in games.)
@@ -2672,8 +2687,10 @@ placeholder; the design's numbers, T where measured). `energy.h`, `Game::prepare
   route about 10, a 75-yard run about 31 (the proposal: 1 / 3.5 / 6 / 25-35). (T: at 0.5 / 0.1 / 0.35
   / 1.2 a receiver's average snap cost 2.1 and nobody's energy went under 86 in a game.) Every cost
   adds to his game workload.
-- **Recovery** after every play, x (0.6 + 0.8 x stamina / 99) x (1 - 0.4 x workload / capacity, at
-  least 0.6), capacity = 120 + 120 x stamina / 99:
+- **Recovery** after every play, x (0.6 + 0.8 x recovery / 99) x (1 - 0.4 x workload / capacity, at
+  least 0.6), capacity = 120 + 120 x stamina / 99 (#89 C: the rate reads the recovery rating, was
+  stamina - which it plays as until sent; stamina stays the cost of a play and the capacity). Measured:
+  a line at recovery 40 bottoms out at 87 energy in a game, at 99 at 90:
   - on the field, between snaps: +2.5 (+1 in a hurry-up: the clock's test - 4th quarter, last 5
     minutes, not ahead; or the 2nd quarter's last 2);
   - off the field (every play, the opponent's too): +5; a kick is a play with everyone off (the kick
@@ -3314,11 +3331,11 @@ not on its own.
 | 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Not wired yet (#89 T2-16) |
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
 | 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
-| 10 | Recovery | Energy back between plays (in game) and through the week | Management only (weekly). In game: not wired yet (#89 step C) |
-| 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for catchers (#89 A); blended for defenders and linemen until #89 step C |
+| 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
+| 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. No QB job since #89 B (coverage recognition took his post-snap read) |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Not wired yet (#89 step G) |
-| 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Linemen: blended into anticipation until #89 step C. MLB and S calls: not wired yet (#89 step H) |
+| 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). MLB and S calls: not wired yet (#89 step H) |
 | 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
 | 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away). Finishing blocks, backside effort: not wired yet (#89 T2-26) |
 | 17 | Arm strength | Throw speed | Read in 14 |
@@ -3342,7 +3359,7 @@ not on its own.
 | 39 | Catch in traffic | Every non-spectacular catch with a hit coming | Not wired yet (#89 T2-17) |
 | 40 | Spectacular catch | Acrobatic and off-target catches | Read in 15 (all contested catches until #89 T2-17) |
 | 41 | Ball tracking | Adjusting to the deep ball | Read in 15 |
-| 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Blended into one route running, read in 7, 13. By depth: not wired yet (#89 step C) |
+| 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Read in 7, 13, 15: each route reads its depth (#89 C); the mean in 13 and 14 |
 | 45 | Release | Beating the press jam | Read in 7 |
 | 46 | Hand fighting | The receiver against route squeeze downfield | Not wired yet (#89 T3-28) |
 | 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Catchers: read in 13 (the man-or-zone read, settling against zone). QB: read in 14 (his post-snap read: man or zone, the rotation; `recognition`) |
@@ -3367,8 +3384,8 @@ not on its own.
 | 68 | Press | The jam | Read in 7 |
 | 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Read in 7 (the pedal, the bucket step) |
 | 70 | Flip hips | Turning to run with verticals and double moves | Read in 7 (the hip turn) |
-| 71 | Pass breakups | The breakup chance | Blended with interceptions as ball skills (15) until #89 step C |
-| 72 | Interceptions | The pick chance | Blended with pass breakups as ball skills (15) until #89 step C |
+| 71 | Pass breakups | The breakup chance | Read in 14, 15 (every knockdown and the contest at the catch point) |
+| 72 | Interceptions | The pick chance | Read in 14, 15 (every pick chance) |
 | 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Not wired yet (#89 T3-29) |
 | 74 | Kick power | Distance | Read in 24 |
 | 75 | Kick accuracy | Accuracy | Read in 24 |
