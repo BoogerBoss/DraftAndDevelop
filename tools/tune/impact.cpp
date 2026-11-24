@@ -124,15 +124,15 @@ constexpr int kBenchBackLevel = 68, kBenchBackSpeed = 63;
 std::vector<Slot> slots()
 {
     const auto ol = [](int k) {
-        return [k](Team& t, int v) { line(t.line[std::size_t(k)], v, {&L::strength, &L::footwork, &L::technique, &L::balance, &L::anticipation, &L::speed, &L::power_moves}); };
+        return [k](Team& t, int v) { line(t.line[std::size_t(k)], v, {&L::strength, &L::footwork, &L::technique, &L::balance, &L::anticipation, &L::speed, &L::power_moves, &L::anchor}); };
     };
-    const char* ol_fields = "strength, footwork, technique, balance, anticipation, speed, power_moves (pass_block_power)";
+    const char* ol_fields = "strength, footwork, technique, balance, anticipation, speed, power_moves, anchor (pass_block_power)";
     const auto end = [](int k) {
         return [k](Team& t, int v) { line(t.rush[std::size_t(k)], v, {&L::finesse_moves, &L::footwork, &L::technique, &L::speed, &L::power_moves, &L::strength, &L::pursuit}); };
     };
     const auto dt = [](int k) {
         return [k](Team& t, int v) {
-            line(t.rush[std::size_t(k)], v, {&L::power_moves, &L::strength, &L::footwork, &L::technique, &L::finesse_moves, &L::speed, &L::anticipation, &L::pursuit});
+            line(t.rush[std::size_t(k)], v, {&L::power_moves, &L::strength, &L::footwork, &L::technique, &L::finesse_moves, &L::speed, &L::anticipation, &L::pursuit, &L::anchor});
         };
     };
     const auto wr = [](int k) {
@@ -175,8 +175,8 @@ std::vector<Slot> slots()
          [](Team& t, int v) { line(t.fb_block, v, {&L::strength, &L::technique, &L::footwork, &L::anticipation}); }},
         {"LE", "rush 0 (left end)", "Edge", "finesse_moves, footwork (get_off), technique, speed, power_moves, strength, pursuit", true, end(0)},
         {"RE", "rush 3 (right end)", "Edge", "finesse_moves, footwork (get_off), technique, speed, power_moves, strength, pursuit", true, end(3)},
-        {"DT", "rush 1 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit", true, dt(1)},
-        {"DT2", "rush 2 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit", false, dt(2)},
+        {"DT", "rush 1 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit, anchor", true, dt(1)},
+        {"DT2", "rush 2 (tackle / nose)", "DT", "power_moves, strength, footwork, technique, finesse_moves, speed, anticipation, pursuit, anchor", false, dt(2)},
         {"MIKE", "defender 4 (Mike)", "MIKE", "tackling, play_recognition, block_shedding, pursuit, speed, anticipation, hit_power", true,
          [](Team& t, int v) {
              skill(t.defenders[4], v, {&S::tackling, &S::play_recognition, &S::block_shedding, &S::pursuit, &S::speed, &S::anticipation, &S::hit_power});
@@ -934,8 +934,10 @@ int run_qbstats(int games, int te_level, const char* id)
         double cs[32][4] = {}; // per concept: gun dropbacks, gun sacks, uc dropbacks, uc sacks
         double cy[32][4] = {}; // per concept: dropbacks, yards, flipped dropbacks, flipped yards
         double tb[5] = {0, 0, 0, 0, 0}; // throws released <2.0, 2.0-2.5, 2.5-3.0, 3.0-4.0, 4.0+ s
-        double sep = 0, sep_n = 0, sep_tight = 0, sep_open = 0, sack_t = 0, sack_early = 0, press = 0, press_t = 0, press_early = 0, unbl = 0, blitz = 0, rd[3] = {0, 0, 0}, long_drop = 0;
+        double sep = 0, sep_n = 0, sep_tight = 0, sep_open = 0, sack_t = 0, sack_early = 0, press = 0, press_t = 0, press_early = 0, unbl = 0, blitz = 0, rd[3] = {0, 0, 0}, long_drop = 0, sk_n[3] = {0, 0, 0}, sk_t[3] = {0, 0, 0}, sk_e[3] = {0, 0, 0}, sk_unbl = 0, sk_knew = 0;
         double prs_eng = 0, prs_end = 0, prs_tk = 0, prs_blz = 0, sk_gap = 0, sk_gap_n = 0, sk_eng = 0, sk_p = 0;
+        double pk[2][2][3] = {}; // [1.5 s / 2.5 s][end / tackle][depth sum, n, held]
+        double pq[2][8] = {};    // pressures [end / tackle][QB depth, rusher depth, n, time, escaped, under centre, play-action, QB inside 5.5 yd]
         double rsep[20][4] = {}; // by route at the catch point: sum, n, tight, the throw's separation
         double csep = 0, csep_n = 0, sep_pos[5][2] = {}, sep_cov[kCoverageCount][3] = {}; // by target position / by coverage: sum, n (, tight)
         double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
@@ -983,12 +985,26 @@ int run_qbstats(int games, int te_level, const char* id)
             a.pa_sack += book[std::size_t(ps.play)].fake > 0 && r.outcome == PassOutcome::Sack;
             a.pa += book[std::size_t(ps.play)].fake > 0;
             a.sack += r.outcome == PassOutcome::Sack;
-            if (r.outcome == PassOutcome::Sack) { a.sack_t += r.end_time; a.sack_early += r.end_time < 2.5; }
+            if (r.outcome == PassOutcome::Sack) {
+                a.sack_t += r.end_time; a.sack_early += r.end_time < 2.5;
+                const int k = r.sacked_by == 1 || r.sacked_by == 2 ? 0 : r.sacked_by == 0 || r.sacked_by == 3 ? 1 : 2; // tackles / ends / others
+                a.sk_n[k] += 1; a.sk_t[k] += r.end_time; a.sk_e[k] += r.end_time < 2.5;
+                if (k == 2) { a.sk_unbl += r.unblocked; a.sk_knew += r.hot_expected; }
+            }
             a.blitz += r.rushers >= 5;
+            for (int k = 0; k < 4; ++k) {
+                const int y = k == 0 || k == 3 ? 0 : 1;
+                if (r.rush_depth_15[std::size_t(k)] > -90) { a.pk[0][y][0] += r.rush_depth_15[std::size_t(k)]; a.pk[0][y][1] += 1; }
+                if (r.rush_depth_25[std::size_t(k)] > -90) { a.pk[1][y][0] += r.rush_depth_25[std::size_t(k)]; a.pk[1][y][1] += 1; a.pk[1][y][2] += r.rush_held_25[std::size_t(k)]; }
+            }
             if (r.pressured && r.pressure_time >= 0) {
                 a.prs_eng += r.pressure_engaged;
                 a.prs_end += r.pressure_by == 0 || r.pressure_by == 3;
                 a.prs_tk += r.pressure_by == 1 || r.pressure_by == 2;
+                {
+                    const int y = r.pressure_by == 1 || r.pressure_by == 2 ? 1 : r.pressure_by == 0 || r.pressure_by == 3 ? 0 : -1;
+                    if (y >= 0) { a.pq[y][0] += r.pressure_qb_depth; a.pq[y][1] += r.pressure_rusher_depth; a.pq[y][2] += 1; a.pq[y][3] += r.pressure_time; a.pq[y][4] += r.pressure_running; a.pq[y][5] += r.under_center; a.pq[y][6] += book[std::size_t(ps.play)].fake > 0; a.pq[y][7] += r.pressure_qb_depth < 5.5; }
+                }
                 a.prs_blz += r.pressure_by >= 4;
                 if (r.outcome == PassOutcome::Sack) { a.sk_gap += r.end_time - r.pressure_time; a.sk_gap_n += 1; a.sk_eng += r.pressure_engaged; a.sk_p += r.pressure_time; }
             }
@@ -1067,9 +1083,13 @@ int run_qbstats(int games, int te_level, const char* id)
         for (int k = 0; k < 5; ++k) t.tb[k] += a.tb[k];
         for (int k = 0; k < 3; ++k) t.rd[k] += a.rd[k];
         t.sep += a.sep; t.sep_n += a.sep_n; t.csep += a.csep; t.csep_n += a.csep_n; t.sep_tight += a.sep_tight; t.sep_open += a.sep_open; t.sack_t += a.sack_t; t.sack_early += a.sack_early;
+        t.sk_unbl += a.sk_unbl; t.sk_knew += a.sk_knew;
+        for (int k = 0; k < 3; ++k) { t.sk_n[k] += a.sk_n[k]; t.sk_t[k] += a.sk_t[k]; t.sk_e[k] += a.sk_e[k]; }
         for (int k = 0; k < 5; ++k) for (int j = 0; j < 2; ++j) t.sep_pos[k][j] += a.sep_pos[k][j];
         for (int k = 0; k < kCoverageCount; ++k) for (int j = 0; j < 3; ++j) t.sep_cov[k][j] += a.sep_cov[k][j];
         for (int k = 0; k < 20; ++k) for (int j = 0; j < 4; ++j) t.rsep[k][j] += a.rsep[k][j];
+        for (int x = 0; x < 2; ++x) for (int y = 0; y < 2; ++y) for (int z = 0; z < 3; ++z) t.pk[x][y][z] += a.pk[x][y][z];
+        for (int x = 0; x < 2; ++x) for (int z = 0; z < 8; ++z) t.pq[x][z] += a.pq[x][z];
         t.prs_eng += a.prs_eng; t.prs_end += a.prs_end; t.prs_tk += a.prs_tk; t.prs_blz += a.prs_blz; t.sk_gap += a.sk_gap; t.sk_gap_n += a.sk_gap_n; t.sk_eng += a.sk_eng; t.sk_p += a.sk_p;
         t.press += a.press; t.press_t += a.press_t; t.press_early += a.press_early; t.unbl += a.unbl; t.blitz += a.blitz; t.long_drop += a.long_drop;
         t.uc += a.uc; t.pa += a.pa; t.uc_pa += a.uc_pa;
@@ -1111,12 +1131,29 @@ int run_qbstats(int games, int te_level, const char* id)
                     100 * (t.tb[0] + t.tb[1] + t.tb[2]) / tn);
         std::printf("  dropbacks lasting 4 s+ %.1f%% (NFL ~13%%); sacks at %.2f s on average, %.0f%% of them inside 2.5 s (NFL ~5%%)\n", 100 * t.long_drop / t.drop,
                     t.sack_t / std::max(1.0, t.sack), 100 * t.sack_early / std::max(1.0, t.sack));
+        {
+            const char* who[3] = {"tackles", "ends", "blitzers / others"};
+            std::printf("  sacks by");
+            for (int k = 0; k < 3; ++k)
+                std::printf("%s %s %.0f%% at %.2f s (%.0f%% inside 2.5 s)", k ? "," : "", who[k], 100 * t.sk_n[k] / std::max(1.0, t.sack),
+                            t.sk_t[k] / std::max(1.0, t.sk_n[k]), 100 * t.sk_e[k] / std::max(1.0, t.sk_n[k]));
+            std::printf("; the blitzers' sacks: unblocked %.0f%%, the QB knew his hot %.0f%%\n", 100 * t.sk_unbl / std::max(1.0, t.sk_n[2]),
+                        100 * t.sk_knew / std::max(1.0, t.sk_n[2]));
+        }
         std::printf("  pressure %.1f%% of dropbacks (NFL 31-34%%), at %.2f s on average (NFL ~2.9), %.0f%% of it inside 2.5 s (NFL ~40-45%%), unblocked %.1f%% of pressures (~5-8%%); blitz (5+) %.1f%% of dropbacks (NFL 27-32%%)\n",
                     100 * t.press / t.drop, t.press_t / std::max(1.0, t.press), 100 * t.press_early / std::max(1.0, t.press), 100 * t.unbl / std::max(1.0, t.press),
                     100 * t.blitz / t.drop);
         std::printf("  pressures: still engaged %.0f%%, by ends %.0f%%, tackles %.0f%%, blitzers / dropped %.0f%%; sacks after a pressure: pressure at %.2f s, the sack %.2f s later, engaged at the pressure %.0f%%\n",
                     100 * t.prs_eng / std::max(1.0, t.press), 100 * t.prs_end / std::max(1.0, t.press), 100 * t.prs_tk / std::max(1.0, t.press), 100 * t.prs_blz / std::max(1.0, t.press),
                     t.sk_p / std::max(1.0, t.sk_gap_n), t.sk_gap / std::max(1.0, t.sk_gap_n), 100 * t.sk_eng / std::max(1.0, t.sk_gap_n));
+        std::printf("  pocket: rushers' depth behind the line (yd) while he holds it - tackles %.2f at 1.5 s, %.2f at 2.5 s (engaged %.0f%%); ends %.2f, %.2f (engaged %.0f%%)\n",
+                    t.pk[0][1][0] / std::max(1.0, t.pk[0][1][1]), t.pk[1][1][0] / std::max(1.0, t.pk[1][1][1]), 100 * t.pk[1][1][2] / std::max(1.0, t.pk[1][1][1]),
+                    t.pk[0][0][0] / std::max(1.0, t.pk[0][0][1]), t.pk[1][0][0] / std::max(1.0, t.pk[1][0][1]), 100 * t.pk[1][0][2] / std::max(1.0, t.pk[1][0][1]));
+        for (int y = 1; y >= 0; --y) {
+            const double n = std::max(1.0, t.pq[y][2]);
+            std::printf("  at a pressure by the %s: the QB %.2f yd deep (inside 5.5 yd %.0f%%), the rusher %.2f, at %.2f s; he was already on the move (escaped or scrambling) %.0f%%; under centre %.0f%%, play-action %.0f%%\n",
+                        y ? "tackles" : "ends", t.pq[y][0] / n, 100 * t.pq[y][7] / n, t.pq[y][1] / n, t.pq[y][3] / n, 100 * t.pq[y][4] / n, 100 * t.pq[y][5] / n, 100 * t.pq[y][6] / n);
+        }
         const double rn = std::max(1.0, t.rd[0] + t.rd[1] + t.rd[2]);
         std::printf("  throws at a receiver: first read (or hot) %.0f%%, a later read %.0f%%, the back %.0f%% (NFL 76 / 11 / 13)\n", 100 * t.rd[0] / rn, 100 * t.rd[1] / rn, 100 * t.rd[2] / rn);
         std::printf("  target's nearest defender at the throw %.2f yd (NFL ~3.4, not firm), 3+ yd %.0f%%; at the catch point %.2f yd (NFL Next Gen Stats ~3), under 1 yd %.1f%% (tight window, NFL ~15%%)\n",

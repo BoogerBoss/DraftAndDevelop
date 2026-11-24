@@ -1,6 +1,6 @@
 # #88 Talking to players and team meetings — proposal
 
-_Status: **questions 1 and 3–6 approved by Rob 2026-11-23; question 2 (how approaches are shown) open.** "Exit interview" is renamed **End-of-season interview** (Rob 2026-11-23; the data label in `mood.json` and `culture.json` renames when next touched). Group 7, after #5 and #7, before #6. Every number is a placeholder
+_Status: **approved by Rob 2026-11-23** (all six questions). "Exit interview" is renamed **End-of-season interview** (Rob 2026-11-23; the data label in `mood.json` and `culture.json` renames when next touched). Group 7, after #5 and #7, before #6. Every number is a placeholder
 to tune. Built on #87 (morale, buy-in, voices, the Room), #5 (relationships), #7 (promises)._
 
 ## Where things stand
@@ -41,6 +41,16 @@ Shown as a to-do item with the staff's recommendation; delegable to the head coa
 | **Promise** | opens #7's builder | anyone who believes you (credibility) | low credibility makes it worth little |
 | **Ask what he wants** | listen | everyone | — (no morale gain; it reveals his top preference, clearing fog) |
 
+### A2b. How the approaches look (Rob 2026-11-23: sentences)
+- Each option is **a line written for this player and situation**, with the **approach word and its likelihood word
+  as a tag**: *"T., the benching is about this week's matchup, not you. You're still our left tackle."* (Reassure ·
+  Likely to land). His **reply comes back as a line** too (*"I hear you, coach."* / *"That's what you said last
+  month."*).
+- The sentence gives the feel; **the tag and the odds do the work** (no hidden effects, unlike FM's unclear lines).
+- **Data:** templates per approach × situation (benched, contract year, friend traded, trade request, promise met …),
+  2–3 variants each (about 150 short lines), filled with names, positions and reasons; replies by outcome. Writing
+  work, not code; start small and grow. No NFL names or phrasing lifted from real broadcasts.
+
 ### A3. How it lands
 - **Odds** from his personality and morale (table above), his tie with you, the speaker (you, or the head coach with
   his **Influence**), and **whether your words match your actions** (reassuring a player you shopped last week is
@@ -51,6 +61,11 @@ Shown as a to-do item with the staff's recommendation; delegable to the head coa
   repeat; empty reassurance also costs a little credibility.
 - **Shown first:** each approach carries a likelihood word ("Likely to land" … "Likely to backfire") from your
   staff's read.
+- **The likelihood is fogged (Rob 2026-11-23):** it comes from your staff's read of his personality and morale
+  (accuracy from his position coach's Influence and the head coach's Relationships; guarded players hide small
+  grievances). Good staff are at most **one step** off on the ladder, poor staff at most **two**, and it **never
+  flips** (a line read as likely to land is never really likely to backfire). It clears with your history with him
+  (the talk log), "Ask what he wants", captains and time with the team.
 
 ## Part B: team meetings
 ### B1. Built, kept
@@ -109,7 +124,7 @@ The same rules, run by each team's head coach (and GM for promises): good commun
 3. **Words wear thin** (about half each repeat without action) through credibility, no caps? **Approved.**
 4. **Team meetings you call** when something changed, five tones, able to backfire? **Approved.**
 5. **Leaders first:** talking to the Team leaders and voices before a decision softens or hardens how it lands?
-   _Recommend yes._
+   **Approved, shown as sentences (B):** see A2b.
 6. **Public words count** as talking to players (with #55)? **Approved.**
 
 ## Suggested backlog items

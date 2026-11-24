@@ -267,8 +267,12 @@ const char* to_string(Drop d)
     return "?";
 }
 
-Scalar drop_set_time(Drop d) { return d == Drop::Quick ? Scalar(0.65) : d == Drop::Rhythm ? Scalar(0.95) : Scalar(1.35); }
-Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? Scalar(0.85) : d == Drop::Rhythm ? Scalar(1.30) : Scalar(1.70); }
+// Pass timing step 4 (2026-11-23; reports/NFL pass play timing.md): the sets moved toward the coaching timings
+// (release 1.2-1.5 / 1.8-2.4 / 2.6-3.0 s with the hitch, kHitch); were 0.65 / 0.95 / 1.35 and 0.85 / 1.30 / 1.70.
+constexpr Scalar kSetGun[3] = {0.8, 1.2, 1.6}; // quick / rhythm / deep sets from the gun (s)
+constexpr Scalar kSetUc[3] = {1.0, 1.5, 1.95};  // ... from under centre
+Scalar drop_set_time(Drop d) { return d == Drop::Quick ? kSetGun[0] : d == Drop::Rhythm ? kSetGun[1] : kSetGun[2]; }
+Scalar drop_set_time_uc(Drop d) { return d == Drop::Quick ? kSetUc[0] : d == Drop::Rhythm ? kSetUc[1] : kSetUc[2]; }
 Scalar drop_depth(Drop d) { return d == Drop::Quick ? Scalar(6) : d == Drop::Rhythm ? Scalar(7) : Scalar(8.5); } // T: research 6 / 7.5 / 9
 
 const char* to_string(ThrowReason r)
@@ -1512,7 +1516,7 @@ Input PassPlay::pocket_move(Scalar depth_yards)
         }
         const Scalar wide = boot ? yards(7) : Scalar(3);
         drop.y = clamp(drop.y, -wide, wide);
-        drop.x = clamp(drop.x, -yards(9), -yards(4));
+        drop.x = clamp(drop.x, -yards(9), -yards(kPocketFloor));
     }
     const bool rolling = boot && length(drop - q.pos) > Scalar(1.5);
     return Input::from_stick(steer_to(q.pos, drop, 1.0), heat < 3 || rolling ? kButtonSprint : kButtonNone);
@@ -3276,6 +3280,7 @@ void PassPlay::after_step()
             return;
         }
         if (setup_.full_line && !is_run()) check_rush();
+        if (setup_.full_line && !is_run() && !over()) sample_pocket();
         if (!over() && w_.time() >= setup_.pass_clock) end(PassOutcome::Sack);
         return;
     }
@@ -3395,6 +3400,26 @@ Scalar PassPlay::nearest_free_rusher() const
     return best;
 }
 
+// Logging the pocket: each down lineman's depth at 1.5 s and 2.5 s (the first step at or past each).
+void PassPlay::sample_pocket()
+{
+    const Scalar t = w_.time(), dt = static_cast<Scalar>(w_.step_ticks()) / kTicksPerSecond;
+    for (int at = 0; at < 2; ++at) {
+        const Scalar mark = at == 0 ? Scalar(1.5) : Scalar(2.5);
+        if (t < mark - Scalar(1e-4) || t - dt >= mark - Scalar(1e-4)) continue;
+        for (int k = 0; k < 4 && k < static_cast<int>(dl_.size()); ++k) {
+            const BodyId id = dl_[std::size_t(k)];
+            const Scalar depth = -w_.body(id).pos.x / yards(1);
+            if (at == 0) {
+                report_.rush_depth_15[std::size_t(k)] = depth;
+            } else {
+                report_.rush_depth_25[std::size_t(k)] = depth;
+                report_.rush_held_25[std::size_t(k)] = held_by_blocker(id);
+            }
+        }
+    }
+}
+
 // The rush while the QB holds the ball: pressure, and the sack when a rusher gets home.
 void PassPlay::check_rush()
 {
@@ -3403,11 +3428,16 @@ void PassPlay::check_rush()
         const Body& r = w_.body(d);
         if (r.is_down()) continue;
         const Scalar dist = length(r.pos - q.pos);
-        if (dist < yards(2) && !report_.pressured) {
+        // (Pass timing rework: not once he has taken off to scramble - a tackle he runs past isn't pass-rush
+        // pressure; that was 39% of the tackles' pressures.)
+        if (dist < yards(2) && !report_.pressured && !scramble_) {
             report_.pressured = true;
             report_.pressure_time = w_.time();
             report_.pressure_source = PressureSource::LineWin;
             report_.pressure_engaged = held_by_blocker(d);
+            report_.pressure_qb_depth = -q.pos.x / yards(1);
+            report_.pressure_rusher_depth = -r.pos.x / yards(1);
+            report_.pressure_running = scramble_ || escape_;
             for (int k = 0; k < 4; ++k)
                 if (dl_[std::size_t(k)] == d) report_.pressure_by = k;
             for (int i = 0; i < 7; ++i)

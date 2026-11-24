@@ -26,14 +26,15 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
 constexpr Scalar kBreakSack = Scalar(1.5); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31; QB realism Q2 later reads: 1.5, 0.35)
-constexpr Scalar kScrambleChance = Scalar(0.6); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average)
+constexpr Scalar kScrambleChance = Scalar(0.2); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average; pass timing rework 0.6 -> 0.2 once the interior held and the lane ahead opened)
 constexpr Scalar kScrambleLane = Scalar(2.5);   // yd: nobody this close to the spot 5 yd ahead
 constexpr Scalar kScrambleMid = Scalar(2.0);   // yd: ...and nobody this close to the spot halfway there
 constexpr Scalar kScrambleMan = Scalar(1.6);   // against man (he reads it): the backs are turned, the lanes stay open longer
 constexpr Scalar kScrambleChase = Scalar(3.0); // yd: he doesn't take off with a free rusher this close (he'd be run down behind the line)
 constexpr Scalar kScrambleAfter = Scalar(0.6); // s after the set: the early look (about when his first read is gone; by the clock, so fast mode plays it the same)
 constexpr Scalar kScrambleEarly = Scalar(1);   // once his first read is gone: x this x tendency (0..1)
-constexpr Scalar kThrowAway = Scalar(1.3);       // the throwaway chance at tendency 10 (Rob 2026-11-22: league average)
+constexpr Scalar kStepUpRoom = Scalar(3.0);    // yd: he steps up only with no rusher this close in front
+constexpr Scalar kThrowAway = Scalar(1.3);      // the throwaway chance at tendency 10 (Rob 2026-11-22: league average)
 
 } // namespace
 
@@ -131,14 +132,16 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
         const Body& b = w_.body(dl_[std::size_t(k)]);
         if (abs(b.pos.y) > Scalar(2.8) && b.pos.x <= q.pos.x + yards(1)) edge_behind = true;
     }
+    // (Pass timing rework: room in front is kStepUpRoom; at 2 yd he climbed until a tackle was in his face,
+    // and 65% of pressures came from the interior with the QB 5.2 yd deep.)
     for (BodyId id : rushers) {
         const Vec2 rel = w_.body(id).pos - q.pos;
-        if (rel.x > 0 && length(rel) < yards(2)) front_clear = false;
+        if (rel.x > 0 && length(rel) < yards(kStepUpRoom)) front_clear = false;
     }
     if (edge_behind && front_clear && t > Scalar(0.6)) {
         if (step_up_tick_ < 0) step_up_tick_ = tick + static_cast<int>(std::lround((Scalar(0.25) - Scalar(0.15) * r) * kTicksPerSecond));
         if (tick >= step_up_tick_) {
-            const Vec2 to{min(q.pos.x + yards(1.5), -yards(4)), q.pos.y};
+            const Vec2 to{min(q.pos.x + yards(1.5), -yards(kPocketFloor)), q.pos.y};
             return Input::from_stick(steer_to(q.pos, to, Scalar(0.5)) * Scalar(0.6));
         }
     } else {

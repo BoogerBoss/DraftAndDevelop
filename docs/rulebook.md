@@ -731,7 +731,9 @@ middle as a robber instead.
   one as covered hid the ones who ran around their blocker: 43% sacks). The pre-snap hot uses the
   same test when it's time to throw.
 - **Sack:** an unblocked rusher (linemen and blitzers) within arm's reach of the QB (0.6 m
-  beyond touching). *Pressure* = any rusher within 2 yd.
+  beyond touching). *Pressure* = any rusher within 2 yd while the QB is in the pocket - not once he
+  has taken off to scramble (pass timing rework: a tackle he runs past isn't pass-rush pressure; a
+  third of the old count, 39% of the tackles' pressures, was that).
 - *S:* on runs a blitzer is picked up only if he comes through a free blocker's gaps (section
   16, *Run blocking off the Mike*); otherwise he goes straight at the backfield.
 
@@ -1117,19 +1119,24 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 - **The gun snap** (T, est.): the ball takes 0.30 s to reach him. Until then he stands and can't
   throw (a button held then is the hike). Time to throw counts from the snap. (Runs and the classic
   QB don't wait yet.)
-- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.65 s
-  (T: the research's 0.45 left him 0.15 s after the snap reached him to catch it and set his feet);
-  **rhythm** (smash, curl-flat, mesh) to 7 yd, 0.95 s; **deep** (four verticals, Dagger) to 8.5 yd,
-  1.35 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
-  at 0.9 s. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
+- **Drop** (R: 12 4.1-4.2; depths T): by concept - **quick** (slant-flat) to 6 yd, set at 0.8 s;
+  **rhythm** (smash, curl-flat, mesh) to 7 yd, 1.2 s; **deep** (four verticals, Dagger) to 8.5 yd,
+  1.6 s (the research's 7.5 / 9 yd took pressure down to 23%). He reads from the set; in 7-on-7
+  at 0.9 s. (Pass timing step 4, 2026-11-23: the sets moved toward the coaching timings - release
+  1.2-1.6 / 1.8-2.5 / 2.6-3.0 s, `reports/NFL pass play timing.md`; they were 0.65 / 0.95 / 1.35. T: deep
+  sets of 1.9 s (2.25 under centre) took the average throw to 9.6 yd past the line, NFL 7.5-8.)
+  - **The hitch** (pass timing step 4): on a rhythm or deep drop behind a line his first read
+    starts 0.25 s after the set (`kHitch`): the ball comes out off the hitch, not as the back foot
+    lands. The set itself (and what counts from it: checkdown, throwaway) is unchanged. On rhythm and deep drops each move to the next read is a **hitch**: a yard up. Behind
   a line he slides away from rushers within 4 m (after 0.6 s), up to 1.5 m, staying within 3 m of
   the middle and 4-9 yd deep. The classic QB keeps a 7-yd drop and the concept's "reads from".
 - **Under centre** (QB realism step 2, 2026-11-21; R: 12 4.1, times est.): a pass can be taken
   from the centre's hands instead of the gun. He lines up 1.4 yd deep, has the ball 0.10 s after
   the snap and drops to the same depths as from the gun, set later: the quick drop is a 3-step
-  (0.85 s), rhythm a 5-step (1.30 s), deep a 7-step (1.70 s). With a play fake the drop after the
+  (1.0 s), rhythm a 5-step (1.5 s), deep a 7-step (1.95 s; were 0.85 / 1.30 / 1.70 until pass timing
+  step 4). With a play fake the drop after the
   fake is 0.15 s shorter (he turns his back to the line for the fake): PA from under centre sets
-  at 0.55 + 1.15 = 1.70 s (gun 1.50). The back lines up where he does in the gun (not behind him at
+  at 0.55 + 1.35 = 1.90 s (gun 1.75; 1.70 / 1.50 before pass timing step 4). The back lines up where he does in the gun (not behind him at
   7 yd yet). The bubble and the RB screen (their own set times) and designed runs stay in the gun.
   - **The launch point:** on an under-centre drop the rushers and the line play to his set spot
     (straight back at the drop's depth) until he gets there, not to where he is (T: aimed at him
@@ -1278,8 +1285,11 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   Ratings he doesn't have yet - throw on the run, break sack, speed, the scramble and throw-away
   tendencies - are decisions, accuracy or league average 0.5 as noted:
   - **Step up:** an end outside the tackle (2.8 m out) level with or behind him (within a yard) and
-    nobody within 2 yd in front: after 0.25 - 0.15 x pocket presence s he moves a yard and a half up
-    (not past 4 yd from the line) at 60% speed, still reading.
+    no rusher within 3 yd in front: after 0.25 - 0.15 x pocket presence s he moves a yard and a half up
+    (not past 5 yd from the line) at 60% speed, still reading. (Pass timing rework: it was 2 yd of room
+    and 4 yd from the line - he climbed into the tackles.)
+  - **The pocket's floor:** sliding away from a rusher or stepping up never takes him shallower than
+    5 yd (was 4); his hitches on later reads not shallower than 6 yd (was 5.5).
   - **Escape:** after 0.6 s, an unblocked rusher within 2 yd closing faster than 2 m/s, and a lane -
     lateral away from him, then 45 degrees forward-away, forward, forward-toward, lateral toward - with
     no rusher within 3 yd in a 60-degree sector: he sprints out that way (staying 1.5 yd behind the
@@ -1291,9 +1301,11 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     if he reads man). **The lane:** nobody within 2.5 yd of the point 5 yd ahead along his lane and
     nobody within 2 yd of the point 2.5 yd ahead (T: with only the far point, 2% of dropbacks were
     scrambles run down behind the line), and no rusher, blocked or not, within 3 yd of him. **The chance** per
-    check: 0.6 x the scramble lean (section 14, "The QB's tendencies") x (0.5 + 0.25 speed), x the
+    check: 0.2 x the scramble lean (section 14, "The QB's tendencies") x (0.5 + 0.25 speed), x the
     tendency (0-1, 0.5 at 10) on the early look, x1.6 against man (the backs are turned). Downhill - half a yard
-    past the line he's a ball carrier.
+    past the line he's a ball carrier. (Pass timing rework: the 0.2 was 0.6. Once the interior held, the
+    lane 5 yd ahead was open far more often - the walked-back line had been closing it - and scrambles
+    went 5.0% -> 9.9% of dropbacks; at 0.2 they're 4.5-4.9%, the league average again.)
   - **The slide:** an AI QB on a scramble, a yard past the line, gives himself up (down where he is, no
     hit) when a defender closes within 3 yd (T: without it a scramble made 13 yards, NFL 7-8). A human
     QB isn't made to slide. The "seeks contact" tendency will move this (tendencies step 4).
@@ -1314,8 +1326,10 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     recovers half (forced by the sacker if he's a defender). League: lost fumbles 0.31 -> 0.40 a team a game,
     turnovers 1.12 (NFL 1.0-1.5).
 - **Hot** (section 10): a free blitzer within 5 yd after 0.45 s - the best window over
-  1.2 - 0.5 x r among the current step's receivers and his checkdowns (out of the break or 3 yd
-  downfield), with chance 0.15 + 0.25 x r per tick.
+  1.2 - 0.5 x r among the current step's receivers, his checkdowns and the count's hot receiver
+  (out of the break or 2 yd downfield), with chance 0.15 + 0.25 x r per tick. (Pass timing step 4,
+  2026-11-23: + the hot receiver, and 2 yd, not 3. With the longer drops blitzers made a third of all
+  sacks at 1.9 s; against Cover 0 a blitzer's sack ended 19.7% of dropbacks, now 10.4%.)
 - **Clock:** 0.35 s before the pass clock ends he throws to the best separation over 1 m, or
   throws it away. The pass clock is 4 s in 7-on-7 and 8 s behind a line.
 
@@ -1498,7 +1512,30 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     cues (hands out, leaning): a cue adds weight to the move that beats it, and he may jump on
     it early.
   - **Blocker:** kick-slides to stay between the rusher (as he saw him) and the QB, an arm's
-    length off. Reads moves after his anticipation lag and counters them: chance 0.3375 + 0.8 x
+    length off (0.95 m). **Inside he holds his ground** (pass timing rework, 2026-11-23): the arm's
+    length is how close he comes to meet his man, never a gap he backs off to keep - an interior
+    blocker steers no further from his man than he already is (the felt distance, no lag), so he
+    mirrors sideways and gives ground only when he's pushed. The edge blocker keeps his kick-slide.
+    (T: backing off to 0.95 m while the hands held 0.9 m, and a spin put the bodies 0.8 m apart,
+    walked the line back on its own: a guard gave 1.9 yd/s at even ratings, 4.4 yd by 2.5 s.)
+  - **The anchor** (interior pass blockers): driven back toward the QB by the hands on him, a
+    blocker's legs hold more than they push - up to x1.5 his drive force (kAnchor 0.5), the full
+    bonus once he's giving ground at 0.3 m/s, never more than his traction allows. Only straight
+    back: a swim or rip slipping past, or a stunt's crash riding him sideways, beats a planted
+    blocker as before. Not on the edge (T: there it took the end's wins - the drill's rusher 30% ->
+    8% at even ratings - and left the tackles 59% of the pressure) and not on runs. (Physics: with
+    equal pushes and no anchor, a pair kept sliding at the speed the first hit gave it.)
+    `tune --pocketlab N` plays the head-up guard against a tackle in a 2i: the guard's depth at 2.5 s
+    is 2.2 yd at 75 vs 75 (was 4.4), 3.1 for a 60 guard against a 90 tackle, 1.6 for 90 against 60.
+  - **His anchor rating** (2026-11-23; from the cards' *pass block power* - the cards' *Anchor* is a
+    run-defence rating, and linemen aren't rated on it): the bonus is 0.5 + (anchor - 75)/100, so
+    x1.25 at 50, x1.5 at 75, x1.64 at 99 (line play pulls a 99 to 89). Above 75 it also lifts his
+    traction cap by the same amount (x1.14 at 99): at 75 the x1.5 already meets his grip on the turf,
+    so without it a great anchor gained nothing. Not below 75 (T: a cap there too took a 60 guard 4.1
+    yd deep against a 90 tackle, the old walk-back). Guard against a power rusher, everything else
+    75, depth at 2.5 s: anchor 50 2.45 yd, 75 1.97, 99 1.79 (test_drill). Tired or a backup, it drops
+    like his technique.
+  - Reads moves after his anticipation lag and counters them: chance 0.3375 + 0.8 x
     (technique - 0.75) - 0.8 x (the move's skill - 0.75), +0.25 under a double, between 5% and 95%
     (#34 step 4; it was 0.3 + 0.45 x technique - 1.2 x (skill - 0.5): a 99 rusher's move was
     countered 5% of the time - the floor - by a 75 blocker, a 99 blocker countered a 75 rusher 45%).
@@ -1509,8 +1546,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Run blocking (zone):**
   - **Fit:** until the back is through the line, each blocker works to the side of his man that
     faces the hole (playside); after that, the side the ball is on. He drives through his man.
-  - **Win roll:** one roll when hands lock, edge = half technique difference + half strength
-    difference (defender minus blocker):
+  - **Win roll:** one roll when hands lock, edge = half technique difference + half the hold
+    difference (defender minus blocker). His **hold** is half his strength and half his **anchor**
+    rating (the cards' *Anchor*; 2026-11-23); the blocker's is his strength. With anchor equal to
+    strength it's the old strength difference. The same hold replaces his strength in the double's
+    e2 and in the roll after a double releases. (Two defensive tackles at anchor 40 / 75 / 99, the
+    rest 75: 4.99 / 4.69 / 4.55 yards a carry on the run book, test_personnel.)
 
     | Outcome | Chance | When he's free |
     |---|---|---|
@@ -1534,7 +1575,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     the play-side guard and the centre **double** the play-side defensive tackle, the backside guard
     zones the other defensive tackle, the backside tackle **cuts off**, the backside end is
     **unblocked by design**. The dive and outside zone keep the four man blocks (the centre climbs).
-    - **Double:** e2 = his strength - the pair's mean + half (his technique - theirs) - 0.15. He
+    - **Double:** e2 = his hold - the pair's mean strength + half (his technique - theirs) - 0.15. He
       splits it (penetration) with chance 0.04 + 0.25 x e2; otherwise held.
     - **The climb:** the centre leaves when the Mike gets within 2 yd of the combo or declares
       (moves half a yard), never before 0.30 s, at 0.60 s at the latest; or by mistake at 0.15-0.25
@@ -2799,9 +2840,9 @@ default; anything watched or played runs the full engine.
   - The ball and the kicked ball still move a tick at a time (a catch window isn't stepped over).
   - Exact-tick events take the step that covers them (the spin's hand drop).
 - **Calibration** (each a `FastMode` setting, measured with `tune --fastcheck`):
-  - *The engagement replay and arm* (`engage_arm` 0.055 m): a block is checked once a step, so the step
+  - *The engagement replay and arm* (`engage_arm` 0.065 m; 0.055 until the pass-block anchor, 2026-11-23, when fast mode got 1.6 points more pressure on reps - 0.08 left it 1.3 short in games): a block is checked once a step, so the step
     is replayed a tick at a time (both players in a straight line) and the hands go on at the tick
-    they'd have met, at that tick's distance - and a pass block's arm is 0.055 m longer (retest 2026-11-20, after the #34 fix pass: 0.09 left fast mode 2 points short of the full engine's pressure; 0.04 matched pressure but scored 1.5 points less). (T: checking
+    they'd have met, at that tick's distance - and a pass block's arm is 0.065 m longer (retest 2026-11-20, after the #34 fix pass: 0.09 left fast mode 2 points short of the full engine's pressure; 0.04 matched pressure but scored 1.5 points less). (T: checking
     only where the step ended, fast mode gave up 5 points more pressure; the replay alone, 3.5 - the
     coarser hand fight lets an engaged rusher sink into the pocket. An arm scaled by the closing speed
     fixed dropbacks but not play-action, where the rushers play the fake and close slowly.)

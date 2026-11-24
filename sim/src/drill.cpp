@@ -13,11 +13,18 @@ namespace {
 constexpr Scalar kCounterK = Scalar(0.8);        // #34 step 4: the counter's weight on technique and on the move's skill
 constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
 constexpr Scalar kInteriorGrip = Scalar(1.6);
+constexpr Scalar kAnchor = Scalar(0.5);     // a pass blocker's braking strength over his push inside (Body::anchor), at anchor 75
+constexpr Scalar kAnchorSpread = Scalar(1.0); // ... + this x (anchor - 75)/100: x1.25 at 50, x1.64 at 99 (line play pulls 99 to 89)
+constexpr Scalar kAnchorGrip = Scalar(1.0);   // above 75, his grip cap x (1 + this x (anchor - 75)/100): at 75 the x1.5 already meets his grip
 constexpr Scalar kStrengthSpread = Scalar(300); // #34 step 4: a lineman's drive force per unit of strength (N; was 650)
 constexpr Scalar kLineSpread = Scalar(0.6);     // #34 step 4: line play reads ratings at 75 + this x (rating - 75)
 
 
 Scalar unit(int rating) { return clamp(static_cast<Scalar>(rating) / 100, 0, 1); }
+
+// A defender holding the point against a run block: his strength and his anchor, half each (the same as
+// strength alone when they match).
+Scalar hold(const LinemanRatings& r) { return Scalar(0.5) * (unit(r.strength) + unit(r.anchor)); }
 
 Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 {
@@ -41,7 +48,7 @@ LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
     r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
-    r.power_moves = r.finesse_moves = r.discipline = value;
+    r.power_moves = r.finesse_moves = r.discipline = r.anchor = value;
     r.weight = weight;
     return r;
 }
@@ -62,6 +69,7 @@ LinemanRatings LinemanRatings::edge_rusher(int value)
     LinemanRatings r = overall(value, 118);
     r.speed = rating(value + 8);
     r.strength = rating(value - 5);
+    r.anchor = r.strength; // lighter: holds the point no better than he's strong
     r.discipline = 70;
     return r;
 }
@@ -74,7 +82,7 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves})
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
@@ -290,7 +298,12 @@ Input RushPair::blocker_input(Vec2 qb) const
     const Vec2 seen = w_.read_trail(rusher_trail_, trail_pos_, lag);
     const Vec2 to_r = seen - qb;
     const Scalar d = length(to_r);
-    Vec2 spot = qb + normalized_or(to_r, {1, 0}) * max(yards(1.5), d - Scalar(0.95));
+    // Hold the ground he has (pass timing rework): an arm's length (0.95 m) is how close he comes to meet
+    // the rusher, never a gap he backs off to keep - he steers no further from his man than he already
+    // is, so he gives ground only when he's pushed (the anchor decides how much). Backing off to 0.95 m
+    // while the hands held 0.9 and a spin put the bodies 0.8 apart walked the line back at 1.9 yd/s.
+    const Scalar gap = min(Scalar(0.95), length(w_.body(rusher_).pos - b.pos)); // (felt, not seen: no lag)
+    Vec2 spot = qb + normalized_or(to_r, {1, 0}) * max(yards(1.5), d - gap);
     spot += outside_ * Scalar(0.2);
     const bool hurry = length(spot - b.pos) > Scalar(0.8) || active_counter() == Counter::Mirror;
     return Input::from_stick(steer_to(b.pos, spot, Scalar(0.4)), hurry ? kButtonSprint : kButtonNone);
@@ -489,6 +502,16 @@ Input RushPair::apply_move(Input in, Vec2 qb)
     }
     w_.set_modifiers(rusher_, r_drive, r_pad, r_base);
     w_.set_modifiers(blocker_, b_drive, b_pad, b_base);
+    // Pass-block anchoring (pass timing rework): a set blocker driven back sits down on it - braking, his legs
+    // hold kAnchor more than they push (World::drive_and_move). Without it equal pushes kept a pair sliding
+    // toward the QB at the speed the first hit gave it (even ratings: the guard gave 1.9 yd/s). Inside only: on the
+    // edge, on an island in his kick-slide, it took the end's wins (drill, even ratings: 30% -> 8%) and left the tackles
+    // 59% of the pressure.
+    // His anchor rating sets how hard (x1.25 at 50, x1.5 at 75, x1.64 at 99) and how far past his grip on the turf
+    // (x1 up to 75, x1.14 at 99: at 75 the x1.5 already meets the grip, so without it a great anchor gained nothing; below
+    // 75 a cap too took a 60 guard 4 yd deep against a 90 tackle, the old walk-back).
+    const Scalar ar = unit(br_.anchor) - Scalar(0.75);
+    w_.set_anchor(blocker_, run_ || edge_ ? 0 : max(Scalar(0), kAnchor + kAnchorSpread * ar), qb - b.pos, Scalar(1) + kAnchorGrip * max(Scalar(0), ar));
     // The interior grip (#34 round 4, T): inside, in a phone booth with help on both shoulders, the hands
     // are harder to tear free from - break force x kInteriorGrip. (Even teams: interior rushers beat their
     // block within 2.5 s on 27.6% of rushes and the ends on 29%; ESPN's win rate is about 10% for
@@ -508,12 +531,12 @@ void RushPair::engage(Scalar at)
         // Defender's technique and strength against the blocker's. Some win at the snap and are in
         // the backfield before the handoff (penetration: the tackle for loss); more get off later,
         // 0.3-1.0 s after the hands lock.
-        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + run_edge_;
+        const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) + run_edge_;
         if (double_) {
             // Under a double: e2 = his strength against the pair's average, half his technique
             // against theirs, minus 0.15 for two bodies (about -0.15 at even ratings). He splits it
             // with chance 0.04 + 0.25 x e2; otherwise he's held until the helper climbs.
-            const Scalar e2 = unit(rr_.strength) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
+            const Scalar e2 = hold(rr_) - Scalar(0.5) * (unit(br_.strength) + unit(helper_.strength)) +
                               Scalar(0.5) * (unit(rr_.technique) - Scalar(0.5) * (unit(br_.technique) + unit(helper_.technique))) - Scalar(0.15) + run_edge_;
             const Scalar p_split = clamp(Scalar(0.04) + Scalar(0.25) * e2, Scalar(0), Scalar(0.5));
             if (w_.rng().next_unit() < p_split) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
@@ -558,7 +581,7 @@ void RushPair::release_double(Scalar early_bonus)
     if (!double_) return;
     double_ = false;
     if (run_shed_tick_ >= 0) return; // already split it
-    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (unit(rr_.strength) - unit(br_.strength)) + early_bonus + run_edge_;
+    const Scalar edge = Scalar(0.5) * (unit(rr_.technique) - unit(br_.technique)) + Scalar(0.5) * (hold(rr_) - unit(br_.strength)) + early_bonus + run_edge_;
     const Scalar p_pen = clamp(Scalar(0.05) + Scalar(0.3) * edge, Scalar(0.02), Scalar(0.45));
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
     const Scalar roll = w_.rng().next_unit();

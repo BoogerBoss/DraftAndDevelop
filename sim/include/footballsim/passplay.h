@@ -244,6 +244,11 @@ Scalar drop_set_time(Drop d);  // s, from the gun
 // is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.15 = 1.70).
 Scalar drop_set_time_uc(Drop d);  // s
 Scalar drop_depth(Drop d);     // yards behind the line
+// The pocket's floor (pass timing rework, yd): sliding away from a rusher or stepping up never takes him
+// shallower than kPocketFloor, and his hitches on later reads not shallower than kHitchFloor. (At 4 and
+// 5.5 he climbed into the tackles: half the interior pressures came with him inside 5.5 yd.)
+inline constexpr Scalar kPocketFloor = Scalar(5.0);
+inline constexpr Scalar kHitchFloor = Scalar(6.0);
 // The shotgun snap reaches the QB this long after the snap (s; T, est.): with the read engine he
 // can't drop or throw before he has it.
 inline constexpr Scalar kGunSnapTime = Scalar(0.30);
@@ -486,6 +491,13 @@ struct PassReport {
     Scalar pressure_time = -1;
     int pressure_by = -1;          // who got there: 0-3 a down lineman, 4-10 a defender (4 + slot)
     bool pressure_engaged = false; // ... still in a blocker's hands at the time
+    // The pocket (pass timing rework): each down lineman's depth behind the line (yd; 0-3 as pressure_by) at
+    // 1.5 s and 2.5 s while the QB still holds the ball, -99 if the ball was gone; and was he still engaged.
+    std::array<Scalar, 4> rush_depth_15{-99, -99, -99, -99};
+    std::array<Scalar, 4> rush_depth_25{-99, -99, -99, -99};
+    std::array<bool, 4> rush_held_25{};
+    Scalar pressure_qb_depth = 0, pressure_rusher_depth = 0; // ... and at the pressure, the QB's and the rusher's (yd)
+    bool pressure_running = false; // ... he had already escaped the pocket or taken off to scramble
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
     Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
     Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
@@ -873,6 +885,7 @@ private:
     void start_carry(BodyId carrier, const SkillRatings& rr);
     void scramble();
     void check_rush();
+    void sample_pocket();
     Scalar nearest_free_rusher() const;
     Scalar nearest_rusher() const;      // any rusher on his feet, blocked or not (the pocket closing; Rob 2026-11-22)
     Vec2 predict_route(int i, Scalar t) const;

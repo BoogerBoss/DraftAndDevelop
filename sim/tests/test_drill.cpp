@@ -2,6 +2,7 @@
 
 #include "footballsim/drill.h"
 #include "footballsim/physics.h"
+#include "footballsim/world.h"
 
 using namespace fsim;
 
@@ -128,4 +129,73 @@ TEST_CASE("timing matters: a swim into extended hands beats a swim into a ready 
     const int untimed = shed_rate(false);
     MESSAGE("sheds with timing: " << timed << ", without: " << untimed);
     CHECK(timed > untimed);
+}
+
+TEST_CASE("anchoring: braking against a shove, the legs hold more than they push")
+{
+    // Two equal bodies, one shoving the other, the pair sent sliding toward the shoved man's QB.
+    // With no anchor equal forces keep the pair sliding; with it the shoved man sits down and stops it.
+    auto slide = [](Scalar anchor) {
+        World w(1);
+        const BodyParams p = body_params_from(LinemanRatings::overall(75, 140));
+        const BodyId b = w.add_body(Side::Offense, p, {0, 0}, {1, 0});
+        const BodyId r = w.add_body(Side::Defense, p, {Scalar(0.9), 0}, {-1, 0});
+        LinkParams hands;
+        hands.rest_length = Scalar(0.9);
+        hands.break_force = 1e9;
+        w.add_link(b, r, hands);
+        for (int k = 0; k < 90; ++k) {
+            w.set_anchor(b, anchor, {-1, 0});
+            // (the hit: for 0.3 s he gives ground on purpose, then plants and only braces)
+            const Input bi = k < 18 ? Input::from_stick({-Scalar(0.35), 0}) : Input::from_stick({0, 0});
+            const BodyInput frame[2] = {{b, bi}, {r, Input::from_stick({-1, 0}, kButtonSprint)}};
+            w.step(frame);
+        }
+        return -w.body(b).vel.x; // still giving ground at 1.5 s (m/s)
+    };
+    const Scalar none = slide(0), anchored = slide(Scalar(0.5));
+    MESSAGE("still sliding back at 1.5 s: no anchor " << none << " m/s, anchored " << anchored << " m/s");
+    CHECK(none > Scalar(1));
+    CHECK(anchored < Scalar(0.5));
+}
+
+TEST_CASE("the interior pass block holds at even ratings and gives ground to a stronger rusher")
+{
+    // tune --pocketlab: a guard sets a yard off the ball against a tackle in a 2i, the QB at 7 yd.
+    auto depth_at_25 = [](int guard, int tackle, int anchor = -1, RushStyle style = RushStyle::Balanced) {
+        Scalar sum = 0;
+        const int reps = 60;
+        for (int i = 0; i < reps; ++i) {
+            LinemanRatings g = LinemanRatings::overall(guard, 140), t = LinemanRatings::overall(tackle, 140);
+            g.discipline = t.discipline = 75;
+            if (anchor >= 0) g.anchor = anchor;
+            World w(7000 + std::uint64_t(i) * 131);
+            const Vec2 qb{-yards(7), 0};
+            const BodyId b = w.add_body(Side::Offense, body_params_from(g), {-yards(1), 0}, {1, 0});
+            const BodyId r = w.add_body(Side::Defense, body_params_from(t), {yards(0.6), yards(0.3)}, {-1, 0});
+            RushPair pair(w, b, r, g, t, style, Vec2{0, 1}, false);
+            while (w.time() < Scalar(2.5)) {
+                const Input ri = pair.rusher_input(nullptr, qb);
+                const Input bi = pair.blocker_input(qb);
+                const BodyInput frame[2] = {{b, bi}, {r, ri}};
+                w.step(frame);
+                pair.after_step(w.time());
+            }
+            sum += -w.body(b).pos.x / yards(1);
+        }
+        return sum / reps;
+    };
+    const Scalar even = depth_at_25(75, 75), beaten = depth_at_25(60, 90), strong = depth_at_25(90, 60);
+    MESSAGE("the guard's depth at 2.5 s: even " << even << " yd, 60 vs 90 " << beaten << ", 90 vs 60 " << strong);
+    CHECK(even < Scalar(2.7)); // the line walked back 4.4 yd before the anchor
+    CHECK(beaten > even + Scalar(0.4));
+    CHECK(strong < even - Scalar(0.3));
+
+    // His anchor rating (the cards' pass block power): everything else 75 against a power rusher, a poor anchor
+    // is walked back further and a great one holds.
+    const Scalar a75 = depth_at_25(75, 75, 75, RushStyle::Power), a50 = depth_at_25(75, 75, 50, RushStyle::Power),
+                 a99 = depth_at_25(75, 75, 99, RushStyle::Power);
+    MESSAGE("against a power rusher, by the guard's anchor: 50 " << a50 << " yd, 75 " << a75 << ", 99 " << a99);
+    CHECK(a50 > a75 + Scalar(0.2));
+    CHECK(a99 < a75 - Scalar(0.1));
 }

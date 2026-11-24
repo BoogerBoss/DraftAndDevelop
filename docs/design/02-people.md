@@ -166,8 +166,8 @@ Compared against Madden's ~43–50 ratings and Football Manager's attributes (in
 | Ball carrying | Ball security, vision, break tackle, **leg drive** (was trucking: powering through tackles and falling forward; Rob 2026-11-18), stiff arm, **juke** (a composite shown as one number; click it to see **spin, dead leg, jump cut, hurdle, stop and go** — each its own rating) |
 | Receiving | Catching, catch in traffic, spectacular catch, ball tracking, short / medium / deep routes, release (beats press), **hand fighting** (added 2026-11-16: beats a corner's downfield contact — swipes / clubs his hands, keeps the stem, gets on top; counters route squeeze), **finding space** (reads zones, settles in the soft spot — beats zone) |
 | Blocking | Pass block power / technique / **footwork**, run block power / technique / **footwork**, combined pass-block and run-block scores (derived, display), lead block, blocking in space |
-| Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off, double teams |
-| Run defence | Block shedding, tackling, hit power, pursuit, anchor |
+| Pass rush | Speed rush (incl. bend), power rush, technique rush, get-off |
+| Run defence | Block shedding, tackling, hit power, pursuit, **anchor** (not getting pushed back: offensive and defensive linemen, against one), **double teams** (against two; read on runs and on the rush, where it unlocks power rush against a double; Rob 2026-11-23, #89) |
 | Coverage | Man, zone, press, **coverage footwork** (backpedal, quick breaks, short-area steps — slot), **flip hips** (turning to run with deep routes — outside), **pass breakups**, **interceptions** (were "ball skills"), **route squeeze** (added 2026-11-16: staying in phase on deep routes, hands on the receiver, driving him toward the sideline; **while the CB wins, the receiver's top speed is capped at the CB's speed (or 1 lower, data setting)**, so a speed edge can't become separation — press is the jam in the first 5 yards, route squeeze is contact on the run downfield). Mirror dropped (covered by man + coverage footwork + change of direction) |
 | Kicking | Kick power, kick accuracy, punt power, punt accuracy, long snap, **returns** (fielding punts and kicks cleanly + judging when to fair catch; may be renamed later) |
 
@@ -193,7 +193,7 @@ fogged and revealed by tape like personality. Agreed 2026-11-16:
 | **Goes over the middle** | Goes up for 50-50 balls, works over the middle ↔ shies from contact |
 | Patience | Waits for the hole to open ↔ hits it downhill right away (runners) |
 | Bounce | Bounces runs outside ↔ stays inside (runners) |
-| Goes for sack | Freelances for the sack ↔ stays in his rush lane |
+| Goes for sack | Hunts sacks ↔ stays in his rush lane |
 
 Covered elsewhere: grab when beaten → penalty proneness (hidden); slide → seeks contact; jump routes → ball hawk.
 

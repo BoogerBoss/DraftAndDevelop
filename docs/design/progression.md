@@ -219,7 +219,7 @@ simply has no games and no game fatigue, so more weight-room and conditioning se
 
 ## 9. Leadership and hustle
 Outside the columns. **Leadership** grows slowly with years in the league, starting experience, captaincy and
-professionalism, and declines late. **Hustle** follows work ethic and competitiveness, dips with low mood, and
+professionalism, and declines late. **Hustle** follows work ethic and competitiveness (week to week, buy-in moves it, #87; mood does not), and
 falls with age only late. Neither is trained by practice type.
 
 ## 10. What you see
