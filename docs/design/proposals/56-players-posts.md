@@ -1,6 +1,6 @@
 # #56 Players' posts and reactions — proposal
 
-_Status: **proposal for Rob's review (2026-11-24).** Group 7's last outward item, after #63 (rumours) and #55
+_Status: **nice to have (Rob 2026-11-24): parked in group 13, questions open.** Group 7's last outward item, after #63 (rumours) and #55
 (reporters). Kept small. Every number is a placeholder to tune. Built on #6 (public breaks), #88 C (public words), #5
 (ties), #87 (morale), #63 (public rumours), #55 (reporters), MG32 (fans)._
 

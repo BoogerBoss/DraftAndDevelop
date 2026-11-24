@@ -1134,7 +1134,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     per-reporter track records (accuracy = the leak × the reporter). The three graders grade and rank, with a consensus.
     Light ties with you (headline wording, question difficulty); media approval reads them weighted by reach. Press
     conferences: post-game and big-move, big moments only, separate and delegable, both yours by default.
-56. **Player social posts and reactions** (Rob 2026-11-21, from #10): players react publicly to trades, signings,
+56. **Player social posts and reactions** (Rob 2026-11-21, from #10; **nice to have, moved to group 13**, Rob 2026-11-24; proposal proposals/56-players-posts.md, questions open): players react publicly to trades, signings,
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
     this as "later" without a design.
