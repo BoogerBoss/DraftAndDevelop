@@ -101,7 +101,8 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   game; `-FootballFrontAuto=N [-FootballLeague=default-32] [-FootballTeam=ID]` builds a league and presses Continue N
   times, for screenshot checks; `-FootballFrontPlay` plays game day in 3D instead: a look, a `<png>_match.png` shot,
   sim the rest, back to the screen). Game day's "Play the game" hands your game (as management built it) to the 3D
-  match and the finished game back (`Front::play_game` / `take_match` / `finish_match`). Unreal includes only `mgmt/include/footballmgmt/front.h` and links the CMake-built
+  match and the finished game back (`Front::play_game` / `take_match` / `finish_match`). Management's data: the editor
+  reads the repo's `data/`; game builds stage it as `<project>/FootballData` and read that; `-FootballData=<dir>` overrides. Unreal includes only `mgmt/include/footballmgmt/front.h` and links the CMake-built
   management libraries (`build/all/mgmt/Release`), built by the targets' pre-build step `Scripts/build_mgmt.bat`. Screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`. Kicks (replayed from `Game::kicks()` before

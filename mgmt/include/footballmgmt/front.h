@@ -87,6 +87,9 @@ struct FrontOptions {
     std::uint64_t seed = 2027;
     bool fast = true;           // the sim's fast mode for every game
     int threads = 0;            // 0 = every core
+    // Management's data folder (league configs, rules, names...). "" = the default: FMGMT_DATA_OVERRIDE if set, else
+    // the repo's data/ as compiled in (fine on this machine; a packaged game passes the copy it ships with).
+    std::string dataDir;
 };
 
 class Front {

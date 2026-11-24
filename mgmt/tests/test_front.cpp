@@ -5,6 +5,7 @@
 #include <thread>
 
 #include "footballmgmt/front.h"
+#include "footballmgmt/data.h"
 #include "footballsim/passplay.h"
 
 using namespace fmgmt;
@@ -186,4 +187,28 @@ TEST_CASE("front: a match the engine gives up on is simmed; closing mid-match re
     const auto t0 = std::chrono::steady_clock::now();
     f.reset(); // the match is out: closing sims it and ends the day
     CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(20));
+}
+
+TEST_CASE("front: the data folder can be named (a packaged game's copy); a wrong one is reported")
+{
+    {
+        Front f;
+        FrontOptions o;
+        o.config = "stage4-8";
+        o.seed = 7306;
+        o.dataDir = DataDir::default_root(); // the same folder, named
+        f.new_league(o);
+        const FrontView v = settle(f);
+        CHECK(v.ready);
+        CHECK(v.error.empty());
+        CHECK(v.teams.size() == 8);
+    }
+    Front f;
+    FrontOptions o;
+    o.config = "stage4-8";
+    o.dataDir = DataDir::default_root() + "/no-such-folder";
+    f.new_league(o);
+    const FrontView v = settle(f);
+    CHECK_FALSE(v.ready);
+    CHECK(v.error.find("no league data") != std::string::npos);
 }

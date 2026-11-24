@@ -146,7 +146,11 @@ To try it (close the editor first):
 
 What it has: the top bar (date, team, record, where you are, the next stop, Continue / Stop), your last game and the
 week's scores, the to-do list (Accept / Delegate / Dismiss), your division and the staff log. Everything else is
-still the ImGui window's; screens move over once the flow settles. Not yet: a packaged game finding the data folder.
+still the ImGui window's; screens move over once the flow settles.
+
+**The data folder.** Management reads its data (league configs, rules, names) as JSON files. The editor reads the
+repo's `data/` as before. A packaged game ships a copy beside the project (`<project>/FootballData`, staged as loose
+files by the game target's build rules) and finds it by itself. `-FootballData=<folder>` names one explicitly (any build).
 
 ### Game day: play your game in 3D
 

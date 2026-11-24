@@ -35,5 +35,19 @@ public class Football : ModuleRules
 		string MgmtLibs = Path.Combine(RepoRoot, "build", "all", "mgmt", "Release");
 		PublicAdditionalLibraries.Add(Path.Combine(MgmtLibs, "footballmgmt_play.lib"));
 		PublicAdditionalLibraries.Add(Path.Combine(MgmtLibs, "footballmgmt.lib"));
+
+		// Management's data (the repo's data/: league configs, rules, names...) ships with a packaged game as loose
+		// files beside the project, $(ProjectDir)/FootballData (not cooked: management reads JSON with its own code).
+		// The front director looks there first; the editor reads the repo's data/ directly. Game targets only, so an
+		// editor build never makes a stale copy.
+		if (Target.Type == TargetRules.TargetType.Game || Target.Type == TargetRules.TargetType.Client)
+		{
+			string DataRoot = Path.Combine(RepoRoot, "data");
+			foreach (string File in Directory.EnumerateFiles(DataRoot, "*", SearchOption.AllDirectories))
+			{
+				string Rel = Path.GetRelativePath(DataRoot, File).Replace(Path.DirectorySeparatorChar, '/');
+				RuntimeDependencies.Add("$(ProjectDir)/FootballData/" + Rel, File, StagedFileType.NonUFS);
+			}
+		}
 	}
 }

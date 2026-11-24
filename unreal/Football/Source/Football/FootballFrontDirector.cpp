@@ -48,6 +48,7 @@ void AFootballFrontDirector::BeginPlay()
 		if (FParse::Value(Cmd, TEXT("FootballLeague="), League)) O.config = TCHAR_TO_UTF8(*League);
 		uint64 Seed = 0;
 		if (FParse::Value(Cmd, TEXT("FootballSeed="), Seed)) O.seed = Seed;
+		O.dataDir = DataDir();
 		Front->new_league(O);
 		AutoStops = FMath::Max(AutoStops, 0);
 	}
@@ -66,6 +67,21 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Screen.Reset();
 	Front.reset(); // stops the worker; a running Continue ends at the end of its day
 	Super::EndPlay(EndPlayReason);
+}
+
+std::string AFootballFrontDirector::DataDir()
+{
+	// -FootballData=<dir>, else the copy a packaged game ships beside the project (Football.Build.cs stages
+	// data/ there), else "" - management's default, the repo's data/ (the editor and builds on this machine).
+	FString Dir;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballData="), Dir) && !WITH_EDITOR)
+	{
+		// Game builds only: building the game target copies data/ there too, and the editor must keep reading the
+		// live data/, never that copy.
+		const FString Staged = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("FootballData")));
+		if (FPaths::DirectoryExists(FPaths::Combine(Staged, TEXT("league")))) Dir = Staged;
+	}
+	return Dir.IsEmpty() ? std::string() : std::string(TCHAR_TO_UTF8(*Dir));
 }
 
 void AFootballFrontDirector::ShowScreen(bool bShow)

@@ -1,5 +1,7 @@
 #include "FootballFrontWidget.h"
 
+#include "FootballFrontDirector.h"
+
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -106,6 +108,7 @@ TSharedRef<SWidget> SFootballFront::BuildStart()
 	auto Start = [F](const char* Config) {
 		fmgmt::FrontOptions O;
 		O.config = Config;
+		O.dataDir = AFootballFrontDirector::DataDir();
 		F->new_league(O);
 	};
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)

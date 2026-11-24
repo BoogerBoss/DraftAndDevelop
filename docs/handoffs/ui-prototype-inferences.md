@@ -171,8 +171,8 @@ its branch lands.
     `/MD` like Unreal). `footballsim.lib` is not linked: the module already compiles the sim, and the management
     libraries take their sim symbols from it. No wrapper list for management, no nlohmann or `check` clash in
     Unreal code.
-32. **The data folder** is still management's `FMGMT_DATA_DIR` (the repo's `data/`, an absolute path baked in by
-    CMake). Fine in the editor and on this machine; a packaged game will need it staged and pointed at (later).
+32. **The data folder**: management's default is still `FMGMT_DATA_DIR` (the repo's `data/`, baked in by CMake).
+    Since the packaged-game fix (item 41) the front takes a folder (`FrontOptions::dataDir`) and Unreal passes one.
 33. **The screen is C++ Slate**, no widget assets: start (pick a league) → pick your team → the season screen (top
     bar: date · team · record, where you are, the next stop and what's on the way, Continue / Stop; columns: your last
     game, the last Continue and the week's scores; the to-do list with the staff's word; your division and the staff
@@ -201,3 +201,15 @@ its branch lands.
 40. **One tracker**: quarter-by-quarter points and key plays come from `SimGameTracker` (`sim_tracker.h`, sim-only so
     Unreal can include it), the same one the engine's own games use, so a played game's box score reads like a
     simmed one's.
+
+## A packaged game finds its data
+
+41. **Loose files, not cooked.** Management reads JSON with its own code, so `data/` ships as it is: the game target's
+    build rules (`Football.Build.cs`, Game and Client targets only) add every file as a NonUFS runtime dependency at
+    `$(ProjectDir)/FootballData/<path>`, which packaging stages. The build tool also copies them there at build time;
+    that folder is ignored by git (`unreal/**/FootballData/`).
+42. **Which folder**: `-FootballData=<folder>` first; then, in game builds only, `<project>/FootballData` if it has
+    `league/`; else management's default. The editor never reads the staged copy (it could be stale), only the live
+    `data/`. A wrong folder is refused when the league is built ("no league data in ..."), shown on the screen.
+43. **Not checked: a full package** (cook and stage). The game target builds and its receipt lists the 132 data
+    files for staging; the editor ran a league from a renamed copy named with `-FootballData`.

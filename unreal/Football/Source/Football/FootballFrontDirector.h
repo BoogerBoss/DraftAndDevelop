@@ -8,6 +8,8 @@
 // Checks without a human: -FootballFrontAuto=N builds a league (-FootballLeague=default-32 | stage4-8, default the small
 // one; -FootballSeed=<n>), picks -FootballTeam=<id> (default the first team), presses Continue N times, and with
 // -FootballShot=<abs path.png> takes a screenshot -FootballShotTime seconds (default 1) after the last stop, then exits.
+// Data: -FootballData=<dir> names management's data folder; a packaged game finds its staged copy
+// (<project>/FootballData) by itself; otherwise the repo's data/.
 // -FootballFrontPlay: on game day the check plays the game instead (the AI watching itself for -FootballMatchTime
 // seconds, default 4, a shot <png>_match.png, then sim the rest); that counts as one of the N.
 
@@ -40,6 +42,10 @@ private:
 	void StartMatch(std::shared_ptr<const fmgmt::FrontMatch> M);
 	void EndMatch(bool bFinished); // back to the screen: the game to the front (or the sim plays it)
 	void ShowScreen(bool bShow);
+public:
+	// Management's data folder for this run ("" = management's default). Used for every league built here.
+	static std::string DataDir();
+private:
 
 	std::unique_ptr<fmgmt::Front> Front;
 	TSharedPtr<SFootballFront> Screen;

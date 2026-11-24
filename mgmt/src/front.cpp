@@ -6,6 +6,7 @@
 #include <condition_variable>
 #include <deque>
 #include <exception>
+#include <filesystem>
 #include <functional>
 #include <mutex>
 #include <stdexcept>
@@ -223,7 +224,9 @@ void Front::new_league(const FrontOptions& o)
         so.seed = o.seed;
         so.fast = o.fast;
         so.threads = o.threads;
-        p_->s = std::make_unique<GameSession>(so);
+        if (!o.dataDir.empty() && !std::filesystem::is_directory(o.dataDir + "/league"))
+            throw std::runtime_error("no league data in " + o.dataDir);
+        p_->s = o.dataDir.empty() ? std::make_unique<GameSession>(so) : std::make_unique<GameSession>(so, DataDir(o.dataDir));
         p_->live = p_->s.get();
     });
 }
