@@ -95,7 +95,10 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   `-FootballHomeOnly` plays only Home's offense; `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
-  `-FootballMode=tackle` tackling view. Screenshot
+  `-FootballMode=tackle` tackling view. `-FootballMode=front`: the management front end (run a franchise; the sim plays every
+  game; `-FootballFrontAuto=N [-FootballLeague=default-32] [-FootballTeam=ID]` builds a league and presses Continue N
+  times, for screenshot checks). Unreal includes only `mgmt/include/footballmgmt/front.h` and links the CMake-built
+  management libraries (`build/all/mgmt/Release`), built by the targets' pre-build step `Scripts/build_mgmt.bat`. Screenshot
   check: `UnrealEditor.exe <uproject> -game -windowed -ResX=1280 -ResY=720 -FootballWatch
   -FootballShot=<abs path.png> -FootballShotTime=3`. Kicks (replayed from `Game::kicks()` before
   each snap): `-FootballShotKicks=N -FootballShotKickAt=<s> -FootballSpeed=8` shoots N kicks

@@ -152,3 +152,28 @@ Management files touched (hooks only): `world.h` (+2 members, 1 forward declarat
 27. The offseason stops (free agency, the draft, the cut-down) are built as **staff-handled summaries**: the stop's
     banner says what happens, the staff log lists what they did, Draft results shows the class (your picks and round
     one), Free agency lets you sign anyone. Re-signing, tags, the draft room and UDFA aren't separate screens yet (next).
+
+## After the review: management in Unreal (Rob: "Do 1,2,3")
+
+The management session's view (asked at Rob's request) set the shape: a narrow door, CMake-built libraries, after
+its branch lands.
+
+28. **The front (`mgmt/include/footballmgmt/front.h`)** is the only management header Unreal includes: plain view
+    structs (std::string / std::vector / int) and commands (new league, pick team, Continue, Stop, to-do Accept /
+    Delegate). It's in `footballmgmt_play`, beside the game session it drives. Tests: `mgmt/tests/test_front.cpp`.
+29. **One worker thread owns the World.** Commands queue to it and return at once; the screen reads a copy
+    (`snapshot()`) whenever the version number moves. Management's thread_local caches then never see two threads.
+    (They also check themselves against the World's serial, data and week, so the ImGui window's worker / UI split
+    is safe as it is.)
+30. **No exception leaves the front**: every job catches and shows the reason in `error`. Unreal keeps exceptions off.
+31. **Linked, not compiled in**: `Football.Build.cs` links `build/all/mgmt/Release/footballmgmt_play.lib` and
+    `footballmgmt.lib`; the targets' pre-build step runs `unreal/Football/Scripts/build_mgmt.bat` (CMake, Release,
+    `/MD` like Unreal). `footballsim.lib` is not linked: the module already compiles the sim, and the management
+    libraries take their sim symbols from it. No wrapper list for management, no nlohmann or `check` clash in
+    Unreal code.
+32. **The data folder** is still management's `FMGMT_DATA_DIR` (the repo's `data/`, an absolute path baked in by
+    CMake). Fine in the editor and on this machine; a packaged game will need it staged and pointed at (later).
+33. **The screen is C++ Slate**, no widget assets: start (pick a league) → pick your team → the season screen (top
+    bar: date · team · record, where you are, the next stop and what's on the way, Continue / Stop; columns: your last
+    game, the last Continue and the week's scores; the to-do list with the staff's word; your division and the staff
+    log). `-FootballMode=front`. It's a bare shell to prove the plumbing; screens grow from the ImGui prototype's.

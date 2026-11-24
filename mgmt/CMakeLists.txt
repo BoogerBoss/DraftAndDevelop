@@ -79,7 +79,7 @@ target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_S
 # The play layer (ui-prototype): the sim bridge (management's games played by the sim) and the game session
 # (stops, to-dos, commands). Its own library so the management library stays free of the sim.
 if(TARGET footballsim)
-    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp)
+    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp)
     target_link_libraries(footballmgmt_play PUBLIC footballmgmt footballsim)
     if(MSVC)
         target_compile_options(footballmgmt_play PRIVATE /W4 /permissive- /utf-8 /fp:precise)
@@ -151,7 +151,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play)
     endif()
     if(MSVC)

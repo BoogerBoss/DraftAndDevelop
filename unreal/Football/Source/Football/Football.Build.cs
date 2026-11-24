@@ -15,7 +15,9 @@ public class Football : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
-			"EnhancedInput"
+			"EnhancedInput",
+			"Slate",
+			"SlateCore"
 		});
 
 		// The pure C++ sim (repo root sim/) is compiled into this module, so the game runs the
@@ -23,5 +25,15 @@ public class Football : ModuleRules
 		string SimRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "sim"));
 		PublicIncludePaths.Add(Path.Combine(SimRoot, "include"));
 		PrivateIncludePaths.Add(Path.Combine(SimRoot, "src"));
+
+		// Management (repo root mgmt/) is linked as CMake-built static libraries, not compiled here: the module sees
+		// only footballmgmt/front.h (plain view structs, no exceptions leave it, its own worker thread owns the World).
+		// The targets' pre-build step (Scripts/build_mgmt.bat) builds them; the sim symbols they need come from the
+		// sim compiled above, so footballsim.lib is not linked.
+		string RepoRoot = Path.GetFullPath(Path.Combine(SimRoot, ".."));
+		PublicIncludePaths.Add(Path.Combine(RepoRoot, "mgmt", "include"));
+		string MgmtLibs = Path.Combine(RepoRoot, "build", "all", "mgmt", "Release");
+		PublicAdditionalLibraries.Add(Path.Combine(MgmtLibs, "footballmgmt_play.lib"));
+		PublicAdditionalLibraries.Add(Path.Combine(MgmtLibs, "footballmgmt.lib"));
 	}
 }

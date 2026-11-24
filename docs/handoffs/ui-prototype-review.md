@@ -127,3 +127,24 @@ decide).
 4. **Game plan** screen (Topic 4 dials the sim already reads: blitz and man lean).
 5. **Player stats leaders** once the sim reports per-player yards.
 6. **Save / load**.
+
+## Management in Unreal: the bare front end
+
+Unreal now runs a franchise too: `-FootballMode=front` puts a C++ screen over the viewport (pick a league, pick your
+team, then Continue through the season). Behind it is the same game session as the ImGui window, reached through one
+narrow header (`front.h`); management is linked as CMake-built libraries, which the Unreal build makes first by
+itself. Shot: `docs/handoffs/ui-proto-shots/unreal-front.png` (small league, two weeks in).
+
+To try it (close the editor first):
+1. Build: `"E:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development
+   -Project="E:\football\.claude\worktrees\proto-ui\unreal\Football\Football.uproject" -WaitMutex`
+2. Run: `"E:\Unreal Engine\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe"
+   "E:\football\.claude\worktrees\proto-ui\unreal\Football\Football.uproject" -game -windowed -ResX=1600 -ResY=900
+   -FootballMode=front`
+3. Click a league, then your team, then **Continue**. The first launch of this folder's project takes a few minutes
+   (Unreal builds its shaders once).
+
+What it has: the top bar (date, team, record, where you are, the next stop, Continue / Stop), your last game and the
+week's scores, the to-do list (Accept / Delegate / Dismiss), your division and the staff log. Everything else is
+still the ImGui window's; screens move over once the flow settles. Not yet: game day handing off to the playable
+3D match, and a packaged game finding the data folder.
