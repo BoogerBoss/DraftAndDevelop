@@ -19,9 +19,16 @@ Every number is a placeholder. Rob approves the plan in your session before you 
 1. **Scheme discipline:** follows the play design. Run fits and gap integrity, keeping contain, staying home on
    bootlegs and reverses, running routes at their drawn depth, linemen's assignment busts.
 2. **Zone coverage:** zone depth and landmarks, handing off routes, breaking on throws into his zone.
-3. **Finding space:** a receiver settling in the soft spot against zone (read alone, not blended into anticipation).
+3. **Coverage recognition (replaces finding space, Rob 2026-11-23):** a Mental rating for **everyone who may catch
+   the ball and the QB**: reading man or zone, single- or two-high, rotations and disguises, and adjusting.
+   Catchers: the right branch of an option route, throttling down and settling in zone windows, staying on the move
+   against man. QB: **what he sees** after the snap, choosing the side and concept and expecting his receiver's
+   branch; it **takes over the QB's post-snap coverage read from play recognition** (play recognition is no longer a
+   QB rating). **Progressions = how well he works it** (first → second → third → checkdown, on time, in order, no
+   locking on). Pre-snap keeps everything before the snap. Chemistry (#87) moves coverage recognition.
 4. **Throw under pressure:** the QB's accuracy with a rusher on him or hit as he throws.
-5. **Throw on the run:** **any throw with his feet moving** (not only bootlegs). The sim has no moving-throw state
+5. **Throw on the run:** **any throw with his feet moving** (not only bootlegs; keep the threshold low so drifting
+   throws count). The sim has no moving-throw state
    yet: create it.
 6. **Play fake:** how long play action fools defenders, **and how well pump fakes work** (pump fakes are new).
 7. **Release speed:** time from decision to ball out.
@@ -59,7 +66,8 @@ Every number is a placeholder. Rob approves the plan in your session before you 
     power). Strength is raw power; anchor is the skill (pad level, base, sinking the hips).
 21. **Double teams:** anchoring against two (moves to the Run defence group). On runs: holding up combination blocks.
     On the rush it **unlocks power rush against a double**: low double teams with high power rush still gets crushed;
-    both high gets through more often (still a disadvantage).
+    both high gets through more often (still a disadvantage). **A gate, not an average:** power rush only counts
+    against a double as far as double teams lets it.
 22. **Speed rush:** read alone for speed and bend moves (today averaged with technique rush).
 23. **Lead block:** the fullback or tight end leading through the hole.
 24. **Break sack:** shaking a rusher who has a hand on him.
@@ -85,8 +93,9 @@ Every number is a placeholder. Rob approves the plan in your session before you 
 - Group mental-error odds and side chemistry limiting play complexity (#87).
 
 ## Data and labels
-- `ratings.json`: trucking's label becomes **"Leg drive"**; **double teams moves to the Run defence group** (tell the
-  Management build: practice and progression group lists read the groups).
+- `ratings.json`: trucking's label becomes **"Leg drive"**; **finding space becomes Coverage recognition** in the
+  Mental group; **double teams moves to the Run defence group**. The Management build makes the ratings.json group
+  changes (its practice, progression and position weights read the groups and keys); the 3d session makes the labels.
 - The goes-for-sack tendency's high end reads **"Hunts sacks"**.
 
 ## The rating-effect test (standing soak check, Rob 2026-11-23)
