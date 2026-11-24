@@ -9,6 +9,7 @@
 #include "footballmgmt/duties.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/sim_team.h"
+#include "footballmgmt/tendencies.h"
 #include "footballsim/game.h"
 
 using namespace fmgmt;
@@ -74,7 +75,8 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     auto tend = [&](const std::string& id, const char* key) {
         const Player* p = L.w.player(id);
         REQUIRE(p);
-        return std::clamp(p->tendencies[static_cast<std::size_t>(L.w.pd.tendency(key))], 0, 100);
+        // tendencies are 1-20 on the card (#74); the bridge sends them on the sim's 0-100 after the game plan's lean
+        return fsim::tendency_100(effective_tendency(L.w, L.A, *p, key));
     };
     const std::string& back = r.person[fsim::kPersonReceiver + 4];
     CHECK(t.receivers[4].patience == tend(back, "patience"));
