@@ -179,16 +179,16 @@ coverage footwork (explained below; technique rush is implemented).
 | 57 | Power rush | power moves | power | keep |
 | 58 | Technique rush | technique, finesse | hands and moves | keep |
 | 59 | Get-off | the rusher's first step | get-off | keep; also the stunt's looper (speed stands in today) |
-| 60 | Double teams | nothing | against two blockers | **Rob: a run-stop rating, moves to Run defence; read on both.** Anchor is holding against one, double teams against two. On the rush it raises the chance of getting through a double (still a disadvantage): high double teams + high power rush beats a double more often than power rush alone |
+| 60 | Double teams | nothing | against two blockers | **Rob: a run-stop rating, moves to Run defence; read on both.** Anchor is holding against one, double teams against two. On the rush it **unlocks power rush against a double**: low double teams with high power rush still gets crushed; both high gets through more often (still a disadvantage) |
 | 61 | Block shedding | getting off blocks | shedding | keep |
 | 62 | Tackling | tackles | tackling | keep |
 | 63 | Hit power | big hits, forced fumbles | hit power | keep |
 | 64 | Pursuit | angles to the carrier | pursuit | keep |
-| 65 | Anchor | DL holding the point | anchor | keep |
+| 65 | Anchor | DL holding the point; blockers use pass block power instead | not getting pushed back | **Rob: offensive and defensive linemen, not getting pushed back;** blockers read anchor, not pass block power |
 | 66 | Man coverage | man | man | keep |
 | 67 | Zone coverage | nothing | zone | zone landmarks, handing off routes, breaking on throws in his zone |
 | 68 | Press | the jam | press | keep |
-| 69 | Coverage footwork | nothing | backpedal, quick breaks (slot) | off coverage and breaking on short routes |
+| 69 | Coverage footwork | nothing | backpedal, quick breaks (slot) | **Rob: keep, as coverage technique** (the defender's counterpart to routes; agility is the body) |
 | 70 | Flip hips | nothing | turning to run (outside) | verticals and double moves |
 | 71 | Pass breakups | averaged into defenders' ball skills | breakups | read alone: the breakup chance |
 | 72 | Interceptions | averaged into defenders' ball skills | picks | read alone: the pick chance |
