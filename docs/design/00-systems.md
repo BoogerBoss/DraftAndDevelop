@@ -405,7 +405,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   lists** (IR, PUP, NFI, suspended only; counters; sorted by earliest return; designation window, readiness odds,
   rehab progress; highlighted when available next week; the same view as the Roster page's Reserve tab), **At risk**
   (wear, fatigue, proneness), **League** (opponents first).
-- **Injury report (04 P3):** published league-wide; **No injury-report lies (Rob 2026-11-24):** every team, yours included, lists each player's true status as its doctors read it (#10's bending dropped); players react by
+- **Injury report (04 P3):** published league-wide; **Under review in #94** (Rob 2026-11-24: "there are no injury report lies"; #10's bending is on hold until #94 settles it); players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
   **In-game energy** (0–100): each play costs what he did (uninvolved 0.5 · light 1 · normal 3.5 · hard 6 · a long run
@@ -1353,6 +1353,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     "minor can return at higher risk; major can't"): the knock on the play, leaving the field, the medical check and
     return odds, **playing hurt** with a rating drop that **toughness** reduces (#89), the backup coming in, and how the
     sim hands it to management's injury model (#33). With the 3d session.
+94. **Injury report rework** (Rob 2026-11-24, next in the design order): the whole published injury report (04 P3,
+    #10 §2, #82): what each status means, who sets it on which day, what the league and opponents learn, the doctor's
+    read and its fog, how players react, and whether any team can shade it. Starts from Rob's "there are no injury
+    report lies": #53 is dropped and the built bending (about 1 in 10 shown one step better, AI teams only, a
+    "caught" mark) is on hold, not yet removed (queue item 24 waits for this).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
