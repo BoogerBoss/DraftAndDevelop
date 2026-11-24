@@ -1128,6 +1128,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     beat (national insider, local beat writer, analytics writer, hot-take host). They break news and rumours with
     their own track record, make wrong calls, publish their own power rankings and grades, and remember how you treat
     them (press conferences, leaks). Ties to the media approval group (#41).
+    **Approved 2026-11-24** (proposals/55-reporters.md): a beat writer per team plus six national voices (two insiders,
+    analytics writer, old-school columnist, hot-take host, draft analyst) as people with **no new ratings** (Relationships
+    = what he hears; professionalism and ego = how right he is; a lean from the job). Public rumours carry bylines and
+    per-reporter track records (accuracy = the leak × the reporter). The three graders grade and rank, with a consensus.
+    Light ties with you (headline wording, question difficulty); media approval reads them weighted by reach. Press
+    conferences: post-game and big-move, big moments only, separate and delegable, both yours by default.
 56. **Player social posts and reactions** (Rob 2026-11-21, from #10): players react publicly to trades, signings,
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists

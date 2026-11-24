@@ -103,3 +103,6 @@ likely to be fired (#16).
    (#5's notable ties) · **Staff** (staff ties with you) · **Agents** (#42); each group's Why? links to the tab
    behind it (Players → Locker room, Staff → Staff). **Rob: yes, a tab.**
 
+**Refined by #55 (Rob 2026-11-24):** Media approval reads the **reporters' ties with you, weighted by reach** (your beat
+writer ×3, national voices ×2, other beat writers ×0.5); the fading event reasons (press answers, incidents, results)
+land on those ties. Same pattern as Staff.

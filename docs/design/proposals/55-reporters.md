@@ -1,6 +1,6 @@
 # #55 The media: reporters as people — proposal (third draft)
 
-_Status: **Rob 2026-11-24: Q1, Q2, Q3 yes; Q5 yes (post-game and big-move press conferences both at big moments only); Q4 open.** Third draft. Rob's feedback so far:
+_Status: **Rob 2026-11-24: Q1, Q2, Q3 yes; Q4 the light version (ties with you); Q5 yes (both press conference kinds at big moments only). Approved.** Third draft. Rob's feedback so far:
 - the first draft (555998e, 38 reporters with ties, a Media tab) was too much, so simplify;
 - **post-game and big-move press conferences are separate, each delegable, and both start with you;**
 - **"there are no injury report lies"**, so nothing here reads them (the report itself is being reworked in #94);
@@ -114,7 +114,12 @@ own staff, and their press conferences work the same way.
 1. **Yes:** a beat writer per team plus six national voices.
 2. **Yes:** accuracy = the leak × the reporter, with bylines and per-reporter track records.
 3. **Yes:** the three graders are people; the consensus is the headline ranking.
-4. **Open:** ties with you, or not.
+4. **The light version:** each reporter holds a tie with you in #5's store (one person model), moved by your press
+   answers, how you treat players and coaches, incidents and firing a popular coach. It words his headlines about you
+   and sets how hard his questions are; it never changes what he hears, how right he is or his grades. **Media
+   approval reads these ties, weighted by reach** (your beat writer ×3, national voices ×2, other beat writers ×0.5,
+   placeholders), like Staff reads staff ties; #41's event reasons land on the ties. Each reporter's page shows his
+   tie with you. No new screen. **Overrides the Principles' "no ties" and Part E.**
 5. **Yes, and big moves too:** both kinds of press conference happen only at big moments (big games; big trades,
    signings, firings, a head coach hire).
 
