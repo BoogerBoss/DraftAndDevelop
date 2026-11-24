@@ -18,6 +18,13 @@ struct CarrierRatings {
     int balance = 75;       // stays up through a grip, falls forward instead of being spun down
     int reach_for_it = 50;  // tendency: stretches the ball out for the line to gain (fumble risk) <-> covers it up
     int seeks_contact = 50; // tendency (#74): lowers the shoulder, fights for yards <-> avoids the hit (jukes, steps out)
+    // #89 T2-25: the three power moves apart. -1 = not supplied: as before (the stiff arm and the legs churning
+    // through contact read break tackle; the pile, trucking).
+    int stiff_arm = -1; // the stiff-arm move: the shove, and how much it keeps tacklers off him
+    int leg_drive = -1; // the card's leg drive (was trucking): the truck move, legs churning through contact, the pile
+    int stiff_r() const { return stiff_arm < 0 ? break_tackle : stiff_arm; }
+    int churn_r() const { return leg_drive < 0 ? break_tackle : leg_drive; } // the reads break tackle had
+    int pile_r() const { return leg_drive < 0 ? trucking : leg_drive; }      // the reads trucking had
 };
 
 struct TacklerRatings {

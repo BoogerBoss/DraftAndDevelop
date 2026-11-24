@@ -2032,7 +2032,7 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   | Closing over 6 m/s | +0.05 |
   | Juke in front | +0.12 under control, +0.45 out of control |
   | Spin | +0.12 |
-  | Stiff-arm in front | +0.10 |
+  | Stiff-arm in front | +0.10 x sa (below) |
   | Dive | -0.10 |
   | Lunge | +0.22 per m |
   | From a block | +0.15 |
@@ -2045,9 +2045,9 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   |---|---|
   | From the side | +0.1 |
   | From behind | -0.05 |
-  | Stiff-arm | -0.25 |
+  | Stiff-arm | -0.25 x sa |
   | Spin | -0.2 |
-  | Truck | -0.15 x carrier mass / tackler mass x (0.25 + trucking) |
+  | Truck | -0.15 x carrier mass / tackler mass x (0.25 + leg drive) |
 - **The grip** is a spring between them:
   - **Wrap:** stiffness 20000, breaks at 2700 + 2800 x tackling N.
   - **Arm:** stiffness 10000, breaks at 1600 + 1200 x tackling N.
@@ -2057,14 +2057,21 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   (0.003 + 0.02 x (1 - ball security)) x closing speed / 6 x (0.6 + 0.8 x hit power). The
   nearest player recovers.
 - **Carrier:**
-  - **Strength:** base x (1.1375 + c x 0.25 x (break tackle - 0.75)) and drive x (1.1 + c x 0.2 x
-    (break tackle - 0.75)) (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle).
+  - **Strength:** base x (1.1375 + c x 0.25 x (leg drive - 0.75)) and drive x (1.1 + c x 0.2 x
+    (leg drive - 0.75)) (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle). The truck move: drive 1.2 + 0.3 x leg
+    drive, base 1.2 + 0.4 x leg drive.
   - **Juke:** drive 2.35 + c x (elusiveness - 0.75), traction 1.675 + c x 0.5 x (elusiveness -
     0.75) while it's active (it was 1.6 + elusiveness, 1.3 + 0.5 x elusiveness).
     Each tackler wrapped on him cuts his base to 72%.
   - **Spin out of an arm tackle:** chance 0.3 + c x 0.5 x (elusiveness - 0.75) - k x 0.5 x (tackling -
     0.75), between 5% and 80%.
-  - **Stiff-arm:** shoves tacklers in front within 1.6 m.
+  - **Stiff-arm:** shoves tacklers in front within 1.6 m, with 900 + 900 x stiff arm N.
+  - **The power moves apart** (#89 T2-25): **break tackle** keeps the wrap chance and the grips (it breaks the
+    off-centre and arm tackles); **leg drive** (the card's, the sim's old trucking) is the legs churning through
+    contact, the truck move and the pile; **stiff arm** is the stiff-arm's shove, and its miss and wrap help x sa =
+    1 + 1.5 x (stiff arm - 0.75), at least 0.2. Unsent, stiff arm and the churn play as break tackle and the pile
+    as trucking (sa = 1), as before. Measured (the back, every designed run, seeks contact 80): yards a carry 4.67
+    at leg drive 40, 5.13 at 99; stiff arm 4.99 / 5.15; break tackle 4.79 / 5.23 (base 5.06).
 - **Down:** knocked down by physics (balance), or forward progress: wrapped and under 1 m/s for
   0.75 s.
 - **Grips resolve** (Rob 2026-11-18; T): a tackle doesn't drag on.
@@ -3386,9 +3393,9 @@ not on its own.
 | 27 | Progressions | How well he works his reads: first, second, third, checkdown, on time, in order, no locking on | Read in 14 |
 | 28 | Ball security | Fumbles | Read in 18 |
 | 29 | Vision | Reading holes | Read in 17; returners blended with returns (24) |
-| 30 | Break tackle | Breaking through off-centre and arm tackles | Read in 18 (the stiff arm folded in until #89 T2-25) |
-| 31 | Leg drive | Falls forward, pushes the pile | Read in 18 (as trucking) |
-| 32 | Stiff arm | The stiff-arm move | Not wired yet (#89 T2-25) |
+| 30 | Break tackle | Breaking through off-centre and arm tackles | Read in 18: the wrap chance and the grips (#89 T2-25) |
+| 31 | Leg drive | Falls forward, pushes the pile | Read in 18: the pile, the truck move, legs through contact (#89 T2-25) |
+| 32 | Stiff arm | The stiff-arm move | Read in 18: the shove and its miss and wrap help (#89 T2-25) |
 | 33-37 | Spin, dead leg, jump cut, hurdle, stop and go | Each its own move | Blended into one elusiveness, read in 18 and 24. Each alone: not wired yet (#89 T3-32) |
 | 38 | Catching | Hands | Read in 15 |
 | 39 | Catch in traffic | Every non-spectacular catch with a hit coming | Read in 15: the contested catch and the swipe (#89 T2-17) |

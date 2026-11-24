@@ -84,6 +84,14 @@ struct SkillRatings {
     // skills does both, as before.
     int catch_traffic = -1;
     int traffic_r() const { return catch_traffic < 0 ? ball_skills : catch_traffic; }
+    // #89 tier 2 (25): the carrier's stiff arm and leg drive (the card's, was trucking) apart; -1 = not supplied
+    // (CarrierRatings, contact.h, says what each falls back to).
+    int stiff_arm = -1, leg_drive = -1;
+    template <class F> void each_physical_split(F f)
+    {
+        for (int* v : {&stiff_arm, &leg_drive})
+            if (*v >= 0) f(*v);
+    }
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {

@@ -87,6 +87,8 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.receivers[4].patience == tend(back, "patience"));
     CHECK(t.receivers[4].bounce == tend(back, "bounce"));
     CHECK(t.receivers[4].seeks_contact == tend(back, "seeks_contact"));
+    CHECK(t.receivers[4].stiff_arm == rating(L.w, *L.w.player(back), "stiff_arm")); // #89 T2-25
+    CHECK(t.receivers[4].leg_drive == rating(L.w, *L.w.player(back), "trucking"));
     CHECK(t.receivers[2].over_middle == tend(r.person[fsim::kPersonReceiver + 2], "over_the_middle"));
     const std::string& corner = r.person[fsim::kPersonDefender];
     CHECK(t.defenders[0].ball_hawk == tend(corner, "ball_hawk"));

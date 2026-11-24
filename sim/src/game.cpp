@@ -49,6 +49,7 @@ void take(SkillRatings& r, int d)
         *v = lower(*v, d);
     r.each_technical_split([&](int& v) { v = lower(v, d); });
     r.each_mental_split([&](int& v) { v = lower(v, d); });
+    r.each_physical_split([&](int& v) { v = lower(v, d); });
 }
 void take(LinemanRatings& r, int d)
 {

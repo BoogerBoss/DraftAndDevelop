@@ -787,3 +787,49 @@ TEST_CASE("#89 T2-24: break sack: a QB who shakes the hand off takes fewer sacks
     CHECK(hi.second > lo.second * 1.3);
     CHECK(hi.first < lo.first * 0.9);
 }
+
+TEST_CASE("#89 T2-25: stiff arm and leg drive: unsupplied they play as break tackle and trucking; supplied so, nothing changes")
+{
+    CarrierRatings c;
+    c.break_tackle = 62;
+    c.trucking = 81;
+    CHECK(c.stiff_r() == 62);
+    CHECK(c.churn_r() == 62);
+    CHECK(c.pile_r() == 81);
+    for (int k = 0; k < 2; ++k)
+        for (Coverage cv : {Coverage::Cover1, Coverage::Cover3})
+            for (int i = 0; i < 30; ++i) {
+                PassSetup a = setup(i % 13, cv, 97300 + std::uint64_t(i) * 13);
+                if (k == 1) a.run = i % int(run_book().size());
+                PassSetup b = a;
+                for (SkillRatings& r : b.receivers) {
+                    r.stiff_arm = r.break_tackle; // (75 = trucking: leg drive takes both)
+                    r.leg_drive = r.trucking;
+                }
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T2-25: the back's power moves: leg drive and stiff arm each gain yards, break tackle still breaks the wraps")
+{
+    auto at = [](int sa, int ld, int bt) {
+        return carries(40, 99900, [=](PassSetup& s) {
+            SkillRatings& b = s.receivers[4];
+            b.stiff_arm = sa;
+            b.leg_drive = ld;
+            b.break_tackle = bt;
+            b.seeks_contact = 80; // a power runner: more stiff arms and trucks to read
+        });
+    };
+    const double base = at(75, 75, 75);
+    const double sa_lo = at(40, 75, 75), sa_hi = at(99, 75, 75);
+    const double ld_lo = at(75, 40, 75), ld_hi = at(75, 99, 75);
+    const double bt_lo = at(75, 75, 40), bt_hi = at(75, 75, 99);
+    MESSAGE("yards a carry (base " << base << "): stiff arm 40 / 99 " << sa_lo << " / " << sa_hi << "; leg drive " << ld_lo << " / " << ld_hi
+                                   << "; break tackle " << bt_lo << " / " << bt_hi);
+    CHECK(sa_hi > sa_lo + 0.1);
+    CHECK(ld_hi > ld_lo + 0.2);
+    CHECK(bt_hi > bt_lo + 0.1);
+}

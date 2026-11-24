@@ -285,6 +285,7 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
         *v -= d;
     r.each_technical_split([&](int& v) { v -= d; });
     r.each_mental_split([&](int& v) { v -= d; });
+    r.each_physical_split([&](int& v) { v -= d; });
     return r;
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)

@@ -1822,8 +1822,18 @@ std::vector<Row> rows()
     // The back.
     add("speed", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::speed));
     add("the five jukes", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::elusiveness));
-    add("break tackle", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::break_tackle));
-    add("leg drive (trucking)", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::trucking));
+    // #89 T2-25: the three power moves apart (stiff arm and leg drive sent at what they played as, then one +20)
+    auto power = [](int which) {
+        return [which](Team& t, bool) {
+            SkillRatings& b = t.receivers[4];
+            b.stiff_arm = b.break_tackle;
+            b.leg_drive = b.trucking;
+            (which == 0 ? b.break_tackle : which == 1 ? b.leg_drive : b.stiff_arm) += 20;
+        };
+    };
+    add("break tackle", "back", "yards a carry", &G::ypc, 1, power(0));
+    add("leg drive", "back", "yards a carry", &G::ypc, 1, power(1));
+    add("stiff arm", "back", "yards a carry", &G::ypc, 1, power(2));
     add("balance", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::balance));
     add("vision", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::vision));
     add("ball security", "back", "turnovers", &G::to, -1, back(&SkillRatings::ball_security));

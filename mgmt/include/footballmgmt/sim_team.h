@@ -107,6 +107,8 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));
     s.break_tackle = x.r("break_tackle");
     s.trucking = x.r("trucking");
+    s.leg_drive = x.r("trucking"); // #89 T2-25: the card's Leg drive (key "trucking") takes the churn reads too
+    s.stiff_arm = x.r("stiff_arm");
     s.balance = x.r("balance");
     s.reach_for_it = x.tend("reach_for_it");
     s.willingness = x.tend("willingness");

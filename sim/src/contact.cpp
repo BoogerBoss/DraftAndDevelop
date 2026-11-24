@@ -14,6 +14,7 @@ namespace {
 // 2026-11-21): the carrier's share is back to full (0.4 flattened every carrier, returners too).
 constexpr Scalar kCarrierSoft = Scalar(1.0);
 constexpr Scalar kTacklerWeight = Scalar(1.3);
+constexpr Scalar kStiffArm = Scalar(1.5); // #89 T2-25: the stiff arm's help x(1 + 1.5 x (stiff arm - 0.75))
 constexpr Scalar kK(double v) { return static_cast<Scalar>(v); }
 
 
@@ -229,8 +230,8 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
         case CarrierMove::Truck:
             if (active) {
                 pad = Scalar(-0.45);
-                drive = Scalar(1.2) + Scalar(0.3) * unit(cr_.break_tackle);
-                base = Scalar(1.2) + Scalar(0.4) * unit(cr_.break_tackle);
+                drive = Scalar(1.2) + Scalar(0.3) * unit(cr_.churn_r()); // (#89 T2-25: leg drive)
+                base = Scalar(1.2) + Scalar(0.4) * unit(cr_.churn_r());
                 stick = fwd;
             }
             break;
@@ -257,7 +258,7 @@ Input ContactSystem::carrier_input(const Input* human, Vec2 ai_stick)
     // each tackler wrapped around his legs makes him easier to put down.
     // #34 step 3: x(1.1375 + 0.12 x (break tackle - 0.75)) and x(1.1 + 0.1 x ...) - the same at 75, half
     // the spread (it was 0.95 + 0.25 x / 0.95 + 0.2 x break tackle).
-    const Scalar bt = unit(cr_.break_tackle) - Scalar(0.75);
+    const Scalar bt = unit(cr_.churn_r()) - Scalar(0.75); // (#89 T2-25: leg drive, once sent)
     base *= kK(1.1375) + kCarrierSoft * Scalar(0.25) * bt;
     drive *= kK(1.1) + kCarrierSoft * Scalar(0.2) * bt;
     base *= std::pow(Scalar(0.72), static_cast<Scalar>(wrapped_by()));
@@ -374,7 +375,9 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
         + (closing > 6 ? Scalar(0.05) : Scalar(0));
     if (active && move_ == CarrierMove::Juke && front > 0) p_miss += controlled ? Scalar(0.12) : Scalar(0.45);
     if (active && move_ == CarrierMove::Spin) p_miss += Scalar(0.12);
-    if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1);
+    // #89 T2-25: the stiff arm's help x sa = 1 + 1.5 x (stiff arm - 0.75), at least 0.2, once it's sent (unsent: 1).
+    const Scalar sa = cr_.stiff_arm < 0 ? Scalar(1) : max(Scalar(0.2), 1 + kStiffArm * (unit(cr_.stiff_arm) - Scalar(0.75)));
+    if (active && move_ == CarrierMove::StiffArm && front > Scalar(0.2)) p_miss += Scalar(0.1) * sa;
     if (move_ == CarrierMove::Dive) p_miss -= Scalar(0.1);
     // A lunge from the edge of his reach misses more than a square-up tackle.
     const Scalar reach_used = length(d.pos - c.pos) - (d.params.radius + c.params.radius + kCloseMargin);
@@ -399,9 +402,9 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     Scalar p_wrap = Scalar(0.65) + kTacklerWeight * Scalar(0.5) * (T - Scalar(0.75)) - kCarrierSoft * Scalar(0.3) * (S - Scalar(0.75)) + (abs(front) < Scalar(0.5) ? Scalar(0.1) : Scalar(0))
         - (front < Scalar(-0.3) ? Scalar(0.05) : Scalar(0));
     p_wrap -= 2 * kHitWrap * hw; // the hitter arrives to hit, not to wrap
-    if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25);
+    if (active && move_ == CarrierMove::StiffArm) p_wrap -= Scalar(0.25) * sa;
     if (active && move_ == CarrierMove::Spin) p_wrap -= Scalar(0.2);
-    if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.trucking));
+    if (active && move_ == CarrierMove::Truck) p_wrap -= Scalar(0.15) * c.params.mass / d.params.mass * (Scalar(0.25) + unit(cr_.pile_r()));
     p_wrap = clamp(p_wrap, Scalar(0.05), Scalar(0.95));
     const bool wrap = !from_block && rng01() < p_wrap; // out of a block it's an arm at best
 
@@ -428,7 +431,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     {
         const Scalar vc = max(Scalar(0), c.vel.x), vt = d.vel.x;
         if (first_grip) {
-            pile_p_ = c.params.mass * vc * (1 + Scalar(0.6) * (unit(cr_.trucking) - Scalar(0.75)));
+            pile_p_ = c.params.mass * vc * (1 + Scalar(0.6) * (unit(cr_.pile_r()) - Scalar(0.75)));
             pile_m_ = c.params.mass;
             grip_stop_ = 0;
         }
@@ -503,7 +506,7 @@ void ContactSystem::after_step()
         last_vx_ = c.vel.x;
         // The pile now: his momentum (x trucking) and everyone holding him - head-on, driving into
         // him; from behind or the side, carried along.
-        Scalar p = c.params.mass * max(Scalar(0), c.vel.x) * (1 + Scalar(0.6) * (unit(cr_.trucking) - Scalar(0.75)));
+        Scalar p = c.params.mass * max(Scalar(0), c.vel.x) * (1 + Scalar(0.6) * (unit(cr_.pile_r()) - Scalar(0.75)));
         Scalar m = c.params.mass;
         live_n_ = live_front_ = 0;
         for (const Tackler& t : tacklers_) {
@@ -604,7 +607,7 @@ void ContactSystem::after_step()
             const Body& d = w_.body(t.id);
             const Vec2 to_t = d.pos - c.pos;
             if (!d.is_down() && length(to_t) < Scalar(1.6) && dot(normalized_or(to_t, {}), forward()) > Scalar(0.2)) {
-                w_.apply_force(t.id, normalized_or(to_t, {1, 0}) * (900 + 900 * unit(cr_.break_tackle)));
+                w_.apply_force(t.id, normalized_or(to_t, {1, 0}) * (900 + 900 * unit(cr_.stiff_r()))); // (#89 T2-25: stiff arm)
             }
         }
     }
