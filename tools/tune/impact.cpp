@@ -1878,7 +1878,12 @@ std::vector<Row> rows()
     add("get-off", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::footwork));
     add("technique rush", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::technique));
     add("power rush", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::power_moves));
-    add("speed rush + technique rush", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::finesse_moves));
+    add("swim and spin (technique rush, #89 T2-22)", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::finesse_moves));
+    // #89 T2-22: the edge's arc (unsent, 75)
+    add("speed rush", "left end", "sacks made", &G::sacks_made, 1, [](Team& t, bool u) {
+        t.rush[0].speed_rush = t.rush[0].speed_rush_r() + 20;
+        if (u) t.rush[3].speed_rush = t.rush[3].speed_rush_r() + 20;
+    });
     add("anchor", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anchor));
     add("play recognition", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anticipation));
     add("speed + acceleration", "left end", "sacks made", &G::sacks_made, 1, end(&LinemanRatings::speed));

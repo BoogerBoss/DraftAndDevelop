@@ -59,7 +59,7 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
     for (int* v : {&s.anticipation, &s.pursuit, &s.hustle}) *v = lower(*v, m);
     s.each_mental_split([&](int& v) { v = lower(v, m); });
     if (s.run_footwork >= 0) s.run_footwork = lower(s.run_footwork, p);
-    for (int* v : {&s.run_technique, &s.run_power})
+    for (int* v : {&s.run_technique, &s.run_power, &s.speed_rush})
         if (*v >= 0) *v = lower(*v, t);
 }
 

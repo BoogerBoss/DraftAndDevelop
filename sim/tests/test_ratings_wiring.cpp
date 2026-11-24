@@ -833,3 +833,40 @@ TEST_CASE("#89 T2-25: the back's power moves: leg drive and stiff arm each gain 
     CHECK(ld_hi > ld_lo + 0.2);
     CHECK(bt_hi > bt_lo + 0.1);
 }
+
+TEST_CASE("#89 T2-22: speed rush: unsupplied it plays as 75; supplied so, nothing changes")
+{
+    LinemanRatings l;
+    CHECK(l.speed_rush_r() == 75);
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+        for (int play : {0, 2, 5, 7, 12})
+            for (int i = 0; i < 8; ++i) {
+                PassSetup a = setup(play, c, 97700 + std::uint64_t(i) * 13 + std::uint64_t(play));
+                if (i % 4 == 0) a.run = i % int(run_book().size());
+                PassSetup b = a;
+                for (LinemanRatings& r : b.rush) r.speed_rush = 75;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T2-22: speed rush: the edges' arc gets home")
+{
+    auto at = [](int sr) {
+        double plays = 0, sacks = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 70; ++i) {
+                    PassSetup s = setup(play, c, 99500 + std::uint64_t(i) * 37 + std::uint64_t(play) * 7 + std::uint64_t(c) * 601);
+                    s.rush[0].speed_rush = s.rush[3].speed_rush = sr;
+                    const PassReport r = PassPlay(s).run();
+                    plays += 1;
+                    sacks += r.outcome == PassOutcome::Sack;
+                }
+        return sacks / plays;
+    };
+    const double lo = at(40), mid = at(75), hi = at(99);
+    MESSAGE("both ends' speed rush 40 / 75 / 99: sacks " << lo << " / " << mid << " / " << hi << " a dropback");
+    CHECK(hi > lo * 1.2);
+}

@@ -1569,6 +1569,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
 - **Pass rush:**
   - **Rusher:** edge rushers arc around the blocker, never deeper than the QB; interior rushers
     go straight through.
+  - **The speed rush** (#89 T2-22): an edge's arc and bend read **speed rush** - his drive on the arc (hands not
+    on yet, no move) x (1 + 0.6 x (speed rush - 0.75)), and the hand fight when they meet tilts his way by 0.6 x
+    (speed rush - 0.75) (it's blocker technique - rusher technique +- 0.3). The moves (swim, spin, long arm) keep
+    technique rush and power rush. Speed rush above 75 is pulled toward 75 like the other line ratings
+    (kLineSpread). Unsent: 75 (every arc the same). Measured (both ends, every play, Cover 1 / 2 / 3 / 4): sacks
+    1.5% of dropbacks at speed rush 40, 2.3% at 75, 3.5% at 99.
   - **Moves:** bull rush, swim, spin and long arm, chosen by style. A rusher reads the blocker's
     cues (hands out, leaning): a cue adds weight to the move that beats it, and he may jump on
     it early.
@@ -3411,9 +3417,9 @@ not on its own.
 | 52-53 | Run block technique, footwork | Run blocking | Read in 16, 17 on designed runs (#89 D) |
 | 54 | Lead block | The fullback or tight end leading through the hole | Not wired yet (#89 T2-23) |
 | 55 | Blocking in space | Stalk blocks, return blocks | Read in 17, 24. Screens, receivers on runs: not wired yet (#89 T2-27) |
-| 56 | Speed rush | Speed and bend | Blended with technique rush (16). Alone: not wired yet (#89 T2-22) |
+| 56 | Speed rush | Speed and bend | Read in 16: the edge's arc and the corner (#89 T2-22) |
 | 57 | Power rush | Power moves | Read in 16 |
-| 58 | Technique rush | Hands and moves | Read in 16 |
+| 58 | Technique rush | Hands and moves | Read in 16 (the swim and spin alone since #89 T2-22; was averaged with speed rush) |
 | 59 | Get-off | The rusher's first step | Read in 16 |
 | 60 | Double teams | Holding up against two blockers; a gate on power rush against a double | Not wired yet (#89 T2-21) |
 | 61 | Block shedding | Getting off blocks | Read in 16, 17, 24 |

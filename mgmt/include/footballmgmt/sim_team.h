@@ -195,7 +195,8 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.power_moves = x.r("power_rush");
     l.anchor = x.r("anchor");
     l.goes_for_sack = x.tend("goes_for_sack");
-    l.finesse_moves = clamp100(x.avg({"speed_rush", "technique_rush"}));
+    l.finesse_moves = x.r("technique_rush"); // #89 T2-22: the moves read technique rush alone ...
+    l.speed_rush = x.r("speed_rush");        // ... the arc and the corner, speed rush
     l.penalties = x.penalties();
     l.scheme = x.r("scheme_discipline"); // #89 G
     l.consistency = x.hidden("consistency");

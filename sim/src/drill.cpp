@@ -13,6 +13,8 @@ namespace {
 constexpr Scalar kCounterK = Scalar(0.8);        // #34 step 4: the counter's weight on technique and on the move's skill
 constexpr Scalar kPunchK = Scalar(0.8);          // #89 D: pass block power's weight on a punch counter (as technique's)
 constexpr Scalar kPunchPop = Scalar(1.6);         // #89 D: power's weight on the punch's force (x1.38 at 99, x0.44 at 40)
+constexpr Scalar kSpeedArc = Scalar(0.6);    // #89 T2-22: the edge's drive on his arc x(1 + 0.6 x (speed rush - 0.75))
+constexpr Scalar kSpeedCorner = Scalar(0.6); // #89 T2-22: ... and the hand fight at the corner - 0.6 x (speed rush - 0.75)
 constexpr Scalar kRunDrive = Scalar(0.5);        // #89 D: run block power's weight on a run block's roll (as strength's)
 constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
 constexpr Scalar kInteriorGrip = Scalar(1.6);
@@ -85,7 +87,7 @@ LinemanRatings line_play_ratings(const LinemanRatings& in)
 {
     LinemanRatings r = in;
     // (#34 round 2, Rob 2026-11-20: above 75 only - a poor lineman keeps his full cost.)
-    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor})
+    for (int* v : {&r.strength, &r.footwork, &r.technique, &r.balance, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor, &r.speed_rush})
         if (*v > 75) *v = static_cast<int>(std::lround(75 + kLineSpread * Scalar(*v - 75)));
     return r;
 }
@@ -502,6 +504,8 @@ Input RushPair::apply_move(Input in, Vec2 qb)
 
     // A double team (Rob 2026-11-20): two bodies on him - the blocker's drive x (1.1 + 0.25 x the
     // helper's strength) and base x 1.25, the rusher's drive x 0.85.
+    // #89 T2-22: the speed rush - an edge on his arc, hands not on yet, gets there faster.
+    if (edge_ && !run_ && !engaged() && move_.move == RushMove::None) r_drive *= 1 + kSpeedArc * (unit(rr_.speed_rush_r()) - Scalar(0.75));
     if (pass_help_) {
         b_drive *= Scalar(1.1) + Scalar(0.25) * help_strength_;
         b_base *= Scalar(1.25);
@@ -565,7 +569,9 @@ void RushPair::engage(Scalar at)
         }
     }
 hands:
-    const Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
+    Scalar edge = unit(br_.technique) - unit(rr_.technique) + w_.rng().next_range(-0.3, 0.3);
+    // #89 T2-22: an edge's speed rush gets to the corner before the tackle's hands: the fight there tilts his way.
+    if (edge_ && !run_) edge -= kSpeedCorner * (unit(rr_.speed_rush_r()) - Scalar(0.75));
     hands_ = LinkParams{};
     hands_.stiffness = edge > 0 ? 26000 : 15000;
     // Grip strength: who's stronger, who won the hand fight.
