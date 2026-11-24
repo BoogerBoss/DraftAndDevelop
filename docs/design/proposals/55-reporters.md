@@ -5,7 +5,8 @@ _Status: **proposal for Rob's review (2026-11-24), third draft.** Rob's feedback
 - **post-game and big-move press conferences are separate, each delegable, and both start with you;**
 - **"there are no injury report lies"**, so nothing here reads them (the report itself is being reworked in #94);
 - **add people back for accuracy:** public rumours should be as accurate as the reporter who carries them, not one
-  fixed number.
+  fixed number;
+- **no new ratings:** reporters use what every person already has.
 
 Group 7, the outward layer, after #63 (approved). Every number is a placeholder to tune._
 
@@ -31,16 +32,22 @@ Group 7, the outward layer, after #63 (approved). Every number is a placeholder 
 | **Hot-take host** | 1 | the league | loud; repeats rumours bigger than they are; big swings |
 | **Draft analyst** | 1 | prospects | mock drafts and the public draft board (#38) |
 
-- **Two ratings (1–20):** **Sources** (how much leaks to him, and how early) and **Judgement** (how well he tells a real
-  story from an agent talking it up or an old one). Plus his **lean** (old-school, analytics, hot take, neutral).
+- **No new ratings (Rob 2026-11-24).** He uses what every person already has:
+  - **What he hears** = the existing **Relationships** rating (02 P9: "agents, GMs, FA appeal, media"): how much
+    leaks to him, and how early.
+  - **How right he is** = his **professionalism** trait: a careful reporter tells a real story from an agent talking
+    it up or an old one; a careless one runs it as he hears it. **Ego** makes him run it bigger.
+  - His **lean** (old-school, analytics, hot take, neutral) comes with his job, not a rating.
+  - The cast is generated to fit: insiders high Relationships and professionalism; the hot-take host high ego, low
+    professionalism.
 - Outlets are only names on bylines (fictional). Reporters are generated, can move up (beat writer → national) and
   retire.
 
 ## Part B: public rumours and their accuracy (#63)
 - **A leak reaches a reporter, and he decides whether and how to run it.** Who hears it: the beat writer of the teams
-  involved and, by their Sources, the insiders.
+  involved and, by their Relationships, the insiders.
 - **Accuracy = the leak × the reporter.** The leaker sets what's underneath (#63: a front office's own leak is
-  usually true; an agent's may be inflated; an ended talk is stale). The reporter's **Judgement** decides how much of
+  usually true; an agent's may be inflated; an ended talk is stale). The reporter's **professionalism** decides how much of
   that gets through: a good insider spots an agent talking it up and runs it straight or not at all; the hot-take
   host runs it bigger (#63 Inflated).
 - **Bylines and track records:** every public rumour shows who reported it ("Per J. Marsh"), and #63's track record is
@@ -81,16 +88,17 @@ own staff, and their press conferences work the same way.
 - The three graders differ by a letter or two on a typical deal, and none is right most often over 20 seasons.
 
 ## Build notes
-- Reporters as people (role `media`) with Sources, Judgement, lean and beat; generation and careers in data.
-- #63: a public rumour gains a reporter; accuracy from the leak and his Judgement; track records per reporter.
+- Reporters as people (role `media`) with the existing Relationships rating and personality, a lean and a beat; generation and careers in data.
+- #63: a public rumour gains a reporter; accuracy from the leak, his professionalism and ego; track records per reporter.
 - #72, #76 and power rankings computed per grader, plus a consensus.
 - Press conferences: two kinds with their own triggers and delegation (default: you), your tone, the PR director as a
   delegate for big moves.
 - Exports: bylines, reporter pages, three grades and rankings.
 
 ## Questions for Rob
-1. **The cast:** a beat writer per team plus six national voices, as people with Sources, Judgement and a lean?
-2. **Accuracy = the leak × the reporter:** what's underneath comes from the leaker (#63), and the reporter's Judgement
+1. **The cast:** a beat writer per team plus six national voices, as people using the existing Relationships rating
+   (what he hears) and professionalism and ego (how right he is), plus a lean from the job?
+2. **Accuracy = the leak × the reporter:** what's underneath comes from the leaker (#63), and the reporter's professionalism
    decides how straight it reaches the public; bylines and per-reporter track records?
 3. **The three graders are people** (analytics writer, old-school columnist, hot-take host), each grading and ranking
    through his lean, with a consensus ranking?
