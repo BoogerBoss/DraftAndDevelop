@@ -1,6 +1,6 @@
 # #63 Rumours as one system — proposal
 
-_Status: **proposal for Rob's review (2026-11-24).** Group 7, the outward layer: #63 first, then #55 reporters and
+_Status: **Rob's answers 2026-11-24: Q1, Q2, Q6 yes; Q4 no (no testing: rumours are headlines you read); Q5 no (no planting by anyone: only real leaks); Q3 open.** See "Rob's answers" at the end; they override Parts E and F. Group 7, the outward layer: #63 first, then #55 reporters and
 #56 players' posts, which plug into it as sources. Every number is a placeholder to tune. Built on #10 §6 (rumours from
 real activity), #42 (agent leaks), #5 (ties), #41 (media approval), #24 (likelihood words), 09 5b (the trade block's
 Rumours filter), 02 E4 (poisoning the water)._
@@ -144,3 +144,14 @@ fog, test them by calling, and plant by their Media trait.
 - **Reporter credibility rankings:** a public league table of which reporters' calls come true, with #55.
 - **Deadline-day and draft-day rumour mill:** a live rumour ticker during the live events (09 5c), with #38.
 - **Denials and "no comment":** your public answers to rumours about your team, as part of #55's press questions.
+
+## Rob's answers (2026-11-24)
+1. **Yes:** rumours come only from real activity.
+2. **Yes:** accuracy by source with a track record; GM tips read through your tie with that GM.
+3. **Open:** Rob asked for private vs public to be explained.
+4. **No testing.** Part E is cut: rumours are **headlines** you read, with their source and word. Ordinary trade calls
+   and talks with agents still happen as they do now; they're not a rumour tool.
+5. **No planting by anyone** (you, AI GMs). Part F is cut, and with it the **False** truth. Rumours are **real leaks
+   only**: True, Stale, or Inflated (an agent talking it up, built in #42; later a hot-take outlet, #55).
+6. **Yes:** the effects in Part G (morale, fans, AI calls, free agents' asks). "Caught plants" leaves #41's media reasons.
+
