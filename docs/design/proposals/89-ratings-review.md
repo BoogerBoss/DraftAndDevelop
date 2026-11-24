@@ -125,6 +125,15 @@ coverage footwork (explained below; technique rush is implemented).
 - **Double teams (Rob):** moves to the **Run defence** group and is read on runs and passes; anchor = against one,
   double teams = against two (row 60).
 
+## Rob's answers, round 2 (2026-11-23)
+- **Q1:** every rating has a definition, so **wire them all** (no interim overall rule needed unless wiring lags).
+- **Q3 split the blurred reads:** yes. **Q4 tier order:** yes. **Q7 rating-effect test:** yes, standing soak check.
+- **Q5 toughness:** less wear per hit, **and playing through an in-game injury without the usual drop** (the sim needs
+  an in-game knock state for this).
+- **Q8:** backlog #91 hidden traits review and #92 overall formula review added.
+- Open: agility vs change of direction (examples sent), anchor vs strength, pass block power's job now that anchor
+  takes "not getting pushed back".
+
 ## Appendix: every rating (Rob 2026-11-23)
 "Now" = what reads it today (sim field via `sim_team.h`, or management). "Meant" = 02's definition. "Do" = recommendation.
 
@@ -138,7 +147,7 @@ coverage footwork (explained below; technique rush is implemented).
 | 6 | Strength | line play, blocking, contact | strength | keep |
 | 7 | Jumping reach | nothing | high-pointing | contested and high balls, breakups, batted balls, kick blocks |
 | 8 | Stamina | in-game energy | in-game energy | keep |
-| 9 | Toughness | management: injuries | plays through pain, wear (#32) | keep in management; buy-in moves it; field use with #32 |
+| 9 | Toughness | management: injuries | plays through pain, wear (#32) | **Rob: less wear per hit, and plays through an in-game injury without the usual drop;** buy-in moves it |
 | 10 | Recovery | management: weekly fatigue | mid-week fatigue | **Rob: also in-game, how fast he gets energy back between plays** (stamina = what a play costs him) |
 | 11 | Anticipation | reactions; averaged with play recognition, finding space or pre-snap by position; QB alone | reacting before it develops | read alone; chemistry moves it |
 | 12 | Play recognition | run/pass keys, DL reads, QB's rotation read | diagnosing the play | read alone; add play-action and screen keys |

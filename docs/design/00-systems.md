@@ -1336,6 +1336,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 90. **Momentum** (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
     scores) that lift or sink a side for a stretch; **leadership** dampens a bad swing and amplifies a good one. Odds
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
+91. **Hidden traits review** (Rob 2026-11-23, from #89): consistency, concentration, clutch and penalty proneness
+    get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
+92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
+    overall from the rating-effect test so overall, value and pay track what wins on the field.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
