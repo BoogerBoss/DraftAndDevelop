@@ -304,7 +304,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   AI competing day by day). Promotions can't be blocked; in-season interview requests denied.
   **Other teams' coaches under contract: no contact until the regular season ends, then talks with permission; trades for them only outside the season. Out-of-contract coaches:
   any time. Your own staff can be promoted any time into an open role, or one whose holder you fire** (Rob 2026-11-18).
-  Developing a coach or exec who becomes a head coach or GM elsewhere earns two 3rd-round picks (03 B7).
+  A person on your staff for **3 continuous seasons** who leaves to become a head coach or GM elsewhere earns you two 3rd-round picks (03 B7; Rob 2026-11-24, #13).
 - **Coach relationships (09 5h):** every coach has people he likes (his tree, former colleagues) and people he won't
   work with; after a hire he recommends his people. Liked hires help harmony and share philosophy; disliked ones cause
   friction.
@@ -923,6 +923,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 **Staff and front office**
 13. **Staff loop:** staff mood with visible effects, clinics, raise or resign pressure, how coach salaries are set,
     coach inflow in long saves.
+    **Approved 2026-11-24** (proposals/13-staff-loop.md, Refresh S1-S13 and Rob's answers): staff morale (player words) as
+    a step in the effective-rating chain; morale vs his tie with you; player-coach tie sources now (coach fit, played for
+    him, developed him, fairness, a liked coach fired, scheme fit); staff approval = staff ties (3/2/1) blended with
+    morale; coach promises on #7; requests on the shared cards with Talk; odds not limits; contact with other clubs'
+    coaches once the regular season ends (he joins when his team is done); offsets on; staff pay off the cap; promotion
+    requests as an FYI; staff-hire picks after 3 continuous seasons.
 14. **Analytics system** (merged with #52, Rob 2026-11-20): analytics staff, in-game advice, win probability, an
     advanced-stats catalogue (proposal 14), plus #52's scope: one definition of the AI GM's analytics ↔ old school
     scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.

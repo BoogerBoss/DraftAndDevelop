@@ -1,6 +1,6 @@
 # #13 Staff loop — proposal
 
-_Status: **proposal for Rob's review; written 2026-11-18, refreshed 2026-11-24.** The Refresh section below fits it to
+_Status: **approved by Rob 2026-11-24** (see Rob's answers; written 2026-11-18, refreshed 2026-11-24). The Refresh section below fits it to
 what's been approved since (#5, #7, #24, #41, #44, #60, #63, #87, #88, #89, the consistency review) and **overrides
 the older sections where they differ**. Group 8, first item. Every number is a placeholder to tune._
 
@@ -99,8 +99,10 @@ what you see, soak checks and build notes, read through S1–S12.
    permission) as soon as the regular season ends, including a coach whose team is still in the playoffs; **he can't
    join until his own team's season is done**. No contact before that. (As section 6, confirmed.)
 7. Offsets on: **yes**. Staff pay off the cap: **yes**. Promotion requests as an FYI with Extend or Promise: **yes**.
-   **"Developed by you" for staff-hire picks: open** (Rob asked whether it's a pro rule and whether it applies only at
-   head coach and coordinator level).
+   **Staff-hire picks, edited by Rob:** a person who has been on your staff for **3 continuous seasons** and then
+   leaves to become a **head coach or GM** elsewhere earns you **two 3rd-round picks**. Any role on your staff counts
+   (in practice coordinators, directors of player personnel and assistant GMs). Replaces "2 of his last 3 seasons"
+   (section 5, old Q4) and 03 B7's definition. No diversity condition (our fictional league's rule). **#13 approved.**
 
 **S3b. More player ↔ coach tie sources (proposed 2026-11-24; Rob took scheme fit only):**
 - **Coached him before** (college or another club, from career histories, #68): starts the tie from that history.
