@@ -85,9 +85,31 @@ what you see, soak checks and build notes, read through S1–S12.
    you" = 2 of his last 3 seasons, staff pay off the cap from the Football staff budget, promotion requests as an FYI
    with Extend or Promise?
 
-### Suggested backlog items
-- **Coaching style slider:** the 1–20 Taskmaster ↔ Player's coach style that #87 left to #35, read by coach fit.
-- **Assistant coaches' own ambitions:** coordinators angling for head jobs (interviewing publicly, leaking), with #16.
+### Suggested backlog items (added by Rob 2026-11-24 as #95 and #96)
+- **#95 Coaching style slider:** the 1–20 Taskmaster ↔ Player's coach style that #87 left to #35, read by coach fit.
+- **#96 Assistant coaches' own ambitions:** coordinators angling for head jobs (interviewing publicly, leaking), with #16.
+
+### Rob's answers (2026-11-24)
+1. **Yes:** staff morale as a step in the effective-rating chain.
+2. **Yes,** with more sources asked for (see S3b below, for his review).
+3. **Yes:** staff approval = staff ties with you (3/2/1) blended with staff morale.
+4. **Yes:** coach promises use #7; requests use the shared cards with Talk.
+5. **Yes:** odds instead of limits.
+6. **Contact once the regular season is over, as in the pros:** any club's coach under contract can be contacted (with
+   permission) as soon as the regular season ends, including a coach whose team is still in the playoffs; **he can't
+   join until his own team's season is done**. No contact before that. (As section 6, confirmed.)
+7. **Open:** Rob asked for each part to be explained.
+
+**S3b. More player ↔ coach tie sources (proposed 2026-11-24, for Rob):**
+- **Coached him before** (college or another club, from career histories, #68): starts the tie from that history.
+- **Scheme fit:** a coordinator whose scheme uses his strengths (+) or misuses him (−), from his role fit in the
+  scheme (#3, #26).
+- **Public words:** what the head coach says about him at a post-game press conference he's delegated (#55, #88 C).
+- **Playing hurt:** made to play hurt when he'd rather sit, or sat when he wanted to play (#33 7c, built), on the tie
+  with whoever made the call.
+- **Practice intensity:** a hard-driving camp wears on low work-ethic players (−) and earns respect from high ones (+)
+  (#22).
+- **A title together:** #5's lasting reason, for coaches too.
 
 ## What exists today
 

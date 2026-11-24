@@ -1364,6 +1364,12 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     read and its fog, how players react, and whether any team can shade it. Starts from Rob's "there are no injury
     report lies": #53 is dropped and the built bending (about 1 in 10 shown one step better, AI teams only, a
     "caught" mark) is on hold, not yet removed (queue item 24 waits for this).
+95. **Coaching style slider** (Rob 2026-11-24, from #13): the 1–20 Taskmaster ↔ Player's coach style that #87 left to
+    #35, on every coach, read by coach fit (a player's coaching-style preference against his head coach's style) and
+    shown as words. With #35 (group 10b) or group 8.
+96. **Assistant coaches' own ambitions** (Rob 2026-11-24, from #13): coordinators and position coaches angling for the
+    next job: interviewing elsewhere once the regular season ends, leaks through #63 and #55, a ready coach's morale
+    when he's passed over, and how it shows on his page. Group 8, with #16.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
