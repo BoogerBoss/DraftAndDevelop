@@ -117,6 +117,8 @@ int run_targets(int games); // impact.cpp
 int run_qbstats(int games, int te_level, const char* id); // impact.cpp
 int run_te_split(int games); // impact.cpp
 int run_qbrealism(int games); // impact.cpp
+int run_ratingeffect(int games, bool fast, bool unit); // impact.cpp (#89)
+int g_ratingeffect = 0; bool g_effect_unit = false;
 int run_soak(int qbs, int games_each); // impact.cpp
 int g_soak = 0, g_soak_games = 10;
 int run_line_drill(int reps); // impact.cpp
@@ -1040,6 +1042,8 @@ int main(int argc, char** argv)
         if (!std::strcmp(argv[i], "--qbstats") && i + 1 < argc) g_qbstats = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--te") && i + 1 < argc) g_te_level = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--qbrealism") && i + 1 < argc) g_qbrealism = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--ratingeffect") && i + 1 < argc) g_ratingeffect = std::atoi(argv[i + 1]);
+        if (!std::strcmp(argv[i], "--unit")) g_effect_unit = true;
         if (!std::strcmp(argv[i], "--soak") && i + 1 < argc) g_soak = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--soak-games") && i + 1 < argc) g_soak_games = std::atoi(argv[i + 1]);
         if (!std::strcmp(argv[i], "--levels") && i + 1 < argc) g_levels = argv[i + 1];
@@ -1079,6 +1083,7 @@ int main(int argc, char** argv)
 
     if (g_targets > 0) return run_targets(g_targets);
     if (g_qbrealism > 0) return run_qbrealism(g_qbrealism);
+    if (g_ratingeffect > 0) return run_ratingeffect(g_ratingeffect, g_impact_fast, g_effect_unit);
     if (g_soak > 0) return run_soak(g_soak, g_soak_games);
     if (g_qbstats > 0 && g_te_level < 0) return run_te_split(g_qbstats);
     if (g_qbstats > 0) return run_qbstats(g_qbstats, g_te_level, g_probe ? g_probe : "TE");

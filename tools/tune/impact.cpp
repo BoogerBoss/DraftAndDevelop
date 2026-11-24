@@ -236,6 +236,7 @@ struct GameRow {
     double pf = 0, pa = 0, sacks_allowed = 0, sacks_made = 0;     // points for / against, sacks
     double ypa = 0, ypc = 0, comp = 0, opp_ypa = 0, opp_ypc = 0;  // per game ratios
     double to = 0, opp_to = 0;                                    // turnovers
+    double opp_comp = 0, fg_made = 0, fg_miss = 0, punt_net = 0, kr_start = 0; // the rating-effect check's measures (#89)
 };
 
 GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::function<void(Team&)>& mod)
@@ -265,6 +266,11 @@ GameRow play_game(std::uint64_t seed, int test_team, bool fast, const std::funct
     r.opp_ypc = sb.rush_att ? double(sb.rush_yards) / sb.rush_att : 0;
     r.to = sa.interceptions + sa.fumbles_lost;
     r.opp_to = sb.interceptions + sb.fumbles_lost;
+    r.opp_comp = sb.pass_att ? double(sb.completions) / sb.pass_att : 0;
+    r.fg_made = sa.fg_made;
+    r.fg_miss = sa.fg_att - sa.fg_made;
+    r.punt_net = sa.punts ? double(sa.punt_net_sum) / sa.punts : 0;
+    r.kr_start = sa.kick_returns ? double(sa.kick_return_start_sum) / sa.kick_returns : 0;
     return r;
 }
 
@@ -939,7 +945,7 @@ int run_qbstats(int games, int te_level, const char* id)
         double pk[2][2][3] = {}; // [1.5 s / 2.5 s][end / tackle][depth sum, n, held]
         double pq[2][8] = {};    // pressures [end / tackle][QB depth, rusher depth, n, time, escaped, under centre, play-action, QB inside 5.5 yd]
         double rsep[20][4] = {}; // by route at the catch point: sum, n, tight, the throw's separation
-        double csep = 0, csep_n = 0, sep_pos[5][2] = {}, sep_cov[kCoverageCount][3] = {}; // by target position / by coverage: sum, n (, tight)
+        double csep = 0, csep_n = 0, sep_pos[5][2] = {}, sep_cov[kCoverageCount][4] = {}; // by target position / by coverage: sum, n (, tight, sum at the throw)
         double att = 0, comp = 0, ints = 0, pyds = 0, big = 0, scr_yds = 0, scr_sack = 0, slid = 0, tk_att = 0, tk_miss = 0, ff = 0, plays = 0, pbu = 0, esc = 0, scr_early = 0, car = 0, car_yds = 0, bnc = 0, stepped = 0, before = 0, before_n = 0, punts = 0, fcs = 0, punt_spot = 0; // passing (attempts incl. throwaways), 20+ yd completions
     };
     std::vector<G> out(static_cast<std::size_t>(games));
@@ -1056,7 +1062,7 @@ int run_qbstats(int games, int te_level, const char* id)
                 a.sep_pos[pos][0] += sy; a.sep_pos[pos][1] += 1;
                 const int ro = std::min(19, int(pp.route_of(k)));
                 a.rsep[ro][0] += sy; a.rsep[ro][1] += 1; a.rsep[ro][2] += sy < 1.0; a.rsep[ro][3] += double(std::max(Scalar(0), r.separation_now)) / kMetresPerYard;
-                auto& sc = a.sep_cov[std::size_t(ps.coverage)]; sc[0] += sy; sc[1] += 1; sc[2] += sy < 1.0;
+                auto& sc = a.sep_cov[std::size_t(ps.coverage)]; sc[0] += sy; sc[1] += 1; sc[2] += sy < 1.0; sc[3] += double(std::max(Scalar(0), r.separation_now)) / kMetresPerYard;
             }
             a.rd[k == 4 ? 2 : (r.hot_thrown || r.read_step <= 0) ? 0 : 1] += 1;
             a.by_rcv[std::size_t(k)] += 1;
@@ -1086,7 +1092,7 @@ int run_qbstats(int games, int te_level, const char* id)
         t.sk_unbl += a.sk_unbl; t.sk_knew += a.sk_knew;
         for (int k = 0; k < 3; ++k) { t.sk_n[k] += a.sk_n[k]; t.sk_t[k] += a.sk_t[k]; t.sk_e[k] += a.sk_e[k]; }
         for (int k = 0; k < 5; ++k) for (int j = 0; j < 2; ++j) t.sep_pos[k][j] += a.sep_pos[k][j];
-        for (int k = 0; k < kCoverageCount; ++k) for (int j = 0; j < 3; ++j) t.sep_cov[k][j] += a.sep_cov[k][j];
+        for (int k = 0; k < kCoverageCount; ++k) for (int j = 0; j < 4; ++j) t.sep_cov[k][j] += a.sep_cov[k][j];
         for (int k = 0; k < 20; ++k) for (int j = 0; j < 4; ++j) t.rsep[k][j] += a.rsep[k][j];
         for (int x = 0; x < 2; ++x) for (int y = 0; y < 2; ++y) for (int z = 0; z < 3; ++z) t.pk[x][y][z] += a.pk[x][y][z];
         for (int x = 0; x < 2; ++x) for (int z = 0; z < 8; ++z) t.pq[x][z] += a.pq[x][z];
@@ -1167,7 +1173,7 @@ int run_qbstats(int games, int te_level, const char* id)
         std::printf("\n");
         std::printf("    by coverage:");
         for (int k = 0; k < kCoverageCount; ++k)
-            if (t.sep_cov[k][1] > 0) std::printf(" %s %.2f yd (%.0f%%, tight %.0f%%);", to_string(Coverage(k)), t.sep_cov[k][0] / t.sep_cov[k][1], 100 * t.sep_cov[k][1] / std::max(1.0, t.csep_n), 100 * t.sep_cov[k][2] / t.sep_cov[k][1]);
+            if (t.sep_cov[k][1] > 0) std::printf(" %s %.1f -> %.2f yd (%.0f%%, tight %.0f%%);", to_string(Coverage(k)), t.sep_cov[k][3] / t.sep_cov[k][1], t.sep_cov[k][0] / t.sep_cov[k][1], 100 * t.sep_cov[k][1] / std::max(1.0, t.csep_n), 100 * t.sep_cov[k][2] / t.sep_cov[k][1]);
         std::printf("\n");
     }
     std::printf("under centre %.1f%% of dropbacks (NFL ~20%%); play-action %.1f%% of dropbacks, under centre on %.1f%% of the thrown ones\n", 100 * t.uc / t.drop,
@@ -1684,4 +1690,204 @@ int run_soak(int qbs, int games_each)
         std::fclose(f);
     }
     return 0;
+}
+
+// The rating-effect check (#89 step 0; Rob 2026-11-23, a standing soak check). Each row raises one player's one sim
+// rating by 20 (75 -> 95) on even teams (`--unit`: his whole position group), plays the same seeds with and without it,
+// and measures the outcome that
+// rating should move. A row whose measure doesn't move (under 2 standard errors, in the expected direction) fails:
+// "a rating that moves nothing". The card ratings feeding each sim field are listed (sim_team.h); a blended field
+// lists all its cards. A field the games never read moves nothing at all, not even the score: "not read in games".
+// Writes docs/tuning-ratingeffect.txt (one player) or docs/tuning-ratingeffect-unit.txt. Each wiring step adds its rows.
+namespace effect {
+// One row: a sim field and who carries it. `up(t, unit)` raises it by 20 for the one player, or with unit set for his
+// whole position group (all receivers and the tight end, the five linemen, the four rushers, the three corners, the
+// Mike and the base linebackers), which shows a rating's direction with far fewer games.
+struct Row {
+    const char* cards;   // the card rating(s) that reach this sim field
+    const char* who;     // the player raised
+    const char* measure; // what it should move
+    double GameRow::*m;
+    int sign;            // +1: should rise, -1: should fall
+    std::function<void(Team&, bool)> up;
+};
+using SF = int SkillRatings::*;
+using LF = int LinemanRatings::*;
+std::function<void(Team&, bool)> rcv(SF f)
+{
+    return [f](Team& t, bool u) {
+        if (!u) { t.receivers[2].*f += 20; return; }
+        for (int i = 0; i < 4; ++i) t.receivers[std::size_t(i)].*f += 20;
+        t.tight_end.*f += 20;
+    };
+}
+std::function<void(Team&, bool)> back(SF f) { return [f](Team& t, bool) { t.receivers[4].*f += 20; }; }
+std::function<void(Team&, bool)> guard(LF f)
+{
+    return [f](Team& t, bool u) {
+        if (!u) { t.line[1].*f += 20; return; }
+        for (LinemanRatings& r : t.line) r.*f += 20;
+    };
+}
+std::function<void(Team&, bool)> tackle(LF f)
+{
+    return [f](Team& t, bool u) {
+        if (!u) { t.rush[1].*f += 20; return; }
+        for (LinemanRatings& r : t.rush) r.*f += 20;
+    };
+}
+std::function<void(Team&, bool)> end(LF f)
+{
+    return [f](Team& t, bool u) {
+        t.rush[0].*f += 20;
+        if (u) t.rush[3].*f += 20;
+    };
+}
+std::function<void(Team&, bool)> corner(SF f)
+{
+    return [f](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].*f += 20;
+    };
+}
+std::function<void(Team&, bool)> mike(SF f)
+{
+    return [f](Team& t, bool u) {
+        t.defenders[4].*f += 20;
+        if (u)
+            for (SkillRatings& r : t.backers) r.*f += 20;
+    };
+}
+std::vector<Row> rows()
+{
+    using G = GameRow;
+    std::vector<Row> v;
+    auto add = [&](const char* c, const char* w, const char* me, double G::*m, int sg, std::function<void(Team&, bool)> f) {
+        v.push_back({c, w, me, m, sg, std::move(f)});
+    };
+    // The quarterback (the split ratings start from his decisions / accuracy, as when management doesn't send them).
+    add("arm strength", "QB", "yards an attempt", &G::ypa, 1, [](Team& t, bool) { t.qb.arm += 20; });
+    add("short accuracy", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.acc_short = t.qb.accuracy + 20; });
+    add("medium accuracy", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.acc_medium = t.qb.accuracy + 20; });
+    add("deep accuracy", "QB", "yards an attempt", &G::ypa, 1, [](Team& t, bool) { t.qb.acc_deep = t.qb.accuracy + 20; });
+    add("pocket presence", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.pocket += 20; });
+    add("pre-snap (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.presnap = t.qb.decisions + 20; });
+    add("play recognition (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.recognition = t.qb.decisions + 20; });
+    add("progressions", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.progressions = t.qb.decisions + 20; });
+    add("anticipation (QB)", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.anticipation = t.qb.decisions + 20; });
+    // The X receiver (unit: every receiver and the tight end).
+    add("speed", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::speed));
+    add("short + medium + deep routes", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::route_running));
+    add("catching", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::hands));
+    add("spectacular catch", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::ball_skills));
+    add("ball tracking", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::ball_tracking));
+    add("release", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::release));
+    add("anticipation + finding space", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::anticipation));
+    add("blocking in space", "X receiver", "yards a carry", &G::ypc, 1, rcv(&SkillRatings::blocking));
+    // The back.
+    add("speed", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::speed));
+    add("the five jukes", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::elusiveness));
+    add("break tackle", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::break_tackle));
+    add("leg drive (trucking)", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::trucking));
+    add("balance", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::balance));
+    add("vision", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::vision));
+    add("ball security", "back", "turnovers", &G::to, -1, back(&SkillRatings::ball_security));
+    add("stamina", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::stamina));
+    // The left guard (unit: the five linemen).
+    add("strength", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::strength));
+    add("pass + run block footwork", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::footwork));
+    add("pass + run block technique", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::technique));
+    add("pass + run block power", "left guard", "yards a carry", &G::ypc, 1, guard(&LinemanRatings::power_moves));
+    add("pass block power (as anchor)", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anchor));
+    add("pass block technique + footwork", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::finesse_moves));
+    add("anticipation + pre-snap", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anticipation));
+    add("balance", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::balance));
+    // A defensive tackle (unit: the four rushers) and the left end (unit: both ends).
+    add("strength", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::strength));
+    add("get-off", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::footwork));
+    add("technique rush", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::technique));
+    add("power rush", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::power_moves));
+    add("speed rush + technique rush", "tackle", "sacks made", &G::sacks_made, 1, tackle(&LinemanRatings::finesse_moves));
+    add("anchor", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anchor));
+    add("play recognition", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anticipation));
+    add("speed + acceleration", "left end", "sacks made", &G::sacks_made, 1, end(&LinemanRatings::speed));
+    add("pursuit", "left end", "opponent yards a carry", &G::opp_ypc, -1, end(&LinemanRatings::pursuit));
+    // A corner (unit: the three corners).
+    add("man coverage", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::man_coverage));
+    add("press", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::press));
+    add("speed", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::speed));
+    add("anticipation + play recognition", "corner", "opponent completion", &G::opp_comp, -1, corner(&SkillRatings::anticipation));
+    add("interceptions + pass breakups", "corner", "takeaways", &G::opp_to, 1, corner(&SkillRatings::ball_skills));
+    // The Mike (unit: and the base linebackers).
+    add("tackling", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::tackling));
+    add("block shedding", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::block_shedding));
+    add("pursuit", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::pursuit));
+    add("play recognition", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::play_recognition));
+    add("hustle", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::hustle));
+    add("hit power", "Mike", "takeaways", &G::opp_to, 1, mike(&SkillRatings::hit_power));
+    // Specialists.
+    add("kick power", "kicker", "field goals made", &G::fg_made, 1, [](Team& t, bool) { t.kicker.power += 20; });
+    add("kick accuracy", "kicker", "field goals missed", &G::fg_miss, -1, [](Team& t, bool) { t.kicker.accuracy += 20; });
+    add("punt power", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.power += 20; });
+    add("punt accuracy", "punter", "net a punt", &G::punt_net, 1, [](Team& t, bool) { t.punter.accuracy += 20; });
+    add("returns (+ vision, elusiveness)", "kick returner", "kick return start", &G::kr_start, 1, [](Team& t, bool) {
+        t.returner.vision += 20;
+        t.returner.elusiveness += 20;
+    });
+    return v;
+}
+} // namespace effect
+
+int run_ratingeffect(int games, bool fast, bool unit)
+{
+    using clock = std::chrono::steady_clock;
+    const auto t0 = clock::now();
+    const std::vector<effect::Row> rows = effect::rows();
+    const std::vector<GameRow> base = run(games, fast, nullptr);
+    std::string out;
+    char buf[512];
+    std::snprintf(buf, sizeof buf,
+                  "Rating-effect check (#89): %s rating +20 (75 -> 95) on even teams, %d paired games a row, %s mode.\n"
+                  "effect = the measure with the rating up minus without (same seeds); t = effect / its standard error;\n"
+                  "margin = the test team's points margin gained, mt its t.\n"
+                  "A row passes when its measure (t) or the score (mt) moves by 2+ standard errors the right way;\n"
+                  "otherwise it fails: the rating moves nothing. \"Not read in games\": not one game changed.\n\n"
+                  "%-34s %-13s %-26s %8s %8s %8s %6s %7s %5s  %s\n",
+                  unit ? "the position group's" : "one player's", games, fast ? "fast" : "full", "card rating(s)", "player", "measure", "base", "+20", "effect", "t", "margin", "mt", "verdict");
+    out += buf;
+    std::fputs(buf, stdout);
+    int fails = 0;
+    for (const effect::Row& r : rows) {
+        const std::vector<GameRow> test = run(games, fast, [&](Team& t) { r.up(t, unit); });
+        double s = 0, s2 = 0, b = 0, m = 0, m2 = 0;
+        const double N = double(games);
+        for (int g = 0; g < games; ++g) {
+            const double d = test[std::size_t(g)].*r.m - base[std::size_t(g)].*r.m;
+            s += d;
+            s2 += d * d;
+            b += base[std::size_t(g)].*r.m;
+            const double dm = test[std::size_t(g)].margin - base[std::size_t(g)].margin;
+            m += dm;
+            m2 += dm * dm;
+        }
+        const double mean = s / N, se = std::sqrt(std::max(0.0, (s2 - s * s / N) / (N - 1)) / N);
+        const double t = se > 0 ? r.sign * mean / se : 0;
+        const double mse = std::sqrt(std::max(0.0, (m2 - m * m / N) / (N - 1)) / N);
+        const double mt = mse > 0 ? m / N / mse : 0;
+        const bool ok = t >= 2 || mt >= 2, unread = s2 == 0 && m2 == 0;
+        fails += !ok;
+        std::snprintf(buf, sizeof buf, "%-34s %-13s %-26s %8.3f %8.3f %+8.3f %6.1f %+7.2f %5.1f  %s\n", r.cards, r.who, r.measure, b / N, b / N + mean, mean, t, m / N,
+                      mt, t >= 2 ? "moves" : (mt >= 2 ? "moves the score" : (unread ? "FAIL: not read in games" : "FAIL: moves nothing")));
+        out += buf;
+        std::fputs(buf, stdout);
+        std::fflush(stdout);
+    }
+    std::snprintf(buf, sizeof buf, "\n%d of %zu rows move their measure; %d fail. (%.0f s)\n", int(rows.size()) - fails, rows.size(), fails,
+                  std::chrono::duration<double>(clock::now() - t0).count());
+    out += buf;
+    std::fputs(buf, stdout);
+    if (FILE* f = std::fopen(unit ? "docs/tuning-ratingeffect-unit.txt" : "docs/tuning-ratingeffect.txt", "w")) {
+        std::fputs(out.c_str(), f);
+        std::fclose(f);
+    }
+    return fails > 0 ? 1 : 0;
 }

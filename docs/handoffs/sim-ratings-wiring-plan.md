@@ -11,9 +11,9 @@ the plan (and the order) first._
 - **About 15 are averaged** in `sim_team.h`: the three route depths, pass and run blocking, anticipation with play
   recognition / finding space / pre-snap, interceptions with breakups, the five jukes, speed with acceleration (rushers),
   speed rush with technique rush, and the QB's split.
-- **Found while mapping:** seven tendencies the sim already plays are never sent by management: ball hawk, hit or
-  wrap, seeks contact, fair catch, patience, bounce, goes for sack. In games, every player plays them at "neither
-  end". Over the middle isn't in the sim at all.
+- **Found while mapping:** eight tendencies the sim already plays are never sent by management: ball hawk, hit or
+  wrap, seeks contact, fair catch, patience, bounce, goes for sack, over the middle. In games, every player plays them at "neither
+  end". (A first draft said over the middle wasn't in the sim; it is, as `over_middle`.)
 
 ## How each step is built
 - A new rating arrives as "not supplied" (-1) and plays as today's blend until management sends it. Each step
@@ -28,7 +28,7 @@ change), **New** = a new mechanic.
 | Item | Where | Cost |
 |---|---|---|
 | The rating-effect test: `tune --ratingeffect N`. For each rating, one starter at +20 on even teams; reports the effect size and fails a rating that moves nothing. Reuses the position-impact runner. | tools/tune | M |
-| Send the seven tendencies the sim already plays | sim_team.h | S |
+| Send the eight tendencies the sim already plays | sim_team.h | S |
 | **The ratings index** in docs/rulebook.md: one table of all 79 ratings (names as 02-people.md and #89, coverage recognition for finding space, Leg drive for trucking). Each row has the rating, a one-line meaning matching #89's appendix and Rob's definitions, and "read in section N" or "not wired yet (#89 step X)". It's updated in the same commit as every wiring step, so Rob can see what's live at a glance. | docs/rulebook.md | S |
 
 ## Tier 1, in the order I'd build it
@@ -36,7 +36,7 @@ change), **New** = a new mechanic.
 |---|---|---|---|---|
 | A | **Zone coverage** (2), **coverage recognition for catchers** (3, replaces finding space), **coverage footwork and flip hips** (18, 19, moved up) | Zone defenders' drops, landmarks, handoffs and breaks on the throw read zone coverage, not today's anticipation and recognition blend. Man defenders: transition time (backpedal to break) reads coverage footwork; the turn on a vertical or double move reads flip hips; man coverage keeps positioning and how close he trails. Receivers, tight ends and backs read coverage recognition: the right branch of an option route, throttling down and settling in a zone window, staying on the move against man. | M | **Built with the coverage-tightening step that's next anyway.** All of it touches the same zone and man rules at the break, so one tuning pass covers it. |
 | B | **Throw under pressure** (4), **release speed** (7), **pocket presence redefined** (8), **the QB's coverage recognition** | The "man in his face" accuracy penalty reads throw under pressure (today it reads pocket presence). The ball-out time (fixed 0.25 s today) reads release speed: about 0.20-0.32 s. Pocket presence keeps only the move choice: step up / slide / leave, toward his protection, by the right lane. Coverage recognition takes over the QB's post-snap read (seeing man or zone, the rotation, the disguise), which picks the side and concept and lets him expect his receiver's branch. Play recognition stops being a QB rating. Progressions = working it: first to second to third to checkdown, on time, in order, without locking on. Pre-snap keeps everything before the snap. | M | Splitting the penalty out first gives pocket presence its clean meaning. Fits the pass-timing work. |
-| C | **Small splits:** routes by depth, anticipation alone, breakups vs interceptions, recovery, the linemen's and centre's pre-snap alone (11, 10, 9); the over-the-middle tendency | Route sharpness reads the depth of the route being run. Anticipation is no longer blended. At the catch point, a defender's breakup chance reads breakups and a pick reads interceptions. Energy regained between plays reads recovery, while stamina stays the cost of a play. Linemen's protection pickup reads pre-snap. Over the middle (new tendency): receivers short-arm or give up on crossers. | S each | One batch, one commit per split. |
+| C | **Small splits:** routes by depth, anticipation alone, breakups vs interceptions, recovery, the linemen's and centre's pre-snap alone (11, 10, 9) | Route sharpness reads the depth of the route being run. Anticipation is no longer blended. At the catch point, a defender's breakup chance reads breakups and a pick reads interceptions. Energy regained between plays reads recovery, while stamina stays the cost of a play. Linemen's protection pickup reads pre-snap. | S each | One batch, one commit per split. |
 | D | **Pass vs run blocking** (11) | Blockers get two rating sets; the sim picks one by play type. Pass block power = the punch (an early win that knocks the rusher off his path; the Punch counter exists). Run block power = drive. | M | Blockers' anchor moves to the card's Anchor (item 20) in the same step. |
 | E | **The moving-throw state** + **throw on the run** (5) | New: a throw while the QB's feet are moving. The threshold is low, so a drifting throw counts too. Accuracy and velocity read throw on the run, scaled by how fast he's moving. Today only a scramble gets an "on the run" penalty, and it reads plain accuracy. | New | Also applies to you playing QB in Unreal: throwing on the move gets harder for a poor rater. |
 | F | **Play fake** (6) + **pump fakes** | Play action: how long defenders bite reads the QB's play fake beside their own recognition. Pump fake (new): the AI QB pumps at a sitting defender; deep and zone defenders react by their recognition and the QB's play fake. | S (PA) + New (pump) | **The pump needs a controller button** in Unreal. I'd propose one when we get there. |
@@ -89,7 +89,7 @@ change), **New** = a new mechanic.
 ## Agreed with the design session (2026-11-23)
 - Coverage recognition replaces finding space (catchers and the QB); chemistry (#87) moves it.
 - The double-teams gate; the low moving-throw threshold.
-- Defenders-only freelancing; the `penalties` rename; the over-the-middle tendency.
+- Defenders-only freelancing; the `penalties` rename; the over-the-middle tendency (already in the sim: sent from the cards in step 0).
 - The pump-fake button is proposed when we get there.
 - Data: the sim session changes the labels ("Leg drive", "Hunts sacks"). The Management build makes the
   ratings.json key and group changes (finding space -> coverage recognition in Mental, double teams -> Run defence),

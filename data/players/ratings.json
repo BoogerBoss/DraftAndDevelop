@@ -37,7 +37,7 @@
       { "key": "ball_security", "label": "Ball security" },
       { "key": "vision", "label": "Vision" },
       { "key": "break_tackle", "label": "Break tackle" },
-      { "key": "trucking", "label": "Trucking" },
+      { "key": "trucking", "label": "Leg drive" },
       { "key": "stiff_arm", "label": "Stiff arm" },
       { "key": "spin", "label": "Spin" },
       { "key": "dead_leg", "label": "Dead leg" },
@@ -144,7 +144,7 @@
     { "key": "over_the_middle", "label": "Goes over the middle", "low": "Shies from contact",             "high": "Goes up for 50-50 balls" },
     { "key": "patience",        "label": "Patience",             "low": "Hits it downhill",               "high": "Waits for the hole" },
     { "key": "bounce",          "label": "Bounce",               "low": "Stays inside",                   "high": "Bounces runs outside" },
-    { "key": "goes_for_sack",   "label": "Goes for sack",        "low": "Stays in his rush lane",         "high": "Freelances for the sack" }
+    { "key": "goes_for_sack",   "label": "Goes for sack",        "low": "Stays in his rush lane",         "high": "Hunts sacks" }
   ],
 
   // Personality traits, 1-20 (design 2b). Hidden, revealed by scouting and interviews.
