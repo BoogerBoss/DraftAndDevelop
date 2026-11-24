@@ -438,7 +438,8 @@ std::string GameSession::move_depth(const std::string& package, const std::strin
     if (s == p->second.end()) return "no slot " + slot;
     if (from < 0 || from >= static_cast<int>(s->second.size())) return "no player at that place";
     if (to != 0) return "only the starter can be set (move a player to the top)";
-    return set_depth(package, slot, s->second[static_cast<std::size_t>(from)]);
+    const std::string id = s->second[static_cast<std::size_t>(from)]; // a copy: set_depth rebuilds the chart
+    return set_depth(package, slot, id);
 }
 
 std::string GameSession::sign_free_agent(const std::string& playerId)

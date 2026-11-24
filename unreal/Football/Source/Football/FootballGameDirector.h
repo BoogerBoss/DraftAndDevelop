@@ -6,6 +6,7 @@
 #include "footballsim/game.h"
 #include "footballsim/kickplay.h"
 #include "footballsim/passplay.h"
+#include "footballmgmt/sim_tracker.h"
 #include "FootballGameDirector.generated.h"
 
 class ACameraActor;
@@ -32,6 +33,9 @@ class UTextRenderComponent;
 // jukes that way, right stick up trucks (Z / C, V), A stiff-arm, B spin, X dive.
 // Start (T): watch the AI play both sides. Hold Y (F) while watching: fast-forward.
 // Back (R): new game.
+// Game day (the franchise's handoff, FootballFrontDirector): Manage() before BeginPlay gives the director your game as
+// management built it - both real teams, your side, the names. You play your side's offense only; Back (R) sims the
+// rest of the game instead of starting a new one, and at the final A (Space) hands the finished game back.
 // Command line: -FootballWatch, -FootballHomeOnly, -FootballSeed=<n>, -FootballShot=<png> -FootballShotTime=<s>.
 // Kick checks: -FootballShotKicks=<n> -FootballShotKickAt=<s> take a shot <s> into each of the first
 // n kicks (<png> gets _k1, _k2...), then quit; -FootballSpeed=<x> runs the snaps between faster.
@@ -48,8 +52,18 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Game") bool bPlayBothOffenses = true;
 	UPROPERTY(EditAnywhere, Category = "Game") int64 Seed = 2026;
 
+	// Game day: play this game (spawn deferred, call before FinishSpawning). Done runs once the final is
+	// acknowledged (or straight away under -FootballFrontAuto); read the game and its tracker there.
+	void Manage(const fsim::GameSetup& Setup, int32 YourSide, const FString& HomeName, const FString& AwayName, TFunction<void()> Done);
+	const fsim::Game* GetGame() const { return Game.Get(); }
+	const fmgmt::SimGameTracker* GetTracker() const { return Tracker.Get(); }
+	// The AI plays the rest of the game at once (from wherever it stands); the final shows.
+	void SimRest();
+	bool IsOver() const { return Stage == EStage::Over; }
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
@@ -94,6 +108,14 @@ private:
 	FString CallName(int32 Choice) const;
 
 	TUniquePtr<fsim::Game> Game;
+	TUniquePtr<fmgmt::SimGameTracker> Tracker; // quarter scores and key plays for the box score
+	// Game day (Manage)
+	bool bManaged = false;
+	fsim::GameSetup ManagedSetup;
+	TFunction<void()> OnDone;
+	bool bDoneSent = false;
+	int32 HumanTeam = 0;             // the side you play when not playing both
+	FString Names[2] = {TEXT("HOME"), TEXT("AWAY")};
 	TUniquePtr<fsim::PassPlay> Play;
 	fsim::PassSetup Call;
 	int32 Choice = 0;                // the human's pick (0-5 passes, 6-10 runs)

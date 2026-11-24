@@ -12,10 +12,12 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "footballmgmt/sim_tracker.h"
 #include "footballmgmt/world.h"
 #include "footballsim/game.h"
 
@@ -59,6 +61,19 @@ struct SimSeasonStats {
 // Plays one game. The bridge's core, used by SimEngine and the tests.
 SimBoxScore play_sim_game(const World& w, const GameRequest& g, bool fast);
 
+// A game built for someone to play outside the engine (the 3D match): the request, the sim's setup and who plays
+// which person on each side. Built at the moment the engine would build it (after the day's practice, depth-chart
+// triggers and game plans), so the game you play is the game the league would have simmed.
+struct SimMatch {
+    GameRequest request;
+    fsim::GameSetup setup;
+    std::array<SimLineup, 2> lineups; // 0 home, 1 away
+};
+SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast);
+
+// The box score of a finished match (the score, a tie the request can't keep settled, players' lines).
+SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const SimGameTracker& tracker);
+
 class SimEngine {
 public:
     bool fast = true; // fast mode (sim-integration-notes 3.8) for every game nobody watches - all of them here
@@ -67,6 +82,12 @@ public:
     // Sets World::gameEngine to this engine (the engine must outlive the World's use of it).
     void install(World& w);
     static void uninstall(World& w);
+
+    // The game you play yourself (the 3D match). When both are set, play() hands each request `mine` says yes to over
+    // to `human` (on the calling thread, full mode, while the other games run on the pool) and keeps the box score
+    // it returns as that game's. human must return a finished game's box (finish_sim_match).
+    std::function<bool(const GameRequest&)> mine;
+    std::function<SimBoxScore(const SimMatch&)> human;
 
     // Plays the requests (in parallel), keeps their box scores and returns the scores in request order.
     std::vector<ScoreLine> play(World& w, const std::vector<GameRequest>& games);

@@ -18,6 +18,7 @@
 #include "FootballField.h"
 #include "FootballMoveCue.h"
 #include "footballsim/physics.h"
+#include "footballmgmt/sim_tracker.h"
 
 using FootballField::ToUE;
 using FootballField::ToUE3;
@@ -40,7 +41,6 @@ const TCHAR* const ButtonNames[5] = {TEXT("A"), TEXT("B"), TEXT("X"), TEXT("Y"),
 const FColor ButtonColours[5] = {FColor(93, 202, 165), FColor(226, 75, 74), FColor(55, 138, 221), FColor(239, 159, 39), FColor(200, 200, 200)};
 const FLinearColor HomeColour(0.05f, 0.25f, 0.9f);
 const FLinearColor AwayColour(0.9f, 0.22f, 0.05f);
-const TCHAR* const TeamNames[2] = {TEXT("HOME"), TEXT("AWAY")};
 
 bool Pressed(APlayerController* PC, const FKey& A, const FKey& B) { return PC && (PC->WasInputKeyJustPressed(A) || PC->WasInputKeyJustPressed(B)); }
 
@@ -88,14 +88,22 @@ AFootballGameDirector::AFootballGameDirector()
 void AFootballGameDirector::BeginPlay()
 {
 	Super::BeginPlay();
-	if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
-	if (FParse::Param(FCommandLine::Get(), TEXT("FootballHomeOnly"))) bPlayBothOffenses = false;
-	FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
-	FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
-	FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
-	FParse::Value(FCommandLine::Get(), TEXT("FootballShotKicks="), ShotKicks);
-	FParse::Value(FCommandLine::Get(), TEXT("FootballShotKickAt="), ShotKickAt);
-	FParse::Value(FCommandLine::Get(), TEXT("FootballSpeed="), SnapSpeed);
+	if (bManaged)
+	{
+		// Game day: the front director owns the command line's checks (shots, exit); only the replay speed applies
+		FParse::Value(FCommandLine::Get(), TEXT("FootballSpeed="), SnapSpeed);
+	}
+	else
+	{
+		if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
+		if (FParse::Param(FCommandLine::Get(), TEXT("FootballHomeOnly"))) bPlayBothOffenses = false;
+		FParse::Value(FCommandLine::Get(), TEXT("FootballSeed="), Seed);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballShot="), ShotPath);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballShotTime="), ShotTime);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballShotKicks="), ShotKicks);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballShotKickAt="), ShotKickAt);
+		FParse::Value(FCommandLine::Get(), TEXT("FootballSpeed="), SnapSpeed);
+	}
 
 	if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
 	{
@@ -138,13 +146,69 @@ void AFootballGameDirector::BeginPlay()
 	CameraFocus = Curr.Body[0].Location;
 }
 
+void AFootballGameDirector::Manage(const fsim::GameSetup& Setup, int32 YourSide, const FString& HomeName, const FString& AwayName, TFunction<void()> Done)
+{
+	bManaged = true;
+	ManagedSetup = Setup;
+	HumanTeam = FMath::Clamp(YourSide, 0, 1);
+	bPlayBothOffenses = false;
+	Names[0] = HomeName;
+	Names[1] = AwayName;
+	OnDone = MoveTemp(Done);
+}
+
+void AFootballGameDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// What BeginPlay spawned (a game-day match comes and goes inside one map)
+	for (AFootballPlayerVisual* V : Visuals)
+		if (IsValid(V)) V->Destroy();
+	Visuals.Reset();
+	for (AActor* A : FieldActors)
+		if (IsValid(A)) A->Destroy();
+	FieldActors.Reset();
+	if (IsValid(Camera)) Camera->Destroy();
+	Camera = nullptr;
+	Super::EndPlay(EndPlayReason);
+}
+
+void AFootballGameDirector::SimRest()
+{
+	if (!Game || !Tracker || Game->over()) return;
+	if (Stage == EStage::Live && Play && !Play->over())
+	{
+		while (!Play->over()) Play->step(nullptr); // the AI finishes the play in progress
+	}
+	if (Stage == EStage::Live && Play && Play->over())
+	{
+		Game->apply(Play->report());
+		Tracker->observe(*Game);
+		fmgmt::sim_rest_of_game(*Game, *Tracker);
+	}
+	else
+	{
+		fmgmt::sim_rest_of_game(*Game, *Tracker, Game->pending() ? &Call : nullptr);
+	}
+	KicksSeen = int32(Game->kicks().size());
+	PendingKicks.Reset();
+	if (!Play) Play = MakeUnique<fsim::PassPlay>(Call); // Tick wants a play to draw (sim the rest during the opening kickoff)
+	ShowNextSnap(); // the game is over: the final
+}
+
 void AFootballGameDirector::NewGame()
 {
 	fsim::GameSetup GS;
-	GS.seed = uint64(Seed);
-	GS.teams[0].name = "Home";
-	GS.teams[1].name = "Away";
+	if (bManaged)
+	{
+		GS = ManagedSetup;
+	}
+	else
+	{
+		GS.seed = uint64(Seed);
+		GS.teams[0].name = "Home";
+		GS.teams[1].name = "Away";
+	}
 	Game = MakeUnique<fsim::Game>(GS);
+	Tracker = MakeUnique<fmgmt::SimGameTracker>(*Game);
 	LogSeen = 0;
 	KicksSeen = 0;
 	Kick.Reset();
@@ -154,7 +218,7 @@ void AFootballGameDirector::NewGame()
 
 bool AFootballGameDirector::HumanOnOffense() const
 {
-	return !bWatchAI && Game && (bPlayBothOffenses || Game->state().offense == 0);
+	return !bWatchAI && Game && (bPlayBothOffenses || Game->state().offense == HumanTeam);
 }
 
 FString AFootballGameDirector::CallName(int32 C) const
@@ -168,6 +232,7 @@ FString AFootballGameDirector::CallName(int32 C) const
 void AFootballGameDirector::NextSnap()
 {
 	Call = Game->setup_for_next();
+	Tracker->observe(*Game);
 	// Kicks the game played since the last snap (in apply() after the last play, or just now): show
 	// them first.
 	PendingKicks.Reset();
@@ -367,7 +432,8 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 	if (Pressed(PC, EKeys::Gamepad_Special_Right, EKeys::T)) bWatchAI = !bWatchAI;
 	if (Pressed(PC, EKeys::Gamepad_Special_Left, EKeys::R))
 	{
-		NewGame();
+		if (bManaged) SimRest();
+		else NewGame();
 		return;
 	}
 	// Fast-forward while watching the AI (the Away team's drives, or the whole game).
@@ -391,6 +457,7 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		if (Play->over())
 		{
 			Game->apply(Play->report());
+			Tracker->observe(*Game);
 			// The play's lines - not yet those of any kick it led to (the try, the kickoff): those
 			// show when the kick is shown.
 			PullLog(int32(Game->kicks().size()) > KicksSeen ? int32(Game->kicks()[size_t(KicksSeen)].log_begin) : -1);
@@ -421,6 +488,12 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 		}
 		break;
 	case EStage::Over:
+		if (bManaged && !bDoneSent && Pressed(PC, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar))
+		{
+			bDoneSent = true;
+			if (OnDone) OnDone(); // the front director takes the game and destroys this actor
+			return;
+		}
 		break;
 	}
 
@@ -733,15 +806,15 @@ void AFootballGameDirector::ShowHud() const
 		const bool bAfter = Stage == EStage::KickDone;
 		const fsim::GameState& At = !bAfter ? S : (KickIndex + 1 < PendingKicks.Num() ? PendingKicks[KickIndex + 1].before : G);
 		GEngine->AddOnScreenDebugMessage(20, 0.f, FColor::White,
-			FString::Printf(TEXT("HOME %d   AWAY %d      %s %d:%02d      timeouts %d-%d"), At.score[0], At.score[1], *Period, Clock / 60, Clock % 60,
+			FString::Printf(TEXT("%s %d   %s %d      %s %d:%02d      timeouts %d-%d"), *Names[0], At.score[0], *Names[1], At.score[1], *Period, Clock / 60, Clock % 60,
 				At.timeouts[0], At.timeouts[1]),
 			true, FVector2D(1.6f, 1.6f));
 	}
 	else
 	{
 		GEngine->AddOnScreenDebugMessage(20, 0.f, FColor::White,
-			FString::Printf(TEXT("HOME %d   AWAY %d      %s %d:%02d      %s ball, %s & %s at %s      timeouts %d-%d"), G.score[0], G.score[1], *Period,
-				Clock / 60, Clock % 60, TeamNames[S.offense], *Ordinal(S.down), *ToGo, *Spot, G.timeouts[0], G.timeouts[1]),
+			FString::Printf(TEXT("%s %d   %s %d      %s %d:%02d      %s ball, %s & %s at %s      timeouts %d-%d"), *Names[0], G.score[0], *Names[1], G.score[1], *Period,
+				Clock / 60, Clock % 60, *Names[S.offense], *Ordinal(S.down), *ToGo, *Spot, G.timeouts[0], G.timeouts[1]),
 			true, FVector2D(1.6f, 1.6f));
 	}
 
@@ -751,11 +824,12 @@ void AFootballGameDirector::ShowHud() const
 		if (HumanOnOffense())
 		{
 			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(250, 199, 117),
-				FString::Printf(TEXT("YOUR CALL (%s):  < %s >      QB eyes start: %s      A / Space: snap it"), TeamNames[S.offense], *CallName(Choice),
+				FString::Printf(TEXT("YOUR CALL (%s):  < %s >      QB eyes start: %s      A / Space: snap it"), *Names[S.offense], *CallName(Choice),
 					Choice < NumPass() ? EyesName(Eyes) : TEXT("-")),
 				true, FVector2D(1.8f, 1.8f));
 			GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200),
-				TEXT("D-pad / arrows: change play    LB / Q: eyes middle-left-right    Start / T: watch the AI    Back / R: new game"));
+				bManaged ? TEXT("D-pad / arrows: change play    LB / Q: eyes middle-left-right    Start / T: watch the AI    Back / R: sim the rest")
+						 : TEXT("D-pad / arrows: change play    LB / Q: eyes middle-left-right    Start / T: watch the AI    Back / R: new game"));
 			// The play art: the designed read (the QB's first read and the shell he sees).
 			if (Play && !Play->read_plan().empty())
 				GEngine->AddOnScreenDebugMessage(26, 0.f, FColor(160, 210, 255), FString::Printf(TEXT("Read: %s"), ANSI_TO_TCHAR(Play->read_plan().c_str())));
@@ -763,7 +837,7 @@ void AFootballGameDirector::ShowHud() const
 		else
 		{
 			GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(200, 200, 200),
-				FString::Printf(TEXT("%s offense: %s   %s"), TeamNames[S.offense], *CallName(Call.run >= 0 ? NumPass() + Call.run : Call.play),
+				FString::Printf(TEXT("%s offense: %s   %s"), *Names[S.offense], *CallName(Call.run >= 0 ? NumPass() + Call.run : Call.play),
 					bWatchAI ? TEXT("[watching - Start / T to take over]") : TEXT("[your defence is AI - hold Y / F to fast-forward]")));
 		}
 		break;
@@ -797,12 +871,12 @@ void AFootballGameDirector::ShowHud() const
 	case EStage::KickDone:
 	{
 		const fsim::KickRecord& K = PendingKicks[KickIndex];
-		const TCHAR* Kicker = TeamNames[K.kicking];
+		const TCHAR* Kicker = *Names[K.kicking];
 		FString What;
 		if (K.extra_point) What = FString::Printf(TEXT("EXTRA POINT - %s"), Kicker);
 		else if (K.field_goal) What = FString::Printf(TEXT("FIELD GOAL - %s from %d yards"), Kicker, FMath::RoundToInt(float(K.fg_distance)));
-		else if (K.setup.type == fsim::KickType::Kickoff) What = FString::Printf(TEXT("KICKOFF - %s kick to %s"), Kicker, TeamNames[1 - K.kicking]);
-		else What = FString::Printf(TEXT("PUNT - %s punt to %s"), Kicker, TeamNames[1 - K.kicking]);
+		else if (K.setup.type == fsim::KickType::Kickoff) What = FString::Printf(TEXT("KICKOFF - %s kick to %s"), Kicker, *Names[1 - K.kicking]);
+		else What = FString::Printf(TEXT("PUNT - %s punt to %s"), Kicker, *Names[1 - K.kicking]);
 		GEngine->AddOnScreenDebugMessage(21, 0.f, FColor(250, 199, 117), What, true, FVector2D(1.8f, 1.8f));
 		GEngine->AddOnScreenDebugMessage(22, 0.f, FColor(200, 200, 200), TEXT("Hold Y / F: fast-forward    A / Space: skip"));
 		if (Stage == EStage::KickDone)
@@ -822,16 +896,16 @@ void AFootballGameDirector::ShowHud() const
 	{
 		const auto& St = Game->stats();
 		GEngine->AddOnScreenDebugMessage(23, 0.f, FColor(250, 199, 117),
-			FString::Printf(TEXT("FINAL   HOME %d  AWAY %d"), G.score[0], G.score[1]), true, FVector2D(3.f, 3.f));
+			FString::Printf(TEXT("FINAL   %s %d  %s %d"), *Names[0], G.score[0], *Names[1], G.score[1]), true, FVector2D(3.f, 3.f));
 		for (int32 t = 0; t < 2; ++t)
 		{
 			const fsim::TeamStats& T = St[size_t(t)];
 			GEngine->AddOnScreenDebugMessage(25 + t, 0.f, FColor::White,
 				FString::Printf(TEXT("%s: %d/%d passing, %d yds, %d INT, %d sacks | %d rushes, %d yds | %d first downs, %d/%d on 3rd down"),
-					TeamNames[t], T.completions, T.pass_att, T.pass_yards, T.interceptions, T.sacks, T.rush_att, T.rush_yards, T.first_downs,
+					*Names[t], T.completions, T.pass_att, T.pass_yards, T.interceptions, T.sacks, T.rush_att, T.rush_yards, T.first_downs,
 					T.third_conv, T.third_att));
 		}
-		GEngine->AddOnScreenDebugMessage(27, 0.f, FColor(200, 200, 200), TEXT("Back / R: new game"));
+		GEngine->AddOnScreenDebugMessage(27, 0.f, FColor(200, 200, 200), bManaged ? TEXT("A / Space: back to the season") : TEXT("Back / R: new game"));
 		break;
 	}
 	}

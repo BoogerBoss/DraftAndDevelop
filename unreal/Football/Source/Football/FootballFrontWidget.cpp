@@ -172,6 +172,15 @@ TSharedRef<SWidget> SFootballFront::BuildSeason()
 			Way += (Shown3++ ? "  ·  " : "") + D;
 		}
 		if (!Way.empty()) NextBox->AddSlot().AutoHeight()[Label(Way, 10, false, kDim)];
+		if (V.canPlay) NextBox->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Label(V.matchup + "  -  Play it, or Continue and the sim plays it", 11, true, kGold)];
+	}
+	// Game day: play your game in 3D, or Continue (the sim plays it)
+	TSharedRef<SHorizontalBox> Go = SNew(SHorizontalBox);
+	if (V.busy) Go->AddSlot().AutoWidth()[Button("Stop", [F] { F->stop(); }, !V.playing, 15)];
+	else
+	{
+		if (V.canPlay) Go->AddSlot().AutoWidth().Padding(0, 0, 8, 0)[Button("Play the game", [F] { F->play_game(); }, true, 15)];
+		Go->AddSlot().AutoWidth()[Button("Continue", [F] { F->advance(); }, true, 15)];
 	}
 	TSharedRef<SWidget> Bar = Panel(kBar,
 		SNew(SHorizontalBox)
@@ -184,7 +193,7 @@ TSharedRef<SWidget> SFootballFront::BuildSeason()
 		+ SHorizontalBox::Slot().FillWidth(0.55f).VAlign(VAlign_Center).Padding(16, 0)[NextBox]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			V.busy ? Button("Stop", [F] { F->stop(); }, true, 15) : Button("Continue", [F] { F->advance(); }, true, 15)
+			Go
 		]);
 
 	// --- left: your last game, what the last Continue did, the week's scores

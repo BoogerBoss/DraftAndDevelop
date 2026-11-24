@@ -146,5 +146,22 @@ To try it (close the editor first):
 
 What it has: the top bar (date, team, record, where you are, the next stop, Continue / Stop), your last game and the
 week's scores, the to-do list (Accept / Delegate / Dismiss), your division and the staff log. Everything else is
-still the ImGui window's; screens move over once the flow settles. Not yet: game day handing off to the playable
-3D match, and a packaged game finding the data folder.
+still the ImGui window's; screens move over once the flow settles. Not yet: a packaged game finding the data folder.
+
+### Game day: play your game in 3D
+
+On game day the top bar says today's game and offers **Play the game** beside Continue (Continue still lets the sim
+play it). Play the game:
+1. The day runs as Continue would (practice, the depth-chart triggers, game plans) up to the kickoff; then your game
+   comes to the 3D match - both real teams as management built them, real names on the scoreboard - while the
+   league's other games sim in the background.
+2. You play your team's offense (pick the play and the QB's eyes, then play QB / ball carrier); their offense and
+   both defences are the AI. Start (T) watches the AI play your side too; Back (R) sims the rest of the game at once.
+3. At the final, A (Space) goes back to the season: the score you played is the league's result, the box score
+   (quarters, key plays, players' lines) is built from your game, and the Continue goes on to Monday's recap.
+Closing the game mid-match lets the sim play that game from the kickoff.
+
+Shots (the check without a human, `-FootballFrontAuto=4 -FootballFrontPlay`: small league, week 1 played in 3D, the
+AI watching itself, then sim the rest): `ui-proto-shots/unreal-gameday-match.png` (the kickoff, real names) and
+`ui-proto-shots/unreal-gameday-recap.png` (Monday's recap: the score from the 3D game is the league's result).
+

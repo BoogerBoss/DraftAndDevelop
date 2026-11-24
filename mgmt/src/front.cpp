@@ -26,6 +26,11 @@ struct Front::Impl {
     FrontView view;
     bool quit = false;
     std::thread worker;
+    // the match out in the engine (guarded by m)
+    std::shared_ptr<FrontMatch> match;   // waiting for take_match
+    const SimMatch* matchSim = nullptr;  // the engine's match while one is out
+    bool matchTaken = false, matchDone = false, matchCancel = false;
+    SimBoxScore matchBox;
 
     Impl() { worker = std::thread([this] { loop(); }); }
     ~Impl()
@@ -38,6 +43,40 @@ struct Front::Impl {
         if (GameSession* x = live.load()) x->stop_request = true;
         cv.notify_all();
         if (worker.joinable()) worker.join();
+    }
+
+    // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
+    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title)
+    {
+        auto fm = std::make_shared<FrontMatch>();
+        fm->setup = sm.setup;
+        fm->you = sm.request.home == me ? 0 : 1;
+        fm->home = sm.setup.teams[0].name;
+        fm->away = sm.setup.teams[1].name;
+        fm->title = title;
+        std::unique_lock<std::mutex> g(m);
+        match = fm;
+        matchSim = &sm;
+        matchTaken = matchDone = matchCancel = false;
+        view.playing = true;
+        view.busyText = "Your game: " + title;
+        ++view.version;
+        cv.notify_all();
+        cv.wait(g, [this] { return quit || matchDone || matchCancel; });
+        const bool done = matchDone;
+        SimBoxScore box = std::move(matchBox);
+        match.reset();
+        matchSim = nullptr;
+        view.playing = false;
+        view.busyText = "Simming the rest of the day";
+        ++view.version;
+        g.unlock();
+        if (done) return box;
+        // cancelled (or closing): the sim plays it from the kickoff, full mode as built
+        fsim::Game game(sm.setup);
+        SimGameTracker t(game);
+        sim_rest_of_game(game, t);
+        return finish_sim_match(sm, game, t);
     }
 
     void push(const std::string& what, std::function<void()> job)
@@ -150,7 +189,23 @@ struct Front::Impl {
         const auto& log = s->staff_log();
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
+
+        if (chosen && s->stop().kind == StopKind::GameDay) {
+            const GameSession::NextGame ng = s->next_game();
+            if (ng.week > 0 && ng.day == w.today) {
+                v.canPlay = true;
+                v.matchup = matchup(ng);
+            }
+        }
         return v;
+    }
+
+    std::string matchup(const GameSession::NextGame& ng) const
+    {
+        const World& w = s->w();
+        const std::string me = s->team();
+        const std::string home = ng.home ? me : ng.opponent, away = ng.home ? ng.opponent : me;
+        return "Week " + std::to_string(ng.week) + ": " + w.L.team(away).fullName + " at " + w.L.team(home).fullName;
     }
 };
 
@@ -190,6 +245,68 @@ void Front::advance()
         p_->s->stop_request = false;
         p_->s->advance();
     });
+}
+
+void Front::play_game()
+{
+    p_->push("Game day: getting your game ready", [this] {
+        if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        GameSession& s = *p_->s;
+        const GameSession::NextGame ng = s.next_game();
+        if (s.stop().kind != StopKind::GameDay || ng.week == 0 || ng.day != s.w().today) throw std::runtime_error("no game of yours today");
+        const std::string me = s.team(), title = p_->matchup(ng);
+        SimEngine& e = s.engine();
+        e.mine = [me](const GameRequest& r) { return r.home == me || r.away == me; };
+        e.human = [this, me, title](const SimMatch& m) { return p_->hand_over(m, me, title); };
+        struct Unhook {
+            SimEngine& e;
+            ~Unhook()
+            {
+                e.mine = nullptr;
+                e.human = nullptr;
+            }
+        } unhook{e};
+        s.stop_request = false;
+        s.advance();
+    });
+}
+
+std::shared_ptr<const FrontMatch> Front::take_match()
+{
+    std::lock_guard<std::mutex> g(p_->m);
+    if (!p_->match || p_->matchTaken) return nullptr;
+    p_->matchTaken = true;
+    return p_->match;
+}
+
+void Front::finish_match(const fsim::Game& game, const SimGameTracker& tracker)
+{
+    {
+        std::lock_guard<std::mutex> g(p_->m);
+        if (!p_->matchSim || p_->matchDone || p_->matchCancel) return;
+        if (!game.over()) {
+            p_->view.error = "the match isn't over";
+            ++p_->view.version;
+            return;
+        }
+        try {
+            p_->matchBox = finish_sim_match(*p_->matchSim, game, tracker);
+            p_->matchDone = true;
+        } catch (...) {
+            p_->matchCancel = true; // no box: the sim plays it
+        }
+    }
+    p_->cv.notify_all();
+}
+
+void Front::cancel_match()
+{
+    {
+        std::lock_guard<std::mutex> g(p_->m);
+        if (!p_->matchSim || p_->matchDone) return;
+        p_->matchCancel = true;
+    }
+    p_->cv.notify_all();
 }
 
 void Front::todo_accept(int id)

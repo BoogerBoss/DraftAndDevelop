@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <exception>
 #include <set>
 #include <thread>
 
@@ -18,6 +19,7 @@
 #include "footballmgmt/practice.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/sim_team.h"
+#include "footballsim/passplay.h"
 #include "footballsim/tendency.h"
 
 namespace fmgmt {
@@ -68,25 +70,62 @@ bool has(const std::string& s, const char* what)
     return low.find(what) != std::string::npos;
 }
 
-struct Prepared {
-    fsim::GameSetup setup;
-    std::array<SimLineup, 2> lineups;
-};
+} // namespace
 
-Prepared prepare(const World& w, const GameRequest& g, bool fast)
+SimMatch prepare_sim_match(const World& w, const GameRequest& g, bool fast)
 {
-    Prepared p;
-    p.setup.teams[0] = build_sim_team(w, g.home, p.lineups[0]);
-    p.setup.teams[1] = build_sim_team(w, g.away, p.lineups[1]);
-    p.setup.seed = g.seed;
-    p.setup.playoff = g.playoff;
-    p.setup.fast.on = fast;
-    return p;
+    SimMatch m;
+    m.request = g;
+    m.setup.teams[0] = build_sim_team(w, g.home, m.lineups[0]);
+    m.setup.teams[1] = build_sim_team(w, g.away, m.lineups[1]);
+    m.setup.seed = g.seed;
+    m.setup.playoff = g.playoff;
+    m.setup.fast.on = fast;
+    return m;
 }
 
-// Runs a prepared game (touches nothing but its own data: safe on any thread).
-SimBoxScore run(const Prepared& p, const GameRequest& g)
+SimGameTracker::SimGameTracker(const fsim::Game& game) : last_(game.state()), logSeen_(game.log().size()) {}
+
+void SimGameTracker::observe(const fsim::Game& game)
 {
+    const fsim::GameState& now = game.state();
+    const std::size_t q = static_cast<std::size_t>(std::clamp(last_.quarter, 1, 5) - 1);
+    for (std::size_t s = 0; s < 2; ++s) quarters_[s][q] += now.score[s] - last_.score[s];
+    // Key plays: scores (the scoring play with its TOUCHDOWN line), turnovers, muffs and blocked kicks
+    const auto& log = game.log();
+    for (std::size_t i = logSeen_; i < log.size(); ++i) {
+        const fsim::PlayLog& l = log[i];
+        std::string text = l.text;
+        const bool offTd = text.rfind("TOUCHDOWN", 0) == 0;
+        if (offTd && i > 0) text = log[i - 1].text + " - " + text;
+        else if (!(has(text, "touchdown") || has(text, " is good") || text == "SAFETY" || has(text, "intercept") || has(text, "fumble") ||
+                   has(text, "muff") || has(text, "blocked")))
+            continue;
+        const int secs = static_cast<int>(l.clock);
+        char buf[64];
+        if (l.quarter > 4) std::snprintf(buf, sizeof buf, "OT %d:%02d ", secs / 60, secs % 60);
+        else std::snprintf(buf, sizeof buf, "Q%d %d:%02d ", l.quarter, secs / 60, secs % 60);
+        keyPlays_.push_back(buf + text);
+    }
+    logSeen_ = log.size();
+    last_ = now;
+}
+
+void sim_rest_of_game(fsim::Game& game, SimGameTracker& tracker, const fsim::PassSetup* pending)
+{
+    if (pending && game.pending() && !game.over()) { // the snap the front end set up and never played
+        game.apply(fsim::PassPlay(*pending).run());
+        tracker.observe(game);
+    }
+    for (int guard = 0; guard < 400 && !game.over(); ++guard) { // as Game::play_all
+        game.play_next();
+        tracker.observe(game);
+    }
+}
+
+SimBoxScore finish_sim_match(const SimMatch& m, const fsim::Game& game, const SimGameTracker& tracker)
+{
+    const GameRequest& g = m.request;
     SimBoxScore b;
     b.gameId = g.id;
     b.home = g.home;
@@ -94,33 +133,10 @@ SimBoxScore run(const Prepared& p, const GameRequest& g)
     b.season = g.season;
     b.week = g.week;
     b.playoff = g.playoff;
-    b.fast = p.setup.fast.on;
+    b.fast = m.setup.fast.on;
     b.seed = g.seed;
-    fsim::Game game(p.setup);
-    for (int guard = 0; guard < 400 && !game.over(); ++guard) { // as Game::play_all, watching the score by quarter
-        const fsim::GameState before = game.state();
-        const std::size_t logBefore = game.log().size();
-        game.play_next();
-        const fsim::GameState& after = game.state();
-        const std::size_t q = static_cast<std::size_t>(std::clamp(before.quarter, 1, 5) - 1);
-        for (std::size_t s = 0; s < 2; ++s) b.quarters[s][q] += after.score[s] - before.score[s];
-        // Key plays: scores (the scoring play with its TOUCHDOWN line), turnovers, muffs and blocked kicks
-        const auto& log = game.log();
-        for (std::size_t i = logBefore; i < log.size(); ++i) {
-            const fsim::PlayLog& l = log[i];
-            std::string text = l.text;
-            const bool offTd = text.rfind("TOUCHDOWN", 0) == 0;
-            if (offTd && i > logBefore) text = log[i - 1].text + " - " + text;
-            else if (!(has(text, "touchdown") || has(text, " is good") || text == "SAFETY" || has(text, "intercept") || has(text, "fumble") ||
-                       has(text, "muff") || has(text, "blocked")))
-                continue;
-            const int secs = static_cast<int>(l.clock);
-            char buf[64];
-            if (l.quarter > 4) std::snprintf(buf, sizeof buf, "OT %d:%02d ", secs / 60, secs % 60);
-            else std::snprintf(buf, sizeof buf, "Q%d %d:%02d ", l.quarter, secs / 60, secs % 60);
-            b.keyPlays.push_back(buf + text);
-        }
-    }
+    b.quarters = tracker.quarters();
+    b.keyPlays = tracker.key_plays();
     const fsim::GameState& s = game.state();
     b.score = {s.score[0], s.score[1]};
     b.stats = game.stats();
@@ -137,7 +153,7 @@ SimBoxScore run(const Prepared& p, const GameRequest& g)
     for (std::size_t side = 0; side < 2; ++side) {
         std::map<std::string, std::size_t> at;
         for (int person = 0; person < fsim::kPeople; ++person) {
-            const std::string& id = p.lineups[side][static_cast<std::size_t>(person)];
+            const std::string& id = m.lineups[side][static_cast<std::size_t>(person)];
             if (id.empty()) continue;
             auto it = at.find(id);
             if (it == at.end()) {
@@ -165,9 +181,20 @@ SimBoxScore run(const Prepared& p, const GameRequest& g)
     return b;
 }
 
+namespace {
+
+// Runs a prepared game AI against AI (touches nothing but its own data: safe on any thread).
+SimBoxScore run(const SimMatch& m)
+{
+    fsim::Game game(m.setup);
+    SimGameTracker t(game);
+    sim_rest_of_game(game, t);
+    return finish_sim_match(m, game, t);
+}
+
 } // namespace
 
-SimBoxScore play_sim_game(const World& w, const GameRequest& g, bool fast) { return run(prepare(w, g, fast), g); }
+SimBoxScore play_sim_game(const World& w, const GameRequest& g, bool fast) { return run(prepare_sim_match(w, g, fast)); }
 
 void SimEngine::install(World& w)
 {
@@ -186,22 +213,38 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
 {
     const auto t0 = std::chrono::steady_clock::now(); // reporting only: nothing in a game reads it
     // Setups are built here, one after another (they read the World); the games run in parallel (they don't).
-    std::vector<Prepared> prep;
+    std::vector<SimMatch> prep;
+    std::vector<char> theirs(games.size(), 0); // 1 = you play it (human)
     prep.reserve(games.size());
-    for (const auto& g : games) prep.push_back(prepare(w, g, fast));
+    for (std::size_t i = 0; i < games.size(); ++i) {
+        theirs[i] = human && mine && mine(games[i]) ? 1 : 0;
+        prep.push_back(prepare_sim_match(w, games[i], theirs[i] ? false : fast)); // a watched game is full mode (notes 3.8)
+    }
     std::vector<SimBoxScore> out(games.size());
     const unsigned hw = std::max(1u, std::thread::hardware_concurrency());
     const std::size_t n = std::min<std::size_t>(games.size(), threads > 0 ? static_cast<std::size_t>(threads) : hw);
     std::atomic<std::size_t> next{0};
     auto worker = [&] {
-        for (std::size_t i = next++; i < games.size(); i = next++) out[i] = run(prep[i], games[i]);
+        for (std::size_t i = next++; i < games.size(); i = next++)
+            if (!theirs[i]) out[i] = run(prep[i]);
     };
-    if (n <= 1) worker();
-    else {
-        std::vector<std::thread> pool;
+    std::vector<std::thread> pool;
+    if (n > 1)
         for (std::size_t k = 0; k < n; ++k) pool.emplace_back(worker);
-        for (auto& th : pool) th.join();
-    }
+    else worker();
+    // Yours, on this thread while the pool plays the rest (a failure still joins the pool before it leaves)
+    std::exception_ptr failed;
+    for (std::size_t i = 0; i < games.size(); ++i)
+        if (theirs[i]) {
+            try {
+                out[i] = human(prep[i]);
+            } catch (...) {
+                failed = std::current_exception();
+                break;
+            }
+        }
+    for (auto& th : pool) th.join();
+    if (failed) std::rethrow_exception(failed);
     std::vector<ScoreLine> scores;
     for (auto& b : out) {
         scores.push_back({b.score[0], b.score[1], b.stats[0].touchdowns, b.stats[1].touchdowns});

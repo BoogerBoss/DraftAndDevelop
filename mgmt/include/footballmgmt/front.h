@@ -6,13 +6,16 @@
 //   - no exception leaves it (every call catches and reports in `error`),
 //   - every management call runs on the front's own worker thread (management keeps thread_local caches keyed on the
 //     World, so one thread owns it), and the caller reads copies (snapshot()) from any thread at any time,
-//   - nothing here includes nlohmann or Unreal.
+//   - nothing here includes nlohmann or Unreal (the sim's own headers come in for the game you play yourself).
 // The UI prototype's headless session (game_session.h) is what it drives.
 
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
+
+#include "footballmgmt/sim_tracker.h"
+#include "footballsim/game.h"
 
 namespace fmgmt {
 
@@ -62,6 +65,21 @@ struct FrontView {
     std::vector<FrontTodo> todos;            // open to-do items
     std::vector<FrontStanding> division;     // your division, today
     std::vector<std::string> staffLog;       // the staff's latest moves (newest first, up to 12)
+
+    // Game day (the handoff to the 3D match)
+    bool canPlay = false;       // today is your game day: play_game() hands it to the engine
+    std::string matchup;        // today's game: "Week 3: Chicago Bears at Dallas Cowboys"
+    bool playing = false;       // your game is out in the engine (take_match); the rest of the day waits for it
+};
+
+// Your game, handed to the engine to play: the sim's setup (both teams as management built them for this game, full
+// mode), which side is yours and the names. The engine plays it snap by snap with fsim::Game, a SimGameTracker
+// watching, and hands the finished game back (finish_match) - or gives up (cancel_match: the sim plays it).
+struct FrontMatch {
+    fsim::GameSetup setup;
+    int you = 0;                // 0 home, 1 away
+    std::string home, away;     // full names
+    std::string title;          // "Week 3: Chicago Bears at Dallas Cowboys"
 };
 
 struct FrontOptions {
@@ -82,6 +100,13 @@ public:
     void new_league(const FrontOptions& o);
     void choose_team(const std::string& teamId);
     void advance();                       // Continue
+    // Game day: Continue, but your game comes out to the engine (take_match) instead of the sim playing it. The other
+    // games are simmed meanwhile; once your game is finished the day ends and the Continue goes on to the recap.
+    void play_game();
+    std::shared_ptr<const FrontMatch> take_match(); // the match waiting for the engine (once), else null
+    // The engine's finished game (any thread; the game must be over). The box score is built here and the day goes on.
+    void finish_match(const fsim::Game& game, const SimGameTracker& tracker);
+    void cancel_match();                  // the engine gives up: the sim plays the game from the kickoff
     void todo_accept(int id);
     void todo_delegate(int id);
     void stop();                          // a running Continue returns at the end of the current day

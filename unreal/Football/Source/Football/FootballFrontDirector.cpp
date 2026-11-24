@@ -8,10 +8,12 @@
 #include "HAL/PlatformMisc.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
 #include "UnrealClient.h"
 #include "Widgets/SWeakWidget.h"
 
 #include "FootballFrontWidget.h"
+#include "FootballGameDirector.h"
 
 AFootballFrontDirector::AFootballFrontDirector()
 {
@@ -29,19 +31,15 @@ void AFootballFrontDirector::BeginPlay()
 		ScreenHost = SNew(SWeakWidget).PossiblyNullContent(Screen);
 		GEngine->GameViewport->AddViewportWidgetContent(ScreenHost.ToSharedRef(), 10);
 	}
-	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
-	{
-		PC->bShowMouseCursor = true;
-		FInputModeUIOnly Mode;
-		Mode.SetWidgetToFocus(Screen);
-		PC->SetInputMode(Mode);
-	}
+	ShowScreen(true);
 
 	const TCHAR* Cmd = FCommandLine::Get();
 	FParse::Value(Cmd, TEXT("FootballFrontAuto="), AutoStops);
 	FParse::Value(Cmd, TEXT("FootballShot="), ShotPath);
 	FParse::Value(Cmd, TEXT("FootballShotTime="), ShotTime);
 	FParse::Value(Cmd, TEXT("FootballTeam="), AutoTeam);
+	FParse::Value(Cmd, TEXT("FootballMatchTime="), MatchTime);
+	bAutoPlay = FParse::Param(Cmd, TEXT("FootballFrontPlay"));
 	if (AutoStops >= 0 || !ShotPath.IsEmpty())
 	{
 		fmgmt::FrontOptions O;
@@ -57,6 +55,12 @@ void AFootballFrontDirector::BeginPlay()
 
 void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (Match)
+	{
+		Front->cancel_match(); // the sim plays it; the worker isn't left waiting
+		if (IsValid(Match)) Match->Destroy();
+		Match = nullptr;
+	}
 	if (ScreenHost.IsValid() && GEngine && GEngine->GameViewport) GEngine->GameViewport->RemoveViewportWidgetContent(ScreenHost.ToSharedRef());
 	ScreenHost.Reset();
 	Screen.Reset();
@@ -64,14 +68,86 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+void AFootballFrontDirector::ShowScreen(bool bShow)
+{
+	if (Screen.IsValid()) Screen->SetVisibility(bShow ? EVisibility::Visible : EVisibility::Collapsed);
+	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	{
+		PC->bShowMouseCursor = bShow;
+		if (bShow)
+		{
+			FInputModeUIOnly Mode;
+			Mode.SetWidgetToFocus(Screen);
+			PC->SetInputMode(Mode);
+		}
+		else
+		{
+			PC->SetInputMode(FInputModeGameOnly());
+		}
+	}
+}
+
+void AFootballFrontDirector::StartMatch(std::shared_ptr<const fmgmt::FrontMatch> M)
+{
+	const FTransform At = FTransform::Identity;
+	AFootballGameDirector* D = GetWorld()->SpawnActorDeferred<AFootballGameDirector>(AFootballGameDirector::StaticClass(), At, this);
+	if (!D)
+	{
+		Front->cancel_match();
+		return;
+	}
+	TWeakObjectPtr<AFootballFrontDirector> Self(this);
+	D->Manage(M->setup, M->you, UTF8_TO_TCHAR(M->home.c_str()), UTF8_TO_TCHAR(M->away.c_str()), [Self]() {
+		if (Self.IsValid()) Self->EndMatch(true);
+	});
+	if (AutoStops >= 0) D->bWatchAI = true; // the check: the AI plays your side too
+	D->FinishSpawning(At);
+	Match = D;
+	MatchFor = 0.f;
+	bMatchShot = false;
+	ShowScreen(false);
+}
+
+void AFootballFrontDirector::EndMatch(bool bFinished)
+{
+	if (!Match) return;
+	const fsim::Game* G = Match->GetGame();
+	if (bFinished && G && G->over() && Match->GetTracker()) Front->finish_match(*G, *Match->GetTracker());
+	else Front->cancel_match();
+	Match->Destroy();
+	Match = nullptr;
+	SettledFor = 0.f;
+	ShowScreen(true);
+}
+
 void AFootballFrontDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (!Match)
+	{
+		if (std::shared_ptr<const fmgmt::FrontMatch> M = Front->take_match()) StartMatch(M);
+	}
 	if (AutoStops >= 0) TickAuto(DeltaSeconds);
 }
 
 void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 {
+	if (Match)
+	{
+		// The check's match: a look at it, then sim the rest and hand it back
+		MatchFor += DeltaSeconds;
+		if (!bMatchShot && MatchFor >= MatchTime)
+		{
+			if (!ShotPath.IsEmpty()) FScreenshotRequest::RequestScreenshot(FPaths::GetBaseFilename(ShotPath, false) + TEXT("_match.png"), true, false);
+			bMatchShot = true;
+		}
+		else if (bMatchShot && MatchFor >= MatchTime + 1.f)
+		{
+			if (!Match->IsOver()) Match->SimRest();
+			else if (MatchFor >= MatchTime + 2.f) EndMatch(true);
+		}
+		return;
+	}
 	const fmgmt::FrontView V = Front->snapshot();
 	if (V.busy) { SettledFor = 0.f; return; }
 	if (V.ready && !V.chosen && V.error.empty())
@@ -84,7 +160,8 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 	if (V.chosen && AutoDone < AutoStops)
 	{
 		++AutoDone;
-		Front->advance();
+		if (bAutoPlay && V.canPlay) Front->play_game();
+		else Front->advance();
 		return;
 	}
 	if (ShotPath.IsEmpty() || !(V.chosen || !V.error.empty())) return;

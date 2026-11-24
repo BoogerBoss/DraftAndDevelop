@@ -5,6 +5,7 @@
 #include <thread>
 
 #include "footballmgmt/front.h"
+#include "footballsim/passplay.h"
 
 using namespace fmgmt;
 
@@ -84,4 +85,105 @@ TEST_CASE("front: destroying it while a Continue runs returns promptly")
     const auto a = std::chrono::steady_clock::now();
     f.reset();
     CHECK(std::chrono::duration<double>(std::chrono::steady_clock::now() - a).count() < 20.0);
+}
+
+namespace {
+
+// Waits for the match to come out (or a minute).
+std::shared_ptr<const FrontMatch> wait_match(Front& f)
+{
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+    while (std::chrono::steady_clock::now() < until) {
+        if (auto m = f.take_match()) return m;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return nullptr;
+}
+
+FrontView to_game_day(Front& f, std::uint64_t seed)
+{
+    FrontOptions o;
+    o.config = "stage4-8";
+    o.seed = seed;
+    f.new_league(o);
+    FrontView v = settle(f);
+    f.choose_team(v.teams[1].id);
+    v = settle(f);
+    for (int guard = 0; !v.canPlay && guard < 20; ++guard) {
+        f.advance();
+        v = settle(f);
+    }
+    return v;
+}
+
+} // namespace
+
+TEST_CASE("front: game day hands your game to the engine; the finished game is the league's result")
+{
+    Front f;
+    FrontView v = to_game_day(f, 7303);
+    REQUIRE(v.canPlay);
+    CHECK(v.matchup.rfind("Week ", 0) == 0);
+    CHECK_FALSE(f.take_match()); // nothing out before play_game
+
+    f.play_game();
+    auto m = wait_match(f);
+    REQUIRE(m);
+    CHECK_FALSE(f.take_match()); // handed out once
+    CHECK(f.snapshot().playing);
+    CHECK_FALSE(m->setup.fast.on); // a game you play is full mode
+    CHECK(m->setup.teams[static_cast<std::size_t>(m->you)].name == v.teamName);
+    CHECK(m->title == v.matchup);
+
+    // The engine's loop: snap by snap with the AI's calls, the tracker watching (as the 3D director does)
+    fsim::Game game(m->setup);
+    SimGameTracker t(game);
+    for (int guard = 0; guard < 400 && !game.over(); ++guard) {
+        const fsim::PassSetup s = game.setup_for_next();
+        t.observe(game);
+        if (game.over() || !game.pending()) continue;
+        game.apply(fsim::PassPlay(s).run());
+        t.observe(game);
+    }
+    REQUIRE(game.over());
+    int q0 = 0, q1 = 0;
+    for (int q = 0; q < 5; ++q) {
+        q0 += t.quarters()[0][static_cast<std::size_t>(q)];
+        q1 += t.quarters()[1][static_cast<std::size_t>(q)];
+    }
+    CHECK(q0 == game.state().score[0]); // every point counted in some quarter
+    CHECK(q1 == game.state().score[1]);
+    f.finish_match(game, t);
+    v = settle(f);
+    CHECK(v.error.empty());
+    CHECK_FALSE(v.playing);
+    CHECK_FALSE(v.canPlay); // the Continue went on past game day
+    REQUIRE_FALSE(v.lastGame.empty());
+    // the league kept the score you played (a tie the regular season allows stays a tie)
+    const std::string home = std::to_string(game.state().score[0]), away = std::to_string(game.state().score[1]);
+    CHECK(v.lastGame.find(m->away + " " + away + " at " + m->home + " " + home) != std::string::npos);
+}
+
+TEST_CASE("front: a match the engine gives up on is simmed; closing mid-match returns")
+{
+    {
+        Front f;
+        FrontView v = to_game_day(f, 7304);
+        REQUIRE(v.canPlay);
+        f.play_game();
+        auto m = wait_match(f);
+        REQUIRE(m);
+        f.cancel_match();
+        v = settle(f);
+        CHECK(v.error.empty());
+        CHECK_FALSE(v.lastGame.empty());
+    }
+    auto f = std::make_unique<Front>();
+    FrontView v = to_game_day(*f, 7305);
+    REQUIRE(v.canPlay);
+    f->play_game();
+    REQUIRE(wait_match(*f));
+    const auto t0 = std::chrono::steady_clock::now();
+    f.reset(); // the match is out: closing sims it and ends the day
+    CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(20));
 }

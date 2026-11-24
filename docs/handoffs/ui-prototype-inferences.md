@@ -187,3 +187,17 @@ its branch lands.
 35. **Rust and morale are management's now.** Item 4's "truth through rust then morale" was the bridge's own reading;
     management's adapter reads the true ratings (its #74 unit dials are already in each player's tendencies). Whether
     rust and morale should move a game's ratings is left to management's adapter.
+
+## Game day: the handoff to the 3D match
+
+36. **Your game is built when the engine would build it.** "Play the game" runs the day's Continue; the engine (the
+    bridge's `SimEngine`) hands your request to the 3D match at the moment it would have simmed it (after the day's
+    practice, depth-chart triggers and game plans) and waits for the finished game, while the other games run on the
+    pool. Nothing is built early, so the game you play is the game the league would have simmed - only played.
+37. **Full mode.** A game you play is full mode (notes 3.8: a watched game); every other game stays fast.
+38. **You play your offense only**; the defences stay AI until defence control exists (the 3D director's own rule).
+39. **Sim the rest** (Back / R) finishes the play in progress with the AI, then the AI plays out the game; closing the
+    game or failing mid-match lets the sim play that game from the kickoff, so a day never ends without its result.
+40. **One tracker**: quarter-by-quarter points and key plays come from `SimGameTracker` (`sim_tracker.h`, sim-only so
+    Unreal can include it), the same one the engine's own games use, so a played game's box score reads like a
+    simmed one's.
