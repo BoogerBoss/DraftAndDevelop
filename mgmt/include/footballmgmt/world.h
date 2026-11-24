@@ -572,6 +572,7 @@ public:
     // A number unique to this World in the process: caches key on it, never on the address (a new World can take a
     // destroyed one's address).
     std::uint64_t serial = 0;
+    void new_serial(); // a copy takes a fresh serial (plan_copy)
 
     // --- data and state
     const DataDir& dir;
@@ -672,6 +673,39 @@ public:
     struct WaiverFlag { int day = 0; std::string team, playerId, why; };
     std::vector<WaiverFlag> waiverFlags;                   // #12 daily waivers: scout flags (a stop for the user's team)
     std::map<std::string, int> waiverMuteUntil;            // team -> don't stop for waiver players until this day
+    // #54 Plan mode (plan_mode.h)
+    struct PlanMove {
+        std::string kind;              // keep | extend | rework | restructure | cut | june1_cut | trade_away | let_walk | tag |
+                                       // sign | trade_for | claim | draft
+        std::string playerId;
+        std::string otherTeam;         // trades: the partner
+        std::vector<std::string> givePlayers, getPlayers, givePicks, getPicks; // trades: the whole deal (the line's player included)
+        int years = 0;                 // extend / sign
+        Money apy = 0, bonus = 0;      // extend / sign; rework: apy = the raise, bonus = added guarantee
+        Money amount = 0;              // restructure: the base converted
+        int voidYears = 0;
+        std::string tagKind = "franchise";
+        std::string who = "me";        // me | delegate
+        int day = -1;                  // the day it happens (-1: as soon as it's made real)
+        bool staffTerms = false;       // the terms are the staff's estimate (not set by you)
+    };
+    struct Plan { std::string team, name; std::vector<PlanMove> moves; int savedDay = 0; };
+    struct PlanTodo { int day = 0, due = 0; std::string team; PlanMove move; std::string text; bool isDue = false; };
+    struct PlanReport { int day = 0; std::string team, playerId, kind, who, result, why; };
+    std::map<std::string, Plan> plans;                     // team -> the current plan
+    std::map<std::string, std::vector<Plan>> savedPlans;   // team -> named alternatives
+    std::set<std::string> planMode;                        // teams with Plan mode on
+    std::vector<PlanTodo> planTodos;                       // Me lines queued as deals; dated Delegate lines waiting
+    std::vector<PlanReport> planReports;                   // the delegated GM's reports (kept 60 days)
+    // soak (#54 checks): plan vs reality, comp-pick forecast, delegated lines
+    int planChecks = 0, planCapMismatch = 0;
+    Money planCapDiffMax = 0;
+    int planDelegated = 0, planDelegatedOverLimit = 0, planDelegatedNoReason = 0;
+    std::map<int, std::map<std::string, std::vector<std::string>>> compForecast; // season -> team -> forecast rounds "id|round"
+    int compForecastPicks = 0, compForecastHits = 0, compAwarded = 0;
+    // soak diagnostic (#44 character risk, Rob 2026-11-23): risk picks (professionalism 7 or less) by round band
+    // (early = rounds 1-2), with the drafting staff's character read and the penalty it gave
+    std::map<std::string, double> charDiag;
     std::map<std::string, std::vector<double>> agentInflation; // soak: opening inflation by style
     int agentLeaks = 0, agentLeaksAccurate = 0, agentLeaksHonest = 0, agentLeaksHonestAccurate = 0; // soak
     int nextAgentId = 1;

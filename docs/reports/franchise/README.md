@@ -22,8 +22,8 @@ Seasons played:
 | 2029 | Baltimore Harbormasters |
 | 2030 | Seattle Evergreens |
 | 2031 | Seattle Evergreens |
-| 2032 | New York Skyline |
-| 2033 | Cincinnati Monarchs |
-| 2034 | Seattle Evergreens |
+| 2032 | Paris Lumière |
+| 2033 | Seattle Evergreens |
+| 2034 | Munich Monks |
 | 2035 | Kansas City Twisters |
-| 2036 | Detroit Chrome |
+| 2036 | New Orleans Bayou |

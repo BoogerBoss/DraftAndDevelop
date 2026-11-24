@@ -38,6 +38,7 @@
 #include "footballmgmt/staff.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/export.h"
+#include "footballmgmt/plan_mode.h"
 
 namespace fmgmt {
 
@@ -1174,6 +1175,97 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         }
         j["offerGrades"] = offers;
         files["franchise-grades.json"] = j;
+    }
+    // ---- franchise-plan.json: #54 Plan mode for the sample team: a sample plan (its weakest cut, a restructure of its
+    // top base salary, the best free agent at his market price), the strip now -> planned, the Plan list (cap effect,
+    // odds word, flags, comp notes), previews of the next three free agents, and the team's real plan state (current
+    // plan, saved alternatives, queued to-do deals, the delegated GM's reports)
+    {
+        OJson j;
+        j["meta"] = meta(w, run, "franchise-plan", "Plan mode (#54): a sample plan for the sample team over a copy of the league: the strip now and planned, the Plan list, previews, and the team's saved plans, queued deals and delegated reports.");
+        const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+        j["sampleTeam"] = me;
+        auto strip = [](const PlanStrip& s) {
+            OJson o{{"roomNow", s.roomNow}, {"roomNext", s.roomNext}, {"deadNow", s.deadNow}, {"rosterCount", s.rosterCount}};
+            o["shortGroups"] = s.shortGroups;
+            o["compPicks"] = s.compPicks;
+            return o;
+        };
+        auto move = [](const World::PlanMove& m) {
+            return OJson{{"kind", m.kind}, {"playerId", m.playerId}, {"otherTeam", m.otherTeam}, {"years", m.years}, {"apy", m.apy},
+                         {"amount", m.amount}, {"who", m.who}, {"day", m.day}};
+        };
+        if (!me.empty()) {
+            World::Plan plan;
+            plan.team = me;
+            const Player* cut = nullptr;
+            const Player* top = nullptr;
+            Money topBase = 0;
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                auto c = w.contracts.find(p->id);
+                if (c == w.contracts.end()) continue;
+                if (release_saving(w, p->id) > 0 && (!cut || w.value(*p, me) < w.value(*cut, me))) cut = p;
+                if (const ContractYear* y = c->second.year(cap_season(w)); y && !y->isVoid && y->base > topBase) { topBase = y->base; top = p; }
+            }
+            if (cut) plan.moves.push_back({"cut", cut->id});
+            if (top && top != cut) { World::PlanMove m{"restructure", top->id}; m.amount = topBase / 2; plan.moves.push_back(m); }
+            std::vector<const Player*> fas;
+            for (const auto& p : w.st.players) if (p.status == Status::FreeAgent) fas.push_back(&p);
+            std::stable_sort(fas.begin(), fas.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
+            if (!fas.empty()) {
+                World::PlanMove m{"sign", fas[0]->id};
+                m.years = 2;
+                m.apy = market_apy(w, *fas[0], cap_season(w));
+                m.staffTerms = true;
+                plan.moves.push_back(m);
+            }
+            const PlanView v = plan_view(w, plan);
+            j["now"] = strip(v.now);
+            j["planned"] = strip(v.planned);
+            OJson lines = OJson::array();
+            for (const auto& l : v.lines) {
+                OJson o = move(l.move);
+                o["capNow"] = l.capNow;
+                o["capNext"] = l.capNext;
+                o["odds"] = l.odds;
+                o["oddsWord"] = l.oddsWord;
+                o["possible"] = l.possible;
+                o["flag"] = l.flag;
+                o["compNote"] = l.compNote;
+                lines.push_back(o);
+            }
+            j["lines"] = lines;
+            OJson prev = OJson::array();
+            for (std::size_t i = 1; i < fas.size() && i <= 3; ++i) {
+                World::PlanMove m{"sign", fas[i]->id};
+                m.years = 2;
+                m.apy = market_apy(w, *fas[i], cap_season(w));
+                prev.push_back({{"playerId", fas[i]->id}, {"strip", strip(plan_preview(w, plan, m))}});
+            }
+            j["previews"] = prev;
+            // the team's real plan state
+            OJson real = OJson::object();
+            real["planMode"] = w.planMode.count(me) > 0;
+            OJson cur = OJson::array();
+            if (auto it = w.plans.find(me); it != w.plans.end()) for (const auto& m : it->second.moves) cur.push_back(move(m));
+            real["current"] = cur;
+            OJson saved = OJson::array();
+            if (auto it = w.savedPlans.find(me); it != w.savedPlans.end())
+                for (const auto& s : it->second) {
+                    OJson mv = OJson::array();
+                    for (const auto& m : s.moves) mv.push_back(move(m));
+                    saved.push_back({{"name", s.name}, {"day", s.savedDay}, {"moves", mv}});
+                }
+            real["saved"] = saved;
+            OJson todos = OJson::array();
+            for (const auto& t : w.planTodos) if (t.team == me) todos.push_back({{"day", t.day}, {"due", t.due}, {"text", t.text}, {"isDue", t.isDue}, {"move", move(t.move)}});
+            real["todos"] = todos;
+            OJson reps = OJson::array();
+            for (const auto& r : w.planReports) if (r.team == me) reps.push_back({{"day", r.day}, {"playerId", r.playerId}, {"kind", r.kind}, {"who", r.who}, {"result", r.result}, {"why", r.why}});
+            real["reports"] = reps;
+            j["team"] = real;
+        }
+        files["franchise-plan.json"] = j;
     }
     return files;
 }

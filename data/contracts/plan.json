@@ -1,0 +1,17 @@
+{
+  // #54 Plan mode (proposals/54-scenarios.md). Every number is a placeholder to tune.
+  // A5: one current plan per team plus up to maxSaved named alternatives
+  "maxSaved": 2,
+  // the delegated GM's reports are kept this many days; due to-do items from a plan this many days past their day
+  "reportDays": 60, "todoDays": 30,
+  // the staff's odds that the other side agrees (A3 Odds column, a likelihood word):
+  //   signing / extension: logistic((offer - the staff's read of his ask) / ask / askSlope), halved when the length
+  //     is more than a year off; the staff's read of his ask misses by up to +-staffBlur (A6 fog)
+  //   trade: logistic(the other team's margin / tradeSlope), at least 55 % when it would accept, at most 45 % when not
+  //   claim: a flat chance while he's on waivers (waiver order isn't known ahead)
+  //   draft: logistic((his public rank - the team's next pick) / draftSpread)
+  "odds": { "askSlope": 0.06, "tradeSlope": 0.08, "claim": 0.5, "draftSpread": 8, "staffBlur": 0.08 },
+  // the delegated GM (A4): meets the player's ask when it's within raiseRoom of your terms (a "terms changed" report);
+  // a signing's guaranteed money for the limit check = apy x years x guaranteeShare
+  "delegate": { "raiseRoom": 0.05, "guaranteeShare": 0.5 }
+}

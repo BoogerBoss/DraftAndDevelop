@@ -13,6 +13,7 @@
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/scouting.h"
 
 namespace fmgmt {
@@ -411,6 +412,17 @@ namespace {
 
 void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const std::string& note)
 {
+    // soak diagnostic: what the drafting staff saw of a character risk when they took him
+    if (const Player* cp = w.player(playerId); cp && w.pd.trait("professionalism") >= 0 && cp->personality[static_cast<std::size_t>(w.pd.trait("professionalism"))] <= 7) {
+        const std::string band = pk.round <= 2 ? "early" : "late";
+        const double known = known_pct(w, pk.owner, *cp, TrCharacter);
+        const double cost = draft_character_cost(w, pk.owner, *cp);
+        auto& D = w.charDiag;
+        D[band + "Picks"] += 1;
+        D[band + "Known"] += known;
+        D[band + "Seen"] += cost > 0 ? 1 : 0;
+        D[band + "Cost"] += cost;
+    }
     Player* p = w.player(playerId);
     PlayerFile& f = w.file(playerId);
     f.draftRound = pk.round;

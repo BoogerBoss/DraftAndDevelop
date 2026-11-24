@@ -674,6 +674,7 @@ void take_season_snapshot(World& w)
         gm["charHiGmRisk"] = hiRisk;
         gm["charLoGmPicks"] = loPicks;
         gm["charLoGmRisk"] = loRisk;
+        for (const auto& [k, v] : w.charDiag) gm["charDiag_" + k] = v; // running totals
         s["gm"] = gm;
     }
     // #72 grades: the signing grades' spread this league year, hindsight against signing for deals that locked, big deals
@@ -808,6 +809,10 @@ void take_season_snapshot(World& w)
         ag["leaksHonestAccurate"] = w.agentLeaksHonestAccurate;
         s["agents"] = ag;
     }
+    // #54 Plan mode (running totals)
+    s["plan"] = Json{{"checks", w.planChecks}, {"mismatch", w.planCapMismatch}, {"diffMax", w.planCapDiffMax},
+                     {"delegated", w.planDelegated}, {"noReason", w.planDelegatedNoReason}, {"overLimit", w.planDelegatedOverLimit},
+                     {"compForecast", w.compForecastPicks}, {"compHits", w.compForecastHits}, {"compAwarded", w.compAwarded}};
 
     // free-agent prices by position since the last snapshot (APY as % of the cap; top 5 mean and median)
     std::map<std::string, std::vector<double>> fa;
@@ -1231,6 +1236,22 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("agents", "Accurate agent leaks: honest over the rest (points)", 100.0 * (honest - others), 5, 60);
             }
         }
+        // #54 Plan mode
+        if (snaps.back()->contains("plan")) {
+            const Json& P = snaps.back()->at("plan");
+            if (P.value("checks", 0.0) >= 1) {
+                add("plan", "Plan vs reality: probes whose made-real cap differs from the plan", P.value("mismatch", 0.0), 0, 0, 0, 0);
+                add("plan", "Delegated lines reported without a reason", P.value("noReason", 0.0), 0, 0, 0, 0);
+                add("plan", "Delegated deals over your guarantee limit", P.value("overLimit", 0.0), 0, 0, 0, 0);
+            }
+            if (P.value("compForecast", 0.0) >= 10) {
+                // forecast picks that were awarded (the forecast is per team: it can't see the league's yearly total cut)
+                add("plan", "Comp-pick forecast (at the league year): forecast picks awarded (%)", 100.0 * P.value("compHits", 0.0) / P.value("compForecast", 1.0), 75, 100);
+                // awarded picks the plan had forecast (no surprises)
+                if (P.value("compAwarded", 0.0) >= 10)
+                    add("plan", "Comp-pick forecast: awarded picks that were forecast (%)", 100.0 * P.value("compHits", 0.0) / P.value("compAwarded", 1.0), 90, 100);
+            }
+        }
         // #44 GM philosophy
         if (snaps.back()->contains("gm")) {
             auto G = [&](const char* k) { return avg([k](const Json& s) { return s.contains("gm") ? s.at("gm").value(k, 0.0) : 0.0; }); };
@@ -1246,6 +1267,17 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             for (const Json* s : snaps)
                 if (s->contains("gm")) { hp += s->at("gm").value("charHiGmPicks", 0.0); hr += s->at("gm").value("charHiGmRisk", 0.0); lp += s->at("gm").value("charLoGmPicks", 0.0); lr += s->at("gm").value("charLoGmRisk", 0.0); }
             if (hp >= 20 && lp >= 20) add("gm", "Character-risk picks: high-professionalism GMs over low (ratio)", lr > 0 ? (hr / hp) / (lr / lp) : 1.0, 0.0, 0.95);
+            // diagnostic (Rob 2026-11-23: does a strict GM see the risk?): of risk picks, the drafting staff's character
+            // read and how many it showed as a risk at all (a penalty above 0); informational ranges
+            for (const char* band : {"early", "late"}) {
+                const std::string b = band;
+                const double n = last.value("charDiag_" + b + "Picks", 0.0);
+                if (n < 5) continue;
+                const std::string when = b == "early" ? "rounds 1-2" : "rounds 3-7";
+                add("gm", "Character-risk picks, " + when + ": the staff's character read at the pick (%)", last.value("charDiag_" + b + "Known", 0.0) / n, 0, 100);
+                add("gm", "Character-risk picks, " + when + ": shown as a risk (penalty above 0, %)", 100.0 * last.value("charDiag_" + b + "Seen", 0.0) / n, 0, 100);
+                add("gm", "Character-risk picks, " + when + ": mean penalty (board points)", last.value("charDiag_" + b + "Cost", 0.0) / n, 0, 100);
+            }
         }
         add("fa", "Visits declined (%)", avg([](const Json& s) {
                 const double v = s.at("churn").value("visit", 0.0), d = s.at("churn").value("visit_declined", 0.0);

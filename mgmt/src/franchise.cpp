@@ -36,6 +36,7 @@
 #include "footballmgmt/draft.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/plan_mode.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/staff.h"
 
@@ -910,6 +911,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 ai_assign_tags(W);
                 holdouts_at_camp(W);
                 training_camp_start(W);    // #32 5b: who reports out of shape
+                for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
                 joint_practices_book(W);   // #19: joint-practice partners for camp
@@ -918,7 +920,9 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
             else if (e->id == "league_year") {
                 record_market_outcomes(W); // Answers 5 soak: who reached the market
+                plan_comp_forecast(W); // #54 soak: the plan's projection, just before the award
                 award_comp_picks(W);
+                plan_comp_check(W); // #54 soak: the forecast against what was awarded
                 ai_dead_weight_cuts(W); // #40 A1 / #10: before free agency opens
                 fa_open(W);
                 ai_cap_compliance(W);
@@ -1013,6 +1017,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
         news_scan(W);               // MG30: the news feed
+        step = "plan_daily";
+        plan_daily(W); // #54: dated plan lines
         step = "agents_daily";
         agents_daily(W); // #42 A4: agents shop clients and leak (before the day's free-agent offers)
         step = "fa_daily";

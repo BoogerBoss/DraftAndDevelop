@@ -752,4 +752,6 @@ void fa_june1(World& w)
     }
 }
 
+std::string sign_fa_offer(World& w, const FaOffer& o) { return sign_offer(w, o, "plan"); }
+
 } // namespace fmgmt
