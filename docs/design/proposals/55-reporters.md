@@ -1,54 +1,103 @@
-# #55 The media (simplified) — proposal
+# #55 The media: reporters as people — proposal (third draft)
 
-_Status: **simplified proposal for Rob's review (2026-11-24).** Rob asked whether reporters as people are needed
-("this seems like it could be simplified"); this replaces the first draft (555998e), which made 38 reporters into
-people. **Rob 2026-11-24: post-game and big-move press conferences are separate and each delegable; both start with
-you.** Group 7, the outward layer, after #63. Every number is a placeholder to tune._
+_Status: **proposal for Rob's review (2026-11-24), third draft.** Rob's feedback so far:
+- the first draft (555998e, 38 reporters with ties, a Media tab) was too much, so simplify;
+- **post-game and big-move press conferences are separate, each delegable, and both start with you;**
+- **"there are no injury report lies"**, so nothing here reads them (the report itself is being reworked in #94);
+- **add people back for accuracy:** public rumours should be as accurate as the reporter who carries them, not one
+  fixed number.
 
-## Why simple
-Everything that needs a media voice already has one: media approval (#41, fading event reasons), press conferences
-(built), deal grades (#72) and power rankings (#10, one media voice), public rumours (#63). Reporters as people would
-add a cast, ratings, ties and a screen without changing a decision you make.
+Group 7, the outward layer, after #63 (approved). Every number is a placeholder to tune._
 
-## 1. The media stays one voice
-No reporters as people, no ties with them, no bylines. Headlines, public rumours, grades and rankings come from "the
-media".
+## Where things stand
+- **Built:** press conferences at big moments (`story.cpp`) with the head coach's tone; deal grades (#72) and power
+  rankings (#10) from "the media" as one voice; media approval as a formula (#41 replaces it with fading event
+  reasons).
+- **#63 (approved)** needs a public source for headlines, with a track record per source.
 
-## 2. Three lenses for grades and rankings
-Deal grades (#72), draft grades (#76) and power rankings show three takes: **Old-school** (big names, recency,
-results), **Analytics** (value, age curves, production) and **Hot take** (big swings). They're labels on how a grade is
-worked out, not people. All three see only what's public, and hindsight settles who was right.
+## Principles
+- **Reporters are people** in the one person model, for **what they hear and how right they are**. That's all they
+  add: no ties with you, no Media tab, no new screen.
+- **A small cast** writing templated lines.
+- **They see only what's public** plus what leaks to them. Hidden ratings never leak.
 
-## 3. Press conferences: two kinds, each delegable, both yours to start (Rob 2026-11-24)
+## Part A: the cast
+| Who | How many | Covers | What he's like |
+|---|---|---|---|
+| **Beat writer** | one per team (32) | his team | hears most of what leaks from that team; average judgement |
+| **National insider** | 2 | the league | the best sources; breaks trades and signings first; rarely wrong |
+| **Analytics writer** | 1 | the league | grades by value, age curves and production |
+| **Old-school columnist** | 1 | the league | grades by big names, results and toughness; moves fans most |
+| **Hot-take host** | 1 | the league | loud; repeats rumours bigger than they are; big swings |
+| **Draft analyst** | 1 | prospects | mock drafts and the public draft board (#38) |
+
+- **Two ratings (1–20):** **Sources** (how much leaks to him, and how early) and **Judgement** (how well he tells a real
+  story from an agent talking it up or an old one). Plus his **lean** (old-school, analytics, hot take, neutral).
+- Outlets are only names on bylines (fictional). Reporters are generated, can move up (beat writer → national) and
+  retire.
+
+## Part B: public rumours and their accuracy (#63)
+- **A leak reaches a reporter, and he decides whether and how to run it.** Who hears it: the beat writer of the teams
+  involved and, by their Sources, the insiders.
+- **Accuracy = the leak × the reporter.** The leaker sets what's underneath (#63: a front office's own leak is
+  usually true; an agent's may be inflated; an ended talk is stale). The reporter's **Judgement** decides how much of
+  that gets through: a good insider spots an agent talking it up and runs it straight or not at all; the hot-take
+  host runs it bigger (#63 Inflated).
+- **Bylines and track records:** every public rumour shows who reported it ("Per J. Marsh"), and #63's track record is
+  per reporter ("Right on 7 of his last 10"). Your staff's likelihood word reads that record (#63 C).
+
+## Part C: grades and power rankings
+The three takes come from three people: the **analytics writer**, the **old-school columnist** and the **hot-take
+host**. Each grades deals (#72) and drafts (#76) and ranks teams (#10 §7) through his lean; the headline ranking is
+their consensus. Hindsight (#72) shows who called it.
+
+## Part D: press conferences (Rob 2026-11-24)
 | Kind | When | Default | Can delegate to |
 |---|---|---|---|
 | **Post-game** | big games only (built): blowouts, playoff games, rivalry games | **you** | the head coach |
 | **Big move** | big trades, big signings, firings, a head coach hire | **you** | the head coach or the PR director |
 - **Whoever speaks picks the tone:** you choose (confident, humble, deflecting, fiery); a delegate picks by his
-  personality (built for the head coach), and a good PR director rarely picks a tone that backfires.
+  personality, and a good PR director rarely picks one that backfires.
 - 2–3 questions, each with the tones and a likelihood word for how it'll land (#88's style).
-- **Effects as built:** media approval, a named player's morale, an opponent's rivalry. **Answers about players are
-  public words** (#88 C).
+- **Effects as built:** media approval, a named player's morale, an opponent's rivalry. Answers about players are
+  **public words** (#88 C).
 - Each kind has its own switch on the delegation screen.
 
-## 4. Media approval stays as #41 approved
-Fading event reasons: press answers, incidents and results. **There are no injury-report lies** (Rob 2026-11-24).
+## Part E: media approval
+Stays as #41 approved: **fading event reasons** (press answers, incidents, results). Reporters hold no ties with you.
 
-## 5. Public rumours come from "the media"
-One fixed accuracy for public headlines; Inflated ones come from the hot-take lens. Private sources (scouts, GMs,
-agents) keep their track records (#63).
+## Part F: AI teams
+The same rules: AI teams' leaks reach the same reporters, AI GMs read the same bylines and track records through their
+own staff, and their press conferences work the same way.
+
+## Part G: what you see
+- Bylines on headlines, public rumours, grades and rankings.
+- A reporter's name opens his person page (#71): beat, lean and track record.
+- No new screen.
+
+## Soak checks (placeholders)
+- Share of public rumours that come true: insiders about 75–85 %, beat writers 60–75 %, the hot-take host 35–50 %.
+- Insiders break a real deal before it's announced in about half of big trades.
+- The three graders differ by a letter or two on a typical deal, and none is right most often over 20 seasons.
 
 ## Build notes
-- Press conferences split into two kinds with their own triggers and delegation settings (default: you); your tone
-  choice; the PR director as a delegate for big moves.
-- Grades and power rankings computed three ways (lens weights in data); exports show all three.
-- No new people, ties or screens.
+- Reporters as people (role `media`) with Sources, Judgement, lean and beat; generation and careers in data.
+- #63: a public rumour gains a reporter; accuracy from the leak and his Judgement; track records per reporter.
+- #72, #76 and power rankings computed per grader, plus a consensus.
+- Press conferences: two kinds with their own triggers and delegation (default: you), your tone, the PR director as a
+  delegate for big moves.
+- Exports: bylines, reporter pages, three grades and rankings.
 
 ## Questions for Rob
-1. **Approve this simplified version** (one media voice, three lenses, two press conference kinds, #41 and #63 as
-   approved)?
-2. **Post-game press conferences stay big games only** (not every week, to avoid a weekly chore)?
+1. **The cast:** a beat writer per team plus six national voices, as people with Sources, Judgement and a lean?
+2. **Accuracy = the leak × the reporter:** what's underneath comes from the leaker (#63), and the reporter's Judgement
+   decides how straight it reaches the public; bylines and per-reporter track records?
+3. **The three graders are people** (analytics writer, old-school columnist, hot-take host), each grading and ranking
+   through his lean, with a consensus ranking?
+4. **No ties with you:** reporters don't remember how you treat them; media approval stays #41's event reasons?
+5. **Post-game press conferences for big games only** (blowouts, playoffs, rivalries; about 3–6 a season)?
 
 ## Suggested backlog items
-- **Season predictions table:** each lens's preseason picks tracked to the end, as a fun page.
+- **Reporters' memory:** reporters who remember how you treat them (access, honest answers), if Q4 is no now.
+- **Season predictions table:** each voice's preseason picks tracked to the end.
 - **Talk radio and fan call-ins:** the fans' voice as a feed, with #56.
