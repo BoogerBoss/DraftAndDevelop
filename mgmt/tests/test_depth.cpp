@@ -196,3 +196,33 @@ TEST_CASE("tags: always public, limited, and other teams react to them")
         if (t.id != team) { other = t.id; break; }
     CHECK_FALSE(set_tag(w, other, roster[2]->id, "cornerstone").empty());
 }
+
+TEST_CASE("depth: with the defensive line hurt, edge rushers fill the line's slots rather than leaving them empty (#81 soak)")
+{
+    Franchise f(DataDir(), {"stage4-8", 2027});
+    World& w = f.w();
+    f.run_until(w.year.weekGames[0]);
+    const std::string team = w.L.teams[0].id;
+    int healthy = 0;
+    for (Player* p : w.on_team(team, Status::Roster)) {
+        if (p->group != "DL") continue;
+        if (healthy < 2 && !w.injured(*p)) { ++healthy; continue; }
+        PlayerFile& fl = w.file(p->id);
+        fl.injuryGames = 2; // hurt, not long enough for IR
+        fl.injuryLo = 1;
+        fl.injuryHi = 3;
+    }
+    for (Player* p : w.on_team(team, Status::PracticeSquad)) w.file(p->id).elevated = false;
+    build_depth_chart(w, team);
+    int fromEdge = 0;
+    for (const auto& pk : team_packages(w, team)) {
+        if (pk.side != "defence") continue;
+        for (const auto& sl : pk.slots) {
+            const auto& list = w.teams.at(team).depth.chart.at(pk.id).at(sl.id);
+            INFO(pk.id << " " << sl.id << " (" << sl.role << ")");
+            REQUIRE_FALSE(list.empty());
+            fromEdge += (sl.role == "NT" || sl.role == "DT" || sl.role == "LDE" || sl.role == "RDE") && w.player(list.front())->group == "Edge";
+        }
+    }
+    CHECK(fromEdge > 0);
+}

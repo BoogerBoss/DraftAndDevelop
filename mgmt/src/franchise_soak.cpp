@@ -817,6 +817,12 @@ void take_season_snapshot(World& w)
     s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
                             {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
                             {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+    // #81 in-season free agents and tryouts (running totals)
+    s["faPool"] = Json{{"inSeason", w.inSeasonSignings}, {"tryouts", w.tryoutsRun}, {"tryHurt", w.tryoutsHurt}, {"tryCalm", w.tryoutsCalm},
+                       {"weeksHurt", w.tryoutTeamWeeksHurt}, {"weeksCalm", w.tryoutTeamWeeksCalm}, {"rustSignN", w.rustAtSignN}, {"rustSignSum", w.rustAtSignSum},
+                       {"rustAfterN", w.rustAfterN}, {"rustAfterSum", w.rustAfterSum}, {"shortSigned", w.shortSigned}, {"shortPromoted", w.shortPromoted},
+                       {"shortFromList", w.shortFromList}, {"retired", w.unsignedRetired}, {"retired31", w.unsignedRetired31},
+                       {"futures", w.futuresSigned}, {"futuresPool", w.futuresFromPool}, {"futuresTeams", w.futuresTeams}, {"teams", w.L.teams.size()}};
     // #61 three-team deals (running totals): made, by reason, and deals where a team's own view was a loss
     {
         int salary = 0, asset = 0, other = 0, losing = 0;
@@ -1284,6 +1290,28 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("roster", "Stashed cuts who cleared and came back (%)", 100.0 * d("stashReturned") / (d("stashReturned") + d("stashLost")), 50, 95);
             add("roster", "Stashes a season (league)", d("stashes") / seasons, 50, 200);
             add("roster", "Blocking waiver claims a season (league)", d("blockClaims") / seasons, 0, 5, 0, 15);
+        }
+        // #81 in-season free agents and tryouts over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("faPool") && snaps.front()->contains("faPool")) {
+            const Json& A = snaps.front()->at("faPool");
+            const Json& B = snaps.back()->at("faPool");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            add("fapool", "In-season signings from the pool per team a season", d("inSeason") / seasons / teams, 2, 25);
+            const double wk = d("weeksHurt") + d("weeksCalm");
+            if (wk > 0) add("fapool", "Tryouts per team a week", d("tryouts") / wk, 0.2, 4, 0, 4.01);
+            if (d("weeksHurt") > 0 && d("weeksCalm") > 0 && d("tryCalm") > 0)
+                add("fapool", "Tryouts after an injury over a quiet week (ratio)", (d("tryHurt") / d("weeksHurt")) / (d("tryCalm") / d("weeksCalm")), 1.5, 50);
+            if (d("rustSignN") >= 10) add("fapool", "Rust when signed in season (0-1)", d("rustSignSum") / d("rustSignN"), 0.3, 1.0);
+            if (d("rustAfterN") >= 10) add("fapool", "Rust three weeks after an in-season signing (0-1)", d("rustAfterSum") / d("rustAfterN"), 0, 0.25, 0, 0.5);
+            add("fapool", "Veterans retiring unsigned a season (league)", d("retired") / seasons, 3, 80);
+            if (d("retired") >= 5) add("fapool", "Of them aged 31+ (%)", 100.0 * d("retired31") / d("retired"), 60, 100);
+            const double fills = d("shortSigned") + d("shortPromoted");
+            if (fills >= 10) add("fapool", "Short-roster fills by practice-squad promotion (%)", 100.0 * d("shortPromoted") / fills, 25, 85);
+            if (d("shortSigned") >= 10) add("fapool", "Short-roster signings off the emergency list (%)", 100.0 * d("shortFromList") / d("shortSigned"), 70, 100);
+            if (d("futuresTeams") > 0) add("fapool", "Futures deals per team", d("futures") / d("futuresTeams"), 5, 12);
+            if (d("futures") >= 10) add("fapool", "Futures deals from the pool, not the team's own squad (%)", 100.0 * d("futuresPool") / d("futures"), 5, 60);
         }
         // #61 three-team deals over the window
         if (snaps.size() >= 2 && snaps.back()->contains("threeTeam") && snaps.front()->contains("threeTeam")) {

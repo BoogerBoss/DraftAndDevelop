@@ -338,6 +338,7 @@ struct PlayerFile {
     double rust = 0, fatigue = 0;      // 0-1 levels
     double practiceUnits = 0;          // this season's practice training units, all ratings (display)
     bool contactThisWeek = false;      // practised in shells or full pads this week (rust)
+    int weeksUnsigned = 0;             // #81 A1: in-season weeks in the pool (display)
     std::vector<double> practiceRatingUnits; // #22: this season's training units per rating (development reads them)
     std::vector<double> devUnits;      // progression: the practice units the weekly step has already used
     std::map<std::string, double> devGame; // progression 5c / #26 5: this week's game snaps by the role he filled
@@ -566,6 +567,34 @@ struct RosterPolicy {
 };
 RosterPolicy load_roster_policy(const DataDir& dir);
 
+// #81 A3 (fa_pool.h): a shortlist; the defaults are free_agents, prospects and emergency, plus lists you make (custom)
+struct Shortlist {
+    struct Entry {
+        std::string playerId;
+        bool pinned = false;     // stays on a Staff list while he's available
+        bool staffAdded = false; // the staff put him there (they may take him off again)
+    };
+    int id = 0;
+    std::string team, name, kind; // kind: free_agents | prospects | emergency | custom
+    std::string managedBy;        // me | staff
+    std::vector<Entry> entries;
+};
+struct TryoutRecord {
+    int day = 0;
+    std::string team, playerId;
+    double pctBefore = 0, pctAfter = 0, rust = 0; // the football % before and after; his rust, exact on the day
+};
+struct RustWatch {
+    std::string id, team;
+    int day = 0;
+    double atSign = 0;
+};
+struct FuturesTodo {
+    std::string team;
+    std::vector<std::string> staffPicks;
+    int decideDay = 0;
+};
+
 class World {
 public:
     World(const DataDir& dir, LeagueState state, const PlayerDefs& defs, const GeneratorData& gen);
@@ -652,6 +681,26 @@ public:
         int day = 0, deadline = 0;
     };
     std::vector<ThreeTeamOffer> threeTeamOffers;
+    // #81 in-season free agents and tryouts (fa_pool.h)
+    std::vector<Shortlist> shortlists;
+    int nextShortlistId = 0;
+    std::vector<TryoutRecord> tryouts;
+    std::map<std::string, int> tryoutsThisWeek; // this week's tryouts a team (from tryoutWeekStart)
+    int tryoutWeekStart = -100;
+    std::vector<std::string> userTryoutChoice;   // your picks for the next recap
+    bool userTryoutChosen = false;
+    std::set<std::string> poolLastWeek;          // the pool at the last recap (who signed since)
+    std::map<std::string, double> poolRust;      // his rust at the last recap while unsigned
+    std::vector<RustWatch> rustWatch;
+    std::optional<FuturesTodo> futuresTodo;
+    bool lastFaFromList = false;                 // the last best_free_agent pick came off the emergency list
+    // soak counters
+    int inSeasonSignings = 0, tryoutsRun = 0, tryoutsHurt = 0, tryoutsCalm = 0, tryoutTeamWeeksHurt = 0, tryoutTeamWeeksCalm = 0;
+    int rustAtSignN = 0, rustAfterN = 0;
+    double rustAtSignSum = 0, rustAfterSum = 0;
+    int shortSigned = 0, shortPromoted = 0, shortFromList = 0;
+    int unsignedRetired = 0, unsignedRetired31 = 0;
+    int futuresSigned = 0, futuresFromPool = 0, futuresTeams = 0;
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
     int nextOfferId = 0;
     std::string userTeam;

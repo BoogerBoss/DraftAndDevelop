@@ -1,4 +1,6 @@
 #include "footballmgmt/trade3.h"
+#include "footballmgmt/negotiation.h"
+#include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
@@ -884,6 +886,52 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         OJson league = OJson::array();
         for (const auto& s : w.history) league.push_back({{"season", s.season}, {"start", iso_date(day_number(s.season, w.yearData.startMonth, w.yearData.startDay))}});
         j["leagueYears"] = league;
+        // #81: the in-season pool (weeks unsigned, rust word, ask, who tried him out), tryouts, the sample team's shortlists
+        // and its futures to-do
+        {
+            const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;
+            std::map<std::string, std::vector<std::string>> triedBy;
+            for (const auto& t : w.tryouts)
+                if (t.day >= w.year.start) {
+                    auto& v = triedBy[t.playerId];
+                    if (std::find(v.begin(), v.end(), t.team) == v.end()) v.push_back(t.team);
+                }
+            std::vector<std::pair<double, const Player*>> fas;
+            for (const auto& p : w.st.players)
+                if (p.status == Status::FreeAgent) fas.push_back({me.empty() ? 0.0 : w.value(p, me), &p});
+            std::stable_sort(fas.begin(), fas.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            OJson pool = OJson::array();
+            for (std::size_t i = 0; i < fas.size() && i < 150; ++i) {
+                const Player& p = *fas[i].second;
+                const PlayerFile* f = w.files.count(p.id) ? &w.files.at(p.id) : nullptr;
+                pool.push_back(OJson::array({p.id, p.position, p.age, f ? f->weeksUnsigned : 0, f ? rust_word(w, f->rust) : std::string(),
+                                             me.empty() ? 0 : player_ask(w, p.id, me).apy, triedBy.count(p.id) ? triedBy.at(p.id) : std::vector<std::string>()}));
+            }
+            j["pool"] = pool;
+            j["poolColumns"] = OJson::array({"playerId", "position", "age", "weeksUnsigned", "rust", "ask", "triedOutBy"});
+            OJson tr = OJson::array();
+            const std::size_t from = w.tryouts.size() > 300 ? w.tryouts.size() - 300 : 0;
+            for (std::size_t i = from; i < w.tryouts.size(); ++i) {
+                const auto& t = w.tryouts[i];
+                tr.push_back(OJson::array({iso_date(t.day), t.team, t.playerId, round1(t.pctBefore), round1(t.pctAfter), round1(t.rust * 100)}));
+            }
+            j["tryouts"] = tr;
+            j["tryoutColumns"] = OJson::array({"date", "team", "playerId", "scoutedBefore", "scoutedAfter", "rust"});
+            OJson lists = OJson::array();
+            for (const auto& l : w.shortlists) {
+                if (l.team != me) continue;
+                OJson es = OJson::array();
+                for (const auto& e : l.entries) {
+                    const Player* p = w.player(e.playerId);
+                    es.push_back({{"playerId", e.playerId}, {"position", p ? p->position : std::string()}, {"pinned", e.pinned},
+                                  {"available", p && (p->status == Status::FreeAgent || p->status == Status::DraftProspect)}});
+                }
+                lists.push_back({{"id", l.id}, {"name", l.name}, {"kind", l.kind}, {"managedBy", l.managedBy}, {"entries", es}});
+            }
+            j["shortlists"] = lists;
+            if (w.futuresTodo && w.futuresTodo->team == me)
+                j["futuresTodo"] = {{"decide", iso_date(w.futuresTodo->decideDay)}, {"staffPicks", w.futuresTodo->staffPicks}};
+        }
         files["franchise-fa.json"] = j;
     }
     // ---- franchise-contracts.json: #40 + #45 for the screens (headless): the cap planner, expiring contracts, the deal

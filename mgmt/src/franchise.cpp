@@ -1,4 +1,5 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/fa_pool.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/roster_view.h"
@@ -230,6 +231,18 @@ bool takes_in_season_offer(const World& w, const std::string& team, const Player
 
 Player* best_free_agent(World& w, const std::string& team, const std::string& group, double minValue)
 {
+    // #81 A3: the emergency list first (the best ones the team knows), then the pool
+    w.lastFaFromList = false;
+    if (const Shortlist* l = find_shortlist(w, team, "emergency")) {
+        Player* pick = nullptr;
+        for (const auto& e : l->entries) {
+            Player* p = w.player(e.playerId);
+            if (p && p->status == Status::FreeAgent && (group.empty() || p->group == group) && w.value(*p, team) >= minValue &&
+                (!pick || w.value(*p, team) > w.value(*pick, team)) && takes_in_season_offer(w, team, *p))
+                pick = p;
+        }
+        if (pick) { w.lastFaFromList = true; return pick; }
+    }
     Player* best = nullptr;
     for (auto& p : w.st.players)
         if (p.status == Status::FreeAgent && (group.empty() || p.group == group) && w.value(p, team) >= minValue && (!best || w.value(p, team) > w.value(*best, team)) &&
@@ -258,6 +271,8 @@ void unsigned_veterans_retire(World& w)
         if (!r.chance(chance)) continue;
         record_retirement(w, p);
         w.log_tx("", "retire", p.id, "unsigned veteran");
+        ++w.unsignedRetired; // #81 soak
+        w.unsignedRetired31 += p.age >= 31;
         gone.insert(p.id);
     }
     if (gone.empty()) return;
@@ -297,7 +312,7 @@ void fill_active_roster(World& w, const std::string& team)
         Player* best = nullptr;
         for (Player* p : w.on_team(team, Status::PracticeSquad))
             if (p->group == g && !w.injured(*p) && (!best || w.value(*p, team) > w.value(*best, team))) best = p;
-        if (best && promote_from_practice_squad(w, team, best->id).empty()) continue;
+        if (best && promote_from_practice_squad(w, team, best->id).empty()) { ++w.shortPromoted; continue; } // #81 soak
         Player* fa = best_free_agent(w, team, g, w.policy.inSeasonSignMinimumValue);
         // tuning (2026-11-21): else the best free agent at a group whose need is still open; only then anyone
         if (!fa) {
@@ -311,7 +326,9 @@ void fill_active_roster(World& w, const std::string& team)
         }
         if (!fa) fa = best_free_agent(w, team, "", w.policy.inSeasonSignMinimumValue);
         if (!fa) break;
-        if (!sign_player(w, team, fa->id, Status::Roster).empty()) {
+        const bool fromList = w.lastFaFromList;
+        if (sign_player(w, team, fa->id, Status::Roster).empty()) { ++w.shortSigned; w.shortFromList += fromList; continue; } // #81 soak
+        {
             // cap-tight: restructure only (releasing someone to sign someone leaves the roster just as short,
             // which looped daily), then try the cheapest free agent who clears the bar; else stay short
             ai_make_cap_room(w, team, minimum_salary(w, w.file(fa->id).credited, cap_season(w)) * 2, false);
@@ -373,7 +390,9 @@ static void fill_group_minimums(World& w, const std::string& team)
                 Player* c = cut_candidate(w, team, ""); // never from a group at its minimum
                 if (!c || c->group == g || !release_player(w, team, c->id, "made room: " + g + " below its minimum").empty()) break;
             }
+            const bool fromList = w.lastFaFromList;
             if (!(ps ? promote_from_practice_squad(w, team, ps->id) : sign_player(w, team, fa->id, Status::Roster)).empty()) break; // no room: stay short (elevations cover game day)
+            if (ps) ++w.shortPromoted; else { ++w.shortSigned; w.shortFromList += fromList; } // #81 soak
         }
 }
 
@@ -710,14 +729,7 @@ void ai_form_practice_squads(World& w)
 
 void ai_season_end(World& w)
 {
-    for (const auto& t : w.L.teams) {
-        auto ps = w.on_team(t.id, Status::PracticeSquad);
-        std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return ps_value_impl(w, *a, t.id) > ps_value_impl(w, *b, t.id); });
-        for (std::size_t i = 0; i < ps.size(); ++i) {
-            if (static_cast<int>(i) < w.policy.futuresPerTeam) sign_futures(w, t.id, ps[i]->id);
-            else release_player(w, t.id, ps[i]->id, "season over");
-        }
-    }
+    futures_season_end(w); // #81 A4: futures by value and need from the practice squad and the pool (was a fixed 10)
     for (auto& [id, f] : w.files) f.elevated = false;
 }
 
@@ -884,6 +896,18 @@ void ai_roster_daily(World& w)
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
         if (cap_room(w, team, cap_season(w)) < 0) ai_make_cap_room(w, team, 0); // practice-squad pay accrues weekly
+        // #81 verify fix: room for next week's practice-squad pay and call-ups (a team at the cap went over the day of its
+        // first game and stayed over all season). Restructures first; else the squad's least valuable players go.
+        if (team != w.userTeam) {
+            const int s = cap_season(w);
+            if (cap_room(w, team, s) < practice_squad_week_cost(w, team)) ai_make_cap_room(w, team, practice_squad_week_cost(w, team), false);
+            for (int guard = 0; guard < 20 && cap_room(w, team, s) < practice_squad_week_cost(w, team); ++guard) {
+                auto ps = w.on_team(team, Status::PracticeSquad);
+                if (ps.empty()) break;
+                Player* worst = *std::min_element(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return ps_value(w, *a, team) < ps_value(w, *b, team); });
+                if (!release_player(w, team, worst->id, "cap room: practice-squad pay").empty()) break;
+            }
+        }
         // long injuries -> IR (with a return designation when he can come back this season)
         for (Player* p : w.on_team(team, Status::Roster)) {
             const int out = w.files.at(p->id).injuryGames;
@@ -977,7 +1001,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); // MG25: camp first; MG28: the room re-forms
                 ai_front_load(W); // Answers (cap use): the cut-down frees room; a team well under spends it forward too, so it doesn't roll over and pile up
             }
-            else if (e->id == "waivers_ps") ai_form_practice_squads(W);
+            else if (e->id == "waivers_ps") { ai_form_practice_squads(W); pool_cutdown(W); } // #81: the in-season pool starts
             else if (e->id == "season_end") {
                 resolve_pick_conditions(W);
                 resolve_promises(W);
@@ -1087,6 +1111,9 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         play_playoffs_if_due(W);
         step = "process_waivers";
         process_waivers(W);
+        step = "pool_week";
+        pool_week(W);     // #81: rust, tryouts and the staff's lists (the Monday after each game)
+        futures_daily(W); // #81 A4: your futures to-do, past its day
         step = "ai_roster_daily";
         ai_roster_daily(W);
         for (auto& [name, hook] : W.dailyHooks) hook(W);

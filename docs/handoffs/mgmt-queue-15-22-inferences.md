@@ -153,6 +153,110 @@ I built them as recommended.
   three-team deal is one-sided by nature, so it now skips `three_team` records. Every leg, pick-only ones included,
   is now recorded as `three_team`. That was a label change after the soak; the full test suite was rerun on it.
 
+## #81 In-season free agents and tryouts (queue 18, `proposals/81-in-season-free-agents.md`)
+
+Settings: `data/roster/fa_pool.json` (every number a placeholder). Rob approved all four questions as recommended.
+- **Q1 The pool week by week.** Two of the three pieces were already built: a veteran's anchored ask fades through the
+  season (`veteranAnchor`), and unsigned veterans may retire weekly after week 4 by age and competitiveness. New is
+  rust. Before, unsigned players sat at full rust (the offseason's weekly rust fills to 1.0 and nothing cleared it),
+  so a player signed in week 2 was as rusty as one signed in week 14. Now:
+  - at the cut-down (once practice squads are set) a free agent's rust is capped at 0.4: he kept in shape on his own;
+  - each week unsigned it grows 0.08;
+  - once he signs, practice and games clear it as for anyone.
+  He chooses among offers as before (`takes_in_season_offer`). No new "playing time weighs most" rule was needed.
+- **Q2 Tryouts** run at the Monday recap: up to 4 a team a week, no cost.
+  - A tryout raises the team's football % on him to 50 if it was lower, never higher; a second tryout adds nothing.
+  - His rust is recorded exactly on the day.
+  - Measurables: there's no separate measurables-known flag in mgmt yet. A player's combine numbers are already
+    public (#36's floor), so this adds nothing new; noted for the screen.
+  - AI teams try out 1.5 players for each group they're shopping at: a fresh injury to a player still out, or a group
+    below its minimum. At most 2 come from each group, the emergency list's players first, only players below 50 %.
+  - In a quiet week, a 20 % chance of one look at the thinnest group.
+  - Your team runs your picks (`choose_tryouts`), else the staff's.
+  - Each team's tryouts make one log line, e.g. "worked out 2 LB, 1 S".
+- **Q3 Shortlists.** There was no shortlist structure in mgmt yet, so this builds it. Every list has an owner (Me or
+  Staff); the defaults (Free agents, Prospects, Emergency list) are made on first use.
+  - Staff lists are kept at every recap and at the cut-down: the emergency list holds 2 free agents a group by the
+    team's own fogged value (`World::value` already reads beliefs at the GM's risk quantile, never the truth).
+  - Pinned players stay. A player you add to a Staff list is pinned.
+  - Flipping a list to Me keeps everything and the staff stop touching it.
+  - AI signings to fill a short group now take the best available player on the emergency list first, and fall back
+    to the whole pool only when the list has nobody there.
+- **Q4 Futures** at season's end, replacing the fixed 10 a team:
+  - candidates: the team's own practice squad and the pool;
+  - age 30 or under, and within 6 of the team's weakest keeper at his group;
+  - score = value, + 3 at an open need, + 2 for its own squad;
+  - up to 12 a team and 3 a group, leaving 12 of the 90 for the draft;
+  - teams sign in rounds, one each a round, so nobody empties the pool first; whoever isn't picked off a squad is
+    released.
+  Your team gets a to-do with the staff's picks (3 days; unanswered, they stand; delegated, signed at once).
+- **Not built:** the screens (the Free agents tab columns, the Monday recap picker, Managed by on list headers, the
+  injury report's "sign now"). The export carries what they read, in franchise-fa.json:
+  - `pool`: weeks unsigned, rust word, ask, tried out by;
+  - `tryouts`;
+  - the sample team's `shortlists`;
+  - `futuresTodo`.
+- **Soak rows** (fapool):
+  | Row | Target |
+  |---|---|
+  | In-season signings a team a season | 2–25 |
+  | Tryouts a team a week | 0.2–4 |
+  | Tryouts after an injury over a quiet week | 1.5+ |
+  | Rust when signed in season | 0.3–1 |
+  | Rust three weeks later | under 0.25 |
+  | Unsigned retirements a season | 3–80, 60 %+ aged 31+ |
+  | Short-roster fills by promotion | 25–85 % |
+  | Short-roster signings off the emergency list | 70 %+ |
+  | Futures a team | 5–12 |
+  | Futures from the pool | 5–60 % |
+- **First full check: one FAIL, fixed.** On the 20-season soak, "Starting slots empty at the season's end" read 0.60
+  (target 0; 0.00 before #81). All of it was one team in 2036 and one in 2042. A diagnostic run showed the 2036 case:
+  a 3-4 team with 5 defensive linemen (the minimum), two of them hurt for a game or two (not long enough for IR), so
+  only three healthy. Its goal-line and short-yardage fronts need four, and the DT2 slot stood empty with five healthy
+  edge rushers on the roster. The group-minimum fill counts hurt players, so nothing signed anyone. #81 didn't cause the
+  gap; it changed rosters enough to land on it.
+  The fix is in the depth chart's fallback groups (the MG22A mechanism that lets a TE play fullback):
+  - the line's roles (NT, DT, LDE, RDE) fall back to an edge rusher, then a linebacker;
+  - the edge roles fall back to a lineman, then a linebacker.
+  A fallback player only comes in after every fit player of the role's own group, so full-strength charts don't change.
+  New test: with only two healthy linemen, every defensive slot is still filled and an edge rusher plays inside. It
+  fails without the fix.
+- **Second full check: a cap gap, fixed.** With the fallback in, 2036 played differently, and HOU spent 185 days over
+  the cap (by $0.4M on the day of its first game, $1.5M by October). That's an old gap #81 didn't cause:
+  - practice-squad pay counts against the cap week by week, and a call-up earns the 53-man weekly rate;
+  - HOU began the season with less room than one week of that, its big deals already restructured in March;
+  - the daily "over the cap: make room" step found nothing in season.
+  The fix: before each week an AI team keeps room for next week's squad pay plus its call-ups
+  (`practice_squad_week_cost`). If short, it restructures first, then releases its least valuable practice-squad
+  players until the pay fits. It never cuts a 53-man player for this. Your team is left to you. New test: a team
+  squeezed to half a week of squad pay has room for the full week the next day.
+- **Watch: unsigned retirements.** About 115 a season on 20 seasons, half under 31 (targets 3–80 and 60 %+). #81
+  didn't change that rule (MG24M: weekly from age 30, by age and competitiveness); it only counts it. So it's the
+  target that was guessed, not a new behaviour. Left for Rob: it's a lot of 30-year-olds retiring unsigned.
+- **Verified (third full check):** tests 349 of 349; 20-season soak 0 FAIL, 0 violation days; 10-season league 0 FAIL.
+  Starting slots empty: 0.00. Every fapool row is ok except the two unsigned-retirement rows above (watch).
+
+## #89 ratings.json change (Rob: "in the morning") — held
+
+The change, scripted and tested:
+- `finding_space` becomes `coverage_recognition` ("Coverage recognition") in the Mental group, after play
+  recognition, with the same values;
+- `double_teams` moves from Pass rush to Run defence;
+- positions.json (6 weights) and practice.json (4 lists) read the new key.
+
+Held, not committed. Moving two ratings changes the order the generator rolls them, so every seeded test league
+comes out different. On the new leagues three test cases fail:
+- **Two in the 3d session's sim-bridge tests** (`test_sim_team.cpp`). Team A's kick-return chart is three starters
+  (two safeties and a receiver). The bridge takes the returner only from that chart, skipping anyone already in a sim
+  role, so the sim gets no returner. That's a real gap: return charts keep 3 names and can be all starters in any
+  league. I asked the 3d session (its file) for a fallback to the best returner who isn't already in a role.
+- **One here** (`#54 a pencilled signing`): it assumes a free agent exists on day 5 of the league year. I'll make it
+  find one when the rename goes in.
+
+The 4-season soak on the rename was clean (0 violation days; only the usual short-run career FAILs). Next step: when
+the bridge fallback is on main and Rob okays merging main here, re-apply (`r89.py`), fix the #54 test, run the
+suite, commit.
+
 ## Character-risk check (Rob, 2026-11-23)
 
 The question: do strict GMs draft fewer character risks? The findings are in the review. The soak now has diagnostic

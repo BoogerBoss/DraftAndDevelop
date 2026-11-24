@@ -112,6 +112,9 @@ std::string free_agent_class(const World& w, const std::string& playerId);
 // --- yearly / daily processing
 void contracts_new_league_year(World& w);   // roll contracts, void years, expiries, PPE, rollover, incentive settlement
 void contracts_daily(World& w);             // vesting, June 2 relief, weekly pay (cash), cash-floor settlement
+// One game week of a team's practice-squad pay as pay_game_week charges it, with its call-ups (elevationsPerGame of the
+// squad at the 53-man weekly rate): the room an AI team keeps free before each game.
+Money practice_squad_week_cost(const World& w, const std::string& team);
 void pay_game_week(World& w);               // base salary and practice-squad pay for one regular-season week
 
 // --- legality (tests run it every day): every team cap-legal, every rostered player under one
