@@ -1035,7 +1035,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 41. **Approval groups review** (Rob 2026-11-20): the five groups (owner, staff, players, fans, media; 05 S7, 00 §12):
     what moves each, how each shows, what each does to you (owner patience, free agents' interest, staff mood, the
     locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
-    owner's side.
+    owner's side. **Approved 2026-11-24** (proposals/41-approval-groups.md): each group reads one existing thing
+    (owner standing, buy-in's "you" line, staff ties 3/2/1, fan confidence, fading media reasons); none touches free
+    agents; where the panel lives (a Relationships tab) is open.
 
 **Added 2026-11-20 (Rob, during the #9 review)**
 42. ~~**Agents as people:**~~ **Done: approved 2026-11-21** (proposals/42-agents-as-people.md; summary in §13). agent styles, client lists, relationships with your front office, how they shop clients and
@@ -1336,6 +1338,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 90. **Momentum** (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
     scores) that lift or sink a side for a stretch; **leadership** dampens a bad swing and amplifies a good one. Odds
     and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
+    **Rob 2026-11-24: momentum should replace or tie into home-field advantage** (today a flat points edge from base,
+    travel and altitude in `season.cpp`, plus the sim's crowd-noise false starts; the home crowd word isn't read yet).
 91. **Hidden traits review** (Rob 2026-11-23, from #89): consistency, concentration, clutch and penalty proneness
     get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
 92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
