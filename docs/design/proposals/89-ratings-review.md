@@ -146,6 +146,17 @@ coverage footwork (explained below; technique rush is implemented).
   driving a defender off the ball**; anchor takes over once he's being driven into.
 - **In-game injuries:** backlog #93 (toughness's playing-hurt half waits for it).
 
+## Rob's answers, round 4 (2026-11-23)
+- **Finding space is replaced by Coverage recognition** (Mental group): reading the coverage (man or zone, single- or
+  two-high, rotations, disguises) and adjusting to it. Carried by **everyone who may catch the ball** (receivers,
+  tight ends, backs) and **the QB**. Catchers: the right branch of an option route, throttling down and settling in
+  zone windows, staying on the move against man. QB: seeing the coverage, so he works the right side and expects the
+  branch his receiver chose.
+- **QB:** coverage recognition takes over the post-snap coverage read; **play recognition no longer does a QB job**
+  (defenders and the run game keep it). Pre-snap keeps everything before the snap.
+- **Chemistry moves coverage recognition** (QB and catcher reading it the same way) beside short and medium routes.
+- Pending: the QB split between coverage recognition and progressions (in words, for Rob).
+
 ## Appendix: every rating (Rob 2026-11-23)
 "Now" = what reads it today (sim field via `sim_team.h`, or management). "Meant" = 02's definition. "Do" = recommendation.
 
@@ -191,7 +202,7 @@ coverage footwork (explained below; technique rush is implemented).
 | 42–44 | Short, medium, deep routes | averaged into one route running | by depth | **Rob: at each depth, sharp breaks, efficient routes and creating separation** |
 | 45 | Release | beating the press jam | release | keep |
 | 46 | Hand fighting | nothing | beats downfield contact | against route squeeze |
-| 47 | Finding space | averaged into receivers' anticipation | beats zone | read alone against zone |
+| 47 | ~~Finding space~~ → **Coverage recognition** (Mental) | finding space was averaged into receivers' anticipation | reads the coverage, adjusts | **Rob: replaces finding space;** catchers and QB; option-route branches, settling in zone, the QB's post-snap coverage read; chemistry moves it |
 | 48–50 | Pass block power, technique, footwork | averaged with run blocking; power is also the blockers' anchor | pass protection | pass plays read the pass set; **Rob: power = the punch** (anchor no longer borrows it) |
 | 51–53 | Run block power, technique, footwork | averaged with pass blocking | run blocking | runs read the run set; **Rob: power = driving a defender off the ball** |
 | 54 | Lead block | nothing | fullback and TE leading | the lead blocker through the hole |
