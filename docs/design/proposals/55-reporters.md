@@ -32,7 +32,7 @@ worked out, not people. All three see only what's public, and hindsight settles 
 - Each kind has its own switch on the delegation screen.
 
 ## 4. Media approval stays as #41 approved
-Fading event reasons: press answers, injury-report lies caught (#53), incidents and results.
+Fading event reasons: press answers, incidents and results. **There are no injury-report lies** (Rob 2026-11-24).
 
 ## 5. Public rumours come from "the media"
 One fixed accuracy for public headlines; Inflated ones come from the hot-take lens. Private sources (scouts, GMs,

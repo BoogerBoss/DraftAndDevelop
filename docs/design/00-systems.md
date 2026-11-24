@@ -405,7 +405,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   lists** (IR, PUP, NFI, suspended only; counters; sorted by earliest return; designation window, readiness odds,
   rehab progress; highlighted when available next week; the same view as the Roster page's Reserve tab), **At risk**
   (wear, fatigue, proneness), **League** (opponents first).
-- **Injury report (04 P3):** published league-wide; caught misleading costs relationships with other GMs and coaches (#10, #5); AI teams bend theirs; players react by
+- **Injury report (04 P3):** published league-wide; **No injury-report lies (Rob 2026-11-24):** every team, yours included, lists each player's true status as its doctors read it (#10's bending dropped); players react by
   personality. Wednesday (you), Thursday and Friday (delegated).
 - **Energy, fatigue, wear, rust (#32, approved 2026-11-19; proposals/32-rust-fatigue-wear.md):** five time scales.
   **In-game energy** (0–100): each play costs what he did (uninvolved 0.5 · light 1 · normal 3.5 · hard 6 · a long run
@@ -822,7 +822,7 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   records its real reason, decider and philosophy lean as a public line (Transaction log Why column, headlines,
   tickers, trade card, team and player pages). News is a view of what happened, judged on public profile (public
   letters) and relevance to you, never true ratings: headlines 6–10 a week, a feed, the log, small moves rolled up.
-  Injuries as each team published them (about 1 in 10 bent one step; caught bends cost relationships, #5). Rumours
+  Injuries as each team published them (true statuses; no bending, Rob 2026-11-24). Rumours
   from any real activity, with a likelihood word. Media power rankings from results, the public roster view, form and
   a fading preseason expectation.
 - **Succession planner (#11, approved 2026-11-21; proposals/11-succession-planner.md):** a Plan view on the Depth
@@ -858,8 +858,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 
 **Locker room** (design 5 and 6 together)
 5. **Player-to-player relationships and memory:** named likes and grudges, "won't sign while X is here", permanent
-   memories brought up later, practice fights. (Keep "events change mood, never personality".) Designed with #53
-   (injury-report lies cost relationships with other GMs and coaches). **Also (Rob 2026-11-21, from #40):** a broken
+   memories brought up later, practice fights. (Keep "events change mood, never personality".) (#53's injury-report
+   lies are dropped, Rob 2026-11-24.) **Also (Rob 2026-11-21, from #40):** a broken
    promise (#7) ruins that player's relationship with you, and a role offered in his contract (#45) that isn't kept
    aggravates him; both are remembered, and if he is influential his trust issues spread to teammates.
    **Approved 2026-11-23 (proposals/05-player-relationships.md, aligned with #87):** one relationship model for every
@@ -1115,7 +1115,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     reactions), your analytics department and staff (#14), the advanced stats and models it produces, how its advice
     and reports are presented (win probability, 4th-down advice, draft models), and how much the AI's view trusts the
     numbers (#9 and #14's weight built as one mechanism).
-53. **Injury-report integrity** (Rob 2026-11-20, from #10; listed on its own so it isn't missed): AI teams bend
+53. ~~**Injury-report integrity**~~ **Dropped: there are no injury-report lies** (Rob 2026-11-24); reports list the true status, and #10's bending is removed. Original (Rob 2026-11-20, from #10; listed on its own so it isn't missed): AI teams bend
     about 1 in 10 listed players by one step (#10 §2); what counts as caught, and the cost: relationships with other
     GMs and with opposing coaches and coordinators drop (a league fine is too small to matter). Applies to you and AI
     teams; how long the memory lasts, and whether players, media or the league office react. Designed with #5.
@@ -1127,7 +1127,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 55. **Media as people** (Rob 2026-11-21, from #10 and #11): reporters and outlets with their own lean, accuracy and
     beat (national insider, local beat writer, analytics writer, hot-take host). They break news and rumours with
     their own track record, make wrong calls, publish their own power rankings and grades, and remember how you treat
-    them (press conferences, leaks, caught injury-report lies, #53). Ties to the media approval group (#41).
+    them (press conferences, leaks). Ties to the media approval group (#41).
 56. **Player social posts and reactions** (Rob 2026-11-21, from #10): players react publicly to trades, signings,
     benchings, contracts and results, by personality and mood (events change mood, never personality). Posts feed
     news, morale, relationships and fans; a few can start a story (a holdout hint, a teammate's support). 05 lists
@@ -1292,7 +1292,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     to stash him, and the league checking abuse (with #53's "caught" model). Group 6b, with #58.
 
 83. **The league office** (Rob 2026-11-22, from #60): a commissioner and league staff as people who investigate
-    (injury-report integrity #53), rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
+    rule, fine and suspend (players' conduct, coaches), handle disputes and appeals,
     and propose rule changes between seasons (#18), with their own consistency and leanings. No tampering (dropped
     with #60). Group 10.
 

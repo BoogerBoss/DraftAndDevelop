@@ -35,7 +35,7 @@ One store (extending today's `Rumour`):
 | **Age** | when it started; it fades |
 
 **New kinds** beyond the built six: trade talks open or dead, a player who wants out, extension close, coach and GM
-interviews, an injury worse than reported (#53), and locker-room trouble (a public break or a demand, #6).
+interviews, and locker-room trouble (a public break or a demand, #6).
 
 ## Part B: sources and how accurate each is
 | Source | Reach | Accuracy comes from | Can inflate or plant |

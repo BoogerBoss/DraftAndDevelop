@@ -31,7 +31,7 @@ and what it does.
 | **Players** | **buy-in's "you" line** (#87): the room's ties with you, weighted by voice | promises (#7), how you treat them (#5), talks (#88), results against expectations |
 | **Staff** | the **staff's ties with you**, weighted head coach ×3, coordinators ×2, others ×1 (#5's one model), plus staff mood once #13 is built | backing them (budget, contracts, hires they wanted), firing their colleagues, overruling them, results |
 | **Fans** | fan confidence (built, MG32) | results, stars, direction (#80), prices, the stadium |
-| **Media** | media approval (built), moved by events not a formula | press answers (#88 C, #55), leaks and lies caught (#53, #63), incidents, results, access (talking to them or not) |
+| **Media** | media approval (built), moved by events not a formula | press answers (#88 C, #55), leaks (#63), incidents, results, access (talking to them or not) |
 
 - **Players reads only your line, not the head coach's.** Buy-in is the room's belief in both; the approval group
   is what they think of **you**. A players' coach with a room that loves him and doubts you shows "Buy-in: Good ·
@@ -84,7 +84,7 @@ likely to be fired (#16).
    coach)?
 3. **Staff = staff's ties with you** (head coach ×3, coordinators ×2, others ×1), plus #13's mood when built; effects
    on coaches leaving, hiring interest and the owner's staff-harmony line?
-4. **Media as fading event reasons** (press answers, leaks, lies caught, incidents, results), with effects on leak
+4. **Media as fading event reasons** (press answers, leaks, incidents, results; no injury-report lies, Rob 2026-11-24), with effects on leak
    and rumour tone, press questions, a slow nudge on fans, and the owner's conduct line?
 5. **No approval group touches free agents** (identity, preferences and ties already do)?
 6. **One "How you're seen" panel** with words, arrows and a Why?, and owner goals in words?
