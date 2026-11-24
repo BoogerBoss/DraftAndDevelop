@@ -1864,6 +1864,7 @@ std::vector<Row> rows()
         for (LinemanRatings& r : t.line) up(r);
     });
     add("anticipation", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anticipation));
+    add("hustle (finishing, #89 T2-26)", "left guard", "yards a carry", &G::ypc, 1, guard(&LinemanRatings::hustle));
     // #89 G: scheme discipline (unsent, 75: no busts; the effect of +20 is nil by design - this row checks it -20).
     add("pre-snap calls -20 (#89 H)", "Mike + safeties", "opponent yards an attempt", &G::opp_ypa, 1, [](Team& t, bool) {
         for (int k : {4, 5, 6}) t.defenders[std::size_t(k)].presnap = t.defenders[std::size_t(k)].presnap_r() - 20;

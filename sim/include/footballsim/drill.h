@@ -204,6 +204,7 @@ public:
     bool pass_help() const { return pass_help_; }
     // #89 T2-21: the rusher's power rush as it plays now - under a pass double, no more than his double teams.
     Scalar power_now() const;
+    int finish_ticks(int t) const; // #89 T2-26: the late shed's delay, stretched by the blocker's hustle
     void decide_run(int shed_tick)
     {
         run_rolled_ = true;

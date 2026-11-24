@@ -16,6 +16,7 @@ constexpr Scalar kPunchPop = Scalar(1.6);         // #89 D: power's weight on th
 constexpr Scalar kSpeedArc = Scalar(0.6);    // #89 T2-22: the edge's drive on his arc x(1 + 0.6 x (speed rush - 0.75))
 constexpr Scalar kSpeedCorner = Scalar(0.6); // #89 T2-22: ... and the hand fight at the corner - 0.6 x (speed rush - 0.75)
 constexpr Scalar kRunDrive = Scalar(0.5);
+constexpr Scalar kFinishRun = Scalar(1.0); // #89 T2-26: hustle on the run block's late shed
 constexpr Scalar kDoubleRun = Scalar(0.5);  // #89 T2-21: double teams on a run combo's roll, + 0.5 x (r - 0.75)
 constexpr Scalar kDoublePass = Scalar(0.6); // #89 T2-21: the rusher's drive under a pass double x(0.85 + 0.6 x (r - 0.75))        // #89 D: run block power's weight on a run block's roll (as strength's)
 constexpr Scalar kCounterBase = Scalar(0.3375);  // #34 step 4: the counter at even ratings
@@ -167,6 +168,14 @@ MoveTiming move_timing(RushMove m)
     case RushMove::None: break;
     }
     return {0, 0, 0};
+}
+
+// #89 T2-26: a blocker's hustle finishes the run block - the defender's late shed comes x(1 + kFinishRun x (hustle -
+// 0.75)) later (at least x0.5): he keeps driving his feet through it.
+int RushPair::finish_ticks(int t) const
+{
+    const Scalar f = max(Scalar(0.5), 1 + kFinishRun * (unit(br_.hustle) - Scalar(0.75)));
+    return static_cast<int>(std::lround(f * static_cast<Scalar>(t)));
 }
 
 Scalar RushPair::power_now() const
@@ -574,7 +583,7 @@ void RushPair::engage(Scalar at)
         }
         const Scalar roll = w_.rng().next_unit();
         if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
-        else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+        else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + finish_ticks(24 + static_cast<int>(w_.rng().next_below(48)));
         }
     }
 hands:
@@ -612,7 +621,7 @@ void RushPair::release_double(Scalar early_bonus)
     const Scalar p_shed = clamp(Scalar(0.12) + Scalar(0.5) * edge, Scalar(0.02), Scalar(0.5));
     const Scalar roll = w_.rng().next_unit();
     if (roll < p_pen) run_shed_tick_ = static_cast<int>(w_.tick()) + 6 + static_cast<int>(w_.rng().next_below(12));
-    else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + 24 + static_cast<int>(w_.rng().next_below(48));
+    else if (roll < p_pen + p_shed) run_shed_tick_ = static_cast<int>(w_.tick()) + finish_ticks(24 + static_cast<int>(w_.rng().next_below(48)));
 }
 
 RushPair::Event RushPair::after_step(Scalar t)

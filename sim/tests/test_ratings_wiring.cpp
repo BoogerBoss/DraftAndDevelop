@@ -950,3 +950,34 @@ TEST_CASE("#89 T2-23: lead block: a fullback who leads well opens the hole")
     MESSAGE("21 personnel, the fullback's lead block 40 / 99: " << lo << " / " << hi << " yards a carry");
     CHECK(hi > lo + 0.08); // (measured +0.12: one block in the run)
 }
+
+TEST_CASE("#89 T2-26/27: hustle finishes the run block; a receiver's blocking in space holds his man on the bubble")
+{
+    auto runs = [](int line_hustle) {
+        return carries(40, 98400, [=](PassSetup& s) {
+            for (LinemanRatings& l : s.line) l.hustle = line_hustle;
+        });
+    };
+    auto bubble = [](int blocking) {
+        double y = 0, n = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int i = 0; i < 300; ++i) {
+                PassSetup s = setup(10, c, 98500 + std::uint64_t(i) * 43 + std::uint64_t(c) * 809); // play 10: Bubble
+                for (int k = 0; k < 5; ++k) s.receivers[std::size_t(k)].blocking = blocking;
+                const PassReport r = PassPlay(s).run();
+                if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                y += r.outcome == PassOutcome::Complete ? r.yards : 0;
+                n += 1;
+            }
+        return y / n;
+    };
+    const double h_lo = runs(40), h_base = runs(75), h_hi = runs(99);
+    const double b_lo = bubble(30), b_base = bubble(60), b_hi = bubble(95);
+    auto rblock = [](int bl) { return carries(40, 98400, [=](PassSetup& s) { for (int k = 0; k < 4; ++k) s.receivers[std::size_t(k)].blocking = bl; }); };
+    const double r_lo = rblock(30), r_hi = rblock(95);
+    MESSAGE("yards a carry, the receivers' blocking in space 30 / 95: " << r_lo << " / " << r_hi);
+    MESSAGE("yards a carry, the line's hustle 40 / 75 / 99: " << h_lo << " / " << h_base << " / " << h_hi << "; bubble yards an attempt, receivers' blocking in space 30 / 60 / 95: "
+                                                             << b_lo << " / " << b_base << " / " << b_hi);
+    CHECK(h_hi > h_lo + 0.1);
+    CHECK(r_hi > r_lo + 0.15); // (the bubble barely moves: a finding, rulebook 13)
+}

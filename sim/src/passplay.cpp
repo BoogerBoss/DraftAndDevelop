@@ -127,6 +127,14 @@ constexpr Scalar kAlignErr = Scalar(0.15), kAlignOff = Scalar(2.5);
 constexpr Scalar kLoaf = Scalar(0.85);
 // #89 17: spectacular catch on the acrobatic ball (off target, adjusted to): its costs x(1 - kAcrobatic x (r - 0.75)).
 constexpr Scalar kAcrobatic = Scalar(1.2);
+// #89 T2-26/27: a blocker downfield finishes his block - its hold x(1 + kFinish x (hustle - 0.75)), at least 0.5 -
+// and a receiver's block in space holds x(1 + kSpace x (blocking in space - 0.6)) and never lets him go with
+// chance + kSpaceNever x (blocking in space - 0.6) (0.6: the sim's default blocking, so an unsent one plays as before).
+constexpr Scalar kFinish = Scalar(0.8);
+constexpr Scalar kSpace = Scalar(1.0);
+constexpr Scalar kSpaceNever = Scalar(0.15);
+constexpr Scalar kSpaceGrip = Scalar(0.5);
+constexpr Scalar kSpaceDrive = Scalar(0.6);
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -1327,11 +1335,20 @@ void PassPlay::second_level_walls()
             }
             for (int k = 0; k < 4; ++k) check(receivers_[std::size_t(k)]);
         }
+        // #89 T2-26/27: who has him - a lineman (his hustle finishes it) or a receiver (his blocking in space).
+        int rk = -1, lo = via;
+        for (int k = 0; k < 5; ++k)
+            if (receivers_[std::size_t(k)] == by) rk = k;
+        for (int o = 0; o < 5 && lo < 0; ++o)
+            if (ol_[std::size_t(o)] == by) lo = o;
+        const Scalar space = rk >= 0 ? unit(setup_.receivers[std::size_t(rk)].blocking) - Scalar(0.6) : Scalar(0);
         auto& until = walled_until_[std::size_t(i)];
         if (on && !walled_rolled_[std::size_t(i)]) {
             walled_rolled_[std::size_t(i)] = true;
             const SkillRatings& dr = setup_.defenders[std::size_t(i)];
             const Scalar t = unit(dr.block_shedding);
+            const int hus = lo >= 0 ? setup_.line[std::size_t(lo)].hustle : rk >= 0 ? setup_.receivers[std::size_t(rk)].hustle : 75;
+            const Scalar fin = max(Scalar(0.5), 1 + kFinish * (unit(hus) - Scalar(0.75)));
             if (via >= 0) {
                 // A lineman's pickup is a contest (Rob 2026-11-18). The defender slips it -
                 // dips under, rips past - with chance 0.03 + 0.04 x his speed at the line
@@ -1355,16 +1372,21 @@ void PassPlay::second_level_walls()
                     until = tick;
                 } else {
                     lineman_hold_[std::size_t(i)] = true;
-                    until = rng01() < Scalar(0.15) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 60 + static_cast<int>(std::lround(rng01() * 90));
+                    until = rng01() < Scalar(0.15) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + static_cast<int>(std::lround(fin * (60 + rng01() * 90)));
                 }
             } else {
-                until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) ? tick + 600 : tick + 30 + static_cast<int>(std::lround(rng01() * 60));
+                until = rng01() < Scalar(0.08) - Scalar(0.15) * (t - Scalar(0.75)) + kSpaceNever * space
+                            ? tick + 600
+                            : tick + static_cast<int>(std::lround(fin * max(Scalar(0.4), 1 + kSpace * space) * (30 + rng01() * 60)));
             }
         }
         const bool held = on && tick < until;
         // A stalk block on a linebacker or safety is looser than a lineman's hands.
-        if (contact_) contact_->set_blocked(defenders_[std::size_t(i)], held, lineman_hold_[std::size_t(i)] ? Scalar(0.6) : Scalar(0.45), by);
-        if (held) w_.set_modifiers(defenders_[std::size_t(i)], Scalar(0.4), 0, 1);
+        // #89 T2-27: a receiver's block in space holds tighter (or looser) by his blocking in space - his grip on the
+        // tackle reach x(0.45 + kSpaceGrip x (r - 0.6)), the defender's drive x(0.4 - kSpaceDrive x (r - 0.6)).
+        const Scalar grip = lineman_hold_[std::size_t(i)] ? Scalar(0.6) : clamp(Scalar(0.45) + kSpaceGrip * space, Scalar(0.15), Scalar(0.75));
+        if (contact_) contact_->set_blocked(defenders_[std::size_t(i)], held, grip, by);
+        if (held) w_.set_modifiers(defenders_[std::size_t(i)], clamp(Scalar(0.4) - kSpaceDrive * space, Scalar(0.15), Scalar(0.7)), 0, 1);
     }
 }
 

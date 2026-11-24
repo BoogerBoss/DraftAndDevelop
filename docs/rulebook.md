@@ -1642,7 +1642,7 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     | Outcome | Chance | When he's free |
     |---|---|---|
     | Penetration (in the backfield before the handoff) | 0.26 + 0.5 x edge, between 2% and 45% | 0.1-0.3 s after the hands lock |
-    | Late shed | 0.16 + 0.5 x edge, between 2% and 50% | 0.4-1.2 s after |
+    | Late shed | 0.16 + 0.5 x edge, between 2% and 50% | 0.4-1.2 s after, x the blocker's finish (below) |
     | Held | the rest | never |
 
     At even ratings that's about 26% / 16% / 58%, near the NFL's ~30% run-stop win rate for
@@ -2015,6 +2015,15 @@ linemen in every front; *strength* is the tight end's side (the left with none).
   - **Shed roll** (once): never gets off with chance 0.08 - 0.15 x (block shedding - 0.75); otherwise
     sheds after 0.5-1.5 s (T: at 0.3-1.0 only 8% of carries went 10+, NFL 9-13).
   - **While walled:** 40% drive.
+  - **Finishing and blocking in space** (#89 T2-26/27): a blocker's **hustle** finishes the block - the run
+    block's late shed (section 16) comes x (1 + 1.0 x (hustle - 0.75)) later and a wall's shed (above) x (1 + 0.8 x
+    (hustle - 0.75)), at least x0.5: he keeps driving his feet. A receiver's wall reads his **blocking in space**:
+    the defender's drive while walled 0.4 - 0.6 x (blocking - 0.6) (0.15-0.7), the hold on his reach 0.45 + 0.5 x
+    (blocking - 0.6) (0.15-0.75), the shed x (1 + (blocking - 0.6)) and never off + 0.15 x (blocking - 0.6). 0.6
+    is the sim's default blocking in space, so a default player plays as before. Measured (every designed run,
+    Cover 1 / 2 / 3): the line's hustle 40 / 75 / 99: 4.46 / 4.67 / 4.78 yards a carry; the receivers' blocking in
+    space 30 / 95: 4.56 / 4.87. The bubble screen doesn't move with it (1.33 / 1.34 / 1.34 yards an attempt at
+    30 / 60 / 95, and low: a finding to look at - its stalkers seldom wall the man who makes the tackle).
 - **A defender still in a block** (lineman or walled) can't square up and tackle. He gets one
   reach per pass of the back, when the back comes within 0.6 m of touching him (reset once the
   back is 1.4 m away).
@@ -3397,7 +3406,7 @@ not on its own.
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Read in 34 (busts, under 75) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). The Mike and the safeties: read in 35 (alignment, #89 H) |
 | 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
-| 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away). Finishing blocks, backside effort: not wired yet (#89 T2-26) |
+| 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away) and 17 (finishing a block: the late shed and the wall; #89 T2-26) |
 | 17 | Arm strength | Throw speed | Read in 14 |
 | 18 | Short accuracy | Placement under 10 yd | Read in 14 |
 | 19 | Medium accuracy | Placement 10-19 yd | Read in 14 |
@@ -3428,7 +3437,7 @@ not on its own.
 | 51 | Run block power | Driving a defender off the ball | Read in 16, 17 on designed runs (the win roll's drive, the punch; #89 D) |
 | 52-53 | Run block technique, footwork | Run blocking | Read in 16, 17 on designed runs (#89 D) |
 | 54 | Lead block | The fullback or tight end leading through the hole | Read in 22: the fullback's lead (#89 T2-23; no tight-end lead is built) |
-| 55 | Blocking in space | Stalk blocks, return blocks | Read in 17, 24. Screens, receivers on runs: not wired yet (#89 T2-27) |
+| 55 | Blocking in space | Stalk blocks, return blocks | Read in 17 (a receiver's wall on runs and screens; #89 T2-27) and 24 |
 | 56 | Speed rush | Speed and bend | Read in 16: the edge's arc and the corner (#89 T2-22) |
 | 57 | Power rush | Power moves | Read in 16 |
 | 58 | Technique rush | Hands and moves | Read in 16 (the swim and spin alone since #89 T2-22; was averaged with speed rush) |
