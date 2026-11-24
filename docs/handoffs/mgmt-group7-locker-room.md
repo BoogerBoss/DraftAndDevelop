@@ -73,8 +73,8 @@ ladder and mood under #40's rules (E6), cards answered with Talk (#88) · Promis
 by themselves (E7).
 
 **G7. #41 Approval groups.** Players reads buy-in's "you" line; Staff reads the staff's ties with you (head coach ×3,
-coordinators ×2, others ×1; #13's mood joins later); Media becomes fading event reasons (like morale) from press
-answers, leaks, lies caught, incidents and results; owner and fans unchanged. Effects as Part B (coaches leaving,
+coordinators ×2, others ×1; #13's mood joins later); Media becomes fading event reasons (like morale; when #55's reporters are built later, those reasons land on their ties with you and media approval reads the ties, weighted by reach) from press
+answers, leaks, incidents and results; owner and fans unchanged. Effects as Part B (coaches leaving,
 hiring interest, the owner's staff-harmony and conduct lines, leak tone, a slow monthly pull on fans). **No group
 touches free agents.** Remove the stand-in staff and media formulas.
 
