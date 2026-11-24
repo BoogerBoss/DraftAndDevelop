@@ -117,6 +117,14 @@ position, tier 3 is specialist.
 - **Overall formula review:** once every rating is read, re-weight each position's overall from the rating-effect
   test, so overall tracks what wins on the field.
 
+## Rob's answers, round 1 (2026-11-23)
+Folded into the appendix rows (marked **Rob**). Still open: agility vs change of direction, double teams vs anchor,
+coverage footwork (explained below; technique rush is implemented).
+- **Agility** = quickness in a small space at low speed (feet in the hole, lateral steps, mirroring off the snap).
+  **Change of direction** = how much speed he keeps through a cut at speed (open field, breaks at full speed).
+- **Double teams** = facing two blockers (pass rush and combination blocks on runs); **anchor** = holding his ground
+  against one blocker driving him.
+
 ## Appendix: every rating (Rob 2026-11-23)
 "Now" = what reads it today (sim field via `sim_team.h`, or management). "Meant" = 02's definition. "Do" = recommendation.
 
@@ -131,35 +139,35 @@ position, tier 3 is specialist.
 | 7 | Jumping reach | nothing | high-pointing | contested and high balls, breakups, batted balls, kick blocks |
 | 8 | Stamina | in-game energy | in-game energy | keep |
 | 9 | Toughness | management: injuries | plays through pain, wear (#32) | keep in management; buy-in moves it; field use with #32 |
-| 10 | Recovery | management: weekly fatigue | mid-week fatigue | keep in management |
+| 10 | Recovery | management: weekly fatigue | mid-week fatigue | **Rob: also in-game, how fast he gets energy back between plays** (stamina = what a play costs him) |
 | 11 | Anticipation | reactions; averaged with play recognition, finding space or pre-snap by position; QB alone | reacting before it develops | read alone; chemistry moves it |
 | 12 | Play recognition | run/pass keys, DL reads, QB's rotation read | diagnosing the play | read alone; add play-action and screen keys |
 | 13 | Scheme discipline | nothing | follows the play design | run fits, contain, staying home, route depth, assignment busts; buy-in moves it |
 | 14 | Pre-snap | QB's pre-snap read; the centre's call (averaged into linemen's anticipation) | QB reads, C calls, MLB and S calls | read alone; add MLB and S calls (alignment errors) |
-| 15 | Leadership | management: voices | leadership | keep in management |
+| 15 | Leadership | management: voices | leadership | management, **and on the field it dampens or amplifies momentum swings** (Rob; needs the momentum system, backlog #90) |
 | 16 | Hustle | effort chasing a play going away | effort, motor | add finishing blocks and backside effort; buy-in moves it |
 | 17 | Arm strength | throw speed | arm | keep |
 | 18 | Short accuracy | QB split, under 10 yd | placement | keep |
 | 19 | Medium accuracy | QB split, 10–19 yd | placement | keep |
 | 20 | Deep accuracy | QB split, 20+ yd | placement | keep |
-| 21 | Throw on the run | nothing | accuracy moving | bootlegs, rollouts, scramble throws |
+| 21 | Throw on the run | nothing | accuracy moving | **Rob: any throw with his feet moving** (not only bootlegs); the sim has no moving-throw state yet, so it must be created |
 | 22 | Throw under pressure | nothing | accuracy pressured | accuracy with a rusher on him or hit as he throws |
-| 23 | Play fake | nothing | selling the fake | how long play action holds key-readers |
+| 23 | Play fake | nothing | selling the fake | **Rob: how long play action fools defenders, and how well pump fakes work** (pump fakes to be created) |
 | 24 | Break sack | nothing | escaping a grab | shaking a rusher with a hand on him |
 | 25 | Release speed | nothing | the motion | time from decision to ball out |
-| 26 | Pocket presence | feels the rush, steps up | pocket feel | keep |
+| 26 | Pocket presence | feels the rush, steps up | pocket feel | **Rob: feels the rush and picks the right move** (step up, slide, or leave); good = moves where his line can protect him and exits by the right lane; bad = drifts into rushers, bails backwards or into the crowd |
 | 27 | Progressions | processing speed, reads per play | processing | keep |
 | 28 | Ball security | fumbles | ball security | keep |
 | 29 | Vision | reading holes (returners: averaged with returns) | vision | keep |
-| 30 | Break tackle | shrugging arm tackles (stiff arm folded in) | break tackle | keep; stiff arm out |
-| 31 | Trucking | winning the collision, driving the pile | "Leg drive" in 02 | keep; rename Leg drive |
-| 32 | Stiff arm | nothing | the move | its own move in space |
+| 30 | Break tackle | shrugging arm tackles (stiff arm folded in) | break tackle | **Rob: breaks through off-centre and arm tackles;** stiff arm out |
+| 31 | Trucking | winning the collision, driving the pile | "Leg drive" in 02 | **Rob: Leg drive = falls forward, pushes the pile.** With break tackle high too: runs through arm tackles, sometimes through head-on tackles and smaller defenders |
+| 32 | Stiff arm | nothing | the move | **Rob: separate from both** (a long receiver with a mean stiff arm and no leg drive; a squat back who runs through arm tackles and never stiff-arms) |
 | 33–37 | Spin, dead leg, jump cut, hurdle, stop and go | averaged into one elusiveness | each its own move | keep the average now; each by situation later (tier 3) |
 | 38 | Catching | hands | catching | keep |
-| 39 | Catch in traffic | nothing | catching with a hit coming | contested over the middle |
+| 39 | Catch in traffic | nothing | catching with a hit coming | **Rob: every non-spectacular catch with a hit coming** |
 | 40 | Spectacular catch | receivers' contested catches | acrobatic catches | narrow to off-target and acrobatic once 39 is in |
 | 41 | Ball tracking | adjusting to the deep ball | tracking | keep |
-| 42–44 | Short, medium, deep routes | averaged into one route running | by depth | read by the route's depth |
+| 42–44 | Short, medium, deep routes | averaged into one route running | by depth | **Rob: at each depth, sharp breaks, efficient routes and creating separation** |
 | 45 | Release | beating the press jam | release | keep |
 | 46 | Hand fighting | nothing | beats downfield contact | against route squeeze |
 | 47 | Finding space | averaged into receivers' anticipation | beats zone | read alone against zone |

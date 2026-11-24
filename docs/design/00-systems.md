@@ -1333,6 +1333,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     the 3d session** with a wiring plan for Rob to approve; it replaces #87's piecemeal sim request. Already decided
     to carry in: hustle is moved by buy-in only (not mood); the goes-for-sack tendency's high end reads **"Hunts sacks"** ("freelancing" is buy-in's); morale's level effects (+1 … −10 key technical); chemistry's teamwork
     ratings. Tendencies stay separate (#74) but the review notes which ratings decide whether each tendency works.
+90. **Momentum** (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
+    scores) that lift or sink a side for a stretch; **leadership** dampens a bad swing and amplifies a good one. Odds
+    and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
