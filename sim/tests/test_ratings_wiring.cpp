@@ -749,3 +749,41 @@ TEST_CASE("#89 17: catch in traffic wins the contested ball; spectacular catch t
     CHECK(s_hi > s_lo + 0.01);
     CHECK(std::abs(s_hi_c - s_lo_c) < std::abs(t_hi - t_lo)); // spectacular catch no longer decides the fight
 }
+
+TEST_CASE("#89 T2-24: break sack: unsupplied it plays as 75; supplied so, nothing changes")
+{
+    QbRatings q;
+    CHECK(q.break_sack_r() == 75);
+    for (Coverage c : {Coverage::Cover0, Coverage::Cover1, Coverage::Cover3})
+        for (int play : {0, 2, 5, 7, 12})
+            for (int i = 0; i < 8; ++i) {
+                PassSetup a = setup(play, c, 97100 + std::uint64_t(i) * 13 + std::uint64_t(play));
+                PassSetup b = a;
+                b.qb.break_sack = 75;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T2-24: break sack: a QB who shakes the hand off takes fewer sacks")
+{
+    auto at = [](int bs) {
+        double plays = 0, sacks = 0, slips = 0;
+        for (Coverage c : {Coverage::Cover0, Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 80; ++i) {
+                    PassSetup s = setup(play, c, 99300 + std::uint64_t(i) * 31 + std::uint64_t(play) * 7 + std::uint64_t(c) * 503);
+                    s.qb.break_sack = bs;
+                    const PassReport r = PassPlay(s).run();
+                    plays += 1;
+                    sacks += r.outcome == PassOutcome::Sack;
+                    slips += r.sack_avoided;
+                }
+        return std::pair<double, double>{sacks / plays, slips / plays};
+    };
+    const auto lo = at(40), hi = at(99);
+    MESSAGE("break sack 40 / 99: sacks " << lo.first << " / " << hi.first << " a dropback, slipped " << lo.second << " / " << hi.second);
+    CHECK(hi.second > lo.second * 1.3);
+    CHECK(hi.first < lo.first * 0.9);
+}

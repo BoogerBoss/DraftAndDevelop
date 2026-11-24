@@ -223,6 +223,7 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.release_speed = x.r("release_speed");
     q.on_run = x.r("throw_on_run"); // #89 E
     q.play_fake = x.r("play_fake"); // #89 F
+    q.break_sack = x.r("break_sack"); // #89 T2-24
     q.progressions = x.r("progressions");
     q.anticipation = x.r("anticipation");
     q.acc_short = x.r("short_accuracy");

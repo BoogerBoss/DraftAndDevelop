@@ -1,8 +1,8 @@
 // The QB in the pocket (docs/research/football-philosophy/12-deep-qb-reads.md 7.1-7.3): step up,
 // escape, scramble, throw it away, slip a sack. Read engine only (the classic QB keeps his slide).
 //
-// Ratings: pocket presence is its own rating (QbRatings::pocket, #34 fix pass); throw on the run,
-// break sack use decisions or league-average 0.5 as noted; the tendencies (scramble, throw away) are
+// Ratings: pocket presence is its own rating (QbRatings::pocket, #34 fix pass); throw on the run (#89 E) and
+// break sack (#89 T2-24) are the QB's own; the tendencies (scramble, throw away) are
 // QbRatings::scramble / throw_away (#74).
 
 #include "footballsim/passplay.h"
@@ -26,6 +26,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
 constexpr Scalar kBreakSack = Scalar(1.5); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31; QB realism Q2 later reads: 1.5, 0.35)
+constexpr Scalar kBreakSackR = Scalar(0.8); // #89 T2-24: + 0.8 x (break sack - 0.75) on the slip roll
 constexpr Scalar kScrambleChance = Scalar(0.2); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average; pass timing rework 0.6 -> 0.2 once the interior held and the lane ahead opened)
 constexpr Scalar kScrambleLane = Scalar(2.5);   // yd: nobody this close to the spot 5 yd ahead
 constexpr Scalar kScrambleMid = Scalar(2.0);   // yd: ...and nobody this close to the spot halfway there
@@ -185,7 +186,8 @@ bool PassPlay::maybe_throw_away()
 
 // At arm's reach (12 7.3): one roll per rusher to slip him, 0.05 + 0.20 x break sack (0.15 at the
 // league-average 0.5), plus 0.6 x (pocket presence - 0.75) (#34 fix pass: he felt it coming and
-// slid away; at least 0.03); then he's free of that rusher for 0.5 s and escapes.
+// slid away), plus 0.8 x (break sack - 0.75) (#89 T2-24: he shook the hand off; at least 0.03); then he's free of
+// that rusher for 0.5 s and escapes.
 bool PassPlay::slips_sack(BodyId rusher)
 {
     if (setup_.classic_qb) return false;
@@ -193,7 +195,8 @@ bool PassPlay::slips_sack(BodyId rusher)
     if (rusher == slipped_ && tick < slipped_until_) return true;
     if (sack_rolled_[rusher]) return false;
     sack_rolled_[rusher] = true;
-    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)))) return false;
+    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)) +
+                                  kBreakSackR * (unit(setup_.qb.break_sack_r()) - Scalar(0.75)))) return false;
     slipped_ = rusher;
     slipped_until_ = tick + 30;
     report_.sack_avoided = true;

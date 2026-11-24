@@ -1352,8 +1352,8 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     everyone's head (1 m above the highest catch). Nobody within 10 yd of the spot and he's inside the
     tackle box: logged as intentional grounding (no penalty yet).
   - **Slipping a sack:** a rusher who gets to arm's reach - one roll per rusher - misses him with
-    chance 0.05 + 0.20 x 1.5 + 0.6 x (pocket presence - 0.75), at least 0.03 (0.35 at 75, 0.49 at 99,
-    0.26 at 60; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
+    chance 0.05 + 0.20 x 1.5 + 0.6 x (pocket presence - 0.75) + 0.8 x (**break sack** - 0.75; #89 T2-24, unsent
+    75), at least 0.03 (0.35 at 75, 0.49 at pocket presence 99, 0.26 at 60; break sack 99 alone 0.54, 50 alone 0.15; measured, every play, Cover 0 / 1 / 2 / 3: sacks 7.0% of dropbacks at break sack 40, 3.9% at 99; #34 fix pass; 0.7 before the league-average scrambles, 1.3 after, 1.5 after QB realism Q2's
     later reads, re-centring sacks to
     2.63 a game); he's free of that rusher for 0.5 s and escapes.
   - **The strip-sack** (Rob 2026-11-22, evening the ends): a sack knocks the ball loose with chance 0.08 x (0.6 +
@@ -3380,7 +3380,7 @@ not on its own.
 | 21 | Throw on the run | Accuracy with his feet moving, any throw | Read in 14 (the moving throw: placement and velocity) |
 | 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Read in 14 (the pressure factor on placement) |
 | 23 | Play fake | How long play action fools defenders; how well pump fakes work | Read in 14 (how long the play-action bite and the rush's read last). Pump fakes: not built (a design call, #89 F) |
-| 24 | Break sack | Shaking a rusher with a hand on him | Not wired yet (#89 T2-24) |
+| 24 | Break sack | Shaking a rusher with a hand on him | Read in 14: the slip roll at arm's reach (#89 T2-24) |
 | 25 | Release speed | Time from decision to ball out | Read in 14 (the release) |
 | 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 (the pocket: step up, escape, bailing, lanes; the pressure throwaway). Still slipping a sack until break sack (#89 T2-24) |
 | 27 | Progressions | How well he works his reads: first, second, third, checkdown, on time, in order, no locking on | Read in 14 |

@@ -169,6 +169,10 @@ struct QbRatings {
     // play-action fake. -1 = not supplied: plays as 75 (every QB's fake was the same).
     int play_fake = -1;
     int play_fake_r() const { return play_fake < 0 ? 75 : play_fake; }
+    // #89 tier 2 (24): break sack - shaking a rusher who has a hand on him (the slip roll at arm's reach).
+    // -1 = not supplied: 75 (every QB slipped at the same odds, his pocket presence aside).
+    int break_sack = -1;
+    int break_sack_r() const { return break_sack < 0 ? 75 : break_sack; }
     int presnap_r() const { return presnap < 0 ? decisions : presnap; }
     int recognition_r() const { return recognition < 0 ? decisions : recognition; }
     int progressions_r() const { return progressions < 0 ? decisions : progressions; }
@@ -178,7 +182,7 @@ struct QbRatings {
     int acc_deep_r() const { return acc_deep < 0 ? accuracy : acc_deep; }
     // Every mental rating / every accuracy at once (the supplied splits too): off days, lapses, tiring.
     template <class F> void each_mental(F f) { for (int* v : {&decisions, &presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
-    template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run}) if (*v >= 0) f(*v); }
+    template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run, &break_sack}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     // The QB's other tendencies (#74; 0..100 here, 50 = neither end; tendency_100() converts 1..20).

@@ -1773,6 +1773,7 @@ std::vector<Row> rows()
     add("throw under pressure", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.under_pressure = t.qb.under_pressure_r() + 20; });
     add("release speed", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.release_speed = t.qb.release_r() + 20; });
     add("throw on the run", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.on_run = t.qb.on_run_r() + 20; });
+    add("break sack", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.break_sack = t.qb.break_sack_r() + 20; });
     add("play fake", "QB", "yards an attempt", &G::ypa, 1, [](Team& t, bool) { t.qb.play_fake = t.qb.play_fake_r() + 20; });
     add("pre-snap (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.presnap = t.qb.decisions + 20; });
     add("coverage recognition (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.recognition = t.qb.decisions + 20; });
