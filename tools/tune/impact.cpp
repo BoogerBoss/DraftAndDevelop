@@ -1769,9 +1769,11 @@ std::vector<Row> rows()
     add("short accuracy", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.acc_short = t.qb.accuracy + 20; });
     add("medium accuracy", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.acc_medium = t.qb.accuracy + 20; });
     add("deep accuracy", "QB", "yards an attempt", &G::ypa, 1, [](Team& t, bool) { t.qb.acc_deep = t.qb.accuracy + 20; });
-    add("pocket presence", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.pocket += 20; });
+    add("pocket presence", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.under_pressure = t.qb.under_pressure_r(); t.qb.pocket += 20; });
+    add("throw under pressure", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.under_pressure = t.qb.under_pressure_r() + 20; });
+    add("release speed", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.release_speed = t.qb.release_r() + 20; });
     add("pre-snap (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.presnap = t.qb.decisions + 20; });
-    add("play recognition (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.recognition = t.qb.decisions + 20; });
+    add("coverage recognition (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.recognition = t.qb.decisions + 20; });
     add("progressions", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.progressions = t.qb.decisions + 20; });
     add("anticipation (QB)", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.anticipation = t.qb.decisions + 20; });
     // The X receiver (unit: every receiver and the tight end).
@@ -1865,7 +1867,21 @@ int run_ratingeffect(int games, bool fast, bool unit)
     const std::vector<effect::Row> rows = effect::rows();
     const std::vector<GameRow> base = run(games, fast, nullptr);
     std::string out;
-    char buf[512];
+    char buf[1024];
+    // Every row is compared with these same base games, so their luck is shared: a base whose margin came out
+    // off zero by chance moves every row's margin the other way (a changed game soon plays out unlike its base).
+    double bm = 0, bm2 = 0;
+    for (const GameRow& g : base) {
+        bm += g.margin;
+        bm2 += g.margin * g.margin;
+    }
+    const double bN = double(base.size()), bmean = bm / bN, bse = std::sqrt(std::max(0.0, (bm2 - bm * bm / bN) / (bN - 1)) / bN);
+    std::snprintf(buf, sizeof buf,
+                  "Base games: the test team's margin %+.2f (standard error %.2f; even teams, so 0 apart from luck). The rows share\n"
+                  "these games, so that luck shifts every row's margin the other way together: read the margins against it.\n",
+                  bmean, bse);
+    out += buf;
+    std::fputs(buf, stdout);
     std::snprintf(buf, sizeof buf,
                   "Rating-effect check (#89): %s rating +20 (75 -> 95) on even teams, %d paired games a row, %s mode.\n"
                   "effect = the measure with the rating up minus without (same seeds); t = effect / its standard error;\n"

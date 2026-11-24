@@ -759,7 +759,7 @@ R (zone defender rules: eye rules), numbers T.
   - They stay there until he starts a throw.
   - A pre-snap choice also overrides the AI's drop.
 - **The windup:** for everyone, the eyes go to the target when the throwing motion starts
-  (0.25 s before the ball is out).
+  (the release time before the ball is out: 0.25 s at 75 release speed).
 - **Who reads them:**
   - **Post or free safety:** shifts 35% of the way toward the eyes, at most 4 yd, when they are
     more than 6 yd downfield.
@@ -1291,7 +1291,16 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   (pocket presence - 0.75) m (1.89 at 99, 1.42 at 60: the calm one gets rid of it sooner), the
   throwaway roll (below).
 - **The pocket** (R: 12 7.1-7.3; `pocket.cpp`). **Pocket presence** is its own rating
-  (`QbRatings::pocket`, #34 fix pass; management's `pocket_presence`, which fed decisions before).
+  (`QbRatings::pocket`, #34 fix pass; management's `pocket_presence`, which fed decisions before). Rob's
+  definition (#89): he feels the rush and picks the right move - step up, slide or leave - moving where his line
+  can protect him and leaving by the right lane; a poor one bails backwards or runs into the crowd. Under 75
+  (#89 B; nothing changes at 75 and up except feeling the rush sooner):
+  - **Bailing:** once a rusher is within 4 m, his slide target is 4 x (0.75 - pocket presence) yd deeper
+    (1.4 yd at 40) - backwards into the edge rush instead of within the pocket.
+  - **The wrong way out:** when he escapes, with chance 1.2 x (0.75 - pocket presence) (0.42 at 40) he
+    bails backwards and away (45 degrees back) instead of taking the first open lane.
+  - **Misjudged lanes:** a scramble lane needs only x(1 - (0.75 - pocket presence)) of the room (0.65 at 40),
+    so he takes off into the crowd.
   Ratings he doesn't have yet - throw on the run, break sack, speed, the scramble and throw-away
   tendencies - are decisions, accuracy or league average 0.5 as noted:
   - **Step up:** an end outside the tackle (2.8 m out) level with or behind him (within a yard) and
@@ -1300,7 +1309,8 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     and 4 yd from the line - he climbed into the tackles.)
   - **The pocket's floor:** sliding away from a rusher or stepping up never takes him shallower than
     5 yd (was 4); his hitches on later reads not shallower than 6 yd (was 5.5).
-  - **Escape:** after 0.6 s, an unblocked rusher within 2 yd closing faster than 2 m/s, and a lane -
+  - **Escape:** after 0.6 s, an unblocked rusher within 2 + 2 x (pocket presence - 0.75) yd (#89 B: he feels
+    it sooner: 2.5 yd at 99, 2 at 75, 1.3 at 40) closing faster than 2 m/s, and a lane -
     lateral away from him, then 45 degrees forward-away, forward, forward-toward, lateral toward - with
     no rusher within 3 yd in a 60-degree sector: he sprints out that way (staying 1.5 yd behind the
     line, inside 18 yd), still reading; his placement error is x(1.3 - 0.3 x accuracy).
@@ -1352,7 +1362,8 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
 
 ### Throwing (both QBs)
 
-- **Release:** the throw takes 15 ticks (0.25 s) from deciding to the ball coming out.
+- **Release:** the throw takes 15 - 16 x (release speed - 0.75) ticks, at least 6, from deciding to the ball coming
+  out (#89 B: 0.25 s at 75 as before, 0.18 s at 99, 0.34 s at 40).
 - **Scramble:** a QB who carries the ball more than half a yard past the line of scrimmage
   without throwing becomes a ball carrier: the blocks let go, every defender sees it at once,
   and it's logged and counted as a QB run (carrying ratings for now: elusiveness 60, break
@@ -1378,8 +1389,11 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
   PFF 2025), 23% for a poor one (60 in everything; real ~25-30% - even a flat curve below 75 gives 23%: his reads
   and pocket cost the rest), 50% for an elite one (90; the best real deep passers ~47-49%).
   - **Throw type:** x1.1 for a touch throw, x1.2 for a lob.
-  - **Pressure:** x(1.6 - 1.2 x (pocket presence - 0.75)) with a rusher within 2.5 m (1.6 at 75,
-    1.31 at 99, 1.78 at 60).
+  - **Pressure:** x(1.6 - 1.2 x (throw under pressure - 0.75)) with a rusher within 2.5 m (1.6 at 75,
+    1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence, which it plays as until sent).
+    Its effect is small: pressured throws complete 62% at 30 and 65% at 99 (same plays). A wider spread on the
+    placement (2.0 instead of 1.2) moved that only to 2.7 points, so the scatter seldom decides a pressured
+    catch; a bigger effect would need pressure to change the throw itself (hit as he throws, a short-armed ball).
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
 - **Arm:** ball speed 16 + 10 x arm m/s.
 
@@ -3302,7 +3316,7 @@ not on its own.
 | 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management only (weekly). In game: not wired yet (#89 step C) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for catchers (#89 A); blended for defenders and linemen until #89 step C |
-| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. Still the QB's post-snap read until #89 step B; then no QB job |
+| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. No QB job since #89 B (coverage recognition took his post-snap read) |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Not wired yet (#89 step G) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Linemen: blended into anticipation until #89 step C. MLB and S calls: not wired yet (#89 step H) |
 | 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
@@ -3312,11 +3326,11 @@ not on its own.
 | 19 | Medium accuracy | Placement 10-19 yd | Read in 14 |
 | 20 | Deep accuracy | Placement 20+ yd | Read in 14 |
 | 21 | Throw on the run | Accuracy with his feet moving, any throw | Not wired yet (#89 step E); a scramble throw reads plain accuracy today |
-| 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Not wired yet (#89 step B); the pressured throw reads pocket presence today |
+| 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Read in 14 (the pressure factor on placement) |
 | 23 | Play fake | How long play action fools defenders; how well pump fakes work | Not wired yet (#89 step F) |
 | 24 | Break sack | Shaking a rusher with a hand on him | Not wired yet (#89 T2-24) |
-| 25 | Release speed | Time from decision to ball out | Not wired yet (#89 step B); everyone takes 0.25 s today |
-| 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 |
+| 25 | Release speed | Time from decision to ball out | Read in 14 (the release) |
+| 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 (the pocket: step up, escape, bailing, lanes; the pressure throwaway). Still slipping a sack until break sack (#89 T2-24) |
 | 27 | Progressions | How well he works his reads: first, second, third, checkdown, on time, in order, no locking on | Read in 14 |
 | 28 | Ball security | Fumbles | Read in 18 |
 | 29 | Vision | Reading holes | Read in 17; returners blended with returns (24) |
@@ -3331,7 +3345,7 @@ not on its own.
 | 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Blended into one route running, read in 7, 13. By depth: not wired yet (#89 step C) |
 | 45 | Release | Beating the press jam | Read in 7 |
 | 46 | Hand fighting | The receiver against route squeeze downfield | Not wired yet (#89 T3-28) |
-| 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Catchers: read in 13 (the man-or-zone read, settling against zone). QB: not wired yet (#89 step B) |
+| 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Catchers: read in 13 (the man-or-zone read, settling against zone). QB: read in 14 (his post-snap read: man or zone, the rotation; `recognition`) |
 | 48 | Pass block power | The punch: stopping the rush early, knocking him off his path | Blended with run block power (16); also the blockers' anchor until #89 step D |
 | 49-50 | Pass block technique, footwork | Pass protection | Blended with the run set, read in 16. Alone on pass plays: not wired yet (#89 step D) |
 | 51 | Run block power | Driving a defender off the ball | Blended with pass block power (16, 17) until #89 step D |

@@ -149,3 +149,79 @@ TEST_CASE("#89 A: the catchers' coverage recognition: the man-or-zone read and s
     MESSAGE("receivers who read the call wrong: coverage recognition 40 " << w0 << ", 99 " << w1);
     CHECK(w0 > w1 + 0.1);
 }
+
+TEST_CASE("#89 B: unsupplied, throw under pressure plays as pocket presence and release speed as 75; supplied so, nothing changes")
+{
+    QbRatings q;
+    q.pocket = 66;
+    CHECK(q.under_pressure_r() == 66);
+    CHECK(q.release_r() == 75);
+    for (Coverage c : {Coverage::Cover0, Coverage::Cover3})
+        for (int play : {0, 2, 3, 5, 7, 12})
+            for (int i = 0; i < 6; ++i) {
+                PassSetup a = setup(play, c, 96500 + std::uint64_t(i) * 11 + std::uint64_t(play));
+                PassSetup b = a;
+                b.qb.under_pressure = b.qb.pocket;
+                b.qb.release_speed = 75;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+                CHECK(ra.time_to_throw == rb.time_to_throw);
+            }
+}
+
+TEST_CASE("#89 B: release speed: the ball comes out sooner")
+{
+    // Same seeds: until the decision nothing differs, so the release is 15 - 16 x (r - 0.75) ticks after it.
+    double t[2] = {0, 0}, n = 0;
+    for (int play = 0; play < 13; ++play)
+        for (int i = 0; i < 20; ++i) {
+            PassSetup s = setup(play, Coverage::Cover3, 97500 + std::uint64_t(i) * 13 + std::uint64_t(play));
+            s.qb.release_speed = 40;
+            const PassReport slow = PassPlay(s).run();
+            s.qb.release_speed = 99;
+            const PassReport quick = PassPlay(s).run();
+            if (slow.time_to_throw <= 0 || quick.time_to_throw <= 0) continue;
+            t[0] += slow.time_to_throw;
+            t[1] += quick.time_to_throw;
+            n += 1;
+        }
+    MESSAGE("time to throw: release speed 40 " << t[0] / n << " s, 99 " << t[1] / n << " s");
+    CHECK(t[0] / n - t[1] / n > 0.08);
+}
+
+TEST_CASE("#89 B: throw under pressure: the pressured throws land")
+{
+    double c[2] = {0, 0}, a[2] = {0, 0};
+    for (int k = 0; k < 2; ++k)
+        for (Coverage cov : {Coverage::Cover0, Coverage::FireZone, Coverage::Cover1})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 160; ++i) {
+                    PassSetup s = setup(play, cov, 98500 + std::uint64_t(i) * 17 + std::uint64_t(play) * 5 + std::uint64_t(cov) * 101);
+                    s.qb.under_pressure = k == 0 ? 30 : 99;
+                    const PassReport r = PassPlay(s).run();
+                    if (!r.pressured || (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception)) continue;
+                    a[k] += 1;
+                    c[k] += r.outcome == PassOutcome::Complete;
+                }
+    MESSAGE("pressured throws completed: throw under pressure 30 " << c[0] / a[0] << " of " << a[0] << ", 99 " << c[1] / a[1] << " of " << a[1]);
+    CHECK(c[1] / a[1] > c[0] / a[0] + 0.012); // a small effect: placement seldom decides a pressured catch (#89 B finding)
+}
+
+TEST_CASE("#89 B: pocket presence: a poor one bails into the rush, a good one feels it and finds the lane")
+{
+    double sacks[2] = {0, 0}, drops[2] = {0, 0};
+    for (int k = 0; k < 2; ++k)
+        for (Coverage cov : {Coverage::Cover3, Coverage::Cover1, Coverage::FireZone})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, cov, 99700 + std::uint64_t(i) * 19 + std::uint64_t(play) * 7 + std::uint64_t(cov) * 211);
+                    s.qb.pocket = k == 0 ? 30 : 99;
+                    s.qb.under_pressure = 75; // his accuracy under pressure held apart
+                    const PassReport r = PassPlay(s).run();
+                    drops[k] += 1;
+                    sacks[k] += r.outcome == PassOutcome::Sack;
+                }
+    MESSAGE("sacks a dropback: pocket presence 30 " << sacks[0] / drops[0] << ", 99 " << sacks[1] / drops[1]);
+    CHECK(sacks[0] / drops[0] > sacks[1] / drops[1] + 0.015);
+}

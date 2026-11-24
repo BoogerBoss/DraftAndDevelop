@@ -47,7 +47,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 constexpr Scalar kSideline = Scalar(24.38); // half of 53 1/3 yards
 constexpr Scalar kReach = Scalar(1.15);     // horizontal catch radius: arms, a lean, a dive
 constexpr Scalar kMaxCatchHeight = Scalar(2.6);
-constexpr int kReleaseTicks = 15;
+constexpr int kReleaseTicks = 15; // at 75 release speed (#89 B: 15 - 16 x (release speed - 0.75) ticks, at least 6)
 constexpr Scalar kOlY[5] = {Scalar(2.8), Scalar(1.4), Scalar(0), Scalar(-1.4), Scalar(-2.8)}; // the line's spots across (m) // a quarter second from deciding to throw to the ball coming out
 constexpr Scalar kMinCatchHeight = Scalar(0.2);
 
@@ -1514,6 +1514,9 @@ Input PassPlay::pocket_move(Scalar depth_yards)
             heat = min(heat, dist);
             if (dist < 4 && t > Scalar(0.6)) drop += normalized_or(q.pos - r.pos, {-1, 0}) * min(Scalar(1.5), (4 - dist) * Scalar(0.6));
         }
+        // #89 B (pocket presence, Rob): under 75 he bails backwards from the rush instead of sliding within the
+        // pocket, 4 x (0.75 - pocket presence) yd deeper (1.4 yd at 40) once anyone is within 4 m.
+        if (heat < 4 && t > Scalar(0.6) && !setup_.classic_qb) drop.x -= yards(4) * max(Scalar(0), Scalar(0.75) - unit(setup_.qb.pocket));
         const Scalar wide = boot ? yards(7) : Scalar(3);
         drop.y = clamp(drop.y, -wide, wide);
         drop.x = clamp(drop.x, -yards(9), -yards(kPocketFloor));
@@ -1669,7 +1672,7 @@ void PassPlay::throw_to(int target, ThrowType type, bool throw_away)
     pending_away_ = throw_away;
     // The windup gives it away: his eyes and shoulders turn to the target.
     if (!throw_away) set_eyes(w_.body(receivers_[std::size_t(target)]).pos);
-    release_ticks_ = kReleaseTicks;
+    release_ticks_ = std::max(6, static_cast<int>(std::lround(kReleaseTicks - 16 * (unit(setup_.qb.release_r()) - Scalar(0.75)))));
 }
 
 void PassPlay::release()
@@ -1756,9 +1759,9 @@ void PassPlay::release()
         const Scalar e_deep = std::exp(-(accuracy >= Scalar(0.75) ? kDeepHigh : kDeepLow) * (accuracy - Scalar(0.75)));
         const Scalar sigma = Scalar(0.37) * (e_acc * (Scalar(0.4) + dist / 30) + e_deep * kDeepPlace * deep * deep)
             * (type == ThrowType::Lob ? Scalar(1.2) : (type == ThrowType::Touch ? Scalar(1.1) : Scalar(1)))
-            // Throwing with a man in his face: x 1.6, less for a calm pocket QB (#34 fix pass: 1.6 - 1.2 x
-            // (pocket - 0.75) - 1.31 at 99, 1.78 at 60).
-            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.pocket) - Scalar(0.75)) : Scalar(1))
+            // Throwing with a man in his face: x 1.6, less for a QB who throws well under pressure (#34 fix pass: 1.6 -
+            // 1.2 x (r - 0.75) - 1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence).
+            * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75)) : Scalar(1))
             * (escape_ ? Scalar(1.3) - Scalar(0.3) * accuracy : Scalar(1)); // on the run (12 7.1)
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});

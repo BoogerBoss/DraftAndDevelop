@@ -113,7 +113,7 @@ struct QbRatings {
     int arm = 80;       // throw speed
     int accuracy = 80;  // ball placement
     int decisions = 80; // reading the field: on time, and not into coverage
-    int pocket = 80;    // pocket presence (#34 fix pass): feels the rush, steps up, gets rid of it instead of taking the sack
+    int pocket = 80;    // pocket presence (Rob, #89): feels the rush and picks the move - step up, slide or leave, toward his protection, by the right lane
     // The split (QB realism step 3; research 12 section 9; names as docs/design/02-people.md). -1 = not
     // supplied: the mental ones play as decisions, the accuracies as accuracy, so nothing moves until
     // management sends them. Read them through the accessors below.
@@ -122,6 +122,11 @@ struct QbRatings {
     int progressions = -1; // processing speed: how late he sees, time per read, how many reads he gets to
     int anticipation = -1; // throwing before the break
     int acc_short = -1, acc_medium = -1, acc_deep = -1; // placement under 10 yd past the line, 10-19, 20+
+    // #89 step B. -1 = not supplied: under pressure plays as pocket presence (its old job), release speed as 75.
+    int under_pressure = -1; // throw under pressure: accuracy with a rusher on him
+    int release_speed = -1;  // time from decision to ball out
+    int under_pressure_r() const { return under_pressure < 0 ? pocket : under_pressure; }
+    int release_r() const { return release_speed < 0 ? 75 : release_speed; }
     int presnap_r() const { return presnap < 0 ? decisions : presnap; }
     int recognition_r() const { return recognition < 0 ? decisions : recognition; }
     int progressions_r() const { return progressions < 0 ? decisions : progressions; }
@@ -131,7 +136,7 @@ struct QbRatings {
     int acc_deep_r() const { return acc_deep < 0 ? accuracy : acc_deep; }
     // Every mental rating / every accuracy at once (the supplied splits too): off days, lapses, tiring.
     template <class F> void each_mental(F f) { for (int* v : {&decisions, &presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
-    template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep}) if (*v >= 0) f(*v); }
+    template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     // The QB's other tendencies (#74; 0..100 here, 50 = neither end; tendency_100() converts 1..20).

@@ -189,10 +189,15 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     fsim::QbRatings q;
     q.arm = x.r("arm_strength");
     q.accuracy = clamp100(x.avg({"short_accuracy", "medium_accuracy", "deep_accuracy"}));
-    q.decisions = clamp100(x.avg({"progressions", "anticipation", "play_recognition", "pre_snap"}));
+    // #89 B: coverage recognition is the QB's post-snap read (play recognition until the cards carry it; it no
+    // longer does a QB job once they do).
+    const int cov_rec = x.r_or("coverage_recognition", "play_recognition");
+    q.decisions = clamp100((x.r("progressions") + x.r("anticipation") + cov_rec + x.r("pre_snap")) / 4.0);
     q.pocket = x.r("pocket_presence");
     q.presnap = x.r("pre_snap");
-    q.recognition = x.r("play_recognition");
+    q.recognition = cov_rec;
+    q.under_pressure = x.r("throw_under_pressure");
+    q.release_speed = x.r("release_speed");
     q.progressions = x.r("progressions");
     q.anticipation = x.r("anticipation");
     q.acc_short = x.r("short_accuracy");
