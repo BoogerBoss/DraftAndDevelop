@@ -108,6 +108,10 @@ constexpr Scalar kTipInt = Scalar(0.045); // a contested ball off the receiver's
 // Ball hawk (#74): his choice on a ball he can play - the pick (x this) or the swat (x(2 - this)); half the
 // common lean, 0.6 at 0 to 1.4 at 100. His ball skills decide whether it works.
 inline Scalar hawk(int t100) { return Scalar(0.6) + Scalar(0.8) * Scalar(t100) / 100; }
+// #89 E: the moving throw. Over kMovingThrow m/s his feet are moving; the cost grows to full at kMovingFull.
+constexpr Scalar kMovingThrow = Scalar(0.5), kMovingFull = Scalar(5);
+constexpr Scalar kMovingPlace = Scalar(0.25), kMovingPlaceK = Scalar(1.0); // placement x(1 + m x (0.25 - 1.0 x (r - 0.75)))
+constexpr Scalar kMovingVelo = Scalar(0.08), kMovingVeloK = Scalar(0.2);   // velocity x(1 - m x (0.08 - 0.2 x (r - 0.75)))
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -1695,7 +1699,13 @@ void PassPlay::release()
     if (phase_ != PlayPhase::Dropback) return;
     const Body& q = w_.body(qb_);
     const Vec3 from{q.pos, kReleaseHeight};
-    const Scalar arm = Scalar(16) + 10 * unit(setup_.qb.arm);
+    // #89 E, the moving throw: above kMovingThrow his feet are moving (a drift counts); how much grows with his
+    // speed, full at kMovingFull. It costs placement and velocity, less for a good thrower on the run.
+    report_.throw_speed = length(q.vel);
+    report_.moving_throw = report_.throw_speed > kMovingThrow;
+    const Scalar moving = clamp((report_.throw_speed - kMovingThrow) / (kMovingFull - kMovingThrow), Scalar(0), Scalar(1));
+    const Scalar on_run = unit(setup_.qb.on_run_r());
+    const Scalar arm = (Scalar(16) + 10 * unit(setup_.qb.arm)) * (1 - moving * max(Scalar(0), kMovingVelo - kMovingVeloK * (on_run - Scalar(0.75))));
 
     // Under a defender in the throwing lane? Put air under it.
     if (type == ThrowType::Bullet && !throw_away) {
@@ -1774,7 +1784,9 @@ void PassPlay::release()
             // Throwing with a man in his face: x 1.6, less for a QB who throws well under pressure (#34 fix pass: 1.6 -
             // 1.2 x (r - 0.75) - 1.31 at 99, 1.78 at 60; #89 B: throw under pressure, was pocket presence).
             * (setup_.full_line && nearest_free_rusher() < Scalar(2.5) ? Scalar(1.6) - Scalar(1.2) * (unit(setup_.qb.under_pressure_r()) - Scalar(0.75)) : Scalar(1))
-            * (escape_ ? Scalar(1.3) - Scalar(0.3) * accuracy : Scalar(1)); // on the run (12 7.1)
+            // On the move (#89 E; was x(1.3 - 0.3 x accuracy) on an escape only, 12 7.1): x(1 + moving x (0.25 -
+            // 1.0 x (throw on the run - 0.75))) - at full speed x1.25 at 75, x1.01 at 99, x1.6 at 40.
+            * (1 + moving * max(Scalar(0), kMovingPlace - kMovingPlaceK * (on_run - Scalar(0.75))));
         intended_ = aim;
         const Vec2 dir = normalized_or(aim - q.pos, {1, 0});
         aim += dir * (normal() * sigma) + perp(dir) * (normal() * sigma * Scalar(0.7));

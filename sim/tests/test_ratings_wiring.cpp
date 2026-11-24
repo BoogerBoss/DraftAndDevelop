@@ -461,3 +461,52 @@ TEST_CASE("#89 D: pass block power is the punch: rushers knocked off their path"
     MESSAGE("pass block power 40 / 99: pressured " << p[0] / n << " / " << p[1] / n << ", sacks " << s[0] / n << " / " << s[1] / n);
     CHECK(p[1] / n < p[0] / n - 0.01);
 }
+
+TEST_CASE("#89 E: throw on the run: unsupplied it plays as accuracy; a set throw never reads it")
+{
+    QbRatings q;
+    q.accuracy = 71;
+    CHECK(q.on_run_r() == 71);
+    int set = 0, moving = 0;
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::FireZone})
+        for (int play = 0; play < 13; ++play)
+            for (int i = 0; i < 8; ++i) {
+                PassSetup a = setup(play, c, 92500 + std::uint64_t(i) * 19 + std::uint64_t(play) * 3 + std::uint64_t(c) * 307);
+                PassSetup b = a, z = a;
+                b.qb.on_run = b.qb.accuracy;
+                z.qb.on_run = 20;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run(), rz = PassPlay(z).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+                if (ra.time_to_throw > 0 && !ra.moving_throw) { // feet set: the same throw at any throw on the run
+                    ++set;
+                    CHECK(ra.outcome == rz.outcome);
+                    CHECK(ra.yards == rz.yards);
+                }
+                if (ra.moving_throw) {
+                    ++moving;
+                    CHECK(ra.throw_speed > 0.5);
+                }
+            }
+    MESSAGE("throws with the feet set " << set << ", on the move " << moving);
+    CHECK(set > 0);
+    CHECK(moving > 0);
+}
+
+TEST_CASE("#89 E: throw on the run: moving throws land for a good one")
+{
+    double c[2] = {0, 0}, a[2] = {0, 0};
+    for (int k = 0; k < 2; ++k)
+        for (Coverage cov : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::FireZone})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, cov, 93500 + std::uint64_t(i) * 23 + std::uint64_t(play) * 5 + std::uint64_t(cov) * 409);
+                    s.qb.on_run = k == 0 ? 40 : 99;
+                    const PassReport r = PassPlay(s).run();
+                    if (!r.moving_throw || (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception)) continue;
+                    a[k] += 1;
+                    c[k] += r.outcome == PassOutcome::Complete;
+                }
+    MESSAGE("moving throws completed: throw on the run 40 " << c[0] / a[0] << " of " << a[0] << ", 99 " << c[1] / a[1] << " of " << a[1]);
+    CHECK(c[1] / a[1] > c[0] / a[0] + 0.02);
+}

@@ -1404,6 +1404,15 @@ there unless marked T. Code: `qbread.cpp` (the read engine) and `PassPlay::qb_ai
     Its effect is small: pressured throws complete 62% at 30 and 65% at 99 (same plays). A wider spread on the
     placement (2.0 instead of 1.2) moved that only to 2.7 points, so the scatter seldom decides a pressured
     catch; a bigger effect would need pressure to change the throw itself (hit as he throws, a short-armed ball).
+  - **The moving throw** (#89 E): a throw with his feet moving - over 0.5 m/s as the ball comes out, so a
+    drift counts. How much grows with his speed: m = (speed - 0.5) / 4.5, up to 1 at 5 m/s. Placement
+    x(1 + m x (0.25 - 1.0 x (throw on the run - 0.75))) - at full speed x1.25 at 75, x1.01 at 99, x1.6 at
+    40; velocity x(1 - m x (0.08 - 0.2 x (throw on the run - 0.75))) - 8% slower at 75, 3% at 99, 15% at
+    40. It replaces the escape-only x(1.3 - 0.3 x accuracy). Until sent, throw on the run plays as his
+    accuracy. The same rule applies to a human QB in Unreal. Today 42% of throws come out on the move
+    (8% at 0.5-1 m/s, 17% at 1-2, 6% at 2-3, 10% at 3-5: quick throws off the drop and escapes). A 99
+    completes 74.9% of his moving throws, a 40 72.5% (every play, Cover 1/2/3, fire zone): as with throw
+    under pressure, placement seldom decides the catch.
   - **Shape:** the across-the-line error is 0.7 x the downfield error.
 - **Arm:** ball speed 16 + 10 x arm m/s.
 
@@ -3354,7 +3363,7 @@ not on its own.
 | 18 | Short accuracy | Placement under 10 yd | Read in 14 |
 | 19 | Medium accuracy | Placement 10-19 yd | Read in 14 |
 | 20 | Deep accuracy | Placement 20+ yd | Read in 14 |
-| 21 | Throw on the run | Accuracy with his feet moving, any throw | Not wired yet (#89 step E); a scramble throw reads plain accuracy today |
+| 21 | Throw on the run | Accuracy with his feet moving, any throw | Read in 14 (the moving throw: placement and velocity) |
 | 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Read in 14 (the pressure factor on placement) |
 | 23 | Play fake | How long play action fools defenders; how well pump fakes work | Not wired yet (#89 step F) |
 | 24 | Break sack | Shaking a rusher with a hand on him | Not wired yet (#89 T2-24) |

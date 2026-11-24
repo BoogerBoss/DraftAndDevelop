@@ -1772,6 +1772,7 @@ std::vector<Row> rows()
     add("pocket presence", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.under_pressure = t.qb.under_pressure_r(); t.qb.pocket += 20; });
     add("throw under pressure", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.under_pressure = t.qb.under_pressure_r() + 20; });
     add("release speed", "QB", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.qb.release_speed = t.qb.release_r() + 20; });
+    add("throw on the run", "QB", "completion", &G::comp, 1, [](Team& t, bool) { t.qb.on_run = t.qb.on_run_r() + 20; });
     add("pre-snap (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.presnap = t.qb.decisions + 20; });
     add("coverage recognition (QB)", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.recognition = t.qb.decisions + 20; });
     add("progressions", "QB", "points", &G::pf, 1, [](Team& t, bool) { t.qb.progressions = t.qb.decisions + 20; });

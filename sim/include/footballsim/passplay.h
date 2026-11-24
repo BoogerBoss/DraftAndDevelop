@@ -145,6 +145,10 @@ struct QbRatings {
     int release_speed = -1;  // time from decision to ball out
     int under_pressure_r() const { return under_pressure < 0 ? pocket : under_pressure; }
     int release_r() const { return release_speed < 0 ? 75 : release_speed; }
+    // #89 step E: throw on the run - placement and velocity with his feet moving (any throw above 0.5 m/s, so a
+    // drift counts). -1 = not supplied: plays as his accuracy (the old escape rule's rating).
+    int on_run = -1;
+    int on_run_r() const { return on_run < 0 ? accuracy : on_run; }
     int presnap_r() const { return presnap < 0 ? decisions : presnap; }
     int recognition_r() const { return recognition < 0 ? decisions : recognition; }
     int progressions_r() const { return progressions < 0 ? decisions : progressions; }
@@ -154,7 +158,7 @@ struct QbRatings {
     int acc_deep_r() const { return acc_deep < 0 ? accuracy : acc_deep; }
     // Every mental rating / every accuracy at once (the supplied splits too): off days, lapses, tiring.
     template <class F> void each_mental(F f) { for (int* v : {&decisions, &presnap, &recognition, &progressions, &anticipation}) if (*v >= 0) f(*v); }
-    template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed}) if (*v >= 0) f(*v); }
+    template <class F> void each_accuracy(F f) { for (int* v : {&accuracy, &acc_short, &acc_medium, &acc_deep, &under_pressure, &release_speed, &on_run}) if (*v >= 0) f(*v); }
     int consistency = 10, concentration = 10, clutch = 10; // hidden, 1..20 (as SkillRatings)
     int aggression = 50; // tendency: how tight a window he'll throw into (impulsive) <-> waits for it open
     // The QB's other tendencies (#74; 0..100 here, 50 = neither end; tendency_100() converts 1..20).
@@ -517,6 +521,8 @@ struct PassReport {
     bool thrown_away = false;
     int target = -1;               // receiver index 0..4
     Scalar time_to_throw = -1;     // s
+    Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
+    bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies
     Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
     Scalar separation_now = -1;    // m: ... the plain distance at the throw
     Scalar separation_catch = -1;  // m: ... when the ball reaches him (or lands): NFL Next Gen Stats' separation

@@ -216,6 +216,7 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.recognition = cov_rec;
     q.under_pressure = x.r("throw_under_pressure");
     q.release_speed = x.r("release_speed");
+    q.on_run = x.r("throw_on_run"); // #89 E
     q.progressions = x.r("progressions");
     q.anticipation = x.r("anticipation");
     q.acc_short = x.r("short_accuracy");
