@@ -283,6 +283,8 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
     for (int* v : {&r.speed, &r.route_running, &r.hands, &r.anticipation, &r.play_recognition, &r.pursuit, &r.elusiveness, &r.break_tackle,
                    &r.vision, &r.tackling, &r.block_shedding, &r.hit_power, &r.man_coverage, &r.press, &r.release, &r.ball_skills})
         *v -= d;
+    r.each_technical_split([&](int& v) { v -= d; });
+    r.each_mental_split([&](int& v) { v -= d; });
     return r;
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)

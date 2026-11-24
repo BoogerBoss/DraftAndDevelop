@@ -45,6 +45,15 @@ struct Reader {
     const World& w;
     const Player& p;
     int r(const char* key) const { return p.rating_i(w.pd.rating(key)); }
+    // A rating that may not be on the cards yet (#89: a key the Management build is renaming): the first that exists.
+    int r_or(const char* key, const char* fallback) const
+    {
+        try {
+            return r(key);
+        } catch (const DataError&) {
+            return r(fallback);
+        }
+    }
     double avg(std::initializer_list<const char*> keys) const
     {
         double s = 0;
@@ -76,7 +85,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.speed = x.r("speed");
     s.route_running = clamp100(x.avg({"short_routes", "medium_routes", "deep_routes"}));
     s.hands = x.r("catching");
-    s.anticipation = defensive_group(p.group) ? clamp100(x.avg({"anticipation", "play_recognition"})) : clamp100(x.avg({"anticipation", "finding_space"}));
+    s.anticipation = defensive_group(p.group) ? clamp100(x.avg({"anticipation", "play_recognition"})) : x.r("anticipation"); // #89 A: catchers' anticipation alone (coverage recognition has its own field)
     s.play_recognition = x.r("play_recognition");
     s.pursuit = x.r("pursuit");
     s.hustle = x.r("hustle");
@@ -98,6 +107,11 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.man_coverage = x.r("man_coverage");
     s.press = x.r("press");
     s.release = x.r("release");
+    // #89 step A: the coverage ratings alone (the sim plays each as its old blend if not sent).
+    s.zone_coverage = x.r("zone_coverage");
+    s.coverage_footwork = x.r("coverage_footwork");
+    s.flip_hips = x.r("flip_hips");
+    s.coverage_recognition = x.r_or("coverage_recognition", "finding_space"); // finding space until the rename lands
     s.discipline = x.discipline();
     s.blocking = x.r("blocking_in_space");
     s.consistency = x.hidden("consistency");

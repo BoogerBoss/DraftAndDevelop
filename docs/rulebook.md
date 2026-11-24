@@ -319,6 +319,11 @@ Sources: R (zone defender rules), with T on the distances.
   | Hard flat | 0.5 yd deeper |
   | Apex | 1.5 yd deeper |
   | Middle hole, robber, Tampa Mike, bracket-in | level, no gap |
+
+  Each gap x(1 + 2.4 x (0.75 - zone coverage)), at least 0 (#89 A): 0.42 at 99, 1.6 at 50. (Tried and
+  dropped: a poor zone player dropping short of his landmark, or late out of his stance - both made the
+  defence *better*: an underneath player near the line chokes the short game, and the QB doesn't punish
+  the space behind him. Logged for the pass-timing work.)
 - **Nobody to cover:** he sits on his spot, leaning 30% toward the nearest receiver, and drifts
   toward the QB's eyes (section 11).
 - **Depth caps:** middle hole, robber and bracket-in 10 yd; Tampa Mike 13; everyone else 15.
@@ -394,7 +399,8 @@ deeper than the deepest threat in their area.
 - **Quarters / palms players not locked:** zone off to the deep quarter, over the deepest threat
   in it: at least 12 deep and 2 beyond him.
 - **Breaking on the ball:** once a defender sees the throw (his lag + 3 ticks) he breaks for the
-  landing spot if he can get within 4 m of it by the time it arrives.
+  landing spot if he can get within 4 m of it by the time it arrives. A zone defender (not locked on a man)
+  takes 3 - 12 x (zone coverage - 0.75) ticks instead of 3, at least 0 (#89 A: 0 at 99, 6 at 50).
 
 ## 7. Man technique
 
@@ -408,25 +414,26 @@ R (man coverage technique), parameters T against measured separation.
     edge = press - 0.5 x (release - 0.75), kept between 0 and 1. The defender opens as he releases.
 - **Off-man phases:**
   1. *Read* steps: 18 + 12 x (1 - anticipation) ticks.
-  2. *Pedal*: backing up at 0.5 + 0.15 x man coverage of full speed.
+  2. *Pedal*: backing up at 0.5 + 0.15 x coverage footwork of full speed (#89 A; was man coverage).
   3. *Hip turn*: when the cushion is down to 3.5 yd, or the receiver is past 7 yd at 85% of his
-     top speed. It takes 33 - 36 x (man coverage - 0.75) ticks (42 at 60, 33 at 75, 24 at 99; #34
-     fix pass - it was 48 - 20 x man coverage) at half speed.
+     top speed. It takes 33 - 36 x (flip hips - 0.75) ticks (42 at 60, 33 at 75, 24 at 99; #34
+     fix pass - it was 48 - 20 x man coverage; #89 A: flip hips, was man coverage) at half speed.
   4. *Run.*
 - **Cushion** (off man): starts at his alignment depth and shrinks 0.7 yd per yd the receiver
   gains, never under 0.6 m. A route that goes flat or settles (flat, out, hitch, curl, drag)
   makes him plant and drive (cushion 0.6 m).
   - **Shade:** 0.6 m outside in Cover 1 and under an in/out bracket; 0.5 m inside otherwise
     (Cover 0 and 2-Man).
-- **Trail:** a yard under the receiver, half a yard inside. From an off alignment he holds his
-  depth until the receiver gets to him.
+- **Trail:** a yard under the receiver x(1 + (0.75 - man coverage)), between 0.6 and 1.4 (#89 A: how
+  close he trails is his man coverage; 0.76 yd at 99, 1.25 at 50), half a yard inside. From an off alignment he
+  holds his depth until the receiver gets to him.
 - **Breaks:** when his man's direction swings more than 30 degrees (at over 2.5 m/s), he keeps
   running the old line for his reaction time before he plants:
   - **Reaction time:** 5.5 - 24 x (anticipation - 0.75) + 16 x (route running - 0.75) ticks (#34 fix
     pass; it was 16 - 14 x anticipation + 6 x (route running - 0.75)).
-  - **Wasted bucket step:** an extra 7 ticks, at chance 0.2 - 1.0 x (man coverage - 0.75) + 0.6 x
+  - **Wasted bucket step:** an extra 7 ticks, at chance 0.2 - 1.0 x (coverage footwork - 0.75) + 0.6 x
     (route running - 0.75), between 3% and 50% (#34 fix pass; it was 0.2 - 0.6 x (man coverage -
-    0.75), between 3% and 45%).
+    0.75), between 3% and 45%; #89 A: coverage footwork, was man coverage).
   - **Break toward his leverage side:** the reaction is halved, because he's already on that track.
 
 ## 8. Rubs and mesh against man
@@ -896,13 +903,16 @@ Routes stay 3 m inside the sidelines and short of the end line.
   `routes.cpp`). The QB knows them (they share the read), so his lead follows the new route.
   - **Man or zone:** each receiver reads it at 0.7 s or 5 yd: man if a man defender has him;
     against a match call (3 Match, quarters, palms) a defender locked on him by 1.2 s flips it to
-    man. Wrong with chance 0.25 - 0.20 x route running.
+    man. Wrong with chance 0.10 + 0.32 x (0.75 - coverage recognition), at least 2% (#89 A: 21% at 40,
+    10% at 75 as before, 2% at 99; was 0.25 - 0.20 x route running).
+  - **Settling against zone** (#89 A): every slide away from an underneath defender below (option, curl,
+    hitch) is x(1 + 2 x (coverage recognition - 0.75)), at least 0: 1.48 at 99, 0.5 at 50.
   - **Drag / shallow vs zone:** once a yard past the middle, 4+ yd downfield, with nobody within 4
     yd: he settles there (stopping takes his braking distance). Vs man: runs through.
   - **Dig / deep dig vs zone against two-high:** 17 yd across from his spot with nobody within 4 yd:
     he sits (in the hole past the hook, in front of the safety). One-high or man: runs through.
   - **Curl / hitch vs zone:** coming out of the stem, the settle point slides up to 2 yd (curl) /
-    1.5 yd (hitch) away from the nearest underneath defender within 4 yd.
+    1.5 yd (hitch) away from the nearest underneath defender within 4 yd (x the settling factor above).
   - **Seam read** at 10 yd: zero or man, run through. One-high: if the post safety is 3+ yd to the
     other side, bend to the post (30, -8). Two-high: capped (a defender within 3 yd over the top and
     one 3+ yd underneath) sit at 13; otherwise split - aim halfway between the middle of the two
@@ -3291,7 +3301,7 @@ not on its own.
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
 | 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management only (weekly). In game: not wired yet (#89 step C) |
-| 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; blended for receivers, defenders and linemen until #89 step C |
+| 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for catchers (#89 A); blended for defenders and linemen until #89 step C |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. Still the QB's post-snap read until #89 step B; then no QB job |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Not wired yet (#89 step G) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Linemen: blended into anticipation until #89 step C. MLB and S calls: not wired yet (#89 step H) |
@@ -3321,7 +3331,7 @@ not on its own.
 | 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Blended into one route running, read in 7, 13. By depth: not wired yet (#89 step C) |
 | 45 | Release | Beating the press jam | Read in 7 |
 | 46 | Hand fighting | The receiver against route squeeze downfield | Not wired yet (#89 T3-28) |
-| 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Not wired yet (#89 steps A and B) |
+| 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Catchers: read in 13 (the man-or-zone read, settling against zone). QB: not wired yet (#89 step B) |
 | 48 | Pass block power | The punch: stopping the rush early, knocking him off his path | Blended with run block power (16); also the blockers' anchor until #89 step D |
 | 49-50 | Pass block technique, footwork | Pass protection | Blended with the run set, read in 16. Alone on pass plays: not wired yet (#89 step D) |
 | 51 | Run block power | Driving a defender off the ball | Blended with pass block power (16, 17) until #89 step D |
@@ -3338,11 +3348,11 @@ not on its own.
 | 63 | Hit power | Big hits, forced fumbles | Read in 18 |
 | 64 | Pursuit | Angles to the carrier | Read in 2, 18 |
 | 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16. Blockers read pass block power until #89 step D |
-| 66 | Man coverage | Positioning and trail in man | Read in 7 |
-| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Not wired yet (#89 step A); zone defenders read anticipation today (4) |
+| 66 | Man coverage | Positioning and trail in man | Read in 7 (the trail distance) and 8 (rubs) |
+| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route) and 6 (breaking on the throw). Landmarks and hand-offs: not yet (a short or late drop helped the defence; see 4) |
 | 68 | Press | The jam | Read in 7 |
-| 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Not wired yet (#89 step A) |
-| 70 | Flip hips | Turning to run with verticals and double moves | Not wired yet (#89 step A) |
+| 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Read in 7 (the pedal, the bucket step) |
+| 70 | Flip hips | Turning to run with verticals and double moves | Read in 7 (the hip turn) |
 | 71 | Pass breakups | The breakup chance | Blended with interceptions as ball skills (15) until #89 step C |
 | 72 | Interceptions | The pick chance | Blended with pass breakups as ball skills (15) until #89 step C |
 | 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Not wired yet (#89 T3-29) |

@@ -47,6 +47,8 @@ void take(SkillRatings& r, int d)
                    &r.elusiveness, &r.break_tackle, &r.trucking, &r.vision, &r.ball_security, &r.tackling, &r.block_shedding, &r.hit_power,
                    &r.man_coverage, &r.press, &r.release, &r.hustle})
         *v = lower(*v, d);
+    r.each_technical_split([&](int& v) { v = lower(v, d); });
+    r.each_mental_split([&](int& v) { v = lower(v, d); });
 }
 void take(LinemanRatings& r, int d)
 {

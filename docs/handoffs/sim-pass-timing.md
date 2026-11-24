@@ -106,6 +106,23 @@ with each measure beside its NFL target.
    Next: tighten coverage at the first read's moment (zone drops and man trail at the break), then
    re-check the clock, the read shares and the sack timing.
 
+6. **Coverage tightening tried with #89 step A (2026-11-23): not the root cause.**
+   - Every coverage, man included, is 5-6 yd from the target at the throw (the plain distance) and
+     2.3-4.2 at the catch point. The catch point (the firm target, Next Gen Stats ~3) is only 0.8 yd
+     loose overall: outside WRs 3.6, Cover 3 4.0, the fire zone 5.3.
+   - Two tightenings, 200 games each:
+     - underneath zone players sitting 40% closer over their routes;
+     - every defender perceiving 1.5 ticks sooner (5.5 -> 4).
+     Neither moved the distance at the throw, time to throw (2.32 s) or the read shares. The QB throws
+     when his read's timing comes up, and at a break the defender is always a step behind, so the
+     distance at the throw is set by route timing, not by how tight coverage plays. Both reverted.
+   - The lever that did move the passing game: underneath zone players' depth. Holding them near the
+     line (a late or short drop) cut yards an attempt from 8.4 to 6.9 against zone calls. The QB doesn't
+     punish the space behind them. Worth a look: the underneath drops' depth and the QB's throws over them.
+   - So the 2.3 s clock is mostly the QB's own process (his read timing and how readily he throws the
+     first open man). That lines up with #89 step B: release speed, progressions as "working the reads",
+     and coverage recognition as the QB's post-snap read.
+
 ## Where the sim stood before step 3 (200 games)
 
 | Measure | Sim | NFL |
