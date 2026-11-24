@@ -87,6 +87,14 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.rush[0].goes_for_sack == tend(r.person[fsim::kPersonRush], "goes_for_sack"));
     CHECK(t.qb.seeks_contact == tend(r.person[fsim::kPersonQB], "seeks_contact"));
     CHECK(t.returner.fair_catch == tend(r.person[fsim::kPersonRET], "fair_catch"));
+    // #89 A: the coverage ratings alone
+    const Player* cb = L.w.player(corner);
+    CHECK(t.defenders[0].zone_coverage == rating(L.w, *cb, "zone_coverage"));
+    CHECK(t.defenders[0].coverage_footwork == rating(L.w, *cb, "coverage_footwork"));
+    CHECK(t.defenders[0].flip_hips == rating(L.w, *cb, "flip_hips"));
+    const Player* x = L.w.player(r.person[fsim::kPersonReceiver + 2]);
+    CHECK(t.receivers[2].coverage_recognition == [&] { try { return rating(L.w, *x, "coverage_recognition"); } catch (const DataError&) { return rating(L.w, *x, "finding_space"); } }());
+    CHECK(t.receivers[2].anticipation == rating(L.w, *x, "anticipation"));
     // a league's worth of cards: not everyone at the midpoint any more
     int off_mid = 0;
     for (const auto& d : t.defenders) off_mid += d.ball_hawk != 50;

@@ -1781,7 +1781,13 @@ std::vector<Row> rows()
     add("spectacular catch", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::ball_skills));
     add("ball tracking", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::ball_tracking));
     add("release", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::release));
-    add("anticipation + finding space", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::anticipation));
+    add("anticipation", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::anticipation));
+    add("coverage recognition", "X receiver", "completion", &G::comp, 1, [](Team& t, bool u) {
+        auto up = [](SkillRatings& r) { r.coverage_recognition = r.covrec_r() + 20; };
+        if (!u) { up(t.receivers[2]); return; }
+        for (int i = 0; i < 4; ++i) up(t.receivers[std::size_t(i)]);
+        up(t.tight_end);
+    });
     add("blocking in space", "X receiver", "yards a carry", &G::ypc, 1, rcv(&SkillRatings::blocking));
     // The back.
     add("speed", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::speed));
@@ -1817,6 +1823,21 @@ std::vector<Row> rows()
     add("speed", "corner", "opponent yards an attempt", &G::opp_ypa, -1, corner(&SkillRatings::speed));
     add("anticipation + play recognition", "corner", "opponent completion", &G::opp_comp, -1, corner(&SkillRatings::anticipation));
     add("interceptions + pass breakups", "corner", "takeaways", &G::opp_to, 1, corner(&SkillRatings::ball_skills));
+    // #89 A: the split coverage ratings (unsent, they play as the old rating: start from it).
+    add("coverage footwork", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].coverage_footwork = t.defenders[std::size_t(i)].footwork_r() + 20;
+    });
+    add("flip hips", "corner", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        for (int i = 0; i < (u ? 3 : 1); ++i) t.defenders[std::size_t(i)].flip_hips = t.defenders[std::size_t(i)].flip_r() + 20;
+    });
+    add("zone coverage", "Mike", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        t.defenders[4].zone_coverage = t.defenders[4].zone_r() + 20;
+        if (u)
+            for (SkillRatings& r : t.backers) r.zone_coverage = r.zone_r() + 20;
+    });
+    add("zone coverage", "safety", "opponent yards an attempt", &G::opp_ypa, -1, [](Team& t, bool u) {
+        for (int i = 5; i < (u ? 7 : 6); ++i) t.defenders[std::size_t(i)].zone_coverage = t.defenders[std::size_t(i)].zone_r() + 20;
+    });
     // The Mike (unit: and the base linebackers).
     add("tackling", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::tackling));
     add("block shedding", "Mike", "opponent yards a carry", &G::opp_ypc, -1, mike(&SkillRatings::block_shedding));

@@ -77,9 +77,10 @@ void PassPlay::convert_routes()
         const std::size_t u = std::size_t(i);
         if (blocking(i)) continue;
         const Body& r = w_.body(receivers_[u]);
-        const Scalar rr = unit(setup_.receivers[u].route_running);
         // Man or zone (12 3.2): at 0.7 s or 5 yards, again at 1.2 s for match coverage (a match
-        // defender locks on after the release). Wrong with chance 0.25 - 0.20 x route running.
+        // defender locks on after the release). Wrong with chance 0.10 + 0.32 x (0.75 - coverage recognition), at
+        // least 2% (#89 A: 0.21 at 40, 0.10 at 75 as before; was 0.25 - 0.20 x route running, which it plays as
+        // until management sends it).
         // A man defender on him reads man; a match call's defender who has locked on by 1.2 s
         // reads man on the re-check (zone defenders matching inside their zone don't count).
         auto man_on_him = [&]() {
@@ -92,7 +93,7 @@ void PassPlay::convert_routes()
         if (!rcv_mz_[u] && (t >= Scalar(0.7) || r.pos.x - start_[u].x >= yards(5))) {
             rcv_mz_[u] = 1;
             rcv_man_[u] = man_on_him();
-            if (rng01() < Scalar(0.25) - Scalar(0.20) * rr) rcv_man_[u] = !rcv_man_[u];
+            if (rng01() < max(Scalar(0.02), Scalar(0.10) + Scalar(0.32) * (Scalar(0.75) - unit(setup_.receivers[u].covrec_r())))) rcv_man_[u] = !rcv_man_[u];
         }
         if (rcv_mz_[u] == 1 && t >= Scalar(1.2)) {
             rcv_mz_[u] = 2;
@@ -107,6 +108,9 @@ void PassPlay::convert_routes()
         const Route route = route_of(i);
         const Scalar out = start_[u].y >= 0 ? Scalar(1) : Scalar(-1);
         const int lag = defender_lag(4);
+        // #89 A: how far he slides away from the nearest underneath defender when he settles against zone:
+        // x(1 + 2 x (coverage recognition - 0.75)), at least 0: 0.3 at 40, 1.48 at 99.
+        const Scalar slide = max(Scalar(0), 1 + 2 * (unit(setup_.receivers[u].covrec_r()) - Scalar(0.75)));
         auto nearest_under = [&](Vec2 p, Scalar& dist) {
             int best = -1;
             dist = 1e9;
@@ -162,7 +166,7 @@ void PassPlay::convert_routes()
                     const int k = nearest_under(spot, d);
                     if (k >= 0 && d < yards(4)) {
                         const Scalar away = sgn(spot.y - seen(defenders_[std::size_t(k)], lag).y);
-                        spot.y = clamp(spot.y + away * yards(2) * (1 - d / yards(4) * Scalar(0.5)), -kSideline + 3, kSideline - 3);
+                        spot.y = clamp(spot.y + away * yards(2) * slide * (1 - d / yards(4) * Scalar(0.5)), -kSideline + 3, kSideline - 3);
                     }
                     path = {spot};
                     wp = 0;
@@ -196,7 +200,7 @@ void PassPlay::convert_routes()
                 if (k >= 0 && d < yards(4)) {
                     const Scalar away = sgn(path[1].y - seen(defenders_[std::size_t(k)], lag).y);
                     const Scalar most = route == Route::Curl ? yards(2) : yards(1.5);
-                    path[1].y = clamp(path[1].y + away * most * (1 - d / yards(4) * Scalar(0.5)), -kSideline + 3, kSideline - 3);
+                    path[1].y = clamp(path[1].y + away * most * slide * (1 - d / yards(4) * Scalar(0.5)), -kSideline + 3, kSideline - 3);
                 }
             }
             break;

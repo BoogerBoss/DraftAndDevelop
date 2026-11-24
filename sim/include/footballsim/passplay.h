@@ -45,6 +45,19 @@ struct SkillRatings {
     int man_coverage = 75;
     int press = 75;
     int release = 75; // receivers: getting off the line against a press jam
+    // #89 step A (rulebook 4, 7, 13 and 33). -1 = not supplied: each plays as the rating it was split from, so
+    // nothing moves until management sends it. Read them through the accessors below.
+    int zone_coverage = -1;        // zone depth and landmarks, sitting under a route, breaking on a throw in his zone
+    int coverage_footwork = -1;    // the defender's technique: the pedal, transitions, the plant at the break
+    int flip_hips = -1;            // turning to run with a vertical or a double move
+    int coverage_recognition = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
+    int zone_r() const { return zone_coverage < 0 ? anticipation : zone_coverage; }
+    int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
+    int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
+    int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
+    // The supplied splits (technical / mental), for tiring, off days and backups.
+    template <class F> void each_technical_split(F f) { for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips}) if (*v >= 0) f(*v); }
+    template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
     int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
     // Consistency (Rob 2026-11-19; docs/design/proposals/31, docs/rulebook.md section 23). Hidden,
@@ -689,6 +702,8 @@ public:
     bool over() const { return phase_ == PlayPhase::Over; }
     PlayPhase phase() const { return phase_; }
     const PassReport& report() const { return report_; }
+    // Receiver i's man-or-zone read (#89 A, tests): 1 man, 0 zone, -1 not read yet.
+    int receiver_read(int i) const { return rcv_mz_[std::size_t(i)] ? (rcv_man_[std::size_t(i)] ? 1 : 0) : -1; }
     const PassSetup& setup() const { return setup_; }
     const PassConcept& pass_concept() const;
 
