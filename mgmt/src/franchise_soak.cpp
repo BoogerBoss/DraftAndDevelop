@@ -625,7 +625,7 @@ void take_season_snapshot(World& w)
         gm["balancedPct"] = gms ? 100.0 * balanced / gms : 0.0;
         gm["topLabelPct"] = gms ? 100.0 * topLabel / gms : 0.0;
         gm["labelKinds"] = labelN.size();
-        gm["labelChanges"] = w.gmLabelChanges.count(w.year.season) ? w.gmLabelChanges.at(w.year.season) : 0;
+        gm["labelChanges"] = w.gmLabelChanges.empty() ? 0 : w.gmLabelChanges.rbegin()->second; // the latest drift (it runs at the season's end)
         int hires = 0, matches = 0;
         for (const auto& [y, n] : w.hcSchemeHires) hires += n;
         for (const auto& [y, n] : w.hcSchemeMatches) matches += n;

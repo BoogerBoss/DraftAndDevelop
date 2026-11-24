@@ -121,19 +121,20 @@ void tendencies_season_end(World& w)
         double exp = 0;
         for (const auto& e : D.at("experience"))
             if (p.age <= e.at("to").get<int>()) { exp = e.at("push").get<double>(); break; }
-        // coaching: toward his team's schemes' wanted style, by his coachability and the coordinator's influence
+        // coaching: toward his team's schemes' wanted style. Pull = the blended Influence share (Rob 2026-11-23: head
+        // coach, his side's coordinator, his position coach; a vacant role's share goes to the others in proportion) x
+        // his coachability share x his buy-in (#87)
         const double coachShare = share(coach >= 0 ? p.personality[static_cast<std::size_t>(coach)] : 10, T.at("plan").value("shareAt1", 0.4));
         std::map<std::string, int> wants;
-        double influence = 10;
+        double influenceShare = 0;
         if (!p.teamId.empty() && w.teams.count(p.teamId)) {
             const auto& tm = w.teams.at(p.teamId);
             for (const std::string& s : {tm.offScheme, tm.defFamily})
                 if (T.at("schemeWants").contains(s))
                     for (auto it = T.at("schemeWants").at(s).begin(); it != T.at("schemeWants").at(s).end(); ++it) wants[it.key()] = it.value().get<int>();
-            for (const auto& st : w.st.staff)
-                if (st.teamId == p.teamId && (st.role == "Offensive coordinator" || st.role == "Defensive coordinator"))
-                    influence = std::max(influence, static_cast<double>(st.ratings[static_cast<std::size_t>(w.sd.rating("influence"))]));
+            influenceShare = coaching_influence_share(w, p.teamId, p.group);
         }
+        const double buyIn = player_buy_in(w, p);
         // injuries this season
         int legGames = 0, headCount = 0;
         for (const auto& [part, games] : f.seasonInjuries) {
@@ -149,7 +150,7 @@ void tendencies_season_end(World& w)
             double push = r.gauss(0.0, D.value("roll", 0.15));
             if (D.at("disciplined").contains(key)) push += exp * D.at("disciplined").at(key).get<int>();
             if (key == "scramble" || key == "bounce") push += D.value("speedPer", 0.15) * speedChange;
-            if (wants.count(key)) push += wants.at(key) * D.value("coachingMax", 0.5) * coachShare * share(influence, 0.4);
+            if (wants.count(key)) push += wants.at(key) * D.value("coachingMax", 0.5) * influenceShare * coachShare * buyIn;
             if (tm && tm->dialGames > 0)
                 for (auto u = T.at("plan").at("units").begin(); u != T.at("plan").at("units").end(); ++u)
                     if (u.value().contains(key)) {
@@ -211,9 +212,10 @@ int effective_tendency(const World& w, const std::string& team, const Player& p,
         break;
     }
     if (dial == 0) return own;
-    // a proud, uncoachable player sometimes freelances back to his own game
-    const int ego = trait_v(w.pd, p, "ego"), coach = trait_v(w.pd, p, "coachability");
-    if (ego >= PL.value("egoFrom", 15) && coach <= PL.value("coachTo", 7) && unit_of("freelance/" + p.id + "/" + std::to_string(w.today)) < PL.value("freelanceChance", 0.25)) return own;
+    // a proud, uncoachable player sometimes ignores the game plan (plays his own way; "freelancing" is #87's buy-in
+    // effect, ignoring the play call)
+    const int coach = trait_v(w.pd, p, "coachability");
+    if (ignores_game_plan(w, p)) return own;
     // how far he follows (coachability) and how well the plan is installed (the game-plan coach's preparation)
     const bool offence = !(p.group == "DL" || p.group == "Edge" || p.group == "LB" || p.group == "CB" || p.group == "S");
     double prep = 10;
@@ -221,6 +223,47 @@ int effective_tendency(const World& w, const std::string& team, const Player& p,
     const double at1 = PL.value("shareAt1", 0.4);
     const double moved = dial * dir * share(coach, at1) * share(prep, at1);
     return std::clamp(static_cast<int>(std::lround(own + moved)), 1, 20);
+}
+
+bool ignores_game_plan(const World& w, const Player& p)
+{
+    const Json& PL = TD(w).at("plan");
+    return trait_v(w.pd, p, "ego") >= PL.value("egoFrom", 15) && trait_v(w.pd, p, "coachability") <= PL.value("coachTo", 7) &&
+           unit_of("ignores-plan/" + p.id + "/" + std::to_string(w.today)) < PL.value("ignoresPlanChance", 0.25);
+}
+
+double coaching_influence_share(const World& w, const std::string& team, const std::string& group)
+{
+    // head coach 40 %, his side's coordinator 40 %, his position coach 20 % (data); vacant roles' shares go to the rest
+    const Json& B = TD(w).at("drift").at("influenceBlend");
+    const bool defence = group == "DL" || group == "Edge" || group == "LB" || group == "CB" || group == "S";
+    const int inf = w.sd.rating("influence");
+    auto rating_of = [&](const Staff* s) { return s ? static_cast<double>(s->ratings[static_cast<std::size_t>(inf)]) : -1.0; };
+    const Staff* hc = nullptr;
+    const Staff* coord = nullptr;
+    for (const auto& s : w.st.staff) {
+        if (s.teamId != team) continue;
+        if (s.role == "Head coach") hc = &s;
+        if (s.role == (defence ? "Defensive coordinator" : "Offensive coordinator")) coord = &s;
+    }
+    const std::string duty = "group_" + std::string(group == "CB" || group == "S" ? "DB" : group);
+    const auto pos = duty_holders(w, team, duty);
+    double posRating = -1;
+    for (const Staff* s : pos) posRating = std::max(posRating, rating_of(s));
+    const std::vector<std::pair<double, double>> parts = {{B.value("headCoach", 0.4), rating_of(hc)}, {B.value("coordinator", 0.4), rating_of(coord)}, {B.value("positionCoach", 0.2), posRating}};
+    double wsum = 0, v = 0;
+    for (const auto& [wt, r] : parts)
+        if (r >= 0) { wsum += wt; v += wt * r; }
+    if (wsum <= 0) return 0.0;
+    return share(v / wsum, 0.4);
+}
+
+// #87 hook: the player's buy-in (how far he buys into playing the coaches' way). #87 isn't built; 1.0 stands in.
+double player_buy_in(const World& w, const Player& p)
+{
+    (void)w;
+    (void)p;
+    return 1.0;
 }
 
 // ------------------------------------------------------------------ A7 scheme fit by style

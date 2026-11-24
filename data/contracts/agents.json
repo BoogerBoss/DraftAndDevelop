@@ -16,14 +16,14 @@
   // clients: the chance a player's agent is at a big agency, by his standing (stars by overall rank in the league)
   "bigAgencyChance": { "star": 0.8, "starter": 0.5, "other": 0.3 },
   "starFrom": 82, "starterFrom": 70,
-  // independents take 3-25 clients: a player picking an independent weights them by (cap - clients)
-  "independentCap": 25,
+  // no cap on clients (Rob 2026-11-23): an agent's chance of taking a new client is x 1 / (1 + clients / clientsHalf)
+  "clientsHalf": 15,
 
   // A1 style from personality: score = sum of weight x (trait - 10.5) / 4.5; the bottom quick share is quick, the top
   // tough share is tough (by the normal's quantiles), his point inside the band its position there
   "style": { "weights": { "financial_ambition": 0.6, "ego": 0.3, "resilience": 0.3 }, "sd": 0.75, "quick": 0.25, "tough": 0.25,
              // hardliner: all three at or above
-             "hardliner": { "financial_ambition": 14, "competitiveness": 14, "media": 13 } },
+             "hardliner": { "financial_ambition": 13, "competitiveness": 13, "media": 12 } },
 
   // A1 Negotiation as pricing accuracy: his read of his client's price is off by up to readNoise x (20 - rating) / 19
   // (either way, fixed per client and season); consistency adds a big misread (bigMisread) with chance
@@ -35,9 +35,9 @@
   // goodwill builds faster with a high Relationships agent (x (1 + (rating - 10) / 20)). Fades by fade a season.
   // His clients on the team count clientWeight x (their mood score - 50) on top.
   "relationship": {
-    "gmPer": 3.0, "agentPer": 2.0, "fade": 0.33, "clientWeight": 0.15,
-    "words": [ { "to": -60, "word": "Hostile" }, { "to": -20, "word": "Wary" }, { "to": 20, "word": "Neutral" }, { "to": 60, "word": "Good" }, { "to": 101, "word": "Close" } ],
-    "events": { "fair_offer": 3, "deal_done": 6, "lowball": -8, "insult": -18, "promise_kept": 8, "promise_broken": -20,
+    "gmPer": 3.5, "agentPer": 3.0, "fade": 0.33, "clientWeight": 0.15,
+    "words": [ { "to": -60, "word": "Hostile" }, { "to": -20, "word": "Wary" }, { "to": 20, "word": "Neutral" }, { "to": 45, "word": "Good" }, { "to": 101, "word": "Close" } ],
+    "events": { "fair_offer": 3, "deal_done": 8, "lowball": -8, "insult": -18, "promise_kept": 8, "promise_broken": -20,
                 "verbal_honoured": 4, "verbal_broken": -25, "role_given": 5, "role_broken": -12, "trade_granted": 8,
                 "cut_before_guarantee": -15, "traded_after_signing": -10, "paid_well": 4 }
   },
@@ -59,7 +59,7 @@
   // A5 holdouts and trade requests: a tough or hardline agent lowers the financial-ambition bar for a holdout by
   // these points (the player's own personality still decides); a hardliner's client asks for a trade 2 trait points
   // sooner; going public: base + perMedia x (media - 10) (+ hardliner)
-  "holdout": { "tough": 1, "hardliner": 2 },
+  "holdout": { "tough": 1, "hardliner": 3 },
   "goPublic": { "base": 0.1, "perMedia": 0.03, "hardliner": 0.3 },
 
   // A6 rookies: a tough agent with a top pick (overall pick <= topPick) holds out with chance delayChance, for

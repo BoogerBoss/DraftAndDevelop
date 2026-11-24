@@ -2,7 +2,7 @@
   // #12 roster management (proposals/12-saved-depth-charts.md). Every number is a placeholder to tune.
   // Auto starters keep the job unless a challenger's staff grade beats theirs by `hysteresis` points (ties to the
   // incumbent), or they're unavailable.
-  "hysteresis": 2.0,
+  "hysteresis": 2.5,
   "maxSaved": 12,
   // 5b snap limit tags: the most of his side's snaps he plays (the backup takes the rest)
   "snapLimits": { "full": 1.0, "75": 0.75, "half": 0.5, "situational": 0.25 },

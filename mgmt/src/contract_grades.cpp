@@ -73,14 +73,23 @@ int play_rank(const World& w, const Player& p, double overall)
 }
 
 // value and cost over the deal's seasons from now, as the grader reads him
+// the open market's price for a season at this level: his position's market, or his comparables' for a star
+double market_value(const World& w, const Player& p, int season, double overall)
+{
+    const double m = static_cast<double>(market_apy_at(w, p, season, overall));
+    const Standing st = standing(w, p, season, overall);
+    return std::max(m, static_cast<double>(st.anchorApy));
+}
+
 std::pair<double, double> value_cost(const World& w, const Contract& c, const Player& p, double overall)
 {
     const int s0 = cap_season(w);
     double value = 0, cost = 0, ovr = overall;
     int age = p.age;
+    const double expect = GR(w).value("expectedPlay", 0.85);
     for (const auto& y : c.years) {
         if (y.isVoid || y.season < s0) continue;
-        value += static_cast<double>(market_apy_at(w, p, y.season, ovr));
+        value += expect * market_value(w, p, y.season, ovr);
         cost += static_cast<double>(cap_hit(w, c, y.season));
         ovr += age_step(w, age);
         ++age;
@@ -213,7 +222,7 @@ void record_trade_grades(World& w, const std::string& from, const std::string& t
     auto public_value = [&](const std::vector<std::string>& ids) {
         double v = 0;
         for (const auto& id : ids)
-            if (const Player* p = w.player(id)) v += static_cast<double>(market_apy_at(w, *p, cap_season(w), grader_overall(w, "", *p, "media")));
+            if (const Player* p = w.player(id)) v += market_value(w, *p, cap_season(w), grader_overall(w, "", *p, "media"));
         return v;
     };
     // each side: staff from its own valuation (the caller's numbers for `from`; the mirror for `to`), media and fans
@@ -264,7 +273,7 @@ double actual_value(const World& w, const Player& p, int season, const std::stri
     const double avail = std::clamp(static_cast<double>(l->gamesActive) / games, 0.0, 1.0);
     const double perGame = l->gamesActive > 0 ? l->snaps / l->gamesActive : 0.0;
     const double role = std::clamp(perGame / H.value("fullRoleFrom", 0.6), 0.0, 1.0);
-    return static_cast<double>(market_apy_at(w, p, season, p.overall)) * avail * role;
+    return market_value(w, p, season, p.overall) * avail * role;
 }
 
 Money dead_for(const World& w, const std::string& team, const std::string& pid, int season, int fromDay)

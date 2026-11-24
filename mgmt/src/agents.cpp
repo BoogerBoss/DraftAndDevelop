@@ -131,7 +131,10 @@ void assign_agent(World& w, const std::string& playerId)
         if (a.retired || a.agency.empty() == toBig) continue;
         const int n = clients.count(a.id) ? clients.at(a.id) : 0;
         // big agencies: the better agents land more; independents fill toward their cap
-        const double wt = toBig ? std::pow((a.negotiation + a.relationships) / 20.0, 2.0) : std::max(0.2, static_cast<double>(J.value("independentCap", 25) - n));
+        // Rob 2026-11-23: no cap; the chance of taking a new client falls as his list grows (x 1 / (1 + clients / 15));
+        // at a big agency the better agents land more
+        const double base = toBig ? std::pow((a.negotiation + a.relationships) / 20.0, 2.0) : 1.0;
+        const double wt = base / (1.0 + n / J.value("clientsHalf", 15.0));
         pool.push_back(&a);
         wts.push_back(wt);
     }

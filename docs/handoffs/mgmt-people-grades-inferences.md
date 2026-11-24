@@ -61,8 +61,9 @@ without stopping (brief: `mgmt-6b-followups.md`). Numbers are placeholders to tu
   agents rate higher on average (Negotiation and Relationships mean 13 against 10). Names come from the player name
   lists; agency names are placeholders (#70).
 - **P16 Clients.** At league start every player picks an agent, best players first: 80 % of stars (82+), 50 % of
-  starters (70+) and 30 % of the rest go to a big agency, where better agents land more clients; independents fill
-  toward a 25-client cap. New prospects pick at the combine (by their potential). Players never change agents (#65).
+  starters (70+) and 30 % of the rest go to a big agency, where better agents land more clients. **No cap (Rob
+  2026-11-23):** an agent's chance of taking a new client is × 1 / (1 + clients / 15), so it falls smoothly as his list
+  grows. New prospects pick at the combine (by their potential). Players never change agents (#65).
 - **P17 Style from personality.** A score from financial ambition (0.6), ego (0.3) and resilience (0.3); the bottom
   quarter of agents is quick, the top quarter tough; his place inside the band is his own point in the style's
   inflation band (±10 % of the band's width by talk). Hardliner: financial ambition and competitiveness 14+, media 13+.
@@ -71,7 +72,7 @@ without stopping (brief: `mgmt-6b-followups.md`). Numbers are placeholders to tu
   on the free agent's ask (so a weak agent's client can sit unsigned and fall into the late market, or come cheap).
   The player's own price and hidden floor are unchanged.
 - **P19 Relationships.** Per agent and GM (person), −100..+100, seeded from both Relationships ratings ((GM − 10) × 3 +
-  (agent − 10) × 2); words Hostile (under −60), Wary, Neutral (−20..20), Good, Close (60+). Events (data): fair offer
+  (agent − 10) × 2, tuned to 3.5 and 3); words Hostile (under −60), Wary, Neutral (−20..20), Good, Close (45+, tuned from 60). Events (data): fair offer
   +3, deal done +6, lowball −8, insult −18, promise kept +8 / broken −20, verbal honoured +4 / broken −25, role given +5
   / broken −12, trade granted +8, traded within 180 days of signing −10. Negative events × (1 + (agent ego − 10)/20);
   positive × (1 + (agent Relationships − 10)/20). A third fades each season. His clients on the team add 0.15 × their
@@ -146,15 +147,19 @@ without stopping (brief: `mgmt-6b-followups.md`). Numbers are placeholders to tu
 - **P40 Against type.** A relevant tendency (per group, data) at least 6 from 10 + his lean.
 - **P41 Drift.** Each off-season, per tendency: experience toward the disciplined end (0.3 to 26, 0.15 to 30, then
   0.03), his speed rating's change × 0.15 on scramble and bounce, coaching toward his schemes' wanted styles (up to
-  0.5 × his coachability share × the coordinators' influence share), habit (the unit's mean dial × 0.15, up to 0.3),
+  0.5 × the blended Influence share × his coachability share × his buy-in; **Rob 2026-11-23:** Influence is a blend of
+  head coach 40 %, his side's coordinator 40 % and his position coach 20 % (the holder of his group's coaching duty),
+  a vacant role's share going to the others in proportion; buy-in is #87's, 1.0 until built (`player_buy_in`, the
+  hook)), habit (the unit's mean dial × 0.15, up to 0.3),
   his personality (10 % of the gap to his current lean), injuries (a leg injury of 6+ games: scramble and bounce −1
   half the time; two head or rib injuries: seeks contact and over the middle −1 half the time), plus N(0, 0.15);
   capped ±1 and moved a whole step with that chance.
 - **P42 Dials.** Each team's four unit dials are set before each game by its coordinators from the matchup: an
   underdog by 3+ strength points takes shots and gambles (+1, +2 past 8), a favourite plays it safe (−1) and protects
   the ball. Each player's effective tendency = own + dial × direction × coachability share × the game-plan duty
-  holder's game-preparation share (0.4 at 1 to 1.0 at 20). Ego 15+ with coachability 7 or less freelances (his own) a
-  quarter of games. The sim's own `Team::plan` stays at 0.
+  holder's game-preparation share (0.4 at 1 to 1.0 at 20). Ego 15+ with coachability 7 or less **ignores the game
+  plan** (plays his own way) a quarter of games (Rob 2026-11-23: "freelancing" is reserved for #87's buy-in effect,
+  ignoring the play call). The sim's own `Team::plan` stays at 0.
 - **P43 Style labels.** Read from the relevant tendencies only: per group a list of patterns (weights on tendency −
   10); the best above a threshold, else the group's default (QB "Pocket passer"). Names are placeholders (#70).
 - **P44 Scout notes.** The fogged tendencies give a "Style: leans X" note once the football track reaches the mild
@@ -193,3 +198,32 @@ without stopping (brief: `mgmt-6b-followups.md`). Numbers are placeholders to tu
 - **P52 Export.** `franchise-grades.json`: the sample team's deals, top-3 deals and all trades with their grades, the
   lists, records (biggest surplus, worst dead money, best undrafted), each GM's record, and the staff's grade of market
   offers to free agents.
+
+## Tuning pass (milestone 7)
+- **P53 Grades at signing** expect the usual missed games and role: value × 0.72 (expectedPlay), and a star's market
+  price is the larger of his position's market and his comparables' anchor (#45 A11), at signing and in hindsight.
+  Media hot take 1.15 (was 1.3), big name +0.04.
+- **P54 Hysteresis** 2.5 points (was 2): Auto starter changes were 3.1 a team a season against ≤ 3.
+- **P55 Agents:** relationship seeds (GM − 10) × 3.5 + (agent − 10) × 3, a deal without drama +8, Close from 45;
+  hardliner at financial ambition and competitiveness 13+, media 12+; a hardliner lowers the holdout bar 3 points.
+- **P56 GMs:** lean 3.5 and noise 3.2 points (was 3 and 3); a head coach's schemes pick with exp(1.2 × lean); results
+  push 1.8; character risk from professionalism under 9, up to 3 × 3 points × intolerance; labels: Gambler at
+  trades picks 11+, Ruthless 14+, Aggressive mover 16+. The soak's label-change row now reads the latest drift (it ran
+  after the snapshot and always read 0).
+- **P57 Tendencies:** the roll is N(0, 3.5) (was 3) for about one player in four against type.
+
+## Rob's calls on the watch rows (2026-11-23)
+- **Big deals ending C+ or worse** (about 85-90 %): fine for now. The grading stays as built and the row stays on watch;
+  the placeholder target (20-60 %) is the likely problem.
+- **Free-agent signings at or near the minimum** (17-19 % vs 25-35 %): open item, not a failure of this work. No more
+  agent tuning for it; it goes to the free-agent market fix as its own look at the bottom of the market (who is
+  available, how roster-fill signings price).
+- **Strict GMs and character-risk picks** (0.78 at 20 seasons, 1.03 at 10): to review later. What a GM sees is his
+  staff's character read, pulled to neutral by how little they know. At the draft that is about 55 % for round 1 and
+  7 % for day 3, so a day-3 prospect at professionalism 3 reads about 9.5 and the penalty (from below 9) never applies;
+  in round 1 a prospect at 7 costs a strict GM about 1 point and a loose GM about half that, small next to talent.
+  Fog is the main limit, the penalty size second; the risk flag (professionalism 7 or less) is set often enough.
+  Options when it comes back: deeper character scouting for teams that want it, or a penalty that also counts how
+  little is known.
+- **Hardline agents' holdouts** (4.6 x their share at 10 seasons, 0 at 20 where holdouts are rare): to review later in
+  play. No change now.

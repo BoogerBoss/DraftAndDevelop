@@ -18,12 +18,12 @@ Seasons played:
 | Season | Champion |
 |---|---|
 | 2027 | Seattle Evergreens |
-| 2028 | Denver Prospectors |
-| 2029 | Seattle Evergreens |
-| 2030 | Mexico City Quetzales |
-| 2031 | Mexico City Quetzales |
-| 2032 | Carolina Charm |
-| 2033 | Nashville Troubadours |
-| 2034 | Kansas City Twisters |
-| 2035 | Philadelphia Founders |
-| 2036 | Philadelphia Founders |
+| 2028 | New York Skyline |
+| 2029 | Baltimore Harbormasters |
+| 2030 | Seattle Evergreens |
+| 2031 | Seattle Evergreens |
+| 2032 | New York Skyline |
+| 2033 | Cincinnati Monarchs |
+| 2034 | Seattle Evergreens |
+| 2035 | Kansas City Twisters |
+| 2036 | Detroit Chrome |

@@ -24,14 +24,14 @@
   // "Balanced" only when nothing applies. Theme labels (A2) come from the sliders (`themes` below).
   "maxLabels": 2,
   "labels": [
-    { "label": "Gambler",          "when": { "aggressive": 13, "trades_picks": 12 } },
+    { "label": "Gambler",          "when": { "aggressive": 13, "trades_picks": 11 } },
     { "label": "Moneyball",        "when": { "analytics": 13, "-fa_spender": 9 } },
     { "label": "Old guard",        "when": { "-analytics": 8, "-ruthless": 8 } },
     { "label": "Patient builder",  "when": { "-win_now": 8, "-trades_picks": 9 } },
     { "label": "All in",           "when": { "win_now": 14, "fa_spender": 12 } },
-    { "label": "Ruthless",         "when": { "ruthless": 15 } },
+    { "label": "Ruthless",         "when": { "ruthless": 14 } },
     { "label": "Draft trader",     "when": { "-draft_lean": 6 } },
-    { "label": "Aggressive mover", "when": { "draft_lean": 15 } }
+    { "label": "Aggressive mover", "when": { "draft_lean": 16 } }
   ],
 
   // #44 A1: each scale = 10.5 + leanPoints x lean (capped at +/-leanMax) + a roll N(0, noisePoints) (about half
@@ -41,7 +41,7 @@
   // Mentors: mentorShare of GMs came from another GM's front office (a stand-in for #67's trees); each scale and
   // slider moves mentorPull of the way to his mentor's.
   "seed": {
-    "leanPoints": 3.0, "noisePoints": 3.0, "leanMax": 1.6, "firstTimeAge": 46, "mentorShare": 0.4, "mentorPull": 0.4,
+    "leanPoints": 3.5, "noisePoints": 3.2, "leanMax": 1.6, "firstTimeAge": 46, "mentorShare": 0.4, "mentorPull": 0.4,
     // the stand-in background (#68): his career path
     "backgrounds": [ { "id": "scouting", "weight": 0.35 }, { "id": "coaching", "weight": 0.25 }, { "id": "cap", "weight": 0.25 }, { "id": "analytics", "weight": 0.15 } ],
     "order": ["win_now", "analytics", "ruthless", "aggressive", "trades_picks", "fa_spender", "draft_lean"],
@@ -95,14 +95,14 @@
   // mentor's pull. His strongest lean at strongFrom or more is his preference. Hiring a head coach picks schemes with
   // weight x exp(pickPerLean x lean); a strong preference weights scheme fit more (fitPerLean per point of his
   // strongest lean on that side, on #3's fit weight).
-  "schemes": { "sd": 0.7, "strongShare": 0.45, "coachStrongShare": 0.8, "strongLean": 2.5, "max": 3.0, "strongFrom": 2.0, "pickPerLean": 0.8, "fitPerLean": 0.1 },
+  "schemes": { "sd": 0.7, "strongShare": 0.45, "coachStrongShare": 0.8, "strongLean": 2.5, "max": 3.0, "strongFrom": 2.0, "pickPerLean": 1.2, "fitPerLean": 0.1 },
 
   // #44 A3 draft method through #9's value: the need bonus is the audit's need at his group at the GM's horizon
   // (this season's hole at his Y1 weight, later seasons at the rest, both x needScale); character risk (the
   // prospect's professionalism as his board reads it under characterFrom) costs characterPoints x the GM's
   // intolerance (his professionalism and caution over 10, minus his ego's tolerance); small-school prospects are
   // trusted less by old-school GMs (smallSchoolPoints x (10 - analytics) / 10).
-  "draft": { "needScale": 2.2, "characterFrom": 8, "characterPoints": 1.2, "smallSchoolPoints": 0.6 },
+  "draft": { "needScale": 2.2, "characterFrom": 9, "characterPoints": 3.0, "smallSchoolPoints": 0.6 },
 
   // #44 A7 drift, once a season after the playoffs: each push is an odd (|push| as a chance of a step), at most
   // +/-1 a season on each scale and slider, scaled by his coachability ((coachability + 5) / 15); after a bad season
@@ -114,5 +114,5 @@
   // - the head coach's schemes: schemeLeans move coachPull toward the families his team runs;
   // - positions: draft picks of the last three classes that became starters (or busted) push their group's slider;
   // - age: over ageFrom, win_now + aging and aggressive - aging.
-  "drift": { "results": 1.2, "ownerMiss": 0.3, "bets": 0.5, "ownerPull": 0.03, "coachPull": 0.3, "positionPerHit": 0.15, "aging": 0.15, "ageFrom": 58, "egoResist": 0.5 }
+  "drift": { "results": 1.8, "ownerMiss": 0.3, "bets": 0.5, "ownerPull": 0.03, "coachPull": 0.3, "positionPerHit": 0.15, "aging": 0.15, "ageFrom": 58, "egoResist": 0.5 }
 }

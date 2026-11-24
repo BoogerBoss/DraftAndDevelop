@@ -8,7 +8,7 @@
   // group's (body.speed[group], / 8); "height" and "weight" his size against his group's (/ 2 in, / 20 lb);
   // "bg:<scheme>" 1 for his college scheme. Never his skill ratings or his best role.
   "leanMax": 5.0,
-  "rollSd": 3.0,
+  "rollSd": 3.5,
   // his college scheme (a stand-in for #68's background): rolled per player
   "collegeSchemes": [ { "id": "pro", "weight": 0.35 }, { "id": "air_raid", "weight": 0.18 }, { "id": "spread", "weight": 0.2 }, { "id": "gap", "weight": 0.15 }, { "id": "zone", "weight": 0.12 } ],
   "body": {
@@ -60,9 +60,11 @@
     "experience": [ { "to": 26, "push": 0.3 }, { "to": 30, "push": 0.15 }, { "to": 99, "push": 0.03 } ],
     // body: his speed rating's change over the season (points) x speedPer on scramble and bounce
     "speedPer": 0.15,
-    // coaching: toward the scheme's wanted style (schemeWants), up to coachingMax, x his coachability share x the
-    // coordinator's influence share
+    // coaching: toward the scheme's wanted style (schemeWants), up to coachingMax x the blended Influence share (head
+    // coach, his side's coordinator, his position coach; a vacant role's share goes to the others) x his coachability
+    // share x his buy-in (#87; 1.0 until built)
     "coachingMax": 0.5,
+    "influenceBlend": { "headCoach": 0.4, "coordinator": 0.4, "positionCoach": 0.2 },
     // habit: the unit's mean game-plan dial over the season x habitPer, up to habitMax
     "habitPer": 0.15, "habitMax": 0.3,
     // his personality now: personalityPull of the gap to 10 + his current lean
@@ -74,10 +76,10 @@
 
   // A5 the game plan's lean: effective = his own + dial x (his coachability share) x (the game-plan coach's game
   // preparation share), each share 0.4 at 1 to 1.0 at 20. High ego (egoFrom+) and low coachability (coachTo-)
-  // freelance back to their own with freelanceChance a game.
+  // ignore the game plan (play their own way) with ignoresPlanChance a game. ("Freelancing" is #87's buy-in effect.)
   "plan": {
     "shareAt1": 0.4,
-    "egoFrom": 15, "coachTo": 7, "freelanceChance": 0.25,
+    "egoFrom": 15, "coachTo": 7, "ignoresPlanChance": 0.25,
     // which tendencies each unit's dial moves, and which way (+1 the dial's bold end)
     "units": {
       "qb":        { "throws_deep": 1, "aggression": 1, "scramble": 1, "throw_away": -1 },
