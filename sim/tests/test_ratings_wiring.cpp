@@ -870,3 +870,53 @@ TEST_CASE("#89 T2-22: speed rush: the edges' arc gets home")
     MESSAGE("both ends' speed rush 40 / 75 / 99: sacks " << lo << " / " << mid << " / " << hi << " a dropback");
     CHECK(hi > lo * 1.2);
 }
+
+TEST_CASE("#89 T2-21: double teams: unsupplied, no gate; supplied at 75 over a power rush of 75 or less, nothing changes")
+{
+    LinemanRatings l;
+    CHECK(l.double_r() == 75);
+    CHECK(l.power_moves <= 75);
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+        for (int play : {0, 2, 5, 7, 12})
+            for (int i = 0; i < 8; ++i) {
+                PassSetup a = setup(play, c, 97900 + std::uint64_t(i) * 13 + std::uint64_t(play));
+                if (i % 4 == 0) a.run = i % int(run_book().size());
+                PassSetup b = a;
+                for (LinemanRatings& r : b.rush) r.double_teams = 75;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T2-21: double teams: a power rusher who can't take a double gets crushed by one; on runs he splits the combo")
+{
+    auto pass = [](int dbl) {
+        double plays = 0, sacks = 0, pres = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 99800 + std::uint64_t(i) * 41 + std::uint64_t(play) * 7 + std::uint64_t(c) * 701);
+                    for (LinemanRatings& r : s.rush) {
+                        r.power_moves = 95;
+                        r.double_teams = dbl;
+                    }
+                    const PassReport r = PassPlay(s).run();
+                    plays += 1;
+                    sacks += r.outcome == PassOutcome::Sack;
+                    pres += r.pressured;
+                }
+        return std::pair<double, double>{sacks / plays, pres / plays};
+    };
+    auto run = [](int dbl) {
+        return carries(25, 99850, [=](PassSetup& s) {
+            for (LinemanRatings& r : s.rush) r.double_teams = dbl;
+        });
+    };
+    const auto p_lo = pass(40), p_hi = pass(99);
+    const double r_lo = run(40), r_hi = run(99);
+    MESSAGE("power rush 95, double teams 40 / 99: sacks " << p_lo.first << " / " << p_hi.first << ", pressured " << p_lo.second << " / " << p_hi.second
+                                                          << "; yards a carry against them " << r_lo << " / " << r_hi);
+    CHECK(p_hi.second > p_lo.second + 0.01);
+    CHECK(r_hi < r_lo); // small by design: a combo is one block in a run (plan: "the combo roll (small)")
+}

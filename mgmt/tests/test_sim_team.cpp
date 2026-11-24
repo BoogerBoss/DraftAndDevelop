@@ -95,6 +95,7 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.defenders[0].hit_or_wrap == tend(corner, "hit_or_wrap"));
     CHECK(t.rush[0].goes_for_sack == tend(r.person[fsim::kPersonRush], "goes_for_sack"));
     CHECK(t.rush[0].speed_rush == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "speed_rush")); // #89 T2-22
+    CHECK(t.rush[0].double_teams == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "double_teams")); // #89 T2-21
     CHECK(t.rush[0].finesse_moves == rating(L.w, *L.w.player(r.person[fsim::kPersonRush]), "technique_rush"));
     CHECK(t.qb.seeks_contact == tend(r.person[fsim::kPersonQB], "seeks_contact"));
     CHECK(t.returner.fair_catch == tend(r.person[fsim::kPersonRET], "fair_catch"));

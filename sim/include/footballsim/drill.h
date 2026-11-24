@@ -49,11 +49,16 @@ struct LinemanRatings {
     int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
     int loaf = 0;    // #89 I: odds (percent a play) he loafs: x0.85 speed and drive, no finishing (management's)
     int scheme_r() const { return scheme < 0 ? 75 : scheme; }
-    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush}) if (*v >= 0) f(*v); }
+    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush, &double_teams}) if (*v >= 0) f(*v); }
     // #89 tier 2 (22): the speed rush - the edge's arc and bend (drive on the arc, beating the hands at the
     // corner). The moves (swim, spin, long arm) keep finesse / power. -1 = not supplied: 75 (every arc the same).
     int speed_rush = -1;
     int speed_rush_r() const { return speed_rush < 0 ? 75 : speed_rush; }
+    // #89 tier 2 (21): double teams - holding up against two blockers. On a run, his roll under a combo; on a pass,
+    // a gate: under a double his power rush counts only up to it (and his drive through two bodies reads it).
+    // -1 = not supplied: no gate, as before.
+    int double_teams = -1;
+    int double_r() const { return double_teams < 0 ? 75 : double_teams; }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.
@@ -193,6 +198,8 @@ public:
     // (the helper's). Set each tick; takes effect on the next.
     void set_pass_help(bool on, Scalar strength = 0) { pass_help_ = on; help_strength_ = strength; }
     bool pass_help() const { return pass_help_; }
+    // #89 T2-21: the rusher's power rush as it plays now - under a pass double, no more than his double teams.
+    Scalar power_now() const;
     void decide_run(int shed_tick)
     {
         run_rolled_ = true;

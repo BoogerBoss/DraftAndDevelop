@@ -619,6 +619,14 @@ middle as a robber instead.
     on that rusher, it's a double team: the teammate's hand fight (section 16) gets +0.25 to his
     counter of the rusher's move, his drive x (1.1 + 0.25 x the helper's strength / 100) and base
     x 1.25, and the rusher's drive x 0.85.
+    - **The rusher's double teams** (#89 T2-21): a gate, not an average - under a double his power rush (the bull
+      rush and long arm: their wind-up, the counter roll, the push) counts only up to his double teams, and his
+      drive is x (0.85 + 0.6 x (double teams - 0.75)), at least 0.5, in place of the flat 0.85. A 95 power rusher
+      with double teams 40 plays as a 40 once he's doubled. On a run the combo's roll (e2, section 16's run
+      blocking) adds 0.5 x (double teams - 0.75). Unsent: no gate, 0.85, nothing on the run (as before).
+      Measured (all four rushers power rush 95, every play, Cover 1 / 2 / 3 / 4): pressured 16.8% of dropbacks at
+      double teams 40, 22.0% at 99 (sacks the same, 2.7%); designed runs 4.85 / 4.84 yards a carry - small, as
+      planned: a combo is one block in a run.
     - T: Max (21 personnel) pressure 13.4% -> 10.2%, Cover 1 sacks 4.6% -> 4.0%. Tried and dropped:
       a push on the rusher instead (no effect); the spare taking over a rusher who'd beaten his man
       (a fresh hand fight against the spare - Cover 1 sacks 4.6% -> 8.5%).
@@ -3421,7 +3429,7 @@ not on its own.
 | 57 | Power rush | Power moves | Read in 16 |
 | 58 | Technique rush | Hands and moves | Read in 16 (the swim and spin alone since #89 T2-22; was averaged with speed rush) |
 | 59 | Get-off | The rusher's first step | Read in 16 |
-| 60 | Double teams | Holding up against two blockers; a gate on power rush against a double | Not wired yet (#89 T2-21) |
+| 60 | Double teams | Holding up against two blockers; a gate on power rush against a double | Read in 10 (the gate under a pass double) and 16 (the run combo) (#89 T2-21) |
 | 61 | Block shedding | Getting off blocks | Read in 16, 17, 24 |
 | 62 | Tackling | Making the tackle | Read in 18 |
 | 63 | Hit power | Big hits, forced fumbles | Read in 18 |

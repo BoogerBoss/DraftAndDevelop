@@ -1884,6 +1884,12 @@ std::vector<Row> rows()
         t.rush[0].speed_rush = t.rush[0].speed_rush_r() + 20;
         if (u) t.rush[3].speed_rush = t.rush[3].speed_rush_r() + 20;
     });
+    // #89 T2-21: double teams (unsent, no gate: start from 75)
+    add("double teams", "tackle", "sacks made", &G::sacks_made, 1, [](Team& t, bool u) {
+        auto up = [](LinemanRatings& r) { r.double_teams = r.double_r() + 20; };
+        if (!u) { up(t.rush[1]); return; }
+        for (LinemanRatings& r : t.rush) up(r);
+    });
     add("anchor", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anchor));
     add("play recognition", "tackle", "opponent yards a carry", &G::opp_ypc, -1, tackle(&LinemanRatings::anticipation));
     add("speed + acceleration", "left end", "sacks made", &G::sacks_made, 1, end(&LinemanRatings::speed));
