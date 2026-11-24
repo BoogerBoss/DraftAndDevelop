@@ -46,7 +46,8 @@ ties with you (#42). Exports for the player page, the Locker room's ties and neg
 - Hustle is moved by buy-in only, not morale.
 - **Freelancing** odds per player from buy-in; **loafing** odds from morale (never at professionalism 14+). Expose
   both as management functions and note their names in `docs/handoffs/sim-integration-notes.md`. **Don't edit
-  `sim_team.h`:** the 3d session owns it for #89 and wires these in its Tier 1 step I.
+  `sim_team.h`:** the 3d session owns it for #89. The sim side is built (#89 step I, d9bb475: odds a play in percent, 0 changes
+  nothing); the 3d session adds the bridge line once your functions exist.
 - Run #87 Part E's team budget test (a great room about +1 point a game, a broken one about −2 to −3).
 
 **G3. #7 Promises with conditions.** Commitments R3; start promises over a window (R4); close-enough delivery with
