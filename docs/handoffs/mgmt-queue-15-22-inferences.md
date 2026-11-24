@@ -54,6 +54,57 @@ in a data file to tune._
 - **Not built:** the UI itself (the switch on every screen, faded and struck-through players, the side panel). The
   headless functions and the export (`franchise-plan.json`) are what the UI reads.
 
+## #58 Poaching and roster games (queue 16, `proposals/58-poaching-roster-games.md`)
+
+Settings: `data/roster/roster_games.json` (every number a placeholder).
+- **Q1 Who poaches.** The Tuesday after each game, each AI team looks at its neediest group (below the minimum, then
+  the audit's top need, then the thinnest open group). With an open need there, its target is the practice-squad
+  player whose value to it beats its weakest at the group by the most, if by at least 1. It acts with odds
+  0.25 × (1 + gap / 6) × the GM's lean (rebuilding GMs more: + 4 % a point of win-now below 10), at most 60 %.
+  This replaces the flat 35 % weekly roll. A full 53 doesn't block an offer (the team cuts to make room if he accepts;
+  the first build blocked it, and teams are always full in season). (First tuned with an open need required and a margin of 3: under one offer
+  a season. The old roll gave about 3 poaches a season; real teams sign far more off other squads.) Your team never poaches by itself; "Sign off practice squad" is the same
+  offer (`poach_offer`).
+- **Q2 The keep window** is one day. AI teams answer at once with the staff's pick:
+  - **promote** when he's worth 4+ over the weakest on its 53 (2 kept 53 % of them; target 10–45 %) and the minimum deal fits;
+  - **raise** (practice-squad pay × 1.6) when he's within 2 of it;
+  - **let go** otherwise.
+  Your team gets a to-do with the staff's pick and why; if you don't answer, the staff's pick stands. A promotion
+  that can't happen on the day (no room after trying to cut a lesser player at his group, or no cap) becomes a raise.
+- **Q3 His choice.** He stays with chance promoted 85 % / raised 35 % / let go 8 %, + 2 % a point of loyalty over 10,
+  + 5 % a place better on his home depth chart than at the poaching team (2–97 %). He chooses before anything is
+  applied, so a player who leaves was never promoted.
+- **Q4 #45 A9's automatic promotion** inside `poach_player` is gone: the keep window replaces it
+  (`structure.json` `keepMargin` is no longer read; `policy.json` `poachChancePerWeek` likewise).
+- **Q5 Stashing.** At the cut-down an AI team stashes its best 6 practice-squad-eligible cuts within 3 of its weakest
+  kept player at their group. If he clears waivers he comes back with chance 80 % + 2 % a loyalty point − 6 % for each
+  other team where he'd beat its weakest active player at his group (15–95 %); a full squad drops its least valuable
+  player for him if he's worth more. A stash claimed on waivers is lost. (First built with no limit and rivals counted
+  from practice squads, which are empty at the cut-down: about 890 stashes a season and 17 % back.)
+  Your cut-down export shows the come-back word and up to 3 likely takers.
+- **Q6 Claims by value after cost.** A claim takes on his contract, so his value counts 1.5 points less per $1M of
+  cap hit over the minimum.
+- **Q7 Blocking claims.** Only for a cheap player (cap hit ≤ 1.3 × the minimum), only by a team just ahead of a
+  division rival in the order that wants him, with chance 15 % × (competitiveness − 10) / 10 for a competitive GM (25 % gave 6 a season).
+- **Q8 Soak.**
+  | Row | Target |
+  |---|---|
+  | Poaching offers a season | 10–60 |
+  | Offers where he stayed | 10–45 % |
+  | Kept by a promotion, of those who stayed | 50–100 % |
+  | Cut-down claims by top-half teams with a need | 60–100 % |
+  | Stashed cuts who cleared and came back | 50–95 % |
+  | Stashes a season | 50–200 |
+  | Blocking claims a season | 0–5 (FAIL past 15) |
+- **Verified (20 seasons):** 0 FAIL, 0 violation days, 338/338 tests. Offers 33.8 a season, poached 15, kept by a
+  promotion 81%, need claims 67%, stash return 63%, 190 stashes. Two rows sit at **watch**: he stayed 61% (target
+  10–45) and blocking claims 7.25 a season (target 0–5). Both are softer than the proposal guessed; I left them as
+  watch rows rather than tune further tonight. `keep.promoteMargin` and `claims.block` in `roster_games.json` are the
+  knobs if Rob wants fewer.
+- **Not built:** the UI (the keep-window to-do, Sign off practice squad, the cut-down columns). The headless functions
+  and the export (`poachOffers`, the cut-down `comeBack` and `takers` columns) are what it reads. Delegation: the
+  keep window follows the staff's pick when you don't answer.
+
 ## Character-risk check (Rob, 2026-11-23)
 
 The question: do strict GMs draft fewer character risks? The findings are in the review. The soak now has diagnostic

@@ -8,193 +8,198 @@ _Topic 3 A (MG16). Every simulated day the league is checked: roster sizes for t
 
 | Kind | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2035 | 2036 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| activate | 127 | 125 | 123 | 132 | 117 | 125 | 125 | 137 | 107 | 142 |
+| activate | 126 | 131 | 111 | 123 | 114 | 124 | 136 | 139 | 117 | 142 |
 | all_league | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
-| band_reopened | 273 | 275 | 294 | 280 | 264 | 278 | 285 | 300 | 252 | 297 |
-| brawl | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| camp_injury | 29 | 31 | 38 | 35 | 25 | 32 | 29 | 32 | 30 | 44 |
-| camp_injury_knock | 18 | 20 | 21 | 16 | 20 | 11 | 14 | 26 | 17 | 25 |
+| band_reopened | 290 | 285 | 290 | 270 | 294 | 270 | 289 | 292 | 267 | 295 |
+| blocking_claim | 3 | 10 | 7 | 0 | 3 | 0 | 5 | 9 | 0 | 5 |
+| brawl | 0 | 0 | 2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| camp_injury | 29 | 30 | 36 | 35 | 25 | 30 | 30 | 36 | 31 | 43 |
+| camp_injury_knock | 18 | 20 | 23 | 16 | 19 | 13 | 14 | 22 | 17 | 26 |
 | cap_set | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| cash_floor | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 0 |
+| cash_floor | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | champion | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| claim | 153 | 199 | 213 | 303 | 266 | 277 | 230 | 252 | 306 | 382 |
+| claim | 117 | 167 | 213 | 220 | 194 | 223 | 227 | 268 | 285 | 247 |
 | class | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| cleared_waivers | 771 | 947 | 1158 | 1194 | 1157 | 1215 | 1203 | 1166 | 1131 | 1313 |
-| college_injury | 7 | 3 | 11 | 6 | 2 | 12 | 6 | 13 | 7 | 10 |
-| comp_pick | 0 | 0 | 32 | 31 | 32 | 32 | 30 | 32 | 32 | 32 |
-| concussion_effects | 5 | 8 | 12 | 7 | 13 | 21 | 22 | 16 | 15 | 14 |
-| conduct_fine | 113 | 130 | 140 | 119 | 119 | 128 | 116 | 132 | 136 | 144 |
-| contract_expired | 0 | 410 | 445 | 447 | 444 | 461 | 503 | 476 | 468 | 444 |
-| core_extension | 7 | 6 | 7 | 17 | 17 | 7 | 10 | 6 | 5 | 8 |
+| cleared_waivers | 810 | 996 | 1167 | 1246 | 1199 | 1302 | 1252 | 1245 | 1268 | 1298 |
+| college_injury | 7 | 3 | 11 | 5 | 3 | 11 | 7 | 13 | 5 | 15 |
+| comp_pick | 0 | 0 | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 |
+| concussion_effects | 6 | 10 | 21 | 15 | 18 | 20 | 19 | 15 | 14 | 15 |
+| conduct_fine | 118 | 129 | 134 | 112 | 131 | 114 | 115 | 135 | 144 | 134 |
+| contract_expired | 0 | 405 | 440 | 439 | 469 | 510 | 548 | 509 | 452 | 462 |
+| core_extension | 7 | 8 | 7 | 21 | 12 | 7 | 6 | 7 | 3 | 5 |
 | draft | 256 | 256 | 256 | 256 | 256 | 256 | 256 | 256 | 256 | 256 |
 | draft_trade | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 |
-| duty | 637 | 290 | 291 | 293 | 291 | 292 | 293 | 292 | 292 | 291 |
-| elevate | 188 | 178 | 190 | 188 | 160 | 170 | 190 | 211 | 188 | 215 |
-| escalator | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 1 | 0 | 2 |
-| escalator_earned | 0 | 0 | 7 | 10 | 16 | 19 | 10 | 18 | 13 | 13 |
-| exit_interview | 85 | 94 | 96 | 99 | 104 | 109 | 107 | 101 | 94 | 105 |
-| expiring_decision | 0 | 676 | 762 | 744 | 855 | 802 | 892 | 890 | 867 | 1647 |
+| duty | 637 | 290 | 290 | 292 | 291 | 296 | 293 | 296 | 296 | 294 |
+| elevate | 173 | 180 | 197 | 152 | 157 | 145 | 163 | 189 | 151 | 182 |
+| escalator | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
+| escalator_earned | 0 | 0 | 4 | 6 | 10 | 11 | 13 | 18 | 11 | 7 |
+| exit_interview | 81 | 98 | 96 | 92 | 92 | 96 | 108 | 102 | 91 | 103 |
+| expiring_decision | 0 | 694 | 756 | 725 | 846 | 875 | 909 | 901 | 874 | 1656 |
 | expiring_reminder | 416 | 448 | 448 | 448 | 480 | 448 | 448 | 448 | 448 | 480 |
-| extension | 20 | 153 | 170 | 150 | 189 | 152 | 149 | 189 | 153 | 230 |
-| facility_order | 0 | 21 | 21 | 22 | 18 | 23 | 28 | 26 | 24 | 21 |
-| facility_ready | 0 | 21 | 21 | 22 | 18 | 23 | 28 | 26 | 24 | 21 |
-| flagrant_fine | 132 | 119 | 111 | 138 | 132 | 135 | 112 | 102 | 127 | 136 |
-| front_load | 58 | 109 | 148 | 204 | 140 | 169 | 173 | 168 | 163 | 167 |
-| futures | 314 | 319 | 318 | 320 | 317 | 317 | 317 | 316 | 320 | 313 |
-| gm_fired | 3 | 4 | 5 | 4 | 4 | 4 | 3 | 2 | 6 | 4 |
-| hc_fired | 0 | 1 | 3 | 2 | 4 | 4 | 0 | 0 | 4 | 3 |
-| hold_in | 0 | 4 | 2 | 3 | 4 | 3 | 6 | 7 | 3 | 5 |
-| holdout | 0 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 0 | 0 |
-| holdout_over | 0 | 5 | 3 | 4 | 6 | 4 | 8 | 7 | 4 | 5 |
-| identity | 9 | 21 | 24 | 26 | 29 | 26 | 28 | 29 | 32 | 31 |
-| injury | 823 | 815 | 794 | 829 | 786 | 812 | 842 | 851 | 754 | 790 |
-| injury_aggravated | 16 | 18 | 20 | 22 | 16 | 9 | 31 | 32 | 14 | 16 |
-| joint_injury | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| joint_injury_knock | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| joint_practice | 11 | 12 | 11 | 9 | 10 | 5 | 9 | 7 | 9 | 8 |
-| june1_tender | 0 | 0 | 2 | 4 | 4 | 9 | 6 | 10 | 6 | 5 |
-| knock | 486 | 479 | 485 | 487 | 483 | 499 | 517 | 461 | 472 | 494 |
-| league_incident | 30 | 28 | 23 | 26 | 29 | 24 | 32 | 23 | 28 | 44 |
-| league_ruling | 30 | 28 | 23 | 26 | 29 | 24 | 32 | 23 | 28 | 44 |
+| extension | 20 | 169 | 170 | 152 | 158 | 142 | 146 | 143 | 132 | 246 |
+| facility_order | 0 | 21 | 21 | 21 | 21 | 24 | 30 | 27 | 25 | 20 |
+| facility_ready | 0 | 21 | 21 | 21 | 21 | 24 | 30 | 27 | 25 | 20 |
+| flagrant_fine | 132 | 121 | 112 | 131 | 131 | 131 | 113 | 102 | 129 | 135 |
+| front_load | 56 | 107 | 135 | 209 | 159 | 113 | 164 | 129 | 97 | 137 |
+| futures | 285 | 305 | 309 | 309 | 306 | 308 | 307 | 305 | 307 | 316 |
+| gm_fired | 2 | 5 | 7 | 2 | 5 | 4 | 4 | 6 | 1 | 6 |
+| hc_fired | 0 | 0 | 5 | 1 | 3 | 1 | 4 | 3 | 0 | 4 |
+| hold_in | 0 | 4 | 2 | 3 | 9 | 3 | 4 | 7 | 6 | 5 |
+| holdout | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
+| holdout_over | 0 | 5 | 2 | 5 | 10 | 3 | 6 | 8 | 7 | 5 |
+| identity | 7 | 23 | 23 | 22 | 26 | 28 | 28 | 27 | 30 | 31 |
+| injury | 822 | 827 | 779 | 841 | 779 | 797 | 825 | 813 | 753 | 786 |
+| injury_aggravated | 16 | 23 | 23 | 17 | 17 | 14 | 23 | 15 | 19 | 20 |
+| joint_injury_knock | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| joint_practice | 11 | 12 | 11 | 9 | 10 | 6 | 10 | 7 | 9 | 11 |
+| june1_tender | 0 | 0 | 1 | 5 | 7 | 4 | 6 | 7 | 5 | 4 |
+| knock | 487 | 485 | 494 | 473 | 493 | 516 | 502 | 492 | 477 | 480 |
+| league_incident | 30 | 30 | 30 | 28 | 24 | 21 | 29 | 25 | 26 | 41 |
+| league_ruling | 30 | 30 | 30 | 28 | 24 | 21 | 29 | 25 | 25 | 41 |
 | league_year | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | meeting | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 |
-| minicamp_absence | 0 | 0 | 0 | 0 | 3 | 1 | 1 | 0 | 0 | 0 |
-| negotiation | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
-| offer_sheet | 0 | 1 | 0 | 0 | 2 | 2 | 1 | 1 | 0 | 0 |
-| offer_sheet_matched | 0 | 1 | 0 | 0 | 2 | 2 | 1 | 1 | 0 | 0 |
-| out_of_shape | 74 | 73 | 77 | 87 | 90 | 71 | 96 | 98 | 103 | 80 |
-| owner_meeting | 12 | 16 | 20 | 22 | 18 | 21 | 18 | 22 | 25 | 18 |
+| minicamp_absence | 0 | 0 | 0 | 0 | 2 | 0 | 2 | 0 | 0 | 0 |
+| negotiation | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 1 | 1 | 0 |
+| offer_sheet | 0 | 0 | 0 | 1 | 0 | 3 | 3 | 0 | 2 | 0 |
+| offer_sheet_matched | 0 | 0 | 0 | 1 | 0 | 3 | 3 | 0 | 2 | 0 |
+| out_of_shape | 79 | 75 | 71 | 86 | 94 | 81 | 100 | 100 | 94 | 85 |
+| owner_meeting | 11 | 15 | 13 | 16 | 19 | 17 | 14 | 22 | 10 | 22 |
 | owner_review | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 | 32 |
-| owner_talk | 12 | 26 | 29 | 29 | 28 | 33 | 31 | 33 | 31 | 27 |
-| pick_traded | 242 | 199 | 214 | 216 | 219 | 204 | 247 | 202 | 213 | 222 |
-| poach | 9 | 2 | 6 | 4 | 5 | 4 | 4 | 1 | 1 | 2 |
-| position_change | 0 | 4 | 3 | 1 | 1 | 0 | 1 | 2 | 3 | 3 |
-| potential_loss | 42 | 51 | 61 | 48 | 43 | 57 | 56 | 49 | 44 | 46 |
-| practice_injury | 77 | 68 | 85 | 94 | 78 | 86 | 76 | 75 | 67 | 94 |
-| practice_injury_knock | 43 | 57 | 43 | 53 | 42 | 53 | 61 | 55 | 63 | 51 |
+| owner_talk | 12 | 28 | 27 | 28 | 30 | 28 | 32 | 31 | 26 | 33 |
+| pick_traded | 217 | 221 | 205 | 228 | 204 | 206 | 190 | 224 | 223 | 219 |
+| poach | 41 | 19 | 15 | 25 | 19 | 11 | 18 | 18 | 20 | 21 |
+| poach_offer | 74 | 42 | 42 | 45 | 49 | 21 | 37 | 34 | 37 | 40 |
+| poach_refused | 33 | 23 | 27 | 20 | 30 | 10 | 17 | 15 | 17 | 19 |
+| position_change | 0 | 2 | 3 | 2 | 0 | 0 | 2 | 3 | 3 | 4 |
+| potential_loss | 46 | 47 | 54 | 57 | 62 | 54 | 55 | 43 | 47 | 40 |
+| practice_injury | 89 | 80 | 96 | 84 | 101 | 95 | 76 | 83 | 81 | 77 |
+| practice_injury_knock | 54 | 56 | 44 | 48 | 62 | 47 | 51 | 57 | 44 | 50 |
 | pro_bowl | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
-| promote | 135 | 124 | 131 | 122 | 104 | 115 | 130 | 135 | 117 | 133 |
-| protect | 163 | 134 | 125 | 165 | 105 | 117 | 181 | 192 | 161 | 157 |
-| release | 510 | 326 | 359 | 291 | 338 | 259 | 243 | 270 | 283 | 335 |
-| release_ps | 59 | 73 | 69 | 76 | 97 | 87 | 74 | 79 | 94 | 88 |
-| report_caught | 10 | 13 | 9 | 13 | 10 | 11 | 12 | 14 | 12 | 14 |
-| report_reaction | 91 | 102 | 94 | 113 | 75 | 106 | 113 | 83 | 76 | 92 |
-| reputation | 9 | 39 | 38 | 16 | 9 | 17 | 12 | 19 | 22 | 18 |
-| reserve_did_not_report | 0 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 0 | 0 |
-| reserve_injured_reserve | 257 | 259 | 273 | 262 | 252 | 263 | 266 | 275 | 233 | 270 |
-| restructure | 8 | 8 | 10 | 3 | 6 | 9 | 8 | 13 | 24 | 13 |
-| retire | 30 | 166 | 144 | 121 | 110 | 115 | 132 | 139 | 169 | 153 |
+| promote | 141 | 130 | 122 | 119 | 110 | 114 | 127 | 142 | 124 | 123 |
+| protect | 203 | 125 | 80 | 129 | 109 | 130 | 129 | 131 | 112 | 117 |
+| ps_promoted | 31 | 18 | 15 | 16 | 28 | 9 | 16 | 10 | 15 | 13 |
+| ps_raise | 2 | 5 | 12 | 4 | 2 | 1 | 1 | 5 | 2 | 6 |
+| release | 528 | 322 | 330 | 307 | 309 | 317 | 283 | 243 | 341 | 282 |
+| release_ps | 19 | 48 | 62 | 56 | 63 | 85 | 60 | 60 | 64 | 60 |
+| report_caught | 11 | 11 | 11 | 15 | 15 | 11 | 16 | 11 | 14 | 11 |
+| report_reaction | 86 | 95 | 106 | 93 | 88 | 104 | 83 | 80 | 89 | 89 |
+| reputation | 7 | 37 | 47 | 12 | 15 | 13 | 14 | 13 | 16 | 17 |
+| reserve_did_not_report | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
+| reserve_injured_reserve | 267 | 267 | 265 | 252 | 263 | 250 | 274 | 284 | 243 | 275 |
+| restructure | 4 | 4 | 12 | 0 | 4 | 4 | 11 | 13 | 9 | 2 |
+| retire | 37 | 148 | 132 | 116 | 113 | 104 | 138 | 146 | 164 | 140 |
 | returns_to_school | 51 | 46 | 46 | 52 | 50 | 51 | 50 | 41 | 50 | 44 |
-| role_broken | 0 | 3 | 2 | 8 | 10 | 7 | 9 | 8 | 5 | 6 |
-| role_voided | 0 | 0 | 2 | 1 | 0 | 0 | 5 | 3 | 0 | 4 |
-| rookie_holdout | 0 | 1 | 1 | 1 | 0 | 0 | 1 | 0 | 1 | 0 |
-| room_extension | 0 | 1 | 6 | 6 | 6 | 12 | 6 | 14 | 5 | 8 |
-| schemes_set | 0 | 1 | 3 | 2 | 4 | 4 | 0 | 0 | 4 | 3 |
-| scuffle | 0 | 5 | 6 | 2 | 1 | 0 | 3 | 2 | 4 | 1 |
-| sign | 179 | 799 | 1002 | 932 | 1002 | 976 | 993 | 948 | 912 | 1139 |
-| sign_ps | 517 | 518 | 524 | 522 | 523 | 523 | 525 | 531 | 532 | 536 |
-| tag | 252 | 233 | 226 | 229 | 220 | 222 | 232 | 216 | 226 | 230 |
-| tag_broken | 0 | 0 | 0 | 0 | 1 | 0 | 3 | 1 | 0 | 2 |
-| tag_exclusive | 0 | 2 | 2 | 1 | 0 | 2 | 3 | 3 | 1 | 4 |
-| tag_extension | 0 | 14 | 16 | 9 | 11 | 6 | 6 | 7 | 10 | 5 |
-| tag_franchise | 0 | 23 | 19 | 14 | 17 | 16 | 16 | 14 | 18 | 29 |
-| tag_transition | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
-| talks_walked | 0 | 1 | 3 | 1 | 6 | 2 | 5 | 8 | 5 | 11 |
-| team_bonding | 0 | 31 | 32 | 32 | 32 | 32 | 32 | 32 | 31 | 32 |
-| tender | 0 | 164 | 198 | 199 | 281 | 237 | 279 | 274 | 286 | 517 |
-| trade | 85 | 47 | 57 | 62 | 61 | 53 | 88 | 52 | 53 | 77 |
-| trade_acquire | 136 | 71 | 98 | 104 | 105 | 90 | 152 | 79 | 88 | 129 |
-| trade_request | 5 | 13 | 10 | 16 | 11 | 21 | 52 | 11 | 15 | 25 |
-| trade_request_public | 0 | 1 | 2 | 0 | 1 | 1 | 8 | 3 | 1 | 2 |
-| trade_request_withdrawn | 3 | 7 | 11 | 13 | 11 | 13 | 41 | 17 | 14 | 18 |
+| role_broken | 0 | 4 | 7 | 5 | 6 | 8 | 7 | 7 | 5 | 7 |
+| role_voided | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 1 | 4 | 1 |
+| rookie_holdout | 0 | 1 | 0 | 2 | 0 | 0 | 1 | 1 | 1 | 0 |
+| room_extension | 0 | 1 | 2 | 16 | 15 | 9 | 5 | 9 | 1 | 7 |
+| schemes_set | 0 | 0 | 5 | 1 | 3 | 1 | 4 | 3 | 0 | 4 |
+| scuffle | 0 | 7 | 9 | 4 | 0 | 2 | 2 | 0 | 3 | 1 |
+| sign | 178 | 800 | 967 | 964 | 1014 | 1136 | 1107 | 1014 | 1057 | 1068 |
+| sign_ps | 517 | 520 | 523 | 525 | 526 | 527 | 528 | 535 | 530 | 533 |
+| stash_returned | 90 | 80 | 82 | 92 | 85 | 113 | 91 | 89 | 82 | 90 |
+| tag | 252 | 229 | 219 | 219 | 220 | 227 | 232 | 222 | 220 | 229 |
+| tag_broken | 0 | 0 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | 1 |
+| tag_exclusive | 0 | 2 | 3 | 1 | 1 | 2 | 3 | 3 | 3 | 5 |
+| tag_extension | 0 | 20 | 16 | 6 | 12 | 7 | 7 | 9 | 6 | 10 |
+| tag_franchise | 0 | 25 | 17 | 12 | 18 | 15 | 18 | 18 | 18 | 33 |
+| tag_transition | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 0 | 1 |
+| talks_walked | 0 | 2 | 3 | 3 | 2 | 3 | 3 | 7 | 2 | 6 |
+| team_bonding | 0 | 32 | 32 | 32 | 32 | 32 | 31 | 32 | 31 | 32 |
+| tender | 0 | 177 | 195 | 199 | 277 | 272 | 251 | 297 | 313 | 524 |
+| trade | 69 | 61 | 51 | 59 | 56 | 49 | 45 | 63 | 69 | 63 |
+| trade_acquire | 108 | 92 | 92 | 106 | 98 | 80 | 78 | 106 | 110 | 114 |
+| trade_request | 5 | 10 | 6 | 14 | 10 | 11 | 21 | 31 | 12 | 14 |
+| trade_request_public | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 5 | 1 | 2 |
+| trade_request_withdrawn | 2 | 6 | 8 | 5 | 11 | 8 | 17 | 22 | 20 | 11 |
 | udfa | 320 | 269 | 325 | 320 | 314 | 322 | 319 | 321 | 329 | 311 |
-| untag | 0 | 204 | 196 | 187 | 183 | 172 | 182 | 177 | 181 | 197 |
-| verbal_agreement | 0 | 10 | 6 | 6 | 9 | 4 | 8 | 5 | 7 | 23 |
-| verbal_fell_through | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| visit | 18 | 100 | 104 | 91 | 110 | 85 | 94 | 87 | 81 | 93 |
-| visit_declined | 9 | 46 | 19 | 34 | 36 | 16 | 24 | 15 | 19 | 19 |
-| waive | 924 | 1146 | 1371 | 1497 | 1423 | 1492 | 1433 | 1418 | 1437 | 1695 |
+| untag | 0 | 206 | 187 | 176 | 176 | 185 | 177 | 171 | 190 | 182 |
+| verbal_agreement | 0 | 11 | 10 | 5 | 7 | 9 | 8 | 10 | 8 | 26 |
+| verbal_fell_through | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| visit | 18 | 120 | 99 | 121 | 87 | 83 | 71 | 80 | 110 | 93 |
+| visit_declined | 9 | 27 | 21 | 29 | 30 | 18 | 18 | 21 | 19 | 16 |
+| waive | 927 | 1163 | 1380 | 1466 | 1393 | 1525 | 1479 | 1513 | 1553 | 1545 |
 
 ## Rosters now
 
 | Team | Active | Practice squad (protected) | IR | Other reserve | IR returns used |
 |---|---|---|---|---|---|
-| New York Skyline | 63 | 0 (0) | 5 | 0 | 6 |
-| Boston Freedom | 63 | 0 (0) | 3 | 0 | 2 |
-| Philadelphia Founders | 63 | 0 (0) | 5 | 0 | 4 |
-| Toronto Voyageurs | 63 | 0 (0) | 4 | 0 | 7 |
-| DC Statesmen | 63 | 0 (0) | 3 | 0 | 1 |
-| Baltimore Harbormasters | 63 | 0 (0) | 5 | 0 | 7 |
-| Pittsburgh Forge | 63 | 0 (0) | 6 | 0 | 6 |
-| Cleveland Iron | 63 | 0 (0) | 5 | 0 | 2 |
-| Miami Sol | 63 | 0 (0) | 9 | 0 | 4 |
-| Atlanta Firebirds | 63 | 0 (0) | 3 | 0 | 5 |
-| Carolina Charm | 57 | 0 (0) | 3 | 0 | 8 |
-| Nashville Troubadours | 63 | 0 (0) | 1 | 0 | 4 |
-| London Swans | 63 | 0 (0) | 6 | 0 | 4 |
-| Munich Monks | 63 | 0 (0) | 5 | 0 | 7 |
-| Paris Lumière | 63 | 0 (0) | 5 | 0 | 6 |
-| Madrid Imperials | 63 | 0 (0) | 2 | 0 | 5 |
-| Chicago Blizzard | 63 | 0 (0) | 1 | 0 | 7 |
-| Detroit Chrome | 63 | 0 (0) | 4 | 0 | 4 |
-| Minneapolis Pines | 63 | 0 (0) | 6 | 0 | 4 |
-| Cincinnati Monarchs | 63 | 0 (0) | 7 | 0 | 0 |
-| Kansas City Twisters | 63 | 0 (0) | 1 | 0 | 2 |
-| St. Louis Archers | 63 | 0 (0) | 2 | 0 | 2 |
-| Denver Prospectors | 63 | 0 (0) | 3 | 0 | 3 |
-| Las Vegas Neon | 63 | 0 (0) | 6 | 0 | 4 |
-| Dallas Wranglers | 63 | 0 (0) | 3 | 0 | 4 |
-| Houston Slicks | 63 | 0 (0) | 3 | 0 | 4 |
-| New Orleans Bayou | 62 | 0 (0) | 5 | 0 | 6 |
-| Mexico City Quetzales | 63 | 0 (0) | 2 | 0 | 4 |
-| Los Angeles Comets | 63 | 0 (0) | 3 | 0 | 6 |
-| Bay Area Fog | 63 | 0 (0) | 5 | 0 | 7 |
-| Seattle Evergreens | 63 | 0 (0) | 3 | 0 | 4 |
-| Vancouver Orcas | 63 | 0 (0) | 4 | 0 | 2 |
+| New York Skyline | 62 | 0 (0) | 5 | 0 | 6 |
+| Boston Freedom | 63 | 0 (0) | 4 | 0 | 4 |
+| Philadelphia Founders | 63 | 0 (0) | 5 | 0 | 2 |
+| Toronto Voyageurs | 63 | 0 (0) | 3 | 0 | 4 |
+| DC Statesmen | 63 | 0 (0) | 4 | 0 | 1 |
+| Baltimore Harbormasters | 63 | 0 (0) | 3 | 0 | 7 |
+| Pittsburgh Forge | 63 | 0 (0) | 5 | 0 | 5 |
+| Cleveland Iron | 63 | 0 (0) | 3 | 0 | 3 |
+| Miami Sol | 63 | 0 (0) | 7 | 0 | 4 |
+| Atlanta Firebirds | 63 | 0 (0) | 5 | 0 | 4 |
+| Carolina Charm | 63 | 0 (0) | 3 | 0 | 8 |
+| Nashville Troubadours | 63 | 0 (0) | 3 | 0 | 1 |
+| London Swans | 63 | 0 (0) | 5 | 0 | 3 |
+| Munich Monks | 63 | 0 (0) | 5 | 0 | 6 |
+| Paris Lumière | 63 | 0 (0) | 6 | 0 | 7 |
+| Madrid Imperials | 63 | 0 (0) | 4 | 0 | 7 |
+| Chicago Blizzard | 63 | 0 (0) | 1 | 0 | 6 |
+| Detroit Chrome | 63 | 0 (0) | 6 | 0 | 3 |
+| Minneapolis Pines | 63 | 0 (0) | 3 | 0 | 4 |
+| Cincinnati Monarchs | 63 | 0 (0) | 6 | 0 | 2 |
+| Kansas City Twisters | 63 | 0 (0) | 1 | 0 | 5 |
+| St. Louis Archers | 63 | 0 (0) | 5 | 0 | 2 |
+| Denver Prospectors | 63 | 0 (0) | 3 | 0 | 6 |
+| Las Vegas Neon | 61 | 0 (0) | 4 | 0 | 2 |
+| Dallas Wranglers | 63 | 0 (0) | 3 | 0 | 6 |
+| Houston Slicks | 62 | 0 (0) | 5 | 0 | 5 |
+| New Orleans Bayou | 63 | 0 (0) | 5 | 0 | 5 |
+| Mexico City Quetzales | 63 | 0 (0) | 5 | 0 | 4 |
+| Los Angeles Comets | 63 | 0 (0) | 3 | 0 | 8 |
+| Bay Area Fog | 63 | 0 (0) | 3 | 0 | 5 |
+| Seattle Evergreens | 63 | 0 (0) | 4 | 0 | 5 |
+| Vancouver Orcas | 63 | 0 (0) | 6 | 0 | 2 |
 
 ## Sample: the last 40 moves of the New York Skyline
 
 | Date | Move | Player | Detail |
 |---|---|---|---|
-| Mar 8 2037 | expiring_decision | Jaandre Hazellow | re-sign: worth his ask ($45.2M a year for 2) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Bodie Kingsbrook | let walk: worth less to us than his price over the next four seasons |
-| Mar 8 2037 | expiring_decision | Tristan Deanlow | re-sign: worth his ask ($2.7M a year for 5) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Jermaine Dunton | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Jacquez Crawmore | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Trelon Fairland | re-sign: worth his ask ($19.5M a year for 6) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Freddie Garrfield | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Torrey Greenhurst | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Jauan Wallow | let walk: worth less to us than his price over the next four seasons |
-| Mar 8 2037 | expiring_decision | Boden Ridgecott | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Terandre Sumdale | let walk: worth less to us than his price over the next four seasons |
-| Mar 8 2037 | expiring_decision | Mateo Goldberg | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Alijah Norard | re-sign: worth his ask ($19.2M a year for 1) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Duke Fenlow | let walk: worth less to us than his price over the next four seasons |
-| Mar 8 2037 | expiring_decision | Brett Drumward | let walk: worth less to us than his price over the next four seasons |
-| Mar 8 2037 | expiring_decision | Timothy Garrden | re-sign: worth his ask ($28.4M a year for 1) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Carson Dalley | re-sign: worth his ask ($25.6M a year for 1) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Nathan Claywick | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Clint Finley | re-sign: worth his ask ($2.3M a year for 5) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Maurice Bradburn | let walk: worth less to us than his price over the next four seasons |
-| Mar 8 2037 | expiring_decision | Jayquan Bishop | re-sign: worth his ask ($2.2M a year for 3) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Tevita Dalbrook | re-sign: worth his ask ($7.4M a year for 1) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Louis Warwin | re-sign: worth his ask ($2.8M a year for 2) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Darvin Barkford | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Gerard Carrfield | tender: a one-year tender keeps his rights cheaply |
-| Mar 8 2037 | expiring_decision | Darmarcus Redcott | re-sign: worth his ask ($10.7M a year for 5) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Tyler Pickton | re-sign: worth his ask ($21.0M a year for 4) over the next four seasons |
-| Mar 8 2037 | expiring_decision | Jalen Elmberg | tender: a one-year tender keeps his rights cheaply |
-| Mar 9 2037 | extension | Ira Crane | Extension: adds 1 year; new money $47.5M ($16.0M signing bonus) ($47.5M a year) |
-| Mar 9 2037 | tender | Gerard Carrfield | first_round: $15729K |
-| Mar 9 2037 | tender | Jalen Elmberg | first_round: $15729K |
-| Mar 9 2037 | tender | Jacquez Crawmore | first_round: $15729K |
-| Mar 9 2037 | tender | Boden Ridgecott | erfa: $2015K |
-| Mar 9 2037 | tender | Kerry Garrwell | first_round: $15729K |
-| Mar 9 2037 | tender | Nathan Claywick | first_round: $15729K |
-| Mar 9 2037 | tender | Torrey Greenhurst | erfa: $2015K |
-| Mar 9 2037 | tender | Jermaine Dunton | erfa: $2015K |
-| Mar 9 2037 | tender | Freddie Garrfield | erfa: $1890K |
-| Mar 9 2037 | tender | Mateo Goldberg | erfa: $2015K |
-| Mar 9 2037 | tender | Darvin Barkford | erfa: $1890K |
+| Dec 28 2036 | flagrant_fine | Jarvis Kelridge | league fine $15000 |
+| Jan 4 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Jan 11 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Jan 18 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Jan 25 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Feb 1 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Feb 8 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Feb 9 2037 | exit_interview | Reece Pineton | captain: wants a new contract |
+| Feb 9 2037 | exit_interview | DeRius Holler | captain: no requests |
+| Feb 9 2037 | exit_interview | Terry Dunland | captain: no requests |
+| Feb 9 2037 | identity |  | Built through the draft (established) |
+| Feb 9 2037 | owner_review |  | Make the playoffs: met; Keep the fans with us: met; Win the championship: missed -> standing Neutral; pitch for facilities money accepted |
+| Feb 9 2037 | futures | Marrick Belby |  |
+| Feb 9 2037 | futures | Deandre Stoneford |  |
+| Feb 9 2037 | futures | Malachi Paepule |  |
+| Feb 9 2037 | futures | Mandla Boateng |  |
+| Feb 9 2037 | futures | Kyle Meler |  |
+| Feb 9 2037 | futures | Brooks Knightmore |  |
+| Feb 9 2037 | futures | Deandre Gladcombe |  |
+| Feb 9 2037 | futures | Quentin Shermore |  |
+| Feb 9 2037 | futures | Tremarcus Walfield |  |
+| Feb 10 2037 | pro_bowl | Alonzo Holland | LB |
+| Feb 10 2037 | pro_bowl | Reece Pineton | S |
+| Feb 10 2037 | all_league | Alonzo Holland | LB |
+| Feb 15 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Feb 22 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Mar 1 2037 | expiring_reminder |  | 9 expiring contracts to decide before Mar 8 2037: re-sign, tag, tender or let walk |
+| Mar 8 2037 | expiring_decision | Jayion Howell | let walk: worth less to us than his price over the next four seasons |
+| Mar 8 2037 | expiring_decision | Vincent Kingsberg | re-sign: worth his ask ($26.9M a year for 2) over the next four seasons |
+| Mar 8 2037 | expiring_decision | Jarvis Kelridge | let walk: worth less to us than his price over the next four seasons |
+| Mar 8 2037 | expiring_decision | Boyd Stonewin | re-sign: worth his ask ($10.9M a year for 3) over the next four seasons |
+| Mar 8 2037 | expiring_decision | Mauricio Rutby | let walk: worth less to us than his price over the next four seasons |
+| Mar 8 2037 | expiring_decision | Keon Pratt | let walk: worth less to us than his price over the next four seasons |
+| Mar 8 2037 | expiring_decision | Treonte Dorford | re-sign: worth his ask ($26.4M a year for 4) over the next four seasons |
+| Mar 8 2037 | expiring_decision | DeRius Stanland | tender: a one-year tender keeps his rights cheaply |
+| Mar 8 2037 | expiring_decision | Rory Gross | tender: a one-year tender keeps his rights cheaply |
+| Mar 9 2037 | extension | Vincent Kingsberg | Extension: adds 2 years; new money $52.0M ($7.0M signing bonus) ($26.0M a year) |
+| Mar 9 2037 | extension | Boyd Stonewin | Extension: adds 3 years; new money $33.2M ($2.1M signing bonus) ($11.1M a year) |
+| Mar 9 2037 | tender | Rory Gross | first_round: $15694K |
+| Mar 9 2037 | tender | DeRius Stanland | erfa: $1885K |
 
 The full log is in the viewer (**Roster moves** tab) and `json/franchise.json`.

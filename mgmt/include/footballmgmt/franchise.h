@@ -57,6 +57,10 @@ void ai_fifth_year_options(World& w);
 void award_honours(World& w);
 // Players the AI would keep at a position, best first (healthy, active roster).
 std::vector<Player*> keepers(World& w, const std::string& team, const std::string& group);
+// The group the AI fills first (below its minimum, then the audit's top need, then the thinnest open group).
+std::string neediest_group(World& w, const std::string& team);
+// Fill the 53 from the practice squad or free agents (the neediest group first).
+void fill_active_roster(World& w, const std::string& team);
 // The lowest-value player the AI would cut to make room (never a locked or last-at-minimum player).
 Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint = "");
 

@@ -80,9 +80,9 @@
   "aiStructure": { "findBase": 0.4, "findPerPoint": 0.03, "pressureMargin": 0.3, "winNowFrom": 14, "aggressiveFrom": 14, "lockInUntil": 27, "cautiousTo": 6,
                    "betUntil": 27, "betGap": 0.04, "betCautiousTo": 12, "escalatorShare": 0.1 },
   // A8 fit marks: preferences your staff believe matter (importance mattersFrom+) get a mark by how your team fits it:
-  // ++ at great+, + at good+, · between, - / -- below -good / -great. A9 poaching: his team keeps him (promotes him to
-  // its 53) when it values him keepMargin over its worst player there and has room; a poaching contract runs two years
-  // for a player up to twoYearsUntil the team values twoYearsFrom+.
+  // ++ at great+, + at good+, · between, - / -- below -good / -great. A9 poaching: a poaching contract runs two years
+  // for a player up to twoYearsUntil the team values twoYearsFrom+. (keepMargin is no longer read: #58's keep window in
+  // roster/roster_games.json decides whether his team keeps him.)
   "fitMarks": { "mattersFrom": 12, "great": 0.6, "good": 0.2 },
   "poaching": { "keepMargin": 2.0, "twoYearsUntil": 24, "twoYearsFrom": 60.0 },
   "anchor": { "bestRanks": 3, "bestMin": 0.02, "bestMax": 0.08, "top10From": 4, "top10Ranks": 10, "top10Max": 0.03, "top25Ranks": 25,

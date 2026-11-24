@@ -1,4 +1,5 @@
 #include "footballmgmt/roster.h"
+#include "footballmgmt/roster_games.h"
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/draft.h"
@@ -250,6 +251,24 @@ std::string promote_from_practice_squad(World& w, const std::string& team, const
     return "";
 }
 
+std::string poach_blocked(const World& w, const std::string& team, const std::string& id)
+{
+    const Player* p = w.player(id);
+    if (!p || p->status != Status::PracticeSquad) return id + " is not on a practice squad";
+    if (p->teamId == team) return "use a promotion for your own practice-squad player";
+    if (auto f = w.files.find(id); f != w.files.end() && f->second.psProtected) return p->name() + " is protected";
+    const int wk = w.current_week();
+    if (wk >= 1) {
+        const int gameDay = w.year.weekGames[static_cast<std::size_t>(wk - 1)];
+        if (gameDay - w.today <= w.rules.roster.poachNextOpponentBlockDays)
+            for (const auto& g : w.season.schedule.games)
+                if (g.week == wk && ((g.home == team && g.away == p->teamId) || (g.away == team && g.home == p->teamId)))
+                    return "can't sign a player off this week's opponent's practice squad";
+    }
+    // (a full 53 doesn't block the offer: the poaching team cuts to make room if he accepts)
+    return "";
+}
+
 std::string poach_player(World& w, const std::string& team, const std::string& id)
 {
     Player* p = w.player(id);
@@ -267,25 +286,7 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
                     return "can't sign a player off this week's opponent's practice squad";
     }
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
-    // #45 A9: his team may answer by promoting him to its 53 (the 53-man pay) when it values him over its worst player
-    // there and has room; then he stays
-    {
-        const std::string from = p->teamId;
-        const Json& Q = w.structureData.at("poaching");
-        double worst = 1e9;
-        for (const Player* q : w.on_team(from, Status::Roster)) worst = std::min(worst, w.value(*q, from));
-        if (w.value(*p, from) > worst + Q.value("keepMargin", 2.0) && limit_count(w, from) + 1 <= roster_limit(w)) {
-            Contract keep = minimum_contract(w, *p, from, cap_season(w));
-            if (fits_under_cap(w, from, keep)) {
-                w.contracts.erase(id);
-                p->status = Status::Roster;
-                f.elevated = false;
-                attach_contract(w, keep);
-                w.log_tx(from, "ps_promoted", id, "promoted to the 53 to keep him from " + w.L.team(team).fullName);
-                return p->name() + " was promoted to his team's 53";
-            }
-        }
-    }
+    // (#58 A1: his team's answer and his choice come first, in roster_games.h's keep window)
     // #45 A9: a real 53-man contract: at least the minimum, more years and money for a player the team values
     Contract c = contract_for(w, team, *p, "poach");
     if (!w.pendingContract) {
@@ -553,6 +554,7 @@ void process_waivers(World& w)
                 if (limit_count(w, team) + 1 > roster_limit(w) && !(w.makeRoom && w.makeRoom(w, team, *p))) continue;
                 if (claim_player(w, team, id).empty()) { claimed = true; break; }
             }
+        if (claimed && w.stashes.erase(id)) ++w.stashClaimed; // #58 A2: a stash claimed away
         if (!claimed) {
             w.waivedContracts.erase(id);
             const std::string from = w.file(id).waivedBy;
@@ -560,6 +562,7 @@ void process_waivers(World& w)
             w.file(id).waivedBy.clear();
             w.file(id).waiverDay = -1;
             w.log_tx(from, "cleared_waivers", id);
+            stash_cleared(w, id); // #58 A2: a stash comes back by odds
         }
         w.waiverInterest.erase(id);
     }

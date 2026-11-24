@@ -35,8 +35,9 @@
   // Practice squad: the AI keeps young players with the most growth; veterans only when they beat the
   // youngest by `veteranMargin`.
   "practiceSquadVeteranMargin": 3.0,
-  // Poaching another team's practice-squad player: when he would be a top-2 player at a position where
-  // the team has an injury or a weak spot, by `poachMargin`; at most one a week per team.
+  // Poaching risk on your practice squad (the display): the share of other teams whose bar he clears (their
+  // second keeper at his group + `poachMargin`). The AI's poaching itself is #58's (roster/roster_games.json);
+  // poachChancePerWeek is no longer read.
   "poachMargin": 4.0,
   "poachChancePerWeek": 0.35,
   // Elevations on game day: the AI elevates when a group is short of healthy players (minimumByGroup).

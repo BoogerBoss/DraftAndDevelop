@@ -37,6 +37,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/plan_mode.h"
+#include "footballmgmt/roster_games.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/staff.h"
 
@@ -201,7 +202,19 @@ void register_waiver_interest(World& w)
             const double worst = ks.size() > static_cast<std::size_t>(std::max(0, minN - 1)) && !ks.empty() ? w.value(*ks.back(), t.id) : 0;
             // AV7: a need filled this week takes a clearly better player only
             const double margin = w.policy.claimMargin * (need_open(w, t.id, p.group) ? 1.0 : w.valuationData.at("audit").value("filledClaimFactor", 2.0));
-            if (w.value(p, t.id) > worst + margin) w.waiverInterest[p.id].insert(t.id);
+            if (claim_value(w, t.id, p) > worst + margin) w.waiverInterest[p.id].insert(t.id); // #58 A3: after his contract's cost
+        }
+        // #58 A3: a rare blocking claim, just ahead of a division rival that wants him
+        if (auto it = w.waiverInterest.find(p.id); it != w.waiverInterest.end() && !it->second.empty()) {
+            const auto order = waiver_order(w);
+            const std::vector<std::string> wants(it->second.begin(), it->second.end());
+            for (const auto& t : order)
+                if (!it->second.count(t) && t != w.files.at(p.id).waivedBy && blocking_claim(w, t, p, wants, order)) {
+                    it->second.insert(t);
+                    ++w.blockClaims;
+                    w.log_tx(t, "blocking_claim", p.id, "claims him ahead of a division rival");
+                    break;
+                }
         }
     }
 }
@@ -252,6 +265,9 @@ void unsigned_veterans_retire(World& w)
     w.reindex();
 }
 
+} // namespace
+
+// (#58: shared with roster_games.cpp)
 std::string neediest_group(World& w, const std::string& team)
 {
     // a group below its legal minimum first; then the audit's most urgent open need (AV7); then the thinnest group
@@ -309,6 +325,8 @@ void fill_active_roster(World& w, const std::string& team)
         }
     }
 }
+
+namespace {
 
 } // namespace
 
@@ -619,12 +637,37 @@ void ai_cutdown(World& w)
             const int out = w.files.at(p->id).injuryGames;
             if (out >= w.policy.irWhenOutGames) place_on_reserve(w, team, p->id, Reserve::IR, out <= 8 && w.teams[team].cutdownDesignationsUsed < w.rules.roster.cutdownReturnDesignations);
         }
+        std::vector<std::pair<double, std::string>> stashable; // #58 A2: cuts it hopes clear (the best few are stashed)
         for (int guard = 0; guard < 200 && w.count(team, Status::Roster) > w.rules.roster.rosterSize; ++guard) {
             Player* c = cut_candidate(w, team);
-            if (!c || !release_player(w, team, c->id, "cut-down").empty()) break;
+            if (!c) break;
+            const bool stash = would_stash(w, team, *c);
+            const std::string id = c->id;
+            const double v = w.value(*c, team);
+            if (!release_player(w, team, id, "cut-down").empty()) break;
+            if (stash) stashable.push_back({v, id});
+        }
+        std::stable_sort(stashable.begin(), stashable.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        for (std::size_t i = 0; i < stashable.size() && static_cast<int>(i) < stash_limit(w); ++i) {
+            w.stashes[stashable[i].second] = team;
+            ++w.stashCount;
         }
     }
     register_waiver_interest(w);
+    // #58 soak: claims at the cut-down, and how many come from the top half of the order with a need
+    {
+        const auto order = waiver_order(w);
+        for (const auto& [id, teams] : w.waiverInterest) {
+            const Player* p = w.player(id);
+            if (!p) continue;
+            for (std::size_t i = 0; i < order.size(); ++i)
+                if (teams.count(order[i])) {
+                    ++w.cutdownClaims;
+                    if (i < order.size() / 2 && need_open(w, order[i], p->group)) ++w.cutdownClaimsTopNeed;
+                    break;
+                }
+        }
+    }
 }
 
 void ai_form_practice_squads(World& w)
@@ -861,26 +904,10 @@ void ai_roster_daily(World& w)
         }
         fill_active_roster(w, team);
         fill_group_minimums(w, team);
-        // weekly: try to poach a practice-squad player (Tuesday after the game)
-        if (wk > 0 && w.today == w.year.weekGames[static_cast<std::size_t>(std::max(0, wk - 2))] + 2 && r.chance(w.policy.poachChancePerWeek)) {
-            const std::string g = neediest_group(w, team);
-            auto ks = keepers(w, team, g);
-            const double bar = (ks.size() >= 2 ? w.value(*ks[1], team) : 0) + w.policy.poachMargin;
-            Player* target = nullptr;
-            for (auto& p : w.st.players)
-                if (p.status == Status::PracticeSquad && p.teamId != team && p.group == g && !w.files.at(p.id).psProtected && w.value(p, team) > bar &&
-                    (!target || w.value(p, team) > w.value(*target, team)))
-                    target = &p;
-            if (target) {
-                if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
-                    Player* c = cut_candidate(w, team, g);
-                    if (c && w.value(*c, team) < w.value(*target, team)) release_player(w, team, c->id, "made room for a poached player");
-                }
-                const std::string from = target->teamId;
-                if (poach_player(w, team, target->id).empty()) fill_active_roster(w, from);
-            }
-        }
     }
+    // #58 A1: poaching by need, value gap and the GM's lean (the Tuesday after the game), then the keep windows
+    if (wk > 0 && w.today == w.year.weekGames[static_cast<std::size_t>(std::max(0, wk - 2))] + 2) ai_poach_week(w);
+    poach_daily(w);
 }
 
 void Franchise::advance_day() { advance_day_checked({}); }

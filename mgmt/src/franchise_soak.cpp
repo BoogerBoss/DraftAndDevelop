@@ -813,6 +813,10 @@ void take_season_snapshot(World& w)
     s["plan"] = Json{{"checks", w.planChecks}, {"mismatch", w.planCapMismatch}, {"diffMax", w.planCapDiffMax},
                      {"delegated", w.planDelegated}, {"noReason", w.planDelegatedNoReason}, {"overLimit", w.planDelegatedOverLimit},
                      {"compForecast", w.compForecastPicks}, {"compHits", w.compForecastHits}, {"compAwarded", w.compAwarded}};
+    // #58 poaching and roster games (running totals)
+    s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
+                            {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
+                            {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
 
     // free-agent prices by position since the last snapshot (APY as % of the cap; top 5 mean and median)
     std::map<std::string, std::vector<double>> fa;
@@ -1251,6 +1255,23 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 if (P.value("compAwarded", 0.0) >= 10)
                     add("plan", "Comp-pick forecast: awarded picks that were forecast (%)", 100.0 * P.value("compHits", 0.0) / P.value("compAwarded", 1.0), 90, 100);
             }
+        }
+        // #58 poaching and roster games: totals over the window (first snapshot to last)
+        if (snaps.size() >= 2 && snaps.back()->contains("rosterGames") && snaps.front()->contains("rosterGames")) {
+            const Json& A = snaps.front()->at("rosterGames");
+            const Json& B = snaps.back()->at("rosterGames");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            add("roster", "Poaching offers a season (league)", d("offers") / seasons, 10, 60);
+            if (d("kept") + d("taken") >= 10) {
+                add("roster", "Poaching offers where he stayed (%)", 100.0 * d("kept") / (d("kept") + d("taken")), 10, 45);
+                if (d("kept") >= 5) add("roster", "Kept by a promotion, of those who stayed (%)", 100.0 * d("keptPromoted") / d("kept"), 50, 100);
+            }
+            if (d("cutdownClaims") >= 10) add("roster", "Cut-down claims by top-half teams with a need (%)", 100.0 * d("cutdownTopNeed") / d("cutdownClaims"), 60, 100);
+            if (d("stashReturned") + d("stashLost") >= 10)
+                add("roster", "Stashed cuts who cleared and came back (%)", 100.0 * d("stashReturned") / (d("stashReturned") + d("stashLost")), 50, 95);
+            add("roster", "Stashes a season (league)", d("stashes") / seasons, 50, 200);
+            add("roster", "Blocking waiver claims a season (league)", d("blockClaims") / seasons, 0, 5, 0, 15);
         }
         // #44 GM philosophy
         if (snaps.back()->contains("gm")) {

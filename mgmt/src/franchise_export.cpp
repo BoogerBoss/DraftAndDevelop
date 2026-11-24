@@ -1110,9 +1110,18 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             j["todos"] = todos;
             OJson cut = OJson::array();
             for (const auto& r : cutdown_table(w, me))
-                cut.push_back(OJson::array({r.playerId, r.position, r.keepRank, r.suggestedCut, r.bubble, r.psEligible, r.claimWord, r.deadMoney, r.saving}));
+                cut.push_back(OJson::array({r.playerId, r.position, r.keepRank, r.suggestedCut, r.bubble, r.psEligible, r.claimWord, r.deadMoney, r.saving,
+                                            r.comeBackWord, r.takers}));
             j["cutdown"] = cut;
-            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving"});
+            // #58 A2: comeBack = the chance he returns to your practice squad if he clears; takers = teams that might claim him
+            j["cutdownColumns"] = OJson::array({"playerId", "position", "keepRank", "suggestedCut", "bubble", "psEligible", "claimChance", "deadMoney", "saving", "comeBack", "takers"});
+            // #58 A1: poaching offers for your practice-squad players (the keep window) and offers you made
+            OJson poach = OJson::array();
+            for (const auto& o : w.poachOffers)
+                if (o.from == me || o.team == me)
+                    poach.push_back({{"id", o.id}, {"player", o.playerId}, {"poachingTeam", o.team}, {"from", o.from}, {"decide", iso_date(o.decideDay)},
+                                     {"staffPick", o.staffPick}, {"staffWhy", o.staffWhy}, {"answer", o.answer}, {"todo", o.userTodo}});
+            j["poachOffers"] = poach;
             OJson counts = OJson::array();
             for (const auto& c : position_counts(w, me)) counts.push_back({{"group", c.group}, {"have", c.have}, {"minimum", c.minimum}, {"under", c.under}});
             j["positionCounts"] = counts;

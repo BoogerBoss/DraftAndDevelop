@@ -706,6 +706,21 @@ public:
     // soak diagnostic (#44 character risk, Rob 2026-11-23): risk picks (professionalism 7 or less) by round band
     // (early = rounds 1-2), with the drafting staff's character read and the penalty it gave
     std::map<std::string, double> charDiag;
+    // #58 poaching and roster games (roster_games.h)
+    struct PoachOffer {
+        int id = 0, day = 0, decideDay = 0;
+        std::string team, from, playerId; // the poaching team, his team
+        std::string answer;               // promote | raise | let_go ("" while your window is open)
+        std::string staffPick, staffWhy;
+        bool userTodo = false;            // your team's to-do item
+    };
+    std::vector<PoachOffer> poachOffers;
+    int nextPoachId = 0;
+    std::map<std::string, std::string> stashes; // A2: player cut to stash -> the team hoping to bring him back
+    // soak (#58 checks), running totals
+    int poachOffersMade = 0, poachKept = 0, poachKeptPromoted = 0, poachKeptRaised = 0, poachTaken = 0;
+    int stashCount = 0, stashReturned = 0, stashLost = 0, stashClaimed = 0, blockClaims = 0;
+    int cutdownClaims = 0, cutdownClaimsTopNeed = 0;
     std::map<std::string, std::vector<double>> agentInflation; // soak: opening inflation by style
     int agentLeaks = 0, agentLeaksAccurate = 0, agentLeaksHonest = 0, agentLeaksHonestAccurate = 0; // soak
     int nextAgentId = 1;
