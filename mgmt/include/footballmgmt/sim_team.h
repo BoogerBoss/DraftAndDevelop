@@ -101,6 +101,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
         s.pass_breakups = x.r("pass_breakups");
         s.interceptions = x.r("interceptions");
     }
+    else s.catch_traffic = x.r("catch_in_traffic"); // #89 17: the fight for it; spectacular catch keeps the acrobatic ball
     s.ball_tracking = x.r("ball_tracking");
     s.weight = x.kg();
     s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));

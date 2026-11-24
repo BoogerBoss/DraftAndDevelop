@@ -1479,9 +1479,17 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   his distance on the first tick it came within reach, always near the edge: 0.03 + 0.25 / 0.15 +
   0.35 x a placement near 0. By where the ball comes down instead, interceptions fell to 1.4%; by
   the flight with the old rates they rose to 5.5%, passes defensed 23%.)
+- **Catch in traffic and spectacular catch** (#89 T2-17): the fight for a contested ball (the receiver's part of
+  the swipe and of the contest cost below) reads **catch in traffic**. Once that's sent, **spectacular catch** (the
+  sim's ball skills) narrows to the acrobatic ball: the placement and adjust costs below x (1 - 1.2 x (spectacular
+  catch - 0.75)), at least 0.2. Unsent, ball skills does both as before. Measured (every play, Cover 1 / 2 / 3 /
+  2-Man, the QB's accuracy 55): contested completion 38% at catch in traffic 40, 53% at 99; all throws 55.5% at
+  spectacular catch 40, 60.8% at 99, and contested ones only 40% / 50% (the off-target contested balls). In games (one
+  receiver +20, 4000 paired games): catch in traffic moves completion (t 5.9); spectacular catch alone doesn't
+  show at game level (t 0.2) - off-target balls to one receiver are too few.
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man). The closest gets a swipe first:
-    breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's ball skills - 0.75))
+    breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's catch in traffic - 0.75))
     (T: 0.1 + 0.35 made passes defensed 12%; the receiver's share is the #34 fix pass);
     interception 0.053 x weight x interceptions if within 1 m. weight = (2 - his distance) / 2.
   - **Tipped ball** (T): a contested catch he doesn't make can come off his hands to the nearest
@@ -1490,8 +1498,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     0.07, 0.06 - since the QB's blind throws (section 14) now make a share of the picks; the league
     rate holds at about 2.4% of attempts, and it spreads by the QB: 3.9% at decisions 60, 1.8% at 99.)
   - **Catch chance:** 0.94 + 0.05 x hands, minus:
-    - Contest: contest x (0.18 + 0.3 x the best contester's pass breakups - 0.35 x (his own ball
-      skills - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
+    - Contest: contest x (0.18 + 0.3 x the best contester's pass breakups - 0.35 x (his own catch
+      in traffic - 0.75), at least 0.03; his share is the #34 fix pass), up to 0.5 (contest = the
       sum of (2 - distance) / 2 over defenders within 2 m); on a ball over 15 m in the air x1.8, up
       to 0.7. (T: 0.15 + 0.25, up to 0.45: 67.1% complete and 7.59 yards an attempt in games.)
     - Distance: 0.001 per m of air beyond 15 m, at most 0.03.
@@ -3383,8 +3391,8 @@ not on its own.
 | 32 | Stiff arm | The stiff-arm move | Not wired yet (#89 T2-25) |
 | 33-37 | Spin, dead leg, jump cut, hurdle, stop and go | Each its own move | Blended into one elusiveness, read in 18 and 24. Each alone: not wired yet (#89 T3-32) |
 | 38 | Catching | Hands | Read in 15 |
-| 39 | Catch in traffic | Every non-spectacular catch with a hit coming | Not wired yet (#89 T2-17) |
-| 40 | Spectacular catch | Acrobatic and off-target catches | Read in 15 (all contested catches until #89 T2-17) |
+| 39 | Catch in traffic | Every non-spectacular catch with a hit coming | Read in 15: the contested catch and the swipe (#89 T2-17) |
+| 40 | Spectacular catch | Acrobatic and off-target catches | Read in 15: the placement and adjust costs (#89 T2-17) |
 | 41 | Ball tracking | Adjusting to the deep ball | Read in 15 |
 | 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Read in 7, 13, 15: each route reads its depth (#89 C); the mean in 13 and 14 |
 | 45 | Release | Beating the press jam | Read in 7 |

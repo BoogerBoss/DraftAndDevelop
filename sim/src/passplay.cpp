@@ -125,6 +125,8 @@ Scalar bust_odds(int scheme) { return kBust * max(Scalar(0), Scalar(75 - scheme)
 constexpr Scalar kAlignErr = Scalar(0.15), kAlignOff = Scalar(2.5);
 // #89 I: a loafing player plays at kLoaf of his speed and drive, with no hustle (no finishing).
 constexpr Scalar kLoaf = Scalar(0.85);
+// #89 17: spectacular catch on the acrobatic ball (off target, adjusted to): its costs x(1 - kAcrobatic x (r - 0.75)).
+constexpr Scalar kAcrobatic = Scalar(1.2);
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -2231,7 +2233,7 @@ void PassPlay::resolve_ball()
                 const Scalar hk = hawk(setup_.defenders[closest_k].ball_hawk); // ball hawk (#74), as above
                 const Scalar p_int = weight > Scalar(0.5) ? weight * Scalar(0.053) * bi * (defenders_[closest_k] == jumper_ ? kBlindInt : Scalar(1)) * hk : Scalar(0);
                 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
-                const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))); // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
+                const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))); // (#89 17: catch in traffic) // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
                 if (roll < p_int) {
                     report_.ball_play = 2;
@@ -2264,12 +2266,15 @@ void PassPlay::resolve_ball()
             const bool middle = abs(ball_target_.y) < yards(10);
             const Scalar Lm = middle ? Scalar(0.8) + Scalar(0.4) * unit(setup_.receivers[ri].over_middle) /* 0.8-1.2 (0.6-1.4 until evening the ends) */ : Scalar(1);
             const Scalar mid_brave = 2 - Lm;
+            // #89 17: once catch in traffic is sent, spectacular catch (ball skills) narrows to the acrobatic ball:
+            // the off-target and adjust costs x(1 - kAcrobatic x (ball skills - 0.75)).
+            const Scalar acro = setup_.receivers[ri].catch_traffic < 0 ? Scalar(1) : max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
+                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
                 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
-                - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
+                - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
-                - track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
+                - acro * track * (air > 15 ? kDeepAdjust : Scalar(1)) * min(Scalar(0.3), Scalar(0.09) * max(Scalar(0), length(Vec2{ball_target_.x, ball_target_.y} - intended_) - Scalar(0.6)));
             if (rng01() < p) {
                 report_.air_yards = b.pos.x / kMetresPerYard;
                 // The catch costs speed by how hard it was (Rob 2026-11-18): an easy ball in stride

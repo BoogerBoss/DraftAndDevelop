@@ -1795,7 +1795,19 @@ std::vector<Row> rows()
         up(t.tight_end);
     });
     add("catching", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::hands));
-    add("spectacular catch", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::ball_skills));
+    // #89 T2-17: the fight for it apart from the acrobatic ball (each starts from ball skills, as unsent)
+    add("catch in traffic", "X receiver", "completion", &G::comp, 1, [](Team& t, bool u) {
+        auto up = [](SkillRatings& r) { r.catch_traffic = r.traffic_r() + 20; };
+        if (!u) { up(t.receivers[2]); return; }
+        for (int i = 0; i < 4; ++i) up(t.receivers[std::size_t(i)]);
+        up(t.tight_end);
+    });
+    add("spectacular catch", "X receiver", "completion", &G::comp, 1, [](Team& t, bool u) {
+        auto up = [](SkillRatings& r) { r.catch_traffic = r.traffic_r(); r.ball_skills += 20; };
+        if (!u) { up(t.receivers[2]); return; }
+        for (int i = 0; i < 4; ++i) up(t.receivers[std::size_t(i)]);
+        up(t.tight_end);
+    });
     add("ball tracking", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::ball_tracking));
     add("release", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::release));
     add("anticipation", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::anticipation));

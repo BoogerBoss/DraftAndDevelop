@@ -79,10 +79,15 @@ struct SkillRatings {
     int pbu_r() const { return pass_breakups < 0 ? ball_skills : pass_breakups; }
     int int_r() const { return interceptions < 0 ? ball_skills : interceptions; }
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
+    // #89 tier 2 (17): catch in traffic - holding on with a defender closing, fighting him for it. Once it's sent,
+    // ball skills (the card's spectacular catch) narrows to acrobatic, off-target balls. -1 = not supplied: ball
+    // skills does both, as before.
+    int catch_traffic = -1;
+    int traffic_r() const { return catch_traffic < 0 ? ball_skills : catch_traffic; }
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic})
             if (*v >= 0) f(*v);
     }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }

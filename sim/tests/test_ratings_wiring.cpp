@@ -2,6 +2,7 @@
 // old blend plays as that blend until supplied, and moves what it should once it is.
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <cstdio>
 #include <utility>
 
@@ -698,4 +699,53 @@ TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing 
     CHECK(f0 == 0);
     CHECK(f100 > 300);
     CHECK(free.ypa() > disciplined.ypa() + 0.5); // the zones they leave open
+}
+
+TEST_CASE("#89 17: catch in traffic: unsupplied it plays as ball skills; supplied so, nothing changes")
+{
+    SkillRatings r;
+    r.ball_skills = 64;
+    CHECK(r.traffic_r() == 64);
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+        for (int play : {0, 2, 3, 5, 7, 12})
+            for (int i = 0; i < 6; ++i) {
+                PassSetup a = setup(play, c, 96900 + std::uint64_t(i) * 11 + std::uint64_t(play));
+                PassSetup b = a;
+                for (SkillRatings& k : b.receivers) k.catch_traffic = k.ball_skills; // (75: spectacular catch's narrowed part is even)
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 17: catch in traffic wins the contested ball; spectacular catch the off-target one")
+{
+    // contested throws only: completion by catch in traffic; every throw: completion by spectacular catch (traffic 75)
+    auto at = [](int traffic, int spectacular, bool contested_only) {
+        double att = 0, comp = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Man2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 99100 + std::uint64_t(i) * 29 + std::uint64_t(play) * 7 + std::uint64_t(c) * 401);
+                    for (SkillRatings& k : s.receivers) {
+                        k.catch_traffic = traffic;
+                        k.ball_skills = spectacular;
+                    }
+                    s.qb.accuracy = 55; // more balls off target, for spectacular catch to show on
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    if (contested_only && !r.contested) continue;
+                    att += 1;
+                    comp += r.outcome == PassOutcome::Complete;
+                }
+        return comp / att;
+    };
+    const double t_lo = at(40, 75, true), t_hi = at(99, 75, true);
+    const double s_lo = at(75, 40, false), s_hi = at(75, 99, false);
+    const double s_lo_c = at(75, 40, true), s_hi_c = at(75, 99, true);
+    MESSAGE("contested completion, catch in traffic 40 / 99: " << t_lo << " / " << t_hi << "; all throws, spectacular 40 / 99: " << s_lo << " / " << s_hi
+                                                               << " (contested " << s_lo_c << " / " << s_hi_c << ")");
+    CHECK(t_hi > t_lo + 0.05);
+    CHECK(s_hi > s_lo + 0.01);
+    CHECK(std::abs(s_hi_c - s_lo_c) < std::abs(t_hi - t_lo)); // spectacular catch no longer decides the fight
 }
