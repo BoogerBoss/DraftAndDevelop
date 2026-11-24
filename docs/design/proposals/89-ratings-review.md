@@ -122,8 +122,8 @@ Folded into the appendix rows (marked **Rob**). Still open: agility vs change of
 coverage footwork (explained below; technique rush is implemented).
 - **Agility** = quickness in a small space at low speed (feet in the hole, lateral steps, mirroring off the snap).
   **Change of direction** = how much speed he keeps through a cut at speed (open field, breaks at full speed).
-- **Double teams** = facing two blockers (pass rush and combination blocks on runs); **anchor** = holding his ground
-  against one blocker driving him.
+- **Double teams (Rob):** moves to the **Run defence** group and is read on runs and passes; anchor = against one,
+  double teams = against two (row 60).
 
 ## Appendix: every rating (Rob 2026-11-23)
 "Now" = what reads it today (sim field via `sim_team.h`, or management). "Meant" = 02's definition. "Do" = recommendation.
@@ -179,7 +179,7 @@ coverage footwork (explained below; technique rush is implemented).
 | 57 | Power rush | power moves | power | keep |
 | 58 | Technique rush | technique, finesse | hands and moves | keep |
 | 59 | Get-off | the rusher's first step | get-off | keep; also the stunt's looper (speed stands in today) |
-| 60 | Double teams | nothing | against two blockers | splitting or holding up a double (the sim already doubles) |
+| 60 | Double teams | nothing | against two blockers | **Rob: a run-stop rating, moves to Run defence; read on both.** Anchor is holding against one, double teams against two. On the rush it raises the chance of getting through a double (still a disadvantage): high double teams + high power rush beats a double more often than power rush alone |
 | 61 | Block shedding | getting off blocks | shedding | keep |
 | 62 | Tackling | tackles | tackling | keep |
 | 63 | Hit power | big hits, forced fumbles | hit power | keep |
