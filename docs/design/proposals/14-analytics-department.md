@@ -61,6 +61,13 @@ a game); everything else can be built without it. A sim request goes in `sim-int
    morale and tie cost for an old-school head coach made to follow it?
 7. **One analytics scale on the GM** holding everything (A3)?
 
+### Rob's answers (2026-11-24)
+1. **Staff: one director of analytics.** Assume he runs an analytics department under him (not modelled as people).
+   Department quality = the director's fit for the work × the film and analytics facility. Overrides A1's "0–3
+   analysts" and section 1's analyst roles; charted league-wide stats (Q4) then come with the director.
+2. **Game-day advice: research first.** Rob asked for a research run on the analytics and advanced metrics used and
+   referenced in pro football and applicable other sports before deciding.
+
 ### Suggested backlog items
 - **Analytics in the owner's eyes:** an owner who wants (or distrusts) analytics as a goal kind, with #15.
 - **"Key moments only" watching** (07 7.1): watch only the plays with big win-probability swings, once win probability
