@@ -1,6 +1,6 @@
 # #94 Injury report rework — proposal (simplified)
 
-_Status: **simplified proposal for Rob's review (2026-11-24).** Rob's rules: **"there are no injury report lies"**,
+_Status: **approved by Rob 2026-11-24** (all four, with a toggle for this week's opponent's report; see "Rob's answers"). Rob's rules: **"there are no injury report lies"**,
 and **make it less interactive**: the injury report becomes part of the **practice report after each practice**, where
 the doctor tells you each hurt player's designation and practice participation. This replaces the first draft (f01b1fa),
 which had a Wednesday practice-plan decision. Replaces #10 §2's bending and drops #53. Every number is a placeholder to
@@ -75,3 +75,21 @@ yours. An opponent's Questionable star is a real question: his doctor can be off
 ## Suggested backlog items
 - **Game plans that react to injuries:** coordinators adjust when a star is Out or Questionable, with #74's dials.
 - **Durability reputation:** a public "injury-prone" label earned from his record, with #70.
+
+## Rob's answers (2026-11-24)
+1. **Yes, with a toggle:** the practice report's Injuries section has a toggle to show **this week's opponent's**
+   injury lines (the same public lines the league sees) beside yours.
+2. **Yes:** the medical staff choose participation, published honestly.
+3. **Yes.** How it ties to the lower ratings and toughness (#33 7c, approved, unchanged):
+   - **Two separate questions.** The designation and game-day roll answer **whether his body is ready**: days left,
+     healing, how he practised. **Toughness doesn't change that.**
+   - **Playing hurt answers how well he plays:** a ready Questionable or Doubtful player isn't healed, so he plays
+     with #33 7c's **temporary dip** on the injury's ratings (Minor −4, Moderate −8, secondary half), which
+     **toughness softens** (a very tough player loses about half), and an **aggravation** chance each game.
+   - **Toughness also feeds his willingness** to play hurt (with resilience and competitiveness, built), and the
+     playing-hurt call stays as approved: yours at the Saturday stop if you make one, else the head coach's policy.
+   - **Eligibility stays:** Minor freely, Moderate only when the doctor clears him to play limited, Serious never
+     (so a Serious injury is always Out).
+   - **Later:** toughness's on-field half (playing through an in-game knock without the usual drop) comes with #93.
+4. **Yes:** published league-wide with a timeline word; your doctor's range and odds stay yours.
+
