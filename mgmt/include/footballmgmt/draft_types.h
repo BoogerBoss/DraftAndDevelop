@@ -98,6 +98,20 @@ struct TradeRecord {
     std::vector<std::tuple<std::string, double, double>> pickValues; // pick id, value as `from` saw it, as `to` saw it
 };
 
+// #61: a three-team trade (trade3.h): each asset goes from one of the three to another
+struct ThreeTeamDeal {
+    struct Leg {
+        std::string asset; // player or pick id
+        bool pick = false;
+        std::string from, to;
+    };
+    std::vector<std::string> teams; // the three teams
+    std::vector<Leg> legs;
+    std::string why;                // salary | asset | yours (built on Make a trade)
+    int day = 0;                    // when it was made (records)
+    std::vector<double> get, give;  // each team's own view when it was made (records; teams order)
+};
+
 struct Philosophy {
     std::map<std::string, int> scale;              // win_now, analytics, ruthless, aggressive, trades_picks, fa_spender (1-20)
     std::map<std::string, double> positionalValue; // group -> draft-value shift on top of the league's (board points)

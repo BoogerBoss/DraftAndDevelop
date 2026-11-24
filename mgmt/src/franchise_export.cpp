@@ -1,3 +1,4 @@
+#include "footballmgmt/trade3.h"
 #include "footballmgmt/franchise_export.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
@@ -410,6 +411,17 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                           {"toGive", round1(t.toGive)}, {"toGet", round1(t.toGet)}});
         }
         j["trades"] = ts;
+        // #61 three-team deals: every leg, the reason and each team's own view when it was made
+        OJson t3 = OJson::array();
+        for (const auto& d : w.threeTeamDeals) {
+            OJson legs = OJson::array();
+            for (const auto& l : d.legs) legs.push_back({{"asset", l.asset}, {"pick", l.pick}, {"from", l.from}, {"to", l.to}});
+            OJson views = OJson::array();
+            for (std::size_t i = 0; i < d.teams.size(); ++i)
+                views.push_back({{"team", d.teams[i]}, {"get", round1(i < d.get.size() ? d.get[i] : 0.0)}, {"give", round1(i < d.give.size() ? d.give[i] : 0.0)}});
+            t3.push_back({{"date", iso_date(d.day)}, {"why", d.why}, {"teams", d.teams}, {"legs", legs}, {"views", views}});
+        }
+        j["threeTeamTrades"] = t3;
         OJson reports = OJson::object();
         for (const auto& t : w.L.teams) {
             OJson lines = OJson::array();
@@ -981,6 +993,18 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             offers.push_back({{"id", o.id}, {"from", o.from}, {"to", o.to}, {"fromPlayers", o.fromPlayers}, {"toPlayers", o.toPlayers}, {"fromPicks", o.fromPicks},
                               {"toPicks", o.toPicks}, {"date", iso_date(o.day)}, {"deadline", iso_date(o.deadline)}});
         j["incomingOffers"] = offers;
+        // #61 AI-built three-team deals waiting for your answer: the three columns and each team's likelihood word
+        OJson offers3 = OJson::array();
+        for (const auto& o : w.threeTeamOffers) {
+            OJson legs = OJson::array();
+            for (const auto& l : o.deal.legs) legs.push_back({{"asset", l.asset}, {"pick", l.pick}, {"from", l.from}, {"to", l.to}});
+            OJson verdicts = OJson::array();
+            for (const auto& v : three_team_verdicts(w, o.deal))
+                verdicts.push_back({{"team", v.team}, {"word", v.word}, {"get", round1(v.value.get)}, {"give", round1(v.value.give)}});
+            offers3.push_back({{"id", o.id}, {"why", o.deal.why}, {"teams", o.deal.teams}, {"legs", legs}, {"verdicts", verdicts},
+                               {"date", iso_date(o.day)}, {"deadline", iso_date(o.deadline)}});
+        }
+        j["threeTeamOffers"] = offers3;
         files["franchise-contracts.json"] = j;
     }
     // ---- franchise-agents.json: #42 the Agents list and each Agent page, as the sample team sees them (public facts

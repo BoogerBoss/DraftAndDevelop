@@ -644,6 +644,15 @@ public:
         int day = 0, deadline = 0;
     };
     std::vector<IncomingOffer> incomingOffers;
+    // #61: three-team deals made, and AI-built ones waiting for your answer (one to-do item each)
+    std::vector<ThreeTeamDeal> threeTeamDeals;
+    struct ThreeTeamOffer {
+        int id = 0;
+        ThreeTeamDeal deal;
+        int day = 0, deadline = 0;
+    };
+    std::vector<ThreeTeamOffer> threeTeamOffers;
+    int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
     int nextOfferId = 0;
     std::string userTeam;
     // #40 A11 the delegated GM's limits per team (deals beyond come to you)

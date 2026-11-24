@@ -1,0 +1,23 @@
+{
+  // #61 multi-team trades (docs/design/proposals/61-multi-team-trades.md). Every number is a placeholder to tune.
+  // A blocked two-team AI deal (salary, or the buyer can't add enough) looks for a third team with this chance; at
+  // most maxPerSeason three-team deals a league year. `candidates`: third teams checked per player.
+  "maxPerSeason": 3,
+  "chance": 0.25,
+  "candidates": 4,
+  // salary: the team over the cap moves one of its contracts (its `players` least valuable per dollar that clear the
+  // overage) to a team with room for it plus takerRoomShare of the cap and at least a first-backup role; a backup there
+  // takes a late pick with him (from sweetenerFromRound)
+  "salary": { "players": 3, "takerRoomShare": 0.02, "sweetenerFromRound": 5 },
+  // asset: the seller's gap is at most closeShare of what it gives and the buyer can't close it; a third team that
+  // would start one of the buyer's spare players (`players` best) sends up to maxPicks picks to the seller for him
+  "asset": { "players": 4, "maxPicks": 3, "closeShare": 0.5 },
+  // the verdict words: likelihood from the margin over the bar (as Plan mode's trade odds)
+  // the team whose deal it was goes ahead if it is at least proposerFloor of even in its own view (#61: every team comes out ahead; a two-team
+  // proposer's rule); the other two accept by their own bar. A team over its roster limit after the legs sends its
+  // least valuable spare player to a team in the deal with room.
+  "proposerFloor": 1.0,
+  "oddsSlope": 0.08,
+  // an AI-built deal with your team: answer within offerDays (deadline day: that day)
+  "offerDays": 2
+}

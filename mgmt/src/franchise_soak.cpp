@@ -817,6 +817,18 @@ void take_season_snapshot(World& w)
     s["rosterGames"] = Json{{"offers", w.poachOffersMade}, {"kept", w.poachKept}, {"keptPromoted", w.poachKeptPromoted}, {"keptRaised", w.poachKeptRaised},
                             {"taken", w.poachTaken}, {"stashes", w.stashCount}, {"stashReturned", w.stashReturned}, {"stashLost", w.stashLost},
                             {"stashClaimed", w.stashClaimed}, {"blockClaims", w.blockClaims}, {"cutdownClaims", w.cutdownClaims}, {"cutdownTopNeed", w.cutdownClaimsTopNeed}};
+    // #61 three-team deals (running totals): made, by reason, and deals where a team's own view was a loss
+    {
+        int salary = 0, asset = 0, other = 0, losing = 0;
+        for (const auto& d : w.threeTeamDeals) {
+            (d.why == "salary" ? salary : d.why == "asset" ? asset : other) += 1;
+            bool lose = false;
+            for (std::size_t i = 0; i < d.get.size() && i < d.give.size(); ++i) lose |= d.get[i] < d.give[i] * 0.99;
+            losing += lose;
+        }
+        s["threeTeam"] = Json{{"deals", w.threeTeamDeals.size()}, {"salary", salary}, {"asset", asset}, {"other", other}, {"losing", losing},
+                              {"searchSalary", w.threeTeamSearchSalary}, {"searchAsset", w.threeTeamSearchAsset}};
+    }
 
     // free-agent prices by position since the last snapshot (APY as % of the cap; top 5 mean and median)
     std::map<std::string, std::vector<double>> fa;
@@ -1272,6 +1284,18 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("roster", "Stashed cuts who cleared and came back (%)", 100.0 * d("stashReturned") / (d("stashReturned") + d("stashLost")), 50, 95);
             add("roster", "Stashes a season (league)", d("stashes") / seasons, 50, 200);
             add("roster", "Blocking waiver claims a season (league)", d("blockClaims") / seasons, 0, 5, 0, 15);
+        }
+        // #61 three-team deals over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("threeTeam") && snaps.front()->contains("threeTeam")) {
+            const Json& A = snaps.front()->at("threeTeam");
+            const Json& B = snaps.back()->at("threeTeam");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            add("trades3", "Three-team deals a season (league)", d("deals") / seasons, 0.2, 3, 0, 6);
+            if (d("deals") >= 3) {
+                add("trades3", "Three-team deals made for salary or assets (%)", 100.0 * (d("salary") + d("asset")) / d("deals"), 90, 100);
+                add("trades3", "Three-team deals a team took at a loss in its own view (%)", 100.0 * d("losing") / d("deals"), 0, 5, 0, 20);
+            }
         }
         // #44 GM philosophy
         if (snaps.back()->contains("gm")) {

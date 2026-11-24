@@ -105,6 +105,54 @@ Settings: `data/roster/roster_games.json` (every number a placeholder).
   and the export (`poachOffers`, the cut-down `comeBack` and `takers` columns) are what it reads. Delegation: the
   keep window follows the staff's pick when you don't answer.
 
+## #61 Multi-team trades (queue 17, `proposals/61-multi-team-trades.md`)
+
+Settings: `data/trades/three_team.json` (every number a placeholder). Rob's four questions were all "recommend yes";
+I built them as recommended.
+- **Q1 Shape.** Exactly three teams. Every team must get something, and must send something or take on a contract.
+  The checks are `check_trade`'s rules over all legs at once: ownership, tradeable picks (this draft and the next 2),
+  no-trade clauses, the 53 and the cap after every leg, and the trading window.
+- **Q2 When the AI looks.** Only when a two-team deal it wanted failed. The hooks are where `counter_offer` gives up:
+  at the deadline and in the weekly AI trade pass. Each blocked deal gets a 25 % roll (first built at 50 %: 3.3 deals a season, over the 0–3 target), and there are at most 3 deals a
+  season league-wide. Two fixes are searched:
+  - **salary:** the team over the cap sends one of its own contracts to a team with room. The contract must save at
+    least the overage and be no top-3 % player at his spot. The taker needs room for his cap hit + 2 % of the cap and a
+    role of first backup or better. If he'd be a backup there, a pick from round 5 on goes with him.
+  - **asset:** the seller wants more than the buyer can add. A third team that would start one of the buyer's spare
+    players (not a starter to the buyer) takes him and sends picks to the seller, the smallest first, up to 3, until the
+    seller accepts.
+  The search tries 3–4 contracts or players and 4 takers each. The two other teams must accept in their own view (#9's
+  `evaluate_trade` on each team's side). The team whose deal it was goes ahead on an even floor: at least even in its
+  own view, with no star-floor or body-count refusal (`proposerFloor` 1.0). At the two-team proposer's 0.9, 22 % of deals
+  left that team behind, against the proposal's "positive for all three".
+  - **Roster throw-ins:** a team that would end over its roster limit sends its least valuable spare player to a team
+    in the deal with room, as two-team trades do.
+  - **Tuning history:** the first build made no deals in 4 seasons. A 2-season trace found 71 blocked deals worth a
+    look. 327 of the built three-team deals failed on the 53-man limit, because in season every team is full. Of the
+    rest, the buyer refused on the full accept bar, which a two-team proposer never faces. Both are fixed above.
+- **Q3 You.** The headless functions are what the screen will call:
+  - "Add a third team": build a `ThreeTeamDeal`, then `check_three_team` and `three_team_verdicts` (a likelihood word
+    per team);
+  - "Find a third team": `find_third_team` on your blocked two-team offer, up to 3 suggestions;
+  - "Make it": `execute_three_team`.
+  An AI-built deal with your team arrives as one to-do item (`threeTeamOffers`, 2 days to answer, expiring like
+  two-team offers) and is answered with `respond_to_three_team`. A delegated GM makes it himself only within your
+  delegation limits (your side as a two-team proposal against `needs_approval_trade`).
+- **Q4 Rare.** Target 0–3 a season (soak; FAIL past 6).
+- **One deal, not three.** Each pair's assets move through the two-team trade code, so cap, dead money, depth and
+  injuries stay right. The log gets one `three_team_trade` line and no `trade` lines. The deal goes to
+  `threeTeamDeals` with each team's own get and give at the time. Every pair also lands in `w.trades` (kind
+  `three_team`, pick-only pairs too, so they don't count as pick trades) so the trade history and pro scouts still see the players move.
+- **Not built:** AI deals around the draft. Draft-weekend trades are pick-for-pick moves, which never hit the cap or a
+  wanted player, so there's nothing for a third team to unblock. Also not built: the screens (three columns, the
+  blocked-offer button, the news item). The export carries `threeTeamTrades` (franchise-trades.json) and
+  `threeTeamOffers` with per-team verdicts (franchise-contracts.json).
+- **Soak rows:** deals a season 0.2–3; made for salary or assets 90–100 %; a team at a loss in its own view 0–5 %.
+- **Verified (20 seasons):** 0 FAIL, 0 violation days. 1.25 three-team deals a season, all for salary or assets,
+  none at a loss to any team. One test assumed every trade record favours the side that accepted. A leg of a
+  three-team deal is one-sided by nature, so it now skips `three_team` records. Every leg, pick-only ones included,
+  is now recorded as `three_team`. That was a label change after the soak; the full test suite was rerun on it.
+
 ## Character-risk check (Rob, 2026-11-23)
 
 The question: do strict GMs draft fewer character risks? The findings are in the review. The soak now has diagnostic

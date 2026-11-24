@@ -57,6 +57,7 @@ add_library(footballmgmt
     src/roster_view.cpp
     src/plan_mode.cpp
     src/roster_games.cpp
+    src/trade3.cpp
     src/tendencies.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -161,6 +162,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_contract_grades.cpp
         tests/test_plan_mode.cpp
         tests/test_roster_games.cpp
+        tests/test_trade3.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

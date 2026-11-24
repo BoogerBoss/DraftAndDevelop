@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/trade3.h"
 #include "footballmgmt/contract_grades.h"
 #include "footballmgmt/trade_tools.h"
 #include "footballmgmt/class_tiers.h"
@@ -512,6 +513,11 @@ std::string execute_trade(World& w, const TradeProposal& t)
 {
     const std::string bad = check_trade(w, t);
     if (!bad.empty()) return bad;
+    return execute_trade_leg(w, t);
+}
+
+std::string execute_trade_leg(World& w, const TradeProposal& t)
+{
     const TradeValuation vf = evaluate_trade(w, t.from, t), vt = evaluate_trade(w, t.to, t);
     auto move = [&](const std::string& from, const std::string& to, const std::vector<std::string>& ids) {
         for (const auto& id : ids) {
@@ -568,10 +574,10 @@ std::string execute_trade(World& w, const TradeProposal& t)
     rec.fromGet = vf.get;
     rec.toGive = vt.give;
     rec.toGet = vt.get;
-    rec.kind = t.fromPlayers.empty() && t.toPlayers.empty() ? "picks" : t.kind;
+    rec.kind = t.kind == "three_team" ? t.kind : t.fromPlayers.empty() && t.toPlayers.empty() ? "picks" : t.kind; // #61: every leg of a three-team deal is that
     rec.pickValues = pv;
     w.trades.push_back(rec);
-    w.log_tx(t.from, "trade", "", rec.kind + " trade with " + t.to, t.to);
+    if (t.kind != "three_team") w.log_tx(t.from, "trade", "", rec.kind + " trade with " + t.to, t.to); // #61: one log line per deal
     av_on_trade(w, t, vf.reason == "star_floor" || vt.reason == "star_floor"); // AV9 soak
     return "";
 }
@@ -673,7 +679,10 @@ int deadline_deals(World& w, Rng& r)
             t.toPlayers = {best->id};
             t.kind = "deadline";
             add_throw_ins(w, t);
-            if (!counter_offer(w, t)) continue;
+            if (!counter_offer(w, t)) {
+                if (try_three_team(w, t)) { ++done; break; } // #61 A2: a third team unblocks it
+                continue;
+            }
             const TradeValuation mine = evaluate_trade(w, buyer, t);
             if (mine.get < mine.give * 0.9 || mine.reason == "star_floor" || mine.reason == "body_count") continue;
             if (!w.userTeam.empty() && t.to == w.userTeam) { offer_to_user(w, t); ++done; break; } // #40 A6: an offer to you
@@ -812,6 +821,7 @@ void ai_trade_week(World& w)
         t.toPlayers = {target->id};
         add_throw_ins(w, t);
         if (!counter_offer(w, t)) {
+            if (try_three_team(w, t)) { ++done; continue; } // #61 A2: a third team unblocks it
             // AV8 (#10 section 6): dead talks can leak
             add_rumour(w, team, target->id, "trade_talks", 0.1, w.L.team(team).fullName + " asked " + w.L.team(target->teamId).fullName + " about " + target->position + " " + target->name(), target->teamId);
             continue;
