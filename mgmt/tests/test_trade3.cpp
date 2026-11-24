@@ -2,6 +2,8 @@
 // the third-team search from blocked two-team deals, your offers.
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/roster.h"
@@ -36,10 +38,11 @@ const DraftPick* late_pick(const World& w, const std::string& team)
 // in season the 53s are full: cut the team's least valuable player so it can take one in
 void make_room(World& w, const std::string& team)
 {
-    const Player* worst = nullptr;
-    for (const Player* q : w.on_team(team, Status::Roster))
-        if (!worst || w.value(*q, team) < w.value(*worst, team)) worst = q;
-    if (worst) release_player(w, team, worst->id, "test");
+    // (the least valuable first; a release can be refused, e.g. a hurt player, so go on to the next)
+    std::vector<Player*> ros = w.on_team(team, Status::Roster);
+    std::stable_sort(ros.begin(), ros.end(), [&](const Player* x, const Player* y) { return w.value(*x, team) < w.value(*y, team); });
+    for (const Player* q : ros)
+        if (release_player(w, team, q->id, "test").empty()) return;
 }
 
 // the first team from index i on that has a late pick to trade

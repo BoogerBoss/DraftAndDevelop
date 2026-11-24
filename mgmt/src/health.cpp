@@ -247,6 +247,8 @@ void inflict_injury(World& w, const std::string& team, const std::string& player
     f.injuryType = type;
     f.injuryPart = T.value("part", std::string());
     f.injuryTier = tier;
+    f.injuryDay = w.today; // #82
+    f.injuryCollege = false;
     f.seasonInjuries.push_back({f.injuryPart + "/" + type, g}); // #74 A4: the season's injuries (tendency drift)
     f.injurySeverity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
     f.injuryRushed = false;
@@ -373,6 +375,8 @@ void college_injuries_at_camp(World& w)
         f.injurySeverity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
         f.injuryLo = std::max(0, g - 2);
         f.injuryHi = g + 2;
+        f.injuryDay = w.today; // #82: a college injury carried into camp (NFI)
+        f.injuryCollege = true;
         reach_tier(w, p.teamId, p, f, "", f.injuryTier, r);
         w.log_tx(p.teamId, "college_injury", p.id, T.value("label", type) + " from his final college season: " + std::to_string(g) + " game(s)");
     }

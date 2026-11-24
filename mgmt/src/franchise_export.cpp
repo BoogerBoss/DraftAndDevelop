@@ -1,4 +1,5 @@
 #include "footballmgmt/trade3.h"
+#include "footballmgmt/injured_list.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -622,6 +623,77 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish"});
         j["hurtPolicy"] = OJson::object();
         for (const auto& t : w.L.teams) j["hurtPolicy"][t.id] = w.teams.at(t.id).hurtPolicy;
+        // #82 Part B: the Injuries and medical screen's four tabs, for the sample team
+        if (!w.L.teams.empty()) {
+            const std::string me = w.L.teams.front().id;
+            const Json& IL = w.dir.cached("health/injured_list.json");
+            auto typeLabel = [&](const PlayerFile& f) { return f.injuryType.empty() ? std::string() : w.healthData.at("injuryTypes").at(f.injuryType).value("label", f.injuryType); };
+            std::map<std::string, const InjuryReportLine*> myReport;
+            const auto& reps = w.teams.at(me).injuryReports;
+            if (!reps.empty())
+                for (const auto& l : reps.back().lines) myReport[l.playerId] = &l;
+            OJson inj;
+            // Day to day: hurt players on the active roster (the screen's check box adds the Reserve rows below)
+            OJson dtd = OJson::array();
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                if (f.injuryGames <= 0) continue;
+                const IrAdvice a = ir_advice(w, me, p->id);
+                const auto r = myReport.find(p->id);
+                dtd.push_back({{"playerId", p->id}, {"injury", typeLabel(f)}, {"bodyPart", f.injuryPart}, {"tier", f.injuryTier},
+                               {"status", r != myReport.end() ? r->second->truth : std::string()},
+                               {"practice", r != myReport.end() ? OJson::array({r->second->practice[0], r->second->practice[1], r->second->practice[2]}) : OJson::array()},
+                               {"expected", OJson::array({round1(a.lo), round1(a.hi)})}, {"suggest", a.suggest}, {"canGoOnIr", a.canGoOnIr}, {"cost", a.cost}});
+            }
+            inj["dayToDay"] = dtd;
+            // Reserve lists: counters, then one row a player by earliest return
+            OJson counts = OJson::object();
+            std::vector<const Player*> res = w.on_team(me, Status::Reserve);
+            std::stable_sort(res.begin(), res.end(), [&](const Player* a, const Player* b) { return w.files.at(a->id).irEarliestReturnDay < w.files.at(b->id).irEarliestReturnDay; });
+            OJson rows = OJson::array();
+            for (const Player* p : res) {
+                const PlayerFile& f = w.files.at(p->id);
+                const std::string list = to_string(f.reserve);
+                counts[list] = counts.value(list, 0) + 1;
+                const WindowState ws = window_state(w, p->id);
+                const bool seasonOver = f.reserve == Reserve::IR && (f.irSeasonOver || !f.irDesignatedForReturn);
+                const bool nextWeek = !seasonOver && f.irEarliestReturnDay <= w.today + 7 && f.injuryLo <= 1;
+                rows.push_back({{"playerId", p->id}, {"list", list}, {"since", f.irPlacedDay >= 0 ? iso_date(f.irPlacedDay) : std::string()},
+                                {"firstEligible", f.irEarliestReturnDay >= 0 ? iso_date(f.irEarliestReturnDay) : std::string()},
+                                {"designation", ws.open ? "practice window: day " + std::to_string(ws.day) + " of " + std::to_string(ws.length) : seasonOver ? "out for the season" : "not designated"},
+                                {"readyOdds", ws.readyWord}, {"injury", typeLabel(f)}, {"expected", OJson::array({round1(f.injuryLo), round1(f.injuryHi)})},
+                                {"availableNextWeek", nextWeek}});
+            }
+            inj["reserve"] = {{"returnsLeft", returns_left(w, me)}, {"returnsTotal", w.rules.roster.injuredReserveReturns}, {"lists", counts}, {"rows", rows},
+                              {"warning", designation_warning(w, me)}};
+            // At risk: healthy players with high wear, fatigue or proneness, and the doctor's suggestion
+            OJson risk = OJson::array();
+            const Json& AR = IL.at("atRisk");
+            const int prIdx = w.pd.hidden_index("injury_proneness");
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                const PlayerFile& f = w.files.at(p->id);
+                if (f.injuryGames > 0) continue;
+                std::vector<std::string> flags;
+                std::string suggest;
+                if (f.fatigue >= AR.value("fatigue", 0.6)) { flags.push_back("fatigue " + fatigue_word(w, f.fatigue)); suggest = "a rest day"; }
+                if (f.wear >= AR.value("wear", 0.6)) { flags.push_back("wear " + wear_word(w, f.wear)); if (suggest.empty()) suggest = "a lighter load"; }
+                if (p->hidden[static_cast<std::size_t>(prIdx)] >= AR.value("proneness", 15)) { flags.push_back("injury prone"); if (suggest.empty()) suggest = "watch his load"; }
+                if (!flags.empty()) risk.push_back({{"playerId", p->id}, {"flags", flags}, {"suggest", suggest}});
+            }
+            inj["atRisk"] = risk;
+            // League: other teams' published reports (as reported, sometimes bent)
+            OJson league = OJson::array();
+            for (const auto& t : w.L.teams) {
+                if (t.id == me || w.teams.at(t.id).injuryReports.empty()) continue;
+                const auto& last = w.teams.at(t.id).injuryReports.back();
+                OJson ls = OJson::array();
+                for (const auto& l : last.lines)
+                    if (!l.reported.empty()) ls.push_back(OJson::array({l.playerId, l.bodyPart, l.reported}));
+                league.push_back({{"team", t.id}, {"week", last.week}, {"lines", ls}});
+            }
+            inj["league"] = league;
+            j["injuries"] = inj;
+        }
         files["franchise-health.json"] = j;
     }
     // ---- franchise-locker.json: mood and morale (MG27; the locker room joins in MG28)

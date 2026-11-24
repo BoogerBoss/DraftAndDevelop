@@ -1,4 +1,5 @@
 #include "footballmgmt/roster.h"
+#include "footballmgmt/injured_list.h"
 #include "footballmgmt/roster_games.h"
 
 #include "footballmgmt/contracts.h"
@@ -330,7 +331,15 @@ std::string place_on_reserve(World& w, const std::string& team, const std::strin
     if (list == Reserve::None) return "pick a reserve list";
     PlayerFile& f = w.file(id);
     const bool beforeCut = w.today < w.year.day_of("cutdown") && w.today >= w.year.start;
+    // #82: only a player the doctor expects to miss the IR minimum can go on IR (no stashing healthy players)
+    if (list == Reserve::IR && doctor_expected(f) < w.rules.roster.injuredReserveMinGames) {
+        ++w.irBlockedShort;
+        return p->name() + " isn't hurt long enough for IR (the doctor expects " + std::to_string(static_cast<int>(doctor_expected(f) + 0.5)) + " games)";
+    }
     if (list == Reserve::IR) {
+        ++w.irPlacements; // #82 soak: and how often the true time out was under the minimum (the doctor's read was off)
+        w.irPlacementsTrueShort += f.injuryGames < w.rules.roster.injuredReserveMinGames;
+        f.practiceWindowOpenedDay = -1;
         f.irPlacedDay = w.today;
         f.irSeasonOver = false;
         f.irDesignatedForReturn = false;
@@ -369,16 +378,11 @@ std::string activate_from_reserve(World& w, const std::string& team, const std::
     PlayerFile& f = w.file(id);
     if (f.reserve == Reserve::IR) {
         if (f.irSeasonOver || !f.irDesignatedForReturn) return p->name() + " is out for the season";
+        // #82 A2: the return designation (designate_for_return) opened his practice window and used the return
+        if (f.practiceWindowOpenedDay < 0) return p->name() + " needs a return designation first (it opens his practice window)";
         if (w.today < f.irEarliestReturnDay) return p->name() + " can't return before " + date_label(f.irEarliestReturnDay);
-        const bool playoffs = w.part() == "playoffs";
-        TeamFile& t = w.teams[team];
-        if (playoffs ? t.irPlayoffReturnsUsed + 1 > w.rules.roster.injuredReservePlayoffReturns
-                     : t.irReturnsUsed + 1 > w.rules.roster.injuredReserveReturns)
-            return team + " has no IR returns left";
-        if (f.irDesignations + 1 > w.rules.roster.injuredReserveReturnsPerPlayer) return p->name() + " has returned from IR the maximum times this season";
         if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
-        (playoffs ? t.irPlayoffReturnsUsed : t.irReturnsUsed)++;
-        f.irDesignations++;
+        ++w.irActivations;
     } else if ((f.reserve == Reserve::PUP || f.reserve == Reserve::NFI) && !w.offseason_roster() && w.today < f.irEarliestReturnDay) {
         return p->name() + " can't come off the list before " + date_label(f.irEarliestReturnDay);
     } else if (limit_count(w, team) + 1 > roster_limit(w)) {
@@ -387,6 +391,7 @@ std::string activate_from_reserve(World& w, const std::string& team, const std::
     p->status = Status::Roster;
     f.reserve = Reserve::None;
     f.irDesignatedForReturn = false;
+    f.practiceWindowOpenedDay = -1;
     w.log_tx(team, "activate", id);
     return "";
 }

@@ -823,6 +823,9 @@ void take_season_snapshot(World& w)
                        {"rustAfterN", w.rustAfterN}, {"rustAfterSum", w.rustAfterSum}, {"shortSigned", w.shortSigned}, {"shortPromoted", w.shortPromoted},
                        {"shortFromList", w.shortFromList}, {"retired", w.unsignedRetired}, {"retired31", w.unsignedRetired31},
                        {"futures", w.futuresSigned}, {"futuresPool", w.futuresFromPool}, {"futuresTeams", w.futuresTeams}, {"teams", w.L.teams.size()}};
+    // #82 injured-list choices (running totals)
+    s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
+                            {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
     // #61 three-team deals (running totals): made, by reason, and deals where a team's own view was a loss
     {
         int salary = 0, asset = 0, other = 0, losing = 0;
@@ -1312,6 +1315,19 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             if (d("shortSigned") >= 10) add("fapool", "Short-roster signings off the emergency list (%)", 100.0 * d("shortFromList") / d("shortSigned"), 70, 100);
             if (d("futuresTeams") > 0) add("fapool", "Futures deals per team", d("futures") / d("futuresTeams"), 5, 12);
             if (d("futures") >= 10) add("fapool", "Futures deals from the pool, not the team's own squad (%)", 100.0 * d("futuresPool") / d("futures"), 5, 60);
+        }
+        // #82 injured-list choices over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {
+            const Json& A = snaps.front()->at("injuredList");
+            const Json& B = snaps.back()->at("injuredList");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double seasons = static_cast<double>(snaps.size() - 1);
+            const double teams = std::max(1.0, B.value("teams", 32.0));
+            add("injuredlist", "Return designations per team a season", d("designations") / seasons / teams, 1, 8, 0, 8.01);
+            if (d("designations") >= 10) add("injuredlist", "Practice windows that ran out (%)", 100.0 * d("expired") / d("designations"), 0, 30);
+            if (d("placements") >= 10) add("injuredlist", "IR placements where he'd have been back inside the minimum (doctor's read off, %)", 100.0 * d("trueShort") / d("placements"), 0, 20);
+            add("injuredlist", "IR placements refused (not hurt long enough) a season (league)", d("blocked") / seasons, 0, 5);
+            add("injuredlist", "Camp-list (PUP / NFI) placements per team at the cut-down", d("campLists") / seasons / teams, 0.1, 3);
         }
         // #61 three-team deals over the window
         if (snaps.size() >= 2 && snaps.back()->contains("threeTeam") && snaps.front()->contains("threeTeam")) {

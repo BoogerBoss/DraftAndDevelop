@@ -80,7 +80,11 @@ TEST_CASE("mood: transactions become reasons; a season leaves most players conte
                              << ", checked out " << levels["checked_out"] << "; live reasons " << reasons);
     CHECK(reasons > 100);
     CHECK(levels["happy"] + levels["content"] > levels["unhappy"] + levels["checked_out"]);
-    CHECK(w.moodLogCursor == w.log.size());
+    // every transaction before the last day has become a reason (one logged after the last day's scan, a waiver
+    // clearing say, is read the next morning)
+    std::size_t before = 0;
+    while (before < w.log.size() && w.log[before].day < w.today - 1) ++before;
+    CHECK(w.moodLogCursor >= before);
 }
 
 TEST_CASE("mood: mid-season spread across the levels")

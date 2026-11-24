@@ -1,5 +1,6 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/fa_pool.h"
+#include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/roster_view.h"
@@ -651,11 +652,7 @@ void ai_cutdown(World& w)
 {
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
-        // long injuries: IR now (season over unless one of the cut-down return designations)
-        for (Player* p : w.on_team(team, Status::Roster)) {
-            const int out = w.files.at(p->id).injuryGames;
-            if (out >= w.policy.irWhenOutGames) place_on_reserve(w, team, p->id, Reserve::IR, out <= 8 && w.teams[team].cutdownDesignationsUsed < w.rules.roster.cutdownReturnDesignations);
-        }
+        ai_cutdown_reserve(w, team); // #82: camp lists (PUP / NFI), then IR, by the doctor's read
         std::vector<std::pair<double, std::string>> stashable; // #58 A2: cuts it hopes clear (the best few are stashed)
         for (int guard = 0; guard < 200 && w.count(team, Status::Roster) > w.rules.roster.rosterSize; ++guard) {
             Player* c = cut_candidate(w, team);
@@ -908,24 +905,8 @@ void ai_roster_daily(World& w)
                 if (!release_player(w, team, worst->id, "cap room: practice-squad pay").empty()) break;
             }
         }
-        // long injuries -> IR (with a return designation when he can come back this season)
-        for (Player* p : w.on_team(team, Status::Roster)) {
-            const int out = w.files.at(p->id).injuryGames;
-            if (out >= w.policy.irWhenOutGames) {
-                const bool back = out < remaining && w.teams[team].irReturnsUsed < w.rules.roster.injuredReserveReturns;
-                place_on_reserve(w, team, p->id, Reserve::IR, back);
-            }
-        }
-        // healthy designated players come back
-        for (Player* p : w.on_team(team, Status::Reserve)) {
-            PlayerFile& f = w.file(p->id);
-            if (f.reserve != Reserve::IR || !f.irDesignatedForReturn || f.injuryGames > 0 || w.today < f.irEarliestReturnDay) continue;
-            if (w.count(team, Status::Roster) >= w.rules.roster.rosterSize) {
-                Player* c = cut_candidate(w, team, p->group);
-                if (!c || w.value(*c, team) >= w.value(*p, team) || !release_player(w, team, c->id, "made room for an IR return").empty()) continue;
-            }
-            activate_from_reserve(w, team, p->id);
-        }
+        // #82: IR or keep active by the doctor's read, return designations and practice windows, camp lists coming off
+        injured_list_daily(w, team, remaining);
         fill_active_roster(w, team);
         fill_group_minimums(w, team);
     }

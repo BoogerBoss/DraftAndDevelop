@@ -386,6 +386,8 @@ struct PlayerFile {
     bool medicalFlag = false;           // #33 9: an injured prospect or one with a history (lowest certainty)
     int injurySeverity = 0;            // 1-99
     double injuryLo = 0, injuryHi = 0; // the recovery range the team sees (games)
+    int injuryDay = -1;                // #82: the day of his current injury (camp lists: hurt since before camp)
+    bool injuryCollege = false;        // #82: his current injury came from college (NFI, not PUP)
     std::string reinjuryPart;          // re-injury risk window for this body part
     int reinjuryUntil = -1;
     bool playingThrough = false;       // playing through a minor injury this week
@@ -701,6 +703,8 @@ public:
     int shortSigned = 0, shortPromoted = 0, shortFromList = 0;
     int unsignedRetired = 0, unsignedRetired31 = 0;
     int futuresSigned = 0, futuresFromPool = 0, futuresTeams = 0;
+    // #82 injured-list choices (injured_list.h), soak counters
+    int irPlacements = 0, irPlacementsTrueShort = 0, irBlockedShort = 0, irDesignationsMade = 0, irWindowsExpired = 0, irActivations = 0, campListPlacements = 0;
     int threeTeamSearchSalary = 0, threeTeamSearchAsset = 0; // soak: AI searches that found a deal, by reason
     int nextOfferId = 0;
     std::string userTeam;

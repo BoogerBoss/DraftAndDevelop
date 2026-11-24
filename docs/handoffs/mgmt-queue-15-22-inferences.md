@@ -236,6 +236,57 @@ Settings: `data/roster/fa_pool.json` (every number a placeholder). Rob approved 
 - **Verified (third full check):** tests 349 of 349; 20-season soak 0 FAIL, 0 violation days; 10-season league 0 FAIL.
   Starting slots empty: 0.00. Every fapool row is ok except the two unsigned-retirement rows above (watch).
 
+## #82 Injured-list choices (queue 19, `proposals/82-injured-list.md`)
+
+Settings: `data/health/injured_list.json` (every number a placeholder). The rules themselves (IR minimum 4 games, 8
+returns, the 21-day practice window, PUP / NFI minimums) were already in `rules/*.json`. Rob approved the three
+questions as recommended: no IR stashing, keep the legal choices, the new name.
+- **No stashing.** IR now refuses a player unless the doctor's read (the middle of his visible range, not the truth)
+  reaches the 4-game minimum. This applies to every team, yours too. The doctor can be wrong both ways, so some IR
+  players turn out shorter than the minimum; the soak counts how often.
+- **A1 IR or keep active.** `ir_advice` gives the doctor's range, whether IR is allowed, the suggestion and the cost
+  line ("IR frees his spot for at least 4 games and uses a return designation if he's back this season; 6 of 8
+  left"). The AI follows the same read:
+  - IR when the doctor expects him out at least `irWhenOutGames`;
+  - IR sooner when his group is below its healthy minimum, so the spot frees up.
+- **A2 The return designation is now a real step.** Before, a player was flagged "can return" when placed on IR and
+  activated the day he was healthy, so the 21-day window didn't exist. Now:
+  - designating him (`designate_for_return`) opens his practice window and uses one of the 8 returns;
+  - activation needs an open window and no longer uses a second return;
+  - a window that runs out without an activation leaves him on IR for the season (logged "window_expired").
+  - The doctor's odds he's ready inside the window are a likelihood word. While the window is open they shrink with
+    the days left.
+  - The AI designates when those odds reach 0.6, keeping 1 return back until week 12.
+  - The staff warning ("Return designations are going fast: 3 of 8 left in week 6") fires when the share used runs
+    more than a quarter ahead of the season's share and 5 or fewer are left.
+- **A3 Camp lists.** A player hurt since before camp goes on PUP at the cut-down; a college injury carried into camp
+  goes on NFI. Either needs the doctor to expect him out at least the list's minimum. Neither counts toward the 53 or
+  uses a return. Someone hurt in camp itself goes on IR as before. He comes off once healthy and past the minimum,
+  cutting the weakest at his group if the 53 is full and he's worth more. To know when and where he got hurt, a
+  player's file now records the injury's day and whether it was a college injury.
+- **Part B, the Injuries and medical screen.** The UI isn't built. The export carries its four tabs for the sample
+  team in franchise-health.json `injuries`:
+  - day to day: injury, status, practice, the doctor's range and suggestion;
+  - reserve lists: returns left, counts by list, one row a player by earliest return with "practice window: day 9 of
+    21", the readiness word and "available next week";
+  - at risk: wear, fatigue and proneness flags with a suggestion;
+  - league: other teams' published, sometimes bent, reports.
+  Left out for now: rehab progress and setbacks, who's treating him, and opponents sorted first. The data for those
+  isn't kept per player yet.
+- **Test fix elsewhere:** #61's three-team test cut "the least valuable player" to make room. With more short-term hurt
+  players now staying on the 53, that release can be refused, so the test helper moves on to the next player.
+- **Soak rows** (injuredlist), 4 seasons:
+  | Row | Reading | Target |
+  |---|---|---|
+  | Return designations per team a season | 4.28 | 1–8 |
+  | Practice windows that ran out | 2.7 % | 0–30 % |
+  | IR players who'd have been back inside the minimum (the doctor's read was off) | 15.4 % | 0–20 % |
+  | IR placements refused a season | 0 | 0–5 |
+  | Camp-list placements per team at the cut-down | 0.21 | 0.1–3 |
+- **Verified:** tests 354 of 354; 4-season soak 0 violation days, only the usual two short-run career FAILs, every
+  injuredlist row ok. The mood test's "every transaction scanned" check was made robust here (see #80). The 20-season
+  soak ran with nagging and #80 on top (see #80's verify line).
+
 ## #89 ratings.json change (Rob: "in the morning") — held
 
 The change, scripted and tested:
