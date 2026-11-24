@@ -124,6 +124,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.coverage_recognition = x.r_or("coverage_recognition", "finding_space"); // finding space until the rename lands
     s.penalties = x.penalties();
     s.scheme = x.r("scheme_discipline"); // #89 G
+    s.presnap = x.r("pre_snap");         // #89 H: the Mike's and the safeties' calls
     s.blocking = x.r("blocking_in_space");
     s.consistency = x.hidden("consistency");
     s.concentration = x.hidden("concentration");

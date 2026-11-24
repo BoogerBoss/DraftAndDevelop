@@ -127,3 +127,7 @@ the most work. The rest are mostly an existing rule reading a new number.
   2. **A blown base block:** a lineman's bust can also be the wrong man in his base protection, freeing his own
      rusher (today only his pickup is missed). This would be a big swing (a free rusher is often a sack), so the
      odds would need a target.
+- **The defence's check against motion (step H, 2026-11-24).** The Mike's and safeties' calls are built as
+  alignment errors (rulebook 35). A missed check against motion isn't: motion only tells the QB man or zone today,
+  and no defender adjusts to it (a man defender travelling, a zone bumping over). The defence's motion
+  adjustments come first; then a poor caller can miss them.

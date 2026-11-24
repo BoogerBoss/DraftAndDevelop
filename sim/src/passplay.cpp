@@ -119,6 +119,10 @@ constexpr Scalar kPlayFake = Scalar(0.4), kPlayFakeRush = Scalar(0.5);
 // kBustGap off his own (away from the hole), a busted end stays on the boot's fake kBustContain s longer.
 constexpr Scalar kBust = Scalar(0.08), kBustCut = Scalar(0.65), kBustGap = Scalar(3.5), kBustContain = Scalar(1.0);
 Scalar bust_odds(int scheme) { return kBust * max(Scalar(0), Scalar(75 - scheme) / 35); }
+// #89 H: the pre-snap calls. Under 75 the Mike (the front: defenders 0-4) or the safeties (the back end: 0-3, 5,
+// 6) miss the call with chance kAlignErr x (75 - pre-snap) / 35 (15% at 40, 6.4% at 60, none at 75 and up); one
+// defender in that group lines up kAlignOff yd off his spot across (and a yard deeper).
+constexpr Scalar kAlignErr = Scalar(0.15), kAlignOff = Scalar(2.5);
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -681,6 +685,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
             if (p.x <= 7 && abs(p.y) <= Scalar(6)) p.x = max(p.x - Scalar(1.5), Scalar(2.5));
     }
     if (setup.full_line) shift_box(spots);
+    if (setup.full_line) misalign(spots);
     for (int i = 0; i < 7; ++i) {
         defenders_[std::size_t(i)] =
             w_.add_body(Side::Defense, skill_params(setup_.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
@@ -4013,6 +4018,28 @@ void PassPlay::roll_busts()
             pa_read_tick_[std::size_t(k)] += static_cast<int>(std::lround(kBustContain * kTicksPerSecond));
             ++report_.busts;
         }
+}
+
+// #89 H: a missed pre-snap call, on its own stream (always 6 draws: the Mike's roll, who and which way; the safeties'
+// the same), so the play's other draws don't move.
+void PassPlay::misalign(Vec2 (&spots)[7])
+{
+    Pcg32 b(setup_.seed * 0x9FB21C651E98DF25ULL + 0x2545F4914F6CDD1DULL, 0xDA942042E4DD58B5ULL);
+    auto roll = [&]() { return static_cast<Scalar>(b.next_u32()) / Scalar(4294967296.0); };
+    auto odds = [](int r) { return kAlignErr * max(Scalar(0), Scalar(75 - r) / 35); };
+    const int mike = setup_.defenders[4].presnap_r();
+    const int safeties = (setup_.defenders[5].presnap_r() + setup_.defenders[6].presnap_r()) / 2;
+    const int front[5] = {0, 1, 2, 3, 4}, back[6] = {0, 1, 2, 3, 5, 6};
+    for (int call = 0; call < 2; ++call) {
+        const bool miss = roll() < odds(call == 0 ? mike : safeties);
+        const Scalar who = roll(), way = roll();
+        if (!miss) continue;
+        const int k = call == 0 ? front[std::min(4, int(who * 5))] : back[std::min(5, int(who * 6))];
+        spots[k].y += (way < Scalar(0.5) ? Scalar(-1) : Scalar(1)) * kAlignOff;
+        spots[k].x += 1;
+        ++report_.align_errors;
+        report_.misaligned = k;
+    }
 }
 
 bool PassPlay::ol_busted(BodyId b) const

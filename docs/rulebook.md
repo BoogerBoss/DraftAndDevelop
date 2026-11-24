@@ -26,7 +26,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts).
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls.
 
 ---
 
@@ -3362,7 +3362,7 @@ not on its own.
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. No QB job since #89 B (coverage recognition took his post-snap read) |
 | 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Read in 34 (busts, under 75) |
-| 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). MLB and S calls: not wired yet (#89 step H) |
+| 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). The Mike and the safeties: read in 35 (alignment, #89 H) |
 | 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
 | 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away). Finishing blocks, backside effort: not wired yet (#89 T2-26) |
 | 17 | Arm strength | Throw speed | Read in 14 |
@@ -3449,3 +3449,17 @@ dropback: the QB sees a route broken short and throws elsewhere (40 of 1,961 thr
 against 70%), and a missed pickup only matters against a blitz. Whether a pass bust should hurt more (a timing
 throw to the drawn spot, a blown base block freeing his rusher) is a design call
 (docs/handoffs/sim-ratings-wiring-plan.md).
+
+## 35. The defence's pre-snap calls
+
+#89 step H, 2026-11-24 (`misalign`, passplay.cpp). The **Mike** (defender 4) makes the front's call, the **safeties**
+(5 and 6, their mean) the back end's. Under 75 each call is missed with chance 0.15 x (75 - pre-snap) / 35 a play (15%
+at 40, 6.4% at 60), none at 75 and up, so an unsent rating changes nothing. A missed call lines up one defender in
+that group wrong (the Mike's: defenders 0-4; the safeties': 0-3, 5, 6): 2.5 yd off his spot across and a yard
+deeper. He then plays his job from there. Rolled once before the snap on a stream of its own (`PassReport::
+align_errors`, `misaligned`).
+
+- A missed check against motion isn't built: motion today only tells the QB man or zone (section 22); no defender
+  adjusts to it, so there is no check to miss.
+- **Measured** (every play, Cover 1/2/3/4): the Mike and safeties at 20, a defender lined up wrong on 46% of plays,
+  7.71 -> 7.94 yards an attempt against them.

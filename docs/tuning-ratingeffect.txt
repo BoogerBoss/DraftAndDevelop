@@ -49,6 +49,7 @@ pass block power (the punch)       left guard    sacks taken                   2
 run block power (the drive)        left guard    yards a carry                 4.037    4.124   +0.087    4.2   -0.25  -1.0  moves
 run block technique                left guard    yards a carry                 4.037    4.132   +0.095    4.2   -0.07  -0.3  moves
 anticipation                       left guard    sacks taken                   2.202    2.241   +0.039   -1.2   -0.68  -2.5  FAIL: moves nothing
+pre-snap calls -20 (#89 H)         Mike + safeties opponent yards an attempt     6.740    6.761   +0.021    0.7   -0.30  -1.3  FAIL: moves nothing
 scheme discipline -20 (#89 G)      Mike          opponent yards a carry        4.071    4.083   +0.013    1.3   -0.06  -0.5  FAIL: moves nothing
 pre-snap (#89 C)                   centre        sacks taken                   2.202    2.223   +0.021   -1.0   +0.01   0.1  FAIL: moves nothing
 balance                            left guard    sacks taken                   2.202    2.203   +0.001   -0.3   -0.07  -2.1  FAIL: moves nothing
@@ -83,4 +84,4 @@ punt power                         punter        net a punt                   40
 punt accuracy                      punter        net a punt                   40.786   40.858   +0.072    0.6   -0.46  -2.5  FAIL: moves nothing
 returns (+ vision, elusiveness)    kick returner kick return start            28.365   29.075   +0.711    9.0   -0.23  -1.4  moves
 
-28 of 75 rows move their measure; 47 fail. (1857 s)
+28 of 76 rows move their measure; 48 fail. (1728 s)

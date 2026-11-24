@@ -128,6 +128,7 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     // #89 G: scheme discipline
     CHECK(t.line[2].scheme == rating(L.w, *c, "scheme_discipline"));
     CHECK(t.defenders[0].scheme == rating(L.w, *cb, "scheme_discipline"));
+    CHECK(t.defenders[0].presnap == rating(L.w, *cb, "pre_snap")); // #89 H (read for the Mike and the safeties)
     // a league's worth of cards: not everyone at the midpoint any more
     int off_mid = 0;
     for (const auto& d : t.defenders) off_mid += d.ball_hawk != 50;

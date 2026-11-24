@@ -605,3 +605,43 @@ TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a 
     CHECK(loose.ypa() <= clean.ypa() + 0.05);
     CHECK(leaky > tight + 0.1);
 }
+
+TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines up wrong; poor callers misalign and it costs")
+{
+    SkillRatings r;
+    CHECK(r.presnap_r() == 75);
+    for (int i = 0; i < 20; ++i) {
+        PassSetup a = setup(i % 13, i % 2 ? Coverage::Cover3 : Coverage::Cover1, 86500 + std::uint64_t(i) * 11);
+        PassSetup b = a;
+        for (SkillRatings& x : b.defenders) x.presnap = 90;
+        const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+        CHECK(ra.align_errors == 0);
+        CHECK(rb.align_errors == 0);
+        CHECK(ra.outcome == rb.outcome);
+        CHECK(ra.yards == rb.yards);
+    }
+    auto at = [](int pre, int& errors) {
+        errors = 0;
+        Tally t;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 85500 + std::uint64_t(i) * 43 + std::uint64_t(play) * 3 + std::uint64_t(c) * 257);
+                    for (int k : {4, 5, 6}) s.defenders[std::size_t(k)].presnap = pre;
+                    const PassReport rep = PassPlay(s).run();
+                    errors += rep.align_errors;
+                    if (rep.outcome != PassOutcome::Complete && rep.outcome != PassOutcome::Incomplete && rep.outcome != PassOutcome::Interception) continue;
+                    t.att += 1;
+                    t.comp += rep.outcome == PassOutcome::Complete;
+                    t.yards += rep.outcome == PassOutcome::Complete ? rep.yards : 0;
+                }
+        return t;
+    };
+    int e75 = 0, e20 = 0;
+    const Tally good = at(75, e75), poor = at(20, e20);
+    MESSAGE("Mike and safeties' pre-snap 75 / 20: " << good.ypa() << " / " << poor.ypa() << " yd an attempt, completion " << good.rate() << " / "
+                                                     << poor.rate() << "; defenders lined up wrong " << e75 << " / " << e20);
+    CHECK(e75 == 0);
+    CHECK(e20 > 300);
+    CHECK(poor.ypa() > good.ypa() + 0.1);
+}

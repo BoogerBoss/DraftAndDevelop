@@ -59,6 +59,9 @@ struct SkillRatings {
     // he can bust (busts_odds). -1 = not supplied: 75, no busts (as before).
     int scheme = -1;
     int scheme_r() const { return scheme < 0 ? 75 : scheme; }
+    // #89 step H: pre-snap - the Mike's and the safeties' calls (alignment). -1 = not supplied: 75, no errors.
+    int presnap = -1;
+    int presnap_r() const { return presnap < 0 ? 75 : presnap; }
     // #89 step C: routes by depth (short under 10 yd, medium 10-19, deep), the defender's breakups and picks apart,
     // and in-game recovery (energy back between plays). -1 = not supplied: route running, ball skills, stamina.
     int short_routes = -1, medium_routes = -1, deep_routes = -1;
@@ -535,6 +538,8 @@ struct PassReport {
     int busts = 0;                 // #89 G: assignments busted this play (a route cut short, a fit out of its gap, contain
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
+    int align_errors = 0;          // #89 H: defenders lined up wrong (a missed call by the Mike or the safeties)
+    int misaligned = -1;           // ... the last one (defender index)
     Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
     Scalar separation_now = -1;    // m: ... the plain distance at the throw
     Scalar separation_catch = -1;  // m: ... when the ball reaches him (or lands): NFL Next Gen Stats' separation
@@ -1096,6 +1101,7 @@ private:
     std::array<bool, 5> bust_on_{};      // ... and has broken it short: he runs bust_paths_ (the QB still reads paths_)
     std::array<std::vector<Vec2>, 5> bust_paths_;
     void roll_busts();
+    void misalign(Vec2 (&spots)[7]);
     bool ol_busted(BodyId b) const;
     Scalar boot_y_ = 0;                  // a bootleg: where the QB rolls out to (m across), 0 none
     std::array<bool, 5> seal_done_{};    // ... he lost his man (slipped): a receiver's stalk from there
