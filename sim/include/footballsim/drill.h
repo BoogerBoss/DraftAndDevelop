@@ -32,9 +32,21 @@ struct LinemanRatings {
     int presnap = -1;       // the line's calls before the snap (the centre's protection call)
     int recovery = -1;      // energy back between plays
     int presnap_r() const { return presnap < 0 ? anticipation : presnap; }
+    // #89 step D: blockers carry a run set beside the pass set (footwork, technique, power_moves = pass block
+    // footwork, technique and power - the punch). -1 = not supplied: a run plays the pass set, as before.
+    int run_footwork = -1, run_technique = -1, run_power = -1;
+    LinemanRatings for_run() const
+    {
+        LinemanRatings r = *this;
+        if (run_footwork >= 0) r.footwork = run_footwork;
+        if (run_technique >= 0) r.technique = run_technique;
+        if (run_power >= 0) r.power_moves = run_power;
+        return r;
+    }
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // The supplied splits, tired, off-dayed and backed up like the rest (#89).
     template <class F> void each_mental_split(F f) { if (presnap >= 0) f(presnap); }
+    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.

@@ -148,16 +148,20 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     const Reader x{w, p};
     fsim::LinemanRatings l;
     l.strength = x.r("strength");
-    l.footwork = clamp100(x.avg({"pass_block_footwork", "run_block_footwork"}));
-    l.technique = clamp100(x.avg({"pass_block_technique", "run_block_technique"}));
+    // #89 D: the pass set (what a pass play reads) and the run set (what a designed run reads).
+    l.footwork = x.r("pass_block_footwork");
+    l.technique = x.r("pass_block_technique");
+    l.run_footwork = x.r("run_block_footwork");
+    l.run_technique = x.r("run_block_technique");
+    l.run_power = x.r("run_block_power");
     l.balance = x.r("balance");
     l.anticipation = x.r("anticipation"); // #89 C: alone; pre-snap is its own
     l.presnap = x.r("pre_snap");
     l.pursuit = x.r("pursuit");
     l.hustle = x.r("hustle");
     l.speed = x.r("speed");
-    l.power_moves = clamp100(x.avg({"pass_block_power", "run_block_power"}));
-    l.anchor = x.r("pass_block_power"); // sitting down on a bull rush (the cards' Anchor is a run-defence rating)
+    l.power_moves = x.r("pass_block_power"); // the punch (#89 D)
+    l.anchor = x.r("anchor"); // sitting down on a bull rush: the card's Anchor (#89 D; was pass block power)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
     l.discipline = x.discipline();
     l.consistency = x.hidden("consistency");

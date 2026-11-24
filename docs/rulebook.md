@@ -1566,8 +1566,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     equal pushes and no anchor, a pair kept sliding at the speed the first hit gave it.)
     `tune --pocketlab N` plays the head-up guard against a tackle in a 2i: the guard's depth at 2.5 s
     is 2.2 yd at 75 vs 75 (was 4.4), 3.1 for a 60 guard against a 90 tackle, 1.6 for 90 against 60.
-  - **His anchor rating** (2026-11-23; from the cards' *pass block power* - the cards' *Anchor* is a
-    run-defence rating, and linemen aren't rated on it): the bonus is 0.5 + (anchor - 75)/100, so
+  - **His anchor rating** (2026-11-23; the card's *Anchor* since #89 D - it read the cards' *pass block
+    power* before): the bonus is 0.5 + (anchor - 75)/100, so
     x1.25 at 50, x1.5 at 75, x1.64 at 99 (line play pulls a 99 to 89). Above 75 it also lifts his
     traction cap by the same amount (x1.14 at 99): at 75 the x1.5 already meets his grip on the turf,
     so without it a great anchor gained nothing. Not below 75 (T: a cap there too took a 60 guard 4.1
@@ -1578,7 +1578,17 @@ The QB before the read engine, kept for A/B tuning. T throughout.
     (technique - 0.75) - 0.8 x (the move's skill - 0.75), +0.25 under a double, between 5% and 95%
     (#34 step 4; it was 0.3 + 0.45 x technique - 1.2 x (skill - 0.5): a 99 rusher's move was
     countered 5% of the time - the floor - by a 75 blocker, a 99 blocker countered a 75 rusher 45%).
-  - **Punches:** a random punch while nothing is happening, 1.2% per tick.
+    When the counter would be a punch (a swim in its windup, a long arm), + 0.8 x (his power - 0.75)
+    (#89 D).
+  - **Punches:** when he wins the first hand fight, and at random while nothing is happening (1.2% per
+    tick), he punches: the rusher is pushed back with 1,300 N x (1 + 1.6 x (his power - 0.75)) for 5
+    ticks (#89 D: x1.38 at 99, x0.44 at 40; it was a flat 1,300 N).
+  - **Pass and run sets** (#89 D): a blocker has a pass set (pass block footwork, technique and power)
+    and a run set (run block footwork, technique and power). A pass play reads the pass set, a designed
+    run the run set - his footwork, technique and power above and in the run rolls below. Power is the
+    punch on a pass and the drive on a run. Until the run set is sent, a run plays the pass set.
+    Measured, the whole line: pass block power 40 / 99, pressured on 17.4% / 15.8% of dropbacks, sacked
+    2.8% / 2.1%; run block power 40 / 75 / 99, 3.5 / 4.6 / 5.1 yards a carry (run book, Cover 1/2/3).
 - **Holding:** when a rusher tears free, the beaten blocker grabs him with chance
   0.12 x (1 - discipline)^1.3. In a game the officials flag half of these grabs (section 21).
 - **At the throw:** all blocks let go; rushers chase the landing spot.
@@ -1586,7 +1596,8 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   - **Fit:** until the back is through the line, each blocker works to the side of his man that
     faces the hole (playside); after that, the side the ball is on. He drives through his man.
   - **Win roll:** one roll when hands lock, edge = half technique difference + half the hold
-    difference (defender minus blocker). His **hold** is half his strength and half his **anchor**
+    difference (defender minus blocker) - 0.5 x (the blocker's run block power - 0.75) (#89 D: his
+    drive; also in the double's e2, with the two blockers' mean, and in the roll after a double). His **hold** is half his strength and half his **anchor**
     rating (the cards' *Anchor*; 2026-11-23); the blocker's is his strength. With anchor equal to
     strength it's the old strength difference. The same hold replaces his strength in the double's
     e2 and in the roll after a double releases. (Two defensive tackles at anchor 40 / 75 / 99, the
@@ -2456,7 +2467,8 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
     fullback's flat), 3rd downs 39.4%, 3rd-and-1-2 63.4% (NFL 63%; 66-69% with 11 against the
     nickel), punts 4.0, points 20.0 (21.2 before).
 - **Measured** (all coverages, 600-1,500 reps a cell): runs 4.36 yards a carry from 11 personnel
-  vs 4.14 from 10 (toward the tight end 4.58, away 4.06); 10+ runs 11.8% vs 10.1%; stuffed 17.6% vs
+  vs 4.14 from 10 (toward the tight end 4.58, away 4.06 - no longer so: 2026-11-24, after #89 D, 4.65 toward and
+  4.71 away in test_personnel, 4.72 / 4.71 with his block power at 75; a follow-up); 10+ runs 11.8% vs 10.1%; stuffed 17.6% vs
   17.3%. Against Cover 2 / Tampa 2 a run toward him makes 5.8 (he seals the alley player; the
   defence doesn't roll a safety down for personnel beyond the call sheet). Against the robber blitz
   2.5 either way. Passes: sacks 4.4-4.8% (10 personnel 4.7-5.0), 7.1 yards a play; he's targeted on
@@ -3363,10 +3375,10 @@ not on its own.
 | 45 | Release | Beating the press jam | Read in 7 |
 | 46 | Hand fighting | The receiver against route squeeze downfield | Not wired yet (#89 T3-28) |
 | 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Catchers: read in 13 (the man-or-zone read, settling against zone). QB: read in 14 (his post-snap read: man or zone, the rotation; `recognition`) |
-| 48 | Pass block power | The punch: stopping the rush early, knocking him off his path | Blended with run block power (16); also the blockers' anchor until #89 step D |
-| 49-50 | Pass block technique, footwork | Pass protection | Blended with the run set, read in 16. Alone on pass plays: not wired yet (#89 step D) |
-| 51 | Run block power | Driving a defender off the ball | Blended with pass block power (16, 17) until #89 step D |
-| 52-53 | Run block technique, footwork | Run blocking | Blended with the pass set, read in 16, 17. Alone on runs: not wired yet (#89 step D) |
+| 48 | Pass block power | The punch: stopping the rush early, knocking him off his path | Read in 16 (the punch's force, the punch counter; #89 D) |
+| 49-50 | Pass block technique, footwork | Pass protection | Read in 16 on pass plays (#89 D) |
+| 51 | Run block power | Driving a defender off the ball | Read in 16, 17 on designed runs (the win roll's drive, the punch; #89 D) |
+| 52-53 | Run block technique, footwork | Run blocking | Read in 16, 17 on designed runs (#89 D) |
 | 54 | Lead block | The fullback or tight end leading through the hole | Not wired yet (#89 T2-23) |
 | 55 | Blocking in space | Stalk blocks, return blocks | Read in 17, 24. Screens, receivers on runs: not wired yet (#89 T2-27) |
 | 56 | Speed rush | Speed and bend | Blended with technique rush (16). Alone: not wired yet (#89 T2-22) |
@@ -3378,7 +3390,7 @@ not on its own.
 | 62 | Tackling | Making the tackle | Read in 18 |
 | 63 | Hit power | Big hits, forced fumbles | Read in 18 |
 | 64 | Pursuit | Angles to the carrier | Read in 2, 18 |
-| 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16. Blockers read pass block power until #89 step D |
+| 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16 (the hold). Blockers: read in 16 (the pass-block anchor; #89 D) |
 | 66 | Man coverage | Positioning and trail in man | Read in 7 (the trail distance) and 8 (rubs) |
 | 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Read in 4 (how tight he sits under a route) and 6 (breaking on the throw). Landmarks and hand-offs: not yet (a short or late drop helped the defence; see 4) |
 | 68 | Press | The jam | Read in 7 |

@@ -115,6 +115,14 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.line[2].presnap == rating(L.w, *c, "pre_snap"));
     CHECK(t.line[2].anticipation == rating(L.w, *c, "anticipation"));
     CHECK(t.line[2].recovery == rating(L.w, *c, "recovery"));
+    // #89 D: the pass set, the run set, the card's Anchor
+    CHECK(t.line[2].footwork == rating(L.w, *c, "pass_block_footwork"));
+    CHECK(t.line[2].technique == rating(L.w, *c, "pass_block_technique"));
+    CHECK(t.line[2].power_moves == rating(L.w, *c, "pass_block_power"));
+    CHECK(t.line[2].run_footwork == rating(L.w, *c, "run_block_footwork"));
+    CHECK(t.line[2].run_technique == rating(L.w, *c, "run_block_technique"));
+    CHECK(t.line[2].run_power == rating(L.w, *c, "run_block_power"));
+    CHECK(t.line[2].anchor == rating(L.w, *c, "anchor"));
     // a league's worth of cards: not everyone at the midpoint any more
     int off_mid = 0;
     for (const auto& d : t.defenders) off_mid += d.ball_hawk != 50;

@@ -543,7 +543,19 @@ int run_of(RunScheme scheme, int side)
 }
 
 // ---------------------------------------------------------------------------------------------
-PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
+// #89 D: on a designed run every blocker plays his run set (run block footwork, technique and power); on a pass,
+// the pass set. Unsupplied run ratings leave the pass set in place.
+static PassSetup blocking_set(const PassSetup& in)
+{
+    if (in.run < 0) return in;
+    PassSetup s = in;
+    for (LinemanRatings& r : s.line) r = r.for_run();
+    s.te_block = s.te_block.for_run();
+    s.fb_block = s.fb_block.for_run();
+    return s;
+}
+
+PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(setup.seed)
 {
     w_.set_step(setup.step_ticks, setup.substeps);
     w_.set_engage_arm(setup.engage_arm);
@@ -685,7 +697,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         // Offensive line just off the ball, LT on the left (+y); four rushers across from them.
         const Scalar ol_y[5] = {2.8, 1.4, 0, -1.4, -2.8};
         for (int i = 0; i < 5; ++i) {
-            ol_[std::size_t(i)] = w_.add_body(Side::Offense, body_params_from(setup.line[std::size_t(i)]), {-0.6, ol_y[i]}, {1, 0});
+            ol_[std::size_t(i)] = w_.add_body(Side::Offense, body_params_from(setup_.line[std::size_t(i)]), {-0.6, ol_y[i]}, {1, 0});
         }
         // The front (section 16, *Fronts*): where each lineman lines up across (m; 0 the left end,
         // 1 the left tackle, 2 the right tackle, 3 the right end).
@@ -730,7 +742,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
                 pairs_.back()->set_expecting(); // he's coming from the backfield to meet him: hands from 2 m
                 continue;
             }
-            pairs_.push_back(std::make_unique<RushPair>(w_, ol_[bo], dl_[std::size_t(i)], setup.line[bo], setup.rush[std::size_t(i)],
+            pairs_.push_back(std::make_unique<RushPair>(w_, ol_[bo], dl_[std::size_t(i)], setup_.line[bo], setup.rush[std::size_t(i)],
                                                         edge ? RushStyle::Balanced : RushStyle::Power, outside, edge));
             // The tackle sets to the end's width (section 16, *Fronts*; T): an end lined up wider than
             // the even front's (or slanting out) gets a kick step with him - 0.8 m/s back and 1 m/s out
@@ -756,9 +768,9 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
                 pair_off_[std::size_t(off)] = true;
                 pairs_[std::size_t(off)]->set_cutoff();
                 cutoff_ol_ = left ? 4 : 0;                     // the backside tackle
-                pairs_[std::size_t(double_pair_)]->set_double(setup.line[2]);
+                pairs_[std::size_t(double_pair_)]->set_double(setup_.line[2]);
                 center_released_ = false;
-                if (w_.rng().next_unit() < Scalar(0.1) * (1 - unit(setup.line[2].anticipation)))
+                if (w_.rng().next_unit() < Scalar(0.1) * (1 - unit(setup_.line[2].anticipation)))
                     early_release_tick_ = 9 + static_cast<int>(w_.rng().next_below(7)); // leaves at 0.15-0.25 s
                 // The end slow-plays a yard inside his spot for the QB threat, or crashes the mesh.
                 end_crash_ = w_.rng().next_unit() < Scalar(0.4); // 11 9.1: 0.15 + 0.5 x shoots gaps (0.5) - 0.3 x QB run threat (none yet)
@@ -791,7 +803,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(setup), w_(setup.seed)
         key_seen_right_ = w_.rng().next_unit() < Scalar(0.55) + Scalar(0.45) * unit(setup.receivers[4].vision);
         key_wrong_lane_ = 1 + static_cast<int>(w_.rng().next_below(2)); // a random other lane (bend or bounce)
     }
-    center_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup.line[2].anticipation))));
+    center_sees_ = 6 + static_cast<int>(std::lround(12 * (1 - unit(setup_.line[2].anticipation))));
     // Run recognition, counted from the snap: on a designed run each defender plays his pass job
     // until he reads run off his keys (the line's first step, the back, his receiver blocking him) -
     // box players first, flat players next, deep players last (they must not bite on a play-action

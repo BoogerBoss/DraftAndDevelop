@@ -291,6 +291,7 @@ inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
 {
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
     r.each_mental_split([&](int& v) { v -= d; });
+    r.each_run_split([&](int& v) { v -= d; });
     return r;
 }
 

@@ -1819,8 +1819,23 @@ std::vector<Row> rows()
     add("pass + run block footwork", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::footwork));
     add("pass + run block technique", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::technique));
     add("pass + run block power", "left guard", "yards a carry", &G::ypc, 1, guard(&LinemanRatings::power_moves));
-    add("pass block power (as anchor)", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anchor));
-    add("pass block technique + footwork", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::finesse_moves));
+    add("anchor", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anchor));
+    // #89 D: one set at a time (the run set unsent plays as the pass set: hold it there, then raise one).
+    add("pass block power (the punch)", "left guard", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool u) {
+        auto up = [](LinemanRatings& r) { r.run_power = r.for_run().power_moves; r.power_moves += 20; };
+        if (!u) { up(t.line[1]); return; }
+        for (LinemanRatings& r : t.line) up(r);
+    });
+    add("run block power (the drive)", "left guard", "yards a carry", &G::ypc, 1, [](Team& t, bool u) {
+        auto up = [](LinemanRatings& r) { r.run_power = r.for_run().power_moves + 20; };
+        if (!u) { up(t.line[1]); return; }
+        for (LinemanRatings& r : t.line) up(r);
+    });
+    add("run block technique", "left guard", "yards a carry", &G::ypc, 1, [](Team& t, bool u) {
+        auto up = [](LinemanRatings& r) { r.run_technique = r.for_run().technique + 20; };
+        if (!u) { up(t.line[1]); return; }
+        for (LinemanRatings& r : t.line) up(r);
+    });
     add("anticipation", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anticipation));
     add("pre-snap (#89 C)", "centre", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.line[2].presnap = t.line[2].presnap_r() + 20; });
     add("balance", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::balance));

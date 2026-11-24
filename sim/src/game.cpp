@@ -54,6 +54,7 @@ void take(LinemanRatings& r, int d)
 {
     for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
     r.each_mental_split([&](int& v) { v = lower(v, d); });
+    r.each_run_split([&](int& v) { v = lower(v, d); });
 }
 void take(QbRatings& r, int d)
 {

@@ -1,4 +1,4 @@
-Base games: the test team's margin +0.21 (standard error 0.20; even teams, so 0 apart from luck). The rows share
+Base games: the test team's margin -0.02 (standard error 0.20; even teams, so 0 apart from luck). The rows share
 these games, so that luck shifts every row's margin the other way together: read the margins against it.
 Rating-effect check (#89): one player's rating +20 (75 -> 95) on even teams, 4000 paired games a row, fast mode.
 effect = the measure with the rating up minus without (same seeds); t = effect / its standard error;
@@ -7,75 +7,77 @@ A row passes when its measure (t) or the score (mt) moves by 2+ standard errors 
 otherwise it fails: the rating moves nothing. "Not read in games": not one game changed.
 
 card rating(s)                     player        measure                        base      +20   effect      t  margin    mt  verdict
-arm strength                       QB            yards an attempt              6.803    6.870   +0.067    1.9   -0.12  -0.4  FAIL: moves nothing
-short accuracy                     QB            completion                    0.648    0.653   +0.005    3.2   +0.11   0.4  moves
-medium accuracy                    QB            completion                    0.648    0.648   +0.000    0.0   +0.01   0.0  FAIL: moves nothing
-deep accuracy                      QB            yards an attempt              6.803    7.255   +0.453   17.5   +1.27   7.0  moves
-pocket presence                    QB            sacks taken                   2.188    1.863   -0.325   11.9   +0.41   1.7  moves
-throw under pressure               QB            completion                    0.648    0.649   +0.001    1.6   +0.10   0.7  FAIL: moves nothing
-release speed                      QB            sacks taken                   2.188    1.944   -0.243    7.9   +0.19   0.7  moves
-pre-snap (QB)                      QB            points                       21.857   21.724   -0.133   -0.8   +0.04   0.2  FAIL: moves nothing
-coverage recognition (QB)          QB            points                       21.857   21.681   -0.176   -0.9   -0.03  -0.1  FAIL: moves nothing
-progressions                       QB            points                       21.857   21.529   -0.328   -1.7   -0.06  -0.2  FAIL: moves nothing
-anticipation (QB)                  QB            completion                    0.648    0.649   +0.001    0.8   -0.04  -0.3  FAIL: moves nothing
-speed                              X receiver    yards an attempt              6.803    7.043   +0.241    6.3   +0.89   3.2  moves
-short + medium + deep routes       X receiver    completion                    0.648    0.649   +0.001    0.5   +0.11   0.4  FAIL: moves nothing
-short routes                       X receiver    completion                    0.648    0.650   +0.002    1.4   -0.14  -0.8  FAIL: moves nothing
-deep routes                        X receiver    yards an attempt              6.803    6.809   +0.007    0.4   -0.09  -0.7  FAIL: moves nothing
-catching                           X receiver    completion                    0.648    0.649   +0.001    0.4   -0.09  -0.3  FAIL: moves nothing
-spectacular catch                  X receiver    completion                    0.648    0.651   +0.003    2.7   +0.00   0.0  moves
-ball tracking                      X receiver    yards an attempt              6.803    6.851   +0.048    6.8   +0.15   2.9  moves
-release                            X receiver    yards an attempt              6.803    6.817   +0.014    0.6   -0.36  -1.9  FAIL: moves nothing
-anticipation                       X receiver    completion                    0.648    0.649   +0.001    0.9   +0.24   1.7  FAIL: moves nothing
-coverage recognition               X receiver    completion                    0.648    0.648   +0.000    1.0   -0.06  -1.4  FAIL: moves nothing
-blocking in space                  X receiver    yards a carry                 4.071    4.059   -0.011   -0.6   -0.08  -0.3  FAIL: moves nothing
-speed                              back          yards a carry                 4.071    4.097   +0.026    1.1   +0.35   1.3  FAIL: moves nothing
-the five jukes                     back          yards a carry                 4.071    4.157   +0.086    3.8   +0.15   0.5  moves
-break tackle                       back          yards a carry                 4.071    4.217   +0.147    6.4   +0.26   1.0  moves
-leg drive (trucking)               back          yards a carry                 4.071    4.081   +0.011    0.5   -0.25  -1.0  FAIL: moves nothing
-balance                            back          yards a carry                 4.071    4.083   +0.013    1.4   +0.05   0.4  FAIL: moves nothing
-vision                             back          yards a carry                 4.071    4.053   -0.017   -0.8   -0.12  -0.4  FAIL: moves nothing
-ball security                      back          turnovers                     1.347    1.293   -0.054    8.7   +0.23   4.1  moves
-stamina                            back          yards a carry                 4.071    4.110   +0.039    1.8   +0.14   0.5  FAIL: moves nothing
-recovery                           back          yards a carry                 4.071    4.071   +0.000    1.0   -0.00  -1.0  FAIL: moves nothing
-strength                           left guard    sacks taken                   2.188    2.237   +0.050   -1.5   -0.14  -0.5  FAIL: moves nothing
-pass + run block footwork          left guard    sacks taken                   2.188    2.243   +0.055   -1.8   -0.13  -0.5  FAIL: moves nothing
-pass + run block technique         left guard    sacks taken                   2.188    2.232   +0.044   -1.3   +0.03   0.1  FAIL: moves nothing
-pass + run block power             left guard    yards a carry                 4.071    4.071   +0.000    0.0   +0.00   0.0  FAIL: not read in games
-pass block power (as anchor)       left guard    sacks taken                   2.188    2.232   +0.044   -1.4   -0.41  -1.5  FAIL: moves nothing
-pass block technique + footwork    left guard    sacks taken                   2.188    2.188   +0.000    0.0   +0.00   0.0  FAIL: not read in games
-anticipation                       left guard    sacks taken                   2.188    2.222   +0.035   -1.1   -0.10  -0.3  FAIL: moves nothing
-pre-snap (#89 C)                   centre        sacks taken                   2.188    2.213   +0.025   -1.2   -0.13  -0.7  FAIL: moves nothing
-balance                            left guard    sacks taken                   2.188    2.188   +0.001   -0.2   -0.00  -0.0  FAIL: moves nothing
-strength                           tackle        opponent yards a carry        4.078    3.990   -0.088    3.8   -0.17  -0.6  moves
-get-off                            tackle        sacks made                    2.253    2.228   -0.024   -0.8   -0.45  -1.8  FAIL: moves nothing
-technique rush                     tackle        sacks made                    2.253    2.268   +0.015    0.5   -0.01  -0.0  FAIL: moves nothing
-power rush                         tackle        sacks made                    2.253    2.261   +0.008    0.3   -0.03  -0.1  FAIL: moves nothing
-speed rush + technique rush        tackle        sacks made                    2.253    2.238   -0.015   -0.5   -0.19  -0.9  FAIL: moves nothing
-anchor                             tackle        opponent yards a carry        4.078    4.045   -0.033    3.1   -0.08  -0.6  moves
-play recognition                   tackle        opponent yards a carry        4.078    4.033   -0.046    2.4   -0.11  -0.5  moves
-speed + acceleration               left end      sacks made                    2.253    2.284   +0.032    1.0   +0.13   0.5  FAIL: moves nothing
-pursuit                            left end      opponent yards a carry        4.078    4.069   -0.010    0.6   -0.05  -0.2  FAIL: moves nothing
-man coverage                       corner        opponent yards an attempt     6.798    6.797   -0.001    0.0   +0.10   0.6  FAIL: moves nothing
-press                              corner        opponent yards an attempt     6.798    6.760   -0.038    1.6   +0.06   0.3  FAIL: moves nothing
-speed                              corner        opponent yards an attempt     6.798    6.776   -0.022    0.6   +0.19   0.7  FAIL: moves nothing
-anticipation                       corner        opponent completion           0.647    0.646   -0.002    1.0   -0.10  -0.4  FAIL: moves nothing
-interceptions (#89 C)              corner        takeaways                     1.375    1.393   +0.017    5.2   +0.05   1.7  moves
-pass breakups (#89 C)              corner        opponent completion           0.647    0.645   -0.002    5.7   +0.12   2.0  moves
-coverage footwork                  corner        opponent yards an attempt     6.798    6.803   +0.005   -0.4   +0.01   0.1  FAIL: moves nothing
-flip hips                          corner        opponent yards an attempt     6.798    6.818   +0.020   -1.2   -0.18  -1.5  FAIL: moves nothing
-zone coverage                      Mike          opponent yards an attempt     6.798    6.820   +0.022   -1.1   +0.13   0.9  FAIL: moves nothing
-zone coverage                      safety        opponent yards an attempt     6.798    6.796   -0.002    0.2   +0.06   0.6  FAIL: moves nothing
-tackling                           Mike          opponent yards a carry        4.078    4.035   -0.043    1.9   +0.15   0.6  FAIL: moves nothing
-block shedding                     Mike          opponent yards a carry        4.078    4.058   -0.020    0.9   -0.31  -1.1  FAIL: moves nothing
-pursuit                            Mike          opponent yards a carry        4.078    4.072   -0.006    0.3   +0.34   1.3  FAIL: moves nothing
-play recognition                   Mike          opponent yards a carry        4.078    4.009   -0.069    3.1   +0.23   0.9  moves
-hustle                             Mike          opponent yards a carry        4.078    4.078   +0.000   -0.1   -0.00  -0.7  FAIL: moves nothing
-hit power                          Mike          takeaways                     1.375    1.382   +0.006    0.4   +0.13   0.8  FAIL: moves nothing
-kick power                         kicker        field goals made              1.524    1.523   -0.001   -0.2   -0.07  -0.8  FAIL: moves nothing
-kick accuracy                      kicker        field goals missed            0.259    0.176   -0.083   10.5   +0.45   2.2  moves
-punt power                         punter        net a punt                   40.887   41.413   +0.527    5.2   +0.02   0.1  moves
-punt accuracy                      punter        net a punt                   40.887   41.035   +0.149    1.4   -0.28  -1.5  FAIL: moves nothing
-returns (+ vision, elusiveness)    kick returner kick return start            28.054   29.010   +0.956   11.4   +0.09   0.6  moves
+arm strength                       QB            yards an attempt              6.805    6.919   +0.114    3.2   +0.37   1.4  moves
+short accuracy                     QB            completion                    0.648    0.654   +0.007    4.0   +0.12   0.5  moves
+medium accuracy                    QB            completion                    0.648    0.649   +0.002    1.4   -0.13  -0.7  FAIL: moves nothing
+deep accuracy                      QB            yards an attempt              6.805    7.210   +0.405   15.2   +1.17   6.6  moves
+pocket presence                    QB            sacks taken                   2.224    1.901   -0.323   11.7   +0.16   0.7  moves
+throw under pressure               QB            completion                    0.648    0.649   +0.002    1.9   +0.01   0.1  FAIL: moves nothing
+release speed                      QB            sacks taken                   2.224    1.925   -0.298    9.7   +0.30   1.1  moves
+pre-snap (QB)                      QB            points                       21.648   21.543   -0.104   -0.7   -0.08  -0.4  FAIL: moves nothing
+coverage recognition (QB)          QB            points                       21.648   21.350   -0.298   -1.6   -0.27  -1.0  FAIL: moves nothing
+progressions                       QB            points                       21.648   21.318   -0.330   -1.7   -0.06  -0.2  FAIL: moves nothing
+anticipation (QB)                  QB            completion                    0.648    0.650   +0.003    2.6   +0.29   1.9  moves
+speed                              X receiver    yards an attempt              6.805    6.947   +0.142    3.8   +0.53   1.9  moves
+short + medium + deep routes       X receiver    completion                    0.648    0.651   +0.003    2.0   -0.21  -0.8  FAIL: moves nothing
+short routes                       X receiver    completion                    0.648    0.648   +0.000    0.3   +0.09   0.5  FAIL: moves nothing
+deep routes                        X receiver    yards an attempt              6.805    6.782   -0.023   -1.3   -0.06  -0.4  FAIL: moves nothing
+catching                           X receiver    completion                    0.648    0.652   +0.004    2.4   -0.03  -0.1  moves
+spectacular catch                  X receiver    completion                    0.648    0.648   +0.000    0.1   -0.07  -0.4  FAIL: moves nothing
+ball tracking                      X receiver    yards an attempt              6.805    6.847   +0.041    6.5   +0.20   4.1  moves
+release                            X receiver    yards an attempt              6.805    6.784   -0.022   -0.9   -0.11  -0.6  FAIL: moves nothing
+anticipation                       X receiver    completion                    0.648    0.648   +0.000    0.4   +0.11   0.8  FAIL: moves nothing
+coverage recognition               X receiver    completion                    0.648    0.647   -0.000   -0.8   -0.04  -1.0  FAIL: moves nothing
+blocking in space                  X receiver    yards a carry                 4.055    4.020   -0.035   -1.8   -0.06  -0.2  FAIL: moves nothing
+speed                              back          yards a carry                 4.055    4.081   +0.026    1.1   +0.78   2.8  moves the score
+the five jukes                     back          yards a carry                 4.055    4.173   +0.118    5.2   +0.54   2.0  moves
+break tackle                       back          yards a carry                 4.055    4.210   +0.155    6.6   +0.59   2.2  moves
+leg drive (trucking)               back          yards a carry                 4.055    4.097   +0.042    1.9   +0.33   1.2  FAIL: moves nothing
+balance                            back          yards a carry                 4.055    4.080   +0.025    2.6   +0.01   0.1  moves
+vision                             back          yards a carry                 4.055    4.067   +0.012    0.5   +0.22   0.8  FAIL: moves nothing
+ball security                      back          turnovers                     1.362    1.309   -0.053    8.6   +0.09   1.6  moves
+stamina                            back          yards a carry                 4.055    4.127   +0.072    3.3   +0.13   0.5  moves
+recovery                           back          yards a carry                 4.055    4.055   -0.000   -1.0   +0.00   1.0  FAIL: moves nothing
+strength                           left guard    sacks taken                   2.224    2.217   -0.006    0.2   +0.63   2.3  moves the score
+pass + run block footwork          left guard    sacks taken                   2.224    2.251   +0.027   -0.9   -0.07  -0.3  FAIL: moves nothing
+pass + run block technique         left guard    sacks taken                   2.224    2.232   +0.008   -0.3   +0.23   0.8  FAIL: moves nothing
+pass + run block power             left guard    yards a carry                 4.055    4.097   +0.042    1.9   +0.34   1.3  FAIL: moves nothing
+anchor                             left guard    sacks taken                   2.224    2.213   -0.011    0.3   +0.16   0.6  FAIL: moves nothing
+pass block power (the punch)       left guard    sacks taken                   2.224    2.259   +0.035   -1.1   -0.14  -0.5  FAIL: moves nothing
+run block power (the drive)        left guard    yards a carry                 4.055    4.162   +0.107    5.2   -0.09  -0.4  moves
+run block technique                left guard    yards a carry                 4.055    4.172   +0.117    5.2   +0.45   1.7  moves
+anticipation                       left guard    sacks taken                   2.224    2.218   -0.005    0.2   +0.00   0.0  FAIL: moves nothing
+pre-snap (#89 C)                   centre        sacks taken                   2.224    2.235   +0.011   -0.5   +0.28   1.6  FAIL: moves nothing
+balance                            left guard    sacks taken                   2.224    2.222   -0.002    0.5   +0.00   0.0  FAIL: moves nothing
+strength                           tackle        opponent yards a carry        4.018    3.987   -0.031    1.4   -0.14  -0.5  FAIL: moves nothing
+get-off                            tackle        sacks made                    2.189    2.232   +0.043    1.5   +0.05   0.2  FAIL: moves nothing
+technique rush                     tackle        sacks made                    2.189    2.216   +0.026    0.8   -0.00  -0.0  FAIL: moves nothing
+power rush                         tackle        sacks made                    2.189    2.233   +0.044    1.6   +0.21   0.9  FAIL: moves nothing
+speed rush + technique rush        tackle        sacks made                    2.189    2.226   +0.036    1.4   -0.19  -0.9  FAIL: moves nothing
+anchor                             tackle        opponent yards a carry        4.018    3.979   -0.040    3.6   +0.21   1.6  moves
+play recognition                   tackle        opponent yards a carry        4.018    4.045   +0.026   -1.4   -0.06  -0.2  FAIL: moves nothing
+speed + acceleration               left end      sacks made                    2.189    2.290   +0.101    3.1   +0.11   0.4  moves
+pursuit                            left end      opponent yards a carry        4.018    4.044   +0.026   -1.6   +0.24   1.1  FAIL: moves nothing
+man coverage                       corner        opponent yards an attempt     6.809    6.809   +0.001   -0.0   +0.33   1.9  FAIL: moves nothing
+press                              corner        opponent yards an attempt     6.809    6.793   -0.016    0.7   +0.39   2.1  moves the score
+speed                              corner        opponent yards an attempt     6.809    6.779   -0.030    0.8   +0.85   3.1  moves the score
+anticipation                       corner        opponent completion           0.649    0.644   -0.004    2.5   +0.16   0.6  moves
+interceptions (#89 C)              corner        takeaways                     1.351    1.368   +0.018    5.3   +0.07   2.1  moves
+pass breakups (#89 C)              corner        opponent completion           0.649    0.646   -0.003    6.6   +0.14   2.3  moves
+coverage footwork                  corner        opponent yards an attempt     6.809    6.839   +0.031   -2.1   +0.01   0.1  FAIL: moves nothing
+flip hips                          corner        opponent yards an attempt     6.809    6.828   +0.019   -1.2   -0.19  -1.6  FAIL: moves nothing
+zone coverage                      Mike          opponent yards an attempt     6.809    6.809   +0.001   -0.0   -0.08  -0.5  FAIL: moves nothing
+zone coverage                      safety        opponent yards an attempt     6.809    6.798   -0.011    1.0   +0.07   0.7  FAIL: moves nothing
+tackling                           Mike          opponent yards a carry        4.018    4.001   -0.018    0.8   +0.61   2.3  moves the score
+block shedding                     Mike          opponent yards a carry        4.018    4.050   +0.032   -1.4   -0.17  -0.6  FAIL: moves nothing
+pursuit                            Mike          opponent yards a carry        4.018    4.021   +0.002   -0.1   +0.60   2.2  moves the score
+play recognition                   Mike          opponent yards a carry        4.018    3.993   -0.026    1.2   +0.13   0.5  FAIL: moves nothing
+hustle                             Mike          opponent yards a carry        4.018    4.019   +0.000   -0.8   +0.00   0.4  FAIL: moves nothing
+hit power                          Mike          takeaways                     1.351    1.382   +0.032    2.1   +0.28   1.8  moves
+kick power                         kicker        field goals made              1.522    1.547   +0.025    2.9   +0.04   0.4  moves
+kick accuracy                      kicker        field goals missed            0.251    0.163   -0.088   11.3   +0.36   1.8  moves
+punt power                         punter        net a punt                   40.775   41.233   +0.458    4.0   +0.11   0.7  moves
+punt accuracy                      punter        net a punt                   40.775   40.907   +0.133    1.1   -0.25  -1.4  FAIL: moves nothing
+returns (+ vision, elusiveness)    kick returner kick return start            28.220   28.890   +0.670    8.5   +0.04   0.3  moves
 
-19 of 70 rows move their measure; 51 fail. (1775 s)
+32 of 72 rows move their measure; 40 fail. (1833 s)

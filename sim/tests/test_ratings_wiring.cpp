@@ -371,3 +371,93 @@ TEST_CASE("#89 C: the centre's pre-snap sets the protection call (anticipation n
     MESSAGE("call errors /400: centre pre-snap 20 " << poor << ", 99 " << sharp);
     CHECK(poor > sharp + 20);
 }
+
+namespace {
+// Every designed run against the base coverages, `reps` seeds each, with `set` applied: yards a carry.
+template <class F> double carries(int reps, std::uint64_t base, F set)
+{
+    double y = 0, n = 0;
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+        for (int r = 0; r < int(run_book().size()); ++r)
+            for (int i = 0; i < reps; ++i) {
+                PassSetup s = setup(0, c, base + std::uint64_t(i) * 29 + std::uint64_t(r) * 7 + std::uint64_t(c) * 401);
+                s.run = r;
+                set(s);
+                const PassReport rep = PassPlay(s).run();
+                y += rep.yards;
+                n += 1;
+            }
+    return y / n;
+}
+} // namespace
+
+TEST_CASE("#89 D: unsupplied, a run plays the pass set; the run set at those values changes nothing; on a pass the run set isn't read")
+{
+    LinemanRatings l;
+    l.footwork = 61;
+    l.technique = 72;
+    l.power_moves = 83;
+    const LinemanRatings r = l.for_run();
+    CHECK(r.footwork == 61);
+    CHECK(r.technique == 72);
+    CHECK(r.power_moves == 83);
+    l.run_power = 40;
+    CHECK(l.for_run().power_moves == 40);
+    for (int k = 0; k < 2; ++k)
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+            for (int i = 0; i < 12; ++i) {
+                PassSetup a = setup(i % 13, c, 99500 + std::uint64_t(i) * 13);
+                if (k == 1) a.run = i % int(run_book().size());
+                PassSetup b = a;
+                for (LinemanRatings& x : b.line) {
+                    x.run_footwork = x.footwork;
+                    x.run_technique = x.technique;
+                    x.run_power = x.power_moves;
+                }
+                PassSetup c2 = a; // on a pass, a different run set changes nothing
+                for (LinemanRatings& x : c2.line) x.run_footwork = x.run_technique = x.run_power = 20;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+                if (k == 0) {
+                    const PassReport rc = PassPlay(c2).run();
+                    CHECK(ra.outcome == rc.outcome);
+                    CHECK(ra.yards == rc.yards);
+                }
+            }
+}
+
+TEST_CASE("#89 D: run block power drives the defender off the ball; the run set is the one a run reads")
+{
+    auto at = [](int power, int pass_power) {
+        return carries(25, 99600, [=](PassSetup& s) {
+            for (LinemanRatings& x : s.line) {
+                x.run_power = power;
+                x.power_moves = pass_power;
+            }
+        });
+    };
+    const double weak = at(40, 75), strong = at(99, 75), pass_only = at(75, 20);
+    const double base = at(75, 75);
+    MESSAGE("yards a carry: run block power 40 " << weak << ", 75 " << base << ", 99 " << strong << "; pass block power 20 (run 75) " << pass_only);
+    CHECK(strong > weak + 0.3);
+    CHECK(pass_only == doctest::Approx(base)); // a run never reads the pass set's power
+}
+
+TEST_CASE("#89 D: pass block power is the punch: rushers knocked off their path")
+{
+    double p[2] = {0, 0}, s[2] = {0, 0}, n = 0;
+    for (int k = 0; k < 2; ++k)
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 40; ++i) {
+                    PassSetup x = setup(play, c, 99800 + std::uint64_t(i) * 31 + std::uint64_t(play) * 3 + std::uint64_t(c) * 503);
+                    for (LinemanRatings& l : x.line) l.power_moves = k == 0 ? 40 : 99;
+                    const PassReport r = PassPlay(x).run();
+                    p[k] += r.pressured;
+                    s[k] += r.outcome == PassOutcome::Sack;
+                    if (k == 0) n += 1;
+                }
+    MESSAGE("pass block power 40 / 99: pressured " << p[0] / n << " / " << p[1] / n << ", sacks " << s[0] / n << " / " << s[1] / n);
+    CHECK(p[1] / n < p[0] / n - 0.01);
+}
