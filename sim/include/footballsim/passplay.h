@@ -149,6 +149,10 @@ struct QbRatings {
     // drift counts). -1 = not supplied: plays as his accuracy (the old escape rule's rating).
     int on_run = -1;
     int on_run_r() const { return on_run < 0 ? accuracy : on_run; }
+    // #89 step F: play fake - how long the defenders keying the backfield (and the rush) stay fooled by his
+    // play-action fake. -1 = not supplied: plays as 75 (every QB's fake was the same).
+    int play_fake = -1;
+    int play_fake_r() const { return play_fake < 0 ? 75 : play_fake; }
     int presnap_r() const { return presnap < 0 ? decisions : presnap; }
     int recognition_r() const { return recognition < 0 ? decisions : recognition; }
     int progressions_r() const { return progressions < 0 ? decisions : progressions; }

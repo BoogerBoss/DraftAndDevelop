@@ -112,6 +112,8 @@ inline Scalar hawk(int t100) { return Scalar(0.6) + Scalar(0.8) * Scalar(t100) /
 constexpr Scalar kMovingThrow = Scalar(0.5), kMovingFull = Scalar(5);
 constexpr Scalar kMovingPlace = Scalar(0.25), kMovingPlaceK = Scalar(1.0); // placement x(1 + m x (0.25 - 1.0 x (r - 0.75)))
 constexpr Scalar kMovingVelo = Scalar(0.08), kMovingVeloK = Scalar(0.2);   // velocity x(1 - m x (0.08 - 0.2 x (r - 0.75)))
+// #89 F: the QB's play fake: seconds a biter stays fooled per unit of rating around 75 (the rush half as much).
+constexpr Scalar kPlayFake = Scalar(0.4), kPlayFakeRush = Scalar(0.5);
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -866,8 +868,11 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         // the length of the fake, each defensive lineman plays run - squeezing toward the mesh at 45%
         // drive, no rush moves - until he reads pass, 0.3 + 0.35 x (1 - anticipation) s + 0.15 s for
         // the line's sell (0.54 s at 75).
+        // #89 F: his play fake sells it longer: + kPlayFake x (play fake - 0.75) s on every read of it (+0.1 s at
+        // 99, -0.14 s at 40).
+        const Scalar fake_sell = kPlayFake * (unit(setup.qb.play_fake_r()) - Scalar(0.75));
         for (int k = 0; k < 4; ++k) {
-            const Scalar read = Scalar(0.3) + Scalar(0.35) * (1 - unit(setup.rush[std::size_t(k)].anticipation)) + Scalar(0.15);
+            const Scalar read = Scalar(0.3) + Scalar(0.35) * (1 - unit(setup.rush[std::size_t(k)].anticipation)) + Scalar(0.15) + kPlayFakeRush * fake_sell;
             pa_read_tick_[std::size_t(k)] = static_cast<int>(std::lround(read * kTicksPerSecond));
         }
         for (int i = 0; i < 7; ++i) {
@@ -882,7 +887,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
             // (0.2 s less at 0).
             const Scalar ag = unit(setup_.defenders[u].aggression);
             const Scalar from = (box ? Scalar(0.3) + Scalar(0.25) * (1 - pr) : Scalar(0.45) + Scalar(0.3) * (1 - pr)) * (Scalar(1.2) - Scalar(0.4) * ag);
-            const Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr) + Scalar(0.1) * (ag - Scalar(0.5));
+            const Scalar to = pass_concept().fake + Scalar(0.1) + Scalar(0.6) * (1 - pr) + Scalar(0.1) * (ag - Scalar(0.5)) + fake_sell;
             if (to <= from) continue;
             pa_bite_from_[u] = static_cast<int>(std::lround(from * kTicksPerSecond));
             pa_bite_to_[u] = static_cast<int>(std::lround(to * kTicksPerSecond));

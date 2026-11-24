@@ -510,3 +510,33 @@ TEST_CASE("#89 E: throw on the run: moving throws land for a good one")
     MESSAGE("moving throws completed: throw on the run 40 " << c[0] / a[0] << " of " << a[0] << ", 99 " << c[1] / a[1] << " of " << a[1]);
     CHECK(c[1] / a[1] > c[0] / a[0] + 0.02);
 }
+
+TEST_CASE("#89 F: play fake: unsupplied every fake is a 75; a good one keeps the box fooled and opens the play-action throws")
+{
+    QbRatings q;
+    CHECK(q.play_fake_r() == 75);
+    for (int play : {8, 9})
+        for (int i = 0; i < 10; ++i) {
+            PassSetup a = setup(play, Coverage::Cover3, 94500 + std::uint64_t(i) * 7 + std::uint64_t(play));
+            PassSetup b = a;
+            b.qb.play_fake = 75;
+            const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+            CHECK(ra.outcome == rb.outcome);
+            CHECK(ra.yards == rb.yards);
+        }
+    auto pa = [](int fake) {
+        Tally t;
+        for (int play : {8, 9}) {
+            const Tally p = play_passes(play, {Coverage::Cover3, Coverage::Cover4, Coverage::Cover2, Coverage::Cover1}, 250, 95500, [=](PassSetup& s) {
+                s.qb.play_fake = fake;
+            });
+            t.att += p.att;
+            t.comp += p.comp;
+            t.yards += p.yards;
+        }
+        return t;
+    };
+    const Tally poor = pa(40), good = pa(99);
+    MESSAGE("play-action passes: play fake 40 " << poor.ypa() << " yd an attempt (" << poor.rate() << "), 99 " << good.ypa() << " (" << good.rate() << ")");
+    CHECK(good.ypa() > poor.ypa() + 0.3);
+}

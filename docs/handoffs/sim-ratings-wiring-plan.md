@@ -105,3 +105,16 @@ About 30 steps. Each step is one commit:
 
 The movement step (13-15) and the new mechanics (moving throws, pump fakes, busts, pre-snap calls, freelancing) take
 the most work. The rest are mostly an existing rule reading a new number.
+
+## Design calls found while building (Rob to decide)
+
+- **The pump fake (step F, 2026-11-24).** The play-fake half of F is built (it stretches the play-action bite).
+  The pump fake is a new AI decision with no NFL frequency target in the research, so it waits on these calls:
+  1. **When the AI pumps:** for example, when his read is covered by a zone defender sitting in the window and
+     the next read is behind that defender (a deep route over him, a double move). Or only on called
+     double-move concepts?
+  2. **How often:** what share of dropbacks should have a pump (a target to tune to)?
+  3. **What it costs:** how long the pump takes (about 0.25-0.35 s), and whether he can pump twice.
+  4. **Who reacts and how:** zone and deep defenders whose eyes are on the QB break toward the pump as if it
+     were a throw, with odds set by their recognition against his play fake. Man defenders ignore it?
+  5. **The controller button** for a human QB in Unreal (held off as you asked).

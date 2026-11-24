@@ -961,10 +961,14 @@ Routes stay 3 m inside the sidelines and short of the end line.
       recognition) s after the fake ends (0.8 s at 75). Man defenders on a receiver and deep players
       don't bite. Measured: the Cover 3 hooks are a yard shallower at 0.85 s (7.7 yd vs 8.7 on a
       dropback); the bite is worth about 0.6 yards a dropback to PA cross (10.4 vs 9.8 without).
+    - **His play fake** (#89 F): every read of the fake - the biters' and the rush's below - lasts
+      0.4 x (play fake - 0.75) s longer (+0.1 s at 99, -0.14 s at 40); the rush's half that. Until sent
+      every QB fakes as a 75. Measured (PA cross and the boot, Cover 1/2/3/4): play fake 40, 9.0 yards
+      an attempt and 67% completed; 99, 11.2 and 74%.
     - **The rush plays the fake** (Rob 2026-11-19; T): each defensive lineman reads run off the
       fake and the line, and plays it - squeezing toward the mesh at 45% drive, no rush moves -
       until he reads pass at 0.3 + 0.35 x (1 - anticipation) s + 0.15 s for the line's sell (0.54 s
-      at 75). The line itself pass-sets as usual. (T: the line firing out to sell the run for the
+      at 75), + 0.2 x (the QB's play fake - 0.75) s (#89 F). The line itself pass-sets as usual. (T: the line firing out to sell the run for the
       length of the fake, then setting, left it out of position - PA cross sacked on 58% of
       dropbacks.) The rushers are about half a metre shallower at 0.9 s than on a straight drop.
       PA cross (11 personnel, every coverage): 8.74 yards a dropback, sacks 11.5%, pressure 50%
@@ -3365,7 +3369,7 @@ not on its own.
 | 20 | Deep accuracy | Placement 20+ yd | Read in 14 |
 | 21 | Throw on the run | Accuracy with his feet moving, any throw | Read in 14 (the moving throw: placement and velocity) |
 | 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Read in 14 (the pressure factor on placement) |
-| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Not wired yet (#89 step F) |
+| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Read in 14 (how long the play-action bite and the rush's read last). Pump fakes: not built (a design call, #89 F) |
 | 24 | Break sack | Shaking a rusher with a hand on him | Not wired yet (#89 T2-24) |
 | 25 | Release speed | Time from decision to ball out | Read in 14 (the release) |
 | 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 (the pocket: step up, escape, bailing, lanes; the pressure throwaway). Still slipping a sack until break sack (#89 T2-24) |

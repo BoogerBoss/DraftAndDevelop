@@ -47,6 +47,7 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     CHECK(t.qb.under_pressure == rating(L.w, *qb, "throw_under_pressure"));
     CHECK(t.qb.release_speed == rating(L.w, *qb, "release_speed"));
     CHECK(t.qb.on_run == rating(L.w, *qb, "throw_on_run"));
+    CHECK(t.qb.play_fake == rating(L.w, *qb, "play_fake"));
     CHECK(t.qb.progressions == rating(L.w, *qb, "progressions"));
     CHECK(t.qb.anticipation == rating(L.w, *qb, "anticipation"));
     CHECK(t.qb.acc_short == rating(L.w, *qb, "short_accuracy"));
