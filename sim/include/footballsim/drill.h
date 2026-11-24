@@ -22,7 +22,7 @@ struct LinemanRatings {
     int speed = 70;         // -> top speed
     int power_moves = 70;   // rusher: bull rush, long arm
     int finesse_moves = 70; // rusher: swim/rip, spin
-    int discipline = 70;    // blocker: resists holding when beaten
+    int penalties = 70;    // blocker: resists holding when beaten (penalty proneness reversed; #89 G: was "discipline")
     int anchor = 75;        // sits down when driven back: a pass blocker's hold on a bull rush, a defender's on a run block
                             // (75 = the league norm the line is tuned at; the cards' pass block power / anchor)
     int goes_for_sack = 50; // tendency (#74, rushers): freelances inside for the sack <-> stays in his rush lane (0..100)
@@ -46,6 +46,8 @@ struct LinemanRatings {
     int recovery_r() const { return recovery < 0 ? stamina : recovery; }
     // The supplied splits, tired, off-dayed and backed up like the rest (#89).
     template <class F> void each_mental_split(F f) { if (presnap >= 0) f(presnap); }
+    int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
+    int scheme_r() const { return scheme < 0 ? 75 : scheme; }
     template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg
 

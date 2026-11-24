@@ -51,7 +51,7 @@ LinemanRatings LinemanRatings::overall(int value, Scalar weight)
 {
     LinemanRatings r;
     r.strength = r.footwork = r.technique = r.balance = r.anticipation = r.pursuit = r.speed = value;
-    r.power_moves = r.finesse_moves = r.discipline = r.anchor = value;
+    r.power_moves = r.finesse_moves = r.penalties = r.anchor = value;
     r.weight = weight;
     return r;
 }
@@ -73,7 +73,7 @@ LinemanRatings LinemanRatings::edge_rusher(int value)
     r.speed = rating(value + 8);
     r.strength = rating(value - 5);
     r.anchor = r.strength; // lighter: holds the point no better than he's strong
-    r.discipline = 70;
+    r.penalties = 70;
     return r;
 }
 
@@ -621,7 +621,7 @@ RushPair::Event RushPair::after_step(Scalar t)
         if (shed_time_ < 0) shed_time_ = t;
         winning_move_ = move_.move;
         no_link_ticks_ = 30;
-        const Scalar hold_chance = Scalar(0.12) * std::pow(1 - unit(br_.discipline), Scalar(1.3)) * w_.hold_scale();
+        const Scalar hold_chance = Scalar(0.12) * std::pow(1 - unit(br_.penalties), Scalar(1.3)) * w_.hold_scale();
         if (rng01() < hold_chance) return Event::Hold;
     }
 

@@ -118,3 +118,12 @@ the most work. The rest are mostly an existing rule reading a new number.
   4. **Who reacts and how:** zone and deep defenders whose eyes are on the QB break toward the pump as if it
      were a throw, with odds set by their recognition against his play fake. Man defenders ignore it?
   5. **The controller button** for a human QB in Unreal (held off as you asked).
+- **How much a pass bust should hurt (step G, 2026-11-24).** Busts are built (rulebook 34): routes cut short,
+  missed pickups, run fits out of their gap, contain lost on a boot. The run fits cost the defence (+0.16 yards a
+  carry at scheme 30), but the pass busts barely cost the offence: the QB sees a short route and goes elsewhere,
+  and pickups only matter against a blitz. Two choices would make them bite:
+  1. **A timing throw to the drawn spot:** on an anticipation throw (before the break) the QB throws to where the
+     route should be, so a busted route is an incompletion or a pick.
+  2. **A blown base block:** a lineman's bust can also be the wrong man in his base protection, freeing his own
+     rusher (today only his pickup is missed). This would be a big swing (a free rusher is often a sack), so the
+     odds would need a target.

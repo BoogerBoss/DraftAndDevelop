@@ -25,7 +25,8 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 19 Game management · 20 Not built yet · 21 Penalties · 22 Personnel · 23 Consistency ·
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
-31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read).
+31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
+34 Scheme discipline (busts).
 
 ---
 
@@ -2316,8 +2317,9 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 
 ## 21. Penalties
 
-Fouls come from the players (discipline: a hidden rating, 75 average, linemen's and skill
-players'), the game enforces them (yardage in `Rules`, game.h), and the offended team chooses.
+Fouls come from the players (penalty discipline: the hidden penalty proneness reversed, 75 average,
+linemen's and skill players'; the sim's `penalties`, called `discipline` until #89 G so it never mixes with
+scheme discipline, section 34), the game enforces them (yardage in `Rules`, game.h), and the offended team chooses.
 **Proneness** = ((100 - discipline) / 25)^1.3: 1 at 75, 0.3 at 90, 2.5 at 50. Counts are tuned to
 the NFL's 2024 accepted penalties per team-game (R: nflpenalties.com, all-penalties 2024; these
 seven kinds are 4.1 of the 6.4 a team is flagged for).
@@ -3359,7 +3361,7 @@ not on its own.
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |
 | 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; alone for everyone since #89 C (the defenders' play recognition and the linemen's pre-snap are their own) |
 | 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. No QB job since #89 B (coverage recognition took his post-snap read) |
-| 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Not wired yet (#89 step G) |
+| 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Read in 34 (busts, under 75) |
 | 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Centre: read in 10 (the protection call, #89 C). MLB and S calls: not wired yet (#89 step H) |
 | 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
 | 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away). Finishing blocks, backside effort: not wired yet (#89 T2-26) |
@@ -3423,3 +3425,27 @@ not on its own.
 sim plays: aggression, shoots gaps, reach for it, willingness, throws deep, scramble, throw away, ball hawk, hit or
 wrap, seeks contact, bounce, patience, fair catch, over the middle and goes for sack (its high end reads "Hunts
 sacks").
+
+## 34. Scheme discipline (busts)
+
+#89 step G, 2026-11-24 (`roll_busts`, passplay.cpp). **Scheme discipline** is following the play's design. Under 75
+a player can bust his assignment: chance 0.08 x (75 - scheme discipline) / 35 a play (8% at 40, 3.4% at 60), none at
+75 and up, so an unsent rating (75) changes nothing. Each player rolls once at the snap, on a stream of its own (the
+play's other random draws don't move); a bust only counts where he has that assignment on the play
+(`PassReport::busts`).
+
+- **A route cut short** (receivers, a route whose stem is 5+ yd): at 65% of the stem he breaks and runs the rest of
+  the route that much short. The QB still expects the drawn depth (his read and his throw use the drawn route).
+- **A missed assignment** (the line): he doesn't pick up a blitzer into his gap on a pass, or come off for his man
+  at the second level on a run.
+- **A run fit out of its gap** (defenders with a gap fit on a designed run): he fills 3.5 yd off his gap, away from
+  the hole.
+- **Contain lost on a boot** (an end on the boot side): he stays on the run fake 1 s longer.
+- There are no reverses in the playbook yet, so nobody can leave home on one.
+
+**Measured** (scheme 30 against 75, the rest 75): the defence's gap fits, 4.57 -> 4.73 yards a carry (run book,
+Cover 1/2/3). Passes, receivers and line at 30, 1,434 busts in 2,080 dropbacks, yet 6.06 -> 6.05 net yards a
+dropback: the QB sees a route broken short and throws elsewhere (40 of 1,961 throws went to one; 62% completed
+against 70%), and a missed pickup only matters against a blitz. Whether a pass bust should hurt more (a timing
+throw to the drawn spot, a blown base block freeing his rusher) is a design call
+(docs/handoffs/sim-ratings-wiring-plan.md).

@@ -540,3 +540,68 @@ TEST_CASE("#89 F: play fake: unsupplied every fake is a 75; a good one keeps the
     MESSAGE("play-action passes: play fake 40 " << poor.ypa() << " yd an attempt (" << poor.rate() << "), 99 " << good.ypa() << " (" << good.rate() << ")");
     CHECK(good.ypa() > poor.ypa() + 0.3);
 }
+
+TEST_CASE("#89 G: scheme discipline: unsupplied (75) nobody busts and nothing changes; at 75 and up, never")
+{
+    SkillRatings r;
+    CHECK(r.scheme_r() == 75);
+    for (int k = 0; k < 2; ++k)
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+            for (int i = 0; i < 12; ++i) {
+                PassSetup a = setup(i % 13, c, 89500 + std::uint64_t(i) * 13);
+                if (k == 1) a.run = i % int(run_book().size());
+                PassSetup b = a;
+                for (SkillRatings& x : b.receivers) x.scheme = 99;
+                for (SkillRatings& x : b.defenders) x.scheme = 80;
+                for (LinemanRatings& x : b.line) x.scheme = 75;
+                for (LinemanRatings& x : b.rush) x.scheme = 90;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.busts == 0);
+                CHECK(rb.busts == 0);
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 G: busts: short routes, missed pickups, fits out of their gap; a leaky fit costs the run defence")
+{
+    // Passes: receivers and the line at scheme 30 (16% each a play where it applies) against the even blitz mix.
+    auto passing = [](int sc, int& busts) {
+        busts = 0;
+        Tally t;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::FireZone, Coverage::Cover0})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 40; ++i) {
+                    PassSetup s = setup(play, c, 88500 + std::uint64_t(i) * 41 + std::uint64_t(play) * 3 + std::uint64_t(c) * 211);
+                    for (SkillRatings& x : s.receivers) x.scheme = sc;
+                    for (LinemanRatings& x : s.line) x.scheme = sc;
+                    const PassReport r = PassPlay(s).run();
+                    busts += r.busts;
+                    t.att += 1; // every dropback: net yards (a sack's loss, an incompletion's nothing)
+                    t.comp += r.outcome == PassOutcome::Complete;
+                    t.yards += r.outcome == PassOutcome::Interception ? -10 : double(r.yards);
+                }
+        return t;
+    };
+    int b75 = 0, b30 = 0;
+    const Tally clean = passing(75, b75), loose = passing(30, b30);
+    // Runs: the defenders at scheme 30.
+    auto running = [](int sc, int& busts) {
+        busts = 0;
+        return carries(25, 87500, [&](PassSetup& s) {
+            for (SkillRatings& x : s.defenders) x.scheme = sc;
+        });
+    };
+    int r75 = 0, r30 = 0;
+    const double tight = running(75, r75), leaky = running(30, r30);
+    MESSAGE("passes, offense at scheme 75 / 30: " << clean.ypa() << " / " << loose.ypa() << " net yd a dropback (a pick -10), completed " << clean.rate() << " / "
+                                                   << loose.rate() << " (busts " << b75 << " / " << b30 << "); runs, defence at scheme 75 / 30: "
+                                                   << tight << " / " << leaky << " yd a carry");
+    CHECK(b75 == 0);
+    CHECK(b30 > 100);
+    // Pass busts cost little as built: the QB sees a route broken short and goes elsewhere (40 of 1,961 throws went
+    // to one, 62% completed against 70%), and a missed pickup only matters against a blitz. Design calls for Rob
+    // (docs/handoffs/sim-ratings-wiring-plan.md); here only that they don't help.
+    CHECK(loose.ypa() <= clean.ypa() + 0.05);
+    CHECK(leaky > tight + 0.1);
+}

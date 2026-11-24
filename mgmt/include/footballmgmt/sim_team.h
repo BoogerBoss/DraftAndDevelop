@@ -72,7 +72,7 @@ struct Reader {
         return i >= 0 && static_cast<std::size_t>(i) < p.personality.size() ? std::clamp(p.personality[static_cast<std::size_t>(i)], 1, 20) : 10;
     }
     fsim::Scalar kg() const { return fsim::Scalar(p.body.weightLb * 0.4536); }
-    int discipline() const { return clamp100(100 - 5 * hidden("penalty_proneness")); } // 1-20 hidden, reversed
+    int penalties() const { return clamp100(100 - 5 * hidden("penalty_proneness")); } // 1-20 hidden, reversed
 };
 
 // The cards' defensive backs are "CB" and "S" ("DB" was the old single group; kept so old saves still read).
@@ -122,7 +122,8 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.coverage_footwork = x.r("coverage_footwork");
     s.flip_hips = x.r("flip_hips");
     s.coverage_recognition = x.r_or("coverage_recognition", "finding_space"); // finding space until the rename lands
-    s.discipline = x.discipline();
+    s.penalties = x.penalties();
+    s.scheme = x.r("scheme_discipline"); // #89 G
     s.blocking = x.r("blocking_in_space");
     s.consistency = x.hidden("consistency");
     s.concentration = x.hidden("concentration");
@@ -163,7 +164,8 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.power_moves = x.r("pass_block_power"); // the punch (#89 D)
     l.anchor = x.r("anchor"); // sitting down on a bull rush: the card's Anchor (#89 D; was pass block power)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
-    l.discipline = x.discipline();
+    l.penalties = x.penalties();
+    l.scheme = x.r("scheme_discipline"); // #89 G
     l.consistency = x.hidden("consistency");
     l.concentration = x.hidden("concentration");
     l.clutch = x.hidden("clutch");
@@ -190,7 +192,8 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.anchor = x.r("anchor");
     l.goes_for_sack = x.tend("goes_for_sack");
     l.finesse_moves = clamp100(x.avg({"speed_rush", "technique_rush"}));
-    l.discipline = x.discipline();
+    l.penalties = x.penalties();
+    l.scheme = x.r("scheme_discipline"); // #89 G
     l.consistency = x.hidden("consistency");
     l.concentration = x.hidden("concentration");
     l.clutch = x.hidden("clutch");

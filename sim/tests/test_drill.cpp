@@ -86,7 +86,7 @@ TEST_CASE("disciplined blockers don't hold; undisciplined ones sometimes do")
         for (std::uint64_t seed = 1; seed <= 300; ++seed) {
             DrillSetup s;
             s.blocker = LinemanRatings::overall(60, 145);
-            s.blocker.discipline = discipline;
+            s.blocker.penalties = discipline;
             s.rusher = LinemanRatings::overall(85, 120);
             s.seed = seed;
             if (PassRushDrill(s).run().outcome == DrillOutcome::Hold) ++n;
@@ -167,7 +167,7 @@ TEST_CASE("the interior pass block holds at even ratings and gives ground to a s
         const int reps = 60;
         for (int i = 0; i < reps; ++i) {
             LinemanRatings g = LinemanRatings::overall(guard, 140), t = LinemanRatings::overall(tackle, 140);
-            g.discipline = t.discipline = 75;
+            g.penalties = t.penalties = 75;
             if (anchor >= 0) g.anchor = anchor;
             World w(7000 + std::uint64_t(i) * 131);
             const Vec2 qb{-yards(7), 0};

@@ -55,6 +55,10 @@ struct SkillRatings {
     int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
     int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
     int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
+    // #89 step G: scheme discipline - following the play's design (the drawn route depth, his run fit). Under 75
+    // he can bust (busts_odds). -1 = not supplied: 75, no busts (as before).
+    int scheme = -1;
+    int scheme_r() const { return scheme < 0 ? 75 : scheme; }
     // #89 step C: routes by depth (short under 10 yd, medium 10-19, deep), the defender's breakups and picks apart,
     // and in-game recovery (energy back between plays). -1 = not supplied: route running, ball skills, stamina.
     int short_routes = -1, medium_routes = -1, deep_routes = -1;
@@ -76,7 +80,8 @@ struct SkillRatings {
             if (*v >= 0) f(*v);
     }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
-    int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
+    int penalties = 75; // penalty proneness, reversed (high = clean): grabbing a man who beat him, pushing off (hidden;
+                        // #89 G: was "discipline", renamed so it never mixes with scheme discipline)
     int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
     // Consistency (Rob 2026-11-19; docs/design/proposals/31, docs/rulebook.md section 23). Hidden,
     // 1..20, 10 = average: how often he has an off day (Game), how often he lapses on a snap, and
@@ -527,6 +532,9 @@ struct PassReport {
     Scalar time_to_throw = -1;     // s
     Scalar throw_speed = 0;        // the QB's speed as the ball comes out, m/s (#89 E: a moving throw)
     bool moving_throw = false;     // ... over kMovingThrow (0.5 m/s): throw on the run applies
+    int busts = 0;                 // #89 G: assignments busted this play (a route cut short, a fit out of its gap, contain
+                                   // lost on a boot, a lineman's missed pickup)
+    bool target_busted = false;    // ... the receiver thrown to had broken his route short
     Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
     Scalar separation_now = -1;    // m: ... the plain distance at the throw
     Scalar separation_catch = -1;  // m: ... when the ball reaches him (or lands): NFL Next Gen Stats' separation
@@ -1082,6 +1090,13 @@ private:
     std::array<int, 7> pa_bite_to_{};     // ... and sees it's a pass (tick); 0 = he doesn't bite
     Scalar pa_hole_y_ = 0;               // play-action: where the fake goes (m across)
     std::array<int, 4> pa_read_tick_{};  // play-action: when each defensive lineman reads pass (tick)
+    // #89 G: this play's busts (rolled once, on their own stream - roll_busts).
+    std::array<bool, 5> bust_route_{};   // a receiver who breaks his route short
+    std::array<bool, 5> bust_ol_{};      // a lineman who misses his pickup
+    std::array<bool, 5> bust_on_{};      // ... and has broken it short: he runs bust_paths_ (the QB still reads paths_)
+    std::array<std::vector<Vec2>, 5> bust_paths_;
+    void roll_busts();
+    bool ol_busted(BodyId b) const;
     Scalar boot_y_ = 0;                  // a bootleg: where the QB rolls out to (m across), 0 none
     std::array<bool, 5> seal_done_{};    // ... he lost his man (slipped): a receiver's stalk from there
     std::array<std::unique_ptr<RushPair>, 5> seal_pair_; // ... his block once hands lock

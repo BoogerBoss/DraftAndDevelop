@@ -1839,6 +1839,12 @@ std::vector<Row> rows()
         for (LinemanRatings& r : t.line) up(r);
     });
     add("anticipation", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::anticipation));
+    // #89 G: scheme discipline (unsent, 75: no busts; the effect of +20 is nil by design - this row checks it -20).
+    add("scheme discipline -20 (#89 G)", "Mike", "opponent yards a carry", &G::opp_ypc, 1, [](Team& t, bool u) {
+        t.defenders[4].scheme = t.defenders[4].scheme_r() - 20;
+        if (u)
+            for (SkillRatings& r : t.backers) r.scheme = r.scheme_r() - 20;
+    });
     add("pre-snap (#89 C)", "centre", "sacks taken", &G::sacks_allowed, -1, [](Team& t, bool) { t.line[2].presnap = t.line[2].presnap_r() + 20; });
     add("balance", "left guard", "sacks taken", &G::sacks_allowed, -1, guard(&LinemanRatings::balance));
     // A defensive tackle (unit: the four rushers) and the left end (unit: both ends).

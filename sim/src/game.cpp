@@ -2094,8 +2094,8 @@ bool Game::presnap_foul()
     if (!r.penalties) return false;
     const int o = state_.offense, d = 1 - o;
     Scalar ol = 0, dl = 0;
-    for (const LinemanRatings& l : setup_.teams[std::size_t(o)].line) ol += foul_proneness(l.discipline) / 5;
-    for (const LinemanRatings& l : setup_.teams[std::size_t(d)].rush) dl += foul_proneness(l.discipline) / 4;
+    for (const LinemanRatings& l : setup_.teams[std::size_t(o)].line) ol += foul_proneness(l.penalties) / 5;
+    for (const LinemanRatings& l : setup_.teams[std::size_t(d)].rush) dl += foul_proneness(l.penalties) / 4;
     // Influence (section 28): x (1 - influence_fouls x edge) for each side.
     auto inf_k = [&](int t, bool off_side) {
         const CoachingContext& c = setup_.teams[std::size_t(t)].coaching;
