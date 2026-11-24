@@ -44,11 +44,11 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 | QB | QB | Malachi Farnwin | 31 | 67 | 67 | Pocket passer | 6'3" / 252 | Grinder | a steady career curve | Tionesta A&M |
 | QB | QB | Bo Morford | 23 | 61 | 75 | Pocket passer | 6'6" / 221 | Coaster | early peak | Granite Falls College |
 | RB | HB | Laandre Carrdale | 32 | 68 | 69 | Workhorse back | 5'10" / 212 | Professional | late peak | Cimarron Tech |
-| RB | Third-down back | Nick Branmont | 24 | 64 | 68 | Speed back | 5'8" / 207 | Coaster | a steady career curve | Golden Strait University |
-| RB | Goal-line back | Elvis Aldland | 25 | 61 | 63 | Speed back | 5'9" / 193 | Professional | a steady career curve | Two Rivers College |
+| RB | Third-down back | Nick Branmont | 24 | 64 | 68 | Elusive back | 5'8" / 207 | Coaster | a steady career curve | Golden Strait University |
+| RB | Goal-line back | Elvis Aldland | 25 | 61 | 63 | Elusive back | 5'9" / 193 | Professional | a steady career curve | Two Rivers College |
 | FB | Fullback | Wesley Aldridge | 34 | 65 | 66 | Lead blocker | 6'1" / 257 | Steady | aged slowly | Harbor Point College |
-| WR | Boundary | Ace Little | 33 | 82 | 82 | Possession receiver | 6'1" / 181 | Professional | a steady career curve | Cornbelt A&M |
-| WR | Slot | Riley Shelcombe | 33 | 71 | 72 | Possession receiver | 6'2" / 232 | Grinder | early peak | Sleeping Bear State |
+| WR | Boundary | Ace Little | 33 | 82 | 82 | Deep threat | 6'1" / 181 | Professional | a steady career curve | Cornbelt A&M |
+| WR | Slot | Riley Shelcombe | 33 | 71 | 72 | Route runner | 6'2" / 232 | Grinder | early peak | Sleeping Bear State |
 | WR | Boundary | Valentin Gallagher | 27 | 67 | 69 | Route runner | 6'2" / 230 | Steady | late peak | Narragansett State |
 | WR | Boundary | Jonathan Gladman | 27 | 67 | 70 | YAC threat | 5'10" / 185 | Hothead | a big ceiling | Heartwood University |
 | WR | Gadget | Benjamin Camcott | 29 | 67 | 69 | Route runner | 6'0" / 184 | Locker-room cancer | a steady career curve | Granite Peaks University |
@@ -70,7 +70,7 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 | DL | RDE | Quinn Melberg | 38 | 78 | 78 | Power rusher | 6'2" / 273 | Hothead | arrived ready, late peak, faded fast | Staked Plains University |
 | DL | DT | Jude Norwin | 32 | 75 | 76 | Run stuffer | 6'7" / 315 | Grinder | arrived ready, early peak | Cornbelt A&M |
 | DL | RDE | Conner Ralworth | 29 | 73 | 74 | Power rusher | 6'3" / 312 | Steady | a steady career curve | Hudson Valley State |
-| DL | NT | Jerome Darberg | 29 | 66 | 67 | Penetrator | 6'2" / 302 | Mercenary | late bloomer, long prime | Gila Valley University |
+| DL | NT | Jerome Darberg | 29 | 66 | 67 | Run stuffer | 6'2" / 302 | Mercenary | late bloomer, long prime | Gila Valley University |
 | Edge | Edge | Tanner Woodhurst | 29 | 83 | 85 | Speed rusher | 6'3" / 245 | Steady | a big ceiling | Great Lakes University |
 | Edge | Edge | DaVaun Wilcombe | 29 | 70 | 72 | Speed rusher | 6'6" / 278 | Competitor | a steady career curve | Ironbelt University |
 | Edge | Rush specialist | Jayvaun Chaney | 29 | 66 | 67 | Speed rusher | 6'4" / 260 | Steady | a steady career curve | Cornbelt A&M |
@@ -78,7 +78,7 @@ _North-woods grinders; patient, defensive, outdoor stadium_
 | LB | Sub linebacker | DaVaun Buckley | 30 | 78 | 80 | Coverage backer | 6'2" / 222 | Diva | arrived ready, late peak, short prime | Canadian Breaks University |
 | LB | MIKE | Nathanael Lindley | 37 | 76 | 76 | Field general | 6'4" / 255 | Steady | late bloomer | Great Lakes University |
 | LB | SAM | Ralph Leaman | 34 | 76 | 76 | Field general | 6'2" / 231 | Mercenary | a big ceiling | Cimarron Tech |
-| LB | WILL | Zaire Greenwood | 29 | 67 | 68 | Run stopper | 6'4" / 247 | Steady | early peak | Blue Ridge University |
+| LB | WILL | Zaire Greenwood | 29 | 67 | 68 | Sideline chaser | 6'4" / 247 | Steady | early peak | Blue Ridge University |
 | LB | MIKE | James Burnett | 28 | 64 | 67 | Sideline chaser | 6'3" / 243 | Coaster | late peak | Gila Valley University |
 | CB | Outside | Cullen Eastmont | 31 | 84 | 84 | Press man | 6'0" / 201 | Steady | arrived ready | Pacific Crest University |
 | CB | Outside | Dwayne Goldden | 38 | 78 | 78 | Speed corner | 5'10" / 197 | Steady | short prime, faded fast | Sonoran State |

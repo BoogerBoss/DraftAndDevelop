@@ -19,13 +19,100 @@
   // -1 instead of -2. Normal(0, sd), clamped to +/- max board points.
   "positionalValueSd": 0.8,
   "positionalValueMax": 2.0,
-  // labels: a label applies when all its conditions hold (scale >= value, or <= with a "-" prefix)
+  // #44 A5 labels: a label applies when all its conditions hold (scale >= value, or <= with a "-" prefix); its
+  // strength is how far past the thresholds he sits (summed). A GM shows the strongest one or two (maxLabels);
+  // "Balanced" only when nothing applies. Theme labels (A2) come from the sliders (`themes` below).
+  "maxLabels": 2,
   "labels": [
-    { "label": "Gambler",         "when": { "aggressive": 14, "trades_picks": 13 } },
-    { "label": "Moneyball",       "when": { "analytics": 14, "-fa_spender": 7 } },
-    { "label": "Old guard",       "when": { "-analytics": 6, "-ruthless": 7 } },
-    { "label": "Patient builder", "when": { "-win_now": 7, "-trades_picks": 7 } },
-    { "label": "All in",          "when": { "win_now": 15, "fa_spender": 13 } },
-    { "label": "Ruthless",        "when": { "ruthless": 15 } }
-  ]
+    { "label": "Gambler",          "when": { "aggressive": 13, "trades_picks": 11 } },
+    { "label": "Moneyball",        "when": { "analytics": 13, "-fa_spender": 9 } },
+    { "label": "Old guard",        "when": { "-analytics": 8, "-ruthless": 8 } },
+    { "label": "Patient builder",  "when": { "-win_now": 8, "-trades_picks": 9 } },
+    { "label": "All in",           "when": { "win_now": 14, "fa_spender": 12 } },
+    { "label": "Ruthless",         "when": { "ruthless": 14 } },
+    { "label": "Draft trader",     "when": { "-draft_lean": 6 } },
+    { "label": "Aggressive mover", "when": { "draft_lean": 16 } }
+  ],
+
+  // #44 A1: each scale = 10.5 + leanPoints x lean (capped at +/-leanMax) + a roll N(0, noisePoints) (about half
+  // each), kept to 1-20. lean = the sum of weight x source: a trait or another scale ("scale:x", seeded first)
+  // as (value - 10.5) / 4.5; "age" as (age - 52) / 8; "bg:<background>" 1 when it's his; "firstTime" 1 for a
+  // first-time GM (stand-in until #16's careers: under firstTimeAge); "owner:<scale>" the owner's scale as a trait.
+  // Mentors: mentorShare of GMs came from another GM's front office (a stand-in for #67's trees); each scale and
+  // slider moves mentorPull of the way to his mentor's.
+  "seed": {
+    "leanPoints": 3.5, "noisePoints": 3.2, "leanMax": 1.6, "firstTimeAge": 46, "mentorShare": 0.4, "mentorPull": 0.4,
+    // the stand-in background (#68): his career path
+    "backgrounds": [ { "id": "scouting", "weight": 0.35 }, { "id": "coaching", "weight": 0.25 }, { "id": "cap", "weight": 0.25 }, { "id": "analytics", "weight": 0.15 } ],
+    "order": ["win_now", "analytics", "ruthless", "aggressive", "trades_picks", "fa_spender", "draft_lean"],
+    "scales": {
+      "win_now":      { "age": 0.5, "competitiveness": 0.5, "firstTime": -0.6, "owner:horizon": -0.3 },
+      "analytics":    { "bg:analytics": 1.3, "bg:cap": 0.5, "bg:scouting": -0.6, "bg:coaching": -0.6, "age": -0.4, "coachability": 0.3 },
+      "ruthless":     { "loyalty": -0.8, "ego": 0.4 },
+      "aggressive":   { "competitiveness": 0.5, "resilience": 0.3, "financial_ambition": 0.3 },
+      "trades_picks": { "bg:scouting": -0.8, "resilience": -0.4, "scale:win_now": 0.4 },
+      "fa_spender":   { "bg:cap": -0.8, "owner:spending": 0.5 },
+      "draft_lean":   { "scale:aggressive": 0.6, "scale:analytics": -0.6 }
+    }
+  },
+
+  // #44 A2: positional sliders seeded from the man: his background (and, for coaches, his side of the ball), his
+  // strongest scheme leans (x lean / 3) and his mentor, plus noise N(0, noise); then centred on his own average (they
+  // say what he values more or less than the rest, so the league's pay stays near the baseline) and kept to +/-max.
+  "positional": {
+    "groups": ["QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "CB", "S"],
+    "noise": 0.6, "max": 2.0,
+    "background": {
+      "coaching_offence": { "OL": 0.6, "QB": 0.3, "RB": 0.3 },
+      "coaching_defence": { "DL": 0.6, "Edge": 0.5, "LB": 0.3 },
+      "cap":              { "QB": 0.5, "RB": -0.5 },
+      "analytics":        { "QB": 0.6, "CB": 0.3, "S": 0.2, "RB": -0.7 },
+      "scouting":         {}
+    },
+    "schemes": {
+      "air_raid":   { "WR": 0.7, "QB": 0.4 }, "spread": { "QB": 0.5, "WR": 0.3 }, "power_run": { "OL": 0.7, "RB": 0.5, "TE": 0.3 },
+      "zone_run":   { "OL": 0.5, "RB": 0.3 }, "west_coast": { "TE": 0.3, "WR": 0.3 },
+      "two_gap":    { "DL": 0.7, "Edge": 0.3 }, "pressure": { "Edge": 0.6, "LB": 0.4 }, "cover3": { "S": 0.3, "LB": 0.2 },
+      "tampa2":     { "LB": 0.4, "DL": 0.3, "S": 0.2 }, "two_high": { "CB": 0.4, "S": 0.4 }, "multiple": {}
+    },
+    // A2 money: what he pays for a position moves perPoint a slider point (+/-maxShift at the ends) on his price
+    // limit, offers and extension appetite
+    "pricePerPoint": 0.04, "priceMax": 0.08
+  },
+
+  // A2 themes: read from the sliders, never set. A theme applies when the named groups' mean sits at least `above`
+  // over the mean of the rest; the strongest theme becomes a label when it clears it.
+  "themes": [
+    { "label": "Builds in the trenches", "groups": ["OL", "DL", "Edge"], "above": 0.9 },
+    { "label": "Quarterback first",      "groups": ["QB"], "above": 1.5 },
+    { "label": "Speed and space",        "groups": ["WR", "CB", "S"], "above": 0.9 },
+    { "label": "Defence first",          "groups": ["DL", "Edge", "LB", "CB", "S"], "above": 0.7 },
+    { "label": "Ball control",           "groups": ["OL", "RB", "TE"], "above": 0.9 }
+  ],
+
+  // #44 A4 scheme leans: a lean per family (-3..+3), most near 0: N(0, sd), plus a strong lean (strongLean) toward
+  // one family on each side with strongShare (ex-coaches of that side more often: coachStrongShare), plus his
+  // mentor's pull. His strongest lean at strongFrom or more is his preference. Hiring a head coach picks schemes with
+  // weight x exp(pickPerLean x lean); a strong preference weights scheme fit more (fitPerLean per point of his
+  // strongest lean on that side, on #3's fit weight).
+  "schemes": { "sd": 0.7, "strongShare": 0.45, "coachStrongShare": 0.8, "strongLean": 2.5, "max": 3.0, "strongFrom": 2.0, "pickPerLean": 1.2, "fitPerLean": 0.1 },
+
+  // #44 A3 draft method through #9's value: the need bonus is the audit's need at his group at the GM's horizon
+  // (this season's hole at his Y1 weight, later seasons at the rest, both x needScale); character risk (the
+  // prospect's professionalism as his board reads it under characterFrom) costs characterPoints x the GM's
+  // intolerance (his professionalism and caution over 10, minus his ego's tolerance); small-school prospects are
+  // trusted less by old-school GMs (smallSchoolPoints x (10 - analytics) / 10).
+  "draft": { "needScale": 2.2, "characterFrom": 9, "characterPoints": 3.0, "smallSchoolPoints": 0.6 },
+
+  // #44 A7 drift, once a season after the playoffs: each push is an odd (|push| as a chance of a step), at most
+  // +/-1 a season on each scale and slider, scaled by his coachability ((coachability + 5) / 15); after a bad season
+  // high ego resists (x egoResist when ego >= 15). Pushes (placeholders):
+  // - results: (expected rank - final rank) / teams x results on win_now (a surprise winner pushes up, a flop down;
+  //   a missed owner goal adds ownerMiss toward the owner's horizon);
+  // - his own bets (#72): his deals' hindsight against his signing view on aggressive / fa_spender (bets);
+  // - the owner: (owner spending - fa_spender) x ownerPull on fa_spender, (owner horizon) on win_now;
+  // - the head coach's schemes: schemeLeans move coachPull toward the families his team runs;
+  // - positions: draft picks of the last three classes that became starters (or busted) push their group's slider;
+  // - age: over ageFrom, win_now + aging and aggressive - aging.
+  "drift": { "results": 1.8, "ownerMiss": 0.3, "bets": 0.5, "ownerPull": 0.03, "coachPull": 0.3, "positionPerHit": 0.15, "aging": 0.15, "ageFrom": 58, "egoResist": 0.5 }
 }

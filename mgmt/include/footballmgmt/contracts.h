@@ -41,7 +41,9 @@ Money next_cap_budget(const World& w, const std::string& team);
 double cash_floor_pace(const World& w, const std::string& team);
 bool top51_now(const World& w);
 int cap_season(const World& w); // the league year the cap books are in today
-Money release_saving(const World& w, const std::string& playerId); // cap hit this season less the dead money a release now creates
+Money release_saving(const World& w, const std::string& playerId);
+// #45 A9: "this season: $X of $Y (N weeks left)" for a mid-season contract ("" for a full season)
+std::string proration_line(const World& w, const std::string& playerId); // cap hit this season less the dead money a release now creates
 
 // --- building contracts (pure: nothing changes until sign / attach)
 struct ContractTerms {
@@ -58,6 +60,7 @@ struct ContractTerms {
 Contract build_contract(const World& w, const Player& p, const std::string& team, const std::string& kind, int firstSeason, const ContractTerms& t);
 Contract rookie_contract(const World& w, const Player& p, const std::string& team, int round, int overallPick, int season);
 Contract udfa_contract(const World& w, const Player& p, const std::string& team, int season);
+Contract udfa_contract(const World& w, const Player& p, const std::string& team, int season, Money bonus); // #40 A8: the scramble's bid
 Contract minimum_contract(const World& w, const Player& p, const std::string& team, int season, int years = 1, const std::string& kind = "minimum");
 Contract practice_squad_contract(const World& w, const Player& p, const std::string& team, int season);
 // The terms an AI GM offers a veteran at market value (MG20 negotiation moves them).
@@ -76,7 +79,24 @@ void on_release(World& w, const std::string& team, const std::string& playerId, 
 void on_claim(World& w, const std::string& newTeam, const std::string& playerId);
 std::string designate_post_june1(World& w, const std::string& team, const std::string& playerId);
 std::string restructure(World& w, const std::string& team, const std::string& playerId, Money amount, int voidYears = 0);
-std::string extend_contract(World& w, const std::string& team, const std::string& playerId, int addYears, Money newApy, Money bonus);
+// #40 A2 Extension (the pro word): new money from next season, tearing up and replacing any years he has left
+// ("replaces his last 2 years, adds 3; new money $84M"); `years` = the new deal's seasons from next season (at least
+// one more than he has left). Signing bonus prorated over the new length from the signing season.
+std::string extend_contract(World& w, const std::string& team, const std::string& playerId, int years, Money newApy, Money bonus);
+// The Extension's info line before it's done: what it replaces, adds and the new money.
+std::string extension_line(const World& w, const std::string& playerId, int years, Money newApy, Money bonus);
+// #40 A2 Rework: no new years. A raise (added to every real year's base from this season), added full guarantees (on
+// this season's and later base, up to `addGuarantee`), or a pay cut (base down, never below the minimum or a guarantee).
+struct Rework { Money raise = 0, addGuarantee = 0, payCut = 0; };
+std::string rework_contract(World& w, const std::string& team, const std::string& playerId, const Rework& r);
+// #40 A2 the rules: a rookie deal is locked until after the last regular-season game of his
+// `rookieExtensionAfterYears`-th season; a raise (Extension or Rework raise) only 12 months after the last one, except a
+// deal's first renegotiation. Each returns "" when allowed, else why (the ⓘ reason).
+std::string rookie_deal_lock(const World& w, const Contract& c);
+std::string raise_lock(const World& w, const Contract& c);
+// The three kinds of deal for his Contract tab, each allowed or not with its ⓘ reason: extension | rework | restructure.
+struct DealKind { std::string kind; bool allowed = false; std::string why; };
+std::vector<DealKind> deal_kinds(const World& w, const std::string& team, const std::string& playerId);
 // Trade: the old team keeps (accelerates) the remaining proration; the new team takes the rest.
 std::string move_contract_in_trade(World& w, const std::string& from, const std::string& to, const std::string& playerId);
 std::string exercise_fifth_year_option(World& w, const std::string& team, const std::string& playerId, bool exercise);

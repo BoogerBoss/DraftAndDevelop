@@ -431,6 +431,8 @@ CoachingRecord coaching_record(const World& w, const std::string& team)
         const Staff* co = off ? oc : dc;
         (off ? r.influenceOff : r.influenceDef) = !pcs.empty() ? inf / static_cast<double>(pcs.size()) : co ? effective_rating(w, *co, "influence") : 10.0;
     }
+    const double st = duty_rating(w, team, "special_teams");
+    r.specialTeams = st < 0 ? 10.0 : st;
     if (hc) {
         r.influenceHc = effective_rating(w, *hc, "influence");
         r.hc = caller_of(hc);
@@ -453,7 +455,8 @@ Json coaching_record_json(const CoachingRecord& r)
                 {"situationalOff", r1(r.situationalOff)}, {"situationalDef", r1(r.situationalDef)},
                 {"influenceHc", r1(r.influenceHc)}, {"influenceOff", r1(r.influenceOff)}, {"influenceDef", r1(r.influenceDef)},
                 {"offCaller", caller(r.offCaller)}, {"defCaller", caller(r.defCaller)},
-                {"hcGameManagement", r1(r.hcGameManagement)}, {"hcPlayCalling", r1(r.hcPlayCalling)}, {"headCoach", caller(r.hc)}};
+                {"hcGameManagement", r1(r.hcGameManagement)}, {"hcPlayCalling", r1(r.hcPlayCalling)}, {"headCoach", caller(r.hc)},
+                {"specialTeams", r1(r.specialTeams)}};
 }
 
 Json staff_chart_json(const World& w, const std::string& team)

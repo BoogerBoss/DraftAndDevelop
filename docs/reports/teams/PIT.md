@@ -6,7 +6,7 @@ _Steel-town trenches; "built, not bought"_
 
 - **Division:** East Capital · founded 1946 · rival: Cleveland Iron
 - **Stadium:** Allegheny Works (local name) · open · grass · 68000 seats
-- **City:** Pittsburgh, USA · UTC-5 · 230 m · humid continental · market M · tax medium
+- **City:** Pittsburgh, USA · UTC-5 · 230 m · humid continental · market M · tax low
 - **2027:** 9-7 (358–343), playoff seed 4 · roster strength 3.0
 
 ## Staff
@@ -52,7 +52,7 @@ _Steel-town trenches; "built, not bought"_
 | WR | Slot | Marco Spencer | 34 | 76 | 77 | Route runner | 5'11" / 180 | Steady | early peak, aged slowly | Chihuahuan State |
 | WR | Boundary | Bud Medard | 24 | 75 | 82 | Deep threat | 5'9" / 177 | Steady | early peak | Platte River University |
 | WR | Boundary | Jalin Marburn | 27 | 61 | 64 | YAC threat | 5'11" / 211 | Competitor | late peak | Ironbelt University |
-| WR | Gadget | Ari Hollberg | 28 | 61 | 62 | Possession receiver | 6'0" / 186 | Professional | a steady career curve | Pinebarren State |
+| WR | Gadget | Ari Hollberg | 28 | 61 | 62 | YAC threat | 6'0" / 186 | Professional | a steady career curve | Pinebarren State |
 | TE | Inline | Gustavo Midby | 26 | 80 | 80 | Traditional TE | 6'3" / 251 | Grinder | arrived ready, faded fast | Blue Ridge University |
 | TE | Flex | Penei Darberg | 30 | 66 | 66 | Pass catcher | 6'6" / 271 | Free spirit | arrived ready, what you saw was what you got | Bearcreek College |
 | TE | Inline | Huck Kirkdale | 27 | 61 | 63 | Move TE | 6'5" / 249 | Coaster | faded fast | Sonoran State |
@@ -99,7 +99,7 @@ _Steel-town trenches; "built, not bought"_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Jarell Blackings | 24 | 50 | 64 | Pocket passer | 6'3" / 218 | Steady | a big ceiling | Raritan State |
-| RB | HB | Quinjuan Shannon | 22 | 56 | 68 | Speed back | 5'10" / 195 | Steady | a steady career curve | Highland Mesa College |
+| RB | HB | Quinjuan Shannon | 22 | 56 | 68 | Elusive back | 5'10" / 195 | Steady | a steady career curve | Highland Mesa College |
 | RB | HB | Sullivan Talhurst | 22 | 53 | 63 | Speed back | 5'10" / 209 | Diva | a steady career curve | Osage State |
 | RB | HB | Coby Ellworth | 23 | 50 | 54 | Speed back | 5'11" / 210 | Grinder | a steady career curve | Brazos Valley University |
 | WR | Boundary | Ford Winby | 23 | 58 | 63 | Deep threat | 6'2" / 210 | Coaster | faded fast | Delmarva A&M |
@@ -110,7 +110,7 @@ _Steel-town trenches; "built, not bought"_
 | LB | WILL | Kareem Fenlow | 23 | 62 | 65 | Sideline chaser | 6'4" / 233 | Professional | a steady career curve | Quabbin Tech |
 | LB | MIKE | Owen Penlow | 25 | 56 | 86 | Sideline chaser | 6'3" / 249 | Grinder | late bloomer, a big ceiling | Lolo Pass State |
 | CB | Outside | Chukwuma Buckner | 23 | 64 | 75 | Speed corner | 5'10" / 186 | Competitor | a steady career curve | Delmarva A&M |
-| S | Single high | Shanarius Whitell | 24 | 64 | 70 | Robber | 6'3" / 220 | Steady | faded fast | Sweetwater State |
+| S | Single high | Shanarius Whitell | 24 | 64 | 70 | Centre fielder | 6'3" / 220 | Steady | faded fast | Sweetwater State |
 | S | Single high | Terrius Dorland | 24 | 57 | 62 | Centre fielder | 6'1" / 207 | Mercenary | a steady career curve | Saguaro State |
 | S | Single high | Franklin Aldberg | 25 | 55 | 59 | Centre fielder | 6'1" / 205 | Steady | late peak, short prime | Fox River State |
 | S | Single high | Dean Bradstone | 22 | 52 | 66 | Centre fielder | 6'1" / 209 | Mercenary | a steady career curve | Raritan State |

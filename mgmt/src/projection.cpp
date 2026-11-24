@@ -1,4 +1,6 @@
 #include "footballmgmt/projection.h"
+#include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/tendencies.h"
 
 #include <algorithm>
 #include <cmath>
@@ -66,8 +68,8 @@ Projection build(const World& w, const std::string& team, const Player& p)
     const Curve cv = curve_of(w, p);
     // his role overall here: the belief plus how his grades fit this team's schemes
     double fit = 0;
-    if (!team.empty() && w.teams.count(team) && !w.teams.at(team).roleSnaps.empty()) fit = w.schemes.fitWeight * (scheme_fit(w, team, p) - p.overall);
-    double r = b.overall + fit;
+    if (!team.empty() && w.teams.count(team) && !w.teams.at(team).roleSnaps.empty()) fit = w.schemes.fitWeight * gm_fit_weight(w, team) * (scheme_fit(w, team, p) - p.overall); // #44 A4: a strong scheme lean weights fit more
+    double r = b.overall + fit + style_fit_points(w, team, p); // #74 A7: his style against the team's schemes
     // AV6 (#9 section 9) the analytics scale: how far the view moves with production (last season's per-snap output
     // against what his rating predicts) rather than the scouts' eye; analytics GMs also read steeper age curves
     const Json& A = w.valuationData.at("value").at("analytics");

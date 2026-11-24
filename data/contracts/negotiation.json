@@ -11,7 +11,7 @@
     "loyalty":         { "effect": 0.08, "note": "his original team gets a discount" },
     "climate":         { "effect": 0.04 },
     "market":          { "effect": 0.04 },
-    "taxes":           { "effect": 0.05, "note": "high-tax cities pay more" },
+    "taxes":           { "effect": 0.06, "note": "high-tax cities pay more (#45 A8: up to about 6 % for a player who cares most)" },
     "coaching_style":  { "effect": 0.03 },
     "scheme_fit":      { "effect": 0.03 },
     "home_country":    { "effect": 0.06 },
@@ -36,7 +36,11 @@
   // seasons; under the daily-fine rules most report and refuse to practise (hold in): only ambition >=
   // `holdOutAmbition` with professionalism <= `holdOutMaxProfessionalism` stays away.
   "holdout": { "marketRatio": 2.0, "minOverall": 82, "maxYearsLeft": 2, "ambitionMin": 14, "teamExtendChance": 0.85,
-               "minAccrued": 3, "holdOutAmbition": 17, "holdOutMaxProfessionalism": 8 },
+               "minAccrued": 3, "holdOutAmbition": 17, "holdOutMaxProfessionalism": 8,
+               "inSeasonChance": 0.04, "inSeasonMaxWeeks": 6, "forfeitPerDay": 0.0025 },
+  // #40 A9: a holdout rarely (inSeasonChance) lasts past the cut-down, 1..inSeasonMaxWeeks weeks; each day away forfeits
+  // forfeitPerDay of this season's prorated bonus (credited to the team's cap next season); players set to hold out
+  // skip the mandatory minicamp and are fined figures.json fineMinicamp (the team keeps it).
   // MG24M: AI teams extend young core starters early, from the end of a player's third season (the rules'
   // first chance), before camp: overall >= minOverall, age <= maxAge, on his rookie deal. Chance per camp
   // = chance x (1 - ruthlessPerPoint x (ruthless - 10)) x (1 + capPlanningPerPoint x (GM cap_management - 10)).
@@ -72,9 +76,11 @@
   "roomExtension": { "roomFrom": 0.12, "keepShare": 0.05, "behindPace": 0.97, "minOverall": 70, "maxAge": 28, "yearsLeftMax": 2,
                      "maxPerTeam": 4, "priceLimit": 1.15, "nextCapShare": 0.95 },
   "coreExtension": { "fromAccrued": 3, "minOverall": 78, "maxAge": 27, "chance": 0.7, "ruthlessPerPoint": 0.04, "capPlanningPerPoint": 0.02 },
-  // Cooling-off (our own rule, P10): no new contract (extension) within rules.contractCooldownWeeks of
-  // signing one; restructures are allowed.
+  // "I just signed" (#40 A2, was our own cooling-off rule P10): within rules.contractCooldownWeeks of signing, a player
+  // refuses new talks unless his financial ambition is justSigned.ambitionFrom or more (his choice, not a rule);
+  // restructures are allowed. The league rule on top (contracts.h raise_lock): a raise only 12 months after the last.
   "coolingOff": true,
+  "justSigned": { "ambitionFrom": 15 },
   // AV5 (#9 section 8, Rob 2026-11-20): talks with memory. Agents: `agents` of them (each player's is fixed by a hash),
   // styles by styleShare. The opening ask = his ask x (1 + inflation by style (a seeded point in the range) + leverage:
   // contractYear, star (overall >= starFrom), a hot market (the FA market's M - 1)). Rounds by style, +1 / -1 with a High
@@ -99,7 +105,7 @@
     // #42 fixes (Rob 2026-11-21, 09 5a): opening day's cooling-off is openingDayHours (6; was a day); a close offer earns
     // closeExtraRounds (once per talk; later close offers use a round)
     "coolingDays": { "extension": 28, "freeAgency": 2 }, "openingDayHours": 6, "closeExtraRounds": 1,
-    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6 },
+    "ai": { "readNoise": 0.08, "openCut": 0.03, "openCutPerRating": 0.002, "maxUnder": 0.2, "maxRounds": 6, "roleTermFrom": 18 }, // roleTermFrom (#45 A6): AI GMs write in a role term for players whose playing-time preference is this or more
     // AV6: agents start a step warmer with a GM whose relationships rating is warmFrom+, a step cooler at coolTo or below.
     "warmFrom": 16, "coolTo": 4
   }

@@ -142,7 +142,7 @@ about **4 + 0.35 × Organisation** (7.5 at 10), split by the job's **focus**:
 | TV (starters) | +1 a week, up to the starter floor | | |
 | Free-agent talks | | +10 on preferences | |
 | Your physical (signed, traded, claimed) or a visit's exam | | | **to 100 %**; without your own physical, medical **caps at 90 %** (Rob 2026-11-20). The scouting report shows it as a requirement: "Medical 90 %: needs our physical for 100 %" |
-| Your own player | camp +8 a week; season +3 (by exposure) | camp +6; season +2; camp-opening meeting and exit interview +10 each | 100 % |
+| Your own player | camp +8 a week; season +3 (by exposure) | camp +6; season +2; camp-opening meeting and end-of-season interview +10 each | 100 % |
 
 **Access (Rob 2026-11-20, to tune):** how easy it is to gather film and information on him multiplies **scout weeks
 only** (tape, background, records):

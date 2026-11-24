@@ -69,6 +69,8 @@ constexpr Scalar kCoveredWindow = Scalar(0.8); // QB realism Q2: a window this t
 constexpr Scalar kSeeCovered = Scalar(0.8);    // QB realism Q2: s x (1 - progressions) to see a read is covered and move on (+0.1)
 constexpr Scalar kStarGap = Scalar(0.10);      // QB realism Q3: how much better (quality) a receiver must be to be his star
 constexpr Scalar kTrust = Scalar(1.6);   // the window bar: - x (receiver quality - 0.75) m
+constexpr Scalar kHotDepth = Scalar(2.0); // pass timing step 4: a hot candidate this far past the line will do (yd; was 3)
+constexpr Scalar kHitch = Scalar(0.25);       // pass timing step 4: rhythm / deep drops throw the first read off a hitch this long after the set (s)
 constexpr Scalar kCheckdownWait = Scalar(1.5); // #34 step 2b: the checkdown waits this long after the set (s; was 1.1)
 constexpr Scalar kDeepLook = Scalar(0.8);      // #74: throws deep moves that wait by up to 0.4 s either way (research 0.4 x r; est. wider)
 constexpr Scalar kDeepBar = Scalar(1.6); // the window bar for 20+ air yards (#34 step 2b tried 1.2: sacks fell to 1.9 a game)
@@ -379,7 +381,9 @@ void PassPlay::start_step(Scalar at)
     // He doesn't see the help (#34 fix pass): with chance kBlindRate x (1 - decisions)^2 this step
     // is blind - for each receiver he judges, he misses the help defender in that throwing lane
     // (unseen_for) and judges the window as if that man weren't there.
-    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r);
+    // Evening the ends (Rob 2026-11-22, tendencies Q3): a checkdown QB (throws deep 0) misses the help half as
+    // often, a gunslinger (100) half again as often - x(0.5 + throws deep).
+    const Scalar p_blind = kBlindRate * (1 - r) * (1 - r) * (Scalar(0.5) + unit(setup_.qb.throws_deep));
     blind_ = p_blind > 0 && rng01() < p_blind; // (no roll at 100: a perfect reader)
 }
 
@@ -548,7 +552,10 @@ void PassPlay::presnap_read()
             if (clear) star_ = s;
         }
     }
-    start_step(set_time(c));
+    // The hitch (pass timing step 4): on a rhythm or deep drop the first read is thrown off the hitch,
+    // kHitch s after the set, not as the back foot lands.
+    const bool hitch = setup_.full_line && c.set_time <= 0 && c.drop != Drop::Quick;
+    start_step(set_time(c) + (hitch ? kHitch : Scalar(0)));
 }
 
 // 12 2.8: fooled by a disguise, he sees the rotation 0.15 + 0.35 x (1 - recognition) s after a
@@ -596,7 +603,7 @@ Input PassPlay::read_qb_ai()
     // The drop (12 4.1-4.2): his set depth, and a hitch (a yard up) each time he moves to the next
     // read on a rhythm or deep drop.
     const Scalar hitch = c.drop == Drop::Quick ? Scalar(0) : static_cast<Scalar>(steps_used_);
-    Input move = pocket_move(max(Scalar(5.5), drop_depth(c.drop) - hitch));
+    Input move = pocket_move(max(kHitchFloor, drop_depth(c.drop) - hitch));
     const Scalar t = w_.time();
     const Scalar r = unit(setup_.qb.decisions), pr = unit(setup_.qb.progressions_r()), rec = unit(setup_.qb.recognition_r());
     const Scalar set = set_time(c) + set_delay_;
@@ -655,7 +662,9 @@ Input PassPlay::read_qb_ai()
             if (blitzer_free(i)) free_blitz = min(free_blitz, length(w_.body(b).pos - w_.body(qb_).pos));
         }
         if (free_blitz < yards(5)) {
-            int cands[4] = {-1, -1, read_receiver(c.checkdown[0]), read_receiver(c.checkdown[1])};
+            // (Pass timing step 4: + the count's hot receiver, wherever the step is, and a man 2 yd past
+            // the line will do - on the longer drops the free blitzer got home at 1.9 s, a third of all sacks.)
+            int cands[5] = {-1, -1, read_receiver(c.checkdown[0]), read_receiver(c.checkdown[1]), hot_rcv_};
             if (cur) {
                 cands[0] = read_receiver(cur->a);
                 cands[1] = read_receiver(cur->b);
@@ -665,7 +674,7 @@ Input PassPlay::read_qb_ai()
             for (int i : cands) {
                 if (i < 0 || blocking(i)) continue;
                 const Scalar sp = window_of(i);
-                if (sp > best_sep && (route_ready(i) || pos(i).x > yards(3))) {
+                if (sp > best_sep && (route_ready(i) || pos(i).x > yards(kHotDepth))) {
                     best_sep = sp;
                     best = i;
                 }
@@ -699,7 +708,9 @@ Input PassPlay::read_qb_ai()
                 best = i;
             }
         }
-        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r) {
+        // (Evening the ends: a QB who throws it away readily - throw away above 50 - won't force it: the bar +0.6 m x
+        // (throw away - 0.5) x 2; below 50 he forces it as before.)
+        if (best >= 0 && best_sep > Scalar(0.9) + Scalar(0.6) * r + Scalar(1.2) * max(Scalar(0), unit(setup_.qb.throw_away) - Scalar(0.5))) {
             report_.throw_reason = ThrowReason::Pressure;
             throw_to(best, ThrowType::Bullet);
         } else if (nearest_free_rusher() < Scalar(1.6) + Scalar(1.2) * pk) {

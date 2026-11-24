@@ -64,6 +64,10 @@ struct FaOffer {
     long long apy = 0;
     int day = 0;
     bool verbal = false, sheet = false;
+    std::string shape = "even"; // #45 A1
+    int voidYears = 0;
+    long long escalator = 0;    // #45 A4
+    std::string role;           // #45 A6
 };
 struct OfferSheet {
     std::string playerId, newTeam, oldTeam;
@@ -98,7 +102,15 @@ struct Philosophy {
     std::map<std::string, int> scale;              // win_now, analytics, ruthless, aggressive, trades_picks, fa_spender (1-20)
     std::map<std::string, double> positionalValue; // group -> draft-value shift on top of the league's (board points)
     std::vector<std::string> labels;
+    // #44: where it came from and what else he leans to
+    std::string background;                    // stand-in career path (#68): scouting | coaching | cap | analytics
+    std::string coachingSide;                  // for a coaching background: offence | defence
+    std::string mentor;                        // the GM (staff id) whose front office he came from, or ""
+    std::map<std::string, double> schemeLean;  // scheme family -> -3..+3 (A4)
+    std::string theme;                         // read from the sliders (A2), or ""
+    std::vector<std::string> driftLog;         // "2028: win_now +1 (results)" (A7)
     int get(const std::string& k) const { auto it = scale.find(k); return it == scale.end() ? 10 : it->second; }
+    double lean(const std::string& f) const { auto it = schemeLean.find(f); return it == schemeLean.end() ? 0.0 : it->second; }
     double pos(const std::string& g) const { auto it = positionalValue.find(g); return it == positionalValue.end() ? 0.0 : it->second; }
 };
 

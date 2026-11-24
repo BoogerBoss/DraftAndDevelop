@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "footballmgmt/world.h"
+#include "footballmgmt/agents.h"
 
 namespace fmgmt {
 
@@ -22,12 +23,25 @@ struct Ask {
     bool willing = true;   // false: won't talk (tests the market, tagged after the deadline, cooling-off, ...)
     std::string why;
     std::vector<AskReason> reasons;
+    // #45 A11: the guaranteed money his standing asks for (0 = no anchor), his band and the deals his agent points to
+    Money guaranteed = 0;
+    std::string band;
+    std::vector<std::string> comparables;
 };
 struct Offer {
     int years = 1;
     Money apy = 0;
     std::vector<std::string> promises; // start | no_trade | extension
+    std::string shape = "even";        // #45 A1: cap_friendly | even | team_friendly | max_guarantees
+    int voidYears = 0;                 // #45 A1: 0-4 void years on top
+    Money escalator = 0;               // #45 A4: a negotiated escalator a year (0 none)
+    std::string role;                  // #45 A6: a role term (star | starter | rotation | backup | bottom; "" none)
 };
+// #45 A2: what this offer's structure is worth to him against the market's own shape at the same money and length
+// (1 = the same; above 1 = he values it more). Offers are judged at apy x this factor.
+double offer_value_factor(const World& w, const std::string& team, const Player& p, const Offer& o);
+// #45 A11: the offer's guaranteed money is well under what his standing asks for (a lowball, whatever the total).
+bool guarantee_lowball(const World& w, const std::string& team, const Player& p, const Offer& o, const Ask& a);
 struct NegotiationResult {
     bool accepted = false;
     Ask ask;
@@ -63,10 +77,14 @@ void resolve_promises(World& w); // season end
 // --- holdouts (R13) and AI re-signing through negotiation
 void holdouts_at_camp(World& w);
 void holdouts_daily(World& w);
+void holdouts_minicamp(World& w); // #40 A9
 // Tuning (Rob, 2026-11-21: stars reach FA too often): a premium star is a top-N player (the team's view) at a
 // premium position (#9: QB, WR, CB, Edge, LT) inside that position's age limit (negotiation.json starRetention.premium).
 // AI teams re-sign, extend and tag these more readily.
 bool premium_star(const World& w, const std::string& team, const Player& p);
+// #40 principle 2: the team's own read of a player's overall and upside (potential - overall), for the AI's gates.
+double seen_overall(const World& w, const std::string& team, const Player& p);
+double seen_upside(const World& w, const std::string& team, const Player& p);
 void ai_resign(World& w);          // at the negotiating window: expiring players
 void ai_core_extensions(World& w); // at camp: young core players entering their final year
 void ai_tag_extensions(World& w);  // on the July tag deadline: tagged stars into long deals (tuning, 2026-11-21)

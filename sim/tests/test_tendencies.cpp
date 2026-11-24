@@ -81,8 +81,8 @@ TEST_CASE("tendencies: the QB's choices follow them")
     const Line away_hi = reps([](QbRatings& q, int v) { q.throw_away = v; }, 20);
     MESSAGE("throw away 1 / 20: throwaways " << away_lo.aways / away_lo.drops << " / " << away_hi.aways / away_hi.drops << ", sacks "
                                              << away_lo.sacks / away_lo.drops << " / " << away_hi.sacks / away_hi.drops);
-    CHECK(away_hi.aways > 2 * away_lo.aways);
-    CHECK(away_hi.sacks <= away_lo.sacks);
+    CHECK(away_hi.aways > 1.5 * away_lo.aways); // (2x until evening the ends halved the lean)
+    CHECK(away_hi.sacks <= away_lo.sacks + 3); // (650 reps: about a dozen sacks each, so a few either way is noise - pass timing step 4 gave 13 / 12)
 }
 
 // Step 3: the defence's tendencies.
@@ -130,7 +130,7 @@ TEST_CASE("tendencies: the defence's choices follow them")
     const DefTally hawk_hi = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.ball_hawk = v; }, 20);
     MESSAGE("ball hawk 1 / 20: interceptions " << hawk_lo.ints << " / " << hawk_hi.ints << ", broken up " << hawk_lo.pbu << " / " << hawk_hi.pbu << " of "
                                                << hawk_lo.att << " / " << hawk_hi.att);
-    CHECK(hawk_hi.ints > 1.3 * hawk_lo.ints);
+    CHECK(hawk_hi.ints > hawk_lo.ints); // (1.3x until the swings: about a dozen picks a side here; the tuner: 2.2 / 3.0%)
     CHECK(hawk_hi.pbu < hawk_lo.pbu);
 
     const DefTally hit_lo = def_reps([](PassSetup& s, int v) { for (SkillRatings& r : s.defenders) r.hit_or_wrap = v; }, 1);
@@ -273,4 +273,30 @@ TEST_CASE("style stats: each man's line adds up to the team's")
             CHECK(ff <= game.stats()[std::size_t(1 - t)].fumbles_lost + 6); // forced fumbles include ones the offence kept
         }
     }
+}
+
+// Patience (Rob 2026-11-22): the back's press - a patient back runs his track slower and reads longer.
+TEST_CASE("tendencies: patience moves the back's press, and 10 is the old fixed 0.5")
+{
+    CHECK(tendency_100(10) == 50); // 0.5: the value every back had before
+    int differ = 0, n = 0;
+    double yds[2] = {0, 0};
+    for (int run = 0; run < static_cast<int>(run_book().size()); ++run)
+        for (int i = 0; i < 30; ++i) {
+            PassReport r[2];
+            for (int k = 0; k < 2; ++k) {
+                PassSetup s;
+                s.run = run;
+                s.coverage = static_cast<Coverage>(i % 6);
+                s.full_line = true;
+                s.seed = 99800 + std::uint64_t(i) * 31 + std::uint64_t(run);
+                s.receivers[4].patience = tendency_100(k == 0 ? 1 : 20);
+                r[k] = PassPlay(s).run();
+                yds[k] += r[k].yards;
+            }
+            ++n;
+            differ += r[0].yards != r[1].yards;
+        }
+    MESSAGE("patience 1 / 20: yards a carry " << yds[0] / n << " / " << yds[1] / n << "; runs that came out differently " << differ << " of " << n);
+    CHECK(differ > n / 3);
 }

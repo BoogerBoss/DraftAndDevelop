@@ -1,0 +1,90 @@
+{
+  // #45 contract structure (mgmt/include/footballmgmt/contract_value.h). Every number is a placeholder to tune with the
+  // soak (docs/handoffs/mgmt-40-45-inferences.md).
+
+  // A1 the quick-offer shapes your staff build from: changes to the market's own terms (market.json) at the same money
+  // a year. bonusFactor scales the signing bonus share (at most bonusMax of the total); raisePerYear replaces the
+  // market's yearly base rise (negative = front-loaded); extra*Years add guaranteed years. Void years 0..maxVoidYears.
+  "maxVoidYears": 4,
+  "shapes": {
+    "cap_friendly":   { "bonusFactor": 1.4, "bonusMax": 0.7, "raisePerYear": 0.15 },
+    "even":           { },
+    "team_friendly":  { "bonusFactor": 0.5, "raisePerYear": -0.08 },
+    "max_guarantees": { "extraFullYears": 1, "extraInjuryYears": 1 }
+  },
+
+  // A2 how he values each part (Rob's starting weights): bonus 1.00, fully guaranteed base 0.95 (+securityGuar x his
+  // security need, +oldGuar from oldFrom), injury-only guarantee 0.80, roster / workout bonuses like that year's base x
+  // early, incentives at his odds (incentive +- incentiveConfidence x his confidence, 0.3-0.7). Money a year away is
+  // worth (1 - discount) (less for the financially ambitious). His read of the chance he's cut before a year's money:
+  // cutAt85 at a believed 85, + cutPerPoint for each point below, - cutConfidence x his confidence, cutMin..cutMax,
+  // compounding by year (a star's year one about 0.95, a depth player's about 0.65).
+  "value": { "bonus": 1.0, "fullGuar": 0.95, "injuryGuar": 0.80, "securityGuar": 0.03, "oldFrom": 30, "oldGuar": 0.02, "early": 1.02,
+             "discount": 0.04, "ambitionDiscount": 0.01, "cutAt85": 0.05, "cutPerPoint": 0.012, "cutConfidence": 0.04,
+             "cutMin": 0.02, "cutMax": 0.45, "incentive": 0.5, "incentiveConfidence": 0.2 },
+  // He accepts when his value of the offer reaches his value of the market's shape at his ask (within his flexibility,
+  // negotiation.json); free agents rank offers the same way.
+
+  // A3 his self-belief: his potential plus a fixed noise per player (sd noiseAt21 at 21, noisePerYear less each year,
+  // at least noiseMin), + egoPush x (ego - 10) + ambitionPush x (ambition - 10) - securityPull x his security need. He
+  // thinks he's todayShare of that push better today; up to growsUntil he expects to reach his believed potential in
+  // yearsToPotential seasons. His ask prices futureWeight of the seasons he asks for at his belief (the rest today's
+  // market). A young player (youngUntil) whose belief beats today by gapFrom+ points chooses: a short "prove it" deal
+  // (proveItYears) when his ego leads, else a higher price.
+  "belief": { "noiseAt21": 8.0, "noisePerYear": 0.6, "noiseMin": 1.5, "egoPush": 0.3, "ambitionPush": 0.2, "securityPull": 3.0,
+              "todayShare": 0.2, "growsUntil": 27, "yearsToPotential": 3.0, "futureWeight": 0.5, "youngUntil": 26, "gapFrom": 4.0,
+              "proveItYears": 2, "minMarketShare": 3.0 },
+  // (belief prices only players with leverage: a market of at least minMarketShare x the minimum; depth players sign
+  // near the minimum whatever they believe)
+
+  // A11 asks anchored on comparables: each position's veteran deals, extensions and tags by money a year and guarantees
+  // at signing, as shares of the cap when signed. His standing = his believed rank at the position. Best (top
+  // bestRanks): the biggest current deal + bestMin..bestMax; top 10 (top10From..top10Ranks): their average + up to
+  // top10Max; top 25: the average of deals peerSpan either side of his rank + up to top25Max; below: no anchor. Where he
+  // sits in the band: ego and financial ambition. His ask = the larger of his value-based ask and the anchor x
+  // anchorWeight (+ the rest his own price). An offer whose guaranteed money is under lowballGuarantee x his standing's
+  // guarantee counts as a lowball in the talks.
+  // The market's own shape (market.json tiers) guarantees by position value: bonus share and guaranteed years x
+  // guaranteeByValue (QB, premiumKeys, every other position). His guarantee ask is at most guaranteeAskShare of the
+  // deal's total by the same split (his standing's guarantee bounded, so the guarantee anchors can't ratchet up).
+  "guaranteeByValue": { "QB": 1.0, "premium": 0.8, "other": 0.45, "premiumKeys": ["Edge", "OT", "WR", "CB", "DL"] },
+  "guaranteeAskShare": { "QB": 0.85, "premium": 0.70, "other": 0.55 },
+  // A4 contract bets. Thresholds by type (snaps: share of the season's snaps; starts; production: his last season x
+  // productionOverLast, else productionDefault; pro_bowl / all_league / playoffs: 1; wins). Odds, each side on its own
+  // read (a team its scouts' view, the player his self-belief): snaps from his projected place on the chart (a starter
+  // starterSnaps, a first backup backupSnaps, the rest depthSnaps, x availability) with snapSd; production from last
+  // season x (1 + productionPerPoint x (read - overall)) with productionSd of it; honours by his believed league rank
+  // ([rank up to, odds]); playoffs and wins from the team's outlook (a competitive player adds teamConfidence).
+  "bets": { "thresholds": { "snaps": 0.7, "starts": 12, "productionOverLast": 1.1, "productionDefault": 8.0, "pro_bowl": 1, "all_league": 1, "playoffs": 1, "wins": 10 },
+            "starterSnaps": 0.85, "backupSnaps": 0.35, "depthSnaps": 0.1, "availability": 0.9, "snapSd": 0.15,
+            "productionPerPoint": 0.02, "productionSd": 0.2,
+            "proBowlByRank": [[3, 0.7], [6, 0.45], [12, 0.15], [999, 0.03]], "allLeagueByRank": [[1, 0.6], [3, 0.3], [6, 0.08], [999, 0.01]],
+            "teamConfidence": 0.05, "winsSd": 2.5 },
+  // A5 options: a player voids his option year when his market at his belief beats its pay by optOutMargin; a team
+  // exercises a veteran option when a year at it (with the option bonus) prices above -exerciseMargin.
+  "options": { "optOutMargin": 0.1, "exerciseMargin": 3.0 },
+  // A6 roles: meeting his expectation costs nothing, one above takes aboveDiscount off his ask; one below adds oneBelow,
+  // each further step twoBelow (money-first players: moneyFirstShare of it); two below is a dealbreaker for a player
+  // whose playing-time preference is dealbreakerPlayingTime+ with ego dealbreakerEgo+. Kept when his snap share per game
+  // he was available is at least the role's line (star, starter, rotation, backup, bottom); under minGames active,
+  // nothing to break.
+  "roles": { "aboveDiscount": 0.05, "oneBelow": 0.15, "twoBelow": 0.50, "moneyFirstAmbition": 15, "moneyFirstPlayingTime": 8, "moneyFirstShare": 0.5,
+             "dealbreakerPlayingTime": 14, "dealbreakerEgo": 12, "snapLines": [0.7, 0.5, 0.25, 0.05, 0.0], "minGames": 4 },
+  // A7 how AI teams structure: its GM finds a better structure than the market's own with chance findBase + findPerPoint
+  // x his negotiation rating; cap-friendly (and a void year when very tight and the deal is short) when this season's
+  // pressure is pressureMargin above the later seasons' or the GM is win-now (winNowFrom+), team-friendly when later
+  // seasons are the tighter ones; a tough agent takes max guarantees for a player with a standing. Aggressive GMs
+  // (aggressiveFrom+) add a year for players up to lockInUntil, cautious ones (cautiousTo-) take one off. A contract bet:
+  // for a player up to betUntil who believes betGap+ more likely than the team that he'll beat his production, a
+  // not-so-aggressive GM (betCautiousTo-) adds an escalator of escalatorShare of the money a year.
+  "aiStructure": { "findBase": 0.4, "findPerPoint": 0.03, "pressureMargin": 0.3, "winNowFrom": 14, "aggressiveFrom": 14, "lockInUntil": 27, "cautiousTo": 6,
+                   "betUntil": 27, "betGap": 0.04, "betCautiousTo": 12, "escalatorShare": 0.1 },
+  // A8 fit marks: preferences your staff believe matter (importance mattersFrom+) get a mark by how your team fits it:
+  // ++ at great+, + at good+, · between, - / -- below -good / -great. A9 poaching: his team keeps him (promotes him to
+  // its 53) when it values him keepMargin over its worst player there and has room; a poaching contract runs two years
+  // for a player up to twoYearsUntil the team values twoYearsFrom+.
+  "fitMarks": { "mattersFrom": 12, "great": 0.6, "good": 0.2 },
+  "poaching": { "keepMargin": 2.0, "twoYearsUntil": 24, "twoYearsFrom": 60.0 },
+  "anchor": { "bestRanks": 3, "bestMin": 0.02, "bestMax": 0.08, "top10From": 4, "top10Ranks": 10, "top10Max": 0.03, "top25Ranks": 25,
+              "peerSpan": 3, "top25Max": 0.03, "anchorWeight": 1.0, "lowballGuarantee": 0.7 }
+}

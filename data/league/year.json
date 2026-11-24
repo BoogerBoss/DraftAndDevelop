@@ -37,6 +37,7 @@
     { "id": "tag_window",           "name": "Franchise / transition tag window opens",             "anchor": "nextLeagueYear", "offset": -22 },
     { "id": "combine",              "name": "Combine",                                             "anchor": "nextLeagueYear", "offset": -15 },
     { "id": "tag_window_close",     "name": "Tag window closes",                                   "anchor": "nextLeagueYear", "offset": -8 },
+    { "id": "expiring_contracts",   "name": "Expiring contracts: re-sign, tag, tender or let walk (hard stop)", "anchor": "nextLeagueYear", "offset": -3 },
     { "id": "negotiating_window",   "name": "Negotiating window (pending UFAs only)",              "anchor": "nextLeagueYear", "offset": -2 }
   ],
   // Game days. Preseason games are on Saturdays: the last one `lastPreseasonOffset` days before the

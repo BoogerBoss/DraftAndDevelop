@@ -138,12 +138,13 @@ last section.**_
     bell-curve roll (two in three within ±3). **Never from his ratings or best role.** About 1 in 4 players ends up
     clearly against type somewhere, by chance.
   - **Drift** each off-season, capped ±1 a tendency: experience (toward disciplined), body (speed falling → scramble
-    and bounce down; weight → contact), coaching (his coachability × the coach's influence), habit from the season's
+    and bounce down; weight → contact), coaching toward his schemes' styles (his coachability × his buy-in × the staff's **Influence**, blended head coach 40 % ·
+    coordinator 40 % · position coach 20 %; Rob 2026-11-23: buying in to playing the way the coaches want), habit from the season's
     game-plan dials, a small pull toward his current personality's lean (about 10 % of the gap), injuries (one step,
     by odds). Results never move him directly.
   - **Game-plan dials by unit** (QB Play it safe ↔ Take shots; defence Disciplined ↔ Gamble; carriers Protect the
     ball ↔ Fight for yards; returners Safe ↔ Take chances), up to about ±3, scaled by his **coachability** and the
-    game-plan coach's **game preparation**; low coachability with high ego sometimes freelances.
+    game-plan coach's **game preparation**; low coachability with high ego sometimes **ignores the game plan** ("freelancing" is #87's buy-in effect).
   - **Value only through scheme fit and production.** Style stats on the player page.
 
 ## 4. Players: positions, roles, proficiency
@@ -220,7 +221,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Professional, Mercenary, Diva, Coaster…) plus scout notes.
 - **How it changes (02 #19, 2b):** slowly, within a per-season cap: drift toward staff personality (head coach first,
   then coordinators, then position coaches) if he takes coaching (coachability, staff Influence); team culture and
-  composition; age (young change fast). **Events change mood and behaviour, never personality.** Mentors later.
+  composition; age (young change fast). **Events change mood and behaviour, never personality.** **Limits (Rob
+  2026-11-23, #8):** all drift sources together, **22 and under ±1.25 · 23–24 ±1.0 · 25 ±0.5 · 26–27 ±0.25 · 28–30 ±0.15 · 31+ ±0.05** a trait a season (Rob 2026-11-23); no career limit. Mentors, the position room and the team
+  pull (#8).
 - **Preferences (05 L1, S1, S2):** every player has the full list, importance 1–20 (some with a direction): winning,
   playing time / role, money, contract length, hometown, loyalty, climate, market, scheme fit, home country, taxes,
   coaching style, playing with friends. Most low, **2–4 that matter a lot**; shift slowly with age; fogged.
@@ -503,22 +506,42 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
 
 ## 12. Locker room and story
-- **Mood (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
+- **One word: Morale (Rob 2026-11-22).** "Mood" and "morale" are one thing: **morale reasons** add up to a
+  **morale level**. Older text saying "mood" means morale; code names (`mood.cpp`) stay until next touched. The whole
+  locker room's end goal, layers and flow: proposals/group7-locker-room-overview.md.
+- **Morale reasons (05 #1–3, S3):** dated reasons (playing time, role vs promises, contract, winning, coaches, teammates, how
   you've treated him, location), shaped by personality and preferences; each reason fades (benching ~4 weeks, a broken
   promise a season). Reasons show as **+ or −, never a number** (05; Rob 2026-11-18).
-- **Morale on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
-  ~−5, occasional loafing · Checked out −10 or worse, loafing, freelancing, ignoring calls. Professionalism limits it.
-  Film and practice reports spot loafing (clears mood fog).
-- **Teammates (05 L4, Rob 2026-11-18):** moods spread on the field **only within a social group or from a player high
+- **Morale levels, on the field (05 L2):** 5 levels, exponential: Happy +1 · Content 0 · Unsettled −2 key ratings · Unhappy
+  ~−5, occasional loafing · Checked out −10, loafing (freelancing moved to buy-in, #87). Professionalism limits it.
+  Film and practice reports spot loafing (clears morale fog).
+- **Teammates (05 L4, Rob 2026-11-18):** morale spreads on the field **only within a social group or from a player high
   in the hierarchy**; small, both ways; shown in Why?.
+- **The room's measures (#87, approved 2026-11-23; proposals/87-room-measures.md; supersedes the hierarchy,
+  chemistry and buy-in lines below where they differ):** three measures, each moving its own ratings: **morale**
+  (key technical ratings + loafing), **chemistry** from **pairs** of players' time together (70 / 85 / 95 / 100 % after
+  1–4 seasons, whole roster weighted by playing time, groups → sides → a team word; anticipation, play recognition,
+  pre-snap + group teamwork ratings; coaches' **Relationships** speeds it (a new secondary rating for position coaches
+  and coordinators); a new scheme hits proficiency, not chemistry), **buy-in** from players' #5 relationships with the
+  head coach and you, weighted by voice, moved by the raw record and results against expectations, coach fit (style
+  from the Taskmaster / Player's coach traits) and the head coach's **Influence** (the room's culture) (scheme
+  discipline, hustle, toughness + freelancing). **Voices:** Team leaders · Locker room voices · Core players · Low sway, from earned
+  standing (stars far above starters, tenure, achievements) × leadership. **The Room** (Electric … Toxic): extremes
+  only from sustained build-up, never one event. Equal points budgets per measure, tested in the sim; a voices ladder
+  test.
 - **Hierarchy and groups (05 S4, S4b, F1–F4):** tiers Team leaders (1–3) · Highly influential · Influential · Others;
-  3–5 social groups (position, age, college, tenure, personality); a leader's mood pulls his group. **Chemistry**
+  3–5 social groups (position, age, college, tenure, personality); a leader's morale pulls his group. **Chemistry**
   grows with time together, drops with heavy turnover; same-group players get a small boost; optional camp
   team-bonding event. **Pairings** (05 #6): QB–WR duos and O-line continuity give small boosts. **Buy-in** = how much the players back you (leaders weigh most). Captains.
 - **Coach influence (05 L5):** one rating: enforces conduct, cuts loafing and penalties, softens bad news, scales
   reactions; head coach counts most.
-- **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, exit interviews; appear only when something
-  changed, except **camp opening and exit interviews, which happen every year** (Rob 2026-11-18).
+- **Talks and meetings (#88, 2026-11-23; proposals/88-talks-and-meetings.md):** one-on-ones only when something
+  changed (delegable), words wear thin through credibility, team meetings you call (Rally · Demand more · Calm things
+  down · Explain a decision · Praise; can backfire), leaders first, public words count. "Exit interview" is now the
+  **End-of-season interview**. Approaches shown as **sentences** written for the situation, tagged with the
+  approach and its likelihood word; replies as lines. **Approved 2026-11-23.**
+- **Meetings (05 L6; 09 6g):** camp opening, post-game talking points, end-of-season interviews; appear only when something
+  changed, except **camp opening and end-of-season interviews, which happen every year** (Rob 2026-11-18).
 - **Storyteller / Events (05 L7–L7c; 09 7a):** builds events from real state (players near their **boiling point**,
   contract years, poachable coordinators, rivals); 8–12 marquee people; pacing 1–5 (default 3); categories contracts,
   locker room, media, on-field (v1), staff, off-field, league (later). Supplemental draft entrants come from story
@@ -839,7 +862,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    (injury-report lies cost relationships with other GMs and coaches). **Also (Rob 2026-11-21, from #40):** a broken
    promise (#7) ruins that player's relationship with you, and a role offered in his contract (#45) that isn't kept
    aggravates him; both are remembered, and if he is influential his trust issues spread to teammates.
+   **Approved 2026-11-23 (proposals/05-player-relationships.md, aligned with #87):** one relationship model for every
+   person (#42's −100..+100, Hostile · Wary · Neutral · Good · Close), memories as lasting reasons on it; ties not
+   mutual; **nothing is permanent**: the heaviest reasons clear on year-by-year schedules, about 6 years (cut while **seriously** hurt: 6+ weeks out, IR, season-ending or recent surgery; 2–5 weeks
+   is −15 and fades; under 2 weeks is an ordinary cut; an **injury settlement** (his pay × the weeks out, agent accepts by
+   odds, dead cap, no re-signing for the weeks + 6) turns a serious cut into −20 over 4 years; a promise broken after he met its condition, a title together; an ordinary
+   broken promise −25 → −12 → −6 → −2 → 0);
+   a Hostile teammate lowers a free agent's interest (odds, never a block); players remember **you at full weight**
+   if you move teams; practice fights by odds with a cool-off; the four voice links (leaders take sides, "on the wrong
+   side of X", leaders keep the peace, broken promises spread down the tiers); stays clear of the Nemesis patent.
 6. **Locker room upside and escalation:** good events for happy players, break severity tiers and a cool-off, players
+   **Approved 2026-11-23 (proposals/06-locker-room-escalation.md, refreshed):** happy players' one-off good events and
+   goodwill while Happy; Minor / Major / Extreme breaks with venting and a cool-off in odds; causes and ultimatums
+   (need a Team leader or two voices; skip voluntary work or a public statement, never a strike) — **more causes to
+   scope**; the holdout ladder (public trade demand as stage 2; into the season as rare odds, #40); trade tags carry
+   no cost (#40); events-off stops only optional events.
    uniting behind a demand, holdout → public trade demand, letting an agent seek a trade. **Also (Rob 2026-11-21, from
    #40):** how a broken promise (#7) or a role not kept (#45) escalates: the player's reaction by personality, and
    the spread through the room when he is influential (leaders and his friends first), down to team-wide trust issues.
@@ -856,7 +893,21 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
    Listening, For sale) are messages to other GMs only; everything else on 03 R2's list (Franchise player,
    Cornerstone, Day 1 starter, Future starter, Developing, Bridge, Veteran leader) is reviewed here as a promise or
    dropped. **Roles offered in contract talks** are #45's lever, not a promise.
+   **Approved 2026-11-23 (proposals/07-conditional-promises.md, refreshed):** internal-only promises (Start, Role,
+   Snap share, Start next season, Start when X leaves, Extension talks, Extension, No trade, Keep a teammate) with
+   optional conditions on visible measures; start promises judged over a window (about 85 % of available games,
+   excused absences, tell him first); close-enough tolerance (base about 5 %, moved by morale, personality and
+   situation; a slope to a full break at about 25 % short); costs as reasons (broken −25 → 0 over 4 years, broken after
+   he met it −40 → 0 over 6, kept +20 over 4); no caps, belief falls as you promise more; the old tags mapped to
+   promises or dropped; made in talks, one-on-ones (#88) and #6's cards.
 8. **Mentoring, full review** (replaces the "later, stage 6+" note), including position-room groups.
+   **Approved 2026-11-23 (proposals/08-mentoring.md, refreshed):** position-room groups with dilution, no caps; mental
+   growth up to ×1.1 led by the mentor's overall against the mentee's (0.3 when the mentee rates at or above him) and
+   including leadership; personality drift both ways (half for a mentee rated above his mentor) plus **room drift** by
+   voice (Team leaders 4×, voices 2×, Core 1×, Low sway 0, about 40 % of a mentor); effectiveness from leadership,
+   professionalism, standing (×1.2 / 1.1 / 1.0 / 0.8, captain +0.1), years, career success; ego cuts it, the heir
+   problem ×0.5; a double practice tick for the pair's chemistry; staff flag bad influences through the Character
+   read; never raises standing; no scheme-learning boost.
 
 **Roster and market** (design 9 and 10 together)
 9. ~~**AI valuation rules:**~~ **Done (approved 2026-11-20; proposals/09-ai-valuation.md).** Value from the AI's own scouted view, never the displayed overall; no buying a star with
@@ -1101,7 +1152,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 61. ~~**Multi-team trades**~~ **Done: approved 2026-11-22** (§13; proposals/61-multi-team-trades.md). (Rob 2026-11-21,
     from #40): three-team deals in the trade screen and the AI, for the rare
     cases they make sense (a third team taking salary or a pick).
-62. **Trade logic: full pass** (Rob 2026-11-21). **After #9, #10, #40, #44 and #61 are built** (and #58 where
+62. **Trade logic: full pass** (Rob 2026-11-21). **Review plan approved 2026-11-22** (proposals/62-trade-logic.md:
+    the end-to-end trace, checklist, exploit probes kept as permanent tests, weakness tests, soak targets; offers to
+    you come from each AI team's odds, the rate is a soak target). Runs once the trade code is merged. **After #9, #10, #40, #44 and #61 are built** (and #58 where
     they touch trades): one end-to-end review of how trades happen, checking every piece plugs into the others, then
     adding and tuning what's missing. Scope: **team needs** (how #11's holes, depth, age curves and the season's
     outlook become a needs list, and how hard a team chases each need); buyers and sellers (contender vs rebuild,
@@ -1239,6 +1292,58 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 84. **Other leagues** (Rob 2026-11-22, from #81): a spring league and leagues abroad (fictional names) where unsigned
     players go to play and come back from with game tape; a source of late bloomers; how scouts cover them. Group
     10 (league over time).
+
+85. **Exploit and weakness pass** (Rob 2026-11-22, from #62): #62's weakness tests (a neutral referee splitting fog,
+    opinion and logic; a clean-room league; acceptance curves by group; buy-and-sell round trips; an exploit bot;
+    flag any group whose logic part averages beyond ±5 %) run on every other place a player can find a consistent
+    edge: **information leaks** (counter-offers, likelihood words, Plan mode previews and incoming offers probed
+    repeatedly to recover true ratings better than your scouts can); **draft pick values vs what picks actually
+    produce** over 20 seasons (trading down always winning); **contract structures** players reliably overvalue
+    (incentives, options, back-loading, void years) and restructures pushed forward forever; **free-agency timing**
+    (is waiting for asks to fall always better?); **comp picks** (letting players walk on purpose); **tanking** (does
+    Blow it up pay off too reliably?); **delegation** (AI teams shouldn't exploit your delegated GM, and staff
+    shouldn't beat a careful player); **waivers and stashing** (cut-and-re-sign loops, stashes that always clear);
+    **promises and mood** (promising playing time to everyone, then breaking it). Each finding becomes a fix and a
+    permanent test. Group 12, with #69's valuation review, once everything it checks is built.
+
+86. **Trade history between teams** (Rob 2026-11-22, from #62): a view on each team page of every trade between your
+    team and that team, with #72's grades (staff, media, fans; season and whole-deal), so you can see which GMs have
+    fleeced you; feeds #42's relationships. Small; can ride with #72's build (GM Deals tab), else group 13.
+
+87. **The room's measures: chemistry, buy-in and voices** (Rob 2026-11-23, group 7): **approved**, see
+    proposals/87-room-measures.md and §12. **All points settled 2026-11-23** (the Room's build-up rule, tiers by
+    thresholds, reunions at half). **Morale pass approved 2026-11-23** (#87 Part F: reason families, key technical ratings +
+    loafing, spread by voice kept apart from trust, level-share targets; all sizes to test and tune).
+
+88. **Talking to players and team meetings** (Rob 2026-11-23, group 7, from #87's morale pass): one system for every
+    conversation with players. **One-on-ones** ("Talk to him"): offered when a player is Unhappy, asks for a trade, or
+    hits a decision point (a promise coming due, a role change, a contract year), never a weekly chore; reassure,
+    promise (#7), set expectations, challenge him; the outcome is odds from his personality, his relationship with you
+    and whoever delivers it (you or the head coach, delegable). **Team meetings:** the built camp-opening tone,
+    post-game talking points and end-of-season interviews, plus meetings you can call when something changed (a losing
+    streak, a trade of a leader, a Tense room); how they land depends on the Room, buy-in and the speaker's Influence.
+    **Leaders' meetings:** talk to the Team leaders first so they carry the message (voices, #87). Also: what you say
+    publicly (press, #55) counting as talking to players; repeated reassurance with nothing behind it wearing thin.
+    Design after #7 (promises), before #6 (escalation).
+89. **Ratings review: what every rating does** (Rob 2026-11-23, from #87's sim needs; **approved 2026-11-23**, proposals/89-ratings-review.md): one full pass over every
+    player rating (02 table, `ratings.json`): what it means, **where the sim reads it** (which plays, moments and
+    positions), what management reads it for (development, scouting, proficiency, #87's measures), **which systems move
+    it** (one owner per effect: morale, chemistry, buy-in, proficiency, fatigue and wear), and the gaps (rated but read
+    nowhere, read but never moved, two ratings doing one job; cut or merge). Output: a review doc plus **one brief to
+    the 3d session** with a wiring plan for Rob to approve; it replaces #87's piecemeal sim request. Already decided
+    to carry in: hustle is moved by buy-in only (not mood); the goes-for-sack tendency's high end reads **"Hunts sacks"** ("freelancing" is buy-in's); morale's level effects (+1 … −10 key technical); chemistry's teamwork
+    ratings. Tendencies stay separate (#74) but the review notes which ratings decide whether each tendency works.
+90. **Momentum** (Rob 2026-11-23, from #89): in-game momentum swings (big plays, turnovers, a run of
+    scores) that lift or sink a side for a stretch; **leadership** dampens a bad swing and amplifies a good one. Odds
+    and small rating shifts, never scripted comebacks. With the 3d session; ties to the Room (#87).
+91. **Hidden traits review** (Rob 2026-11-23, from #89): consistency, concentration, clutch and penalty proneness
+    get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
+92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
+    overall from the rating-effect test so overall, value and pay track what wins on the field.
+93. **In-game injuries** (Rob 2026-11-23, from #89): what happens on the field when a player gets hurt (§9 says only
+    "minor can return at higher risk; major can't"): the knock on the play, leaving the field, the medical check and
+    return odds, **playing hurt** with a rating drop that **toughness** reduces (#89), the backup coming in, and how the
+    sim hands it to management's injury model (#33). With the 3d session.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For

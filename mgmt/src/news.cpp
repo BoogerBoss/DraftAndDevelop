@@ -93,6 +93,9 @@ void describe_transaction(const World& w, Transaction& t)
     fill(line, "{need}", need.empty() ? code.value("noNeed", std::string("depth")) : need);
     fill(line, "{detail}", t.detail);
     if (!t.lean.empty() && J.at("leanPhrases").contains(t.lean)) line += ": " + J.at("leanPhrases").at(t.lean).get<std::string>();
+    else if (code.contains("labelPhrases") && w.teams.count(t.teamId)) // #44 A5: a line per GM label
+        for (const auto& l : w.teams.at(t.teamId).philosophy.labels)
+            if (code.at("labelPhrases").contains(l)) { line += ": " + code.at("labelPhrases").at(l).get<std::string>(); break; }
     t.line = line;
 }
 

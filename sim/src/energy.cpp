@@ -45,6 +45,8 @@ void tire(SkillRatings& s, Scalar energy, const EnergyRules& r)
                    &s.ball_skills, &s.ball_tracking, &s.blocking, &s.ball_security})
         *v = lower(*v, t);
     for (int* v : {&s.anticipation, &s.play_recognition, &s.vision, &s.pursuit, &s.hustle}) *v = lower(*v, m);
+    s.each_technical_split([&](int& v) { v = lower(v, t); });
+    s.each_mental_split([&](int& v) { v = lower(v, m); });
 }
 
 void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
@@ -52,7 +54,7 @@ void tire(LinemanRatings& s, Scalar energy, const EnergyRules& r)
     const int p = points(energy, r.physical, r), t = points(energy, r.technical, r), m = points(energy, r.mental, r);
     if (p == 0 && t == 0 && m == 0) return;
     for (int* v : {&s.strength, &s.speed, &s.balance, &s.footwork}) *v = lower(*v, p);
-    for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves}) *v = lower(*v, t);
+    for (int* v : {&s.technique, &s.power_moves, &s.finesse_moves, &s.anchor}) *v = lower(*v, t);
     for (int* v : {&s.anticipation, &s.pursuit, &s.hustle}) *v = lower(*v, m);
 }
 

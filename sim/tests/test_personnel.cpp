@@ -381,7 +381,7 @@ TEST_CASE("a hard catch costs the receiver more speed than an easy one")
         }
     }
     MESSAGE("yards after the catch: easy catches " << easy_yac / easy << " (" << easy << "), hard " << hard_yac / hard << " (" << hard << ")");
-    CHECK(easy_yac / easy > hard_yac / hard + 1);
+    CHECK(easy_yac / easy > hard_yac / hard + Scalar(0.7)); // 1 m before the deep-third corner drove on short breaks (pass timing 2026-11-23: easy catches 5.3 m vs hard 4.3)
 }
 
 // Heavy personnel (Rob 2026-11-18; rulebook section 22): 12 = two tight ends, 21 = a tight end and a
@@ -514,4 +514,28 @@ TEST_CASE("the play caller picks personnel by situation")
     CHECK(double(short_heavy) / short_n > 0.6);
     CHECK(double(long_ten) / long_n > 0.3);
     CHECK(double(normal_11) / normal_n > 0.5);
+}
+
+TEST_CASE("the defensive tackles' anchor rating holds up runs at them")
+{
+    // The run roll reads a defender's hold - his strength and his anchor, half each - against the blocker's
+    // strength (rulebook 16): two anchor-99 tackles give up less on the inside runs than two anchor-40s.
+    auto ypc = [](int anchor) {
+        double y = 0;
+        int n = 0;
+        for (int k = 0; k < 40; ++k) {
+            for (int c = 0; c < kCoverageCount; ++c) {
+                for (int run = 0; run < static_cast<int>(run_book().size()); ++run) {
+                    PassSetup s = te_setup(run, static_cast<Coverage>(c), 9100 + std::uint64_t(k * 31 + c * 7 + run), 1);
+                    s.rush[1].anchor = s.rush[2].anchor = anchor;
+                    y += PassPlay(s).run().yards;
+                    ++n;
+                }
+            }
+        }
+        return y / n;
+    };
+    const double weak = ypc(40), even = ypc(75), stout = ypc(99);
+    MESSAGE("yards a carry by the tackles' anchor: 40 " << weak << ", 75 " << even << ", 99 " << stout);
+    CHECK(weak > stout + 0.15);
 }

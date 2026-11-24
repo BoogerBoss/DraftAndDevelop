@@ -177,3 +177,13 @@ its branch lands.
     bar: date · team · record, where you are, the next stop and what's on the way, Continue / Stop; columns: your last
     game, the last Continue and the week's scores; the to-do list with the staff's word; your division and the staff
     log). `-FootballMode=front`. It's a bare shell to prove the plumbing; screens grow from the ImGui prototype's.
+
+## After management landed on main: the bridge uses management's team adapter
+
+34. **One team builder.** Main brought management's own adapter (`sim_team.h`, `fill_sim_team` / `league_game_setup`):
+    the true ratings, the depth chart's slots, the special-teams chart (gunners, returners), fatigue, wear and the
+    coaching. The bridge's `build_sim_team` now calls it instead of its own copy, and adds two things: the club's full
+    name and the week's game-plan blitz and man rates (MG24) as the defensive coordinator's dials.
+35. **Rust and morale are management's now.** Item 4's "truth through rust then morale" was the bridge's own reading;
+    management's adapter reads the true ratings (its #74 unit dials are already in each player's tendencies). Whether
+    rust and morale should move a game's ratings is left to management's adapter.

@@ -1,4 +1,13 @@
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/agents.h"
+#include "footballmgmt/roster_view.h"
+#include "footballmgmt/tendencies.h"
+#include "footballmgmt/contract_grades.h"
+#include "footballmgmt/depth.h"
+#include "footballmgmt/expiring.h"
+#include "footballmgmt/contract_bets.h"
+#include "footballmgmt/trade_tools.h"
 #include "footballmgmt/audit.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
@@ -96,7 +105,7 @@ std::vector<std::string> draft_order_after(const World& w, const SeasonResult& s
     return order;
 }
 
-double ps_value(const World& w, const Player& p, const std::string& team)
+double ps_value_impl(const World& w, const Player& p, const std::string& team)
 {
     // practice squads favour young players with room to grow
     return w.value(p, team) + 0.4 * std::max(0, p.potential(w.pd) - p.overall) - 0.8 * std::max(0, p.age - 24);
@@ -302,6 +311,8 @@ void fill_active_roster(World& w, const std::string& team)
 
 } // namespace
 
+double ps_value(const World& w, const Player& p, const std::string& team) { return ps_value_impl(w, p, team); }
+
 std::vector<Player*> keepers(World& w, const std::string& team, const std::string& group)
 {
     std::vector<Player*> out;
@@ -376,15 +387,18 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     rivalry_init(W);        // MG29
     story_cast_refresh(W);  // MG30
     init_facilities(W);     // MG26
+    generate_philosophies(W); // #44: before the schemes (the GM's leans pick them)
+    generate_agents(W);       // #42: the agents and every player's agent
     assign_schemes(W); // Topic 4 A: coordinators bring their schemes (MG24)
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
     begin_league_year(W, season);
     generate_initial_contracts(W);
-    generate_philosophies(W);
     ensure_picks(W);
     generate_classes(W);
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
+    for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
+        if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
     knowledge_init(W); // FS2: own players a year or more with their team are fully known
 }
@@ -562,7 +576,8 @@ void ai_offseason_fill(World& w)
         w.st.nextPlayerId = pg.next_id;
         w.reindex();
     }
-    // undrafted free agents: teams take turns in draft order
+    // #40 A8: the undrafted scramble (budgets, bids, players choose), then the old fill for the rest
+    udfa_scramble(w, target);
     std::map<std::string, int> vetsFilled; // #184: a few veterans per team now, the rest wait for the late market
     for (int round = 0; round < 40; ++round) {
         bool any = false;
@@ -570,7 +585,7 @@ void ai_offseason_fill(World& w)
             if (w.count(team, Status::Roster) >= target) continue;
             Player* best = nullptr;
             for (auto& p : w.st.players)
-                if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value(w, p, team) > ps_value(w, *best, team))) best = &p;
+                if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value_impl(w, p, team) > ps_value_impl(w, *best, team))) best = &p;
             if (!best) { // past the undrafted pool: young free agents, plus up to `fillVeterans` veterans a team (#184)
                 const Json& L = w.faData.at("late");
                 const int maxAge = vetsFilled[team] < L.value("fillVeterans", 99) ? 99 : L.value("fillMaxAge", 99);
@@ -624,7 +639,7 @@ void ai_form_practice_squads(World& w)
             double bestV = -1e9;
             for (Player* p : pool) {
                 if (p->status != Status::FreeAgent) continue;
-                double v = ps_value(w, *p, team);
+                double v = ps_value_impl(w, *p, team);
                 if (auto fi = w.files.find(p->id); fi != w.files.end() && fi->second.lastTeam == team) v += 2.0; // teams keep their own
                 if (practice_squad_veteran(w, p->id)) v -= w.policy.psVeteranMargin;
                 if (v > bestV) {
@@ -653,13 +668,58 @@ void ai_season_end(World& w)
 {
     for (const auto& t : w.L.teams) {
         auto ps = w.on_team(t.id, Status::PracticeSquad);
-        std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return ps_value(w, *a, t.id) > ps_value(w, *b, t.id); });
+        std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return ps_value_impl(w, *a, t.id) > ps_value_impl(w, *b, t.id); });
         for (std::size_t i = 0; i < ps.size(); ++i) {
             if (static_cast<int>(i) < w.policy.futuresPerTeam) sign_futures(w, t.id, ps[i]->id);
             else release_player(w, t.id, ps[i]->id, "season over");
         }
     }
     for (auto& [id, f] : w.files) f.elevated = false;
+}
+
+// Queue 7 (#12, Rob 2026-11-21): the pro weekly rule. On game day (with the Wednesday injury report) protections that
+// ran out end, then each team fills its free slots for this week only, best first by its own #9 value times the
+// poaching risk: the share of other teams whose poach bar at his group he clears (their second keeper + poachMargin).
+// Longer protections a team chose (indefinitely or X weeks) stay. Poaching runs the Tuesday after the game.
+void weekly_protections(World& w, int wk)
+{
+    expire_protections(w, wk);
+    std::map<std::pair<std::string, std::string>, double> bars;
+    auto bar = [&](const std::string& team, const std::string& g) {
+        const auto key = std::make_pair(team, g);
+        auto it = bars.find(key);
+        if (it != bars.end()) return it->second;
+        auto ks = keepers(w, team, g);
+        const double b = (ks.size() >= 2 ? w.value(*ks[1], team) : 0) + w.policy.poachMargin;
+        bars.emplace(key, b);
+        return b;
+    };
+    const double others = static_cast<double>(std::max<std::size_t>(1, w.L.teams.size() - 1));
+    for (const auto& t : w.L.teams) {
+        const std::string& team = t.id;
+        auto ps = w.on_team(team, Status::PracticeSquad);
+        int free = w.rules.roster.practiceSquadProtected;
+        for (const Player* p : ps) free -= w.files.at(p->id).psProtected;
+        if (free <= 0) continue;
+        std::vector<std::pair<double, Player*>> scored;
+        for (Player* p : ps) {
+            if (w.files.at(p->id).psProtected) continue;
+            int risk = 0;
+            for (const auto& u : w.L.teams)
+                if (u.id != team && w.value(*p, u.id) > bar(u.id, p->group)) ++risk;
+            if (risk > 0) scored.push_back({w.value(*p, team) * (risk / others), p});
+        }
+        std::stable_sort(scored.begin(), scored.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        int n = 0;
+        for (const auto& [s, p] : scored) {
+            if (n >= free) break;
+            PlayerFile& f = w.file(p->id);
+            f.psProtected = true;
+            f.psProtectThroughWeek = wk;
+            ++n;
+        }
+        if (n > 0) w.log_tx(team, "protect", "", std::to_string(n) + " practice-squad players protected this week");
+    }
 }
 
 void play_game_day(World& w)
@@ -681,14 +741,22 @@ void play_game_day(World& w)
                     if (p->group == g && !w.injured(*p) && elevate_player(w, team, p->id).empty()) ++have;
                 }
             }
+    if (w.rules.roster.practiceSquadProtectionScope == "week") weekly_protections(w, wk); // queue 7
     for (const auto& team : playing) {
         health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt, the Wednesday report
         practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
     }
     for (const auto& t : w.L.teams)
         if (!playing.count(t.id)) practice_week(w, t.id, wk); // #22: the bye week
+    depth_game_day(w, "regular"); // #12: saved-chart triggers, AI snap limits
     const auto strength = healthy_strength(w);
     make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
+    for (const auto& g : w.season.schedule.games) // #74 A5: the coordinators set the unit dials from the matchup
+        if (g.week == wk) {
+            const double gh = strength.count(g.home) ? strength.at(g.home) : 0.0, ga = strength.count(g.away) ? strength.at(g.away) : 0.0;
+            ai_game_plan_dials(w, g.home, g.away, ga - gh);
+            ai_game_plan_dials(w, g.away, g.home, gh - ga);
+        }
     // ui-prototype: an outside engine (the sim bridge) plays the week's games at once, in schedule order
     std::vector<ScoreLine> engineScores;
     if (w.gameEngine) {
@@ -751,6 +819,7 @@ void play_game_day(World& w)
 void play_playoffs_if_due(World& w)
 {
     if (w.year.playoffRounds.empty() || w.today != w.year.playoffRounds.front() || w.season.complete) return;
+    depth_game_day(w, "playoffs"); // #12
     const auto strength = healthy_strength(w);
     const int season = w.year.season;
     w.season.bracket = run_playoffs(w.L, w.season.standings, season, [&](const std::string& h, const std::string& a, bool neutral) {
@@ -776,6 +845,7 @@ void play_playoffs_if_due(World& w)
 void ai_roster_daily(World& w)
 {
     register_waiver_interest(w);
+    waiver_flags_daily(w); // #12: scouts flag waiver players worth a claim (a stop for the user's team)
     const bool inSeason = !w.offseason_roster() && w.today > w.year.day_of("waivers_ps");
     if (!inSeason) return;
     const int wk = w.current_week();
@@ -823,14 +893,6 @@ void ai_roster_daily(World& w)
                 if (poach_player(w, team, target->id).empty()) fill_active_roster(w, from);
             }
         }
-        // weekly protections when the rule is per week
-        if (w.rules.roster.practiceSquadProtectionScope == "week" && wk > 0 && w.today == w.year.weekGames[static_cast<std::size_t>(std::max(0, wk - 2))] + 2) {
-            auto ps = w.on_team(team, Status::PracticeSquad);
-            std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return w.value(*a, team) > w.value(*b, team); });
-            std::vector<std::string> prot;
-            for (std::size_t i = 0; i < ps.size() && static_cast<int>(prot.size()) < w.rules.roster.practiceSquadProtected; ++i) prot.push_back(ps[i]->id);
-            set_protected(w, team, prot);
-        }
     }
 }
 
@@ -871,15 +933,20 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "league_year") {
                 record_market_outcomes(W); // Answers 5 soak: who reached the market
                 award_comp_picks(W);
+                ai_dead_weight_cuts(W); // #40 A1 / #10: before free agency opens
                 fa_open(W);
                 ai_cap_compliance(W);
             }
             else if (e->id == "tag_window_close") ai_tags(W);
+            else if (e->id == "expiring_contracts") expiring_stop(W); // #40 A2: the hard stop before the negotiating window
             else if (e->id == "negotiating_window") {
+                player_options(W); // #45 A5: players void their option years before the market opens
+                team_options(W);   // #45 A5: teams decide their veteran options
                 ai_resign(W);
                 fa_negotiating_window(W);
             }
             else if (e->id == "june1") fa_june1(W);
+            else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
             else if (e->id == "awards") award_honours(W);
             else if (e->id == "udfa") {
@@ -897,6 +964,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "season_end") {
                 resolve_pick_conditions(W);
                 resolve_promises(W);
+                resolve_roles(W); // #45 A6: role terms kept or broken
                 // reputation: rookies who played
                 for (const auto& p : W.st.players)
                     if (!p.teamId.empty() && p.yearsPro == 0)
@@ -907,6 +975,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 identity_season_end(W);  // MG29
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
+                grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
+                gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
+                agents_season_end(W);        // #42: relationships fade; agents' careers move
+                tendencies_season_end(W);    // #74 A4: tendencies drift (at most a step)
                 for (const auto& t : W.L.teams) evaluations_for_team(W, t.id, "season_end"); // #28
                 record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 clutch_season_end(W);    // #27: clutch grows with big-game experience
@@ -955,12 +1027,16 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
         news_scan(W);               // MG30: the news feed
+        step = "agents_daily";
+        agents_daily(W); // #42 A4: agents shop clients and leak (before the day's free-agent offers)
         step = "fa_daily";
         fa_daily(W);
         fa_late(W); // MG24R (#184): the late market
         if (W.today == W.year.start + W.figures.optionDeadlineDays) ai_fifth_year_options(W);
         step = "contracts_daily";
         contracts_daily(W);
+        expiring_reminders(W); // #40 A2
+        expire_offers(W);      // #40 A6
         step = "holdouts_daily";
         holdouts_daily(W);
         step = "unsigned_veterans_retire";

@@ -63,6 +63,7 @@ struct CoachingRecord {
     double influenceHc = 10, influenceOff = 10, influenceDef = 10;
     Caller offCaller, defCaller;                     // whoever calls each side (head coach or coordinator), unstretched
     double hcGameManagement = 10, hcPlayCalling = 10;
+    double specialTeams = 10;                        // the special-teams duty's effective rating (queue 1; 10 nobody)
     Caller hc;
 };
 CoachingRecord coaching_record(const World& w, const std::string& team);

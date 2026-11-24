@@ -6,7 +6,7 @@ _Big-bet owners; all-in on trades and FA every year_
 
 - **Division:** West Frontier · founded 2002 · rival: Denver Prospectors
 - **Stadium:** Aurelian Casino Dome (sponsor name) · dome · grass · 65000 seats
-- **City:** Las Vegas, USA · UTC-8 · 610 m · hot desert · market M · tax low
+- **City:** Las Vegas, USA · UTC-8 · 610 m · hot desert · market M · tax none
 - **2027:** 10-6 (446–412), playoff seed 3 · roster strength 4.6
 
 ## Staff
@@ -45,7 +45,7 @@ _Big-bet owners; all-in on trades and FA every year_
 | QB | QB | Nalu Lamby | 24 | 71 | 83 | Pocket passer | 6'4" / 223 | Steady | aged slowly | Crescent Bay University |
 | RB | Third-down back | Ronald Drumburn | 27 | 68 | 70 | Workhorse back | 6'0" / 230 | Mentor | short prime | Maple Grove State |
 | RB | HB | Ulises Holby | 30 | 67 | 69 | Workhorse back | 5'11" / 214 | Coaster | faded fast | Yucca Flats A&M |
-| RB | Goal-line back | Kenrell Jenkins | 21 | 67 | 75 | Speed back | 5'10" / 212 | Steady | late peak | Atlantic Reach University |
+| RB | Goal-line back | Kenrell Jenkins | 21 | 67 | 75 | Workhorse back | 5'10" / 212 | Steady | late peak | Atlantic Reach University |
 | FB | Fullback | Deon Hollson | 26 | 79 | 79 | Lead blocker | 6'1" / 249 | Steady | arrived ready, what you saw was what you got | Coquina Coast Tech |
 | WR | Boundary | Reid Cammont | 31 | 83 | 85 | Deep threat | 6'1" / 190 | Steady | a big ceiling | Pacific Crest University |
 | WR | Slot | Tyree Parks | 32 | 74 | 75 | YAC threat | 6'0" / 183 | Steady | short prime, aged slowly | Pinebarren State |
@@ -69,7 +69,7 @@ _Big-bet owners; all-in on trades and FA every year_
 | DL | RDE | Houston Hollsley | 32 | 82 | 82 | Power rusher | 6'5" / 309 | Grinder | a steady career curve | Texhoma State |
 | DL | DT | Adam Cooke | 36 | 79 | 79 | Power rusher | 6'5" / 313 | Hothead | arrived ready, short prime, what you saw was what you got | Gulfstream University |
 | DL | LDE | Brent Bradland | 27 | 78 | 80 | Power rusher | 6'2" / 280 | Competitor | a steady career curve | Chattahoochee State |
-| DL | RDE | Elijah Marley | 28 | 76 | 79 | Penetrator | 6'1" / 278 | Mentor | late peak | Great Lakes University |
+| DL | RDE | Elijah Marley | 28 | 76 | 79 | Power rusher | 6'1" / 278 | Mentor | late peak | Great Lakes University |
 | DL | DT | Johnny Pineham | 26 | 72 | 72 | Power rusher | 6'3" / 293 | Competitor | a steady career curve | Heartwood University |
 | Edge | Rush specialist | Oakley Fulton | 33 | 78 | 78 | Speed rusher | 6'6" / 267 | Mercenary | early peak, short prime, faded fast | Brazos Valley University |
 | Edge | Edge | Brooks Roach | 29 | 76 | 78 | Speed rusher | 6'5" / 259 | Diva | short prime, faded fast | Celilo Falls University |
@@ -110,7 +110,7 @@ _Big-bet owners; all-in on trades and FA every year_
 | DL | NT | Perry Drumburn | 25 | 59 | 60 | Run stuffer | 6'3" / 303 | Grinder | what you saw was what you got | Kankakee University |
 | DL | NT | Pete Stockard | 23 | 58 | 74 | Power rusher | 6'6" / 326 | Steady | short prime | Atchafalaya State |
 | DL | NT | Colter Dorridge | 24 | 57 | 60 | Power rusher | 6'3" / 293 | Mentor | aged slowly | Bayou Teche University |
-| DL | NT | Myles Eze | 23 | 52 | 62 | Penetrator | 6'4" / 291 | Competitor | a steady career curve | Clearwater State |
+| DL | NT | Myles Eze | 23 | 52 | 62 | Power rusher | 6'4" / 291 | Competitor | a steady career curve | Clearwater State |
 | Edge | Edge | DeMond Marstone | 24 | 56 | 63 | Speed rusher | 6'3" / 235 | Mercenary | a steady career curve | Westmarch College |
 | LB | MIKE | Trearius Greenburn | 25 | 53 | 60 | Sideline chaser | 5'11" / 235 | Steady | a steady career curve | Driftless A&M |
 | CB | Outside | Tershawn Stocksley | 24 | 60 | 65 | Speed corner | 6'3" / 205 | Diva | a steady career curve | Giant Forest University |

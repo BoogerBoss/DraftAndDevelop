@@ -40,15 +40,15 @@ _The league comes to Canada; a national team for the whole country_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Terrence Redridge | 28 | 72 | 74 | Scrambler | 6'7" / 245 | Professional | a steady career curve | Great Plains A&M |
+| QB | QB | Terrence Redridge | 28 | 72 | 74 | Pocket passer | 6'7" / 245 | Professional | a steady career curve | Great Plains A&M |
 | QB | QB | Jevon Huxlow | 33 | 63 | 64 | Pocket passer | 6'1" / 207 | Competitor | what you saw was what you got | Juniper Ridge College |
-| QB | QB | Deante Deanton | 27 | 62 | 66 | Field general | 6'2" / 198 | Steady | faded fast | Tallgrass State University |
+| QB | QB | Deante Deanton | 27 | 62 | 66 | Pocket passer | 6'2" / 198 | Steady | faded fast | Tallgrass State University |
 | RB | HB | Marvonte Brookby | 23 | 73 | 82 | Workhorse back | 5'11" / 220 | Professional | a steady career curve | Heartwood University |
-| RB | Third-down back | Elliott Medmore | 29 | 68 | 69 | Speed back | 5'10" / 204 | Captain | late bloomer, short prime | Blue Ridge University |
+| RB | Third-down back | Elliott Medmore | 29 | 68 | 69 | Workhorse back | 5'10" / 204 | Captain | late bloomer, short prime | Blue Ridge University |
 | RB | HB | Mararius Bradlow | 27 | 61 | 65 | Elusive back | 5'11" / 225 | Diva | early peak, a big ceiling | Bayou Teche University |
 | FB | Fullback | Keante Stockdale | 29 | 74 | 75 | Lead blocker | 6'2" / 232 | Steady | early peak | Two Rivers College |
-| WR | Slot | Seth Foxland | 36 | 75 | 75 | Possession receiver | 6'1" / 202 | Steady | a steady career curve | Ironbelt University |
-| WR | Boundary | Leandro Wynden | 31 | 72 | 72 | Possession receiver | 6'6" / 227 | Mercenary | a steady career curve | Embarras Valley University |
+| WR | Slot | Seth Foxland | 36 | 75 | 75 | Route runner | 6'1" / 202 | Steady | a steady career curve | Ironbelt University |
+| WR | Boundary | Leandro Wynden | 31 | 72 | 72 | Deep threat | 6'6" / 227 | Mercenary | a steady career curve | Embarras Valley University |
 | WR | Boundary | Jamarcus Dalsley | 37 | 71 | 71 | Route runner | 5'11" / 172 | Steady | a steady career curve | Willow Bend University |
 | WR | Boundary | Valentin Farncombe | 25 | 70 | 82 | Deep threat | 5'10" / 197 | Diva | a big ceiling | Magnolia Tech |
 | WR | Slot | DaJuan Mann | 25 | 69 | 72 | YAC threat | 6'2" / 197 | Free spirit | long prime | Great Lakes University |
@@ -99,7 +99,7 @@ _The league comes to Canada; a national team for the whole country_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | RB | HB | Laandre Knightman | 23 | 62 | 65 | Speed back | 5'11" / 216 | Steady | a steady career curve | Sandhill State |
-| RB | HB | DeShawn Dunhurst | 26 | 60 | 62 | Speed back | 5'11" / 228 | Hothead | a steady career curve | Westmarch College |
+| RB | HB | DeShawn Dunhurst | 26 | 60 | 62 | Workhorse back | 5'11" / 228 | Hothead | a steady career curve | Westmarch College |
 | WR | Boundary | Noel Taldale | 22 | 61 | 67 | Deep threat | 6'3" / 235 | Captain | aged slowly | Narragansett State |
 | TE | Inline | Dylan Lindby | 24 | 59 | 65 | Move TE | 6'4" / 238 | Competitor | a steady career curve | Kittatinny University |
 | OL | LT | Quinvonte Westdale | 23 | 60 | 66 | Road grader | 6'5" / 323 | Professional | a steady career curve | Harrowgate University |
@@ -113,4 +113,4 @@ _The league comes to Canada; a national team for the whole country_
 | CB | Outside | Fredrick Penward | 22 | 58 | 68 | Speed corner | 5'11" / 190 | Professional | a steady career curve | Wasatch Tech |
 | CB | Outside | Kade Pritchard | 23 | 57 | 61 | Speed corner | 5'11" / 184 | Steady | arrived ready, long prime, what you saw was what you got | Sweetwater State |
 | CB | Outside | Kenquan Westley | 22 | 54 | 66 | Speed corner | 5'10" / 182 | Captain | a steady career curve | Bearcreek College |
-| S | Single high | LaRon Westwick | 24 | 56 | 58 | Robber | 5'11" / 195 | Steady | arrived ready, what you saw was what you got | Rolling Hills College |
+| S | Single high | LaRon Westwick | 24 | 56 | 58 | Centre fielder | 5'11" / 195 | Steady | arrived ready, what you saw was what you got | Rolling Hills College |

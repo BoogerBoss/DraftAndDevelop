@@ -1,0 +1,18 @@
+{
+  // #12 roster management (proposals/12-saved-depth-charts.md). Every number is a placeholder to tune.
+  // Auto starters keep the job unless a challenger's staff grade beats theirs by `hysteresis` points (ties to the
+  // incumbent), or they're unavailable.
+  "hysteresis": 2.5,
+  "maxSaved": 12,
+  // 5b snap limit tags: the most of his side's snaps he plays (the backup takes the rest)
+  "snapLimits": { "full": 1.0, "75": 0.75, "half": 0.5, "situational": 0.25 },
+  // the staff's recommended counts on the 53 (the league has none beyond game-day rules), flagged when under
+  "staffMinimums": { "QB": 2, "RB": 3, "WR": 5, "TE": 3, "OL": 8, "DL": 5, "Edge": 4, "LB": 5, "CB": 5, "S": 4, "ST": 3 },
+  // the cut-down table: bubble players are ranked from bubbleFrom to bubbleTo on the staff's keep ranking
+  "bubbleFrom": 46, "bubbleTo": 60,
+  // daily waivers: a player is flagged for a team when its scouts read him at least `flagOver` over its weakest
+  // player at his group (and his contract fits); a flag is a stop with a to-do item (1-3 players and why)
+  "waivers": { "flagOver": 0.0, "maxRows": 3 },
+  // AI teams: a starter back from an injury that cost at least returnWeeks plays at "75" for returnGames games
+  "ai": { "returnWeeks": 3, "returnGames": 2 }
+}

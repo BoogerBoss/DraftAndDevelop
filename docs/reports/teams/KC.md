@@ -41,11 +41,11 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Kendall Edridge | 32 | 84 | 84 | Pocket passer | 6'1" / 202 | Professional | a steady career curve | Tallgrass State University |
-| QB | QB | Ramar Pickell | 37 | 71 | 72 | Field general | 6'3" / 218 | Mercenary | a steady career curve | Laurel Highlands University |
+| QB | QB | Ramar Pickell | 37 | 71 | 72 | Pocket passer | 6'3" / 218 | Mercenary | a steady career curve | Laurel Highlands University |
 | QB | QB | Quinvon Highcott | 23 | 65 | 73 | Pocket passer | 6'4" / 247 | Grinder | a steady career curve | Great Lakes University |
 | RB | HB | Harris Wardward | 28 | 76 | 78 | Workhorse back | 5'9" / 211 | Professional | late bloomer, early peak | Magnolia Tech |
 | RB | Goal-line back | Jamie Vega | 23 | 63 | 73 | Elusive back | 5'11" / 212 | Competitor | a big ceiling | Tallgrass State University |
-| RB | Third-down back | Roland Stanmont | 24 | 62 | 64 | Speed back | 5'11" / 234 | Professional | late bloomer | Lolo Pass State |
+| RB | Third-down back | Roland Stanmont | 24 | 62 | 64 | Elusive back | 5'11" / 234 | Professional | late bloomer | Lolo Pass State |
 | FB | Fullback | Bradley Mafi | 29 | 82 | 85 | Lead blocker | 6'3" / 263 | Professional | a big ceiling | Great Lakes University |
 | WR | Boundary | Leroy Shawland | 40 | 84 | 84 | Deep threat | 5'9" / 165 | Grinder | aged slowly | Golden Strait University |
 | WR | Slot | Laonte Bridgemore | 35 | 79 | 79 | Possession receiver | 6'0" / 186 | Steady | faded fast | Redwood Coast University |
@@ -76,7 +76,7 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 | Edge | Rush specialist | Abram Whitell | 24 | 63 | 64 | Speed rusher | 6'5" / 256 | Professional | faded fast | High Plains State |
 | Edge | OLB | Solomon Sanders | 24 | 62 | 68 | Speed rusher | 6'4" / 269 | Competitor | a steady career curve | Pacific Crest University |
 | LB | MIKE | Freddie Patterson | 32 | 79 | 79 | Field general | 6'0" / 234 | Professional | arrived ready, what you saw was what you got | International pathway |
-| LB | SAM | Everett Amadi | 23 | 78 | 92 | Run stopper | 6'0" / 242 | Steady | long prime, a big ceiling | Yazoo Delta A&M |
+| LB | SAM | Everett Amadi | 23 | 78 | 92 | Sideline chaser | 6'0" / 242 | Steady | long prime, a big ceiling | Yazoo Delta A&M |
 | LB | Sub linebacker | Jayvon Meddale | 29 | 75 | 76 | Sideline chaser | 6'0" / 236 | Steady | late bloomer, short prime | Golden Strait University |
 | LB | MIKE | Cason Southton | 26 | 67 | 70 | Sideline chaser | 6'0" / 218 | Locker-room cancer | a steady career curve | Bearcreek College |
 | LB | WILL | Drew Rutstone | 33 | 62 | 63 | Sideline chaser | 6'1" / 244 | Steady | long prime | Heartwood University |
@@ -99,8 +99,8 @@ _Chaotic, high-tempo; BBQ tailgate culture_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Shanarius Preswick | 23 | 66 | 77 | Pocket passer | 6'1" / 204 | Grinder | a steady career curve | Canadian Breaks University |
-| RB | HB | Reuben Weswood | 23 | 58 | 66 | Speed back | 5'10" / 197 | Steady | a big ceiling | Halcyon Bay College |
-| RB | HB | DeMari Burridge | 22 | 56 | 64 | Speed back | 5'11" / 233 | Competitor | a steady career curve | Magnolia Tech |
+| RB | HB | Reuben Weswood | 23 | 58 | 66 | Workhorse back | 5'10" / 197 | Steady | a big ceiling | Halcyon Bay College |
+| RB | HB | DeMari Burridge | 22 | 56 | 64 | Workhorse back | 5'11" / 233 | Competitor | a steady career curve | Magnolia Tech |
 | WR | Boundary | Silas Hartford | 25 | 56 | 57 | Deep threat | 6'0" / 194 | Professional | what you saw was what you got | Northfield Plains College |
 | TE | Inline | Amos Medcott | 23 | 48 | 61 | Move TE | 6'5" / 245 | Coaster | long prime, faded fast | Saltmarsh College |
 | OL | LT | Dashawn Edcott | 21 | 57 | 73 | Road grader | 6'3" / 292 | Competitor | late bloomer | Embarras Valley University |

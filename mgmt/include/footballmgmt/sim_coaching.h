@@ -23,8 +23,8 @@ inline int trait(double v) { return std::clamp(static_cast<int>(std::lround(v)),
 
 // Fill team's game-day coaching from management's record. What the record doesn't carry stays as it is
 // on the team: the head coach's aggression, the defensive coordinator's call dials (aggression, man
-// lean, disguise, ...), and the special teams coordinator (CoachingContext::st_coach, 50 unless set) -
-// management's duties have no special-teams duty yet.
+// lean, disguise, ...). The special teams coordinator (CoachingContext::st_coach) is the special-teams duty's
+// rating x 5 (queue 1).
 inline void apply_coaching(const CoachingRecord& r, fsim::Team& team)
 {
     using namespace sim_coaching_detail;
@@ -37,6 +37,7 @@ inline void apply_coaching(const CoachingRecord& r, fsim::Team& team)
     c.scheme_off = trait(r.schemeOff); // the sim keeps scheme knowledge on 1-20
     c.scheme_def = trait(r.schemeDef);
     c.plan_off = x5(r.planOff);
+    c.st_coach = x5(r.specialTeams);
     c.plan_def = x5(r.planDef);
     c.situational_off = r.situationalOff < 0 ? -1 : x5(r.situationalOff); // -1: nobody holds it (the sim's own cover)
     c.situational_def = r.situationalDef < 0 ? -1 : x5(r.situationalDef);

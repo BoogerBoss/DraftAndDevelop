@@ -267,7 +267,32 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
                     return "can't sign a player off this week's opponent's practice squad";
     }
     if (limit_count(w, team) + 1 > roster_limit(w)) return team + " has no roster spot";
+    // #45 A9: his team may answer by promoting him to its 53 (the 53-man pay) when it values him over its worst player
+    // there and has room; then he stays
+    {
+        const std::string from = p->teamId;
+        const Json& Q = w.structureData.at("poaching");
+        double worst = 1e9;
+        for (const Player* q : w.on_team(from, Status::Roster)) worst = std::min(worst, w.value(*q, from));
+        if (w.value(*p, from) > worst + Q.value("keepMargin", 2.0) && limit_count(w, from) + 1 <= roster_limit(w)) {
+            Contract keep = minimum_contract(w, *p, from, cap_season(w));
+            if (fits_under_cap(w, from, keep)) {
+                w.contracts.erase(id);
+                p->status = Status::Roster;
+                f.elevated = false;
+                attach_contract(w, keep);
+                w.log_tx(from, "ps_promoted", id, "promoted to the 53 to keep him from " + w.L.team(team).fullName);
+                return p->name() + " was promoted to his team's 53";
+            }
+        }
+    }
+    // #45 A9: a real 53-man contract: at least the minimum, more years and money for a player the team values
     Contract c = contract_for(w, team, *p, "poach");
+    if (!w.pendingContract) {
+        const Json& Q = w.structureData.at("poaching");
+        if (p->age <= Q.value("twoYearsUntil", 24) && w.value(*p, team) >= Q.value("twoYearsFrom", 60.0))
+            c = minimum_contract(w, *p, team, cap_season(w), 2);
+    }
     if (!fits_under_cap(w, team, c)) return team + " has no cap room to sign " + p->name();
     const std::string from = p->teamId;
     w.contracts.erase(id);
@@ -372,10 +397,42 @@ std::string set_protected(World& w, const std::string& team, const std::vector<s
         const Player* p = w.player(id);
         if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
     }
-    for (Player* p : w.on_team(team, Status::PracticeSquad)) w.file(p->id).psProtected = false;
-    for (const auto& id : ids) w.file(id).psProtected = true;
+    for (Player* p : w.on_team(team, Status::PracticeSquad)) { w.file(p->id).psProtected = false; w.file(p->id).psProtectThroughWeek = -1; }
+    for (const auto& id : ids) { w.file(id).psProtected = true; w.file(id).psProtectThroughWeek = kProtectIndefinitely; }
     w.log_tx(team, "protect", "", std::to_string(ids.size()) + " practice-squad players protected");
     return "";
+}
+
+std::string protect_player(World& w, const std::string& team, const std::string& id, int weeks)
+{
+    const Player* p = w.player(id);
+    if (!p || p->teamId != team || p->status != Status::PracticeSquad) return id + " is not on " + team + "'s practice squad";
+    PlayerFile& f = w.file(id);
+    if (!f.psProtected) {
+        int n = 0;
+        for (const Player* q : w.on_team(team, Status::PracticeSquad)) n += w.files.at(q->id).psProtected;
+        if (n >= w.rules.roster.practiceSquadProtected) return "at most " + std::to_string(w.rules.roster.practiceSquadProtected) + " protected players";
+    }
+    const int wk = std::max(1, w.current_week());
+    f.psProtected = true;
+    f.psProtectThroughWeek = weeks <= 0 ? kProtectIndefinitely : wk + weeks - 1;
+    w.log_tx(team, "protect", id, weeks <= 0 ? "protected indefinitely" : weeks == 1 ? "protected this week" : "protected for " + std::to_string(weeks) + " weeks");
+    return "";
+}
+
+std::string unprotect_player(World& w, const std::string& team, const std::string& id)
+{
+    const Player* p = w.player(id);
+    if (!p || p->teamId != team || !w.files.at(id).psProtected) return id + " is not protected by " + team;
+    w.file(id).psProtected = false;
+    w.file(id).psProtectThroughWeek = -1;
+    return "";
+}
+
+void expire_protections(World& w, int week)
+{
+    for (auto& [id, f] : w.files)
+        if (f.psProtected && f.psProtectThroughWeek < week) { f.psProtected = false; f.psProtectThroughWeek = -1; }
 }
 
 std::string sign_futures(World& w, const std::string& team, const std::string& id)

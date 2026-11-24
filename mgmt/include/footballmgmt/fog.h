@@ -17,6 +17,7 @@ namespace fmgmt {
 // sim always reads true ratings. Settings: data/fog/fog.json.
 
 struct FogSettings {
+    Json tendencyData; // #74: players/tendencies.json (style labels for the scouts' style read)
     std::vector<std::pair<std::string, int>> letterScale; // grade, min (ascending)
     double noiseBase = 13, noiseFloor = 1.5, skillHigh = 1.45, skillSpan = 0.9, expertiseBonus = 3;
     double confBase = 0.12, confPerPct = 0.62, confPerSkill = 0.22, confNoise = 0.06;
@@ -131,6 +132,7 @@ struct PlayerKnowledge {
     std::optional<std::string> verdict;
     std::vector<std::pair<int, std::string>> verdictHistory; // at % -> verdict
     std::string archetypeGuess, personalityGuess;            // empty = unknown
+    std::string styleGuess;                                  // #74: the style the scouts read from the tape ("" = unknown)
     std::map<std::string, std::string> areaGrades;           // athleticism / technical / mental -> letter
     std::optional<std::pair<int, int>> overallBand;
     std::pair<int, int> potentialBand{1, 99};

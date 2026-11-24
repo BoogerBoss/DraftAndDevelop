@@ -49,7 +49,7 @@ _Original river-city power; precision passing tradition_
 | FB | Fullback | Bodie Rockell | 25 | 75 | 76 | Lead blocker | 6'2" / 257 | Professional | a steady career curve | Coral Coast University |
 | WR | Boundary | Leonard Prescombe | 24 | 81 | 86 | Deep threat | 6'2" / 207 | Hothead | late bloomer | Gasconade State |
 | WR | Slot | Elijah Wadell | 26 | 74 | 75 | Deep threat | 5'11" / 182 | Steady | late peak | Magnolia Tech |
-| WR | Boundary | Jalen Stancott | 26 | 68 | 70 | Possession receiver | 6'3" / 204 | Diva | aged slowly | Gila Valley University |
+| WR | Boundary | Jalen Stancott | 26 | 68 | 70 | Deep threat | 6'3" / 204 | Diva | aged slowly | Gila Valley University |
 | WR | Boundary | Tymond Dunleavy | 28 | 68 | 69 | Deep threat | 6'1" / 192 | Steady | short prime | Monongahela State |
 | WR | Gadget | Brady Wesby | 28 | 64 | 68 | Big body | 6'2" / 215 | Steady | a big ceiling | Celilo Falls University |
 | WR | Slot | DeRick Wesings | 26 | 62 | 68 | Big body | 6'1" / 218 | Mercenary | late bloomer, a big ceiling | Monongahela State |
@@ -77,7 +77,7 @@ _Original river-city power; precision passing tradition_
 | Edge | OLB | Olu Kingsfield | 23 | 56 | 66 | Outside linebacker | 6'5" / 277 | Steady | a steady career curve | Redwood Coast University |
 | LB | WILL | LaLon Castillo | 31 | 74 | 75 | Coverage backer | 6'0" / 234 | Competitor | a big ceiling | Mesquite State |
 | LB | MIKE | Termarcus Redmont | 29 | 74 | 75 | Sideline chaser | 6'3" / 239 | Grinder | a steady career curve | Pinebarren State |
-| LB | MIKE | Daryl Darfield | 26 | 70 | 78 | Run stopper | 6'2" / 231 | Hothead | a big ceiling | Bayou Teche University |
+| LB | MIKE | Daryl Darfield | 26 | 70 | 78 | Sideline chaser | 6'2" / 231 | Hothead | a big ceiling | Bayou Teche University |
 | LB | SAM | Mitchell Manser | 39 | 70 | 70 | Field general | 6'3" / 238 | Steady | a steady career curve | Delmarva A&M |
 | LB | Sub linebacker | Quadree Alcala | 23 | 68 | 78 | Sideline chaser | 6'2" / 241 | Grinder | long prime | Tallgrass State University |
 | CB | Outside | Gabriel Coleworth | 30 | 83 | 84 | Press man | 5'10" / 181 | Coaster | early peak | Choptank University |
@@ -98,7 +98,7 @@ _Original river-city power; precision passing tradition_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RB | HB | Avery Sherard | 24 | 56 | 58 | Speed back | 6'0" / 230 | Diva | long prime | Wasatch Tech |
+| RB | HB | Avery Sherard | 24 | 56 | 58 | Workhorse back | 6'0" / 230 | Diva | long prime | Wasatch Tech |
 | WR | Boundary | Jamond Greenbrook | 23 | 58 | 65 | YAC threat | 5'11" / 196 | Mercenary | arrived ready, aged slowly | Choptank University |
 | OL | LT | Mateo Goldland | 26 | 63 | 65 | Pass protector | 6'6" / 315 | Free spirit | arrived ready | Northfield Plains College |
 | OL | LT | Ted Walley | 24 | 58 | 64 | Road grader | 6'4" / 304 | Steady | a steady career curve | Erie Shore University |

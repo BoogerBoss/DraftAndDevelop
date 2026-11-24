@@ -210,7 +210,7 @@ TEST_CASE("#34 the back: a strong run game draws a safety into the box (more sin
     int runs[2] = {0, 0};
     auto share = [&](int back) {
         int sh = 0, n = 0;
-        for (int g = 0; g < 30; ++g) {
+        for (int g = 0; g < 60; ++g) { // (pass timing rework: 30 games left the run-yards check to noise - 120 gave 4.83 vs 4.52)
             GameSetup gs;
             gs.seed = 9700 + std::uint64_t(g);
             SkillRatings& rb = gs.teams[0].receivers[4];

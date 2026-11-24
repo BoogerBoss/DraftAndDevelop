@@ -21,7 +21,14 @@ std::string poach_player(World& w, const std::string& team, const std::string& i
 std::string elevate_player(World& w, const std::string& team, const std::string& id);            // PS -> game day
 std::string place_on_reserve(World& w, const std::string& team, const std::string& id, Reserve list, bool designateForReturn = false);
 std::string activate_from_reserve(World& w, const std::string& team, const std::string& id);
-std::string set_protected(World& w, const std::string& team, const std::vector<std::string>& ids);
+std::string set_protected(World& w, const std::string& team, const std::vector<std::string>& ids); // all indefinitely
+// Queue 7 (#12, Rob 2026-11-21): the pro weekly rule. Protect one practice-squad player for a length: weeks 0 =
+// indefinitely, 1 = this week only, N = this week and the next N - 1. At most practiceSquadProtected at a time;
+// protecting someone already protected changes his length.
+constexpr int kProtectIndefinitely = 1000;
+std::string protect_player(World& w, const std::string& team, const std::string& id, int weeks);
+std::string unprotect_player(World& w, const std::string& team, const std::string& id);
+void expire_protections(World& w, int week); // protections whose last week is before `week` end
 std::string sign_futures(World& w, const std::string& team, const std::string& id);
 
 // --- questions

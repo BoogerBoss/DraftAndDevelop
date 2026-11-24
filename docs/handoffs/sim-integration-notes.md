@@ -200,9 +200,9 @@ the shape of the sim's `CoachingContext` (game.h), on management's 1–20 scale,
 record: duty ratings x5 onto 0-100 (plan, situational - -1 stays -1 - influence), scheme knowledge kept on 1-20, the
 effects as they are, the head coach's game management and play calling x5, each side's caller's play calling x5 into
 `oc` / `dc` with the mind traits (1-20). Not in the record, left as set on the team: the head coach's aggression, the
-defensive coordinator's call dials, and `st_coach` (no special-teams duty in management yet - 50). Header-only and
-on the management side, so the sim stays free of management code; call it where league games are set up (nothing
-sets up sim games from management yet). Test: `mgmt/tests/test_sim_coaching.cpp` (built when the sim is in the
+defensive coordinator's call dials. `st_coach` is the special-teams duty's rating x5 (queue 1; 50 when nobody holds
+it). Header-only and on the management side, so the sim stays free of management code; `fill_sim_team` (3.11a)
+calls it. Test: `mgmt/tests/test_sim_coaching.cpp` (built when the sim is in the
 build).
 
 ### 3.8 Fast mode for league games (sim → management; added 2026-11-20, rulebook section 29)
@@ -272,6 +272,27 @@ game the user watches or plays runs the full engine (the default).
 - **The special teams coordinator:** `CoachingContext::st_coach` (0-100, 50 average) - fill it from the coaching
   record's special-teams duty when the coaching adapter is built.
 - **New stats:** `TeamStats::fakes`, `fakes_made`, `st_fouls`.
+
+### 3.11a Built on the management side (mgmt queue 1, 2026-11-22)
+`mgmt/include/footballmgmt/sim_team.h` (header-only, like the coaching adapter) fills a sim `Team` from a management
+team: `fill_sim_team(world, team, simTeam)` returns which player is each sim person; `league_game_setup(world, home,
+away, seed, watched)` builds a `GameSetup` with fast mode on when nobody watches (3.8). What it fills:
+- **The QB** from the base chart, with `pocket` (pocket presence) and the realism split (`presnap`, `recognition`,
+  `progressions`, `anticipation`, `acc_short` / `acc_medium` / `acc_deep`) read from his ratings.
+- **The tight end** (3.10): TE1 as `kPersonTE` (`tight_end` his receiving, `te_block` his blocking); the fullback's
+  blocking from the short-yardage chart's FB into `fb_block`.
+- **The packages** (3.9): nickel CB1, CB2 and nickel corner, the dime's sixth back in defender 3, the nickel's Mike,
+  FS and SS, the base Sam in backer 0 and the nickel's Will in backer 1.
+- **Special teams** (3.11): K, P, the kick returner as `kPersonRET`, the core from the gunners first then the best
+  backup linebackers, backs and receivers on a coverage score; `st_depth` from `default_st_depth` with management's
+  gunners and returners placed, `set = true`.
+- **Fatigue and wear** per person, and the coaching record (3.7) with the special-teams coach.
+- Injured players are skipped (the next on the chart plays); practice-squad players only when elevated; nobody fills
+  two persons. (Game-day inactives don't exist in management yet - queue 5.)
+Not yet: game rules from the league's rule set (the sim's defaults are used), snaps / loads written back to
+management, the backs' usage (3.12, left at -1: the sim decides), out-of-position and rust effects. Nothing calls it
+from the league's week yet (league games are still management's own results); it's ready for that hand-off. Test:
+`mgmt/tests/test_sim_team.cpp`.
 
 ### 3.12 The backs' usage (sim → management; added 2026-11-21, #34 the back, rulebook section 2)
 - **The depth chart:** `Team::rb_share` - the starting back's planned share of the back's snaps in percent; -1 (the

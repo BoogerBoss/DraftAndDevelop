@@ -1,0 +1,17 @@
+{
+  // #40 A8 the undrafted scramble (09 5d; udfa_scramble in franchise.h): after the last pick, in `rounds` rounds. Each
+  // team's signing-bonus budget is budgetShare of the cap, shared across its undrafted signings. Each round a team
+  // bids on its top bidsPerRound unsigned prospects on its own board: firstShare of what's left for the first,
+  // nextShare for the next (at least minBid while there's budget). A prospect picks the best: bonus / moneyPer +
+  // opportunityWeight x (signing reasons - 1: opportunity on the chart and coaching) + reputationWeight x the team's
+  // free-agent reputation. Teams then fill the rest of the 90 from free agents as before.
+  "budgetShare": 0.00088,
+  "rounds": 12,
+  "bidsPerRound": 2,
+  "firstShare": 0.3,
+  "nextShare": 0.15,
+  "minBid": 5000,
+  "moneyPer": 10000.0,
+  "opportunityWeight": 100.0,
+  "reputationWeight": 50.0
+}

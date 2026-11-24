@@ -6,7 +6,7 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 
 - **Division:** East Capital · founded 1946 · rival: Pittsburgh Forge
 - **Stadium:** Cuyahoga Steel Field (sponsor name) · open · grass · 67500 seats
-- **City:** Cleveland, USA · UTC-5 · 199 m · humid continental · market M · tax medium
+- **City:** Cleveland, USA · UTC-5 · 199 m · humid continental · market M · tax low
 - **2027:** 9-7 (326–307), playoff seed 5 · roster strength -0.1
 
 ## Staff
@@ -41,7 +41,7 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Thaddeus Sumberg | 32 | 78 | 78 | Pocket passer | 6'4" / 227 | Mercenary | late peak | Blue Ridge University |
-| QB | QB | Silas Thornley | 28 | 76 | 77 | Scrambler | 6'2" / 205 | Steady | short prime | Kittatinny University |
+| QB | QB | Silas Thornley | 28 | 76 | 77 | Pocket passer | 6'2" / 205 | Steady | short prime | Kittatinny University |
 | QB | QB | Darmond Camcombe | 24 | 56 | 65 | Pocket passer | 6'2" / 206 | Steady | short prime | Sawgrass University |
 | RB | HB | Roy Wilham | 23 | 78 | 86 | Workhorse back | 5'11" / 219 | Coaster | short prime | Ironbelt University |
 | RB | Third-down back | Blake Pemhurst | 31 | 74 | 75 | Receiving back | 5'10" / 203 | Hothead | a steady career curve | Tall Pines College |
@@ -49,7 +49,7 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 | FB | Fullback | Alan Carrings | 30 | 75 | 77 | Lead blocker | 5'10" / 238 | Grinder | a steady career curve | Ironbelt University |
 | WR | Slot | Jorge Burbrook | 24 | 74 | 81 | Route runner | 6'2" / 206 | Diva | late bloomer | Boundary Waters University |
 | WR | Boundary | Tremar Elmell | 26 | 73 | 73 | Deep threat | 6'0" / 184 | Grinder | what you saw was what you got | Tionesta A&M |
-| WR | Slot | Camden Branman | 31 | 73 | 74 | Possession receiver | 5'10" / 185 | Professional | late bloomer | Tidewater State |
+| WR | Slot | Camden Branman | 31 | 73 | 74 | Route runner | 5'10" / 185 | Professional | late bloomer | Tidewater State |
 | WR | Gadget | Rod Wardmont | 25 | 72 | 76 | YAC threat | 6'3" / 219 | Professional | arrived ready, faded fast | Painted Canyon Tech |
 | WR | Boundary | Benjamin Kingsridge | 26 | 71 | 79 | YAC threat | 5'11" / 175 | Grinder | early peak, aged slowly, a big ceiling | Gasconade State |
 | WR | Boundary | Randy Little | 23 | 62 | 71 | Deep threat | 5'8" / 174 | Mercenary | arrived ready | Pacific Crest University |
@@ -78,7 +78,7 @@ _Lake-freighter toughness; long-suffering, ultra-loyal fans_
 | LB | WILL | Quinmarcus Hazelland | 25 | 82 | 87 | Sideline chaser | 6'2" / 234 | Steady | faded fast | Westmarch College |
 | LB | MIKE | Emeka Benell | 30 | 79 | 80 | Sideline chaser | 6'1" / 247 | Steady | late peak | Sawgrass University |
 | LB | Sub linebacker | Daryl Shellow | 24 | 67 | 76 | Sideline chaser | 6'4" / 249 | Diva | aged slowly | Boundary Waters University |
-| LB | SAM | Deshon Farnwin | 37 | 62 | 62 | Run stopper | 6'0" / 222 | Steady | faded fast | Delmarva A&M |
+| LB | SAM | Deshon Farnwin | 37 | 62 | 62 | Field general | 6'0" / 222 | Steady | faded fast | Delmarva A&M |
 | LB | MIKE | Andre Carson | 32 | 60 | 61 | Coverage backer | 6'0" / 239 | Captain | a steady career curve | Narragansett State |
 | CB | Nickel | Javaun Mack | 27 | 82 | 84 | Speed corner | 6'2" / 204 | Competitor | late peak, aged slowly | Ironbelt University |
 | CB | Outside | Termar Singletary | 26 | 72 | 73 | Speed corner | 6'0" / 208 | Steady | a steady career curve | Sonoran State |

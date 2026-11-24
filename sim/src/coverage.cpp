@@ -53,6 +53,10 @@ constexpr Scalar kSideline = Scalar(24.38);   // half of 53 1/3 yards
 constexpr Scalar kHash = yards(Scalar(3.08));   // NFL hashes: 70'9" in from each sideline
 constexpr Scalar kNumbers = yards(Scalar(17.67)); // top of the numbers: 9 yards in from the sideline
 constexpr int kClassifyTicks = 40;              // about 4 steps
+constexpr Scalar kThirdCushion = Scalar(7);     // the deep-third corner's cushion over #1 at the snap (yd)
+constexpr Scalar kThirdDrive = Scalar(12);      // ... he drives on #1's short break at this depth or less (yd)
+constexpr Scalar kZoneGap = Scalar(2.4);        // #89 A: zone coverage's pull on how far over a route he sits
+constexpr Scalar kZoneBreak = Scalar(12);       // #89 A: zone coverage's ticks on the break on a throw in his zone
 
 bool deep_job(Job j)
 {
@@ -852,11 +856,13 @@ void PassPlay::man_technique()
         const Body& r = w_.body(rid);
         const SkillRatings& dr = setup_.defenders[std::size_t(i)];
         const SkillRatings& rr = setup_.receivers[std::size_t(k)];
-        const Scalar mc = unit(dr.man_coverage), aw = unit(dr.anticipation), route = unit(rr.route_running);
+        const Scalar aw = unit(dr.anticipation), route = unit(rr.route_running);
+        const Scalar fw = unit(dr.footwork_r()), flip = unit(dr.flip_r()); // #89 A: split from man coverage
         const Scalar rel = unit(rr.release);
         const int lag = defender_lag(i);
-        // #34 fix pass: 33 - 36 x (man coverage - 0.75) ticks - 42 poor (60), 33 average, 24 elite (was 48 - 20 x mc: 36 / 33 / 28).
-        const int turn_ticks = static_cast<int>(std::lround(33 - 36 * (mc - Scalar(0.75))));
+        // #34 fix pass: 33 - 36 x (flip hips - 0.75) ticks - 42 poor (60), 33 average, 24 elite (was 48 - 20 x mc: 36 / 33 / 28).
+        // #89 A: flip hips (was man coverage).
+        const int turn_ticks = static_cast<int>(std::lround(33 - 36 * (flip - Scalar(0.75))));
 
         // The jam: one contest when the release reaches him. A win holds the receiver up (about
         // half a yard at 1.5 s for an average corner, 1.3 for an elite one); a whiff leaves the
@@ -912,10 +918,10 @@ void PassPlay::man_technique()
                 // average one and 6 for an elite one (report: 21 / 15 / 9 including the plant).
                 // #34 fix pass: route running x16 ticks (was x6) and it forces the bucket step too.
                 // #34 fix pass: 5.5 - 24 x (anticipation - 0.75) + 16 x (his route running - 0.75) (was
-                // 16 - 14 x anticipation + 6 x (route - 0.75)); the bucket step 0.2 - 1.0 x (man coverage -
-                // 0.75) + 0.6 x (route - 0.75).
+                // 16 - 14 x anticipation + 6 x (route - 0.75)); the bucket step 0.2 - 1.0 x (coverage footwork -
+                // 0.75) + 0.6 x (route - 0.75) (#89 A: footwork, was man coverage).
                 int react = static_cast<int>(std::lround(Scalar(5.5) - 24 * (aw - Scalar(0.75)) + 16 * (route - Scalar(0.75))));
-                if (rng01() < clamp(Scalar(0.2) - Scalar(1.0) * (mc - Scalar(0.75)) + Scalar(0.6) * (route - Scalar(0.75)), Scalar(0.03), Scalar(0.5))) react += 7; // bucket step
+                if (rng01() < clamp(Scalar(0.2) - Scalar(1.0) * (fw - Scalar(0.75)) + Scalar(0.6) * (route - Scalar(0.75)), Scalar(0.03), Scalar(0.5))) react += 7; // bucket step
                 // A break toward the side he's shading (inside for trail, outside for a Cover 1
                 // corner) runs into his leverage: he's already on that track.
                 const Scalar toward = (d.pos.y - rp.y) * now.y;
@@ -934,7 +940,7 @@ void PassPlay::man_technique()
         // Speed: pedalling and turning are slower than running; driving forward is full speed.
         Scalar scale = 1;
         const bool backward = d.vel.x > Scalar(0.5);
-        if ((m.phase == ManPhase::Read || m.phase == ManPhase::Pedal) && backward) scale = Scalar(0.5) + Scalar(0.15) * mc;
+        if ((m.phase == ManPhase::Read || m.phase == ManPhase::Pedal) && backward) scale = Scalar(0.5) + Scalar(0.15) * fw; // #89 A: footwork
         if (m.phase == ManPhase::Turn) scale = Scalar(0.5);
         if (tick < m.slow_until) scale = Scalar(0.4);
         w_.set_speed_scale(did, scale);
@@ -1030,7 +1036,9 @@ Vec2 PassPlay::lock_target(int i, int lag) const
         // Trail: a yard under him (toward the line) on his inside hip, so in-breakers run into him;
         // the safety owns over the top.
         // From an off alignment he holds his depth and lets the receiver come to him first.
-        Vec2 t = p + v * Scalar(0.25) + Vec2{-yards(1), -out * yards(0.5)};
+        // #89 A: how close he trails is his man coverage: x(1 + 1 x (0.75 - man coverage)) of a yard, 0.6-1.4.
+        const Scalar under = yards(1) * clamp(1 + (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].man_coverage)), Scalar(0.6), Scalar(1.4));
+        Vec2 t = p + v * Scalar(0.25) + Vec2{-under, -out * yards(0.5)};
         t.x = max(t.x, start_[std::size_t(k)].x + m.cushion0 - yards(2));
         return t + rub_offset;
     }
@@ -1103,9 +1111,37 @@ Vec2 PassPlay::deep_target(int i, int lag) const
         // funnel inside breaks to the post safety (his lane stops at the seam).
         // Depth comes from every vertical in or near his third (a #2 stem that may break out to
         // the corner included); width favours #1, since the post safety owns the seam.
+        // Pass timing (2026-11-23; reports/NFL zone defender rules.md, the Cover 3 corner): he keeps a
+        // cushion over #1 - kThirdCushion at the snap, closing to 2 yd as #1 runs at him - instead of
+        // bailing straight to 12 yd; and he drives on #1's short break (an out, hitch or curl at
+        // kThirdDrive yd or less) when no other vertical threatens the outside of his third.
+        const int k1 = number(s, 1, lag);
+        if (k1 >= 0 && w_.time() > Scalar(0.4)) {
+            const Vec2 p = seen(receivers_[std::size_t(k1)], lag);
+            const Vec2 v = seen_vel(receivers_[std::size_t(k1)], lag);
+            const Scalar sp = length(v);
+            const bool short_break = s * p.y >= yards(7) && p.x >= yards(3) && p.x <= yards(kThirdDrive) &&
+                                     (sp < Scalar(1.5) || v.x < -Scalar(0.5) || (v.x < Scalar(0.6) * abs(v.y) && v.y * s > -Scalar(0.5)));
+            bool other = false;
+            for (int k = 0; k < 5; ++k) {
+                if (k == k1) continue;
+                const Vec2 q = seen(receivers_[std::size_t(k)], lag);
+                other = other || (s * q.y >= yards(12) && (q.x >= yards(9) || going_deep(k, lag, yards(5))));
+            }
+            if (short_break && !other) return p + v * Scalar(0.35) + Vec2{yards(1), 0};
+        }
         const auto th = s > 0 ? threats(yards(7), kSideline, yards(9), yards(5), false)
                               : threats(-kSideline, -yards(7), yards(9), yards(5), false);
-        if (th.empty()) return r.landmark;
+        if (th.empty()) {
+            // Nobody deep yet: keep the cushion over #1 (he is the vertical threat until he isn't).
+            if (k1 < 0) return r.landmark;
+            const Vec2 p = seen(receivers_[std::size_t(k1)], lag);
+            const Scalar run = max(Scalar(0), p.x - start_[std::size_t(k1)].x);
+            const Scalar cushion = clamp(yards(kThirdCushion) - Scalar(0.6) * run, yards(2), yards(kThirdCushion));
+            const Scalar vx = max(seen_vel(receivers_[std::size_t(k1)], lag).x, Scalar(0));
+            const Scalar depth = min(max(p.x + vx * Scalar(0.6) + cushion, yards(7)), r.landmark.x);
+            return {depth, r.landmark.y + (p.y - r.landmark.y) * Scalar(0.5)};
+        }
         Vec2 tgt{max(th[0].lead + yards(2), yards(12)), th[0].p.y};
         if (th.size() >= 2) {
             const Vec2 outer = abs(th[0].p.y) > abs(th[1].p.y) ? th[0].p : th[1].p;
@@ -1230,6 +1266,8 @@ Vec2 PassPlay::zone_target(int i, int lag) const
         if (z.job == Job::HardFlat) gap = yards(0.5);
         if (z.job == Job::Apex) gap = yards(1.5);
         if (z.job == Job::MiddleHole || z.job == Job::Robber || z.job == Job::TampaMike || z.job == Job::BracketIn) gap = 0;
+        // #89 A: how tight he sits under it is his zone coverage: x(1 + 2.4 x (0.75 - zone coverage)), at least 0.
+        gap *= max(Scalar(0), 1 + kZoneGap * (Scalar(0.75) - unit(setup_.defenders[std::size_t(i)].zone_r())));
         // 3rd and 4th down: squeeze anything short of the line to gain - sit on it, tackle it short.
         if (setup_.down >= 3 && setup_.to_go >= 3 && pp.x < yards(static_cast<Scalar>(setup_.to_go))) gap = min(gap, yards(0.5));
         target.x = max(target.x, min(z.landmark.x, pp.x + gap));
@@ -1338,7 +1376,11 @@ Input PassPlay::defender_ai(int i)
             }
         }
     }
-    if (phase_ == PlayPhase::BallInAir && (jumper || static_cast<int>(w_.tick()) - throw_tick_ >= lag + 3)) {
+    // #89 A: a zone defender's break on the throw takes 3 - 12 x (zone coverage - 0.75) ticks after he sees it (at
+    // least 0: 0 at 99, 7 at 40); man and locked defenders keep 3.
+    const bool zone_player = roles_[std::size_t(i)].job != Job::Man && lock_[std::size_t(i)] < 0;
+    const int brk = zone_player ? std::max(0, static_cast<int>(std::lround(3 - kZoneBreak * (unit(setup_.defenders[std::size_t(i)].zone_r()) - Scalar(0.75))))) : 3;
+    if (phase_ == PlayPhase::BallInAir && (jumper || static_cast<int>(w_.tick()) - throw_tick_ >= lag + brk)) {
         const Vec2 spot{ball_target_.x, ball_target_.y};
         Vec3 at;
         Scalar left = 0;

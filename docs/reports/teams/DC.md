@@ -42,14 +42,14 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | DaQuan Cooke | 37 | 69 | 69 | Pocket passer | 6'3" / 219 | Professional | what you saw was what you got | Cornbelt A&M |
 | QB | QB | Dash Sanddale | 31 | 66 | 67 | Pocket passer | 6'3" / 226 | Steady | faded fast | Blue Ridge University |
-| QB | QB | Dontae Higher | 25 | 60 | 63 | Dual threat | 6'3" / 225 | Steady | a steady career curve | Texhoma State |
-| RB | HB | Jayvin Temcott | 33 | 79 | 79 | Power back | 5'10" / 205 | Mentor | what you saw was what you got | Choptank University |
+| QB | QB | Dontae Higher | 25 | 60 | 63 | Field general | 6'3" / 225 | Steady | a steady career curve | Texhoma State |
+| RB | HB | Jayvin Temcott | 33 | 79 | 79 | Elusive back | 5'10" / 205 | Mentor | what you saw was what you got | Choptank University |
 | RB | Goal-line back | Bernard Hoffman | 21 | 63 | 73 | Speed back | 5'10" / 213 | Steady | a steady career curve | Gulfstream University |
 | RB | Third-down back | Tershawn Branworth | 28 | 53 | 55 | Workhorse back | 5'10" / 198 | Steady | early peak, faded fast | Gasconade State |
 | FB | Fullback | Coleman Dalwin | 30 | 87 | 87 | Lead blocker | 6'1" / 255 | Hothead | arrived ready | Redwood Coast University |
 | WR | Boundary | Walker Eze | 25 | 84 | 88 | Deep threat | 5'11" / 182 | Grinder | a steady career curve | Long Shore University |
-| WR | Slot | Marandre Shannon | 34 | 81 | 81 | Possession receiver | 5'10" / 197 | Mercenary | a steady career curve | Harrowgate University |
-| WR | Slot | Quinarius Hazelsley | 26 | 75 | 77 | Possession receiver | 6'2" / 203 | Steady | short prime | Panhandle Gulf State |
+| WR | Slot | Marandre Shannon | 34 | 81 | 81 | Route runner | 5'10" / 197 | Mercenary | a steady career curve | Harrowgate University |
+| WR | Slot | Quinarius Hazelsley | 26 | 75 | 77 | Deep threat | 6'2" / 203 | Steady | short prime | Panhandle Gulf State |
 | WR | Boundary | Keshawn Faler | 30 | 67 | 68 | Deep threat | 6'0" / 177 | Coaster | arrived ready, early peak | Magnolia Tech |
 | WR | Gadget | Herbert Fairwin | 22 | 65 | 73 | YAC threat | 5'8" / 166 | Hothead | a steady career curve | Iron Mountain College |
 | WR | Boundary | Semisi Kimble | 24 | 61 | 69 | Deep threat | 5'11" / 171 | Diva | late bloomer | Driftless A&M |
@@ -86,7 +86,7 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 | CB | Outside | Easton Farnlow | 32 | 69 | 70 | Zone corner | 5'11" / 183 | Steady | late peak | Coral Coast University |
 | CB | Outside | Liam Gauthier | 29 | 67 | 68 | Speed corner | 5'11" / 186 | Locker-room cancer | arrived ready, long prime | Tionesta A&M |
 | CB | Nickel | August Wesdale | 23 | 60 | 79 | Speed corner | 5'11" / 202 | Captain | faded fast, a big ceiling | Willow Bend University |
-| S | Box | Curt Wenhurst | 36 | 80 | 80 | Box safety | 6'3" / 212 | Steady | arrived ready | Erie Shore University |
+| S | Box | Curt Wenhurst | 36 | 80 | 80 | Split safety | 6'3" / 212 | Steady | arrived ready | Erie Shore University |
 | S | Single high | Dontae Ridgedale | 31 | 74 | 74 | Split safety | 6'1" / 217 | Competitor | a steady career curve | Juniper Ridge College |
 | S | Two high | Joe Warren | 26 | 69 | 70 | Centre fielder | 6'3" / 213 | Grinder | early peak | Gila Valley University |
 | S | Big nickel | Benjamin Wilden | 29 | 60 | 61 | Centre fielder | 6'1" / 210 | Mentor | a steady career curve | Texhoma State |
@@ -98,9 +98,9 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | DeVaun Medsley | 22 | 53 | 61 | Scrambler | 5'11" / 197 | Steady | a steady career curve | Fox River State |
+| QB | QB | DeVaun Medsley | 22 | 53 | 61 | Pocket passer | 5'11" / 197 | Steady | a steady career curve | Fox River State |
 | RB | HB | Kirk Woodhurst | 25 | 58 | 61 | Workhorse back | 5'10" / 219 | Grinder | a steady career curve | Wasatch Tech |
-| RB | HB | Kent Rowe | 25 | 55 | 57 | Speed back | 5'11" / 212 | Free spirit | a steady career curve | High Plains State |
+| RB | HB | Kent Rowe | 25 | 55 | 57 | Workhorse back | 5'11" / 212 | Free spirit | a steady career curve | High Plains State |
 | RB | HB | Clinton Bradshaw | 21 | 54 | 66 | Speed back | 5'10" / 206 | Hothead | a steady career curve | Pine Hollow State |
 | WR | Boundary | Charles Shelward | 25 | 57 | 61 | Route runner | 6'1" / 209 | Steady | a steady career curve | Hudson Valley State |
 | TE | Inline | Harrison Holard | 25 | 59 | 65 | Move TE | 6'7" / 269 | Steady | faded fast | Canadian Breaks University |
@@ -112,5 +112,5 @@ _Political owners, lobbyists in the stands; a "power franchise"_
 | LB | MIKE | Jarius Bramwell | 22 | 57 | 70 | Sideline chaser | 6'1" / 225 | Mercenary | late bloomer, late peak | Great Plains A&M |
 | LB | MIKE | Rashad Ramden | 22 | 46 | 51 | Sideline chaser | 6'1" / 231 | Competitor | late peak, what you saw was what you got | Sandhill State |
 | CB | Outside | Jide Saxwood | 23 | 59 | 72 | Speed corner | 6'1" / 200 | Steady | long prime | Bayou Teche University |
-| CB | Outside | Luke Huxwin | 23 | 57 | 66 | Playmaker | 5'10" / 185 | Locker-room cancer | aged slowly | Pontchartrain Tech |
+| CB | Outside | Luke Huxwin | 23 | 57 | 66 | Speed corner | 5'10" / 185 | Locker-room cancer | aged slowly | Pontchartrain Tech |
 | S | Single high | Colby Hollstone | 23 | 53 | 62 | Centre fielder | 6'0" / 220 | Steady | late bloomer, early peak | Deadwood Gulch Mining College |

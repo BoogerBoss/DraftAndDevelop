@@ -32,11 +32,15 @@ TEST_CASE("sim bridge: the depth chart's starters fill the sim's slots, each onc
     SimLineup lineup;
     const fsim::Team t = build_sim_team(L.w, team, lineup);
     const auto& chart = L.w.teams.at(team).depth.chart;
-    std::set<std::string> active;
-    for (const auto& id : game_day_actives(L.w, team).actives) active.insert(id);
+    // management's adapter (sim_team.h): the first healthy man on the chart (roster, or an elevated practice-squad player)
+    auto fit = [&](const std::string& id) {
+        const Player* p = L.w.player(id);
+        return p && p->teamId == team && (p->status == Status::Roster || (p->status == Status::PracticeSquad && L.w.files.at(id).elevated)) &&
+               !L.w.injured(*p);
+    };
     auto first = [&](const char* pkg, const char* slot) {
         for (const auto& id : chart.at(pkg).at(slot))
-            if (active.count(id)) return id;
+            if (fit(id)) return id;
         return std::string();
     };
     CHECK(lineup[fsim::kPersonQB] == first("base_off", "QB"));
@@ -50,7 +54,7 @@ TEST_CASE("sim bridge: the depth chart's starters fill the sim's slots, each onc
         CHECK_MESSAGE(seen.insert(id).second, "twice: " << id << " at " << fsim::person_name(p));
         CHECK(L.w.player(id)->teamId == team);
     }
-    // ratings came across: the QB's arm is his arm strength (through rust and morale, so within a few points)
+    // ratings came across: the QB's arm is his arm strength
     const Player* qb = L.w.player(lineup[fsim::kPersonQB]);
     CHECK(std::abs(t.qb.arm - qb->rating_i(L.w.pd.rating("arm_strength"))) <= 12);
     CHECK(t.qb.weight == doctest::Approx(qb->body.weightLb * 0.4536).epsilon(0.01));

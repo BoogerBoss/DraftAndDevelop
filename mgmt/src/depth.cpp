@@ -121,11 +121,97 @@ double staff_grade(const World& w, const std::string& team, const Player& p, con
     return truth + z * sd;
 }
 
+namespace {
+
+const Json& CH(const World& w) { return w.dir.cached("roster/charts.json"); }
+
+void note(TeamDepth& td, const std::string& line)
+{
+    td.notes.push_back(line);
+    if (td.notes.size() > 40) td.notes.erase(td.notes.begin());
+}
+
+const DepthSlot* slot_of(const World& w, const std::string& team, const std::string& package, const std::string& slot)
+{
+    for (const auto& pk : team_packages(w, team))
+        if (pk.id == package)
+            for (const auto& s : pk.slots)
+                if (s.id == slot) return &s;
+    return nullptr;
+}
+
+bool on_team_now(const World& w, const std::string& team, const Player* p)
+{
+    return p && p->teamId == team && (p->status == Status::Roster || p->status == Status::PracticeSquad || p->status == Status::Reserve);
+}
+
+// the base package of a side (the biggest share): auto starter changes are counted there
+std::set<std::string> base_packages(const World& w, const std::string& team)
+{
+    std::map<std::string, std::pair<double, std::string>> best;
+    for (const auto& pk : team_packages(w, team))
+        if (pk.side != "special" && pk.share > best[pk.side].first) best[pk.side] = {pk.share, pk.id};
+    std::set<std::string> out;
+    for (const auto& [s, b] : best) out.insert(b.second);
+    return out;
+}
+
+} // namespace
+
+// #12: old starter overrides become rank-0 Set pins "until further notice"
+void migrate_depth_overrides(TeamDepth& td)
+{
+    for (const auto& [key, pid] : td.overrides) {
+        const auto slash = key.find('/');
+        if (slash == std::string::npos) continue;
+        DepthPin pin;
+        pin.package = key.substr(0, slash);
+        pin.slot = key.substr(slash + 1);
+        pin.player = pid;
+        td.pins.push_back(pin);
+    }
+    td.overrides.clear();
+}
+
+// #12 section 2: pins end when he leaves the team, when they're no longer legal, or when their length runs out
+void prune_pins(World& w, const std::string& team)
+{
+    TeamDepth& td = w.teams[team].depth;
+    const auto pool = available(w, team);
+    auto avail = [&](const std::string& id) { return std::any_of(pool.begin(), pool.end(), [&](const Player* p) { return p->id == id; }); };
+    std::vector<DepthPin> keep;
+    for (const auto& pin : td.pins) {
+        const Player* p = w.player(pin.player);
+        const DepthSlot* sl = slot_of(w, team, pin.package, pin.slot);
+        std::string why;
+        if (!on_team_now(w, team, p)) why = (p ? p->name() : pin.player) + " left the team";
+        else if (!sl) why = pin.package + " is no longer in the playbook";
+        else if (!can_play(w, *p, sl->role)) why = p->name() + " can't play " + sl->role + " now";
+        else if (pin.length == "date" && w.today > pin.untilDay) why = "its date passed";
+        else if (pin.length == "until_return" && avail(pin.untilPlayer)) why = (w.player(pin.untilPlayer) ? w.player(pin.untilPlayer)->name() : pin.untilPlayer) + " is back";
+        else if (pin.length == "game")
+            for (int gd : w.year.weekGames)
+                if (gd >= pin.untilDay && gd < w.today) why = "the game it was for is over";
+        if (why.empty()) keep.push_back(pin);
+        else {
+            note(td, "Pin removed (" + pin.package + "/" + pin.slot + "): " + why);
+            w.log_tx(team, "pin_removed", pin.player, why);
+        }
+    }
+    td.pins = keep;
+}
+
 void build_depth_chart(World& w, const std::string& team)
 {
     TeamDepth& td = w.teams[team].depth;
+    if (!td.overrides.empty()) migrate_depth_overrides(td);
+    prune_pins(w, team);
+    const auto oldIncumbent = td.incumbent;
     td.chart.clear();
     const auto pool = available(w, team);
+    auto in_pool = [&](const Player* p) { return p && std::find(pool.begin(), pool.end(), p) != pool.end(); };
+    const double margin = CH(w).value("hysteresis", 2.0);
+    const auto bases = base_packages(w, team);
     // players promised a start: their best package role in the base packages
     std::vector<const Player*> promised;
     for (const Player* p : pool) {
@@ -135,28 +221,35 @@ void build_depth_chart(World& w, const std::string& team)
     for (const auto& pk : team_packages(w, team)) {
         auto& chart = td.chart[pk.id];
         std::set<std::string> starters;
-        std::map<std::string, std::string> pinned; // slot -> player
-        // overrides first, then promises (special teams aren't promised)
-        for (const auto& sl : pk.slots) {
-            auto it = td.overrides.find(pk.id + "/" + sl.id);
-            if (it == td.overrides.end()) continue;
-            const Player* p = w.player(it->second);
-            if (p && std::find(pool.begin(), pool.end(), p) != pool.end() && !starters.count(p->id) && can_play(w, *p, sl.role)) {
-                pinned[sl.id] = p->id;
-                starters.insert(p->id);
+        // #12: pins at every rank (and pins across packages for the same role); an unavailable pinned player waits
+        // (he keeps his pin; everyone below moves up a number), so only available ones are placed
+        std::map<std::string, std::vector<std::pair<int, std::string>>> pinned; // slot -> (rank, player)
+        for (const auto& sl : pk.slots)
+            for (const auto& pin : td.pins) {
+                bool here = pin.package == pk.id && pin.slot == sl.id;
+                if (!here && pin.across)
+                    if (const DepthSlot* orig = slot_of(w, team, pin.package, pin.slot)) here = orig->role == sl.role && pin.package != pk.id;
+                if (!here) continue;
+                const Player* p = w.player(pin.player);
+                if (!in_pool(p) || !can_play(w, *p, sl.role)) continue;
+                pinned[sl.id].push_back({pin.rank, p->id});
             }
-        }
+        for (auto& [s, v] : pinned) std::stable_sort(v.begin(), v.end());
+        for (const auto& sl : pk.slots)
+            if (pinned.count(sl.id) && !pinned[sl.id].empty() && pinned[sl.id].front().first == 0) starters.insert(pinned[sl.id].front().second);
+        // promises fill a starting spot no pin holds (special teams aren't promised)
+        std::map<std::string, std::string> promisedAt;
         if (pk.side != "special")
             for (const Player* p : promised) {
                 if (starters.count(p->id)) continue;
                 const DepthSlot* best = nullptr;
                 double bestG = -1;
                 for (const auto& sl : pk.slots) {
-                    if (pinned.count(sl.id) || !can_play(w, *p, sl.role)) continue;
+                    if ((pinned.count(sl.id) && !pinned[sl.id].empty() && pinned[sl.id].front().first == 0) || promisedAt.count(sl.id) || !can_play(w, *p, sl.role)) continue;
                     const double g = role_overall(w.pd, *p, sl.role);
                     if (p->proficiency.count(sl.role) && g > bestG) { bestG = g; best = &sl; }
                 }
-                if (best) { pinned[best->id] = p->id; starters.insert(p->id); }
+                if (best) { promisedAt[best->id] = p->id; starters.insert(p->id); }
             }
         for (const auto& sl : pk.slots) {
             std::vector<std::pair<double, const Player*>> cands;
@@ -169,15 +262,54 @@ void build_depth_chart(World& w, const std::string& team)
                         if (p->group == g) cands.push_back({role_overall(w.pd, *p, sl.role) - 1000.0, p});
             std::stable_sort(cands.begin(), cands.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
             auto& list = chart[sl.id];
-            if (pinned.count(sl.id)) list.push_back(pinned[sl.id]);
+            const std::string key = pk.id + "/" + sl.id;
+            std::vector<std::pair<int, std::string>> pins = pinned.count(sl.id) ? pinned[sl.id] : std::vector<std::pair<int, std::string>>{};
+            std::size_t nextPin = 0;
+            auto take_pins = [&]() { // pins whose rank is reached (numbering moves up past the waiting ones)
+                while (nextPin < pins.size() && pins[nextPin].first <= static_cast<int>(list.size())) {
+                    if (std::find(list.begin(), list.end(), pins[nextPin].second) == list.end()) list.push_back(pins[nextPin].second);
+                    ++nextPin;
+                }
+            };
+            take_pins();
+            if (list.empty() && promisedAt.count(sl.id)) list.push_back(promisedAt[sl.id]);
+            const bool autoStarter = list.empty();
+            // #12 section 5: an Auto starter keeps his job unless beaten by the margin (ties to the incumbent)
+            if (autoStarter) {
+                auto inc = oldIncumbent.find(key);
+                const Player* incP = inc == oldIncumbent.end() ? nullptr : w.player(inc->second);
+                double incG = -1e9, bestG = -1e9;
+                const Player* bestP = nullptr;
+                for (const auto& [g, p] : cands) {
+                    if (pk.side != "special" && starters.count(p->id)) continue;
+                    if (!bestP) { bestP = p; bestG = g; }
+                    if (p == incP) incG = g;
+                }
+                const Player* pick = bestP;
+                if (incP && in_pool(incP) && incG > -1e8 && incG >= bestG - margin) pick = incP;
+                if (pick) {
+                    list.push_back(pick->id);
+                    starters.insert(pick->id);
+                    if (bases.count(pk.id) && incP && pick != incP && in_pool(incP)) ++w.depthAutoChanges[w.year.season][team];
+                    td.incumbent[key] = pick->id;
+                }
+            }
+            take_pins();
             for (const auto& [g, p] : cands) {
                 if (static_cast<int>(list.size()) >= w.depthData.depth) break;
+                take_pins();
+                if (static_cast<int>(list.size()) >= w.depthData.depth) break;
                 if (std::find(list.begin(), list.end(), p->id) != list.end()) continue;
+                bool pinnedElsewhere = false;
+                for (std::size_t k = nextPin; k < pins.size(); ++k) pinnedElsewhere = pinnedElsewhere || pins[k].second == p->id;
+                if (pinnedElsewhere) continue;
                 // a starter elsewhere in this package can't also start here (specialists may double up)
                 if (list.empty() && pk.side != "special" && starters.count(p->id)) continue;
                 list.push_back(p->id);
                 if (list.size() == 1) starters.insert(p->id);
             }
+            take_pins();
+            if (!autoStarter) td.incumbent.erase(key);
         }
     }
     td.builtDay = w.today;
@@ -188,44 +320,224 @@ void build_all_depth_charts(World& w)
     for (const auto& t : w.L.teams) build_depth_chart(w, t.id);
 }
 
+namespace {
+
+// benching someone promised a start (a pin that takes his starting spot in the base package) breaks the promise
+bool benches_promised(const World& w, const std::string& team, const std::string& package, const std::string& slot, const std::string& playerId)
+{
+    const TeamDepth& td = w.teams.at(team).depth;
+    auto it = td.chart.find(package);
+    if (it == td.chart.end() || !it->second.count(slot) || it->second.at(slot).empty()) return false;
+    const std::string& cur = it->second.at(slot).front();
+    const TagDef* t = w.depthData.tag(tag_of(w, cur));
+    return cur != playerId && t && t->promise == "start" && package == w.depthData.packages.front().id;
+}
+
+void break_start_promise(World& w, const std::string& team, const std::string& package, const std::string& slot)
+{
+    TeamDepth& td = w.teams[team].depth;
+    const std::string cur = td.chart[package][slot].front();
+    const TagDef* t = w.depthData.tag(tag_of(w, cur));
+    if (!t) return;
+    w.teams[team].brokenPromises += t->breakCost;
+    w.teams[team].reputation.credibility = std::max(0, w.teams[team].reputation.credibility - 2 * t->breakCost);
+    rep_event(w, team, "breaks_promises");
+    w.log_tx(team, "tag_broken", cur, t->label + ": benched");
+}
+
+bool in_scope(const World& w, const std::string& team, const std::string& package, const std::string& scope)
+{
+    if (scope == "team") return true;
+    for (const auto& pk : team_packages(w, team))
+        if (pk.id == package) return pk.side == scope;
+    return false;
+}
+
+} // namespace
+
+std::string set_depth_pin(World& w, const std::string& team, const DepthPin& pinIn)
+{
+    if (!w.teams.count(team)) return "unknown team";
+    const DepthSlot* sl = slot_of(w, team, pinIn.package, pinIn.slot);
+    if (!sl) return "unknown slot " + pinIn.package + "/" + pinIn.slot;
+    const Player* p = w.player(pinIn.player);
+    if (!p || p->teamId != team || (p->status != Status::Roster && p->status != Status::PracticeSquad && p->status != Status::Reserve)) return pinIn.player + " is not on " + team + "'s roster";
+    if (!can_play(w, *p, sl->role)) return p->name() + " can't play " + sl->role;
+    if (pinIn.rank < 0 || pinIn.rank >= w.depthData.depth) return "rank out of range";
+    if (pinIn.length == "until_return" && pinIn.untilPlayer.empty()) return "until whose return?";
+    if (pinIn.rank == 0 && benches_promised(w, team, pinIn.package, pinIn.slot, pinIn.player)) break_start_promise(w, team, pinIn.package, pinIn.slot);
+    TeamDepth& td = w.teams[team].depth;
+    DepthPin pin = pinIn;
+    if (pin.length == "game") pin.untilDay = w.today;
+    // one pin per entry, and a player pinned once per slot
+    td.pins.erase(std::remove_if(td.pins.begin(), td.pins.end(), [&](const DepthPin& x) {
+                      return x.package == pin.package && x.slot == pin.slot && (x.rank == pin.rank || x.player == pin.player);
+                  }), td.pins.end());
+    td.pins.push_back(pin);
+    build_depth_chart(w, team);
+    w.log_tx(team, "depth_pin", pin.player, pin.package + "/" + pin.slot + " #" + std::to_string(pin.rank + 1) + (pin.locked ? " Locked" : " Set") + " (" + pin.length + ")");
+    return "";
+}
+
+std::string clear_depth_pin(World& w, const std::string& team, const std::string& package, const std::string& slot, int rank)
+{
+    TeamDepth& td = w.teams[team].depth;
+    const auto n = td.pins.size();
+    td.pins.erase(std::remove_if(td.pins.begin(), td.pins.end(), [&](const DepthPin& x) { return x.package == package && x.slot == slot && (rank < 0 || x.rank == rank); }), td.pins.end());
+    if (td.pins.size() == n) return "no pin at " + package + "/" + slot;
+    build_depth_chart(w, team);
+    return "";
+}
+
 std::string set_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot, const std::string& playerId)
 {
-    const DepthPackage* pk = nullptr;
-    for (const auto& p : team_packages(w, team))
-        if (p.id == package) pk = &p;
-    if (!pk) return "unknown package " + package;
-    const DepthSlot* sl = nullptr;
-    for (const auto& s : pk->slots)
-        if (s.id == slot) sl = &s;
-    if (!sl) return "unknown slot " + slot;
-    const Player* p = w.player(playerId);
-    if (!p || p->teamId != team || (p->status != Status::Roster && p->status != Status::PracticeSquad)) return playerId + " is not on " + team + "'s roster";
-    if (!can_play(w, *p, sl->role)) return p->name() + " can't play " + sl->role;
-    // benching someone promised a start breaks the promise
-    TeamDepth& td = w.teams[team].depth;
-    auto it = td.chart.find(package);
-    if (it != td.chart.end() && it->second.count(slot) && !it->second[slot].empty()) {
-        const std::string& cur = it->second[slot].front();
-        const TagDef* t = w.depthData.tag(tag_of(w, cur));
-        if (cur != playerId && t && t->promise == "start" && package == w.depthData.packages.front().id) {
-            w.teams[team].brokenPromises += t->breakCost;
-            w.teams[team].reputation.credibility = std::max(0, w.teams[team].reputation.credibility - 2 * t->breakCost);
-            rep_event(w, team, "breaks_promises");
-            w.log_tx(team, "tag_broken", cur, t->label + ": benched");
-        }
-    }
-    td.overrides[package + "/" + slot] = playerId;
-    build_depth_chart(w, team);
-    w.log_tx(team, "depth_override", playerId, package + "/" + slot);
-    return "";
+    DepthPin pin;
+    pin.package = package;
+    pin.slot = slot;
+    pin.player = playerId;
+    const std::string bad = set_depth_pin(w, team, pin);
+    if (bad.empty()) w.log_tx(team, "depth_override", playerId, package + "/" + slot);
+    return bad;
 }
 
 std::string clear_depth_override(World& w, const std::string& team, const std::string& package, const std::string& slot)
 {
+    return clear_depth_pin(w, team, package, slot, 0);
+}
+
+void delegated_overwrite(World& w, const std::string& team)
+{
+    // #12: delegated staff may overwrite Set pins (never Locked ones)
     TeamDepth& td = w.teams[team].depth;
-    if (!td.overrides.erase(package + "/" + slot)) return "no override at " + package + "/" + slot;
+    td.pins.erase(std::remove_if(td.pins.begin(), td.pins.end(), [](const DepthPin& x) { return !x.locked; }), td.pins.end());
     build_depth_chart(w, team);
+}
+
+std::string save_depth_chart(World& w, const std::string& team, const SavedChart& in)
+{
+    TeamDepth& td = w.teams[team].depth;
+    if (in.name.empty()) return "a saved chart needs a name";
+    if (in.scope != "team" && in.scope != "offence" && in.scope != "defence" && in.scope != "special") return "unknown scope " + in.scope;
+    if (!in.trigger.empty() && in.trigger != "player_out" && in.trigger != "game_type" && in.trigger != "clinched" && in.trigger != "up_by_21") return "unknown trigger " + in.trigger;
+    SavedChart c = in;
+    c.pins.clear();
+    for (const auto& pin : td.pins)
+        if (in_scope(w, team, pin.package, c.scope)) c.pins.push_back(pin);
+    c.snapLimits = td.snapLimits;
+    auto it = std::find_if(td.saved.begin(), td.saved.end(), [&](const SavedChart& x) { return x.name == c.name; });
+    if (it != td.saved.end()) *it = c;
+    else {
+        if (static_cast<int>(td.saved.size()) >= CH(w).value("maxSaved", 12)) return "no room: delete a saved chart first";
+        td.saved.push_back(c);
+    }
     return "";
+}
+
+std::string apply_depth_chart(World& w, const std::string& team, const std::string& name, bool byTrigger)
+{
+    TeamDepth& td = w.teams[team].depth;
+    auto it = std::find_if(td.saved.begin(), td.saved.end(), [&](const SavedChart& x) { return x.name == name; });
+    if (it == td.saved.end()) return "no saved chart " + name;
+    // #12 section 4: a chart that would bench a promised starter warns first; a trigger never fires it silently
+    for (const auto& pin : it->pins)
+        if (pin.rank == 0 && benches_promised(w, team, pin.package, pin.slot, pin.player)) {
+            if (byTrigger) {
+                w.depthTodos.push_back({w.today, team, name, "Applying " + name + " would bench a player promised a start: your call before the next game"});
+                return "would bench a promised starter";
+            }
+            break_start_promise(w, team, pin.package, pin.slot);
+        }
+    std::vector<DepthPin> keep;
+    for (const auto& pin : td.pins)
+        if (!in_scope(w, team, pin.package, it->scope)) keep.push_back(pin);
+    for (const auto& pin : it->pins) keep.push_back(pin);
+    td.pins = keep;
+    for (const auto& [pid, tag] : it->snapLimits) td.snapLimits[pid] = tag;
+    build_depth_chart(w, team);
+    w.log_tx(team, "depth_chart_applied", "", name + (byTrigger ? " (trigger)" : ""));
+    return "";
+}
+
+std::string delete_depth_chart(World& w, const std::string& team, const std::string& name)
+{
+    TeamDepth& td = w.teams[team].depth;
+    const auto n = td.saved.size();
+    td.saved.erase(std::remove_if(td.saved.begin(), td.saved.end(), [&](const SavedChart& x) { return x.name == name; }), td.saved.end());
+    return td.saved.size() == n ? "no saved chart " + name : "";
+}
+
+void head_coach_sets_chart(World& w, const std::string& team)
+{
+    // a full refresh to the head coach's chart: every pin and incumbent cleared, the staff's best order
+    TeamDepth& td = w.teams[team].depth;
+    td.pins.clear();
+    td.incumbent.clear();
+    td.activeChart.clear();
+    td.pinsBeforeTrigger.clear();
+    build_depth_chart(w, team);
+    note(td, "Head coach set the chart");
+    w.log_tx(team, "depth_reset", "", "Head coach sets chart");
+}
+
+std::string set_snap_limit(World& w, const std::string& team, const std::string& playerId, const std::string& tag)
+{
+    if (!tag.empty() && !CH(w).at("snapLimits").contains(tag)) return "unknown snap limit " + tag;
+    const Player* p = w.player(playerId);
+    if (!p || p->teamId != team) return playerId + " is not on " + team;
+    TeamDepth& td = w.teams[team].depth;
+    if (tag.empty() || tag == "full") td.snapLimits.erase(playerId);
+    else td.snapLimits[playerId] = tag;
+    return "";
+}
+
+double snap_limit_share(const World& w, const std::string& team, const std::string& playerId)
+{
+    const auto& td = w.teams.at(team).depth;
+    auto it = td.snapLimits.find(playerId);
+    return it == td.snapLimits.end() ? 1.0 : CH(w).at("snapLimits").value(it->second, 1.0);
+}
+
+void depth_game_day(World& w, const std::string& gameType)
+{
+    const Json& A = CH(w).at("ai");
+    for (const auto& t : w.L.teams) {
+        TeamDepth& td = w.teams[t.id].depth;
+        // #12 section 3: the first saved chart (in list order) whose trigger fires; a player-out chart ends when he's back
+        const auto pool = available(w, t.id);
+        auto avail = [&](const std::string& id) { return std::any_of(pool.begin(), pool.end(), [&](const Player* p) { return p->id == id; }); };
+        std::string fire;
+        for (const auto& c : td.saved) {
+            bool on = false;
+            if (c.trigger == "player_out") on = !c.triggerPlayer.empty() && !avail(c.triggerPlayer) && w.player(c.triggerPlayer) && w.player(c.triggerPlayer)->teamId == t.id;
+            else if (c.trigger == "game_type") on = c.triggerGameType == gameType;
+            else if (c.trigger == "clinched") on = gameType == "regular" && w.clinched.count(t.id) > 0;
+            if (on) { fire = c.name; break; }
+        }
+        if (fire != td.activeChart) {
+            if (!td.activeChart.empty()) { td.pins = td.pinsBeforeTrigger; note(td, "Trigger ended: " + td.activeChart + "; the previous chart is back"); }
+            td.activeChart.clear();
+            if (!fire.empty()) {
+                const auto before = td.pins;
+                if (apply_depth_chart(w, t.id, fire, true).empty()) { td.pinsBeforeTrigger = before; td.activeChart = fire; note(td, "Chart: " + fire + " (auto)"); }
+            }
+        }
+        // AI teams: a starter back from a long injury plays at about 75 % for his first games back (head trainer)
+        if (t.id != w.userTeam) {
+            for (auto it = td.aiLimitGames.begin(); it != td.aiLimitGames.end();) { // one game served
+                if (--it->second <= 0) { td.snapLimits.erase(it->first); it = td.aiLimitGames.erase(it); }
+                else ++it;
+            }
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                const bool hurt = w.injured(*p);
+                auto out = td.outSince.find(p->id);
+                if (hurt && out == td.outSince.end()) td.outSince[p->id] = w.today;
+                else if (!hurt && out != td.outSince.end()) {
+                    if ((w.today - out->second) / 7 >= A.value("returnWeeks", 3)) { td.snapLimits[p->id] = "75"; td.aiLimitGames[p->id] = A.value("returnGames", 2); }
+                    td.outSince.erase(out);
+                }
+            }
+        }
+    }
 }
 
 std::map<std::string, double> snap_shares(const World& w, const std::string& team)
@@ -245,6 +557,7 @@ std::map<std::string, double> snap_shares(const World& w, const std::string& tea
             if (starter && s->second.size() > 1)
                 if (auto f = w.files.find(starter->id); f != w.files.end() && f->second.playingThrough && f->second.hurtLimited)
                     rot = 1.0 - (1.0 - rot) * w.healthData.at("playingHurt").value("limitedShare", 0.5);
+            if (starter && s->second.size() > 1) rot = std::max(rot, 1.0 - snap_limit_share(w, team, starter->id)); // #12 5b
             out[s->second[0]] += pk.share * (1.0 - rot);
             if (s->second.size() > 1) out[s->second[1]] += pk.share * rot;
         }
@@ -269,6 +582,7 @@ std::map<std::string, std::map<std::string, double>> role_snap_shares(const Worl
             if (starter && s->second.size() > 1)
                 if (auto f = w.files.find(starter->id); f != w.files.end() && f->second.playingThrough && f->second.hurtLimited)
                     rot = 1.0 - (1.0 - rot) * w.healthData.at("playingHurt").value("limitedShare", 0.5);
+            if (starter && s->second.size() > 1) rot = std::max(rot, 1.0 - snap_limit_share(w, team, starter->id)); // #12 5b
             out[s->second[0]][sl.role] += pk.share * (1.0 - rot);
             if (s->second.size() > 1) out[s->second[1]][sl.role] += pk.share * rot;
         }

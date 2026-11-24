@@ -1,0 +1,67 @@
+League games through the sim (#74 management side): default-32, seed 2027, the first 4 weeks, fast mode
+
+Scoring (points a team a game)
+  every tendency at 10:   24.5078 (64 games)
+  seeded tendencies:      23.625 (64 games)
+  the sim's own soak (random tendencies 21.3 against 22.1 at 10, sim-tendencies-review.md)
+
+Against type (A3): 496 of 1696 rostered players (29.2453 %; target about 25 %)
+
+Style labels on rosters
+  CB:Ball hawk: 27
+  CB:Cover corner: 137
+  CB:Physical corner: 15
+  CB:Shadow: 11
+  DL:Penetrator: 25
+  DL:Run stuffer: 22
+  DL:Two-gapper: 120
+  Edge:Edge setter: 97
+  Edge:Power rusher: 17
+  Edge:Speed rusher: 8
+  FB:: 33
+  LB:Blitzer: 15
+  LB:Coverage backer: 9
+  LB:Run-and-chase: 95
+  LB:Thumper: 14
+  OL:: 292
+  QB:Field general: 5
+  QB:Game manager: 9
+  QB:Gunslinger: 18
+  QB:Pocket passer: 61
+  QB:Scrambler: 9
+  RB:Balanced back: 74
+  RB:Home-run hitter: 5
+  RB:Patient runner: 13
+  RB:Power back: 14
+  S:Ball hawk: 23
+  S:Centre fielder: 104
+  S:Enforcer: 12
+  ST:: 99
+  TE:Balanced tight end: 72
+  TE:Blocker: 18
+  TE:Seam threat: 18
+  WR:Contested catcher: 32
+  WR:Perimeter receiver: 35
+  WR:Route runner: 138
+
+Style stats by style (seeded run)
+  CB:Ball hawk: games 72, INT a game 0.0416667, big plays allowed a game 0.375, missed tackles a game 0.375, forced fumbles a game 0.0555556
+  CB:Cover corner: games 368, INT a game 0.076087, big plays allowed a game 0.407609, missed tackles a game 0.326087, forced fumbles a game 0.0244565
+  CB:Physical corner: games 52, INT a game 0.0576923, big plays allowed a game 0.192308, missed tackles a game 0.307692, forced fumbles a game 0.0576923
+  CB:Shadow: games 28, INT a game 0.0357143, big plays allowed a game 0.571429, missed tackles a game 0.178571, forced fumbles a game 0
+  LB:Blitzer: games 60, INT a game 0.0833333, big plays allowed a game 0.183333, missed tackles a game 0.166667, forced fumbles a game 0.0333333
+  LB:Coverage backer: games 36, INT a game 0.111111, big plays allowed a game 0.277778, missed tackles a game 0.277778, forced fumbles a game 0.111111
+  LB:Run-and-chase: games 376, INT a game 0.0718085, big plays allowed a game 0.194149, missed tackles a game 0.159574, forced fumbles a game 0.0265957
+  LB:Thumper: games 56, INT a game 0.0357143, big plays allowed a game 0.178571, missed tackles a game 0.0892857, forced fumbles a game 0.0357143
+  QB:Field general: dropbacks 169, depth 8.72616 yd, time to throw 2.20338 s, scrambles 2.36686 %, throwaways 5.32544 %
+  QB:Game manager: dropbacks 627, depth 8.43635 yd, time to throw 2.18565 s, scrambles 1.91388 %, throwaways 4.78469 %
+  QB:Gunslinger: dropbacks 1125, depth 10.1346 yd, time to throw 2.19257 s, scrambles 2.04444 %, throwaways 5.33333 %
+  QB:Pocket passer: dropbacks 2566, depth 8.8775 yd, time to throw 2.2196 s, scrambles 3.39049 %, throwaways 4.91037 %
+  QB:Scrambler: dropbacks 677, depth 9.16085 yd, time to throw 2.17754 s, scrambles 7.23781 %, throwaways 5.02216 %
+  RB:Balanced back: carries 1937, outside 32.0083 %, before contact 2.46854 yd
+  RB:Home-run hitter: carries 261, outside 29.1188 %, before contact 2.6116 yd
+  RB:Patient runner: carries 271, outside 28.7823 %, before contact 2.62334 yd
+  RB:Power back: carries 521, outside 30.1344 %, before contact 2.25636 yd
+  S:Ball hawk: games 52, INT a game 0.0576923, big plays allowed a game 0.423077, missed tackles a game 0.173077, forced fumbles a game 0.0576923
+  S:Centre fielder: games 240, INT a game 0.05, big plays allowed a game 0.3625, missed tackles a game 0.241667, forced fumbles a game 0.0208333
+  S:Enforcer: games 20, INT a game 0, big plays allowed a game 0.2, missed tackles a game 0.2, forced fumbles a game 0.1

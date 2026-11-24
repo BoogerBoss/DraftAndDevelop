@@ -45,6 +45,19 @@ struct SkillRatings {
     int man_coverage = 75;
     int press = 75;
     int release = 75; // receivers: getting off the line against a press jam
+    // #89 step A (rulebook 4, 7, 13 and 33). -1 = not supplied: each plays as the rating it was split from, so
+    // nothing moves until management sends it. Read them through the accessors below.
+    int zone_coverage = -1;        // zone depth and landmarks, sitting under a route, breaking on a throw in his zone
+    int coverage_footwork = -1;    // the defender's technique: the pedal, transitions, the plant at the break
+    int flip_hips = -1;            // turning to run with a vertical or a double move
+    int coverage_recognition = -1; // catchers: reading man or zone and adjusting (option branches, settling in windows)
+    int zone_r() const { return zone_coverage < 0 ? anticipation : zone_coverage; }
+    int footwork_r() const { return coverage_footwork < 0 ? man_coverage : coverage_footwork; }
+    int flip_r() const { return flip_hips < 0 ? man_coverage : flip_hips; }
+    int covrec_r() const { return coverage_recognition < 0 ? route_running : coverage_recognition; }
+    // The supplied splits (technical / mental), for tiring, off days and backups.
+    template <class F> void each_technical_split(F f) { for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips}) if (*v >= 0) f(*v); }
+    template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }
     int discipline = 75; // penalty proneness, reversed: grabbing a man who beat him, pushing off (hidden)
     int blocking = 60;   // blocking in space (design 02): a kick returner's blockers, receivers' stalk blocks (kicks only, for now)
     // Consistency (Rob 2026-11-19; docs/design/proposals/31, docs/rulebook.md section 23). Hidden,
@@ -62,6 +75,7 @@ struct SkillRatings {
     int seeks_contact = 50; // carriers: lowers the shoulder and fights for yards <-> avoids the hit, steps out
     int over_middle = 50;   // receivers: goes up for the ball in traffic over the middle <-> shies from the contact
     int bounce = 50;        // runners: bounces it outside <-> takes what's there inside
+    int patience = 50;      // runners: waits for the hole, reading his track <-> hits it downhill now
     int fair_catch = 50;    // returners: fair-catches it <-> returns everything
     int stamina = 75; // in-game energy (energy.h): what a play costs him, how fast he gets it back
     int resilience = 10; // personality, 1..20 (#27): how little his own mistake costs him on the next snaps
@@ -138,7 +152,9 @@ BodyParams qb_params(const QbRatings& r);
 // StickNod: the stick's stem and a nod outside at 5-6 yards, then up the seam.
 // Screens (Rob 2026-11-19): Bubble - the slot drifts back and out for a throw behind the line;
 // Stalk - no route, he blocks the man over him; Screen - the back's slip screen behind the line.
-enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen };
+// Swing (QB realism Q6, Rob 2026-11-22): the back arcs out from beside the QB to the flat and stays behind the line
+// (caught 1-3 yd behind it), then turns upfield.
+enum class Route : std::uint8_t { Go, Slant, Out, Dig, Post, Corner, Curl, Hitch, Flat, Seam, Drag, Shallow, DeepDig, Option, StickNod, Bubble, Stalk, Screen, Swing };
 const char* to_string(Route r);
 
 // The coverage call. Rules per defender follow reports/NFL zone defender rules.md.
@@ -241,6 +257,11 @@ Scalar drop_set_time(Drop d);  // s, from the gun
 // is 0.15 s shorter (the turn to the back is part of it: PA rhythm 0.55 + 1.15 = 1.70).
 Scalar drop_set_time_uc(Drop d);  // s
 Scalar drop_depth(Drop d);     // yards behind the line
+// The pocket's floor (pass timing rework, yd): sliding away from a rusher or stepping up never takes him
+// shallower than kPocketFloor, and his hitches on later reads not shallower than kHitchFloor. (At 4 and
+// 5.5 he climbed into the tackles: half the interior pressures came with him inside 5.5 yd.)
+inline constexpr Scalar kPocketFloor = Scalar(5.0);
+inline constexpr Scalar kHitchFloor = Scalar(6.0);
 // The shotgun snap reaches the QB this long after the snap (s; T, est.): with the read engine he
 // can't drop or throw before he has it.
 inline constexpr Scalar kGunSnapTime = Scalar(0.30);
@@ -455,7 +476,9 @@ struct PassReport {
     bool thrown_away = false;
     int target = -1;               // receiver index 0..4
     Scalar time_to_throw = -1;     // s
-    Scalar separation = -1;        // m: target's nearest defender at the throw
+    Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
+    Scalar separation_now = -1;    // m: ... the plain distance at the throw
+    Scalar separation_catch = -1;  // m: ... when the ball reaches him (or lands): NFL Next Gen Stats' separation
     int covered_by = -1;           // ... who that was (defender slot 0-6; -1 a dropped lineman or nobody)
     int intercepted_by = -1;       // who picked it off: defender slot 0-6, or 7-10 a rusher (#74 style stats)
     std::array<std::uint8_t, 7> def_missed{}; // missed tackles by defender slot (#74 style stats)
@@ -481,6 +504,13 @@ struct PassReport {
     Scalar pressure_time = -1;
     int pressure_by = -1;          // who got there: 0-3 a down lineman, 4-10 a defender (4 + slot)
     bool pressure_engaged = false; // ... still in a blocker's hands at the time
+    // The pocket (pass timing rework): each down lineman's depth behind the line (yd; 0-3 as pressure_by) at
+    // 1.5 s and 2.5 s while the QB still holds the ball, -99 if the ball was gone; and was he still engaged.
+    std::array<Scalar, 4> rush_depth_15{-99, -99, -99, -99};
+    std::array<Scalar, 4> rush_depth_25{-99, -99, -99, -99};
+    std::array<bool, 4> rush_held_25{};
+    Scalar pressure_qb_depth = 0, pressure_rusher_depth = 0; // ... and at the pressure, the QB's and the rusher's (yd)
+    bool pressure_running = false; // ... he had already escaped the pocket or taken off to scramble
     bool holding = false;          // an offensive lineman grabbed a beaten rusher
     Foul off_foul = Foul::None;    // a live-ball foul by the offense (holding, OPI), flagged
     Foul def_foul = Foul::None;    // ... by the defence (holding, illegal contact, DPI)
@@ -555,6 +585,7 @@ struct PassSetup {
     Scalar engage_arm = 0;            // ... and its engagement arm (m; FastMode::engage_arm)
     Scalar read_ahead = 0;            // ... and its read-ahead (FastMode::read_ahead)
     Scalar hold_scale = 1;            // ... and its hold scale (FastMode::hold_scale)
+    Scalar scramble_scale = 1;        // ... and its scramble scale (FastMode::scramble_scale)
     int play = 0;                  // index into playbook()
     int run = -1;                  // index into run_book(): a designed run instead of a pass
     Coverage coverage = Coverage::Cover3;
@@ -671,6 +702,8 @@ public:
     bool over() const { return phase_ == PlayPhase::Over; }
     PlayPhase phase() const { return phase_; }
     const PassReport& report() const { return report_; }
+    // Receiver i's man-or-zone read (#89 A, tests): 1 man, 0 zone, -1 not read yet.
+    int receiver_read(int i) const { return rcv_mz_[std::size_t(i)] ? (rcv_man_[std::size_t(i)] ? 1 : 0) : -1; }
     const PassSetup& setup() const { return setup_; }
     const PassConcept& pass_concept() const;
 
@@ -867,6 +900,7 @@ private:
     void start_carry(BodyId carrier, const SkillRatings& rr);
     void scramble();
     void check_rush();
+    void sample_pocket();
     Scalar nearest_free_rusher() const;
     Scalar nearest_rusher() const;      // any rusher on his feet, blocked or not (the pocket closing; Rob 2026-11-22)
     Vec2 predict_route(int i, Scalar t) const;

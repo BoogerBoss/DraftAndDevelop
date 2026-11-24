@@ -50,7 +50,6 @@ std::string award_staff_hire_picks(World& w, const std::string& team, const std:
 
 // --- philosophies
 void generate_philosophies(World& w);
-Philosophy roll_philosophy(const World& w, Rng& r); // MG31: a new GM's philosophy
 // AV6 (#9 section 9): the philosophy belongs to the GM. The team's current GM (staff id; "" if none).
 std::string gm_of(const World& w, const std::string& team);
 // Saves from before AV6: each team's philosophy becomes its GM's (GMs who have one keep it).

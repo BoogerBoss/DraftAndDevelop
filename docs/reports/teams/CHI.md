@@ -6,7 +6,7 @@ _Old-school defence, cold-weather fortress in December_
 
 - **Division:** West North · founded 1946 · rival: Detroit Chrome
 - **Stadium:** The Icehouse (local name) · open · grass · 61500 seats
-- **City:** Chicago, USA · UTC-6 · 181 m · humid continental · market L · tax medium
+- **City:** Chicago, USA · UTC-6 · 181 m · humid continental · market L · tax low
 - **2027:** 5-11 (298–381) · roster strength 1.7
 
 ## Staff
@@ -44,7 +44,7 @@ _Old-school defence, cold-weather fortress in December_
 | QB | QB | Bud Barkwood | 30 | 80 | 86 | Pocket passer | 6'3" / 206 | Coaster | a big ceiling | Pacific Crest University |
 | QB | QB | Tyshawn Norworth | 31 | 60 | 62 | Pocket passer | 6'2" / 223 | Steady | a big ceiling | Atchafalaya State |
 | RB | HB | Burke Bell | 26 | 70 | 72 | Workhorse back | 5'10" / 213 | Diva | arrived ready, late peak | Great Plains A&M |
-| RB | Third-down back | Pablo Millworth | 22 | 68 | 80 | Speed back | 5'10" / 207 | Professional | aged slowly | Northfield Plains College |
+| RB | Third-down back | Pablo Millworth | 22 | 68 | 80 | Elusive back | 5'10" / 207 | Professional | aged slowly | Northfield Plains College |
 | RB | Goal-line back | Vashon Rocker | 25 | 67 | 71 | Elusive back | 5'11" / 207 | Hothead | short prime | Bayou Teche University |
 | FB | Fullback | Nelson Gilmore | 39 | 70 | 70 | Lead blocker | 6'2" / 238 | Steady | a steady career curve | Sleeping Bear State |
 | WR | Boundary | Emery Stoneson | 31 | 75 | 77 | Deep threat | 6'2" / 212 | Steady | late peak, aged slowly | Okefenokee A&M |
@@ -75,7 +75,7 @@ _Old-school defence, cold-weather fortress in December_
 | Edge | Edge | Kearius Colestone | 36 | 80 | 80 | Power rusher | 6'3" / 268 | Steady | a big ceiling | Tallgrass State University |
 | Edge | Rush specialist | Treron Walbrook | 25 | 75 | 76 | Speed rusher | 6'4" / 255 | Coaster | aged slowly, what you saw was what you got | Cacapon Tech |
 | Edge | OLB | Daarius Pickman | 33 | 68 | 69 | Outside linebacker | 6'5" / 265 | Captain | short prime | Sonoran State |
-| LB | SAM | Brock Aldwood | 30 | 86 | 87 | Run stopper | 6'1" / 235 | Steady | a steady career curve | Sawgrass University |
+| LB | SAM | Brock Aldwood | 30 | 86 | 87 | Coverage backer | 6'1" / 235 | Steady | a steady career curve | Sawgrass University |
 | LB | MIKE | Edwin Farnings | 30 | 76 | 76 | Sideline chaser | 6'3" / 241 | Steady | arrived ready, what you saw was what you got | Choptank University |
 | LB | Sub linebacker | Jayonte Brookard | 36 | 70 | 70 | Coverage backer | 6'2" / 240 | Free spirit | early peak | Redwood Coast University |
 | LB | MIKE | Dash Shellow | 24 | 66 | 68 | Sideline chaser | 6'1" / 225 | Diva | aged slowly | Yazoo Delta A&M |
@@ -87,7 +87,7 @@ _Old-school defence, cold-weather fortress in December_
 | CB | Outside | Wilbur Goldwick | 24 | 59 | 62 | Speed corner | 6'0" / 199 | Competitor | a steady career curve | Mojave University |
 | CB | Outside | Emeka Winson | 23 | 58 | 66 | Speed corner | 5'11" / 189 | Competitor | faded fast | Sierra Vista State |
 | S | Single high | Rhett Marshward | 26 | 84 | 85 | Split safety | 6'2" / 225 | Steady | a steady career curve | Redwood Coast University |
-| S | Box | Stephen Sumings | 32 | 79 | 79 | Box safety | 6'2" / 206 | Mentor | short prime, aged slowly | Granite Falls College |
+| S | Box | Stephen Sumings | 32 | 79 | 79 | Split safety | 6'2" / 206 | Mentor | short prime, aged slowly | Granite Falls College |
 | S | Big nickel | Kenrick Rutham | 27 | 67 | 68 | Centre fielder | 6'2" / 210 | Steady | a steady career curve | Kankakee University |
 | S | Two high | Keandre Lindman | 28 | 64 | 65 | Centre fielder | 6'2" / 209 | Steady | arrived ready, late peak | Tionesta A&M |
 | ST | LS | Shaneon Griffith | 32 | 84 | 85 | Long snapper | 6'2" / 209 | Locker-room cancer | a big ceiling | Laurel Highlands University |
@@ -108,7 +108,7 @@ _Old-school defence, cold-weather fortress in December_
 | WR | Boundary | Allen Wenford | 24 | 53 | 59 | Deep threat | 6'0" / 212 | Competitor | aged slowly | Granite Peaks University |
 | WR | Boundary | Gary Hamsley | 23 | 51 | 59 | YAC threat | 6'2" / 196 | Steady | a steady career curve | High Plains State |
 | OL | LT | Sterling Wescott | 24 | 60 | 67 | Road grader | 6'6" / 323 | Steady | a steady career curve | Harbor Point College |
-| DL | NT | Shawn Harrington | 25 | 52 | 54 | Penetrator | 6'4" / 313 | Steady | short prime | Hawthorn Ridge College |
+| DL | NT | Shawn Harrington | 25 | 52 | 54 | Run stuffer | 6'4" / 313 | Steady | short prime | Hawthorn Ridge College |
 | LB | MIKE | Maddox Midstone | 22 | 58 | 70 | Sideline chaser | 6'3" / 248 | Mercenary | long prime | Blue Ridge University |
 | LB | MIKE | Jaante Hamer | 22 | 58 | 59 | Sideline chaser | 6'0" / 245 | Steady | what you saw was what you got | Raritan State |
 | LB | MIKE | Truman Hollcott | 23 | 52 | 63 | Sideline chaser | 6'3" / 251 | Hothead | late bloomer, long prime | Driftwood College |

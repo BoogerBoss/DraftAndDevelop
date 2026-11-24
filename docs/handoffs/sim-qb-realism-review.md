@@ -314,6 +314,67 @@ real WR1s 23-30%). The grid at 99 (full engine, 3,000 games): QB +4.04, WR1 +1.4
 s) and throwaways (5.25%, just over 5). League (400 games): 22.3 points, 7.16 yards a pass attempt, 2.63 sacks.
 Soak (random tendencies): 21.8 points, against 22.3 at 10, so the gap from tendency step 7 narrowed from 1.1 to 0.5.
 
+## Question 5: fast mode recalibrated (Rob 2026-11-22)
+
+Fast mode's match check passes again on all three named seed sets (`docs/tuning-fastmode.txt`). Two settings:
+- **Read-ahead 0.65 -> 0.85.** After the easier deep balls, the defence reacted slightly late on the coarser
+  step: fast mode gained 0.5 yards a dropback more than the full engine.
+- **A new scramble scale of 0.65.** The QB's early look for a scramble found an open lane 30% more often in fast
+  mode (6.0% of dropbacks against 4.6%; with the early look off, the modes matched). Scrambles count as carries,
+  so this also lifted fast mode's yards a carry and sacks.
+
+The full engine is untouched (a 400-game league run is identical). A longer block arm (0.065-0.075) fixed
+dropbacks but over-pressured play-action, as the rulebook's earlier note warned, so the arm stays 0.055.
+
+## Question 6: swing routes for the back (Rob 2026-11-22)
+
+Built (rulebook section 13, "The back's swing"): in six plays (four verticals, Smash, Dagger, Mesh, Y-option,
+stick-nod) the back runs a swing instead of a flat. He goes out and around from beside the QB and settles 2 yd
+behind the line, 12 yd wide. It's his play's checkdown, as the flat was. A catch behind the line (a swing or a
+screen) now pays half the catch contest, because the defence is coming up from in front: he catches it and is
+tackled.
+
+| | Before | Now | Real |
+|---|---|---|---|
+| Throws behind the line (share of attempts) | 7.1% | 13.9% | est. 15-20% |
+| Caught | 75% | 83% | ~78.5% |
+| League completions | 66% | 68.1% | 62-68% |
+
+League (400 games): 22.2 points, 7.19 yards a pass attempt.
+
+**Choices to check:**
+- Completions sit just over the range (68.1%), because there are more short throws.
+- What didn't work:
+  - Without the softer contest, the back was 5 m clear at the throw and 40% of swings were still broken up.
+  - Drifting the swing on to the sideline only made the throw longer.
+  - Making the swing an early outlet (from 0.6 s after the set) overshot to 29% of attempts and 6.4 yards an
+    attempt.
+
+## Question 7: the coverage and protection pass - stopped, needs a plan (2026-11-22)
+
+What I tried this time, each measured and then taken out, because none moved anything:
+- **Pre-snap leverage:** the defender nearest the first read's catch spot lined up a step and a half toward
+  it. First-read throws stayed at 50% and time to throw at 2.2 s.
+- **The earlier tries (Q2):** a faster read by that defender, a bigger first-read bar, and "covered, move on".
+
+**Why it doesn't move:** each play's read steps open and close at fixed times from the research (often from
+about 1.4 s), and the routes are open by then. So the QB throws his first read about 0.9 s after his set
+whatever the coverage does before the snap. Getting to 2.7-2.8 s needs three things changed together, each
+with research behind it:
+1. **The play timings:** when each read opens and closes, set against real routes' break times and real
+   drops. Today's are early.
+2. **Coverage after the snap:** defenders playing the primary with leverage through the break (man and zone),
+   not just lining up nearer it.
+3. **Pass protection:** the line's win rates, so the pocket holds for second and third reads. Today pressure
+   arrives at about 2.6 s and a bigger first-read bar mostly adds sacks.
+
+I'd suggest a research pass on 1 and 3 first (break times and pressure timing by protection), then the coverage
+change, then retuning with the realism report. It's a multi-step job. (Question 8.)
+
+**Fast mode** (Rob's re-check, done now since step 7 is on hold): after the swing, seed set 5000000 had three
+game numbers just past z 2 (allowed 2). Read-ahead 0.85 -> 0.9 and all three named sets match
+(`docs/tuning-fastmode.txt`).
+
 ## Side change: off days less forgiving (design session, 2026-11-22)
 
 Not part of the brief; asked for by the design session at Rob's request. The off-day chance from
@@ -341,8 +402,10 @@ game. He now gets 93 (the nickel corner still gets 0), so the floor is 80.
 4. Deep balls are caught 29% of the time (NFL ~40%), with poor QBs at 10% (real ~25-30%). Should deep accuracy be
    made less steep at the low end, and the league re-centred? And should more short throws be aimed behind the line
    (screens, swings), which the NFL completes at ~78%?
-5. Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
+5. ~~Recalibrate fast mode?~~ Answered 2026-11-22: yes; done (section "Question 5"). Was: Fast mode's match check misses by a hair (z ~3.0-3.1 on one line per seed set) since the deep-ball change.
    Recalibrate fast mode (rulebook section 29) as its own job?
-6. More throws behind the line need swing routes for the back. Build them?
-7. Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
+6. ~~Swing routes?~~ Answered 2026-11-22: yes; built (section "Question 6"). Was: More throws behind the line need swing routes for the back. Build them?
+7. ~~The coverage and protection pass?~~ Answered yes; stopped, see "Question 7" (it needs a plan). Was: Making the mental ratings matter fully needs coverage that takes the primary away (leverage, not reaction)
    and protection that holds longer. Take that on as a coverage and line pass?
+8. The coverage and protection pass needs read timings, coverage after the snap and pass-protection win rates
+   reworked together. Start with a research pass on read timings and pressure timing, then the coverage change?

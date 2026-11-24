@@ -58,37 +58,37 @@ _Football League of America · configuration `default-32` · seed 2027 · season
 
 | City | Country | Region | Lat / long | UTC | Altitude m | Climate | Cold | Dec. high °C | Market | Tax |
 |---|---|---|---|---|---|---|---|---|---|---|
-| New York | USA | north_america | 40.71, -74.01 | -5 | 10 | humid continental |  | 6 | L (5/5) | high |
+| New York | USA | north_america | 40.71, -74.01 | -5 | 10 | humid continental |  | 6 | L (5/5) | very_high |
 | Boston | USA | north_america | 42.36, -71.06 | -5 | 10 | humid continental | yes | 5 | L (4/5) | high |
-| Philadelphia | USA | north_america | 39.95, -75.17 | -5 | 12 | humid subtropical |  | 7 | L (4/5) | medium |
+| Philadelphia | USA | north_america | 39.95, -75.17 | -5 | 12 | humid subtropical |  | 7 | L (4/5) | low |
 | Toronto | Canada | north_america | 43.65, -79.38 | -5 | 76 | humid continental | yes | 1 | L (4/5) | high |
 | Washington | USA | north_america | 38.91, -77.04 | -5 | 20 | humid subtropical |  | 9 | M (3/5) | high |
 | Baltimore | USA | north_america | 39.29, -76.61 | -5 | 10 | humid subtropical |  | 8 | M (3/5) | medium |
-| Pittsburgh | USA | north_america | 40.44, -80 | -5 | 230 | humid continental | yes | 4 | M (3/5) | medium |
-| Cleveland | USA | north_america | 41.5, -81.69 | -5 | 199 | humid continental | yes | 3 | M (3/5) | medium |
-| Miami | USA | north_america | 25.76, -80.19 | -5 | 2 | tropical monsoon |  | 25 | L (4/5) | low |
+| Pittsburgh | USA | north_america | 40.44, -80 | -5 | 230 | humid continental | yes | 4 | M (3/5) | low |
+| Cleveland | USA | north_america | 41.5, -81.69 | -5 | 199 | humid continental | yes | 3 | M (3/5) | low |
+| Miami | USA | north_america | 25.76, -80.19 | -5 | 2 | tropical monsoon |  | 25 | L (4/5) | none |
 | Atlanta | USA | north_america | 33.75, -84.39 | -5 | 320 | humid subtropical |  | 13 | L (4/5) | medium |
-| Charlotte | USA | north_america | 35.23, -80.84 | -5 | 229 | humid subtropical |  | 12 | M (3/5) | medium |
-| Nashville | USA | north_america | 36.16, -86.78 | -6 | 169 | humid subtropical |  | 10 | M (3/5) | low |
-| London | UK | europe | 51.51, -0.13 | +0 | 11 | oceanic |  | 9 | L (5/5) | high |
+| Charlotte | USA | north_america | 35.23, -80.84 | -5 | 229 | humid subtropical |  | 12 | M (3/5) | low |
+| Nashville | USA | north_america | 36.16, -86.78 | -6 | 169 | humid subtropical |  | 10 | M (3/5) | none |
+| London | UK | europe | 51.51, -0.13 | +0 | 11 | oceanic |  | 9 | L (5/5) | very_high |
 | Munich | Germany | europe | 48.14, 11.58 | +1 | 519 | oceanic / continental |  | 4 | M (3/5) | high |
-| Paris | France | europe | 48.86, 2.35 | +1 | 35 | oceanic |  | 8 | L (5/5) | high |
+| Paris | France | europe | 48.86, 2.35 | +1 | 35 | oceanic |  | 8 | L (5/5) | very_high |
 | Madrid | Spain | europe | 40.42, -3.7 | +1 | 657 | hot-summer mediterranean |  | 11 | M (3/5) | high |
-| Chicago | USA | north_america | 41.88, -87.63 | -6 | 181 | humid continental | yes | 2 | L (5/5) | medium |
+| Chicago | USA | north_america | 41.88, -87.63 | -6 | 181 | humid continental | yes | 2 | L (5/5) | low |
 | Detroit | USA | north_america | 42.33, -83.05 | -5 | 183 | humid continental | yes | 2 | M (3/5) | medium |
 | Minneapolis | USA | north_america | 44.98, -93.27 | -6 | 264 | humid continental | yes | -3 | M (3/5) | high |
-| Cincinnati | USA | north_america | 39.1, -84.51 | -5 | 147 | humid subtropical | yes | 6 | M (2/5) | medium |
+| Cincinnati | USA | north_america | 39.1, -84.51 | -5 | 147 | humid subtropical | yes | 6 | M (2/5) | low |
 | Kansas City | USA | north_america | 39.1, -94.58 | -6 | 277 | humid continental | yes | 5 | S (2/5) | medium |
 | St. Louis | USA | north_america | 38.63, -90.2 | -6 | 142 | humid continental |  | 6 | M (3/5) | medium |
-| Denver | USA | north_america | 39.74, -104.99 | -7 | 1609 | semi-arid | yes | 7 | M (3/5) | medium |
-| Las Vegas | USA | north_america | 36.17, -115.14 | -8 | 610 | hot desert |  | 14 | M (3/5) | low |
-| Dallas | USA | north_america | 32.78, -96.8 | -6 | 131 | humid subtropical |  | 14 | L (5/5) | low |
-| Houston | USA | north_america | 29.76, -95.37 | -6 | 15 | humid subtropical |  | 18 | L (4/5) | low |
-| New Orleans | USA | north_america | 29.95, -90.07 | -6 | 1 | humid subtropical |  | 18 | S (2/5) | medium |
+| Denver | USA | north_america | 39.74, -104.99 | -7 | 1609 | semi-arid | yes | 7 | M (3/5) | low |
+| Las Vegas | USA | north_america | 36.17, -115.14 | -8 | 610 | hot desert |  | 14 | M (3/5) | none |
+| Dallas | USA | north_america | 32.78, -96.8 | -6 | 131 | humid subtropical |  | 14 | L (5/5) | none |
+| Houston | USA | north_america | 29.76, -95.37 | -6 | 15 | humid subtropical |  | 18 | L (4/5) | none |
+| New Orleans | USA | north_america | 29.95, -90.07 | -6 | 1 | humid subtropical |  | 18 | S (2/5) | low |
 | Mexico City | Mexico | north_america | 19.43, -99.13 | -6 | 2240 | subtropical highland |  | 22 | L (5/5) | medium |
-| Los Angeles | USA | north_america | 34.05, -118.24 | -8 | 89 | mediterranean |  | 20 | L (5/5) | high |
-| Bay Area | USA | north_america | 37.6, -122.2 | -8 | 16 | mediterranean |  | 14 | L (4/5) | high |
-| Seattle | USA | north_america | 47.61, -122.33 | -8 | 53 | oceanic |  | 8 | M (3/5) | low |
+| Los Angeles | USA | north_america | 34.05, -118.24 | -8 | 89 | mediterranean |  | 20 | L (5/5) | very_high |
+| Bay Area | USA | north_america | 37.6, -122.2 | -8 | 16 | mediterranean |  | 14 | L (4/5) | very_high |
+| Seattle | USA | north_america | 47.61, -122.33 | -8 | 53 | oceanic |  | 8 | M (3/5) | none |
 | Vancouver | Canada | north_america | 49.28, -123.12 | -8 | 70 | oceanic |  | 7 | M (3/5) | high |
 
 ## Travel tiers

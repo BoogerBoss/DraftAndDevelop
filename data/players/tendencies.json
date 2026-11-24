@@ -1,0 +1,149 @@
+{
+  // #74 tendencies (proposals/74-qb-styles.md): what a player chooses, never how well. 1-20 like the rest of the
+  // person model (10 = neither end); the sim reads 0-100 (fsim::tendency_100 at the boundary). Every number is a
+  // placeholder to tune.
+
+  // A3 seeding: each tendency = 10 + lean (capped at +/-leanMax) + a bell-curve roll N(0, rollSd), kept to 1-20.
+  // The lean sums weight x source, where a trait is (trait - 10.5) / 4.5; "speed" is his speed rating against his
+  // group's (body.speed[group], / 8); "height" and "weight" his size against his group's (/ 2 in, / 20 lb);
+  // "bg:<scheme>" 1 for his college scheme. Never his skill ratings or his best role.
+  "leanMax": 5.0,
+  "rollSd": 3.5,
+  // his college scheme (a stand-in for #68's background): rolled per player
+  "collegeSchemes": [ { "id": "pro", "weight": 0.35 }, { "id": "air_raid", "weight": 0.18 }, { "id": "spread", "weight": 0.2 }, { "id": "gap", "weight": 0.15 }, { "id": "zone", "weight": 0.12 } ],
+  "body": {
+    "speed":  { "QB": 68, "RB": 86, "FB": 72, "WR": 88, "TE": 78, "OL": 58, "DL": 66, "Edge": 80, "LB": 80, "CB": 90, "S": 87, "ST": 62 },
+    "height": { "QB": 75, "RB": 70, "FB": 72, "WR": 73, "TE": 77, "OL": 77, "DL": 76, "Edge": 76, "LB": 74, "CB": 71, "S": 72, "ST": 73 },
+    "weight": { "QB": 220, "RB": 212, "FB": 245, "WR": 200, "TE": 252, "OL": 312, "DL": 300, "Edge": 255, "LB": 238, "CB": 193, "S": 205, "ST": 210 }
+  },
+  "sources": {
+    "aggression":      { "competitiveness": 1.5, "ego": 1.5, "professionalism": -1.0, "resilience": -0.5 },
+    "ball_hawk":       { "competitiveness": 1.5, "ego": 1.5, "professionalism": -0.5 },
+    "throws_deep":     { "competitiveness": 1.0, "ego": 1.5, "bg:air_raid": 3.0, "bg:spread": 1.0, "bg:pro": -0.5 },
+    "scramble":        { "speed": 2.5, "bg:spread": 2.0, "bg:pro": -0.5 },
+    "throw_away":      { "professionalism": 1.5, "resilience": 1.0, "ego": -1.0 },
+    "willingness":     { "weight": 2.0, "competitiveness": 1.0 },
+    "hit_or_wrap":     { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5, "weight": 1.0 },
+    "seeks_contact":   { "weight": 2.0, "competitiveness": 1.0, "ego": 0.5, "bg:gap": 1.5, "speed": -0.5 },
+    "reach_for_it":    { "ego": 1.5, "competitiveness": 0.5, "professionalism": -1.5 },
+    "fair_catch":      { "professionalism": 1.5, "ego": -1.0, "competitiveness": -0.5 },
+    "shoots_gaps":     { "competitiveness": 1.0, "ego": 1.0, "professionalism": -1.0, "speed": 1.0 },
+    "over_the_middle": { "competitiveness": 2.0, "height": 1.0, "weight": 1.0 },
+    "patience":        { "professionalism": 1.0, "resilience": 1.0, "bg:zone": 2.0, "bg:gap": -2.0 },
+    "bounce":          { "speed": 2.5, "ego": 0.5, "bg:gap": -1.5 },
+    "goes_for_sack":   { "competitiveness": 1.0, "ego": 1.5, "professionalism": -1.5 }
+  },
+  // the tendencies that matter for each group (A2's "who"): the against-type check and the style labels read these
+  "relevant": {
+    "QB": ["aggression", "throws_deep", "scramble", "throw_away", "seeks_contact"],
+    "RB": ["seeks_contact", "reach_for_it", "patience", "bounce", "fair_catch"],
+    "FB": ["seeks_contact", "willingness", "reach_for_it"],
+    "WR": ["over_the_middle", "seeks_contact", "reach_for_it", "fair_catch"],
+    "TE": ["over_the_middle", "seeks_contact", "willingness", "reach_for_it"],
+    "OL": ["willingness"],
+    "DL": ["aggression", "willingness", "shoots_gaps", "goes_for_sack", "hit_or_wrap"],
+    "Edge": ["aggression", "willingness", "shoots_gaps", "goes_for_sack", "hit_or_wrap"],
+    "LB": ["aggression", "ball_hawk", "willingness", "hit_or_wrap", "shoots_gaps", "goes_for_sack"],
+    "CB": ["aggression", "ball_hawk", "willingness", "hit_or_wrap", "fair_catch"],
+    "S": ["aggression", "ball_hawk", "willingness", "hit_or_wrap"],
+    "ST": []
+  },
+  // a tendency clearly against type: at least againstBy from 10 + his lean
+  "againstBy": 6,
+
+  // A4 drift, every off-season: the sum of the pushes, plus a small roll (driftRoll), capped at +/-1 and moved as a
+  // whole step with that chance.
+  "drift": {
+    "roll": 0.15,
+    // experience: toward the disciplined end (direction per tendency), by age
+    "disciplined": { "aggression": -1, "throw_away": 1, "shoots_gaps": -1, "goes_for_sack": -1, "hit_or_wrap": -1, "reach_for_it": -1, "fair_catch": 1 },
+    "experience": [ { "to": 26, "push": 0.3 }, { "to": 30, "push": 0.15 }, { "to": 99, "push": 0.03 } ],
+    // body: his speed rating's change over the season (points) x speedPer on scramble and bounce
+    "speedPer": 0.15,
+    // coaching: toward the scheme's wanted style (schemeWants), up to coachingMax x the blended Influence share (head
+    // coach, his side's coordinator, his position coach; a vacant role's share goes to the others) x his coachability
+    // share x his buy-in (#87; 1.0 until built)
+    "coachingMax": 0.5,
+    "influenceBlend": { "headCoach": 0.4, "coordinator": 0.4, "positionCoach": 0.2 },
+    // habit: the unit's mean game-plan dial over the season x habitPer, up to habitMax
+    "habitPer": 0.15, "habitMax": 0.3,
+    // his personality now: personalityPull of the gap to 10 + his current lean
+    "personalityPull": 0.1,
+    // injuries this season: a major leg injury (games out >= legGames) moves scramble and bounce down a step with
+    // legChance; repeated head or rib injuries (headCount+) move seeks contact and over the middle down with headChance
+    "legGames": 6, "legChance": 0.5, "headCount": 2, "headChance": 0.5
+  },
+
+  // A5 the game plan's lean: effective = his own + dial x (his coachability share) x (the game-plan coach's game
+  // preparation share), each share 0.4 at 1 to 1.0 at 20. High ego (egoFrom+) and low coachability (coachTo-)
+  // ignore the game plan (play their own way) with ignoresPlanChance a game. ("Freelancing" is #87's buy-in effect.)
+  "plan": {
+    "shareAt1": 0.4,
+    "egoFrom": 15, "coachTo": 7, "ignoresPlanChance": 0.25,
+    // which tendencies each unit's dial moves, and which way (+1 the dial's bold end)
+    "units": {
+      "qb":        { "throws_deep": 1, "aggression": 1, "scramble": 1, "throw_away": -1 },
+      "defence":   { "aggression": 1, "ball_hawk": 1, "shoots_gaps": 1, "goes_for_sack": 1 },
+      "carriers":  { "reach_for_it": 1, "seeks_contact": 1 },
+      "returners": { "fair_catch": -1 }
+    },
+    // delegated coordinators set the dials from the matchup: an underdog by more than underdogGap strength points
+    // takes shots and gambles (+1, +2 past bigGap); a favourite plays it safe on offence and protects the ball (-1)
+    "ai": { "underdogGap": 3.0, "bigGap": 8.0 }
+  },
+
+  // A6 style labels, read from the relevant tendencies only: the label whose pattern scores highest (sum of
+  // weight x (tendency - 10)), when it reaches `from`; else the group's default
+  "styles": {
+    "QB": { "default": "Pocket passer", "from": 6, "list": [
+      { "label": "Gunslinger",    "w": { "throws_deep": 1.0, "aggression": 0.6, "throw_away": -0.6 } },
+      { "label": "Scrambler",     "w": { "scramble": 1.2, "seeks_contact": 0.3 } },
+      { "label": "Game manager",  "w": { "throws_deep": -1.0, "throw_away": 0.8, "aggression": -0.6 } },
+      { "label": "Field general", "w": { "aggression": -0.8, "throw_away": 0.5, "scramble": -0.5 } } ] },
+    "RB": { "default": "Balanced back", "from": 6, "list": [
+      { "label": "Home-run hitter", "w": { "bounce": 1.0, "patience": -0.3 } },
+      { "label": "Power back",      "w": { "seeks_contact": 1.0, "bounce": -0.5, "patience": -0.3 } },
+      { "label": "Patient runner",  "w": { "patience": 1.0, "reach_for_it": -0.3 } } ] },
+    "WR": { "default": "Route runner", "from": 5, "list": [
+      { "label": "Contested catcher",   "w": { "over_the_middle": 1.0, "seeks_contact": 0.3 } },
+      { "label": "Perimeter receiver",  "w": { "over_the_middle": -1.0 } } ] },
+    "TE": { "default": "Balanced tight end", "from": 5, "list": [
+      { "label": "Seam threat", "w": { "over_the_middle": 1.0 } },
+      { "label": "Blocker",     "w": { "willingness": 1.0, "seeks_contact": 0.4 } } ] },
+    "DL": { "default": "Two-gapper", "from": 6, "list": [
+      { "label": "Penetrator",  "w": { "shoots_gaps": 1.0, "goes_for_sack": 0.6 } },
+      { "label": "Run stuffer", "w": { "willingness": 1.0, "shoots_gaps": -0.5 } } ] },
+    "Edge": { "default": "Edge setter", "from": 6, "list": [
+      { "label": "Speed rusher", "w": { "goes_for_sack": 1.0, "shoots_gaps": 0.4 } },
+      { "label": "Power rusher", "w": { "willingness": 1.0, "hit_or_wrap": 0.3 } } ] },
+    "LB": { "default": "Run-and-chase", "from": 6, "list": [
+      { "label": "Thumper",       "w": { "hit_or_wrap": 1.0, "willingness": 0.6 } },
+      { "label": "Blitzer",       "w": { "shoots_gaps": 1.0, "goes_for_sack": 0.6 } },
+      { "label": "Coverage backer","w": { "ball_hawk": 1.0, "aggression": -0.3 } } ] },
+    "CB": { "default": "Cover corner", "from": 6, "list": [
+      { "label": "Ball hawk", "w": { "ball_hawk": 1.0, "aggression": 0.5 } },
+      { "label": "Physical corner", "w": { "willingness": 0.8, "hit_or_wrap": 0.6 } },
+      { "label": "Shadow", "w": { "aggression": -0.8, "ball_hawk": -0.4 } } ] },
+    "S": { "default": "Centre fielder", "from": 6, "list": [
+      { "label": "Ball hawk", "w": { "ball_hawk": 1.0, "aggression": 0.5 } },
+      { "label": "Enforcer",  "w": { "hit_or_wrap": 1.0, "willingness": 0.5 } } ] }
+  },
+
+  // A7 scheme fit by style: each scheme's wanted direction per tendency (+1 the high end); fit = mean of
+  // want x (his tendency as the team reads it - 10) / 10 over the wants that apply to his group, x fitPoints in his
+  // projected role overall
+  "fitPoints": 1.5,
+  "schemeWants": {
+    "air_raid":  { "throws_deep": 1, "over_the_middle": 1 },
+    "west_coast": { "throws_deep": -1, "throw_away": 1, "over_the_middle": 1 },
+    "spread":    { "scramble": 1, "bounce": 1 },
+    "power_run": { "patience": -1, "seeks_contact": 1, "willingness": 1 },
+    "zone_run":  { "patience": 1, "bounce": 1 },
+    "cover3":    { "ball_hawk": 1, "aggression": 1 },
+    "tampa2":    { "aggression": -1, "hit_or_wrap": -1, "shoots_gaps": -1 },
+    "two_high":  { "aggression": -1, "ball_hawk": 1 },
+    "two_gap":   { "willingness": 1, "shoots_gaps": -1 },
+    "pressure":  { "shoots_gaps": 1, "goes_for_sack": 1, "aggression": 1 },
+    "multiple":  {}
+  }
+}

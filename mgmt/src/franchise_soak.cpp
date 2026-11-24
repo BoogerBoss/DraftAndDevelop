@@ -3,13 +3,18 @@
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/agents.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/contract_grades.h"
 
 #include <algorithm>
 #include <cmath>
 #include <map>
 #include <set>
+
+#include "footballmgmt/contract_value.h"
+#include "footballmgmt/negotiation.h"
 
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
@@ -476,8 +481,9 @@ void take_season_snapshot(World& w)
     s["n90"] = n90;
 
     // rosters and cap
-    int shortTeams = 0, overCap = 0;
+    int shortTeams = 0, overCap = 0, june1 = 0;
     std::vector<double> capUse, deadShare;
+    Json tight = Json::array(); // #40 soak: teams with room under 2 % of the cap (cap hell when three seasons running)
     double dead = 0;
     const int cs = cap_season(w);
     for (const auto& t : w.L.teams) {
@@ -486,6 +492,8 @@ void take_season_snapshot(World& w)
         const Money used = team_cap_used(w, t.id, cs);
         const Money d = w.teams.at(t.id).cap.dead_in(cs);
         overCap += used > lim;
+        if (auto j1 = w.teams.at(t.id).cap.june1Used.find(cs); j1 != w.teams.at(t.id).cap.june1Used.end()) june1 += j1->second;
+        if (lim > 0 && static_cast<double>(lim - used) < 0.02 * static_cast<double>(league_cap(w, cs))) tight.push_back(t.id);
         if (lim > 0) {
             capUse.push_back(static_cast<double>(used) / static_cast<double>(lim) * 100.0);
             deadShare.push_back(static_cast<double>(d) / static_cast<double>(lim) * 100.0);
@@ -497,6 +505,78 @@ void take_season_snapshot(World& w)
     cap["usePctMin"] = capUse.empty() ? 0.0 : r2(*std::min_element(capUse.begin(), capUse.end()));
     cap["usePctMax"] = capUse.empty() ? 0.0 : r2(*std::max_element(capUse.begin(), capUse.end()));
     cap["overCap"] = overCap;
+    cap["june1"] = june1;
+    cap["tight"] = tight;
+    // #45 soak: top deals signed since the last snapshot (top 5 money a year at the position), their guaranteed share at
+    // signing by position value; market resets (a position whose biggest deal was signed since)
+    {
+        std::map<std::string, std::vector<double>> guar;
+        int resets = 0;
+        std::set<std::string> keys;
+        for (const auto& [id, c] : w.contracts)
+            if (const Player* p = w.player(id)) keys.insert(position_key(*p));
+        for (const auto& k : keys) {
+            const auto& rows = market_table(w, k);
+            for (std::size_t i = 0; i < rows.size() && i < 5; ++i) {
+                const Contract& c = w.contracts.at(rows[i].playerId);
+                if (c.signedDay <= from) continue;
+                if (i == 0) ++resets;
+                Money total = 0;
+                for (const auto& y : c.years)
+                    if (!y.isVoid && !y.option) total += y.base + y.rosterBonus + y.workoutBonus;
+                for (const auto& b : c.bonuses) total += b.amount;
+                if (total <= 0) continue;
+                const std::string tier = k == "QB" ? "qb" : (k == "Edge" || k == "OT" || k == "WR" || k == "CB" || k == "DL") ? "premium" : "other";
+                guar[tier].push_back(static_cast<double>(guaranteed_at_signing(c)) / static_cast<double>(total) * 100.0);
+            }
+        }
+        Json gs;
+        for (const char* t : {"qb", "premium", "other"}) gs[t] = guar[t].empty() ? -1.0 : r2(mean(guar[t]));
+        cap["topGuarPct"] = gs;
+        cap["resets"] = resets;
+        // #45 A4 / A6: deals signed since the last snapshot with a bet (incentive or escalator) or a role term
+        int deals = 0, bets = 0, roles = 0;
+        for (const auto& [id, c] : w.contracts) {
+            if (c.signedDay <= from || (c.kind != "veteran" && c.kind != "extension")) continue;
+            ++deals;
+            bets += !c.incentives.empty();
+            roles += !c.role.empty();
+        }
+        cap["betPct"] = deals ? r2(100.0 * bets / deals) : 0.0;
+        // #40 A8 / A9 / A10: undrafted budgets used, holdouts that ran into the season, no-trade clauses in force
+        {
+            double used = 0;
+            int n = 0;
+            if (auto u = w.udfaBudgetUsed.find(cs); u != w.udfaBudgetUsed.end())
+                for (const auto& [t, sh] : u->second) { used += sh; ++n; }
+            cap["udfaBudgetUsed"] = n ? r2(used / n) : -1.0;
+            int into = 0, clauses = 0;
+            const int cut = w.year.day_of("cutdown");
+            for (const auto& [pid, f] : w.files) into += f.holdoutUntil > cut;
+            for (const auto& [cid, c] : w.contracts) clauses += c.noTrade;
+            cap["holdoutsIntoSeason"] = into;
+            cap["noTradeClauses"] = clauses;
+        }
+        // #45 A8: what the same free agents ask a very-high-tax team over a no-tax one (mean ratio, those who care count most)
+        {
+            std::string none, very;
+            for (const auto& t : w.L.teams) {
+                const std::string& tax = w.L.city_of(t.id).tax;
+                if (tax == "none" && none.empty()) none = t.id;
+                if (tax == "very_high" && very.empty()) very = t.id;
+            }
+            double sum = 0;
+            int n = 0;
+            if (!none.empty() && !very.empty())
+                for (const auto& p : w.st.players) {
+                    if (p.status != Status::FreeAgent || n >= 60) continue;
+                    const Ask a = player_ask(w, p.id, none), b = player_ask(w, p.id, very);
+                    if (a.apy > 0) { sum += static_cast<double>(b.apy) / static_cast<double>(a.apy); ++n; }
+                }
+            cap["taxCostRatio"] = n ? r2(sum / n) : 1.0;
+        }
+        cap["rolePct"] = deals ? r2(100.0 * roles / deals) : 0.0;
+    }
     cap["deadPctMean"] = r2(mean(deadShare));
     cap["deadPctMax"] = deadShare.empty() ? 0.0 : r2(*std::max_element(deadShare.begin(), deadShare.end()));
     cap["deadTotalM"] = r2(dead / 1e6);
@@ -509,7 +589,8 @@ void take_season_snapshot(World& w)
         if (t.day > from) kinds[t.kind]++;
     Json churn;
     for (const char* k : {"sign", "release", "waive", "claim", "extension", "core_extension", "room_extension", "cash_floor", "league_cash_floor", "restructure", "holdout", "hold_in", "injury", "position_change",
-                          "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine"})
+                          "retire", "tag", "tender", "gm_fired", "hc_fired", "owner_meeting", "league_ruling", "trade_request", "conduct_fine",
+                          "role_broken", "escalator_earned", "incentive_earned", "player_option", "team_option", "verbal_fell_through", "visit", "visit_declined", "poach", "ps_promoted"})
         churn[k] = kinds[k];
     int trades = 0, playerTrades = 0, deadline = 0, dumps = 0, pickTrades = 0;
     for (const auto& t : w.trades) {
@@ -527,6 +608,206 @@ void take_season_snapshot(World& w)
     churn["pickTrades"] = pickTrades;
     churn["transactions"] = [&] { int n = 0; for (const auto& t : w.log) n += t.day > from; return n; }();
     s["churn"] = churn;
+
+    // #44: GM labels, scheme matches, sliders against where the money went, character-risk picks by GM
+    {
+        Json gm = Json::object();
+        std::map<std::string, int> labelN;
+        int balanced = 0, gms = 0;
+        for (const auto& t : w.L.teams) {
+            const Philosophy& ph = w.teams.at(t.id).philosophy;
+            ++gms;
+            if (ph.labels.empty()) ++balanced;
+            for (const auto& l : ph.labels) ++labelN[l];
+        }
+        int topLabel = 0;
+        for (const auto& [l, n] : labelN) topLabel = std::max(topLabel, n);
+        gm["balancedPct"] = gms ? 100.0 * balanced / gms : 0.0;
+        gm["topLabelPct"] = gms ? 100.0 * topLabel / gms : 0.0;
+        gm["labelKinds"] = labelN.size();
+        gm["labelChanges"] = w.gmLabelChanges.empty() ? 0 : w.gmLabelChanges.rbegin()->second; // the latest drift (it runs at the season's end)
+        int hires = 0, matches = 0;
+        for (const auto& [y, n] : w.hcSchemeHires) hires += n;
+        for (const auto& [y, n] : w.hcSchemeMatches) matches += n;
+        gm["hcHires"] = hires;
+        gm["hcMatches"] = matches;
+        // a group's share of its team's cap where the GM's slider is high (+1 or more) against low (-1 or less)
+        double hi = 0, lo = 0;
+        int nHi = 0, nLo = 0;
+        for (const auto& t : w.L.teams) {
+            std::map<std::string, double> byGroup;
+            double total = 0;
+            for (const auto& [id, c] : w.contracts) {
+                if (c.teamId != t.id) continue;
+                const Player* p = w.player(id);
+                if (!p) continue;
+                const double hit = static_cast<double>(cap_hit(w, c, cs));
+                byGroup[p->group] += hit;
+                total += hit;
+            }
+            if (total <= 0) continue;
+            for (const auto& [g, v] : w.teams.at(t.id).philosophy.positionalValue) {
+                const double share = byGroup[g] / total;
+                if (v >= 1.0) { hi += share; ++nHi; }
+                else if (v <= -1.0) { lo += share; ++nLo; }
+            }
+        }
+        // per-group normalisation would be better; as a first read, the mean share where high over where low
+        gm["sliderHighShare"] = nHi ? hi / nHi : 0.0;
+        gm["sliderLowShare"] = nLo ? lo / nLo : 0.0;
+        // character-risk picks (professionalism 7 or less) this draft: by GMs of high (13+) and low (8-) professionalism
+        int hiPicks = 0, hiRisk = 0, loPicks = 0, loRisk = 0;
+        const int prof = w.pd.trait("professionalism");
+        for (const auto& pk : w.picks) {
+            if (pk.year != w.year.season || pk.usedOn.empty()) continue;
+            const Player* p = w.player(pk.usedOn);
+            const std::string gmId = gm_of(w, pk.owner);
+            const Staff* g = nullptr;
+            for (const auto& st : w.st.staff) if (st.id == gmId) g = &st;
+            if (!p || !g || prof < 0) continue;
+            const int gp = g->personality[static_cast<std::size_t>(prof)];
+            const bool risk = p->personality[static_cast<std::size_t>(prof)] <= 7;
+            if (gp >= 13) { ++hiPicks; hiRisk += risk; }
+            else if (gp <= 8) { ++loPicks; loRisk += risk; }
+        }
+        gm["charHiGmPicks"] = hiPicks;
+        gm["charHiGmRisk"] = hiRisk;
+        gm["charLoGmPicks"] = loPicks;
+        gm["charLoGmRisk"] = loRisk;
+        s["gm"] = gm;
+    }
+    // #72 grades: the signing grades' spread this league year, hindsight against signing for deals that locked, big deals
+    // that ended badly, the spread of GM records
+    {
+        Json gr = Json::object();
+        std::map<std::string, int> letters;
+        int signed_ = 0, mediaRight = 0, staffRightHi = 0, staffHi = 0, staffRightLo = 0, staffLo = 0, locked = 0, big = 0, bigBad = 0;
+        for (const auto& d : w.deals) {
+            if (d.kind == "trade" || d.atSigning.size() < 3) continue;
+            if (d.day > from) { ++signed_; ++letters[d.atSigning[0].letter.substr(0, 1)]; }
+            if (!d.locked || d.final_.empty() || d.seasons.empty()) continue;
+            ++locked;
+            const int fin = grade_step(w, d.final_);
+            mediaRight += std::abs(grade_step(w, d.atSigning[1].letter) - fin) <= 2;
+            int biz = 10;
+            for (const auto& st : w.st.staff) if (st.id == d.gm) biz = st.ratings[static_cast<std::size_t>(w.sd.rating("cap_management"))];
+            const bool right = std::abs(grade_step(w, d.atSigning[0].letter) - fin) <= 2;
+            if (biz >= 13) { ++staffHi; staffRightHi += right; } else if (biz <= 8) { ++staffLo; staffRightLo += right; }
+            if (d.apyRank <= 10) { ++big; bigBad += fin >= grade_step(w, "C+"); }
+        }
+        gr["signed"] = signed_;
+        for (const char* L : {"A", "B", "C", "D", "F"}) gr[std::string("pct") + L] = signed_ ? 100.0 * letters[L] / signed_ : 0.0;
+        gr["locked"] = locked;
+        gr["mediaRightPct"] = locked ? 100.0 * mediaRight / locked : 0.0;
+        gr["staffRightHiPct"] = staffHi ? 100.0 * staffRightHi / staffHi : 0.0;
+        gr["staffRightLoPct"] = staffLo ? 100.0 * staffRightLo / staffLo : 0.0;
+        gr["bigBadPct"] = big ? 100.0 * bigBad / big : 0.0;
+        std::vector<double> means;
+        for (const auto& t : w.L.teams) { const GmRecord r = gm_record(w, gm_of(w, t.id)); if (r.finals >= 10) means.push_back(r.meanFinal); }
+        double m = 0, v = 0;
+        for (double x : means) m += x;
+        if (!means.empty()) m /= static_cast<double>(means.size());
+        for (double x : means) v += (x - m) * (x - m);
+        gr["gmSpread"] = means.size() > 1 ? std::sqrt(v / static_cast<double>(means.size() - 1)) : 0.0;
+        gr["gmWithRecords"] = means.size();
+        s["grades"] = gr;
+    }
+    // #12: Auto starter changes with the incumbent available, per team this season; empty starting slots now
+    {
+        Json dc = Json::object();
+        double changes = 0;
+        if (w.depthAutoChanges.count(w.year.season))
+            for (const auto& [t, n] : w.depthAutoChanges.at(w.year.season)) changes += n;
+        dc["autoChangesPerTeam"] = changes / std::max<std::size_t>(1, w.L.teams.size());
+        int empty = 0;
+        for (const auto& t : w.L.teams)
+            for (const auto& pk : team_packages(w, t.id)) {
+                if (pk.side == "special") continue;
+                auto it = w.teams.at(t.id).depth.chart.find(pk.id);
+                for (const auto& sl : pk.slots) empty += it == w.teams.at(t.id).depth.chart.end() || !it->second.count(sl.id) || it->second.at(sl.id).empty();
+            }
+        dc["emptyStartingSlots"] = empty;
+        s["depth"] = dc;
+    }
+    // #42 agents: stars at the big agencies, clients per agent, opening inflation by style, relationships across the
+    // league, holdouts by hardline agents, accurate leaks by honesty
+    if (!w.agents.empty()) {
+        Json ag = Json::object();
+        int stars = 0, starsBig = 0;
+        std::map<std::string, int> clients;
+        for (const auto& [pid, aid] : w.agentOf) {
+            const Player* p = w.player(pid);
+            if (!p || p->status == Status::Retired) continue;
+            ++clients[aid];
+            if ((p->status == Status::Roster || p->status == Status::FreeAgent) && p->overall >= 82) {
+                ++stars;
+                if (const Agent* a = agent_by_id(w, aid); a && !a->agency.empty()) ++starsBig;
+            }
+        }
+        ag["starsBigPct"] = stars ? 100.0 * starsBig / stars : 0.0;
+        int mn = 1 << 30, mx = 0, active = 0, total = 0;
+        double bigMean = 0, indMean = 0;
+        int nb = 0, ni = 0;
+        for (const auto& a : w.agents) {
+            if (a.retired) continue;
+            const int n = clients.count(a.id) ? clients.at(a.id) : 0;
+            ++active;
+            total += n;
+            mn = std::min(mn, n);
+            mx = std::max(mx, n);
+            if (a.agency.empty()) { indMean += n; ++ni; } else { bigMean += n; ++nb; }
+        }
+        ag["agents"] = active;
+        ag["clientsMin"] = mn;
+        ag["clientsMax"] = mx;
+        ag["clientsBigMean"] = nb ? bigMean / nb : 0.0;
+        ag["clientsIndependentMean"] = ni ? indMean / ni : 0.0;
+        for (const char* st : {"quick", "fair", "tough"}) {
+            auto it = w.agentInflation.find(st);
+            double m = 0;
+            if (it != w.agentInflation.end() && !it->second.empty()) { for (double v : it->second) m += v; m /= static_cast<double>(it->second.size()); }
+            ag[std::string("inflation_") + st] = 100.0 * m;
+        }
+        // relationships: each team's GM with every agent who has a client on its roster
+        std::map<std::string, int> words;
+        int pairs = 0;
+        for (const auto& t : w.L.teams) {
+            const std::string gm = gm_of(w, t.id);
+            std::set<std::string> seen;
+            for (const Player* p : w.on_team(t.id, Status::Roster)) {
+                auto it = w.agentOf.find(p->id);
+                if (it == w.agentOf.end() || !seen.insert(it->second).second) continue;
+                ++words[relation_word(w, agent_relation_score(w, it->second, gm))];
+                ++pairs;
+            }
+        }
+        const double teams = std::max<std::size_t>(1, w.L.teams.size());
+        ag["neutralPct"] = pairs ? 100.0 * words["Neutral"] / pairs : 0.0;
+        ag["closePerTeam"] = words["Close"] / teams;
+        ag["hostilePerTeam"] = words["Hostile"] / teams;
+        // holdouts this league year by the agent's kind
+        int hold = 0, holdHard = 0;
+        for (const auto& t : w.log) {
+            if (t.day <= from || (t.kind != "holdout" && t.kind != "hold_in")) continue;
+            ++hold;
+            holdHard += agent_hardliner(w, t.playerId);
+        }
+        int hardClients = 0, allClients = 0;
+        for (const auto& [pid, aid] : w.agentOf) {
+            const Player* p = w.player(pid);
+            if (!p || p->status != Status::Roster) continue;
+            ++allClients;
+            hardClients += agent_hardliner(w, pid);
+        }
+        ag["holdouts"] = hold;
+        ag["holdoutsHardliner"] = holdHard;
+        ag["hardlinerClientShare"] = allClients ? static_cast<double>(hardClients) / allClients : 0.0;
+        ag["leaks"] = w.agentLeaks;
+        ag["leaksAccurate"] = w.agentLeaksAccurate;
+        ag["leaksHonest"] = w.agentLeaksHonest;
+        ag["leaksHonestAccurate"] = w.agentLeaksHonestAccurate;
+        s["agents"] = ag;
+    }
 
     // free-agent prices by position since the last snapshot (APY as % of the cap; top 5 mean and median)
     std::map<std::string, std::vector<double>> fa;
@@ -859,6 +1140,118 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("rosters", "Teams short of 53 at week 1", avg([](const Json& s) { return s.at("shortTeams").get<double>(); }), 0, 1, -1e18, 4);
     add("cap", "Teams over the cap at week 1", avg([](const Json& s) { return s.at("cap").at("overCap").get<double>(); }), 0, 0, -1e18, 0.5);
     add("cap", "Mean cap use at week 1 (%)", avg([](const Json& s) { return s.at("cap").at("usePctMean").get<double>(); }), 88, 99);
+    // #40 A1 (the cap planner): restructures, AI June-1 designations, and cap hell (room under 2 % three seasons running)
+    {
+        const double teams = static_cast<double>(std::max<std::size_t>(1, w.L.teams.size()));
+        add("cap", "Restructures per team a season", avg([&](const Json& s) { return s.at("churn").value("restructure", 0) / teams; }), 0.3, 3.0);
+        add("cap", "AI June-1 designations a season", avg([](const Json& s) { return s.at("cap").value("june1", 0.0); }), 1, 15);
+        std::map<std::string, int> run;
+        int hell = 0;
+        for (const Json* s : snaps) {
+            std::set<std::string> now;
+            if (s->at("cap").contains("tight"))
+                for (const auto& id : s->at("cap").at("tight")) now.insert(id.get<std::string>());
+            for (const auto& t : w.L.teams) {
+                run[t.id] = now.count(t.id) ? run[t.id] + 1 : 0;
+                hell += run[t.id] == 3;
+            }
+        }
+        add("cap", "Teams in cap hell (room under 2 % three seasons running)", hell, 0, 2, -1e18, 6);
+    }
+    // #45 (A11 soak): top deals' guaranteed share at signing by position value (placeholders to source), market resets
+    {
+        auto tierAvg = [&](const char* t) {
+            std::vector<double> v;
+            for (const Json* s : snaps)
+                if (s->at("cap").contains("topGuarPct") && s->at("cap").at("topGuarPct").at(t).get<double>() >= 0) v.push_back(s->at("cap").at("topGuarPct").at(t).get<double>());
+            return v.empty() ? 0.0 : mean(v);
+        };
+        add("contracts", "Top deals' guaranteed share at signing, QB (%)", tierAvg("qb"), 75, 85);
+        add("contracts", "Top deals' guaranteed share at signing, premium positions (%)", tierAvg("premium"), 60, 70);
+        add("contracts", "Top deals' guaranteed share at signing, other positions (%)", tierAvg("other"), 45, 55);
+        add("contracts", "Market resets a season (a position's biggest deal new)", avg([](const Json& s) { return s.at("cap").value("resets", 0.0); }), 2, 8);
+        // #45 A4 / A6 (targets to source; placeholders)
+        add("contracts", "Deals with an incentive or escalator (%)", avg([](const Json& s) { return s.at("cap").value("betPct", 0.0); }), 3, 30);
+        add("contracts", "Escalators earned a season", avg([](const Json& s) { return s.at("churn").value("escalator_earned", 0.0); }), 1, 60);
+        add("contracts", "Role terms broken a season", avg([](const Json& s) { return s.at("churn").value("role_broken", 0.0); }), 1, 10);
+        // #40 A5: verbal agreements that fell through (of all verbals), visits declined (of all invitations)
+        {
+            int fell = 0, verbals = 0;
+            for (const auto& t : w.log) fell += t.kind == "verbal_fell_through";
+            for (const auto& s : w.faLog) verbals += s.how == "verbal agreement";
+            add("fa", "Verbal agreements that fell through (%)", fell + verbals ? 100.0 * fell / (fell + verbals) : 0.0, 1, 10);
+        }
+        add("fa", "Undrafted bonus budgets used (share, mean)", avg([](const Json& s) { const double v = s.at("cap").value("udfaBudgetUsed", -1.0); return v < 0 ? 0.0 : v; }), 0.6, 1.0);
+        add("churn", "Holdouts lasting into the season", avg([](const Json& s) { return s.at("cap").value("holdoutsIntoSeason", 0.0); }), 0, 2, -1e18, 6);
+        add("contracts", "A very-high-tax team's cost for the same free agent (ratio to a no-tax team)", avg([](const Json& s) { return s.at("cap").value("taxCostRatio", 1.0); }), 1.0, 1.06);
+        add("churn", "Practice-squad players poached a season", avg([](const Json& s) { return s.at("churn").value("poach", 0.0); }), 1, 40);
+        add("contracts", "No-trade clauses in force", avg([](const Json& s) { return s.at("cap").value("noTradeClauses", 0.0); }), 1, 40);
+        // #72 contract grades
+        if (snaps.back()->contains("grades")) {
+            auto G = [&](const char* k) { return avg([k](const Json& s) { return s.contains("grades") ? s.at("grades").value(k, 0.0) : 0.0; }); };
+            add("grades", "Signing grades in the B-C range (%)", G("pctB") + G("pctC"), 50, 85);
+            add("grades", "Signing grades A (%)", G("pctA"), 3, 25);
+            add("grades", "Signing grades D or F (%)", G("pctD") + G("pctF"), 2, 25);
+            const Json& last = snaps.back()->at("grades");
+            if (last.value("locked", 0.0) >= 30) {
+                add("grades", "Media right at signing (within two steps of the final grade, %)", last.value("mediaRightPct", 0.0), 45, 70);
+                add("grades", "Big deals ending C+ or worse (%)", last.value("bigBadPct", 0.0), 20, 60);
+                if (last.value("staffRightHiPct", 0.0) > 0 && last.value("staffRightLoPct", 0.0) > 0)
+                    add("grades", "Staff right at signing: strong cap managers over weak (points)", last.value("staffRightHiPct", 0.0) - last.value("staffRightLoPct", 0.0), 0, 40);
+            }
+            if (last.value("gmWithRecords", 0.0) >= 8) add("grades", "GM records spread (sd of mean final step)", last.value("gmSpread", 0.0), 0.3, 3.0);
+        }
+        // #12 roster management
+        if (snaps.back()->contains("depth")) {
+            add("depth", "Auto starter changes per team a season, incumbent healthy", avg([](const Json& s) { return s.contains("depth") ? s.at("depth").value("autoChangesPerTeam", 0.0) : 0.0; }), 0, 3, -1e18, 8);
+            add("depth", "Starting slots empty at the season's end", avg([](const Json& s) { return s.contains("depth") ? s.at("depth").value("emptyStartingSlots", 0.0) : 0.0; }), 0, 0, -1e18, 0.5);
+        }
+        // #42 agents
+        if (snaps.back()->contains("agents")) {
+            auto A = [&](const char* k) { return avg([k](const Json& s) { return s.contains("agents") ? s.at("agents").value(k, 0.0) : 0.0; }); };
+            add("agents", "Stars (82+) at the big agencies (%)", A("starsBigPct"), 50, 90);
+            add("agents", "Clients per agent, most", A("clientsMax"), 15, 60);
+            add("agents", "Clients per agent, big-agency mean over independent mean (ratio)", A("clientsIndependentMean") > 0 ? A("clientsBigMean") / A("clientsIndependentMean") : 0.0, 1.1, 5.0);
+            add("agents", "Opening inflation, quick agents (%)", A("inflation_quick"), -2, 8);
+            add("agents", "Opening inflation, fair agents (%)", A("inflation_fair"), 3, 13);
+            add("agents", "Opening inflation, tough agents (%)", A("inflation_tough"), 12, 28);
+            add("agents", "GM-agent relationships at Neutral (%)", A("neutralPct"), 50, 90);
+            add("agents", "Close agents per team", A("closePerTeam"), 0.2, 6);
+            add("agents", "Hostile agents per team", A("hostilePerTeam"), 0.0, 4);
+            double hold = 0, hard = 0, share = 0;
+            for (const Json* s : snaps)
+                if (s->contains("agents")) { hold += s->at("agents").value("holdouts", 0.0); hard += s->at("agents").value("holdoutsHardliner", 0.0); share += s->at("agents").value("hardlinerClientShare", 0.0); }
+            share /= std::max<std::size_t>(1, snaps.size());
+            if (hold >= 5 && share > 0) add("agents", "Holdouts with a hardline agent, over his share of clients (ratio)", hard / hold / share, 1.2, 10);
+            const Json& last = snaps.back()->at("agents");
+            if (last.value("leaksHonest", 0.0) >= 5 && last.value("leaks", 0.0) - last.value("leaksHonest", 0.0) >= 5) {
+                const double honest = last.value("leaksHonestAccurate", 0.0) / last.value("leaksHonest", 1.0);
+                const double others = (last.value("leaksAccurate", 0.0) - last.value("leaksHonestAccurate", 0.0)) / (last.value("leaks", 0.0) - last.value("leaksHonest", 0.0));
+                add("agents", "Accurate agent leaks: honest agents (%)", 100.0 * honest, 60, 100);
+                add("agents", "Accurate agent leaks: honest over the rest (points)", 100.0 * (honest - others), 5, 60);
+            }
+        }
+        // #44 GM philosophy
+        if (snaps.back()->contains("gm")) {
+            auto G = [&](const char* k) { return avg([k](const Json& s) { return s.contains("gm") ? s.at("gm").value(k, 0.0) : 0.0; }); };
+            add("gm", "GMs labelled Balanced (%)", G("balancedPct"), 10, 30);
+            add("gm", "The most common label (% of GMs)", G("topLabelPct"), 5, 25);
+            add("gm", "GMs whose labels changed a season", G("labelChanges"), 0.5, 6);
+            const double hi = G("sliderHighShare"), lo = G("sliderLowShare");
+            add("gm", "Cap share of a group where the GM's slider is high, over low (ratio)", lo > 0 ? hi / lo : 0.0, 1.05, 3.0);
+            const Json& last = snaps.back()->at("gm");
+            const double hires = last.value("hcHires", 0.0);
+            if (hires >= 3) add("gm", "Head coach hires matching a strong GM scheme preference (%)", 100.0 * last.value("hcMatches", 0.0) / hires, 50, 100);
+            double hp = 0, hr = 0, lp = 0, lr = 0;
+            for (const Json* s : snaps)
+                if (s->contains("gm")) { hp += s->at("gm").value("charHiGmPicks", 0.0); hr += s->at("gm").value("charHiGmRisk", 0.0); lp += s->at("gm").value("charLoGmPicks", 0.0); lr += s->at("gm").value("charLoGmRisk", 0.0); }
+            if (hp >= 20 && lp >= 20) add("gm", "Character-risk picks: high-professionalism GMs over low (ratio)", lr > 0 ? (hr / hp) / (lr / lp) : 1.0, 0.0, 0.95);
+        }
+        add("fa", "Visits declined (%)", avg([](const Json& s) {
+                const double v = s.at("churn").value("visit", 0.0), d = s.at("churn").value("visit_declined", 0.0);
+                return v + d > 0 ? 100.0 * d / (v + d) : 0.0;
+            }), 10, 50);
+    }
     // MG24P: the top contract in force at each position within about 20 % of its target share
     {
         int within = 0, n = 0;

@@ -6,7 +6,7 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 
 - **Division:** West Gulf · founded 1961 · rival: Houston Slicks
 - **Stadium:** Brazos Petroleum Stadium (sponsor name) · retractable · turf · 80000 seats
-- **City:** Dallas, USA · UTC-6 · 131 m · humid subtropical · market L · tax low
+- **City:** Dallas, USA · UTC-6 · 131 m · humid subtropical · market L · tax none
 - **2027:** 8-8 (423–405) · roster strength 3.3
 
 ## Staff
@@ -41,11 +41,11 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Pace Thornley | 35 | 70 | 70 | Field general | 6'3" / 216 | Professional | a steady career curve | Sawgrass University |
-| QB | QB | Shepherd Dorard | 33 | 62 | 63 | Field general | 6'0" / 192 | Professional | a big ceiling | Gasconade State |
-| QB | QB | Clay Silversley | 24 | 58 | 68 | Scrambler | 6'2" / 216 | Steady | late peak | Cornbelt A&M |
-| RB | Third-down back | Nico Garrer | 25 | 75 | 78 | Speed back | 6'0" / 199 | Grinder | late peak | Tionesta A&M |
+| QB | QB | Shepherd Dorard | 33 | 62 | 63 | Pocket passer | 6'0" / 192 | Professional | a big ceiling | Gasconade State |
+| QB | QB | Clay Silversley | 24 | 58 | 68 | Pocket passer | 6'2" / 216 | Steady | late peak | Cornbelt A&M |
+| RB | Third-down back | Nico Garrer | 25 | 75 | 78 | Workhorse back | 6'0" / 199 | Grinder | late peak | Tionesta A&M |
 | RB | HB | Alex Hartberg | 32 | 73 | 74 | Workhorse back | 6'0" / 216 | Steady | late peak | Canadian Breaks University |
-| RB | Goal-line back | Jamarcus Barkworth | 24 | 58 | 60 | Speed back | 5'7" / 192 | Grinder | short prime, faded fast | Chattahoochee State |
+| RB | Goal-line back | Jamarcus Barkworth | 24 | 58 | 60 | Workhorse back | 5'7" / 192 | Grinder | short prime, faded fast | Chattahoochee State |
 | FB | Fullback | Ahmad Eastridge | 28 | 80 | 85 | Lead blocker | 6'0" / 244 | Competitor | aged slowly, a big ceiling | Gasconade State |
 | WR | Boundary | Jarrett Fenford | 28 | 84 | 86 | Route runner | 6'2" / 199 | Mercenary | a big ceiling | Pacific Crest University |
 | WR | Slot | Terarius Kirkby | 30 | 84 | 85 | Route runner | 5'11" / 165 | Steady | a steady career curve | Atlantic Reach University |
@@ -66,7 +66,7 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 | OL | LG | Jameson Whitwick | 30 | 60 | 61 | Road grader | 6'8" / 318 | Diva | what you saw was what you got | Hollow Creek University |
 | OL | RT | Wilson Seumalo | 24 | 59 | 72 | Road grader | 6'6" / 309 | Grinder | a big ceiling | Pinebarren State |
 | DL | NT | Vincent Dalard | 29 | 90 | 90 | Run stuffer | 6'7" / 317 | Steady | arrived ready, faded fast | Granite Peaks University |
-| DL | RDE | Eldridge Long | 30 | 77 | 78 | Penetrator | 6'3" / 302 | Professional | a steady career curve | Atlantic Reach University |
+| DL | RDE | Eldridge Long | 30 | 77 | 78 | Run stuffer | 6'3" / 302 | Professional | a steady career curve | Atlantic Reach University |
 | DL | RDE | Andy Wardridge | 23 | 74 | 83 | Power rusher | 6'3" / 281 | Diva | a steady career curve | Blue Ridge University |
 | DL | DT | Kenyon Penford | 34 | 72 | 72 | Run stuffer | 6'7" / 321 | Steady | aged slowly | Harrowgate University |
 | DL | LDE | Tyson Selden | 31 | 66 | 66 | Power rusher | 6'3" / 290 | Diva | a steady career curve | Staked Plains University |
@@ -99,7 +99,7 @@ _Oil and ranch money, swagger; wants to be "the league's team"_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Marcus Norell | 24 | 57 | 66 | Pocket passer | 6'4" / 227 | Steady | late peak, long prime | Northfield Plains College |
-| QB | QB | Marvon Sutard | 24 | 56 | 58 | Gunslinger | 6'3" / 215 | Steady | what you saw was what you got | Kankakee University |
+| QB | QB | Marvon Sutard | 24 | 56 | 58 | Pocket passer | 6'3" / 215 | Steady | what you saw was what you got | Kankakee University |
 | RB | HB | Treron Greyer | 24 | 52 | 55 | Workhorse back | 5'10" / 211 | Professional | late bloomer | Tidewater State |
 | WR | Boundary | Nathanael Bramcott | 22 | 59 | 79 | Deep threat | 5'10" / 179 | Steady | long prime, faded fast, a big ceiling | Harbor Point College |
 | TE | Inline | Darron Stoneburn | 23 | 55 | 76 | Move TE | 6'4" / 244 | Grinder | late bloomer, a big ceiling | Pacific Crest University |

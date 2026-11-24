@@ -23,6 +23,13 @@ add_library(footballmgmt
     src/schedule.cpp
     src/standings.cpp
     src/calendar.cpp
+    src/cap_planner.cpp
+    src/contract_value.cpp
+    src/contract_bets.cpp
+    src/fa_engine.cpp
+    src/trade_tools.cpp
+    src/udfa_scramble.cpp
+    src/expiring.cpp
     src/season.cpp
     src/player.cpp
     src/generator.cpp
@@ -45,6 +52,11 @@ add_library(footballmgmt
     src/contracts.cpp
     src/ai_contracts.cpp
     src/draft.cpp
+    src/gm_philosophy.cpp
+    src/agents.cpp
+    src/roster_view.cpp
+    src/tendencies.cpp
+    src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
     src/trades.cpp
@@ -128,6 +140,13 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_ladders.cpp
         tests/test_answers.cpp
         tests/test_valuation.cpp
+        tests/test_cap_planner.cpp
+        tests/test_expiring.cpp
+        tests/test_contract_value.cpp
+        tests/test_contract_bets.cpp
+        tests/test_fa_engine.cpp
+        tests/test_trade_tools.cpp
+        tests/test_ps_pay.cpp
         tests/test_health.cpp
         tests/test_mood.cpp
         tests/test_locker.cpp
@@ -143,6 +162,11 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_depth.cpp
         tests/test_contracts.cpp
         tests/test_draft.cpp
+        tests/test_gm_philosophy.cpp
+        tests/test_agents.cpp
+        tests/test_roster_mgmt.cpp
+        tests/test_tendencies.cpp
+        tests/test_contract_grades.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp
@@ -151,7 +175,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play)
     endif()
     if(MSVC)

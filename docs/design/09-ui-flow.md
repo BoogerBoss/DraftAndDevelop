@@ -868,7 +868,7 @@ Rules every screen follows, so the same job always looks and works the same.
   live on their pages and in the context column**, not as to-do items, unless they come with a deadline.
 - **Meetings and dialogue only when something changed** (complaint review, Rob 2026-11-18): weekly meetings, press
   conferences and agent lines appear when there's news (a losing streak, a contract issue, a big win), not on a
-  fixed schedule, and never as a forced weekly click (Topic 5 L6). **Exception: camp opening and exit interviews
+  fixed schedule, and never as a forced weekly click (Topic 5 L6). **Exception: camp opening and end-of-season interviews
   happen every year** (Rob 2026-11-18).
 
 ## Segment 7: settings (agreed 2026-11-18)

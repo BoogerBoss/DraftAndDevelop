@@ -41,11 +41,11 @@ _Motor City glamour; auto-boom owners, boom and bust_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Darron Cliffsley | 35 | 68 | 68 | Field general | 6'4" / 222 | Steady | a steady career curve | Blue Ridge University |
-| QB | QB | DeJuan Burcombe | 25 | 66 | 72 | Scrambler | 6'3" / 230 | Professional | a steady career curve | Pacific Crest University |
-| QB | QB | Brent Pike | 26 | 62 | 63 | Gunslinger | 6'1" / 203 | Grinder | arrived ready, late peak, what you saw was what you got | Chattahoochee State |
-| RB | HB | Davis Kingswood | 25 | 78 | 82 | Speed back | 5'11" / 206 | Steady | late bloomer | Bayou Teche University |
+| QB | QB | DeJuan Burcombe | 25 | 66 | 72 | Pocket passer | 6'3" / 230 | Professional | a steady career curve | Pacific Crest University |
+| QB | QB | Brent Pike | 26 | 62 | 63 | Field general | 6'1" / 203 | Grinder | arrived ready, late peak, what you saw was what you got | Chattahoochee State |
+| RB | HB | Davis Kingswood | 25 | 78 | 82 | Workhorse back | 5'11" / 206 | Steady | late bloomer | Bayou Teche University |
 | RB | Third-down back | Bernard Cranmont | 22 | 67 | 78 | Workhorse back | 6'2" / 237 | Professional | a steady career curve | Ironbelt University |
-| RB | Goal-line back | Laquan Lockhurst | 30 | 67 | 68 | Power back | 5'9" / 201 | Captain | arrived ready, faded fast | Tidewater State |
+| RB | Goal-line back | Laquan Lockhurst | 30 | 67 | 68 | Workhorse back | 5'9" / 201 | Captain | arrived ready, faded fast | Tidewater State |
 | FB | Fullback | Elvis Wenell | 29 | 79 | 79 | Lead blocker | 6'0" / 228 | Professional | arrived ready | Sierra Vista State |
 | WR | Slot | Myles Radell | 30 | 72 | 74 | Route runner | 5'10" / 194 | Grinder | arrived ready, what you saw was what you got | Palmetto A&M |
 | WR | Boundary | Quentin Dotson | 25 | 70 | 81 | Deep threat | 6'0" / 185 | Competitor | arrived ready, aged slowly | Tionesta A&M |
@@ -75,7 +75,7 @@ _Motor City glamour; auto-boom owners, boom and bust_
 | Edge | Edge | Cason Quinn | 26 | 71 | 76 | Speed rusher | 6'4" / 253 | Steady | aged slowly, a big ceiling | Yazoo Delta A&M |
 | Edge | OLB | Deacon Rose | 23 | 68 | 75 | Speed rusher | 6'4" / 249 | Steady | a steady career curve | Bayou Teche University |
 | Edge | Rush specialist | Jakob Wardworth | 32 | 67 | 68 | Speed rusher | 6'5" / 262 | Steady | a steady career curve | Pontchartrain Tech |
-| LB | SAM | Darquan Cliffberg | 27 | 90 | 90 | Run stopper | 6'0" / 218 | Locker-room cancer | early peak, faded fast | Sonoran State |
+| LB | SAM | Darquan Cliffberg | 27 | 90 | 90 | Coverage backer | 6'0" / 218 | Locker-room cancer | early peak, faded fast | Sonoran State |
 | LB | WILL | Esteban Winman | 30 | 72 | 73 | Coverage backer | 6'0" / 228 | Steady | arrived ready, early peak | Golden Strait University |
 | LB | Sub linebacker | Alofa Rutson | 26 | 71 | 76 | Sideline chaser | 6'3" / 247 | Steady | a steady career curve | Blue Ridge University |
 | LB | MIKE | Buck Greenridge | 30 | 68 | 69 | Sideline chaser | 6'1" / 223 | Captain | late peak | Suwannee State |
@@ -86,7 +86,7 @@ _Motor City glamour; auto-boom owners, boom and bust_
 | CB | Outside | Shaquille Estes | 25 | 68 | 71 | Speed corner | 6'1" / 208 | Steady | a steady career curve | Quabbin Tech |
 | CB | Nickel | Dan Curry | 29 | 61 | 62 | Press man | 5'11" / 205 | Coaster | long prime | Bayou Teche University |
 | CB | Outside | DeSean Turner | 28 | 58 | 60 | Zone corner | 5'9" / 173 | Locker-room cancer | a steady career curve | Loess Hills Tech |
-| S | Box | Josiah Rockberg | 26 | 79 | 81 | Box safety | 6'0" / 207 | Steady | arrived ready | Cimarron Tech |
+| S | Box | Josiah Rockberg | 26 | 79 | 81 | Big nickel | 6'0" / 207 | Steady | arrived ready | Cimarron Tech |
 | S | Single high | Jamond Fencott | 28 | 68 | 69 | Centre fielder | 6'2" / 207 | Mentor | arrived ready, early peak, aged slowly | Crescent Bay University |
 | S | Two high | Will Atherton | 25 | 67 | 72 | Centre fielder | 6'0" / 203 | Grinder | short prime | Pacific Crest University |
 | S | Big nickel | Mike Walworth | 22 | 59 | 64 | Centre fielder | 6'3" / 213 | Professional | a steady career curve | Mill Creek College |

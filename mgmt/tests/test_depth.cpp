@@ -62,7 +62,7 @@ TEST_CASE("depth: packages load and each side's shares sum to 1")
     CHECK(off == doctest::Approx(1.0));
     CHECK(def == doctest::Approx(1.0));
     CHECK(d.tag("for_sale") != nullptr);
-    CHECK(d.tags.size() == 10);
+    CHECK(d.tags.size() == 11); // #40 milestone 7 added Untouchable
 }
 
 TEST_CASE("depth: every slot of every package is filled with healthy players who can play the role")

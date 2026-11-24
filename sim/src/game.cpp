@@ -47,10 +47,12 @@ void take(SkillRatings& r, int d)
                    &r.elusiveness, &r.break_tackle, &r.trucking, &r.vision, &r.ball_security, &r.tackling, &r.block_shedding, &r.hit_power,
                    &r.man_coverage, &r.press, &r.release, &r.hustle})
         *v = lower(*v, d);
+    r.each_technical_split([&](int& v) { v = lower(v, d); });
+    r.each_mental_split([&](int& v) { v = lower(v, d); });
 }
 void take(LinemanRatings& r, int d)
 {
-    for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.hustle}) *v = lower(*v, d);
+    for (int* v : {&r.footwork, &r.technique, &r.anticipation, &r.pursuit, &r.power_moves, &r.finesse_moves, &r.anchor, &r.hustle}) *v = lower(*v, d);
 }
 void take(QbRatings& r, int d)
 {
@@ -518,8 +520,8 @@ void Game::style_play(const PassReport& rep)
         b.outside_runs += rep.bounced;
         if (rep.contact_yards > -1e-9) b.before_contact += rep.contact_yards;
     }
-    if (rep.outcome == PassOutcome::Interception && rep.intercepted_by >= 0)
-        ++def[std::size_t(rep.intercepted_by < 7 ? def_person(rep, rep.intercepted_by) : def_lineup_.rush[std::size_t(rep.intercepted_by - 7)])].interceptions;
+    // (Interceptions are credited where the game counts one: not on a two-point try, nor on a play a
+    // penalty wipes out - the interception branch of apply.)
     for (int k = 0; k < 7; ++k) def[std::size_t(def_person(rep, k))].missed_tackles += rep.def_missed[std::size_t(k)];
     if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
 }
@@ -1881,6 +1883,10 @@ void Game::apply(const PassReport& rep)
     if (rep.outcome == PassOutcome::Interception) {
         ++st.pass_att;
         ++st.interceptions;
+        if (rep.intercepted_by >= 0) {
+            auto& def = style_[std::size_t(d)];
+            ++def[std::size_t(rep.intercepted_by < 7 ? def_person(rep, rep.intercepted_by) : def_lineup_.rush[std::size_t(rep.intercepted_by - 7)])].interceptions;
+        }
         const int at = state_.yardline + to_int(rep.air_yards);
         const int spot = at >= 100 ? 20 : 100 - at;
         std::snprintf(buf, sizeof buf, "%s pass to %s INTERCEPTED", name.c_str(), kRouteName[std::max(0, rep.target)]);

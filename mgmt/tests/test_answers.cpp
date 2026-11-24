@@ -12,6 +12,7 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
+#include "footballmgmt/negotiation.h"
 #include "footballmgmt/scoutjobs.h"
 
 using namespace fmgmt;
@@ -326,7 +327,7 @@ TEST_CASE("cap fix: a room-rich team extends young players early and front-loads
         const Contract& c = w.contracts.at(t.playerId);
         CHECK(c.kind == "extension");
         const Player* p = w.player(t.playerId);
-        CHECK(p->overall >= 70);
+        CHECK(seen_overall(w, t.teamId, *p) >= 70); // #40: the team's own read, never the truth
         CHECK(p->age <= 28);
         // front-loaded: money moved into this season
         bool moved = false;

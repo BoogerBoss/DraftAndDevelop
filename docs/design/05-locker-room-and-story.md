@@ -97,7 +97,7 @@ coach; **events change mood and behaviour, never personality**.
 | L3 | Spotting loafing | Yes — film and practice reports show it, and that clears the fog on his mood |
 | L4 | Teammates on the field | A little: a checked-out WR lowers the QB's trust (fewer targets); an upset leader spreads unrest through his social group. **Only between players in the same social group, or from a player high in the hierarchy** (Rob 2026-11-18). Small, works **both ways** (a happy, influential veteran lifts his group), and shown in the Why? panel as a mood reason (e.g. "unsettled by WR1, same group −"); its on-field effect is the morale level's temporary modifier on the rating's Why? (− only). No hidden rating is named and no number shown (#30, 2026-11-19) |
 | L5 | Coach influence | _Pass 3 (Topic 2 P9): discipline and motivation are merged into one coach rating, **Influence** (motivation, discipline, man management, culture)._ It enforces the code of conduct, cuts loafing and penalties, softens bad news, lifts effort and scales morale reactions (#4a); strict coaches can still irritate high-ego players (personality). Head coach counts most; position coaches for their rooms |
-| L6 | Meetings (all delegable) | **Camp opening:** one tone-setting message ("Championship or bust", "Development year", "Earn your spot") that sets expectations. **Weekly post-game:** 1–2 talking points (praise / criticise team or individuals, call out effort). **End of season:** **exit interviews with the captains and any player who requests one** (he may ask for a new role next year, etc.), plus a team review **Topic 9 6g (Rob 2026-11-18): meetings appear only when something changed, never as a forced weekly click — except camp opening and exit interviews, which happen every year (Rob 2026-11-18).** |
+| L6 | Meetings (all delegable) | **Camp opening:** one tone-setting message ("Championship or bust", "Development year", "Earn your spot") that sets expectations. **Weekly post-game:** 1–2 talking points (praise / criticise team or individuals, call out effort). **End of season:** **end-of-season interviews with the captains and any player who requests one** (he may ask for a new role next year, etc.), plus a team review **Topic 9 6g (Rob 2026-11-18): meetings appear only when something changed, never as a forced weekly click — except camp opening and end-of-season interviews, which happen every year (Rob 2026-11-18).** |
 | L7 | Storyteller events | Contracts, locker room, media, staff, off-field, on-field (milestones, streaks, slumps), league |
 | L7b | Boiling point | Hidden pressure per player, built from negative mood reasons; low resilience / professionalism fill it faster; thresholds let the storyteller fire events |
 | L7c | Pacing slider | 1 (calm: at most one major event every ~4 weeks) to 5 (state-driven, bursts allowed); default 3 |
@@ -133,7 +133,7 @@ coach; **events change mood and behaviour, never personality**.
 | Captains | Full | — | 6 |
 | Coach Influence on morale | Full | — | 6 |
 | Code of conduct, league discipline, suspensions | Full | — | 6 |
-| Meetings (camp opening, post-game, exit interviews) | Full | — | 6 |
+| Meetings (camp opening, post-game, end-of-season interviews) | Full | — | 6 |
 | Approval (5 groups) | Full | — | 6 |
 | Team identity | Full | More identities | 6 |
 | Rivalries | Team vs team | Player vs player | 6 |

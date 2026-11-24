@@ -177,3 +177,28 @@ TEST_CASE("the coordinator's dials change the call sheet")
     CHECK(wild.first > calm.first * 2);
     CHECK(manny.second > zone.second + 0.10); // expected gap ~0.19; four games per setting is noisy
 }
+
+TEST_CASE("a free blitzer: the QB gets it out hot instead of taking the sack")
+{
+    // Pass timing step 4: the hot candidates take in the count's hot receiver and anyone 2 yd past the
+    // line (were the step's and the checkdowns', 3 yd). Against Cover 0, most of the blitzers' would-be
+    // sacks become hot throws.
+    int drops = 0, hot = 0, blitz_sacks = 0;
+    for (int play = 0; play < 13; ++play)
+        for (int i = 0; i < 60; ++i) {
+            PassSetup s;
+            s.play = play;
+            s.coverage = Coverage::Cover0;
+            s.full_line = true;
+            s.personnel = 11;
+            s.te_side = 1;
+            s.seed = 51000 + std::uint64_t(i) * 23 + std::uint64_t(play);
+            const PassReport r = PassPlay(s).run();
+            drops += 1;
+            hot += r.throw_reason == ThrowReason::Hot;
+            blitz_sacks += r.outcome == PassOutcome::Sack && r.sacked_by >= 4;
+        }
+    MESSAGE("against Cover 0: hot throws " << double(hot) / drops << ", sacks by a blitzer " << double(blitz_sacks) / drops << " of " << drops);
+    CHECK(double(hot) / drops > 0.69); // (the old rule: 63%)
+    CHECK(double(blitz_sacks) / drops < 0.15); // (the old rule: 19.7%; now 10.4%)
+}

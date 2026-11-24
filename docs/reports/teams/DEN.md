@@ -6,7 +6,7 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 
 - **Division:** West Frontier · founded 1965 · rival: Las Vegas Neon
 - **Stadium:** The Motherlode (local name) · open · grass · 76000 seats
-- **City:** Denver, USA · UTC-7 · 1609 m · semi-arid · market M · tax medium
+- **City:** Denver, USA · UTC-7 · 1609 m · semi-arid · market M · tax low
 - **2027:** 8-8 (358–330) · roster strength -0.0
 
 ## Staff
@@ -44,14 +44,14 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 | QB | QB | Titus Hatherwell | 30 | 61 | 62 | Pocket passer | 6'5" / 224 | Mercenary | early peak | Space Coast University |
 | QB | QB | Abel Crossell | 26 | 59 | 73 | Pocket passer | 6'1" / 207 | Steady | a big ceiling | Coral Coast University |
 | RB | HB | Orlando Bridgeell | 26 | 70 | 71 | Workhorse back | 6'0" / 239 | Coaster | a steady career curve | Fox River State |
-| RB | Third-down back | Dequan Burke | 29 | 63 | 65 | Speed back | 6'0" / 213 | Mercenary | late bloomer, aged slowly | Pacific Crest University |
+| RB | Third-down back | Dequan Burke | 29 | 63 | 65 | Workhorse back | 6'0" / 213 | Mercenary | late bloomer, aged slowly | Pacific Crest University |
 | RB | Goal-line back | Lavonte Marford | 22 | 61 | 69 | Workhorse back | 5'11" / 216 | Mercenary | late peak, short prime | Sonoran State |
 | FB | Fullback | Jermaine Crosscombe | 24 | 74 | 91 | Lead blocker | 6'2" / 253 | Diva | aged slowly, a big ceiling | Chattahoochee State |
 | WR | Boundary | DaShawn Carrworth | 35 | 82 | 82 | Possession receiver | 6'3" / 210 | Coaster | arrived ready | Sawgrass University |
 | WR | Boundary | Justin Kelell | 31 | 78 | 79 | Route runner | 6'0" / 195 | Mentor | aged slowly | Redwood Coast University |
 | WR | Slot | Shawn Knightdale | 26 | 78 | 79 | Route runner | 6'2" / 211 | Professional | aged slowly | Texhoma State |
 | WR | Gadget | Cody Villarreal | 23 | 74 | 81 | YAC threat | 5'10" / 184 | Steady | a steady career curve | Heartwood University |
-| WR | Boundary | Bo Norland | 30 | 69 | 70 | Possession receiver | 6'3" / 224 | Steady | a steady career curve | Magnolia Tech |
+| WR | Boundary | Bo Norland | 30 | 69 | 70 | YAC threat | 6'3" / 224 | Steady | a steady career curve | Magnolia Tech |
 | WR | Slot | Darlon Barkson | 26 | 66 | 71 | Big body | 6'5" / 222 | Diva | a big ceiling | Ridgeback State |
 | TE | Inline | Ramarcus Kelell | 25 | 81 | 81 | Traditional TE | 6'7" / 254 | Competitor | aged slowly, what you saw was what you got | Cornbelt A&M |
 | TE | Flex | Darrick Blackwin | 27 | 76 | 77 | Move TE | 6'4" / 244 | Coaster | short prime | Platte River University |
@@ -67,9 +67,9 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 | OL | LT | Wallace Anderson | 27 | 62 | 63 | Pass protector | 6'4" / 332 | Steady | early peak | Sawgrass University |
 | DL | DT | Jerry Redsley | 28 | 72 | 73 | Power rusher | 6'3" / 276 | Steady | early peak | Great Lakes University |
 | DL | LDE | Archie Lamridge | 29 | 71 | 72 | Power rusher | 6'5" / 326 | Mercenary | a big ceiling | Kittatinny University |
-| DL | RDE | Tomas Dorwood | 30 | 70 | 70 | Penetrator | 6'5" / 298 | Professional | a steady career curve | International pathway |
-| DL | NT | Ellis Sutbrook | 35 | 69 | 69 | Run stuffer | 6'2" / 295 | Locker-room cancer | early peak | Pacific Crest University |
-| DL | RDE | Jaonte Mider | 33 | 69 | 69 | Penetrator | 6'3" / 277 | Locker-room cancer | arrived ready | Granite Falls College |
+| DL | RDE | Tomas Dorwood | 30 | 70 | 70 | Run stuffer | 6'5" / 298 | Professional | a steady career curve | International pathway |
+| DL | NT | Ellis Sutbrook | 35 | 69 | 69 | Power rusher | 6'2" / 295 | Locker-room cancer | early peak | Pacific Crest University |
+| DL | RDE | Jaonte Mider | 33 | 69 | 69 | Power rusher | 6'3" / 277 | Locker-room cancer | arrived ready | Granite Falls College |
 | DL | DT | Tymar Wadcott | 23 | 64 | 68 | Power rusher | 6'4" / 314 | Mentor | late peak | Lone Pine State |
 | Edge | Edge | Anders Morings | 28 | 82 | 83 | Speed rusher | 6'5" / 283 | Free spirit | arrived ready | Mojave University |
 | Edge | Edge | Jayeon Ridgedale | 30 | 81 | 82 | Speed rusher | 6'3" / 248 | Mercenary | aged slowly | Giant Forest University |
@@ -98,8 +98,8 @@ _Gold-rush gamblers; altitude edge, visitors fade late_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Kelechi Barkberg | 25 | 59 | 65 | Dual threat | 6'2" / 213 | Steady | a steady career curve | Halcyon Bay College |
-| RB | HB | Shanrick Hendricks | 22 | 57 | 63 | Speed back | 5'9" / 199 | Competitor | late peak, aged slowly | Wildrose College |
+| QB | QB | Kelechi Barkberg | 25 | 59 | 65 | Pocket passer | 6'2" / 213 | Steady | a steady career curve | Halcyon Bay College |
+| RB | HB | Shanrick Hendricks | 22 | 57 | 63 | Elusive back | 5'9" / 199 | Competitor | late peak, aged slowly | Wildrose College |
 | WR | Boundary | Bodie Northham | 22 | 63 | 69 | Deep threat | 5'9" / 180 | Professional | early peak | Fox River State |
 | WR | Boundary | Jevon McBride | 22 | 62 | 74 | Deep threat | 6'3" / 219 | Professional | a steady career curve | Prairie Rose College |
 | WR | Boundary | Terrius Elmmore | 23 | 59 | 62 | YAC threat | 5'10" / 211 | Steady | what you saw was what you got | Silver Tarn College |

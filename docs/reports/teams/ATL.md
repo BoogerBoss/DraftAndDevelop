@@ -43,9 +43,9 @@ _Rose from the ashes; loud, proud home crowd_
 | QB | QB | Jaylon Cliffwood | 33 | 89 | 89 | Pocket passer | 6'3" / 228 | Coaster | a steady career curve | Cornbelt A&M |
 | QB | QB | Marlen Goldward | 26 | 67 | 80 | Pocket passer | 6'1" / 224 | Free spirit | a big ceiling | Sonoran State |
 | QB | QB | Everett Silverings | 27 | 58 | 59 | Field general | 6'3" / 209 | Diva | a steady career curve | Heartwood University |
-| RB | HB | Jalen Coleman | 27 | 74 | 76 | Speed back | 5'9" / 204 | Competitor | arrived ready, long prime, faded fast | Golden Strait University |
+| RB | HB | Jalen Coleman | 27 | 74 | 76 | Workhorse back | 5'9" / 204 | Competitor | arrived ready, long prime, faded fast | Golden Strait University |
 | RB | Third-down back | Gavin Redlow | 28 | 68 | 70 | Workhorse back | 6'0" / 230 | Steady | late bloomer, faded fast | Chattahoochee State |
-| RB | Goal-line back | Aisea Wilwood | 28 | 62 | 65 | Speed back | 5'10" / 184 | Competitor | late bloomer, faded fast | Suwannee State |
+| RB | Goal-line back | Aisea Wilwood | 28 | 62 | 65 | Workhorse back | 5'10" / 184 | Competitor | late bloomer, faded fast | Suwannee State |
 | FB | Fullback | Marmar Wardcott | 31 | 78 | 80 | Lead blocker | 6'1" / 242 | Mercenary | a steady career curve | Fox River State |
 | WR | Boundary | LaShawn Whitton | 27 | 90 | 91 | Deep threat | 5'11" / 191 | Professional | faded fast | Heartwood University |
 | WR | Boundary | Jabril Hendricks | 31 | 83 | 85 | Deep threat | 6'5" / 235 | Free spirit | a steady career curve | Kittatinny University |
@@ -75,9 +75,9 @@ _Rose from the ashes; loud, proud home crowd_
 | Edge | Edge | Duane Cliffcombe | 31 | 84 | 85 | Speed rusher | 6'4" / 260 | Steady | early peak | Pacific Crest University |
 | Edge | Rush specialist | Tevita Birchard | 30 | 74 | 75 | Speed rusher | 6'4" / 261 | Hothead | what you saw was what you got | Palmetto A&M |
 | Edge | OLB | Lionel Crossworth | 26 | 73 | 82 | Power rusher | 6'6" / 283 | Steady | late bloomer, a big ceiling | Heartwood University |
-| LB | SAM | Dash Ramard | 33 | 77 | 77 | Run stopper | 6'3" / 236 | Competitor | faded fast | Atchafalaya State |
+| LB | SAM | Dash Ramard | 33 | 77 | 77 | Field general | 6'3" / 236 | Competitor | faded fast | Atchafalaya State |
 | LB | MIKE | Riley Smith | 28 | 76 | 77 | Sideline chaser | 6'1" / 236 | Mentor | a steady career curve | Flint Hills State |
-| LB | WILL | Ulises Cliffham | 29 | 76 | 77 | Run stopper | 6'3" / 243 | Mentor | a big ceiling | Blue Ridge University |
+| LB | WILL | Ulises Cliffham | 29 | 76 | 77 | Coverage backer | 6'3" / 243 | Mentor | a big ceiling | Blue Ridge University |
 | LB | MIKE | Manase Winton | 27 | 76 | 77 | Sideline chaser | 6'4" / 251 | Competitor | a steady career curve | Golden Strait University |
 | LB | Sub linebacker | Cecil Hughes | 28 | 69 | 71 | Coverage backer | 6'3" / 249 | Hothead | a steady career curve | Chattahoochee State |
 | CB | Outside | Octavio Akins | 30 | 83 | 84 | Speed corner | 5'11" / 182 | Competitor | a steady career curve | Pacific Crest University |
@@ -98,8 +98,8 @@ _Rose from the ashes; loud, proud home crowd_
 
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
-| QB | QB | Lachlan Silverlow | 22 | 58 | 74 | Dual threat | 6'5" / 227 | Professional | late bloomer, early peak, a big ceiling | Quabbin Tech |
-| QB | QB | Tymar Sherford | 23 | 50 | 58 | Dual threat | 6'4" / 232 | Grinder | a steady career curve | Whispering Oaks College |
+| QB | QB | Lachlan Silverlow | 22 | 58 | 74 | Pocket passer | 6'5" / 227 | Professional | late bloomer, early peak, a big ceiling | Quabbin Tech |
+| QB | QB | Tymar Sherford | 23 | 50 | 58 | Pocket passer | 6'4" / 232 | Grinder | a steady career curve | Whispering Oaks College |
 | RB | HB | Alofa Sherhurst | 22 | 53 | 65 | Workhorse back | 5'11" / 222 | Steady | a steady career curve | Coral Coast University |
 | FB | Fullback | Kai Knightden | 23 | 58 | 69 | Lead blocker | 6'0" / 253 | Grinder | a steady career curve | Klamath Basin State |
 | WR | Boundary | Henry Norwood | 24 | 61 | 76 | YAC threat | 6'1" / 212 | Professional | late bloomer, a big ceiling | Halcyon Bay College |

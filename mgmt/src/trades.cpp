@@ -1,4 +1,6 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/contract_grades.h"
+#include "footballmgmt/trade_tools.h"
 #include "footballmgmt/class_tiers.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/franchise.h"
@@ -94,7 +96,10 @@ double player_trade_value(const World& w, const std::string& team, const Player&
     // AV2 (#9 sections 1-3): contribution over the GM's horizon from the team's own projection, at its risk quantile,
     // over the position's replacement level, x the contract, counted by the chance to keep him. The old age, role,
     // win-now and headroom terms live inside the projection and the horizon weights now.
-    return player_value(w, team, p, asOwner).value;
+    double v = player_value(w, team, p, asOwner).value;
+    // #40 A9: a player holding out is worth less to everyone while he's away (his price includes the holdout)
+    if (auto f = w.files.find(p.id); f != w.files.end() && f->second.holdoutUntil >= w.today) v *= T(w).at("holdout").value("tradeDiscount", 0.9);
+    return v;
 }
 
 namespace {
@@ -266,6 +271,8 @@ std::string check_trade(const World& w, const TradeProposal& t)
             const Player* p = w.player(id);
             if (!p || p->teamId != side || (p->status != Status::Roster && p->status != Status::Reserve)) return id + " is not on " + side + "'s roster";
             if (!w.contracts.count(id)) return id + " has no contract";
+            // #40 A10: a no-trade clause blocks it unless he waives it for this destination
+            if (w.contracts.at(id).noTrade && !waives_no_trade(w, id, side == t.from ? t.to : t.from)) return id + " won't waive his no-trade clause";
         }
     for (const auto& [side, ids] : {std::pair{t.from, t.fromPicks}, std::pair{t.to, t.toPicks}})
         for (const auto& id : ids) {
@@ -512,7 +519,8 @@ std::string execute_trade(World& w, const TradeProposal& t)
             Player* p = w.player(id);
             // promises and tags broken by trading him away
             const std::string& tg = tag_of(w, id);
-            if (tg == "not_for_sale" || tg == "franchise_player" || tg == "cornerstone") {
+            // #40 (Rob): trade tags (Not for sale, Untouchable, Listening, For sale) are messages only: no cost to trade him
+            if (tg == "franchise_player" || tg == "cornerstone") {
                 const TagDef* td = w.depthData.tag(tg);
                 w.teams[from].brokenPromises += td ? td->breakCost : 2;
                 rep_event(w, from, "breaks_promises");
@@ -525,6 +533,9 @@ std::string execute_trade(World& w, const TradeProposal& t)
                     rep_event(w, from, "breaks_promises");
                 }
             if (p->age >= 30) rep_event(w, from, "trades_veterans");
+            // #42 A2: his agent remembers a trade right after he signed, and a granted request
+            if (auto c = w.contracts.find(id); c != w.contracts.end() && c->second.signedDay > 0 && w.today - c->second.signedDay < 180) agent_event(w, id, from, "traded_after_signing");
+            if (w.file(id).tradeRequested) agent_event(w, id, from, "trade_granted");
             record_acquisition(w, to, *p, "trade");
             move_contract_in_trade(w, from, to, id);
             PlayerFile& f = w.file(id);
@@ -542,6 +553,7 @@ std::string execute_trade(World& w, const TradeProposal& t)
                 if (pk.id == id) pv.emplace_back(id, pick_trade_value_in(w, t.from, pk, &t), pick_trade_value_in(w, t.to, pk, &t));
     move(t.from, t.to, t.fromPlayers);
     move(t.to, t.from, t.toPlayers);
+    record_trade_grades(w, t.from, t.to, t.fromPlayers, t.toPlayers, vf.get, vf.give); // #72: graded for both sides
     if (!t.fromPicks.empty()) trade_picks(w, t.from, t.to, t.fromPicks);
     if (!t.toPicks.empty()) trade_picks(w, t.to, t.from, t.toPicks);
     for (const auto& [id, c] : t.conditions) set_pick_condition(w, id, c);
@@ -665,6 +677,7 @@ int deadline_deals(World& w, Rng& r)
             if (!counter_offer(w, t)) continue;
             const TradeValuation mine = evaluate_trade(w, buyer, t);
             if (mine.get < mine.give * 0.9 || mine.reason == "star_floor" || mine.reason == "body_count") continue;
+            if (!w.userTeam.empty() && t.to == w.userTeam) { offer_to_user(w, t); ++done; break; } // #40 A6: an offer to you
             if (execute_trade(w, t).empty()) { ++done; break; }
         }
         }
@@ -705,6 +718,7 @@ int depth_trades(World& w, Rng& r)
         if (!counter_offer(w, t)) continue;
         const TradeValuation mine = evaluate_trade(w, team, t);
         if (mine.get < mine.give * 0.95 || mine.reason == "star_floor" || mine.reason == "body_count") continue;
+        if (!w.userTeam.empty() && t.to == w.userTeam) { offer_to_user(w, t); ++done; continue; } // #40 A6: an offer to you
         if (execute_trade(w, t).empty()) ++done;
     }
     return done;
@@ -754,6 +768,9 @@ int cap_dumps(World& w)
                 tp.fromPicks = {sweet->id};
             }
             if (!check_trade(w, tp).empty() || !evaluate_trade(w, o.id, tp).accept) continue;
+            // #40 (#9 star floor): like every other AI trade, never dump a star the team itself rates top at his position
+            // (a newly tagged star's tag can sit over his market)
+            if (evaluate_trade(w, t.id, tp).reason == "star_floor") break;
             if (execute_trade(w, tp).empty()) { ++done; break; }
         }
     }
@@ -805,6 +822,7 @@ void ai_trade_week(World& w)
             const TradeValuation mine = evaluate_trade(w, team, t); // the proposer must still like it, and never breaks its own star floor or body count
             if ((!mine.accept && mine.get < mine.give * 0.9) || mine.reason == "star_floor" || mine.reason == "body_count") continue;
         }
+        if (!w.userTeam.empty() && t.to == w.userTeam) { offer_to_user(w, t); ++done; continue; } // #40 A6: an offer to you
         if (execute_trade(w, t).empty()) ++done;
     }
 }

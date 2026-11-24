@@ -1,0 +1,459 @@
+#pragma once
+
+// The team adapter (mgmt queue item 1, sim hookups; docs/handoffs/sim-integration-notes.md sections 2, 3.7-3.11):
+// a management team on game day into the sim's fsim::Team, and a league game into fsim::GameSetup. Header-only and
+// on the management side, like sim_coaching.h, so the sim stays free of management code and the management library
+// stays free of the sim (only code that links both - tests, tools, the Unreal module - includes it).
+//
+// What it fills, from the TRUE ratings (never the fog; notes section 2) of healthy players on the depth chart:
+// - the QB, with pocket presence (QbRatings::pocket) and the QB realism split: pre-snap, recognition, progressions,
+//   anticipation and the three accuracies by depth (02-people names);
+// - the line, the receivers and the back, the tight end as a player (Team::tight_end, person kPersonTE; te_block his
+//   blocking) and the fullback's blocking;
+// - the four rushers, the seven defenders (the nickel corner in 2, the dime's sixth back in 3, the Mike in 4) and the
+//   base linebackers (backer 0 the Sam, backer 1 the Will - the nickel's second linebacker);
+// - the bench, the kicker, the punter, the returner, the eight-man special-teams core and the special-teams depth
+//   chart (the sim's default chart with the chart's gunners and returners placed);
+// - each man's carried fatigue and season wear by person;
+// - the coaching (apply_coaching, with the special-teams duty).
+// SimRoster says which player is each person, so snaps, loads and injuries can be read back by player.
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "footballmgmt/sim_coaching.h"
+#include "footballmgmt/tendencies.h"
+#include "footballsim/tendency.h"
+#include "footballmgmt/world.h"
+#include "footballsim/game.h"
+
+namespace fmgmt {
+
+// Which management player is each sim person ("" = a default body: nobody fit the slot).
+struct SimRoster {
+    std::array<std::string, fsim::kPeople> person{};
+};
+
+namespace sim_team_detail {
+
+inline int clamp100(double v) { return std::clamp(static_cast<int>(std::lround(v)), 0, 100); }
+
+struct Reader {
+    const World& w;
+    const Player& p;
+    int r(const char* key) const { return p.rating_i(w.pd.rating(key)); }
+    // A rating that may not be on the cards yet (#89: a key the Management build is renaming): the first that exists.
+    int r_or(const char* key, const char* fallback) const
+    {
+        try {
+            return r(key);
+        } catch (const DataError&) {
+            return r(fallback);
+        }
+    }
+    double avg(std::initializer_list<const char*> keys) const
+    {
+        double s = 0;
+        for (const char* k : keys) s += r(k);
+        return s / static_cast<double>(keys.size());
+    }
+    int hidden(const char* key) const { return std::clamp(p.trait_h(w.pd, key), 1, 20); }
+    // #74: tendencies are 1-20 in management; the sim reads 0-100. Each player's effective tendency carries the game
+    // plan's lean (his coachability x the game-plan coach's preparation), so the sim's own dials stay at 0.
+    int tend(const char* key) const { return fsim::tendency_100(effective_tendency(w, p.teamId, p, key)); }
+    int personality(const char* key) const
+    {
+        const int i = w.pd.trait(key);
+        return i >= 0 && static_cast<std::size_t>(i) < p.personality.size() ? std::clamp(p.personality[static_cast<std::size_t>(i)], 1, 20) : 10;
+    }
+    fsim::Scalar kg() const { return fsim::Scalar(p.body.weightLb * 0.4536); }
+    int discipline() const { return clamp100(100 - 5 * hidden("penalty_proneness")); } // 1-20 hidden, reversed
+};
+
+inline bool defensive_group(const std::string& g) { return g == "DL" || g == "Edge" || g == "LB" || g == "DB"; }
+
+// A skill player (receivers, backs, tight ends, defenders, returners, the core).
+inline fsim::SkillRatings skill(const World& w, const Player& p)
+{
+    const Reader x{w, p};
+    fsim::SkillRatings s;
+    s.speed = x.r("speed");
+    s.route_running = clamp100(x.avg({"short_routes", "medium_routes", "deep_routes"}));
+    s.hands = x.r("catching");
+    s.anticipation = defensive_group(p.group) ? clamp100(x.avg({"anticipation", "play_recognition"})) : x.r("anticipation"); // #89 A: catchers' anticipation alone (coverage recognition has its own field)
+    s.play_recognition = x.r("play_recognition");
+    s.pursuit = x.r("pursuit");
+    s.hustle = x.r("hustle");
+    s.shoots_gaps = x.tend("shoots_gaps");
+    s.ball_skills = defensive_group(p.group) ? clamp100(x.avg({"interceptions", "pass_breakups"})) : x.r("spectacular_catch");
+    s.ball_tracking = x.r("ball_tracking");
+    s.weight = x.kg();
+    s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));
+    s.break_tackle = x.r("break_tackle");
+    s.trucking = x.r("trucking");
+    s.balance = x.r("balance");
+    s.reach_for_it = x.tend("reach_for_it");
+    s.willingness = x.tend("willingness");
+    s.vision = x.r("vision");
+    s.ball_security = x.r("ball_security");
+    s.tackling = x.r("tackling");
+    s.block_shedding = x.r("block_shedding");
+    s.hit_power = x.r("hit_power");
+    s.man_coverage = x.r("man_coverage");
+    s.press = x.r("press");
+    s.release = x.r("release");
+    // #89 step A: the coverage ratings alone (the sim plays each as its old blend if not sent).
+    s.zone_coverage = x.r("zone_coverage");
+    s.coverage_footwork = x.r("coverage_footwork");
+    s.flip_hips = x.r("flip_hips");
+    s.coverage_recognition = x.r_or("coverage_recognition", "finding_space"); // finding space until the rename lands
+    s.discipline = x.discipline();
+    s.blocking = x.r("blocking_in_space");
+    s.consistency = x.hidden("consistency");
+    s.concentration = x.hidden("concentration");
+    s.clutch = x.hidden("clutch");
+    s.aggression = x.tend("aggression");
+    s.ball_hawk = x.tend("ball_hawk");
+    s.hit_or_wrap = x.tend("hit_or_wrap");
+    s.seeks_contact = x.tend("seeks_contact");
+    s.bounce = x.tend("bounce");
+    s.patience = x.tend("patience");
+    s.fair_catch = x.tend("fair_catch");
+    s.over_middle = x.tend("over_the_middle");
+    s.stamina = x.r("stamina");
+    s.resilience = x.personality("resilience");
+    return s;
+}
+
+// A blocker (offensive line, the tight end and fullback as blockers): pass and run blocking averaged, since the sim
+// keeps one set per man.
+inline fsim::LinemanRatings blocker(const World& w, const Player& p)
+{
+    const Reader x{w, p};
+    fsim::LinemanRatings l;
+    l.strength = x.r("strength");
+    l.footwork = clamp100(x.avg({"pass_block_footwork", "run_block_footwork"}));
+    l.technique = clamp100(x.avg({"pass_block_technique", "run_block_technique"}));
+    l.balance = x.r("balance");
+    l.anticipation = clamp100(x.avg({"anticipation", "pre_snap"}));
+    l.pursuit = x.r("pursuit");
+    l.hustle = x.r("hustle");
+    l.speed = x.r("speed");
+    l.power_moves = clamp100(x.avg({"pass_block_power", "run_block_power"}));
+    l.anchor = x.r("pass_block_power"); // sitting down on a bull rush (the cards' Anchor is a run-defence rating)
+    l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
+    l.discipline = x.discipline();
+    l.consistency = x.hidden("consistency");
+    l.concentration = x.hidden("concentration");
+    l.clutch = x.hidden("clutch");
+    l.stamina = x.r("stamina");
+    l.weight = x.kg();
+    return l;
+}
+
+// A rusher (the four down linemen).
+inline fsim::LinemanRatings rusher(const World& w, const Player& p)
+{
+    const Reader x{w, p};
+    fsim::LinemanRatings l;
+    l.strength = x.r("strength");
+    l.footwork = x.r("get_off");
+    l.technique = x.r("technique_rush");
+    l.balance = x.r("balance");
+    l.anticipation = x.r("play_recognition");
+    l.pursuit = x.r("pursuit");
+    l.hustle = x.r("hustle");
+    l.speed = clamp100(x.avg({"speed", "acceleration"}));
+    l.power_moves = x.r("power_rush");
+    l.anchor = x.r("anchor");
+    l.goes_for_sack = x.tend("goes_for_sack");
+    l.finesse_moves = clamp100(x.avg({"speed_rush", "technique_rush"}));
+    l.discipline = x.discipline();
+    l.consistency = x.hidden("consistency");
+    l.concentration = x.hidden("concentration");
+    l.clutch = x.hidden("clutch");
+    l.stamina = x.r("stamina");
+    l.weight = x.kg();
+    return l;
+}
+
+// The quarterback, with pocket presence and the QB realism split (sim QB realism step 3).
+inline fsim::QbRatings quarterback(const World& w, const Player& p)
+{
+    const Reader x{w, p};
+    fsim::QbRatings q;
+    q.arm = x.r("arm_strength");
+    q.accuracy = clamp100(x.avg({"short_accuracy", "medium_accuracy", "deep_accuracy"}));
+    q.decisions = clamp100(x.avg({"progressions", "anticipation", "play_recognition", "pre_snap"}));
+    q.pocket = x.r("pocket_presence");
+    q.presnap = x.r("pre_snap");
+    q.recognition = x.r("play_recognition");
+    q.progressions = x.r("progressions");
+    q.anticipation = x.r("anticipation");
+    q.acc_short = x.r("short_accuracy");
+    q.acc_medium = x.r("medium_accuracy");
+    q.acc_deep = x.r("deep_accuracy");
+    q.consistency = x.hidden("consistency");
+    q.concentration = x.hidden("concentration");
+    q.clutch = x.hidden("clutch");
+    q.aggression = x.tend("aggression");
+    q.throws_deep = x.tend("throws_deep");
+    q.scramble = x.tend("scramble");
+    q.throw_away = x.tend("throw_away");
+    q.seeks_contact = x.tend("seeks_contact");
+    q.stamina = x.r("stamina");
+    q.resilience = x.personality("resilience");
+    q.weight = x.kg();
+    return q;
+}
+
+inline fsim::KickerRatings kicker(const World& w, const Player& p)
+{
+    const Reader x{w, p};
+    fsim::KickerRatings k;
+    k.power = x.r("kick_power");
+    k.accuracy = x.r("kick_accuracy");
+    k.hang = clamp100(x.avg({"kick_power", "kick_accuracy"}));
+    k.weight = x.kg();
+    return k;
+}
+
+inline fsim::KickerRatings punter(const World& w, const Player& p)
+{
+    const Reader x{w, p};
+    fsim::KickerRatings k;
+    k.power = x.r("punt_power");
+    k.accuracy = x.r("punt_accuracy");
+    k.hang = clamp100(x.avg({"punt_power", "punt_accuracy"})); // no hang rating in management: power and placement
+    k.weight = x.kg();
+    return k;
+}
+
+inline fsim::SkillRatings returner(const World& w, const Player& p)
+{
+    fsim::SkillRatings s = skill(w, p);
+    const Reader x{w, p};
+    s.vision = clamp100((s.vision + x.r("returns")) / 2.0);
+    s.elusiveness = clamp100((s.elusiveness + x.r("returns")) / 2.0);
+    return s;
+}
+
+// Picks healthy players off the chart (and the roster after it), each man once.
+struct Picker {
+    const World& w;
+    const std::string& team;
+    std::set<std::string> used;
+    bool ok(const Player* p) const
+    {
+        return p && p->teamId == team && (p->status == Status::Roster || (p->status == Status::PracticeSquad && w.files.at(p->id).elevated)) && !w.injured(*p) &&
+               !used.count(p->id);
+    }
+    const Player* chart(const std::string& package, const std::string& slot, bool take = true)
+    {
+        const auto& ch = w.teams.at(team).depth.chart;
+        auto pk = ch.find(package);
+        if (pk == ch.end()) return nullptr;
+        auto sl = pk->second.find(slot);
+        if (sl == pk->second.end()) return nullptr;
+        for (const auto& id : sl->second) {
+            const Player* p = w.player(id);
+            if (ok(p)) {
+                if (take) used.insert(id);
+                return p;
+            }
+        }
+        return nullptr;
+    }
+    // The best unused healthy player at one of the groups, by the team's own value.
+    const Player* best(std::initializer_list<const char*> groups)
+    {
+        const Player* bestP = nullptr;
+        double bestV = -1e9;
+        for (const Player* p : w.on_team(team, Status::Roster)) {
+            if (!ok(p)) continue;
+            bool in = false;
+            for (const char* g : groups) in = in || p->group == g;
+            if (!in) continue;
+            const double v = w.value(*p, team);
+            if (v > bestV) { bestV = v; bestP = p; }
+        }
+        if (bestP) used.insert(bestP->id);
+        return bestP;
+    }
+};
+
+} // namespace sim_team_detail
+
+// Fill a sim team from a management team's game-day roster. Slots nobody healthy can fill keep the sim's default
+// body (SimRoster says "" there).
+inline SimRoster fill_sim_team(const World& w, const std::string& team, fsim::Team& t)
+{
+    using namespace sim_team_detail;
+    SimRoster out;
+    Picker pick{w, team, {}};
+    auto put = [&](int person, const Player* p) {
+        if (p) out.person[static_cast<std::size_t>(person)] = p->id;
+        return p;
+    };
+    t.name = team;
+    // offence (11 personnel's chart; the tight end and fullback from their packages)
+    if (const Player* p = put(fsim::kPersonQB, pick.chart("base_off", "QB"))) t.qb = quarterback(w, *p);
+    const char* lineSlots[5] = {"LT", "LG", "C", "RG", "RT"};
+    for (int i = 0; i < 5; ++i)
+        if (const Player* p = put(fsim::kPersonLine + i, pick.chart("base_off", lineSlots[i]))) t.line[static_cast<std::size_t>(i)] = blocker(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 0, pick.chart("base_off", "WR1"))) t.receivers[0] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 3, pick.chart("base_off", "WR2"))) t.receivers[3] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 1, pick.chart("base_off", "SLOT"))) t.receivers[1] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonReceiver + 2, pick.best({"WR"}))) t.receivers[2] = skill(w, *p); // the other slot
+    if (const Player* p = put(fsim::kPersonReceiver + 4, pick.chart("base_off", "RB"))) t.receivers[4] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonTE, pick.chart("base_off", "TE"))) {
+        t.tight_end = skill(w, *p);
+        t.te_block = blocker(w, *p);
+    }
+    if (const Player* p = pick.chart("short_yardage", "FB", false)) t.fb_block = blocker(w, *p); // blocks only, no person
+    // defence: the 4-3's front, the nickel's back seven, the dime's sixth back
+    const char* rushSlots[4] = {"DE1", "DT1", "DT2", "DE2"};
+    for (int i = 0; i < 4; ++i)
+        if (const Player* p = put(fsim::kPersonRush + i, pick.chart("nickel", rushSlots[i]))) t.rush[static_cast<std::size_t>(i)] = rusher(w, *p);
+    const std::pair<const char*, const char*> defSlots[7] = {{"nickel", "CB1"}, {"nickel", "CB2"}, {"nickel", "NCB"}, {"dime", "DIME"},
+                                                             {"nickel", "MIKE"}, {"nickel", "FS"}, {"nickel", "SS"}};
+    for (int i = 0; i < 7; ++i)
+        if (const Player* p = put(fsim::kPersonDefender + i, pick.chart(defSlots[i].first, defSlots[i].second)))
+            t.defenders[static_cast<std::size_t>(i)] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBacker + 0, pick.chart("base_def", "SAM"))) t.backers[0] = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBacker + 1, pick.chart("nickel", "WILL"))) t.backers[1] = skill(w, *p);
+    // the bench: one backup per rotating group and the swing lineman
+    if (const Player* p = put(fsim::kPersonBenchRB, pick.best({"RB"}))) t.bench.rb = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchWR, pick.best({"WR"}))) t.bench.wr = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchEdge, pick.best({"Edge"}))) t.bench.edge = rusher(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchDT, pick.best({"DL"}))) t.bench.tackle = rusher(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchDB, pick.best({"DB"}))) t.bench.db = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchLB, pick.best({"LB"}))) t.bench.lb = skill(w, *p);
+    if (const Player* p = put(fsim::kPersonBenchOL, pick.best({"OL"}))) t.bench.ol = blocker(w, *p);
+    // specialists (not people on the sim's energy list)
+    if (const Player* p = pick.chart("special", "K")) t.kicker = kicker(w, *p);
+    if (const Player* p = pick.chart("special", "P")) t.punter = punter(w, *p);
+    // the returner: the chart's kick returner if he isn't already a person, else the next man there
+    std::set<std::string> taken;
+    for (const auto& id : out.person)
+        if (!id.empty()) taken.insert(id);
+    {
+        Picker ret{w, team, taken};
+        if (const Player* p = put(fsim::kPersonRET, ret.chart("special", "KR"))) {
+            t.returner = returner(w, *p);
+            taken.insert(p->id);
+        }
+    }
+    // the special-teams core: the chart's gunners first, then the best healthy backups by their special-teams worth
+    {
+        std::vector<const Player*> core;
+        Picker g{w, team, taken};
+        for (const char* s : {"G1", "G2"})
+            if (const Player* p = g.chart("special", s)) core.push_back(p);
+        std::vector<std::pair<double, const Player*>> rest;
+        for (const Player* p : w.on_team(team, Status::Roster)) {
+            if (!g.ok(p) || !(p->group == "LB" || p->group == "DB" || p->group == "WR" || p->group == "RB" || p->group == "TE")) continue;
+            const Reader x{w, *p};
+            rest.push_back({x.avg({"speed", "tackling", "pursuit", "block_shedding", "blocking_in_space"}), p});
+        }
+        std::stable_sort(rest.begin(), rest.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        for (const auto& [v, p] : rest) {
+            if (core.size() >= t.st_core.size()) break;
+            core.push_back(p);
+        }
+        for (std::size_t k = 0; k < core.size() && k < t.st_core.size(); ++k) {
+            put(fsim::kPersonST0 + static_cast<int>(k), core[k]);
+            t.st_core[k] = skill(w, *core[k]);
+        }
+    }
+    // the special-teams depth chart: the sim's default, with the chart's gunners and returners where they belong
+    t.st_depth = fsim::default_st_depth(t);
+    auto person_of = [&](const std::string& id) {
+        for (int i = 0; i < fsim::kPeople; ++i)
+            if (!id.empty() && out.person[static_cast<std::size_t>(i)] == id) return i;
+        return -1;
+    };
+    auto chart_id = [&](const char* slot) {
+        Picker any{w, team, {}};
+        const Player* p = any.chart("special", slot, false);
+        return p ? p->id : std::string();
+    };
+    auto place = [&](std::array<int, 10>& unit, std::size_t at, int person) {
+        if (person < 0) return;
+        for (std::size_t i = 0; i < unit.size(); ++i)
+            if (unit[i] == person) std::swap(unit[i], unit[at]);
+        unit[at] = person;
+    };
+    place(t.st_depth.punt, 0, person_of(chart_id("G1")));
+    place(t.st_depth.punt, 1, person_of(chart_id("G2")));
+    if (const int kr = person_of(chart_id("KR")); kr >= 0) t.st_depth.kick_returner = kr;
+    if (const int pr = person_of(chart_id("PR")); pr >= 0) t.st_depth.punt_returner = pr;
+    t.st_depth.set = true;
+    // carried fatigue and season wear (proposal #32)
+    for (int i = 0; i < fsim::kPeople; ++i) {
+        const std::string& id = out.person[static_cast<std::size_t>(i)];
+        if (id.empty()) continue;
+        const PlayerFile& f = w.files.at(id);
+        t.fatigue[static_cast<std::size_t>(i)] = fsim::Scalar(std::clamp(f.fatigue, 0.0, 1.0));
+        t.wear[static_cast<std::size_t>(i)] = fsim::Scalar(std::clamp(f.wear, 0.0, 1.0));
+    }
+    // the staff
+    apply_coaching(coaching_record(w, team), t);
+    t.plan = fsim::GamePlanDials{}; // #74 A5: the dials are already in each player's effective tendency
+    return out;
+}
+
+// A league game: both teams filled, the seed, and fast mode for games nobody watches (notes 3.8: pick the mode when
+// the game is scheduled and keep it; a fast game replayed in full is a different game). The rules stay the sim's
+// defaults until the GameRules hand-off (notes section 1) is built.
+struct LeagueGame {
+    fsim::GameSetup setup;
+    std::array<SimRoster, 2> roster; // 0 home, 1 away
+};
+// #74: a played game's style lines into each player's season style stats (games, sums), by person.
+inline void record_style_lines(World& w, const LeagueGame& g, const fsim::Game& game)
+{
+    const int season = w.year.season;
+    for (int side = 0; side < 2; ++side)
+        for (int i = 0; i < fsim::kPeople; ++i) {
+            const std::string& id = g.roster[static_cast<std::size_t>(side)].person[static_cast<std::size_t>(i)];
+            if (id.empty()) continue;
+            const fsim::StyleLine& l = game.style(side, i);
+            StyleStats& s = w.file(id).style[season];
+            ++s.games;
+            s.dropbacks += l.dropbacks;
+            s.throws += l.throws;
+            s.scrambles += l.scrambles;
+            s.throwaways += l.throwaways;
+            s.throwDepth += static_cast<double>(l.throw_depth);
+            s.timeToThrow += static_cast<double>(l.time_to_throw);
+            s.missedTackles += l.missed_tackles;
+            s.forcedFumbles += l.forced_fumbles;
+            s.interceptions += l.interceptions;
+            s.bigPlaysAllowed += l.big_plays_allowed;
+            s.targetsAllowed += l.targets_allowed;
+            s.carries += l.carries;
+            s.outsideRuns += l.outside_runs;
+            s.beforeContact += static_cast<double>(l.before_contact);
+            s.puntsFielded += l.punts_fielded;
+            s.fairCatches += l.fair_catches;
+        }
+}
+
+inline LeagueGame league_game_setup(const World& w, const std::string& home, const std::string& away, std::uint64_t seed, bool watched, bool playoff = false)
+{
+    LeagueGame g;
+    g.roster[0] = fill_sim_team(w, home, g.setup.teams[0]);
+    g.roster[1] = fill_sim_team(w, away, g.setup.teams[1]);
+    g.setup.seed = seed;
+    g.setup.playoff = playoff;
+    g.setup.fast.on = !watched;
+    return g;
+}
+
+} // namespace fmgmt

@@ -6,7 +6,7 @@ _Wrote the first rulebook, never relocated; a civic institution_
 
 - **Division:** East Atlantic · founded 1946 · rival: DC Statesmen
 - **Stadium:** Independence Field (local name) · open · grass · 69000 seats
-- **City:** Philadelphia, USA · UTC-5 · 12 m · humid subtropical · market L · tax medium
+- **City:** Philadelphia, USA · UTC-5 · 12 m · humid subtropical · market L · tax low
 - **2027:** 9-7 (341–296), playoff seed 3 · roster strength 3.5
 
 ## Staff
@@ -45,14 +45,14 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | QB | QB | Andres Marshfield | 27 | 65 | 66 | Pocket passer | 6'3" / 242 | Free spirit | short prime | Two Rivers College |
 | RB | HB | Lawrence Newfield | 30 | 72 | 73 | Workhorse back | 5'10" / 196 | Steady | aged slowly | Blue Ridge University |
 | RB | Third-down back | Zavier Farnby | 33 | 63 | 63 | Receiving back | 5'11" / 215 | Competitor | a big ceiling | Pontchartrain Tech |
-| RB | HB | Fred Sloan | 25 | 63 | 68 | Speed back | 5'8" / 201 | Coaster | late bloomer, aged slowly | Tallgrass State University |
+| RB | HB | Fred Sloan | 25 | 63 | 68 | Elusive back | 5'8" / 201 | Coaster | late bloomer, aged slowly | Tallgrass State University |
 | FB | Fullback | Billy Crossdale | 27 | 75 | 75 | Lead blocker | 6'0" / 252 | Professional | a steady career curve | Pacific Crest University |
 | WR | Boundary | Benny Dorford | 32 | 83 | 83 | Deep threat | 5'10" / 165 | Professional | faded fast | Fox River State |
 | WR | Boundary | Darmar Bridgemore | 31 | 82 | 84 | Deep threat | 6'2" / 199 | Competitor | a steady career curve | Cornbelt A&M |
 | WR | Slot | Calvin Sandton | 27 | 74 | 75 | Route runner | 6'1" / 198 | Mercenary | arrived ready, faded fast | Canadian Breaks University |
 | WR | Slot | Damarcus Hatherden | 31 | 67 | 68 | Deep threat | 6'0" / 208 | Steady | a steady career curve | Okefenokee A&M |
-| WR | Gadget | Benny Finch | 34 | 65 | 66 | Possession receiver | 6'0" / 203 | Captain | a steady career curve | Magnolia Tech |
-| WR | Boundary | Jeffrey Hazelham | 35 | 62 | 62 | Possession receiver | 6'0" / 186 | Steady | a steady career curve | Yazoo Delta A&M |
+| WR | Gadget | Benny Finch | 34 | 65 | 66 | YAC threat | 6'0" / 203 | Captain | a steady career curve | Magnolia Tech |
+| WR | Boundary | Jeffrey Hazelham | 35 | 62 | 62 | Route runner | 6'0" / 186 | Steady | a steady career curve | Yazoo Delta A&M |
 | TE | Inline | Hakeem Allen | 35 | 80 | 80 | Traditional TE | 6'7" / 259 | Captain | what you saw was what you got | Laurel Highlands University |
 | TE | Flex | Gilbert Everby | 23 | 69 | 73 | Pass catcher | 6'5" / 253 | Coaster | arrived ready | Monongahela State |
 | TE | Inline | Howard Pratt | 22 | 59 | 65 | Move TE | 6'3" / 249 | Free spirit | a steady career curve | Granite Peaks University |
@@ -70,7 +70,7 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | DL | RDE | Terrick Achterberg | 31 | 78 | 78 | Power rusher | 6'4" / 301 | Steady | arrived ready, what you saw was what you got | Atlantic Reach University |
 | DL | DT | Ramari Lindard | 23 | 74 | 78 | Power rusher | 6'7" / 297 | Steady | a steady career curve | Loess Hills Tech |
 | DL | DT | Bryant Colelow | 27 | 73 | 75 | Power rusher | 6'3" / 279 | Steady | faded fast | Choptank University |
-| DL | RDE | Shanvonte Aldhurst | 31 | 68 | 69 | Penetrator | 6'2" / 299 | Mercenary | a steady career curve | Tallgrass State University |
+| DL | RDE | Shanvonte Aldhurst | 31 | 68 | 69 | Power rusher | 6'2" / 299 | Mercenary | a steady career curve | Tallgrass State University |
 | Edge | Edge | Derrell Halings | 28 | 86 | 87 | Speed rusher | 6'4" / 266 | Steady | a steady career curve | Bayou Teche University |
 | Edge | Edge | DeAndre Everfield | 30 | 74 | 75 | Power rusher | 6'3" / 239 | Grinder | late bloomer, long prime | Atlantic Reach University |
 | Edge | OLB | Shanmari Hartberg | 36 | 68 | 68 | Outside linebacker | 6'3" / 253 | Mercenary | late bloomer | Hawthorn Ridge College |
@@ -88,7 +88,7 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | CB | Outside | Ashton Knightwell | 24 | 53 | 56 | Speed corner | 6'0" / 203 | Coaster | a steady career curve | Maple Grove State |
 | S | Single high | Mike Blackham | 33 | 84 | 84 | Split safety | 5'10" / 190 | Free spirit | late bloomer, long prime | Mesquite State |
 | S | Box | Ulises Warford | 27 | 81 | 86 | Big nickel | 6'4" / 225 | Professional | late bloomer, a big ceiling | Kittatinny University |
-| S | Big nickel | Drake Bridgeworth | 28 | 65 | 66 | Robber | 6'1" / 204 | Steady | a steady career curve | Sawgrass University |
+| S | Big nickel | Drake Bridgeworth | 28 | 65 | 66 | Centre fielder | 6'1" / 204 | Steady | a steady career curve | Sawgrass University |
 | S | Two high | Theo Temdale | 28 | 63 | 66 | Centre fielder | 6'1" / 216 | Professional | a steady career curve | Palmetto A&M |
 | ST | K | Henry Wynberg | 33 | 80 | 83 | Long snapper | 5'11" / 189 | Grinder | long prime | Great Plains A&M |
 | ST | P | Nash Matthews | 30 | 75 | 80 | Long snapper | 5'10" / 208 | Steady | a big ceiling | Uwharrie University |
@@ -99,7 +99,7 @@ _Wrote the first rulebook, never relocated; a civic institution_
 | Group | Role | Name | Age | Ovr | Pot | Archetype | Ht / Wt | Personality | Hindsight | College |
 |---|---|---|---|---|---|---|---|---|---|---|
 | QB | QB | Keon Pratt | 23 | 59 | 68 | Pocket passer | 6'5" / 216 | Professional | a steady career curve | Sleeping Bear State |
-| RB | HB | Graham Woodwick | 23 | 59 | 67 | Speed back | 5'10" / 204 | Steady | late peak | Pacific Crest University |
+| RB | HB | Graham Woodwick | 23 | 59 | 67 | Workhorse back | 5'10" / 204 | Steady | late peak | Pacific Crest University |
 | WR | Boundary | Landon Harings | 23 | 59 | 70 | Big body | 6'7" / 235 | Mercenary | a steady career curve | Blue Ridge University |
 | WR | Boundary | Jett Sumworth | 25 | 58 | 61 | YAC threat | 6'0" / 206 | Steady | faded fast | Cacapon Tech |
 | WR | Boundary | Kenante Wenstone | 23 | 53 | 70 | Deep threat | 5'10" / 171 | Coaster | faded fast | Uwharrie University |

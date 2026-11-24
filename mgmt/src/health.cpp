@@ -247,6 +247,7 @@ void inflict_injury(World& w, const std::string& team, const std::string& player
     f.injuryType = type;
     f.injuryPart = T.value("part", std::string());
     f.injuryTier = tier;
+    f.seasonInjuries.push_back({f.injuryPart + "/" + type, g}); // #74 A4: the season's injuries (tendency drift)
     f.injurySeverity = std::clamp(g * H(w).value("severityPerGame", 9), 1, 99);
     f.injuryRushed = false;
     f.playingThrough = false;

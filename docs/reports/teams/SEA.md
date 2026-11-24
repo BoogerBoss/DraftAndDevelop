@@ -6,7 +6,7 @@ _Rain-soaked durability; loudest outdoor stadium_
 
 - **Division:** West Pacific · founded 1976 · rival: Vancouver Orcas
 - **Stadium:** Cascade Field (local name) · open · turf · 68000 seats
-- **City:** Seattle, USA · UTC-8 · 53 m · oceanic · market M · tax low
+- **City:** Seattle, USA · UTC-8 · 53 m · oceanic · market M · tax none
 - **2027:** 10-6 (361–294), playoff seed 2 · roster strength 2.8
 
 ## Staff
@@ -43,14 +43,14 @@ _Rain-soaked durability; loudest outdoor stadium_
 | QB | QB | Terandre Walstone | 31 | 68 | 68 | Pocket passer | 6'2" / 227 | Steady | aged slowly | Hollow Creek University |
 | QB | QB | Pete Knightlow | 31 | 68 | 68 | Pocket passer | 5'11" / 192 | Steady | a steady career curve | Heartwood University |
 | QB | QB | Damarion Thornbrook | 23 | 63 | 68 | Pocket passer | 6'1" / 211 | Captain | a steady career curve | Blue Ridge University |
-| RB | HB | Reid Marman | 24 | 77 | 81 | Speed back | 5'10" / 215 | Steady | aged slowly | Rolling Hills College |
+| RB | HB | Reid Marman | 24 | 77 | 81 | Workhorse back | 5'10" / 215 | Steady | aged slowly | Rolling Hills College |
 | RB | Third-down back | DeMar Moody | 30 | 64 | 64 | Workhorse back | 6'1" / 217 | Steady | a steady career curve | Harrowgate University |
 | RB | Goal-line back | Quinarius Wadwood | 22 | 53 | 64 | Speed back | 5'9" / 214 | Hothead | late peak | Gulf Shores University |
 | FB | Fullback | William Talworth | 31 | 82 | 82 | Lead blocker | 6'1" / 243 | Steady | a steady career curve | Mojave University |
-| WR | Slot | Irvin McAllister | 35 | 81 | 82 | Possession receiver | 5'9" / 194 | Professional | aged slowly | Sonoran State |
+| WR | Slot | Irvin McAllister | 35 | 81 | 82 | Route runner | 5'9" / 194 | Professional | aged slowly | Sonoran State |
 | WR | Boundary | Tony Oaker | 30 | 71 | 72 | Deep threat | 6'1" / 209 | Competitor | early peak | Crescent Bay University |
 | WR | Boundary | Kenmar Brookwin | 24 | 71 | 73 | Deep threat | 6'2" / 219 | Steady | late peak | Monongahela State |
-| WR | Slot | Jarod Brooker | 25 | 68 | 72 | Possession receiver | 6'3" / 212 | Coaster | a steady career curve | Highland Mesa College |
+| WR | Slot | Jarod Brooker | 25 | 68 | 72 | YAC threat | 6'3" / 212 | Coaster | a steady career curve | Highland Mesa College |
 | WR | Boundary | Kenron McMillan | 25 | 66 | 68 | Deep threat | 5'11" / 184 | Grinder | a steady career curve | Magnolia Tech |
 | WR | Gadget | Benji Lindlow | 25 | 66 | 71 | Deep threat | 6'3" / 206 | Mercenary | late peak, faded fast | Bayou Teche University |
 | TE | Inline | Boyd Edland | 30 | 83 | 85 | Traditional TE | 6'4" / 248 | Mercenary | aged slowly | Redwood Coast University |
@@ -70,13 +70,13 @@ _Rain-soaked durability; loudest outdoor stadium_
 | DL | NT | Easton Sutton | 36 | 76 | 77 | Run stuffer | 6'3" / 294 | Hothead | a steady career curve | Blue Ridge University |
 | DL | LDE | Quinlon Kingser | 33 | 76 | 77 | Run stuffer | 6'3" / 297 | Mentor | a steady career curve | Choptank University |
 | DL | RDE | Kemond Wynberg | 22 | 72 | 83 | Run stuffer | 6'3" / 307 | Free spirit | a steady career curve | Celilo Falls University |
-| DL | DT | Joel Preslow | 23 | 68 | 76 | Penetrator | 6'3" / 304 | Professional | a steady career curve | Heartwood University |
+| DL | DT | Joel Preslow | 23 | 68 | 76 | Power rusher | 6'3" / 304 | Professional | a steady career curve | Heartwood University |
 | Edge | Edge | Emeka Slater | 32 | 81 | 82 | Speed rusher | 6'4" / 264 | Free spirit | late bloomer | Granite Peaks University |
 | Edge | Edge | Terquan Radby | 34 | 79 | 80 | Power rusher | 6'4" / 273 | Mercenary | arrived ready | Pontchartrain Tech |
 | Edge | Rush specialist | Rodell Kennedy | 33 | 73 | 74 | Speed rusher | 6'5" / 264 | Diva | a steady career curve | Laurel Highlands University |
 | Edge | OLB | Randall Whitehead | 32 | 67 | 68 | Outside linebacker | 6'4" / 266 | Mentor | a steady career curve | Harrowgate University |
 | LB | MIKE | Danny Garrwell | 26 | 73 | 74 | Sideline chaser | 6'4" / 249 | Competitor | aged slowly | Golden Strait University |
-| LB | WILL | Shawn Deanman | 31 | 64 | 65 | Run stopper | 6'2" / 251 | Mercenary | short prime | Atlantic Reach University |
+| LB | WILL | Shawn Deanman | 31 | 64 | 65 | Field general | 6'2" / 251 | Mercenary | short prime | Atlantic Reach University |
 | LB | Sub linebacker | Amos Temmore | 24 | 64 | 68 | Sideline chaser | 6'4" / 250 | Competitor | a steady career curve | Tidewater State |
 | LB | SAM | Kordell Carrwood | 26 | 63 | 64 | Sideline chaser | 6'5" / 243 | Hothead | arrived ready | Sonoran State |
 | LB | MIKE | Cory Hartstone | 23 | 60 | 77 | Sideline chaser | 6'1" / 242 | Steady | a steady career curve | Chihuahuan State |
@@ -87,7 +87,7 @@ _Rain-soaked durability; loudest outdoor stadium_
 | CB | Nickel | Hayden Millcott | 24 | 71 | 74 | Speed corner | 6'1" / 193 | Locker-room cancer | a steady career curve | Red Rock University |
 | CB | Outside | Kekoa Colefield | 30 | 71 | 71 | Speed corner | 5'10" / 185 | Locker-room cancer | arrived ready | Coral Coast University |
 | S | Single high | Whit Northcombe | 28 | 83 | 83 | Centre fielder | 5'11" / 188 | Steady | early peak | Magnolia Tech |
-| S | Box | Willie Bramson | 27 | 79 | 81 | Box safety | 6'2" / 206 | Steady | a steady career curve | Mojave University |
+| S | Box | Willie Bramson | 27 | 79 | 81 | Split safety | 6'2" / 206 | Steady | a steady career curve | Mojave University |
 | S | Two high | Kerell Hamwick | 27 | 73 | 75 | Centre fielder | 6'2" / 206 | Mercenary | late peak, aged slowly | Sleeping Bear State |
 | S | Big nickel | Casey Melburn | 31 | 67 | 68 | Big nickel | 6'1" / 213 | Hothead | a steady career curve | Platte River University |
 | ST | K | Ravonte Morley | 29 | 86 | 88 | Accurate | 6'2" / 213 | Free spirit | late bloomer | Pacific Crest University |

@@ -28,6 +28,20 @@ struct ContractYear {
     int vestDay = -1;        // injury guarantee becomes full on this day
     bool isVoid = false;     // dummy year: voids at its league-year start, its proration accelerates
     bool option = false;     // team option year not (yet) exercised
+    double payShare = 1.0;   // #45 A9: the share of the base he's paid this year (a mid-season signing: the weeks left)
+};
+
+// #45 A4 an incentive or a negotiated escalator: earned in `season` when the player's season clears `threshold` on
+// `type` (snaps: snap share 0-1 · starts: games started · production: season production · pro_bowl / all_league:
+// selected · playoffs: his team made them · wins: team wins). An incentive pays `amount` (likely ones count on the cap
+// now, the rest when earned, trued up at the next league year); an escalator raises the next season's base by `amount`
+// when earned (counts when earned, as the rookie escalator).
+struct Incentive {
+    std::string type;
+    double threshold = 0;
+    Money amount = 0;
+    int season = 0;
+    bool escalator = false, likely = false, settled = false, earned = false;
 };
 
 struct ContractBonus {
@@ -48,6 +62,19 @@ struct Contract {
     std::string tenderKind; // for tenders: first_round, second_round, original_round, right_of_first_refusal, erfa
     int tagCount = 0;       // how many times this player has been tagged by this team (for repeat tags)
     Money accelerated = 0;  // bonus money already charged (past seasons, trades, void years): bonuses = proration left + this
+    // #40 A2 the real renegotiation rule: a veteran's first renegotiation any time; after that a raise only 12 months
+    // after the last one (the day of the last raise, -1 none; how many times this deal was renegotiated)
+    int lastRaiseDay = -1, renegotiations = 0;
+    // #45 A4-A6: incentives and escalators; a team option (its season, the option bonus when exercised) and a player
+    // option (his season: he may void it); offsets on a guaranteed deal (a release's guarantee is reduced by what his next
+    // team pays); the role term written into the deal (star | starter | rotation | backup | bottom; "" none), voided by a
+    // trade or a claim
+    std::vector<Incentive> incentives;
+    int teamOptionSeason = 0, playerOptionSeason = 0;
+    Money optionBonus = 0;
+    bool offsets = false;
+    std::string role;
+    bool noTrade = false; // #40 A10: a no-trade clause (blocks a trade unless he waives it)
 
     ContractYear* year(int season);
     const ContractYear* year(int season) const;

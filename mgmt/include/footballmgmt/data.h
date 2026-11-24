@@ -1,5 +1,8 @@
 #pragma once
 
+#include <map>
+#include <memory>
+
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -54,8 +57,17 @@ public:
     // first and this one is deep-merged on top. Used by rules presets.
     Json load_with_extends(const std::string& rel) const;
 
+    // load() once and keep it (settings read often; copies of this DataDir share the cache).
+    const Json& cached(const std::string& rel) const
+    {
+        auto it = cache_->find(rel);
+        if (it == cache_->end()) it = cache_->emplace(rel, load(rel)).first;
+        return it->second;
+    }
+
 private:
     std::string root_;
+    std::shared_ptr<std::map<std::string, Json>> cache_ = std::make_shared<std::map<std::string, Json>>();
 };
 
 // Deep merge: objects merge key by key; anything else in `patch` replaces `base`.
