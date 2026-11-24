@@ -1,6 +1,6 @@
 # #41 Approval groups review — proposal
 
-_Status: **approved by Rob 2026-11-24** (Q1–Q5 yes; Q6: where the panel lives is open, see below). Group 7, after #87, #5, #7, #88, #8, #6. Every number is a
+_Status: **approved by Rob 2026-11-24** (all six; Q6: a tab on a new Relationships screen). Group 7, after #87, #5, #7, #88, #8, #6. Every number is a
 placeholder to tune. Built on #15 (owner), #87 (buy-in), #5 (relationships), #13 (staff mood, group 8), MG32 (fans)._
 
 ## Where things stand
@@ -98,8 +98,8 @@ likely to be fired (#16).
 ## Rob's answers (2026-11-24)
 1–5. **Yes** to all: readings not new numbers; Players = what they think of you; Staff from staff ties (3/2/1) plus
    #13 mood later; Media as fading event reasons; no group touches free agents.
-6. **Open:** Rob asked whether "How you're seen" can be a tab under Relationships, or combined with it. Design
+6. **Decided:** Rob asked whether "How you're seen" can be a tab under Relationships, or combined with it. Design
    recommendation: one **Relationships** screen with tabs **How you're seen** (the five groups) · **Locker room**
    (#5's notable ties) · **Staff** (staff ties with you) · **Agents** (#42); each group's Why? links to the tab
-   behind it (Players → Locker room, Staff → Staff). Waiting on Rob's call.
+   behind it (Players → Locker room, Staff → Staff). **Rob: yes, a tab.**
 

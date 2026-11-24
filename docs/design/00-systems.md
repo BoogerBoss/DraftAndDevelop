@@ -1037,7 +1037,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     locker room); "Fans" as one value (#24 Q3) and media approval as the only media reading (#24 Q8). #15 covers the
     owner's side. **Approved 2026-11-24** (proposals/41-approval-groups.md): each group reads one existing thing
     (owner standing, buy-in's "you" line, staff ties 3/2/1, fan confidence, fading media reasons); none touches free
-    agents; where the panel lives (a Relationships tab) is open.
+    agents; shown as the **How you're seen** tab on a new **Relationships** screen (tabs: How you're seen · Locker
+    room · Staff · Agents).
 
 **Added 2026-11-20 (Rob, during the #9 review)**
 42. ~~**Agents as people:**~~ **Done: approved 2026-11-21** (proposals/42-agents-as-people.md; summary in §13). agent styles, client lists, relationships with your front office, how they shop clients and
