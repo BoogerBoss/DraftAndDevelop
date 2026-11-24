@@ -1,7 +1,70 @@
 # #14 Analytics department — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 8 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: **proposal for Rob's review; written 2026-11-18, refreshed 2026-11-24.** The Refresh section fits it to what's
+been approved since (#9, #13, #24, #30, #44, #52 merged in, #55, #72, #74, #89, the consistency review) and
+**simplifies it**; it **overrides the older sections where they differ**. Group 8. Every number is a placeholder to
+tune._
+
+## Refresh (2026-11-24)
+**What's still true:** nothing of the department is built. The sim still has no win-probability or expected-points
+model and **no challenge logic**; 4th downs use a fixed go grid scaled by the head coach's aggression. The GM's
+**Analytics ↔ Old school** scale now lives on the person (#44) and is read for production weight, small-school trust
+and trading down.
+
+**A1. One kind of analyst (simpler).** Drop the two assignments (game / personnel) and the two qualities G and P.
+The department is a **director of analytics plus 0–3 analysts**; **department quality** is their average fit for the
+work, the director counting double, × the film and analytics facility. Each output reads the ratings it needs from
+that same group (game-day odds: game management; tendencies: game preparation; charting and the model report:
+scouting; contract value: cap management). No new ratings (Q1, unchanged).
+
+**A2. Staff loop (#13, approved).** Analysts use staff morale, the market, clinics with odds, inflow and the ladder
+(analyst → director → assistant GM). "Forced to follow the analytics chart" is a control reason for an old-school head
+coach, with a short morale part and a lasting reason on his tie with you (#13 S2).
+
+**A3. One analytics scale (#52 merged, #44).** Everything the GM's Analytics ↔ Old school scale does is one list on
+#44's person: production weight and small-school trust (#9, #44, built), trading down (#44), **department size, the
+club's game-day lean, the model report's weight on boards, coach hiring openness** (section 6). #9's production weight
+and section 6's model-report weight are **one mechanism**: how much the AI's view trusts the model and charted data.
+#18's rule-change reactions read the same scale (consistency review 28).
+
+**A4. Numbers in game-day advice** stay numbers (consistency review 18 and 19): public-model probabilities are a #24
+carve-out, and game-day advice is its own #30 kind (the estimate is the value; its factors stay + / −).
+
+**A5. Opponent tendencies read #74.** The tendency section of the opponent report shows the opponent's game-plan dials
+and play-calling habits (#74) as words, sharpened by department quality. The self-scout report shows yours.
+
+**A6. Contract value joins #72.** Section 5's "model's fair value" is not a second number: it's the **analytics line
+inside your staff's grade of an offer** (#72), so one grade, with the department sharpening it.
+
+**A7. The analytics writer (#55)** is a reporter, not your staff: his grades are public and his own. Your department
+never leaks to him.
+
+**A8. Challenges need the sim.** The challenge advice waits for the 3d session to build challenge logic (rules hold 2
+a game); everything else can be built without it. A sim request goes in `sim-integration-notes.md`.
+
+**A9. Difficulty (section 7)** stays as written for now and is reviewed with **#51 difficulty**.
+
+**A10. Words.** Openness and your policy are settings and words (#24), never numbers; department quality shows as the
+4-block meter on its outputs.
+
+### Questions (refreshed; these replace the old list at the end)
+1. **One kind of analyst** (a director plus 0–3 analysts, one department quality), built on existing ratings?
+2. **Game-day advice:** the head coach suggests by default, with a setting to switch to the director of analytics;
+   only one suggestion is ever shown, with numbers (win probability and the chance of converting)?
+3. **Public win probability and EPA** for everyone (a graph in game and in the recap, key plays ordered by win
+   probability swing), while the matchup-specific odds behind each decision are as good as your department?
+4. **Charted stats** (air yards, pressure rate, yards after contact …) for the whole league need at least one analyst;
+   opponents you've played are always charted?
+5. **Reports:** a self-scout report (your predictability) and a model report on prospects (production and
+   measurables, blind to character), both reports, not duties or a new board?
+6. **Your analytics policy** (Never · When the edge is clear · Always) for the head coach's game-day calls, with a
+   morale and tie cost for an old-school head coach made to follow it?
+7. **One analytics scale on the GM** holding everything (A3)?
+
+### Suggested backlog items
+- **Analytics in the owner's eyes:** an owner who wants (or distrusts) analytics as a goal kind, with #15.
+- **"Key moments only" watching** (07 7.1): watch only the plays with big win-probability swings, once win probability
+  exists.
 
 ## What exists today
 
@@ -288,7 +351,7 @@ department's estimate):
   - the AI scale read in hiring, boards and the club lean (first real read of `analytics`).
 - **No player ratings change** and nothing new crosses into the sim but the context numbers.
 
-## Questions for Rob
+## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)
 1. **Ratings:** build analysts on existing ratings (game management, game preparation, scouting, cap management,
    organisation) rather than adding an "analysis" rating? _Recommend: reuse, keeping the 33._
 2. **Who suggests on game day:** the head coach by default, with a setting to switch to the director of analytics,
