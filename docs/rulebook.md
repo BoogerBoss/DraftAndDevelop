@@ -25,7 +25,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 19 Game management · 20 Not built yet · 21 Penalties · 22 Personnel · 23 Consistency ·
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
-31 Position impact: the #34 fix pass.
+31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read).
 
 ---
 
@@ -3268,3 +3268,92 @@ The back's bounce (+0.06 / +0.08) and receivers seeking contact (-0.48 / -0.31) 
 swings and screens. Several tendencies now cost a little at *both* ends (aggression, goes for sack, receivers
 seeking contact): the sim is tuned around 10. With random tendencies for everyone (`tune --soak 320`) the league
 scores 21.3 points a team against 22.1 at 10 - re-centre once management seeds real tendencies (Rob's plan).
+
+---
+
+## 33. Ratings index (#89)
+
+Every player rating, what it means (Rob's definitions, #89 appendix), and where the sim reads it. **Updated in the
+same commit as each wiring step** (plan: `docs/handoffs/sim-ratings-wiring-plan.md`). Steps: 0 and A-I are Tier 1,
+"T2-n" and "T3-n" are the plan's Tier 2 and 3 items. Ratings reach the sim through
+`mgmt/include/footballmgmt/sim_team.h`; "blended" means averaged with other ratings there, so the rating counts but
+not on its own.
+
+| # | Rating | Meaning | In the sim |
+|---|---|---|---|
+| 1 | Speed | Top speed | Read: everyone's top speed (14, 16, 17, 18, 24) |
+| 2 | Acceleration | Burst to top speed | Rushers only, blended with speed (16). For everyone: not wired yet (#89 T2-15) |
+| 3 | Agility | Quick feet in tight spaces at low speed: a jump cut in the hole, a stutter at the line, mirroring a release, a pocket side step, a DT's lateral step | Not wired yet (#89 T2-13) |
+| 4 | Change of direction | Turning hard at full speed: a cutback, a deep out, a safety reversing, a returner zig-zagging | Not wired yet (#89 T2-14) |
+| 5 | Balance | Staying up in contact | Read in 16, 18 |
+| 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
+| 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Not wired yet (#89 T2-16) |
+| 8 | Stamina | What a play costs him in energy | Read in 25 |
+| 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
+| 10 | Recovery | Energy back between plays (in game) and through the week | Management only (weekly). In game: not wired yet (#89 step C) |
+| 11 | Anticipation | Reacting before it develops | Read in 2, 10, 14, 16; blended for receivers, defenders and linemen until #89 step C |
+| 12 | Play recognition | Diagnosing the play: run or pass keys, play action, screens | Read in 2, 14 (play-action bite), 16, 17. Still the QB's post-snap read until #89 step B; then no QB job |
+| 13 | Scheme discipline | Follows the play design: run fits, contain, staying home, route depth, no busts | Not wired yet (#89 step G) |
+| 14 | Pre-snap | Everything before the snap: the QB's read, the centre's calls, the Mike's and safeties' calls | QB: read in 14. Linemen: blended into anticipation until #89 step C. MLB and S calls: not wired yet (#89 step H) |
+| 15 | Leadership | Management voices; on the field, momentum swings | Management only. On the field: later (#90) |
+| 16 | Hustle | Effort, motor | Read in 2 (chasing a play going away). Finishing blocks, backside effort: not wired yet (#89 T2-26) |
+| 17 | Arm strength | Throw speed | Read in 14 |
+| 18 | Short accuracy | Placement under 10 yd | Read in 14 |
+| 19 | Medium accuracy | Placement 10-19 yd | Read in 14 |
+| 20 | Deep accuracy | Placement 20+ yd | Read in 14 |
+| 21 | Throw on the run | Accuracy with his feet moving, any throw | Not wired yet (#89 step E); a scramble throw reads plain accuracy today |
+| 22 | Throw under pressure | Accuracy with a rusher on him or hit as he throws | Not wired yet (#89 step B); the pressured throw reads pocket presence today |
+| 23 | Play fake | How long play action fools defenders; how well pump fakes work | Not wired yet (#89 step F) |
+| 24 | Break sack | Shaking a rusher with a hand on him | Not wired yet (#89 T2-24) |
+| 25 | Release speed | Time from decision to ball out | Not wired yet (#89 step B); everyone takes 0.25 s today |
+| 26 | Pocket presence | Feels the rush and picks the right move: step up, slide or leave, toward his protection, by the right lane | Read in 14 |
+| 27 | Progressions | How well he works his reads: first, second, third, checkdown, on time, in order, no locking on | Read in 14 |
+| 28 | Ball security | Fumbles | Read in 18 |
+| 29 | Vision | Reading holes | Read in 17; returners blended with returns (24) |
+| 30 | Break tackle | Breaking through off-centre and arm tackles | Read in 18 (the stiff arm folded in until #89 T2-25) |
+| 31 | Leg drive | Falls forward, pushes the pile | Read in 18 (as trucking) |
+| 32 | Stiff arm | The stiff-arm move | Not wired yet (#89 T2-25) |
+| 33-37 | Spin, dead leg, jump cut, hurdle, stop and go | Each its own move | Blended into one elusiveness, read in 18 and 24. Each alone: not wired yet (#89 T3-32) |
+| 38 | Catching | Hands | Read in 15 |
+| 39 | Catch in traffic | Every non-spectacular catch with a hit coming | Not wired yet (#89 T2-17) |
+| 40 | Spectacular catch | Acrobatic and off-target catches | Read in 15 (all contested catches until #89 T2-17) |
+| 41 | Ball tracking | Adjusting to the deep ball | Read in 15 |
+| 42-44 | Short, medium, deep routes | At each depth: sharp breaks, efficient routes, creating separation | Blended into one route running, read in 7, 13. By depth: not wired yet (#89 step C) |
+| 45 | Release | Beating the press jam | Read in 7 |
+| 46 | Hand fighting | The receiver against route squeeze downfield | Not wired yet (#89 T3-28) |
+| 47 | Coverage recognition | Reading the coverage (man or zone, one or two high, rotations, disguises) and adjusting: catchers' option branches and zone windows; the QB's post-snap read | Not wired yet (#89 steps A and B) |
+| 48 | Pass block power | The punch: stopping the rush early, knocking him off his path | Blended with run block power (16); also the blockers' anchor until #89 step D |
+| 49-50 | Pass block technique, footwork | Pass protection | Blended with the run set, read in 16. Alone on pass plays: not wired yet (#89 step D) |
+| 51 | Run block power | Driving a defender off the ball | Blended with pass block power (16, 17) until #89 step D |
+| 52-53 | Run block technique, footwork | Run blocking | Blended with the pass set, read in 16, 17. Alone on runs: not wired yet (#89 step D) |
+| 54 | Lead block | The fullback or tight end leading through the hole | Not wired yet (#89 T2-23) |
+| 55 | Blocking in space | Stalk blocks, return blocks | Read in 17, 24. Screens, receivers on runs: not wired yet (#89 T2-27) |
+| 56 | Speed rush | Speed and bend | Blended with technique rush (16). Alone: not wired yet (#89 T2-22) |
+| 57 | Power rush | Power moves | Read in 16 |
+| 58 | Technique rush | Hands and moves | Read in 16 |
+| 59 | Get-off | The rusher's first step | Read in 16 |
+| 60 | Double teams | Holding up against two blockers; a gate on power rush against a double | Not wired yet (#89 T2-21) |
+| 61 | Block shedding | Getting off blocks | Read in 16, 17, 24 |
+| 62 | Tackling | Making the tackle | Read in 18 |
+| 63 | Hit power | Big hits, forced fumbles | Read in 18 |
+| 64 | Pursuit | Angles to the carrier | Read in 2, 18 |
+| 65 | Anchor | Not getting pushed back (pad level, base, sinking the hips) | Defensive linemen: read in 16. Blockers read pass block power until #89 step D |
+| 66 | Man coverage | Positioning and trail in man | Read in 7 |
+| 67 | Zone coverage | Zone depth and landmarks, handing off routes, breaking on throws in his zone | Not wired yet (#89 step A); zone defenders read anticipation today (4) |
+| 68 | Press | The jam | Read in 7 |
+| 69 | Coverage footwork | The defender's technique: backpedal, transitions, breaking on routes | Not wired yet (#89 step A) |
+| 70 | Flip hips | Turning to run with verticals and double moves | Not wired yet (#89 step A) |
+| 71 | Pass breakups | The breakup chance | Blended with interceptions as ball skills (15) until #89 step C |
+| 72 | Interceptions | The pick chance | Blended with pass breakups as ball skills (15) until #89 step C |
+| 73 | Route squeeze | Pinning a receiver to the sideline, capping his speed | Not wired yet (#89 T3-29) |
+| 74 | Kick power | Distance | Read in 24 |
+| 75 | Kick accuracy | Accuracy | Read in 24 |
+| 76 | Punt power | Distance | Read in 24 |
+| 77 | Punt accuracy | Placement | Read in 24 |
+| 78 | Long snap | Operation time, the odd bad snap | Not wired yet (#89 T3-30) |
+| 79 | Returns | Fielding cleanly, the fair-catch decision | Blended into returners' vision and elusiveness (24). Alone: not wired yet (#89 T3-31) |
+
+**Tendencies** (section 32) are what a player chooses, not how well. Since #89 step 0, management sends every one the
+sim plays: aggression, shoots gaps, reach for it, willingness, throws deep, scramble, throw away, ball hawk, hit or
+wrap, seeks contact, bounce, patience, fair catch, over the middle and goes for sack (its high end reads "Hunts
+sacks").

@@ -2,6 +2,7 @@
 // GameSetup (fast mode when nobody watches).
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <set>
 
 #include "footballmgmt/depth.h"
@@ -63,6 +64,33 @@ TEST_CASE("Sim hookups: the QB with pocket presence and the realism split, the t
     for (int i = 0; i <= fsim::kPersonBacker + 1; ++i) CHECK_FALSE(r.person[static_cast<std::size_t>(i)].empty());
     CHECK(!r.person[fsim::kPersonRET].empty());
     for (int k = 0; k < 8; ++k) CHECK_FALSE(r.person[static_cast<std::size_t>(fsim::kPersonST0 + k)].empty());
+}
+
+TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 step 0)")
+{
+    SimLab L;
+    fsim::Team t;
+    const SimRoster r = fill_sim_team(L.w, L.A, t);
+    auto tend = [&](const std::string& id, const char* key) {
+        const Player* p = L.w.player(id);
+        REQUIRE(p);
+        return std::clamp(p->tendencies[static_cast<std::size_t>(L.w.pd.tendency(key))], 0, 100);
+    };
+    const std::string& back = r.person[fsim::kPersonReceiver + 4];
+    CHECK(t.receivers[4].patience == tend(back, "patience"));
+    CHECK(t.receivers[4].bounce == tend(back, "bounce"));
+    CHECK(t.receivers[4].seeks_contact == tend(back, "seeks_contact"));
+    CHECK(t.receivers[2].over_middle == tend(r.person[fsim::kPersonReceiver + 2], "over_the_middle"));
+    const std::string& corner = r.person[fsim::kPersonDefender];
+    CHECK(t.defenders[0].ball_hawk == tend(corner, "ball_hawk"));
+    CHECK(t.defenders[0].hit_or_wrap == tend(corner, "hit_or_wrap"));
+    CHECK(t.rush[0].goes_for_sack == tend(r.person[fsim::kPersonRush], "goes_for_sack"));
+    CHECK(t.qb.seeks_contact == tend(r.person[fsim::kPersonQB], "seeks_contact"));
+    CHECK(t.returner.fair_catch == tend(r.person[fsim::kPersonRET], "fair_catch"));
+    // a league's worth of cards: not everyone at the midpoint any more
+    int off_mid = 0;
+    for (const auto& d : t.defenders) off_mid += d.ball_hawk != 50;
+    CHECK(off_mid > 0);
 }
 
 TEST_CASE("Sim hookups: an injured starter sits, the special-teams chart and the special-teams coach come from management")

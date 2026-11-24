@@ -104,6 +104,13 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.concentration = x.hidden("concentration");
     s.clutch = x.hidden("clutch");
     s.aggression = x.tend("aggression");
+    s.ball_hawk = x.tend("ball_hawk");
+    s.hit_or_wrap = x.tend("hit_or_wrap");
+    s.seeks_contact = x.tend("seeks_contact");
+    s.bounce = x.tend("bounce");
+    s.patience = x.tend("patience");
+    s.fair_catch = x.tend("fair_catch");
+    s.over_middle = x.tend("over_the_middle");
     s.stamina = x.r("stamina");
     s.resilience = x.personality("resilience");
     return s;
@@ -150,6 +157,7 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.speed = clamp100(x.avg({"speed", "acceleration"}));
     l.power_moves = x.r("power_rush");
     l.anchor = x.r("anchor");
+    l.goes_for_sack = x.tend("goes_for_sack");
     l.finesse_moves = clamp100(x.avg({"speed_rush", "technique_rush"}));
     l.discipline = x.discipline();
     l.consistency = x.hidden("consistency");
@@ -183,6 +191,7 @@ inline fsim::QbRatings quarterback(const World& w, const Player& p)
     q.throws_deep = x.tend("throws_deep");
     q.scramble = x.tend("scramble");
     q.throw_away = x.tend("throw_away");
+    q.seeks_contact = x.tend("seeks_contact");
     q.stamina = x.r("stamina");
     q.resilience = x.personality("resilience");
     q.weight = x.kg();

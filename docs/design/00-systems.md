@@ -1325,7 +1325,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     **Leaders' meetings:** talk to the Team leaders first so they carry the message (voices, #87). Also: what you say
     publicly (press, #55) counting as talking to players; repeated reassurance with nothing behind it wearing thin.
     Design after #7 (promises), before #6 (escalation).
-89. **Ratings review: what every rating does** (Rob 2026-11-23, from #87's sim needs): one full pass over every
+89. **Ratings review: what every rating does** (Rob 2026-11-23, from #87's sim needs; **approved 2026-11-23**, proposals/89-ratings-review.md): one full pass over every
     player rating (02 table, `ratings.json`): what it means, **where the sim reads it** (which plays, moments and
     positions), what management reads it for (development, scouting, proficiency, #87's measures), **which systems move
     it** (one owner per effect: morale, chemistry, buy-in, proficiency, fatigue and wear), and the gaps (rated but read
@@ -1340,6 +1340,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     get #89's pass (what each moves on the field, how often, who moves them), alongside #27.
 92. **Overall formula review** (Rob 2026-11-23, from #89): once every rating is wired, re-weight each position's
     overall from the rating-effect test so overall, value and pay track what wins on the field.
+93. **In-game injuries** (Rob 2026-11-23, from #89): what happens on the field when a player gets hurt (§9 says only
+    "minor can return at higher risk; major can't"): the knock on the play, leaving the field, the medical check and
+    return odds, **playing hurt** with a rating drop that **toughness** reduces (#89), the backup coming in, and how the
+    sim hands it to management's injury model (#33). With the 3d session.
 
 **Long-term nice to have:** fantasy-draft league start.
 **Dropped:** weekly injury-risk report (doctor's recommendations cover it); "post a need" (the trade finder and For
