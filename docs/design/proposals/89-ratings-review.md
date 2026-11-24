@@ -1,6 +1,6 @@
 # #89 Ratings review: what every rating does — proposal
 
-_Status: **proposal for Rob's review (2026-11-23).** Backlog #89, from #87's sim needs. Every number is a
+_Status: **approved by Rob 2026-11-23** (rounds 1–3 below). Backlog #89, from #87's sim needs. Every number is a
 placeholder. When approved, Part E becomes one brief to the 3d session (docs/handoffs/sim-ratings-wiring.md) and
 replaces #87's piecemeal ask._
 
@@ -134,6 +134,18 @@ coverage footwork (explained below; technique rush is implemented).
 - Open: agility vs change of direction (examples sent), anchor vs strength, pass block power's job now that anchor
   takes "not getting pushed back".
 
+## Rob's answers, round 3 (2026-11-23)
+- **Agility and change of direction: keep both.** Agility = quick feet in tight spaces at low speed (a jump cut in a
+  crowded hole, a stutter at the line, mirroring a release, a side step in the pocket, a DT's lateral step).
+  Change of direction = turning hard at full speed (a cutback at speed, a deep out at full speed, a safety reversing,
+  a returner zig-zagging). A twitchy slot receiver: elite agility, average change of direction; a long-striding
+  receiver: the reverse.
+- **Anchor vs strength:** strength is raw power everywhere; anchor is the skill of not giving ground (pad level,
+  base, sinking the hips). Strength makes anchor work better; anchor decides whether he uses it.
+- **Pass block power = the punch** (stopping a rusher's charge early, knocking him off his path); **run block power =
+  driving a defender off the ball**; anchor takes over once he's being driven into.
+- **In-game injuries:** backlog #93 (toughness's playing-hurt half waits for it).
+
 ## Appendix: every rating (Rob 2026-11-23)
 "Now" = what reads it today (sim field via `sim_team.h`, or management). "Meant" = 02's definition. "Do" = recommendation.
 
@@ -141,8 +153,8 @@ coverage footwork (explained below; technique rush is implemented).
 |---|---|---|---|---|
 | 1 | Speed | top speed, everyone | top speed | keep |
 | 2 | Acceleration | rushers only (averaged with speed) | burst to top speed | read for everyone, alone |
-| 3 | Agility | nothing | short-area quickness | cuts in the hole, route breaks, man mirroring |
-| 4 | Change of direction | nothing | speed kept through a cut | speed lost on hard cuts, everyone |
+| 3 | Agility | nothing | short-area quickness | **Rob: quick feet in tight spaces at low speed** (jump cut in the hole, stutter at the line, mirroring a release, pocket side step, DT's lateral step) |
+| 4 | Change of direction | nothing | speed kept through a cut | **Rob: turning hard at full speed** (cutback at speed, deep out, a safety reversing, a returner zig-zagging) |
 | 5 | Balance | staying up in contact, linemen's balance | staying up | keep |
 | 6 | Strength | line play, blocking, contact | strength | keep |
 | 7 | Jumping reach | nothing | high-pointing | contested and high balls, breakups, batted balls, kick blocks |
@@ -180,8 +192,8 @@ coverage footwork (explained below; technique rush is implemented).
 | 45 | Release | beating the press jam | release | keep |
 | 46 | Hand fighting | nothing | beats downfield contact | against route squeeze |
 | 47 | Finding space | averaged into receivers' anticipation | beats zone | read alone against zone |
-| 48–50 | Pass block power, technique, footwork | averaged with run blocking; power is also the blockers' anchor | pass protection | pass plays read the pass set |
-| 51–53 | Run block power, technique, footwork | averaged with pass blocking | run blocking | runs read the run set |
+| 48–50 | Pass block power, technique, footwork | averaged with run blocking; power is also the blockers' anchor | pass protection | pass plays read the pass set; **Rob: power = the punch** (anchor no longer borrows it) |
+| 51–53 | Run block power, technique, footwork | averaged with pass blocking | run blocking | runs read the run set; **Rob: power = driving a defender off the ball** |
 | 54 | Lead block | nothing | fullback and TE leading | the lead blocker through the hole |
 | 55 | Blocking in space | kick returns, stalk blocks | blocking in space | add screens and receivers' blocks on runs |
 | 56 | Speed rush | averaged with technique rush (finesse) | speed and bend | read alone for speed moves |
