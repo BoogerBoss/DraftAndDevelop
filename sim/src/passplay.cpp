@@ -2795,7 +2795,9 @@ void PassPlay::te_seal(std::vector<BodyInput>& frame)
         const Body& d = w_.body(defenders_[std::size_t(k)]);
         if (length(d.pos - tb.pos) > Scalar(1.6)) continue; // still getting there (receiver_ai leads him)
         const SkillRatings& dr = setup_.defenders[std::size_t(k)];
-        const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - Scalar(0.5) * (unit(tr.footwork) + unit(tr.technique));
+        // #89 T2-23: the fullback's lead reads his lead block (unsent: footwork and technique, as a seal does).
+        const Scalar mine = i == fb_ && tr.lead_block >= 0 ? unit(tr.lead_block) : Scalar(0.5) * (unit(tr.footwork) + unit(tr.technique));
+        const Scalar edge = Scalar(0.5) * (unit(dr.speed) + unit(dr.block_shedding)) - mine;
         const Scalar p_slip = clamp(Scalar(0.03) + Scalar(0.04) * max(Scalar(0), -d.vel.x) + Scalar(0.6) * edge, Scalar(0.03), Scalar(0.7));
         if (rng01() < p_slip) {
             seal_done_[u] = true;

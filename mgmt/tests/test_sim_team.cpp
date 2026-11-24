@@ -135,6 +135,7 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.line[2].anchor == rating(L.w, *c, "anchor"));
     // #89 G: scheme discipline
     CHECK(t.line[2].scheme == rating(L.w, *c, "scheme_discipline"));
+    CHECK(t.line[2].lead_block == rating(L.w, *c, "lead_block")); // #89 T2-23 (sent for every blocker; the fullback's is read)
     CHECK(t.defenders[0].scheme == rating(L.w, *cb, "scheme_discipline"));
     CHECK(t.defenders[0].presnap == rating(L.w, *cb, "pre_snap")); // #89 H (read for the Mike and the safeties)
     // a league's worth of cards: not everyone at the midpoint any more

@@ -920,3 +920,33 @@ TEST_CASE("#89 T2-21: double teams: a power rusher who can't take a double gets 
     CHECK(p_hi.second > p_lo.second + 0.01);
     CHECK(r_hi < r_lo); // small by design: a combo is one block in a run (plan: "the combo roll (small)")
 }
+
+TEST_CASE("#89 T2-23: lead block: unsupplied the fullback leads with footwork and technique; supplied so, nothing changes")
+{
+    LinemanRatings l = LinemanRatings::overall(72, 112);
+    CHECK(l.lead_r() == 72);
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3})
+        for (int i = 0; i < 40; ++i) {
+            PassSetup a = setup(0, c, 98100 + std::uint64_t(i) * 13);
+            a.personnel = 21;
+            a.run = i % int(run_book().size());
+            PassSetup b = a;
+            b.fb_block.lead_block = (b.fb_block.footwork + b.fb_block.technique) / 2;
+            const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+            CHECK(ra.outcome == rb.outcome);
+            CHECK(ra.yards == rb.yards);
+        }
+}
+
+TEST_CASE("#89 T2-23: lead block: a fullback who leads well opens the hole")
+{
+    auto at = [](int lead) {
+        return carries(40, 98200, [=](PassSetup& s) {
+            s.personnel = 21;
+            s.fb_block.lead_block = lead;
+        });
+    };
+    const double lo = at(40), hi = at(99);
+    MESSAGE("21 personnel, the fullback's lead block 40 / 99: " << lo << " / " << hi << " yards a carry");
+    CHECK(hi > lo + 0.08); // (measured +0.12: one block in the run)
+}

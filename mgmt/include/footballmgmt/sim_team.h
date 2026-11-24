@@ -170,6 +170,7 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
     l.penalties = x.penalties();
     l.scheme = x.r("scheme_discipline"); // #89 G
+    l.lead_block = x.r("lead_block"); // #89 T2-23 (read for the fullback's lead)
     l.consistency = x.hidden("consistency");
     l.concentration = x.hidden("concentration");
     l.clutch = x.hidden("clutch");

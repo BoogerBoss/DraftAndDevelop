@@ -49,7 +49,7 @@ struct LinemanRatings {
     int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
     int loaf = 0;    // #89 I: odds (percent a play) he loafs: x0.85 speed and drive, no finishing (management's)
     int scheme_r() const { return scheme < 0 ? 75 : scheme; }
-    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush, &double_teams}) if (*v >= 0) f(*v); }
+    template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power, &speed_rush, &double_teams, &lead_block}) if (*v >= 0) f(*v); }
     // #89 tier 2 (22): the speed rush - the edge's arc and bend (drive on the arc, beating the hands at the
     // corner). The moves (swim, spin, long arm) keep finesse / power. -1 = not supplied: 75 (every arc the same).
     int speed_rush = -1;
@@ -59,6 +59,10 @@ struct LinemanRatings {
     // -1 = not supplied: no gate, as before.
     int double_teams = -1;
     int double_r() const { return double_teams < 0 ? 75 : double_teams; }
+    // #89 tier 2 (23): lead block - a fullback leading through the hole onto the linebacker filling it.
+    // -1 = not supplied: the mean of his footwork and technique (the old lead).
+    int lead_block = -1;
+    int lead_r() const { return lead_block < 0 ? (footwork + technique) / 2 : lead_block; }
     Scalar weight = 140;    // kg
 
     // Every rating set to `value`.

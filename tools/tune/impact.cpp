@@ -1819,6 +1819,8 @@ std::vector<Row> rows()
         up(t.tight_end);
     });
     add("blocking in space", "X receiver", "yards a carry", &G::ypc, 1, rcv(&SkillRatings::blocking));
+    // #89 T2-23: the fullback's lead (his 21-personnel snaps; unsent, footwork and technique)
+    add("lead block", "fullback", "yards a carry", &G::ypc, 1, [](Team& t, bool) { t.fb_block.lead_block = t.fb_block.lead_r() + 20; });
     // The back.
     add("speed", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::speed));
     add("the five jukes", "back", "yards a carry", &G::ypc, 1, back(&SkillRatings::elusiveness));

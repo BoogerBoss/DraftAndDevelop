@@ -2411,6 +2411,10 @@ sets ran 3.1-3.7 a carry in games against 11's 4.2; 72 / 72 gave about +0.1 a ca
   yard past the line at the hole, within 8 yd) and blocks him the same way - the lead, the pickup
   contest with his footwork and technique, the hands locking. On passes he runs to the flat on his
   side.
+  - **Lead block** (#89 T2-23): his side of that contest (and the late shed) reads his **lead block** in place
+    of the mean of his footwork and technique. Unsent: that mean, as before. Measured (21 personnel, every
+    designed run, Cover 1 / 2 / 3): 4.13 yards a carry at lead block 40, 4.25 at 99 - one block in the run. A
+    tight end leading (an H-back's iso or kick-out) isn't built: tight ends seal (above), so they don't read it.
 - **The block:** Within 1.6 m of him the pickup contest (section 16)
   decides it with his footwork and technique - the defender slips it, or the hands lock (a real
   block, the line's hand fight) and he's held until a late shed: 0.15 + 0.5 x (his block shedding
@@ -3423,7 +3427,7 @@ not on its own.
 | 49-50 | Pass block technique, footwork | Pass protection | Read in 16 on pass plays (#89 D) |
 | 51 | Run block power | Driving a defender off the ball | Read in 16, 17 on designed runs (the win roll's drive, the punch; #89 D) |
 | 52-53 | Run block technique, footwork | Run blocking | Read in 16, 17 on designed runs (#89 D) |
-| 54 | Lead block | The fullback or tight end leading through the hole | Not wired yet (#89 T2-23) |
+| 54 | Lead block | The fullback or tight end leading through the hole | Read in 22: the fullback's lead (#89 T2-23; no tight-end lead is built) |
 | 55 | Blocking in space | Stalk blocks, return blocks | Read in 17, 24. Screens, receivers on runs: not wired yet (#89 T2-27) |
 | 56 | Speed rush | Speed and bend | Read in 16: the edge's arc and the corner (#89 T2-22) |
 | 57 | Power rush | Power moves | Read in 16 |
