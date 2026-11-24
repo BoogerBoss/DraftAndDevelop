@@ -62,6 +62,9 @@ struct SkillRatings {
     // #89 step H: pre-snap - the Mike's and the safeties' calls (alignment). -1 = not supplied: 75, no errors.
     int presnap = -1;
     int presnap_r() const { return presnap < 0 ? 75 : presnap; }
+    // #89 step I: the odds (percent a play, from management's morale and buy-in) that he loafs - the play at
+    // x0.85 speed and drive, no finishing - or, a defender, freelances - plays his own read, not the call. 0: never.
+    int loaf = 0, freelance = 0;
     // #89 step C: routes by depth (short under 10 yd, medium 10-19, deep), the defender's breakups and picks apart,
     // and in-game recovery (energy back between plays). -1 = not supplied: route running, ball skills, stamina.
     int short_routes = -1, medium_routes = -1, deep_routes = -1;
@@ -539,6 +542,7 @@ struct PassReport {
                                    // lost on a boot, a lineman's missed pickup)
     bool target_busted = false;    // ... the receiver thrown to had broken his route short
     int align_errors = 0;          // #89 H: defenders lined up wrong (a missed call by the Mike or the safeties)
+    int loafs = 0, freelancers = 0; // #89 I: players loafing this play; defenders freelancing
     int misaligned = -1;           // ... the last one (defender index)
     Scalar separation = -1;        // m: target's nearest defender at the throw (to where he'll be in 0.3 s)
     Scalar separation_now = -1;    // m: ... the plain distance at the throw
@@ -1102,6 +1106,12 @@ private:
     std::array<std::vector<Vec2>, 5> bust_paths_;
     void roll_busts();
     void misalign(Vec2 (&spots)[7]);
+    // #89 I: who loafs (receivers 0-4, defenders 5-11, line 12-16, rush 17-20) and who freelances, this play.
+    std::array<bool, 21> loaf_{};
+    std::array<bool, 7> freelance_{};
+    void roll_effort();
+    void freelance_pass(const Vec2 (&spots)[7]);
+    BodyParams effort(BodyParams p, int who) const;
     bool ol_busted(BodyId b) const;
     Scalar boot_y_ = 0;                  // a bootleg: where the QB rolls out to (m across), 0 none
     std::array<bool, 5> seal_done_{};    // ... he lost his man (slipped): a receiver's stalk from there

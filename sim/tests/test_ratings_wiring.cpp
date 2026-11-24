@@ -645,3 +645,57 @@ TEST_CASE("#89 H: the Mike's and safeties' calls: unsupplied (75) nobody lines u
     CHECK(e20 > 300);
     CHECK(poor.ypa() > good.ypa() + 0.1);
 }
+
+TEST_CASE("#89 I: loafing and freelancing: at 0 odds nothing changes; a loafing line gets beaten; freelancers open the zones")
+{
+    for (int i = 0; i < 16; ++i) {
+        PassSetup a = setup(i % 13, i % 2 ? Coverage::Cover3 : Coverage::Cover2, 84500 + std::uint64_t(i) * 11);
+        if (i % 4 == 0) a.run = i % int(run_book().size());
+        PassSetup b = a;
+        for (SkillRatings& x : b.defenders) x.loaf = x.freelance = 0;
+        for (LinemanRatings& x : b.line) x.loaf = 0;
+        const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+        CHECK(ra.loafs == 0);
+        CHECK(ra.freelancers == 0);
+        CHECK(ra.outcome == rb.outcome);
+        CHECK(ra.yards == rb.yards);
+    }
+    // The line loafs every play: more pressure.
+    double p[2] = {0, 0}, n = 0;
+    for (int k = 0; k < 2; ++k)
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 20; ++i) {
+                    PassSetup s = setup(play, c, 83500 + std::uint64_t(i) * 31 + std::uint64_t(play) * 3 + std::uint64_t(c) * 503);
+                    for (LinemanRatings& l : s.line) l.loaf = k == 0 ? 0 : 100;
+                    const PassReport r = PassPlay(s).run();
+                    p[k] += r.pressured;
+                    if (k == 0) n += 1;
+                }
+    // Zone defenders freelance every play: they leave their zones for the nearest route.
+    auto zone = [](int pct, int& fl) {
+        fl = 0;
+        Tally t;
+        for (Coverage c : {Coverage::Cover3, Coverage::Cover2, Coverage::Cover4})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 40; ++i) {
+                    PassSetup s = setup(play, c, 82500 + std::uint64_t(i) * 37 + std::uint64_t(play) * 3 + std::uint64_t(c) * 709);
+                    for (SkillRatings& d : s.defenders) d.freelance = pct;
+                    const PassReport r = PassPlay(s).run();
+                    fl += r.freelancers;
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    t.att += 1;
+                    t.comp += r.outcome == PassOutcome::Complete;
+                    t.yards += r.outcome == PassOutcome::Complete ? r.yards : 0;
+                }
+        return t;
+    };
+    int f0 = 0, f100 = 0;
+    const Tally disciplined = zone(0, f0), free = zone(100, f100);
+    MESSAGE("pressured: line loafing 0% / 100% " << p[0] / n << " / " << p[1] / n << "; zones, freelancing 0% / 100%: " << disciplined.ypa() << " / "
+                                                 << free.ypa() << " yd an attempt (" << f100 << " freelancers)");
+    CHECK(p[1] / n > p[0] / n + 0.05);
+    CHECK(f0 == 0);
+    CHECK(f100 > 300);
+    CHECK(free.ypa() > disciplined.ypa() + 0.5); // the zones they leave open
+}

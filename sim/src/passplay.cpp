@@ -123,6 +123,8 @@ Scalar bust_odds(int scheme) { return kBust * max(Scalar(0), Scalar(75 - scheme)
 // 6) miss the call with chance kAlignErr x (75 - pre-snap) / 35 (15% at 40, 6.4% at 60, none at 75 and up); one
 // defender in that group lines up kAlignOff yd off his spot across (and a yard deeper).
 constexpr Scalar kAlignErr = Scalar(0.15), kAlignOff = Scalar(2.5);
+// #89 I: a loafing player plays at kLoaf of his speed and drive, with no hustle (no finishing).
+constexpr Scalar kLoaf = Scalar(0.85);
 constexpr Scalar kJumpInt = Scalar(0.2);  // #34 fix pass: a jumped throw is picked 0.25 of the time at ball skills 75
 constexpr Scalar kJumpPbu = Scalar(0.2);  // ... and knocked down 0.25
 constexpr Scalar kBlindInt = Scalar(4);  // #34 fix pass: a defender the QB didn't see picks it this many times as often
@@ -584,6 +586,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
     uc_ = setup.under_center && setup.run < 0 && setup.full_line && !setup.classic_qb && setup.play >= 0 &&
           playbook()[static_cast<std::size_t>(setup.play)].set_time <= 0;
     report_.under_center = uc_;
+    roll_effort();
     qb_ = w_.add_body(Side::Offense, qb_params(setup.qb), {-yards(sneak || uc_ ? 1.4 : 5), 0}, {1, 0});
     report_.sneak = sneak;
     // On a designed run the back lines up on the side away from the hole and takes the handoff
@@ -670,7 +673,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         SkillRatings sr = setup.receivers[std::size_t(i)];
         if (inline_te(i) || i == wing_ || i == flex_) sr.weight = setup.te_block.weight; // a tight end's frame
         if (i == fb_) sr.weight = setup.fb_block.weight;
-        receivers_[std::size_t(i)] = w_.add_body(Side::Offense, skill_params(sr), spot, {1, 0});
+        receivers_[std::size_t(i)] = w_.add_body(Side::Offense, effort(skill_params(sr), i), spot, {1, 0});
         build_path(i, spot);
     }
 
@@ -686,9 +689,10 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
     }
     if (setup.full_line) shift_box(spots);
     if (setup.full_line) misalign(spots);
+    if (setup.run < 0) freelance_pass(spots);
     for (int i = 0; i < 7; ++i) {
         defenders_[std::size_t(i)] =
-            w_.add_body(Side::Defense, skill_params(setup_.defenders[std::size_t(i)]), spots[i] * kMetresPerYard, {-1, 0});
+            w_.add_body(Side::Defense, effort(skill_params(setup_.defenders[std::size_t(i)]), 5 + i), spots[i] * kMetresPerYard, {-1, 0});
     }
     // A timed blitz (T; Rob 2026-11-18): a blitzer creeps and times the snap count, so he's
     // already moving at the snap toward his gap, with chance 0.45 + 0.5 x anticipation (0.83 at
@@ -713,7 +717,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         // Offensive line just off the ball, LT on the left (+y); four rushers across from them.
         const Scalar ol_y[5] = {2.8, 1.4, 0, -1.4, -2.8};
         for (int i = 0; i < 5; ++i) {
-            ol_[std::size_t(i)] = w_.add_body(Side::Offense, body_params_from(setup_.line[std::size_t(i)]), {-0.6, ol_y[i]}, {1, 0});
+            ol_[std::size_t(i)] = w_.add_body(Side::Offense, effort(body_params_from(setup_.line[std::size_t(i)]), 12 + i), {-0.6, ol_y[i]}, {1, 0});
         }
         // The front (section 16, *Fronts*): where each lineman lines up across (m; 0 the left end,
         // 1 the left tackle, 2 the right tackle, 3 the right end).
@@ -724,7 +728,7 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
         front_y(setup.front, dl_y);
         for (int i = 0; i < 4; ++i) dl_start_y_[std::size_t(i)] = dl_y[i];
         for (int i = 0; i < 4; ++i) {
-            dl_[std::size_t(i)] = w_.add_body(Side::Defense, body_params_from(setup.rush[std::size_t(i)]), {0.7, dl_y[i]}, {-1, 0});
+            dl_[std::size_t(i)] = w_.add_body(Side::Defense, effort(body_params_from(setup.rush[std::size_t(i)]), 17 + i), {0.7, dl_y[i]}, {-1, 0});
             // A slant: his first step is flat into the next gap over.
             if (setup.slant != 0) w_.set_velocity(dl_[std::size_t(i)], Vec2{0, Scalar(setup.slant) * kSlantStep});
         }
@@ -905,6 +909,13 @@ PassPlay::PassPlay(const PassSetup& setup) : setup_(blocking_set(setup)), w_(set
     }
     if (gap_scheme_) gap_pull_reads();
     roll_busts();
+    // #89 I: a freelancer on a run shoots a gap off his fit (boom or bust): the next gap over, either way.
+    if (setup.run >= 0)
+        for (int u = 0; u < 7; ++u)
+            if (freelance_[std::size_t(u)] && fit_[std::size_t(u)] == RunFit::Gap) {
+                shoot_[std::size_t(u)] = true;
+                gap_y_[std::size_t(u)] += (((setup_.seed >> (u + 3)) & 1) ? Scalar(1) : Scalar(-1)) * yards(1.8);
+            }
     back_start_ = w_.body(receivers_[4]).pos;
     // Box count at the snap (logging): defenders within 7 yards deep and 5.1 across.
     if (setup.full_line) {
@@ -4039,6 +4050,74 @@ void PassPlay::misalign(Vec2 (&spots)[7])
         spots[k].x += 1;
         ++report_.align_errors;
         report_.misaligned = k;
+    }
+}
+
+// #89 I: loafing and freelancing, rolled once before the snap on a stream of its own (21 + 7 draws, always).
+void PassPlay::roll_effort()
+{
+    Pcg32 b(setup_.seed * 0xBF58476D1CE4E5B9ULL + 0x94D049BB133111EBULL, 0x2127599BF4325C37ULL);
+    auto roll = [&]() { return static_cast<Scalar>(b.next_u32()) / Scalar(4294967296.0); };
+    auto loafs = [&](int pct) { return roll() * 100 < Scalar(pct); };
+    for (int i = 0; i < 5; ++i) loaf_[std::size_t(i)] = loafs(setup_.receivers[std::size_t(i)].loaf);
+    for (int i = 0; i < 7; ++i) loaf_[std::size_t(5 + i)] = loafs(setup_.defenders[std::size_t(i)].loaf);
+    for (int i = 0; i < 5; ++i) loaf_[std::size_t(12 + i)] = loafs(setup_.line[std::size_t(i)].loaf);
+    for (int i = 0; i < 4; ++i) loaf_[std::size_t(17 + i)] = loafs(setup_.rush[std::size_t(i)].loaf);
+    for (int i = 0; i < 7; ++i) freelance_[std::size_t(i)] = loafs(setup_.defenders[std::size_t(i)].freelance);
+    // No finishing: his hustle is gone for the play.
+    for (int i = 0; i < 5; ++i)
+        if (loaf_[std::size_t(i)]) setup_.receivers[std::size_t(i)].hustle = 0;
+    for (int i = 0; i < 7; ++i)
+        if (loaf_[std::size_t(5 + i)]) setup_.defenders[std::size_t(i)].hustle = 0;
+    for (int i = 0; i < 5; ++i)
+        if (loaf_[std::size_t(12 + i)]) setup_.line[std::size_t(i)].hustle = 0;
+    for (int i = 0; i < 4; ++i)
+        if (loaf_[std::size_t(17 + i)]) setup_.rush[std::size_t(i)].hustle = 0;
+    for (bool l : loaf_) report_.loafs += l ? 1 : 0;
+}
+
+BodyParams PassPlay::effort(BodyParams p, int who) const
+{
+    if (!loaf_[std::size_t(who)]) return p;
+    p.sprint_speed *= kLoaf;
+    p.max_drive_force *= kLoaf;
+    return p;
+}
+
+// #89 I: a freelancer in an underneath zone on a pass leaves it to jump the route nearest him: he plays that receiver
+// man, going for the ball (ball hawk and aggression at the top for the play).
+void PassPlay::freelance_pass(const Vec2 (&spots)[7])
+{
+    for (int u = 0; u < 7; ++u) {
+        if (!freelance_[std::size_t(u)]) continue;
+        const Job j = roles_[std::size_t(u)].job;
+        // Underneath zones only: a deep defender who leaves his zone is a different call (and the deep help is gone).
+        if (j != Job::CurlFlat && j != Job::Hook && j != Job::HardFlat && j != Job::MiddleHole && j != Job::TampaMike && j != Job::Apex &&
+            j != Job::Robber)
+            continue;
+        const Vec2 me = spots[u] * kMetresPerYard;
+        int best = -1;
+        Scalar bd = 1e9;
+        for (int k = 0; k < 4; ++k) {
+            const Scalar d = length(start_[std::size_t(k)] - me);
+            if (d < bd) {
+                bd = d;
+                best = k;
+            }
+        }
+        if (best < 0) continue;
+        Role r;
+        r.job = Job::Man;
+        roles_[std::size_t(u)] = r;
+        man_[std::size_t(u)] = best;
+        ManTech& m = man_tech_[std::size_t(u)];
+        m.press = false;
+        m.cushion0 = max(yards(1), me.x - start_[std::size_t(best)].x);
+        m.phase = ManPhase::Read;
+        // He jumps it: goes for the ball, commits on the first read (boom or bust).
+        setup_.defenders[std::size_t(u)].ball_hawk = 100;
+        setup_.defenders[std::size_t(u)].aggression = 100;
+        ++report_.freelancers;
     }
 }
 

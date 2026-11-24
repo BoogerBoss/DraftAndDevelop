@@ -47,6 +47,7 @@ struct LinemanRatings {
     // The supplied splits, tired, off-dayed and backed up like the rest (#89).
     template <class F> void each_mental_split(F f) { if (presnap >= 0) f(presnap); }
     int scheme = -1; // #89 G: scheme discipline (his assignment); -1 = 75, no busts
+    int loaf = 0;    // #89 I: odds (percent a play) he loafs: x0.85 speed and drive, no finishing (management's)
     int scheme_r() const { return scheme < 0 ? 75 : scheme; }
     template <class F> void each_run_split(F f) { for (int* v : {&run_footwork, &run_technique, &run_power}) if (*v >= 0) f(*v); }
     Scalar weight = 140;    // kg

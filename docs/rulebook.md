@@ -26,7 +26,7 @@ protection · 11 The QB's eyes · 12 Defensive call sheet · 13 Offense: routes 
 24 Kicking plays · 25 Energy · 26 Resilience and the coaches' minds · 27 Snaps per role ·
 28 Coaching on game day · 29 Fast mode · 30 Defensive packages and the flexed tight end ·
 31 Position impact: the #34 fix pass · 32 Tendencies · 33 Ratings index (every rating and where it is read) ·
-34 Scheme discipline (busts) · 35 The defence's pre-snap calls.
+34 Scheme discipline (busts) · 35 The defence's pre-snap calls · 36 Loafing and freelancing.
 
 ---
 
@@ -2877,7 +2877,7 @@ until tuned. Coaches never change a player's ratings: they shape the calls, the 
 - **Influence:** each side's penalties (false starts and offside; pass and run holding, OPI; coverage
   holding and DPI) x (1 - 0.10 x edge), the edge from 0.6 x the head coach's influence + 0.4 x that
   side's position coach's. (T: 3.4 penalties a team a game with every influence at 100, 4.0 at 0; at
-  0.15 it was 3.1 and 4.3 - more than "slightly".) Loafing and freelancing aren't modelled yet, so influence touches only penalties.
+  0.15 it was 3.1 and 4.3 - more than "slightly".) Loafing and freelancing are played since #89 I (section 36) from odds management sends; until it does, influence touches only penalties.
 - **Shared duties** (management): up to three coaches on a duty; the sim gets their average.
 - **Measured** (T; 400 games, the home team's whole staff - play calling, game management, plans,
   situational, influence - at one value, the away team's at 50): staff 100: home wins 55.8%, margin
@@ -3463,3 +3463,19 @@ align_errors`, `misaligned`).
   adjusts to it, so there is no check to miss.
 - **Measured** (every play, Cover 1/2/3/4): the Mike and safeties at 20, a defender lined up wrong on 46% of plays,
   7.71 -> 7.94 yards an attempt against them.
+
+## 36. Loafing and freelancing
+
+#89 step I, 2026-11-24 (`roll_effort`, passplay.cpp). Not ratings: per-player odds a play (percent) that management
+sends from its morale and buy-in systems (`SkillRatings::loaf` / `freelance`, `LinemanRatings::loaf`). At 0 (the
+default, and until management sends them) nothing changes. Rolled once before the snap on a stream of its own
+(`PassReport::loafs`, `freelancers`).
+
+- **Loafing** (anyone but the QB): the play at x0.85 of his top speed and drive force, and no hustle (no finishing).
+  The whole line loafing every play: pressured on 30% of dropbacks instead of 15%.
+- **Freelancing** (defenders only, v1): he plays his own read instead of the call.
+  - **On a pass**, a defender in an underneath zone (curl-flat, hook, hard flat, middle hole, Tampa Mike, apex,
+    robber) leaves it for the receiver nearest him and plays him man, going for the ball (ball hawk and aggression
+    at the top for the play). Deep defenders don't freelance (that would be a different call). Every underneath
+    zone defender freelancing every play (Cover 2/3/4): 8.4 -> 10.2 yards an attempt against them.
+  - **On a run**, a defender with a gap fit shoots the next gap over (either way) - boom or bust.
