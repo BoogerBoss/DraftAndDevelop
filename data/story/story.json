@@ -12,6 +12,9 @@
   // Event kinds: `major` ones respect the pacing; `chance` = per eligible case per week (x personality).
   "events": {
     "speaks_out":       { "label": "speaks out",                "major": true,  "chance": 0.4,  "buyIn": -3, "media": -3 },
+    "break_extreme":    { "label": "an extreme break",          "major": true,  "chance": 1.0,  "buyIn": -2, "media": -3 },
+    "ultimatum":        { "label": "the players' ultimatum",    "major": true,  "chance": 1.0,  "media": -1 },
+    "trade_demand":     { "label": "a public trade demand",     "major": true,  "chance": 1.0,  "media": -2 },
     "contract_year":    { "label": "plays out his contract year", "major": false, "chance": 0.15 },
     "hot_seat":         { "label": "the head coach on the hot seat", "major": true, "chance": 0.5, "streak": 3, "media": -4, "owner": -3 },
     "streak":           { "label": "a winning streak",          "major": false, "chance": 0.6,  "streak": 4, "media": 3, "fans": 3 },

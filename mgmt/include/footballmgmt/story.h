@@ -8,6 +8,7 @@
 // moments. The news feed, weekly recaps and decision cards come out of the same state.
 
 #include <string>
+#include <vector>
 
 #include "footballmgmt/world.h"
 
@@ -18,6 +19,8 @@ void story_cast_refresh(World& w);                       // the 8-12 marquee peo
 void story_week(World& w, int week);                     // after a week's games: events, cards, press conferences, the recap
 void story_playoffs(World& w);                           // press conferences for playoff games (after the bracket)
 void news_scan(World& w);                                // daily: notable transactions make the feed
+// Fires a story event (a major one respects the pacing; false when the pacing held it back).
+bool story_fire(World& w, const std::string& team, const std::string& kind, const std::string& cause, const std::vector<std::string>& people);
 void press_conference(World& w, const std::string& team, const std::string& moment, const std::string& playerId, const std::string& opponent);
 
 } // namespace fmgmt

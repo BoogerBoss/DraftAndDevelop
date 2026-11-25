@@ -103,6 +103,14 @@ struct MoodReason {
     int day = 0, fadeDays = 28;
     std::string kind, cause, team;
     double size = 0;
+    double vented = 0; // #6: the share that no longer counts toward pressure (a break aired it)
+};
+// #6: a cause players rally behind (Pay him, Keep him, Keep the coach, Treat us right).
+struct CauseState {
+    std::string kind, subject, answer;
+    int started = 0, lastSeen = 0, fyiDay = -1, ultimatumDay = -1, answeredDay = -1;
+    double clout = 0;
+    std::vector<std::string> joiners;
 };
 
 // MG28: a team's locker room (Topic 5 B, S4, F1-F4).
@@ -143,6 +151,8 @@ struct LockerRoom {
     std::map<std::string, std::string> mentorOf; // #8: mentee -> mentor
     std::map<std::string, int> mentorSince;      // #8: mentee -> the day it began
     std::map<std::string, int> flagWeeks;        // #8: mentee -> weeks the staff have seen a bad influence
+    int lastGoodDay = -1000;                     // #6: the team's last good event (odds recover after it)
+    std::map<std::string, CauseState> causes;    // #6: "kind|subject"
 };
 
 // MG31: the owner (Topic 6 A).
@@ -464,6 +474,10 @@ struct PlayerFile {
     std::vector<std::pair<int, double>> gameGrades; // #7: his game grades (day, 0-100), the last 40 games
     std::string revealedPref;                       // #88: what he told you matters most ("Ask what he wants")
     std::vector<double> traitCarry, traitSeason;    // #8 M11: personality drift not yet a whole point; this season's drift (the limit)
+    int happyWeeks = 0;                             // #6: weeks in a row Happy (good events)
+    int lastBreakDay = -1, lastBreakTier = -1, prevBreakDay = -1; // #6: his last break (the cool-off in odds)
+    bool tradeDemand = false;                       // #6: a public trade demand
+    int breakthroughUntil = -1, sulkUntil = -1;     // #6: this week's practice grade +10 / -8
 
     SeasonLine& line(int season, const std::string& teamId);
     const SeasonLine* line_of(int season) const;
@@ -796,6 +810,7 @@ public:
     std::vector<TalkRecord> oneOnOnes;                      // #88: one-on-ones (two seasons)
     std::vector<MeetingRecord> meetings;                    // #88: team meetings
     std::map<std::string, double> soakTalks;                // #88 soak: talks by approach and outcome (running)
+    std::map<std::string, double> soakEsc;                  // #6 soak: good events, breaks, ultimatums, answers (running)
     int soakTalkCursor = 0;
     std::size_t relationsLogCursor = 0;                     // #5: the transaction log read for relationship reasons
     std::map<std::string, int> fightCoolOff;                // #5 A5: "a|b" -> the day of their last fight

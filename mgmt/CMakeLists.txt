@@ -67,6 +67,7 @@ add_library(footballmgmt
     src/promises.cpp
     src/talks.cpp
     src/mentoring.cpp
+    src/escalation.cpp
     src/tendencies.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -182,6 +183,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_promises.cpp
         tests/test_talks.cpp
         tests/test_mentoring.cpp
+        tests/test_escalation.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

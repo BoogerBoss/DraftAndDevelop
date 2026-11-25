@@ -69,12 +69,19 @@ void add_mood_reason(World& w, const std::string& id, const std::string& kind, c
         size *= std::max(0.3, 1.0 + C.value("good", 0.02) * inf);
     }
     PlayerFile& f = w.file(id);
-    if (R.value("standing", false))
+    double vented = 0; // #6: a standing grievance he already aired stays vented while it lasts
+    if (R.value("standing", false)) {
+        for (const auto& m : f.mood)
+            if (m.kind == kind) vented = std::max(vented, m.vented);
         f.mood.erase(std::remove_if(f.mood.begin(), f.mood.end(), [&](const MoodReason& m) { return m.kind == kind; }), f.mood.end());
+    }
+    if (size < 0 && (kind == "benched" || kind == "position_change" || kind == "demoted") && morale_level(w, id).value("id", std::string("")) == "happy")
+        size *= w.dir.cached("locker/escalation.json").at("good").value("roleChange", 0.7); // #6 goodwill
     MoodReason m;
     m.day = w.today;
     m.fadeDays = 7 * R.value("fadeWeeks", 4);
     m.kind = kind;
+    m.vented = vented;
     m.cause = cause;
     m.team = p->teamId;
     m.size = std::round(size * 100) / 100.0;

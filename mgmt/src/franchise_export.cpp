@@ -6,6 +6,7 @@
 #include "footballmgmt/promises.h"
 #include "footballmgmt/talks.h"
 #include "footballmgmt/mentoring.h"
+#include "footballmgmt/escalation.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -895,6 +896,17 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             }
             for (const auto& m : w.meetings)
                 if (m.team == me) meet.push_back(OJson::array({iso_date(m.day), m.tone, m.why, m.stance, m.well, m.badly}));
+            // #6 the Pressure view (the coaches' read as words) and the Causes strip
+            {
+                OJson pres = OJson::object(), cs = OJson::array();
+                for (const Player* p : w.on_team(me, Status::Roster)) pres[p->id] = pressure_word(w, me, *p);
+                for (const auto& [k, c] : w.teams.at(me).locker.causes) {
+                    const char* stage = c.ultimatumDay >= 0 ? "Ready to act" : c.clout >= 0.25 ? "Growing" : "Talk in the room";
+                    cs.push_back({{"kind", c.kind}, {"subject", c.subject}, {"stage", stage}, {"answer", c.answer}, {"members", c.joiners}});
+                }
+                j["pressure"] = pres;
+                j["causes"] = cs;
+            }
             // #8 the Mentoring view
             {
                 OJson men = OJson::array();

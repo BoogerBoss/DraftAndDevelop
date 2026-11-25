@@ -443,6 +443,7 @@ void holdouts_at_camp(World& w)
         const Money hit = std::max<Money>(1, cap_hit(w, c, s));
         if (static_cast<double>(market_apy(w, *p, s)) / static_cast<double>(hit) < H.at("marketRatio").get<double>()) continue;
         const std::string lvl = morale_level(w, id).at("id").get<std::string>(); // MG27: unhappy players hold out sooner
+        if (lvl == "happy") continue; // #6 goodwill: a Happy player won't hold out
         const int drop = lvl == "unhappy" || lvl == "checked_out" ? w.moodData.at("effects").value("holdoutAmbitionDrop", 2) : 0;
         // #42 A5: a tough or hardline agent talks him into it more easily (the player still decides)
         if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>() - drop - static_cast<int>(std::lround(agent_holdout_push(w, id)))) continue;

@@ -750,7 +750,9 @@ void practice_week(World& w, const std::string& team, int week)
     for (Player* p : c.people) {
         PlayerFile& f = w.file(p->id);
         const auto& x = days[p->id];
-        const double grade = weekly_grade(w, team, *p, x[0], x[1]);
+        double grade = weekly_grade(w, team, *p, x[0], x[1]);
+        if (grade >= 0 && f.breakthroughUntil >= w.today) grade = std::min(100.0, grade + 10); // #6 a film-room breakthrough
+        if (grade >= 0 && f.sulkUntil >= w.today) grade = std::max(0.0, grade - 8);           // #6 a sulk at practice
         f.lastGrade = grade < 0 ? -1 : std::round(grade * 10) / 10.0;
         if (grade >= 0) { f.gradeFactorSum += practice_grade_factor(w, grade); ++f.gradeWeeks; }
     }

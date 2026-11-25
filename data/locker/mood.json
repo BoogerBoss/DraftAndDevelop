@@ -51,7 +51,8 @@
     "team_meeting":     { "label": "A team meeting that hit home", "size": 1.0, "fadeWeeks": 3 },
     "meeting_backfired":{ "label": "A team meeting he didn't buy", "size": -1.0, "fadeWeeks": 3 },
     "players_meeting":  { "label": "A players-only meeting",      "size": 1.0, "fadeWeeks": 3 },
-    "mentoring_role":   { "label": "Mentoring role",              "size": 1.0, "fadeWeeks": 4, "standing": true }
+    "mentoring_role":   { "label": "Mentoring role",              "size": 1.0, "fadeWeeks": 4, "standing": true },
+    "wants_out":        { "label": "Wants out",                   "size": -3.0, "fadeWeeks": 6, "standing": true }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

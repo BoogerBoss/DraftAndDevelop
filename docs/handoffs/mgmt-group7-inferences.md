@@ -303,7 +303,7 @@ Settings in `data/locker/mentoring.json`; code in `mentoring.h` / `mentoring.cpp
 
 Settings in `data/locker/escalation.json`; code in `escalation.h` / `escalation.cpp`, called from the storyteller's
 week in place of the single "speaks out".
-- **Good events (section 1, E3):** a player Happy 2+ weeks has 1.5 % a week (×1.5 for Team leaders and captains,
+- **Good events (section 1, E3):** a player Happy 2+ weeks has 2.5 % a week (×1.5 for Team leaders and captains,
   × the storyteller's personality setting). A team that just had one is at ×0.2, recovering over 2 weeks: odds, not
   the old team cap. The kind is picked at random among those he qualifies for.
   - Film-room breakthrough: +10 on this week's practice grade.
@@ -315,8 +315,8 @@ week in place of the single "speaks out".
   - **Goodwill:** while Happy, a role change lands ×0.7 and he won't hold out. "More willing to play hurt" waits for
     #33's playing-hurt choice to read morale.
 - **Breaks (section 2, E3):** pressure is the boiling point, with vented reasons counting only their unvented share.
-  The threshold shifts with ego (×(1 − 0.03 × (ego − 10)), 0.75–1.25). Tiers: Minor 9, Major 13, Extreme 20.
-  - A tier he reaches fires at 35 / 40 / 45 % a week × the style setting.
+  The threshold shifts with ego (×(1 − 0.03 × (ego − 10)), 0.75–1.25). Tiers: Minor 9, Major 13, Extreme 22.
+  - A tier he reaches fires at 35 / 40 / 20 % a week × the style setting.
   - After a break at that tier or above, the odds are × (weeks since / 3, 6 or 10)² (a cool-off in odds, no gap).
   - Venting: every live bad reason is marked 50 / 75 / 100 % vented. A standing reason re-added keeps its vented
     share.
@@ -336,8 +336,8 @@ week in place of the single "speaks out".
   - Treat us right: a promise broken after he met it, or a cut while hurt, in the last 8 weeks.
   - **Joining:** stake = 0.01 × his tie with the subject + 0.3 for the same social group + 0.3 for his own matching
     grievance ± his loyalty and competitiveness; he joins at 0.4. The subject's job rival is −0.5.
-  - **Clout:** joiners' voice weight ÷ the roster's. At 15 % the captains tell you. After that, an ultimatum's odds
-    a week = 0.5 × clout, only with a Team leader or two voices among the joiners (E3), through the pacing.
+  - **Clout:** joiners' voice weight ÷ the roster's. At 15 % the captains tell you. From 35 % an ultimatum's odds a week
+    = 0.3 × clout, only with a Team leader or two voices among the joiners (E3), through the pacing.
   - **Answers:**
     - The AI (and your team, headless) accepts the coach and gesture causes; on Pay him and Keep him, a loyal GM
       (ruthless ≤ 8) accepts, a ruthless one (13+) refuses, the rest promise.

@@ -3,6 +3,7 @@
 #include "footballmgmt/room.h"
 #include "footballmgmt/talks.h"
 #include "footballmgmt/mentoring.h"
+#include "footballmgmt/escalation.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
@@ -1050,6 +1051,12 @@ void take_season_snapshot(World& w)
         mj["limitUsed"] = usedN ? 100.0 * used / usedN : 0.0;
         s["mentoring8"] = mj;
     }
+    // #6 upside and escalation (running totals)
+    {
+        Json ej = Json::object();
+        for (const auto& [k, v] : w.soakEsc) ej[k] = v;
+        s["esc6"] = ej;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1677,6 +1684,21 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("mentoring", "League professionalism mean, change over the window", B.value("professionalism", 0.0) - A.value("professionalism", 0.0), -0.5, 0.5, -1.5, 1.5);
             add("mentoring", "Trait drifts past their season limit", avg(MG("overLimit")), 0, 0, 0, 0);
             add("mentoring", "Season drift used, share of the limit at week 1 (%)", avg(MG("limitUsed")), 0, 60);
+        }
+        // #6 upside and escalation over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("esc6") && snaps.front()->contains("esc6")) {
+            const Json& A = snaps.front()->at("esc6");
+            const Json& B = snaps.back()->at("esc6");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const char* k) { return (B.value(k, 0.0) - A.value(k, 0.0)) / seasons / teams; };
+            add("escalation", "Minor breaks per team a season", d("break_minor"), 4, 8, 0, 20);
+            add("escalation", "Major breaks per team a season", d("break_major"), 1, 3, 0, 8);
+            add("escalation", "Extreme breaks per team a season", d("break_extreme"), 0, 0.5, 0, 2);
+            const double breaks = d("break_minor") + d("break_major") + d("break_extreme");
+            add("escalation", "Breaks by a player who broke in the last 6 weeks (%)", breaks > 0 ? 100.0 * d("break_repeat") / breaks : 0.0, 0, 15, 0, 40);
+            add("escalation", "Good events per team a season", d("good"), 2, 5, 0, 12);
+            add("escalation", "Ultimatums per team a season", d("ultimatum"), 0, 1, 0, 3);
+            add("escalation", "Holdouts turned public trade demands (league a season)", d("trade_demand") * teams, 0, 4, 0, 15);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {

@@ -1,5 +1,6 @@
 #include "footballmgmt/story.h"
 #include "footballmgmt/room.h"
+#include "footballmgmt/escalation.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/av_soak.h"
 
@@ -106,7 +107,7 @@ double boiling_point(const World& w, const Player& p)
     double bad = 0;
     auto f = w.files.find(p.id);
     if (f != w.files.end())
-        for (const auto& r : f->second.mood) bad += std::min(0.0, reason_now(w, r));
+        for (const auto& r : f->second.mood) bad += std::min(0.0, reason_now(w, r)) * (1.0 - r.vented); // #6: vented grievances count less
     const double low = std::max(0.0, 10 - trait_of(w, p, "resilience")) + std::max(0.0, 10 - trait_of(w, p, "professionalism"));
     return -bad * (1.0 + B.value("lowTraits", 0.06) * low);
 }
@@ -159,6 +160,8 @@ void press_conference(World& w, const std::string& team, const std::string& mome
     w.pressers.push_back(pc);
 }
 
+bool story_fire(World& w, const std::string& team, const std::string& kind, const std::string& cause, const std::vector<std::string>& people) { return fire(w, team, kind, cause, people); }
+
 void story_week(World& w, int week)
 {
     const Json& E = S(w).at("events");
@@ -178,20 +181,8 @@ void story_week(World& w, int week)
     for (const auto& tm : w.L.teams) {
         const std::string team = tm.id;
         Rng r = w.rng("story/" + team + "/" + std::to_string(week));
-        // boiling points: the most pressured player speaks out
-        const Player* hot = nullptr;
-        double heat = S(w).at("boiling").value("speaksOut", 9.0);
-        for (const Player* p : w.on_team(team, Status::Roster)) {
-            const double b = boiling_point(w, *p) * (in_cast(w, p->id) ? 1.2 : 1.0);
-            if (b >= heat) { heat = b; hot = p; }
-        }
-        if (hot && r.chance(E.at("speaks_out").value("chance", 0.6) * pm)) {
-            std::string why;
-            double worst = 0;
-            for (const auto& m : w.files.at(hot->id).mood)
-                if (reason_now(w, m) < worst) { worst = reason_now(w, m); why = m.cause; }
-            fire(w, team, "speaks_out", "boiling point reached; most of all: " + why, {hot->id});
-        }
+        // #6: good events, breaks in three tiers (venting, a cool-off in odds), causes, the holdout ladder
+        escalation_week(w, team, pm);
         // streaks and the hot seat
         const int st = streak(w, team);
         if (st <= -E.at("hot_seat").value("streak", 3) && r.chance(E.at("hot_seat").value("chance", 0.5) * pm)) {
