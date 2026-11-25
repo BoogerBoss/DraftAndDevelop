@@ -23,6 +23,11 @@ double tone_mult(const World& w, const std::string& team, bool win); // how wins
 
 // --- approval (5 groups, 0-100 inside; labels and trends outside)
 void approval_week(World& w, const std::string& team);
+// #41: a media reason (an event that fades; results and the PR director are standing reasons refreshed weekly).
+void media_reason(World& w, const std::string& team, double size, const std::string& cause, int fadeWeeks = 8, const std::string& kind = "event");
+// #41: the readings behind the Players and Staff groups (-100..100 ties, weighted) and each group's Why? lines.
+double staff_tie_reading(const World& w, const std::string& team);
+std::vector<std::pair<std::string, double>> approval_why(const World& w, const std::string& team, const std::string& group);
 std::string approval_label(const World& w, double value);
 std::string approval_trend(const World& w, const std::string& team, const std::string& group); // up | down | steady
 

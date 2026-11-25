@@ -4,6 +4,7 @@
 #include "footballmgmt/talks.h"
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/escalation.h"
+#include "footballmgmt/culture.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
@@ -1057,6 +1058,24 @@ void take_season_snapshot(World& w)
         for (const auto& [k, v] : w.soakEsc) ej[k] = v;
         s["esc6"] = ej;
     }
+    // #41 approval groups (now): each group's spread across the five words, players vs buy-in
+    {
+        Json aj = Json::object();
+        std::map<std::string, std::map<std::string, int>> words;
+        int split = 0, n = 0;
+        for (const auto& t : w.L.teams) {
+            const TeamFile& tf = w.teams.at(t.id);
+            for (const char* g : {"owner", "fans", "players", "staff", "media"})
+                if (tf.approval.count(g)) words[g][approval_label(w, tf.approval.at(g))]++;
+            if (tf.approval.count("players")) {
+                ++n;
+                split += approval_label(w, tf.approval.at("players")) != approval_label(w, tf.locker.buyIn);
+            }
+        }
+        for (const auto& [g, m] : words) aj[g + "Words"] = static_cast<double>(m.size());
+        aj["playersVsBuyIn"] = n ? 100.0 * split / n : 0.0;
+        s["approval41"] = aj;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1699,6 +1718,15 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("escalation", "Good events per team a season", d("good"), 2, 5, 0, 12);
             add("escalation", "Ultimatums per team a season", d("ultimatum"), 0, 1, 0, 3);
             add("escalation", "Holdouts turned public trade demands (league a season)", d("trade_demand") * teams, 0, 4, 0, 15);
+        }
+        // #41 approval groups
+        if (snaps.size() >= 2 && snaps.back()->contains("approval41")) {
+            auto AP = [](const char* k) { return [k](const Json& s) { return s.contains("approval41") ? s.at("approval41").value(k, 0.0) : 0.0; }; };
+            for (const char* g : {"players", "staff", "media"}) {
+                const std::string k = std::string(g) + "Words";
+                add("approval", std::string("Words in use league-wide: ") + g + " (of 5)", avg([k](const Json& s) { return s.contains("approval41") ? s.at("approval41").value(k, 0.0) : 0.0; }), 3, 5, 1, 5);
+            }
+            add("approval", "Teams whose Players word differs from buy-in's (%)", avg(AP("playersVsBuyIn")), 15, 60);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {

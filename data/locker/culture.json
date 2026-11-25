@@ -30,7 +30,7 @@
   // a trend arrow. Weekly: players = locker-room buy-in; the others move toward a target from the season's
   // win share against expectations (owner, fans), stability and buy-in (staff), and results plus noise from
   // incidents (media), by `pace` a week.
-  "approval": { // the words: display/ladders.json "attitude" (#24 ladder C)
+  "approval": { "staffResults": 20, "firedColleague": -10, "mediaResults": 35, "mediaOnFans": 0.1, "readingScale": 1.2, // the words: display/ladders.json "attitude" (#24 ladder C)
                 "pace": 0.15, "incidentMedia": 4, "trendDeadband": 1.5 },
   // Team identity (S8): earned, never declared. At each season's end each identity's fit (0-1) over the last
   // `window` seasons; intensity += (fit - 0.5) x gain, decays toward 0; shown as emerging (>= emerging),

@@ -33,6 +33,7 @@ bool in_cast(const World& w, const std::string& id) { return std::find(w.cast.be
 void approval_add(World& w, const std::string& team, const std::string& group, double by)
 {
     if (by == 0 || !w.teams.count(team)) return;
+    if (group == "media") { media_reason(w, team, by, "A story in the news"); return; } // #41: media is fading reasons
     auto& a = w.teams.at(team).approval;
     a[group] = std::clamp((a.count(group) ? a[group] : 50.0) + by, 0.0, 100.0);
 }

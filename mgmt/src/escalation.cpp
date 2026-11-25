@@ -24,6 +24,7 @@ namespace {
 void approval_add(World& w, const std::string& team, const std::string& group, double by) // (as story.cpp's)
 {
     if (by == 0 || !w.teams.count(team)) return;
+    if (group == "media") { media_reason(w, team, by, "A locker-room story"); return; } // #41
     auto& a = w.teams.at(team).approval;
     a[group] = std::clamp((a.count(group) ? a[group] : 50.0) + by, 0.0, 100.0);
 }

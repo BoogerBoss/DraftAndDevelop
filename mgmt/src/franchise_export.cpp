@@ -882,6 +882,19 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if ((t.kind == "practice_fight" || t.kind == "fight_leak") && t.teamId == me && t.day >= w.year.start) fights.push_back(OJson::array({iso_date(t.day), t.kind, t.detail}));
             rel["fights"] = fights;
             j["relationships"] = rel;
+            // #41 "How you're seen" (the Relationships screen's first tab): five words, arrows and Why? lines
+            {
+                OJson seen = OJson::object();
+                const TeamFile& tfm = w.teams.at(me);
+                for (const char* g : {"owner", "fans", "players", "staff", "media"}) {
+                    OJson why = OJson::array();
+                    for (const auto& [c, v] : approval_why(w, me, g)) why.push_back({{"reason", c}, {"sign", v >= 0 ? "+" : "-"}});
+                    const double v = tfm.approval.count(g) ? tfm.approval.at(g) : 50.0;
+                    seen[g] = {{"word", approval_label(w, v)}, {"trend", approval_trend(w, me, g)}, {"why", why},
+                               {"tab", std::string(g) == "players" ? "Locker room" : std::string(g) == "staff" ? "Staff" : ""}};
+                }
+                j["howYoureSeen"] = seen;
+            }
             // #88: open talks (the to-do: the situation, the staff's recommendation and each option's line and
             // likelihood word), the talk log and the meetings, for the sample team
             OJson openTalks = OJson::array(), talkLog = OJson::array(), meet = OJson::array();

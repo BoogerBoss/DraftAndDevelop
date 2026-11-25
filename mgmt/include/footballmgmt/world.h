@@ -540,6 +540,11 @@ struct DirectionChange {
 };
 struct TeamFile {
     std::string id;
+    // #41: media approval as fading event reasons (results, incidents, press, stories, the PR director); the incidents
+    // and firings already turned into reasons
+    std::vector<MoodReason> mediaReasons;
+    int mediaIncidentsSeen = 0;
+    std::size_t firingsSeen = 0;
     // #80 team direction (direction.h): win_now | contending | retool | rebuild | blow_it_up ("" = none: the GM's lean)
     std::string direction, directionRead;        // the real one, the media's read of it
     int directionSince = 0;                      // the season a Rebuild / Blow it up was declared (the owner's patience)

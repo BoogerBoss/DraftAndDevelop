@@ -357,3 +357,29 @@ week in place of the single "speaks out".
 - **Export:** franchise-locker.json `pressure` (Settled, Frustrated, Close to speaking out, from the true pressure:
   the fog on it is the morale read, not built separately) and `causes` (stage: Talk in the room, Growing, Ready to
   act).
+
+## G7 #41 Approval groups
+
+Code in `culture.cpp approval_week` (`media_reason`, `staff_tie_reading`, `approval_why`); settings in
+`data/locker/culture.json` `approval`.
+- **Owner and fans unchanged:** his standing, and fan confidence.
+- **Players** = 50 + buy-in's "you" line / 2. It isn't paced any more: the ties move slowly already.
+- **Staff** = 50 + the staff's ties with you / 2, head coach ×3, coordinators ×2, everyone else ×1 (the GM and
+  assistant GM left out). The stand-in formula is gone. What moves those ties:
+  - a weekly standing results reason, ±20 at full weight from 6 games;
+  - −10 on every remaining staff member's tie when you fire a coach, fading over 2 seasons.
+  - Budget backing, contracts and hires they wanted need #13 and #16's hooks; they aren't built.
+- **Media** = 50 + fading reasons. The formula is gone. Its reasons:
+  - results, a standing reason refreshed weekly (±35 at full weight);
+  - the PR director's term, standing;
+  - each player incident, −4 × the PR shield, fading over 10 weeks;
+  - every story or press media delta that used to add straight to the number, fading over 8 weeks.
+  When #55's reporters exist, these reasons move onto their ties, weighted by reach (the #55 refinement).
+- **Effects:**
+  - Media nudges fan confidence a tenth of the gap in each month's first game week.
+  - The owner's standing target takes ±0.05 × (staff − 50) and ±0.05 × (media − 50) (the staff-harmony and conduct
+    lines).
+  - Coaches leaving and hiring interest (#16) aren't built, so staff approval acts only through the owner for now.
+  - No group touches free agents (Q5).
+- **Export:** franchise-locker.json `howYoureSeen`: each group's word, arrow and up to six Why? lines (+ / −).
+  Players links to the Locker room tab, Staff to the Staff tab.
