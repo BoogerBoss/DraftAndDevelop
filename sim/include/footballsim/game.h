@@ -17,6 +17,10 @@ struct Rules {
     int quarters = 4;
     Scalar quarter_seconds = 900;
     Scalar overtime_seconds = 600;          // one period; both teams get a possession
+    // A playoff game (GameSetup::playoff) can't end tied: 15-minute periods until someone wins. Both teams get a
+    // possession, then the next score wins; 3 timeouts each for every two periods, the two-minute warning in the
+    // second of each pair, and a coin toss and a kickoff to start each pair.
+    Scalar playoff_overtime_seconds = 900;
     Scalar play_clock = 40;
     Scalar two_minute_warning = 120;        // clock stops at this time left in the 2nd and 4th (0 = none)
     Scalar oob_stops_clock_q2 = 120;        // out of bounds stops the clock inside this much of the 2nd...
@@ -285,11 +289,14 @@ inline SkillRatings backup_of(SkillRatings r, int d = 7)
         *v -= d;
     r.each_technical_split([&](int& v) { v -= d; });
     r.each_mental_split([&](int& v) { v -= d; });
+    r.each_physical_split([&](int& v) { v -= d; });
     return r;
 }
 inline LinemanRatings backup_of(LinemanRatings r, int d = 7)
 {
     for (int* v : {&r.strength, &r.footwork, &r.technique, &r.anticipation, &r.speed, &r.power_moves, &r.finesse_moves, &r.anchor}) *v -= d;
+    r.each_mental_split([&](int& v) { v -= d; });
+    r.each_run_split([&](int& v) { v -= d; });
     return r;
 }
 
@@ -370,6 +377,7 @@ struct Team {
     // returner (a specialist too: fast and elusive) and the units.
     KickerRatings kicker;
     KickerRatings punter;
+    int long_snap = -1; // the long snapper's long snap (#89 T3-30; -1 = not supplied, plays as 75)
     SkillRatings returner = returner_ratings();
     GamePlanDials plan; // the game plan's dials (above)
     // The special-teams core (backlog #48): eight backups - linebackers, safeties, receivers - who
@@ -412,6 +420,39 @@ struct StyleLine {
     Scalar before_contact = 0;
     // Returners: punts he fielded or fair-caught (not the ones let go), and the fair catches.
     int punts_fielded = 0, fair_catches = 0;
+};
+
+// One player's box-score line for a game (per-player stats; the UI review's box score and player pages, #14's data
+// hub): credited from each play's PassReport at the same point the team's TeamStats are, so a team's lines add up
+// to its totals (passing, rushing, receiving, sacks, interceptions). Not on a play a penalty wipes out, nor on a
+// two-point try. Indexed like PlayerLoad (Person). The kicker and the punter aren't people on that roster, so their
+// lines are Game::kicker_line / punter_line; returns go on the returner's own line.
+constexpr int kFgBands = 5; // field goals by distance: 0-19, 20-29, 30-39, 40-49, 50+ (the NFL box score's)
+int fg_band(int distance);
+struct StatLine {
+    // Passing (the QB): attempts (throwaways count, as the team's), completions, yards, touchdowns, interceptions
+    // thrown; sacks taken and the yards lost.
+    int pass_att = 0, completions = 0, pass_yards = 0, pass_td = 0, ints_thrown = 0, sacked = 0, sack_yards = 0;
+    // Rushing: designed runs, keeps, sneaks and scrambles.
+    int rush_att = 0, rush_yards = 0, rush_td = 0;
+    // Receiving: targets (throws at him, not throwaways), catches, yards, touchdowns.
+    int targets = 0, receptions = 0, rec_yards = 0, rec_td = 0;
+    int fumbles_lost = 0; // the ball carrier's (or the receiver's, after the catch)
+    // Defence: tackles (solo and the assist apart), sacks, pressures (the rusher who got there first), pass
+    // breakups, interceptions, missed tackles, forced fumbles.
+    int tackles = 0, assists = 0, sacks = 0, pressures = 0, pass_breakups = 0, interceptions = 0, missed_tackles = 0, forced_fumbles = 0;
+    int snaps = 0; // offence or defence snaps (PlayerLoad's, the same count)
+    // Kicking (the kicker's line): field goals attempted and made, by distance band (fg_band) and in all, the
+    // longest made; extra points. A blocked kick or a bad snap with no kick is an attempt, as the team's.
+    int fg_att = 0, fg_made = 0, fg_long = 0, xp_att = 0, xp_made = 0;
+    std::array<int, kFgBands> fg_att_by{}, fg_made_by{};
+    // Punting (the punter's line): punts, gross yards (the line to where it came down), net yards (the line to
+    // where the receivers took over, as the team's punt_net_sum), the longest, inside the 20 (taken over at their
+    // 19 or closer, not on a return touchdown or a muff), touchbacks, blocked.
+    int punts = 0, punt_yards = 0, punt_net = 0, punt_long = 0, punts_in20 = 0, punt_touchbacks = 0, punts_blocked = 0;
+    // Returns (the returner's line): kickoff and punt returns (a fielded kick run back, touchdowns too), their
+    // yards (the run after the catch) and touchdowns; fair catches.
+    int kick_ret = 0, kick_ret_yards = 0, kick_ret_td = 0, punt_ret = 0, punt_ret_yards = 0, punt_ret_td = 0, fair_catches = 0;
 };
 
 struct PlayerLoad {
@@ -557,6 +598,9 @@ public:
     // each team's offense and defence have played.
     const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
     const StyleLine& style(int team, int person) const { return style_[std::size_t(team)][std::size_t(person)]; } // #74 style stats
+    const StatLine& player_line(int team, int person) const { return line_[std::size_t(team)][std::size_t(person)]; } // per-player stats
+    const StatLine& kicker_line(int team) const { return spec_line_[std::size_t(team)][0]; } // field goals, extra points
+    const StatLine& punter_line(int team) const { return spec_line_[std::size_t(team)][1]; } // punts
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
     int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
     // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
@@ -641,8 +685,14 @@ private:
     void energy_rest(Scalar amount);
     void energy_halftime();
     int stamina_of(int team, int person) const;
+    int recovery_of(int team, int person) const; // #89 C: energy back between plays (stamina until supplied)
     std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
     std::array<std::array<StyleLine, kPeople>, 2> style_{};
+    std::array<std::array<StatLine, kPeople>, 2> line_{}; // per-player stats
+    std::array<std::array<StatLine, 2>, 2> spec_line_{};  // [team][0 the kicker, 1 the punter]
+    void credit_field_goal(int team, const FieldGoalResult& fg, int distance, bool extra_point);
+    void credit_return(int receiving, const KickReport& kr, bool punt);
+    void credit_players(const PassReport& rep, int gained); // per-player stats for a play that stands
     void style_play(const PassReport& rep); // the style stats for this play (#74)
     // Resilience (section 26): each person's dip - snaps left and points - and each play-caller's
     // ([team][0 the head coach on offence, 1 the coordinator on defence]: calls left and points).

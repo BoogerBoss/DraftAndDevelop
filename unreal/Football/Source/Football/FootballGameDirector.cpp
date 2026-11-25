@@ -796,7 +796,8 @@ void AFootballGameDirector::ShowHud() const
 
 	// Scoreboard.
 	const int32 Clock = FMath::Max(0, int32(S.clock));
-	const FString Period = S.quarter >= 5 ? TEXT("OT") : FString::Printf(TEXT("Q%d"), S.quarter);
+	// (A playoff game's later overtime periods: OT2, OT3, ...)
+	const FString Period = S.quarter >= 6 ? FString::Printf(TEXT("OT%d"), S.quarter - 4) : S.quarter == 5 ? FString(TEXT("OT")) : FString::Printf(TEXT("Q%d"), S.quarter);
 	const int32 Yl = S.yardline;
 	const FString Spot = Yl == 50 ? TEXT("midfield") : (Yl < 50 ? FString::Printf(TEXT("own %d"), Yl) : FString::Printf(TEXT("opp %d"), 100 - Yl));
 	const FString ToGo = Yl + S.distance >= 100 ? TEXT("goal") : FString::FromInt(S.distance);

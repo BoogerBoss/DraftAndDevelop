@@ -105,3 +105,65 @@ About 30 steps. Each step is one commit:
 
 The movement step (13-15) and the new mechanics (moving throws, pump fakes, busts, pre-snap calls, freelancing) take
 the most work. The rest are mostly an existing rule reading a new number.
+
+## Design calls found while building (Rob to decide)
+
+- **The pump fake (step F, 2026-11-24).** The play-fake half of F is built (it stretches the play-action bite).
+  The pump fake is a new AI decision with no NFL frequency target in the research, so it waits on these calls:
+  1. **When the AI pumps:** for example, when his read is covered by a zone defender sitting in the window and
+     the next read is behind that defender (a deep route over him, a double move). Or only on called
+     double-move concepts?
+  2. **How often:** what share of dropbacks should have a pump (a target to tune to)?
+  3. **What it costs:** how long the pump takes (about 0.25-0.35 s), and whether he can pump twice.
+  4. **Who reacts and how:** zone and deep defenders whose eyes are on the QB break toward the pump as if it
+     were a throw, with odds set by their recognition against his play fake. Man defenders ignore it?
+  5. **The controller button** for a human QB in Unreal (held off as you asked).
+- **How much a pass bust should hurt (step G, 2026-11-24).** Busts are built (rulebook 34): routes cut short,
+  missed pickups, run fits out of their gap, contain lost on a boot. The run fits cost the defence (+0.16 yards a
+  carry at scheme 30), but the pass busts barely cost the offence: the QB sees a short route and goes elsewhere,
+  and pickups only matter against a blitz. Two choices would make them bite:
+  1. **A timing throw to the drawn spot:** on an anticipation throw (before the break) the QB throws to where the
+     route should be, so a busted route is an incompletion or a pick.
+  2. **A blown base block:** a lineman's bust can also be the wrong man in his base protection, freeing his own
+     rusher (today only his pickup is missed). This would be a big swing (a free rusher is often a sack), so the
+     odds would need a target.
+- **The defence's check against motion (step H, 2026-11-24).** The Mike's and safeties' calls are built as
+  alignment errors (rulebook 35). A missed check against motion isn't: motion only tells the QB man or zone today,
+  and no defender adjusts to it (a man defender travelling, a zone bumping over). The defence's motion
+  adjustments come first; then a poor caller can miss them.
+
+- **Tier 2 status (2026-11-24).** Built: 17 catch in traffic (5a30012), 24 break sack (85d5638), 25 break
+  tackle / leg drive / stiff arm (39e4fde), 22 speed rush (56aeccb), 21 double teams (a6b7059), 23 lead block
+  (23f5df3), 26-27 hustle and blocking in space (448f6be), 16 jumping reach (6a45136). Left: 13-15, below.
+- **Agility, change of direction and acceleration (13-15).** Held for Rob: this changes every player's body, so
+  every tuning target moves. The calls first:
+  1. **What each moves in the body:** acceleration = how fast he gets to top speed (his drive force at low speed);
+     change of direction = how much speed he keeps through a cut at full speed (traction / turn rate); agility =
+     quick lateral steps at low speed (the jukes' and a mirror's first step). Is that the split you want?
+  2. **Who reads them:** everyone (linemen too, for pulls and the rush's get-off), or the skill players first?
+  3. **How wide:** how much faster to top speed is a 99 than a 50 (e.g. 0.3 s over 10 yd)?
+  4. **The retune:** today speed and "speed + acceleration" (rushers) carry all of it. Splitting them means
+     re-tuning yards a carry, separation and sacks afterwards - one step on its own, with a full league check.
+- **Not built, found in tier 2:** batted balls at the line and kick blocks as contests (jumping reach reads only the
+  catch point; kicks block at a flat rate); a tight end's lead (H-back iso, kick-out: tight ends seal, so lead
+  block is the fullback's only).
+- **The bubble screen (found in 26-27).** 1.3 yards an attempt in the play test, and its stalk blocks barely matter
+  (blocking in space 30 / 95 moves it 0.01). Its stalkers seldom wall the man who makes the tackle. Worth a look
+  of its own.
+
+- **Tier 3 status (2026-11-25).** All built: 30 long snap (fd9df65), 31 returns (34ce2b8), 32 jukes (67474cf),
+  28-29 hand fighting and route squeeze (06fe746).
+- **Tier 3 findings.**
+  - **At game level, three ratings move nothing measurable at +20:**
+    - Returns: at 75 a returner already misjudges little, and lost muffs are rare (a muff is only lost with a
+      coverer within 3 yd).
+    - Jump cut: a tackler near the line arrives under control, and the miss chance sits at its 2% floor.
+    - Route squeeze: with even speeds the defender mirrors his man, so the cap only bites against a faster receiver.
+  - **Jump cut and the movement step:** its natural home is the cut in the hole, which belongs with the movement
+    ratings (13-15). Worth folding into that design.
+  - **The 2% miss floor:** the tackle model's floor hides every carrier rating near the line, not just the jump
+    cut. Worth a look when the movement step retunes carries.
+  - **Long snap:** +20 takes 0.019 missed field goals a game off (t 2.6). Bad snaps only happen below 75.
+- **Not built, found in tier 3:**
+  - Special-teams tackles and returns in the per-player stats (rulebook 32).
+  - The route squeeze's sideline pin: today it's a speed cap anywhere downfield.

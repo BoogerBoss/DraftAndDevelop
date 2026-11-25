@@ -1,8 +1,8 @@
 // The QB in the pocket (docs/research/football-philosophy/12-deep-qb-reads.md 7.1-7.3): step up,
 // escape, scramble, throw it away, slip a sack. Read engine only (the classic QB keeps his slide).
 //
-// Ratings: pocket presence is its own rating (QbRatings::pocket, #34 fix pass); throw on the run,
-// break sack use decisions or league-average 0.5 as noted; the tendencies (scramble, throw away) are
+// Ratings: pocket presence is its own rating (QbRatings::pocket, #34 fix pass); throw on the run (#89 E) and
+// break sack (#89 T2-24) are the QB's own; the tendencies (scramble, throw away) are
 // QbRatings::scramble / throw_away (#74).
 
 #include "footballsim/passplay.h"
@@ -26,6 +26,7 @@ Vec2 steer_to(Vec2 from, Vec2 to, Scalar slow_radius)
 
 constexpr Scalar kSpeedFactor = Scalar(0.25); // QB speed 70 until QBs have a speed rating
 constexpr Scalar kBreakSack = Scalar(1.5); // (#34 step 4, T: 0.5 -> 0.7, slipping 0.15 -> 0.19 at 75, for the flatter line's sacks; Rob 2026-11-22 re-centre after league-average scrambles: 0.7 -> 1.3, 0.31; QB realism Q2 later reads: 1.5, 0.35)
+constexpr Scalar kBreakSackR = Scalar(0.8); // #89 T2-24: + 0.8 x (break sack - 0.75) on the slip roll
 constexpr Scalar kScrambleChance = Scalar(0.2); // per check at tendency 10 (Rob 2026-11-22: 10 scrambles at the league average; pass timing rework 0.6 -> 0.2 once the interior held and the lane ahead opened)
 constexpr Scalar kScrambleLane = Scalar(2.5);   // yd: nobody this close to the spot 5 yd ahead
 constexpr Scalar kScrambleMid = Scalar(2.0);   // yd: ...and nobody this close to the spot halfway there
@@ -58,12 +59,21 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
             if (b.is_down() || held_by_blocker(rushers[k])) continue;
             const Vec2 to_q = q.pos - b.pos;
             const Scalar d = length(to_q);
-            if (d < yards(2) && dot(b.vel - q.vel, normalized_or(to_q, {-1, 0})) > 2) threat = static_cast<int>(k);
+            // #89 B: he feels it at 2 + 2 x (pocket presence - 0.75) yd (2.5 at 99, 1.3 at 40).
+            if (d < yards(2 + 2 * (r - Scalar(0.75))) && dot(b.vel - q.vel, normalized_or(to_q, {-1, 0})) > 2) threat = static_cast<int>(k);
         }
         if (threat >= 0) {
             const Scalar away = w_.body(rushers[std::size_t(threat)]).pos.y >= q.pos.y ? Scalar(-1) : Scalar(1);
             const Vec2 lanes[5] = {{0, away}, {Scalar(0.7), Scalar(0.7) * away}, {1, 0}, {Scalar(0.7), -Scalar(0.7) * away}, {0, -away}};
+            // #89 B: under 75 pocket presence, with chance 1.2 x (0.75 - pocket presence) (0.42 at 40) he bails
+            // backwards and away instead of finding a lane.
+            if (r < Scalar(0.75) && rng01() < Scalar(1.2) * (Scalar(0.75) - r)) { // (no roll at 75+: the even league's stream stays put)
+                escape_ = true;
+                escape_dir_ = Vec2{-Scalar(0.7), Scalar(0.7) * away};
+                report_.escaped = true;
+            }
             for (const Vec2& lane : lanes) {
+                if (escape_) break;
                 bool open = true;
                 for (BodyId id : rushers) {
                     const Vec2 rel = w_.body(id).pos - q.pos;
@@ -103,9 +113,12 @@ Input PassPlay::pocket_ai(Input move, Scalar set, bool steps_done)
         if (usual || early) { // T: the research waits for his first step to pass after an escape
             const Vec2 dir = escape_ ? normalized_or(escape_dir_ + Vec2{1, 0}, {1, 0}) : Vec2{1, 0};
             const Vec2 spot = q.pos + dir * yards(5), mid = q.pos + dir * yards(2.5);
+            // #89 B: under 75 pocket presence he misjudges the lane: it needs only x(1 - (0.75 - pocket presence))
+            // of the room (0.65 at 40), so he runs into the crowd.
+            const Scalar judge = 1 - max(Scalar(0), Scalar(0.75) - r);
             bool open = true;
             for (const Body& b : w_.bodies())
-                if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) || length(b.pos - mid) < yards(kScrambleMid))) open = false; // T: research 5 yd; the midpoint too (Rob 2026-11-22: he was run down on the way)
+                if (b.side == Side::Defense && !b.is_down() && (length(b.pos - spot) < yards(kScrambleLane) * judge || length(b.pos - mid) < yards(kScrambleMid) * judge)) open = false; // T: research 5 yd; the midpoint too (Rob 2026-11-22: he was run down on the way)
             if (open && (!setup_.full_line || nearest_rusher() > yards(kScrambleChase)) && rng01() < kScrambleChance * tendency_lean(setup_.qb.scramble) * (Scalar(0.5) + kSpeedFactor) * (early ? kScrambleEarly * ts : Scalar(1)) * (man_read_ ? kScrambleMan : Scalar(1)) * setup_.scramble_scale) {
                 scramble_ = true;
                 scramble_dir_ = dir;
@@ -173,7 +186,8 @@ bool PassPlay::maybe_throw_away()
 
 // At arm's reach (12 7.3): one roll per rusher to slip him, 0.05 + 0.20 x break sack (0.15 at the
 // league-average 0.5), plus 0.6 x (pocket presence - 0.75) (#34 fix pass: he felt it coming and
-// slid away; at least 0.03); then he's free of that rusher for 0.5 s and escapes.
+// slid away), plus 0.8 x (break sack - 0.75) (#89 T2-24: he shook the hand off; at least 0.03); then he's free of
+// that rusher for 0.5 s and escapes.
 bool PassPlay::slips_sack(BodyId rusher)
 {
     if (setup_.classic_qb) return false;
@@ -181,7 +195,8 @@ bool PassPlay::slips_sack(BodyId rusher)
     if (rusher == slipped_ && tick < slipped_until_) return true;
     if (sack_rolled_[rusher]) return false;
     sack_rolled_[rusher] = true;
-    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)))) return false;
+    if (rng01() >= max(Scalar(0.03), Scalar(0.05) + Scalar(0.20) * kBreakSack + Scalar(0.6) * (unit(setup_.qb.pocket) - Scalar(0.75)) +
+                                  kBreakSackR * (unit(setup_.qb.break_sack_r()) - Scalar(0.75)))) return false;
     slipped_ = rusher;
     slipped_until_ = tick + 30;
     report_.sack_avoided = true;

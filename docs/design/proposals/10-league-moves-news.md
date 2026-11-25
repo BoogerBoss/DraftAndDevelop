@@ -131,7 +131,9 @@ pre-draft, cut-down, deadline; about 90 trades a season counting pick-only deals
 - **How the league learns:** through each team's **published injury report** (04 P3), and through IR moves in the
   transaction log. AI teams bend their reports, so news says "Questionable (ankle)" even when the truth is worse; the
   truth shows when he misses games or goes on IR.
-- **How often they bend** (Rob 2026-11-20: rarely; placeholders): about **1 in 10** listed players is shown one step
+- **Dropped (Rob 2026-11-24): there are no injury-report lies.** Every team lists each player's true status as its
+  doctors read it; the two bullets below are kept for reference only.
+- ~~**How often they bend**~~ (Rob 2026-11-20: rarely; placeholders): about **1 in 10** listed players is shown one step
   better than the truth; two steps about 1 in 100; an Out player is never listed healthy. The chance rises with the
   stakes (a playoff race, a star, a division rival) and a ruthless GM or coach, and falls after being caught. Research
   real "Questionable" play rates before tuning.

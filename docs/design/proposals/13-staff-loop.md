@@ -1,7 +1,119 @@
 # #13 Staff loop — proposal
 
-_Status: proposal for Rob's review (2026-11-18). Group 8 of the implementation order. Not current until approved.
-Every number is a placeholder to tune._
+_Status: **approved by Rob 2026-11-24** (see Rob's answers; written 2026-11-18, refreshed 2026-11-24). The Refresh section below fits it to
+what's been approved since (#5, #7, #24, #41, #44, #60, #63, #87, #88, #89, the consistency review) and **overrides
+the older sections where they differ**. Group 8, first item. Every number is a placeholder to tune._
+
+## Refresh (2026-11-24)
+**S1. Words.** "Staff mood" is **staff morale** (one word for players and staff, 2026-11-22): morale reasons adding up
+to a level, Happy · Content · Unsettled · Unhappy · Checked out (consistency review 15). Reputation uses #16's ladder for
+every person: Tarnished · Unproven · Respected · Highly rated · Elite (consistency review 16).
+
+**S2. Morale vs his tie with you (#5, #87).** As for players: **morale** is how he feels now (fades in weeks to a
+season); **his tie with you** is what he thinks of you (lasts). Section 1's table splits:
+| Reason | Becomes |
+|---|---|
+| Team results, workload, scheme freedom, location, pride | morale only |
+| Control (promise kept or broken, play-calling given or taken, overruled), respect (raise given or refused, extension), career (passed over, permission refused, clinic granted) | **both**: a short morale part and a lasting reason on his tie with you, sized together (#87's rule) |
+| Colleagues (liked or disliked people on the staff) | **coach-to-coach ties** in #5's store; a Hostile colleague is a morale reason |
+
+**S3. Player ↔ coach ties get their sources now** (overrides old Q13 "later"): #87's buy-in reads every player's tie
+with the head coach, so those ties need sources in v1. Sources (placeholders, on #5's scale):
+- **Coach fit** (#87, built into #5): his coaching-style preference against the head coach's style.
+- **Played for him:** a slow + each season together, more if he started.
+- **Developed him:** his position coach's group grew well and he grew with it (+).
+- **Fairness:** benched while playing well, or a favourite kept ahead of him (−), from the depth chart (whoever set it:
+  the head coach if delegated, else you, so the reason lands on the right person's tie).
+- **A coach he liked is fired:** a reason on **his tie with you** (−), by how close he was to that coach.
+- Head coach ties feed buy-in (#87); position coach and coordinator ties feed only that player's morale (a small
+  reason) and his re-signing interest.
+
+**S4. Staff approval (#41, approved).** Staff approval reads the **staff's ties with you**, weighted head coach ×3,
+coordinators ×2, others ×1, **blended with their morale** (half each, placeholder) now that #13 builds morale. This
+replaces old Q8's "influence-weighted mood".
+
+**S5. Coach promises use #7's model** (#7 Q7, approved). Commitments for coaches: play-calling, hiring control, first in
+line for the next rung, a budget or facility item. Judged, kept and broken as #7 (R5's costs on his tie, morale and
+credibility; R9's tolerance).
+
+**S6. Requests use the shared cards (#6 E4, #88).** A raise request's answers: **Pay · Negotiate · Promise (#7) · Talk
+(#88) · Decline**. A release request: **Release · Keep · Talk**. Talk is #88's one-on-one with its approaches and
+likelihood word.
+
+**S7. Odds, not caps (Rob's rule).**
+- **Raise requests:** no "once a season" limit; after a request his odds of asking again drop sharply and recover over
+  about half a season, unless a new trigger appears.
+- **Release requests:** a Checked-out coach's odds of asking at each window (Black Monday, after the draft) instead of
+  "once a year"; a cool-off after each request.
+- **Clinics:** no "one per person per year"; the budget limits them, and a second clinic for the same person in a year
+  grows him half as much (dilution, as #8 M3).
+
+**S8. Contact with other clubs' staff (#60 dropped tampering).** No contact at all during the regular season and no
+back-channel feelers (section 6's tampering line goes). What survives from #60: a pre-window interest word for your
+team and permission to interview after the regular season (as section 6).
+
+**S9. Rumours about other clubs' staff (#63, #55).** "Their OC is unhappy" reaches you through #63's sources (your ties
+with that GM, his agent) and public headlines from #55's reporters, not "your GM's relationship rating".
+
+**S10. AI scales (#44, #80).** The "AI teams" section reads the GM's **philosophy dimensions** (#44, eight on the
+person) in place of the old `fa_spender`, `ruthless` and `loyal` scales, and **team direction** (#80) for clinics (a
+rebuilding team sends young coaches).
+
+**S11. What staff morale touches (one chain, consistency review 24).** The effective-rating chain is **group slider →
+workload stretch → morale → scheme (play-calling and game plan, per coach) → average across sharers**; evaluation
+readers (#28) skip the slider and scheme steps. Because **Influence** is in the chain, an unhappy head coach loses a
+little grip on everything Influence drives: P41's coaching pull, how fast buy-in moves (#87), and the room absorbing
+bad news. No separate rule.
+
+**S12. Personality.** Events change staff morale and ties, never personality (#8 M11's drift limits by age leave
+coaches, all 30+, almost fixed).
+
+**S13. Unchanged:** clinics' kinds and growth (section 3), salaries and the coach market (section 4), promotion
+readiness (section 5), the contact calendar and permissions (section 6, less tampering), long-save inflow (section 7),
+what you see, soak checks and build notes, read through S1–S12.
+
+### Questions (refreshed; these replace the old list at the end)
+1. **Staff morale as a step in the effective-rating chain** (×0.88 Checked out → ×1.03 Happy), shown in Why?
+2. **Player ↔ coach ties get their sources now** (S3: coach fit, played for him, developed him, fairness, a liked coach
+   fired), because buy-in needs them?
+3. **Staff approval = staff ties with you (3/2/1) blended with staff morale** (S4)?
+4. **Coach promises use #7**, and raise and release requests use the shared cards with Talk (S5, S6)?
+5. **Odds instead of limits** for raise requests, release requests and clinics (S7)?
+6. **Contact:** closed through the regular season with no back channels; permission to interview after it; coach trades
+   only when both clubs' seasons are over (S8, section 6)?
+7. **The rest as first recommended:** offsets on (a fired coach's new salary reduces what you owe him), "developed by
+   you" = 2 of his last 3 seasons, staff pay off the cap from the Football staff budget, promotion requests as an FYI
+   with Extend or Promise?
+
+### Suggested backlog items (added by Rob 2026-11-24 as #95 and #96)
+- **#95 Coaching style slider:** the 1–20 Taskmaster ↔ Player's coach style that #87 left to #35, read by coach fit.
+- **#96 Assistant coaches' own ambitions:** coordinators angling for head jobs (interviewing publicly, leaking), with #16.
+
+### Rob's answers (2026-11-24)
+1. **Yes:** staff morale as a step in the effective-rating chain.
+2. **Yes,** plus **scheme fit** from S3b (Rob 2026-11-24); S3b's other suggestions are not taken.
+3. **Yes:** staff approval = staff ties with you (3/2/1) blended with staff morale.
+4. **Yes:** coach promises use #7; requests use the shared cards with Talk.
+5. **Yes:** odds instead of limits.
+6. **Contact once the regular season is over, as in the pros:** any club's coach under contract can be contacted (with
+   permission) as soon as the regular season ends, including a coach whose team is still in the playoffs; **he can't
+   join until his own team's season is done**. No contact before that. (As section 6, confirmed.)
+7. Offsets on: **yes**. Staff pay off the cap: **yes**. Promotion requests as an FYI with Extend or Promise: **yes**.
+   **Staff-hire picks, edited by Rob:** a person who has been on your staff for **3 continuous seasons** and then
+   leaves to become a **head coach or GM** elsewhere earns you **two 3rd-round picks**. Any role on your staff counts
+   (in practice coordinators, directors of player personnel and assistant GMs). Replaces "2 of his last 3 seasons"
+   (section 5, old Q4) and 03 B7's definition. No diversity condition (our fictional league's rule). **#13 approved.**
+
+**S3b. More player ↔ coach tie sources (proposed 2026-11-24; Rob took scheme fit only):**
+- **Coached him before** (college or another club, from career histories, #68): starts the tie from that history.
+- **Scheme fit:** a coordinator whose scheme uses his strengths (+) or misuses him (−), from his role fit in the
+  scheme (#3, #26).
+- **Public words:** what the head coach says about him at a post-game press conference he's delegated (#55, #88 C).
+- **Playing hurt:** made to play hurt when he'd rather sit, or sat when he wanted to play (#33 7c, built), on the tie
+  with whoever made the call.
+- **Practice intensity:** a hard-driving camp wears on low work-ethic players (−) and earns respect from high ones (+)
+  (#22).
+- **A title together:** #5's lasting reason, for coaches too.
 
 ## What exists today
 
@@ -399,7 +511,7 @@ from four streams:
 - **The sim:** the effective rating handed over in `CoachingContext` (sim-integration-notes §3.7) includes the mood
   step. Nothing else crosses the boundary.
 
-## Questions for Rob
+## Questions for Rob (2026-11-18; replaced by the refreshed list at the top)
 1. **Add mood as a step in the effective-rating chain** (slider → stretch → mood → share), at ×0.88–1.03?
    _Recommend: yes. It's small, shows in Why?, and makes mood visible without dominating ratings._
 2. **Offsets:** does a fired coach's new salary reduce what you still owe him? _Recommend: yes, as a rules setting,
