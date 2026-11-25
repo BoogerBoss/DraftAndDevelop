@@ -929,10 +929,16 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     morale; coach promises on #7; requests on the shared cards with Talk; odds not limits; contact with other clubs'
     coaches once the regular season ends (he joins when his team is done); offsets on; staff pay off the cap; promotion
     requests as an FYI; staff-hire picks after 3 continuous seasons.
-14. **Analytics system** (merged with #52, Rob 2026-11-20): analytics staff, in-game advice, win probability, an
-    advanced-stats catalogue, now a full player and team **data hub** with Stats and Advanced areas and tidbits in the
-    weekly opponent and practice reports (proposal 14, draft 2026-11-24), plus #52's scope: one definition of the AI GM's analytics ↔ old school
-    scale, how analytics advice and models are presented, and how much the AI's view trusts the numbers.
+14. **Analytics system** (merged with #52, Rob 2026-11-20; **approved 2026-11-25**, proposals/14-analytics-department.md):
+    - **Staff:** one director of analytics. His quality is his fit × the film and analytics facility.
+    - **Game-day advice:** from the director only. The odds are always exact, and you can turn it on or off.
+    - **No standing order to the head coach:** in simmed games he makes his own calls.
+    - **Public numbers:** win probability and EPA for everyone.
+    - **The data hub:** Stats and Advanced areas with percentile bars, plus tidbits in the weekly opponent and practice
+      reports. The director's quality sets only how insightful the tidbits are. WAR's range is fixed.
+    - **No director:** no advice and no tidbits.
+    - **The GM's analytics scale:** #44's existing analytics ↔ old school scale, with everything it does in one list.
+      AI GMs value players through it.
 15. **Owner model:** grace period for a new hire, standing broken down by area, a visible yearly expectation;
     optional culture goals and goals you can push back on at season start (extends 06 and owner.json).
     **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
