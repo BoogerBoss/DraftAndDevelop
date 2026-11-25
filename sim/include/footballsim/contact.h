@@ -64,6 +64,9 @@ struct ContactStats {
     bool fumbled = false;
     std::array<BodyId, 8> missed_by{}; // the first eight misses: who whiffed (#74 style stats)
     BodyId fumble_by = kNoBody;        // the tackler whose hit forced the fumble (none on a reach)
+    // Who brought him down (per-player stats): the first two still holding him as he went down (the tackle and an
+    // assist), else the last man to get hands on him. kNoBody: nobody (out of bounds, a touchdown, a slide).
+    BodyId tackle_by = kNoBody, assist_by = kNoBody, last_grip = kNoBody;
     bool defense_recovered = false;
     Scalar first_contact_x = -1e9; // field x of the first hands-on contact
     Scalar first_attempt_y = 0;    // field y of the carrier at the first tackle attempt

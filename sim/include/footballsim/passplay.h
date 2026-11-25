@@ -584,6 +584,10 @@ struct PassReport {
     int intercepted_by = -1;       // who picked it off: defender slot 0-6, or 7-10 a rusher (#74 style stats)
     std::array<std::uint8_t, 7> def_missed{}; // missed tackles by defender slot (#74 style stats)
     int ff_by = -1;                // the defender slot whose hit forced a fumble, -1 none or a lineman
+    // Per-player stats: who made the tackle and the assist on the carrier (defender slot 0-6, a rusher 7-10, -1
+    // none: out of bounds, a touchdown, a sack - that's sacked_by), and who broke up the pass (0-6, 7-10 a dropped
+    // lineman's tip; -1 none: a contested ball nobody touched isn't a breakup).
+    int tackle_by = -1, assist_by = -1, pbu_by = -1;
     Scalar air_yards = 0;          // where it was caught, past the line
     Scalar throw_depth = 0;        // where the throw was aimed (yards past the line; throwaways included)
     Scalar yards = 0;              // net gain on the play

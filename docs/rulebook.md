@@ -3393,6 +3393,24 @@ them; `tune --game 1 --log` prints them after the final score.
   yard outside the designed hole, toward the sideline he ran to).
 - **The returner:** punts fielded or fair-caught (not those let go), fair catches.
 
+**Per-player stats** (2026-11-25; the UI review's box score and player pages, #14's data hub; `Game::player_line(team,
+person)`, `StatLine`): each man's box-score line for the game, credited from each play's report at the same point
+the team's stats are (after a flag that wipes the play out; not on a two-point try), so a team's lines add up to its
+totals. Kicks and returns aren't in it yet.
+- **The QB:** attempts (throwaways count, as the team's), completions, yards, touchdowns, interceptions thrown, sacks
+  taken and their yards. A kneel is his carry for -1.
+- **Rushing:** the carrier's attempts, yards and touchdowns: the QB on a scramble, keep or sneak, else the back.
+- **Receiving:** targets (throws at him, not throwaways), catches, yards, touchdowns; lost fumbles go to the carrier.
+- **The defence:**
+  - **Tackles:** the tackle and the assist are the first two still holding the carrier as he goes down; with nobody
+    holding him (a big hit, a torn grip), the last man to get hands on him has the tackle. None on a touchdown, out of
+    bounds or a sack (the sack is the rusher's).
+  - **Sacks, pressures and picks:** sacks; pressures (the rusher who got within 2 yd first); interceptions.
+  - **Pass breakups:** the defender who knocked the ball down, a dropped lineman's tip included. A contested ball
+    nobody touched isn't one.
+  - **Missed tackles and forced fumbles.**
+- **Snaps:** each man's offensive or defensive snaps.
+
 **The soak** (tendencies step 7, 2026-11-22; `tune --soak N [--soak-games G]`, docs/tuning-tendencies.txt): every
 player on both teams gets random tendencies (10 + a bell-curve roll, sd about 3, kept to 1..20), ratings all 75;
 N home teams play G games each. 320 x 10: QBs' depth of target 6.1-9.6 yd (10th-90th 7.2-8.7; real starters

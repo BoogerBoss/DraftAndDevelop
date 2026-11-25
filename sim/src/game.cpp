@@ -556,6 +556,68 @@ void Game::style_play(const PassReport& rep)
     if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
 }
 
+// Per-player stats: the play's lines, credited where the team's stats are (apply, after a flag that wipes it out), so
+// they add up to the team's totals. The QB: attempts, completions, yards and touchdowns, interceptions, sacks; the
+// carrier (the QB on a scramble, keep or sneak, else the back): rushing; the target: receiving; the defence: the
+// tackle and the assist, the sack, the pressure, the breakup, the pick, missed tackles and forced fumbles.
+void Game::credit_players(const PassReport& rep, int g)
+{
+    const int o = lineup_offense_, d = 1 - o;
+    auto& off = line_[std::size_t(o)];
+    auto& def = line_[std::size_t(d)];
+    // A defender's slot (0-6) or a rusher (7-10) to his person.
+    auto dp = [&](int who) { return who < 7 ? def_person(rep, who) : def_lineup_.rush[std::size_t(who - 7)]; };
+    StatLine& qb = off[std::size_t(off_lineup_.qb)];
+    const bool lost = rep.fumbled && rep.defense_recovered;
+    switch (rep.outcome) {
+    case PassOutcome::Sack:
+        ++qb.sacked;
+        qb.sack_yards += -g;
+        if (rep.sacked_by >= 0) ++def[std::size_t(rep.sacked_by < 4 ? def_lineup_.rush[std::size_t(rep.sacked_by)] : def_person(rep, rep.sacked_by - 4))].sacks;
+        if (lost) ++qb.fumbles_lost;
+        break;
+    case PassOutcome::Run: {
+        StatLine& c = off[std::size_t(rep.scramble || rep.qb_keep || rep.sneak ? off_lineup_.qb : off_lineup_.rec[4])];
+        ++c.rush_att;
+        c.rush_yards += g;
+        c.rush_td += rep.touchdown;
+        c.fumbles_lost += lost;
+        break;
+    }
+    case PassOutcome::Complete:
+    case PassOutcome::Incomplete:
+    case PassOutcome::Interception: {
+        ++qb.pass_att;
+        if (rep.outcome == PassOutcome::Interception) ++qb.ints_thrown;
+        if (rep.target >= 0 && rep.target < 5 && !rep.thrown_away) {
+            StatLine& r = off[std::size_t(off_lineup_.rec[std::size_t(rep.target)])];
+            ++r.targets;
+            if (rep.outcome == PassOutcome::Complete) {
+                ++r.receptions;
+                r.rec_yards += g;
+                r.rec_td += rep.touchdown;
+                r.fumbles_lost += lost;
+            }
+        }
+        if (rep.outcome == PassOutcome::Complete) {
+            ++qb.completions;
+            qb.pass_yards += g;
+            qb.pass_td += rep.touchdown;
+        }
+        if (rep.outcome == PassOutcome::Interception && rep.intercepted_by >= 0) ++def[std::size_t(dp(rep.intercepted_by))].interceptions;
+        break;
+    }
+    default: break;
+    }
+    if (rep.tackle_by >= 0) ++def[std::size_t(dp(rep.tackle_by))].tackles;
+    if (rep.assist_by >= 0) ++def[std::size_t(dp(rep.assist_by))].assists;
+    if (rep.pbu_by >= 0) ++def[std::size_t(dp(rep.pbu_by))].pass_breakups;
+    if (rep.pressured && rep.pressure_by >= 0)
+        ++def[std::size_t(rep.pressure_by < 4 ? def_lineup_.rush[std::size_t(rep.pressure_by)] : def_person(rep, rep.pressure_by - 4))].pressures;
+    for (int k = 0; k < 7; ++k) def[std::size_t(def_person(rep, k))].missed_tackles += rep.def_missed[std::size_t(k)];
+    if (rep.fumbled && rep.ff_by >= 0 && rep.ff_by < 7) ++def[std::size_t(def_person(rep, rep.ff_by))].forced_fumbles;
+}
+
 void Game::count_snaps(const PassReport& rep)
 {
     const int o = lineup_offense_, d = 1 - o;
@@ -563,6 +625,7 @@ void Game::count_snaps(const PassReport& rep)
         PlayerLoad& pl = load_[std::size_t(t)][std::size_t(p)];
         ++pl.snaps;
         ++pl.role_snaps[std::size_t(rep.roles[std::size_t(slot)])];
+        ++line_[std::size_t(t)][std::size_t(p)].snaps; // (per-player stats)
     };
     add(o, off_lineup_.qb, 0);
     for (int i = 0; i < 5; ++i) add(o, off_lineup_.rec[std::size_t(i)], 1 + i);
@@ -1373,6 +1436,8 @@ PassSetup Game::setup_for_next()
             ++stats_[std::size_t(o)].plays;
             ++stats_[std::size_t(o)].rush_att;
             stats_[std::size_t(o)].rush_yards -= 1;
+            ++line_[std::size_t(o)][kPersonQB].rush_att; // (the QB's kneel is a carry for -1, as in the NFL's books)
+            --line_[std::size_t(o)][kPersonQB].rush_yards;
             note(setup_.teams[std::size_t(o)].name + " kneel");
             state_.yardline = std::max(1, state_.yardline - 1);
             ++state_.down;
@@ -1911,6 +1976,7 @@ void Game::apply(const PassReport& rep)
     const int g = to_int(rep.yards);
     char buf[160];
     if ((rep.off_foul != Foul::None || rep.def_foul != Foul::None) && live_foul(rep, elapsed)) return;
+    credit_players(rep, g);
 
     // Turnovers first.
     if (rep.outcome == PassOutcome::Interception) {

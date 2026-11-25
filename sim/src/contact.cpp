@@ -464,6 +464,7 @@ void ContactSystem::attempt(Tackler& t, bool from_block)
     }
     t.link = l;
     t.arm = !wrap;
+    stats_.last_grip = t.id;
     (wrap ? stats_.wraps : stats_.arm_tackles)++;
     if (stats_.first_contact_x < -1e8) stats_.first_contact_x = c.pos.x;
 
@@ -674,6 +675,13 @@ void ContactSystem::after_step()
     if (c.is_down()) {
         down_ = true;
         stats_.down_x = c.pos.x;
+        // Who made the tackle (per-player stats): the first two still on him, else the last to grab him.
+        for (const Tackler& t : tacklers_) {
+            if (t.link == kNoLink) continue;
+            if (stats_.tackle_by == kNoBody) stats_.tackle_by = t.id;
+            else if (stats_.assist_by == kNoBody) stats_.assist_by = t.id;
+        }
+        if (stats_.tackle_by == kNoBody) stats_.tackle_by = stats_.last_grip;
         finish_fall();
     }
 }

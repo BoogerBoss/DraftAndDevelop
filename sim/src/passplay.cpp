@@ -1921,6 +1921,7 @@ void PassPlay::release()
             report_.broken_up = true;
             report_.tipped = true;
             report_.ball_play = 4;
+            report_.pbu_by = 7 + k;
             end(PassOutcome::Incomplete);
         }
     }
@@ -2117,6 +2118,7 @@ void PassPlay::resolve_ball()
         if (roll < kJumpInt * (Scalar(0.5) + bs) + kJumpPbu * (Scalar(0.5) + bp)) {
             report_.ball_play = 5;
             report_.broken_up = true;
+            report_.pbu_by = k < 7 ? int(k) : -1;
             end(PassOutcome::Incomplete);
             return;
         }
@@ -2189,6 +2191,11 @@ void PassPlay::resolve_ball()
             if (roll < p_int + p_pbu) {
                 report_.ball_play = 1;
                 report_.broken_up = true;
+                if (di < 7) report_.pbu_by = int(di);
+                else {
+                    const auto li = std::find(dl_.begin(), dl_.end(), ch.id) - dl_.begin();
+                    report_.pbu_by = li < 4 ? 7 + int(li) : -1;
+                }
                 end(PassOutcome::Incomplete);
                 return;
             }
@@ -2276,6 +2283,7 @@ void PassPlay::resolve_ball()
                 if (roll < (p_int + p_pbu) * over) {
                     report_.ball_play = 2;
                     report_.broken_up = true;
+                    report_.pbu_by = int(closest_k);
                     flag_dpi();
                     end(PassOutcome::Incomplete);
                     return;
@@ -3472,6 +3480,17 @@ void PassPlay::end(PassOutcome o)
             if (k >= 0 && k < 7) ++report_.def_missed[std::size_t(k)];
         }
         if (report_.tackling.fumble_by != kNoBody) report_.ff_by = slot_of(report_.tackling.fumble_by);
+        // The tackle and the assist (per-player stats): a defender's slot, or 7-10 a rusher.
+        auto who = [&](BodyId id) {
+            if (id == kNoBody) return -1;
+            if (const int k = slot_of(id); k >= 0) return k;
+            const auto it = std::find(dl_.begin(), dl_.end(), id);
+            return it == dl_.end() ? -1 : 7 + int(it - dl_.begin());
+        };
+        if (!report_.touchdown && o != PassOutcome::Sack) {
+            report_.tackle_by = who(report_.tackling.tackle_by);
+            report_.assist_by = who(report_.tackling.assist_by);
+        }
     }
     if (o == PassOutcome::Run && !report_.scramble) log_stuff();
     if (o == PassOutcome::Sack) report_.yards = w_.body(qb_).pos.x / kMetresPerYard;

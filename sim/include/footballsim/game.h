@@ -418,6 +418,25 @@ struct StyleLine {
     int punts_fielded = 0, fair_catches = 0;
 };
 
+// One player's box-score line for a game (per-player stats; the UI review's box score and player pages, #14's data
+// hub): credited from each play's PassReport at the same point the team's TeamStats are, so a team's lines add up
+// to its totals (passing, rushing, receiving, sacks, interceptions). Not on a play a penalty wipes out, nor on a
+// two-point try. Indexed like PlayerLoad (Person). Kicks and returns aren't in it yet.
+struct StatLine {
+    // Passing (the QB): attempts (throwaways count, as the team's), completions, yards, touchdowns, interceptions
+    // thrown; sacks taken and the yards lost.
+    int pass_att = 0, completions = 0, pass_yards = 0, pass_td = 0, ints_thrown = 0, sacked = 0, sack_yards = 0;
+    // Rushing: designed runs, keeps, sneaks and scrambles.
+    int rush_att = 0, rush_yards = 0, rush_td = 0;
+    // Receiving: targets (throws at him, not throwaways), catches, yards, touchdowns.
+    int targets = 0, receptions = 0, rec_yards = 0, rec_td = 0;
+    int fumbles_lost = 0; // the ball carrier's (or the receiver's, after the catch)
+    // Defence: tackles (solo and the assist apart), sacks, pressures (the rusher who got there first), pass
+    // breakups, interceptions, missed tackles, forced fumbles.
+    int tackles = 0, assists = 0, sacks = 0, pressures = 0, pass_breakups = 0, interceptions = 0, missed_tackles = 0, forced_fumbles = 0;
+    int snaps = 0; // offence or defence snaps (PlayerLoad's, the same count)
+};
+
 struct PlayerLoad {
     Scalar energy = 100, kickoff = 100, cap = 100, low = 100, workload = 0;
     int snaps = 0, engagements = 0, falls = 0;
@@ -561,6 +580,7 @@ public:
     // each team's offense and defence have played.
     const PlayerLoad& load(int team, int person) const { return load_[std::size_t(team)][std::size_t(person)]; }
     const StyleLine& style(int team, int person) const { return style_[std::size_t(team)][std::size_t(person)]; } // #74 style stats
+    const StatLine& player_line(int team, int person) const { return line_[std::size_t(team)][std::size_t(person)]; } // per-player stats
     // The coaches' off games (section 26): points off the head coach's (head) or the coordinator's dials today, 0 none.
     int coach_off(int team, bool head) const { return coach_off_[std::size_t(team)][head ? 0 : 2]; }
     // 0 the head coach, 1 the offensive coordinator, 2 the defensive coordinator.
@@ -648,6 +668,8 @@ private:
     int recovery_of(int team, int person) const; // #89 C: energy back between plays (stamina until supplied)
     std::array<std::array<PlayerLoad, kPeople>, 2> load_{};
     std::array<std::array<StyleLine, kPeople>, 2> style_{};
+    std::array<std::array<StatLine, kPeople>, 2> line_{}; // per-player stats
+    void credit_players(const PassReport& rep, int gained); // per-player stats for a play that stands
     void style_play(const PassReport& rep); // the style stats for this play (#74)
     // Resilience (section 26): each person's dip - snaps left and points - and each play-caller's
     // ([team][0 the head coach on offence, 1 the coordinator on defence]: calls left and points).
