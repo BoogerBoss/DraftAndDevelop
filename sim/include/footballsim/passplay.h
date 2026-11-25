@@ -87,6 +87,10 @@ struct SkillRatings {
     // #89 tier 2 (25): the carrier's stiff arm and leg drive (the card's, was trucking) apart; -1 = not supplied
     // (CarrierRatings, contact.h, says what each falls back to).
     int stiff_arm = -1, leg_drive = -1;
+    // #89 tier 2 (16): jumping reach - how high he gets his hands at the catch point (the contested ball, the
+    // breakup, the high-point pick). -1 = not supplied: 75 (everyone the same height, as before).
+    int jumping_reach = -1;
+    int jump_r() const { return jumping_reach < 0 ? 75 : jumping_reach; }
     template <class F> void each_physical_split(F f)
     {
         for (int* v : {&stiff_arm, &leg_drive})
@@ -95,7 +99,7 @@ struct SkillRatings {
     // The supplied splits (technical / mental), for tiring, off days and backups.
     template <class F> void each_technical_split(F f)
     {
-        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic})
+        for (int* v : {&zone_coverage, &coverage_footwork, &flip_hips, &short_routes, &medium_routes, &deep_routes, &pass_breakups, &interceptions, &catch_traffic, &jumping_reach})
             if (*v >= 0) f(*v);
     }
     template <class F> void each_mental_split(F f) { if (coverage_recognition >= 0) f(coverage_recognition); }

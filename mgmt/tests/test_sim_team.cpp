@@ -116,6 +116,8 @@ TEST_CASE("Sim hookups: the tendencies the sim plays come from the cards (#89 st
     CHECK(t.defenders[0].anticipation == rating(L.w, *cb, "anticipation"));
     CHECK(t.receivers[2].pass_breakups == -1);
     CHECK(t.receivers[2].catch_traffic == rating(L.w, *x, "catch_in_traffic")); // #89 T2-17
+    CHECK(t.receivers[2].jumping_reach == rating(L.w, *x, "jumping_reach")); // #89 T2-16
+    CHECK(t.defenders[0].jumping_reach == rating(L.w, *cb, "jumping_reach"));
     CHECK(t.defenders[0].catch_traffic == -1);
     // the cards' defensive backs are "CB" and "S": the bench has one (the old "DB" check found nobody)
     REQUIRE(!r.person[fsim::kPersonBenchDB].empty());

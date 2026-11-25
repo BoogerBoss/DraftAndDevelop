@@ -1810,6 +1810,12 @@ std::vector<Row> rows()
         up(t.tight_end);
     });
     add("ball tracking", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::ball_tracking));
+    add("jumping reach", "X receiver", "completion", &G::comp, 1, [](Team& t, bool u) { // #89 T2-16 (unsent, 75)
+        auto up = [](SkillRatings& r) { r.jumping_reach = r.jump_r() + 20; };
+        if (!u) { up(t.receivers[2]); return; }
+        for (int i = 0; i < 4; ++i) up(t.receivers[std::size_t(i)]);
+        up(t.tight_end);
+    });
     add("release", "X receiver", "yards an attempt", &G::ypa, 1, rcv(&SkillRatings::release));
     add("anticipation", "X receiver", "completion", &G::comp, 1, rcv(&SkillRatings::anticipation));
     add("coverage recognition", "X receiver", "completion", &G::comp, 1, [](Team& t, bool u) {

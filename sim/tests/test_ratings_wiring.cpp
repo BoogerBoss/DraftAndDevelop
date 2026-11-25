@@ -981,3 +981,44 @@ TEST_CASE("#89 T2-26/27: hustle finishes the run block; a receiver's blocking in
     CHECK(h_hi > h_lo + 0.1);
     CHECK(r_hi > r_lo + 0.15); // (the bubble barely moves: a finding, rulebook 13)
 }
+
+TEST_CASE("#89 T2-16: jumping reach: unsupplied everyone is 75; supplied so, nothing changes")
+{
+    SkillRatings r;
+    CHECK(r.jump_r() == 75);
+    for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2})
+        for (int play : {0, 2, 3, 5, 7, 12})
+            for (int i = 0; i < 6; ++i) {
+                PassSetup a = setup(play, c, 98600 + std::uint64_t(i) * 11 + std::uint64_t(play));
+                PassSetup b = a;
+                for (SkillRatings& k : b.receivers) k.jumping_reach = 75;
+                for (SkillRatings& d : b.defenders) d.jumping_reach = 75;
+                const PassReport ra = PassPlay(a).run(), rb = PassPlay(b).run();
+                CHECK(ra.outcome == rb.outcome);
+                CHECK(ra.yards == rb.yards);
+            }
+}
+
+TEST_CASE("#89 T2-16: jumping reach: the receiver who goes higher wins the contested ball")
+{
+    auto at = [](int rcv, int def) {
+        double att = 0, comp = 0, inc = 0;
+        for (Coverage c : {Coverage::Cover1, Coverage::Cover3, Coverage::Cover2, Coverage::Man2})
+            for (int play = 0; play < 13; ++play)
+                for (int i = 0; i < 60; ++i) {
+                    PassSetup s = setup(play, c, 99200 + std::uint64_t(i) * 29 + std::uint64_t(play) * 7 + std::uint64_t(c) * 401);
+                    for (SkillRatings& k : s.receivers) k.jumping_reach = rcv;
+                    for (SkillRatings& d : s.defenders) d.jumping_reach = def;
+                    const PassReport r = PassPlay(s).run();
+                    if (r.outcome != PassOutcome::Complete && r.outcome != PassOutcome::Incomplete && r.outcome != PassOutcome::Interception) continue;
+                    if (!r.contested) continue;
+                    att += 1;
+                    comp += r.outcome == PassOutcome::Complete;
+                }
+        return comp / att;
+    };
+    const double low = at(45, 90), even = at(75, 75), high = at(90, 45);
+    MESSAGE("contested completion, receivers' / defenders' jumping reach 45/90, 75/75, 90/45: " << low << " / " << even << " / " << high);
+    CHECK(high > even + 0.04);
+    CHECK(low < even - 0.04);
+}

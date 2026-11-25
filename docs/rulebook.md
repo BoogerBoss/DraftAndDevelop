@@ -1495,6 +1495,12 @@ The QB before the read engine, kept for A/B tuning. T throughout.
   spectacular catch 40, 60.8% at 99, and contested ones only 40% / 50% (the off-target contested balls). In games (one
   receiver +20, 4000 paired games): catch in traffic moves completion (t 5.9); spectacular catch alone doesn't
   show at game level (t 0.2) - off-target balls to one receiver are too few.
+- **Jumping reach** (#89 T2-16): who gets his hands higher at the catch point. h = the receiver's jumping reach -
+  the closest defender's (within 2 m); the defender's pick and breakup chances (the swipe below) and the contest's
+  cost to the catch are each x max(0.3, 1 - h). Unsent: 75 for everyone (h = 0, as before). Measured (contested
+  throws, every play, Cover 1 / 2 / 3 / 2-Man): completion 40% with the receivers at 45 against defenders at 90,
+  53% even, 69% at 90 against 45. Batted balls at the line and kick blocks aren't contests in the sim yet (kicks
+  block at a flat rate), so they don't read it.
 - **Receiver at the ball:**
   - **Contest:** every defender within 2 m contests it (the sum x the catch window of section 31's round 2: less for a route runner on a short throw, more for a good cover man). The closest gets a swipe first:
     breakup weight x (0.08 + 0.3 x pass breakups) x (1 - 1.2 x (the receiver's catch in traffic - 0.75))
@@ -3397,7 +3403,7 @@ not on its own.
 | 4 | Change of direction | Turning hard at full speed: a cutback, a deep out, a safety reversing, a returner zig-zagging | Not wired yet (#89 T2-14) |
 | 5 | Balance | Staying up in contact | Read in 16, 18 |
 | 6 | Strength | Raw power everywhere | Read in 16, 17, 18 |
-| 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Not wired yet (#89 T2-16) |
+| 7 | Jumping reach | High balls, breakups at the catch point, batted balls, kick blocks | Read in 15: the catch point (#89 T2-16). Batted balls and kick blocks: not built |
 | 8 | Stamina | What a play costs him in energy | Read in 25 |
 | 9 | Toughness | Less wear per hit; plays through an in-game injury | Management only (injuries). On the field: later (#93) |
 | 10 | Recovery | Energy back between plays (in game) and through the week | Management (weekly). In game: read in 25 (the rate energy comes back between plays) |

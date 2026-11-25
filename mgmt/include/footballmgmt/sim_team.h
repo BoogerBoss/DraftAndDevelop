@@ -103,6 +103,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     }
     else s.catch_traffic = x.r("catch_in_traffic"); // #89 17: the fight for it; spectacular catch keeps the acrobatic ball
     s.ball_tracking = x.r("ball_tracking");
+    s.jumping_reach = x.r("jumping_reach"); // #89 T2-16
     s.weight = x.kg();
     s.elusiveness = clamp100(x.avg({"spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"}));
     s.break_tackle = x.r("break_tackle");

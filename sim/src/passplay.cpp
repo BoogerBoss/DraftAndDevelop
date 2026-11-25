@@ -127,6 +127,10 @@ constexpr Scalar kAlignErr = Scalar(0.15), kAlignOff = Scalar(2.5);
 constexpr Scalar kLoaf = Scalar(0.85);
 // #89 17: spectacular catch on the acrobatic ball (off target, adjusted to): its costs x(1 - kAcrobatic x (r - 0.75)).
 constexpr Scalar kAcrobatic = Scalar(1.2);
+// #89 T2-16: at the catch point the receiver's jumping reach against the closest defender's (h = the difference,
+// -1..1): the defender's breakup and pick x(1 - kJumpEdge x h), the contest's cost to the catch x(1 - kJumpEdge x h),
+// each at least x0.3.
+constexpr Scalar kJumpEdge = Scalar(1.0);
 // #89 T2-26/27: a blocker downfield finishes his block - its hold x(1 + kFinish x (hustle - 0.75)), at least 0.5 -
 // and a receiver's block in space holds x(1 + kSpace x (blocking in space - 0.6)) and never lets him go with
 // chance + kSpaceNever x (blocking in space - 0.6) (0.6: the sim's default blocking, so an unsent one plays as before).
@@ -2248,6 +2252,8 @@ void PassPlay::resolve_ball()
                 flag_defense(Foul::DefensivePI);
                 report_.def_foul_x = max(Scalar(1), ball_target_.x / kMetresPerYard);
             };
+            const Scalar hgt = closest_k < 7 ? unit(setup_.receivers[ri].jump_r()) - unit(setup_.defenders[closest_k].jump_r()) : Scalar(0);
+            const Scalar over = max(Scalar(0.3), 1 - kJumpEdge * hgt); // (#89 T2-16: who goes higher)
             if (closest_k < 7) {
                 const Scalar weight = (2 - closest) / 2;
                 const Scalar bs = unit(setup_.defenders[closest_k].pbu_r()); // #89 C: the swat reads breakups...
@@ -2257,13 +2263,13 @@ void PassPlay::resolve_ball()
                 // #34 fix pass: the receiver fights for it - x(1 - 1.2 x (his ball skills - 0.75)).
                 const Scalar p_pbu = (2 - hk) * weight * (Scalar(0.08) + Scalar(0.3) * bs) * (1 - Scalar(1.2) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))); // (#89 17: catch in traffic) // T: 0.1 + 0.35: passes defensed 12.1% of attempts, NFL ~11
                 const Scalar roll = rng01();
-                if (roll < p_int) {
+                if (roll < p_int * over) {
                     report_.ball_play = 2;
                     report_.intercepted_by = int(closest_k);
                     end(PassOutcome::Interception);
                     return;
                 }
-                if (roll < p_int + p_pbu) {
+                if (roll < (p_int + p_pbu) * over) {
                     report_.ball_play = 2;
                     report_.broken_up = true;
                     flag_dpi();
@@ -2292,7 +2298,7 @@ void PassPlay::resolve_ball()
             // the off-target and adjust costs x(1 - kAcrobatic x (ball skills - 0.75)).
             const Scalar acro = setup_.receivers[ri].catch_traffic < 0 ? Scalar(1) : max(Scalar(0.2), 1 - kAcrobatic * (unit(setup_.receivers[ri].ball_skills) - Scalar(0.75)));
             const Scalar p = Scalar(0.94) + Scalar(0.05) * unit(setup_.receivers[ri].hands)
-                - min(air > 15 ? kDeepContestMax : Scalar(0.5), contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
+                - min(air > 15 ? kDeepContestMax : Scalar(0.5), over * contest * mid_brave * max(Scalar(0.03), Scalar(0.18) + Scalar(0.3) * best_bs - Scalar(0.35) * (unit(setup_.receivers[ri].traffic_r()) - Scalar(0.75))) * (air > 15 ? kDeepContest : Scalar(1)))
                 - track * min(kDeepDropMax, kDeepDrop * max(Scalar(0), air - 15))
                 - (ball_speed > 24 ? Scalar(0.025) : Scalar(0)) - acro * Scalar(0.07) * (1 - placed) * (1 - placed) // a true fastball (T: at 21 m/s nearly every throw paid it)
                 // A ball he had to adjust to (behind him, away from his path) is harder to hold.
