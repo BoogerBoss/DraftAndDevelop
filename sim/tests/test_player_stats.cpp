@@ -121,3 +121,61 @@ TEST_CASE("per-player stats: who gets them - the QB passes, the back runs, recei
         CHECK(def_pressures > 0);
     }
 }
+
+TEST_CASE("per-player stats: kicks and returns add up to the team's totals")
+{
+    int fg = 0, punts = 0, kr = 0, pr = 0, xp = 0, in20 = 0;
+    for (bool fast : {false, true})
+        for (std::uint64_t seed : {11ull, 4242ull, 90210ull, 31337ull, 5ull, 606ull}) {
+            GameSetup gs;
+            gs.seed = seed;
+            gs.fast.on = fast;
+            Game g(gs);
+            g.play_all();
+            for (int t = 0; t < 2; ++t) {
+                const TeamStats& ts = g.stats()[std::size_t(t)];
+                const StatLine& k = g.kicker_line(t);
+                const StatLine& p = g.punter_line(t);
+                CHECK(k.fg_att == ts.fg_att);
+                CHECK(k.fg_made == ts.fg_made);
+                int ba = 0, bm = 0;
+                for (int b = 0; b < kFgBands; ++b) {
+                    ba += k.fg_att_by[std::size_t(b)];
+                    bm += k.fg_made_by[std::size_t(b)];
+                    CHECK(k.fg_made_by[std::size_t(b)] <= k.fg_att_by[std::size_t(b)]);
+                }
+                CHECK(ba == k.fg_att);
+                CHECK(bm == k.fg_made);
+                CHECK(k.xp_made <= k.xp_att);
+                CHECK(k.xp_att <= ts.touchdowns);
+                CHECK(p.punts == ts.punts);
+                CHECK(p.punt_net == ts.punt_net_sum);
+                CHECK(p.punts_in20 + p.punt_touchbacks <= p.punts);
+                CHECK(p.punt_long * p.punts >= p.punt_yards);
+                if (p.punts > p.punts_blocked) CHECK(p.punt_yards > 0);
+                // the kicker and punter aren't on the people's lines; the returns are (the returner's)
+                int krs = 0, prs = 0;
+                for (int q = 0; q < kPeople; ++q) {
+                    const StatLine& l = g.player_line(t, q);
+                    CHECK(l.fg_att == 0);
+                    CHECK(l.punts == 0);
+                    krs += l.kick_ret;
+                    prs += l.punt_ret;
+                }
+                CHECK(krs == ts.kick_returns);
+                fg += k.fg_att;
+                punts += p.punts;
+                kr += krs;
+                pr += prs;
+                xp += k.xp_att;
+                in20 += p.punts_in20;
+            }
+        }
+    MESSAGE("over the games: field goals " << fg << ", extra points " << xp << ", punts " << punts << " (" << in20 << " inside the 20), kick returns " << kr
+                                         << ", punt returns " << pr);
+    CHECK(fg > 0);
+    CHECK(punts > 0);
+    CHECK(kr > 0);
+    CHECK(pr > 0);
+    CHECK(in20 > 0);
+}

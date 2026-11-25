@@ -1040,6 +1040,53 @@ void Game::st_after_kick()
     ++stats_[std::size_t(rcv)].st_snaps;
 }
 
+int fg_band(int distance)
+{
+    return distance < 20 ? 0 : distance < 30 ? 1 : distance < 40 ? 2 : distance < 50 ? 3 : 4;
+}
+
+// Per-player stats: a field goal or extra point on the kicker's line.
+void Game::credit_field_goal(int team, const FieldGoalResult& fg, int distance, bool extra_point)
+{
+    StatLine& k = spec_line_[std::size_t(team)][0];
+    if (extra_point) {
+        ++k.xp_att;
+        k.xp_made += fg.good;
+        return;
+    }
+    const int b = fg_band(distance);
+    ++k.fg_att;
+    ++k.fg_att_by[std::size_t(b)];
+    if (fg.good) {
+        ++k.fg_made;
+        ++k.fg_made_by[std::size_t(b)];
+        k.fg_long = std::max(k.fg_long, distance);
+    }
+}
+
+// Per-player stats: a kickoff or punt the returner fielded and ran back (or fair-caught), on his line.
+void Game::credit_return(int receiving, const KickReport& kr, bool punt)
+{
+    const int who = st_returner_ >= 0 && st_returner_ < kPeople ? st_returner_ : int(kPersonRET);
+    StatLine& l = line_[std::size_t(receiving)][std::size_t(who)];
+    if (kr.result == KickResult::FairCatch) {
+        ++l.fair_catches;
+        return;
+    }
+    if (kr.result != KickResult::Returned && kr.result != KickResult::ReturnTD) return;
+    const bool td = kr.result == KickResult::ReturnTD;
+    const int yd = to_int(kr.return_yards);
+    if (punt) {
+        ++l.punt_ret;
+        l.punt_ret_yards += yd;
+        l.punt_ret_td += td;
+    } else {
+        ++l.kick_ret;
+        l.kick_ret_yards += yd;
+        l.kick_ret_td += td;
+    }
+}
+
 void Game::record_field_goal(const FieldGoalResult& fg, Scalar distance, Scalar hash, bool extra_point)
 {
     energy_rest(setup_.rules.energy.bench_recovery);
@@ -1094,6 +1141,7 @@ void Game::kickoff(int receiving)
     record_kick(ks, kicking);
     const KickReport kr = KickPlay(ks).run();
     st_after_kick();
+    credit_return(receiving, kr, false);
     kicks_.back().result = kr.result;
     kicks_.back().spot = kr.spot;
     int start = std::clamp(to_int(kr.spot), 1, 99);
@@ -1171,6 +1219,7 @@ void Game::try_after_touchdown()
         const Scalar xp_hash = u01() < Scalar(0.5) ? 0 : yards(3.1);
         const FieldGoalResult xp = kick_field_goal(setup_.teams[std::size_t(o)].kicker, Scalar(33), xp_hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
         record_field_goal(xp, Scalar(33), xp_hash, true);
+        credit_field_goal(o, xp, 33, true);
         (void)r.extra_point_make;
         if (xp.good) {
             state_.score[std::size_t(o)] += r.extra_point_points;
@@ -1336,6 +1385,7 @@ bool Game::fourth_down_kick()
         const FieldGoalResult fg = kick_field_goal(setup_.teams[std::size_t(o)].kicker, fg_dist, hash, r.fg_block_rate, rng_, setup_.teams[std::size_t(o)].long_snap);
         if (fg.bad_snap) note(setup_.teams[std::size_t(o)].name + (fg.no_kick ? " BAD SNAP, the hold never gets down" : " bad snap, the hold is bobbled"));
         record_field_goal(fg, fg_dist, hash, false);
+        credit_field_goal(o, fg, to_int(fg_dist), false);
         if (fg.good) {
             state_.score[std::size_t(o)] += r.field_goal_points;
             stats_[std::size_t(o)].fg_made++;
@@ -1384,6 +1434,7 @@ void Game::punt()
         record_kick(ks, o);
         const KickReport kr = KickPlay(ks).run();
         st_after_kick();
+        credit_return(d, kr, true);
         kicks_.back().result = kr.result;
         kicks_.back().spot = kr.spot;
         if (kr.bad_snap) note(kick + " BAD SNAP on the punt");
@@ -1395,6 +1446,16 @@ void Game::punt()
         }
         int spot = std::clamp(to_int(kr.spot), 1, 99);
         if (kr.result == KickResult::Returned) spot = st_return_foul(d, spot);
+        // Per-player stats: the punter's line (net as the team's punt_net_sum, below).
+        StatLine& pl = spec_line_[std::size_t(o)][1];
+        ++pl.punts;
+        const int gross = kr.result == KickResult::Blocked ? 0 : to_int(kr.gross);
+        pl.punt_yards += gross;
+        pl.punt_long = std::max(pl.punt_long, gross);
+        pl.punts_blocked += kr.result == KickResult::Blocked;
+        pl.punt_touchbacks += kr.result == KickResult::Touchback;
+        pl.punts_in20 += kr.result != KickResult::ReturnTD && kr.result != KickResult::MuffLost && kr.result != KickResult::Touchback && spot < 20;
+        pl.punt_net += kr.result == KickResult::ReturnTD ? los - 100 : (100 - spot) - los;
         if (kr.result == KickResult::ReturnTD) {
             note(kick + " punt, " + recv + " return it for a TOUCHDOWN");
             stats_[std::size_t(o)].punt_net_sum += los - 100;

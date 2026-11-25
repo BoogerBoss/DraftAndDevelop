@@ -3402,7 +3402,8 @@ them; `tune --game 1 --log` prints them after the final score.
 **Per-player stats** (2026-11-25; the UI review's box score and player pages, #14's data hub; `Game::player_line(team,
 person)`, `StatLine`): each man's box-score line for the game, credited from each play's report at the same point
 the team's stats are (after a flag that wipes the play out; not on a two-point try), so a team's lines add up to its
-totals. Kicks and returns aren't in it yet.
+totals. The kicker and punter aren't on the game-day roster's people, so their lines are separate
+(`Game::kicker_line(team)`, `punter_line(team)`); returns go on the returner's own line.
 - **The QB:** attempts (throwaways count, as the team's), completions, yards, touchdowns, interceptions thrown, sacks
   taken and their yards. A kneel is his carry for -1.
 - **Rushing:** the carrier's attempts, yards and touchdowns: the QB on a scramble, keep or sneak, else the back.
@@ -3416,6 +3417,16 @@ totals. Kicks and returns aren't in it yet.
     nobody touched isn't one.
   - **Missed tackles and forced fumbles.**
 - **Snaps:** each man's offensive or defensive snaps.
+- **Kicking** (2026-11-25): field goals attempted and made, in all and by distance (0-19, 20-29, 30-39, 40-49, 50+, the
+  NFL box score's bands), the longest made; extra points attempted and made. A blocked kick, or a bad snap that never
+  gets a kick away, is a missed attempt, as in the team's count. The distance is the line of scrimmage + 17.
+- **Punting** (2026-11-25): punts; gross yards (the line of scrimmage to where it came down; 0 for a blocked punt); net
+  yards (the line to where the receivers take over, as the team's net; a return touchdown is -(100 - line)); the
+  longest; inside the 20 (taken over at their 19 or closer, not a touchback, a muff or a return touchdown);
+  touchbacks; blocked.
+- **Returns** (2026-11-25): the returner's kickoff and punt returns (a kick he fielded and ran back, touchdowns
+  included), the yards of the run after the catch (before any return-team flag) and touchdowns; his fair catches.
+  A muff the kicking team recovers isn't a return. Tackles on the kick units aren't in the lines yet.
 
 **The soak** (tendencies step 7, 2026-11-22; `tune --soak N [--soak-games G]`, docs/tuning-tendencies.txt): every
 player on both teams gets random tendencies (10 + a bell-curve roll, sd about 3, kept to 1..20), ratings all 75;
