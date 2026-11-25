@@ -2252,7 +2252,13 @@ Data in `Rules` (game.h); decisions in game.cpp. T.
 - **Clock:** 38 s between snaps normally (with the play itself, about 41 s per running-clock
   snap; about 64 scrimmage snaps per team, NFL 60-66), 14 in a hurry-up, 39 when burning clock.
   - Out of bounds stops it only in the last 2 min of the 2nd and the last 5 min of the 4th.
-  - Two-minute warning, three timeouts per half, a 10-minute overtime.
+  - Two-minute warning, three timeouts per half, a 10-minute overtime (two timeouts each; both teams get the ball,
+    then the next score wins; still tied at its end, a tie).
+  - **Playoff overtime** (2026-11-25, the UI review): a playoff game can't end tied. 15-minute periods until someone
+    wins. Both teams get the ball, then the next score wins. Each pair of periods works like a half: 3 timeouts
+    each, the two-minute warning in its second period, and a coin toss and a kickoff to start it (OT1, OT3, ...).
+    Measured (test, 400 fast-mode games): 33 playoff overtimes, one to a second period, no ties; the same seeds as
+    regular-season games: 21 overtimes, 2 ties.
 
 ## 20. Not built yet
 

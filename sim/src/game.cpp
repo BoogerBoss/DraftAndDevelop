@@ -2259,7 +2259,8 @@ void Game::end_play(Scalar elapsed, bool stop_clock)
     const Scalar before = state_.clock;
     state_.clock -= elapsed;
     stats_[std::size_t(o)].possession_time += min(elapsed, before);
-    const bool warning_quarter = (state_.quarter == 2 || state_.quarter == 4) && r.two_minute_warning > 0;
+    const bool warning_quarter = (state_.quarter == 2 || state_.quarter == 4 || (setup_.playoff && state_.quarter >= 6 && state_.quarter % 2 == 0)) &&
+                                 r.two_minute_warning > 0; // (a playoff overtime: the second period of each pair)
     if (state_.clock <= 0) {
         advance_quarter();
         return;
@@ -2310,7 +2311,23 @@ void Game::advance_quarter()
     const Rules& r = setup_.rules;
     state_.clock_running = false;
     const int ended = state_.quarter;
-    if (ended >= 5) { // end of overtime: a tie
+    if (ended >= 5) {
+        // A playoff game goes on (Rules::playoff_overtime_seconds) until someone wins; otherwise a tie.
+        if (setup_.playoff && state_.score[0] == state_.score[1]) {
+            state_.quarter = ended + 1;
+            state_.clock = r.playoff_overtime_seconds;
+            state_.warned = false;
+            if (ended % 2 == 0) { // the end of a pair (OT2, OT4, ...): timeouts back, a coin toss and a kickoff
+                state_.timeouts = {3, 3};
+                energy_rest(r.energy.quarter_recovery);
+                note("End of overtime period " + std::to_string(ended - 4) + ", still tied");
+                kickoff(static_cast<int>(rng_.next_below(2)));
+            } else {
+                energy_rest(r.energy.quarter_recovery);
+                note("End of overtime period " + std::to_string(ended - 4) + ", still tied");
+            }
+            return;
+        }
         state_.clock = 0;
         state_.over = true;
         note("End of overtime");
@@ -2325,8 +2342,8 @@ void Game::advance_quarter()
         }
         // Overtime: one period, coin toss, both teams get the ball.
         state_.quarter = 5;
-        state_.clock = r.overtime_seconds;
-        state_.timeouts = {2, 2};
+        state_.clock = setup_.playoff ? r.playoff_overtime_seconds : r.overtime_seconds;
+        state_.timeouts = setup_.playoff ? std::array<int, 2>{3, 3} : std::array<int, 2>{2, 2};
         state_.warned = false;
         ot_possessed_ = {false, false};
         energy_rest(r.energy.quarter_recovery);

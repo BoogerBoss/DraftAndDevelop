@@ -17,6 +17,10 @@ struct Rules {
     int quarters = 4;
     Scalar quarter_seconds = 900;
     Scalar overtime_seconds = 600;          // one period; both teams get a possession
+    // A playoff game (GameSetup::playoff) can't end tied: 15-minute periods until someone wins. Both teams get a
+    // possession, then the next score wins; 3 timeouts each for every two periods, the two-minute warning in the
+    // second of each pair, and a coin toss and a kickoff to start each pair.
+    Scalar playoff_overtime_seconds = 900;
     Scalar play_clock = 40;
     Scalar two_minute_warning = 120;        // clock stops at this time left in the 2nd and 4th (0 = none)
     Scalar oob_stops_clock_q2 = 120;        // out of bounds stops the clock inside this much of the 2nd...
