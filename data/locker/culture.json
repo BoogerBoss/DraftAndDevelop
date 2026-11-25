@@ -17,7 +17,7 @@
   // Meetings (L6). Camp opening: the head coach sets a tone from the team's situation; it scales how wins and
   // losses land this season. Weekly post-game: after a win the team is praised (+meeting for all); after a
   // loss the coach calls out effort (professional players take it well, high-ego ones badly). End of season:
-  // exit interviews with the captains and every unhappy player (who may ask for a new role next year); a
+  // end-of-season interviews with the captains and every unhappy player (who may ask for a new role next year); a
   // good season review lifts buy-in.
   "meetings": {
     "camp": { "championship_or_bust": { "label": "Championship or bust", "winMult": 1.0, "lossMult": 1.5 },

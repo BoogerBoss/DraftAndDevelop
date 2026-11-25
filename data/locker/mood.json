@@ -31,7 +31,7 @@
     "fined":            { "label": "Fined by the team",          "size": -1.5, "fadeWeeks": 4 },
     "suspended":        { "label": "Suspended by the league",    "size": -3.0, "fadeWeeks": 8 },
     "called_out":       { "label": "Called out by the coach",    "size": -1.0, "fadeWeeks": 2 },
-    "exit_interview":   { "label": "Heard in his exit interview", "size": 1.5, "fadeWeeks": 12 },
+    "exit_interview":   { "label": "Heard in his end-of-season interview", "size": 1.5, "fadeWeeks": 12 },
     "hurt_sat":         { "label": "Sat while he wanted to play hurt", "size": -1.5, "fadeWeeks": 3, "pref": "playing_time" },
     "hurt_played":      { "label": "Played hurt when he'd rather sit", "size": -1.5, "fadeWeeks": 4 },
     "scuffle":          { "label": "A scuffle in a joint practice", "size": -0.5, "fadeWeeks": 2 },
@@ -45,7 +45,12 @@
     "contract_year":    { "label": "His contract year",           "size": -1.0, "fadeWeeks": 4, "pref": "money", "standing": true },
     "promise_open":     { "label": "Promised a chance",           "size": 1.0, "fadeWeeks": 2, "pref": "playing_time", "standing": true },
     "promise_broken_met": { "label": "A promise broken after he did his part", "size": -10.0, "fadeWeeks": 52 },
-    "fell_short":       { "label": "Fell short of the target",    "size": -1.0, "fadeWeeks": 4 }
+    "fell_short":       { "label": "Fell short of the target",    "size": -1.0, "fadeWeeks": 4 },
+    "talk_landed":      { "label": "A good talk with the coaches", "size": 1.0, "fadeWeeks": 4 },
+    "talk_backfired":   { "label": "A talk that went badly",      "size": -1.0, "fadeWeeks": 4 },
+    "team_meeting":     { "label": "A team meeting that hit home", "size": 1.0, "fadeWeeks": 3 },
+    "meeting_backfired":{ "label": "A team meeting he didn't buy", "size": -1.0, "fadeWeeks": 3 },
+    "players_meeting":  { "label": "A players-only meeting",      "size": 1.0, "fadeWeeks": 3 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

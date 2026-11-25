@@ -187,3 +187,67 @@ Settings in `data/contracts/negotiation.json` `promises`; code in `promises.h` /
 - **Export:** franchise.json `promises` rows now carry the detail, the condition in words, the status word (On
   track, Behind, Behind but he's fine with it, Met – deliver by …, Kept, Partly broken, Broken, Broken after he met
   it, Missed, Void), the progress line and the delivery deadline (`promiseColumns`).
+
+## G4 #88 Talks and meetings
+
+Settings in `data/locker/talks.json`; code in `talks.h` / `talks.cpp`.
+- **When a talk is offered (A1)**, checked after each game week:
+  - he became Unhappy or Checked out this week;
+  - he asked for a trade;
+  - he met a promise's condition, or a promised starter was benched (at risk);
+  - he lost his base-chart start while healthy (benched);
+  - the season's first week of his contract year;
+  - a close friend left (#5's "lost a friend").
+  One per player per situation every 28 days.
+  - **Not in yet:** new arrivals (an optional welcome) and position moves. A welcome would roughly double the count,
+    and the soak target is 1–3 a week; position moves have no log event to read.
+- **Who answers:** your team's talks stay open 7 days as to-dos, then the head coach handles them. AI teams' head
+  coaches handle theirs at once, picking the approach their read says lands best (land − 1.5 × backfire). A better
+  communicator reads better.
+- **The odds (A3):**
+  - each approach has a base and a backfire chance, moved by its traits (per point from 10), his morale level and the
+    situation's lean;
+  - ±0.15 × his tie with the speaker / 100;
+  - the head coach's Influence when he speaks;
+  - −0.25 and +0.1 backfire if you shopped, benched or broke a promise to him in the last 21 days;
+  - Promise: ±0.006 a point of credibility from 60.
+  - "Ask what he wants" always lands, moves no morale, and records his top preference (`PlayerFile::revealedPref`).
+- **Outcomes:** landed → "A good talk with the coaches" (+, × the approach's size), plus +3 on his tie with the
+  speaker for Reassure or Explain. Backfired → −, and −4 on his tie with you.
+  - A landed Promise makes a #7 promise: a start on a 62+ grade over 4 games, or extension talks in his contract
+    year.
+- **Wearing thin:** each earlier use of the same approach on him in 120 days without action since (a promise, a new
+  deal, a promise kept) halves it (Praise wears 1.5× faster) and adds 5 % backfire. Empty reassurance costs 1
+  credibility.
+- **Fog (A3):** the likelihood word is the staff's read. It's off by up to about one ladder step for good staff and
+  two for poor ones (the head coach's Relationships and the position coach's Influence), and never crosses the 0.4
+  middle. The proposal also has the read clear with history; that isn't built.
+- **Lines (A2b):** two variants per approach for now, filled with his name, position and the situation's reason, and
+  three replies per outcome. The 150-line set is writing work for later; `talks.json` `lines` holds them.
+- **Team meetings (B2):** the head coach calls one when something changed: 3 losses in a row (Rally, or Demand from
+  a Taskmaster), a Team leader traded or cut (Explain), a 21+ point loss (Demand) or win (Praise), a room turning
+  Tense (Calm). Never Demand from a Toxic room.
+  - Each player takes it well at the tone's base + the Room + 0.3 × his buy-in / 100 (+ traits), and badly at its
+    backfire odds.
+  - Demand in a Toxic room +30 % backfire; Rally with buy-in below −15 +15 %.
+  - Meetings inside 21 days count half each.
+  - Your team's meetings are held by the head coach in headless runs and logged as offered: the stop needs the UI.
+- **Leaders first (B3):** the head coach always talks to the Team leaders and voices before a meeting. Their
+  voice-weighted buy-in sets the stance: on board ×1.3, against ×0.7 and +5 % backfire.
+  - Leaders first before trades and cuts (B3's other half) needs the UI's decision flow; it isn't built.
+- **Players-only meetings:** in a Tense or Toxic room, a Team leader with 70+ leadership calls one at 12 % a week;
+  everyone gets a small lift.
+- **Public words (C)** wait for #55's press answers. Story cards' answers already land on ties (G2).
+- **#7's "telling him first":** an Explain or Reassure that landed in the last 21 days adds 5 % to his tolerance
+  for a shortfall.
+- "Exit interview" is renamed **End-of-season interview** in the mood.json label and culture.json. The code names
+  (`exit_interviews`, `exit_interview`) stay, as the brief allows.
+- **Found by G4's soak, fixed in G4** (the first promises talks made):
+  - AI head coaches promised extension talks in contract years, and no one opened them; credibility fell to 0. An
+    AI team (or a delegated GM) with an open extension-talks promise now makes a real extension offer before the
+    season-end deadline. Talks happened, so it's kept even if he turns it down (#7 section 1).
+  - The head coach's conditional start had a flat 62 grade target that backups couldn't reach. It's now his own
+    recent form (`promiseAboveForm` 0), aiming at #7's 40–60 % met.
+- **Head coaches pick the approach their read favours,** so the soak's landing rates by approach are for chosen
+  talks (Challenge lands about 85 % when chosen). The "no approach always best" check is the unit test over every
+  player and situation.

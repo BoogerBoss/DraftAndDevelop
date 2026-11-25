@@ -4,6 +4,7 @@
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/promises.h"
+#include "footballmgmt/talks.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise_export.h"
@@ -879,6 +880,23 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if ((t.kind == "practice_fight" || t.kind == "fight_leak") && t.teamId == me && t.day >= w.year.start) fights.push_back(OJson::array({iso_date(t.day), t.kind, t.detail}));
             rel["fights"] = fights;
             j["relationships"] = rel;
+            // #88: open talks (the to-do: the situation, the staff's recommendation and each option's line and
+            // likelihood word), the talk log and the meetings, for the sample team
+            OJson openTalks = OJson::array(), talkLog = OJson::array(), meet = OJson::array();
+            for (const auto& t : w.oneOnOnes) {
+                if (t.team != me) continue;
+                if (t.open) {
+                    OJson opts = OJson::array();
+                    for (const auto& o : talk_options(w, me, t.playerId, t.situation)) opts.push_back({{"approach", o.approach}, {"label", o.label}, {"line", o.line}, {"likelihood", o.likelihood}});
+                    openTalks.push_back({{"playerId", t.playerId}, {"situation", t.situation}, {"offered", iso_date(t.day)}, {"options", opts}});
+                } else
+                    talkLog.push_back(OJson::array({iso_date(t.day), t.playerId, t.situation, t.approach, t.speaker, t.outcome}));
+            }
+            for (const auto& m : w.meetings)
+                if (m.team == me) meet.push_back(OJson::array({iso_date(m.day), m.tone, m.why, m.stance, m.well, m.badly}));
+            j["talks"] = {{"open", openTalks}, {"log", talkLog}, {"logColumns", OJson::array({"date", "playerId", "situation", "approach", "speaker", "outcome"})},
+                          {"meetings", meet}, {"meetingColumns", OJson::array({"date", "tone", "why", "leaders", "tookItWell", "tookItBadly"})},
+                          {"leadersStance", leaders_stance(w, me)}};
         }
         files["franchise-locker.json"] = j;
     }

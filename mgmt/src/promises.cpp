@@ -10,6 +10,7 @@
 #include "footballmgmt/mood.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/relations.h"
+#include "footballmgmt/talks.h"
 
 namespace fmgmt {
 
@@ -139,6 +140,8 @@ bool offered_since(const World& w, const std::string& team, const std::string& i
 
 } // namespace
 
+double promise_form(const World& w, const std::string& id, int n) { return recent_grade(w, id, n); }
+
 // ------------------------------------------------------------------ making one
 std::string make_promise(World& w, const std::string& team, const std::string& id, const PromiseSpec& s)
 {
@@ -253,6 +256,16 @@ void promises_week(World& w, const std::string& team)
 void resolve_promises(World& w)
 {
     const int s = w.year.season;
+    // AI teams (and a delegated GM) keep their extension-talks promises: they open talks before the deadline
+    for (std::size_t k = 0; k < w.promises.size(); ++k) {
+        Promise pr = w.promises[k];
+        if (pr.resolved || pr.dueSeason > s || pr.kind != "extension_talks" || pr.team == w.userTeam) continue;
+        if (offered_since(w, pr.team, pr.playerId, pr.madeDay)) continue;
+        const Player* p = w.player(pr.playerId);
+        if (!p || p->teamId != pr.team) continue;
+        w.log_tx(pr.team, "negotiation", pr.playerId, "extension talks, as promised");
+        ai_extend(w, pr.team, pr.playerId, 3, static_cast<Money>(static_cast<double>(market_apy(w, *p, s + 1)) * 1.05));
+    }
     for (auto& pr : w.promises) {
         if (pr.resolved || pr.dueSeason > s) continue;
         const Player* p = w.player(pr.playerId);
@@ -358,6 +371,7 @@ double promise_tolerance(const World& w, const Promise& p)
     if (games >= 4 && wins * 2 > games) t += num(T, "winning", 0.03) * preference_importance(*pl, "winning") / 20.0;
     if (const auto c = w.contracts.find(p.playerId); c != w.contracts.end() && !c->second.years.empty() && c->second.years.back().season == w.year.season) t -= num(T, "contractYear", 0.03);
     if (p.status == "met") t -= num(T, "met", 0.03);
+    if (told_first(w, p.team, p.playerId)) t += num(T, "toldFirst", 0.05); // #88: you told him first
     return std::clamp(t, 0.0, 0.2);
 }
 

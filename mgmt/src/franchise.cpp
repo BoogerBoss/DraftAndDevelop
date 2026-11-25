@@ -3,6 +3,7 @@
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
 #include "footballmgmt/promises.h"
+#include "footballmgmt/talks.h"
 #include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -845,6 +846,8 @@ void play_game_day(World& w)
         mood_week(w, team); // MG27
         locker_week(w, team); // MG28
         relations_week(w, team); // #5 A6: the morale reasons ties carry
+        talks_week(w, team);     // #88: one-on-ones when something changed
+        meetings_week(w, team);  // #88: a meeting when something changed; players-only meetings
         // MG29: discipline, the post-game meeting, approval
         conduct_week(w, team);
         league_discipline_week(w, team);

@@ -6,9 +6,9 @@ after the full suite, a quick soak and a full 20-season check. Inferences: `mgmt
 | Milestone | State |
 |---|---|
 | G1 #5 relationships | committed (4c60920): tests 376/376, 20-season soak and 10-season league 0 FAIL |
-| G2 #87 chemistry, buy-in, voices, the Room | committed (56af3fc): tests 383/383, 20-season soak and 10-season league 0 FAIL |
-| G3 #7 promises with conditions | committed: tests 389/389, 20-season soak and 10-season league 0 FAIL |
-| G4 #88 talks and meetings | — |
+| G2 #87 chemistry, buy-in, voices, the Room | committed (56af3fc): tests 383/383, 0 FAIL |
+| G3 #7 promises with conditions | committed (fb61cc2): tests 389/389, 0 FAIL |
+| G4 #88 talks and meetings | committed: tests 394/394, 20-season soak and 10-season league 0 FAIL |
 | G5 #8 mentoring and drift limits | — |
 | G6 #6 upside and escalation | — |
 | G7 #41 approval groups | — |

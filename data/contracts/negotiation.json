@@ -43,7 +43,7 @@
                 "fullBreakShort": 0.25, "talksDays": 21, "fellShortEgo": 14,
                 "belief": { "gradeSpread": 20, "ego": 0.03, "sameJob": 0.5, "perOpen": 0.04, "freeOpen": 6, "crowdFloor": 0.4 },
                 "tolerance": { "base": 0.05, "morale": { "happy": 0.05, "content": 0.02, "unsettled": 0, "unhappy": -0.03, "checked_out": -0.05 },
-                               "professionalism": 0.004, "loyalty": 0.004, "ego": 0.005, "winning": 0.03, "contractYear": 0.03, "met": 0.03 },
+                               "professionalism": 0.004, "loyalty": 0.004, "ego": 0.005, "winning": 0.03, "contractYear": 0.03, "met": 0.03, "toldFirst": 0.05 },
                 "grades": { "mean": 55, "perOverall": 1.0, "sd": 9, "minShare": 0.2 } },
   // Holdouts (R13): at camp, a player well underpaid against his market (market / cap hit >= ratio) with
   // two or fewer years left and enough leverage holds out (stays away: fined daily) or holds in (reports,

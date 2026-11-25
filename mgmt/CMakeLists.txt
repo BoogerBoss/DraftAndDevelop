@@ -65,6 +65,7 @@ add_library(footballmgmt
     src/relations.cpp
     src/room.cpp
     src/promises.cpp
+    src/talks.cpp
     src/tendencies.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -178,6 +179,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_relations.cpp
         tests/test_room.cpp
         tests/test_promises.cpp
+        tests/test_talks.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp

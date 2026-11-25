@@ -48,6 +48,8 @@ std::string promise_status_word(const World& w, const Promise& p);
 std::string promise_progress(const World& w, const Promise& p);
 // He was traded: an open no-trade promise breaks (after he met its condition: the bigger break); the rest go void.
 void promise_traded(World& w, const std::string& fromTeam, const std::string& playerId);
+// His recent form: the average of his last n game grades (no games: what his level suggests). Targets read it.
+double promise_form(const World& w, const std::string& playerId, int n = 4);
 // His tolerance for a shortfall (share; base 5 %, morale, personality, winning).
 double promise_tolerance(const World& w, const Promise& p);
 

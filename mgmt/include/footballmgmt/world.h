@@ -106,6 +106,17 @@ struct MoodReason {
 };
 
 // MG28: a team's locker room (Topic 5 B, S4, F1-F4).
+// #88: a one-on-one (open: offered, not yet held) and a team meeting.
+struct TalkRecord {
+    int day = 0;
+    std::string team, playerId, situation, approach, speaker, outcome; // outcome: land | nothing | backfire
+    bool open = false;
+};
+struct MeetingRecord {
+    int day = 0;
+    std::string team, tone, why, stance;
+    int well = 0, badly = 0;
+};
 // #87 A1: one pair's starts together (both starting in one unit), kept when players move; "a|b" with a < b.
 struct PairGames {
     double starts = 0;
@@ -128,6 +139,7 @@ struct LockerRoom {
     std::string coachId;                      // the head coach the room knows (a new one: a honeymoon)
     int extremeWeeks = 0, leaveWeeks = 0;     // #87 D: weeks past an extreme line (- toward Toxic), weeks leaving one
     std::vector<std::string> roomHist;        // the Room, the last five weeks
+    std::set<std::string> lastStarters;       // #88: last week's base starters (a benching is a situation)
 };
 
 // MG31: the owner (Topic 6 A).
@@ -447,6 +459,7 @@ struct PlayerFile {
     int heldOut = 0;                   // holdouts in his career
     std::vector<SeasonLine> seasons;
     std::vector<std::pair<int, double>> gameGrades; // #7: his game grades (day, 0-100), the last 40 games
+    std::string revealedPref;                       // #88: what he told you matters most ("Ask what he wants")
 
     SeasonLine& line(int season, const std::string& teamId);
     const SeasonLine* line_of(int season) const;
@@ -776,6 +789,10 @@ public:
     std::map<std::string, std::string> agentOf;            // player id -> agent id
     std::map<std::string, Tie> ties;                       // #5: every relationship, "from|to" (agent|GM is one, P19)
     std::map<std::string, PairGames> pairGames;            // #87 A1: starts together, "a|b" (a < b)
+    std::vector<TalkRecord> oneOnOnes;                      // #88: one-on-ones (two seasons)
+    std::vector<MeetingRecord> meetings;                    // #88: team meetings
+    std::map<std::string, double> soakTalks;                // #88 soak: talks by approach and outcome (running)
+    int soakTalkCursor = 0;
     std::size_t relationsLogCursor = 0;                     // #5: the transaction log read for relationship reasons
     std::map<std::string, int> fightCoolOff;                // #5 A5: "a|b" -> the day of their last fight
     std::map<std::string, int> settlementUntil;             // #5 A4: "team|player" -> no re-signing before this day

@@ -1,6 +1,7 @@
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
+#include "footballmgmt/talks.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
@@ -1002,6 +1003,22 @@ void take_season_snapshot(World& w)
         pj["credMax"] = cred.empty() ? 0.0 : *std::max_element(cred.begin(), cred.end());
         s["promises7"] = pj;
     }
+    // #88 talks and meetings (running totals: the talk log keeps two seasons, so counts accumulate here)
+    {
+        Json tj = Json::object();
+        for (const auto& t : w.oneOnOnes)
+            if (!t.open && t.day > w.soakTalkCursor) {
+                w.soakTalks["offered"] += 1;
+                w.soakTalks[t.approach] += 1;
+                w.soakTalks[t.approach + "_" + t.outcome] += 1;
+            }
+        int last = w.soakTalkCursor;
+        for (const auto& t : w.oneOnOnes) if (!t.open) last = std::max(last, t.day);
+        w.soakTalkCursor = last;
+        for (const auto& [k, v] : w.soakTalks) tj[k] = v;
+        tj["meetings"] = static_cast<double>(w.meetings.size());
+        s["talks88"] = tj;
+    }
     // #82 injured-list choices (running totals)
     s["injuredList"] = Json{{"placements", w.irPlacements}, {"trueShort", w.irPlacementsTrueShort}, {"blocked", w.irBlockedShort}, {"designations", w.irDesignationsMade},
                             {"expired", w.irWindowsExpired}, {"activations", w.irActivations}, {"campLists", w.campListPlacements}, {"teams", w.L.teams.size()}};
@@ -1607,6 +1624,17 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("promises", "Conditional promises met (%)", d("conditional") > 0 ? 100.0 * d("conditionalMet") / d("conditional") : 50.0, 40, 60);
             add("promises", "Credibility, lowest team (now)", B.value("credMin", 0.0), 15, 70, 1, 100);
             add("promises", "Credibility, highest team (now)", B.value("credMax", 0.0), 50, 99, 0, 100);
+        }
+        // #88 talks and meetings over the window
+        if (snaps.size() >= 2 && snaps.back()->contains("talks88") && snaps.front()->contains("talks88")) {
+            const Json& A = snaps.front()->at("talks88");
+            const Json& B = snaps.back()->at("talks88");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const std::string& k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            add("talks", "One-on-ones per team a week", d("offered") / seasons / teams / 18.0, 1, 3, 0, 8);
+            for (const char* a : {"reassure", "explain", "praise", "challenge", "promise"})
+                if (d(a) >= 20) add("talks", std::string("Lands (%): ") + a, 100.0 * d(std::string(a) + "_land") / d(a), 40, 70, 15, 95);
+            add("talks", "Team meetings per team a season", d("meetings") / seasons / teams, 1, 6, 0, 15);
         }
         // #82 injured-list choices over the window
         if (snaps.size() >= 2 && snaps.back()->contains("injuredList") && snaps.front()->contains("injuredList")) {
