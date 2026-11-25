@@ -94,6 +94,30 @@ area hiding another, and one rule is easier to explain than two.
    the club's revenue. Over the line needs his OK, decided by odds. The cash floor raises the line, and AI teams follow
    the same rules? _Recommend: yes._
 
+### Rob's answers (2026-11-25)
+- **Q1, the areas: changed.**
+  - **"Conduct and culture" is renamed Culture** (name only; same inputs, O2). The rename also applies in #16.
+  - **"Winning cures all"**: Winning outweighs the others, in both directions. A winning season keeps you safe with
+    poor other areas; a losing season sinks you with good ones.
+    - Winning's weight is **more than the other four combined** (about 0.55 against 0.45; tune). Personality still
+      shifts the other four among themselves and nudges Winning only a little.
+    - **The worst-area rule is dropped**, along with the 85 cap (O6). Overall is the weighted mean.
+  - **The emergency meeting** is called when overall falls to Low (as before), **and also when any single area falls
+    to Very low.** That second kind is a warning about that area, with its condition from §6's table and the usual −8
+    in that area if missed. It carries no firing risk: it isn't the pre-firing warning unless overall is also Low or
+    Very low.
+- **Q2, the grace period: changed.** One grace rule (no slower area pace):
+  - **You can be fired in any year** (always after a warning, #16).
+  - **Missed goals count less**, by the owner's patience:
+    - year 1: 25 % (very patient) to 75 % (very impatient);
+    - year 2: 60 % to 100 %;
+    - year 3 on: 100 % for everyone.
+  - **Met goals always count in full.**
+  - **You start a save as a new hire** (tenure 0); AI GMs stay staggered.
+  - This replaces §2's table (no "never fired in year 1", no review-only year 2, no pace multipliers). The expectation's
+    first-season basis (§3: judged on the inherited roster) stays.
+- **Q3–Q8:** open.
+
 
 **Owner's impact on team building and financing (Rob 2026-11-21, from #40):** the owner places restrictions on
 how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
