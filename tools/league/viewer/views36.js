@@ -644,7 +644,7 @@
   // ---------------------------------------------------------------- Health: injury report, wear, seasonal bands (MG26)
   TABS.splice(TABS.findIndex((t) => t[0] === "charts"), 0, ["injuries", "Injury report"]);
   VIEWS.injuries = (view, args) => {
-    intro(view, "Injury report", "What is true and what is reported? Every Wednesday each team lists its hurt players (Out / Doubtful / Questionable); teams bend it now and then. The team sees a recovery range, not the truth, and its own players through a seasonal band that hides regression early on.");
+    intro(view, "Injury report", "#94: after each practice the doctor reports every hurt player's participation and designation (Out / Doubtful / Questionable), honest for every team and published league-wide. A designation is a chance: the game-day roll decides. The team sees a recovery range, not the truth, and its own players through a seasonal band that hides regression early on.");
     if (!need(view, "franchise-health")) return;
     const X = DATA["franchise-health"];
     const team = args[0] && X.teams[args[0]] ? args[0] : DATA.league.teams[0].id;
@@ -652,16 +652,18 @@
     view.append(h("div", { class: "controls" }, control("Team", select(teamOptions(), team, (v) => (location.hash = "injuries/" + v)))));
     const reps = T.reports.slice().reverse();
     const r0 = reps[0];
-    if (r0) view.append(card(`Latest Wednesday report (week ${r0.week})${r0.bent ? " — bent" : ""}${r0.fined ? ", fined" : ""}`, UI.table([
+    if (r0) view.append(card(`The doctor's Injuries section (week ${r0.week}; honest, published league-wide)`, UI.table([
       { label: "Player", get: (l) => h("a", { href: "#player/" + l[0] }, person(l[0]).name) }, { label: "Pos", get: (l) => person(l[0]).position },
-      { label: "Injury", get: (l) => (l[7] ? label(l[7]) : label(l[1])) }, { label: "Tier", get: (l) => l[8] || "" }, { label: "Truth", get: (l) => l[2] },
-      { label: "Call", get: (l) => (l[9] === "limited" ? "Play, limited snaps" : l[9] ? label(l[9]) : "") },
-      { label: "Reported", get: (l) => h("span", { style: l[3] !== l[2] ? "color:var(--warn);font-weight:600" : "" }, l[3] || "(not listed)") },
-      { label: "Wed", get: (l) => l[4] || "" }, { label: "Thu", get: (l) => l[5] || "" }, { label: "Fri", get: (l) => l[6] || "" }], r0.lines)));
+      { label: "Injury", get: (l) => (l[9] ? label(l[9]) : label(l[1])) }, { label: "Tier", get: (l) => l[10] || "" },
+      { label: "Call", get: (l) => (l[11] === "limited" ? "Play, limited snaps" : l[11] ? label(l[11]) : "") },
+      { label: "Wed", get: (l) => `${l[6] || ""} · ${l[3]}` }, { label: "Thu", get: (l) => `${l[7] || ""} · ${l[4]}` }, { label: "Fri", get: (l) => `${l[8] || ""} · ${l[5]}` },
+      { label: "Designation", get: (l) => h("b", null, l[2]) }, { label: "Timeline", get: (l) => l[14] || "" }, { label: "Note", get: (l) => l[13] || "" },
+      { label: "Played Sunday", get: (l) => (l[15] ? "yes" : "") }], r0.lines)));
     view.append(wide("Every report this season", UI.table([
       { label: "Week", get: (r) => r.week, num: true }, { label: "Listed", get: (r) => r.lines.length, num: true },
       { label: "Out", get: (r) => r.lines.filter((l) => l[2] === "Out").length, num: true },
-      { label: "Bent", get: (r) => (r.bent ? "yes" : ""), num: false }, { label: "Fined", get: (r) => (r.fined ? "yes" : "") }], reps)));
+      { label: "Doubtful (played)", get: (r) => { const d = r.lines.filter((l) => l[2] === "Doubtful"); return `${d.length} (${d.filter((l) => l[15]).length})`; } },
+      { label: "Questionable (played)", get: (r) => { const q = r.lines.filter((l) => l[2] === "Questionable"); return `${q.length} (${q.filter((l) => l[15]).length})`; } }], reps)));
     const c = X.playerColumns, ci = (k) => c.indexOf(k);
     const hurt = T.players.filter((p) => p[ci("gamesOut")] > 0);
     view.append(card(`Hurt now (${hurt.length}): the truth vs the range the team sees`, UI.table([

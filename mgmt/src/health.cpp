@@ -422,8 +422,12 @@ void health_week(World& w, const std::string& team, int week)
     rep.season = w.year.season;
     rep.week = week;
     const Json& RP = H(w).at("report");
-    double bend = RP.value("bendBase", 0.1) * (1.0 + RP.value("bendPerRuthless", 0.03) * (tf.philosophy.get("ruthless") - 10));
-    if (auto c = w.reportCaught.find(team); c != w.reportCaught.end() && w.today - c->second < RP.value("caughtDays", 365)) bend *= RP.value("caughtFactor", 0.5);
+    const int diag = static_cast<int>(std::lround(srating(w, doctor, "diagnosis")));
+    const double readSd = std::max(RP.value("readSdMin", 0.02), RP.value("readSd", 0.18) + RP.value("readSdPerPoint", 0.014) * (10 - diag));
+    const double qAt = RP.value("questionableAt", 0.5);
+    int gamesLeftInSeason = 0;
+    for (const auto& g : w.season.schedule.games)
+        if (g.week >= week && (g.home == team || g.away == team)) ++gamesLeftInSeason;
     // the head coach's policy context: a winning record late in the season
     int wins = 0, games = 0;
     for (const auto& g : w.season.results)
@@ -497,51 +501,84 @@ void health_week(World& w, const std::string& team, int week)
             if (call == "play" || call == "limited") {
                 f.playingThrough = true;
                 f.hurtLimited = call == "limited";
-                f.injuryRushed = true;
+                line.wasRushed = f.injuryRushed; // #94: rushed only once the game-day roll says he's ready
             }
             line.call = call;
             if (starter_of(w, team, p->id) && ((call == "sit" && wants) || (call != "sit" && !wants)))
                 w.log_tx(team, call == "sit" ? "hurt_sat" : "hurt_played", p->id, call == "sit" ? "sat while he wanted to play hurt" : "played hurt when he'd rather have sat");
         }
-        // the Wednesday report: the truth, and what the team lists
+        // #94: the doctor's Injuries section, honest for every team
         line.playerId = p->id;
         line.bodyPart = f.injuryPart;
         line.type = f.injuryType;
         line.tier = f.injuryTier;
         line.nagging = f.injuryNagging; // queue 20: the tag, never the odds
         if (f.injuryNagging && f.injuryNagExt > 0) line.note = H(w).at("nagging").value("doctorNote", std::string("may keep nagging until you rest him"));
-        line.truth = f.playingThrough ? "Questionable" : f.injuryGames >= 2 ? "Out" : "Doubtful";
-        line.reported = line.truth;
-        {
-            // stakes: a playoff race late in the season, a starter (#10 section 2)
-            double b = bend;
-            if (late && contending) b *= 1.0 + RP.value("stakesRace", 0.5);
-            if (starter_of(w, team, p->id)) b *= 1.0 + RP.value("stakesStarter", 0.3);
-            const std::vector<std::string> ladder = {"", "Questionable", "Doubtful", "Out"};
-            const int at = static_cast<int>(std::find(ladder.begin(), ladder.end(), line.truth) - ladder.begin());
-            int steps = 0;
-            if (r.chance(std::clamp(b, 0.0, 0.5))) steps = r.chance(RP.value("twoStepShare", 0.1)) ? 2 : 1;
-            int to = std::max(0, at - steps);
-            if (line.truth == "Out") to = std::max(to, 1); // an Out player is never listed healthy
-            if (to != at && at < static_cast<int>(ladder.size())) {
-                line.reported = ladder[static_cast<std::size_t>(to)];
-                rep.bent = true;
-            }
+        // his real chance to play Sunday: only when he's eligible to play hurt and called to (a sit call, a Serious injury
+        // or too many games left is Out); then his body's readiness from the games left and his healing (toughness
+        // plays no part: it softens the dip and feeds his willingness)
+        if (f.playingThrough) {
+            const Json& byGames = RP.at("readyByGames");
+            const int g = std::clamp(f.injuryGames, 1, static_cast<int>(byGames.size()));
+            line.chance = byGames.at(static_cast<std::size_t>(g - 1)).get<double>() + (f.injuryTier == "Minor" ? RP.value("minorBonus", 0.05) : 0.0) +
+                          RP.value("healingPerPoint", 0.01) * (healing - 10.5);
+            line.chance = std::clamp(line.chance, RP.value("chanceMin", 0.05), RP.value("chanceMax", 0.95));
+        } else if (f.injuryGames == 1 && (f.injuryTier == "Minor" || f.injuryTier == "Moderate")) {
+            // one game left and not played through (sat by the call, or not willing): his body may still be ready by
+            // Sunday; if so he plays, healed (no dip)
+            line.chance = std::clamp(RP.value("healInTime", 0.25) + RP.value("healingPerPoint", 0.01) * (healing - 10.5), RP.value("chanceMin", 0.05), RP.value("chanceMax", 0.95));
+        }
+        line.diagnosis = diag;
+        line.trueDesignation = line.chance <= 0 ? "Out" : line.chance >= qAt ? "Questionable" : "Doubtful";
+        // the doctor's read after each practice, sharper by Friday (Out is a fact he knows; his error is Doubtful vs
+        // Questionable)
+        for (int d = 0; d < 3; ++d) {
+            if (line.chance <= 0) { line.days[static_cast<std::size_t>(d)] = "Out"; continue; }
+            const double read = line.chance + r.gauss(0.0, readSd * RP.at("readSdByDay").at(static_cast<std::size_t>(d)).get<double>());
+            line.days[static_cast<std::size_t>(d)] = read >= qAt ? "Questionable" : "Doubtful";
+        }
+        line.designation = line.days[2];
+        if (line.note.empty() && line.days[0] != line.days[2])
+            line.note = RP.value(line.days[2] == "Questionable" ? "betterNote" : "setbackNote", std::string());
+        // the public timeline word for a longer injury
+        if (line.chance <= 0 && f.injuryGames >= 2) {
+            if (f.injuryGames >= gamesLeftInSeason) line.timeline = RP.value("seasonEndingWord", std::string("Season-ending"));
+            else if (f.injuryGames <= RP.value("weekToWeekMax", 3)) line.timeline = RP.value("weekToWeekWord", std::string("Week to week"));
+            else line.timeline = "Out " + std::to_string(f.injuryGames) + "-" + std::to_string(f.injuryGames + RP.value("outRangeSpread", 2)) + " weeks";
         }
         rep.lines.push_back(line);
     }
     tf.hurtCalls.clear(); // the user's calls are for this week
-    // the league finds a misleading report now and then
-    // AV8 (#10 section 2): being caught is only recorded (its relationship cost is backlog #53; no money)
-    if (rep.bent && r.chance(RP.value("catchChance", 0.15))) {
-        rep.fined = true;
-        w.reportCaught[team] = w.today;
-        w.log_tx(team, "report_caught", "", "caught bending its injury report");
-    }
-    // player reactions for the mood model (MG27): left off while hurt, or labelled while he expects to play
-    for (const auto& l : rep.lines)
-        if (l.reported != l.truth) w.log_tx(team, "report_reaction", l.playerId, l.reported.empty() ? "left off the report while hurt" : "listed " + l.reported + " (truth: " + l.truth + ")");
     tf.injuryReports.push_back(rep);
+}
+
+void health_game_day(World& w, const std::string& team, int week)
+{
+    TeamFile& tf = w.teams.at(team);
+    if (tf.injuryReports.empty() || tf.injuryReports.back().week != week || tf.injuryReports.back().season != w.year.season) return;
+    Rng r = w.rng("health-ready/" + team);
+    for (auto& l : tf.injuryReports.back().lines) {
+        auto it = w.files.find(l.playerId);
+        if (it == w.files.end()) continue;
+        PlayerFile& f = it->second;
+        if (l.designation == "Out" || l.chance <= 0) {
+            if (f.playingThrough) { f.playingThrough = false; f.hurtLimited = false; f.injuryRushed = l.wasRushed; }
+            continue;
+        }
+        const bool ready = r.chance(l.chance);
+        if (ready && f.playingThrough) { // playing hurt, as called
+            f.injuryRushed = true;
+            l.played = true;
+        } else if (ready) { // healed in time
+            f.injuryGames = 0;
+            l.played = true;
+        } else if (f.playingThrough) {
+            f.playingThrough = false;
+            f.hurtLimited = false;
+            f.injuryRushed = l.wasRushed;
+            if (l.designation != "Out") w.log_tx(team, "hurt_not_ready", l.playerId, l.designation + ": not ready on game day");
+        }
+    }
 }
 
 void health_after_game(World& w, const std::string& team, const std::map<std::string, double>& snapShares)

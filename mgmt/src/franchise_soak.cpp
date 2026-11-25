@@ -1978,8 +1978,12 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("league", "Moves with a reason code (%)", V.at("movesWithReasonPct").get<double>(), 99.9, 100, 90, 100);
             if (V.at("headlinesPerWeek").get<double>() >= 0) add("league", "Headlines a week in season", V.at("headlinesPerWeek").get<double>(), 6, 10, 1, 25);
             add("league", "Headlines naming a low-profile player (public profile under a starter's)", V.at("lowProfileHeadlines").get<double>(), 0, 0, -1e18, 50);
-            if (V.at("reportBentPct").get<double>() >= 0) add("league", "Injury-report bends, share of listed players (%; about 10)", V.at("reportBentPct").get<double>(), 6, 15, 1, 30);
-            add("league", "Out players listed healthy (never)", V.at("reportOutHealthy").get<double>(), 0, 0, -1e18, 0);
+            // #94: designations are chances, honest for every team
+            if (V.at("reportQPlayedPct").get<double>() >= 0) add("league", "Questionable players who play (%)", V.at("reportQPlayedPct").get<double>(), 65, 75, 45, 90);
+            if (V.at("reportDPlayedPct").get<double>() >= 0) add("league", "Doubtful players who play (%)", V.at("reportDPlayedPct").get<double>(), 20, 30, 5, 50);
+            add("league", "Out players who play (never)", V.at("reportOutPlayed").get<double>(), 0, 0, -1e18, 0);
+            if (V.at("reportPoorOffPct").get<double>() >= 0) add("league", "Designations a step off, poor doctor (Diagnosis 7 or less, %)", V.at("reportPoorOffPct").get<double>(), 15, 20, 5, 35);
+            if (V.at("reportGoodOffPct").get<double>() >= 0) add("league", "Designations a step off, good doctor (Diagnosis 14 or more, %)", V.at("reportGoodOffPct").get<double>(), 0, 5, -1e18, 12);
             add("league", "Needs filled twice in one week, in season (a season)", V.at("doubleFillsPerSeason").get<double>(), 0, 10, -1e18, 200);
         }
         // Answers (#9 section 3; Rob's soak check): the AI reads players at its GM's quantile of the band

@@ -180,22 +180,26 @@ void av_season_end(World& w)
         nearMin += static_cast<double>(f.apy) <= 1.1 * static_cast<double>(minimum_salary(w, 4, cap_season(w)));
     }
     if (all > 0) s["nearMinimumPct"] = 100.0 * nearMin / all;
-    // injury-report bends
-    int lines = 0, bent = 0, caught = 0, outHealthy = 0;
+    // #94: the doctor's designations against game day, and how often his read is a step off
+    int lines = 0, qN = 0, qPlayed = 0, dN = 0, dPlayed = 0, outPlayed = 0, poorN = 0, poorOff = 0, goodN = 0, goodOff = 0;
     for (const auto& [id, tf] : w.teams)
         for (const auto& rep : tf.injuryReports) {
             if (rep.season != w.year.season) continue;
-            caught += rep.fined;
             for (const auto& l : rep.lines) {
                 ++lines;
-                bent += l.reported != l.truth;
-                outHealthy += l.truth == "Out" && l.reported.empty();
+                if (l.designation == "Questionable") { ++qN; qPlayed += l.played; }
+                if (l.designation == "Doubtful") { ++dN; dPlayed += l.played; }
+                if (l.designation == "Out") outPlayed += l.played;
+                if (l.trueDesignation == "Out") continue;
+                const bool off = l.designation != l.trueDesignation;
+                if (l.diagnosis <= 7) { ++poorN; poorOff += off; }
+                if (l.diagnosis >= 14) { ++goodN; goodOff += off; }
             }
         }
     s["reportLines"] = lines;
-    s["reportBent"] = bent;
-    s["reportCaught"] = caught;
-    s["reportOutHealthy"] = outHealthy;
+    for (const auto& [k, v] : std::vector<std::pair<const char*, int>>{{"reportQ", qN}, {"reportQPlayed", qPlayed}, {"reportD", dN}, {"reportDPlayed", dPlayed}, {"reportOutPlayed", outPlayed},
+                                                                     {"reportPoor", poorN}, {"reportPoorOff", poorOff}, {"reportGood", goodN}, {"reportGoodOff", goodOff}})
+        s[k] = v;
     // in-season signings and claims by AI teams, and moves with a reason
     const int start = w.year.day_of("cutdown");
     int moves = 0, reasoned = 0, inSeason = 0;
@@ -283,9 +287,12 @@ Json av_report(const World& w)
     }
     out["askDropAt3Weeks"] = mean("askDropAt3Weeks");
     out["nearMinimumPct"] = mean("nearMinimumPct");
-    out["reportBentPct"] = sum("reportLines") > 0 ? 100.0 * sum("reportBent") / sum("reportLines") : -1.0;
-    out["reportCaughtPerSeason"] = sum("reportCaught") / seasons;
-    out["reportOutHealthy"] = sum("reportOutHealthy");
+    auto pct = [&](const char* a, const char* b) { return sum(b) > 0 ? 100.0 * sum(a) / sum(b) : -1.0; };
+    out["reportQPlayedPct"] = pct("reportQPlayed", "reportQ");
+    out["reportDPlayedPct"] = pct("reportDPlayed", "reportD");
+    out["reportOutPlayed"] = sum("reportOutPlayed");
+    out["reportPoorOffPct"] = pct("reportPoorOff", "reportPoor");
+    out["reportGoodOffPct"] = pct("reportGoodOff", "reportGood");
     out["movesWithReasonPct"] = sum("moves") > 0 ? 100.0 * sum("movesWithReason") / sum("moves") : -1.0;
     out["inSeasonAddsPerTeam"] = sum("inSeasonAdds") / seasons / std::max<std::size_t>(1, w.L.teams.size());
     out["lowProfileHeadlines"] = sum("lowProfileHeadlines");

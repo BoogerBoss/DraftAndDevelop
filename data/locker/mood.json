@@ -18,8 +18,6 @@
     "role_broken":      { "label": "The role in his deal not kept", "size": -6.0, "fadeWeeks": 40 },
     "shopped":          { "label": "Being shopped",              "size": -4.0, "fadeWeeks": 52, "standing": true },
     "valued":           { "label": "Told he's a cornerstone",    "size": 3.0,  "fadeWeeks": 26, "standing": true },
-    "report_left_off":  { "label": "Left off the injury report", "size": -2.0, "fadeWeeks": 3 },
-    "report_labelled":  { "label": "Labelled on the injury report", "size": -1.5, "fadeWeeks": 3 },
     "traded":           { "label": "Traded",                     "size": -2.5, "fadeWeeks": 8 },
     "position_change":  { "label": "Moved to a new position",    "size": -1.0, "fadeWeeks": 8 },
     "fit":              { "label": "How the team fits him",      "size": 1.0,  "fadeWeeks": 60, "standing": true },

@@ -636,8 +636,10 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson reps = OJson::array();
             for (const auto& r : tf.injuryReports) {
                 OJson lines = OJson::array();
-                for (const auto& l : r.lines) lines.push_back(OJson::array({l.playerId, l.bodyPart, l.truth, l.reported, l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call, l.nagging, l.note}));
-                reps.push_back({{"season", r.season}, {"week", r.week}, {"bent", r.bent}, {"fined", r.fined}, {"lines", lines}});
+                for (const auto& l : r.lines)
+                    lines.push_back(OJson::array({l.playerId, l.bodyPart, l.designation, l.days[0], l.days[1], l.days[2], l.practice[0], l.practice[1], l.practice[2], l.type, l.tier, l.call, l.nagging,
+                                                  l.note, l.timeline, l.played}));
+                reps.push_back({{"season", r.season}, {"week", r.week}, {"lines", lines}});
             }
             OJson players = OJson::array();
             for (const Player* p : w.on_team(t.id, Status::Roster)) {
@@ -657,6 +659,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             teams[t.id] = {{"reports", reps}, {"players", players}, {"coaches", coaches}, {"facilities", fac}};
         }
         j["teams"] = teams;
+        // #94: the doctor's Injuries section, one line per hurt player (published for every team)
+        j["reportColumns"] = OJson::array({"id", "bodyPart", "designation", "wed", "thu", "fri", "practiceWed", "practiceThu", "practiceFri", "injuryType", "tier", "call", "nagging", "note",
+                                            "timeline", "playedSunday"});
         j["playerColumns"] = OJson::array({"id", "gamesOut", "bodyPart", "severity", "rangeLo", "rangeHi", "playingThrough", "wearPct", "bandCentre", "bandHalfWidth", "overall", "prevOverall", "injuryType", "tier", "hurtLimited", "hurtWish", "nagging", "doctorNote"});
         j["hurtPolicy"] = OJson::object();
         for (const auto& t : w.L.teams) j["hurtPolicy"][t.id] = w.teams.at(t.id).hurtPolicy;
@@ -679,7 +684,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 const auto r = myReport.find(p->id);
                 dtd.push_back({{"playerId", p->id}, {"injury", typeLabel(f)}, {"bodyPart", f.injuryPart}, {"tier", f.injuryTier}, {"nagging", f.injuryNagging},
                                {"doctorNote", f.injuryNagging && f.injuryNagExt > 0 ? w.healthData.at("nagging").value("doctorNote", std::string()) : std::string()},
-                               {"status", r != myReport.end() ? r->second->truth : std::string()},
+                               {"status", r != myReport.end() ? r->second->designation : std::string()},
                                {"practice", r != myReport.end() ? OJson::array({r->second->practice[0], r->second->practice[1], r->second->practice[2]}) : OJson::array()},
                                {"expected", OJson::array({round1(a.lo), round1(a.hi)})}, {"suggest", a.suggest}, {"canGoOnIr", a.canGoOnIr}, {"cost", a.cost}});
             }
@@ -719,17 +724,28 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                 if (!flags.empty()) risk.push_back({{"playerId", p->id}, {"flags", flags}, {"suggest", suggest}});
             }
             inj["atRisk"] = risk;
-            // League: other teams' published reports (as reported, sometimes bent)
-            OJson league = OJson::array();
-            for (const auto& t : w.L.teams) {
-                if (t.id == me || w.teams.at(t.id).injuryReports.empty()) continue;
-                const auto& last = w.teams.at(t.id).injuryReports.back();
+            // League: every other team's published lines (#94: honest; name, body part, participation, designation, the
+            // timeline word). Your doctor's range and odds stay yours (dayToDay above).
+            auto published = [&](const std::string& team) {
+                const auto& last = w.teams.at(team).injuryReports.back();
                 OJson ls = OJson::array();
                 for (const auto& l : last.lines)
-                    if (!l.reported.empty()) ls.push_back(OJson::array({l.playerId, l.bodyPart, l.reported}));
-                league.push_back({{"team", t.id}, {"week", last.week}, {"lines", ls}});
-            }
+                    ls.push_back({{"playerId", l.playerId}, {"bodyPart", l.bodyPart}, {"practice", OJson::array({l.practice[0], l.practice[1], l.practice[2]})},
+                                  {"designation", l.designation}, {"timeline", l.timeline}});
+                return OJson{{"team", team}, {"week", last.week}, {"lines", ls}};
+            };
+            OJson league = OJson::array();
+            for (const auto& t : w.L.teams)
+                if (t.id != me && !w.teams.at(t.id).injuryReports.empty()) league.push_back(published(t.id));
             inj["league"] = league;
+            // the practice report's toggle: this week's opponent's lines beside yours (the same public lines)
+            {
+                const int wk = w.current_week();
+                std::string opp;
+                for (const auto& g : w.season.schedule.games)
+                    if (g.week == wk && (g.home == me || g.away == me)) opp = g.home == me ? g.away : g.home;
+                inj["opponentThisWeek"] = !opp.empty() && !w.teams.at(opp).injuryReports.empty() ? published(opp) : OJson();
+            }
             j["injuries"] = inj;
         }
         files["franchise-health.json"] = j;

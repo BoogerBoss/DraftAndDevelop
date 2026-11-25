@@ -185,8 +185,7 @@ void mood_scan_log(World& w)
         const Transaction& t = w.log[w.moodLogCursor];
         if (t.playerId.empty()) continue;
         const std::string& k = t.kind;
-        if (k == "report_reaction") add_mood_reason(w, t.playerId, t.detail.find("left off") != std::string::npos ? "report_left_off" : "report_labelled", t.detail);
-        else if (k == "extension" || k == "core_extension" || k == "sign" || k == "offer_sheet_matched") { add_mood_reason(w, t.playerId, "new_contract", k); mood_refresh_fit(w, t.playerId); }
+        if (k == "extension" || k == "core_extension" || k == "sign" || k == "offer_sheet_matched") { add_mood_reason(w, t.playerId, "new_contract", k); mood_refresh_fit(w, t.playerId); }
         else if (k == "promise_kept" || k == "promise_broken" || k == "promise_broken_met") add_mood_reason(w, t.playerId, k, t.detail);
         else if (k == "tag") {
             const bool shopped = t.detail == "For sale" || t.detail == "Listening";

@@ -124,16 +124,20 @@
                "chance": 0.3, "pronePull": 0.5, "healingPull": 0.5, "maxChance": 0.9,
                "extendChance": 0.5, "extendGames": 1, "aiRestAfterNote": 0.5,
                "doctorNote": "may keep nagging until you rest him" },
-  // The Wednesday injury report (P3): one a week per team. True outlook: Out (2+ games or not playing
-  // through), Doubtful (1 game), Questionable (playing through). AI teams bend it with chance bendBase +
-  // bendPerAggressive x (aggressive - 10) (list an Out player as Questionable, or leave a knock off); the
-  // league fines a misleading report found out (catchChance, fine $). Player reactions are recorded for the
-  // mood model (MG27): resentment when left off while hurt or labelled when he expects to play.
-  // AV8 (#10 section 2, Rob: rarely): each listed player is shown one step better (healthy < Questionable < Doubtful <
-  // Out) with chance bendBase x (1 + bendPerRuthless per ruthless point from 10) x (1 + stakesRace in a late playoff race)
-  // x (1 + stakesStarter for a starter), x caughtFactor for caughtDays after being caught; twoStepShare of bends go two
-  // steps; an Out player is never listed healthy. A bent report is caught with catchChance: recorded only.
-  "report": { "bendBase": 0.1, "bendPerRuthless": 0.03, "stakesRace": 0.5, "stakesStarter": 0.3, "twoStepShare": 0.1, "caughtFactor": 0.5, "caughtDays": 365, "catchChance": 0.15 },
+  // #94 (Rob 2026-11-24): the doctor's Injuries section of the practice report, honest for every team (no bending).
+  // His real chance to play Sunday: when he's eligible to play hurt and called to, readyByGames[games left - 1]
+  // (+ minorBonus for a Minor injury); when he isn't played through but has one game left on a Minor or Moderate injury,
+  // healInTime (ready means healed: he plays with no dip); else 0 (Out: a Serious injury, or more games left). Both
+  // + healingPerPoint x (healing - 10.5), inside chanceMin..chanceMax.
+  // The doctor reads it after each practice with an error sd = readSd + readSdPerPoint x (10 - Diagnosis) (at least
+  // readSdMin), times readSdByDay (Wed, Thu, Fri): Questionable when the read is questionableAt or more, else Doubtful;
+  // Out is a fact he knows. Friday's read is final. Game day rolls his real chance (health_game_day). Longer injuries
+  // get a public word: weekToWeekWord up to weekToWeekMax games, "Out N-(N + outRangeSpread) weeks", or the
+  // season-ending word when he's out for the team's remaining games. Placeholders.
+  "report": { "readyByGames": [0.72, 0.2, 0.05], "minorBonus": 0.05, "healInTime": 0.25, "healingPerPoint": 0.01, "chanceMin": 0.05, "chanceMax": 0.95,
+              "readSd": 0.18, "readSdPerPoint": 0.014, "readSdMin": 0.02, "readSdByDay": [1.4, 1.2, 1.0], "questionableAt": 0.5,
+              "weekToWeekMax": 3, "weekToWeekWord": "Week to week", "outRangeSpread": 2, "seasonEndingWord": "Season-ending",
+              "betterNote": "Moving better today", "setbackNote": "Setback: held back" },
   // Fatigue (#32 section 2): F 0-1 per player, day by day. Gains: each practice session (its level's fatigue x
   // intensity x the coaches' style x participation x his fatigue value), each game (gameLoad x snap share x his
   // group's `groupLoad`; until the sim reports game load), travel. Recovery each night: F x (1 - n), n =

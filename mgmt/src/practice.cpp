@@ -762,7 +762,7 @@ void practice_week(World& w, const std::string& team, int week)
         if (week <= R.earlyWeeks) tf.fullPadsEarly += wk.fullPads;
         if (wk.fullPads > R.fullPadsPerWeek) tf.doubleWeeksUsed++;
     }
-    // the Wednesday report gets the week's participation
+    // #94: the doctor's Injuries section gets the week's participation
     if (!tf.injuryReports.empty() && tf.injuryReports.back().week == week && tf.injuryReports.back().season == w.year.season)
         for (auto& l : tf.injuryReports.back().lines)
             if (w.files.count(l.playerId)) l.practice = w.files.at(l.playerId).lastParticipation;

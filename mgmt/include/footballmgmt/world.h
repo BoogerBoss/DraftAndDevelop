@@ -314,20 +314,27 @@ struct WeekRecap {
     std::vector<std::string> lines;
 };
 
-// MG26: the Wednesday injury report (P3): one line per listed player.
+// #94 (Rob 2026-11-24, "there are no injury report lies"): the doctor's Injuries section of the practice report, one
+// line per hurt player, every team honest and published league-wide.
 struct InjuryReportLine {
     std::string playerId, bodyPart;
     std::string type, tier;           // #33: the injury type and its tier (Minor | Moderate | Serious | Severe | Major)
     std::string call;                 // #33 7c: play | limited | sit (playing hurt), "" when not eligible
-    std::string truth, reported; // Out | Doubtful | Questionable | "" (not listed)
+    std::string designation;          // the Friday (final) designation: Out | Doubtful | Questionable
+    std::array<std::string, 3> days{}; // the designation after each practice (Wed / Thu / Fri)
+    std::string timeline;             // the public word for a longer injury ("Week to week", "Out 4-6 weeks", "Season-ending")
+    std::string trueDesignation;      // what his real chance says (soak only: the doctor's read can be a step off)
+    double chance = 0.0;              // his real chance to play Sunday (hidden; the game-day roll uses it)
+    int diagnosis = 10;               // the doctor's Diagnosis when he read it (soak only)
+    bool played = false;              // the game-day readiness roll came up ready and he was available
+    bool wasRushed = false;           // his rushed flag before this week's call (restored if he isn't ready)
     std::array<std::string, 3> practice{}; // #22: Wed / Thu / Fri participation (Full | Limited | DNP)
     bool nagging = false;                  // queue 20: the "Nagging" tag (no odds shown)
-    std::string note;                      // the doctor's note ("may keep nagging until you rest him")
+    std::string note;                      // the doctor's note ("may keep nagging until you rest him"; "Moving better today")
 };
 struct InjuryReportWeek {
     int season = 0, week = 0;
     std::vector<InjuryReportLine> lines;
-    bool bent = false, fined = false;
 };
 // MG26: a facility (Topic 4 C).
 struct Facility {
@@ -956,8 +963,7 @@ public:
     std::vector<Rumour> rumours;         // AV8
     std::vector<PowerWeek> powerRankings; // AV8
     Json reasonData;                      // AV8: data/ai/reasons.json
-    std::map<std::string, int> reportCaught;
-    Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h) // AV8 (#10 section 2): team -> the day its injury report was last caught bending
+    Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h)
     std::map<std::string, int> lastMajorDay;
     std::size_t storyLogCursor = 0, newsLogCursor = 0;
     std::size_t moodLogCursor = 0;    // MG27: transactions already read for mood

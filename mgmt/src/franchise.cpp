@@ -804,8 +804,9 @@ void play_game_day(World& w)
             }
     if (w.rules.roster.practiceSquadProtectionScope == "week") weekly_protections(w, wk); // queue 7
     for (const auto& team : playing) {
-        health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt, the Wednesday report
+        health_week(w, team, wk);   // MG26: treatment, ranges, playing hurt; #94 the doctor's Injuries section
         practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
+        health_game_day(w, team, wk); // #94: the readiness roll for Doubtful and Questionable players
     }
     for (const auto& t : w.L.teams)
         if (!playing.count(t.id)) practice_week(w, t.id, wk); // #22: the bye week
