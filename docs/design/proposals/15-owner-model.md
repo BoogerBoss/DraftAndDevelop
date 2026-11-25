@@ -1,8 +1,8 @@
 # #15 Owner model — proposal
 
-_Status: proposal for Rob's review (written 2026-11-18, **refreshed 2026-11-25**). Group 9 of the implementation
-order. Not current until approved. The Refresh section fits it to what's been approved since and **overrides the
-older sections where they differ**. Every number is a placeholder to tune._
+_Status: **approved 2026-11-25** (written 2026-11-18, refreshed 2026-11-25). Group 9 of the implementation order.
+Rob's answers override the Refresh, and the Refresh overrides the older sections where they differ. The money limits
+(O4) moved to #49. Every number is a placeholder to tune._
 
 ## Refresh (2026-11-25)
 **Approved since 2026-11-18 that this builds on:** #5 relationships, #6 locker room, #7 promises, #13 staff loop, #14
@@ -135,8 +135,8 @@ area hiding another, and one rule is easier to explain than two.
   - **Grace** discounts misses only (Q2).
   - **The review shows it in words:** Well above · Above · Met · Just short · Short · Well short.
   - **Other goals** use the same shape (a full miss per step below; half, then a quarter, then flat above) with their
-    own steps and **smaller amounts** (pending Rob's confirmation: secondary and stretch goals 2 points a step,
-    culture goals 1).
+    own steps and **smaller amounts** (confirmed by Rob 2026-11-25): the win goal 4 points a step, secondary and
+    stretch goals 2, culture goals 1. Winning stays what matters most.
 - **Q4, culture goals: approved.** They come from his personality (which kinds he cares about; involvement sets how
   many: 0–2) filtered by the club's situation (e.g. "Develop a quarterback" only with a young QB, "Keep the room
   together" after a season with unhappy players). Picked at the review, fixed at camp; his vision can add one.

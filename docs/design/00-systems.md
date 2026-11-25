@@ -945,8 +945,20 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     how you build the team: whether he will pay big signing bonuses and guarantees up front (cash, not cap), limits on
     the size or length of guarantees, deals that need his OK, and how this sits with the league's cash floor. By his
     spending scale, motive and wealth. Details designed here; #40 only carries out deals inside his limits.
-    **Refreshed 2026-11-25** (proposals/15-owner-model.md Refresh O1-O8, Rob's answers in progress). The money
-    limits moved to #49 (Rob 2026-11-25).
+    **Approved 2026-11-25** (proposals/15-owner-model.md, Refresh O1-O8 and Rob's answers). The money limits
+    moved to #49.
+    - **Areas:** Winning, Development, Culture (renamed from "Conduct and culture"), Goals, Money. Winning outweighs
+      the other four combined (about 0.55 vs 0.45). Overall is the weighted mean; no worst-area rule, no 85 cap.
+    - **Meetings:** when overall falls to Low, or any single area to Very low (that one is a warning about the area
+      only, with no firing risk).
+    - **Grace:** fireable in any year, after a warning. Missed goals count 25–75 % in year 1 and 60–100 % in year 2
+      by the owner's patience, then 100 %. Met goals count in full. You start a save as a new hire.
+    - **Scaled goals:** every goal is measured in steps from its target. Below: the full amount per step (win goal 4,
+      secondary and stretch 2, culture 1). Above: half a step, then a quarter, then flat. Shown as Well above ·
+      Above · Met · Just short · Short · Well short.
+    - **Culture goals** (0–2) from his personality, filtered by the club's situation.
+    - **Pushback as a swap:** one goal a season at camp, one-for-one or one-for-two, agreed by odds.
+    - **Business layer Off:** the Money area is greyed and its weight spread.
 16. **Front-office job market** (merged with #43, Rob 2026-11-20): your career after a firing (job offers,
     interviews, a résumé; 02 #25; proposal 16) and AI GMs and directors hired and fired, bringing their philosophies
     with them, plus how much you know of another GM's philosophy (#43). **Approved 2026-11-25** (proposals/16-your-career.md,
